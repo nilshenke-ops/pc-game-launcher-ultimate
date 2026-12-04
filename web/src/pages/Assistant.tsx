@@ -189,7 +189,10 @@ export default function Assistant() {
   // Opening this page starts the JARVIS session (if switched on) – it lasts while this tab is open.
   useEffect(() => { openJarvis(); }, [online]);
 
-  useEffect(() => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch { /* private mode */ } end.current?.scrollIntoView({ block: "end" }); }, [chat]);
+  useEffect(() => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch { /* private mode */ }
+    // Only follow a conversation that exists. With an empty chat this scrolled the whole page down to the examples when the page opened (136 px on a PC, over 700 px on a phone), so the heading and the tabs disappeared above the screen.
+    if (chat.turns.length > 0) end.current?.scrollIntoView({ block: "end" });
+  }, [chat]);
 
   const ask = async (q: string, extra: { bingoWeb?: boolean; lookup?: boolean; ai?: boolean; sources?: boolean; shown?: string; research?: boolean } = {}) => {
     const question = q.trim();
