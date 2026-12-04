@@ -1,26 +1,26 @@
 {
-  "version": "3.70.0",
+  "version": "3.70.1",
   "date": "2026-12-04",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion.exe",
-  "size": 95604650,
-  "sha256": "7fd32e9ad1510a6cf4de7a44b9511f15627e206c9721df510fbed95da595d12c",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion.exe",
+  "size": 95604864,
+  "sha256": "02f8c4bcfd60978280decd6c9cc8bb7920069bd214fe53e19b09a6638a0956ab",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.70.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion-3.70.0-win-x64.zip",
-    "size": 89876684,
-    "sha256": "9d2c117004bb0b57743d03882fcc0381026b1209d27eee42450b6bed3fbd4c7d"
+    "fileName": "PCGameLauncherCompanion-3.70.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion-3.70.1-win-x64.zip",
+    "size": 89877101,
+    "sha256": "3a303aaf9f9217d679172df0bdc31c435f7be36558144618a4ab33686bc9acce"
   },
-  "notes": "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus. · **Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“. · Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus.",
-      "**Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“.",
-      "Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "**JARVIS/Assistent:** Die Tab-Leiste („Gespräch · Aufträge · KI & Einstellungen“) ragte am Handy aus ihrer runden Leiste heraus. Die Tabs teilen sich jetzt die Breite. Außerdem ragten längere Beispiel-Vorschläge am kleinen Handy auf beiden Seiten über den Rand; sie umbrechen jetzt in ihrem Feld.",
+      "**Kopfzeilen von Karten** (Diagnose „Erneut prüfen“, Monitor „Spielgrößen berechnen“, Hilfe „Companion noch nicht gebaut“): Der Knopf bzw. die Plakette ragte am kleinen Handy über den Rand; sie rutschen jetzt in eine eigene Zeile, wenn der Platz nicht reicht.",
+      "**Startseite:** Die Leistungs-Kachel ragte am kleinen Handy 21 px über den Rand."
+    ]
   },
-  "signature": "jGL7FLV685FU/A+GM3zzy3I/RqPZHi+o7HzMBt66kw0G3LMh2VRT0gM8nA1EmQ0zqCM4OHb0rmf5h+kE09s2Pw=="
+  "signature": "snSqaff7S+Zk9LWTuFRJmqYluerO9vnKAZxVvF+fwUvl+LROFvSQ4g/2bBFzSaCL1YliNRDuGSHI470ysEtLNQ=="
 }

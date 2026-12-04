@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.70.1",
+    "date": "2026-12-04",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion.exe",
+    "size": 95604864,
+    "sha256": "02f8c4bcfd60978280decd6c9cc8bb7920069bd214fe53e19b09a6638a0956ab",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.70.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion-3.70.1-win-x64.zip",
+      "size": 89877101,
+      "sha256": "3a303aaf9f9217d679172df0bdc31c435f7be36558144618a4ab33686bc9acce"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "**JARVIS/Assistent:** Die Tab-Leiste („Gespräch · Aufträge · KI & Einstellungen“) ragte am Handy aus ihrer runden Leiste heraus. Die Tabs teilen sich jetzt die Breite. Außerdem ragten längere Beispiel-Vorschläge am kleinen Handy auf beiden Seiten über den Rand; sie umbrechen jetzt in ihrem Feld.",
+        "**Kopfzeilen von Karten** (Diagnose „Erneut prüfen“, Monitor „Spielgrößen berechnen“, Hilfe „Companion noch nicht gebaut“): Der Knopf bzw. die Plakette ragte am kleinen Handy über den Rand; sie rutschen jetzt in eine eigene Zeile, wenn der Platz nicht reicht.",
+        "**Startseite:** Die Leistungs-Kachel ragte am kleinen Handy 21 px über den Rand."
+      ]
+    },
+    "signature": "snSqaff7S+Zk9LWTuFRJmqYluerO9vnKAZxVvF+fwUvl+LROFvSQ4g/2bBFzSaCL1YliNRDuGSHI470ysEtLNQ=="
+  },
+  {
     "version": "3.70.0",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1329,31 +1355,5 @@
       "behoben": []
     },
     "signature": "+VwrzXBAyfin0oE0hJR+hl6VwrKufWCPRA+NHRn8rJ8NsRZXBVsbu7bM9gqp+anNKpHJlRsSiv8eekQ9UUlDsg=="
-  },
-  {
-    "version": "3.40.1",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.40.1/PCGameLauncherCompanion.exe",
-    "size": 95104146,
-    "sha256": "67aa2db598560980929ef8c631775bfc1c3859f5f773f87b6a85af20f8fee028",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.40.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.40.1/PCGameLauncherCompanion-3.40.1-win-x64.zip",
-      "size": 89377944,
-      "sha256": "8a72370858229aa6ba016344ed3236ddfe795bd6e3c1c37971b01f92fc18bbb6"
-    },
-    "notes": "Einstellungen → Allgemein: Karte „Zugangsdaten“ ganz oben – Benutzername und Passwort sehen, kopieren und ändern (auch weiter im Profil) · Ein neues Passwort lässt sich ohne das alte festlegen (das angemeldete Gerät genügt) – danach ist es sofort sichtbar; wer sich neu anmeldet, sieht sein Passwort ohne Eingabe",
-    "changes": {
-      "neu": [
-        "Einstellungen → Allgemein: Karte „Zugangsdaten“ ganz oben – Benutzername und Passwort sehen, kopieren und ändern (auch weiter im Profil)"
-      ],
-      "verbessert": [
-        "Ein neues Passwort lässt sich ohne das alte festlegen (das angemeldete Gerät genügt) – danach ist es sofort sichtbar; wer sich neu anmeldet, sieht sein Passwort ohne Eingabe"
-      ],
-      "behoben": []
-    },
-    "signature": "sl4/ScS3JxplSaAYI1ZsE/0RfjQHbLG1aMRMczHhYYeOJR5wXUSmFlJaX3lnxWd88HKjAiVwUVX8ZPjoPgHg+Q=="
   }
 ]
