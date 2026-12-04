@@ -2,11 +2,12 @@
 // (phone → PC), see who scanned it, allow or refuse with the 4-digit code, watch the progress, end it at any time; plus a short history.
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { CheckCircle2, History, Loader2, ShieldCheck, Smartphone, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, History, Loader2, ShieldCheck, Smartphone, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
 import { toast, useRpc } from "../lib/hooks";
 import { bytes } from "../lib/format";
+import { fixMakesPrivate, lanBlocked, shortAddress, type NetworkAccess } from "../lib/lan-access";
 import { createShare, shareBase, shareLink, type Created, type Direction, type ShareList, type ShareView } from "../lib/share";
 
 interface Net { settings: { lanAccess?: boolean; webAppUrl?: string; publicUrl?: string; shareTtlMinutes?: number } }
@@ -30,6 +31,25 @@ export function SharePanel({ direction, files, sizes, onClose }: { direction: Di
 
   const route = shareBase({ lanUrls: state.data?.lanUrls, lanAccess: settings.data?.settings.lanAccess, webAppUrl: settings.data?.settings.webAppUrl, publicUrl: settings.data?.settings.publicUrl, here: location });
   const link = share ? shareLink(route.base, share.id, share.secret) : "";
+  // Phone and PC in the same Wi-Fi is not enough: the Windows firewall may refuse the phone. Only this PC itself may ask (network.access is local).
+  const access = useRpc<NetworkAccess>("network.access", {}, [], route.route === "lan");
+  const [fixing, setFixing] = useState(false);
+  const blocked = route.route === "lan" && lanBlocked(access.data) ? access.data : null;
+  const allowLan = async () => {
+    if (!blocked) return;
+    setFixing(true);
+    try {
+      await client.call("network.allowLan", { makePrivate: fixMakesPrivate(blocked) });
+      toast(t("Windows fragt jetzt nach Erlaubnis – bitte „Ja“ wählen."), "info");
+      for (let i = 0; i < 20; i++) {                                     // Windows asks first: look again while the person answers
+        await new Promise((r) => setTimeout(r, 3000));
+        const r = await client.call<NetworkAccess>("network.access").catch(() => null);
+        if (r && !lanBlocked(r)) { toast(t("Freigegeben – jetzt den QR-Code scannen."), "success"); break; }
+      }
+      access.reload();
+    } catch (e) { toast((e as Error).message, "error"); }
+    finally { setFixing(false); }
+  };
   useEffect(() => {
     if (!link) { setQr(""); return; }
     QRCode.toString(link, { type: "svg", margin: 2, errorCorrectionLevel: "M" }).then((svg) => setQr("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)), () => setQr(""));
@@ -52,6 +72,16 @@ export function SharePanel({ direction, files, sizes, onClose }: { direction: Di
       {err && <p className="isl2-sub xs-bad">{err}</p>}
       {!share && !err && <Loader2 size={18} className="spin" aria-label={t("Wird vorbereitet")} />}
 
+      {share && st === "open" && blocked && (
+        <div className="xs-warn" role="alert">
+          <AlertTriangle size={18} aria-hidden />
+          <span className="xs-warnbody">
+            <b>{t("Das Handy kommt wahrscheinlich nicht an")}</b>
+            <span className="isl2-sub">{blocked.detail}</span>
+            {blocked.canFix && <button type="button" className="isl3-chipbtn on" disabled={fixing} onClick={() => void allowLan()}>{fixing ? t("Warte auf Windows …") : t("Für Handys im Heimnetz freigeben")}</button>}
+          </span>
+        </div>
+      )}
       {share && st === "open" && (
         <div className="xs-qrbox">
           {qr ? <img src={qr} alt={t("QR-Code für die Übertragung")} width={150} height={150} data-link={link} /> : <Loader2 size={18} className="spin" />}
@@ -59,7 +89,8 @@ export function SharePanel({ direction, files, sizes, onClose }: { direction: Di
             <span className="isl2-sub">{direction === "send" ? t("{n} Datei(en) · {s}", { n: files.length, s: bytes(total) }) : t("Das Handy wählt die Dateien aus.")}</span>
             <span className="isl2-sub">{t("Mit der Handykamera scannen. Danach fragt die Insel hier nach – erst dann geht etwas los.")}</span>
             <span className={`badge ${left < 30 ? "warn" : ""}`}>{left > 0 ? t("gültig noch {t}", { t: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }) : t("abgelaufen")}</span>
-            <span className="tiny muted">{route.route === "lan" ? t("Direkt im WLAN (Handy muss im selben WLAN sein).") : t("Über die Webseite – das Handy erreicht den PC wie ein gekoppeltes Gerät.")}</span>
+            {route.route === "lan" && <span className="tiny muted xs-addr">{t("Adresse für das Handy: {a}", { a: shortAddress(route.base) })}</span>}
+            <span className="tiny muted">{route.route === "lan" ? t("Direkt im WLAN: Das Handy muss im selben WLAN sein wie der PC – nicht im Mobilfunk und nicht im Gast-WLAN.") : t("Über die Webseite – das Handy erreicht den PC wie ein gekoppeltes Gerät.")}</span>
             {left === 0 && <button type="button" className="isl3-chipbtn" onClick={start}>{t("Neuen Code erzeugen")}</button>}
           </div>
         </div>

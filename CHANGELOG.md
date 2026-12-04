@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.69.2 – 2026-12-04
+### Behoben
+- **QR-Code für Übertragungen: Handy kommt nicht auf die Seite.** Das Handy erkennt den QR-Code, aber die Seite lädt nicht oder zeigt einen Fehler. Die häufigste Ursache ist, dass die Windows-Firewall (oder ein als „öffentlich“ eingestuftes Netzwerk) das Handy im WLAN abweist. Das wurde bisher nur auf der Koppeln-Seite geprüft, nicht dort, wo man den QR-Code scannt. Jetzt prüft das QR-Fenster das selbst: Blockiert Windows den Zugriff, steht über dem QR-Code eine Warnung mit dem genauen Grund und dem Knopf „Für Handys im Heimnetz freigeben“ (Windows fragt einmal nach Erlaubnis, danach geht es von selbst weiter). Die Freigabe erlaubt nur diesen Begleiter auf seinem Port und stuft nur Netzwerke, die Windows als öffentlich führt, auf privat um; sie ist nur am PC selbst möglich.
+- Unter dem QR-Code steht jetzt die Adresse im Klartext („Adresse für das Handy: 192.168.x.x:Port“), damit man sie im Handy-Browser von Hand eintippen und so prüfen kann, ob das Handy den PC überhaupt erreicht. Der Hinweis nennt außerdem die zwei weiteren üblichen Stolpersteine: Das Handy muss im selben WLAN sein (nicht Mobilfunk, nicht Gast-WLAN).
+### Hinweis
+- Ob das bei dir die Ursache war, konnte ich nicht auf deinem PC prüfen: Im Test (ohne Windows-Firewall) funktioniert die Übertragung in beide Richtungen. Wenn es nach der Freigabe noch hakt, sag mir bitte, was genau das Handy anzeigt (zum Beispiel „Zeitüberschreitung“, „nicht erreichbar“ oder eine Fehlernummer).
+
 ## 3.69.1 – 2026-11-28
 ### Verbessert
 - **Insel im Leerlauf deutlich sparsamer** (offenes Panel, nichts bewegt sich). Gemessen als Arbeit des JavaScripts in 8 Sekunden im Test-Browser (ohne Grafikkarte; Werte schwanken um etwa ±5 ms): Home 46 → 25 ms, Übersicht 78 → 31 ms, System 74 → 43 ms. Die geschlossene Insel lag schon bei ca. 2 ms in 8 s und blieb dort. Aussehen und Verhalten sind unverändert.

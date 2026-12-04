@@ -3546,3 +3546,7 @@ a.card:active, .card[role="button"]:active, button.card:active, .game-card:activ
 .wl-readmsg { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); }
 .wl-readmsg.ok { border-left: 3px solid #4ade80; } .wl-readmsg.check { border-left: 3px solid #fbbf24; } .wl-readmsg.none { border-left: 3px solid #f87171; }
 .wl-read { display: block; font-size: .68rem; font-weight: 500; opacity: .65; text-align: right; }
+.xs-warn { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: rgba(251, 191, 36, .12); border: 1px solid rgba(251, 191, 36, .35); }
+.xs-warn > svg { color: #fbbf24; flex: none; margin-top: 2px; }
+.xs-warnbody { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.xs-addr { user-select: all; overflow-wrap: anywhere; }
