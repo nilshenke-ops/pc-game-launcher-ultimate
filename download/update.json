@@ -1,25 +1,25 @@
 {
-  "version": "3.71.0",
+  "version": "3.72.0",
   "date": "2026-12-04",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion.exe",
-  "size": 95629973,
-  "sha256": "48a93f3789f71a968905905f4b2cfd8d78443804c0e87572f6f24639658f9b41",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.72.0/PCGameLauncherCompanion.exe",
+  "size": 95632818,
+  "sha256": "f2cd6204165b2b6f1900d71bb5a46de800dc4c6d1afd82b1d7df71305b202198",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.71.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion-3.71.0-win-x64.zip",
-    "size": 89902591,
-    "sha256": "4675168f84a10ac42606db2aabdd1ba011beca5c987c1865240fa4ff58b3ca24"
+    "fileName": "PCGameLauncherCompanion-3.72.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.72.0/PCGameLauncherCompanion-3.72.0-win-x64.zip",
+    "size": 89905168,
+    "sha256": "4527bce7e7626f1ceb0a33b1a249a38db5589050792156c93f0d3caf25c770c3"
   },
-  "notes": "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist. · **Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:",
+  "notes": "**JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations. · **Mehr KIs im KI-Router.** Neue Schnellwahl-Knöpfe für OpenAI (ChatGPT), Google Gemini, DeepSeek, xAI (Grok) und Together AI – eine KI nach der anderen, mit eigenem Schlüssel. Diese sind **kostenpflichtig bzw. auf eigenes Risiko** und im Hinweistext so gekennzeichnet; sie gehören bewusst nicht zur „kostet nie Geld“-Gratis-Kette.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.",
-      "**Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:"
+    "neu": [
+      "**JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations.",
+      "**Mehr KIs im KI-Router.** Neue Schnellwahl-Knöpfe für OpenAI (ChatGPT), Google Gemini, DeepSeek, xAI (Grok) und Together AI – eine KI nach der anderen, mit eigenem Schlüssel. Diese sind **kostenpflichtig bzw. auf eigenes Risiko** und im Hinweistext so gekennzeichnet; sie gehören bewusst nicht zur „kostet nie Geld“-Gratis-Kette."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "ctBeWxHP+5On+K7Mx4KETvJZWvpIG8u2DgUBLc+CDImwSBT66hqBq6t3mAguZZ2Y60bNGoOKPUym4ZmMGlIXpQ=="
+  "signature": "oyqTK01ZSB7r8UvJS/m44ZHDums9xobAsQzv01K76r8n5pbZcZ0vdNfrRHJWYRDITQewsW0GORYKuqVULIi9sA=="
 }

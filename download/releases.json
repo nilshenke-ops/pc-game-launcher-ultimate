@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.72.0",
+    "date": "2026-12-04",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.72.0/PCGameLauncherCompanion.exe",
+    "size": 95632818,
+    "sha256": "f2cd6204165b2b6f1900d71bb5a46de800dc4c6d1afd82b1d7df71305b202198",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.72.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.72.0/PCGameLauncherCompanion-3.72.0-win-x64.zip",
+      "size": 89905168,
+      "sha256": "4527bce7e7626f1ceb0a33b1a249a38db5589050792156c93f0d3caf25c770c3"
+    },
+    "notes": "**JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations. · **Mehr KIs im KI-Router.** Neue Schnellwahl-Knöpfe für OpenAI (ChatGPT), Google Gemini, DeepSeek, xAI (Grok) und Together AI – eine KI nach der anderen, mit eigenem Schlüssel. Diese sind **kostenpflichtig bzw. auf eigenes Risiko** und im Hinweistext so gekennzeichnet; sie gehören bewusst nicht zur „kostet nie Geld“-Gratis-Kette.",
+    "changes": {
+      "neu": [
+        "**JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations.",
+        "**Mehr KIs im KI-Router.** Neue Schnellwahl-Knöpfe für OpenAI (ChatGPT), Google Gemini, DeepSeek, xAI (Grok) und Together AI – eine KI nach der anderen, mit eigenem Schlüssel. Diese sind **kostenpflichtig bzw. auf eigenes Risiko** und im Hinweistext so gekennzeichnet; sie gehören bewusst nicht zur „kostet nie Geld“-Gratis-Kette."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "oyqTK01ZSB7r8UvJS/m44ZHDums9xobAsQzv01K76r8n5pbZcZ0vdNfrRHJWYRDITQewsW0GORYKuqVULIi9sA=="
+  },
+  {
     "version": "3.71.0",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1334,29 +1359,5 @@
       "behoben": []
     },
     "signature": "2aCs5G8CMuRdPD9ZpAwNxDwI9+YNvTxwvvxh60pGARmN6hdBPGqMU3fMedysDYKBMDuDcX/5f3TvD947WPNlCg=="
-  },
-  {
-    "version": "3.41.2",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.2/PCGameLauncherCompanion.exe",
-    "size": 95105383,
-    "sha256": "5eab15fc3041393026f65f1a291159f94d561cd4955727e0ba38ead2c5cd30b8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.41.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.2/PCGameLauncherCompanion-3.41.2-win-x64.zip",
-      "size": 89379163,
-      "sha256": "06a011e0b897dd1087482741486dfc1153d9f5dfb1bfd6da05e78c14a1f0c672"
-    },
-    "notes": "Anmeldung am iPad/Handy: Ist der Name nicht in der Cloud und kein PC erreichbar, sagt die Meldung jetzt, dass das Konto vermutlich nur am PC liegt, und wo man es in die Cloud übernimmt",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Anmeldung am iPad/Handy: Ist der Name nicht in der Cloud und kein PC erreichbar, sagt die Meldung jetzt, dass das Konto vermutlich nur am PC liegt, und wo man es in die Cloud übernimmt"
-      ],
-      "behoben": []
-    },
-    "signature": "qyYZWk2kA+ME7GX50kIAVdBG82XXExBof3oNIjeM+zkUvWP2ZnTLaM88YlJp5PTDbutznYk45Z8orfvnz3K6bg=="
   }
 ]
