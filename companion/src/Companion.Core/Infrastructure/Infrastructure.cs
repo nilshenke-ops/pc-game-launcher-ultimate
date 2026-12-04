@@ -89,10 +89,16 @@ public sealed class JsonStore<T> where T : class, new()
         }
     }
 
+    // Serialized form of the current value, kept until the next write: a snapshot then only needs the (cheaper) deserialize
+    // instead of serialize + deserialize. Readers that poll (e.g. the game detection) no longer re-serialize the whole file.
+    byte[]? _snapshotJson;
+
     /// <summary>Returns a deep copy so callers can never mutate state without going through <see cref="Update"/>.</summary>
     public T Snapshot()
     {
-        lock (_lock) return JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(_value, Json.Options), Json.Options)!;
+        byte[] json;
+        lock (_lock) json = _snapshotJson ??= JsonSerializer.SerializeToUtf8Bytes(_value, Json.Options);
+        return JsonSerializer.Deserialize<T>(json, Json.Options)!;
     }
 
     public TOut Get<TOut>(Func<T, TOut> selector)
@@ -100,12 +106,19 @@ public sealed class JsonStore<T> where T : class, new()
         lock (_lock) return selector(_value);
     }
 
-    public TOut Update<TOut>(Func<T, TOut> mutate)
+    public TOut Update<TOut>(Func<T, TOut> mutate) => Update(mutate, null);
+
+    /// <summary>Like <see cref="Update{TOut}(Func{T, TOut})"/>; <paramref name="afterSave"/> runs under the store lock only once
+    /// the file was written (e.g. to delete files the saved state no longer refers to).</summary>
+    public TOut Update<TOut>(Func<T, TOut> mutate, Action? afterSave)
     {
         lock (_lock)
         {
+            // Dropped before the callback: even a callback that throws half-way may already have changed the value.
+            _snapshotJson = null;
             var result = mutate(_value);
             Save();
+            afterSave?.Invoke();
             return result;
         }
     }
@@ -117,15 +130,17 @@ public sealed class JsonStore<T> where T : class, new()
     {
         lock (_lock)
         {
+            _snapshotJson = null;
             var (result, changed) = mutate(_value);
             if (changed) Save();
             return result;
         }
     }
 
-    public void Replace(T value)
+    /// <summary>Replaces the whole value; <paramref name="prepare"/> runs under the store lock right before it is saved.</summary>
+    public void Replace(T value, Action<T>? prepare = null, Action? afterSave = null)
     {
-        lock (_lock) { _value = value; Save(); }
+        lock (_lock) { prepare?.Invoke(value); _value = value; _snapshotJson = null; Save(); afterSave?.Invoke(); }
     }
 
     void Save()
