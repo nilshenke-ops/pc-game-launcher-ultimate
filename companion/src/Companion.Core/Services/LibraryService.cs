@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Pgl.Core.Infrastructure;
 using Pgl.Core.Models;
@@ -42,16 +43,44 @@ public sealed class LibraryService
     /// <summary>Raised after items were added (manually or by the Game Pass sync), e.g. to look up covers.</summary>
     public event Action<int>? Added;
 
+    readonly LibraryImages _images;
+    /// <summary>What the game detection needs, built once per change of the library (read under the store lock).</summary>
+    IReadOnlyList<RunTarget>? _runTargets;
+
     public LibraryService(AppPaths paths, IPlatform platform, IHub hub)
     {
         _store = new JsonStore<LibraryFile>(paths.File("library.json"));
+        _images = new LibraryImages(paths.File("library-images"));
         _platform = platform;
         _hub = hub;
+        // Moves icons and uploaded covers still stored inside library.json (before 3.70.2) to their own files – once.
+        _store.UpdateIfChanged(f => (0, _images.Externalize(f)));
     }
 
-    public List<LibraryItem> List() => _store.Snapshot().Items;
-    public LibraryItem? Get(string id) => _store.Get(f => f.Items.FirstOrDefault(i => i.Id == id) is { } i ? Clone(i) : null);
+    public List<LibraryItem> List()
+    {
+        var items = _store.Snapshot().Items;
+        foreach (var i in items) _images.Inflate(i);
+        return items;
+    }
+
+    public LibraryItem? Get(string id) => _store.Get(f => f.Items.FirstOrDefault(i => i.Id == id) is { } i ? _images.Inflate(Clone(i)) : null);
     static LibraryItem Clone(LibraryItem i) => Json.Deserialize<LibraryItem>(Json.Serialize(i))!;
+
+    /// <summary>Process names and install folder of every item the game detection can see – no copy of the library, no images.</summary>
+    public IReadOnlyList<RunTarget> RunTargets() => _store.Get(f => _runTargets ??= f.Items
+        .Where(i => i.ProcessNames.Count > 0 || i.InstallDir != null)
+        .Select(i => new RunTarget(i.Id, i.ProcessNames.ToArray(), i.InstallDir)).ToList());
+
+    /// <summary>Every change of the library goes through here: images move to their own files, the detection list is rebuilt.</summary>
+    TOut Mutate<TOut>(Func<LibraryFile, TOut> mutate) => _store.Update(f =>
+    {
+        _runTargets = null;
+        try { return mutate(f); }
+        finally { _images.Externalize(f); }
+    });
+
+    void Mutate(Action<LibraryFile> mutate) => Mutate<object?>(f => { mutate(f); return null; });
 
     /// <summary>Whether each item can be found on disk. Null means "cannot be determined" (e.g. store apps).</summary>
     public Dictionary<string, bool?> InstallState()
@@ -194,7 +223,7 @@ public sealed class LibraryService
         if (todo.Count == 0) return 0;
         var found = todo.ToDictionary(i => i.Id, SafeIcon);
         var n = 0;
-        _store.Update(f =>
+        Mutate(f =>
         {
             foreach (var i in f.Items.Where(x => found.ContainsKey(x.Id) && Due(x)))
             {
@@ -217,7 +246,7 @@ public sealed class LibraryService
         var byPfn = catalog.Where(g => g.Pfn != null).GroupBy(g => g.Pfn!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var catalogIds = catalog.Select(g => g.Id).ToHashSet();
         static string? PfnOf(LibraryItem i) => i.Source == LaunchSource.AppsFolder && i.Target.IndexOf('!') is var b && b > 0 ? i.Target[..b] : null;
-        _store.Update(f =>
+        Mutate(f =>
         {
             foreach (var i in f.Items.ToList())
             {
@@ -263,7 +292,7 @@ public sealed class LibraryService
     {
         int added = 0, removed = 0;
         var ids = installed.Select(d => d.Target).ToHashSet();
-        _store.Update(f =>
+        Mutate(f =>
         {
             removed = f.Items.RemoveAll(i => i.AutoAdded && i.Source == LaunchSource.Steam && !ids.Contains(i.Target));
             ForgetHidden(f, LaunchSource.Steam, ids);
@@ -290,7 +319,7 @@ public sealed class LibraryService
     {
         int added = 0, removed = 0;
         var targets = installed.Select(d => d.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _store.Update(f =>
+        Mutate(f =>
         {
             removed = f.Items.RemoveAll(i => i.AutoAdded && i.AutoSource == autoSource && !targets.Contains(i.Target));
             foreach (var src in installed.Select(d => d.Source).Append(autoSource switch { LauncherService.Epic => LaunchSource.Epic, LauncherService.Xbox => LaunchSource.AppsFolder, _ => LaunchSource.Exe }).Distinct())
@@ -345,7 +374,7 @@ public sealed class LibraryService
         var useful = apps.Where(IsUsefulApp).GroupBy(a => a.Name.Trim(), StringComparer.CurrentCultureIgnoreCase).Select(g => g.First()).ToList();
         if (useful.Count == 0) return (0, 0);
         var targets = useful.Select(d => d.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _store.Update(f =>
+        Mutate(f =>
         {
             removed = f.Items.RemoveAll(i => i.AutoAdded && i.AutoSource == AppsSource && !targets.Contains(i.Target));
             ForgetHidden(f, LaunchSource.AppsFolder, useful.Select(d => d.Target));
@@ -371,7 +400,7 @@ public sealed class LibraryService
     /// <summary>Replaces missing or old-style (now broken) Steam cover paths with the real ones. Covers the user chose stay.</summary>
     public void ReplaceSteamCovers(IReadOnlyDictionary<string, string> covers)
     {
-        var changed = _store.Update(f =>
+        var changed = Mutate(f =>
         {
             var n = 0;
             foreach (var i in f.Items.Where(i => i.Source == LaunchSource.Steam && covers.ContainsKey(i.Target)))
@@ -384,7 +413,7 @@ public sealed class LibraryService
     /// <summary>Result of the automatic cover search. Never overwrites a cover the user set in the meantime.</summary>
     public void SetCover(string id, string? coverUrl)
     {
-        var changed = _store.Update(f =>
+        var changed = Mutate(f =>
         {
             var i = f.Items.FirstOrDefault(x => x.Id == id);
             if (i == null) return false;
@@ -408,7 +437,8 @@ public sealed class LibraryService
 
     LibraryItem Add(LibraryItem item)
     {
-        _store.Update(f => { f.Items.Add(item); f.Hidden.Remove(HiddenKey(item.Source, item.Target)); });
+        // A copy goes into the store: its images are replaced by file references there, the caller keeps the full item.
+        Mutate(f => { f.Items.Add(Clone(item)); f.Hidden.Remove(HiddenKey(item.Source, item.Target)); });
         Log.Info("library", $"Hinzugefügt: {item.Name} ({item.Source})");
         _hub.Changed("library");
         Added?.Invoke(1);
@@ -459,7 +489,7 @@ public sealed class LibraryService
             throw new RpcException("invalid-params", "Schätzung muss zwischen 0 und 10 000 Stunden liegen.");
         if (u.SessionMinutes is < 0 or > 24 * 60)
             throw new RpcException("invalid-params", "Sitzungsdauer: 0 bis 1440 Minuten.");
-        var r = _store.Update(f =>
+        var r = Mutate(f =>
         {
             var i = f.Items.FirstOrDefault(x => x.Id == u.Id) ?? throw new RpcException("not-found", "Eintrag nicht gefunden.");
             if (u.Name != null) i.Name = Security.DeviceStore.Sanitize(u.Name, 80, i.Name);
@@ -487,19 +517,19 @@ public sealed class LibraryService
             return Clone(i);
         });
         _hub.Changed("library");
-        return r;
+        return _images.Inflate(r);
     }
 
     /// <summary>The game moved to another folder (drive move assistant).</summary>
     public void SetInstallDir(string id, string dir)
     {
-        _store.Update(f => { if (f.Items.FirstOrDefault(x => x.Id == id) is { } i) i.InstallDir = dir; });
+        Mutate(f => { if (f.Items.FirstOrDefault(x => x.Id == id) is { } i) i.InstallDir = dir; });
         _hub.Changed("library");
     }
 
     public LibraryItem UpdateTarget(string id, string? target, string? args, string? workingDir)
     {
-        var r = _store.Update(f =>
+        var r = Mutate(f =>
         {
             var i = f.Items.FirstOrDefault(x => x.Id == id) ?? throw new RpcException("not-found", "Eintrag nicht gefunden.");
             if (target != null)
@@ -521,12 +551,12 @@ public sealed class LibraryService
             return Clone(i);
         });
         _hub.Changed("library");
-        return r;
+        return _images.Inflate(r);
     }
 
     public bool Remove(string id)
     {
-        var ok = _store.Update(f =>
+        var ok = Mutate(f =>
         {
             var item = f.Items.FirstOrDefault(i => i.Id == id);
             if (item == null) return false;
@@ -558,6 +588,112 @@ public sealed class LibraryService
         return result;
     }
 
-    internal LibraryFile Export() => _store.Snapshot();
-    internal void Import(LibraryFile f) { _store.Replace(f); _hub.Changed("library"); }
+    internal LibraryFile Export()
+    {
+        var f = _store.Snapshot();
+        foreach (var i in f.Items) _images.Inflate(i);
+        return f;
+    }
+
+    internal void Import(LibraryFile f)
+    {
+        // Own copy: the images of the imported entries are replaced by file references, the caller's objects stay as they are.
+        var copy = Json.Deserialize<LibraryFile>(Json.Serialize(f)) ?? new LibraryFile();
+        _store.Replace(copy, v => { _runTargets = null; _images.Externalize(v); });
+        _hub.Changed("library");
+    }
+}
+
+/// <summary>An item as the game detection sees it.</summary>
+public sealed record RunTarget(string Id, IReadOnlyList<string> ProcessNames, string? InstallDir);
+
+/// <summary>
+/// Large images of the library – program icons and uploaded covers (data: URLs up to 200/700 KB each) – each in its own file
+/// instead of inside library.json. library.json then only holds a short reference ("file:icon"/"file:cover"), so reading,
+/// copying and saving the library no longer moves megabytes of image data; the images are held in memory exactly once.
+/// </summary>
+sealed class LibraryImages
+{
+    public const string IconRef = "file:icon";
+    public const string CoverRef = "file:cover";
+    static readonly Regex SafeId = new("^[A-Za-z0-9_-]{1,64}$", RegexOptions.CultureInvariant);
+    readonly string _dir;
+    readonly ConcurrentDictionary<string, string> _data = new(StringComparer.Ordinal);
+    /// <summary>A file could not be read at start – then a missing image is not taken as deleted (it may only be locked).</summary>
+    bool _incomplete;
+
+    public LibraryImages(string dir)
+    {
+        _dir = dir;
+        try
+        {
+            Directory.CreateDirectory(dir);
+            foreach (var path in Directory.EnumerateFiles(dir, "*.txt"))
+                try { _data[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path); } catch (Exception ex) { _incomplete = true; Log.Warn("library", $"Bild {Path.GetFileName(path)} nicht lesbar: {ex.Message}"); }
+        }
+        catch (Exception ex) { _incomplete = true; Log.Warn("library", $"Bilderordner nicht lesbar: {ex.Message}"); }
+    }
+
+    /// <summary>Puts the real image data back in place of the references (for a copy handed out of the store).</summary>
+    public LibraryItem Inflate(LibraryItem i)
+    {
+        if (i.IconData == IconRef) i.IconData = _data.GetValueOrDefault(i.Id + ".icon");
+        if (i.CoverUrl == CoverRef) i.CoverUrl = _data.GetValueOrDefault(i.Id + ".cover");
+        return i;
+    }
+
+    /// <summary>
+    /// Runs under the store lock after every change: new images (data: URLs) go to their own file and are replaced by a
+    /// reference; files of removed images or entries are deleted. Returns whether an entry changed.
+    /// </summary>
+    public bool Externalize(LibraryFile f)
+    {
+        var changed = false;
+        var live = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var i in f.Items)
+        {
+            if (!SafeId.IsMatch(i.Id)) continue; // no file name from an odd id – such an entry keeps its images inline
+            var icon = Keep(i.Id + ".icon", i.IconData, IconRef, live);
+            var cover = Keep(i.Id + ".cover", i.CoverUrl, CoverRef, live);
+            if (icon != i.IconData || cover != i.CoverUrl) { i.IconData = icon; i.CoverUrl = cover; changed = true; }
+        }
+        foreach (var key in _data.Keys.Where(k => !live.Contains(k)).ToList())
+        {
+            _data.TryRemove(key, out _);
+            try { File.Delete(PathOf(key)); } catch (Exception ex) { Log.Warn("library", $"Bild {key} nicht gelöscht: {ex.Message}"); }
+        }
+        return changed;
+    }
+
+    string? Keep(string key, string? value, string reference, HashSet<string> live)
+    {
+        if (value == reference)
+        {
+            if (!_data.ContainsKey(key)) return _incomplete ? value : null; // file gone (deleted by hand) – the entry has no image any more
+            live.Add(key);
+            return value;
+        }
+        if (value == null || !value.StartsWith("data:", StringComparison.Ordinal)) return value; // none or a link: an old file goes
+        if (!_data.TryGetValue(key, out var old) || old != value)
+        {
+            var tmp = $"{PathOf(key)}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                File.WriteAllText(tmp, value);
+                File.Move(tmp, PathOf(key), true);
+            }
+            catch (Exception ex)
+            {
+                // Could not write (disk full …): the image simply stays inside library.json as before.
+                try { File.Delete(tmp); } catch { }
+                Log.Warn("library", $"Bild {key} nicht gespeichert: {ex.Message}");
+                return value;
+            }
+            _data[key] = value;
+        }
+        live.Add(key);
+        return reference;
+    }
+
+    string PathOf(string key) => Path.Combine(_dir, key + ".txt");
 }
