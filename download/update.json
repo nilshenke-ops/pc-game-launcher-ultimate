@@ -1,26 +1,30 @@
 {
-  "version": "3.70.1",
+  "version": "3.70.2",
   "date": "2026-12-04",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion.exe",
-  "size": 95604864,
-  "sha256": "02f8c4bcfd60978280decd6c9cc8bb7920069bd214fe53e19b09a6638a0956ab",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion.exe",
+  "size": 95604852,
+  "sha256": "d38a716a2089716f22d2f37b94e02cb6cfdb040e3b02f48b6089ab13a950b169",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.70.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion-3.70.1-win-x64.zip",
-    "size": 89877101,
-    "sha256": "3a303aaf9f9217d679172df0bdc31c435f7be36558144618a4ab33686bc9acce"
+    "fileName": "PCGameLauncherCompanion-3.70.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion-3.70.2-win-x64.zip",
+    "size": 89876902,
+    "sha256": "62c33ccd2cb9d4de8b8992e162a908745ad3546a71d8ea6bdb0372a1b84e7261"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "**JARVIS/Assistent:** Die Tab-Leiste („Gespräch · Aufträge · KI & Einstellungen“) ragte am Handy aus ihrer runden Leiste heraus. Die Tabs teilen sich jetzt die Breite. Außerdem ragten längere Beispiel-Vorschläge am kleinen Handy auf beiden Seiten über den Rand; sie umbrechen jetzt in ihrem Feld.",
-      "**Kopfzeilen von Karten** (Diagnose „Erneut prüfen“, Monitor „Spielgrößen berechnen“, Hilfe „Companion noch nicht gebaut“): Der Knopf bzw. die Plakette ragte am kleinen Handy über den Rand; sie rutschen jetzt in eine eigene Zeile, wenn der Platz nicht reicht.",
-      "**Startseite:** Die Leistungs-Kachel ragte am kleinen Handy 21 px über den Rand."
+      "**JARVIS/Assistent: Die Seite sprang beim Öffnen nach unten** (am PC um 136 px, am Handy um über 700 px), sodass Überschrift und Tabs aus dem Bild liefen. Ein Scroll auf das Chat-Ende lief auch bei leerem Chat. Jetzt scrollt die Seite nur noch, wenn es ein Gespräch gibt.",
+      "**Grauer Zusatztext war auf dem Lavendel-Glas-Hintergrund schwer lesbar** (Kontrast nur etwa 2 bis 2,7 zu 1, lesbar sind mindestens 4,5 zu 1). Die Farbe der Zweitschrift richtet sich jetzt nach dem Hintergrund des gewählten Themes und wird nur dann heller, wenn der Kontrast sonst zu gering wäre (gemessen: 2,7 → 5,6 zu 1; über der hellen Kugel 2,1 → 3,9). Normale dunkle und helle Themes bleiben unverändert. Ebenso die Platzhalter in Suchfeldern („Spiele durchsuchen …“), die fast unsichtbar waren.",
+      "**Einstellungen: Das Suchfeld sah doppelt aus** (eine runde Fläche in einer zweiten, versetzten). Jetzt ein einziges rundes Feld.",
+      "**Auswahlfelder** (zum Beispiel in den Overlay-Einstellungen) schnitten lange Einträge am Handy mitten im Buchstaben ab („…Launchers (Plug“); jetzt enden sie mit „…“.",
+      "**Quick Actions:** Der Hinweistext klebte ohne Abstand an der Karte darunter.",
+      "**Tipp-Ziele am Handy:** Kleine Textlinks („Gerät koppeln“, „Automatisierungen“, „Audio einrichten“ u. a.), kleine Knöpfe („Alle“) und die Pokal-Fläche im Gaming-Raum sind jetzt größer zu treffen (die Optik bleibt gleich).",
+      "**Kleine Überschrift über jedem Seitentitel** („SYSTEM“, „AUDIO“ …) war nur 10 px groß, jetzt mindestens 11 px."
     ]
   },
-  "signature": "snSqaff7S+Zk9LWTuFRJmqYluerO9vnKAZxVvF+fwUvl+LROFvSQ4g/2bBFzSaCL1YliNRDuGSHI470ysEtLNQ=="
+  "signature": "yX6GToU0y9TO13hfFWOh9UPp/dKFPdOszKHF5RjpuHuJrC/N17IKY3d1J6VKT4MOYHK+kNzC9vJEDj/7o3YGaw=="
 }

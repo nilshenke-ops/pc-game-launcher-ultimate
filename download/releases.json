@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.70.2",
+    "date": "2026-12-04",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion.exe",
+    "size": 95604852,
+    "sha256": "d38a716a2089716f22d2f37b94e02cb6cfdb040e3b02f48b6089ab13a950b169",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.70.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion-3.70.2-win-x64.zip",
+      "size": 89876902,
+      "sha256": "62c33ccd2cb9d4de8b8992e162a908745ad3546a71d8ea6bdb0372a1b84e7261"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "**JARVIS/Assistent: Die Seite sprang beim Öffnen nach unten** (am PC um 136 px, am Handy um über 700 px), sodass Überschrift und Tabs aus dem Bild liefen. Ein Scroll auf das Chat-Ende lief auch bei leerem Chat. Jetzt scrollt die Seite nur noch, wenn es ein Gespräch gibt.",
+        "**Grauer Zusatztext war auf dem Lavendel-Glas-Hintergrund schwer lesbar** (Kontrast nur etwa 2 bis 2,7 zu 1, lesbar sind mindestens 4,5 zu 1). Die Farbe der Zweitschrift richtet sich jetzt nach dem Hintergrund des gewählten Themes und wird nur dann heller, wenn der Kontrast sonst zu gering wäre (gemessen: 2,7 → 5,6 zu 1; über der hellen Kugel 2,1 → 3,9). Normale dunkle und helle Themes bleiben unverändert. Ebenso die Platzhalter in Suchfeldern („Spiele durchsuchen …“), die fast unsichtbar waren.",
+        "**Einstellungen: Das Suchfeld sah doppelt aus** (eine runde Fläche in einer zweiten, versetzten). Jetzt ein einziges rundes Feld.",
+        "**Auswahlfelder** (zum Beispiel in den Overlay-Einstellungen) schnitten lange Einträge am Handy mitten im Buchstaben ab („…Launchers (Plug“); jetzt enden sie mit „…“.",
+        "**Quick Actions:** Der Hinweistext klebte ohne Abstand an der Karte darunter.",
+        "**Tipp-Ziele am Handy:** Kleine Textlinks („Gerät koppeln“, „Automatisierungen“, „Audio einrichten“ u. a.), kleine Knöpfe („Alle“) und die Pokal-Fläche im Gaming-Raum sind jetzt größer zu treffen (die Optik bleibt gleich).",
+        "**Kleine Überschrift über jedem Seitentitel** („SYSTEM“, „AUDIO“ …) war nur 10 px groß, jetzt mindestens 11 px."
+      ]
+    },
+    "signature": "yX6GToU0y9TO13hfFWOh9UPp/dKFPdOszKHF5RjpuHuJrC/N17IKY3d1J6VKT4MOYHK+kNzC9vJEDj/7o3YGaw=="
+  },
+  {
     "version": "3.70.1",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1328,32 +1358,5 @@
       "behoben": []
     },
     "signature": "OAM4wORuoapvoPSFOc6gbeHLE6LdZl9nsNmCSR4RriB6nE7zVydNOBR82fwjUKZbZSwAjwWfhcLPaxHg/o1KCQ=="
-  },
-  {
-    "version": "3.41.0",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.0/PCGameLauncherCompanion.exe",
-    "size": 95105104,
-    "sha256": "7acbe81098866a0ad8a7e19e9b5a87b7af0345dded6c3b85a8ef82fbcb41d5b4",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.41.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.0/PCGameLauncherCompanion-3.41.0-win-x64.zip",
-      "size": 89378851,
-      "sha256": "150d6f444020cb26834c658af8841e8d3564dc5a75a46d44226ffb683c530e02"
-    },
-    "notes": "Einstellungen: neuer Punkt „Konto & Anmeldedaten“ – zeigt Benutzername und Passwort (ansehen, kopieren, ändern, optionaler Geheimcode); ohne Anmeldung gleich mit Anmeldung/Registrierung · Ein Konto, das nur am PC liegt („Konto am PC“), lässt sich mit einem Knopf in die Cloud übernehmen (gleicher Name, gleiches Passwort) – danach verbindet sich der PC mit der Cloud und lädt seine Spiele hoch, sodass iPad und Handy sie auch ohne PC sehen · „Prüfen & reparieren“ erkennt ein Konto nur am PC und sagt, wo man es in die Cloud übernimmt",
-    "changes": {
-      "neu": [
-        "Einstellungen: neuer Punkt „Konto & Anmeldedaten“ – zeigt Benutzername und Passwort (ansehen, kopieren, ändern, optionaler Geheimcode); ohne Anmeldung gleich mit Anmeldung/Registrierung",
-        "Ein Konto, das nur am PC liegt („Konto am PC“), lässt sich mit einem Knopf in die Cloud übernehmen (gleicher Name, gleiches Passwort) – danach verbindet sich der PC mit der Cloud und lädt seine Spiele hoch, sodass iPad und Handy sie auch ohne PC sehen"
-      ],
-      "verbessert": [
-        "„Prüfen & reparieren“ erkennt ein Konto nur am PC und sagt, wo man es in die Cloud übernimmt"
-      ],
-      "behoben": []
-    },
-    "signature": "+VwrzXBAyfin0oE0hJR+hl6VwrKufWCPRA+NHRn8rJ8NsRZXBVsbu7bM9gqp+anNKpHJlRsSiv8eekQ9UUlDsg=="
   }
 ]
