@@ -141,4 +141,26 @@ public class LibraryImagesTests
         Assert.Throws<InvalidOperationException>(() => store.Update(f => { f.Items.Add(new LibraryItem { Id = "x" }); throw new InvalidOperationException(); }));
         Assert.Single(store.Snapshot().Items); // a write that failed half-way is still seen, as before
     }
+
+    [Fact]
+    public void Failed_save_keeps_the_images_the_saved_library_refers_to()
+    {
+        using var dir = new TempDir();
+        var s = Fixtures.Services(dir);
+        var icon = Png(1_000);
+        s.Library.Import(new LibraryFile { Items = { new LibraryItem { Id = "item_a", Name = "A", Source = LaunchSource.Steam, Target = "1", IconData = icon } } });
+        var json = Path.Combine(dir.Path, "library.json");
+        var saved = File.ReadAllText(json);
+
+        // library.json cannot be replaced (a folder in its place): removing the entry fails to save.
+        File.Delete(json);
+        Directory.CreateDirectory(json);
+        Assert.ThrowsAny<IOException>(() => s.Library.Remove("item_a"));
+        Assert.True(File.Exists(Path.Combine(ImagesDir(dir), "item_a.icon.txt"))); // still there for the saved library
+
+        // The old library.json comes back: after a restart the entry still has its icon.
+        Directory.Delete(json);
+        File.WriteAllText(json, saved);
+        Assert.Equal(icon, Fixtures.Services(dir).Library.List().Single().IconData);
+    }
 }

@@ -55,6 +55,7 @@ public sealed class LibraryService
         _hub = hub;
         // Moves icons and uploaded covers still stored inside library.json (before 3.70.2) to their own files – once.
         _store.UpdateIfChanged(f => (0, _images.Externalize(f)));
+        _images.DeleteUnused(); // memory and file agree here (saved or unchanged)
     }
 
     public List<LibraryItem> List()
@@ -78,7 +79,7 @@ public sealed class LibraryService
         _runTargets = null;
         try { return mutate(f); }
         finally { _images.Externalize(f); }
-    });
+    }, _images.DeleteUnused); // only after library.json was written: a failed save must not lose images it still refers to
 
     void Mutate(Action<LibraryFile> mutate) => Mutate<object?>(f => { mutate(f); return null; });
 
@@ -599,7 +600,7 @@ public sealed class LibraryService
     {
         // Own copy: the images of the imported entries are replaced by file references, the caller's objects stay as they are.
         var copy = Json.Deserialize<LibraryFile>(Json.Serialize(f)) ?? new LibraryFile();
-        _store.Replace(copy, v => { _runTargets = null; _images.Externalize(v); });
+        _store.Replace(copy, v => { _runTargets = null; _images.Externalize(v); }, _images.DeleteUnused);
         _hub.Changed("library");
     }
 }
@@ -619,6 +620,8 @@ sealed class LibraryImages
     static readonly Regex SafeId = new("^[A-Za-z0-9_-]{1,64}$", RegexOptions.CultureInvariant);
     readonly string _dir;
     readonly ConcurrentDictionary<string, string> _data = new(StringComparer.Ordinal);
+    /// <summary>Images the current state no longer refers to; deleted by <see cref="DeleteUnused"/> once that state is saved.</summary>
+    readonly List<string> _unused = new();
     /// <summary>A file could not be read at start – then a missing image is not taken as deleted (it may only be locked).</summary>
     bool _incomplete;
 
@@ -644,7 +647,7 @@ sealed class LibraryImages
 
     /// <summary>
     /// Runs under the store lock after every change: new images (data: URLs) go to their own file and are replaced by a
-    /// reference; files of removed images or entries are deleted. Returns whether an entry changed.
+    /// reference; images of removed pictures or entries are noted for <see cref="DeleteUnused"/>. Returns whether an entry changed.
     /// </summary>
     public bool Externalize(LibraryFile f)
     {
@@ -657,12 +660,20 @@ sealed class LibraryImages
             var cover = Keep(i.Id + ".cover", i.CoverUrl, CoverRef, live);
             if (icon != i.IconData || cover != i.CoverUrl) { i.IconData = icon; i.CoverUrl = cover; changed = true; }
         }
-        foreach (var key in _data.Keys.Where(k => !live.Contains(k)).ToList())
+        _unused.Clear();
+        _unused.AddRange(_data.Keys.Where(k => !live.Contains(k)));
+        return changed;
+    }
+
+    /// <summary>Deletes the images noted by the last <see cref="Externalize"/>. Called under the store lock after the save.</summary>
+    public void DeleteUnused()
+    {
+        foreach (var key in _unused)
         {
             _data.TryRemove(key, out _);
             try { File.Delete(PathOf(key)); } catch (Exception ex) { Log.Warn("library", $"Bild {key} nicht gelöscht: {ex.Message}"); }
         }
-        return changed;
+        _unused.Clear();
     }
 
     string? Keep(string key, string? value, string reference, HashSet<string> live)

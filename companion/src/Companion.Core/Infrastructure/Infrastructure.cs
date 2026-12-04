@@ -106,7 +106,11 @@ public sealed class JsonStore<T> where T : class, new()
         lock (_lock) return selector(_value);
     }
 
-    public TOut Update<TOut>(Func<T, TOut> mutate)
+    public TOut Update<TOut>(Func<T, TOut> mutate) => Update(mutate, null);
+
+    /// <summary>Like <see cref="Update{TOut}(Func{T, TOut})"/>; <paramref name="afterSave"/> runs under the store lock only once
+    /// the file was written (e.g. to delete files the saved state no longer refers to).</summary>
+    public TOut Update<TOut>(Func<T, TOut> mutate, Action? afterSave)
     {
         lock (_lock)
         {
@@ -114,6 +118,7 @@ public sealed class JsonStore<T> where T : class, new()
             _snapshotJson = null;
             var result = mutate(_value);
             Save();
+            afterSave?.Invoke();
             return result;
         }
     }
@@ -133,9 +138,9 @@ public sealed class JsonStore<T> where T : class, new()
     }
 
     /// <summary>Replaces the whole value; <paramref name="prepare"/> runs under the store lock right before it is saved.</summary>
-    public void Replace(T value, Action<T>? prepare = null)
+    public void Replace(T value, Action<T>? prepare = null, Action? afterSave = null)
     {
-        lock (_lock) { prepare?.Invoke(value); _value = value; _snapshotJson = null; Save(); }
+        lock (_lock) { prepare?.Invoke(value); _value = value; _snapshotJson = null; Save(); afterSave?.Invoke(); }
     }
 
     void Save()
