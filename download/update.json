@@ -1,30 +1,25 @@
 {
-  "version": "3.70.2",
+  "version": "3.71.0",
   "date": "2026-12-04",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion.exe",
-  "size": 95604852,
-  "sha256": "d38a716a2089716f22d2f37b94e02cb6cfdb040e3b02f48b6089ab13a950b169",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion.exe",
+  "size": 95629973,
+  "sha256": "48a93f3789f71a968905905f4b2cfd8d78443804c0e87572f6f24639658f9b41",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.70.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.2/PCGameLauncherCompanion-3.70.2-win-x64.zip",
-    "size": 89876902,
-    "sha256": "62c33ccd2cb9d4de8b8992e162a908745ad3546a71d8ea6bdb0372a1b84e7261"
+    "fileName": "PCGameLauncherCompanion-3.71.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion-3.71.0-win-x64.zip",
+    "size": 89902591,
+    "sha256": "4675168f84a10ac42606db2aabdd1ba011beca5c987c1865240fa4ff58b3ca24"
   },
-  "notes": "",
+  "notes": "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist. · **Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:",
   "changes": {
     "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "**JARVIS/Assistent: Die Seite sprang beim Öffnen nach unten** (am PC um 136 px, am Handy um über 700 px), sodass Überschrift und Tabs aus dem Bild liefen. Ein Scroll auf das Chat-Ende lief auch bei leerem Chat. Jetzt scrollt die Seite nur noch, wenn es ein Gespräch gibt.",
-      "**Grauer Zusatztext war auf dem Lavendel-Glas-Hintergrund schwer lesbar** (Kontrast nur etwa 2 bis 2,7 zu 1, lesbar sind mindestens 4,5 zu 1). Die Farbe der Zweitschrift richtet sich jetzt nach dem Hintergrund des gewählten Themes und wird nur dann heller, wenn der Kontrast sonst zu gering wäre (gemessen: 2,7 → 5,6 zu 1; über der hellen Kugel 2,1 → 3,9). Normale dunkle und helle Themes bleiben unverändert. Ebenso die Platzhalter in Suchfeldern („Spiele durchsuchen …“), die fast unsichtbar waren.",
-      "**Einstellungen: Das Suchfeld sah doppelt aus** (eine runde Fläche in einer zweiten, versetzten). Jetzt ein einziges rundes Feld.",
-      "**Auswahlfelder** (zum Beispiel in den Overlay-Einstellungen) schnitten lange Einträge am Handy mitten im Buchstaben ab („…Launchers (Plug“); jetzt enden sie mit „…“.",
-      "**Quick Actions:** Der Hinweistext klebte ohne Abstand an der Karte darunter.",
-      "**Tipp-Ziele am Handy:** Kleine Textlinks („Gerät koppeln“, „Automatisierungen“, „Audio einrichten“ u. a.), kleine Knöpfe („Alle“) und die Pokal-Fläche im Gaming-Raum sind jetzt größer zu treffen (die Optik bleibt gleich).",
-      "**Kleine Überschrift über jedem Seitentitel** („SYSTEM“, „AUDIO“ …) war nur 10 px groß, jetzt mindestens 11 px."
-    ]
+    "verbessert": [
+      "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.",
+      "**Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:"
+    ],
+    "behoben": []
   },
-  "signature": "yX6GToU0y9TO13hfFWOh9UPp/dKFPdOszKHF5RjpuHuJrC/N17IKY3d1J6VKT4MOYHK+kNzC9vJEDj/7o3YGaw=="
+  "signature": "ctBeWxHP+5On+K7Mx4KETvJZWvpIG8u2DgUBLc+CDImwSBT66hqBq6t3mAguZZ2Y60bNGoOKPUym4ZmMGlIXpQ=="
 }

@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.71.0",
+    "date": "2026-12-04",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion.exe",
+    "size": 95629973,
+    "sha256": "48a93f3789f71a968905905f4b2cfd8d78443804c0e87572f6f24639658f9b41",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.71.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion-3.71.0-win-x64.zip",
+      "size": 89902591,
+      "sha256": "4675168f84a10ac42606db2aabdd1ba011beca5c987c1865240fa4ff58b3ca24"
+    },
+    "notes": "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist. · **Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.",
+        "**Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:"
+      ],
+      "behoben": []
+    },
+    "signature": "ctBeWxHP+5On+K7Mx4KETvJZWvpIG8u2DgUBLc+CDImwSBT66hqBq6t3mAguZZ2Y60bNGoOKPUym4ZmMGlIXpQ=="
+  },
+  {
     "version": "3.70.2",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1333,30 +1358,5 @@
       "behoben": []
     },
     "signature": "qyYZWk2kA+ME7GX50kIAVdBG82XXExBof3oNIjeM+zkUvWP2ZnTLaM88YlJp5PTDbutznYk45Z8orfvnz3K6bg=="
-  },
-  {
-    "version": "3.41.1",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.1/PCGameLauncherCompanion.exe",
-    "size": 95105036,
-    "sha256": "5397e129b9b9c67d3afe9c8bbfba9b759e77229f3055aff8962a7979652a9599",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.41.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.41.1/PCGameLauncherCompanion-3.41.1-win-x64.zip",
-      "size": 89378763,
-      "sha256": "187f3090c5b48432572653cf62bc21aafd8da735783b19d3e6c9f29734e9c115"
-    },
-    "notes": "Konto & Anmeldedaten: Benutzername und Passwort stehen jetzt für jedes Konto da – Cloud-Konto und Konto am PC (ansehen, kopieren, Passwort einmal merken); Ändern und Geheimcode für Cloud-Konten, „In die Cloud übernehmen“ zusätzlich für ein Konto am PC · Wer sich am PC-Konto anmeldet oder eins anlegt, sieht sein Passwort danach sofort",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Konto & Anmeldedaten: Benutzername und Passwort stehen jetzt für jedes Konto da – Cloud-Konto und Konto am PC (ansehen, kopieren, Passwort einmal merken); Ändern und Geheimcode für Cloud-Konten, „In die Cloud übernehmen“ zusätzlich für ein Konto am PC",
-        "Wer sich am PC-Konto anmeldet oder eins anlegt, sieht sein Passwort danach sofort"
-      ],
-      "behoben": []
-    },
-    "signature": "OAM4wORuoapvoPSFOc6gbeHLE6LdZl9nsNmCSR4RriB6nE7zVydNOBR82fwjUKZbZSwAjwWfhcLPaxHg/o1KCQ=="
   }
 ]
