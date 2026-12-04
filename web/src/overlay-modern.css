@@ -1,0 +1,142 @@
+/* ================================================================== In-game overlay, modern (3.70)
+   The overlay used its own fixed dark colours and a thin 8-px look; now it is built from the website's own design values (surface, border,
+   text, primary and accent colour, corner radius), so it follows the chosen theme – colours, light or dark – exactly like the pages do.
+   Glass-like surfaces with a soft colour glow, big round corners, pill buttons, gradient meters, springy hover.
+   Still NO blur (backdrop-filter) and NO endless animation: the overlay runs on top of a game and both cost GPU time on every frame. */
+.gb-root {
+  --gb-line: color-mix(in srgb, var(--text) 11%, transparent);
+  --gb-line-strong: color-mix(in srgb, var(--text) 20%, transparent);
+  --gb-text: var(--text); --gb-dim: var(--muted);
+  --gb-surface: rgba(var(--surface-rgb), var(--gb-alpha));
+  --gb-head: rgba(var(--surface-rgb), calc(var(--gb-alpha) + .06));
+  --gb-r: calc(var(--radius) + 4px);
+  --gb-glass: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .02) 46%, transparent);
+  --gb-tint: linear-gradient(135deg, rgba(var(--primary-rgb), .34), rgba(var(--accent-rgb), .24));
+  font-family: inherit;
+  background:
+    radial-gradient(62% 42% at 50% 0%, rgba(var(--primary-rgb), .22), transparent 72%),
+    radial-gradient(46% 42% at 100% 100%, rgba(var(--accent-rgb), .16), transparent 72%),
+    radial-gradient(40% 36% at 0% 100%, rgba(var(--primary-rgb), .10), transparent 72%),
+    color-mix(in srgb, var(--bg) 46%, transparent);
+}
+.gb-root *, .gb-root *::before, .gb-root *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ---- bar */
+.gb-bar {
+  top: 18px; gap: 6px; padding: 7px 10px; border-radius: 999px;
+  background: var(--gb-glass), var(--gb-head);
+  border: 1px solid var(--gb-line-strong);
+  box-shadow: 0 26px 60px -22px rgba(0, 0, 0, .85), 0 0 0 1px rgba(var(--primary-rgb), .08), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.gb-logo { width: 38px; height: 38px; background: var(--gb-tint); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.gb-time { padding: 0 14px 0 6px; font-size: 15px; font-weight: 650; letter-spacing: .01em; }
+.gb-sep { height: 22px; margin: 0 4px; background: var(--gb-line-strong); }
+.gb-icon { width: 42px; height: 38px; color: var(--gb-dim); }
+@media (hover: hover) { .gb-icon:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--gb-text); } }
+.gb-icon.on { background: var(--gb-tint); color: var(--gb-text); box-shadow: inset 0 0 0 1px rgba(var(--primary-rgb), .5), 0 6px 16px -8px rgba(var(--primary-rgb), .8); }
+.gb-icon.on::after { background: var(--text); opacity: .9; }
+.gb-icon.sm { width: 30px; height: 30px; border: 1px solid var(--gb-line); background: color-mix(in srgb, var(--text) 5%, transparent); }
+@media (hover: hover) { .gb-icon.sm:hover { background: color-mix(in srgb, var(--text) 13%, transparent); } }
+.gb-rec { height: 38px; padding: 0 14px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+/* ---- widget menu */
+.gb-menu {
+  top: 76px; width: 348px; padding: 12px; gap: 3px; border-radius: calc(var(--gb-r) + 2px);
+  background: var(--gb-glass), linear-gradient(160deg, rgba(var(--primary-rgb), .10), transparent 40%), var(--gb-head);
+  border: 1px solid var(--gb-line-strong);
+  box-shadow: 0 34px 80px -24px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.gb-menu-title { padding: 12px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--gb-dim); }
+.gb-menu-item { padding: 8px 10px; border-radius: 16px; }
+@media (hover: hover) { .gb-menu-item:hover { background: rgba(var(--primary-rgb), .13); } }
+.gb-menu-icon { width: 30px; height: 30px; border-radius: 11px; background: var(--gb-tint); color: var(--gb-text); }
+.gb-menu-count { background: rgba(var(--primary-rgb), .16); color: var(--gb-text); }
+.gb-search { height: 42px; border-radius: 999px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.gb-chip { height: 30px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.gb-menu-section + .gb-menu-section { border-top-color: var(--gb-line); }
+
+/* ---- widget windows */
+.gb-panel {
+  border-radius: var(--gb-r); border: 1px solid var(--gb-line-strong);
+  background: linear-gradient(155deg, rgba(var(--primary-rgb), .14), transparent 48%), var(--gb-glass), var(--gb-surface);
+  box-shadow: 0 32px 72px -28px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.gb-panel:hover { border-color: rgba(var(--primary-rgb), .38); }
+.gb-panel.dragging { box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .9), 0 0 0 1.5px rgba(var(--primary-rgb), .7), 0 0 36px -8px rgba(var(--primary-rgb), .5); }
+.gb-panel-head { position: relative; height: 50px; padding: 0 10px 0 14px; gap: 11px; border-bottom: 0; background: none; }
+.gb-panel-head::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gb-line-strong), transparent); }
+.gb-panel-icon { width: 32px; height: 32px; border-radius: 12px; background: var(--gb-tint); color: var(--gb-text); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.gb-panel-title { font-size: 14.5px; font-weight: 650; letter-spacing: 0; }
+.gb-panel-body { padding: 16px 18px 20px; font-size: 13.5px; line-height: 1.45; }
+.gb-resize { color: var(--gb-dim); }
+
+/* ---- what the widgets are made of (the same building blocks as the website) */
+.gb-panel-body .card { background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--gb-line); border-radius: calc(var(--radius) - 4px); box-shadow: none; }
+.gb-panel-body .meter { height: 10px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.gb-panel-body .meter > i { box-shadow: 0 0 14px -2px rgba(var(--primary-rgb), .65); }
+.gb-panel-body .muted, .gb-panel-body .small.muted { color: var(--gb-dim); }
+.gb-panel-body .stack { gap: 16px; }
+.gb-panel-body a { color: var(--primary); }
+.gb-panel-body .empty, .gb-panel-body .empty-state { padding: 10px 0; }
+
+.gb-panel-body .qa-grid { gap: 10px; }
+.gb-panel-body .qa-tile {
+  padding: 14px; border-radius: 20px; gap: 12px; border: 1px solid var(--gb-line);
+  background: linear-gradient(160deg, rgba(var(--primary-rgb), .16), rgba(var(--accent-rgb), .06)), color-mix(in srgb, var(--text) 4%, transparent);
+  transition: transform .35s var(--spr-snap), border-color .2s ease, box-shadow .25s ease;
+}
+@media (hover: hover) { .gb-panel-body .qa-tile:hover { transform: translateY(-2px); border-color: rgba(var(--primary-rgb), .55); box-shadow: 0 14px 28px -16px rgba(var(--primary-rgb), .7); } }
+.gb-panel-body .qa-tile:active { transform: scale(.96); transition-duration: .1s; }
+.gb-panel-body .qa-tile .ico { width: 44px; height: 44px; border-radius: 15px; background: var(--gb-tint); color: var(--gb-text); }
+
+.gb-panel-body .mini-deck { gap: 10px; }
+.gb-panel-body .deck-key {
+  border-radius: 20px; border: 1px solid var(--gb-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 12px 24px -16px rgba(0, 0, 0, .9);
+  transition: transform .35s var(--spr-snap), box-shadow .25s ease, border-color .2s ease, filter .2s ease;
+}
+.gb-panel-body .deck-key:not(.empty):not([style*="background"]) {
+  background: linear-gradient(160deg, rgba(var(--primary-rgb), .26), rgba(var(--accent-rgb), .12)), color-mix(in srgb, var(--text) 6%, transparent);
+}
+@media (hover: hover) { .gb-panel-body .deck-key:not(.empty):hover { transform: translateY(-2px); border-color: rgba(var(--primary-rgb), .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 16px 30px -14px rgba(var(--primary-rgb), .75); } }
+.gb-panel-body .deck-key:active { transform: scale(.95); }
+.gb-panel-body .deck-key.on { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary), 0 0 22px -2px rgba(var(--primary-rgb), .65); }
+.gb-panel-body .deck-key.empty { border-color: transparent; box-shadow: none; }
+
+.gb-panel-body .chip { border-radius: 999px; }
+.gb-panel-body .chip { border-color: var(--gb-line-strong); background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--gb-text); }
+@media (hover: hover) { .gb-panel-body .chip:hover { background: rgba(var(--primary-rgb), .2); border-color: rgba(var(--primary-rgb), .55); } }
+.gb-pad { gap: 8px; }
+.gb-pad .gb-btn { min-height: 40px; padding: 0 14px; font-weight: 600; }
+.gb-panel-body .list-item { padding: 9px 6px; border-radius: 14px; }
+.gb-panel-body .badge { border-radius: 999px; }
+
+/* ---- buttons */
+.gb-btn { min-height: 40px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); border-color: var(--gb-line-strong); }
+@media (hover: hover) { .gb-btn:not(:disabled):hover { background: rgba(var(--primary-rgb), .2); border-color: rgba(var(--primary-rgb), .5); } }
+.gb-btn.accent { background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--accent))); color: var(--on-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 12px 24px -14px rgba(var(--primary-rgb), .9); }
+.gb-btn.danger { background: linear-gradient(135deg, #fb4a68, #e11d48); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 12px 24px -14px rgba(244, 63, 94, .9); }
+
+/* ---- recording widget */
+.gbr-status, .gbr-buffer, .gbr-toggle { border-radius: 18px; border-color: var(--gb-line); background: var(--gb-glass), color-mix(in srgb, var(--text) 4%, transparent); }
+.gbr-main, .gbr-side { min-height: 48px; border-radius: 999px; }
+.gbr-side { background: color-mix(in srgb, var(--text) 8%, transparent); border-color: var(--gb-line-strong); }
+@media (hover: hover) { .gbr-side:not(:disabled):hover { background: rgba(var(--primary-rgb), .2); } }
+.gbr-scene { height: 32px; background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--gb-line-strong); }
+.gbr-pill { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.gbr-clock { font-size: 18px; }
+.gb-recbtn { width: 60px; height: 60px; }
+
+/* ---- small things */
+.gb-msg { border-radius: 14px; }
+.gb-mic { border-color: var(--gb-line-strong); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.gb-panel.gb-center { border-radius: 22px; }
+
+/* soundboard buttons: long names run over two lines instead of being cut off on both sides */
+.gb-pad { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.gb-pad .gb-btn {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; text-align: center; text-overflow: ellipsis;
+  min-height: 46px; padding: 8px 12px; line-height: 1.25; border-radius: 16px; overflow-wrap: anywhere;
+}
+.gb-pad .gb-btn[style*="border-left-color"] { border-left-width: 3px; }
+.gb-stack > .gb-btn.danger { min-height: 44px; }

@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.70.0 – 2026-12-04
+### Verbessert
+- **Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus.
+  - Leiste und Fenster: glasartige Flächen mit weichem Farbschein, größere Rundung (wie die Karten der Seite), Titelzeile mit farbigem Symbol-Feld und feiner Trennlinie, runde Schließen-Knöpfe, aktive Widgets in der Leiste mit Farbverlauf statt nur einem Strich.
+  - Inhalte: Auslastungs-Balken mit Farbverlauf und Schein wie auf der Seite, Quick-Action-Kacheln und Mini-Deck-Tasten als Glas-Kacheln im Seitenfarbton (eigene Tastenfarben bleiben), Pillen-Knöpfe und -Chips, Widget-Menü mit runden Schaltern und Suchfeld.
+  - Kein Unschärfe-Filter und keine Dauer-Animation: Das Overlay läuft über einem Spiel, beides würde bei jedem Bild Grafikleistung kosten.
+- **Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“.
+- Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr.
+
 ## 3.69.2 – 2026-12-04
 ### Behoben
 - **QR-Code für Übertragungen: Handy kommt nicht auf die Seite.** Das Handy erkennt den QR-Code, aber die Seite lädt nicht oder zeigt einen Fehler. Die häufigste Ursache ist, dass die Windows-Firewall (oder ein als „öffentlich“ eingestuftes Netzwerk) das Handy im WLAN abweist. Das wurde bisher nur auf der Koppeln-Seite geprüft, nicht dort, wo man den QR-Code scannt. Jetzt prüft das QR-Fenster das selbst: Blockiert Windows den Zugriff, steht über dem QR-Code eine Warnung mit dem genauen Grund und dem Knopf „Für Handys im Heimnetz freigeben“ (Windows fragt einmal nach Erlaubnis, danach geht es von selbst weiter). Die Freigabe erlaubt nur diesen Begleiter auf seinem Port und stuft nur Netzwerke, die Windows als öffentlich führt, auf privat um; sie ist nur am PC selbst möglich.

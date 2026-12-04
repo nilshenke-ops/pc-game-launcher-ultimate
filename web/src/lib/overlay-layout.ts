@@ -58,7 +58,7 @@ export function addWidget(l: OverlayLayout, id: string, view: { w: number; h: nu
   const edge = (x: number) => Math.min(x, view.w - x - W);
   const free = (x: number, y: number) => !taken.some((r) => x < r.x + r.w + gap && x + W + gap > r.x && y < r.y + r.h + gap && y + AUTO_H + gap > r.y);
   for (const x of [...new Set(cols)].sort((a, b) => edge(a) - edge(b)))
-    for (let y = 70; y + AUTO_H <= view.h - 10; y += 30)
+    for (let y = 92; y + AUTO_H <= view.h - 10; y += 30)   // below the bar (it ends at about 72 px)
       if (free(x, y)) return { ...l, widgets: [...l.widgets, { id, visible: true, x: x / view.w, y: y / view.h, w: W, h: 0 }] };
   const n = l.widgets.length; // screen full: slightly offset, so the title stays reachable
   return { ...l, widgets: [...l.widgets, { id, visible: true, x: Math.min(0.3 + (n % 5) * 0.04, 0.9), y: Math.min(0.15 + (n % 5) * 0.06, 0.9), w: W, h: 0 }] };
