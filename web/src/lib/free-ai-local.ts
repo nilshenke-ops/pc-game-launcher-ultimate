@@ -203,6 +203,8 @@ const sst = (p: SearchProvider, s: Stored): LocalState => unlockedSearch[p] ? "r
 let snap: LocalSnap = compute();
 const publish = () => { snap = compute(); listeners.forEach((l) => l()); };
 export const localAiSnapshot = () => snap;
+/** Calls fn whenever the keys change (the lazy loader local-ai.ts passes it on). */
+export const onLocalAiChange = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 export const useLocalAi = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => snap);
 export const readyProviders = (): LocalProvider[] => LOCAL_PROVIDERS.filter((p) => snap[p] === "ready");
 

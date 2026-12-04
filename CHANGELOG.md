@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.71.0 – 2026-12-04
+### Verbessert
+- **Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.
+- **Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:
+  - die Markenlogos (Discord, OBS, Steam …) – sobald ein Logo gezeigt wird; bis dahin steht kurz das Bild oder die Initialen da,
+  - das Journal mit seiner Datenbank – nur im vollen App-Fenster (für den Abgleich mit dem PC) und beim „Wo war ich noch mal?“-Hinweis, nicht mehr in Insel, Overlay und Widgets,
+  - die Suche (Strg+K) – beim ersten Öffnen,
+  - die KI-Schlüssel dieses Geräts (KI ohne PC) – nur auf Geräten, auf denen Schlüssel gespeichert sind; sonst erst, wenn KI-Einstellungen oder Sprachfunktionen sie brauchen,
+  - das Vormerken von Änderungen ohne PC (Warteschlange) – erst, wenn wirklich etwas vorgemerkt oder gesendet wird.
+
 ## 3.70.1 – 2026-12-04
 ### Behoben
 Gefunden bei einer automatischen Prüfung aller 60 Seiten auf Konsolenfehler, Serverfehler, kaputte Bilder, fehlende Beschriftungen, seitliches Überlaufen am Handy (390 und 340 px) und am iPad. Dort gab es keine Konsolen-, Server- oder Bildfehler und keine fehlenden Beschriftungen; gefunden wurden nur Darstellungsfehler an schmalen Bildschirmen:

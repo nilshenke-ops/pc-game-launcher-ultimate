@@ -283,6 +283,13 @@ sealed class MainForm : Form
     TrayAppContext? _app;
     readonly Panel _fallback = new() { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(10, 14, 26) };
     readonly Label _fallbackText = new() { Dock = DockStyle.Top, Height = 140, ForeColor = Color.Gainsboro, Font = new Font("Segoe UI", 11f), Padding = new Padding(24) };
+    readonly HiddenRelease _release;
+    string _origin = "";
+    /// <summary>Where the page was when its browser engine was released (hidden for long) – it opens there again.</summary>
+    string? _resumeUrl;
+    /// <summary>A page asked for (tray menu, pairing request) while the browser engine was not there yet.</summary>
+    string? _pendingHash;
+    bool _creating;
 
     public MainForm()
     {
@@ -299,6 +306,7 @@ sealed class MainForm : Form
         _fallback.Controls.Add(buttons);
         _fallback.Controls.Add(_fallbackText);
         Controls.Add(_fallback);
+        _release = new HiddenRelease(ReleaseWeb);
     }
 
     static Button MakeButton(string text, Action click)
@@ -326,25 +334,10 @@ sealed class MainForm : Form
             var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PCGameLauncherUltimate", "WebView2");
             var env = await CoreWebView2Environment.CreateAsync(null, dataDir);
             WebEnvironment = env;
-            _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(10, 14, 26) };
-            Controls.Add(_web);
-            _web.BringToFront();
-            await _web.EnsureCoreWebView2Async(env);
-            var core = _web.CoreWebView2;
-            var origin = $"http://127.0.0.1:{_s.Web.Port}";
-            core.Settings.AreDevToolsEnabled = false;
-            core.Settings.IsStatusBarEnabled = false;
-            core.Settings.AreDefaultScriptDialogsEnabled = true;
-            // The per-launch admin token is injected only into the companion's own origin.
-            await core.AddScriptToExecuteOnDocumentCreatedAsync($"if (location.origin === '{origin}') {{ window.__PGL_ADMIN__ = '{_s.Rpc.AdminToken}'; window.__PGL_EMBEDDED__ = true; }}");
-            core.NavigationStarting += (_, e) =>
-            {
-                if (e.Uri.StartsWith(origin + "/", StringComparison.OrdinalIgnoreCase) || e.Uri == origin) return;
-                e.Cancel = true;
-                OpenExternal(e.Uri);
-            };
-            core.NewWindowRequested += (_, e) => { e.Handled = true; OpenExternal(e.Uri); };
-            core.Navigate(origin + "/");
+            _origin = $"http://127.0.0.1:{_s.Web.Port}";
+            await CreateWebAsync(_origin + "/");
+            // Started into the tray: the page loads as before (first sync), and is released if the window stays hidden.
+            if (!Visible) _release.Arm();
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -355,6 +348,35 @@ sealed class MainForm : Form
             Log.Error("ui", "WebView2 konnte nicht starten: " + ex.Message);
             ShowFallback("Die eingebaute Oberfläche konnte nicht starten: " + ex.Message + "\nDer Companion läuft trotzdem – du kannst die Oberfläche im Browser öffnen.");
         }
+    }
+
+    /// <summary>Creates the browser engine of the window and opens <paramref name="url"/> (the app's own address).</summary>
+    async Task CreateWebAsync(string url)
+    {
+        if (_s == null || WebEnvironment == null) return;
+        var web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(10, 14, 26) };
+        _web = web;
+        Controls.Add(web);
+        web.BringToFront();
+        await web.EnsureCoreWebView2Async(WebEnvironment);
+        if (_web != web) return; // released again while starting
+        var core = web.CoreWebView2;
+        var origin = _origin;
+        core.Settings.AreDevToolsEnabled = false;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.AreDefaultScriptDialogsEnabled = true;
+        // The per-launch admin token is injected only into the companion's own origin.
+        await core.AddScriptToExecuteOnDocumentCreatedAsync($"if (location.origin === '{origin}') {{ window.__PGL_ADMIN__ = '{_s.Rpc.AdminToken}'; window.__PGL_EMBEDDED__ = true; }}");
+        core.NavigationStarting += (_, e) =>
+        {
+            if (e.Uri.StartsWith(origin + "/", StringComparison.OrdinalIgnoreCase) || e.Uri == origin) return;
+            e.Cancel = true;
+            OpenExternal(e.Uri);
+        };
+        core.NewWindowRequested += (_, e) => { e.Handled = true; OpenExternal(e.Uri); };
+        // A page asked for meanwhile wins over the remembered one.
+        if (_pendingHash != null) { url = origin + "/" + _pendingHash; _pendingHash = null; }
+        core.Navigate(url);
     }
 
     static void OpenExternal(string uri)
@@ -371,13 +393,16 @@ sealed class MainForm : Form
     }
 
     // Hidden in the tray or minimized (typical while gaming): the browser engine is suspended and gives memory back,
-    // so it uses no CPU at all. It continues where it was as soon as the window is shown again.
+    // so it uses no CPU at all. It continues where it was as soon as the window is shown again. Hidden for longer than
+    // HiddenRelease.After it is closed completely (ReleaseWeb) and built anew at the same page when the window opens.
     protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); _ = WebActive(Visible && WindowState != FormWindowState.Minimized); }
     protected override void OnResize(EventArgs e) { base.OnResize(e); _ = WebActive(Visible && WindowState != FormWindowState.Minimized); }
 
     bool _webActive = true;
     async Task WebActive(bool active)
     {
+        if (active) _release.Cancel(); else if (_web != null) _release.Arm();
+        if (active && _web == null && _resumeUrl != null) { await RecreateWebAsync(); return; }
         if (_web?.CoreWebView2 is not { } core || active == _webActive) return;
         _webActive = active;
         try
@@ -400,9 +425,56 @@ sealed class MainForm : Form
 
     public void Navigate(string hash)
     {
-        if (_web?.CoreWebView2 == null) return;
         var safe = new string(hash.Where(c => char.IsLetterOrDigit(c) || c is '#' or '/' or '-').ToArray());
+        if (_web?.CoreWebView2 == null) { _pendingHash = safe; return; } // opens there as soon as the page is (re)built
         _ = _web.CoreWebView2.ExecuteScriptAsync($"location.hash = '{safe}';");
+    }
+
+    /// <summary>
+    /// Hidden for <see cref="HiddenRelease.After"/>: the browser engine is closed completely (memory and its processes go back to
+    /// Windows). The address of the page is kept; showing the window builds it anew there – settings and lists come from the
+    /// companion, so nothing is lost. Not while the page plays sound (e.g. music or a soundboard preview); then it is tried later.
+    /// </summary>
+    bool ReleaseWeb()
+    {
+        if (_web == null || _creating || (Visible && WindowState != FormWindowState.Minimized)) return true;
+        if (_web.CoreWebView2 is not { } core) return false; // still starting
+        try { if (core.IsDocumentPlayingAudio) return false; } catch { /* treat as silent */ }
+        var url = core.Source;
+        _resumeUrl = url.StartsWith(_origin + "/", StringComparison.OrdinalIgnoreCase) ? url : _origin + "/";
+        var web = _web;
+        _web = null;
+        _webActive = false;
+        Controls.Remove(web);
+        web.Dispose();
+        Log.Info("ui", "Hauptfenster länger versteckt: Oberfläche freigegeben (wird beim Öffnen neu geladen).");
+        return true;
+    }
+
+    async Task RecreateWebAsync()
+    {
+        if (_creating || _resumeUrl == null) return;
+        _creating = true;
+        try
+        {
+            await CreateWebAsync(_resumeUrl);
+            _resumeUrl = null;
+            _webActive = true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("ui", "Oberfläche konnte nicht neu starten: " + ex.Message);
+            ShowFallback("Die eingebaute Oberfläche konnte nicht neu starten: " + ex.Message + "\nDer Companion läuft trotzdem – du kannst die Oberfläche im Browser öffnen.");
+        }
+        finally { _creating = false; }
+        // Hidden again while it was being built: the usual pause applies.
+        if (!(Visible && WindowState != FormWindowState.Minimized)) _ = WebActive(false);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _release.Dispose();
+        base.Dispose(disposing);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)

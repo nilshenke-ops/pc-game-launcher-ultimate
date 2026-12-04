@@ -66,7 +66,7 @@ describe("deck", () => {
 describe("offline copy", () => {
   // Found on a phone (2.8): a deck made without the PC was queued but not shown, because its list had no device copy.
   it("every list changed offline is also kept on the device", () => {
-    const src = readFileSync(new URL("./outbox.ts", import.meta.url), "utf8");
+    const src = readFileSync(new URL("./outbox-apply.ts", import.meta.url), "utf8");
     const patched = [...src.matchAll(/patch<[^>]*>\("([a-zA-Z.]+)"/g)].map((m) => m[1]);
     expect(patched).toContain("deck.list");
     for (const m of new Set(patched)) expect(CACHED_METHODS.has(m), m).toBe(true);

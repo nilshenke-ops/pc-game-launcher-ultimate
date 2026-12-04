@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { BRANDS, brandFor, isGameBrand } from "./brands";
+import { beforeAll, describe, expect, it } from "vitest";
+import { brandFor, isGameBrand, loadBrands, type Brand } from "./brands";
+
+let BRANDS: Brand[] = [];
+beforeAll(async () => { BRANDS = await loadBrands(); });
 
 describe("logos", () => {
   it("finds the right logo by the name the PC reports", () => {

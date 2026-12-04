@@ -52,7 +52,7 @@ import { parseMessageCommand, type Messenger } from "../lib/messaging";
 import { mainGame } from "../lib/running";
 import { homeRecent, type HistoryData } from "../lib/home-data";
 import { relTime } from "../lib/format";
-import { brandBg, brandFor } from "../lib/brands";
+import { brandBg, brandFor, useBrands } from "../lib/brands";
 import type { LibraryItem, Notification } from "../lib/types";
 import { BrandLogo } from "./brand-logo";
 import { useGlidePill } from "./glide-pill";
@@ -86,6 +86,7 @@ export function visibleTabs(widgets: IslandWidgetId[], gameRunning = false): Isl
 export const findWhatsApp = (items: LibraryItem[] | undefined) => items?.find((i) => /whatsapp/i.test(i.name));
 
 function AppLogo({ item }: { item: LibraryItem }) {
+  useBrands();
   const b = brandFor(item);
   if (b) return <BrandLogo brand={b} size={30} color="currentColor" />;
   if (item.iconData) return <img className="isl2-appimg" src={item.iconData} alt="" width={30} height={30} decoding="async" />;
@@ -427,6 +428,7 @@ export const IslandPanel = memo(function IslandPanel({ mood, floating, onClose }
   const gameLib = useRpc<{ items: LibraryItem[]; coversFromCdn?: boolean }>("library.list", {}, ["library"], online && !!game);
   const gItem = game ? gameLib.data?.items.find((i) => i.id === game.itemId) : undefined;
   const gCover = gItem?.coverUrl && (gameLib.data?.coversFromCdn || !gItem.coverUrl.includes("steamstatic")) ? gItem.coverUrl : undefined;
+  useBrands();
   const gBrand = gItem ? brandFor(gItem) : undefined;
   const gPic = gCover ?? gItem?.iconData ?? null;
   const [gAccent, setGAccent] = useState<string | null>(null);

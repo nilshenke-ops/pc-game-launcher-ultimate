@@ -18,6 +18,17 @@ sealed class WindowsOverlay(UiInvoker ui, IMetricsSource metrics) : IOverlay
     FullOverlayForm? _full;
     MiniOverlayForm? _mini;
     bool _fullOn, _miniOn;
+    HiddenRelease? _release;
+    /// <summary>The full overlay closed for longer than HiddenRelease.After: its window and browser engine are closed (opens anew next time).</summary>
+    HiddenRelease Release => _release ??= new HiddenRelease(() =>
+    {
+        if (_fullOn || _full == null) return true;
+        if (_full.PlayingAudio) return false;
+        _full.Dispose();
+        _full = null;
+        Log.Info("overlay", "Overlay länger geschlossen: Oberfläche freigegeben.");
+        return true;
+    });
 
     /// <summary>Set by the main window once WebView2 and the web server are ready.</summary>
     public CoreWebView2Environment? Environment { get; set; }
@@ -47,6 +58,7 @@ sealed class WindowsOverlay(UiInvoker ui, IMetricsSource metrics) : IOverlay
             _full ??= new FullOverlayForm(Environment, Origin, AdminToken, () => { HideFull(); Changed?.Invoke(); });
             _mini?.Hide();
             _fullOn = true;
+            Release.Cancel();
             _full.ShowOver(Screen.FromPoint(Cursor.Position));
             return (string?)null;
         });
@@ -64,6 +76,7 @@ sealed class WindowsOverlay(UiInvoker ui, IMetricsSource metrics) : IOverlay
     {
         _fullOn = false;
         _full?.HideOverlay();
+        if (_full != null) Release.Arm();
         if (_miniOn) ShowMini();
     }
 
@@ -74,7 +87,7 @@ sealed class WindowsOverlay(UiInvoker ui, IMetricsSource metrics) : IOverlay
         _mini.Refresh(_recording);
     }
 
-    public void Dispose() => ui.Invoke(() => { _full?.Dispose(); _mini?.Dispose(); });
+    public void Dispose() => ui.Invoke(() => { _release?.Dispose(); _full?.Dispose(); _mini?.Dispose(); });
 }
 
 /// <summary>Interactive overlay: a dimmed picture of the screen as background, the overlay page of the web app on top.</summary>
@@ -150,6 +163,8 @@ sealed class FullOverlayForm : Form
         g.FillRectangle(dim, 0, 0, r.Width, r.Height);
         return b;
     }
+
+    public bool PlayingAudio { get { try { return _web.CoreWebView2?.IsDocumentPlayingAudio == true; } catch { return false; } } }
 
     public void HideOverlay()
     {

@@ -16,7 +16,15 @@ import { defaultPrefs } from "./prefs-core";
 import { forgetCloudCopy } from "./cloud-sync";
 import { t } from "./i18n";
 import { hasAccessCode, moveSecret, rememberPassword, setCode } from "./account-secret";
-import { exportKeyBundle, importKeyBundle, rescopeLocalAi, whenLocalAiReady, wipeLocalAi } from "./free-ai-local";
+import { loadedLocalAi, localAi, whenLocalAiReady } from "./local-ai";
+
+// The key module is loaded only for these (rare) moments – see local-ai.ts.
+/** Forget the open keys and open those of the account now on this device (also takes over keys typed before any account). */
+const rescopeLocalAi = async () => { await (await localAi()).rescopeLocalAi(); };
+const wipeLocalAi = (user: string) => { void localAi().then((m) => m.wipeLocalAi(user)).catch(() => undefined); };
+const importKeyBundle = async (keys: unknown) => { await (await localAi()).importKeyBundle(keys); };
+/** The keys for the account blob. Not loaded = no key is open on this device (whenLocalAiReady() loads it where keys are kept). */
+const exportKeyBundle = () => loadedLocalAi()?.exportKeyBundle() ?? null;
 export { ACCOUNT_KEYS } from "./account-backup";
 
 const ITERATIONS = 250_000;
@@ -61,6 +69,7 @@ function localData(): Record<string, unknown> {
 
 export async function encryptDesign(enc: string, p: Prefs): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
+  await whenLocalAiReady();                                  // keys kept here are opened first, so the blob never leaves them out
   const keys = exportKeyBundle();
   const payload = { v: 3, prefs: designOf(p), local: localData(), ...(keys ? { keys } : {}) };
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(enc), new TextEncoder().encode(JSON.stringify(payload))));

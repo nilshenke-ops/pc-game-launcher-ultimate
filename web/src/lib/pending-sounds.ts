@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 import { client } from "./rpc";
 import { t } from "./i18n";
 import type { Sound } from "./types";
-import { outbox, substituteIds } from "./outbox";
+import { outbox } from "./outbox";
 
 /** Hotkeys, quick actions … made offline may refer to a waiting sound as "pending:<id>"; replaced by the PC's id after upload. */
 export const pendingRef = (id: string) => `pending:${id}`;
@@ -175,6 +175,7 @@ async function runPending(): Promise<{ sent: number; failed: number }> {
         let sound: Sound | undefined;
         if (p.kind === "file" && p.data) sound = await uploadBytes(p.name, new Uint8Array(p.data));
         else if (p.url) sound = await client.call<Sound>("sounds.importUrl", { url: p.url });
+        const { substituteIds } = await import("./outbox-apply");
         if (sound?.id) outbox.replaceAll(outbox.all().map((x) => ({ ...x, params: substituteIds(x.params, new Map([[pendingRef(p.id), sound!.id]])) })));
         await tx("readwrite", (s) => s.delete(p.id));
         sent++;

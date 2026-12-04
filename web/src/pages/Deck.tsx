@@ -12,7 +12,7 @@ import { ACTION_TYPES, gridFor, keyImage, MEDIA_KEYS, POWER_KEYS, moveKey, newId
 import type { LibraryItem, Profile, QuickAction, SoundsFile } from "../lib/types";
 import { DECK_ICONS, DeckIcon, KeyFace } from "../components/deck-icons";
 import { BrandLogo } from "../components/brand-logo";
-import { BRANDS, brandBg, brandFor, isGameBrand, type Brand } from "../lib/brands";
+import { brandBg, brandFor, brandList, isGameBrand, useBrands, type Brand } from "../lib/brands";
 import { runDeckAction } from "../lib/deck-run";
 import { Banner, Button, confirmDialog, Empty, Field, Loadable, Modal, Segmented } from "../components/ui";
 
@@ -49,6 +49,7 @@ function useLandscape() {
 
 /** Nexus Deck: big, freely designed keys – like a Stream Deck on the phone. */
 export default function DeckPage() {
+  useBrands(); // the starter deck and the keys use the real logos
   const decks = useRpc<{ decks: Deck[] }>("deck.list", {}, ["deck"]);
   const lib = useRpc<{ items: LibraryItem[]; running: string[] }>("library.list", {}, ["library"]);
   const quick = useRpc<{ actions: QuickAction[] }>("quick.list", {}, ["quick"]);
@@ -241,6 +242,7 @@ function KeyEditor({ value, isNew, deck, page, items, libLoaded, quick, sounds, 
   value: DeckKey; isNew: boolean; deck: Deck; page: DeckPage; items: LibraryItem[]; libLoaded: boolean; quick: QuickAction[]; sounds: { id: string; name: string }[]; profiles: Profile[];
   onClose: () => void; onSave: (k: DeckKey) => void; onDelete: () => void; onMove: () => void; onNewFolder: (name: string) => { deck: Deck; pageId: string };
 }) {
+  useBrands(); // the logo picker
   const [k, setK] = useState<DeckKey>(value);
   const [iconTab, setIconTab] = useState<"symbol" | "logo" | "emoji" | "cover" | "image">(k.icon?.startsWith("emoji:") ? "emoji" : k.icon?.startsWith("brand:") ? "logo" : k.icon === "cover" ? "cover" : k.icon?.startsWith("data:") ? "image" : "symbol");
   const [pendingDeck, setPendingDeck] = useState<Deck | null>(null);
@@ -343,7 +345,7 @@ function KeyEditor({ value, isNew, deck, page, items, libLoaded, quick, sounds, 
           )}
           {iconTab === "logo" && (() => {
             const q = logoSearch.trim().toLowerCase();
-            const shown = BRANDS.filter((b) => !q || b.name.toLowerCase().includes(q));
+            const shown = brandList().filter((b) => !q || b.name.toLowerCase().includes(q));
             const pick = (b: Brand) => <button key={b.id} type="button" className={k.icon === `brand:${b.id}` ? "on" : ""} aria-label={b.name} title={b.name} style={{ background: brandBg(b) }} onClick={() => set({ icon: `brand:${b.id}`, color: brandBg(b), textColor: null })}><BrandLogo brand={b} size={22} /></button>;
             const games = shown.filter(isGameBrand), apps = shown.filter((b) => !isGameBrand(b));
             return (

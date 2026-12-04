@@ -6,26 +6,28 @@ import { Link } from "react-router-dom";
 import { Flag, History as HistoryIcon, MapPin, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { dateTime } from "../lib/format";
-import { listKind, ready } from "../lib/journal";
-import { memorySummary, type GameRef, type Memory } from "../lib/journal-logic";
+import type { GameRef, Memory } from "../lib/journal-logic";
 
-let current: { game: GameRef; name: string } | null = null;
+type Summary = NonNullable<ReturnType<typeof import("../lib/journal-logic").memorySummary>>;
+let current: { game: GameRef; name: string; s: Summary } | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function showMemoryHint(game: GameRef, name: string) {
-  void ready.then(() => {
-    if (!memorySummary(listKind<Memory>("memory"), game)) return;
-    current = { game, name }; emit();
-  });
+  // The journal is loaded only now (not with the app's start).
+  void Promise.all([import("../lib/journal"), import("../lib/journal-logic")]).then(async ([j, l]) => {
+    await j.ready;
+    const s = l.memorySummary(j.listKind<Memory>("memory"), game);
+    if (!s) return;
+    current = { game, name, s }; emit();
+  }).catch(() => { /* no hint this time */ });
 }
 const close = () => { current = null; emit(); };
 
 export function MemoryHint() {
   const h = useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => current);
   if (!h) return null;
-  const s = memorySummary(listKind<Memory>("memory"), h.game);
-  if (!s) return null;
+  const s = h.s;
   return (
     <aside className="memory-hint fade-in" role="status" aria-label={t("Wo war ich noch mal?")}>
       <div className="row between nowrap">
