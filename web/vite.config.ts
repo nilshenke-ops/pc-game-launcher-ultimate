@@ -47,7 +47,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       // The hosted demo is one script file (simpler to publish); the real app splits pages into chunks.
-      output: demo ? { inlineDynamicImports: true, entryFileNames: "assets/app.js", assetFileNames: "assets/[name][extname]" } : { manualChunks: { react: ["react", "react-dom", "react-router-dom"] } },
+      output: demo ? { inlineDynamicImports: true, entryFileNames: "assets/app.js", assetFileNames: "assets/[name][extname]" } : { manualChunks: { react: ["react", "react-dom", "react-dom/client", "scheduler", "react-router-dom"] } },
+      // The small windows of the Windows companion (island, overlay, desktop widgets) start from their own slim page (widget.html).
+      ...(demo ? {} : { input: { main: new URL("./index.html", import.meta.url).pathname, widget: new URL("./widget.html", import.meta.url).pathname } }),
     },
   },
   test: { environment: "node", include: ["src/**/*.test.ts"] },

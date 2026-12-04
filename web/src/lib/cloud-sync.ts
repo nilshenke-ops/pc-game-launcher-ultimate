@@ -9,7 +9,6 @@
 //    (every change has an id), and what was changed on the PC in the meantime wins per field.
 // Only things that actually run something on the Windows PC (start a game, the soundboard, remote control …) need the PC to be connected.
 
-import { useSyncExternalStore } from "react";
 import { client, readJson, writeJson } from "./rpc";
 import { cloudApi } from "./cloud-account";
 import { session, type DesignSession } from "./design-account";
@@ -31,30 +30,10 @@ export const OP_METHODS = new Set(["library.update", "settings.save", "memory.co
 interface TokenRec { user: string; api: string; token: string; seq: number; have: Record<string, string>; pcAt: string | null; pcName: string | null; okAt: number | null }
 export interface PendingOp { id: string; method: string; params: Record<string, unknown>; base?: Record<string, unknown>; at: string }
 
-export interface CloudSyncStatus {
-  /** Signed in with an account on a cloud service (otherwise there is nothing to sync). */
-  active: boolean;
-  user: string | null;
-  /** "ok" the cloud answered, "unreachable" it did not, "unknown" not asked yet. */
-  cloud: "ok" | "unreachable" | "unknown";
-  /** A pull or a send is running right now. */
-  syncing: boolean;
-  /** Changes made here that the cloud does not have yet. */
-  pending: number;
-  /** When the cloud last answered / when the PC last uploaded. */
-  okAt: number | null;
-  pcSyncedAt: number | null;
-  pcName: string | null;
-  /** The newest state was taken over from the cloud and is shown. */
-  upToDate: boolean;
-  error: string | null;
-}
-
-let status: CloudSyncStatus = { active: false, user: null, cloud: "unknown", syncing: false, pending: 0, okAt: null, pcSyncedAt: null, pcName: null, upToDate: false, error: null };
-const listeners = new Set<() => void>();
-const setStatus = (p: Partial<CloudSyncStatus>) => { status = { ...status, ...p }; listeners.forEach((l) => l()); };
-export const cloudSyncStatus = () => status;
-export const useCloudSync = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => status);
+import { setCloudSyncStatus as setStatus, cloudSyncStatus } from "./cloud-sync-status";
+export { cloudSyncStatus, useCloudSync, type CloudSyncStatus } from "./cloud-sync-status";
+import type { CloudSyncStatus } from "./cloud-sync-status";
+const statusNow = cloudSyncStatus;
 
 // ------------------------------------------------------------------ the cloud calls
 
@@ -275,7 +254,7 @@ export function startCloudSync() {
     window.clearTimeout(timer);
     try {
       if (currentSession()) { await flushOps(); await pullNow(); maybeLinkPc(); }
-      else if (status.active) setStatus({ active: false, user: null, cloud: "unknown", upToDate: false });
+      else if (statusNow().active) setStatus({ active: false, user: null, cloud: "unknown", upToDate: false });
     } finally { timer = window.setTimeout(tick, document.visibilityState === "hidden" ? POLL_HIDDEN_MS : POLL_MS); }
   };
   const soon = (ms = 300) => { window.clearTimeout(timer); timer = window.setTimeout(tick, ms); };

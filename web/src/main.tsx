@@ -48,9 +48,11 @@ if ("serviceWorker" in navigator && window.isSecureContext && !embedded && !DEMO
 
 // English users wait for their texts (one small request) instead of seeing German first.
 void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
-startCloudSync();
+// The small windows of the Windows companion (island, overlay, desktop widgets) normally start from widget.html; should one still open
+// the full app, it does not poll the cloud too – that is the main window's job, once.
+const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
+if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startCloudSync(); startAccountToPc(); }
 startTapTracking();
-startAccountToPc();
 void languageReady().finally(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
 initTilt();
 watchPreloadErrors();
