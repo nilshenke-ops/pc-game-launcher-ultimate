@@ -155,7 +155,7 @@ public class LibraryImagesTests
         // library.json cannot be replaced (a folder in its place): removing the entry fails to save.
         File.Delete(json);
         Directory.CreateDirectory(json);
-        Assert.ThrowsAny<IOException>(() => s.Library.Remove("item_a"));
+        Assert.ThrowsAny<Exception>(() => s.Library.Remove("item_a")); // IOException on Linux, UnauthorizedAccessException on Windows
         Assert.True(File.Exists(Path.Combine(ImagesDir(dir), "item_a.icon.txt"))); // still there for the saved library
 
         // The old library.json comes back: after a restart the entry still has its icon.
