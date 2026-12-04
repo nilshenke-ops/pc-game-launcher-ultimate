@@ -724,7 +724,7 @@ export const IslandPanel = memo(function IslandPanel({ mood, floating, onClose }
     </div>
   );
 
-  const ENGINE_LABEL: Record<string, string> = { smart: "Automatisch", openrouter: "OpenRouter", groq: "Groq", cerebras: "Cerebras", mistral: "Mistral", pollinations: "Pollinations", router: "Router", ollama: "Lokale KI", local: "Eingebaut" };
+  const ENGINE_LABEL: Record<string, string> = { smart: "Automatisch", openrouter: "OpenRouter", groq: "Groq", cerebras: "Cerebras", mistral: "Mistral", sambanova: "SambaNova", pollinations: "Pollinations", router: "Router", ollama: "Lokale KI", local: "Eingebaut" };
   const noAiHere = !online && consent === "no";
   const SUGGEST = online
     ? ["Wie warm ist meine GPU?", "Starte Spotify", "Wie wird das Wetter morgen?", "Erzähl mir einen Witz"]

@@ -35,9 +35,10 @@ export const OPENROUTER_KEYS_URL = "https://openrouter.ai/keys";
 export const GROQ_KEYS_URL = "https://console.groq.com/keys";
 export const CEREBRAS_KEYS_URL = "https://cloud.cerebras.ai/platform";
 export const MISTRAL_KEYS_URL = "https://console.mistral.ai/api-keys";
+export const SAMBANOVA_KEYS_URL = "https://cloud.sambanova.ai/apis";
 /** Groq, Cerebras and Mistral: the free plan is a plan of the account, so the person confirms it first (OpenRouter prices every model instead). */
 const needsAttest = (p: { id: string; needsAttest?: boolean }) => p.needsAttest ?? p.id === "groq";
-const keyLabel = (id: string) => id === "openrouter" ? t("OpenRouter-Schlüssel") : id === "groq" ? t("Groq-Schlüssel") : id === "cerebras" ? t("Cerebras-Schlüssel") : t("Mistral-Schlüssel");
+const keyLabel = (id: string) => id === "openrouter" ? t("OpenRouter-Schlüssel") : id === "groq" ? t("Groq-Schlüssel") : id === "cerebras" ? t("Cerebras-Schlüssel") : id === "sambanova" ? t("SambaNova-Schlüssel") : t("Mistral-Schlüssel");
 const attestText = (name: string) => t("Ich bestätige: Mein {n}-Konto ist im kostenlosen Tarif und hat keine Zahlungsmethode.", { n: name });
 
 /** What each AI is good for – shown at every key, short and honest. */
@@ -46,6 +47,7 @@ export const CAN: Record<string, string> = {
   groq: "Kann: Fragen, Erklärungen, Zusammenfassungen – sehr schnell, dazu große Modelle (Llama, GPT-OSS). Wählen, wenn du schnelle Antworten willst. Weiß nichts Aktuelles (Sport, Nachrichten) ohne Websuche.",
   cerebras: "Kann: Fragen, Erklärungen, Kurztexte – die schnellste der Gratis-KIs, mit kleinerem Tageskontingent. Gut als zweite Wahl für schnelle Antworten. Weiß nichts Aktuelles (Sport, Nachrichten) ohne Websuche.",
   mistral: "Kann: Fragen, Texte, Übersetzen – stark in Deutsch und Europa-Themen, das große Modell schreibt am besten. Wählen für längere, gut formulierte Antworten. Weiß nichts Aktuelles (Sport, Nachrichten) ohne Websuche.",
+  sambanova: "Kann: Fragen, Erklärungen, Texte – sehr schnell auf eigener Chip-Hardware, große offene Modelle (Llama, GPT-OSS). Gute zusätzliche Reserve, wenn eine andere KI ihr Limit erreicht hat. Weiß nichts Aktuelles (Sport, Nachrichten) ohne Websuche.",
 };
 const STEPS: Record<string, { url?: string; urlLabel?: string; steps: string[]; hint?: string }> = {
   openrouter: { url: OPENROUTER_KEYS_URL, urlLabel: "openrouter.ai/keys", hint: "sk-or-…", steps: [
@@ -68,6 +70,11 @@ const STEPS: Record<string, { url?: string; urlLabel?: string; steps: string[]; 
     "Öffne „API Keys“, tippe auf „Create new key“ und kopiere den Schlüssel (32 Buchstaben und Ziffern).",
     "Bestätige unten, dass dein Konto im kostenlosen Tarif ist, füge den Schlüssel ein und tippe auf „Speichern & testen“.",
     "Hinterlege bei Mistral kein Zahlungsmittel und wechsle nicht auf einen bezahlten Tarif." ] },
+  sambanova: { url: SAMBANOVA_KEYS_URL, urlLabel: "cloud.sambanova.ai", hint: t("Schlüssel aus cloud.sambanova.ai"), steps: [
+    "Öffne cloud.sambanova.ai und melde dich an (kostenloser Tarif, keine Karte nötig).",
+    "Öffne „API Keys“ und kopiere deinen Schlüssel.",
+    "Bestätige unten, dass dein Konto im kostenlosen Tarif ist, füge den Schlüssel ein und tippe auf „Speichern & testen“.",
+    "Hinterlege bei SambaNova kein Zahlungsmittel und wechsle nicht auf den Developer-Tarif." ] },
 };
 
 function Key({ label, value, set, hint }: { label: string; value: string; set: (v: string) => void; hint?: string }) {
@@ -288,10 +295,10 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
  */
 function LocalAiSetup({ online = false }: { online?: boolean }) {
   const snap = useLocalAi();
-  const [keys, setKeys] = useState<Record<LocalProvider, string>>({ openrouter: "", groq: "", cerebras: "", mistral: "" });
+  const [keys, setKeys] = useState<Record<LocalProvider, string>>({ openrouter: "", groq: "", cerebras: "", mistral: "", sambanova: "" });
   const [pass, setPass] = useState("");
   const keep = false;   // keys sealed with the device key need no "keep unlocked in this tab"
-  const [attest, setAttest] = useState<Record<LocalProvider, boolean>>({ openrouter: true, groq: false, cerebras: false, mistral: false });
+  const [attest, setAttest] = useState<Record<LocalProvider, boolean>>({ openrouter: true, groq: false, cerebras: false, mistral: false, sambanova: false });
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [skeys, setSkeys] = useState<Record<string, string>>({});

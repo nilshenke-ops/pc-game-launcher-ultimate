@@ -1,4 +1,4 @@
-// OpenRouter, Groq, Cerebras and Mistral WITHOUT the PC: the key is typed on this device, locked with a password only the person knows (AES-GCM, key from
+// OpenRouter, Groq, Cerebras, Mistral and SambaNova WITHOUT the PC: the key is typed on this device, locked with a password only the person knows (AES-GCM, key from
 // PBKDF2) and only ever sent to its own service – straight from the browser (both allow that). The same cost rules as at the PC apply:
 // only free models (price 0 in every field, ":free" or exactly "openrouter/free"), checked again before every request, maximum price 0
 // in every OpenRouter request, fixed addresses, no top-up, no paid fallback. Without the password the key is unreadable; with the PC
@@ -11,11 +11,11 @@ import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./spor
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
 
-export type LocalProvider = "openrouter" | "groq" | "cerebras" | "mistral";
-export const LOCAL_PROVIDERS: readonly LocalProvider[] = ["openrouter", "groq", "cerebras", "mistral"];
-export const LOCAL_NAME: Record<LocalProvider, string> = { openrouter: "OpenRouter", groq: "Groq", cerebras: "Cerebras", mistral: "Mistral" };
-const BASE: Record<LocalProvider, string> = { openrouter: "https://openrouter.ai/api/v1", groq: "https://api.groq.com/openai/v1", cerebras: "https://api.cerebras.ai/v1", mistral: "https://api.mistral.ai/v1" };
-const HOST: Record<LocalProvider, string> = { openrouter: "openrouter.ai", groq: "api.groq.com", cerebras: "api.cerebras.ai", mistral: "api.mistral.ai" };
+export type LocalProvider = "openrouter" | "groq" | "cerebras" | "mistral" | "sambanova";
+export const LOCAL_PROVIDERS: readonly LocalProvider[] = ["openrouter", "groq", "cerebras", "mistral", "sambanova"];
+export const LOCAL_NAME: Record<LocalProvider, string> = { openrouter: "OpenRouter", groq: "Groq", cerebras: "Cerebras", mistral: "Mistral", sambanova: "SambaNova" };
+const BASE: Record<LocalProvider, string> = { openrouter: "https://openrouter.ai/api/v1", groq: "https://api.groq.com/openai/v1", cerebras: "https://api.cerebras.ai/v1", mistral: "https://api.mistral.ai/v1", sambanova: "https://api.sambanova.ai/v1" };
+const HOST: Record<LocalProvider, string> = { openrouter: "openrouter.ai", groq: "api.groq.com", cerebras: "api.cerebras.ai", mistral: "api.mistral.ai", sambanova: "api.sambanova.ai" };
 /** Their free plan is a plan of the account (not a price on the model): the person confirms "free plan, no payment method" first. */
 export const needsAttestation = (p: LocalProvider) => p !== "openrouter";
 
@@ -60,6 +60,7 @@ export function keyLooksRight(p: LocalProvider, key: string): boolean {
     case "groq": return key.startsWith("gsk_");
     case "cerebras": return key.startsWith("csk-");
     case "mistral": return /^[A-Za-z0-9]{32}$/.test(key);
+    case "sambanova": return !/^(sk-|gsk_|csk-|AIza|nvapi-|xai-|ghp_|github_pat_|hf_|tvly-|pplx-)/.test(key);   // no fixed prefix: only keys of other services are refused
   }
 }
 const WRONG_KEY: Record<LocalProvider, string> = {
@@ -67,6 +68,7 @@ const WRONG_KEY: Record<LocalProvider, string> = {
   groq: "Das sieht nicht nach einem Groq-Schlüssel aus (er beginnt mit „gsk_“).",
   cerebras: "Das sieht nicht nach einem Cerebras-Schlüssel aus (er beginnt mit „csk-“).",
   mistral: "Das sieht nicht nach einem Mistral-Schlüssel aus (32 Buchstaben und Ziffern, ohne Vorsilbe).",
+  sambanova: "Das sieht nach dem Schlüssel eines anderen Dienstes aus – für SambaNova bitte den Schlüssel aus cloud.sambanova.ai einfügen.",
 };
 
 // ------------------------------------------------------------------ the lock (password → AES-GCM key)
@@ -166,9 +168,9 @@ const scopeUser = (): string => { try { return readJson<{ user?: string }>(ACCOU
 let scope = scopeUser();
 const nm = (base: string) => (scope ? `${base}@${scope}` : base);
 const STORE = () => nm(BASE_STORE), SESSION = () => nm(BASE_SESSION), SESSION_S = () => nm(BASE_SESSION_S), SESSION_E = () => nm(BASE_SESSION_E);
-interface Stored { openrouter?: Locked; groq?: Locked; cerebras?: Locked; mistral?: Locked; attested?: Partial<Record<LocalProvider, boolean>>; groqAttested?: boolean; search?: Partial<Record<SearchProvider, Locked>>; eleven?: Locked }
+interface Stored { openrouter?: Locked; groq?: Locked; cerebras?: Locked; mistral?: Locked; sambanova?: Locked; attested?: Partial<Record<LocalProvider, boolean>>; groqAttested?: boolean; search?: Partial<Record<SearchProvider, Locked>>; eleven?: Locked }
 /** "Free plan" confirmations; older versions stored only the one for Groq. */
-const attestedOf = (s: Stored): Record<LocalProvider, boolean> => ({ openrouter: true, groq: !!(s.attested?.groq ?? s.groqAttested), cerebras: !!s.attested?.cerebras, mistral: !!s.attested?.mistral });
+const attestedOf = (s: Stored): Record<LocalProvider, boolean> => ({ openrouter: true, groq: !!(s.attested?.groq ?? s.groqAttested), cerebras: !!s.attested?.cerebras, mistral: !!s.attested?.mistral, sambanova: !!s.attested?.sambanova });
 const read = (): Stored => { try { return readJson<Stored>(STORE()) ?? {}; } catch { return {}; } };
 let quietWrites = 0;
 const write = (s: Stored) => {
@@ -181,7 +183,7 @@ const unlockedSearch: Partial<Record<SearchProvider, string>> = (() => { try { r
 const unlocked: Partial<Record<LocalProvider, string>> = (() => { try { return readJson<Partial<Record<LocalProvider, string>>>(SESSION(), "session") ?? {}; } catch { return {}; } })();
 
 export type LocalState = "none" | "locked" | "ready";
-export interface LocalSnap { openrouter: LocalState; groq: LocalState; cerebras: LocalState; mistral: LocalState; attested: Record<LocalProvider, boolean>; search?: Record<SearchProvider, LocalState>; eleven?: LocalState;
+export interface LocalSnap { openrouter: LocalState; groq: LocalState; cerebras: LocalState; mistral: LocalState; sambanova: LocalState; attested: Record<LocalProvider, boolean>; search?: Record<SearchProvider, LocalState>; eleven?: LocalState;
   /** An old key locked with a password is still closed (asked for once, then it moves to the device key). */ pw?: boolean;
   /** The device-sealed keys are being opened right now (a moment after the page starts). */ loading?: boolean }
 const listeners = new Set<() => void>();
@@ -192,7 +194,7 @@ export function lockKindOf(slot: string): "password" | "device" | null {
   const l: Locked | undefined = slot === "eleven" ? s.eleven : slot.startsWith("search:") ? s.search?.[slot.slice(7) as SearchProvider] : s[slot as LocalProvider];
   return l ? (l.v === 1 ? "password" : "device") : null;
 }
-const computeBase = (): LocalSnap => { const s = read(); const at = attestedOf(s); const st = (p: LocalProvider): LocalState => unlocked[p] && at[p] ? "ready" : s[p] ? "locked" : "none"; return { openrouter: st("openrouter"), groq: st("groq"), cerebras: st("cerebras"), mistral: st("mistral"), attested: at, search: { tavily: sst("tavily", s), serper: sst("serper", s) }, eleven: unlockedEleven ? "ready" : s.eleven ? "locked" : "none" }; };
+const computeBase = (): LocalSnap => { const s = read(); const at = attestedOf(s); const st = (p: LocalProvider): LocalState => unlocked[p] && at[p] ? "ready" : s[p] ? "locked" : "none"; return { openrouter: st("openrouter"), groq: st("groq"), cerebras: st("cerebras"), mistral: st("mistral"), sambanova: st("sambanova"), attested: at, search: { tavily: sst("tavily", s), serper: sst("serper", s) }, eleven: unlockedEleven ? "ready" : s.eleven ? "locked" : "none" }; };
 const compute = (): LocalSnap => {
   const base = computeBase(), s = read();
   const closed = (l: Locked | undefined, open: boolean) => !!l && l.v === 1 && !open;
@@ -487,7 +489,7 @@ export async function testLocal(p: LocalProvider, o: Opts = {}): Promise<{ ok: b
 }
 
 /**
- * The chain for a question without the PC: OpenRouter, Groq, Cerebras, Mistral (those whose key is unlocked on this device), then – only with this device's yes – the
+ * The chain for a question without the PC: OpenRouter, Groq, Cerebras, Mistral, SambaNova (those whose key is unlocked on this device), then – only with this device's yes – the
  * anonymous Pollinations service. If none can answer, an honest error that lists why.
  */
 export async function askLocalChain(question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {

@@ -47,8 +47,8 @@ export async function whenLocalAiReady(): Promise<void> {
 }
 
 const IDLE: LocalSnap = {
-  openrouter: "none", groq: "none", cerebras: "none", mistral: "none",
-  attested: { openrouter: true, groq: false, cerebras: false, mistral: false },
+  openrouter: "none", groq: "none", cerebras: "none", mistral: "none", sambanova: "none",
+  attested: { openrouter: true, groq: false, cerebras: false, mistral: false, sambanova: false },
   search: { tavily: "none", serper: "none" }, eleven: "none", pw: false, loading: false,
 };
 export const localAiSnapshot = (): LocalSnap => mod?.localAiSnapshot() ?? IDLE;

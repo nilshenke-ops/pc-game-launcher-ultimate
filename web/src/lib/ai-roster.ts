@@ -47,7 +47,7 @@ const ORDER: Record<RosterState, number> = { works: 0, limit: 1, problem: 2, beg
 export function buildRoster(ai: AiOverview | null | undefined, st: AssistantLite | null | undefined, device: LocalSnap | null | undefined, consent: "yes" | "no" | "ask" = "no", when: (iso: string) => string = (x) => x): RosterRow[] {
   const rows: RosterRow[] = [{ id: "local", name: t("Eingebaute Hilfe"), kind: "builtin", state: "works", text: t("Funktioniert immer – kostenlos, auch ohne Internet (Befehle, Fragen zur App, deine Bibliothek)") }];
 
-  // OpenRouter, Groq, Cerebras, Mistral, Pollinations, Ollama
+  // OpenRouter, Groq, Cerebras, Mistral, SambaNova, Pollinations, Ollama
   const names: Record<string, string> = { ...LOCAL_NAME, pollinations: "Pollinations", ollama: "Lokale KI (Ollama)" };
   const ids = ai ? ai.providers.map((p) => p.id) : [...LOCAL_PROVIDERS, "pollinations"];
   for (const id of ids) {
