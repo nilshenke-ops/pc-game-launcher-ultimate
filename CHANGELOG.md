@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.70.1 – 2026-12-04
+### Behoben
+Gefunden bei einer automatischen Prüfung aller 60 Seiten auf Konsolenfehler, Serverfehler, kaputte Bilder, fehlende Beschriftungen, seitliches Überlaufen am Handy (390 und 340 px) und am iPad. Dort gab es keine Konsolen-, Server- oder Bildfehler und keine fehlenden Beschriftungen; gefunden wurden nur Darstellungsfehler an schmalen Bildschirmen:
+- **JARVIS/Assistent:** Die Tab-Leiste („Gespräch · Aufträge · KI & Einstellungen“) ragte am Handy aus ihrer runden Leiste heraus. Die Tabs teilen sich jetzt die Breite. Außerdem ragten längere Beispiel-Vorschläge am kleinen Handy auf beiden Seiten über den Rand; sie umbrechen jetzt in ihrem Feld.
+- **Kopfzeilen von Karten** (Diagnose „Erneut prüfen“, Monitor „Spielgrößen berechnen“, Hilfe „Companion noch nicht gebaut“): Der Knopf bzw. die Plakette ragte am kleinen Handy über den Rand; sie rutschen jetzt in eine eigene Zeile, wenn der Platz nicht reicht.
+- **Startseite:** Die Leistungs-Kachel ragte am kleinen Handy 21 px über den Rand.
+### Hinweis
+- Die Tabelle auf der Netzwerk-Seite meldete die Prüfung auch, sie scrollt aber absichtlich in einem eigenen Rahmen und die Seite selbst bleibt ruhig; das ist kein Fehler.
+
 ## 3.70.0 – 2026-12-04
 ### Verbessert
 - **Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus.

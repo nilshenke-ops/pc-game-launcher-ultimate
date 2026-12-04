@@ -3550,3 +3550,23 @@ a.card:active, .card[role="button"]:active, button.card:active, .game-card:activ
 .xs-warn > svg { color: #fbbf24; flex: none; margin-top: 2px; }
 .xs-warnbody { display: grid; gap: 6px; justify-items: start; min-width: 0; }
 .xs-addr { user-select: all; overflow-wrap: anywhere; }
+
+/* ---- small phones (3.70.1): nothing may reach past the screen edge */
+/* the title and the action of a card header: the action drops to its own line when the two do not fit */
+.card-head { flex-wrap: wrap; row-gap: 8px; }
+.card-head h2, .card-head h3 { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.card-head .meta { min-width: 0; max-width: 100%; }
+.card-head .meta .badge { white-space: normal; text-align: left; }
+/* JARVIS / assistant tabs: share the width instead of sticking out of their rounded bar */
+.as-tabs { width: fit-content; max-width: 100%; }
+.as-tab { min-width: 0; }
+@media (max-width: 520px) {
+  .as-tabs { width: 100%; }
+  .as-tab { flex: 1 1 0; padding: 8px 8px; white-space: normal; line-height: 1.15; text-align: center; font-size: .86rem; }
+}
+/* the performance tile on the start page */
+.hs-perf { min-width: 0; max-width: 100%; }
+.hs-perf-txt { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 400px) { .hs-perf { padding: 14px 14px; gap: 10px; } }
+/* a suggestion that is longer than the screen wraps inside its chip instead of sticking out on both sides */
+.as-examples .chip, .as-sugg .chip { max-width: 100%; white-space: normal; text-align: center; }
