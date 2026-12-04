@@ -4,12 +4,26 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.70.2 – 2026-12-04
+## 3.70.3 – 2026-12-04
 ### Verbessert
 - **JARVIS-Insel, Overlay und Desktop-Widgets brauchen weniger Arbeitsspeicher und starten schneller.** Jedes dieser Fenster lud bisher die komplette App (alle Seiten, Navigation, bewegter Hintergrund) und fragte zusätzlich alle 10 Sekunden die Cloud ab, also mehrfach parallel zum Hauptfenster. Sie starten jetzt über eine eigene schlanke Seite (`widget.html`), die nur die Verbindung zum PC, Einstellungen, Texte und die eine angezeigte Ansicht lädt.
   - Beim Start geladenes JavaScript: Insel 958 → 476 kB, Desktop-Widget 1020 → 677 kB, Overlay 1210 → 1034 kB.
   - Cloud-Sync und das Übertragen von Konto-Einstellungen an den PC laufen nur noch im Hauptfenster, einmal statt pro Fenster.
   - Der bewegte Hintergrund (Canvas-Animation) läuft in diesen Fenstern nicht mehr unsichtbar mit.
+
+## 3.70.2 – 2026-12-04
+### Behoben
+Zweite, genauere Prüfung für PC (1440 px) und Handy (390 px): alle 60 Seiten auf abgeschnittenen Text, sich überdeckende Knöpfe, zu kleine Tipp-Ziele und Schrift, verzerrte Bilder, Kontrast und verdeckte Seitenenden, dazu Bildschirmfotos der wichtigsten Seiten durchgesehen.
+- **JARVIS/Assistent: Die Seite sprang beim Öffnen nach unten** (am PC um 136 px, am Handy um über 700 px), sodass Überschrift und Tabs aus dem Bild liefen. Ein Scroll auf das Chat-Ende lief auch bei leerem Chat. Jetzt scrollt die Seite nur noch, wenn es ein Gespräch gibt.
+- **Grauer Zusatztext war auf dem Lavendel-Glas-Hintergrund schwer lesbar** (Kontrast nur etwa 2 bis 2,7 zu 1, lesbar sind mindestens 4,5 zu 1). Die Farbe der Zweitschrift richtet sich jetzt nach dem Hintergrund des gewählten Themes und wird nur dann heller, wenn der Kontrast sonst zu gering wäre (gemessen: 2,7 → 5,6 zu 1; über der hellen Kugel 2,1 → 3,9). Normale dunkle und helle Themes bleiben unverändert. Ebenso die Platzhalter in Suchfeldern („Spiele durchsuchen …“), die fast unsichtbar waren.
+- **Einstellungen: Das Suchfeld sah doppelt aus** (eine runde Fläche in einer zweiten, versetzten). Jetzt ein einziges rundes Feld.
+- **Auswahlfelder** (zum Beispiel in den Overlay-Einstellungen) schnitten lange Einträge am Handy mitten im Buchstaben ab („…Launchers (Plug“); jetzt enden sie mit „…“.
+- **Quick Actions:** Der Hinweistext klebte ohne Abstand an der Karte darunter.
+- **Tipp-Ziele am Handy:** Kleine Textlinks („Gerät koppeln“, „Automatisierungen“, „Audio einrichten“ u. a.), kleine Knöpfe („Alle“) und die Pokal-Fläche im Gaming-Raum sind jetzt größer zu treffen (die Optik bleibt gleich).
+- **Kleine Überschrift über jedem Seitentitel** („SYSTEM“, „AUDIO“ …) war nur 10 px groß, jetzt mindestens 11 px.
+### Hinweis
+- Als „Überlappung“ gemeldet, aber kein Fehler: Auswahlfelder in eingeklappten Bereichen (zum Beispiel in den Overlay-Einstellungen) und für Screenreader versteckte Texte.
+- Geprüft wurde jede Seite im Ausgangszustand, nicht jeder Zustand nach Klicks oder mit deinen echten Daten.
 
 ## 3.70.1 – 2026-12-04
 ### Behoben

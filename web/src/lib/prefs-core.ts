@@ -412,6 +412,17 @@ export function contrast(a: string, b: string) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
+/**
+ * The colour of secondary text ("muted"): the usual grey-blue, but pulled towards the main text colour just far enough to be readable on the
+ * background it really sits on (at least 4.5 : 1, WCAG AA) – never past 90 % of the way, so it stays visibly softer than the main text.
+ * A plain dark or light theme keeps its usual colour; a bright picture background (scene) needs the stronger one.
+ */
+export function readableMuted(base: string, text: string, bg: string, min = 4.5) {
+  if (contrast(base, bg) >= min) return base;
+  for (let k = 1; k <= 9; k++) { const c = mix(base, text, k / 10); if (contrast(c, bg) >= min) return c; }
+  return mix(base, text, 0.9);
+}
+
 export function mix(a: string, b: string, t: number) {
   const x = hexToRgb(a), y = hexToRgb(b);
   return "#" + x.map((c, i) => Math.round(c + (y[i] - c) * t).toString(16).padStart(2, "0")).join("");

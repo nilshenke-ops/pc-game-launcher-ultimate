@@ -9,6 +9,7 @@ import "./styles.css";
 import "./styles-refresh.css";
 import "./motion-pack.css";
 import "./overlay-modern.css";
+import "./polish.css";
 import { lazyRetry, watchPreloadErrors } from "./lib/lazy-retry";
 import { loadRemotePrefs, usePrefs } from "./lib/prefs";
 import "./lib/state";
