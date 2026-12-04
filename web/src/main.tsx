@@ -4,6 +4,7 @@ import "./styles.css";
 import "./styles-refresh.css";
 import "./motion-pack.css";
 import "./overlay-modern.css";
+import "./polish.css";
 import { initTilt } from "./lib/pointer-tilt";
 import { watchPreloadErrors } from "./lib/lazy-retry";
 import "./lib/prefs";

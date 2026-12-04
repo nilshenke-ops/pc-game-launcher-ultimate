@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { client, readJson, writeJson } from "./rpc";
 import { setLanguage } from "./i18n";
 import { setTilt } from "./tilt";
-import { BG_SCENES, DEFAULT_THEME, defaultPrefs, keepMotion, hexToRgb, homeVariant, contrast, mix, sanitizePrefs, withProfileTheme, type Prefs, type Theme } from "./prefs-core";
+import { BG_SCENES, DEFAULT_THEME, defaultPrefs, keepMotion, hexToRgb, homeVariant, contrast, mix, readableMuted, sanitizePrefs, withProfileTheme, type Prefs, type Theme } from "./prefs-core";
 import type { ProfileTheme } from "./types";
 
 export * from "./prefs-core";
@@ -153,6 +153,11 @@ export function applyTheme(t: Theme) {
   const dark = t.mode === "dark";
   const text = dark ? "#e8edf7" : "#0f172a";
   const surface = dark ? mix(t.background, "#ffffff", 0.06) : "#ffffff";
+  // What the text really sits on: the page colour under the glass surface – and, with a picture background, the brighter parts of the picture
+  // (the lavender glass scene has big light bubbles), so the secondary text is judged against those.
+  const hasPicture = !!(t.bgImage || t.bgScene);
+  const effective = mix(t.background, surface, Math.min(1, Math.max(0, t.surfaceAlpha)));
+  const sceneBg = hasPicture ? mix(effective, dark ? "#ffffff" : "#000000", dark ? 0.24 : 0.18) : effective;
   const vars: Record<string, string> = {
     "--bg": t.background,
     "--bg-2": dark ? mix(t.background, "#ffffff", 0.03) : mix(t.background, "#000000", 0.03),
@@ -162,7 +167,7 @@ export function applyTheme(t: Theme) {
     "--border": dark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.1)",
     "--border-strong": dark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.2)",
     "--text": text,
-    "--muted": dark ? "#93a0b8" : "#475569",
+    "--muted": readableMuted(dark ? "#93a0b8" : "#475569", text, sceneBg),
     "--primary": t.primary,
     "--primary-rgb": hexToRgb(t.primary).join(","),
     "--on-primary": contrast(t.primary, "#000000") > contrast(t.primary, "#ffffff") ? "#04121a" : "#ffffff",
