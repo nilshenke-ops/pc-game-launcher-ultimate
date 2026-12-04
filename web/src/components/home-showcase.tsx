@@ -16,7 +16,7 @@ import { session } from "../lib/design-account";
 import { Button, Modal } from "./ui";
 import { Art, useLaunch } from "./launch-tiles";
 import { BrandLogo } from "./brand-logo";
-import { brandById } from "../lib/brands";
+import { brandById, useBrands } from "../lib/brands";
 import { GAME_PASS_PATH } from "../lib/launcher-logos";
 
 // ------------------------------------------------------------------ the name on the greeting (this device only)
@@ -48,6 +48,7 @@ function ControllerArt() {
 
 /** The real logos on the shortcut tiles: Xbox (white, as in the mock-up) and the Xbox Game Pass app icon as it is. */
 function XboxMark() {
+  useBrands();
   const b = brandById("xbox");
   return b ? <BrandLogo brand={b} size="64%" color="currentColor" /> : <Gamepad2 size={34} />;
 }
@@ -55,6 +56,7 @@ function GamePassMark() {
   return <svg viewBox="0 0 512 512" width="92%" height="92%" role="img" aria-label="Xbox Game Pass" className="brand-logo"><path d={GAME_PASS_PATH} fill="currentColor" fillRule="evenodd" /></svg>;
 }
 function SteamMark() {
+  useBrands();
   const b = brandById("steam");
   return b ? <BrandLogo brand={b} size="62%" color="currentColor" /> : <Gamepad2 size={34} />;
 }

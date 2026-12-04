@@ -13,6 +13,7 @@ import { captureAdminToken, captureHandoff, client, demoRequested } from "./lib/
 import { startCloudSync } from "./lib/cloud-sync";
 import { startTapTracking } from "./lib/last-tap";
 import { startAccountToPc } from "./lib/account-to-pc";
+import { startLocalAiIfKeys } from "./lib/local-ai";
 import { DEMO_BUILD } from "./lib/demo-flag";
 import { languageReady } from "./lib/i18n";
 import App from "./App";
@@ -53,6 +54,7 @@ void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
 const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
 if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startCloudSync(); startAccountToPc(); }
 startTapTracking();
+startLocalAiIfKeys();
 void languageReady().finally(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
 initTilt();
 watchPreloadErrors();

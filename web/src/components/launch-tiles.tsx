@@ -8,7 +8,7 @@ import { toast } from "../lib/hooks";
 import { bumpUsage } from "../lib/prefs";
 import { gradientFor, initials } from "../lib/format";
 import type { LibraryItem } from "../lib/types";
-import { brandFor } from "../lib/brands";
+import { brandFor, useBrands } from "../lib/brands";
 import { BrandLogo } from "./brand-logo";
 import { showMemoryHint } from "./memory-hint";
 
@@ -48,6 +48,7 @@ export function tileArt(item: LibraryItem, coverAllowed = true) {
 
 export function Art({ item, coverAllowed }: { item: LibraryItem; coverAllowed: boolean }) {
   const [broken, setBroken] = useState(false);
+  useBrands(); // draws again once the logos are loaded
   const art = tileArt(item, coverAllowed);
   if (art.brand) return <span className="tile-brand"><BrandLogo brand={art.brand} size="56%" color="currentColor" /></span>;
   if (art.pic && !broken) return <img src={art.pic} alt="" loading="lazy" onError={() => setBroken(true)} />;

@@ -3,7 +3,8 @@
 
 import { client, RpcError } from "./rpc";
 import { t } from "./i18n";
-import { needsConfirm, outbox, prepareForPc, substituteIds, type OutboxEntry } from "./outbox";
+import { needsConfirm, outbox, type OutboxEntry } from "./outbox";
+import type * as OutboxApply from "./outbox-apply";
 import { uploadQueuedPluginFile } from "./plugins-offline";
 import { syncPending } from "./pending-sounds";
 
@@ -15,6 +16,8 @@ export async function syncOutbox(opts: { retryFailed?: boolean } = {}): Promise<
   let sent = 0, failed = 0, waiting = 0;
   try {
     await syncPending(); // sounds first: queued hotkeys/actions may refer to them
+    if (outbox.list().length === 0) return { sent, failed, waiting };
+    const { prepareForPc, substituteIds } = await import("./outbox-apply");   // only when something waits
     for (const e of [...outbox.list()]) {
       const entry = outbox.all().find((x) => x.id === e.id);
       if (!entry || (entry.error && !opts.retryFailed)) { if (entry?.error) failed++; continue; }
@@ -22,7 +25,7 @@ export async function syncOutbox(opts: { retryFailed?: boolean } = {}): Promise<
       // (they do not depend on a plugin – plugin changes all wait together).
       if (needsConfirm(entry)) { waiting++; continue; }
       try {
-        const result = await send(entry);
+        const result = await send(entry, prepareForPc);
         outbox.remove(entry.id);
         sent++;
         // A new object got its real id from the PC: later queued changes that refer to it now use that id.
@@ -45,7 +48,7 @@ export async function syncOutbox(opts: { retryFailed?: boolean } = {}): Promise<
   return { sent, failed, waiting };
 }
 
-async function send(e: OutboxEntry): Promise<unknown> {
+async function send(e: OutboxEntry, prepareForPc: typeof OutboxApply.prepareForPc): Promise<unknown> {
   if (JSON.stringify(e.params).includes('"pending:')) throw new RpcError("pending-sound", t("Bezieht sich auf einen Sound, der noch nicht auf dem PC ist (siehe Soundboard → Wartet auf PC)."));
   if (e.method === "plugins.importFile") return uploadQueuedPluginFile(e);
   // Only the audio values changed offline are applied on top of the PC's current settings.

@@ -20,6 +20,17 @@ sealed class WindowsDesktopIsland(UiInvoker ui) : IDesktopIsland
     CoreWebView2Environment? _env;
     string? _origin, _token;
     bool _wanted;
+    HiddenRelease? _release;
+    /// <summary>Hidden (switched off, or a game runs) for longer than HiddenRelease.After: window and browser engine are closed; the next show builds them anew.</summary>
+    HiddenRelease Release => _release ??= new HiddenRelease(() =>
+    {
+        if (_form == null || _form.Visible) return true;
+        if (_form.PlayingAudio) return false;
+        _form.Dispose();
+        _form = null;
+        Log.Info("island", "JARVIS-Insel länger versteckt: Oberfläche freigegeben.");
+        return true;
+    });
 
     public bool Supported => true;
     public bool Visible => _form?.Visible == true;
@@ -37,7 +48,8 @@ sealed class WindowsDesktopIsland(UiInvoker ui) : IDesktopIsland
         _wanted = on;
         return ui.Invoke(() =>
         {
-            if (!on) { _form?.Rest(); return (string?)null; }
+            if (!on) { _form?.Rest(); if (_form != null) Release.Arm(); return (string?)null; }
+            _release?.Cancel();
             if (_env == null || _origin == null || _token == null) return null; // opens as soon as the window is ready
             _form ??= new IslandForm(_env, _origin, _token);
             _form.SetLook(_position, _opacity);
@@ -54,7 +66,7 @@ sealed class WindowsDesktopIsland(UiInvoker ui) : IDesktopIsland
         ui.Post(() => _form?.SetLook(_position, _opacity));
     }
 
-    public void Dispose() => ui.Invoke(() => _form?.Dispose());
+    public void Dispose() => ui.Invoke(() => { _release?.Dispose(); _form?.Dispose(); });
 }
 
 sealed class IslandForm : Form
@@ -245,6 +257,8 @@ sealed class IslandForm : Form
         }
         catch (JsonException) { /* not ours */ }
     }
+
+    public bool PlayingAudio { get { try { return _web.CoreWebView2?.IsDocumentPlayingAudio == true; } catch { return false; } } }
 
     /// <summary>Hidden (switched off, or a game runs): browser engine suspended – no CPU, less memory.</summary>
     public async void Rest()

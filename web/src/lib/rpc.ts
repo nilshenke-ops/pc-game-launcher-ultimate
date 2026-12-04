@@ -3,7 +3,7 @@ import { sealSecret as seal, type Sealed } from "./seal";
 import { t } from "./i18n";
 import { clearCaches } from "./offline-cache";
 import { outdatedCompanionMessage } from "./conn-state";
-import { enqueue, outbox, QUEUEABLE } from "./outbox";
+import { outbox, QUEUEABLE } from "./outbox";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -726,7 +726,8 @@ class Client {
   }
 
   /** Keeps a configuration change on this device until the PC is connected (see lib/outbox.ts). */
-  queue(method: string, params: unknown) {
+  async queue(method: string, params: unknown) {
+    const { enqueue } = await import("./outbox-apply");   // loaded only when something is actually queued
     const result = enqueue(method, (params ?? {}) as Record<string, unknown>);
     this.emit("queued", { method });
     return result;

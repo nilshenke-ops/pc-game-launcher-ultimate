@@ -1,5 +1,5 @@
 import { PrivacyButton } from "./privacy";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { recentTap } from "../lib/last-tap";
 import { AccountButton } from "./account-button";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -22,13 +22,15 @@ import { onCacheFull } from "../lib/offline-cache";
 import { useAppState } from "../lib/state";
 import { StatusPill } from "./status-pill";
 import { Banner, Button, Modal, Segmented } from "./ui";
-import { CommandPalette } from "./CommandPalette";
+import { lazyRetry } from "../lib/lazy-retry";
 import { PcPageOutdated, UpdatePrompt } from "./UpdateCenter";
 import { CONFIRM_METHODS, needsConfirm, outbox, useOutbox } from "../lib/outbox";
 import { startOutboxSync, syncMessage, syncOutbox } from "../lib/outbox-sync";
-import { startJournalSync } from "../lib/journal";
 import { MemoryHint } from "./memory-hint";
 import { startPendingSync } from "../lib/pending-sounds";
+
+// The search (Ctrl+K) with the journal and the settings index is loaded the first time it is opened.
+const CommandPalette = lazyRetry(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));
 
 /** Bottom of the sidebar: is the PC ready? (real connection state – never "bereit" without a connection) */
 function SideStatus({ preview, name, version }: { preview: boolean; name?: string; version?: string }) {
@@ -170,7 +172,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Changes made without the PC are sent after every login, in order.
   useEffect(() => startOutboxSync((r) => toast(syncMessage(r), r.failed ? "warning" : "success")), []);
-  useEffect(() => startJournalSync(), []);
+  // The journal (its own file, loaded after the start) compares with the PC on every login – only in the full app, not in the island/overlay/widgets.
+  useEffect(() => { void import("../lib/journal").then((m) => m.startJournalSync()).catch(() => { /* not loadable right now: the journal page loads it */ }); }, []);
   // Calendar reminders on this device (also without the PC, while the app is open); loaded separately from the main bundle.
   useEffect(() => { void import("../lib/calendar-reminders").then((m) => m.startCalendarReminders()); }, []);
   useEffect(() => client.on("queued", () => toast(t("Gespeichert – wird übertragen, sobald der PC verbunden ist"), "info")), []);
@@ -255,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SheetNav items={all} edit={sheetEdit} />
         </Modal>
       )}
-      {palette && <CommandPalette onClose={() => setPalette(false)} />}
+      {palette && <Suspense fallback={null}><CommandPalette onClose={() => setPalette(false)} /></Suspense>}
       <PairingRequests />
       <NeedsPc />
       <UpdatePrompt />

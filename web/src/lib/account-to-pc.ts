@@ -2,7 +2,7 @@
 // (see cloud-sync.ts), and the PC applies them itself with its own rights. So nothing has to be typed a second time at the PC – and it works
 // while the PC is off: the change waits in the cloud until the PC comes back. Only sent when it differs from what this device sent last.
 import { memorySettings } from "./memory-config";
-import { exportKeyBundle } from "./free-ai-local";
+import { hasStoredLocalAiKeys, loadedLocalAi, whenLocalAiReady } from "./local-ai";
 import { queueCloudOp } from "./cloud-sync";
 import { session } from "./design-account";
 import { readJson, writeJson } from "./rpc";
@@ -28,7 +28,7 @@ export function sendAccountToPc(force = false): number {
     }
   }
   const keys = { ...(mine.keys ?? {}) };
-  const bundle = exportKeyBundle();
+  const bundle = loadedLocalAi()?.exportKeyBundle() ?? null;   // not loaded = no key is open here
   for (const [provider, e] of Object.entries(bundle?.providers ?? {})) {
     if (!e) continue;
     const fp = fingerprint(provider + "\u0000" + e.key);
@@ -45,7 +45,11 @@ export function sendAccountToPc(force = false): number {
 let timer: number | undefined;
 /** Sends after a short pause whenever the keys or the memory settings change, the account changes, or the app starts. */
 export function startAccountToPc() {
-  const soon = (ms = 2500) => { window.clearTimeout(timer); timer = window.setTimeout(() => { try { sendAccountToPc(); } catch { /* the next change tries again */ } }, ms); };
+  const soon = (ms = 2500) => { window.clearTimeout(timer); timer = window.setTimeout(() => {
+    const send = () => { try { sendAccountToPc(); } catch { /* the next change tries again */ } };
+    // Keys kept on this device: open them first (the key module loads only where keys exist).
+    if (!loadedLocalAi() && hasStoredLocalAiKeys()) void whenLocalAiReady().then(send, send); else send();
+  }, ms); };
   for (const ev of ["pgl-keys", "pgl-memory-config"]) window.addEventListener(ev, () => soon());
   window.addEventListener("pgl-account", () => soon(4000));
   soon(6000);

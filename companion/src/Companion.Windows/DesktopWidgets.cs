@@ -20,6 +20,17 @@ sealed class WindowsDesktopWidgets(UiInvoker ui) : IDesktopWidgets
     CoreWebView2Environment? _env;
     string? _origin, _token;
     bool _paused;
+    HiddenRelease? _release;
+    /// <summary>Paused (a game runs) for longer than HiddenRelease.After: the widget windows and their browser engines are closed; they open anew afterwards.</summary>
+    HiddenRelease Release => _release ??= new HiddenRelease(() =>
+    {
+        if (!_paused || _forms.Count == 0) return true;
+        if (_forms.Values.Any(f => f.PlayingAudio)) return false;
+        foreach (var f in _forms.Values) f.Dispose();
+        _forms.Clear();
+        Log.Info("widgets", "Desktop-Widgets länger versteckt: Oberflächen freigegeben.");
+        return true;
+    });
 
     public bool Supported => true;
     public event Action<string, double, double>? Moved;
@@ -63,9 +74,10 @@ sealed class WindowsDesktopWidgets(UiInvoker ui) : IDesktopWidgets
             f.Place(w);
             if (_paused) f.Rest(); else f.ShowWidget();
         }
+        if (_paused && _forms.Count > 0) Release.Arm(); else _release?.Cancel();
     }
 
-    public void Dispose() => ui.Invoke(() => { foreach (var f in _forms.Values) f.Dispose(); _forms.Clear(); });
+    public void Dispose() => ui.Invoke(() => { _release?.Dispose(); foreach (var f in _forms.Values) f.Dispose(); _forms.Clear(); });
 }
 
 sealed class DesktopWidgetForm : Form
@@ -182,6 +194,8 @@ sealed class DesktopWidgetForm : Form
         _placed = (x, y, _placed.w, _placed.h, _placed.r);
         _moved(x, y);
     }
+
+    public bool PlayingAudio { get { try { return _web.CoreWebView2?.IsDocumentPlayingAudio == true; } catch { return false; } } }
 
     /// <summary>While a game runs: hidden, browser engine suspended (no CPU, less memory).</summary>
     public async void Rest()

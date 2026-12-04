@@ -4,7 +4,7 @@
 // microphone button is active; there is no wake word and no listening in the background.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { elevenDeviceReady, transcribeEleven, transcribeGroq, useLocalAi, whisperKeyReady } from "./free-ai-local";
+import { elevenDeviceReady, localAi, useLocalAi, whisperKeyReady } from "./local-ai";
 import { elevenPcKeySet } from "./voice-eleven";
 import { client } from "./rpc";
 
@@ -62,8 +62,8 @@ async function toBase64(b: Blob): Promise<string> {
   return btoa(s);
 }
 async function transcribeVia(route: SttRoute, blob: Blob, lang: string): Promise<string> {
-  if (route === "groq") return transcribeGroq(blob, lang);
-  if (route === "eleven-device") return transcribeEleven(blob, lang);
+  if (route === "groq") return (await localAi()).transcribeGroq(blob, lang);
+  if (route === "eleven-device") return (await localAi()).transcribeEleven(blob, lang);
   const r = await client.call<{ text: string }>("voice.transcribe", { base64: await toBase64(blob), mime: blob.type, lang });
   return r.text;
 }

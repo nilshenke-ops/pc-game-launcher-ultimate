@@ -14,6 +14,7 @@ import { lazyRetry, watchPreloadErrors } from "./lib/lazy-retry";
 import { loadRemotePrefs, usePrefs } from "./lib/prefs";
 import "./lib/state";
 import { captureAdminToken, client } from "./lib/rpc";
+import { startLocalAiIfKeys } from "./lib/local-ai";
 import { languageReady, useLanguageVersion } from "./lib/i18n";
 import { ConfirmHost, Toasts } from "./components/ui";
 
@@ -23,6 +24,8 @@ const DesktopWidget = lazyRetry(() => import("./pages/DesktopWidget"));
 
 captureAdminToken();
 client.start();
+// The island's voice input may use this device's own AI keys: opened only where keys are kept (see local-ai.ts).
+startLocalAiIfKeys();
 watchPreloadErrors();
 
 /** The island's eyes live through short moments (one timer), as in the main app. */

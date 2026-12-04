@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BadgePercent, ExternalLink, Pencil, Plus, RefreshCw, Search, ShieldCheck, Tag } from "lucide-react";
 import { BrandLogo } from "../components/brand-logo";
-import { brandById } from "../lib/brands";
+import { brandById, useBrands } from "../lib/brands";
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast, useAction, useCan, useConn, useRpc } from "../lib/hooks";
@@ -169,6 +169,7 @@ const isHit = (w: Wish) => {
 };
 
 function PriceRow({ store, cents, currency, best }: { store: "xbox" | "steam"; cents?: number | null; currency?: string | null; best: boolean }) {
+  useBrands();
   const brand = brandById(store);
   return (
     <div className={`deal-row ${best ? "best" : ""}`}>

@@ -6,7 +6,7 @@
 import { client } from "./rpc";
 import { t } from "./i18n";
 import { readCache, saveCache } from "./offline-cache";
-import { enqueue, type OutboxEntry } from "./outbox";
+import type { OutboxEntry } from "./outbox";
 import { verifyProjectSignature, WEB_VERSION, compareVersions } from "./release";
 import { sha256, toHex } from "./sha256";
 import { PERMISSION_LABELS, type CatalogEntry, type CatalogInfo, type InstalledPlugin, type PluginList, type PluginManifest } from "./plugins";
@@ -116,6 +116,7 @@ export async function installFromStoreOffline(id: string, grant: string[] | null
   const m = readManifest(files);
   if (m.id !== entry.id || m.version !== entry.version) throw new Error(t("Paketinhalt passt nicht zum Katalogeintrag – nicht übernommen."));
   remember(m, files, entry.trust, "Katalog (vorgemerkt)");
+  const { enqueue } = await import("./outbox-apply");   // loaded only when something is queued
   enqueue("plugins.installCatalog", { id, label: m.name });
   if (grant) enqueue("plugins.enable", { id, grant });
   return m;
@@ -147,6 +148,7 @@ export async function importFileOffline(file: File): Promise<PluginManifest> {
   const key = `${m.id}@${m.version}`;
   await idb("readwrite", (s) => s.put(data, key));
   remember(m, files, "unverified", "Datei (vorgemerkt)");
+  const { enqueue } = await import("./outbox-apply");
   enqueue("plugins.importFile", { id: m.id, label: m.name }, { fileKey: key });
   return m;
 }

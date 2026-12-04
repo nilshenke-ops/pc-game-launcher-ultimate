@@ -10,7 +10,7 @@ let bundle: { providers: Record<string, { key: string; attested: boolean }> } | 
 let memory = { path: "", enabled: true, writeEnabled: true, deleteEnabled: false, auto: "suggest" };
 vi.mock("./cloud-sync", () => ({ queueCloudOp: (method: string, params: Record<string, unknown>) => { queued.push({ method, params }); } }));
 vi.mock("./design-account", () => ({ session: () => acct }));
-vi.mock("./free-ai-local", () => ({ exportKeyBundle: () => bundle }));
+vi.mock("./local-ai", () => ({ loadedLocalAi: () => ({ exportKeyBundle: () => bundle }), hasStoredLocalAiKeys: () => false, whenLocalAiReady: async () => undefined }));
 vi.mock("./memory-config", () => ({ memorySettings: () => memory }));
 
 import { sendAccountToPc } from "./account-to-pc";

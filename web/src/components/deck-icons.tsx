@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { DeckKey } from "../lib/deck";
 import type { LibraryItem } from "../lib/types";
-import { brandById, brandFor } from "../lib/brands";
+import { brandById, brandFor, useBrands } from "../lib/brands";
 import { BrandLogo } from "./brand-logo";
 import {
   ArrowLeft, AudioLines, Bell, Bomb, Camera, Cat, Circle, Clapperboard, Coffee, Command, Cpu, Crosshair, Crown, Download, Eye, EyeOff, Flame, Folder, Gamepad2, Gauge, Ghost,
@@ -31,6 +31,7 @@ export function DeckIcon({ name, size = 28 }: { name: string; size?: number }) {
 /** Face of a deck key: symbol, emoji, picture of the game or own picture, plus the label. */
 export function KeyFace({ k, item }: { k: DeckKey; item?: LibraryItem }) {
   // The 2.7 starter deck used the 🎵 emoji, which many phones draw grey – shown as the coloured symbol instead.
+  useBrands(); // draws again once the logos are loaded
   const icon = k.icon === "emoji:🎵" ? "icon:music" : k.icon ?? "";
   // "cover" = picture of the item: programs show their real logo (Discord, OBS …), games their cover.
   const itemBrand = icon === "cover" && item ? brandFor(item) : undefined;
