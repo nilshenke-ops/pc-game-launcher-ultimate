@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.70.2 – 2026-12-04
+### Verbessert
+- **JARVIS-Insel, Overlay und Desktop-Widgets brauchen weniger Arbeitsspeicher und starten schneller.** Jedes dieser Fenster lud bisher die komplette App (alle Seiten, Navigation, bewegter Hintergrund) und fragte zusätzlich alle 10 Sekunden die Cloud ab, also mehrfach parallel zum Hauptfenster. Sie starten jetzt über eine eigene schlanke Seite (`widget.html`), die nur die Verbindung zum PC, Einstellungen, Texte und die eine angezeigte Ansicht lädt.
+  - Beim Start geladenes JavaScript: Insel 958 → 476 kB, Desktop-Widget 1020 → 677 kB, Overlay 1210 → 1034 kB.
+  - Cloud-Sync und das Übertragen von Konto-Einstellungen an den PC laufen nur noch im Hauptfenster, einmal statt pro Fenster.
+  - Der bewegte Hintergrund (Canvas-Animation) läuft in diesen Fenstern nicht mehr unsichtbar mit.
+
 ## 3.70.1 – 2026-12-04
 ### Behoben
 Gefunden bei einer automatischen Prüfung aller 60 Seiten auf Konsolenfehler, Serverfehler, kaputte Bilder, fehlende Beschriftungen, seitliches Überlaufen am Handy (390 und 340 px) und am iPad. Dort gab es keine Konsolen-, Server- oder Bildfehler und keine fehlenden Beschriftungen; gefunden wurden nur Darstellungsfehler an schmalen Bildschirmen:

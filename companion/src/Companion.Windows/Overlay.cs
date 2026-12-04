@@ -127,7 +127,7 @@ sealed class FullOverlayForm : Form
                 await core.AddScriptToExecuteOnDocumentCreatedAsync($"if (location.origin === '{_origin}') {{ window.__PGL_ADMIN__ = '{_token}'; window.__PGL_EMBEDDED__ = true; window.__PGL_OVERLAY__ = true; }}");
                 core.NavigationStarting += (_, e) => { if (!e.Uri.StartsWith(_origin + "/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true; };
                 core.NewWindowRequested += (_, e) => e.Handled = true;
-                core.Navigate(_origin + "/#/overlay");
+                core.Navigate(_origin + "/widget.html#/overlay");
             }
             else
             {
