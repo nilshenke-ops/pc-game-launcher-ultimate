@@ -1,24 +1,25 @@
 {
-  "version": "3.69.1",
-  "date": "2026-11-28",
+  "version": "3.69.2",
+  "date": "2026-12-04",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.1/PCGameLauncherCompanion.exe",
-  "size": 95601946,
-  "sha256": "095d21ea5d398500ce2be6c23ac2c6bbec20fc418c149ad2a1906946504c83f9",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.2/PCGameLauncherCompanion.exe",
+  "size": 95602967,
+  "sha256": "5cd4fae6133a38331d4f5ff0b38f78440e3784b782cb2dbb58c9dda74b2ed5a9",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.69.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.1/PCGameLauncherCompanion-3.69.1-win-x64.zip",
-    "size": 89873835,
-    "sha256": "e7feca2cba455bfa9670ea7ebc26f4f90cd063f8a074ec25da001229b147bd46"
+    "fileName": "PCGameLauncherCompanion-3.69.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.2/PCGameLauncherCompanion-3.69.2-win-x64.zip",
+    "size": 89874822,
+    "sha256": "864e85e242cf7454a3072317f5e7c9c3a8bfbaa26466d512ff123b435e065aee"
   },
-  "notes": "**Insel im Leerlauf deutlich sparsamer** (offenes Panel, nichts bewegt sich). Gemessen als Arbeit des JavaScripts in 8 Sekunden im Test-Browser (ohne Grafikkarte; Werte schwanken um etwa ±5 ms): Home 46 → 25 ms, Übersicht 78 → 31 ms, System 74 → 43 ms. Die geschlossene Insel lag schon bei ca. 2 ms in 8 s und blieb dort. Aussehen und Verhalten sind unverändert.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "**Insel im Leerlauf deutlich sparsamer** (offenes Panel, nichts bewegt sich). Gemessen als Arbeit des JavaScripts in 8 Sekunden im Test-Browser (ohne Grafikkarte; Werte schwanken um etwa ±5 ms): Home 46 → 25 ms, Übersicht 78 → 31 ms, System 74 → 43 ms. Die geschlossene Insel lag schon bei ca. 2 ms in 8 s und blieb dort. Aussehen und Verhalten sind unverändert."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "**QR-Code für Übertragungen: Handy kommt nicht auf die Seite.** Das Handy erkennt den QR-Code, aber die Seite lädt nicht oder zeigt einen Fehler. Die häufigste Ursache ist, dass die Windows-Firewall (oder ein als „öffentlich“ eingestuftes Netzwerk) das Handy im WLAN abweist. Das wurde bisher nur auf der Koppeln-Seite geprüft, nicht dort, wo man den QR-Code scannt. Jetzt prüft das QR-Fenster das selbst: Blockiert Windows den Zugriff, steht über dem QR-Code eine Warnung mit dem genauen Grund und dem Knopf „Für Handys im Heimnetz freigeben“ (Windows fragt einmal nach Erlaubnis, danach geht es von selbst weiter). Die Freigabe erlaubt nur diesen Begleiter auf seinem Port und stuft nur Netzwerke, die Windows als öffentlich führt, auf privat um; sie ist nur am PC selbst möglich.",
+      "Unter dem QR-Code steht jetzt die Adresse im Klartext („Adresse für das Handy: 192.168.x.x:Port“), damit man sie im Handy-Browser von Hand eintippen und so prüfen kann, ob das Handy den PC überhaupt erreicht. Der Hinweis nennt außerdem die zwei weiteren üblichen Stolpersteine: Das Handy muss im selben WLAN sein (nicht Mobilfunk, nicht Gast-WLAN)."
+    ]
   },
-  "signature": "Ii3bqMbnilxfaeJlwd22H0q+r7uH1iOcL+ycpW5ucWQUV9hXcOXIEBfOXLKk7K+hY8el2apBEqxcQL9lNHl6cA=="
+  "signature": "JnCI9Y/NJAhhb/Cyg0IW3fMSjVLFH8QkXPYK5PsrDin34KqgE3xzDKjwAaT3V18V/KUcbLMVKtD4j9n8fkrwiw=="
 }
