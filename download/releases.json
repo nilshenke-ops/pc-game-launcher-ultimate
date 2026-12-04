@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.70.0",
+    "date": "2026-12-04",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion.exe",
+    "size": 95604650,
+    "sha256": "7fd32e9ad1510a6cf4de7a44b9511f15627e206c9721df510fbed95da595d12c",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.70.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion-3.70.0-win-x64.zip",
+      "size": 89876684,
+      "sha256": "9d2c117004bb0b57743d03882fcc0381026b1209d27eee42450b6bed3fbd4c7d"
+    },
+    "notes": "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus. · **Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“. · Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus.",
+        "**Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“.",
+        "Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr."
+      ],
+      "behoben": []
+    },
+    "signature": "jGL7FLV685FU/A+GM3zzy3I/RqPZHi+o7HzMBt66kw0G3LMh2VRT0gM8nA1EmQ0zqCM4OHb0rmf5h+kE09s2Pw=="
+  },
+  {
     "version": "3.69.2",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1329,35 +1355,5 @@
       "behoben": []
     },
     "signature": "sl4/ScS3JxplSaAYI1ZsE/0RfjQHbLG1aMRMczHhYYeOJR5wXUSmFlJaX3lnxWd88HKjAiVwUVX8ZPjoPgHg+Q=="
-  },
-  {
-    "version": "3.40.0",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.40.0/PCGameLauncherCompanion.exe",
-    "size": 95103727,
-    "sha256": "de724426025a11c866dab35c6ad9173fd273cf9b638a4c9ba1304abe49c41c90",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.40.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.40.0/PCGameLauncherCompanion-3.40.0-win-x64.zip",
-      "size": 89377535,
-      "sha256": "a7dbe9058101ceb70d7a242d3a6bd77ac13b75d2d4417082450af4fe18386472"
-    },
-    "notes": "Profil: neue Karte „Zugangsdaten“ – Benutzername und Passwort lassen sich ansehen und kopieren und beide ändern (das Konto wird dabei neu verschlüsselt, der PC verbindet sich von selbst neu) · Freiwilliger Extra-Geheimcode: schützt das Anzeigen des Passworts; am Anfang ist er aus und das Passwort direkt sichtbar. Das Passwort liegt nur auf dem Gerät (mit Code nur versiegelt), nie in der Cloud · Cloud-Dienst: neue Aktion zum Ändern von Name und Passwort (alte Anmeldung und alte Sync-Daten werden ungültig, doppelte Namen abgelehnt)",
-    "changes": {
-      "neu": [
-        "Profil: neue Karte „Zugangsdaten“ – Benutzername und Passwort lassen sich ansehen und kopieren und beide ändern (das Konto wird dabei neu verschlüsselt, der PC verbindet sich von selbst neu)",
-        "Freiwilliger Extra-Geheimcode: schützt das Anzeigen des Passworts; am Anfang ist er aus und das Passwort direkt sichtbar. Das Passwort liegt nur auf dem Gerät (mit Code nur versiegelt), nie in der Cloud",
-        "Cloud-Dienst: neue Aktion zum Ändern von Name und Passwort (alte Anmeldung und alte Sync-Daten werden ungültig, doppelte Namen abgelehnt)"
-      ],
-      "verbessert": [],
-      "behoben": [
-        "iPad ohne PC zeigte „Noch keine Spiele“, obwohl der PC hochgeladen hatte: Eine Spiele-Liste mit vielen Bildern passte nicht in den Browser-Speicher und wurde nie gespeichert – sie wird jetzt ohne die ganz großen Bilder gespeichert",
-        "iPad ohne PC: Wurde der lokale Speicher geleert (Abmelden, Kontowechsel), glaubte das Gerät, es sei aktuell, und holte die Listen nie neu – fehlende Listen werden jetzt immer neu geladen",
-        "Lässt sich ein Eintrag aus der Cloud nicht entschlüsseln (anderes Passwort), steht jetzt ein Hinweis statt stillem Leerlauf"
-      ]
-    },
-    "signature": "gL+ULBgt7/Sxt9RK5pNf2udEpwf+jyq01e8livRP/ZvrW16wSF5cKRQxGCaTVWJrIzbtu8WS42Z5H5PXChHMGw=="
   }
 ]
