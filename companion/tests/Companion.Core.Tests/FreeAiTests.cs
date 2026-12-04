@@ -641,7 +641,7 @@ public class FreeAiTests
     }
 
     [Fact]
-    public async Task Limit_bei_Cerebras_wechselt_zu_Mistral_und_der_Status_nennt_alle_sechs_Anbieter()
+    public async Task Limit_bei_Cerebras_wechselt_zu_Mistral_und_der_Status_nennt_alle_sieben_Anbieter()
     {
         using var dir = new TempDir(); await using var s = Fixtures.Services(dir);
         var fake = new Fake(r => r.Url.Contains("openrouter.ai") ? Limit()
@@ -654,7 +654,7 @@ public class FreeAiTests
         Assert.Equal("mistral", r.GetProperty("mode").GetString());
         Assert.Contains("deshalb antwortet Mistral", AllSources(r));
         var st = Js(a.AiStatus()).GetProperty("providers").EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToList();
-        Assert.Equal(new[] { "openrouter", "groq", "cerebras", "mistral", "pollinations", "ollama" }, st);
+        Assert.Equal(new[] { "openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations", "ollama" }, st);
         var cs = Js(a.AiStatus()).GetProperty("providers").EnumerateArray().Single(p => p.GetProperty("id").GetString() == "cerebras");
         Assert.Equal("cooldown", cs.GetProperty("state").GetString());
         Assert.True(cs.GetProperty("needsKey").GetBoolean()); Assert.True(cs.GetProperty("needsAttest").GetBoolean());
@@ -668,8 +668,50 @@ public class FreeAiTests
         Directory.CreateDirectory(Path.GetDirectoryName(paths.File("freeai.json"))!);
         File.WriteAllText(paths.File("freeai.json"), "{\"Order\":[\"groq\",\"openrouter\",\"pollinations\",\"ollama\"],\"Providers\":{},\"Strategy\":\"fallback\",\"Migrated\":true}");
         var hub = new FreeAiHub(paths, new GenericPlatform().Secrets, new Fake(_ => Ok("{}")));
-        Assert.Equal(new[] { "groq", "openrouter", "cerebras", "mistral", "pollinations", "ollama" }, Js(hub.Providers("m")).EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToArray());
+        Assert.Equal(new[] { "groq", "openrouter", "cerebras", "mistral", "sambanova", "pollinations", "ollama" }, Js(hub.Providers("m")).EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToArray());
         hub.SetOrder(new[] { "ollama", "pollinations", "mistral", "cerebras" });                 // an older page that knows only four
-        Assert.Equal(new[] { "ollama", "pollinations", "mistral", "cerebras", "openrouter", "groq" }, Js(hub.Providers("m")).EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToArray());
+        Assert.Equal(new[] { "ollama", "pollinations", "mistral", "cerebras", "openrouter", "groq", "sambanova" }, Js(hub.Providers("m")).EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToArray());
+    }
+
+    // ------------------------------------------------------------------ SambaNova (3.71.0)
+    const string SnKey = "5f3a2b10-9c4d-4e7a-8b61-2d0f7c9a1e55";
+
+    [Fact]
+    public void SambaNova_Schluessel_nur_an_den_eigenen_Host_und_Schluessel_anderer_Dienste_werden_abgelehnt()
+    {
+        Assert.True(CostGuard.KeyLooksRight("sambanova", SnKey));
+        foreach (var other in new[] { OrKey, GrKey, CsKey, "sk-proj-0123456789abcdefghijklmnop", "sk-ant-api03-0123456789abcdefghij", "AIzaSyA0123456789abcdefghijklmnopqrstuv", "nvapi-0123456789abcdefghijklmnop", "xai-0123456789abcdefghijklmnop", "ghp_0123456789abcdefghijklmnopqrstuv", "hf_0123456789abcdefghijklmnopqrstu" })
+            Assert.False(CostGuard.KeyLooksRight("sambanova", other), other);
+        Assert.False(CostGuard.KeyLooksRight("sambanova", "zu kurz")); Assert.False(CostGuard.KeyLooksRight("sambanova", SnKey + " mit Leerzeichen"));
+        Assert.True(CostGuard.HostAllowed("sambanova", "https://api.sambanova.ai/v1/chat/completions"));
+        Assert.False(CostGuard.HostAllowed("sambanova", "http://api.sambanova.ai/v1/chat/completions"));
+        Assert.False(CostGuard.HostAllowed("sambanova", "https://api.sambanova.ai.evil.example/v1"));
+        Assert.False(CostGuard.HostAllowed("groq", "https://api.sambanova.ai/v1/chat/completions"));
+        Assert.True(CostGuard.NeedsAttestation("sambanova")); Assert.True(CostGuard.IsKeyProvider("sambanova"));
+        Assert.Equal("https://api.sambanova.ai/v1", CostGuard.Endpoint("sambanova"));
+    }
+
+    [Fact]
+    public async Task SambaNova_geht_erst_nach_der_Bestaetigung_Gratis_Tarif_nimmt_nur_Chatmodelle_und_schickt_den_Schluessel_nur_an_den_eigenen_Host()
+    {
+        using var dir = new TempDir(); await using var s = Fixtures.Services(dir);
+        var fake = new Fake(r => r.Url.Contains("openrouter.ai") ? Limit()
+            : r.Url.EndsWith("/models") ? Ok(GrList("Meta-Llama-3.3-70B-Instruct", "E5-Mistral-7B-Instruct-embed", "Whisper-Large-v3")) : Ok(Chat("Von SambaNova.", "Meta-Llama-3.3-70B-Instruct")));
+        var (a, _) = Make(dir, s, fake);
+        a.AiSet("openrouter", null, OrKey, null, null, true);
+        a.AiSet("sambanova", null, SnKey, null, null, true);                                                           // key only: not switched on, nothing is sent
+        Assert.Equal("invalid-params", Assert.Throws<RpcException>(() => a.AiSet("sambanova", true, null, null, null, true)).Code);
+        Assert.Equal("invalid-params", Assert.Throws<RpcException>(() => a.AiSet("sambanova", null, OrKey, null, null, true)).Code);   // another service's key never gets in
+        a.AiSet("sambanova", null, null, true, null, true);
+        a.AiSet("sambanova", true, null, null, null, true);
+        var r = Reply(await a.AskAsync("dev", "iPad", null, Question));
+        Assert.Equal("sambanova", r.GetProperty("mode").GetString());
+        Assert.StartsWith("Beantwortet von SambaNova – kostenloses Modell (Meta-Llama-3.3-70B-Instruct)", Source0(r));
+        Assert.All(fake.Calls.Where(c => c.Url.Contains("api.sambanova.ai")), c => Assert.Equal("Bearer " + SnKey, c.Auth));
+        Assert.DoesNotContain(fake.Calls, c => !c.Url.Contains("api.sambanova.ai") && c.Auth != null && c.Auth.Contains(SnKey));
+        Assert.DoesNotContain(fake.Calls, c => c.Body.Contains("Whisper") || c.Body.Contains("embed"));
+        var sn = Js(a.AiStatus()).GetProperty("providers").EnumerateArray().Single(p => p.GetProperty("id").GetString() == "sambanova");
+        Assert.True(sn.GetProperty("needsKey").GetBoolean()); Assert.True(sn.GetProperty("needsAttest").GetBoolean());
+        Assert.Contains("0,00 €", sn.GetProperty("cost").GetString());
     }
 }

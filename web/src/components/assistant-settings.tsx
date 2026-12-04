@@ -24,11 +24,16 @@ export interface Status {
 const ROUTER_PRESETS = [
   { id: "openrouter", label: "OpenRouter", url: "https://openrouter.ai/api/v1", note: "Kostenlose Modelle enden auf „:free“ (laut OpenRouter 20 Anfragen pro Minute, 50 pro Tag). Schlüssel kostenlos auf openrouter.ai → Keys." },
   { id: "groq", label: "Groq", url: "https://api.groq.com/openai/v1", note: "Kostenloser Tarif mit Tageslimits. Schlüssel kostenlos auf console.groq.com → API Keys." },
+  { id: "openai", label: "OpenAI (ChatGPT)", url: "https://api.openai.com/v1", note: "KOSTENPFLICHTIG (Abrechnung bei OpenAI, Guthaben nötig) – nur mit eigenem Schlüssel von platform.openai.com und auf eigenes Risiko. Modellnamen z. B. gpt-4o-mini." },
+  { id: "gemini", label: "Google Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai", note: "Im EWR, in der Schweiz und in Großbritannien nur im bezahlten Tarif erlaubt (Kosten möglich) – Schlüssel von aistudio.google.com. Modellnamen z. B. gemini-2.5-flash." },
+  { id: "deepseek", label: "DeepSeek", url: "https://api.deepseek.com/v1", note: "Kostenpflichtig (sehr günstig, Guthaben nötig) – Schlüssel von platform.deepseek.com. Modellname: deepseek-chat." },
+  { id: "xai", label: "xAI (Grok)", url: "https://api.x.ai/v1", note: "Kostenpflichtig (Guthaben nötig) – Schlüssel von console.x.ai. Modellnamen siehe dort." },
+  { id: "together", label: "Together AI", url: "https://api.together.xyz/v1", note: "Kostenpflichtig (Guthaben nötig) – Schlüssel von api.together.ai. Modellnamen siehe dort." },
   { id: "mixroute", label: "MixRoute", url: "https://api.mixroute.ai/v1", note: "Kostenpflichtig (Abrechnung bei MixRoute) – nur nutzen, wenn du dort Guthaben hast." },
   { id: "lan", label: "Eigener Router (LAN)", url: "http://192.168.0.10:4000/v1", note: "OmniRoute oder LiteLLM auf einem Rechner in deinem Heimnetz – 0 €, Schlüssel nur falls dein Router einen verlangt. Adresse anpassen." },
 ] as const;
 
-/** OpenAI-compatible AI router (OpenRouter, Groq, MixRoute, OmniRoute/LiteLLM): up to three models in order, the next answers when one is busy. */
+/** OpenAI-compatible AI router (OpenRouter, Groq, OpenAI, Gemini, DeepSeek, xAI, Together, MixRoute, OmniRoute/LiteLLM): up to three models in order, the next answers when one is busy. */
 function RouterCard({ st, atPc, save }: { st: Status; atPc: boolean; save: (p: Record<string, unknown>, ok?: string) => Promise<void> }) {
   const rt = st.router;
   const [url, setUrl] = useState(rt?.baseUrl ?? "");

@@ -10,12 +10,12 @@ using Pgl.Core.Rpc;
 
 namespace Pgl.Core.Assistant;
 
-// "Free AI" – several free AI services in one fixed order (OpenRouter → Groq → Cerebras → Mistral → Pollinations → Ollama) with ONE rule above all:
+// "Free AI" – several free AI services in one fixed order (OpenRouter → Groq → Cerebras → Mistral → SambaNova → Pollinations → Ollama) with ONE rule above all:
 // it must never cost money. Nothing in this file can pick a paid model, a paid endpoint or a paid fallback:
 //   • the addresses are fixed here (no user-supplied base URL), keys only ever go to their own host,
 //   • OpenRouter: only models whose listed price is 0 in EVERY field AND that end in ":free" – checked again before every request –
 //     and every request additionally carries provider.max_price = 0 (OpenRouter itself then refuses anything that is not free),
-//   • Groq, Cerebras, Mistral: only used after the person confirmed the free plan (no payment method); a rate limit (429) switches to the next AI,
+//   • Groq, Cerebras, Mistral, SambaNova: only used after the person confirmed the free plan (no payment method); a rate limit (429) switches to the next AI,
 //   • Pollinations: only the keyless anonymous endpoint, never with a key; a "budget reached" notice is an error, never an answer,
 //   • Ollama: local, no external cost.
 // The keys are stored protected at the PC (like all keys here) and are never part of any status.
@@ -24,7 +24,7 @@ public sealed class FreeProviderCfg
 {
     public bool Enabled { get; set; }
     public string? KeyProtected { get; set; }
-    /// <summary>Groq, Cerebras, Mistral: the person confirmed "free plan, no payment method".</summary>
+    /// <summary>Groq, Cerebras, Mistral, SambaNova: the person confirmed "free plan, no payment method".</summary>
     public bool Attested { get; set; }
     /// <summary>Pollinations: the person agreed that questions go to this third-party service.</summary>
     public bool Consent { get; set; }
@@ -32,7 +32,7 @@ public sealed class FreeProviderCfg
 
 public sealed class FreeAiFile
 {
-    public List<string> Order { get; set; } = new() { "openrouter", "groq", "cerebras", "mistral", "pollinations", "ollama" };
+    public List<string> Order { get; set; } = new() { "openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations", "ollama" };
     public Dictionary<string, FreeProviderCfg> Providers { get; set; } = new();
     /// <summary>Older versions: automatic switching on/off. Read once and turned into <see cref="Strategy"/>.</summary>
     public bool? Auto { get; set; }
@@ -65,15 +65,16 @@ public static class CostGuard
     public const string GroqBase = "https://api.groq.com/openai/v1";
     public const string CerebrasBase = "https://api.cerebras.ai/v1";
     public const string MistralBase = "https://api.mistral.ai/v1";
+    public const string SambaNovaBase = "https://api.sambanova.ai/v1";
     public const string PollinationsUrl = "https://text.pollinations.ai/openai";
 
-    public static string? Endpoint(string id) => id switch { "openrouter" => OpenRouterBase, "groq" => GroqBase, "cerebras" => CerebrasBase, "mistral" => MistralBase, "pollinations" => PollinationsUrl, _ => null };
+    public static string? Endpoint(string id) => id switch { "openrouter" => OpenRouterBase, "groq" => GroqBase, "cerebras" => CerebrasBase, "mistral" => MistralBase, "sambanova" => SambaNovaBase, "pollinations" => PollinationsUrl, _ => null };
 
     /// <summary>The AIs that need the person's own free key (OpenAI-compatible, model list at /models).</summary>
-    public static readonly string[] KeyProviders = { "openrouter", "groq", "cerebras", "mistral" };
+    public static readonly string[] KeyProviders = { "openrouter", "groq", "cerebras", "mistral", "sambanova" };
     public static bool IsKeyProvider(string id) => Array.IndexOf(KeyProviders, id) >= 0;
     /// <summary>Their free plan is a plan of the account, not a price on the model – so the person confirms "free plan, no payment method" first (OpenRouter prices every model: checked per request instead).</summary>
-    public static bool NeedsAttestation(string id) => id is "groq" or "cerebras" or "mistral";
+    public static bool NeedsAttestation(string id) => id is "groq" or "cerebras" or "mistral" or "sambanova";
 
     /// <summary>A key may only be sent to its own host.</summary>
     public static bool HostAllowed(string id, string url) =>
@@ -83,6 +84,7 @@ public static class CostGuard
             "groq" => u.Host == "api.groq.com",
             "cerebras" => u.Host == "api.cerebras.ai",
             "mistral" => u.Host == "api.mistral.ai",
+            "sambanova" => u.Host == "api.sambanova.ai",
             "pollinations" => u.Host == "text.pollinations.ai",
             _ => false,
         };
@@ -142,20 +144,28 @@ public static class CostGuard
     }
 
     /// <summary>Key shapes: OpenRouter "sk-or-…", Groq "gsk_…", Cerebras "csk-…", Mistral 32 letters/digits. Anything else (for example a Google key or the key of another service) is refused before it is stored or sent.</summary>
+    /// <summary>The shapes of other services' keys: OpenRouter, Groq, Cerebras, OpenAI/Anthropic/DeepSeek ("sk-…"), Google ("AIza…"), NVIDIA, xAI, GitHub, Hugging Face, Tavily.</summary>
+    public static bool LooksLikeOtherService(string key) =>
+        key.StartsWith("sk-", StringComparison.Ordinal) || key.StartsWith("gsk_", StringComparison.Ordinal) || key.StartsWith("csk-", StringComparison.Ordinal) || key.StartsWith("AIza", StringComparison.Ordinal)
+        || key.StartsWith("nvapi-", StringComparison.Ordinal) || key.StartsWith("xai-", StringComparison.Ordinal) || key.StartsWith("ghp_", StringComparison.Ordinal) || key.StartsWith("github_pat_", StringComparison.Ordinal)
+        || key.StartsWith("hf_", StringComparison.Ordinal) || key.StartsWith("tvly-", StringComparison.Ordinal) || key.StartsWith("pplx-", StringComparison.Ordinal);
+
     public static bool KeyLooksRight(string id, string key) => key.Length is >= 20 and <= 200 && Regex.IsMatch(key, "^[A-Za-z0-9_-]+$") && id switch
     {
         "openrouter" => key.StartsWith("sk-or-", StringComparison.Ordinal),
         "groq" => key.StartsWith("gsk_", StringComparison.Ordinal),
         "cerebras" => key.StartsWith("csk-", StringComparison.Ordinal),
         "mistral" => key.Length == 32 && Regex.IsMatch(key, "^[A-Za-z0-9]{32}$"),
+        // SambaNova's key has no fixed prefix we can rely on – so the keys of every OTHER service we know are refused instead (a key may only ever go to its own host)
+        "sambanova" => !LooksLikeOtherService(key),
         _ => false,
     };
 }
 
 public sealed class FreeAiHub
 {
-    public static readonly string[] Ids = { "openrouter", "groq", "cerebras", "mistral", "pollinations", "ollama" };
-    public static string Name(string id) => id switch { "openrouter" => "OpenRouter", "groq" => "Groq", "cerebras" => "Cerebras", "mistral" => "Mistral", "pollinations" => "Pollinations", "ollama" => "Ollama", _ => id };
+    public static readonly string[] Ids = { "openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations", "ollama" };
+    public static string Name(string id) => id switch { "openrouter" => "OpenRouter", "groq" => "Groq", "cerebras" => "Cerebras", "mistral" => "Mistral", "sambanova" => "SambaNova", "pollinations" => "Pollinations", "ollama" => "Ollama", _ => id };
 
     /// <summary>How long a model list counts as "checked": the price check runs again after this, before the request.</summary>
     public static readonly TimeSpan Fresh = TimeSpan.FromMinutes(5);
@@ -223,7 +233,7 @@ public sealed class FreeAiHub
         return id switch
         {
             "openrouter" => c.Enabled && c.KeyProtected != null,
-            "groq" or "cerebras" or "mistral" => c.Enabled && c.KeyProtected != null && c.Attested,
+            "groq" or "cerebras" or "mistral" or "sambanova" => c.Enabled && c.KeyProtected != null && c.Attested,
             "pollinations" => c.Enabled && c.Consent,
             "ollama" => !f.Providers.ContainsKey("ollama") || c.Enabled,   // on by default as soon as a model is chosen (that is checked by the caller)
             _ => false,
@@ -236,7 +246,7 @@ public sealed class FreeAiHub
 
     // ---------------------------------------------------------------- configuration
 
-    /// <summary>Sets a provider up. A key can only be entered for the providers with a key (OpenRouter, Groq, Cerebras, Mistral); the key shape is checked; the wrong key never reaches the file.</summary>
+    /// <summary>Sets a provider up. A key can only be entered for the providers with a key (OpenRouter, Groq, Cerebras, Mistral, SambaNova); the key shape is checked; the wrong key never reaches the file.</summary>
     public void Set(string id, bool? enabled, string? key, bool? attested, bool? consent)
     {
         if (!Ids.Contains(id)) throw new RpcException("invalid-params", "Unbekannter Anbieter.");
@@ -248,7 +258,8 @@ public sealed class FreeAiHub
                 "openrouter" => "Das sieht nicht nach einem OpenRouter-Schlüssel aus (er beginnt mit „sk-or-“).",
                 "groq" => "Das sieht nicht nach einem Groq-Schlüssel aus (er beginnt mit „gsk_“).",
                 "cerebras" => "Das sieht nicht nach einem Cerebras-Schlüssel aus (er beginnt mit „csk-“).",
-                _ => "Das sieht nicht nach einem Mistral-Schlüssel aus (32 Buchstaben und Ziffern, ohne Vorsilbe).",
+                "mistral" => "Das sieht nicht nach einem Mistral-Schlüssel aus (32 Buchstaben und Ziffern, ohne Vorsilbe).",
+                _ => "Das sieht nicht nach einem SambaNova-Schlüssel aus – vielleicht ist es der Schlüssel eines anderen Dienstes (er darf nur Buchstaben, Ziffern, „-“ und „_“ enthalten, 20 bis 200 Zeichen).",
             });
         _store.Update(f =>
         {
@@ -351,6 +362,7 @@ public sealed class FreeAiHub
         "groq" => "Gesendet wird deine Frage mit den letzten Nachrichten dieses Chats an Groq (USA). Dein Schlüssel bleibt am PC.",
         "cerebras" => "Gesendet wird deine Frage mit den letzten Nachrichten dieses Chats an Cerebras (USA). Im kostenlosen Tarif kann Cerebras Eingaben zur Verbesserung nutzen – gib dort nichts Persönliches ein. Dein Schlüssel bleibt am PC.",
         "mistral" => "Gesendet wird deine Frage mit den letzten Nachrichten dieses Chats an Mistral AI (Frankreich/EU). Im kostenlosen „Experiment“-Tarif darf Mistral Eingaben zum Training nutzen – gib dort nichts Persönliches ein. Dein Schlüssel bleibt am PC.",
+        "sambanova" => "Gesendet wird deine Frage mit den letzten Nachrichten dieses Chats an SambaNova (USA). Im kostenlosen Tarif kann SambaNova Eingaben zur Verbesserung nutzen – gib dort nichts Persönliches ein. Dein Schlüssel bleibt am PC.",
         "pollinations" => "Gesendet wird deine Frage mit den letzten Nachrichten dieses Chats an text.pollinations.ai – ein Dienst eines Dritten, ohne Konto und ohne Schlüssel. Was dort mit der Frage geschieht, bestimmt der Dienst.",
         _ => "Bleibt auf deinem PC – es wird nichts gesendet.",
     };
@@ -360,6 +372,7 @@ public sealed class FreeAiHub
         "groq" => "0,00 € im kostenlosen Tarif. Bei Limit (429) wechselt JARVIS zum nächsten Anbieter. Achtung: Ein Upgrade deines Groq-Kontos auf einen bezahlten Tarif kann Kosten verursachen.",
         "cerebras" => "0,00 € im kostenlosen Tarif (Tageslimits an Anfragen und Tokens). Bei Limit (429) wechselt JARVIS zum nächsten Anbieter. Achtung: Ein Upgrade deines Cerebras-Kontos auf einen bezahlten Tarif kann Kosten verursachen.",
         "mistral" => "0,00 € im kostenlosen „Experiment“-Tarif (ohne Zahlungsmethode, mit Limits pro Sekunde und Monat). Bei Limit (429) wechselt JARVIS zum nächsten Anbieter. Achtung: Ein Wechsel deines Mistral-Kontos auf einen bezahlten Tarif kann Kosten verursachen.",
+        "sambanova" => "0,00 € im kostenlosen Tarif (ohne Zahlungsmethode, mit Limits an Anfragen und Tokens). Bei Limit (429) wechselt JARVIS zum nächsten Anbieter. Achtung: Ein Wechsel deines SambaNova-Kontos auf einen bezahlten Tarif (Developer) kann Kosten verursachen.",
         "pollinations" => "0,00 € – nur der anonyme Weg ohne Schlüssel; Aufforderungen zum Aufstocken werden nie als Antwort angezeigt.",
         _ => "0,00 € – läuft auf deinem PC.",
     };

@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.72.0 – 2026-12-04
+### Neu
+- **JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations.
+- **Mehr KIs im KI-Router.** Neue Schnellwahl-Knöpfe für OpenAI (ChatGPT), Google Gemini, DeepSeek, xAI (Grok) und Together AI – eine KI nach der anderen, mit eigenem Schlüssel. Diese sind **kostenpflichtig bzw. auf eigenes Risiko** und im Hinweistext so gekennzeichnet; sie gehören bewusst nicht zur „kostet nie Geld“-Gratis-Kette.
+### Hinweis
+- SambaNova wurde ohne echten Schlüssel gebaut und mit Tests gegen eine Attrappe geprüft – ob dein Konto die Modellliste liefert, zeigt der Test beim Speichern.
+- Google Gemini wird nicht als „kostenlos“ angeboten: Im EWR, in der Schweiz und in Großbritannien ist der Gratis-Tarif laut Bedingungen nicht erlaubt.
+
 ## 3.71.0 – 2026-12-04
 ### Verbessert
 - **Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.

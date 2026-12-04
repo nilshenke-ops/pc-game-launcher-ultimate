@@ -81,3 +81,8 @@ Grenzen: Das Verschlüsseln braucht eine https-Seite – auf der WLAN-Seite dein
 - Bei OpenRouter prüfen: kein Guthaben aufgeladen, „Auto Top-Up“ aus.
 - Optional Groq einrichten (kostenloser Tarif) und Ollama am PC installieren.
 - Den neuen Begleiter (ab 3.3.0 für den Schlüssel vom Handy) auf dem Windows-PC installieren bzw. per Update holen – die Website allein reicht nicht, der PC muss die KI-Verwaltung kennen.
+
+## Weitere KIs mit eigenem Schlüssel
+
+- **SambaNova** (kostenlos, keine Karte): JARVIS → KI-Verwaltung → SambaNova → Schlüssel von cloud.sambanova.ai einfügen, bestätigen, „Speichern & testen“. Hinterlege dort kein Zahlungsmittel und wechsle nicht auf den Developer-Tarif.
+- **Andere KIs (OpenAI, Gemini, DeepSeek, xAI, Together …)**: JARVIS → Einstellungen → KI-Router → Schnellwahl-Knopf → Schlüssel und Modellname eintragen. Das ist eine KI nach der anderen und meist **kostenpflichtig** – nur auf eigenes Risiko nutzen.

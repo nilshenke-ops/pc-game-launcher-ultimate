@@ -257,7 +257,7 @@ public sealed class AssistantService
                 if (c.Mode == "smart")
                 {
                     var ok = HasFreeAi(f) || !string.IsNullOrEmpty(c.OllamaModel ?? f.OllamaModel);
-                    if (!ok) throw new RpcException("assistant-key", "Für „Automatisch“ zuerst eine kostenlose KI einrichten (OpenRouter, Groq, Cerebras, Mistral, Pollinations oder lokale KI).");
+                    if (!ok) throw new RpcException("assistant-key", "Für „Automatisch“ zuerst eine kostenlose KI einrichten (OpenRouter, Groq, Cerebras, Mistral, SambaNova, Pollinations oder lokale KI).");
                 }
                 if (c.Mode == "router")
                 {
@@ -469,7 +469,7 @@ public sealed class AssistantService
     {
         engine = string.IsNullOrWhiteSpace(engine) ? "auto" : engine.Trim();
         if (engine == "auto") return (f.Mode switch { "claude" when f.KeyProtected == null => "local", "router" when !RouterReady(f) => "local", "smart" when !HasFreeAi(f) => "local", _ => f.Mode }, f.Model);
-        if (engine == "smart") return HasFreeAi(f) ? ("smart", f.Model) : throw new RpcException("assistant-key", "Für „Automatisch“ zuerst eine kostenlose KI einrichten (OpenRouter, Groq, Cerebras, Mistral, Pollinations oder lokale KI).");
+        if (engine == "smart") return HasFreeAi(f) ? ("smart", f.Model) : throw new RpcException("assistant-key", "Für „Automatisch“ zuerst eine kostenlose KI einrichten (OpenRouter, Groq, Cerebras, Mistral, SambaNova, Pollinations oder lokale KI).");
         if (CostGuard.IsKeyProvider(engine) || engine == "pollinations") return FreeAi.Configured(engine) ? (engine, f.Model) : throw new RpcException("assistant-key", $"{FreeAiHub.Name(engine)} ist noch nicht eingerichtet (KI-Verwaltung in JARVIS).");
         if (engine == "router") return RouterReady(f) ? ("router", f.Model) : throw new RpcException("assistant-key", "Der KI-Router ist am PC noch nicht eingerichtet (Adresse, Schlüssel, Modell).");
         if (engine == "local") return ("local", f.Model);
@@ -491,7 +491,7 @@ public sealed class AssistantService
         var list = new List<object>();
         if (HasFreeAi(f)) list.Add(new { id = "smart", label = "Automatisch (empfohlen): Befehle am PC, Fragen per freier KI", free = true });
         list.Add(new { id = "auto", label = $"Standard des PCs ({ModeLabel(f)})", free = f.Mode != "claude" });
-        foreach (var pid in new[] { "openrouter", "groq", "cerebras", "mistral", "pollinations" }) if (FreeAi.Configured(pid)) list.Add(new { id = pid, label = $"{FreeAiHub.Name(pid)} (kostenlos)", free = true });
+        foreach (var pid in new[] { "openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations" }) if (FreeAi.Configured(pid)) list.Add(new { id = pid, label = $"{FreeAiHub.Name(pid)} (kostenlos)", free = true });
         list.Add(new { id = "local", label = "Eingebaut (ohne KI, 0 €)", free = true });
         if (OllamaOn(f)) list.Add(new { id = "ollama", label = $"Lokale KI: {f.OllamaModel} (0 €)", free = true });
         if (RouterReady(f)) list.Add(new { id = "router", label = $"KI-Router: {f.RouterModels[0]}{(f.RouterModels.All(m => m.EndsWith(":free")) ? " (kostenlos)" : "")}", free = f.RouterModels.All(m => m.EndsWith(":free")) });

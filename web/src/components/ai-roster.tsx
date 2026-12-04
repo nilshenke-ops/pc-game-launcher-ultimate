@@ -54,7 +54,7 @@ export function AiRoster({ online, ai, compact = false, selected }: { online: bo
     </ul>
   );
   const free = rows.filter((r) => r.kind === "free");
-  const oldPc = online && !!ai && ["groq", "cerebras", "mistral"].some((id) => !ai.providers.some((p) => p.id === id));
+  const oldPc = online && !!ai && ["groq", "cerebras", "mistral", "sambanova"].some((id) => !ai.providers.some((p) => p.id === id));
   // Always visible (also in the island): which AIs are active right now, which are only started, which are not set up – and which one is chosen.
   const strip = (
     <div className="aim-strip" role="group" aria-label={t("Aktive KIs")}>

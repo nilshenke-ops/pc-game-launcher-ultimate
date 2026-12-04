@@ -489,3 +489,13 @@ describe("KI-Schlüssel gehören zum Konto", () => {
     } finally { await signAs(null); setDeviceKeyForTests(null); }
   });
 });
+
+import { keyLooksRight as keyShape } from "./free-ai-local";
+describe("SambaNova-Schlüssel", () => {
+  it("lehnt Schlüssel anderer Dienste ab und nimmt einen neutralen an", () => {
+    expect(keyShape("sambanova", "5f3a2b10-9c4d-4e7a-8b61-2d0f7c9a1e55")).toBe(true);
+    expect(keyShape("sambanova", OR)).toBe(false);
+    expect(keyShape("sambanova", GR)).toBe(false);
+    expect(keyShape("sambanova", "kurz")).toBe(false);
+  });
+});
