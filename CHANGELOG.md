@@ -13,6 +13,20 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
   - die Suche (Strg+K) – beim ersten Öffnen,
   - die KI-Schlüssel dieses Geräts (KI ohne PC) – nur auf Geräten, auf denen Schlüssel gespeichert sind; sonst erst, wenn KI-Einstellungen oder Sprachfunktionen sie brauchen,
   - das Vormerken von Änderungen ohne PC (Warteschlange) – erst, wenn wirklich etwas vorgemerkt oder gesendet wird.
+## 3.70.4 – 2026-12-04
+### Verbessert
+- **JARVIS-Insel, Overlay und Desktop-Widgets brauchen weniger Arbeitsspeicher und starten schneller.** Jedes dieser Fenster lud bisher die komplette App (alle Seiten, Navigation, bewegter Hintergrund) und fragte zusätzlich alle 10 Sekunden die Cloud ab, also mehrfach parallel zum Hauptfenster. Sie starten jetzt über eine eigene schlanke Seite (`widget.html`), die nur die Verbindung zum PC, Einstellungen, Texte und die eine angezeigte Ansicht lädt.
+  - Beim Start geladenes JavaScript: Insel 958 → 476 kB, Desktop-Widget 1020 → 677 kB, Overlay 1210 → 1034 kB.
+  - Cloud-Sync und das Übertragen von Konto-Einstellungen an den PC laufen nur noch im Hauptfenster, einmal statt pro Fenster.
+  - Der bewegte Hintergrund (Canvas-Animation) läuft in diesen Fenstern nicht mehr unsichtbar mit.
+
+## 3.70.3 – 2026-12-04
+### Verbessert
+- **Weniger RAM und CPU im Hintergrund: Die Spielerkennung kopiert nicht mehr die ganze Bibliothek.** Bisher wurde alle 5 Sekunden (nach einem Spielstart jede Sekunde) die komplette Bibliothek samt aller Icons und hochgeladenen Cover kopiert, nur um die Prozessnamen zu prüfen. Jetzt liest die Erkennung nur Prozessnamen und Spielordner. Gemessen mit 250 Einträgen (180 Icons, 15 eigene Cover): pro Durchlauf 0,1 ms statt 115 ms und 82 KB statt 61 MB Speicher-Umschlag; in einer Minute Start-Erkennung 5 MB statt 3,6 GB.
+- **Icons und eigene Cover liegen jetzt in eigenen Dateien** (Ordner `library-images` neben `library.json`). `library.json` schrumpft im Test von 16 MB auf 148 KB, jede Änderung an einem Eintrag (Bewertung, Favorit …) speichert nur noch diese kleine Datei: 4 ms statt 70 ms. Die Bibliothek belegt dauerhaft 29 MB statt 94 MB Arbeitsspeicher. Bestehende Bibliotheken werden beim ersten Start einmal umgestellt; Sicherungen und Cloud-Export enthalten die Bilder weiterhin.
+### Hinweis
+- Wer danach eine ältere Version startet, sieht dort keine Icons und eigenen Cover mehr (die Bilder bleiben im Ordner erhalten und sind mit dieser Version wieder da).
+
 ## 3.70.2 – 2026-12-04
 ### Behoben
 Zweite, genauere Prüfung für PC (1440 px) und Handy (390 px): alle 60 Seiten auf abgeschnittenen Text, sich überdeckende Knöpfe, zu kleine Tipp-Ziele und Schrift, verzerrte Bilder, Kontrast und verdeckte Seitenenden, dazu Bildschirmfotos der wichtigsten Seiten durchgesehen.

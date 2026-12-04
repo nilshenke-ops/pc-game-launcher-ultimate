@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { client } from "./rpc";
 import { setProfileTheme } from "./prefs";
 import { readCache, saveCache, savedOverview, cacheStore } from "./offline-cache";
-import { cloudSyncStatus } from "./cloud-sync";
+import { cloudSyncStatus } from "./cloud-sync-status";
 import type { AppState, Notification, PlayingState } from "./types";
 
 // Shared overview state (one request for all widgets), refreshed on relevant events with a short debounce.

@@ -214,7 +214,7 @@ sealed class IslandForm : Form
                 core.NavigationStarting += (_, e) => { if (!e.Uri.StartsWith(_origin + "/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true; };
                 core.NewWindowRequested += (_, e) => e.Handled = true;
                 core.WebMessageReceived += OnMessage;
-                core.Navigate($"{_origin}/#/island");
+                core.Navigate($"{_origin}/widget.html#/island");
             }
             else if (_web.CoreWebView2 is { } core)
             {

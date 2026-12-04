@@ -163,7 +163,7 @@ sealed class DesktopWidgetForm : Form
                 core.NavigationStarting += (_, e) => { if (!e.Uri.StartsWith(_origin + "/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true; };
                 core.NewWindowRequested += (_, e) => e.Handled = true;
                 core.WebMessageReceived += OnMessage;
-                core.Navigate($"{_origin}/#/desktop-widget/{Uri.EscapeDataString(_id)}");
+                core.Navigate($"{_origin}/widget.html#/desktop-widget/{Uri.EscapeDataString(_id)}");
             }
             else if (_web.CoreWebView2 is { } core)
             {

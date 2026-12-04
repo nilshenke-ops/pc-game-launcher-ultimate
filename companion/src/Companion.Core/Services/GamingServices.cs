@@ -843,7 +843,8 @@ public sealed class SessionTracker : IDisposable
     {
         var first = !_scannedOnce;
         _scannedOnce = true;
-        var items = _library.List().Where(i => i.ProcessNames.Count > 0 || i.InstallDir != null).ToList();
+        // Only id, process names and install folder – no copy of the whole library (icons, covers …) on every scan.
+        var items = _library.RunTargets();
         if (items.Count == 0 && _running.Count == 0) return;
         IReadOnlyList<ProcessInfo> snapshot;
         var needPaths = items.Any(i => i.InstallDir != null);
@@ -851,19 +852,26 @@ public sealed class SessionTracker : IDisposable
         var names = snapshot.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var paths = snapshot.Where(p => p.Path != null).Select(p => p.Path!).ToList();
         var now = DateTime.UtcNow;
-        var started = new List<LibraryItem>();
-        var stopped = new List<LibraryItem>();
+        var startedIds = new List<string>();
+        var stoppedIds = new List<string>();
         lock (_lock)
         {
             foreach (var item in items)
             {
-                var isRunning = IsRunning(item, names, paths);
+                var isRunning = IsRunning(item.ProcessNames, item.InstallDir, names, paths);
                 var was = _running.ContainsKey(item.Id);
-                if (isRunning && !was) { _running[item.Id] = now; started.Add(item); }
-                else if (!isRunning && was) { _running.Remove(item.Id); stopped.Add(item); }
+                if (isRunning && !was) { _running[item.Id] = now; startedIds.Add(item.Id); }
+                else if (!isRunning && was) { _running.Remove(item.Id); stoppedIds.Add(item.Id); }
             }
-            foreach (var id in _running.Keys.Where(id => items.All(i => i.Id != id)).ToList()) _running.Remove(id);
+            if (_running.Count > 0)
+            {
+                var known = items.Select(i => i.Id).ToHashSet();
+                foreach (var id in _running.Keys.Where(id => !known.Contains(id)).ToList()) _running.Remove(id);
+            }
         }
+        // The full entries only for the few that changed (and only then).
+        var started = startedIds.Select(_library.Get).OfType<LibraryItem>().ToList();
+        var stopped = stoppedIds.Select(_library.Get).OfType<LibraryItem>().ToList();
         LastScanAccuracy = CurrentAccuracy;
         if (started.Count > 0 || (_boostUntil != default && now >= _boostUntil)) EndBoost();
         InitialScan = first;
@@ -875,10 +883,13 @@ public sealed class SessionTracker : IDisposable
         finally { InitialScan = false; }
     }
 
-    public static bool IsRunning(LibraryItem item, HashSet<string> processNames, List<string> processPaths)
+    public static bool IsRunning(LibraryItem item, HashSet<string> processNames, List<string> processPaths) =>
+        IsRunning(item.ProcessNames, item.InstallDir, processNames, processPaths);
+
+    public static bool IsRunning(IReadOnlyList<string> itemProcessNames, string? installDir, HashSet<string> processNames, List<string> processPaths)
     {
-        if (item.ProcessNames.Any(processNames.Contains)) return true;
-        if (item.InstallDir is { Length: > 3 } dir)
+        if (itemProcessNames.Any(processNames.Contains)) return true;
+        if (installDir is { Length: > 3 } dir)
         {
             var prefix = dir.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
