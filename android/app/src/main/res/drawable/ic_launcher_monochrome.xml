@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed icons (Android 13+): only the play triangle, the system paints it in its own colour. -->
+<!-- Themed icons (Android 13+): only the N, the system paints it in its own colour. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M45,36L45,72L72,54z" />
+        android:pathData="M38.6,70L38.6,38L69.4,70L69.4,38"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="9.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

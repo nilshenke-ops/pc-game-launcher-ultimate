@@ -4,6 +4,9 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.71.1 – 2026-12-04
+### Verbessert
+- **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
 ## 3.71.0 – 2026-12-04
 ### Verbessert
 - **Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.

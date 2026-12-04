@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The gradient behind the symbol – same cyan to violet as the site and the PC icon. -->
+<!-- The dark plate behind the N – same colours as the PC icon (scripts/nexus_logo.py). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -12,10 +12,10 @@
                 android:type="linear"
                 android:startX="0"
                 android:startY="0"
-                android:endX="108"
+                android:endX="0"
                 android:endY="108">
-                <item android:offset="0" android:color="#22D3EE" />
-                <item android:offset="1" android:color="#8B5CF6" />
+                <item android:offset="0" android:color="#111A33" />
+                <item android:offset="1" android:color="#070B16" />
             </gradient>
         </aapt:attr>
     </path>
