@@ -1,0 +1,4 @@
+/* Small design corrections that have to come after the other style sheets (3.70.2). */
+/* the small heading line above every page title was 10 px – now 11 px at least */
+.eyebrow { font-size: max(0.7rem, 11px); }
+@media (pointer: coarse) { .btn.sm, .btn.ghost { min-height: 36px; } }

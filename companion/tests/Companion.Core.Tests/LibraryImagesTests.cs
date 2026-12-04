@@ -4,7 +4,7 @@ using Pgl.Core.Models;
 
 namespace Pgl.Core.Tests;
 
-/// <summary>Icons and uploaded covers live in their own files instead of inside library.json (3.70.2).</summary>
+/// <summary>Icons and uploaded covers live in their own files instead of inside library.json (3.70.3).</summary>
 public class LibraryImagesTests
 {
     static string Png(int bytes) => "data:image/png;base64," + Convert.ToBase64String(Enumerable.Range(0, bytes).Select(i => (byte)i).ToArray());

@@ -53,7 +53,7 @@ public sealed class LibraryService
         _images = new LibraryImages(paths.File("library-images"));
         _platform = platform;
         _hub = hub;
-        // Moves icons and uploaded covers still stored inside library.json (before 3.70.2) to their own files – once.
+        // Moves icons and uploaded covers still stored inside library.json (before 3.70.3) to their own files – once.
         _store.UpdateIfChanged(f => (0, _images.Externalize(f)));
         _images.DeleteUnused(); // memory and file agree here (saved or unchanged)
     }
