@@ -1,24 +1,24 @@
 {
-  "version": "3.73.0",
+  "version": "3.73.1",
   "date": "2026-12-05",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion.exe",
-  "size": 95655060,
-  "sha256": "880f54eb60b42419bca88906f54230c3a5312592a3796e5e5cf822042cebcb47",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.1/PCGameLauncherCompanion.exe",
+  "size": 95656552,
+  "sha256": "b963989ee9472f4cb1427e4f69ba0434100b13c6cab9585ef316266d4de3b388",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.73.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion-3.73.0-win-x64.zip",
-    "size": 89926770,
-    "sha256": "0b9a31cd8c54e962d9c63e99566df99fde742f67f3732b9ef4578c58974007c0"
+    "fileName": "PCGameLauncherCompanion-3.73.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.1/PCGameLauncherCompanion-3.73.1-win-x64.zip",
+    "size": 89928408,
+    "sha256": "a2eeb61572afde54112e66f9ff47392e9ca268a943241153dec4e8a571644b5b"
   },
-  "notes": "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:",
+  "notes": "**„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten.",
   "changes": {
-    "neu": [
-      "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:"
+    "neu": [],
+    "verbessert": [
+      "**„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "NOOxtAUozrnSt+t3J1rHpfH1W3KmJy+05+1Mu3JMcHtVWF2Vd+Kb660I8hie5DCDlp3FtGZnO4bSIFzcku1H5g=="
+  "signature": "P9z4uC3d2HCR5AP9Qfw6QjzzTlJFqyxuzFd4W1WO2c4i3S1xSQzuqbkz5c4AdHc4uxRm7KW6G9kGD6yb+RvG5A=="
 }

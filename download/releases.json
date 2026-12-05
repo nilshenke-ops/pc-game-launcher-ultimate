@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.73.1",
+    "date": "2026-12-05",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.1/PCGameLauncherCompanion.exe",
+    "size": 95656552,
+    "sha256": "b963989ee9472f4cb1427e4f69ba0434100b13c6cab9585ef316266d4de3b388",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.73.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.1/PCGameLauncherCompanion-3.73.1-win-x64.zip",
+      "size": 89928408,
+      "sha256": "a2eeb61572afde54112e66f9ff47392e9ca268a943241153dec4e8a571644b5b"
+    },
+    "notes": "**„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten."
+      ],
+      "behoben": []
+    },
+    "signature": "P9z4uC3d2HCR5AP9Qfw6QjzzTlJFqyxuzFd4W1WO2c4i3S1xSQzuqbkz5c4AdHc4uxRm7KW6G9kGD6yb+RvG5A=="
+  },
+  {
     "version": "3.73.0",
     "date": "2026-12-05",
     "channel": "stable",
@@ -1331,32 +1355,5 @@
       ]
     },
     "signature": "gg7mAZTMYAdMfnNyMz0tQ0kHlu8S7sae6hR65Qu/h/5eQ4bkXkEpya1zUw/eb1MxgQhrRWnjSbyUGqHHeqVhDg=="
-  },
-  {
-    "version": "3.42.1",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.42.1/PCGameLauncherCompanion.exe",
-    "size": 95107346,
-    "sha256": "b357afb6b28220538edfdaf760cfe6039db4152e2e71d9dee532808dd2dac342",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.42.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.42.1/PCGameLauncherCompanion-3.42.1-win-x64.zip",
-      "size": 89380852,
-      "sha256": "12f9f7350dcbd874d15150eed6ca342f0fee49c295d7c95043a59bbab24dcd37"
-    },
-    "notes": "Stimmenwechsler: Liefert das Mikrofon nach 6 Sekunden gar kein Signal, erscheint ein Hinweis mit den nächsten Schritten; die Mikrofon-Automatik (Lautstärkeregelung) ist bei „Störgeräusche dämpfen“ jetzt an, damit leise Laptop-Mikrofone besser ankommen",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Stimmenwechsler: Liefert das Mikrofon nach 6 Sekunden gar kein Signal, erscheint ein Hinweis mit den nächsten Schritten; die Mikrofon-Automatik (Lautstärkeregelung) ist bei „Störgeräusche dämpfen“ jetzt an, damit leise Laptop-Mikrofone besser ankommen"
-      ],
-      "behoben": [
-        "Soundboard: Die Lautstärke wirkt jetzt sofort – auch auf Sounds, die gerade laufen (vorher nur auf den nächsten Sound), und beim Ziehen des Reglers (nicht erst beim Loslassen, auch am iPad)",
-        "JARVIS-Insel am PC: Das Fenster wird beim Öffnen und Schließen ohne Neuzeichnen pro Bild angepasst – die Öffnen- und Schließ-Animation läuft ruhiger durch"
-      ]
-    },
-    "signature": "6XizyFiCRJwBLqS9nWlofGPDSeiWriNPs8mFOe1ekf9CGIPpIUmbqJ8er2jkipCKr7txAG2V4dfurnj6DiRNHw=="
   }
 ]
