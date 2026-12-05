@@ -4,9 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.73.1 – 2026-12-05
+## 3.73.2 – 2026-12-05
 ### Verbessert
 - **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
+## 3.73.1 – 2026-12-05
+### Sicherheit
+- **„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten.
+
 ## 3.73.0 – 2026-12-05
 ### Neu
 - **„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:

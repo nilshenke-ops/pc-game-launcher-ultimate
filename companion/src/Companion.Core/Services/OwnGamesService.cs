@@ -34,6 +34,8 @@ public sealed class OwnGame
     public string? InstalledVersion { get; set; }
     public DateTime? InstalledAt { get; set; }
     public string? Sha256 { get; set; }
+    /// <summary>SHA-256 the game's info file promises for the newest download – checked before anything is unpacked.</summary>
+    public string? ExpectedSha256 { get; set; }
     public string? ItemId { get; set; }
     public DateTime? CheckedAt { get; set; }
     public string? CheckError { get; set; }
@@ -69,10 +71,25 @@ public sealed class OwnGamesService : IDisposable
     {
         _paths = paths; _library = library; _hub = hub;
         _store = new JsonStore<OwnGamesFile>(paths.File("own-games.json"));
-        _http = http == null ? new HttpClient() : new HttpClient(http);
+        _http = http == null ? new HttpClient(SafeHandler()) : new HttpClient(http);
         _http.Timeout = TimeSpan.FromMinutes(30);
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("NexusGamingHub/2.5 (+https://github.com/nilshenke-ops/pc-game-launcher-ultimate)");
     }
+
+    /// <summary>Every connection (also after a redirect, also for a name that points into the home network) is checked at connect time:
+    /// the resolved address must not be local or private.</summary>
+    static SocketsHttpHandler SafeHandler() => new()
+    {
+        MaxAutomaticRedirections = 5,
+        ConnectCallback = async (ctx, ct) =>
+        {
+            var addrs = await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
+            if (addrs.Length == 0 || addrs.Any(IsPrivate)) throw new HttpRequestException("Die Adresse zeigt auf den eigenen PC oder das Heimnetz und wird nicht geladen.");
+            var sock = new System.Net.Sockets.Socket(System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp) { NoDelay = true };
+            try { await sock.ConnectAsync(new IPEndPoint(addrs[0], ctx.DnsEndPoint.Port), ct); return new System.Net.Sockets.NetworkStream(sock, true); }
+            catch { sock.Dispose(); throw; }
+        },
+    };
 
     string Root => _paths.File("own-games");
     string AppDir(string id) => Path.Combine(Root, id, "app");
@@ -191,7 +208,7 @@ public sealed class OwnGamesService : IDisposable
 
     // ------------------------------------------------------------------ check for news / updates
 
-    public sealed record Manifest(string? Name, string? Version, string? Description, string? Image, string? News, DateTime? NewsAt, string? DownloadUrl, string? Exe);
+    public sealed record Manifest(string? Name, string? Version, string? Description, string? Image, string? News, DateTime? NewsAt, string? DownloadUrl, string? Exe, string? Sha256 = null);
 
     /// <summary>The game's info file → fields. Anything missing stays null (never guessed); links must be https.</summary>
     public static Manifest? ParseManifest(string json)
@@ -222,7 +239,8 @@ public sealed class OwnGamesService : IDisposable
             }
             if (S("newsDate", 40) is { } nd && DateTime.TryParse(nd, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var nd2)) at = nd2;
             var exe = S("exe", 200);
-            return new Manifest(S("name", 80), S("version", 60), S("description", 4000), Link("image"), string.IsNullOrWhiteSpace(news) ? null : news, at, Link("downloadUrl"), ValidateExePath(exe) == null ? exe : null);
+            return new Manifest(S("name", 80), S("version", 60), S("description", 4000), Link("image"), string.IsNullOrWhiteSpace(news) ? null : news, at, Link("downloadUrl"), ValidateExePath(exe) == null ? exe : null,
+                S("sha256", 64) is { } h && Regex.IsMatch(h, "^[0-9a-fA-F]{64}$") ? h.ToLowerInvariant() : null);
         }
         catch (JsonException) { return null; }
     }
@@ -243,13 +261,15 @@ public sealed class OwnGamesService : IDisposable
     public async Task<OwnGame> CheckAsync(string id, CancellationToken ct = default)
     {
         var g = Get(id) ?? throw new RpcException("not-found", "Spiel nicht gefunden.");
-        string? version = null, news = null, desc = null, image = null, name = null, dl = null, exe = null; DateTime? newsAt = null; string? stamp = null, error = null;
+        string? version = null, news = null, desc = null, image = null, name = null, dl = null, exe = null, expectSha = null; DateTime? newsAt = null; string? stamp = null, error = null;
         try
         {
             if (g.ManifestUrl != null)
             {
                 var m = ParseManifest(await GetTextAsync(g.ManifestUrl, 256 * 1024, ct)) ?? throw new RpcException("bad-manifest", "Die Info-Datei ist kein gültiges JSON.");
-                (name, version, desc, image, news, newsAt, dl, exe) = (m.Name, m.Version, m.Description, m.Image, m.News, m.NewsAt, m.DownloadUrl, m.Exe);
+                (name, version, desc, image, news, newsAt, dl, exe, expectSha) = (m.Name, m.Version, m.Description, m.Image, m.News, m.NewsAt, m.DownloadUrl, m.Exe, m.Sha256);
+                // The info file may only point to a download on the same site as the link or the info file itself – never to a foreign server.
+                if (dl != null && !(new Uri(dl).Host.Equals(new Uri(g.Url).Host, StringComparison.OrdinalIgnoreCase) || new Uri(dl).Host.Equals(new Uri(g.ManifestUrl).Host, StringComparison.OrdinalIgnoreCase))) dl = null;
             }
             else if (GitHubRepo.Match(g.Url) is { Success: true } gh)
             {
@@ -297,6 +317,7 @@ public sealed class OwnGamesService : IDisposable
                 if (news != null && news != x.News) { x.News = news; x.NewsAt = newsAt ?? DateTime.UtcNow; }
                 if (exe != null && x.ManifestUrl != null) x.ExePath = exe;
                 if (dl != null && x.ManifestUrl != null) x.Url = dl;
+                if (x.ManifestUrl != null) x.ExpectedSha256 = expectSha;
                 if (stamp != null) x.RemoteStamp = stamp;
             }
             return Clone(x);
@@ -360,6 +381,7 @@ public sealed class OwnGamesService : IDisposable
                     hash.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
                 }
                 sha = Convert.ToHexString(hash.Hash!).ToLowerInvariant();
+                if (g.ExpectedSha256 != null && g.ExpectedSha256 != sha) throw new RpcException("hash-mismatch", "Die Prüfsumme (SHA-256) der Datei stimmt nicht mit der Info-Datei überein – nichts wurde entpackt oder gestartet.");
                 _hub.Broadcast("owngames.progress", new { id, received = got, total = got, done = true });
             }
             var dir = AppDir(id);
@@ -462,17 +484,19 @@ public sealed class OwnGamesService : IDisposable
         return item.Id;
     }
 
-    /// <summary>Start = make sure the newest version is here (download if not installed or outdated), then start it through the library.</summary>
-    public async Task<object> PlayAsync(string id, string by, CancellationToken ct = default)
+    /// <summary>Start: downloads first if not installed (or, only with allowUpdate, if outdated), then starts it through the library.</summary>
+    public async Task<object> PlayAsync(string id, string by, bool allowUpdate = false, CancellationToken ct = default)
     {
         var g = Get(id) ?? throw new RpcException("not-found", "Spiel nicht gefunden.");
         if (g.Kind == "web") return new { kind = "web", url = g.Url };
         if (g.InstalledStamp != null) { try { g = await CheckAsync(id, ct); } catch { /* offline: start what is installed */ } }
         var installed = false;
-        if (g.InstalledStamp == null || StatusOf(g) == "update") { g = await InstallAsync(id, ct); installed = true; }
+        var updateAvailable = g.InstalledStamp != null && StatusOf(g) == "update";
+        // Newer code is only loaded when the person confirmed it (allowUpdate); otherwise the installed version starts and the update is offered.
+        if (g.InstalledStamp == null || (updateAvailable && allowUpdate)) { g = await InstallAsync(id, ct); installed = true; updateAvailable = false; }
         var r = _library.Launch(g.ItemId ?? throw new RpcException("not-installed", "Das Spiel ist nicht installiert."), by);
         if (!r.Ok) throw new RpcException(r.Code ?? "launch-failed", r.Message);
-        return new { kind = "download", started = true, installed, version = g.Version };
+        return new { kind = "download", started = true, installed, updateAvailable, version = g.Version };
     }
 
     public void Dispose() => _http.Dispose();

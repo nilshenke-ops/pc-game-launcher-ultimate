@@ -45,8 +45,9 @@ export function OwnGamesView({ search }: { search: string }) {
       t("Der PC lädt das Spiel von deinem Link ({u}) und startet danach die Datei darin. Lade nur Spiele, denen du vertraust – Windows kann dabei noch eine eigene Sicherheitsabfrage zeigen.", { u: new URL(r.game.url).host }), { ok: r.status === "update" ? t("Aktualisieren & spielen") : t("Herunterladen & spielen") }))) return;
     setBusy(r.game.id, true);
     try {
-      const res = await client.call<{ started?: boolean; installed?: boolean }>("owngames.play", { id: r.game.id });
-      toast(res.installed ? t("„{n}“ geladen und gestartet", { n: r.game.name }) : t("„{n}“ gestartet", { n: r.game.name }), "success");
+      const res = await client.call<{ started?: boolean; installed?: boolean; updateAvailable?: boolean }>("owngames.play", { id: r.game.id, update: r.status === "update" });
+      if (res.updateAvailable) toast(t("Für „{n}“ gibt es ein Update – tippe auf „Aktualisieren & spielen“.", { n: r.game.name }), "info");
+      else toast(res.installed ? t("„{n}“ geladen und gestartet", { n: r.game.name }) : t("„{n}“ gestartet", { n: r.game.name }), "success");
     } catch (e) { toast((e as Error).message, "error"); }
     finally { setBusy(r.game.id, false); setProgress((m) => { const n = { ...m }; delete n[r.game.id]; return n; }); }
   };

@@ -7892,6 +7892,7 @@ export const en: Record<string, string> = {
   "Warte auf das Spiel": "Waiting for the game",
   "Warum wichtig:": "Why it matters:",
   "Was fällt auf?": "What stands out?",
+  "Für „{n}“ gibt es ein Update – tippe auf „Aktualisieren & spielen“.": "There is an update for “{n}” – tap “Update & play”.",
   "Aktualisieren & spielen": "Update & play",
   "Aktualisiert wird über denselben Link: Der PC fragt vor jedem Start, ob es etwas Neueres gibt, und lädt es dann nach. Mit einer Info-Datei (JSON) neben dem Spiel oder einem GitHub-Release erscheinen auch Version und Neuigkeiten automatisch.": "Updates come through the same link: before every start the PC asks whether there is something newer and then downloads it. With an info file (JSON) next to the game or a GitHub release, version and news appear automatically too.",
   "Auch die geladenen Dateien löschen?": "Also delete the downloaded files?",
