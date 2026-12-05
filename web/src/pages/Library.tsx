@@ -18,6 +18,7 @@ import { CompatPanel } from "../components/compat-panel";
 import { AppTile, useLaunch } from "../components/launch-tiles";
 import { GamePassView } from "./GamePass";
 import { SteamView } from "./Steam";
+import { OwnGamesView } from "./OwnGames";
 import { LauncherView, type Source as LauncherSource } from "./Launchers";
 
 type Sort = "name" | "recent" | "added" | "rating";
@@ -66,7 +67,7 @@ export default function Library({ kind }: { kind: ItemKind }) {
 
   const items = useMemo(() => (q.data?.items ?? []).filter((i) => i.kind === kind), [q.data, kind]);
   // "Game Pass" has its own chip (whole catalog), so it is not repeated as a normal category.
-  const categories = useMemo(() => [...new Set(items.flatMap((i) => i.categories))].filter((c) => c !== "Game Pass").sort(), [items]);
+  const categories = useMemo(() => [...new Set(items.flatMap((i) => i.categories))].filter((c) => c !== "Game Pass" && c !== "Meine Spiele").sort(), [items]);
   const lastLaunch = useMemo(() => {
     const m = new Map<string, number>();
     for (const l of hist.data?.launches ?? []) if (!m.has(l.itemId)) m.set(l.itemId, Date.parse(l.at));
@@ -120,13 +121,13 @@ export default function Library({ kind }: { kind: ItemKind }) {
           <Segmented<Sort> value={sort} onChange={setSort} label={t("Sortierung")} options={[{ value: "name", label: t("A–Z") }, { value: "recent", label: t("Zuletzt") }, { value: "added", label: t("Neu") }, { value: "rating", label: "★ " + t("Bewertung") }]} />
         </div>
         <div className="chips" role="toolbar" aria-label={t("Filter")}>
-          {[["__all", t("Alle")], ["__fav", "★ " + t("Favoriten")], ["__running", t("Läuft")], ...(isGame ? [["__steam", "Steam"], ["__epic", "Epic"], ["__ea", "EA"], ["__xbox", "Xbox"], ["__gamepass", "Game Pass"]] : []), ...sources.filter((s) => !(isGame && (s === "steam" || s === "epic"))).map((s) => ["src:" + s, SOURCE_LABEL[s] ?? s]), ...categories.map((c) => [c, c])].map(([k, label]) => (
+          {[["__all", t("Alle")], ["__fav", "★ " + t("Favoriten")], ["__running", t("Läuft")], ...(isGame ? [["__steam", "Steam"], ["__epic", "Epic"], ["__ea", "EA"], ["__xbox", "Xbox"], ["__gamepass", "Game Pass"], ["__own", t("Meine Spiele")]] : []), ...sources.filter((s) => !(isGame && (s === "steam" || s === "epic"))).map((s) => ["src:" + s, SOURCE_LABEL[s] ?? s]), ...categories.map((c) => [c, c])].map(([k, label]) => (
             <button key={k} className={`chip ${cat === k ? "on" : ""}`} onClick={() => setCat(k)}>{label}</button>
           ))}
         </div>
       </div>
 
-      {cat === "__gamepass" ? <GamePassView search={search} /> : cat === "__steam" ? <SteamView search={search} /> : cat === "__epic" || cat === "__ea" || cat === "__xbox" ? <LauncherView key={cat} source={cat.slice(2) as LauncherSource} search={search} /> : (<>
+      {cat === "__own" ? <OwnGamesView search={search} /> : cat === "__gamepass" ? <GamePassView search={search} /> : cat === "__steam" ? <SteamView search={search} /> : cat === "__epic" || cat === "__ea" || cat === "__xbox" ? <LauncherView key={cat} source={cat.slice(2) as LauncherSource} search={search} /> : (<>
       {q.stale && !q.updatedAt && <div style={{ marginBottom: 14 }}><Banner kind="info" title={t("Noch kein PC verbunden")}>{isGame
         ? t("Deine installierten Spiele erkennt der PC beim ersten Verbinden. Steam-Spiele kannst du schon jetzt unter „Steam“ zur Bibliothek hinzufügen; Bewertung, Favorit und Kategorien lassen sich bearbeiten – übertragen wird später.")
         : t("Programme gibt der PC selbst frei (aus Sicherheitsgründen nur direkt am PC). Sie erscheinen hier nach dem Verbinden.")}</Banner></div>}

@@ -432,6 +432,14 @@ public static class RpcApi
         rpc.Register("deals.remove", ctx => { s.Deals.Remove(ctx.Str("id", 64)); return true; });
         // Official patch notes / announcements of a Steam game – only on request (F13 Update-Erklärer).
         // JARVIS: what a game is, its price and how many play it right now – Steam's own store data, only on request.
+        // ------------------------------------------------------------ "Meine Spiele": own games with an always-the-same download link
+        rpc.Register("owngames.list", _ => new { games = s.OwnGames.List().Select(r => new { r.Game, r.Status, r.Busy, r.Dir }) });
+        rpc.Register("owngames.add", ctx => s.OwnGames.Add(ctx.Bind<OwnGamesService.Input>()));
+        rpc.Register("owngames.update", ctx => s.OwnGames.Update(ctx.Str("id", 64), ctx.Bind<OwnGamesService.Input>()));
+        rpc.Register("owngames.remove", ctx => s.OwnGames.Remove(ctx.Str("id", 64), ctx.Bool("deleteFiles")) ? true : throw NotFound());
+        rpc.Register("owngames.check", async ctx => await s.OwnGames.CheckAsync(ctx.Str("id", 64)));
+        rpc.Register("owngames.install", async ctx => await s.OwnGames.InstallAsync(ctx.Str("id", 64)));
+        rpc.Register("owngames.play", async ctx => await s.OwnGames.PlayAsync(ctx.Str("id", 64), ctx.Session.Who));
         rpc.Register("news.epicFree", async _ => await s.News.EpicFreeAsync());
         rpc.Register("media.twitch", async ctx => await s.Playtime.StreamsAsync(ctx.Str("game", 100)));
         rpc.Register("media.youtube", async ctx => await s.Playtime.YouTubeAsync(ctx.Str("query", 150)));
