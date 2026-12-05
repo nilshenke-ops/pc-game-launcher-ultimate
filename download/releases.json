@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.73.0",
+    "date": "2026-12-05",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion.exe",
+    "size": 95655060,
+    "sha256": "880f54eb60b42419bca88906f54230c3a5312592a3796e5e5cf822042cebcb47",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.73.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion-3.73.0-win-x64.zip",
+      "size": 89926770,
+      "sha256": "0b9a31cd8c54e962d9c63e99566df99fde742f67f3732b9ef4578c58974007c0"
+    },
+    "notes": "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:",
+    "changes": {
+      "neu": [
+        "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:"
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "NOOxtAUozrnSt+t3J1rHpfH1W3KmJy+05+1Mu3JMcHtVWF2Vd+Kb660I8hie5DCDlp3FtGZnO4bSIFzcku1H5g=="
+  },
+  {
     "version": "3.72.0",
     "date": "2026-12-04",
     "channel": "stable",
@@ -1334,30 +1358,5 @@
       ]
     },
     "signature": "6XizyFiCRJwBLqS9nWlofGPDSeiWriNPs8mFOe1ekf9CGIPpIUmbqJ8er2jkipCKr7txAG2V4dfurnj6DiRNHw=="
-  },
-  {
-    "version": "3.42.0",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.42.0/PCGameLauncherCompanion.exe",
-    "size": 95106100,
-    "sha256": "7a7f09407b5400edd75b5be41e2dda6085a77de3565aa14c7328988a57c91733",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.42.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.42.0/PCGameLauncherCompanion-3.42.0-win-x64.zip",
-      "size": 89379514,
-      "sha256": "e6d1eb3d1a336153ebc502d197804e56645526cd5fc793bc0c57f4c3a4824a88"
-    },
-    "notes": "Soundboard ohne PC: Ein Link (https), den du am iPad/Handy hinzufügst, geht jetzt über die Cloud – der PC lädt ihn von selbst herunter, sobald er läuft; kein Warten auf eine PC-Verbindung mehr (Dateien brauchen weiterhin die PC-Verbindung) · JARVIS-Stimme: Spricht die ElevenLabs-Stimme nicht, steht der Grund jetzt in der KI-Verwaltung (Sprache sprechen) statt dass still die Browser-Stimme übernimmt",
-    "changes": {
-      "neu": [
-        "Soundboard ohne PC: Ein Link (https), den du am iPad/Handy hinzufügst, geht jetzt über die Cloud – der PC lädt ihn von selbst herunter, sobald er läuft; kein Warten auf eine PC-Verbindung mehr (Dateien brauchen weiterhin die PC-Verbindung)",
-        "JARVIS-Stimme: Spricht die ElevenLabs-Stimme nicht, steht der Grund jetzt in der KI-Verwaltung (Sprache sprechen) statt dass still die Browser-Stimme übernimmt"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "2aCs5G8CMuRdPD9ZpAwNxDwI9+YNvTxwvvxh60pGARmN6hdBPGqMU3fMedysDYKBMDuDcX/5f3TvD947WPNlCg=="
   }
 ]
