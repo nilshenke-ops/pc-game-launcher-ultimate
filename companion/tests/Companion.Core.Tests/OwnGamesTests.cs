@@ -144,3 +144,36 @@ public class OwnGamesTests
         Assert.True(svc.Remove(g.Id, true)); Assert.False(svc.Remove(g.Id, true)); Assert.Empty(svc.List());
     }
 }
+
+public class OwnGamesSafetyTests
+{
+    [Fact]
+    public void Info_Datei_nimmt_eine_Pruefsumme_nur_im_richtigen_Format()
+    {
+        var h = new string('a', 64);
+        Assert.Equal(h, OwnGamesService.ParseManifest("{\"sha256\":\"" + h.ToUpperInvariant() + "\"}")!.Sha256);
+        Assert.Null(OwnGamesService.ParseManifest("{\"sha256\":\"zz\"}")!.Sha256);
+    }
+
+    [Fact]
+    public async Task Falsche_Pruefsumme_aus_der_Info_Datei_stoppt_vor_dem_Entpacken()
+    {
+        using var ms = new MemoryStream();
+        using (var z = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, true)) { using var w = new StreamWriter(z.CreateEntry("g.exe").Open()); w.Write("x"); }
+        var zip = ms.ToArray();
+        var fake = new FakeH(r => r.RequestUri!.AbsolutePath.EndsWith(".json")
+            ? new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new System.Net.Http.StringContent("{\"version\":\"1\",\"sha256\":\"" + new string('0', 64) + "\"}") }
+            : new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new System.Net.Http.ByteArrayContent(zip) });
+        var paths = new AppPaths(Path.Combine(Path.GetTempPath(), "pgl-own-" + Guid.NewGuid().ToString("N")));
+        var svc = new OwnGamesService(paths, new LibraryService(paths, new GenericPlatform(), new NullHub()), new NullHub(), fake);
+        var g = svc.Add(new OwnGamesService.Input { Name = "G", Url = "https://example.com/a.zip", ManifestUrl = "https://example.com/game.json" });
+        var ex = await Assert.ThrowsAsync<RpcException>(() => svc.InstallAsync(g.Id));
+        Assert.Equal("hash-mismatch", ex.Code);
+        Assert.Equal("notInstalled", OwnGamesService.StatusOf(svc.Get(g.Id)!));
+    }
+
+    sealed class FakeH(Func<System.Net.Http.HttpRequestMessage, System.Net.Http.HttpResponseMessage> a) : System.Net.Http.HttpMessageHandler
+    {
+        protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage r, CancellationToken ct) => Task.FromResult(a(r));
+    }
+}

@@ -439,7 +439,7 @@ public static class RpcApi
         rpc.Register("owngames.remove", ctx => s.OwnGames.Remove(ctx.Str("id", 64), ctx.Bool("deleteFiles")) ? true : throw NotFound());
         rpc.Register("owngames.check", async ctx => await s.OwnGames.CheckAsync(ctx.Str("id", 64)));
         rpc.Register("owngames.install", async ctx => await s.OwnGames.InstallAsync(ctx.Str("id", 64)));
-        rpc.Register("owngames.play", async ctx => await s.OwnGames.PlayAsync(ctx.Str("id", 64), ctx.Session.Who));
+        rpc.Register("owngames.play", async ctx => await s.OwnGames.PlayAsync(ctx.Str("id", 64), ctx.Session.Who, ctx.Bool("update")));
         rpc.Register("news.epicFree", async _ => await s.News.EpicFreeAsync());
         rpc.Register("media.twitch", async ctx => await s.Playtime.StreamsAsync(ctx.Str("game", 100)));
         rpc.Register("media.youtube", async ctx => await s.Playtime.YouTubeAsync(ctx.Str("query", 150)));
