@@ -5,7 +5,7 @@ Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.m
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.73.1 – 2026-12-05
-### Sicherheit
+### Verbessert
 - **„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten.
 
 ## 3.73.0 – 2026-12-05
