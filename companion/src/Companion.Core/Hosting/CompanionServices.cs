@@ -86,6 +86,7 @@ public sealed class CompanionServices : IAsyncDisposable
     public QuestService Quests { get; }
     public DealService Deals { get; }
     public NewsService News { get; }
+    public OwnGamesService OwnGames { get; }
     public ResearchService Research { get; }
     public KeyforsteamService Keyforsteam { get; }
     /// <summary>Reads the price of a product from a shop page (Christmas wish list) – see PriceLookupService for the safety rules.</summary>
@@ -255,6 +256,7 @@ public sealed class CompanionServices : IAsyncDisposable
             Widgets.List().Count, Profiles.Get().Profiles.Count(p => p.Theme != null));
         Deals = new DealService(paths, Rpc) { SteamId = () => Steam.KnownSteamId(), GgBase = Environment.GetEnvironmentVariable("PGL_GG_BASE") is { Length: > 0 } gg ? gg : "https://api.gg.deals" };
         News = new NewsService { ApiBase = Environment.GetEnvironmentVariable("PGL_STEAM_NEWS_BASE") is { Length: > 0 } nb ? nb : "https://api.steampowered.com" };
+        OwnGames = new OwnGamesService(paths, Library, Rpc);
         Keyforsteam = new KeyforsteamService { Base = Environment.GetEnvironmentVariable("PGL_KEYFORSTEAM_BASE") is { Length: > 0 } kb ? kb : "https://www.keyforsteam.de" };
         SteamAchievements = new SteamAchievementsService { StoreBase = Environment.GetEnvironmentVariable("PGL_STEAM_STORE_BASE") is { Length: > 0 } sb ? sb : "https://store.steampowered.com", CommunityBase = Environment.GetEnvironmentVariable("PGL_STEAM_COMMUNITY_BASE") is { Length: > 0 } cb ? cb : "https://steamcommunity.com", ApiBase = Environment.GetEnvironmentVariable("PGL_STEAM_NEWS_BASE") is { Length: > 0 } ab ? ab : "https://api.steampowered.com" };
         Playtime = new PlaytimeService(paths, platform.Secrets, Steam, History) { TokenBase = Environment.GetEnvironmentVariable("PGL_TWITCH_BASE") is { Length: > 0 } tw ? tw : "https://id.twitch.tv", IgdbBase = Environment.GetEnvironmentVariable("PGL_IGDB_BASE") is { Length: > 0 } ig ? ig : "https://api.igdb.com", HelixBase = Environment.GetEnvironmentVariable("PGL_HELIX_BASE") is { Length: > 0 } hx ? hx : "https://api.twitch.tv", YouTubeBase = Environment.GetEnvironmentVariable("PGL_YOUTUBE_BASE") is { Length: > 0 } yt ? yt : "https://www.googleapis.com" };
@@ -867,6 +869,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Launchers.Dispose();
         Deals.Dispose();
         News.Dispose();
+        OwnGames.Dispose();
         Keyforsteam.Dispose();
         PriceLookup.Dispose();
         SteamAchievements.Dispose();

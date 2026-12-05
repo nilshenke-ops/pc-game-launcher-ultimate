@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.73.0 – 2026-12-05
+### Neu
+- **„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:
+  - Pro Spiel trägst du Name, Download-Link, Bild und Beschreibung ein. Ein Tipp auf die Karte zeigt Bild, Beschreibung, Version und „Neueste Infos“.
+  - **„Herunterladen & spielen“:** Der PC lädt das ZIP oder die EXE vom Link, entpackt sie in einen eigenen Ordner und startet das Spiel. Danach läuft es wie jedes Bibliotheksspiel (Spielzeit, Overlay).
+  - **Immer aktuell über denselben Link:** Vor jedem Start fragt der PC, ob es etwas Neueres gibt („Aktualisieren & spielen“), und „Auf Updates prüfen“ macht das für alle Spiele. Version, Beschreibung, Bild und Neuigkeiten kommen automatisch aus einer kleinen Info-Datei (JSON) neben dem Spiel oder aus dem neuesten GitHub-Release; ohne beides vergleicht der PC die Datei am Link.
+  - Auch reine Browser-Spiele gehen („Im Browser spielen“ öffnet nur den Link).
+### Sicherheit
+- Links werden nur direkt am PC eingetragen und geändert (nicht von einem gekoppelten Gerät aus); erlaubt ist nur https, keine Adressen im Heimnetz oder auf dem eigenen PC. Das Spiel wird erst geladen und gestartet, wenn du „Herunterladen & spielen“ bestätigst. ZIPs dürfen nichts außerhalb des Spielordners schreiben, es gibt Grenzen für Größe (4 GB) und Dateianzahl, beim Update bleiben Spielstände im Ordner erhalten. Windows kann bei unbekannten Programmen noch eine eigene Sicherheitsabfrage zeigen.
+### Hinweis
+- Getestet mit Attrappen-Servern und im Browser gegen den Headless-Begleiter; ein echter Download mit einem deiner Spiele (z. B. Lava Frontier) wurde noch nicht ausprobiert.
+
 ## 3.72.0 – 2026-12-04
 ### Neu
 - **JARVIS: weitere KI-Anbieter mit eigenem Schlüssel.** In der KI-Verwaltung gibt es jetzt **SambaNova** als siebten Gratis-Anbieter (kostenloser Tarif, keine Karte nötig). Er funktioniert wie Groq und Cerebras: Schlüssel eintragen, bestätigen, dass das Konto im kostenlosen Tarif ist, „Speichern & testen“ – am PC mit Windows-Schutz, ohne PC verschlüsselt auf dem Gerät. Der Schlüssel geht nur an `api.sambanova.ai`, es werden nur kostenlose Modelle genutzt, nie etwas bezahlt. Er steht in der Reihenfolge vor Pollinations.
