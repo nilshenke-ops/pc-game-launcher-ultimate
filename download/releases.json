@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.74.0",
+    "date": "2026-12-08",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.74.0/PCGameLauncherCompanion.exe",
+    "size": 95694225,
+    "sha256": "f88070e30353cd321a48f017d964d450522c9623949d2a31b5bd0b0d3589e645",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.74.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.74.0/PCGameLauncherCompanion-3.74.0-win-x64.zip",
+      "size": 89966399,
+      "sha256": "b0442f644b0fe60f970399bdb55e66da117b9c78efdbe6df37078a5b2444ac0f"
+    },
+    "notes": "**Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen. · **Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden. · **Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung).",
+    "changes": {
+      "neu": [
+        "**Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen.",
+        "**Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden.",
+        "**Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "XRRzfn4DYHX3XxROxUeyNbb/9ZUt5KqbMKmDkSosHbR5O8izidd6BBilCBet9rSNYuucYe+fO7gTVFF7f7JLbg=="
+  },
+  {
     "version": "3.73.1",
     "date": "2026-12-05",
     "channel": "stable",
@@ -1323,37 +1349,5 @@
       "behoben": []
     },
     "signature": "wVfv+jk+OJlmUwZBrmgbQqo/tYZZkp5ydMfbvJJvSFFw+VTuj/2ggibuOHo07nnPQX19+lGviVwwj2Cp3TrDDg=="
-  },
-  {
-    "version": "3.43.0",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.43.0/PCGameLauncherCompanion.exe",
-    "size": 95109695,
-    "sha256": "f13ccf773987814f210633e4be89ba58ba921e34499b29c6240afa9cad6a8b89",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.43.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.43.0/PCGameLauncherCompanion-3.43.0-win-x64.zip",
-      "size": 89383395,
-      "sha256": "1d9b73b43d8ef0da51f964dbec60576422eebd25fa46538f9733fac9e78e45af"
-    },
-    "notes": "Insel (Handy, iPad, PC): Der Inhalt (Kopfzeile, Karten, Reiter) folgt der Feder Bild für Bild – Öffnen, Schließen und Umkehren mitten drin sind eine durchgehende Bewegung ohne Ruck; die geschlossene Insel blendet erst am Ende wieder ein · Insel-Reiter: eine Markierung gleitet von Reiter zu Reiter · Holo-Ansicht: Die Karten folgen dem Finger (Maus/Touch), rasten mit Feder ein, ein schneller Wisch überspringt eine Karte, am Rand gibt es ein Gummiband; Titel und Glanz wechseln mit der Wischrichtung",
-    "changes": {
-      "neu": [
-        "Insel (Handy, iPad, PC): Der Inhalt (Kopfzeile, Karten, Reiter) folgt der Feder Bild für Bild – Öffnen, Schließen und Umkehren mitten drin sind eine durchgehende Bewegung ohne Ruck; die geschlossene Insel blendet erst am Ende wieder ein",
-        "Insel-Reiter: eine Markierung gleitet von Reiter zu Reiter",
-        "Holo-Ansicht: Die Karten folgen dem Finger (Maus/Touch), rasten mit Feder ein, ein schneller Wisch überspringt eine Karte, am Rand gibt es ein Gummiband; Titel und Glanz wechseln mit der Wischrichtung",
-        "Seitenleiste links: Logo, Einträge und Fußbereich kommen nacheinander, Symbole kippen und federn beim Darüberfahren, der aktive Eintrag springt auf, Beschriftung rückt ein",
-        "Untere Leiste (Handy): fährt ein, das gewählte Symbol federt; „Alle Bereiche“: Kacheln erscheinen nacheinander",
-        "Auswahlschalter gleiten, Schalter dehnen sich beim Drücken und federn, Filter-Chips und Knöpfe federn beim Tippen, Listen und Kacheln erscheinen gestaffelt",
-        "Automatische Tests prüfen Bewegung auf Handy, iPad und PC (auch bei „System: Bewegung reduzieren“)"
-      ],
-      "verbessert": [],
-      "behoben": [
-        "**Keine Animationen am PC (Ursache gefunden):** Die App schaltete alle Bewegung ab, sobald Windows „Animationen anzeigen“ aus hat (viele Gaming-PCs) oder das iPad „Bewegung reduzieren“ meldet – dann standen Insel, Seitenleiste, Übergänge und alle Federn still. Jetzt zählt nur noch die Einstellung der App (Einstellungen → Design: „Animationen reduzieren“ / Leichte Darstellung); wer will, schaltet „Systemeinstellung ‚Bewegung reduzieren‘ beachten“ ein"
-      ]
-    },
-    "signature": "gg7mAZTMYAdMfnNyMz0tQ0kHlu8S7sae6hR65Qu/h/5eQ4bkXkEpya1zUw/eb1MxgQhrRWnjSbyUGqHHeqVhDg=="
   }
 ]
