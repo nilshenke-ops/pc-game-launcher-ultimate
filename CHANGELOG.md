@@ -6,6 +6,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.74.0 – 2026-12-08
 ### Neu
+- **Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen.
 - **Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden.
   - **Notizen** mit Suche und **Aufgabenliste** zum Abhaken.
   - **Timer:** Pomodoro, Countdown und Stoppuhr mit Runden; am Ende piept es kurz und der Countdown steht im Tab-Titel.
@@ -15,8 +16,11 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
   - **Radio:** eigene Internetradio-Streams und Musik-Links (https) eintragen und abspielen.
 - **Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung).
 ### Hinweis
-- Das Radio bringt keine Sender mit – du trägst die Stream-Links selbst ein. Spotify ersetzt das nicht; dafür bleibt die Medien-Steuerung am PC.
-- Nachrichten zu neuen Grafiktreibern oder Videos sind in dieser Version noch nicht enthalten.
+- **WhatsApp- und Instagram-Chats sind nicht eingebaut:** Meta bietet keinen Zugriff auf private Chats und verbietet das Einbetten; inoffizielle Wege würden dein Konto gefährden. Stattdessen gibt es Knöpfe, die den Dienst in einem neuen Tab öffnen.
+- Spotify spielt ganze Titel nur, wenn du in diesem Browser bei Spotify angemeldet bist (sonst Ausschnitte). Die Einbettungen wurden nur gebaut und getestet, was sich ohne Internet prüfen lässt (Link-Erkennung, Oberfläche); echtes Abspielen bei Spotify, YouTube und Twitch ist noch nicht ausprobiert.
+- Behoben (Testsystem): Ein Test des Gedächtnis-Tresors hing am Kalendertag und ließ den 3.74.0-Lauf scheitern.
+- Das Radio bringt keine Sender mit – du trägst die Stream-Links selbst ein. Spotify läuft über den Reiter „Medien“.
+- Nachrichten zu neuen Grafiktreibern oder Spiele-Angeboten sind in dieser Version noch nicht enthalten.
 - Die Werkzeuge wurden mit Tests für die Rechenlogik geprüft; Töne und Radio-Wiedergabe sind noch nicht auf einem echten Gerät ausprobiert.
 
 ## 3.73.1 – 2026-12-05

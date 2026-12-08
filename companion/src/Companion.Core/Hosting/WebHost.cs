@@ -155,7 +155,7 @@ public sealed class WebHost : IAsyncDisposable
                 h["Content-Security-Policy"] = PluginFrameCsp;
             }
             else
-                h["Content-Security-Policy"] = $"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' ws: wss: https:{OwnHttpOrigins()}; media-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+                h["Content-Security-Policy"] = $"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' ws: wss: https:{OwnHttpOrigins()}; media-src 'self' blob: data: https:; frame-src https://open.spotify.com https://www.youtube-nocookie.com https://player.twitch.tv https://www.twitch.tv; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
             await next();
         });
 

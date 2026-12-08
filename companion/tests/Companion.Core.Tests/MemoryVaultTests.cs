@@ -186,7 +186,7 @@ public class MemoryVaultTests
         v.Write("05-Wissen/A.md", "# A\n- Der Schlüssel liegt im blauen Kasten unter dem Schreibtisch im Keller.\n", null);
         v.Write("05-Wissen/B.md", "# B\n- Der Schlüssel liegt im blauen Kasten unter dem Schreibtisch im Keller.\n", null);
         v.Write("02-Projekte/Alt.md", "---\ntitle: Alt\n---\n# Alt\n**Status:** in arbeit\n" + new string('x', 10) + "\n", null);
-        T = T.AddDays(90);
+        T = DateTime.UtcNow.AddDays(90);                                                     // notes carry the real file time, so the fake clock must be relative to the real one
         var items = v.Health();
         Assert.Contains(items, i => i.Kind == "duplicate"); Assert.Contains(items, i => i.Kind == "stale" && i.Path.EndsWith("Alt.md"));
         Assert.Contains("blauen Kasten", v.Read("05-Wissen/B.md").text);                                // nothing was touched
