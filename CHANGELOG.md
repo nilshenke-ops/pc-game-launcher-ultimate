@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.74.0 – 2026-12-08
+### Neu
+- **Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden.
+  - **Notizen** mit Suche und **Aufgabenliste** zum Abhaken.
+  - **Timer:** Pomodoro, Countdown und Stoppuhr mit Runden; am Ende piept es kurz und der Countdown steht im Tab-Titel.
+  - **Rechner:** Taschenrechner mit Verlauf, Umrechner (Länge, Gewicht, Datenmenge, Tempo, Temperatur) und „Wie lange dauert der Download?“ aus Spielgröße und Leitung.
+  - **Windows-Tastenkürzel** zum Suchen (Game Bar, Aufnahme, Fenster, Task-Manager …).
+  - **Würfel, Münze, Teams auslosen, Passwort-Generator.**
+  - **Radio:** eigene Internetradio-Streams und Musik-Links (https) eintragen und abspielen.
+- **Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung).
+### Hinweis
+- Das Radio bringt keine Sender mit – du trägst die Stream-Links selbst ein. Spotify ersetzt das nicht; dafür bleibt die Medien-Steuerung am PC.
+- Nachrichten zu neuen Grafiktreibern oder Videos sind in dieser Version noch nicht enthalten.
+- Die Werkzeuge wurden mit Tests für die Rechenlogik geprüft; Töne und Radio-Wiedergabe sind noch nicht auf einem echten Gerät ausprobiert.
+
 ## 3.73.1 – 2026-12-05
 ### Verbessert
 - **„Meine Spiele“ strenger:** Jede Verbindung wird beim Aufbau geprüft – auch nach Weiterleitungen und bei Namen, die ins Heimnetz zeigen, wird nichts geladen. Die Info-Datei darf nur auf einen Download auf derselben Seite zeigen. Nennt sie eine SHA-256-Prüfsumme, muss die geladene Datei dazu passen, sonst wird nichts entpackt oder gestartet. Ein Update wird nie still nachgeladen: Ohne dein Bestätigen startet die bereits installierte Version und das Update wird nur angeboten.
