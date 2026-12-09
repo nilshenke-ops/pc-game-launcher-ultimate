@@ -1,27 +1,24 @@
 {
-  "version": "3.76.0",
+  "version": "3.77.0",
   "date": "2026-12-09",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion.exe",
-  "size": 98988180,
-  "sha256": "b34d67fffaf56673dc7e4873d204d026acc0acd4849a1096dde95bf48c6e1578",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.77.0/PCGameLauncherCompanion.exe",
+  "size": 98988904,
+  "sha256": "5e1b8f6605f7bbbb7394f3ab3938e4183c30b5c632183268fa1eb06548be6d93",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.76.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion-3.76.0-win-x64.zip",
-    "size": 93249923,
-    "sha256": "329763fdc5e525b37dea431878951499d710485ae22094944e651c2b2afddbd4"
+    "fileName": "PCGameLauncherCompanion-3.77.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.77.0/PCGameLauncherCompanion-3.77.0-win-x64.zip",
+    "size": 93250489,
+    "sha256": "8201620eb197bfba80ec8241bfb65a84c54bd14d3910a8dbc21bf7883a9044d3"
   },
-  "notes": "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen. · **Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben. · Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy.",
+  "notes": "**Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel).",
   "changes": {
     "neu": [
-      "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen.",
-      "**Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben."
+      "**Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel)."
     ],
-    "verbessert": [
-      "Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "kp7ucjnlq+UUzWx+Ji8U7aUInVyYQGQo196paVSXb1ObY7CG+Sr3DzCu3oT+mCbo17NsOpbLh/jSxUP86YwRrA=="
+  "signature": "xYPekxu3beFVSGb0wza4LKYS4IT0aIF+dpN9hXgdSRBcC26dIoAWarUXB9EuKZCK1b+KXZBuLSN75w4l4lz8dA=="
 }
