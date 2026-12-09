@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.76.0 – 2026-12-09
+### Neu
+- **Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen.
+- **Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben.
+### Verbessert
+- Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy.
+
 ## 3.75.0 – 2026-12-09
 ### Neu
 - **E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.

@@ -32,6 +32,14 @@ export function navItems(): NavItem[] {
     { path: "/insights", label: t("Auswertungen"), short: t("Auswertung"), icon: BarChart3, group: g.play, keywords: "jahresrückblick rückblick jahr wrapped statistik auswertung spielstil spielertyp tageszeit wochentag bewertungen favoriten leistung leistungsarchiv fps frametime gpu cpu temperatur messung benchmark vergleich" },
     { path: "/backlog", label: t("Backlog"), icon: ListTodo, group: g.dash, keywords: "noch spielen als nächstes durchgespielt pausiert priorität zufall spielplanung liste" },
     { path: "/tools", label: t("Werkzeuge"), icon: Calculator, group: g.dash, keywords: "werkzeuge tools notizen aufgaben todo timer pomodoro stoppuhr rechner umrechner download zeit tastenkürzel shortcuts windows würfel teams passwort radio musik spotify" },
+    { path: "/streaming", label: t("Musik & Video"), icon: Music, group: g.dash, keywords: "spotify youtube twitch musik video stream player playlist kanal" },
+    { path: "/notizen", label: t("Notizen"), icon: NotebookPen, group: g.dash, keywords: "notizen notiz memo schreiben" },
+    { path: "/aufgaben", label: t("Aufgaben"), icon: ListTodo, group: g.dash, keywords: "aufgaben todo to-do liste abhaken" },
+    { path: "/timer", label: t("Timer"), icon: Timer, group: g.dash, keywords: "timer pomodoro stoppuhr countdown wecker" },
+    { path: "/rechner", label: t("Rechner"), icon: Calculator, group: g.dash, keywords: "rechner taschenrechner umrechner einheiten download zeit" },
+    { path: "/kuerzel", label: t("Tastenkürzel"), icon: Keyboard, group: g.dash, keywords: "tastenkürzel shortcuts windows tasten hotkeys" },
+    { path: "/wuerfel", label: t("Würfel & Teams"), icon: Dices, group: g.dash, keywords: "würfel münze teams auslosen passwort generator zufall" },
+    { path: "/radio", label: t("Radio"), icon: Radio, group: g.dash, keywords: "radio stream internetradio musik sender" },
     { path: "/mail", label: t("E-Mail"), icon: MailNavIcon, group: g.dash, keywords: "mail email e-mail posteingang postfach gmx web.de gmail outlook imap nachrichten" },
     { path: "/wunschliste", label: t("Weihnachtswunschliste"), short: t("Wunschliste"), icon: Gift, group: g.dash, keywords: "weihnachten wunschliste wünsche geschenk geschenke link preis teilen verschenken geburtstag" },
     { path: "/programs", label: t("Programme"), icon: LayoutGrid, group: g.dash, keywords: "apps discord browser" },
@@ -100,7 +108,7 @@ export const ICONS: Record<string, LucideIcon> = {
 
 /** A fixed, vivid colour per area, so symbols are recognisable at a glance (not grey). */
 const NAV_COLORS: Record<string, string> = {
-  "/": "#38bdf8", "/deck": "#a78bfa", "/games": "#34d399", "/programs": "#60a5fa", "/backlog": "#f59e0b", "/wunschliste": "#ef4444", "/tools": "#f472b6", "/mail": "#38bdf8", "/journal": "#34d399", "/play": "#f97316", "/worlds": "#4ade80", "/builds": "#a78bfa", "/friends": "#fb7185", "/media": "#f472b6", "/studio": "#c084fc", "/infos": "#22d3ee", "/insights": "#a78bfa", "/wiki": "#60a5fa", "/calendar": "#f472b6", "/quick": "#facc15", "/assistant": "#f472b6",
+  "/": "#38bdf8", "/deck": "#a78bfa", "/games": "#34d399", "/programs": "#60a5fa", "/backlog": "#f59e0b", "/wunschliste": "#ef4444", "/tools": "#f472b6", "/mail": "#38bdf8", "/streaming": "#f472b6", "/notizen": "#facc15", "/aufgaben": "#34d399", "/timer": "#f97316", "/rechner": "#a78bfa", "/kuerzel": "#60a5fa", "/wuerfel": "#fb7185", "/radio": "#22d3ee", "/journal": "#34d399", "/play": "#f97316", "/worlds": "#4ade80", "/builds": "#a78bfa", "/friends": "#fb7185", "/media": "#f472b6", "/studio": "#c084fc", "/infos": "#22d3ee", "/insights": "#a78bfa", "/wiki": "#60a5fa", "/calendar": "#f472b6", "/quick": "#facc15", "/assistant": "#f472b6",
   "/widgets": "#c084fc", "/profiles": "#fb7185", "/automations": "#2dd4bf", "/hotkeys": "#94a3b8", "/soundboard": "#22d3ee", "/audio": "#818cf8",
   "/monitor": "#4ade80", "/storage": "#94a3b8", "/mods": "#a3e635", "/vault": "#fbbf24", "/memory": "#a78bfa", "/inventory": "#60a5fa", "/crashes": "#f87171", "/gamestate": "#a78bfa", "/remote": "#818cf8", "/move": "#94a3b8", "/layouts": "#22d3ee", "/peripherals": "#e879f9", "/input": "#f472b6", "/captures": "#fb7185", "/files": "#2dd4bf", "/inbox": "#38bdf8", "/network": "#38bdf8", "/history": "#fbbf24", "/trophies": "#facc15", "/start-times": "#facc15", "/overlay-settings": "#f97316", "/connect": "#60a5fa", "/devices": "#a3e635",
   "/pair": "#5eead4", "/profile": "#7dd3fc", "/plugins": "#e879f9", "/quests": "#fcd34d", "/deals": "#f87171", "/notifications": "#fb923c", "/settings": "#cbd5e1",

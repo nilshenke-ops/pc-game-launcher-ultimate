@@ -1,7 +1,8 @@
 // "Werkzeuge" (3.74): small everyday apps in the website itself – notes, to-dos, timers, calculator and converter, download time,
 // Windows shortcuts, team draw / dice / password, own radio streams. Everything works without the PC and stays on this device.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calculator, CheckSquare, Dices, Keyboard, Music2, NotebookPen, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Calculator, CheckSquare, Delete, Dices, History, Keyboard, Music2, NotebookPen, Radio as RadioIcon, type LucideIcon, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Trash2 } from "lucide-react";
 import { readJson, writeJson } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
@@ -10,8 +11,7 @@ import Media from "./Media";
 import "./tools.css";
 import { CATEGORIES, calc, clock, convert, downloadSeconds, fmtDuration, fmtNum, makePassword, makeTeams, rollDice, SETS, SHORTCUTS, shortcutMatches } from "../lib/tools-logic";
 
-type Tab = "media" | "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
-const TAB_KEY = "pgl.tools.tab";
+export type Tab = "media" | "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
 
 /** A list kept in this browser (and so on the device), saved on every change. */
 function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => void] {
@@ -21,21 +21,38 @@ function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => vo
 }
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export default function Tools() {
-  const [tab, setTab] = useState<Tab>(() => { const v = readJson<string>(TAB_KEY); return (["media", "notes", "todo", "timer", "calc", "keys", "fun", "radio"] as string[]).includes(v ?? "") ? (v as Tab) : "notes"; });
-  useEffect(() => { writeJson(TAB_KEY, tab); }, [tab]);
-  const tabs: { id: Tab; label: string; icon: typeof NotebookPen }[] = [
-    { id: "media", label: t("Medien"), icon: Music2 }, { id: "notes", label: t("Notizen"), icon: NotebookPen }, { id: "todo", label: t("Aufgaben"), icon: CheckSquare }, { id: "timer", label: t("Timer"), icon: TimerIcon },
-    { id: "calc", label: t("Rechner"), icon: Calculator }, { id: "keys", label: t("Tastenkürzel"), icon: Keyboard }, { id: "fun", label: t("Würfel & Teams"), icon: Dices }, { id: "radio", label: t("Radio"), icon: Music2 },
-  ];
+const META: Record<Tab, { label: string; text: string; icon: LucideIcon; path: string }> = {
+  media: { label: "Musik & Video", text: "Spotify, YouTube und Twitch direkt hier abspielen – ohne die App zu öffnen.", icon: Music2, path: "/streaming" },
+  notes: { label: "Notizen", text: "Schnelle Notizen mit Suche, nur auf diesem Gerät gespeichert.", icon: NotebookPen, path: "/notizen" },
+  todo: { label: "Aufgaben", text: "Eine einfache Aufgabenliste zum Abhaken.", icon: CheckSquare, path: "/aufgaben" },
+  timer: { label: "Timer", text: "Pomodoro, Countdown und Stoppuhr mit Runden.", icon: TimerIcon, path: "/timer" },
+  calc: { label: "Rechner", text: "Taschenrechner, Umrechner und Download-Zeit.", icon: Calculator, path: "/rechner" },
+  keys: { label: "Tastenkürzel", text: "Durchsuchbare Liste mit Windows-Tastenkürzeln.", icon: Keyboard, path: "/kuerzel" },
+  fun: { label: "Würfel & Teams", text: "Würfel, Münze, Teams auslosen und Passwort-Generator.", icon: Dices, path: "/wuerfel" },
+  radio: { label: "Radio", text: "Eigene Internetradio-Streams und Musik-Links abspielen.", icon: RadioIcon, path: "/radio" },
+};
+const ORDER: Tab[] = ["media", "notes", "todo", "timer", "calc", "keys", "fun", "radio"];
+
+/** One tool on its own page (`only`), or – without it – the overview of all tools. */
+export default function Tools({ only }: { only?: Tab }) {
+  if (only) {
+    const m = META[only];
+    return (
+      <div className="stack">
+        <PageHead eyebrow={t("Werkzeuge")} title={t(m.label)} text={t(m.text)} />
+        {only === "media" && <Media />}{only === "notes" && <Notes />}{only === "todo" && <Todos />}{only === "timer" && <Timers />}{only === "calc" && <CalcTab />}{only === "keys" && <Keys />}{only === "fun" && <Fun />}{only === "radio" && <Radio />}
+      </div>
+    );
+  }
   return (
     <div className="stack">
-      <PageHead eyebrow={t("Werkzeuge")} title={t("Werkzeuge")} text={t("Kleine Helfer für den Alltag – Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Radio. Alles läuft hier im Browser, ohne PC, und bleibt auf diesem Gerät.")} />
+      <PageHead eyebrow={t("Werkzeuge")} title={t("Werkzeuge")} text={t("Kleine Helfer für den Alltag – jeder mit eigener Seite im Menü. Alles läuft hier im Browser, ohne PC, und bleibt auf diesem Gerät.")} />
       <div className="tools-hero" aria-hidden="true"><img src={new URL("art/tools.webp", location.href.split("#")[0]).href} alt="" width={1200} height={420} loading="lazy" decoding="async" /></div>
-      <div className="chips" role="tablist" aria-label={t("Werkzeuge")}>
-        {tabs.map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={`chip ${tab === x.id ? "on" : ""}`} onClick={() => setTab(x.id)}><x.icon size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />{x.label}</button>)}
+      <div className="tools-grid">
+        {ORDER.map((id) => { const m = META[id]; return (
+          <Link key={id} to={m.path} className="card tools-card"><m.icon size={22} /><div><b>{t(m.label)}</b><p className="tiny muted" style={{ margin: "2px 0 0" }}>{t(m.text)}</p></div></Link>
+        ); })}
       </div>
-      {tab === "media" && <Media />}{tab === "notes" && <Notes />}{tab === "todo" && <Todos />}{tab === "timer" && <Timers />}{tab === "calc" && <CalcTab />}{tab === "keys" && <Keys />}{tab === "fun" && <Fun />}{tab === "radio" && <Radio />}
     </div>
   );
 }
@@ -164,11 +181,75 @@ function Timers() {
 }
 
 // ------------------------------------------------------------------ calculator / converter / download time
-function CalcTab() {
+const PAD: { k: string; cls: string; label?: string }[] = [
+  { k: "AC", cls: "fn-ac" }, { k: "()", cls: "op", label: "( )" }, { k: "%", cls: "op" }, { k: "÷", cls: "op" },
+  { k: "7", cls: "" }, { k: "8", cls: "" }, { k: "9", cls: "" }, { k: "×", cls: "op" },
+  { k: "4", cls: "" }, { k: "5", cls: "" }, { k: "6", cls: "" }, { k: "−", cls: "op" },
+  { k: "1", cls: "" }, { k: "2", cls: "" }, { k: "3", cls: "" }, { k: "+", cls: "op" },
+  { k: "0", cls: "" }, { k: ",", cls: "" }, { k: "⌫", cls: "" }, { k: "=", cls: "eq" },
+];
+function CalcPad() {
   const [expr, setExpr] = useState("");
+  const [done, setDone] = useState(false);
+  const [showHist, setShowHist] = useState(false);
   const [hist, setHist] = useStored<{ e: string; r: string }[]>("pgl.tools.calc", []);
-  const res = calc(expr);
-  const commit = () => { if (res == null) return; setHist((h) => [{ e: expr.trim(), r: fmtNum(res) }, ...h].slice(0, 12)); };
+  const open0 = (expr.match(/\(/g) ?? []).length - (expr.match(/\)/g) ?? []).length;
+  const res = calc(expr + ")".repeat(Math.max(0, open0)));            // open brackets are closed for the result, like on the phone
+  const press = (k: string) => {
+    const last = expr.slice(-1);
+    const isOp = (c: string) => "+−×÷".includes(c);
+    const startNew = done && /[0-9,(]/.test(k);
+    setDone(false);
+    if (k === "AC") { setExpr(""); return; }
+    if (k === "⌫") { setExpr(expr.slice(0, -1)); return; }
+    if (k === "=") {
+      if (res == null) return;
+      setHist((h) => [{ e: expr.trim(), r: fmtNum(res) }, ...h].slice(0, 30)); setExpr(fmtNum(res).replace(/\s/g, "")); setDone(true); return;
+    }
+    if (k === "()") {
+      const open = (expr.match(/\(/g) ?? []).length, close = (expr.match(/\)/g) ?? []).length;
+      const after = /[0-9,)%]/.test(last);
+      setExpr(open > close && after ? expr + ")" : (after ? expr + "×(" : expr + "("));
+      return;
+    }
+    if (isOp(k)) {
+      if (expr === "" && k !== "−") return;
+      setExpr(isOp(last) ? expr.slice(0, -1) + k : expr + k); return;
+    }
+    setExpr((startNew ? "" : expr) + k);
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const m: Record<string, string> = { "*": "×", "/": "÷", "-": "−", Enter: "=", "=": "=", Backspace: "⌫", Escape: "AC", Delete: "AC", "(": "()", ")": "()", ".": ",", ",": ",", "+": "+", "%": "%" };
+    const k = /^[0-9]$/.test(e.key) ? e.key : m[e.key];
+    if (k) { e.preventDefault(); press(k); }
+  };
+  const shown = expr === "" ? "" : expr;
+  return (
+    <div className="calc-pad" tabIndex={0} onKeyDown={onKey} aria-label={t("Rechner")}>
+      <div className="calc-top">
+        <button className="calc-icon" aria-label={t("Verlauf")} aria-pressed={showHist} onClick={() => setShowHist((v) => !v)}><History size={22} /></button>
+      </div>
+      {showHist ? (
+        <div className="calc-hist">
+          {hist.length === 0 ? <p className="calc-muted">{t("Noch keine Rechnungen")}</p> : <>
+            <ul>{hist.map((h, i) => <li key={i}><button onClick={() => { setExpr(h.e); setShowHist(false); setDone(false); }}><span>{h.e}</span><b>= {h.r}</b></button></li>)}</ul>
+            <button className="calc-clear" onClick={() => setHist([])}>{t("Verlauf löschen")}</button>
+          </>}
+        </div>
+      ) : (
+        <div className="calc-screen" aria-live="polite">
+          <div className="calc-expr" style={{ fontSize: shown.length > 14 ? "1.9rem" : shown.length > 9 ? "2.6rem" : "3.4rem" }}>{shown || <span className="calc-caret" />}</div>
+          <div className="calc-res">{expr !== "" && !done && res != null && /[+−×÷%^()]/.test(expr.replace(/^−/, "")) ? fmtNum(res) : ""}</div>
+        </div>
+      )}
+      <div className="calc-keys">
+        {PAD.map((b) => <button key={b.k} className={`calc-key ${b.cls}`} onClick={() => press(b.k)} aria-label={b.k === "⌫" ? t("Löschen") : b.k === "AC" ? t("Alles löschen") : b.k}>{b.k === "⌫" ? <Delete size={26} /> : (b.label ?? b.k)}</button>)}
+      </div>
+    </div>
+  );
+}
+
+function CalcTab() {
   const [cat, setCat] = useState(CATEGORIES[0].id);
   const c = CATEGORIES.find((x) => x.id === cat) ?? CATEGORIES[0];
   const [from, setFrom] = useState(c.units[2]?.id ?? c.units[0].id), [to, setTo] = useState(c.units[3]?.id ?? c.units[1].id), [val, setVal] = useState("1");
@@ -177,31 +258,28 @@ function CalcTab() {
   const [gb, setGb] = useState("50"), [mbit, setMbit] = useState("100");
   const dl = downloadSeconds(Number(gb.replace(",", ".")), Number(mbit.replace(",", ".")));
   return (
-    <div className="tools-grid">
-      <Card title={t("Rechner")}>
-        <input className="input tools-expr" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} placeholder="12,5 * (3 + 4) / 2" inputMode="decimal" aria-label={t("Rechnung")} autoComplete="off" />
-        <div className="tools-result" aria-live="polite">{expr.trim() === "" ? "" : res == null ? <span className="muted">{t("Noch keine gültige Rechnung")}</span> : <>= <b>{fmtNum(res)}</b></>}</div>
-        <p className="tiny muted">{t("Erlaubt: + − × ÷ ^ % und Klammern. Enter merkt die Rechnung.")}</p>
-        {hist.length > 0 && <ul className="tools-list">{hist.map((h, i) => <li key={i}><button className="tools-item" onClick={() => setExpr(h.e)}><span>{h.e}</span><b>= {h.r}</b></button></li>)}</ul>}
-      </Card>
-      <Card title={t("Umrechner")}>
-        <div className="chips" style={{ marginBottom: 10 }}>{CATEGORIES.map((x) => <button key={x.id} className={`chip ${cat === x.id ? "on" : ""}`} onClick={() => changeCat(x.id)}>{t(x.label)}</button>)}</div>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <input className="input" style={{ width: 110 }} value={val} onChange={(e) => setVal(e.target.value)} inputMode="decimal" aria-label={t("Wert")} />
-          <select className="input" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t("Von")}>{c.units.map((u) => <option key={u.id} value={u.id}>{t(u.label)}</option>)}</select>
-          <span aria-hidden="true">→</span>
-          <select className="input" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t("Nach")}>{c.units.map((u) => <option key={u.id} value={u.id}>{t(u.label)}</option>)}</select>
-        </div>
-        <div className="tools-result">{conv == null ? <span className="muted">–</span> : <>= <b>{fmtNum(conv)}</b> {c.units.find((u) => u.id === to)?.id}</>}</div>
-      </Card>
-      <Card title={t("Download-Zeit")}>
-        <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
-          <Field label={t("Spielgröße (GB)")}><input className="input" value={gb} onChange={(e) => setGb(e.target.value)} inputMode="decimal" /></Field>
-          <Field label={t("Leitung (Mbit/s)")}><input className="input" value={mbit} onChange={(e) => setMbit(e.target.value)} inputMode="decimal" /></Field>
-        </div>
-        <div className="tools-result">{dl == null ? <span className="muted">{t("Bitte zwei Zahlen eingeben")}</span> : <>{t("Dauert ungefähr")} <b>{fmtDuration(dl)}</b></>}</div>
-        <p className="tiny muted">{t("Rechnerisch bei voller Geschwindigkeit; in der Praxis oft etwas länger (Server, WLAN, Entpacken).")}</p>
-      </Card>
+    <div className="tools-split calc-split">
+      <CalcPad />
+      <div className="stack">
+        <Card title={t("Umrechner")}>
+          <div className="chips" style={{ marginBottom: 10 }}>{CATEGORIES.map((x) => <button key={x.id} className={`chip ${cat === x.id ? "on" : ""}`} onClick={() => changeCat(x.id)}>{t(x.label)}</button>)}</div>
+          <div className="row tools-conv" style={{ gap: 8, flexWrap: "wrap" }}>
+            <input className="input" style={{ width: 110 }} value={val} onChange={(e) => setVal(e.target.value)} inputMode="decimal" aria-label={t("Wert")} />
+            <select className="input" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t("Von")}>{c.units.map((u) => <option key={u.id} value={u.id}>{t(u.label)}</option>)}</select>
+            <span aria-hidden="true">→</span>
+            <select className="input" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t("Nach")}>{c.units.map((u) => <option key={u.id} value={u.id}>{t(u.label)}</option>)}</select>
+          </div>
+          <div className="tools-result">{conv == null ? <span className="muted">–</span> : <>= <b>{fmtNum(conv)}</b> {c.units.find((u) => u.id === to)?.id}</>}</div>
+        </Card>
+        <Card title={t("Download-Zeit")}>
+          <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
+            <Field label={t("Spielgröße (GB)")}><input className="input" value={gb} onChange={(e) => setGb(e.target.value)} inputMode="decimal" /></Field>
+            <Field label={t("Leitung (Mbit/s)")}><input className="input" value={mbit} onChange={(e) => setMbit(e.target.value)} inputMode="decimal" /></Field>
+          </div>
+          <div className="tools-result">{dl == null ? <span className="muted">{t("Bitte zwei Zahlen eingeben")}</span> : <>{t("Dauert ungefähr")} <b>{fmtDuration(dl)}</b></>}</div>
+          <p className="tiny muted">{t("Rechnerisch bei voller Geschwindigkeit; in der Praxis oft etwas länger (Server, WLAN, Entpacken).")}</p>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -296,10 +296,50 @@ Seite: /wunschliste
 Stichworte: weihnachten wunschliste wünsche geschenk geschenke link preis summe teilen weiterschicken verschenken wunsch hinzufügen
 Menü Mehr → Dashboard → Weihnachtswunschliste. Links zu Wünschen hinzufügen (nur http und https), optional mit Titel, Preis und Notiz; ohne Titel wird er aus dem Link gemacht. Der Preis wird von dir eingetragen oder – bei verbundenem PC über „Preis vom Shop lesen“ (auch später je Wunsch über das Lupen-Symbol) – aus den Produktdaten der Shop-Seite gelesen. Der PC lädt dafür nur die eine Seite (nur öffentliche Internetadressen, nie das Heimnetz) und nimmt nur Preise, die die Seite selbst als Produktdaten angibt; gibt es keine oder blockt der Shop, sagt die App das und rät nichts, ein Preis in einer anderen Währung wird nicht als Euro eingetragen. Im Shop kann der Preis abweichen. Die Summe zählt nur Wünsche mit Preis und nennt, wie viele ohne Preis nicht mitgerechnet sind. Je Wunsch: Link kopieren, bearbeiten, entfernen. „Link kopieren“ bei „Liste weiterschicken“ legt einen Link zur ganzen Liste in die Zwischenablage (auf Handy und Tablet auch „Teilen …“). Wer ihn öffnet, sieht die Liste mit Preisen und Summe – ohne Konto, ohne Zugangscode, ohne PC. Die Wünsche stecken im Link selbst (nach dem „#“), nichts wird hochgeladen und es gibt keine öffentliche Seite; der Link zeigt die Liste, wie sie beim Kopieren war, nach Änderungen einen neuen Link schicken. Die Liste gehört zum Konto und erscheint auf deinen anderen Geräten. Funktioniert ohne PC.
 
-## Werkzeuge (Notizen, Aufgaben, Timer, Rechner, Radio)
+## Werkzeuge (Übersicht)
 Seite: /tools
-Stichworte: medien youtube twitch whatsapp instagram werkzeuge tools notizen notiz aufgaben todo timer pomodoro stoppuhr countdown rechner umrechner einheiten download zeit tastenkürzel shortcuts windows würfel münze teams passwort radio stream musik spotify
-Menü Mehr → Dashboard → Werkzeuge. Kleine Helfer, die komplett im Browser laufen und ohne PC funktionieren; alles bleibt nur auf diesem Gerät gespeichert (nicht im PC-Backup, nicht auf anderen Geräten). Reiter: „Notizen“ (mit Suche), „Aufgaben“ (abhaken, löschen), „Timer“ (Pomodoro mit Arbeits- und Pausenzeit, Countdown, Stoppuhr mit Runden; am Ende piept es kurz, solange die Seite offen ist), „Rechner“ (sicherer Taschenrechner mit Verlauf, Umrechner für Länge, Gewicht, Datenmenge, Tempo und Temperatur, Download-Zeit aus Spielgröße und Leitung), „Tastenkürzel“ (durchsuchbare Liste mit Windows-Kürzeln, auch für Game Bar, Aufnahme und Fenster), „Würfel & Teams“ (Würfel, Münze, Teams auslosen, Passwort-Generator – wird im Browser erzeugt und nirgends gesendet), „Medien“: Spotify (Playlist, Album, Titel, Künstler, Podcast), YouTube (Video oder Playlist) und Twitch (Kanal mit Chat) direkt in der Seite abspielen, indem man den Link einfügt – das sind die offiziellen Einbettungen der Dienste, geladen wird erst nach dem Auswählen; Spotify spielt ganze Titel nur, wenn man im Browser bei Spotify angemeldet ist. Gemerkte Einträge bleiben auf dem Gerät. WhatsApp- und Instagram-Chats lassen sich nicht einbauen (kein Zugriff auf private Chats, Einbetten verboten); dort gibt es nur Knöpfe, die den Dienst in einem neuen Tab öffnen. „Radio“: eigene Internetradio-Streams oder Musik-Links mit https eintragen und abspielen; Nexus liefert keine Sender mit. Nachrichten zu neuen Grafiktreibern oder Spiele-Angeboten gehören nicht zu den Werkzeugen (Angebote: Deal Radar).
+Stichworte: werkzeuge tools übersicht notizen aufgaben timer rechner tastenkürzel würfel radio musik video
+Menü Mehr → Dashboard → Werkzeuge. Übersicht aller kleinen Helfer; jeder hat eine eigene Seite im Menü: Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video. Alles läuft im Browser, ohne PC, und bleibt nur auf diesem Gerät.
+
+## Notizen (Werkzeug)
+Seite: /notizen
+Stichworte: notizen notiz memo schreiben suchen werkzeuge
+Menü Mehr → Dashboard → Notizen. Schnelle Notizen mit Suche; laufen im Browser, funktionieren ohne PC und bleiben nur auf diesem Gerät.
+
+## Aufgaben (Werkzeug)
+Seite: /aufgaben
+Stichworte: aufgaben todo to-do liste abhaken werkzeuge
+Menü Mehr → Dashboard → Aufgaben. Einfache Aufgabenliste zum Abhaken; nur auf diesem Gerät, ohne PC.
+
+## Timer (Werkzeug)
+Seite: /timer
+Stichworte: timer pomodoro stoppuhr countdown runden wecker werkzeuge
+Menü Mehr → Dashboard → Timer. Pomodoro mit Arbeits- und Pausenzeit, Countdown und Stoppuhr mit Runden; am Ende piept es kurz, solange die Seite offen ist.
+
+## Rechner (Werkzeug)
+Seite: /rechner
+Stichworte: rechner taschenrechner umrechner einheiten länge gewicht datenmenge tempo temperatur download zeit prozent
+Menü Mehr → Dashboard → Rechner. Taschenrechner im Stil des Handy-Rechners (dunkel, runde Tasten, AC, Klammern, %, ÷ × − +, Verlauf über das Uhr-Symbol; auch mit der Tastatur bedienbar), dazu Umrechner (Länge, Gewicht, Datenmenge, Tempo, Temperatur) und „Wie lange dauert der Download?“ aus Spielgröße und Leitung.
+
+## Tastenkürzel (Werkzeug)
+Seite: /kuerzel
+Stichworte: tastenkürzel shortcuts windows tasten hotkeys game bar aufnahme fenster task-manager
+Menü Mehr → Dashboard → Tastenkürzel. Durchsuchbare Liste mit Windows-Tastenkürzeln (Game Bar, Aufnahme, Fenster, Task-Manager …).
+
+## Würfel & Teams (Werkzeug)
+Seite: /wuerfel
+Stichworte: würfel münze teams auslosen passwort generator zufall
+Menü Mehr → Dashboard → Würfel & Teams. Würfel, Münze, Teams auslosen und ein Passwort-Generator (im Browser erzeugt, nirgends gespeichert oder gesendet).
+
+## Radio (Werkzeug)
+Seite: /radio
+Stichworte: radio stream internetradio musik sender link
+Menü Mehr → Dashboard → Radio. Eigene Internetradio-Streams oder Musik-Links (https) eintragen und abspielen; Nexus liefert keine Sender mit.
+
+## Musik & Video (Spotify, YouTube, Twitch)
+Seite: /streaming
+Stichworte: spotify youtube twitch musik video player playlist kanal chat whatsapp instagram
+Menü Mehr → Dashboard → Musik & Video. Spotify (Playlist, Album, Titel, Künstler, Podcast), YouTube (Video oder Playlist) und Twitch (Kanal mit Chat) direkt in der Seite abspielen, indem man den Link einfügt – die offiziellen Einbettungen der Dienste, geladen wird erst nach dem Auswählen; Spotify spielt ganze Titel nur, wenn man im Browser bei Spotify angemeldet ist. Gemerkte Einträge bleiben auf dem Gerät. WhatsApp- und Instagram-Chats lassen sich nicht einbauen (kein Zugriff auf private Chats, Einbetten verboten); dort gibt es nur Knöpfe, die den Dienst in einem neuen Tab öffnen.
 
 ## E-Mail-Posteingang
 Seite: /mail

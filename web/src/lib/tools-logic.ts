@@ -5,7 +5,7 @@
 /** Evaluates + - * / ^ % ( ) with decimals (point or comma). Returns null for anything that is not a clean calculation. */
 export function calc(input: string): number | null {
   if (/[\d.,]\s+[\d.,]/.test(input)) return null;   // "2 2" is not 22
-  const s = input.replace(/,/g, ".").replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
+  const s = input.replace(/,/g, ".").replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
   if (!s || s.length > 200 || !/^[0-9.+\-*/^%()]+$/.test(s)) return null;
   let i = 0;
   const peek = () => s[i];

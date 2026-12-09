@@ -188,6 +188,14 @@ function Gate() {
           <Route path="/backlog" element={<Backlog />} />
           <Route path="/wunschliste" element={<Wishlist />} />
           <Route path="/tools" element={<Tools />} />
+          <Route path="/notizen" element={<Tools only="notes" />} />
+          <Route path="/aufgaben" element={<Tools only="todo" />} />
+          <Route path="/timer" element={<Tools only="timer" />} />
+          <Route path="/rechner" element={<Tools only="calc" />} />
+          <Route path="/kuerzel" element={<Tools only="keys" />} />
+          <Route path="/wuerfel" element={<Tools only="fun" />} />
+          <Route path="/radio" element={<Tools only="radio" />} />
+          <Route path="/streaming" element={<Tools only="media" />} />
           <Route path="/mail" element={<Mail />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />

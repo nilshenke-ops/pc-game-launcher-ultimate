@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, calc, clock, convert, downloadSeconds, fmtDuration, makePassword, makeTeams, rollDice, shortcutMatches, SHORTCUTS } from "./tools-logic";
 
 describe("Rechner", () => {
+  it("versteht das echte Minuszeichen", () => { expect(calc("10−4×2")).toBe(2); });
   it("rechnet Punkt vor Strich, Klammern, Potenz, Prozent", () => {
     expect(calc("2+3*4")).toBe(14); expect(calc("(2+3)*4")).toBe(20); expect(calc("2^3^2")).toBe(512); expect(calc("50%")).toBe(0.5); expect(calc("-2*-3")).toBe(6);
     expect(calc("1,5+1,5")).toBe(3); expect(calc("10/4")).toBe(2.5);
