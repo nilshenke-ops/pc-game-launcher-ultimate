@@ -1,24 +1,27 @@
 {
-  "version": "3.75.0",
+  "version": "3.76.0",
   "date": "2026-12-09",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion.exe",
-  "size": 98984436,
-  "sha256": "286ea99a2c4849632abec07d8eea258787141f8ed0d7619c40bbc9491ec36369",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion.exe",
+  "size": 98988180,
+  "sha256": "b34d67fffaf56673dc7e4873d204d026acc0acd4849a1096dde95bf48c6e1578",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.75.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion-3.75.0-win-x64.zip",
-    "size": 93245990,
-    "sha256": "96a0f619adfb6a20126b8f2d5d07b9e09d2375377474e90f9b5d664716c6f6dc"
+    "fileName": "PCGameLauncherCompanion-3.76.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion-3.76.0-win-x64.zip",
+    "size": 93249923,
+    "sha256": "329763fdc5e525b37dea431878951499d710485ae22094944e651c2b2afddbd4"
   },
-  "notes": "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.",
+  "notes": "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen. · **Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben. · Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy.",
   "changes": {
     "neu": [
-      "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite."
+      "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen.",
+      "**Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy."
+    ],
     "behoben": []
   },
-  "signature": "N+RTTi5ddbZV6WDqBhkIPZ5B1OK00mmd71Iam40dJCBAm0hT55qQTMU8WP+ZvFJ/7yW8xl9q9kswzFi1uzTBqA=="
+  "signature": "kp7ucjnlq+UUzWx+Ji8U7aUInVyYQGQo196paVSXb1ObY7CG+Sr3DzCu3oT+mCbo17NsOpbLh/jSxUP86YwRrA=="
 }
