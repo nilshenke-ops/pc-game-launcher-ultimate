@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.75.0",
+    "date": "2026-12-09",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion.exe",
+    "size": 98984436,
+    "sha256": "286ea99a2c4849632abec07d8eea258787141f8ed0d7619c40bbc9491ec36369",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.75.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion-3.75.0-win-x64.zip",
+      "size": 93245990,
+      "sha256": "96a0f619adfb6a20126b8f2d5d07b9e09d2375377474e90f9b5d664716c6f6dc"
+    },
+    "notes": "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.",
+    "changes": {
+      "neu": [
+        "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "N+RTTi5ddbZV6WDqBhkIPZ5B1OK00mmd71Iam40dJCBAm0hT55qQTMU8WP+ZvFJ/7yW8xl9q9kswzFi1uzTBqA=="
+  },
+  {
     "version": "3.74.0",
     "date": "2026-12-08",
     "channel": "stable",
@@ -1322,32 +1346,5 @@
       "behoben": []
     },
     "signature": "idNLEuSvOfOW9+CUiF/WJ0+hhcqEC2dJJU4AMk83J9N24tekednckMI+EILik92rk5mbpBysIChtpdS2pKk6XA=="
-  },
-  {
-    "version": "3.44.0",
-    "date": "2026-11-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.44.0/PCGameLauncherCompanion.exe",
-    "size": 95109958,
-    "sha256": "d8f4324f2c4dd93c5eca8743b6c86367fbc181f25567a2b33358b6c0aff8f033",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.44.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.44.0/PCGameLauncherCompanion-3.44.0-win-x64.zip",
-      "size": 89383780,
-      "sha256": "0f18dc80fd39837c1aa79c770b76cf62d80449171c125b6108e8f37ee94b21b8"
-    },
-    "notes": "Insel: Öffnen und Schließen sind jetzt länger und weicher (Feder ca. 0,65 s statt 0,35 s, Schließen ruhig ohne Überschwingen); der Inhalt blendet entsprechend gestaffelt ein und aus · Insel: Während sie sich bewegt, pausiert die Seite das Weichzeichnen ihrer Glasflächen – das war der teuerste Teil und ließ die Bewegung ruckeln (Messung im Testbrowser: 15 → 20 Bilder pro Sekunde, ohne Grafikkarte) · Holo-Ansicht: Karten gleiten länger (1 s) und ohne Filter-Neuberechnung je Bild, der Wechsel der Infos kommt ohne Weichzeichner",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Insel: Öffnen und Schließen sind jetzt länger und weicher (Feder ca. 0,65 s statt 0,35 s, Schließen ruhig ohne Überschwingen); der Inhalt blendet entsprechend gestaffelt ein und aus",
-        "Insel: Während sie sich bewegt, pausiert die Seite das Weichzeichnen ihrer Glasflächen – das war der teuerste Teil und ließ die Bewegung ruckeln (Messung im Testbrowser: 15 → 20 Bilder pro Sekunde, ohne Grafikkarte)",
-        "Holo-Ansicht: Karten gleiten länger (1 s) und ohne Filter-Neuberechnung je Bild, der Wechsel der Infos kommt ohne Weichzeichner",
-        "Seitenleiste: die Markierung gleitet langsamer und weicher zum neuen Eintrag"
-      ],
-      "behoben": []
-    },
-    "signature": "wVfv+jk+OJlmUwZBrmgbQqo/tYZZkp5ydMfbvJJvSFFw+VTuj/2ggibuOHo07nnPQX19+lGviVwwj2Cp3TrDDg=="
   }
 ]
