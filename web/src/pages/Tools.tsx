@@ -6,10 +6,11 @@ import { readJson, writeJson } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { Button, Card, Empty, Field, PageHead } from "../components/ui";
+import Media from "./Media";
 import "./tools.css";
 import { CATEGORIES, calc, clock, convert, downloadSeconds, fmtDuration, fmtNum, makePassword, makeTeams, rollDice, SETS, SHORTCUTS, shortcutMatches } from "../lib/tools-logic";
 
-type Tab = "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
+type Tab = "media" | "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
 const TAB_KEY = "pgl.tools.tab";
 
 /** A list kept in this browser (and so on the device), saved on every change. */
@@ -21,10 +22,10 @@ function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => vo
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 export default function Tools() {
-  const [tab, setTab] = useState<Tab>(() => { const v = readJson<string>(TAB_KEY); return (["notes", "todo", "timer", "calc", "keys", "fun", "radio"] as string[]).includes(v ?? "") ? (v as Tab) : "notes"; });
+  const [tab, setTab] = useState<Tab>(() => { const v = readJson<string>(TAB_KEY); return (["media", "notes", "todo", "timer", "calc", "keys", "fun", "radio"] as string[]).includes(v ?? "") ? (v as Tab) : "notes"; });
   useEffect(() => { writeJson(TAB_KEY, tab); }, [tab]);
   const tabs: { id: Tab; label: string; icon: typeof NotebookPen }[] = [
-    { id: "notes", label: t("Notizen"), icon: NotebookPen }, { id: "todo", label: t("Aufgaben"), icon: CheckSquare }, { id: "timer", label: t("Timer"), icon: TimerIcon },
+    { id: "media", label: t("Medien"), icon: Music2 }, { id: "notes", label: t("Notizen"), icon: NotebookPen }, { id: "todo", label: t("Aufgaben"), icon: CheckSquare }, { id: "timer", label: t("Timer"), icon: TimerIcon },
     { id: "calc", label: t("Rechner"), icon: Calculator }, { id: "keys", label: t("Tastenkürzel"), icon: Keyboard }, { id: "fun", label: t("Würfel & Teams"), icon: Dices }, { id: "radio", label: t("Radio"), icon: Music2 },
   ];
   return (
@@ -34,7 +35,7 @@ export default function Tools() {
       <div className="chips" role="tablist" aria-label={t("Werkzeuge")}>
         {tabs.map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={`chip ${tab === x.id ? "on" : ""}`} onClick={() => setTab(x.id)}><x.icon size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />{x.label}</button>)}
       </div>
-      {tab === "notes" && <Notes />}{tab === "todo" && <Todos />}{tab === "timer" && <Timers />}{tab === "calc" && <CalcTab />}{tab === "keys" && <Keys />}{tab === "fun" && <Fun />}{tab === "radio" && <Radio />}
+      {tab === "media" && <Media />}{tab === "notes" && <Notes />}{tab === "todo" && <Todos />}{tab === "timer" && <Timers />}{tab === "calc" && <CalcTab />}{tab === "keys" && <Keys />}{tab === "fun" && <Fun />}{tab === "radio" && <Radio />}
     </div>
   );
 }
@@ -288,7 +289,7 @@ function Radio() {
   };
   return (
     <Card title={t("Radio & Streams")}>
-      <p className="tiny muted" style={{ marginTop: 0 }}>{t("Trage Internetradio-Streams oder eigene Musik-Links ein (https, z. B. MP3/AAC-Stream deines Lieblingssenders). Sie werden nur auf diesem Gerät gespeichert. Für Spotify & Co. nutze die Medien-Steuerung am PC.")}</p>
+      <p className="tiny muted" style={{ marginTop: 0 }}>{t("Trage Internetradio-Streams oder eigene Musik-Links ein (https, z. B. MP3/AAC-Stream deines Lieblingssenders). Sie werden nur auf diesem Gerät gespeichert. Spotify, YouTube und Twitch findest du im Reiter „Medien“.")}</p>
       <form className="row" style={{ gap: 8, flexWrap: "wrap" }} onSubmit={(e) => { e.preventDefault(); add(); }}>
         <input className="input" placeholder={t("Name")} value={name} onChange={(e) => setName(e.target.value)} aria-label={t("Name")} style={{ width: 160 }} />
         <input className="input" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" aria-label={t("Stream-Link")} style={{ flex: 1, minWidth: 200 }} />

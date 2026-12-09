@@ -7,6 +7,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Anthropic" Version="12.58.0" />
+    <PackageReference Include="MailKit" Version="4.9.0" />
   </ItemGroup>
   <!-- The built web app (web/dist) is embedded so a single companion executable serves the UI. -->
   <ItemGroup Condition="Exists('../../../web/dist/index.html')">

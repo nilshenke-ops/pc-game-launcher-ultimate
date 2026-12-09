@@ -4,11 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.74.1 – 2026-12-08
+## 3.75.1 – 2026-12-09
 ### Verbessert
 - **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
+## 3.75.0 – 2026-12-09
+### Neu
+- **E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.
+  - Der PC meldet sich verschlüsselt per IMAP mit einem App-Passwort an; das Passwort bleibt geschützt auf dem PC (nicht im Backup, nicht auf anderen Geräten). Bis zu 5 Postfächer.
+  - Nur zum Lesen: Es wird nichts gesendet, gelöscht oder als gelesen markiert. HTML-Mails erscheinen als reiner Text, es werden keine Bilder oder Tracking-Pixel aus dem Internet geladen; Anhänge werden nur namentlich aufgeführt.
+  - Verknüpfen und Entfernen geht nur direkt am PC. Zum Lesen braucht ein Gerät die Berechtigung „Admin“, weil Mails privat sind. Der Server muss eine öffentliche Adresse sein, nie der eigene PC oder das Heimnetz.
+### Hinweis
+- Ohne App-Passwort geht es nicht: Bei Gmail, iCloud und Yahoo musst du eins erzeugen, bei GMX und web.de den IMAP-Zugriff freigeben. „Mit Google/Microsoft anmelden“ gibt es nicht; private Outlook.com-Konten erlauben die Passwort-Anmeldung meist nicht mehr.
+- Getestet mit Attrappen (Anmeldung, Fehlerfälle, keine Passwörter in Listen, Server-Prüfung, Text aus HTML). Die echte IMAP-Verbindung zu einem Anbieter ist noch nicht ausprobiert – ob sie bei deinem Konto klappt, zeigt „Verknüpfen“.
+
 ## 3.74.0 – 2026-12-08
 ### Neu
+- **Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen.
 - **Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden.
   - **Notizen** mit Suche und **Aufgabenliste** zum Abhaken.
   - **Timer:** Pomodoro, Countdown und Stoppuhr mit Runden; am Ende piept es kurz und der Countdown steht im Tab-Titel.
@@ -18,8 +29,11 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
   - **Radio:** eigene Internetradio-Streams und Musik-Links (https) eintragen und abspielen.
 - **Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung).
 ### Hinweis
-- Das Radio bringt keine Sender mit – du trägst die Stream-Links selbst ein. Spotify ersetzt das nicht; dafür bleibt die Medien-Steuerung am PC.
-- Nachrichten zu neuen Grafiktreibern oder Videos sind in dieser Version noch nicht enthalten.
+- **WhatsApp- und Instagram-Chats sind nicht eingebaut:** Meta bietet keinen Zugriff auf private Chats und verbietet das Einbetten; inoffizielle Wege würden dein Konto gefährden. Stattdessen gibt es Knöpfe, die den Dienst in einem neuen Tab öffnen.
+- Spotify spielt ganze Titel nur, wenn du in diesem Browser bei Spotify angemeldet bist (sonst Ausschnitte). Die Einbettungen wurden nur gebaut und getestet, was sich ohne Internet prüfen lässt (Link-Erkennung, Oberfläche); echtes Abspielen bei Spotify, YouTube und Twitch ist noch nicht ausprobiert.
+- Behoben (Testsystem): Ein Test des Gedächtnis-Tresors hing am Kalendertag und ließ den 3.74.0-Lauf scheitern.
+- Das Radio bringt keine Sender mit – du trägst die Stream-Links selbst ein. Spotify läuft über den Reiter „Medien“.
+- Nachrichten zu neuen Grafiktreibern oder Spiele-Angeboten sind in dieser Version noch nicht enthalten.
 - Die Werkzeuge wurden mit Tests für die Rechenlogik geprüft; Töne und Radio-Wiedergabe sind noch nicht auf einem echten Gerät ausprobiert.
 
 ## 3.73.1 – 2026-12-05

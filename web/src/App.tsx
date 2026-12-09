@@ -79,6 +79,7 @@ const IslandPage = lazyRetry(() => import("./pages/IslandPage"));
 const ShareTransfer = lazyRetry(() => import("./pages/ShareTransfer"));
 const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
+const Mail = lazyRetry(() => import("./pages/Mail"));
 const WishlistShared = lazyRetry(() => import("./pages/WishlistShared"));
 const Connect = lazyRetry(() => import("./pages/Connect"));
 const ProfilePage = lazyRetry(() => import("./pages/Profile"));
@@ -187,6 +188,7 @@ function Gate() {
           <Route path="/backlog" element={<Backlog />} />
           <Route path="/wunschliste" element={<Wishlist />} />
           <Route path="/tools" element={<Tools />} />
+          <Route path="/mail" element={<Mail />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/wiki" element={<WikiPage />} />
