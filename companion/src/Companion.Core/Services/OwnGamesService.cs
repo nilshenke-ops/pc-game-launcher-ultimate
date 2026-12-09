@@ -140,7 +140,7 @@ public sealed class OwnGamesService : IDisposable
         return null;
     }
 
-    static bool IsPrivate(IPAddress ip)
+    internal static bool IsPrivate(IPAddress ip)
     {
         if (IPAddress.IsLoopback(ip)) return true;
         if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.Equals(IPAddress.IPv6None) || ip.Equals(IPAddress.IPv6Any)) return true;

@@ -439,6 +439,12 @@ public static class RpcApi
         rpc.Register("owngames.remove", ctx => s.OwnGames.Remove(ctx.Str("id", 64), ctx.Bool("deleteFiles")) ? true : throw NotFound());
         rpc.Register("owngames.check", async ctx => await s.OwnGames.CheckAsync(ctx.Str("id", 64)));
         rpc.Register("owngames.install", async ctx => await s.OwnGames.InstallAsync(ctx.Str("id", 64)));
+        // E-mail inbox (read only, IMAP with an app password): linking needs the PC itself, reading the permission "admin".
+        rpc.Register("mail.accounts", _ => new { accounts = s.Mail.Accounts(), presets = MailService.Presets.Select(x => new { x.Name, x.Host, x.Hint }) });
+        rpc.Register("mail.add", async ctx => await s.Mail.AddAsync(ctx.Bind<MailService.Input>()));
+        rpc.Register("mail.remove", ctx => s.Mail.Remove(ctx.Str("id", 64)) ? true : throw NotFound());
+        rpc.Register("mail.list", async ctx => await s.Mail.ListAsync(ctx.Str("id", 64), ctx.Int("count", 25, 1, 50)));
+        rpc.Register("mail.read", async ctx => await s.Mail.ReadAsync(ctx.Str("id", 64), (uint)ctx.Int("uid", 0, 1, int.MaxValue)));
         rpc.Register("owngames.play", async ctx => await s.OwnGames.PlayAsync(ctx.Str("id", 64), ctx.Session.Who, ctx.Bool("update")));
         rpc.Register("news.epicFree", async _ => await s.News.EpicFreeAsync());
         rpc.Register("media.twitch", async ctx => await s.Playtime.StreamsAsync(ctx.Str("game", 100)));

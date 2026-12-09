@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.75.0 – 2026-12-09
+### Neu
+- **E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.
+  - Der PC meldet sich verschlüsselt per IMAP mit einem App-Passwort an; das Passwort bleibt geschützt auf dem PC (nicht im Backup, nicht auf anderen Geräten). Bis zu 5 Postfächer.
+  - Nur zum Lesen: Es wird nichts gesendet, gelöscht oder als gelesen markiert. HTML-Mails erscheinen als reiner Text, es werden keine Bilder oder Tracking-Pixel aus dem Internet geladen; Anhänge werden nur namentlich aufgeführt.
+  - Verknüpfen und Entfernen geht nur direkt am PC. Zum Lesen braucht ein Gerät die Berechtigung „Admin“, weil Mails privat sind. Der Server muss eine öffentliche Adresse sein, nie der eigene PC oder das Heimnetz.
+### Hinweis
+- Ohne App-Passwort geht es nicht: Bei Gmail, iCloud und Yahoo musst du eins erzeugen, bei GMX und web.de den IMAP-Zugriff freigeben. „Mit Google/Microsoft anmelden“ gibt es nicht; private Outlook.com-Konten erlauben die Passwort-Anmeldung meist nicht mehr.
+- Getestet mit Attrappen (Anmeldung, Fehlerfälle, keine Passwörter in Listen, Server-Prüfung, Text aus HTML). Die echte IMAP-Verbindung zu einem Anbieter ist noch nicht ausprobiert – ob sie bei deinem Konto klappt, zeigt „Verknüpfen“.
+
 ## 3.74.0 – 2026-12-08
 ### Neu
 - **Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen.
