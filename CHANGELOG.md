@@ -4,9 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.76.1 – 2026-12-09
+## 3.77.1 – 2026-12-09
 ### Verbessert
 - **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
+## 3.77.0 – 2026-12-09
+### Neu
+- **Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel).
+### Hinweis
+- Der PC kann nur auslesen, welcher Treiber installiert ist und von wann er stammt. Ob es wirklich einen neueren gibt, melden die Hersteller nicht über eine offene Schnittstelle – deshalb steht da „nachsehen“, keine Meldung „neuer Treiber verfügbar“, und es wird nichts installiert. Die Datumsauswertung ist mit Tests geprüft, mit einem echten Windows-PC noch nicht.
+
 ## 3.76.0 – 2026-12-09
 ### Neu
 - **Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen.

@@ -5,6 +5,7 @@ import { Cpu, RefreshCw } from "lucide-react";
 import { t } from "../lib/i18n";
 import { useRpc } from "../lib/hooks";
 import { bytes, dateTime } from "../lib/format";
+import { driverHint } from "../lib/driver-hint";
 import { Banner, Button, Card, Loadable, PageHead } from "../components/ui";
 
 type Item = Record<string, string | number | boolean | null | undefined>;
@@ -56,6 +57,8 @@ export default function InventoryPage() {
                           {c.items.map((i, n) => { const x = describe(c.id, i); return <li key={n}><b>{x.name}</b>{x.facts.length > 0 && <span className="small muted"> · {x.facts.join(" · ")}</span>}</li>; })}
                         </ul>
                       )}
+                  {c.id === "gpu" && c.available && c.items.map((i, n) => { const h = driverHint(String(i.name ?? ""), i.driverDate ? String(i.driverDate) : null); return h ? (
+                    <p key={`h${n}`} className="tiny" style={{ margin: "8px 0 0" }}>{t("Der Treiber ist etwa {m} Monate alt.", { m: h.months })} <a href={h.url} target="_blank" rel="noopener noreferrer">{t("Beim Hersteller ({v}) nach einem neueren suchen", { v: h.vendor })}</a> <span className="muted">{t("Ob es wirklich einen neueren gibt, kann der PC nicht auslesen.")}</span></p>) : null; })}
                   {c.id === "audio" && c.available && <p className="tiny" style={{ margin: "8px 0 0" }}><Link to="/audio">{t("Testton und Mikrofon-Test im Audio Center")}</Link></p>}
                   {c.id === "controllers" && c.available && <p className="tiny" style={{ margin: "8px 0 0" }}><Link to="/peripherals">{t("Controller testen (Vibration, Sticks)")}</Link></p>}
                   {c.id === "input" && c.available && <p className="tiny" style={{ margin: "8px 0 0" }}><Link to="/input">{t("Tasten belegen")}</Link></p>}
