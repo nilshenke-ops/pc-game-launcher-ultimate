@@ -7,6 +7,7 @@ import { Button } from "../../components/ui";
 import { flagPoints, flagPool, flagQuestion, seeded, type FlagQuestion, type Region, type Rng } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { OnlinePanel, Result, Seg, Stat, useStored } from "./shared";
+import { sfx } from "./fx";
 
 type Mode = "name" | "flag" | "race" | "duel";
 type Msg = { a: "start"; seed: number; region: Region; n: number } | { a: "done"; score: number; right: number; ms: number };
@@ -70,6 +71,7 @@ export default function FlagQuiz() {
     if (!q || picked || phase !== "play") return;
     setPicked(c);
     const good = c === q.answer, ms = performance.now() - askedAt.current;
+    sfx(good ? "right" : "wrong");
     const nn = n + 1;
     setN(nn);
     if (good) { setRight((r) => r + 1); setStreak((s) => s + 1); setPoints((p) => p + flagPoints(ms, streak)); }

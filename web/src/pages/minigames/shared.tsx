@@ -6,6 +6,7 @@ import { readJson, writeJson } from "../../lib/rpc";
 import { t } from "../../lib/i18n";
 import { toast } from "../../lib/hooks";
 import { Button } from "../../components/ui";
+import { confetti, sfx } from "./fx";
 import { inviteLink, newRoomCode, normalizeRoom, onlineAvailable, playerName, setPlayerName, type Room } from "../../lib/play-online";
 
 export function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => void] {
@@ -87,6 +88,9 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
 export const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* not allowed */ } };
 
 export function Result({ kind, title, text, action }: { kind: "win" | "lose" | "draw" | "info"; title: string; text?: ReactNode; action?: ReactNode }) {
-  useEffect(() => { buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40); }, [kind]);
+  useEffect(() => {
+    buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40);
+    if (kind === "win") { sfx("win"); confetti(); } else if (kind === "lose") sfx("lose"); else if (kind === "draw") sfx("draw");
+  }, [kind]);
   return <div className={`mg-result ${kind}`} role="status"><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
 }

@@ -8,6 +8,7 @@ import {
   type Dir, type Mines, type Snake,
 } from "../../lib/minigames";
 import { Result, Seg, Stat, useStored } from "./shared";
+import { sfx } from "./fx";
 
 const fmtTime = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const KEYDIR: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
@@ -67,12 +68,13 @@ export function Pairs() {
   const flip = (i: number) => {
     if (lock.current || open.includes(i) || found[i] !== undefined) return;
     if (!start) { setStart(Date.now()); setNow(Date.now()); }
-    const o = [...open, i]; setOpen(o);
+    const o = [...open, i]; setOpen(o); sfx("flip");
     if (o.length < 2) return;
     setMoves((m) => m + 1); lock.current = true;
     const [a, b] = o;
     if (deck[a] === deck[b]) {
       window.setTimeout(() => {
+        sfx("right");
         setFound((f) => { const nf = { ...f, [a]: turn, [b]: turn }; if (Object.keys(nf).length === deck.length && players === 1) { const time = Date.now() - start; setBest((bb) => (!bb[size] || time < bb[size] ? { ...bb, [size]: time } : bb)); } return nf; });
         setOpen([]); lock.current = false;
       }, 380);
@@ -118,6 +120,8 @@ export function SnakeGame() {
   const [run, setRun] = useState<"ready" | "run" | "pause" | "over">("ready");
   const dirs = useRef<Dir[]>([]), cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
   const key = `${speed}:${wrap ? "wrap" : "walls"}`;
+  useEffect(() => { if (s.score) sfx("eat"); }, [s.score]);
+  useEffect(() => { if (run === "over") sfx("boom"); }, [run]);
   const start = () => {
     dirs.current = []; setS(snakeNew(SW, SH, wrap)); setRun("run");
     // On a phone, bring the board and the d-pad into view so nothing is hidden under the menu bar.
@@ -203,6 +207,7 @@ export function Tiles() {
   const move = useCallback((d: Dir) => {
     if (!g || over) return;
     const r = tilesSlide(g, d); if (!r.moved) return;
+    sfx(r.merged.length ? "merge" : "tap");
     const next = tilesAdd(r.grid);
     setPrev({ grid: g, score }); setGrid(next);
     setPop(new Set([...r.merged, ...next.flatMap((v, k) => (v && !r.grid[k] ? [k] : []))]));
@@ -247,14 +252,14 @@ export function Minesweeper() {
   const press = useRef<number | undefined>(undefined), longed = useRef(false);
   useEffect(() => { if (s.state !== "play") return; const id = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(id); }, [s.state]);
   const fresh = (lv: MLevel = level) => { const l = MINE_LEVELS[lv]; setS(minesNew(l.w, l.h)); setStart(0); setNow(0); };
-  const finish = (n: Mines) => { if (n.state === "won") { const time = Date.now() - start; setNow(Date.now()); setBest((b) => (!b[level] || time < b[level] ? { ...b, [level]: time } : b)); } setS(n); };
+  const finish = (n: Mines) => { sfx(n.state === "lost" ? "boom" : "tap"); if (n.state === "won") { const time = Date.now() - start; setNow(Date.now()); setBest((b) => (!b[level] || time < b[level] ? { ...b, [level]: time } : b)); } setS(n); };
   const open = (i: number) => {
     if (s.state === "won" || s.state === "lost") return;
-    if (flagMode) { setS(minesFlag(s, i)); return; }
+    if (flagMode) { setS(minesFlag(s, i)); sfx("place"); return; }
     if (s.state === "ready") { const laid = minesLay(s, L.n, i); setStart(Date.now()); setNow(Date.now()); finish(minesOpen(laid, i)); return; }
     finish(s.open[i] ? minesChord(s, i) : minesOpen(s, i));
   };
-  const flag = (i: number) => { if (s.state === "play" || s.state === "ready") setS(minesFlag(s, i)); };
+  const flag = (i: number) => { if (s.state === "play" || s.state === "ready") { setS(minesFlag(s, i)); sfx("place"); } };
   const down = (i: number) => (e: RPointerEvent) => { if (e.pointerType !== "touch") return; longed.current = false; press.current = window.setTimeout(() => { longed.current = true; flag(i); navigator.vibrate?.(20); }, 380); };
   const up = () => window.clearTimeout(press.current);
   const left = L.n - s.flag.filter(Boolean).length;

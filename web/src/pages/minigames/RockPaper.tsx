@@ -7,6 +7,7 @@ import { Button } from "../../components/ui";
 import { HANDS_CLASSIC, HANDS_SPOCK, rpsCommit, rpsResult, rpsVerify, type Hand } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { OnlinePanel, Result, Seg, Stat, useStored } from "./shared";
+import { sfx } from "./fx";
 
 type Opp = "cpu" | "online";
 type Variant = "classic" | "spock";
@@ -67,6 +68,7 @@ export default function RockPaper() {
   };
   const again = () => { reset(); if (opp === "online") send({ a: "reset", variant, bestOf }); };
   const last = rounds[rounds.length - 1];
+  useEffect(() => { if (rounds.length) sfx("flip"); }, [rounds.length]);
   const oppName = opp === "cpu" ? t("Computer") : room.peers.find((p) => p.seat !== room.seat && p.seat <= 1)?.name ?? t("Gegner");
 
   return (

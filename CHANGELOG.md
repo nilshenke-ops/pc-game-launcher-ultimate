@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.80.0 – 2026-12-10
+### Neu
+- **Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter.
+- **Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert.
+- **Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).
+- **Sudoku:** jedes Rätsel neu erzeugt mit genau einer Lösung, drei Stufen, Notizen, Tipps, Rückgängig, Fehleranzeige und Bestzeiten; das laufende Rätsel wird gemerkt.
+- **Kopfrechnen:** 60 Sekunden so viele Aufgaben wie möglich, drei Stufen, Ziffernfeld für Handy und iPad, Rekord je Stufe.
+- **Air-Hockey:** gegen den Computer oder zu zweit an einem Gerät mit Multi-Touch (oben gegen unten), wer zuerst 7 Tore schießt.
+- **Ziegelbrecher:** endlose Level, stärkere Ziegel, 3 Leben, Rekord – mit Maus, Finger oder Pfeiltasten.
+- **Soundeffekte und Konfetti in allen Minispielen:** die Töne werden im Browser erzeugt (nichts wird geladen) und lassen sich mit „Ton an/aus“ abschalten; Konfetti bei Siegen, nicht bei „Bewegung reduzieren“.
+- **Filter in der Minispiel-Übersicht:** Alle, Online, Zu zweit, Allein, Denken, Arcade.
+### Verbessert
+- **Minispiele fürs iPad:** größere Bretter auf Touch-Tablets, im Hochformat Seitenleiste oben und Bretter über die volle Breite, im Querformat Schiffe versenken nebeneinander.
+- **Spielfelder auf Handys:** Brettfelder bleiben quadratisch (die allgemeine 44-px-Mindesthöhe für Touch-Knöpfe gilt dort nicht mehr), Arcade-Felder scrollen beim Start ganz ins Bild.
+### Hinweis
+- Online-Reversi und Online-Schiffe-versenken laufen über denselben Raum-Relay wie 3.79; ein echtes Spiel auf zwei Geräten wurde nicht getestet, nur die Logik und die Oberfläche. Geprüft wurde im Browser auf PC, iPad (Hoch- und Querformat, emuliert) und Android-Handy (emuliert), nicht auf echter iPhone/iPad-Hardware. iPhones vibrieren nicht (Safari unterstützt das nicht).
+
 ## 3.79.1 – 2026-12-10
 ### Verbessert
 - **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
