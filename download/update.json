@@ -1,29 +1,24 @@
 {
-  "version": "3.79.0",
+  "version": "3.79.1",
   "date": "2026-12-10",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.0/PCGameLauncherCompanion.exe",
-  "size": 99451488,
-  "sha256": "6cbdc6981b424dd5f72820c3180cfad0929c0bface871a20d9b93a0efd30babd",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion.exe",
+  "size": 99495396,
+  "sha256": "fd7c6e227272a48448e6966d2a4d14bdffb621757a56a1596dbf04f9cdcfae89",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.79.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.0/PCGameLauncherCompanion-3.79.0-win-x64.zip",
-    "size": 93713130,
-    "sha256": "b9e667a2fa75d455585b799ac1b37f0949985526aaf4da991f8cabf6d8a8c710"
+    "fileName": "PCGameLauncherCompanion-3.79.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion-3.79.1-win-x64.zip",
+    "size": 93756037,
+    "sha256": "22611361d43bec71cb97f107d2fabad5254da3d2585b353092594e606d0b63a2"
   },
-  "notes": "**Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht. · **Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online. · **Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.",
+  "notes": "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.",
   "changes": {
-    "neu": [
-      "**Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht.",
-      "**Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online.",
-      "**Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.",
-      "**Flaggen-Quiz:** 196 Länder, nach Kontinent wählbar, in den Modi Flagge → Land, Land → Flagge, 60-Sekunden-Zeitrennen und Online-Duell mit denselben 10 Flaggen für alle.",
-      "**Vier gewinnt** gegen den Computer (drei Stärken), zu zweit oder online; **Memory** allein auf Bestzeit oder zu zweit; **Snake** mit oder ohne Wände; **2048** mit Rückgängig; **Minesweeper** in drei Größen mit sicherem ersten Klick; **Schere-Stein-Papier** auch mit Echse und Spock.",
-      "**Fürs Handy gemacht:** Alle Spiele lassen sich per Tippen und Wischen spielen (Snake reagiert schon während des Wischens, dazu ein Steuerkreuz), mit kurzer Vibration bei Zügen und Spielende (Android), kompakter Ansicht und „Einladen“ über das Teilen-Menü des Handys (WhatsApp, Nachrichten …)."
+    "neu": [],
+    "verbessert": [
+      "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "2/wnicp2t+Ea43TvfZgsswOzASLfm5BdxNm9o0yM8EeVY2RWDjxSO0f6TZpU4S65SDRqjbLQKrI3lXAfUdWXAA=="
+  "signature": "ORrQTS/POoINJpRC0TRU0evS+kuRrAIeO3YtwFye/8nkFagB7+kQi/ilWq3V9w9tq71If7FWvPUOxm5dOmbBPQ=="
 }

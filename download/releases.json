@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.79.1",
+    "date": "2026-12-10",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion.exe",
+    "size": 99495396,
+    "sha256": "fd7c6e227272a48448e6966d2a4d14bdffb621757a56a1596dbf04f9cdcfae89",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.79.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion-3.79.1-win-x64.zip",
+      "size": 93756037,
+      "sha256": "22611361d43bec71cb97f107d2fabad5254da3d2585b353092594e606d0b63a2"
+    },
+    "notes": "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar."
+      ],
+      "behoben": []
+    },
+    "signature": "ORrQTS/POoINJpRC0TRU0evS+kuRrAIeO3YtwFye/8nkFagB7+kQi/ilWq3V9w9tq71If7FWvPUOxm5dOmbBPQ=="
+  },
+  {
     "version": "3.79.0",
     "date": "2026-12-10",
     "channel": "stable",
@@ -1329,29 +1353,5 @@
       "behoben": []
     },
     "signature": "BSNSxtilYq7w/fdQKmdnyD+FSE+M8tZ8nVLzE3Q/TDij0KfMKIh9Du4RXqMcyxFkL/U49p0QOVqUdsuhuM6dZQ=="
-  },
-  {
-    "version": "3.45.1",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.45.1/PCGameLauncherCompanion.exe",
-    "size": 95110678,
-    "sha256": "71f472e0fdbaf187d39446bf814f4fce33fbc19116b92e7c7a3b840453008cb6",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.45.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.45.1/PCGameLauncherCompanion-3.45.1-win-x64.zip",
-      "size": 89384500,
-      "sha256": "6d61218c14813ead01e6695e55a7b90ca230d50e04e24d084f4ec7939e8d23eb"
-    },
-    "notes": "Holo-Ansicht: das Leuchten am Boden wandert mit den Karten mit, die Infos unter dem Spiel (Titel, Marken, Knöpfe) fahren nacheinander ein",
-    "changes": {
-      "neu": [
-        "Holo-Ansicht: das Leuchten am Boden wandert mit den Karten mit, die Infos unter dem Spiel (Titel, Marken, Knöpfe) fahren nacheinander ein"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "7gkvJMmj7kXLhFA8lFBeMwTk7QhfteKzt+ySDcxBrECoK0tyrcaD9SXebEjfU2zV8ipCPB+cgk4609tgIIPLew=="
   }
 ]
