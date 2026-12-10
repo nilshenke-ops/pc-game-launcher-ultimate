@@ -4,6 +4,9 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.79.1 – 2026-12-10
+### Verbessert
+- **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
 ## 3.79.0 – 2026-12-10
 ### Neu
 - **Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht.
