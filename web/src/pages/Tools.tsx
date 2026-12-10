@@ -11,6 +11,7 @@ import Media from "./Media";
 import "./tools.css";
 import "./apps.css";
 import { APPS, APP_ORDER } from "../lib/apps-meta";
+import { GameTiles } from "./minigames/Minigames";
 import { CATEGORIES, calc, clock, convert, downloadSeconds, fmtDuration, fmtNum, makePassword, makeTeams, rollDice, SETS, SHORTCUTS, shortcutMatches } from "../lib/tools-logic";
 
 export type Tab = "media" | "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
@@ -61,6 +62,8 @@ export default function Tools({ only }: { only?: Tab }) {
           <Link key={id} to={a.path} className="apps-tile" style={{ "--app-c": a.color } as React.CSSProperties}><span className="apps-ico"><a.icon size={22} /></span><b>{t(a.label)}</b><p>{t(a.text)}</p></Link>
         ); })}
       </div>
+      <h2 className="tools-sec">{t("Minispiele")}</h2>
+      <GameTiles />
     </div>
   );
 }

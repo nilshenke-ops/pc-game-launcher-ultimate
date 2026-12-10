@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.79.0 – 2026-12-10
+### Neu
+- **Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht.
+- **Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online.
+- **Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.
+- **Flaggen-Quiz:** 196 Länder, nach Kontinent wählbar, in den Modi Flagge → Land, Land → Flagge, 60-Sekunden-Zeitrennen und Online-Duell mit denselben 10 Flaggen für alle.
+- **Vier gewinnt** gegen den Computer (drei Stärken), zu zweit oder online; **Memory** allein auf Bestzeit oder zu zweit; **Snake** mit oder ohne Wände; **2048** mit Rückgängig; **Minesweeper** in drei Größen mit sicherem ersten Klick; **Schere-Stein-Papier** auch mit Echse und Spock.
+### Hinweis
+- Online-Räume laufen über einen neuen Raum-Dienst im Nexus-Cloud-Worker, der nur die Spielzüge weiterleitet und nichts speichert; wer den Code kennt, kann beitreten. Bei Schere-Stein-Papier wird die Wahl erst als Fingerabdruck geschickt, damit niemand nachträglich wechseln kann. Die Raumlogik ist mit Tests geprüft, ein echtes Online-Spiel zwischen zwei Geräten noch nicht. Flaggen: flag-icons (MIT-Lizenz).
+
 ## 3.78.0 – 2026-12-10
 ### Neu
 - **Sechs neue Apps mit eigener Seite und eigenem Menüpunkt:** Wetter, Aim-Trainer (mit Reaktionstest), Weltuhr (mit Session-Planer), Skizzenblock, Gewohnheiten und Farbstudio. Alle stehen auch in der Werkzeug-Übersicht im neuen Bereich „Apps“.

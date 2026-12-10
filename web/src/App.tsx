@@ -81,6 +81,7 @@ const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
 const Mail = lazyRetry(() => import("./pages/Mail"));
 const Apps = lazyRetry(() => import("./pages/Apps"));
+const Minigames = lazyRetry(() => import("./pages/minigames/Minigames"));
 const WishlistShared = lazyRetry(() => import("./pages/WishlistShared"));
 const Connect = lazyRetry(() => import("./pages/Connect"));
 const ProfilePage = lazyRetry(() => import("./pages/Profile"));
@@ -204,6 +205,15 @@ function Gate() {
           <Route path="/skizze" element={<Apps app="sketch" />} />
           <Route path="/gewohnheiten" element={<Apps app="habits" />} />
           <Route path="/farben" element={<Apps app="colors" />} />
+          <Route path="/minispiele" element={<Minigames />} />
+          <Route path="/tictactoe" element={<Minigames game="ttt" />} />
+          <Route path="/flaggen" element={<Minigames game="flags" />} />
+          <Route path="/vier-gewinnt" element={<Minigames game="c4" />} />
+          <Route path="/paare" element={<Minigames game="pairs" />} />
+          <Route path="/snake" element={<Minigames game="snake" />} />
+          <Route path="/kacheln" element={<Minigames game="tiles" />} />
+          <Route path="/minen" element={<Minigames game="mines" />} />
+          <Route path="/schnick-schnack" element={<Minigames game="rps" />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/wiki" element={<WikiPage />} />
