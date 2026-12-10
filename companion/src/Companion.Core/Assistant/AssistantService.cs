@@ -37,6 +37,10 @@ public sealed class AssistantFile
     public string? OllamaModel { get; set; }
     /// <summary>Use the local model also while a game runs (it needs the graphics card). Off = the built-in assistant answers then.</summary>
     public bool OllamaWhileGaming { get; set; }
+    /// <summary>The keyless defaults were applied once (free AI on, mode "Automatisch") – a later choice of the person stays.</summary>
+    public bool KeylessDefaults { get; set; }
+    /// <summary>A model already downloaded in Ollama was chosen by itself once – removing it later is not undone.</summary>
+    public bool OllamaAutoPicked { get; set; }
     public string Model { get; set; } = ClaudeAssistant.DefaultModel;
     /// <summary>Recognised commands ("Starte …") are answered locally even in Claude mode – instant and free.</summary>
     public bool LocalFirst { get; set; } = true;
@@ -113,6 +117,51 @@ public sealed class AssistantService
         FreeAi = freeAi ?? new FreeAiHub(paths, secrets);
         var f0 = _store.Snapshot();
         FreeAi.MigrateLegacy(f0.RouterBase, f0.RouterKeyProtected);
+    }
+
+    /// <summary>
+    /// JARVIS without own keys, called once at start by the app (not by tests): the keyless free AI is switched on and the assistant goes
+    /// to "Automatisch" (commands stay at the PC, questions go to the free AI). Only once per installation – a mode chosen later stays.
+    /// </summary>
+    public void ApplyKeylessDefaults()
+    {
+        FreeAi.EnableKeylessDefault();
+        var changed = _store.Update<bool>(f =>
+        {
+            if (f.KeylessDefaults) return false;
+            f.KeylessDefaults = true;
+            if (f.Mode != "local" || !HasFreeAi(f)) return false;
+            f.Mode = "smart";
+            return true;
+        });
+        if (changed) { Log.Info("assistant", "JARVIS nutzt jetzt die freie KI ohne Schlüssel (Automatisch)."); _hub.Changed("assistant"); }
+    }
+
+    /// <summary>
+    /// Ollama already installed on this PC with a model downloaded: that model is used by itself (a recommended one first, otherwise the
+    /// smallest – it needs the least RAM). Nothing is downloaded; without Ollama nothing happens. Only once – a model removed later stays removed.
+    /// </summary>
+    public async Task<string?> DetectOllamaAsync(CancellationToken ct = default)
+    {
+        var f = _store.Snapshot();
+        if (!string.IsNullOrEmpty(f.OllamaModel) || f.OllamaAutoPicked) return null;
+        List<(string name, long size)> models;
+        try { models = await Ollama.ModelsAsync(f.OllamaUrl, ct); }
+        catch (Exception) { return null; }   // not installed / not running: nothing to do
+        var usable = models.Where(m => m.name.Length is > 0 and <= 100 && Regex.IsMatch(m.name, @"^[A-Za-z0-9._:/-]+$") && !m.name.Contains("embed", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (usable.Count == 0) return null;
+        var pick = OllamaAssistant.Recommended.Select(r => r.id).FirstOrDefault(id => usable.Any(m => m.name == id)) ?? usable.OrderBy(m => m.size).First().name;
+        var set = _store.Update<bool>(x =>
+        {
+            if (!string.IsNullOrEmpty(x.OllamaModel) || x.OllamaAutoPicked) return false;
+            x.OllamaModel = pick; x.OllamaAutoPicked = true;
+            if (x.Mode == "local" && HasFreeAi(x)) x.Mode = "smart";
+            return true;
+        });
+        if (!set) return null;
+        Log.Info("assistant", $"Ollama gefunden – lokales Modell {pick} wird genutzt.");
+        _hub.Changed("assistant");
+        return pick;
     }
 
     string MonthKey => _now().ToString("yyyy-MM");

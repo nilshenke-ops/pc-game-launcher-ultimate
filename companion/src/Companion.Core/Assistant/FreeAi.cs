@@ -44,6 +44,8 @@ public sealed class FreeAiFile
     public string? LastModel { get; set; }
     public DateTime? LastAt { get; set; }
     public bool Migrated { get; set; }
+    /// <summary>The keyless defaults were applied once (<see cref="FreeAiHub.EnableKeylessDefault"/>) – never again, so a later "off" stays off.</summary>
+    public bool KeylessDefaults { get; set; }
 }
 
 /// <summary>Why a provider could not answer (the next one is tried).</summary>
@@ -281,6 +283,25 @@ public sealed class FreeAiHub
             if (!c.Consent && id == "pollinations") c.Enabled = false;
         });
         Log.Info("assistant", k != null ? $"{Name(id)}: Schlüssel {(k.Length == 0 ? "entfernt" : "gespeichert (geschützt)")}." : $"{Name(id)}: Einstellung geändert.");
+    }
+
+    /// <summary>
+    /// Out of the box (once per installation, called by the app at start – not by tests): the keyless service (Pollinations: no account,
+    /// no key, 0 €) is switched on, so JARVIS answers general questions without the person setting anything up. A decision made
+    /// before (switched on or off in the KI-Verwaltung) stays as it is; switching it off later stays off.
+    /// </summary>
+    public bool EnableKeylessDefault()
+    {
+        var on = _store.Update<bool>(f =>
+        {
+            if (f.KeylessDefaults) return false;
+            f.KeylessDefaults = true;
+            if (f.Providers.ContainsKey("pollinations")) return false;
+            f.Providers["pollinations"] = new FreeProviderCfg { Enabled = true, Consent = true };
+            return true;
+        });
+        if (on) Log.Info("assistant", "Pollinations (freie KI ohne Konto und ohne Schlüssel) eingeschaltet.");
+        return on;
     }
 
     public void SetOrder(IEnumerable<string> order)

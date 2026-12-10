@@ -50,6 +50,14 @@ public sealed class PlaytimeService : IDisposable
     public string IgdbBase { get; init; } = "https://api.igdb.com";
     public string HelixBase { get; init; } = "https://api.twitch.tv";
     public string YouTubeBase { get; init; } = "https://www.googleapis.com";
+    /// <summary>Videos without a key: public Invidious instances (open-source YouTube front end with an open API – no account, no key). Empty = only the link (tests).</summary>
+    public IReadOnlyList<string> InvidiousBases { get; init; } = Array.Empty<string>();
+    /// <summary>The public list of healthy Invidious instances (refreshed twice a day); null = only <see cref="InvidiousBases"/>.</summary>
+    public string? InvidiousDirectory { get; init; }
+    public static readonly string[] DefaultInvidious = { "https://inv.nadeko.net", "https://invidious.nerdvpn.de", "https://yewtu.be" };
+    public const string DefaultInvidiousDirectory = "https://api.invidious.io/instances.json?sort_by=health";
+    readonly Dictionary<string, (DateTime at, List<object> videos)> _ytCache = new();
+    List<string>? _instances; DateTime _instancesAt; int _instanceOk;
     public static readonly TimeSpan CacheFor = TimeSpan.FromDays(7);
 
     public PlaytimeService(AppPaths paths, ISecretProtector secrets, SteamService? steam, HistoryService? history, HttpMessageHandler? handler = null)
@@ -116,8 +124,8 @@ public sealed class PlaytimeService : IDisposable
     }
 
     /// <summary>
-    /// "Zeig mir ein Video zu X": with the user's own YouTube Data API key the top videos (search.list); without a key only
-    /// the link to YouTube's own search – nothing is scraped.
+    /// "Zeig mir ein Video zu X": with the user's own YouTube Data API key the top videos (search.list); without a key the open API of
+    /// public Invidious instances (no account, no key, results kept 6 hours), and if none answers the link to YouTube's own search.
     /// </summary>
     public async Task<object> YouTubeAsync(string query)
     {
@@ -125,7 +133,12 @@ public sealed class PlaytimeService : IDisposable
         if (query.Length is < 2 or > 150) throw new RpcException("invalid-params", "Suche mit 2–150 Zeichen.");
         var searchUrl = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query);
         var f = _store.Snapshot();
-        if (f.YouTubeKeyProtected == null) return new { configured = false, searchUrl, videos = Array.Empty<object>(), source = "YouTube-Suche (Link)" };
+        if (f.YouTubeKeyProtected == null)
+        {
+            var free = await KeylessVideosAsync(query);
+            if (free.Count > 0) return new { configured = true, searchUrl, videos = free, source = "YouTube (ohne Schlüssel, über Invidious)" };
+            return new { configured = false, searchUrl, videos = new List<object>(), source = "YouTube-Suche (Link)" };
+        }
         var key = _secrets.Unprotect(f.YouTubeKeyProtected) ?? throw new RpcException("unavailable", "Der gespeicherte YouTube-Schlüssel lässt sich nicht entschlüsseln – bitte am PC neu eintragen.");
         using var resp = await _http.GetAsync($"{YouTubeBase}/youtube/v3/search?part=snippet&type=video&maxResults=5&relevanceLanguage=de&safeSearch=moderate&q={Uri.EscapeDataString(query)}&key={Uri.EscapeDataString(key)}");
         if ((int)resp.StatusCode is 400 or 403) throw new RpcException("unavailable", "YouTube hat den Schlüssel abgelehnt oder das Tageskontingent ist aufgebraucht.");
@@ -140,6 +153,86 @@ public sealed class PlaytimeService : IDisposable
                 videos.Add(new { title = S("title"), channel = S("channelTitle"), published = S("publishedAt"), url = $"https://www.youtube.com/watch?v={vid}" });
             }
         return new { configured = true, searchUrl, videos, source = "YouTube (YouTube Data API)" };
+    }
+
+    async Task<List<object>> KeylessVideosAsync(string query)
+    {
+        var k = query.ToLowerInvariant();
+        lock (_ytCache) if (_ytCache.TryGetValue(k, out var c) && DateTime.UtcNow - c.at < TimeSpan.FromHours(6)) return c.videos;
+        var bases = await InvidiousInstancesAsync();
+        var start = bases.Count == 0 ? 0 : _instanceOk % bases.Count;
+        for (var i = 0; i < Math.Min(bases.Count, 4); i++)
+        {
+            var idx = (start + i) % bases.Count;
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                using var resp = await _http.GetAsync($"{bases[idx]}/api/v1/search?type=video&region=DE&q={Uri.EscapeDataString(query)}", cts.Token);
+                if (!resp.IsSuccessStatusCode) continue;
+                var videos = ParseInvidious(await resp.Content.ReadAsStringAsync(cts.Token));
+                if (videos.Count == 0) continue;
+                _instanceOk = idx;   // the next search starts with the instance that answered
+                lock (_ytCache) { if (_ytCache.Count >= 100) _ytCache.Clear(); _ytCache[k] = (DateTime.UtcNow, videos); }
+                return videos;
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or JsonException or InvalidOperationException) { }
+        }
+        return new List<object>();
+    }
+
+    async Task<List<string>> InvidiousInstancesAsync()
+    {
+        var fixedList = InvidiousBases.Select(b => b.TrimEnd('/')).Where(b => b.Length > 0).ToList();
+        if (InvidiousDirectory == null) return fixedList;
+        if (_instances != null && DateTime.UtcNow - _instancesAt < TimeSpan.FromHours(12)) return _instances;
+        var found = new List<string>();
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var doc = JsonDocument.Parse(await _http.GetStringAsync(InvidiousDirectory, cts.Token));
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                foreach (var e in doc.RootElement.EnumerateArray())
+                {
+                    if (e.ValueKind != JsonValueKind.Array || e.GetArrayLength() < 2 || e[1].ValueKind != JsonValueKind.Object) continue;
+                    var info = e[1];
+                    var api = info.TryGetProperty("api", out var a) && a.ValueKind == JsonValueKind.True;
+                    var uri = info.TryGetProperty("uri", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString() : null;
+                    if (api && Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.Scheme == Uri.UriSchemeHttps && !parsed.Host.EndsWith(".onion") && !parsed.Host.EndsWith(".i2p"))
+                        found.Add(parsed.GetLeftPart(UriPartial.Authority));
+                    if (found.Count >= 6) break;
+                }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or JsonException or InvalidOperationException) { }
+        _instances = found.Concat(fixedList).Distinct().ToList();
+        // A list that could not be read is asked for again in an hour, not in twelve.
+        _instancesAt = found.Count > 0 ? DateTime.UtcNow : DateTime.UtcNow - TimeSpan.FromHours(11);
+        _instanceOk = 0;
+        return _instances;
+    }
+
+    /// <summary>Videos from an Invidious search answer: only real video ids, at most five, text only.</summary>
+    public static List<object> ParseInvidious(string json)
+    {
+        var list = new List<object>();
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
+        foreach (var it in doc.RootElement.EnumerateArray())
+        {
+            if (it.ValueKind != JsonValueKind.Object) continue;
+            var el = it;
+            string S(string key) => el.TryGetProperty(key, out var x) && x.ValueKind == JsonValueKind.String ? x.GetString() ?? "" : "";
+            var type = S("type");
+            if (type.Length > 0 && type != "video") continue;
+            var vid = S("videoId");
+            var title = S("title").Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(vid, "^[A-Za-z0-9_-]{11}$") || title.Length == 0) continue;
+            var published = el.TryGetProperty("published", out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt64(out var secs) && secs is > 0 and < 32503680000
+                ? DateTimeOffset.FromUnixTimeSeconds(secs).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture) : "";
+            string Cut(string v, int n) => v.Length <= n ? v : v[..n];
+            list.Add(new { title = Cut(title, 200), channel = Cut(S("author").Trim(), 100), published, url = $"https://www.youtube.com/watch?v={vid}" });
+            if (list.Count == 5) break;
+        }
+        return list;
     }
 
     public object Configure(string? clientId, string? secret, bool isLocalAdmin)

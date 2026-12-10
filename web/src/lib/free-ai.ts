@@ -1,7 +1,7 @@
 // A free AI for questions when the PC is not connected (phone, iPad, a browser on its own): the free text service of Pollinations
 // (https://text.pollinations.ai, no account, no key, open to browsers). Only the question and the last few turns of this chat are
 // sent – nothing else, no key, no file, no data of the PC – and only after this device was told "yes" once. The answer may be wrong
-// and is marked as such. With the PC connected the PC's own AIs (OpenRouter, Groq, router, local) are used instead – never this one.
+// and is marked as such. It is on out of the box ("Nein" switches it off on this device). With the PC connected the PC's own AIs (OpenRouter, Groq, router, local) are used instead – never this one.
 
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
@@ -11,7 +11,9 @@ export const FREE_AI_NAME = "Freie KI ohne Konto (Pollinations)";
 const KEY = "pgl.freeai";
 
 export type FreeAiConsent = "ask" | "yes" | "no";
-let consent: FreeAiConsent = (() => { try { const v = readJson<string>(KEY); return v === "yes" || v === "no" ? v : "ask"; } catch { return "ask"; } })();
+// On by default (JARVIS works without own keys out of the box): only the question and the last turns are sent, never a key or PC data.
+// "Nein" in the KI-Verwaltung is remembered on this device and stays.
+let consent: FreeAiConsent = (() => { try { const v = readJson<string>(KEY); return v === "no" ? "no" : "yes"; } catch { return "yes"; } })();
 const listeners = new Set<() => void>();
 export const freeAiConsent = () => consent;
 export function setFreeAiConsent(v: "yes" | "no") { consent = v; try { writeJson(KEY, v); } catch { /* storage blocked – only for this visit */ } listeners.forEach((l) => l()); if (v === "yes") warmUpFreeAi(); }
