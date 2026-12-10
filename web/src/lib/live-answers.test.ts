@@ -28,6 +28,7 @@ describe("Live-Fragen ohne Schlüssel erkennen", () => {
     expect(steamPriceGame("Was kostet Elden Ring auf Steam?")).toBe("Elden Ring");
     expect(steamPriceGame("Wie teuer ist Stardew Valley")).toBe("Stardew Valley");
     expect(steamPriceGame("Was kostet ein Döner?")).toBeNull();
+    expect(steamPriceGame("Was kostet 5 € Guthaben")).toBeNull();
     expect(twitchLiveChannel("Ist Papaplatte live?")).toBe("papaplatte");
     expect(twitchLiveChannel("Streamt MontanaBlack gerade?")).toBe("montanablack");
     expect(twitchLiveChannel("Ist der PC online?")).toBeNull();
@@ -77,9 +78,11 @@ describe("Live-Antworten", () => {
     const text = (body: string) => new Response(body, { status: 200 });
     const on = (async (u: string) => u.includes("/uptime/") ? text("2 hours, 5 minutes") : u.includes("/game/") ? text("Minecraft") : text("Neues Projekt <3")) as unknown as typeof fetch;
     const r = await liveAnswer("Ist Papaplatte live?", on);
-    expect(r!.text).toBe("papaplatte ist gerade live auf Twitch (seit 2 hours, 5 minutes): spielt Minecraft – „Neues Projekt <3“.");
+    expect(r!.text).toBe("papaplatte ist gerade live auf Twitch (seit 2 Stunden, 5 Minuten): spielt Minecraft – „Neues Projekt <3“.");
     const off = (async () => text("papaplatte is offline")) as unknown as typeof fetch;
     expect((await liveAnswer("Ist Papaplatte live?", off))!.text).toBe("papaplatte ist gerade nicht live auf Twitch.");
+    const odd = (async () => text("")) as unknown as typeof fetch;                       // an empty or strange answer is never "live"
+    expect((await liveAnswer("Ist Papaplatte live?", odd))!.text).toContain("nicht nachsehen");
   });
   it("andere Fragen bleiben beim normalen Weg", async () => {
     expect(await liveAnswer("Wie hoch ist der Mount Everest?", (async () => { throw new Error("nie gefragt"); }) as unknown as typeof fetch)).toBeNull();

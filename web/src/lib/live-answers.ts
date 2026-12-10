@@ -57,7 +57,7 @@ export function steamPriceGame(q: string): string | null {
   if (!m) return null;
   const name = m[1].replace(/^(?:das\s+spiel|das|der|die)\s+/i, "").trim();
   // "Was kostet ein Döner" is no game question; a game name has no article "ein/eine".
-  return name.length >= 2 && !/^(eine?|einen?)\b/i.test(name) && !/\b(euro|€|strom|benzin|miete)\b/i.test(name) ? name : null;
+  return name.length >= 2 && !/^(eine?|einen?)\b/i.test(name) && !/€|\b(euro|strom|benzin|miete)\b/i.test(name) ? name : null;
 }
 
 export async function steamPriceAnswer(game: string, fetcher: typeof fetch = fetch): Promise<AssistantReply | null> {
@@ -99,6 +99,20 @@ const decapi = async (fetcher: typeof fetch, what: string, login: string) => {
   } finally { clearTimeout(timer); }
 };
 
+/** "2 hours, 5 minutes" → "2 Stunden, 5 Minuten"; null when the text is no duration. */
+export function germanUptime(v: string): string | null {
+  const parts = v.toLowerCase().split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean);
+  const de: Record<string, [string, string]> = { day: ["Tag", "Tage"], hour: ["Stunde", "Stunden"], minute: ["Minute", "Minuten"], second: ["Sekunde", "Sekunden"] };
+  const out: string[] = [];
+  for (const p of parts) {
+    const m = p.match(/^(\d{1,4})\s+(day|hour|minute|second)s?$/);
+    if (!m) return null;
+    const n = Number(m[1]);
+    out.push(`${n} ${de[m[2]][n === 1 ? 0 : 1]}`);
+  }
+  return out.length ? out.join(", ") : null;
+}
+
 export async function twitchLiveAnswer(login: string, fetcher: typeof fetch = fetch): Promise<AssistantReply> {
   const url = `https://www.twitch.tv/${login}`;
   let uptime: string;
@@ -107,10 +121,13 @@ export async function twitchLiveAnswer(login: string, fetcher: typeof fetch = fe
   const src = [t("Twitch über DecAPI (ohne Konto, ohne Schlüssel)")];
   if (/not found|existiert nicht|no user|error/i.test(uptime)) return reply(t("Einen Twitch-Kanal „{c}“ habe ich nicht gefunden.", { c: login }), [], src);
   if (/offline/i.test(uptime)) return reply(t("{c} ist gerade nicht live auf Twitch.", { c: login }), [link(t("Kanal auf Twitch öffnen"), url)], src);
+  // Live only when the answer really is a duration ("2 hours, 5 minutes"); anything else (empty, an error page) is no "live".
+  const since = germanUptime(uptime);
+  if (!since) return reply(t("Ich konnte bei Twitch gerade nicht nachsehen, ob {c} live ist.", { c: login }), [link(t("Kanal auf Twitch öffnen"), url)], src);
   const [title, game] = await Promise.all([decapi(fetcher, "title", login).catch(() => ""), decapi(fetcher, "game", login).catch(() => "")]);
   const clean = (v: string) => v.replace(/<[^>]*>/g, "").trim();
   const detail = [game && !/not found|error/i.test(game) ? t("spielt {g}", { g: clean(game) }) : "", title && !/not found|error/i.test(title) ? `„${clean(title)}“` : ""].filter(Boolean).join(" – ");
-  return reply(`${t("{c} ist gerade live auf Twitch (seit {u})", { c: login, u: clean(uptime) })}${detail ? `: ${detail}` : ""}.`, [link(t("Stream ansehen"), url)], src);
+  return reply(`${t("{c} ist gerade live auf Twitch (seit {u})", { c: login, u: since })}${detail ? `: ${detail}` : ""}.`, [link(t("Stream ansehen"), url)], src);
 }
 
 // ---------------------------------------------------------------- YouTube: the newest video of a channel
