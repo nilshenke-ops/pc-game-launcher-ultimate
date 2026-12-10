@@ -62,6 +62,13 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       }
     }
   }
+    // Live questions without any key (also without the PC): "Spiel für 10 € auf Steam" from the website's Steam price list,
+    // "neuestes Video von …" from the open Invidious API. Anything else goes on as before.
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
+      const { liveAnswer } = await import("./live-answers");
+      const live = await liveAnswer(question).catch(() => null);
+      if (live) { if (add(live) && jarvisEnabled()) hooks.speak(live.text); return; }
+    }
     const lastBot = [...env.turns].reverse().find((x) => x.role === "bot");
     const lastBingo = [...env.turns].reverse().find((x) => x.bingoId)?.bingoId ?? null;
     const afterBingo = !!lastBot?.bingoId || (extra.bingoWeb !== undefined && !!lastBingo);

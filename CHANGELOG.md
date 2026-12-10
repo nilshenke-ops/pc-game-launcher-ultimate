@@ -9,6 +9,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - **JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt.
 - **Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus.
 - **YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.
+- **Live-Fragen ohne Schlüssel, auch ohne PC:** „Such mir ein Spiel für 10 Euro auf Steam“ nennt beliebte Spiele mit heutigem Preis bis zum Budget (aus der Steam-Preisliste der Website, alle 6 Stunden aktuell – es wird nichts gesendet). „Was ist das neueste Video von Papaplatte?“ zeigt das neueste Video eines Kanals mit Link (offene Invidious-Schnittstelle, ohne Konto).
 ### Verbessert
 - **Sparsam:** Video-Ergebnisse bleiben 6 Stunden auf dem PC gespeichert, die Liste der Instanzen wird nur zweimal am Tag geholt, und die Suche nach Ollama läuft einmal, 20 Sekunden nach dem Start.
 
