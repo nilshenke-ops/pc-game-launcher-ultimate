@@ -298,8 +298,8 @@ Menü Mehr → Dashboard → Weihnachtswunschliste. Links zu Wünschen hinzufüg
 
 ## Werkzeuge (Übersicht)
 Seite: /tools
-Stichworte: werkzeuge tools übersicht notizen aufgaben timer rechner tastenkürzel würfel radio musik video
-Menü Mehr → Dashboard → Werkzeuge. Übersicht aller kleinen Helfer; jeder hat eine eigene Seite im Menü: Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video. Alles läuft im Browser, ohne PC, und bleibt nur auf diesem Gerät.
+Stichworte: werkzeuge tools übersicht notizen aufgaben timer rechner tastenkürzel würfel radio musik video minispiele
+Menü Mehr → Dashboard → Werkzeuge. Übersicht aller kleinen Helfer; jeder hat eine eigene Seite im Menü: Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video. Darunter stehen die Apps: Wetter, Aim-Trainer, Weltuhr, Skizzenblock, Gewohnheiten und Farbstudio, und die Minispiele (siehe /minispiele). Alles läuft im Browser, ohne PC, und bleibt nur auf diesem Gerät.
 
 ## Notizen (Werkzeug)
 Seite: /notizen
@@ -345,6 +345,81 @@ Menü Mehr → Dashboard → Musik & Video. Spotify (Playlist, Album, Titel, Kü
 Seite: /mail
 Stichworte: mail email e-mail posteingang postfach gmx web.de gmail icloud yahoo outlook imap app-passwort anwendungspasswort verknüpfen konto nachrichten lesen
 Menü Mehr → Dashboard → E-Mail. Ein Postfach nur zum Lesen: Der PC meldet sich per IMAP (verschlüsselt, Port 993) mit einem App-Passwort an und zeigt die neuesten Mails; ein Tipp öffnet die Mail. Es wird nichts gesendet, gelöscht, verschoben oder als gelesen markiert; HTML-Mails erscheinen als reiner Text, Bilder und Links aus dem Internet werden nicht geladen, Anhänge nur namentlich gelistet. Verknüpfen und Entfernen geht nur direkt am PC (bis zu 5 Postfächer); Knöpfe für GMX, web.de, Gmail, iCloud, Yahoo und Outlook füllen den Server aus und nennen, was beim Anbieter nötig ist (IMAP freigeben, App-/Anwendungspasswort erzeugen). Das Passwort wird nur auf dem PC geschützt gespeichert (nicht im Backup, nie an andere Geräte). Der Server muss eine öffentliche Internetadresse sein, nie der eigene PC oder das Heimnetz. Das Lesen der Mails ist nur Geräten erlaubt, die die Berechtigung „Admin“ haben, weil Mails privat sind. Ohne PC geht der Posteingang nicht. „Mit Google/Microsoft anmelden“ (OAuth) gibt es nicht – bei Gmail ist ein App-Passwort nötig, private Outlook.com-Konten erlauben die Passwort-Anmeldung meist nicht mehr.
+
+## Wetter
+Seite: /wetter
+Stichworte: wetter vorhersage temperatur regen wind sonne schnee gewitter ort stadt standort stunden 7 tage sonnenaufgang sonnenuntergang
+Menü Mehr → Dashboard → Wetter. Ort suchen oder „Mein Standort“ nehmen (bis zu 8 Orte als Chips); zeigt aktuelles Wetter (gefühlte Temperatur, Feuchte, Wind, Sonnenauf- und -untergang), die nächsten 24 Stunden mit Temperaturkurve und Regenwahrscheinlichkeit und 7 Tage mit Tiefst-/Höchstwert. Die Daten kommen direkt vom Browser kostenlos von Open-Meteo (ohne Konto, ohne Schlüssel); gesendet werden nur der gesuchte Ortsname bzw. die Koordinaten. Ohne Internet erscheint der zuletzt geladene Stand. Läuft ohne PC.
+
+## Minispiele
+Seite: /minispiele
+Stichworte: minispiele spiele zwischendurch online zu zweit freunde raum raumcode einladen link mitspieler
+Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Acht kleine Spiele, jedes mit eigener Seite: Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper, Schere-Stein-Papier. Online spielen (Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auch auf dem Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
+
+## Tic-Tac-Toe
+Seite: /tictactoe
+Stichworte: tic tac toe drei gewinnt kreuz kreis x o umsetzen verschieben verschwinden 5x5 computer ki schwierigkeit online zu zweit
+Menü Spielbegleiter → Tic-Tac-Toe. Gegner: Computer (Leicht, Mittel, Schwer – auf Schwer ist der klassische Modus nicht zu schlagen), zu zweit an einem Gerät oder online. Modi: „Klassisch“ (3×3, drei in einer Reihe), „Umsetzen“ (jeder hat nur 3 Steine; liegen alle, wird ein eigener Stein umgesetzt – erst den Stein antippen, dann das neue Feld), „Verschwinden“ (nur 3 Steine; mit dem vierten verschwindet der älteste, der blasse Stein ist als Nächstes weg) und „5×5“ (vier in einer Reihe). Wer anfängt, wechselt jede Runde; der Punktestand zählt mit. Online ist der Raumersteller X.
+
+## Flaggen-Quiz
+Seite: /flaggen
+Stichworte: flaggen quiz fahnen länder erdkunde kontinente europa asien afrika amerika ozeanien zeitrennen duell bestwert
+Menü Spielbegleiter → Flaggen-Quiz. 196 Länder, wählbar nach Kontinent. Modi: „Flagge → Land“ und „Land → Flagge“ (je 10 Fragen, schnelle Antworten und Serien geben mehr Punkte), „Zeitrennen“ (60 Sekunden, falsch kostet 50 Punkte) und „Online-Duell“ (der Raumersteller startet, alle bekommen dieselben 10 Flaggen, am Ende die Rangliste). Tasten 1–4 antworten. Am Ende stehen die verpassten Flaggen unter „Zum Merken“. Bestwert pro Modus und Region. Flaggen: flag-icons (MIT-Lizenz), Ländernamen kommen vom Browser in der eingestellten Sprache.
+
+## Vier gewinnt
+Seite: /vier-gewinnt
+Stichworte: vier gewinnt connect four steine spalte reihe computer ki online zu zweit
+Menü Spielbegleiter → Vier gewinnt. 7×6-Feld, Spalte anklicken lässt einen Stein fallen; vier in einer Reihe (waagerecht, senkrecht, diagonal) gewinnt. Gegner: Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. Punktestand und wechselnder Anfang wie bei Tic-Tac-Toe.
+
+## Memory
+Seite: /paare
+Stichworte: memory paare karten aufdecken gedächtnis merken bestzeit zu zweit
+Menü Spielbegleiter → Memory. Größen 4×4, 5×4 und 6×6. Allein: Züge und Zeit zählen, Bestzeit pro Größe. Zu zweit an einem Gerät: wer ein Paar findet, darf weiter; am Ende gewinnt, wer mehr Paare hat.
+
+## Snake
+Seite: /snake
+Stichworte: snake schlange arcade retro wände bestwert
+Menü Spielbegleiter → Snake. Pfeiltasten, WASD, Wischen oder das Steuerkreuz (Handy); Leertaste pausiert. Tempo Gemütlich, Normal oder Schnell; „Mit Wänden“ oder „Durch die Wand“. Bestwert pro Einstellung.
+
+## 2048
+Seite: /kacheln
+Stichworte: 2048 kacheln schieben verdoppeln puzzle zahlen rückgängig
+Menü Spielbegleiter → 2048. Pfeiltasten, WASD oder wischen schieben alle Kacheln; gleiche verschmelzen. Ein Zug lässt sich rückgängig machen. Das laufende Spiel und der Bestwert werden auf diesem Gerät gemerkt. Nach 2048 kann man weiterspielen.
+
+## Minesweeper
+Seite: /minen
+Stichworte: minesweeper minen minensucher felder flaggen puzzle bestzeit
+Menü Spielbegleiter → Minesweeper. Leicht 9×9 (10 Minen), Mittel 16×16 (40), Schwer 24×16 (70). Linksklick deckt auf, Rechtsklick oder lange drücken setzt eine Flagge (auf dem Handy auch per Schalter „Flaggen setzen“); eine Zahl antippen, deren Flaggen stimmen, deckt den Rest drumherum auf. Der erste Klick ist immer sicher. Bestzeit pro Stufe.
+
+## Schere, Stein, Papier
+Seite: /schnick-schnack
+Stichworte: schere stein papier schnick schnack schnuck echse spock computer online best of
+Menü Spielbegleiter → Schere, Stein, Papier. Gegen den Computer oder online; Klassisch oder „+ Echse & Spock“; Best of 1, 3 oder 5. Online ist es fair: die Wahl wird erst als Fingerabdruck (Hash) geschickt und aufgedeckt, wenn beide gewählt haben – passt die Antwort nicht dazu, ist die Runde ungültig.
+
+## Aim-Trainer und Reaktionstest
+Seite: /aim
+Stichworte: aim trainer zielen reaktion reaktionstest training fps shooter ziele klicken bestwert genauigkeit millisekunden
+Menü Mehr → Dashboard → Aim-Trainer. Aim-Trainer: 30 Sekunden Ziele treffen, Modus „Tempo“ (große Ziele) oder „Präzision“ (kleine, schneller weg); Punkte aus Treffern, Genauigkeit und mittlerer Reaktionszeit, Bestwert pro Modus. Reaktionstest: 5 Versuche, klicken sobald die Fläche grün wird, Durchschnitt und Bestwert. Die gemessene Zeit enthält auch die Verzögerung von Bildschirm und Maus. Alles bleibt auf diesem Gerät, läuft ohne PC.
+
+## Weltuhr und Session-Planer
+Seite: /weltuhr
+Stichworte: weltuhr uhrzeit zeitzone zeitverschiebung städte planer session freunde ausland new york tokio london
+Menü Mehr → Dashboard → Weltuhr. Analoge und digitale Uhren für die eigene Zeitzone und ausgewählte Städte (mit Zeitunterschied und Tageszeit). Der Session-Planer zeigt für eine gewählte Uhrzeit bei dir, wie spät es in den anderen Städten ist – praktisch, um mit Freunden im Ausland eine Spielzeit zu finden. Läuft ohne PC.
+
+## Skizzenblock
+Seite: /skizze
+Stichworte: skizze zeichnen malen whiteboard strategie stift marker radierer bild speichern png
+Menü Mehr → Dashboard → Skizzenblock. Zeichenfläche mit Stift (mit Druckstärke bei Grafiktablett-Stiften), Marker und Radierer, Farben, Stärke, Raster, helles oder dunkles Papier, Rückgängig/Wiederholen (Strg+Z / Strg+Umschalt+Z) und „Als Bild speichern“ (PNG). Die Skizze bleibt im Browser auf diesem Gerät gespeichert. Läuft ohne PC.
+
+## Gewohnheiten
+Seite: /gewohnheiten
+Stichworte: gewohnheiten habit tracker serie streak ziele täglich abhaken rekord verlauf
+Menü Mehr → Dashboard → Gewohnheiten. Eigene tägliche Ziele mit Emoji und Farbe anlegen, heute abhaken (auch die letzten 7 Tage nachtragen), Serie, Rekord und Quote der letzten 30 Tage sehen, dazu ein Verlauf über 17 Wochen. Der Ring oben zeigt, wie viele heute erledigt sind. Bleibt auf diesem Gerät, läuft ohne PC.
+
+## Farbstudio
+Seite: /farben
+Stichworte: farben farbwähler color picker hex rgb hsl palette kontrast wcag barrierefreiheit kopieren
+Menü Mehr → Dashboard → Farbstudio. Farbe wählen oder als HEX eingeben, als HEX/RGB/HSL kopieren, mit Reglern für Farbton, Sättigung und Helligkeit anpassen; Paletten (Analog, Komplementär, Triade, Abstufungen; Klick kopiert, Doppelklick übernimmt); Kontrast-Prüfung nach WCAG (AA, AAA, AA groß) mit Vorschau; Farben merken. Läuft ohne PC.
 
 ## Was spiele ich? (Zeit-Finder, Challenges, Bingo)
 Seite: /play

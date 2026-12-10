@@ -15,9 +15,12 @@
 
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
+import { GameRoom, handlePlay } from "./play.js";
 
 // The cloud link (PC ↔ devices of one account) lives in a Durable Object – see link.js.
 export { PcLink };
+// Online rooms of the mini games – see play.js.
+export { GameRoom };
 
 const API_PREFIX = "/api/account/";
 const SYNC_PREFIX = "/api/sync/";
@@ -41,6 +44,7 @@ export default {
     const url = new URL(request.url);
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
+    if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
     if (env.ASSETS) return env.ASSETS.fetch(request);

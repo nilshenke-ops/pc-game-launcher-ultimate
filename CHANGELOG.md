@@ -4,9 +4,32 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.77.1 – 2026-12-09
+## 3.79.1 – 2026-12-10
 ### Verbessert
 - **Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.
+## 3.79.0 – 2026-12-10
+### Neu
+- **Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht.
+- **Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online.
+- **Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.
+- **Flaggen-Quiz:** 196 Länder, nach Kontinent wählbar, in den Modi Flagge → Land, Land → Flagge, 60-Sekunden-Zeitrennen und Online-Duell mit denselben 10 Flaggen für alle.
+- **Vier gewinnt** gegen den Computer (drei Stärken), zu zweit oder online; **Memory** allein auf Bestzeit oder zu zweit; **Snake** mit oder ohne Wände; **2048** mit Rückgängig; **Minesweeper** in drei Größen mit sicherem ersten Klick; **Schere-Stein-Papier** auch mit Echse und Spock.
+- **Fürs Handy gemacht:** Alle Spiele lassen sich per Tippen und Wischen spielen (Snake reagiert schon während des Wischens, dazu ein Steuerkreuz), mit kurzer Vibration bei Zügen und Spielende (Android), kompakter Ansicht und „Einladen“ über das Teilen-Menü des Handys (WhatsApp, Nachrichten …).
+### Hinweis
+- Online-Räume laufen über einen neuen Raum-Dienst im Nexus-Cloud-Worker, der nur die Spielzüge weiterleitet und nichts speichert; wer den Code kennt, kann beitreten. Bei Schere-Stein-Papier wird die Wahl erst als Fingerabdruck geschickt, damit niemand nachträglich wechseln kann. Die Raumlogik ist mit Tests geprüft, ein echtes Online-Spiel zwischen zwei Geräten noch nicht. Flaggen: flag-icons (MIT-Lizenz).
+
+## 3.78.0 – 2026-12-10
+### Neu
+- **Sechs neue Apps mit eigener Seite und eigenem Menüpunkt:** Wetter, Aim-Trainer (mit Reaktionstest), Weltuhr (mit Session-Planer), Skizzenblock, Gewohnheiten und Farbstudio. Alle stehen auch in der Werkzeug-Übersicht im neuen Bereich „Apps“.
+- **Wetter:** Ort suchen oder Standort nehmen, aktuelles Wetter mit Himmel je nach Wetter und Tageszeit, 24 Stunden mit Temperaturkurve und Regenwahrscheinlichkeit, 7 Tage mit Temperaturspanne. Daten kostenlos von Open-Meteo, ohne Konto und ohne Schlüssel.
+- **Aim-Trainer:** 30 Sekunden Ziele treffen in den Modi Tempo und Präzision, mit Punkten, Genauigkeit und Bestwert; dazu ein Reaktionstest mit 5 Versuchen.
+- **Weltuhr:** Analoge Uhren für beliebig viele Städte und ein Session-Planer, der zeigt, wie spät es bei Freunden im Ausland ist.
+- **Skizzenblock:** Stift (mit Druckstärke), Marker, Radierer, Farben, Raster, helles oder dunkles Papier, Rückgängig/Wiederholen und Speichern als PNG.
+- **Gewohnheiten:** Tägliche Ziele mit Emoji und Farbe, Abhaken, Serie, Rekord, 30-Tage-Quote und ein Verlauf über 17 Wochen.
+- **Farbstudio:** Farbe wählen, HEX/RGB/HSL kopieren, Regler, Paletten (analog, komplementär, Triade, Abstufungen) und Kontrast-Prüfung nach WCAG.
+### Hinweis
+- Nur das Wetter geht ins Internet, und zwar direkt vom Browser zu Open-Meteo mit dem gesuchten Ort. Alle anderen Apps brauchen weder PC noch Internet und speichern nur auf diesem Gerät. Das Aussehen ist auf Handy und PC per Screenshot geprüft; das Wetter dabei mit Testdaten, weil der Wetterdienst aus der Testumgebung gerade gesperrt war.
+
 ## 3.77.0 – 2026-12-09
 ### Neu
 - **Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel).

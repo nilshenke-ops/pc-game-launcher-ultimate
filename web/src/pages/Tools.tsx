@@ -9,6 +9,9 @@ import { toast } from "../lib/hooks";
 import { Button, Card, Empty, Field, PageHead } from "../components/ui";
 import Media from "./Media";
 import "./tools.css";
+import "./apps.css";
+import { APPS, APP_ORDER } from "../lib/apps-meta";
+import { GameTiles } from "./minigames/Minigames";
 import { CATEGORIES, calc, clock, convert, downloadSeconds, fmtDuration, fmtNum, makePassword, makeTeams, rollDice, SETS, SHORTCUTS, shortcutMatches } from "../lib/tools-logic";
 
 export type Tab = "media" | "notes" | "todo" | "timer" | "calc" | "keys" | "fun" | "radio";
@@ -53,6 +56,14 @@ export default function Tools({ only }: { only?: Tab }) {
           <Link key={id} to={m.path} className="card tools-card"><m.icon size={22} /><div><b>{t(m.label)}</b><p className="tiny muted" style={{ margin: "2px 0 0" }}>{t(m.text)}</p></div></Link>
         ); })}
       </div>
+      <h2 className="tools-sec">{t("Apps")}</h2>
+      <div className="apps-grid">
+        {APP_ORDER.map((id) => { const a = APPS[id]; return (
+          <Link key={id} to={a.path} className="apps-tile" style={{ "--app-c": a.color } as React.CSSProperties}><span className="apps-ico"><a.icon size={22} /></span><b>{t(a.label)}</b><p>{t(a.text)}</p></Link>
+        ); })}
+      </div>
+      <h2 className="tools-sec">{t("Minispiele")}</h2>
+      <GameTiles />
     </div>
   );
 }
