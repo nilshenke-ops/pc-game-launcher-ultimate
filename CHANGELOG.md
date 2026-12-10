@@ -4,13 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.81.0 – 2026-12-10
+## 3.82.0 – 2026-12-10
 ### Neu
 - **JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt.
 - **Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus.
 - **YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.
 ### Verbessert
 - **Sparsam:** Video-Ergebnisse bleiben 6 Stunden auf dem PC gespeichert, die Liste der Instanzen wird nur zweimal am Tag geholt, und die Suche nach Ollama läuft einmal, 20 Sekunden nach dem Start.
+
+## 3.81.0 – 2026-12-10
+### Neu
 - **Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack.
 - **Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf.
 ### Verbessert
