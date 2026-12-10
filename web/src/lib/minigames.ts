@@ -108,15 +108,28 @@ function negamax(s: Ttt, depth: number, alpha: number, beta: number, me: Mark): 
   return best;
 }
 export type Level = "easy" | "normal" | "hard";
-/** The computer's move for the player whose turn it is. */
+/** The computer's move for the player whose turn it is.
+ * easy   – mostly random, sometimes misses its own win and never blocks on purpose
+ * normal – takes wins, usually blocks, otherwise often plays a plain move (beatable with a fork)
+ * hard   – full search, perfect in the classic mode */
 export function tttAi(s: Ttt, level: Level, rng: Rng = Math.random): TttMove | null {
   const list = tttMoves(s);
   if (!list.length) return null;
-  if (level === "easy" && rng() < 0.6) return list[Math.floor(rng() * list.length)];
-  const me = s.turn;
-  // immediate win, then immediate block – keeps even the quick levels sensible
-  for (const m of list) if (tttApply(s, m).winner === me) return m;
-  if (level !== "hard" && rng() < (level === "easy" ? 0.5 : 0.2)) return list[Math.floor(rng() * list.length)];
+  const me = s.turn, pick = () => list[Math.floor(rng() * list.length)];
+  const win = list.find((m) => tttApply(s, m).winner === me);
+  // a move that would let the other side win right away if we ignore it
+  const opp: Ttt = { ...s, turn: other(me) };
+  const danger = tttMoves(opp).find((m) => tttApply(opp, m).winner === other(me));
+  const threat = danger ? list.find((m) => m.to === danger.to) : undefined;
+  if (level === "easy") {
+    if (win && rng() < 0.5) return win;
+    return pick();
+  }
+  if (level === "normal") {
+    if (win) return win;
+    if (threat && rng() < 0.75) return threat;
+    if (rng() < 0.45) return pick();
+  }
   const depth = s.mode === "classic" ? 9 : s.mode === "big" ? (level === "hard" ? 3 : 2) : s.mode === "vanish" ? 6 : 5;
   let best: TttMove[] = [], bestV = -Infinity;
   for (const m of shuffle(list, rng)) {
@@ -175,14 +188,37 @@ function c4Search(s: C4, depth: number, alpha: number, beta: number, me: 1 | 2):
   }
   return best;
 }
+/** easy – no look-ahead, sees its own win only sometimes and rarely blocks; normal – takes wins, usually blocks,
+ * looks 3 moves ahead but makes slips; hard – looks 8 moves ahead and never gives away a free win. */
 export function c4Ai(s: C4, level: Level, rng: Rng = Math.random): number {
   const cols = C4_ORDER.filter((c) => c4Free(s, c));
   if (!cols.length) return -1;
-  if (level === "easy" && rng() < 0.5) return cols[Math.floor(rng() * cols.length)];
-  const depth = level === "hard" ? 7 : level === "normal" ? 4 : 2, me = s.turn;
-  let best = cols[0], bestV = -Infinity;
-  for (const c of cols) { const v = c4Search(c4Drop(s, c), depth - 1, -Infinity, Infinity, me); if (v > bestV) { bestV = v; best = c; } }
-  return best;
+  const me = s.turn, them = me === 1 ? 2 : 1;
+  const win = cols.find((c) => c4Drop(s, c).winner === me);
+  const block = cols.find((c) => c4Drop({ ...s, turn: them }, c).winner === them);
+  // columns that would hand the opponent a win directly on top
+  const safe = cols.filter((c) => { const n = c4Drop(s, c); return n.winner || !C4_ORDER.some((d) => c4Free(n, d) && c4Drop(n, d).winner === them); });
+  const pick = (from: number[]) => from[Math.floor(rng() * from.length)];
+  if (level === "easy") {
+    if (win !== undefined && rng() < 0.6) return win;
+    if (block !== undefined && rng() < 0.3) return block;
+    // slightly prefers the middle, otherwise random
+    const w = cols.map((c) => 4 - Math.abs(c - 3)), sum = w.reduce((a, b) => a + b, 0);
+    let r = rng() * sum; for (let k = 0; k < cols.length; k++) { r -= w[k]; if (r <= 0) return cols[k]; }
+    return cols[cols.length - 1];
+  }
+  if (win !== undefined) return win;
+  if (level === "normal") {
+    if (block !== undefined && rng() < 0.85) return block;
+    if (rng() < 0.25) return pick(safe.length ? safe : cols);
+  } else if (block !== undefined) return block;
+  const depth = level === "hard" ? 8 : 3;
+  let best: number[] = [], bestV = -Infinity;
+  for (const c of cols) {
+    const v = c4Search(c4Drop(s, c), depth - 1, -Infinity, Infinity, me);
+    if (v > bestV) { bestV = v; best = [c]; } else if (v === bestV) best.push(c);
+  }
+  return level === "hard" ? best[0] : pick(best);
 }
 
 // ================================================================== 2048

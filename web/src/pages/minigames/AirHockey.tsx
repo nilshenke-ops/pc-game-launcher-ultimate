@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Play, RotateCcw, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { AH, ahAiTarget, ahClampPad, ahNew, ahStep, type Ah, type Lvl, type Vec } from "../../lib/minigames2";
+import { AH, AH_AI_SPEED, ahAiTarget, ahClampPad, ahNew, ahStep, type Ah, type Lvl, type Vec } from "../../lib/minigames2";
 import { Result, Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, toField, useFit } from "./canvas";
@@ -49,7 +49,7 @@ export default function AirHockey() {
             if (want) {
               const n = ahClampPad(want, who), o = s[key];
               // paddles move fast but not instantly – keeps hits believable and stops teleporting through the puck
-              const max = 260 * STEP, dx = n.x - o.x, dy = n.y - o.y, d = Math.hypot(dx, dy), k = d > max ? max / d : 1;
+              const max = (who === 2 && modeRef.current === "cpu" ? AH_AI_SPEED[levelRef.current] : 260) * STEP, dx = n.x - o.x, dy = n.y - o.y, d = Math.hypot(dx, dy), k = d > max ? max / d : 1;
               const p = { x: o.x + dx * k, y: o.y + dy * k };
               s[vk] = { x: (p.x - o.x) / STEP, y: (p.y - o.y) / STEP }; s[key] = p;
             } else s[vk] = { x: 0, y: 0 };
