@@ -1,35 +1,31 @@
 {
-  "version": "3.80.0",
+  "version": "3.81.0",
   "date": "2026-12-10",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion.exe",
-  "size": 99526553,
-  "sha256": "5f4046b3fa1aeacaca651419e2bd05d9a17bd13a77bcdc6a9d616c90d170b488",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion.exe",
+  "size": 99846615,
+  "sha256": "09adfbf7ab32af2f0f0bf4320cbd5c67cb988499ad9d3c5c1aa561df1fdc56ec",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.80.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion-3.80.0-win-x64.zip",
-    "size": 93787092,
-    "sha256": "fec963b15e13a4ae05dce595c437a232cd4d1b5860123ff90cf71402337917ba"
+    "fileName": "PCGameLauncherCompanion-3.81.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion-3.81.0-win-x64.zip",
+    "size": 94107182,
+    "sha256": "8c88591b4ae5cbbdc32d3b895ccb2455964604e2d1bdd2aa6d70ddf1a5bf8f39"
   },
-  "notes": "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter. · **Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert. · **Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
+  "notes": "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack. · **Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf. · **Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
   "changes": {
     "neu": [
-      "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter.",
-      "**Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert.",
-      "**Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
-      "**Sudoku:** jedes Rätsel neu erzeugt mit genau einer Lösung, drei Stufen, Notizen, Tipps, Rückgängig, Fehleranzeige und Bestzeiten; das laufende Rätsel wird gemerkt.",
-      "**Kopfrechnen:** 60 Sekunden so viele Aufgaben wie möglich, drei Stufen, Ziffernfeld für Handy und iPad, Rekord je Stufe.",
-      "**Air-Hockey:** gegen den Computer oder zu zweit an einem Gerät mit Multi-Touch (oben gegen unten), wer zuerst 7 Tore schießt.",
-      "**Ziegelbrecher:** endlose Level, stärkere Ziegel, 3 Leben, Rekord – mit Maus, Finger oder Pfeiltasten.",
-      "**Soundeffekte und Konfetti in allen Minispielen:** die Töne werden im Browser erzeugt (nichts wird geladen) und lassen sich mit „Ton an/aus“ abschalten; Konfetti bei Siegen, nicht bei „Bewegung reduzieren“.",
-      "**Filter in der Minispiel-Übersicht:** Alle, Online, Zu zweit, Allein, Denken, Arcade."
+      "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack.",
+      "**Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf."
     ],
     "verbessert": [
-      "**Minispiele fürs iPad:** größere Bretter auf Touch-Tablets, im Hochformat Seitenleiste oben und Bretter über die volle Breite, im Querformat Schiffe versenken nebeneinander.",
-      "**Spielfelder auf Handys:** Brettfelder bleiben quadratisch (die allgemeine 44-px-Mindesthöhe für Touch-Knöpfe gilt dort nicht mehr), Arcade-Felder scrollen beim Start ganz ins Bild."
+      "**Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
+      "**Menü „Mehr“ aufgeräumt:** dort steht nur noch „Minispiele“ statt jedes einzelnen Spiels; die Spiele bleiben über die Minispiel-Übersicht, die Suche und ihre Links erreichbar."
     ],
-    "behoben": []
+    "behoben": [
+      "Tic-Tac-Toe: die Zeilen des Bretts waren auf dem iPad unterschiedlich hoch.",
+      "Air-Hockey: der Puck konnte in einer Ecke im Schläger stecken bleiben oder durch die Bande gedrückt werden; der Computer ließ auf „Leicht“ einen ruhenden Puck in seiner Hälfte liegen."
+    ]
   },
-  "signature": "A4b8vn4OHXoQQAbbsUMqSWBh99qDtV6jjR3CwbhdenD/0Xs4X84uyXNT0SWAVK/3+Kq/bcw8sHm35+Pl+TiUnw=="
+  "signature": "7Vk1gXDeXr36qF2eo1kIUl17jJtkkKYuC06/6/Rd0sWpWNw1z2KvpCTVS9scSePA7SqkQN/6fz2Q3PU4KEtPWw=="
 }

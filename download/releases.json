@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.81.0",
+    "date": "2026-12-10",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion.exe",
+    "size": 99846615,
+    "sha256": "09adfbf7ab32af2f0f0bf4320cbd5c67cb988499ad9d3c5c1aa561df1fdc56ec",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.81.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion-3.81.0-win-x64.zip",
+      "size": 94107182,
+      "sha256": "8c88591b4ae5cbbdc32d3b895ccb2455964604e2d1bdd2aa6d70ddf1a5bf8f39"
+    },
+    "notes": "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack. · **Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf. · **Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
+    "changes": {
+      "neu": [
+        "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack.",
+        "**Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf."
+      ],
+      "verbessert": [
+        "**Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
+        "**Menü „Mehr“ aufgeräumt:** dort steht nur noch „Minispiele“ statt jedes einzelnen Spiels; die Spiele bleiben über die Minispiel-Übersicht, die Suche und ihre Links erreichbar."
+      ],
+      "behoben": [
+        "Tic-Tac-Toe: die Zeilen des Bretts waren auf dem iPad unterschiedlich hoch.",
+        "Air-Hockey: der Puck konnte in einer Ecke im Schläger stecken bleiben oder durch die Bande gedrückt werden; der Computer ließ auf „Leicht“ einen ruhenden Puck in seiner Hälfte liegen."
+      ]
+    },
+    "signature": "7Vk1gXDeXr36qF2eo1kIUl17jJtkkKYuC06/6/Rd0sWpWNw1z2KvpCTVS9scSePA7SqkQN/6fz2Q3PU4KEtPWw=="
+  },
+  {
     "version": "3.80.0",
     "date": "2026-12-10",
     "channel": "stable",
@@ -1335,30 +1366,5 @@
       ]
     },
     "signature": "UP6bPcskH19BK+weutVjbFIytqpbt5LKb1amP2JLx7JJlePpM55zt6YMyC24v/uJQViyqv9JLzOiMSRennZHmQ=="
-  },
-  {
-    "version": "3.46.1",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.46.1/PCGameLauncherCompanion.exe",
-    "size": 95111794,
-    "sha256": "cd8e25cc47b0e8db3144da1a040d18cf5d2a3640463c748a649673cf89029145",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.46.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.46.1/PCGameLauncherCompanion-3.46.1-win-x64.zip",
-      "size": 89385774,
-      "sha256": "bc0ee395ce454cdd3da8042734aaa71c85086ac18803cec4918334bfc3704e42"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**Insel ohne Inhalt / „Dieser Bereich konnte nicht geladen werden“ nach einem Update:** Eine noch offene alte Seite fragte nach Programmteilen, die es nach dem Update nicht mehr gab. Jetzt lädt sich die Seite dann einmal selbst neu und holt die neue Version (nicht öfter als alle 30 Sekunden, damit es nie in einer Schleife hängt) – damit sind Öffnen/Schließen der Insel wieder da",
-        "**Abmelden:** Danach bleiben keine Daten des Kontos mehr sichtbar – Design, Layout, Kacheln, gespeicherte Spiele-/Appslisten und die Cloud-Kopie werden vom Gerät entfernt, es gilt wieder das Standard-Aussehen. Noch wartende Änderungen werden vorher (höchstens 2,5 s) gesendet. Beim Anmelden mit dem richtigen Konto kommt alles aus der Cloud zurück"
-      ]
-    },
-    "signature": "z72THn9mTGl7BaXO7WE++dpNIWbIOVYcBN4D0pHOTRPrVBND/PN/hSH1mu0kYJigCharOO792NxotbMxP8gNWg=="
   }
 ]
