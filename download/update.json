@@ -1,31 +1,29 @@
 {
-  "version": "3.81.0",
+  "version": "3.82.0",
   "date": "2026-12-10",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion.exe",
-  "size": 99846615,
-  "sha256": "09adfbf7ab32af2f0f0bf4320cbd5c67cb988499ad9d3c5c1aa561df1fdc56ec",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.82.0/PCGameLauncherCompanion.exe",
+  "size": 99853963,
+  "sha256": "fe432bff3fc49e065c7b1b407c67dbd0ce2af60996c1e4263402ea556e8b3638",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.81.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.81.0/PCGameLauncherCompanion-3.81.0-win-x64.zip",
-    "size": 94107182,
-    "sha256": "8c88591b4ae5cbbdc32d3b895ccb2455964604e2d1bdd2aa6d70ddf1a5bf8f39"
+    "fileName": "PCGameLauncherCompanion-3.82.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.82.0/PCGameLauncherCompanion-3.82.0-win-x64.zip",
+    "size": 94114252,
+    "sha256": "50848959149aae92f824612a767f7716c3b4d9b9463ab37dbd3a42aa4dc31889"
   },
-  "notes": "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack. · **Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf. · **Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
+  "notes": "**JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt. · **Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus. · **YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.",
   "changes": {
     "neu": [
-      "**Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack.",
-      "**Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf."
+      "**JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt.",
+      "**Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus.",
+      "**YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.",
+      "**Live-Fragen ohne Schlüssel, auch ohne PC:** „Such mir ein Spiel für 10 Euro auf Steam“ nennt beliebte Spiele mit heutigem Preis bis zum Budget (aus der Steam-Preisliste der Website, alle 6 Stunden aktuell – es wird nichts gesendet). „Was ist das neueste Video von Papaplatte?“ zeigt das neueste Video eines Kanals mit Link (offene Invidious-Schnittstelle, ohne Konto)."
     ],
     "verbessert": [
-      "**Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.",
-      "**Menü „Mehr“ aufgeräumt:** dort steht nur noch „Minispiele“ statt jedes einzelnen Spiels; die Spiele bleiben über die Minispiel-Übersicht, die Suche und ihre Links erreichbar."
+      "**Sparsam:** Video-Ergebnisse bleiben 6 Stunden auf dem PC gespeichert, die Liste der Instanzen wird nur zweimal am Tag geholt, und die Suche nach Ollama läuft einmal, 20 Sekunden nach dem Start."
     ],
-    "behoben": [
-      "Tic-Tac-Toe: die Zeilen des Bretts waren auf dem iPad unterschiedlich hoch.",
-      "Air-Hockey: der Puck konnte in einer Ecke im Schläger stecken bleiben oder durch die Bande gedrückt werden; der Computer ließ auf „Leicht“ einen ruhenden Puck in seiner Hälfte liegen."
-    ]
+    "behoben": []
   },
-  "signature": "7Vk1gXDeXr36qF2eo1kIUl17jJtkkKYuC06/6/Rd0sWpWNw1z2KvpCTVS9scSePA7SqkQN/6fz2Q3PU4KEtPWw=="
+  "signature": "kl5nZFNpT7OHXyN/x0QCl2KGDKksRkH3g+/Ljb+241L/s6ck6Y0tDGn/HcSnyJ3CUok+WPRNk2C3OxNu2vgMkg=="
 }
