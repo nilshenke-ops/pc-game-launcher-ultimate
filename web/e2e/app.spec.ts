@@ -2493,7 +2493,7 @@ test("JARVIS-Insel 3.0: Tabs, Widgets im Wackel-Modus hinzufügen/entfernen, Tim
   await p.context().close();
 });
 
-test("Freie KI ohne PC: erst fragen (nur mit Ja), dann beantwortet sie allgemeine Fragen – gesendet wird nur die Frage", async ({ browser }) => {
+test("Freie KI ohne PC: läuft ohne Schlüssel von selbst und beantwortet allgemeine Fragen – gesendet wird nur die Frage", async ({ browser }) => {
   const ctx = await newCtx(browser, { ...devices["iPad Mini"], locale: "de-DE" });
   const p = await ctx.newPage();
   const sent: { body: string; headers: Record<string, string> }[] = [];
@@ -2506,17 +2506,13 @@ test("Freie KI ohne PC: erst fragen (nur mit Ja), dann beantwortet sie allgemein
   await p.goto(`${HOSTED_SITE}/#/assistant`);
   const say = p.getByRole("textbox", { name: "Nachricht an den Assistenten" });
   await say.fill("Suche wie lange man im durchschnitt schlafen muss"); await say.press("Enter");
-  const last = p.locator(".as-turn.bot").last();
-  // Not asked yet: nothing is sent, the device is asked once.
-  await expect(last).toContainText("Pollinations", { timeout: 20000 });
-  expect(sent).toHaveLength(0);
-  await last.getByRole("button", { name: "Ja, freie KI nutzen" }).click();
+  // On out of the box: no question first, no key – the free AI answers right away.
   await expect(p.locator(".as-turn.bot").last()).toContainText("7 bis 9 Stunden", { timeout: 20000 });
   await expect(p.locator(".as-turn.bot").last()).toContainText("Freie KI ohne PC");
   expect(sent).toHaveLength(1);
   expect(sent[0].body).toContain("schlafen");
   expect(Object.keys(sent[0].headers).filter((h) => /authorization|cookie/i.test(h))).toEqual([]);
-  // The next general question goes straight to it (the yes is remembered on this device).
+  // The next general question goes to it as well.
   await say.fill("Wie hoch ist der Mount Everest?"); await say.press("Enter");
   // The chat still asks before looking anything up on the internet; after that the open wikis come first, then the free AI.
   await p.locator(".as-turn.bot").last().getByRole("button", { name: "Ja, nachsehen" }).click();
@@ -2666,28 +2662,29 @@ test("Selbsttest in der KI-Verwaltung: PC, echter PC-Befehl, Internetsuche, Spra
   await p.context().close();
 });
 
-test("KI-Verwaltung auf dem Handy: passt auf den Bildschirm, ohne PC nur Pollinations mit eigenem Ja", async ({ browser }) => {
+test("KI-Verwaltung auf dem Handy: passt auf den Bildschirm, ohne PC antwortet Pollinations von selbst und lässt sich abschalten", async ({ browser }) => {
   const ctx = await newCtx(browser, { ...devices["iPhone 13"], locale: "de-DE" });
   const p = await ctx.newPage();
   await p.goto(`${HOSTED_SITE}/#/assistant?tab=ai`);
   const card = p.getByRole("heading", { name: "KI-Verwaltung – kostenlose KI" });
   await expect(card).toBeVisible();
-  await expect(p.getByText("Ohne PC antworten Pollinations (ohne Konto, nur mit deinem Ja)")).toBeVisible();
+  await expect(p.getByText("Ohne PC antwortet Pollinations von selbst (ohne Konto, ohne Schlüssel")).toBeVisible();
   // "Meine KIs": at a glance what works and what is not set up – without the PC only what is on this device.
   const roster = p.getByRole("region", { name: "Meine KIs" });
   await expect(roster).toContainText("Eingebaute Hilfe"); await expect(roster).toContainText("Funktioniert immer");
   await expect(roster.locator(".aim-rrow", { hasText: "OpenRouter" })).toContainText("Nicht eingerichtet");
-  await expect(roster.locator(".aim-rrow", { hasText: "Pollinations" })).toContainText("Nicht erlaubt");
-  await expect(roster).toContainText("1 funktionieren · 0 angefangen · 5 nicht eingerichtet");
+  // On out of the box: no key, no yes needed.
+  await expect(roster.locator(".aim-rrow", { hasText: "Pollinations" })).toContainText("antwortet auch ohne PC");
+  await expect(roster).toContainText("2 funktionieren · 0 angefangen · 4 nicht eingerichtet");
   const sw = p.getByRole("switch", { name: "Pollinations ohne PC erlauben" });
-  await expect(sw).toHaveAttribute("aria-checked", "false");
-  await sw.click();
   await expect(sw).toHaveAttribute("aria-checked", "true");
-  await expect(roster.locator(".aim-rrow", { hasText: "Pollinations" })).toContainText("antwortet auch ohne PC");   // the list follows at once
-  await expect(roster).toContainText("2 funktionieren");
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await sw.click();
   await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(roster.locator(".aim-rrow", { hasText: "Pollinations" })).toContainText("Nicht erlaubt");   // the list follows at once
+  await expect(roster).toContainText("1 funktionieren");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
   await ctx.close();
 });
 

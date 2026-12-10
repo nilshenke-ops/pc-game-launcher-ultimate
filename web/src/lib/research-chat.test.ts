@@ -106,6 +106,9 @@ describe("Recherche", () => {
     await expect(research("Suche Patchnotes für Minecraft", { pc, webSearch: true, route: routeQuestion("Suche Patchnotes für Minecraft"), requestId: "r4", engine: "auto" })).rejects.toThrow("Keine Verbindung zum PC");
   });
   it("ohne PC: nur offene Wikis, klar gesagt", async () => {
+    // This device switched the free AI off (it is on out of the box): then only the open wikis count.
+    const { setFreeAiConsent } = await import("./free-ai");
+    setFreeAiConsent("no");
     const r = await research("Was gibt es Neues zu Blorbfisch?", { pc: null, webSearch: false, route: routeQuestion("Was gibt es Neues zu Blorbfisch?"), requestId: "r5", engine: "auto", fetcher: noWiki });
     expect(r.text).toContain("Ohne PC habe ich nur offene Wikis durchsucht");
     expect(r.text).toContain("ich erfinde keine Antwort");

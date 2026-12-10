@@ -1,0 +1,36 @@
+# Checks a pull request before it is merged: web typecheck + unit tests and the companion (C#) tests. Publishes nothing.
+name: PR-Prüfung
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Typecheck + Unit-Tests
+        working-directory: web
+        run: |
+          npm ci
+          npx tsc -b
+          npx vitest run
+  companion:
+    # The same system as the release (some tests close real programs and expect Windows behaviour).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Companion-Tests
+        run: dotnet test companion/tests/Companion.Core.Tests --nologo

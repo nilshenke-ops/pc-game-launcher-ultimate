@@ -89,6 +89,50 @@ public class PlaytimeTests
         Assert.Contains(igdb.Asked, a => a.Contains("search \"Bad  ; fields *\""));
     }
 
+    [Fact]
+    public async Task YouTube_videos_without_a_key_come_from_the_open_Invidious_API_with_the_link_as_last_resort()
+    {
+        using var dir = new TempDir();
+        var asked = new List<string>();
+        var answers = new Dictionary<string, (HttpStatusCode code, string body)>
+        {
+            ["https://dir.test/instances.json"] = (HttpStatusCode.OK, """[["down.test",{"api":true,"type":"https","uri":"https://down.test"}],["noapi.test",{"api":false,"type":"https","uri":"https://noapi.test"}],["x.onion",{"api":true,"type":"onion","uri":"http://x.onion"}],["inv.test",{"api":true,"type":"https","uri":"https://inv.test"}]]"""),
+            ["https://inv.test"] = (HttpStatusCode.OK, """[{"type":"channel","author":"Kanal"},{"type":"video","title":"Elden Ring Guide","videoId":"dQw4w9WgXcQ","author":"Kanal","published":1767225600},{"type":"video","title":"kaputt","videoId":"bad"},{"type":"video","title":"","videoId":"aaaaaaaaaaa"}]"""),
+            ["https://down.test"] = (HttpStatusCode.BadGateway, ""),
+        };
+        var handler = new Answering(u => { asked.Add(u); var k = answers.Keys.FirstOrDefault(u.StartsWith); return k == null ? (HttpStatusCode.NotFound, "") : answers[k]; });
+        using var p = new PlaytimeService(new AppPaths(dir.Path), new PlainSecretProtector(), null, null, handler) { InvidiousBases = new[] { "https://fallback.test/" }, InvidiousDirectory = "https://dir.test/instances.json" };
+        var y = JsonSerializer.SerializeToElement(await p.YouTubeAsync("Elden Ring Guide"), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        Assert.True(y.GetProperty("configured").GetBoolean());
+        Assert.Equal(1, y.GetProperty("videos").GetArrayLength());                                   // only real video ids with a title
+        Assert.Equal("https://www.youtube.com/watch?v=dQw4w9WgXcQ", y.GetProperty("videos")[0].GetProperty("url").GetString());
+        Assert.Equal("Kanal", y.GetProperty("videos")[0].GetProperty("channel").GetString());
+        Assert.Equal("2026-01-01T00:00:00Z", y.GetProperty("videos")[0].GetProperty("published").GetString());
+        Assert.Contains("Invidious", y.GetProperty("source").GetString());
+        Assert.Contains(asked, u => u.StartsWith("https://down.test/api/v1/search"));               // a broken instance is skipped
+        Assert.DoesNotContain(asked, u => u.Contains("noapi.test") || u.Contains(".onion"));        // instances without API or outside https are never asked
+        Assert.DoesNotContain(asked, u => u.Contains("key="));                                       // no key anywhere
+        var before = asked.Count;
+        await p.YouTubeAsync("elden ring guide");                                                    // kept for a while: no new request
+        Assert.Equal(before, asked.Count);
+
+        // No instance answers: the link to YouTube's own search, as before.
+        using var dir2 = new TempDir();
+        using var off = new PlaytimeService(new AppPaths(dir2.Path), new PlainSecretProtector(), null, null, new Answering(_ => (HttpStatusCode.ServiceUnavailable, ""))) { InvidiousBases = new[] { "https://a.test", "https://b.test" } };
+        var n = JsonSerializer.SerializeToElement(await off.YouTubeAsync("Elden Ring Guide"), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        Assert.False(n.GetProperty("configured").GetBoolean());
+        Assert.Equal("https://www.youtube.com/results?search_query=Elden%20Ring%20Guide", n.GetProperty("searchUrl").GetString());
+    }
+
+    sealed class Answering(Func<string, (HttpStatusCode code, string body)> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+        {
+            var (code, body) = answer(r.RequestUri!.ToString());
+            return Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(body) });
+        }
+    }
+
     sealed class Media : HttpMessageHandler
     {
         public List<string> Asked { get; } = new();

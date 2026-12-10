@@ -116,7 +116,7 @@ function IgdbCard() {
           </div>
         </div>
         <p className="muted" style={{ margin: "6px 0 0" }}>{t("Dieselbe Twitch-Anwendung nutzt JARVIS auch für „Wer streamt gerade …?“.")}</p>
-        <p style={{ margin: "10px 0 0" }}><b>{t("YouTube (optional)")}</b> – {st.data?.youtube ? "✓ " + t("Schlüssel eingerichtet – JARVIS zeigt passende Videos direkt im Chat.") : t("Ohne Schlüssel öffnet JARVIS die YouTube-Suche. Mit einem kostenlosen Schlüssel (console.cloud.google.com → „YouTube Data API v3“ aktivieren → Anmeldedaten → API-Schlüssel) zeigt er die Videos direkt im Chat.")}</p>
+        <p style={{ margin: "10px 0 0" }}><b>{t("YouTube (optional)")}</b> – {st.data?.youtube ? "✓ " + t("Schlüssel eingerichtet – JARVIS zeigt passende Videos direkt im Chat.") : <>{t("Läuft schon ohne Schlüssel: JARVIS zeigt Videos über die offene Invidious-Schnittstelle (ohne Konto) direkt im Chat. Ein eigener kostenloser Schlüssel ist nur ein Plus, falls das einmal nicht klappt:")} <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer noopener">{t("Schlüssel bei Google holen")}</a> {t("(aktivieren → Anmeldedaten → API-Schlüssel), dann hier einfügen.")}</>}</p>
         <div className="row" style={{ gap: 8, alignItems: "flex-end" }}>
           <Field label={t("YouTube-API-Schlüssel")}><input className="input mono" type="password" autoComplete="off" value={yt} onChange={(e) => setYt(e.target.value.trim())} /></Field>
           <Button variant="primary" disabled={!yt} onClick={() => void saveYt(yt)}>{t("Speichern")}</Button>

@@ -714,4 +714,65 @@ public class FreeAiTests
         Assert.True(sn.GetProperty("needsKey").GetBoolean()); Assert.True(sn.GetProperty("needsAttest").GetBoolean());
         Assert.Contains("0,00 €", sn.GetProperty("cost").GetString());
     }
+
+    [Fact]
+    public async Task Ohne_eigene_Schluessel_ist_die_freie_KI_einmal_von_selbst_an_und_ein_Aus_bleibt_aus()
+    {
+        using var dir = new TempDir(); await using var s = Fixtures.Services(dir);
+        var fake = new Fake(_ => Ok(Chat("Etwa 7 bis 9 Stunden.", "gpt-oss", 14)));
+        var (a, hub) = Make(dir, s, fake);
+        Assert.Equal("local", Js(a.Status()).GetProperty("mode").GetString());
+        a.ApplyKeylessDefaults();
+        Assert.True(hub.Configured("pollinations"));
+        Assert.Equal("smart", Js(a.Status()).GetProperty("mode").GetString());   // "Automatisch": commands at the PC, questions to the free AI
+        var r = Reply(await a.AskAsync("dev", "iPad", null, Question));
+        Assert.Equal("pollinations", r.GetProperty("mode").GetString());
+        Assert.Null(Assert.Single(fake.Calls).Auth);                               // no key at all
+        // Switched off by the person: the next start does not switch it on again, and the chosen mode stays.
+        a.AiSet("pollinations", false, null, null, null, true);
+        a.Configure(new AssistantService.Config { Mode = "local" }, atPc: true);
+        a.ApplyKeylessDefaults();
+        var (a2, hub2) = Make(dir, s, fake);
+        a2.ApplyKeylessDefaults();
+        Assert.False(hub2.Configured("pollinations"));
+        Assert.Equal("local", Js(a2.Status()).GetProperty("mode").GetString());
+    }
+
+    [Fact]
+    public void Eine_frueher_getroffene_Entscheidung_zu_Pollinations_bleibt()
+    {
+        using var dir = new TempDir();
+        var paths = new AppPaths(dir.Path);
+        var hub = new FreeAiHub(paths, new GenericPlatform().Secrets, new Fake(_ => Ok("{}")));
+        hub.Set("pollinations", null, null, null, false);                          // "Nein" said before this version
+        Assert.False(hub.EnableKeylessDefault());
+        Assert.False(hub.Configured("pollinations"));
+        var fresh = new FreeAiHub(new AppPaths(Path.Combine(dir.Path, "n")), new GenericPlatform().Secrets, new Fake(_ => Ok("{}")));
+        Assert.True(fresh.EnableKeylessDefault());
+        Assert.False(fresh.EnableKeylessDefault());                                // only once
+        Assert.True(fresh.Configured("pollinations"));
+    }
+
+    [Fact]
+    public async Task Ein_schon_installiertes_Ollama_wird_von_selbst_genutzt_ohne_etwas_herunterzuladen()
+    {
+        using var dir = new TempDir(); await using var s = Fixtures.Services(dir);
+        var paths = new AppPaths(Path.Combine(dir.Path, "o"));
+        var secrets = new GenericPlatform().Secrets;
+        var data = new AssistantData(s);
+        var tags = new Fake(r => r.Url.EndsWith("/api/tags") ? Ok("""{"models":[{"name":"nomic-embed-text:latest","size":10},{"name":"llama3.2:3b","size":2000},{"name":"gemma3:1b","size":800}]}""") : (HttpStatusCode.NotFound, "", null));
+        var hub = new FreeAiHub(paths, secrets, new Fake(_ => (0, "", null)));
+        var a = new AssistantService(paths, secrets, new NullHub(), data, ollama: new OllamaAssistant(data, tags), freeAi: hub);
+        Assert.Equal("gemma3:1b", await a.DetectOllamaAsync());                    // the smallest usable model (least RAM), never an embedding model
+        Assert.DoesNotContain(tags.Calls, c => c.Method == "POST");                 // nothing downloaded
+        var st = Js(a.Status());
+        Assert.Equal("gemma3:1b", st.GetProperty("ollama").GetProperty("model").GetString());
+        Assert.Equal("smart", st.GetProperty("mode").GetString());
+        a.Configure(new AssistantService.Config { OllamaModel = "" }, atPc: true);
+        Assert.Null(await a.DetectOllamaAsync());                                   // removed by the person: stays removed
+        // Without Ollama nothing happens.
+        var none = new AssistantService(new AppPaths(Path.Combine(dir.Path, "x")), secrets, new NullHub(), data, ollama: new OllamaAssistant(data, new Fake(_ => (0, "", null))), freeAi: hub);
+        Assert.Null(await none.DetectOllamaAsync());
+        Assert.Equal("local", Js(none.Status()).GetProperty("mode").GetString());
+    }
 }

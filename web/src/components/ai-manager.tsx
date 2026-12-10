@@ -150,7 +150,7 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
     return (
       <div className="aim" aria-live="polite">
         {roster && <><AiTiles online={false} /><AiRoster online={false} /></>}
-        <p className="tiny muted">{t("Ohne PC antworten Pollinations (ohne Konto, nur mit deinem Ja) und – wenn du unten einen Schlüssel mit Passwort einrichtest – OpenRouter, Groq, Cerebras und Mistral direkt von diesem Gerät. Ollama läuft nur auf dem PC.")}</p>
+        <p className="tiny muted">{t("Ohne PC antwortet Pollinations von selbst (ohne Konto, ohne Schlüssel – hier abschaltbar) und – wenn du unten einen Schlüssel mit Passwort einrichtest – OpenRouter, Groq, Cerebras und Mistral direkt von diesem Gerät. Ollama läuft nur auf dem PC.")}</p>
         <div className="aim-row">
           <span className="aim-name">Pollinations</span>
           <span className={`aim-badge ${consent === "yes" ? "ready" : "off"}`}>{consent === "yes" ? t("Erlaubt auf diesem Gerät") : t("Nicht erlaubt")}</span>

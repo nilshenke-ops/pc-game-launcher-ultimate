@@ -781,7 +781,7 @@ export const IslandPanel = memo(function IslandPanel({ mood, floating, onClose }
       )}
       <details className="isl2-more">
         <summary>{t("KI-Status, Zuständigkeiten und Hinweise")}</summary>
-        <p className="tiny muted isl2-tip">{online ? t("Befehle („Starte WhatsApp“) erledigt der PC, Fragen beantwortet eine kostenlose KI – fällt eine aus, springt die nächste ein. Gesprochene Fragen werden laut beantwortet.") : t("Ohne PC: allgemeine Fragen beantwortet die freie KI ohne Konto (nur mit deinem Ja).")}</p>
+        <p className="tiny muted isl2-tip">{online ? t("Befehle („Starte WhatsApp“) erledigt der PC, Fragen beantwortet eine kostenlose KI – fällt eine aus, springt die nächste ein. Gesprochene Fragen werden laut beantwortet.") : t("Ohne PC: allgemeine Fragen beantwortet die freie KI ohne Konto und ohne Schlüssel.")}</p>
         <AiRoster online={online} ai={aiv.data} compact selected={t(ENGINE_LABEL[engineNow] ?? "Standard")} />
         <AiTiles online={online} ai={aiv.data} />
       </details>

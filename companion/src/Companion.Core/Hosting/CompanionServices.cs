@@ -261,13 +261,28 @@ public sealed class CompanionServices : IAsyncDisposable
         Mail = new MailService(paths, Rpc, platform.Secrets);
         Keyforsteam = new KeyforsteamService { Base = Environment.GetEnvironmentVariable("PGL_KEYFORSTEAM_BASE") is { Length: > 0 } kb ? kb : "https://www.keyforsteam.de" };
         SteamAchievements = new SteamAchievementsService { StoreBase = Environment.GetEnvironmentVariable("PGL_STEAM_STORE_BASE") is { Length: > 0 } sb ? sb : "https://store.steampowered.com", CommunityBase = Environment.GetEnvironmentVariable("PGL_STEAM_COMMUNITY_BASE") is { Length: > 0 } cb ? cb : "https://steamcommunity.com", ApiBase = Environment.GetEnvironmentVariable("PGL_STEAM_NEWS_BASE") is { Length: > 0 } ab ? ab : "https://api.steampowered.com" };
-        Playtime = new PlaytimeService(paths, platform.Secrets, Steam, History) { TokenBase = Environment.GetEnvironmentVariable("PGL_TWITCH_BASE") is { Length: > 0 } tw ? tw : "https://id.twitch.tv", IgdbBase = Environment.GetEnvironmentVariable("PGL_IGDB_BASE") is { Length: > 0 } ig ? ig : "https://api.igdb.com", HelixBase = Environment.GetEnvironmentVariable("PGL_HELIX_BASE") is { Length: > 0 } hx ? hx : "https://api.twitch.tv", YouTubeBase = Environment.GetEnvironmentVariable("PGL_YOUTUBE_BASE") is { Length: > 0 } yt ? yt : "https://www.googleapis.com" };
+        Playtime = new PlaytimeService(paths, platform.Secrets, Steam, History) { TokenBase = Environment.GetEnvironmentVariable("PGL_TWITCH_BASE") is { Length: > 0 } tw ? tw : "https://id.twitch.tv", IgdbBase = Environment.GetEnvironmentVariable("PGL_IGDB_BASE") is { Length: > 0 } ig ? ig : "https://api.igdb.com", HelixBase = Environment.GetEnvironmentVariable("PGL_HELIX_BASE") is { Length: > 0 } hx ? hx : "https://api.twitch.tv", YouTubeBase = Environment.GetEnvironmentVariable("PGL_YOUTUBE_BASE") is { Length: > 0 } yt ? yt : "https://www.googleapis.com",
+            // Videos without a key (open Invidious API); tests point it elsewhere with PGL_INVIDIOUS_BASES (comma-separated) and then skip the public list.
+            InvidiousBases = Environment.GetEnvironmentVariable("PGL_INVIDIOUS_BASES") is { Length: > 0 } ib ? ib.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : PlaytimeService.DefaultInvidious,
+            InvidiousDirectory = Environment.GetEnvironmentVariable("PGL_INVIDIOUS_BASES") is { Length: > 0 } ? null : PlaytimeService.DefaultInvidiousDirectory };
         Deals.GgDealsKey = () => Settings.Get().GgDealsKeyProtected is { } k ? Platform.Secrets.Unprotect(k) : null;
         // Games from the library are never closed by the game mode (process names and the started EXE).
         GameModePrograms = new GameModePrograms(paths, platform.Processes, platform.ProcessControl, Rpc, () => Library.List().Where(i => i.Kind == ItemKind.Game)
             .SelectMany(i => i.ProcessNames.Concat(i.Source == LaunchSource.Exe ? new[] { Path.GetFileNameWithoutExtension(i.Target) } : Array.Empty<string>())));
         Memory = new Assistant.MemoryVault(paths, Rpc);
         Assistant = new Assistant.AssistantService(paths, platform.Secrets, Rpc, new Assistant.AssistantData(this), memory: Memory);
+        // JARVIS works out of the box without own keys: the keyless free AI is switched on once, and an Ollama that is already installed is used
+        // (checked once, 20 s after the start, so the start stays quick). PGL_KEYLESS_DEFAULTS=0 leaves everything as set (tests).
+        if (Environment.GetEnvironmentVariable("PGL_KEYLESS_DEFAULTS") != "0")
+        {
+            Assistant.ApplyKeylessDefaults();
+            var assistant = Assistant;
+            _ = Task.Run(async () =>
+            {
+                try { await Task.Delay(TimeSpan.FromSeconds(20)); using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await assistant.DetectOllamaAsync(cts.Token); }
+                catch (Exception e) { Log.Warn("assistant", "Ollama-Suche: " + e.Message); }
+            });
+        }
         // Tests may point the voice at a stand-in server (loopback); the real address is fixed in the code.
         Agent = new Assistant.JarvisAgent(this, paths);
         Voice = new Assistant.VoiceService(paths, platform.Secrets, baseUrl: Environment.GetEnvironmentVariable("PGL_TEST_ELEVENLABS_BASE") is { Length: > 0 } vb && Uri.TryCreate(vb, UriKind.Absolute, out var vu) && vu.IsLoopback ? vb : null);
