@@ -25,7 +25,8 @@ jobs:
           npx tsc -b
           npx vitest run
   companion:
-    runs-on: ubuntu-latest
+    # The same system as the release (some tests close real programs and expect Windows behaviour).
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
