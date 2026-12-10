@@ -11,6 +11,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - **Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.
 - **Flaggen-Quiz:** 196 Länder, nach Kontinent wählbar, in den Modi Flagge → Land, Land → Flagge, 60-Sekunden-Zeitrennen und Online-Duell mit denselben 10 Flaggen für alle.
 - **Vier gewinnt** gegen den Computer (drei Stärken), zu zweit oder online; **Memory** allein auf Bestzeit oder zu zweit; **Snake** mit oder ohne Wände; **2048** mit Rückgängig; **Minesweeper** in drei Größen mit sicherem ersten Klick; **Schere-Stein-Papier** auch mit Echse und Spock.
+- **Fürs Handy gemacht:** Alle Spiele lassen sich per Tippen und Wischen spielen (Snake reagiert schon während des Wischens, dazu ein Steuerkreuz), mit kurzer Vibration bei Zügen und Spielende (Android), kompakter Ansicht und „Einladen“ über das Teilen-Menü des Handys (WhatsApp, Nachrichten …).
 ### Hinweis
 - Online-Räume laufen über einen neuen Raum-Dienst im Nexus-Cloud-Worker, der nur die Spielzüge weiterleitet und nichts speichert; wer den Code kennt, kann beitreten. Bei Schere-Stein-Papier wird die Wahl erst als Fingerabdruck geschickt, damit niemand nachträglich wechseln kann. Die Raumlogik ist mit Tests geprüft, ein echtes Online-Spiel zwischen zwei Geräten noch nicht. Flaggen: flag-icons (MIT-Lizenz).
 

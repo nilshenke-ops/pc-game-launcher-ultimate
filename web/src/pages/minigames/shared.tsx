@@ -1,7 +1,7 @@
 // Shared pieces of the mini games: stored settings, segmented controls, score chips and the online room panel.
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Copy, DoorOpen, Globe2, LogOut, Users, Wifi, WifiOff } from "lucide-react";
+import { Copy, DoorOpen, Globe2, LogOut, Share2, Users, Wifi, WifiOff } from "lucide-react";
 import { readJson, writeJson } from "../../lib/rpc";
 import { t } from "../../lib/i18n";
 import { toast } from "../../lib/hooks";
@@ -36,6 +36,12 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
   useEffect(() => { const r = normalizeRoom(params.get("room") ?? ""); if (r.length === 6) setCode(r); }, [params]);
   const go = (c: string) => { setPlayerName(name); join(c, name.trim() || t("Gast")); if (params.get("room")) { params.delete("room"); setParams(params, { replace: true }); } };
   const copy = async (text: string, what: string) => { try { await navigator.clipboard.writeText(text); toast(what, "success"); } catch { toast(text, "info"); } };
+  // On phones the system share sheet (WhatsApp, Messages, …) is the natural way to invite someone.
+  const canShare = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const share = async (url: string) => {
+    try { await navigator.share({ title: t("Spiel mit mir!"), text: t("Komm in meinen Raum: {c}").replace("{c}", room.code), url }); }
+    catch (e) { if ((e as Error)?.name !== "AbortError") void copy(url, t("Einladungslink kopiert")); }
+  };
 
   if (!available) return <div className="mg-online off"><WifiOff size={18} />{t("Online-Spielen braucht die Nexus-Cloud – in dieser Version ist sie nicht eingerichtet.")}</div>;
   if (room.status === "off" || (room.status === "closed" && !room.code)) return (
@@ -60,7 +66,9 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
           <button type="button" className="mg-room-code" onClick={() => void copy(room.code, t("Code kopiert"))} title={t("Code kopieren")}>{room.code}<Copy size={16} /></button>
         </div>
         <div className="mg-online-row">
-          <Button size="sm" icon={<Copy size={15} />} onClick={() => void copy(inviteLink(path, room.code), t("Einladungslink kopiert"))}>{t("Link kopieren")}</Button>
+          {canShare
+            ? <Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void share(inviteLink(path, room.code))}>{t("Einladen")}</Button>
+            : <Button size="sm" icon={<Copy size={15} />} onClick={() => void copy(inviteLink(path, room.code), t("Einladungslink kopiert"))}>{t("Link kopieren")}</Button>}
           {room.status === "closed" && <Button size="sm" variant="primary" icon={<Wifi size={15} />} onClick={() => go(room.code)}>{t("Neu verbinden")}</Button>}
           <Button size="sm" variant="ghost" icon={<LogOut size={15} />} onClick={leave}>{t("Verlassen")}</Button>
         </div>
@@ -75,6 +83,10 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
   );
 }
 
+/** A short vibration on phones that support it (Android; iPhones ignore it). */
+export const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* not allowed */ } };
+
 export function Result({ kind, title, text, action }: { kind: "win" | "lose" | "draw" | "info"; title: string; text?: ReactNode; action?: ReactNode }) {
+  useEffect(() => { buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40); }, [kind]);
   return <div className={`mg-result ${kind}`} role="status"><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
 }

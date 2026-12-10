@@ -12,31 +12,35 @@ import { Result, Seg, Stat, useStored } from "./shared";
 const fmtTime = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const KEYDIR: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
 /** Arrow keys / WASD anywhere on the page, swipes on `el`. */
-function useDirections(onDir: (d: Dir) => void, el: React.RefObject<HTMLElement | null>, active = true) {
+function useDirections(onDir: (d: Dir) => void, el: React.RefObject<HTMLElement | null>, active = true, swipeLive = false) {
   const cb = useRef(onDir); cb.current = onDir;
   useEffect(() => {
     if (!active) return;
     const k = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; const d = KEYDIR[e.key]; if (d) { e.preventDefault(); cb.current(d); } };
     window.addEventListener("keydown", k);
-    const node = el.current; let sx = 0, sy = 0;
-    const ts = (e: TouchEvent) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
-    const te = (e: TouchEvent) => {
-      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    // Swipes fire while the finger still moves (not only on release), so quick turns in Snake work;
+    // after each turn the start point resets, so one long zig-zag gives several turns.
+    const node = el.current; let sx = 0, sy = 0, fired = false;
+    const ts = (e: TouchEvent) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; fired = false; };
+    const turn = (x: number, y: number) => {
+      const dx = x - sx, dy = y - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return false;
       cb.current(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
+      sx = x; sy = y; return true;
     };
-    const tm = (e: TouchEvent) => e.preventDefault();
+    const tm = (e: TouchEvent) => { e.preventDefault(); if (swipeLive && turn(e.touches[0].clientX, e.touches[0].clientY)) fired = true; };
+    const te = (e: TouchEvent) => { if (!fired) turn(e.changedTouches[0].clientX, e.changedTouches[0].clientY); };
     node?.addEventListener("touchstart", ts, { passive: true }); node?.addEventListener("touchend", te); node?.addEventListener("touchmove", tm, { passive: false });
     return () => { window.removeEventListener("keydown", k); node?.removeEventListener("touchstart", ts); node?.removeEventListener("touchend", te); node?.removeEventListener("touchmove", tm); };
-  }, [el, active]);
+  }, [el, active, swipeLive]);
 }
 function Pad({ onDir }: { onDir: (d: Dir) => void }) {
   return (
     <div className="mg-pad" aria-label={t("Steuerkreuz")}>
-      <button type="button" className="u" onClick={() => onDir("up")} aria-label={t("Hoch")}><ArrowUp size={20} /></button>
-      <button type="button" className="l" onClick={() => onDir("left")} aria-label={t("Links")}><ArrowLeft size={20} /></button>
-      <button type="button" className="r" onClick={() => onDir("right")} aria-label={t("Rechts")}><ArrowRight size={20} /></button>
-      <button type="button" className="d" onClick={() => onDir("down")} aria-label={t("Runter")}><ArrowDown size={20} /></button>
+      <button type="button" className="u" onPointerDown={(e) => { e.preventDefault(); onDir("up"); }} onClick={(e) => { if (e.detail === 0) onDir("up"); }} aria-label={t("Hoch")}><ArrowUp size={20} /></button>
+      <button type="button" className="l" onPointerDown={(e) => { e.preventDefault(); onDir("left"); }} onClick={(e) => { if (e.detail === 0) onDir("left"); }} aria-label={t("Links")}><ArrowLeft size={20} /></button>
+      <button type="button" className="r" onPointerDown={(e) => { e.preventDefault(); onDir("right"); }} onClick={(e) => { if (e.detail === 0) onDir("right"); }} aria-label={t("Rechts")}><ArrowRight size={20} /></button>
+      <button type="button" className="d" onPointerDown={(e) => { e.preventDefault(); onDir("down"); }} onClick={(e) => { if (e.detail === 0) onDir("down"); }} aria-label={t("Runter")}><ArrowDown size={20} /></button>
     </div>
   );
 }
@@ -114,12 +118,16 @@ export function SnakeGame() {
   const [run, setRun] = useState<"ready" | "run" | "pause" | "over">("ready");
   const dirs = useRef<Dir[]>([]), cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
   const key = `${speed}:${wrap ? "wrap" : "walls"}`;
-  const start = () => { dirs.current = []; setS(snakeNew(SW, SH, wrap)); setRun("run"); };
+  const start = () => {
+    dirs.current = []; setS(snakeNew(SW, SH, wrap)); setRun("run");
+    // On a phone, bring the board and the d-pad into view so nothing is hidden under the menu bar.
+    if (window.matchMedia("(pointer: coarse)").matches) box.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   const onDir = useCallback((d: Dir) => {
     setRun((r) => (r === "ready" || r === "over" ? r : "run"));
     const q = dirs.current; if (q.length < 3) q.push(d);
   }, []);
-  useDirections(onDir, box);
+  useDirections(onDir, box, true, true);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === " " && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setRun((r) => (r === "run" ? "pause" : r === "pause" ? "run" : r)); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);

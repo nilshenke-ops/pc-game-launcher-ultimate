@@ -5,7 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { tttAi, tttApply, tttMustMove, tttNew, tttNextToVanish, tttTap, type Level, type Mark, type Ttt, type TttMode } from "../../lib/minigames";
 import { useRoom, type Peer } from "../../lib/play-online";
-import { OnlinePanel, Result, Seg, Stat, useStored } from "./shared";
+import { buzz, OnlinePanel, Result, Seg, Stat, useStored } from "./shared";
 
 type Opp = "local" | "cpu" | "online";
 type Msg = { a: "state"; s: Ttt };
@@ -29,6 +29,8 @@ export default function TicTacToe() {
   const [level, setLevel] = useStored<Level>("pgl.mg.ttt.level", "normal");
   const [first, setFirst] = useState<Mark>("X");
   const [s, setS] = useState<Ttt>(() => tttNew(mode));
+  const board = s.cells.map((c) => c ?? "-").join("");
+  useEffect(() => { if (/[XO]/.test(board)) buzz(10); }, [board]); // a tick on every placed piece
   const [score, setScore] = useState({ X: 0, O: 0, draw: 0 });
   const [thinking, setThinking] = useState(false);
   const cur = useRef(s); cur.current = s;

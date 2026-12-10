@@ -5,7 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { C4_H, C4_W, c4Ai, c4Drop, c4Free, c4New, type C4, type Level } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
-import { OnlinePanel, Result, Seg, useStored } from "./shared";
+import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 
 type Opp = "local" | "cpu" | "online";
 type Msg = { a: "state"; s: C4 };
@@ -16,6 +16,7 @@ export default function ConnectFour() {
   const [level, setLevel] = useStored<Level>("pgl.mg.c4.level", "normal");
   const [first, setFirst] = useState<1 | 2>(1);
   const [s, setS] = useState<C4>(() => c4New());
+  useEffect(() => { if (s.last !== null) buzz(12); }, [s.last]);
   const [score, setScore] = useState({ 1: 0, 2: 0, 3: 0 });
   const [hover, setHover] = useState<number | null>(null);
   const cur = useRef(s); cur.current = s;

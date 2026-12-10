@@ -223,7 +223,7 @@
 .tiles-over b { font-size: 1.6rem; }
 
 /* --------------------------------------------------------- minesweeper */
-.mines-scroll { overflow-x: auto; padding-bottom: 4px; }
+.mines-scroll { overflow-x: auto; padding-bottom: 4px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .mines-board { --mc: clamp(24px, calc((100vw - 80px) / 9), 42px); display: grid; gap: 3px; width: max-content; margin-inline: auto; padding: 10px; border-radius: 18px; background: rgba(var(--surface-rgb), .65); border: 1px solid var(--border); user-select: none; }
 .mines-board:has(> :nth-child(82)) { --mc: clamp(22px, calc((100vw - 80px) / 16), 32px); }
 .mines-board:has(> :nth-child(257)) { --mc: clamp(22px, calc((100vw - 80px) / 24), 30px); }
@@ -246,3 +246,41 @@
   .mem-inner { transition: none; }
 }
 :root[data-motion="reduce"] :is(.mg-dot, .ttt-cell.fading .ttt-mark, .c4-slot.drop, .tile, .tile.pop, .mem-card.found .mem-inner, .rps-hands.shake .rps-hand, .mg-result, .fq-card) { animation: none !important; }
+
+/* ------------------------------------------------- phones and tablets */
+.mg-page button, .mg-page .mg-board-wrap, .mines-board, .tiles-board, .snake-box, .mem-grid { -webkit-tap-highlight-color: transparent; }
+.mg-page button { touch-action: manipulation; }
+.ttt-board, .c4-board, .mem-grid, .mines-board, .tiles-board, .rps-pick, .fq-options, .mg-pad { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (max-width: 760px) {
+  .mg-page { gap: 10px; }
+  .mg-page .page-head p { display: none; }
+  .mg-page .page-head h1 { font-size: 1.6rem; }
+  .mg-controls { gap: 8px; }
+  .mg-controls .app-seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .mg-controls .app-seg::-webkit-scrollbar { display: none; }
+  .mg-controls .app-seg button { white-space: nowrap; padding: 8px 12px; }
+  .mg-rule { font-size: .85rem; padding: 8px 12px; }
+  .mg-stat { min-width: 0; flex: 1 1 70px; padding: 6px 10px; }
+  .mg-stat b { font-size: 1.1rem; }
+  .ttt-player, .c4-player { padding: 8px 10px; }
+  .ttt-board { width: min(100%, 62svh); }
+  .fq-flag { width: min(100%, 260px); }
+  .fq-name { padding: 14px 10px; }
+  .fq-opt { min-height: 52px; }
+  .rps-arena { padding: 16px 12px; gap: 8px; }
+  .rps-pick button { min-width: 0; flex: 1 1 0; padding: 12px 6px 8px; }
+  .mem-grid { gap: 7px; }
+  .mem-back, .mem-front { border-radius: 12px; }
+  /* Snake: the board and the d-pad together fit on one phone screen */
+  .snake-box { width: min(100%, calc((100svh - 370px) * 1.25)); border-radius: 16px; }
+  .mg-pad { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 54px); gap: 5px; margin-bottom: 8px; }
+  .mg-pad button { border-radius: 18px; }
+  .tiles-board { --g: 8px; }
+  .mines-board { padding: 6px; gap: 2px; }
+}
+@media (pointer: coarse) {
+  .mines-board { --mc: clamp(30px, calc((100vw - 76px) / 9), 42px); }
+  .mines-board:has(> :nth-child(82)) { --mc: 30px; }
+  .mines-board:has(> :nth-child(257)) { --mc: 30px; }
+  .mg-pad button:active { transform: scale(.94); }
+}
