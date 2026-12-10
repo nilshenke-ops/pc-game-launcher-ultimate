@@ -1,5 +1,40 @@
 [
   {
+    "version": "3.80.0",
+    "date": "2026-12-10",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion.exe",
+    "size": 99526553,
+    "sha256": "5f4046b3fa1aeacaca651419e2bd05d9a17bd13a77bcdc6a9d616c90d170b488",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.80.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion-3.80.0-win-x64.zip",
+      "size": 93787092,
+      "sha256": "fec963b15e13a4ae05dce595c437a232cd4d1b5860123ff90cf71402337917ba"
+    },
+    "notes": "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter. · **Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert. · **Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
+    "changes": {
+      "neu": [
+        "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter.",
+        "**Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert.",
+        "**Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
+        "**Sudoku:** jedes Rätsel neu erzeugt mit genau einer Lösung, drei Stufen, Notizen, Tipps, Rückgängig, Fehleranzeige und Bestzeiten; das laufende Rätsel wird gemerkt.",
+        "**Kopfrechnen:** 60 Sekunden so viele Aufgaben wie möglich, drei Stufen, Ziffernfeld für Handy und iPad, Rekord je Stufe.",
+        "**Air-Hockey:** gegen den Computer oder zu zweit an einem Gerät mit Multi-Touch (oben gegen unten), wer zuerst 7 Tore schießt.",
+        "**Ziegelbrecher:** endlose Level, stärkere Ziegel, 3 Leben, Rekord – mit Maus, Finger oder Pfeiltasten.",
+        "**Soundeffekte und Konfetti in allen Minispielen:** die Töne werden im Browser erzeugt (nichts wird geladen) und lassen sich mit „Ton an/aus“ abschalten; Konfetti bei Siegen, nicht bei „Bewegung reduzieren“.",
+        "**Filter in der Minispiel-Übersicht:** Alle, Online, Zu zweit, Allein, Denken, Arcade."
+      ],
+      "verbessert": [
+        "**Minispiele fürs iPad:** größere Bretter auf Touch-Tablets, im Hochformat Seitenleiste oben und Bretter über die volle Breite, im Querformat Schiffe versenken nebeneinander.",
+        "**Spielfelder auf Handys:** Brettfelder bleiben quadratisch (die allgemeine 44-px-Mindesthöhe für Touch-Knöpfe gilt dort nicht mehr), Arcade-Felder scrollen beim Start ganz ins Bild."
+      ],
+      "behoben": []
+    },
+    "signature": "A4b8vn4OHXoQQAbbsUMqSWBh99qDtV6jjR3CwbhdenD/0Xs4X84uyXNT0SWAVK/3+Kq/bcw8sHm35+Pl+TiUnw=="
+  },
+  {
     "version": "3.79.1",
     "date": "2026-12-10",
     "channel": "stable",
@@ -1325,33 +1360,5 @@
       ]
     },
     "signature": "z72THn9mTGl7BaXO7WE++dpNIWbIOVYcBN4D0pHOTRPrVBND/PN/hSH1mu0kYJigCharOO792NxotbMxP8gNWg=="
-  },
-  {
-    "version": "3.46.0",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.46.0/PCGameLauncherCompanion.exe",
-    "size": 95111807,
-    "sha256": "37ffada8177685f13ee50bf2ec0f00536f20b107fbffd87265edff9d7bf08f14",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.46.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.46.0/PCGameLauncherCompanion-3.46.0-win-x64.zip",
-      "size": 89385818,
-      "sha256": "fa4ca0cc2b378b6794c1e29440fb02ecc88fb9e8fbec19f9761aa8a97338689f"
-    },
-    "notes": "Spielkarten und Schnellkacheln neigen sich zur Maus, heben sich an und tragen einen Lichtfleck, der dem Zeiger folgt (nur mit Maus, nie auf Touch) · Hintergrundlicht driftet langsam (Nordlicht-Effekt); Seitentitel fahren aus der Unschärfe ein, der Text darunter folgt · Chips und Marken federn beim Darüberfahren und Drücken",
-    "changes": {
-      "neu": [
-        "Spielkarten und Schnellkacheln neigen sich zur Maus, heben sich an und tragen einen Lichtfleck, der dem Zeiger folgt (nur mit Maus, nie auf Touch)",
-        "Hintergrundlicht driftet langsam (Nordlicht-Effekt); Seitentitel fahren aus der Unschärfe ein, der Text darunter folgt",
-        "Chips und Marken federn beim Darüberfahren und Drücken",
-        "Karten einer Seite gleiten beim Hineinscrollen ein (Browser mit Scroll-Animationen)",
-        "Alles stoppt mit „Animationen reduzieren“ und in der Leichten Darstellung"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "BSNSxtilYq7w/fdQKmdnyD+FSE+M8tZ8nVLzE3Q/TDij0KfMKIh9Du4RXqMcyxFkL/U49p0QOVqUdsuhuM6dZQ=="
   }
 ]
