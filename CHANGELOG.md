@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.83.0 – 2026-12-10
+### Neu
+- **„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet).
+- **„Ist Papaplatte live?“:** JARVIS sieht ohne Schlüssel bei Twitch nach (offener Dienst DecAPI, ohne Konto) und sagt, seit wann, was gespielt wird und wie der Stream heißt – mit Link.
+
 ## 3.82.0 – 2026-12-10
 ### Neu
 - **JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt.

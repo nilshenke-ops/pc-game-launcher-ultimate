@@ -1,12 +1,14 @@
 // Live answers without any key, also without the PC (phone, iPad, the website on its own):
 //  • "Such mir ein Spiel für 10 Euro auf Steam" – the Steam price list that GitHub Actions put next to the website every 6 hours
 //    (prices/steam-de.json, popular games with today's prices; see steam-index.ts). Nothing is sent anywhere.
+//  • "Was kostet Elden Ring auf Steam?" – the same price list, plus the daily list of every Steam game (prices/apps/<letter>.json).
+//  • "Ist Papaplatte live?" – the open DecAPI service (decapi.me, no account, no key): uptime, title and game of a Twitch channel.
 //  • "Was ist das neueste Video von Papaplatte?" – the open API of public Invidious instances (open-source YouTube front end,
 //    no account, no key; only instances that allow browsers). Only the channel name is sent.
 // Both are asked only for exactly these questions, results are kept for a while, so this costs nearly nothing.
 import { t } from "./i18n";
 import type { AssistantAction, AssistantReply } from "./assistant";
-import { loadSteamIndex, type SteamIndex } from "./steam-index";
+import { loadCatalogPart, loadSteamIndex, lookup, type SteamIndex } from "./steam-index";
 
 const reply = (text: string, actions: AssistantAction[], sources: string[]): AssistantReply => ({ text, actions, sources, suggestions: [], mode: "device" });
 const link = (label: string, url: string): AssistantAction => ({ kind: "openUrl", label, params: { url } });
@@ -42,6 +44,73 @@ export async function steamBudgetAnswer(maxCents: number, fetcher: typeof fetch 
   const lines = games.map((g, i) => `${i + 1}. ${g.name} – ${g.cents === 0 ? t("kostenlos") : euro(g.cents)}${g.discount > 0 ? ` (−${g.discount} %)` : ""}`);
   const head = maxCents === 0 ? t("Beliebte kostenlose Spiele auf Steam:") : t("Beliebte Spiele auf Steam für höchstens {p} (heutige Preise):", { p: euro(maxCents) });
   return reply(`${head}\n${lines.join("\n")}`, games.slice(0, 3).map((g) => link(g.name, `https://store.steampowered.com/app/${g.appId}/`)), [src]);
+}
+
+// ---------------------------------------------------------------- Steam: the price of one game
+
+/** "Was kostet Elden Ring auf Steam?", "Preis von Hades 2", "Wie teuer ist Stardew Valley?" → the game; null = another question. */
+export function steamPriceGame(q: string): string | null {
+  const s = q.trim().replace(/[?!.]+$/, "");
+  const m = s.match(/^(?:was|wieviel|wie\s*viel)\s+kostet\s+(?:gerade\s+|aktuell\s+|eigentlich\s+)?(.{2,60}?)(?:\s+(?:auf|bei|im)\s+steam(?:\s+gerade|\s+aktuell)?)?$/i)
+    ?? s.match(/^(?:wie\s+teuer\s+ist|preis\s+(?:von|für))\s+(.{2,60}?)(?:\s+(?:auf|bei|im)\s+steam)?$/i)
+    ?? s.match(/^steam[- ]?preis\s+(?:von|für)\s+(.{2,60})$/i);
+  if (!m) return null;
+  const name = m[1].replace(/^(?:das\s+spiel|das|der|die)\s+/i, "").trim();
+  // "Was kostet ein Döner" is no game question; a game name has no article "ein/eine".
+  return name.length >= 2 && !/^(eine?|einen?)\b/i.test(name) && !/\b(euro|€|strom|benzin|miete)\b/i.test(name) ? name : null;
+}
+
+export async function steamPriceAnswer(game: string, fetcher: typeof fetch = fetch): Promise<AssistantReply | null> {
+  const popular = await loadSteamIndex("de", fetcher);
+  let hit = popular ? lookup(popular, { title: game }) : null;
+  let at = popular?.updatedAt;
+  if (!hit) { const part = await loadCatalogPart(game, fetcher); if (part) { hit = lookup(part, { title: game }); at = part.updatedAt; } }
+  if (!hit) return null;   // not found: the normal way answers (it says honestly that it cannot check)
+  const when = at ? new Date(at).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  const url = `https://store.steampowered.com/app/${hit.appId}/`;
+  const text = hit.finalCents == null ? t("{g} ist auf Steam gerade nicht zu kaufen (noch nicht erschienen oder nicht mehr im Angebot).", { g: hit.name })
+    : hit.finalCents === 0 ? t("{g} ist auf Steam kostenlos.", { g: hit.name })
+    : hit.discountPercent > 0 && hit.initialCents ? t("{g} kostet auf Steam gerade {p} statt {o} (−{d} %).", { g: hit.name, p: euro(hit.finalCents), o: euro(hit.initialCents), d: hit.discountPercent })
+    : t("{g} kostet auf Steam gerade {p}.", { g: hit.name, p: euro(hit.finalCents) });
+  return reply(text, [link(t("Auf Steam öffnen"), url)], [t("Steam-Preisliste (Stand {when})", { when })]);
+}
+
+// ---------------------------------------------------------------- Twitch: is a channel live?
+
+/** "Ist Papaplatte live?", "Streamt Gronkh gerade?", "Ist MontanaBlack gerade auf Twitch?" → the channel login; null = another question. */
+export function twitchLiveChannel(q: string): string | null {
+  const s = q.trim().replace(/[?!.]+$/, "");
+  const m = s.match(/^ist\s+(.{3,40}?)\s+(?:gerade\s+|grad\s+|jetzt\s+|aktuell\s+)?(?:live|online)(?:\s+(?:auf|bei)\s+twitch)?$/i)
+    ?? s.match(/^streamt\s+(.{3,40}?)\s+(?:gerade|grad|jetzt|aktuell|heute)(?:\s+(?:auf|bei)\s+twitch)?$/i)
+    ?? s.match(/^ist\s+(.{3,40}?)\s+(?:gerade|grad|jetzt|aktuell)\s+(?:auf|bei)\s+twitch$/i)
+    ?? s.match(/^is\s+(.{3,40}?)\s+(?:live|streaming)(?:\s+(?:now|right now|on twitch))?$/i);
+  if (!m) return null;
+  const login = m[1].replace(/\s+/g, "").toLowerCase();
+  return /^[a-z0-9_]{3,25}$/.test(login) && !/^(der|die|das|es|er|sie|jarvis|steam|discord|youtube|twitch|meinpc|derpc)$/.test(login) ? login : null;
+}
+
+const decapi = async (fetcher: typeof fetch, what: string, login: string) => {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetcher(`https://decapi.me/twitch/${what}/${encodeURIComponent(login)}`, { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error(String(r.status));
+    return (await r.text()).trim().slice(0, 200);
+  } finally { clearTimeout(timer); }
+};
+
+export async function twitchLiveAnswer(login: string, fetcher: typeof fetch = fetch): Promise<AssistantReply> {
+  const url = `https://www.twitch.tv/${login}`;
+  let uptime: string;
+  try { uptime = await decapi(fetcher, "uptime", login); }
+  catch { return reply(t("Ich konnte bei Twitch gerade nicht nachsehen, ob {c} live ist.", { c: login }), [link(t("Kanal auf Twitch öffnen"), url)], [t("Twitch (Link)")]); }
+  const src = [t("Twitch über DecAPI (ohne Konto, ohne Schlüssel)")];
+  if (/not found|existiert nicht|no user|error/i.test(uptime)) return reply(t("Einen Twitch-Kanal „{c}“ habe ich nicht gefunden.", { c: login }), [], src);
+  if (/offline/i.test(uptime)) return reply(t("{c} ist gerade nicht live auf Twitch.", { c: login }), [link(t("Kanal auf Twitch öffnen"), url)], src);
+  const [title, game] = await Promise.all([decapi(fetcher, "title", login).catch(() => ""), decapi(fetcher, "game", login).catch(() => "")]);
+  const clean = (v: string) => v.replace(/<[^>]*>/g, "").trim();
+  const detail = [game && !/not found|error/i.test(game) ? t("spielt {g}", { g: clean(game) }) : "", title && !/not found|error/i.test(title) ? `„${clean(title)}“` : ""].filter(Boolean).join(" – ");
+  return reply(`${t("{c} ist gerade live auf Twitch (seit {u})", { c: login, u: clean(uptime) })}${detail ? `: ${detail}` : ""}.`, [link(t("Stream ansehen"), url)], src);
 }
 
 // ---------------------------------------------------------------- YouTube: the newest video of a channel
@@ -147,5 +216,9 @@ export async function liveAnswer(question: string, fetcher: typeof fetch = fetch
   if (ch) return latestVideoAnswer(ch, fetcher);
   const budget = steamBudget(question);
   if (budget != null) return steamBudgetAnswer(budget, fetcher).catch(() => null);
+  const live = twitchLiveChannel(question);
+  if (live) return twitchLiveAnswer(live, fetcher);
+  const game = steamPriceGame(question);
+  if (game) return steamPriceAnswer(game, fetcher).catch(() => null);
   return null;
 }
