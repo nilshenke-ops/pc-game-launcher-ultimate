@@ -62,3 +62,4 @@
 .tools-conv { align-items: center; }
 .tools-conv .input { width: auto; flex: 1 1 110px; min-width: 0; }
 .tools-conv > span { flex: 0 0 auto; }
+.tools-sec { margin: 10px 0 0; font-size: 1.15rem; }

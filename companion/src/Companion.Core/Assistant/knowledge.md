@@ -299,7 +299,7 @@ Menü Mehr → Dashboard → Weihnachtswunschliste. Links zu Wünschen hinzufüg
 ## Werkzeuge (Übersicht)
 Seite: /tools
 Stichworte: werkzeuge tools übersicht notizen aufgaben timer rechner tastenkürzel würfel radio musik video
-Menü Mehr → Dashboard → Werkzeuge. Übersicht aller kleinen Helfer; jeder hat eine eigene Seite im Menü: Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video. Alles läuft im Browser, ohne PC, und bleibt nur auf diesem Gerät.
+Menü Mehr → Dashboard → Werkzeuge. Übersicht aller kleinen Helfer; jeder hat eine eigene Seite im Menü: Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video. Darunter stehen die Apps: Wetter, Aim-Trainer, Weltuhr, Skizzenblock, Gewohnheiten und Farbstudio. Alles läuft im Browser, ohne PC, und bleibt nur auf diesem Gerät.
 
 ## Notizen (Werkzeug)
 Seite: /notizen
@@ -345,6 +345,36 @@ Menü Mehr → Dashboard → Musik & Video. Spotify (Playlist, Album, Titel, Kü
 Seite: /mail
 Stichworte: mail email e-mail posteingang postfach gmx web.de gmail icloud yahoo outlook imap app-passwort anwendungspasswort verknüpfen konto nachrichten lesen
 Menü Mehr → Dashboard → E-Mail. Ein Postfach nur zum Lesen: Der PC meldet sich per IMAP (verschlüsselt, Port 993) mit einem App-Passwort an und zeigt die neuesten Mails; ein Tipp öffnet die Mail. Es wird nichts gesendet, gelöscht, verschoben oder als gelesen markiert; HTML-Mails erscheinen als reiner Text, Bilder und Links aus dem Internet werden nicht geladen, Anhänge nur namentlich gelistet. Verknüpfen und Entfernen geht nur direkt am PC (bis zu 5 Postfächer); Knöpfe für GMX, web.de, Gmail, iCloud, Yahoo und Outlook füllen den Server aus und nennen, was beim Anbieter nötig ist (IMAP freigeben, App-/Anwendungspasswort erzeugen). Das Passwort wird nur auf dem PC geschützt gespeichert (nicht im Backup, nie an andere Geräte). Der Server muss eine öffentliche Internetadresse sein, nie der eigene PC oder das Heimnetz. Das Lesen der Mails ist nur Geräten erlaubt, die die Berechtigung „Admin“ haben, weil Mails privat sind. Ohne PC geht der Posteingang nicht. „Mit Google/Microsoft anmelden“ (OAuth) gibt es nicht – bei Gmail ist ein App-Passwort nötig, private Outlook.com-Konten erlauben die Passwort-Anmeldung meist nicht mehr.
+
+## Wetter
+Seite: /wetter
+Stichworte: wetter vorhersage temperatur regen wind sonne schnee gewitter ort stadt standort stunden 7 tage sonnenaufgang sonnenuntergang
+Menü Mehr → Dashboard → Wetter. Ort suchen oder „Mein Standort“ nehmen (bis zu 8 Orte als Chips); zeigt aktuelles Wetter (gefühlte Temperatur, Feuchte, Wind, Sonnenauf- und -untergang), die nächsten 24 Stunden mit Temperaturkurve und Regenwahrscheinlichkeit und 7 Tage mit Tiefst-/Höchstwert. Die Daten kommen direkt vom Browser kostenlos von Open-Meteo (ohne Konto, ohne Schlüssel); gesendet werden nur der gesuchte Ortsname bzw. die Koordinaten. Ohne Internet erscheint der zuletzt geladene Stand. Läuft ohne PC.
+
+## Aim-Trainer und Reaktionstest
+Seite: /aim
+Stichworte: aim trainer zielen reaktion reaktionstest training fps shooter ziele klicken bestwert genauigkeit millisekunden
+Menü Mehr → Dashboard → Aim-Trainer. Aim-Trainer: 30 Sekunden Ziele treffen, Modus „Tempo“ (große Ziele) oder „Präzision“ (kleine, schneller weg); Punkte aus Treffern, Genauigkeit und mittlerer Reaktionszeit, Bestwert pro Modus. Reaktionstest: 5 Versuche, klicken sobald die Fläche grün wird, Durchschnitt und Bestwert. Die gemessene Zeit enthält auch die Verzögerung von Bildschirm und Maus. Alles bleibt auf diesem Gerät, läuft ohne PC.
+
+## Weltuhr und Session-Planer
+Seite: /weltuhr
+Stichworte: weltuhr uhrzeit zeitzone zeitverschiebung städte planer session freunde ausland new york tokio london
+Menü Mehr → Dashboard → Weltuhr. Analoge und digitale Uhren für die eigene Zeitzone und ausgewählte Städte (mit Zeitunterschied und Tageszeit). Der Session-Planer zeigt für eine gewählte Uhrzeit bei dir, wie spät es in den anderen Städten ist – praktisch, um mit Freunden im Ausland eine Spielzeit zu finden. Läuft ohne PC.
+
+## Skizzenblock
+Seite: /skizze
+Stichworte: skizze zeichnen malen whiteboard strategie stift marker radierer bild speichern png
+Menü Mehr → Dashboard → Skizzenblock. Zeichenfläche mit Stift (mit Druckstärke bei Grafiktablett-Stiften), Marker und Radierer, Farben, Stärke, Raster, helles oder dunkles Papier, Rückgängig/Wiederholen (Strg+Z / Strg+Umschalt+Z) und „Als Bild speichern“ (PNG). Die Skizze bleibt im Browser auf diesem Gerät gespeichert. Läuft ohne PC.
+
+## Gewohnheiten
+Seite: /gewohnheiten
+Stichworte: gewohnheiten habit tracker serie streak ziele täglich abhaken rekord verlauf
+Menü Mehr → Dashboard → Gewohnheiten. Eigene tägliche Ziele mit Emoji und Farbe anlegen, heute abhaken (auch die letzten 7 Tage nachtragen), Serie, Rekord und Quote der letzten 30 Tage sehen, dazu ein Verlauf über 17 Wochen. Der Ring oben zeigt, wie viele heute erledigt sind. Bleibt auf diesem Gerät, läuft ohne PC.
+
+## Farbstudio
+Seite: /farben
+Stichworte: farben farbwähler color picker hex rgb hsl palette kontrast wcag barrierefreiheit kopieren
+Menü Mehr → Dashboard → Farbstudio. Farbe wählen oder als HEX eingeben, als HEX/RGB/HSL kopieren, mit Reglern für Farbton, Sättigung und Helligkeit anpassen; Paletten (Analog, Komplementär, Triade, Abstufungen; Klick kopiert, Doppelklick übernimmt); Kontrast-Prüfung nach WCAG (AA, AAA, AA groß) mit Vorschau; Farben merken. Läuft ohne PC.
 
 ## Was spiele ich? (Zeit-Finder, Challenges, Bingo)
 Seite: /play

@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.78.0 – 2026-12-10
+### Neu
+- **Sechs neue Apps mit eigener Seite und eigenem Menüpunkt:** Wetter, Aim-Trainer (mit Reaktionstest), Weltuhr (mit Session-Planer), Skizzenblock, Gewohnheiten und Farbstudio. Alle stehen auch in der Werkzeug-Übersicht im neuen Bereich „Apps“.
+- **Wetter:** Ort suchen oder Standort nehmen, aktuelles Wetter mit Himmel je nach Wetter und Tageszeit, 24 Stunden mit Temperaturkurve und Regenwahrscheinlichkeit, 7 Tage mit Temperaturspanne. Daten kostenlos von Open-Meteo, ohne Konto und ohne Schlüssel.
+- **Aim-Trainer:** 30 Sekunden Ziele treffen in den Modi Tempo und Präzision, mit Punkten, Genauigkeit und Bestwert; dazu ein Reaktionstest mit 5 Versuchen.
+- **Weltuhr:** Analoge Uhren für beliebig viele Städte und ein Session-Planer, der zeigt, wie spät es bei Freunden im Ausland ist.
+- **Skizzenblock:** Stift (mit Druckstärke), Marker, Radierer, Farben, Raster, helles oder dunkles Papier, Rückgängig/Wiederholen und Speichern als PNG.
+- **Gewohnheiten:** Tägliche Ziele mit Emoji und Farbe, Abhaken, Serie, Rekord, 30-Tage-Quote und ein Verlauf über 17 Wochen.
+- **Farbstudio:** Farbe wählen, HEX/RGB/HSL kopieren, Regler, Paletten (analog, komplementär, Triade, Abstufungen) und Kontrast-Prüfung nach WCAG.
+### Hinweis
+- Nur das Wetter geht ins Internet, und zwar direkt vom Browser zu Open-Meteo mit dem gesuchten Ort. Alle anderen Apps brauchen weder PC noch Internet und speichern nur auf diesem Gerät. Das Aussehen ist auf Handy und PC per Screenshot geprüft; das Wetter dabei mit Testdaten, weil der Wetterdienst aus der Testumgebung gerade gesperrt war.
+
 ## 3.77.0 – 2026-12-09
 ### Neu
 - **Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel).

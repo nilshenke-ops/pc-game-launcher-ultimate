@@ -80,6 +80,7 @@ const ShareTransfer = lazyRetry(() => import("./pages/ShareTransfer"));
 const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
 const Mail = lazyRetry(() => import("./pages/Mail"));
+const Apps = lazyRetry(() => import("./pages/Apps"));
 const WishlistShared = lazyRetry(() => import("./pages/WishlistShared"));
 const Connect = lazyRetry(() => import("./pages/Connect"));
 const ProfilePage = lazyRetry(() => import("./pages/Profile"));
@@ -197,6 +198,12 @@ function Gate() {
           <Route path="/radio" element={<Tools only="radio" />} />
           <Route path="/streaming" element={<Tools only="media" />} />
           <Route path="/mail" element={<Mail />} />
+          <Route path="/wetter" element={<Apps app="weather" />} />
+          <Route path="/aim" element={<Apps app="aim" />} />
+          <Route path="/weltuhr" element={<Apps app="clock" />} />
+          <Route path="/skizze" element={<Apps app="sketch" />} />
+          <Route path="/gewohnheiten" element={<Apps app="habits" />} />
+          <Route path="/farben" element={<Apps app="colors" />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/wiki" element={<WikiPage />} />
