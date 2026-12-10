@@ -66,18 +66,25 @@ function rvSearch(cells: RvCell[], p: 1 | 2, depth: number, a: number, b: number
   }
   return best;
 }
+/** easy – mostly random, otherwise the move that flips the fewest stones; normal – picks the best-looking square
+ * for this move only and slips now and then; hard – looks 4 half-moves ahead (corners, mobility, endgame count). */
 export function rvAi(s: Rv, level: Lvl, rng: Rng = Math.random): number | null {
   const moves = rvMoves(s);
   if (!moves.length) return null;
-  if (level === "easy" && rng() < 0.6) return moves[Math.floor(rng() * moves.length)];
-  const depth = level === "hard" ? 3 : 1, o = s.turn === 1 ? 2 : 1;
-  let best = -Infinity, pick: number[] = [];
+  const pick = () => moves[Math.floor(rng() * moves.length)];
+  if (level === "easy") {
+    if (rng() < 0.75) return pick();
+    return [...moves].sort((x, y) => rvFlips(s.cells, x, s.turn).length - rvFlips(s.cells, y, s.turn).length)[0];
+  }
+  if (level === "normal" && rng() < 0.2) return pick();
+  const depth = level === "hard" ? 3 : 0, o = s.turn === 1 ? 2 : 1;
+  let best = -Infinity, cand: number[] = [];
   for (const m of shuffle(moves, rng).sort((x, y) => RW[y] - RW[x])) {
     const n = [...s.cells]; n[m] = s.turn; for (const f of rvFlips(s.cells, m, s.turn)) n[f] = s.turn;
     const v = -rvSearch(n, o, depth, -Infinity, Infinity);
-    if (v > best) { best = v; pick = [m]; } else if (v === best) pick.push(m);
+    if (v > best) { best = v; cand = [m]; } else if (v === best) cand.push(m);
   }
-  return pick[0];
+  return cand[0];
 }
 
 // ================================================================== Schiffe versenken
@@ -242,6 +249,20 @@ export function ahStep(s: Ah, dt: number): { s: Ah; goal: 0 | 1 | 2; hit: boolea
         x = p.x + nx * min; y = p.y + ny * min; // push the puck out of the paddle
         const rel = (vx - pv.x) * nx + (vy - pv.y) * ny;
         if (rel < 0) { vx -= 1.9 * rel * nx; vy -= 1.9 * rel * ny; hit = true; }
+        // a paddle must never push the puck through the boards
+        // and a puck squeezed against the boards squirts out along them, towards the middle of the table
+        if (x < r || x > AH.w - r) { x = x < r ? r : AH.w - r; vx = (x < AH.w / 2 ? 1 : -1) * Math.max(25, Math.abs(vx)); vy += (y < AH.h / 2 ? 1 : -1) * 45; }
+        if (Math.abs(x - AH.w / 2) >= AH.goal / 2 && (y < r || y > AH.h - r)) { y = y < r ? r : AH.h - r; vy = (y < AH.h / 2 ? 1 : -1) * Math.max(25, Math.abs(vy)); vx += (x < AH.w / 2 ? 1 : -1) * 45; }
+        // still inside the paddle (pinned in a corner)? slide the puck along the boards until it is free
+        if (Math.hypot(x - p.x, y - p.y) < min - 0.01) {
+          const side = x <= r + 0.01 || x >= AH.w - r - 0.01;
+          const along = (a: number, pa: number, other: number, lo: number, hi: number) => {
+            const k = Math.sqrt(Math.max(0, min * min - other * other)) + 0.05, sg = Math.sign(a - pa) || 1;
+            const n = pa + sg * k; return n < lo || n > hi ? pa - sg * k : n;
+          };
+          if (side) { y = along(y, p.y, x - p.x, r, AH.h - r); vy = Math.sign(y - p.y) * Math.max(40, Math.abs(vy)); }
+          else { x = along(x, p.x, y - p.y, r, AH.w - r); vx = Math.sign(x - p.x) * Math.max(40, Math.abs(vx)); }
+        }
       }
     }
     const sp = Math.hypot(vx, vy);
@@ -250,13 +271,36 @@ export function ahStep(s: Ah, dt: number): { s: Ah; goal: 0 | 1 | 2; hit: boolea
   const f = Math.pow(AH.friction, dt * 60);
   return { s: { ...s, puck: { x, y }, v: { x: vx * f, y: vy * f } }, goal: 0, hit, wall };
 }
-/** Where the computer (player 2, top) wants its paddle. */
+/** How fast the computer's paddle may move (field units per second) – the main difference between the levels. */
+export const AH_AI_SPEED: Record<Lvl, number> = { easy: 38, normal: 68, hard: 240 };
+/** Where the computer (player 2, top) wants its paddle. Easy reacts late, aims sloppily and barely guards the goal,
+ * normal guards decently, hard reads the puck's path and attacks hard. */
 export function ahAiTarget(s: Ah, level: Lvl): Vec {
-  const speed = level === "easy" ? 0.35 : level === "normal" ? 0.6 : 0.9;
-  const home = { x: 50, y: 20 };
-  const attack = s.puck.y < AH.h / 2 + 4 && (s.v.y < 40 || s.puck.y < 40);
-  const target = attack ? { x: s.puck.x + (s.puck.x - 50) * 0.08, y: s.puck.y - AH.puckR - 2 } : { x: 50 + (s.puck.x - 50) * 0.55, y: home.y };
-  return ahClampPad({ x: s.p2.x + (target.x - s.p2.x) * speed, y: s.p2.y + (target.y - s.p2.y) * speed }, 2);
+  const home = { x: 50, y: level === "hard" ? 24 : 18 };
+  const coming = s.v.y < -5; // puck moves towards the computer
+  // how close the puck must be before the computer reacts to it at all
+  const react = level === "easy" ? AH.h * 0.3 : level === "normal" ? AH.h * 0.45 : AH.h;
+  if (coming && s.puck.y > react) return ahClampPad({ x: 50 + Math.sin(s.puck.x / 7) * (level === "easy" ? 14 : 6), y: home.y }, 2);
+  const inReach = s.puck.y < AH.h / 2 + (level === "hard" ? 6 : -6);
+  // hard predicts where the puck will cross its defending line, the others just follow it
+  const lookAhead = level === "hard" && coming ? Math.min(0.6, Math.max(0, (s.puck.y - home.y) / Math.max(1, -s.v.y))) : 0;
+  let px = s.puck.x + s.v.x * lookAhead;
+  while (px < 0 || px > AH.w) px = px < 0 ? -px : 2 * AH.w - px; // bounce off the side walls
+  const slop = level === "easy" ? Math.sin(s.puck.y / 6) * 12 : level === "normal" ? Math.sin(s.puck.y / 8) * 8 : 0;
+  let target: Vec;
+  if (inReach && (level === "hard" || !coming || s.puck.y < (level === "easy" ? 30 : 42))) {
+    // line up behind the puck (seen from the other goal), then strike through it towards that goal
+    const aim = { x: 50 + slop * 1.5, y: AH.h + 10 }, ux0 = s.puck.x - aim.x, uy0 = s.puck.y - aim.y, ul = Math.hypot(ux0, uy0) || 1;
+    const ux = ux0 / ul, uy = uy0 / ul, back = AH.puckR + AH.padR + 1.5;
+    const behind = { x: s.puck.x + ux * back, y: s.puck.y + uy * back };
+    const lined = Math.hypot(s.p2.x - behind.x, s.p2.y - behind.y) < (level === "hard" ? 5 : 3.5);
+    const through = level === "hard" ? 14 : level === "normal" ? 8 : 4;
+    target = lined || s.p2.y < s.puck.y - back * 0.8 && Math.abs(s.p2.x - behind.x) < 4 ? { x: s.puck.x - ux * through, y: s.puck.y - uy * through } : behind;
+  } else {
+    const guard = level === "easy" ? 0.25 : level === "normal" ? 0.55 : 0.85;
+    target = { x: 50 + (px - 50) * guard + slop, y: home.y };
+  }
+  return ahClampPad(target, 2);
 }
 
 // ================================================================== Ziegelbrecher (brick breaker)

@@ -354,77 +354,77 @@ Menü Mehr → Dashboard → Wetter. Ort suchen oder „Mein Standort“ nehmen 
 ## Minispiele
 Seite: /minispiele
 Stichworte: minispiele spiele zwischendurch online zu zweit freunde raum raumcode einladen link mitspieler
-Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Vierzehn kleine Spiele, jedes mit eigener Seite: Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Flaggen-Quiz, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen (Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Vierzehn kleine Spiele; im Menü steht nur der Punkt „Minispiele“, jedes Spiel hat aber eine eigene Seite (Link): Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Flaggen-Quiz, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen (Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
 
 ## Tic-Tac-Toe
 Seite: /tictactoe
 Stichworte: tic tac toe drei gewinnt kreuz kreis x o umsetzen verschieben verschwinden 5x5 computer ki schwierigkeit online zu zweit
-Menü Spielbegleiter → Tic-Tac-Toe. Gegner: Computer (Leicht, Mittel, Schwer – auf Schwer ist der klassische Modus nicht zu schlagen), zu zweit an einem Gerät oder online. Modi: „Klassisch“ (3×3, drei in einer Reihe), „Umsetzen“ (jeder hat nur 3 Steine; liegen alle, wird ein eigener Stein umgesetzt – erst den Stein antippen, dann das neue Feld), „Verschwinden“ (nur 3 Steine; mit dem vierten verschwindet der älteste, der blasse Stein ist als Nächstes weg) und „5×5“ (vier in einer Reihe). Wer anfängt, wechselt jede Runde; der Punktestand zählt mit. Online ist der Raumersteller X.
+Menü Spielbegleiter → Minispiele → Tic-Tac-Toe. Gegner: Computer (Leicht, Mittel, Schwer – auf Schwer ist der klassische Modus nicht zu schlagen), zu zweit an einem Gerät oder online. Modi: „Klassisch“ (3×3, drei in einer Reihe), „Umsetzen“ (jeder hat nur 3 Steine; liegen alle, wird ein eigener Stein umgesetzt – erst den Stein antippen, dann das neue Feld), „Verschwinden“ (nur 3 Steine; mit dem vierten verschwindet der älteste, der blasse Stein ist als Nächstes weg) und „5×5“ (vier in einer Reihe). Wer anfängt, wechselt jede Runde; der Punktestand zählt mit. Online ist der Raumersteller X.
 
 ## Flaggen-Quiz
 Seite: /flaggen
 Stichworte: flaggen quiz fahnen länder erdkunde kontinente europa asien afrika amerika ozeanien zeitrennen duell bestwert
-Menü Spielbegleiter → Flaggen-Quiz. 196 Länder, wählbar nach Kontinent. Modi: „Flagge → Land“ und „Land → Flagge“ (je 10 Fragen, schnelle Antworten und Serien geben mehr Punkte), „Zeitrennen“ (60 Sekunden, falsch kostet 50 Punkte) und „Online-Duell“ (der Raumersteller startet, alle bekommen dieselben 10 Flaggen, am Ende die Rangliste). Tasten 1–4 antworten. Am Ende stehen die verpassten Flaggen unter „Zum Merken“. Bestwert pro Modus und Region. Flaggen: flag-icons (MIT-Lizenz), Ländernamen kommen vom Browser in der eingestellten Sprache.
+Menü Spielbegleiter → Minispiele → Flaggen-Quiz. 196 Länder, wählbar nach Kontinent. Modi: „Flagge → Land“ und „Land → Flagge“ (je 10 Fragen, schnelle Antworten und Serien geben mehr Punkte), „Zeitrennen“ (60 Sekunden, falsch kostet 50 Punkte) und „Online-Duell“ (der Raumersteller startet, alle bekommen dieselben 10 Flaggen, am Ende die Rangliste). Tasten 1–4 antworten. Am Ende stehen die verpassten Flaggen unter „Zum Merken“. Bestwert pro Modus und Region. Flaggen: flag-icons (MIT-Lizenz), Ländernamen kommen vom Browser in der eingestellten Sprache.
 
 ## Vier gewinnt
 Seite: /vier-gewinnt
 Stichworte: vier gewinnt connect four steine spalte reihe computer ki online zu zweit
-Menü Spielbegleiter → Vier gewinnt. 7×6-Feld, Spalte anklicken lässt einen Stein fallen; vier in einer Reihe (waagerecht, senkrecht, diagonal) gewinnt. Gegner: Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. Punktestand und wechselnder Anfang wie bei Tic-Tac-Toe.
+Menü Spielbegleiter → Minispiele → Vier gewinnt. 7×6-Feld, Spalte anklicken lässt einen Stein fallen; vier in einer Reihe (waagerecht, senkrecht, diagonal) gewinnt. Gegner: Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. Punktestand und wechselnder Anfang wie bei Tic-Tac-Toe.
 
 ## Memory
 Seite: /paare
 Stichworte: memory paare karten aufdecken gedächtnis merken bestzeit zu zweit
-Menü Spielbegleiter → Memory. Größen 4×4, 5×4 und 6×6. Allein: Züge und Zeit zählen, Bestzeit pro Größe. Zu zweit an einem Gerät: wer ein Paar findet, darf weiter; am Ende gewinnt, wer mehr Paare hat.
+Menü Spielbegleiter → Minispiele → Memory. Größen 4×4, 5×4 und 6×6. Allein: Züge und Zeit zählen, Bestzeit pro Größe. Zu zweit an einem Gerät: wer ein Paar findet, darf weiter; am Ende gewinnt, wer mehr Paare hat.
 
 ## Snake
 Seite: /snake
 Stichworte: snake schlange arcade retro wände bestwert
-Menü Spielbegleiter → Snake. Pfeiltasten, WASD, Wischen oder das Steuerkreuz (Handy); Leertaste pausiert. Tempo Gemütlich, Normal oder Schnell; „Mit Wänden“ oder „Durch die Wand“. Bestwert pro Einstellung.
+Menü Spielbegleiter → Minispiele → Snake. Pfeiltasten, WASD, Wischen oder das Steuerkreuz (Handy); Leertaste pausiert. Tempo Gemütlich, Normal oder Schnell; „Mit Wänden“ oder „Durch die Wand“. Bestwert pro Einstellung.
 
 ## 2048
 Seite: /kacheln
 Stichworte: 2048 kacheln schieben verdoppeln puzzle zahlen rückgängig
-Menü Spielbegleiter → 2048. Pfeiltasten, WASD oder wischen schieben alle Kacheln; gleiche verschmelzen. Ein Zug lässt sich rückgängig machen. Das laufende Spiel und der Bestwert werden auf diesem Gerät gemerkt. Nach 2048 kann man weiterspielen.
+Menü Spielbegleiter → Minispiele → 2048. Pfeiltasten, WASD oder wischen schieben alle Kacheln; gleiche verschmelzen. Ein Zug lässt sich rückgängig machen. Das laufende Spiel und der Bestwert werden auf diesem Gerät gemerkt. Nach 2048 kann man weiterspielen.
 
 ## Minesweeper
 Seite: /minen
 Stichworte: minesweeper minen minensucher felder flaggen puzzle bestzeit
-Menü Spielbegleiter → Minesweeper. Leicht 9×9 (10 Minen), Mittel 16×16 (40), Schwer 24×16 (70). Linksklick deckt auf, Rechtsklick oder lange drücken setzt eine Flagge (auf dem Handy auch per Schalter „Flaggen setzen“); eine Zahl antippen, deren Flaggen stimmen, deckt den Rest drumherum auf. Der erste Klick ist immer sicher. Bestzeit pro Stufe.
+Menü Spielbegleiter → Minispiele → Minesweeper. Leicht 9×9 (10 Minen), Mittel 16×16 (40), Schwer 24×16 (70). Linksklick deckt auf, Rechtsklick oder lange drücken setzt eine Flagge (auf dem Handy auch per Schalter „Flaggen setzen“); eine Zahl antippen, deren Flaggen stimmen, deckt den Rest drumherum auf. Der erste Klick ist immer sicher. Bestzeit pro Stufe.
 
 ## Schere, Stein, Papier
 Seite: /schnick-schnack
 Stichworte: schere stein papier schnick schnack schnuck echse spock computer online best of
-Menü Spielbegleiter → Schere, Stein, Papier. Gegen den Computer oder online; Klassisch oder „+ Echse & Spock“; Best of 1, 3 oder 5. Online ist es fair: die Wahl wird erst als Fingerabdruck (Hash) geschickt und aufgedeckt, wenn beide gewählt haben – passt die Antwort nicht dazu, ist die Runde ungültig.
+Menü Spielbegleiter → Minispiele → Schere, Stein, Papier. Gegen den Computer oder online; Klassisch oder „+ Echse & Spock“; Best of 1, 3 oder 5. Online ist es fair: die Wahl wird erst als Fingerabdruck (Hash) geschickt und aufgedeckt, wenn beide gewählt haben – passt die Antwort nicht dazu, ist die Runde ungültig.
 
 ## Reversi
 Seite: /reversi
 Stichworte: reversi othello steine umdrehen einklemmen brettspiel 8x8 computer zu zweit online zughilfe
-Menü Spielbegleiter → Reversi. 8×8-Brett: Setze so, dass gegnerische Steine zwischen zwei eigenen eingeschlossen werden – sie werden umgedreht; wer am Ende mehr Steine hat, gewinnt. Wer nicht ziehen kann, setzt automatisch aus. Gegen den Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. „Zughilfe“ zeigt die erlaubten Felder.
+Menü Spielbegleiter → Minispiele → Reversi. 8×8-Brett: Setze so, dass gegnerische Steine zwischen zwei eigenen eingeschlossen werden – sie werden umgedreht; wer am Ende mehr Steine hat, gewinnt. Wer nicht ziehen kann, setzt automatisch aus. Gegen den Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. „Zughilfe“ zeigt die erlaubten Felder.
 
 ## Schiffe versenken
 Seite: /schiffe
 Stichworte: schiffe versenken seeschlacht flotte schießen treffer wasser computer online fair
-Menü Spielbegleiter → Schiffe versenken. Flotte aus 5 Schiffen (5, 4, 3, 3, 2 Felder) auf 10×10; Schiffe berühren sich nicht. „Neu aufstellen“ würfelt die Flotte neu, ein Schiff antippen dreht es. Wer trifft, darf nochmal; um ein versenktes Schiff wird automatisch Wasser markiert. Gegen den Computer (drei Stärken) oder online: Die Flotte wird zu Beginn nur als Fingerabdruck (Hash) geschickt und am Ende aufgedeckt – passt sie nicht zu den Antworten, warnt das Spiel, sonst steht „Fair geprüft“.
+Menü Spielbegleiter → Minispiele → Schiffe versenken. Flotte aus 5 Schiffen auf 10×10 (Koordinaten A–J, 1–10): Flugzeugträger (5), Schlachtschiff (4), Kreuzer (3), U-Boot (3), Schnellboot (2) – als Bilder, die mit Blender gerendert wurden; Schiffe berühren sich nicht. Aufstellen: Schiffe mit Maus oder Finger an ihren Platz ziehen (grün = passt, rot = geht nicht), antippen dreht ein Schiff; „Selbst aufstellen“ legt alle Schiffe in den Hafen unter dem Meer, von dort zieht man sie ins Meer; aus dem Meer herausgezogen kommt ein Schiff zurück in den Hafen; „Zufällig“ stellt die Flotte zufällig auf. Losgehen geht erst, wenn alle Schiffe stehen. Wer trifft, darf nochmal; um ein versenktes Schiff wird automatisch Wasser markiert, versenkte gegnerische Schiffe erscheinen als Wrack. Gegen den Computer: Leicht schießt nur zufällig, Mittel verfolgt Treffer, Schwer verfolgt Treffer und sucht im Schachbrettmuster dort, wo noch die meisten Schiffe passen. Online: Die Flotte wird zu Beginn nur als Fingerabdruck (Hash) geschickt und am Ende aufgedeckt – passt sie nicht zu den Antworten, warnt das Spiel, sonst steht „Fair geprüft“.
 
 ## Sudoku
 Seite: /sudoku
 Stichworte: sudoku rätsel zahlen 9x9 notizen tipp fehler bestzeit leicht mittel schwer
-Menü Spielbegleiter → Sudoku. Jedes Rätsel wird neu erzeugt und hat genau eine Lösung (Leicht, Mittel, Schwer). Feld antippen, Zahl wählen; „Notizen“ für kleine Merkzahlen, „Tipp“ füllt ein Feld, „Zurück“ macht rückgängig. „Fehler zeigen“ markiert falsche Zahlen sofort. Bestzeiten je Stufe zählen nur ohne Tipps. Am PC: Ziffern, Pfeiltasten, Entf, N für Notizen. Das laufende Rätsel bleibt auf dem Gerät gespeichert.
+Menü Spielbegleiter → Minispiele → Sudoku. Jedes Rätsel wird neu erzeugt und hat genau eine Lösung (Leicht, Mittel, Schwer). Feld antippen, Zahl wählen; „Notizen“ für kleine Merkzahlen, „Tipp“ füllt ein Feld, „Zurück“ macht rückgängig. „Fehler zeigen“ markiert falsche Zahlen sofort. Bestzeiten je Stufe zählen nur ohne Tipps. Am PC: Ziffern, Pfeiltasten, Entf, N für Notizen. Das laufende Rätsel bleibt auf dem Gerät gespeichert.
 
 ## Kopfrechnen
 Seite: /kopfrechnen
 Stichworte: kopfrechnen mathe rechnen plus minus mal geteilt 60 sekunden rekord tempo
-Menü Spielbegleiter → Kopfrechnen. 60 Sekunden so viele Aufgaben wie möglich: Leicht (Plus/Minus), Mittel (auch Mal/Geteilt), Schwer (größere Zahlen, gemischte Aufgaben). Richtig gibt einen Punkt, falsch kostet 3 Sekunden; ab Mittel bringt jede 5er-Serie 3 Sekunden extra. Auf Handy/iPad gibt es ein Ziffernfeld, am PC einfach tippen und Enter. Rekord je Stufe bleibt auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Kopfrechnen. 60 Sekunden so viele Aufgaben wie möglich: Leicht (Plus/Minus), Mittel (auch Mal/Geteilt), Schwer (größere Zahlen, gemischte Aufgaben). Richtig gibt einen Punkt, falsch kostet 3 Sekunden; ab Mittel bringt jede 5er-Serie 3 Sekunden extra. Auf Handy/iPad gibt es ein Ziffernfeld, am PC einfach tippen und Enter. Rekord je Stufe bleibt auf dem Gerät.
 
 ## Air-Hockey
 Seite: /air-hockey
 Stichworte: air hockey airhockey puck schläger tor zu zweit computer tischspiel
-Menü Spielbegleiter → Air-Hockey. Wer zuerst 7 Tore schießt, gewinnt. Gegen den Computer (drei Stufen) oder zu zweit an einem Gerät: Jeder steuert mit dem Finger seinen Schläger in seiner Hälfte (oben/unten, Multi-Touch) – am besten Handy oder iPad flach auf den Tisch legen. Am PC steuert die Maus.
+Menü Spielbegleiter → Minispiele → Air-Hockey. Wer zuerst 7 Tore schießt, gewinnt. Gegen den Computer (drei Stufen) oder zu zweit an einem Gerät: Jeder steuert mit dem Finger seinen Schläger in seiner Hälfte (oben/unten, Multi-Touch) – am besten Handy oder iPad flach auf den Tisch legen. Am PC steuert die Maus.
 
 ## Ziegelbrecher
 Seite: /ziegel
 Stichworte: ziegelbrecher ziegel ball schläger mauer arcade level leben rekord
-Menü Spielbegleiter → Ziegelbrecher. Ball mit dem Schläger abprallen lassen und alle Ziegel abräumen; stärkere Ziegel brauchen mehrere Treffer. Wo der Ball auf den Schläger trifft, bestimmt den Winkel. 3 Leben, jedes geschaffte Level gibt ein Leben dazu (bis 5) und wird schneller. Steuerung mit Maus, Finger oder Pfeiltasten; Tippen bzw. Leertaste schießt den Ball ab. Rekord bleibt auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Ziegelbrecher. Ball mit dem Schläger abprallen lassen und alle Ziegel abräumen; stärkere Ziegel brauchen mehrere Treffer. Wo der Ball auf den Schläger trifft, bestimmt den Winkel. 3 Leben, jedes geschaffte Level gibt ein Leben dazu (bis 5) und wird schneller. Steuerung mit Maus, Finger oder Pfeiltasten; Tippen bzw. Leertaste schießt den Ball ab. Rekord bleibt auf dem Gerät.
 
 ## Aim-Trainer und Reaktionstest
 Seite: /aim

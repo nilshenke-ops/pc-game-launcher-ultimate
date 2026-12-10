@@ -11,6 +11,16 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - **YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.
 ### Verbessert
 - **Sparsam:** Video-Ergebnisse bleiben 6 Stunden auf dem PC gespeichert, die Liste der Instanzen wird nur zweimal am Tag geholt, und die Suche nach Ollama läuft einmal, 20 Sekunden nach dem Start.
+- **Schiffe versenken neu gestaltet:** echte Schiffsmodelle (Flugzeugträger, Schlachtschiff, Kreuzer, U-Boot, Schnellboot), mit Blender gerendert, auf animiertem Meer mit Koordinaten A–J und 1–10; Treffer brennen, Fehlschüsse ziehen Wasserringe, versenkte Schiffe des Gegners erscheinen als Wrack.
+- **Flotte selbst aufstellen:** Schiffe mit Maus, Finger oder Stift an ihren Platz ziehen – grün heißt passt, rot geht nicht; antippen dreht ein Schiff. „Selbst aufstellen“ legt alle Schiffe in den Hafen, „Zufällig“ stellt sie wie bisher auf.
+### Verbessert
+- **Computer-Gegner mit spürbar verschiedenen Stufen** in Tic-Tac-Toe, Vier gewinnt, Reversi und Air-Hockey: Leicht macht echte Fehler, Mittel spielt solide mit gelegentlichen Patzern, Schwer rechnet voraus. Neue Simulations-Tests prüfen, dass jede Stufe die darunter klar schlägt.
+- **Menü „Mehr“ aufgeräumt:** dort steht nur noch „Minispiele“ statt jedes einzelnen Spiels; die Spiele bleiben über die Minispiel-Übersicht, die Suche und ihre Links erreichbar.
+### Behoben
+- Tic-Tac-Toe: die Zeilen des Bretts waren auf dem iPad unterschiedlich hoch.
+- Air-Hockey: der Puck konnte in einer Ecke im Schläger stecken bleiben oder durch die Bande gedrückt werden; der Computer ließ auf „Leicht“ einen ruhenden Puck in seiner Hälfte liegen.
+### Hinweis
+- Das Ziehen der Schiffe ist automatisch auf PC-, iPad- und Handy-Größe im Browser getestet, aber nicht auf einem echten iPad. Die Online-Partie Schiffe versenken nutzt denselben Ablauf wie bisher und wurde nicht neu mit zwei Geräten gespielt.
 
 ## 3.80.0 – 2026-12-10
 ### Neu

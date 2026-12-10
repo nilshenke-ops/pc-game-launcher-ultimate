@@ -105,7 +105,7 @@ export default function TicTacToe() {
           {(s.mode === "move" || s.mode === "vanish") && <Stat label={t("Züge")} value={s.moves} />}
         </div>
         <div className="mg-board-wrap">
-          <div className={`ttt-board n${s.size} ${s.winner ? "over" : ""}`} style={{ gridTemplateColumns: `repeat(${s.size}, 1fr)` }}>
+          <div className={`ttt-board n${s.size} ${s.winner ? "over" : ""}`} style={{ gridTemplateColumns: `repeat(${s.size}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${s.size}, minmax(0, 1fr))` }}>
             {s.cells.map((c, i) => {
               const win = s.line?.includes(i), picked = s.pick === i, fading = vanish === i && !s.winner;
               const canPick = !s.winner && tttMustMove(s) && c === s.turn && (opp === "local" || s.turn === me);
