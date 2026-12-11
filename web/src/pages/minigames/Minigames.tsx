@@ -25,9 +25,13 @@ const Sudoku = lazy(() => import("./Sudoku"));
 const MathSprint = lazy(() => import("./MathSprint"));
 const AirHockey = lazy(() => import("./AirHockey"));
 const Breakout = lazy(() => import("./Breakout"));
+const Chess = lazy(() => import("./Chess"));
+const Checkers = lazy(() => import("./Checkers"));
+const Muehle = lazy(() => import("./Muehle"));
 
 const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
-  reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout };
+  reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
+  chess: Chess, dame: Checkers, muehle: Muehle };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {
