@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.84.0",
+    "date": "2026-12-11",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.84.0/PCGameLauncherCompanion.exe",
+    "size": 100178542,
+    "sha256": "5844d925b971de38432d2d0326410bdc6d81db55e747ddd0073657d30d7932c0",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.84.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.84.0/PCGameLauncherCompanion-3.84.0-win-x64.zip",
+      "size": 94438978,
+      "sha256": "fe08cdfbc33b4f1bb29307bdc2b35cc3fb49c6fe9e5ba921758ad6b499fb9b2c"
+    },
+    "notes": "**Solitär (Klondike):** eine oder drei Karten ziehen, Karten antippen (sie wandern von selbst an die passende Stelle) oder mit Maus und Finger ziehen, „Zurück“, automatisches Ablegen am Ende, Zeit und Bestzeit. · **Käsekästchen:** Linien ziehen, Kästchen schließen und nochmal ziehen – 3×3, 4×4 oder 5×5, gegen den Computer in drei Stärken, zu zweit oder online. · **Würfelblock:** fünf Würfel, drei Würfe, dreizehn Felder mit Bonus ab 63 – allein auf Bestwert, gegen den Computer (Schwer rechnet die Wahrscheinlichkeiten aus), mit 2–4 Leuten an einem Gerät oder online.",
+    "changes": {
+      "neu": [
+        "**Solitär (Klondike):** eine oder drei Karten ziehen, Karten antippen (sie wandern von selbst an die passende Stelle) oder mit Maus und Finger ziehen, „Zurück“, automatisches Ablegen am Ende, Zeit und Bestzeit.",
+        "**Käsekästchen:** Linien ziehen, Kästchen schließen und nochmal ziehen – 3×3, 4×4 oder 5×5, gegen den Computer in drei Stärken, zu zweit oder online.",
+        "**Würfelblock:** fünf Würfel, drei Würfe, dreizehn Felder mit Bonus ab 63 – allein auf Bestwert, gegen den Computer (Schwer rechnet die Wahrscheinlichkeiten aus), mit 2–4 Leuten an einem Gerät oder online.",
+        "**Wortraten:** Buchstaben raten, bevor alle acht Ballons platzen – Themen Tiere, Essen, Gaming, Sport, Natur und Berufe, oder zu zweit mit eigenem Geheimwort."
+      ],
+      "verbessert": [
+        "Die Minispiel-Übersicht zeigt jetzt 21 Spiele. Auf dem Handy brechen Auswahlleisten mit vier Knöpfen jetzt um, statt seitlich abgeschnitten zu werden."
+      ],
+      "behoben": []
+    },
+    "signature": "65dXyRTmrFo40wYdHCbhga+FP7KuwJ8gfZ3t/zfQ9L8oxoB01byrG07eIjiTRgtHSS9ATph4pgcOm/bY9FLZgw=="
+  },
+  {
     "version": "3.83.0",
     "date": "2026-12-11",
     "channel": "stable",
@@ -1346,33 +1375,5 @@
       ]
     },
     "signature": "1qsPolQpK4loxqoaz/l1+afHbRosgbjvVURy6M1xseJAq0a69xB6lHvDi1dNDFzPx3ve4Mrtm4FVPdUq5aixJQ=="
-  },
-  {
-    "version": "3.47.1",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.47.1/PCGameLauncherCompanion.exe",
-    "size": 95112394,
-    "sha256": "4f5c8d63e086795e97c320912f44f83b506e70ed57207b3b75d434b9d9949d5d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.47.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.47.1/PCGameLauncherCompanion-3.47.1-win-x64.zip",
-      "size": 89386568,
-      "sha256": "fa32663b85fbccde2ea763d2f2fb916d17c80d8dd5ee92a629ed9172391b2023"
-    },
-    "notes": "Kleine Insel (Handy, iPad, PC): die Augen leben – im Ruhezustand schauen sie nach links, blinzeln, schauen nach rechts und blinzeln zweimal; beim Öffnen weiten sie sich und schauen kurz nach oben, beim Schließen schließen sie sich zuerst und öffnen sich am Ende wieder (auch beim Start der Seite) · Beim Öffnen läuft ein Lichtschimmer über die Fläche und die Innenseite leuchtet kurz auf; das „…“-Menü springt aus seiner Ecke, die Einträge folgen nacheinander",
-    "changes": {
-      "neu": [
-        "Kleine Insel (Handy, iPad, PC): die Augen leben – im Ruhezustand schauen sie nach links, blinzeln, schauen nach rechts und blinzeln zweimal; beim Öffnen weiten sie sich und schauen kurz nach oben, beim Schließen schließen sie sich zuerst und öffnen sich am Ende wieder (auch beim Start der Seite)",
-        "Beim Öffnen läuft ein Lichtschimmer über die Fläche und die Innenseite leuchtet kurz auf; das „…“-Menü springt aus seiner Ecke, die Einträge folgen nacheinander"
-      ],
-      "verbessert": [],
-      "behoben": [
-        "Insel: die neue Scroll-Einblendung der Karten (3.46.0) griff auch auf Karten innerhalb der Insel und störte dort das Wischen – die Insel ist jetzt ausgenommen",
-        "Insel: sanftes Überschwingen und dichtere Fläche aus 3.47.0 sind jetzt auch in den Tests abgebildet"
-      ]
-    },
-    "signature": "OBkMvV8jqLCrtWM5aKRBpUgxf2fv5SSxc7XZzbMf62hTWPOar0nOdbvy0SX4vs3j3tDrW6mTEpDLlX6iyt/C0g=="
   }
 ]
