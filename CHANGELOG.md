@@ -4,10 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.83.0 – 2026-12-10
+## 3.84.0 – 2026-12-11
 ### Neu
 - **„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet).
 - **„Ist Papaplatte live?“:** JARVIS sieht ohne Schlüssel bei Twitch nach (offener Dienst DecAPI, ohne Konto) und sagt, seit wann, was gespielt wird und wie der Stream heißt – mit Link.
+
+## 3.83.0 – 2026-12-11
+### Neu
+- **Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online.
+- **Dame:** Schlagzwang, Schlagen auch rückwärts, Mehrfachsprünge Schritt für Schritt und fliegende Damen – gegen den Computer, zu zweit oder online.
+- **Mühle:** setzen, ziehen und mit drei Steinen springen; nach einer Mühle blinken die Steine, die man nehmen darf. Gegen den Computer, zu zweit oder online.
+### Verbessert
+- Die Minispiel-Übersicht zeigt jetzt 17 Spiele; Schach steht vorn.
+### Hinweis
+- Die Regeln und die Stärken der Computer-Gegner sind mit automatischen Tests geprüft (u. a. Zählung aller Schachzüge bis zur dritten Ebene, Matt, Patt, Rochade, en passant; der schwere Gegner schlägt den leichten). Die Bedienung ist auf PC-, iPad- und Handy-Größe im Browser getestet, aber nicht auf einem echten iPad; Online-Partien wurden nicht mit zwei Geräten gespielt.
 
 ## 3.82.0 – 2026-12-10
 ### Neu
