@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.84.0 – 2026-12-11
+### Neu
+- **Solitär (Klondike):** eine oder drei Karten ziehen, Karten antippen (sie wandern von selbst an die passende Stelle) oder mit Maus und Finger ziehen, „Zurück“, automatisches Ablegen am Ende, Zeit und Bestzeit.
+- **Käsekästchen:** Linien ziehen, Kästchen schließen und nochmal ziehen – 3×3, 4×4 oder 5×5, gegen den Computer in drei Stärken, zu zweit oder online.
+- **Würfelblock:** fünf Würfel, drei Würfe, dreizehn Felder mit Bonus ab 63 – allein auf Bestwert, gegen den Computer (Schwer rechnet die Wahrscheinlichkeiten aus), mit 2–4 Leuten an einem Gerät oder online.
+- **Wortraten:** Buchstaben raten, bevor alle acht Ballons platzen – Themen Tiere, Essen, Gaming, Sport, Natur und Berufe, oder zu zweit mit eigenem Geheimwort.
+### Verbessert
+- Die Minispiel-Übersicht zeigt jetzt 21 Spiele. Auf dem Handy brechen Auswahlleisten mit vier Knöpfen jetzt um, statt seitlich abgeschnitten zu werden.
+### Hinweis
+- Regeln und Computer-Stärken sind mit automatischen Tests geprüft (u. a. jede Würfelblock-Stufe erzielt im Schnitt klar mehr Punkte als die darunter, Schwer gewinnt Käsekästchen fast immer gegen Leicht). Die Bedienung ist auf PC-, iPad- und Handy-Größe im Browser getestet, nicht auf einem echten iPad; das Ziehen von Karten wurde nur mit der Maus im Browser geprüft, Online-Partien nicht mit zwei Geräten.
+
 ## 3.83.0 – 2026-12-11
 ### Neu
 - **Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online.
