@@ -10,6 +10,7 @@ import { onSoundChange, setSoundOn, sfx, soundOn } from "./fx";
 import { useStored } from "./shared";
 import "../apps.css";
 import "./minigames.css";
+import "./newgames.css";
 
 const TicTacToe = lazy(() => import("./TicTacToe"));
 const FlagQuiz = lazy(() => import("./FlagQuiz"));
@@ -34,10 +35,22 @@ const Blackjack = lazy(() => import("./Blackjack"));
 const DotsBoxes = lazy(() => import("./DotsBoxes"));
 const DiceBlock = lazy(() => import("./DiceBlock"));
 const WordGuess = lazy(() => import("./WordGuess"));
+const Geography = lazy(() => import("./Geography"));
+const Blockfall = lazy(() => import("./Blockfall"));
+const Wortle = lazy(() => import("./Wortle"));
+const Gomoku = lazy(() => import("./Gomoku"));
+const Invaders = lazy(() => import("./Invaders"));
+const Flutter = lazy(() => import("./Flutter"));
+const Simon = lazy(() => import("./Quick").then((m) => ({ default: m.Simon })));
+const LightsOut = lazy(() => import("./Quick").then((m) => ({ default: m.LightsOut })));
+const SlidePuzzle = lazy(() => import("./Quick").then((m) => ({ default: m.SlidePuzzle })));
+const Typing = lazy(() => import("./Quick").then((m) => ({ default: m.Typing })));
+const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction })));
 
 const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
-  chess: Chess, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack };
+  chess: Chess, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
+  geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {

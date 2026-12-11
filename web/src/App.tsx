@@ -224,6 +224,17 @@ function Gate() {
           <Route path="/kaesekaestchen" element={<Minigames game="dots" />} />
           <Route path="/wuerfelblock" element={<Minigames game="dice" />} />
           <Route path="/wortraten" element={<Minigames game="words" />} />
+          <Route path="/geografie" element={<Minigames game="geo" />} />
+          <Route path="/blockfall" element={<Minigames game="blocks" />} />
+          <Route path="/woertle" element={<Minigames game="wortle" />} />
+          <Route path="/fuenf-in-reihe" element={<Minigames game="gomoku" />} />
+          <Route path="/sternenwaechter" element={<Minigames game="invaders" />} />
+          <Route path="/flatterflug" element={<Minigames game="flutter" />} />
+          <Route path="/merkmuster" element={<Minigames game="simon" />} />
+          <Route path="/lichter-aus" element={<Minigames game="lights" />} />
+          <Route path="/schiebepuzzle" element={<Minigames game="slide" />} />
+          <Route path="/tippen" element={<Minigames game="typing" />} />
+          <Route path="/reaktion" element={<Minigames game="reaction" />} />
           <Route path="/schiffe" element={<Minigames game="ships" />} />
           <Route path="/sudoku" element={<Minigames game="sudoku" />} />
           <Route path="/kopfrechnen" element={<Minigames game="math" />} />
