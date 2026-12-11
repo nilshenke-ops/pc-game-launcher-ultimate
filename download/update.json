@@ -1,30 +1,29 @@
 {
-  "version": "3.87.0",
+  "version": "3.88.0",
   "date": "2026-12-11",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion.exe",
-  "size": 100184902,
-  "sha256": "969df016b6abf493e69776b245c749de313b655b590c0a2c82cfc02305a6029b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion.exe",
+  "size": 105890318,
+  "sha256": "1d2d3cc0db84f58358e196fae81b1b46dcf80f248ffe21e12d438fc80e95b9ed",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.87.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion-3.87.0-win-x64.zip",
-    "size": 94445474,
-    "sha256": "b35c2657de05a62df80a753529a33407083bad3287fb28ffbad5cf9828827f04"
+    "fileName": "PCGameLauncherCompanion-3.88.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion-3.88.0-win-x64.zip",
+    "size": 100151207,
+    "sha256": "f7243c332aa8e8ff6dbaa52b51cb69897d1b2703e22d2888ca27ec2f3649a080"
   },
-  "notes": "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät. · **Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess. · **Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
+  "notes": "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess. · **Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess. · **Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke.",
   "changes": {
     "neu": [
-      "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.",
-      "**Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess.",
-      "**Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
-      "**Vollbild für alle Minispiele:** Knopf „Vollbild“ auf jeder Spielfläche."
+      "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess.",
+      "**Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess.",
+      "**Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke."
     ],
     "verbessert": [
-      "**Schach im Lichess-Stil:** Reiter Spielen / Lichess / Analyse / Aufgabe, Spielerleisten über und unter dem Brett, Zugtabelle in zwei Spalten, Einstellungen neben dem Brett; im Vollbild wird das Brett größer.",
-      "**Alle Minispiele:** neue Spielfläche mit Symbol und Farbe des Spiels, Ton- und Vollbild-Knopf."
+      "**Lichess-Anmeldung im kleinen Fenster:** Die Seite bleibt offen, das Fenster schließt sich nach der Anmeldung; die Anmeldung bleibt etwa ein Jahr gespeichert.",
+      "**Schach bleibt auf der Seite:** Die Links nach Lichess und Chess.com (Spielen, Analysebrett, Upload, „Auf Lichess öffnen“) sind entfernt."
     ],
     "behoben": []
   },
-  "signature": "0f2qNrkvHPOOZv0uQCtWZrCcjyNqKDftu6cG9Q+dSlPP1zOkJwOoMwyMzUlqq/Kr5gYSz+zYEIeGlhLwT1Jmdw=="
+  "signature": "1j9utCegVSSelLyhY4WuDLnkBhkm9K1elDuzL1zztVts7DrGwYOee71xwntezKBSuoDuZO0d+UdHtkXjll25Pw=="
 }

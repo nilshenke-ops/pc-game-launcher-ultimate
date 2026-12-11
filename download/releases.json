@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.88.0",
+    "date": "2026-12-11",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion.exe",
+    "size": 105890318,
+    "sha256": "1d2d3cc0db84f58358e196fae81b1b46dcf80f248ffe21e12d438fc80e95b9ed",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.88.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion-3.88.0-win-x64.zip",
+      "size": 100151207,
+      "sha256": "f7243c332aa8e8ff6dbaa52b51cb69897d1b2703e22d2888ca27ec2f3649a080"
+    },
+    "notes": "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess. · **Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess. · **Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke.",
+    "changes": {
+      "neu": [
+        "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess.",
+        "**Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess.",
+        "**Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke."
+      ],
+      "verbessert": [
+        "**Lichess-Anmeldung im kleinen Fenster:** Die Seite bleibt offen, das Fenster schließt sich nach der Anmeldung; die Anmeldung bleibt etwa ein Jahr gespeichert.",
+        "**Schach bleibt auf der Seite:** Die Links nach Lichess und Chess.com (Spielen, Analysebrett, Upload, „Auf Lichess öffnen“) sind entfernt."
+      ],
+      "behoben": []
+    },
+    "signature": "1j9utCegVSSelLyhY4WuDLnkBhkm9K1elDuzL1zztVts7DrGwYOee71xwntezKBSuoDuZO0d+UdHtkXjll25Pw=="
+  },
+  {
     "version": "3.87.0",
     "date": "2026-12-11",
     "channel": "stable",
@@ -1356,30 +1385,5 @@
       "behoben": []
     },
     "signature": "SAJ2L35GRnEmEXGdn6a8d7WoRVxG2R2Kuep9tmdXWJeYeSU/lt3EvK8jhNNfPQqPPe+AKHF+WAFujNf4ZVuvcw=="
-  },
-  {
-    "version": "3.49.0",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.49.0/PCGameLauncherCompanion.exe",
-    "size": 95115933,
-    "sha256": "1043f691a8fa1fd6397a82299b397368a413f97f0c345790c59929bc083aef93",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.49.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.49.0/PCGameLauncherCompanion-3.49.0-win-x64.zip",
-      "size": 89389646,
-      "sha256": "19a0ce788c8beef771269570eeb7b281c67c5ab8a62e880937525f54f5a8c493"
-    },
-    "notes": "**Soundboard ohne PC:** Solange das Handy/iPad mit dem PC verbunden ist, speichert es alle Sounds im Hintergrund auf dem Gerät (nur was neu oder geändert ist, höchstens 12 MB je Datei und 120 MB insgesamt). Ist der PC nicht verbunden, spielen die Kacheln den Sound auf dem Gerät selbst ab – mit der eingestellten Lautstärke, Wiederholung und „Alle stoppen“. Ein Hinweis zeigt, wie viele Sounds schon auf dem Gerät sind; noch nicht gespeicherte sagen, was zu tun ist · Begleiter: neue Schnittstelle `sounds.fetch` (Sound-Datei in kleinen Stücken lesen) – nötig fürs Speichern auf dem Gerät; der Windows-Begleiter muss dafür aktualisiert sein",
-    "changes": {
-      "neu": [
-        "**Soundboard ohne PC:** Solange das Handy/iPad mit dem PC verbunden ist, speichert es alle Sounds im Hintergrund auf dem Gerät (nur was neu oder geändert ist, höchstens 12 MB je Datei und 120 MB insgesamt). Ist der PC nicht verbunden, spielen die Kacheln den Sound auf dem Gerät selbst ab – mit der eingestellten Lautstärke, Wiederholung und „Alle stoppen“. Ein Hinweis zeigt, wie viele Sounds schon auf dem Gerät sind; noch nicht gespeicherte sagen, was zu tun ist",
-        "Begleiter: neue Schnittstelle `sounds.fetch` (Sound-Datei in kleinen Stücken lesen) – nötig fürs Speichern auf dem Gerät; der Windows-Begleiter muss dafür aktualisiert sein"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "tpELAkK1RAe8lMEmk8KDFPc6qfcUiEbzuZjZq7/mcJG3bnXIh3kYyHlMd3mwRVda2xg+PAz42x22ke/bj8TJxA=="
   }
 ]
