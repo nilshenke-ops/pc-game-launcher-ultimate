@@ -1,29 +1,30 @@
 {
-  "version": "3.86.0",
+  "version": "3.87.0",
   "date": "2026-12-11",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion.exe",
-  "size": 100158041,
-  "sha256": "2953a837f859f1985c8b0fb4b6daaa99fcfcb7c309fac2f33ccc584c2f442a94",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion.exe",
+  "size": 100184902,
+  "sha256": "969df016b6abf493e69776b245c749de313b655b590c0a2c82cfc02305a6029b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.86.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion-3.86.0-win-x64.zip",
-    "size": 94418347,
-    "sha256": "3d8251cbb562466ae678e0babe0cded9526e403626855daf4924d0745bad2c69"
+    "fileName": "PCGameLauncherCompanion-3.87.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion-3.87.0-win-x64.zip",
+    "size": 94445474,
+    "sha256": "b35c2657de05a62df80a753529a33407083bad3287fb28ffbad5cf9828827f04"
   },
-  "notes": "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand. · **Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert. · **Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
+  "notes": "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät. · **Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess. · **Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
   "changes": {
     "neu": [
-      "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.",
-      "**Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert."
+      "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.",
+      "**Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess.",
+      "**Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
+      "**Vollbild für alle Minispiele:** Knopf „Vollbild“ auf jeder Spielfläche."
     ],
     "verbessert": [
-      "**Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
-      "**Schiffe versenken:** Jeder Schuss ist eine fallende Bombe mit Explosion oder Wasserfontäne, getroffene Felder brennen – alles mit Blender gerendert.",
-      "**Air-Hockey:** „Großer Tisch“ über den ganzen Bildschirm, im Querformat quer (links gegen rechts) für zwei Leute am iPad; Spiel bis 5, 7 oder 10 Tore, Torpause mit „TOR!“, schnellere Schläger, Puck-Spur und Funken."
+      "**Schach im Lichess-Stil:** Reiter Spielen / Lichess / Analyse / Aufgabe, Spielerleisten über und unter dem Brett, Zugtabelle in zwei Spalten, Einstellungen neben dem Brett; im Vollbild wird das Brett größer.",
+      "**Alle Minispiele:** neue Spielfläche mit Symbol und Farbe des Spiels, Ton- und Vollbild-Knopf."
     ],
     "behoben": []
   },
-  "signature": "cRKVyVezvCEH4SmgfG4hwJvEAdxw17Syf+VqyCRZb1hUS/SSVyeZVSMh+qXMyrLHDqqduPz1kAS8mrRxyZhKKA=="
+  "signature": "0f2qNrkvHPOOZv0uQCtWZrCcjyNqKDftu6cG9Q+dSlPP1zOkJwOoMwyMzUlqq/Kr5gYSz+zYEIeGlhLwT1Jmdw=="
 }

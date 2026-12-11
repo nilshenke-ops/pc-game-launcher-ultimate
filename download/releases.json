@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.87.0",
+    "date": "2026-12-11",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion.exe",
+    "size": 100184902,
+    "sha256": "969df016b6abf493e69776b245c749de313b655b590c0a2c82cfc02305a6029b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.87.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion-3.87.0-win-x64.zip",
+      "size": 94445474,
+      "sha256": "b35c2657de05a62df80a753529a33407083bad3287fb28ffbad5cf9828827f04"
+    },
+    "notes": "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät. · **Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess. · **Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
+    "changes": {
+      "neu": [
+        "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.",
+        "**Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess.",
+        "**Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
+        "**Vollbild für alle Minispiele:** Knopf „Vollbild“ auf jeder Spielfläche."
+      ],
+      "verbessert": [
+        "**Schach im Lichess-Stil:** Reiter Spielen / Lichess / Analyse / Aufgabe, Spielerleisten über und unter dem Brett, Zugtabelle in zwei Spalten, Einstellungen neben dem Brett; im Vollbild wird das Brett größer.",
+        "**Alle Minispiele:** neue Spielfläche mit Symbol und Farbe des Spiels, Ton- und Vollbild-Knopf."
+      ],
+      "behoben": []
+    },
+    "signature": "0f2qNrkvHPOOZv0uQCtWZrCcjyNqKDftu6cG9Q+dSlPP1zOkJwOoMwyMzUlqq/Kr5gYSz+zYEIeGlhLwT1Jmdw=="
+  },
+  {
     "version": "3.86.0",
     "date": "2026-12-11",
     "channel": "stable",
@@ -1351,31 +1381,5 @@
       "behoben": []
     },
     "signature": "tpELAkK1RAe8lMEmk8KDFPc6qfcUiEbzuZjZq7/mcJG3bnXIh3kYyHlMd3mwRVda2xg+PAz42x22ke/bj8TJxA=="
-  },
-  {
-    "version": "3.48.2",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.48.2/PCGameLauncherCompanion.exe",
-    "size": 95113629,
-    "sha256": "4ead1ef1a154fcebaded14d746979074e95694da52182e5bc74cdb832b72683d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.48.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.48.2/PCGameLauncherCompanion-3.48.2-win-x64.zip",
-      "size": 89387668,
-      "sha256": "93efe11970f57d5b0be438ae4b715349950532aa71c354b98080f319c53eb30f"
-    },
-    "notes": "Handy: Insel öffnet flüssiger – kein Weichzeichner-Filter, kein Aufleuchten und leichteres Glas, nur noch die Bewegung selbst",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Handy: Insel öffnet flüssiger – kein Weichzeichner-Filter, kein Aufleuchten und leichteres Glas, nur noch die Bewegung selbst"
-      ],
-      "behoben": [
-        "**Animationen verschwinden nach der Anmeldung:** „Animationen reduzieren“ und „Leichte Darstellung“ kamen mit dem Design aus der Cloud oder vom PC auf jedes Gerät und schalteten dort die Bewegung ab. Diese beiden Schalter gehören jetzt dem Gerät und werden von keinem Konto mehr überschrieben"
-      ]
-    },
-    "signature": "ZqFgOt8WhrHnzrs6WnXuxgkTohQDRciyKzyxPtyMy0daVYgL0zCwz3LTTW5i+WhAw6PRgMu8jRFMAe018fkE4g=="
   }
 ]
