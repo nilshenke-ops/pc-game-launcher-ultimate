@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.86.0 – 2026-12-11
+### Neu
+- **Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.
+- **Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert.
+### Verbessert
+- **Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).
+- **Schiffe versenken:** Jeder Schuss ist eine fallende Bombe mit Explosion oder Wasserfontäne, getroffene Felder brennen – alles mit Blender gerendert.
+- **Air-Hockey:** „Großer Tisch“ über den ganzen Bildschirm, im Querformat quer (links gegen rechts) für zwei Leute am iPad; Spiel bis 5, 7 oder 10 Tore, Torpause mit „TOR!“, schnellere Schläger, Puck-Spur und Funken.
+### Hinweis
+- Poker und Blackjack laufen nur mit Spielgeld, es gibt keine Einsätze mit echtem Geld. Chess.com wird nur verlinkt: Chess.com bietet keine offizielle Schnittstelle, um in einer fremden App zu spielen. Die Schachfiguren stammen von Colin M.L. Burnett (BSD-Lizenz, siehe `web/public/minigames/chess/LICENSE.txt`).
+- Regeln und Computer sind mit automatischen Tests geprüft (u. a. Handwertung, Nebentöpfe, Schwer schlägt Leicht im Poker, Blackjack-Auszahlungen). Die Bedienung ist im Browser auf PC-, iPad- und Handy-Größe getestet, nicht auf einem echten iPad; das Ziehen von Schachfiguren nur mit der Maus.
+
 ## 3.85.0 – 2026-12-11
 ### Neu
 - **„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet).

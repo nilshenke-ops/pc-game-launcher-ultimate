@@ -1,10 +1,11 @@
 // Schach (3.83): against the computer (it thinks in a Web Worker), two players on one device or online.
 // Tap a piece, then a highlighted square. Pieces are rendered with Blender (scripts/blender/build_chess.py).
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Bot, Flag, FlipVertical2, Globe2, RotateCcw, Undo2, Users } from "lucide-react";
+import { Bot, ExternalLink, Flag, FlipVertical2, Globe2, RotateCcw, Undo2, Users } from "lucide-react";
+import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { chAi, chCaptured, chInCheck, chMoves, chNew, chPlay, chResign, chValid, sqName, type ChMove, type Chess as ChessState, type Promo, type Side } from "../../lib/minigames3";
+import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, sqName, type ChMove, type Chess as ChessState, type Promo, type Side } from "../../lib/minigames3";
 import type { Lvl } from "../../lib/minigames2";
 import { useRoom } from "../../lib/play-online";
 import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
@@ -13,7 +14,7 @@ import { sfx } from "./fx";
 type Opp = "local" | "cpu" | "online";
 type Msg = { a: "state"; s: ChessState };
 const BASE = location.href.split("#")[0];
-const pieceUrl = (p: string) => new URL(`minigames/chess/${p === p.toUpperCase() ? "w" : "b"}${p.toLowerCase()}.png`, BASE).href;
+const pieceUrl = (p: string) => new URL(`minigames/chess/${p === p.toUpperCase() ? "w" : "b"}${p.toLowerCase()}.svg`, BASE).href;
 const VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const NAMES: Record<string, string> = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame (Figur)", k: "König" };
 const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", repetition: "Dreimal dieselbe Stellung", fifty: "50 Züge ohne Schlagen oder Bauernzug", material: "Zu wenig Material zum Mattsetzen", resign: "Aufgegeben" };
@@ -57,7 +58,42 @@ export default function Chess() {
   const targets = sel === null ? [] : legal.filter((m) => m.from === sel);
 
   const play = (m: ChMove) => { const n = chPlay(s, m); commit(n); if (online) share(n); };
+  // Drag & drop like on lichess: press a piece, pull it onto a square, let go. A dropped move is not animated again.
+  const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number; on: boolean } | null>(null);
+  const dropped = useRef<number>(-1);
+  const picked = useRef(-1); // selected on pointer down – the click that follows must not unselect it again
+  const dragEnd = useRef(0);
+  const squareAt = (x: number, y: number) => {
+    const el = document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.sq !== undefined) as HTMLElement | undefined;
+    return el ? Number(el.dataset.sq) : -1;
+  };
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
+    if (promo || e.button > 0 || !legal.some((m) => m.from === i)) return;
+    const size = e.currentTarget.getBoundingClientRect().width, x0 = e.clientX, y0 = e.clientY;
+    picked.current = -1;
+    if (sel !== i) { setSel(i); sfx("tap"); picked.current = i; }
+    let on = false;
+    const move = (ev: PointerEvent) => {
+      if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      on = true; setDrag({ from: i, x: ev.clientX, y: ev.clientY, size, on });
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      setDrag(null);
+      if (!on) return; // a plain tap: the click handler takes over
+      dragEnd.current = performance.now();
+      const to = ev.type === "pointerup" ? squareAt(ev.clientX, ev.clientY) : -1;
+      const ms = legal.filter((m) => m.from === i && m.to === to);
+      if (ms.length > 1) { setPromo(ms); return; }
+      if (ms.length === 1) { dropped.current = s.san.length + 1; play(ms[0]); return; }
+      if (to !== i) setSel(null);
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  };
   const tap = (i: number) => {
+    if (performance.now() - dragEnd.current < 350) return;
+    if (picked.current === i) { picked.current = -1; return; }
+    picked.current = -1;
     if (promo) return;
     if (sel !== null) {
       const ms = targets.filter((m) => m.to === i);
@@ -142,7 +178,7 @@ export default function Chess() {
         {opp === "cpu" && <Seg label={t("Stärke")} value={level} onChange={setLevel} small options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />}
         {opp === "cpu" && <Seg label={t("Deine Farbe")} value={color} onChange={pickColor} small options={[{ id: "w", label: t("Weiß") }, { id: "b", label: t("Schwarz") }]} />}
       </div>
-      <p className="mg-rule">{t("Tippe eine Figur an und dann ein markiertes Feld. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}</p>
+      <p className="mg-rule">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}</p>
       {opp === "online" && <OnlinePanel path="/schach" room={room} join={join} leave={leave} />}
       <div className="mg-play ch-play">
         <div className="mg-side">
@@ -164,15 +200,15 @@ export default function Chess() {
               const i = flip ? 63 - k : k, p = s.b[i], r = i >> 3, c = i & 7;
               const tg = targets.find((m) => m.to === i);
               const last = s.last && (s.last.from === i || s.last.to === i);
-              const moved = s.last?.to === i;
+              const moved = s.last?.to === i && dropped.current !== s.san.length;
               const style = moved ? { "--dx": ((s.last!.from & 7) - c) * (flip ? -1 : 1), "--dy": ((s.last!.from >> 3) - r) * (flip ? -1 : 1) } as CSSProperties : undefined;
               const canPick = myTurn && legal.some((m) => m.from === i);
               return (
                 <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
-                  onClick={() => tap(i)} aria-label={`${sqName(i)}${p !== "." ? `: ${t(sideOf(p) === "w" ? "Weiß" : "Schwarz")} ${t(NAMES[p.toLowerCase()])}` : ""}`}>
+                  data-sq={i} onPointerDown={(e) => startDrag(e, i)} onClick={() => tap(i)} aria-label={`${sqName(i)}${p !== "." ? `: ${t(sideOf(p) === "w" ? "Weiß" : "Schwarz")} ${t(NAMES[p.toLowerCase()])}` : ""}`}>
                   {k % 8 === 0 && <small className="ch-rank">{8 - r}</small>}
                   {k >= 56 && <small className="ch-file">{"abcdefgh"[c]}</small>}
-                  {p !== "." && <img key={moved ? `m${s.san.length}` : "p"} className={`ch-piece ${moved ? "moved" : ""}`} style={style} src={pieceUrl(p)} alt="" draggable={false} />}
+                  {p !== "." && <img key={moved ? `m${s.san.length}` : "p"} className={`ch-piece ${moved ? "moved" : ""} ${drag?.on && drag.from === i ? "ghost" : ""}`} style={style} src={pieceUrl(p)} alt="" draggable={false} />}
                 </button>
               );
             })}
@@ -184,10 +220,17 @@ export default function Chess() {
               </div>
             )}
           </div>
+          {drag?.on && createPortal(<img className="ch-drag" src={pieceUrl(s.b[drag.from])} alt="" style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }} />, document.body)}
           {s.over ? (
             <Result kind={kind} title={title} text={t(WHY[s.over.why])}
               action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={restart}>{t("Neues Spiel")}</Button>} />
           ) : <div className="mg-status">{check && <b className="ch-check">{t("Schach!")}</b>}{status}</div>}
+          <div className="ch-links">
+            <a className="btn sm" href={`https://lichess.org/analysis/standard/${chFen(s).replace(/ /g, "_")}`} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Stellung auf Lichess analysieren")}</a>
+            <a className="btn sm" href="https://lichess.org/" target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Auf Lichess spielen")}</a>
+            <a className="btn sm" href="https://www.chess.com/play/online" target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Auf Chess.com spielen")}</a>
+          </div>
+          <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
         </div>
       </div>
     </div>

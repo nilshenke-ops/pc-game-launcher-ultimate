@@ -1,7 +1,7 @@
 // The mini games (3.79, six more in 3.80): own page, menu entry and colour each. Shared by the pages, the overview and the menu.
-import { Balloon, Bomb, BrickWall, Calculator, ChessKnight, CircleDot, Crown, Dice5, Disc, Flag, Grid2x2, Grid2x2Check, Grid3x3, Hand, Hash, LayoutGrid, Ship, Spade, Spline, SquareSquare, Target, type LucideIcon } from "lucide-react";
+import { Balloon, Bomb, Club, Coins, BrickWall, Calculator, ChessKnight, CircleDot, Crown, Dice5, Disc, Flag, Grid2x2, Grid2x2Check, Grid3x3, Hand, Hash, LayoutGrid, Ship, Spade, Spline, SquareSquare, Target, type LucideIcon } from "lucide-react";
 
-export type GameId = "ttt" | "flags" | "c4" | "pairs" | "snake" | "tiles" | "mines" | "rps" | "reversi" | "ships" | "sudoku" | "math" | "hockey" | "bricks" | "chess" | "dame" | "muehle" | "solitaire" | "dots" | "dice" | "words";
+export type GameId = "ttt" | "flags" | "c4" | "pairs" | "snake" | "tiles" | "mines" | "rps" | "reversi" | "ships" | "sudoku" | "math" | "hockey" | "bricks" | "chess" | "dame" | "muehle" | "solitaire" | "dots" | "dice" | "words" | "poker" | "blackjack";
 /** Filter groups on the overview: duo = two people on one device, solo = alone, think = puzzles and strategy. */
 export type GameKind = "online" | "duo" | "solo" | "think" | "arcade";
 export const GAMES: Record<GameId, { label: string; text: string; icon: LucideIcon; path: string; color: string; online?: boolean; tags: string; kinds: GameKind[] }> = {
@@ -13,9 +13,11 @@ export const GAMES: Record<GameId, { label: string; text: string; icon: LucideIc
   tiles: { label: "2048", text: "Kacheln schieben und verdoppeln, bis 2048 erscheint.", icon: Grid2x2, path: "/kacheln", color: "#fbbf24", tags: "Puzzle", kinds: ["solo", "think"] },
   mines: { label: "Minesweeper", text: "Felder aufdecken, Minen markieren – drei Schwierigkeiten.", icon: Bomb, path: "/minen", color: "#fb923c", tags: "Puzzle", kinds: ["solo", "think"] },
   rps: { label: "Schere, Stein, Papier", text: "Gegen den Computer oder online – auch mit Echse und Spock.", icon: Hand, path: "/schnick-schnack", color: "#f472b6", online: true, tags: "KI · Online", kinds: ["solo", "online"] },
-  chess: { label: "Schach", text: "Alle Regeln, Figuren aus Blender und ein Computer in drei Stärken – oder zu zweit und online.", icon: ChessKnight, path: "/schach", color: "#d4a373", online: true, tags: "2 Spieler · KI · Online", kinds: ["duo", "solo", "think", "online"] },
+  chess: { label: "Schach", text: "Alle Regeln, Figuren und Brett wie auf Lichess, ein Computer in drei Stärken – oder zu zweit und online.", icon: ChessKnight, path: "/schach", color: "#d4a373", online: true, tags: "2 Spieler · KI · Online", kinds: ["duo", "solo", "think", "online"] },
   dame: { label: "Dame", text: "Schlagzwang, Mehrfachsprünge und fliegende Damen – gegen den Computer, zu zweit oder online.", icon: Crown, path: "/dame", color: "#e11d48", online: true, tags: "2 Spieler · KI · Online", kinds: ["duo", "solo", "think", "online"] },
   muehle: { label: "Mühle", text: "Neun Steine setzen, ziehen, springen – Mühlen schließen und Steine nehmen.", icon: SquareSquare, path: "/muehle", color: "#c2410c", online: true, tags: "2 Spieler · KI · Online", kinds: ["duo", "solo", "think", "online"] },
+  poker: { label: "Poker", text: "Texas Hold'em mit Spielgeld gegen bis zu 5 Computer – oder reihum an einem Gerät.", icon: Club, path: "/poker", color: "#059669", tags: "Karten · Computer · Zu zweit", kinds: ["duo", "solo", "think"] },
+  blackjack: { label: "Blackjack", text: "Gegen den Geber auf 21 – Verdoppeln, Teilen, Versicherung und auf Wunsch ein Tipp für jeden Zug.", icon: Coins, path: "/blackjack", color: "#b45309", tags: "Karten · Allein", kinds: ["solo", "think"] },
   solitaire: { label: "Solitär", text: "Klondike mit einer oder drei Karten – antippen oder ziehen, Zurück und automatisch ablegen.", icon: Spade, path: "/solitaer", color: "#16a34a", tags: "Karten · Allein", kinds: ["solo", "think"] },
   dots: { label: "Käsekästchen", text: "Linien ziehen, Kästchen schließen – gegen den Computer, zu zweit oder online.", icon: Grid2x2Check, path: "/kaesekaestchen", color: "#0ea5e9", online: true, tags: "2 Spieler · KI · Online", kinds: ["duo", "solo", "think", "online"] },
   dice: { label: "Würfelblock", text: "Fünf Würfel, drei Würfe, dreizehn Felder – allein, gegen den Computer, mit bis zu vier Leuten oder online.", icon: Dice5, path: "/wuerfelblock", color: "#f59e0b", online: true, tags: "1–4 Spieler · KI · Online", kinds: ["duo", "solo", "online"] },
@@ -27,4 +29,4 @@ export const GAMES: Record<GameId, { label: string; text: string; icon: LucideIc
   hockey: { label: "Air-Hockey", text: "Schnelles Tischspiel – gegen den Computer oder zu zweit an einem Gerät.", icon: Target, path: "/air-hockey", color: "#22d3ee", tags: "Arcade · 2 Spieler", kinds: ["duo", "solo", "arcade"] },
   bricks: { label: "Ziegelbrecher", text: "Ball abprallen lassen, alle Ziegel abräumen – Level für Level.", icon: BrickWall, path: "/ziegel", color: "#fb7185", tags: "Arcade", kinds: ["solo", "arcade"] },
 };
-export const GAME_ORDER: GameId[] = ["chess", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "solitaire", "words", "ships", "flags", "hockey", "bricks", "snake", "tiles", "sudoku", "mines", "math", "pairs", "rps"];
+export const GAME_ORDER: GameId[] = ["chess", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "poker", "blackjack", "solitaire", "words", "ships", "flags", "hockey", "bricks", "snake", "tiles", "sudoku", "mines", "math", "pairs", "rps"];

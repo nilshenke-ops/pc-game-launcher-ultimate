@@ -29,13 +29,15 @@ const Chess = lazy(() => import("./Chess"));
 const Checkers = lazy(() => import("./Checkers"));
 const Muehle = lazy(() => import("./Muehle"));
 const Solitaire = lazy(() => import("./Solitaire"));
+const Poker = lazy(() => import("./Poker"));
+const Blackjack = lazy(() => import("./Blackjack"));
 const DotsBoxes = lazy(() => import("./DotsBoxes"));
 const DiceBlock = lazy(() => import("./DiceBlock"));
 const WordGuess = lazy(() => import("./WordGuess"));
 
 const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
-  chess: Chess, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess };
+  chess: Chess, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {

@@ -136,3 +136,13 @@ describe("Mühle", () => {
     expect(wins).toBeGreaterThanOrEqual(3);
   }, 120000);
 });
+
+describe("FEN", () => {
+  it("writes the start position and the position after 1. e4", async () => {
+    const { chFen, chNew, chPlay, sqIndex } = await import("./minigames3");
+    const s = chNew();
+    expect(chFen(s)).toBe("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    const n = chPlay(s, { from: sqIndex("e2"), to: sqIndex("e4") });
+    expect(chFen(n)).toMatch(/^rnbqkbnr\/pppppppp\/8\/8\/4P3\/8\/PPPP1PPP\/RNBQKBNR b KQkq (e3|-) 0 1$/);
+  });
+});

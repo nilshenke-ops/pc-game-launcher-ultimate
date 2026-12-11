@@ -154,6 +154,16 @@ export function chPlay(s: Chess, m: ChMove): Chess {
   else if (insufficient(r.b)) r.over = { winner: "draw", why: "material" };
   return r;
 }
+/** The position in FEN notation (for the analysis board on lichess.org). */
+export function chFen(s: Chess): string {
+  const rows: string[] = [];
+  for (let r = 0; r < 8; r++) {
+    let row = "", empty = 0;
+    for (let c = 0; c < 8; c++) { const p = s.b[r * 8 + c]; if (p === ".") empty++; else { if (empty) row += empty; empty = 0; row += p; } }
+    rows.push(row + (empty || ""));
+  }
+  return `${rows.join("/")} ${s.turn} ${s.castle || "-"} ${s.ep >= 0 ? sqName(s.ep) : "-"} ${s.half} ${s.full}`;
+}
 export const chResign = (s: Chess, who: Side): Chess => ({ ...s, over: { winner: other(who), why: "resign" } });
 /** Captured pieces (by the side that took them), from the material missing on the board. */
 export function chCaptured(s: Chess): { w: string[]; b: string[] } {

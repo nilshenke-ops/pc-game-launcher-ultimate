@@ -32,6 +32,9 @@ async function fleetHash(ships: Ship[], s: string) {
 // ------------------------------------------------------------ ship pictures
 type Kind = "carrier" | "battleship" | "cruiser" | "submarine" | "patrol";
 const KIND_NAME: Record<Kind, string> = { carrier: "Flugzeugträger", battleship: "Schlachtschiff", cruiser: "Kreuzer", submarine: "U-Boot", patrol: "Schnellboot" };
+const FX = (f: string) => new URL(`minigames/fx/${f}.png`, location.href.split("#")[0]).href;
+type Fx = { id: number; side: "enemy" | "own"; i: number; kind: "drop" | "boom" | "splash" };
+const DROP_MS = 480, BOOM_MS = 760;
 const sprite = (k: Kind, hor: boolean) => new URL(`minigames/ships/${k}-${hor ? "h" : "v"}.png`, location.href.split("#")[0]).href;
 /** Which picture a ship gets: by its length; of the two ships of three, the first is a cruiser, the second a submarine. */
 function kindsFor(ships: Ship[]): Kind[] {
@@ -81,6 +84,28 @@ export default function Battleship() {
   const [last, setLast] = useState<{ mine: number | null; theirs: number | null }>({ mine: null, theirs: null });
   const [shots, setShots] = useState(0);
   const [flash, setFlash] = useState<"" | "hit" | "sunk">("");
+  // bombs in flight and explosions/splashes being shown; while a bomb falls nobody can shoot
+  const [fx, setFx] = useState<Fx[]>([]);
+  const [busy, setBusy] = useState(false);
+  const fxId = useRef(0);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
+  const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
+  /** A bomb falls onto cell i, then it explodes (hit) or splashes (miss); `land` runs when it lands. */
+  const bombard = (side: Fx["side"], i: number, hit: boolean | null, land: () => void) => {
+    const id = ++fxId.current;
+    setBusy(true); setFx((f) => [...f, { id, side, i, kind: "drop" }]); sfx("tick");
+    later(DROP_MS, () => {
+      setFx((f) => f.filter((x) => x.id !== id));
+      if (hit !== null) showImpact(side, i, hit);
+      setBusy(false); land();
+    });
+  };
+  const showImpact = (side: Fx["side"], i: number, hit: boolean) => {
+    const id = ++fxId.current;
+    setFx((f) => [...f, { id, side, i, kind: hit ? "boom" : "splash" }]);
+    later(BOOM_MS, () => setFx((f) => f.filter((x) => x.id !== id)));
+  };
   // online
   const [mySalt, setMySalt] = useState("");
   const [theirHash, setTheirHash] = useState("");
@@ -97,6 +122,7 @@ export default function Battleship() {
     setHitOnMe(empty(false)); setKnow(empty<Know>(0)); setWinner(null); setLast({ mine: null, theirs: null }); setShots(0);
     setCpu({ ships: bsPlace(), shot: empty(false), know: empty<Know>(0) }); setMyTurn(true);
     setTheirHash(""); setTheirShips(null); setIAmReady(false); setWaiting(false); setFair(null); answers.current = []; setMySalt("");
+    timers.current.forEach((x) => window.clearTimeout(x)); timers.current = []; setFx([]); setBusy(false);
   };
   const finish = (w: "me" | "them") => { setWinner(w); setPhase("over"); setWins((x) => ({ ...x, [w]: x[w] + 1 })); };
   const boom = (hit: boolean, sunk: boolean) => {
@@ -110,17 +136,25 @@ export default function Battleship() {
     else if (d.a === "again") resetAll();
     else if (d.a === "shot" && Number.isInteger(d.i) && d.i >= 0 && d.i < N && st.current.phase === "play") {
       const { ships: sh, hitOnMe: hm } = st.current;
-      const r = bsShoot(sh, hm, d.i), next = [...hm]; next[d.i] = true; setHitOnMe(next); setLast((l) => ({ ...l, theirs: d.i }));
-      send({ a: "res", i: d.i, hit: r.hit, sunk: r.sunk, over: r.over });
-      boom(r.hit, !!r.sunk);
-      if (r.over) { finish("them"); send({ a: "reveal", ships: sh, salt: st.current.mySalt }); }
-      else if (!r.hit) setMyTurn(true);
+      const i = d.i, r = bsShoot(sh, hm, i);
+      send({ a: "res", i, hit: r.hit, sunk: r.sunk, over: r.over });
+      bombard("own", i, r.hit, () => {
+        setHitOnMe((h) => h.map((v, k) => v || k === i)); setLast((l) => ({ ...l, theirs: i }));
+        boom(r.hit, !!r.sunk);
+        if (r.over) { finish("them"); send({ a: "reveal", ships: st.current.ships, salt: st.current.mySalt }); }
+        else if (!r.hit) setMyTurn(true);
+      });
     } else if (d.a === "res" && Number.isInteger(d.i) && d.i >= 0 && d.i < N) {
       const sunk = Array.isArray(d.sunk) && d.sunk.length <= 5 && d.sunk.every((x) => Number.isInteger(x) && x >= 0 && x < N) ? d.sunk : null;
       answers.current.push({ i: d.i, hit: !!d.hit, sunk });
-      setWaiting(false); applyResult(d.i, !!d.hit, sunk);
-      if (d.over) { finish("me"); send({ a: "reveal", ships: st.current.ships, salt: st.current.mySalt }); }
-      else if (!d.hit) setMyTurn(false);
+      const i = d.i, hit = !!d.hit, over = !!d.over;
+      const land = () => {
+        setWaiting(false); showImpact("enemy", i, hit); applyResult(i, hit, sunk);
+        if (over) { finish("me"); send({ a: "reveal", ships: st.current.ships, salt: st.current.mySalt }); }
+        else if (!hit) setMyTurn(false);
+      };
+      const left = DROP_MS - (performance.now() - shotAt.current);
+      if (left > 0) later(left, land); else land();
     } else if (d.a === "reveal" && bsValid(d.ships) && typeof d.salt === "string") {
       setTheirShips(d.ships);
       void fleetHash(d.ships, d.salt).then((h) => {
@@ -154,25 +188,38 @@ export default function Battleship() {
     const s = salt(), h = await fleetHash(ships, s);
     setMySalt(s); myHashRef.current = h; setIAmReady(true); send({ a: "ready", h });
   };
+  const shotAt = useRef(0);
   const fire = (i: number) => {
-    if (phase !== "play" || !myTurn || know[i] !== 0 || waiting) return;
-    if (opp === "online") { if (!twoPlayers) return; setWaiting(true); send({ a: "shot", i }); return; }
+    if (phase !== "play" || !myTurn || know[i] !== 0 || waiting || busy) return;
+    if (opp === "online") {
+      if (!twoPlayers) return;
+      setWaiting(true); shotAt.current = performance.now(); send({ a: "shot", i });
+      // the bomb falls while the answer travels; the impact is shown when the answer is there
+      const id = ++fxId.current; setFx((f) => [...f, { id, side: "enemy", i, kind: "drop" }]); sfx("tick");
+      later(DROP_MS, () => setFx((f) => f.filter((x) => x.id !== id)));
+      return;
+    }
     const r = bsShoot(cpu.ships, cpu.shot, i);
     setCpu((c) => ({ ...c, shot: c.shot.map((v, k) => v || k === i) }));
-    applyResult(i, r.hit, r.sunk);
-    if (r.over) finish("me"); else if (!r.hit) setMyTurn(false);
+    bombard("enemy", i, r.hit, () => {
+      applyResult(i, r.hit, r.sunk);
+      if (r.over) finish("me"); else if (!r.hit) setMyTurn(false);
+    });
   };
   // the computer shoots (again after each hit)
   useEffect(() => {
     if (opp !== "cpu" || phase !== "play" || myTurn) return;
     const id = window.setTimeout(() => {
       const i = bsAi(cpu.know, level);
-      const r = bsShoot(ships, hitOnMe, i), hm = [...hitOnMe]; hm[i] = true; setHitOnMe(hm); setLast((l) => ({ ...l, theirs: i }));
+      const r = bsShoot(ships, hitOnMe, i), hm = [...hitOnMe]; hm[i] = true;
       const k = [...cpu.know]; k[i] = r.hit ? 2 : 1; if (r.sunk) { for (const x of r.sunk) k[x] = 3; for (const x of bsAround(r.sunk)) if (!k[x]) k[x] = 1; }
-      setCpu((c) => ({ ...c, know: k }));
-      boom(r.hit, !!r.sunk);
-      if (r.over) finish("them"); else if (!r.hit) setMyTurn(true);
-    }, 750);
+      bombard("own", i, r.hit, () => {
+        setHitOnMe(hm); setLast((l) => ({ ...l, theirs: i }));
+        setCpu((c) => ({ ...c, know: k }));
+        boom(r.hit, !!r.sunk);
+        if (r.over) finish("them"); else if (!r.hit) setMyTurn(true);
+      });
+    }, 650);
     return () => window.clearTimeout(id);
   }, [opp, phase, myTurn, cpu, hitOnMe]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -244,7 +291,7 @@ export default function Battleship() {
   const status = phase === "setup"
     ? (opp === "online" && !online ? t("Erst einen Raum erstellen oder beitreten") : opp === "online" && !twoPlayers ? t("Warte auf Mitspieler …") : iAmReady ? t("Warte, bis {n} bereit ist …").replace("{n}", theirName)
       : !allPlaced ? t("Zieh die Schiffe aus dem Hafen ins Meer.") : t("Zieh Schiffe an ihren Platz – antippen dreht sie."))
-    : phase === "play" ? (waiting ? t("Schuss unterwegs …") : myTurn ? t("Du bist dran – tippe ins gegnerische Meer") : opp === "cpu" ? t("Der Computer zielt …") : t("{n} zielt …").replace("{n}", theirName)) : "";
+    : phase === "play" ? (waiting || busy ? t("Schuss unterwegs …") : myTurn ? t("Du bist dran – tippe ins gegnerische Meer") : opp === "cpu" ? t("Der Computer zielt …") : t("{n} zielt …").replace("{n}", theirName)) : "";
 
   const labels = (
     <>
@@ -252,7 +299,16 @@ export default function Battleship() {
       <div className="bs-rows" aria-hidden>{Array.from({ length: BS }, (_, r) => <span key={r}>{r + 1}</span>)}</div>
     </>
   );
-  const marker = (hit: boolean, sunk: boolean) => (hit ? <i className={`bs-fire ${sunk ? "out" : ""}`}><i /><i /></i> : <i className="bs-splash"><i /></i>);
+  const marker = (hit: boolean, sunk: boolean) => (hit
+    ? <i className={`bs-fire ${sunk ? "out" : ""}`} style={sunk ? undefined : { backgroundImage: `url(${FX("fire")})` }}><i /><i /></i>
+    : <i className="bs-splash"><i /></i>);
+  const fxLayer = (side: Fx["side"]) => (
+    <div className="bs-fx" aria-hidden>
+      {fx.filter((f) => f.side === side).map((f) => (
+        <i key={f.id} className={`bs-fx-${f.kind}`} style={{ gridColumn: (f.i % BS) + 1, gridRow: Math.floor(f.i / BS) + 1, backgroundImage: `url(${FX(f.kind === "drop" ? "bomb" : f.kind === "boom" ? "explosion" : "splash")})` }} />
+      ))}
+    </div>
+  );
 
   return (
     <div className="stack">
@@ -268,7 +324,7 @@ export default function Battleship() {
           <header><Crosshair size={16} /><b>{theirName}</b><span>{t("{n} von 5 versenkt").replace("{n}", String(enemySunk.length))}</span></header>
           <div className="bs-board">
             {labels}
-            <div className={`bs-sea ${phase === "play" && myTurn && !waiting ? "aim" : ""}`}>
+            <div className={`bs-sea ${phase === "play" && myTurn && !waiting && !busy ? "aim" : ""}`}>
               <div className="bs-ships">
                 {enemyFleet
                   ? enemyFleet.map((s, k) => (isSunk(s) || phase === "over" ? <ShipPic key={k} ship={s} kind={kindsFor(enemyFleet)[k]} className={isSunk(s) ? "wreck" : "ghost"} /> : null))
@@ -276,12 +332,13 @@ export default function Battleship() {
               </div>
               <div className="bs-cells">
                 {know.map((k, i) => (
-                  <button key={i} type="button" className={`bs-cell k${k} ${last.mine === i ? "last" : ""}`} disabled={phase !== "play" || !myTurn || k !== 0 || waiting} onClick={() => fire(i)}
+                  <button key={i} type="button" className={`bs-cell k${k} ${last.mine === i ? "last" : ""}`} disabled={phase !== "play" || !myTurn || k !== 0 || waiting || busy} onClick={() => fire(i)}
                     aria-label={`${cellName(i)}${k === 1 ? ` – ${t("Wasser")}` : k >= 2 ? ` – ${t("Treffer")}` : ""}`}>
                     {k === 1 && marker(false, false)}{k >= 2 && marker(true, k === 3)}
                   </button>
                 ))}
               </div>
+              {fxLayer("enemy")}
             </div>
           </div>
         </section>
@@ -311,6 +368,7 @@ export default function Battleship() {
                   );
                 })}
               </div>
+              {fxLayer("own")}
             </div>
           </div>
           {phase === "setup" && (

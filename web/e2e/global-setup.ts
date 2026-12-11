@@ -62,7 +62,7 @@ export default async function setup() {
   const staticServer = spawn(process.execPath, ["-e", `
     const http = require("http"), fs = require("fs"), path = require("path");
     const root = ${JSON.stringify(join(ROOT, "web/dist-hosted"))};
-    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
     http.createServer((req, res) => {
       let f = path.join(root, decodeURIComponent(req.url.split("?")[0]));
       if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
