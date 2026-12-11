@@ -1,0 +1,120 @@
+// The chess board (3.87), shared by playing, analysis, Lichess games and the daily puzzle. Looks and behaves like
+// the Lichess board: tap a piece and a square, or drag it; the last move is green, moves slide, arrows show ideas.
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { t } from "../../../lib/i18n";
+import { chInCheck, chMoves, sqName, type ChMove, type Chess, type Promo, type Side } from "../../../lib/minigames3";
+import { sfx } from "../fx";
+import { portalRoot } from "../shared";
+
+const BASE = location.href.split("#")[0].split("?")[0];
+export const pieceUrl = (p: string) => new URL(`minigames/chess/${p === p.toUpperCase() ? "w" : "b"}${p.toLowerCase()}.svg`, BASE).href;
+export const PIECE_NAMES: Record<string, string> = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame (Figur)", k: "König" };
+const sideOf = (p: string): Side | null => (p === "." ? null : p === p.toUpperCase() ? "w" : "b");
+
+export interface Arrow { from: number; to: number; color?: "green" | "blue" | "red" }
+interface Props {
+  s: Chess; flip?: boolean;
+  /** The side the user may move for (`"both"` on one device); omit for a board you can only look at. */
+  moveFor?: Side | "both"; onMove?: (m: ChMove) => void;
+  arrows?: Arrow[];
+  /** A small badge on a square, e.g. "??" for a blunder. */
+  badge?: { sq: number; text: string; tone: "inaccuracy" | "mistake" | "blunder" | "good" } | null;
+  className?: string;
+}
+
+export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, className = "" }: Props) {
+  const [sel, setSel] = useState<number | null>(null);
+  const [promo, setPromo] = useState<ChMove[] | null>(null);
+  const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number } | null>(null);
+  const dropped = useRef(-1), picked = useRef(-1), dragEnd = useRef(0);
+  const canMove = !!moveFor && !s.over && (moveFor === "both" || moveFor === s.turn);
+  const legal = useMemo(() => (canMove ? chMoves(s) : []), [s, canMove]);
+  useEffect(() => { setSel(null); setPromo(null); }, [s]);
+  const targets = sel === null ? [] : legal.filter((m) => m.from === sel);
+  const play = (m: ChMove) => { setSel(null); setPromo(null); onMove?.(m); };
+
+  const squareAt = (x: number, y: number) => {
+    const el = document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.sq !== undefined) as HTMLElement | undefined;
+    return el ? Number(el.dataset.sq) : -1;
+  };
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
+    if (promo || e.button > 0 || !legal.some((m) => m.from === i)) return;
+    const size = e.currentTarget.getBoundingClientRect().width, x0 = e.clientX, y0 = e.clientY;
+    picked.current = -1;
+    if (sel !== i) { setSel(i); sfx("tap"); picked.current = i; }
+    let on = false;
+    const move = (ev: PointerEvent) => {
+      if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      on = true; setDrag({ from: i, x: ev.clientX, y: ev.clientY, size });
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      setDrag(null);
+      if (!on) return;
+      dragEnd.current = performance.now();
+      const to = ev.type === "pointerup" ? squareAt(ev.clientX, ev.clientY) : -1;
+      const ms = legal.filter((m) => m.from === i && m.to === to);
+      if (ms.length > 1) { setPromo(ms); return; }
+      if (ms.length === 1) { dropped.current = s.keys.length; play(ms[0]); return; }
+      if (to !== i) setSel(null);
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  };
+  const tap = (i: number) => {
+    if (performance.now() - dragEnd.current < 350) return;
+    if (picked.current === i) { picked.current = -1; return; }
+    picked.current = -1;
+    if (promo || !canMove) return;
+    if (sel !== null) {
+      const ms = targets.filter((m) => m.to === i);
+      if (ms.length > 1) { setPromo(ms); return; }
+      if (ms.length === 1) { play(ms[0]); return; }
+    }
+    if (sel !== i && legal.some((m) => m.from === i)) { setSel(i); sfx("tap"); } else setSel(null);
+  };
+
+  const check = !s.over ? chInCheck(s) : s.over.why === "mate";
+  const kingAt = s.b.indexOf(s.turn === "w" ? "K" : "k");
+  // board coordinates in units of one square, for arrows and badges
+  const at = (i: number) => { const r = i >> 3, c = i & 7; return flip ? { x: 7 - c + 0.5, y: 7 - r + 0.5 } : { x: c + 0.5, y: r + 0.5 }; };
+  const animate = !!s.last && s.keys.length !== dropped.current + 1; // a dragged piece is already there
+
+  return (
+    <div className={`ch-board ${flip ? "flip" : ""} ${className}`}>
+      {Array.from({ length: 64 }, (_, k) => {
+        const i = flip ? 63 - k : k, p = s.b[i], r = i >> 3, c = i & 7;
+        const tg = targets.find((m) => m.to === i);
+        const last = s.last && (s.last.from === i || s.last.to === i);
+        const moved = s.last?.to === i && animate;
+        const style = moved ? { "--dx": ((s.last!.from & 7) - c) * (flip ? -1 : 1), "--dy": ((s.last!.from >> 3) - r) * (flip ? -1 : 1) } as CSSProperties : undefined;
+        const canPick = canMove && legal.some((m) => m.from === i);
+        return (
+          <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
+            data-sq={i} onPointerDown={(e) => startDrag(e, i)} onClick={() => tap(i)} tabIndex={canMove ? 0 : -1}
+            aria-label={`${sqName(i)}${p !== "." ? `: ${t(sideOf(p) === "w" ? "Weiß" : "Schwarz")} ${t(PIECE_NAMES[p.toLowerCase()])}` : ""}`}>
+            {k % 8 === 0 && <small className="ch-rank">{8 - r}</small>}
+            {k >= 56 && <small className="ch-file">{"abcdefgh"[c]}</small>}
+            {p !== "." && <img key={moved ? `m${s.keys.length}` : "p"} className={`ch-piece ${moved ? "moved" : ""} ${drag && drag.from === i ? "ghost" : ""}`} style={style} src={pieceUrl(p)} alt="" draggable={false} />}
+          </button>
+        );
+      })}
+      {(arrows.length > 0 || badge) && (
+        <svg className="ch-arrows" viewBox="0 0 8 8" aria-hidden="true">
+          <defs>{(["green", "blue", "red"] as const).map((c) => <marker key={c} id={`ch-ah-${c}`} markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" className={`ch-ah ${c}`} /></marker>)}</defs>
+          {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.38;
+            return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} />; })}
+          {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
+        </svg>
+      )}
+      {promo && (
+        <div className="ch-promo" role="dialog" aria-label={t("Umwandeln in")}>
+          <b>{t("Umwandeln in")}</b>
+          <div>{(["q", "r", "b", "n"] as Promo[]).map((q) => { const m = promo.find((x) => x.promo === q); const pc = s.turn === "w" ? q.toUpperCase() : q; return m && <button key={q} type="button" onClick={() => play(m)} aria-label={t(PIECE_NAMES[q])}><img src={pieceUrl(pc)} alt="" draggable={false} /></button>; })}</div>
+          <button type="button" className="ch-promo-x" onClick={() => { setPromo(null); setSel(null); }}>{t("Abbrechen")}</button>
+        </div>
+      )}
+      {drag && createPortal(<img className="ch-drag" src={pieceUrl(s.b[drag.from])} alt="" style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }} />, portalRoot())}
+    </div>
+  );
+}

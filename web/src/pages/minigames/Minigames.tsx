@@ -1,8 +1,8 @@
 // Mini games (3.79): overview at /minispiele and one page per game. Each game is its own
 // component; this file gives them the shared page frame (title, accent colour, back link).
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, Wifi } from "lucide-react";
+import { ArrowLeft, Maximize2, Minimize2, Volume2, VolumeX, Wifi } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { PageHead } from "../../components/ui";
 import { GAMES, GAME_ORDER, type GameId, type GameKind } from "../../lib/games-meta";
@@ -70,14 +70,69 @@ function SoundToggle() {
   );
 }
 
+type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | void };
+const fsElement = () => document.fullscreenElement ?? (document as FsDoc).webkitFullscreenElement ?? null;
+
+/** Fullscreen for a game: the real Fullscreen API where the browser has it, otherwise (iPhone) the stage
+ *  covers the whole window. Overlays that are portalled to <body> use `portalRoot()` so they stay visible. */
+function useFullscreen() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const [fake, setFake] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(!!fsElement() && fsElement() === ref.current);
+    document.addEventListener("fullscreenchange", on); document.addEventListener("webkitfullscreenchange", on);
+    return () => { document.removeEventListener("fullscreenchange", on); document.removeEventListener("webkitfullscreenchange", on); };
+  }, []);
+  useEffect(() => {
+    if (!fake) return;
+    document.body.classList.add("mg-full-on");
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setFake(false); };
+    window.addEventListener("keydown", key);
+    return () => { document.body.classList.remove("mg-full-on"); window.removeEventListener("keydown", key); };
+  }, [fake]);
+  // leaving the page ends it
+  useEffect(() => () => { if (fsElement()) void (document.exitFullscreen?.() ?? (document as FsDoc).webkitExitFullscreen?.()); }, []);
+  const toggle = useCallback(async () => {
+    const el = ref.current as FsEl | null;
+    if (!el) return;
+    if (full) { await (document.exitFullscreen?.() ?? (document as FsDoc).webkitExitFullscreen?.()); return; }
+    if (fake) { setFake(false); return; }
+    try {
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      else throw new Error("no api");
+    } catch { setFake(true); }
+  }, [full, fake]);
+  return { ref, on: full || fake, toggle };
+}
+
 export default function Minigames({ game }: { game?: GameId }) {
   if (!game) return <Overview />;
+  return <GamePage key={game} game={game} />;
+}
+
+function GamePage({ game }: { game: GameId }) {
   const m = GAMES[game], View = VIEWS[game];
+  const fs = useFullscreen();
   return (
     <div className="stack app-page mg-page" style={{ "--app-c": m.color } as CSSProperties}>
-      <div className="mg-top"><Link to="/minispiele" className="mg-back"><ArrowLeft size={15} />{t("Alle Minispiele")}</Link><SoundToggle /></div>
+      <div className="mg-top"><Link to="/minispiele" className="mg-back"><ArrowLeft size={15} />{t("Alle Minispiele")}</Link></div>
       <PageHead eyebrow={t("Minispiele")} title={t(m.label)} text={t(m.text)} />
-      <Suspense fallback={<div className="app-skel">{t("Lädt …")}</div>}><View /></Suspense>
+      <div ref={fs.ref} className={`mg-stage ${fs.on ? "mg-full" : ""}`} style={{ "--app-c": m.color } as CSSProperties}>
+        <div className="mg-stage-bar">
+          <span className="mg-stage-ico" aria-hidden="true"><m.icon size={18} /></span>
+          <b className="mg-stage-title">{t(m.label)}</b>
+          <SoundToggle />
+          <button type="button" className="mg-fs" onClick={() => void fs.toggle()} aria-pressed={fs.on} title={fs.on ? t("Vollbild beenden") : t("Vollbild")}>
+            {fs.on ? <Minimize2 size={16} /> : <Maximize2 size={16} />}<span>{fs.on ? t("Vollbild beenden") : t("Vollbild")}</span>
+          </button>
+        </div>
+        <div className="mg-stage-body">
+          <Suspense fallback={<div className="app-skel">{t("Lädt …")}</div>}><View /></Suspense>
+        </div>
+      </div>
     </div>
   );
 }

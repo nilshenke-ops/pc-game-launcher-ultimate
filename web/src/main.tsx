@@ -55,6 +55,8 @@ const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boo
 if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startCloudSync(); startAccountToPc(); }
 startTapTracking();
 startLocalAiIfKeys();
-void languageReady().finally(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
+// Back from signing in on lichess.org (?code=…&state=…): finish that first, then the app opens on the chess page.
+const lichessBack = /[?&]state=/.test(location.search) ? import("./lib/lichess-play").then((m) => m.lichessFinishLogin()).catch(() => {}) : Promise.resolve();
+void Promise.all([languageReady(), lichessBack]).finally(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
 initTilt();
 watchPreloadErrors();

@@ -94,3 +94,6 @@ export function Result({ kind, title, text, action }: { kind: "win" | "lose" | "
   }, [kind]);
   return <div className={`mg-result ${kind}`} role="status"><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
 }
+
+/** Where overlays that are portalled out of the page go: the fullscreen game stage while one is open, else <body>. */
+export const portalRoot = (): HTMLElement => (document.fullscreenElement as HTMLElement | null) ?? ((document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement as HTMLElement | null) ?? document.body;

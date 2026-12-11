@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.87.0 – 2026-12-11
+### Neu
+- **Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.
+- **Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess.
+- **Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.
+- **Vollbild für alle Minispiele:** Knopf „Vollbild“ auf jeder Spielfläche.
+### Verbessert
+- **Schach im Lichess-Stil:** Reiter Spielen / Lichess / Analyse / Aufgabe, Spielerleisten über und unter dem Brett, Zugtabelle in zwei Spalten, Einstellungen neben dem Brett; im Vollbild wird das Brett größer.
+- **Alle Minispiele:** neue Spielfläche mit Symbol und Farbe des Spiels, Ton- und Vollbild-Knopf.
+### Hinweis
+- Auf Chess.com selbst lässt sich in Nexus nicht spielen: Chess.com hat keine Spiel-Schnittstelle und verbietet das Einbetten. Chess.com-Partien werden nur gelesen (offizielle öffentliche Daten, ohne Passwort).
+- „Für Stockfish-Analyse zu Lichess“ macht die Partie auf Lichess öffentlich. Die Lichess-Anmeldung bleibt nur in diesem Browser und wird nicht synchronisiert. Während einer Lichess-Partie sind Analyse und Hilfen gesperrt (Fair-Play-Regeln).
+- Die Schnellanalyse auf dem Gerät ist grob (wenige Züge tief) und keine Stockfish-Analyse. Die Lichess-Anmeldung mit Partien, das Laden von Chess.com-/Lichess-Partienlisten und das echte Vollbild auf iPhone/iPad konnten hier nicht live getestet werden; Analyse mit PGN, Cloud-Bewertung, Tagesaufgabe und Vollbild sind im Browser getestet.
+
 ## 3.86.0 – 2026-12-11
 ### Neu
 - **Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.

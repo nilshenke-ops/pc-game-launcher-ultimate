@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { AH, AH_AI_SPEED, ahAiTarget, ahClampPad, ahNew, ahStep, type Ah, type Lvl, type Vec } from "../../lib/minigames2";
-import { Result, Seg, Stat, buzz, useStored } from "./shared";
+import { Result, Seg, Stat, buzz, useStored, portalRoot } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
 
@@ -241,7 +241,7 @@ export default function AirHockey() {
           <div className="ah-big" role="dialog" aria-modal="true" aria-label={t("Großer Tisch")}>
             {table}
             <button type="button" className="ah-close" onClick={() => setBig(false)} aria-label={t("Schließen")}><X size={20} /></button>
-          </div>, document.body
+          </div>, portalRoot()
         ) : table}
       </div>
       <p className="tiny muted center">{mode === "local" ? t("Tipp: „Großer Tisch“ antippen und das Gerät flach hinlegen – im Querformat spielt links gegen rechts.") : t("Mit Schwung treffen gibt mehr Tempo. Tore zählen nur durch die Lücke.")}</p>

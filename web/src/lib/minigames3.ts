@@ -276,6 +276,37 @@ export function chAi(s: Chess, level: Lvl, rng: Rng = Math.random, budgetMs = 15
   return pick(bestMoves, rng);
 }
 
+export interface ChScore { cp: number; mate: number | null; best: ChMove | null; depth: number }
+/** Evaluation of a position for the analysis on this device: iterative deepening up to `maxDepth` with capture
+ * search. The score is from White's view; `mate` counts moves (positive = White mates). Much weaker than Stockfish. */
+export function chAnalyse(s: Chess, budgetMs = 250, maxDepth = 4): ChScore {
+  const legal = chMoves(s);
+  if (!legal.length) {
+    const mated = chAttacked(s.b, kingSq(s.b, s.turn), other(s.turn));
+    return { cp: mated ? (s.turn === "w" ? -100000 : 100000) : 0, mate: mated ? 0 : null, best: null, depth: 0 };
+  }
+  const sign = s.turn === "w" ? 1 : -1;
+  const ctx: Search = { nodes: 0, limit: 2_000_000, deadline: Date.now() + budgetMs, stop: false };
+  let best = legal[0], bestV = sign * chEval(s.b), done = 0, ordered = order(s, legal);
+  for (let depth = 1; depth <= maxDepth; depth++) {
+    const scores: { m: ChMove; v: number }[] = [];
+    let alpha = -Infinity;
+    for (const m of ordered) {
+      const v = -negamax(play(s, m), depth - 1, -Infinity, -alpha, -sign, ctx, 1, true);
+      if (ctx.stop) break;
+      scores.push({ m, v }); if (v > alpha) alpha = v;
+    }
+    if (ctx.stop && scores.length < ordered.length) break;
+    scores.sort((a, b) => b.v - a.v);
+    best = scores[0].m; bestV = scores[0].v; done = depth;
+    ordered = scores.map((x) => x.m);
+    if (Math.abs(bestV) > 90000) break;
+  }
+  const white = sign * bestV;
+  const mate = Math.abs(white) > 90000 ? Math.sign(white) * Math.ceil((100000 - Math.abs(white)) / 2) : null;
+  return { cp: white, mate, best, depth: done };
+}
+
 // ================================================================== Dame (draughts, German rules)
 // 8×8, only dark squares are used. 1 = white man, 2 = black man, 3 = white king (Dame), 4 = black king, 0 = empty.
 // White starts at the bottom and moves up. Capturing is compulsory; men capture forwards and backwards, kings fly
