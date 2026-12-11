@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.86.0",
+    "date": "2026-12-11",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion.exe",
+    "size": 100158041,
+    "sha256": "2953a837f859f1985c8b0fb4b6daaa99fcfcb7c309fac2f33ccc584c2f442a94",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.86.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion-3.86.0-win-x64.zip",
+      "size": 94418347,
+      "sha256": "3d8251cbb562466ae678e0babe0cded9526e403626855daf4924d0745bad2c69"
+    },
+    "notes": "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand. · **Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert. · **Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
+    "changes": {
+      "neu": [
+        "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.",
+        "**Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert."
+      ],
+      "verbessert": [
+        "**Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
+        "**Schiffe versenken:** Jeder Schuss ist eine fallende Bombe mit Explosion oder Wasserfontäne, getroffene Felder brennen – alles mit Blender gerendert.",
+        "**Air-Hockey:** „Großer Tisch“ über den ganzen Bildschirm, im Querformat quer (links gegen rechts) für zwei Leute am iPad; Spiel bis 5, 7 oder 10 Tore, Torpause mit „TOR!“, schnellere Schläger, Puck-Spur und Funken."
+      ],
+      "behoben": []
+    },
+    "signature": "cRKVyVezvCEH4SmgfG4hwJvEAdxw17Syf+VqyCRZb1hUS/SSVyeZVSMh+qXMyrLHDqqduPz1kAS8mrRxyZhKKA=="
+  },
+  {
     "version": "3.85.0",
     "date": "2026-12-11",
     "channel": "stable",
@@ -1348,30 +1377,5 @@
       ]
     },
     "signature": "ZqFgOt8WhrHnzrs6WnXuxgkTohQDRciyKzyxPtyMy0daVYgL0zCwz3LTTW5i+WhAw6PRgMu8jRFMAe018fkE4g=="
-  },
-  {
-    "version": "3.48.1",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.48.1/PCGameLauncherCompanion.exe",
-    "size": 95113720,
-    "sha256": "d46b631afd4af7f318adb33415658eac5e0bb6fea9d99bb00185a002b2c369dc",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.48.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.48.1/PCGameLauncherCompanion-3.48.1-win-x64.zip",
-      "size": 89387715,
-      "sha256": "26e4d6ad3b04153ca744e063bccbfc17674ce0a016e60868811d643229d23be0"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**Startseite stürzt mit „Dieser Bereich konnte nicht geladen werden“ ab (nur angemeldet):** Ein einzelnes kaputtes Widget legt nicht mehr die ganze Startseite lahm – es zeigt „Dieses Widget konnte nicht angezeigt werden“ mit „Nochmal“, der Rest funktioniert",
-        "Die Fehlerkarte zeigt jetzt den genauen Fehler samt Fundstelle, hat „Fehler kopieren“ und „Startseite zurücksetzen“ (setzt nur Startseiten-Layout und Raum zurück, nicht das Konto) und speichert den letzten Fehler auf dem Gerät"
-      ]
-    },
-    "signature": "2lyg+0kEFF9oC1QVjHAU5x5+Lz5S4GdAScDC4qr41BJyq1ZR71hb3tU0xw795HwnwCAjEkcJjrREiqDOmwWJCQ=="
   }
 ]

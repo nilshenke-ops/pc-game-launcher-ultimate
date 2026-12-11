@@ -1,25 +1,29 @@
 {
-  "version": "3.85.0",
+  "version": "3.86.0",
   "date": "2026-12-11",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.85.0/PCGameLauncherCompanion.exe",
-  "size": 100179544,
-  "sha256": "9a10be2b41d0d739bef4303833590be64044567a831ff155c2ad67f3985fb443",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion.exe",
+  "size": 100158041,
+  "sha256": "2953a837f859f1985c8b0fb4b6daaa99fcfcb7c309fac2f33ccc584c2f442a94",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.85.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.85.0/PCGameLauncherCompanion-3.85.0-win-x64.zip",
-    "size": 94439931,
-    "sha256": "9cc95a04fd71a30ff122ec2cf4fdc2d4444cba8679c7971c54f018f7fb30ac01"
+    "fileName": "PCGameLauncherCompanion-3.86.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion-3.86.0-win-x64.zip",
+    "size": 94418347,
+    "sha256": "3d8251cbb562466ae678e0babe0cded9526e403626855daf4924d0745bad2c69"
   },
-  "notes": "**„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet). · **„Ist Papaplatte live?“:** JARVIS sieht ohne Schlüssel bei Twitch nach (offener Dienst DecAPI, ohne Konto) und sagt, seit wann, was gespielt wird und wie der Stream heißt – mit Link.",
+  "notes": "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand. · **Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert. · **Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
   "changes": {
     "neu": [
-      "**„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet).",
-      "**„Ist Papaplatte live?“:** JARVIS sieht ohne Schlüssel bei Twitch nach (offener Dienst DecAPI, ohne Konto) und sagt, seit wann, was gespielt wird und wie der Stream heißt – mit Link."
+      "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.",
+      "**Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "**Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
+      "**Schiffe versenken:** Jeder Schuss ist eine fallende Bombe mit Explosion oder Wasserfontäne, getroffene Felder brennen – alles mit Blender gerendert.",
+      "**Air-Hockey:** „Großer Tisch“ über den ganzen Bildschirm, im Querformat quer (links gegen rechts) für zwei Leute am iPad; Spiel bis 5, 7 oder 10 Tore, Torpause mit „TOR!“, schnellere Schläger, Puck-Spur und Funken."
+    ],
     "behoben": []
   },
-  "signature": "PXzNY11xcQix3ZLzT5AH6SAfCglzz6JepqPgmLgUXo8jZT7ipLBZq3t5wZmxYvjfvkFRpkGAAAq04oRCxdsgEg=="
+  "signature": "cRKVyVezvCEH4SmgfG4hwJvEAdxw17Syf+VqyCRZb1hUS/SSVyeZVSMh+qXMyrLHDqqduPz1kAS8mrRxyZhKKA=="
 }
