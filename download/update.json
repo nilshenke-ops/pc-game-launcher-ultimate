@@ -1,29 +1,28 @@
 {
-  "version": "3.82.0",
-  "date": "2026-12-10",
+  "version": "3.83.0",
+  "date": "2026-12-11",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.82.0/PCGameLauncherCompanion.exe",
-  "size": 99853963,
-  "sha256": "fe432bff3fc49e065c7b1b407c67dbd0ce2af60996c1e4263402ea556e8b3638",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.83.0/PCGameLauncherCompanion.exe",
+  "size": 100154477,
+  "sha256": "527332866e4e567bbfa417c9d6a5aba8643efe2202b3212e37e0908d540afbc7",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.82.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.82.0/PCGameLauncherCompanion-3.82.0-win-x64.zip",
-    "size": 94114252,
-    "sha256": "50848959149aae92f824612a767f7716c3b4d9b9463ab37dbd3a42aa4dc31889"
+    "fileName": "PCGameLauncherCompanion-3.83.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.83.0/PCGameLauncherCompanion-3.83.0-win-x64.zip",
+    "size": 94415082,
+    "sha256": "9416bc68f0568247a5ef09647250e2be0c23e9ca80da89b10e974c388b06363b"
   },
-  "notes": "**JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt. · **Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus. · **YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.",
+  "notes": "**Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online. · **Dame:** Schlagzwang, Schlagen auch rückwärts, Mehrfachsprünge Schritt für Schritt und fliegende Damen – gegen den Computer, zu zweit oder online. · **Mühle:** setzen, ziehen und mit drei Steinen springen; nach einer Mühle blinken die Steine, die man nehmen darf. Gegen den Computer, zu zweit oder online.",
   "changes": {
     "neu": [
-      "**JARVIS ohne eigene Schlüssel:** Er beantwortet allgemeine Fragen sofort – die freie KI Pollinations (ohne Konto, ohne Schlüssel, 0 €) ist von selbst an, am PC wie auf Handy und iPad, und der Assistent steht auf „Automatisch“. Abschalten jederzeit in JARVIS → KI-Verwaltung; ein früheres „Nein“ bleibt.",
-      "**Ollama von selbst:** Ist Ollama schon installiert und ein Modell heruntergeladen, nutzt JARVIS es ohne Einrichtung (das kleinste, damit es wenig RAM braucht). Es wird nichts heruntergeladen, und während eines Spiels bleibt es wie bisher aus.",
-      "**YouTube-Videos ohne Schlüssel:** „Zeig mir einen Guide für …“ zeigt die Videos direkt im Chat über die offene Invidious-Schnittstelle (ohne Konto); antwortet keine Instanz, öffnet JARVIS wie bisher die YouTube-Suche. Ein eigener YouTube-Schlüssel bleibt ein optionales Plus, mit Link zur Google-Seite.",
-      "**Live-Fragen ohne Schlüssel, auch ohne PC:** „Such mir ein Spiel für 10 Euro auf Steam“ nennt beliebte Spiele mit heutigem Preis bis zum Budget (aus der Steam-Preisliste der Website, alle 6 Stunden aktuell – es wird nichts gesendet). „Was ist das neueste Video von Papaplatte?“ zeigt das neueste Video eines Kanals mit Link (offene Invidious-Schnittstelle, ohne Konto)."
+      "**Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online.",
+      "**Dame:** Schlagzwang, Schlagen auch rückwärts, Mehrfachsprünge Schritt für Schritt und fliegende Damen – gegen den Computer, zu zweit oder online.",
+      "**Mühle:** setzen, ziehen und mit drei Steinen springen; nach einer Mühle blinken die Steine, die man nehmen darf. Gegen den Computer, zu zweit oder online."
     ],
     "verbessert": [
-      "**Sparsam:** Video-Ergebnisse bleiben 6 Stunden auf dem PC gespeichert, die Liste der Instanzen wird nur zweimal am Tag geholt, und die Suche nach Ollama läuft einmal, 20 Sekunden nach dem Start."
+      "Die Minispiel-Übersicht zeigt jetzt 17 Spiele; Schach steht vorn."
     ],
     "behoben": []
   },
-  "signature": "kl5nZFNpT7OHXyN/x0QCl2KGDKksRkH3g+/Ljb+241L/s6ck6Y0tDGn/HcSnyJ3CUok+WPRNk2C3OxNu2vgMkg=="
+  "signature": "3rvMSLQj0HAeIMqnel0cUKzlEauwE8ulPDCbO98iC8VOaUI/Up1ZV9XDoACm78RLtl9cZa56KpDHplD+/SSB7A=="
 }
