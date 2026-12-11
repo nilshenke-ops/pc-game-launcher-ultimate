@@ -5,7 +5,7 @@ const ls = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, 
 vi.stubGlobal("localStorage", ls);
 vi.stubGlobal("window", { localStorage: ls, sessionStorage: ls });
 
-const { steamBudget, latestVideoChannel, liveAnswer, resetLiveCaches } = await import("./live-answers");
+const { steamBudget, latestVideoChannel, steamPriceGame, twitchLiveChannel, liveAnswer, resetLiveCaches } = await import("./live-answers");
 beforeEach(() => { store.clear(); resetLiveCaches(); });
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -23,6 +23,15 @@ describe("Live-Fragen ohne Schlüssel erkennen", () => {
     expect(latestVideoChannel("Zeig mir das neueste Video von MrBeast auf YouTube?")).toBe("MrBeast");
     expect(latestVideoChannel("Was hat Gronkh zuletzt hochgeladen?")).toBe("Gronkh");
     expect(latestVideoChannel("Zeig mir einen Guide für Hollow Knight")).toBeNull();
+  });
+  it("Preis eines Spiels und Twitch live", () => {
+    expect(steamPriceGame("Was kostet Elden Ring auf Steam?")).toBe("Elden Ring");
+    expect(steamPriceGame("Wie teuer ist Stardew Valley")).toBe("Stardew Valley");
+    expect(steamPriceGame("Was kostet ein Döner?")).toBeNull();
+    expect(steamPriceGame("Was kostet 5 € Guthaben")).toBeNull();
+    expect(twitchLiveChannel("Ist Papaplatte live?")).toBe("papaplatte");
+    expect(twitchLiveChannel("Streamt MontanaBlack gerade?")).toBe("montanablack");
+    expect(twitchLiveChannel("Ist der PC online?")).toBeNull();
   });
 });
 
@@ -53,6 +62,27 @@ describe("Live-Antworten", () => {
     const down = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
     const d = (await liveAnswer("Was ist das neuste Video von Papaplatte", down))!;
     expect(d.actions[0]).toMatchObject({ params: { url: "https://www.youtube.com/results?search_query=Papaplatte" } });
+  });
+  it("Steam: Preis eines Spiels aus den Preislisten der Website", async () => {
+    const fetcher = (async (u: string) => {
+      if (u === "prices/steam-de.json") return json({ country: "de", currency: "EUR", updatedAt: "2026-12-10T18:00:00Z", items: [[1, "Terraria", 499, 999, 50]] });
+      if (u === "prices/apps/e.json") return json({ country: "de", currency: "EUR", updatedAt: "2026-12-10T04:00:00Z", items: [[1245620, "ELDEN RING", 5999, 5999, 0]] });
+      return json({}, 404);
+    }) as unknown as typeof fetch;
+    const r = (await liveAnswer("Was kostet Elden Ring auf Steam?", fetcher))!;
+    expect(r.text).toBe("ELDEN RING kostet auf Steam gerade 59,99 €.");
+    expect(r.actions[0]).toMatchObject({ params: { url: "https://store.steampowered.com/app/1245620/" } });
+    expect((await liveAnswer("Was kostet Terraria", fetcher))!.text).toContain("4,99 € statt 9,99 € (−50 %)");
+  });
+  it("Twitch: live oder nicht, ohne Schlüssel", async () => {
+    const text = (body: string) => new Response(body, { status: 200 });
+    const on = (async (u: string) => u.includes("/uptime/") ? text("2 hours, 5 minutes") : u.includes("/game/") ? text("Minecraft") : text("Neues Projekt <3")) as unknown as typeof fetch;
+    const r = await liveAnswer("Ist Papaplatte live?", on);
+    expect(r!.text).toBe("papaplatte ist gerade live auf Twitch (seit 2 Stunden, 5 Minuten): spielt Minecraft – „Neues Projekt <3“.");
+    const off = (async () => text("papaplatte is offline")) as unknown as typeof fetch;
+    expect((await liveAnswer("Ist Papaplatte live?", off))!.text).toBe("papaplatte ist gerade nicht live auf Twitch.");
+    const odd = (async () => text("")) as unknown as typeof fetch;                       // an empty or strange answer is never "live"
+    expect((await liveAnswer("Ist Papaplatte live?", odd))!.text).toContain("nicht nachsehen");
   });
   it("andere Fragen bleiben beim normalen Weg", async () => {
     expect(await liveAnswer("Wie hoch ist der Mount Everest?", (async () => { throw new Error("nie gefragt"); }) as unknown as typeof fetch)).toBeNull();

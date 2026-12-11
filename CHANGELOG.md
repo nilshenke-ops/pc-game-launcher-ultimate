@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.85.0 – 2026-12-11
+### Neu
+- **„Was kostet Elden Ring auf Steam?“:** JARVIS nennt den heutigen Steam-Preis mit Rabatt und Link – auch ohne PC, aus den Steam-Preislisten der Website (es wird nichts gesendet).
+- **„Ist Papaplatte live?“:** JARVIS sieht ohne Schlüssel bei Twitch nach (offener Dienst DecAPI, ohne Konto) und sagt, seit wann, was gespielt wird und wie der Stream heißt – mit Link.
+
 ## 3.84.0 – 2026-12-11
 ### Neu
 - **Solitär (Klondike):** eine oder drei Karten ziehen, Karten antippen (sie wandern von selbst an die passende Stelle) oder mit Maus und Finger ziehen, „Zurück“, automatisches Ablegen am Ende, Zeit und Bestzeit.
