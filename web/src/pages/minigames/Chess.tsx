@@ -2,12 +2,14 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, ExternalLink, Flag, FlipVertical2, Globe2, LineChart, Puzzle as PuzzleIcon, RotateCcw, Swords, Undo2, Users } from "lucide-react";
+import { Bot, Crosshair, Flag, FlipVertical2, Globe2, LineChart, Puzzle as PuzzleIcon, RotateCcw, Swords, Undo2, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { chAi, chCaptured, chFen, chInCheck, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
 import type { Lvl } from "../../lib/minigames2";
 import { useRoom } from "../../lib/play-online";
+import { Stockfish, SF_LEVELS } from "../../lib/stockfish";
+import { chUciMove } from "../../lib/chess-pgn";
 import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
 import { Board } from "./chess/Board";
@@ -55,7 +57,8 @@ export default function Chess() {
 
 function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const [opp, setOpp] = useStored<Opp>("pgl.mg.ch.opp", "cpu");
-  const [level, setLevel] = useStored<Lvl>("pgl.mg.ch.level", "normal");
+  const [level, setLevel] = useStored<Lvl | "sf">("pgl.mg.ch.level", "normal");
+  const [sfLevel, setSfLevel] = useStored("pgl.mg.ch.sfLevel", 3);
   const [color, setColor] = useStored<Side>("pgl.mg.ch.color", "w");
   const [turned, setTurned] = useState(false);
   const [s, setS] = useState<ChessState>(() => chNew());
@@ -100,10 +103,11 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     const n = chResign(s, me ?? s.turn); commit(n); if (online) share(n);
   };
 
-  // The computer thinks in a worker; if workers are unavailable it falls back to the main thread.
+  // The computer: our own engine in a worker (Leicht/Mittel/Schwer) or Stockfish 17 in the browser.
   const worker = useRef<Worker | null>(null);
+  const sf = useRef<Stockfish | null>(null);
   const req = useRef(0);
-  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => () => { worker.current?.terminate(); sf.current?.quit(); }, []);
   useEffect(() => {
     if (opp !== "cpu" || s.over || s.turn === color) return;
     const id = ++req.current, snap = s, start = performance.now();
@@ -112,19 +116,29 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
       if (id !== req.current || cur.current !== snap || !m) return;
       timer = window.setTimeout(() => { if (id === req.current && cur.current === snap) commit(chPlay(snap, m)); }, Math.max(0, 450 - (performance.now() - start)));
     };
-    const local = () => { timer = window.setTimeout(() => done(chAi(snap, level)), 60); };
-    try {
-      worker.current ??= new Worker(new URL("../../lib/chess-worker.ts", import.meta.url), { type: "module" });
-      const w = worker.current;
-      const onMsg = (e: MessageEvent<{ id: number; m?: ChMove | null }>) => { if (e.data.id !== id) return; w.removeEventListener("message", onMsg); done(e.data.m ?? null); };
-      const onErr = () => { w.removeEventListener("error", onErr); worker.current?.terminate(); worker.current = null; local(); };
-      w.addEventListener("message", onMsg); w.addEventListener("error", onErr);
-      w.postMessage({ id, kind: "ai", s: snap, level });
-    } catch { local(); }
-    return () => { req.current++; window.clearTimeout(timer); };
-  }, [s, opp, level, color]); // eslint-disable-line react-hooks/exhaustive-deps
+    const ownLevel: Lvl = level === "sf" ? "hard" : level;
+    const local = () => { timer = window.setTimeout(() => done(chAi(snap, ownLevel)), 60); };
+    const ownEngine = () => {
+      try {
+        worker.current ??= new Worker(new URL("../../lib/chess-worker.ts", import.meta.url), { type: "module" });
+        const w = worker.current;
+        const onMsg = (e: MessageEvent<{ id: number; m?: ChMove | null }>) => { if (e.data.id !== id) return; w.removeEventListener("message", onMsg); done(e.data.m ?? null); };
+        const onErr = () => { w.removeEventListener("error", onErr); worker.current?.terminate(); worker.current = null; local(); };
+        w.addEventListener("message", onMsg); w.addEventListener("error", onErr);
+        w.postMessage({ id, kind: "ai", s: snap, level: ownLevel });
+      } catch { local(); }
+    };
+    if (level === "sf") {
+      const lv = SF_LEVELS.find((x) => x.id === sfLevel) ?? SF_LEVELS[2];
+      sf.current ??= new Stockfish();
+      sf.current.run(chFen(snap), `go movetime ${lv.ms}`, { "Skill Level": lv.skill })
+        .then((r) => done(r.best ? chUciMove(snap, r.best) : null))
+        .catch(() => { if (id === req.current) ownEngine(); });
+    } else ownEngine();
+    return () => { req.current++; window.clearTimeout(timer); sf.current?.cancel(); };
+  }, [s, opp, level, color, sfLevel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nameOf = (side: Side) => opp === "cpu" ? (side === color ? t("Du") : `${t("Computer")} · ${t(level === "easy" ? "Leicht" : level === "hard" ? "Schwer" : "Mittel")}`)
+  const nameOf = (side: Side) => opp === "cpu" ? (side === color ? t("Du") : level === "sf" ? `Stockfish 17 · ${t(SF_LEVELS.find((x) => x.id === sfLevel)?.label ?? "")}` : `${t("Computer")} · ${t(level === "easy" ? "Leicht" : level === "hard" ? "Schwer" : "Mittel")}`)
     : opp === "online" ? (room.peers.find((p) => p.seat === (side === "w" ? 0 : 1))?.name ?? (side === "w" ? t("Weiß") : t("Schwarz")))
     : side === "w" ? t("Weiß") : t("Schwarz");
   const cap = chCaptured(s), mat = material(cap);
@@ -147,7 +161,12 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
       <div className="chx-setup">
         <div className="mg-controls">
           <Seg label={t("Gegner")} value={opp} onChange={pickOpp} options={[{ id: "cpu", label: t("Computer"), icon: <Bot size={16} /> }, { id: "local", label: t("Zu zweit"), icon: <Users size={16} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={16} /> }]} />
-          {opp === "cpu" && <Seg label={t("Stärke")} value={level} onChange={setLevel} small options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />}
+          {opp === "cpu" && <Seg label={t("Stärke")} value={level} onChange={setLevel} small options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }, { id: "sf", label: "Stockfish" }]} />}
+          {opp === "cpu" && level === "sf" && (
+            <div className="chx-sflevel"><div className="chx-levels" role="radiogroup" aria-label={t("Stockfish-Stufe")}>
+              {SF_LEVELS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={sfLevel === x.id} className={sfLevel === x.id ? "on" : ""} onClick={() => setSfLevel(x.id)} title={t(x.label)}>{x.id}</button>)}
+            </div><small className="muted">{t(SF_LEVELS.find((x) => x.id === sfLevel)?.label ?? "")}</small></div>
+          )}
           {opp === "cpu" && <Seg label={t("Deine Farbe")} value={color} onChange={pickColor} small options={[{ id: "w", label: t("Weiß") }, { id: "b", label: t("Schwarz") }]} />}
         </div>
         {opp === "online" && <OnlinePanel path="/schach" room={room} join={join} leave={leave} />}
@@ -171,10 +190,6 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             {!s.over && (opp !== "online" || (me && room.peers.length >= 2)) && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={15} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
             {!s.over && s.san.length > 0 && opp !== "online" && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}
             {!s.over && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={restart}>{t("Neu")}</Button>}
-          </div>
-          <div className="ch-links">
-            <a className="btn sm ghost" href={`https://lichess.org/analysis/standard/${chFen(s).replace(/ /g, "_")}`} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Stellung auf Lichess")}</a>
-            <a className="btn sm ghost" href="https://www.chess.com/play/online" target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Chess.com öffnen")}</a>
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}</p>
         </div>

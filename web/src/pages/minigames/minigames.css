@@ -1124,3 +1124,26 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
   .mg-full .chx, .mg-stage:fullscreen .chx { --chx-cc: max(34px, min(112px, calc((100vw - 520px) / 8), calc((100svh - 215px) / 8))); }
 }
 @media (max-width: 1000px) { .mg-full .chx, .mg-stage:fullscreen .chx { --chx-cc: max(32px, min(112px, calc((100vw - 54px) / 8), calc((100svh - 300px) / 8))); } }
+
+/* ---------- Schach: verbundene Konten, Stockfish */
+.chx-acct { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); }
+.chx-acct.on { border-color: var(--app-line); background: linear-gradient(160deg, var(--app-soft), rgba(var(--surface-rgb), .5) 70%); }
+.chx-acct-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chx-acct-head > div { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
+.chx-acct-head > div b { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chx-acct-head > div span { font-size: .8rem; }
+.chx-acct-logo { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 850; font-size: 1.2rem; color: #fff; }
+.chx-acct-logo.chesscom { background: linear-gradient(145deg, #81b64c, #5d8f2e); }
+.chx-acct-logo.lichess { background: linear-gradient(145deg, #4b4b52, #202024); }
+.chx-acct-ava { flex: none; width: 44px; height: 44px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); }
+.chx-title { font-style: normal; font-size: .72rem; font-weight: 850; padding: 1px 6px; margin-right: 6px; border-radius: 6px; background: #f59e0b; color: #1a1205; vertical-align: 2px; }
+.chx-ratings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.chx-rate { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .6); }
+.chx-rate small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.chx-rate b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.chx-rate span { color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.chx-progress { height: 5px; border-radius: 99px; background: rgba(148, 163, 184, .2); overflow: hidden; }
+.chx-progress i { display: block; height: 100%; border-radius: inherit; background: var(--app-c); transition: width .25s ease; }
+.chx-sflevel { display: flex; flex-direction: column; gap: 6px; min-width: min(100%, 300px); }
+.chx-sflevel .chx-levels button { padding: 7px 0; }
+@media (max-width: 560px) { .chx-acct { padding: 12px; } .chx-ratings { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } }

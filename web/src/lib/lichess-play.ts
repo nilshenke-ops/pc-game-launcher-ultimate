@@ -18,31 +18,48 @@ export function lichessAuth(): LichessAuth | null {
 }
 /** A message from the last sign-in attempt (shown once). */
 export function lichessLoginError(): string | null {
-  try { const e = sessionStorage.getItem(ERR_KEY); sessionStorage.removeItem(ERR_KEY); return e; } catch { return null; }
+  try { const e = localStorage.getItem(ERR_KEY); localStorage.removeItem(ERR_KEY); return e; } catch { return null; }
 }
 
 const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b instanceof Uint8Array ? b : new Uint8Array(b)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const redirectUri = () => location.origin + location.pathname;
 
-/** Sends the person to lichess.org to sign in; they come back to `back` (a #/route). */
-export async function lichessLogin(back = "#/schach") {
+/** Opens Lichess' sign-in in a small window; this page stays where it is. Without pop-ups the page itself goes
+ *  there and comes back to `back`. Lichess cuts the link between the windows (COOP), so this page learns about the
+ *  result through localStorage (`onLichessAuthChange`). */
+export async function lichessLogin(back = "#/schach"): Promise<void> {
+  const w = 520, h = 720;
+  const pop = window.open("about:blank", "pgl-lichess", `popup=yes,width=${w},height=${h},left=${Math.max(0, (screen.width - w) / 2)},top=${Math.max(0, (screen.height - h) / 2)}`);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
   const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, redirect: redirectUri(), back }));
+  // localStorage, not sessionStorage: the small window has its own session
+  localStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, redirect: redirectUri(), back, popup: !!pop, at: Date.now() }));
   const q = new URLSearchParams({ response_type: "code", client_id: CLIENT_ID, redirect_uri: redirectUri(), code_challenge_method: "S256", code_challenge: challenge, scope: SCOPES, state });
-  location.assign(`${API}/oauth?${q}`);
+  const url = `${API}/oauth?${q}`;
+  if (!pop) { location.assign(url); return; }
+  pop.location.href = url;
+}
+
+/** Calls `fn` when a sign-in finished in the small window (or anywhere else on this device). */
+export function onLichessAuthChange(fn: () => void): () => void {
+  const on = (e: StorageEvent) => { if (e.key === TOKEN_KEY || e.key === ERR_KEY) fn(); };
+  window.addEventListener("storage", on);
+  return () => window.removeEventListener("storage", on);
 }
 
 /** Called once at start: finishes a sign-in when Lichess sent the person back with ?code=…&state=… */
 export async function lichessFinishLogin(): Promise<void> {
   const q = new URLSearchParams(location.search);
   if (!q.has("state") || (!q.has("code") && !q.has("error"))) return;
-  let saved: { verifier: string; state: string; redirect: string; back: string } | null = null;
-  try { saved = JSON.parse(sessionStorage.getItem(PKCE_KEY) ?? "null"); sessionStorage.removeItem(PKCE_KEY); } catch { /* no storage */ }
-  if (!saved || saved.state !== q.get("state")) return; // not ours
-  const clean = () => history.replaceState(null, "", saved!.redirect + saved!.back);
-  const fail = (m: string) => { try { sessionStorage.setItem(ERR_KEY, m); } catch { /* ignore */ } clean(); };
+  let saved: { verifier: string; state: string; redirect: string; back: string; popup?: boolean; at?: number } | null = null;
+  try { saved = JSON.parse(localStorage.getItem(PKCE_KEY) ?? "null"); } catch { /* no storage */ }
+  if (!saved || saved.state !== q.get("state") || (saved.at && Date.now() - saved.at > 30 * 60000)) return; // not ours
+  localStorage.removeItem(PKCE_KEY);
+  // in the small window: close it (the page that opened it notices through localStorage); if the browser does not
+  // let us close it, it simply shows the chess page.
+  const clean = () => { history.replaceState(null, "", saved!.redirect + saved!.back); if (saved!.popup) window.close(); };
+  const fail = (m: string) => { try { localStorage.setItem(ERR_KEY, m); } catch { /* ignore */ } clean(); };
   if (q.get("error")) return fail(q.get("error") === "access_denied" ? "Anmeldung bei Lichess abgebrochen." : "Lichess hat die Anmeldung abgelehnt.");
   try {
     const res = await fetch(`${API}/api/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },

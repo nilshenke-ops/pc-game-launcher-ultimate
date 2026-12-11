@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.88.0 – 2026-12-11
+### Neu
+- **Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess.
+- **Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess.
+- **Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke.
+### Verbessert
+- **Lichess-Anmeldung im kleinen Fenster:** Die Seite bleibt offen, das Fenster schließt sich nach der Anmeldung; die Anmeldung bleibt etwa ein Jahr gespeichert.
+- **Schach bleibt auf der Seite:** Die Links nach Lichess und Chess.com (Spielen, Analysebrett, Upload, „Auf Lichess öffnen“) sind entfernt.
+### Hinweis
+- Auf Chess.com selbst kann man in Nexus weiterhin nicht spielen: Chess.com hat keine Spiel-Schnittstelle, verbietet das Einbetten, und eine Anmeldung mit dem Chess.com-Passwort über eine fremde Seite wäre gegen die Regeln von Chess.com und unsicher. Verbunden wird darum nur der Benutzername (öffentliche Daten, nur lesend), gespeichert nur auf diesem Gerät, nicht synchronisiert.
+- Stockfish 17 (stockfish.js von Nathan Rugg / Chess.com LLC, GPL-3, unverändert, siehe `web/public/stockfish/`) wird beim ersten Rechnen einmal geladen (etwa 7 MB).
+- Getestet im Browser: Analyse mit PGN durch Stockfish, Stockfish als Gegner, Darstellung auf PC, iPad und Handy. Nicht live getestet: Anmeldung im Lichess-Fenster und das Laden von Chess.com-/Lichess-Partienlisten (von hier aus gesperrt).
+
 ## 3.87.0 – 2026-12-11
 ### Neu
 - **Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.

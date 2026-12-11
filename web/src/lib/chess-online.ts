@@ -59,6 +59,22 @@ export async function chessComGames(user: string, signal?: AbortSignal, max = 30
   return out.sort((a, b) => b.date - a.date).slice(0, max);
 }
 
+export interface CcProfile { name: string; avatar?: string; title?: string; country?: string; ratings: { kind: string; rating: number; best?: number; win: number; loss: number; draw: number }[]; puzzle?: number }
+/** Public profile and ratings of a Chess.com player (read-only, no password). */
+export async function chessComProfile(user: string, signal?: AbortSignal): Promise<CcProfile> {
+  const name = user.trim().toLowerCase();
+  if (!CC_USER.test(name)) throw new OnlineError("bad", "Ungültiger Chess.com-Name");
+  const p = (await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}`, { signal })).json()) as { url?: string; username?: string; avatar?: string; title?: string; country?: string };
+  type R = { last?: { rating: number }; best?: { rating: number }; record?: { win: number; loss: number; draw: number } };
+  const st = (await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/stats`, { signal })).json()) as Record<string, R | { highest?: { rating: number } } | undefined>;
+  const ratings = (["chess_rapid", "chess_blitz", "chess_bullet", "chess_daily"] as const).flatMap((k) => {
+    const r = st[k] as R | undefined;
+    return r?.last ? [{ kind: k.slice(6), rating: r.last.rating, best: r.best?.rating, win: r.record?.win ?? 0, loss: r.record?.loss ?? 0, draw: r.record?.draw ?? 0 }] : [];
+  });
+  const avatar = p.avatar && /^https:\/\/([a-z0-9-]+\.)*(chess\.com|chesscomfiles\.com)\//.test(p.avatar) ? p.avatar : undefined;
+  return { name: p.url?.split("/").pop() ?? p.username ?? name, avatar, title: p.title, country: p.country?.split("/").pop(), ratings, puzzle: (st.tactics as { highest?: { rating: number } } | undefined)?.highest?.rating };
+}
+
 // ---------- Lichess (https://lichess.org/api)
 interface LiGame {
   id: string; createdAt: number; lastMoveAt: number; speed: string; variant: string; winner?: "white" | "black"; status: string; pgn?: string;

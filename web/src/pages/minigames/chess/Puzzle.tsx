@@ -1,6 +1,6 @@
 // The Lichess puzzle of the day (3.87), solved right here on our board. Puzzle data: lichess.org (CC0).
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, Lightbulb, Loader2, RotateCcw, X } from "lucide-react";
+import { Check, Lightbulb, Loader2, RotateCcw, X } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { chPlay, sqIndex, type ChMove, type Chess, type Side } from "../../../lib/minigames3";
@@ -91,7 +91,6 @@ export default function Puzzle() {
           {phase === "play" && <Button size="sm" icon={<Lightbulb size={14} />} onClick={() => { setHint(Math.min(2, hint + 1)); setFlawless(false); }} disabled={hint >= 2}>{hint === 0 ? t("Tipp") : t("Zug zeigen")}</Button>}
           {phase === "wrong" && <Button size="sm" variant="primary" icon={<RotateCcw size={14} />} onClick={retry}>{t("Nochmal")}</Button>}
           {phase === "done" && <Button size="sm" icon={<RotateCcw size={14} />} onClick={() => start(p)}>{t("Von vorn")}</Button>}
-          <a className="btn sm ghost" href={p.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Auf Lichess")}</a>
         </div>
         <p className="tiny muted chx-note">{t("Jeden Tag eine neue Aufgabe von Lichess (frei nutzbar, CC0).")}</p>
       </div>
