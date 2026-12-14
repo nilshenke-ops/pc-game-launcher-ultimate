@@ -1,24 +1,31 @@
 {
-  "version": "3.98.2",
+  "version": "3.99.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion.exe",
-  "size": 106058233,
-  "sha256": "7573950167a7ed6153cab2536e0b5701ddff6b3a20cf8e1d37a38629df49bb42",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion.exe",
+  "size": 106059437,
+  "sha256": "5914d5dc249833af43831a78b1e6dbac87d9112750ad456a78cc431a7c5a8ab2",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.98.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion-3.98.2-win-x64.zip",
-    "size": 100319015,
-    "sha256": "0087da2b6a658938326f9d267a94ca54b3489a0ed5d0f55ff8c89ead3b23cc08"
+    "fileName": "PCGameLauncherCompanion-3.99.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion-3.99.0-win-x64.zip",
+    "size": 100319782,
+    "sha256": "0413fe92cebf622e5b8ed6d5ebb67f1e77b673587247e12ee9f60ed6e1da894c"
   },
-  "notes": "",
+  "notes": "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett. · Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht. · Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …).",
   "changes": {
-    "neu": [],
-    "verbessert": [],
+    "neu": [
+      "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett.",
+      "Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht.",
+      "Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …)."
+    ],
+    "verbessert": [
+      "Schach-Analyse rechnet etwa 4× schneller (kürzere Rechenzeit pro Stellung).",
+      "Schach-Analyse: Brett etwas kleiner, damit Brett und Erklärung zusammen auf den Bildschirm passen; die Ansicht springt beim Weiterklicken nicht mehr nach unten."
+    ],
     "behoben": [
-      "Schach auf dem Tablet (iPad quer, mit Seitenleiste): Das Brett ist nicht mehr zu groß und überdeckt nicht mehr die Einstellungen und Knöpfe rechts."
+      "Lichess: Die Uhr sprang zurück, wenn Chat- oder Statusmeldungen ankamen. Online-Partien setzen die Uhr nur noch bei einem neuen Zug."
     ]
   },
-  "signature": "o5wOm3iaJcNFv5nFWC8etVUXIrYine3EZXj83xlSnM0ThBR/nimInk987RyAe7m7R29TFgGIKk7aEQbhDXn/rg=="
+  "signature": "sZZYZ+kHDBB/1brSa1hhcwgQrCLaaJ2us17/5U4H+Jk4lEZSg6lnUd5nduextb2PU5RRbICzfLg1ZTrXr1GFHQ=="
 }

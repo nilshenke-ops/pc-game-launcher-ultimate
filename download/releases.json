@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.99.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion.exe",
+    "size": 106059437,
+    "sha256": "5914d5dc249833af43831a78b1e6dbac87d9112750ad456a78cc431a7c5a8ab2",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.99.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion-3.99.0-win-x64.zip",
+      "size": 100319782,
+      "sha256": "0413fe92cebf622e5b8ed6d5ebb67f1e77b673587247e12ee9f60ed6e1da894c"
+    },
+    "notes": "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett. · Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht. · Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …).",
+    "changes": {
+      "neu": [
+        "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett.",
+        "Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht.",
+        "Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …)."
+      ],
+      "verbessert": [
+        "Schach-Analyse rechnet etwa 4× schneller (kürzere Rechenzeit pro Stellung).",
+        "Schach-Analyse: Brett etwas kleiner, damit Brett und Erklärung zusammen auf den Bildschirm passen; die Ansicht springt beim Weiterklicken nicht mehr nach unten."
+      ],
+      "behoben": [
+        "Lichess: Die Uhr sprang zurück, wenn Chat- oder Statusmeldungen ankamen. Online-Partien setzen die Uhr nur noch bei einem neuen Zug."
+      ]
+    },
+    "signature": "sZZYZ+kHDBB/1brSa1hhcwgQrCLaaJ2us17/5U4H+Jk4lEZSg6lnUd5nduextb2PU5RRbICzfLg1ZTrXr1GFHQ=="
+  },
+  {
     "version": "3.98.2",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1320,32 +1351,5 @@
       "behoben": []
     },
     "signature": "plbM6bXYUqgNixIjgVlAuDysYUv0Co96XhWc0co/D3oW5NYNAS7H+NWSRQodk9WokoJRk4fLN4DFvgI00gvQbw=="
-  },
-  {
-    "version": "3.59.0",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.59.0/PCGameLauncherCompanion.exe",
-    "size": 95240846,
-    "sha256": "9ecc03d89ae1457499c957000bc3e23cc8b9e42e46e335963d1dc75bb4b2d835",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.59.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.59.0/PCGameLauncherCompanion-3.59.0-win-x64.zip",
-      "size": 89516050,
-      "sha256": "9b8fe6bcec7ac0acabcd6cac98ce94aa0ec4dc3f02055363e2b9278705cd525d"
-    },
-    "notes": "**JARVIS-Steuerzentrale.** Größere Aufträge werden zu einem Plan aus den festen Aktionen der App. Du siehst ihn zuerst, kannst jeden Schritt abwählen oder ändern (anderes Profil, anderes Spiel), und nichts läuft vor deiner Bestätigung. · **Aufträge (neuer Reiter bei JARVIS):** Verlauf aller Aufträge mit Zeit, Modell, Schritten, Ergebnissen, Fehlern und Dauer. · **JARVIS kennt die Seite, auf der du bist.** „Warum geht das nicht?“ im Audio Center wird eine Audio-Diagnose. Eine Spielfrage wie „Warum ist Elden Ring so schwer?“ bleibt eine Frage an den Chat.",
-    "changes": {
-      "neu": [
-        "**JARVIS-Steuerzentrale.** Größere Aufträge werden zu einem Plan aus den festen Aktionen der App. Du siehst ihn zuerst, kannst jeden Schritt abwählen oder ändern (anderes Profil, anderes Spiel), und nichts läuft vor deiner Bestätigung.",
-        "**Aufträge (neuer Reiter bei JARVIS):** Verlauf aller Aufträge mit Zeit, Modell, Schritten, Ergebnissen, Fehlern und Dauer.",
-        "**JARVIS kennt die Seite, auf der du bist.** „Warum geht das nicht?“ im Audio Center wird eine Audio-Diagnose. Eine Spielfrage wie „Warum ist Elden Ring so schwer?“ bleibt eine Frage an den Chat.",
-        "**Insel:** Ein Plan aus der Insel zeigt die Zusammenfassung und „Plan ansehen“."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "FU0fOtPOZT58Uk8Stq6YDDtdLTXQBtDaHgp0cwhv/A3AjPIBEAVv4dBDLtQdAX4RvlGHm5MAiRCAuID2xpRj5w=="
   }
 ]
