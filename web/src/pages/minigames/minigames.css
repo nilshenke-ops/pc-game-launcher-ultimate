@@ -1397,3 +1397,28 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-opening { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0, 0, 0, .1); font-size: .9rem; }
 .chx-opening small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; }
 .chx-opening b { font-weight: 700; }
+
+/* 3.99 – analysis: smaller board next to the coach, steady layout, big effects for brilliant / great moves, tab button */
+.chx-an, .chx-an * { overflow-anchor: none; }
+.chx-boardrow { position: relative; }
+@media (min-width: 761px) {
+  .chx-an .ch-board { --cc: max(30px, min(calc(var(--chx-cc) - 3px), calc((100svh - 480px) / 8))); }
+  .chx-coach { min-height: 200px; }
+}
+@media (max-width: 760px) { .chx-coach { min-height: 150px; } }
+.chx-opening-chip { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); color: var(--muted, #cbd); }
+.chx-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: visible; --fx: #1baca6; }
+.chx-fx.fx-great { --fx: #5c8bb0; }
+.chx-fx::before { content: ""; position: absolute; inset: 0; border-radius: 14px; box-shadow: 0 0 0 0 var(--fx), inset 0 0 60px var(--fx); opacity: 0; animation: chx-flash 1.1s ease-out; }
+.chx-fx i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--fx); box-shadow: 0 0 14px var(--fx); opacity: 0; animation: chx-burst 1.2s cubic-bezier(.2,.8,.3,1) both; }
+.chx-fx i:nth-child(1) { --a: 0deg; } .chx-fx i:nth-child(2) { --a: 45deg; } .chx-fx i:nth-child(3) { --a: 90deg; } .chx-fx i:nth-child(4) { --a: 135deg; }
+.chx-fx i:nth-child(5) { --a: 180deg; } .chx-fx i:nth-child(6) { --a: 225deg; } .chx-fx i:nth-child(7) { --a: 270deg; } .chx-fx i:nth-child(8) { --a: 315deg; }
+@keyframes chx-flash { 0% { opacity: 0; box-shadow: 0 0 0 0 var(--fx), inset 0 0 0 var(--fx); } 25% { opacity: .9; } 100% { opacity: 0; box-shadow: 0 0 0 22px transparent, inset 0 0 80px transparent; } }
+@keyframes chx-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(min(46vw, 260px)) scale(.2); } }
+.chx-fx.fx-brilliant i { animation-duration: 1.5s; width: 14px; height: 14px; margin: -7px; }
+@media (prefers-reduced-motion: reduce) { .chx-fx { display: none; } }
+.chx-tabfab { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.chx-tabfab > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(40,30,80,.92); color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.4); backdrop-filter: blur(10px); }
+.chx-tabfab-menu { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 16px; background: rgba(40,30,80,.96); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.chx-tabfab-menu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: #fff; text-align: left; }
+.chx-tabfab-menu button.on { background: rgba(255,255,255,.16); }

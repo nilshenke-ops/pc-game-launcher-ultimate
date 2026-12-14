@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.0 – 2026-12-14
+### Neu
+- Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett.
+- Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht.
+- Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …).
+### Verbessert
+- Schach-Analyse rechnet etwa 4× schneller (kürzere Rechenzeit pro Stellung).
+- Schach-Analyse: Brett etwas kleiner, damit Brett und Erklärung zusammen auf den Bildschirm passen; die Ansicht springt beim Weiterklicken nicht mehr nach unten.
+### Behoben
+- Lichess: Die Uhr sprang zurück, wenn Chat- oder Statusmeldungen ankamen. Online-Partien setzen die Uhr nur noch bei einem neuen Zug.
+
 ## 3.98.2 – 2026-12-14
 ### Behoben
 - Schach auf dem Tablet (iPad quer, mit Seitenleiste): Das Brett ist nicht mehr zu groß und überdeckt nicht mehr die Einstellungen und Knöpfe rechts.

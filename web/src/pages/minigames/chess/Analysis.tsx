@@ -19,6 +19,7 @@ import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
 import { rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
 import { RatingIcon } from "./rating";
+import { openingOf } from "../../../lib/chess-learn";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
 
 export interface OwnGame { san: string[]; white: string; black: string; result?: string; me?: "w" | "b" | "both" }
@@ -28,7 +29,7 @@ interface Loaded { game: PgnGame; white: string; black: string; wr?: number; br?
 
 const SPEED: Record<string, string> = { bullet: "Bullet", blitz: "Blitz", rapid: "Schnell", classical: "Klassisch", daily: "Fernschach", correspondence: "Fernschach", ultraBullet: "UltraBullet" };
 const errText = (e: unknown) => (e instanceof OnlineError ? (e.kind === "notfound" ? t("Kein Spieler mit diesem Namen gefunden") : t(e.message)) : t("Das hat nicht geklappt – bitte nochmal versuchen."));
-const DEPTH = 14;
+const DEPTH = 12;
 const hash = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 /** "Probier-Modus": your own moves from a position of the game. */
@@ -172,7 +173,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         let ev: Ev;
         if (s.over) ev = overEval(s);
         else {
-          const r = await e.run(chFen(s), `go depth ${DEPTH} movetime 1500`);
+          const r = await e.run(chFen(s), `go depth ${DEPTH} movetime 380`);
           const m = r.best ? chUciMove(s, r.best) : null;
           ev = { cp: r.cp, mate: r.mate, best: m ? chSan(s, m) : undefined, bestUci: r.best ?? undefined };
         }
@@ -308,7 +309,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     const idx = altN - 1; let on = true;
     const e = engine();
     const put = (r: SfScore) => setAlt((a) => (a && a.states.length > idx ? { ...a, evs: a.evs.map((x, k) => (k === idx ? r : x)) } : a));
-    const tm = window.setTimeout(() => { e.run(chFen(altLast), "go depth 16 movetime 1500", undefined, (r) => { if (on && r.depth >= 8) put(r); }).then((r) => { if (on) put(r); }).catch(() => {}); }, 200);
+    const tm = window.setTimeout(() => { e.run(chFen(altLast), "go depth 14 movetime 900", undefined, (r) => { if (on && r.depth >= 8) put(r); }).then((r) => { if (on) put(r); }).catch(() => {}); }, 200);
     return () => { on = false; window.clearTimeout(tm); e.cancel(); };
   }, [altN, !!alt, alt?.demo]); // eslint-disable-line react-hooks/exhaustive-deps
   const startTry = (base: number, st: Chess) => { altRun.current++; setLive(null); setAlt({ base, states: [st], evs: [null] }); };
@@ -415,6 +416,15 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         : { tone: "info", text: t("Ungefähr gleich gut wie der Zug in der Partie ({a}).", { a: evalText(e1) }) };
     } else altCmp = { tone: judg ? "bad" : "good", text: t("Bewertung nach deinem Zug: {a}", { a: evalText(e1) }) };
   }
+  // rating of the move just tried (try mode), also for the 2nd, 3rd … move
+  let altRate: Rating | null = null;
+  if (alt && !alt.demo && alt.states.length >= 2) {
+    const k = alt.states.length - 1, prevE = k === 1 ? evals[alt.base] : alt.evs[k - 1], curE = alt.evs[k], mover = alt.states[k - 1].turn, lm = alt.states[k].last;
+    if (prevE && curE && lm) {
+      const loss = wp(prevE, mover) - wp(curE, mover), j = judge(wp(prevE, mover), wp(curE, mover));
+      altRate = j ?? (("bestUci" in prevE ? prevE.bestUci : prevE.best) === chUci(lm) || loss < 1 ? "best" : loss <= 2.5 ? "excellent" : "good");
+    }
+  }
   const engineMove = async () => {
     const st = shown, id = ++altRun.current;
     try { const r = await engine().run(chFen(st), "go depth 14 movetime 900"); if (id !== altRun.current || !r.best) return; const m = chUciMove(st, r.best); if (m) tryMove(m, st); } catch { /* engine gone */ }
@@ -437,12 +447,14 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
               {!mv.judgment && rt && <span className="chx-judge ok"><RatingIcon r={rt} size={16} />{t(RATING_LABEL[rt])}</span>}
             </>
           ) : <span className="muted">{t("Wird ausgewertet …")}</span>}
+          {(() => { const o = openingOf(game.san.slice(0, cur)); return o ? <span className="chx-opening-chip">{t(o)}</span> : null; })()}
           <span className="chx-now-eval">{evalText(shownEval)}</span>
         </div>
         {alt ? (
           <div className="chx-try">
             <h4 className="chx-why-h"><MousePointerClick size={15} /> {alt.demo ? t("Variante läuft …") : t("Probier-Modus")}</h4>
             <div className="chx-try-line">{altSan.length ? altSan.map((m, i) => <b key={i}>{m}</b>) : <span className="muted">{t("Zieh auf dem Brett – du probierst eigene Züge aus, die Partie bleibt unverändert.")}</span>}</div>
+            {altRate && <div className="chx-coach-top"><RatingIcon r={altRate} size={30} title={t(RATING_LABEL[altRate])} /><b className={`chx-coach-head r-${altRate}`}>{t(RATING_LABEL[altRate])}</b></div>}
             {altCmp && <p className={`chx-judge ${altCmp.tone === "bad" ? "mistake" : altCmp.tone === "good" ? "ok" : ""}`}>{altCmp.text}</p>}
             {altWhy && <ul className="chx-why-list">{altWhy.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>}
             <div className="chx-why-btns">
@@ -467,10 +479,11 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         <PlayerBar side={top} name={name(top)} rating={rating(top)} took={top === "w" ? cap.w : cap.b} lead={top === "w" ? mat : -mat} />
         <div className="chx-boardrow">
           <EvalBar e={shownEval} flip={flip} />
+          {(rt === "brilliant" || rt === "great") && <div key={`${cur}-${altN}`} className={`chx-fx fx-${rt}`} aria-hidden><i /><i /><i /><i /><i /><i /><i /><i /></div>}
           <Board s={shown} flip={flip}
             arrows={alt ? arrows : why ? [...why.arrows, ...arrows.filter((a) => !why.arrows.some((w) => w.from === a.from && w.to === a.to))] : prevArrow ? [{ from: prevArrow.from, to: prevArrow.to, color: "green" }, ...arrows] : arrows}
             marks={alt ? undefined : why?.marks}
-            rating={rt && rt !== "good" && s.last ? { sq: s.last.to, r: rt } : null}
+            rating={alt ? (altRate && altRate !== "good" && shown.last ? { sq: shown.last.to, r: altRate } : null) : rt && rt !== "good" && s.last ? { sq: s.last.to, r: rt } : null}
             moveFor={!shown.over && !alt?.demo ? "both" : undefined} onMove={(m) => tryMove(m, shown)} />
         </div>
         <PlayerBar side={bottom} name={name(bottom)} rating={rating(bottom)} took={bottom === "w" ? cap.w : cap.b} lead={bottom === "w" ? mat : -mat} />

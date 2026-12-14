@@ -9197,6 +9197,7 @@ export const en: Record<string, string> = {
   "Dein Gegner bietet eine Revanche an": "Your opponent offers a rematch",
   "Dein Gegner hat die Revanche abgelehnt.": "Your opponent declined the rematch.",
   "Dein Gegner ist nicht mehr da.": "Your opponent has left.",
+  "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",
   "Neues Spiel (gleiche Farben)": "New game (same colours)",

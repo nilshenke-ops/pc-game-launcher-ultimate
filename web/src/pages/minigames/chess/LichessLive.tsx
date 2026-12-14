@@ -79,7 +79,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
     if (!gameId || !auth) return;
     const ac = new AbortController();
     lichess.game(gameId, (e) => {
-      at.current = performance.now();
+      if (e.type === "gameFull" || e.type === "gameState") at.current = performance.now(); // chat lines etc. must not restart the clock
       if (e.type === "gameFull") {
         const f = e as LiFull;
         const me: Side = f.white.id?.toLowerCase() === auth.user.toLowerCase() ? "w" : "b";
