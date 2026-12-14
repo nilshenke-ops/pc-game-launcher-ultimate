@@ -121,7 +121,7 @@ function answerError(a: Answer, status: number): string {
   switch (a.error) {
     case "unauthorized": return t("Benutzername oder Passwort falsch.");
     case "conflict": return t("Diesen Benutzernamen gibt es schon – bitte anmelden.");
-    case "rate-limited": return t("Zu viele Versuche – bitte in 15 Minuten wieder probieren.");
+    case "rate-limited": return t("Zu viele Versuche – bitte kurz warten und noch mal probieren.");
     case "invalid-params": return a.message || t("Die Cloud hat die Anfrage abgelehnt.");
     default:
       if (status >= 500) return t("Der Cloud-Dienst hatte einen Fehler – bitte später erneut probieren.");

@@ -1,5 +1,7 @@
 // The chess board (3.87), shared by playing, analysis, Lichess games and the daily puzzle. Looks and behaves like
 // the Lichess board: tap a piece and a square, or drag it; the last move is green, moves slide, arrows show ideas.
+import { ratingGlyph } from "./rating";
+import { RATING_COLOR, type Rating } from "../../../lib/chess-rating";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../../lib/i18n";
@@ -24,10 +26,12 @@ interface Props {
   premove?: Side; pre?: { from: number; to: number } | null; onPremove?: (m: ChMove | null) => void;
   /** Pulsing rings on squares (what the explanation talks about). */
   marks?: { sq: number; tone: "good" | "bad" | "info" }[];
+  /** Chess.com-style rating icon on the target square of the last move; the two squares of that move take its colour. */
+  rating?: { sq: number; r: Rating } | null;
   className?: string;
 }
 
-export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, premove, pre, onPremove, marks, className = "" }: Props) {
+export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, rating, premove, pre, onPremove, marks, className = "" }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const [promo, setPromo] = useState<ChMove[] | null>(null);
   const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number } | null>(null);
@@ -88,7 +92,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, pr
   const animate = !!s.last && s.keys.length !== dropped.current + 1; // a dragged piece is already there
 
   return (
-    <div className={`ch-board ${flip ? "flip" : ""} ${active ? "live" : ""} ${className}`} onContextMenu={pre ? (e) => { e.preventDefault(); onPremove?.(null); } : undefined}>
+    <div className={`ch-board ${flip ? "flip" : ""} ${active ? "live" : ""} ${rating ? "rated" : ""} ${className}`} style={rating ? ({ "--lc": RATING_COLOR[rating.r] } as CSSProperties) : undefined} onContextMenu={pre ? (e) => { e.preventDefault(); onPremove?.(null); } : undefined}>
       {Array.from({ length: 64 }, (_, k) => {
         const i = flip ? 63 - k : k, p = s.b[i], r = i >> 3, c = i & 7;
         const tg = targets.find((m) => m.to === i);
@@ -106,11 +110,12 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, pr
           </button>
         );
       })}
-      {(arrows.length > 0 || badge) && (
+      {(arrows.length > 0 || badge || rating) && (
         <svg className="ch-arrows" viewBox="0 0 8 8" aria-hidden="true">
-          <defs>{(["green", "blue", "red"] as const).map((c) => <marker key={c} id={`ch-ah-${c}`} markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" className={`ch-ah ${c}`} /></marker>)}</defs>
-          {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.38;
+          <defs>{(["green", "blue", "red"] as const).map((c) => <marker key={c} id={`ch-ah-${c}`} markerUnits="userSpaceOnUse" viewBox="0 0 4 4" markerWidth=".5" markerHeight=".5" refX="2.6" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" className={`ch-ah ${c}`} /></marker>)}</defs>
+          {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.3;
             return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} pathLength={1} />; })}
+          {rating && (() => { const p = at(rating.sq); return <g transform={`translate(${p.x + 0.12} ${p.y - 0.62}) scale(${0.5 / 24})`}><g className="ch-rate"><circle cx="12" cy="12" r="13.5" fill="#fff" opacity=".92" />{ratingGlyph(rating.r)}</g></g>; })()}
           {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
         </svg>
       )}

@@ -32,8 +32,8 @@ const MAX_BLOB = 900_000;
 const MAX_BODY = 1_200_000;
 const MAX_ACCOUNTS = 5000;
 const ITERATIONS = 100_000;
-const MAX_FAILS = 8;
-const FAIL_WINDOW_MS = 15 * 60 * 1000;
+const MAX_FAILS = 40;
+const FAIL_WINDOW_MS = 2 * 60 * 1000;
 const SERVICE = "nexus-cloud-account";
 
 const MSG_DB_MISSING = "Die Datenbank ist nicht verbunden – im Worker die D1-Bindung DB eintragen.";
@@ -121,7 +121,7 @@ async function route(request, env, url, cors) {
     return json({ ok: true, user, updatedAt: now }, 200, cors);
   }
 
-  if (await tooManyFails(env, user, ip)) return fail("rate-limited", "Zu viele Versuche – bitte in 15 Minuten wieder probieren.", 429, cors);
+  if (await tooManyFails(env, user, ip)) return fail("rate-limited", "Zu viele Versuche – bitte kurz warten und noch mal probieren.", 429, cors);
   const acc = await env.DB.prepare("SELECT user, auth_salt, auth_hash, blob, updated_at FROM accounts WHERE user = ?1").bind(user).first();
   // Same work for unknown names, so the answer time does not tell which names exist.
   const computed = await hashKey(key, acc?.auth_salt ?? "AAAAAAAAAAAAAAAAAAAAAA==");
@@ -165,7 +165,7 @@ async function route(request, env, url, cors) {
 
 /** The same password check as "login" (rate limit, equal timing for unknown names). null = accepted, else the error answer. */
 async function checkAccountKey(env, user, key, ip, cors) {
-  if (await tooManyFails(env, user, ip)) return fail("rate-limited", "Zu viele Versuche – bitte in 15 Minuten wieder probieren.", 429, cors);
+  if (await tooManyFails(env, user, ip)) return fail("rate-limited", "Zu viele Versuche – bitte kurz warten und noch mal probieren.", 429, cors);
   const acc = await env.DB.prepare("SELECT auth_salt, auth_hash FROM accounts WHERE user = ?1").bind(user).first();
   const computed = await hashKey(key, acc?.auth_salt ?? "AAAAAAAAAAAAAAAAAAAAAA==");
   if (!acc || !sameBytes(computed, String(acc.auth_hash))) {

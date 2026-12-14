@@ -1367,3 +1367,27 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
   .chx-coach .chx-why-btns button:only-child, .chx-coach .chx-why-btns button:nth-child(2) { display: none; }
   .chx-coach .chx-why-list { max-height: 20vh; }
 }
+
+/* ---- 3.96: rating icons and arrows like the big chess sites */
+.ch-board.rated .ch-sq.last::before { background: color-mix(in srgb, var(--lc) 52%, transparent); }
+.ch-arrow { stroke-width: .2; opacity: .88; }
+.ch-arrow.green, .ch-ah.green { stroke: #81b64c; fill: #81b64c; }
+.ch-arrow.blue, .ch-ah.blue { stroke: #5c8bb0; fill: #5c8bb0; }
+.ch-arrow.red, .ch-ah.red { stroke: #e0564a; fill: #e0564a; }
+.ch-rate { filter: drop-shadow(0 .04px .05px rgba(0, 0, 0, .55)); animation: chx-pop .35s cubic-bezier(.2, .9, .3, 1.4) both; transform-box: fill-box; transform-origin: center; }
+.chx-ric { display: inline-block; vertical-align: -0.3em; flex: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .35)); }
+.chx-mv .chx-ric { margin-left: 3px; vertical-align: -0.22em; }
+.chx-coach-top { display: flex; align-items: center; gap: 10px; }
+.chx-coach-top .chx-ric { width: 34px; height: 34px; animation: chx-pop .4s cubic-bezier(.2, .9, .3, 1.4) both; }
+.chx-coach-top > div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.chx-ratings { border: 1px solid var(--border); border-radius: 14px; padding: 8px 10px; background: rgba(0, 0, 0, .1); }
+.chx-ratings table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .86rem; }
+.chx-ratings td { padding: 3px 4px; } .chx-ratings td:nth-child(2), .chx-ratings td:nth-child(3), .chx-ratings th { text-align: center; }
+.chx-ratings th { font-weight: 700; font-size: .78rem; color: var(--muted); }
+.chx-ratings td:first-child { display: flex; align-items: center; gap: 8px; }
+.chx-ratings tr.zero td:not(:first-child) { color: var(--muted); }
+.chx-mlist button .chx-ric { margin-left: 4px; }
+.chx-coach-head { font-size: 1rem; } .chx-coach-head.r-brilliant { color: #1baca6; } .chx-coach-head.r-great { color: #7fa6c9; } .chx-coach-head.r-best, .chx-coach-head.r-excellent { color: #81b64c; } .chx-coach-head.r-good { color: #95b776; } .chx-coach-head.r-book { color: #c9a37a; } .chx-coach-head.r-inaccuracy { color: #f7c631; } .chx-coach-head.r-mistake { color: #ffa459; } .chx-coach-head.r-blunder { color: #fa6a5a; }
+.chx-coach-sub { font-size: .84rem; color: var(--muted); line-height: 1.3; }
+.chx-judge .chx-ric { margin-right: 4px; }
+@media (max-width: 760px) { .chx-coach-top .chx-ric { width: 28px; height: 28px; } .chx-coach-sub { font-size: .76rem; } .chx-coach-head { font-size: .9rem; } }
