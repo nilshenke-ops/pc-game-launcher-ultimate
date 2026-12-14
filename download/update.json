@@ -1,31 +1,26 @@
 {
-  "version": "3.99.0",
+  "version": "3.99.2",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion.exe",
-  "size": 106059437,
-  "sha256": "5914d5dc249833af43831a78b1e6dbac87d9112750ad456a78cc431a7c5a8ab2",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion.exe",
+  "size": 106059903,
+  "sha256": "1c661ebaf2d34f7948744749af4f47c066fccfb5848cc51771b743e1a7b73028",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.99.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.0/PCGameLauncherCompanion-3.99.0-win-x64.zip",
-    "size": 100319782,
-    "sha256": "0413fe92cebf622e5b8ed6d5ebb67f1e77b673587247e12ee9f60ed6e1da894c"
+    "fileName": "PCGameLauncherCompanion-3.99.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion-3.99.2-win-x64.zip",
+    "size": 100320179,
+    "sha256": "4050d1fc103687dcc815062372d37753ae6a046ac91b6b84c84df3d3d4b26acc"
   },
-  "notes": "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett. · Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht. · Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …).",
+  "notes": "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“. · Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie. · Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher.",
   "changes": {
-    "neu": [
-      "Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett.",
-      "Schach: Tabs-Knopf unten rechts, sobald die Tab-Leiste aus dem Bild gescrollt ist – damit wechselt man den Tab aus jeder Ansicht.",
-      "Schach-Analyse: Die Eröffnung steht direkt bei jedem Zug; im Probier-Modus zeigt jeder eigene Zug seine Bewertung (brillant, gut, Fehler …)."
-    ],
+    "neu": [],
     "verbessert": [
-      "Schach-Analyse rechnet etwa 4× schneller (kürzere Rechenzeit pro Stellung).",
-      "Schach-Analyse: Brett etwas kleiner, damit Brett und Erklärung zusammen auf den Bildschirm passen; die Ansicht springt beim Weiterklicken nicht mehr nach unten."
+      "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“.",
+      "Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie.",
+      "Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher."
     ],
-    "behoben": [
-      "Lichess: Die Uhr sprang zurück, wenn Chat- oder Statusmeldungen ankamen. Online-Partien setzen die Uhr nur noch bei einem neuen Zug."
-    ]
+    "behoben": []
   },
-  "signature": "sZZYZ+kHDBB/1brSa1hhcwgQrCLaaJ2us17/5U4H+Jk4lEZSg6lnUd5nduextb2PU5RRbICzfLg1ZTrXr1GFHQ=="
+  "signature": "1V9v+a4XiyyXAo6zpGW0g9syIHVqkwHhgVe6DVUa48DXrz9km+JgGvm/bwrjjPvrgVpQ2phQczRtY68b2zvoXQ=="
 }

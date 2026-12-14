@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.99.2",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion.exe",
+    "size": 106059903,
+    "sha256": "1c661ebaf2d34f7948744749af4f47c066fccfb5848cc51771b743e1a7b73028",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.99.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion-3.99.2-win-x64.zip",
+      "size": 100320179,
+      "sha256": "4050d1fc103687dcc815062372d37753ae6a046ac91b6b84c84df3d3d4b26acc"
+    },
+    "notes": "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“. · Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie. · Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“.",
+        "Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie.",
+        "Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher."
+      ],
+      "behoben": []
+    },
+    "signature": "1V9v+a4XiyyXAo6zpGW0g9syIHVqkwHhgVe6DVUa48DXrz9km+JgGvm/bwrjjPvrgVpQ2phQczRtY68b2zvoXQ=="
+  },
+  {
     "version": "3.99.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1322,34 +1348,5 @@
       "behoben": []
     },
     "signature": "RGDUZYSxWHO1rLaB/u30XS5J4v7Cp9j8T9QjTsgACbG5HwzBxl5algxBGB3IRiJwzAczG9jGyiBoqYBQHJ499w=="
-  },
-  {
-    "version": "3.60.0",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.60.0/PCGameLauncherCompanion.exe",
-    "size": 95247017,
-    "sha256": "51265978ff5363bdb410ddc828f2aa99f5dcfa33159419f312d2aff96d5ee2b9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.60.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.60.0/PCGameLauncherCompanion-3.60.0-win-x64.zip",
-      "size": 89522366,
-      "sha256": "b509fadfd7d8684ddd76dbace6beaf03fc734722139be45e7738c51d5716ae34"
-    },
-    "notes": "**Datei-Ablage in der Insel (neuer Bereich „Ablage“).** Dateien auf die Insel ziehen – auch auf die geschlossene: Sie öffnet sich bei der Ablage, und die Dateien gehen in den Austausch-Ordner am PC. · **JARVIS-Aufträge live in der Insel (AI Activity Island).** Die Insel am PC zeigt, was JARVIS gerade tut, von welchem Gerät der Auftrag auch kommt: · Der PC selbst darf über JARVIS-Aufträge entscheiden, die ein Handy gestellt hat. Andere Geräte sehen und steuern weiter nur ihre eigenen.",
-    "changes": {
-      "neu": [
-        "**Datei-Ablage in der Insel (neuer Bereich „Ablage“).** Dateien auf die Insel ziehen – auch auf die geschlossene: Sie öffnet sich bei der Ablage, und die Dateien gehen in den Austausch-Ordner am PC.",
-        "**JARVIS-Aufträge live in der Insel (AI Activity Island).** Die Insel am PC zeigt, was JARVIS gerade tut, von welchem Gerät der Auftrag auch kommt:"
-      ],
-      "verbessert": [
-        "Der PC selbst darf über JARVIS-Aufträge entscheiden, die ein Handy gestellt hat. Andere Geräte sehen und steuern weiter nur ihre eigenen.",
-        "Bestandsaufnahme „Dynamic Island 2.0“ mit Plan und ehrlichen Grenzen in `docs/DYNAMIC-ISLAND-2.0.md`. Beispiel: Windows-Benachrichtigungen anderer Programme kann eine klassische Windows-Anwendung nicht lesen.",
-        "Tests: Der Test-Helfer nutzt eine gemeinsame Verbindung zum Begleiter, statt für jeden Aufruf eine neue zu öffnen. Das traf die Schutzgrenze für neue Verbindungen; die Insel-Tests laufen dadurch auch schneller."
-      ],
-      "behoben": []
-    },
-    "signature": "plbM6bXYUqgNixIjgVlAuDysYUv0Co96XhWc0co/D3oW5NYNAS7H+NWSRQodk9WokoJRk4fLN4DFvgI00gvQbw=="
   }
 ]
