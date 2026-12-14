@@ -1207,3 +1207,46 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
   .chx-game, .chx-an, .chx-live, .chx-puz { grid-template-columns: auto minmax(0, 1fr); }
   .chx-game { grid-template-areas: "board panel" "board setup"; }
 }
+
+/* Handy wie bei Chess.com: Brett fast randlos, Zeile für Spieler oben/unten, Aktionen als Leiste */
+@media (max-width: 760px) {
+  .mg-full .chx, .mg-stage:fullscreen .chx { --chx-cc: calc((100vw - 28px) / 8); }
+  .mg-stage.mg-full, .mg-stage:fullscreen { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .mg-full .chx .ch-board, .mg-stage:fullscreen .chx .ch-board { padding: 4px; border-radius: 10px; }
+  .chx-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .chx-actions .btn { justify-content: center; }
+  .chx-moves { max-height: 96px; }
+  .chx-note { display: none; }
+}
+/* Querformat auf dem Handy: Brett links so groß wie die Höhe erlaubt, rechts Tabs, Einstellungen, Zugliste */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) {
+  .mg-full .chx, .mg-stage:fullscreen .chx, .chx { --chx-cc: max(30px, calc((100svh - 118px) / 8)); }
+  .mg-stage.mg-full .mg-stage-bar, .mg-stage:fullscreen .mg-stage-bar { position: absolute; top: 6px; right: max(8px, env(safe-area-inset-right)); z-index: 3; }
+  .mg-stage.mg-full .mg-stage-ico, .mg-stage.mg-full .mg-stage-title { display: none; }
+  .chx:has(> .chx-game) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  .chx:has(> .chx-game) > .chx-tabs { grid-column: 2; grid-row: 1; margin-right: 96px; }
+  .chx:has(> .chx-game) > .chx-game { display: contents; }
+  .chx:has(> .chx-game) .chx-boardcol { grid-column: 1; grid-row: 1 / span 3; }
+  .chx:has(> .chx-game) .chx-setup { grid-column: 2; grid-row: 2; }
+  .chx:has(> .chx-game) .chx-panel { grid-column: 2; grid-row: 3; }
+  .chx-note { display: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) {
+  .chx { --chx-cc: max(30px, calc((100svh - 112px) / 8)); }
+  .mg-full .chx, .mg-stage:fullscreen .chx { --chx-cc: max(30px, calc((100svh - 112px) / 8)); }
+  .mg-stage.mg-full, .mg-stage:fullscreen { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .mg-stage.mg-full .mg-stage-bar span, .mg-stage:fullscreen .mg-stage-bar span { display: none; }
+  .chx .chx-pbar { min-height: 32px; padding: 3px 8px; }
+  .chx .chx-pbar .chx-clock { font-size: 1rem; padding: 2px 8px; }
+  .chx .ch-board { padding: 4px; }
+  .chx:has(> .chx-game) > .chx-tabs { margin-right: 100px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) {
+  .chx-tabs button svg { display: none; }
+  .chx-tabs button { padding: 8px 6px; font-size: .8rem; min-height: 38px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) {
+  .chx-tabs { overflow-x: auto; scrollbar-width: none; }
+  .chx-tabs button { flex: 1 0 auto; }
+  .chx:has(> .chx-game) > .chx-tabs { margin-right: 92px; }
+}

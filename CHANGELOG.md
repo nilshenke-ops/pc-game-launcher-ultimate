@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.91.1 – 2026-12-14
+### Verbessert
+- Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat.
+
 ## 3.91.0 – 2026-12-14
 ### Verbessert
 - Schach auf dem Handy: Brett zuerst, Einstellungen darunter und kompakt, alle Tabs und Auswahlleisten passen ohne Abschneiden auf den Bildschirm, größere Tippflächen, Querformat-Layout.
