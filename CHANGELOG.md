@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.5 – 2026-12-14
+### Behoben
+- Schach: Knopfreihen (Analyse, Erklärung, Aufgaben) schneiden den Text nicht mehr ab und überlappen sich nicht mehr; sie brechen auf schmalen Handys in mehrere Zeilen um.
+- Der Tabs-Knopf sitzt über der unteren Leiste und deckt keinen Text mehr ab.
+
 ## 3.99.4 – 2026-12-14
 ### Neu
 - Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren.

@@ -1458,3 +1458,13 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .chx-themes { display: flex; gap: 10px; flex-wrap: wrap; }
 .chx-themes button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid transparent; background: linear-gradient(135deg, var(--l) 50%, var(--d) 50%); }
 .chx-themes button.on { border-color: #fff; }
+
+/* 3.99.5 – buttons never clip or overlap: rows wrap onto the available width */
+.chx-actions, .chx-why-btns, .chx-row-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.chx-actions > *, .chx-why-btns > *, .chx-row-btns > * { width: 100%; min-width: 0; height: auto; min-height: 40px; padding: 6px 10px; white-space: normal; line-height: 1.2; text-align: center; justify-content: center; overflow-wrap: anywhere; }
+.chx button { max-width: 100%; }
+.chx-tabs button { white-space: nowrap; }
+@media (max-width: 900px) {
+  .chx { padding-bottom: 72px; }
+  .chx-tabfab { bottom: calc(92px + env(safe-area-inset-bottom)); right: 12px; }
+}
