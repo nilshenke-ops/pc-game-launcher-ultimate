@@ -1,27 +1,25 @@
 {
-  "version": "3.103.2",
+  "version": "3.104.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion.exe",
-  "size": 106444571,
-  "sha256": "d6c45a0f35cbe2bb562b218c8557b4ed7ff9a6d493ba520156fc1ffbab65cf1b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.0/PCGameLauncherCompanion.exe",
+  "size": 106447568,
+  "sha256": "502a8da6f8b05875249e5465f9d918417272013d4c10506bb9a25ecc5e49cdfe",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.103.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion-3.103.2-win-x64.zip",
-    "size": 100705657,
-    "sha256": "ea4347259dc20665b9515ab57ccc466d1c29903b5b2ed36087dc38f68e4a2d81"
+    "fileName": "PCGameLauncherCompanion-3.104.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.0/PCGameLauncherCompanion-3.104.0-win-x64.zip",
+    "size": 100708642,
+    "sha256": "9aadc91679f4ada6a8b50b913da2640263a9c0c9d1aa91256c875da144181070"
   },
-  "notes": "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …).",
+  "notes": "Schach → Online → „Live zuschauen“: Lichess TV – die gerade beste Partie live auf unserem Brett, mit Uhren und Kanälen (Bullet, Blitz, Schnellschach, Klassisch, Chess960, Bots). · „Turniere live“: echte Turniere, die Lichess überträgt – Partien wählen, Züge erscheinen automatisch, mit Eröffnung und Zugliste.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …)."
+    "neu": [
+      "Schach → Online → „Live zuschauen“: Lichess TV – die gerade beste Partie live auf unserem Brett, mit Uhren und Kanälen (Bullet, Blitz, Schnellschach, Klassisch, Chess960, Bots).",
+      "„Turniere live“: echte Turniere, die Lichess überträgt – Partien wählen, Züge erscheinen automatisch, mit Eröffnung und Zugliste."
     ],
-    "behoben": [
-      "Vollbild auf iPad/iPhone: bleibt jetzt an, bis man den Knopf drückt – Wischen oder Scrollen beendet es nicht mehr. Auf anderen Touch-Geräten bleibt das Spiel groß, falls der Browser das Vollbild selbst beendet.",
-      "Analyse im Vollbild: größeres Brett, nichts ragt mehr über den Rand."
-    ]
+    "verbessert": [],
+    "behoben": []
   },
-  "signature": "IK3EYSmGd2F9x0YGfOWoy4A50J6HiOtvw80Y8x1xrEQJ2oPFh9Grh4bNby/lL/iUeIvb3m1AN6UJmo02zvXKFg=="
+  "signature": "le6SZ2FNkADx7qda0d2uMtxQLaqjELilQUlYNWWmAAnl4ANopND4Ie+3Vb1qRGNKBoHAWdn2wUGH2M1whOhTFQ=="
 }
