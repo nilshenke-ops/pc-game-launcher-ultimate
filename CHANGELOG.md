@@ -1,6 +1,12 @@
 # Änderungsprotokoll
 
-Format: `## 3.102.2 – 2026-12-14
+Format: `## 3.102.3 – 2026-12-14
+
+### Verbessert
+- Schach-Analyse auf dem Tablet: rechte Spalte deutlich breiter (ca. 385 px) wie bei Chess.com, weniger Rand außen herum, damit das Brett trotzdem groß bleibt.
+- Die rechte Spalte lässt sich nicht mehr seitlich verschieben.
+
+## 3.102.2 – 2026-12-14
 
 ### Verbessert
 - Schach-Analyse: Die linke Spalte reicht jetzt bis unten – unter dem Brett sitzen größere Navigationsknöpfe und der Bewertungsverlauf; das Brett bleibt quadratisch.
