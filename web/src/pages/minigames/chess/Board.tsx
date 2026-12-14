@@ -126,6 +126,14 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
               <g className="ch-tag"><rect x={lx} y={ly} width={w} height="0.4" rx="0.2" fill={col} /><text x={lx + w / 2} y={ly + 0.285} textAnchor="middle" fontSize="0.24" fontWeight="800" fill="#fff" fontFamily="system-ui,sans-serif">{lab}</text></g>
             </g>;
           })()}
+          {rating && (rating.r === "best" || rating.r === "excellent" || rating.r === "great" || rating.r === "brilliant") && (() => {
+            const p = at(rating.sq), col = RATING_COLOR[rating.r], n = rating.r === "best" || rating.r === "excellent" ? 10 : 16;
+            return <g key={`b${s.san.length}-${rating.sq}`} className="ch-burst" style={{ "--rc": col } as CSSProperties}>
+              <circle className="ch-shock" cx={p.x} cy={p.y} r=".5" />
+              {Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, d = 0.9 + (i % 3) * 0.35;
+                return <circle key={i} className="ch-spark" cx={p.x} cy={p.y} r={i % 2 ? ".07" : ".1"} style={{ "--x": `${Math.cos(a) * d}px`, "--y": `${Math.sin(a) * d}px`, animationDelay: `${(i % 4) * 25}ms` } as CSSProperties} />; })}
+            </g>;
+          })()}
           {rating && (() => { const p = at(rating.sq); return <g transform={`translate(${p.x + 0.12} ${p.y - 0.62}) scale(${0.5 / 24})`}><g className="ch-rate"><circle cx="12" cy="12" r="13.5" fill="#fff" opacity=".92" />{ratingGlyph(rating.r)}</g></g>; })()}
           {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
         </svg>

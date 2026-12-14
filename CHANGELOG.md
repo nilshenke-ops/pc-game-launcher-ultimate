@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.101.1 – 2026-12-14
+
+### Verbessert
+- Partieanalyse im Stil von Chess.com: Trainer-Sprechblase mit Zugbewertung und Erklärung oben im rechten Bereich, drei Knöpfe „Erklären · Am besten · Nächste“, direkt darunter die Zugliste. Das Brett ist deutlich größer.
+- Explosion (Funken und Welle) auf dem Zielfeld bei besten, exzellenten, großartigen und brillanten Zügen.
+- Probier-Modus: Knöpfe brechen nicht mehr unschön um.
+
 ## 3.101.0 – 2026-12-14
 
 ### Verbessert

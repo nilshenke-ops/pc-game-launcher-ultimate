@@ -9227,6 +9227,8 @@ export const en: Record<string, string> = {
   "Schach zu viert: Rot, Blau, Gelb und Grün ziehen im Uhrzeigersinn. Wer einen König schlägt, wirft den Spieler aus dem Spiel – dessen Figuren bleiben grau als Hindernisse stehen. Der Bauer verwandelt sich auf der 8. Reihe in eine Dame. Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – der König kann geschlagen werden.": "Chess for four: Red, Blue, Yellow and Green move clockwise. Whoever captures a king knocks that player out – their pieces stay on the board in grey as obstacles. A pawn becomes a queen on the 8th rank. Simplified rules: no castling, no en passant, no checkmate – the king can be captured.",
   "Vier Farben auf dem Kreuzbrett: Wer einen König schlägt, wirft den Spieler raus – gegen drei Computer, zu viert an einem Gerät oder online.": "Four colours on the cross-shaped board: capture a king and that player is out – against three computers, four on one device, or online.",
   "{n} gewinnt!": "{n} wins!",
+  "Erklären": "Explain",
+  "Am besten": "Best",
   "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",
