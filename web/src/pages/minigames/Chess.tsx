@@ -11,6 +11,7 @@ import { useRoom } from "../../lib/play-online";
 import { Stockfish, SF_LEVELS } from "../../lib/stockfish";
 import { chFromFen, chUciMove } from "../../lib/chess-pgn";
 import Positions from "./chess/Positions";
+import { useBrilliant } from "./chess/useBrilliant";
 import { openingOf } from "../../lib/chess-learn";
 import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -167,6 +168,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   }, [tips, myTurnFor, fenNow, opp]);
   useEffect(() => () => { tipSf.current?.quit(); tipSf.current = null; }, []);
   const tipArrows = tips && myTurnFor && tipList.fen === fenNow ? tipList.moves.map((u, i) => { const m = chUciMove(s, u); return m ? { from: m.from, to: m.to, color: (i === 0 ? "green" : "blue") as "green" | "blue", n: i + 1 } : null; }).filter((x): x is NonNullable<typeof x> => !!x).reverse() : [];
+  useBrilliant(s, true, opp === "local" ? null : me);
   const myTurn = !s.over && (opp === "local" || (s.turn === me && (opp === "cpu" || (online && room.peers.length >= 2))));
   const flip = opp === "local" ? turned : me === "b";
 
@@ -328,7 +330,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>
         </div>
-      {s.over && overOpen && <GameOver kind={kind} title={title} reason={t(WHY[s.over.why])} opponent={opp === "cpu" ? nameOf(color === "w" ? "b" : "w") : opp === "online" ? nameOf(me === "w" ? "b" : "w") : `${nameOf("w")} · ${nameOf("b")}`}
+      {s.over && overOpen && <GameOver mate={s.over.why === "mate"} kind={kind} title={title} reason={t(WHY[s.over.why])} opponent={opp === "cpu" ? nameOf(color === "w" ? "b" : "w") : opp === "online" ? nameOf(me === "w" ? "b" : "w") : `${nameOf("w")} · ${nameOf("b")}`}
         san={s.san} online={opp === "online"} rematch={rematch} peerGone={opp === "online" && room.peers.length < 2}
         onRematch={askRematch} onAccept={acceptRematch} onDecline={declineRematch} onNew={() => restart()} onAnalyse={() => onAnalyse(toOwn())} onClose={() => setOverOpen(false)} />}
     </div>

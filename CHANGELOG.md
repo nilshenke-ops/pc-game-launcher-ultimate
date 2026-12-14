@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.100.1 – 2026-12-14
+### Neu
+- Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse.
+- Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound.
+- Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).
+- Beides prüft ein kleiner Stockfish im Hintergrund direkt nach jedem Zug; der Ton kommt daher ein bis zwei Sekunden nach dem Zug.
+
 ## 3.100.0 – 2026-12-14
 ### Neu
 - Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen.

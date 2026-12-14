@@ -94,3 +94,36 @@ export function confetti(colors: string[] = ["#a78bfa", "#38bdf8", "#34d399", "#
   };
   requestAnimationFrame(frame);
 }
+
+let brilliantAudio: HTMLAudioElement | null = null;
+/** The scream for a brilliant move (3.100.1). */
+export function brilliantSound() {
+  if (!soundOn() || typeof Audio === "undefined") return;
+  try {
+    brilliantAudio ??= new Audio(`${import.meta.env.BASE_URL}sounds/brilliant.mp3`);
+    brilliantAudio.currentTime = 0; brilliantAudio.volume = 0.9;
+    void brilliantAudio.play().catch(() => { /* blocked until the first tap – harmless */ });
+  } catch { /* no audio */ }
+}
+
+let queenAudio: HTMLAudioElement | null = null;
+/** "Sack the queen" – plays when the queen is sacrificed and the move holds up (3.100.1); cut after 6 s. */
+export function queenSacSound() {
+  if (!soundOn() || typeof Audio === "undefined") return;
+  try {
+    queenAudio ??= new Audio(`${import.meta.env.BASE_URL}sounds/sack-the-queen.mp3`);
+    const a = queenAudio; a.currentTime = 0; a.volume = 0.9;
+    void a.play().catch(() => { /* blocked until the first tap */ });
+    window.setTimeout(() => { if (a.currentTime > 5.8) a.pause(); }, 6000);
+  } catch { /* no audio */ }
+}
+
+const clip: Record<string, HTMLAudioElement> = {};
+/** A short clip from /sounds (checkmate: "all I do is win" for the winner, the loser tune for the loser). */
+export function clipSound(name: "loser-tune" | "all-i-do-is-win") {
+  if (!soundOn() || typeof Audio === "undefined") return;
+  try {
+    const a = (clip[name] ??= new Audio(`${import.meta.env.BASE_URL}sounds/${name}.mp3`));
+    a.currentTime = 0; a.volume = 0.9; void a.play().catch(() => { /* blocked until the first tap */ });
+  } catch { /* no audio */ }
+}

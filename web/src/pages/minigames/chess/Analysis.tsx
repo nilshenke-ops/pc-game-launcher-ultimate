@@ -17,8 +17,9 @@ import { Stockfish, type SfScore } from "../../../lib/stockfish";
 import { Seg, useStored } from "../shared";
 import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
-import { rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
+import { isBadRating, isQueenSac, rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
 import { RatingIcon } from "./rating";
+import { brilliantSound, queenSacSound } from "../fx";
 import { openingOf } from "../../../lib/chess-learn";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
 
@@ -418,6 +419,11 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     excellent: "Fast so gut wie der beste Zug.", good: "Ein ordentlicher Zug, es gab aber etwas Besseres.", book: "Ein bekannter Eröffnungszug.",
     inaccuracy: "Es ging etwas besser.", mistake: "Hier gibt es einen deutlich besseren Zug.", blunder: "Dieser Zug verschenkt fast die ganze Stellung.",
   };
+  useEffect(() => {
+    if (alt || !rt || cur < 1) return;
+    const m = game.moves[cur - 1];
+    if (!isBadRating(rt) && m && isQueenSac(game.states[cur - 1], m)) queenSacSound(); else if (rt === "brilliant") brilliantSound();
+  }, [cur, rt]); // eslint-disable-line react-hooks/exhaustive-deps
   const coachHead = rt ? t(COACH[rt]) : null;
   const sitLine = !alt && mv && cur > 0 ? (() => {
     const a = sitText(evals[cur - 1]), b = sitText(evals[cur]);
