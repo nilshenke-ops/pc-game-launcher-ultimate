@@ -9194,4 +9194,10 @@ export const en: Record<string, string> = {
   "Erstickungsmatt: Der Springer gibt Schach, und der König ist von seinen eigenen Figuren umstellt.": "Smothered mate: the knight gives check and the king is surrounded by its own pieces.",
   "Leitermatt: Zwei Türme drängen den König Reihe für Reihe an den Rand.": "Ladder mate: two rooks push the king to the edge, rank by rank.",
   "Springergabel: Nc7+ greift den König und den Turm a8 gleichzeitig an. Der König muss ziehen, der Turm geht verloren.": "Knight fork: Nc7+ attacks the king and the rook on a8 at once. The king must move, and the rook is lost.",
+  "Dein Gegner bietet eine Revanche an": "Your opponent offers a rematch",
+  "Dein Gegner hat die Revanche abgelehnt.": "Your opponent declined the rematch.",
+  "Dein Gegner ist nicht mehr da.": "Your opponent has left.",
+  "Eröffnung": "Opening",
+  "Warte auf Antwort …": "Waiting for an answer …",
+  "Neues Spiel (gleiche Farben)": "New game (same colours)",
 };

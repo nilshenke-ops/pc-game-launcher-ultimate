@@ -73,7 +73,7 @@ export function confetti(colors: string[] = ["#a78bfa", "#38bdf8", "#34d399", "#
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce") return;
   const cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.className = "mg-confetti"; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-  cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+  cv.setAttribute("aria-hidden", "true"); (document.fullscreenElement ?? document.body).appendChild(cv);
   const c = cv.getContext("2d"); if (!c) { cv.remove(); return; }
   c.scale(dpr, dpr);
   const parts = Array.from({ length: 140 }, () => ({

@@ -41,7 +41,7 @@ export function EvalBar({ e, flip }: { e: { cp?: number | null; mate?: number | 
   const w = e ? (e.mate ? (e.mate > 0 ? 100 : 0) : winPct(e.cp ?? 0)) : 50;
   return (
     <div className={`chx-evalbar ${flip ? "flip" : ""}`} role="img" aria-label={`${t("Bewertung")} ${evalText(e)}`}>
-      <div className="chx-evalbar-w" style={{ height: `${w}%` }} />
+      <div className="chx-evalbar-w" style={{ "--w": `${w}%` } as React.CSSProperties} />
       <span className={`chx-evalbar-t ${w >= 50 ? "w" : "b"}`}>{evalText(e).replace("+", "")}</span>
     </div>
   );

@@ -17,6 +17,7 @@ import { material, MoveTable, PlayerBar } from "./chess/parts";
 import { saveGame } from "../../lib/chess-library";
 import Analysis, { type OwnGame } from "./chess/Analysis";
 import LichessLive from "./chess/LichessLive";
+import GameOver, { type RematchState } from "./chess/GameOver";
 import HomeTab from "./chess/HomeTab";
 import LearnTab from "./chess/LearnTab";
 import { writeJson } from "../../lib/rpc";
@@ -27,7 +28,7 @@ type Opp = "local" | "cpu" | "online";
 type Tab = "home" | "play" | "online" | "learn" | "analyse" | "account";
 const OLD_TABS: Record<string, Tab> = { lichess: "online", chesscom: "online", puzzle: "learn" };
 type Clk = { w: number; b: number; at: number };
-type Msg = { a: "state"; s: ChessState; c?: { id: string; w: number; b: number } };
+type Msg = { a: "state"; s: ChessState; c?: { id: string; w: number; b: number }; sw?: boolean } | { a: "rematch" } | { a: "rematch-no" };
 const TC = [{ id: "off", m: 0, i: 0 }, { id: "1+0", m: 1, i: 0 }, { id: "3+2", m: 3, i: 2 }, { id: "5+0", m: 5, i: 0 }, { id: "10+0", m: 10, i: 0 }, { id: "15+10", m: 15, i: 10 }] as const;
 const fresh = (id: string): Clk => { const x = TC.find((q) => q.id === id) ?? TC[0]; return { w: x.m * 60000, b: x.m * 60000, at: 0 }; };
 const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", repetition: "Dreimal dieselbe Stellung", fifty: "50 Züge ohne Schlagen oder Bauernzug", material: "Zu wenig Material zum Mattsetzen", resign: "Aufgegeben", time: "Zeit abgelaufen" };
@@ -117,16 +118,27 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (push) hist.current.push(n);
     cur.current = n; setS(n); setSure(false);
   };
-  const { room, join, leave, send } = useRoom<Msg>("chess", (d) => { if (d?.a === "state" && chValid(d.s)) commit(d.s, true, d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined); }, (_p, seat) => { if (seat === 0) share(cur.current); });
+  const [swapped, setSwapped] = useState(false);
+  const swapRef = useRef(false);
+  const [rematch, setRematch] = useState<RematchState>("none");
+  const { room, join, leave, send } = useRoom<Msg>("chess", (d) => {
+    if (d?.a === "rematch") { setRematch("got"); return; }
+    if (d?.a === "rematch-no") { setRematch("declined"); return; }
+    if (d?.a === "state" && chValid(d.s)) {
+      if (typeof d.sw === "boolean") { swapRef.current = d.sw; setSwapped(d.sw); }
+      if (!d.s.san.length) setRematch("none");
+      commit(d.s, true, d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined);
+    }
+  }, (_p, seat) => { if (seat === 0) share(cur.current); });
   const online = opp === "online" && room.status === "open";
   // Only the positions since the last capture or pawn move matter for repetition – keeps the messages small.
-  function share(n: ChessState) { send({ a: "state", s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
-  const me: Side | null = opp === "online" ? (room.seat === 0 ? "w" : room.seat === 1 ? "b" : null) : opp === "cpu" ? color : null;
+  function share(n: ChessState) { send({ a: "state", sw: swapRef.current, s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
+  const me: Side | null = opp === "online" ? (room.seat === 0 ? (swapped ? "b" : "w") : room.seat === 1 ? (swapped ? "w" : "b") : null) : opp === "cpu" ? color : null;
   const myTurn = !s.over && (opp === "local" || (s.turn === me && (opp === "cpu" || (online && room.peers.length >= 2))));
   const flip = opp === "local" ? turned : me === "b";
 
   const play = (m: ChMove) => { const n = chPlay(s, m); commit(n); if (online) share(n); };
-  const restart = (id = tcId) => { const n = chNew(); hist.current = [n]; tcRef.current = TC.find((q) => q.id === id && q.m > 0) ?? null; setClk(fresh(id)); commit(n, false); if (online) share(n); };
+  const restart = (id = tcId) => { setRematch("none"); const n = chNew(); hist.current = [n]; tcRef.current = TC.find((q) => q.id === id && q.m > 0) ?? null; setClk(fresh(id)); commit(n, false); if (online) share(n); };
   const pickTc = (id: string) => { setTcId(id); restart(id); };
   const pickOpp = (o: Opp) => { setOpp(o); if (o !== "online") leave(); setScore({ w: 0, b: 0, d: 0 }); restart(); };
   const pickColor = (c: Side) => { setColor(c); setScore({ w: 0, b: 0, d: 0 }); restart(); };
@@ -140,6 +152,18 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (!sure) { setSure(true); window.setTimeout(() => setSure(false), 3500); return; }
     const n = chResign(s, me ?? s.turn); commit(n); if (online) share(n);
   };
+
+  const [overOpen, setOverOpen] = useState(true);
+  useEffect(() => { if (s.over) setOverOpen(true); }, [s.over]);
+  // Rematch like Chess.com: against the computer and on one device it starts at once with the colours swapped; online the
+  // other player is asked first, and the colours swap on both devices.
+  const askRematch = () => {
+    if (opp === "online") { send({ a: "rematch" }); setRematch("sent"); return; }
+    if (opp === "cpu") setColor(color === "w" ? "b" : "w");
+    restart();
+  };
+  const acceptRematch = () => { swapRef.current = !swapRef.current; setSwapped(swapRef.current); restart(); };
+  const declineRematch = () => { send({ a: "rematch-no" }); setRematch("none"); };
 
   // Time control: the clock of the side to move runs down; at zero that side loses on time.
   useEffect(() => {
@@ -252,8 +276,8 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             <span className="chx-tally" title={t("Siege")}>{opp === "cpu" ? `${score[color]} : ${score[color === "w" ? "b" : "w"]}` : `${score.w} : ${score.b}`}</span>
           </div>
           <MoveTable san={s.san} cur={s.san.length} empty={t("Noch keine Züge")} />
-          {s.over && <Result kind={kind} title={title} text={t(WHY[s.over.why])}
-            action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => restart()}>{t("Neues Spiel")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}
+          {s.over && <Result silent kind={kind} title={title} text={t(WHY[s.over.why])}
+            action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={askRematch}>{t("Revanche")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}
           <div className="chx-actions">
             {opp !== "online" && !tc && <Button size="sm" variant="ghost" icon={<Undo2 size={15} />} disabled={hist.current.length < 2 || (thinking && hist.current.length < 3)} onClick={undo}>{t("Zurück")}</Button>}
             {opp === "local" && <Button size="sm" variant="ghost" icon={<FlipVertical2 size={15} />} onClick={() => setTurned(!turned)}>{t("Drehen")}</Button>}
@@ -263,6 +287,9 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>
         </div>
+      {s.over && overOpen && <GameOver kind={kind} title={title} reason={t(WHY[s.over.why])} opponent={opp === "cpu" ? nameOf(color === "w" ? "b" : "w") : opp === "online" ? nameOf(me === "w" ? "b" : "w") : `${nameOf("w")} · ${nameOf("b")}`}
+        san={s.san} online={opp === "online"} rematch={rematch} peerGone={opp === "online" && room.peers.length < 2}
+        onRematch={askRematch} onAccept={acceptRematch} onDecline={declineRematch} onNew={() => restart()} onAnalyse={() => onAnalyse(toOwn())} onClose={() => setOverOpen(false)} />}
     </div>
   );
 }
