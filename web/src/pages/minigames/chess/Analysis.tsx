@@ -486,6 +486,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)}>
           <button type="button" onClick={() => setAuto(!auto)} aria-label={auto ? t("Pause") : t("Automatisch abspielen")} title={auto ? t("Pause") : t("Automatisch abspielen")}>{auto ? <Pause size={17} /> : <Play size={17} />}</button>
         </MoveNav>
+        <div className="chx-bgraph"><EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} /></div>
       </div>
       <div className="chx-panel">
         <div className="chx-panel-top">
@@ -572,7 +573,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             {kept > 0 && <p className="tiny muted">{t("{n} deiner Fehler sind jetzt unter Aufgabe → Eigene Fehler zum Üben.").replace("{n}", String(kept))}</p>}
           </div>
         )}
-        <EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} />
+        <div className="chx-pgraph"><EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} /></div>
         <div className="chx-cloud">
           <Cpu size={14} />
           {live ? <span><b>{evalText(live)}</b> · {t("Tiefe {d}").replace("{d}", String(live.depth))} · {sanLine(s, live.pv).join(" ")}</span>

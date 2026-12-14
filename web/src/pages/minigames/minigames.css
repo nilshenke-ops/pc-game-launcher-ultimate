@@ -1581,3 +1581,21 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
   .chx-an .chx-cbtns button svg { flex: none; }
   .chx-an .chx-cbtns.two button { font-size: .84rem; padding: 6px 10px; gap: 6px; line-height: 1.15; }
 }
+
+/* 3.102.2 – board column reaches down as far as the side panel (board stays square), panel a bit wider */
+@media (min-width: 761px) {
+  .chx-an { grid-template-columns: auto minmax(345px, 1fr); }
+  .chx-an .chx-panel { max-width: 440px; }
+  .chx-an .ch-board, .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(92px, calc((100cqw - 345px - 16px - 34px) / 8), calc((100svh - 370px) / 8))); }
+  .chx-an .chx-boardcol { height: calc(100svh - 104px); }
+  .chx-an .chx-boardcol > .chx-nav { padding: 6px; }
+  .chx-an .chx-boardcol > .chx-nav > button { min-height: 46px; border-radius: 12px; }
+  .chx-an .chx-boardcol > .chx-nav > button svg { width: 22px; height: 22px; }
+}
+
+.chx-bgraph { display: none; }
+@media (min-width: 761px) {
+  .chx-an .chx-pgraph { display: none; }
+  .chx-an .chx-bgraph { display: flex; flex: 1 1 0; min-height: 0; max-height: 260px; }
+  .chx-an .chx-bgraph .chx-graph { height: 100%; }
+}
