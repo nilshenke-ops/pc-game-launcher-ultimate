@@ -6,6 +6,7 @@ import { defaultPrefs } from "./lib/prefs-core";
 import { getPrefs, replacePrefs } from "./lib/prefs";
 import { startDesignAutoSave } from "./lib/design-account";
 import { startAccountAutoApply } from "./lib/account-auto";
+import { FriendInvites } from "./components/friends-live";
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { DEMO_BUILD } from "./lib/demo-flag";
 import { AppShell } from "./components/AppShell";
@@ -294,7 +295,7 @@ export default function App() {
   return (
     <Router>
       <div className="app-bg" aria-hidden><div className="img" /><div className="grid" /><AnimatedBackground /></div>
-      <AccessGate><Gate /></AccessGate>
+      <AccessGate><Gate /><FriendInvites /></AccessGate>
       <Toasts />
       <DesignPreviewBar />
       <LaunchCinema />

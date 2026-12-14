@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.103.0 – 2026-12-14
+
+### Neu
+- Freunde online: Unter Freunde & Gruppe gibt es den neuen Reiter „Freunde online“ mit eigenem Freundescode und Link. Freunde per Code oder Link hinzufügen und sehen, wer gerade online ist und was gespielt wird.
+- Schach mit Freunden: „Zu Schach einladen“ schickt eine Einladung, die beim Freund überall in der App aufpoppt (Annehmen/Ablehnen); danach sitzen beide direkt am Brett.
+- Live zuschauen: Spielt ein Freund Schach, erscheint „Zuschauen“ – du siehst jeden Zug sofort mit.
+- Die Freundesliste steht auch in Schach unter Start und bei Spielen › Online.
+
+### Behoben
+- Zuschauer in einem Online-Schachraum können die Partie nicht mehr versehentlich zurücksetzen oder die Bedenkzeit ändern.
+
 ## 3.102.3 – 2026-12-14
 
 ### Verbessert
