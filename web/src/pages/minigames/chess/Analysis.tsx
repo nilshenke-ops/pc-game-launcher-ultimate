@@ -492,6 +492,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         </div>
         <PlayerBar side={bottom} name={name(bottom)} rating={rating(bottom)} took={bottom === "w" ? cap.w : cap.b} lead={bottom === "w" ? mat : -mat} />
         <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)} />
+        {!alt && <div className="chx-jump"><button type="button" onClick={() => jumpBad(-1)}>{t("← Vorheriger Fehler")}</button><button type="button" onClick={() => jumpBad(1)}>{t("Nächster Fehler →")}</button></div>}
       </div>
       <div className="chx-panel">
         <div className="chx-panel-top">
@@ -543,8 +544,6 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         </div>
         <MoveTable san={game.san} cur={cur} onPick={setCur} marks={ratings} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
         <div className="chx-actions">
-          {!alt && <Button size="sm" variant="ghost" onClick={() => jumpBad(-1)}>{t("← Vorheriger Fehler")}</Button>}
-          {!alt && <Button size="sm" variant="ghost" onClick={() => jumpBad(1)}>{t("Nächster Fehler →")}</Button>}
           {!alt && <Button size="sm" variant="ghost" icon={<MousePointerClick size={14} />} onClick={() => startTry(cur, s)}>{t("Selbst probieren")}</Button>}
           <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyPgn()}>{t("PGN kopieren")}</Button>
         </div>

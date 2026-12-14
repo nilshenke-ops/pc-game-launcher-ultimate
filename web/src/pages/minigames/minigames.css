@@ -1437,3 +1437,12 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-more { align-self: flex-start; background: none; border: 0; color: var(--accent, #a78bfa); font-weight: 600; padding: 4px 0; cursor: pointer; }
 details.chx-ratings { display: block; } details.chx-ratings summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .chx-coach-head { font-size: 1.08rem; } .chx-coach-sub { font-size: .95rem; }
+
+/* 3.99.3 – tidier analysis */
+.chx-jump { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chx-jump button { min-height: 42px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--app-soft); color: inherit; font-weight: 600; font-size: .85rem; }
+.chx-an .chx-actions { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .chx-an .chx-panel .chx-moves { order: -1; max-height: 140px; }
+  .chx-an .chx-panel .chx-panel-top { order: -2; }
+}
