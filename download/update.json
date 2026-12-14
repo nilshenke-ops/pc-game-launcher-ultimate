@@ -1,26 +1,28 @@
 {
-  "version": "3.92.0",
+  "version": "3.94.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion.exe",
-  "size": 106044378,
-  "sha256": "eab1966bac6605889c8a70d2b7222860aa2eab4024462c4f8957096efe0af0e1",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.0/PCGameLauncherCompanion.exe",
+  "size": 106054302,
+  "sha256": "ea8f592d751b1148a292a0ce872eaa6ebac3f8fdd73454c3e1a5a1787fd0f602",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.92.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion-3.92.0-win-x64.zip",
-    "size": 100304907,
-    "sha256": "48480a5679d6c89fbb48787a6144b6e4360ee19fd377ecc51af7b8b933393fb4"
+    "fileName": "PCGameLauncherCompanion-3.94.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.0/PCGameLauncherCompanion-3.94.0-win-x64.zip",
+    "size": 100315145,
+    "sha256": "dd89b66cad12b1270749b933da9b959e931398c186bbb573ef5167c5656a7dfb"
   },
-  "notes": "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort. · Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung. · Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst.",
+  "notes": "Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten. · Schach auf dem Handy: Figuren lassen sich zuverlässig auch durch Antippen (Quelle und Ziel) bewegen – das Brett gibt Berührungen nicht mehr an die Seiten-Scrollgeste ab. · Partieanalyse auf dem Handy: Bewertungsleiste waagerecht über dem Brett, Brett volle Breite und beim Lesen der Erklärungen oben festgehalten.",
   "changes": {
     "neu": [
-      "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort.",
-      "Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung.",
-      "Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst."
+      "Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Schach auf dem Handy: Figuren lassen sich zuverlässig auch durch Antippen (Quelle und Ziel) bewegen – das Brett gibt Berührungen nicht mehr an die Seiten-Scrollgeste ab.",
+      "Partieanalyse auf dem Handy: Bewertungsleiste waagerecht über dem Brett, Brett volle Breite und beim Lesen der Erklärungen oben festgehalten.",
+      "Konfetti erscheint auch im Vollbild."
+    ],
     "behoben": []
   },
-  "signature": "KtlVLq5WZ2SuWL9DY1gb0eBfb+RymhYgnezdelyvepDWNezsYUcrE5HxLO72Sz/saL8dqLwn1BDlgFoeielcRA=="
+  "signature": "4+S1eAnbTkJJ+rTpL7bM5kmeb1K5VAAQ3rDnLdf8D/t06RJlmHrDGYEnnHOk80DVSTkkIzk2hu3WC+O40zjVXg=="
 }
