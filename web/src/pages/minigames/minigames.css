@@ -921,7 +921,7 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 @media (pointer: coarse) { .mg-fs { min-height: 40px; } }
 
 /* --------------------------------------------------------- Schach im Lichess-Stil (3.87) */
-.chx { --chx-cc: max(34px, min(74px, calc((100vw - 660px) / 8), calc((100svh - 250px) / 8))); display: flex; flex-direction: column; gap: 14px; }
+.chx { --chx-cc: max(34px, min(74px, calc((100vw - 780px) / 8), calc((100svh - 250px) / 8))); display: flex; flex-direction: column; gap: 14px; }
 .chx .ch-board { --cc: var(--chx-cc); }
 .chx-an .ch-board { --cc: calc(var(--chx-cc) - 3px); }
 .chx-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(var(--surface-rgb), .5); border: 1px solid var(--border); align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
