@@ -2,7 +2,7 @@
 import { chFromFen } from "./chess-pgn";
 import type { Puzzle } from "./chess-online";
 
-export interface SavedGame { id: string; at: number; white: string; black: string; result: string; san: string[]; mode: "cpu" | "local" | "online" | "import"; name?: string; me?: "w" | "b" | "both" }
+export interface SavedGame { id: string; at: number; white: string; black: string; result: string; san: string[]; mode: "cpu" | "local" | "online" | "import" | "lichess" | "chesscom"; name?: string; me?: "w" | "b" | "both" }
 /** A position from one of your games in which you missed the best move. */
 export interface Mistake { id: string; fen: string; best: string; played: string; bestSan: string; loss: number; side: "w" | "b"; game: string; at: number }
 
@@ -55,4 +55,20 @@ export const mistakePuzzle = (m: Mistake): Puzzle => ({ id: m.id, title: "Aus de
 /** The five moments that swung a game the most: the mover's winning chances before and after (both from the mover's view). */
 export function keyMoments(swings: { ply: number; loss: number }[], n = 5): { ply: number; loss: number }[] {
   return swings.filter((s) => s.loss >= 10).sort((a, b) => b.loss - a.loss).slice(0, n).sort((a, b) => a.ply - b.ply);
+}
+
+// The engine's evaluation of a game is kept too, so a game opens at once even days later (and the tab may have been closed meanwhile).
+const EVALS = "pgl.mg.ch.evals", MAX_EVALS = 40;
+export interface StoredEval { cp?: number | null; mate?: number | null; best?: string; bestUci?: string }
+export const movesKey = (san: string[]) => { let h = 5381; const s = san.join(" "); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return `${san.length}:${h.toString(36)}`; };
+export function loadEvals(san: string[]): StoredEval[] | null {
+  try { const all = JSON.parse(localStorage.getItem(EVALS) ?? "{}") as Record<string, { at: number; e: StoredEval[] }>; const v = all[movesKey(san)]; return v && v.e.length === san.length + 1 ? v.e : null; } catch { return null; }
+}
+export function saveEvals(san: string[], e: StoredEval[]) {
+  try {
+    const all = JSON.parse(localStorage.getItem(EVALS) ?? "{}") as Record<string, { at: number; e: StoredEval[] }>;
+    all[movesKey(san)] = { at: Date.now(), e: e.map((x) => ({ cp: x.cp ?? null, mate: x.mate ?? null, best: x.best, bestUci: x.bestUci })) };
+    const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, MAX_EVALS);
+    localStorage.setItem(EVALS, JSON.stringify(Object.fromEntries(keep)));
+  } catch { /* storage full or blocked */ }
 }

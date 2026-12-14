@@ -10,6 +10,7 @@ import type { Lvl } from "../../lib/minigames2";
 import { useRoom } from "../../lib/play-online";
 import { Stockfish, SF_LEVELS } from "../../lib/stockfish";
 import { chUciMove } from "../../lib/chess-pgn";
+import { openingOf } from "../../lib/chess-learn";
 import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
 import { Board } from "./chess/Board";
@@ -146,7 +147,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     const tm = window.setTimeout(() => { (tipSf.current ??= new Stockfish()).top(fenNow, 5).then((r) => { if (on) setTipList({ fen: fenNow, moves: r.map((x) => x.uci) }); }).catch(() => {}); }, 150);
     return () => { on = false; window.clearTimeout(tm); tipSf.current?.cancel(); };
   }, [tips, myTurnFor, fenNow, opp]);
-  useEffect(() => () => tipSf.current?.quit(), []);
+  useEffect(() => () => { tipSf.current?.quit(); tipSf.current = null; }, []);
   const tipArrows = tips && myTurnFor && tipList.fen === fenNow ? tipList.moves.map((u, i) => { const m = chUciMove(s, u); return m ? { from: m.from, to: m.to, color: (i === 0 ? "green" : "blue") as "green" | "blue", n: i + 1 } : null; }).filter((x): x is NonNullable<typeof x> => !!x).reverse() : [];
   const myTurn = !s.over && (opp === "local" || (s.turn === me && (opp === "cpu" || (online && room.peers.length >= 2))));
   const flip = opp === "local" ? turned : me === "b";
@@ -289,6 +290,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             <span className={`chx-status ${check ? "check" : ""}`}>{s.over ? t(WHY[s.over.why]) : <>{check && <b>{t("Schach!")}</b>}{status}</>}</span>
             <span className="chx-tally" title={t("Siege")}>{opp === "cpu" ? `${score[color]} : ${score[color === "w" ? "b" : "w"]}` : `${score.w} : ${score.b}`}</span>
           </div>
+          {openingOf(s.san) && <div className="chx-opening"><small>{t("Eröffnung")}</small><b>{t(openingOf(s.san)!)}</b></div>}
           <MoveTable san={s.san} cur={s.san.length} empty={t("Noch keine Züge")} />
           {s.over && <Result silent kind={kind} title={title} text={t(WHY[s.over.why])}
             action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={askRematch}>{t("Revanche")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}

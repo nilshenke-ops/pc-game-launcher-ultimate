@@ -65,9 +65,23 @@ export function chessStats(list: SavedGame[], openingOf: (san: string[]) => stri
   const n = w + l + d;
   return { games: n, w, l, d, winRate: n ? Math.round((w / n) * 100) : 0, bestStreak: best, asWhite: aw, asBlack: ab, openings: [...open].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n).slice(0, 3) };
 }
-/** The opening a game started with (the longest of our seven that matches its first moves). */
+/** More named openings (only for the name: the learning area has the seven above). */
+export const NAMED: [string, string[]][] = [
+  ["Königsgambit", ["e4", "e5", "f4"]], ["Wiener Partie", ["e4", "e5", "Nc3"]], ["Läuferspiel", ["e4", "e5", "Bc4"]], ["Mittelgambit", ["e4", "e5", "d4", "exd4", "Qxd4"]],
+  ["Schottische Partie", ["e4", "e5", "Nf3", "Nc6", "d4"]], ["Russische Verteidigung", ["e4", "e5", "Nf3", "Nf6"]], ["Vierspringerspiel", ["e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6"]],
+  ["Skandinavische Verteidigung", ["e4", "d5"]], ["Aljechin-Verteidigung", ["e4", "Nf6"]], ["Pirc-Verteidigung", ["e4", "d6", "d4", "Nf6"]], ["Moderne Verteidigung", ["e4", "g6"]],
+  ["Skandinavisch", ["e4", "d5", "exd5", "Qxd5"]],
+  ["Damengambit abgelehnt", ["d4", "d5", "c4", "e6"]], ["Slawische Verteidigung", ["d4", "d5", "c4", "c6"]], ["Damengambit angenommen", ["d4", "d5", "c4", "dxc4"]],
+  ["Königsindische Verteidigung", ["d4", "Nf6", "c4", "g6"]], ["Nimzo-Indisch", ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4"]], ["Damenindisch", ["d4", "Nf6", "c4", "e6", "Nf3", "b6"]],
+  ["Holländisch", ["d4", "f5"]], ["Trompowsky", ["d4", "Nf6", "Bg5"]], ["Englische Eröffnung", ["c4"]], ["Reti-Eröffnung", ["Nf3", "d5", "c4"]], ["Reti-Eröffnung (Nf3)", ["Nf3"]],
+  ["Bird-Eröffnung", ["f4"]], ["Larsen-Eröffnung", ["b3"]], ["Grob-Eröffnung", ["g4"]], ["Damenbauernspiel", ["d4", "d5"]], ["Indische Verteidigung", ["d4", "Nf6"]], ["Offenes Spiel", ["e4", "e5"]],
+  ["Königsbauernspiel", ["e4"]], ["Damenbauer-Eröffnung", ["d4"]],
+];
+/** The opening a game started with: our seven with full lines first, then the named list (longest match wins). */
 export function openingOf(san: string[]): string | null {
-  let best: Opening | null = null;
-  for (const o of OPENINGS) if (o.moves.length <= san.length && o.moves.every((m, i) => san[i] === m) && (!best || o.moves.length > best.moves.length)) best = o;
-  return best?.name ?? null;
+  let best: { name: string; len: number } | null = null;
+  const pick = (name: string, moves: string[]) => { if (moves.length <= san.length && moves.every((m, i) => san[i] === m) && (!best || moves.length > best.len)) best = { name, len: moves.length }; };
+  for (const o of OPENINGS) pick(o.name, o.moves);
+  for (const [name, moves] of NAMED) pick(name, moves);
+  return (best as { name: string } | null)?.name ?? null;
 }
