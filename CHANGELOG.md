@@ -1,6 +1,10 @@
 # Änderungsprotokoll
 
-Format: `## 3.102.3 – 2026-12-14
+Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, `### Behoben` mit je einem Punkt pro Zeile.
+Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
+für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
+
+## 3.102.3 – 2026-12-14
 
 ### Verbessert
 - Schach-Analyse auf dem Tablet: rechte Spalte deutlich breiter (ca. 385 px) wie bei Chess.com, weniger Rand außen herum, damit das Brett trotzdem groß bleibt.
@@ -26,10 +30,6 @@ Format: `## 3.102.3 – 2026-12-14
 
 ### Verbessert
 - Lernen: Das Brett passt jetzt auf den Bildschirm, die Eröffnungsliste ist eine scrollbare Leiste statt vieler Zeilen.
-
-## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, `### Behoben` mit je einem Punkt pro Zeile.
-Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
-für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.101.2 – 2026-12-14
 
