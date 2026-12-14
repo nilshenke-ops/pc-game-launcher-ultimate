@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.100.3 – 2026-12-14
+### Behoben
+- Schach-Analyse: „Dieser Bereich konnte nicht geladen werden“ (React-Fehler #310) beim Öffnen einer Partieanalyse – für Lichess, Chess.com und eigene Partien. Ursache war ein Sound-Hook an der falschen Stelle; er läuft jetzt vor der frühen Rückgabe.
+
 ## 3.100.2 – 2026-12-14
 ### Verbessert
 - Schach: Die Sounds (Brilliant, Damenopfer, Matt) werden vorab geladen und starten sofort; die Zugprüfung im Hintergrund ist schneller (die Stellung davor ist schon bewertet, nur die danach wird gerechnet).
