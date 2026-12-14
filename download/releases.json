@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.100.1",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.1/PCGameLauncherCompanion.exe",
+    "size": 106419519,
+    "sha256": "3950ae9ca0d403b14f099b8fc024ddcdb3761c9f5a3c1959a1164471b70797a8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.100.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.1/PCGameLauncherCompanion-3.100.1-win-x64.zip",
+      "size": 100680033,
+      "sha256": "873db893a44b320000f56575a50638f88370333eee4ead26a3e59612ae61289f"
+    },
+    "notes": "Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse. · Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound. · Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).",
+    "changes": {
+      "neu": [
+        "Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse.",
+        "Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound.",
+        "Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).",
+        "Beides prüft ein kleiner Stockfish im Hintergrund direkt nach jedem Zug; der Ton kommt daher ein bis zwei Sekunden nach dem Zug."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "nd+OyFgKrMHFPYcNGHgcJ6eqD3Ij8VN6Ggkb/a0YYFCyiWjAAP12it1JqRPNZBRk9fPCgayasGJ4F96kPuxWoA=="
+  },
+  {
     "version": "3.100.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1307,29 +1334,5 @@
       ]
     },
     "signature": "S98RV690xY6Ro8gPEmZarpW841IwAARtjB/7TWKeCqhednYWB682ICfNwV/+esLSKUEuilYwLXnirzYJz3knQg=="
-  },
-  {
-    "version": "3.64.1",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.64.1/PCGameLauncherCompanion.exe",
-    "size": 95307119,
-    "sha256": "4c4d822f778a3188b8b79718e272fa68a9e56c1cd81163be14c024d15174e5d8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.64.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.64.1/PCGameLauncherCompanion-3.64.1-win-x64.zip",
-      "size": 89580524,
-      "sha256": "6185e6ca03d7a65950295bbb5449b93440ee78e5aaa961ae4e61b6ca83093a73"
-    },
-    "notes": "Test: Insel-Widget-Schalter eindeutig (neben „Notiz in der Leiste“ seit 3.63)",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Test: Insel-Widget-Schalter eindeutig (neben „Notiz in der Leiste“ seit 3.63)"
-      ],
-      "behoben": []
-    },
-    "signature": "f9W7eYDVlP1VBRBfxPG3Aqi+TWRuM03eu7guPBGhB2jWb03r2MSI+ALPxXDVczFyFrHkatI70xtAZkoHlC+OnQ=="
   }
 ]
