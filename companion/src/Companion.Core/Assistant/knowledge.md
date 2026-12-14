@@ -401,6 +401,11 @@ Seite: /reversi
 Stichworte: reversi othello steine umdrehen einklemmen brettspiel 8x8 computer zu zweit online zughilfe
 Menü Spielbegleiter → Minispiele → Reversi. 8×8-Brett: Setze so, dass gegnerische Steine zwischen zwei eigenen eingeschlossen werden – sie werden umgedreht; wer am Ende mehr Steine hat, gewinnt. Wer nicht ziehen kann, setzt automatisch aus. Gegen den Computer (Leicht, Mittel, Schwer), zu zweit an einem Gerät oder online über einen Raumcode. „Zughilfe“ zeigt die erlaubten Felder.
 
+## Schach zu viert
+Seite: /schach-zu-viert
+Stichworte: schach zu viert vier spieler 4 spieler kreuzbrett rot blau gelb grün online freunde
+Menü Spielbegleiter → Minispiele → Schach zu viert. Kreuzförmiges 14×14-Brett mit vier Farben (Rot, Blau, Gelb, Grün), die im Uhrzeigersinn ziehen. Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus (dessen Figuren bleiben grau stehen); der Bauer wird auf der 8. Reihe zur Dame; der letzte übrige Spieler gewinnt. Gegen drei Computer (Leicht, Mittel, Schwer), zu viert an einem Gerät oder online mit Raumcode (bis zu vier Personen, freie Plätze spielt der Computer des Gastgebers). Läuft ohne PC.
+
 ## Schach
 Seite: /schach
 Stichworte: schach chess brettspiel figuren könig dame turm läufer springer bauer matt patt rochade en passant umwandlung computer zu zweit online lichess chess.com ziehen analyse partieanalyse auswertung genauigkeit patzer fehler ungenauigkeit pgn stockfish aufgabe puzzle taktik vollbild

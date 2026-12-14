@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.101.0 – 2026-12-14
+
+### Verbessert
+- Partieanalyse: das Brett ist im Vollbild (iPad/Tablet) deutlich größer.
+
+### Neu
+- **Schach zu viert** (Minispiele): Kreuzbrett mit Rot, Blau, Gelb und Grün – gegen 3 Computer (Leicht/Mittel/Schwer), zu viert an einem Gerät oder online (bis zu 4 Personen, freie Farben spielt der Computer des Gastgebers). Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus; der letzte übrige Spieler gewinnt.
+
 ## 3.100.3 – 2026-12-14
 ### Behoben
 - Schach-Analyse: „Dieser Bereich konnte nicht geladen werden“ (React-Fehler #310) beim Öffnen einer Partieanalyse – für Lichess, Chess.com und eigene Partien. Ursache war ein Sound-Hook an der falschen Stelle; er läuft jetzt vor der frühen Rückgabe.
