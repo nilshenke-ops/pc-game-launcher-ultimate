@@ -133,6 +133,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const [g, setG] = useState<Loaded | null>(null);
   const [cur, setCur] = useState(0);
   const [moreWhy, setMoreWhy] = useState(false);
+  const [coachImg, setCoachImg] = useState(true);
   const [auto, setAuto] = useState(false);
   const [linesOn, setLinesOn] = useState(false);
   const [lines, setLines] = useState<{ fen: string; l: { uci: string; cp: number | null; mate: number | null }[] }>({ fen: "", l: [] });
@@ -498,7 +499,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         {alt ? null : (
           <>
             <div className="chx-coach-row">
-              <span className="chx-avatar" aria-hidden><Bot size={30} /></span>
+              <span className="chx-avatar" aria-hidden>{coachImg ? <img src={`${import.meta.env.BASE_URL}coach.jpg`} alt="" onError={() => setCoachImg(false)} /> : <Bot size={30} />}</span>
               <div className={`chx-bubble ${rt ? `r-${rt}` : ""}`}>
                 <div className="chx-bubble-head">
                   {rt && <RatingIcon r={rt} size={26} title={t(RATING_LABEL[rt])} />}

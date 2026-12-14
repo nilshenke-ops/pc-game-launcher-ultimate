@@ -1536,3 +1536,5 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .ch-burst .ch-shock { fill: none; stroke: var(--rc); stroke-width: .07; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ch-shock .7s ease-out both; }
 @keyframes ch-shock { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(3.2); } }
 @media (prefers-reduced-motion: reduce) { .ch-burst * { animation: none; } }
+.chx-avatar { overflow: hidden; }
+.chx-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
