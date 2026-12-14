@@ -3,7 +3,7 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
+import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
@@ -368,7 +368,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const altEv = alt ? alt.evs[alt.evs.length - 1] : null;
   const shownEval = alt ? (altEv ? { cp: altEv.cp, mate: altEv.mate } : null) : live && live.depth > DEPTH ? { cp: live.cp, mate: live.mate } : ev;
   const arrows: Arrow[] = [];
-  const bestHere = alt ? (alt.hint ? altEv?.best ?? undefined : undefined) : live?.best ?? ev?.bestUci ?? (hint?.fen === stateFen ? hint.best : undefined);
+  const bestHere = alt ? (alt.demo ? undefined : altEv?.best ?? undefined) : live?.best ?? ev?.bestUci ?? (hint?.fen === stateFen ? hint.best : undefined);
   if (bestHere && !shown.over) { const m = chUciMove(shown, bestHere); if (m) arrows.push({ from: m.from, to: m.to, color: "blue" }); }
   // after a bad move: the move that was better, in green, on the position before
   const prevBest = mv?.judgment ? evals[cur - 1]?.bestUci : undefined;
@@ -448,7 +448,6 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             <div className="chx-why-btns">
               <Button size="sm" icon={<Undo2 size={14} />} disabled={altN < 2 || !!alt.demo} onClick={altBack}>{t("Zug zurück")}</Button>
               <Button size="sm" icon={<Bot size={14} />} disabled={!!shown.over || !!alt.demo} onClick={() => void engineMove()}>{t("Computer zieht")}</Button>
-              <Button size="sm" icon={<Eye size={14} />} onClick={() => setAlt((a) => (a ? { ...a, hint: !a.hint } : a))}>{alt.hint ? t("Tipp aus") : t("Tipp")}</Button>
               <Button size="sm" variant="primary" icon={<X size={14} />} onClick={() => { altRun.current++; setAlt(null); }}>{t("Zurück zur Partie")}</Button>
             </div>
           </div>
