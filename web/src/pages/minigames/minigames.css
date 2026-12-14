@@ -1402,7 +1402,8 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-an, .chx-an * { overflow-anchor: none; }
 .chx-boardrow { position: relative; }
 @media (min-width: 761px) {
-  .chx-an .ch-board { --cc: max(30px, min(calc(var(--chx-cc) - 3px), calc((100svh - 480px) / 8))); }
+  .chx-an .ch-board { --cc: max(34px, min(calc(var(--chx-cc) - 3px), calc((100svh - 300px) / 8))); }
+  .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(calc(var(--chx-cc) - 20px), calc((100svh - 300px) / 8))); }
   .chx-coach { min-height: 200px; }
 }
 @media (max-width: 760px) { .chx-coach { min-height: 150px; } }
@@ -1480,3 +1481,23 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .chx-pos-item small { opacity: .7; }
 .chx-pos-paste { display: grid; grid-template-columns: 1fr auto 44px; gap: 6px; }
 .chx-pos-paste input { min-width: 0; min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--app-soft); color: inherit; padding: 0 10px; }
+
+/* 3.101 – chess for four */
+.c4-players { display: flex; flex-wrap: wrap; gap: 8px; }
+.c4-pl { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--app-soft); font-weight: 600; font-size: .85rem; }
+.c4-pl i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+.c4-pl.on { border-color: var(--pc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 45%, transparent); }
+.c4-pl.out { opacity: .45; text-decoration: line-through; }
+.c4-board { gap: 0; --c4: min(46px, calc((100svh - 330px) / 14), calc((100vw - 380px) / 14)); display: grid; grid-template-columns: repeat(14, var(--c4)); grid-template-rows: repeat(14, var(--c4)); width: max-content; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 16px; background: linear-gradient(160deg, #5b3a1e, #3b2412); touch-action: manipulation; user-select: none; }
+@media (max-width: 900px) { .c4-board { --c4: min(46px, calc((100vw - 52px) / 14)); } }
+.c4-void { background: transparent; }
+.c4-sq { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; width: var(--c4); height: var(--c4); cursor: pointer; }
+.c4-sq.l { background: #f0d9b5; } .c4-sq.d { background: #b58863; }
+.c4-sq.last::after { content: ""; position: absolute; inset: 0; background: rgba(155, 199, 0, .45); }
+.c4-sq.sel::after { content: ""; position: absolute; inset: 0; background: rgba(20, 120, 220, .45); }
+.c4-sq.go::before { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 20, 20, .35); z-index: 2; }
+.c4-sq.cap::before { content: ""; position: absolute; inset: 0; border: 3px solid rgba(220, 40, 40, .7); z-index: 2; }
+.c4-sq.chk::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 0, 0, .75), transparent 70%); }
+.c4-pc { position: relative; z-index: 1; display: grid; place-items: center; width: 86%; height: 86%; border-radius: 50%; background: var(--pc); box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.c4-pc img { width: 88%; height: 88%; pointer-events: none; }
+.c4-pc.dead { opacity: .55; }
