@@ -406,6 +406,21 @@ Seite: /schach-zu-viert
 Stichworte: schach zu viert vier spieler 4 spieler kreuzbrett rot blau gelb grün online freunde
 Menü Spielbegleiter → Minispiele → Schach zu viert. Kreuzförmiges 14×14-Brett mit vier Farben (Rot, Blau, Gelb, Grün), die im Uhrzeigersinn ziehen. Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus (dessen Figuren bleiben grau stehen); der Bauer wird auf der 8. Reihe zur Dame; der letzte übrige Spieler gewinnt. Gegen drei Computer (Leicht, Mittel, Schwer), zu viert an einem Gerät oder online mit Raumcode (bis zu vier Personen, freie Plätze spielt der Computer des Gastgebers). Läuft ohne PC.
 
+## Kartenwirbel
+Seite: /kartenwirbel
+Stichworte: kartenwirbel uno kartenspiel farben zahlen aussetzen richtungswechsel zieh zwei farbwahl zieh vier letzte karte
+Menü Spielbegleiter → Minispiele → Kartenwirbel. Ablegespiel mit 108 eigenen Karten: gleiche Farbe oder gleiches Symbol legen, Aktionskarten (Aussetzen, Richtungswechsel, +2) und Farbwahl/+4. Wer zuletzt zwei Karten hat, tippt „Letzte Karte!“, sonst zwei Strafkarten. 2 bis 6 Spieler gegen Computer, an einem Gerät (Karten verdeckt beim Weitergeben) oder online mit Raumcode. Läuft ohne PC.
+
+## Rommé
+Seite: /romme
+Stichworte: rommé romme rummy kartenspiel auslegen anlegen satz folge joker 30 punkte minuspunkte
+Menü Spielbegleiter → Minispiele → Rommé. Zwei Kartenspiele mit sechs Jokern, 13 Karten pro Spieler. Ziehen (Stapel oder abgelegte Karte), Sätze und Folgen auslegen (erstes Auslegen mindestens 30 Punkte), an Kombinationen anlegen, eine Karte ablegen. Wer zuerst alle Karten los ist, gewinnt; Restkarten zählen als Minuspunkte. 2 bis 6 Spieler gegen Computer, an einem Gerät oder online. Läuft ohne PC.
+
+## Schlangen & Leitern
+Seite: /schlangen-leitern
+Stichworte: schlangen leitern rutsche leiterspiel würfel brettspiel karten maps dschungel weltall unterwasser vulkan süßigkeiten
+Menü Spielbegleiter → Minispiele → Schlangen & Leitern. Würfelspiel auf einem 10×10-Brett mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten). Leitern bringen nach oben, Schlangen nach unten; Optionen „Genau auf 100“ und „Sechs darf nochmal“. 2 bis 6 Spieler gegen Computer, an einem Gerät oder online. Läuft ohne PC.
+
 ## Schach
 Seite: /schach
 Stichworte: schach chess brettspiel figuren könig dame turm läufer springer bauer matt patt rochade en passant umwandlung computer zu zweit online lichess chess.com ziehen analyse partieanalyse auswertung genauigkeit patzer fehler ungenauigkeit pgn stockfish aufgabe puzzle taktik vollbild

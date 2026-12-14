@@ -39,6 +39,9 @@ const Geography = lazy(() => import("./Geography"));
 const Blockfall = lazy(() => import("./Blockfall"));
 const Wortle = lazy(() => import("./Wortle"));
 const Chess4 = lazy(() => import("./Chess4"));
+const Wirbel = lazy(() => import("./Wirbel"));
+const Romme = lazy(() => import("./Romme"));
+const Ladders = lazy(() => import("./Ladders"));
 const Gomoku = lazy(() => import("./Gomoku"));
 const Invaders = lazy(() => import("./Invaders"));
 const Flutter = lazy(() => import("./Flutter"));
@@ -50,7 +53,7 @@ const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction
 
 const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
-  chess: Chess, chess4: Chess4, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
+  chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
   geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
