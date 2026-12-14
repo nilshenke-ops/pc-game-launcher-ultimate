@@ -243,7 +243,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
         {err && <p className="chx-err">{err}</p>}
       </div>
       {over && overOpen && st.status !== "aborted" && pos.s.san.length > 0 && (
-        <GameOver kind={st.winner ? (st.winner === (me === "w" ? "white" : "black") ? "win" : "lose") : "draw"} title={result ?? ""} reason={t(STATUS[st.status] ?? st.status)}
+        <GameOver mate={st.status === "mate"} kind={st.winner ? (st.winner === (me === "w" ? "white" : "black") ? "win" : "lose") : "draw"} title={result ?? ""} reason={t(STATUS[st.status] ?? st.status)}
           opponent={pname(pl(top))} san={pos.s.san} online={false} rematch="none"
           onRematch={() => { setGame(null); setGameId(null); }} onAccept={() => {}} onDecline={() => {}} onNew={() => { setGame(null); setGameId(null); }}
           onAnalyse={() => onAnalyse(toOwn())} onClose={() => setOverOpen(false)} />

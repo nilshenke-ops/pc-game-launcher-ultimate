@@ -6,12 +6,12 @@ import { Crown, Handshake, LineChart, RefreshCw, RotateCcw, Swords, X } from "lu
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { openingOf } from "../../../lib/chess-learn";
-import { confetti, sfx } from "../fx";
+import { clipSound, confetti, sfx } from "../fx";
 import { buzz, portalRoot } from "../shared";
 
 export type RematchState = "none" | "sent" | "got" | "declined";
 interface Props {
-  kind: "win" | "lose" | "draw"; title: string; reason: string; opponent: string; san: string[]; online: boolean; rematch: RematchState; peerGone?: boolean;
+  kind: "win" | "lose" | "draw"; title: string; reason: string; opponent: string; san: string[]; online: boolean; rematch: RematchState; peerGone?: boolean; mate?: boolean;
   onRematch: () => void; onAccept: () => void; onDecline: () => void; onNew: () => void; onAnalyse: () => void; onClose: () => void;
 }
 
@@ -19,7 +19,7 @@ export default function GameOver(p: Props) {
   const { kind } = p;
   useEffect(() => {
     buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40);
-    if (kind === "win") { sfx("win"); confetti(); } else if (kind === "lose") sfx("lose"); else sfx("draw");
+    if (kind === "win") { if (p.mate) clipSound("all-i-do-is-win"); else sfx("win"); confetti(); } else if (kind === "lose") { if (p.mate) clipSound("loser-tune"); else sfx("lose"); } else sfx("draw");
   }, [kind]);
   const opening = openingOf(p.san);
   const Icon = kind === "win" ? Crown : kind === "draw" ? Handshake : Swords;

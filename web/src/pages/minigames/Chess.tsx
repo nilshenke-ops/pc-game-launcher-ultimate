@@ -330,7 +330,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>
         </div>
-      {s.over && overOpen && <GameOver kind={kind} title={title} reason={t(WHY[s.over.why])} opponent={opp === "cpu" ? nameOf(color === "w" ? "b" : "w") : opp === "online" ? nameOf(me === "w" ? "b" : "w") : `${nameOf("w")} · ${nameOf("b")}`}
+      {s.over && overOpen && <GameOver mate={s.over.why === "mate"} kind={kind} title={title} reason={t(WHY[s.over.why])} opponent={opp === "cpu" ? nameOf(color === "w" ? "b" : "w") : opp === "online" ? nameOf(me === "w" ? "b" : "w") : `${nameOf("w")} · ${nameOf("b")}`}
         san={s.san} online={opp === "online"} rematch={rematch} peerGone={opp === "online" && room.peers.length < 2}
         onRematch={askRematch} onAccept={acceptRematch} onDecline={declineRematch} onNew={() => restart()} onAnalyse={() => onAnalyse(toOwn())} onClose={() => setOverOpen(false)} />}
     </div>

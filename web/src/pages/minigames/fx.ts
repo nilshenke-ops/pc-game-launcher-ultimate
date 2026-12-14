@@ -117,3 +117,13 @@ export function queenSacSound() {
     window.setTimeout(() => { if (a.currentTime > 5.8) a.pause(); }, 6000);
   } catch { /* no audio */ }
 }
+
+const clip: Record<string, HTMLAudioElement> = {};
+/** A short clip from /sounds (checkmate: "all I do is win" for the winner, the loser tune for the loser). */
+export function clipSound(name: "loser-tune" | "all-i-do-is-win") {
+  if (!soundOn() || typeof Audio === "undefined") return;
+  try {
+    const a = (clip[name] ??= new Audio(`${import.meta.env.BASE_URL}sounds/${name}.mp3`));
+    a.currentTime = 0; a.volume = 0.9; void a.play().catch(() => { /* blocked until the first tap */ });
+  } catch { /* no audio */ }
+}

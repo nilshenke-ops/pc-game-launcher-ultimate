@@ -8,6 +8,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Neu
 - Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse.
 - Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound.
+- Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).
 - Beides prüft ein kleiner Stockfish im Hintergrund direkt nach jedem Zug; der Ton kommt daher ein bis zwei Sekunden nach dem Zug.
 
 ## 3.100.0 – 2026-12-14
