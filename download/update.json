@@ -1,24 +1,26 @@
 {
-  "version": "3.91.1",
+  "version": "3.92.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.91.1/PCGameLauncherCompanion.exe",
-  "size": 106039574,
-  "sha256": "921a8b879dfa205652f6d2add6b2603a18cd6edcf87fe6602aca91a910ef3f73",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion.exe",
+  "size": 106044378,
+  "sha256": "eab1966bac6605889c8a70d2b7222860aa2eab4024462c4f8957096efe0af0e1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.91.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.91.1/PCGameLauncherCompanion-3.91.1-win-x64.zip",
-    "size": 100300247,
-    "sha256": "3c9424856e4dc24615e01f5b95319d6c79c053441c9339f68939df4afd501fb3"
+    "fileName": "PCGameLauncherCompanion-3.92.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion-3.92.0-win-x64.zip",
+    "size": 100304907,
+    "sha256": "48480a5679d6c89fbb48787a6144b6e4360ee19fd377ecc51af7b8b933393fb4"
   },
-  "notes": "Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat.",
+  "notes": "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort. · Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung. · Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat."
+    "neu": [
+      "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort.",
+      "Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung.",
+      "Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "29w6tnbRzbqw1I559S5gmDjLJ16g1G0NSLffw3Ww/cI/zgUDxHKEYGh/4k6YNWa01u+cCvxuR+XtiTCdUOj2OQ=="
+  "signature": "KtlVLq5WZ2SuWL9DY1gb0eBfb+RymhYgnezdelyvepDWNezsYUcrE5HxLO72Sz/saL8dqLwn1BDlgFoeielcRA=="
 }
