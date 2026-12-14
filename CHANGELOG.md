@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.101.2 – 2026-12-14
+
+### Verbessert
+- Partieanalyse: Das Brett richtet sich nach dem wirklich freien Platz und ist auf Tablet und PC deutlich größer.
+- Rechts scrollt nur noch die Seitenleiste (Trainer, Züge, Genauigkeit) – das Brett bleibt stehen, wie bei Chess.com.
+- Trainer-Knöpfe „Erklären · Am besten · Nächste“ mit Symbolen, kräftigen Farben und klarem Druckeffekt; „Am besten“ erscheint nur, wenn es einen besseren Zug gab.
+- Trainer-Bild: liegt `coach.jpg` im Ordner `public`, erscheint es statt des Roboters.
+
 ## 3.101.1 – 2026-12-14
 
 ### Verbessert

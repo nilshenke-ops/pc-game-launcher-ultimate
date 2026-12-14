@@ -1538,3 +1538,25 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 @media (prefers-reduced-motion: reduce) { .ch-burst * { animation: none; } }
 .chx-avatar { overflow: hidden; }
 .chx-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+/* 3.101.2 – clear coach buttons; board stays, only the right side scrolls */
+.chx-cbtns { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.chx-cbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 0; border-bottom: 3px solid rgba(0, 0, 0, .35); background: #3a3650; color: #fff; font-weight: 800; font-size: .95rem; box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .9); transition: transform .08s, filter .15s; }
+.chx-cbtns button:hover:not(:disabled) { filter: brightness(1.15); }
+.chx-cbtns button:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+.chx-cbtns button.go { background: #81b64c; border-bottom-color: #45753c; color: #fff; }
+.chx-cbtns button:disabled { opacity: .5; }
+.chx-cbtns.two button { min-height: 40px; background: rgba(var(--surface-rgb), .75); border: 1px solid var(--border); border-bottom: 3px solid rgba(0, 0, 0, .3); font-weight: 700; font-size: .88rem; }
+@media (min-width: 761px) {
+  .chx-an { align-items: start; }
+  .chx-an .chx-boardcol { position: sticky; top: 84px; }
+  .chx-an .chx-panel { max-height: calc(100svh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+/* 3.101.2 – analysis board sized by the space it really has (not the window) */
+@media (min-width: 761px) {
+  .chx-an { container-type: inline-size; grid-template-columns: auto minmax(260px, 1fr); gap: 14px; justify-content: stretch; }
+  .chx-an .chx-panel > * { flex-shrink: 0; }
+  .chx-an .chx-avatar { width: 44px; height: 44px; }
+  .chx-an .chx-panel { max-width: 400px; }
+  .chx-an .ch-board, .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(92px, calc((100cqw - 260px - 14px - 34px) / 8), calc((100svh - 190px) / 8))); }
+}
