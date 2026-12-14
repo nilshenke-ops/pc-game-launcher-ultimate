@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2, RefreshCw, Search, Swords, Trophy } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
-import { chessComProfile, chessComRunning, chessComStats, OnlineError, validUser, type CcLive, type CcProfile, type CcStats } from "../../../lib/chess-online";
+import { chessComProfile, chessComRunning, OnlineError, validUser, type CcLive, type CcProfile } from "../../../lib/chess-online";
 import { chFromFen } from "../../../lib/chess-pgn";
 import { chCaptured } from "../../../lib/minigames3";
 import { Seg, useStored } from "../shared";
@@ -28,7 +28,7 @@ export default function ChessCom() {
   const [view, setView] = useStored<"games" | "puzzle">("pgl.mg.ch.ccView", "games");
   const [name, setName] = useStored("pgl.mg.ch.ccName", "");
   const [input, setInput] = useState(name);
-  const [prof, setProf] = useState<{ p: CcProfile; s: CcStats; live: CcLive[] } | null>(null);
+  const [prof, setProf] = useState<{ p: CcProfile; live: CcLive[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const ac = useRef<AbortController | null>(null);
@@ -39,9 +39,8 @@ export default function ChessCom() {
     setBusy(true); setErr(null);
     (async () => { // one after another, as Chess.com asks
       const p = await chessComProfile(user, a.signal);
-      const s = await chessComStats(user, a.signal);
       const live = await chessComRunning(user, a.signal).catch(() => []);
-      setProf({ p, s, live }); setName(p.username);
+      setProf({ p, live }); setName(p.name);
     })().catch((e) => { if ((e as Error).name === "AbortError") return; setProf(null); setErr(e instanceof OnlineError && e.kind === "notfound" ? t("Diesen Chess.com-Namen gibt es nicht.") : e instanceof Error ? t(e.message) : t("Das hat nicht geklappt – bitte nochmal versuchen.")); })
       .finally(() => { if (ac.current === a) setBusy(false); });
   };
@@ -70,23 +69,23 @@ export default function ChessCom() {
               <div className="ccx-prof">
                 {prof.p.avatar ? <img src={prof.p.avatar} alt="" width={64} height={64} referrerPolicy="no-referrer" /> : <span className="ccx-av">♞</span>}
                 <div className="ccx-who">
-                  <b>{prof.p.title && <em>{prof.p.title}</em>} {prof.p.username}</b>
-                  <span>{[prof.p.name, prof.p.country, prof.p.followers != null ? `${prof.p.followers.toLocaleString()} ${t("Follower")}` : ""].filter(Boolean).join(" · ")}</span>
+                  <b>{prof.p.title && <em>{prof.p.title}</em>} {prof.p.name}</b>
+                  <span>{prof.p.country ?? ""}</span>
                 </div>
-                <a className="btn sm ghost" href={prof.p.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Profil")}</a>
-                <Button size="sm" icon={<RefreshCw size={14} />} onClick={() => load(prof.p.username)} disabled={busy}>{t("Aktualisieren")}</Button>
+                <a className="btn sm ghost" href={`https://www.chess.com/member/${prof.p.name}`} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Profil")}</a>
+                <Button size="sm" icon={<RefreshCw size={14} />} onClick={() => load(prof.p.name)} disabled={busy}>{t("Aktualisieren")}</Button>
               </div>
               <div className="ccx-rate">
-                {prof.s.ratings.map((r) => (
-                  <div key={r.mode}><span>{t(MODE[r.mode])}</span><b>{r.rating}</b><small>{r.win}–{r.draw}–{r.loss}{r.best ? ` · ${t("Best")} ${r.best}` : ""}</small></div>
+                {prof.p.ratings.map((r) => (
+                  <div key={r.kind}><span>{t(MODE[r.kind] ?? r.kind)}</span><b>{r.rating}</b><small>{r.win}–{r.draw}–{r.loss}{r.best ? ` · ${t("Best")} ${r.best}` : ""}</small></div>
                 ))}
-                {prof.s.tactics ? <div><span>{t("Aufgaben")}</span><b>{prof.s.tactics}</b><small>{t("Höchstwert")}</small></div> : null}
-                {prof.s.ratings.length === 0 && <p className="muted">{t("Noch keine Wertung.")}</p>}
+                {prof.p.puzzle ? <div><span>{t("Aufgaben")}</span><b>{prof.p.puzzle}</b><small>{t("Höchstwert")}</small></div> : null}
+                {prof.p.ratings.length === 0 && <p className="muted">{t("Noch keine Wertung.")}</p>}
               </div>
               <h3 className="ccx-h">{t("Laufende Fernpartien")}</h3>
               {prof.live.length === 0 && <p className="muted">{t("Gerade läuft keine Fernpartie. Live-Partien (Blitz, Schnellschach) erscheinen hier nicht – die spielst du im Chess.com-Fenster.")}</p>}
               <div className="ccx-games">
-                {prof.live.map((g) => <LiveGame key={g.url} g={g} me={prof.p.username.toLowerCase()} />)}
+                {prof.live.map((g) => <LiveGame key={g.url} g={g} me={prof.p.name.toLowerCase()} />)}
               </div>
             </>
           )}

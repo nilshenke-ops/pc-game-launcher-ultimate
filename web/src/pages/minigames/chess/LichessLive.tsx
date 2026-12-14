@@ -7,7 +7,7 @@ import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { chCaptured, chNew, chPlay, type ChMove, type Chess, type Side } from "../../../lib/minigames3";
 import { chFromFen, chUci, chUciMove } from "../../../lib/chess-pgn";
-import { lichess, lichessAuth, lichessLogin, lichessLoginError, lichessLogout, LichessError, type LiFull, type LiPlayer, type LiState } from "../../../lib/lichess-play";
+import { lichess, lichessAuth, lichessLogin, lichessLoginError, lichessLogout, onLichessAuthChange, LichessError, type LiFull, type LiPlayer, type LiState } from "../../../lib/lichess-play";
 import { Seg, useStored } from "../shared";
 import { sfx } from "../fx";
 import { Board } from "./Board";
@@ -29,7 +29,11 @@ function replay(fen: string, moves: string): { s: Chess; ok: boolean } {
 
 export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnGame) => void; onBusy: (busy: boolean) => void }) {
   const [auth, setAuth] = useState(lichessAuth);
-  const [loginErr] = useState(lichessLoginError);
+  const [loginErr, setLoginErr] = useState(lichessLoginError);
+  const [waiting, setWaiting] = useState(false);
+  // the sign-in runs in a small Lichess window; it reports back through localStorage
+  useEffect(() => onLichessAuthChange(() => { setAuth(lichessAuth()); setLoginErr(lichessLoginError()); setWaiting(false); }), []);
+  const login = () => { setLoginErr(null); setWaiting(true); void lichessLogin("#/schach"); };
   const [kind, setKind] = useStored<"human" | "ai">("pgl.mg.ch.liKind", "human");
   const [pool, setPool] = useStored<string>("pgl.mg.ch.liPool", "10+0");
   const [rated, setRated] = useStored("pgl.mg.ch.liRated", false);
@@ -130,7 +134,8 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
       <div className="chx-li-logo" aria-hidden="true"><Swords size={26} /></div>
       <h3>{t("Echte Online-Partien über Lichess")}</h3>
       <p>{t("Melde dich mit deinem Lichess-Konto an und spiel hier auf diesem Brett gegen echte Gegner oder gegen Stockfish – mit Wertung, Uhr und allen Lichess-Regeln. Die Anmeldung läuft auf lichess.org, dein Passwort sieht diese Seite nie.")}</p>
-      <Button variant="primary" icon={<LogIn size={17} />} onClick={() => void lichessLogin("#/schach")}>{t("Mit Lichess anmelden")}</Button>
+      <Button variant="primary" icon={<LogIn size={17} />} onClick={login}>{t(waiting ? "Warte auf Lichess …" : "Mit Lichess anmelden")}</Button>
+      <p className="tiny muted">{t("Die Anmeldung öffnet ein kleines Lichess-Fenster und bleibt danach etwa ein Jahr auf diesem Gerät gespeichert – du bleibst die ganze Zeit hier auf der Seite.")}</p>
       {loginErr && <p className="chx-err">{t(loginErr)}</p>}
       <p className="tiny muted">{t("Kein Konto? Auf lichess.org kostenlos anlegen. Chess.com erlaubt keine Partien auf anderen Seiten – deine Chess.com-Partien kannst du aber unter „Analyse“ auswerten.")}</p>
     </div>
@@ -199,7 +204,6 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
           {live && pos.s.san.length < 2 && <Button size="sm" variant="ghost" icon={<X size={14} />} onClick={() => void act(() => lichess.abort(game.id))}>{t("Abbrechen")}</Button>}
           {live && pos.s.san.length >= 2 && <Button size="sm" variant="ghost" icon={<Handshake size={14} />} disabled={!!myDraw} onClick={() => void act(() => lichess.draw(game.id, true))}>{myDraw ? t("Remis angeboten") : t("Remis anbieten")}</Button>}
           {live && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={14} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
-          <a className="btn sm ghost" href={`https://lichess.org/${game.id}`} target="_blank" rel="noreferrer noopener">{t("Auf Lichess öffnen")}</a>
           {over && <Button size="sm" variant="primary" disabled={!pos.s.san.length} onClick={() => onAnalyse(toOwn())}>{t("Partie analysieren")}</Button>}
           {over && <Button size="sm" onClick={() => { setGame(null); setGameId(null); }}>{t("Neue Partie")}</Button>}
         </div>

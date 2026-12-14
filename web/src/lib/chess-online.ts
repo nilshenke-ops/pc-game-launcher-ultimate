@@ -59,6 +59,22 @@ export async function chessComGames(user: string, signal?: AbortSignal, max = 30
   return out.sort((a, b) => b.date - a.date).slice(0, max);
 }
 
+export interface CcProfile { name: string; avatar?: string; title?: string; country?: string; ratings: { kind: string; rating: number; best?: number; win: number; loss: number; draw: number }[]; puzzle?: number }
+/** Public profile and ratings of a Chess.com player (read-only, no password). */
+export async function chessComProfile(user: string, signal?: AbortSignal): Promise<CcProfile> {
+  const name = user.trim().toLowerCase();
+  if (!CC_USER.test(name)) throw new OnlineError("bad", "Ungültiger Chess.com-Name");
+  const p = (await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}`, { signal })).json()) as { url?: string; username?: string; avatar?: string; title?: string; country?: string };
+  type R = { last?: { rating: number }; best?: { rating: number }; record?: { win: number; loss: number; draw: number } };
+  const st = (await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/stats`, { signal })).json()) as Record<string, R | { highest?: { rating: number } } | undefined>;
+  const ratings = (["chess_rapid", "chess_blitz", "chess_bullet", "chess_daily"] as const).flatMap((k) => {
+    const r = st[k] as R | undefined;
+    return r?.last ? [{ kind: k.slice(6), rating: r.last.rating, best: r.best?.rating, win: r.record?.win ?? 0, loss: r.record?.loss ?? 0, draw: r.record?.draw ?? 0 }] : [];
+  });
+  const avatar = p.avatar && /^https:\/\/([a-z0-9-]+\.)*(chess\.com|chesscomfiles\.com)\//.test(p.avatar) ? p.avatar : undefined;
+  return { name: p.url?.split("/").pop() ?? p.username ?? name, avatar, title: p.title, country: p.country?.split("/").pop(), ratings, puzzle: (st.tactics as { highest?: { rating: number } } | undefined)?.highest?.rating };
+}
+
 // ---------- Lichess (https://lichess.org/api)
 interface LiGame {
   id: string; createdAt: number; lastMoveAt: number; speed: string; variant: string; winner?: "white" | "black"; status: string; pgn?: string;
@@ -136,27 +152,9 @@ export async function lichessDaily(signal?: AbortSignal): Promise<Puzzle> {
 }
 
 // ---------- Chess.com: profile, ratings, running daily games and the puzzle of the day (all read-only)
-export interface CcProfile { username: string; name?: string; title?: string; avatar?: string; url: string; followers?: number; country?: string; status?: string; lastOnline?: number; joined?: number }
-export interface CcRating { mode: "daily" | "rapid" | "blitz" | "bullet"; rating: number; best?: number; win: number; loss: number; draw: number }
-export interface CcStats { ratings: CcRating[]; tactics?: number; rush?: number }
 export interface CcLive { url: string; fen: string; turn: "white" | "black"; moveBy: number; white: string; black: string; timeControl: string }
 const ccName = (user: string) => { const n = user.trim().toLowerCase(); if (!CC_USER.test(n)) throw new OnlineError("bad", "Ungültiger Chess.com-Name"); return encodeURIComponent(n); };
 
-export async function chessComProfile(user: string, signal?: AbortSignal): Promise<CcProfile> {
-  const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}`, { signal })).json()) as
-    { username: string; name?: string; title?: string; avatar?: string; url: string; followers?: number; country?: string; status?: string; last_online?: number; joined?: number };
-  return { username: d.username, name: d.name, title: d.title, avatar: d.avatar, url: d.url, followers: d.followers, country: d.country?.split("/").pop(), status: d.status, lastOnline: d.last_online, joined: d.joined };
-}
-export async function chessComStats(user: string, signal?: AbortSignal): Promise<CcStats> {
-  type M = { last?: { rating: number }; best?: { rating: number }; record?: { win: number; loss: number; draw: number } };
-  const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}/stats`, { signal })).json()) as Record<string, M & { highest?: { rating: number }; best?: { score?: number } }> & { tactics?: { highest?: { rating: number } }; puzzle_rush?: { best?: { score: number } } };
-  const ratings: CcRating[] = [];
-  for (const mode of ["daily", "rapid", "blitz", "bullet"] as const) {
-    const m = d[`chess_${mode}`];
-    if (m?.last) ratings.push({ mode, rating: m.last.rating, best: m.best?.rating, win: m.record?.win ?? 0, loss: m.record?.loss ?? 0, draw: m.record?.draw ?? 0 });
-  }
-  return { ratings, tactics: d.tactics?.highest?.rating, rush: d.puzzle_rush?.best?.score };
-}
 /** Daily (correspondence) games that are running right now. Chess.com only allows moves on chess.com itself. */
 export async function chessComRunning(user: string, signal?: AbortSignal): Promise<CcLive[]> {
   const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}/games`, { signal })).json()) as
