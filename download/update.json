@@ -1,24 +1,24 @@
 {
-  "version": "3.97.0",
+  "version": "3.98.1",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion.exe",
-  "size": 106057536,
-  "sha256": "9faa67ac691609addf27047e9aee50b2fd5691f786e664bd93ee8c43ae168c46",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion.exe",
+  "size": 106058455,
+  "sha256": "68dfab32f3cf63568e8c67e4cededbf8cf483c8348ffcdc3db821b0e8e83f07f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.97.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion-3.97.0-win-x64.zip",
-    "size": 100318205,
-    "sha256": "bbbf5b6df79106eeeb6734265ee0f54048c11f753dc257a09aad5150fe72a3df"
+    "fileName": "PCGameLauncherCompanion-3.98.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion-3.98.1-win-x64.zip",
+    "size": 100319171,
+    "sha256": "fc8fb0d067e4b5b66d89e792aede920dfc2e98c848c88217508fd59025e9e578"
   },
-  "notes": "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).",
+  "notes": "",
   "changes": {
-    "neu": [
-      "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play)."
-    ],
+    "neu": [],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Schach-Analyse, Probier-Modus: Der beste Zug wird nach jedem Zug – für beide Seiten und bis zum Matt – automatisch als Pfeil gezeigt, ohne den Tipp-Knopf."
+    ]
   },
-  "signature": "ZCA/TUu7dwUaH/Ly4SftM2ugx/tXexYnwl4pq8EpvoWL+xAyfha+9QMiVZGsbvFZEwPlobDAA0q4fFAGw91dZQ=="
+  "signature": "CobGy3uy1GHHfOB04YvJ+9J3lkDccurNK+CachmsaWUFi4wo5cqY0Mo4rVW8d9jvui1xGZvqJNsb+euDWAa5jA=="
 }

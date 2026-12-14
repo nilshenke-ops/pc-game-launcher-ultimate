@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.98.1",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion.exe",
+    "size": 106058455,
+    "sha256": "68dfab32f3cf63568e8c67e4cededbf8cf483c8348ffcdc3db821b0e8e83f07f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.98.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion-3.98.1-win-x64.zip",
+      "size": 100319171,
+      "sha256": "fc8fb0d067e4b5b66d89e792aede920dfc2e98c848c88217508fd59025e9e578"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Schach-Analyse, Probier-Modus: Der beste Zug wird nach jedem Zug – für beide Seiten und bis zum Matt – automatisch als Pfeil gezeigt, ohne den Tipp-Knopf."
+      ]
+    },
+    "signature": "CobGy3uy1GHHfOB04YvJ+9J3lkDccurNK+CachmsaWUFi4wo5cqY0Mo4rVW8d9jvui1xGZvqJNsb+euDWAa5jA=="
+  },
+  {
     "version": "3.97.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1324,31 +1348,5 @@
       ]
     },
     "signature": "+++K2hbeWTgn9UV9mH7b4705SZeKLgSJrZe2MBrcShQgBBNAjbjnRvvEJ1HXApwm/2+N3OMmgXFe2WKWiGNAsg=="
-  },
-  {
-    "version": "3.58.0",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.58.0/PCGameLauncherCompanion.exe",
-    "size": 95205077,
-    "sha256": "bb062b774e7a01ea2dd5c29a764698afa369f5bfadfcd7f29d86d8b257c54705",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.58.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.58.0/PCGameLauncherCompanion-3.58.0-win-x64.zip",
-      "size": 89479018,
-      "sha256": "20f127eb1f54e52df5b6929b9f0b2eafff25d41b3498afee4b5c3b6cbf00d6c5"
-    },
-    "notes": "**Was am meisten verbraucht:** Im System-Bereich der Insel (und in der System-Kachel) auf CPU oder Arbeitsspeicher tippen. Es erscheint die Liste der Programme, die gerade am meisten brauchen, das meiste oben. · **Farbe & Effekt der Insel:** 16 Farben, eine eigene Farbe oder „Automatisch“. Automatisch färbt die Insel wie die App oder Website vorne am PC (z. B. Discord-Blau, Spotify-Grün, YouTube-Rot), sonst wie das Albumbild des laufenden Lieds. Vom Vordergrund erfährt die Insel nur einen Kurznamen wie „discord“, nie den Fenstertitel. · **Regler: WLAN, Bluetooth und Nachtmodus.**",
-    "changes": {
-      "neu": [
-        "**Was am meisten verbraucht:** Im System-Bereich der Insel (und in der System-Kachel) auf CPU oder Arbeitsspeicher tippen. Es erscheint die Liste der Programme, die gerade am meisten brauchen, das meiste oben.",
-        "**Farbe & Effekt der Insel:** 16 Farben, eine eigene Farbe oder „Automatisch“. Automatisch färbt die Insel wie die App oder Website vorne am PC (z. B. Discord-Blau, Spotify-Grün, YouTube-Rot), sonst wie das Albumbild des laufenden Lieds. Vom Vordergrund erfährt die Insel nur einen Kurznamen wie „discord“, nie den Fenstertitel.",
-        "**Regler: WLAN, Bluetooth und Nachtmodus.**"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "irMKGk7b6XvfPRcAl1zbr1LuDW/1Ad4YxQ+pUGHWWwF9pGSu3CryjiNltXhJzIP2bkzs9TYO1Yw6f4Wsy6PCbw=="
   }
 ]
