@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.3 – 2026-12-14
+### Verbessert
+- Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett.
+
 ## 3.99.2 – 2026-12-14
 ### Verbessert
 - Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“.
