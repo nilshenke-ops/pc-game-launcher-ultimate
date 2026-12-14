@@ -1059,10 +1059,10 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-live-tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
 .chx-livedot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .chx-livedot.on { background: #ef4444; animation: mg-pulse 1.4s infinite; --app-c: #ef4444; }
-.chx-over { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--app-line); background: var(--app-soft); animation: mg-in .3s ease; }
-.chx-over b { font-size: 1.15rem; } .chx-over span { color: var(--muted); }
-.chx-over.win { border-color: color-mix(in srgb, #34d399 50%, var(--border)); background: color-mix(in srgb, #34d399 14%, transparent); }
-.chx-over.lose { border-color: color-mix(in srgb, #f43f5e 45%, var(--border)); background: color-mix(in srgb, #f43f5e 12%, transparent); }
+.chx-overline { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--app-line); background: var(--app-soft); animation: mg-in .3s ease; }
+.chx-overline b { font-size: 1.15rem; } .chx-overline span { color: var(--muted); }
+.chx-overline.win { border-color: color-mix(in srgb, #34d399 50%, var(--border)); background: color-mix(in srgb, #34d399 14%, transparent); }
+.chx-overline.lose { border-color: color-mix(in srgb, #f43f5e 45%, var(--border)); background: color-mix(in srgb, #f43f5e 12%, transparent); }
 .chx-offer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--app-soft); border: 1px solid var(--app-line); font-weight: 650; }
 
 /* puzzle */
@@ -1334,8 +1334,36 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
   .chx-an .chx-evalbar.flip .chx-evalbar-t.w { left: auto; right: 8px; top: 50%; bottom: auto; } .chx-an .chx-evalbar.flip .chx-evalbar-t.b { right: auto; left: 8px; top: 50%; bottom: auto; }
   .chx-an .ch-board { --cc: calc((100vw - 56px) / 8); align-self: center; }
 }
-@media (max-width: 760px) and (min-height: 700px) and (orientation: portrait) {
-  .chx-an > .chx-boardcol { position: sticky; top: 66px; z-index: 6; padding: 6px 0 4px; border-radius: 0 0 18px 18px; background: rgba(var(--surface-rgb), .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 14px 24px -18px rgba(0, 0, 0, .7); }
+
+/* ---- 3.95: the explanation sits above the board, short and plain */
+.chx-coach { display: flex; flex-direction: column; gap: 8px; }
+.chx-coach .chx-why, .chx-coach .chx-try { padding: 10px 12px; gap: 6px; }
+.chx-coach-head { margin: 0; font-weight: 750; font-size: .98rem; line-height: 1.3; }
+.chx-coach-head.inaccuracy { color: #56b4e9; } .chx-coach-head.mistake { color: #e69f00; } .chx-coach-head.blunder { color: #df5353; } .chx-coach-head.ok { color: #3fb950; }
+.chx-coach-sit { margin: 0; font-size: .82rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .chx-coach .chx-why-list { max-height: 30vh; overflow-y: auto; overscroll-behavior: contain; }
+  .chx-coach .chx-why-list li { font-size: .84rem; padding: 5px 8px; }
+  .chx-coach .chx-why-h { font-size: .84rem; }
+  .chx-coach .chx-why-btns button { flex: 1 1 auto; }
+}
+@media (max-width: 760px) {
+  /* explanation and board together on one screen: no player bars, no repeated headings */
   .chx-an > .chx-boardcol .chx-pbar { display: none; }
-  .chx-an > .chx-boardcol .ch-board { --cc: calc((100vw - 56px) / 8 * .82); }
+  .chx-coach .chx-now { min-height: 0; padding: 6px 10px; }
+  .chx-coach .chx-now .chx-judge { display: none; }
+  .chx-coach .chx-why-h { display: none; }
+  .chx-coach .chx-why-list { max-height: 22vh; }
+  .chx-coach .chx-why-btns button { padding: 6px 10px; font-size: .8rem; }
+  .chx-coach-head { font-size: .92rem; }
+}
+@media (max-width: 760px) {
+  .chx-coach { gap: 5px; }
+  .chx-coach .chx-why { padding: 8px 10px; gap: 4px; }
+  .chx-coach-head { font-size: .86rem; }
+  .chx-coach-sit { font-size: .74rem; }
+  .chx-coach .chx-why-list li { font-size: .78rem; padding: 4px 8px; line-height: 1.3; }
+  .chx-coach .chx-now { font-size: .8rem; padding: 4px 10px; } .chx-coach .chx-now > b { font-size: .9rem; }
+  .chx-coach .chx-why-btns button:only-child, .chx-coach .chx-why-btns button:nth-child(2) { display: none; }
+  .chx-coach .chx-why-list { max-height: 20vh; }
 }

@@ -1,8 +1,8 @@
 // Service worker: keeps the app shell on the device so the page opens even while the PC is off
 // (design and layout stay usable; the app connects by itself once the PC is reachable).
 // Live data always goes over the WebSocket and is never cached. Works only over https (e.g. a tunnel) or localhost.
-const CACHE = "pgl-shell-v4";
-const NAV_TIMEOUT_MS = 4000;
+const CACHE = "pgl-shell-v5";
+const NAV_TIMEOUT_MS = 9000;
 
 self.addEventListener("install", (e) => {
   // Store the whole app (all pages), not only what was visited, so every area opens while the PC is off.
@@ -50,16 +50,21 @@ self.addEventListener("fetch", (e) => {
   // A tunnel answers with an error page (e.g. 502) or not at all when the PC is off – both count as "offline".
   e.respondWith((async () => {
     const isNav = e.request.mode === "navigate";
+    let late = false;
     try {
+      // The app page is always asked from the server itself, never from the browser's own copy (which can be minutes old and point to files that no longer exist).
+      const net = isNav ? fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }) : fetch(e.request);
+      // A slow connection must not leave an old app on the device: when the wait is over the cached page opens, but the answer is still stored for the next start.
+      if (isNav) net.then((r) => { if (late && r.ok) put(new Request("./index.html"), r); }).catch(() => {});
       const res = await Promise.race([
-        // The app page is always asked from the server itself, never from the browser's own copy (which can be minutes old and point to files that no longer exist).
-        isNav ? fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }) : fetch(e.request),
+        net,
         new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), isNav ? NAV_TIMEOUT_MS : 15000)),
       ]);
       // Only the app page itself is kept, not every file that was ever requested.
       if (res.ok) { if (isNav || url.pathname.endsWith("/index.html") || url.pathname.endsWith(".webmanifest")) put(isNav ? new Request("./index.html") : e.request, res); return res; }
       throw new Error("HTTP " + res.status);
     } catch {
+      late = true;
       const hit = isNav ? await caches.match("./index.html") : await caches.match(e.request);
       return hit || Response.error();
     }

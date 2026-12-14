@@ -73,7 +73,9 @@ export function EvalGraph({ cps, cur, onPick, marks }: { cps: (number | null)[];
 /** Moves in two columns like Lichess; the current one highlighted, judgments marked. */
 export function MoveTable({ san, cur, onPick, marks = [], startBlack = false, firstNo = 1, empty }: { san: string[]; cur: number; onPick?: (ply: number) => void; marks?: (Judgment | null)[]; startBlack?: boolean; firstNo?: number; empty?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { const el = ref.current?.querySelector(".cur") as HTMLElement | null; el?.scrollIntoView({ block: "nearest" }); }, [cur, san.length]);
+  useEffect(() => { const box = ref.current, el = box?.querySelector(".cur") as HTMLElement | null;
+    // only the list itself moves – scrollIntoView would drag the whole page along (the screen "wiped" down with every move on the phone)
+    if (box && el) { const top = el.offsetTop - box.offsetTop; if (top < box.scrollTop) box.scrollTop = top; else if (top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + el.offsetHeight - box.clientHeight; } }, [cur, san.length]);
   const cells: (number | null)[] = startBlack ? [null, ...san.map((_, i) => i)] : san.map((_, i) => i);
   const rows = Array.from({ length: Math.ceil(cells.length / 2) }, (_, k) => [cells[k * 2], cells[k * 2 + 1]]);
   const cell = (i: number | null | undefined) => {

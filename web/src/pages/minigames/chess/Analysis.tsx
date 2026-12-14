@@ -374,6 +374,24 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const bestMove = mv?.judgment ? bestOf(cur - 1) : null;
   const why: Why | null = !alt && cur > 0 && mv ? explainStep({ before: game.states[cur - 1], move: game.moves[cur - 1], judgment: mv.judgment, best: bestMove, reply: mv.judgment && !s.over ? bestOf(cur) : null }) : null;
   const altSan = alt ? alt.states.slice(1).map((st, i) => chSan(alt.states[i], st.last!)) : [];
+  // ---- plain-language summary above the board
+  const sitText = (e: Ev | null | undefined): string | null => {
+    if (!e) return null;
+    const W = (white: boolean) => (white ? t("Weiß") : t("Schwarz"));
+    if (e.mate) return t("Matt in {n} für {w}", { n: String(Math.abs(e.mate)), w: W(e.mate > 0) });
+    const v = (e.cp ?? 0) / 100, a = Math.abs(v);
+    if (a < 0.3) return t("ausgeglichen");
+    return a < 1 ? t("{w} steht leicht besser", { w: W(v > 0) }) : a < 2.5 ? t("{w} steht klar besser", { w: W(v > 0) }) : t("{w} steht auf Gewinn", { w: W(v > 0) });
+  };
+  const coachHead = !alt && mv ? (
+    mv.judgment === "blunder" ? t("Grober Patzer: Dieser Zug verschenkt fast die ganze Stellung.")
+    : mv.judgment === "mistake" ? t("Fehler: Hier gibt es einen deutlich besseren Zug.")
+    : mv.judgment === "inaccuracy" ? t("Ungenau: Es ging etwas besser.")
+    : t("Guter Zug: Er passt zur Stellung.")) : null;
+  const sitLine = !alt && mv && cur > 0 ? (() => {
+    const a = sitText(evals[cur - 1]), b = sitText(evals[cur]);
+    return a && b ? t("Vorher: {a}. Nach dem Zug: {b}.", { a, b }) : null;
+  })() : null;
   let altWhy: Why | null = null, altCmp: { tone: "good" | "bad" | "info"; text: string } | null = null;
   if (alt && alt.states.length === 2 && !alt.demo && alt.evs[1]) {
     const base = alt.states[0], mover = base.turn, e1 = alt.evs[1]!, e0 = evals[alt.base];
@@ -401,6 +419,43 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   return (
     <div className="chx-an">
       <div className="chx-boardcol">
+        <div className="chx-coach">
+        <div className="chx-now">
+          {cur === 0 ? <span className="muted">{t("Startstellung")}</span> : mv ? (
+            <>
+              <b className={mv.judgment ?? ""}>{Math.ceil(cur / 2) + game.start.full - 1}{mv.side === "w" ? "." : "…"} {mv.san}{mv.judgment && MARK[mv.judgment]}</b>
+              {mv.judgment && <span className={`chx-judge ${mv.judgment}`}>{t(JUDGE_LABEL[mv.judgment])}{evals[cur - 1]?.best && <> – {t("besser war")} <b>{evals[cur - 1]!.best}</b></>}</span>}
+              {!mv.judgment && <span className="chx-judge ok"><Check size={14} />{t("Guter Zug")}</span>}
+            </>
+          ) : <span className="muted">{t("Wird ausgewertet …")}</span>}
+          <span className="chx-now-eval">{evalText(shownEval)}</span>
+        </div>
+        {alt ? (
+          <div className="chx-try">
+            <h4 className="chx-why-h"><MousePointerClick size={15} /> {alt.demo ? t("Variante läuft …") : t("Probier-Modus")}</h4>
+            <div className="chx-try-line">{altSan.length ? altSan.map((m, i) => <b key={i}>{m}</b>) : <span className="muted">{t("Zieh auf dem Brett – du probierst eigene Züge aus, die Partie bleibt unverändert.")}</span>}</div>
+            {altCmp && <p className={`chx-judge ${altCmp.tone === "bad" ? "mistake" : altCmp.tone === "good" ? "ok" : ""}`}>{altCmp.text}</p>}
+            {altWhy && <ul className="chx-why-list">{altWhy.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>}
+            <div className="chx-why-btns">
+              <Button size="sm" icon={<Undo2 size={14} />} disabled={altN < 2 || !!alt.demo} onClick={altBack}>{t("Zug zurück")}</Button>
+              <Button size="sm" icon={<Bot size={14} />} disabled={!!shown.over || !!alt.demo} onClick={() => void engineMove()}>{t("Computer zieht")}</Button>
+              <Button size="sm" icon={<Eye size={14} />} onClick={() => setAlt((a) => (a ? { ...a, hint: !a.hint } : a))}>{alt.hint ? t("Tipp aus") : t("Tipp")}</Button>
+              <Button size="sm" variant="primary" icon={<X size={14} />} onClick={() => { altRun.current++; setAlt(null); }}>{t("Zurück zur Partie")}</Button>
+            </div>
+          </div>
+        ) : why && (
+          <div className="chx-why">
+            {coachHead && <p className={`chx-coach-head ${mv?.judgment ?? "ok"}`}>{coachHead}</p>}
+            {sitLine && <p className="chx-coach-sit">{sitLine}</p>}
+            <h4 className="chx-why-h"><Lightbulb size={15} /> {mv?.judgment ? t("Warum ist das schwach?") : t("Warum ist das gut?")}</h4>
+            <ul className="chx-why-list">{why.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
+            <div className="chx-why-btns">
+              {bestMove && <Button size="sm" icon={<Play size={14} />} onClick={() => void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}>{t("Bessere Variante zeigen")}</Button>}
+              <Button size="sm" icon={<MousePointerClick size={14} />} onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}>{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</Button>
+            </div>
+          </div>
+        )}
+        </div>
         <PlayerBar side={top} name={name(top)} rating={rating(top)} took={top === "w" ? cap.w : cap.b} lead={top === "w" ? mat : -mat} />
         <div className="chx-boardrow">
           <EvalBar e={shownEval} flip={flip} />
@@ -447,39 +502,6 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           </div>
         )}
         <EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} />
-        <div className="chx-now">
-          {cur === 0 ? <span className="muted">{t("Startstellung")}</span> : mv ? (
-            <>
-              <b className={mv.judgment ?? ""}>{Math.ceil(cur / 2) + game.start.full - 1}{mv.side === "w" ? "." : "…"} {mv.san}{mv.judgment && MARK[mv.judgment]}</b>
-              {mv.judgment && <span className={`chx-judge ${mv.judgment}`}>{t(JUDGE_LABEL[mv.judgment])}{evals[cur - 1]?.best && <> – {t("besser war")} <b>{evals[cur - 1]!.best}</b></>}</span>}
-              {!mv.judgment && <span className="chx-judge ok"><Check size={14} />{t("Guter Zug")}</span>}
-            </>
-          ) : <span className="muted">{t("Wird ausgewertet …")}</span>}
-          <span className="chx-now-eval">{evalText(shownEval)}</span>
-        </div>
-        {alt ? (
-          <div className="chx-try">
-            <h4 className="chx-why-h"><MousePointerClick size={15} /> {alt.demo ? t("Variante läuft …") : t("Probier-Modus")}</h4>
-            <div className="chx-try-line">{altSan.length ? altSan.map((m, i) => <b key={i}>{m}</b>) : <span className="muted">{t("Zieh auf dem Brett – du probierst eigene Züge aus, die Partie bleibt unverändert.")}</span>}</div>
-            {altCmp && <p className={`chx-judge ${altCmp.tone === "bad" ? "mistake" : altCmp.tone === "good" ? "ok" : ""}`}>{altCmp.text}</p>}
-            {altWhy && <ul className="chx-why-list">{altWhy.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>}
-            <div className="chx-why-btns">
-              <Button size="sm" icon={<Undo2 size={14} />} disabled={altN < 2 || !!alt.demo} onClick={altBack}>{t("Zug zurück")}</Button>
-              <Button size="sm" icon={<Bot size={14} />} disabled={!!shown.over || !!alt.demo} onClick={() => void engineMove()}>{t("Computer zieht")}</Button>
-              <Button size="sm" icon={<Eye size={14} />} onClick={() => setAlt((a) => (a ? { ...a, hint: !a.hint } : a))}>{alt.hint ? t("Tipp aus") : t("Tipp")}</Button>
-              <Button size="sm" variant="primary" icon={<X size={14} />} onClick={() => { altRun.current++; setAlt(null); }}>{t("Zurück zur Partie")}</Button>
-            </div>
-          </div>
-        ) : why && (
-          <div className="chx-why">
-            <h4 className="chx-why-h"><Lightbulb size={15} /> {mv?.judgment ? t("Warum ist das schwach?") : t("Warum ist das gut?")}</h4>
-            <ul className="chx-why-list">{why.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
-            <div className="chx-why-btns">
-              {bestMove && <Button size="sm" icon={<Play size={14} />} onClick={() => void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}>{t("Bessere Variante zeigen")}</Button>}
-              <Button size="sm" icon={<MousePointerClick size={14} />} onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}>{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</Button>
-            </div>
-          </div>
-        )}
         <div className="chx-cloud">
           <Cpu size={14} />
           {live ? <span><b>{evalText(live)}</b> · {t("Tiefe {d}").replace("{d}", String(live.depth))} · {sanLine(s, live.pv).join(" ")}</span>
