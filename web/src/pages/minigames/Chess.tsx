@@ -2,7 +2,7 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, Flag, FlipVertical2, Globe2, LineChart, Puzzle as PuzzleIcon, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
+import { Bot, Crosshair, Flag, FlipVertical2, Globe2, GraduationCap, Home, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
@@ -17,13 +17,15 @@ import { material, MoveTable, PlayerBar } from "./chess/parts";
 import { saveGame } from "../../lib/chess-library";
 import Analysis, { type OwnGame } from "./chess/Analysis";
 import LichessLive from "./chess/LichessLive";
-import Puzzle from "./chess/Puzzle";
-import MyMistakes from "./chess/MyMistakes";
+import HomeTab from "./chess/HomeTab";
+import LearnTab from "./chess/LearnTab";
+import { writeJson } from "../../lib/rpc";
 import ChessCom from "./chess/ChessCom";
 import AccountTab from "./chess/AccountTab";
 
 type Opp = "local" | "cpu" | "online";
-type Tab = "play" | "lichess" | "chesscom" | "analyse" | "puzzle" | "account";
+type Tab = "home" | "play" | "online" | "learn" | "analyse" | "account";
+const OLD_TABS: Record<string, Tab> = { lichess: "online", chesscom: "online", puzzle: "learn" };
 type Clk = { w: number; b: number; at: number };
 type Msg = { a: "state"; s: ChessState; c?: { id: string; w: number; b: number } };
 const TC = [{ id: "off", m: 0, i: 0 }, { id: "1+0", m: 1, i: 0 }, { id: "3+2", m: 3, i: 2 }, { id: "5+0", m: 5, i: 0 }, { id: "10+0", m: 10, i: 0 }, { id: "15+10", m: 15, i: 10 }] as const;
@@ -32,41 +34,43 @@ const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", rep
 const pieces = (s: ChessState) => s.b.filter((p) => p !== ".").length;
 
 export default function Chess() {
-  const [tab, setTab] = useStored<Tab>("pgl.mg.ch.tab", "play");
-  const [pz, setPz] = useStored<"daily" | "mine">("pgl.mg.ch.pz", "daily");
+  const [stored, setTab] = useStored<string>("pgl.mg.ch.tab", "home");
+  const tab: Tab = OLD_TABS[stored] ?? (["home", "play", "online", "learn", "analyse", "account"].includes(stored) ? (stored as Tab) : "home");
+  const [net, setNet] = useStored<"lichess" | "chesscom">("pgl.mg.ch.net", "lichess");
   const [liveBusy, setLiveBusy] = useState(false);
   const [own, setOwn] = useState<OwnGame | null>(null);
   const [anKey, setAnKey] = useState(0);
   const analyse = useCallback((g: OwnGame) => { setOwn(g); setAnKey((k) => k + 1); setTab("analyse"); }, [setTab]);
-  const go = (x: Tab) => { if (liveBusy && x !== "lichess") return; setTab(x); };
+  const go = (x: Tab) => { if (liveBusy && x !== "online") return; setTab(x); };
+  const start = (o: { opp: "cpu" | "online"; tc?: string }) => { writeJson("pgl.mg.ch.opp", o.opp); if (o.tc) writeJson("pgl.mg.ch.tc", o.tc); setTab("play"); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: "home", label: t("Start"), icon: <Home size={16} /> },
     { id: "play", label: t("Spielen"), icon: <Crosshair size={16} /> },
-    { id: "lichess", label: "Lichess", icon: <Swords size={16} /> },
-    { id: "chesscom", label: "Chess.com", icon: <Globe2 size={16} /> },
+    { id: "online", label: t("Online"), icon: <Globe2 size={16} /> },
+    { id: "learn", label: t("Lernen"), icon: <GraduationCap size={16} /> },
     { id: "analyse", label: t("Analyse"), icon: <LineChart size={16} /> },
-    { id: "puzzle", label: t("Aufgabe"), icon: <PuzzleIcon size={16} /> },
     { id: "account", label: t("Konto"), icon: <UserRound size={16} /> },
   ];
   return (
     <div className="chx">
       <div className="chx-tabs" role="tablist" aria-label={t("Schach")}>
         {tabs.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} disabled={liveBusy && x.id !== "lichess"} onClick={() => go(x.id)}>
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} disabled={liveBusy && x.id !== "online"} onClick={() => go(x.id)}>
             {x.icon}<span>{x.label}</span>
           </button>
         ))}
       </div>
+      {tab === "home" && <HomeTab start={start} analyse={() => go("analyse")} />}
       {tab === "play" && <Play onAnalyse={analyse} />}
-      {tab === "lichess" && <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} />}
-      {tab === "chesscom" && <ChessCom />}
-      {tab === "account" && <AccountTab />}
-      {tab === "analyse" && <Analysis key={anKey} own={own} />}
-      {tab === "puzzle" && (
+      {tab === "online" && (
         <>
-          <Seg label={t("Aufgabe")} value={pz} onChange={setPz} small options={[{ id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
-          {pz === "mine" ? <MyMistakes goAnalyse={() => go("analyse")} /> : <Puzzle />}
+          <Seg label={t("Online")} value={net} onChange={setNet} small disabled={liveBusy} options={[{ id: "lichess", label: "Lichess", icon: <Swords size={15} /> }, { id: "chesscom", label: "Chess.com" }]} />
+          {net === "lichess" ? <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} /> : <ChessCom />}
         </>
       )}
+      {tab === "learn" && <LearnTab goAnalyse={() => go("analyse")} />}
+      {tab === "account" && <AccountTab />}
+      {tab === "analyse" && <Analysis key={anKey} own={own} />}
       <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
     </div>
   );
