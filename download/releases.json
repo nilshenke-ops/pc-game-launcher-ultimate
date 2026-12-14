@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.106.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion.exe",
+    "size": 106481550,
+    "sha256": "1dbf46d6982cd8205e87c6c67dfc338fddcc311acf57a7d864cab1e179028d27",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.106.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion-3.106.0-win-x64.zip",
+      "size": 100742358,
+      "sha256": "a3fc1715e146e3b56eb9b1c004a7bf6894b3f3e080ca71c624b654f5b7609f23"
+    },
+    "notes": "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia. · Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet.",
+    "changes": {
+      "neu": [
+        "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia."
+      ],
+      "verbessert": [
+        "Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet."
+      ],
+      "behoben": []
+    },
+    "signature": "DgEzwHpYRVL+cbbQwqwIWbjyjHfIolB0A2RyAjG2pw7ICvfYJ+QzzhUF4mMOQ8Qum1fE3bl9n55lKl/RtU61bg=="
+  },
+  {
     "version": "3.105.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1301,31 +1327,5 @@
       ]
     },
     "signature": "snSqaff7S+Zk9LWTuFRJmqYluerO9vnKAZxVvF+fwUvl+LROFvSQ4g/2bBFzSaCL1YliNRDuGSHI470ysEtLNQ=="
-  },
-  {
-    "version": "3.70.0",
-    "date": "2026-12-04",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion.exe",
-    "size": 95604650,
-    "sha256": "7fd32e9ad1510a6cf4de7a44b9511f15627e206c9721df510fbed95da595d12c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.70.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.0/PCGameLauncherCompanion-3.70.0-win-x64.zip",
-      "size": 89876684,
-      "sha256": "9d2c117004bb0b57743d03882fcc0381026b1209d27eee42450b6bed3fbd4c7d"
-    },
-    "notes": "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus. · **Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“. · Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Das Overlay sieht jetzt modern aus und passt zur Webseite.** Bisher hatte es feste, eigene Dunkelfarben und wirkte wie ein Fremdkörper. Jetzt baut es auf denselben Design-Werten wie die Seiten auf (Flächen, Rahmen, Schrift, Haupt- und Akzentfarbe, Rundung) und folgt damit dem gewählten Theme: Farben, Hell und Dunkel, auch das graue Theme. Geprüft mit dem Standard-Theme, einem grauen Dunkel-Theme und dem hellen Modus.",
-        "**Soundboard im Overlay: lange Namen werden nicht mehr links und rechts abgeschnitten** („ael Jackson Hee“), sondern laufen über zwei Zeilen und enden bei Bedarf mit „…“.",
-        "Neue Widgets starten unterhalb der Leiste und nicht mehr unter ihr."
-      ],
-      "behoben": []
-    },
-    "signature": "jGL7FLV685FU/A+GM3zzy3I/RqPZHi+o7HzMBt66kw0G3LMh2VRT0gM8nA1EmQ0zqCM4OHb0rmf5h+kE09s2Pw=="
   }
 ]
