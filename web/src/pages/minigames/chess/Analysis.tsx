@@ -3,7 +3,7 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
+import { Pause, ListOrdered, ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
@@ -132,6 +132,10 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const [g, setG] = useState<Loaded | null>(null);
   const [cur, setCur] = useState(0);
   const [moreWhy, setMoreWhy] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const [linesOn, setLinesOn] = useState(false);
+  const [lines, setLines] = useState<{ fen: string; l: { uci: string; cp: number | null; mate: number | null }[] }>({ fen: "", l: [] });
+  const linesSf = useRef<Stockfish | null>(null);
   useEffect(() => setMoreWhy(false), [cur]);
   const [flip, setFlip] = useState(false);
   const [evals, setEvals] = useState<(Ev | null)[]>([]);
@@ -297,6 +301,21 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     return () => { on = false; window.clearTimeout(tm); hintSf.current?.cancel(); };
   }, [stateFen, haveBest, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // autoplay through the game
+  useEffect(() => {
+    if (!auto || !g) return;
+    const id = window.setInterval(() => setCur((c) => { if (c >= g.game.states.length - 1) { setAuto(false); return c; } return c + 1; }), 1300);
+    return () => window.clearInterval(id);
+  }, [auto, g]);
+  // top 3 engine lines for the position shown
+  useEffect(() => {
+    if (!linesOn || alt || !state || state.over) return;
+    let on = true;
+    const tm = window.setTimeout(() => { (linesSf.current ??= new Stockfish()).top(stateFen, 3, "go depth 13 movetime 800").then((l) => { if (on) setLines({ fen: stateFen, l }); }).catch(() => {}); }, 250);
+    return () => { on = false; window.clearTimeout(tm); linesSf.current?.cancel(); };
+  }, [linesOn, stateFen, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { linesSf.current?.quit(); linesSf.current = null; }, []);
+  const copyFen = async () => { try { await navigator.clipboard.writeText(stateFen); toast(t("FEN kopiert"), "success"); } catch { toast(t("Kopieren ging nicht"), "error"); } };
   const copyPgn = async () => {
     if (!g) return;
     const pgn = chPgn(g.game.san, { White: g.white, Black: g.black, Result: g.result }, g.game.start.full, g.game.start.turn);
@@ -491,7 +510,9 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             moveFor={!shown.over && !alt?.demo ? "both" : undefined} onMove={(m) => tryMove(m, shown)} />
         </div>
         <PlayerBar side={bottom} name={name(bottom)} rating={rating(bottom)} took={bottom === "w" ? cap.w : cap.b} lead={bottom === "w" ? mat : -mat} />
-        <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)} />
+        <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)}>
+          <button type="button" onClick={() => setAuto(!auto)} aria-label={auto ? t("Pause") : t("Automatisch abspielen")} title={auto ? t("Pause") : t("Automatisch abspielen")}>{auto ? <Pause size={17} /> : <Play size={17} />}</button>
+        </MoveNav>
         {!alt && <div className="chx-jump"><button type="button" onClick={() => jumpBad(-1)}>{t("← Vorheriger Fehler")}</button><button type="button" onClick={() => jumpBad(1)}>{t("Nächster Fehler →")}</button></div>}
       </div>
       <div className="chx-panel">
@@ -542,10 +563,18 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           {live ? <span><b>{evalText(live)}</b> · {t("Tiefe {d}").replace("{d}", String(live.depth))} · {sanLine(s, live.pv).join(" ")}</span>
             : <span className="muted">{s.over ? t("Partie zu Ende") : done && by !== "device" ? t("Stockfish rechnet …") : t("Tiefe Analyse folgt, sobald die Partie ausgewertet ist")}</span>}
         </div>
+        {linesOn && !alt && !shown.over && (
+          <div className="chx-lines">
+            {(lines.fen === stateFen ? lines.l : []).map((x, i) => { const m = chUciMove(state!, x.uci); return m ? <button key={i} type="button" onClick={() => startTry(cur, state!)}><b>{i + 1}</b><span>{chSan(state!, m)}</span><em>{evalText({ cp: x.cp, mate: x.mate })}</em></button> : null; })}
+            {lines.fen !== stateFen && <span className="muted">{t("Stockfish rechnet …")}</span>}
+          </div>
+        )}
         <MoveTable san={game.san} cur={cur} onPick={setCur} marks={ratings} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
         <div className="chx-actions">
           {!alt && <Button size="sm" variant="ghost" icon={<MousePointerClick size={14} />} onClick={() => startTry(cur, s)}>{t("Selbst probieren")}</Button>}
+          <Button size="sm" variant={linesOn ? "primary" : "ghost"} icon={<ListOrdered size={14} />} onClick={() => setLinesOn(!linesOn)}>{t("Beste Linien")}</Button>
           <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyPgn()}>{t("PGN kopieren")}</Button>
+          <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyFen()}>{t("FEN kopieren")}</Button>
         </div>
         {by === "device" && <p className="tiny muted chx-note">{t("Stockfish ließ sich auf diesem Gerät nicht starten – das ist eine grobe Schnellanalyse.")}</p>}
       </div>

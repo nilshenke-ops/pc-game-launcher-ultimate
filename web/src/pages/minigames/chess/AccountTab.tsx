@@ -118,9 +118,16 @@ function ChessComCard() {
   );
 }
 
-export default function AccountTab() {
+const THEMES: { id: string; l: string; d: string; name: string }[] = [
+  { id: "wood", l: "#f0d9b5", d: "#b58863", name: "Holz" }, { id: "green", l: "#eeeed2", d: "#769656", name: "Grün" },
+  { id: "blue", l: "#dee3e6", d: "#8ca2ad", name: "Blau" }, { id: "purple", l: "#e4daf5", d: "#8a6fc7", name: "Lila" },
+];
+export default function AccountTab({ theme, setTheme }: { theme: string; setTheme: (v: string) => void }) {
   return (
     <div className="acx">
+      <section className="acx-card"><h4>{t("Brett-Farben")}</h4>
+        <div className="chx-themes">{THEMES.map((x) => <button key={x.id} type="button" className={theme === x.id ? "on" : ""} style={{ "--l": x.l, "--d": x.d } as React.CSSProperties} aria-label={t(x.name)} title={t(x.name)} onClick={() => setTheme(x.id)} />)}</div>
+      </section>
       <LichessCard />
       <ChessComCard />
       <p className="tiny muted">{t("Die Lichess-Anmeldung und der Chess.com-Name bleiben nur auf diesem Gerät. „Abmelden“ widerruft den Zugang bei Lichess.")}</p>
