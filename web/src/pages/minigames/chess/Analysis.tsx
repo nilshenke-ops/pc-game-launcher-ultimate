@@ -357,6 +357,14 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   };
 
   // ---------- picking a game
+  // sounds for brilliant moves / queen sacrifices while stepping through the game (must stay above the early return: hook order)
+  const rtNow = !alt && cur > 0 && g ? ratings[cur - 1] ?? null : null;
+  useEffect(() => {
+    if (!g || alt || !rtNow || cur < 1) return;
+    const m = g.game.moves[cur - 1];
+    if (!isBadRating(rtNow) && m && isQueenSac(g.game.states[cur - 1], m)) queenSacSound(); else if (rtNow === "brilliant") brilliantSound();
+  }, [cur, rtNow]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!g) return (
     <div className="chx-pick">
       <Seg label={t("Partie aus")} value={src} onChange={(v) => { setSrc(v); setErr(null); }} options={[
@@ -419,11 +427,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     excellent: "Fast so gut wie der beste Zug.", good: "Ein ordentlicher Zug, es gab aber etwas Besseres.", book: "Ein bekannter Eröffnungszug.",
     inaccuracy: "Es ging etwas besser.", mistake: "Hier gibt es einen deutlich besseren Zug.", blunder: "Dieser Zug verschenkt fast die ganze Stellung.",
   };
-  useEffect(() => {
-    if (alt || !rt || cur < 1) return;
-    const m = game.moves[cur - 1];
-    if (!isBadRating(rt) && m && isQueenSac(game.states[cur - 1], m)) queenSacSound(); else if (rt === "brilliant") brilliantSound();
-  }, [cur, rt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const coachHead = rt ? t(COACH[rt]) : null;
   const sitLine = !alt && mv && cur > 0 ? (() => {
     const a = sitText(evals[cur - 1]), b = sitText(evals[cur]);
