@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.96.0 – 2026-12-14
+### Neu
+- Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet.
+- Dickere Pfeile mit kleinerer Spitze, der beste Zug in Grün.
+### Behoben
+- Anmeldung: „Zu viele Versuche“ kommt nicht mehr nach wenigen Fehlversuchen (jetzt erst nach 40 in 2 Minuten, Sperre nur 2 statt 15 Minuten). Gilt, sobald der Cloud-Dienst neu bereitgestellt ist.
+
 ## 3.95.0 – 2026-12-14
 ### Neu
 - Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.

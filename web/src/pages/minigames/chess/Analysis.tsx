@@ -3,7 +3,7 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bot, Check, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
+import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
@@ -17,6 +17,8 @@ import { Stockfish, type SfScore } from "../../../lib/stockfish";
 import { Seg, useStored } from "../shared";
 import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
+import { rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
+import { RatingIcon } from "./rating";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
 
 export interface OwnGame { san: string[]; white: string; black: string; result?: string; me?: "w" | "b" | "both" }
@@ -229,6 +231,9 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     return { r: chReport(g.game.san.slice(0, Math.max(0, upto - 1)), evals.slice(0, upto) as Ev[], g.game.start.turn), done: known < 0 && evals.length > 0, upto };
   }, [g, evals]);
 
+  // chess.com-style rating of every move (brilliant … blunder)
+  const ratings = useMemo(() => (g ? rateMoves(g.game.states, g.game.moves, g.game.san, evals) : []), [g, evals]);
+
   // the moments that swung the game most (winning chances of the mover before/after) – every one jumps to its position
   const moments = useMemo(() => {
     if (!g || !report?.done) return [];
@@ -383,11 +388,13 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     if (a < 0.3) return t("ausgeglichen");
     return a < 1 ? t("{w} steht leicht besser", { w: W(v > 0) }) : a < 2.5 ? t("{w} steht klar besser", { w: W(v > 0) }) : t("{w} steht auf Gewinn", { w: W(v > 0) });
   };
-  const coachHead = !alt && mv ? (
-    mv.judgment === "blunder" ? t("Grober Patzer: Dieser Zug verschenkt fast die ganze Stellung.")
-    : mv.judgment === "mistake" ? t("Fehler: Hier gibt es einen deutlich besseren Zug.")
-    : mv.judgment === "inaccuracy" ? t("Ungenau: Es ging etwas besser.")
-    : t("Guter Zug: Er passt zur Stellung.")) : null;
+  const rt = !alt && cur > 0 ? ratings[cur - 1] ?? null : null;
+  const COACH: Record<Rating, string> = {
+    brilliant: "Ein starkes Opfer – und es lohnt sich: Die Stellung bleibt gut.", great: "Du nutzt den Fehler des Gegners genau richtig aus.", best: "Das ist der beste Zug – genau den findet auch Stockfish.",
+    excellent: "Fast so gut wie der beste Zug.", good: "Ein ordentlicher Zug, es gab aber etwas Besseres.", book: "Ein bekannter Eröffnungszug.",
+    inaccuracy: "Es ging etwas besser.", mistake: "Hier gibt es einen deutlich besseren Zug.", blunder: "Dieser Zug verschenkt fast die ganze Stellung.",
+  };
+  const coachHead = rt ? t(COACH[rt]) : null;
   const sitLine = !alt && mv && cur > 0 ? (() => {
     const a = sitText(evals[cur - 1]), b = sitText(evals[cur]);
     return a && b ? t("Vorher: {a}. Nach dem Zug: {b}.", { a, b }) : null;
@@ -423,9 +430,9 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         <div className="chx-now">
           {cur === 0 ? <span className="muted">{t("Startstellung")}</span> : mv ? (
             <>
-              <b className={mv.judgment ?? ""}>{Math.ceil(cur / 2) + game.start.full - 1}{mv.side === "w" ? "." : "…"} {mv.san}{mv.judgment && MARK[mv.judgment]}</b>
+              <b className={mv.judgment ?? ""}>{Math.ceil(cur / 2) + game.start.full - 1}{mv.side === "w" ? "." : "…"} {mv.san}</b>
               {mv.judgment && <span className={`chx-judge ${mv.judgment}`}>{t(JUDGE_LABEL[mv.judgment])}{evals[cur - 1]?.best && <> – {t("besser war")} <b>{evals[cur - 1]!.best}</b></>}</span>}
-              {!mv.judgment && <span className="chx-judge ok"><Check size={14} />{t("Guter Zug")}</span>}
+              {!mv.judgment && rt && <span className="chx-judge ok"><RatingIcon r={rt} size={16} />{t(RATING_LABEL[rt])}</span>}
             </>
           ) : <span className="muted">{t("Wird ausgewertet …")}</span>}
           <span className="chx-now-eval">{evalText(shownEval)}</span>
@@ -445,7 +452,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           </div>
         ) : why && (
           <div className="chx-why">
-            {coachHead && <p className={`chx-coach-head ${mv?.judgment ?? "ok"}`}>{coachHead}</p>}
+            {rt && <div className="chx-coach-top"><RatingIcon r={rt} size={34} title={t(RATING_LABEL[rt])} /><div><b className={`chx-coach-head r-${rt}`}>{mv?.san} · {t(RATING_LABEL[rt])}</b><span className="chx-coach-sub">{coachHead}</span></div></div>}
             {sitLine && <p className="chx-coach-sit">{sitLine}</p>}
             <h4 className="chx-why-h"><Lightbulb size={15} /> {mv?.judgment ? t("Warum ist das schwach?") : t("Warum ist das gut?")}</h4>
             <ul className="chx-why-list">{why.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
@@ -462,7 +469,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           <Board s={shown} flip={flip}
             arrows={alt ? arrows : why ? [...why.arrows, ...arrows.filter((a) => !why.arrows.some((w) => w.from === a.from && w.to === a.to))] : prevArrow ? [{ from: prevArrow.from, to: prevArrow.to, color: "green" }, ...arrows] : arrows}
             marks={alt ? undefined : why?.marks}
-            badge={!alt && mv?.judgment && s.last ? { sq: s.last.to, text: MARK[mv.judgment], tone: mv.judgment } : null}
+            rating={rt && rt !== "good" && s.last ? { sq: s.last.to, r: rt } : null}
             moveFor={!shown.over && !alt?.demo ? "both" : undefined} onMove={(m) => tryMove(m, shown)} />
         </div>
         <PlayerBar side={bottom} name={name(bottom)} rating={rating(bottom)} took={bottom === "w" ? cap.w : cap.b} lead={bottom === "w" ? mat : -mat} />
@@ -488,6 +495,15 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             </div>
           ))}
         </div>
+        {report?.done && (() => {
+          const c = countRatings(ratings, game.start.turn === "w");
+          return (
+            <div className="chx-ratings">
+              <table><thead><tr><th /><th>{g.white}</th><th>{g.black}</th></tr></thead>
+                <tbody>{RATINGS.map((r) => <tr key={r} className={c.w[r] + c.b[r] === 0 ? "zero" : ""}><td><RatingIcon r={r} size={18} />{t(RATING_LABEL[r])}</td><td>{c.w[r]}</td><td>{c.b[r]}</td></tr>)}</tbody></table>
+            </div>
+          );
+        })()}
         {moments.length > 0 && (
           <div className="chx-moments">
             <h4 className="chx-why-h"><Zap size={15} /> {t("Wichtigste Momente")}</h4>
@@ -495,7 +511,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
               {moments.map((m) => {
                 const mm = report!.r.moves[m.ply - 1];
                 return <button key={m.ply} type="button" className={mm.judgment ?? "ok"} onClick={() => { setAlt(null); setCur(m.ply); }}>
-                  <span>{Math.ceil(m.ply / 2) + game.start.full - 1}{mm.side === "w" ? "." : "…"} {mm.san}{mm.judgment && MARK[mm.judgment]}</span><small>−{Math.round(m.loss)} %</small></button>;
+                  <span>{Math.ceil(m.ply / 2) + game.start.full - 1}{mm.side === "w" ? "." : "…"} {mm.san}{ratings[m.ply - 1] && <RatingIcon r={ratings[m.ply - 1]!} size={16} />}</span><small>−{Math.round(m.loss)} %</small></button>;
               })}
             </div>
             {kept > 0 && <p className="tiny muted">{t("{n} deiner Fehler sind jetzt unter Aufgabe → Eigene Fehler zum Üben.").replace("{n}", String(kept))}</p>}
@@ -507,7 +523,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           {live ? <span><b>{evalText(live)}</b> · {t("Tiefe {d}").replace("{d}", String(live.depth))} · {sanLine(s, live.pv).join(" ")}</span>
             : <span className="muted">{s.over ? t("Partie zu Ende") : done && by !== "device" ? t("Stockfish rechnet …") : t("Tiefe Analyse folgt, sobald die Partie ausgewertet ist")}</span>}
         </div>
-        <MoveTable san={game.san} cur={cur} onPick={setCur} marks={marks} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
+        <MoveTable san={game.san} cur={cur} onPick={setCur} marks={ratings} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
         <div className="chx-actions">
           {!alt && <Button size="sm" variant="ghost" icon={<MousePointerClick size={14} />} onClick={() => startTry(cur, s)}>{t("Selbst probieren")}</Button>}
           <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyPgn()}>{t("PGN kopieren")}</Button>

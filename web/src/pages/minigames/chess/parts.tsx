@@ -3,6 +3,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, FlipVertical2 } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { winPct, type Judgment } from "../../../lib/chess-pgn";
+import { RATING_LABEL, type Rating } from "../../../lib/chess-rating";
+import { RatingIcon } from "./rating";
 import type { Side } from "../../../lib/minigames3";
 import { pieceUrl, PIECE_NAMES } from "./Board";
 
@@ -71,7 +73,7 @@ export function EvalGraph({ cps, cur, onPick, marks }: { cps: (number | null)[];
 }
 
 /** Moves in two columns like Lichess; the current one highlighted, judgments marked. */
-export function MoveTable({ san, cur, onPick, marks = [], startBlack = false, firstNo = 1, empty }: { san: string[]; cur: number; onPick?: (ply: number) => void; marks?: (Judgment | null)[]; startBlack?: boolean; firstNo?: number; empty?: string }) {
+export function MoveTable({ san, cur, onPick, marks = [], startBlack = false, firstNo = 1, empty }: { san: string[]; cur: number; onPick?: (ply: number) => void; marks?: (Rating | null)[]; startBlack?: boolean; firstNo?: number; empty?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const box = ref.current, el = box?.querySelector(".cur") as HTMLElement | null;
     // only the list itself moves – scrollIntoView would drag the whole page along (the screen "wiped" down with every move on the phone)
@@ -81,7 +83,7 @@ export function MoveTable({ san, cur, onPick, marks = [], startBlack = false, fi
   const cell = (i: number | null | undefined) => {
     if (i == null) return <span className="chx-mv empty">{i === null ? "…" : ""}</span>;
     const m = marks[i];
-    return <button type="button" className={`chx-mv ${cur === i + 1 ? "cur" : ""} ${m ?? ""}`} onClick={() => onPick?.(i + 1)} disabled={!onPick}>{san[i]}{m && <sup>{MARK[m]}</sup>}</button>;
+    return <button type="button" className={`chx-mv ${cur === i + 1 ? "cur" : ""} ${m ?? ""}`} onClick={() => onPick?.(i + 1)} disabled={!onPick}>{san[i]}{m && m !== "good" && <RatingIcon r={m} size={14} title={t(RATING_LABEL[m])} />}</button>;
   };
   return (
     <div className="chx-moves" ref={ref} aria-label={t("Züge")}>
