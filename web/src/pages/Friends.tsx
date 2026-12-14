@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PageTabs } from "../components/page-tabs";
 import { Navigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, ClipboardPaste, Download, IdCard, Lock, PartyPopper, Plus, RefreshCw, RotateCcw, Server, Share2, Shield, Trash2, Trophy, Users, Vote } from "lucide-react";
+import { CalendarPlus, ClipboardPaste, Download, IdCard, Lock, PartyPopper, Plus, RefreshCw, RotateCcw, Server, Share2, Shield, Trash2, Trophy, UserPlus, Users, Vote } from "lucide-react";
 import { t } from "../lib/i18n";
 import { dateTime } from "../lib/format";
 import { toast, useConn } from "../lib/hooks";
@@ -21,10 +21,12 @@ import {
 import { CollectionView, removeWithLinks } from "../components/collection-view";
 import { Tournaments } from "../components/tournament-view";
 import { JImage, SyncBadge, trySave, useGames } from "../components/journal-ui";
+import { FriendsLivePanel } from "../components/friends-live";
+import { addFriend } from "../lib/friends-live";
 import { Banner, Button, Card, confirmDialog, Empty, Field, Meter, Modal, PageHead } from "../components/ui";
 
-type Tab = "players" | "finder" | "polls" | "nights" | "teams" | "tournaments" | "servers";
-const TABS: Tab[] = ["players", "finder", "polls", "nights", "teams", "tournaments", "servers"];
+type Tab = "live" | "players" | "finder" | "polls" | "nights" | "teams" | "tournaments" | "servers";
+const TABS: Tab[] = ["live", "players", "finder", "polls", "nights", "teams", "tournaments", "servers"];
 const base = () => `${location.origin}${location.pathname}`;
 
 async function shareOrCopy(url: string, title: string) {
@@ -37,6 +39,7 @@ export default function FriendsPage() {
   // The game facts moved to Spiele-Infos → Faktencheck (old links still work).
   if (params.get("tab") === "facts") return <Navigate to={`/infos?tab=facts${params.get("id") ? `&id=${params.get("id")}` : ""}`} replace />;
   const tab = (TABS.includes(params.get("tab") as Tab) ? params.get("tab") : "players") as Tab;
+  const addCode = params.get("add");
   const link = params.get("l");
   const focus = params.get("id");
   const setTab = (v: Tab) => setParams({ tab: v }, { replace: true });
@@ -44,7 +47,9 @@ export default function FriendsPage() {
     <>
       <PageHead eyebrow={t("Spielbegleiter")} title={t("Freunde & Gruppe")} text={t("Spieler-Karten, gemeinsame Spiele, Abstimmungen, Gaming-Abende, Teams, Turniere und Server – privat, auf diesem Gerät gespeichert. Geteilt wird nur per Link, den du selbst verschickst.")} actions={<SyncBadge />} />
       <div className="stack">
-        <PageTabs page="friends" tabs={[["players", <IdCard size={15} />, t("Spieler-Karten")], ["finder", <Users size={15} />, t("Was spielen wir?")], ["polls", <Vote size={15} />, t("Abstimmungen")], ["nights", <PartyPopper size={15} />, t("Gaming-Abende")], ["teams", <Shield size={15} />, t("Teams")], ["tournaments", <Trophy size={15} />, t("Turniere")], ["servers", <Server size={15} />, t("Server")]] as [Tab, ReactNode, string][]} value={tab} onChange={(v) => setTab(v)} />
+        <PageTabs page="friends" tabs={[["live", <UserPlus size={15} />, t("Freunde online")], ["players", <IdCard size={15} />, t("Spieler-Karten")], ["finder", <Users size={15} />, t("Was spielen wir?")], ["polls", <Vote size={15} />, t("Abstimmungen")], ["nights", <PartyPopper size={15} />, t("Gaming-Abende")], ["teams", <Shield size={15} />, t("Teams")], ["tournaments", <Trophy size={15} />, t("Turniere")], ["servers", <Server size={15} />, t("Server")]] as [Tab, ReactNode, string][]} value={tab} onChange={(v) => setTab(v)} />
+        {addCode && <AddFriendLink code={addCode} name={params.get("n") ?? ""} onDone={() => setParams({ tab: "live" }, { replace: true })} />}
+        {tab === "live" && <Card><FriendsLivePanel /></Card>}
         {link && <LinkHandler part={link} onDone={() => setParams({ tab }, { replace: true })} />}
         {tab === "players" && <CollectionView key="pl" schema={PLAYER} icon={<IdCard size={18} />} focus={focus}
           intro={t("Alle Angaben sind freiwillig und bleiben bei dir. Spiele und Plattformen deiner Freunde trägst du selbst ein – Nexus kennt ihre Bibliotheken nicht.")}
@@ -487,3 +492,14 @@ function ServerStatusView({ e, save }: { e: Entry<Data>; save: (d: Data) => void
   );
 }
 
+
+/** A friend link (#/friends?tab=live&add=ABC123&n=Nils): asks once, then adds the friend. */
+function AddFriendLink({ code, name, onDone }: { code: string; name: string; onDone: () => void }) {
+  useEffect(() => {
+    let on = true;
+    void confirmDialog(t("Freund hinzufügen?"), t("{n} mit dem Code {c} zu deinen Freunden hinzufügen? Ihr seht dann, wann der andere online ist, und könnt euch zu Schach einladen.").replace("{n}", name || code).replace("{c}", code), { ok: t("Hinzufügen") })
+      .then((yes) => { if (!on) return; if (yes) { const err = addFriend(`?add=${code}&n=${encodeURIComponent(name)}`); toast(err ? t(err) : t("Freund hinzugefügt"), err ? "error" : "success"); } onDone(); });
+    return () => { on = false; };
+  }, [code, name]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}

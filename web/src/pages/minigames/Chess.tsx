@@ -26,6 +26,8 @@ import LearnTab from "./chess/LearnTab";
 import { writeJson } from "../../lib/rpc";
 import ChessCom from "./chess/ChessCom";
 import AccountTab from "./chess/AccountTab";
+import { CHESS_JOIN_EVENT, clearChessJoin, myName, pendingChessJoin, setActivity } from "../../lib/friends-live";
+import { FriendsLivePanel } from "../../components/friends-live";
 
 type Opp = "local" | "cpu" | "online";
 type Tab = "home" | "play" | "online" | "learn" | "analyse" | "account";
@@ -54,6 +56,7 @@ export default function Chess() {
     io.observe(el); return () => io.disconnect();
   }, []);
   const go = (x: Tab) => { if (liveBusy && x !== "online") return; setTab(x); };
+  useEffect(() => { const on = () => setTab("play"); window.addEventListener(CHESS_JOIN_EVENT, on); return () => window.removeEventListener(CHESS_JOIN_EVENT, on); }, [setTab]);
   const start = (o: { opp: "cpu" | "online"; tc?: string }) => { writeJson("pgl.mg.ch.opp", o.opp); if (o.tc) writeJson("pgl.mg.ch.tc", o.tc); setTab("play"); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "home", label: t("Start"), icon: <Home size={16} /> },
@@ -151,8 +154,14 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     }
   }, (_p, seat) => { if (seat === 0) share(cur.current); });
   const online = opp === "online" && room.status === "open";
+  // A friend invite or "Zuschauen" (lib/friends-live): switch to online and enter that room.
+  useEffect(() => {
+    const take = () => { const r = pendingChessJoin(); if (!r) return; setOpp("online"); join(r, myName()); };
+    take(); window.addEventListener(CHESS_JOIN_EVENT, take); return () => window.removeEventListener(CHESS_JOIN_EVENT, take);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (room.status === "open" && room.code === pendingChessJoin()) clearChessJoin(); }, [room.status, room.code]);
   // Only the positions since the last capture or pawn move matter for repetition – keeps the messages small.
-  function share(n: ChessState) { send({ a: "state", sw: swapRef.current, s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
+  function share(n: ChessState) { if (room.seat >= 2) return; /* spectators never change the game */ send({ a: "state", sw: swapRef.current, s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
   const me: Side | null = opp === "online" ? (room.seat === 0 ? (swapped ? "b" : "w") : room.seat === 1 ? (swapped ? "w" : "b") : null) : opp === "cpu" ? color : null;
   // "5 best moves": numbered arrows on the board – only against the computer or on one device (never against a person online)
   const [tips, setTips] = useState(false);
@@ -198,6 +207,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   // Rematch like Chess.com: against the computer and on one device it starts at once with the colours swapped; online the
   // other player is asked first, and the colours swap on both devices.
   const askRematch = () => {
+    if (opp === "online" && me === null) return; // spectators only watch
     if (opp === "online") { send({ a: "rematch" }); setRematch("sent"); return; }
     if (opp === "cpu") setColor(color === "w" ? "b" : "w");
     restart();
@@ -268,6 +278,12 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const nameOf = (side: Side) => opp === "cpu" ? (side === color ? t("Du") : level === "sf" ? `Stockfish 17 · ${t(SF_LEVELS.find((x) => x.id === sfLevel)?.label ?? "")}` : `${t("Computer")} · ${t(level === "easy" ? "Leicht" : level === "hard" ? "Schwer" : "Mittel")}`)
     : opp === "online" ? (room.peers.find((p) => p.seat === (side === "w" ? 0 : 1))?.name ?? (side === "w" ? t("Weiß") : t("Schwarz")))
     : side === "w" ? t("Weiß") : t("Schwarz");
+  // Tell friends what is being played here (only as a player of an online game – never as a spectator).
+  const actPlayers = room.peers.filter((p) => p.seat < 2).length;
+  useEffect(() => {
+    setActivity(online && me ? { game: "chess", room: room.code, players: actPlayers, white: nameOf("w"), black: nameOf("b"), moves: s.san.length } : null);
+  }, [online, me, room.code, actPlayers, s.san.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setActivity(null), []);
   const cap = chCaptured(s), mat = material(cap);
   const check = !s.over && chInCheck(s);
   const thinking = opp === "cpu" && !s.over && s.turn !== color;
@@ -300,10 +316,11 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
               {SF_LEVELS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={sfLevel === x.id} className={sfLevel === x.id ? "on" : ""} onClick={() => setSfLevel(x.id)} title={t(x.label)}>{x.id}</button>)}
             </div><small className="muted">{t(SF_LEVELS.find((x) => x.id === sfLevel)?.label ?? "")}</small></div>
           )}
-          <Seg label={t("Zeit")} value={tcId} onChange={pickTc} small disabled={opp === "online" && room.seat === 1} options={TC.map((q) => ({ id: q.id, label: q.m ? q.id : t("Aus") }))} />
+          <Seg label={t("Zeit")} value={tcId} onChange={pickTc} small disabled={opp === "online" && room.seat >= 1} options={TC.map((q) => ({ id: q.id, label: q.m ? q.id : t("Aus") }))} />
           {opp === "cpu" && <Seg label={t("Deine Farbe")} value={color} onChange={pickColor} small options={[{ id: "w", label: t("Weiß") }, { id: "b", label: t("Schwarz") }]} />}
         </div>
         {opp === "online" && <OnlinePanel path="/schach" room={room} join={join} leave={leave} />}
+        {opp === "online" && <div className="chx-friends"><h4>{t("Freunde")}</h4><FriendsLivePanel compact /></div>}
       </div>
         <div className="chx-boardcol">
           {bar(top)}
@@ -326,7 +343,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             {opp === "local" && <Button size="sm" variant="ghost" icon={<FlipVertical2 size={15} />} onClick={() => setTurned(!turned)}>{t("Drehen")}</Button>}
             {!s.over && (opp !== "online" || (me && room.peers.length >= 2)) && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={15} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
             {!s.over && s.san.length > 0 && opp !== "online" && !customRef.current && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}
-            {!s.over && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={() => restart()}>{t("Neu")}</Button>}
+            {!s.over && !(opp === "online" && me === null) && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={() => restart()}>{t("Neu")}</Button>}
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>
         </div>

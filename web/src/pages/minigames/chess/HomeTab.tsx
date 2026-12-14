@@ -1,4 +1,5 @@
 // Start page of the chess area: play at once, pick a speed, your results and latest games.
+import { FriendsLivePanel } from "../../../components/friends-live";
 import { useMemo } from "react";
 import { Bot, Clock, Play as PlayIcon, Search, Trophy, Users, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
@@ -23,6 +24,7 @@ export default function HomeTab({ start, analyse }: { start: (o: { opp: "cpu" | 
         <button type="button" onClick={() => start({ opp: "online" })}><Users size={18} /><b>{t("Mit Freunden")}</b><small>{t("Link teilen")}</small></button>
         <button type="button" onClick={() => start({ opp: "cpu" })}><Bot size={18} /><b>{t("Computer")}</b><small>Stockfish</small></button>
       </div>
+      <div className="chx-statcard chx-friends"><Users size={16} /><h4>{t("Freunde")}</h4><FriendsLivePanel compact /></div>
       <div className="chx-statrow">
         <div className="chx-statcard"><Trophy size={16} /><h4>{t("Deine Statistik")}</h4>
           {st.games ? <>
