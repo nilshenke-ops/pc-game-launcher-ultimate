@@ -143,7 +143,9 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const sf = useRef<Stockfish | null>(null);
   const worker = useRef<Worker | null>(null);
   const job = useRef(0);
-  useEffect(() => () => { sf.current?.quit(); worker.current?.terminate(); }, []);
+  const hintSf = useRef<Stockfish | null>(null);
+  const [hint, setHint] = useState<{ fen: string; best: string } | null>(null);
+  useEffect(() => () => { sf.current?.quit(); hintSf.current?.quit(); worker.current?.terminate(); }, []);
   const engine = () => (sf.current ??= new Stockfish());
 
   // ---------- fallback: our own rough analysis (worker), one position after another
@@ -271,6 +273,20 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     return () => { on = false; window.clearTimeout(tm); e.cancel(); };
   }, [state, done, by, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ---------- the next best move must show up on EVERY position, also while the whole game is still being analysed
+  // (or when the source gave no best move): a second small engine looks at just the position shown
+  const stateFen = state ? chFen(state) : "";
+  const haveBest = !!(g && evals[Math.min(cur, evals.length - 1)]?.bestUci);
+  useEffect(() => {
+    if (alt || !state || state.over || haveBest || live?.best) return;
+    let on = true;
+    const tm = window.setTimeout(() => {
+      const e = (hintSf.current ??= new Stockfish());
+      e.run(stateFen, "go depth 12 movetime 900").then((r) => { if (on && r.best) setHint({ fen: stateFen, best: r.best }); }).catch(() => {});
+    }, 200);
+    return () => { on = false; window.clearTimeout(tm); hintSf.current?.cancel(); };
+  }, [stateFen, haveBest, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const copyPgn = async () => {
     if (!g) return;
     const pgn = chPgn(g.game.san, { White: g.white, Black: g.black, Result: g.result }, g.game.start.full, g.game.start.turn);
@@ -345,7 +361,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const altEv = alt ? alt.evs[alt.evs.length - 1] : null;
   const shownEval = alt ? (altEv ? { cp: altEv.cp, mate: altEv.mate } : null) : live && live.depth > DEPTH ? { cp: live.cp, mate: live.mate } : ev;
   const arrows: Arrow[] = [];
-  const bestHere = alt ? (alt.hint ? altEv?.best ?? undefined : undefined) : live?.best ?? ev?.bestUci;
+  const bestHere = alt ? (alt.hint ? altEv?.best ?? undefined : undefined) : live?.best ?? ev?.bestUci ?? (hint?.fen === stateFen ? hint.best : undefined);
   if (bestHere && !shown.over) { const m = chUciMove(shown, bestHere); if (m) arrows.push({ from: m.from, to: m.to, color: "blue" }); }
   // after a bad move: the move that was better, in green, on the position before
   const prevBest = mv?.judgment ? evals[cur - 1]?.bestUci : undefined;
