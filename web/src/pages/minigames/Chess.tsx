@@ -9,7 +9,8 @@ import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, c
 import type { Lvl } from "../../lib/minigames2";
 import { useRoom } from "../../lib/play-online";
 import { Stockfish, SF_LEVELS } from "../../lib/stockfish";
-import { chUciMove } from "../../lib/chess-pgn";
+import { chFromFen, chUciMove } from "../../lib/chess-pgn";
+import Positions from "./chess/Positions";
 import { openingOf } from "../../lib/chess-learn";
 import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -144,6 +145,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (d?.a === "state" && chValid(d.s)) {
       if (typeof d.sw === "boolean") { swapRef.current = d.sw; setSwapped(d.sw); }
       if (!d.s.san.length) setRematch("none");
+      if (d.s.san.length === 0) customRef.current = chFen(d.s) !== chFen(chNew());
       commit(d.s, true, d.s.san.length !== cur.current.san.length && d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined);
     }
   }, (_p, seat) => { if (seat === 0) share(cur.current); });
@@ -169,7 +171,12 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const flip = opp === "local" ? turned : me === "b";
 
   const play = (m: ChMove) => { const n = chPlay(s, m); commit(n); if (online) share(n); };
-  const restart = (id = tcId) => { setRematch("none"); const n = chNew(); hist.current = [n]; tcRef.current = TC.find((q) => q.id === id && q.m > 0) ?? null; setClk(fresh(id)); commit(n, false); if (online) share(n); };
+  const customRef = useRef(false); // a position was set up – the moves no longer start from the normal start position
+  const loadPos = (fen: string) => {
+    const n = chFromFen(fen); if (!n) return;
+    setRematch("none"); hist.current = [n]; setClk(fresh(tcId)); customRef.current = true; commit(n, false); if (online) share(n);
+  };
+  const restart = (id = tcId) => { customRef.current = false; setRematch("none"); const n = chNew(); hist.current = [n]; tcRef.current = TC.find((q) => q.id === id && q.m > 0) ?? null; setClk(fresh(id)); commit(n, false); if (online) share(n); };
   const pickTc = (id: string) => { setTcId(id); restart(id); };
   const pickOpp = (o: Opp) => { setOpp(o); if (o !== "online") leave(); setScore({ w: 0, b: 0, d: 0 }); restart(); };
   const pickColor = (c: Side) => { setColor(c); setScore({ w: 0, b: 0, d: 0 }); restart(); };
@@ -274,7 +281,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     extra={sd === s.turn && thinking ? <span className="chx-think" aria-label={t("Der Computer denkt …")}><i /><i /><i /></span> : undefined} />;
   // every finished game is kept in "Partien" (Analyse tab) – also after a restart
   useEffect(() => {
-    if (!s.over || !s.san.length) return;
+    if (!s.over || !s.san.length || customRef.current) return;
     saveGame({ white: nameOf("w"), black: nameOf("b"), result: s.over.winner === "draw" ? "1/2-1/2" : s.over.winner === "w" ? "1-0" : "0-1", san: s.san, mode: opp,
       me: opp === "cpu" ? color : opp === "online" && me ? me : "both" });
   }, [s.over]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -300,6 +307,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
           {bar(top)}
           <Board s={s} flip={flip} arrows={tipArrows} moveFor={myTurn ? (opp === "local" ? "both" : me ?? undefined) : undefined} onMove={play} premove={!s.over && me && opp !== "local" && (opp === "cpu" || (online && room.peers.length >= 2)) ? me : undefined} pre={pre} onPremove={setPre} />
           {bar(bottom)}
+          <Positions fen={chFen(s)} label={`${nameOf("w")} – ${nameOf("b")} · ${t("Zug")} ${Math.ceil(s.san.length / 2)}`} onLoad={loadPos} />
         </div>
         <div className="chx-panel">
           <div className="chx-panel-top">
@@ -315,7 +323,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             {!s.over && opp !== "online" && <Button size="sm" variant={tips ? "primary" : "ghost"} icon={<Lightbulb size={15} />} onClick={() => setTips(!tips)}>{tips ? t("Tipps aus") : t("5 beste Züge")}</Button>}
             {opp === "local" && <Button size="sm" variant="ghost" icon={<FlipVertical2 size={15} />} onClick={() => setTurned(!turned)}>{t("Drehen")}</Button>}
             {!s.over && (opp !== "online" || (me && room.peers.length >= 2)) && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={15} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
-            {!s.over && s.san.length > 0 && opp !== "online" && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}
+            {!s.over && s.san.length > 0 && opp !== "online" && !customRef.current && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}
             {!s.over && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={() => restart()}>{t("Neu")}</Button>}
           </div>
           <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>

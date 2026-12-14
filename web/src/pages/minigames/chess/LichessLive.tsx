@@ -13,6 +13,8 @@ import { sfx } from "../fx";
 import { Board } from "./Board";
 import GameOver from "./GameOver";
 import { openingOf } from "../../../lib/chess-learn";
+import Positions from "./Positions";
+import { chFen as chFenOf } from "../../../lib/minigames3";
 import { saveGame } from "../../../lib/chess-library";
 import { material, MoveTable, PlayerBar } from "./parts";
 import type { OwnGame } from "./Analysis";
@@ -211,6 +213,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
         <PlayerBar side={top} name={pname(pl(top))} rating={pl(top).rating} took={top === "w" ? cap.w : cap.b} lead={top === "w" ? mat : -mat} active={live && s.turn === top} clock={clock(top)} />
         <Board s={s} flip={me === "b"} moveFor={live && !pending ? me : undefined} onMove={(m) => void move(m)} premove={live ? me : undefined} pre={pre} onPremove={setPre} />
         <PlayerBar side={me} name={pname(pl(me))} rating={pl(me).rating} took={me === "w" ? cap.w : cap.b} lead={me === "w" ? mat : -mat} active={live && s.turn === me} clock={clock(me)} />
+        <Positions fen={chFenOf(pos.s)} label={`${pname(pl("w"))} – ${pname(pl("b"))} · Lichess`} />
       </div>
       <div className="chx-panel">
         <div className="chx-panel-top">

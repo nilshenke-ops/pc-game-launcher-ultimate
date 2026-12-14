@@ -72,3 +72,15 @@ export function saveEvals(san: string[], e: StoredEval[]) {
     localStorage.setItem(EVALS, JSON.stringify(Object.fromEntries(keep)));
   } catch { /* storage full or blocked */ }
 }
+
+/** Positions you saved from a game (3.100): a FEN you can set up again later – against a bot, a friend or alone. */
+export interface SavedPos { id: string; at: number; fen: string; label: string }
+const POSITIONS = "pgl.mg.ch.positions", MAX_POS = 40;
+export const loadPositions = (): SavedPos[] => read<SavedPos>(POSITIONS).filter((p) => p && typeof p.fen === "string" && chFromFen(p.fen)).sort((a, b) => b.at - a.at);
+export function savePosition(fen: string, label: string): SavedPos | null {
+  if (!chFromFen(fen)) return null;
+  const old = loadPositions().filter((p) => p.fen !== fen);
+  const p: SavedPos = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, at: Date.now(), fen, label: label.trim() || "Position" };
+  write(POSITIONS, [p, ...old].slice(0, MAX_POS)); return p;
+}
+export const deletePosition = (id: string) => write(POSITIONS, loadPositions().filter((p) => p.id !== id));

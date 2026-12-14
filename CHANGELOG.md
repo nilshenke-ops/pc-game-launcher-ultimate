@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.100.0 – 2026-12-14
+### Neu
+- Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen.
+- Partien, die aus einer eingefügten Stellung gestartet wurden, werden nicht in „Partien“ gespeichert (die Züge passen sonst nicht zur Grundstellung).
+
 ## 3.99.5 – 2026-12-14
 ### Behoben
 - Schach: Knopfreihen (Analyse, Erklärung, Aufgaben) schneiden den Text nicht mehr ab und überlappen sich nicht mehr; sie brechen auf schmalen Handys in mehrere Zeilen um.
