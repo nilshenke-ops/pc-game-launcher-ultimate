@@ -48,3 +48,11 @@ export const countRatings = (rs: (Rating | null)[], firstWhite: boolean) => {
   rs.forEach((r, i) => { if (r) c[(i % 2 === 0) === firstWhite ? "w" : "b"][r]++; });
   return c;
 };
+
+/** The queen steps onto a square where a lesser piece can take it (a real sacrifice, not a trade). */
+export function isQueenSac(before: Chess, m: ChMove): boolean {
+  if (before.b[m.from].toLowerCase() !== "q") return false;
+  const hang = bestCapture(chPlay(before, m));
+  return !!hang && hang.m.to === m.to && hang.victim.toLowerCase() === "q" && hang.gain >= 4;
+}
+export const isBadRating = (r: Rating | null) => r === "inaccuracy" || r === "mistake" || r === "blunder";

@@ -10,10 +10,12 @@ import { chFromFen, chUci, chUciMove } from "../../../lib/chess-pgn";
 import { lichess, lichessAuth, lichessLogin, lichessLoginError, lichessLogout, onLichessAuthChange, LichessError, type LiFull, type LiPlayer, type LiState } from "../../../lib/lichess-play";
 import { Seg, useStored } from "../shared";
 import { sfx } from "../fx";
+const START = chNew();
 import { Board } from "./Board";
 import GameOver from "./GameOver";
 import { openingOf } from "../../../lib/chess-learn";
 import Positions from "./Positions";
+import { useBrilliant } from "./useBrilliant";
 import { chFen as chFenOf } from "../../../lib/minigames3";
 import { saveGame } from "../../../lib/chess-library";
 import { material, MoveTable, PlayerBar } from "./parts";
@@ -95,6 +97,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
   }, [gameId, auth]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pos = useMemo(() => (game ? replay(game.full.initialFen, game.st.moves) : null), [game]);
+  useBrilliant(pos?.s ?? START, !!pos && !!game && game.full.initialFen === "startpos", game?.me ?? null);
   // every finished Lichess game is kept in "Gespeichert", so it can be analysed later (also after the tab was closed)
   const doneGame = game && game.st.status !== "started" && game.st.status !== "created" && game.st.status !== "aborted" ? game : null;
   const doneSan = pos?.s.san;
