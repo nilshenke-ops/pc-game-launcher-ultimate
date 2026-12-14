@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.100.2 – 2026-12-14
+### Verbessert
+- Schach: Die Sounds (Brilliant, Damenopfer, Matt) werden vorab geladen und starten sofort; die Zugprüfung im Hintergrund ist schneller (die Stellung davor ist schon bewertet, nur die danach wird gerechnet).
+
 ## 3.100.1 – 2026-12-14
 ### Neu
 - Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse.

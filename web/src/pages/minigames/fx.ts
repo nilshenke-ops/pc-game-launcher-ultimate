@@ -127,3 +127,13 @@ export function clipSound(name: "loser-tune" | "all-i-do-is-win") {
     a.currentTime = 0; a.volume = 0.9; void a.play().catch(() => { /* blocked until the first tap */ });
   } catch { /* no audio */ }
 }
+
+/** Load all clips once up front, so they start the instant they are needed (3.100.2). */
+export function preloadSounds() {
+  if (typeof Audio === "undefined") return;
+  try {
+    const mk = (f: string) => { const a = new Audio(`${import.meta.env.BASE_URL}sounds/${f}.mp3`); a.preload = "auto"; a.load(); return a; };
+    brilliantAudio ??= mk("brilliant"); queenAudio ??= mk("sack-the-queen");
+    (["loser-tune", "all-i-do-is-win"] as const).forEach((n) => { clip[n] ??= mk(n); });
+  } catch { /* no audio */ }
+}
