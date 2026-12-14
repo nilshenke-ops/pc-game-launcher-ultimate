@@ -1391,3 +1391,5 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-coach-sub { font-size: .84rem; color: var(--muted); line-height: 1.3; }
 .chx-judge .chx-ric { margin-right: 4px; }
 @media (max-width: 760px) { .chx-coach-top .chx-ric { width: 28px; height: 28px; } .chx-coach-sub { font-size: .76rem; } .chx-coach-head { font-size: .9rem; } }
+.ch-an circle { stroke: #fff; stroke-width: .03; } .ch-an.green circle { fill: #81b64c; } .ch-an.blue circle { fill: #5c8bb0; } .ch-an.red circle { fill: #e0564a; }
+.ch-an text { fill: #fff; font-size: .24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: system-ui, sans-serif; }

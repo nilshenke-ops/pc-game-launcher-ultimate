@@ -2,7 +2,7 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, Flag, FlipVertical2, Globe2, GraduationCap, Home, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
+import { Bot, Crosshair, Lightbulb, Flag, FlipVertical2, Globe2, GraduationCap, Home, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
@@ -134,6 +134,20 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   // Only the positions since the last capture or pawn move matter for repetition – keeps the messages small.
   function share(n: ChessState) { send({ a: "state", sw: swapRef.current, s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
   const me: Side | null = opp === "online" ? (room.seat === 0 ? (swapped ? "b" : "w") : room.seat === 1 ? (swapped ? "w" : "b") : null) : opp === "cpu" ? color : null;
+  // "5 best moves": numbered arrows on the board – only against the computer or on one device (never against a person online)
+  const [tips, setTips] = useState(false);
+  const [tipList, setTipList] = useState<{ fen: string; moves: string[] }>({ fen: "", moves: [] });
+  const tipSf = useRef<Stockfish | null>(null);
+  const myTurnFor = !s.over && (opp === "local" || (opp === "cpu" && s.turn === color));
+  const fenNow = chFen(s);
+  useEffect(() => {
+    if (!tips || !myTurnFor) return;
+    let on = true;
+    const tm = window.setTimeout(() => { (tipSf.current ??= new Stockfish()).top(fenNow, 5).then((r) => { if (on) setTipList({ fen: fenNow, moves: r.map((x) => x.uci) }); }).catch(() => {}); }, 150);
+    return () => { on = false; window.clearTimeout(tm); tipSf.current?.cancel(); };
+  }, [tips, myTurnFor, fenNow, opp]);
+  useEffect(() => () => tipSf.current?.quit(), []);
+  const tipArrows = tips && myTurnFor && tipList.fen === fenNow ? tipList.moves.map((u, i) => { const m = chUciMove(s, u); return m ? { from: m.from, to: m.to, color: (i === 0 ? "green" : "blue") as "green" | "blue", n: i + 1 } : null; }).filter((x): x is NonNullable<typeof x> => !!x).reverse() : [];
   const myTurn = !s.over && (opp === "local" || (s.turn === me && (opp === "cpu" || (online && room.peers.length >= 2))));
   const flip = opp === "local" ? turned : me === "b";
 
@@ -267,7 +281,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
       </div>
         <div className="chx-boardcol">
           {bar(top)}
-          <Board s={s} flip={flip} moveFor={myTurn ? (opp === "local" ? "both" : me ?? undefined) : undefined} onMove={play} premove={!s.over && me && opp !== "local" && (opp === "cpu" || (online && room.peers.length >= 2)) ? me : undefined} pre={pre} onPremove={setPre} />
+          <Board s={s} flip={flip} arrows={tipArrows} moveFor={myTurn ? (opp === "local" ? "both" : me ?? undefined) : undefined} onMove={play} premove={!s.over && me && opp !== "local" && (opp === "cpu" || (online && room.peers.length >= 2)) ? me : undefined} pre={pre} onPremove={setPre} />
           {bar(bottom)}
         </div>
         <div className="chx-panel">
@@ -280,6 +294,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
             action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={askRematch}>{t("Revanche")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}
           <div className="chx-actions">
             {opp !== "online" && !tc && <Button size="sm" variant="ghost" icon={<Undo2 size={15} />} disabled={hist.current.length < 2 || (thinking && hist.current.length < 3)} onClick={undo}>{t("Zurück")}</Button>}
+            {!s.over && opp !== "online" && <Button size="sm" variant={tips ? "primary" : "ghost"} icon={<Lightbulb size={15} />} onClick={() => setTips(!tips)}>{tips ? t("Tipps aus") : t("5 beste Züge")}</Button>}
             {opp === "local" && <Button size="sm" variant="ghost" icon={<FlipVertical2 size={15} />} onClick={() => setTurned(!turned)}>{t("Drehen")}</Button>}
             {!s.over && (opp !== "online" || (me && room.peers.length >= 2)) && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={15} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
             {!s.over && s.san.length > 0 && opp !== "online" && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}

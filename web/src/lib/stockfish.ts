@@ -6,7 +6,7 @@ const BASE = location.href.split("#")[0].split("?")[0];
 const ENGINE_URL = new URL("stockfish/stockfish-17.1-lite-single-03e3232.js", BASE).href;
 
 export interface SfScore { cp: number | null; mate: number | null; depth: number; pv: string[]; best: string | null }
-interface Job { fen: string; go: string; options?: Record<string, string | number>; resolve: (r: SfScore) => void; reject: (e: Error) => void; onInfo?: (r: SfScore) => void }
+interface Job { fen: string; go: string; options?: Record<string, string | number>; resolve: (r: SfScore) => void; reject: (e: Error) => void; onInfo?: (r: SfScore) => void; multi?: number; lines?: Map<number, SfScore> }
 
 export class StockfishError extends Error {}
 
@@ -41,9 +41,11 @@ export class Stockfish {
     if (this.wait) { this.wait(l); return; }
     const j = this.cur;
     if (!j) return;
-    if (l.startsWith("info ") && l.includes(" pv ") && !l.includes(" multipv 2")) {
+    if (l.startsWith("info ") && l.includes(" pv ")) {
       const tok = l.split(" ");
       const at = (k: string) => tok.indexOf(k);
+      const idx = at("multipv") >= 0 ? Number(tok[at("multipv") + 1]) || 1 : 1;
+      if (idx > 1 && !j.lines) return;
       const depth = Number(tok[at("depth") + 1]) || 0;
       const si = at("score");
       if (si < 0) return;
@@ -51,7 +53,10 @@ export class Stockfish {
       const pv = tok.slice(at("pv") + 1);
       // scores come from the side to move; we keep them from White's view
       const sign = j.fen.split(" ")[1] === "b" ? -1 : 1;
-      this.last = { depth, cp: kind === "cp" ? v * sign : null, mate: kind === "mate" ? v * sign : null, pv, best: pv[0] ?? null };
+      const sc: SfScore = { depth, cp: kind === "cp" ? v * sign : null, mate: kind === "mate" ? v * sign : null, pv, best: pv[0] ?? null };
+      j.lines?.set(idx, sc);
+      if (idx > 1) return;
+      this.last = sc;
       j.onInfo?.(this.last);
     } else if (l.startsWith("bestmove")) {
       const best = l.split(" ")[1];
@@ -67,7 +72,7 @@ export class Stockfish {
     const j = this.queue.shift()!;
     this.cur = j;
     this.last = { cp: null, mate: null, depth: 0, pv: [], best: null };
-    for (const [k, v] of Object.entries(j.options ?? {})) {
+    for (const [k, v] of Object.entries({ MultiPV: j.multi ?? 1, ...(j.options ?? {}) })) {
       if (this.options.get(k) !== String(v)) { this.send(`setoption name ${k} value ${v}`); this.options.set(k, String(v)); }
     }
     this.send(`position fen ${j.fen}`);
@@ -79,6 +84,15 @@ export class Stockfish {
     if (this.dead) throw new StockfishError("Stockfish ist nicht verfügbar");
     await this.start();
     return new Promise<SfScore>((resolve, reject) => { this.queue.push({ fen, go, options, resolve, reject, onInfo }); this.next(); });
+  }
+
+  /** The `n` best moves of a position (best first), each with its score from White's view. */
+  async top(fen: string, n = 5, go = "go depth 14 movetime 900"): Promise<{ uci: string; cp: number | null; mate: number | null }[]> {
+    if (this.dead) throw new StockfishError("Stockfish ist nicht verfügbar");
+    await this.start();
+    const lines = new Map<number, SfScore>();
+    await new Promise<SfScore>((resolve, reject) => { this.queue.push({ fen, go, resolve, reject, multi: n, lines }); this.next(); });
+    return [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, r]) => ({ uci: r.best ?? "", cp: r.cp, mate: r.mate })).filter((x) => x.uci);
   }
 
   /** Stops the running search (its promise still resolves with what it has) and rejects everything queued. */

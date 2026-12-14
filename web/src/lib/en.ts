@@ -9210,4 +9210,6 @@ export const en: Record<string, string> = {
   "{w} steht klar besser": "{w} is clearly better",
   "{w} steht auf Gewinn": "{w} is winning",
   "Vorher: {a}. Nach dem Zug: {b}.": "Before: {a}. After the move: {b}.",
+  "Tipps aus": "Hints off",
+  "5 beste Züge": "5 best moves",
 };

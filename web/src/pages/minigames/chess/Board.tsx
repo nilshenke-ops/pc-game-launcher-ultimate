@@ -14,7 +14,7 @@ export const pieceUrl = (p: string) => new URL(`minigames/chess/${p === p.toUppe
 export const PIECE_NAMES: Record<string, string> = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame (Figur)", k: "König" };
 const sideOf = (p: string): Side | null => (p === "." ? null : p === p.toUpperCase() ? "w" : "b");
 
-export interface Arrow { from: number; to: number; color?: "green" | "blue" | "red" }
+export interface Arrow { from: number; to: number; color?: "green" | "blue" | "red"; /** a small number at the arrow head (1 = best) */ n?: number }
 interface Props {
   s: Chess; flip?: boolean;
   /** The side the user may move for (`"both"` on one device); omit for a board you can only look at. */
@@ -115,6 +115,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
           <defs>{(["green", "blue", "red"] as const).map((c) => <marker key={c} id={`ch-ah-${c}`} markerUnits="userSpaceOnUse" viewBox="0 0 4 4" markerWidth=".5" markerHeight=".5" refX="2.6" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" className={`ch-ah ${c}`} /></marker>)}</defs>
           {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.3;
             return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} pathLength={1} />; })}
+          {arrows.filter((a) => a.n).map((a, k) => { const to = at(a.to); return <g key={`n${k}`} className={`ch-an ${a.color ?? "green"}`}><circle cx={to.x} cy={to.y} r=".2" /><text x={to.x} y={to.y}>{a.n}</text></g>; })}
           {rating && (() => { const p = at(rating.sq); return <g transform={`translate(${p.x + 0.12} ${p.y - 0.62}) scale(${0.5 / 24})`}><g className="ch-rate"><circle cx="12" cy="12" r="13.5" fill="#fff" opacity=".92" />{ratingGlyph(rating.r)}</g></g>; })()}
           {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
         </svg>
