@@ -6,13 +6,14 @@ import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { chNew, chPlay, type Chess } from "../../../lib/minigames3";
 import { chSanMove } from "../../../lib/chess-pgn";
-import { OPENINGS, TACTICS, tacticPuzzle } from "../../../lib/chess-learn";
+import { MIDGAME, OPENINGS, TACTICS, tacticPuzzle, type Tactic } from "../../../lib/chess-learn";
 import { Seg, useStored } from "../shared";
 import { Board } from "./Board";
 import Puzzle from "./Puzzle";
 import MyMistakes from "./MyMistakes";
+import Endgames from "./Endgames";
 
-type View = "openings" | "tactics" | "daily" | "mine";
+type View = "openings" | "tactics" | "midgame" | "endgame" | "daily" | "mine";
 
 function Openings() {
   const [id, setId] = useStored("pgl.mg.ch.opening", OPENINGS[0].id);
@@ -55,8 +56,9 @@ function Openings() {
   );
 }
 
-function Tactics() {
-  const [i, setI] = useStored("pgl.mg.ch.tactic", 0);
+function Tactics({ list = TACTICS, store = "pgl.mg.ch.tactic" }: { list?: Tactic[]; store?: string }) {
+  const TACTICS = list;
+  const [i, setI] = useStored(store, 0);
   const x = TACTICS[((i % TACTICS.length) + TACTICS.length) % TACTICS.length];
   const data = useMemo(() => tacticPuzzle(x), [x]);
   return (
@@ -74,9 +76,11 @@ export default function LearnTab({ goAnalyse }: { goAnalyse: () => void }) {
   const [v, setV] = useStored<View>("pgl.mg.ch.learn", "openings");
   return (
     <>
-      <Seg label={t("Lernen")} value={v} onChange={setV} small options={[{ id: "openings", label: t("Eröffnungen") }, { id: "tactics", label: t("Taktik") }, { id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
+      <Seg label={t("Lernen")} value={v} onChange={setV} small options={[{ id: "openings", label: t("Eröffnungen") }, { id: "tactics", label: t("Taktik") }, { id: "midgame", label: t("Mittelspiel") }, { id: "endgame", label: t("Endspiel") }, { id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
       {v === "openings" && <Openings />}
       {v === "tactics" && <Tactics />}
+      {v === "midgame" && <Tactics key="mid" list={MIDGAME} store="pgl.mg.ch.midgame" />}
+      {v === "endgame" && <Endgames />}
       {v === "daily" && <Puzzle />}
       {v === "mine" && <MyMistakes goAnalyse={goAnalyse} />}
     </>

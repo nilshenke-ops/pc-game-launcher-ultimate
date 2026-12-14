@@ -1560,3 +1560,12 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
   .chx-an .chx-panel { max-width: 400px; }
   .chx-an .ch-board, .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(92px, calc((100cqw - 260px - 14px - 34px) / 8), calc((100svh - 190px) / 8))); }
 }
+
+/* 3.102 – learning: compact chip row, board that fits the screen, endgame result */
+.chx-learn .chx-olist { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.chx-learn .chx-olist button { flex: none; white-space: nowrap; }
+.chx-ogame .ch-board, .chx-learn .ch-board { --cc: max(32px, min(var(--chx-cc), calc((100svh - 400px) / 8))); }
+.chx-ogame { align-items: start; }
+.chx-eg-res { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-weight: 700; }
+.chx-eg-res.ok { background: rgba(129, 182, 76, .18); color: #a3d977; }
+.chx-eg-res.bad { background: rgba(220, 60, 60, .16); color: #ff8a8a; }

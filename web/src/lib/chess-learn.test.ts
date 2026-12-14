@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chNew, chPlay } from "./minigames3";
 import { chFromFen, chSanMove, chUciMove } from "./chess-pgn";
-import { OPENINGS, TACTICS, chessStats, openingOf } from "./chess-learn";
+import { ENDGAMES, MIDGAME, OPENINGS, TACTICS, chessStats, openingOf } from "./chess-learn";
 import type { SavedGame } from "./chess-library";
 
 describe("openings", () => {
@@ -24,6 +24,25 @@ describe("tactics", () => {
     x.solution.forEach((u, i) => { const m = chUciMove(s, u); expect(m, `${x.id}: ${u}`).not.toBeNull(); s = chPlay(s, m!); if (i === 0 && x.theme === "Matt in 1") expect(s.over?.why).toBe("mate"); });
     if (x.theme.startsWith("Matt")) expect(s.over?.why).toBe("mate");
     if (x.theme === "Gabel") expect(s.b.filter((p) => p === "r").length).toBe(0);
+  });
+});
+
+describe("middlegame", () => {
+  for (const x of MIDGAME) it(`${x.id}: legal solution`, () => {
+    let s = chFromFen(x.fen)!;
+    expect(s).not.toBeNull();
+    for (const u of x.solution) { const m = chUciMove(s, u); expect(m, `${x.id}: ${u}`).not.toBeNull(); s = chPlay(s, m!); }
+    if (x.theme === "Erstickungsmatt" || x.theme === "Grundreihe") expect(s.over?.why).toBe("mate");
+  });
+});
+
+describe("endgames", () => {
+  for (const e of ENDGAMES) it(`${e.id}: a valid position with the right side to move`, () => {
+    const s = chFromFen(e.fen);
+    expect(s).not.toBeNull();
+    expect(s!.turn).toBe(e.side);
+    expect(s!.over).toBeNull();
+    expect(e.tips.length).toBeGreaterThanOrEqual(2);
   });
 });
 
