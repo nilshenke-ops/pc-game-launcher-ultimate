@@ -40,6 +40,8 @@ function noise(dur: number, { at = 0, vol = 0.6, hp = 600 }: { at?: number; vol?
   f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
   src.buffer = buf; src.connect(f); f.connect(g); g.connect(master); src.start(a.currentTime + at);
 }
+/** A single musical note (used by Merkmuster). */
+export function note(freq: number, dur = 0.35, vol = 0.9) { tone(freq, dur, { type: "triangle", vol }); tone(freq * 2, dur * 0.6, { type: "sine", vol: vol * 0.25 }); }
 let lastTick = 0;
 export function sfx(name: Sfx) {
   if (!soundOn()) return;

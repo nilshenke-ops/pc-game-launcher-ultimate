@@ -4,6 +4,25 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.90.0 – 2026-12-14
+### Neu
+- **Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein.
+- **Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor.
+- **Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.
+- **Premoves:** Während der Gegner am Zug ist, einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist; auch in Lichess-Partien.
+- **Konto-Reiter:** Lichess (Partien, Siege/Remis/Niederlagen, Spielzeit, Mitglied seit, Elo je Modus, Abmelden) und Chess.com (Partien, Elo, Verbindung trennen) auf einen Blick.
+### Hinweis
+- Die Erklärungen kommen aus einer Stellungsanalyse (Material, Drohungen, Deckung) plus Stockfish; sie sind eine Lernhilfe und nennen nicht jeden strategischen Grund.
+
+## 3.89.0 – 2026-12-14
+### Neu
+- **Geografie:** Länder-Umrisse raten, Umrisse selbst zeichnen (Bewertung mit Sternen), Länder auf der Weltkarte finden, Hauptstädte und Höher/Tiefer-Duell – mit Regionsfilter und Bestwerten.
+- **Zehn neue Minispiele:** Blockfall, Wörtle (Wort des Tages), Fünf in Reihe (gegen Computer, zu zweit oder online), Sternenwächter, Flatterflug, Merkmuster, Lichter aus, Schiebepuzzle, Tippmeister und Reaktionstest.
+- **Schach → Chess.com:** neuer Reiter mit Profil und Wertungen, deinen laufenden Fernpartien auf unserem Brett und der Chess.com-Tagesaufgabe zum Lösen. „Auf Chess.com ziehen“ öffnet die Partie in einem Fenster neben der Seite.
+### Hinweis
+- Eine Chess.com-Partie selbst lässt sich nicht innerhalb von Nexus spielen (keine Schnittstelle, Einbetten verboten). Gezogen wird im Chess.com-Fenster; die Daten kommen aus der öffentlichen Chess.com-Schnittstelle, nur lesend, ohne Passwort.
+- Daten: Natural Earth (gemeinfrei), mledoze/countries (ODbL), enz/german-wordlist, hermitdave/FrequencyWords. Spielen im Browser wurde für die neuen Minispiele nicht Zug um Zug durchgetestet; Logik-Tests und Typprüfung laufen.
+
 ## 3.88.0 – 2026-12-11
 ### Neu
 - **Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess.

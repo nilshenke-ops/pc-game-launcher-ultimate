@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Flag, Handshake, Loader2, LogIn, LogOut, Search, Swords, X } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
-import { chCaptured, chNew, chPlay, type ChMove, type Chess, type Side } from "../../../lib/minigames3";
+import { chCaptured, chMoves, chNew, chPlay, type ChMove, type Chess, type Side } from "../../../lib/minigames3";
 import { chFromFen, chUci, chUciMove } from "../../../lib/chess-pgn";
 import { lichess, lichessAuth, lichessLogin, lichessLoginError, lichessLogout, onLichessAuthChange, LichessError, type LiFull, type LiPlayer, type LiState } from "../../../lib/lichess-play";
 import { Seg, useStored } from "../shared";
@@ -43,6 +43,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
   const [game, setGame] = useState<Game | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState<ChMove | null>(null);
+  const [pre, setPre] = useState<ChMove | null>(null);
   const [sure, setSure] = useState(false);
   const seekAbort = useRef<AbortController | null>(null);
   const live = !!game && game.st.status === "started";
@@ -87,6 +88,16 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
 
   const pos = useMemo(() => (game ? replay(game.full.initialFen, game.st.moves) : null), [game]);
   const s = pos && pending && !pos.s.over ? chPlay(pos.s, pending) : pos?.s ?? null;
+
+  // Premove: queued while the opponent is to move, sent the moment it is legal.
+  useEffect(() => {
+    if (!pre || !game || !pos) return;
+    if (pos.s.over || game.st.status !== "started") { setPre(null); return; }
+    if (pos.s.turn !== game.me || pending) return;
+    const m = chMoves(pos.s).find((x) => x.from === pre.from && x.to === pre.to && (x.promo ?? "q") === (pre.promo ?? "q"));
+    setPre(null);
+    if (m) void move(m);
+  }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // sounds for the opponent's moves
   const lastLen = useRef(0);
@@ -185,7 +196,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
     <div className="chx-live">
       <div className="chx-boardcol">
         <PlayerBar side={top} name={pname(pl(top))} rating={pl(top).rating} took={top === "w" ? cap.w : cap.b} lead={top === "w" ? mat : -mat} active={live && s.turn === top} clock={clock(top)} />
-        <Board s={s} flip={me === "b"} moveFor={live && !pending ? me : undefined} onMove={(m) => void move(m)} />
+        <Board s={s} flip={me === "b"} moveFor={live && !pending ? me : undefined} onMove={(m) => void move(m)} premove={live ? me : undefined} pre={pre} onPremove={setPre} />
         <PlayerBar side={me} name={pname(pl(me))} rating={pl(me).rating} took={me === "w" ? cap.w : cap.b} lead={me === "w" ? mat : -mat} active={live && s.turn === me} clock={clock(me)} />
       </div>
       <div className="chx-panel">

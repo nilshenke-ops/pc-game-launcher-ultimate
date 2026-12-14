@@ -1147,3 +1147,39 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-sflevel { display: flex; flex-direction: column; gap: 6px; min-width: min(100%, 300px); }
 .chx-sflevel .chx-levels button { padding: 7px 0; }
 @media (max-width: 560px) { .chx-acct { padding: 12px; } .chx-ratings { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } }
+
+/* premove squares (3.90) */
+.ch-sq.pre::before { content: ""; position: absolute; inset: 0; background: rgba(230, 60, 60, .5); z-index: 1; pointer-events: none; }
+.chx-clockopt { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* chess account tab (3.90) */
+.acx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+.acx > p { grid-column: 1 / -1; margin: 0; }
+.acx-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.acx-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.acx-card h3 { margin: 0; font-size: 1.1rem; }
+.acx-card h4 { margin: 4px 0 0; font-size: .9rem; color: var(--muted); font-weight: 650; }
+.acx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.acx-grid > div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--app-soft); }
+.acx-grid span { color: var(--muted); font-size: .78rem; display: inline-flex; align-items: center; gap: 4px; }
+.acx-grid b { font-size: 1.4rem; }
+.acx-grid small { color: var(--muted); font-size: .72rem; }
+.acx-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.acx-empty { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+
+/* explanations: pulsing squares and arrows that draw themselves (3.90) */
+.ch-sq.mk::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; border: 3px solid currentColor; pointer-events: none; z-index: 2; animation: ch-pulse 1.4s ease-in-out infinite; }
+.ch-sq.mk-good { color: #3fb950; } .ch-sq.mk-bad { color: #f85149; } .ch-sq.mk-info { color: #e3b341; }
+@keyframes ch-pulse { 0%, 100% { opacity: .9; transform: scale(.92); } 50% { opacity: .35; transform: scale(1.06); } }
+.ch-arrow { stroke-dasharray: 1; animation: ch-draw .6s ease-out both; }
+@keyframes ch-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; } }
+.chx-why { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); animation: chx-why-in .35s ease-out; }
+@keyframes chx-why-in { from { opacity: 0; transform: translateY(6px); } }
+.chx-why-h { margin: 0;  margin: 0; display: flex; align-items: center; gap: 6px; font-size: .92rem; }
+.chx-why-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.chx-why-list li { padding: 6px 10px; border-radius: 10px; font-size: .88rem; line-height: 1.35; border-left: 3px solid var(--border); background: var(--app-soft); }
+.chx-why-list li.good { border-left-color: #3fb950; } .chx-why-list li.bad { border-left-color: #f85149; } .chx-why-list li.info { border-left-color: #e3b341; }
+.chx-why-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.chx-try { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--app-c); background: rgba(var(--surface-rgb), .55); }
+.chx-try-line { display: flex; flex-wrap: wrap; gap: 4px; font-size: .85rem; } .chx-try-line b { padding: 1px 7px; border-radius: 8px; background: var(--app-soft); }
+@media (prefers-reduced-motion: reduce) { .ch-sq.mk::after, .ch-arrow, .chx-why { animation: none; } }

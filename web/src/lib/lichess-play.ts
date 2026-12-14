@@ -114,7 +114,14 @@ export interface LiPlayer { id?: string; name?: string; rating?: number; aiLevel
 export interface LiState { type: "gameState"; moves: string; wtime: number; btime: number; winc: number; binc: number; status: string; winner?: "white" | "black"; wdraw?: boolean; bdraw?: boolean }
 export interface LiFull { type: "gameFull"; id: string; white: LiPlayer; black: LiPlayer; initialFen: string; speed: string; rated: boolean; clock?: { initial: number; increment: number } | null; state: LiState }
 
+export interface LiAccount {
+  username: string; createdAt?: number; seenAt?: number; playTime?: { total: number; tv: number };
+  count?: { all: number; win: number; loss: number; draw: number; rated: number };
+  perfs?: Record<string, { games: number; rating: number; prov?: boolean }>;
+}
 export const lichess = {
+  /** The signed-in account: ratings per mode, number of games, time played. */
+  account: async () => (await (await call("/api/account")).json()) as LiAccount,
   /** Incoming events: a game starts or ends. */
   events: (on: (e: LiEvent) => void, signal: AbortSignal) => stream("/api/stream/event", (o) => on(o as LiEvent), signal),
   /** A game's moves and clocks as they happen. */
