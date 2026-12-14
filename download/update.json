@@ -1,27 +1,24 @@
 {
-  "version": "3.100.1",
+  "version": "3.100.3",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.1/PCGameLauncherCompanion.exe",
-  "size": 106419519,
-  "sha256": "3950ae9ca0d403b14f099b8fc024ddcdb3761c9f5a3c1959a1164471b70797a8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion.exe",
+  "size": 106420035,
+  "sha256": "da97aae155df6390a6f62ede6edf2866cc6533a4e759d2a19f01e398beba4a32",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.100.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.1/PCGameLauncherCompanion-3.100.1-win-x64.zip",
-    "size": 100680033,
-    "sha256": "873db893a44b320000f56575a50638f88370333eee4ead26a3e59612ae61289f"
+    "fileName": "PCGameLauncherCompanion-3.100.3-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion-3.100.3-win-x64.zip",
+    "size": 100680480,
+    "sha256": "2f4de02fa17ba5dd61eae993488684f7deb3900049f3432aaebe2a064a790167"
   },
-  "notes": "Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse. · Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound. · Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).",
+  "notes": "",
   "changes": {
-    "neu": [
-      "Schach: Bei einem brillanten Zug kommt der „Brilliant“-Sound – im Spiel gegen den Computer, zu zweit, online mit Freund, in Lichess-Partien und beim Durchklicken der Analyse.",
-      "Schach: Bei einem Damenopfer (die Dame steht frei zum Schlagen, der Zug ist trotzdem gut) kommt der „Sack the Queen“-Sound.",
-      "Schach: Bei Schachmatt kommt für den Matt-Setzer „All I do is win“, für den Matt gesetzten der „Loser“-Sound (auch online und auf Lichess).",
-      "Beides prüft ein kleiner Stockfish im Hintergrund direkt nach jedem Zug; der Ton kommt daher ein bis zwei Sekunden nach dem Zug."
-    ],
+    "neu": [],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Schach-Analyse: „Dieser Bereich konnte nicht geladen werden“ (React-Fehler #310) beim Öffnen einer Partieanalyse – für Lichess, Chess.com und eigene Partien. Ursache war ein Sound-Hook an der falschen Stelle; er läuft jetzt vor der frühen Rückgabe."
+    ]
   },
-  "signature": "nd+OyFgKrMHFPYcNGHgcJ6eqD3Ij8VN6Ggkb/a0YYFCyiWjAAP12it1JqRPNZBRk9fPCgayasGJ4F96kPuxWoA=="
+  "signature": "c/aZfpP7L+XipcfXiGe4J2k36xbr7fBqC9u/jbnenNf3CdZS7B3Y/f3DTSNmmiWedME5450989/AAHw0m+NCZw=="
 }

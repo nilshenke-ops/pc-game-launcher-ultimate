@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.100.3",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion.exe",
+    "size": 106420035,
+    "sha256": "da97aae155df6390a6f62ede6edf2866cc6533a4e759d2a19f01e398beba4a32",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.100.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion-3.100.3-win-x64.zip",
+      "size": 100680480,
+      "sha256": "2f4de02fa17ba5dd61eae993488684f7deb3900049f3432aaebe2a064a790167"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Schach-Analyse: „Dieser Bereich konnte nicht geladen werden“ (React-Fehler #310) beim Öffnen einer Partieanalyse – für Lichess, Chess.com und eigene Partien. Ursache war ein Sound-Hook an der falschen Stelle; er läuft jetzt vor der frühen Rückgabe."
+      ]
+    },
+    "signature": "c/aZfpP7L+XipcfXiGe4J2k36xbr7fBqC9u/jbnenNf3CdZS7B3Y/f3DTSNmmiWedME5450989/AAHw0m+NCZw=="
+  },
+  {
     "version": "3.100.1",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1303,36 +1327,5 @@
       "behoben": []
     },
     "signature": "wRcsGFr8YO8AoMNiHDbQHtMnsoAKh0Xf4wokbjHhs9W2JgUXBm4Jd+9At2TgWm6wPDBBdhv+uJ5UuTN4PRSptw=="
-  },
-  {
-    "version": "3.65.0",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.65.0/PCGameLauncherCompanion.exe",
-    "size": 95309054,
-    "sha256": "c0f82b62d4c9c11ea601beef56d708b9845f7e154846e974bb171c290618a1a7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.65.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.65.0/PCGameLauncherCompanion-3.65.0-win-x64.zip",
-      "size": 89582714,
-      "sha256": "6e5af41b35aca60bdd074ab507efa5c42f62c07c1c617a14443c28a0f6e9fc8e"
-    },
-    "notes": "**Insel auf Handy und iPad:** · Gewählte Knöpfe wie „Fertig“ oder die gewählte App sind auch bei dunklen und grauen Inselfarben gut lesbar.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Insel auf Handy und iPad:**",
-        "Gewählte Knöpfe wie „Fertig“ oder die gewählte App sind auch bei dunklen und grauen Inselfarben gut lesbar."
-      ],
-      "behoben": [
-        "**Wetter-Ort wird gespeichert.** Der Ort, den man in der Wetter-Kachel eingibt, gehört jetzt zum Konto. Er bleibt nach dem Neuladen, nach dem Anmelden und auf allen Geräten erhalten. Bisher fehlte er in der Kontosicherung und ging beim nächsten Anmelden verloren. Ein schon gespeicherter Ort wird übernommen.",
-        "**Wischen auf der Übersicht.** Man kann jetzt auch dann zur nächsten Seite der Insel wischen, wenn der Finger auf einer Kachel oder einem Knopf startet. Bisher ging das nur auf freien Stellen, und die Übersicht besteht fast nur aus Kacheln. Ein normales Tippen bleibt ein Tippen.",
-        "**Bearbeiten am Handy ohne Überlappung.** Die Knöpfe (verschieben, einstellen, entfernen) sitzen jetzt als eigene Leiste unter jeder Kachel statt darauf. So verdecken sie weder die Kachel noch die nächste Reihe.",
-        "**Stift oben rechts immer sichtbar.** Bei vielen Bereichen in der Leiste wurde der Stift (Bearbeiten) zusammengedrückt und war nicht mehr zu sehen. Die Knöpfe rechts behalten jetzt ihre Größe, und die Leiste der Bereiche scrollt seitlich. Der gewählte Bereich wird dabei automatisch ins Bild geholt.",
-        "Am Handy rutschte die geöffnete Insel beim Tippen in ein Feld ein Stück zur Seite, sodass die Augen links abgeschnitten waren."
-      ]
-    },
-    "signature": "S98RV690xY6Ro8gPEmZarpW841IwAARtjB/7TWKeCqhednYWB682ICfNwV/+esLSKUEuilYwLXnirzYJz3knQg=="
   }
 ]
