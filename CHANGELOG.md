@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.97.0 – 2026-12-14
+### Neu
+- Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).
+
 ## 3.96.0 – 2026-12-14
 ### Neu
 - Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet.
