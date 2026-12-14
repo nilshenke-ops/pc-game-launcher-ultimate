@@ -11,6 +11,7 @@ import { lichess, lichessAuth, lichessLogin, lichessLoginError, lichessLogout, o
 import { Seg, useStored } from "../shared";
 import { sfx } from "../fx";
 import { Board } from "./Board";
+import GameOver from "./GameOver";
 import { material, MoveTable, PlayerBar } from "./parts";
 import type { OwnGame } from "./Analysis";
 
@@ -47,6 +48,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
   const [sure, setSure] = useState(false);
   const seekAbort = useRef<AbortController | null>(null);
   const live = !!game && game.st.status === "started";
+  const [overOpen, setOverOpen] = useState(true);
   useEffect(() => { onBusy(live); }, [live, onBusy]);
   useEffect(() => () => onBusy(false), [onBusy]);
 
@@ -58,6 +60,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
 
   // Incoming events: a game that starts (also one that is already running when the page opens).
   const [gameId, setGameId] = useState<string | null>(null);
+  useEffect(() => { setOverOpen(true); }, [gameId]);
   useEffect(() => {
     if (!auth) return;
     const ac = new AbortController();
@@ -204,7 +207,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
           <span className="chx-live-tag"><span className={`chx-livedot ${live ? "on" : ""}`} />{live ? t("Live auf Lichess") : t("Partie beendet")}</span>
           <span className="muted">{full.clock ? `${full.clock.initial / 60000}+${full.clock.increment / 1000}` : ""} · {full.rated ? t("Gewertet") : t("Ohne Wertung")}</span>
         </div>
-        {over && <div className={`chx-over ${st.winner ? (st.winner === (me === "w" ? "white" : "black") ? "win" : "lose") : "draw"}`}><b>{result}</b><span>{t(STATUS[st.status] ?? st.status)}</span></div>}
+        {over && <div className={`chx-overline ${st.winner ? (st.winner === (me === "w" ? "white" : "black") ? "win" : "lose") : "draw"}`}><b>{result}</b><span>{t(STATUS[st.status] ?? st.status)}</span></div>}
         {live && oppDraw && !myDraw && (
           <div className="chx-offer"><Handshake size={16} />{t("Dein Gegner bietet Remis an")}
             <Button size="sm" variant="primary" onClick={() => void act(() => lichess.draw(game.id, true))}>{t("Annehmen")}</Button>
@@ -222,6 +225,12 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
         {!pos.ok && <p className="chx-err">{t("Ein Zug von Lichess ließ sich nicht lesen – auf Lichess öffnen.")}</p>}
         {err && <p className="chx-err">{err}</p>}
       </div>
+      {over && overOpen && st.status !== "aborted" && pos.s.san.length > 0 && (
+        <GameOver kind={st.winner ? (st.winner === (me === "w" ? "white" : "black") ? "win" : "lose") : "draw"} title={result ?? ""} reason={t(STATUS[st.status] ?? st.status)}
+          opponent={pname(pl(top))} san={pos.s.san} online={false} rematch="none"
+          onRematch={() => { setGame(null); setGameId(null); }} onAccept={() => {}} onDecline={() => {}} onNew={() => { setGame(null); setGameId(null); }}
+          onAnalyse={() => onAnalyse(toOwn())} onClose={() => setOverOpen(false)} />
+      )}
     </div>
   );
 }

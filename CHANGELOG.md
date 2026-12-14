@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.95.0 – 2026-12-14
+### Neu
+- Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.
+- Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien.
+### Behoben
+- Schach: Bei jedem Zug rutschte der Bildschirm auf dem Handy ein Stück nach unten – die Zugliste scrollt jetzt nur noch sich selbst.
+- App-Update: Nach einem Neuladen konnte auf dem Handy noch die alte Version erscheinen. Der Service Worker wartet länger auf die neue Seite und speichert sie auch bei langsamer Verbindung für den nächsten Start.
+
 ## 3.94.1 – 2026-12-14
 ### Behoben
 - Schach-Analyse: Der Pfeil für den nächstbesten Zug erscheint jetzt auf jeder Stellung, auch solange die Partie noch analysiert wird oder die Quelle keinen besten Zug mitliefert.
