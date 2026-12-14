@@ -2,7 +2,7 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, Lightbulb, Flag, FlipVertical2, Globe2, GraduationCap, Home, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
+import { Bot, Crosshair, Lightbulb, Flag, FlipVertical2, Globe2, GraduationCap, Home, LayoutGrid, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
@@ -43,6 +43,13 @@ export default function Chess() {
   const [own, setOwn] = useState<OwnGame | null>(null);
   const [anKey, setAnKey] = useState(0);
   const analyse = useCallback((g: OwnGame) => { setOwn(g); setAnKey((k) => k + 1); setTab("analyse"); }, [setTab]);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [tabsVisible, setTabsVisible] = useState(true), [fabOpen, setFabOpen] = useState(false);
+  useEffect(() => {
+    const el = tabsRef.current; if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { setTabsVisible(e.isIntersecting); if (e.isIntersecting) setFabOpen(false); });
+    io.observe(el); return () => io.disconnect();
+  }, []);
   const go = (x: Tab) => { if (liveBusy && x !== "online") return; setTab(x); };
   const start = (o: { opp: "cpu" | "online"; tc?: string }) => { writeJson("pgl.mg.ch.opp", o.opp); if (o.tc) writeJson("pgl.mg.ch.tc", o.tc); setTab("play"); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
@@ -55,13 +62,21 @@ export default function Chess() {
   ];
   return (
     <div className="chx">
-      <div className="chx-tabs" role="tablist" aria-label={t("Schach")}>
+      <div className="chx-tabs" role="tablist" aria-label={t("Schach")} ref={tabsRef}>
         {tabs.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} disabled={liveBusy && x.id !== "online"} onClick={() => go(x.id)}>
             {x.icon}<span>{x.label}</span>
           </button>
         ))}
       </div>
+      {!tabsVisible && (
+        <div className="chx-tabfab">
+          {fabOpen && <div className="chx-tabfab-menu" role="menu">{tabs.map((x) => (
+            <button key={x.id} type="button" role="menuitem" className={tab === x.id ? "on" : ""} disabled={liveBusy && x.id !== "online"} onClick={() => { go(x.id); setFabOpen(false); tabsRef.current?.scrollIntoView({ block: "nearest" }); }}>{x.icon}<span>{x.label}</span></button>
+          ))}</div>}
+          <button type="button" aria-expanded={fabOpen} onClick={() => setFabOpen(!fabOpen)}><LayoutGrid size={16} />{t("Tabs")}</button>
+        </div>
+      )}
       {tab === "home" && <HomeTab start={start} analyse={() => go("analyse")} />}
       {tab === "play" && <Play onAnalyse={analyse} />}
       {tab === "online" && (
@@ -128,7 +143,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (d?.a === "state" && chValid(d.s)) {
       if (typeof d.sw === "boolean") { swapRef.current = d.sw; setSwapped(d.sw); }
       if (!d.s.san.length) setRematch("none");
-      commit(d.s, true, d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined);
+      commit(d.s, true, d.s.san.length !== cur.current.san.length && d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined);
     }
   }, (_p, seat) => { if (seat === 0) share(cur.current); });
   const online = opp === "online" && room.status === "open";
