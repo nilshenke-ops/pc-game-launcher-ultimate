@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.98.1 – 2026-12-14
+### Behoben
+- Schach-Analyse, Probier-Modus: Der beste Zug wird nach jedem Zug – für beide Seiten und bis zum Matt – automatisch als Pfeil gezeigt, ohne den Tipp-Knopf.
+
 ## 3.98.0 – 2026-12-14
 ### Neu
 - Schach: „Analysieren“ öffnet jetzt sofort die gerade gespielte Partie (vorher musste man erst „Diese Partie“ wählen, wenn zuletzt Chess.com ausgewählt war).
