@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.99.3",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion.exe",
+    "size": 106060677,
+    "sha256": "e5572281bed0be949aea64a439ebdc9447b0563d5a5bbce8b36d8c1a77ed7c9e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.99.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion-3.99.3-win-x64.zip",
+      "size": 100320885,
+      "sha256": "1d500452837ade74a8eec9986895f87ee113bea025d6172ca7f7e696f2f6ad0c"
+    },
+    "notes": "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett."
+      ],
+      "behoben": []
+    },
+    "signature": "xFiAQbG+U9LSePh6kmTUo37ZW+NATKggoxKxah5toZn4KVTIM+ewoT/SUk9aH1oW4q20HUp3prt5F4qFLm1kOQ=="
+  },
+  {
     "version": "3.99.2",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1321,32 +1345,5 @@
       "behoben": []
     },
     "signature": "zudl2kRINX8TRLFcebXLqRoKflayZ9hnkrlaY146R+JLSFt+SiDdVlEEZHRzJvEIjxg4rge7Eqqa7W3sxBRMag=="
-  },
-  {
-    "version": "3.61.0",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.61.0/PCGameLauncherCompanion.exe",
-    "size": 95248427,
-    "sha256": "5e66b119fba140d3ba7b67d7c614e894f3dbdd0d075ac57b7269f6615fd66025",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.61.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.61.0/PCGameLauncherCompanion-3.61.0-win-x64.zip",
-      "size": 89523597,
-      "sha256": "efe9b4b1d25e39de9d780ca9247809595f4e3040f98ec38601f47ad304d4dd6c"
-    },
-    "notes": "**Deutlich weniger Rechenlast im Leerlauf**, echt gemessen vorher und nachher (Werte in `docs/PERFORMANCE.md`): · **Die Augen leben weiter, ohne Daueranimation.** Alle paar Sekunden blinzeln sie oder schauen kurz zur Seite, dazwischen ruht alles. Das pausiert bei verdecktem Fenster und bei „Bewegung reduzieren“. · **Leucht-Effekte ruhen nach ein paar Durchgängen:**",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Deutlich weniger Rechenlast im Leerlauf**, echt gemessen vorher und nachher (Werte in `docs/PERFORMANCE.md`):",
-        "**Die Augen leben weiter, ohne Daueranimation.** Alle paar Sekunden blinzeln sie oder schauen kurz zur Seite, dazwischen ruht alles. Das pausiert bei verdecktem Fenster und bei „Bewegung reduzieren“.",
-        "**Leucht-Effekte ruhen nach ein paar Durchgängen:**",
-        "Neues Messwerkzeug `web/e2e/perf-measure.spec.ts` für Vorher/Nachher-Vergleiche (läuft nur auf Wunsch)."
-      ],
-      "behoben": []
-    },
-    "signature": "RGDUZYSxWHO1rLaB/u30XS5J4v7Cp9j8T9QjTsgACbG5HwzBxl5algxBGB3IRiJwzAczG9jGyiBoqYBQHJ499w=="
   }
 ]
