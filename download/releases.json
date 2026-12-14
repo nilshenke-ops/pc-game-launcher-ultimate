@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.103.2",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion.exe",
+    "size": 106444571,
+    "sha256": "d6c45a0f35cbe2bb562b218c8557b4ed7ff9a6d493ba520156fc1ffbab65cf1b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.103.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion-3.103.2-win-x64.zip",
+      "size": 100705657,
+      "sha256": "ea4347259dc20665b9515ab57ccc466d1c29903b5b2ed36087dc38f68e4a2d81"
+    },
+    "notes": "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …)."
+      ],
+      "behoben": [
+        "Vollbild auf iPad/iPhone: bleibt jetzt an, bis man den Knopf drückt – Wischen oder Scrollen beendet es nicht mehr. Auf anderen Touch-Geräten bleibt das Spiel groß, falls der Browser das Vollbild selbst beendet.",
+        "Analyse im Vollbild: größeres Brett, nichts ragt mehr über den Rand."
+      ]
+    },
+    "signature": "IK3EYSmGd2F9x0YGfOWoy4A50J6HiOtvw80Y8x1xrEQJ2oPFh9Grh4bNby/lL/iUeIvb3m1AN6UJmo02zvXKFg=="
+  },
+  {
     "version": "3.103.1",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1298,29 +1325,5 @@
       ]
     },
     "signature": "3qzQ8bqHbr+jiSyPvQRJ1vuwBuTcDxWpEUblyWi+y7C2P60MdM7vrFxKckHaLW6I4kQJiI32iBN6UXln5KL6vg=="
-  },
-  {
-    "version": "3.68.1",
-    "date": "2026-11-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.68.1/PCGameLauncherCompanion.exe",
-    "size": 95587288,
-    "sha256": "9f842cda6b86674e76f16d4001a8c66b32a249ddf813c2ac97e7c845346c2f9d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.68.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.68.1/PCGameLauncherCompanion-3.68.1-win-x64.zip",
-      "size": 89858764,
-      "sha256": "eef64b0d22d2e23d486609cbfe441832aaf345c0eb03f09388219d1ddc80bca7"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Die Version 3.68.0 (Weihnachtswunschliste) wurde nicht veröffentlicht, weil ein Test im Begleiter fehlschlug: Der Assistent kannte die neue Seite noch nicht. JARVIS kennt die Wunschliste jetzt und kann dorthin führen. Inhalt sonst unverändert, siehe 3.68.0."
-      ]
-    },
-    "signature": "cei2O5PXE58zj0URG96yZKhgjiPZ9sfj6wZYYhd23qmasaMKprNvVqkmxAsPFSLnWQlY/vM5u7n13+f9zWYctA=="
   }
 ]

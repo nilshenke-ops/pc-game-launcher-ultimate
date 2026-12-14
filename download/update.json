@@ -1,26 +1,27 @@
 {
-  "version": "3.103.1",
+  "version": "3.103.2",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion.exe",
-  "size": 106443726,
-  "sha256": "70e30d754ec3fe401ec77a160d5be4811e79445000b5b62bfba470531001ebde",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion.exe",
+  "size": 106444571,
+  "sha256": "d6c45a0f35cbe2bb562b218c8557b4ed7ff9a6d493ba520156fc1ffbab65cf1b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.103.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion-3.103.1-win-x64.zip",
-    "size": 100704866,
-    "sha256": "9f1dca9019e8c11cb10dbe617abf8982c05b32317f75e6d02664150d4d14c8a4"
+    "fileName": "PCGameLauncherCompanion-3.103.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion-3.103.2-win-x64.zip",
+    "size": 100705657,
+    "sha256": "ea4347259dc20665b9515ab57ccc466d1c29903b5b2ed36087dc38f68e4a2d81"
   },
-  "notes": "",
+  "notes": "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …).",
   "changes": {
     "neu": [],
-    "verbessert": [],
+    "verbessert": [
+      "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …)."
+    ],
     "behoben": [
-      "Wortraten: Auf dem iPad im Hochformat lag die Buchstaben-Tastatur über dem Ballonbild und lief rechts aus dem Bildschirm; auch lange Wörter passen jetzt in die Zeile.",
-      "Lichter aus: Das 5×5-Feld war auf dem Handy breiter als der Bildschirm.",
-      "Einstellungen: Warnung „controlled input to be uncontrolled“, wenn der PC keinen Namen oder Port meldet."
+      "Vollbild auf iPad/iPhone: bleibt jetzt an, bis man den Knopf drückt – Wischen oder Scrollen beendet es nicht mehr. Auf anderen Touch-Geräten bleibt das Spiel groß, falls der Browser das Vollbild selbst beendet.",
+      "Analyse im Vollbild: größeres Brett, nichts ragt mehr über den Rand."
     ]
   },
-  "signature": "zKUMn6JKBeDJVr9+5oBRMo+ne7FCJl+dTxrSac01m8WuHqRCNrJ2Q21Yu1a1noslTq4y74rpIG5Fq/GSXefXwQ=="
+  "signature": "IK3EYSmGd2F9x0YGfOWoy4A50J6HiOtvw80Y8x1xrEQJ2oPFh9Grh4bNby/lL/iUeIvb3m1AN6UJmo02zvXKFg=="
 }
