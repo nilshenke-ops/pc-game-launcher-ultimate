@@ -2,7 +2,7 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, Lightbulb, Flag, FlipVertical2, Globe2, GraduationCap, Home, LayoutGrid, LineChart, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
+import { Bot, Crosshair, Lightbulb, Flag, FlipVertical2, Globe2, GraduationCap, Home, LayoutGrid, LineChart, RotateCcw, Swords, Tv, Undo2, UserRound, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
@@ -25,6 +25,7 @@ import HomeTab from "./chess/HomeTab";
 import LearnTab from "./chess/LearnTab";
 import { writeJson } from "../../lib/rpc";
 import ChessCom from "./chess/ChessCom";
+import Watch from "./chess/Watch";
 import AccountTab from "./chess/AccountTab";
 import { CHESS_JOIN_EVENT, clearChessJoin, myName, pendingChessJoin, setActivity } from "../../lib/friends-live";
 import { FriendsLivePanel } from "../../components/friends-live";
@@ -42,7 +43,7 @@ const pieces = (s: ChessState) => s.b.filter((p) => p !== ".").length;
 export default function Chess() {
   const [stored, setTab] = useStored<string>("pgl.mg.ch.tab", "home");
   const tab: Tab = OLD_TABS[stored] ?? (["home", "play", "online", "learn", "analyse", "account"].includes(stored) ? (stored as Tab) : "home");
-  const [net, setNet] = useStored<"lichess" | "chesscom">("pgl.mg.ch.net", "lichess");
+  const [net, setNet] = useStored<"lichess" | "chesscom" | "watch">("pgl.mg.ch.net", "lichess");
   const [liveBusy, setLiveBusy] = useState(false);
   const [own, setOwn] = useState<OwnGame | null>(null);
   const [anKey, setAnKey] = useState(0);
@@ -87,8 +88,8 @@ export default function Chess() {
       {tab === "play" && <Play onAnalyse={analyse} />}
       {tab === "online" && (
         <>
-          <Seg label={t("Online")} value={net} onChange={setNet} small disabled={liveBusy} options={[{ id: "lichess", label: "Lichess", icon: <Swords size={15} /> }, { id: "chesscom", label: "Chess.com" }]} />
-          {net === "lichess" ? <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} /> : <ChessCom />}
+          <Seg label={t("Online")} value={net} onChange={setNet} small disabled={liveBusy} options={[{ id: "lichess", label: "Lichess", icon: <Swords size={15} /> }, { id: "chesscom", label: "Chess.com" }, { id: "watch", label: t("Live zuschauen"), icon: <Tv size={15} /> }]} />
+          {net === "lichess" ? <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} /> : net === "watch" ? <Watch /> : <ChessCom />}
         </>
       )}
       {tab === "learn" && <LearnTab goAnalyse={() => go("analyse")} />}
