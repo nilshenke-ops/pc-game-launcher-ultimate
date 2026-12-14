@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.4 – 2026-12-14
+### Neu
+- Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren.
+- Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto.
+### Geprüft
+- Layout auf Handy (hoch/quer), iPad (hoch/quer) und PC automatisch auf Überlappungen und seitliches Scrollen geprüft – keine gefunden.
+
 ## 3.99.3 – 2026-12-14
 ### Verbessert
 - Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett.

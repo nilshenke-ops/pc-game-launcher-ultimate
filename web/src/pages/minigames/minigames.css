@@ -1446,3 +1446,15 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
   .chx-an .chx-panel .chx-moves { order: -1; max-height: 140px; }
   .chx-an .chx-panel .chx-panel-top { order: -2; }
 }
+
+/* 3.99.4 – board colours, lines list */
+.chx[data-th="green"] .ch-sq.l { background: #eeeed2; } .chx[data-th="green"] .ch-sq.d { background: #769656; }
+.chx[data-th="blue"] .ch-sq.l { background: #dee3e6; } .chx[data-th="blue"] .ch-sq.d { background: #8ca2ad; }
+.chx[data-th="purple"] .ch-sq.l { background: #e4daf5; } .chx[data-th="purple"] .ch-sq.d { background: #8a6fc7; }
+.chx[data-th="green"] .ch-sq.l .ch-rank, .chx[data-th="green"] .ch-sq.l .ch-file { color: #769656; } .chx[data-th="green"] .ch-sq.d .ch-rank, .chx[data-th="green"] .ch-sq.d .ch-file { color: #eeeed2; }
+.chx-lines { display: flex; flex-direction: column; gap: 6px; }
+.chx-lines button { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--app-soft); color: inherit; text-align: left; }
+.chx-lines em { font-style: normal; font-weight: 700; }
+.chx-themes { display: flex; gap: 10px; flex-wrap: wrap; }
+.chx-themes button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid transparent; background: linear-gradient(135deg, var(--l) 50%, var(--d) 50%); }
+.chx-themes button.on { border-color: #fff; }

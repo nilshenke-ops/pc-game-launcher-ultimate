@@ -43,6 +43,7 @@ export default function Chess() {
   const [own, setOwn] = useState<OwnGame | null>(null);
   const [anKey, setAnKey] = useState(0);
   const analyse = useCallback((g: OwnGame) => { setOwn(g); setAnKey((k) => k + 1); setTab("analyse"); }, [setTab]);
+  const [theme, setTheme] = useStored<string>("pgl.mg.ch.theme", "wood");
   const tabsRef = useRef<HTMLDivElement>(null);
   const [tabsVisible, setTabsVisible] = useState(true), [fabOpen, setFabOpen] = useState(false);
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function Chess() {
     { id: "account", label: t("Konto"), icon: <UserRound size={16} /> },
   ];
   return (
-    <div className="chx">
+    <div className="chx" data-th={theme}>
       <div className="chx-tabs" role="tablist" aria-label={t("Schach")} ref={tabsRef}>
         {tabs.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} disabled={liveBusy && x.id !== "online"} onClick={() => go(x.id)}>
@@ -86,7 +87,7 @@ export default function Chess() {
         </>
       )}
       {tab === "learn" && <LearnTab goAnalyse={() => go("analyse")} />}
-      {tab === "account" && <AccountTab />}
+      {tab === "account" && <AccountTab theme={theme} setTheme={setTheme} />}
       {tab === "analyse" && <Analysis key={anKey} own={own} />}
       <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
     </div>
