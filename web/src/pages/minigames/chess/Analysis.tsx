@@ -3,7 +3,7 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pause, ListOrdered, ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
+import { ArrowRight, Lightbulb, Star, Pause, ListOrdered, ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
@@ -512,13 +512,13 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
               </div>
             </div>
             <div className="chx-cbtns">
-              <button type="button" disabled={!why || (why.lines.length <= 2 && !sitLine)} onClick={() => setMoreWhy(!moreWhy)}>{moreWhy ? t("Weniger") : t("Erklären")}</button>
-              <button type="button" disabled={!bestMove} onClick={() => bestMove && void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}>{t("Am besten")}</button>
-              <button type="button" className="go" disabled={cur >= max} onClick={() => setCur(Math.min(max, cur + 1))}>{t("Nächste")}</button>
+              <button type="button" disabled={!why || (why.lines.length <= 2 && !sitLine)} onClick={() => setMoreWhy(!moreWhy)}><Lightbulb size={17} />{moreWhy ? t("Weniger") : t("Erklären")}</button>
+              {bestMove && <button type="button" onClick={() => void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}><Star size={17} />{t("Am besten")}</button>}
+              <button type="button" className="go" disabled={cur >= max} onClick={() => setCur(Math.min(max, cur + 1))}><ArrowRight size={17} />{t("Nächste")}</button>
             </div>
             <div className="chx-cbtns two">
-              <button type="button" onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}>{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</button>
-              <button type="button" onClick={() => jumpBad(1)}>{t("Nächster Fehler →")}</button>
+              <button type="button" onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}><MousePointerClick size={16} />{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</button>
+              <button type="button" onClick={() => jumpBad(1)}><Zap size={16} />{t("Nächster Fehler →")}</button>
             </div>
           </>
         )}
