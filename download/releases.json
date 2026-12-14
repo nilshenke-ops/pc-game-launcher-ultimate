@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.90.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.90.0/PCGameLauncherCompanion.exe",
+    "size": 106039814,
+    "sha256": "10786a9f8996752c9105a12e3e435b5ae81fcf0dade4f79b3b952abbfef54d0a",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.90.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.90.0/PCGameLauncherCompanion-3.90.0-win-x64.zip",
+      "size": 100300446,
+      "sha256": "1a2ad09e5ea3a67f805c94aa2d9e4c3c483e238cc45b20659714067a2b51b158"
+    },
+    "notes": "**Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein. · **Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor. · **Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.",
+    "changes": {
+      "neu": [
+        "**Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein.",
+        "**Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor.",
+        "**Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.",
+        "**Premoves:** Während der Gegner am Zug ist, einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist; auch in Lichess-Partien.",
+        "**Konto-Reiter:** Lichess (Partien, Siege/Remis/Niederlagen, Spielzeit, Mitglied seit, Elo je Modus, Abmelden) und Chess.com (Partien, Elo, Verbindung trennen) auf einen Blick."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "se+OBBQiT29hD1VYOakLyQ+uYMrtrpduj7KILYgi5IdaJjOCfXC7292P6xgcOT2UM0kHmJMDn9VRg7LMhATyHA=="
+  },
+  {
     "version": "3.88.0",
     "date": "2026-12-11",
     "channel": "stable",
@@ -1354,36 +1382,5 @@
       ]
     },
     "signature": "NRM5tTW+WHQMbaXi27gEAD3/eeA/NNLOoBPrRKkb3PGRYZgu04jYBgrqqxIgWaRxaX9cpFETRzD4LXSqyr+qsA=="
-  },
-  {
-    "version": "3.50.0",
-    "date": "2026-11-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.50.0/PCGameLauncherCompanion.exe",
-    "size": 95128775,
-    "sha256": "22c0ccc1ab87e0c340322a5130202d298c8715b79bd548b47876c74f885f58ca",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.50.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.50.0/PCGameLauncherCompanion-3.50.0-win-x64.zip",
-      "size": 89402812,
-      "sha256": "153c5bfe968920779d7560335a8bec738d4b666e20b0f1ecbf68ba0d2b3de543"
-    },
-    "notes": "**PC einschalten (Wake-on-LAN über die FRITZ!Box):** In der PC-Steuerung startest du den ausgeschalteten PC vom Handy, iPad oder PC – zu Hause und unterwegs. Die FRITZ!Box sendet das Wecksignal (AVM-Schnittstelle TR-064), ausgelöst über dein Cloud-Konto. Kein offener Port zum PC, keine UDP-Freigabe · Ehrliche Anzeige: „PC ausgeschaltet“ → „PC wird gestartet“ (Signal gesendet) → „PC startet gerade“ (FRITZ!Box sieht ihn im Heimnetz) → „Verbindung wird hergestellt“ → „PC verbunden“; nach 4 Minuten ohne Erfolg „PC nicht erreichbar“ mit Grund · Einrichtung mit „Verbindung testen“; die FRITZ!Box-Zugangsdaten werden mit dem Konto-Schlüssel verschlüsselt auf den Geräten aufbewahrt, nie im Code und nie in der Cloud gespeichert",
-    "changes": {
-      "neu": [
-        "**PC einschalten (Wake-on-LAN über die FRITZ!Box):** In der PC-Steuerung startest du den ausgeschalteten PC vom Handy, iPad oder PC – zu Hause und unterwegs. Die FRITZ!Box sendet das Wecksignal (AVM-Schnittstelle TR-064), ausgelöst über dein Cloud-Konto. Kein offener Port zum PC, keine UDP-Freigabe",
-        "Ehrliche Anzeige: „PC ausgeschaltet“ → „PC wird gestartet“ (Signal gesendet) → „PC startet gerade“ (FRITZ!Box sieht ihn im Heimnetz) → „Verbindung wird hergestellt“ → „PC verbunden“; nach 4 Minuten ohne Erfolg „PC nicht erreichbar“ mit Grund",
-        "Einrichtung mit „Verbindung testen“; die FRITZ!Box-Zugangsdaten werden mit dem Konto-Schlüssel verschlüsselt auf den Geräten aufbewahrt, nie im Code und nie in der Cloud gespeichert",
-        "Schutz vor Mehrfach-Befehlen: höchstens ein Startsignal alle 20 Sekunden und 20 pro Stunde je Konto",
-        "Begleiter: liest die MAC-Adresse des LAN-Anschlusses und prüft die Windows-Einstellungen (LAN-Kabel, Magic Packet, Wecken erlaubt, Schnellstart, Ruhezustand, Netzteil) – was sich nicht lesen lässt, steht als „unbekannt“ da",
-        "Anleitung für BIOS, Windows und FRITZ!Box: docs/WAKE-ON-LAN.md"
-      ],
-      "verbessert": [
-        "Soundboard ohne PC: die Kacheln bleiben stehen, während die App den PC sucht (vorher wurden sie bei jedem Verbindungsversuch kurz neu aufgebaut)"
-      ],
-      "behoben": []
-    },
-    "signature": "SAJ2L35GRnEmEXGdn6a8d7WoRVxG2R2Kuep9tmdXWJeYeSU/lt3EvK8jhNNfPQqPPe+AKHF+WAFujNf4ZVuvcw=="
   }
 ]
