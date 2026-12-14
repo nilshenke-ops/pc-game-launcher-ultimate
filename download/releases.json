@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.95.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion.exe",
+    "size": 106054964,
+    "sha256": "357202a84ee09b9698dd74e08668f1595daa6dd8177b863114992ae37d764a11",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.95.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion-3.95.0-win-x64.zip",
+      "size": 100315681,
+      "sha256": "66a0a22b49df1fc8f8b00dff39ee521bc228e20e03d678554b36f26ecaf11eae"
+    },
+    "notes": "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm. · Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien.",
+    "changes": {
+      "neu": [
+        "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.",
+        "Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Schach: Bei jedem Zug rutschte der Bildschirm auf dem Handy ein Stück nach unten – die Zugliste scrollt jetzt nur noch sich selbst.",
+        "App-Update: Nach einem Neuladen konnte auf dem Handy noch die alte Version erscheinen. Der Service Worker wartet länger auf die neue Seite und speichert sie auch bei langsamer Verbindung für den nächsten Start."
+      ]
+    },
+    "signature": "HKUrNzsjYipdkrNjci4ymuFGuDClBbYqsyOgz7XMiCyqrYFjwqKkrt4F/2lJEdsNI5MQrv+1l6/SDGJExfuELw=="
+  },
+  {
     "version": "3.94.1",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1336,29 +1364,5 @@
       "behoben": []
     },
     "signature": "D+4Mm32UQpJOZPfw6KkbhlRneR6zOMBXci3Shx9IHVaH2ahze0zeqsToeNAnW77hPsyB5UlOiwPVeF1Uxthsvw=="
-  },
-  {
-    "version": "3.55.1",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.55.1/PCGameLauncherCompanion.exe",
-    "size": 95163921,
-    "sha256": "a634f0c3c312a1e85db976521eeaa0b1a902eed99c1b865450bce1bc81a36b29",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.55.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.55.1/PCGameLauncherCompanion-3.55.1-win-x64.zip",
-      "size": 89438409,
-      "sha256": "ee2082182336d7978df259b09ba9835d70bfd21bbfabbfc504dc148a5e11761b"
-    },
-    "notes": "Tastatur verdeckt Suche und Eingabefelder nicht mehr",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Tastatur verdeckt Suche und Eingabefelder nicht mehr"
-      ],
-      "behoben": []
-    },
-    "signature": "W8jDpFH3f4Qb43USNqUh4nKK26d5Aa/hzdKodD/abXfuOS5MS8chvf+LDhz3CTelj19YWKjYUoRFijZFiTewTA=="
   }
 ]

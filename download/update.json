@@ -1,24 +1,28 @@
 {
-  "version": "3.94.1",
+  "version": "3.95.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.1/PCGameLauncherCompanion.exe",
-  "size": 106054056,
-  "sha256": "b3ad351ac0069c7fa3ff81ddb17e706cc514f72c5d388a77b887ef7eaa8eda83",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion.exe",
+  "size": 106054964,
+  "sha256": "357202a84ee09b9698dd74e08668f1595daa6dd8177b863114992ae37d764a11",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.94.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.1/PCGameLauncherCompanion-3.94.1-win-x64.zip",
-    "size": 100314699,
-    "sha256": "95f590611628400f5fa5ccddded001007e5f7fd82dfdc5e9fc79eff51d7810dd"
+    "fileName": "PCGameLauncherCompanion-3.95.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion-3.95.0-win-x64.zip",
+    "size": 100315681,
+    "sha256": "66a0a22b49df1fc8f8b00dff39ee521bc228e20e03d678554b36f26ecaf11eae"
   },
-  "notes": "",
+  "notes": "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm. · Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.",
+      "Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien."
+    ],
     "verbessert": [],
     "behoben": [
-      "Schach-Analyse: Der Pfeil für den nächstbesten Zug erscheint jetzt auf jeder Stellung, auch solange die Partie noch analysiert wird oder die Quelle keinen besten Zug mitliefert."
+      "Schach: Bei jedem Zug rutschte der Bildschirm auf dem Handy ein Stück nach unten – die Zugliste scrollt jetzt nur noch sich selbst.",
+      "App-Update: Nach einem Neuladen konnte auf dem Handy noch die alte Version erscheinen. Der Service Worker wartet länger auf die neue Seite und speichert sie auch bei langsamer Verbindung für den nächsten Start."
     ]
   },
-  "signature": "b7nbm3VIIFtiv1/3Xx4EWO0VOmfBfx7+VHDfgYL18z/pYI0BvHVVaYZSNAj00Ln+O0xM54ZdIQk9hnIJteh9yQ=="
+  "signature": "HKUrNzsjYipdkrNjci4ymuFGuDClBbYqsyOgz7XMiCyqrYFjwqKkrt4F/2lJEdsNI5MQrv+1l6/SDGJExfuELw=="
 }
