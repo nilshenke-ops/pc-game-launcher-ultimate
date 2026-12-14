@@ -14,9 +14,11 @@ import { buzz, OnlinePanel, Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
 import { Board } from "./chess/Board";
 import { material, MoveTable, PlayerBar } from "./chess/parts";
+import { saveGame } from "../../lib/chess-library";
 import Analysis, { type OwnGame } from "./chess/Analysis";
 import LichessLive from "./chess/LichessLive";
 import Puzzle from "./chess/Puzzle";
+import MyMistakes from "./chess/MyMistakes";
 import ChessCom from "./chess/ChessCom";
 import AccountTab from "./chess/AccountTab";
 
@@ -31,6 +33,7 @@ const pieces = (s: ChessState) => s.b.filter((p) => p !== ".").length;
 
 export default function Chess() {
   const [tab, setTab] = useStored<Tab>("pgl.mg.ch.tab", "play");
+  const [pz, setPz] = useStored<"daily" | "mine">("pgl.mg.ch.pz", "daily");
   const [liveBusy, setLiveBusy] = useState(false);
   const [own, setOwn] = useState<OwnGame | null>(null);
   const [anKey, setAnKey] = useState(0);
@@ -58,7 +61,12 @@ export default function Chess() {
       {tab === "chesscom" && <ChessCom />}
       {tab === "account" && <AccountTab />}
       {tab === "analyse" && <Analysis key={anKey} own={own} />}
-      {tab === "puzzle" && <Puzzle />}
+      {tab === "puzzle" && (
+        <>
+          <Seg label={t("Aufgabe")} value={pz} onChange={setPz} small options={[{ id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
+          {pz === "mine" ? <MyMistakes goAnalyse={() => go("analyse")} /> : <Puzzle />}
+        </>
+      )}
       <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
     </div>
   );
@@ -205,7 +213,13 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const top: Side = flip ? "w" : "b", bottom: Side = flip ? "b" : "w";
   const bar = (sd: Side) => <PlayerBar side={sd} name={nameOf(sd)} took={sd === "w" ? cap.w : cap.b} lead={sd === "w" ? mat : -mat} active={!s.over && s.turn === sd} clock={tc ? left(sd) : null}
     extra={sd === s.turn && thinking ? <span className="chx-think" aria-label={t("Der Computer denkt …")}><i /><i /><i /></span> : undefined} />;
-  const toOwn = (): OwnGame => ({ san: s.san, white: nameOf("w"), black: nameOf("b"), result: !s.over ? "*" : s.over.winner === "draw" ? "1/2-1/2" : s.over.winner === "w" ? "1-0" : "0-1" });
+  // every finished game is kept in "Partien" (Analyse tab) – also after a restart
+  useEffect(() => {
+    if (!s.over || !s.san.length) return;
+    saveGame({ white: nameOf("w"), black: nameOf("b"), result: s.over.winner === "draw" ? "1/2-1/2" : s.over.winner === "w" ? "1-0" : "0-1", san: s.san, mode: opp,
+      me: opp === "cpu" ? color : opp === "online" && me ? me : "both" });
+  }, [s.over]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toOwn = (): OwnGame => ({ san: s.san, white: nameOf("w"), black: nameOf("b"), result: !s.over ? "*" : s.over.winner === "draw" ? "1/2-1/2" : s.over.winner === "w" ? "1-0" : "0-1", me: opp === "cpu" ? color : opp === "online" && me ? me : "both" });
 
   return (
     <div className="chx-game">

@@ -1,5 +1,5 @@
 // The Lichess puzzle of the day (3.87), solved right here on our board. Puzzle data: lichess.org (CC0).
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Check, Lightbulb, Loader2, RotateCcw, X } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
@@ -12,7 +12,7 @@ import { Board, type Arrow } from "./Board";
 
 type Phase = "play" | "wrong" | "done";
 
-export default function Puzzle({ source = "lichess" }: { source?: "lichess" | "chesscom" }) {
+export default function Puzzle({ source = "lichess", data, after }: { source?: "lichess" | "chesscom"; data?: PuzzleData; after?: ReactNode }) {
   const cc = source === "chesscom";
   const [p, setP] = useState<PuzzleData | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -31,11 +31,12 @@ export default function Puzzle({ source = "lichess" }: { source?: "lichess" | "c
     setS({ ...s0, last }); setStep(0); setPhase("play"); setHint(0); setFlawless(true);
   };
   useEffect(() => {
+    if (data) { setErr(null); setP(data); start(data); return; }
     const ac = new AbortController();
     setErr(null);
     (cc ? chessComDaily : lichessDaily)(ac.signal).then((d) => { setP(d); start(d); }).catch((e) => { if ((e as Error).name !== "AbortError") setErr(cc ? t("Die Tagesaufgabe ließ sich nicht laden – keine Verbindung zu Chess.com?") : t("Die Tagesaufgabe ließ sich nicht laden – keine Verbindung zu Lichess?")); });
     return () => ac.abort();
-  }, [load, cc]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [load, cc, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const me: Side | null = s && p ? chFromFen(p.fen)!.turn : null;
 
@@ -84,7 +85,7 @@ export default function Puzzle({ source = "lichess" }: { source?: "lichess" | "c
           {phase === "done" && <div><b><Check size={16} /> {t("Gelöst!")}</b><span>{flawless ? t("Ohne Fehler – stark!") : t("Geschafft.")}</span></div>}
         </div>
         <div className="chx-puz-meta">
-          <span>{t("Aufgabe des Tages")}</span><b>{p.title ?? `#${p.id}`}</b>
+          <span>{data ? t("Aufgabe") : t("Aufgabe des Tages")}</span><b>{p.title ?? `#${p.id}`}</b>
           {p.rating > 0 && <><span>{t("Wertung")}</span><b>{p.rating}</b></>}
           {phase === "done" && p.themes.length > 0 && <><span>{t("Themen")}</span><b className="chx-themes">{p.themes.slice(0, 4).join(" · ")}</b></>}
         </div>
@@ -93,7 +94,8 @@ export default function Puzzle({ source = "lichess" }: { source?: "lichess" | "c
           {phase === "wrong" && <Button size="sm" variant="primary" icon={<RotateCcw size={14} />} onClick={retry}>{t("Nochmal")}</Button>}
           {phase === "done" && <Button size="sm" icon={<RotateCcw size={14} />} onClick={() => start(p)}>{t("Von vorn")}</Button>}
         </div>
-        <p className="tiny muted chx-note">{cc ? t("Jeden Tag eine neue Aufgabe von Chess.com (über die öffentliche Daten-Schnittstelle).") : t("Jeden Tag eine neue Aufgabe von Lichess (frei nutzbar, CC0).")}</p>
+        {phase === "done" && after}
+        {!data && <p className="tiny muted chx-note">{cc ? t("Jeden Tag eine neue Aufgabe von Chess.com (über die öffentliche Daten-Schnittstelle).") : t("Jeden Tag eine neue Aufgabe von Lichess (frei nutzbar, CC0).")}</p>}
       </div>
     </div>
   );

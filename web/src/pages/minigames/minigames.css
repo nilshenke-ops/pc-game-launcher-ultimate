@@ -1250,3 +1250,26 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
   .chx-tabs button { flex: 1 0 auto; }
   .chx:has(> .chx-game) > .chx-tabs { margin-right: 92px; }
 }
+
+/* Partien, wichtigste Momente, eigene Fehler (3.92) */
+.chx-games { display: flex; flex-direction: column; gap: 10px; }
+.chx-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); }
+.chx-search .input { border: 0; background: transparent; box-shadow: none; flex: 1; min-width: 0; }
+.chx-glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.chx-grow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); }
+.chx-ginfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.chx-ginfo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chx-ginfo form { display: flex; gap: 6px; }
+.chx-ginfo span { font-size: .82rem; }
+.chx-gbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.chx-empty { margin: 0; padding: 14px; text-align: center; }
+.chx-moments { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.chx-mlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.chx-mlist button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 40px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
+.chx-mlist button small { color: var(--muted); font-weight: 600; }
+.chx-mlist button.blunder { border-color: #f85149; } .chx-mlist button.mistake { border-color: #e3822b; } .chx-mlist button.inaccuracy { border-color: #e3b341; }
+.chx-mine { display: flex; flex-direction: column; gap: 10px; }
+.chx-mine-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chx-mine-bar > span { margin-right: auto; }
+.chx-after { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .14); }
+.chx-after p { margin: 0; font-size: .92rem; }
