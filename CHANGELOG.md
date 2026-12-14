@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.106.0 – 2026-12-14
+
+### Neu
+- JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia.
+
+### Verbessert
+- Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet.
+
 ## 3.105.0 – 2026-12-14
 
 ### Neu
