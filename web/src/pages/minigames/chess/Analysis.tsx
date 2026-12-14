@@ -3,28 +3,31 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bot, Check, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X } from "lucide-react";
+import { ArrowLeft, Bot, Check, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
 import { chCaptured, chFen, chPlay, chSan, type ChMove, type Chess, type ChScore } from "../../../lib/minigames3";
 import { chParsePgn, chPgn, chReport, chUci, chUciMove, evalCp, judge, winPct, type PgnGame } from "../../../lib/chess-pgn";
 import { chessComGames, chessComProfile, lichessGames, OnlineError, validUser, type CcProfile, type LiEval, type OnlineGame } from "../../../lib/chess-online";
+import { addMistakes, keyMoments, saveGame, type Mistake, type SavedGame } from "../../../lib/chess-library";
 import { lichessAuth } from "../../../lib/lichess-play";
 import { explainStep, type Why } from "../../../lib/chess-explain";
 import { Stockfish, type SfScore } from "../../../lib/stockfish";
 import { Seg, useStored } from "../shared";
 import { Board, type Arrow } from "./Board";
+import GamesList from "./GamesList";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
 
-export interface OwnGame { san: string[]; white: string; black: string; result?: string }
-type Src = "own" | "chesscom" | "lichess" | "pgn";
+export interface OwnGame { san: string[]; white: string; black: string; result?: string; me?: "w" | "b" | "both" }
+type Src = "own" | "chesscom" | "lichess" | "pgn" | "saved";
 interface Ev { cp?: number | null; mate?: number | null; best?: string; bestUci?: string }
-interface Loaded { game: PgnGame; white: string; black: string; wr?: number; br?: number; result: string; source: Src; officialAcc?: { w?: number; b?: number }; accFrom?: string }
+interface Loaded { game: PgnGame; white: string; black: string; wr?: number; br?: number; result: string; source: Src; me?: "w" | "b" | "both"; officialAcc?: { w?: number; b?: number }; accFrom?: string }
 
 const SPEED: Record<string, string> = { bullet: "Bullet", blitz: "Blitz", rapid: "Schnell", classical: "Klassisch", daily: "Fernschach", correspondence: "Fernschach", ultraBullet: "UltraBullet" };
 const errText = (e: unknown) => (e instanceof OnlineError ? (e.kind === "notfound" ? t("Kein Spieler mit diesem Namen gefunden") : t(e.message)) : t("Das hat nicht geklappt – bitte nochmal versuchen."));
 const DEPTH = 14;
+const hash = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 /** "Probier-Modus": your own moves from a position of the game. */
 interface Alt { base: number; states: Chess[]; evs: (SfScore | null)[]; demo?: boolean; hint?: boolean }
@@ -201,13 +204,19 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const openOwn = () => {
     if (!own?.san.length) return;
     setFlip(false);
-    open({ game: chParsePgn(chPgn(own.san)), white: own.white, black: own.black, result: own.result ?? "*", source: "own" });
+    open({ game: chParsePgn(chPgn(own.san)), white: own.white, black: own.black, result: own.result ?? "*", source: "own", me: own.me ?? "both" });
+  };
+  const openSaved = (sg: SavedGame) => {
+    setFlip(sg.me === "b");
+    open({ game: chParsePgn(chPgn(sg.san)), white: sg.white, black: sg.black, result: sg.result, source: "saved", me: sg.me ?? "both" });
   };
   const openPgn = () => {
     const game = chParsePgn(pgnText);
     if (!game.san.length) { setErr(game.error ? t("Unbekannter Zug: {m}").replace("{m}", game.error) : t("Keine Züge gefunden – ist das eine PGN?")); return; }
     setFlip(false);
-    open({ game, white: game.tags.White ?? t("Weiß"), black: game.tags.Black ?? t("Schwarz"), result: game.tags.Result ?? "*", source: "pgn" });
+    const white = game.tags.White ?? t("Weiß"), black = game.tags.Black ?? t("Schwarz"), result = game.tags.Result ?? "*";
+    if (!game.error && game.start.full === 1 && game.start.turn === "w" && !game.tags.FEN) saveGame({ white, black, result, san: game.san, mode: "import", me: "both" });
+    open({ game, white, black, result, source: "pgn", me: "both" });
     if (game.error) toast(t("Ab Zug {m} ließ sich die Partie nicht lesen").replace("{m}", game.error), "info");
   };
 
@@ -217,6 +226,36 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     const upto = known < 0 ? evals.length : known;
     return { r: chReport(g.game.san.slice(0, Math.max(0, upto - 1)), evals.slice(0, upto) as Ev[], g.game.start.turn), done: known < 0 && evals.length > 0, upto };
   }, [g, evals]);
+
+  // the moments that swung the game most (winning chances of the mover before/after) – every one jumps to its position
+  const moments = useMemo(() => {
+    if (!g || !report?.done) return [];
+    const sw = report.r.moves.map((m, i) => {
+      const a = evals[i], b = evals[i + 1];
+      if (!a || !b) return { ply: i + 1, loss: 0 };
+      const sign = m.side === "w" ? 1 : -1;
+      return { ply: i + 1, loss: winPct(sign * evalCp(a)) - winPct(sign * evalCp(b)) };
+    });
+    return keyMoments(sw);
+  }, [g, report, evals]);
+  // mistakes of yours become training positions (Aufgabe → Eigene Fehler); stored once per game
+  const [kept, setKept] = useState(0);
+  useEffect(() => {
+    setKept(0);
+    if (!g || !report?.done || by === "device" || !(g.source === "own" || g.source === "pgn" || g.source === "saved")) return;
+    const gid = hash(g.game.san.join(" "));
+    const mine = (sd: "w" | "b") => (g.me ?? "both") === "both" || g.me === sd;
+    const out: Mistake[] = [];
+    report.r.moves.forEach((m, i) => {
+      const before = evals[i];
+      if (!m.judgment || m.judgment === "inaccuracy" || !mine(m.side) || !before?.bestUci || !before.best) return;
+      const played = g.game.moves[i];
+      if (!played || chUci(played) === before.bestUci) return;
+      out.push({ id: `${gid}:${i + 1}`, fen: chFen(g.game.states[i]), best: before.bestUci, played: m.san, bestSan: before.best, loss: Math.round(winPct(evalCp(before) * (m.side === "w" ? 1 : -1)) - winPct(evalCp(evals[i + 1]!) * (m.side === "w" ? 1 : -1))), side: m.side, game: gid, at: Date.now() });
+    });
+    addMistakes(out);
+    setKept(out.length);
+  }, [g, report?.done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- once the game is through: a deeper look at the position shown, live
   const state = g?.game.states[Math.min(cur, (g?.game.states.length ?? 1) - 1)];
@@ -276,7 +315,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     <div className="chx-pick">
       <Seg label={t("Partie aus")} value={src} onChange={(v) => { setSrc(v); setErr(null); }} options={[
         { id: "chesscom", label: "Chess.com" }, { id: "lichess", label: "Lichess" },
-        ...(own?.san.length ? [{ id: "own" as Src, label: t("Diese Partie") }] : []), { id: "pgn", label: "PGN" }]} />
+        ...(own?.san.length ? [{ id: "own" as Src, label: t("Diese Partie") }] : []), { id: "saved", label: t("Gespeichert") }, { id: "pgn", label: "PGN" }]} />
+      {src === "saved" && <GamesList onOpen={openSaved} />}
       {src === "chesscom" && <Account kind="chesscom" name={ccAcc} onLink={setCcAcc} onUnlink={() => setCcAcc("")} onOpen={(o) => openOnline(o, ccAcc)} />}
       {src === "lichess" && <Account kind="lichess" name={liAcc} onLink={setLiAcc} onUnlink={() => setLiAcc("")} onOpen={(o) => openOnline(o, liAcc)} />}
       {src === "own" && (own?.san.length
@@ -377,6 +417,19 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             </div>
           ))}
         </div>
+        {moments.length > 0 && (
+          <div className="chx-moments">
+            <h4 className="chx-why-h"><Zap size={15} /> {t("Wichtigste Momente")}</h4>
+            <div className="chx-mlist">
+              {moments.map((m) => {
+                const mm = report!.r.moves[m.ply - 1];
+                return <button key={m.ply} type="button" className={mm.judgment ?? "ok"} onClick={() => { setAlt(null); setCur(m.ply); }}>
+                  <span>{Math.ceil(m.ply / 2) + game.start.full - 1}{mm.side === "w" ? "." : "…"} {mm.san}{mm.judgment && MARK[mm.judgment]}</span><small>−{Math.round(m.loss)} %</small></button>;
+              })}
+            </div>
+            {kept > 0 && <p className="tiny muted">{t("{n} deiner Fehler sind jetzt unter Aufgabe → Eigene Fehler zum Üben.").replace("{n}", String(kept))}</p>}
+          </div>
+        )}
         <EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} />
         <div className="chx-now">
           {cur === 0 ? <span className="muted">{t("Startstellung")}</span> : mv ? (

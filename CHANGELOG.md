@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.92.0 – 2026-12-14
+### Neu
+- Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort.
+- Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung.
+- Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst.
+
 ## 3.91.1 – 2026-12-14
 ### Verbessert
 - Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat.
