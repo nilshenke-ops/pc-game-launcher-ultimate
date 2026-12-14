@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.105.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.105.0/PCGameLauncherCompanion.exe",
+    "size": 106475804,
+    "sha256": "ee10f08be4647069ac6e9f712e25d5b6a5030e7f926c1eb6323097400b9f7e24",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.105.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.105.0/PCGameLauncherCompanion-3.105.0-win-x64.zip",
+      "size": 100736832,
+      "sha256": "bfe97f1c7d0ec5547772522c5a9cf36fccced5417d6278c3423c8a36cee4f634"
+    },
+    "notes": "Kartenwirbel: Ablegespiel mit eigenem Kartendesign, Aktions- und Farbwahlkarten, „Letzte Karte!“-Regel – 2 bis 6 Spieler gegen Computer, an einem Gerät oder online. · Rommé: zwei Kartenspiele mit Jokern, Auslegen ab 30 Punkten, Anlegen, Minuspunkte-Wertung – 2 bis 6 Spieler. · Schlangen & Leitern mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten) – 2 bis 6 Spieler.",
+    "changes": {
+      "neu": [
+        "Kartenwirbel: Ablegespiel mit eigenem Kartendesign, Aktions- und Farbwahlkarten, „Letzte Karte!“-Regel – 2 bis 6 Spieler gegen Computer, an einem Gerät oder online.",
+        "Rommé: zwei Kartenspiele mit Jokern, Auslegen ab 30 Punkten, Anlegen, Minuspunkte-Wertung – 2 bis 6 Spieler.",
+        "Schlangen & Leitern mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten) – 2 bis 6 Spieler."
+      ],
+      "verbessert": [
+        "„Alle Bereiche“ ist übersichtlicher: nur noch vier Kategorien (Start & Alltag, Spielen, PC & System, Konto & Hilfe); kleine Helfer wie Timer, Rechner oder Wetter stecken unter „Werkzeuge“ und bleiben über die Suche erreichbar."
+      ],
+      "behoben": []
+    },
+    "signature": "JJhDHQ/Ro34H4x2jQLzO9l/OENPEwcxEHW+0osfOy19IZwCaF+XNRJxd/8xynKkw68q8piwYdYB+ONHFrBr2GQ=="
+  },
+  {
     "version": "3.104.1",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1299,30 +1327,5 @@
       "behoben": []
     },
     "signature": "jGL7FLV685FU/A+GM3zzy3I/RqPZHi+o7HzMBt66kw0G3LMh2VRT0gM8nA1EmQ0zqCM4OHb0rmf5h+kE09s2Pw=="
-  },
-  {
-    "version": "3.69.2",
-    "date": "2026-12-04",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.2/PCGameLauncherCompanion.exe",
-    "size": 95602967,
-    "sha256": "5cd4fae6133a38331d4f5ff0b38f78440e3784b782cb2dbb58c9dda74b2ed5a9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.69.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.2/PCGameLauncherCompanion-3.69.2-win-x64.zip",
-      "size": 89874822,
-      "sha256": "864e85e242cf7454a3072317f5e7c9c3a8bfbaa26466d512ff123b435e065aee"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**QR-Code für Übertragungen: Handy kommt nicht auf die Seite.** Das Handy erkennt den QR-Code, aber die Seite lädt nicht oder zeigt einen Fehler. Die häufigste Ursache ist, dass die Windows-Firewall (oder ein als „öffentlich“ eingestuftes Netzwerk) das Handy im WLAN abweist. Das wurde bisher nur auf der Koppeln-Seite geprüft, nicht dort, wo man den QR-Code scannt. Jetzt prüft das QR-Fenster das selbst: Blockiert Windows den Zugriff, steht über dem QR-Code eine Warnung mit dem genauen Grund und dem Knopf „Für Handys im Heimnetz freigeben“ (Windows fragt einmal nach Erlaubnis, danach geht es von selbst weiter). Die Freigabe erlaubt nur diesen Begleiter auf seinem Port und stuft nur Netzwerke, die Windows als öffentlich führt, auf privat um; sie ist nur am PC selbst möglich.",
-        "Unter dem QR-Code steht jetzt die Adresse im Klartext („Adresse für das Handy: 192.168.x.x:Port“), damit man sie im Handy-Browser von Hand eintippen und so prüfen kann, ob das Handy den PC überhaupt erreicht. Der Hinweis nennt außerdem die zwei weiteren üblichen Stolpersteine: Das Handy muss im selben WLAN sein (nicht Mobilfunk, nicht Gast-WLAN)."
-      ]
-    },
-    "signature": "JnCI9Y/NJAhhb/Cyg0IW3fMSjVLFH8QkXPYK5PsrDin34KqgE3xzDKjwAaT3V18V/KUcbLMVKtD4j9n8fkrwiw=="
   }
 ]
