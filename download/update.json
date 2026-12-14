@@ -1,27 +1,24 @@
 {
-  "version": "3.96.0",
+  "version": "3.97.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.96.0/PCGameLauncherCompanion.exe",
-  "size": 106057119,
-  "sha256": "877e414cedc5b14d4ba8361f30239fe5bc2bb07c854dd52e6bc5733314550740",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion.exe",
+  "size": 106057536,
+  "sha256": "9faa67ac691609addf27047e9aee50b2fd5691f786e664bd93ee8c43ae168c46",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.96.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.96.0/PCGameLauncherCompanion-3.96.0-win-x64.zip",
-    "size": 100317953,
-    "sha256": "be850f0823b902a0f9f7bf298219419893f094096bc9103452a924beaa48f926"
+    "fileName": "PCGameLauncherCompanion-3.97.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion-3.97.0-win-x64.zip",
+    "size": 100318205,
+    "sha256": "bbbf5b6df79106eeeb6734265ee0f54048c11f753dc257a09aad5150fe72a3df"
   },
-  "notes": "Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet. · Dickere Pfeile mit kleinerer Spitze, der beste Zug in Grün.",
+  "notes": "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).",
   "changes": {
     "neu": [
-      "Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet.",
-      "Dickere Pfeile mit kleinerer Spitze, der beste Zug in Grün."
+      "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play)."
     ],
     "verbessert": [],
-    "behoben": [
-      "Anmeldung: „Zu viele Versuche“ kommt nicht mehr nach wenigen Fehlversuchen (jetzt erst nach 40 in 2 Minuten, Sperre nur 2 statt 15 Minuten). Gilt, sobald der Cloud-Dienst neu bereitgestellt ist."
-    ]
+    "behoben": []
   },
-  "signature": "4B4r6GXHUrTLb+v7yzAy0LJEKRqAmlYOFVPjqq3RpLEiakmjP7zoFYPYSZg9lX9BV0vKOqN0qIdqbsRi7a/Dgg=="
+  "signature": "ZCA/TUu7dwUaH/Ly4SftM2ugx/tXexYnwl4pq8EpvoWL+xAyfha+9QMiVZGsbvFZEwPlobDAA0q4fFAGw91dZQ=="
 }

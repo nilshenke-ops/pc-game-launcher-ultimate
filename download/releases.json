@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.97.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion.exe",
+    "size": 106057536,
+    "sha256": "9faa67ac691609addf27047e9aee50b2fd5691f786e664bd93ee8c43ae168c46",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.97.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion-3.97.0-win-x64.zip",
+      "size": 100318205,
+      "sha256": "bbbf5b6df79106eeeb6734265ee0f54048c11f753dc257a09aad5150fe72a3df"
+    },
+    "notes": "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).",
+    "changes": {
+      "neu": [
+        "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "ZCA/TUu7dwUaH/Ly4SftM2ugx/tXexYnwl4pq8EpvoWL+xAyfha+9QMiVZGsbvFZEwPlobDAA0q4fFAGw91dZQ=="
+  },
+  {
     "version": "3.96.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1326,42 +1350,5 @@
       "behoben": []
     },
     "signature": "irMKGk7b6XvfPRcAl1zbr1LuDW/1Ad4YxQ+pUGHWWwF9pGSu3CryjiNltXhJzIP2bkzs9TYO1Yw6f4Wsy6PCbw=="
-  },
-  {
-    "version": "3.57.0",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.57.0/PCGameLauncherCompanion.exe",
-    "size": 95193189,
-    "sha256": "008664e6687ad6fd8f59f72fbb8425a30c0fe869c0b9a0663559d7567e472fcb",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.57.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.57.0/PCGameLauncherCompanion-3.57.0-win-x64.zip",
-      "size": 89467820,
-      "sha256": "dacd5050050e036830e29a1593ef858f7f04352eba1c96b22be6054647b67b60"
-    },
-    "notes": "**Insel frei bearbeitbar:** Startseite und Übersicht bestehen jetzt aus Kacheln, die du selbst wählst. Zur Auswahl stehen Kalender, Fokus-Timer, Wetter, System, Musik, Spiel, Lautstärke/Helligkeit, Netzwerk, Akku, Uhr (auch einer anderen Stadt), Notiz, JARVIS und PC-Verbindung. · **Bereiche wählen und ordnen:** Welche Symbole oben in der Leiste stehen und in welcher Reihenfolge, stellst du im Menü unter „Bereiche anpassen“ ein. · **Auch von außen bearbeitbar:** Unter Overlay & Aufnahme → „Insel anpassen“ gibt es Bereiche, Startseite und Übersicht samt Einstellungen jeder Kachel.",
-    "changes": {
-      "neu": [
-        "**Insel frei bearbeitbar:** Startseite und Übersicht bestehen jetzt aus Kacheln, die du selbst wählst. Zur Auswahl stehen Kalender, Fokus-Timer, Wetter, System, Musik, Spiel, Lautstärke/Helligkeit, Netzwerk, Akku, Uhr (auch einer anderen Stadt), Notiz, JARVIS und PC-Verbindung.",
-        "**Bereiche wählen und ordnen:** Welche Symbole oben in der Leiste stehen und in welcher Reihenfolge, stellst du im Menü unter „Bereiche anpassen“ ein.",
-        "**Auch von außen bearbeitbar:** Unter Overlay & Aufnahme → „Insel anpassen“ gibt es Bereiche, Startseite und Übersicht samt Einstellungen jeder Kachel.",
-        "**Audio (wie ein Anruf-Check):** Ein großer Stumm-Knopf für das Mikrofon des PCs. Lautsprecher und Mikrofon lassen sich als Windows-Standardgerät umstellen und testen (Testton bzw. Pegel). „Kamera prüfen“ zeigt das Bild der Kamera dieses Geräts, nur dort und ohne Speichern.",
-        "**Am Handy weiterhören:** Im Musik-Bereich pausiert ein Knopf das Lied am PC und öffnet es auf dem Handy in Spotify bzw. bei Browser-Musik in YouTube. Die Stelle im Lied wird dabei nicht übernommen."
-      ],
-      "verbessert": [
-        "**Aussehen wie NotchPixel:** fast schwarze Insel, dunkle kompakte Kacheln, farbige Status-Chips. Jeder Bereich füllt die Insel aus, ohne leere graue Fläche unten. Das gilt für Spiel, Regler, System, Fokus, Übersicht und JARVIS, am PC wie am Handy.",
-        "**Liedtext:** Die gesungene Zeile steht immer in der Mitte, größer und hervorgehoben; die Liste gleitet darunter weiter statt zu springen. Mit Liedtext stehen Lied und Text nebeneinander.",
-        "**Lautstärke als Schieber** (mit Stumm-Knopf) statt der Leiser/Lauter-Knöpfe – in Musik und im Bereich PC.",
-        "**Spiel-Bereich:** Das Bild des Spiels füllt die Fläche, dazu Live-Werte (CPU, GPU, RAM, FPS falls messbar) und die Aktionen.",
-        "**JARVIS-Bereich:** große Antwortfläche mit Vorschlägen zum Antippen, darunter die Eingabe und die KI-Auswahl in einer Zeile. Status, Hinweise und KI-Verwaltung sind eingeklappt.",
-        "**JARVIS-Karte auf der Startseite:** zeigt seine Augen."
-      ],
-      "behoben": [
-        "Der Punkt „Mikrofon/Kamera in Benutzung“ saß auf der Musik-Karte statt in der Kopfzeile."
-      ]
-    },
-    "signature": "LVIuYiRVAASibbllfIb4rEM9e7JfdSk3PyRPgLADF51DpbNdxPPwDVqsxLA8YldOmsj0rujBkPHcka7dUv+lng=="
   }
 ]
