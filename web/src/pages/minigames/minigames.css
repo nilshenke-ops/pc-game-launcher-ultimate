@@ -1501,3 +1501,38 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .c4-pc { position: relative; z-index: 1; display: grid; place-items: center; width: 86%; height: 86%; border-radius: 50%; background: var(--pc); box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 .c4-pc img { width: 88%; height: 88%; pointer-events: none; }
 .c4-pc.dead { opacity: .55; }
+
+/* 3.101 – analysis like a coach panel: bubble, three buttons, big board */
+.chx-coach-row { display: flex; gap: 10px; align-items: flex-start; }
+.chx-avatar { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(160deg, var(--app-c, #8b5cf6), #3b2a7a); color: #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7); }
+.chx-bubble { position: relative; flex: 1; min-width: 0; padding: 10px 14px; border-radius: 6px 16px 16px 16px; background: #fff; color: #1d1b2e; box-shadow: 0 8px 20px -14px rgba(0, 0, 0, .8); }
+.chx-bubble::before { content: ""; position: absolute; left: -7px; top: 14px; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
+.chx-bubble-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.02rem; }
+.chx-bubble-head b { flex: 1 1 auto; min-width: 0; }
+.chx-bubble .chx-now-eval { margin-left: auto; padding: 2px 9px; border-radius: 8px; background: #ebe9f3; color: #1d1b2e; font-weight: 800; font-size: .9rem; }
+.chx-bubble p, .chx-bubble .chx-why-list { margin: 6px 0 0; color: #34314a; font-size: .93rem; line-height: 1.4; }
+.chx-bubble .chx-why-list li { color: #34314a; }
+.chx-bubble .chx-opening-chip { display: inline-block; margin-top: 6px; background: #ebe9f3; color: #3b2a7a; }
+.chx-bubble.r-brilliant .chx-bubble-head b, .chx-bubble.r-great .chx-bubble-head b { color: #1f9bb3; }
+.chx-bubble.r-best .chx-bubble-head b, .chx-bubble.r-excellent .chx-bubble-head b { color: #3d8a1f; }
+.chx-bubble.r-inaccuracy .chx-bubble-head b, .chx-bubble.r-mistake .chx-bubble-head b { color: #c77a10; }
+.chx-bubble.r-blunder .chx-bubble-head b { color: #d12b2b; }
+.chx-cbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chx-cbtns.two { grid-template-columns: repeat(2, 1fr); }
+.chx-cbtns button { padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .8); color: var(--text); font: 700 .9rem/1.2 inherit; cursor: pointer; white-space: normal; }
+.chx-cbtns button.go { background: #5fa326; border-color: #5fa326; color: #fff; }
+.chx-cbtns button:disabled { opacity: .45; cursor: default; }
+.chx-why-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.chx-why-btns button { white-space: normal; font-size: .85rem; }
+.chx-panel .chx-moves, .chx-panel .ch-moves { max-height: 220px; }
+@media (min-width: 761px) {
+  .chx-an .ch-board { --cc: max(36px, min(var(--chx-cc), calc((100svh - 220px) / 8))); }
+  .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(40px, min(calc(var(--chx-cc) - 6px), calc((100svh - 220px) / 8))); }
+  .chx-coach { min-height: 0; }
+}
+/* explosion for best / great / brilliant moves */
+.ch-burst .ch-spark { fill: var(--rc); opacity: 0; transform-box: fill-box; transform-origin: center; animation: ch-spark .9s cubic-bezier(.1,.7,.3,1) both; }
+@keyframes ch-spark { 0% { opacity: 1; transform: translate(0, 0) scale(1.2); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.1); } }
+.ch-burst .ch-shock { fill: none; stroke: var(--rc); stroke-width: .07; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ch-shock .7s ease-out both; }
+@keyframes ch-shock { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(3.2); } }
+@media (prefers-reduced-motion: reduce) { .ch-burst * { animation: none; } }
