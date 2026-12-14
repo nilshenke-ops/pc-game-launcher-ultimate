@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.104.1",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.1/PCGameLauncherCompanion.exe",
+    "size": 106452049,
+    "sha256": "7ecb5e09d8973e6ca4992ba2d294435e91542e4b97616c50b0322cc2e25c4592",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.104.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.1/PCGameLauncherCompanion-3.104.1-win-x64.zip",
+      "size": 100712590,
+      "sha256": "3ab5428c0c331b383bd2694e7426a66339715e5c7e23b0b39ea0d6c7f089af94"
+    },
+    "notes": "Schach → Konto: neues Design mit Profilkopf (beste Wertung, Partien, Siegquote als Ring), Sieg/Remis/Niederlage-Balken, Wertungskacheln mit Symbolen und Fortschritt zur Bestwertung, Brett-Farben als Mini-Bretter. · Schach → Spielen: direkter Zugang zu „Schach zu viert“.",
+    "changes": {
+      "neu": [
+        "Schach → Konto: neues Design mit Profilkopf (beste Wertung, Partien, Siegquote als Ring), Sieg/Remis/Niederlage-Balken, Wertungskacheln mit Symbolen und Fortschritt zur Bestwertung, Brett-Farben als Mini-Bretter.",
+        "Schach → Spielen: direkter Zugang zu „Schach zu viert“."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Konten, die nur am PC lagen, ziehen jetzt automatisch in die Cloud, sobald man sich einmal mit verbundenem PC anmeldet (oder das Gerät das Passwort kennt) – danach geht die Anmeldung überall ohne PC. Die Fehlermeldung sagt das jetzt klar."
+      ]
+    },
+    "signature": "8GAmue/L5qAsGDUka6nnAOZ+viBjGf4Y01wl3RNbDNF/YaJAFcp6fWeTaOmRb/rdldYVQ3M9xsHS9yz27G6O0Q=="
+  },
+  {
     "version": "3.104.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1297,29 +1324,5 @@
       ]
     },
     "signature": "JnCI9Y/NJAhhb/Cyg0IW3fMSjVLFH8QkXPYK5PsrDin34KqgE3xzDKjwAaT3V18V/KUcbLMVKtD4j9n8fkrwiw=="
-  },
-  {
-    "version": "3.69.1",
-    "date": "2026-11-28",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.1/PCGameLauncherCompanion.exe",
-    "size": 95601946,
-    "sha256": "095d21ea5d398500ce2be6c23ac2c6bbec20fc418c149ad2a1906946504c83f9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.69.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.69.1/PCGameLauncherCompanion-3.69.1-win-x64.zip",
-      "size": 89873835,
-      "sha256": "e7feca2cba455bfa9670ea7ebc26f4f90cd063f8a074ec25da001229b147bd46"
-    },
-    "notes": "**Insel im Leerlauf deutlich sparsamer** (offenes Panel, nichts bewegt sich). Gemessen als Arbeit des JavaScripts in 8 Sekunden im Test-Browser (ohne Grafikkarte; Werte schwanken um etwa ±5 ms): Home 46 → 25 ms, Übersicht 78 → 31 ms, System 74 → 43 ms. Die geschlossene Insel lag schon bei ca. 2 ms in 8 s und blieb dort. Aussehen und Verhalten sind unverändert.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Insel im Leerlauf deutlich sparsamer** (offenes Panel, nichts bewegt sich). Gemessen als Arbeit des JavaScripts in 8 Sekunden im Test-Browser (ohne Grafikkarte; Werte schwanken um etwa ±5 ms): Home 46 → 25 ms, Übersicht 78 → 31 ms, System 74 → 43 ms. Die geschlossene Insel lag schon bei ca. 2 ms in 8 s und blieb dort. Aussehen und Verhalten sind unverändert."
-      ],
-      "behoben": []
-    },
-    "signature": "Ii3bqMbnilxfaeJlwd22H0q+r7uH1iOcL+ycpW5ucWQUV9hXcOXIEBfOXLKk7K+hY8el2apBEqxcQL9lNHl6cA=="
   }
 ]
