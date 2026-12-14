@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.1 – 2026-12-14
+### Verbessert
+- Schach-Analyse: Brillante und großartige Züge werden jetzt wie bei Take Take Take gezeigt – das Brett dunkelt ab, eine türkise Welle läuft vom Zielfeld über das Brett, ein „BRILLANT !!“-Schild bleibt am Feld.
+
 ## 3.99.0 – 2026-12-14
 ### Neu
 - Schach-Analyse: Bei brillanten und großartigen Zügen läuft eine große Effekt-Animation über das Brett.

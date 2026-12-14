@@ -116,6 +116,16 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
           {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.3;
             return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} pathLength={1} />; })}
           {arrows.filter((a) => a.n).map((a, k) => { const to = at(a.to); return <g key={`n${k}`} className={`ch-an ${a.color ?? "green"}`}><circle cx={to.x} cy={to.y} r=".2" /><text x={to.x} y={to.y}>{a.n}</text></g>; })}
+          {rating && (rating.r === "brilliant" || rating.r === "great") && (() => {
+            const p = at(rating.sq), col = RATING_COLOR[rating.r], lab = t(rating.r === "brilliant" ? "Brillant" : "Großartig").toUpperCase() + (rating.r === "brilliant" ? " !!" : " !");
+            const w = 0.17 * lab.length + 0.3, lx = Math.min(Math.max(p.x - w / 2, 0.05), 8 - w - 0.05), ly = p.y - 0.78 < 0.05 ? p.y + 0.55 : p.y - 0.78;
+            return <g key={`${s.san.length}-${rating.sq}`} className="ch-ripple" style={{ "--rc": col } as CSSProperties}>
+              <rect className="ch-dim" x="0" y="0" width="8" height="8" />
+              {Array.from({ length: 64 }, (_, i) => { const x = flip ? 7 - (i & 7) : i & 7, y = flip ? 7 - (i >> 3) : i >> 3, d = Math.abs(x + 0.5 - p.x) + Math.abs(y + 0.5 - p.y);
+                return <rect key={i} className="ch-rip" x={x} y={y} width="1" height="1" style={{ "--d": d } as CSSProperties} />; })}
+              <g className="ch-tag"><rect x={lx} y={ly} width={w} height="0.4" rx="0.2" fill={col} /><text x={lx + w / 2} y={ly + 0.285} textAnchor="middle" fontSize="0.24" fontWeight="800" fill="#fff" fontFamily="system-ui,sans-serif">{lab}</text></g>
+            </g>;
+          })()}
           {rating && (() => { const p = at(rating.sq); return <g transform={`translate(${p.x + 0.12} ${p.y - 0.62}) scale(${0.5 / 24})`}><g className="ch-rate"><circle cx="12" cy="12" r="13.5" fill="#fff" opacity=".92" />{ratingGlyph(rating.r)}</g></g>; })()}
           {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
         </svg>
