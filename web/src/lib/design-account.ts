@@ -15,7 +15,7 @@ import { migrateHomePlace } from "./weather";
 import { defaultPrefs } from "./prefs-core";
 import { forgetCloudCopy } from "./cloud-sync";
 import { t } from "./i18n";
-import { hasAccessCode, moveSecret, rememberPassword, setCode } from "./account-secret";
+import { hasAccessCode, moveSecret, passwordState, rememberPassword, revealPassword, setCode } from "./account-secret";
 import { loadedLocalAi, localAi, whenLocalAiReady } from "./local-ai";
 
 // The key module is loaded only for these (rare) moments – see local-ai.ts.
@@ -182,7 +182,7 @@ export async function signIn(userIn: string, password: string) {
       // Accounts made before the cloud still live on the PC: an unknown name there is tried on the connected PC once.
       if (!/falsch/i.test((e as Error).message)) throw e;
       // Not in the cloud and no PC to ask: say what is probably the case (the account only exists at the PC) instead of just "wrong".
-      if (client.status.auth !== "ok") throw new Error(t("Benutzername oder Passwort falsch – oder das Konto liegt nur am PC. Öffne am PC Einstellungen → Konto & Anmeldedaten und tippe auf „In die Cloud übernehmen“, dann geht die Anmeldung auch hier."));
+      if (client.status.auth !== "ok") throw new Error(t("Dieses Konto ist noch nicht in der Cloud (oder das Passwort ist falsch). Melde dich einmal an einem Gerät an, auf dem der PC verbunden ist – dann zieht das Konto automatisch in die Cloud und geht danach überall ohne PC."));
     }
   }
   const k = await deriveKeys(user, password);
@@ -193,6 +193,17 @@ export async function signIn(userIn: string, password: string) {
   store({ user, ...k, savedAt: Date.now() });
   await adoptKeys(data.keys);
   notifyAccount();
+  // 3.104.1: an account that only lived on the PC moves into the cloud right away – from then on it signs in
+  // everywhere without the PC (no button to find in the settings any more).
+  if (cloudAccountConfigured()) void moveToCloud(password).catch(() => { /* tried again on the next start */ });
+}
+
+/** On start: a PC-only account whose password this device remembers moves into the cloud on its own. */
+export async function autoMoveToCloud(): Promise<boolean> {
+  const s = session();
+  if (!s || s.cloud || !cloudAccountConfigured()) return false;
+  if (passwordState(s.user) !== "visible") return false;
+  try { await moveToCloud(await revealPassword(s.user)); return true; } catch { return false; }
 }
 
 /**
