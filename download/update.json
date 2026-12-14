@@ -1,26 +1,26 @@
 {
-  "version": "3.101.0",
+  "version": "3.101.1",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.0/PCGameLauncherCompanion.exe",
-  "size": 106427835,
-  "sha256": "d51c3139b1e2e99bb8e4359071f9c91b702a3df6c220443068f3e70884a7386d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.1/PCGameLauncherCompanion.exe",
+  "size": 106428361,
+  "sha256": "e9163ecfa70be7a3eec42ee5485904c5c0150ab4fb7c91be9e66be5ed4cb9c14",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.101.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.0/PCGameLauncherCompanion-3.101.0-win-x64.zip",
-    "size": 100688463,
-    "sha256": "33306f6e89a2786a2b6fea0bb9a5cf4fa5da0b6b017490c503ca9cb15727c9dd"
+    "fileName": "PCGameLauncherCompanion-3.101.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.1/PCGameLauncherCompanion-3.101.1-win-x64.zip",
+    "size": 100689083,
+    "sha256": "3b03bbccb0f4af96bf9fb8735810138a9f53fbf469a8de35d0bf1c3925b0b1d0"
   },
-  "notes": "**Schach zu viert** (Minispiele): Kreuzbrett mit Rot, Blau, Gelb und Grün – gegen 3 Computer (Leicht/Mittel/Schwer), zu viert an einem Gerät oder online (bis zu 4 Personen, freie Farben spielt der Computer des Gastgebers). Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus; der letzte übrige Spieler gewinnt. · Partieanalyse: das Brett ist im Vollbild (iPad/Tablet) deutlich größer.",
+  "notes": "Partieanalyse im Stil von Chess.com: Trainer-Sprechblase mit Zugbewertung und Erklärung oben im rechten Bereich, drei Knöpfe „Erklären · Am besten · Nächste“, direkt darunter die Zugliste. Das Brett ist deutlich größer. · Explosion (Funken und Welle) auf dem Zielfeld bei besten, exzellenten, großartigen und brillanten Zügen. · Probier-Modus: Knöpfe brechen nicht mehr unschön um.",
   "changes": {
-    "neu": [
-      "**Schach zu viert** (Minispiele): Kreuzbrett mit Rot, Blau, Gelb und Grün – gegen 3 Computer (Leicht/Mittel/Schwer), zu viert an einem Gerät oder online (bis zu 4 Personen, freie Farben spielt der Computer des Gastgebers). Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus; der letzte übrige Spieler gewinnt."
-    ],
+    "neu": [],
     "verbessert": [
-      "Partieanalyse: das Brett ist im Vollbild (iPad/Tablet) deutlich größer."
+      "Partieanalyse im Stil von Chess.com: Trainer-Sprechblase mit Zugbewertung und Erklärung oben im rechten Bereich, drei Knöpfe „Erklären · Am besten · Nächste“, direkt darunter die Zugliste. Das Brett ist deutlich größer.",
+      "Explosion (Funken und Welle) auf dem Zielfeld bei besten, exzellenten, großartigen und brillanten Zügen.",
+      "Probier-Modus: Knöpfe brechen nicht mehr unschön um."
     ],
     "behoben": []
   },
-  "signature": "mUUGn6qIr3LD1xcfJIt0t/AIh35qTnxqxMohD+4nh4qoOGEp7fnUxpWiCiahAYneBszMwYNsvYjBCdLL7src6g=="
+  "signature": "mlHY3HLSWtsaL3i7WXE7o1Xg9Vkg7o36BJT7Z6g/xyT2ARSWqUrtcwiTjTF6IvqKpQh1t9V8vUmdGZYSeHSGrw=="
 }

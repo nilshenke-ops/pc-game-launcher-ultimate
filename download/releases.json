@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.101.1",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.1/PCGameLauncherCompanion.exe",
+    "size": 106428361,
+    "sha256": "e9163ecfa70be7a3eec42ee5485904c5c0150ab4fb7c91be9e66be5ed4cb9c14",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.101.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.1/PCGameLauncherCompanion-3.101.1-win-x64.zip",
+      "size": 100689083,
+      "sha256": "3b03bbccb0f4af96bf9fb8735810138a9f53fbf469a8de35d0bf1c3925b0b1d0"
+    },
+    "notes": "Partieanalyse im Stil von Chess.com: Trainer-Sprechblase mit Zugbewertung und Erklärung oben im rechten Bereich, drei Knöpfe „Erklären · Am besten · Nächste“, direkt darunter die Zugliste. Das Brett ist deutlich größer. · Explosion (Funken und Welle) auf dem Zielfeld bei besten, exzellenten, großartigen und brillanten Zügen. · Probier-Modus: Knöpfe brechen nicht mehr unschön um.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Partieanalyse im Stil von Chess.com: Trainer-Sprechblase mit Zugbewertung und Erklärung oben im rechten Bereich, drei Knöpfe „Erklären · Am besten · Nächste“, direkt darunter die Zugliste. Das Brett ist deutlich größer.",
+        "Explosion (Funken und Welle) auf dem Zielfeld bei besten, exzellenten, großartigen und brillanten Zügen.",
+        "Probier-Modus: Knöpfe brechen nicht mehr unschön um."
+      ],
+      "behoben": []
+    },
+    "signature": "mlHY3HLSWtsaL3i7WXE7o1Xg9Vkg7o36BJT7Z6g/xyT2ARSWqUrtcwiTjTF6IvqKpQh1t9V8vUmdGZYSeHSGrw=="
+  },
+  {
     "version": "3.101.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1295,30 +1321,5 @@
       ]
     },
     "signature": "CC38UIoxK5CBD/UTKX7NjIs+dKikti9Qfw6kdInv/vdm+GfBJ1D3BmnHXegwNuZHfnuJol2sivtrfu9ldK3oVw=="
-  },
-  {
-    "version": "3.67.0",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.0/PCGameLauncherCompanion.exe",
-    "size": 95562847,
-    "sha256": "c7ab7414035945b828c38d8684e7ce6ea8bad3930bfce00074072dd9b2767b66",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.67.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.0/PCGameLauncherCompanion-3.67.0-win-x64.zip",
-      "size": 89836691,
-      "sha256": "6323c0cba4b50d6bb3047f2d5c3e4936a0706d564caecdded1215e2c88749ba7"
-    },
-    "notes": "**Wofür wird es gebraucht – jetzt auch bei GPU, FPS und Speicher.** Bisher zeigten nur CPU und RAM, welche Programme sie verbrauchen. · **Windows-Programme sind gekennzeichnet.**",
-    "changes": {
-      "neu": [
-        "**Wofür wird es gebraucht – jetzt auch bei GPU, FPS und Speicher.** Bisher zeigten nur CPU und RAM, welche Programme sie verbrauchen.",
-        "**Windows-Programme sind gekennzeichnet.**"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "S1dHmF3FQZ3mczJA6h+ZrnAvcbshltQzQaK9VxztXZJt5cPtEoUJxK2eNmiUnJfotGANLkW2TN3yR9MF/Wl1cw=="
   }
 ]
