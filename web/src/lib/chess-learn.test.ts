@@ -13,7 +13,10 @@ describe("openings", () => {
   });
   it("recognises the longest matching opening", () => {
     expect(openingOf(["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3"])).toBe("Sizilianische Verteidigung");
-    expect(openingOf(["h4"])).toBeNull();
+    expect(openingOf(["h4"])).toBe("Kadas-Eröffnung");
+    expect(openingOf(["Kh1"])).toBeNull();
+    // the Nimzo-Indian reached by another move order
+    expect(openingOf(["c4", "e6", "Nc3", "Nf6", "d4", "Bb4"])).toBe("Nimzo-Indische Verteidigung");
   });
 });
 

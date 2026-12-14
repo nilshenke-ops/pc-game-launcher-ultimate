@@ -1617,3 +1617,10 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .wr-right .wr-word { width: 100%; }
 .wr-right .wr-chunk { gap: clamp(2px, 1cqw, 7px); }
 .wr-right .wr-tile, .wr-right .wr-dash { width: clamp(16px, calc((100cqw - 14 * 7px) / 15), 44px); font-size: clamp(.9rem, 5cqw, 1.8rem); }
+
+/* 3.103.2 – fullscreen analysis: no page header to leave room for, so the board may grow */
+@media (min-width: 761px) {
+  .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(96px, calc((100cqw - 380px - 14px - 34px) / 8), calc((100svh - 300px) / 8))); }
+  .mg-full .chx-an .chx-boardcol, .mg-stage:fullscreen .chx-an .chx-boardcol { position: static; height: calc(100svh - 168px); }
+  .mg-full .chx:has(.chx-an) > .ch-credit, .mg-stage:fullscreen .chx:has(.chx-an) > .ch-credit { display: none; }
+}
