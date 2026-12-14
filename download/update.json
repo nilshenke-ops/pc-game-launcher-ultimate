@@ -1,24 +1,24 @@
 {
-  "version": "3.98.1",
+  "version": "3.98.2",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion.exe",
-  "size": 106058455,
-  "sha256": "68dfab32f3cf63568e8c67e4cededbf8cf483c8348ffcdc3db821b0e8e83f07f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion.exe",
+  "size": 106058233,
+  "sha256": "7573950167a7ed6153cab2536e0b5701ddff6b3a20cf8e1d37a38629df49bb42",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.98.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion-3.98.1-win-x64.zip",
-    "size": 100319171,
-    "sha256": "fc8fb0d067e4b5b66d89e792aede920dfc2e98c848c88217508fd59025e9e578"
+    "fileName": "PCGameLauncherCompanion-3.98.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion-3.98.2-win-x64.zip",
+    "size": 100319015,
+    "sha256": "0087da2b6a658938326f9d267a94ca54b3489a0ed5d0f55ff8c89ead3b23cc08"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "Schach-Analyse, Probier-Modus: Der beste Zug wird nach jedem Zug – für beide Seiten und bis zum Matt – automatisch als Pfeil gezeigt, ohne den Tipp-Knopf."
+      "Schach auf dem Tablet (iPad quer, mit Seitenleiste): Das Brett ist nicht mehr zu groß und überdeckt nicht mehr die Einstellungen und Knöpfe rechts."
     ]
   },
-  "signature": "CobGy3uy1GHHfOB04YvJ+9J3lkDccurNK+CachmsaWUFi4wo5cqY0Mo4rVW8d9jvui1xGZvqJNsb+euDWAa5jA=="
+  "signature": "o5wOm3iaJcNFv5nFWC8etVUXIrYine3EZXj83xlSnM0ThBR/nimInk987RyAe7m7R29TFgGIKk7aEQbhDXn/rg=="
 }

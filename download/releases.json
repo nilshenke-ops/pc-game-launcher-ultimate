@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.98.2",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion.exe",
+    "size": 106058233,
+    "sha256": "7573950167a7ed6153cab2536e0b5701ddff6b3a20cf8e1d37a38629df49bb42",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.98.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion-3.98.2-win-x64.zip",
+      "size": 100319015,
+      "sha256": "0087da2b6a658938326f9d267a94ca54b3489a0ed5d0f55ff8c89ead3b23cc08"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Schach auf dem Tablet (iPad quer, mit Seitenleiste): Das Brett ist nicht mehr zu groß und überdeckt nicht mehr die Einstellungen und Knöpfe rechts."
+      ]
+    },
+    "signature": "o5wOm3iaJcNFv5nFWC8etVUXIrYine3EZXj83xlSnM0ThBR/nimInk987RyAe7m7R29TFgGIKk7aEQbhDXn/rg=="
+  },
+  {
     "version": "3.98.1",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1323,30 +1347,5 @@
       "behoben": []
     },
     "signature": "FU0fOtPOZT58Uk8Stq6YDDtdLTXQBtDaHgp0cwhv/A3AjPIBEAVv4dBDLtQdAX4RvlGHm5MAiRCAuID2xpRj5w=="
-  },
-  {
-    "version": "3.58.1",
-    "date": "2026-11-13",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.58.1/PCGameLauncherCompanion.exe",
-    "size": 95210370,
-    "sha256": "dfd5896de6b47095d920f082e8bf4e1eaf42b59f10b1558aa259ab51e987a330",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.58.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.58.1/PCGameLauncherCompanion-3.58.1-win-x64.zip",
-      "size": 89484805,
-      "sha256": "47ec9330177034f72f0fde0d54a34c9dc3b8811632e2f4e1cf42b07e076db83a"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**Beim Start des Begleiters gingen viele Programme auf und der PC wurde langsam.** Ursache war eine Schleife im Spielmodus („Programme beim Spielen schließen und danach wieder öffnen“):",
-        "**Mit dem Soundboard für Discord konnte man nicht mehr reden.** Spielte das Soundboard ins virtuelle Kabel, ging nur der Sound hinein und nicht die eigene Stimme, solange die Mikrofon-Durchleitung aus war."
-      ]
-    },
-    "signature": "+++K2hbeWTgn9UV9mH7b4705SZeKLgSJrZe2MBrcShQgBBNAjbjnRvvEJ1HXApwm/2+N3OMmgXFe2WKWiGNAsg=="
   }
 ]
