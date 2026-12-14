@@ -6,7 +6,10 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.103.2 – 2026-12-14
 
+### Verbessert
 - Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …).
+
+### Behoben
 - Vollbild auf iPad/iPhone: bleibt jetzt an, bis man den Knopf drückt – Wischen oder Scrollen beendet es nicht mehr. Auf anderen Touch-Geräten bleibt das Spiel groß, falls der Browser das Vollbild selbst beendet.
 - Analyse im Vollbild: größeres Brett, nichts ragt mehr über den Rand.
 
