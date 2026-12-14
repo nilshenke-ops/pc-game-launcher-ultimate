@@ -97,3 +97,25 @@
 .rx-pad.early { background: linear-gradient(160deg, #f59e0b, #92400e); }
 .rx-list { display: flex; flex-wrap: wrap; gap: 8px; } .rx-list span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); font-variant-numeric: tabular-nums; }
 .qk > .mg-side { justify-content: center; }
+
+/* ---- Chess.com tab (3.88) ---- */
+.ccx { display: flex; flex-direction: column; gap: 14px; }
+.ccx-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.ccx-note { max-width: 70ch; margin: 0; }
+.ccx-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.ccx-form input { flex: 1 1 220px; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .6); color: var(--text); font: inherit; }
+.ccx-prof { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.ccx-prof img, .ccx-av { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: var(--app-soft); display: grid; place-items: center; font-size: 2rem; }
+.ccx-who { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ccx-who em { font-style: normal; font-size: .75rem; padding: 1px 6px; border-radius: 6px; background: #b33; color: #fff; margin-right: 4px; }
+.ccx-who span { color: var(--muted); font-size: .85rem; }
+.ccx-rate { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.ccx-rate > div { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.ccx-rate span { color: var(--muted); font-size: .8rem; }
+.ccx-rate b { font-size: 1.5rem; }
+.ccx-rate small { color: var(--muted); font-size: .74rem; }
+.ccx-h { margin: 6px 0 0; font-size: 1rem; }
+.ccx-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.ccx-game { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.ccx-game.turn { border-color: var(--app-c); box-shadow: 0 0 0 1px var(--app-c), 0 14px 30px -18px var(--app-c); }
+.ccx-gfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .85rem; }

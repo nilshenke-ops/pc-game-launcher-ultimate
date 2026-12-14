@@ -5,14 +5,15 @@ import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { chPlay, sqIndex, type ChMove, type Chess, type Side } from "../../../lib/minigames3";
 import { chFromFen, chUci, chUciMove } from "../../../lib/chess-pgn";
-import { lichessDaily, type Puzzle as PuzzleData } from "../../../lib/chess-online";
+import { chessComDaily, lichessDaily, type Puzzle as PuzzleData } from "../../../lib/chess-online";
 import { sfx } from "../fx";
 import { buzz } from "../shared";
 import { Board, type Arrow } from "./Board";
 
 type Phase = "play" | "wrong" | "done";
 
-export default function Puzzle() {
+export default function Puzzle({ source = "lichess" }: { source?: "lichess" | "chesscom" }) {
+  const cc = source === "chesscom";
   const [p, setP] = useState<PuzzleData | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [s, setS] = useState<Chess | null>(null);
@@ -32,9 +33,9 @@ export default function Puzzle() {
   useEffect(() => {
     const ac = new AbortController();
     setErr(null);
-    lichessDaily(ac.signal).then((d) => { setP(d); start(d); }).catch((e) => { if ((e as Error).name !== "AbortError") setErr(t("Die Tagesaufgabe ließ sich nicht laden – keine Verbindung zu Lichess?")); });
+    (cc ? chessComDaily : lichessDaily)(ac.signal).then((d) => { setP(d); start(d); }).catch((e) => { if ((e as Error).name !== "AbortError") setErr(cc ? t("Die Tagesaufgabe ließ sich nicht laden – keine Verbindung zu Chess.com?") : t("Die Tagesaufgabe ließ sich nicht laden – keine Verbindung zu Lichess?")); });
     return () => ac.abort();
-  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [load, cc]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const me: Side | null = s && p ? chFromFen(p.fen)!.turn : null;
 
@@ -64,7 +65,7 @@ export default function Puzzle() {
   };
 
   if (err) return <div className="chx-puz-msg"><p className="chx-err">{err}</p><Button icon={<RotateCcw size={16} />} onClick={() => setLoad(load + 1)}>{t("Nochmal versuchen")}</Button></div>;
-  if (!p || !s || !me) return <div className="chx-puz-msg"><Loader2 size={20} className="spin" />{t("Lade die Aufgabe des Tages von Lichess …")}</div>;
+  if (!p || !s || !me) return <div className="chx-puz-msg"><Loader2 size={20} className="spin" />{cc ? t("Lade die Aufgabe des Tages von Chess.com …") : t("Lade die Aufgabe des Tages von Lichess …")}</div>;
 
   const want = phase === "play" ? chUciMove(s, p.solution[step]) : null;
   const arrows: Arrow[] = hint >= 2 && want ? [{ from: want.from, to: want.to, color: "green" }] : [];
@@ -83,17 +84,17 @@ export default function Puzzle() {
           {phase === "done" && <div><b><Check size={16} /> {t("Gelöst!")}</b><span>{flawless ? t("Ohne Fehler – stark!") : t("Geschafft.")}</span></div>}
         </div>
         <div className="chx-puz-meta">
-          <span>{t("Aufgabe des Tages")}</span><b>#{p.id}</b>
-          <span>{t("Wertung")}</span><b>{p.rating}</b>
+          <span>{t("Aufgabe des Tages")}</span><b>{p.title ?? `#${p.id}`}</b>
+          {p.rating > 0 && <><span>{t("Wertung")}</span><b>{p.rating}</b></>}
           {phase === "done" && p.themes.length > 0 && <><span>{t("Themen")}</span><b className="chx-themes">{p.themes.slice(0, 4).join(" · ")}</b></>}
         </div>
         <div className="chx-actions">
           {phase === "play" && <Button size="sm" icon={<Lightbulb size={14} />} onClick={() => { setHint(Math.min(2, hint + 1)); setFlawless(false); }} disabled={hint >= 2}>{hint === 0 ? t("Tipp") : t("Zug zeigen")}</Button>}
           {phase === "wrong" && <Button size="sm" variant="primary" icon={<RotateCcw size={14} />} onClick={retry}>{t("Nochmal")}</Button>}
           {phase === "done" && <Button size="sm" icon={<RotateCcw size={14} />} onClick={() => start(p)}>{t("Von vorn")}</Button>}
-          <a className="btn sm ghost" href={p.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{t("Auf Lichess")}</a>
+          <a className="btn sm ghost" href={p.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} />{cc ? t("Auf Chess.com") : t("Auf Lichess")}</a>
         </div>
-        <p className="tiny muted chx-note">{t("Jeden Tag eine neue Aufgabe von Lichess (frei nutzbar, CC0).")}</p>
+        <p className="tiny muted chx-note">{cc ? t("Jeden Tag eine neue Aufgabe von Chess.com (über die öffentliche Daten-Schnittstelle).") : t("Jeden Tag eine neue Aufgabe von Lichess (frei nutzbar, CC0).")}</p>
       </div>
     </div>
   );

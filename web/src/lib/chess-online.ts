@@ -2,7 +2,7 @@
 // from Lichess (public API), the server analysis Lichess made for a game, single cloud evaluations and the daily
 // puzzle. Imports a game to Lichess so it can be analysed there. Everything runs in the browser, only on request,
 // one request at a time – both services ask for that. No account, password or token is used or stored.
-import { chParsePgn } from "./chess-pgn";
+import { chParsePgn, chUci } from "./chess-pgn";
 import { chFen } from "./minigames3";
 
 export type Source = "chesscom" | "lichess";
@@ -122,7 +122,7 @@ export async function lichessCloudEval(fen: string, signal?: AbortSignal): Promi
 }
 
 // ---------- daily puzzle
-export interface Puzzle { id: string; fen: string; lastMove?: string; solution: string[]; rating: number; themes: string[]; url: string }
+export interface Puzzle { title?: string; id: string; fen: string; lastMove?: string; solution: string[]; rating: number; themes: string[]; url: string }
 /** The Lichess puzzle of the day: the position before the opponent's last move, then the solution moves (UCI). */
 export async function lichessDaily(signal?: AbortSignal): Promise<Puzzle> {
   const d = (await (await get("https://lichess.org/api/puzzle/daily", { signal, headers: { Accept: "application/json" } })).json()) as
@@ -133,4 +133,41 @@ export async function lichessDaily(signal?: AbortSignal): Promise<Puzzle> {
   const fen = d.puzzle.fen ?? (pos ? chFen(pos) : "");
   if (!fen || !d.puzzle.solution?.length) throw new OnlineError("bad", "Die Aufgabe ließ sich nicht lesen");
   return { id: d.puzzle.id, fen, lastMove: d.puzzle.lastMove, solution: d.puzzle.solution, rating: d.puzzle.rating, themes: d.puzzle.themes ?? [], url: `https://lichess.org/training/${d.puzzle.id}` };
+}
+
+// ---------- Chess.com: profile, ratings, running daily games and the puzzle of the day (all read-only)
+export interface CcProfile { username: string; name?: string; title?: string; avatar?: string; url: string; followers?: number; country?: string; status?: string; lastOnline?: number; joined?: number }
+export interface CcRating { mode: "daily" | "rapid" | "blitz" | "bullet"; rating: number; best?: number; win: number; loss: number; draw: number }
+export interface CcStats { ratings: CcRating[]; tactics?: number; rush?: number }
+export interface CcLive { url: string; fen: string; turn: "white" | "black"; moveBy: number; white: string; black: string; timeControl: string }
+const ccName = (user: string) => { const n = user.trim().toLowerCase(); if (!CC_USER.test(n)) throw new OnlineError("bad", "Ungültiger Chess.com-Name"); return encodeURIComponent(n); };
+
+export async function chessComProfile(user: string, signal?: AbortSignal): Promise<CcProfile> {
+  const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}`, { signal })).json()) as
+    { username: string; name?: string; title?: string; avatar?: string; url: string; followers?: number; country?: string; status?: string; last_online?: number; joined?: number };
+  return { username: d.username, name: d.name, title: d.title, avatar: d.avatar, url: d.url, followers: d.followers, country: d.country?.split("/").pop(), status: d.status, lastOnline: d.last_online, joined: d.joined };
+}
+export async function chessComStats(user: string, signal?: AbortSignal): Promise<CcStats> {
+  type M = { last?: { rating: number }; best?: { rating: number }; record?: { win: number; loss: number; draw: number } };
+  const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}/stats`, { signal })).json()) as Record<string, M & { highest?: { rating: number }; best?: { score?: number } }> & { tactics?: { highest?: { rating: number } }; puzzle_rush?: { best?: { score: number } } };
+  const ratings: CcRating[] = [];
+  for (const mode of ["daily", "rapid", "blitz", "bullet"] as const) {
+    const m = d[`chess_${mode}`];
+    if (m?.last) ratings.push({ mode, rating: m.last.rating, best: m.best?.rating, win: m.record?.win ?? 0, loss: m.record?.loss ?? 0, draw: m.record?.draw ?? 0 });
+  }
+  return { ratings, tactics: d.tactics?.highest?.rating, rush: d.puzzle_rush?.best?.score };
+}
+/** Daily (correspondence) games that are running right now. Chess.com only allows moves on chess.com itself. */
+export async function chessComRunning(user: string, signal?: AbortSignal): Promise<CcLive[]> {
+  const d = (await (await get(`https://api.chess.com/pub/player/${ccName(user)}/games`, { signal })).json()) as
+    { games?: { url: string; fen: string; turn: "white" | "black"; move_by: number; white: string; black: string; time_control: string; rules: string }[] };
+  const nm = (u: string) => u.split("/").pop() ?? u;
+  return (d.games ?? []).filter((g) => g.rules === "chess" && g.fen).map((g) => ({ url: g.url, fen: g.fen, turn: g.turn, moveBy: g.move_by * 1000, white: nm(g.white), black: nm(g.black), timeControl: g.time_control }));
+}
+/** The Chess.com puzzle of the day (the solving side is to move; `solution` is in UCI like the Lichess one). */
+export async function chessComDaily(signal?: AbortSignal): Promise<Puzzle> {
+  const d = (await (await get("https://api.chess.com/pub/puzzle", { signal })).json()) as { url: string; fen: string; pgn: string; title?: string };
+  const g = chParsePgn(d.pgn);
+  if (g.error || !g.moves.length) throw new OnlineError("bad", "Die Aufgabe ließ sich nicht lesen");
+  return { id: d.url.split("/").pop() ?? "", fen: d.fen, solution: g.moves.map(chUci), rating: 0, themes: [], url: d.url, title: d.title };
 }

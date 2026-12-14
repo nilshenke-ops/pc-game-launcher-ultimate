@@ -15,9 +15,10 @@ import { material, MoveTable, PlayerBar } from "./chess/parts";
 import Analysis, { type OwnGame } from "./chess/Analysis";
 import LichessLive from "./chess/LichessLive";
 import Puzzle from "./chess/Puzzle";
+import ChessCom from "./chess/ChessCom";
 
 type Opp = "local" | "cpu" | "online";
-type Tab = "play" | "lichess" | "analyse" | "puzzle";
+type Tab = "play" | "lichess" | "chesscom" | "analyse" | "puzzle";
 type Msg = { a: "state"; s: ChessState };
 const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", repetition: "Dreimal dieselbe Stellung", fifty: "50 Züge ohne Schlagen oder Bauernzug", material: "Zu wenig Material zum Mattsetzen", resign: "Aufgegeben" };
 const pieces = (s: ChessState) => s.b.filter((p) => p !== ".").length;
@@ -32,6 +33,7 @@ export default function Chess() {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "play", label: t("Spielen"), icon: <Crosshair size={16} /> },
     { id: "lichess", label: "Lichess", icon: <Swords size={16} /> },
+    { id: "chesscom", label: "Chess.com", icon: <Globe2 size={16} /> },
     { id: "analyse", label: t("Analyse"), icon: <LineChart size={16} /> },
     { id: "puzzle", label: t("Aufgabe"), icon: <PuzzleIcon size={16} /> },
   ];
@@ -46,6 +48,7 @@ export default function Chess() {
       </div>
       {tab === "play" && <Play onAnalyse={analyse} />}
       {tab === "lichess" && <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} />}
+      {tab === "chesscom" && <ChessCom />}
       {tab === "analyse" && <Analysis key={anKey} own={own} />}
       {tab === "puzzle" && <Puzzle />}
       <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
