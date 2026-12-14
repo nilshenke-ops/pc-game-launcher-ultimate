@@ -1,28 +1,24 @@
 {
-  "version": "3.90.0",
+  "version": "3.91.1",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.90.0/PCGameLauncherCompanion.exe",
-  "size": 106039814,
-  "sha256": "10786a9f8996752c9105a12e3e435b5ae81fcf0dade4f79b3b952abbfef54d0a",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.91.1/PCGameLauncherCompanion.exe",
+  "size": 106039574,
+  "sha256": "921a8b879dfa205652f6d2add6b2603a18cd6edcf87fe6602aca91a910ef3f73",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.90.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.90.0/PCGameLauncherCompanion-3.90.0-win-x64.zip",
-    "size": 100300446,
-    "sha256": "1a2ad09e5ea3a67f805c94aa2d9e4c3c483e238cc45b20659714067a2b51b158"
+    "fileName": "PCGameLauncherCompanion-3.91.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.91.1/PCGameLauncherCompanion-3.91.1-win-x64.zip",
+    "size": 100300247,
+    "sha256": "3c9424856e4dc24615e01f5b95319d6c79c053441c9339f68939df4afd501fb3"
   },
-  "notes": "**Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein. · **Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor. · **Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.",
+  "notes": "Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat.",
   "changes": {
-    "neu": [
-      "**Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein.",
-      "**Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor.",
-      "**Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.",
-      "**Premoves:** Während der Gegner am Zug ist, einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist; auch in Lichess-Partien.",
-      "**Konto-Reiter:** Lichess (Partien, Siege/Remis/Niederlagen, Spielzeit, Mitglied seit, Elo je Modus, Abmelden) und Chess.com (Partien, Elo, Verbindung trennen) auf einen Blick."
+    "neu": [],
+    "verbessert": [
+      "Schach auf dem Handy wie bei Chess.com: Brett fast randlos über die ganze Breite, im Vollbild und im Querformat so groß wie der Bildschirm erlaubt (Brett und beide Spielerzeilen passen auf einen Bildschirm), Aktionen als Leiste, Tabs scrollen im Querformat."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "se+OBBQiT29hD1VYOakLyQ+uYMrtrpduj7KILYgi5IdaJjOCfXC7292P6xgcOT2UM0kHmJMDn9VRg7LMhATyHA=="
+  "signature": "29w6tnbRzbqw1I559S5gmDjLJ16g1G0NSLffw3Ww/cI/zgUDxHKEYGh/4k6YNWa01u+cCvxuR+XtiTCdUOj2OQ=="
 }
