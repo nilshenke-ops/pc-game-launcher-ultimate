@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.104.0 – 2026-12-14
+
+### Neu
+- Schach → Online → „Live zuschauen“: Lichess TV – die gerade beste Partie live auf unserem Brett, mit Uhren und Kanälen (Bullet, Blitz, Schnellschach, Klassisch, Chess960, Bots).
+- „Turniere live“: echte Turniere, die Lichess überträgt – Partien wählen, Züge erscheinen automatisch, mit Eröffnung und Zugliste.
+
 ## 3.103.2 – 2026-12-14
 
 ### Verbessert
