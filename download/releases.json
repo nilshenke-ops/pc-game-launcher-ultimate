@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.103.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.0/PCGameLauncherCompanion.exe",
+    "size": 106443754,
+    "sha256": "875436f9fb8265311b0425b7d89d2f13e9b2426a33ce16162c07ccaa1cb2fc6a",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.103.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.0/PCGameLauncherCompanion-3.103.0-win-x64.zip",
+      "size": 100704886,
+      "sha256": "645627221180efd1ca958a481351d193be66d5a3aeacca29a94b0af042e93c54"
+    },
+    "notes": "Freunde online: Unter Freunde & Gruppe gibt es den neuen Reiter „Freunde online“ mit eigenem Freundescode und Link. Freunde per Code oder Link hinzufügen und sehen, wer gerade online ist und was gespielt wird. · Schach mit Freunden: „Zu Schach einladen“ schickt eine Einladung, die beim Freund überall in der App aufpoppt (Annehmen/Ablehnen); danach sitzen beide direkt am Brett. · Live zuschauen: Spielt ein Freund Schach, erscheint „Zuschauen“ – du siehst jeden Zug sofort mit.",
+    "changes": {
+      "neu": [
+        "Freunde online: Unter Freunde & Gruppe gibt es den neuen Reiter „Freunde online“ mit eigenem Freundescode und Link. Freunde per Code oder Link hinzufügen und sehen, wer gerade online ist und was gespielt wird.",
+        "Schach mit Freunden: „Zu Schach einladen“ schickt eine Einladung, die beim Freund überall in der App aufpoppt (Annehmen/Ablehnen); danach sitzen beide direkt am Brett.",
+        "Live zuschauen: Spielt ein Freund Schach, erscheint „Zuschauen“ – du siehst jeden Zug sofort mit.",
+        "Die Freundesliste steht auch in Schach unter Start und bei Spielen › Online."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Zuschauer in einem Online-Schachraum können die Partie nicht mehr versehentlich zurücksetzen oder die Bedenkzeit ändern."
+      ]
+    },
+    "signature": "e3q2zsyPFTCD8xM8dFlaVf7rUnY2iAZl3D0eF7sj0xwgmuMnd/hs02COG4QakJDakAv+uy4+ERNzl2vQIiH5fw=="
+  },
+  {
     "version": "3.102.3",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1295,33 +1324,5 @@
       ]
     },
     "signature": "h2AGbmH0Bq6XjttZAcktBCYpT79qkeKtiEJbUcHkzUhzhHGYjhWhFj1CRCitG7d6YDPMcFaMgzlzLmahGPzMjA=="
-  },
-  {
-    "version": "3.67.3",
-    "date": "2026-11-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.3/PCGameLauncherCompanion.exe",
-    "size": 95580244,
-    "sha256": "aac20acf23f91ae2e4e30a9f5805b54298647129a827ebc331d51e02f83407b1",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.67.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.3/PCGameLauncherCompanion-3.67.3-win-x64.zip",
-      "size": 89852068,
-      "sha256": "a77d5fdc60bf720bfee4394a3277523d3cab95e2c02a1b6fddab4fae87a58827"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**Insel öffnet am PC flüssiger.** Die gleitende Markierung im Menü hat bisher nach jeder Änderung 0,7 s lang in jedem Bild die Position neu gemessen. Während des Öffnens hat das in jedem Bild die ganze Insel zusätzlich neu ausgemessen. Jetzt misst sie nur noch, wenn sich wirklich eine Größe ändert. Gemessen im Test (4-fach gedrosselte CPU): Die erzwungene Neuberechnung des Layouts sinkt von rund 350 ms auf 12 ms. Die Neuberechnung der Stile ist um 38 % kürzer, die gesamte Arbeit pro Öffnen um 20 %.",
-        "Der Öffnungsfortschritt wird nicht mehr an die ganze Insel vererbt, sondern nur an die Teile, die sich mitbewegen. So muss pro Bild nur eine Handvoll Elemente neu gestaltet werden statt aller.",
-        "Beim Öffnen wird nichts mehr unscharf gezeichnet und nichts mehr verzerrt oder gekippt. Die Animation skaliert gleichmäßig. Unschärfe-Filter waren am PC der teuerste Teil jedes Bildes.",
-        "Das Windows-Fenster der Insel bekommt seine Form nur noch, wenn sie sich wirklich ändert, nicht mehr in jedem Bild.",
-        "Hinweis: Gemessen wurde im Browser ohne Grafikkarte. Auf einem echten Windows-PC konnte es hier nicht nachgemessen werden."
-      ]
-    },
-    "signature": "Wzmg1POud97gVbIbmaadIYV4lqdWPzoKBUZb8fQ0yXT/vRI1M8RZP3oinx04NtTuH70ZVvfuJVaabtjMZFNYnQ=="
   }
 ]
