@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.100.0",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.0/PCGameLauncherCompanion.exe",
+    "size": 106063377,
+    "sha256": "80971bcf3136a9e30a220c5455d21258c1edf449aaccc89540c971c98d68e4cb",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.100.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.0/PCGameLauncherCompanion-3.100.0-win-x64.zip",
+      "size": 100324054,
+      "sha256": "3c084755accbd02396f3670975280177d3a27aabb61795c3567ce043193594b8"
+    },
+    "notes": "Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen. · Partien, die aus einer eingefügten Stellung gestartet wurden, werden nicht in „Partien“ gespeichert (die Züge passen sonst nicht zur Grundstellung).",
+    "changes": {
+      "neu": [
+        "Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen.",
+        "Partien, die aus einer eingefügten Stellung gestartet wurden, werden nicht in „Partien“ gespeichert (die Züge passen sonst nicht zur Grundstellung)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "uD3TX6yQDhUFGKuES/QjxIqFHmYbvOM8atAk3jjFt2bQXe57dQdOemDwG2F/bk3h7tfXAtQPEOvf1Lmj17fDEQ=="
+  },
+  {
     "version": "3.99.5",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1306,34 +1331,5 @@
       "behoben": []
     },
     "signature": "f9W7eYDVlP1VBRBfxPG3Aqi+TWRuM03eu7guPBGhB2jWb03r2MSI+ALPxXDVczFyFrHkatI70xtAZkoHlC+OnQ=="
-  },
-  {
-    "version": "3.64.0",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.64.0/PCGameLauncherCompanion.exe",
-    "size": 95307790,
-    "sha256": "549ce4aad74bc2601d42fb70d08f1a87545f027d172ad06b89ee2ce49f4b07b2",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.64.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.64.0/PCGameLauncherCompanion-3.64.0-win-x64.zip",
-      "size": 89581250,
-      "sha256": "95a3986670e9cc3c65635033760718cf1ffaaf67bf0057595ce11d498bf2b575"
-    },
-    "notes": "**Dateien per QR-Code zwischen PC und Handy – in beide Richtungen.** · **Sicher aufgebaut:** · **Fortschritt:** pro Datei und gesamt, mit Geschwindigkeit, Restzeit, Pause, Abbrechen und „Erneut versuchen“ (nur für Fehlgeschlagenes). Nach einem kurzen Verbindungsabbruch geht es weiter.",
-    "changes": {
-      "neu": [
-        "**Dateien per QR-Code zwischen PC und Handy – in beide Richtungen.**",
-        "**Sicher aufgebaut:**",
-        "**Fortschritt:** pro Datei und gesamt, mit Geschwindigkeit, Restzeit, Pause, Abbrechen und „Erneut versuchen“ (nur für Fehlgeschlagenes). Nach einem kurzen Verbindungsabbruch geht es weiter.",
-        "**Ablage:** Dateien lassen sich auswählen, frisch abgelegte sind schon ausgewählt. Dazu kommt ein Verlauf der letzten Übertragungen.",
-        "**Einstellungen** unter Verbindung & Geräte → Dateiübertragung:",
-        "Beschreibung, Sicherheitsmodell und Testergebnisse: `docs/FILE-TRANSFER.md`."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "o5YARrY509p+Kpsf8CWbb5n9ZYslntvb41C+BOYdpF5DqdGYJBbuMgnJGA1DmNWOppVy0tQUK77jHNxVY90Eaw=="
   }
 ]

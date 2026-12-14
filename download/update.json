@@ -1,25 +1,25 @@
 {
-  "version": "3.99.5",
+  "version": "3.100.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion.exe",
-  "size": 106061114,
-  "sha256": "f09440b46b9802f06ec780fe6cd83a09b82a1c0f0eb987bd06cf20dd7e1265fe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.0/PCGameLauncherCompanion.exe",
+  "size": 106063377,
+  "sha256": "80971bcf3136a9e30a220c5455d21258c1edf449aaccc89540c971c98d68e4cb",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.99.5-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion-3.99.5-win-x64.zip",
-    "size": 100321505,
-    "sha256": "074cfe78d4bac9f0624138f942b93d7f7391f21ff0228a4ee497eb6559b199d5"
+    "fileName": "PCGameLauncherCompanion-3.100.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.0/PCGameLauncherCompanion-3.100.0-win-x64.zip",
+    "size": 100324054,
+    "sha256": "3c084755accbd02396f3670975280177d3a27aabb61795c3567ce043193594b8"
   },
-  "notes": "",
+  "notes": "Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen. · Partien, die aus einer eingefügten Stellung gestartet wurden, werden nicht in „Partien“ gespeichert (die Züge passen sonst nicht zur Grundstellung).",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Schach: Unter dem Brett gibt es „Position speichern“ (im normalen Spiel, im Online-Spiel mit Freund und in Lichess-Partien) und „Gespeicherte Position einfügen“. Eine gespeicherte Stellung kann man später gegen den Computer, zu zweit oder online mit einem Freund zu Ende spielen; auch eine FEN lässt sich direkt einfügen.",
+      "Partien, die aus einer eingefügten Stellung gestartet wurden, werden nicht in „Partien“ gespeichert (die Züge passen sonst nicht zur Grundstellung)."
+    ],
     "verbessert": [],
-    "behoben": [
-      "Schach: Knopfreihen (Analyse, Erklärung, Aufgaben) schneiden den Text nicht mehr ab und überlappen sich nicht mehr; sie brechen auf schmalen Handys in mehrere Zeilen um.",
-      "Der Tabs-Knopf sitzt über der unteren Leiste und deckt keinen Text mehr ab."
-    ]
+    "behoben": []
   },
-  "signature": "Uy3hQKwZKP+8fCGONvlWi+Jv6Xczy6Bzb3is56tBXS62iwxLRMqpwmhNEO+JoDfa1qHtBqzsnK0e6nrJEA477w=="
+  "signature": "uD3TX6yQDhUFGKuES/QjxIqFHmYbvOM8atAk3jjFt2bQXe57dQdOemDwG2F/bk3h7tfXAtQPEOvf1Lmj17fDEQ=="
 }
