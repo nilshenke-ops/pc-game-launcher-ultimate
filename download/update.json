@@ -1,24 +1,25 @@
 {
-  "version": "3.99.3",
+  "version": "3.99.4",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion.exe",
-  "size": 106060677,
-  "sha256": "e5572281bed0be949aea64a439ebdc9447b0563d5a5bbce8b36d8c1a77ed7c9e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion.exe",
+  "size": 106061709,
+  "sha256": "4451877c13e4bd0a86f57ee1b75bf3866a1c5c6a4ef991a634f1c1203121adb0",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.99.3-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion-3.99.3-win-x64.zip",
-    "size": 100320885,
-    "sha256": "1d500452837ade74a8eec9986895f87ee113bea025d6172ca7f7e696f2f6ad0c"
+    "fileName": "PCGameLauncherCompanion-3.99.4-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion-3.99.4-win-x64.zip",
+    "size": 100322178,
+    "sha256": "90303218610a4b0885b24d628d4e6c6b75869ddb1206a1f36f5817add3b100b6"
   },
-  "notes": "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett.",
+  "notes": "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren. · Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett."
+    "neu": [
+      "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren.",
+      "Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "xFiAQbG+U9LSePh6kmTUo37ZW+NATKggoxKxah5toZn4KVTIM+ewoT/SUk9aH1oW4q20HUp3prt5F4qFLm1kOQ=="
+  "signature": "R8+8nvGiDfJZ1qlz1mNPbZaz3Z6gPt6IDTJyPc+d/8ImIbJ7ViIFzJLh10/YedKoYZwtJgcTOkpJGAFRlTQc+w=="
 }

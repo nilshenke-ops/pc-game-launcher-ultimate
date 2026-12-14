@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.99.4",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion.exe",
+    "size": 106061709,
+    "sha256": "4451877c13e4bd0a86f57ee1b75bf3866a1c5c6a4ef991a634f1c1203121adb0",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.99.4-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion-3.99.4-win-x64.zip",
+      "size": 100322178,
+      "sha256": "90303218610a4b0885b24d628d4e6c6b75869ddb1206a1f36f5817add3b100b6"
+    },
+    "notes": "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren. · Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto.",
+    "changes": {
+      "neu": [
+        "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren.",
+        "Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "R8+8nvGiDfJZ1qlz1mNPbZaz3Z6gPt6IDTJyPc+d/8ImIbJ7ViIFzJLh10/YedKoYZwtJgcTOkpJGAFRlTQc+w=="
+  },
+  {
     "version": "3.99.3",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1316,34 +1341,5 @@
       "behoben": []
     },
     "signature": "VKt4LmTY/Yu5u2Zu7rGpmIk0nSfatgf/94P3CoHTPvOt76ieIUXvzW2smxysb4kL8n72+NVDrWlPJJoxHyrVjA=="
-  },
-  {
-    "version": "3.62.0",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.62.0/PCGameLauncherCompanion.exe",
-    "size": 95259050,
-    "sha256": "6b6ee2f896a93f1822c025ce47e552794ae962ede352c9036cb0fdb818ef8e7c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.62.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.62.0/PCGameLauncherCompanion-3.62.0-win-x64.zip",
-      "size": 89534243,
-      "sha256": "d2eac5f145a14a33539e458265f61de09aeaec4e3c9b746fc8695b335c1ca303"
-    },
-    "notes": "**Einstellungen durchsuchen.** Ein Suchfeld oben findet schon beim Tippen jede der rund 90 Einstellungen, auch auf ihren eigenen Seiten (Audio, KI, Overlay, Geräte …). · **Leistungs-Presets** unter „Performance“: Energiesparend, Ausgewogen, Maximale Effekte. · **Einfach / Erweitert:** Die einfache Ansicht blendet Expertenfelder aus (eigener Relay-Server, Server-Adresse, Update-Quelle, Prüfintervall) und sagt, wie viele das sind. Es ist nur eine Ansicht, kein Wert ändert sich.",
-    "changes": {
-      "neu": [
-        "**Einstellungen durchsuchen.** Ein Suchfeld oben findet schon beim Tippen jede der rund 90 Einstellungen, auch auf ihren eigenen Seiten (Audio, KI, Overlay, Geräte …).",
-        "**Leistungs-Presets** unter „Performance“: Energiesparend, Ausgewogen, Maximale Effekte.",
-        "**Einfach / Erweitert:** Die einfache Ansicht blendet Expertenfelder aus (eigener Relay-Server, Server-Adresse, Update-Quelle, Prüfintervall) und sagt, wie viele das sind. Es ist nur eine Ansicht, kein Wert ändert sich."
-      ],
-      "verbessert": [
-        "**Klare Kategorien:** Allgemein, Personalisierung, Gaming, Audio, JARVIS, Dynamic Island, Verbindung & Geräte, Cloud & Sync, Datenschutz & Sicherheit, Performance, Erweitert, Hilfe.",
-        "Bestandsaufnahme, Struktur und Tests stehen in `docs/SETTINGS.md`."
-      ],
-      "behoben": []
-    },
-    "signature": "zudl2kRINX8TRLFcebXLqRoKflayZ9hnkrlaY146R+JLSFt+SiDdVlEEZHRzJvEIjxg4rge7Eqqa7W3sxBRMag=="
   }
 ]
