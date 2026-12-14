@@ -1,6 +1,16 @@
 # Änderungsprotokoll
 
-Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, `### Behoben` mit je einem Punkt pro Zeile.
+Format: `## 3.102.0 – 2026-12-14
+
+### Neu
+- Schach › Lernen: 14 weitere Eröffnungen (u. a. Königsgambit, Schottisch, Skandinavisch, Pirc, Aljechin, Slawisch, Königsindisch, Nimzo-Indisch, Grünfeld, Englisch, Holländisch) – jeweils mit Idee, Plänen und typischen Fehlern.
+- Schach › Lernen › Mittelspiel: 9 geprüfte Aufgaben zu Gabel, Fesselung, Spieß, Abzugsangriff, Grundreihenmatt und Erstickungsmatt.
+- Schach › Lernen › Endspiel: Training gegen Stockfish – Dame/Turm/zwei Türme gegen König matt setzen, Bauer zur Dame bringen, Randbauer-Remis halten.
+
+### Verbessert
+- Lernen: Das Brett passt jetzt auf den Bildschirm, die Eröffnungsliste ist eine scrollbare Leiste statt vieler Zeilen.
+
+## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, `### Behoben` mit je einem Punkt pro Zeile.
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
