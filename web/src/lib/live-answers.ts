@@ -236,6 +236,8 @@ export async function liveAnswer(question: string, fetcher: typeof fetch = fetch
   const live = twitchLiveChannel(question);
   if (live) return twitchLiveAnswer(live, fetcher);
   const game = steamPriceGame(question);
-  if (game) return steamPriceAnswer(game, fetcher).catch(() => null);
-  return null;
+  if (game) { const a = await steamPriceAnswer(game, fetcher).catch(() => null); if (a) return a; }
+  // Own data and open APIs: chess ratings, clock, calculator, Wikipedia (see quick-answers.ts).
+  const { quickAnswer } = await import("./quick-answers");
+  return quickAnswer(question, fetcher).catch(() => null);
 }

@@ -205,6 +205,11 @@ Seite: /assistant
 Stichworte: insel jarvis assistent derselbe gleich schlüssel einmal chat
 Die JARVIS-Insel und die Assistent-Seite sind dasselbe JARVIS: gleiche Erkennung der Fragen (Spiele, PC, Bingo, Recherche, Sport), gleiche KIs und Schlüssel, derselbe Chatverlauf. Was du in der Insel fragst, steht auch im Chat der Assistent-Seite. Fragen wie „Wie viel hat Bayern gespielt?“ sind Sportfragen und werden mit echten Ergebnissen beantwortet, nicht mit deiner Spielzeit.
 
+## JARVIS: Sofort-Antworten ohne PC
+Seite: /assistant
+Stichworte: jarvis sofort antwort elo wertung lichess chess.com uhrzeit datum weihnachten rechnen prozent wikipedia wer war was ist
+JARVIS beantwortet ohne PC, ohne Schlüssel und ohne KI sofort: deine Schach-Wertungen (Lichess und Chess.com – der Name steht im Schach unter „Konto“), Uhrzeit, Datum und Tage bis Weihnachten, Ostern oder Silvester, einfache Rechnungen („15 % von 80“, „12 × 7 + 3“) und kurze Erklärungen aus der deutschen Wikipedia („Wer war Albert Einstein?“). Dazu kommen Steam-Preise, Twitch-Live-Status und neue YouTube-Videos.
+
 ## Profil und Cloud-Konto (anmelden ohne PC)
 Seite: /profile
 Stichworte: profil n avatar ki-schlüssel cloud konto account anmelden registrieren benutzername passwort mehrere konten wechseln synchronisieren sync offline handy ipad iphone ohne pc verschlüsselt dienst server backup löschen abmelden
