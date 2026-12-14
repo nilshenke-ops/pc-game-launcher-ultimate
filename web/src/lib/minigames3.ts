@@ -11,7 +11,7 @@ const pick = <T,>(a: T[], rng: Rng): T => a[Math.floor(rng() * a.length)];
 export type Side = "w" | "b";
 export type Promo = "q" | "r" | "b" | "n";
 export interface ChMove { from: number; to: number; promo?: Promo }
-export type ChEnd = { winner: Side | "draw"; why: "mate" | "stalemate" | "repetition" | "fifty" | "material" | "resign" };
+export type ChEnd = { winner: Side | "draw"; why: "mate" | "stalemate" | "repetition" | "fifty" | "material" | "resign" | "time" };
 export interface Chess {
   b: string[]; turn: Side; castle: string; ep: number; half: number; full: number;
   last: ChMove | null; keys: string[]; san: string[]; over: ChEnd | null;

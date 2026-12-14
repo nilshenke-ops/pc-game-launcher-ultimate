@@ -2,10 +2,10 @@
 // with the move table. Tabs: play (computer in a Web Worker, two on one device, a Nexus room), real games on
 // Lichess (official Board API), game analysis (own game, Chess.com, Lichess or PGN) and the Lichess puzzle of the day.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Crosshair, Flag, FlipVertical2, Globe2, LineChart, Puzzle as PuzzleIcon, RotateCcw, Swords, Undo2, Users } from "lucide-react";
+import { Bot, Crosshair, Flag, FlipVertical2, Globe2, LineChart, Puzzle as PuzzleIcon, RotateCcw, Swords, Undo2, UserRound, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { chAi, chCaptured, chFen, chInCheck, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
+import { chAi, chCaptured, chFen, chInCheck, chMoves, chNew, chPlay, chResign, chValid, type ChMove, type Chess as ChessState, type Side } from "../../lib/minigames3";
 import type { Lvl } from "../../lib/minigames2";
 import { useRoom } from "../../lib/play-online";
 import { Stockfish, SF_LEVELS } from "../../lib/stockfish";
@@ -18,11 +18,15 @@ import Analysis, { type OwnGame } from "./chess/Analysis";
 import LichessLive from "./chess/LichessLive";
 import Puzzle from "./chess/Puzzle";
 import ChessCom from "./chess/ChessCom";
+import AccountTab from "./chess/AccountTab";
 
 type Opp = "local" | "cpu" | "online";
-type Tab = "play" | "lichess" | "chesscom" | "analyse" | "puzzle";
-type Msg = { a: "state"; s: ChessState };
-const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", repetition: "Dreimal dieselbe Stellung", fifty: "50 Züge ohne Schlagen oder Bauernzug", material: "Zu wenig Material zum Mattsetzen", resign: "Aufgegeben" };
+type Tab = "play" | "lichess" | "chesscom" | "analyse" | "puzzle" | "account";
+type Clk = { w: number; b: number; at: number };
+type Msg = { a: "state"; s: ChessState; c?: { id: string; w: number; b: number } };
+const TC = [{ id: "off", m: 0, i: 0 }, { id: "1+0", m: 1, i: 0 }, { id: "3+2", m: 3, i: 2 }, { id: "5+0", m: 5, i: 0 }, { id: "10+0", m: 10, i: 0 }, { id: "15+10", m: 15, i: 10 }] as const;
+const fresh = (id: string): Clk => { const x = TC.find((q) => q.id === id) ?? TC[0]; return { w: x.m * 60000, b: x.m * 60000, at: 0 }; };
+const WHY: Record<string, string> = { mate: "Schachmatt", stalemate: "Patt", repetition: "Dreimal dieselbe Stellung", fifty: "50 Züge ohne Schlagen oder Bauernzug", material: "Zu wenig Material zum Mattsetzen", resign: "Aufgegeben", time: "Zeit abgelaufen" };
 const pieces = (s: ChessState) => s.b.filter((p) => p !== ".").length;
 
 export default function Chess() {
@@ -38,6 +42,7 @@ export default function Chess() {
     { id: "chesscom", label: "Chess.com", icon: <Globe2 size={16} /> },
     { id: "analyse", label: t("Analyse"), icon: <LineChart size={16} /> },
     { id: "puzzle", label: t("Aufgabe"), icon: <PuzzleIcon size={16} /> },
+    { id: "account", label: t("Konto"), icon: <UserRound size={16} /> },
   ];
   return (
     <div className="chx">
@@ -51,6 +56,7 @@ export default function Chess() {
       {tab === "play" && <Play onAnalyse={analyse} />}
       {tab === "lichess" && <LichessLive onAnalyse={analyse} onBusy={setLiveBusy} />}
       {tab === "chesscom" && <ChessCom />}
+      {tab === "account" && <AccountTab />}
       {tab === "analyse" && <Analysis key={anKey} own={own} />}
       {tab === "puzzle" && <Puzzle />}
       <p className="tiny muted ch-credit">{t("Figuren: Colin M.L. Burnett (BSD-Lizenz) – derselbe Satz wie auf Lichess.")}</p>
@@ -64,6 +70,14 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const [sfLevel, setSfLevel] = useStored("pgl.mg.ch.sfLevel", 3);
   const [color, setColor] = useStored<Side>("pgl.mg.ch.color", "w");
   const [turned, setTurned] = useState(false);
+  const [tcId, setTcId] = useStored<string>("pgl.mg.ch.tc", "off");
+  const tc = TC.find((q) => q.id === tcId && q.m > 0) ?? null;
+  const tcRef = useRef(tc); tcRef.current = tc;
+  const [clk, setClkState] = useState<Clk>(() => fresh(tcId));
+  const clkRef = useRef(clk);
+  const setClk = (c: Clk) => { clkRef.current = c; setClkState(c); };
+  const [, setNow] = useState(0);
+  const [pre, setPre] = useState<ChMove | null>(null);
   const [s, setS] = useState<ChessState>(() => chNew());
   const [sure, setSure] = useState(false);
   const [score, setScore] = useState({ w: 0, b: 0, d: 0 });
@@ -78,21 +92,30 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (chInCheck(s)) { sfx("hit"); buzz([20, 40, 20]); } else { sfx(took ? "eat" : "place"); buzz(10); }
   }, [s]);
 
-  const commit = (n: ChessState, push = true) => {
+  const commit = (n: ChessState, push = true, rc?: { id: string; w: number; b: number }) => {
+    const mover = cur.current.turn;
+    if (rc) { setTcId(rc.id); setClk({ w: rc.w, b: rc.b, at: !n.over && n.san.length >= 2 && rc.id !== "off" ? Date.now() : 0 }); }
+    else if (push && tcRef.current) {
+      const c = clkRef.current, now = Date.now(), nc = { ...c };
+      if (c.at) nc[mover] = Math.max(0, c[mover] - (now - c.at)) + tcRef.current.i * 1000;
+      nc.at = !n.over && n.san.length >= 2 ? now : 0; setClk(nc);
+    }
+    if (!push || n.over) setPre(null);
     if (!cur.current.over && n.over) setScore((sc) => ({ ...sc, [n.over!.winner === "draw" ? "d" : n.over!.winner]: sc[n.over!.winner === "draw" ? "d" : n.over!.winner] + 1 }));
     if (push) hist.current.push(n);
     cur.current = n; setS(n); setSure(false);
   };
-  const { room, join, leave, send } = useRoom<Msg>("chess", (d) => { if (d?.a === "state" && chValid(d.s)) commit(d.s); }, (_p, seat) => { if (seat === 0) share(cur.current); });
+  const { room, join, leave, send } = useRoom<Msg>("chess", (d) => { if (d?.a === "state" && chValid(d.s)) commit(d.s, true, d.c && typeof d.c.w === "number" && typeof d.c.b === "number" && TC.some((q) => q.id === d.c!.id) ? d.c : undefined); }, (_p, seat) => { if (seat === 0) share(cur.current); });
   const online = opp === "online" && room.status === "open";
   // Only the positions since the last capture or pawn move matter for repetition – keeps the messages small.
-  function share(n: ChessState) { send({ a: "state", s: { ...n, keys: n.keys.slice(-(n.half + 1)) } }); }
+  function share(n: ChessState) { send({ a: "state", s: { ...n, keys: n.keys.slice(-(n.half + 1)) }, ...(tcRef.current ? { c: { id: tcRef.current.id, w: clkRef.current.w, b: clkRef.current.b } } : {}) }); }
   const me: Side | null = opp === "online" ? (room.seat === 0 ? "w" : room.seat === 1 ? "b" : null) : opp === "cpu" ? color : null;
   const myTurn = !s.over && (opp === "local" || (s.turn === me && (opp === "cpu" || (online && room.peers.length >= 2))));
   const flip = opp === "local" ? turned : me === "b";
 
   const play = (m: ChMove) => { const n = chPlay(s, m); commit(n); if (online) share(n); };
-  const restart = () => { const n = chNew(); hist.current = [n]; commit(n, false); if (online) share(n); };
+  const restart = (id = tcId) => { const n = chNew(); hist.current = [n]; tcRef.current = TC.find((q) => q.id === id && q.m > 0) ?? null; setClk(fresh(id)); commit(n, false); if (online) share(n); };
+  const pickTc = (id: string) => { setTcId(id); restart(id); };
   const pickOpp = (o: Opp) => { setOpp(o); if (o !== "online") leave(); setScore({ w: 0, b: 0, d: 0 }); restart(); };
   const pickColor = (c: Side) => { setColor(c); setScore({ w: 0, b: 0, d: 0 }); restart(); };
   const undo = () => {
@@ -105,6 +128,31 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
     if (!sure) { setSure(true); window.setTimeout(() => setSure(false), 3500); return; }
     const n = chResign(s, me ?? s.turn); commit(n); if (online) share(n);
   };
+
+  // Time control: the clock of the side to move runs down; at zero that side loses on time.
+  useEffect(() => {
+    if (!tc || s.over || !clk.at) return;
+    const id = window.setInterval(() => {
+      setNow(Date.now());
+      const c = clkRef.current, cs = cur.current, sd = cs.turn;
+      if (c.at && !cs.over && c[sd] - (Date.now() - c.at) <= 0) {
+        const n: ChessState = { ...cs, over: { winner: sd === "w" ? "b" : "w", why: "time" } };
+        c[sd] = 0; commit(n); if (online) share(n); sfx("lose");
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [tc, s.over, clk.at, online]); // eslint-disable-line react-hooks/exhaustive-deps
+  const left = (sd: Side) => Math.max(0, clk[sd] - (clk.at && s.turn === sd && !s.over ? Date.now() - clk.at : 0));
+
+  // Premove: queued while the opponent thinks, played the moment it is legal (otherwise dropped).
+  useEffect(() => {
+    if (!pre || s.over || !me || s.turn !== me) return;
+    const m = chMoves(s).find((x) => x.from === pre.from && x.to === pre.to && (x.promo ?? "q") === (pre.promo ?? "q"));
+    setPre(null);
+    if (!m) return;
+    const snap = s, id = window.setTimeout(() => { if (cur.current === snap) play(m); }, 90);
+    return () => window.clearTimeout(id);
+  }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The computer: our own engine in a worker (Leicht/Mittel/Schwer) or Stockfish 17 in the browser.
   const worker = useRef<Worker | null>(null);
@@ -155,7 +203,7 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
   const title = winner === "draw" ? t("Unentschieden!") : opp === "cpu" ? (winner === color ? t("Gewonnen!") : t("Der Computer gewinnt"))
     : opp === "online" && me ? (winner === me ? t("Gewonnen!") : t("Verloren")) : t("{m} gewinnt!").replace("{m}", nameOf(winner as Side));
   const top: Side = flip ? "w" : "b", bottom: Side = flip ? "b" : "w";
-  const bar = (sd: Side) => <PlayerBar side={sd} name={nameOf(sd)} took={sd === "w" ? cap.w : cap.b} lead={sd === "w" ? mat : -mat} active={!s.over && s.turn === sd}
+  const bar = (sd: Side) => <PlayerBar side={sd} name={nameOf(sd)} took={sd === "w" ? cap.w : cap.b} lead={sd === "w" ? mat : -mat} active={!s.over && s.turn === sd} clock={tc ? left(sd) : null}
     extra={sd === s.turn && thinking ? <span className="chx-think" aria-label={t("Der Computer denkt …")}><i /><i /><i /></span> : undefined} />;
   const toOwn = (): OwnGame => ({ san: s.san, white: nameOf("w"), black: nameOf("b"), result: !s.over ? "*" : s.over.winner === "draw" ? "1/2-1/2" : s.over.winner === "w" ? "1-0" : "0-1" });
 
@@ -170,13 +218,14 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
               {SF_LEVELS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={sfLevel === x.id} className={sfLevel === x.id ? "on" : ""} onClick={() => setSfLevel(x.id)} title={t(x.label)}>{x.id}</button>)}
             </div><small className="muted">{t(SF_LEVELS.find((x) => x.id === sfLevel)?.label ?? "")}</small></div>
           )}
+          <Seg label={t("Zeit")} value={tcId} onChange={pickTc} small disabled={opp === "online" && room.seat === 1} options={TC.map((q) => ({ id: q.id, label: q.m ? q.id : t("Aus") }))} />
           {opp === "cpu" && <Seg label={t("Deine Farbe")} value={color} onChange={pickColor} small options={[{ id: "w", label: t("Weiß") }, { id: "b", label: t("Schwarz") }]} />}
         </div>
         {opp === "online" && <OnlinePanel path="/schach" room={room} join={join} leave={leave} />}
       </div>
         <div className="chx-boardcol">
           {bar(top)}
-          <Board s={s} flip={flip} moveFor={myTurn ? (opp === "local" ? "both" : me ?? undefined) : undefined} onMove={play} />
+          <Board s={s} flip={flip} moveFor={myTurn ? (opp === "local" ? "both" : me ?? undefined) : undefined} onMove={play} premove={!s.over && me && opp !== "local" && (opp === "cpu" || (online && room.peers.length >= 2)) ? me : undefined} pre={pre} onPremove={setPre} />
           {bar(bottom)}
         </div>
         <div className="chx-panel">
@@ -186,15 +235,15 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
           </div>
           <MoveTable san={s.san} cur={s.san.length} empty={t("Noch keine Züge")} />
           {s.over && <Result kind={kind} title={title} text={t(WHY[s.over.why])}
-            action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={restart}>{t("Neues Spiel")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}
+            action={<div className="chx-row-btns"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => restart()}>{t("Neues Spiel")}</Button>{s.san.length > 0 && <Button icon={<LineChart size={17} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}</div>} />}
           <div className="chx-actions">
-            {opp !== "online" && <Button size="sm" variant="ghost" icon={<Undo2 size={15} />} disabled={hist.current.length < 2 || (thinking && hist.current.length < 3)} onClick={undo}>{t("Zurück")}</Button>}
+            {opp !== "online" && !tc && <Button size="sm" variant="ghost" icon={<Undo2 size={15} />} disabled={hist.current.length < 2 || (thinking && hist.current.length < 3)} onClick={undo}>{t("Zurück")}</Button>}
             {opp === "local" && <Button size="sm" variant="ghost" icon={<FlipVertical2 size={15} />} onClick={() => setTurned(!turned)}>{t("Drehen")}</Button>}
             {!s.over && (opp !== "online" || (me && room.peers.length >= 2)) && <Button size="sm" variant={sure ? "danger" : "ghost"} icon={<Flag size={15} />} onClick={resign}>{sure ? t("Wirklich?") : t("Aufgeben")}</Button>}
             {!s.over && s.san.length > 0 && opp !== "online" && <Button size="sm" variant="ghost" icon={<LineChart size={15} />} onClick={() => onAnalyse(toOwn())}>{t("Analysieren")}</Button>}
-            {!s.over && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={restart}>{t("Neu")}</Button>}
+            {!s.over && <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={() => restart()}>{t("Neu")}</Button>}
           </div>
-          <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}</p>
+          <p className="tiny muted chx-note">{t("Figur antippen und dann ein markiertes Feld – oder die Figur einfach hinziehen. Alle Regeln gelten: Rochade, en passant, Umwandlung, Patt und Remis durch Wiederholung.")}{opp !== "local" ? ` ${t("Premove: Während der Gegner dran ist, kannst du schon einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist. Rechtsklick oder ein leeres Feld löscht ihn.")}` : ""}</p>
         </div>
     </div>
   );

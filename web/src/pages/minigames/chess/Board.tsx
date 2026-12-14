@@ -20,19 +20,23 @@ interface Props {
   arrows?: Arrow[];
   /** A small badge on a square, e.g. "??" for a blunder. */
   badge?: { sq: number; text: string; tone: "inaccuracy" | "mistake" | "blunder" | "good" } | null;
+  /** The side that may queue one premove while it is the opponent's turn (cancel: right-click or tap an empty square). */
+  premove?: Side; pre?: { from: number; to: number } | null; onPremove?: (m: ChMove | null) => void;
   className?: string;
 }
 
-export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, className = "" }: Props) {
+export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, premove, pre, onPremove, className = "" }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const [promo, setPromo] = useState<ChMove[] | null>(null);
   const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number } | null>(null);
   const dropped = useRef(-1), picked = useRef(-1), dragEnd = useRef(0);
   const canMove = !!moveFor && !s.over && (moveFor === "both" || moveFor === s.turn);
-  const legal = useMemo(() => (canMove ? chMoves(s) : []), [s, canMove]);
+  const canPre = !canMove && !!premove && !!onPremove && !s.over && s.turn !== premove;
+  const active = canMove || canPre;
+  const legal = useMemo(() => (canMove ? chMoves(s) : canPre ? chMoves({ ...s, turn: premove!, ep: -1 }) : []), [s, canMove, canPre, premove]);
   useEffect(() => { setSel(null); setPromo(null); }, [s]);
   const targets = sel === null ? [] : legal.filter((m) => m.from === sel);
-  const play = (m: ChMove) => { setSel(null); setPromo(null); onMove?.(m); };
+  const play = (m: ChMove) => { setSel(null); setPromo(null); if (canPre) onPremove?.(m); else onMove?.(m); };
 
   const squareAt = (x: number, y: number) => {
     const el = document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.sq !== undefined) as HTMLElement | undefined;
@@ -65,7 +69,8 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, cl
     if (performance.now() - dragEnd.current < 350) return;
     if (picked.current === i) { picked.current = -1; return; }
     picked.current = -1;
-    if (promo || !canMove) return;
+    if (promo || !active) return;
+    if (canPre && pre && sel === null && !legal.some((m) => m.from === i)) { onPremove?.(null); return; }
     if (sel !== null) {
       const ms = targets.filter((m) => m.to === i);
       if (ms.length > 1) { setPromo(ms); return; }
@@ -81,17 +86,17 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, cl
   const animate = !!s.last && s.keys.length !== dropped.current + 1; // a dragged piece is already there
 
   return (
-    <div className={`ch-board ${flip ? "flip" : ""} ${className}`}>
+    <div className={`ch-board ${flip ? "flip" : ""} ${className}`} onContextMenu={pre ? (e) => { e.preventDefault(); onPremove?.(null); } : undefined}>
       {Array.from({ length: 64 }, (_, k) => {
         const i = flip ? 63 - k : k, p = s.b[i], r = i >> 3, c = i & 7;
         const tg = targets.find((m) => m.to === i);
         const last = s.last && (s.last.from === i || s.last.to === i);
         const moved = s.last?.to === i && animate;
         const style = moved ? { "--dx": ((s.last!.from & 7) - c) * (flip ? -1 : 1), "--dy": ((s.last!.from >> 3) - r) * (flip ? -1 : 1) } as CSSProperties : undefined;
-        const canPick = canMove && legal.some((m) => m.from === i);
+        const canPick = active && legal.some((m) => m.from === i);
         return (
-          <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
-            data-sq={i} onPointerDown={(e) => startDrag(e, i)} onClick={() => tap(i)} tabIndex={canMove ? 0 : -1}
+          <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${pre && (pre.from === i || pre.to === i) ? "pre" : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
+            data-sq={i} onPointerDown={(e) => startDrag(e, i)} onClick={() => tap(i)} tabIndex={active ? 0 : -1}
             aria-label={`${sqName(i)}${p !== "." ? `: ${t(sideOf(p) === "w" ? "Weiß" : "Schwarz")} ${t(PIECE_NAMES[p.toLowerCase()])}` : ""}`}>
             {k % 8 === 0 && <small className="ch-rank">{8 - r}</small>}
             {k >= 56 && <small className="ch-file">{"abcdefgh"[c]}</small>}
@@ -110,7 +115,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, cl
       {promo && (
         <div className="ch-promo" role="dialog" aria-label={t("Umwandeln in")}>
           <b>{t("Umwandeln in")}</b>
-          <div>{(["q", "r", "b", "n"] as Promo[]).map((q) => { const m = promo.find((x) => x.promo === q); const pc = s.turn === "w" ? q.toUpperCase() : q; return m && <button key={q} type="button" onClick={() => play(m)} aria-label={t(PIECE_NAMES[q])}><img src={pieceUrl(pc)} alt="" draggable={false} /></button>; })}</div>
+          <div>{(["q", "r", "b", "n"] as Promo[]).map((q) => { const m = promo.find((x) => x.promo === q); const pc = (canPre ? premove : s.turn) === "w" ? q.toUpperCase() : q; return m && <button key={q} type="button" onClick={() => play(m)} aria-label={t(PIECE_NAMES[q])}><img src={pieceUrl(pc)} alt="" draggable={false} /></button>; })}</div>
           <button type="button" className="ch-promo-x" onClick={() => { setPromo(null); setSel(null); }}>{t("Abbrechen")}</button>
         </div>
       )}

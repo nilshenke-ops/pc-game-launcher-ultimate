@@ -26,7 +26,7 @@ export function openChessCom(url: string, e?: React.MouseEvent) {
 
 export default function ChessCom() {
   const [view, setView] = useStored<"games" | "puzzle">("pgl.mg.ch.ccView", "games");
-  const [name, setName] = useStored("pgl.mg.ch.ccName", "");
+  const [name, setName] = useStored("pgl.mg.ch.ccAccount", "");
   const [input, setInput] = useState(name);
   const [prof, setProf] = useState<{ p: CcProfile; live: CcLive[] } | null>(null);
   const [busy, setBusy] = useState(false);

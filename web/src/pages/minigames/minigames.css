@@ -1147,3 +1147,22 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-sflevel { display: flex; flex-direction: column; gap: 6px; min-width: min(100%, 300px); }
 .chx-sflevel .chx-levels button { padding: 7px 0; }
 @media (max-width: 560px) { .chx-acct { padding: 12px; } .chx-ratings { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } }
+
+/* premove squares (3.90) */
+.ch-sq.pre::before { content: ""; position: absolute; inset: 0; background: rgba(230, 60, 60, .5); z-index: 1; pointer-events: none; }
+.chx-clockopt { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* chess account tab (3.90) */
+.acx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+.acx > p { grid-column: 1 / -1; margin: 0; }
+.acx-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+.acx-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.acx-card h3 { margin: 0; font-size: 1.1rem; }
+.acx-card h4 { margin: 4px 0 0; font-size: .9rem; color: var(--muted); font-weight: 650; }
+.acx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.acx-grid > div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--app-soft); }
+.acx-grid span { color: var(--muted); font-size: .78rem; display: inline-flex; align-items: center; gap: 4px; }
+.acx-grid b { font-size: 1.4rem; }
+.acx-grid small { color: var(--muted); font-size: .72rem; }
+.acx-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.acx-empty { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
