@@ -255,7 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button icon={<Shield size={16} />} onClick={() => { setMore(false); setSheetEdit(false); window.dispatchEvent(new Event("pgl-open-privacy")); }}>{t("Datenschutz-Knopf")}</Button>
             <Button icon={<PanelBottom size={16} />} onClick={() => { setMore(false); setSheetEdit(false); setBarEdit(true); }}>{t("Leiste anpassen")}</Button>
           </>}>
-          <SheetNav items={all} edit={sheetEdit} />
+          <SheetNav items={all.filter((i) => !i.sub)} edit={sheetEdit} />
         </Modal>
       )}
       {palette && <Suspense fallback={null}><CommandPalette onClose={() => setPalette(false)} /></Suspense>}

@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.105.0 – 2026-12-14
+
+### Neu
+- Kartenwirbel: Ablegespiel mit eigenem Kartendesign, Aktions- und Farbwahlkarten, „Letzte Karte!“-Regel – 2 bis 6 Spieler gegen Computer, an einem Gerät oder online.
+- Rommé: zwei Kartenspiele mit Jokern, Auslegen ab 30 Punkten, Anlegen, Minuspunkte-Wertung – 2 bis 6 Spieler.
+- Schlangen & Leitern mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten) – 2 bis 6 Spieler.
+
+### Verbessert
+- „Alle Bereiche“ ist übersichtlicher: nur noch vier Kategorien (Start & Alltag, Spielen, PC & System, Konto & Hilfe); kleine Helfer wie Timer, Rechner oder Wetter stecken unter „Werkzeuge“ und bleiben über die Suche erreichbar.
+
 ## 3.104.1 – 2026-12-14
 
 ### Neu
