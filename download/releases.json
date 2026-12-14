@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.99.5",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion.exe",
+    "size": 106061114,
+    "sha256": "f09440b46b9802f06ec780fe6cd83a09b82a1c0f0eb987bd06cf20dd7e1265fe",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.99.5-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion-3.99.5-win-x64.zip",
+      "size": 100321505,
+      "sha256": "074cfe78d4bac9f0624138f942b93d7f7391f21ff0228a4ee497eb6559b199d5"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Schach: Knopfreihen (Analyse, Erklärung, Aufgaben) schneiden den Text nicht mehr ab und überlappen sich nicht mehr; sie brechen auf schmalen Handys in mehrere Zeilen um.",
+        "Der Tabs-Knopf sitzt über der unteren Leiste und deckt keinen Text mehr ab."
+      ]
+    },
+    "signature": "Uy3hQKwZKP+8fCGONvlWi+Jv6Xczy6Bzb3is56tBXS62iwxLRMqpwmhNEO+JoDfa1qHtBqzsnK0e6nrJEA477w=="
+  },
+  {
     "version": "3.99.4",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1310,36 +1335,5 @@
       "behoben": []
     },
     "signature": "o5YARrY509p+Kpsf8CWbb5n9ZYslntvb41C+BOYdpF5DqdGYJBbuMgnJGA1DmNWOppVy0tQUK77jHNxVY90Eaw=="
-  },
-  {
-    "version": "3.63.0",
-    "date": "2026-11-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.63.0/PCGameLauncherCompanion.exe",
-    "size": 95271955,
-    "sha256": "7d17a9b61b6dc20b2ecc529cc4bf31ab2126aaf2a86b25b3c4451ee452d5a248",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.63.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.63.0/PCGameLauncherCompanion-3.63.0-win-x64.zip",
-      "size": 89546621,
-      "sha256": "3e7d5fc172d0696479eb1fd51ba3f6bb943bc9484b9e9d823877c8a89e2d241f"
-    },
-    "notes": "**Drei neue Bereiche für die Insel** (zuschaltbar unter „Bereiche anpassen“, standardmäßig aus): · **Acht neue Kacheln:** · **Ansichten** je Seite: Karten, Liste oder Raster. **Sortieren** der Kacheln: A–Z, Z–A, nach Art oder umgedreht. Die Bereiche lassen sich nach üblicher Reihenfolge oder A–Z sortieren.",
-    "changes": {
-      "neu": [
-        "**Drei neue Bereiche für die Insel** (zuschaltbar unter „Bereiche anpassen“, standardmäßig aus):",
-        "**Acht neue Kacheln:**",
-        "**Ansichten** je Seite: Karten, Liste oder Raster. **Sortieren** der Kacheln: A–Z, Z–A, nach Art oder umgedreht. Die Bereiche lassen sich nach üblicher Reihenfolge oder A–Z sortieren.",
-        "**Kachel-Katalog** mit Suche, Filtern nach Art (Info, PC, Medien & Spiel, Werkzeuge, Spaß & Ruhe, Neu) und Reihenfolge.",
-        "**Mehr Farben und Effekte:**"
-      ],
-      "verbessert": [
-        "**Menü und Bearbeiten-Fenster am iPad/Handy:**",
-        "**Timer und Stoppuhr** im Fokus-Bereich haben jetzt dieselbe Farbe (die Farbe der Insel, sonst Lila) und denselben Stil."
-      ],
-      "behoben": []
-    },
-    "signature": "VKt4LmTY/Yu5u2Zu7rGpmIk0nSfatgf/94P3CoHTPvOt76ieIUXvzW2smxysb4kL8n72+NVDrWlPJJoxHyrVjA=="
   }
 ]
