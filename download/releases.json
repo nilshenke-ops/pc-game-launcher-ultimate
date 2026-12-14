@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.103.1",
+    "date": "2026-12-14",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion.exe",
+    "size": 106443726,
+    "sha256": "70e30d754ec3fe401ec77a160d5be4811e79445000b5b62bfba470531001ebde",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.103.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion-3.103.1-win-x64.zip",
+      "size": 100704866,
+      "sha256": "9f1dca9019e8c11cb10dbe617abf8982c05b32317f75e6d02664150d4d14c8a4"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Wortraten: Auf dem iPad im Hochformat lag die Buchstaben-Tastatur über dem Ballonbild und lief rechts aus dem Bildschirm; auch lange Wörter passen jetzt in die Zeile.",
+        "Lichter aus: Das 5×5-Feld war auf dem Handy breiter als der Bildschirm.",
+        "Einstellungen: Warnung „controlled input to be uncontrolled“, wenn der PC keinen Namen oder Port meldet."
+      ]
+    },
+    "signature": "zKUMn6JKBeDJVr9+5oBRMo+ne7FCJl+dTxrSac01m8WuHqRCNrJ2Q21Yu1a1noslTq4y74rpIG5Fq/GSXefXwQ=="
+  },
+  {
     "version": "3.103.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1296,33 +1322,5 @@
       ]
     },
     "signature": "cei2O5PXE58zj0URG96yZKhgjiPZ9sfj6wZYYhd23qmasaMKprNvVqkmxAsPFSLnWQlY/vM5u7n13+f9zWYctA=="
-  },
-  {
-    "version": "3.67.4",
-    "date": "2026-11-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.4/PCGameLauncherCompanion.exe",
-    "size": 95580613,
-    "sha256": "811cd93a8df8db25f18fdd4081f9421249db8a89a3a93a71faeb029e3225bb9b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.67.4-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.67.4/PCGameLauncherCompanion-3.67.4-win-x64.zip",
-      "size": 89852356,
-      "sha256": "59e9b9b7ee4b1acf4284a3574fc1456667adcc2a7259a5311814d3ba36cc054c"
-    },
-    "notes": "Am PC und auf dem Tablet stehen die Kacheln in vier Spalten (drei Reihen statt fünf), damit alles ohne Scrollen passt. · Werte sind größer und weiß, Untertitel heller, die Balken etwas dicker. Lange Werte sind kürzer gefasst: „25,5 GB“ statt „25,5 GB frei“ (darunter „frei von 252 GB“), „RAM“ statt „Arbeitsspeicher“ und „Prüfen“ bei der Analyse. · Ein Test prüft im PC-Fenster, dass keine Kachel und keine Zeile darin abgeschnitten ist.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Am PC und auf dem Tablet stehen die Kacheln in vier Spalten (drei Reihen statt fünf), damit alles ohne Scrollen passt.",
-        "Werte sind größer und weiß, Untertitel heller, die Balken etwas dicker. Lange Werte sind kürzer gefasst: „25,5 GB“ statt „25,5 GB frei“ (darunter „frei von 252 GB“), „RAM“ statt „Arbeitsspeicher“ und „Prüfen“ bei der Analyse.",
-        "Ein Test prüft im PC-Fenster, dass keine Kachel und keine Zeile darin abgeschnitten ist."
-      ],
-      "behoben": [
-        "**System-Kacheln der Insel am PC wieder lesbar.** Im Insel-Fenster am PC wurden die elf Kacheln (Analyse, FPS, CPU, GPU, RAM, VRAM, Speicher, Akku, Ping, Laufzeit, Netzwerk) auf die feste Fensterhöhe zusammengedrückt. Dadurch waren Werte und Untertitel nur halb zu sehen. Jetzt ist eine Zeile nie niedriger als ihr Inhalt."
-      ]
-    },
-    "signature": "h2AGbmH0Bq6XjttZAcktBCYpT79qkeKtiEJbUcHkzUhzhHGYjhWhFj1CRCitG7d6YDPMcFaMgzlzLmahGPzMjA=="
   }
 ]
