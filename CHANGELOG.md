@@ -1,6 +1,11 @@
 # Änderungsprotokoll
 
-Format: `## 3.102.0 – 2026-12-14
+Format: `## 3.102.1 – 2026-12-14
+
+### Verbessert
+- Schach-Analyse auf dem Tablet wie bei Chess.com: breitere rechte Spalte, Coach-Blase und Buttons haben Platz, nichts läuft mehr über den Rand; das Brett passt sich daneben an.
+
+## 3.102.0 – 2026-12-14
 
 ### Neu
 - Schach › Lernen: 14 weitere Eröffnungen (u. a. Königsgambit, Schottisch, Skandinavisch, Pirc, Aljechin, Slawisch, Königsindisch, Nimzo-Indisch, Grünfeld, Englisch, Holländisch) – jeweils mit Idee, Plänen und typischen Fehlern.
