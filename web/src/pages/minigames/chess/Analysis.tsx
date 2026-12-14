@@ -3,7 +3,7 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
+import { ArrowLeft, Bot, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X, Zap } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
@@ -131,6 +131,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const [err, setErr] = useState<string | null>(null);
   const [g, setG] = useState<Loaded | null>(null);
   const [cur, setCur] = useState(0);
+  const [moreWhy, setMoreWhy] = useState(false);
+  useEffect(() => setMoreWhy(false), [cur]);
   const [flip, setFlip] = useState(false);
   const [evals, setEvals] = useState<(Ev | null)[]>([]);
   const [by, setBy] = useState<"lichess" | "stockfish" | "device" | null>(null);
@@ -418,6 +420,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   }
   // rating of the move just tried (try mode), also for the 2nd, 3rd … move
   let altRate: Rating | null = null;
+  const bad = (i: number) => ["inaccuracy", "mistake", "blunder"].includes(String(ratings[i - 1] ?? "")) || ["inaccuracy", "mistake", "blunder"].includes(String(report?.r.moves[i - 1]?.judgment ?? ""));
+  const jumpBad = (dir: 1 | -1) => { for (let i = cur + dir; i >= 1 && i <= max; i += dir) if (bad(i)) { setAlt(null); setCur(i); return; } };
   if (alt && !alt.demo && alt.states.length >= 2) {
     const k = alt.states.length - 1, prevE = k === 1 ? evals[alt.base] : alt.evs[k - 1], curE = alt.evs[k], mover = alt.states[k - 1].turn, lm = alt.states[k].last;
     if (prevE && curE && lm) {
@@ -466,9 +470,9 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         ) : why && (
           <div className="chx-why">
             {rt && <div className="chx-coach-top"><RatingIcon r={rt} size={34} title={t(RATING_LABEL[rt])} /><div><b className={`chx-coach-head r-${rt}`}>{mv?.san} · {t(RATING_LABEL[rt])}</b><span className="chx-coach-sub">{coachHead}</span></div></div>}
-            {sitLine && <p className="chx-coach-sit">{sitLine}</p>}
-            <h4 className="chx-why-h"><Lightbulb size={15} /> {mv?.judgment ? t("Warum ist das schwach?") : t("Warum ist das gut?")}</h4>
-            <ul className="chx-why-list">{why.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
+            <ul className="chx-why-list">{why.lines.slice(0, moreWhy ? 99 : 2).map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
+            {moreWhy && sitLine && <p className="chx-coach-sit">{sitLine}</p>}
+            {(why.lines.length > 2 || sitLine) && <button type="button" className="chx-more" onClick={() => setMoreWhy(!moreWhy)}>{moreWhy ? t("Weniger") : t("Mehr erklären")}</button>}
             <div className="chx-why-btns">
               {bestMove && <Button size="sm" icon={<Play size={14} />} onClick={() => void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}>{t("Bessere Variante zeigen")}</Button>}
               <Button size="sm" icon={<MousePointerClick size={14} />} onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}>{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</Button>
@@ -512,10 +516,10 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         {report?.done && (() => {
           const c = countRatings(ratings, game.start.turn === "w");
           return (
-            <div className="chx-ratings">
+            <details className="chx-ratings"><summary>{t("Alle Bewertungen")}</summary>
               <table><thead><tr><th /><th>{g.white}</th><th>{g.black}</th></tr></thead>
                 <tbody>{RATINGS.map((r) => <tr key={r} className={c.w[r] + c.b[r] === 0 ? "zero" : ""}><td><RatingIcon r={r} size={18} />{t(RATING_LABEL[r])}</td><td>{c.w[r]}</td><td>{c.b[r]}</td></tr>)}</tbody></table>
-            </div>
+            </details>
           );
         })()}
         {moments.length > 0 && (
@@ -539,6 +543,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         </div>
         <MoveTable san={game.san} cur={cur} onPick={setCur} marks={ratings} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
         <div className="chx-actions">
+          {!alt && <Button size="sm" variant="ghost" onClick={() => jumpBad(-1)}>{t("← Vorheriger Fehler")}</Button>}
+          {!alt && <Button size="sm" variant="ghost" onClick={() => jumpBad(1)}>{t("Nächster Fehler →")}</Button>}
           {!alt && <Button size="sm" variant="ghost" icon={<MousePointerClick size={14} />} onClick={() => startTry(cur, s)}>{t("Selbst probieren")}</Button>}
           <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyPgn()}>{t("PGN kopieren")}</Button>
         </div>

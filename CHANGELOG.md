@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.99.2 – 2026-12-14
+### Verbessert
+- Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“.
+- Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie.
+- Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher.
+
 ## 3.99.1 – 2026-12-14
 ### Verbessert
 - Schach-Analyse: Brillante und großartige Züge werden jetzt wie bei Take Take Take gezeigt – das Brett dunkelt ab, eine türkise Welle läuft vom Zielfeld über das Brett, ein „BRILLANT !!“-Schild bleibt am Feld.
