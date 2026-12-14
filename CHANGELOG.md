@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.98.0 – 2026-12-14
+### Neu
+- Schach: „Analysieren“ öffnet jetzt sofort die gerade gespielte Partie (vorher musste man erst „Diese Partie“ wählen, wenn zuletzt Chess.com ausgewählt war).
+- Alle Partien werden automatisch unter „Gespeichert“ abgelegt – auch Lichess-Partien aus der Live-Ansicht und geladene Chess.com- und Lichess-Partien – und lassen sich später analysieren, auch nach Tagen und mit geschlossenem Tab. Fertige Analysen bleiben auf dem Gerät und öffnen sofort.
+- Rechts neben der Partie steht immer die gespielte Eröffnung (auch bei Lichess); rund 30 weitere Eröffnungen werden erkannt.
+### Geändert
+- Chess.com- und Lichess-Partien werden mit dem eigenen Stockfish analysiert, nicht mehr mit der Analyse der Seiten.
+
 ## 3.97.0 – 2026-12-14
 ### Neu
 - Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).

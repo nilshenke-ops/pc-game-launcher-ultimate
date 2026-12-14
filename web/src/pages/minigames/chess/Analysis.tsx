@@ -9,8 +9,8 @@ import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
 import { chCaptured, chFen, chPlay, chSan, type ChMove, type Chess, type ChScore } from "../../../lib/minigames3";
 import { chParsePgn, chPgn, chReport, chUci, chUciMove, evalCp, judge, winPct, type PgnGame } from "../../../lib/chess-pgn";
-import { chessComGames, chessComProfile, lichessGames, OnlineError, validUser, type CcProfile, type LiEval, type OnlineGame } from "../../../lib/chess-online";
-import { addMistakes, keyMoments, saveGame, type Mistake, type SavedGame } from "../../../lib/chess-library";
+import { chessComGames, chessComProfile, lichessGames, OnlineError, validUser, type CcProfile, type OnlineGame } from "../../../lib/chess-online";
+import { addMistakes, keyMoments, loadEvals, saveEvals, saveGame, type Mistake, type SavedGame } from "../../../lib/chess-library";
 import { lichessAuth } from "../../../lib/lichess-play";
 import { explainStep, type Why } from "../../../lib/chess-explain";
 import { Stockfish, type SfScore } from "../../../lib/stockfish";
@@ -35,12 +35,6 @@ const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 interface Alt { base: number; states: Chess[]; evs: (SfScore | null)[]; demo?: boolean; hint?: boolean }
 
 /** Lichess analysis (one entry per move) → one evaluation per position. */
-function fromLichess(an: LiEval[], g: PgnGame): Ev[] {
-  const out: Ev[] = [{ cp: 15 }];
-  an.forEach((a) => out.push({ cp: a.eval ?? null, mate: a.mate ?? null }));
-  an.forEach((a, k) => { if (a.best) { const m = chUciMove(g.states[k], a.best); if (m) { out[k].best = chSan(g.states[k], m); out[k].bestUci = a.best; } } });
-  return out.slice(0, g.states.length);
-}
 const overEval = (s: Chess): Ev => ({ cp: s.over?.winner === "w" ? 1000 : s.over?.winner === "b" ? -1000 : 0, mate: null });
 const sanLine = (s: Chess, pv: string[], n = 8) => { const out: string[] = []; let st = s; for (const u of pv.slice(0, n)) { const m = chUciMove(st, u); if (!m) break; out.push(chSan(st, m)); st = chPlay(st, m); } return out; };
 
@@ -147,7 +141,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const job = useRef(0);
   const hintSf = useRef<Stockfish | null>(null);
   const [hint, setHint] = useState<{ fen: string; best: string } | null>(null);
-  useEffect(() => () => { sf.current?.quit(); hintSf.current?.quit(); worker.current?.terminate(); }, []);
+  useEffect(() => () => { sf.current?.quit(); sf.current = null; hintSf.current?.quit(); hintSf.current = null; worker.current?.terminate(); worker.current = null; }, []);
   const engine = () => (sf.current ??= new Stockfish());
 
   // ---------- fallback: our own rough analysis (worker), one position after another
@@ -190,20 +184,23 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     }
   }, [runDevice]);
 
-  const open = (l: Loaded, liAnalysis?: LiEval[]) => {
+  const open = (l: Loaded) => {
     if (!l.game.states.length) return;
     const id = ++job.current;
     sf.current?.cancel();
     setG(l); setCur(l.game.san.length); setLive(null); setErr(null);
-    if (liAnalysis?.length) { setBy("lichess"); setEvals(fromLichess(liAnalysis, l.game)); }
+    // always our own Stockfish (also for Lichess and Chess.com games); a finished analysis is kept on the device and opens at once
+    const cached = loadEvals(l.game.san);
+    if (cached && cached.length === l.game.states.length) { setBy("stockfish"); setEvals(cached as Ev[]); }
     else { setEvals(l.game.states.map(() => null)); void runEngine(l.game, id); }
   };
   const openOnline = (o: OnlineGame, me: string) => {
     const game = chParsePgn(o.pgn);
     if (!game.san.length) { setErr(t("Diese Partie hat keine Züge")); return; }
     setFlip(o.black.name.toLowerCase() === me.toLowerCase());
-    open({ game, white: o.white.name, black: o.black.name, wr: o.white.rating, br: o.black.rating, result: o.result, source: o.source,
-      officialAcc: o.white.accuracy != null || o.black.accuracy != null ? { w: o.white.accuracy, b: o.black.accuracy } : undefined, accFrom: o.source === "chesscom" ? "Chess.com" : "Lichess" }, o.analysis);
+    const mine = o.black.name.toLowerCase() === me.toLowerCase() ? "b" : o.white.name.toLowerCase() === me.toLowerCase() ? "w" : "both";
+    if (game.start.full === 1 && game.start.turn === "w" && !game.tags.FEN) saveGame({ white: o.white.name, black: o.black.name, result: o.result, san: game.san, mode: o.source === "chesscom" ? "chesscom" : "lichess", me: mine });
+    open({ game, white: o.white.name, black: o.black.name, wr: o.white.rating, br: o.black.rating, result: o.result, source: o.source, me: mine });
   };
   const openOwn = () => {
     if (!own?.san.length) return;
@@ -233,6 +230,11 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
 
   // chess.com-style rating of every move (brilliant … blunder)
   const ratings = useMemo(() => (g ? rateMoves(g.game.states, g.game.moves, g.game.san, evals) : []), [g, evals]);
+
+  // a finished analysis stays on the device
+  useEffect(() => { if (g && report?.done && by === "stockfish") saveEvals(g.game.san, evals as Ev[]); }, [g, report?.done, by]); // eslint-disable-line react-hooks/exhaustive-deps
+  // coming from a game you just played: open it straight away
+  useEffect(() => { if (own?.san.length) { setSrc("own"); openOwn(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the moments that swung the game most (winning chances of the mover before/after) – every one jumps to its position
   const moments = useMemo(() => {

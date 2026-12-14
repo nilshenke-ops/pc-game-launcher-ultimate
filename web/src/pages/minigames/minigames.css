@@ -1393,3 +1393,7 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 @media (max-width: 760px) { .chx-coach-top .chx-ric { width: 28px; height: 28px; } .chx-coach-sub { font-size: .76rem; } .chx-coach-head { font-size: .9rem; } }
 .ch-an circle { stroke: #fff; stroke-width: .03; } .ch-an.green circle { fill: #81b64c; } .ch-an.blue circle { fill: #5c8bb0; } .ch-an.red circle { fill: #e0564a; }
 .ch-an text { fill: #fff; font-size: .24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: system-ui, sans-serif; }
+
+.chx-opening { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0, 0, 0, .1); font-size: .9rem; }
+.chx-opening small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; }
+.chx-opening b { font-weight: 700; }

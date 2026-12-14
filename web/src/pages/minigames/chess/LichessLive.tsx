@@ -12,6 +12,8 @@ import { Seg, useStored } from "../shared";
 import { sfx } from "../fx";
 import { Board } from "./Board";
 import GameOver from "./GameOver";
+import { openingOf } from "../../../lib/chess-learn";
+import { saveGame } from "../../../lib/chess-library";
 import { material, MoveTable, PlayerBar } from "./parts";
 import type { OwnGame } from "./Analysis";
 
@@ -49,6 +51,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
   const seekAbort = useRef<AbortController | null>(null);
   const live = !!game && game.st.status === "started";
   const [overOpen, setOverOpen] = useState(true);
+
   useEffect(() => { onBusy(live); }, [live, onBusy]);
   useEffect(() => () => onBusy(false), [onBusy]);
 
@@ -90,6 +93,13 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
   }, [gameId, auth]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pos = useMemo(() => (game ? replay(game.full.initialFen, game.st.moves) : null), [game]);
+  // every finished Lichess game is kept in "Gespeichert", so it can be analysed later (also after the tab was closed)
+  const doneGame = game && game.st.status !== "started" && game.st.status !== "created" && game.st.status !== "aborted" ? game : null;
+  const doneSan = pos?.s.san;
+  useEffect(() => {
+    if (!doneGame || !doneSan?.length) return;
+    saveGame({ white: pname(doneGame.full.white), black: pname(doneGame.full.black), result: doneGame.st.winner === "white" ? "1-0" : doneGame.st.winner === "black" ? "0-1" : "1/2-1/2", san: doneSan, mode: "lichess", me: doneGame.me });
+  }, [doneGame?.id, doneSan?.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const s = pos && pending && !pos.s.over ? chPlay(pos.s, pending) : pos?.s ?? null;
 
   // Premove: queued while the opponent is to move, sent the moment it is legal.
@@ -213,6 +223,7 @@ export default function LichessLive({ onAnalyse, onBusy }: { onAnalyse: (g: OwnG
             <Button size="sm" variant="primary" onClick={() => void act(() => lichess.draw(game.id, true))}>{t("Annehmen")}</Button>
             <Button size="sm" variant="ghost" onClick={() => void act(() => lichess.draw(game.id, false))}>{t("Ablehnen")}</Button></div>
         )}
+        {openingOf(pos.s.san) && <div className="chx-opening"><small>{t("Eröffnung")}</small><b>{t(openingOf(pos.s.san)!)}</b></div>}
         <MoveTable san={pos.s.san} cur={pos.s.san.length} empty={t("Noch keine Züge")} />
         <div className="chx-actions">
           {live && pos.s.san.length < 2 && <Button size="sm" variant="ghost" icon={<X size={14} />} onClick={() => void act(() => lichess.abort(game.id))}>{t("Abbrechen")}</Button>}

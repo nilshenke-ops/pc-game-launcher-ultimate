@@ -9,7 +9,7 @@ import { deleteGame, filterGames, loadGames, renameGame, type SavedGame } from "
 import { Seg } from "../shared";
 
 type Res = "all" | "1-0" | "0-1" | "draw";
-const MODE: Record<SavedGame["mode"], string> = { cpu: "Computer", local: "Zu zweit", online: "Online", import: "Import" };
+const MODE: Record<SavedGame["mode"], string> = { cpu: "Computer", local: "Zu zweit", online: "Online", import: "Import", lichess: "Lichess", chesscom: "Chess.com" };
 const RES: Record<string, string> = { "1-0": "1–0", "0-1": "0–1", "1/2-1/2": "½–½", "*": "…" };
 
 export default function GamesList({ onOpen }: { onOpen: (g: SavedGame) => void }) {
