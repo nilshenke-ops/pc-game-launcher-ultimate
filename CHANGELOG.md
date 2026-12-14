@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.94.0 – 2026-12-14
+### Neu
+- Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten.
+
+### Verbessert
+- Schach auf dem Handy: Figuren lassen sich zuverlässig auch durch Antippen (Quelle und Ziel) bewegen – das Brett gibt Berührungen nicht mehr an die Seiten-Scrollgeste ab.
+- Partieanalyse auf dem Handy: Bewertungsleiste waagerecht über dem Brett, Brett volle Breite und beim Lesen der Erklärungen oben festgehalten.
+- Konfetti erscheint auch im Vollbild.
+
+## 3.93.0 – 2026-12-14
+### Neu
+- Schach: neue Start-Seite mit großem „Jetzt spielen“, Schnellauswahl nach Tempo (Bullet, Blitz, Schnellschach, Klassisch), Freunde-Partie, deiner Statistik (Siegquote, Siegesserie, Eröffnungen) und den letzten Partien.
+- Schach: Lernbereich mit sieben Eröffnungen (interaktives Brett, Grundidee, Pläne, häufige Fehler) und Taktikaufgaben (Matt in 1/2, Gabel) mit Erklärung; Tagesaufgabe und Eigene Fehler sind jetzt dort.
+
+### Verbessert
+- Schach: Lichess und Chess.com sind im Tab „Online“ zusammengefasst, damit alle Tabs auch auf dem Handy passen.
+
 ## 3.92.0 – 2026-12-14
 ### Neu
 - Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort.

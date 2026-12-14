@@ -88,7 +88,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, pr
   const animate = !!s.last && s.keys.length !== dropped.current + 1; // a dragged piece is already there
 
   return (
-    <div className={`ch-board ${flip ? "flip" : ""} ${className}`} onContextMenu={pre ? (e) => { e.preventDefault(); onPremove?.(null); } : undefined}>
+    <div className={`ch-board ${flip ? "flip" : ""} ${active ? "live" : ""} ${className}`} onContextMenu={pre ? (e) => { e.preventDefault(); onPremove?.(null); } : undefined}>
       {Array.from({ length: 64 }, (_, k) => {
         const i = flip ? 63 - k : k, p = s.b[i], r = i >> 3, c = i & 7;
         const tg = targets.find((m) => m.to === i);

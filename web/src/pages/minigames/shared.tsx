@@ -87,11 +87,12 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
 /** A short vibration on phones that support it (Android; iPhones ignore it). */
 export const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* not allowed */ } };
 
-export function Result({ kind, title, text, action }: { kind: "win" | "lose" | "draw" | "info"; title: string; text?: ReactNode; action?: ReactNode }) {
+export function Result({ kind, title, text, action, silent }: { kind: "win" | "lose" | "draw" | "info"; title: string; text?: ReactNode; action?: ReactNode; silent?: boolean }) {
   useEffect(() => {
+    if (silent) return;
     buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40);
     if (kind === "win") { sfx("win"); confetti(); } else if (kind === "lose") sfx("lose"); else if (kind === "draw") sfx("draw");
-  }, [kind]);
+  }, [kind, silent]);
   return <div className={`mg-result ${kind}`} role="status"><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
 }
 
