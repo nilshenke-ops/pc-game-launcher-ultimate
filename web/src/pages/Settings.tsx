@@ -136,7 +136,7 @@ function General() {
   const prefs = usePrefs();
   const [name, setName] = useState("");
   const uname = useUserName();
-  useEffect(() => { if (s.data) setName(s.data.settings.pcName); }, [s.data]);
+  useEffect(() => { if (s.data) setName(s.data.settings.pcName ?? ""); }, [s.data]);
   return (
     <Loadable loading={s.loading} error={s.error} onRetry={s.reload}>
       <Card title={t("Allgemein")} icon={<SettingsIcon size={18} />}>
@@ -468,7 +468,7 @@ function Connection() {
   const st = useRpc<{ lanUrls: string[]; relay: { state: string; lastError?: string } }>("state.get", {}, ["settings"]);
   const [f, setF] = useState({ publicUrl: "", webAppUrl: "", relayUrl: "", relayCompanionId: "", relaySecret: "", port: 8787 });
   const [url, setUrl] = useState(serverUrl());
-  useEffect(() => { if (s.data) setF({ publicUrl: s.data.settings.publicUrl ?? "", webAppUrl: s.data.settings.webAppUrl ?? "", relayUrl: s.data.settings.relayUrl ?? "", relayCompanionId: s.data.settings.relayCompanionId ?? "", relaySecret: "", port: s.data.settings.port }); }, [s.data]);
+  useEffect(() => { if (s.data) setF({ publicUrl: s.data.settings.publicUrl ?? "", webAppUrl: s.data.settings.webAppUrl ?? "", relayUrl: s.data.settings.relayUrl ?? "", relayCompanionId: s.data.settings.relayCompanionId ?? "", relaySecret: "", port: s.data.settings.port ?? 8787 }); }, [s.data]);
   const set = s.data?.settings;
   return (
     <Loadable loading={s.loading} error={s.error} onRetry={s.reload}>
