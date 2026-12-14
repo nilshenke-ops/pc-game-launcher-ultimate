@@ -354,7 +354,7 @@ Menü Mehr → Dashboard → Wetter. Ort suchen oder „Mein Standort“ nehmen 
 ## Minispiele
 Seite: /minispiele
 Stichworte: minispiele spiele zwischendurch online zu zweit freunde raum raumcode einladen link mitspieler
-Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Dreiundzwanzig kleine Spiele; im Menü steht nur der Punkt „Minispiele“, jedes Spiel hat aber eine eigene Seite (Link): Schach, Tic-Tac-Toe, Vier gewinnt, Reversi, Dame, Mühle, Käsekästchen, Würfelblock, Poker, Blackjack, Solitär, Wortraten, Schiffe versenken, Flaggen-Quiz, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen (Schach, Dame, Mühle, Käsekästchen, Würfelblock, Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Jedes Spiel liegt auf einer eigenen Spielfläche mit Symbol, Ton-Knopf und „Vollbild“: Vollbild nutzt den ganzen Bildschirm (im Browser echtes Vollbild, auf dem iPhone füllt das Spiel das Fenster), „Vollbild beenden“ oder Esc beendet es. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Vierunddreißig kleine Spiele; im Menü steht nur der Punkt „Minispiele“, jedes Spiel hat aber eine eigene Seite (Link): Schach, Tic-Tac-Toe, Vier gewinnt, Reversi, Dame, Mühle, Käsekästchen, Würfelblock, Poker, Blackjack, Solitär, Wortraten, Schiffe versenken, Flaggen-Quiz, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier, Geografie, Blockfall, Wörtle, Fünf in Reihe, Sternenwächter, Flatterflug, Merkmuster, Lichter aus, Schiebepuzzle, Tippmeister, Reaktionstest. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen (Schach, Dame, Mühle, Käsekästchen, Würfelblock, Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Jedes Spiel liegt auf einer eigenen Spielfläche mit Symbol, Ton-Knopf und „Vollbild“: Vollbild nutzt den ganzen Bildschirm (im Browser echtes Vollbild, auf dem iPhone füllt das Spiel das Fenster), „Vollbild beenden“ oder Esc beendet es. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
 
 ## Tic-Tac-Toe
 Seite: /tictactoe
@@ -404,7 +404,7 @@ Menü Spielbegleiter → Minispiele → Reversi. 8×8-Brett: Setze so, dass gegn
 ## Schach
 Seite: /schach
 Stichworte: schach chess brettspiel figuren könig dame turm läufer springer bauer matt patt rochade en passant umwandlung computer zu zweit online lichess chess.com ziehen analyse partieanalyse auswertung genauigkeit patzer fehler ungenauigkeit pgn stockfish aufgabe puzzle taktik vollbild
-Menü Spielbegleiter → Minispiele → Schach. Aufgebaut wie Lichess, mit vier Reitern: „Spielen“, „Lichess“, „Analyse“ und „Aufgabe“. Alle Regeln: Rochade, en passant, Bauernumwandlung (Dame, Turm, Läufer, Springer), Schach, Schachmatt, Patt sowie Remis durch dreifache Stellungswiederholung, 50-Züge-Regel und zu wenig Material. Bedienung wie auf Lichess: Figur antippen und dann ein markiertes Feld – oder die Figur auf das Zielfeld ziehen; der letzte Zug ist grün, ein König im Schach rot. Figuren: die Lichess-2D-Figuren „cburnett“ von Colin M.L. Burnett (BSD-Lizenz). Über und unter dem Brett stehen Spielerleisten mit geschlagenen Figuren und Materialvorsprung (+N), daneben eine Zugtabelle in zwei Spalten.
+Menü Spielbegleiter → Minispiele → Schach. Aufgebaut wie Lichess, mit sechs Reitern: „Spielen“, „Lichess“, „Chess.com“, „Analyse“, „Aufgabe“ und „Konto“. Unter „Spielen“ gibt es Zeitlimits (1+0 bis 15+10, wer die Zeit überschreitet, verliert) und Premoves (während der Gegner dran ist, einen Zug vormerken; auch bei Lichess). „Chess.com“: Profil, Wertungen, laufende Fernpartien und die Tagesaufgabe – selbst gespielt wird im Chess.com-Fenster, weil Chess.com keine Spiel-Schnittstelle für andere Seiten hat. „Konto“: Zahlen, Spielzeit und Elo von Lichess und Chess.com mit Abmelden bzw. Verbindung trennen. In der „Analyse“ erklärt ein Kasten „Warum?“, weshalb ein Zug gut oder schwach ist, und der „Probier-Modus“ lässt dich im Replay selbst ziehen und vergleichen. Alle Regeln: Rochade, en passant, Bauernumwandlung (Dame, Turm, Läufer, Springer), Schach, Schachmatt, Patt sowie Remis durch dreifache Stellungswiederholung, 50-Züge-Regel und zu wenig Material. Bedienung wie auf Lichess: Figur antippen und dann ein markiertes Feld – oder die Figur auf das Zielfeld ziehen; der letzte Zug ist grün, ein König im Schach rot. Figuren: die Lichess-2D-Figuren „cburnett“ von Colin M.L. Burnett (BSD-Lizenz). Über und unter dem Brett stehen Spielerleisten mit geschlagenen Figuren und Materialvorsprung (+N), daneben eine Zugtabelle in zwei Spalten.
 „Spielen“: gegen den Computer (Leicht, Mittel, Schwer oder „Stockfish“ mit Stufe 1–8 von Anfänger bis volle Stärke; Farbe wählbar), zu zweit an einem Gerät („Drehen“) oder online über einen Nexus-Raumcode. Stockfish 17 läuft direkt im Browser (keine Verbindung nötig, beim ersten Mal werden etwa 7 MB geladen). Knöpfe: Zurück, Aufgeben (zweimal tippen), Analysieren, Neu. Alles bleibt auf der Seite, es gibt keine Links nach außen.
 „Lichess“: echte Online-Partien auf diesem Brett über die offizielle Board-Schnittstelle von Lichess. „Mit Lichess anmelden“ öffnet ein kleines Lichess-Fenster (Anmeldung dort, das Passwort sieht Nexus nie), das sich danach von selbst schließt; man bleibt auf der Seite. Die Anmeldung bleibt etwa ein Jahr in diesem Browser gespeichert und wird nicht synchronisiert, „Abmelden“ widerruft sie bei Lichess. Danach: „Gegner suchen“ (10+0, 15+10, 30+0, 30+20, mit oder ohne Wertung – Lichess erlaubt über diese Schnittstelle nur Schnellschach und langsamer) oder „Gegen Stockfish spielen“ (Stufe 1–8, 5+3, 10+5 oder 15+10). Uhren laufen mit, Remis anbieten/annehmen, Abbrechen in den ersten Zügen, Aufgeben. Während einer Lichess-Partie sind Bewertung, Analyse und Aufgabe gesperrt (Fair-Play-Regeln von Lichess); nach der Partie „Partie analysieren“.
 Chess.com: Auf Chess.com kann man nicht innerhalb von Nexus spielen – Chess.com hat keine Spiel-Schnittstelle, lässt sich nicht einbetten und erlaubt keine Anmeldung mit dem Chess.com-Passwort auf anderen Seiten. Stattdessen „Chess.com-Konto verbinden“ unter „Analyse“: einmal den Benutzernamen eingeben, er bleibt auf diesem Gerät gespeichert (nicht synchronisiert). Dann zeigt Nexus Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und die neuesten öffentlichen Partien – antippen analysiert sie sofort. „Aktualisieren“ lädt neu, „Trennen“ vergisst den Namen.
@@ -773,3 +773,58 @@ JARVIS beantwortet Wissensfragen („Was ist ein Creeper in Minecraft?“, „Wa
 
 ## Meine Spiele (Bibliothek → Spiele → Chip „Meine Spiele“)
 Eigene, selbst entwickelte Spiele mit einem Download-Link, der immer gleich bleibt. Pro Spiel: Bild, Beschreibung, „Neueste Infos“ (Tipp auf die Karte). „Herunterladen & spielen“ lädt die ZIP- oder EXE-Datei vom Link auf den PC, entpackt sie in einen eigenen Ordner und startet das Spiel; vor jedem Start prüft der PC, ob es etwas Neueres gibt („Aktualisieren & spielen“). Version und Neuigkeiten kommen aus einer optionalen Info-Datei (JSON) neben dem Spiel oder aus dem neuesten GitHub-Release, sonst vergleicht der PC nur die Datei am Link. Hinzufügen, Ändern und Entfernen geht nur direkt am PC; es sind nur https-Links erlaubt, keine Adressen im Heimnetz. Das Spiel läuft danach wie jedes andere in der Bibliothek (Spielzeit, Overlay).
+
+## Geografie
+Seite: /geografie
+Stichworte: geografie länder umrisse zeichnen weltkarte hauptstädte karte quiz erdkunde duell einwohner fläche
+Menü Spielbegleiter → Minispiele → Geografie. Fünf Modi: „Umriss“ (Land am Umriss erkennen, vier Antworten), „Zeichnen“ (den Umriss eines Landes selbst malen – bewertet wird die Form, nicht Größe oder Ort; bis zu drei Sterne), „Weltkarte“ (ein genanntes Land auf der Karte antippen, mit Zoomen und Verschieben), „Hauptstädte“ und „Duell“ (hat das Land mehr oder weniger Einwohner bzw. Fläche). Nach Region filterbar, Bestwerte bleiben auf diesem Gerät. Daten: Natural Earth (gemeinfrei) und mledoze/countries (ODbL); sehr kleine Länder fehlen bei den Umrissen. Läuft ohne PC.
+
+## Blockfall
+Seite: /blockfall
+Stichworte: blockfall tetris blöcke steine reihen fallen hold geisterstein arcade
+Menü Spielbegleiter → Minispiele → Blockfall. Tetris-Spiel: Teile drehen und lückenlos stapeln, volle Reihen verschwinden. Pfeiltasten bewegen und drehen, Z dreht zurück, Leertaste lässt fallen, C hält ein Teil zurück, P pausiert; am Handy Tasten auf dem Bildschirm. Mit Vorschau der nächsten drei Teile, Geisterstein und Startstufe. Läuft ohne PC.
+
+## Wörtle
+Seite: /woertle
+Stichworte: wörtle wortle wordle wort raten buchstaben fünf wort des tages
+Menü Spielbegleiter → Minispiele → Wörtle. Deutsches Wortraten mit fünf Buchstaben und sechs Versuchen; grün = richtiger Platz, gelb = Buchstabe woanders. „Wort des Tages“ ist für alle gleich, „Zufallswort“ für beliebig viele Runden. Ergebnis lässt sich kopieren und teilen. Wörter: enz/german-wordlist, Häufigkeit: hermitdave/FrequencyWords. Läuft ohne PC.
+
+## Fünf in Reihe
+Seite: /fuenf-in-reihe
+Stichworte: fünf in reihe gomoku 15x15 brett steine strategie computer zu zweit online
+Menü Spielbegleiter → Minispiele → Fünf in Reihe (Gomoku). 15×15-Brett: wer zuerst fünf eigene Steine in einer Reihe hat – waagerecht, senkrecht oder schräg –, gewinnt. Gegen den Computer (Leicht, Mittel, Schwer, mit Zug zurück), zu zweit an einem Gerät oder online mit Raumcode. Läuft ohne PC.
+
+## Sternenwächter
+Seite: /sternenwaechter
+Stichworte: sternenwächter invaders space shooter schießen wellen aliens arcade
+Menü Spielbegleiter → Minispiele → Sternenwächter. Weltraum-Ballerspiel in Wellen: Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen; am Handy Finger ziehen, geschossen wird automatisch. Läuft ohne PC.
+
+## Flatterflug
+Seite: /flatterflug
+Stichworte: flatterflug flappy vogel lücken hindernisse arcade
+Menü Spielbegleiter → Minispiele → Flatterflug. Tippen, klicken oder Leertaste lässt die Figur flattern; durch die Lücken fliegen, ohne anzustoßen. Bestwert bleibt auf diesem Gerät. Läuft ohne PC.
+
+## Merkmuster
+Seite: /merkmuster
+Stichworte: merkmuster simon merken lichter töne reihenfolge gedächtnis
+Menü Spielbegleiter → Minispiele → Merkmuster. Die Reihenfolge der leuchtenden Felder merken und nachtippen; jede Runde kommt ein Ton dazu. Tasten 1–4 gehen auch. Läuft ohne PC.
+
+## Lichter aus
+Seite: /lichter-aus
+Stichworte: lichter aus lights out puzzle lampen logik knobeln
+Menü Spielbegleiter → Minispiele → Lichter aus. Ein Tipp auf eine Lampe schaltet sie und ihre vier Nachbarn um; alle ausmachen, mit möglichst wenigen Zügen. „Tipp“ zeigt ein Feld einer kürzesten Lösung. Läuft ohne PC.
+
+## Schiebepuzzle
+Seite: /schiebepuzzle
+Stichworte: schiebepuzzle schieben zahlen puzzle fünfzehn 15 kacheln
+Menü Spielbegleiter → Minispiele → Schiebepuzzle. Zahlen in die richtige Reihenfolge schieben, die Lücke ist unten rechts; mehrere Steine in einer Reihe lassen sich auf einmal schieben, Pfeiltasten gehen auch. Läuft ohne PC.
+
+## Tippmeister
+Seite: /tippen
+Stichworte: tippmeister tippen schreiben tastatur wörter pro minute geschwindigkeit
+Menü Spielbegleiter → Minispiele → Tippmeister. 60 Sekunden Wörter tippen, Leertaste nach jedem Wort; gezählt werden nur richtig getippte Wörter (fünf Buchstaben = ein Wort). Zeigt Wörter pro Minute und Genauigkeit. Läuft ohne PC.
+
+## Reaktionstest
+Seite: /reaktion
+Stichworte: reaktionstest reaktion reflex schnell tippen millisekunden
+Menü Spielbegleiter → Minispiele → Reaktionstest. Sobald der Bildschirm grün wird, so schnell wie möglich tippen; fünf Versuche, der Durchschnitt zählt. Zu früh tippen zählt nicht. Läuft ohne PC.
