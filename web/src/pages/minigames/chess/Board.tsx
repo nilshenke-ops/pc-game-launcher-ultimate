@@ -22,10 +22,12 @@ interface Props {
   badge?: { sq: number; text: string; tone: "inaccuracy" | "mistake" | "blunder" | "good" } | null;
   /** The side that may queue one premove while it is the opponent's turn (cancel: right-click or tap an empty square). */
   premove?: Side; pre?: { from: number; to: number } | null; onPremove?: (m: ChMove | null) => void;
+  /** Pulsing rings on squares (what the explanation talks about). */
+  marks?: { sq: number; tone: "good" | "bad" | "info" }[];
   className?: string;
 }
 
-export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, premove, pre, onPremove, className = "" }: Props) {
+export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, premove, pre, onPremove, marks, className = "" }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const [promo, setPromo] = useState<ChMove[] | null>(null);
   const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number } | null>(null);
@@ -95,7 +97,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, pr
         const style = moved ? { "--dx": ((s.last!.from & 7) - c) * (flip ? -1 : 1), "--dy": ((s.last!.from >> 3) - r) * (flip ? -1 : 1) } as CSSProperties : undefined;
         const canPick = active && legal.some((m) => m.from === i);
         return (
-          <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${pre && (pre.from === i || pre.to === i) ? "pre" : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
+          <button key={i} type="button" className={`ch-sq ${(r + c) % 2 ? "d" : "l"} ${sel === i ? "sel" : ""} ${last ? "last" : ""} ${pre && (pre.from === i || pre.to === i) ? "pre" : ""} ${marks?.find((x) => x.sq === i) ? `mk mk-${marks.find((x) => x.sq === i)!.tone}` : ""} ${check && i === kingAt ? "check" : ""} ${tg ? (p !== "." || (s.ep === i && sel !== null && s.b[sel].toLowerCase() === "p") ? "cap" : "dot") : ""} ${canPick ? "pick" : ""}`}
             data-sq={i} onPointerDown={(e) => startDrag(e, i)} onClick={() => tap(i)} tabIndex={active ? 0 : -1}
             aria-label={`${sqName(i)}${p !== "." ? `: ${t(sideOf(p) === "w" ? "Weiß" : "Schwarz")} ${t(PIECE_NAMES[p.toLowerCase()])}` : ""}`}>
             {k % 8 === 0 && <small className="ch-rank">{8 - r}</small>}
@@ -108,7 +110,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, pr
         <svg className="ch-arrows" viewBox="0 0 8 8" aria-hidden="true">
           <defs>{(["green", "blue", "red"] as const).map((c) => <marker key={c} id={`ch-ah-${c}`} markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" className={`ch-ah ${c}`} /></marker>)}</defs>
           {arrows.map((a, k) => { const f = at(a.from), to = at(a.to), dx = to.x - f.x, dy = to.y - f.y, len = Math.hypot(dx, dy) || 1, cut = 0.38;
-            return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} />; })}
+            return <line key={k} className={`ch-arrow ${a.color ?? "green"}`} x1={f.x} y1={f.y} x2={to.x - (dx / len) * cut} y2={to.y - (dy / len) * cut} markerEnd={`url(#ch-ah-${a.color ?? "green"})`} pathLength={1} />; })}
           {badge && (() => { const p = at(badge.sq); return <g className={`ch-badge ${badge.tone}`}><circle cx={p.x + 0.36} cy={p.y - 0.36} r="0.2" /><text x={p.x + 0.36} y={p.y - 0.36}>{badge.text}</text></g>; })()}
         </svg>
       )}

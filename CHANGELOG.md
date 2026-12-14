@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.90.0 – 2026-12-14
+### Neu
+- **Partie-Analyse erklärt die Züge:** Zu jedem Zug steht jetzt in Worten, warum er gut oder schwach ist (Schlag, Drohung, Gabel, hängende Figur, Rochade, Entwicklung …) – bei Fehlern mit dem Zug, den der Gegner darauf spielt, und dem besseren Zug samt Grund. Betroffene Felder pulsieren, Pfeile zeichnen sich ein.
+- **Probier-Modus („Was wäre wenn“):** Im Replay selbst ziehen, Züge zurücknehmen, den Computer ziehen lassen oder einen Tipp holen; die Bewertung zeigt sofort, ob dein Zug besser oder schlechter ist als der in der Partie. „Bessere Variante zeigen“ spielt die Idee animiert auf dem Brett vor.
+- **Zeitlimits:** Schach gegen Computer, zu zweit und online mit Bedenkzeit von 1+0 bis 15+10; wer die Zeit überschreitet, verliert.
+- **Premoves:** Während der Gegner am Zug ist, einen Zug vormerken (rot) – er wird gespielt, sobald er erlaubt ist; auch in Lichess-Partien.
+- **Konto-Reiter:** Lichess (Partien, Siege/Remis/Niederlagen, Spielzeit, Mitglied seit, Elo je Modus, Abmelden) und Chess.com (Partien, Elo, Verbindung trennen) auf einen Blick.
+### Hinweis
+- Die Erklärungen kommen aus einer Stellungsanalyse (Material, Drohungen, Deckung) plus Stockfish; sie sind eine Lernhilfe und nennen nicht jeden strategischen Grund.
+
 ## 3.89.0 – 2026-12-14
 ### Neu
 - **Geografie:** Länder-Umrisse raten, Umrisse selbst zeichnen (Bewertung mit Sternen), Länder auf der Weltkarte finden, Hauptstädte und Höher/Tiefer-Duell – mit Regionsfilter und Bestwerten.

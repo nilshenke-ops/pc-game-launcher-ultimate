@@ -3,14 +3,15 @@
 // latest games load by themselves. Evaluation: Stockfish 17 running in this browser (WebAssembly); a game Lichess
 // has already analysed uses that analysis. If the engine cannot start, a rough analysis of our own takes over.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, ClipboardPaste, Cloud, Copy, Cpu, Link2, Loader2, RefreshCw, Search, Unlink } from "lucide-react";
+import { ArrowLeft, Bot, Check, ClipboardPaste, Cloud, Copy, Cpu, Eye, Lightbulb, Link2, Loader2, MousePointerClick, Play, RefreshCw, Search, Undo2, Unlink, X } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
 import { chCaptured, chFen, chPlay, chSan, type ChMove, type Chess, type ChScore } from "../../../lib/minigames3";
-import { chParsePgn, chPgn, chReport, chUci, chUciMove, type PgnGame } from "../../../lib/chess-pgn";
+import { chParsePgn, chPgn, chReport, chUci, chUciMove, evalCp, judge, winPct, type PgnGame } from "../../../lib/chess-pgn";
 import { chessComGames, chessComProfile, lichessGames, OnlineError, validUser, type CcProfile, type LiEval, type OnlineGame } from "../../../lib/chess-online";
 import { lichessAuth } from "../../../lib/lichess-play";
+import { explainStep, type Why } from "../../../lib/chess-explain";
 import { Stockfish, type SfScore } from "../../../lib/stockfish";
 import { Seg, useStored } from "../shared";
 import { Board, type Arrow } from "./Board";
@@ -24,6 +25,9 @@ interface Loaded { game: PgnGame; white: string; black: string; wr?: number; br?
 const SPEED: Record<string, string> = { bullet: "Bullet", blitz: "Blitz", rapid: "Schnell", classical: "Klassisch", daily: "Fernschach", correspondence: "Fernschach", ultraBullet: "UltraBullet" };
 const errText = (e: unknown) => (e instanceof OnlineError ? (e.kind === "notfound" ? t("Kein Spieler mit diesem Namen gefunden") : t(e.message)) : t("Das hat nicht geklappt – bitte nochmal versuchen."));
 const DEPTH = 14;
+const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+/** "Probier-Modus": your own moves from a position of the game. */
+interface Alt { base: number; states: Chess[]; evs: (SfScore | null)[]; demo?: boolean; hint?: boolean }
 
 /** Lichess analysis (one entry per move) → one evaluation per position. */
 function fromLichess(an: LiEval[], g: PgnGame): Ev[] {
@@ -131,6 +135,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const [evals, setEvals] = useState<(Ev | null)[]>([]);
   const [by, setBy] = useState<"lichess" | "stockfish" | "device" | null>(null);
   const [live, setLive] = useState<SfScore | null>(null);
+  const [alt, setAlt] = useState<Alt | null>(null);
+  const altRun = useRef(0);
   const sf = useRef<Stockfish | null>(null);
   const worker = useRef<Worker | null>(null);
   const job = useRef(0);
@@ -217,19 +223,52 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const done = !!report?.done;
   useEffect(() => {
     setLive(null);
-    if (!state || state.over || !done || by === "device") return;
+    if (alt || !state || state.over || !done || by === "device") return;
     const e = engine();
     let on = true;
     const tm = window.setTimeout(() => {
       e.run(chFen(state), "go depth 22 movetime 6000", undefined, (r) => { if (on && r.depth >= 8) setLive(r); }).then((r) => { if (on) setLive(r); }).catch(() => {});
     }, 250);
     return () => { on = false; window.clearTimeout(tm); e.cancel(); };
-  }, [state, done, by]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state, done, by, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const copyPgn = async () => {
     if (!g) return;
     const pgn = chPgn(g.game.san, { White: g.white, Black: g.black, Result: g.result }, g.game.start.full, g.game.start.turn);
     try { await navigator.clipboard.writeText(pgn); toast(t("PGN kopiert"), "success"); } catch { toast(t("Kopieren ging nicht"), "error"); }
+  };
+
+  // ---------- try-it mode: play your own moves from the position shown and see how good they are
+  useEffect(() => { altRun.current++; setAlt(null); }, [cur, g]);
+  const altN = alt?.states.length ?? 0, altLast = alt?.states[altN - 1];
+  useEffect(() => {
+    if (!alt || !altLast || altLast.over || alt.demo) return;
+    const idx = altN - 1; let on = true;
+    const e = engine();
+    const put = (r: SfScore) => setAlt((a) => (a && a.states.length > idx ? { ...a, evs: a.evs.map((x, k) => (k === idx ? r : x)) } : a));
+    const tm = window.setTimeout(() => { e.run(chFen(altLast), "go depth 16 movetime 1500", undefined, (r) => { if (on && r.depth >= 8) put(r); }).then((r) => { if (on) put(r); }).catch(() => {}); }, 200);
+    return () => { on = false; window.clearTimeout(tm); e.cancel(); };
+  }, [altN, !!alt, alt?.demo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startTry = (base: number, st: Chess) => { altRun.current++; setLive(null); setAlt({ base, states: [st], evs: [null] }); };
+  const tryMove = (m: ChMove, from: Chess) => {
+    altRun.current++;
+    setAlt((a) => { const next = chPlay(from, m); return a ? { ...a, states: [...a.states, next], evs: [...a.evs, null], demo: false } : { base: cur, states: [from, next], evs: [null, null] }; });
+  };
+  const altBack = () => { altRun.current++; setAlt((a) => (a && a.states.length > 1 ? { ...a, states: a.states.slice(0, -1), evs: a.evs.slice(0, -1), demo: false } : a)); };
+  /** The engine plays `plies` moves on the board, slowly, so you can watch the idea (the first can be given). */
+  const playLine = async (start: Chess, base: number, plies: number, first?: ChMove | null) => {
+    const id = ++altRun.current; setLive(null);
+    let st = start; setAlt({ base, states: [st], evs: [null], demo: true });
+    const e = engine();
+    for (let i = 0; i < plies && !st.over; i++) {
+      await sleep(i === 0 ? 400 : 1000); if (id !== altRun.current) return;
+      let m: ChMove | null = i === 0 ? first ?? null : null;
+      if (!m) { try { const r = await e.run(chFen(st), "go depth 12 movetime 700"); m = r.best ? chUciMove(st, r.best) : null; } catch { break; } }
+      if (id !== altRun.current || !m) break;
+      st = chPlay(st, m); const nst = st;
+      setAlt((a) => (a ? { ...a, states: [...a.states, nst], evs: [...a.evs, null] } : a));
+    }
+    if (id === altRun.current) setAlt((a) => (a ? { ...a, demo: false } : a));
   };
 
   // ---------- picking a game
@@ -262,14 +301,41 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const marks = report?.r.moves.map((m) => m.judgment) ?? [];
   const mv = cur > 0 ? report?.r.moves[cur - 1] : undefined;
   const ev = evals[cur] ?? null;
-  const shownEval = live && live.depth > DEPTH ? { cp: live.cp, mate: live.mate } : ev;
+  const shown = alt ? alt.states[alt.states.length - 1] : s;
+  const altEv = alt ? alt.evs[alt.evs.length - 1] : null;
+  const shownEval = alt ? (altEv ? { cp: altEv.cp, mate: altEv.mate } : null) : live && live.depth > DEPTH ? { cp: live.cp, mate: live.mate } : ev;
   const arrows: Arrow[] = [];
-  const bestHere = live?.best ?? ev?.bestUci;
-  if (bestHere && !s.over) { const m = chUciMove(s, bestHere); if (m) arrows.push({ from: m.from, to: m.to, color: "blue" }); }
+  const bestHere = alt ? (alt.hint ? altEv?.best ?? undefined : undefined) : live?.best ?? ev?.bestUci;
+  if (bestHere && !shown.over) { const m = chUciMove(shown, bestHere); if (m) arrows.push({ from: m.from, to: m.to, color: "blue" }); }
   // after a bad move: the move that was better, in green, on the position before
   const prevBest = mv?.judgment ? evals[cur - 1]?.bestUci : undefined;
   let prevArrow: ChMove | null = null;
   if (prevBest && cur > 0) prevArrow = chUciMove(game.states[cur - 1], prevBest);
+  // ---- why was the move good or bad (and, in try-it mode, how good are my moves)
+  const wp = (e: { cp?: number | null; mate?: number | null }, sd: "w" | "b") => (sd === "w" ? winPct(evalCp(e)) : 100 - winPct(evalCp(e)));
+  const mvOf = (k: number, st: Chess[]) => (k >= 0 && k < st.length ? st[k] : null);
+  const bestOf = (k: number) => { const u = evals[k]?.bestUci; const st = mvOf(k, game.states); return u && st ? chUciMove(st, u) : null; };
+  const bestMove = mv?.judgment ? bestOf(cur - 1) : null;
+  const why: Why | null = !alt && cur > 0 && mv ? explainStep({ before: game.states[cur - 1], move: game.moves[cur - 1], judgment: mv.judgment, best: bestMove, reply: mv.judgment && !s.over ? bestOf(cur) : null }) : null;
+  const altSan = alt ? alt.states.slice(1).map((st, i) => chSan(alt.states[i], st.last!)) : [];
+  let altWhy: Why | null = null, altCmp: { tone: "good" | "bad" | "info"; text: string } | null = null;
+  if (alt && alt.states.length === 2 && !alt.demo && alt.evs[1]) {
+    const base = alt.states[0], mover = base.turn, e1 = alt.evs[1]!, e0 = evals[alt.base];
+    const mineWp = wp(e1, mover), judg = e0 ? judge(wp(e0, mover), mineWp) : null;
+    const bm = (() => { const u = e0?.bestUci; return u ? chUciMove(base, u) : null; })();
+    altWhy = explainStep({ before: base, move: alt.states[1].last!, judgment: judg, best: judg ? bm : null, reply: judg && e1.best ? chUciMove(alt.states[1], e1.best) : null });
+    const gm = alt.base < max ? evals[alt.base + 1] : null;
+    if (gm) {
+      const d = mineWp - wp(gm, mover);
+      altCmp = d > 5 ? { tone: "good", text: t("Dein Zug ist besser als der in der Partie ({a} statt {b}).", { a: evalText(e1), b: evalText(gm) }) }
+        : d < -5 ? { tone: "bad", text: t("Dein Zug ist schlechter als der in der Partie ({a} statt {b}).", { a: evalText(e1), b: evalText(gm) }) }
+        : { tone: "info", text: t("Ungefähr gleich gut wie der Zug in der Partie ({a}).", { a: evalText(e1) }) };
+    } else altCmp = { tone: judg ? "bad" : "good", text: t("Bewertung nach deinem Zug: {a}", { a: evalText(e1) }) };
+  }
+  const engineMove = async () => {
+    const st = shown, id = ++altRun.current;
+    try { const r = await engine().run(chFen(st), "go depth 14 movetime 900"); if (id !== altRun.current || !r.best) return; const m = chUciMove(st, r.best); if (m) tryMove(m, st); } catch { /* engine gone */ }
+  };
   const accW = g.officialAcc?.w ?? (report?.done ? report.r.accuracy.w : undefined), accB = g.officialAcc?.b ?? (report?.done ? report.r.accuracy.b : undefined);
   const progress = by !== "lichess" && report && !report.done ? Math.round((report.upto / Math.max(1, evals.length)) * 100) : null;
   const top = flip ? "w" : "b", bottom = flip ? "b" : "w";
@@ -282,8 +348,11 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         <PlayerBar side={top} name={name(top)} rating={rating(top)} took={top === "w" ? cap.w : cap.b} lead={top === "w" ? mat : -mat} />
         <div className="chx-boardrow">
           <EvalBar e={shownEval} flip={flip} />
-          <Board s={s} flip={flip} arrows={prevArrow ? [{ from: prevArrow.from, to: prevArrow.to, color: "green" }, ...arrows] : arrows}
-            badge={mv?.judgment && s.last ? { sq: s.last.to, text: MARK[mv.judgment], tone: mv.judgment } : null} />
+          <Board s={shown} flip={flip}
+            arrows={alt ? arrows : why ? [...why.arrows, ...arrows.filter((a) => !why.arrows.some((w) => w.from === a.from && w.to === a.to))] : prevArrow ? [{ from: prevArrow.from, to: prevArrow.to, color: "green" }, ...arrows] : arrows}
+            marks={alt ? undefined : why?.marks}
+            badge={!alt && mv?.judgment && s.last ? { sq: s.last.to, text: MARK[mv.judgment], tone: mv.judgment } : null}
+            moveFor={!shown.over && !alt?.demo ? "both" : undefined} onMove={(m) => tryMove(m, shown)} />
         </div>
         <PlayerBar side={bottom} name={name(bottom)} rating={rating(bottom)} took={bottom === "w" ? cap.w : cap.b} lead={bottom === "w" ? mat : -mat} />
         <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)} />
@@ -319,6 +388,29 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           ) : <span className="muted">{t("Wird ausgewertet …")}</span>}
           <span className="chx-now-eval">{evalText(shownEval)}</span>
         </div>
+        {alt ? (
+          <div className="chx-try">
+            <h4 className="chx-why-h"><MousePointerClick size={15} /> {alt.demo ? t("Variante läuft …") : t("Probier-Modus")}</h4>
+            <div className="chx-try-line">{altSan.length ? altSan.map((m, i) => <b key={i}>{m}</b>) : <span className="muted">{t("Zieh auf dem Brett – du probierst eigene Züge aus, die Partie bleibt unverändert.")}</span>}</div>
+            {altCmp && <p className={`chx-judge ${altCmp.tone === "bad" ? "mistake" : altCmp.tone === "good" ? "ok" : ""}`}>{altCmp.text}</p>}
+            {altWhy && <ul className="chx-why-list">{altWhy.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>}
+            <div className="chx-why-btns">
+              <Button size="sm" icon={<Undo2 size={14} />} disabled={altN < 2 || !!alt.demo} onClick={altBack}>{t("Zug zurück")}</Button>
+              <Button size="sm" icon={<Bot size={14} />} disabled={!!shown.over || !!alt.demo} onClick={() => void engineMove()}>{t("Computer zieht")}</Button>
+              <Button size="sm" icon={<Eye size={14} />} onClick={() => setAlt((a) => (a ? { ...a, hint: !a.hint } : a))}>{alt.hint ? t("Tipp aus") : t("Tipp")}</Button>
+              <Button size="sm" variant="primary" icon={<X size={14} />} onClick={() => { altRun.current++; setAlt(null); }}>{t("Zurück zur Partie")}</Button>
+            </div>
+          </div>
+        ) : why && (
+          <div className="chx-why">
+            <h4 className="chx-why-h"><Lightbulb size={15} /> {mv?.judgment ? t("Warum ist das schwach?") : t("Warum ist das gut?")}</h4>
+            <ul className="chx-why-list">{why.lines.map((l, i) => <li key={i} className={l.tone}>{l.text}</li>)}</ul>
+            <div className="chx-why-btns">
+              {bestMove && <Button size="sm" icon={<Play size={14} />} onClick={() => void playLine(game.states[cur - 1], cur - 1, 4, bestMove)}>{t("Bessere Variante zeigen")}</Button>}
+              <Button size="sm" icon={<MousePointerClick size={14} />} onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}>{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</Button>
+            </div>
+          </div>
+        )}
         <div className="chx-cloud">
           <Cpu size={14} />
           {live ? <span><b>{evalText(live)}</b> · {t("Tiefe {d}").replace("{d}", String(live.depth))} · {sanLine(s, live.pv).join(" ")}</span>
@@ -326,6 +418,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         </div>
         <MoveTable san={game.san} cur={cur} onPick={setCur} marks={marks} startBlack={game.start.turn === "b"} firstNo={game.start.full} />
         <div className="chx-actions">
+          {!alt && <Button size="sm" variant="ghost" icon={<MousePointerClick size={14} />} onClick={() => startTry(cur, s)}>{t("Selbst probieren")}</Button>}
           <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copyPgn()}>{t("PGN kopieren")}</Button>
         </div>
         {by === "device" && <p className="tiny muted chx-note">{t("Stockfish ließ sich auf diesem Gerät nicht starten – das ist eine grobe Schnellanalyse.")}</p>}
