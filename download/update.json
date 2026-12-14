@@ -1,28 +1,27 @@
 {
-  "version": "3.95.0",
+  "version": "3.96.0",
   "date": "2026-12-14",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion.exe",
-  "size": 106054964,
-  "sha256": "357202a84ee09b9698dd74e08668f1595daa6dd8177b863114992ae37d764a11",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.96.0/PCGameLauncherCompanion.exe",
+  "size": 106057119,
+  "sha256": "877e414cedc5b14d4ba8361f30239fe5bc2bb07c854dd52e6bc5733314550740",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.95.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion-3.95.0-win-x64.zip",
-    "size": 100315681,
-    "sha256": "66a0a22b49df1fc8f8b00dff39ee521bc228e20e03d678554b36f26ecaf11eae"
+    "fileName": "PCGameLauncherCompanion-3.96.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.96.0/PCGameLauncherCompanion-3.96.0-win-x64.zip",
+    "size": 100317953,
+    "sha256": "be850f0823b902a0f9f7bf298219419893f094096bc9103452a924beaa48f926"
   },
-  "notes": "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm. · Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien.",
+  "notes": "Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet. · Dickere Pfeile mit kleinerer Spitze, der beste Zug in Grün.",
   "changes": {
     "neu": [
-      "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.",
-      "Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien."
+      "Schach-Analyse im Stil der großen Schachseiten: Jeder Zug bekommt eine Bewertung – Brillant (!!), Großartig (!), Bester Zug (Stern), Exzellent (Daumen), Gut, Buchzug, Ungenauigkeit (?!), Fehler (?) und Patzer (??) – mit rundem Symbol auf dem Zielfeld, eingefärbtem letzten Zug, Symbolen in der Zugliste und einer Tabelle „Zugbewertungen“ für beide Spieler. Die Symbole sind selbst gezeichnet.",
+      "Dickere Pfeile mit kleinerer Spitze, der beste Zug in Grün."
     ],
     "verbessert": [],
     "behoben": [
-      "Schach: Bei jedem Zug rutschte der Bildschirm auf dem Handy ein Stück nach unten – die Zugliste scrollt jetzt nur noch sich selbst.",
-      "App-Update: Nach einem Neuladen konnte auf dem Handy noch die alte Version erscheinen. Der Service Worker wartet länger auf die neue Seite und speichert sie auch bei langsamer Verbindung für den nächsten Start."
+      "Anmeldung: „Zu viele Versuche“ kommt nicht mehr nach wenigen Fehlversuchen (jetzt erst nach 40 in 2 Minuten, Sperre nur 2 statt 15 Minuten). Gilt, sobald der Cloud-Dienst neu bereitgestellt ist."
     ]
   },
-  "signature": "HKUrNzsjYipdkrNjci4ymuFGuDClBbYqsyOgz7XMiCyqrYFjwqKkrt4F/2lJEdsNI5MQrv+1l6/SDGJExfuELw=="
+  "signature": "4B4r6GXHUrTLb+v7yzAy0LJEKRqAmlYOFVPjqq3RpLEiakmjP7zoFYPYSZg9lX9BV0vKOqN0qIdqbsRi7a/Dgg=="
 }
