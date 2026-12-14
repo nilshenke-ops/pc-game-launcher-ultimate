@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.94.1 – 2026-12-14
+### Behoben
+- Schach-Analyse: Der Pfeil für den nächstbesten Zug erscheint jetzt auf jeder Stellung, auch solange die Partie noch analysiert wird oder die Quelle keinen besten Zug mitliefert.
+
 ## 3.94.0 – 2026-12-14
 ### Neu
 - Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten.
