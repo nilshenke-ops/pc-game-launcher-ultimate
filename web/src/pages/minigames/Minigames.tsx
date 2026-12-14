@@ -86,6 +86,7 @@ function SoundToggle() {
 
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
 type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | void };
+const isAppleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const fsElement = () => document.fullscreenElement ?? (document as FsDoc).webkitFullscreenElement ?? null;
 
 /** Fullscreen for a game: the real Fullscreen API where the browser has it, otherwise (iPhone) the stage
@@ -94,8 +95,14 @@ function useFullscreen() {
   const ref = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [fake, setFake] = useState(false);
+  const leaving = useRef(false);
   useEffect(() => {
-    const on = () => setFull(!!fsElement() && fsElement() === ref.current);
+    const on = () => {
+      const now = !!fsElement() && fsElement() === ref.current;
+      // a touch gesture ended fullscreen without the button: keep the game big (window-filling) instead
+      setFull((was) => { if (was && !now && !leaving.current && matchMedia("(pointer: coarse)").matches) setFake(true); return now; });
+      leaving.current = false;
+    };
     document.addEventListener("fullscreenchange", on); document.addEventListener("webkitfullscreenchange", on);
     return () => { document.removeEventListener("fullscreenchange", on); document.removeEventListener("webkitfullscreenchange", on); };
   }, []);
@@ -111,8 +118,11 @@ function useFullscreen() {
   const toggle = useCallback(async () => {
     const el = ref.current as FsEl | null;
     if (!el) return;
-    if (full) { await (document.exitFullscreen?.() ?? (document as FsDoc).webkitExitFullscreen?.()); return; }
+    if (full) { leaving.current = true; await (document.exitFullscreen?.() ?? (document as FsDoc).webkitExitFullscreen?.()); return; }
     if (fake) { setFake(false); return; }
+    // iPad/iPhone: the browser's own fullscreen ends on almost any swipe (scrolling a side panel is enough),
+    // so there the stage simply covers the window and stays until the button is pressed.
+    if (isAppleTouch()) { setFake(true); return; }
     try {
       if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
       else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();

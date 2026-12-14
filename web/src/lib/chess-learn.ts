@@ -2,6 +2,8 @@
 // against the rules in chess-learn.test.ts – nothing here is made up on the fly.
 import type { Puzzle } from "./chess-online";
 import type { SavedGame } from "./chess-library";
+import { chSanMove } from "./chess-pgn";
+import { chFen, chNew, chPlay, type Chess } from "./minigames3";
 
 export interface Opening { id: string; name: string; moves: string[]; idea: string; plans: string[]; mistakes: string[] }
 export const OPENINGS: Opening[] = [
@@ -76,6 +78,17 @@ export const NAMED: [string, string[]][] = [
   ["Holländisch", ["d4", "f5"]], ["Trompowsky", ["d4", "Nf6", "Bg5"]], ["Englische Eröffnung", ["c4"]], ["Reti-Eröffnung", ["Nf3", "d5", "c4"]], ["Reti-Eröffnung (Nf3)", ["Nf3"]],
   ["Bird-Eröffnung", ["f4"]], ["Larsen-Eröffnung", ["b3"]], ["Grob-Eröffnung", ["g4"]], ["Damenbauernspiel", ["d4", "d5"]], ["Indische Verteidigung", ["d4", "Nf6"]], ["Offenes Spiel", ["e4", "e5"]],
   ["Königsbauernspiel", ["e4"]], ["Damenbauer-Eröffnung", ["d4"]],
+  // 3.103.2 – more first moves and common replies, so nearly every game gets a name
+  ["Van-Geet-Eröffnung", ["Nc3"]], ["Benkö-Eröffnung", ["g3"]], ["Polnische Eröffnung", ["b4"]], ["Van’t-Kruijs-Eröffnung", ["e3"]], ["Mieses-Eröffnung", ["d3"]],
+  ["Saragossa-Eröffnung", ["c3"]], ["Anderssen-Eröffnung", ["a3"]], ["Clemenz-Eröffnung", ["h3"]], ["Amar-Eröffnung", ["Nh3"]], ["Ware-Eröffnung", ["a4"]],
+  ["Kadas-Eröffnung", ["h4"]], ["Barnes-Eröffnung", ["f3"]], ["Durkin-Eröffnung", ["Na3"]],
+  ["Sizilianische Verteidigung", ["e4", "c5"]], ["Französische Verteidigung", ["e4", "e6"]], ["Caro-Kann", ["e4", "c6"]], ["Owen-Verteidigung", ["e4", "b6"]],
+  ["Nimzowitsch-Verteidigung", ["e4", "Nc6"]], ["St.-Georg-Verteidigung", ["e4", "a6"]], ["Philidor-Verteidigung", ["e4", "e5", "Nf3", "d6"]],
+  ["Ponziani-Eröffnung", ["e4", "e5", "Nf3", "Nc6", "c3"]], ["Königsspringerspiel", ["e4", "e5", "Nf3"]], ["Geschlossenes Sizilianisch", ["e4", "c5", "Nc3"]],
+  ["Alapin-Variante", ["e4", "c5", "c3"]], ["Smith-Morra-Gambit", ["e4", "c5", "d4", "cxd4", "c3"]],
+  ["Katalanische Eröffnung", ["d4", "Nf6", "c4", "e6", "g3"]], ["Bogoljubow-Indisch", ["d4", "Nf6", "c4", "e6", "Nf3", "Bb4+"]], ["Benoni-Verteidigung", ["d4", "Nf6", "c4", "c5"]],
+  ["Budapester Gambit", ["d4", "Nf6", "c4", "e5"]], ["Londoner System", ["d4", "Nf6", "Bf4"]], ["Colle-System", ["d4", "d5", "Nf3", "Nf6", "e3"]], ["Moderne Verteidigung", ["d4", "g6"]],
+  ["Damenindisches System", ["d4", "Nf6", "Nf3"]], ["Englisch: Symmetrievariante", ["c4", "c5"]], ["Englisch: Umgekehrtes Sizilianisch", ["c4", "e5"]],
 ];
 /** The opening a game started with: our seven with full lines first, then the named list (longest match wins). */
 export function openingOf(san: string[]): string | null {
@@ -83,7 +96,32 @@ export function openingOf(san: string[]): string | null {
   const pick = (name: string, moves: string[]) => { if (moves.length <= san.length && moves.every((m, i) => san[i] === m) && (!best || moves.length > best.len)) best = { name, len: moves.length }; };
   for (const o of OPENINGS) pick(o.name, o.moves);
   for (const [name, moves] of NAMED) pick(name, moves);
-  return (best as { name: string } | null)?.name ?? null;
+  const direct = best as { name: string; len: number } | null;
+  // transpositions: a game that reaches a known opening position by another move order still gets its name
+  const t = transposed(san);
+  return (t && (!direct || t.len > direct.len) ? t.name : direct?.name) ?? null;
+}
+
+let posIndex: Map<string, { name: string; len: number }> | null = null;
+const posKey = (s: Chess) => chFen(s).split(" ").slice(0, 3).join(" ");
+function replay(san: string[], each: (s: Chess, ply: number) => void) {
+  let s = chNew();
+  for (let i = 0; i < san.length; i++) { const m = chSanMove(s, san[i]); if (!m) return; s = chPlay(s, m); each(s, i + 1); }
+}
+function transposed(san: string[]): { name: string; len: number } | null {
+  if (san.length < 3) return null;
+  if (!posIndex) {
+    posIndex = new Map();
+    const add = (name: string, moves: string[]) => {
+      if (moves.length < 3) return;
+      replay(moves, (s, ply) => { if (ply === moves.length) { const k = posKey(s), had = posIndex!.get(k); if (!had || had.len < ply) posIndex!.set(k, { name, len: ply }); } });
+    };
+    for (const o of OPENINGS) add(o.name, o.moves);
+    for (const [name, moves] of NAMED) add(name, moves);
+  }
+  let hit: { name: string; len: number } | null = null;
+  replay(san.slice(0, 20), (s) => { const h = posIndex!.get(posKey(s)); if (h) hit = h; });
+  return hit;
 }
 
 /** More openings (3.102) – every line checked in chess-learn.test.ts. */
