@@ -1569,3 +1569,15 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .chx-eg-res { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-weight: 700; }
 .chx-eg-res.ok { background: rgba(129, 182, 76, .18); color: #a3d977; }
 .chx-eg-res.bad { background: rgba(220, 60, 60, .16); color: #ff8a8a; }
+
+/* 3.102.1 – analysis like chess.com on tablets: roomier side panel, nothing squeezed */
+@media (min-width: 761px) {
+  .chx-an { grid-template-columns: auto minmax(320px, 1fr); gap: 16px; }
+  .chx-an .chx-panel { max-width: 420px; padding: 14px 14px 16px; gap: 12px; }
+  .chx-an .ch-board, .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(92px, calc((100cqw - 320px - 16px - 34px) / 8), calc((100svh - 190px) / 8))); }
+  .chx-an .chx-coach { gap: 10px; }
+  .chx-an .chx-avatar { width: 40px; height: 40px; }
+  .chx-an .chx-cbtns button { min-width: 0; }
+  .chx-an .chx-cbtns button svg { flex: none; }
+  .chx-an .chx-cbtns.two button { font-size: .84rem; padding: 6px 10px; gap: 6px; line-height: 1.15; }
+}

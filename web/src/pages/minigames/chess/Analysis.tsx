@@ -518,7 +518,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
             </div>
             <div className="chx-cbtns two">
               <button type="button" onClick={() => (mv?.judgment ? startTry(cur - 1, game.states[cur - 1]) : startTry(cur, s))}><MousePointerClick size={16} />{mv?.judgment ? t("Selbst besser machen") : t("Selbst weiterspielen")}</button>
-              <button type="button" onClick={() => jumpBad(1)}><Zap size={16} />{t("Nächster Fehler →")}</button>
+              <button type="button" onClick={() => jumpBad(1)}><Zap size={16} />{t("Nächster Fehler")}</button>
             </div>
           </>
         )}

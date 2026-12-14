@@ -9202,6 +9202,7 @@ export const en: Record<string, string> = {
   "Mehr erklären": "Explain more",
   "← Vorheriger Fehler": "← Previous mistake",
   "Nächster Fehler →": "Next mistake →",
+  "Nächster Fehler": "Next mistake",
   "Alle Bewertungen": "All ratings",
   "Automatisch abspielen": "Play automatically",
   "FEN kopiert": "FEN copied",
