@@ -1183,3 +1183,27 @@ body.mg-full-on :has(> * .mg-stage.mg-full), body.mg-full-on :has(> .mg-stage.mg
 .chx-try { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--app-c); background: rgba(var(--surface-rgb), .55); }
 .chx-try-line { display: flex; flex-wrap: wrap; gap: 4px; font-size: .85rem; } .chx-try-line b { padding: 1px 7px; border-radius: 8px; background: var(--app-soft); }
 @media (prefers-reduced-motion: reduce) { .ch-sq.mk::after, .ch-arrow, .chx-why { animation: none; } }
+
+/* Schach auf dem Handy: Brett zuerst, kompakte Einstellungen, nichts wird abgeschnitten */
+.chx { -webkit-tap-highlight-color: transparent; }
+.chx .ch-board { overscroll-behavior: contain; }
+@media (max-width: 760px) {
+  .chx-game { grid-template-areas: "board" "panel" "setup"; row-gap: 10px; }
+  .chx-setup .mg-controls .app-seg { flex-wrap: wrap; overflow-x: visible; }
+  .chx-setup .mg-controls .app-seg { display: flex; width: 100%; }
+  .chx-setup .mg-controls .app-seg button { flex: 1 1 0; justify-content: center; padding: 9px 6px; min-height: 40px; font-size: .88rem; }
+  .chx-tabs { overflow: visible; gap: 2px; }
+  .chx-tabs button { padding: 10px 5px; font-size: .74rem; min-height: 42px; min-width: 0; letter-spacing: -.01em; }
+  .chx-tabs button svg { display: none; }
+  .chx-actions button, .chx-row-btns button, .chx-panel .btn, .chx-panel button { min-height: 42px; }
+  .chx-moves { max-height: 120px; }
+  .chx-boardcol { gap: 6px; }
+  .chx .ch-board { padding: 6px; border-radius: 14px; }
+  .chx { --chx-cc: max(32px, calc((100vw - 56px) / 8)); }
+  .chx-an .ch-board { --cc: calc((100vw - 74px) / 8); }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .chx { --chx-cc: max(30px, calc((100svh - 130px) / 8)); }
+  .chx-game, .chx-an, .chx-live, .chx-puz { grid-template-columns: auto minmax(0, 1fr); }
+  .chx-game { grid-template-areas: "board panel" "board setup"; }
+}
