@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.103.1 – 2026-12-14
+
+### Behoben
+- Wortraten: Auf dem iPad im Hochformat lag die Buchstaben-Tastatur über dem Ballonbild und lief rechts aus dem Bildschirm; auch lange Wörter passen jetzt in die Zeile.
+- Lichter aus: Das 5×5-Feld war auf dem Handy breiter als der Bildschirm.
+- Einstellungen: Warnung „controlled input to be uncontrolled“, wenn der PC keinen Namen oder Port meldet.
+
 ## 3.103.0 – 2026-12-14
 
 ### Neu

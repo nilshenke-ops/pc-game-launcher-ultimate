@@ -1610,3 +1610,10 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
   .chx-an .ch-board, .mg-full .chx-an .ch-board, .mg-stage:fullscreen .chx-an .ch-board { --cc: max(36px, min(92px, calc((100cqw - 380px - 14px - 34px) / 8), calc((100svh - 370px) / 8))); }
   .chx-an .chx-cbtns.two button { font-size: .9rem; }
 }
+
+/* 3.103.1 – word guess: keys sized by the column they sit in (not the window), so they never overlap the picture */
+.wr-right { container-type: inline-size; width: 100%; }
+.wr-keys button { width: clamp(22px, calc((100cqw - 50px) / 11), 48px); }
+.wr-right .wr-word { width: 100%; }
+.wr-right .wr-chunk { gap: clamp(2px, 1cqw, 7px); }
+.wr-right .wr-tile, .wr-right .wr-dash { width: clamp(16px, calc((100cqw - 14 * 7px) / 15), 44px); font-size: clamp(.9rem, 5cqw, 1.8rem); }
