@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.104.1 – 2026-12-14
+
+### Neu
+- Schach → Konto: neues Design mit Profilkopf (beste Wertung, Partien, Siegquote als Ring), Sieg/Remis/Niederlage-Balken, Wertungskacheln mit Symbolen und Fortschritt zur Bestwertung, Brett-Farben als Mini-Bretter.
+- Schach → Spielen: direkter Zugang zu „Schach zu viert“.
+
+### Behoben
+- Konten, die nur am PC lagen, ziehen jetzt automatisch in die Cloud, sobald man sich einmal mit verbundenem PC anmeldet (oder das Gerät das Passwort kennt) – danach geht die Anmeldung überall ohne PC. Die Fehlermeldung sagt das jetzt klar.
+
 ## 3.104.0 – 2026-12-14
 
 ### Neu

@@ -4,7 +4,7 @@ import { Component, Suspense, useEffect, useSyncExternalStore, type ReactNode } 
 import { getRoom, subscribeRoom } from "./lib/room";
 import { defaultPrefs } from "./lib/prefs-core";
 import { getPrefs, replacePrefs } from "./lib/prefs";
-import { startDesignAutoSave } from "./lib/design-account";
+import { autoMoveToCloud, startDesignAutoSave } from "./lib/design-account";
 import { startAccountAutoApply } from "./lib/account-auto";
 import { FriendInvites } from "./components/friends-live";
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -127,6 +127,8 @@ function Gate() {
 
   // Also when the login already happened before this view existed (fast connection, texts still loading).
   useEffect(() => startDesignAutoSave(), []);
+  // a PC-only account moves into the cloud by itself, so it signs in on every device without the PC
+  useEffect(() => { const id = window.setTimeout(() => void autoMoveToCloud(), 4000); return () => window.clearTimeout(id); }, []);
   // The island's eyes live through short moments (one timer) instead of endless animations (3.61).
   useEffect(() => { let off: (() => void) | undefined; void import("./lib/eye-life").then((m) => { off = m.startEyeLife(); }); return () => off?.(); }, []);
   // JARVIS knows which page the person is on ("warum geht das nicht?" in the audio center is about audio).
