@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.125.1 – 2026-12-15
+
+### Verbessert
+- Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen.
+
 ## 3.125.0 – 2026-12-15
 
 ### Neu
