@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.129.0 – 2026-12-15
+
+### Neu
+- JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen.
+- Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert.
+
 ## 3.128.0 – 2026-12-15
 
 ### Neu
