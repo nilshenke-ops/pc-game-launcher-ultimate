@@ -71,6 +71,18 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
         if (a) { if (add(a) && jarvisEnabled()) hooks.speak(a.text); return; }
       }
     }
+    // Orders that wait for the PC: "Auftrag: immer wenn ich den PC verbinde, starte Steam" – or a plain command while the PC is away. Kept on this device.
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
+      const qo = await import("./queued-orders");
+      const oi = qo.orderIntent(question) ?? (!env.online && qo.offlineCommand(question) ? { text: question.trim().replace(/[.!]+$/, ""), every: false } : null);
+      if (oi) {
+        const o = qo.addOrder(oi);
+        const text = o.every ? t("Vorgemerkt: „{x}“ – bei jeder Verbindung mit dem PC. Löschen kannst du es im Tab „Aufträge“.", { x: o.text }) : t("Der PC ist gerade nicht erreichbar – „{x}“ ist vorgemerkt und läuft, sobald er da ist. Löschen kannst du es im Tab „Aufträge“.", { x: o.text });
+        if (env.online) void qo.runOrders();
+        if (add({ text, actions: [], sources: [t("Auf diesem Gerät vorgemerkt")], suggestions: [], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
+        return;
+      }
+    }
     // Stockfish: a pasted position (FEN) or game (PGN), or a question about the engine – answered on this device, with or without the PC.
     if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
       const sfm = await import("./jarvis-chess");

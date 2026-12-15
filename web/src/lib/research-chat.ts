@@ -125,7 +125,7 @@ export async function research(question: string, opts: { pc: Pc | null; webSearc
   const cites = found.all.slice(0, 5).map((x, i) => ({ n: i + 1, title: x.title, url: safeUrl(x.url), provider: x.source.split(" – ")[0], cited: x === best }));
   const text = best
     ? `${best.text}${best.lang === "en" ? "\n(Quelle auf Englisch – wörtlich übernommen.)" : ""} [1]\n\nOhne PC habe ich nur offene Wikis durchsucht – keine Websuche, keine Nachrichtenseiten.`
-    : `Ohne PC habe ich nur offene Wikis durchsucht (${found.tried.join(", ")}) und nichts Passendes gefunden – ich erfinde keine Antwort. Für eine echte Websuche den PC verbinden.`;
+    : (await import("./no-answer")).noAnswerText(question, true);
   const { freeAiConsent: consentNow } = await import("./free-ai");
   if (!best && consentNow() === "ask") { const { freeAiOffer } = await import("./free-ai-chat"); const o = freeAiOffer(question, text); return { ...o, cites: [], research: { searched: found.tried.length > 0, provider: "offene Wikis (im Browser)", errors: found.errors } }; }
   return { text, actions: [], sources: best ? [best.source.split(" – ")[0]] : [], suggestions: [], mode: "device", cites: best ? [cites.find((c) => c.cited)!, ...cites.filter((c) => !c.cited)].map((c, i) => ({ ...c, n: i + 1 })) : [], research: { searched: found.tried.length > 0, provider: "offene Wikis (im Browser)", errors: found.errors } };

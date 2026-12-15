@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.125.0 – 2026-12-15
+
+### Neu
+- **Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal.
+- Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist.
+
+### Verbessert
+- Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung.
+
 ## 3.124.0 – 2026-12-15
 
 ### Neu
