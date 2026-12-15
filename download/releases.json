@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.129.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion.exe",
+    "size": 106660910,
+    "sha256": "1c275b12d727df6c22020dd5d389344dd029d017ccd83cd138e455fc6d34be9d",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.129.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion-3.129.0-win-x64.zip",
+      "size": 100921849,
+      "sha256": "cc2c2f768c21d56ee76e0daa44b1693a89ea8f714669fcd2c69c5bdb75bcb2e2"
+    },
+    "notes": "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen. · Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert.",
+    "changes": {
+      "neu": [
+        "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen.",
+        "Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "+P4u3POIlc2m4wsHZz4UCtceAfipKYndTOzrxVO9dbPCQU8ugj7ZUr5TX5Rpt6Ymy8v2vzWjsd1HfXfXWJ1G4w=="
+  },
+  {
     "version": "3.128.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1272,33 +1297,5 @@
       ]
     },
     "signature": "b7nbm3VIIFtiv1/3Xx4EWO0VOmfBfx7+VHDfgYL18z/pYI0BvHVVaYZSNAj00Ln+O0xM54ZdIQk9hnIJteh9yQ=="
-  },
-  {
-    "version": "3.94.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.0/PCGameLauncherCompanion.exe",
-    "size": 106054302,
-    "sha256": "ea8f592d751b1148a292a0ce872eaa6ebac3f8fdd73454c3e1a5a1787fd0f602",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.94.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.0/PCGameLauncherCompanion-3.94.0-win-x64.zip",
-      "size": 100315145,
-      "sha256": "dd89b66cad12b1270749b933da9b959e931398c186bbb573ef5167c5656a7dfb"
-    },
-    "notes": "Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten. · Schach auf dem Handy: Figuren lassen sich zuverlässig auch durch Antippen (Quelle und Ziel) bewegen – das Brett gibt Berührungen nicht mehr an die Seiten-Scrollgeste ab. · Partieanalyse auf dem Handy: Bewertungsleiste waagerecht über dem Brett, Brett volle Breite und beim Lesen der Erklärungen oben festgehalten.",
-    "changes": {
-      "neu": [
-        "Schach: Ergebnis-Karte über dem Brett am Partieende – auch auf dem Handy und bei Freundespartien sichtbar, mit Konfetti beim Sieg. Dazu ein „Revanche“-Button wie bei Chess.com: gegen den Computer und zu zweit sofort mit getauschten Farben, online fragt er den Gegner und tauscht die Farben auf beiden Geräten."
-      ],
-      "verbessert": [
-        "Schach auf dem Handy: Figuren lassen sich zuverlässig auch durch Antippen (Quelle und Ziel) bewegen – das Brett gibt Berührungen nicht mehr an die Seiten-Scrollgeste ab.",
-        "Partieanalyse auf dem Handy: Bewertungsleiste waagerecht über dem Brett, Brett volle Breite und beim Lesen der Erklärungen oben festgehalten.",
-        "Konfetti erscheint auch im Vollbild."
-      ],
-      "behoben": []
-    },
-    "signature": "4+S1eAnbTkJJ+rTpL7bM5kmeb1K5VAAQ3rDnLdf8D/t06RJlmHrDGYEnnHOk80DVSTkkIzk2hu3WC+O40zjVXg=="
   }
 ]
