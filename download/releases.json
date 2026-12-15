@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.113.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion.exe",
+    "size": 106504075,
+    "sha256": "96f29a707646cd2d0e6ba828c05259cb8c2e8cc0d0875b42e6e6811634e42fec",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.113.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion-3.113.0-win-x64.zip",
+      "size": 100764820,
+      "sha256": "f18b420381cd128e6349102bfb097fecec35ccc5f8c9b7b47c97f65221e1cdbd"
+    },
+    "notes": "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät. · **Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations. · Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort.",
+    "changes": {
+      "neu": [
+        "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät.",
+        "**Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations."
+      ],
+      "verbessert": [
+        "Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort."
+      ],
+      "behoben": []
+    },
+    "signature": "aRgUVKKylXomlmxQCddNPlNF5ipvXmt9gVhBYdk3O6/YGVmI0QZjh8deKwnNaqgB2s0CPynkur+glKjOBGI3vw=="
+  },
+  {
     "version": "3.112.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1297,31 +1324,5 @@
       "behoben": []
     },
     "signature": "N+RTTi5ddbZV6WDqBhkIPZ5B1OK00mmd71Iam40dJCBAm0hT55qQTMU8WP+ZvFJ/7yW8xl9q9kswzFi1uzTBqA=="
-  },
-  {
-    "version": "3.74.0",
-    "date": "2026-12-08",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.74.0/PCGameLauncherCompanion.exe",
-    "size": 95694225,
-    "sha256": "f88070e30353cd321a48f017d964d450522c9623949d2a31b5bd0b0d3589e645",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.74.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.74.0/PCGameLauncherCompanion-3.74.0-win-x64.zip",
-      "size": 89966399,
-      "sha256": "b0442f644b0fe60f970399bdb55e66da117b9c78efdbe6df37078a5b2444ac0f"
-    },
-    "notes": "**Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen. · **Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden. · **Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung).",
-    "changes": {
-      "neu": [
-        "**Spotify, YouTube und Twitch direkt in der Seite** (Werkzeuge → Medien): Link einer Spotify-Playlist, eines Albums, Titels oder Podcasts, eines YouTube-Videos oder einer Playlist bzw. ein Twitch-Kanal (mit Chat) einfügen und hier abspielen – ohne die App zu öffnen. Gemerkte Einträge bleiben auf dem Gerät. Die Player sind die offiziellen Einbettungen der Dienste; erst wenn du etwas auswählst, wird etwas von dort geladen.",
-        "**Neue Seite „Werkzeuge“** (Menü Mehr → Dashboard): kleine Helfer, die ohne PC im Browser laufen und nur auf dem Gerät gespeichert werden.",
-        "**Neue 3D-Grafiken:** Für die Seite wurden mit Blender zwei Bilder gerendert (Banner der Werkzeuge-Seite und ein Titelbild für spätere Verwendung)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "XRRzfn4DYHX3XxROxUeyNbb/9ZUt5KqbMKmDkSosHbR5O8izidd6BBilCBet9rSNYuucYe+fO7gTVFF7f7JLbg=="
   }
 ]

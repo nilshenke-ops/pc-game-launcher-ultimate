@@ -1,28 +1,27 @@
 {
-  "version": "3.112.0",
+  "version": "3.113.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.112.0/PCGameLauncherCompanion.exe",
-  "size": 106498823,
-  "sha256": "7cff733f78c4e9dfbd3a557bd41398764918557753b0d93a79b1c1c0ff894711",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion.exe",
+  "size": 106504075,
+  "sha256": "96f29a707646cd2d0e6ba828c05259cb8c2e8cc0d0875b42e6e6811634e42fec",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.112.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.112.0/PCGameLauncherCompanion-3.112.0-win-x64.zip",
-    "size": 100759632,
-    "sha256": "201dfba83fdbab4f656d2bdc289ea81fef9ebdeae9ebeeca8a064db02b2608fe"
+    "fileName": "PCGameLauncherCompanion-3.113.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion-3.113.0-win-x64.zip",
+    "size": 100764820,
+    "sha256": "f18b420381cd128e6349102bfb097fecec35ccc5f8c9b7b47c97f65221e1cdbd"
   },
-  "notes": "Preisvergleich für Spiele: „Preisvergleich für Elden Ring“ oder „Wo kaufe ich Hades 2 günstig?“ zeigt die günstigsten Preise bei offiziellen Shops (Steam, GOG, Humble, Fanatical, Green Man Gaming u. a.) mit Bestpreis und Direktlink. Für Eneba, Instant Gaming, Gamivo, Kinguin, Allkeyshop, Xbox und Epic öffnen Knöpfe die Suche; deren Preise lassen sich ohne offene Schnittstelle nicht auslesen, das sagt JARVIS ehrlich. · „Welche Spiele sind gerade kostenlos?“ nennt aktuelle Gratis-Aktionen (Epic, Steam, GOG) mit Ablaufdatum. · Bei Fragen zu Spielen (Speicherorte, Fehler, Einstellungen) zieht JARVIS zusätzlich PCGamingWiki heran.",
+  "notes": "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät. · **Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations. · Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort.",
   "changes": {
     "neu": [
-      "Preisvergleich für Spiele: „Preisvergleich für Elden Ring“ oder „Wo kaufe ich Hades 2 günstig?“ zeigt die günstigsten Preise bei offiziellen Shops (Steam, GOG, Humble, Fanatical, Green Man Gaming u. a.) mit Bestpreis und Direktlink. Für Eneba, Instant Gaming, Gamivo, Kinguin, Allkeyshop, Xbox und Epic öffnen Knöpfe die Suche; deren Preise lassen sich ohne offene Schnittstelle nicht auslesen, das sagt JARVIS ehrlich.",
-      "„Welche Spiele sind gerade kostenlos?“ nennt aktuelle Gratis-Aktionen (Epic, Steam, GOG) mit Ablaufdatum.",
-      "Bei Fragen zu Spielen (Speicherorte, Fehler, Einstellungen) zieht JARVIS zusätzlich PCGamingWiki heran."
+      "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät.",
+      "**Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations."
     ],
     "verbessert": [
-      "Preislisten werden zehn Minuten zwischengespeichert, Wiederholungen antworten sofort."
+      "Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort."
     ],
     "behoben": []
   },
-  "signature": "JBQJ3+rI1Puuub9zpLir79mFwZw3aAqvejSQlm0q2Dw9vlds0N8UPbiOZ8P1G1pkS49kfzdrLz+KDvUeYp+DdQ=="
+  "signature": "aRgUVKKylXomlmxQCddNPlNF5ipvXmt9gVhBYdk3O6/YGVmI0QZjh8deKwnNaqgB2s0CPynkur+glKjOBGI3vw=="
 }
