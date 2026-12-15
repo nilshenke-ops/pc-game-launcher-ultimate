@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.111.0 – 2026-12-15
+
+### Neu
+- JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“).
+
 ## 3.110.0 – 2026-12-15
 
 ### Neu
