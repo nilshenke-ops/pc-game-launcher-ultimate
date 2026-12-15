@@ -62,6 +62,15 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       }
     }
   }
+    // Lock-screen notifications: "Erinner mich jeden Morgen um 8 ans Wetter", "Pin mir den Spielstand von Bayern" – on this device and the cloud, no PC needed.
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
+      const { parseReminder } = await import("./reminders-parse");
+      if (parseReminder(question)) {
+        const { reminderAnswer } = await import("./reminders");
+        const a = await reminderAnswer(question).catch(() => null);
+        if (a) { if (add(a) && jarvisEnabled()) hooks.speak(a.text); return; }
+      }
+    }
     // Stockfish: a pasted position (FEN) or game (PGN), or a question about the engine – answered on this device, with or without the PC.
     if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
       const sfm = await import("./jarvis-chess");

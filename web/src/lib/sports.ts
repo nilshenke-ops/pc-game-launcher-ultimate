@@ -93,6 +93,11 @@ async function allTeams(f: Fetcher, now: Date, signal?: AbortSignal): Promise<Te
   return teams;
 }
 
+/** The team a text names (e.g. "FC Bayern München"), for notification rules. Null if none or OpenLigaDB cannot be reached. */
+export async function findTeam(text: string, f: Fetcher = fetch): Promise<Team | null> {
+  try { return teamsInQuestion(text, await allTeams(f, new Date()))[0] ?? null; } catch { return null; }
+}
+
 /** Words that make a question about a team a question about its matches. */
 export const looksSporty = (q: string) => /\b(spiel\w*|gespielt|ergebnis\w*|gestern|heute|ausgegangen|gewonnen|verloren|unentschieden|tabelle|spieltag|punkte|tore?|torsch[üu]tze|aufstellung|gegner|gegen|stand|steht|l[äa]uft|live|n[äa]chste\w*|letzte\w*|zuletzt|wann)\b/i.test(q);
 

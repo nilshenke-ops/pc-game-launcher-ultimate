@@ -79,6 +79,8 @@ self.addEventListener("push", (e) => {
   const link = typeof m.link === "string" && m.link.startsWith("/") && !m.link.startsWith("//") ? m.link : "/notifications";
   e.waitUntil(self.registration.showNotification(String(m.title).slice(0, 120), {
     body: String(m.body ?? "").slice(0, 300), tag: m.tag ? String(m.tag).slice(0, 80) : undefined,
+    // "Pinned" live scores: one notification per match that stays until swiped away and is replaced (with a sound) at every goal.
+    renotify: !!(m.tag && m.renotify), requireInteraction: m.pin === true,
     icon: "./icons/icon-192.png", badge: "./icons/favicon-64.png", data: { link },
   }));
 });

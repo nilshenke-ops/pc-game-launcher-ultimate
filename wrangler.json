@@ -42,5 +42,10 @@
         "GameRoom"
       ]
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
 }

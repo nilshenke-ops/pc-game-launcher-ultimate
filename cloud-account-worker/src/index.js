@@ -16,6 +16,7 @@
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
+import { runScheduled } from "./push.js";
 
 // The cloud link (PC ↔ devices of one account) lives in a Durable Object – see link.js.
 export { PcLink };
@@ -52,6 +53,10 @@ export default {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
+  },
+  // Cron trigger (every minute): lock-screen notifications that are due – weather, reminders, live football (see push.js).
+  async scheduled(_event, env, ctx) {
+    if (env.DB) ctx.waitUntil(runScheduled(env).catch(() => 0));
   },
 };
 
