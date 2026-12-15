@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.110.0 – 2026-12-15
+
+### Neu
+- JARVIS schaut bei jeder allgemeinen Frage ohne PC zuerst in Wikipedia (Deutsch und Englisch) und DuckDuckGo nach und antwortet anhand dieser Textauszüge mit genannten Quellen, statt nur aus dem Gedächtnis der KI. Das macht Antworten zu Fakten, Personen, Orten und Technik deutlich verlässlicher.
+
 ## 3.109.0 – 2026-12-15
 
 ### Neu
