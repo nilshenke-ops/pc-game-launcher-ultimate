@@ -62,6 +62,15 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       }
     }
   }
+    // Stockfish: a pasted position (FEN) or game (PGN), or a question about the engine – answered on this device, with or without the PC.
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
+      const sfm = await import("./jarvis-chess");
+      if (sfm.findFen(question) || sfm.findPgn(question) || sfm.mentionsStockfish(question)) {
+        hooks.setLive?.(t("Stockfish rechnet …"));
+        const a = await sfm.stockfishAnswer(question, (d, n) => hooks.setLive?.(t("Stockfish prüft Stellung {d} von {n} …", { d, n }))).catch(() => null);
+        if (a) { if (add(a) && jarvisEnabled()) hooks.speak(a.text); return; }
+      }
+    }
     // Live questions without any key (also without the PC): "Spiel für 10 € auf Steam" from the website's Steam price list,
     // "neuestes Video von …" from the open Invidious API. Anything else goes on as before.
     if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {

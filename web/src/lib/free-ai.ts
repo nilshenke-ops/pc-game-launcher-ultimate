@@ -63,22 +63,24 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", () => { clearTimeout(t); reject(new FreeAiError("Abgebrochen.")); }, { once: true });
 });
 
-export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void } = {}): Promise<{ text: string; model: string }> {
+export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
   if (freeAiConsent() !== "yes") throw new FreeAiError("Die freie KI ohne PC ist auf diesem Gerät nicht erlaubt.");
   if (pausedUntil > (opts.now ?? Date.now())) throw new FreeAiError("Der kostenlose Dienst ohne Konto ist gerade aufgebraucht – ich frage ihn eine Weile nicht mehr. Bitte später noch einmal oder den PC verbinden.");
   if (freeAiBudget(opts.now) <= 0) throw new FreeAiError(`Du hast in der letzten Stunde schon ${FREE_AI_PER_HOUR} Fragen an die freie KI gestellt – bitte später noch einmal oder den PC verbinden.`);
   stamps.push(opts.now ?? Date.now());
-  const messages = buildMessages(question, opts.history);
+  const messages: { role: string; content: unknown }[] = buildMessages(question, opts.history);
+  const seeing = !!opts.images?.length;
+  if (seeing) { const last = messages[messages.length - 1]; messages[messages.length - 1] = { role: last.role, content: [{ type: "text", text: question }, ...opts.images!.map((url) => ({ type: "image_url", image_url: { url } }))] }; }
   let effort = true, waited = false;
   for (let attempt = 0; attempt < 4; attempt++) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 25_000);
+    const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? (seeing ? 60_000 : 25_000));
     opts.signal?.addEventListener("abort", () => ctl.abort(), { once: true });
     let res: Response;
     try {
       // "openai-fast" with little thinking: short factual answers arrive in a few seconds.
       res = await (opts.fetcher ?? fetch)(FREE_AI_URL, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: "openai-fast", messages, max_tokens: 400, ...(effort ? { reasoning_effort: "low" } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+        body: JSON.stringify({ model: seeing ? "openai" : "openai-fast", messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
     } catch (e) {
       if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
       throw new FreeAiError(ctl.signal.aborted ? "Die freie KI hat zu lange gebraucht – bitte noch einmal versuchen." : "Die freie KI ist gerade nicht erreichbar (Internet?).");

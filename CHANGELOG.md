@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.113.0 – 2026-12-15
+
+### Neu
+- **Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät.
+- **Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations.
+
+### Verbessert
+- Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort.
+
 ## 3.112.0 – 2026-12-15
 
 ### Neu

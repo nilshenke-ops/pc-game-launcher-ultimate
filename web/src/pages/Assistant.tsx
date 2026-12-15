@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Bot, Copy, Globe, Mic, MicOff, Plus, RefreshCw, Send, Settings2, Sparkles, Square, StepForward, Undo2, User } from "lucide-react";
+import { Bot, Copy, Globe, Paperclip, X, Mic, MicOff, Plus, RefreshCw, Send, Settings2, Sparkles, Square, StepForward, Undo2, User } from "lucide-react";
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast, useCan, useConn, useRpc } from "../lib/hooks";
@@ -164,6 +164,9 @@ export default function Assistant() {
   const [chat, setChat] = useState<ChatState>(readChat);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [media, setMedia] = useState<import("../lib/jarvis-vision").Media | null>(null);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const fileIn = useRef<HTMLInputElement>(null);
   const [settings, setSettings] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const [params, setParams] = useSearchParams();
@@ -194,6 +197,38 @@ export default function Assistant() {
     // Only follow a conversation that exists. With an empty chat this scrolled the whole page down to the examples when the page opened (136 px on a PC, over 700 px on a phone), so the heading and the tabs disappeared above the screen.
     if (chat.turns.length > 0) end.current?.scrollIntoView({ block: "end" });
   }, [chat]);
+
+  const pickMedia = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setMediaBusy(true);
+    try { const { prepareMedia } = await import("../lib/jarvis-vision"); setMedia(await prepareMedia([...files])); }
+    catch (e) { toast(e instanceof Error ? t(e.message) : t("Die Datei ließ sich nicht lesen."), "error"); }
+    finally { setMediaBusy(false); if (fileIn.current) fileIn.current.value = ""; }
+  };
+
+  /** A question about the attached picture/video: goes straight to the vision AI (needs the yes for the free service). */
+  const askMedia = async (question: string) => {
+    const m = media; if (!m || busy) return;
+    const fa = await import("../lib/free-ai");
+    if (fa.freeAiConsent() !== "yes") {
+      const ok = await confirmDialog(t("Bild an freie KI schicken?"), t("Zum Ansehen schicke ich das Bild (bzw. Einzelbilder aus dem Video) an den freien Dienst Pollinations – ohne Konto, aber außerhalb dieses Geräts. Das passiert nur mit deinem Ja."), { ok: t("Ja, schicken") });
+      if (!ok) return;
+      fa.setFreeAiConsent("yes");
+    }
+    const shown = (question.trim() || t("Was siehst du?")) + "\n📎 " + m.name;
+    setText(""); setBusy(true);
+    const requestId = "r" + Math.random().toString(36).slice(2, 12); running.current = requestId; setPhase(null); setLive(t("Ich schaue es mir an …"));
+    setChat((c) => ({ ...c, turns: [...c.turns, { role: "user", text: shown }] }));
+    try {
+      const { askAboutMedia } = await import("../lib/jarvis-vision");
+      const hist = chat.turns.filter((x) => x.role === "user" || x.reply).slice(-6).map((x) => ({ role: x.role === "user" ? ("user" as const) : ("bot" as const), text: x.role === "user" ? (x.text ?? "") : (x.reply?.text ?? "") }));
+      const reply = await askAboutMedia(question, m, hist as never, (sec) => setLive(t("Die freie KI ist ausgelastet – neuer Versuch in {s} s …", { s: sec })));
+      if (running.current !== requestId) return;
+      setChat((c) => ({ ...c, turns: [...c.turns, { role: "bot", reply }] }));
+    } catch (e) {
+      if (running.current === requestId) setChat((c) => ({ ...c, turns: [...c.turns, { role: "bot", reply: { text: friendlyError(e), actions: [], sources: [], suggestions: [], mode: "local" } }] }));
+    } finally { if (running.current === requestId) { running.current = null; setBusy(false); setLive(""); } }
+  };
 
   const ask = async (q: string, extra: { bingoWeb?: boolean; lookup?: boolean; ai?: boolean; sources?: boolean; shown?: string; research?: boolean } = {}) => {
     const question = q.trim();
@@ -332,10 +367,19 @@ export default function Assistant() {
           )}
           <button type="button" className={`chip ${web ? "on" : ""}`} aria-pressed={web} title={s?.webSearch ? t("Claude-Websuche am PC (kostet pro Suche)") : online ? t("Offene Wikis + offizielle Patchnotes, zusammengefasst von der KI am PC") : t("Ohne PC: nur offene Wikis")} onClick={() => { setWeb(!web); setWebSwitch(!web); }}><Globe size={14} aria-hidden /> {t("Im Internet suchen")}</button>
         </div>
-        <form className="as-input" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
+        {(media || mediaBusy) && (
+          <div className="row" style={{ gap: 8, alignItems: "center", padding: "4px 0", flexWrap: "wrap" }}>
+            {media ? <img src={media.thumb} alt="" width={40} height={40} style={{ borderRadius: 6, objectFit: "cover" }} /> : null}
+            <span className="muted" style={{ fontSize: 13 }}>{mediaBusy ? t("Wird vorbereitet …") : `${media!.kind === "video" ? t("Video") : t("Bild")}: ${media!.name} – ${t("stell jetzt deine Frage dazu")}`}</span>
+            {media && <Button variant="ghost" icon={<X size={16} />} aria-label={t("Anhang entfernen")} onClick={() => setMedia(null)} />}
+          </div>
+        )}
+        <form className="as-input" onSubmit={(e) => { e.preventDefault(); void (media ? askMedia(text) : ask(text)); }}>
+          <input ref={fileIn} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => void pickMedia(e.target.files)} />
+          <Button variant="ghost" icon={<Paperclip size={18} />} aria-label={t("Bild oder Video anhängen")} title={t("Bild oder Video anhängen – JARVIS sieht es sich an und beantwortet Fragen dazu")} disabled={mediaBusy || busy} onClick={() => fileIn.current?.click()} />
           <input className="input" value={voice.listening ? voice.interim : text} readOnly={voice.listening} maxLength={2000} placeholder={voice.listening ? t("Ich höre zu …") : jv.enabled ? t("Dein Auftrag an JARVIS, z. B. „Starte Minecraft und aktiviere mein Minecraft-Profil“") : t("Frag etwas oder gib einen Befehl, z. B. „Starte Rocket League“")} aria-label={t("Nachricht an den Assistenten")} onChange={(e) => setText(e.target.value)} />
           {voice.supported && <Button variant="ghost" icon={listening ? <MicOff size={18} /> : <Mic size={18} />} aria-label={listening ? t("Zuhören beenden") : t("Spracheingabe")} aria-pressed={listening} onClick={toggleMic} />}
-          <Button type="submit" variant="primary" icon={<Send size={16} />} disabled={!text.trim() || (busy && !QUICK_COMMAND.test(text.trim()))} aria-label={t("Senden")} />
+          <Button type="submit" variant="primary" icon={<Send size={16} />} disabled={(!text.trim() && !media) || (busy && !QUICK_COMMAND.test(text.trim()))} aria-label={t("Senden")} />
         </form>
       </Card>
       </>)}
