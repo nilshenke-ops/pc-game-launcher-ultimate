@@ -4,7 +4,7 @@ const store = new Map<string, string>();
 const ls = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 vi.stubGlobal("localStorage", ls);
 vi.stubGlobal("window", { localStorage: ls });
-import { asksChessRating, calc, calcAnswer, chessRatingAnswer, easter, timeAnswer, wikiSubject } from "./quick-answers";
+import { currencyQuery, unitAnswer, asksChessRating, calc, calcAnswer, chessRatingAnswer, easter, timeAnswer, wikiSubject } from "./quick-answers";
 
 describe("quick answers", () => {
   it("recognises chess rating questions", () => {
@@ -40,5 +40,13 @@ describe("quick answers", () => {
     const r = await chessRatingAnswer("Wie viel Elo habe ich in Lichess und Chess.com", f, "nils_li");
     expect(r?.text).toContain("Blitz 1500");
     expect(r?.text).toContain("Rapid 1200");
+  });
+  it("currency and units", () => {
+    expect(currencyQuery("Wie viel sind 50 Euro in Dollar?")).toEqual({ amount: 50, from: "EUR", to: "USD" });
+    expect(currencyQuery("100 USD in EUR")).toEqual({ amount: 100, from: "USD", to: "EUR" });
+    expect(currencyQuery("Was ist ein Euro")).toBeNull();
+    expect(unitAnswer("10 km in meilen")?.text).toContain("6,214");
+    expect(unitAnswer("100 °C in °F")?.text).toContain("212");
+    expect(unitAnswer("5 kg in km")).toBeNull();
   });
 });

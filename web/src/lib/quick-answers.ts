@@ -7,6 +7,7 @@ import { t } from "./i18n";
 import type { AssistantAction, AssistantReply } from "./assistant";
 import { readJson } from "./rpc";
 import { lichessAuth } from "./lichess-play";
+import { asksWeather, homePlace, weatherFor } from "./weather";
 
 const reply = (text: string, sources: string[], actions: AssistantAction[] = []): AssistantReply => ({ text, actions, sources, suggestions: [], mode: "device" });
 const link = (label: string, url: string): AssistantAction => ({ kind: "openUrl", label, params: { url } });
@@ -118,6 +119,59 @@ export function calcAnswer(q: string): AssistantReply | null {
   return null;
 }
 
+// ---------------------------------------------------------------- Weather (Open-Meteo, as plain text)
+
+export async function weatherAnswer(q: string, f: typeof fetch = fetch): Promise<AssistantReply | null> {
+  if (!asksWeather(q) || !/\b(wetter|regen\w*|schnee\w*|temperatur\w*|gewitter\w*|wärmer|kälter|sonnig\w*|bewölkt\w*)\b/i.test(q)) return null;
+  const w = await weatherFor(q, { fetcher: f, home: homePlace() }).catch(() => null);
+  if (!w) return null;
+  const lines = w.block.split("\n").slice(1).filter(Boolean);
+  return lines.length ? reply(lines.join("\n"), [t("Open-Meteo (frei, ohne Konto)")], [link(t("Wetter-App öffnen"), "#/wetter")]) : null;
+}
+
+// ---------------------------------------------------------------- Currency (ECB rates via frankfurter.dev) and units
+
+const CUR: Record<string, string> = { euro: "EUR", eur: "EUR", "€": "EUR", dollar: "USD", usd: "USD", "$": "USD", pfund: "GBP", gbp: "GBP", "£": "GBP", franken: "CHF", chf: "CHF", yen: "JPY", jpy: "JPY", zloty: "PLN", pln: "PLN", kronen: "SEK", sek: "SEK", lira: "TRY", "try": "TRY", cad: "CAD", aud: "AUD" };
+const NUM = "(\\d+(?:[.,]\\d+)?)";
+export function currencyQuery(q: string): { amount: number; from: string; to: string } | null {
+  const s = q.toLowerCase().replace(/[?!]+$/, "").replace(/\bus[- ]?dollar\b/g, "dollar").replace(/\bbritische[sn]? pfund\b/g, "pfund");
+  const m = s.match(new RegExp(`${NUM}\\s*(euro|eur|€|dollar|usd|\\$|pfund|gbp|£|franken|chf|yen|jpy|zloty|pln|kronen|sek|lira|try|cad|aud)s?\\s+(?:in|zu|nach|auf)\\s+(euro|eur|€|dollar|usd|\\$|pfund|gbp|£|franken|chf|yen|jpy|zloty|pln|kronen|sek|lira|try|cad|aud)s?\\b`));
+  if (!m) return null;
+  const amount = Number(m[1].replace(",", ".")), from = CUR[m[2]], to = CUR[m[3]];
+  return from && to && from !== to && amount > 0 && amount < 1e9 ? { amount, from, to } : null;
+}
+export async function currencyAnswer(q: string, f: typeof fetch = fetch): Promise<AssistantReply | null> {
+  const c = currencyQuery(q);
+  if (!c) return null;
+  try {
+    const r = await getJson<{ date?: string; rates?: Record<string, number> }>(`https://api.frankfurter.dev/v1/latest?base=${c.from}&symbols=${c.to}&amount=${c.amount}`, f);
+    const v = r.rates?.[c.to];
+    if (typeof v !== "number") return null;
+    return reply(t("{a} {f} sind etwa {v} {t} (Referenzkurs der EZB, Stand {d}).", { a: fmt(c.amount), f: c.from, v: v.toLocaleString("de-DE", { maximumFractionDigits: 2, minimumFractionDigits: 2 }), t: c.to, d: r.date ?? "heute" }), [t("Frankfurter / Europäische Zentralbank (frei, ohne Konto)")]);
+  } catch { return null; }
+}
+
+const UNITS: [RegExp, RegExp, (v: number) => number, string, string][] = [
+  [/^(?:km|kilometer)$/, /^(?:mi|meilen?|miles?)$/, (v) => v / 1.609344, "km", "Meilen"],
+  [/^(?:mi|meilen?|miles?)$/, /^(?:km|kilometer)$/, (v) => v * 1.609344, "Meilen", "km"],
+  [/^(?:kg|kilo\w*)$/, /^(?:lbs?|pfund|pounds?)$/, (v) => v * 2.2046226, "kg", "Pfund (lb)"],
+  [/^(?:lbs?|pounds?)$/, /^(?:kg|kilo\w*)$/, (v) => v / 2.2046226, "lb", "kg"],
+  [/^(?:cm|zentimeter)$/, /^(?:zoll|inch|inches|in)$/, (v) => v / 2.54, "cm", "Zoll"],
+  [/^(?:zoll|inch|inches)$/, /^(?:cm|zentimeter)$/, (v) => v * 2.54, "Zoll", "cm"],
+  [/^(?:°c|grad celsius|celsius)$/, /^(?:°f|fahrenheit|grad fahrenheit)$/, (v) => (v * 9) / 5 + 32, "°C", "°F"],
+  [/^(?:°f|fahrenheit|grad fahrenheit)$/, /^(?:°c|celsius|grad celsius)$/, (v) => ((v - 32) * 5) / 9, "°F", "°C"],
+  [/^(?:gb|gigabyte)$/, /^(?:mb|megabyte)$/, (v) => v * 1000, "GB", "MB"],
+  [/^(?:mb|megabyte)$/, /^(?:gb|gigabyte)$/, (v) => v / 1000, "MB", "GB"],
+];
+export function unitAnswer(q: string): AssistantReply | null {
+  const s = q.toLowerCase().replace(/[?!]+$/, "").replace(/^(?:was sind|wie viel sind|wieviel sind|rechne|wandle|konvertiere)\s+/, "").trim();
+  const m = s.match(new RegExp(`^${NUM}\\s*([a-zäöü°]+(?:\\s+celsius|\\s+fahrenheit)?)\\s+(?:in|zu|nach)\\s+([a-zäöü°]+(?:\\s+celsius|\\s+fahrenheit)?)$`));
+  if (!m) return null;
+  const v = Number(m[1].replace(",", "."));
+  const u = UNITS.find(([a, b]) => a.test(m[2]) && b.test(m[3]));
+  return u ? reply(`${fmt(v)} ${u[3]} = ${fmt(Math.round(u[2](v) * 1000) / 1000)} ${u[4]}`, [t("Umrechner in der App")]) : null;
+}
+
 // ---------------------------------------------------------------- Wikipedia
 
 /** "Wer war Albert Einstein?", "Was ist ein Quasar?", "Erkläre mir Photosynthese" → the subject; null for anything about the app, games or personal. */
@@ -148,6 +202,9 @@ export async function quickAnswer(question: string, f: typeof fetch = fetch, now
   if (asksChessRating(question)) return chessRatingAnswer(question, f, lichessAuth()?.user ?? "");
   const tm = timeAnswer(question, now); if (tm) return tm;
   const c = calcAnswer(question); if (c) return c;
+  const u = unitAnswer(question); if (u) return u;
+  if (currencyQuery(question)) { const cu = await currencyAnswer(question, f); if (cu) return cu; }
+  if (asksWeather(question)) { const we = await weatherAnswer(question, f); if (we) return we; }
   const w = wikiSubject(question);
   return w ? wikiAnswer(w, f) : null;
 }
