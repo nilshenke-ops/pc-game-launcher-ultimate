@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.107.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion.exe",
+    "size": 106484833,
+    "sha256": "e07f0df66d580cc9be97442e083ac0a4cbbb865722f46674ea9d6d5ad9ff7609",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.107.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion-3.107.0-win-x64.zip",
+      "size": 100745646,
+      "sha256": "8576bbd9663c985ed848790dcab43a5c55318b9ee35ac654be8d71a67df1fcfe"
+    },
+    "notes": "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“).",
+    "changes": {
+      "neu": [
+        "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "N6t+sMKSuJp/AOPbsq0J5HdVGFjG4blQEb3KFrJXKvS5PzUmQqBIU2Isn9xsDB1UBC0j5EtoIloDnTcFtPCA7Q=="
+  },
+  {
     "version": "3.106.0",
     "date": "2026-12-14",
     "channel": "stable",
@@ -1301,31 +1325,5 @@
       ]
     },
     "signature": "yX6GToU0y9TO13hfFWOh9UPp/dKFPdOszKHF5RjpuHuJrC/N17IKY3d1J6VKT4MOYHK+kNzC9vJEDj/7o3YGaw=="
-  },
-  {
-    "version": "3.70.1",
-    "date": "2026-12-04",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion.exe",
-    "size": 95604864,
-    "sha256": "02f8c4bcfd60978280decd6c9cc8bb7920069bd214fe53e19b09a6638a0956ab",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.70.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.70.1/PCGameLauncherCompanion-3.70.1-win-x64.zip",
-      "size": 89877101,
-      "sha256": "3a303aaf9f9217d679172df0bdc31c435f7be36558144618a4ab33686bc9acce"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**JARVIS/Assistent:** Die Tab-Leiste („Gespräch · Aufträge · KI & Einstellungen“) ragte am Handy aus ihrer runden Leiste heraus. Die Tabs teilen sich jetzt die Breite. Außerdem ragten längere Beispiel-Vorschläge am kleinen Handy auf beiden Seiten über den Rand; sie umbrechen jetzt in ihrem Feld.",
-        "**Kopfzeilen von Karten** (Diagnose „Erneut prüfen“, Monitor „Spielgrößen berechnen“, Hilfe „Companion noch nicht gebaut“): Der Knopf bzw. die Plakette ragte am kleinen Handy über den Rand; sie rutschen jetzt in eine eigene Zeile, wenn der Platz nicht reicht.",
-        "**Startseite:** Die Leistungs-Kachel ragte am kleinen Handy 21 px über den Rand."
-      ]
-    },
-    "signature": "snSqaff7S+Zk9LWTuFRJmqYluerO9vnKAZxVvF+fwUvl+LROFvSQ4g/2bBFzSaCL1YliNRDuGSHI470ysEtLNQ=="
   }
 ]

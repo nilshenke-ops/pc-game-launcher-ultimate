@@ -1,26 +1,24 @@
 {
-  "version": "3.106.0",
-  "date": "2026-12-14",
+  "version": "3.107.0",
+  "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion.exe",
-  "size": 106481550,
-  "sha256": "1dbf46d6982cd8205e87c6c67dfc338fddcc311acf57a7d864cab1e179028d27",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion.exe",
+  "size": 106484833,
+  "sha256": "e07f0df66d580cc9be97442e083ac0a4cbbb865722f46674ea9d6d5ad9ff7609",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.106.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion-3.106.0-win-x64.zip",
-    "size": 100742358,
-    "sha256": "a3fc1715e146e3b56eb9b1c004a7bf6894b3f3e080ca71c624b654f5b7609f23"
+    "fileName": "PCGameLauncherCompanion-3.107.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion-3.107.0-win-x64.zip",
+    "size": 100745646,
+    "sha256": "8576bbd9663c985ed848790dcab43a5c55318b9ee35ac654be8d71a67df1fcfe"
   },
-  "notes": "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia. · Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet.",
+  "notes": "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“).",
   "changes": {
     "neu": [
-      "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia."
+      "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“)."
     ],
-    "verbessert": [
-      "Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "DgEzwHpYRVL+cbbQwqwIWbjyjHfIolB0A2RyAjG2pw7ICvfYJ+QzzhUF4mMOQ8Qum1fE3bl9n55lKl/RtU61bg=="
+  "signature": "N6t+sMKSuJp/AOPbsq0J5HdVGFjG4blQEb3KFrJXKvS5PzUmQqBIU2Isn9xsDB1UBC0j5EtoIloDnTcFtPCA7Q=="
 }
