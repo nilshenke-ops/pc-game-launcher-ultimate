@@ -17,7 +17,7 @@ import { Stockfish, type SfScore } from "../../../lib/stockfish";
 import { Seg, useStored } from "../shared";
 import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
-import { isBadRating, isQueenSac, rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
+import { isBadRating, isQueenSac, rateMoves, RATINGS, RATING_COLOR, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
 import { RatingIcon } from "./rating";
 import { brilliantSound, queenSacSound, sfx } from "../fx";
 import { openingOf } from "../../../lib/chess-learn";
@@ -562,10 +562,13 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         {report?.done && (() => {
           const c = countRatings(ratings, game.start.turn === "w");
           return (
-            <details className="chx-ratings" open><summary>{t("Partieübersicht – Patzer, Fehler & Co.")}</summary>
-              <table><thead><tr><th /><th>{g.white}</th><th>{g.black}</th></tr></thead>
-                <tbody>{RATINGS.map((r) => <tr key={r} className={c.w[r] + c.b[r] === 0 ? "zero" : ""}><td><RatingIcon r={r} size={18} />{t(RATING_LABEL[r])}</td><td>{c.w[r]}</td><td>{c.b[r]}</td></tr>)}</tbody></table>
-            </details>
+            <section className="chx-review" aria-label={t("Partieübersicht – Patzer, Fehler & Co.")}>
+              <h4>{t("Partieanalyse")}</h4>
+              <div className="chx-rv-row head"><span /><b>{g.white}</b><span /><b>{g.black}</b></div>
+              <div className="chx-rv-row acc"><span>{t("Genauigkeit")}</span><strong className="w">{accW != null ? Math.round(accW * 10) / 10 : "…"}</strong><span /><strong className="b">{accB != null ? Math.round(accB * 10) / 10 : "…"}</strong></div>
+              {RATINGS.map((r) => <div key={r} className={`chx-rv-row ${c.w[r] + c.b[r] === 0 ? "zero" : ""}`} style={{ "--rc": RATING_COLOR[r] } as React.CSSProperties}><span>{t(RATING_LABEL[r])}</span><b>{c.w[r]}</b><RatingIcon r={r} size={22} /><b>{c.b[r]}</b></div>)}
+              <button type="button" className="chx-rv-go" onClick={() => { setCur(0); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t("Partieanalyse starten")}</button>
+            </section>
           );
         })()}
         {moments.length > 0 && (

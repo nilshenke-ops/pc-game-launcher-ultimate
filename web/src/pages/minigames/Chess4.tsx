@@ -85,7 +85,7 @@ export default function Chess4() {
           return (
             <button key={i} type="button" className={`c4-sq ${light ? "l" : "d"} ${sel === i ? "sel" : ""} ${targets.has(i) ? (cell ? "cap" : "go") : ""} ${s.last && (s.last.from === i || s.last.to === i) ? "last" : ""} ${king ? "chk" : ""}`}
               style={{ gridRow: r + 1, gridColumn: c + 1 }} onClick={() => click(i)} aria-label={cell ? `${NAMES4[p!]} ${kind(cell)}` : ""}>
-              {cell && <span className={`c4-pc ${dead ? "dead" : ""}`} style={{ "--pc": dead ? "#8a8a96" : COLORS4[p!] } as React.CSSProperties}><img src={pieceUrl(kind(cell))} alt="" draggable={false} /></span>}
+              {cell && <span className={`c4-pc ${dead ? "dead" : ""}`} style={{ "--pc": dead ? "#8a8a96" : COLORS4[p!], "--u": `url("${pieceUrl(kind(cell).toUpperCase())}")` } as React.CSSProperties}><img src={pieceUrl(kind(cell).toUpperCase())} alt="" draggable={false} /></span>}
             </button>
           );
         })}

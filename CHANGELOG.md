@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.114.0 – 2026-12-15
+
+### Neu
+- Schach-Analyse: Neue Partieübersicht im Stil von Chess.com. Genauigkeit beider Seiten und pro Bewertung (Brillant bis Patzer) die Anzahl links und rechts, mit dem Symbol in der Mitte und dem grünen Knopf „Partieanalyse starten“.
+
+### Verbessert
+- Schach zu viert: Die Figuren selbst sind jetzt in der Spielerfarbe (Rot, Blau, Gelb, Grün), ohne farbige Scheibe dahinter. Das Brett ist flach in 2D, ohne Verlauf und Schatten.
+
 ## 3.113.1 – 2026-12-15
 
 ### Verbessert
