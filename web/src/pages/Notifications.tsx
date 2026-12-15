@@ -7,6 +7,7 @@ import { useCan, useConn, useEvent, useRpc, toast } from "../lib/hooks";
 import { dateTime, relTime } from "../lib/format";
 import type { Notification, Settings } from "../lib/types";
 import { Banner, Button, Card, confirmDialog, Empty, Loadable, PageHead, Segmented } from "../components/ui";
+import { RemindersCard } from "../components/reminders-card";
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from "../lib/push";
 
 const CATEGORIES = ["calendar", "update", "launch", "automation", "gamemode", "plugin", "quest", "deal", "recording", "assistant", "system"] as const;
@@ -83,6 +84,7 @@ export default function Notifications() {
           )}
         </Card>
       </Loadable>
+      <RemindersCard />
       <PushCard />
     </>
   );

@@ -15,8 +15,8 @@ export function pushSupport(): PushSupport {
   return "ok";
 }
 
-const b64 = (buf: ArrayBuffer | null) => buf ? btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : "";
-function fromB64(s: string) {
+export const b64 = (buf: ArrayBuffer | null) => buf ? btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : "";
+export function fromB64(s: string) {
   const t = s.replace(/-/g, "+").replace(/_/g, "/");
   const bin = atob(t + "=".repeat((4 - (t.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));

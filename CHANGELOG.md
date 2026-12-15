@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.121.0 – 2026-12-15
+
+### Neu
+- Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy.
+- Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein).
+- „Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.
+- Der Cloud-Dienst prüft jede Minute, was fällig ist (Cron). Die Nachrichten sind nach dem Web-Push-Standard Ende-zu-Ende verschlüsselt; der Schlüssel entsteht beim ersten Gebrauch automatisch.
+
+### Verbessert
+- Voraussetzung: Anmeldung auf der Website mit dem Cloud-Konto und erlaubte Benachrichtigungen; auf dem iPhone muss die Website zum Home-Bildschirm hinzugefügt sein.
+
 ## 3.120.0 – 2026-12-15
 
 ### Verbessert
