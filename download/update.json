@@ -1,27 +1,24 @@
 {
-  "version": "3.125.0",
+  "version": "3.125.1",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion.exe",
-  "size": 106640369,
-  "sha256": "e96670f215f7a3b12b0d05af11a6aec0406379f6b7c4391dc0004bc4c47615d5",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion.exe",
+  "size": 106642083,
+  "sha256": "9eb93e3c02b8c920084aa6eee838c312b6e5bd8358d1aa24e90948876ed4ab46",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.125.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion-3.125.0-win-x64.zip",
-    "size": 100901288,
-    "sha256": "1372d9cb73457409d2d1f9a59c57e4dfcdfcb1874d0e890fa0c61a0ba4ebaac7"
+    "fileName": "PCGameLauncherCompanion-3.125.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion-3.125.1-win-x64.zip",
+    "size": 100903250,
+    "sha256": "664d7442e2a50fd07c3737221e81c24832d74687c489556fba7cfd4282749016"
   },
-  "notes": "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal. · Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist. · Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung.",
+  "notes": "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen.",
   "changes": {
-    "neu": [
-      "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal.",
-      "Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist."
-    ],
+    "neu": [],
     "verbessert": [
-      "Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung."
+      "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen."
     ],
     "behoben": []
   },
-  "signature": "3hCt4GXfAtfNRYOGpp/Xyzh7uJeobS2bpD+CzbxYdzW0aJ94241AszwNXCt8aWDfV2JF//PA96jpiQZem6hRxg=="
+  "signature": "h8nL0sQ66GnLDcG3nhjqs9d75Pl5/1iKpjeqyy/lf33Q4QiyAgd6yRMzvZ1ifBcYKQHww8Sje01RyGpciL6Ucg=="
 }

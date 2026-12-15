@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.125.1",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion.exe",
+    "size": 106642083,
+    "sha256": "9eb93e3c02b8c920084aa6eee838c312b6e5bd8358d1aa24e90948876ed4ab46",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.125.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion-3.125.1-win-x64.zip",
+      "size": 100903250,
+      "sha256": "664d7442e2a50fd07c3737221e81c24832d74687c489556fba7cfd4282749016"
+    },
+    "notes": "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen."
+      ],
+      "behoben": []
+    },
+    "signature": "h8nL0sQ66GnLDcG3nhjqs9d75Pl5/1iKpjeqyy/lf33Q4QiyAgd6yRMzvZ1ifBcYKQHww8Sje01RyGpciL6Ucg=="
+  },
+  {
     "version": "3.125.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1274,34 +1298,5 @@
       "behoben": []
     },
     "signature": "se+OBBQiT29hD1VYOakLyQ+uYMrtrpduj7KILYgi5IdaJjOCfXC7292P6xgcOT2UM0kHmJMDn9VRg7LMhATyHA=="
-  },
-  {
-    "version": "3.88.0",
-    "date": "2026-12-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion.exe",
-    "size": 105890318,
-    "sha256": "1d2d3cc0db84f58358e196fae81b1b46dcf80f248ffe21e12d438fc80e95b9ed",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.88.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.88.0/PCGameLauncherCompanion-3.88.0-win-x64.zip",
-      "size": 100151207,
-      "sha256": "f7243c332aa8e8ff6dbaa52b51cb69897d1b2703e22d2888ca27ec2f3649a080"
-    },
-    "notes": "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess. · **Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess. · **Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke.",
-    "changes": {
-      "neu": [
-        "**Chess.com-Konto verbinden:** Benutzername einmal eingeben, er bleibt auf diesem Gerät gespeichert. Danach zeigt die Schach-Analyse Profilbild, Titel, Wertungen (Rapid, Blitz, Bullet, Daily, Aufgaben) und deine neuesten Partien – ein Tipp, und die Partie wird analysiert. Dasselbe für Lichess.",
-        "**Stockfish 17 im Browser:** Die Partie-Analyse rechnet jetzt mit echtem Stockfish direkt auf deinem Gerät (mit Fortschrittsbalken) und danach tiefer für die gezeigte Stellung – ohne Upload zu Lichess.",
-        "**Stockfish als Gegner:** Unter „Spielen“ → Stärke „Stockfish“ mit 8 Stufen von Anfänger bis volle Stärke."
-      ],
-      "verbessert": [
-        "**Lichess-Anmeldung im kleinen Fenster:** Die Seite bleibt offen, das Fenster schließt sich nach der Anmeldung; die Anmeldung bleibt etwa ein Jahr gespeichert.",
-        "**Schach bleibt auf der Seite:** Die Links nach Lichess und Chess.com (Spielen, Analysebrett, Upload, „Auf Lichess öffnen“) sind entfernt."
-      ],
-      "behoben": []
-    },
-    "signature": "1j9utCegVSSelLyhY4WuDLnkBhkm9K1elDuzL1zztVts7DrGwYOee71xwntezKBSuoDuZO0d+UdHtkXjll25Pw=="
   }
 ]
