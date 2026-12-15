@@ -1,26 +1,25 @@
 {
-  "version": "3.116.0",
+  "version": "3.117.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion.exe",
-  "size": 106512904,
-  "sha256": "6bf9440644593072b1ca96596a2e79a63e7ff70c2d41683a3ad4b3b1804c8189",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion.exe",
+  "size": 106514265,
+  "sha256": "e4179a1a41bf94525422d11cf889c12e0ffd25d04ed1a146a557e14a791e266e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.116.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion-3.116.0-win-x64.zip",
-    "size": 100773925,
-    "sha256": "153942c51a43c756efe5ce33aa86f3196b8f8843a849c0e76c28f6a73be87ff1"
+    "fileName": "PCGameLauncherCompanion-3.117.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion-3.117.0-win-x64.zip",
+    "size": 100775234,
+    "sha256": "5cd2746d2ec31f9bf6ae8cece160d0bcea8bbafad5a417100158549533e3f4d4"
   },
-  "notes": "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer. · Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar).",
+  "notes": "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen. · Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom.",
   "changes": {
-    "neu": [
-      "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer."
-    ],
+    "neu": [],
     "verbessert": [
-      "Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar)."
+      "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen.",
+      "Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom."
     ],
     "behoben": []
   },
-  "signature": "DQN4xtIBRQ+tWlJPSKu1GdAzvr3fndcDQRis95zyOtMN41XCum6BnFq4DoD4VMtUsqxuCBpZaEO2Q2VDyYoJhw=="
+  "signature": "VHnRoaYa0naFP03dUrDXaJ4qV4RlO007ceBILKz+1dGrWGzXl5sYu0NLgYwOJE9LEDGy+ODtB0VN47PtP0zcYw=="
 }

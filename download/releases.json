@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.117.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion.exe",
+    "size": 106514265,
+    "sha256": "e4179a1a41bf94525422d11cf889c12e0ffd25d04ed1a146a557e14a791e266e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.117.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion-3.117.0-win-x64.zip",
+      "size": 100775234,
+      "sha256": "5cd2746d2ec31f9bf6ae8cece160d0bcea8bbafad5a417100158549533e3f4d4"
+    },
+    "notes": "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen. · Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen.",
+        "Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom."
+      ],
+      "behoben": []
+    },
+    "signature": "VHnRoaYa0naFP03dUrDXaJ4qV4RlO007ceBILKz+1dGrWGzXl5sYu0NLgYwOJE9LEDGy+ODtB0VN47PtP0zcYw=="
+  },
+  {
     "version": "3.116.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1302,29 +1327,5 @@
       "behoben": []
     },
     "signature": "A4b8vn4OHXoQQAbbsUMqSWBh99qDtV6jjR3CwbhdenD/0Xs4X84uyXNT0SWAVK/3+Kq/bcw8sHm35+Pl+TiUnw=="
-  },
-  {
-    "version": "3.79.1",
-    "date": "2026-12-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion.exe",
-    "size": 99495396,
-    "sha256": "fd7c6e227272a48448e6966d2a4d14bdffb621757a56a1596dbf04f9cdcfae89",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.79.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.1/PCGameLauncherCompanion-3.79.1-win-x64.zip",
-      "size": 93756037,
-      "sha256": "22611361d43bec71cb97f107d2fabad5254da3d2585b353092594e606d0b63a2"
-    },
-    "notes": "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Neues App-Logo „Nexus-Knoten“.** Statt des schlichten Play-Symbols zeigt das Icon jetzt ein leuchtendes N, dessen vier Ecken Knotenpunkte sind – passend zum Namen Nexus Gaming Hub, in den App-Farben Cyan bis Violett auf dunklem Grund. Es gilt für das Windows-Programm (Taskleiste, Infobereich), die Web-App (Browser-Tab, Startbildschirm) und die Android-App (inklusive Android-13-Designsymbol). Auch in 16 Pixeln bleibt das N gut lesbar."
-      ],
-      "behoben": []
-    },
-    "signature": "ORrQTS/POoINJpRC0TRU0evS+kuRrAIeO3YtwFye/8nkFagB7+kQi/ilWq3V9w9tq71If7FWvPUOxm5dOmbBPQ=="
   }
 ]
