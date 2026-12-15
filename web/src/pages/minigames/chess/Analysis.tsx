@@ -19,6 +19,7 @@ import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
 import { isBadRating, isQueenSac, rateMoves, RATINGS, RATING_COLOR, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
 import { RatingIcon } from "./rating";
+import { perfLite } from "../../../lib/perf";
 import { brilliantSound, queenSacSound, sfx } from "../fx";
 import { openingOf } from "../../../lib/chess-learn";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
@@ -284,7 +285,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     const e = engine();
     let on = true;
     const tm = window.setTimeout(() => {
-      e.run(chFen(state), "go depth 22 movetime 6000", undefined, (r) => { if (on && r.depth >= 8) setLive(r); }).then((r) => { if (on) setLive(r); }).catch(() => {});
+      e.run(chFen(state), (perfLite() ? "go depth 18 movetime 1800" : "go depth 22 movetime 6000"), undefined, (r) => { if (on && r.depth >= 8) setLive(r); }).then((r) => { if (on) setLive(r); }).catch(() => {});
     }, 250);
     return () => { on = false; window.clearTimeout(tm); e.cancel(); };
   }, [state, done, by, !!alt]); // eslint-disable-line react-hooks/exhaustive-deps

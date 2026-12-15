@@ -1,3 +1,4 @@
+import { perfLite, startPerfWatch } from "./perf";
 import { followOsMotion, osReducesMotion } from "./motion";
 import { useSyncExternalStore } from "react";
 import { client, readJson, writeJson } from "./rpc";
@@ -198,7 +199,8 @@ export function applyTheme(t: Theme) {
   root.dataset.home = homeVariant(t.preset);
   root.style.setProperty("--glass-blur", `${Math.max(4, Math.min(40, t.blur ?? 22))}px`);
   root.dataset.tilt = t.tilt ? "1" : "0";
-  setTilt(!!t.tilt && !t.reduceMotion && !t.lite && typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const lite = !!t.lite || perfLite();
+  setTilt(!!t.tilt && !t.reduceMotion && !lite && typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches);
   root.dataset.density = t.density ?? "normal";
   root.dataset.touch = t.touch ? "1" : "0";
   root.dataset.mode = t.mode;
@@ -207,12 +209,13 @@ export function applyTheme(t: Theme) {
   root.dataset.bgfit = scene?.phone ? "phone" : scene?.sky ? "bottom" : "cover";
   root.style.setProperty("--bg-sky", scene?.sky ?? "transparent");
   const osCalm = followOsMotion() && osReducesMotion(), island = isIslandWindow();
-  root.dataset.motion = osCalm || (!island && (t.reduceMotion || t.lite)) ? "reduce" : "full";
-  root.dataset.lite = t.lite && !island ? "1" : "0";
+  root.dataset.motion = osCalm || (!island && (t.reduceMotion || lite)) ? "reduce" : "full";
+  root.dataset.lite = lite && !island ? "1" : "0";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.background);
 }
 
 applyTheme(prefs.theme);
+startPerfWatch(() => applyTheme(effectiveTheme()));
 setLanguage(prefs.lang);
 if (typeof window !== "undefined") {
   window.addEventListener("pgl-motion", () => applyTheme(getPrefs().theme));

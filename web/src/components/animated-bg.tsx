@@ -1,8 +1,9 @@
 // Moving background (Settings → Design). A canvas behind everything: at most 30 frames per second, stops while the
 // page is hidden, draws a single still frame with reduced motion / light rendering, and nothing at all when "Aus".
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePrefs, type BgAnim } from "../lib/prefs";
 import { reducedMotion } from "./launch-cinema";
+import { onPerfChange, perfLite } from "../lib/perf";
 
 interface Dot { x: number; y: number; z: number; v: number; r: number; c: number }
 
@@ -60,6 +61,8 @@ export function makeDots(n: number): Dot[] {
 export function AnimatedBackground() {
   const { fx, theme } = usePrefs();
   const ref = useRef<HTMLCanvasElement>(null);
+  const [perf, setPerf] = useState(0);
+  useEffect(() => onPerfChange(() => setPerf((x) => x + 1)), []);
   const { kind, speed, amount, opacity } = fx.bg;
 
   useEffect(() => {
@@ -67,7 +70,7 @@ export function AnimatedBackground() {
     if (!canvas || kind === "none") return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const still = reducedMotion() || !!theme.lite;
+    const still = reducedMotion() || !!theme.lite || perfLite();
     let w = 0, h = 0, raf = 0, last = 0, stopped = false;
     const dots = makeDots(Math.round((kind === "stars" ? 260 : 90) * amount));
     if (kind === "stars") for (const d of dots) { d.x = d.x * 2 - 1; d.y = d.y * 2 - 1; }
@@ -92,7 +95,7 @@ export function AnimatedBackground() {
     document.addEventListener("visibilitychange", onVis);
     if (!still) raf = requestAnimationFrame(frame);
     return () => { stopped = true; cancelAnimationFrame(raf); window.removeEventListener("resize", size); document.removeEventListener("visibilitychange", onVis); };
-  }, [kind, speed, amount, theme.lite, theme.reduceMotion, theme.primary, theme.accent]);
+  }, [kind, speed, amount, theme.lite, theme.reduceMotion, theme.primary, theme.accent, perf]);
 
   if (kind === "none") return null;
   return <canvas ref={ref} className="bg-anim" style={{ opacity }} aria-hidden data-bg-anim={kind} />;
