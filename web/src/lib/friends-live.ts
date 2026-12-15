@@ -8,10 +8,9 @@
 import { useSyncExternalStore } from "react";
 import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play-online";
 import { readJson, writeJson } from "./rpc";
-import { session } from "./design-account";
 
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
-export const siteSignedIn = () => !!session()?.cloud;
+export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
 
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
