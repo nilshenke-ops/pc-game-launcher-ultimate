@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.108.0 – 2026-12-15
+
+### Neu
+- JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung.
+
 ## 3.107.0 – 2026-12-15
 
 ### Neu

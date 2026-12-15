@@ -199,6 +199,8 @@ export async function wikiAnswer(subject: string, f: typeof fetch = fetch): Prom
 
 /** The first of these answers that applies; null = none (the usual ways answer). Cheap checks first – nothing is fetched unless the question fits. */
 export async function quickAnswer(question: string, f: typeof fetch = fetch, now = new Date()): Promise<AssistantReply | null> {
+  const { accountAnswer } = await import("./jarvis-accounts");
+  const acc = await accountAnswer(question, f); if (acc) return acc;
   if (asksChessRating(question)) return chessRatingAnswer(question, f, lichessAuth()?.user ?? "");
   const tm = timeAnswer(question, now); if (tm) return tm;
   const c = calcAnswer(question); if (c) return c;
