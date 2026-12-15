@@ -61,3 +61,12 @@ describe("Soundsuche im Worker", () => {
     expect((await handleBoards({}, "soundsearch", "anna", { q: "fail" }, {}, deps, Date.now(), down)).status).toBe(502);
   });
 });
+
+describe("Spiele-Presets ohne Konto", () => {
+  it("Fortnite-Soundboard braucht weder Suche noch Konto", async () => {
+    const r = await soundAnswer("Bau mir ein soundboard für fortnite", async () => { throw new Error("keine Suche"); }, () => false);
+    expect(r?.text).toContain("Soundboard");
+    expect(r?.actions?.some((a) => a.kind === "soundAddAll")).toBe(true);
+    for (const g of ["among us", "roblox", "GTA", "Counter-Strike", "Valorant", "League of Legends"]) expect(presetFor(g)).not.toBeNull();
+  });
+});

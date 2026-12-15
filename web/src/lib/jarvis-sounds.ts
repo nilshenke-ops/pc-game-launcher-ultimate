@@ -19,7 +19,7 @@ export function soundIntent(raw: string): SoundIntent | null {
   return null;
 }
 
-const PRESETS: [RegExp, string][] = [[/schach|chess|zug|matt\b/i, "schach"], [/minecraft|creeper|mc\b/i, "minecraft"], [/discord|freund|reden|sprachchat|voicechat|teamspeak|gruppe|runde/i, "freunde"], [/beliebt|popul|meme|klassiker|viral|lustig/i, "beliebt"]];
+const PRESETS: [RegExp, string][] = [[/fortnite/i, "fortnite"], [/among\s?us|amogus|imposter|impostor/i, "amongus"], [/roblox|oof\b/i, "roblox"], [/\bgta\b|grand\s+theft/i, "gta"], [/counter[\s-]?strike|\bcs\s?go\b|\bcs2\b|\bcs\b/i, "csgo"], [/valorant/i, "valorant"], [/league\s+of\s+legends|\blol\b/i, "lol"], [/fu(?:ß|ss)ball|fifa|\btor\b|goal|soccer/i, "fifa"], [/schach|chess|zug|matt\b/i, "schach"], [/minecraft|creeper|mc\b/i, "minecraft"], [/discord|freund|reden|sprachchat|voicechat|teamspeak|gruppe|runde/i, "freunde"], [/beliebt|popul|meme|klassiker|viral|lustig/i, "beliebt"]];
 export function presetFor(topic: string) { const id = PRESETS.find(([r]) => r.test(topic))?.[1]; return id ? GALLERY.find((b) => b.id === id) ?? null : null; }
 
 const act = (kind: string, label: string, params: Record<string, unknown>): AssistantAction => ({ kind, label, params });

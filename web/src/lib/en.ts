@@ -9816,7 +9816,7 @@ export const en: Record<string, string> = {
   "Zu „{x}“ habe ich bei MyInstants nichts gefunden. Versuch ein anderes Stichwort – zum Beispiel auf Englisch.": "I found nothing for “{x}” at MyInstants. Try another keyword – for example in English.",
   "Die Soundsuche ist gerade nicht erreichbar: {e}": "Sound search is not reachable right now: {e}",
   "{n} Sounds gemerkt – du kannst sie schon im Soundboard abspielen.": "{n} sounds saved – you can already play them in the soundboard.",
-  "Diese Sounds kannst du hier sofort abspielen (Tipp auf den Kopfhörer) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.": "You can play these sounds here right away (tap the headphones) – without the PC too. Once your PC is connected they are transferred automatically.",
+  "Diese Sounds kannst du hier sofort abspielen (Tipp auf die Kachel) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.": "You can play these sounds here right away (tap the tile) – without the PC too. Once your PC is connected they are transferred automatically.",
   "Ohne PC spielen die Sounds auf diesem Gerät. Sobald der PC verbunden ist, wandern sie dorthin und sind auch im Discord-Sprachkanal zu hören.": "Without the PC the sounds play on this device. Once the PC is connected they move there and can be heard in the Discord voice channel too.",
   "Für {b} € finde ich in meiner Liste keine gute {c}. Die günstigste Empfehlung kostet ab etwa {p} €:": "I don't have a good {c} for {b} € in my list. The cheapest recommendation starts at about {p} €:",
   "🛒 {c} – Empfehlungen bis {b} €:": "🛒 {c} – recommendations up to {b} €:",
