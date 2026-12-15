@@ -1,25 +1,27 @@
 {
-  "version": "3.129.0",
+  "version": "3.130.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion.exe",
-  "size": 106660910,
-  "sha256": "1c275b12d727df6c22020dd5d389344dd029d017ccd83cd138e455fc6d34be9d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.0/PCGameLauncherCompanion.exe",
+  "size": 106663464,
+  "sha256": "f80c308d45139c9fd5a8c0715b963b763ec1c04faf2353c9cfe10d58d4387e28",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.129.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion-3.129.0-win-x64.zip",
-    "size": 100921849,
-    "sha256": "cc2c2f768c21d56ee76e0daa44b1693a89ea8f714669fcd2c69c5bdb75bcb2e2"
+    "fileName": "PCGameLauncherCompanion-3.130.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.0/PCGameLauncherCompanion-3.130.0-win-x64.zip",
+    "size": 100924315,
+    "sha256": "ee48476ea7558eb48eb0185d356c3f92c8a7fd7d7f1b8e56caaf4e3f286b57ed"
   },
-  "notes": "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen. · Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert.",
+  "notes": "JARVIS-Einkaufshilfe mit echten Live-Preisen (mit eingetragenem Websuche-Schlüssel): Er sucht nur bei vertrauenswürdigen Shops (Amazon, eBay, Alternate, Mindfactory, Caseking, MediaMarkt, Saturn, notebooksbilliger, Cyberport, Otto, Proshop, Geizhals, idealo), sortiert nach Preis und schickt Direktlinks zur Produktseite. · Zu jedem Angebot zeigt er die Vertrauenswürdigkeit (Sterne) und einen Hinweis; Rabattcodes oder Aktionen aus dem Treffer werden angezeigt – ausdrücklich als „nicht geprüft“. · „Welche … ist am besten?“ nutzt aktuelle Tests von bekannten Testseiten (ComputerBase, PC Games Hardware, Notebookcheck, Chip, RTINGS u. a.) und prüft dazu das günstigste Angebot.",
   "changes": {
     "neu": [
-      "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen.",
-      "Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert."
+      "JARVIS-Einkaufshilfe mit echten Live-Preisen (mit eingetragenem Websuche-Schlüssel): Er sucht nur bei vertrauenswürdigen Shops (Amazon, eBay, Alternate, Mindfactory, Caseking, MediaMarkt, Saturn, notebooksbilliger, Cyberport, Otto, Proshop, Geizhals, idealo), sortiert nach Preis und schickt Direktlinks zur Produktseite.",
+      "Zu jedem Angebot zeigt er die Vertrauenswürdigkeit (Sterne) und einen Hinweis; Rabattcodes oder Aktionen aus dem Treffer werden angezeigt – ausdrücklich als „nicht geprüft“.",
+      "„Welche … ist am besten?“ nutzt aktuelle Tests von bekannten Testseiten (ComputerBase, PC Games Hardware, Notebookcheck, Chip, RTINGS u. a.) und prüft dazu das günstigste Angebot.",
+      "Ohne Websuche-Schlüssel oder ohne Treffer gibt es weiter die eigene Auswahl mit Suchlinks und einen Hinweis."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "+P4u3POIlc2m4wsHZz4UCtceAfipKYndTOzrxVO9dbPCQU8ugj7ZUr5TX5Rpt6Ymy8v2vzWjsd1HfXfXWJ1G4w=="
+  "signature": "uAPm2T3eR9rPLvetXneoKYRuwyt2Z3Z8eHYgKHWlXkMr1/tFW+ud5EDxpdlMvzhgwOJBkRgAdu2A8BhncrHSHg=="
 }

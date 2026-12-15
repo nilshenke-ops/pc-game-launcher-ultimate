@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.130.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.0/PCGameLauncherCompanion.exe",
+    "size": 106663464,
+    "sha256": "f80c308d45139c9fd5a8c0715b963b763ec1c04faf2353c9cfe10d58d4387e28",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.130.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.0/PCGameLauncherCompanion-3.130.0-win-x64.zip",
+      "size": 100924315,
+      "sha256": "ee48476ea7558eb48eb0185d356c3f92c8a7fd7d7f1b8e56caaf4e3f286b57ed"
+    },
+    "notes": "JARVIS-Einkaufshilfe mit echten Live-Preisen (mit eingetragenem Websuche-Schlüssel): Er sucht nur bei vertrauenswürdigen Shops (Amazon, eBay, Alternate, Mindfactory, Caseking, MediaMarkt, Saturn, notebooksbilliger, Cyberport, Otto, Proshop, Geizhals, idealo), sortiert nach Preis und schickt Direktlinks zur Produktseite. · Zu jedem Angebot zeigt er die Vertrauenswürdigkeit (Sterne) und einen Hinweis; Rabattcodes oder Aktionen aus dem Treffer werden angezeigt – ausdrücklich als „nicht geprüft“. · „Welche … ist am besten?“ nutzt aktuelle Tests von bekannten Testseiten (ComputerBase, PC Games Hardware, Notebookcheck, Chip, RTINGS u. a.) und prüft dazu das günstigste Angebot.",
+    "changes": {
+      "neu": [
+        "JARVIS-Einkaufshilfe mit echten Live-Preisen (mit eingetragenem Websuche-Schlüssel): Er sucht nur bei vertrauenswürdigen Shops (Amazon, eBay, Alternate, Mindfactory, Caseking, MediaMarkt, Saturn, notebooksbilliger, Cyberport, Otto, Proshop, Geizhals, idealo), sortiert nach Preis und schickt Direktlinks zur Produktseite.",
+        "Zu jedem Angebot zeigt er die Vertrauenswürdigkeit (Sterne) und einen Hinweis; Rabattcodes oder Aktionen aus dem Treffer werden angezeigt – ausdrücklich als „nicht geprüft“.",
+        "„Welche … ist am besten?“ nutzt aktuelle Tests von bekannten Testseiten (ComputerBase, PC Games Hardware, Notebookcheck, Chip, RTINGS u. a.) und prüft dazu das günstigste Angebot.",
+        "Ohne Websuche-Schlüssel oder ohne Treffer gibt es weiter die eigene Auswahl mit Suchlinks und einen Hinweis."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "uAPm2T3eR9rPLvetXneoKYRuwyt2Z3Z8eHYgKHWlXkMr1/tFW+ud5EDxpdlMvzhgwOJBkRgAdu2A8BhncrHSHg=="
+  },
+  {
     "version": "3.129.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1273,29 +1300,5 @@
       ]
     },
     "signature": "HKUrNzsjYipdkrNjci4ymuFGuDClBbYqsyOgz7XMiCyqrYFjwqKkrt4F/2lJEdsNI5MQrv+1l6/SDGJExfuELw=="
-  },
-  {
-    "version": "3.94.1",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.1/PCGameLauncherCompanion.exe",
-    "size": 106054056,
-    "sha256": "b3ad351ac0069c7fa3ff81ddb17e706cc514f72c5d388a77b887ef7eaa8eda83",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.94.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.94.1/PCGameLauncherCompanion-3.94.1-win-x64.zip",
-      "size": 100314699,
-      "sha256": "95f590611628400f5fa5ccddded001007e5f7fd82dfdc5e9fc79eff51d7810dd"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Schach-Analyse: Der Pfeil für den nächstbesten Zug erscheint jetzt auf jeder Stellung, auch solange die Partie noch analysiert wird oder die Quelle keinen besten Zug mitliefert."
-      ]
-    },
-    "signature": "b7nbm3VIIFtiv1/3Xx4EWO0VOmfBfx7+VHDfgYL18z/pYI0BvHVVaYZSNAj00Ln+O0xM54ZdIQk9hnIJteh9yQ=="
   }
 ]
