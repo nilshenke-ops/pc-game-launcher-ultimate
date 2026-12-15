@@ -23,6 +23,7 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notInCloud, setNotInCloud] = useState(false);
   const [code, setCode] = useState("");
   const refresh = () => setS(session());
   // Switching the account elsewhere (cloud page) must show up here as well.
@@ -38,8 +39,8 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
 
   const run = async (fn: () => Promise<void>, ok: string) => {
     setBusy(true);
-    try { await fn(); toast(ok, "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
-    catch (e) { toast((e as Error).message, "error"); }
+    try { await fn(); setNotInCloud(false); toast(ok, "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
+    catch (e) { setNotInCloud(!!(e as { notInCloud?: boolean }).notInCloud); toast((e as Error).message, "error"); }
     finally { setBusy(false); }
   };
 
@@ -76,6 +77,12 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
                 <input className="input" type="password" value={pw2} autoComplete="new-password" onChange={(e) => setPw2(e.target.value)} />
               </Field>}
               <Button type="submit" variant="primary" icon={mode === "login" ? <LogIn size={15} /> : <UserPlus size={15} />} busy={busy} disabled={!valid || !allowed}>{mode === "login" ? t("Anmelden") : t("Konto anlegen")}</Button>
+              {notInCloud && mode === "login" && cloud && (
+                <Banner kind="info" title={t("Ohne PC weitermachen")}>
+                  <p className="small" style={{ margin: "0 0 8px" }}>{t("Dieses Konto gibt es in der Cloud noch nicht. Du musst nicht auf den PC warten: Lege „{u}“ mit diesem Passwort jetzt hier an – es geht sofort und überall ohne PC. Die Daten, die nur auf dem PC liegen (Spiele, Deck), bleiben dort.", { u })}</p>
+                  <Button size="sm" variant="primary" icon={<UserPlus size={14} />} busy={busy} disabled={!valid} onClick={() => void run(() => createProfile(u, pw), t("Konto angelegt – deine Daten sind gespeichert"))}>{t("Konto jetzt hier anlegen")}</Button>
+                </Banner>
+              )}
               {!cloud && <Banner kind="info">{t("Cloud-Speicherung ist in dieser App-Version nicht eingerichtet. Deshalb liegt das Konto auf deinem PC.")}</Banner>}
               {!cloud && !online && <Banner kind="info">{t("Dein Konto liegt verschlüsselt auf deinem PC – es gibt keinen fremden Server. Verbinde diesen Browser deshalb einmal mit deinem PC, dann kannst du dich registrieren oder anmelden. Ganz ohne PC: Design-Code unten.")} <Link to="/connect" onClick={() => onDone?.()}>{t("PC verbinden")}</Link></Banner>}
             </form>
