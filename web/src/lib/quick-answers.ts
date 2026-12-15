@@ -202,11 +202,14 @@ export async function quickAnswer(question: string, f: typeof fetch = fetch, now
   const { accountAnswer } = await import("./jarvis-accounts");
   const acc = await accountAnswer(question, f); if (acc) return acc;
   if (asksChessRating(question)) return chessRatingAnswer(question, f, lichessAuth()?.user ?? "");
+  const { liveMoreAnswer, worldClockAnswer } = await import("./live-more");
+  const wc = worldClockAnswer(question, now); if (wc) return wc;
   const tm = timeAnswer(question, now); if (tm) return tm;
   const c = calcAnswer(question); if (c) return c;
   const u = unitAnswer(question); if (u) return u;
   if (currencyQuery(question)) { const cu = await currencyAnswer(question, f); if (cu) return cu; }
   if (asksWeather(question)) { const we = await weatherAnswer(question, f); if (we) return we; }
+  const lm = await liveMoreAnswer(question, f).catch(() => null); if (lm) return lm;
   const w = wikiSubject(question);
   return w ? wikiAnswer(w, f) : null;
 }
