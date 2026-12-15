@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock, MonitorSmartphone, Download, FileAudio, Headphones, Link2, ListMusic, Music, Pause, Pencil, Play, Plus, Search, Shuffle, Square, Star, Trash2, Upload, Volume2 } from "lucide-react";
+import { Clock, Library, MonitorSmartphone, Download, FileAudio, Headphones, Link2, ListMusic, Music, Pause, Pencil, Play, Plus, Search, Shuffle, Square, Star, Trash2, Upload, Volume2 } from "lucide-react";
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { useConn, useEvent, useRpc, toast, useCan } from "../lib/hooks";
@@ -11,6 +11,7 @@ import type { AudioSettings, PlayingState, Sound, SoundCollection, SoundsFile } 
 import { Banner, Button, Card, confirmDialog, Empty, Field, Loadable, Modal, PageHead, Segmented } from "../components/ui";
 import { playLocal, setLocalVolume, stopAllLocal, useLocalPlaying, useLocalVolume } from "../lib/local-sounds";
 import { syncSoundCache, useSoundCache } from "../lib/sound-cache";
+import { GalleryDialog } from "../components/soundboard-gallery";
 import { addPendingFiles, addPendingUrl, MAX_SOUND_BYTES, previewPending, removePending, retryPending, uploadBytes, usePendingSounds } from "../lib/pending-sounds";
 
 const COLORS = ["#22d3ee", "#a78bfa", "#f472b6", "#34d399", "#fbbf24", "#fb923c", "#f87171", "#60a5fa"];
@@ -73,6 +74,7 @@ export default function Soundboard() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("__all");
   const [importing, setImporting] = useState(false);
+  const [gallery, setGallery] = useState(false);
   const [editing, setEditing] = useState<Sound | null>(null);
   const [colEdit, setColEdit] = useState<SoundCollection | null>(null);
   const [volume, setVolume] = useState<number | null>(null);
@@ -111,7 +113,7 @@ export default function Soundboard() {
   return (
     <>
       <PageHead eyebrow={t("Audio")} title={t("Soundboard")} text={t("Sounds werden auf dem PC abgespielt – mit virtuellem Audiokabel auch für alle im Discord-Sprachkanal hörbar.")}
-        actions={canAdd && !(offlineView && !pending.items.length) && <Button variant="primary" icon={<Plus size={17} />} onClick={() => setImporting(true)}>{online ? t("Sounds importieren") : t("Sounds hinzufügen")}</Button>} />
+        actions={<><Button icon={<Library size={17} />} onClick={() => setGallery(true)}>{t("Galerie")}</Button>{canAdd && !(offlineView && !pending.items.length) && <Button variant="primary" icon={<Plus size={17} />} onClick={() => setImporting(true)}>{online ? t("Sounds importieren") : t("Sounds hinzufügen")}</Button>}</>} />
 
       {q.data && !q.data.supported && <div style={{ marginBottom: 16 }}><Banner kind="warn" title={t("Wiedergabe auf diesem Server nicht möglich")}>{q.data.reason}</Banner></div>}
 
@@ -156,6 +158,7 @@ export default function Soundboard() {
               text={t("Du kannst schon Sounds hinzufügen. Sie werden auf diesem Gerät gespeichert und automatisch übertragen, sobald dein PC verbunden ist.")}
               action={<div className="row" style={{ justifyContent: "center" }}>
                 <Button variant="primary" icon={<Plus size={16} />} onClick={() => setImporting(true)}>{t("Sounds hinzufügen")}</Button>
+                <Button icon={<Library size={16} />} onClick={() => setGallery(true)}>{t("Galerie")}</Button>
                 <Link to="/connect" className="btn"><MonitorSmartphone size={16} />{t("PC verbinden")}</Link>
               </div>} /></Card>
           )}
@@ -216,6 +219,7 @@ export default function Soundboard() {
 
       <p className="tiny muted" style={{ marginTop: 18 }}>{t("Andere in Discord hören die Sounds nur, wenn die Soundboard-Ausgabe auf ein virtuelles Kabel geht.")} <Link to="/audio">{t("Audio einrichten")}</Link></p>
 
+      {gallery && <GalleryDialog online={online} onClose={() => setGallery(false)} />}
       {importing && <ImportDialog offline={!online} onClose={() => setImporting(false)} />}
       {editing && <EditSound sound={editing} onClose={() => setEditing(null)} />}
       {colEdit && data && <CollectionEditor col={colEdit} sounds={data.sounds} onClose={() => setColEdit(null)} />}

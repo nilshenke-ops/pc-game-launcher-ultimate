@@ -24,6 +24,8 @@ export interface PendingSound {
   data?: ArrayBuffer; // file contents (kind "file")
   url?: string; // link the PC downloads later (kind "url")
   addedAt: string;
+  /** Wanted name for a link (gallery boards); the PC takes it instead of the file name. */
+  label?: string;
   error?: string; // last upload error reported by the PC
   viaCloud?: string; // id of the change in the cloud: the PC takes the link over from there (no PC connection needed here)
 }
@@ -87,11 +89,11 @@ export async function addPendingFiles(files: File[]): Promise<{ name: string; ok
   return out;
 }
 
-export async function addPendingUrl(url: string) {
+export async function addPendingUrl(url: string, label?: string) {
   let u: URL;
   try { u = new URL(url.trim()); } catch { throw new Error(t("Ungültiger Link.")); }
   if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(t("Ungültiger Link."));
-  const entry: PendingSound = { id: crypto.randomUUID(), kind: "url", name: u.toString(), size: 0, url: u.toString(), addedAt: new Date().toISOString() };
+  const entry: PendingSound = { id: crypto.randomUUID(), kind: "url", name: label || u.toString(), size: 0, url: u.toString(), ...(label ? { label } : {}), addedAt: new Date().toISOString() };
   await tx("readwrite", (s) => s.put(entry));
   await reload();
   void sendLinksToCloud();
@@ -105,7 +107,7 @@ export async function sendLinksToCloud() {
   try {
     const { sendCloudOp } = await import("./cloud-sync");
     for (const p of items.filter((x) => x.kind === "url" && x.url?.startsWith("https:") && !x.viaCloud && !x.error)) {
-      const id = await sendCloudOp("sounds.importUrl", { url: p.url }).catch(() => null);
+      const id = await sendCloudOp("sounds.importUrl", { url: p.url, ...(p.label ? { name: p.label } : {}) }).catch(() => null);
       if (!id) break;                                                   // no cloud account or cloud not reachable: stays local, goes by the PC connection
       await tx("readwrite", (s) => s.put({ ...p, viaCloud: id }));
     }
@@ -174,7 +176,7 @@ async function runPending(): Promise<{ sent: number; failed: number }> {
       try {
         let sound: Sound | undefined;
         if (p.kind === "file" && p.data) sound = await uploadBytes(p.name, new Uint8Array(p.data));
-        else if (p.url) sound = await client.call<Sound>("sounds.importUrl", { url: p.url });
+        else if (p.url) sound = await client.call<Sound>("sounds.importUrl", { url: p.url, ...(p.label ? { name: p.label } : {}) });
         const { substituteIds } = await import("./outbox-apply");
         if (sound?.id) outbox.replaceAll(outbox.all().map((x) => ({ ...x, params: substituteIds(x.params, new Map([[pendingRef(p.id), sound!.id]])) })));
         await tx("readwrite", (s) => s.delete(p.id));
