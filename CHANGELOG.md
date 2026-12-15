@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.124.0 – 2026-12-15
+
+### Neu
+- JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto.
+- **Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel.
+- **Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.
+- **Sonnenauf- und -untergang**: „Wann geht die Sonne unter in Hamburg?“ (ohne Ort nimmt JARVIS deinen Wohnort).
+- **Tagesbriefing**: „Guten Morgen“ oder „Tagesbriefing“ zeigt Datum, Wetter am Wohnort, aktive Erinnerungen, offene Listen und die Schlagzeilen in einer Antwort.
+
 ## 3.123.0 – 2026-12-15
 
 ### Neu

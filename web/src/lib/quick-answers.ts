@@ -201,6 +201,8 @@ export async function wikiAnswer(subject: string, f: typeof fetch = fetch): Prom
 export async function quickAnswer(question: string, f: typeof fetch = fetch, now = new Date()): Promise<AssistantReply | null> {
   const { accountAnswer } = await import("./jarvis-accounts");
   const acc = await accountAnswer(question, f); if (acc) return acc;
+  const { helperAnswer } = await import("./jarvis-helpers");
+  const hp = await helperAnswer(question, f, now).catch(() => null); if (hp) return hp;
   if (asksChessRating(question)) return chessRatingAnswer(question, f, lichessAuth()?.user ?? "");
   const { liveMoreAnswer, worldClockAnswer } = await import("./live-more");
   const wc = worldClockAnswer(question, now); if (wc) return wc;
