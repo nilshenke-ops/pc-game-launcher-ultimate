@@ -12,7 +12,8 @@ import { Banner, Button, Card, confirmDialog, Empty, Field, Loadable, Modal, Pag
 import { playLocal, setLocalVolume, stopAllLocal, useLocalPlaying, useLocalVolume } from "../lib/local-sounds";
 import { syncSoundCache, useSoundCache } from "../lib/sound-cache";
 import { GalleryDialog } from "../components/soundboard-gallery";
-import { addPendingFiles, addPendingUrl, MAX_SOUND_BYTES, previewPending, removePending, retryPending, uploadBytes, usePendingSounds } from "../lib/pending-sounds";
+import { groupPending } from "../lib/pending-groups";
+import { addPendingFiles, addPendingUrl, dedupePending, MAX_SOUND_BYTES, previewPending, removePending, retryPending, uploadBytes, usePendingSounds } from "../lib/pending-sounds";
 
 const COLORS = ["#22d3ee", "#a78bfa", "#f472b6", "#34d399", "#fbbf24", "#fb923c", "#f87171", "#60a5fa"];
 /** Emoji for the tiles (no free text: only these). */
@@ -31,6 +32,8 @@ function PendingCard() {
   const conn = useConn();
   const online = conn.phase === "online" && conn.auth === "ok";
   if (!available) return <div style={{ marginBottom: 16 }}><Banner kind="warn">{t("Dieser Browser erlaubt keinen Gerätespeicher (privater Modus?). Sounds können nur bei verbundenem PC hinzugefügt werden.")}</Banner></div>;
+  useEffect(() => { void dedupePending(); }, []);
+  const groups = useMemo(() => groupPending(items), [items]);
   if (!items.length) return null;
   return (
     <Card title={online ? t("Wartet auf PC ({n})", { n: items.length }) : t("Auf diesem Gerät ({n})", { n: items.length })} icon={<Clock size={18} />} style={{ marginBottom: 16 }}
@@ -39,8 +42,11 @@ function PendingCard() {
         ? t("Diese Sounds werden gerade bzw. wurden nicht übertragen. Abspielen auf dem PC geht erst nach der Übertragung.")
         : t("Diese Sounds kannst du hier sofort abspielen (Tipp auf die Kachel) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.")}</p>
       {online && !conn.me?.permissions.includes("manage") && <Banner kind="warn">{t("Zum Übertragen braucht dieses Gerät die Berechtigung „Verwalten“ (am PC unter Geräte).")}</Banner>}
-      <div className="pads">
-        {items.map((p, i) => (
+      {groups.map((g) => (
+        <section key={g.name} style={{ marginBottom: 14 }}>
+          <h3 className="small" style={{ margin: "10px 0 8px", display: "flex", gap: 8, alignItems: "baseline" }}>{g.name} <span className="muted tiny">{g.items.length}</span></h3>
+        <div className="pads">
+        {g.items.map((p, i) => (
           <button key={p.id} className={`pad ${p.error ? "missing" : ""}`} style={{ ["--pad" as string]: COLORS[i % COLORS.length], ["--dur" as string]: "2s" }} onClick={() => previewPending(p)} aria-label={t("{n} abspielen", { n: p.name })} title={p.error ?? undefined}>
             <b style={{ overflowWrap: "anywhere" }}>{p.name}</b>
             <span className="pad-meta">{p.error ? <b className="pad-missing">{t("Fehler")}</b> : <><Headphones size={12} /> {p.viaCloud ? t("Cloud") : p.kind === "url" ? t("Link") : bytes(p.size)} · {t("wartet auf PC")}</>}</span>
@@ -48,7 +54,9 @@ function PendingCard() {
             {p.error && online && <span className="pad-edit btn ghost sm" style={{ right: 34 }} role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); retryPending(p.id); }}>{t("Erneut")}</span>}
           </button>
         ))}
-      </div>
+        </div>
+        </section>
+      ))}
       {!online && <div style={{ marginTop: 12 }}><Link to="/connect" className="btn primary sm"><MonitorSmartphone size={15} />{t("PC verbinden")}</Link></div>}
     </Card>
   );

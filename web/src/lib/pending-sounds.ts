@@ -26,6 +26,8 @@ export interface PendingSound {
   addedAt: string;
   /** Wanted name for a link (gallery boards); the PC takes it instead of the file name. */
   label?: string;
+  /** Group shown on the soundboard (the gallery board / topic the sound came from). */
+  group?: string;
   error?: string; // last upload error reported by the PC
   viaCloud?: string; // id of the change in the cloud: the PC takes the link over from there (no PC connection needed here)
 }
@@ -89,11 +91,12 @@ export async function addPendingFiles(files: File[]): Promise<{ name: string; ok
   return out;
 }
 
-export async function addPendingUrl(url: string, label?: string) {
+export async function addPendingUrl(url: string, label?: string, group?: string) {
   let u: URL;
   try { u = new URL(url.trim()); } catch { throw new Error(t("Ungültiger Link.")); }
   if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(t("Ungültiger Link."));
-  const entry: PendingSound = { id: crypto.randomUUID(), kind: "url", name: label || u.toString(), size: 0, url: u.toString(), ...(label ? { label } : {}), addedAt: new Date().toISOString() };
+  if (items.some((x) => x.url === u.toString())) return;   // the same link twice is one sound
+  const entry: PendingSound = { id: crypto.randomUUID(), kind: "url", name: label || u.toString(), size: 0, url: u.toString(), ...(label ? { label } : {}), ...(group ? { group } : {}), addedAt: new Date().toISOString() };
   await tx("readwrite", (s) => s.put(entry));
   await reload();
   void sendLinksToCloud();
@@ -120,6 +123,14 @@ export async function reconcileCloudSounds(openOps: string[]) {
   const done = items.filter((p) => p.viaCloud && !open.has(p.viaCloud));
   if (!done.length) return;
   for (const p of done) await tx("readwrite", (s) => s.delete(p.id)).catch(() => undefined);
+  await reload();
+}
+
+/** Removes duplicate links (older versions let the same gallery sound be added again and again). */
+export async function dedupePending() {
+  const seen = new Set<string>(), dup = items.filter((x) => { if (!x.url) return false; if (seen.has(x.url)) return true; seen.add(x.url); return false; });
+  if (!dup.length) return;
+  for (const d of dup) { try { await tx("readwrite", (s) => s.delete(d.id)); } catch { /* gone */ } }
   await reload();
 }
 
