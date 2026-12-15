@@ -9842,6 +9842,8 @@ export const en: Record<string, string> = {
   "💶 Günstigste Angebote für „{p}“:": "💶 Cheapest offers for “{p}”:",
   "Nur Treffer von bekannten Testseiten und vertrauenswürdigen Shops – Temu, AliExpress & Co. sind ausgeschlossen.": "Only hits from known test sites and trustworthy shops – Temu, AliExpress & co. are excluded.",
   "💡 Für echte Live-Preise und aktuelle Tests brauche ich einen kostenlosen Websuche-Schlüssel (zum Beispiel Tavily): KI-Verwaltung → Websuche. Bis dahin: meine Auswahl und Links.": "💡 For real live prices and current tests I need a free web-search key (for example Tavily): AI manager → Web search. Until then: my selection and links.",
+  "📰 In aktuellen Tests wird am häufigsten genannt: {n}": "📰 Mentioned most often in current tests: {n}",
+  "✔ = Preis auf der Produktseite gelesen, sonst nur aus dem Suchergebnis – beides kann sich schnell ändern, prüf ihn beim Kauf. Rabattcodes habe ich nicht auf Gültigkeit geprüft.": "✔ = price read on the product page, otherwise only from the search result – both can change quickly, check it when buying. I did not verify discount codes.",
   "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",

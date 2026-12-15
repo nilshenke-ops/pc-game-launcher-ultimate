@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { couponFrom, priceFrom, shopFor } from "./shop-trust";
-import { liveCompare, liveRecommend, offersFrom, type Hit, type Searcher } from "./jarvis-shop-live";
+import { dropOutliers, matchesProduct, pagePrice, couponFrom, priceFrom, shopFor } from "./shop-trust";
+import { verifyOffers, liveCompare, liveRecommend, offersFrom, type Hit, type Searcher } from "./jarvis-shop-live";
 import { shopAnswer } from "./jarvis-shop";
 
 describe("Preise & Rabattcodes erkennen", () => {
@@ -24,7 +24,7 @@ describe("Live-Preisvergleich", () => {
     expect(offersFrom([H("temu.com", "1 €")])).toEqual([]);
   });
   it("Empfehlung: Tests + günstigstes Angebot; ohne Treffer null", async () => {
-    const search: Searcher = async (_q, o) => o.domains?.includes("computerbase.de") ? [{ title: "Beste Gaming-Tastatur 2026", url: "https://computerbase.de/test", content: "Corsair K70 ist unser Favorit", host: "computerbase.de" }] : [H("mindfactory.de", "89 €")];
+    const search: Searcher = async (_q, o) => o.domains?.includes("computerbase.de") ? [{ title: "Beste Gaming-Tastatur 2026", url: "https://computerbase.de/test", content: "Corsair K70 ist unser Favorit", host: "computerbase.de" }] : [{ ...H("mindfactory.de", "89 €"), title: "Corsair K70 Core RGB", content: "Corsair K70 Core RGB für 89 €" }];
     const r = (await liveRecommend("tastatur", null, search, { name: "Corsair K70", q: "Corsair K70" }))!;
     expect(r.text).toContain("computerbase.de"); expect(r.text).toContain("Mindfactory");
     expect(await liveRecommend("tastatur", null, async () => null, null)).toBeNull();
@@ -34,5 +34,23 @@ describe("Live-Preisvergleich", () => {
     expect(live?.text).toContain("live");
     expect((await shopAnswer("Preise vergleichen für Logitech G305", null))?.text).toContain("Websuche-Schlüssel");
     expect((await shopAnswer("Preise vergleichen für Logitech G305", async () => null))?.actions?.length).toBeGreaterThan(5);
+  });
+});
+
+describe("Genauigkeit", () => {
+  it("Seitenpreis aus JSON-LD, sonst Text", () => { expect(pagePrice('{"@type":"Offer","price":"34.90","priceCurrency":"EUR"}')).toBe(34.9); expect(pagePrice("Logitech G305 nur 41,50 € lieferbar")).toBe(41.5); });
+  it("Produkt-Abgleich: Zubehör und andere Modelle fliegen raus", () => {
+    expect(matchesProduct("Logitech G305", "Logitech G305 Lightspeed Maus")).toBe(true);
+    expect(matchesProduct("Logitech G305", "Logitech G502 Maus")).toBe(false);
+    expect(matchesProduct("Redragon K552 Kumara", "Tastatur Redragon K552 Kumara RGB")).toBe(true);
+  });
+  it("Ausreißer (Kabel statt Produkt) werden entfernt", () => { expect(dropOutliers([{ price: 40 }, { price: 42 }, { price: 45 }, { price: 6 }]).length).toBe(3); expect(dropOutliers([{ price: 5 }, { price: 60 }]).length).toBe(2); });
+  it("Prüfung auf der Produktseite ersetzt den Suchpreis und markiert ✔; Seite ohne Produkt fliegt raus", async () => {
+    const offers = offersFrom([H("amazon.de", "30,00 €"), H("alternate.de", "35,00 €")], "Logitech G305");
+    const pages = new Map([["https://amazon.de/p/g305", "Logitech G305 Maus – 39,99 € – sofort lieferbar"], ["https://alternate.de/p/g305", "Seite nicht gefunden"]]);
+    const v = await verifyOffers(offers, "Logitech G305", async () => pages);
+    expect(v.length).toBe(1); expect(v[0].price).toBe(39.99); expect(v[0].verified).toBe(true);
+    const r = (await liveCompare("Logitech G305", async () => [H("amazon.de", "30,00 €")], async () => new Map([["https://amazon.de/p/g305", "Logitech G305 für 39,99 €"]])))!;
+    expect(r.text).toContain("39,99 € ✔");
   });
 });

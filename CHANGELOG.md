@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.130.1 – 2026-12-15
+
+### Verbessert
+- Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus.
+- Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert.
+- Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl.
+
 ## 3.130.0 – 2026-12-15
 
 ### Neu
