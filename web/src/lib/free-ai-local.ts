@@ -8,6 +8,7 @@
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
+import { groundFor } from "./grounding";
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
 
@@ -516,6 +517,11 @@ export async function askLocalChain(question: string, history: Turn[], o: Opts =
         via = via ? `${via} + Websuche: ${w.domains}` : `Websuche: ${w.domains}`;
       }
     }
+  }
+  // Every other general question: passages from Wikipedia / DuckDuckGo first, so the AI answers from real text with sources.
+  if (!via) {
+    const g = await groundFor(question, { fetcher: o.fetcher, signal: o.signal }).catch(() => null);
+    if (g) { asked = `${g.block}\n\nFrage: ${question}`; via = `Quellen: ${g.domains}`; }
   }
   { const league = !via ? uncoveredLeague(question) : null; if (league && readySearch().length === 0) return { text: uncoveredAnswer(league), model: "", provider: "local", label: "JARVIS – ohne Datenquelle" }; }
   const tag = (a: LocalAnswer): LocalAnswer => via ? { ...a, label: `${a.label} · ${via}` } : a;
