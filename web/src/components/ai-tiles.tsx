@@ -7,6 +7,7 @@ import { elevenDeviceReady, SEARCH_PROVIDERS, SEARCH_NAME, useLocalAi } from "..
 import { buildRoster, type AssistantLite, type RosterState } from "../lib/ai-roster";
 import { resolveStt, sttReady, setSttEngine, sttEngine, useSttEngine, type SttEngine, type SttRoute } from "../lib/island-voice";
 import { setTtsEngine, useTtsEngine, type TtsEngine } from "../lib/jarvis-voice";
+import { TtsffSettings } from "./ttsff-settings";
 import { useTtsProblem } from "../lib/voice-eleven";
 import { elevenPcKeySet, elevenReady } from "../lib/voice-eleven";
 import { useConn } from "../lib/hooks";
@@ -75,6 +76,7 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
     ["auto", t("Automatisch"), t("ElevenLabs, wenn bereit – sonst Browser")],
     ["browser", t("Browser-Stimme"), t("kostenlos, klingt je nach Gerät unterschiedlich")],
     ["eleven", "ElevenLabs", t("natürlichste Stimme, eigenes Kontingent")],
+    ["ttsff", t("Realistisch (TTSForFree)"), t("Gemini-Stimme, eigener Schlüssel, begrenzt pro Tag")],
   ];
 
   return (
@@ -102,6 +104,7 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
             <button key={id} type="button" role="radio" aria-checked={ttsEng === id} className={`isl2-chip${ttsEng === id ? " on" : ""}`} title={why} onClick={() => setTtsEngine(id)}>{name}</button>
           ))}
         </div>
+        <TtsffSettings />
       </Tile>
     </div>
   );

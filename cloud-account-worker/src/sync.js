@@ -17,6 +17,7 @@
 
 import { handleWake } from "./wake.js";
 import { deleteNotifyData, handleNotify } from "./push.js";
+import { handleTts } from "./tts.js";
 
 const USER_RX = /^[a-z0-9._-]{3,24}$/;
 const KEY_RX = /^[0-9a-f]{64}$/;
@@ -96,6 +97,7 @@ export async function handleSync(request, env, action, cors, deps) {
   // Last use is noted at most once an hour (fewer writes).
   if (Date.parse(row.used_at) < Date.now() - 3_600_000) await env.DB.prepare("UPDATE sync_tokens SET used_at = ?2 WHERE hash = ?1").bind(hash, now).run();
 
+  if (action === "ttsff") return handleTts(body, cors, { json, fail }, deps.fetcher);
   if (action.startsWith("notify")) return handleNotify(env, action, user, hash, body, cors, { json, fail }, deps.fetcher);
   if (action === "wake" || action === "wakeinfo") return handleWake(env, action, user, body, cors, { json, fail }, deps.fetcher);
 

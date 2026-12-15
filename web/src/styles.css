@@ -839,6 +839,12 @@ html.desktop-widget-mode .app-bg { display: none; }
 /* KI-Assistent */
 .as-page { display: flex; flex-direction: column; min-height: calc(100dvh - 140px); }
 .as-chat { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 420px; }
+/* Chat tab = a chat app: the window fills the screen, the log scrolls inside it and the input stays at the bottom (phone and tablet too). Status and settings live in the other tab. */
+.as-page.as-chat-tab .page-head .text p, .as-page.as-chat-tab .page-head .eyebrow { display: none; }
+.as-page.as-chat-tab { min-height: 0; }
+.as-page.as-chat-tab .as-chat { flex: none; height: calc(100dvh - 365px); min-height: 320px; }
+.as-page.as-chat-tab .as-log { max-height: none; min-height: 0; overflow-y: auto; flex: 1; }
+@media (max-width: 1023px) { .as-page.as-chat-tab .as-chat { height: calc(100dvh - 420px); min-height: 300px; } .as-page.as-chat-tab .as-input { position: static; margin: 0; padding: 0; box-shadow: none; background: none; } }
 .as-log { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(100dvh - 330px); min-height: 280px; padding: 4px 2px; }
 .as-empty { margin: auto; max-width: 560px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); }
 .as-empty .chips { flex-wrap: wrap; justify-content: center; overflow: visible; }
@@ -877,6 +883,7 @@ html.desktop-widget-mode .app-bg { display: none; }
   .as-page { min-height: 0; }
   .as-chat { min-height: 0; }
   .as-log { max-height: none; overflow: visible; min-height: 160px; }
+  .as-page.as-chat-tab .as-log { overflow-y: auto; min-height: 0; }
   .as-input { position: sticky; bottom: calc(var(--bottom-h) + 10px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px; margin: 0 -8px -8px; border-radius: 16px; background: rgba(var(--surface-rgb), 0.97); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.25); }
   .as-bubble { max-width: 100%; }
 }

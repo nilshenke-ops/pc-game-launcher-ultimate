@@ -65,11 +65,11 @@ function voiceFor(lang: string): SpeechSynthesisVoice | null {
 }
 
 // ---- which voice speaks: "auto" = ElevenLabs when it is ready (at the PC, or with this device's own key), otherwise the browser voice; "browser" = never ElevenLabs.
-export type TtsEngine = "auto" | "browser" | "eleven";
+export type TtsEngine = "auto" | "browser" | "eleven" | "ttsff";
 const TTS_KEY = "pgl.ttsEngine", TTS_USED = "pgl.ttsEleven";
 const TTS_MONTHLY_CHARS = 15000;                                   // this device's own cap for its own ElevenLabs key
 const tl = new Set<() => void>();
-export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" ? v : "auto"; } catch { return "auto"; } }
+export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" || v === "ttsff" ? v : "auto"; } catch { return "auto"; } }
 export const setTtsEngine = (e: TtsEngine) => { try { localStorage.setItem(TTS_KEY, e); } catch { /* blocked */ } tl.forEach((l) => l()); };
 export const useTtsEngine = () => useSyncExternalStore((fn) => { tl.add(fn); return () => { tl.delete(fn); }; }, ttsEngine);
 function deviceCharsLeft(): number {
@@ -81,6 +81,7 @@ function countDeviceChars(n: number) {
   try { const u = JSON.parse(localStorage.getItem(TTS_USED) ?? "{}") as { m?: string; n?: number }; localStorage.setItem(TTS_USED, JSON.stringify({ m, n: (u.m === m ? u.n ?? 0 : 0) + n })); } catch { /* blocked */ }
 }
 
+let stopTtsffLater: (() => void) | null = null;
 let seq = 0; // a newer request (or "stop") cancels an older one that is still waiting for ElevenLabs
 
 /** Speaks with the ElevenLabs voice when it is switched on at the PC; anything that goes wrong falls back to the browser voice. */
@@ -92,6 +93,12 @@ export function speak(text: string, lang = document.documentElement.lang === "en
   stopEleven();
   if (snap.supported) window.speechSynthesis.cancel();
   const engine = ttsEngine();
+  if (engine === "ttsff") {
+    // the person's own TTSForFree key (realistic Gemini voice, through the cloud account); anything that goes wrong → the browser voice
+    void import("./voice-ttsff").then((m) => { stopTtsffLater = m.stopTtsff; return m.speakTtsff(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
+      .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
+    return;
+  }
   if (engine !== "browser" && !elevenReady() && elevenDeviceReady() && deviceCharsLeft() >= say.length) {
     // this device's own ElevenLabs key: text → MP3 straight from here; anything that goes wrong → the browser voice
     void localAi().then((m) => m.speakElevenDevice(say)).then((b) => { countDeviceChars(say.length); return playElevenBlob(b, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
@@ -135,6 +142,7 @@ function speakBrowser(say: string, lang: string) {
 export function stopSpeaking() {
   seq++;
   stopEleven();
+  stopTtsffLater?.();
   if (snap.supported) window.speechSynthesis.cancel();
   speaking = false;
   publish();
