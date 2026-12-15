@@ -1,25 +1,27 @@
 {
-  "version": "3.126.0",
+  "version": "3.127.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.126.0/PCGameLauncherCompanion.exe",
-  "size": 106649226,
-  "sha256": "a700b4d3efbc93b5225fe026662aa6956bd50374adf8e6c54ebdf20f4752e214",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion.exe",
+  "size": 106652678,
+  "sha256": "640bac0aa1589c684cc14b6b9f623b2f75331393c66e9dee6d3735c9addca117",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.126.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.126.0/PCGameLauncherCompanion-3.126.0-win-x64.zip",
-    "size": 100909918,
-    "sha256": "effeff4a8c9eb1fc83692a9a3ee5b2a7fb2b465ef7da723178a54caf4e86f106"
+    "fileName": "PCGameLauncherCompanion-3.127.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion-3.127.0-win-x64.zip",
+    "size": 100913503,
+    "sha256": "7d793b9cfae52098bcb5eb3403a2d4eece2cd9bb31a562297cdeb430b4a2a4ea"
   },
-  "notes": "**Soundboard-Galerie** (Knopf „Galerie“ im Soundboard, auch ohne PC): fertige Boards für **Schach**, **Minecraft**, **Mit Freunden reden** (Discord-Töne, Reaktionen) und **Beliebt** (Vine Boom, Oof, Windows-Fehler …). Jeder Sound lässt sich probehören und mit „Hinzufügen“ – oder das ganze Board mit „Alle hinzufügen“ – ins eigene Soundboard holen. Ohne PC merkt sich das Gerät die Sounds und schickt sie über die Cloud an den PC. · **Community-Boards:** Mit Cloud-Konto kannst du eigene Boards online stellen („Eigenes online stellen“, auch als Vorlage aus einem fertigen Board) und die Boards anderer ansehen, hinzufügen oder melden. Gespeichert wird nur eine Liste von Links zu MyInstants – keine Audiodateien. Bis zu 5 Boards pro Konto, nach 3 Meldungen verschwindet ein Board.",
+  "notes": "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto). · **Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert. · **Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
   "changes": {
     "neu": [
-      "**Soundboard-Galerie** (Knopf „Galerie“ im Soundboard, auch ohne PC): fertige Boards für **Schach**, **Minecraft**, **Mit Freunden reden** (Discord-Töne, Reaktionen) und **Beliebt** (Vine Boom, Oof, Windows-Fehler …). Jeder Sound lässt sich probehören und mit „Hinzufügen“ – oder das ganze Board mit „Alle hinzufügen“ – ins eigene Soundboard holen. Ohne PC merkt sich das Gerät die Sounds und schickt sie über die Cloud an den PC.",
-      "**Community-Boards:** Mit Cloud-Konto kannst du eigene Boards online stellen („Eigenes online stellen“, auch als Vorlage aus einem fertigen Board) und die Boards anderer ansehen, hinzufügen oder melden. Gespeichert wird nur eine Liste von Links zu MyInstants – keine Audiodateien. Bis zu 5 Boards pro Konto, nach 3 Meldungen verschwindet ein Board."
+      "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto).",
+      "**Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert.",
+      "**Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
+      "**Witze und Fun Facts:** „Erzähl mir einen Witz“, „Fun Fact“ – jeder Eintrag kommt einmal, bevor er sich wiederholt."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "09OZXlHtnD0G2pGvZ2g5OlnZSRRBCYnp+xED2erx+vO0yi2Zzh0i/6RCmxnmuPfPH33cJBTFANqGt3dyBDvr1w=="
+  "signature": "CZMXhAp5mwkYUtoeOZrFdFiH7nO8+fuMqts/MZeWmr1IZuxRDEUH55d9kXyBtE1EPxLMwqQn2IDV1BM6S6NwtA=="
 }
