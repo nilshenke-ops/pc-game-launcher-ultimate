@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.124.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion.exe",
+    "size": 106636504,
+    "sha256": "47e0705cf5573d47915f1c62453195605b85710cbcd117dfd8d52f1a00954b7f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.124.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion-3.124.0-win-x64.zip",
+      "size": 100897058,
+      "sha256": "fdf69f660e5177cb569957dd0b128bf276bf3dbf6a08f51b0dfb9b75f9a7f589"
+    },
+    "notes": "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto. · **Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel. · **Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
+    "changes": {
+      "neu": [
+        "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto.",
+        "**Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel.",
+        "**Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
+        "**Sonnenauf- und -untergang**: „Wann geht die Sonne unter in Hamburg?“ (ohne Ort nimmt JARVIS deinen Wohnort).",
+        "**Tagesbriefing**: „Guten Morgen“ oder „Tagesbriefing“ zeigt Datum, Wetter am Wohnort, aktive Erinnerungen, offene Listen und die Schlagzeilen in einer Antwort."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "FoRCxBSh7AHNAhZBdve5BdWipPfNY5oq109a4npSjmBsqnKjXpP/TYZLUiK8it5SK5fIaIBUCL2cJLFH1fbxAw=="
+  },
+  {
     "version": "3.123.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1278,34 +1306,5 @@
       "behoben": []
     },
     "signature": "0f2qNrkvHPOOZv0uQCtWZrCcjyNqKDftu6cG9Q+dSlPP1zOkJwOoMwyMzUlqq/Kr5gYSz+zYEIeGlhLwT1Jmdw=="
-  },
-  {
-    "version": "3.86.0",
-    "date": "2026-12-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion.exe",
-    "size": 100158041,
-    "sha256": "2953a837f859f1985c8b0fb4b6daaa99fcfcb7c309fac2f33ccc584c2f442a94",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.86.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.86.0/PCGameLauncherCompanion-3.86.0-win-x64.zip",
-      "size": 94418347,
-      "sha256": "3d8251cbb562466ae678e0babe0cded9526e403626855daf4924d0745bad2c69"
-    },
-    "notes": "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand. · **Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert. · **Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
-    "changes": {
-      "neu": [
-        "**Poker (Texas Hold'em):** mit Spielgeld gegen 1–5 Computer in drei Stärken oder mit 2–6 Leuten an einem Gerät (Karten erst nach „Karten ansehen“ sichtbar). Blinds verdoppeln sich alle 10 Hände, Nebentöpfe bei All-in, Anzeige der eigenen besten Hand.",
-        "**Blackjack:** 6 Kartenspiele, Geber bleibt bei weicher 17 stehen, Blackjack zahlt 3:2, Verdoppeln, Teilen bis zu vier Hände und Versicherung. „Tipp“ zeigt den Zug der Grundstrategie; die Chips bleiben auf dem Gerät gespeichert."
-      ],
-      "verbessert": [
-        "**Schach:** Brett, Figuren und Markierungen wie auf Lichess (2D-Figuren „cburnett“), Figuren lassen sich jetzt auch ziehen, Züge gleiten übers Brett. Neue Knöpfe „Stellung auf Lichess analysieren“, „Auf Lichess spielen“ und „Auf Chess.com spielen“ (öffnen die Seiten in einem neuen Tab).",
-        "**Schiffe versenken:** Jeder Schuss ist eine fallende Bombe mit Explosion oder Wasserfontäne, getroffene Felder brennen – alles mit Blender gerendert.",
-        "**Air-Hockey:** „Großer Tisch“ über den ganzen Bildschirm, im Querformat quer (links gegen rechts) für zwei Leute am iPad; Spiel bis 5, 7 oder 10 Tore, Torpause mit „TOR!“, schnellere Schläger, Puck-Spur und Funken."
-      ],
-      "behoben": []
-    },
-    "signature": "cRKVyVezvCEH4SmgfG4hwJvEAdxw17Syf+VqyCRZb1hUS/SSVyeZVSMh+qXMyrLHDqqduPz1kAS8mrRxyZhKKA=="
   }
 ]

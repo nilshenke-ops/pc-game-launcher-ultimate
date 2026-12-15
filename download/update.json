@@ -1,26 +1,28 @@
 {
-  "version": "3.123.0",
+  "version": "3.124.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion.exe",
-  "size": 106632658,
-  "sha256": "1def5d495c21ae355059b994562b6a464b221a8a702be7c2b40e6f2cd9006381",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion.exe",
+  "size": 106636504,
+  "sha256": "47e0705cf5573d47915f1c62453195605b85710cbcd117dfd8d52f1a00954b7f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.123.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion-3.123.0-win-x64.zip",
-    "size": 100893454,
-    "sha256": "5a502f5812a5f1e910e63696544908e33c92ffc99b8d818058c73ff6af0e1fad"
+    "fileName": "PCGameLauncherCompanion-3.124.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion-3.124.0-win-x64.zip",
+    "size": 100897058,
+    "sha256": "fdf69f660e5177cb569957dd0b128bf276bf3dbf6a08f51b0dfb9b75f9a7f589"
   },
-  "notes": "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet. · Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter. · Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft.",
+  "notes": "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto. · **Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel. · **Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
   "changes": {
     "neu": [
-      "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet.",
-      "Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter.",
-      "Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft."
+      "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto.",
+      "**Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel.",
+      "**Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
+      "**Sonnenauf- und -untergang**: „Wann geht die Sonne unter in Hamburg?“ (ohne Ort nimmt JARVIS deinen Wohnort).",
+      "**Tagesbriefing**: „Guten Morgen“ oder „Tagesbriefing“ zeigt Datum, Wetter am Wohnort, aktive Erinnerungen, offene Listen und die Schlagzeilen in einer Antwort."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "75QB0kPH+Mg5kP9l7tQcgLA51AxZ/EKYeOiE+d07WwAk1WN8F7gyF4K6b6TZmSeLEn+8CUMfbrg/eYisx24P5w=="
+  "signature": "FoRCxBSh7AHNAhZBdve5BdWipPfNY5oq109a4npSjmBsqnKjXpP/TYZLUiK8it5SK5fIaIBUCL2cJLFH1fbxAw=="
 }
