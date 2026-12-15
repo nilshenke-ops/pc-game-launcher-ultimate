@@ -143,12 +143,12 @@ function deviceKey(): Promise<CryptoKey> {
   if (!deviceKeysSupported()) return Promise.reject(new FreeAiError("Dieser Browser kann hier keinen Geräteschlüssel speichern (privates Fenster?)."));
   return (deviceKeyP ??= loadOrCreateDeviceKey().catch((e) => { deviceKeyP = null; throw new FreeAiError("Der Geräteschlüssel ließ sich nicht anlegen: " + ((e as Error).message || "Speicher blockiert") + "."); }));
 }
-async function lockDevice(purpose: string, secret: string): Promise<Locked> {
+export async function lockDevice(purpose: string, secret: string): Promise<Locked> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(purpose) }, await deviceKey(), new TextEncoder().encode(secret)));
   return { v: 2, iv: b64(iv), ct: b64(ct) };
 }
-async function unlockDevice(purpose: string, l: Locked): Promise<string | null> {
+export async function unlockDevice(purpose: string, l: Locked): Promise<string | null> {
   if (l.v !== 2) return null;
   try {
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(l.iv) as BufferSource, additionalData: new TextEncoder().encode(purpose) }, await deviceKey(), unb64(l.ct) as BufferSource);

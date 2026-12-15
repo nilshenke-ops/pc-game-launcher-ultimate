@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.109.0 – 2026-12-15
+
+### Neu
+- „Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen.
+- Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen.
+- JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor.
+
 ## 3.108.0 – 2026-12-15
 
 ### Neu
