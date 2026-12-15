@@ -36,6 +36,14 @@ async function wikipedia(lang: "de" | "en", words: string, f: Fetcher, signal?: 
   return Object.values(j.query?.pages ?? {}).filter((p) => p.extract && p.extract.length > 60).sort((a, b) => (a.index ?? 9) - (b.index ?? 9))
     .map((p) => ({ title: p.title, text: p.extract!.replace(/\s+/g, " ").trim(), url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`, src: `Wikipedia (${lang})` }));
 }
+/** PCGamingWiki: where savegames, configs and fixes of a PC game are – only asked when the question is about a game. */
+async function pcgw(words: string, f: Fetcher, signal?: AbortSignal): Promise<Passage[]> {
+  const url = `https://www.pcgamingwiki.com/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(words)}&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&origin=*`;
+  const j = await getJson<{ query?: { pages?: Record<string, { title: string; extract?: string; index?: number }> } }>(url, f, signal);
+  return Object.values(j.query?.pages ?? {}).filter((p) => p.extract && p.extract.length > 60).sort((a, b) => (a.index ?? 9) - (b.index ?? 9))
+    .map((p) => ({ title: p.title, text: p.extract!.replace(/\s+/g, " ").trim(), url: `https://www.pcgamingwiki.com/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`, src: "PCGamingWiki" }));
+}
+const GAMEY = /\b(spiel\w*|game\w*|savegame\w*|speicherstand|speicherstände|config|ini|mods?|patch\w*|update\w*|steam|epic|gog|xbox|fps|ruckelt|stürzt|crash\w*|abstürz\w*|controller|ultrawide|dlss|fsr|konsole)\b/i;
 async function duck(words: string, f: Fetcher, signal?: AbortSignal): Promise<Passage[]> {
   const j = await getJson<{ AbstractText?: string; AbstractURL?: string; Heading?: string; Answer?: string }>(`https://api.duckduckgo.com/?q=${encodeURIComponent(words)}&format=json&no_html=1&skip_disambig=1&t=pgl`, f, signal);
   const out: Passage[] = [];
@@ -48,10 +56,12 @@ async function duck(words: string, f: Fetcher, signal?: AbortSignal): Promise<Pa
 export async function groundFor(question: string, o: { fetcher?: Fetcher; signal?: AbortSignal } = {}): Promise<Grounding | null> {
   if (!worthGrounding(question)) return null;
   const f = o.fetcher ?? fetch, words = searchWords(question);
-  const results = await Promise.all([wikipedia("de", words, f, o.signal), wikipedia("en", words, f, o.signal), duck(words, f, o.signal)].map((p) => p.catch(() => [] as Passage[])));
+  const jobs = [wikipedia("de", words, f, o.signal), wikipedia("en", words, f, o.signal), duck(words, f, o.signal)];
+  if (GAMEY.test(question)) jobs.push(pcgw(words, f, o.signal));
+  const results = await Promise.all(jobs.map((p) => p.catch(() => [] as Passage[])));
   // de first, then ddg, then en; drop duplicates by title; at most 4 passages.
-  const [de, en, dd] = results, seen = new Set<string>(), picked: Passage[] = [];
-  for (const p of [...dd.slice(0, 1), ...de.slice(0, 2), ...en.slice(0, 2), ...dd.slice(1)]) { const k = p.title.toLowerCase(); if (seen.has(k) || picked.length >= 4) continue; seen.add(k); picked.push(p); }
+  const [de, en, dd, pc = []] = results, seen = new Set<string>(), picked: Passage[] = [];
+  for (const p of [...pc.slice(0, 2), ...dd.slice(0, 1), ...de.slice(0, 2), ...en.slice(0, 2), ...dd.slice(1)]) { const k = p.title.toLowerCase(); if (seen.has(k) || picked.length >= 4) continue; seen.add(k); picked.push(p); }
   if (!picked.length) return null;
   const body = picked.map((p, i) => `[${i + 1}] ${p.title} (${p.src}): ${p.text}`).join("\n");
   return {

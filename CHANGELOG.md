@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.112.0 – 2026-12-15
+
+### Neu
+- Preisvergleich für Spiele: „Preisvergleich für Elden Ring“ oder „Wo kaufe ich Hades 2 günstig?“ zeigt die günstigsten Preise bei offiziellen Shops (Steam, GOG, Humble, Fanatical, Green Man Gaming u. a.) mit Bestpreis und Direktlink. Für Eneba, Instant Gaming, Gamivo, Kinguin, Allkeyshop, Xbox und Epic öffnen Knöpfe die Suche; deren Preise lassen sich ohne offene Schnittstelle nicht auslesen, das sagt JARVIS ehrlich.
+- „Welche Spiele sind gerade kostenlos?“ nennt aktuelle Gratis-Aktionen (Epic, Steam, GOG) mit Ablaufdatum.
+- Bei Fragen zu Spielen (Speicherorte, Fehler, Einstellungen) zieht JARVIS zusätzlich PCGamingWiki heran.
+
+### Verbessert
+- Preislisten werden zehn Minuten zwischengespeichert, Wiederholungen antworten sofort.
+
 ## 3.111.0 – 2026-12-15
 
 ### Neu
