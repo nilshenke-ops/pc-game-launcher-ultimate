@@ -49,7 +49,30 @@ export function cleanBoard(body) {
   return { title, desc, category, sounds };
 }
 
-export async function handleBoards(env, action, user, body, cors, { json, fail }, now = Date.now()) {
+/** The sounds on a MyInstants search page: [{ name, url }] (only allowed links, at most `max`). */
+export function parseSearch(html, max = 12) {
+  const paths = [...String(html).matchAll(/play\('(\/media\/sounds\/[^']+)'/g)].map((m) => m[1]);
+  const names = [...String(html).matchAll(/instant-link[^>]*>([^<]*)</g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+  const out = [], seen = new Set();
+  for (let i = 0; i < paths.length && out.length < max; i++) {
+    const url = cleanSoundUrl("https://www.myinstants.com" + paths[i]), name = clean(names[i], 60);
+    if (!url || !name || hasLink(name) || seen.has(url)) continue;
+    seen.add(url); out.push({ name, url });
+  }
+  return out;
+}
+
+export async function handleBoards(env, action, user, body, cors, { json, fail }, now = Date.now(), fetcher = fetch) {
+  if (action === "soundsearch") {
+    const q = clean(body?.q, 40).replace(/[^\p{L}\p{N} .'-]/gu, "").trim();
+    if (q.length < 2) return fail("invalid-params", "Wonach soll ich suchen?", 400, cors);
+    try {
+      const r = await fetcher(`https://www.myinstants.com/en/search/?name=${encodeURIComponent(q)}`, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PGL-Soundboard/1.0)", Accept: "text/html" } });
+      if (!r.ok) return fail("search-failed", "Die Soundsuche ist gerade nicht erreichbar.", 502, cors);
+      const html = (await r.text()).slice(0, 700_000);
+      return json({ ok: true, sounds: parseSearch(html, Math.min(24, Math.max(1, +body?.max || 12))) }, 200, cors);
+    } catch { return fail("search-failed", "Die Soundsuche ist gerade nicht erreichbar.", 502, cors); }
+  }
   await ensureBoardSchema(env);
   if (action === "boardlist") {
     const cat = CATEGORIES.includes(body?.category) ? body.category : null;

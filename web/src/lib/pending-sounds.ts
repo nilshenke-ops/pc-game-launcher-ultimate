@@ -128,12 +128,19 @@ export async function removePending(id: string) {
   await reload();
 }
 
-/** Plays a pending file on this device only (the PC does not have it yet). */
+/** Plays a pending sound on this device only (the PC does not have it yet): a file from its bytes, a link straight from its source. */
+let previewing: HTMLAudioElement | null = null;
 export function previewPending(p: PendingSound) {
-  if (!p.data) return;
-  const audio = new Audio(URL.createObjectURL(new Blob([p.data])));
-  audio.onended = () => URL.revokeObjectURL(audio.src);
-  audio.play().catch(() => URL.revokeObjectURL(audio.src));
+  try { previewing?.pause(); } catch { /* none */ }
+  if (p.data) {
+    const audio = new Audio(URL.createObjectURL(new Blob([p.data])));
+    audio.onended = () => URL.revokeObjectURL(audio.src);
+    previewing = audio;
+    audio.play().catch(() => URL.revokeObjectURL(audio.src));
+  } else if (p.url?.startsWith("https://")) {
+    previewing = new Audio(p.url);
+    previewing.play().catch(() => undefined);
+  }
 }
 
 function toBase64(buf: Uint8Array) {

@@ -32,7 +32,8 @@ export function orderIntent(raw: string): OrderIntent | null {
 }
 
 /** The PC is away and the person gives a plain command: it is kept for later (JARVIS says so and it can be deleted). */
-export const offlineCommand = (raw: string): boolean => ACTION.test(raw.trim().replace(/^jarvis[\s,:]*/i, "")) && !/\?\s*$/.test(raw) && raw.trim().split(/\s+/).length <= 14;
+const OFFLINE_ACTION = /^(?:starte|öffne|schlie[ßs]e|beende|aktiviere|deaktiviere|installiere|aktualisiere)\w*\b/i;
+export const offlineCommand = (raw: string): boolean => OFFLINE_ACTION.test(raw.trim().replace(/^jarvis[\s,:]*/i, "")) && !/\?\s*$/.test(raw) && raw.trim().split(/\s+/).length <= 14;
 
 export function addOrder(i: OrderIntent, now = Date.now()): Order {
   const all = orders();

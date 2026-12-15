@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.128.0 – 2026-12-15
+
+### Neu
+- **JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen.
+
+### Verbessert
+- **Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin.
+
+### Behoben
+- Normale Befehle wie „Stell einen Timer auf 10 Minuten“ oder „Mach mir ein Soundboard …“ wurden ohne PC fälschlich als vorgemerkter PC-Auftrag gespeichert. Vorgemerkt werden jetzt nur noch echte PC-Befehle wie „Starte …“ oder „Öffne …“.
+
 ## 3.127.0 – 2026-12-15
 
 ### Neu
