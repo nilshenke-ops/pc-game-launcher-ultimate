@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.132.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.132.0/PCGameLauncherCompanion.exe",
+    "size": 106667557,
+    "sha256": "42aae4108c250411e047c2fd4fe51cadd601f4ad5f6c36ed086537dfcd2358b5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.132.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.132.0/PCGameLauncherCompanion-3.132.0-win-x64.zip",
+      "size": 100928268,
+      "sha256": "07b0d8906036deb751e6962e29c42fb4d66474b5e1e53e319e50e7bbe3ce8ad3"
+    },
+    "notes": "Minispiele-Übersicht neu gestaltet: Spiele in Gruppen (Karten, Brett & Strategie, Denken & Wörter, Arcade) mit farbigen Karten, Symbol, Kurzbeschreibung und Schlagwörtern. · Kartentische (Rommé, Kartenwirbel, Poker): Filztisch mit Holzrand, schönere Karten, Kartenstapel mit Zähler-Badge statt überlappendem Text. · Rommé und Kartenwirbel: Die Hand passt jetzt immer auf den Bildschirm (Karten überlappen je nach Anzahl) statt rechts und links abgeschnitten zu werden.",
+    "changes": {
+      "neu": [
+        "Minispiele-Übersicht neu gestaltet: Spiele in Gruppen (Karten, Brett & Strategie, Denken & Wörter, Arcade) mit farbigen Karten, Symbol, Kurzbeschreibung und Schlagwörtern."
+      ],
+      "verbessert": [
+        "Kartentische (Rommé, Kartenwirbel, Poker): Filztisch mit Holzrand, schönere Karten, Kartenstapel mit Zähler-Badge statt überlappendem Text.",
+        "Rommé und Kartenwirbel: Die Hand passt jetzt immer auf den Bildschirm (Karten überlappen je nach Anzahl) statt rechts und links abgeschnitten zu werden."
+      ],
+      "behoben": []
+    },
+    "signature": "L69gmgODxUkpiGZPGCEac7zuPE5J20mtF/Kqllm7367id8cIJEoYOaMTkXSzbxSyY8tCSCbFy5r7ths+NQhi6A=="
+  },
+  {
     "version": "3.131.1",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1273,29 +1300,5 @@
       ]
     },
     "signature": "o5wOm3iaJcNFv5nFWC8etVUXIrYine3EZXj83xlSnM0ThBR/nimInk987RyAe7m7R29TFgGIKk7aEQbhDXn/rg=="
-  },
-  {
-    "version": "3.98.1",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion.exe",
-    "size": 106058455,
-    "sha256": "68dfab32f3cf63568e8c67e4cededbf8cf483c8348ffcdc3db821b0e8e83f07f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.98.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.1/PCGameLauncherCompanion-3.98.1-win-x64.zip",
-      "size": 100319171,
-      "sha256": "fc8fb0d067e4b5b66d89e792aede920dfc2e98c848c88217508fd59025e9e578"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Schach-Analyse, Probier-Modus: Der beste Zug wird nach jedem Zug – für beide Seiten und bis zum Matt – automatisch als Pfeil gezeigt, ohne den Tipp-Knopf."
-      ]
-    },
-    "signature": "CobGy3uy1GHHfOB04YvJ+9J3lkDccurNK+CachmsaWUFi4wo5cqY0Mo4rVW8d9jvui1xGZvqJNsb+euDWAa5jA=="
   }
 ]
