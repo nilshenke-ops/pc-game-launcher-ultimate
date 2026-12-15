@@ -1,27 +1,26 @@
 {
-  "version": "3.122.0",
+  "version": "3.123.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.122.0/PCGameLauncherCompanion.exe",
-  "size": 106524576,
-  "sha256": "70b9812c93cb925776d52c5a7c2dfdd5fd97e014ce79d1fabe91ffb2bbd07593",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion.exe",
+  "size": 106632658,
+  "sha256": "1def5d495c21ae355059b994562b6a464b221a8a702be7c2b40e6f2cd9006381",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.122.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.122.0/PCGameLauncherCompanion-3.122.0-win-x64.zip",
-    "size": 100785911,
-    "sha256": "f4f6ce023381746020b18659fb441cb0b206aedd30561e6007b41d522be47c18"
+    "fileName": "PCGameLauncherCompanion-3.123.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion-3.123.0-win-x64.zip",
+    "size": 100893454,
+    "sha256": "5a502f5812a5f1e910e63696544908e33c92ffc99b8d818058c73ff6af0e1fad"
   },
-  "notes": "Neue Sprach-Engine „Realistisch (TTSForFree)“: eine Gemini-Stimme (deutsche Berater- und Erzähler-Stimme, dazu Erinome und Charon) liest JARVIS-Antworten vor. Auswahl unter KI-Verwaltung → Sprache sprechen, mit eigenem TTSForFree-Schlüssel; der Cloud-Dienst reicht die Anfrage durch, der Schlüssel wird dort nicht gespeichert. · Schutz fürs Guthaben: höchstens 300 Zeichen pro Antwort und 10 Antworten pro Tag; bei jedem Fehler spricht die Browser-Stimme weiter, der Grund steht in der KI-Verwaltung. · JARVIS auf Handy und iPad: der Tab „Gespräch“ ist jetzt ein reines Chat-Fenster – es füllt den Bildschirm, der Verlauf scrollt darin, das Eingabefeld bleibt unten. Status, „Aufträge direkt ausführen“ und der Hinweis ohne PC liegen im Tab „KI & Einstellungen“; ein Tipp auf das Status-Abzeichen oben öffnet ihn.",
+  "notes": "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet. · Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter. · Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft.",
   "changes": {
     "neu": [
-      "Neue Sprach-Engine „Realistisch (TTSForFree)“: eine Gemini-Stimme (deutsche Berater- und Erzähler-Stimme, dazu Erinome und Charon) liest JARVIS-Antworten vor. Auswahl unter KI-Verwaltung → Sprache sprechen, mit eigenem TTSForFree-Schlüssel; der Cloud-Dienst reicht die Anfrage durch, der Schlüssel wird dort nicht gespeichert.",
-      "Schutz fürs Guthaben: höchstens 300 Zeichen pro Antwort und 10 Antworten pro Tag; bei jedem Fehler spricht die Browser-Stimme weiter, der Grund steht in der KI-Verwaltung."
+      "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet.",
+      "Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter.",
+      "Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft."
     ],
-    "verbessert": [
-      "JARVIS auf Handy und iPad: der Tab „Gespräch“ ist jetzt ein reines Chat-Fenster – es füllt den Bildschirm, der Verlauf scrollt darin, das Eingabefeld bleibt unten. Status, „Aufträge direkt ausführen“ und der Hinweis ohne PC liegen im Tab „KI & Einstellungen“; ein Tipp auf das Status-Abzeichen oben öffnet ihn."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "bymOj6gm1lFF759iQkMz5wYQrGGu+1jsvbj7sbeHGNChwkiGfMyx3efY+2ErPpYZS3JatmOG0+1Y0BH9uAeiOA=="
+  "signature": "75QB0kPH+Mg5kP9l7tQcgLA51AxZ/EKYeOiE+d07WwAk1WN8F7gyF4K6b6TZmSeLEn+8CUMfbrg/eYisx24P5w=="
 }
