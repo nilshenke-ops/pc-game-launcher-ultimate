@@ -1,26 +1,26 @@
 {
-  "version": "3.113.1",
+  "version": "3.114.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion.exe",
-  "size": 106504277,
-  "sha256": "b704f62926534688bfaf4d073ffc24ba2198b1c80cebbcc40102e42c562cfd85",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.114.0/PCGameLauncherCompanion.exe",
+  "size": 106506406,
+  "sha256": "11f284759a37b3a4d97391ecfdbfda593c921d97d066f4835fcd3f4d5976f227",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.113.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion-3.113.1-win-x64.zip",
-    "size": 100765153,
-    "sha256": "7c7257672d53a3ea3a2678b87e1cdaf10a0998cb4d7990ed4fa5c516c9f5a1d4"
+    "fileName": "PCGameLauncherCompanion-3.114.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.114.0/PCGameLauncherCompanion-3.114.0-win-x64.zip",
+    "size": 100767579,
+    "sha256": "bf045c3f16d679c43f088fc1902bf35b283df0951c3e00779238d35dc79f0087"
   },
-  "notes": "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet). · Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt). · Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen.",
+  "notes": "Schach-Analyse: Neue Partieübersicht im Stil von Chess.com. Genauigkeit beider Seiten und pro Bewertung (Brillant bis Patzer) die Anzahl links und rechts, mit dem Symbol in der Mitte und dem grünen Knopf „Partieanalyse starten“. · Schach zu viert: Die Figuren selbst sind jetzt in der Spielerfarbe (Rot, Blau, Gelb, Grün), ohne farbige Scheibe dahinter. Das Brett ist flach in 2D, ohne Verlauf und Schatten.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Schach-Analyse: Neue Partieübersicht im Stil von Chess.com. Genauigkeit beider Seiten und pro Bewertung (Brillant bis Patzer) die Anzahl links und rechts, mit dem Symbol in der Mitte und dem grünen Knopf „Partieanalyse starten“."
+    ],
     "verbessert": [
-      "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet).",
-      "Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt).",
-      "Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen."
+      "Schach zu viert: Die Figuren selbst sind jetzt in der Spielerfarbe (Rot, Blau, Gelb, Grün), ohne farbige Scheibe dahinter. Das Brett ist flach in 2D, ohne Verlauf und Schatten."
     ],
     "behoben": []
   },
-  "signature": "Ytpbbv4EOL5HiCV7LDJQpOBch2+ctrPFru5bRAokXhfKPUGAKQLStXXlPda/YwL7OjMRyi5BmHVuZbTA7bzn5g=="
+  "signature": "TQfE+v+1+zg0PSOIH8AbB/nu0CqbY1DcyM6vTSjWkMaThMrFOAbnqAUYLw83zP6LusEqKXTZB12QcCEEwRCgjA=="
 }

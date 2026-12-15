@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.114.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.114.0/PCGameLauncherCompanion.exe",
+    "size": 106506406,
+    "sha256": "11f284759a37b3a4d97391ecfdbfda593c921d97d066f4835fcd3f4d5976f227",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.114.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.114.0/PCGameLauncherCompanion-3.114.0-win-x64.zip",
+      "size": 100767579,
+      "sha256": "bf045c3f16d679c43f088fc1902bf35b283df0951c3e00779238d35dc79f0087"
+    },
+    "notes": "Schach-Analyse: Neue Partieübersicht im Stil von Chess.com. Genauigkeit beider Seiten und pro Bewertung (Brillant bis Patzer) die Anzahl links und rechts, mit dem Symbol in der Mitte und dem grünen Knopf „Partieanalyse starten“. · Schach zu viert: Die Figuren selbst sind jetzt in der Spielerfarbe (Rot, Blau, Gelb, Grün), ohne farbige Scheibe dahinter. Das Brett ist flach in 2D, ohne Verlauf und Schatten.",
+    "changes": {
+      "neu": [
+        "Schach-Analyse: Neue Partieübersicht im Stil von Chess.com. Genauigkeit beider Seiten und pro Bewertung (Brillant bis Patzer) die Anzahl links und rechts, mit dem Symbol in der Mitte und dem grünen Knopf „Partieanalyse starten“."
+      ],
+      "verbessert": [
+        "Schach zu viert: Die Figuren selbst sind jetzt in der Spielerfarbe (Rot, Blau, Gelb, Grün), ohne farbige Scheibe dahinter. Das Brett ist flach in 2D, ohne Verlauf und Schatten."
+      ],
+      "behoben": []
+    },
+    "signature": "TQfE+v+1+zg0PSOIH8AbB/nu0CqbY1DcyM6vTSjWkMaThMrFOAbnqAUYLw83zP6LusEqKXTZB12QcCEEwRCgjA=="
+  },
+  {
     "version": "3.113.1",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1299,32 +1325,5 @@
       "behoben": []
     },
     "signature": "xYPekxu3beFVSGb0wza4LKYS4IT0aIF+dpN9hXgdSRBcC26dIoAWarUXB9EuKZCK1b+KXZBuLSN75w4l4lz8dA=="
-  },
-  {
-    "version": "3.76.0",
-    "date": "2026-12-09",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion.exe",
-    "size": 98988180,
-    "sha256": "b34d67fffaf56673dc7e4873d204d026acc0acd4849a1096dde95bf48c6e1578",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.76.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.76.0/PCGameLauncherCompanion-3.76.0-win-x64.zip",
-      "size": 93249923,
-      "sha256": "329763fdc5e525b37dea431878951499d710485ae22094944e651c2b2afddbd4"
-    },
-    "notes": "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen. · **Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben. · Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy.",
-    "changes": {
-      "neu": [
-        "**Jedes Werkzeug hat jetzt seine eigene Seite im Menü:** Notizen, Aufgaben, Timer, Rechner, Tastenkürzel, Würfel & Teams, Radio und Musik & Video (Spotify, YouTube, Twitch). „Werkzeuge“ ist nur noch die Übersicht mit Kacheln zu allen.",
-        "**Neuer Rechner im Stil des Handy-Rechners:** dunkel mit großen runden Tasten (AC, Klammern, %, ÷ × − +, Komma, Löschen, =), Ergebnis schon beim Tippen, Verlauf über das Uhr-Symbol, offene Klammern werden fürs Ergebnis automatisch geschlossen, auch mit der Tastatur bedienbar. Umrechner und Download-Zeit stehen daneben."
-      ],
-      "verbessert": [
-        "Der Umrechner ordnet seine Felder sauber an, auch auf dem Handy."
-      ],
-      "behoben": []
-    },
-    "signature": "kp7ucjnlq+UUzWx+Ji8U7aUInVyYQGQo196paVSXb1ObY7CG+Sr3DzCu3oT+mCbo17NsOpbLh/jSxUP86YwRrA=="
   }
 ]
