@@ -1,24 +1,25 @@
 {
-  "version": "3.125.1",
+  "version": "3.126.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion.exe",
-  "size": 106642083,
-  "sha256": "9eb93e3c02b8c920084aa6eee838c312b6e5bd8358d1aa24e90948876ed4ab46",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.126.0/PCGameLauncherCompanion.exe",
+  "size": 106649226,
+  "sha256": "a700b4d3efbc93b5225fe026662aa6956bd50374adf8e6c54ebdf20f4752e214",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.125.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion-3.125.1-win-x64.zip",
-    "size": 100903250,
-    "sha256": "664d7442e2a50fd07c3737221e81c24832d74687c489556fba7cfd4282749016"
+    "fileName": "PCGameLauncherCompanion-3.126.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.126.0/PCGameLauncherCompanion-3.126.0-win-x64.zip",
+    "size": 100909918,
+    "sha256": "effeff4a8c9eb1fc83692a9a3ee5b2a7fb2b465ef7da723178a54caf4e86f106"
   },
-  "notes": "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen.",
+  "notes": "**Soundboard-Galerie** (Knopf „Galerie“ im Soundboard, auch ohne PC): fertige Boards für **Schach**, **Minecraft**, **Mit Freunden reden** (Discord-Töne, Reaktionen) und **Beliebt** (Vine Boom, Oof, Windows-Fehler …). Jeder Sound lässt sich probehören und mit „Hinzufügen“ – oder das ganze Board mit „Alle hinzufügen“ – ins eigene Soundboard holen. Ohne PC merkt sich das Gerät die Sounds und schickt sie über die Cloud an den PC. · **Community-Boards:** Mit Cloud-Konto kannst du eigene Boards online stellen („Eigenes online stellen“, auch als Vorlage aus einem fertigen Board) und die Boards anderer ansehen, hinzufügen oder melden. Gespeichert wird nur eine Liste von Links zu MyInstants – keine Audiodateien. Bis zu 5 Boards pro Konto, nach 3 Meldungen verschwindet ein Board.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen."
+    "neu": [
+      "**Soundboard-Galerie** (Knopf „Galerie“ im Soundboard, auch ohne PC): fertige Boards für **Schach**, **Minecraft**, **Mit Freunden reden** (Discord-Töne, Reaktionen) und **Beliebt** (Vine Boom, Oof, Windows-Fehler …). Jeder Sound lässt sich probehören und mit „Hinzufügen“ – oder das ganze Board mit „Alle hinzufügen“ – ins eigene Soundboard holen. Ohne PC merkt sich das Gerät die Sounds und schickt sie über die Cloud an den PC.",
+      "**Community-Boards:** Mit Cloud-Konto kannst du eigene Boards online stellen („Eigenes online stellen“, auch als Vorlage aus einem fertigen Board) und die Boards anderer ansehen, hinzufügen oder melden. Gespeichert wird nur eine Liste von Links zu MyInstants – keine Audiodateien. Bis zu 5 Boards pro Konto, nach 3 Meldungen verschwindet ein Board."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "h8nL0sQ66GnLDcG3nhjqs9d75Pl5/1iKpjeqyy/lf33Q4QiyAgd6yRMzvZ1ifBcYKQHww8Sje01RyGpciL6Ucg=="
+  "signature": "09OZXlHtnD0G2pGvZ2g5OlnZSRRBCYnp+xED2erx+vO0yi2Zzh0i/6RCmxnmuPfPH33cJBTFANqGt3dyBDvr1w=="
 }
