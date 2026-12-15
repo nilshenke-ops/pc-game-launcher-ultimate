@@ -121,7 +121,7 @@ export default function Wirbel() {
       <div className="mg-status"><span>{status}</span></div>
       <p className="tb-log">{lastText}</p>
       {me >= 0 && (covered ? <PassCover name={names[s.turn]} onReveal={() => setShown(s.turn)} /> : (
-        <div className="tb-hand wb" style={{ "--k": hand.length } as CSSProperties}>
+        <div className="tb-hand wb" style={{ "--k": hand.length, "--ov": Math.min(0.64, Math.max(0, (hand.length - 5) * 0.058)) } as CSSProperties}>
           {hand.map((id) => {
             const ok = myTurn && canPlay(s, id) && (s.drew === null || id === s.drew);
             return <WCard key={id} id={id} onClick={() => play(id)} state={myTurn ? (ok ? "ok" : "no") : ""} />;
