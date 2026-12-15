@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.116.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion.exe",
+    "size": 106512904,
+    "sha256": "6bf9440644593072b1ca96596a2e79a63e7ff70c2d41683a3ad4b3b1804c8189",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.116.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion-3.116.0-win-x64.zip",
+      "size": 100773925,
+      "sha256": "153942c51a43c756efe5ce33aa86f3196b8f8843a849c0e76c28f6a73be87ff1"
+    },
+    "notes": "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer. · Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar).",
+    "changes": {
+      "neu": [
+        "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer."
+      ],
+      "verbessert": [
+        "Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar)."
+      ],
+      "behoben": []
+    },
+    "signature": "DQN4xtIBRQ+tWlJPSKu1GdAzvr3fndcDQRis95zyOtMN41XCum6BnFq4DoD4VMtUsqxuCBpZaEO2Q2VDyYoJhw=="
+  },
+  {
     "version": "3.115.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1300,34 +1326,5 @@
       "behoben": []
     },
     "signature": "ORrQTS/POoINJpRC0TRU0evS+kuRrAIeO3YtwFye/8nkFagB7+kQi/ilWq3V9w9tq71If7FWvPUOxm5dOmbBPQ=="
-  },
-  {
-    "version": "3.79.0",
-    "date": "2026-12-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.0/PCGameLauncherCompanion.exe",
-    "size": 99451488,
-    "sha256": "6cbdc6981b424dd5f72820c3180cfad0929c0bface871a20d9b93a0efd30babd",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.79.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.79.0/PCGameLauncherCompanion-3.79.0-win-x64.zip",
-      "size": 93713130,
-      "sha256": "b9e667a2fa75d455585b799ac1b37f0949985526aaf4da991f8cabf6d8a8c710"
-    },
-    "notes": "**Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht. · **Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online. · **Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.",
-    "changes": {
-      "neu": [
-        "**Acht Minispiele mit eigener Seite:** Tic-Tac-Toe, Flaggen-Quiz, Vier gewinnt, Memory, Snake, 2048, Minesweeper und Schere-Stein-Papier – im Menü unter Spielbegleiter → Minispiele und in der Werkzeug-Übersicht.",
-        "**Tic-Tac-Toe in vier Modi:** Klassisch, Umsetzen (nur 3 Steine, danach wird immer einer umgesetzt), Verschwinden (der älteste Stein verschwindet) und 5×5 mit vier in einer Reihe – gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online.",
-        "**Online spielen über einen Raumcode:** Raum erstellen, 6-stelligen Code oder Einladungslink schicken, Freunde treten bei. Geht bei Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier und im Flaggen-Duell.",
-        "**Flaggen-Quiz:** 196 Länder, nach Kontinent wählbar, in den Modi Flagge → Land, Land → Flagge, 60-Sekunden-Zeitrennen und Online-Duell mit denselben 10 Flaggen für alle.",
-        "**Vier gewinnt** gegen den Computer (drei Stärken), zu zweit oder online; **Memory** allein auf Bestzeit oder zu zweit; **Snake** mit oder ohne Wände; **2048** mit Rückgängig; **Minesweeper** in drei Größen mit sicherem ersten Klick; **Schere-Stein-Papier** auch mit Echse und Spock.",
-        "**Fürs Handy gemacht:** Alle Spiele lassen sich per Tippen und Wischen spielen (Snake reagiert schon während des Wischens, dazu ein Steuerkreuz), mit kurzer Vibration bei Zügen und Spielende (Android), kompakter Ansicht und „Einladen“ über das Teilen-Menü des Handys (WhatsApp, Nachrichten …)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "2/wnicp2t+Ea43TvfZgsswOzASLfm5BdxNm9o0yM8EeVY2RWDjxSO0f6TZpU4S65SDRqjbLQKrI3lXAfUdWXAA=="
   }
 ]
