@@ -1,24 +1,26 @@
 {
-  "version": "3.108.0",
+  "version": "3.109.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion.exe",
-  "size": 106488855,
-  "sha256": "a3439339693a349aa9e3b93b6d04f930b9950665b79c50bf7e4f7b224bbf1a58",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion.exe",
+  "size": 106491441,
+  "sha256": "d3f7a731367ab2a0783d78855727c44a87fbf9b53f1e3e3d953941ec8a4b9372",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.108.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion-3.108.0-win-x64.zip",
-    "size": 100749561,
-    "sha256": "bc3a59b60c178f6e2991b8aa21efec2f584e45372f759930347eeaa44d0e2e38"
+    "fileName": "PCGameLauncherCompanion-3.109.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion-3.109.0-win-x64.zip",
+    "size": 100752117,
+    "sha256": "16e28fccf99f77535ca48ffb22fd5963be4f269459bbb4c8b8f007e5bd394557"
   },
-  "notes": "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung.",
+  "notes": "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen. · Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen. · JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor.",
   "changes": {
     "neu": [
-      "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung."
+      "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen.",
+      "Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen.",
+      "JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "t1wydNAl61ssUXRfmpqDBqpJOpbwFazwEIwqlc6iU7Nss2jo3qoz3bi1c341X75yqvHhFe7dHipQvQkyset1+w=="
+  "signature": "ipnI3ajkgHrrkRnHwKbhCN31jZLChYqYnTFHKMOqoPJ17qQVzh9LdKmmRfDG7xMFZwNHgedq8MQ8XCMgNsdt0Q=="
 }

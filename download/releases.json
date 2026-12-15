@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.109.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion.exe",
+    "size": 106491441,
+    "sha256": "d3f7a731367ab2a0783d78855727c44a87fbf9b53f1e3e3d953941ec8a4b9372",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.109.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion-3.109.0-win-x64.zip",
+      "size": 100752117,
+      "sha256": "16e28fccf99f77535ca48ffb22fd5963be4f269459bbb4c8b8f007e5bd394557"
+    },
+    "notes": "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen. · Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen. · JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor.",
+    "changes": {
+      "neu": [
+        "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen.",
+        "Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen.",
+        "JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "ipnI3ajkgHrrkRnHwKbhCN31jZLChYqYnTFHKMOqoPJ17qQVzh9LdKmmRfDG7xMFZwNHgedq8MQ8XCMgNsdt0Q=="
+  },
+  {
     "version": "3.108.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1294,30 +1320,5 @@
       "behoben": []
     },
     "signature": "oyqTK01ZSB7r8UvJS/m44ZHDums9xobAsQzv01K76r8n5pbZcZ0vdNfrRHJWYRDITQewsW0GORYKuqVULIi9sA=="
-  },
-  {
-    "version": "3.71.0",
-    "date": "2026-12-04",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion.exe",
-    "size": 95629973,
-    "sha256": "48a93f3789f71a968905905f4b2cfd8d78443804c0e87572f6f24639658f9b41",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.71.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.71.0/PCGameLauncherCompanion-3.71.0-win-x64.zip",
-      "size": 89902591,
-      "sha256": "4675168f84a10ac42606db2aabdd1ba011beca5c987c1865240fa4ff58b3ca24"
-    },
-    "notes": "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist. · **Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Weniger Arbeitsspeicher, wenn Fenster lange versteckt sind.** Hauptfenster (im Infobereich oder minimiert), großes Overlay, Desktop-Widgets und JARVIS-Insel wurden beim Ausblenden bisher nur pausiert – ihr Browser-Prozess blieb im Speicher. Sind sie länger als 5 Minuten versteckt, wird die Oberfläche jetzt ganz geschlossen und gibt ihren Speicher an Windows zurück. Beim nächsten Öffnen wird sie neu aufgebaut: das Hauptfenster an derselben Seite, Widgets an derselben Stelle, die Insel mit Position und Deckkraft. Kürzere Pausen bleiben wie bisher (sofort wieder da). Spielt eine Seite gerade Ton, wartet das Schließen, bis sie still ist.",
-        "**Schnellerer Start der App und ihrer Fenster.** Der Teil, den jedes Fenster beim Start lädt, ist um ein Drittel kleiner (928 → 612 kB). Erst bei Bedarf geladen werden jetzt:"
-      ],
-      "behoben": []
-    },
-    "signature": "ctBeWxHP+5On+K7Mx4KETvJZWvpIG8u2DgUBLc+CDImwSBT66hqBq6t3mAguZZ2Y60bNGoOKPUym4ZmMGlIXpQ=="
   }
 ]
