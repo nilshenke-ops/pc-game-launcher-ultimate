@@ -6,10 +6,12 @@
 
 const TOKEN_KEY = "pgl.lichess.auth", PKCE_KEY = "pgl.lichess.pkce", ERR_KEY = "pgl.lichess.err";
 const CLIENT_ID = "nexus-gaming-hub";
-const SCOPES = "board:play challenge:write";
+const SCOPES = "board:play challenge:write follow:read follow:write";
 const API = "https://lichess.org";
 
-export interface LichessAuth { token: string; user: string; exp: number }
+export interface LichessAuth { token: string; user: string; exp: number; scope?: string }
+/** Signed in with the permission to read and change the Lichess friends list (older sign-ins have to be repeated once). */
+export const lichessCanFollow = () => !!lichessAuth()?.scope?.includes("follow:write");
 export function lichessAuth(): LichessAuth | null {
   try {
     const a = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? "null") as LichessAuth | null;
@@ -68,7 +70,7 @@ export async function lichessFinishLogin(): Promise<void> {
     const tok = (await res.json()) as { access_token: string; expires_in: number };
     const me = await fetch(`${API}/api/account`, { headers: { Authorization: `Bearer ${tok.access_token}` } });
     const user = me.ok ? ((await me.json()) as { username: string }).username : "Lichess";
-    localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: tok.access_token, user, exp: Date.now() + Math.max(60, tok.expires_in) * 1000 }));
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: tok.access_token, user, scope: SCOPES, exp: Date.now() + Math.max(60, tok.expires_in) * 1000 }));
     clean();
   } catch { fail("Keine Verbindung zu Lichess."); }
 }
@@ -120,6 +122,15 @@ export interface LiAccount {
   perfs?: Record<string, { games: number; rating: number; prov?: boolean }>;
 }
 export const lichess = {
+  /** The accounts the signed-in person follows on Lichess (their friends there). */
+  following: async (): Promise<string[]> => {
+    const res = await call("/api/rel/following", { headers: { Accept: "application/x-ndjson" } });
+    const out: string[] = [];
+    for (const line of (await res.text()).split("\n")) { if (!line.trim()) continue; try { const u = JSON.parse(line) as { username?: string; id?: string }; if (u.username || u.id) out.push((u.username ?? u.id)!); } catch { /* skip */ } }
+    return out.slice(0, 300);
+  },
+  /** Follows a user on Lichess = adds them as a friend there. */
+  follow: async (name: string) => { await call(`/api/rel/follow/${encodeURIComponent(name)}`, { method: "POST" }); },
   /** The signed-in account: ratings per mode, number of games, time played. */
   account: async () => (await (await call("/api/account")).json()) as LiAccount,
   /** Incoming events: a game starts or ends. */

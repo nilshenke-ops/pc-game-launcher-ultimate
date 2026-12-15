@@ -9,16 +9,31 @@ import { useSyncExternalStore } from "react";
 import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play-online";
 import { readJson, writeJson } from "./rpc";
 
-export interface Friend { code: string; name: string; added: number }
+/** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
+export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
+
+export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
 export interface FriendStatus { online: boolean; name?: string; act?: Activity | null }
 export interface Invite { id: number; from: string; code: string; room: string; game: "chess"; at: number }
 export type Msg =
-  | { a: "st"; n: string; act: Activity | null }
+  | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
   | { a: "inv"; n: string; c: string; room: string; g: "chess" }
   | { a: "dec"; n: string; room: string };
 
-export const MAX_FRIENDS = 20;
+export const MAX_FRIENDS = 40;
+export const LI_RX = /^[A-Za-z0-9_-]{2,30}$/;
+/** The presence room of a Lichess name: everyone who knows the name computes the same room (no directory on any server). */
+export function liRoom(name: string): string {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", str = "pgl-li:" + name.trim().toLowerCase();
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  let out = "", x = (h2 >>> 0) * 4294967296 + (h1 >>> 0);
+  for (let i = 0; i < 6; i++) { out += A[x % A.length]; x = Math.floor(x / A.length); }
+  return out;
+}
 const ME_KEY = "pgl.fr.me", LIST_KEY = "pgl.fr.list", VIS_KEY = "pgl.fr.visible";
 
 // ---------------------------------------------------------------------------------- pure helpers (tested)
@@ -38,7 +53,7 @@ export function addFriendTo(list: Friend[], f: { code: string; name: string }, o
   if (f.code === own) return { list, error: "Das ist dein eigener Code." };
   const i = list.findIndex((x) => x.code === f.code);
   if (i >= 0) return { list: list.map((x, k) => (k === i && f.name ? { ...x, name: f.name } : x)) };
-  if (list.length >= MAX_FRIENDS) return { list, error: "Höchstens 20 Freunde." };
+  if (list.length >= MAX_FRIENDS) return { list, error: "Höchstens 40 Freunde." };
   return { list: [...list, { code: f.code, name: f.name || f.code, added: now }] };
 }
 /** Only well-formed messages are used – anything else from the room is ignored. */
@@ -47,6 +62,8 @@ export function validMsg(d: unknown): d is Msg {
   const m = d as Record<string, unknown>;
   if (m.a === "st") {
     if (typeof m.n !== "string") return false;
+    if (m.c !== undefined && !(typeof m.c === "string" && ROOM_RX.test(m.c))) return false;
+    if (m.li !== undefined && !(typeof m.li === "string" && LI_RX.test(m.li))) return false;
     if (m.act === null || m.act === undefined) return true;
     const a = m.act as Record<string, unknown>;
     return a.game === "chess" && typeof a.room === "string" && ROOM_RX.test(a.room) && typeof a.players === "number";
@@ -70,6 +87,8 @@ export function myCode(): string {
 export const friends = (): Friend[] => (readJson<Friend[]>(LIST_KEY) ?? []).filter((f) => f && ROOM_RX.test(f.code));
 export const visible = () => readJson<boolean>(VIS_KEY) !== false;
 export const myName = () => playerName() || "Gast";
+/** The Lichess name linked on this device (shared with friends so they can find you there). */
+export const myLichess = (): string => { const v = readJson<string>("pgl.mg.ch.liAccount"); return typeof v === "string" && LI_RX.test(v) ? v : ""; };
 
 // ---------------------------------------------------------------------------------- live connections
 
@@ -80,6 +99,7 @@ let snap: Snap = { status: {}, invites: [], act: null, mine: "off" };
 const listeners = new Set<() => void>();
 const set = (p: Partial<Snap>) => { snap = { ...snap, ...p }; listeners.forEach((l) => l()); };
 const own: Conn = { ws: null, tries: 0, seat: -1, owner: -1 };
+const ownLi: Conn = { ws: null, tries: 0, seat: -1, owner: -1 };
 const visits = new Map<string, Conn>();
 let started = false, inviteId = 1;
 
@@ -112,7 +132,16 @@ const sendOn = (conn: Conn, d: Msg, to?: number) => {
   const s = conn.ws; if (!s || s.readyState !== WebSocket.OPEN) return false;
   try { s.send(JSON.stringify(to === undefined ? { t: "msg", d } : { t: "msg", d, to })); return true; } catch { return false; }
 };
-const broadcastStatus = () => { sendOn(own, { a: "st", n: myName(), act: snap.act }); };
+const broadcastStatus = () => {
+  const li = myLichess();
+  sendOn(own, { a: "st", n: myName(), act: snap.act, ...(li ? { li } : {}) });
+  if (li && siteSignedIn()) sendOn(ownLi, { a: "st", n: myName(), act: snap.act, c: myCode(), li });
+};
+function openOwnLi() {
+  const li = myLichess();
+  if (ownLi.ws || !li || !visible() || !siteSignedIn()) return;
+  open(liRoom(li), ownLi, () => {}, () => broadcastStatus(), () => {});
+}
 
 function openOwn() {
   if (own.ws || !visible()) return;
@@ -134,7 +163,10 @@ function visit(f: Friend) {
   visits.set(f.code, conn);
   const put = (st: FriendStatus) => set({ status: { ...snap.status, [f.code]: st } });
   open(f.code, conn, (d, from) => {
-    if (d.a === "st") { conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null }); }
+    if (d.a === "st") {
+      conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null });
+      if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
+    }
     else if (d.a === "dec") onDecline?.(cleanName(d.n) || f.name, d.room);
   }, (peers) => {
     if (conn.owner >= 0 && !peers.some((p) => p.seat === conn.owner)) { conn.owner = -1; put({ online: false }); }
@@ -148,12 +180,12 @@ export const onInviteDeclined = (fn: (name: string, room: string) => void) => { 
 export function startFriendsLive() {
   if (!roomUrl("AAAAAA", "presence", "x")) return;
   started = true;
-  if (visible()) openOwn(); else if (own.ws) { close(own); set({ mine: "off" }); }
+  if (visible()) { openOwn(); openOwnLi(); } else { if (own.ws) { close(own); set({ mine: "off" }); } close(ownLi); }
   const list = friends(), codes = new Set(list.map((f) => f.code));
   for (const [code, conn] of visits) if (!codes.has(code)) { close(conn); visits.delete(code); const { [code]: _gone, ...rest } = snap.status; set({ status: rest }); }
   for (const f of list) visit(f);
 }
-export function stopFriendsLive() { started = false; close(own); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
+export function stopFriendsLive() { started = false; close(own); close(ownLi); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
 
 export function addFriend(input: string, name = ""): string | null {
   const p = parseFriend(input);
@@ -208,3 +240,29 @@ export function pendingChessJoin(): string | null {
   return j.room;
 }
 export const clearChessJoin = () => writeJson("pgl.mg.ch.join", null);
+
+
+// ---------------------------------------------------------------------------------- Lichess friends
+
+/** Asks the presence room of a Lichess name whether someone from this site answers (their site shares its friend code there). */
+export function probeLichess(name: string, timeoutMs = 4000): Promise<{ code: string; name: string } | null> {
+  return new Promise((resolve) => {
+    if (!siteSignedIn() || !LI_RX.test(name) || !roomUrl("AAAAAA", "presence", "x")) { resolve(null); return; }
+    const conn: Conn = { ws: null, tries: 0, seat: -1, owner: -1 };
+    let done = false;
+    const fin = (r: { code: string; name: string } | null) => { if (done) return; done = true; window.clearTimeout(tm); close(conn); resolve(r); };
+    const tm = window.setTimeout(() => fin(null), timeoutMs);
+    open(liRoom(name), conn, (d) => { if (d.a === "st" && d.c && d.li && d.li.toLowerCase() === name.toLowerCase() && d.c !== myCode()) fin({ code: d.c, name: cleanName(d.n) || name }); }, () => {}, () => {});
+  });
+}
+/** Adds the friend from a Lichess name when that person is on this site; returns what happened. */
+export async function addFromLichess(name: string): Promise<"added" | "known" | "absent"> {
+  const hit = await probeLichess(name);
+  if (!hit) return "absent";
+  const list = friends();
+  if (list.some((x) => x.code === hit.code)) { writeJson(LIST_KEY, list.map((x) => (x.code === hit.code ? { ...x, li: name } : x))); set({}); return "known"; }
+  const r = addFriendTo(list, hit, myCode());
+  if (r.error) return "absent";
+  writeJson(LIST_KEY, r.list.map((x) => (x.code === hit.code ? { ...x, li: name } : x))); set({}); startFriendsLive();
+  return "added";
+}

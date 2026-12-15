@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.115.0 – 2026-12-15
+
+### Neu
+- **Lichess-Freunde und Seiten-Freunde:** Wer sein Lichess-Konto verbindet, bekommt seine Lichess-Freunde, die auch hier ein Konto haben, automatisch als Freunde hinzugefügt. Umgekehrt lässt sich auf der Freunde-Seite ein Lichess-Name direkt auf Lichess hinzufügen (und bei Treffer auch hier), und bei Freunden mit Lichess-Namen gibt es „Auf Lichess folgen“.
+- Die Lichess-Freunde-Funktionen sind nur nutzbar, wenn man auf dieser Website angemeldet ist; sonst sind sie gesperrt.
+- Die Freundesliste fasst jetzt bis zu 40 Freunde.
+
+### Verbessert
+- Wer sich schon früher bei Lichess angemeldet hat, muss sich einmal neu anmelden, damit die Freunde-Berechtigung dazukommt.
+
 ## 3.114.0 – 2026-12-15
 
 ### Neu
