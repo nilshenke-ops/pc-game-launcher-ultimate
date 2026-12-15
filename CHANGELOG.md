@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.113.1 – 2026-12-15
+
+### Verbessert
+- Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet).
+- Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt).
+- Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen.
+
 ## 3.113.0 – 2026-12-15
 
 ### Neu
