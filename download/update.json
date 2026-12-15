@@ -1,24 +1,26 @@
 {
-  "version": "3.119.0",
+  "version": "3.120.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.119.0/PCGameLauncherCompanion.exe",
-  "size": 106515804,
-  "sha256": "1c1ac75b32e4b0ae8c5debf072f973718a5d0bc579d4d2430afd58c74d24f949",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion.exe",
+  "size": 106516160,
+  "sha256": "fec917d03acecb606687ab9a5dd749360b2804710103a215966c922b333aa2c2",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.119.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.119.0/PCGameLauncherCompanion-3.119.0-win-x64.zip",
-    "size": 100776926,
-    "sha256": "5e98e738f867c908db2a6679266587a3d36d255cc47536c2d26c3f0ef849a287"
+    "fileName": "PCGameLauncherCompanion-3.120.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion-3.120.0-win-x64.zip",
+    "size": 100777162,
+    "sha256": "c8547c040a162544de9eafc6142689d3b7ceceae32e828ccc0eb0903f00f253e"
   },
-  "notes": "**JARVIS antwortet sichtbar schneller:** Die Antwort der freien KI erscheint jetzt Wort für Wort schon nach etwa einer Sekunde, statt erst ganz am Ende. Die Quellen-Suche (Wikipedia, DuckDuckGo) wartet höchstens 2,2 Sekunden pro Quelle.",
+  "notes": "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen. · Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis. · Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "**JARVIS antwortet sichtbar schneller:** Die Antwort der freien KI erscheint jetzt Wort für Wort schon nach etwa einer Sekunde, statt erst ganz am Ende. Die Quellen-Suche (Wikipedia, DuckDuckGo) wartet höchstens 2,2 Sekunden pro Quelle."
+      "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen.",
+      "Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis.",
+      "Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage."
     ],
     "behoben": []
   },
-  "signature": "W7uWNb68qrJfUVN4zCPqrNGb0AbYeWs7wNy1jIvS3FkRj/vFkhwawUv/T2aa1jXhmNQvL3v+3l8x0qjrh+tEXA=="
+  "signature": "mP5U7Nl9VJYTPr2UEsYOAziex8sb9aTrzpa76RyJBhu7tUZm1mBk8l8aqIrBCa9V3ZgCJT8df9OXB1Cf+DUBEg=="
 }
