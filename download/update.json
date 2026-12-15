@@ -1,26 +1,24 @@
 {
-  "version": "3.109.0",
+  "version": "3.110.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion.exe",
-  "size": 106491441,
-  "sha256": "d3f7a731367ab2a0783d78855727c44a87fbf9b53f1e3e3d953941ec8a4b9372",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.110.0/PCGameLauncherCompanion.exe",
+  "size": 106492189,
+  "sha256": "f8cc5874c6efd54234e7aa997dc7403ed7314be9c2d4172544596260f4c585f1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.109.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion-3.109.0-win-x64.zip",
-    "size": 100752117,
-    "sha256": "16e28fccf99f77535ca48ffb22fd5963be4f269459bbb4c8b8f007e5bd394557"
+    "fileName": "PCGameLauncherCompanion-3.110.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.110.0/PCGameLauncherCompanion-3.110.0-win-x64.zip",
+    "size": 100753068,
+    "sha256": "e11991ef671653dcc92cbfad4953fc51e5d0f8a02bcb4bfa02de6c033e5dc0e9"
   },
-  "notes": "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen. · Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen. · JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor.",
+  "notes": "JARVIS schaut bei jeder allgemeinen Frage ohne PC zuerst in Wikipedia (Deutsch und Englisch) und DuckDuckGo nach und antwortet anhand dieser Textauszüge mit genannten Quellen, statt nur aus dem Gedächtnis der KI. Das macht Antworten zu Fakten, Personen, Orten und Technik deutlich verlässlicher.",
   "changes": {
     "neu": [
-      "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen.",
-      "Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen.",
-      "JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor."
+      "JARVIS schaut bei jeder allgemeinen Frage ohne PC zuerst in Wikipedia (Deutsch und Englisch) und DuckDuckGo nach und antwortet anhand dieser Textauszüge mit genannten Quellen, statt nur aus dem Gedächtnis der KI. Das macht Antworten zu Fakten, Personen, Orten und Technik deutlich verlässlicher."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "ipnI3ajkgHrrkRnHwKbhCN31jZLChYqYnTFHKMOqoPJ17qQVzh9LdKmmRfDG7xMFZwNHgedq8MQ8XCMgNsdt0Q=="
+  "signature": "CHXE+pLmhKVIvcztziIkRYDncDkESKby+j0+aZmHPBY+M9qg0o1UU26AvdSpGL5Jdw4mBm3+esfIb2q3S6BB2w=="
 }
