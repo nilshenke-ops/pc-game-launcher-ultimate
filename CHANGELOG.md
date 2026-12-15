@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.119.0 – 2026-12-15
+
+### Verbessert
+- **JARVIS antwortet sichtbar schneller:** Die Antwort der freien KI erscheint jetzt Wort für Wort schon nach etwa einer Sekunde, statt erst ganz am Ende. Die Quellen-Suche (Wikipedia, DuckDuckGo) wartet höchstens 2,2 Sekunden pro Quelle.
+
 ## 3.118.0 – 2026-12-15
 
 ### Verbessert

@@ -441,7 +441,7 @@ export async function freeModels(p: LocalProvider, o: { fetcher?: Fetcher; signa
 }
 
 export interface LocalAnswer { text: string; model: string; provider: LocalProvider | "pollinations" | "local"; label: string }
-interface Opts { fetcher?: Fetcher; signal?: AbortSignal; now?: number; onWait?: (s: number) => void }
+interface Opts { fetcher?: Fetcher; signal?: AbortSignal; now?: number; onWait?: (s: number) => void; onPartial?: (text: string) => void }
 
 /** One question to one provider (up to three of its models, best first). */
 export async function askLocal(p: LocalProvider, question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {
@@ -542,7 +542,7 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; failed.push((e as Error).message); }
   }
   if (freeAiConsent() === "yes") {
-    try { const r = await askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: "Beantwortet von Pollinations – kostenloser Dienst ohne Konto" }); }
+    try { const r = await askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait, onPartial: o.onPartial }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: "Beantwortet von Pollinations – kostenloser Dienst ohne Konto" }); }
     catch (e) { failed.push((e as Error).message); }
   }
   throw new FreeAiError(`Momentan ist keine kostenlose externe KI erreichbar.${failed.length ? "\n" + failed.map((x) => "• " + x).join("\n") : ""}`);

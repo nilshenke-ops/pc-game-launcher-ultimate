@@ -86,3 +86,13 @@ describe("Freie KI ohne PC", () => {
     expect(bodies).toHaveLength(2);
   });
 });
+
+describe("Antwort in Stücken", () => {
+  it("zeigt die Wörter schon beim Schreiben und liefert am Ende den sauberen Text", async () => {
+    const sse = 'data: {"model":"m","choices":[{"delta":{"content":"Hal"}}]}\n\ndata: {"choices":[{"delta":{"content":"lo Welt."}}]}\n\ndata: [DONE]\n\n';
+    const parts: string[] = [];
+    const r = await askFreeAi("Sag Hallo", { onPartial: (x) => parts.push(x), fetcher: (async () => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } })) as unknown as typeof fetch });
+    expect(parts).toEqual(["Hal", "Hallo Welt."]);
+    expect(r.text).toBe("Hallo Welt.");
+  });
+});
