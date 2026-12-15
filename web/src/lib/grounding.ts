@@ -58,8 +58,8 @@ export async function groundFor(question: string, o: { fetcher?: Fetcher; signal
   const f = o.fetcher ?? fetch, words = searchWords(question);
   const jobs = [wikipedia("de", words, f, o.signal), wikipedia("en", words, f, o.signal), duck(words, f, o.signal)];
   if (GAMEY.test(question)) jobs.push(pcgw(words, f, o.signal));
-  // a slow source must not hold the answer up: every source gets 3.5 s, then it counts as empty
-  const limit = (p: Promise<Passage[]>) => Promise.race([p.catch(() => [] as Passage[]), new Promise<Passage[]>((r) => setTimeout(() => r([]), 3500))]);
+  // a slow source must not hold the answer up: every source gets 2.2 s, then it counts as empty
+  const limit = (p: Promise<Passage[]>) => Promise.race([p.catch(() => [] as Passage[]), new Promise<Passage[]>((r) => setTimeout(() => r([]), 2200))]);
   const results = await Promise.all(jobs.map(limit));
   // de first, then ddg, then en; drop duplicates by title; at most 4 passages.
   const [de, en, dd, pc = []] = results, seen = new Set<string>(), picked: Passage[] = [];

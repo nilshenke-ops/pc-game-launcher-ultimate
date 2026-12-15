@@ -63,7 +63,7 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", () => { clearTimeout(t); reject(new FreeAiError("Abgebrochen.")); }, { once: true });
 });
 
-export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
+export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** Called with the answer so far while it is still being written (first words after about a second). */ onPartial?: (text: string) => void; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
   if (freeAiConsent() !== "yes") throw new FreeAiError("Die freie KI ohne PC ist auf diesem Gerät nicht erlaubt.");
   if (pausedUntil > (opts.now ?? Date.now())) throw new FreeAiError("Der kostenlose Dienst ohne Konto ist gerade aufgebraucht – ich frage ihn eine Weile nicht mehr. Bitte später noch einmal oder den PC verbinden.");
   if (freeAiBudget(opts.now) <= 0) throw new FreeAiError(`Du hast in der letzten Stunde schon ${FREE_AI_PER_HOUR} Fragen an die freie KI gestellt – bitte später noch einmal oder den PC verbinden.`);
@@ -71,6 +71,7 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
   const messages: { role: string; content: unknown }[] = buildMessages(question, opts.history);
   const seeing = !!opts.images?.length;
   if (seeing) { const last = messages[messages.length - 1]; messages[messages.length - 1] = { role: last.role, content: [{ type: "text", text: question }, ...opts.images!.map((url) => ({ type: "image_url", image_url: { url } }))] }; }
+  const streaming = !!opts.onPartial && !seeing;
   let effort = true, waited = false;
   for (let attempt = 0; attempt < 4; attempt++) {
     const ctl = new AbortController();
@@ -80,7 +81,7 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
     try {
       // "openai-fast" with little thinking: short factual answers arrive in a few seconds.
       res = await (opts.fetcher ?? fetch)(FREE_AI_URL, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: seeing ? "openai" : "openai-fast", messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+        body: JSON.stringify({ model: seeing ? "openai" : "openai-fast", messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}), ...(streaming ? { stream: true } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
     } catch (e) {
       if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
       throw new FreeAiError(ctl.signal.aborted ? "Die freie KI hat zu lange gebraucht – bitte noch einmal versuchen." : "Die freie KI ist gerade nicht erreichbar (Internet?).");
@@ -94,7 +95,29 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
     }
     if (!res.ok) throw new FreeAiError(`Die freie KI hat nicht geantwortet (Fehler ${res.status}).`);
     let data: { choices?: { message?: { content?: unknown } }[]; model?: unknown };
-    try { data = await res.json(); } catch { throw new FreeAiError("Unerwartete Antwort der freien KI."); }
+    if (streaming && res.body && /event-stream/i.test(res.headers.get("content-type") ?? "")) {
+      // the words arrive one after the other: show them at once, the answer is cleaned at the end like any other
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = "", acc = "", model = "";
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i: number;
+          while ((i = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (payload === "[DONE]") continue;
+            try { const j = JSON.parse(payload) as { model?: string; choices?: { delta?: { content?: string } }[] }; if (j.model) model = j.model; const d = j.choices?.[0]?.delta?.content; if (typeof d === "string" && d) { acc += d; opts.onPartial?.(cleanAnswer(acc)); } } catch { /* keep-alive */ }
+          }
+        }
+      } catch { if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen."); if (!acc) throw new FreeAiError("Die freie KI ist gerade nicht erreichbar (Internet?)."); }
+      data = { choices: [{ message: { content: acc } }], model };
+    } else {
+      try { data = await res.json(); } catch { throw new FreeAiError("Unerwartete Antwort der freien KI."); }
+    }
     const content = data.choices?.[0]?.message?.content;
     const text = typeof content === "string" ? cleanAnswer(content) : "";
     // "The API key has reached its budget – please top up" comes with status 200 when the anonymous access is used up: that is a payment request, never an answer.
