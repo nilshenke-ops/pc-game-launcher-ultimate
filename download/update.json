@@ -1,25 +1,24 @@
 {
-  "version": "3.118.0",
+  "version": "3.119.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion.exe",
-  "size": 106515159,
-  "sha256": "b381cc0c2b49c750409aadcd7f63795946d1143e70e277323bd40dd433b87de0",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.119.0/PCGameLauncherCompanion.exe",
+  "size": 106515804,
+  "sha256": "1c1ac75b32e4b0ae8c5debf072f973718a5d0bc579d4d2430afd58c74d24f949",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.118.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion-3.118.0-win-x64.zip",
-    "size": 100776191,
-    "sha256": "2939d5f979acbca381a108778e2f5eb42b4b06af0724402499be31f652352e7a"
+    "fileName": "PCGameLauncherCompanion-3.119.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.119.0/PCGameLauncherCompanion-3.119.0-win-x64.zip",
+    "size": 100776926,
+    "sha256": "5e98e738f867c908db2a6679266587a3d36d255cc47536c2d26c3f0ef849a287"
   },
-  "notes": "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden. · **JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher.",
+  "notes": "**JARVIS antwortet sichtbar schneller:** Die Antwort der freien KI erscheint jetzt Wort für Wort schon nach etwa einer Sekunde, statt erst ganz am Ende. Die Quellen-Suche (Wikipedia, DuckDuckGo) wartet höchstens 2,2 Sekunden pro Quelle.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden.",
-      "**JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher."
+      "**JARVIS antwortet sichtbar schneller:** Die Antwort der freien KI erscheint jetzt Wort für Wort schon nach etwa einer Sekunde, statt erst ganz am Ende. Die Quellen-Suche (Wikipedia, DuckDuckGo) wartet höchstens 2,2 Sekunden pro Quelle."
     ],
     "behoben": []
   },
-  "signature": "CGe6WDWkbh7SZHs7NPX7Au+ekEY41yoxfBFRqXzNYa1qiv3FyOlPS8O4k+HO8TFic9ewxCpHZMr1LgSt1aoOzA=="
+  "signature": "W7uWNb68qrJfUVN4zCPqrNGb0AbYeWs7wNy1jIvS3FkRj/vFkhwawUv/T2aa1jXhmNQvL3v+3l8x0qjrh+tEXA=="
 }
