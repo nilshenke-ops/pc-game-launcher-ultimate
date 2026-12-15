@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.118.0 – 2026-12-15
+
+### Verbessert
+- **JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden.
+- **JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher.
+
 ## 3.117.0 – 2026-12-15
 
 ### Verbessert

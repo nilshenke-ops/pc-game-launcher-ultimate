@@ -25,7 +25,7 @@ const SYSTEM = "Du bist JARVIS, der Gaming-Assistent einer Spiele-Launcher-App. 
   "Erfinde nichts: Bist du bei Zahlen, aktuellen Ereignissen oder Preisen unsicher, sag das offen. Keine Hilfe bei Cheats oder Anti-Cheat-Umgehung. Gib keine Links an.";
 
 export function buildMessages(question: string, history: Turn[] = []): { role: "system" | "user" | "assistant"; content: string }[] {
-  const past = history.slice(-6).map((h) => ({ role: h.role === "user" ? ("user" as const) : ("assistant" as const), content: h.text.slice(0, 500) }));
+  const past = history.slice(-10).map((h) => ({ role: h.role === "user" ? ("user" as const) : ("assistant" as const), content: h.text.slice(0, 700) }));
   return [{ role: "system", content: SYSTEM }, ...past, { role: "user", content: question.trim().slice(0, 3000) }];
 }
 
