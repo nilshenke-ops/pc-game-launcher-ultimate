@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.117.0 – 2026-12-15
+
+### Verbessert
+- **Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen.
+- Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom.
+
 ## 3.116.0 – 2026-12-15
 
 ### Neu

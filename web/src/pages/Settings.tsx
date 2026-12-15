@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { DesignProfileCard } from "../components/design-profile";
 import { AccountSettings } from "../components/account-credentials";
+import { perfMode, setPerfMode, touchDevice, type PerfMode as PerfKind } from "../lib/perf";
 import { followOsMotion, osReducesMotion, setFollowOsMotion } from "../lib/motion";
 import { FxSettings } from "../components/fx-settings";
 import { Link, useSearchParams } from "react-router-dom";
@@ -225,6 +226,7 @@ function Performance() {
           <FollowSystemMotion />
           <Switch checked={!!th.lite} onChange={(lite) => setTheme({ lite })} label={t("Leichte Darstellung (spart Leistung)")}
             hint={t("Ohne Unschärfe-Effekte, Leuchten und Animationen. Für schwächere Geräte, längere Akkulaufzeit oder wenn die App neben einem Spiel offen ist.")} />
+          <PerfMode />
           <p className="tiny muted">{t("3D-Neigen der Karten, bewegter Hintergrund und Seitenübergänge:")} <Link to="/settings?s=design">{t("Personalisierung")}</Link> · {t("Live-Werte des PCs:")} <Link to="/monitor">{t("PC Monitor")}</Link></p>
         </div>
       </Card>
@@ -884,4 +886,22 @@ function lanList(urls: string[]) {
   const kind = (u: string) => { const h = (() => { try { return new URL(u).hostname; } catch { return ""; } })(); const m = /^100\.(\d+)\./.exec(h); return m && Number(m[1]) >= 64 && Number(m[1]) <= 127 ? "tailscale" : "lan"; };
   return urls.map((url) => ({ url, k: kind(url) })).sort((a, b) => (a.k === b.k ? 0 : a.k === "lan" ? -1 : 1))
     .map((a) => ({ url: a.url, label: a.k === "lan" ? t("WLAN – zu Hause, Handy im selben WLAN") : t("Tailscale – unterwegs, Tailscale-App am Handy an") }));
+}
+
+
+/** Power saving per device: automatic (phones, data saver, low battery), always full looks, or always light. */
+function PerfMode() {
+  const [m, setM] = useState<PerfKind>(perfMode());
+  const set = (v: PerfKind) => { setPerfMode(v); setM(v); };
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <b>{t("Leistung auf diesem Gerät")}</b>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label={t("Leistung auf diesem Gerät")}>
+        {([["auto", t("Automatisch")], ["save", t("Immer sparsam")], ["full", t("Volle Optik")]] as [PerfKind, string][]).map(([id, label]) => (
+          <button key={id} type="button" role="radio" aria-checked={m === id} className={`chip ${m === id ? "on" : ""}`} onClick={() => set(id)}>{label}</button>
+        ))}
+      </div>
+      <p className="tiny muted">{t("Automatisch heißt: Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku läuft die leichte Darstellung (keine Unschärfe, keine Dauer-Animationen) – das hält das Gerät kühl und spart Akku.")}{touchDevice() ? ` ${t("Dieses Gerät wird als Handy/Tablet erkannt.")}` : ""}</p>
+    </div>
+  );
 }
