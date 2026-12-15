@@ -6,6 +6,7 @@ import { t } from "../lib/i18n";
 import { toast, useCan, useConn, useRpc } from "../lib/hooks";
 import { Banner, Button, Card, confirmDialog, PageHead, Switch } from "../components/ui";
 import { AiManager } from "../components/ai-manager";
+import { AccountsCard } from "../components/accounts-card";
 import { CHAT_KEY, emptyChat, formatCost, jarvisChips, offlineExamples, QUICK_COMMAND, readChat, setupChips, type AssistantAction, type AssistantReply, type ChatState } from "../lib/assistant";
 import { openJarvis, setJarvisEnabled, useJarvis } from "../lib/jarvis-session";
 import { speak, stopSpeaking } from "../lib/jarvis-voice";
@@ -340,6 +341,7 @@ export default function Assistant() {
       </>)}
       {tab === "ai" && (<>
       {online && <IslandSettingsCard />}
+      <Card title={t("Meine Konten für JARVIS")}><AccountsCard /></Card>
       <Card title={t("KI-Verwaltung – kostenlose KI")}>
         <AiManager online={online} onChanged={() => st.reload()} />
       </Card>

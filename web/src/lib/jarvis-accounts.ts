@@ -7,6 +7,7 @@ import { t } from "./i18n";
 import type { AssistantAction, AssistantReply } from "./assistant";
 import { readJson, writeJson } from "./rpc";
 import { chessComGames, chessComProfile } from "./chess-online";
+import { readGithubToken } from "./jarvis-tokens";
 
 const KEY = "pgl.jarvis.accounts";
 interface Accounts { github?: string; discord?: string }
@@ -40,7 +41,31 @@ export function saveAccountAnswer(q: string): AssistantReply | null {
 
 export const asksGithub = (q: string) => /\bgithub\b/i.test(q) && /\b(mein\w*|ich|meine[nrm]?|habe)\b/i.test(q);
 
+const asksPrivate = (q: string) => /\b(privat\w*|pull[- ]?requests?|prs?|benachrichtigung\w*|notifications?|issues?|offen\w*)\b/i.test(q);
+
+/** With the token: private repos, open pull requests and unread notifications of the signed-in account. */
+export async function githubPrivateAnswer(f: typeof fetch = fetch): Promise<AssistantReply | null> {
+  const token = await readGithubToken().catch(() => null);
+  if (!token) return null;
+  const h = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+  const get = async <T,>(url: string): Promise<T> => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 7000); try { const r = await f(url, { headers: h, signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as T; } finally { clearTimeout(tm); } };
+  try {
+    const me = await get<{ login: string; total_private_repos?: number; owned_private_repos?: number }>("https://api.github.com/user");
+    const [prs, notes, repos] = await Promise.all([
+      get<{ total_count: number; items: { title: string; html_url: string; repository_url: string }[] }>(`https://api.github.com/search/issues?q=${encodeURIComponent(`is:open is:pr author:${me.login}`)}&per_page=5`).catch(() => null),
+      get<unknown[]>("https://api.github.com/notifications?per_page=50").catch(() => null),
+      get<{ name: string; private: boolean; pushed_at: string }[]>("https://api.github.com/user/repos?affiliation=owner&sort=pushed&per_page=5").catch(() => []),
+    ]);
+    const lines = [t("GitHub ({u}, angemeldet): {p} private Repos.", { u: me.login, p: me.owned_private_repos ?? me.total_private_repos ?? "?" })];
+    if (prs) lines.push(t("{n} offene Pull Requests von dir.", { n: prs.total_count }), ...prs.items.slice(0, 3).map((i) => `• ${i.title}`));
+    if (notes) lines.push(t("{n} ungelesene Benachrichtigungen.", { n: notes.length }));
+    if (repos.length) lines.push(t("Zuletzt bearbeitet:"), ...repos.map((r) => `• ${r.name}${r.private ? " 🔒" : ""} – ${new Date(r.pushed_at).toLocaleDateString("de-DE")}`));
+    return reply(lines.join("\n"), [t("GitHub (mit deinem Token, nur Lesen)")], [link(t("GitHub öffnen"), "https://github.com")]);
+  } catch { return reply(t("Mit dem gespeicherten Token kam keine Antwort von GitHub – ist es abgelaufen? Neu eintragen unter JARVIS → KI."), [], []); }
+}
+
 export async function githubAnswer(q: string, f: typeof fetch = fetch): Promise<AssistantReply | null> {
+  if (asksPrivate(q)) { const p = await githubPrivateAnswer(f); if (p) return p; }
   const user = read().github;
   if (!user || !GH.test(user)) return reply(t("Sag mir erst deinen GitHub-Namen, z. B. „Mein GitHub ist octocat“ – dann sehe ich nach."), [t("Dieses Gerät")]);
   try {
@@ -101,5 +126,19 @@ export async function accountAnswer(q: string, f: typeof fetch = fetch): Promise
   if (asksGithub(q)) return githubAnswer(q, f);
   if (asksChessDetails(q)) return chessDetailsAnswer(q, f);
   if (asksDiscord(q)) return discordAnswer(f);
+  if (asksHackerNews(q)) return hackerNewsAnswer(f);
   return null;
+}
+
+// ---------------------------------------------------------------- Hacker News (open Firebase API)
+
+export const asksHackerNews = (q: string) => /\b(hacker\s?news|tech[- ]?news|nachrichten aus der tech|was gibt'?s neues (?:in|bei) (?:der )?tech)\b/i.test(q);
+export async function hackerNewsAnswer(f: typeof fetch = fetch): Promise<AssistantReply | null> {
+  try {
+    const ids = (await getJson<number[]>("https://hacker-news.firebaseio.com/v0/topstories.json", f)).slice(0, 5);
+    const items = await Promise.all(ids.map((id) => getJson<{ title?: string; url?: string; score?: number; id: number }>(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, f)));
+    const ok = items.filter((i) => i?.title);
+    if (!ok.length) return null;
+    return reply(t("Top-Meldungen auf Hacker News:") + "\n" + ok.map((i, n) => `${n + 1}. ${i.title} (${i.score ?? 0})`).join("\n"), [t("Hacker News (offene Schnittstelle)")], ok.slice(0, 3).map((i) => link(String(i.title).slice(0, 40), i.url && /^https?:\/\//.test(i.url) ? i.url : `https://news.ycombinator.com/item?id=${i.id}`)));
+  } catch { return null; }
 }

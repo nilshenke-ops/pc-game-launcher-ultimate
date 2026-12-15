@@ -33,3 +33,13 @@ describe("jarvis accounts", () => {
     expect((await accountAnswer("Wie viele Mitglieder hat mein Discord Server", f))?.text).toContain("42 Mitglieder");
   });
 });
+
+import { asksHackerNews } from "./jarvis-accounts";
+import { tokenLooksRight } from "./jarvis-tokens";
+describe("more sources", () => {
+  it("token format and hacker news", () => {
+    expect(tokenLooksRight("ghp_" + "a".repeat(36))).toBe(true);
+    expect(tokenLooksRight("password123")).toBe(false);
+    expect(asksHackerNews("Was gibt es Neues auf Hacker News?")).toBe(true);
+  });
+});
