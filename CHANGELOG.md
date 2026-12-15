@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.131.0 – 2026-12-15
+
+### Neu
+- Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist.
+- JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist.
+
 ## 3.130.1 – 2026-12-15
 
 ### Verbessert

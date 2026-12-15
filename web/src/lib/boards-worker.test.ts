@@ -75,7 +75,7 @@ describe("Galerie (Browser)", () => {
     expect(r).toEqual([SOUND, { name: "oof x", url: "https://www.myinstants.com/media/sounds/oof_x.mp3" }]);
   });
   it("die fertigen Boards zeigen nur auf erlaubte Links", () => {
-    expect(GALLERY.map((b) => b.id)).toEqual(["schach", "minecraft", "freunde", "beliebt"]);
+    expect(GALLERY.map((b) => b.id)).toEqual(["schach", "minecraft", "freunde", "beliebt", "fortnite", "amongus", "roblox", "gta", "csgo", "valorant", "lol"]);
     for (const b of GALLERY) { expect(b.sounds.length).toBeGreaterThan(5); for (const s of b.sounds) expect(allowedSoundUrl(s.url)).toBe(true); }
   });
 });

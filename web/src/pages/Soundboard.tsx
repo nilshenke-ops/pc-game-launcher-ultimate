@@ -37,20 +37,16 @@ function PendingCard() {
       meta={syncing ? t("Wird übertragen …") : undefined}>
       <p className="small muted" style={{ marginTop: 0 }}>{online
         ? t("Diese Sounds werden gerade bzw. wurden nicht übertragen. Abspielen auf dem PC geht erst nach der Übertragung.")
-        : t("Diese Sounds kannst du hier sofort abspielen (Tipp auf den Kopfhörer) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.")}</p>
+        : t("Diese Sounds kannst du hier sofort abspielen (Tipp auf die Kachel) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.")}</p>
       {online && !conn.me?.permissions.includes("manage") && <Banner kind="warn">{t("Zum Übertragen braucht dieses Gerät die Berechtigung „Verwalten“ (am PC unter Geräte).")}</Banner>}
-      <div className="list">
-        {items.map((p) => (
-          <div key={p.id} className="list-item">
-            <span className={`dot ${p.error ? "error" : "warn"}`} />
-            <div className="grow" style={{ minWidth: 0 }}>
-              <div className="title small" style={{ overflowWrap: "anywhere" }}>{p.name}</div>
-              <div className="sub">{p.error ? p.error : p.viaCloud ? t("In der Cloud gespeichert – der PC lädt ihn von selbst herunter, sobald er läuft") : p.kind === "url" ? t("Link – der PC lädt ihn beim Verbinden herunter") : `${bytes(p.size)} · ${t("wartet auf PC")}`}</div>
-            </div>
-            <Button size="sm" variant="ghost" icon={<Headphones size={15} />} onClick={() => previewPending(p)} aria-label={t("Auf diesem Gerät anhören")} title={t("Auf diesem Gerät anhören")} />
-            {p.error && online && <Button size="sm" onClick={() => retryPending(p.id)}>{t("Erneut")}</Button>}
-            <Button size="sm" variant="ghost" icon={<Trash2 size={15} />} onClick={() => removePending(p.id)} aria-label={t("Entfernen")} />
-          </div>
+      <div className="pads">
+        {items.map((p, i) => (
+          <button key={p.id} className={`pad ${p.error ? "missing" : ""}`} style={{ ["--pad" as string]: COLORS[i % COLORS.length], ["--dur" as string]: "2s" }} onClick={() => previewPending(p)} aria-label={t("{n} abspielen", { n: p.name })} title={p.error ?? undefined}>
+            <b style={{ overflowWrap: "anywhere" }}>{p.name}</b>
+            <span className="pad-meta">{p.error ? <b className="pad-missing">{t("Fehler")}</b> : <><Headphones size={12} /> {p.viaCloud ? t("Cloud") : p.kind === "url" ? t("Link") : bytes(p.size)} · {t("wartet auf PC")}</>}</span>
+            <span className="pad-edit btn ghost icon sm" role="button" tabIndex={0} aria-label={t("Entfernen")} onClick={(e) => { e.stopPropagation(); removePending(p.id); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); removePending(p.id); } }}><Trash2 size={13} /></span>
+            {p.error && online && <span className="pad-edit btn ghost sm" style={{ right: 34 }} role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); retryPending(p.id); }}>{t("Erneut")}</span>}
+          </button>
         ))}
       </div>
       {!online && <div style={{ marginTop: 12 }}><Link to="/connect" className="btn primary sm"><MonitorSmartphone size={15} />{t("PC verbinden")}</Link></div>}
