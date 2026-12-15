@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.113.1",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion.exe",
+    "size": 106504277,
+    "sha256": "b704f62926534688bfaf4d073ffc24ba2198b1c80cebbcc40102e42c562cfd85",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.113.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion-3.113.1-win-x64.zip",
+      "size": 100765153,
+      "sha256": "7c7257672d53a3ea3a2678b87e1cdaf10a0998cb4d7990ed4fa5c516c9f5a1d4"
+    },
+    "notes": "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet). · Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt). · Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet).",
+        "Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt).",
+        "Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen."
+      ],
+      "behoben": []
+    },
+    "signature": "Ytpbbv4EOL5HiCV7LDJQpOBch2+ctrPFru5bRAokXhfKPUGAKQLStXXlPda/YwL7OjMRyi5BmHVuZbTA7bzn5g=="
+  },
+  {
     "version": "3.113.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1300,29 +1326,5 @@
       "behoben": []
     },
     "signature": "kp7ucjnlq+UUzWx+Ji8U7aUInVyYQGQo196paVSXb1ObY7CG+Sr3DzCu3oT+mCbo17NsOpbLh/jSxUP86YwRrA=="
-  },
-  {
-    "version": "3.75.0",
-    "date": "2026-12-09",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion.exe",
-    "size": 98984436,
-    "sha256": "286ea99a2c4849632abec07d8eea258787141f8ed0d7619c40bbc9491ec36369",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.75.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.75.0/PCGameLauncherCompanion-3.75.0-win-x64.zip",
-      "size": 93245990,
-      "sha256": "96a0f619adfb6a20126b8f2d5d07b9e09d2375377474e90f9b5d664716c6f6dc"
-    },
-    "notes": "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite.",
-    "changes": {
-      "neu": [
-        "**E-Mail-Posteingang** (Menü Mehr → Dashboard → E-Mail): Verknüpfe ein Postfach (GMX, web.de, Gmail, iCloud, Yahoo, andere per IMAP-Server) und lies deine neuesten Mails direkt in der Seite."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "N+RTTi5ddbZV6WDqBhkIPZ5B1OK00mmd71Iam40dJCBAm0hT55qQTMU8WP+ZvFJ/7yW8xl9q9kswzFi1uzTBqA=="
   }
 ]

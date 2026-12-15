@@ -1,27 +1,26 @@
 {
-  "version": "3.113.0",
+  "version": "3.113.1",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion.exe",
-  "size": 106504075,
-  "sha256": "96f29a707646cd2d0e6ba828c05259cb8c2e8cc0d0875b42e6e6811634e42fec",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion.exe",
+  "size": 106504277,
+  "sha256": "b704f62926534688bfaf4d073ffc24ba2198b1c80cebbcc40102e42c562cfd85",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.113.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion-3.113.0-win-x64.zip",
-    "size": 100764820,
-    "sha256": "f18b420381cd128e6349102bfb097fecec35ccc5f8c9b7b47c97f65221e1cdbd"
+    "fileName": "PCGameLauncherCompanion-3.113.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.1/PCGameLauncherCompanion-3.113.1-win-x64.zip",
+    "size": 100765153,
+    "sha256": "7c7257672d53a3ea3a2678b87e1cdaf10a0998cb4d7990ed4fa5c516c9f5a1d4"
   },
-  "notes": "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät. · **Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations. · Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort.",
+  "notes": "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet). · Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt). · Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen.",
   "changes": {
-    "neu": [
-      "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät.",
-      "**Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations."
-    ],
+    "neu": [],
     "verbessert": [
-      "Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort."
+      "Schach: Figuren lassen sich beim Ziehen ruckelfrei bewegen (das Brett wird beim Ziehen nicht mehr bei jeder Bewegung neu gezeichnet).",
+      "Schach-Analyse: Jeder Zug beim Durchklicken der Partie macht jetzt einen Ton (Zug, Schlagen, Schach, Matt).",
+      "Schach-Analyse: Die rechte Spalte wird nicht mehr halb abgeschnitten, und die Partieübersicht mit Patzern, Fehlern und Ungenauigkeiten beider Seiten ist sofort offen."
     ],
     "behoben": []
   },
-  "signature": "aRgUVKKylXomlmxQCddNPlNF5ipvXmt9gVhBYdk3O6/YGVmI0QZjh8deKwnNaqgB2s0CPynkur+glKjOBGI3vw=="
+  "signature": "Ytpbbv4EOL5HiCV7LDJQpOBch2+ctrPFru5bRAokXhfKPUGAKQLStXXlPda/YwL7OjMRyi5BmHVuZbTA7bzn5g=="
 }
