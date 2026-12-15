@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
-import { groundFor } from "./grounding";
+import { groundFor, withContext } from "./grounding";
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
 
@@ -493,7 +493,19 @@ export async function testLocal(p: LocalProvider, o: Opts = {}): Promise<{ ok: b
  * The chain for a question without the PC: OpenRouter, Groq, Cerebras, Mistral, SambaNova (those whose key is unlocked on this device), then – only with this device's yes – the
  * anonymous Pollinations service. If none can answer, an honest error that lists why.
  */
+const answerCache = new Map<string, { at: number; a: LocalAnswer }>();
+const CACHE_MS = 15 * 60_000;
+/** The same self-contained question within 15 minutes is answered instantly (no new AI call); live data, football, weather and follow-ups are never cached. */
 export async function askLocalChain(question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {
+  const q = question.trim().toLowerCase().replace(/\s+/g, " ");
+  const key = q.split(" ").length >= 3 && !wantsLiveData(question) && !looksSporty(question) && !asksWeather(question) && withContext(question, history) === question.trim() && !o.fetcher ? q : null;
+  const hit = key ? answerCache.get(key) : undefined;
+  if (hit && Date.now() - hit.at < CACHE_MS) return { ...hit.a, label: `${hit.a.label} · sofort (gemerkt)` };
+  const a = await askLocalChainRaw(question, history, o);
+  if (key && a.text) { if (answerCache.size > 60) answerCache.delete(answerCache.keys().next().value as string); answerCache.set(key, { at: Date.now(), a }); }
+  return a;
+}
+async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {
   const failed: string[] = [];
   // "Ich wohne in Adendorf": remembered on this device, answered right here (no AI needed).
   const home = homeFrom(question);
@@ -520,7 +532,7 @@ export async function askLocalChain(question: string, history: Turn[], o: Opts =
   }
   // Every other general question: passages from Wikipedia / DuckDuckGo first, so the AI answers from real text with sources.
   if (!via) {
-    const g = await groundFor(question, { fetcher: o.fetcher, signal: o.signal }).catch(() => null);
+    const g = await groundFor(withContext(question, history), { fetcher: o.fetcher, signal: o.signal }).catch(() => null);
     if (g) { asked = `${g.block}\n\nFrage: ${question}`; via = `Quellen: ${g.domains}`; }
   }
   { const league = !via ? uncoveredLeague(question) : null; if (league && readySearch().length === 0) return { text: uncoveredAnswer(league), model: "", provider: "local", label: "JARVIS – ohne Datenquelle" }; }

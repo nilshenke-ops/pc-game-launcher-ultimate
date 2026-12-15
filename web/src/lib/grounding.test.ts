@@ -21,3 +21,12 @@ describe("grounding", () => {
     expect(await groundFor("Wie hoch ist der Mount Everest?", { fetcher: f })).toBeNull();
   });
 });
+
+import { withContext } from "./grounding";
+describe("follow-up context", () => {
+  it("adds the earlier question to a short follow-up", () => {
+    expect(withContext("und wie alt ist er?", [{ role: "user", text: "Wer ist Magnus Carlsen?" }])).toContain("Magnus Carlsen");
+    expect(withContext("Wie hoch ist der Mount Everest in Metern genau", [{ role: "user", text: "x" }])).toBe("Wie hoch ist der Mount Everest in Metern genau");
+    expect(withContext("und er?", [])).toBe("und er?");
+  });
+});

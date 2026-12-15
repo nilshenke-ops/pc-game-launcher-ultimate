@@ -23,11 +23,11 @@ describe("Freie KI ohne PC", () => {
     await expect(askFreeAi("Hallo", { fetcher: (async () => { called = true; return ok("x"); }) as unknown as typeof fetch })).rejects.toThrow(/nicht erlaubt/);
     expect(called).toBe(false);
   });
-  it("Verlauf: höchstens sechs frühere Nachrichten, gekürzt", () => {
-    const h = Array.from({ length: 10 }, (_, i) => ({ role: i % 2 ? ("bot" as const) : ("user" as const), text: "x".repeat(900) + i }));
+  it("Verlauf: höchstens zehn frühere Nachrichten, gekürzt", () => {
+    const h = Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? ("bot" as const) : ("user" as const), text: "x".repeat(900) + i }));
     const m = buildMessages("Frage", h);
-    expect(m).toHaveLength(8);              // system + 6 + question
-    expect(m[1].content.length).toBe(500);
+    expect(m).toHaveLength(12);             // system + 10 + question
+    expect(m[1].content.length).toBe(700);
     expect(m[0].role).toBe("system");
     expect(m.at(-1)!.content).toBe("Frage");
   });

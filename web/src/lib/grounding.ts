@@ -58,7 +58,9 @@ export async function groundFor(question: string, o: { fetcher?: Fetcher; signal
   const f = o.fetcher ?? fetch, words = searchWords(question);
   const jobs = [wikipedia("de", words, f, o.signal), wikipedia("en", words, f, o.signal), duck(words, f, o.signal)];
   if (GAMEY.test(question)) jobs.push(pcgw(words, f, o.signal));
-  const results = await Promise.all(jobs.map((p) => p.catch(() => [] as Passage[])));
+  // a slow source must not hold the answer up: every source gets 3.5 s, then it counts as empty
+  const limit = (p: Promise<Passage[]>) => Promise.race([p.catch(() => [] as Passage[]), new Promise<Passage[]>((r) => setTimeout(() => r([]), 3500))]);
+  const results = await Promise.all(jobs.map(limit));
   // de first, then ddg, then en; drop duplicates by title; at most 4 passages.
   const [de, en, dd, pc = []] = results, seen = new Set<string>(), picked: Passage[] = [];
   for (const p of [...pc.slice(0, 2), ...dd.slice(0, 1), ...de.slice(0, 2), ...en.slice(0, 2), ...dd.slice(1)]) { const k = p.title.toLowerCase(); if (seen.has(k) || picked.length >= 4) continue; seen.add(k); picked.push(p); }
@@ -69,4 +71,14 @@ export async function groundFor(question: string, o: { fetcher?: Fetcher; signal
     domains: [...new Set(picked.map((p) => p.src))].join(", "),
     sources: picked.map((p) => ({ title: p.title, url: p.url })),
   };
+}
+
+
+const PRONOUN = /^(und|aber|also|wie|was|wer|wo|wann|warum|wieso)\b.*\b(er|sie|es|ihn|ihm|ihr|das|dort|da|davon|dazu|damit|dann)\b|^(und|aber)\b/i;
+/** A short follow-up ("und wie alt ist er?") gets the earlier question as context, so the sources are searched for the right thing. */
+export function withContext(question: string, history: { role: string; text: string }[]): string {
+  const q = question.trim();
+  if (q.split(/\s+/).length > 7 || !PRONOUN.test(q)) return q;
+  const prev = [...history].reverse().find((h) => h.role === "user" && h.text.trim() && h.text.trim() !== q);
+  return prev ? `${prev.text.trim().slice(0, 160)} ${q}` : q;
 }
