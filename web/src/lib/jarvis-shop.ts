@@ -92,7 +92,20 @@ export function compareReply(product: string): AssistantReply {
 
 export const blockedReply = (): AssistantReply => ({ text: t("Temu, AliExpress und ähnliche Seiten schlage ich nicht vor – dort sind Qualität, Fälschungen und Käuferschutz zu unsicher. Frag mich nach dem Produkt, dann vergleiche ich bei Geizhals, idealo, Amazon, eBay und großen deutschen Shops."), actions: [], sources: [], suggestions: [], mode: "device" });
 
-export function shopAnswer(q: string): AssistantReply | null {
+const NO_KEY = "💡 Für echte Live-Preise und aktuelle Tests brauche ich einen kostenlosen Websuche-Schlüssel (zum Beispiel Tavily): KI-Verwaltung → Websuche. Bis dahin: meine Auswahl und Links.";
+const withHint = (r: AssistantReply): AssistantReply => ({ ...r, text: r.text + "\n" + t(NO_KEY) });
+
+/** Live first (trusted shops/test sites through the user's web search), then the hand-made list as fallback. */
+export async function shopAnswer(q: string, search: import("./jarvis-shop-live").Searcher | null = null): Promise<AssistantReply | null> {
   const i = shopIntent(q); if (!i) return null;
-  return i.kind === "blocked" ? blockedReply() : i.kind === "compare" ? compareReply(i.product) : recommendReply(i.cat, i.budget);
+  if (i.kind === "blocked") return blockedReply();
+  const live = await import("./jarvis-shop-live");
+  try {
+    if (search) {
+      if (i.kind === "compare") { const r = await live.liveCompare(i.product, search); if (r) return r; }
+      else { const p = pickFor(i.cat, i.budget).best; const r = await live.liveRecommend(i.cat, i.budget, search, p ? { name: p.name, q: p.q } : null); if (r) return r; }
+    }
+  } catch { /* fall back */ }
+  const base = i.kind === "compare" ? compareReply(i.product) : recommendReply(i.cat, i.budget);
+  return search ? base : withHint(base);
 }

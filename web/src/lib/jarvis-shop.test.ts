@@ -32,9 +32,9 @@ describe("Einkaufshilfe: Antworten", () => {
     expect(r.text).toContain("Corsair K70 Core RGB"); expect(r.text).not.toContain("Wooting");
     expect(r.text).toContain("Live-Preise"); expect(r.text).toContain("Temu");
   });
-  it("Links nur zu erlaubten Seiten, nie Temu & Co.", () => {
+  it("Links nur zu erlaubten Seiten, nie Temu & Co.", async () => {
     const hosts = new Set(["geizhals.de", "www.idealo.de", "www.amazon.de", "www.ebay.de", "www.alternate.de", "www.mindfactory.de", "www.caseking.de", "www.mediamarkt.de", "www.saturn.de"]);
-    const all = [...recommendReply("maus", null).actions, ...compareReply("Test & Co 5\"").actions, ...(shopAnswer("Welcher Controller?")?.actions ?? [])];
+    const all = [...recommendReply("maus", null).actions, ...compareReply("Test & Co 5\"").actions, ...((await shopAnswer("Welcher Controller?"))?.actions ?? [])];
     expect(all.length).toBeGreaterThan(10);
     for (const a of all) { const u = new URL(String(a.params?.url)); expect(u.protocol).toBe("https:"); expect(hosts.has(u.hostname)).toBe(true); expect(BLOCKED.test(u.hostname)).toBe(false); }
     expect(SHOPS.some((s) => /temu|aliexpress/i.test(s.name + s.url("x")))).toBe(false);

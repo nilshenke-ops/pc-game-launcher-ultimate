@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.130.0 – 2026-12-15
+
+### Neu
+- JARVIS-Einkaufshilfe mit echten Live-Preisen (mit eingetragenem Websuche-Schlüssel): Er sucht nur bei vertrauenswürdigen Shops (Amazon, eBay, Alternate, Mindfactory, Caseking, MediaMarkt, Saturn, notebooksbilliger, Cyberport, Otto, Proshop, Geizhals, idealo), sortiert nach Preis und schickt Direktlinks zur Produktseite.
+- Zu jedem Angebot zeigt er die Vertrauenswürdigkeit (Sterne) und einen Hinweis; Rabattcodes oder Aktionen aus dem Treffer werden angezeigt – ausdrücklich als „nicht geprüft“.
+- „Welche … ist am besten?“ nutzt aktuelle Tests von bekannten Testseiten (ComputerBase, PC Games Hardware, Notebookcheck, Chip, RTINGS u. a.) und prüft dazu das günstigste Angebot.
+- Ohne Websuche-Schlüssel oder ohne Treffer gibt es weiter die eigene Auswahl mit Suchlinks und einen Hinweis.
+
+### Hinweis
+- Preise stammen aus dem Suchergebnis und können abweichen; Temu, AliExpress & Co. sind ausgeschlossen.
+
 ## 3.129.0 – 2026-12-15
 
 ### Neu
