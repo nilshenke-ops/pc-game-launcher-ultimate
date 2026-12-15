@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.131.1",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.1/PCGameLauncherCompanion.exe",
+    "size": 106665871,
+    "sha256": "69f817e90a4f46fce1cd38fb8b7677b3670feb7517087a14ecde66dbcd58b181",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.131.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.1/PCGameLauncherCompanion-3.131.1-win-x64.zip",
+      "size": 100926467,
+      "sha256": "c51179968493ec5e79984cb6cb201349471be8be4dddf3b9fc012f873dca0898"
+    },
+    "notes": "Soundboard ohne PC: Die Sounds sind wieder in Gruppen geordnet (Board aus der Galerie, JARVIS-Thema, Discord, Minecraft …, sonst „Weitere“). · Derselbe Link wird nicht mehr doppelt gespeichert; bereits doppelte Sounds werden automatisch bereinigt.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Soundboard ohne PC: Die Sounds sind wieder in Gruppen geordnet (Board aus der Galerie, JARVIS-Thema, Discord, Minecraft …, sonst „Weitere“).",
+        "Derselbe Link wird nicht mehr doppelt gespeichert; bereits doppelte Sounds werden automatisch bereinigt."
+      ],
+      "behoben": []
+    },
+    "signature": "h8wY/oxqmwCjRNif3Rz8UfKH8A8pTwtPsGqwM1eqzXqsMsAI7a5tgDJV1w6m9uzANuU/NVyRPcREV3DM+UaYdw=="
+  },
+  {
     "version": "3.131.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1272,29 +1297,5 @@
       ]
     },
     "signature": "CobGy3uy1GHHfOB04YvJ+9J3lkDccurNK+CachmsaWUFi4wo5cqY0Mo4rVW8d9jvui1xGZvqJNsb+euDWAa5jA=="
-  },
-  {
-    "version": "3.97.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion.exe",
-    "size": 106057536,
-    "sha256": "9faa67ac691609addf27047e9aee50b2fd5691f786e664bd93ee8c43ae168c46",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.97.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.97.0/PCGameLauncherCompanion-3.97.0-win-x64.zip",
-      "size": 100318205,
-      "sha256": "bbbf5b6df79106eeeb6734265ee0f54048c11f753dc257a09aad5150fe72a3df"
-    },
-    "notes": "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play).",
-    "changes": {
-      "neu": [
-        "Schach: Knopf „5 beste Züge“ beim Spielen gegen den Computer und zu zweit am Gerät: Stockfish zeigt die fünf besten Züge als nummerierte Pfeile (1 grün, 2–5 blau). Bei Spielen gegen Menschen online und auf Lichess bleibt die Hilfe aus (Fair Play)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "ZCA/TUu7dwUaH/Ly4SftM2ugx/tXexYnwl4pq8EpvoWL+xAyfha+9QMiVZGsbvFZEwPlobDAA0q4fFAGw91dZQ=="
   }
 ]

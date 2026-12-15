@@ -1,25 +1,25 @@
 {
-  "version": "3.131.0",
+  "version": "3.131.1",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion.exe",
-  "size": 106665564,
-  "sha256": "cf0312f8ec2ca30866e9b8ad57776906211d77e1a91b26e64725b99393defec3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.1/PCGameLauncherCompanion.exe",
+  "size": 106665871,
+  "sha256": "69f817e90a4f46fce1cd38fb8b7677b3670feb7517087a14ecde66dbcd58b181",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.131.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion-3.131.0-win-x64.zip",
-    "size": 100926076,
-    "sha256": "cb6b118e2c9820a53c09ed2fb02bb53778b7257ef5c04dc79666f44d9c93684c"
+    "fileName": "PCGameLauncherCompanion-3.131.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.1/PCGameLauncherCompanion-3.131.1-win-x64.zip",
+    "size": 100926467,
+    "sha256": "c51179968493ec5e79984cb6cb201349471be8be4dddf3b9fc012f873dca0898"
   },
-  "notes": "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist. · JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist.",
+  "notes": "Soundboard ohne PC: Die Sounds sind wieder in Gruppen geordnet (Board aus der Galerie, JARVIS-Thema, Discord, Minecraft …, sonst „Weitere“). · Derselbe Link wird nicht mehr doppelt gespeichert; bereits doppelte Sounds werden automatisch bereinigt.",
   "changes": {
-    "neu": [
-      "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist.",
-      "JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist."
+    "neu": [],
+    "verbessert": [
+      "Soundboard ohne PC: Die Sounds sind wieder in Gruppen geordnet (Board aus der Galerie, JARVIS-Thema, Discord, Minecraft …, sonst „Weitere“).",
+      "Derselbe Link wird nicht mehr doppelt gespeichert; bereits doppelte Sounds werden automatisch bereinigt."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "xylwOVFXi7nwHrT/4lG5DiDggWGJF7KhPcrh1aZoX+x4geD7EczD5BTQrZ/5vvfG/u/+rNJje1SyhZuk9rKNsw=="
+  "signature": "h8wY/oxqmwCjRNif3Rz8UfKH8A8pTwtPsGqwM1eqzXqsMsAI7a5tgDJV1w6m9uzANuU/NVyRPcREV3DM+UaYdw=="
 }
