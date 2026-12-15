@@ -28,6 +28,7 @@ import { CONFIRM_METHODS, needsConfirm, outbox, useOutbox } from "../lib/outbox"
 import { startOutboxSync, syncMessage, syncOutbox } from "../lib/outbox-sync";
 import { MemoryHint } from "./memory-hint";
 import { startPendingSync } from "../lib/pending-sounds";
+import { runOrders } from "../lib/queued-orders";
 
 // The search (Ctrl+K) with the journal and the settings index is loaded the first time it is opened.
 const CommandPalette = lazyRetry(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));
@@ -165,6 +166,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (r.sent) toast(t("{n} wartende Dateien an den PC gesendet", { n: r.sent }), "success");
     if (r.failed) toast(t("{n} Dateien konnten nicht gesendet werden – Details unter „Dateien“", { n: r.failed }), "warning");
   })); }, []);
+  // Orders that waited for the PC ("immer wenn ich den PC verbinde, starte Steam") run as soon as it is reachable.
+  useEffect(() => { if (client.status.auth === "ok") void runOrders(); return client.on("authenticated", () => { void runOrders(); }); }, []);
   useEffect(() => startPendingSync((r) => {
     if (r.sent) toast(t("{n} gespeicherte Sounds auf den PC übertragen", { n: r.sent }), "success");
     if (r.failed) toast(t("{n} Sounds konnten nicht übertragen werden – Details im Soundboard", { n: r.failed }), "warning");

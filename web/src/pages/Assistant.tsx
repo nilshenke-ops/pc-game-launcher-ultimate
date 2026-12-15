@@ -19,6 +19,7 @@ import { IslandSettingsCard } from "../components/island-settings";
 import { SettingsDialog, type Status } from "../components/assistant-settings";
 import { AgentPlan } from "../components/agent-plan";
 import { AgentHistory } from "../components/agent-history";
+import { OrdersPanel } from "../components/orders-panel";
 import type { AgentTask } from "../lib/jarvis-agent";
 import { getPrefs, setPrefs } from "../lib/prefs";
 import type { SetupOp } from "../lib/assistant-setup";
@@ -321,7 +322,7 @@ export default function Assistant() {
         <button type="button" role="tab" aria-selected={tab === "tasks"} className={`as-tab${tab === "tasks" ? " on" : ""}`} onClick={() => setTab("tasks")}>{t("Aufträge")}</button>
         <button type="button" role="tab" aria-selected={tab === "ai"} className={`as-tab${tab === "ai" ? " on" : ""}`} onClick={() => setTab("ai")}>{t("KI & Einstellungen")}</button>
       </div>
-      {tab === "tasks" && (online ? <AgentHistory /> : <Banner kind="info" title={t("PC nicht verbunden")}>{t("Der Verlauf der JARVIS-Aufträge liegt am PC.")}</Banner>)}
+      {tab === "tasks" && (<><OrdersPanel />{online ? <AgentHistory /> : <Banner kind="info" title={t("PC nicht verbunden")}>{t("Der Verlauf der PC-Aufträge erscheint, sobald der PC verbunden ist – vorgemerkte Aufträge kannst du hier schon anlegen und löschen.")}</Banner>}</>)}
       {tab === "chat" && (<>
       <Card className="as-chat">
         <div className="as-log" aria-live="polite">

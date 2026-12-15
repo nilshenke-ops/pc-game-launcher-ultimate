@@ -73,7 +73,8 @@ describe("Nachschlagen", () => {
     const { f } = fakeFetch({ "de.wikipedia.org": [{ title: "Zombie", text: "Ein Untoter." }] });
     const a = await lookupAnswer(lookupIntent("Was ist ein Blorbfisch?")!, f);
     expect(a.ok).toBeNull();
-    expect(a.text).toContain("ich erfinde keine Antwort");
+    const { NO_ANSWER_TEXTS } = await import("./no-answer");
+    expect(NO_ANSWER_TEXTS.some((x) => a.text.includes(x))).toBe(true);
     expect(openQuestions()[0]).toContain("Was ist ein Blorbfisch?");
   });
   it("nicht erreichbar → ehrlich gesagt", async () => {

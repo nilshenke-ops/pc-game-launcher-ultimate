@@ -110,7 +110,8 @@ describe("Recherche", () => {
     const { setFreeAiConsent } = await import("./free-ai");
     setFreeAiConsent("no");
     const r = await research("Was gibt es Neues zu Blorbfisch?", { pc: null, webSearch: false, route: routeQuestion("Was gibt es Neues zu Blorbfisch?"), requestId: "r5", engine: "auto", fetcher: noWiki });
-    expect(r.text).toContain("Ohne PC habe ich nur offene Wikis durchsucht");
-    expect(r.text).toContain("ich erfinde keine Antwort");
+    const { NO_ANSWER_TEXTS } = await import("./no-answer");
+    expect(NO_ANSWER_TEXTS.some((x) => r.text.includes(x))).toBe(true);   // a short, varied "no answer" – nothing invented
+    expect(r.text).toContain("verbundenem PC");
   });
 });

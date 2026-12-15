@@ -315,7 +315,8 @@ export async function lookupAnswer(i: LookupIntent, f: Fetch = fetch, pc?: PcHel
   if (!r.found) {
     noteOpenQuestion(i.raw);
     const why = r.errors.length === r.tried.length ? ` Die Quellen waren nicht erreichbar (${r.errors.join("; ")}).` : "";
-    return { text: `Dazu habe ich in ${r.tried.join(", ")} nichts Passendes gefunden – ich erfinde keine Antwort.${why} Die Frage steht jetzt unter „JARVIS: offene Fragen“.${videoLines}\n\nSelbst nachsehen: YouTube, TikTok, Reddit${i.game ? ", Instagram" : ""} (öffne ich dir als Suche, ich lese sie nicht aus).`, ok: null, links: [...videoLinks, ...social] };
+    const { noAnswerText } = await import("./no-answer");
+    return { text: `${noAnswerText(i.raw)}${why}${videoLines}\n\nSelbst nachsehen: YouTube, TikTok, Reddit${i.game ? ", Instagram" : ""} (öffne ich dir als Suche, ich lese sie nicht aus).`, ok: null, links: [...videoLinks, ...social] };
   }
   const top = r.all.slice(0, 5);
   // With the PC: a German answer written only from these passages, with [n] citations.
