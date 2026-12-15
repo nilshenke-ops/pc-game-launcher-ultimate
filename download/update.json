@@ -1,27 +1,28 @@
 {
-  "version": "3.127.0",
+  "version": "3.128.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion.exe",
-  "size": 106652678,
-  "sha256": "640bac0aa1589c684cc14b6b9f623b2f75331393c66e9dee6d3735c9addca117",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion.exe",
+  "size": 106655687,
+  "sha256": "90692dc18ea5b5e41ddbda5b7cbd3779ee7bab9328a6a5357e639eab8ff3c975",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.127.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion-3.127.0-win-x64.zip",
-    "size": 100913503,
-    "sha256": "7d793b9cfae52098bcb5eb3403a2d4eece2cd9bb31a562297cdeb430b4a2a4ea"
+    "fileName": "PCGameLauncherCompanion-3.128.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion-3.128.0-win-x64.zip",
+    "size": 100916413,
+    "sha256": "9823889082e0c963cdf73f0056418e119524d8a42901b20c247ef06263a27b4d"
   },
-  "notes": "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto). · **Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert. · **Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
+  "notes": "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen. · **Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin.",
   "changes": {
     "neu": [
-      "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto).",
-      "**Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert.",
-      "**Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
-      "**Witze und Fun Facts:** „Erzähl mir einen Witz“, „Fun Fact“ – jeder Eintrag kommt einmal, bevor er sich wiederholt."
+      "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen."
     ],
-    "verbessert": [],
-    "behoben": []
+    "verbessert": [
+      "**Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin."
+    ],
+    "behoben": [
+      "Normale Befehle wie „Stell einen Timer auf 10 Minuten“ oder „Mach mir ein Soundboard …“ wurden ohne PC fälschlich als vorgemerkter PC-Auftrag gespeichert. Vorgemerkt werden jetzt nur noch echte PC-Befehle wie „Starte …“ oder „Öffne …“."
+    ]
   },
-  "signature": "CZMXhAp5mwkYUtoeOZrFdFiH7nO8+fuMqts/MZeWmr1IZuxRDEUH55d9kXyBtE1EPxLMwqQn2IDV1BM6S6NwtA=="
+  "signature": "fE0UvCYiwYKmVa6GkY9juJG+b/N9Hsxn38U94nuJlHCgDrc0oXQiNKyc/7NxTPcoEQHZMhhbKwnv9vfXSNNzxw=="
 }

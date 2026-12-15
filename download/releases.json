@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.128.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion.exe",
+    "size": 106655687,
+    "sha256": "90692dc18ea5b5e41ddbda5b7cbd3779ee7bab9328a6a5357e639eab8ff3c975",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.128.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion-3.128.0-win-x64.zip",
+      "size": 100916413,
+      "sha256": "9823889082e0c963cdf73f0056418e119524d8a42901b20c247ef06263a27b4d"
+    },
+    "notes": "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen. · **Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin.",
+    "changes": {
+      "neu": [
+        "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen."
+      ],
+      "verbessert": [
+        "**Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin."
+      ],
+      "behoben": [
+        "Normale Befehle wie „Stell einen Timer auf 10 Minuten“ oder „Mach mir ein Soundboard …“ wurden ohne PC fälschlich als vorgemerkter PC-Auftrag gespeichert. Vorgemerkt werden jetzt nur noch echte PC-Befehle wie „Starte …“ oder „Öffne …“."
+      ]
+    },
+    "signature": "fE0UvCYiwYKmVa6GkY9juJG+b/N9Hsxn38U94nuJlHCgDrc0oXQiNKyc/7NxTPcoEQHZMhhbKwnv9vfXSNNzxw=="
+  },
+  {
     "version": "3.127.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1272,31 +1300,5 @@
       "behoben": []
     },
     "signature": "4+S1eAnbTkJJ+rTpL7bM5kmeb1K5VAAQ3rDnLdf8D/t06RJlmHrDGYEnnHOk80DVSTkkIzk2hu3WC+O40zjVXg=="
-  },
-  {
-    "version": "3.92.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion.exe",
-    "size": 106044378,
-    "sha256": "eab1966bac6605889c8a70d2b7222860aa2eab4024462c4f8957096efe0af0e1",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.92.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.92.0/PCGameLauncherCompanion-3.92.0-win-x64.zip",
-      "size": 100304907,
-      "sha256": "48480a5679d6c89fbb48787a6144b6e4360ee19fd377ecc51af7b8b933393fb4"
-    },
-    "notes": "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort. · Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung. · Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst.",
-    "changes": {
-      "neu": [
-        "Schach: Fertig gespielte Partien werden automatisch gespeichert (Analyse → Gespeichert): suchen, nach Ergebnis filtern, umbenennen, löschen, PGN kopieren, jederzeit erneut analysieren. Eingefügte PGNs landen ebenfalls dort.",
-        "Schach: „Wichtigste Momente“ nach der Analyse – die fünf größten Wendepunkte, jeder springt zur Stellung.",
-        "Schach: Aufgabe → Eigene Fehler – deine Fehler und groben Fehler aus analysierten Partien werden zu Aufgaben, die du mit dem Stockfish-Zug löst."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "KtlVLq5WZ2SuWL9DY1gb0eBfb+RymhYgnezdelyvepDWNezsYUcrE5HxLO72Sz/saL8dqLwn1BDlgFoeielcRA=="
   }
 ]
