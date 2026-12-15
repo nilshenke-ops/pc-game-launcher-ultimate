@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addFriendTo, parseFriend, validMsg } from "./friends-live";
+import { addFriendTo, liRoom, parseFriend, validMsg } from "./friends-live";
 
 describe("friends live", () => {
   it("reads a code or a friend link", () => {
@@ -15,7 +15,7 @@ describe("friends live", () => {
     r = addFriendTo(r.list, { code: "ABC234", name: "Maxi" }, "OWN234");
     expect(r.list[0].name).toBe("Maxi");
     expect(addFriendTo([], { code: "OWN234", name: "" }, "OWN234").error).toBeTruthy();
-    const full = Array.from({ length: 20 }, (_, i) => ({ code: `AAAA${"ABCDEFGHJKLMNPQRSTUV"[i]}A`, name: "x", added: 0 }));
+    const full = Array.from({ length: 40 }, (_, i) => ({ code: `AAA${"ABCDEFGHJKLMNPQRSTUV"[i % 20]}${"ABCDEFGHJKLMNPQRSTUV"[i >> 1 > 19 ? 0 : Math.floor(i / 20)]}A`, name: "x", added: 0 }));
     expect(addFriendTo(full, { code: "ZZZZZZ", name: "" }, "OWN234").error).toBeTruthy();
   });
   it("accepts only well-formed messages", () => {
@@ -26,5 +26,18 @@ describe("friends live", () => {
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "bad", g: "chess" })).toBe(false);
     expect(validMsg({ a: "boom" })).toBe(false);
     expect(validMsg(null)).toBe(false);
+  });
+});
+
+
+describe("lichess rooms", () => {
+  it("is the same room for any spelling and a valid code", () => {
+    expect(liRoom("Magnus")).toBe(liRoom(" magnus "));
+    expect(liRoom("Magnus")).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    expect(liRoom("Magnus")).not.toBe(liRoom("Hikaru"));
+  });
+  it("accepts the optional code and lichess name in a status message", () => {
+    expect(validMsg({ a: "st", n: "x", act: null, c: "ABC234", li: "Magnus" })).toBe(true);
+    expect(validMsg({ a: "st", n: "x", act: null, li: "bad name!" })).toBe(false);
   });
 });
