@@ -1,24 +1,24 @@
 {
-  "version": "3.107.0",
+  "version": "3.108.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion.exe",
-  "size": 106484833,
-  "sha256": "e07f0df66d580cc9be97442e083ac0a4cbbb865722f46674ea9d6d5ad9ff7609",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion.exe",
+  "size": 106488855,
+  "sha256": "a3439339693a349aa9e3b93b6d04f930b9950665b79c50bf7e4f7b224bbf1a58",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.107.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.107.0/PCGameLauncherCompanion-3.107.0-win-x64.zip",
-    "size": 100745646,
-    "sha256": "8576bbd9663c985ed848790dcab43a5c55318b9ee35ac654be8d71a67df1fcfe"
+    "fileName": "PCGameLauncherCompanion-3.108.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion-3.108.0-win-x64.zip",
+    "size": 100749561,
+    "sha256": "bc3a59b60c178f6e2991b8aa21efec2f584e45372f759930347eeaa44d0e2e38"
   },
-  "notes": "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“).",
+  "notes": "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung.",
   "changes": {
     "neu": [
-      "JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“)."
+      "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "N6t+sMKSuJp/AOPbsq0J5HdVGFjG4blQEb3KFrJXKvS5PzUmQqBIU2Isn9xsDB1UBC0j5EtoIloDnTcFtPCA7Q=="
+  "signature": "t1wydNAl61ssUXRfmpqDBqpJOpbwFazwEIwqlc6iU7Nss2jo3qoz3bi1c341X75yqvHhFe7dHipQvQkyset1+w=="
 }
