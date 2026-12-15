@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.123.0 – 2026-12-15
+
+### Neu
+- Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet.
+- Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter.
+- Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft.
+
 ## 3.122.0 – 2026-12-15
 
 ### Neu

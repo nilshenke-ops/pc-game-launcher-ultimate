@@ -7,6 +7,8 @@ import { elevenDeviceReady, SEARCH_PROVIDERS, SEARCH_NAME, useLocalAi } from "..
 import { buildRoster, type AssistantLite, type RosterState } from "../lib/ai-roster";
 import { resolveStt, sttReady, setSttEngine, sttEngine, useSttEngine, type SttEngine, type SttRoute } from "../lib/island-voice";
 import { setTtsEngine, useTtsEngine, type TtsEngine } from "../lib/jarvis-voice";
+import { piperHave } from "../lib/voice-piper";
+import { PiperSettings } from "./piper-settings";
 import { TtsffSettings } from "./ttsff-settings";
 import { useTtsProblem } from "../lib/voice-eleven";
 import { elevenPcKeySet, elevenReady } from "../lib/voice-eleven";
@@ -70,12 +72,14 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
   const pcEleven = elevenReady();
   const ttsParts: Part[] = [
     { name: t("Browser-Stimme"), state: typeof window !== "undefined" && "speechSynthesis" in window ? "works" : "none" },
+    { name: t("Lokal (Piper)"), state: piperHave().length ? "works" : "none", note: piperHave().length ? undefined : t("Stimme noch nicht geladen") },
     { name: "ElevenLabs", state: pcEleven || deviceEleven ? "works" : elevenPcKeySet() ? "begun" : "none", note: pcEleven ? t("am PC eingeschaltet") : deviceEleven ? t("Schlüssel dieses Geräts") : elevenPcKeySet() ? t("am PC noch nicht eingeschaltet") : t("ElevenLabs-Schlüssel nötig") },
   ];
   const ttsOpt: [TtsEngine, string, string][] = [
-    ["auto", t("Automatisch"), t("ElevenLabs, wenn bereit – sonst Browser")],
+    ["auto", t("Automatisch"), t("ElevenLabs, wenn bereit – dann die geladene lokale Stimme – sonst Browser")],
     ["browser", t("Browser-Stimme"), t("kostenlos, klingt je nach Gerät unterschiedlich")],
     ["eleven", "ElevenLabs", t("natürlichste Stimme, eigenes Kontingent")],
+    ["piper", t("Lokal realistisch (kostenlos)"), t("neuronale Stimme auf diesem Gerät, einmal laden")],
     ["ttsff", t("Realistisch (TTSForFree)"), t("Gemini-Stimme, eigener Schlüssel, begrenzt pro Tag")],
   ];
 
@@ -104,6 +108,7 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
             <button key={id} type="button" role="radio" aria-checked={ttsEng === id} className={`isl2-chip${ttsEng === id ? " on" : ""}`} title={why} onClick={() => setTtsEngine(id)}>{name}</button>
           ))}
         </div>
+        <PiperSettings />
         <TtsffSettings />
       </Tile>
     </div>
