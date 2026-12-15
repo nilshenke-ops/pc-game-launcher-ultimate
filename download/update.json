@@ -1,24 +1,28 @@
 {
-  "version": "3.111.0",
+  "version": "3.112.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion.exe",
-  "size": 106496310,
-  "sha256": "6df4f289cebf77c91f6cb075b3be73257cdcdaa41ecfdfa1b2b80d95e3c030f1",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.112.0/PCGameLauncherCompanion.exe",
+  "size": 106498823,
+  "sha256": "7cff733f78c4e9dfbd3a557bd41398764918557753b0d93a79b1c1c0ff894711",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.111.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion-3.111.0-win-x64.zip",
-    "size": 100757315,
-    "sha256": "834b70460f128c09b4b63e6f26e7a996f19a3facf43dbc8bd5dfeec610e7287d"
+    "fileName": "PCGameLauncherCompanion-3.112.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.112.0/PCGameLauncherCompanion-3.112.0-win-x64.zip",
+    "size": 100759632,
+    "sha256": "201dfba83fdbab4f656d2bdc289ea81fef9ebdeae9ebeeca8a064db02b2608fe"
   },
-  "notes": "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“).",
+  "notes": "Preisvergleich für Spiele: „Preisvergleich für Elden Ring“ oder „Wo kaufe ich Hades 2 günstig?“ zeigt die günstigsten Preise bei offiziellen Shops (Steam, GOG, Humble, Fanatical, Green Man Gaming u. a.) mit Bestpreis und Direktlink. Für Eneba, Instant Gaming, Gamivo, Kinguin, Allkeyshop, Xbox und Epic öffnen Knöpfe die Suche; deren Preise lassen sich ohne offene Schnittstelle nicht auslesen, das sagt JARVIS ehrlich. · „Welche Spiele sind gerade kostenlos?“ nennt aktuelle Gratis-Aktionen (Epic, Steam, GOG) mit Ablaufdatum. · Bei Fragen zu Spielen (Speicherorte, Fehler, Einstellungen) zieht JARVIS zusätzlich PCGamingWiki heran.",
   "changes": {
     "neu": [
-      "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“)."
+      "Preisvergleich für Spiele: „Preisvergleich für Elden Ring“ oder „Wo kaufe ich Hades 2 günstig?“ zeigt die günstigsten Preise bei offiziellen Shops (Steam, GOG, Humble, Fanatical, Green Man Gaming u. a.) mit Bestpreis und Direktlink. Für Eneba, Instant Gaming, Gamivo, Kinguin, Allkeyshop, Xbox und Epic öffnen Knöpfe die Suche; deren Preise lassen sich ohne offene Schnittstelle nicht auslesen, das sagt JARVIS ehrlich.",
+      "„Welche Spiele sind gerade kostenlos?“ nennt aktuelle Gratis-Aktionen (Epic, Steam, GOG) mit Ablaufdatum.",
+      "Bei Fragen zu Spielen (Speicherorte, Fehler, Einstellungen) zieht JARVIS zusätzlich PCGamingWiki heran."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Preislisten werden zehn Minuten zwischengespeichert, Wiederholungen antworten sofort."
+    ],
     "behoben": []
   },
-  "signature": "E9Q9JAHi9nZLiihcyf16lrvIUJfvXKcLnFvMZwd2GLmUXBOEfjlBU+J/jb4of0emvGPuwBtRVQflNrzDp7A1Hg=="
+  "signature": "JBQJ3+rI1Puuub9zpLir79mFwZw3aAqvejSQlm0q2Dw9vlds0N8UPbiOZ8P1G1pkS49kfzdrLz+KDvUeYp+DdQ=="
 }
