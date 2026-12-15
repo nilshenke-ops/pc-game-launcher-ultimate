@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.111.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion.exe",
+    "size": 106496310,
+    "sha256": "6df4f289cebf77c91f6cb075b3be73257cdcdaa41ecfdfa1b2b80d95e3c030f1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.111.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion-3.111.0-win-x64.zip",
+      "size": 100757315,
+      "sha256": "834b70460f128c09b4b63e6f26e7a996f19a3facf43dbc8bd5dfeec610e7287d"
+    },
+    "notes": "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“).",
+    "changes": {
+      "neu": [
+        "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "E9Q9JAHi9nZLiihcyf16lrvIUJfvXKcLnFvMZwd2GLmUXBOEfjlBU+J/jb4of0emvGPuwBtRVQflNrzDp7A1Hg=="
+  },
+  {
     "version": "3.110.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1295,29 +1319,5 @@
       "behoben": []
     },
     "signature": "P9z4uC3d2HCR5AP9Qfw6QjzzTlJFqyxuzFd4W1WO2c4i3S1xSQzuqbkz5c4AdHc4uxRm7KW6G9kGD6yb+RvG5A=="
-  },
-  {
-    "version": "3.73.0",
-    "date": "2026-12-05",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion.exe",
-    "size": 95655060,
-    "sha256": "880f54eb60b42419bca88906f54230c3a5312592a3796e5e5cf822042cebcb47",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.73.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.73.0/PCGameLauncherCompanion-3.73.0-win-x64.zip",
-      "size": 89926770,
-      "sha256": "0b9a31cd8c54e962d9c63e99566df99fde742f67f3732b9ef4578c58974007c0"
-    },
-    "notes": "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:",
-    "changes": {
-      "neu": [
-        "**„Meine Spiele“ in der Bibliothek.** Unter Spiele gibt es einen neuen Filter „Meine Spiele“ für selbst entwickelte Spiele – wie ein kleiner eigener Store:"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "NOOxtAUozrnSt+t3J1rHpfH1W3KmJy+05+1Mu3JMcHtVWF2Vd+Kb660I8hie5DCDlp3FtGZnO4bSIFzcku1H5g=="
   }
 ]
