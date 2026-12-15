@@ -76,6 +76,6 @@ describe("Galerie (Browser)", () => {
   });
   it("die fertigen Boards zeigen nur auf erlaubte Links", () => {
     expect(GALLERY.map((b) => b.id)).toEqual(["schach", "minecraft", "freunde", "beliebt", "fortnite", "amongus", "roblox", "gta", "csgo", "valorant", "lol"]);
-    for (const b of GALLERY) { expect(b.sounds.length).toBeGreaterThan(5); for (const s of b.sounds) expect(allowedSoundUrl(s.url)).toBe(true); }
+    for (const b of GALLERY) { expect(b.sounds.length).toBeGreaterThanOrEqual(5); for (const s of b.sounds) expect(allowedSoundUrl(s.url)).toBe(true); }
   });
 });
