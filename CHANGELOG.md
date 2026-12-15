@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.107.0 – 2026-12-15
+
+### Neu
+- JARVIS beantwortet ohne PC und ohne KI jetzt auch das Wetter („Wetter in Berlin“), Währungsumrechnungen mit EZB-Kursen („50 Euro in Dollar“) und Einheiten („10 km in Meilen“, „100 °C in °F“).
+
 ## 3.106.0 – 2026-12-14
 
 ### Neu
