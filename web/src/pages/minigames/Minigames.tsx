@@ -11,6 +11,7 @@ import { useStored } from "./shared";
 import "../apps.css";
 import "./minigames.css";
 import "./newgames.css";
+import "./polish.css";
 
 const TicTacToe = lazy(() => import("./TicTacToe"));
 const FlagQuiz = lazy(() => import("./FlagQuiz"));
@@ -57,17 +58,44 @@ const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: Flag
   geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
-export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {
+const SECTIONS: { title: string; ids: GameId[] }[] = [
+  { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
+  { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
+  { title: "Denken & Wörter", ids: ["words", "flags", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
+  { title: "Arcade & Geschick", ids: ["hockey", "bricks", "snake", "blocks", "invaders", "flutter", "simon", "reaction", "rps"] },
+];
+/** First sentence of the description – the card is for browsing, the game page has the full text. */
+const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };
+const POPULAR = new Set<GameId>(["chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
+
+function Tile({ id }: { id: GameId }) {
+  const g = GAMES[id];
   return (
-    <div className="apps-grid mg-tiles">
-      {GAME_ORDER.filter((id) => filter === "all" || GAMES[id].kinds.includes(filter)).map((id) => { const g = GAMES[id]; return (
-        <Link key={id} to={g.path} className="apps-tile mg-tile" style={{ "--app-c": g.color } as CSSProperties}>
-          <span className="apps-ico"><g.icon size={22} /></span>
-          <b>{t(g.label)}</b>
-          <p>{t(g.text)}</p>
-          <span className="mg-tags">{g.online && <Wifi size={13} />}{t(g.tags)}</span>
-        </Link>
-      ); })}
+    <Link to={g.path} className="mg-card" style={{ "--c": g.color } as CSSProperties}>
+      <span className="mg-art" aria-hidden="true"><g.icon className="big" size={96} /><span className="ico"><g.icon size={26} /></span></span>
+      {(g.online || POPULAR.has(id)) && <span className="badge">{g.online ? <><Wifi size={11} /> {t("Online")}</> : "★"}</span>}
+      <span className="mg-body">
+        <b>{t(g.label)}</b>
+        <p>{t(brief(g.text))}</p>
+        <span className="mg-chips">{g.tags.split(" · ").filter((x) => x !== "Online").map((x) => <span key={x}>{t(x)}</span>)}</span>
+      </span>
+    </Link>
+  );
+}
+
+export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {
+  const shown = (ids: GameId[]) => ids.filter((id) => filter === "all" || GAMES[id].kinds.includes(filter));
+  const listed = new Set(SECTIONS.flatMap((x) => x.ids));
+  const rest = GAME_ORDER.filter((id) => !listed.has(id));
+  const sections = [...SECTIONS, ...(rest.length ? [{ title: "Weitere", ids: rest }] : [])].map((x) => ({ ...x, ids: shown(x.ids) })).filter((x) => x.ids.length);
+  return (
+    <div className="stack">
+      {sections.map((x) => (
+        <section key={x.title}>
+          <div className="mg-sec"><h2>{t(x.title)}</h2><span>{x.ids.length}</span></div>
+          <div className="mg-tiles" style={{ marginTop: 10 }}>{x.ids.map((id) => <Tile key={id} id={id} />)}</div>
+        </section>
+      ))}
     </div>
   );
 }

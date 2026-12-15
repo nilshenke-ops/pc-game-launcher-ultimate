@@ -5,6 +5,7 @@ import { Bot, Globe2, Users } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Seg } from "./shared";
 import "./tables.css";
+import "./polish.css";
 
 export type Mode = "cpu" | "local" | "online";
 export const SEAT_COLORS = ["#f59e0b", "#3b82f6", "#ef4444", "#22c55e", "#a855f7", "#ec4899"];

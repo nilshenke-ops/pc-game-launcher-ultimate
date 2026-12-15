@@ -140,7 +140,7 @@ export default function Romme() {
       <p className="tb-log">{lastText}</p>
       {err && <p className="mg-online-err" role="alert">{err}</p>}
       {me >= 0 && (covered ? <PassCover name={names[s.turn]} onReveal={() => setShown(s.turn)} /> : (
-        <div className="tb-hand rm" style={{ "--k": hand.length } as CSSProperties}>
+        <div className="tb-hand rm" style={{ "--k": hand.length, "--ov": Math.min(0.64, Math.max(0, (hand.length - 5) * 0.058)) } as CSSProperties}>
           {hand.map((id) => <RCard key={id} id={id} sel={sel.includes(id)} onClick={() => toggle(id)} />)}
         </div>
       ))}

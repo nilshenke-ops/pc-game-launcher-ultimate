@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.132.0 – 2026-12-15
+
+### Neu
+- Minispiele-Übersicht neu gestaltet: Spiele in Gruppen (Karten, Brett & Strategie, Denken & Wörter, Arcade) mit farbigen Karten, Symbol, Kurzbeschreibung und Schlagwörtern.
+
+### Verbessert
+- Kartentische (Rommé, Kartenwirbel, Poker): Filztisch mit Holzrand, schönere Karten, Kartenstapel mit Zähler-Badge statt überlappendem Text.
+- Rommé und Kartenwirbel: Die Hand passt jetzt immer auf den Bildschirm (Karten überlappen je nach Anzahl) statt rechts und links abgeschnitten zu werden.
+
 ## 3.131.1 – 2026-12-15
 
 ### Verbessert
