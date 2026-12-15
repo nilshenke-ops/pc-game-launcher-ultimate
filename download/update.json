@@ -1,26 +1,29 @@
 {
-  "version": "3.120.0",
+  "version": "3.121.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion.exe",
-  "size": 106516160,
-  "sha256": "fec917d03acecb606687ab9a5dd749360b2804710103a215966c922b333aa2c2",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion.exe",
+  "size": 106521952,
+  "sha256": "a2d060bd6901a64a46dcbe26fc05712674ad90e653921995f4ad80619a97eead",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.120.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion-3.120.0-win-x64.zip",
-    "size": 100777162,
-    "sha256": "c8547c040a162544de9eafc6142689d3b7ceceae32e828ccc0eb0903f00f253e"
+    "fileName": "PCGameLauncherCompanion-3.121.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion-3.121.0-win-x64.zip",
+    "size": 100782904,
+    "sha256": "5b2223da31b3b01ac24292845015cd7357c78d1a6c29684b7a22a88e1e838869"
   },
-  "notes": "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen. · Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis. · Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage.",
+  "notes": "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy. · Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein). · „Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy.",
+      "Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein).",
+      "„Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
+      "Der Cloud-Dienst prüft jede Minute, was fällig ist (Cron). Die Nachrichten sind nach dem Web-Push-Standard Ende-zu-Ende verschlüsselt; der Schlüssel entsteht beim ersten Gebrauch automatisch."
+    ],
     "verbessert": [
-      "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen.",
-      "Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis.",
-      "Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage."
+      "Voraussetzung: Anmeldung auf der Website mit dem Cloud-Konto und erlaubte Benachrichtigungen; auf dem iPhone muss die Website zum Home-Bildschirm hinzugefügt sein."
     ],
     "behoben": []
   },
-  "signature": "mP5U7Nl9VJYTPr2UEsYOAziex8sb9aTrzpa76RyJBhu7tUZm1mBk8l8aqIrBCa9V3ZgCJT8df9OXB1Cf+DUBEg=="
+  "signature": "H0t7SHYMoCS3vJPRN0/sehWfc7mQmrKvvaSvvBcFoSPNjLKX89bc5lB42yn4RHj+QkOodCPUmsuV05oXbcpxDw=="
 }

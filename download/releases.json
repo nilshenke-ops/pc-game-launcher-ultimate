@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.121.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion.exe",
+    "size": 106521952,
+    "sha256": "a2d060bd6901a64a46dcbe26fc05712674ad90e653921995f4ad80619a97eead",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.121.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion-3.121.0-win-x64.zip",
+      "size": 100782904,
+      "sha256": "5b2223da31b3b01ac24292845015cd7357c78d1a6c29684b7a22a88e1e838869"
+    },
+    "notes": "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy. · Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein). · „Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
+    "changes": {
+      "neu": [
+        "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy.",
+        "Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein).",
+        "„Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
+        "Der Cloud-Dienst prüft jede Minute, was fällig ist (Cron). Die Nachrichten sind nach dem Web-Push-Standard Ende-zu-Ende verschlüsselt; der Schlüssel entsteht beim ersten Gebrauch automatisch."
+      ],
+      "verbessert": [
+        "Voraussetzung: Anmeldung auf der Website mit dem Cloud-Konto und erlaubte Benachrichtigungen; auf dem iPhone muss die Website zum Home-Bildschirm hinzugefügt sein."
+      ],
+      "behoben": []
+    },
+    "signature": "H0t7SHYMoCS3vJPRN0/sehWfc7mQmrKvvaSvvBcFoSPNjLKX89bc5lB42yn4RHj+QkOodCPUmsuV05oXbcpxDw=="
+  },
+  {
     "version": "3.120.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1279,33 +1308,5 @@
       "behoben": []
     },
     "signature": "65dXyRTmrFo40wYdHCbhga+FP7KuwJ8gfZ3t/zfQ9L8oxoB01byrG07eIjiTRgtHSS9ATph4pgcOm/bY9FLZgw=="
-  },
-  {
-    "version": "3.83.0",
-    "date": "2026-12-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.83.0/PCGameLauncherCompanion.exe",
-    "size": 100154477,
-    "sha256": "527332866e4e567bbfa417c9d6a5aba8643efe2202b3212e37e0908d540afbc7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.83.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.83.0/PCGameLauncherCompanion-3.83.0-win-x64.zip",
-      "size": 94415082,
-      "sha256": "9416bc68f0568247a5ef09647250e2be0c23e9ca80da89b10e974c388b06363b"
-    },
-    "notes": "**Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online. · **Dame:** Schlagzwang, Schlagen auch rückwärts, Mehrfachsprünge Schritt für Schritt und fliegende Damen – gegen den Computer, zu zweit oder online. · **Mühle:** setzen, ziehen und mit drei Steinen springen; nach einer Mühle blinken die Steine, die man nehmen darf. Gegen den Computer, zu zweit oder online.",
-    "changes": {
-      "neu": [
-        "**Schach:** mit allen Regeln (Rochade, en passant, Umwandlung, Patt, Remis durch Wiederholung, 50-Züge-Regel und zu wenig Material), Figuren aus Blender, Zugliste, geschlagenen Figuren mit Materialvorsprung, „Zurück“ und „Aufgeben“. Gegen den Computer in drei Stärken mit freier Farbwahl – er denkt im Hintergrund, das Brett bleibt flüssig –, zu zweit an einem Gerät oder online.",
-        "**Dame:** Schlagzwang, Schlagen auch rückwärts, Mehrfachsprünge Schritt für Schritt und fliegende Damen – gegen den Computer, zu zweit oder online.",
-        "**Mühle:** setzen, ziehen und mit drei Steinen springen; nach einer Mühle blinken die Steine, die man nehmen darf. Gegen den Computer, zu zweit oder online."
-      ],
-      "verbessert": [
-        "Die Minispiel-Übersicht zeigt jetzt 17 Spiele; Schach steht vorn."
-      ],
-      "behoben": []
-    },
-    "signature": "3rvMSLQj0HAeIMqnel0cUKzlEauwE8ulPDCbO98iC8VOaUI/Up1ZV9XDoACm78RLtl9cZa56KpDHplD+/SSB7A=="
   }
 ]
