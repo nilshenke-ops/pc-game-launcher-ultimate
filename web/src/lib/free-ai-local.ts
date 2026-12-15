@@ -624,6 +624,37 @@ export async function searchLive(query: string, o: { fetcher?: Fetcher; signal?:
   return null;
 }
 
+
+export interface RawHit { title: string; url: string; content: string; host: string }
+/** Structured search for the shopping help: only hits from `domains` (https), with their own URL. Null = no search key / nothing delivered. */
+export async function searchRaw(query: string, o: { domains?: string[]; max?: number; fetcher?: Fetcher; signal?: AbortSignal } = {}): Promise<RawHit[] | null> {
+  const max = o.max ?? 8, allow = (o.domains ?? []).map((d) => d.toLowerCase());
+  for (const p of readySearch()) {
+    const key = unlockedSearch[p]!;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15_000);
+    o.signal?.addEventListener("abort", () => ctl.abort(), { once: true });
+    try {
+      const init: RequestInit = p === "tavily"
+        ? { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify({ query, max_results: max, search_depth: "basic", include_answer: false, topic: "general", ...(allow.length ? { include_domains: allow } : {}) }) }
+        : { method: "POST", headers: { "content-type": "application/json", "x-api-key": key }, body: JSON.stringify({ q: allow.length ? `${query} (${allow.slice(0, 8).map((d) => "site:" + d).join(" OR ")})` : query, num: max, gl: "de", hl: "de" }) };
+      const res = await (o.fetcher ?? fetch)(SEARCH_URL[p], { ...init, signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+      if (!res.ok) continue;
+      const data = await res.json() as { results?: Record<string, unknown>[]; organic?: Record<string, unknown>[] };
+      const hits = (p === "tavily" ? data.results : data.organic) ?? [];
+      const rows: RawHit[] = [];
+      for (const h of hits) {
+        const url = clean(p === "tavily" ? h.url : h.link, 400);
+        let host = ""; try { const u = new URL(url); if (u.protocol !== "https:") continue; host = u.hostname.replace(/^www\./, "").toLowerCase(); } catch { continue; }
+        if (allow.length && !allow.some((d) => host === d || host.endsWith("." + d))) continue;
+        rows.push({ title: clean(h.title, 120), url, content: clean(p === "tavily" ? h.content : h.snippet, 600), host });
+      }
+      if (rows.length) return rows.slice(0, max);
+    } catch { if (o.signal?.aborted) throw new FreeAiError("Abgebrochen."); }
+    finally { clearTimeout(timer); }
+  }
+  return null;
+}
+
 /** A real test: one tiny search; says how many hits came back. */
 export async function testLocalSearch(p: SearchProvider, o: { fetcher?: Fetcher } = {}): Promise<{ ok: boolean; message: string }> {
   const key = unlockedSearch[p];

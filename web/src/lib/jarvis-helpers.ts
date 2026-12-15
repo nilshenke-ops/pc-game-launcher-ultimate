@@ -171,7 +171,8 @@ export async function helperAnswer(q: string, f: Fetcher = fetch, now = new Date
   const ti = timerIntent(q); if (ti) return reply(await applyTimer(ti));
   const ch = chanceAnswer(q); if (ch) return reply(ch);
   const { shopAnswer } = await import("./jarvis-shop");
-  const sh = shopAnswer(q); if (sh) return sh;
+  const { searchRaw, readySearch } = await import("./free-ai-local");
+  const sh = await shopAnswer(q, readySearch().length ? (qq, o) => searchRaw(qq, { ...o, fetcher: f }) : null); if (sh) return sh;
   const { soundAnswer } = await import("./jarvis-sounds");
   const sn = await soundAnswer(q); if (sn) return sn;
   const { funAnswer } = await import("./jarvis-fun");
