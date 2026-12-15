@@ -42,3 +42,27 @@ export function couponFrom(text: string): { code: string | null; text: string } 
   const deal = /(\d{1,2})\s*%\s*(?:rabatt|reduziert|günstiger|sparen|off)|(?:rabattaktion|angebot|deal)\b/i.exec(text);
   return deal ? { code: null, text: deal[1] ? `${deal[1]} % Rabatt (Aktion)` : "Aktion/Angebot" } : null;
 }
+
+/** The price of the PRODUCT on a real product page: JSON-LD/meta first, otherwise the first euro price in the text that is near the top ("Preis", "€"). */
+export function pagePrice(text: string): number | null {
+  const ld = /"price"\s*:\s*"?(\d{1,5}(?:[.,]\d{1,2})?)"?/i.exec(text) ?? /itemprop="price"[^>]*content="(\d{1,5}(?:[.,]\d{1,2})?)"/i.exec(text) ?? /product:price:amount"[^>]*content="(\d{1,5}(?:[.,]\d{1,2})?)"/i.exec(text);
+  if (ld) { const v = +ld[1].replace(",", "."); if (v >= 5 && v <= 9999) return v; }
+  return priceFrom(text.slice(0, 3000));
+}
+const STOP = new Set(["der", "die", "das", "und", "für", "von", "mit", "gaming", "kaufen", "preis"]);
+export const wordsOf = (s: string) => s.toLowerCase().split(/[^a-z0-9äöüß]+/).filter((w) => w.length >= 2 && !STOP.has(w));
+/** Does a hit talk about this product (not an accessory/other model)? Every model-like token (with a digit) must appear. */
+export function matchesProduct(product: string, text: string): boolean {
+  const ws = wordsOf(product); if (!ws.length) return true;
+  const hay = text.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ");
+  const nums = ws.filter((w) => /\d/.test(w));
+  if (nums.length) return nums.every((w) => hay.includes(w));
+  return ws.filter((w) => hay.includes(w)).length >= Math.ceil(ws.length / 2);
+}
+/** Drops prices that are far from the typical one (a cable or a case instead of the product): below 45 % of the median of the others. */
+export function dropOutliers<T extends { price: number | null }>(xs: T[]): T[] {
+  const ps = xs.map((x) => x.price).filter((p): p is number => p != null).sort((a, b) => a - b);
+  if (ps.length < 3) return xs;
+  const med = ps[Math.floor(ps.length / 2)];
+  return xs.filter((x) => x.price == null || x.price >= med * 0.45);
+}

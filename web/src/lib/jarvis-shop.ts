@@ -96,14 +96,14 @@ const NO_KEY = "💡 Für echte Live-Preise und aktuelle Tests brauche ich einen
 const withHint = (r: AssistantReply): AssistantReply => ({ ...r, text: r.text + "\n" + t(NO_KEY) });
 
 /** Live first (trusted shops/test sites through the user's web search), then the hand-made list as fallback. */
-export async function shopAnswer(q: string, search: import("./jarvis-shop-live").Searcher | null = null): Promise<AssistantReply | null> {
+export async function shopAnswer(q: string, search: import("./jarvis-shop-live").Searcher | null = null, verify: import("./jarvis-shop-live").Verifier | null = null): Promise<AssistantReply | null> {
   const i = shopIntent(q); if (!i) return null;
   if (i.kind === "blocked") return blockedReply();
   const live = await import("./jarvis-shop-live");
   try {
     if (search) {
-      if (i.kind === "compare") { const r = await live.liveCompare(i.product, search); if (r) return r; }
-      else { const p = pickFor(i.cat, i.budget).best; const r = await live.liveRecommend(i.cat, i.budget, search, p ? { name: p.name, q: p.q } : null); if (r) return r; }
+      if (i.kind === "compare") { const r = await live.liveCompare(i.product, search, verify); if (r) return r; }
+      else { const p = pickFor(i.cat, i.budget).best; const r = await live.liveRecommend(i.cat, i.budget, search, p ? { name: p.name, q: p.q } : null, verify); if (r) return r; }
     }
   } catch { /* fall back */ }
   const base = i.kind === "compare" ? compareReply(i.product) : recommendReply(i.cat, i.budget);

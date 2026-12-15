@@ -655,6 +655,22 @@ export async function searchRaw(query: string, o: { domains?: string[]; max?: nu
   return null;
 }
 
+
+/** Reads the real content of product pages (Tavily "extract": the page itself, not a search snippet). Tavily only; null if unavailable. url → text. */
+export async function extractPages(urls: string[], o: { query?: string; fetcher?: Fetcher; signal?: AbortSignal } = {}): Promise<Map<string, string> | null> {
+  const key = unlockedSearch.tavily; if (!key || !urls.length) return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20_000);
+  o.signal?.addEventListener("abort", () => ctl.abort(), { once: true });
+  try {
+    const res = await (o.fetcher ?? fetch)("https://api.tavily.com/extract", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify({ urls: urls.slice(0, 5), format: "text", extract_depth: "basic", ...(o.query ? { query: o.query } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+    if (!res.ok) return null;
+    const data = await res.json() as { results?: { url?: unknown; raw_content?: unknown }[] };
+    const m = new Map<string, string>();
+    for (const r of data.results ?? []) if (typeof r.url === "string" && typeof r.raw_content === "string") m.set(r.url, r.raw_content.slice(0, 20000));
+    return m.size ? m : null;
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+
 /** A real test: one tiny search; says how many hits came back. */
 export async function testLocalSearch(p: SearchProvider, o: { fetcher?: Fetcher } = {}): Promise<{ ok: boolean; message: string }> {
   const key = unlockedSearch[p];
