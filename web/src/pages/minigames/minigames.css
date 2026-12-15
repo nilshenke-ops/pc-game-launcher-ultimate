@@ -1550,7 +1550,7 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 @media (min-width: 761px) {
   .chx-an { align-items: start; }
   .chx-an .chx-boardcol { position: sticky; top: 84px; }
-  .chx-an .chx-panel { max-height: calc(100svh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* the page scrolls (the board stays in view) – an inner scroll box cut the last cards in half */
 }
 /* 3.101.2 – analysis board sized by the space it really has (not the window) */
 @media (min-width: 761px) {

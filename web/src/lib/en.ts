@@ -9654,6 +9654,7 @@ export const en: Record<string, string> = {
   "Das Video ist größer als 200 MB.": "The video is larger than 200 MB.",
   "Ein Bild ist größer als 20 MB.": "A picture is larger than 20 MB.",
   "Bitte ein Bild oder ein Video wählen.": "Please choose a picture or a video.",
+  "Partieübersicht – Patzer, Fehler & Co.": "Game overview – blunders, mistakes & more",
   "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",

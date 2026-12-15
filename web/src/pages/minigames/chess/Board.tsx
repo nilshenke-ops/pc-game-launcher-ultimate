@@ -34,7 +34,9 @@ interface Props {
 export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, rating, premove, pre, onPremove, marks, className = "" }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const [promo, setPromo] = useState<ChMove[] | null>(null);
-  const [drag, setDrag] = useState<{ from: number; x: number; y: number; size: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; size: number } | null>(null);
+  const dragEl = useRef<HTMLImageElement | null>(null);
+  const dragPos = useRef({ x: 0, y: 0 });
   const dropped = useRef(-1), picked = useRef(-1), dragEnd = useRef(0);
   const canMove = !!moveFor && !s.over && (moveFor === "both" || moveFor === s.turn);
   const canPre = !canMove && !!premove && !!onPremove && !s.over && s.turn !== premove;
@@ -56,11 +58,13 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
     let on = false;
     const move = (ev: PointerEvent) => {
       if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-      on = true; setDrag({ from: i, x: ev.clientX, y: ev.clientY, size });
+      on = true; dragPos.current = { x: ev.clientX, y: ev.clientY };
+      // the lifted piece follows the finger directly (no re-render of 64 squares per pointer move – that was the lag)
+      if (dragEl.current) { dragEl.current.style.left = ev.clientX + "px"; dragEl.current.style.top = ev.clientY + "px"; } else setDrag({ from: i, size });
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
-      setDrag(null);
+      setDrag(null); dragEl.current = null;
       if (!on) return;
       dragEnd.current = performance.now();
       const to = ev.type === "pointerup" ? squareAt(ev.clientX, ev.clientY) : -1;
@@ -145,7 +149,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
           <button type="button" className="ch-promo-x" onClick={() => { setPromo(null); setSel(null); }}>{t("Abbrechen")}</button>
         </div>
       )}
-      {drag && createPortal(<img className="ch-drag" src={pieceUrl(s.b[drag.from])} alt="" style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }} />, portalRoot())}
+      {drag && createPortal(<img ref={dragEl} className="ch-drag" src={pieceUrl(s.b[drag.from])} alt="" style={{ left: dragPos.current.x, top: dragPos.current.y, width: drag.size, height: drag.size }} />, portalRoot())}
     </div>
   );
 }

@@ -19,7 +19,7 @@ import { Board, type Arrow } from "./Board";
 import GamesList from "./GamesList";
 import { isBadRating, isQueenSac, rateMoves, RATINGS, RATING_LABEL, countRatings, type Rating } from "../../../lib/chess-rating";
 import { RatingIcon } from "./rating";
-import { brilliantSound, queenSacSound } from "../fx";
+import { brilliantSound, queenSacSound, sfx } from "../fx";
 import { openingOf } from "../../../lib/chess-learn";
 import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, PlayerBar, evalText } from "./parts";
 
@@ -360,6 +360,14 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   // ---------- picking a game
   // sounds for brilliant moves / queen sacrifices while stepping through the game (must stay above the early return: hook order)
   const rtNow = !alt && cur > 0 && g ? ratings[cur - 1] ?? null : null;
+  // every step through the game makes the move sound (capture, check, castling, normal move) – like on chess.com
+  const lastCur = useRef(cur);
+  useEffect(() => {
+    const prev = lastCur.current; lastCur.current = cur;
+    if (!g || cur < 1 || cur === prev) return;
+    const san = g.game.san[cur - 1] ?? "";
+    if (/#/.test(san)) sfx("boom"); else if (/\+/.test(san)) sfx("hit"); else if (/x/.test(san)) sfx("eat"); else sfx("place");
+  }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!g || alt || !rtNow || cur < 1) return;
     const m = g.game.moves[cur - 1];
@@ -554,7 +562,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         {report?.done && (() => {
           const c = countRatings(ratings, game.start.turn === "w");
           return (
-            <details className="chx-ratings"><summary>{t("Alle Bewertungen")}</summary>
+            <details className="chx-ratings" open><summary>{t("Partieübersicht – Patzer, Fehler & Co.")}</summary>
               <table><thead><tr><th /><th>{g.white}</th><th>{g.black}</th></tr></thead>
                 <tbody>{RATINGS.map((r) => <tr key={r} className={c.w[r] + c.b[r] === 0 ? "zero" : ""}><td><RatingIcon r={r} size={18} />{t(RATING_LABEL[r])}</td><td>{c.w[r]}</td><td>{c.b[r]}</td></tr>)}</tbody></table>
             </details>
