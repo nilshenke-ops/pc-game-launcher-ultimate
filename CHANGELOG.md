@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.122.0 – 2026-12-15
+
+### Neu
+- Neue Sprach-Engine „Realistisch (TTSForFree)“: eine Gemini-Stimme (deutsche Berater- und Erzähler-Stimme, dazu Erinome und Charon) liest JARVIS-Antworten vor. Auswahl unter KI-Verwaltung → Sprache sprechen, mit eigenem TTSForFree-Schlüssel; der Cloud-Dienst reicht die Anfrage durch, der Schlüssel wird dort nicht gespeichert.
+- Schutz fürs Guthaben: höchstens 300 Zeichen pro Antwort und 10 Antworten pro Tag; bei jedem Fehler spricht die Browser-Stimme weiter, der Grund steht in der KI-Verwaltung.
+
+### Verbessert
+- JARVIS auf Handy und iPad: der Tab „Gespräch“ ist jetzt ein reines Chat-Fenster – es füllt den Bildschirm, der Verlauf scrollt darin, das Eingabefeld bleibt unten. Status, „Aufträge direkt ausführen“ und der Hinweis ohne PC liegen im Tab „KI & Einstellungen“; ein Tipp auf das Status-Abzeichen oben öffnet ihn.
+
 ## 3.121.0 – 2026-12-15
 
 ### Neu
