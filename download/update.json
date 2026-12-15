@@ -1,25 +1,25 @@
 {
-  "version": "3.117.0",
+  "version": "3.118.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion.exe",
-  "size": 106514265,
-  "sha256": "e4179a1a41bf94525422d11cf889c12e0ffd25d04ed1a146a557e14a791e266e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion.exe",
+  "size": 106515159,
+  "sha256": "b381cc0c2b49c750409aadcd7f63795946d1143e70e277323bd40dd433b87de0",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.117.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion-3.117.0-win-x64.zip",
-    "size": 100775234,
-    "sha256": "5cd2746d2ec31f9bf6ae8cece160d0bcea8bbafad5a417100158549533e3f4d4"
+    "fileName": "PCGameLauncherCompanion-3.118.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion-3.118.0-win-x64.zip",
+    "size": 100776191,
+    "sha256": "2939d5f979acbca381a108778e2f5eb42b4b06af0724402499be31f652352e7a"
   },
-  "notes": "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen. · Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom.",
+  "notes": "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden. · **JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen.",
-      "Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom."
+      "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden.",
+      "**JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher."
     ],
     "behoben": []
   },
-  "signature": "VHnRoaYa0naFP03dUrDXaJ4qV4RlO007ceBILKz+1dGrWGzXl5sYu0NLgYwOJE9LEDGy+ODtB0VN47PtP0zcYw=="
+  "signature": "CGe6WDWkbh7SZHs7NPX7Au+ekEY41yoxfBFRqXzNYa1qiv3FyOlPS8O4k+HO8TFic9ewxCpHZMr1LgSt1aoOzA=="
 }

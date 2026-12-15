@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.118.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion.exe",
+    "size": 106515159,
+    "sha256": "b381cc0c2b49c750409aadcd7f63795946d1143e70e277323bd40dd433b87de0",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.118.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.118.0/PCGameLauncherCompanion-3.118.0-win-x64.zip",
+      "size": 100776191,
+      "sha256": "2939d5f979acbca381a108778e2f5eb42b4b06af0724402499be31f652352e7a"
+    },
+    "notes": "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden. · **JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**JARVIS schneller:** Dieselbe Frage innerhalb von 15 Minuten wird sofort beantwortet (ohne neuen KI-Aufruf). Langsame Quellen (Wikipedia, DuckDuckGo) halten die Antwort nicht mehr auf – jede bekommt höchstens 3,5 Sekunden.",
+        "**JARVIS schlauer bei Nachfragen:** Kurze Folgefragen wie „und wie alt ist er?“ suchen die Quellen jetzt mit der vorherigen Frage als Zusammenhang. JARVIS merkt sich die letzten 10 statt 6 Nachrichten und liest sie ausführlicher."
+      ],
+      "behoben": []
+    },
+    "signature": "CGe6WDWkbh7SZHs7NPX7Au+ekEY41yoxfBFRqXzNYa1qiv3FyOlPS8O4k+HO8TFic9ewxCpHZMr1LgSt1aoOzA=="
+  },
+  {
     "version": "3.117.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1292,40 +1317,5 @@
       ]
     },
     "signature": "7Vk1gXDeXr36qF2eo1kIUl17jJtkkKYuC06/6/Rd0sWpWNw1z2KvpCTVS9scSePA7SqkQN/6fz2Q3PU4KEtPWw=="
-  },
-  {
-    "version": "3.80.0",
-    "date": "2026-12-10",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion.exe",
-    "size": 99526553,
-    "sha256": "5f4046b3fa1aeacaca651419e2bd05d9a17bd13a77bcdc6a9d616c90d170b488",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.80.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.80.0/PCGameLauncherCompanion-3.80.0-win-x64.zip",
-      "size": 93787092,
-      "sha256": "fec963b15e13a4ae05dce595c437a232cd4d1b5860123ff90cf71402337917ba"
-    },
-    "notes": "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter. · **Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert. · **Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
-    "changes": {
-      "neu": [
-        "**Sechs neue Minispiele (jetzt 14):** Reversi, Schiffe versenken, Sudoku, Kopfrechnen, Air-Hockey und Ziegelbrecher – jedes mit eigener Seite im Menü unter Spielbegleiter.",
-        "**Reversi:** gegen den Computer in drei Stärken, zu zweit an einem Gerät oder online; „Zughilfe“ zeigt erlaubte Felder, umgedrehte Steine kippen animiert.",
-        "**Schiffe versenken:** Flotte würfeln oder Schiffe per Antippen drehen, gegen den Computer (drei Stärken) oder online. Online wird die Flotte vorab nur als Fingerabdruck geschickt und am Ende geprüft („Fair geprüft“).",
-        "**Sudoku:** jedes Rätsel neu erzeugt mit genau einer Lösung, drei Stufen, Notizen, Tipps, Rückgängig, Fehleranzeige und Bestzeiten; das laufende Rätsel wird gemerkt.",
-        "**Kopfrechnen:** 60 Sekunden so viele Aufgaben wie möglich, drei Stufen, Ziffernfeld für Handy und iPad, Rekord je Stufe.",
-        "**Air-Hockey:** gegen den Computer oder zu zweit an einem Gerät mit Multi-Touch (oben gegen unten), wer zuerst 7 Tore schießt.",
-        "**Ziegelbrecher:** endlose Level, stärkere Ziegel, 3 Leben, Rekord – mit Maus, Finger oder Pfeiltasten.",
-        "**Soundeffekte und Konfetti in allen Minispielen:** die Töne werden im Browser erzeugt (nichts wird geladen) und lassen sich mit „Ton an/aus“ abschalten; Konfetti bei Siegen, nicht bei „Bewegung reduzieren“.",
-        "**Filter in der Minispiel-Übersicht:** Alle, Online, Zu zweit, Allein, Denken, Arcade."
-      ],
-      "verbessert": [
-        "**Minispiele fürs iPad:** größere Bretter auf Touch-Tablets, im Hochformat Seitenleiste oben und Bretter über die volle Breite, im Querformat Schiffe versenken nebeneinander.",
-        "**Spielfelder auf Handys:** Brettfelder bleiben quadratisch (die allgemeine 44-px-Mindesthöhe für Touch-Knöpfe gilt dort nicht mehr), Arcade-Felder scrollen beim Start ganz ins Bild."
-      ],
-      "behoben": []
-    },
-    "signature": "A4b8vn4OHXoQQAbbsUMqSWBh99qDtV6jjR3CwbhdenD/0Xs4X84uyXNT0SWAVK/3+Kq/bcw8sHm35+Pl+TiUnw=="
   }
 ]
