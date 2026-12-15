@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.130.1",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion.exe",
+    "size": 106664502,
+    "sha256": "2d22bc841415925d5c97d51653af79bd873f148a1e04d14f516d22689c036a14",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.130.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion-3.130.1-win-x64.zip",
+      "size": 100925369,
+      "sha256": "bbc12b62557e99fe390a0eb0e8427d3b235e78327f5611610af6729257556dba"
+    },
+    "notes": "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus. · Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert. · Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus.",
+        "Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert.",
+        "Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl."
+      ],
+      "behoben": []
+    },
+    "signature": "1/cxGOS8pzFWBm+0RUH79WKucFRJa/P1YG9t8S2e3dAODjAj6iRD8x+CbatiY0R/s/qWhN1WqMt5pKGclTag+Q=="
+  },
+  {
     "version": "3.130.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1272,33 +1298,5 @@
       ]
     },
     "signature": "4B4r6GXHUrTLb+v7yzAy0LJEKRqAmlYOFVPjqq3RpLEiakmjP7zoFYPYSZg9lX9BV0vKOqN0qIdqbsRi7a/Dgg=="
-  },
-  {
-    "version": "3.95.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion.exe",
-    "size": 106054964,
-    "sha256": "357202a84ee09b9698dd74e08668f1595daa6dd8177b863114992ae37d764a11",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.95.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.95.0/PCGameLauncherCompanion-3.95.0-win-x64.zip",
-      "size": 100315681,
-      "sha256": "66a0a22b49df1fc8f8b00dff39ee521bc228e20e03d678554b36f26ecaf11eae"
-    },
-    "notes": "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm. · Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien.",
-    "changes": {
-      "neu": [
-        "Schach-Analyse: Die Erklärung zum Zug steht jetzt über dem Brett, kurz und verständlich: Urteil in einem Satz, „Vorher / Nach dem Zug“ in Worten (z. B. „Weiß steht leicht besser“) und die Gründe. Auf dem Handy passen Erklärung und Brett zusammen auf einen Bildschirm.",
-        "Lichess-Partien: Am Ende erscheint die Ergebnis-Karte mit Konfetti, Ton und Vibration wie bei den anderen Partien."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "Schach: Bei jedem Zug rutschte der Bildschirm auf dem Handy ein Stück nach unten – die Zugliste scrollt jetzt nur noch sich selbst.",
-        "App-Update: Nach einem Neuladen konnte auf dem Handy noch die alte Version erscheinen. Der Service Worker wartet länger auf die neue Seite und speichert sie auch bei langsamer Verbindung für den nächsten Start."
-      ]
-    },
-    "signature": "HKUrNzsjYipdkrNjci4ymuFGuDClBbYqsyOgz7XMiCyqrYFjwqKkrt4F/2lJEdsNI5MQrv+1l6/SDGJExfuELw=="
   }
 ]
