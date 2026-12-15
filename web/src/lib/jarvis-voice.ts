@@ -65,11 +65,11 @@ function voiceFor(lang: string): SpeechSynthesisVoice | null {
 }
 
 // ---- which voice speaks: "auto" = ElevenLabs when it is ready (at the PC, or with this device's own key), otherwise the browser voice; "browser" = never ElevenLabs.
-export type TtsEngine = "auto" | "browser" | "eleven" | "ttsff";
+export type TtsEngine = "auto" | "browser" | "eleven" | "ttsff" | "piper";
 const TTS_KEY = "pgl.ttsEngine", TTS_USED = "pgl.ttsEleven";
 const TTS_MONTHLY_CHARS = 15000;                                   // this device's own cap for its own ElevenLabs key
 const tl = new Set<() => void>();
-export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" || v === "ttsff" ? v : "auto"; } catch { return "auto"; } }
+export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" || v === "ttsff" || v === "piper" ? v : "auto"; } catch { return "auto"; } }
 export const setTtsEngine = (e: TtsEngine) => { try { localStorage.setItem(TTS_KEY, e); } catch { /* blocked */ } tl.forEach((l) => l()); };
 export const useTtsEngine = () => useSyncExternalStore((fn) => { tl.add(fn); return () => { tl.delete(fn); }; }, ttsEngine);
 function deviceCharsLeft(): number {
@@ -81,7 +81,9 @@ function countDeviceChars(n: number) {
   try { const u = JSON.parse(localStorage.getItem(TTS_USED) ?? "{}") as { m?: string; n?: number }; localStorage.setItem(TTS_USED, JSON.stringify({ m, n: (u.m === m ? u.n ?? 0 : 0) + n })); } catch { /* blocked */ }
 }
 
-let stopTtsffLater: (() => void) | null = null;
+let stopTtsffLater: (() => void) | null = null, stopPiperLater: (() => void) | null = null;
+/** Is a local (Piper) voice downloaded on this device? (cheap check; the big library loads only when it speaks) */
+const piperHas = () => { try { const c = JSON.parse(localStorage.getItem("pgl.piper") ?? "{}") as { voice?: string; have?: string[] }; return (c.have ?? []).includes(c.voice ?? "de_DE-thorsten-medium"); } catch { return false; } };
 let seq = 0; // a newer request (or "stop") cancels an older one that is still waiting for ElevenLabs
 
 /** Speaks with the ElevenLabs voice when it is switched on at the PC; anything that goes wrong falls back to the browser voice. */
@@ -96,6 +98,12 @@ export function speak(text: string, lang = document.documentElement.lang === "en
   if (engine === "ttsff") {
     // the person's own TTSForFree key (realistic Gemini voice, through the cloud account); anything that goes wrong → the browser voice
     void import("./voice-ttsff").then((m) => { stopTtsffLater = m.stopTtsff; return m.speakTtsff(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
+      .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
+    return;
+  }
+  if (engine === "piper" || (engine === "auto" && !elevenReady() && !elevenDeviceReady() && piperHas() && lang.startsWith("de"))) {
+    // free neural voice on this device (Piper) – nothing leaves the device; anything that goes wrong → the browser voice
+    void import("./voice-piper").then((m) => { stopPiperLater = m.stopPiper; return m.speakPiper(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
       .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
     return;
   }
@@ -143,6 +151,7 @@ export function stopSpeaking() {
   seq++;
   stopEleven();
   stopTtsffLater?.();
+  stopPiperLater?.();
   if (snap.supported) window.speechSynthesis.cancel();
   speaking = false;
   publish();
