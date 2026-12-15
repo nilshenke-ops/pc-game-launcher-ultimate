@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.115.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.115.0/PCGameLauncherCompanion.exe",
+    "size": 106508606,
+    "sha256": "c43db1ad967cd1b06383eb90754e4bdc372162ed92fcb1843f3b70e56915eda1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.115.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.115.0/PCGameLauncherCompanion-3.115.0-win-x64.zip",
+      "size": 100769862,
+      "sha256": "8fcec72dbd728ea405d59bed7d5e257fe492321917de4853d54818fb307b7624"
+    },
+    "notes": "**Lichess-Freunde und Seiten-Freunde:** Wer sein Lichess-Konto verbindet, bekommt seine Lichess-Freunde, die auch hier ein Konto haben, automatisch als Freunde hinzugefügt. Umgekehrt lässt sich auf der Freunde-Seite ein Lichess-Name direkt auf Lichess hinzufügen (und bei Treffer auch hier), und bei Freunden mit Lichess-Namen gibt es „Auf Lichess folgen“. · Die Lichess-Freunde-Funktionen sind nur nutzbar, wenn man auf dieser Website angemeldet ist; sonst sind sie gesperrt. · Die Freundesliste fasst jetzt bis zu 40 Freunde.",
+    "changes": {
+      "neu": [
+        "**Lichess-Freunde und Seiten-Freunde:** Wer sein Lichess-Konto verbindet, bekommt seine Lichess-Freunde, die auch hier ein Konto haben, automatisch als Freunde hinzugefügt. Umgekehrt lässt sich auf der Freunde-Seite ein Lichess-Name direkt auf Lichess hinzufügen (und bei Treffer auch hier), und bei Freunden mit Lichess-Namen gibt es „Auf Lichess folgen“.",
+        "Die Lichess-Freunde-Funktionen sind nur nutzbar, wenn man auf dieser Website angemeldet ist; sonst sind sie gesperrt.",
+        "Die Freundesliste fasst jetzt bis zu 40 Freunde."
+      ],
+      "verbessert": [
+        "Wer sich schon früher bei Lichess angemeldet hat, muss sich einmal neu anmelden, damit die Freunde-Berechtigung dazukommt."
+      ],
+      "behoben": []
+    },
+    "signature": "QNhOgwrywHuEI5rPHPY5Rwp31CDBJO3LXLjP2t+cz9f0ZXEnWIGBR1d70sGsHSYbMiIHs6WfEIPocdOAIqDVWA=="
+  },
+  {
     "version": "3.114.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1301,29 +1329,5 @@
       "behoben": []
     },
     "signature": "2/wnicp2t+Ea43TvfZgsswOzASLfm5BdxNm9o0yM8EeVY2RWDjxSO0f6TZpU4S65SDRqjbLQKrI3lXAfUdWXAA=="
-  },
-  {
-    "version": "3.77.0",
-    "date": "2026-12-09",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.77.0/PCGameLauncherCompanion.exe",
-    "size": 98988904,
-    "sha256": "5e1b8f6605f7bbbb7394f3ab3938e4183c30b5c632183268fa1eb06548be6d93",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.77.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.77.0/PCGameLauncherCompanion-3.77.0-win-x64.zip",
-      "size": 93250489,
-      "sha256": "8201620eb197bfba80ec8241bfb65a84c54bd14d3910a8dbc21bf7883a9044d3"
-    },
-    "notes": "**Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel).",
-    "changes": {
-      "neu": [
-        "**Hinweis auf alte Grafiktreiber:** Im Hardware-Inventar steht unter der Grafikkarte jetzt ein Hinweis, wenn der installierte Treiber älter als etwa 6 Monate ist – mit Link zur Download-Seite des Herstellers (NVIDIA, AMD oder Intel)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "xYPekxu3beFVSGb0wza4LKYS4IT0aIF+dpN9hXgdSRBcC26dIoAWarUXB9EuKZCK1b+KXZBuLSN75w4l4lz8dA=="
   }
 ]
