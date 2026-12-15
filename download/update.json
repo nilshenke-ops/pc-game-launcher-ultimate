@@ -1,28 +1,27 @@
 {
-  "version": "3.124.0",
+  "version": "3.125.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion.exe",
-  "size": 106636504,
-  "sha256": "47e0705cf5573d47915f1c62453195605b85710cbcd117dfd8d52f1a00954b7f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion.exe",
+  "size": 106640369,
+  "sha256": "e96670f215f7a3b12b0d05af11a6aec0406379f6b7c4391dc0004bc4c47615d5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.124.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion-3.124.0-win-x64.zip",
-    "size": 100897058,
-    "sha256": "fdf69f660e5177cb569957dd0b128bf276bf3dbf6a08f51b0dfb9b75f9a7f589"
+    "fileName": "PCGameLauncherCompanion-3.125.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion-3.125.0-win-x64.zip",
+    "size": 100901288,
+    "sha256": "1372d9cb73457409d2d1f9a59c57e4dfcdfcb1874d0e890fa0c61a0ba4ebaac7"
   },
-  "notes": "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto. · **Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel. · **Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
+  "notes": "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal. · Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist. · Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung.",
   "changes": {
     "neu": [
-      "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto.",
-      "**Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel.",
-      "**Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
-      "**Sonnenauf- und -untergang**: „Wann geht die Sonne unter in Hamburg?“ (ohne Ort nimmt JARVIS deinen Wohnort).",
-      "**Tagesbriefing**: „Guten Morgen“ oder „Tagesbriefing“ zeigt Datum, Wetter am Wohnort, aktive Erinnerungen, offene Listen und die Schlagzeilen in einer Antwort."
+      "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal.",
+      "Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung."
+    ],
     "behoben": []
   },
-  "signature": "FoRCxBSh7AHNAhZBdve5BdWipPfNY5oq109a4npSjmBsqnKjXpP/TYZLUiK8it5SK5fIaIBUCL2cJLFH1fbxAw=="
+  "signature": "3hCt4GXfAtfNRYOGpp/Xyzh7uJeobS2bpD+CzbxYdzW0aJ94241AszwNXCt8aWDfV2JF//PA96jpiQZem6hRxg=="
 }

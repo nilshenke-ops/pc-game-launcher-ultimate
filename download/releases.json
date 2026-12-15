@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.125.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion.exe",
+    "size": 106640369,
+    "sha256": "e96670f215f7a3b12b0d05af11a6aec0406379f6b7c4391dc0004bc4c47615d5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.125.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion-3.125.0-win-x64.zip",
+      "size": 100901288,
+      "sha256": "1372d9cb73457409d2d1f9a59c57e4dfcdfcb1874d0e890fa0c61a0ba4ebaac7"
+    },
+    "notes": "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal. · Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist. · Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung.",
+    "changes": {
+      "neu": [
+        "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal.",
+        "Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist."
+      ],
+      "verbessert": [
+        "Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung."
+      ],
+      "behoben": []
+    },
+    "signature": "3hCt4GXfAtfNRYOGpp/Xyzh7uJeobS2bpD+CzbxYdzW0aJ94241AszwNXCt8aWDfV2JF//PA96jpiQZem6hRxg=="
+  },
+  {
     "version": "3.124.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1276,35 +1303,5 @@
       "behoben": []
     },
     "signature": "1j9utCegVSSelLyhY4WuDLnkBhkm9K1elDuzL1zztVts7DrGwYOee71xwntezKBSuoDuZO0d+UdHtkXjll25Pw=="
-  },
-  {
-    "version": "3.87.0",
-    "date": "2026-12-11",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion.exe",
-    "size": 100184902,
-    "sha256": "969df016b6abf493e69776b245c749de313b655b590c0a2c82cfc02305a6029b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.87.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.87.0/PCGameLauncherCompanion-3.87.0-win-x64.zip",
-      "size": 94445474,
-      "sha256": "b35c2657de05a62df80a753529a33407083bad3287fb28ffbad5cf9828827f04"
-    },
-    "notes": "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät. · **Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess. · **Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
-    "changes": {
-      "neu": [
-        "**Schach-Analyse direkt auf der Seite:** Partien von Chess.com (Benutzername genügt), Lichess, aus „Diese Partie“ oder als PGN laden. Bewertungsbalken, Verlaufsgrafik, Genauigkeit je Seite, Ungenauigkeiten/Fehler/Patzer wie bei Lichess mit „besser war …“ und Pfeilen, dazu die Lichess-Cloud-Bewertung der Stellung. Mit Lichess-Stockfish-Analyse, wenn es eine gibt, sonst Schnellanalyse auf dem Gerät.",
-        "**Lichess-Partien auf unserem Brett:** Mit dem Lichess-Konto anmelden und gegen echte Gegner (10+0 bis 30+20, mit oder ohne Wertung) oder gegen Stockfish Stufe 1–8 spielen – mit Uhren, Remis, Aufgeben. Über die offizielle Board-Schnittstelle von Lichess.",
-        "**Schach-Aufgabe des Tages:** die tägliche Lichess-Aufgabe direkt auf dem Brett lösen, mit Tipp.",
-        "**Vollbild für alle Minispiele:** Knopf „Vollbild“ auf jeder Spielfläche."
-      ],
-      "verbessert": [
-        "**Schach im Lichess-Stil:** Reiter Spielen / Lichess / Analyse / Aufgabe, Spielerleisten über und unter dem Brett, Zugtabelle in zwei Spalten, Einstellungen neben dem Brett; im Vollbild wird das Brett größer.",
-        "**Alle Minispiele:** neue Spielfläche mit Symbol und Farbe des Spiels, Ton- und Vollbild-Knopf."
-      ],
-      "behoben": []
-    },
-    "signature": "0f2qNrkvHPOOZv0uQCtWZrCcjyNqKDftu6cG9Q+dSlPP1zOkJwOoMwyMzUlqq/Kr5gYSz+zYEIeGlhLwT1Jmdw=="
   }
 ]
