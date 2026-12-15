@@ -69,3 +69,48 @@ export async function broadcastRound(roundId: string, signal?: AbortSignal): Pro
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return splitPgn(await res.text()).map(chParsePgn);
 }
+
+
+// ---------- watching a person (friend) on Lichess or Chess.com
+
+export interface Playing { name: string; online: boolean; gameId?: string }
+/** Who of these Lichess names is playing right now (one request; Lichess answers with the running game id). */
+export async function lichessPlaying(names: string[], signal?: AbortSignal): Promise<Playing[]> {
+  const ids = [...new Set(names.map((n) => n.trim()).filter((n) => /^[A-Za-z0-9_-]{2,30}$/.test(n)))].slice(0, 100);
+  if (!ids.length) return [];
+  const res = await fetch(`https://lichess.org/api/users/status?ids=${encodeURIComponent(ids.join(","))}&withGameIds=true`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const d = (await res.json()) as { id: string; name?: string; online?: boolean; playing?: boolean; playingId?: string }[];
+  return d.map((x) => ({ name: x.name ?? x.id, online: !!x.online || !!x.playing, gameId: x.playing ? x.playingId : undefined }));
+}
+export interface WatchGame { white: TvPlayer; black: TvPlayer; fen: string; flip?: boolean; id?: string }
+/** Follows one Lichess game by id until it ends or the signal aborts (same line format as the TV feed, plus the first full game line). */
+export async function followLichessGame(id: string, onMsg: (m: { game?: WatchGame; fen?: string; wc?: number; bc?: number; over?: boolean }) => void, signal: AbortSignal): Promise<void> {
+  const res = await fetch(`https://lichess.org/api/stream/game/${encodeURIComponent(id)}`, { signal, headers: { Accept: "application/x-ndjson" } });
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  const line = (l: string) => {
+    let o: Record<string, unknown>; try { o = JSON.parse(l); } catch { return; }
+    if (o.players && typeof o.fen === "string") {
+      const pl = (c: "white" | "black"): TvPlayer => { const p = (o.players as Record<string, { user?: { name?: string; title?: string }; rating?: number; aiLevel?: number }>)[c]; return { name: p?.user?.name ?? (p?.aiLevel ? `Stockfish ${p.aiLevel}` : c === "white" ? "Weiß" : "Schwarz"), title: p?.user?.title, rating: p?.rating }; };
+      onMsg({ game: { white: pl("white"), black: pl("black"), fen: o.fen as string, id }, fen: o.fen as string, over: typeof o.winner === "string" || (typeof o.status === "string" && !["started", "created"].includes(o.status as string) && o.status !== undefined && typeof o.status !== "object") });
+    } else if (typeof o.fen === "string") onMsg({ fen: o.fen, wc: o.wc as number | undefined, bc: o.bc as number | undefined });
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += dec.decode(value, { stream: true });
+    let i: number;
+    while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) line(l); }
+  }
+}
+/** Chess.com has no live feed – only the person's running daily games (public data), shown as they stand now. */
+export async function chesscomDaily(name: string, signal?: AbortSignal): Promise<{ white: string; black: string; fen: string; url: string; turn: string }[]> {
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(name)) return [];
+  const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(name.toLowerCase())}/games`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const d = (await res.json()) as { games?: { white: string; black: string; fen: string; url: string; turn: string }[] };
+  const last = (u: string) => u.split("/").pop() ?? u;
+  return (d.games ?? []).map((g) => ({ ...g, white: last(g.white), black: last(g.black) }));
+}

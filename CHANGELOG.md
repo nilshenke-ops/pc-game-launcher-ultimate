@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.116.0 – 2026-12-15
+
+### Neu
+- **Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer.
+
+### Verbessert
+- Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar).
+
 ## 3.115.0 – 2026-12-15
 
 ### Neu
