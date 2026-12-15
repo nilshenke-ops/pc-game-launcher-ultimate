@@ -88,7 +88,7 @@ function Turn({ turn, onSuggest, onBingo, onLookup, onRegenerate, onContinue, on
       void import("../lib/soundboard-gallery").then(async (m) => {
         const online = client.status.phase === "online" && client.status.auth === "ok";
         let ok = 0, bad = 0;
-        for (const s of list) { try { await m.addGallerySound(s, online); ok++; } catch { bad++; } }
+        for (const s of list) { try { await m.addGallerySound(s, online, typeof a.params!.group === "string" ? a.params!.group as string : undefined); ok++; } catch { bad++; } }
         toast(bad ? t("{n} Sounds hinzugefügt, {b} ließen sich nicht hinzufügen.", { n: ok, b: bad }) : online ? t("{n} Sounds hinzugefügt.", { n: ok }) : t("{n} Sounds gemerkt – du kannst sie schon im Soundboard abspielen.", { n: ok }), bad ? "warning" : "success");
       });
       return;

@@ -31,7 +31,7 @@ export function soundReply(i: SoundIntent, sounds: GallerySound[], source: strin
   const head = board ? t("🎛️ Soundboard „{x}“ – {n} Sounds:", { x: i.topic, n: list.length }) : t("🔊 Das passt zu „{x}“:", { x: i.topic });
   const actions: AssistantAction[] = [];
   for (const s of list.slice(0, board ? 6 : 3)) actions.push(act("soundPlay", `▶ ${short(s.name)}`, { url: s.url }));
-  if (board) actions.push(act("soundAddAll", t("Alle {n} ins Soundboard", { n: list.length }), { sounds: list }));
+  if (board) actions.push(act("soundAddAll", t("Alle {n} ins Soundboard", { n: list.length }), { sounds: list, group: i.topic.charAt(0).toUpperCase() + i.topic.slice(1) }));
   else for (const s of list) actions.push(act("soundAdd", `＋ ${short(s.name)}`, { name: s.name, url: s.url }));
   actions.push({ kind: "navigate", label: t("Soundboard öffnen"), path: "/soundboard" });
   return { text: `${head}\n${list.map((s) => `• ${s.name}`).join("\n")}\n${t("Tippe ▶ zum Probehören und „Alle ins Soundboard“ oder ＋ zum Hinzufügen – das geht auch ohne PC.")}`, actions, sources: [source], suggestions: [], mode: "device" };

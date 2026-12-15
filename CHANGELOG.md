@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.131.1 – 2026-12-15
+
+### Verbessert
+- Soundboard ohne PC: Die Sounds sind wieder in Gruppen geordnet (Board aus der Galerie, JARVIS-Thema, Discord, Minecraft …, sonst „Weitere“).
+- Derselbe Link wird nicht mehr doppelt gespeichert; bereits doppelte Sounds werden automatisch bereinigt.
+
 ## 3.131.0 – 2026-12-15
 
 ### Neu

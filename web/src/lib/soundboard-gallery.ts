@@ -15,10 +15,10 @@ export interface CommunityBoard { id: string; title: string; desc: string; categ
 export const signedInToCloud = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
 
 /** Adds one sound: straight to the PC when connected, otherwise kept and sent along later. */
-export async function addGallerySound(s: GallerySound, online: boolean): Promise<void> {
+export async function addGallerySound(s: GallerySound, online: boolean, group?: string): Promise<void> {
   if (!allowedSoundUrl(s.url)) throw new Error("Nur Sounds von MyInstants können hinzugefügt werden.");
   if (online) { await client.call("sounds.importUrl", { url: s.url, name: s.name }); return; }
-  await addPendingUrl(s.url, s.name);
+  await addPendingUrl(s.url, s.name, group);
 }
 
 export const listCommunity = async (category?: string) => ((await cloudCall("boardlist", category ? { category } : {})).boards ?? []) as CommunityBoard[];

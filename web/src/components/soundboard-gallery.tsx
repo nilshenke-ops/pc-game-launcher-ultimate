@@ -28,7 +28,7 @@ function BoardCard({ title, desc, sounds, online, extra }: { title: string; desc
   const [busy, setBusy] = useState(false);
   const all = async () => {
     setBusy(true); let ok = 0, bad = 0;
-    for (const s of sounds) { try { await addGallerySound(s, online); ok++; } catch { bad++; } }
+    for (const s of sounds) { try { await addGallerySound(s, online, title.replace(/^[^\p{L}\p{N}]+/u, "")); ok++; } catch { bad++; } }
     setBusy(false);
     toast(bad ? t("{n} Sounds hinzugefügt, {b} ließen sich nicht hinzufügen.", { n: ok, b: bad }) : t("{n} Sounds hinzugefügt.", { n: ok }), bad ? "warning" : "success");
   };
