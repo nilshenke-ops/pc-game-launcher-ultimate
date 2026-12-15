@@ -170,6 +170,10 @@ export async function helperAnswer(q: string, f: Fetcher = fetch, now = new Date
   const li = listIntent(q); if (li) return reply(applyList(li), [t("Auf diesem Gerät gespeichert")]);
   const ti = timerIntent(q); if (ti) return reply(await applyTimer(ti));
   const ch = chanceAnswer(q); if (ch) return reply(ch);
+  const { funAnswer } = await import("./jarvis-fun");
+  const fn = funAnswer(q, now); if (fn) return fn;
+  const { translateIntent, translateAnswer } = await import("./jarvis-translate");
+  const tr = translateIntent(q); if (tr) { const a = await translateAnswer(tr, f); if (a) return a; }
   if (asksSun(q)) { const s = await sunAnswer(q, f); if (s) return s; }
   if (asksBriefing(q)) return briefingAnswer(f, now);
   return null;
