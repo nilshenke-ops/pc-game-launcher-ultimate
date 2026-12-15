@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.126.0 – 2026-12-15
+
+### Neu
+- **Soundboard-Galerie** (Knopf „Galerie“ im Soundboard, auch ohne PC): fertige Boards für **Schach**, **Minecraft**, **Mit Freunden reden** (Discord-Töne, Reaktionen) und **Beliebt** (Vine Boom, Oof, Windows-Fehler …). Jeder Sound lässt sich probehören und mit „Hinzufügen“ – oder das ganze Board mit „Alle hinzufügen“ – ins eigene Soundboard holen. Ohne PC merkt sich das Gerät die Sounds und schickt sie über die Cloud an den PC.
+- **Community-Boards:** Mit Cloud-Konto kannst du eigene Boards online stellen („Eigenes online stellen“, auch als Vorlage aus einem fertigen Board) und die Boards anderer ansehen, hinzufügen oder melden. Gespeichert wird nur eine Liste von Links zu MyInstants – keine Audiodateien. Bis zu 5 Boards pro Konto, nach 3 Meldungen verschwindet ein Board.
+
 ## 3.125.1 – 2026-12-15
 
 ### Verbessert

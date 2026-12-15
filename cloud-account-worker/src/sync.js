@@ -6,6 +6,7 @@
 //   POST /api/sync/op     { user, token, ops: [{ id, blob, at }] }                  -> { seq, stored }
 //   POST /api/sync/ack    { user, token, ids: [id…] }                               -> { seq }
 //   POST /api/sync/revoke { user, token }                                           -> { ok }
+//   POST /api/sync/boardlist | boardpublish | boarddelete | boardreport      -> see boards.js (community soundboards, links only)
 //   POST /api/sync/notifyinfo | notifyset | notifytest | notifyoff                -> see push.js (lock-screen notifications without the PC)
 //   POST /api/sync/wake | wakeinfo                                                  -> see wake.js (the FRITZ!Box wakes the PC)
 //
@@ -17,6 +18,7 @@
 
 import { handleWake } from "./wake.js";
 import { deleteNotifyData, handleNotify } from "./push.js";
+import { deleteBoardData, handleBoards } from "./boards.js";
 import { handleTts } from "./tts.js";
 
 const USER_RX = /^[a-z0-9._-]{3,24}$/;
@@ -51,6 +53,7 @@ export function ensureSyncSchema(env) {
 export async function deleteSyncData(env, user) {
   await ensureSyncSchema(env);
   await deleteNotifyData(env, user);
+  await deleteBoardData(env, user);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sync_tokens WHERE user = ?1").bind(user),
     env.DB.prepare("DELETE FROM sync_state WHERE user = ?1").bind(user),
@@ -98,6 +101,7 @@ export async function handleSync(request, env, action, cors, deps) {
   if (Date.parse(row.used_at) < Date.now() - 3_600_000) await env.DB.prepare("UPDATE sync_tokens SET used_at = ?2 WHERE hash = ?1").bind(hash, now).run();
 
   if (action === "ttsff") return handleTts(body, cors, { json, fail }, deps.fetcher);
+  if (action.startsWith("board")) return handleBoards(env, action, user, body, cors, { json, fail });
   if (action.startsWith("notify")) return handleNotify(env, action, user, hash, body, cors, { json, fail }, deps.fetcher);
   if (action === "wake" || action === "wakeinfo") return handleWake(env, action, user, body, cors, { json, fail }, deps.fetcher);
 
