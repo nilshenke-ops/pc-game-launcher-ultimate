@@ -33,11 +33,11 @@ function PendingCard() {
   if (!available) return <div style={{ marginBottom: 16 }}><Banner kind="warn">{t("Dieser Browser erlaubt keinen Gerätespeicher (privater Modus?). Sounds können nur bei verbundenem PC hinzugefügt werden.")}</Banner></div>;
   if (!items.length) return null;
   return (
-    <Card title={t("Wartet auf PC ({n})", { n: items.length })} icon={<Clock size={18} />} style={{ marginBottom: 16 }}
+    <Card title={online ? t("Wartet auf PC ({n})", { n: items.length }) : t("Auf diesem Gerät ({n})", { n: items.length })} icon={<Clock size={18} />} style={{ marginBottom: 16 }}
       meta={syncing ? t("Wird übertragen …") : undefined}>
       <p className="small muted" style={{ marginTop: 0 }}>{online
         ? t("Diese Sounds werden gerade bzw. wurden nicht übertragen. Abspielen auf dem PC geht erst nach der Übertragung.")
-        : t("Nur auf diesem Gerät gespeichert. Sobald dein PC verbunden ist, werden sie automatisch übertragen – dann kannst du sie abspielen.")}</p>
+        : t("Diese Sounds kannst du hier sofort abspielen (Tipp auf den Kopfhörer) – auch ohne PC. Sobald dein PC verbunden ist, werden sie automatisch übertragen.")}</p>
       {online && !conn.me?.permissions.includes("manage") && <Banner kind="warn">{t("Zum Übertragen braucht dieses Gerät die Berechtigung „Verwalten“ (am PC unter Geräte).")}</Banner>}
       <div className="list">
         {items.map((p) => (
@@ -47,7 +47,7 @@ function PendingCard() {
               <div className="title small" style={{ overflowWrap: "anywhere" }}>{p.name}</div>
               <div className="sub">{p.error ? p.error : p.viaCloud ? t("In der Cloud gespeichert – der PC lädt ihn von selbst herunter, sobald er läuft") : p.kind === "url" ? t("Link – der PC lädt ihn beim Verbinden herunter") : `${bytes(p.size)} · ${t("wartet auf PC")}`}</div>
             </div>
-            {p.kind === "file" && <Button size="sm" variant="ghost" icon={<Headphones size={15} />} onClick={() => previewPending(p)} aria-label={t("Auf diesem Gerät anhören")} title={t("Auf diesem Gerät anhören")} />}
+            <Button size="sm" variant="ghost" icon={<Headphones size={15} />} onClick={() => previewPending(p)} aria-label={t("Auf diesem Gerät anhören")} title={t("Auf diesem Gerät anhören")} />
             {p.error && online && <Button size="sm" onClick={() => retryPending(p.id)}>{t("Erneut")}</Button>}
             <Button size="sm" variant="ghost" icon={<Trash2 size={15} />} onClick={() => removePending(p.id)} aria-label={t("Entfernen")} />
           </div>
@@ -112,7 +112,7 @@ export default function Soundboard() {
 
   return (
     <>
-      <PageHead eyebrow={t("Audio")} title={t("Soundboard")} text={t("Sounds werden auf dem PC abgespielt – mit virtuellem Audiokabel auch für alle im Discord-Sprachkanal hörbar.")}
+      <PageHead eyebrow={t("Audio")} title={t("Soundboard")} text={online ? t("Sounds werden auf dem PC abgespielt – mit virtuellem Audiokabel auch für alle im Discord-Sprachkanal hörbar.") : t("Ohne PC spielen die Sounds auf diesem Gerät. Sobald der PC verbunden ist, wandern sie dorthin und sind auch im Discord-Sprachkanal zu hören.")}
         actions={<><Button icon={<Library size={17} />} onClick={() => setGallery(true)}>{t("Galerie")}</Button>{canAdd && !(offlineView && !pending.items.length) && <Button variant="primary" icon={<Plus size={17} />} onClick={() => setImporting(true)}>{online ? t("Sounds importieren") : t("Sounds hinzufügen")}</Button>}</>} />
 
       {q.data && !q.data.supported && <div style={{ marginBottom: 16 }}><Banner kind="warn" title={t("Wiedergabe auf diesem Server nicht möglich")}>{q.data.reason}</Banner></div>}

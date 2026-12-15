@@ -80,6 +80,19 @@ function Turn({ turn, onSuggest, onBingo, onLookup, onRegenerate, onContinue, on
   if (turn.role === "user") return <div className="as-turn me"><div className="as-bubble">{turn.text}</div><User size={18} aria-hidden /></div>;
   const r = turn.reply!;
   const run = async (a: AssistantAction, i: number) => {
+    // Sounds found by JARVIS: listen here, or put them on the soundboard (works without the PC).
+    if (a.kind === "soundPlay" && typeof a.params?.url === "string") { void import("../lib/soundboard-gallery").then((m) => m.preview(String(a.params!.url))); return; }
+    if ((a.kind === "soundAdd" || a.kind === "soundAddAll") && a.params) {
+      const list = (a.kind === "soundAdd" ? [{ name: String(a.params.name ?? ""), url: String(a.params.url ?? "") }] : Array.isArray(a.params.sounds) ? a.params.sounds as { name: string; url: string }[] : []);
+      setDone({ [i]: true });
+      void import("../lib/soundboard-gallery").then(async (m) => {
+        const online = client.status.phase === "online" && client.status.auth === "ok";
+        let ok = 0, bad = 0;
+        for (const s of list) { try { await m.addGallerySound(s, online); ok++; } catch { bad++; } }
+        toast(bad ? t("{n} Sounds hinzugefügt, {b} ließen sich nicht hinzufügen.", { n: ok, b: bad }) : online ? t("{n} Sounds hinzugefügt.", { n: ok }) : t("{n} Sounds gemerkt – du kannst sie schon im Soundboard abspielen.", { n: ok }), bad ? "warning" : "success");
+      });
+      return;
+    }
     if (a.kind === "navigate" && a.path) { nav(a.path); return; }
     // A source or offer link (https only) – opened in a new tab, nothing else happens.
     if (a.kind === "openUrl" && typeof a.params?.url === "string" && /^https:\/\//.test(a.params.url)) { window.open(a.params.url, "_blank", "noopener,noreferrer"); return; }

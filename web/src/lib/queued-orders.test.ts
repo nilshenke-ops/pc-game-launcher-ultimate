@@ -16,6 +16,9 @@ describe("vorgemerkte Aufträge", () => {
     expect(offlineCommand("Starte Steam")).toBe(true);
     expect(offlineCommand("Starte ich Steam besser jetzt?")).toBe(false);
     expect(offlineCommand("Wer war Einstein")).toBe(false);
+    expect(offlineCommand("Mach mir ein Soundboard zu Minecraft")).toBe(false);   // handled by JARVIS itself, no PC needed
+    expect(offlineCommand("Stell einen Timer auf 5 Minuten")).toBe(false);
+    expect(offlineCommand("Öffne Discord")).toBe(true);
   });
   it("speichert ohne doppelte, löscht", () => {
     const a = addOrder({ text: "Starte Steam", every: true });
