@@ -11,7 +11,7 @@ import {
   startFriendsLive, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { Button } from "./ui";
-import { addFromLichess, myLichess } from "../lib/friends-live";
+import { addFromLichess, myLichess, siteSignedIn } from "../lib/friends-live";
 import { lichess, lichessAuth, lichessCanFollow, lichessLogin, LichessError } from "../lib/lichess-play";
 import { readJson, writeJson } from "../lib/rpc";
 
@@ -19,10 +19,11 @@ import { readJson, writeJson } from "../lib/rpc";
 function LichessFriends() {
   const [, bump] = useState(0);
   const [name, setName] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
-  const auth = lichessAuth(), can = lichessCanFollow();
+  const auth = lichessAuth(), can = lichessCanFollow(), signed = siteSignedIn();
+  const nav = useNavigate();
   const err = (e: unknown) => (e instanceof LichessError && (e.status === 401 || e.status === 403) ? t("Bitte bei Lichess neu anmelden – die Berechtigung für Freunde fehlt noch.") : e instanceof Error ? e.message : t("Das hat nicht geklappt."));
   const sync = async () => {
-    if (busy) return; setBusy(true); setMsg("");
+    if (busy || !siteSignedIn()) return; setBusy(true); setMsg("");
     try {
       if (auth && !myLichess()) writeJson("pgl.mg.ch.liAccount", auth.user);
       const names = await lichess.following();
@@ -36,9 +37,9 @@ function LichessFriends() {
       bump((x) => x + 1);
     } catch (e) { setMsg(err(e)); } finally { setBusy(false); }
   };
-  useEffect(() => { if (auth && can && !readJson<number>("pgl.fr.liSync")) { writeJson("pgl.fr.liSync", Date.now()); void sync(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (signed && auth && can && !readJson<number>("pgl.fr.liSync")) { writeJson("pgl.fr.liSync", Date.now()); void sync(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const follow = async () => {
-    const n = name.trim(); if (!n) return; setBusy(true); setMsg("");
+    const n = name.trim(); if (!n || !siteSignedIn()) return; setBusy(true); setMsg("");
     try {
       await lichess.follow(n);
       const r = await addFromLichess(n);
@@ -49,7 +50,12 @@ function LichessFriends() {
   return (
     <div className="fl-li">
       <b>{t("Lichess-Freunde")}</b>
-      {!auth || !can ? (
+      {!signed ? (
+        <>
+          <p className="muted tiny">🔒 {t("Lichess-Freunde gibt es nur, wenn du auf dieser Website angemeldet bist. Melde dich an, dann kannst du dein Lichess-Konto verbinden und Freunde abgleichen.")}</p>
+          <Button size="sm" variant="primary" onClick={() => nav("/profile")}>{t("Anmelden")}</Button>
+        </>
+      ) : !auth || !can ? (
         <>
           <p className="muted tiny">{t("Verbinde dein Lichess-Konto: Deine Lichess-Freunde, die auch hier ein Konto haben, werden automatisch als Freunde hinzugefügt – und umgekehrt kannst du von hier aus Leute auf Lichess als Freunde hinzufügen.")}</p>
           <Button size="sm" variant="primary" onClick={() => void lichessLogin("#/friends?tab=live")}>{auth ? t("Neu bei Lichess anmelden (Freunde)") : t("Mit Lichess verbinden")}</Button>
@@ -122,7 +128,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
                   </div>
                   {act && act.players >= 2 && <Button size="sm" variant="primary" icon={<Eye size={15} />} onClick={() => requestChessJoin(act.room, nav)}>{t("Zuschauen")}</Button>}
                   {on && !act && <Button size="sm" icon={<Swords size={15} />} onClick={() => invite(f.code, nm)}>{t("Zu Schach einladen")}</Button>}
-                  {!compact && f.li && lichessCanFollow() && <Button size="sm" variant="ghost" onClick={() => lichess.follow(f.li!).then(() => toast(t("Auf Lichess hinzugefügt"), "success"), (e) => toast(e instanceof Error ? e.message : t("Das hat nicht geklappt."), "error"))}>{t("Auf Lichess folgen")}</Button>}
+                  {!compact && f.li && lichessCanFollow() && siteSignedIn() && <Button size="sm" variant="ghost" onClick={() => lichess.follow(f.li!).then(() => toast(t("Auf Lichess hinzugefügt"), "success"), (e) => toast(e instanceof Error ? e.message : t("Das hat nicht geklappt."), "error"))}>{t("Auf Lichess folgen")}</Button>}
                   {!compact && <Button size="sm" variant="ghost" icon={<Trash2 size={15} />} aria-label={t("Entfernen")} onClick={() => removeFriend(f.code)} />}
                 </li>
               );

@@ -9675,6 +9675,7 @@ export const en: Record<string, string> = {
   "Lichess-Freunde abgleichen": "Sync Lichess friends",
   "Auf Lichess hinzugefügt": "Added on Lichess",
   "Auf Lichess folgen": "Follow on Lichess",
+  "Lichess-Freunde gibt es nur, wenn du auf dieser Website angemeldet bist. Melde dich an, dann kannst du dein Lichess-Konto verbinden und Freunde abgleichen.": "Lichess friends are only available when you are signed in on this website. Sign in, then you can connect your Lichess account and sync friends.",
   "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",

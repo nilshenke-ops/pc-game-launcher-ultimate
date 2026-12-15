@@ -8,6 +8,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Neu
 - **Lichess-Freunde und Seiten-Freunde:** Wer sein Lichess-Konto verbindet, bekommt seine Lichess-Freunde, die auch hier ein Konto haben, automatisch als Freunde hinzugefügt. Umgekehrt lässt sich auf der Freunde-Seite ein Lichess-Name direkt auf Lichess hinzufügen (und bei Treffer auch hier), und bei Freunden mit Lichess-Namen gibt es „Auf Lichess folgen“.
+- Die Lichess-Freunde-Funktionen sind nur nutzbar, wenn man auf dieser Website angemeldet ist; sonst sind sie gesperrt.
 - Die Freundesliste fasst jetzt bis zu 40 Freunde.
 
 ### Verbessert

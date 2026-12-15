@@ -8,6 +8,10 @@
 import { useSyncExternalStore } from "react";
 import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play-online";
 import { readJson, writeJson } from "./rpc";
+import { session } from "./design-account";
+
+/** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
+export const siteSignedIn = () => !!session()?.cloud;
 
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
@@ -132,11 +136,11 @@ const sendOn = (conn: Conn, d: Msg, to?: number) => {
 const broadcastStatus = () => {
   const li = myLichess();
   sendOn(own, { a: "st", n: myName(), act: snap.act, ...(li ? { li } : {}) });
-  if (li) sendOn(ownLi, { a: "st", n: myName(), act: snap.act, c: myCode(), li });
+  if (li && siteSignedIn()) sendOn(ownLi, { a: "st", n: myName(), act: snap.act, c: myCode(), li });
 };
 function openOwnLi() {
   const li = myLichess();
-  if (ownLi.ws || !li || !visible()) return;
+  if (ownLi.ws || !li || !visible() || !siteSignedIn()) return;
   open(liRoom(li), ownLi, () => {}, () => broadcastStatus(), () => {});
 }
 
@@ -244,7 +248,7 @@ export const clearChessJoin = () => writeJson("pgl.mg.ch.join", null);
 /** Asks the presence room of a Lichess name whether someone from this site answers (their site shares its friend code there). */
 export function probeLichess(name: string, timeoutMs = 4000): Promise<{ code: string; name: string } | null> {
   return new Promise((resolve) => {
-    if (!LI_RX.test(name) || !roomUrl("AAAAAA", "presence", "x")) { resolve(null); return; }
+    if (!siteSignedIn() || !LI_RX.test(name) || !roomUrl("AAAAAA", "presence", "x")) { resolve(null); return; }
     const conn: Conn = { ws: null, tries: 0, seat: -1, owner: -1 };
     let done = false;
     const fin = (r: { code: string; name: string } | null) => { if (done) return; done = true; window.clearTimeout(tm); close(conn); resolve(r); };
