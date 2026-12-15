@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.120.0 – 2026-12-15
+
+### Verbessert
+- JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen.
+- Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis.
+- Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage.
+
 ## 3.119.0 – 2026-12-15
 
 ### Verbessert

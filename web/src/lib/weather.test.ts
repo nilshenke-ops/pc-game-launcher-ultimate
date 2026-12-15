@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
-import { asksWeather, describeWeather, homeFrom, homePlace, setHomePlace, placeFrom, weatherFor, weatherText } from "./weather";
+import { asksWeather, briefWeather, describeWeather, homeFrom, homePlace, setHomePlace, placeFrom, weatherFor, weatherText } from "./weather";
 
 describe("Wetter ohne Schlüssel (Open-Meteo)", () => {
   it("findet den Ort in der Frage und erkennt Wetterfragen", () => {
@@ -17,6 +17,14 @@ describe("Wetter ohne Schlüssel (Open-Meteo)", () => {
     expect(l[0]).toBe("Jetzt in Berlin, Deutschland: 7 °C (gefühlt 4 °C), bedeckt, Wind 14 km/h");
     expect(l[2]).toBe("Morgen (2026-11-07): Regen, 5 bis 10 °C, Regenwahrscheinlichkeit 80 %");
     expect(l[3]).toBe("Übermorgen (2026-11-08): klar, 1 bis 6 °C");
+  });
+  it("antwortet kurz und nur zu den gefragten Tagen", () => {
+    const f = { current: { temperature_2m: 7.4, apparent_temperature: 4.2, weather_code: 3, wind_speed_10m: 14 }, daily: { time: ["2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09"], weather_code: [3, 61, 0, 3], temperature_2m_max: [8, 9.6, 6, 7], temperature_2m_min: [3, 5, 1, 2], precipitation_probability_max: [10, 80, 0, 5] } };
+    const tom = briefWeather("Berlin", f, "Wie wird das Wetter morgen?");
+    expect(tom).toEqual(["🌧️ Morgen: Regen, 5–10 °C, Regen 80 %", "☂️ Schirm einpacken."]);
+    expect(briefWeather("Berlin", f, "Wie ist das Wetter gerade?")).toEqual(["☁️ Berlin jetzt: 7 °C (gefühlt 4), bedeckt, Wind 14 km/h"]);
+    expect(briefWeather("Berlin", f, "Wetter Wochenende")).toEqual(["🌧️ Sa 7.11.: Regen, 5–10 °C, Regen 80 %", "☀️ So 8.11.: klar, 1–6 °C"]);
+    expect(briefWeather("Berlin", f, "Wetter diese Woche").length).toBe(4);
   });
   it("holt Ort und Vorhersage ohne Schlüssel; ohne Ort, ohne Treffer oder bei Ausfall gibt es ehrlich nichts", async () => {
     const calls: string[] = [];

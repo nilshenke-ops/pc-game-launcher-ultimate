@@ -125,7 +125,7 @@ export async function weatherAnswer(q: string, f: typeof fetch = fetch): Promise
   if (!asksWeather(q) || !/\b(wetter|regen\w*|schnee\w*|temperatur\w*|gewitter\w*|wärmer|kälter|sonnig\w*|bewölkt\w*)\b/i.test(q)) return null;
   const w = await weatherFor(q, { fetcher: f, home: homePlace() }).catch(() => null);
   if (!w) return null;
-  const lines = w.block.split("\n").slice(1).filter(Boolean);
+  const lines = w.brief.length ? w.brief : w.block.split("\n").slice(1).filter(Boolean);
   return lines.length ? reply(lines.join("\n"), [t("Open-Meteo (frei, ohne Konto)")], [link(t("Wetter-App öffnen"), "#/wetter")]) : null;
 }
 
