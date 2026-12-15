@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.127.0 – 2026-12-15
+
+### Neu
+- **Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto).
+- **Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert.
+- **Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.
+- **Witze und Fun Facts:** „Erzähl mir einen Witz“, „Fun Fact“ – jeder Eintrag kommt einmal, bevor er sich wiederholt.
+
 ## 3.126.0 – 2026-12-15
 
 ### Neu
