@@ -1,26 +1,25 @@
 {
-  "version": "3.130.1",
+  "version": "3.131.0",
   "date": "2026-12-15",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion.exe",
-  "size": 106664502,
-  "sha256": "2d22bc841415925d5c97d51653af79bd873f148a1e04d14f516d22689c036a14",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion.exe",
+  "size": 106665564,
+  "sha256": "cf0312f8ec2ca30866e9b8ad57776906211d77e1a91b26e64725b99393defec3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.130.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion-3.130.1-win-x64.zip",
-    "size": 100925369,
-    "sha256": "bbc12b62557e99fe390a0eb0e8427d3b235e78327f5611610af6729257556dba"
+    "fileName": "PCGameLauncherCompanion-3.131.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion-3.131.0-win-x64.zip",
+    "size": 100926076,
+    "sha256": "cb6b118e2c9820a53c09ed2fb02bb53778b7257ef5c04dc79666f44d9c93684c"
   },
-  "notes": "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus. · Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert. · Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl.",
+  "notes": "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist. · JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus.",
-      "Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert.",
-      "Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl."
+    "neu": [
+      "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist.",
+      "JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "1/cxGOS8pzFWBm+0RUH79WKucFRJa/P1YG9t8S2e3dAODjAj6iRD8x+CbatiY0R/s/qWhN1WqMt5pKGclTag+Q=="
+  "signature": "xylwOVFXi7nwHrT/4lG5DiDggWGJF7KhPcrh1aZoX+x4geD7EczD5BTQrZ/5vvfG/u/+rNJje1SyhZuk9rKNsw=="
 }
