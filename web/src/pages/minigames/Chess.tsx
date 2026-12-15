@@ -24,7 +24,6 @@ import GameOver, { type RematchState } from "./chess/GameOver";
 import HomeTab from "./chess/HomeTab";
 import LearnTab from "./chess/LearnTab";
 import { writeJson } from "../../lib/rpc";
-import { Link } from "react-router-dom";
 import ChessCom from "./chess/ChessCom";
 import Watch from "./chess/Watch";
 import AccountTab from "./chess/AccountTab";
@@ -312,7 +311,6 @@ function Play({ onAnalyse }: { onAnalyse: (g: OwnGame) => void }) {
       <div className="chx-setup">
         <div className="mg-controls">
           <Seg label={t("Gegner")} value={opp} onChange={pickOpp} options={[{ id: "cpu", label: t("Computer"), icon: <Bot size={16} /> }, { id: "local", label: t("Zu zweit"), icon: <Users size={16} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={16} /> }]} />
-          <Link to="/schach-zu-viert" className="chx-four"><span className="dots" aria-hidden="true"><i style={{ background: "#e5484d" }} /><i style={{ background: "#3b82f6" }} /><i style={{ background: "#eab308" }} /><i style={{ background: "#22c55e" }} /></span><span>{t("Schach zu viert")}<small>{t("Vier Spieler, ein Kreuzbrett – lokal oder online")}</small></span></Link>
           {opp === "cpu" && <Seg label={t("Stärke")} value={level} onChange={setLevel} small options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }, { id: "sf", label: "Stockfish" }]} />}
           {opp === "cpu" && level === "sf" && (
             <div className="chx-sflevel"><div className="chx-levels" role="radiogroup" aria-label={t("Stockfish-Stufe")}>

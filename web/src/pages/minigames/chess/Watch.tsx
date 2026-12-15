@@ -1,22 +1,23 @@
 // Watch top chess live on our board (3.104): Lichess TV and the official live relays of real tournaments.
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Loader2, RefreshCw, Trophy, Tv } from "lucide-react";
+import { ExternalLink, Loader2, RefreshCw, Trophy, Tv, Users } from "lucide-react";
 import { t } from "../../../lib/i18n";
 import { Button } from "../../../components/ui";
 import { chFromFen, type PgnGame } from "../../../lib/chess-pgn";
 import { chCaptured, chNew } from "../../../lib/minigames3";
-import { broadcastRound, broadcastsNow, followTv, TV_CHANNELS, type Broadcast, type TvChannel, type TvPlayer } from "../../../lib/chess-watch";
+import { friends } from "../../../lib/friends-live";
+import { broadcastRound, broadcastsNow, chesscomDaily, followLichessGame, followTv, lichessPlaying, type Playing, TV_CHANNELS, type Broadcast, type TvChannel, type TvPlayer } from "../../../lib/chess-watch";
 import { openingOf } from "../../../lib/chess-learn";
 import { Seg, useStored } from "../shared";
 import { Board } from "./Board";
 import { material, MoveTable, PlayerBar } from "./parts";
 
 export default function Watch() {
-  const [view, setView] = useStored<"tv" | "events">("pgl.mg.ch.watchView", "tv");
+  const [view, setView] = useStored<"tv" | "events" | "people">("pgl.mg.ch.watchView", "tv");
   return (
     <div className="stack">
-      <Seg label={t("Zuschauen")} value={view} onChange={setView} small options={[{ id: "tv", label: t("Lichess TV"), icon: <Tv size={15} /> }, { id: "events", label: t("Turniere live"), icon: <Trophy size={15} /> }]} />
-      {view === "tv" ? <TvView /> : <Events />}
+      <Seg label={t("Zuschauen")} value={view} onChange={setView} small options={[{ id: "people", label: t("Freunde & Spieler"), icon: <Users size={15} /> }, { id: "tv", label: t("Lichess TV"), icon: <Tv size={15} /> }, { id: "events", label: t("Turniere live"), icon: <Trophy size={15} /> }]} />
+      {view === "tv" ? <TvView /> : view === "people" ? <People /> : <Events />}
     </div>
   );
 }
@@ -143,6 +144,117 @@ function Round({ b, back }: { b: Broadcast; back: () => void }) {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+/** Watch a friend (or anyone) on Lichess live, or see their running daily games on Chess.com. */
+function People() {
+  const [site, setSite] = useStored<"lichess" | "chesscom">("pgl.mg.ch.peopleSite", "lichess");
+  const [name, setName] = useStored("pgl.mg.ch.peopleName", "");
+  const [input, setInput] = useState(name);
+  const liMe = useStored("pgl.mg.ch.liAccount", "")[0], ccMe = useStored("pgl.mg.ch.ccAccount", "")[0];
+  const known = useMemo(() => {
+    const set = new Map<string, string>();
+    if (liMe) set.set(liMe.toLowerCase(), liMe);
+    for (const f of friends()) if (f.li) set.set(f.li.toLowerCase(), f.li);
+    return [...set.values()];
+  }, [liMe]);
+  const [status, setStatus] = useState<Playing[]>([]);
+  useEffect(() => { if (site !== "lichess" || !known.length) return; const ac = new AbortController(); const go = () => lichessPlaying(known, ac.signal).then(setStatus, () => undefined); go(); const iv = setInterval(go, 30000); return () => { ac.abort(); clearInterval(iv); }; }, [site, known]);
+  return (
+    <div className="stack">
+      <Seg label={t("Seite")} value={site} onChange={(v) => { setSite(v); }} small options={[{ id: "lichess", label: "Lichess" }, { id: "chesscom", label: "Chess.com" }]} />
+      <form className="fl-add" onSubmit={(e) => { e.preventDefault(); setName(input.trim()); }}>
+        <input className="input" value={input} onChange={(e) => setInput(e.target.value)} maxLength={30} placeholder={site === "lichess" ? t("Lichess-Name, z. B. DrNykterstein") : t("Chess.com-Name")} aria-label={t("Name")} />
+        <Button size="sm" variant="primary" disabled={!input.trim()}>{t("Zuschauen")}</Button>
+      </form>
+      {site === "lichess" && known.length > 0 && (
+        <div className="chx-watch-chips" role="group" aria-label={t("Meine Freunde")}>
+          {known.map((n) => { const st = status.find((x) => x.name.toLowerCase() === n.toLowerCase()); return <button key={n} type="button" className={name.toLowerCase() === n.toLowerCase() ? "on" : ""} onClick={() => { setInput(n); setName(n); }}>{st?.gameId ? "🟢 " : st?.online ? "⚪ " : ""}{n}</button>; })}
+        </div>
+      )}
+      {site === "chesscom" && ccMe && <div className="chx-watch-chips"><button type="button" className={name.toLowerCase() === ccMe.toLowerCase() ? "on" : ""} onClick={() => { setInput(ccMe); setName(ccMe); }}>{ccMe}</button></div>}
+      {name ? (site === "lichess" ? <LichessPerson key={name} name={name} /> : <ChesscomPerson key={name} name={name} />) : <p className="muted tiny">{t("Gib einen Namen ein oder tippe auf einen Freund. 🟢 = spielt gerade auf Lichess. Freunde erscheinen hier, sobald sie sich über „Freunde“ mit ihrem Lichess-Namen verbunden haben.")}</p>}
+    </div>
+  );
+}
+
+function LichessPerson({ name }: { name: string }) {
+  const [game, setGame] = useState<{ white: TvPlayer; black: TvPlayer; id?: string } | null>(null);
+  const [fen, setFen] = useState<string | null>(null);
+  const [clk, setClk] = useState<{ w: number; b: number; at: number } | null>(null);
+  const [state, setState] = useState<"look" | "idle" | "live" | "over" | "err">("look");
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const ac = new AbortController(); let stop = false;
+    const run = async () => {
+      while (!stop) {
+        try {
+          setState((x) => (x === "live" ? x : "look"));
+          const p = (await lichessPlaying([name], ac.signal))[0];
+          if (!p?.gameId) { setState("idle"); await new Promise((r) => setTimeout(r, 20000)); continue; }
+          setState("live");
+          await followLichessGame(p.gameId, (m) => {
+            if (m.game) setGame(m.game);
+            if (m.fen) setFen(m.fen);
+            if (m.wc != null && m.bc != null) setClk({ w: m.wc * 1000, b: m.bc * 1000, at: Date.now() });
+            if (m.over) setState("over");
+          }, ac.signal);
+          if (!stop) { setState("over"); await new Promise((r) => setTimeout(r, 15000)); }
+        } catch { if (stop) return; setState("err"); await new Promise((r) => setTimeout(r, 8000)); }
+      }
+    };
+    void run();
+    const iv = setInterval(() => tick((x) => x + 1), 500);
+    return () => { stop = true; ac.abort(); clearInterval(iv); };
+  }, [name]);
+  const s = useMemo(() => (fen && chFromFen(fen)) || chNew(), [fen]);
+  const took = chCaptured(s), lead = material(took);
+  const left = (c: "w" | "b") => (clk ? Math.max(0, clk[c] - (s.turn === c ? Date.now() - clk.at : 0)) : null);
+  const bar = (c: "w" | "b") => game && <PlayerBar side={c} name={pname(c === "w" ? game.white : game.black)} rating={(c === "w" ? game.white : game.black).rating} took={c === "w" ? took.w : took.b} lead={c === "w" ? lead : -lead} active={!s.over && s.turn === c} clock={left(c)} />;
+  const flip = !!game && game.black.name.toLowerCase() === name.toLowerCase();
+  return (
+    <div className="chx-watch-main">
+      <div className="chx-boardcol">{bar(flip ? "w" : "b")}<Board s={s} flip={flip} />{bar(flip ? "b" : "w")}</div>
+      <div className="chx-watch-side">
+        {state === "look" && <p className="muted"><Loader2 size={15} className="spin" /> {t("Suche {n} auf Lichess …").replace("{n}", name)}</p>}
+        {state === "idle" && <p className="muted">{t("{n} spielt gerade nicht. Sobald eine Partie startet, erscheint sie hier automatisch.").replace("{n}", name)}</p>}
+        {state === "over" && <p className="muted">{t("Die Partie ist zu Ende – ich warte auf die nächste.")}</p>}
+        {state === "err" && <p className="muted">{t("Verbindung unterbrochen – neuer Versuch läuft …")}</p>}
+        {game?.id && <a className="chx-watch-link" href={`https://lichess.org/${game.id}`} target="_blank" rel="noreferrer"><ExternalLink size={14} />{t("Auf Lichess öffnen")}</a>}
+      </div>
+    </div>
+  );
+}
+
+function ChesscomPerson({ name }: { name: string }) {
+  const [games, setGames] = useState<Awaited<ReturnType<typeof chesscomDaily>> | null>(null);
+  const [err, setErr] = useState(false);
+  const [sel, setSel] = useState(0);
+  const load = () => { setErr(false); chesscomDaily(name).then((g) => { setGames(g); setSel(0); }, () => setErr(true)); };
+  useEffect(() => { load(); const iv = setInterval(load, 30000); return () => clearInterval(iv); }, [name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const g = games?.[sel];
+  const s = useMemo(() => (g && chFromFen(g.fen)) || chNew(), [g]);
+  const took = chCaptured(s), lead = material(took);
+  const flip = !!g && g.black.toLowerCase() === name.toLowerCase();
+  const bar = (c: "w" | "b") => g && <PlayerBar side={c} name={c === "w" ? g.white : g.black} took={c === "w" ? took.w : took.b} lead={c === "w" ? lead : -lead} active={s.turn === c} />;
+  return (
+    <div className="stack">
+      <p className="tiny muted">{t("Chess.com bietet keine Live-Übertragung für Zuschauer an. Hier siehst du die laufenden Fernschach-Partien von {n} (Stand alle 30 Sekunden); Live-Partien öffnest du direkt auf Chess.com.").replace("{n}", name)} <a className="chx-watch-link" href={`https://www.chess.com/member/${encodeURIComponent(name)}`} target="_blank" rel="noreferrer"><ExternalLink size={14} />{t("Profil auf Chess.com")}</a></p>
+      {err && <p className="muted">{t("Spieler nicht gefunden oder Chess.com antwortet nicht.")}</p>}
+      {!games && !err && <p className="muted"><Loader2 size={15} className="spin" /> {t("Lade …")}</p>}
+      {games && !games.length && <p className="muted">{t("{n} hat gerade keine Fernschach-Partie laufen.").replace("{n}", name)}</p>}
+      {g && (
+        <div className="chx-watch-main">
+          <div className="chx-boardcol">{bar(flip ? "w" : "b")}<Board s={s} flip={flip} />{bar(flip ? "b" : "w")}</div>
+          <div className="chx-watch-side">
+            <div className="chx-rgames">{games!.map((x, i) => <button key={i} type="button" className={i === sel ? "on" : ""} onClick={() => setSel(i)}><span>{x.white}</span><b>vs</b><span>{x.black}</span></button>)}</div>
+            <a className="chx-watch-link" href={g.url} target="_blank" rel="noreferrer"><ExternalLink size={14} />{t("Partie auf Chess.com")}</a>
           </div>
         </div>
       )}
