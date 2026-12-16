@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.137.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.137.0/PCGameLauncherCompanion.exe",
+    "size": 106696907,
+    "sha256": "d7f5fa44e4d62a6031b49dea61e0579edf4183f6407b948475d851735d31c1ca",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.137.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.137.0/PCGameLauncherCompanion-3.137.0-win-x64.zip",
+      "size": 100957855,
+      "sha256": "eab1d69cfb262cbdc64dee49d71a0cd9ef189ffb46514a7b8660d64b23552949"
+    },
+    "notes": "Schrauben-Sortierer: dicke 3D-Muttern mit Loch und hellerer Oberseite, Schrauben mit Gewinde und Unterlegscheibe, dunkler Lila-Hintergrund, größere Muttern und Symbole. · Wandsprung: größeres Spielfeld.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schrauben-Sortierer: dicke 3D-Muttern mit Loch und hellerer Oberseite, Schrauben mit Gewinde und Unterlegscheibe, dunkler Lila-Hintergrund, größere Muttern und Symbole.",
+        "Wandsprung: größeres Spielfeld."
+      ],
+      "behoben": []
+    },
+    "signature": "ZYB4sYwILIR12UdhW5sMRZtH+C32ToN4+/ze44ygH//I2TZqmFSgroPNDRWB9AqYEyz1CqO3RYgGb8TrtASkjA=="
+  },
+  {
     "version": "3.136.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1276,30 +1301,5 @@
       "behoben": []
     },
     "signature": "uD3TX6yQDhUFGKuES/QjxIqFHmYbvOM8atAk3jjFt2bQXe57dQdOemDwG2F/bk3h7tfXAtQPEOvf1Lmj17fDEQ=="
-  },
-  {
-    "version": "3.99.5",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion.exe",
-    "size": 106061114,
-    "sha256": "f09440b46b9802f06ec780fe6cd83a09b82a1c0f0eb987bd06cf20dd7e1265fe",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.99.5-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.5/PCGameLauncherCompanion-3.99.5-win-x64.zip",
-      "size": 100321505,
-      "sha256": "074cfe78d4bac9f0624138f942b93d7f7391f21ff0228a4ee497eb6559b199d5"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Schach: Knopfreihen (Analyse, Erklärung, Aufgaben) schneiden den Text nicht mehr ab und überlappen sich nicht mehr; sie brechen auf schmalen Handys in mehrere Zeilen um.",
-        "Der Tabs-Knopf sitzt über der unteren Leiste und deckt keinen Text mehr ab."
-      ]
-    },
-    "signature": "Uy3hQKwZKP+8fCGONvlWi+Jv6Xczy6Bzb3is56tBXS62iwxLRMqpwmhNEO+JoDfa1qHtBqzsnK0e6nrJEA477w=="
   }
 ]
