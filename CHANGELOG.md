@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.148.1 – 2026-12-16
+
+### Behoben
+- Wandsprung: Die Füße der Ninjas stehen jetzt auf beiden Wänden an der Wand, der Kopf zeigt zur Schachtmitte und das Gesicht nach oben. Die Drehung war auf einer Seite falsch herum. Im Sprung drehen sie sich aufrecht zur Zielwand und landen mit den Füßen voran.
+
 ## 3.148.0 – 2026-12-16
 
 ### Neu
