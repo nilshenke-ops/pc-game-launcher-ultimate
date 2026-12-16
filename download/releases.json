@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.135.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion.exe",
+    "size": 106692605,
+    "sha256": "5bb6c5e6262cdd9824235f56c03223860281dff625f3996d23514fe0154de354",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.135.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion-3.135.0-win-x64.zip",
+      "size": 100953736,
+      "sha256": "6c7662fcdef70ca8de2fbd19e5c846b01667ed0a2aa2dc3224cfee03617f5116"
+    },
+    "notes": "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen). · Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur.",
+    "changes": {
+      "neu": [
+        "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen).",
+        "Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "C8iEa35tKWrnenLTkUqfgbFR4BczcokHvWTgmfDJY9Sbr8hurirXO6enWDxxxGP/kQ6uC8aw9XK9i7J2uQzAHA=="
+  },
+  {
     "version": "3.134.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1271,31 +1296,5 @@
       "behoben": []
     },
     "signature": "xFiAQbG+U9LSePh6kmTUo37ZW+NATKggoxKxah5toZn4KVTIM+ewoT/SUk9aH1oW4q20HUp3prt5F4qFLm1kOQ=="
-  },
-  {
-    "version": "3.99.2",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion.exe",
-    "size": 106059903,
-    "sha256": "1c661ebaf2d34f7948744749af4f47c066fccfb5848cc51771b743e1a7b73028",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.99.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.2/PCGameLauncherCompanion-3.99.2-win-x64.zip",
-      "size": 100320179,
-      "sha256": "4050d1fc103687dcc815062372d37753ae6a046ac91b6b84c84df3d3d4b26acc"
-    },
-    "notes": "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“. · Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie. · Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schach-Analyse einfacher: Zu jedem Zug erst nur die zwei wichtigsten Gründe, der Rest hinter „Mehr erklären“.",
-        "Neue Knöpfe „Vorheriger/Nächster Fehler“ springen direkt durch die Schwachstellen der Partie.",
-        "Die Bewertungstabelle ist eingeklappt („Alle Bewertungen“), die Anzeige ist übersichtlicher."
-      ],
-      "behoben": []
-    },
-    "signature": "1V9v+a4XiyyXAo6zpGW0g9syIHVqkwHhgVe6DVUa48DXrz9km+JgGvm/bwrjjPvrgVpQ2phQczRtY68b2zvoXQ=="
   }
 ]
