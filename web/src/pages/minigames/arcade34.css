@@ -58,3 +58,23 @@
 .wj-btns { display: flex; gap: 12px; width: min(100%, 420px); }
 .wj-btns button { flex: 1; min-height: 64px; border: 0; border-radius: 16px; color: #fff; font-size: 1.1rem; font-weight: 800; touch-action: none; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
 .wj-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+
+/* --- 3.135: Kopfball-Fußball and Tauziehen --- */
+.so { align-items: center; }
+.so-score { display: flex; align-items: center; gap: 14px; font-size: 1.8rem; font-weight: 800; }
+.so-pads { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.so-pad { display: flex; gap: 8px; }
+.so-pad button { width: 62px; height: 62px; border: 0; border-radius: 16px; color: #fff; background: var(--pc); touch-action: none; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); display: grid; place-items: center; }
+.so-pad button:active { transform: translateY(2px); }
+.tw { align-items: center; }
+.tw-rope { position: relative; width: min(100%, 520px); height: 120px; border-radius: 16px; background: linear-gradient(#bae6fd, #fef3c7); overflow: hidden; }
+.tw-cord { position: absolute; left: 6%; right: 6%; top: 56px; height: 6px; border-radius: 3px; background: #92400e; }
+.tw-knot { position: absolute; top: 44px; width: 26px; height: 30px; margin-left: -13px; border-radius: 8px; background: #fbbf24; border: 3px solid #b45309; transition: left .06s linear; }
+.tw-line { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255, 255, 255, .8); }
+.tw-line.l { left: 4%; } .tw-line.r { right: 4%; }
+.tw-who { position: absolute; top: 40px; width: 34px; height: 44px; border-radius: 12px; }
+.tw-who.l { left: 8px; } .tw-who.r { right: 8px; }
+.tw-count { font-size: 3rem; font-weight: 800; }
+.tw-btns { width: min(100%, 520px); }
+.tw-btns button { min-height: 120px; }
+.tw-cpu { flex: 1; display: grid; place-items: center; border-radius: 16px; background: rgba(239, 68, 68, .25); color: #fff; font-weight: 800; }
