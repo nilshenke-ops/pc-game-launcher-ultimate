@@ -6,7 +6,8 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
-import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
+import { PlayerPick } from "./PlayerPick";
+import { Result, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
 import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } from "./cartoon";
@@ -60,7 +61,7 @@ export default function WallJump() {
       }
       s.players.forEach((p, i) => {
         const x = wjX(s, p), dir = (p.t >= 0 ? (p.side === 0 ? 1 : -1) : p.side === 0 ? 1 : -1) as 1 | -1;
-        ninja(ctx, x, wjY(p), NINJA[i], dir, 1, p.t >= 0 ? Math.sin(p.t * Math.PI) * 0.6 * dir : 0, !p.alive);
+        ninja(ctx, x, wjY(p), NINJA[i], dir, 1, p.t >= 0 ? Math.sin(p.t * Math.PI) * 0.3 * dir : 0, !p.alive, p.t >= 0 ? 2 : 0);
       });
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
@@ -80,7 +81,7 @@ export default function WallJump() {
   if (phase === "intro") return (
     <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät." labels={WJ_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
-      extra={<Seg<"1" | "2" | "3" | "4"> value={count} label={t("Spieler")} onChange={setCount} options={[{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4" }]} />} />
+      extra={<PlayerPick value={Number(count)} onChange={(k) => setCount(String(k) as "1" | "2" | "3" | "4")} />} />
   );
   const multi = n > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
   return createPortal(

@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.143.0 – 2026-12-16
+
+### Neu
+- Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung.
+- Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung).
+
+### Verbessert
+- Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).
+- Gravity Run: Die Figur reagiert sofort. Die Schwerkraft dreht beim Tippen auch mitten im Fall um, und der Fall dauert nur noch ca. 0,12 s.
+- Gravity Run: Wird mit der Zeit deutlich schneller (nach einer Minute über doppelt so schnell) und schwerer – engere Abstände und neue Folgen aus abwechselnd oben und unten. Eine Tempo-Anzeige zeigt es an.
+
 ## 3.142.0 – 2026-12-16
 
 ### Verbessert
