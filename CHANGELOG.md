@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.146.0 – 2026-12-16
+
+### Neu
+- Gravity Run ist zurück als Boden-Läufer: Tippen wechselt die Schwerkraft (Figur dreht sich mit den Füßen zum Gras), alle laufen auf derselben Strecke, die Kamera folgt dem Vordersten, wer hängen bleibt und aus dem Bild geschoben wird, ist raus.
+- Neue Hindernisse: lange Stachelteppiche, Doppel-Löcher mit Steg, Treppen hoch und runter, Tunnel mit Stacheln danach und Zickzack-Säulen. Auf Blöcken kann man landen.
+- Gravity Run: CPU-Gegner und Duell-Punkte wie im Wandsprung (jeder Sturz ein Punkt, erster bei 5 gewinnt).
+- Gewinner-/Verlierer-Menü passt sich an: Gewinnt ein echter Spieler, sieht man den Siegerninja mit Pokal, gewinnt die CPU, die Verlierer-Figur mit „CPU … gewinnt“ und einer CPU-Markierung in der Tabelle.
+
+### Verbessert
+- Wandsprung heißt wieder Wandsprung; die Ninjas stehen an beiden Wänden aufrecht, Gesicht zur Schachtmitte.
+- Ausgeschiedene Spieler verschwinden in beiden Spielen, nur echte Spieler haben einen Knopf.
+
 ## 3.145.0 – 2026-12-16
 
 ### Neu

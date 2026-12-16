@@ -1,0 +1,159 @@
+// Gravity Run (3.144): 1–4 runners on ONE shared course. Tap = reverse gravity. Blocks are solid, spikes and holes kill, and the camera follows the front-most runner – whoever is pushed out of the picture is out.
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { t } from "../../lib/i18n";
+import { GR, GR_DIFFS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff } from "../../lib/gravityrun";
+import { DiffIntro } from "./DiffIntro";
+import { PlayerPick } from "./PlayerPick";
+import { Seg, buzz, portalRoot, useStored } from "./shared";
+import { confetti, sfx } from "./fx";
+import { EndCard, LOSE_IMG, WIN_IMG, endLook } from "./EndCard";
+import { prep, useFit } from "./canvas";
+import { NINJA, NINJA_NAMES, ninja } from "./cartoon";
+import heroUrl from "./ninja/hero.jpg";
+
+const IDX = GR_DIFFS.map((d) => d.id), KEYS = ["a", "l", "z", "m"], WIN_PTS = 5, REACT = { easy: 0.05, normal: 0.1, hard: 0.25, extra: 0.5 } as const;
+type Phase = "intro" | "play" | "round" | "over";
+export default function GravityRun() {
+  const [diff, setDiff] = useStored<GrDiff>("pgl.mg.gr.diff", "normal");
+  const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.gr.n3", "1");
+  const [cpuSet, setCpuSet] = useStored<"0" | "1" | "2" | "3">("pgl.mg.gr.cpu", "0");
+  const [best, setBest] = useStored<Record<string, number>>("pgl.mg.gr.best", {});
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [scores, setScores] = useState<number[]>([0]), [alive, setAlive] = useState<boolean[]>([true]), [winner, setWinner] = useState<number | null>(null), [round, setRound] = useState(1), [banner, setBanner] = useState("");
+  const humans = Number(count), bots = Math.min(Number(cpuSet), 4 - humans), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
+  const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const { cw, ch } = useFit(wrap, GR.w, GR.h, 0, phase);
+  const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<Phase>("intro"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1);
+  const setP = (p: Phase) => { ph.current = p; setPhase(p); };
+  function newRound() { st.current = grNew(diff, n); setAlive(Array(n).fill(true)); setP("play"); }
+  function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
+  const flip = (i: number) => { if (ph.current === "play" && i < humans && grFlip(st.current, i)) sfx("tap"); };
+
+  useEffect(() => {
+    if (phase === "intro") return;
+    let raf = 0, last = performance.now(), acc = 0; const STEP = 1 / 120;
+    const endMatch = (w: number | null) => { setWinner(w); setP("over"); sfx(w === null || w >= humans ? "lose" : "win"); if (w !== null && w < humans) confetti(); };
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (ph.current === "round" && now >= pauseUntil.current) newRound();
+      if (ph.current === "play" && !document.hidden) {
+        acc += dt;
+        while (acc >= STEP && ph.current === "play") {
+          acc -= STEP; const s = st.current;
+          for (let i = humans; i < n; i++) if (Math.random() < REACT[s.diff]) grBot(s, i);
+          const r = grStep(s, STEP);
+          if (r.died.length) { sfx("hit"); buzz(70); }
+          if (!multi) {
+            if (s.players.every((q) => !q.alive)) { const sc = grScore(s); setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setScores([sc]); endMatch(null); }
+            continue;
+          }
+          const left = s.players.map((q, i) => (q.alive ? i : -1)).filter((i) => i >= 0);
+          if (r.died.length && left.length) { for (const i of left) pts.current[i] += r.died.length; setScores([...pts.current]); } // each runner that falls gives a point to everyone still running
+          if (left.length <= 1) {
+            const top = Math.max(...pts.current), lead = pts.current.map((v, i) => (v === top ? i : -1)).filter((i) => i >= 0);
+            if (top >= WIN_PTS && lead.length === 1) { endMatch(lead[0]); break; }
+            rnd.current += 1; setRound(rnd.current);
+            setBanner(left.length ? t("Punkt für {n}", { n: t(NINJA_NAMES[left[0]]) }) : t("Unentschieden")); pauseUntil.current = now + 1500; setP("round"); break;
+          }
+        }
+        if (multi) setAlive(st.current.players.map((q) => q.alive)); else setScores([grScore(st.current)]);
+      } else acc = 0;
+      draw(now);
+    };
+    const draw = (now: number) => {
+      const c = canvas.current; if (!c) return;
+      const ctx = prep(c, c.clientWidth || cw, c.clientHeight || ch, GR.w); if (!ctx) return;
+      const s = st.current, cam = s.cam, t0 = ph.current === "play" ? cam : now / 20;
+      const g = ctx.createLinearGradient(0, 0, 0, GR.h); g.addColorStop(0, "#7a4a9a"); g.addColorStop(0.55, "#b9708a"); g.addColorStop(1, "#f0a272"); ctx.fillStyle = g; ctx.fillRect(0, 0, GR.w, GR.h);
+      ctx.fillStyle = "rgba(255,255,255,.1)"; for (let k = 0; k < 6; k++) { const x = ((k * 61 - t0 * 0.2) % 330 + 330) % 330 - 50, y = 22 + (k % 3) * 16; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.arc(x + 14, y + 4, 10, 0, Math.PI * 2); ctx.arc(x - 12, y + 5, 8, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = "rgba(60,20,90,.22)"; for (let k = 0; k < 5; k++) { const x = ((k * 70 - t0 * 0.45) % 350 + 350) % 350 - 60; ctx.beginPath(); ctx.moveTo(x, GR.floor); ctx.lineTo(x + 38, GR.floor - 34 - (k % 2) * 12); ctx.lineTo(x + 76, GR.floor); ctx.fill(); }
+      // floor and ceiling bands with the holes cut out
+      const band = (side: 0 | 1) => {
+        const holes = s.obs.filter((o) => o.kind === "hole" && o.side === side).map((o) => [o.x - cam, o.x - cam + o.w]).sort((a, b) => a[0] - b[0]); let x = -2;
+        const seg = (x0: number, x1: number) => { if (x1 <= x0) return; const y = side === 0 ? GR.floor : 0, h = side === 0 ? GR.h - GR.floor : GR.ceil; ctx.fillStyle = "#3d2352"; ctx.fillRect(x0, y, x1 - x0, h); ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x0, side === 0 ? GR.floor : GR.ceil - 1.3, x1 - x0, 1.3); ctx.fillStyle = "#0b0b12"; ctx.fillRect(x0, side === 0 ? GR.floor + 1.3 : GR.ceil, x1 - x0, 0.6); };
+        for (const [h0, h1] of holes) { seg(x, h0); x = Math.max(x, h1); } seg(x, GR.w + 2);
+        for (const [h0, h1] of holes) { ctx.fillStyle = "#0b0b12"; ctx.fillRect(h0 - 0.5, side === 0 ? GR.floor : 0, 1, side === 0 ? GR.h - GR.floor : GR.ceil); ctx.fillRect(h1 - 0.5, side === 0 ? GR.floor : 0, 1, side === 0 ? GR.h - GR.floor : GR.ceil); }
+      };
+      band(0); band(1);
+      for (const b of s.obs) {
+        if (b.kind === "hole") continue;
+        const bx = b.x - cam; if (bx > GR.w + 4 || bx + b.w < -4) continue;
+        ctx.save(); if (b.side === 1) { ctx.translate(0, GR.h); ctx.scale(1, -1); } // draw as if standing on the floor
+        ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.lineJoin = "round";
+        if (b.kind === "spike") {
+          const k = Math.max(2, Math.round(b.w / 7)), sw = b.w / k; ctx.fillStyle = "#e5e7f0";
+          for (let i = 0; i < k; i++) { ctx.beginPath(); ctx.moveTo(bx + i * sw, GR.floor); ctx.lineTo(bx + (i + 0.5) * sw, GR.floor - b.h); ctx.lineTo(bx + (i + 1) * sw, GR.floor); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        } else {
+          const y = GR.floor - b.h, gg = ctx.createLinearGradient(0, y, 0, GR.floor); gg.addColorStop(0, "#b4606e"); gg.addColorStop(1, "#7a3f4c");
+          ctx.fillStyle = gg; ctx.fillRect(bx, y, b.w, b.h); ctx.strokeRect(bx, y, b.w, b.h);
+          ctx.fillStyle = "#e29aa6"; ctx.fillRect(bx + 1, y + 1, b.w - 2, 2.4);
+          ctx.strokeStyle = "rgba(11,11,18,.3)"; ctx.lineWidth = 0.8; for (let yy = y + 10; yy < GR.floor - 2; yy += 10) { ctx.beginPath(); ctx.moveTo(bx + 1, yy); ctx.lineTo(bx + b.w - 1, yy); ctx.stroke(); }
+        }
+        ctx.restore();
+      }
+      // danger glow at the left edge when somebody is about to be pushed out
+      const lag = Math.min(...s.players.filter((q) => q.alive).map((q) => q.x - cam), 999);
+      if (ph.current === "play" && lag < 22) { const a = Math.min(0.55, (22 - lag) / 22 * 0.6), eg = ctx.createLinearGradient(0, 0, 18, 0); eg.addColorStop(0, `rgba(239,68,68,${a})`); eg.addColorStop(1, "rgba(239,68,68,0)"); ctx.fillStyle = eg; ctx.fillRect(0, 0, 18, GR.h); }
+      s.players.forEach((p, i) => {
+        const px = p.x - cam; if (!p.alive || px < -12 || px > GR.w + 12) return; // fallen runners vanish
+        const sq = p.land > 0 ? 1 - Math.sin((p.land / 0.12) * Math.PI) * 0.16 : 1;
+        ctx.save(); ctx.translate(px, p.y); ctx.rotate(Math.PI * grFrac(p)); ctx.scale(1 / sq, sq); ctx.translate(-px, -p.y);
+        ninja(ctx, px, p.y, NINJA[i], 1, 1.05, 0, false, p.grounded && !p.stuck ? Math.floor(now / 62) + i : p.stuck ? 5 : 2); ctx.restore();
+        if (s.players.length > 1) { ctx.fillStyle = NINJA[i]; ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 0.9; const up = p.g === 1; const ty = up ? p.y - 13 : p.y + 13; ctx.beginPath(); ctx.moveTo(px - 2.6, ty - (up ? 2.2 : -2.2)); ctx.lineTo(px + 2.6, ty - (up ? 2.2 : -2.2)); ctx.lineTo(px, ty + (up ? 1.4 : -1.4)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      });
+    };
+    raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
+  }, [phase === "intro", cw, ch, setBest, n, humans, diff]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") { e.preventDefault(); if (ph.current === "over") start(); else flip(0); return; }
+      const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0 && i < humans) { e.preventDefault(); flip(i); }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  });
+
+  if (phase === "intro") return (
+    <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Alle laufen auf derselben Strecke: Auf Blöcken kannst du landen, Stacheln und Löcher sind tödlich – und wer hinter dem Bildrand hängen bleibt, ist raus. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt." labels={GR_DIFFS.map((d) => d.label)} hero={heroUrl}
+      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
+      extra={<>
+        <PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
+        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
+      </>} />
+  );
+  const sc = multi ? 0 : scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0, speed = grSpeed(st.current.diff, st.current.time) / grSpeed(st.current.diff, 0);
+  const look = endLook(winner, humans, NINJA_NAMES, NINJA);
+  return createPortal(
+    <div className="imm">
+      <div className="cv-wrap imm-wrap" ref={wrap}>
+        <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
+          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch }} role="img" aria-label={t("Gravity-Run-Bahn")} />
+          {Array.from({ length: humans }, (_, i) => (
+            <button key={i} type="button" className={`gr-lane ${multi && alive[i] === false ? "out" : ""}`} style={{ left: `${(i / humans) * 100}%`, width: `${100 / humans}%` }} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); flip(i); }}>
+              {!multi && <span className="gr-score" style={{ color: NINJA[i] }}>{scores[i] ?? 0}</span>}
+            </button>
+          ))}
+          <span className="gr-tempo">⚡ ×{speed.toFixed(1)}</span>
+          {multi && Array.from({ length: n }, (_, i) => (
+            <div key={i} className={`wj-pill ${["tl", "tr", "bl", "br"][i]} gr-pill ${alive[i] === false ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{scores[i] ?? 0}</b>{i >= humans && <em>CPU</em>}</div>
+          ))}
+          <button type="button" className="wj-x" onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Zurück zum Menü")}><X size={16} /></button>
+          {multi && phase !== "over" && <div className="wj-rd">{t("Runde {n}", { n: round })} · {t("Erster bei {n} Punkten", { n: WIN_PTS })}</div>}
+          {phase === "round" && <div className="wj-banner" role="status"><b>{banner}</b></div>}
+          {phase === "over" && (
+            <EndCard img={multi ? look.img : record ? WIN_IMG[0] : LOSE_IMG[0]} color={multi ? look.color : record ? "#facc15" : "#fb7185"}
+              title={multi ? (look.key === "draw" ? t("Unentschieden") : look.key === "cpu" ? t("CPU {n} gewinnt", { n: t(look.name) }) : t("{n} gewinnt!", { n: t(look.name) })) : record ? t("Neuer Rekord!") : t("Erwischt!")}
+              rows={multi ? scores.map((v, i) => ({ color: NINJA[i], value: v, cpu: i >= humans })) : undefined} top={winner}
+              text={multi ? (look.key === "cpu" ? t("Diesmal hat der Computer gewonnen") : undefined) : <>{t("{n} m weit", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} m", { n: bst })}</small>}</>}
+              onAgain={start} onMenu={() => setP("intro")} />
+          )}
+        </div>
+      </div>
+    </div>,
+    portalRoot(),
+  );
+}
