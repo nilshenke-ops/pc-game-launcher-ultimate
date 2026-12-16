@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjSpeed, wjStep, wjWalls, wjX, type Wj } from "./walljump";
+import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjSpeed, wjStep, wjWalls, wjX, type Wj } from "./walljump";
 
 let seed = 11; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /** A player who jumps when a crate comes close – but never into a pillar. */
@@ -44,4 +44,10 @@ describe("Wandsprung", () => {
     expect(WJ_DIFFS).toHaveLength(4);
   });
   it("up to four players start on alternating walls", () => { expect(wjNew("hard", 4, rng).players.map((p) => p.side)).toEqual([0, 1, 0, 1]); });
+  it("a computer opponent survives a long run and has no button", () => {
+    const s = wjNew("normal", 2, rng, 1); expect(s.players.map((p) => !!p.bot)).toEqual([false, true]);
+    s.players[0].alive = false;
+    for (let k = 0; k < 60 * 12 && s.players[1].alive; k++) { wjBotStep(s, 1 / 60); wjStep(s, 1 / 60); }
+    expect(s.players[1].alive).toBe(true);
+  });
 });
