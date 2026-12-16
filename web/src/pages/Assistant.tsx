@@ -209,7 +209,12 @@ export default function Assistant() {
 
   useEffect(() => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch { /* private mode */ }
     // Only follow a conversation that exists. With an empty chat this scrolled the whole page down to the examples when the page opened (136 px on a PC, over 700 px on a phone), so the heading and the tabs disappeared above the screen.
-    if (chat.turns.length > 0) end.current?.scrollIntoView({ block: "end" });
+    if (chat.turns.length > 0) {
+      end.current?.scrollIntoView({ block: "end" });
+      // A long answer: show it from its beginning (the reader starts at the top), not from its last lines.
+      const log = end.current?.closest(".as-log") as HTMLElement | null, last = (log ? [...log.querySelectorAll(".as-turn:not(.me)")].pop() : null) as HTMLElement | null;
+      if (log && last && last.offsetHeight > log.clientHeight * 0.85 && chat.turns[chat.turns.length - 1].role !== "user") log.scrollTop = Math.max(0, last.offsetTop - log.offsetTop - 8);
+    }
   }, [chat]);
 
   const pickMedia = async (files: FileList | null) => {

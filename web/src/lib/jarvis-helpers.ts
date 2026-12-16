@@ -170,6 +170,8 @@ export async function helperAnswer(q: string, f: Fetcher = fetch, now = new Date
   const li = listIntent(q); if (li) return reply(applyList(li), [t("Auf diesem Gerät gespeichert")]);
   const ti = timerIntent(q); if (ti) return reply(await applyTimer(ti));
   const ch = chanceAnswer(q); if (ch) return reply(ch);
+  const { worldTimeAnswer } = await import("./jarvis-worldtime");
+  const wt = worldTimeAnswer(q, now); if (wt) return wt;
   const { shopAnswer } = await import("./jarvis-shop");
   const { searchRaw, readySearch, extractPages } = await import("./free-ai-local");
   const sh = await shopAnswer(q, readySearch().length ? (qq, o) => searchRaw(qq, { ...o, fetcher: f }) : null, (urls) => extractPages(urls, { query: "Preis in Euro", fetcher: f })); if (sh) return sh;
