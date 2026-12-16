@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.136.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.136.0/PCGameLauncherCompanion.exe",
+    "size": 106696165,
+    "sha256": "494af9969a8305c2ba6ba54b58a091f2671ed67fd32be91f812bf1a79c2d2b54",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.136.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.136.0/PCGameLauncherCompanion-3.136.0-win-x64.zip",
+      "size": 100957048,
+      "sha256": "76af8ac986dc46f6c3d885402dfbd85ed28ebf02aa71903a35bcafec5c60c8a6"
+    },
+    "notes": "**Gravity Run**: Tippen wechselt die Schwerkraft zwischen Boden und Decke, du rennst an Blöcken vorbei – allein oder mit bis zu vier Spielern, jeder in seiner eigenen Bahn auf demselben Kurs. · **Wandsprung neu gebaut**: bis zu vier Spieler (Blau, Rot, Grün, Gelb) mit Eckknöpfen und Punkteanzeige, Schacht mit sich verengenden Wänden, Kisten und Säulen, Wüsten- und Waldumgebung, Ninja mit Stirnband und Krone im dicken Comic-Stil. · Das Startbild der Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) sieht jetzt aus wie im Vorbild: dunkles Titelband, helle Fläche, Gesicht, dicker Regler und große Spielen-Taste mit Fragezeichen.",
+    "changes": {
+      "neu": [
+        "**Gravity Run**: Tippen wechselt die Schwerkraft zwischen Boden und Decke, du rennst an Blöcken vorbei – allein oder mit bis zu vier Spielern, jeder in seiner eigenen Bahn auf demselben Kurs.",
+        "**Wandsprung neu gebaut**: bis zu vier Spieler (Blau, Rot, Grün, Gelb) mit Eckknöpfen und Punkteanzeige, Schacht mit sich verengenden Wänden, Kisten und Säulen, Wüsten- und Waldumgebung, Ninja mit Stirnband und Krone im dicken Comic-Stil."
+      ],
+      "verbessert": [
+        "Das Startbild der Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) sieht jetzt aus wie im Vorbild: dunkles Titelband, helle Fläche, Gesicht, dicker Regler und große Spielen-Taste mit Fragezeichen.",
+        "Das Spielfeld von Wandsprung, Gravity Run und Kopfball-Fußball nutzt jetzt die volle Breite."
+      ],
+      "behoben": []
+    },
+    "signature": "dJR8QFg4KefoUOmn3rYcX0g7S7KEwffdabsQICvouNtCsTFH+UOeIFA9c0e64ul/NrEUJNj3UtZQ/8M6fiJKZA=="
+  },
+  {
     "version": "3.135.1",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1273,30 +1301,5 @@
       ]
     },
     "signature": "Uy3hQKwZKP+8fCGONvlWi+Jv6Xczy6Bzb3is56tBXS62iwxLRMqpwmhNEO+JoDfa1qHtBqzsnK0e6nrJEA477w=="
-  },
-  {
-    "version": "3.99.4",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion.exe",
-    "size": 106061709,
-    "sha256": "4451877c13e4bd0a86f57ee1b75bf3866a1c5c6a4ef991a634f1c1203121adb0",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.99.4-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.4/PCGameLauncherCompanion-3.99.4-win-x64.zip",
-      "size": 100322178,
-      "sha256": "90303218610a4b0885b24d628d4e6c6b75869ddb1206a1f36f5817add3b100b6"
-    },
-    "notes": "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren. · Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto.",
-    "changes": {
-      "neu": [
-        "Schach-Analyse: Auto-Wiedergabe der Partie (Play-Knopf bei der Zugsteuerung), „Beste Linien“ (die 3 stärksten Züge der Stellung mit Bewertung) und FEN kopieren.",
-        "Schach: Brett-Farben (Holz, Grün, Blau, Lila) unter Konto."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "R8+8nvGiDfJZ1qlz1mNPbZaz3Z6gPt6IDTJyPc+d/8ImIbJ7ViIFzJLh10/YedKoYZwtJgcTOkpJGAFRlTQc+w=="
   }
 ]
