@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, type Wj, type WjDiff } from "../../lib/walljump";
+import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
 import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -60,7 +60,7 @@ export default function WallJump() {
       }
       s.players.forEach((p, i) => {
         const x = wjX(s, p), dir = (p.t >= 0 ? (p.side === 0 ? 1 : -1) : p.side === 0 ? 1 : -1) as 1 | -1;
-        ninja(ctx, x, WJ.py, NINJA[i], dir, 1, p.t >= 0 ? Math.sin(p.t * Math.PI) * 0.6 * dir : 0, !p.alive);
+        ninja(ctx, x, wjY(p), NINJA[i], dir, 1, p.t >= 0 ? Math.sin(p.t * Math.PI) * 0.6 * dir : 0, !p.alive);
       });
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);

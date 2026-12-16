@@ -2,11 +2,11 @@
 type Rng = () => number;
 export type WjDiff = "easy" | "normal" | "hard" | "extra";
 export const WJ_DIFFS: { id: WjDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
-export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4 };
+export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4, arc: 13, buf: 0.14 };
 const DIFF = { easy: { speed: 36, gap: 1.55, pillars: 0.1 }, normal: { speed: 48, gap: 1.3, pillars: 0.22 }, hard: { speed: 62, gap: 1.1, pillars: 0.3 }, extra: { speed: 78, gap: 0.95, pillars: 0.4 } } as const;
 export interface WjSeg { y: number; h: number; l: number; r: number }
 export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; y: number; w: number; h: number }
-export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number }
+export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
 export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.45, time * 0.006));
@@ -22,7 +22,7 @@ function addSeg(s: Wj) {
   s.segY -= h; s.segs.push({ y: s.segY, h, l, r });
 }
 export function wjNew(diff: WjDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Wj {
-  const s: Wj = { diff, time: 0, dist: 0, segs: [{ y: 0, h: WJ.h + 40, l: 6, r: 6 }], obstacles: [], spawnY: 20, segY: 0, players: Array.from({ length: players }, (_, i) => ({ side: (i % 2) as 0 | 1, t: -1, fx: 0, alive: true, score: 0 })), rng };
+  const s: Wj = { diff, time: 0, dist: 0, segs: [{ y: 0, h: WJ.h + 40, l: 6, r: 6 }], obstacles: [], spawnY: 20, segY: 0, players: Array.from({ length: players }, (_, i) => ({ side: (i % 2) as 0 | 1, t: -1, fx: 0, alive: true, score: 0, buf: 0 })), rng };
   s.segs[0].y = -40; s.segY = -40;
   while (s.segY > -260) addSeg(s);
   return s;
@@ -34,8 +34,11 @@ export function wjX(s: Wj, p: WjPlayer): number {
   const e = p.t < 0.5 ? 2 * p.t * p.t : 1 - Math.pow(-2 * p.t + 2, 2) / 2, to = surface(s, p.side === 0 ? 1 : 0, WJ.py);
   return p.fx + (to - p.fx) * e;
 }
+/** Vertical position: the ninja leaps in an arc (up, slowest at the top, down) instead of sliding straight across. */
+export function wjY(p: WjPlayer): number { return p.t < 0 ? WJ.py : WJ.py - WJ.arc * Math.sin(Math.PI * p.t); }
 export function wjJump(s: Wj, i: number) {
-  const p = s.players[i]; if (!p?.alive || p.t >= 0) return false;
+  const p = s.players[i]; if (!p?.alive) return false;
+  if (p.t >= 0) { if (p.t > 0.45) p.buf = WJ.buf; return false; } // tap just before landing is remembered
   p.fx = surface(s, p.side, WJ.py); p.t = 0; return true;
 }
 function spawn(s: Wj) {
@@ -46,7 +49,7 @@ function spawn(s: Wj) {
 }
 const hits = (s: Wj, p: WjPlayer, o: WjObstacle) => {
   const x = wjX(s, p);
-  return x + WJ.half > o.x && x - WJ.half < o.x + o.w && WJ.py + 6 > o.y && WJ.py - 6 < o.y + o.h;
+  return x + WJ.half > o.x && x - WJ.half < o.x + o.w && wjY(p) + 6 > o.y && wjY(p) - 6 < o.y + o.h;
 };
 export function wjStep(s: Wj, dt: number): { died: number[] } {
   const died: number[] = [];
@@ -61,7 +64,8 @@ export function wjStep(s: Wj, dt: number): { died: number[] } {
   s.obstacles = s.obstacles.filter((o) => o.y < WJ.h + 20);
   s.players.forEach((p, i) => {
     if (!p.alive) return;
-    if (p.t >= 0) { p.t += dt / WJ.flight; if (p.t >= 1) { p.t = -1; p.side = p.side === 0 ? 1 : 0; } }
+    if (p.t >= 0) { p.t += dt / WJ.flight; if (p.t >= 1) { p.t = -1; p.side = p.side === 0 ? 1 : 0; if (p.buf > 0) { p.buf = 0; wjJump(s, i); } } }
+    p.buf = Math.max(0, p.buf - dt);
     if (s.obstacles.some((o) => hits(s, p, o))) { p.alive = false; p.score = Math.floor(s.dist / 10); died.push(i); }
   });
   return { died };

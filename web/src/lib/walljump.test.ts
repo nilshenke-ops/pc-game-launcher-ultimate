@@ -34,7 +34,7 @@ describe("Wandsprung", () => {
     expect(s.players[0].alive).toBe(true);
   });
   it("a pillar in the middle hits a flying player", () => {
-    const s = wjNew("normal", 1, rng); s.obstacles = [{ kind: "pillar", side: 0, x: 47, y: WJ.py - 10, w: 6, h: 34 }]; s.spawnY = -500;
+    const s = wjNew("normal", 1, rng); s.obstacles = [{ kind: "pillar", side: 0, x: 47, y: WJ.py - 28, w: 6, h: 34 }]; s.spawnY = -500;
     wjJump(s, 0); for (let i = 0; i < 25; i++) wjStep(s, 0.01);
     expect(s.players[0].alive).toBe(false);
   });

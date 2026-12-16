@@ -37,14 +37,18 @@ export function soStep(s: So, ins: [SoIn, SoIn], dt: number): { goal: 0 | 1 | nu
   let touch = false;
   s.p.forEach((p, i) => {
     const inp = ins[i] ?? none, sp = SO.speed * (i === 1 && s.diff !== "easy" ? LVL[s.diff].speed : i === 1 ? LVL.easy.speed : 1);
-    p.vx = (inp.right ? 1 : 0) * sp - (inp.left ? 1 : 0) * sp;
-    const onGround = p.y >= SO.ground - SO.pr - 0.01;
+    const onGround = p.y >= SO.ground - SO.pr - 0.01, want = (inp.right ? 1 : 0) * sp - (inp.left ? 1 : 0) * sp;
+    const rate = (want === 0 ? 1100 : 820) * (onGround ? 1 : 0.55) * dt; // run up to speed and slide to a stop; less grip in the air
+    p.vx = Math.abs(want - p.vx) <= rate ? want : p.vx + Math.sign(want - p.vx) * rate;
     if (inp.jump && onGround) p.vy = -SO.jump;
     p.vy += SO.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.y > SO.ground - SO.pr) { p.y = SO.ground - SO.pr; p.vy = 0; }
     p.x = Math.max(SO.pr, Math.min(SO.w - SO.pr, p.x));
   });
+  const [a, c] = s.p, pd = Math.hypot(c.x - a.x, c.y - a.y); // heads push each other apart
+  if (pd < SO.pr * 2 && pd > 0) { const ov = (SO.pr * 2 - pd) / 2, nx = (c.x - a.x) / pd; a.x -= nx * ov; c.x += nx * ov; }
   const b = s.ball;
+  b.vx *= 1 - 0.14 * dt; if (b.y >= SO.ground - SO.br - 0.5 && Math.abs(b.vy) < 1) b.vx *= 1 - 0.7 * dt; // air drag, rolling friction
   b.vy += SO.bg * dt; b.x += b.vx * dt; b.y += b.vy * dt;
   if (b.y > SO.ground - SO.br) { b.y = SO.ground - SO.br; b.vy *= -0.72; b.vx *= 0.985; if (Math.abs(b.vy) < 12) b.vy = 0; }
   if (b.y < SO.br) { b.y = SO.br; b.vy = Math.abs(b.vy) * 0.8; }
