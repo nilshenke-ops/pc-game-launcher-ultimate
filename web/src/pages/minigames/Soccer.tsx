@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { SO, SO_DIFFS, soCpu, soNew, soStep, type So, type SoDiff, type SoIn } from "../../lib/soccer";
 import { DiffIntro } from "./DiffIntro";
+import { Imm } from "./Imm";
 import { Result, Seg, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { prep, useFit } from "./canvas";
@@ -17,7 +18,7 @@ export default function Soccer() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [score, setScore] = useState<[number, number]>([0, 0]);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, SO.w, SO.h, 210, phase);
+  const { cw, ch } = useFit(wrap, SO.w, SO.h, 260, phase);
   const st = useRef<So>(soNew("normal")), ph = useRef<Phase>("intro"), keys = useRef<[SoIn, SoIn]>([{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]), modeRef = useRef(mode);
   modeRef.current = mode;
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
@@ -90,6 +91,7 @@ export default function Soccer() {
     </div>
   );
   return (
+    <Imm onBack={() => setP("intro")} bg="#14532d">
     <div className="stack so">
       <div className="so-score"><b style={{ color: COLORS[0] }}>{score[0]}</b><span>:</span><b style={{ color: COLORS[1] }}>{score[1]}</b><Button icon={<RotateCcw size={16} />} onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Menü")} /></div>
       <div className="cv-wrap" ref={wrap}>
@@ -101,5 +103,6 @@ export default function Soccer() {
       <div className="so-pads">{mode === "2p" ? [pad(0), pad(1)] : pad(0)}</div>
       <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{mode === "2p" ? t("Blau: A · D · W — Rot: Pfeiltasten (oder die Knöpfe)") : t("A · D · W oder Pfeiltasten (oder die Knöpfe)")}</p>
     </div>
+    </Imm>
   );
 }

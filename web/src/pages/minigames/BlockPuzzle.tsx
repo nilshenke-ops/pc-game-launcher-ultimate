@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { BP, BP_DIFFS, bpAnyFit, bpDeal, bpEmpty, bpFits, bpHint, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
 import { DiffIntro } from "./DiffIntro";
+import { Imm } from "./Imm";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 
@@ -63,6 +64,7 @@ export default function BlockPuzzle() {
   const bst = best[diff] ?? 0;
 
   return (
+    <Imm onBack={() => setStarted(false)} bg="#231a3a">
     <div className="stack bp">
       <div className="bp-top">
         <Stat label={t(BP_DIFFS.find((d) => d.id === diff)!.label)} value={score} accent />
@@ -95,5 +97,6 @@ export default function BlockPuzzle() {
       </div>
       <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Block antippen und aufs Feld tippen – oder ziehen.")}</p>
     </div>
+    </Imm>
   );
 }

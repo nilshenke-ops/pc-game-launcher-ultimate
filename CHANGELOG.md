@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.139.0 – 2026-12-16
+
+### Verbessert
+- Schrauben-Sortierer, Blockrätsel, Kopfball-Fußball und Tauziehen spielen jetzt im Vollbild mit Zurück-Pfeil, wie Wandsprung und Gravity Run.
+
 ## 3.138.0 – 2026-12-16
 
 ### Verbessert

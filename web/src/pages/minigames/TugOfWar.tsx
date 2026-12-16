@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { TW_DIFFS, twDrift, twRate, twTap, twWinner, type TwDiff } from "../../lib/tugofwar";
 import { DiffIntro } from "./DiffIntro";
+import { Imm } from "./Imm";
 import { Result, Seg, useStored } from "./shared";
 import { sfx } from "./fx";
 
@@ -46,6 +47,7 @@ export default function TugOfWar() {
       extra={<Seg<"cpu" | "2p"> value={mode} label={t("Modus")} onChange={setMode} options={[{ id: "cpu", label: t("Gegen Computer") }, { id: "2p", label: t("Zu zweit") }]} />} />
   );
   return (
+    <Imm onBack={() => setPhase("intro")} bg="#3b2a1a">
     <div className="stack tw">
       <div className="tw-rope" aria-hidden>
         <span className="tw-line l" /><span className="tw-line r" />
@@ -61,5 +63,6 @@ export default function TugOfWar() {
       {phase === "over" && <Result kind={mode === "2p" || winner === 0 ? "win" : "lose"} title={mode === "2p" ? (winner === 0 ? t("Blau gewinnt!") : t("Rot gewinnt!")) : winner === 0 ? t("Du gewinnst!") : t("Der Computer gewinnt")} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} silent />}
       <div style={{ textAlign: "center" }}><Button onClick={() => setPhase("intro")}>{t("Menü")}</Button></div>
     </div>
+    </Imm>
   );
 }
