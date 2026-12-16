@@ -1,29 +1,25 @@
 {
-  "version": "3.143.0",
+  "version": "3.144.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion.exe",
-  "size": 107082065,
-  "sha256": "352116cc86c5c44ff2ca870866ce87ed3941de0a77228ec55533ce7166c4aa28",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion.exe",
+  "size": 107307893,
+  "sha256": "d614fdb35008a9ae321a3441c56ec75bf8834c8c9d880e2da9f0eff0177b19a5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.143.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion-3.143.0-win-x64.zip",
-    "size": 101343261,
-    "sha256": "c3701cdbbb0918f507539c3cb78edcc1264d187a939fbb909bddd5c7416d1c95"
+    "fileName": "PCGameLauncherCompanion-3.144.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion-3.144.0-win-x64.zip",
+    "size": 101568720,
+    "sha256": "e4aee79be8834783b623ee40560324c6da6ee8e28c3a28e3a597430c301882b8"
   },
-  "notes": "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung. · Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung). · Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
+  "notes": "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run). · Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen.",
   "changes": {
-    "neu": [
-      "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung.",
-      "Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung)."
-    ],
+    "neu": [],
     "verbessert": [
-      "Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
-      "Gravity Run: Die Figur reagiert sofort. Die Schwerkraft dreht beim Tippen auch mitten im Fall um, und der Fall dauert nur noch ca. 0,12 s.",
-      "Gravity Run: Wird mit der Zeit deutlich schneller (nach einer Minute über doppelt so schnell) und schwerer – engere Abstände und neue Folgen aus abwechselnd oben und unten. Eine Tempo-Anzeige zeigt es an."
+      "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run).",
+      "Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen."
     ],
     "behoben": []
   },
-  "signature": "gws9R52/A/BATr3MumSdBsuzogINDadxfUVInW1/FWjrIuNmzfI4IUPqJkj3I+HsBgizJYf0o6gyckdwOWUdaA=="
+  "signature": "REnqO0jRy6Nnq7bnaMZm7yRqlkIQKfJmesvV8B1aCIWWXDVXT84EyvWFqR8wiyrV6llWtOShfQUKhpef/TkF6A=="
 }

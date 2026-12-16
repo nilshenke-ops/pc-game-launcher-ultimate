@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.144.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion.exe",
+    "size": 107307893,
+    "sha256": "d614fdb35008a9ae321a3441c56ec75bf8834c8c9d880e2da9f0eff0177b19a5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.144.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion-3.144.0-win-x64.zip",
+      "size": 101568720,
+      "sha256": "e4aee79be8834783b623ee40560324c6da6ee8e28c3a28e3a597430c301882b8"
+    },
+    "notes": "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run). · Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run).",
+        "Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen."
+      ],
+      "behoben": []
+    },
+    "signature": "REnqO0jRy6Nnq7bnaMZm7yRqlkIQKfJmesvV8B1aCIWWXDVXT84EyvWFqR8wiyrV6llWtOShfQUKhpef/TkF6A=="
+  },
+  {
     "version": "3.143.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1277,30 +1302,5 @@
       ]
     },
     "signature": "e3q2zsyPFTCD8xM8dFlaVf7rUnY2iAZl3D0eF7sj0xwgmuMnd/hs02COG4QakJDakAv+uy4+ERNzl2vQIiH5fw=="
-  },
-  {
-    "version": "3.102.3",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.102.3/PCGameLauncherCompanion.exe",
-    "size": 106437508,
-    "sha256": "788b771f0c667a523f2581cf4822783a165fbf7f093504b3aab6d80faa3264a1",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.102.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.102.3/PCGameLauncherCompanion-3.102.3-win-x64.zip",
-      "size": 100697993,
-      "sha256": "a08b85e1c323456f0eb5fd1e0205c4af253aac71e483da15896ce270866cc2b1"
-    },
-    "notes": "Schach-Analyse auf dem Tablet: rechte Spalte deutlich breiter (ca. 385 px) wie bei Chess.com, weniger Rand außen herum, damit das Brett trotzdem groß bleibt. · Die rechte Spalte lässt sich nicht mehr seitlich verschieben.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schach-Analyse auf dem Tablet: rechte Spalte deutlich breiter (ca. 385 px) wie bei Chess.com, weniger Rand außen herum, damit das Brett trotzdem groß bleibt.",
-        "Die rechte Spalte lässt sich nicht mehr seitlich verschieben."
-      ],
-      "behoben": []
-    },
-    "signature": "dXNo2AKWKxzZvh6K1qR/0sFaXFLeZJum5oNy8EH+ZYf/ZRhNHCOFjyaqAxBonhs0nU8ZzosOcYMAtDfZSNJrug=="
   }
 ]
