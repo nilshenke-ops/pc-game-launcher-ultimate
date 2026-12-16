@@ -239,9 +239,10 @@ function Gate() {
           <Route path="/flatterflug" element={<Minigames game="flutter" />} />
           <Route path="/blockraetsel" element={<Minigames game="blockpuzzle" />} />
           <Route path="/schrauben" element={<Minigames game="nutsbolts" />} />
-          <Route path="/gravity-run" element={<Minigames game="walljump" />} />
+          <Route path="/wandsprung" element={<Minigames game="walljump" />} />
           <Route path="/kopfball" element={<Minigames game="soccer" />} />
           <Route path="/tauziehen" element={<Minigames game="tugofwar" />} />
+          <Route path="/gravity-run" element={<Minigames game="gravityrun" />} />
           <Route path="/merkmuster" element={<Minigames game="simon" />} />
           <Route path="/lichter-aus" element={<Minigames game="lights" />} />
           <Route path="/schiebepuzzle" element={<Minigames game="slide" />} />

@@ -1,7 +1,7 @@
 // Wandsprung (3.134, rebuilt 3.136): 1–4 ninjas cling to the walls of a shaft that narrows and widens. Tap your corner button to jump.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Home, RotateCcw, X } from "lucide-react";
+import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
@@ -9,26 +9,19 @@ import { PlayerPick } from "./PlayerPick";
 import { Seg, buzz, portalRoot, useStored } from "./shared";
 import { confetti } from "./fx";
 import { sfx } from "./fx";
-import win0 from "./ninja/win_blue.png";
-import win1 from "./ninja/win_red.png";
-import win2 from "./ninja/win_green.png";
-import win3 from "./ninja/win_yellow.png";
-import lose0 from "./ninja/lose_blue.png";
-import lose1 from "./ninja/lose_red.png";
-import lose2 from "./ninja/lose_green.png";
-import lose3 from "./ninja/lose_yellow.png";
+import { EndCard, LOSE_IMG, WIN_IMG, endLook } from "./EndCard";
 import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } from "./cartoon";
 
-const IDX = WJ_DIFFS.map((d) => d.id), CORNER = ["tl", "br", "tr", "bl"], KEYS = ["a", "l", "z", "m"], WIN_PTS = 5, WIN_IMG = [win0, win1, win2, win3], LOSE_IMG = [lose0, lose1, lose2, lose3];
+const IDX = WJ_DIFFS.map((d) => d.id), CORNER = ["tl", "br", "tr", "bl"], KEYS = ["a", "l", "z", "m"], WIN_PTS = 5;
 type Phase = "intro" | "play" | "round" | "over";
-const NOTCH = 3; // the body centre sits this far off the wall so the feet touch it
-/** Pose of a runner: clinging with the feet on the wall and the head towards the shaft, in flight it turns over to the other wall. */
+const NOTCH = 1; // the body centre sits this far off the wall so it stands on it without sinking in
+/** Pose of a runner: always upright (feet down), face towards the direction it looks – the shaft when clinging, the target wall when jumping. */
 function pose(p: { side: 0 | 1; t: number }) {
-  const from = p.side, to = p.side === 0 ? 1 : 0, a = (w: 0 | 1) => (w === 0 ? Math.PI / 2 : -Math.PI / 2), d = (w: 0 | 1) => (w === 0 ? -1 : 1) as 1 | -1;
-  if (p.t < 0) return { dir: d(from), phi: a(from), off: from === 0 ? NOTCH : -NOTCH };
-  const e = p.t < 0.5 ? 2 * p.t * p.t : 1 - Math.pow(-2 * p.t + 2, 2) / 2, w = p.t < 0.5 ? from : to, k = Math.abs(1 - 2 * p.t);
-  return { dir: d(w), phi: a(from) + (a(to) - a(from)) * e, off: (w === 0 ? NOTCH : -NOTCH) * k * k };
+  const from = p.side, to = p.side === 0 ? 1 : 0, d = (w: 0 | 1) => (w === 0 ? 1 : -1) as 1 | -1;
+  if (p.t < 0) return { dir: d(from), phi: 0, off: from === 0 ? NOTCH : -NOTCH };
+  const dir = d(to), k = Math.abs(1 - 2 * p.t);
+  return { dir, phi: Math.sin(p.t * Math.PI) * 0.3, off: (p.t < 0.5 ? (from === 0 ? NOTCH : -NOTCH) : (to === 0 ? NOTCH : -NOTCH)) * k * k };
 }
 export default function WallJump() {
   const [diff, setDiff] = useStored<WjDiff>("pgl.mg.wj.diff", "normal");
@@ -51,7 +44,7 @@ export default function WallJump() {
     if (phase === "intro") return;
     let raf = 0, last = performance.now(), acc = 0;
     const STEP = 1 / 120;
-    const endMatch = (w: number | null) => { setWinner(w); setP("over"); sfx(w === null ? "lose" : "win"); if (w !== null) confetti(); };
+    const endMatch = (w: number | null) => { setWinner(w); setP("over"); sfx(w === null || w >= humans ? "lose" : "win"); if (w !== null && w < humans) confetti(); };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -110,15 +103,15 @@ export default function WallJump() {
   });
 
   if (phase === "intro") return (
-    <DiffIntro title="Gravity Run" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät, auf Wunsch mit CPU-Gegnern. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt." labels={WJ_DIFFS.map((d) => d.label)}
+    <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät, auf Wunsch mit CPU-Gegnern. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt." labels={WJ_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<>
         <PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
         <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
       </>} />
   );
-  const sc = scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0, w = winner ?? 0;
-  const endImg = multi ? (winner !== null ? WIN_IMG[w] : LOSE_IMG[0]) : record ? WIN_IMG[0] : LOSE_IMG[0];
+  const sc = scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0;
+  const look = endLook(winner, humans, NINJA_NAMES, NINJA);
   return createPortal(
     <div className="imm">
       <div className="cv-wrap imm-wrap" ref={wrap}>
@@ -134,19 +127,11 @@ export default function WallJump() {
           {multi && phase !== "over" && <div className="wj-rd">{t("Runde {n}", { n: round })} · {t("Erster bei {n} Punkten", { n: WIN_PTS })}</div>}
           {phase === "round" && <div className="wj-banner" role="status"><b>{banner}</b></div>}
           {phase === "over" && (
-            <div className="wj-end" role="status" style={{ "--ec": multi ? (winner !== null ? NINJA[w] : "#94a3b8") : record ? "#facc15" : "#fb7185" } as React.CSSProperties}>
-              <div className="wj-card">
-                <img className="wj-fig" src={endImg} alt="" draggable={false} />
-                <h3>{multi ? (winner !== null ? t("{n} gewinnt!", { n: t(NINJA_NAMES[w]) }) : t("Unentschieden")) : record ? t("Neuer Rekord!") : t("Erwischt!")}</h3>
-                {multi
-                  ? <div className="wj-tab">{scores.map((v, i) => <span key={i} className={i === winner ? "top" : ""}><i style={{ background: NINJA[i] }} />{v}</span>)}</div>
-                  : <p>{t("{n} m weit", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} m", { n: bst })}</small>}</p>}
-                <div className="wj-act">
-                  <button type="button" className="wj-go" onClick={start}><RotateCcw size={18} />{t("Nochmal")}</button>
-                  <button type="button" className="wj-home" onClick={() => setP("intro")}><Home size={18} />{t("Menü")}</button>
-                </div>
-              </div>
-            </div>
+            <EndCard img={multi ? look.img : record ? WIN_IMG[0] : LOSE_IMG[0]} color={multi ? look.color : record ? "#facc15" : "#fb7185"}
+              title={multi ? (look.key === "draw" ? t("Unentschieden") : look.key === "cpu" ? t("CPU {n} gewinnt", { n: t(look.name) }) : t("{n} gewinnt!", { n: t(look.name) })) : record ? t("Neuer Rekord!") : t("Erwischt!")}
+              rows={multi ? scores.map((v, i) => ({ color: NINJA[i], value: v, cpu: i >= humans })) : undefined} top={winner}
+              text={multi ? (look.key === "cpu" ? t("Diesmal hat der Computer gewonnen") : undefined) : <>{t("{n} m weit", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} m", { n: bst })}</small>}</>}
+              onAgain={start} onMenu={() => setP("intro")} />
           )}
         </div>
       </div>

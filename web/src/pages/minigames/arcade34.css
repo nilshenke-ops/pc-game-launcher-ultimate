@@ -192,3 +192,8 @@
 .di-wrap .app-seg { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
 .di-wrap .app-seg button { background: transparent; color: #d9d2ff; box-shadow: none; }
 .di-wrap .app-seg button[aria-pressed="true"] { background: var(--tone); color: #14102a; font-weight: 900; }
+.wj-tab em { font-style: normal; font-size: .6rem; letter-spacing: .1em; opacity: .8; }
+.gr-lane.out { opacity: .35; }
+.gr-tempo { position: absolute; left: 50%; bottom: 10px; top: auto; transform: translateX(-50%); margin: 0; pointer-events: none; }
+.gr-pill { z-index: 1; }
+.gr-pill.br { right: -4px; }

@@ -1,0 +1,115 @@
+// Gravity Run (3.144): 1–4 runners share ONE course. Tap = reverse gravity (also mid-air). Blocks are solid (you can land on them or get stuck behind them),
+// spikes and holes in the floor/ceiling kill, and so does being pushed out of the picture: the camera follows the front-most runner. Pure logic.
+type Rng = () => number;
+export type GrDiff = "easy" | "normal" | "hard" | "extra";
+export const GR_DIFFS: { id: GrDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
+/** w,h = visible world; rx = where the front runner sits on screen; floor/ceil = surface lines; r = runner half-size; g/kick/vmax = gravity physics. */
+export const GR = { w: 160, h: 90, rx: 52, floor: 84, ceil: 6, r: 5.5, g: 4200, kick: 120, vmax: 520, cool: 0.05, buf: 0.14, fall: 0.15 };
+const D = { easy: { speed: 52, opp: 0.5 }, normal: { speed: 64, opp: 0.45 }, hard: { speed: 78, opp: 0.42 }, extra: { speed: 94, opp: 0.4 } } as const;
+export type GrKind = "block" | "spike" | "hole";
+/** side 0 = floor, 1 = ceiling. x is a world coordinate. h = height of blocks/spikes. */
+export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrKind }
+export interface GrP { x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
+export interface Gr { diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
+export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(1.4, time * 0.022));
+export const grHeat = (s: Gr) => Math.min(1, s.time / 60);
+const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
+export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Gr {
+  return {
+    diff, time: 0, cam: 0, obs: [], nextX: GR.w + 50, rng,
+    players: Array.from({ length: players }, (_, i) => ({ x: GR.rx - i * 13, y: FLOOR_Y, vy: 0, g: 1 as 1 | -1, grounded: true, stuck: false, buf: 0, cool: 0, alive: true, score: 0, land: 0, why: "" as const })),
+  };
+}
+const doFlip = (p: GrP) => { p.g = p.g === 1 ? -1 : 1; p.grounded = false; p.vy = p.g * GR.kick; p.cool = GR.cool; };
+/** Tap: reverses gravity at once – standing or in mid-air (then the fall is damped). Returns true when it flipped. */
+export function grFlip(s: Gr, i: number) {
+  const p = s.players[i]; if (!p?.alive) return false;
+  if (p.grounded) { doFlip(p); return true; }
+  if (p.cool > 0) { p.buf = GR.buf; return false; }
+  p.g = p.g === 1 ? -1 : 1; p.vy *= 0.25; p.cool = GR.cool; return true;
+}
+export const grY = (p: GrP) => p.y;
+/** 0 = on the floor, 1 = on the ceiling – drives the sprite rotation. */
+export const grFrac = (p: GrP) => Math.min(1, Math.max(0, (FLOOR_Y - p.y) / (FLOOR_Y - CEIL_Y)));
+/** Vertical extent of a block/spike in world coordinates (spikes only count 72 % of their height). */
+export function grRect(b: GrObs): { y0: number; y1: number } {
+  const hh = b.kind === "spike" ? b.h * 0.72 : b.h;
+  return b.side === 0 ? { y0: GR.floor - hh, y1: GR.floor } : { y0: GR.ceil, y1: GR.ceil + hh };
+}
+const overHole = (s: Gr, side: 0 | 1, x: number) => s.obs.some((o) => o.kind === "hole" && o.side === side && x > o.x + 1 && x < o.x + o.w - 1);
+export const grLeader = (s: Gr) => s.players.reduce((m, p) => (p.alive ? Math.max(m, p.x) : m), -Infinity);
+export function grStep(s: Gr, dt: number): { died: number[]; landed: number[] } {
+  const died: number[] = [], landed: number[] = [], v = grSpeed(s.diff, s.time), r = GR.r, opp = D[s.diff].opp;
+  s.time += dt;
+  const lead = grLeader(s);
+  s.cam = Math.max(s.cam + v * 0.6 * dt, (Number.isFinite(lead) ? lead : s.cam + GR.rx) - GR.rx);
+  while (s.nextX < s.cam + GR.w + 60) s.nextX = spawn(s, v, opp);
+  s.obs = s.obs.filter((o) => o.x + o.w > s.cam - 30);
+  const blocks = s.obs.filter((o) => o.kind === "block");
+  s.players.forEach((p, i) => {
+    if (!p.alive) return;
+    p.land = Math.max(0, p.land - dt); p.cool = Math.max(0, p.cool - dt); p.buf = Math.max(0, p.buf - dt);
+    // run: solid blocks stop you at their left face
+    let nx = p.x + v * dt; p.stuck = false;
+    for (const b of blocks) { const q = grRect(b); if (p.y + r > q.y0 + 0.6 && p.y - r < q.y1 - 0.6 && p.x + r <= b.x + 0.01 && nx + r > b.x) { nx = b.x - r; p.stuck = true; } }
+    p.x = nx;
+    // gravity, then land on surfaces / block tops
+    const was = p.grounded; p.grounded = false;
+    p.vy = Math.max(-GR.vmax, Math.min(GR.vmax, p.vy + p.g * GR.g * dt));
+    let ny = p.y + p.vy * dt;
+    for (const b of blocks) {
+      if (p.x + r * 0.8 <= b.x || p.x - r * 0.8 >= b.x + b.w) continue;
+      const q = grRect(b);
+      if (p.vy > 0 && p.y + r <= q.y0 + 1 && ny + r >= q.y0) { ny = q.y0 - r; if (p.g === 1) p.grounded = true; p.vy = 0; }
+      else if (p.vy < 0 && p.y - r >= q.y1 - 1 && ny - r <= q.y1) { ny = q.y1 + r; if (p.g === -1) p.grounded = true; p.vy = 0; }
+    }
+    if (p.vy > 0 && ny >= FLOOR_Y && p.y <= FLOOR_Y + 0.5 && !overHole(s, 0, p.x)) { ny = FLOOR_Y; if (p.g === 1) p.grounded = true; p.vy = 0; }
+    if (p.vy < 0 && ny <= CEIL_Y && p.y >= CEIL_Y - 0.5 && !overHole(s, 1, p.x)) { ny = CEIL_Y; if (p.g === -1) p.grounded = true; p.vy = 0; }
+    p.y = ny;
+    if (p.grounded && !was) { p.land = 0.12; landed.push(i); if (p.buf > 0) { p.buf = 0; doFlip(p); } }
+    // hazards: spikes, falling through a hole, being left behind
+    const kill = (why: GrP["why"]) => { p.alive = false; p.why = why; p.score = Math.floor(p.x / 10); died.push(i); };
+    const rr = r - 1.3;
+    if (s.obs.some((o) => { if (o.kind !== "spike") return false; const q = grRect(o); return p.x + rr > o.x + 1.5 && p.x - rr < o.x + o.w - 1.5 && p.y + rr > q.y0 && p.y - rr < q.y1; })) kill("spike");
+    else if (p.y > GR.h + r || p.y < -r) kill("hole");
+    else if (p.x < s.cam - 2) kill("edge");
+  });
+  return { died, landed };
+}
+function spawn(s: Gr, v: number, opp: number): number {
+  const heat = grHeat(s); opp *= 1 - 0.14 * heat;
+  const rng = s.rng, x = s.nextX, side: 0 | 1 = rng() < 0.5 ? 0 : 1, r = rng(), ri = (a: number, b: number) => a + Math.floor(rng() * (b - a + 1));
+  let end = x;
+  const add = (dx: number, w: number, h: number, kind: GrKind, sd: 0 | 1 = side) => { s.obs.push({ x: x + dx, side: sd, w, h, kind }); end = Math.max(end, x + dx + w); };
+  const holeW = () => Math.round(v * 0.32) + ri(4, 14), pick = (): GrKind => { const q = rng(); return q < 0.4 ? "block" : q < 0.7 ? "spike" : "hole"; };
+  const one = (dx: number, sd: 0 | 1, kind: GrKind) => kind === "block" ? add(dx, ri(14, 24), ri(18, 38), "block", sd) : kind === "spike" ? add(dx, ri(14, 32), 12, "spike", sd) : add(dx, holeW(), 0, "hole", sd);
+  const gap = 18 + opp * v;
+  const longSpike = () => add(0, ri(34, 58), 12, "spike");
+  if (r < 0.14 - 0.04 * heat) add(0, ri(14, 24), ri(18, 38), "block");
+  else if (r < 0.24 - 0.05 * heat) add(0, ri(32, 52), ri(14, 26), "block"); // long platform you can run along
+  else if (r < 0.34 - 0.06 * heat) add(0, ri(14, 32), 12, "spike");
+  else if (r < 0.43 - 0.06 * heat) add(0, holeW(), 0, "hole");
+  else if (r < 0.5 - 0.05 * heat) longSpike(); // spike carpet: flip over it
+  else if (r < 0.58 - 0.05 * heat) { const hw = holeW(); add(0, hw, 0, "hole"); add(hw, ri(10, 16), 0, "block"); add(hw + 12, hw, 0, "hole"); } // two pits with a narrow stone between
+  else if (r < 0.66 - 0.04 * heat) { add(0, 10, 14, "block"); add(10, 10, 24, "block"); add(20, 10, 34, "block"); } // stairs up
+  else if (r < 0.72 - 0.03 * heat) { add(0, 10, 34, "block"); add(10, 10, 24, "block"); add(20, 10, 14, "block"); } // stairs down
+  else if (r < 0.79) { add(0, ri(46, 64), 22, "block", side === 0 ? 1 : 0); add(ri(46, 64) + 34, ri(18, 28), 12, "spike", side); } // tunnel on the other side, then spikes
+  else if (r < 0.86) { let cx = 0; for (let k = 0; k < 3; k++) { add(cx, 12, ri(20, 34), "block", ((side + k) % 2) as 0 | 1); cx += 12 + 34; } } // zig-zag pillars
+  else if (heat > 0.25 && rng() < 0.5) { // gauntlet: three different obstacles alternating floor / ceiling
+    let cx = x; for (let k = 0; k < 3; k++) { const sd = ((side + k) % 2) as 0 | 1, k2 = pick(); const b = s.obs.length; one(cx - x, sd, k2); end = Math.max(...s.obs.slice(b).map((o) => o.x + o.w)); cx = end + gap; }
+  } else { // stagger: one obstacle, then the other side after the swap gap
+    one(0, side, pick()); const e = end; one(e - x + gap, side === 0 ? 1 : 0, pick());
+  }
+  return end + Math.max(opp * v + 12, 26);
+}
+export const grOver = (s: Gr) => s.players.every((p) => !p.alive);
+export const grScore = (s: Gr) => Math.max(0, Math.floor(grLeader(s) / 10), ...s.players.map((p) => p.score));
+/** CPU runner (tests, demos): flips when something on its side comes near and the other side is free. */
+export function grBot(s: Gr, i: number, rng: Rng = Math.random) {
+  const p = s.players[i]; if (!p?.alive) return;
+  const v = grSpeed(s.diff, s.time), r = GR.r, lead = (GR.fall * 0.5 + 0.12 + (s.diff === "easy" ? rng() * 0.04 : 0)) * v + r;
+  const here: 0 | 1 = p.g === 1 ? 0 : 1, there: 0 | 1 = here === 0 ? 1 : 0;
+  const hit = (side: number, from: number, to: number) => s.obs.some((o) => o.side === side && o.x < p.x + to && o.x + o.w > p.x + from);
+  const threat = hit(here, -r, lead + 3) && s.obs.some((o) => o.side === here && o.x < p.x + lead + 3 && o.x + o.w > p.x - r * 0.5);
+  if ((threat || p.stuck) && !hit(there, -r, lead + GR.fall * v + 14) && (p.grounded || p.cool <= 0)) grFlip(s, i);
+}
