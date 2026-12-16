@@ -12,6 +12,12 @@ import { EndCard, LOSE_IMG, WIN_IMG, endLook } from "./EndCard";
 import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES, ninja } from "./cartoon";
 import heroUrl from "./ninja/hero.jpg";
+import spikeUrl from "./ninja/spike.png";
+import blockUrl from "./ninja/block.png";
+
+/** Blender-rendered obstacle tiles; null until loaded (the flat drawing is the fallback). */
+const tiles: Record<string, HTMLImageElement> = {};
+const tile = (k: "spike" | "block") => { let im = tiles[k]; if (!im) { im = new Image(); im.src = k === "spike" ? spikeUrl : blockUrl; tiles[k] = im; } return im.complete && im.naturalWidth ? im : null; };
 
 const IDX = GR_DIFFS.map((d) => d.id), KEYS = ["a", "l", "z", "m"], WIN_PTS = 5, REACT = { easy: 0.05, normal: 0.1, hard: 0.25, extra: 0.5 } as const;
 type Phase = "intro" | "play" | "round" | "over";
@@ -84,13 +90,19 @@ export default function GravityRun() {
         ctx.save(); if (b.side === 1) { ctx.translate(0, GR.h); ctx.scale(1, -1); } // draw as if standing on the floor
         ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.lineJoin = "round";
         if (b.kind === "spike") {
-          const k = Math.max(2, Math.round(b.w / 7)), sw = b.w / k; ctx.fillStyle = "#e5e7f0";
-          for (let i = 0; i < k; i++) { ctx.beginPath(); ctx.moveTo(bx + i * sw, GR.floor); ctx.lineTo(bx + (i + 0.5) * sw, GR.floor - b.h); ctx.lineTo(bx + (i + 1) * sw, GR.floor); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          const k = Math.max(2, Math.round(b.w / 7)), sw = b.w / k, im = tile("spike"); ctx.fillStyle = "#e5e7f0";
+          for (let i = 0; i < k; i++) {
+            if (im) ctx.drawImage(im, 52, 18, 150, 222, bx + i * sw - sw * 0.12, GR.floor - b.h - 0.6, sw * 1.24, b.h + 0.8);
+            else { ctx.beginPath(); ctx.moveTo(bx + i * sw, GR.floor); ctx.lineTo(bx + (i + 0.5) * sw, GR.floor - b.h); ctx.lineTo(bx + (i + 1) * sw, GR.floor); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          }
         } else {
-          const y = GR.floor - b.h, gg = ctx.createLinearGradient(0, y, 0, GR.floor); gg.addColorStop(0, "#b4606e"); gg.addColorStop(1, "#7a3f4c");
-          ctx.fillStyle = gg; ctx.fillRect(bx, y, b.w, b.h); ctx.strokeRect(bx, y, b.w, b.h);
-          ctx.fillStyle = "#e29aa6"; ctx.fillRect(bx + 1, y + 1, b.w - 2, 2.4);
-          ctx.strokeStyle = "rgba(11,11,18,.3)"; ctx.lineWidth = 0.8; for (let yy = y + 10; yy < GR.floor - 2; yy += 10) { ctx.beginPath(); ctx.moveTo(bx + 1, yy); ctx.lineTo(bx + b.w - 1, yy); ctx.stroke(); }
+          const y = GR.floor - b.h, im = tile("block");
+          if (im) { ctx.save(); ctx.beginPath(); ctx.rect(bx, y, b.w, b.h); ctx.clip(); const u = Math.min(b.w, 18); for (let yy = GR.floor - u; yy > y - u; yy -= u) for (let xx = bx; xx < bx + b.w; xx += u) ctx.drawImage(im, 8, 8, 240, 240, xx, yy, u, u); ctx.restore(); ctx.strokeRect(bx, y, b.w, b.h); }
+          else {
+            const gg = ctx.createLinearGradient(0, y, 0, GR.floor); gg.addColorStop(0, "#b4606e"); gg.addColorStop(1, "#7a3f4c");
+            ctx.fillStyle = gg; ctx.fillRect(bx, y, b.w, b.h); ctx.strokeRect(bx, y, b.w, b.h);
+            ctx.fillStyle = "#e29aa6"; ctx.fillRect(bx + 1, y + 1, b.w - 2, 2.4);
+          }
         }
         ctx.restore();
       }
