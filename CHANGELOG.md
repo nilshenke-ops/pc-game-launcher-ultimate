@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.141.0 – 2026-12-16
+
+### Verbessert
+- Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung.
+- Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair.
+
 ## 3.140.0 – 2026-12-16
 
 ### Neu
