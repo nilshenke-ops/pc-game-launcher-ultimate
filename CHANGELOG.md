@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.142.0 – 2026-12-16
+
+### Verbessert
+- Wandsprung: Der Ninja springt jetzt im Bogen statt gerade zu gleiten; ein Tippen kurz vor der Landung wird gemerkt und löst sofort den nächsten Sprung aus.
+- Kopfball-Fußball: Die Spieler beschleunigen und bremsen weich (in der Luft mit weniger Halt), schieben sich gegenseitig weg, und der Ball hat Luftwiderstand und Rollreibung.
+
 ## 3.141.0 – 2026-12-16
 
 ### Verbessert
