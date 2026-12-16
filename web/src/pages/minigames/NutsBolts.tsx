@@ -1,6 +1,6 @@
 // Schrauben-Sortierer (3.134): tap a bolt to lift its top nut, tap another bolt to put it down – only onto the same colour or an empty bolt.
 import { useRef, useState } from "react";
-import { Camera, Cloud, Club, Crown, Diamond, Droplet, Heart, Lightbulb, Moon, Music, Plus, RotateCcw, Star, Sun, Undo2, Zap, type LucideIcon } from "lucide-react";
+import { Lightbulb, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { NB_CAP, NB_DIFFS, nbBoltDone, nbCanMove, nbDone, nbGenerate, nbHint, nbMove, nbStuck, type NbBolts, type NbDiff } from "../../lib/nutsbolts";
@@ -9,10 +9,21 @@ import { Imm } from "./Imm";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { confetti, sfx } from "./fx";
 
-const NUTS: { c: string; Icon: LucideIcon }[] = [
-  { c: "#fb923c", Icon: Moon }, { c: "#22c55e", Icon: Club }, { c: "#f43f5e", Icon: Heart }, { c: "#38bdf8", Icon: Droplet }, { c: "#fbbf24", Icon: Sun }, { c: "#a78bfa", Icon: Crown },
-  { c: "#14b8a6", Icon: Camera }, { c: "#ec4899", Icon: Star }, { c: "#6366f1", Icon: Diamond }, { c: "#94a3b8", Icon: Cloud }, { c: "#eab308", Icon: Zap }, { c: "#84cc16", Icon: Music },
-];
+const nutImgs = import.meta.glob("./ninja/nut*.png", { eager: true, import: "default" }) as Record<string, string>;
+const NUT = Array.from({ length: 12 }, (_, i) => nutImgs[`./ninja/nut${i}.png`]);
+const COLORS = ["#fb923c", "#22c55e", "#f43f5e", "#38bdf8", "#fbbf24", "#a78bfa", "#14b8a6", "#ec4899", "#6366f1", "#94a3b8", "#eab308", "#84cc16"];
+type Mood = "idle" | "worry" | "happy" | "oops";
+/** The little face on every nut: it blinks, worries when lifted, cheers when its bolt is complete and gets dizzy after a wrong move. */
+function Face({ mood, d }: { mood: Mood; d: number }) {
+  return (
+    <svg className={`nb-face ${mood}`} viewBox="0 0 40 24" aria-hidden style={{ "--d": `${d}s` } as React.CSSProperties}>
+      {mood === "happy" ? <><path className="nb-line" d="M9 10 Q12 5 15 10 M25 10 Q28 5 31 10" /><path className="nb-line" d="M13 16 Q20 24 27 16" /></>
+        : mood === "oops" ? <><path className="nb-line" d="M9 6 l6 6 M15 6 l-6 6 M25 6 l6 6 M31 6 l-6 6" /><path className="nb-line" d="M14 20 q3 -4 6 0 q3 4 6 0" /></>
+        : mood === "worry" ? <><g className="nb-eye"><ellipse cx="12" cy="10" rx="3.6" ry="4.6" fill="#fff" /><circle cx="12.6" cy="11" r="2.1" fill="#111" /><ellipse cx="28" cy="10" rx="3.6" ry="4.6" fill="#fff" /><circle cx="28.6" cy="11" r="2.1" fill="#111" /></g><ellipse cx="20" cy="19" rx="2.6" ry="3" fill="#111" /></>
+        : <><g className="nb-eye"><ellipse cx="12" cy="10" rx="2.6" ry="3.6" fill="#111" /><ellipse cx="28" cy="10" rx="2.6" ry="3.6" fill="#111" /><circle cx="11.2" cy="8.8" r="1" fill="#fff" /><circle cx="27.2" cy="8.8" r="1" fill="#fff" /></g><path className="nb-line" d="M15 17 Q20 21 25 17" /></>}
+    </svg>
+  );
+}
 const IDX = NB_DIFFS.map((d) => d.id);
 
 export default function NutsBolts() {
@@ -22,8 +33,9 @@ export default function NutsBolts() {
   const [level, setLevel] = useState(1);
   const [bolts, setBolts] = useState<NbBolts>([]);
   const initial = useRef<NbBolts>([]), hist = useRef<NbBolts[]>([]);
-  const [sel, setSel] = useState<number | null>(null), [hint, setHint] = useState<[number, number] | null>(null), [extra, setExtra] = useState(0), [moves, setMoves] = useState(0);
+  const [anim, setAnim] = useState<{ i: number; kind: "drop" | "done" | "wrong" } | null>(null), [sel, setSel] = useState<number | null>(null), [hint, setHint] = useState<[number, number] | null>(null), [extra, setExtra] = useState(0), [moves, setMoves] = useState(0);
 
+  const play = (i: number, kind: "drop" | "done" | "wrong", ms = 800) => { setAnim({ i, kind }); setTimeout(() => setAnim((a) => (a && a.i === i && a.kind === kind ? null : a)), ms); };
   function load(lv: number) { const b = nbGenerate(diff, lv); initial.current = b; hist.current = []; setBolts(b); setLevel(lv); setSel(null); setHint(null); setExtra(0); setMoves(0); setStarted(true); }
   function restart() { hist.current = []; setBolts(initial.current.map((x) => x.slice())); setSel(null); setHint(null); setExtra(0); setMoves(0); }
   function tapBolt(i: number) {
@@ -34,9 +46,9 @@ export default function NutsBolts() {
     if (nbCanMove(bolts, sel, i)) {
       hist.current.push(bolts);
       const nb = nbMove(bolts, sel, i); setBolts(nb); setSel(null); setMoves((m) => m + 1);
-      if (nbBoltDone(nb[i])) { sfx("merge"); buzz(30); } else sfx("place");
+      if (nbBoltDone(nb[i])) { sfx("merge"); buzz(30); play(i, "done", 1400); } else { sfx("place"); play(i, "drop", 500); }
       if (nbDone(nb)) { sfx("win"); confetti(); setBestLevel((b) => ({ ...b, [diff]: Math.max(b[diff] ?? 0, level) })); }
-    } else { sfx("wrong"); if (bolts[i].length && !nbBoltDone(bolts[i])) setSel(i); else setSel(null); }
+    } else { sfx("wrong"); play(sel, "wrong", 600); play(i, "wrong", 600); if (bolts[i].length && !nbBoltDone(bolts[i])) setSel(i); else setSel(null); }
   }
   function undo() { const h = hist.current.pop(); if (!h) return; setBolts(h); setSel(null); setHint(null); setMoves((m) => Math.max(0, m - 1)); sfx("tap"); }
   function addBolt() { if (extra >= 2 || nbDone(bolts)) return; hist.current.push(bolts); setBolts([...bolts, []]); setExtra(extra + 1); sfx("drop"); }
@@ -45,7 +57,7 @@ export default function NutsBolts() {
   if (!started) return (
     <DiffIntro title="Schrauben-Sortierer" text="Bewege die Muttern zwischen den Schrauben, bis auf jeder Schraube nur noch Muttern einer Farbe sind. Du darfst eine Mutter nur auf eine Mutter derselben Farbe oder auf eine leere Schraube legen." labels={NB_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={() => load(1)}
-      art={<div className="nb-art">{[0, 1, 2].map((k) => <div key={k}>{[0, 1, 2].map((j) => <span key={j} style={{ background: NUTS[(k * 3 + j * 2) % 12].c }} />)}</div>)}</div>} />
+      art={<div className="nb-art">{[0, 1, 2].map((k) => <div key={k}>{[0, 1, 2].map((j) => <img key={j} src={NUT[(k * 3 + j * 2) % 12]} alt="" draggable={false} />)}</div>)}</div>} />
   );
   const done = nbDone(bolts), stuck = !done && nbStuck(bolts) && extra >= 2;
   const cols = bolts.length > 6 ? 5 : Math.min(bolts.length, 4);
@@ -59,11 +71,15 @@ export default function NutsBolts() {
       </div>
       <div className="nb-field" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {bolts.map((b, i) => (
-          <button key={i} type="button" className={`nb-bolt ${sel === i ? "sel" : ""} ${hint && (hint[0] === i || hint[1] === i) ? (hint[0] === i ? "hint-from" : "hint-to") : ""} ${nbBoltDone(b) ? "done" : ""}`} onClick={() => tapBolt(i)} aria-label={t("Schraube {n}", { n: i + 1 })}>
+          <button key={i} type="button" className={`nb-bolt ${sel === i ? "sel" : ""} ${hint && (hint[0] === i || hint[1] === i) ? (hint[0] === i ? "hint-from" : "hint-to") : ""} ${nbBoltDone(b) ? "done" : ""} ${anim?.i === i ? `a-${anim.kind}` : ""}`} onClick={() => tapBolt(i)} aria-label={t("Schraube {n}", { n: i + 1 })}>
             <span className="nb-rod" />
             <span className="nb-stack" style={{ "--cap": NB_CAP } as React.CSSProperties}>
-              {b.map((v, k) => { const { c, Icon } = NUTS[v % 12]; return <span key={k} className={`nb-nut ${sel === i && k === b.length - 1 ? "lift" : ""}`} style={{ "--nc": c } as React.CSSProperties}><Icon size={20} strokeWidth={2.8} /></span>; })}
+              {b.map((v, k) => {
+                const top = k === b.length - 1, mood: Mood = nbBoltDone(b) ? "happy" : anim?.i === i && anim.kind === "wrong" ? "oops" : sel === i && top ? "worry" : "idle";
+                return <span key={k} className={`nb-nut ${sel === i && top ? "lift" : ""} ${anim?.i === i && anim.kind === "drop" && top ? "drop" : ""}`} style={{ "--k": k } as React.CSSProperties}><img src={NUT[v % 12]} alt="" draggable={false} /><Face mood={mood} d={(k * 0.7 + i * 0.37) % 3.4} /></span>;
+              })}
             </span>
+            {nbBoltDone(b) && <span className="nb-stars" aria-hidden>{[0, 1, 2, 3, 4].map((k) => <i key={k} style={{ "--a": `${k * 72}deg`, background: COLORS[b[0] % 12] } as React.CSSProperties} />)}</span>}
           </button>
         ))}
       </div>

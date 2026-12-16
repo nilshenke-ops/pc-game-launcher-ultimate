@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.149.0 – 2026-12-16
+
+### Neu
+- Schrauben-Sortierer: Muttern und Schraubenstange komplett neu mit Blender gebaut – zwölf glänzende Sechskant-Muttern in eigenen Farben und eine Gewindestange mit Sockel.
+- Die Muttern haben jetzt Gesichter und Emotes: neutral, besorgt wenn sie angehoben sind, fröhlich wenn eine Stange komplett ist, und „oops" bei einem falschen Zug.
+- Wandsprung und Gravity Run: Staubwölkchen beim Sprung und ein Puff-Effekt, wenn jemand ausscheidet.
+
+### Verbessert
+- Schrauben-Sortierer: neue Animationen – Anheben mit Wippen, Einrasten mit Quetscheffekt, Wackeln bei falschem Zug, Hüpfen und Sternchen bei fertiger Stange, Blinzeln.
+
 ## 3.148.1 – 2026-12-16
 
 ### Behoben
