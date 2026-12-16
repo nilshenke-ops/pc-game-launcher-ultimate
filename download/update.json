@@ -1,24 +1,24 @@
 {
-  "version": "3.148.0",
+  "version": "3.148.1",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion.exe",
-  "size": 108405247,
-  "sha256": "660662ad00209e30ad0b955928fe765d2dad372c4f7b400b9cec3ad1a80b69d9",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion.exe",
+  "size": 108404322,
+  "sha256": "afdfb77a8eb902d96910ea9b08f5db864eb8963768954c9a75db2c90bd88344e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.148.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion-3.148.0-win-x64.zip",
-    "size": 102666702,
-    "sha256": "c4eb19cdde81f15dd29163104a6bcd3a8d45d2f7863a8a5a6573402a40d36e29"
+    "fileName": "PCGameLauncherCompanion-3.148.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion-3.148.1-win-x64.zip",
+    "size": 102665538,
+    "sha256": "73943326441113e83b98d37d5abcdfef6d64cb3a9539f78b9d6360f9ca20c13b"
   },
-  "notes": "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten.",
+  "notes": "",
   "changes": {
-    "neu": [
-      "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten."
-    ],
+    "neu": [],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Wandsprung: Die Füße der Ninjas stehen jetzt auf beiden Wänden an der Wand, der Kopf zeigt zur Schachtmitte und das Gesicht nach oben. Die Drehung war auf einer Seite falsch herum. Im Sprung drehen sie sich aufrecht zur Zielwand und landen mit den Füßen voran."
+    ]
   },
-  "signature": "6UreuFKzP9HCxfpxPKSSYDOuNRWuTHEVhPsZxVoBlekyrNi05YL0w0Y2p+bDgU1uxoZHJPdZs8INLtKslBqFtQ=="
+  "signature": "v9sByXA+olTOoRnRjdtq06GHhSfnNX4w1niPl7qBvfxXfSX0EFa20XK4BgLlla3STVSEUn61FC2TNaTwWXo0Cw=="
 }

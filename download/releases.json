@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.148.1",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion.exe",
+    "size": 108404322,
+    "sha256": "afdfb77a8eb902d96910ea9b08f5db864eb8963768954c9a75db2c90bd88344e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.148.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion-3.148.1-win-x64.zip",
+      "size": 102665538,
+      "sha256": "73943326441113e83b98d37d5abcdfef6d64cb3a9539f78b9d6360f9ca20c13b"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Wandsprung: Die Füße der Ninjas stehen jetzt auf beiden Wänden an der Wand, der Kopf zeigt zur Schachtmitte und das Gesicht nach oben. Die Drehung war auf einer Seite falsch herum. Im Sprung drehen sie sich aufrecht zur Zielwand und landen mit den Füßen voran."
+      ]
+    },
+    "signature": "v9sByXA+olTOoRnRjdtq06GHhSfnNX4w1niPl7qBvfxXfSX0EFa20XK4BgLlla3STVSEUn61FC2TNaTwWXo0Cw=="
+  },
+  {
     "version": "3.148.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1275,32 +1299,5 @@
       "behoben": []
     },
     "signature": "le6SZ2FNkADx7qda0d2uMtxQLaqjELilQUlYNWWmAAnl4ANopND4Ie+3Vb1qRGNKBoHAWdn2wUGH2M1whOhTFQ=="
-  },
-  {
-    "version": "3.103.2",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion.exe",
-    "size": 106444571,
-    "sha256": "d6c45a0f35cbe2bb562b218c8557b4ed7ff9a6d493ba520156fc1ffbab65cf1b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.103.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.2/PCGameLauncherCompanion-3.103.2-win-x64.zip",
-      "size": 100705657,
-      "sha256": "ea4347259dc20665b9515ab57ccc466d1c29903b5b2ed36087dc38f68e4a2d81"
-    },
-    "notes": "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schach: Die Eröffnung wird jetzt fast immer erkannt – auch bei Zugumstellungen und seltenen ersten Zügen (z. B. 1.Nc3, 1.e3, 1.b4) sowie vielen weiteren Systemen (Katalanisch, Benoni, Colle, Smith-Morra …)."
-      ],
-      "behoben": [
-        "Vollbild auf iPad/iPhone: bleibt jetzt an, bis man den Knopf drückt – Wischen oder Scrollen beendet es nicht mehr. Auf anderen Touch-Geräten bleibt das Spiel groß, falls der Browser das Vollbild selbst beendet.",
-        "Analyse im Vollbild: größeres Brett, nichts ragt mehr über den Rand."
-      ]
-    },
-    "signature": "IK3EYSmGd2F9x0YGfOWoy4A50J6HiOtvw80Y8x1xrEQJ2oPFh9Grh4bNby/lL/iUeIvb3m1AN6UJmo02zvXKFg=="
   }
 ]
