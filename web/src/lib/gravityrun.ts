@@ -2,7 +2,7 @@
 type Rng = () => number;
 export type GrDiff = "easy" | "normal" | "hard" | "extra";
 export const GR_DIFFS: { id: GrDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
-export const GR = { w: 160, h: 70, rx: 28, size: 10, flip: 0.2, block: 26 };
+export const GR = { w: 160, h: 70, rx: 28, size: 10, inset: 11, flip: 0.2, block: 26 };
 const D = { easy: { speed: 52, gap: 1.0 }, normal: { speed: 66, gap: 0.85 }, hard: { speed: 82, gap: 0.72 }, extra: { speed: 100, gap: 0.62 } } as const;
 export interface GrBlock { x: number; side: 0 | 1; w: number }
 export interface GrP { side: 0 | 1; t: number; alive: boolean; score: number }
@@ -14,7 +14,7 @@ export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.rand
 export function grFlip(s: Gr, i: number) { const p = s.players[i]; if (!p?.alive || p.t >= 0) return false; p.t = 0; return true; }
 /** Vertical centre of a runner in its lane (0 = top). */
 export function grY(p: GrP): number {
-  const top = GR.size / 2, bot = GR.h - GR.size / 2;
+  const top = GR.inset, bot = GR.h - GR.inset;
   if (p.t < 0) return p.side === 0 ? bot : top;
   const e = p.t * p.t * (3 - 2 * p.t); // smoothstep
   return p.side === 0 ? bot + (top - bot) * e : top + (bot - top) * e;
@@ -43,3 +43,13 @@ export function grStep(s: Gr, dt: number): { died: number[] } {
 }
 export const grOver = (s: Gr) => s.players.every((p) => !p.alive);
 export const grScore = (s: Gr) => Math.floor(s.dist / 10);
+
+/** CPU runner: flips when a block ahead on its side is about to arrive, unless the far side is blocked too. Misses more on easy. */
+export function grBot(s: Gr, i: number, rng: Rng = Math.random) {
+  const p = s.players[i]; if (!p?.alive || p.t >= 0) return;
+  const v = grSpeed(s.diff, s.time), r = GR.size / 2;
+  const lead = (GR.flip + 0.06 + (s.diff === "easy" ? rng() * 0.05 : 0)) * v + r;
+  const here = p.side, there = here === 0 ? 1 : 0;
+  const near = (side: number, from: number, to: number) => s.blocks.some((b) => b.side === side && b.x < GR.rx + to && b.x + b.w > GR.rx + from - r);
+  if (near(here, -r, lead + 2) && !near(there, -r, lead + GR.flip * v + 8)) grFlip(s, i);
+}

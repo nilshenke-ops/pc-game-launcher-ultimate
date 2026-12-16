@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.140.0 – 2026-12-16
+
+### Neu
+- Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert.
+
+### Behoben
+- Gravity Run: Die Figur wurde an Decke und Boden angeschnitten – sie sitzt jetzt vollständig in der Bahn.
+
 ## 3.139.0 – 2026-12-16
 
 ### Verbessert
