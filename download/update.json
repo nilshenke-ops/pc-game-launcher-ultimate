@@ -1,27 +1,25 @@
 {
-  "version": "3.133.0",
+  "version": "3.134.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.133.0/PCGameLauncherCompanion.exe",
-  "size": 106670948,
-  "sha256": "8907e8173828ba2f028d3c783ba9acaf2fb0c2042fd5dc0414027a72db0b917e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.134.0/PCGameLauncherCompanion.exe",
+  "size": 106686948,
+  "sha256": "eab3b2cb9a281032f0e49bb816cfaea5b561eac9ca99774b83efefad998580a6",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.133.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.133.0/PCGameLauncherCompanion-3.133.0-win-x64.zip",
-    "size": 100931971,
-    "sha256": "34d971e3085227a60c4eb158e61ffd6a71806aa805ffc26b0c24f86c60fc4e07"
+    "fileName": "PCGameLauncherCompanion-3.134.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.134.0/PCGameLauncherCompanion-3.134.0-win-x64.zip",
+    "size": 100947860,
+    "sha256": "e7f51207ec556fde952f2bddf78ffa7d66dd7d1e1333d92cda01db0b2a2927a5"
   },
-  "notes": "JARVIS kennt Weltzeiten (offline): „Wie spät ist es in Tokio?“, „Zeitunterschied zu New York“, „Wann ist 20 Uhr in Los Angeles bei uns?“. · Poker und Blackjack: Karten mit echtem Augen-Layout (Pik, Herz, Karo, Kreuz) und Rahmen-Bildern für Bube, Dame und König. · JARVIS-Chat: höher auf Tablets, weiche Ränder oben und unten statt hartem Abschnitt, und lange Antworten beginnen am Anfang statt an der letzten Zeile.",
+  "notes": "Drei neue Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes, keine Originalgrafiken): **Schrauben-Sortierer** (Muttern auf Schrauben nach Farbe sortieren, viele Level, Rückgängig, Hinweis, Schraube hinzufügen), **Wandsprung** (von Wand zu Wand springen und Kisten ausweichen, allein oder zu zweit an einem Gerät) und **Blockrätsel** (8×8-Feld mit drei Blöcken pro Runde, Allzeit-Rekord, Rückgängig, Besen und Hinweis). · Alle drei starten mit einem Startbild und einem Schwierigkeits-Regler (Leicht bis Extra schwer bzw. Schwerer-Modus); die Schwierigkeit und die Rekorde bleiben pro Stufe auf dem Gerät.",
   "changes": {
     "neu": [
-      "JARVIS kennt Weltzeiten (offline): „Wie spät ist es in Tokio?“, „Zeitunterschied zu New York“, „Wann ist 20 Uhr in Los Angeles bei uns?“.",
-      "Poker und Blackjack: Karten mit echtem Augen-Layout (Pik, Herz, Karo, Kreuz) und Rahmen-Bildern für Bube, Dame und König."
+      "Drei neue Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes, keine Originalgrafiken): **Schrauben-Sortierer** (Muttern auf Schrauben nach Farbe sortieren, viele Level, Rückgängig, Hinweis, Schraube hinzufügen), **Wandsprung** (von Wand zu Wand springen und Kisten ausweichen, allein oder zu zweit an einem Gerät) und **Blockrätsel** (8×8-Feld mit drei Blöcken pro Runde, Allzeit-Rekord, Rückgängig, Besen und Hinweis).",
+      "Alle drei starten mit einem Startbild und einem Schwierigkeits-Regler (Leicht bis Extra schwer bzw. Schwerer-Modus); die Schwierigkeit und die Rekorde bleiben pro Stufe auf dem Gerät."
     ],
-    "verbessert": [
-      "JARVIS-Chat: höher auf Tablets, weiche Ränder oben und unten statt hartem Abschnitt, und lange Antworten beginnen am Anfang statt an der letzten Zeile."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "z3M5c0O9HWOrWc8vBd5FiI8GBGaglRzwnBph6nyvE0uKPnv2b+4fdN5l7mIZBYIQ6qmL7/7cSA8WSSOtP/aKJQ=="
+  "signature": "ilwiPp0XFI5hxEYJTqrpFb4LVSRfsp6Bx8fLZ/tl5cdi//OuZzJUYJYttERocwv/sSIqtHz1XBuuxG8y6FqcKA=="
 }
