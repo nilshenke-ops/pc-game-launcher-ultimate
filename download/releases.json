@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.133.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.133.0/PCGameLauncherCompanion.exe",
+    "size": 106670948,
+    "sha256": "8907e8173828ba2f028d3c783ba9acaf2fb0c2042fd5dc0414027a72db0b917e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.133.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.133.0/PCGameLauncherCompanion-3.133.0-win-x64.zip",
+      "size": 100931971,
+      "sha256": "34d971e3085227a60c4eb158e61ffd6a71806aa805ffc26b0c24f86c60fc4e07"
+    },
+    "notes": "JARVIS kennt Weltzeiten (offline): „Wie spät ist es in Tokio?“, „Zeitunterschied zu New York“, „Wann ist 20 Uhr in Los Angeles bei uns?“. · Poker und Blackjack: Karten mit echtem Augen-Layout (Pik, Herz, Karo, Kreuz) und Rahmen-Bildern für Bube, Dame und König. · JARVIS-Chat: höher auf Tablets, weiche Ränder oben und unten statt hartem Abschnitt, und lange Antworten beginnen am Anfang statt an der letzten Zeile.",
+    "changes": {
+      "neu": [
+        "JARVIS kennt Weltzeiten (offline): „Wie spät ist es in Tokio?“, „Zeitunterschied zu New York“, „Wann ist 20 Uhr in Los Angeles bei uns?“.",
+        "Poker und Blackjack: Karten mit echtem Augen-Layout (Pik, Herz, Karo, Kreuz) und Rahmen-Bildern für Bube, Dame und König."
+      ],
+      "verbessert": [
+        "JARVIS-Chat: höher auf Tablets, weiche Ränder oben und unten statt hartem Abschnitt, und lange Antworten beginnen am Anfang statt an der letzten Zeile."
+      ],
+      "behoben": []
+    },
+    "signature": "z3M5c0O9HWOrWc8vBd5FiI8GBGaglRzwnBph6nyvE0uKPnv2b+4fdN5l7mIZBYIQ6qmL7/7cSA8WSSOtP/aKJQ=="
+  },
+  {
     "version": "3.132.0",
     "date": "2026-12-15",
     "channel": "stable",
@@ -1276,29 +1303,5 @@
       ]
     },
     "signature": "sZZYZ+kHDBB/1brSa1hhcwgQrCLaaJ2us17/5U4H+Jk4lEZSg6lnUd5nduextb2PU5RRbICzfLg1ZTrXr1GFHQ=="
-  },
-  {
-    "version": "3.98.2",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion.exe",
-    "size": 106058233,
-    "sha256": "7573950167a7ed6153cab2536e0b5701ddff6b3a20cf8e1d37a38629df49bb42",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.98.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.98.2/PCGameLauncherCompanion-3.98.2-win-x64.zip",
-      "size": 100319015,
-      "sha256": "0087da2b6a658938326f9d267a94ca54b3489a0ed5d0f55ff8c89ead3b23cc08"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Schach auf dem Tablet (iPad quer, mit Seitenleiste): Das Brett ist nicht mehr zu groß und überdeckt nicht mehr die Einstellungen und Knöpfe rechts."
-      ]
-    },
-    "signature": "o5wOm3iaJcNFv5nFWC8etVUXIrYine3EZXj83xlSnM0ThBR/nimInk987RyAe7m7R29TFgGIKk7aEQbhDXn/rg=="
   }
 ]
