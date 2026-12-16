@@ -1,24 +1,28 @@
 {
-  "version": "3.148.1",
+  "version": "3.149.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion.exe",
-  "size": 108404322,
-  "sha256": "afdfb77a8eb902d96910ea9b08f5db864eb8963768954c9a75db2c90bd88344e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.0/PCGameLauncherCompanion.exe",
+  "size": 108818162,
+  "sha256": "4ddf95b39ea09d15893629a01ba7b5d89ebc3d2a648178f74b801cddf284b4ad",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.148.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion-3.148.1-win-x64.zip",
-    "size": 102665538,
-    "sha256": "73943326441113e83b98d37d5abcdfef6d64cb3a9539f78b9d6360f9ca20c13b"
+    "fileName": "PCGameLauncherCompanion-3.149.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.0/PCGameLauncherCompanion-3.149.0-win-x64.zip",
+    "size": 103079798,
+    "sha256": "5d46d168c207c59fcb364b0cefe0e0572dfefbbc09751f3b391f02a10149ae82"
   },
-  "notes": "",
+  "notes": "Schrauben-Sortierer: Muttern und Schraubenstange komplett neu mit Blender gebaut – zwölf glänzende Sechskant-Muttern in eigenen Farben und eine Gewindestange mit Sockel. · Die Muttern haben jetzt Gesichter und Emotes: neutral, besorgt wenn sie angehoben sind, fröhlich wenn eine Stange komplett ist, und „oops\" bei einem falschen Zug. · Wandsprung und Gravity Run: Staubwölkchen beim Sprung und ein Puff-Effekt, wenn jemand ausscheidet.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "Wandsprung: Die Füße der Ninjas stehen jetzt auf beiden Wänden an der Wand, der Kopf zeigt zur Schachtmitte und das Gesicht nach oben. Die Drehung war auf einer Seite falsch herum. Im Sprung drehen sie sich aufrecht zur Zielwand und landen mit den Füßen voran."
-    ]
+    "neu": [
+      "Schrauben-Sortierer: Muttern und Schraubenstange komplett neu mit Blender gebaut – zwölf glänzende Sechskant-Muttern in eigenen Farben und eine Gewindestange mit Sockel.",
+      "Die Muttern haben jetzt Gesichter und Emotes: neutral, besorgt wenn sie angehoben sind, fröhlich wenn eine Stange komplett ist, und „oops\" bei einem falschen Zug.",
+      "Wandsprung und Gravity Run: Staubwölkchen beim Sprung und ein Puff-Effekt, wenn jemand ausscheidet."
+    ],
+    "verbessert": [
+      "Schrauben-Sortierer: neue Animationen – Anheben mit Wippen, Einrasten mit Quetscheffekt, Wackeln bei falschem Zug, Hüpfen und Sternchen bei fertiger Stange, Blinzeln."
+    ],
+    "behoben": []
   },
-  "signature": "v9sByXA+olTOoRnRjdtq06GHhSfnNX4w1niPl7qBvfxXfSX0EFa20XK4BgLlla3STVSEUn61FC2TNaTwWXo0Cw=="
+  "signature": "Gk3QiCaIDDJ/JukGK1It/2lz13Yj0d2vRmOUwGC2XyKYSgqIIL2tIr4jZ8Ydj/snfrtfAyMXE8xTeEEhJWTBzQ=="
 }

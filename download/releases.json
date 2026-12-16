@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.149.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.0/PCGameLauncherCompanion.exe",
+    "size": 108818162,
+    "sha256": "4ddf95b39ea09d15893629a01ba7b5d89ebc3d2a648178f74b801cddf284b4ad",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.149.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.0/PCGameLauncherCompanion-3.149.0-win-x64.zip",
+      "size": 103079798,
+      "sha256": "5d46d168c207c59fcb364b0cefe0e0572dfefbbc09751f3b391f02a10149ae82"
+    },
+    "notes": "Schrauben-Sortierer: Muttern und Schraubenstange komplett neu mit Blender gebaut – zwölf glänzende Sechskant-Muttern in eigenen Farben und eine Gewindestange mit Sockel. · Die Muttern haben jetzt Gesichter und Emotes: neutral, besorgt wenn sie angehoben sind, fröhlich wenn eine Stange komplett ist, und „oops\" bei einem falschen Zug. · Wandsprung und Gravity Run: Staubwölkchen beim Sprung und ein Puff-Effekt, wenn jemand ausscheidet.",
+    "changes": {
+      "neu": [
+        "Schrauben-Sortierer: Muttern und Schraubenstange komplett neu mit Blender gebaut – zwölf glänzende Sechskant-Muttern in eigenen Farben und eine Gewindestange mit Sockel.",
+        "Die Muttern haben jetzt Gesichter und Emotes: neutral, besorgt wenn sie angehoben sind, fröhlich wenn eine Stange komplett ist, und „oops\" bei einem falschen Zug.",
+        "Wandsprung und Gravity Run: Staubwölkchen beim Sprung und ein Puff-Effekt, wenn jemand ausscheidet."
+      ],
+      "verbessert": [
+        "Schrauben-Sortierer: neue Animationen – Anheben mit Wippen, Einrasten mit Quetscheffekt, Wackeln bei falschem Zug, Hüpfen und Sternchen bei fertiger Stange, Blinzeln."
+      ],
+      "behoben": []
+    },
+    "signature": "Gk3QiCaIDDJ/JukGK1It/2lz13Yj0d2vRmOUwGC2XyKYSgqIIL2tIr4jZ8Ydj/snfrtfAyMXE8xTeEEhJWTBzQ=="
+  },
+  {
     "version": "3.148.1",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1274,30 +1302,5 @@
       ]
     },
     "signature": "8GAmue/L5qAsGDUka6nnAOZ+viBjGf4Y01wl3RNbDNF/YaJAFcp6fWeTaOmRb/rdldYVQ3M9xsHS9yz27G6O0Q=="
-  },
-  {
-    "version": "3.104.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.0/PCGameLauncherCompanion.exe",
-    "size": 106447568,
-    "sha256": "502a8da6f8b05875249e5465f9d918417272013d4c10506bb9a25ecc5e49cdfe",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.104.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.104.0/PCGameLauncherCompanion-3.104.0-win-x64.zip",
-      "size": 100708642,
-      "sha256": "9aadc91679f4ada6a8b50b913da2640263a9c0c9d1aa91256c875da144181070"
-    },
-    "notes": "Schach → Online → „Live zuschauen“: Lichess TV – die gerade beste Partie live auf unserem Brett, mit Uhren und Kanälen (Bullet, Blitz, Schnellschach, Klassisch, Chess960, Bots). · „Turniere live“: echte Turniere, die Lichess überträgt – Partien wählen, Züge erscheinen automatisch, mit Eröffnung und Zugliste.",
-    "changes": {
-      "neu": [
-        "Schach → Online → „Live zuschauen“: Lichess TV – die gerade beste Partie live auf unserem Brett, mit Uhren und Kanälen (Bullet, Blitz, Schnellschach, Klassisch, Chess960, Bots).",
-        "„Turniere live“: echte Turniere, die Lichess überträgt – Partien wählen, Züge erscheinen automatisch, mit Eröffnung und Zugliste."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "le6SZ2FNkADx7qda0d2uMtxQLaqjELilQUlYNWWmAAnl4ANopND4Ie+3Vb1qRGNKBoHAWdn2wUGH2M1whOhTFQ=="
   }
 ]
