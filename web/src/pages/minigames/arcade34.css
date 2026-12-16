@@ -103,3 +103,21 @@
 .gr-score { font-size: 1.5rem; font-weight: 900; background: #2b2f3a; border: 3px solid #0b0b12; border-radius: 0 18px 18px 0; padding: 0 14px; margin-left: -12px; }
 .gr-x { bottom: auto; top: 8px; left: auto; right: 8px; transform: none; }
 .wj .cv-wrap, .so .cv-wrap { align-self: stretch; }
+
+/* --- 3.137: Schrauben-Sortierer in 3D-Optik, größere Spielfelder --- */
+.nb { align-items: stretch; padding: 12px 8px 16px; border-radius: 20px; background: radial-gradient(circle at 50% 0, #4a2f6e, #261743 70%); }
+.nb-top { width: 100%; max-width: 560px; margin: 0 auto; }
+.nb-field { width: 100%; max-width: 560px; margin: 0 auto; gap: 18px 6px; }
+.nb-bolt { height: 196px; }
+.nb-bolt.sel { background: rgba(255, 255, 255, .07); }
+.nb-rod { width: 18px; border-radius: 9px 9px 0 0; background: repeating-linear-gradient(180deg, #9aa4b5 0 5px, #6b7686 5px 8px), #8a94a6; box-shadow: inset 4px 0 0 rgba(255, 255, 255, .28), inset -4px 0 0 rgba(0, 0, 0, .3); }
+.nb-rod::after { left: -26px; right: -26px; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #8d8aa8, #4a4766); box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+.nb-stack { gap: 0; padding-bottom: 10px; }
+.nb-nut { position: relative; width: 66px; height: 46px; margin-bottom: -6px; clip-path: polygon(13% 0, 87% 0, 100% 40%, 100% 78%, 87% 100%, 13% 100%, 0 78%, 0 40%); color: rgba(255, 255, 255, .95); filter: none; box-shadow: none;
+  background:
+    radial-gradient(ellipse 22% 15% at 50% 33%, rgba(0, 0, 0, .55) 0 70%, transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nc) 78%, #fff) 0 14%, var(--nc) 14% 64%, color-mix(in srgb, var(--nc) 62%, #000) 64% 100%); }
+.nb-nut svg { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 20px; height: 20px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+.nb-nut.lift { transform: translateY(-26px); }
+.nb-bar .btn { border-radius: 999px; padding-inline: 18px; font-weight: 800; }
+.wj .cv-wrap { min-height: 60vh; }
