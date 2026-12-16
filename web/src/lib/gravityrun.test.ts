@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GR, grFlip, grNew, grOver, grSpeed, grStep, grY, type Gr } from "./gravityrun";
+import { GR, grBot, grFlip, grNew, grOver, grSpeed, grStep, grY, type Gr } from "./gravityrun";
 let seed = 5; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function bot(s: Gr, sec: number) {
   for (let k = 0; k < sec * 60 && !grOver(s); k++) {
@@ -21,4 +21,15 @@ describe("Gravity Run", () => {
   });
   it("gets faster with level and time", () => { expect(grSpeed("extra", 0)).toBeGreaterThan(grSpeed("easy", 0)); expect(grSpeed("easy", 20)).toBeGreaterThan(grSpeed("easy", 0)); });
   it("a careful player survives on easy and normal", () => { for (const d of ["easy", "normal"] as const) { const s = grNew(d, 1, rng); bot(s, 40); expect(s.players[0].alive).toBe(true); } });
+});
+
+describe("grBot", () => {
+  it("survives 30s on easy and normal", () => {
+    for (const d of ["easy", "normal"] as const) {
+      let seed = 7; const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const s = grNew(d, 1, rng);
+      for (let k = 0; k < 120 * 30 && !grOver(s); k++) { grBot(s, 0, rng); grStep(s, 1 / 120); }
+      expect(grOver(s)).toBe(false);
+    }
+  });
 });

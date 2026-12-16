@@ -9913,7 +9913,7 @@ export const en: Record<string, string> = {
   "Tippen, klicken oder Leertaste: Schwerkraft wechseln.": "Tap, click or press space: flip gravity.",
   "Gravity Run": "Gravity Run",
   "Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät.": "Jump from wall to wall and dodge crates and pillars. Tap = jump. Alone or with up to four players on one device.",
-  "Tippe, um die Schwerkraft zu wechseln. Lauf schnell! Allein oder mit bis zu vier Spielern – jeder hat seine eigene Bahn.": "Tap to change gravity. Run fast! Alone or with up to four players – everyone gets their own lane.",
+  "Tippe, um die Schwerkraft zu wechseln. Lauf schnell! Allein gegen die CPU oder mit bis zu vier Spielern – jeder hat seine eigene Bahn.": "Tap to change gravity. Run fast! Alone against the CPU or with up to four players – everyone gets their own lane.",
   "Schwerkraft per Tipp wechseln und an den Blöcken vorbeirennen – allein oder mit bis zu vier Spielern.": "Flip gravity with a tap and run past the blocks – alone or with up to four players.",
   "Von Wand zu Wand springen und Kisten ausweichen – allein oder mit bis zu vier Spielern an einem Gerät.": "Jump from wall to wall and dodge crates – alone or with up to four players on one device.",
   "Arcade · 1–4 Spieler": "Arcade · 1–4 players",

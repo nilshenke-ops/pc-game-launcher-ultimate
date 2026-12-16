@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { GR, GR_DIFFS, grFlip, grNew, grOver, grScore, grStep, grY, type Gr, type GrDiff } from "../../lib/gravityrun";
+import { GR, GR_DIFFS, grBot, grFlip, grNew, grOver, grScore, grStep, grY, type Gr, type GrDiff } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -18,12 +18,12 @@ export default function GravityRun() {
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.gr.best", {});
   const [phase, setPhase] = useState<"intro" | "play" | "over">("intro");
   const [scores, setScores] = useState<number[]>([0]), [winner, setWinner] = useState<number | null>(null);
-  const n = Number(count) as 1 | 2 | 3 | 4;
+  const n = Number(count) as 1 | 2 | 3 | 4, cpu = n === 1, lanes = (cpu ? 2 : n) as 1 | 2 | 3 | 4;
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, GR.w, GR.h * n, 0, phase);
-  const st = useRef<Gr>(grNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro");
+  const { cw, ch } = useFit(wrap, GR.w, GR.h * lanes, 0, phase);
+  const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<"intro" | "play" | "over">("intro");
   const setP = (p: "intro" | "play" | "over") => { ph.current = p; setPhase(p); };
-  function start() { st.current = grNew(diff, n); setScores(Array(n).fill(0)); setWinner(null); setP("play"); }
+  function start() { st.current = grNew(diff, lanes); setScores(Array(lanes).fill(0)); setWinner(null); setP("play"); }
   const flip = (i: number) => { if (ph.current === "play" && grFlip(st.current, i)) sfx("tap"); };
 
   useEffect(() => {
@@ -35,11 +35,11 @@ export default function GravityRun() {
       if (ph.current === "play" && !document.hidden) {
         acc += dt;
         while (acc >= STEP && ph.current === "play") {
-          acc -= STEP; const s = st.current, r = grStep(s, STEP), multi = s.players.length > 1;
+          acc -= STEP; const s = st.current; if (cpu) grBot(s, 1); const r = grStep(s, STEP), multi = s.players.length > 1;
           if (r.died.length) { sfx("hit"); buzz(70); }
           if (multi ? s.players.filter((q) => q.alive).length <= 1 : grOver(s)) {
             const sc = grScore(s); if (multi) setWinner(s.players.findIndex((q) => q.alive));
-            setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setP("over"); sfx(multi ? "win" : "lose");
+            setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setP("over"); sfx(multi && (!cpu || s.players[0].alive) ? "win" : "lose");
           }
         }
         const sc = grScore(st.current); setScores(st.current.players.map((q) => (q.alive ? sc : q.score)));
@@ -61,13 +61,13 @@ export default function GravityRun() {
           ctx.fillStyle = "#c27a86"; ctx.fillRect(b.x + 1, b.side === 0 ? y + 1 : y + GR.block - 3.4, b.w - 2, 2.4);
         }
         const ceil = p.t < 0 ? p.side === 1 : p.side === 0 ? p.t > 0.5 : p.t <= 0.5;
-        ninja(ctx, GR.rx, grY(p), NINJA[i], 1, 1.05, ceil ? Math.PI : 0, !p.alive);
+        ninja(ctx, GR.rx, grY(p), i === 1 && cpu ? "#9ca3af" : NINJA[i], 1, 1, ceil ? Math.PI : 0, !p.alive);
         ctx.restore();
         if (i > 0) { ctx.fillStyle = "#0b0b12"; ctx.fillRect(0, i * GR.h - 0.6, GR.w, 1.2); }
       });
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
-  }, [phase, cw, ch, setBest, n]);
+  }, [phase, cw, ch, setBest, lanes, cpu]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -79,23 +79,23 @@ export default function GravityRun() {
   });
 
   if (phase === "intro") return (
-    <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Lauf schnell! Allein oder mit bis zu vier Spielern – jeder hat seine eigene Bahn." labels={GR_DIFFS.map((d) => d.label)}
+    <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Lauf schnell! Allein gegen die CPU oder mit bis zu vier Spielern – jeder hat seine eigene Bahn." labels={GR_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<Seg<"1" | "2" | "3" | "4"> value={count} label={t("Spieler")} onChange={setCount} options={[{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4" }]} />} />
   );
-  const multi = n > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
+  const multi = lanes > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
   return createPortal(
     <div className="imm">
       <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch }} role="img" aria-label={t("Gravity-Run-Bahn")} />
-          {Array.from({ length: n }, (_, i) => (
-            <button key={i} type="button" className="gr-lane" style={{ top: `${(i / n) * 100}%`, height: `${100 / n}%`, touchAction: "none" }} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); flip(i); }}>
+          {Array.from({ length: cpu ? 1 : n }, (_, i) => (
+            <button key={i} type="button" className="gr-lane" style={{ top: `${(i / lanes) * 100}%`, height: `${cpu ? 100 : 100 / lanes}%`, touchAction: "none" }} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); flip(i); }}>
               <span className="gr-score" style={{ color: NINJA[i] }}>{scores[i] ?? 0}</span>
             </button>
           ))}
           <button type="button" className="wj-x gr-x" onClick={() => setP("intro")} aria-label={t("Menü")}><X size={20} /></button>
-          {phase === "over" && <div className="cv-over"><Result kind={multi ? "info" : sc >= bst && sc > 0 ? "win" : "lose"} title={multi ? (winner !== null && winner >= 0 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[winner]) }) : t("Unentschieden")) : t("Erwischt!")} text={multi ? t("{n} m weit", { n: sc }) : sc >= bst && sc > 0 ? t("Neuer Rekord: {n} m!", { n: sc }) : t("{n} m weit", { n: sc })} action={<Button variant="primary" onClick={start}>{t("Nochmal")}</Button>} /></div>}
+          {phase === "over" && <div className="cv-over"><Result kind={cpu ? (winner === 0 ? "win" : "lose") : multi ? "info" : sc >= bst && sc > 0 ? "win" : "lose"} title={multi ? (winner !== null && winner >= 0 ? t("{n} gewinnt!", { n: cpu && winner === 1 ? "CPU" : t(NINJA_NAMES[winner]) }) : t("Unentschieden")) : t("Erwischt!")} text={multi ? t("{n} m weit", { n: sc }) : sc >= bst && sc > 0 ? t("Neuer Rekord: {n} m!", { n: sc }) : t("{n} m weit", { n: sc })} action={<Button variant="primary" onClick={start}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
     </div>,
