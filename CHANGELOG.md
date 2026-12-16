@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.135.1 – 2026-12-16
+
+### Behoben
+- Schach zu viert: Die Figuren waren in Safari (iPad) doppelt so groß wie ihr Feld und überlappten sich – sie haben jetzt eine feste Größe pro Feld.
+
+### Verbessert
+- Kopfball-Fußball: größeres Spielfeld und größere Figuren und Ball.
+
 ## 3.135.0 – 2026-12-16
 
 ### Neu

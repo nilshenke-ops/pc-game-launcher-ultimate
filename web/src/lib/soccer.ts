@@ -1,7 +1,7 @@
 // Kopfball-Fußball (3.135): side view, two heads, one ball. Jump, run, score. Pure logic.
 export type SoDiff = "easy" | "normal" | "hard" | "extra";
 export const SO_DIFFS: { id: SoDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
-export const SO = { w: 200, h: 110, ground: 98, goalTop: 60, pr: 8, br: 5, g: 420, bg: 300, speed: 78, jump: 190 };
+export const SO = { w: 200, h: 110, ground: 98, goalTop: 60, pr: 9, br: 6, g: 420, bg: 300, speed: 78, jump: 190 };
 export interface SoP { x: number; y: number; vx: number; vy: number }
 export interface So { p: SoP[]; ball: { x: number; y: number; vx: number; vy: number }; score: [number, number]; pause: number; time: number; diff: SoDiff }
 export interface SoIn { left: boolean; right: boolean; jump: boolean }

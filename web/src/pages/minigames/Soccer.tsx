@@ -17,7 +17,7 @@ export default function Soccer() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [score, setScore] = useState<[number, number]>([0, 0]);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, SO.w, SO.h, 300);
+  const { cw, ch } = useFit(wrap, SO.w, SO.h, 210);
   const st = useRef<So>(soNew("normal")), ph = useRef<Phase>("intro"), keys = useRef<[SoIn, SoIn]>([{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]), modeRef = useRef(mode);
   modeRef.current = mode;
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
