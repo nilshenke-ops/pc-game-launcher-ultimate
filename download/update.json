@@ -1,25 +1,29 @@
 {
-  "version": "3.142.0",
+  "version": "3.143.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.142.0/PCGameLauncherCompanion.exe",
-  "size": 106699686,
-  "sha256": "b65e2e4f7c83b279af4000a0417549ba2fac52a430dd7e0dc8cf4be045cc6587",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion.exe",
+  "size": 107082065,
+  "sha256": "352116cc86c5c44ff2ca870866ce87ed3941de0a77228ec55533ce7166c4aa28",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.142.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.142.0/PCGameLauncherCompanion-3.142.0-win-x64.zip",
-    "size": 100960322,
-    "sha256": "94d192ea030343706be8f508011fe528ffa6f485e3ca9c02623e12d9d8236dcc"
+    "fileName": "PCGameLauncherCompanion-3.143.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion-3.143.0-win-x64.zip",
+    "size": 101343261,
+    "sha256": "c3701cdbbb0918f507539c3cb78edcc1264d187a939fbb909bddd5c7416d1c95"
   },
-  "notes": "Wandsprung: Der Ninja springt jetzt im Bogen statt gerade zu gleiten; ein Tippen kurz vor der Landung wird gemerkt und löst sofort den nächsten Sprung aus. · Kopfball-Fußball: Die Spieler beschleunigen und bremsen weich (in der Luft mit weniger Halt), schieben sich gegenseitig weg, und der Ball hat Luftwiderstand und Rollreibung.",
+  "notes": "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung. · Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung). · Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung.",
+      "Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung)."
+    ],
     "verbessert": [
-      "Wandsprung: Der Ninja springt jetzt im Bogen statt gerade zu gleiten; ein Tippen kurz vor der Landung wird gemerkt und löst sofort den nächsten Sprung aus.",
-      "Kopfball-Fußball: Die Spieler beschleunigen und bremsen weich (in der Luft mit weniger Halt), schieben sich gegenseitig weg, und der Ball hat Luftwiderstand und Rollreibung."
+      "Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
+      "Gravity Run: Die Figur reagiert sofort. Die Schwerkraft dreht beim Tippen auch mitten im Fall um, und der Fall dauert nur noch ca. 0,12 s.",
+      "Gravity Run: Wird mit der Zeit deutlich schneller (nach einer Minute über doppelt so schnell) und schwerer – engere Abstände und neue Folgen aus abwechselnd oben und unten. Eine Tempo-Anzeige zeigt es an."
     ],
     "behoben": []
   },
-  "signature": "UH3QENBcFtyp9/vv9vs4Op0fmQb5pl7xp8d8zs9jvy4pBZ5Se8CGXicEYgNVjetBcwTkE9n6tzDUFdtADmefzw=="
+  "signature": "gws9R52/A/BATr3MumSdBsuzogINDadxfUVInW1/FWjrIuNmzfI4IUPqJkj3I+HsBgizJYf0o6gyckdwOWUdaA=="
 }
