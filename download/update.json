@@ -1,25 +1,25 @@
 {
-  "version": "3.141.0",
+  "version": "3.142.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion.exe",
-  "size": 106698119,
-  "sha256": "da33d813e71dc8724f568caa0cbf485a71faa64bf1cec629c93195d298aa129f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.142.0/PCGameLauncherCompanion.exe",
+  "size": 106699686,
+  "sha256": "b65e2e4f7c83b279af4000a0417549ba2fac52a430dd7e0dc8cf4be045cc6587",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.141.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion-3.141.0-win-x64.zip",
-    "size": 100958800,
-    "sha256": "c9f9f315265ac9543bffe03e2fe9047e35e16bedbda89d319c1b7c4002217574"
+    "fileName": "PCGameLauncherCompanion-3.142.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.142.0/PCGameLauncherCompanion-3.142.0-win-x64.zip",
+    "size": 100960322,
+    "sha256": "94d192ea030343706be8f508011fe528ffa6f485e3ca9c02623e12d9d8236dcc"
   },
-  "notes": "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung. · Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair.",
+  "notes": "Wandsprung: Der Ninja springt jetzt im Bogen statt gerade zu gleiten; ein Tippen kurz vor der Landung wird gemerkt und löst sofort den nächsten Sprung aus. · Kopfball-Fußball: Die Spieler beschleunigen und bremsen weich (in der Luft mit weniger Halt), schieben sich gegenseitig weg, und der Ball hat Luftwiderstand und Rollreibung.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung.",
-      "Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair."
+      "Wandsprung: Der Ninja springt jetzt im Bogen statt gerade zu gleiten; ein Tippen kurz vor der Landung wird gemerkt und löst sofort den nächsten Sprung aus.",
+      "Kopfball-Fußball: Die Spieler beschleunigen und bremsen weich (in der Luft mit weniger Halt), schieben sich gegenseitig weg, und der Ball hat Luftwiderstand und Rollreibung."
     ],
     "behoben": []
   },
-  "signature": "ZB1a7L2312q+F1e8R0sKs+mAwwIwJId2TNQ/u6F1cPwNWG4H3KQMSSquqtJvhIlBzs+671tkZ5LcHxVkoV3kfw=="
+  "signature": "UH3QENBcFtyp9/vv9vs4Op0fmQb5pl7xp8d8zs9jvy4pBZ5Se8CGXicEYgNVjetBcwTkE9n6tzDUFdtADmefzw=="
 }
