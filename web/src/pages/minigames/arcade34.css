@@ -140,12 +140,27 @@
 .imm2 .nb-field { max-width: 620px; }
 .imm2 .bp-board, .imm2 .bp-top, .imm2 .bp-tray { width: min(100%, 520px); }
 
-/* 3.143 Spielerwahl mit 3D-Ninjas */
-.pp { display: flex; gap: 10px; justify-content: center; flex-wrap: nowrap; }
-.pp-card { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 76px; padding: 10px 6px 8px; border-radius: 20px; background: #fff; border: 3px solid transparent; box-shadow: 0 4px 0 rgba(15, 23, 42, .18); color: #1e293b; cursor: pointer; transition: transform .12s, border-color .12s; }
-.pp-card:active { transform: translateY(2px); }
-.pp-card[aria-pressed="true"] { border-color: #fbbf24; background: #fffbeb; transform: translateY(-2px); }
-.pp-ninjas { display: flex; flex-wrap: wrap; justify-content: center; width: 62px; min-height: 44px; align-content: center; }
-.pp-ninja { width: 32px; height: 32px; margin: -3px; background-size: 600% 100%; background-position: 0 0; background-repeat: no-repeat; }
-.pp-n { font-weight: 900; font-size: 1.25rem; }
 .gr-tempo { margin-left: 8px; align-self: flex-start; margin-top: 6px; font-size: .9rem; font-weight: 900; color: #fde68a; background: rgba(11, 11, 18, .55); border-radius: 12px; padding: 2px 10px; }
+
+/* 3.144 – neues Startmenü: dunkel, mit 3D-Render als Kopfbild, Glas-Karten für die Spielerzahl */
+.di-wrap { background: radial-gradient(120% 80% at 50% 0%, #2c1a5c 0%, #160d33 60%, #0f0924 100%); color: #f1ecff; }
+.di-head { background: linear-gradient(180deg, rgba(30, 20, 60, .92), rgba(60, 30, 80, .85)); }
+.di-head[data-hero] { display: flex; flex-direction: column; justify-content: flex-end; min-height: min(48vh, 480px); padding: 64px 22px 22px; background: linear-gradient(180deg, rgba(15, 9, 36, .15) 0%, rgba(15, 9, 36, .1) 40%, rgba(15, 9, 36, .92) 88%, #160d33 100%), var(--hero) center 30% / cover no-repeat; }
+.di-head[data-hero] h2 { font-size: clamp(2rem, 6vw, 3rem); text-shadow: 0 3px 0 rgba(0, 0, 0, .35), 0 8px 26px rgba(0, 0, 0, .5); letter-spacing: .04em; }
+.di-head[data-hero] p { max-width: 760px; margin: 0 auto; font-size: .98rem; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.di-body { gap: 14px; }
+.di-face { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18), 0 10px 30px -10px var(--tone); }
+.di-slider { background-color: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .06); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35); }
+.di-slider::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(255, 255, 255, .85), 0 0 18px var(--tone); }
+.di-cap { color: #b9aee6; }
+.di-play { background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 70%, #fff), var(--tone)); color: #1a1033; box-shadow: 0 6px 0 color-mix(in srgb, var(--tone) 55%, #000), 0 14px 34px -8px var(--tone); }
+.di-help { background: rgba(255, 255, 255, .14); }
+.di-back { background: rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); z-index: 2; }
+.pp { display: flex; gap: 12px; justify-content: center; flex-wrap: nowrap; width: 100%; }
+.pp-card { position: relative; flex: 1 1 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 8px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)); border: 2px solid rgba(255, 255, 255, .16); color: #e8e2ff; cursor: pointer; backdrop-filter: blur(6px); transition: transform .14s, border-color .14s, box-shadow .14s; }
+.pp-card img { width: 100%; height: auto; display: block; pointer-events: none; }
+.pp-card:active { transform: scale(.96); }
+.pp-card[aria-pressed="true"] { border-color: var(--tone); background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 38%, transparent), rgba(255, 255, 255, .06)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 35%, transparent), 0 14px 30px -10px var(--tone); transform: translateY(-3px); }
+.pp-n { font-weight: 900; font-size: 1.1rem; letter-spacing: .04em; }
+.gr-lane { top: 0; bottom: 0; right: auto; height: auto; }
+.gr-lane + .gr-lane { border-left: 2px dashed rgba(255, 255, 255, .22); }

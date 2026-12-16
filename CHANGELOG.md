@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.144.0 – 2026-12-16
+
+### Verbessert
+- Das bisherige „Gravity Run" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung" wird „Gravity Run" (neue Adresse: /gravity-run).
+- Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen.
+
 ## 3.143.0 – 2026-12-16
 
 ### Neu

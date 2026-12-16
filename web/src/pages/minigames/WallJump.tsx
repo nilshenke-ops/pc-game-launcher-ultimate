@@ -79,7 +79,7 @@ export default function WallJump() {
   });
 
   if (phase === "intro") return (
-    <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät." labels={WJ_DIFFS.map((d) => d.label)}
+    <DiffIntro title="Gravity Run" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät." labels={WJ_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<PlayerPick value={Number(count)} onChange={(k) => setCount(String(k) as "1" | "2" | "3" | "4")} />} />
   );
