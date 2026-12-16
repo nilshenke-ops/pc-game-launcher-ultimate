@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.140.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion.exe",
+    "size": 106697663,
+    "sha256": "0c24cbbac15f8945961d3096c46c980144e3d49f5d178be2bd813a8f7d4584e0",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.140.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion-3.140.0-win-x64.zip",
+      "size": 100958584,
+      "sha256": "a40a869dbc1ede8f04d1c37876a8e6e6ee9173b790ab0ac72ce58c7a761d7d22"
+    },
+    "notes": "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert.",
+    "changes": {
+      "neu": [
+        "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Gravity Run: Die Figur wurde an Decke und Boden angeschnitten – sie sitzt jetzt vollständig in der Bahn."
+      ]
+    },
+    "signature": "B6NVd9ShxEWUGtwyjIB1PoPpEJVw2NXE06yuZiPOOXddmZImUDWQ48dAIMp2HX+R2ZeISSz8DifEnR5TjjjKXA=="
+  },
+  {
     "version": "3.139.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1276,29 +1302,5 @@
       "behoben": []
     },
     "signature": "mUUGn6qIr3LD1xcfJIt0t/AIh35qTnxqxMohD+4nh4qoOGEp7fnUxpWiCiahAYneBszMwYNsvYjBCdLL7src6g=="
-  },
-  {
-    "version": "3.100.3",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion.exe",
-    "size": 106420035,
-    "sha256": "da97aae155df6390a6f62ede6edf2866cc6533a4e759d2a19f01e398beba4a32",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.100.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.100.3/PCGameLauncherCompanion-3.100.3-win-x64.zip",
-      "size": 100680480,
-      "sha256": "2f4de02fa17ba5dd61eae993488684f7deb3900049f3432aaebe2a064a790167"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Schach-Analyse: „Dieser Bereich konnte nicht geladen werden“ (React-Fehler #310) beim Öffnen einer Partieanalyse – für Lichess, Chess.com und eigene Partien. Ursache war ein Sound-Hook an der falschen Stelle; er läuft jetzt vor der frühen Rückgabe."
-      ]
-    },
-    "signature": "c/aZfpP7L+XipcfXiGe4J2k36xbr7fBqC9u/jbnenNf3CdZS7B3Y/f3DTSNmmiWedME5450989/AAHw0m+NCZw=="
   }
 ]

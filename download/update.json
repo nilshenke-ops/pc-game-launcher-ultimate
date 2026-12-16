@@ -1,24 +1,26 @@
 {
-  "version": "3.139.0",
+  "version": "3.140.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.139.0/PCGameLauncherCompanion.exe",
-  "size": 106697436,
-  "sha256": "9b9067493fe14b9befbb615229d885fd2f29fd6a5ae1d8d245bd53bdb051532c",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion.exe",
+  "size": 106697663,
+  "sha256": "0c24cbbac15f8945961d3096c46c980144e3d49f5d178be2bd813a8f7d4584e0",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.139.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.139.0/PCGameLauncherCompanion-3.139.0-win-x64.zip",
-    "size": 100958351,
-    "sha256": "45e28cc96c5b747f674e758713f7b34828bc7d9e3c7020df73bc42aa21e89730"
+    "fileName": "PCGameLauncherCompanion-3.140.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion-3.140.0-win-x64.zip",
+    "size": 100958584,
+    "sha256": "a40a869dbc1ede8f04d1c37876a8e6e6ee9173b790ab0ac72ce58c7a761d7d22"
   },
-  "notes": "Schrauben-Sortierer, Blockrätsel, Kopfball-Fußball und Tauziehen spielen jetzt im Vollbild mit Zurück-Pfeil, wie Wandsprung und Gravity Run.",
+  "notes": "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Schrauben-Sortierer, Blockrätsel, Kopfball-Fußball und Tauziehen spielen jetzt im Vollbild mit Zurück-Pfeil, wie Wandsprung und Gravity Run."
+    "neu": [
+      "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert."
     ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Gravity Run: Die Figur wurde an Decke und Boden angeschnitten – sie sitzt jetzt vollständig in der Bahn."
+    ]
   },
-  "signature": "j1Rpc87nbSFZSaAgzdmS1L1pb9QhUuqWz7HHxQKi5KiQPdAQnfQi5daeCmZ4e0JfV00fMAXje6QtZvAZuI2nCg=="
+  "signature": "B6NVd9ShxEWUGtwyjIB1PoPpEJVw2NXE06yuZiPOOXddmZImUDWQ48dAIMp2HX+R2ZeISSz8DifEnR5TjjjKXA=="
 }
