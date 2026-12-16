@@ -18,7 +18,7 @@ export default function WallJump() {
   const [phase, setPhase] = useState<"intro" | "play" | "over">("intro");
   const [scores, setScores] = useState<number[]>([0]), [winner, setWinner] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 200);
+  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 140);
   const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro"), theme = useRef<Theme>("desert"), n = Number(count);
   const setP = (p: "intro" | "play" | "over") => { ph.current = p; setPhase(p); };
 

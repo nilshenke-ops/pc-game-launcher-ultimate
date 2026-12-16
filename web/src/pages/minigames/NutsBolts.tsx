@@ -47,7 +47,7 @@ export default function NutsBolts() {
       art={<div className="nb-art">{[0, 1, 2].map((k) => <div key={k}>{[0, 1, 2].map((j) => <span key={j} style={{ background: NUTS[(k * 3 + j * 2) % 12].c }} />)}</div>)}</div>} />
   );
   const done = nbDone(bolts), stuck = !done && nbStuck(bolts) && extra >= 2;
-  const cols = bolts.length > 10 ? 5 : bolts.length > 6 ? 4 : Math.min(bolts.length, 3);
+  const cols = bolts.length > 6 ? 5 : Math.min(bolts.length, 4);
   return (
     <div className="stack nb">
       <div className="nb-top">
@@ -60,7 +60,7 @@ export default function NutsBolts() {
           <button key={i} type="button" className={`nb-bolt ${sel === i ? "sel" : ""} ${hint && (hint[0] === i || hint[1] === i) ? (hint[0] === i ? "hint-from" : "hint-to") : ""} ${nbBoltDone(b) ? "done" : ""}`} onClick={() => tapBolt(i)} aria-label={t("Schraube {n}", { n: i + 1 })}>
             <span className="nb-rod" />
             <span className="nb-stack" style={{ "--cap": NB_CAP } as React.CSSProperties}>
-              {b.map((v, k) => { const { c, Icon } = NUTS[v % 12]; return <span key={k} className={`nb-nut ${sel === i && k === b.length - 1 ? "lift" : ""}`} style={{ "--nc": c } as React.CSSProperties}><Icon size={15} strokeWidth={2.6} /></span>; })}
+              {b.map((v, k) => { const { c, Icon } = NUTS[v % 12]; return <span key={k} className={`nb-nut ${sel === i && k === b.length - 1 ? "lift" : ""}`} style={{ "--nc": c } as React.CSSProperties}><Icon size={20} strokeWidth={2.8} /></span>; })}
             </span>
           </button>
         ))}

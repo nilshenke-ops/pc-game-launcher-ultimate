@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.137.0 – 2026-12-16
+
+### Verbessert
+- Schrauben-Sortierer: dicke 3D-Muttern mit Loch und hellerer Oberseite, Schrauben mit Gewinde und Unterlegscheibe, dunkler Lila-Hintergrund, größere Muttern und Symbole.
+- Wandsprung: größeres Spielfeld.
+
 ## 3.136.0 – 2026-12-16
 
 ### Neu
