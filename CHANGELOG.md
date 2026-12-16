@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.136.0 – 2026-12-16
+
+### Neu
+- **Gravity Run**: Tippen wechselt die Schwerkraft zwischen Boden und Decke, du rennst an Blöcken vorbei – allein oder mit bis zu vier Spielern, jeder in seiner eigenen Bahn auf demselben Kurs.
+- **Wandsprung neu gebaut**: bis zu vier Spieler (Blau, Rot, Grün, Gelb) mit Eckknöpfen und Punkteanzeige, Schacht mit sich verengenden Wänden, Kisten und Säulen, Wüsten- und Waldumgebung, Ninja mit Stirnband und Krone im dicken Comic-Stil.
+
+### Verbessert
+- Das Startbild der Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) sieht jetzt aus wie im Vorbild: dunkles Titelband, helle Fläche, Gesicht, dicker Regler und große Spielen-Taste mit Fragezeichen.
+- Das Spielfeld von Wandsprung, Gravity Run und Kopfball-Fußball nutzt jetzt die volle Breite.
+
 ## 3.135.1 – 2026-12-16
 
 ### Behoben
