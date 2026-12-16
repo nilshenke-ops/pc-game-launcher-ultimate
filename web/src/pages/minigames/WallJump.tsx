@@ -36,7 +36,7 @@ export default function WallJump() {
   const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
 
-  function newRound() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4, Math.random, bots); theme.current = Math.random() < 0.5 ? "desert" : "forest"; setAlive(Array(n).fill(true)); setP("play"); }
+  function newRound() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4, Math.random, bots); { const q = Math.random(); theme.current = q < 0.55 ? "space" : q < 0.8 ? "desert" : "forest"; } setAlive(Array(n).fill(true)); setP("play"); }
   function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
   const jump = (i: number) => { if (ph.current !== "play" || i >= humans) return; if (wjJump(st.current, i)) sfx("tap"); };
 
@@ -81,7 +81,7 @@ export default function WallJump() {
       for (const g of s.segs) { wallBlock(ctx, 0, WJ.w, g.y, g.h, g.l, theme.current); wallBlock(ctx, 1, WJ.w, g.y, g.h, g.r, theme.current); }
       for (const o of s.obstacles) {
         if (o.kind === "crate") crate(ctx, o.x, o.y, o.w, o.h);
-        else { ctx.fillStyle = "#a4553d"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
+        else { ctx.fillStyle = theme.current === "space" ? "#4b5679" : "#a4553d"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
       }
       s.players.forEach((p, i) => {
         if (!p.alive) return; // fallen runners vanish
