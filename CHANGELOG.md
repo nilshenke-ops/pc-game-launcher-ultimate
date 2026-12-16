@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.138.0 – 2026-12-16
+
+### Verbessert
+- Wandsprung und Gravity Run laufen jetzt im Vollbild wie im Original (ohne Seitenmenü und Ränder), mit großem Spielfeld.
+- Das Startbild aller Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) füllt den ganzen Bildschirm und hat einen Zurück-Pfeil.
+
+### Behoben
+- Das Spielfeld von Wandsprung, Gravity Run und Kopfball-Fußball blieb nach dem Start klein, weil es erst nach dem Startbild gemessen wurde.
+
 ## 3.137.0 – 2026-12-16
 
 ### Verbessert

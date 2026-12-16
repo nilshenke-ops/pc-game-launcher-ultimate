@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 
 /** Fits a field of `w × h` units into the wrapper and returns the CSS pixel size. `reserve` = space kept free for
  * the bottom bar etc. */
-export function useFit(wrap: RefObject<HTMLElement | null>, w: number, h: number, reserve = 300): { cw: number; ch: number } {
+export function useFit(wrap: RefObject<HTMLElement | null>, w: number, h: number, reserve = 300, dep: unknown = null): { cw: number; ch: number } {
   const [size, setSize] = useState({ cw: 300, ch: (300 * h) / w });
   useEffect(() => {
     const el = wrap.current; if (!el) return;
@@ -18,7 +18,7 @@ export function useFit(wrap: RefObject<HTMLElement | null>, w: number, h: number
     const ro = new ResizeObserver(fit); ro.observe(el);
     window.addEventListener("resize", fit);
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
-  }, [wrap, w, h, reserve]);
+  }, [wrap, w, h, reserve, dep]);
   return size;
 }
 
