@@ -1,28 +1,28 @@
-// Wandsprung (3.134): one or two ninjas cling to the walls of a shaft. Tap to jump to the other wall and dodge crates and bars.
+// Wandsprung (3.134, rebuilt 3.136): 1–4 ninjas cling to the walls of a shaft that narrows and widens. Tap your corner button to jump.
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
-import { Result, Seg, Stat, buzz, useStored } from "./shared";
+import { Result, Seg, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { prep, useFit } from "./canvas";
+import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } from "./cartoon";
 
-const IDX = WJ_DIFFS.map((d) => d.id), COLORS = ["#3b82f6", "#ef4444"];
+const IDX = WJ_DIFFS.map((d) => d.id), CORNER = ["tl", "br", "tr", "bl"], KEYS = ["a", "l", "z", "m"];
 export default function WallJump() {
   const [diff, setDiff] = useStored<WjDiff>("pgl.mg.wj.diff", "normal");
-  const [mode, setMode] = useStored<"1" | "2">("pgl.mg.wj.mode", "1");
+  const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.wj.n", "1");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.wj.best", {});
   const [phase, setPhase] = useState<"intro" | "play" | "over">("intro");
-  const [score, setScore] = useState(0), [winner, setWinner] = useState<number | null>(null);
+  const [scores, setScores] = useState<number[]>([0]), [winner, setWinner] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 260);
-  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro"), bestRef = useRef(best), alive = useRef<boolean[]>([true]);
-  bestRef.current = best;
+  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 200);
+  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro"), theme = useRef<Theme>("desert"), n = Number(count);
   const setP = (p: "intro" | "play" | "over") => { ph.current = p; setPhase(p); };
 
-  function start() { st.current = wjNew(diff, mode === "2" ? 2 : 1); alive.current = st.current.players.map(() => true); setScore(0); setWinner(null); setP("play"); }
+  function start() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4); theme.current = Math.random() < 0.5 ? "desert" : "forest"; setScores(Array(n).fill(0)); setWinner(null); setP("play"); }
   const jump = (i: number) => { if (ph.current !== "play") return; if (wjJump(st.current, i)) sfx("tap"); };
 
   useEffect(() => {
@@ -35,16 +35,15 @@ export default function WallJump() {
       if (ph.current === "play" && !document.hidden) {
         acc += dt;
         while (acc >= STEP && ph.current === "play") {
-          acc -= STEP; const r = wjStep(st.current, STEP);
+          acc -= STEP; const s = st.current, r = wjStep(s, STEP), multi = s.players.length > 1;
           if (r.died.length) { sfx("hit"); buzz(80); }
-          const sx = st.current, two = sx.players.length > 1;
-          if (two ? sx.players.some((q) => !q.alive) : wjOver(sx)) {
-            const sc = wjScore(sx);
-            if (two) { const w = sx.players.findIndex((q) => q.alive); setWinner(w); }
-            setScore(sc); setBest((b) => ({ ...b, [sx.diff]: Math.max(b[sx.diff] ?? 0, sc) })); setP("over"); sfx(two ? "win" : "lose");
+          if (multi ? s.players.filter((q) => q.alive).length <= 1 : wjOver(s)) {
+            const sc = wjScore(s);
+            if (multi) setWinner(s.players.findIndex((q) => q.alive));
+            setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setP("over"); sfx(multi ? "win" : "lose");
           }
         }
-        setScore(wjScore(st.current));
+        const sc = wjScore(st.current); setScores(st.current.players.map((q) => (q.alive ? sc : q.score)));
       } else acc = 0;
       draw(now);
     };
@@ -52,27 +51,15 @@ export default function WallJump() {
       const c = canvas.current; if (!c) return;
       const ctx = prep(c, c.clientWidth || cw, c.clientHeight || ch, WJ.w); if (!ctx) return;
       const s = st.current, off = ph.current === "play" ? s.dist : now / 40;
-      const bg = ctx.createLinearGradient(0, 0, 0, WJ.h); bg.addColorStop(0, "#1e1b4b"); bg.addColorStop(1, "#312e81"); ctx.fillStyle = bg; ctx.fillRect(0, 0, WJ.w, WJ.h);
-      ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1;
-      for (let y = -((off * 0.6) % 24); y < WJ.h; y += 24) { ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(WJ.w - 14, y); ctx.stroke(); }
-      // brick walls
-      for (const side of [0, 1]) {
-        const x0 = side === 0 ? 0 : WJ.w - 5; ctx.fillStyle = "#0f172a"; ctx.fillRect(x0, 0, 5, WJ.h);
-        ctx.fillStyle = "#475569"; for (let y = -((off) % 10); y < WJ.h; y += 10) ctx.fillRect(x0 + (side === 0 ? 3.4 : 0), y, 1.6, 10);
-      }
+      cartoonSky(ctx, WJ.w, WJ.h, theme.current, off);
+      for (const g of s.segs) { wallBlock(ctx, 0, WJ.w, g.y, g.h, g.l, theme.current); wallBlock(ctx, 1, WJ.w, g.y, g.h, g.r, theme.current); }
       for (const o of s.obstacles) {
-        const x = o.side === 0 ? 5 : WJ.w - 5 - o.len, w = o.len - 0;
-        if (o.len > 30) { ctx.fillStyle = "#94a3b8"; ctx.fillRect(x, o.y, w, o.h); ctx.fillStyle = "#cbd5e1"; ctx.fillRect(x, o.y, w, 1.8); ctx.fillStyle = "#475569"; for (let k = 4; k < w; k += 9) ctx.fillRect(x + k, o.y + 2.5, 2, o.h - 4); }
-        else { ctx.fillStyle = "#b45309"; ctx.fillRect(x, o.y, w, o.h); ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.6; ctx.strokeRect(x + 0.8, o.y + 0.8, w - 1.6, o.h - 1.6); ctx.beginPath(); ctx.moveTo(x, o.y); ctx.lineTo(x + w, o.y + o.h); ctx.moveTo(x + w, o.y); ctx.lineTo(x, o.y + o.h); ctx.stroke(); }
+        if (o.kind === "crate") crate(ctx, o.x, o.y, o.w, o.h);
+        else { ctx.fillStyle = "#a4553d"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
       }
       s.players.forEach((p, i) => {
-        if (!p.alive && ph.current === "over") ctx.globalAlpha = 0.35;
-        const x = wjX(p), y = WJ.py, face = p.t >= 0 ? (p.side === 0 ? 1 : -1) : p.side === 0 ? 1 : -1, spin = p.t >= 0 ? p.t * Math.PI * 2 * (p.side === 0 ? 1 : -1) : 0;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(spin);
-        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = COLORS[i]; ctx.fillRect(-5, -2.3, 10, 2.4);
-        ctx.fillStyle = "#fde68a"; ctx.fillRect(face * 0.4 - 2.2, -0.2, 4.4, 2); ctx.fillStyle = "#fff"; ctx.fillRect(face * 1.6 - 0.7, 0.2, 1.2, 1.2);
-        ctx.restore(); ctx.globalAlpha = 1;
+        const x = wjX(s, p), dir = (p.t >= 0 ? (p.side === 0 ? 1 : -1) : p.side === 0 ? 1 : -1) as 1 | -1;
+        ninja(ctx, x, WJ.py, NINJA[i], dir, 1, p.t >= 0 ? Math.sin(p.t * Math.PI) * 0.6 * dir : 0, !p.alive);
       });
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
@@ -81,34 +68,36 @@ export default function WallJump() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      const two = st.current.players.length > 1;
-      if (e.key === " " || e.key === "ArrowUp") { e.preventDefault(); if (ph.current === "over") start(); else if (!two) jump(0); }
-      else if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") { e.preventDefault(); jump(0); }
-      else if (e.key === "l" || e.key === "L" || e.key === "ArrowRight") { e.preventDefault(); jump(two ? 1 : 0); }
+      const np = st.current.players.length;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (ph.current === "over") start(); else jump(0); return; }
+      const i = KEYS.indexOf(e.key.toLowerCase());
+      if (i >= 0 && i < np) { e.preventDefault(); jump(i); } else if (np === 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp")) { e.preventDefault(); jump(0); }
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   });
 
   if (phase === "intro") return (
-    <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Balken aus. Tippen = Sprung. Allein oder zu zweit an einem Gerät." labels={WJ_DIFFS.map((d) => d.label)}
+    <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät." labels={WJ_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
-      extra={<Seg<"1" | "2"> value={mode} label={t("Spieler")} onChange={setMode} options={[{ id: "1", label: t("1 Spieler") }, { id: "2", label: t("2 Spieler") }]} />} />
+      extra={<Seg<"1" | "2" | "3" | "4"> value={count} label={t("Spieler")} onChange={setCount} options={[{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4" }]} />} />
   );
-  const two = mode === "2", bst = best[diff] ?? 0;
+  const multi = n > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
   return (
     <div className="stack wj">
-      <div className="wj-top">
-        {two ? <><span className="wj-pill" style={{ background: COLORS[0] }}>{t("Blau")}</span><Stat label={t("Strecke")} value={score} accent /><span className="wj-pill" style={{ background: COLORS[1] }}>{t("Rot")}</span></> : <><Stat label={t("Strecke")} value={score} accent /><Stat label={t("Rekord")} value={Math.max(bst, score)} /></>}
-        <Button icon={<RotateCcw size={16} />} onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Menü")} />
-      </div>
       <div className="cv-wrap" ref={wrap}>
-        <div className="cv-box" style={{ width: cw, height: ch }}>
-          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Wandsprung-Spielfeld")} onPointerDown={(e) => { e.preventDefault(); if (!two) jump(0); }} />
-          {phase === "over" && <div className="cv-over"><Result kind={two ? "info" : score >= bst && score > 0 ? "win" : "lose"} title={two ? (winner === 0 ? t("Blau gewinnt!") : winner === 1 ? t("Rot gewinnt!") : t("Unentschieden")) : t("Erwischt!")} text={two ? t("{n} m weit", { n: score }) : score >= bst && score > 0 ? t("Neuer Rekord: {n} m!", { n: score }) : t("{n} m weit", { n: score })} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} /></div>}
+        <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
+          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Wandsprung-Spielfeld")} onPointerDown={(e) => { e.preventDefault(); if (!multi) jump(0); }} />
+          {Array.from({ length: n }, (_, i) => (
+            <div key={i} className={`wj-pill ${CORNER[i]}`}><b style={{ color: NINJA[i] }}>{scores[i] ?? 0}</b></div>
+          ))}
+          {Array.from({ length: n }, (_, i) => (
+            <button key={i} type="button" className={`wj-big ${CORNER[i]}`} style={{ "--bc": multi ? NINJA[i] : "#ff5a52" } as React.CSSProperties} aria-label={t("Springen")} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); jump(i); }} />
+          ))}
+          <button type="button" className="wj-x" onClick={() => setP("intro")} aria-label={t("Menü")}><X size={20} /></button>
+          {phase === "over" && <div className="cv-over"><Result kind={multi ? "info" : sc >= bst && sc > 0 ? "win" : "lose"} title={multi ? (winner !== null && winner >= 0 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[winner]) }) : t("Unentschieden")) : t("Erwischt!")} text={multi ? t("{n} m weit", { n: sc }) : sc >= bst && sc > 0 ? t("Neuer Rekord: {n} m!", { n: sc }) : t("{n} m weit", { n: sc })} action={<Button variant="primary" onClick={start}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-      {two && <div className="wj-btns"><button type="button" style={{ background: COLORS[0] }} onPointerDown={(e) => { e.preventDefault(); jump(0); }}>{t("Springen")}</button><button type="button" style={{ background: COLORS[1] }} onPointerDown={(e) => { e.preventDefault(); jump(1); }}>{t("Springen")}</button></div>}
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{two ? t("Blau: Taste A · Rot: Taste L (oder die beiden Knöpfe)") : t("Tippen, klicken oder Leertaste: springen.")}</p>
+      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{multi ? t("Tasten: {k}", { k: KEYS.slice(0, n).map((k) => k.toUpperCase()).join(" · ") }) : t("Tippen, klicken oder Leertaste: springen.")}</p>
     </div>
   );
 }
