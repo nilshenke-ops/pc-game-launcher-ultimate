@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { GR, GR_DIFFS, grBot, grFlip, grNew, grOver, grScore, grStep, grY, type Gr, type GrDiff } from "../../lib/gravityrun";
+import { GR, GR_DIFFS, grBot, grFlip, grFrac, grNew, grOver, grScore, grStep, grY, type Gr, type GrDiff } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -57,11 +57,23 @@ export default function GravityRun() {
         // floor and ceiling
         ctx.fillStyle = "#7c3f4b"; ctx.fillRect(0, GR.h - 3, GR.w, 3); ctx.fillRect(0, 0, GR.w, 3);
         for (const b of s.blocks) {
-          const y = b.side === 0 ? GR.h - GR.block : 0; ctx.fillStyle = "#8a4b57"; ctx.fillRect(b.x, y, b.w, GR.block); ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.strokeRect(b.x, y, b.w, GR.block);
-          ctx.fillStyle = "#c27a86"; ctx.fillRect(b.x + 1, b.side === 0 ? y + 1 : y + GR.block - 3.4, b.w - 2, 2.4);
+          const up = b.side === 1; ctx.save(); if (up) { ctx.translate(0, GR.h); ctx.scale(1, -1); } // draw as if on the floor
+          ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.lineJoin = "round";
+          if (b.kind === "spike") {
+            const n = Math.max(2, Math.round(b.w / 7)), sw = b.w / n; ctx.fillStyle = "#d7dbe6";
+            for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.moveTo(b.x + k * sw, GR.h); ctx.lineTo(b.x + (k + 0.5) * sw, GR.h - b.h); ctx.lineTo(b.x + (k + 1) * sw, GR.h); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          } else {
+            const y = GR.h - b.h; const g = ctx.createLinearGradient(0, y, 0, GR.h); g.addColorStop(0, "#9a5562"); g.addColorStop(1, "#7a3f4c");
+            ctx.fillStyle = g; ctx.fillRect(b.x, y, b.w, b.h); ctx.strokeRect(b.x, y, b.w, b.h);
+            ctx.fillStyle = "#d58a96"; ctx.fillRect(b.x + 1, y + 1, b.w - 2, 2.4);
+            ctx.strokeStyle = "rgba(11,11,18,.35)"; ctx.lineWidth = 0.8; for (let yy = y + 9; yy < GR.h - 2; yy += 9) { ctx.beginPath(); ctx.moveTo(b.x + 1, yy); ctx.lineTo(b.x + b.w - 1, yy); ctx.stroke(); }
+          }
+          ctx.restore();
         }
-        const ceil = p.t < 0 ? p.side === 1 : p.side === 0 ? p.t > 0.5 : p.t <= 0.5;
-        ninja(ctx, GR.rx, grY(p), i === 1 && cpu ? "#9ca3af" : NINJA[i], 1, 1, ceil ? Math.PI : 0, !p.alive);
+        const sq = p.land > 0 ? 1 - Math.sin((p.land / 0.12) * Math.PI) * 0.16 : 1, flipY = p.g === -1 ? -1 : 1;
+        ctx.save(); ctx.translate(GR.rx, grY(p)); ctx.rotate(Math.PI * grFrac(p)); ctx.scale(1 / sq * 1.0, sq); ctx.translate(-GR.rx, -grY(p)); void flipY;
+        ninja(ctx, GR.rx, grY(p), i === 1 && cpu ? "#9ca3af" : NINJA[i], 1, 1, 0, !p.alive);
+        ctx.restore();
         ctx.restore();
         if (i > 0) { ctx.fillStyle = "#0b0b12"; ctx.fillRect(0, i * GR.h - 0.6, GR.w, 1.2); }
       });
