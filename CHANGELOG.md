@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.145.0 – 2026-12-16
+
+### Neu
+- Gravity Run: CPU-Gegner (0 bis 3) mit Vorausschau und kleinen Fehlern; sie bekommen keinen eigenen Knopf, nur echte Spieler haben einen.
+- Gravity Run: Im Duell zählt jeder Sturz eines Gegners einen Punkt für alle, die noch laufen. Neue Runden starten automatisch, wer zuerst 5 Punkte hat, gewinnt.
+- Neues Ende-Menü im dunklen Stil mit Blender-Figuren: Siegerninja mit Krone und Pokal, Verlierer mit Sternen, dazu Punktetafel, „Nochmal" und „Menü".
+
+### Verbessert
+- Gravity Run: Ausgeschiedene Ninjas verschwinden jetzt, ihr Knopf und ihre Punktetafel werden abgeblendet.
+- Gravity Run: Der Menü-Knopf ist jetzt ein kleines, dezentes Symbol oben in der Mitte statt des weißen Kreuzes unten.
+
+### Behoben
+- Gravity Run: Die Füße der Ninjas stehen jetzt an der Wand, die Figur läuft mit dem Kopf zur Schachtmitte nach oben.
+
 ## 3.144.0 – 2026-12-16
 
 ### Verbessert

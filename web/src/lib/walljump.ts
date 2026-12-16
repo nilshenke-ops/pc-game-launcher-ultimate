@@ -6,7 +6,7 @@ export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4, arc: 13, bu
 const DIFF = { easy: { speed: 36, gap: 1.55, pillars: 0.1 }, normal: { speed: 48, gap: 1.3, pillars: 0.22 }, hard: { speed: 62, gap: 1.1, pillars: 0.3 }, extra: { speed: 78, gap: 0.95, pillars: 0.4 } } as const;
 export interface WjSeg { y: number; h: number; l: number; r: number }
 export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; y: number; w: number; h: number }
-export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number }
+export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; think?: number; slip?: 0 | 1 }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
 export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.45, time * 0.006));
@@ -21,8 +21,9 @@ function addSeg(s: Wj) {
   const l = pick(), r = pick();
   s.segY -= h; s.segs.push({ y: s.segY, h, l, r });
 }
-export function wjNew(diff: WjDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Wj {
-  const s: Wj = { diff, time: 0, dist: 0, segs: [{ y: 0, h: WJ.h + 40, l: 6, r: 6 }], obstacles: [], spawnY: 20, segY: 0, players: Array.from({ length: players }, (_, i) => ({ side: (i % 2) as 0 | 1, t: -1, fx: 0, alive: true, score: 0, buf: 0 })), rng };
+/** `players` runners in total; the last `bots` of them are computer-controlled (no button). */
+export function wjNew(diff: WjDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random, bots = 0): Wj {
+  const s: Wj = { diff, time: 0, dist: 0, segs: [{ y: 0, h: WJ.h + 40, l: 6, r: 6 }], obstacles: [], spawnY: 20, segY: 0, players: Array.from({ length: players }, (_, i) => ({ side: (i % 2) as 0 | 1, t: -1, fx: 0, alive: true, score: 0, buf: 0, bot: i >= players - bots, think: 0 })), rng };
   s.segs[0].y = -40; s.segY = -40;
   while (s.segY > -260) addSeg(s);
   return s;
@@ -69,6 +70,48 @@ export function wjStep(s: Wj, dt: number): { died: number[] } {
     if (s.obstacles.some((o) => hits(s, p, o))) { p.alive = false; p.score = Math.floor(s.dist / 10); died.push(i); }
   });
   return { died };
+}
+/** Advance a copy of the world for the player alone by `dur` seconds. Returns false if it was hit. */
+function adv(c: Wj, p: WjPlayer, dur: number): boolean {
+  const dt = 1 / 60;
+  for (let k = 0; k < Math.round(dur / dt); k++) {
+    c.time += dt; const dy = wjSpeed(c.diff, c.time) * dt;
+    for (const o of c.obstacles) o.y += dy;
+    for (const g of c.segs) g.y += dy;
+    if (p.t >= 0) { p.t += dt / WJ.flight; if (p.t >= 1) { p.t = -1; p.side = p.side === 0 ? 1 : 0; } }
+    if (c.obstacles.some((o) => hits(c, p, o))) return false;
+  }
+  return true;
+}
+const fork = (c: Wj, p: WjPlayer): [Wj, WjPlayer] => { const q = { ...p, buf: 0 }; return [{ ...c, obstacles: c.obstacles.map((o) => ({ ...o })), segs: c.segs.map((g) => ({ ...g })), players: [q] } as Wj, q]; };
+/** Can the player survive `depth` more decision steps (stay or jump every 0.14 s)? Depth-first, "stay" tried first. */
+function survives(c: Wj, p: WjPlayer, depth: number): boolean {
+  if (depth <= 0) return true;
+  for (const jump of p.t < 0 ? [false, true] : [false]) {
+    const [d, q] = fork(c, p);
+    if (jump) { q.fx = surface(d, q.side, WJ.py); q.t = 0; }
+    if (adv(d, q, 0.14) && survives(d, q, depth - 1)) return true;
+  }
+  return false;
+}
+/** Would player i survive ~1.3 s if it jumps now / stays now? */
+export function wjSafe(s: Wj, i: number, jump: boolean, depth = 9): boolean {
+  const [d, q] = fork(s, s.players[i]);
+  if (jump) { if (q.t >= 0) return false; q.fx = surface(d, q.side, WJ.py); q.t = 0; }
+  return adv(d, q, 0.14) && survives(d, q, depth - 1);
+}
+/** Computer opponent: looks ahead, reacts with a small delay and now and then makes a mistake (more often on easy). */
+const MISS = { easy: 0.07, normal: 0.035, hard: 0.015, extra: 0.005 } as const;
+export function wjBotStep(s: Wj, dt: number) {
+  s.players.forEach((p, i) => {
+    if (!p.bot || !p.alive || p.t >= 0) return;
+    p.think = (p.think ?? 0) - dt; if (p.think > 0) return;
+    p.think = 0.03 + s.rng() * 0.04;
+    if (wjSafe(s, i, false)) { p.slip = undefined; return; }
+    if (p.slip === undefined) p.slip = s.rng() < MISS[s.diff] ? 1 : 0; // one roll per threat: did it notice in time?
+    if (p.slip) return;
+    if (wjSafe(s, i, true)) wjJump(s, i);
+  });
 }
 export const wjOver = (s: Wj) => s.players.every((p) => !p.alive);
 export const wjScore = (s: Wj) => Math.floor(s.dist / 10);

@@ -838,7 +838,7 @@ Menü Spielbegleiter → Minispiele → Schrauben-Sortierer. Muttern nur auf gle
 ## Gravity Run
 Seite: /gravity-run
 Stichworte: gravity run wandsprung wand springen ninja kisten balken zu zweit arcade schwierigkeit
-Menü Spielbegleiter → Minispiele → Gravity Run. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen, die Wände verengen sich. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), vier Schwierigkeiten; der Rekord bleibt pro Stufe auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Gravity Run. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen, die Wände verengen sich. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), auf Wunsch mit CPU-Gegnern (ohne eigenen Knopf), vier Schwierigkeiten. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt, wer zuerst 5 Punkte hat, gewinnt; allein bleibt der Rekord pro Stufe auf dem Gerät.
 
 ## Kopfball-Fußball
 Seite: /kopfball
