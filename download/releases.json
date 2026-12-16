@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.148.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion.exe",
+    "size": 108405247,
+    "sha256": "660662ad00209e30ad0b955928fe765d2dad372c4f7b400b9cec3ad1a80b69d9",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.148.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion-3.148.0-win-x64.zip",
+      "size": 102666702,
+      "sha256": "c4eb19cdde81f15dd29163104a6bcd3a8d45d2f7863a8a5a6573402a40d36e29"
+    },
+    "notes": "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten.",
+    "changes": {
+      "neu": [
+        "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "6UreuFKzP9HCxfpxPKSSYDOuNRWuTHEVhPsZxVoBlekyrNi05YL0w0Y2p+bDgU1uxoZHJPdZs8INLtKslBqFtQ=="
+  },
+  {
     "version": "3.145.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1278,31 +1302,5 @@
       ]
     },
     "signature": "IK3EYSmGd2F9x0YGfOWoy4A50J6HiOtvw80Y8x1xrEQJ2oPFh9Grh4bNby/lL/iUeIvb3m1AN6UJmo02zvXKFg=="
-  },
-  {
-    "version": "3.103.1",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion.exe",
-    "size": 106443726,
-    "sha256": "70e30d754ec3fe401ec77a160d5be4811e79445000b5b62bfba470531001ebde",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.103.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.103.1/PCGameLauncherCompanion-3.103.1-win-x64.zip",
-      "size": 100704866,
-      "sha256": "9f1dca9019e8c11cb10dbe617abf8982c05b32317f75e6d02664150d4d14c8a4"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Wortraten: Auf dem iPad im Hochformat lag die Buchstaben-Tastatur über dem Ballonbild und lief rechts aus dem Bildschirm; auch lange Wörter passen jetzt in die Zeile.",
-        "Lichter aus: Das 5×5-Feld war auf dem Handy breiter als der Bildschirm.",
-        "Einstellungen: Warnung „controlled input to be uncontrolled“, wenn der PC keinen Namen oder Port meldet."
-      ]
-    },
-    "signature": "zKUMn6JKBeDJVr9+5oBRMo+ne7FCJl+dTxrSac01m8WuHqRCNrJ2Q21Yu1a1noslTq4y74rpIG5Fq/GSXefXwQ=="
   }
 ]
