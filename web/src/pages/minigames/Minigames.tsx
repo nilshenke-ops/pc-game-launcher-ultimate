@@ -12,6 +12,7 @@ import "../apps.css";
 import "./minigames.css";
 import "./newgames.css";
 import "./polish.css";
+import "./arcade34.css";
 
 const TicTacToe = lazy(() => import("./TicTacToe"));
 const FlagQuiz = lazy(() => import("./FlagQuiz"));
@@ -46,6 +47,9 @@ const Ladders = lazy(() => import("./Ladders"));
 const Gomoku = lazy(() => import("./Gomoku"));
 const Invaders = lazy(() => import("./Invaders"));
 const Flutter = lazy(() => import("./Flutter"));
+const BlockPuzzle = lazy(() => import("./BlockPuzzle"));
+const NutsBolts = lazy(() => import("./NutsBolts"));
+const WallJump = lazy(() => import("./WallJump"));
 const Simon = lazy(() => import("./Quick").then((m) => ({ default: m.Simon })));
 const LightsOut = lazy(() => import("./Quick").then((m) => ({ default: m.LightsOut })));
 const SlidePuzzle = lazy(() => import("./Quick").then((m) => ({ default: m.SlidePuzzle })));
@@ -55,14 +59,14 @@ const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction
 const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
   chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
-  geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
+  geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 const SECTIONS: { title: string; ids: GameId[] }[] = [
   { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
   { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
-  { title: "Denken & Wörter", ids: ["words", "flags", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
-  { title: "Arcade & Geschick", ids: ["hockey", "bricks", "snake", "blocks", "invaders", "flutter", "simon", "reaction", "rps"] },
+  { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
+  { title: "Arcade & Geschick", ids: ["hockey", "bricks", "snake", "blocks", "invaders", "flutter", "walljump", "simon", "reaction", "rps"] },
 ];
 /** First sentence of the description – the card is for browsing, the game page has the full text. */
 const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };

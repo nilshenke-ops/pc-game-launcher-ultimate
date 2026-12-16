@@ -825,6 +825,10 @@ Seite: /sternenwaechter
 Stichworte: sternenwächter invaders space shooter schießen wellen aliens arcade
 Menü Spielbegleiter → Minispiele → Sternenwächter. Weltraum-Ballerspiel in Wellen: Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen; am Handy Finger ziehen, geschossen wird automatisch. Läuft ohne PC.
 
+## Blockrätsel, Schrauben-Sortierer und Wandsprung
+
+Menü Spielbegleiter → Minispiele. Drei Spiele mit Schwierigkeits-Regler auf dem Startbild. Blockrätsel: Blöcke aufs 8×8-Feld tippen oder ziehen, volle Reihen und Spalten verschwinden, mit Rückgängig, Besen (einmal pro Spiel) und Hinweis. Schrauben-Sortierer: Muttern nur auf gleiche Farbe oder leere Schraube legen, bis jede Schraube eine Farbe hat; Rückgängig, Hinweis, bis zu zwei zusätzliche Schrauben. Wandsprung: Tippen springt zur anderen Wand, Kisten und Balken ausweichen; allein oder zu zweit (Blau Taste A, Rot Taste L).
+
 ## Flatterflug
 Seite: /flatterflug
 Stichworte: flatterflug flappy vogel lücken hindernisse arcade

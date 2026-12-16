@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.134.0 – 2026-12-16
+
+### Neu
+- Drei neue Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes, keine Originalgrafiken): **Schrauben-Sortierer** (Muttern auf Schrauben nach Farbe sortieren, viele Level, Rückgängig, Hinweis, Schraube hinzufügen), **Wandsprung** (von Wand zu Wand springen und Kisten ausweichen, allein oder zu zweit an einem Gerät) und **Blockrätsel** (8×8-Feld mit drei Blöcken pro Runde, Allzeit-Rekord, Rückgängig, Besen und Hinweis).
+- Alle drei starten mit einem Startbild und einem Schwierigkeits-Regler (Leicht bis Extra schwer bzw. Schwerer-Modus); die Schwierigkeit und die Rekorde bleiben pro Stufe auf dem Gerät.
+
 ## 3.133.0 – 2026-12-16
 
 ### Neu

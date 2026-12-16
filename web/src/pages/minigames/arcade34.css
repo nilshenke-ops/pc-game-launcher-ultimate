@@ -1,0 +1,60 @@
+/* 3.134: Blockrätsel, Schrauben-Sortierer, Wandsprung and their difficulty start screen */
+.di-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 4px 4px; text-align: center; }
+.di-wrap h2 { margin: 0; font-size: 1.5rem; }
+.di-text { margin: 0; max-width: 460px; color: var(--muted, #94a3b8); line-height: 1.5; }
+.di-card { --tone: #34d399; width: min(100%, 420px); padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--tone) 14%, rgba(15, 23, 42, .85)); border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); display: flex; flex-direction: column; gap: 10px; transition: background .25s, border-color .25s; }
+.di-level { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--tone); font-size: 1.25rem; letter-spacing: .06em; text-transform: uppercase; }
+.di-slider { width: 100%; accent-color: var(--tone); height: 28px; }
+.di-ticks { display: flex; justify-content: space-between; gap: 4px; }
+.di-ticks button { flex: 1; background: none; border: 0; color: rgba(255, 255, 255, .5); font-size: .72rem; padding: 4px 2px; cursor: pointer; }
+.di-ticks button.on { color: var(--tone); font-weight: 700; }
+.di-card small { color: rgba(255, 255, 255, .55); }
+.di-art { margin-bottom: 4px; }
+.bp-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 96px; }
+.bp-art i { aspect-ratio: 1; border-radius: 4px; background: rgba(255, 255, 255, .1); }
+.nb-art { display: flex; gap: 14px; }
+.nb-art div { display: flex; flex-direction: column-reverse; gap: 3px; padding: 6px 4px; border-radius: 8px; background: rgba(255, 255, 255, .06); }
+.nb-art span { width: 28px; height: 14px; border-radius: 4px; }
+
+/* --- Blockrätsel --- */
+.bp { align-items: center; }
+.bp-top { display: flex; align-items: center; gap: 10px; width: min(100%, 440px); }
+.bp-tools { display: flex; gap: 6px; margin-left: auto; }
+.bp-board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 6px; width: min(100%, 440px); aspect-ratio: 1; border-radius: 16px; background: #0f172a; border: 2px solid #1e293b; touch-action: none; user-select: none; }
+.bp-cell { border-radius: 6px; background: rgba(148, 163, 184, .12); transition: background .12s, transform .12s; }
+.bp-cell.on { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 2px 0 rgba(255, 255, 255, .3); }
+.bp-cell.ghost { opacity: .6; outline: 2px solid rgba(255, 255, 255, .5); }
+.bp-cell.bad { background: rgba(244, 63, 94, .45); }
+.bp-cell.flash { animation: bp-flash .38s ease; }
+@keyframes bp-flash { 0% { background: #fff; transform: scale(1.15); } 100% { transform: scale(1); } }
+.bp-tray { display: flex; justify-content: center; gap: 12px; width: min(100%, 440px); }
+.bp-slot { flex: 1; min-height: 96px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(15, 23, 42, .7); border: 2px solid transparent; cursor: grab; touch-action: none; }
+.bp-slot.sel { border-color: #fbbf24; background: rgba(251, 191, 36, .1); }
+.bp-slot:disabled { opacity: .3; }
+.bp-mini { display: grid; gap: 2px; max-width: 100%; }
+.bp-mini i { aspect-ratio: 1; border-radius: 3px; display: block; }
+
+/* --- Schrauben-Sortierer --- */
+.nb { align-items: center; }
+.nb-top { display: flex; align-items: center; gap: 10px; width: min(100%, 520px); }
+.nb-field { display: grid; gap: 14px 8px; width: min(100%, 520px); padding: 8px 4px; }
+.nb-bolt { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 168px; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 10px; }
+.nb-bolt.sel { background: rgba(251, 191, 36, .1); }
+.nb-bolt.hint-from { outline: 2px dashed #f59e0b; }
+.nb-bolt.hint-to { outline: 2px dashed #22c55e; }
+.nb-rod { position: absolute; bottom: 0; left: 50%; width: 10px; height: 100%; transform: translateX(-50%); border-radius: 5px 5px 0 0; background: linear-gradient(90deg, #64748b, #cbd5e1 45%, #64748b); }
+.nb-rod::after { content: ""; position: absolute; left: -16px; right: -16px; bottom: -4px; height: 8px; border-radius: 4px; background: #334155; }
+.nb-stack { position: relative; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding-bottom: 6px; z-index: 1; }
+.nb-nut { width: 46px; height: 32px; display: grid; place-items: center; color: rgba(255, 255, 255, .92); background: var(--nc); clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .4)); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22); transition: transform .15s; }
+.nb-nut.lift { transform: translateY(-18px); }
+.nb-bolt.done .nb-nut { filter: brightness(1.15); }
+.nb-bar { display: flex; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .nb-nut { width: 40px; height: 28px; } .nb-bolt { height: 150px; } }
+
+/* --- Wandsprung --- */
+.wj { align-items: center; }
+.wj-top { display: flex; align-items: center; gap: 10px; }
+.wj-pill { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; }
+.wj-btns { display: flex; gap: 12px; width: min(100%, 420px); }
+.wj-btns button { flex: 1; min-height: 64px; border: 0; border-radius: 16px; color: #fff; font-size: 1.1rem; font-weight: 800; touch-action: none; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+.wj-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
