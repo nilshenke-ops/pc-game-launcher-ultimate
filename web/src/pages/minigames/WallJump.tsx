@@ -15,13 +15,14 @@ import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } f
 
 const IDX = WJ_DIFFS.map((d) => d.id), CORNER = ["tl", "br", "tr", "bl"], KEYS = ["a", "l", "z", "m"], WIN_PTS = 5;
 type Phase = "intro" | "play" | "round" | "over";
-const NOTCH = 1; // the body centre sits this far off the wall so it stands on it without sinking in
-/** Pose of a runner: always upright (feet down), face towards the direction it looks – the shaft when clinging, the target wall when jumping. */
+const NOTCH = 3; // the body centre sits this far off the wall so the feet touch it
+/** Pose of a runner (canvas order: rotate first, then mirror): clinging, the feet touch the wall, the head points to the shaft and the face looks up on BOTH walls;
+ * in flight it turns upright, faces the target wall and lands feet-first on the other side. */
 function pose(p: { side: 0 | 1; t: number }) {
-  const from = p.side, to = p.side === 0 ? 1 : 0, d = (w: 0 | 1) => (w === 0 ? 1 : -1) as 1 | -1;
-  if (p.t < 0) return { dir: d(from), phi: 0, off: from === 0 ? NOTCH : -NOTCH };
-  const dir = d(to), k = Math.abs(1 - 2 * p.t);
-  return { dir, phi: Math.sin(p.t * Math.PI) * 0.3, off: (p.t < 0.5 ? (from === 0 ? NOTCH : -NOTCH) : (to === 0 ? NOTCH : -NOTCH)) * k * k };
+  const from = p.side, to = p.side === 0 ? 1 : 0, d = (w: 0 | 1) => (w === 0 ? -1 : 1) as 1 | -1, CL = -Math.PI / 2;
+  if (p.t < 0) return { dir: d(from), phi: CL, off: from === 0 ? NOTCH : -NOTCH };
+  const w = p.t < 0.5 ? from : to, k = Math.abs(1 - 2 * p.t);
+  return { dir: d(w), phi: CL + (Math.PI / 2) * Math.sin(p.t * Math.PI), off: (w === 0 ? NOTCH : -NOTCH) * k * k };
 }
 export default function WallJump() {
   const [diff, setDiff] = useStored<WjDiff>("pgl.mg.wj.diff", "normal");
