@@ -1,25 +1,26 @@
 {
-  "version": "3.135.0",
+  "version": "3.135.1",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion.exe",
-  "size": 106692605,
-  "sha256": "5bb6c5e6262cdd9824235f56c03223860281dff625f3996d23514fe0154de354",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.1/PCGameLauncherCompanion.exe",
+  "size": 106692997,
+  "sha256": "6949f1b55b17137ff7fac0b5220eb4c19182ede1e3805d89e54ddebc606c9221",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.135.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion-3.135.0-win-x64.zip",
-    "size": 100953736,
-    "sha256": "6c7662fcdef70ca8de2fbd19e5c846b01667ed0a2aa2dc3224cfee03617f5116"
+    "fileName": "PCGameLauncherCompanion-3.135.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.1/PCGameLauncherCompanion-3.135.1-win-x64.zip",
+    "size": 100954047,
+    "sha256": "c3d6eb3671b4ae0c9bbf552c6df7c0af814e2bd435fbb204be9d863eec767d91"
   },
-  "notes": "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen). · Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur.",
+  "notes": "Kopfball-Fußball: größeres Spielfeld und größere Figuren und Ball.",
   "changes": {
-    "neu": [
-      "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen).",
-      "Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur."
+    "neu": [],
+    "verbessert": [
+      "Kopfball-Fußball: größeres Spielfeld und größere Figuren und Ball."
     ],
-    "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Schach zu viert: Die Figuren waren in Safari (iPad) doppelt so groß wie ihr Feld und überlappten sich – sie haben jetzt eine feste Größe pro Feld."
+    ]
   },
-  "signature": "C8iEa35tKWrnenLTkUqfgbFR4BczcokHvWTgmfDJY9Sbr8hurirXO6enWDxxxGP/kQ6uC8aw9XK9i7J2uQzAHA=="
+  "signature": "+cIG0k99CwtB4F3XoXcanabWgvUGdhhhFuVWJl/ljpRvl7pAWqzGU+GZH8e5F/me8935Zj0SM0ofjegClCFFsg=="
 }

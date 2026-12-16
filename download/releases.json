@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.135.1",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.1/PCGameLauncherCompanion.exe",
+    "size": 106692997,
+    "sha256": "6949f1b55b17137ff7fac0b5220eb4c19182ede1e3805d89e54ddebc606c9221",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.135.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.1/PCGameLauncherCompanion-3.135.1-win-x64.zip",
+      "size": 100954047,
+      "sha256": "c3d6eb3671b4ae0c9bbf552c6df7c0af814e2bd435fbb204be9d863eec767d91"
+    },
+    "notes": "Kopfball-Fußball: größeres Spielfeld und größere Figuren und Ball.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Kopfball-Fußball: größeres Spielfeld und größere Figuren und Ball."
+      ],
+      "behoben": [
+        "Schach zu viert: Die Figuren waren in Safari (iPad) doppelt so groß wie ihr Feld und überlappten sich – sie haben jetzt eine feste Größe pro Feld."
+      ]
+    },
+    "signature": "+cIG0k99CwtB4F3XoXcanabWgvUGdhhhFuVWJl/ljpRvl7pAWqzGU+GZH8e5F/me8935Zj0SM0ofjegClCFFsg=="
+  },
+  {
     "version": "3.135.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1272,29 +1298,5 @@
       "behoben": []
     },
     "signature": "R8+8nvGiDfJZ1qlz1mNPbZaz3Z6gPt6IDTJyPc+d/8ImIbJ7ViIFzJLh10/YedKoYZwtJgcTOkpJGAFRlTQc+w=="
-  },
-  {
-    "version": "3.99.3",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion.exe",
-    "size": 106060677,
-    "sha256": "e5572281bed0be949aea64a439ebdc9447b0563d5a5bbce8b36d8c1a77ed7c9e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.99.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.99.3/PCGameLauncherCompanion-3.99.3-win-x64.zip",
-      "size": 100320885,
-      "sha256": "1d500452837ade74a8eec9986895f87ee113bea025d6172ca7f7e696f2f6ad0c"
-    },
-    "notes": "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schach-Analyse aufgeräumt: „Vorheriger/Nächster Fehler“ sitzen jetzt als zwei breite Knöpfe direkt unter der Zugsteuerung (vorher überlappten sie), auf dem Handy steht die Zugliste gleich unter dem Brett."
-      ],
-      "behoben": []
-    },
-    "signature": "xFiAQbG+U9LSePh6kmTUo37ZW+NATKggoxKxah5toZn4KVTIM+ewoT/SUk9aH1oW4q20HUp3prt5F4qFLm1kOQ=="
   }
 ]
