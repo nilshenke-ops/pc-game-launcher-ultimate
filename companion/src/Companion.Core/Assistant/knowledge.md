@@ -825,6 +825,21 @@ Seite: /sternenwaechter
 Stichworte: sternenwächter invaders space shooter schießen wellen aliens arcade
 Menü Spielbegleiter → Minispiele → Sternenwächter. Weltraum-Ballerspiel in Wellen: Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen; am Handy Finger ziehen, geschossen wird automatisch. Läuft ohne PC.
 
+## Blockrätsel
+Seite: /blockraetsel
+Stichworte: blockrätsel block puzzle 8x8 reihen löschen besen hinweis schwierigkeit
+Menü Spielbegleiter → Minispiele → Blockrätsel. Blöcke aufs 8×8-Feld tippen oder ziehen, volle Reihen und Spalten verschwinden. Schwierigkeits-Regler auf dem Startbild (bis Schwerer-Modus), mit Rückgängig, Besen (einmal pro Spiel) und Hinweis; der Allzeit-Rekord bleibt pro Stufe auf dem Gerät.
+
+## Schrauben-Sortierer
+Seite: /schrauben
+Stichworte: schrauben sortierer muttern nuts bolts farben sortieren level schwierigkeit
+Menü Spielbegleiter → Minispiele → Schrauben-Sortierer. Muttern nur auf gleiche Farbe oder eine leere Schraube legen, bis jede Schraube eine Farbe hat. Vier Schwierigkeiten (bis Extra schwer), viele Level, Rückgängig, Hinweis und bis zu zwei zusätzliche Schrauben.
+
+## Wandsprung
+Seite: /wandsprung
+Stichworte: wandsprung wand springen ninja kisten balken zu zweit arcade schwierigkeit
+Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Balken ausweichen. Allein oder zu zweit an einem Gerät (Blau Taste A, Rot Taste L), vier Schwierigkeiten; der Rekord bleibt pro Stufe auf dem Gerät.
+
 ## Flatterflug
 Seite: /flatterflug
 Stichworte: flatterflug flappy vogel lücken hindernisse arcade
