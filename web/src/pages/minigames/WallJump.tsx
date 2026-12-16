@@ -1,11 +1,12 @@
 // Wandsprung (3.134, rebuilt 3.136): 1–4 ninjas cling to the walls of a shaft that narrows and widens. Tap your corner button to jump.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { WJ, WJ_DIFFS, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
-import { Result, Seg, buzz, useStored } from "./shared";
+import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
 import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } from "./cartoon";
@@ -18,7 +19,7 @@ export default function WallJump() {
   const [phase, setPhase] = useState<"intro" | "play" | "over">("intro");
   const [scores, setScores] = useState<number[]>([0]), [winner, setWinner] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 140);
+  const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 0, phase);
   const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro"), theme = useRef<Theme>("desert"), n = Number(count);
   const setP = (p: "intro" | "play" | "over") => { ph.current = p; setPhase(p); };
 
@@ -82,9 +83,9 @@ export default function WallJump() {
       extra={<Seg<"1" | "2" | "3" | "4"> value={count} label={t("Spieler")} onChange={setCount} options={[{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4" }]} />} />
   );
   const multi = n > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
-  return (
-    <div className="stack wj">
-      <div className="cv-wrap" ref={wrap}>
+  return createPortal(
+    <div className="imm">
+      <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Wandsprung-Spielfeld")} onPointerDown={(e) => { e.preventDefault(); if (!multi) jump(0); }} />
           {Array.from({ length: n }, (_, i) => (
@@ -97,7 +98,7 @@ export default function WallJump() {
           {phase === "over" && <div className="cv-over"><Result kind={multi ? "info" : sc >= bst && sc > 0 ? "win" : "lose"} title={multi ? (winner !== null && winner >= 0 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[winner]) }) : t("Unentschieden")) : t("Erwischt!")} text={multi ? t("{n} m weit", { n: sc }) : sc >= bst && sc > 0 ? t("Neuer Rekord: {n} m!", { n: sc }) : t("{n} m weit", { n: sc })} action={<Button variant="primary" onClick={start}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{multi ? t("Tasten: {k}", { k: KEYS.slice(0, n).map((k) => k.toUpperCase()).join(" · ") }) : t("Tippen, klicken oder Leertaste: springen.")}</p>
-    </div>
+    </div>,
+    portalRoot(),
   );
 }

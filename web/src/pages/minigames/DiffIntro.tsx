@@ -1,5 +1,9 @@
 // Start screen of the arcade games (3.134, restyled 3.136): dark title band, light panel with a face that gets angrier, a fat difficulty slider and a big play pill.
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { portalRoot } from "./shared";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { t } from "../../lib/i18n";
 
 const TONES = ["#34d399", "#fbbf24", "#fb5b57", "#4f5bbf"];
@@ -16,11 +20,12 @@ export function Face({ level, tone }: { level: number; tone: string }) {
   );
 }
 export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, art }: { title: string; text: string; labels: string[]; index: number; onIndex: (i: number) => void; onPlay: () => void; extra?: ReactNode; art?: ReactNode }) {
-  const tone = TONES[index] ?? TONES[0], [help, setHelp] = useState(false);
+  const tone = TONES[index] ?? TONES[0], [help, setHelp] = useState(false), nav = useNavigate();
   const fill = labels.length > 1 ? `${(index / (labels.length - 1)) * 82 + 12}%` : "100%";
-  return (
+  return createPortal(
     <div className="di-wrap" style={{ "--tone": tone, "--fill": fill } as React.CSSProperties}>
       <div className="di-head">
+        <button type="button" className="di-back" onClick={() => nav("/minispiele")} aria-label={t("Zurück")}><ArrowLeft size={22} /></button>
         {art && <div className="di-art" aria-hidden>{art}</div>}
         <h2>{t(title)}</h2>
         <p>{t(text)}</p>
@@ -37,6 +42,7 @@ export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, 
         </div>
         {help && <p className="di-cap" style={{ fontWeight: 600 }}>{t(text)}</p>}
       </div>
-    </div>
+    </div>,
+    portalRoot(),
   );
 }

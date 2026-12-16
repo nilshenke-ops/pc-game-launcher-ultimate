@@ -1,11 +1,12 @@
 // Gravity Run (3.136): tap to flip gravity between floor and ceiling and run past the blocks. 1–4 players in their own lanes on the same course.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { GR, GR_DIFFS, grFlip, grNew, grOver, grScore, grStep, grY, type Gr, type GrDiff } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
-import { Result, Seg, buzz, useStored } from "./shared";
+import { Result, Seg, buzz, portalRoot, useStored } from "./shared";
 import { sfx } from "./fx";
 import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES, ninja } from "./cartoon";
@@ -19,7 +20,7 @@ export default function GravityRun() {
   const [scores, setScores] = useState<number[]>([0]), [winner, setWinner] = useState<number | null>(null);
   const n = Number(count) as 1 | 2 | 3 | 4;
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, GR.w, GR.h * n, 230);
+  const { cw, ch } = useFit(wrap, GR.w, GR.h * n, 0, phase);
   const st = useRef<Gr>(grNew("normal", 1)), ph = useRef<"intro" | "play" | "over">("intro");
   const setP = (p: "intro" | "play" | "over") => { ph.current = p; setPhase(p); };
   function start() { st.current = grNew(diff, n); setScores(Array(n).fill(0)); setWinner(null); setP("play"); }
@@ -83,9 +84,9 @@ export default function GravityRun() {
       extra={<Seg<"1" | "2" | "3" | "4"> value={count} label={t("Spieler")} onChange={setCount} options={[{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4" }]} />} />
   );
   const multi = n > 1, sc = scores[0] ?? 0, bst = best[diff] ?? 0;
-  return (
-    <div className="stack wj">
-      <div className="cv-wrap" ref={wrap}>
+  return createPortal(
+    <div className="imm">
+      <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch }} role="img" aria-label={t("Gravity-Run-Bahn")} />
           {Array.from({ length: n }, (_, i) => (
@@ -97,7 +98,7 @@ export default function GravityRun() {
           {phase === "over" && <div className="cv-over"><Result kind={multi ? "info" : sc >= bst && sc > 0 ? "win" : "lose"} title={multi ? (winner !== null && winner >= 0 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[winner]) }) : t("Unentschieden")) : t("Erwischt!")} text={multi ? t("{n} m weit", { n: sc }) : sc >= bst && sc > 0 ? t("Neuer Rekord: {n} m!", { n: sc }) : t("{n} m weit", { n: sc })} action={<Button variant="primary" onClick={start}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{multi ? t("Tippe in deine Bahn – Tasten: {k}", { k: KEYS.slice(0, n).map((k) => k.toUpperCase()).join(" · ") }) : t("Tippen, klicken oder Leertaste: Schwerkraft wechseln.")}</p>
-    </div>
+    </div>,
+    portalRoot(),
   );
 }
