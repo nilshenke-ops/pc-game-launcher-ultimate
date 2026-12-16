@@ -835,10 +835,10 @@ Seite: /schrauben
 Stichworte: schrauben sortierer muttern nuts bolts farben sortieren level schwierigkeit
 Menü Spielbegleiter → Minispiele → Schrauben-Sortierer. Muttern nur auf gleiche Farbe oder eine leere Schraube legen, bis jede Schraube eine Farbe hat. Vier Schwierigkeiten (bis Extra schwer), viele Level, Rückgängig, Hinweis und bis zu zwei zusätzliche Schrauben.
 
-## Wandsprung
-Seite: /wandsprung
-Stichworte: wandsprung wand springen ninja kisten balken zu zweit arcade schwierigkeit
-Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen, die Wände verengen sich. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), vier Schwierigkeiten; der Rekord bleibt pro Stufe auf dem Gerät.
+## Gravity Run
+Seite: /gravity-run
+Stichworte: gravity run wandsprung wand springen ninja kisten balken zu zweit arcade schwierigkeit
+Menü Spielbegleiter → Minispiele → Gravity Run. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen, die Wände verengen sich. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), vier Schwierigkeiten; der Rekord bleibt pro Stufe auf dem Gerät.
 
 ## Kopfball-Fußball
 Seite: /kopfball
@@ -849,11 +849,6 @@ Menü Spielbegleiter → Minispiele → Kopfball-Fußball. Laufen, springen und 
 Seite: /tauziehen
 Stichworte: tauziehen tippen knoten ziehen zu zweit computer schwierigkeit
 Menü Spielbegleiter → Minispiele → Tauziehen. So schnell wie möglich tippen, der Knoten wandert zur eigenen Seite. Gegen den Computer (vier Schwierigkeiten) oder zu zweit (Blau Taste A, Rot Taste L).
-
-## Gravity Run
-Seite: /gravity-run
-Stichworte: gravity run schwerkraft wechseln rennen blöcke boden decke vier spieler schwierigkeit
-Menü Spielbegleiter → Minispiele → Gravity Run. Tippen wechselt die Schwerkraft zwischen Boden und Decke; an den Blöcken vorbeirennen. Allein oder mit bis zu vier Spielern (jeder eine Bahn, Tasten A, L, Z, M), vier Schwierigkeiten.
 
 ## Flatterflug
 Seite: /flatterflug

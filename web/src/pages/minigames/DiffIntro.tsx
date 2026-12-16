@@ -19,12 +19,12 @@ export function Face({ level, tone }: { level: number; tone: string }) {
     </svg>
   );
 }
-export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, art }: { title: string; text: string; labels: string[]; index: number; onIndex: (i: number) => void; onPlay: () => void; extra?: ReactNode; art?: ReactNode }) {
+export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, art, hero }: { title: string; text: string; labels: string[]; index: number; onIndex: (i: number) => void; onPlay: () => void; extra?: ReactNode; art?: ReactNode; hero?: string }) {
   const tone = TONES[index] ?? TONES[0], [help, setHelp] = useState(false), nav = useNavigate();
   const fill = labels.length > 1 ? `${(index / (labels.length - 1)) * 82 + 12}%` : "100%";
   return createPortal(
     <div className="di-wrap" style={{ "--tone": tone, "--fill": fill } as React.CSSProperties}>
-      <div className="di-head">
+      <div className="di-head" data-hero={hero ? "1" : undefined} style={hero ? ({ "--hero": `url(${hero})` } as React.CSSProperties) : undefined}>
         <button type="button" className="di-back" onClick={() => nav("/minispiele")} aria-label={t("Zurück")}><ArrowLeft size={22} /></button>
         {art && <div className="di-art" aria-hidden>{art}</div>}
         <h2>{t(title)}</h2>
