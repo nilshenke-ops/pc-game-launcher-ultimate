@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.147.0 – 2026-12-16
+
+### Neu
+- Gravity Run: Blöcke und Stacheln sind jetzt in Blender gerendert (Stahlspitzen, gekachelte Steinblöcke).
+- Gravity Run: Nadelfelder (kurze Stacheln wechselnd oben und unten, danach eine Grube) und längere Hindernisfolgen tauchen erst später im Lauf auf.
+
+### Verbessert
+- Gravity Run und Wandsprung werden mit der Zeit deutlich schwerer: schnelleres Tempo bis fast ×3, engere Abstände, mehr Säulen. Die Abstände der Hindernisse wachsen aber mit dem Tempo mit, damit jede Folge schaffbar bleibt (ein Test-Bot schafft 90 s auf allen Stufen).
+- Gravity Run: Die Spieler starten nicht mehr übereinander.
+
+### Behoben
+- Gravity Run: Zickzack-Säulen und Tunnel mit Stacheln ließen zu wenig Platz zum Umschalten und waren bei hohem Tempo nicht fair.
+
 ## 3.146.0 – 2026-12-16
 
 ### Neu

@@ -9,7 +9,7 @@ export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; 
 export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; think?: number; slip?: 0 | 1 }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
-export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.45, time * 0.006));
+export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.9, time * 0.011));
 /** Wall thickness (left, right) at screen height y. */
 export function wjWalls(s: Wj, y: number): { l: number; r: number } {
   const g = s.segs.find((q) => y >= q.y && y < q.y + q.h) ?? s.segs[s.segs.length - 1];
@@ -43,7 +43,7 @@ export function wjJump(s: Wj, i: number) {
   p.fx = surface(s, p.side, WJ.py); p.t = 0; return true;
 }
 function spawn(s: Wj) {
-  const d = DIFF[s.diff], pillar = s.rng() < d.pillars, gap = d.gap * wjSpeed(s.diff, s.time);
+  const d = DIFF[s.diff], pillar = s.rng() < d.pillars + 0.15 * Math.min(1, s.time / 80), heat = Math.min(1, s.time / 80), gap = d.gap * wjSpeed(s.diff, s.time) * (1 - 0.25 * heat);
   if (pillar) { const h = 34; s.spawnY -= gap + h; s.obstacles.push({ kind: "pillar", side: 0, x: WJ.w / 2 - 3, y: s.spawnY, w: 6, h }); return; }
   const h = 15; s.spawnY -= gap + h; const side = s.rng() < 0.5 ? 0 : 1, w = wjWalls(s, s.spawnY);
   s.obstacles.push({ kind: "crate", side, x: side === 0 ? w.l : WJ.w - w.r - 15, y: s.spawnY, w: 15, h });

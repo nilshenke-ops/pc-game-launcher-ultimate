@@ -11,8 +11,8 @@ export type GrKind = "block" | "spike" | "hole";
 export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrKind }
 export interface GrP { x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
 export interface Gr { diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
-export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(1.4, time * 0.022));
-export const grHeat = (s: Gr) => Math.min(1, s.time / 60);
+export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(1.9, time * 0.021));
+export const grHeat = (s: Gr) => Math.min(1, s.time / 75);
 const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
 export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Gr {
   return {
@@ -77,7 +77,7 @@ export function grStep(s: Gr, dt: number): { died: number[]; landed: number[] } 
   return { died, landed };
 }
 function spawn(s: Gr, v: number, opp: number): number {
-  const heat = grHeat(s); opp *= 1 - 0.14 * heat;
+  const heat = grHeat(s); opp *= 1 - 0.28 * heat;
   const rng = s.rng, x = s.nextX, side: 0 | 1 = rng() < 0.5 ? 0 : 1, r = rng(), ri = (a: number, b: number) => a + Math.floor(rng() * (b - a + 1));
   let end = x;
   const add = (dx: number, w: number, h: number, kind: GrKind, sd: 0 | 1 = side) => { s.obs.push({ x: x + dx, side: sd, w, h, kind }); end = Math.max(end, x + dx + w); };
@@ -93,10 +93,12 @@ function spawn(s: Gr, v: number, opp: number): number {
   else if (r < 0.58 - 0.05 * heat) { const hw = holeW(); add(0, hw, 0, "hole"); add(hw, ri(10, 16), 0, "block"); add(hw + 12, hw, 0, "hole"); } // two pits with a narrow stone between
   else if (r < 0.66 - 0.04 * heat) { add(0, 10, 14, "block"); add(10, 10, 24, "block"); add(20, 10, 34, "block"); } // stairs up
   else if (r < 0.72 - 0.03 * heat) { add(0, 10, 34, "block"); add(10, 10, 24, "block"); add(20, 10, 14, "block"); } // stairs down
-  else if (r < 0.79) { add(0, ri(46, 64), 22, "block", side === 0 ? 1 : 0); add(ri(46, 64) + 34, ri(18, 28), 12, "spike", side); } // tunnel on the other side, then spikes
-  else if (r < 0.86) { let cx = 0; for (let k = 0; k < 3; k++) { add(cx, 12, ri(20, 34), "block", ((side + k) % 2) as 0 | 1); cx += 12 + 34; } } // zig-zag pillars
-  else if (heat > 0.25 && rng() < 0.5) { // gauntlet: three different obstacles alternating floor / ceiling
-    let cx = x; for (let k = 0; k < 3; k++) { const sd = ((side + k) % 2) as 0 | 1, k2 = pick(); const b = s.obs.length; one(cx - x, sd, k2); end = Math.max(...s.obs.slice(b).map((o) => o.x + o.w)); cx = end + gap; }
+  else if (r < 0.79) { add(0, ri(46, 64), 22, "block", side === 0 ? 1 : 0); add(ri(46, 64) + Math.max(34, Math.round(v * 0.3)), ri(18, 28), 12, "spike", side); } // tunnel on the other side, then spikes
+  else if (r < 0.86) { let cx = 0; for (let k = 0; k < 3; k++) { add(cx, 12, ri(20, 34), "block", ((side + k) % 2) as 0 | 1); cx += 12 + Math.max(34, v * 0.3); } } // zig-zag pillars
+  else if (heat > 0.4 && r < 0.97) { // needles: short spikes alternating floor / ceiling, then a pit – only late in a run
+    let cx = 0; for (let k = 0; k < 4; k++) { add(cx, 14, 12, "spike", ((side + k) % 2) as 0 | 1); cx += 14 + Math.max(38, Math.round(v * 0.36)); } add(cx, holeW(), 0, "hole", side);
+  } else if (heat > 0.25 && rng() < 0.5) { // gauntlet: different obstacles alternating floor / ceiling, longer the later it gets
+    const cnt = 3 + (heat > 0.55 ? 1 : 0) + (heat > 0.85 ? 1 : 0); let cx = x; for (let k = 0; k < cnt; k++) { const sd = ((side + k) % 2) as 0 | 1, k2 = pick(); const b = s.obs.length; one(cx - x, sd, k2); end = Math.max(...s.obs.slice(b).map((o) => o.x + o.w)); cx = end + gap; }
   } else { // stagger: one obstacle, then the other side after the swap gap
     one(0, side, pick()); const e = end; one(e - x + gap, side === 0 ? 1 : 0, pick());
   }
