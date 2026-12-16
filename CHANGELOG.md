@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.133.0 – 2026-12-16
+
+### Neu
+- JARVIS kennt Weltzeiten (offline): „Wie spät ist es in Tokio?“, „Zeitunterschied zu New York“, „Wann ist 20 Uhr in Los Angeles bei uns?“.
+- Poker und Blackjack: Karten mit echtem Augen-Layout (Pik, Herz, Karo, Kreuz) und Rahmen-Bildern für Bube, Dame und König.
+
+### Verbessert
+- JARVIS-Chat: höher auf Tablets, weiche Ränder oben und unten statt hartem Abschnitt, und lange Antworten beginnen am Anfang statt an der letzten Zeile.
+
 ## 3.132.0 – 2026-12-15
 
 ### Neu

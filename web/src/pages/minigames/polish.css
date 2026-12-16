@@ -69,3 +69,11 @@
 @media (max-width: 640px) { .mg-art { height: 74px; } .mg-tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; } .mg-body { padding: 10px 11px 12px; } .mg-body p { -webkit-line-clamp: 3; font-size: .8rem; } .tb-table { margin: 24px 8px 8px; box-shadow: 0 0 0 7px #5a3719, 0 0 0 9px #2a180a, 0 20px 40px -20px rgba(0,0,0,.85), inset 0 18px 50px rgba(0,0,0,.5); } }
 @media (prefers-reduced-motion: reduce) { .mg-card { transition: none; } }
 .mg-page .pk-felt { border: 0 !important; box-shadow: 0 0 0 10px #5a3719, 0 0 0 12px #2a180a, 0 0 0 15px #7a5128, inset 0 0 0 2px rgba(250,204,21,.18), inset 0 22px 60px rgba(0,0,0,.5), 0 30px 60px -24px rgba(0,0,0,.85) !important; margin: 44px 0 60px; }
+
+.pc-pips { position: absolute; inset: 14% 22%; }
+.pc-pips i { position: absolute; font-style: normal; font-size: calc(var(--cw) * .25); line-height: 1; }
+.pc-royal { position: absolute; inset: 14% 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.5px solid currentColor; border-radius: 6px; background: linear-gradient(180deg, rgba(250,204,21,.16), rgba(250,204,21,.04)), repeating-linear-gradient(45deg, rgba(0,0,0,.04) 0 3px, transparent 3px 6px); }
+.pc-royal b { font-size: calc(var(--cw) * .34); line-height: 1; }
+.pc-royal em { font-style: normal; font-size: calc(var(--cw) * .2); }
+.pc-royal svg { width: 45%; height: 36%; fill: currentColor; opacity: .85; }
+.pc-card.small .pc-royal { display: none; }
