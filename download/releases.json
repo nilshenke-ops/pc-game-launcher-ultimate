@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.141.0",
+    "date": "2026-12-16",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion.exe",
+    "size": 106698119,
+    "sha256": "da33d813e71dc8724f568caa0cbf485a71faa64bf1cec629c93195d298aa129f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.141.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion-3.141.0-win-x64.zip",
+      "size": 100958800,
+      "sha256": "c9f9f315265ac9543bffe03e2fe9047e35e16bedbda89d319c1b7c4002217574"
+    },
+    "notes": "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung. · Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung.",
+        "Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair."
+      ],
+      "behoben": []
+    },
+    "signature": "ZB1a7L2312q+F1e8R0sKs+mAwwIwJId2TNQ/u6F1cPwNWG4H3KQMSSquqtJvhIlBzs+671tkZ5LcHxVkoV3kfw=="
+  },
+  {
     "version": "3.140.0",
     "date": "2026-12-16",
     "channel": "stable",
@@ -1276,31 +1301,5 @@
       "behoben": []
     },
     "signature": "mlHY3HLSWtsaL3i7WXE7o1Xg9Vkg7o36BJT7Z6g/xyT2ARSWqUrtcwiTjTF6IvqKpQh1t9V8vUmdGZYSeHSGrw=="
-  },
-  {
-    "version": "3.101.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.0/PCGameLauncherCompanion.exe",
-    "size": 106427835,
-    "sha256": "d51c3139b1e2e99bb8e4359071f9c91b702a3df6c220443068f3e70884a7386d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.101.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.101.0/PCGameLauncherCompanion-3.101.0-win-x64.zip",
-      "size": 100688463,
-      "sha256": "33306f6e89a2786a2b6fea0bb9a5cf4fa5da0b6b017490c503ca9cb15727c9dd"
-    },
-    "notes": "**Schach zu viert** (Minispiele): Kreuzbrett mit Rot, Blau, Gelb und Grün – gegen 3 Computer (Leicht/Mittel/Schwer), zu viert an einem Gerät oder online (bis zu 4 Personen, freie Farben spielt der Computer des Gastgebers). Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus; der letzte übrige Spieler gewinnt. · Partieanalyse: das Brett ist im Vollbild (iPad/Tablet) deutlich größer.",
-    "changes": {
-      "neu": [
-        "**Schach zu viert** (Minispiele): Kreuzbrett mit Rot, Blau, Gelb und Grün – gegen 3 Computer (Leicht/Mittel/Schwer), zu viert an einem Gerät oder online (bis zu 4 Personen, freie Farben spielt der Computer des Gastgebers). Vereinfachte Regeln: keine Rochade, kein en passant, kein Schachmatt – wer einen König schlägt, wirft den Spieler raus; der letzte übrige Spieler gewinnt."
-      ],
-      "verbessert": [
-        "Partieanalyse: das Brett ist im Vollbild (iPad/Tablet) deutlich größer."
-      ],
-      "behoben": []
-    },
-    "signature": "mUUGn6qIr3LD1xcfJIt0t/AIh35qTnxqxMohD+4nh4qoOGEp7fnUxpWiCiahAYneBszMwYNsvYjBCdLL7src6g=="
   }
 ]

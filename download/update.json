@@ -1,26 +1,25 @@
 {
-  "version": "3.140.0",
+  "version": "3.141.0",
   "date": "2026-12-16",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion.exe",
-  "size": 106697663,
-  "sha256": "0c24cbbac15f8945961d3096c46c980144e3d49f5d178be2bd813a8f7d4584e0",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion.exe",
+  "size": 106698119,
+  "sha256": "da33d813e71dc8724f568caa0cbf485a71faa64bf1cec629c93195d298aa129f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.140.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion-3.140.0-win-x64.zip",
-    "size": 100958584,
-    "sha256": "a40a869dbc1ede8f04d1c37876a8e6e6ee9173b790ab0ac72ce58c7a761d7d22"
+    "fileName": "PCGameLauncherCompanion-3.141.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion-3.141.0-win-x64.zip",
+    "size": 100958800,
+    "sha256": "c9f9f315265ac9543bffe03e2fe9047e35e16bedbda89d319c1b7c4002217574"
   },
-  "notes": "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert.",
+  "notes": "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung. · Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair.",
   "changes": {
-    "neu": [
-      "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert."
+    "neu": [],
+    "verbessert": [
+      "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung.",
+      "Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair."
     ],
-    "verbessert": [],
-    "behoben": [
-      "Gravity Run: Die Figur wurde an Decke und Boden angeschnitten – sie sitzt jetzt vollständig in der Bahn."
-    ]
+    "behoben": []
   },
-  "signature": "B6NVd9ShxEWUGtwyjIB1PoPpEJVw2NXE06yuZiPOOXddmZImUDWQ48dAIMp2HX+R2ZeISSz8DifEnR5TjjjKXA=="
+  "signature": "ZB1a7L2312q+F1e8R0sKs+mAwwIwJId2TNQ/u6F1cPwNWG4H3KQMSSquqtJvhIlBzs+671tkZ5LcHxVkoV3kfw=="
 }
