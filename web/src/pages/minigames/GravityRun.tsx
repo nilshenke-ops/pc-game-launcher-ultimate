@@ -19,6 +19,7 @@ import blockUrl from "./ninja/block.png";
 const tiles: Record<string, HTMLImageElement> = {};
 const tile = (k: "spike" | "block") => { let im = tiles[k]; if (!im) { im = new Image(); im.src = k === "spike" ? spikeUrl : blockUrl; tiles[k] = im; } return im.complete && im.naturalWidth ? im : null; };
 
+type Puff = { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number };
 const IDX = GR_DIFFS.map((d) => d.id), KEYS = ["a", "l", "z", "m"], WIN_PTS = 5, REACT = { easy: 0.05, normal: 0.1, hard: 0.25, extra: 0.5 } as const;
 type Phase = "intro" | "play" | "round" | "over";
 export default function GravityRun() {
@@ -31,7 +32,7 @@ export default function GravityRun() {
   const humans = Number(count), bots = Math.min(Number(cpuSet), 4 - humans), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, GR.w, GR.h, 0, phase);
-  const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<Phase>("intro"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1);
+  const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<Phase>("intro"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
   function newRound() { st.current = grNew(diff, n); setAlive(Array(n).fill(true)); setP("play"); }
   function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
@@ -51,7 +52,7 @@ export default function GravityRun() {
           acc -= STEP; const s = st.current;
           for (let i = humans; i < n; i++) if (Math.random() < REACT[s.diff]) grBot(s, i);
           const r = grStep(s, STEP);
-          if (r.died.length) { sfx("hit"); buzz(70); }
+          if (r.died.length) { sfx("hit"); buzz(70); for (const i of r.died) { const p = s.players[i]; for (let k = 0; k < 22; k++) { const a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50; puffs.current.push({ x: Math.max(p.x, s.cam + 2), y: Math.min(GR.h - 4, Math.max(4, p.y)), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: NINJA[i], r: 0.8 + Math.random() * 1.6 }); } } }
           if (!multi) {
             if (s.players.every((q) => !q.alive)) { const sc = grScore(s); setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setScores([sc]); endMatch(null); }
             continue;
@@ -109,6 +110,9 @@ export default function GravityRun() {
       // danger glow at the left edge when somebody is about to be pushed out
       const lag = Math.min(...s.players.filter((q) => q.alive).map((q) => q.x - cam), 999);
       if (ph.current === "play" && lag < 22) { const a = Math.min(0.55, (22 - lag) / 22 * 0.6), eg = ctx.createLinearGradient(0, 0, 18, 0); eg.addColorStop(0, `rgba(239,68,68,${a})`); eg.addColorStop(1, "rgba(239,68,68,0)"); ctx.fillStyle = eg; ctx.fillRect(0, 0, 18, GR.h); }
+      const ps = puffs.current; for (const q of ps) { q.x += q.vx / 60; q.y += q.vy / 60; q.life -= 0.025; }
+      puffs.current = ps.filter((q) => q.life > 0);
+      for (const q of puffs.current) { ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x - cam, q.y, q.r * (0.5 + q.life), 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
       s.players.forEach((p, i) => {
         const px = p.x - cam; if (!p.alive || px < -12 || px > GR.w + 12) return; // fallen runners vanish
         const sq = p.land > 0 ? 1 - Math.sin((p.land / 0.12) * Math.PI) * 0.16 : 1;

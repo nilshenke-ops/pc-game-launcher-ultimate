@@ -15,6 +15,8 @@ import { NINJA, NINJA_NAMES, cartoonSky, crate, ninja, wallBlock, type Theme } f
 
 const IDX = WJ_DIFFS.map((d) => d.id), CORNER = ["tl", "br", "tr", "bl"], KEYS = ["a", "l", "z", "m"], WIN_PTS = 5;
 type Phase = "intro" | "play" | "round" | "over";
+type Puff = { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number };
+const burst = (ps: Puff[], x: number, y: number, c: string, n: number, v: number) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = v * (0.4 + Math.random()); ps.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - v * 0.3, life: 1, c, r: 0.8 + Math.random() * 1.6 }); } };
 const NOTCH = 3; // the body centre sits this far off the wall so the feet touch it
 /** Pose of a runner (canvas order: rotate first, then mirror): clinging, the feet touch the wall, the head points to the shaft and the face looks up on BOTH walls;
  * in flight it turns upright, faces the target wall and lands feet-first on the other side. */
@@ -34,12 +36,12 @@ export default function WallJump() {
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 0, phase);
   const humans = Number(count), bots = Math.min(Number(cpuSet), 4 - humans), n = humans + bots, multi = n > 1;
-  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1);
+  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
 
   function newRound() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4, Math.random, bots); { const q = Math.random(); theme.current = q < 0.55 ? "space" : q < 0.8 ? "desert" : "forest"; } setAlive(Array(n).fill(true)); setP("play"); }
   function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
-  const jump = (i: number) => { if (ph.current !== "play" || i >= humans) return; if (wjJump(st.current, i)) sfx("tap"); };
+  const jump = (i: number) => { if (ph.current !== "play" || i >= humans) return; { const s = st.current, p = s.players[i]; if (wjJump(s, i)) { sfx("tap"); burst(puffs.current, wjX(s, p) + (p.side === 0 ? -3 : 3), wjY(p) + 5, "#ffffff", 4, 14); } } };
 
   useEffect(() => {
     if (phase === "intro") return;
@@ -56,7 +58,7 @@ export default function WallJump() {
           acc -= STEP; const s = st.current;
           wjBotStep(s, STEP);
           const r = wjStep(s, STEP);
-          if (r.died.length) { sfx("hit"); buzz(80); }
+          if (r.died.length) { sfx("hit"); buzz(80); for (const i of r.died) { const p = s.players[i]; burst(puffs.current, wjX(s, p), wjY(p), NINJA[i], 22, 46); } }
           if (!multi) {
             if (wjOver(s)) { const sc = wjScore(s); setBest((b) => ({ ...b, [s.diff]: Math.max(b[s.diff] ?? 0, sc) })); setScores([sc]); endMatch(null); }
             continue;
@@ -84,6 +86,10 @@ export default function WallJump() {
         if (o.kind === "crate") crate(ctx, o.x, o.y, o.w, o.h);
         else { ctx.fillStyle = theme.current === "space" ? "#4b5679" : "#a4553d"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
       }
+      const ps = puffs.current, dtp = 1 / 60;
+      for (const q of ps) { q.x += q.vx * dtp; q.y += q.vy * dtp; q.vy += 60 * dtp; q.life -= dtp * 1.5; }
+      puffs.current = ps.filter((q) => q.life > 0);
+      for (const q of puffs.current) { ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.5 + q.life), 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
       s.players.forEach((p, i) => {
         if (!p.alive) return; // fallen runners vanish
         const q = pose(p);

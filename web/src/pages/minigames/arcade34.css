@@ -197,3 +197,31 @@
 .gr-tempo { position: absolute; left: 50%; bottom: 10px; top: auto; transform: translateX(-50%); margin: 0; pointer-events: none; }
 .gr-pill { z-index: 1; }
 .gr-pill.br { right: -4px; }
+
+/* --- 3.149: Schrauben-Sortierer mit Blender-Muttern, Gesichtern und Animationen --- */
+.nb-art img { width: 40px; height: auto; margin-bottom: -10px; display: block; }
+.nb-rod { width: 62px; background: url(./ninja/bolt.png) center bottom / 100% 100% no-repeat; border-radius: 0; box-shadow: none; }
+.nb-rod::after { display: none; }
+.nb-stack { padding-bottom: 14px; }
+.nb-nut { width: 78px; height: auto; margin-bottom: -16px; background: none; clip-path: none; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.nb-nut img { width: 100%; height: auto; display: block; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .28)); }
+.nb-nut.lift { transform: translateY(-34px); animation: nb-bob .7s ease-in-out infinite alternate; }
+.nb-nut.drop { animation: nb-drop .42s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes nb-bob { from { transform: translateY(-34px) rotate(-3deg); } to { transform: translateY(-40px) rotate(3deg); } }
+@keyframes nb-drop { 0% { transform: translateY(-46px) scale(.94, 1.08); } 60% { transform: translateY(0) scale(1.1, .86); } 100% { transform: none; } }
+.nb-face { position: absolute; left: 50%; top: 58%; width: 36px; height: 22px; transform: translate(-50%, -50%); pointer-events: none; overflow: visible; }
+.nb-line { fill: none; stroke: #111; stroke-width: 2.4; stroke-linecap: round; }
+.nb-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: nb-blink 3.4s infinite; animation-delay: var(--d, 0s); }
+@keyframes nb-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.nb-bolt.a-wrong { animation: nb-shake .45s; }
+@keyframes nb-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px) rotate(-2deg); } 40% { transform: translateX(7px) rotate(2deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
+.nb-bolt.done .nb-nut { animation: nb-hop 1s ease-in-out calc(var(--k, 0) * .09s) 2; filter: none; }
+@keyframes nb-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-14px) scale(.96, 1.06); } 60% { transform: translateY(0) scale(1.06, .92); } }
+.nb-stars { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+.nb-stars i { position: absolute; width: 9px; height: 9px; margin: -4px; clip-path: polygon(50% 0, 62% 38%, 100% 38%, 69% 60%, 80% 100%, 50% 76%, 20% 100%, 31% 60%, 0 38%, 38% 38%); animation: nb-star 1.1s ease-out forwards; }
+@keyframes nb-star { from { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } to { transform: rotate(var(--a)) translateY(-70px) scale(1.5); opacity: 0; } }
+.nb-bolt.hint-from, .nb-bolt.hint-to { animation: nb-pulse .8s ease-in-out infinite alternate; }
+@keyframes nb-pulse { from { background: rgba(255, 255, 255, .03); } to { background: rgba(255, 255, 255, .16); } }
+@media (max-width: 520px) { .nb-nut { width: 64px; margin-bottom: -13px; } .nb-rod { width: 52px; } .nb-face { width: 30px; } }
+.nb-nut .nb-face { width: 36px; height: 22px; top: 60%; filter: none; }
+@media (max-width: 520px) { .nb-nut .nb-face { width: 30px; height: 18px; } }
