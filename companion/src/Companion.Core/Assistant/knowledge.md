@@ -840,6 +840,16 @@ Seite: /wandsprung
 Stichworte: wandsprung wand springen ninja kisten balken zu zweit arcade schwierigkeit
 Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Balken ausweichen. Allein oder zu zweit an einem Gerät (Blau Taste A, Rot Taste L), vier Schwierigkeiten; der Rekord bleibt pro Stufe auf dem Gerät.
 
+## Kopfball-Fußball
+Seite: /kopfball
+Stichworte: kopfball fußball fussball tor ball köpfen zu zweit computer schwierigkeit
+Menü Spielbegleiter → Minispiele → Kopfball-Fußball. Laufen, springen und den Ball ins gegnerische Tor köpfen; wer zuerst fünf Tore hat, gewinnt. Gegen den Computer (vier Schwierigkeiten) oder zu zweit an einem Gerät (Blau A, D, W – Rot Pfeiltasten) oder per Knöpfen.
+
+## Tauziehen
+Seite: /tauziehen
+Stichworte: tauziehen tippen knoten ziehen zu zweit computer schwierigkeit
+Menü Spielbegleiter → Minispiele → Tauziehen. So schnell wie möglich tippen, der Knoten wandert zur eigenen Seite. Gegen den Computer (vier Schwierigkeiten) oder zu zweit (Blau Taste A, Rot Taste L).
+
 ## Flatterflug
 Seite: /flatterflug
 Stichworte: flatterflug flappy vogel lücken hindernisse arcade

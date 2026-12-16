@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.135.0 – 2026-12-16
+
+### Neu
+- Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen).
+- Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur.
+
 ## 3.134.0 – 2026-12-16
 
 ### Neu
