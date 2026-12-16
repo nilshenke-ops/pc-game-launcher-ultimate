@@ -15,13 +15,19 @@ describe("Gravity Run", () => {
     for (let i = 0; i < 30; i++) grStep(s, 0.02);
     expect(s.players[0].grounded).toBe(true); expect(grFrac(s.players[0])).toBe(1);
   });
-  it("buffers a tap made while falling and flips on landing", () => {
+  it("reacts at once: a tap in mid-air reverses the fall immediately", () => {
     const s = grNew("easy", 1, () => 0.5); s.nextX = 1e9; grFlip(s, 0);
-    for (let i = 0; i < 20; i++) grStep(s, 0.01);
-    expect(grFlip(s, 0)).toBe(false);
-    for (let i = 0; i < 30; i++) grStep(s, 0.01);
-    expect(s.players[0].g).toBe(1);
+    for (let i = 0; i < 6; i++) grStep(s, 0.01);
+    expect(s.players[0].grounded).toBe(false); expect(grFlip(s, 0)).toBe(true); expect(s.players[0].g).toBe(1);
+    for (let i = 0; i < 40; i++) grStep(s, 0.01);
+    expect(s.players[0].grounded).toBe(true); expect(grFrac(s.players[0])).toBe(0);
   });
+  it("reaches the other surface in well under a quarter second", () => {
+    const s = grNew("easy", 1, () => 0.5); s.nextX = 1e9; grFlip(s, 0); let t = 0;
+    while (!s.players[0].grounded && t < 1) { grStep(s, 0.005); t += 0.005; }
+    expect(t).toBeLessThan(0.2);
+  });
+  it("gets much faster and harder over a minute", () => { expect(grSpeed("normal", 60)).toBeGreaterThan(grSpeed("normal", 0) * 2); });
   it("a floor block kills a runner on the floor but not one on the ceiling", () => {
     const a = grNew("normal", 2, () => 0.5); a.nextX = 1e9; a.blocks = [{ x: GR.rx + 22, side: 0, w: 20, h: 24, kind: "block" }]; grFlip(a, 1);
     for (let i = 0; i < 80; i++) grStep(a, 0.01);
@@ -39,7 +45,7 @@ describe("Gravity Run", () => {
     expect([...seen].some((x) => x.startsWith("spike"))).toBe(true); expect([...seen].some((x) => x.startsWith("block"))).toBe(true);
   });
   it("gets faster with level and time", () => { expect(grSpeed("extra", 0)).toBeGreaterThan(grSpeed("easy", 0)); expect(grSpeed("easy", 20)).toBeGreaterThan(grSpeed("easy", 0)); });
-  it("the CPU survives 45s on easy and normal for several courses", () => {
-    for (const d of ["easy", "normal"] as const) for (const sd of [1, 7, 42]) expect(grOver(run(d, 45, sd))).toBe(false);
+  it("the CPU survives 60s on easy and normal for several courses", () => {
+    for (const d of ["easy", "normal"] as const) for (const sd of [1, 7, 42]) expect(grOver(run(d, 60, sd))).toBe(false);
   });
 });

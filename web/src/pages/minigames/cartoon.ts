@@ -1,7 +1,26 @@
 // Shared flat-cartoon drawing for the arcade games: thick outlines, round ninja with headband and crown, themed backgrounds.
+import blueUrl from "./ninja/blue.png";
+import redUrl from "./ninja/red.png";
+import greenUrl from "./ninja/green.png";
+import yellowUrl from "./ninja/yellow.png";
 export const NINJA = ["#38bdf8", "#f87171", "#4ade80", "#facc15"];
+/** Sprite sheets rendered in Blender: 6 run frames of 192 px each, one sheet per colour (blue, red, green, yellow). */
+export const NINJA_SHEETS = [blueUrl, redUrl, greenUrl, yellowUrl];
+export const NINJA_FRAMES = 6;
+const sprites: (HTMLImageElement | null)[] = [null, null, null, null];
+function sprite(i: number): HTMLImageElement | null {
+  if (i < 0 || typeof Image === "undefined") return null;
+  let im = sprites[i]; if (!im) { im = new Image(); im.src = NINJA_SHEETS[i]; sprites[i] = im; }
+  return im.complete && im.naturalWidth > 0 ? im : null;
+}
+const K = 5.4 / 43.6; // canvas units per sprite pixel (body radius 5.4 units)
 export const NINJA_NAMES = ["Blau", "Rot", "Grün", "Gelb"];
-export function ninja(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, dir: 1 | -1, scale = 1, spin = 0, ghost = false) {
+export function ninja(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, dir: 1 | -1, scale = 1, spin = 0, ghost = false, frame = 0) {
+  const im = sprite(NINJA.indexOf(color));
+  if (im) { // 3D sprite (Blender render); the body centre sits at pixel (111, 100) of its frame
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale * dir, scale); ctx.rotate(spin * dir); if (ghost) ctx.globalAlpha = 0.35;
+    ctx.drawImage(im, (frame % NINJA_FRAMES) * 192, 0, 192, 192, -111.3 * K, -100.4 * K, 192 * K, 192 * K); ctx.restore(); return;
+  }
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.rotate(spin); if (ghost) ctx.globalAlpha = 0.35;
   ctx.lineJoin = "round"; ctx.lineWidth = 1.1; ctx.strokeStyle = "#0b0b12";
   // crown spikes (opposite to the facing side)
