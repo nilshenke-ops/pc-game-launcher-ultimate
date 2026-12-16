@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { NB_CAP, NB_DIFFS, nbBoltDone, nbCanMove, nbDone, nbGenerate, nbHint, nbMove, nbStuck, type NbBolts, type NbDiff } from "../../lib/nutsbolts";
 import { DiffIntro } from "./DiffIntro";
+import { Imm } from "./Imm";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { confetti, sfx } from "./fx";
 
@@ -49,6 +50,7 @@ export default function NutsBolts() {
   const done = nbDone(bolts), stuck = !done && nbStuck(bolts) && extra >= 2;
   const cols = bolts.length > 6 ? 5 : Math.min(bolts.length, 4);
   return (
+    <Imm onBack={() => setStarted(false)} bg="#261743">
     <div className="stack nb">
       <div className="nb-top">
         <Stat label={t(NB_DIFFS.find((d) => d.id === diff)!.label)} value={t("Level {n}", { n: level })} accent />
@@ -74,5 +76,6 @@ export default function NutsBolts() {
       {done && <Result kind="win" title={t("Geschafft!")} text={t("Level {n} in {m} Zügen.", { n: level, m: moves })} action={<Button variant="primary" onClick={() => load(level + 1)}>{t("Nächstes Level")}</Button>} />}
       {(bestLevel[diff] ?? 0) > 0 && <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Bestes Level: {n}", { n: bestLevel[diff] })}</p>}
     </div>
+    </Imm>
   );
 }
