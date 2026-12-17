@@ -58,13 +58,13 @@ export function looksLikePaymentNotice(text: string, completionTokens: number): 
 }
 
 /** The anonymous service answers one question every ~45 seconds per address (HTTP 402/429 "FREE_LIMIT" with Retry-After): a short wait is waited out once. */
-const MAX_WAIT_MS = 30_000;
+const MAX_WAIT_MS = 50_000;
 const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   const t = setTimeout(resolve, ms);
   signal?.addEventListener("abort", () => { clearTimeout(t); reject(new FreeAiError("Abgebrochen.")); }, { once: true });
 });
 
-export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** Called with the answer so far while it is still being written (first words after about a second). */ onPartial?: (text: string) => void; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
+export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** Called with the answer so far while it is still being written (first words after about a second). */ onPartial?: (text: string) => void; /** On a busy service (402/429) fail at once instead of waiting – another service may answer first. */ noWait?: boolean; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
   if (freeAiConsent() !== "yes") throw new FreeAiError("Die freie KI ohne PC ist auf diesem Gerät nicht erlaubt.");
   if (pausedUntil > (opts.now ?? Date.now())) throw new FreeAiError("Der kostenlose Dienst ohne Konto ist gerade aufgebraucht – ich frage ihn eine Weile nicht mehr. Bitte später noch einmal oder den PC verbinden.");
   if (freeAiBudget(opts.now) <= 0) throw new FreeAiError(`Du hast in der letzten Stunde schon ${FREE_AI_PER_HOUR} Fragen an die freie KI gestellt – bitte später noch einmal oder den PC verbinden.`);
@@ -91,8 +91,8 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
     if (res.status === 402 || res.status === 429) {
       const retry = Number(res.headers.get("retry-after"));
       const wait = (Number.isFinite(retry) && retry > 0 ? retry : 20) * 1000;
-      if (!waited && wait <= MAX_WAIT_MS) { waited = true; opts.onWait?.(Math.ceil(wait / 1000)); await sleep(wait + 300, opts.signal); continue; }
-      throw new FreeAiError(`Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – bitte in ${Math.ceil(wait / 1000)} Sekunden noch einmal fragen (oder den PC verbinden).`);
+      if (!opts.noWait && !waited && wait <= MAX_WAIT_MS) { waited = true; opts.onWait?.(Math.ceil(wait / 1000)); await sleep(wait + 300, opts.signal); continue; }
+      throw new FreeAiError(`Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – bitte in ${Math.ceil(wait / 1000)} Sekunden noch einmal fragen (oder den PC verbinden).`, res.status);
     }
     if (!res.ok) throw new FreeAiError(`Die freie KI hat nicht geantwortet (Fehler ${res.status}).`, res.status);
     let data: { choices?: { message?: { content?: unknown } }[]; model?: unknown };
@@ -139,4 +139,4 @@ export function warmUpFreeAi() {
 }
 
 /** Said to the person before the first use. */
-export const FREE_AI_NOTICE = "Ohne PC kann ich allgemeine Fragen mit einer freien KI beantworten (Pollinations, ohne Konto). Gesendet wird nur deine Frage mit den letzten Nachrichten dieses Chats – kein Schlüssel, keine Daten deines PCs. Die Antwort kann falsch sein.";
+export const FREE_AI_NOTICE = "Ohne PC kann ich allgemeine Fragen mit einer freien KI beantworten (Pollinations, bei Auslastung LLM7 – beide ohne Konto). Gesendet wird nur deine Frage mit den letzten Nachrichten dieses Chats – kein Schlüssel, keine Daten deines PCs. Die Antwort kann falsch sein.";

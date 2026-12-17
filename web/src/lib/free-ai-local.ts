@@ -9,6 +9,7 @@ import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
 import { groundFor, withContext } from "./grounding";
+import { askBackupAi, BACKUP_NAME } from "./free-ai-backup";
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
 
@@ -542,8 +543,18 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; failed.push((e as Error).message); }
   }
   if (freeAiConsent() === "yes") {
-    try { const r = await askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait, onPartial: o.onPartial }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: "Beantwortet von Pollinations – kostenloser Dienst ohne Konto" }); }
-    catch (e) { failed.push((e as Error).message); }
+    const pol = (noWait: boolean) => askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait, onPartial: o.onPartial, noWait });
+    const done = (r: { text: string; model: string }, provider: "pollinations", label: string) => tag({ text: r.text, model: r.model, provider, label });
+    let busy = false;
+    // 1. Pollinations – if it is busy, the second free service answers at once instead of waiting; 2. as the last resort wait for Pollinations.
+    try { return done(await pol(true), "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto"); }
+    catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; busy = e instanceof FreeAiError && (e.status === 429 || e.status === 402); if (!busy) failed.push((e as Error).message); }
+    try { const r = await askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` }); }
+    catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; failed.push((e as Error).message); }
+    if (busy) {
+      try { return done(await pol(false), "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto"); }
+      catch (e) { failed.push((e as Error).message); }
+    }
   }
   throw new FreeAiError(`Momentan ist keine kostenlose externe KI erreichbar.${failed.length ? "\n" + failed.map((x) => "• " + x).join("\n") : ""}`);
 }

@@ -3,6 +3,7 @@
 import { t } from "./i18n";
 import type { AssistantReply } from "./assistant";
 import { askFreeAi, FreeAiError, type Turn } from "./free-ai";
+import { askBackupAi } from "./free-ai-backup";
 
 export interface Media { kind: "image" | "video"; name: string; frames: string[]; thumb: string }
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024, MAX_VIDEO_BYTES = 200 * 1024 * 1024, MAX_IMAGES = 4, VIDEO_FRAMES = 6;
@@ -77,15 +78,21 @@ export async function askAboutMedia(question: string, m: Media, history: Turn[],
   const base = (text: string, more: Partial<AssistantReply> = {}) => ({ text, actions: [], sources: [], suggestions: [], mode: "device" as const, ...more });
   try {
     // "Fehler 413" = the request was too big: the pictures are shrunk further and sent again (twice at most).
-    let frames = m.frames, r: Awaited<ReturnType<typeof askFreeAi>> | null = null;
+    let viaBackup = false, frames = m.frames, r: Awaited<ReturnType<typeof askFreeAi>> | null = null;
     for (const [max, q] of [[0, 0], [640, 0.6], [384, 0.5]] as const) {
       try {
         if (max) frames = await Promise.all(frames.map((f) => downscale(f, max, q)));
-        r = await askFreeAi(visionPrompt(question, m), { history, images: frames, onWait });
+        try { r = await askFreeAi(visionPrompt(question, m), { history, images: frames, onWait, noWait: true }); }
+        catch (e) {
+          // busy or down: the second free service looks at the picture instead; only if that fails too, wait for the first
+          if (!(e instanceof FreeAiError) || e.status === 413) throw e;
+          try { const b = await askBackupAi(visionPrompt(question, m), { history, images: frames }); r = { text: b.text, model: b.model }; viaBackup = true; }
+          catch { r = await askFreeAi(visionPrompt(question, m), { history, images: frames, onWait }); }
+        }
         break;
       } catch (e) { if (!(e instanceof FreeAiError && e.status === 413 && max !== 384)) throw e; }
     }
     if (!r) throw new FreeAiError(t("Das Bild ist zu groß für den freien Dienst – bitte ein kleineres Bild wählen."));
-    return base(r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [t("Freie KI ohne Konto (Pollinations) – {k}", { k: m.kind === "video" ? t("{n} Einzelbilder aus dem Video", { n: m.frames.length }) : t("Bild") })] });
+    return base(r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [(() => { const k = m.kind === "video" ? t("{n} Einzelbilder aus dem Video", { n: m.frames.length }) : t("Bild"); return viaBackup ? t("Freie KI ohne Konto (LLM7) – {k}", { k }) : t("Freie KI ohne Konto (Pollinations) – {k}", { k }); })()] });
   } catch (e) { return base(e instanceof FreeAiError ? e.message : t("Die freie KI hat nicht geantwortet.")); }
 }
