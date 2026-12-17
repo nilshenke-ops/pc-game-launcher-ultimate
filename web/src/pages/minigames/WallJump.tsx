@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
 import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
+import { GR_SKILLS, type GrSkill } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { PlayerPick } from "./PlayerPick";
 import { Seg, buzz, portalRoot, useStored } from "./shared";
@@ -30,17 +31,18 @@ export default function WallJump() {
   const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.wj.n", "1");
   const [cpuSet, setCpuSet] = useStored<"0" | "1" | "2" | "3">("pgl.mg.wj.cpu", "0");
   const [mode, setMode] = useStored<"solo" | "duel">("pgl.mg.wj.mode", "solo");
+  const [skillSet, setSkillSet] = useStored<"mix" | GrSkill>("pgl.mg.wj.skill", "mix");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.wj.best", {});
   const [phase, setPhase] = useState<Phase>("intro");
   const [scores, setScores] = useState<number[]>([0]), [alive, setAlive] = useState<boolean[]>([true]), [winner, setWinner] = useState<number | null>(null), [round, setRound] = useState(1), [banner, setBanner] = useState("");
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 0, phase);
   const solo = mode === "solo", humans = solo ? 1 : Number(count), bots = solo ? 0 : Math.max(humans === 1 ? 1 : 0, Math.min(Number(cpuSet), 4 - humans)), n = humans + bots, multi = n > 1;
-  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
+  const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]), skills = useRef<GrSkill[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
 
-  function newRound() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4, Math.random, bots); { const q = Math.random(); theme.current = q < 0.55 ? "space" : q < 0.8 ? "desert" : "forest"; } setAlive(Array(n).fill(true)); setP("play"); }
-  function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
+  function newRound() { st.current = wjNew(diff, n as 1 | 2 | 3 | 4, Math.random, bots); for (let i = humans; i < n; i++) st.current.players[i].skill = skills.current[i - humans] ?? "normal"; { const q = Math.random(); theme.current = q < 0.55 ? "space" : q < 0.8 ? "desert" : "forest"; } setAlive(Array(n).fill(true)); setP("play"); }
+  function start() { skills.current = Array.from({ length: bots }, () => { if (skillSet !== "mix") return skillSet; const q = Math.random(); return q < 0.3 ? "rookie" : q < 0.65 ? "normal" : q < 0.9 ? "pro" : "master"; }); pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
   const jump = (i: number) => { if (ph.current !== "play" || i >= humans) return; { const s = st.current, p = s.players[i]; if (wjJump(s, i)) { sfx("tap"); burst(puffs.current, wjX(s, p) + (p.side === 0 ? -3 : 3), wjY(p) + 5, "#ffffff", 4, 14); } } };
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export default function WallJump() {
       extra={<>
         <Seg label={t("Spielmodus")} value={mode} onChange={setMode} options={[{ id: "solo", label: t("Solo – Punkte") }, { id: "duel", label: t("Duell") }]} />
         {!solo && <><PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
-        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans && (humans > 1 || v !== "0")).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} /></>}
+        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans && (humans > 1 || v !== "0")).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} /><Seg label={t("CPU-Stärke")} value={skillSet} onChange={setSkillSet} options={[{ id: "mix" as const, label: t("Gemischt") }, ...GR_SKILLS.map((k) => ({ id: k.id, label: t(k.label) }))]} /></>}
       </>} />
   );
   const sc = scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0;

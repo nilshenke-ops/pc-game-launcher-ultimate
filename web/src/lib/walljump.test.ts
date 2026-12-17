@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjSpeed, wjStep, wjWalls, wjX, type Wj } from "./walljump";
+import { WJ, WJ_DIFFS, wjBotStep, wjMissChance, wjJump, wjNew, wjOver, wjSpeed, wjStep, wjWalls, wjX, type Wj } from "./walljump";
 
 let seed = 11; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /** A player who jumps when a crate comes close – but never into a pillar. */
@@ -55,4 +55,13 @@ describe("Wandsprung", () => {
     expect(ok).toBeGreaterThanOrEqual(3);
   });
 
+});
+
+describe("Wandsprung CPU skill", () => {
+  it("miss chance falls with skill, rises with time, stays below 1", () => {
+    const s = wjNew("normal", 2, () => 0.5, 1);
+    const m = (["rookie", "normal", "pro", "master"] as const).map((k) => wjMissChance(s, k));
+    expect(m[0]).toBeGreaterThan(m[1]); expect(m[1]).toBeGreaterThan(m[2]); expect(m[2]).toBeGreaterThan(m[3]);
+    const a = wjMissChance(s, "pro"); s.time = 120; expect(wjMissChance(s, "pro")).toBeGreaterThan(a); expect(wjMissChance(s, "rookie")).toBeLessThanOrEqual(0.9);
+  });
 });
