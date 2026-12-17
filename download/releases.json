@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.156.0",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion.exe",
+    "size": 109535487,
+    "sha256": "19f5294e0c122524413b77a413e109dc4b526683fa91c6c6493d80fc2c638fca",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.156.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion-3.156.0-win-x64.zip",
+      "size": 103796698,
+      "sha256": "38a917231320744d38b584ce1452501eb1064d770ff5e557dbf0b3a5cecb408f"
+    },
+    "notes": "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen."
+      ],
+      "behoben": []
+    },
+    "signature": "N82uW078P09P71b7U/Y693TCZEEqiqWUhlcs8KTITQNaf1LDrTALnMK5YekeHlvPHUpAqPnqSAPVfB4xB324qA=="
+  },
+  {
     "version": "3.155.0",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1270,30 +1294,5 @@
       "behoben": []
     },
     "signature": "CGe6WDWkbh7SZHs7NPX7Au+ekEY41yoxfBFRqXzNYa1qiv3FyOlPS8O4k+HO8TFic9ewxCpHZMr1LgSt1aoOzA=="
-  },
-  {
-    "version": "3.117.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion.exe",
-    "size": 106514265,
-    "sha256": "e4179a1a41bf94525422d11cf889c12e0ffd25d04ed1a146a557e14a791e266e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.117.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.117.0/PCGameLauncherCompanion-3.117.0-win-x64.zip",
-      "size": 100775234,
-      "sha256": "5cd2746d2ec31f9bf6ae8cece160d0bcea8bbafad5a417100158549533e3f4d4"
-    },
-    "notes": "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen. · Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Handy bleibt kühl, Akku hält länger:** Auf Handy und Tablet, mit Datensparmodus und bei wenig Akku (unter 40 %, nicht am Ladegerät) schaltet sich die leichte Darstellung jetzt automatisch ein – ohne Unschärfe-Effekte und ohne Dauer-Animationen, die die Grafik ständig beschäftigen. Unter Einstellungen → „Leistung auf diesem Gerät“ lässt sich das auf „Immer sparsam“ oder „Volle Optik“ stellen.",
-        "Die Live-Analyse in der Schach-Analyse rechnet im Spar-Modus kürzer, das spart zusätzlich Strom."
-      ],
-      "behoben": []
-    },
-    "signature": "VHnRoaYa0naFP03dUrDXaJ4qV4RlO007ceBILKz+1dGrWGzXl5sYu0NLgYwOJE9LEDGy+ODtB0VN47PtP0zcYw=="
   }
 ]
