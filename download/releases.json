@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.149.2",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.2/PCGameLauncherCompanion.exe",
+    "size": 108819623,
+    "sha256": "ec2bb6a6ee91f69361b006f3efe71e33f6a5d71d048f3a96ad7a46ee8829f16a",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.149.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.2/PCGameLauncherCompanion-3.149.2-win-x64.zip",
+      "size": 103081318,
+      "sha256": "ff7e5bcc13d12ae23d8e3c42b39871286a2d8e49fa728d49926731227621ed83"
+    },
+    "notes": "JARVIS ohne PC hat einen zweiten kostenlosen KI-Dienst (LLM7) als Reserve: ist der erste ausgelastet, antwortet der zweite sofort – auch bei Fragen zu Bildern.",
+    "changes": {
+      "neu": [
+        "JARVIS ohne PC hat einen zweiten kostenlosen KI-Dienst (LLM7) als Reserve: ist der erste ausgelastet, antwortet der zweite sofort – auch bei Fragen zu Bildern."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Die Meldung „Momentan ist keine kostenlose externe KI erreichbar – bitte in 45 Sekunden noch einmal fragen“ kommt nicht mehr sofort. JARVIS probiert erst den zweiten Dienst und wartet zuletzt bis zu 50 Sekunden auf den ersten."
+      ]
+    },
+    "signature": "7iuDZmfpysssPB0sTEPEXWGnDFMuvCaCw9Je6rSYCj/ltOAKxW2a47phgfNV0bcmIl3KZ79b4qwxaPjKC+EEtA=="
+  },
+  {
     "version": "3.149.1",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1274,33 +1300,5 @@
       "behoben": []
     },
     "signature": "DgEzwHpYRVL+cbbQwqwIWbjyjHfIolB0A2RyAjG2pw7ICvfYJ+QzzhUF4mMOQ8Qum1fE3bl9n55lKl/RtU61bg=="
-  },
-  {
-    "version": "3.105.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.105.0/PCGameLauncherCompanion.exe",
-    "size": 106475804,
-    "sha256": "ee10f08be4647069ac6e9f712e25d5b6a5030e7f926c1eb6323097400b9f7e24",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.105.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.105.0/PCGameLauncherCompanion-3.105.0-win-x64.zip",
-      "size": 100736832,
-      "sha256": "bfe97f1c7d0ec5547772522c5a9cf36fccced5417d6278c3423c8a36cee4f634"
-    },
-    "notes": "Kartenwirbel: Ablegespiel mit eigenem Kartendesign, Aktions- und Farbwahlkarten, „Letzte Karte!“-Regel – 2 bis 6 Spieler gegen Computer, an einem Gerät oder online. · Rommé: zwei Kartenspiele mit Jokern, Auslegen ab 30 Punkten, Anlegen, Minuspunkte-Wertung – 2 bis 6 Spieler. · Schlangen & Leitern mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten) – 2 bis 6 Spieler.",
-    "changes": {
-      "neu": [
-        "Kartenwirbel: Ablegespiel mit eigenem Kartendesign, Aktions- und Farbwahlkarten, „Letzte Karte!“-Regel – 2 bis 6 Spieler gegen Computer, an einem Gerät oder online.",
-        "Rommé: zwei Kartenspiele mit Jokern, Auslegen ab 30 Punkten, Anlegen, Minuspunkte-Wertung – 2 bis 6 Spieler.",
-        "Schlangen & Leitern mit sechs Karten (Klassisch, Dschungel, Weltall, Unterwasser, Vulkan, Süßigkeiten) – 2 bis 6 Spieler."
-      ],
-      "verbessert": [
-        "„Alle Bereiche“ ist übersichtlicher: nur noch vier Kategorien (Start & Alltag, Spielen, PC & System, Konto & Hilfe); kleine Helfer wie Timer, Rechner oder Wetter stecken unter „Werkzeuge“ und bleiben über die Suche erreichbar."
-      ],
-      "behoben": []
-    },
-    "signature": "JJhDHQ/Ro34H4x2jQLzO9l/OENPEwcxEHW+0osfOy19IZwCaF+XNRJxd/8xynKkw68q8piwYdYB+ONHFrBr2GQ=="
   }
 ]
