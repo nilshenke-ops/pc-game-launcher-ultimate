@@ -17,6 +17,14 @@ describe("Freie KI ohne PC", () => {
     expect(body.messages.at(-1)).toEqual({ role: "user", content: "Wie lange sollte man schlafen?" });
     expect(Object.keys(seen!.init.headers as Record<string, string>)).toEqual(["content-type"]); // no Authorization
   });
+  it("der Systemtext verlangt: nur die gestellte Frage beantworten", () => {
+    expect(buildMessages("Wie hoch ist der Eifelturm?")[0].content).toMatch(/ausschließlich die gestellte Frage/);
+  });
+  it("Fehler 413 (Bild zu groß) trägt den Statuscode, damit das Bild verkleinert neu gesendet werden kann", async () => {
+    const e = await askFreeAi("Was ist auf dem Bild?", { fetcher: (async () => new Response("", { status: 413 })) as unknown as typeof fetch, now: 1 }).catch((x) => x);
+    expect(e).toBeInstanceOf(FreeAiError);
+    expect((e as FreeAiError).status).toBe(413);
+  });
   it("ohne Erlaubnis geht nichts raus", async () => {
     setFreeAiConsent("no");
     let called = false;

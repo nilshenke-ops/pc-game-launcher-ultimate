@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.149.2 – 2026-12-17
+
+### Neu
+- JARVIS ohne PC hat einen zweiten kostenlosen KI-Dienst (LLM7) als Reserve: ist der erste ausgelastet, antwortet der zweite sofort – auch bei Fragen zu Bildern.
+
+### Behoben
+- Die Meldung „Momentan ist keine kostenlose externe KI erreichbar – bitte in 45 Sekunden noch einmal fragen“ kommt nicht mehr sofort. JARVIS probiert erst den zweiten Dienst und wartet zuletzt bis zu 50 Sekunden auf den ersten.
+
 ## 3.149.1 – 2026-12-17
 
 ### Verbessert
