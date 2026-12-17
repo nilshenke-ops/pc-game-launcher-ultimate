@@ -10,7 +10,7 @@ export function useFit(wrap: RefObject<HTMLElement | null>, w: number, h: number
     const el = wrap.current; if (!el) return;
     const fit = () => {
       const maxW = el.clientWidth || 300;
-      const fill = el.closest(".shell") && el.clientHeight > 60; // full-screen shell: use the room the layout gives us
+      const fill = el.closest(".gshell") && el.clientHeight > 60; // full-screen shell: use the room the layout gives us
       const maxH = fill ? el.clientHeight : Math.max(260, window.innerHeight - reserve); // the page scrolls the field into view at the start
       const scale = Math.min(maxW / w, maxH / h);
       setSize({ cw: Math.floor(w * scale), ch: Math.floor(h * scale) });
