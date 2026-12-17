@@ -9924,6 +9924,7 @@ export const en: Record<string, string> = {
   "Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät, auf Wunsch mit CPU-Gegnern. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt.": "Jump from wall to wall and dodge crates and pillars. Tap = jump. Alone or with up to four players on one device, with CPU opponents if you like. In a duel you score a point for every opponent who falls.",
   "CPU {n} gewinnt": "CPU {n} wins",
   "Diesmal hat der Computer gewonnen": "The computer won this time",
+  "Das Bild ist zu groß für den freien Dienst – bitte ein kleineres Bild wählen.": "The picture is too large for the free service – please choose a smaller one.",
   "Tabs": "Tabs",
   "Eröffnung": "Opening",
   "Warte auf Antwort …": "Waiting for an answer …",

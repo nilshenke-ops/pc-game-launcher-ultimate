@@ -126,7 +126,10 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       const { webPermission } = await import("../lib/web-lookup");
       const perm = webPermission();
       // Going online needs the user's yes – the switch "Im Internet suchen" or "Such im Internet …" is that yes.
-      if (!route.force && !extra.lookup && perm !== "always") {
+      // Without the PC and with the free AI on, that AI answers right away (the device said yes once) – no further question.
+      const { freeAiConsent: fac } = await import("../lib/free-ai");
+      const aiDirect = !env.online && fac() === "yes";
+      if (!route.force && !extra.lookup && perm !== "always" && !aiDirect) {
         if (perm === "never") { add({ text: t("Das bräuchte aktuelle Infos aus dem Internet – nachsehen ist ausgeschaltet (JARVIS → Stimme & Ton). Ohne Suche kann ich das nicht verlässlich beantworten."), actions: [], sources: [], suggestions: [], mode: "device" }); return; }
         add({ text: t("Dafür brauche ich aktuelle Infos. Darf ich im Internet nachsehen? Gesendet wird nur deine Frage – an die Websuche am PC (falls eingerichtet) bzw. an offene Wikis und offizielle Patchnotes."), actions: [
           { kind: "lookupChoice", label: t("Ja, nachsehen"), params: { question, ok: true } },

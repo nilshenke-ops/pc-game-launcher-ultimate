@@ -102,6 +102,19 @@ export async function research(question: string, opts: { pc: Pc | null; webSearc
   }
   // Free sources: the open wikis from here, then the PC adds official patch notes/announcements and summarises.
   opts.onPhase?.("search");
+  // Without the PC and with the free AI on: it answers exactly the question that was asked (no wiki passage is pasted instead).
+  if (!opts.pc) {
+    const { freeAiConsent: fc } = await import("./free-ai");
+    const { readyProviders: rp } = await import("./free-ai-local");
+    if (fc() === "yes" || rp().length > 0) {
+      opts.onPhase?.("writing");
+      const { freeAiAnswer } = await import("./free-ai-chat");
+      const fb: ResearchReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device", cites: [], research: { searched: false, provider: "", errors: [] } };
+      const a = await freeAiAnswer(q, (opts.history ?? []).map((h) => ({ role: h.role, text: h.text })), fb);
+      const ok = a.mode === "free";
+      return { ...a, text: ok ? a.text : a.text.replace(/\n\n$/, "").trim() || "Die freie KI hat gerade nicht geantwortet – bitte noch einmal fragen.", cites: [], research: { searched: false, provider: "freie KI ohne PC", errors: [] } };
+    }
+  }
   const intent = w.lookupIntent(q) ?? w.fallbackIntent(q) ?? { kind: "question" as const, topic: q.replace(/[?!.]+$/, ""), game, raw: q };
   const found = await w.lookup(intent.topic, intent.game ?? game, opts.fetcher ?? fetch, q).catch(() => ({ found: null, all: [] as import("./web-lookup").Found[], tried: [] as string[], errors: ["Wikis nicht erreichbar"] }));
   const passages = found.all.slice(0, 5).map((x) => ({ title: x.title, source: x.source.split(" – ")[0], url: x.url, text: x.text }));

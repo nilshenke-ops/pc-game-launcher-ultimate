@@ -20,7 +20,8 @@ export function setFreeAiConsent(v: "yes" | "no") { consent = v; try { writeJson
 export const useFreeAiConsent = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => consent);
 
 export interface Turn { role: "user" | "bot"; text: string }
-const SYSTEM = "Du bist JARVIS, der Gaming-Assistent einer Spiele-Launcher-App. Antworte in der Sprache des Nutzers (meist Deutsch), kurz, sachlich und verständlich (höchstens etwa 6 Sätze) – gib direkt die Antwort, ohne Quellenangaben und ohne Markdown (keine Sternchen, Rauten oder Aufzählungszeichen). " +
+const SYSTEM = "Du bist JARVIS, der Gaming-Assistent einer Spiele-Launcher-App. Antworte in der Sprache des Nutzers (meist Deutsch), kurz, sachlich und verständlich – gib direkt die Antwort, ohne Quellenangaben und ohne Markdown (keine Sternchen, Rauten oder Aufzählungszeichen). " +
+  "WICHTIG: Beantworte ausschließlich die gestellte Frage, genau und direkt, meist in 1 bis 3 Sätzen. Kein Hintergrundwissen, keine Einleitung, keine Zusatzinfos, keine Lebensläufe oder allgemeinen Texte zum Thema, nichts, was nicht gefragt wurde. Fragt jemand nach einer Zahl, nenne die Zahl (mit Einheit) und höchstens einen kurzen Zusatz. " +
   "Du beantwortest auch allgemeine Fragen. Du hast hier KEINEN Zugriff auf den PC des Nutzers, keine Werkzeuge und keine aktuellen Internetseiten: Behaupte nie, etwas gestartet, geöffnet oder nachgeschaut zu haben. " +
   "Erfinde nichts: Bist du bei Zahlen, aktuellen Ereignissen oder Preisen unsicher, sag das offen. Keine Hilfe bei Cheats oder Anti-Cheat-Umgehung. Gib keine Links an.";
 
@@ -42,7 +43,7 @@ export function freeAiBudget(now = Date.now()): number { while (stamps.length &&
 /** For tests: forgets the questions counted so far. */
 export const resetFreeAiBudget = () => { stamps.length = 0; };
 
-export class FreeAiError extends Error {}
+export class FreeAiError extends Error { status?: number; constructor(message: string, status?: number) { super(message); this.status = status; } }
 
 /** One question to the free AI. Throws FreeAiError with a sentence a person can read. */
 /** After a "budget reached" notice the service is left alone for a while. */
@@ -93,7 +94,7 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
       if (!waited && wait <= MAX_WAIT_MS) { waited = true; opts.onWait?.(Math.ceil(wait / 1000)); await sleep(wait + 300, opts.signal); continue; }
       throw new FreeAiError(`Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – bitte in ${Math.ceil(wait / 1000)} Sekunden noch einmal fragen (oder den PC verbinden).`);
     }
-    if (!res.ok) throw new FreeAiError(`Die freie KI hat nicht geantwortet (Fehler ${res.status}).`);
+    if (!res.ok) throw new FreeAiError(`Die freie KI hat nicht geantwortet (Fehler ${res.status}).`, res.status);
     let data: { choices?: { message?: { content?: unknown } }[]; model?: unknown };
     if (streaming && res.body && /event-stream/i.test(res.headers.get("content-type") ?? "")) {
       // the words arrive one after the other: show them at once, the answer is cleaned at the end like any other
