@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.154.2 – 2026-12-17
+
+### Verbessert
+- Blockfall: Die Level-Auswahl ist im Vollbild-Layout jetzt gut lesbar (Kontrast).
+- Spielfelder passen sich auf Handys im Querformat besser an (kleinere Mindesthöhe).
+- Snake: Das Spielfeld passt im Querformat komplett auf den Bildschirm.
+
 ## 3.154.1 – 2026-12-17
 
 ### Behoben
