@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.153.0 – 2026-12-17
+
+### Verbessert
+- Ziegelbrecher, Sternenwächter, Flatterflug und Blockfall nutzen jetzt das neue Vollbild-Layout: Das Spielfeld füllt den ganzen Bildschirm und passt sich Hochkant, Querformat, Handy, iPad und PC an. Der Zurück-Pfeil sitzt oben links.
+- Blockfall ist im Querformat auf dem Handy kompakter (Seitenfelder und Tasten).
+
 ## 3.152.0 – 2026-12-17
 
 ### Neu
