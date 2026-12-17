@@ -1,25 +1,26 @@
 {
-  "version": "3.153.0",
+  "version": "3.154.0",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.153.0/PCGameLauncherCompanion.exe",
-  "size": 109238436,
-  "sha256": "088799caa66865ee2b27f4bc4ed573f9469d142c82c8127aa75259f7fcc9d279",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion.exe",
+  "size": 109237843,
+  "sha256": "3624cfc74aa3e151a04a4ce7f825e8af34e20a1594aafdfd8669c24c065d5737",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.153.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.153.0/PCGameLauncherCompanion-3.153.0-win-x64.zip",
-    "size": 103499894,
-    "sha256": "5fb4aaa2a36d07a308d3345374fc49a2a6ff6b838ba92672526b2a12c98f762d"
+    "fileName": "PCGameLauncherCompanion-3.154.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion-3.154.0-win-x64.zip",
+    "size": 103499504,
+    "sha256": "f6bc48300d389fa185a38fa06a0b63d731550fc4dcb5ba5c1fcd01184df0174c"
   },
-  "notes": "Ziegelbrecher, Sternenwächter, Flatterflug und Blockfall nutzen jetzt das neue Vollbild-Layout: Das Spielfeld füllt den ganzen Bildschirm und passt sich Hochkant, Querformat, Handy, iPad und PC an. Der Zurück-Pfeil sitzt oben links. · Blockfall ist im Querformat auf dem Handy kompakter (Seitenfelder und Tasten).",
+  "notes": "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück. · Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben. · Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Ziegelbrecher, Sternenwächter, Flatterflug und Blockfall nutzen jetzt das neue Vollbild-Layout: Das Spielfeld füllt den ganzen Bildschirm und passt sich Hochkant, Querformat, Handy, iPad und PC an. Der Zurück-Pfeil sitzt oben links.",
-      "Blockfall ist im Querformat auf dem Handy kompakter (Seitenfelder und Tasten)."
+      "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück.",
+      "Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben.",
+      "Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle."
     ],
     "behoben": []
   },
-  "signature": "9f0n1jdfkfpwBIxrlTNPiiSQVcDonZVB3mNp6NME1x34kqUVVLNoX7zVNiO5OGjtCaNfN05eokC6tbTuGWKCCA=="
+  "signature": "I9uFQZ1rruQRZObYCDNe85UeTH3C4O1Rn/3Dqd4+CHaH1KAOwePju9YAc2YuHwwBi2nkV9+Dy4cHSSSCDLrIKg=="
 }

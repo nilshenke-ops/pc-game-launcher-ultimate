@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.154.0",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion.exe",
+    "size": 109237843,
+    "sha256": "3624cfc74aa3e151a04a4ce7f825e8af34e20a1594aafdfd8669c24c065d5737",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.154.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion-3.154.0-win-x64.zip",
+      "size": 103499504,
+      "sha256": "f6bc48300d389fa185a38fa06a0b63d731550fc4dcb5ba5c1fcd01184df0174c"
+    },
+    "notes": "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück. · Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben. · Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück.",
+        "Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben.",
+        "Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle."
+      ],
+      "behoben": []
+    },
+    "signature": "I9uFQZ1rruQRZObYCDNe85UeTH3C4O1Rn/3Dqd4+CHaH1KAOwePju9YAc2YuHwwBi2nkV9+Dy4cHSSSCDLrIKg=="
+  },
+  {
     "version": "3.153.0",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1275,32 +1301,5 @@
       "behoben": []
     },
     "signature": "Ytpbbv4EOL5HiCV7LDJQpOBch2+ctrPFru5bRAokXhfKPUGAKQLStXXlPda/YwL7OjMRyi5BmHVuZbTA7bzn5g=="
-  },
-  {
-    "version": "3.113.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion.exe",
-    "size": 106504075,
-    "sha256": "96f29a707646cd2d0e6ba828c05259cb8c2e8cc0d0875b42e6e6811634e42fec",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.113.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.113.0/PCGameLauncherCompanion-3.113.0-win-x64.zip",
-      "size": 100764820,
-      "sha256": "f18b420381cd128e6349102bfb097fecec35ccc5f8c9b7b47c97f65221e1cdbd"
-    },
-    "notes": "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät. · **Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations. · Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort.",
-    "changes": {
-      "neu": [
-        "**Stockfish in JARVIS:** Eine Stellung (FEN) oder eine ganze Partie (PGN) in den Chat einfügen – JARVIS nennt, wer besser steht, die besten Züge und bei einer Partie Genauigkeit sowie die größten Patzer mit dem besseren Zug. Es rechnet auf dem eigenen Gerät.",
-        "**Bilder und Videos an JARVIS schicken:** Mit der Büroklammer ein oder mehrere Bilder oder ein Video anhängen und Fragen dazu stellen. Ein Video wird zu etwa 6 Einzelbildern verkleinert. Die Bilder gehen nur mit deinem Ja an den freien Dienst Pollinations."
-      ],
-      "verbessert": [
-        "Die freie KI kann jetzt Bilder verarbeiten und wartet dafür länger auf die Antwort."
-      ],
-      "behoben": []
-    },
-    "signature": "aRgUVKKylXomlmxQCddNPlNF5ipvXmt9gVhBYdk3O6/YGVmI0QZjh8deKwnNaqgB2s0CPynkur+glKjOBGI3vw=="
   }
 ]
