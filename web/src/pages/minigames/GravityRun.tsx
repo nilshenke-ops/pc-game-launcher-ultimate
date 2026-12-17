@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
-import { GR, GR_DIFFS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff } from "../../lib/gravityrun";
+import { GR, GR_DIFFS, GR_SKILLS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff, type GrSkill } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { PlayerPick } from "./PlayerPick";
 import { Seg, buzz, portalRoot, useStored } from "./shared";
@@ -27,16 +27,19 @@ export default function GravityRun() {
   const [diff, setDiff] = useStored<GrDiff>("pgl.mg.gr.diff", "normal");
   const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.gr.n3", "1");
   const [cpuSet, setCpuSet] = useStored<"0" | "1" | "2" | "3">("pgl.mg.gr.cpu", "0");
+  const [mode, setMode] = useStored<"solo" | "duel">("pgl.mg.gr.mode", "solo");
+  const [skillSet, setSkillSet] = useStored<"mix" | GrSkill>("pgl.mg.gr.skill", "mix");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.gr.best", {});
   const [phase, setPhase] = useState<Phase>("intro");
   const [scores, setScores] = useState<number[]>([0]), [alive, setAlive] = useState<boolean[]>([true]), [winner, setWinner] = useState<number | null>(null), [round, setRound] = useState(1), [banner, setBanner] = useState("");
-  const humans = Number(count), bots = Math.min(Number(cpuSet), 4 - humans), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
+  const solo = mode === "solo", humans = solo ? 1 : Number(count), bots = solo ? 0 : Math.max(humans === 1 ? 1 : 0, Math.min(Number(cpuSet), 4 - humans)), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, GR.w, GR.h, 0, phase);
   const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<Phase>("intro"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
-  function newRound() { st.current = grNew(diff, n); setAlive(Array(n).fill(true)); setP("play"); }
-  function start() { pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
+  const skills = useRef<GrSkill[]>([]);
+  function newRound() { st.current = grNew(diff, n); for (let i = humans; i < n; i++) st.current.players[i].skill = skills.current[i - humans] ?? "normal"; setAlive(Array(n).fill(true)); setP("play"); }
+  function start() { skills.current = Array.from({ length: bots }, () => { if (skillSet !== "mix") return skillSet; const q = Math.random(); return q < 0.3 ? "rookie" : q < 0.65 ? "normal" : q < 0.9 ? "pro" : "master"; }); pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
   const flip = (i: number) => { if (ph.current === "play" && i < humans && grFlip(st.current, i)) sfx("tap"); };
 
   useEffect(() => {
@@ -143,11 +146,13 @@ export default function GravityRun() {
   });
 
   if (phase === "intro") return (
-    <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Alle laufen auf derselben Strecke: Auf Blöcken kannst du landen, Stacheln und Löcher sind tödlich – und wer hinter dem Bildrand hängen bleibt, ist raus. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt." labels={GR_DIFFS.map((d) => d.label)} hero={heroUrl}
+    <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Solo: Lauf, so weit du kommst – am Ende gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse). Duell: Alle laufen auf derselben Strecke, Stacheln, Sägen und Löcher sind tödlich, und wer hinter dem Bildrand hängen bleibt, ist raus. Für jeden Sturz eines Gegners gibt es einen Punkt." labels={GR_DIFFS.map((d) => d.label)} hero={heroUrl}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<>
-        <PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
-        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
+        <Seg label={t("Spielmodus")} value={mode} onChange={setMode} options={[{ id: "solo", label: t("Solo – Punkte") }, { id: "duel", label: t("Duell") }]} />
+        {!solo && <><PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
+        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans && (humans > 1 || v !== "0")).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
+        {bots > 0 && <Seg label={t("CPU-Stärke")} value={skillSet} onChange={setSkillSet} options={[{ id: "mix" as const, label: t("Gemischt") }, ...GR_SKILLS.map((k) => ({ id: k.id, label: t(k.label) }))]} />}</>}
       </>} />
   );
   const sc = multi ? 0 : scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0, speed = grSpeed(st.current.diff, st.current.time) / grSpeed(st.current.diff, 0);
@@ -172,7 +177,7 @@ export default function GravityRun() {
             <EndCard img={multi ? look.img : record ? WIN_IMG[0] : LOSE_IMG[0]} color={multi ? look.color : record ? "#facc15" : "#fb7185"}
               title={multi ? (look.key === "draw" ? t("Unentschieden") : look.key === "cpu" ? t("CPU {n} gewinnt", { n: t(look.name) }) : t("{n} gewinnt!", { n: t(look.name) })) : record ? t("Neuer Rekord!") : t("Erwischt!")}
               rows={multi ? scores.map((v, i) => ({ color: NINJA[i], value: v, cpu: i >= humans })) : undefined} top={winner}
-              text={multi ? (look.key === "cpu" ? t("Diesmal hat der Computer gewonnen") : undefined) : <>{t("{n} m weit", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} m", { n: bst })}</small>}</>}
+              text={multi ? (look.key === "cpu" ? t("Diesmal hat der Computer gewonnen") : undefined) : <>{t("{n} Punkte", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} Punkte", { n: bst })}</small>}</>}
               onAgain={start} onMenu={() => setP("intro")} />
           )}
         </div>

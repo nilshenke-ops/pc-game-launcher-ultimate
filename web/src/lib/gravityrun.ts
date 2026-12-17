@@ -9,14 +9,17 @@ const D = { easy: { speed: 52, opp: 0.5 }, normal: { speed: 64, opp: 0.45 }, har
 export type GrKind = "block" | "spike" | "hole" | "saw" | "mace";
 /** side 0 = floor, 1 = ceiling. x is a world coordinate. h = height of blocks/spikes. */
 export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrKind }
-export interface GrP { x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
-export interface Gr { diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
+export type GrSkill = "rookie" | "normal" | "pro" | "master";
+export const GR_SKILLS: { id: GrSkill; label: string }[] = [{ id: "rookie", label: "Anfänger" }, { id: "normal", label: "Normal" }, { id: "pro", label: "Profi" }, { id: "master", label: "Meister" }];
+/** skill: only for CPU runners – without it the runner is flawless (tests, demos). */
+export interface GrP { skill?: GrSkill; x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
+export interface Gr { bonus: number; diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
 export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(3.4, time * 0.026));
 export const grHeat = (s: Gr) => Math.min(1, s.time / 60);
 const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
 export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Gr {
   return {
-    diff, time: 0, cam: 0, obs: [], nextX: GR.w + 50, rng,
+    bonus: 0, diff, time: 0, cam: 0, obs: [], nextX: GR.w + 50, rng,
     players: Array.from({ length: players }, (_, i) => ({ x: GR.rx - i * 13, y: FLOOR_Y, vy: 0, g: 1 as 1 | -1, grounded: true, stuck: false, buf: 0, cool: 0, alive: true, score: 0, land: 0, why: "" as const })),
   };
 }
@@ -68,14 +71,18 @@ export function grStep(s: Gr, dt: number): { died: number[]; landed: number[] } 
     p.y = ny;
     if (p.grounded && !was) { p.land = 0.12; landed.push(i); if (p.buf > 0) { p.buf = 0; doFlip(p); } }
     // hazards: spikes, falling through a hole, being left behind
-    const kill = (why: GrP["why"]) => { p.alive = false; p.why = why; p.score = Math.floor(p.x / 10); died.push(i); };
+    const kill = (why: GrP["why"]) => { p.alive = false; p.why = why; p.score = Math.floor(p.x / 10) + s.bonus; died.push(i); };
     const rr = r - 1.3;
     if (s.obs.some((o) => { if (o.kind === "block" || o.kind === "hole") return false; const q = grRect(o); return p.x + rr > o.x + 1.5 && p.x - rr < o.x + o.w - 1.5 && p.y + rr > q.y0 && p.y - rr < q.y1; })) kill("spike");
     else if (p.y > GR.h + r || p.y < -r) kill("hole");
     else if (p.x < s.cam - 2) kill("edge");
   });
+  // points for every hazard the front runner has left behind (saws and balls count triple)
+  const front = grLeader(s);
+  if (Number.isFinite(front)) { const done = counted.get(s) ?? (counted.set(s, new WeakSet()), counted.get(s)!); for (const o of s.obs) if (o.x + o.w < front - GR.r && !done.has(o)) { done.add(o); s.bonus += o.kind === "saw" || o.kind === "mace" ? 3 : 1; } }
   return { died, landed };
 }
+const counted = new WeakMap<Gr, WeakSet<GrObs>>();
 function spawn(s: Gr, v: number, opp: number): number {
   const heat = grHeat(s); opp *= 1 - 0.36 * heat;
   const rng = s.rng, x = s.nextX, side: 0 | 1 = rng() < 0.5 ? 0 : 1, r = rng(), ri = (a: number, b: number) => a + Math.floor(rng() * (b - a + 1));
@@ -111,7 +118,22 @@ function spawn(s: Gr, v: number, opp: number): number {
   return end + Math.max(opp * v + 12, 26);
 }
 export const grOver = (s: Gr) => s.players.every((p) => !p.alive);
-export const grScore = (s: Gr) => Math.max(0, Math.floor(grLeader(s) / 10), ...s.players.map((p) => p.score));
+/** Points of a run: metres run plus the hazards left behind. */
+export const grScore = (s: Gr) => Math.max(0, Number.isFinite(grLeader(s)) ? Math.floor(grLeader(s) / 10) + s.bonus : 0, ...s.players.map((p) => p.score));
+// How a CPU runner of a given skill fails: every hazard it meets is rolled once – "did it miss this one?". The chance grows with the hazard's
+// difficulty (single spike < tall block < saw, hazards in a row, speed), steeply for strong runners: rookies die at silly things early,
+// masters hold out very long and only ever fall at the hard ones – but nobody lasts forever, because speed keeps climbing.
+const SK: Record<GrSkill, { k: number; pow: number }> = { rookie: { k: 0.34, pow: 1 }, normal: { k: 0.16, pow: 1.5 }, pro: { k: 0.06, pow: 2.4 }, master: { k: 0.012, pow: 3.2 } };
+export function grHazardWeight(s: Gr, o: GrObs): number {
+  const f = grSpeed(s.diff, s.time) / D[s.diff].speed;
+  let w = o.kind === "block" ? 0.12 + (o.h / 60) * 0.25 : o.kind === "spike" ? 0.18 : o.kind === "hole" ? 0.22 + Math.min(0.15, o.w / 200) : 0.5;
+  const near = s.obs.filter((q) => q !== o && q.x > o.x && q.x < o.x + o.w + 90).length;
+  w += Math.min(0.45, near * 0.15);
+  return Math.min(1.8, w * (0.55 + 0.45 * f));
+}
+export const grMissChance = (s: Gr, o: GrObs, skill: GrSkill) => Math.min(0.9, SK[skill].k * Math.pow(grHazardWeight(s, o), SK[skill].pow));
+const seen = new WeakMap<GrP, WeakSet<GrObs>>(), doomed = new WeakMap<GrP, WeakSet<GrObs>>();
+const setOf = (m: WeakMap<GrP, WeakSet<GrObs>>, p: GrP) => m.get(p) ?? (m.set(p, new WeakSet()), m.get(p)!);
 /** CPU runner (tests, demos): flips when something on its side comes near and the other side is free. */
 export function grBot(s: Gr, i: number, rng: Rng = Math.random) {
   const p = s.players[i]; if (!p?.alive) return;
@@ -119,5 +141,10 @@ export function grBot(s: Gr, i: number, rng: Rng = Math.random) {
   const here: 0 | 1 = p.g === 1 ? 0 : 1, there: 0 | 1 = here === 0 ? 1 : 0;
   const hit = (side: number, from: number, to: number) => s.obs.some((o) => o.side === side && o.x < p.x + to && o.x + o.w > p.x + from);
   const threat = hit(here, -r, lead + 3) && s.obs.some((o) => o.side === here && o.x < p.x + lead + 3 && o.x + o.w > p.x - r * 0.5);
+  if (p.skill && (threat || p.stuck)) {
+    // the nearest hazard on this side decides: noticed in time, or missed (then the runner just keeps running into it)
+    let o: GrObs | undefined; for (const q of s.obs) if (q.side === here && q.x < p.x + lead + 3 && q.x + q.w > p.x - r * 0.5 && (!o || q.x < o.x)) o = q;
+    if (o) { const sn = setOf(seen, p); if (!sn.has(o)) { sn.add(o); if (rng() < grMissChance(s, o, p.skill)) setOf(doomed, p).add(o); } if (setOf(doomed, p).has(o)) return; }
+  }
   if ((threat || p.stuck) && !hit(there, -r, lead + GR.fall * v + 14) && (p.grounded || p.cool <= 0)) grFlip(s, i);
 }
