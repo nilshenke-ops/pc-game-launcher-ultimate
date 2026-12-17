@@ -76,7 +76,7 @@ export default function Chess4() {
       <div className="c4-players">
         {([0, 1, 2, 3] as P4[]).map((p) => <span key={p} className={`c4-pl ${s.turn === p && !s.over ? "on" : ""} ${s.dead[p] ? "out" : ""}`} style={{ "--pc": COLORS4[p] } as React.CSSProperties}><i />{nameOf(p)}{s.dead[p] ? ` · ${t("raus")}` : c4InCheck(s, p) ? ` · ${t("Schach!")}` : ""}</span>)}
       </div>
-      <div className="c4-board" style={{ "--n": N4 } as React.CSSProperties} role="grid" aria-label={t("Schach zu viert")}>
+      <div className="c4-board" style={{ "--n": N4 } as React.CSSProperties} role="group" aria-label={t("Schach zu viert")}>
         {cells.map(({ i, r, c }) => {
           if (!ok4(...(cellOf(i) as [number, number]))) return <span key={i} className="c4-void" style={{ gridRow: r + 1, gridColumn: c + 1 }} />;
           const cell = s.b[i], p = cell ? owner(cell)! : null, dead = isDeadPiece(s, cell);
@@ -84,7 +84,7 @@ export default function Chess4() {
           const king = cell && kind(cell) === "K" && !dead && c4InCheck(s, p!);
           return (
             <button key={i} type="button" className={`c4-sq ${light ? "l" : "d"} ${sel === i ? "sel" : ""} ${targets.has(i) ? (cell ? "cap" : "go") : ""} ${s.last && (s.last.from === i || s.last.to === i) ? "last" : ""} ${king ? "chk" : ""}`}
-              style={{ gridRow: r + 1, gridColumn: c + 1 }} onClick={() => click(i)} aria-label={cell ? `${NAMES4[p!]} ${kind(cell)}` : ""}>
+              style={{ gridRow: r + 1, gridColumn: c + 1 }} onClick={() => click(i)} aria-label={cell ? `${NAMES4[p!]} ${kind(cell)} ${String.fromCharCode(97 + cellOf(i)[1])}${cellOf(i)[0] + 1}` : `${String.fromCharCode(97 + cellOf(i)[1])}${cellOf(i)[0] + 1}`}>
               {cell && <span className={`c4-pc ${dead ? "dead" : ""}`} style={{ "--pc": dead ? "#8a8a96" : COLORS4[p!], "--u": `url("${pieceUrl(kind(cell).toUpperCase())}")` } as React.CSSProperties}><img src={pieceUrl(kind(cell).toUpperCase())} alt="" draggable={false} /></span>}
             </button>
           );

@@ -148,7 +148,7 @@ export default function Solitaire() {
                   return c.up ? (
                     <button key={`${c.s}-${c.r}`} type="button" className={`sol-card up ${lifted(f, k) ? "lifted" : ""} ${shake === id ? "shake" : ""}`} style={{ "--y": y } as CSSProperties}
                       onPointerDown={(e) => down(e, f, id)} aria-label={label(c)}><Face c={c} /></button>
-                  ) : <span key={`${c.s}-${c.r}`} className="sol-card sol-back" style={{ "--y": y } as CSSProperties} aria-label={label(c)} />;
+                  ) : <span key={`${c.s}-${c.r}`} className="sol-card sol-back" role="img" style={{ "--y": y } as CSSProperties} aria-label={label(c)} />;
                 })}
                 <span className="sol-pile-h" style={{ "--y": top } as CSSProperties} />
               </div>

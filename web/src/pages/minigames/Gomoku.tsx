@@ -69,9 +69,9 @@ export default function Gomoku() {
           <div className="mg-tally"><span>{t("Züge")}</span><b>{s.n}</b></div>
         </div>
         <div className="mg-board-wrap">
-          <div className="gm-board" role="grid" aria-label={t("Spielbrett")}>
+          <div className="gm-board" role="group" aria-label={t("Spielbrett")}>
             {s.cells.map((c, i) => (
-              <button key={i} type="button" role="gridcell" className={`gm-cell ${c ? "taken" : ""} ${myTurn && !c ? "can" : ""} ${line.has(i) ? "win" : ""}`} onClick={() => play(i)} disabled={!myTurn || !!c}
+              <button key={i} type="button" className={`gm-cell ${c ? "taken" : ""} ${myTurn && !c ? "can" : ""} ${line.has(i) ? "win" : ""}`} onClick={() => play(i)} disabled={!myTurn || !!c}
                 aria-label={`${t("Feld")} ${(i % GM) + 1}/${Math.floor(i / GM) + 1}${c ? `: ${names[c - 1]}` : ""}`}>
                 {(i % GM === 3 || i % GM === 7 || i % GM === 11) && (Math.floor(i / GM) === 3 || Math.floor(i / GM) === 7 || Math.floor(i / GM) === 11) && !c && <u className="gm-star" />}
                 {c > 0 && <span className={`gm-stone p${c} ${s.last === i ? "new" : ""}`} />}

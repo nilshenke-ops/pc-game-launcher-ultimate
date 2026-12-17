@@ -103,7 +103,7 @@ export default function Muehle() {
           {([1, 2] as const).map((p) => (
             <div key={p} className={`ml-player p${p} ${s.turn === p && !s.over ? "on" : ""}`}>
               <div className="ml-head"><i /><span>{names[p - 1]}</span><b>{mlOnBoard(s, p) + s.hand[p - 1]}</b></div>
-              <div className="ml-hand" aria-label={t("{n} Steine in der Hand").replace("{n}", String(s.hand[p - 1]))}>{Array.from({ length: 9 }, (_, k) => <em key={k} className={k < s.hand[p - 1] ? "" : "used"} />)}</div>
+              <div className="ml-hand" role="img" aria-label={t("{n} Steine in der Hand").replace("{n}", String(s.hand[p - 1]))}>{Array.from({ length: 9 }, (_, k) => <em key={k} className={k < s.hand[p - 1] ? "" : "used"} />)}</div>
             </div>
           ))}
           <div className="ch-actions">

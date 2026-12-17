@@ -47,7 +47,7 @@ function Snake({ a, b, c1, c2, k }: { a: number; b: number; c1: string; c2: stri
 }
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function Die({ v, rolling }: { v: number; rolling: boolean }) {
-  return <span className={`ld-die ${rolling ? "roll" : ""}`} aria-label={t("Würfel: {n}").replace("{n}", String(v))}>{Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[v]?.includes(i) ? "on" : ""} />)}</span>;
+  return <span className={`ld-die ${rolling ? "roll" : ""}`} role="img" aria-label={t("Würfel: {n}").replace("{n}", String(v))}>{Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[v]?.includes(i) ? "on" : ""} />)}</span>;
 }
 
 export default function Ladders() {

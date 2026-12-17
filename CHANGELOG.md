@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.154.0 – 2026-12-17
+
+### Verbessert
+- Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden" bringt die normale Ansicht zurück.
+- Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben.
+- Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle.
+
 ## 3.153.0 – 2026-12-17
 
 ### Verbessert
