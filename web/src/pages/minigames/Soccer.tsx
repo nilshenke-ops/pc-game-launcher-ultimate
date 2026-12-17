@@ -5,20 +5,26 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { SO, SO_DIFFS, soCpu, soNew, soStep, type So, type SoDiff, type SoIn } from "../../lib/soccer";
 import { DiffIntro } from "./DiffIntro";
-import { Imm } from "./Imm";
+import { HoldBtn, Stage, useWide } from "./Stage";
 import { Result, Seg, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
-import { prep, useFit } from "./canvas";
+import { prep } from "./canvas";
+import { NINJA, ninja, NINJA_FRAMES } from "./cartoon";
+import ballUrl from "./ninja/ball.png";
+import goalUrl from "./ninja/goal.png";
 
 const IDX = SO_DIFFS.map((d) => d.id), COLORS = ["#3b82f6", "#ef4444"], GOALS = 5;
 type Phase = "intro" | "play" | "over";
+const imgs: Record<string, HTMLImageElement> = {};
+const img = (k: string, url: string) => { if (typeof Image === "undefined") return null; let i = imgs[k]; if (!i) { i = new Image(); i.src = url; imgs[k] = i; } return i.complete && i.naturalWidth > 0 ? i : null; };
+const BALL_NAME = "ball";
 export default function Soccer() {
   const [diff, setDiff] = useStored<SoDiff>("pgl.mg.so.diff", "normal");
   const [mode, setMode] = useStored<"cpu" | "2p">("pgl.mg.so.mode", "cpu");
   const [phase, setPhase] = useState<Phase>("intro");
   const [score, setScore] = useState<[number, number]>([0, 0]);
-  const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const { cw, ch } = useFit(wrap, SO.w, SO.h, 260, phase);
+  const canvas = useRef<HTMLCanvasElement>(null), wide = useWide(), zoom = !wide && typeof window !== "undefined" && window.innerHeight > window.innerWidth, view = useRef({ w: SO.w, h: 110, cam: 0 });
+  view.current.w = zoom ? 100 : SO.w;
   const st = useRef<So>(soNew("normal")), ph = useRef<Phase>("intro"), keys = useRef<[SoIn, SoIn]>([{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]), modeRef = useRef(mode);
   modeRef.current = mode;
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
@@ -45,27 +51,39 @@ export default function Soccer() {
     };
     const draw = () => {
       const c = canvas.current; if (!c) return;
-      const ctx = prep(c, c.clientWidth || cw, c.clientHeight || ch, SO.w); if (!ctx) return;
-      const s = st.current;
-      const sky = ctx.createLinearGradient(0, 0, 0, SO.h); sky.addColorStop(0, "#38bdf8"); sky.addColorStop(1, "#bae6fd"); ctx.fillStyle = sky; ctx.fillRect(0, 0, SO.w, SO.h);
-      ctx.fillStyle = "#16a34a"; ctx.fillRect(0, SO.ground, SO.w, SO.h - SO.ground); ctx.fillStyle = "#15803d"; for (let x = 0; x < SO.w; x += 20) ctx.fillRect(x, SO.ground, 10, SO.h - SO.ground);
-      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(SO.w / 2, SO.ground); ctx.lineTo(SO.w / 2, SO.ground - 14); ctx.stroke();
-      for (const side of [0, 1]) { // goals with nets
-        const x = side === 0 ? 0 : SO.w - 12; ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(x, SO.goalTop, 12, SO.ground - SO.goalTop);
-        ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 0.5; for (let y = SO.goalTop; y < SO.ground; y += 5) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y); ctx.stroke(); }
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(side === 0 ? -2 : SO.w - 12, SO.goalTop, 14, SO.ground - SO.goalTop);
+      const v = view.current, cw = c.clientWidth || 300, ch = c.clientHeight || 160;
+      const ctx = prep(c, cw, ch, v.w); if (!ctx) return;
+      const s = st.current, b = s.ball, tm = s.time;
+      const tgt = Math.max(v.w / 2, Math.min(SO.w - v.w / 2, b.x)); v.cam += (tgt - v.cam) * 0.12; if (!Number.isFinite(v.cam) || v.w >= SO.w) v.cam = SO.w / 2;
+      const cx = v.cam - v.w / 2; ctx.save(); ctx.translate(-cx, 0);
+      const sky = ctx.createLinearGradient(0, 0, 0, SO.ground); sky.addColorStop(0, "#38bdf8"); sky.addColorStop(1, "#c9ecff"); ctx.fillStyle = sky; ctx.fillRect(cx - 2, 0, v.w + 4, SO.h);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; for (let i = 0; i < 4; i++) { const x = ((i * 63 + tm * 2 - cx * 0.2) % 260) - 30 + cx; ctx.beginPath(); ctx.arc(x, 20 + (i % 2) * 14, 7, 0, 7); ctx.arc(x + 9, 17 + (i % 2) * 14, 9, 0, 7); ctx.arc(x + 19, 21 + (i % 2) * 14, 6, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#7dd3a8"; ctx.beginPath(); ctx.moveTo(cx - 5, SO.ground); for (let x = -5; x <= v.w + 5; x += 8) ctx.lineTo(cx + x, SO.ground - 14 - 8 * Math.sin((x + cx * 0.6) / 24)); ctx.lineTo(cx + v.w + 5, SO.ground); ctx.fill();
+      ctx.fillStyle = "#16a34a"; ctx.fillRect(cx - 2, SO.ground, v.w + 4, SO.h - SO.ground); ctx.fillStyle = "#15803d"; for (let x = 0; x < SO.w; x += 20) ctx.fillRect(x, SO.ground, 10, SO.h - SO.ground);
+      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(SO.w / 2 - 0.5, SO.ground, 1, SO.h - SO.ground);
+      // goals: solid Blender frame, net drawn on top of the dark mouth
+      const gim = img("goal", goalUrl), GH = SO.ground - SO.goalTop;
+      for (const side of [0, 1]) {
+        const x0 = side === 0 ? 0 : SO.w - SO.gw;
+        ctx.fillStyle = "rgba(15,40,70,.28)"; ctx.fillRect(x0, SO.goalTop, SO.gw, GH);
+        ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 0.4; ctx.beginPath(); for (let y = SO.goalTop + 4; y < SO.ground; y += 4) { ctx.moveTo(x0, y); ctx.lineTo(x0 + SO.gw, y); } for (let x = x0 + 3; x < x0 + SO.gw; x += 3) { ctx.moveTo(x, SO.goalTop); ctx.lineTo(x, SO.ground); } ctx.stroke();
+        if (gim) { ctx.save(); ctx.translate(side === 0 ? SO.gw : SO.w - SO.gw, 0); if (side === 0) ctx.scale(-1, 1); ctx.drawImage(gim, 0, SO.goalTop - 3, SO.gw, GH + 3); ctx.restore(); }
+        else { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(x0, SO.goalTop, SO.gw, GH); }
       }
       s.p.forEach((p, i) => {
-        ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(p.x, SO.ground, SO.pr, 2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = COLORS[i]; ctx.beginPath(); ctx.arc(p.x, p.y, SO.pr, Math.PI, 0); ctx.fill(); ctx.fillRect(p.x - SO.pr, p.y, SO.pr * 2, SO.ground - p.y > 0 ? Math.min(6, SO.ground - p.y) : 0);
-        const dir = i === 0 ? 1 : -1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x + dir * 3, p.y - 2, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(p.x + dir * 3.8, p.y - 2, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(p.x, SO.ground + 1, SO.pr * (0.8 + 0.2 * Math.max(0, 1 - (SO.ground - SO.pr - p.y) / 60)), 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        const fr = Math.abs(p.vx) > 6 ? Math.floor(tm * 14) % NINJA_FRAMES : 0, dir = (i === 0 ? 1 : -1) as 1 | -1;
+        ninja(ctx, p.x, p.y + 1, NINJA[i], Math.abs(p.vx) > 8 ? (Math.sign(p.vx) as 1 | -1) : dir, SO.pr / 5.4, Math.max(-0.35, Math.min(0.35, p.vx / 260)) * (Math.abs(p.vx) > 8 ? Math.sign(p.vx) : dir), false, fr);
       });
-      const b = s.ball; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, SO.br, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#111827"; ctx.lineWidth = 0.8; ctx.stroke();
-      ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(b.x + Math.cos(b.x / 6) * 1.5, b.y + Math.sin(b.x / 6) * 1.5, 1.7, 0, Math.PI * 2); ctx.fill();
-      if (s.pause > 0) { ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.font = "bold 16px system-ui"; ctx.textAlign = "center"; ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 2; ctx.strokeText(t("Tor!"), SO.w / 2, 40); ctx.fillText(t("Tor!"), SO.w / 2, 40); }
+      const bim = img(BALL_NAME, ballUrl), bs = SO.br * 2 * 1.04;
+      ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(b.x, SO.ground + 1, SO.br * 0.9, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      if (bim) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.x / SO.br); ctx.drawImage(bim, -bs / 2, -bs / 2, bs, bs); ctx.restore(); }
+      else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, SO.br, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#111827"; ctx.lineWidth = 0.8; ctx.stroke(); }
+      ctx.restore();
+      if (s.pause > 0) { ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.font = "bold 18px system-ui"; ctx.textAlign = "center"; ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 3; ctx.strokeText(t("Tor!"), v.w / 2, 40); ctx.fillText(t("Tor!"), v.w / 2, 40); }
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
-  }, [phase, cw, ch]);
+  }, [phase]);
 
   useEffect(() => {
     const map = (e: KeyboardEvent): [0 | 1, keyof SoIn] | null => {
@@ -83,26 +101,21 @@ export default function Soccer() {
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<Seg<"cpu" | "2p"> value={mode} label={t("Modus")} onChange={setMode} options={[{ id: "cpu", label: t("Gegen Computer") }, { id: "2p", label: t("Zu zweit") }]} />} />
   );
-  const pad = (i: 0 | 1) => (
-    <div className="so-pad" key={i} style={{ "--pc": COLORS[i] } as React.CSSProperties}>
-      {([["left", ArrowLeft], ["jump", ArrowUp], ["right", ArrowRight]] as const).map(([k, Icon]) => (
-        <button key={k} type="button" aria-label={t(k === "left" ? "Links" : k === "right" ? "Rechts" : "Springen")} onPointerDown={(e) => { e.preventDefault(); press(i, k, true); }} onPointerUp={() => press(i, k, false)} onPointerLeave={() => press(i, k, false)} onPointerCancel={() => press(i, k, false)}><Icon size={22} /></button>
-      ))}
-    </div>
-  );
+  const bs: "s" | "m" = mode === "2p" ? "s" : "m";
+  const pad = (i: 0 | 1, jumpToo: boolean) => ([["left", ArrowLeft], ["right", ArrowRight], ...(jumpToo ? [["jump", ArrowUp]] : [])] as [keyof SoIn, typeof ArrowUp][]).map(([k, Icon]) => (
+    <HoldBtn key={`${i}${k}`} color={COLORS[i]} size={k === "jump" ? (mode === "2p" ? "s" : "l") : bs} label={t(k === "left" ? "Links" : k === "right" ? "Rechts" : "Springen")} onDown={() => press(i, k, true)} onUp={() => press(i, k, false)}><Icon size={k === "jump" ? 34 : 28} /></HoldBtn>
+  ));
   return (
-    <Imm onBack={() => setP("intro")} bg="#14532d">
-    <div className="stack so">
-      <div className="so-score"><b style={{ color: COLORS[0] }}>{score[0]}</b><span>:</span><b style={{ color: COLORS[1] }}>{score[1]}</b><Button icon={<RotateCcw size={16} />} onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Menü")} /></div>
-      <div className="cv-wrap" ref={wrap}>
-        <div className="cv-box" style={{ width: cw, height: ch }}>
-          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Fußballfeld")} />
+    <Stage onBack={() => setP("intro")} bg="#14532d" aspect={(w) => (w || !zoom ? SO.w / 110 : 100 / 110)}
+      top={<><b style={{ color: COLORS[0] }}>{score[0]}</b><span>:</span><b style={{ color: COLORS[1] }}>{score[1]}</b></>}
+      left={mode === "2p" ? pad(0, true) : pad(0, false)}
+      right={mode === "2p" ? pad(1, true) : <HoldBtn color={COLORS[0]} size="l" label={t("Springen")} onDown={() => press(0, "jump", true)} onUp={() => press(0, "jump", false)}><ArrowUp size={38} /></HoldBtn>}>
+      {(size) => (
+        <div className="stg-box" style={{ width: size.w, height: size.h }}>
+          <canvas ref={canvas} className="stg-canvas" style={{ width: size.w, height: size.h }} role="img" aria-label={t("Fußballfeld")} />
           {phase === "over" && <div className="cv-over"><Result kind={mode === "2p" || score[0] > score[1] ? "win" : "lose"} title={mode === "2p" ? (score[0] > score[1] ? t("Blau gewinnt!") : t("Rot gewinnt!")) : score[0] > score[1] ? t("Du gewinnst!") : t("Der Computer gewinnt")} text={`${score[0]} : ${score[1]}`} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} /></div>}
         </div>
-      </div>
-      <div className="so-pads">{mode === "2p" ? [pad(0), pad(1)] : pad(0)}</div>
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{mode === "2p" ? t("Blau: A · D · W — Rot: Pfeiltasten (oder die Knöpfe)") : t("A · D · W oder Pfeiltasten (oder die Knöpfe)")}</p>
-    </div>
-    </Imm>
+      )}
+    </Stage>
   );
 }

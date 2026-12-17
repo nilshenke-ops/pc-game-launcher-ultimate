@@ -1,7 +1,7 @@
 // Kopfball-Fußball (3.135): side view, two heads, one ball. Jump, run, score. Pure logic.
 export type SoDiff = "easy" | "normal" | "hard" | "extra";
 export const SO_DIFFS: { id: SoDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
-export const SO = { w: 200, h: 110, ground: 98, goalTop: 60, pr: 9, br: 6, g: 420, bg: 300, speed: 78, jump: 190 };
+export const SO = { w: 200, h: 110, ground: 98, goalTop: 60, gw: 15, pr: 9, br: 6, g: 420, bg: 300, speed: 78, jump: 190 };
 export interface SoP { x: number; y: number; vx: number; vy: number }
 export interface So { p: SoP[]; ball: { x: number; y: number; vx: number; vy: number }; score: [number, number]; pause: number; time: number; diff: SoDiff }
 export interface SoIn { left: boolean; right: boolean; jump: boolean }
@@ -43,7 +43,7 @@ export function soStep(s: So, ins: [SoIn, SoIn], dt: number): { goal: 0 | 1 | nu
     if (inp.jump && onGround) p.vy = -SO.jump;
     p.vy += SO.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.y > SO.ground - SO.pr) { p.y = SO.ground - SO.pr; p.vy = 0; }
-    p.x = Math.max(SO.pr, Math.min(SO.w - SO.pr, p.x));
+    p.x = Math.max(SO.gw + SO.pr, Math.min(SO.w - SO.gw - SO.pr, p.x)); // the goals are solid: nobody can run or jump into them
   });
   const [a, c] = s.p, pd = Math.hypot(c.x - a.x, c.y - a.y); // heads push each other apart
   if (pd < SO.pr * 2 && pd > 0) { const ov = (SO.pr * 2 - pd) / 2, nx = (c.x - a.x) / pd; a.x -= nx * ov; c.x += nx * ov; }
@@ -53,12 +53,18 @@ export function soStep(s: So, ins: [SoIn, SoIn], dt: number): { goal: 0 | 1 | nu
   if (b.y > SO.ground - SO.br) { b.y = SO.ground - SO.br; b.vy *= -0.72; b.vx *= 0.985; if (Math.abs(b.vy) < 12) b.vy = 0; }
   if (b.y < SO.br) { b.y = SO.br; b.vy = Math.abs(b.vy) * 0.8; }
   for (const p of s.p) if (bounceHead(p, b)) touch = true;
-  // goals: the mouth is below goalTop; the crossbar and the walls bounce
+  // goals: solid frames – the crossbar bounces the ball up (from above) or down (from inside), the mouth is below goalTop
+  for (const gx of [0, SO.w]) {
+    const inX = gx === 0 ? b.x < SO.gw + SO.br : b.x > SO.w - SO.gw - SO.br;
+    if (inX && Math.abs(b.y - SO.goalTop) < SO.br + 1.5) {
+      if (b.y < SO.goalTop) { b.y = SO.goalTop - SO.br - 1.5; b.vy = -Math.abs(b.vy) * 0.7 - 8; } else { b.y = SO.goalTop + SO.br + 1.5; b.vy = Math.abs(b.vy) * 0.5; }
+    }
+  }
   const inMouth = b.y > SO.goalTop;
   if (b.x < SO.br && !inMouth) { b.x = SO.br; b.vx = Math.abs(b.vx) * 0.8; }
   if (b.x > SO.w - SO.br && !inMouth) { b.x = SO.w - SO.br; b.vx = -Math.abs(b.vx) * 0.8; }
   b.vx = Math.max(-260, Math.min(260, b.vx)); b.vy = Math.max(-260, Math.min(260, b.vy));
-  if (b.x < -SO.br) { s.score[1]++; s.pause = 1.2; return { goal: 1, touch }; }
-  if (b.x > SO.w + SO.br) { s.score[0]++; s.pause = 1.2; return { goal: 0, touch }; }
+  if (b.x < 2 && inMouth) { s.score[1]++; s.pause = 1.2; return { goal: 1, touch }; }
+  if (b.x > SO.w - 2 && inMouth) { s.score[0]++; s.pause = 1.2; return { goal: 0, touch }; }
   return { goal: null, touch };
 }
