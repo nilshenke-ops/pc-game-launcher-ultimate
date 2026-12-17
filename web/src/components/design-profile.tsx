@@ -40,7 +40,15 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
   const run = async (fn: () => Promise<void>, ok: string) => {
     setBusy(true);
     try { await fn(); setNotInCloud(false); toast(ok, "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
-    catch (e) { setNotInCloud(!!(e as { notInCloud?: boolean }).notInCloud); toast((e as Error).message, "error"); }
+    catch (e) {
+      const nic = !!(e as { notInCloud?: boolean }).notInCloud;
+      setNotInCloud(nic);
+      // Not in the cloud and no PC: one tap creates the account right here (no hunting for a button below the form).
+      if (nic && mode === "login" && cloud && valid && await confirmDialog(t("Konto „{u}“ gibt es in der Cloud noch nicht", { u }), t("Jetzt mit diesem Passwort hier anlegen? Danach meldest du dich überall ohne PC an. Hast du dich vertippt, brich ab und versuch es noch einmal."), { ok: t("Ja, anlegen") })) {
+        try { await createProfile(u, pw); setNotInCloud(false); toast(t("Konto angelegt – deine Daten sind gespeichert"), "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
+        catch (e2) { toast((e2 as Error).message, "error"); }
+      } else toast((e as Error).message, "error");
+    }
     finally { setBusy(false); }
   };
 
