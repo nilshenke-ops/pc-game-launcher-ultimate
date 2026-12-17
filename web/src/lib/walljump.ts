@@ -1,12 +1,13 @@
 // Wandsprung (3.136): 1–4 ninjas cling to the walls of a shaft whose walls bulge in and out. Tap to jump to the other wall; crates on the walls and pillars in the middle scroll down. Pure logic.
 type Rng = () => number;
+import type { GrSkill } from "./gravityrun";
 export type WjDiff = "easy" | "normal" | "hard" | "extra";
 export const WJ_DIFFS: { id: WjDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
 export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4, arc: 13, buf: 0.14 };
 const DIFF = { easy: { speed: 36, gap: 1.55, pillars: 0.1 }, normal: { speed: 48, gap: 1.3, pillars: 0.22 }, hard: { speed: 62, gap: 1.1, pillars: 0.3 }, extra: { speed: 78, gap: 0.95, pillars: 0.4 } } as const;
 export interface WjSeg { y: number; h: number; l: number; r: number }
 export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; y: number; w: number; h: number }
-export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; think?: number; slip?: 0 | 1 }
+export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; skill?: GrSkill; think?: number; slip?: 0 | 1 }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
 export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.9, time * 0.011));
@@ -102,13 +103,16 @@ export function wjSafe(s: Wj, i: number, jump: boolean, depth = 9): boolean {
 }
 /** Computer opponent: looks ahead, reacts with a small delay and now and then makes a mistake (more often on easy). */
 const MISS = { easy: 0.07, normal: 0.035, hard: 0.015, extra: 0.005 } as const;
+/** Skill scales the chance to miss a threat (rookies fail at simple things early, masters rarely); it grows a little with time as the shaft speeds up. */
+const SKM: Record<GrSkill, number> = { rookie: 7, normal: 3, pro: 1.2, master: 0.35 };
+export const wjMissChance = (s: Wj, skill?: GrSkill) => Math.min(0.9, MISS[s.diff] * (skill ? SKM[skill] : 1) * (1 + s.time / 18));
 export function wjBotStep(s: Wj, dt: number) {
   s.players.forEach((p, i) => {
     if (!p.bot || !p.alive || p.t >= 0) return;
     p.think = (p.think ?? 0) - dt; if (p.think > 0) return;
     p.think = 0.03 + s.rng() * 0.04;
     if (wjSafe(s, i, false)) { p.slip = undefined; return; }
-    if (p.slip === undefined) p.slip = s.rng() < MISS[s.diff] ? 1 : 0; // one roll per threat: did it notice in time?
+    if (p.slip === undefined) p.slip = s.rng() < wjMissChance(s, p.skill) ? 1 : 0; // one roll per threat: did it notice in time?
     if (p.slip) return;
     if (wjSafe(s, i, true)) wjJump(s, i);
   });

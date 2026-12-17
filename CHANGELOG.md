@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.151.1 – 2026-12-17
+
+### Neu
+- Wandsprung: Auch der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später.
+
 ## 3.151.0 – 2026-12-17
 
 ### Neu
