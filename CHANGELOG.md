@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.152.0 – 2026-12-17
+
+### Neu
+- Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken.
+- Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball.
+- Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf).
+
+### Verbessert
+- Fußball: Die Tore sind jetzt fest – man kann weder hineinlaufen noch hineinspringen. Die Latte lässt den Ball von oben und von innen abprallen, ein Tor zählt erst im Netz.
+- Tauziehen: Die Ninjas ziehen sichtbar mit, die Flagge wandert über die Linien, kleine Grube in der Mitte.
+
 ## 3.151.1 – 2026-12-17
 
 ### Neu
