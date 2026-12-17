@@ -1,24 +1,25 @@
 {
-  "version": "3.156.0",
+  "version": "3.156.1",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion.exe",
-  "size": 109535487,
-  "sha256": "19f5294e0c122524413b77a413e109dc4b526683fa91c6c6493d80fc2c638fca",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.1/PCGameLauncherCompanion.exe",
+  "size": 109537208,
+  "sha256": "7e49fe3410e4f5c5f84388e1174f6e20ff3a3207aa64525187bf9488ebe2c8b8",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.156.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion-3.156.0-win-x64.zip",
-    "size": 103796698,
-    "sha256": "38a917231320744d38b584ce1452501eb1064d770ff5e557dbf0b3a5cecb408f"
+    "fileName": "PCGameLauncherCompanion-3.156.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.1/PCGameLauncherCompanion-3.156.1-win-x64.zip",
+    "size": 103798823,
+    "sha256": "a739733aca6f985b5b4e5900096f8c4749213444b708af510e7c589f08a96089"
   },
-  "notes": "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "JARVIS ohne PC antwortet jetzt immer: Sind die kostenlosen KI-Dienste ausgelastet, wartet er mit Countdown und fragt automatisch erneut (bis etwa 70 Sekunden). Hilft auch das nicht, gibt er eine Notantwort aus gefundenen Quellen oder mit klarem nächsten Schritt statt einer Fehlermeldung.",
+      "Der zweite freie Dienst wird nach einer Auslastung nur noch 30 Sekunden statt 10 Minuten pausiert."
+    ]
   },
-  "signature": "N82uW078P09P71b7U/Y693TCZEEqiqWUhlcs8KTITQNaf1LDrTALnMK5YekeHlvPHUpAqPnqSAPVfB4xB324qA=="
+  "signature": "FhayaMPSABJG37P4xxlRLpdCCTCAmeOKLLgiXK9ZtTSlGJGxHqys+A+paDacWoj8oovaCLqWA/o8ETay0FpoCg=="
 }
