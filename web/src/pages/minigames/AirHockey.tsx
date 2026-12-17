@@ -184,8 +184,8 @@ export default function AirHockey() {
     if (!big) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setBig(false); };
     window.addEventListener("keydown", key);
-    const old = document.body.style.overflow; document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", key); document.body.style.overflow = old; };
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", key); document.body.style.overflow = ""; };
   }, [big]);
 
   const start = () => {
