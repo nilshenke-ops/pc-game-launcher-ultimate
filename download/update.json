@@ -1,24 +1,26 @@
 {
-  "version": "3.154.1",
+  "version": "3.154.2",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.1/PCGameLauncherCompanion.exe",
-  "size": 109238215,
-  "sha256": "7778c0ab2e6ce18d123aa6d67f6661f0116bc7e0a2c5e5380ac383677821ba30",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.2/PCGameLauncherCompanion.exe",
+  "size": 109238155,
+  "sha256": "272a0cab71d6c6d243e2a41a45844713bd3ca6efdc78fad02ef4eb14d8388f1a",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.154.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.1/PCGameLauncherCompanion-3.154.1-win-x64.zip",
-    "size": 103499745,
-    "sha256": "e5533845d9ba1593b96646f291202819dc1054e3fbe19df280ac3041c0c6a863"
+    "fileName": "PCGameLauncherCompanion-3.154.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.2/PCGameLauncherCompanion-3.154.2-win-x64.zip",
+    "size": 103499753,
+    "sha256": "1710167f80e875ecda6c965aed5827af9a770880aa17f7cde7bccaebc586df66"
   },
-  "notes": "",
+  "notes": "Blockfall: Die Level-Auswahl ist im Vollbild-Layout jetzt gut lesbar (Kontrast). · Spielfelder passen sich auf Handys im Querformat besser an (kleinere Mindesthöhe). · Snake: Das Spielfeld passt im Querformat komplett auf den Bildschirm.",
   "changes": {
     "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "Die ganze App ließ sich nicht mehr nach unten scrollen (Minispiele-Übersicht und andere Seiten): Ein neues Spiel-Layout hatte denselben Klassennamen wie das App-Layout und hat es auf Bildschirmhöhe festgesetzt. Das Spiel-Layout heißt jetzt anders, die Seiten scrollen wieder."
-    ]
+    "verbessert": [
+      "Blockfall: Die Level-Auswahl ist im Vollbild-Layout jetzt gut lesbar (Kontrast).",
+      "Spielfelder passen sich auf Handys im Querformat besser an (kleinere Mindesthöhe).",
+      "Snake: Das Spielfeld passt im Querformat komplett auf den Bildschirm."
+    ],
+    "behoben": []
   },
-  "signature": "q+cIkbV71NUvApbfk1KMqrst2ZclO0aMtPG4WIFDTCKU5db/tyfw+Cav4i6IoFmiHZAZrYbASNShmJ3A2QGgxA=="
+  "signature": "xKMhdTvGyRLlFK9SWZolalqnpAt05IkTXc3VoMTdLWgx9QZ8fZ/WBhrmSLyFwAiJzsJRcJhbmOLjkB3BB5albw=="
 }
