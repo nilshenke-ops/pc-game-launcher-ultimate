@@ -1,7 +1,6 @@
 // Wandsprung (3.134, rebuilt 3.136): 1–4 ninjas cling to the walls of a shaft that narrows and widens. Tap your corner button to jump.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
 import { DiffIntro } from "./DiffIntro";
@@ -102,6 +101,7 @@ export default function WallJump() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (e.key === "Escape" && ph.current !== "intro") { setP("intro"); return; }
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (ph.current === "over") start(); else jump(0); return; }
       const i = KEYS.indexOf(e.key.toLowerCase());
       if (i >= 0 && i < humans) { e.preventDefault(); jump(i); } else if (humans === 1 && !multi && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp")) { e.preventDefault(); jump(0); }
@@ -130,7 +130,6 @@ export default function WallJump() {
           {Array.from({ length: humans }, (_, i) => (
             <button key={i} type="button" className={`wj-big ${CORNER[i]} ${multi && alive[i] === false ? "out" : ""}`} style={{ "--bc": multi ? NINJA[i] : "#ff5a52" } as React.CSSProperties} aria-label={t("Springen")} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); jump(i); }} />
           ))}
-          <button type="button" className="wj-x" onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Zurück zum Menü")}><X size={16} /></button>
           {multi && phase !== "over" && <div className="wj-rd">{t("Runde {n}", { n: round })} · {t("Erster bei {n} Punkten", { n: WIN_PTS })}</div>}
           {phase === "round" && <div className="wj-banner" role="status"><b>{banner}</b></div>}
           {phase === "over" && (
