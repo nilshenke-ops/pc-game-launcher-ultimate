@@ -1,24 +1,29 @@
 {
-  "version": "3.151.1",
+  "version": "3.152.0",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.1/PCGameLauncherCompanion.exe",
-  "size": 108984221,
-  "sha256": "4057b7b3625c37ed0c8ef51637857e34029da849f35990549a8b277fe515410c",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion.exe",
+  "size": 109237500,
+  "sha256": "fed0bbc3f5338a21d5ce99f71d2c86a6fa0355268deb7e7e955a4f4b067abb23",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.151.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.1/PCGameLauncherCompanion-3.151.1-win-x64.zip",
-    "size": 103246007,
-    "sha256": "0e7c63fdb61f67196c8642d0273493976f8cb8da12d512068537fdf164efa6c5"
+    "fileName": "PCGameLauncherCompanion-3.152.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion-3.152.0-win-x64.zip",
+    "size": 103499173,
+    "sha256": "43afcdd6bf2ff8325e6303459ad01ccb017cb0b1795b9fdd4a004b3215e5d08b"
   },
-  "notes": "Wandsprung: Auch der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später.",
+  "notes": "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken. · Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball. · Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf).",
   "changes": {
     "neu": [
-      "Wandsprung: Auch der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später."
+      "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken.",
+      "Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball.",
+      "Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf)."
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Fußball: Die Tore sind jetzt fest – man kann weder hineinlaufen noch hineinspringen. Die Latte lässt den Ball von oben und von innen abprallen, ein Tor zählt erst im Netz.",
+      "Tauziehen: Die Ninjas ziehen sichtbar mit, die Flagge wandert über die Linien, kleine Grube in der Mitte."
+    ],
     "behoben": []
   },
-  "signature": "+DfFZv9OLh3x/uTHUCd33iBxepFA7P/vGjnyipUZBotei6hN/s2G5tixoPLvHnLcAaHvbT+dNo5hn9B9DPpV4w=="
+  "signature": "qy5mvMXet6ZFUE7u9eFGxxk1XnYAn6x9cNhe0QfDVHeukt+xkROjlR2GknEOpLNCdcqqWH/do/u59Br/HQHScg=="
 }

@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.152.0",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion.exe",
+    "size": 109237500,
+    "sha256": "fed0bbc3f5338a21d5ce99f71d2c86a6fa0355268deb7e7e955a4f4b067abb23",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.152.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion-3.152.0-win-x64.zip",
+      "size": 103499173,
+      "sha256": "43afcdd6bf2ff8325e6303459ad01ccb017cb0b1795b9fdd4a004b3215e5d08b"
+    },
+    "notes": "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken. · Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball. · Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf).",
+    "changes": {
+      "neu": [
+        "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken.",
+        "Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball.",
+        "Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf)."
+      ],
+      "verbessert": [
+        "Fußball: Die Tore sind jetzt fest – man kann weder hineinlaufen noch hineinspringen. Die Latte lässt den Ball von oben und von innen abprallen, ein Tor zählt erst im Netz.",
+        "Tauziehen: Die Ninjas ziehen sichtbar mit, die Flagge wandert über die Linien, kleine Grube in der Mitte."
+      ],
+      "behoben": []
+    },
+    "signature": "qy5mvMXet6ZFUE7u9eFGxxk1XnYAn6x9cNhe0QfDVHeukt+xkROjlR2GknEOpLNCdcqqWH/do/u59Br/HQHScg=="
+  },
+  {
     "version": "3.151.1",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1276,29 +1305,5 @@
       "behoben": []
     },
     "signature": "JBQJ3+rI1Puuub9zpLir79mFwZw3aAqvejSQlm0q2Dw9vlds0N8UPbiOZ8P1G1pkS49kfzdrLz+KDvUeYp+DdQ=="
-  },
-  {
-    "version": "3.111.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion.exe",
-    "size": 106496310,
-    "sha256": "6df4f289cebf77c91f6cb075b3be73257cdcdaa41ecfdfa1b2b80d95e3c030f1",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.111.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.111.0/PCGameLauncherCompanion-3.111.0-win-x64.zip",
-      "size": 100757315,
-      "sha256": "834b70460f128c09b4b63e6f26e7a996f19a3facf43dbc8bd5dfeec610e7287d"
-    },
-    "notes": "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“).",
-    "changes": {
-      "neu": [
-        "JARVIS beantwortet jetzt auch Live-Fragen ohne PC, ohne Schlüssel und ohne KI: Kryptokurse (Bitcoin, Ethereum, Solana …), die Uhrzeit in anderen Städten, die nächsten Feiertage, wo die ISS gerade ist, die stärksten Erdbeben der letzten 24 Stunden und die Schlagzeilen des Tages (Tagesschau, sonst Wikipedia „In the news“)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "E9Q9JAHi9nZLiihcyf16lrvIUJfvXKcLnFvMZwd2GLmUXBOEfjlBU+J/jb4of0emvGPuwBtRVQflNrzDp7A1Hg=="
   }
 ]
