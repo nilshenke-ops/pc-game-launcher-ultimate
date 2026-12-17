@@ -1,7 +1,6 @@
 // Gravity Run (3.144): 1–4 runners on ONE shared course. Tap = reverse gravity. Blocks are solid, spikes and holes kill, and the camera follows the front-most runner – whoever is pushed out of the picture is out.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { GR, GR_DIFFS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
@@ -136,6 +135,7 @@ export default function GravityRun() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (e.key === "Escape" && ph.current !== "intro") { setP("intro"); return; }
       if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") { e.preventDefault(); if (ph.current === "over") start(); else flip(0); return; }
       const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0 && i < humans) { e.preventDefault(); flip(i); }
     };
@@ -166,7 +166,6 @@ export default function GravityRun() {
           {multi && Array.from({ length: n }, (_, i) => (
             <div key={i} className={`wj-pill ${["tl", "tr", "bl", "br"][i]} gr-pill ${alive[i] === false ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{scores[i] ?? 0}</b>{i >= humans && <em>CPU</em>}</div>
           ))}
-          <button type="button" className="wj-x" onClick={() => setP("intro")} aria-label={t("Menü")} title={t("Zurück zum Menü")}><X size={16} /></button>
           {multi && phase !== "over" && <div className="wj-rd">{t("Runde {n}", { n: round })} · {t("Erster bei {n} Punkten", { n: WIN_PTS })}</div>}
           {phase === "round" && <div className="wj-banner" role="status"><b>{banner}</b></div>}
           {phase === "over" && (
