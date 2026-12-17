@@ -77,3 +77,11 @@
 .pc-royal em { font-style: normal; font-size: calc(var(--cw) * .2); }
 .pc-royal svg { width: 45%; height: 36%; fill: currentColor; opacity: .85; }
 .pc-card.small .pc-royal { display: none; }
+
+/* Cover scenes (3.155): an illustration per game instead of only a big logo */
+.mg-art { height: 124px; place-items: end start; }
+.mg-art::before { background: radial-gradient(60% 90% at 80% 10%, rgba(255,255,255,.28), transparent 70%), repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 14px); }
+.mg-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to top, rgba(0,0,0,.28), transparent); pointer-events: none; }
+.mg-scene { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); transition: transform .35s cubic-bezier(.2,.8,.3,1); }
+@media (hover: hover) { .mg-card:hover .mg-scene { transform: scale(1.06) rotate(-1deg); } }
+.mg-art .ico { position: absolute; left: 10px; bottom: 10px; z-index: 1; width: 40px; height: 40px; border-radius: 13px; }

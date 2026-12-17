@@ -75,11 +75,12 @@ const SECTIONS: { title: string; ids: GameId[] }[] = [
 const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };
 const POPULAR = new Set<GameId>(["chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
 
+import { Cover } from "./covers";
 function Tile({ id }: { id: GameId }) {
   const g = GAMES[id];
   return (
     <Link to={g.path} className="mg-card" style={{ "--c": g.color } as CSSProperties}>
-      <span className="mg-art" aria-hidden="true"><g.icon className="big" size={96} /><span className="ico"><g.icon size={26} /></span></span>
+      <span className="mg-art" aria-hidden="true"><Cover id={id} /><span className="ico"><g.icon size={22} /></span></span>
       {(g.online || POPULAR.has(id)) && <span className="badge">{g.online ? <><Wifi size={11} /> {t("Online")}</> : "★"}</span>}
       <span className="mg-body">
         <b>{t(g.label)}</b>
