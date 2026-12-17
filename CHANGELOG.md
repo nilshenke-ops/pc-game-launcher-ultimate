@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.149.3 – 2026-12-17
+
+### Verbessert
+- Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen.
+
 ## 3.149.2 – 2026-12-17
 
 ### Neu
