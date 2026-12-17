@@ -1,24 +1,27 @@
 {
-  "version": "3.149.3",
+  "version": "3.150.0",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion.exe",
-  "size": 108820020,
-  "sha256": "15328af5c14c879aaa29fb2ada38dd6077b295caec6683e506bbd99c189578e0",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.0/PCGameLauncherCompanion.exe",
+  "size": 108984064,
+  "sha256": "cc9af81235aab8c5c53f0cf46b647e158acf2a55bb1ce0cef053c4646a997e0a",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.149.3-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion-3.149.3-win-x64.zip",
-    "size": 103081619,
-    "sha256": "83468cffc1af67f0e33937867bb9d47e1143020bd7c62c48c62e96a46a79d974"
+    "fileName": "PCGameLauncherCompanion-3.150.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.0/PCGameLauncherCompanion-3.150.0-win-x64.zip",
+    "size": 103245855,
+    "sha256": "7e65ebe3ad233d2cf72f604336130602e35d13f7aade6c6af58cbc61bcd4d424"
   },
-  "notes": "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen.",
+  "notes": "Gravity Run: neue Blender-Hindernisse – rotierende Kreissägen und Stachelkugeln an Boden und Decke, dazu Sägen-Tore und lange Gefahren-Ketten, je länger ein Lauf dauert. · Schrauben-Sortierer: Muttern werden jetzt sichtbar ab- und raufgeschraubt – sie drehen sich beim Anheben, drehen sich beim Aufsetzen mit Einrasten wieder fest und drehen sich beim Fertigwerden einer Stange. · Gravity Run wird nach einiger Zeit immer schneller (die Geschwindigkeit steigt bis auf mehr als das Dreifache) und die Hindernisse kommen dichter und früher.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Gravity Run: neue Blender-Hindernisse – rotierende Kreissägen und Stachelkugeln an Boden und Decke, dazu Sägen-Tore und lange Gefahren-Ketten, je länger ein Lauf dauert.",
+      "Schrauben-Sortierer: Muttern werden jetzt sichtbar ab- und raufgeschraubt – sie drehen sich beim Anheben, drehen sich beim Aufsetzen mit Einrasten wieder fest und drehen sich beim Fertigwerden einer Stange."
+    ],
     "verbessert": [
-      "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen."
+      "Gravity Run wird nach einiger Zeit immer schneller (die Geschwindigkeit steigt bis auf mehr als das Dreifache) und die Hindernisse kommen dichter und früher."
     ],
     "behoben": []
   },
-  "signature": "gTHcTRMoaCVcSUV4Bqh+/7Ade4DA8gpWY4TPbAfxBXTw6WnnX4JJfAXUboB3jkc/Z1TQ7+IlKnJGnfOk/AmF4w=="
+  "signature": "of8eV2hzCBVSZ1PpHTerW4/BUOrK+Y/pGQx+H8eemivZNT+GsiHWyKa7V80I+58WJO95xl6hAHpsPGwgKBDD5w=="
 }
