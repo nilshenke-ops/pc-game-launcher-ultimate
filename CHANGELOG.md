@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.149.1 – 2026-12-17
+
+### Verbessert
+- JARVIS ohne PC antwortet jetzt genau auf die gestellte Frage – kurz und direkt, ohne Hintergrundtext, Lebenslauf oder Wikipedia-Einleitung dazu.
+- Ohne PC fragt JARVIS bei normalen Wissensfragen nicht mehr extra nach, sondern antwortet gleich mit der freien KI (statt einen Wiki-Absatz einzufügen).
+
+### Behoben
+- Bilder und Videos: „Fehler 413“ ist behoben – zu große Bilder werden verkleinert und automatisch noch einmal gesendet, sodass JARVIS das Bild erkennen kann.
+
 ## 3.149.0 – 2026-12-16
 
 ### Neu

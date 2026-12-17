@@ -301,6 +301,17 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
   const known = w.fromMemory(i);
   const links = (l: { label: string; url: string }[]): AssistantAction[] => l.map((x) => ({ kind: "openUrl", label: x.label, params: { url: x.url } }));
   if (known) { const a = w.learnedReply(known); return { text: a.text, ok: a.ok, source: a.source, actions: links(a.links) }; }
+  // Without the PC and with the free AI on: it answers exactly the question that was asked – no extra question, no pasted wiki text.
+  {
+    const online0 = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
+    const { freeAiConsent } = await import("./free-ai");
+    if (!online0 && ctx.lookup !== false && !ctx.sources && freeAiConsent() === "yes") {
+      const { freeAiAnswer } = await import("./free-ai-chat");
+      const fb: AssistantReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device" };
+      const f = await freeAiAnswer(i.raw, [], fb);
+      if (f.mode === "free") return { text: f.text, ok: null, source: f.sources[0], actions: [] };
+    }
+  }
   const perm = w.webPermission();
   if (ctx.lookup === false || (perm === "never" && i.kind !== "explicit")) {
     noteOpenQuestion(i.raw);

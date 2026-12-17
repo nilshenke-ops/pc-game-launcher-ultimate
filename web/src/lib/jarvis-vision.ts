@@ -28,7 +28,7 @@ async function imageFrame(file: File): Promise<Media> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(t("Das Bild ließ sich nicht öffnen."))); i.src = url; });
-    return { kind: "image", name: file.name, frames: [shrink(img, img.naturalWidth, img.naturalHeight, 1280, 0.82)], thumb: shrink(img, img.naturalWidth, img.naturalHeight, 96, 0.7) };
+    return { kind: "image", name: file.name, frames: [shrink(img, img.naturalWidth, img.naturalHeight, 1024, 0.7)], thumb: shrink(img, img.naturalWidth, img.naturalHeight, 96, 0.7) };
   } finally { URL.revokeObjectURL(url); }
 }
 async function videoFrames(file: File): Promise<Media> {
@@ -39,7 +39,7 @@ async function videoFrames(file: File): Promise<Media> {
     await new Promise<void>((res, rej) => { v.onloadedmetadata = () => res(); v.onerror = () => rej(new Error(t("Das Video ließ sich nicht öffnen (Format?)."))); });
     const seek = (time: number) => new Promise<void>((res) => { v.onseeked = () => res(); v.currentTime = time; });
     const frames: string[] = [];
-    for (const tm of frameTimes(v.duration)) { await seek(tm); frames.push(shrink(v, v.videoWidth, v.videoHeight, 768, 0.72)); }
+    for (const tm of frameTimes(v.duration)) { await seek(tm); frames.push(shrink(v, v.videoWidth, v.videoHeight, 640, 0.65)); }
     return { kind: "video", name: file.name, frames, thumb: shrink(v, v.videoWidth, v.videoHeight, 96, 0.7) };
   } finally { URL.revokeObjectURL(url); }
 }
@@ -63,14 +63,29 @@ export function visionPrompt(question: string, m: Pick<Media, "kind" | "frames">
   const lead = m.kind === "video"
     ? `Das sind ${m.frames.length} Einzelbilder aus einem Video, gleichmäßig über die Länge verteilt, in zeitlicher Reihenfolge. Beantworte die Frage zum Video anhand dieser Bilder; was zwischen den Bildern passiert, kannst du nur vermuten – sag das dann.`
     : m.frames.length > 1 ? `Das sind ${m.frames.length} Bilder. Beantworte die Frage zu den Bildern.` : "Beantworte die Frage zu diesem Bild.";
-  return `${lead} Antworte auf Deutsch, klar und konkret. Lies sichtbaren Text vor, wenn er wichtig ist. Rate nicht, was nicht erkennbar ist.\n\nFrage: ${q}`;
+  return `${lead} Antworte auf Deutsch, kurz und nur auf genau diese Frage – nichts Zusätzliches. Lies sichtbaren Text nur vor, wenn danach gefragt ist. Rate nicht, was nicht erkennbar ist.\n\nFrage: ${q}`;
+}
+
+/** A JPEG data URL made smaller (longest side at most `max` px). */
+async function downscale(url: string, max: number, q: number): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new FreeAiError(t("Das Bild ließ sich nicht öffnen."))); i.src = url; });
+  return shrink(img, img.naturalWidth, img.naturalHeight, max, q);
 }
 
 /** The answer about a picture or video (the caller has asked for the yes to use the free service first). */
 export async function askAboutMedia(question: string, m: Media, history: Turn[], onWait?: (s: number) => void): Promise<AssistantReply> {
   const base = (text: string, more: Partial<AssistantReply> = {}) => ({ text, actions: [], sources: [], suggestions: [], mode: "device" as const, ...more });
   try {
-    const r = await askFreeAi(visionPrompt(question, m), { history, images: m.frames, onWait });
+    // "Fehler 413" = the request was too big: the pictures are shrunk further and sent again (twice at most).
+    let frames = m.frames, r: Awaited<ReturnType<typeof askFreeAi>> | null = null;
+    for (const [max, q] of [[0, 0], [640, 0.6], [384, 0.5]] as const) {
+      try {
+        if (max) frames = await Promise.all(frames.map((f) => downscale(f, max, q)));
+        r = await askFreeAi(visionPrompt(question, m), { history, images: frames, onWait });
+        break;
+      } catch (e) { if (!(e instanceof FreeAiError && e.status === 413 && max !== 384)) throw e; }
+    }
+    if (!r) throw new FreeAiError(t("Das Bild ist zu groß für den freien Dienst – bitte ein kleineres Bild wählen."));
     return base(r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [t("Freie KI ohne Konto (Pollinations) – {k}", { k: m.kind === "video" ? t("{n} Einzelbilder aus dem Video", { n: m.frames.length }) : t("Bild") })] });
   } catch (e) { return base(e instanceof FreeAiError ? e.message : t("Die freie KI hat nicht geantwortet.")); }
 }
