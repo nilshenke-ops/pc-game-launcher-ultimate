@@ -132,7 +132,8 @@ const fsElement = () => document.fullscreenElement ?? (document as FsDoc).webkit
 function useFullscreen() {
   const ref = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
-  const [fake, setFake] = useState(false);
+  // touch devices: games open window-filling right away (the field is never below the fold); the button leaves it
+  const [fake, setFake] = useState(() => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches);
   const leaving = useRef(false);
   useEffect(() => {
     const on = () => {

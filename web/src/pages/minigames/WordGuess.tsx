@@ -114,7 +114,7 @@ export default function WordGuess() {
           </div>
           <div className="wr-right">
             {s.cat && <div className="wr-cat"><Lightbulb size={15} />{s.cat in WR_WORDS ? t(s.cat) : s.cat}</div>}
-            <div className="wr-word" aria-label={t("Gesuchtes Wort")}>
+            <div className="wr-word" role="img" aria-label={t("Gesuchtes Wort")}>
               {s.word.split(" ").map((part, w, all) => {
                 const offset = all.slice(0, w).reduce((n, p) => n + p.length + 1, 0);
                 return <span key={w} className="wr-chunk">{part.split("").map((ch, k) => {

@@ -124,7 +124,7 @@ export default function DiceBlock() {
           </div>
           <div className="wb-rolls">
             <Button variant="primary" size="lg" icon={<Dices size={20} />} disabled={!myTurn || s.rolls >= 3 || !!anim} onClick={roll}>{t("Würfeln")}</Button>
-            <span className="wb-pips" aria-label={t("Wurf {n} von 3").replace("{n}", String(s.rolls))}>{[1, 2, 3].map((k) => <i key={k} className={k <= s.rolls ? "on" : ""} />)}</span>
+            <span className="wb-pips" role="img" aria-label={t("Wurf {n} von 3").replace("{n}", String(s.rolls))}>{[1, 2, 3].map((k) => <i key={k} className={k <= s.rolls ? "on" : ""} />)}</span>
           </div>
           {s.over ? (
             <Result kind={kind} title={title} text={opp === "solo" ? `${totals[0]} ${t("Punkte")}` : totals.map((v, k) => `${names[k]} ${v}`).join(" · ")}

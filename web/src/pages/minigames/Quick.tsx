@@ -69,8 +69,8 @@ export function LightsOut() {
     <div className="stack qk">
       <div className="mg-controls"><Seg label={t("Größe")} value={String(n) as "5"} onChange={(v) => { setN(Number(v) as 3 | 4 | 5); fresh(Number(v)); }} small options={["3", "4", "5"].map((v) => ({ id: v as "5", label: `${v}×${v}` }))} /></div>
       <div className="mg-side row"><Stat label={t("Züge")} value={moves} accent /><Stat label={t("Bestwert")} value={best[n] ?? "–"} /></div>
-      <div className="lo-board" style={{ "--n": n } as React.CSSProperties} role="grid" aria-label={t("Lichter")}>
-        {g.map((on, i) => <button key={i} type="button" role="gridcell" className={`lo-cell ${on ? "on" : ""} ${hint === i ? "hint" : ""}`} onClick={() => press(i)} aria-label={`${t("Lampe")} ${i + 1} ${on ? t("an") : t("aus")}`} />)}
+      <div className="lo-board" style={{ "--n": n } as React.CSSProperties} role="group" aria-label={t("Lichter")}>
+        {g.map((on, i) => <button key={i} type="button" className={`lo-cell ${on ? "on" : ""} ${hint === i ? "hint" : ""}`} onClick={() => press(i)} aria-label={`${t("Lampe")} ${i + 1} ${on ? t("an") : t("aus")}`} />)}
       </div>
       {won ? <Result kind="win" title={t("Alle Lichter aus!")} text={t("{n} Züge", { n: moves })} action={<Button variant="primary" icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neues Rätsel")}</Button>} />
         : <div className="mg-online-row"><Button icon={<Undo2 size={16} />} disabled={!hist.length} onClick={undo}>{t("Zurück")}</Button><Button icon={<Lightbulb size={16} />} onClick={tip}>{t("Tipp")}</Button><Button icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neu mischen")}</Button></div>}
@@ -109,9 +109,9 @@ export function SlidePuzzle() {
     <div className="stack qk">
       <div className="mg-controls"><Seg label={t("Größe")} value={String(n) as "4"} onChange={(v) => { setN(Number(v) as 3 | 4 | 5); fresh(Number(v)); }} small options={["3", "4", "5"].map((v) => ({ id: v as "4", label: `${v}×${v}` }))} /></div>
       <div className="mg-side row"><Stat label={t("Züge")} value={moves} accent /><Stat label={t("Zeit")} value={t0 ? fmtTime((done ? best[n]?.ms ?? 0 : now - t0)) : "0:00"} /><Stat label={t("Bestwert")} value={best[n]?.moves ?? "–"} /></div>
-      <div className="sp-board" style={{ "--n": n } as React.CSSProperties} role="grid" aria-label={t("Schiebepuzzle")}>
+      <div className="sp-board" style={{ "--n": n } as React.CSSProperties} role="group" aria-label={t("Schiebepuzzle")}>
         {tiles.map((v, i) => v ? (
-          <button key={v} type="button" role="gridcell" className={`sp-tile ${v === i + 1 ? "ok" : ""}`} style={{ width: size, height: size, left: `calc(${i % n} * 100% / ${n})`, top: `calc(${Math.floor(i / n)} * 100% / ${n})`, "--h": `${(v * 47) % 360}` } as React.CSSProperties} onClick={() => move(i)}>{v}</button>
+          <button key={v} type="button" className={`sp-tile ${v === i + 1 ? "ok" : ""}`} style={{ width: size, height: size, left: `calc(${i % n} * 100% / ${n})`, top: `calc(${Math.floor(i / n)} * 100% / ${n})`, "--h": `${(v * 47) % 360}` } as React.CSSProperties} onClick={() => move(i)}>{v}</button>
         ) : null)}
       </div>
       {done ? <Result kind="win" title={t("Gelöst in {n} Zügen!", { n: moves })} action={<Button variant="primary" icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neues Puzzle")}</Button>} />

@@ -84,12 +84,12 @@ export default function Sudoku() {
       </div>
       <div className="mg-side row"><Stat label={t("Zeit")} value={fmt(g.ms)} accent /><Stat label={t("Fehler")} value={g.mistakes} /><Stat label={t("Tipps")} value={g.hints} /><Stat label={t("Bestzeit")} value={best[g.level] ? fmt(best[g.level]!) : "–"} /></div>
       <div className="sd-layout">
-        <div className={`sd-board ${g.done ? "done" : ""}`} role="grid" aria-label={t("Sudoku")}>
+        <div className={`sd-board ${g.done ? "done" : ""}`} role="group" aria-label={t("Sudoku")}>
           {g.cells.map((v, i) => {
             const given = !!g.puzzle[i], bad = checkErr && v && v !== g.solution[i] || (!checkErr && conflicts.has(i) && !given);
             const r = Math.floor(i / 9), c = i % 9;
             return (
-              <button key={i} type="button" role="gridcell" className={`sd-cell ${given ? "given" : ""} ${sel === i ? "sel" : ""} ${peers.has(i) ? "peer" : ""} ${v && v === selVal ? "same" : ""} ${bad ? "bad" : ""} ${c % 3 === 2 && c < 8 ? "br" : ""} ${r % 3 === 2 && r < 8 ? "bb" : ""}`}
+              <button key={i} type="button" className={`sd-cell ${given ? "given" : ""} ${sel === i ? "sel" : ""} ${peers.has(i) ? "peer" : ""} ${v && v === selVal ? "same" : ""} ${bad ? "bad" : ""} ${c % 3 === 2 && c < 8 ? "br" : ""} ${r % 3 === 2 && r < 8 ? "bb" : ""}`}
                 onClick={() => setSel(i)} aria-label={`${t("Zeile")} ${r + 1}, ${t("Spalte")} ${c + 1}: ${v || t("leer")}`}>
                 {v ? <span>{v}</span> : g.notes[i].length > 0 && <span className="sd-notes">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <i key={n}>{g.notes[i].includes(n) ? n : ""}</i>)}</span>}
               </button>
