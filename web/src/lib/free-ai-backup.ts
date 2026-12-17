@@ -25,7 +25,7 @@ export async function askBackupAi(question: string, opts: { history?: Turn[]; im
     if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
     throw new FreeAiError(ctl.signal.aborted ? "Der zweite freie Dienst (LLM7) hat zu lange gebraucht." : "Der zweite freie Dienst (LLM7) ist nicht erreichbar.");
   } finally { clearTimeout(timer); }
-  if (res.status === 429 || res.status === 402) { pausedUntil = (opts.now ?? Date.now()) + 10 * 60_000; throw new FreeAiError("Der zweite freie Dienst (LLM7) ist gerade ausgelastet.", res.status); }
+  if (res.status === 429 || res.status === 402) { pausedUntil = (opts.now ?? Date.now()) + 30_000; throw new FreeAiError("Der zweite freie Dienst (LLM7) ist gerade ausgelastet.", res.status); }
   if (!res.ok) throw new FreeAiError(`Der zweite freie Dienst (LLM7) hat nicht geantwortet (Fehler ${res.status}).`, res.status);
   let data: { choices?: { message?: { content?: unknown } }[]; model?: unknown; usage?: { completion_tokens?: unknown } };
   try { data = await res.json(); } catch { throw new FreeAiError("Unerwartete Antwort des zweiten freien Dienstes (LLM7)."); }

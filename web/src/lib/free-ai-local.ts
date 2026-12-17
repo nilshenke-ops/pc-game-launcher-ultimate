@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
 import { groundFor, withContext } from "./grounding";
-import { askBackupAi, BACKUP_NAME } from "./free-ai-backup";
+import { askBackupAi, BACKUP_NAME, resetBackupPause } from "./free-ai-backup";
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
 
@@ -442,7 +442,7 @@ export async function freeModels(p: LocalProvider, o: { fetcher?: Fetcher; signa
 }
 
 export interface LocalAnswer { text: string; model: string; provider: LocalProvider | "pollinations" | "local"; label: string }
-interface Opts { fetcher?: Fetcher; signal?: AbortSignal; now?: number; onWait?: (s: number) => void; onPartial?: (text: string) => void }
+interface Opts { fetcher?: Fetcher; signal?: AbortSignal; now?: number; onWait?: (s: number) => void; onPartial?: (text: string) => void; /** How long JARVIS keeps trying while the free services are busy (ms, default 70 s). */ patience?: number; /** Tests: throw instead of giving the last-resort answer. */ strict?: boolean }
 
 /** One question to one provider (up to three of its models, best first). */
 export async function askLocal(p: LocalProvider, question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {
@@ -508,6 +508,7 @@ export async function askLocalChain(question: string, history: Turn[], o: Opts =
 }
 async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {}): Promise<LocalAnswer> {
   const failed: string[] = [];
+  let passages = "";
   // "Ich wohne in Adendorf": remembered on this device, answered right here (no AI needed).
   const home = homeFrom(question);
   if (home) { setHomePlace(home); return { text: `Alles klar, ich merke mir: Du wohnst in ${home}. Fragst du nach dem Wetter ohne Ort, sage ich dir das Wetter von ${home}.`, model: "", provider: "local", label: "Gedächtnis auf diesem Gerät" }; }
@@ -534,7 +535,7 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
   // Every other general question: passages from Wikipedia / DuckDuckGo first, so the AI answers from real text with sources.
   if (!via) {
     const g = await groundFor(withContext(question, history), { fetcher: o.fetcher, signal: o.signal }).catch(() => null);
-    if (g) { asked = `${g.block}\n\nFrage: ${question}`; via = `Quellen: ${g.domains}`; }
+    if (g) { asked = `${g.block}\n\nFrage: ${question}`; via = `Quellen: ${g.domains}`; passages = g.block; }
   }
   { const league = !via ? uncoveredLeague(question) : null; if (league && readySearch().length === 0) return { text: uncoveredAnswer(league), model: "", provider: "local", label: "JARVIS – ohne Datenquelle" }; }
   const tag = (a: LocalAnswer): LocalAnswer => via ? { ...a, label: `${a.label} · ${via}` } : a;
@@ -556,7 +557,29 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
       catch (e) { failed.push((e as Error).message); }
     }
   }
+  // Nothing answered at once: the free services allow only one answer every ~45 s, so wait it out (with a countdown) and ask again – a few rounds.
+  if (!o.strict && freeAiConsent() === "yes") {
+    const until = Date.now() + (o.patience ?? 70_000);
+    while (Date.now() < until) {
+      const wait = 22_000;
+      o.onWait?.(Math.ceil(wait / 1000));
+      await new Promise<void>((res, rej) => { const t = setTimeout(res, wait); o.signal?.addEventListener("abort", () => { clearTimeout(t); rej(new FreeAiError("Abgebrochen.")); }, { once: true }); });
+      resetBackupPause();
+      try { const r = await askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` }); }
+      catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; }
+      try { const r = await askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, onWait: o.onWait, onPartial: o.onPartial, noWait: true }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: "Beantwortet von Pollinations – kostenloser Dienst ohne Konto" }); }
+      catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; }
+    }
+  }
+  if (!o.strict) return { text: lastResortAnswer(question, passages), model: "", provider: "local", label: "JARVIS – ohne KI-Dienst (Notantwort)" };
   throw new FreeAiError(`Momentan ist keine kostenlose externe KI erreichbar.${failed.length ? "\n" + failed.map((x) => "• " + x).join("\n") : ""}`);
+}
+
+/** Never "no answer": from the passages found (Wikipedia / DuckDuckGo) or, without any, an honest, useful reply. */
+function lastResortAnswer(question: string, passages: string): string {
+  const rows = passages.split("\n").slice(1).map((r) => r.replace(/^\d+\.\s*/, "").trim()).filter((r) => r.length > 30).slice(0, 3);
+  if (rows.length) return `Meine KI-Dienste sind gerade ausgelastet, aber ich habe dazu Folgendes gefunden:\n\n${rows.map((r) => "• " + r.slice(0, 380)).join("\n")}\n\nFrag mich gleich noch einmal – dann formuliere ich es dir als Antwort.`;
+  return `Zu „${question.trim().slice(0, 80)}“ kann ich gerade keine Antwort formulieren: alle kostenlosen KI-Dienste sind im Moment ausgelastet. Ich versuche es nicht endlos – frag mich in etwa einer Minute noch einmal, dann klappt es meistens. Mit verbundenem PC oder einem eigenen kostenlosen Schlüssel (Einstellungen → KI) antworte ich sofort und ohne Wartezeit.`;
 }
 
 // ------------------------------------------------------------------ live web search WITHOUT the PC (Tavily and Serper allow calls from a browser)
