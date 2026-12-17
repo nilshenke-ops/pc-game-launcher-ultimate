@@ -4,6 +4,7 @@ import { Heart, Play, RotateCcw } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { SI, siFoeX, siFoeY, siNew, siStep, type Si } from "../../lib/minigames7";
+import { Shell } from "./Shell";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, toField, useFit } from "./canvas";
@@ -89,7 +90,7 @@ export default function Invaders() {
   });
   const track = (e: React.PointerEvent<HTMLCanvasElement>) => { const c = canvas.current; if (c) touch.current.x = toField(c, e, SI.w, SI.h).x; };
   return (
-    <div className="stack">
+    <Shell>
       <div className="mg-side row">
         <Stat label={t("Punkte")} value={hud.score} accent /><Stat label={t("Welle")} value={hud.wave} />
         <Stat label={t("Leben")} value={<span className="bk-lives">{Array.from({ length: Math.max(0, hud.lives) }, (_, i) => <Heart key={i} size={14} fill="currentColor" />)}</span>} /><Stat label={t("Rekord")} value={best} />
@@ -103,6 +104,6 @@ export default function Invaders() {
           {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Game Over")} text={hud.score >= best && hud.score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: hud.score }) : t("{n} Punkte", { n: hud.score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }

@@ -4,6 +4,7 @@ import { Play, RotateCcw } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { FF, ffFlap, ffGapSize, ffNew, ffStep, type Ff } from "../../lib/minigames7";
+import { Shell } from "./Shell";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
@@ -79,7 +80,7 @@ export default function Flutter() {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   });
   return (
-    <div className="stack">
+    <Shell>
       <div className="mg-side row"><Stat label={t("Punkte")} value={score} accent /><Stat label={t("Rekord")} value={Math.max(best, score)} /></div>
       <div className="cv-wrap" ref={wrap}>
         <div className="cv-box" style={{ width: cw, height: ch }}>
@@ -88,6 +89,6 @@ export default function Flutter() {
           {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Aufgeprallt!")} text={score >= best && score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: score }) : t("{n} Punkte", { n: score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }

@@ -5,6 +5,7 @@ import { Heart, Play, RotateCcw } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { BK, bkLaunch, bkNew, bkStep, type Bk } from "../../lib/minigames2";
+import { Shell } from "./Shell";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, toField, useFit } from "./canvas";
@@ -111,7 +112,7 @@ export default function Breakout() {
   });
 
   return (
-    <div className="stack">
+    <Shell>
       <div className="mg-side row">
         <Stat label={t("Punkte")} value={hud.score} accent /><Stat label={t("Level")} value={hud.level} />
         <Stat label={t("Leben")} value={<span className="bk-lives">{Array.from({ length: Math.max(0, hud.lives) }, (_, i) => <Heart key={i} size={14} fill="currentColor" />)}</span>} />
@@ -127,6 +128,6 @@ export default function Breakout() {
             action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={start}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }

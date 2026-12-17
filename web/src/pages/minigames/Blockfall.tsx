@@ -5,6 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Pause, Play, RotateCcw,
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
+import { Shell } from "./Shell";
 import { Result, Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
@@ -114,7 +115,7 @@ export default function Blockfall() {
   const hold = (a: Parameters<typeof act>[0]) => ({ onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); act(a); }, onClick: (e: React.MouseEvent) => { if (e.detail === 0) act(a); } });
   const s = view;
   return (
-    <div className="stack tt">
+    <Shell>
       <div className="mg-controls">
         <Seg label={t("Startstufe")} value={String(start) as "1"} onChange={(v) => setStart(Number(v))} small disabled={phase === "play" || phase === "pause"} options={["1", "4", "7", "10"].map((v) => ({ id: v as "1", label: `${t("Stufe")} ${v}` }))} />
       </div>
@@ -146,6 +147,6 @@ export default function Blockfall() {
         <button type="button" {...hold("hard")} aria-label={t("Fallen lassen")}><ChevronsDown size={20} /></button>
       </div>
       <p className="tiny muted">{t("Pfeiltasten bewegen und drehen (↑ oder X), Z dreht zurück, Leertaste lässt fallen, C hält ein Teil zurück, P pausiert.")}</p>
-    </div>
+    </Shell>
   );
 }
