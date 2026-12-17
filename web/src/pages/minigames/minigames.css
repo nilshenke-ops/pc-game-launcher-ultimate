@@ -1736,3 +1736,4 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .chx-rv-row.zero > b { opacity: .45; }
 .chx-rv-go { margin-top: 10px; min-height: 48px; border: 0; border-bottom: 4px solid #45753c; border-radius: 12px; background: #81b64c; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 .chx-rv-go:active { transform: translateY(2px); border-bottom-width: 2px; }
+@media (max-height: 520px) { .snake-box { width: min(100%, calc((100svh - 150px) * 1.25)); } }
