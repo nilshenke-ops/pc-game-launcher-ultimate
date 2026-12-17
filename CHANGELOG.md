@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.154.1 – 2026-12-17
+
+### Behoben
+- Die ganze App ließ sich nicht mehr nach unten scrollen (Minispiele-Übersicht und andere Seiten): Ein neues Spiel-Layout hatte denselben Klassennamen wie das App-Layout und hat es auf Bildschirmhöhe festgesetzt. Das Spiel-Layout heißt jetzt anders, die Seiten scrollen wieder.
+
 ## 3.154.0 – 2026-12-17
 
 ### Verbessert

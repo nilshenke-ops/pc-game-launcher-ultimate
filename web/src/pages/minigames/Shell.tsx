@@ -9,8 +9,8 @@ import { portalRoot } from "./shared";
 export function Shell({ children, bg = "#15101f", className = "" }: { children: ReactNode; bg?: string; className?: string }) {
   const nav = useNavigate();
   return createPortal(
-    <div className={`shell ${className}`} style={{ background: bg }}>
-      <button type="button" className="shell-back" onClick={() => nav(-1)} aria-label={t("Zurück")}><ArrowLeft size={22} /></button>
+    <div className={`gshell ${className}`} style={{ background: bg }}>
+      <button type="button" className="gshell-back" onClick={() => nav(-1)} aria-label={t("Zurück")}><ArrowLeft size={22} /></button>
       {children}
     </div>,
     portalRoot(),
