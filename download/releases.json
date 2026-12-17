@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.150.1",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion.exe",
+    "size": 108983365,
+    "sha256": "b6ffaadd35c4867bc42c4b83f15b4b443c3eb2c137dfc48e713b14b0875b5538",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.150.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion-3.150.1-win-x64.zip",
+      "size": 103245156,
+      "sha256": "fea7b3b576f2182720c4e6241d167e75f7f99abb55fefe5ddd17c06166b085f7"
+    },
+    "notes": "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü."
+      ],
+      "behoben": []
+    },
+    "signature": "TEI3QGm97OrYPiloKNEmjMDVjfHNxZtynXunxv2P9LtJDWyjyLjleFku7+xpR6wxKv+tL65snpEvcBqGJnwwuQ=="
+  },
+  {
     "version": "3.150.0",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1277,29 +1301,5 @@
       "behoben": []
     },
     "signature": "ipnI3ajkgHrrkRnHwKbhCN31jZLChYqYnTFHKMOqoPJ17qQVzh9LdKmmRfDG7xMFZwNHgedq8MQ8XCMgNsdt0Q=="
-  },
-  {
-    "version": "3.108.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion.exe",
-    "size": 106488855,
-    "sha256": "a3439339693a349aa9e3b93b6d04f930b9950665b79c50bf7e4f7b224bbf1a58",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.108.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.108.0/PCGameLauncherCompanion-3.108.0-win-x64.zip",
-      "size": 100749561,
-      "sha256": "bc3a59b60c178f6e2991b8aa21efec2f584e45372f759930347eeaa44d0e2e38"
-    },
-    "notes": "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung.",
-    "changes": {
-      "neu": [
-        "JARVIS kennt jetzt deine Konten: „Mein GitHub ist …“, „Mein Chess.com ist …“, „Mein Discord-Server ist discord.gg/…“ merkt er sich auf dem Gerät. Danach beantwortet er Fragen zu deinen GitHub-Repos und Sternen, zu deiner letzten Chess.com-Partie und Bilanz und zur Mitgliederzahl deines Discord-Servers – aus öffentlichen Daten, ohne Anmeldung."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "t1wydNAl61ssUXRfmpqDBqpJOpbwFazwEIwqlc6iU7Nss2jo3qoz3bi1c341X75yqvHhFe7dHipQvQkyset1+w=="
   }
 ]

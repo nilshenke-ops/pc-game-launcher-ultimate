@@ -1,27 +1,24 @@
 {
-  "version": "3.150.0",
+  "version": "3.150.1",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.0/PCGameLauncherCompanion.exe",
-  "size": 108984064,
-  "sha256": "cc9af81235aab8c5c53f0cf46b647e158acf2a55bb1ce0cef053c4646a997e0a",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion.exe",
+  "size": 108983365,
+  "sha256": "b6ffaadd35c4867bc42c4b83f15b4b443c3eb2c137dfc48e713b14b0875b5538",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.150.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.0/PCGameLauncherCompanion-3.150.0-win-x64.zip",
-    "size": 103245855,
-    "sha256": "7e65ebe3ad233d2cf72f604336130602e35d13f7aade6c6af58cbc61bcd4d424"
+    "fileName": "PCGameLauncherCompanion-3.150.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion-3.150.1-win-x64.zip",
+    "size": 103245156,
+    "sha256": "fea7b3b576f2182720c4e6241d167e75f7f99abb55fefe5ddd17c06166b085f7"
   },
-  "notes": "Gravity Run: neue Blender-Hindernisse – rotierende Kreissägen und Stachelkugeln an Boden und Decke, dazu Sägen-Tore und lange Gefahren-Ketten, je länger ein Lauf dauert. · Schrauben-Sortierer: Muttern werden jetzt sichtbar ab- und raufgeschraubt – sie drehen sich beim Anheben, drehen sich beim Aufsetzen mit Einrasten wieder fest und drehen sich beim Fertigwerden einer Stange. · Gravity Run wird nach einiger Zeit immer schneller (die Geschwindigkeit steigt bis auf mehr als das Dreifache) und die Hindernisse kommen dichter und früher.",
+  "notes": "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü.",
   "changes": {
-    "neu": [
-      "Gravity Run: neue Blender-Hindernisse – rotierende Kreissägen und Stachelkugeln an Boden und Decke, dazu Sägen-Tore und lange Gefahren-Ketten, je länger ein Lauf dauert.",
-      "Schrauben-Sortierer: Muttern werden jetzt sichtbar ab- und raufgeschraubt – sie drehen sich beim Anheben, drehen sich beim Aufsetzen mit Einrasten wieder fest und drehen sich beim Fertigwerden einer Stange."
-    ],
+    "neu": [],
     "verbessert": [
-      "Gravity Run wird nach einiger Zeit immer schneller (die Geschwindigkeit steigt bis auf mehr als das Dreifache) und die Hindernisse kommen dichter und früher."
+      "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü."
     ],
     "behoben": []
   },
-  "signature": "of8eV2hzCBVSZ1PpHTerW4/BUOrK+Y/pGQx+H8eemivZNT+GsiHWyKa7V80I+58WJO95xl6hAHpsPGwgKBDD5w=="
+  "signature": "TEI3QGm97OrYPiloKNEmjMDVjfHNxZtynXunxv2P9LtJDWyjyLjleFku7+xpR6wxKv+tL65snpEvcBqGJnwwuQ=="
 }
