@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.151.0",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.0/PCGameLauncherCompanion.exe",
+    "size": 108985310,
+    "sha256": "504e00417bd9fa4ba6a804ae479b651a0183aacaa7e680d1e0bd94f8333efe64",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.151.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.0/PCGameLauncherCompanion-3.151.0-win-x64.zip",
+      "size": 103247183,
+      "sha256": "89eba613cc9d10813353ea755cb58bfe8ab130999736d387eae5ff15fc51a8dd"
+    },
+    "notes": "Gravity Run: Der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später und nur an schwereren Hindernissen; Anfänger stolpern auch an einfachen Dingen. · Solo-Modus in Gravity Run und Wandsprung: allein spielen, bis man stirbt, dann gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse) mit Rekord. Ohne Bot und ohne weitere Spieler.",
+    "changes": {
+      "neu": [
+        "Gravity Run: Der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später und nur an schwereren Hindernissen; Anfänger stolpern auch an einfachen Dingen.",
+        "Solo-Modus in Gravity Run und Wandsprung: allein spielen, bis man stirbt, dann gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse) mit Rekord. Ohne Bot und ohne weitere Spieler."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "0CAzOHxeK+YCoRgxM9YkQKNYsUFCCft6FhV4wfZRgE+G6WrhAUXCtiz0+uNlP8FK5tJlRa3OGF1TmaMKUnKFiw=="
+  },
+  {
     "version": "3.150.1",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1275,31 +1300,5 @@
       "behoben": []
     },
     "signature": "CHXE+pLmhKVIvcztziIkRYDncDkESKby+j0+aZmHPBY+M9qg0o1UU26AvdSpGL5Jdw4mBm3+esfIb2q3S6BB2w=="
-  },
-  {
-    "version": "3.109.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion.exe",
-    "size": 106491441,
-    "sha256": "d3f7a731367ab2a0783d78855727c44a87fbf9b53f1e3e3d953941ec8a4b9372",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.109.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.109.0/PCGameLauncherCompanion-3.109.0-win-x64.zip",
-      "size": 100752117,
-      "sha256": "16e28fccf99f77535ca48ffb22fd5963be4f269459bbb4c8b8f007e5bd394557"
-    },
-    "notes": "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen. · Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen. · JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor.",
-    "changes": {
-      "neu": [
-        "„Meine Konten für JARVIS“ (JARVIS → KI): GitHub-, Chess.com-, Lichess- und Discord-Namen an einer Stelle eintragen.",
-        "Optionales GitHub-Token (nur Lese-Rechte, verschlüsselt mit dem Geräteschlüssel): JARVIS nennt private Repos, offene Pull Requests und ungelesene Benachrichtigungen.",
-        "JARVIS liest auf Wunsch die Top-Meldungen von Hacker News vor."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "ipnI3ajkgHrrkRnHwKbhCN31jZLChYqYnTFHKMOqoPJ17qQVzh9LdKmmRfDG7xMFZwNHgedq8MQ8XCMgNsdt0Q=="
   }
 ]
