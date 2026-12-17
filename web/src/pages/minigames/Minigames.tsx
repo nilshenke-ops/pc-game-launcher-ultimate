@@ -203,6 +203,8 @@ function GamePage({ game }: { game: GameId }) {
 function Overview() {
   const [filter, setFilter] = useStored<GameKind | "all">("pgl.mg.filter", "all");
   const n = GAME_ORDER.length;
+  // safety net: a game left the page locked (overflow hidden / fullscreen flag) – the overview must always scroll
+  useEffect(() => { document.body.style.overflow = ""; document.body.classList.remove("mg-full-on"); }, []);
   return (
     <div className="stack app-page" style={{ "--app-c": "#a78bfa" } as CSSProperties}>
       <PageHead eyebrow={t("Spielbegleiter")} title={t("Minispiele")} text={t("{n} kleine Spiele für zwischendurch – allein, zu zweit an einem Gerät oder online mit Freunden über einen Raumcode.").replace("{n}", String(n))} />

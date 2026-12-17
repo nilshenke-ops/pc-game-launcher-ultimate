@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.154.3 – 2026-12-17
+
+### Behoben
+- Minispiele: Die Übersicht lässt sich immer scrollen, auch wenn ein Spiel die Seite vorher gesperrt hatte (Air-Hockey-Sperre wird sauber gelöst).
+
+### Verbessert
+- Die JARVIS-Insel oben in der App ist jetzt standardmäßig aus; in den Insel-Einstellungen lässt sie sich wieder einschalten.
+
 ## 3.154.2 – 2026-12-17
 
 ### Verbessert
