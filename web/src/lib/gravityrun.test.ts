@@ -41,7 +41,12 @@ describe("Gravity Run", () => {
   it("generates every obstacle kind", () => {
     let sd = 3; const rng = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); const s = grNew("normal", 1, rng); const seen = new Set<string>();
     for (let k = 0; k < 120 * 80; k++) { s.players[0].alive = true; s.players[0].x = s.cam + GR.rx; s.players[0].y = 78; grStep(s, 1 / 120); s.obs.forEach((o) => seen.add(o.kind)); }
-    expect([...seen].sort()).toEqual(["block", "hole", "spike"]);
+    expect([...seen].sort()).toEqual(["block", "hole", "mace", "saw", "spike"]);
+  });
+  it("it keeps getting faster the longer a run lasts", () => {
+    expect(grSpeed("normal", 30)).toBeGreaterThan(grSpeed("normal", 10));
+    expect(grSpeed("normal", 90)).toBeGreaterThan(grSpeed("normal", 45));
+    expect(grSpeed("normal", 120)).toBeGreaterThan(grSpeed("normal", 80));
   });
   it("the CPU survives 60s on easy and normal over several courses, alone and as a pack", () => {
     for (const d of ["easy", "normal"] as const) for (const sd of [1, 7, 42, 99]) expect(grOver(run(d, 60, sd))).toBe(false);

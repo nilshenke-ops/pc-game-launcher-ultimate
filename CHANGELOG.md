@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.150.0 – 2026-12-17
+
+### Neu
+- Gravity Run: neue Blender-Hindernisse – rotierende Kreissägen und Stachelkugeln an Boden und Decke, dazu Sägen-Tore und lange Gefahren-Ketten, je länger ein Lauf dauert.
+- Schrauben-Sortierer: Muttern werden jetzt sichtbar ab- und raufgeschraubt – sie drehen sich beim Anheben, drehen sich beim Aufsetzen mit Einrasten wieder fest und drehen sich beim Fertigwerden einer Stange.
+
+### Verbessert
+- Gravity Run wird nach einiger Zeit immer schneller (die Geschwindigkeit steigt bis auf mehr als das Dreifache) und die Hindernisse kommen dichter und früher.
+
 ## 3.149.3 – 2026-12-17
 
 ### Verbessert
