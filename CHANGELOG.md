@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.156.1 – 2026-12-17
+
+### Behoben
+- JARVIS ohne PC antwortet jetzt immer: Sind die kostenlosen KI-Dienste ausgelastet, wartet er mit Countdown und fragt automatisch erneut (bis etwa 70 Sekunden). Hilft auch das nicht, gibt er eine Notantwort aus gefundenen Quellen oder mit klarem nächsten Schritt statt einer Fehlermeldung.
+- Der zweite freie Dienst wird nach einer Auslastung nur noch 30 Sekunden statt 10 Minuten pausiert.
+
 ## 3.156.0 – 2026-12-17
 
 ### Verbessert

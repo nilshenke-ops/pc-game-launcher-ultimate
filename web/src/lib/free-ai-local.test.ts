@@ -151,12 +151,17 @@ describe("Die Kette ohne PC", () => {
     expect(f.calls.filter((c) => c.url.includes("api.groq.com") && c.auth !== `Bearer ${GR}`)).toEqual([]);   // Groq's key only goes to Groq
     expect(f.calls.filter((c) => c.url.includes("openrouter.ai") && c.auth === `Bearer ${GR}`)).toEqual([]);
     lockLocalAi();
-    await expect(askLocalChain("Noch eine Frage?", [], { fetcher: f.fetcher })).rejects.toThrow(/Momentan ist keine kostenlose externe KI erreichbar/);
+    await expect(askLocalChain("Noch eine Frage?", [], { fetcher: f.fetcher, strict: true })).rejects.toThrow(/Momentan ist keine kostenlose externe KI erreichbar/);
+  });
+  it("fällt alles aus, antwortet JARVIS trotzdem (Notantwort) statt einen Fehler zu zeigen", async () => {
+    const f = fake(() => json({}, 500));
+    const a = await askLocalChain("Wie teuer ist ein Lamborghini Urus", [], { fetcher: f.fetcher, patience: 0 });
+    expect(a.provider).toBe("local"); expect(a.text.length).toBeGreaterThan(40);
   });
   it("fällt alles aus, kommt die ehrliche Meldung mit den Gründen; mit Zustimmung springt zuletzt Pollinations ein", async () => {
     await saveLocalKey("openrouter", OR, PASS);
     const f = fake((c) => c.url.includes("text.pollinations.ai") ? json(chatOk("Von Pollinations.", "gpt-oss")) : c.url.endsWith("/models") ? json(orModels(["openrouter/free", "0", 200000])) : json({}, 500));
-    await expect(askLocalChain("Frage?", [], { fetcher: f.fetcher })).rejects.toThrow(/OpenRouter:/);
+    await expect(askLocalChain("Frage?", [], { fetcher: f.fetcher, strict: true })).rejects.toThrow(/OpenRouter:/);
     resetLocalAiState();
     setFreeAiConsent("yes");
     const a = await askLocalChain("Frage?", [], { fetcher: f.fetcher });
