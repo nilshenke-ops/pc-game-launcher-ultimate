@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.151.0 – 2026-12-17
+
+### Neu
+- Gravity Run: Der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später und nur an schwereren Hindernissen; Anfänger stolpern auch an einfachen Dingen.
+- Solo-Modus in Gravity Run und Wandsprung: allein spielen, bis man stirbt, dann gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse) mit Rekord. Ohne Bot und ohne weitere Spieler.
+
 ## 3.150.1 – 2026-12-17
 
 ### Verbessert

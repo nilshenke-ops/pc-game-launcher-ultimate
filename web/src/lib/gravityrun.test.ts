@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GR, grBot, grFlip, grFrac, grNew, grOver, grSpeed, grStep, type Gr } from "./gravityrun";
+import { GR, grBot, grFlip, grFrac, grNew, grOver, grSpeed, grStep, type Gr, type GrSkill } from "./gravityrun";
 function run(d: "easy" | "normal" | "hard" | "extra", sec: number, seed0: number, players: 1 | 2 | 3 | 4 = 1) {
   let sd = seed0; const rng = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const s = grNew(d, players, rng);
@@ -51,5 +51,21 @@ describe("Gravity Run", () => {
   it("the CPU survives 60s on easy and normal over several courses, alone and as a pack", () => {
     for (const d of ["easy", "normal"] as const) for (const sd of [1, 7, 42, 99]) expect(grOver(run(d, 60, sd))).toBe(false);
     expect(run("normal", 40, 5, 4).players.some((p) => p.alive)).toBe(true);
+  });
+  it("CPU skill: weak runners die early at silly things, strong ones last long – always at different times, never forever", () => {
+    const life = (skill: GrSkill, seed0: number) => {
+      let sd = seed0; const rng = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      const s = grNew("easy", 1, rng); s.players[0].skill = skill; let t = 0;
+      while (s.players[0].alive && t < 400) { grBot(s, 0, rng); grStep(s, 1 / 60); t += 1 / 60; }
+      return t;
+    };
+    const med = (skill: GrSkill) => { const ts = Array.from({ length: 11 }, (_, i) => life(skill, 5 + i * 31)).sort((a, b) => a - b); expect(new Set(ts.map((x) => Math.round(x))).size).toBeGreaterThan(5); expect(ts[10]).toBeLessThan(400); return ts[5]; };
+    const [r, n, p, m] = (["rookie", "normal", "pro", "master"] as const).map(med);
+    expect(r).toBeLessThan(n); expect(n).toBeLessThan(p); expect(p).toBeLessThan(m); expect(r).toBeLessThan(25); expect(m).toBeGreaterThan(40);
+  });
+  it("points count metres plus hazards left behind", () => {
+    const s = empty(); s.obs = [{ x: s.players[0].x + 20, w: 14, h: 12, side: 0, kind: "spike" }]; s.players[0].g = -1; s.players[0].y = 12; s.players[0].grounded = false;
+    for (let i = 0; i < 120 && s.players[0].alive; i++) grStep(s, 0.01);
+    expect(s.bonus).toBe(1);
   });
 });

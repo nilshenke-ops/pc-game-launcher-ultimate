@@ -29,12 +29,13 @@ export default function WallJump() {
   const [diff, setDiff] = useStored<WjDiff>("pgl.mg.wj.diff", "normal");
   const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.wj.n", "1");
   const [cpuSet, setCpuSet] = useStored<"0" | "1" | "2" | "3">("pgl.mg.wj.cpu", "0");
+  const [mode, setMode] = useStored<"solo" | "duel">("pgl.mg.wj.mode", "solo");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.wj.best", {});
   const [phase, setPhase] = useState<Phase>("intro");
   const [scores, setScores] = useState<number[]>([0]), [alive, setAlive] = useState<boolean[]>([true]), [winner, setWinner] = useState<number | null>(null), [round, setRound] = useState(1), [banner, setBanner] = useState("");
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, WJ.w, WJ.h, 0, phase);
-  const humans = Number(count), bots = Math.min(Number(cpuSet), 4 - humans), n = humans + bots, multi = n > 1;
+  const solo = mode === "solo", humans = solo ? 1 : Number(count), bots = solo ? 0 : Math.max(humans === 1 ? 1 : 0, Math.min(Number(cpuSet), 4 - humans)), n = humans + bots, multi = n > 1;
   const st = useRef<Wj>(wjNew("normal", 1)), ph = useRef<Phase>("intro"), theme = useRef<Theme>("desert"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
 
@@ -113,8 +114,9 @@ export default function WallJump() {
     <DiffIntro title="Wandsprung" text="Springe von Wand zu Wand und weiche Kisten und Säulen aus. Tippen = Sprung. Allein oder mit bis zu vier Spielern an einem Gerät, auf Wunsch mit CPU-Gegnern. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt." labels={WJ_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
       extra={<>
-        <PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
-        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
+        <Seg label={t("Spielmodus")} value={mode} onChange={setMode} options={[{ id: "solo", label: t("Solo – Punkte") }, { id: "duel", label: t("Duell") }]} />
+        {!solo && <><PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
+        <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans && (humans > 1 || v !== "0")).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} /></>}
       </>} />
   );
   const sc = scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0;
