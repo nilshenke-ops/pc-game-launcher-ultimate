@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.156.0 – 2026-12-17
+
+### Verbessert
+- Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen.
+
 ## 3.155.0 – 2026-12-17
 
 ### Neu
