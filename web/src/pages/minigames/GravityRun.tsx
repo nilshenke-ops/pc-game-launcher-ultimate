@@ -14,10 +14,12 @@ import { NINJA, NINJA_NAMES, ninja } from "./cartoon";
 import heroUrl from "./ninja/hero.jpg";
 import spikeUrl from "./ninja/spike.png";
 import blockUrl from "./ninja/block.png";
+import sawUrl from "./ninja/saw.png";
+import maceUrl from "./ninja/mace.png";
 
 /** Blender-rendered obstacle tiles; null until loaded (the flat drawing is the fallback). */
 const tiles: Record<string, HTMLImageElement> = {};
-const tile = (k: "spike" | "block") => { let im = tiles[k]; if (!im) { im = new Image(); im.src = k === "spike" ? spikeUrl : blockUrl; tiles[k] = im; } return im.complete && im.naturalWidth ? im : null; };
+const tile = (k: "spike" | "block" | "saw" | "mace") => { let im = tiles[k]; if (!im) { im = new Image(); im.src = { spike: spikeUrl, block: blockUrl, saw: sawUrl, mace: maceUrl }[k]; tiles[k] = im; } return im.complete && im.naturalWidth ? im : null; };
 
 type Puff = { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number };
 const IDX = GR_DIFFS.map((d) => d.id), KEYS = ["a", "l", "z", "m"], WIN_PTS = 5, REACT = { easy: 0.05, normal: 0.1, hard: 0.25, extra: 0.5 } as const;
@@ -90,7 +92,14 @@ export default function GravityRun() {
         const bx = b.x - cam; if (bx > GR.w + 4 || bx + b.w < -4) continue;
         ctx.save(); if (b.side === 1) { ctx.translate(0, GR.h); ctx.scale(1, -1); } // draw as if standing on the floor
         ctx.strokeStyle = "#0b0b12"; ctx.lineWidth = 1.2; ctx.lineJoin = "round";
-        if (b.kind === "spike") {
+        if (b.kind === "saw" || b.kind === "mace") {
+          // spinning Blender hazard, centre on the surface line, half sunk into it
+          const im = tile(b.kind), rd = b.w / 2, cx = bx + rd, cy = GR.floor, spin = s.time * (b.kind === "saw" ? 9 : -4) + b.x;
+          ctx.save(); ctx.beginPath(); ctx.rect(bx - 2, 0, b.w + 4, GR.floor + 0.8); ctx.clip();
+          ctx.translate(cx, cy); ctx.rotate(spin);
+          if (im) ctx.drawImage(im, -rd * 1.18, -rd * 1.18, rd * 2.36, rd * 2.36); else { ctx.fillStyle = "#e5e7f0"; ctx.beginPath(); ctx.arc(0, 0, rd, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+          ctx.restore();
+        } else if (b.kind === "spike") {
           const k = Math.max(2, Math.round(b.w / 7)), sw = b.w / k, im = tile("spike"); ctx.fillStyle = "#e5e7f0";
           for (let i = 0; i < k; i++) {
             if (im) ctx.drawImage(im, 52, 18, 150, 222, bx + i * sw - sw * 0.12, GR.floor - b.h - 0.6, sw * 1.24, b.h + 0.8);

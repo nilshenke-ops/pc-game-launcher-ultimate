@@ -6,13 +6,13 @@ export const GR_DIFFS: { id: GrDiff; label: string }[] = [{ id: "easy", label: "
 /** w,h = visible world; rx = where the front runner sits on screen; floor/ceil = surface lines; r = runner half-size; g/kick/vmax = gravity physics. */
 export const GR = { w: 160, h: 90, rx: 52, floor: 84, ceil: 6, r: 5.5, g: 4200, kick: 120, vmax: 520, cool: 0.05, buf: 0.14, fall: 0.15 };
 const D = { easy: { speed: 52, opp: 0.5 }, normal: { speed: 64, opp: 0.45 }, hard: { speed: 78, opp: 0.42 }, extra: { speed: 94, opp: 0.4 } } as const;
-export type GrKind = "block" | "spike" | "hole";
+export type GrKind = "block" | "spike" | "hole" | "saw" | "mace";
 /** side 0 = floor, 1 = ceiling. x is a world coordinate. h = height of blocks/spikes. */
 export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrKind }
 export interface GrP { x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
 export interface Gr { diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
-export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(1.9, time * 0.021));
-export const grHeat = (s: Gr) => Math.min(1, s.time / 75);
+export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(3.4, time * 0.026));
+export const grHeat = (s: Gr) => Math.min(1, s.time / 60);
 const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
 export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Gr {
   return {
@@ -33,7 +33,7 @@ export const grY = (p: GrP) => p.y;
 export const grFrac = (p: GrP) => Math.min(1, Math.max(0, (FLOOR_Y - p.y) / (FLOOR_Y - CEIL_Y)));
 /** Vertical extent of a block/spike in world coordinates (spikes only count 72 % of their height). */
 export function grRect(b: GrObs): { y0: number; y1: number } {
-  const hh = b.kind === "spike" ? b.h * 0.72 : b.h;
+  const hh = b.kind === "block" ? b.h : b.h * 0.72;
   return b.side === 0 ? { y0: GR.floor - hh, y1: GR.floor } : { y0: GR.ceil, y1: GR.ceil + hh };
 }
 const overHole = (s: Gr, side: 0 | 1, x: number) => s.obs.some((o) => o.kind === "hole" && o.side === side && x > o.x + 1 && x < o.x + o.w - 1);
@@ -70,19 +70,21 @@ export function grStep(s: Gr, dt: number): { died: number[]; landed: number[] } 
     // hazards: spikes, falling through a hole, being left behind
     const kill = (why: GrP["why"]) => { p.alive = false; p.why = why; p.score = Math.floor(p.x / 10); died.push(i); };
     const rr = r - 1.3;
-    if (s.obs.some((o) => { if (o.kind !== "spike") return false; const q = grRect(o); return p.x + rr > o.x + 1.5 && p.x - rr < o.x + o.w - 1.5 && p.y + rr > q.y0 && p.y - rr < q.y1; })) kill("spike");
+    if (s.obs.some((o) => { if (o.kind === "block" || o.kind === "hole") return false; const q = grRect(o); return p.x + rr > o.x + 1.5 && p.x - rr < o.x + o.w - 1.5 && p.y + rr > q.y0 && p.y - rr < q.y1; })) kill("spike");
     else if (p.y > GR.h + r || p.y < -r) kill("hole");
     else if (p.x < s.cam - 2) kill("edge");
   });
   return { died, landed };
 }
 function spawn(s: Gr, v: number, opp: number): number {
-  const heat = grHeat(s); opp *= 1 - 0.28 * heat;
+  const heat = grHeat(s); opp *= 1 - 0.36 * heat;
   const rng = s.rng, x = s.nextX, side: 0 | 1 = rng() < 0.5 ? 0 : 1, r = rng(), ri = (a: number, b: number) => a + Math.floor(rng() * (b - a + 1));
   let end = x;
   const add = (dx: number, w: number, h: number, kind: GrKind, sd: 0 | 1 = side) => { s.obs.push({ x: x + dx, side: sd, w, h, kind }); end = Math.max(end, x + dx + w); };
   const holeW = () => Math.round(v * 0.32) + ri(4, 14), pick = (): GrKind => { const q = rng(); return q < 0.4 ? "block" : q < 0.7 ? "spike" : "hole"; };
-  const one = (dx: number, sd: 0 | 1, kind: GrKind) => kind === "block" ? add(dx, ri(14, 24), ri(18, 38), "block", sd) : kind === "spike" ? add(dx, ri(14, 32), 12, "spike", sd) : add(dx, holeW(), 0, "hole", sd);
+  // Blender hazards: circular saw and spiked ball (half sunk into the floor/ceiling) – more of them the longer a run lasts
+  const hz = (): GrKind => { if (heat > 0.12 && rng() < 0.3 + 0.25 * heat) return rng() < 0.5 ? "saw" : "mace"; return pick(); };
+  const one = (dx: number, sd: 0 | 1, kind: GrKind) => kind === "block" ? add(dx, ri(14, 24), ri(18, 38), "block", sd) : kind === "spike" ? add(dx, ri(14, 32), 12, "spike", sd) : kind === "saw" ? add(dx, 20, 10, "saw", sd) : kind === "mace" ? add(dx, 18, 9, "mace", sd) : add(dx, holeW(), 0, "hole", sd);
   const gap = 18 + opp * v;
   const longSpike = () => add(0, ri(34, 58), 12, "spike");
   if (r < 0.14 - 0.04 * heat) add(0, ri(14, 24), ri(18, 38), "block");
@@ -95,12 +97,16 @@ function spawn(s: Gr, v: number, opp: number): number {
   else if (r < 0.72 - 0.03 * heat) { add(0, 10, 34, "block"); add(10, 10, 24, "block"); add(20, 10, 14, "block"); } // stairs down
   else if (r < 0.79) { add(0, ri(46, 64), 22, "block", side === 0 ? 1 : 0); add(ri(46, 64) + Math.max(34, Math.round(v * 0.3)), ri(18, 28), 12, "spike", side); } // tunnel on the other side, then spikes
   else if (r < 0.86) { let cx = 0; for (let k = 0; k < 3; k++) { add(cx, 12, ri(20, 34), "block", ((side + k) % 2) as 0 | 1); cx += 12 + Math.max(34, v * 0.3); } } // zig-zag pillars
-  else if (heat > 0.4 && r < 0.97) { // needles: short spikes alternating floor / ceiling, then a pit – only late in a run
+  else if (heat > 0.1 && r < 0.92) { // saw gate: saws and balls alternating floor / ceiling
+    let cx = 0; const n = 3 + (heat > 0.5 ? 1 : 0); for (let k = 0; k < n; k++) { one(cx, ((side + k) % 2) as 0 | 1, k % 2 ? "mace" : "saw"); cx += 20 + Math.max(34, Math.round(v * 0.3)); }
+  } else if (heat > 0.5 && r < 0.99) { // storm: a long chain of hazards, pits between – only late in a run
+    let cx = 0; for (let k = 0; k < 5 + (heat > 0.9 ? 1 : 0); k++) { one(cx, ((side + k) % 2) as 0 | 1, k % 3 === 2 ? "spike" : k % 2 ? "mace" : "saw"); cx += 20 + Math.max(36, Math.round(v * 0.33)); }
+  } else if (heat > 0.4 && r < 0.97) { // needles: short spikes alternating floor / ceiling, then a pit – only late in a run
     let cx = 0; for (let k = 0; k < 4; k++) { add(cx, 14, 12, "spike", ((side + k) % 2) as 0 | 1); cx += 14 + Math.max(38, Math.round(v * 0.36)); } add(cx, holeW(), 0, "hole", side);
   } else if (heat > 0.25 && rng() < 0.5) { // gauntlet: different obstacles alternating floor / ceiling, longer the later it gets
-    const cnt = 3 + (heat > 0.55 ? 1 : 0) + (heat > 0.85 ? 1 : 0); let cx = x; for (let k = 0; k < cnt; k++) { const sd = ((side + k) % 2) as 0 | 1, k2 = pick(); const b = s.obs.length; one(cx - x, sd, k2); end = Math.max(...s.obs.slice(b).map((o) => o.x + o.w)); cx = end + gap; }
+    const cnt = 3 + (heat > 0.55 ? 1 : 0) + (heat > 0.85 ? 1 : 0); let cx = x; for (let k = 0; k < cnt; k++) { const sd = ((side + k) % 2) as 0 | 1, k2 = hz(); const b = s.obs.length; one(cx - x, sd, k2); end = Math.max(...s.obs.slice(b).map((o) => o.x + o.w)); cx = end + gap; }
   } else { // stagger: one obstacle, then the other side after the swap gap
-    one(0, side, pick()); const e = end; one(e - x + gap, side === 0 ? 1 : 0, pick());
+    one(0, side, hz()); const e = end; one(e - x + gap, side === 0 ? 1 : 0, hz());
   }
   return end + Math.max(opp * v + 12, 26);
 }

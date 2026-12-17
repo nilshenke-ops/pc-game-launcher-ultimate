@@ -46,7 +46,7 @@ export default function NutsBolts() {
     if (nbCanMove(bolts, sel, i)) {
       hist.current.push(bolts);
       const nb = nbMove(bolts, sel, i); setBolts(nb); setSel(null); setMoves((m) => m + 1);
-      if (nbBoltDone(nb[i])) { sfx("merge"); buzz(30); play(i, "done", 1400); } else { sfx("place"); play(i, "drop", 500); }
+      if (nbBoltDone(nb[i])) { sfx("merge"); buzz(30); play(i, "done", 1400); } else { sfx("place"); play(i, "drop", 700); }
       if (nbDone(nb)) { sfx("win"); confetti(); setBestLevel((b) => ({ ...b, [diff]: Math.max(b[diff] ?? 0, level) })); }
     } else { sfx("wrong"); play(sel, "wrong", 600); play(i, "wrong", 600); if (bolts[i].length && !nbBoltDone(bolts[i])) setSel(i); else setSel(null); }
   }

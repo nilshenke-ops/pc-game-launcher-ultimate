@@ -225,3 +225,13 @@
 @media (max-width: 520px) { .nb-nut { width: 64px; margin-bottom: -13px; } .nb-rod { width: 52px; } .nb-face { width: 30px; } }
 .nb-nut .nb-face { width: 36px; height: 22px; top: 60%; filter: none; }
 @media (max-width: 520px) { .nb-nut .nb-face { width: 30px; height: 18px; } }
+/* --- 3.150: Muttern werden wirklich ab- und raufgeschraubt (Drehung um die Stangenachse beim Heben, Senken und Fertigwerden) --- */
+.nb-nut.lift { transform: translateY(-34px); animation: nb-unscrew .55s cubic-bezier(.25, .8, .3, 1) both, nb-bob .7s ease-in-out .55s infinite alternate; }
+.nb-nut.drop { animation: nb-screw .66s cubic-bezier(.3, .9, .4, 1); }
+@keyframes nb-unscrew { 0% { transform: perspective(240px) translateY(0) rotateY(0); } 60% { transform: perspective(240px) translateY(-38px) rotateY(540deg) scale(1.04); } 100% { transform: perspective(240px) translateY(-34px) rotateY(720deg); } }
+@keyframes nb-screw { 0% { transform: perspective(240px) translateY(-46px) rotateY(-720deg) scale(.96, 1.06); } 72% { transform: perspective(240px) translateY(0) rotateY(0) scale(1.08, .88); } 86% { transform: perspective(240px) translateY(0) rotateY(14deg) scale(.98, 1.02); } 100% { transform: none; } }
+@keyframes nb-hop { 0%, 100% { transform: perspective(240px) none; } 35% { transform: perspective(240px) translateY(-14px) rotateY(180deg) scale(.96, 1.06); } 60% { transform: perspective(240px) translateY(0) rotateY(360deg) scale(1.06, .92); } }
+.nb-bolt.a-drop .nb-rod { animation: nb-thread .5s linear; }
+.nb-bolt.a-drop .nb-nut.drop ~ .nb-nut, .nb-bolt .nb-rod { transform-origin: 50% 100%; }
+@keyframes nb-thread { 0% { filter: brightness(1.25); } 100% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .nb-nut.lift, .nb-nut.drop, .nb-bolt.done .nb-nut { animation: none; } }
