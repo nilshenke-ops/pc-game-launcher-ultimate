@@ -1,26 +1,24 @@
 {
-  "version": "3.154.3",
+  "version": "3.155.0",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.3/PCGameLauncherCompanion.exe",
-  "size": 109238515,
-  "sha256": "bc94133f889e66afdd16d6a65006fea5bba5b3d7d13f66fd26a4e658812d261e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion.exe",
+  "size": 109241641,
+  "sha256": "82ad2c1fcf95e527e0a338702fffc279da455efad8589243229a1ac557294b99",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.154.3-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.3/PCGameLauncherCompanion-3.154.3-win-x64.zip",
-    "size": 103500043,
-    "sha256": "4bf9f1be90a7796488286f60955810bb8375e5dddff2cf27ff9cc84e2fd543ea"
+    "fileName": "PCGameLauncherCompanion-3.155.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion-3.155.0-win-x64.zip",
+    "size": 103503009,
+    "sha256": "cf56685b75703248ef4b41dd0278f39215368a4f39ffda9af8469ee02cd05ca5"
   },
-  "notes": "Die JARVIS-Insel oben in der App ist jetzt standardmäßig aus; in den Insel-Einstellungen lässt sie sich wieder einschalten.",
+  "notes": "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Die JARVIS-Insel oben in der App ist jetzt standardmäßig aus; in den Insel-Einstellungen lässt sie sich wieder einschalten."
+    "neu": [
+      "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche."
     ],
-    "behoben": [
-      "Minispiele: Die Übersicht lässt sich immer scrollen, auch wenn ein Spiel die Seite vorher gesperrt hatte (Air-Hockey-Sperre wird sauber gelöst)."
-    ]
+    "verbessert": [],
+    "behoben": []
   },
-  "signature": "13mgpYHW833OCX2TZvGyW/ZO51OajMM2Z6XH8WeAS2NSV6fLtbFSmyA9MwxZJ1m2dq68WqqZRvzaiZzva3j8Yw=="
+  "signature": "LzNkIUODm9jvR03AKm8jxYKqX/vQvGYMh/GOT3MVHwjSuwcIU/g1pOXpRXPvXOF48Cdu+J5xXcd4dd/rDKqWcg=="
 }

@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.155.0",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion.exe",
+    "size": 109241641,
+    "sha256": "82ad2c1fcf95e527e0a338702fffc279da455efad8589243229a1ac557294b99",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.155.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion-3.155.0-win-x64.zip",
+      "size": 103503009,
+      "sha256": "cf56685b75703248ef4b41dd0278f39215368a4f39ffda9af8469ee02cd05ca5"
+    },
+    "notes": "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche.",
+    "changes": {
+      "neu": [
+        "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "LzNkIUODm9jvR03AKm8jxYKqX/vQvGYMh/GOT3MVHwjSuwcIU/g1pOXpRXPvXOF48Cdu+J5xXcd4dd/rDKqWcg=="
+  },
+  {
     "version": "3.154.3",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1271,31 +1295,5 @@
       "behoben": []
     },
     "signature": "VHnRoaYa0naFP03dUrDXaJ4qV4RlO007ceBILKz+1dGrWGzXl5sYu0NLgYwOJE9LEDGy+ODtB0VN47PtP0zcYw=="
-  },
-  {
-    "version": "3.116.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion.exe",
-    "size": 106512904,
-    "sha256": "6bf9440644593072b1ca96596a2e79a63e7ff70c2d41683a3ad4b3b1804c8189",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.116.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.116.0/PCGameLauncherCompanion-3.116.0-win-x64.zip",
-      "size": 100773925,
-      "sha256": "153942c51a43c756efe5ce33aa86f3196b8f8843a849c0e76c28f6a73be87ff1"
-    },
-    "notes": "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer. · Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar).",
-    "changes": {
-      "neu": [
-        "**Freunden und Spielern zuschauen:** Unter Online → Live zuschauen gibt es „Freunde & Spieler“. Name eingeben oder einen Freund antippen: Spielt die Person auf Lichess gerade, läuft die Partie live auf unserem Brett (🟢 zeigt, wer spielt). Für Chess.com werden die laufenden Fernschach-Partien einer Person gezeigt – Chess.com bietet keine Live-Übertragung für Zuschauer."
-      ],
-      "verbessert": [
-        "Die Karte „Schach zu viert“ im Online-Menü ist weg (das Spiel bleibt unter den Spielen erreichbar)."
-      ],
-      "behoben": []
-    },
-    "signature": "DQN4xtIBRQ+tWlJPSKu1GdAzvr3fndcDQRis95zyOtMN41XCum6BnFq4DoD4VMtUsqxuCBpZaEO2Q2VDyYoJhw=="
   }
 ]
