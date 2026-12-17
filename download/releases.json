@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.149.3",
+    "date": "2026-12-17",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion.exe",
+    "size": 108820020,
+    "sha256": "15328af5c14c879aaa29fb2ada38dd6077b295caec6683e506bbd99c189578e0",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.149.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion-3.149.3-win-x64.zip",
+      "size": 103081619,
+      "sha256": "83468cffc1af67f0e33937867bb9d47e1143020bd7c62c48c62e96a46a79d974"
+    },
+    "notes": "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen."
+      ],
+      "behoben": []
+    },
+    "signature": "gTHcTRMoaCVcSUV4Bqh+/7Ade4DA8gpWY4TPbAfxBXTw6WnnX4JJfAXUboB3jkc/Z1TQ7+IlKnJGnfOk/AmF4w=="
+  },
+  {
     "version": "3.149.2",
     "date": "2026-12-17",
     "channel": "stable",
@@ -1274,31 +1298,5 @@
       "behoben": []
     },
     "signature": "N6t+sMKSuJp/AOPbsq0J5HdVGFjG4blQEb3KFrJXKvS5PzUmQqBIU2Isn9xsDB1UBC0j5EtoIloDnTcFtPCA7Q=="
-  },
-  {
-    "version": "3.106.0",
-    "date": "2026-12-14",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion.exe",
-    "size": 106481550,
-    "sha256": "1dbf46d6982cd8205e87c6c67dfc338fddcc311acf57a7d864cab1e179028d27",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.106.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.106.0/PCGameLauncherCompanion-3.106.0-win-x64.zip",
-      "size": 100742358,
-      "sha256": "a3fc1715e146e3b56eb9b1c004a7bf6894b3f3e080ca71c624b654f5b7609f23"
-    },
-    "notes": "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia. · Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet.",
-    "changes": {
-      "neu": [
-        "JARVIS antwortet jetzt sofort auf mehr Fragen, ohne PC und ohne KI: deine Lichess- und Chess.com-Wertung („Wie viel Elo habe ich?“), Uhrzeit und Datum, Tage bis Weihnachten/Ostern/Silvester, Rechnungen und Prozente sowie kurze Erklärungen aus der Wikipedia."
-      ],
-      "verbessert": [
-        "Diese Antworten kommen ohne Wartezeit der freien KI und sind als Quelle gekennzeichnet."
-      ],
-      "behoben": []
-    },
-    "signature": "DgEzwHpYRVL+cbbQwqwIWbjyjHfIolB0A2RyAjG2pw7ICvfYJ+QzzhUF4mMOQ8Qum1fE3bl9n55lKl/RtU61bg=="
   }
 ]
