@@ -1,26 +1,24 @@
 {
-  "version": "3.154.0",
+  "version": "3.154.1",
   "date": "2026-12-17",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion.exe",
-  "size": 109237843,
-  "sha256": "3624cfc74aa3e151a04a4ce7f825e8af34e20a1594aafdfd8669c24c065d5737",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.1/PCGameLauncherCompanion.exe",
+  "size": 109238215,
+  "sha256": "7778c0ab2e6ce18d123aa6d67f6661f0116bc7e0a2c5e5380ac383677821ba30",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.154.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion-3.154.0-win-x64.zip",
-    "size": 103499504,
-    "sha256": "f6bc48300d389fa185a38fa06a0b63d731550fc4dcb5ba5c1fcd01184df0174c"
+    "fileName": "PCGameLauncherCompanion-3.154.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.1/PCGameLauncherCompanion-3.154.1-win-x64.zip",
+    "size": 103499745,
+    "sha256": "e5533845d9ba1593b96646f291202819dc1054e3fbe19df280ac3041c0c6a863"
   },
-  "notes": "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück. · Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben. · Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück.",
-      "Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben.",
-      "Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Die ganze App ließ sich nicht mehr nach unten scrollen (Minispiele-Übersicht und andere Seiten): Ein neues Spiel-Layout hatte denselben Klassennamen wie das App-Layout und hat es auf Bildschirmhöhe festgesetzt. Das Spiel-Layout heißt jetzt anders, die Seiten scrollen wieder."
+    ]
   },
-  "signature": "I9uFQZ1rruQRZObYCDNe85UeTH3C4O1Rn/3Dqd4+CHaH1KAOwePju9YAc2YuHwwBi2nkV9+Dy4cHSSSCDLrIKg=="
+  "signature": "q+cIkbV71NUvApbfk1KMqrst2ZclO0aMtPG4WIFDTCKU5db/tyfw+Cav4i6IoFmiHZAZrYbASNShmJ3A2QGgxA=="
 }
