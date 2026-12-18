@@ -1,24 +1,24 @@
 {
-  "version": "3.156.2",
+  "version": "3.156.3",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.2/PCGameLauncherCompanion.exe",
-  "size": 109535737,
-  "sha256": "4b5f2275202c08fefa2fc5f36570ac149d1639c1d572fa9b45e043378505b4c5",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion.exe",
+  "size": 109538188,
+  "sha256": "c6a6824ebc6a97f57d69f3316b2cd70e1c6bcbe0a8ebb8c9b372ce2bab21e74e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.156.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.2/PCGameLauncherCompanion-3.156.2-win-x64.zip",
-    "size": 103797236,
-    "sha256": "585e4b90e49b84848f0a44e7c27c5fd920803219f827523d5bda80f364ac9a85"
+    "fileName": "PCGameLauncherCompanion-3.156.3-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion-3.156.3-win-x64.zip",
+    "size": 103799965,
+    "sha256": "f08fc218226376d9785f12fa72ce6b71f4414efbb00de8277e025275b9ce8a94"
   },
-  "notes": "JARVIS: Wartet er auf einen ausgelasteten kostenlosen KI-Dienst, steht im Chat jetzt eine Meldung mit laufendem Countdown („… ich warte 17 s und frage dann automatisch noch einmal“).",
+  "notes": "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "JARVIS: Wartet er auf einen ausgelasteten kostenlosen KI-Dienst, steht im Chat jetzt eine Meldung mit laufendem Countdown („… ich warte 17 s und frage dann automatisch noch einmal“)."
+      "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben."
     ],
     "behoben": []
   },
-  "signature": "6ayg+04piVmXm/a8L+iz+j8iTx202zZ/Q6PVyrosBf3NmNI48a19dAMFB+5ZDAYq0QBjgC3C324YSfvIaN8Sig=="
+  "signature": "x7mnDSG9VCKFyrpSOh1w7MDKb983hcGa/c97vg3kxa+TosjaqJqycYaCz/zOUlFu+J6N2VMx7LgqwNZuR1EA9Q=="
 }

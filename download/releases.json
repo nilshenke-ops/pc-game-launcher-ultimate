@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.156.3",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion.exe",
+    "size": 109538188,
+    "sha256": "c6a6824ebc6a97f57d69f3316b2cd70e1c6bcbe0a8ebb8c9b372ce2bab21e74e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.156.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion-3.156.3-win-x64.zip",
+      "size": 103799965,
+      "sha256": "f08fc218226376d9785f12fa72ce6b71f4414efbb00de8277e025275b9ce8a94"
+    },
+    "notes": "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben."
+      ],
+      "behoben": []
+    },
+    "signature": "x7mnDSG9VCKFyrpSOh1w7MDKb983hcGa/c97vg3kxa+TosjaqJqycYaCz/zOUlFu+J6N2VMx7LgqwNZuR1EA9Q=="
+  },
+  {
     "version": "3.156.2",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1268,31 +1292,5 @@
       "behoben": []
     },
     "signature": "H0t7SHYMoCS3vJPRN0/sehWfc7mQmrKvvaSvvBcFoSPNjLKX89bc5lB42yn4RHj+QkOodCPUmsuV05oXbcpxDw=="
-  },
-  {
-    "version": "3.120.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion.exe",
-    "size": 106516160,
-    "sha256": "fec917d03acecb606687ab9a5dd749360b2804710103a215966c922b333aa2c2",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.120.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.120.0/PCGameLauncherCompanion-3.120.0-win-x64.zip",
-      "size": 100777162,
-      "sha256": "c8547c040a162544de9eafc6142689d3b7ceceae32e828ccc0eb0903f00f253e"
-    },
-    "notes": "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen. · Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis. · Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS-Wetter: kurze, übersichtliche Antwort nur zu den Tagen, nach denen du fragst („morgen“, „Wochenende“, „diese Woche“, „gerade“) – mit Symbol, Temperaturspanne und Regenchance statt langer Textzeilen.",
-        "Kurzer Tipp dazu: Schirm bei Regen, Frostwarnung, Hitze-Hinweis.",
-        "Schneller: Orte und Vorhersagen werden kurz zwischengespeichert (10 Minuten), eine Wiederholung braucht keinen neuen Abruf. Vorhersage reicht jetzt 7 Tage."
-      ],
-      "behoben": []
-    },
-    "signature": "mP5U7Nl9VJYTPr2UEsYOAziex8sb9aTrzpa76RyJBhu7tUZm1mBk8l8aqIrBCa9V3ZgCJT8df9OXB1Cf+DUBEg=="
   }
 ]
