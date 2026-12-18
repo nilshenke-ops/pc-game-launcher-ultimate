@@ -8432,6 +8432,7 @@ export const en: Record<string, string> = {
   "Warte, bis der Raum-Ersteller startet …": "Waiting for the room host to start …",
   "Doppelt": "Double",
   "Dreifach": "Triple",
+  "Spielende": "Game over",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",
