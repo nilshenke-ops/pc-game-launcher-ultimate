@@ -377,3 +377,7 @@
 .bp-stats span { display: flex; flex-direction: column; } .bp-stats b { font-size: 1.3rem; color: #0f3f78; }
 
 .bp-slot:focus-visible, .bp-gear:focus-visible, .bp-mbtn:focus-visible, .bp-again:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* 3.162: Blockfall – Menüs im Stil des Blockrätsels, Tastenfeld nur ohne Touch */
+.cv-box { position: relative; }
+@media (pointer: coarse) { .tt-pad-keys, .gshell > p.tiny { display: none; } }

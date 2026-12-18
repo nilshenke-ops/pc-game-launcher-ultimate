@@ -1,12 +1,12 @@
 // Blockfall (3.88): falling blocks with hold, three upcoming pieces, ghost piece, levels and a high score.
 // Keys: ←/→ move, ↑ or X turn, Z turn back, ↓ faster, Space drop, C or Shift hold, P pause. On phones: the buttons under the field.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Pause, Play, RotateCcw, RotateCw, Archive } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Pause, Play, RotateCcw, RotateCw, Archive, Crown } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { ttFits, TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
 import { Shell } from "./Shell";
-import { Result, Seg, Stat, buzz, useStored } from "./shared";
+import { Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
 
@@ -146,9 +146,9 @@ export default function Blockfall() {
           <div className="cv-box" style={{ width: cw, height: ch }}>
             <canvas ref={canvas} className="cv" {...gest} style={{ width: cw, height: ch }} role="img" aria-label={t("Blockfall-Spielfeld")} />
             {msg && <div key={msg.k} className="tt-msg">{msg.t}</div>}
-            {phase === "ready" && <div className="cv-over"><b>{t("Blockfall")}</b><span>{t("Teile drehen und lückenlos stapeln – volle Reihen verschwinden.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={begin}>{t("Start")}</Button></div>}
-            {phase === "pause" && <div className="cv-over"><b>{t("Pause")}</b><Button variant="primary" icon={<Play size={17} />} onClick={() => setPh("play")}>{t("Weiter")}</Button></div>}
-            {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Game Over")} text={s.score >= best && s.score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: s.score }) : t("{n} Punkte", { n: s.score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin}>{t("Nochmal")}</Button>} /></div>}
+            {phase === "ready" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Blockfall")}</div><div className="bp-card-b"><Crown size={20} /> {best}</div><button type="button" className="bp-again" onClick={begin}><Play size={18} /> {t("Start")}</button></div></div>}
+            {phase === "pause" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Pause")}</div><button type="button" className="bp-again" onClick={() => setPh("play")}><Play size={18} /> {t("Weiter")}</button></div></div>}
+            {phase === "over" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Game Over")}</div><div className="bp-card-n">{s.score}</div><div className="bp-stats"><span><b>{s.lines}</b>{t("Reihen")}</span><span><b>{s.level}</b>{t("Stufe")}</span></div><div className="bp-card-b"><Crown size={20} /> {Math.max(best, s.score)}{s.score >= best && s.score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div><button type="button" className="bp-again" onClick={begin}><RotateCcw size={18} /> {t("Nochmal")}</button></div></div>}
           </div>
         </div>
         <div className="tt-side">
@@ -156,7 +156,7 @@ export default function Blockfall() {
           {phase === "play" && <Button size="sm" variant="ghost" icon={<Pause size={15} />} onClick={() => setPh("pause")}>{t("Pause")}</Button>}
         </div>
       </div>
-      <div className="tt-pad" aria-label={t("Steuerung")}>
+      <div className="tt-pad tt-pad-keys" aria-label={t("Steuerung")}>
         <button type="button" {...hold("left")} aria-label={t("Links")}><ArrowLeft size={20} /></button>
         <button type="button" {...hold("ccw")} aria-label={t("Zurückdrehen")}><RotateCcw size={20} /></button>
         <button type="button" {...hold("cw")} aria-label={t("Drehen")}><RotateCw size={20} /></button>

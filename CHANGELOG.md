@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.162.0 – 2026-12-18
+
+### Verbessert
+- Blockfall: Start-, Pause- und Game-Over-Menü im Stil des Blockrätsels (Karten mit Bestwert, Punkten, Reihen und Stufe). Auf Touch-Geräten sind die Tasten unter dem Feld weg, gesteuert wird per Wischen und Tippen.
+
+### Behoben
+- Englisch: „Punkte“ hieß in allen Spielen „Dots“, jetzt „Points“.
+
 ## 3.161.0 – 2026-12-18
 
 ### Verbessert
