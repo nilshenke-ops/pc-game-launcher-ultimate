@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.157.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion.exe",
+    "size": 109539564,
+    "sha256": "86bf98366620364fe4dc020c29b9dbe234c2b28e6be27354efb6976cc31ec4f7",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.157.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion-3.157.0-win-x64.zip",
+      "size": 103801231,
+      "sha256": "0a51fa5495570bfaca4730af80996cbcf9ae9b4c73df0dafc16fddc2b37d7e25"
+    },
+    "notes": "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint."
+      ],
+      "behoben": []
+    },
+    "signature": "/w70BoKVh56F9RWM4I88FCgA3K2ODVGDpObBMYFpmGsYGLLj0MA8Ywdjl2vyXoqNfC8ieFENWZbWOEIN3BtQ5g=="
+  },
+  {
     "version": "3.156.4",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1262,32 +1286,5 @@
       "behoben": []
     },
     "signature": "75QB0kPH+Mg5kP9l7tQcgLA51AxZ/EKYeOiE+d07WwAk1WN8F7gyF4K6b6TZmSeLEn+8CUMfbrg/eYisx24P5w=="
-  },
-  {
-    "version": "3.122.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.122.0/PCGameLauncherCompanion.exe",
-    "size": 106524576,
-    "sha256": "70b9812c93cb925776d52c5a7c2dfdd5fd97e014ce79d1fabe91ffb2bbd07593",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.122.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.122.0/PCGameLauncherCompanion-3.122.0-win-x64.zip",
-      "size": 100785911,
-      "sha256": "f4f6ce023381746020b18659fb441cb0b206aedd30561e6007b41d522be47c18"
-    },
-    "notes": "Neue Sprach-Engine „Realistisch (TTSForFree)“: eine Gemini-Stimme (deutsche Berater- und Erzähler-Stimme, dazu Erinome und Charon) liest JARVIS-Antworten vor. Auswahl unter KI-Verwaltung → Sprache sprechen, mit eigenem TTSForFree-Schlüssel; der Cloud-Dienst reicht die Anfrage durch, der Schlüssel wird dort nicht gespeichert. · Schutz fürs Guthaben: höchstens 300 Zeichen pro Antwort und 10 Antworten pro Tag; bei jedem Fehler spricht die Browser-Stimme weiter, der Grund steht in der KI-Verwaltung. · JARVIS auf Handy und iPad: der Tab „Gespräch“ ist jetzt ein reines Chat-Fenster – es füllt den Bildschirm, der Verlauf scrollt darin, das Eingabefeld bleibt unten. Status, „Aufträge direkt ausführen“ und der Hinweis ohne PC liegen im Tab „KI & Einstellungen“; ein Tipp auf das Status-Abzeichen oben öffnet ihn.",
-    "changes": {
-      "neu": [
-        "Neue Sprach-Engine „Realistisch (TTSForFree)“: eine Gemini-Stimme (deutsche Berater- und Erzähler-Stimme, dazu Erinome und Charon) liest JARVIS-Antworten vor. Auswahl unter KI-Verwaltung → Sprache sprechen, mit eigenem TTSForFree-Schlüssel; der Cloud-Dienst reicht die Anfrage durch, der Schlüssel wird dort nicht gespeichert.",
-        "Schutz fürs Guthaben: höchstens 300 Zeichen pro Antwort und 10 Antworten pro Tag; bei jedem Fehler spricht die Browser-Stimme weiter, der Grund steht in der KI-Verwaltung."
-      ],
-      "verbessert": [
-        "JARVIS auf Handy und iPad: der Tab „Gespräch“ ist jetzt ein reines Chat-Fenster – es füllt den Bildschirm, der Verlauf scrollt darin, das Eingabefeld bleibt unten. Status, „Aufträge direkt ausführen“ und der Hinweis ohne PC liegen im Tab „KI & Einstellungen“; ein Tipp auf das Status-Abzeichen oben öffnet ihn."
-      ],
-      "behoben": []
-    },
-    "signature": "bymOj6gm1lFF759iQkMz5wYQrGGu+1jsvbj7sbeHGNChwkiGfMyx3efY+2ErPpYZS3JatmOG0+1Y0BH9uAeiOA=="
   }
 ]
