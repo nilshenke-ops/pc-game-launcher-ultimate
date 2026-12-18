@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.159.0 – 2026-12-18
+
+### Verbessert
+- Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS.
+- Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl.
+
 ## 3.158.1 – 2026-12-18
 
 ### Verbessert

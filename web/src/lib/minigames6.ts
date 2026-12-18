@@ -7,13 +7,13 @@ export const TT_W = 10, TT_H = 20;
 export type Cell = [number, number];
 /** Seven pieces in a square box of size n; rotation turns the box clockwise. Colour index = position + 1. */
 export const TT_PIECES: { name: string; n: number; cells: Cell[]; color: string }[] = [
-  { name: "I", n: 4, cells: [[0, 1], [1, 1], [2, 1], [3, 1]], color: "#22d3ee" },
-  { name: "O", n: 2, cells: [[0, 0], [1, 0], [0, 1], [1, 1]], color: "#fde047" },
-  { name: "T", n: 3, cells: [[1, 0], [0, 1], [1, 1], [2, 1]], color: "#c084fc" },
-  { name: "S", n: 3, cells: [[1, 0], [2, 0], [0, 1], [1, 1]], color: "#4ade80" },
-  { name: "Z", n: 3, cells: [[0, 0], [1, 0], [1, 1], [2, 1]], color: "#f87171" },
-  { name: "J", n: 3, cells: [[0, 0], [0, 1], [1, 1], [2, 1]], color: "#60a5fa" },
-  { name: "L", n: 3, cells: [[2, 0], [0, 1], [1, 1], [2, 1]], color: "#fb923c" },
+  { name: "I", n: 4, cells: [[0, 1], [1, 1], [2, 1], [3, 1]], color: "#19d3f0" },
+  { name: "O", n: 2, cells: [[0, 0], [1, 0], [0, 1], [1, 1]], color: "#f5d90a" },
+  { name: "T", n: 3, cells: [[1, 0], [0, 1], [1, 1], [2, 1]], color: "#a43ee8" },
+  { name: "S", n: 3, cells: [[1, 0], [2, 0], [0, 1], [1, 1]], color: "#2fd648" },
+  { name: "Z", n: 3, cells: [[0, 0], [1, 0], [1, 1], [2, 1]], color: "#ee2f2f" },
+  { name: "J", n: 3, cells: [[0, 0], [0, 1], [1, 1], [2, 1]], color: "#2f4ff0" },
+  { name: "L", n: 3, cells: [[2, 0], [0, 1], [1, 1], [2, 1]], color: "#f59a0a" },
 ];
 export interface TtPiece { k: number; r: number; x: number; y: number }
 export interface Tt {
