@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.163.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion.exe",
+    "size": 109567756,
+    "sha256": "6db5b306ea436e3bf42287844b120d97079af6236c602f9cc556d859156c1b0d",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.163.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion-3.163.0-win-x64.zip",
+      "size": 103829097,
+      "sha256": "dfcbae9090fa26106d027ec3f4805ecf3aa93163d8bc518999e4280a76bac47a"
+    },
+    "notes": "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen."
+      ],
+      "behoben": []
+    },
+    "signature": "WvzFDxtt9+V485qa3spQXWoP20KjSY97eh80RBjxm+QbWRmee1UDnhgBGO5yqM7Ye7VPM8x2i/u1pC/s3CWQQw=="
+  },
+  {
     "version": "3.162.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1249,30 +1273,5 @@
       "behoben": []
     },
     "signature": "uAPm2T3eR9rPLvetXneoKYRuwyt2Z3Z8eHYgKHWlXkMr1/tFW+ud5EDxpdlMvzhgwOJBkRgAdu2A8BhncrHSHg=="
-  },
-  {
-    "version": "3.129.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion.exe",
-    "size": 106660910,
-    "sha256": "1c275b12d727df6c22020dd5d389344dd029d017ccd83cd138e455fc6d34be9d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.129.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.129.0/PCGameLauncherCompanion-3.129.0-win-x64.zip",
-      "size": 100921849,
-      "sha256": "cc2c2f768c21d56ee76e0daa44b1693a89ea8f714669fcd2c69c5bdb75bcb2e2"
-    },
-    "notes": "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen. · Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert.",
-    "changes": {
-      "neu": [
-        "JARVIS hilft beim Einkaufen: „Welche Gaming-Tastatur ist am besten?“, „Monitor bis 300 Euro“ oder „Preise vergleichen für Logitech G305“. Er nennt Empfehlungen mit Grund, Nachteil und grobem Preis und schickt Links zu Geizhals, idealo, Amazon, eBay und großen Shops (Alternate, Mindfactory, Caseking, MediaMarkt, Saturn). Temu, AliExpress & Co. werden nie vorgeschlagen.",
-        "Hinweis: Live-Preise liest JARVIS nicht (die Shops sperren automatische Abfragen); die Preise sind Richtwerte, die Links zeigen den aktuellen Preis nach Preis sortiert."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "+P4u3POIlc2m4wsHZz4UCtceAfipKYndTOzrxVO9dbPCQU8ugj7ZUr5TX5Rpt6Ymy8v2vzWjsd1HfXfXWJ1G4w=="
   }
 ]
