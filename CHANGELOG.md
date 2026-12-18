@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.156.4 – 2026-12-18
+
+### Verbessert
+- Schach zu viert: Das Brett füllt jetzt den verfügbaren Platz (im Vollbild deutlich größer, auch auf iPad und PC).
+
+### Behoben
+- Schach zu viert: Figuren sitzen exakt mittig auf ihren Feldern, nichts ist mehr verschoben.
+
 ## 3.156.3 – 2026-12-18
 
 ### Verbessert
