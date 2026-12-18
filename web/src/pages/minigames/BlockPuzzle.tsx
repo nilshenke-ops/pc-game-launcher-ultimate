@@ -1,5 +1,5 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Brush, Lightbulb, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
@@ -10,6 +10,8 @@ import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 
 const COL = ["", "#38bdf8", "#f472b6", "#fbbf24", "#34d399", "#a78bfa", "#fb923c", "#f43f5e"];
+const LIFT = 1.6; // dragged piece floats above the finger, like in the original
+interface Drag { i: number; x: number; y: number; cs: number; pitch: number; at: [number, number] | null }
 interface Snap { grid: BpGrid; pieces: (BpPiece | null)[]; score: number; combo: number }
 const IDX = BP_DIFFS.map((d) => d.id);
 
@@ -21,7 +23,8 @@ export default function BlockPuzzle() {
   const [pieces, setPieces] = useState<(BpPiece | null)[]>([]);
   const [score, setScore] = useState(0), [combo, setCombo] = useState(0), [broom, setBroom] = useState(1);
   const [sel, setSel] = useState<number | null>(null), [hover, setHover] = useState<[number, number] | null>(null), [hint, setHint] = useState<{ i: number; r: number; c: number } | null>(null);
-  const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]);
+  const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number } | null>(null);
+  const drRef = useRef<Drag | null>(null);
   const hist = useRef<Snap[]>([]), board = useRef<HTMLDivElement>(null), drag = useRef(false);
 
   function start() {
@@ -35,7 +38,7 @@ export default function BlockPuzzle() {
     const np = pieces.map((x, k) => (k === i ? null : x));
     const ns = score + res.gain;
     setGrid(res.grid); setScore(ns); setCombo(res.lines ? combo + 1 : 0); setSel(null); setHover(null); setHint(null);
-    if (res.lines) { sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 380); } else sfx("place");
+    if (res.lines) { setPop({ n: res.gain, k: Date.now() }); setTimeout(() => setPop(null), 900); sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 520); } else sfx("place");
     let next = np, g = res.grid;
     if (np.every((x) => !x)) { next = bpDeal(g, diff); }
     setPieces(next);
@@ -51,6 +54,31 @@ export default function BlockPuzzle() {
     return x < 0 || y < 0 || x >= BP || y >= BP ? null : [y, x];
   };
 
+  const metrics = () => { const cs = board.current?.children; if (!cs || cs.length < 2) return null; const a = cs[0].getBoundingClientRect(), b = cs[1].getBoundingClientRect(); return { a, size: a.width, pitch: b.left - a.left }; };
+  function startDrag(i: number, e: React.PointerEvent) {
+    const m = metrics(), p = pieces[i]; if (!m || !p) return;
+    const d: Drag = { i, x: e.clientX, y: e.clientY, cs: m.size, pitch: m.pitch, at: null };
+    drRef.current = d; setDr(d); setSel(i); drag.current = true;
+  }
+  useEffect(() => {
+    if (!dr) return;
+    const move = (e: PointerEvent) => {
+      const d = drRef.current, m = metrics(), p = d && pieces[d.i]; if (!d || !m || !p) return;
+      const left = e.clientX - (p.w * m.pitch) / 2, top = e.clientY - (p.h * m.pitch) / 2 - LIFT * m.pitch;
+      const c = Math.round((left - m.a.left) / m.pitch), r = Math.round((top - m.a.top) / m.pitch);
+      const at: [number, number] | null = r > -p.h && c > -p.w && r < BP && c < BP ? [r, c] : null;
+      const nd = { ...d, x: e.clientX, y: e.clientY, at }; drRef.current = nd; setDr(nd);
+    };
+    const up = () => {
+      const d = drRef.current; drRef.current = null; setDr(null); drag.current = false;
+      if (d && d.at && pieces[d.i] && bpFits(grid, pieces[d.i]!, d.at[0], d.at[1])) place(d.i, d.at[0], d.at[1]); else if (d && d.at) sfx("wrong");
+      else if (d) setSel(null);
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dr !== null, grid, pieces]);
+
   if (!started) return (
     <DiffIntro title="Blockrätsel" text="Setze die Blöcke auf das 8×8-Feld. Volle Reihen und Spalten verschwinden – wenn kein Block mehr passt, ist Schluss." labels={BP_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
@@ -58,9 +86,9 @@ export default function BlockPuzzle() {
   );
 
   // ghost of the selected piece
-  const ghost = new Map<string, boolean>();
-  const anchor = hint ? ([hint.r, hint.c] as [number, number]) : sel !== null && hover && pieces[sel] ? target(sel, hover[0], hover[1]) : null, gi = hint ? hint.i : sel;
-  if (anchor && gi !== null && pieces[gi]) { const p = pieces[gi]!, ok = bpFits(grid, p, anchor[0], anchor[1]); for (const [y, x] of p.cells) ghost.set(`${anchor[0] + y}-${anchor[1] + x}`, ok); }
+  const ghost = new Map<string, boolean>(), soon = new Set<string>();
+  const anchor = hint ? ([hint.r, hint.c] as [number, number]) : dr ? dr.at : sel !== null && hover && pieces[sel] ? target(sel, hover[0], hover[1]) : null, gi = hint ? hint.i : dr ? dr.i : sel;
+  if (anchor && gi !== null && pieces[gi]) { const p = pieces[gi]!, ok = bpFits(grid, p, anchor[0], anchor[1]); for (const [y, x] of p.cells) ghost.set(`${anchor[0] + y}-${anchor[1] + x}`, ok); if (ok) { const pl = bpPlace(grid, p, anchor[0], anchor[1]); for (const [y, x] of pl.cleared) if (!ghost.has(`${y}-${x}`)) soon.add(`${y}-${x}`); } }
   const bst = best[diff] ?? 0;
 
   return (
@@ -77,25 +105,29 @@ export default function BlockPuzzle() {
         </div>
       </div>
       <div className="bp-board" ref={board}
-        onPointerMove={(e) => { if (sel !== null) setHover(cellAt(e)); }}
+        onPointerMove={(e) => { if (sel !== null && !dr) setHover(cellAt(e)); }}
         onPointerLeave={() => { if (!drag.current) setHover(null); }}
-        onPointerUp={(e) => { const c = cellAt(e); if (sel !== null && c) { const [r, cc] = target(sel, c[0], c[1]); place(sel, r, cc); } drag.current = false; }}>
+        onPointerUp={(e) => { const c = cellAt(e); if (!dr && sel !== null && c) { const [r, cc] = target(sel, c[0], c[1]); place(sel, r, cc); } drag.current = false; }}>
         {grid.map((row, y) => row.map((v, x) => {
           const k = `${y}-${x}`, g = ghost.get(k);
-          return <div key={k} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""}`} style={v ? { background: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color] } : undefined} />;
+          return <div key={k} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""} ${soon.has(k) ? "soon" : ""}`} style={v ? { background: COL[v], ["--c" as string]: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color], ["--c" as string]: COL[pieces[gi]!.color] } : undefined} />;
         }))}
         {over && <div className="cv-over"><Result kind="lose" title={t("Kein Block passt mehr")} text={score >= bst && score > 0 ? t("Neuer Allzeit-Rekord: {n} Punkte!", { n: score }) : t("{n} Punkte", { n: score })} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} /></div>}
       </div>
       <div className="bp-tray">
         {pieces.map((p, i) => (
-          <button key={i} type="button" disabled={!p || over} className={`bp-slot ${sel === i ? "sel" : ""}`} onPointerDown={(e) => { if (!p) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* none */ } drag.current = true; setSel(i); }} onClick={(e) => { if (e.detail === 0) setSel(i); }} aria-label={t("Block {n}", { n: i + 1 })}>
-            {p && <div className="bp-mini" style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `${p.w * 22}px` }}>
+          <button key={i} type="button" disabled={!p || over} className={`bp-slot ${sel === i ? "sel" : ""} ${dr?.i === i ? "lifted" : ""}`} onPointerDown={(e) => { if (!p) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* none */ } startDrag(i, e); }} onClick={(e) => { if (e.detail === 0) setSel(i); }} aria-label={t("Block {n}", { n: i + 1 })}>
+            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `${p.w * 26}px` }}>
               {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color] } : { visibility: "hidden" }} />)}
             </div>}
           </button>
         ))}
       </div>
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Block antippen und aufs Feld tippen – oder ziehen.")}</p>
+      {dr && pieces[dr.i] && (() => { const p = pieces[dr.i]!; return <div className="bp-float" style={{ left: dr.x - (p.w * dr.pitch) / 2, top: dr.y - (p.h * dr.pitch) / 2 - LIFT * dr.pitch, gridTemplateColumns: `repeat(${p.w}, ${dr.cs}px)`, gridAutoRows: `${dr.cs}px`, gap: dr.pitch - dr.cs }}>
+        {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} className={p.cells.some(([y, x]) => y * p.w + x === k) ? "bp-cell on" : ""} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color], ["--c" as string]: COL[p.color] } : { visibility: "hidden" }} />)}
+      </div>; })()}
+      {pop && <div key={pop.k} className="bp-pop">+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
+      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Block aufs Feld ziehen – oder antippen und dann aufs Feld tippen.")}</p>
     </div>
     </Imm>
   );
