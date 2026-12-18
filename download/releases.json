@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.159.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion.exe",
+    "size": 109567056,
+    "sha256": "8e0b1aa6674a3977bc3098d3753190f964e5307efa5e76d07d75c98f4279e2cf",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.159.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion-3.159.0-win-x64.zip",
+      "size": 103828501,
+      "sha256": "7f9776ebf81d77051a01acf9dbdd671c6dcfd4cb8b5abfbb12f61c2f12c68f49"
+    },
+    "notes": "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS. · Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS.",
+        "Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl."
+      ],
+      "behoben": []
+    },
+    "signature": "C/fLfcq9sIKgMXO8eDfeIJXO7kTJ1mdGAnUSB8rJmBMIqyLs/8YiXHBUohuXu6sRWF+lzwNk7albG7CIlfWQCA=="
+  },
+  {
     "version": "3.158.1",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1253,32 +1278,5 @@
       "behoben": []
     },
     "signature": "h8nL0sQ66GnLDcG3nhjqs9d75Pl5/1iKpjeqyy/lf33Q4QiyAgd6yRMzvZ1ifBcYKQHww8Sje01RyGpciL6Ucg=="
-  },
-  {
-    "version": "3.125.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion.exe",
-    "size": 106640369,
-    "sha256": "e96670f215f7a3b12b0d05af11a6aec0406379f6b7c4391dc0004bc4c47615d5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.125.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.0/PCGameLauncherCompanion-3.125.0-win-x64.zip",
-      "size": 100901288,
-      "sha256": "1372d9cb73457409d2d1f9a59c57e4dfcdfcb1874d0e890fa0c61a0ba4ebaac7"
-    },
-    "notes": "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal. · Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist. · Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung.",
-    "changes": {
-      "neu": [
-        "**Aufträge ohne PC vormerken:** „Auftrag: Immer wenn ich den PC verbinde, starte Steam“ (oder ein einfacher Befehl, während der PC aus ist). JARVIS merkt ihn sich auf dem Gerät und führt ihn aus, sobald der PC erreichbar ist – bei „immer“ bei jeder Verbindung, sonst einmal.",
-        "Der Tab „Aufträge“ funktioniert jetzt auch ohne PC: vorgemerkte Aufträge ansehen und löschen, dazu was beim letzten Mal passiert ist."
-      ],
-      "verbessert": [
-        "Wenn JARVIS keine Antwort hat, klingt er nicht mehr jedes Mal gleich: kurze, abwechselnde, ehrliche Sätze mit einem Tipp (anders fragen, Spiel nennen, PC verbinden) statt der langen Wiki-Aufzählung."
-      ],
-      "behoben": []
-    },
-    "signature": "3hCt4GXfAtfNRYOGpp/Xyzh7uJeobS2bpD+CzbxYdzW0aJ94241AszwNXCt8aWDfV2JF//PA96jpiQZem6hRxg=="
   }
 ]
