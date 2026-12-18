@@ -1737,3 +1737,11 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 .chx-rv-go { margin-top: 10px; min-height: 48px; border: 0; border-bottom: 4px solid #45753c; border-radius: 12px; background: #81b64c; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 .chx-rv-go:active { transform: translateY(2px); border-bottom-width: 2px; }
 @media (max-height: 520px) { .snake-box { width: min(100%, calc((100svh - 150px) * 1.25)); } }
+
+/* Schach zu viert (3.157): the board fills the space and every piece sits exactly on its square (fractional grid, no fixed pixel cells) */
+.c4-board { --bs: min(100%, calc(100svh - 300px), 820px); width: var(--bs); max-width: none; aspect-ratio: 1; height: auto; box-sizing: border-box; padding: 0; overflow: hidden; border-radius: 14px; grid-template-columns: repeat(14, minmax(0, 1fr)); grid-template-rows: repeat(14, minmax(0, 1fr)); }
+.c4-sq { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.c4-pc { width: 100%; height: 100%; }
+.c4-pc img { width: 94%; height: 94%; }
+.mg-full .c4-board, .mg-stage:fullscreen .c4-board { --bs: min(100%, calc(100svh - 215px), 1200px); }
+@media (max-width: 700px) { .c4-board { --bs: min(100%, calc(100svh - 360px), 820px); } .mg-full .c4-board { --bs: min(100%, calc(100svh - 300px)); } }
