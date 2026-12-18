@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.159.1 – 2026-12-18
+
+### Verbessert
+- Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg.
+
 ## 3.159.0 – 2026-12-18
 
 ### Verbessert

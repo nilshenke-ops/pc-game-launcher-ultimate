@@ -1,15 +1,14 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
-import { Crown, Globe2, RotateCcw, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Crown, Globe2, RotateCcw } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
-import { Button } from "../../components/ui";
-import { BP, BP_DIFFS, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
+import { BP, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
 import heroUrl from "./blockpuzzle-hero.jpg";
-import { DiffIntro } from "./DiffIntro";
 import { Imm } from "./Imm";
-import { OnlinePanel, Result, Seg, buzz, useStored } from "./shared";
+import { OnlinePanel, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 
 const COL = ["", "#2fb6e6", "#3d5be0", "#f0801f", "#f2c12e", "#3cb44b", "#e03a2e", "#9a55d6"];
@@ -17,10 +16,10 @@ const LIFT = 1.6; // dragged piece floats above the finger, like in the original
 interface Drag { i: number; x: number; y: number; cs: number; pitch: number; at: [number, number] | null }
 type Msg = { a: "start"; seed: number } | { a: "state"; score: number; over: boolean; g: string };
 interface Snap { grid: BpGrid; pieces: (BpPiece | null)[]; score: number; combo: number }
-const IDX = BP_DIFFS.map((d) => d.id);
 
 export default function BlockPuzzle() {
-  const [diff, setDiff] = useStored<BpDiff>("pgl.mg.bp.diff", "normal");
+  const nav = useNavigate();
+  const [diff] = useStored<BpDiff>("pgl.mg.bp.diff", "normal");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.bp.best", {});
   const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<BpGrid>(bpEmpty);
@@ -95,9 +94,20 @@ export default function BlockPuzzle() {
   }, [dr !== null, grid, pieces]);
 
   if (!started) return (
-    <DiffIntro hero={heroUrl} title="Blockrätsel" text="Setze die Blöcke auf das 8×8-Feld. Volle Reihen und Spalten verschwinden – wenn kein Block mehr passt, ist Schluss." labels={BP_DIFFS.map((d) => d.label)}
-      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={play} extra={<><Seg label={t("Spielart")} value={opp} onChange={(o) => { setOpp(o); if (o !== "online") leave(); }} options={[{ id: "solo", label: t("Allein"), icon: <User size={16} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={16} /> }]} />{opp === "online" && <OnlinePanel path="/blockraetsel" room={room} join={join} leave={leave} />}{opp === "online" && online && <p className="di-cap">{room.peers.length < 2 ? t("Warte auf Mitspieler …") : room.seat === 0 ? t("Alle da – drück auf Spielen!") : t("Warte, bis der Raum-Ersteller startet …")}</p>}</>}
-      art={<div className="bp-art">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ background: [3, 4, 5, 9, 12, 13].includes(i) ? COL[(i % 7) + 1] : undefined }} />)}</div>} />
+    <Imm onBack={() => nav("/minispiele")} bg="#1f7ac4">
+      <div className="bp-menu">
+        <img src={heroUrl} alt="" className="bp-logo" />
+        <h2 className="bp-title">{t("Blockrätsel")}</h2>
+        <div className="bp-streak"><Crown size={30} /><span>{t("Bestwert")}</span><b>{best[diff] ?? 0}</b></div>
+        <button type="button" className="bp-mbtn green" onClick={() => { if (opp === "online") leave(); setOpp("solo"); startSeed(null); }}><span className="bp-inf">∞</span> {t("Klassisch")}</button>
+        <button type="button" className={`bp-mbtn orange ${opp === "online" ? "on" : ""}`} onClick={() => setOpp(opp === "online" ? "solo" : "online")}><Globe2 size={22} /> {t("Online-Duell")}</button>
+        {opp === "online" && <div className="bp-online">
+          <OnlinePanel path="/blockraetsel" room={room} join={join} leave={leave} />
+          {online && <p className="di-cap">{room.peers.length < 2 ? t("Warte auf Mitspieler …") : room.seat === 0 ? t("Alle da – drück auf Spielen!") : t("Warte, bis der Raum-Ersteller startet …")}</p>}
+          {online && room.peers.length >= 2 && room.seat === 0 && <button type="button" className="bp-mbtn green" onClick={play}>{t("Spielen")}</button>}
+        </div>}
+      </div>
+    </Imm>
   );
 
   // ghost of the selected piece
@@ -107,7 +117,7 @@ export default function BlockPuzzle() {
   const bst = best[diff] ?? 0;
 
   return (
-    <Imm onBack={() => setStarted(false)} bg="#3b55a8">
+    <Imm onBack={() => setStarted(false)} bg="#1f7ac4">
     <div className="stack bp">
       <div className="bp-top">
         <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>
@@ -127,7 +137,12 @@ export default function BlockPuzzle() {
           const k = `${y}-${x}`, g = ghost.get(k);
           return <div key={k} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""} ${soon.has(k) ? "soon" : ""}`} style={v ? { background: COL[v], ["--c" as string]: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color], ["--c" as string]: COL[pieces[gi]!.color] } : undefined} />;
         }))}
-        {over && <div className="cv-over"><Result kind="lose" title={t("Kein Block passt mehr")} text={score >= bst && score > 0 ? t("Neuer Allzeit-Rekord: {n} Punkte!", { n: score }) : t("{n} Punkte", { n: score })} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} /></div>}
+        {over && <div className="bp-end"><div className="bp-card">
+          <div className="bp-card-t">{t("Spielende")}</div>
+          <div className="bp-card-n">{score}</div>
+          <div className="bp-card-b"><Crown size={20} /> {Math.max(bst, score)}{score >= bst && score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div>
+          <button type="button" className="bp-again" onClick={start}><RotateCcw size={18} /> {t("Nochmal")}</button>
+        </div></div>}
       </div>
       <div className="bp-tray">
         {pieces.map((p, i) => (
@@ -142,7 +157,6 @@ export default function BlockPuzzle() {
         {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} className={p.cells.some(([y, x]) => y * p.w + x === k) ? "bp-cell on" : ""} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color], ["--c" as string]: COL[p.color] } : { visibility: "hidden" }} />)}
       </div>; })()}
       {pop && <div key={pop.k} className="bp-pop">+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
-      <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Block aufs Feld ziehen – oder antippen und dann aufs Feld tippen.")}</p>
     </div>
     </Imm>
   );
