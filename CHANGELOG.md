@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.157.0 – 2026-12-18
+
+### Verbessert
+- Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint.
+
 ## 3.156.4 – 2026-12-18
 
 ### Verbessert

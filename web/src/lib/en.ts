@@ -9855,7 +9855,7 @@ export const en: Record<string, string> = {
   "Bestes Level: {n}": "Best level: {n}",
   "Blau gewinnt!": "Blue wins!",
   "Blau: Taste A · Rot: Taste L (oder die beiden Knöpfe)": "Blue: key A · Red: key L (or the two buttons)",
-  "Block antippen und aufs Feld tippen – oder ziehen.": "Tap a block, then tap the field – or drag it.",
+  "Block aufs Feld ziehen – oder antippen und dann aufs Feld tippen.": "Drag the block onto the field – or tap it, then tap the field.",
   "Block {n}": "Block {n}",
   "Erwischt!": "Got you!",
   "Festgefahren": "Stuck",
