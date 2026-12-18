@@ -1,5 +1,6 @@
 // Kopfrechnen (3.80): as many tasks as possible in 60 seconds. On-screen keypad for touch, keyboard on PC.
 // A right answer adds a point (and a little time on "Mittel"/"Schwer" streaks), a wrong one costs 3 seconds.
+import { ScoreDuel } from "./ScoreDuel";
 import { useEffect, useRef, useState } from "react";
 import { Delete, Play, RotateCcw } from "lucide-react";
 import { t } from "../../lib/i18n";
@@ -74,6 +75,7 @@ export default function MathSprint() {
   const secs = Math.ceil(left / 1000), pct = Math.min(100, (left / (TIME * 1000)) * 100);
   return (
     <div className="stack">
+      <ScoreDuel game="math" path="/kopfrechnen" score={score} over={phase === "over"} />
       <div className="mg-controls">
         <Seg label={t("Stufe")} value={level} disabled={phase === "play"} onChange={(l) => { setLevel(l); setTask(mathTask(l)); setPhase("ready"); }} options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />
       </div>

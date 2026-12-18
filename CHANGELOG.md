@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.169.0 – 2026-12-18
+
+### Neu
+- Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende.
+
+### Verbessert
+- Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln.
+
 ## 3.168.0 – 2026-12-18
 
 ### Verbessert

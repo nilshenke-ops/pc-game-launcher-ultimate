@@ -8442,6 +8442,8 @@ export const en: Record<string, string> = {
   "Perfekt!": "Perfect!",
   "Profi": "Pro",
   "Ich habe {n} Punkte im Blockrätsel geschafft!": "I scored {n} points in Block Puzzle!",
+  "Jeder spielt seinen eigenen Lauf – wer am Ende die meisten Punkte hat, gewinnt.": "Everyone plays their own run – the highest final score wins.",
+  "Gegner gewinnt": "Opponent wins",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",

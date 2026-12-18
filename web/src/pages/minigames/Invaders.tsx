@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { SI, siFoeX, siFoeY, siNew, siStep, type Si } from "../../lib/minigames7";
 import { Shell } from "./Shell";
+import { ScoreDuel } from "./ScoreDuel";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, toField, useFit } from "./canvas";
@@ -91,6 +92,7 @@ export default function Invaders() {
   const track = (e: React.PointerEvent<HTMLCanvasElement>) => { const c = canvas.current; if (c) touch.current.x = toField(c, e, SI.w, SI.h).x; };
   return (
     <Shell>
+      <ScoreDuel game="invaders" path="/sternenwaechter" score={hud.score} over={phase === "over"} />
       <div className="mg-side row">
         <Stat label={t("Punkte")} value={hud.score} accent /><Stat label={t("Welle")} value={hud.wave} />
         <Stat label={t("Leben")} value={<span className="bk-lives">{Array.from({ length: Math.max(0, hud.lives) }, (_, i) => <Heart key={i} size={14} fill="currentColor" />)}</span>} /><Stat label={t("Rekord")} value={best} />
