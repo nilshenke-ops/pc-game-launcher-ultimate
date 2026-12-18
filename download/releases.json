@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.167.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion.exe",
+    "size": 109561334,
+    "sha256": "fdd8d06affc092b2634e88e82f2f3287b2da359287be0d2ddc44a07195cdd234",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.167.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion-3.167.0-win-x64.zip",
+      "size": 103823141,
+      "sha256": "805c472abde4aae95650f2dbcc2808469172a838c6b9292b4270df012ed00664"
+    },
+    "notes": "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo)."
+      ],
+      "behoben": []
+    },
+    "signature": "HZwefllzH6Jn1JNbIPxwDsftFCjFQETNkvqVyoMvk25pcWrhuX+TMg/saXRB5004quPAsBs1+Z2UBzhcDY/sgw=="
+  },
+  {
     "version": "3.166.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1243,32 +1267,5 @@
       "behoben": []
     },
     "signature": "z3M5c0O9HWOrWc8vBd5FiI8GBGaglRzwnBph6nyvE0uKPnv2b+4fdN5l7mIZBYIQ6qmL7/7cSA8WSSOtP/aKJQ=="
-  },
-  {
-    "version": "3.132.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.132.0/PCGameLauncherCompanion.exe",
-    "size": 106667557,
-    "sha256": "42aae4108c250411e047c2fd4fe51cadd601f4ad5f6c36ed086537dfcd2358b5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.132.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.132.0/PCGameLauncherCompanion-3.132.0-win-x64.zip",
-      "size": 100928268,
-      "sha256": "07b0d8906036deb751e6962e29c42fb4d66474b5e1e53e319e50e7bbe3ce8ad3"
-    },
-    "notes": "Minispiele-Übersicht neu gestaltet: Spiele in Gruppen (Karten, Brett & Strategie, Denken & Wörter, Arcade) mit farbigen Karten, Symbol, Kurzbeschreibung und Schlagwörtern. · Kartentische (Rommé, Kartenwirbel, Poker): Filztisch mit Holzrand, schönere Karten, Kartenstapel mit Zähler-Badge statt überlappendem Text. · Rommé und Kartenwirbel: Die Hand passt jetzt immer auf den Bildschirm (Karten überlappen je nach Anzahl) statt rechts und links abgeschnitten zu werden.",
-    "changes": {
-      "neu": [
-        "Minispiele-Übersicht neu gestaltet: Spiele in Gruppen (Karten, Brett & Strategie, Denken & Wörter, Arcade) mit farbigen Karten, Symbol, Kurzbeschreibung und Schlagwörtern."
-      ],
-      "verbessert": [
-        "Kartentische (Rommé, Kartenwirbel, Poker): Filztisch mit Holzrand, schönere Karten, Kartenstapel mit Zähler-Badge statt überlappendem Text.",
-        "Rommé und Kartenwirbel: Die Hand passt jetzt immer auf den Bildschirm (Karten überlappen je nach Anzahl) statt rechts und links abgeschnitten zu werden."
-      ],
-      "behoben": []
-    },
-    "signature": "L69gmgODxUkpiGZPGCEac7zuPE5J20mtF/Kqllm7367id8cIJEoYOaMTkXSzbxSyY8tCSCbFy5r7ths+NQhi6A=="
   }
 ]

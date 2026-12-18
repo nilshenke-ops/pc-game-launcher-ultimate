@@ -1,25 +1,24 @@
 {
-  "version": "3.166.0",
+  "version": "3.167.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.166.0/PCGameLauncherCompanion.exe",
-  "size": 109561551,
-  "sha256": "e7dc247743500b147ae267a697a925d3352762a372828561e2013e1a6235d360",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion.exe",
+  "size": 109561334,
+  "sha256": "fdd8d06affc092b2634e88e82f2f3287b2da359287be0d2ddc44a07195cdd234",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.166.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.166.0/PCGameLauncherCompanion-3.166.0-win-x64.zip",
-    "size": 103823486,
-    "sha256": "40425e9ebcc2e2620fc6e73f611750cf87878cd9b992c5287c3ab594bca3709b"
+    "fileName": "PCGameLauncherCompanion-3.167.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion-3.167.0-win-x64.zip",
+    "size": 103823141,
+    "sha256": "805c472abde4aae95650f2dbcc2808469172a838c6b9292b4270df012ed00664"
   },
-  "notes": "Gravity Run: Schwerkraft lässt sich nur noch am Boden bzw. an der Decke wechseln, nicht mehr mitten in der Luft. · Wandsprung: deutlich schwerer – schneller, dichtere Kisten, doppelte Kisten und Zickzack-Folgen.",
+  "notes": "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo).",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Gravity Run: Schwerkraft lässt sich nur noch am Boden bzw. an der Decke wechseln, nicht mehr mitten in der Luft.",
-      "Wandsprung: deutlich schwerer – schneller, dichtere Kisten, doppelte Kisten und Zickzack-Folgen."
+      "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo)."
     ],
     "behoben": []
   },
-  "signature": "QpKXWV19UgIiBmQ8yx7UUUoQtIBKf5i362Ax120T6jucaHp2OEl+h6agTYU7SNKc7+MdQRjcCdTfuujqi7NriA=="
+  "signature": "HZwefllzH6Jn1JNbIPxwDsftFCjFQETNkvqVyoMvk25pcWrhuX+TMg/saXRB5004quPAsBs1+Z2UBzhcDY/sgw=="
 }
