@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Pause, Play, RotateCcw, RotateCw, Archive } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
+import { ttFits, TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
 import { Shell } from "./Shell";
 import { Result, Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
@@ -15,11 +15,10 @@ const CELL = 10;
 
 function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, alpha = 1, size = CELL) {
   ctx.globalAlpha = alpha;
-  const g = ctx.createLinearGradient(x, y, x + size, y + size);
-  g.addColorStop(0, "#ffffffcc"); g.addColorStop(0.18, color); g.addColorStop(1, "#00000066");
-  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x + 0.35, y + 0.35, size - 0.7, size - 0.7, 1.4); ctx.fill();
-  ctx.fillStyle = g; ctx.globalCompositeOperation = "overlay"; ctx.fill(); ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x + 1.2, y + 1.1, size - 2.4, 1);
+  const b = size * 0.16;
+  ctx.fillStyle = color; ctx.fillRect(x + 0.2, y + 0.2, size - 0.4, size - 0.4);
+  ctx.fillStyle = "rgba(255,255,255,.42)"; ctx.beginPath(); ctx.moveTo(x + 0.2, y + 0.2); ctx.lineTo(x + size - 0.2, y + 0.2); ctx.lineTo(x + size - 0.2 - b, y + b); ctx.lineTo(x + b, y + b); ctx.lineTo(x + b, y + size - 0.2 - b); ctx.lineTo(x + 0.2, y + size - 0.2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.34)"; ctx.beginPath(); ctx.moveTo(x + size - 0.2, y + size - 0.2); ctx.lineTo(x + 0.2, y + size - 0.2); ctx.lineTo(x + b, y + size - 0.2 - b); ctx.lineTo(x + size - 0.2 - b, y + size - 0.2 - b); ctx.lineTo(x + size - 0.2 - b, y + b); ctx.lineTo(x + size - 0.2, y + 0.2); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
 }
 
@@ -38,7 +37,7 @@ export default function Blockfall() {
   const [start, setStart] = useStored<number>("pgl.mg.tt.start", 1);
   const [phase, setPhase] = useState<Phase>("ready");
   const [view, setView] = useState<Tt>(() => ttNew());
-  const st = useRef<Tt>(view), phaseRef = useRef<Phase>("ready"), acc = useRef(0), fx = useRef<{ x: number; y: number; vx: number; vy: number; life: number; c: string }[]>([]);
+  const st = useRef<Tt>(view), phaseRef = useRef<Phase>("ready"), acc = useRef(0), lockT = useRef(0), resets = useRef(0), [msg, setMsg] = useState<{ t: string; k: number } | null>(null), fx = useRef<{ x: number; y: number; vx: number; vy: number; life: number; c: string }[]>([]);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, TT_W * CELL, TT_H * CELL, 330);
   const setPh = (p: Phase) => { phaseRef.current = p; setPhase(p); };
@@ -48,17 +47,18 @@ export default function Blockfall() {
     sync(s);
     if (locked) {
       sfx(s.cleared.length ? (s.cleared.length >= 4 ? "win" : "flip") : "drop");
-      if (s.cleared.length) { buzz(30); for (const row of s.cleared) for (let i = 0; i < 14; i++) fx.current.push({ x: Math.random() * TT_W * CELL, y: row * CELL + 5, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.7) * 50, life: 1, c: ["#fde047", "#22d3ee", "#f472b6", "#fff"][i % 4] }); }
+      if (s.cleared.length) { setMsg({ t: ["", t("Einfach"), t("Doppelt"), t("Dreifach"), "TETRIS!"][Math.min(4, s.cleared.length)] + (s.combo > 1 ? ` · ${t("Serie")} ×${s.combo - 1}` : ""), k: Date.now() }); setTimeout(() => setMsg(null), 900); buzz(30); for (const row of s.cleared) for (let i = 0; i < 14; i++) fx.current.push({ x: Math.random() * TT_W * CELL, y: row * CELL + 5, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.7) * 50, life: 1, c: ["#fde047", "#22d3ee", "#f472b6", "#fff"][i % 4] }); }
       if (s.over) { setPh("over"); sfx("lose"); buzz(180); setBest((b) => Math.max(b, s.score)); }
     }
     void cleared;
   }, [setBest]);
 
+  const bump = () => { if (resets.current < 15) { resets.current++; lockT.current = 0; } };
   const act = useCallback((a: "left" | "right" | "cw" | "ccw" | "soft" | "hard" | "hold") => {
     if (phaseRef.current !== "play") return;
     const s = st.current;
-    if (a === "left" || a === "right") { const n = ttMove(s, a === "left" ? -1 : 1); if (n !== s) { sfx("tap"); sync(n); } }
-    else if (a === "cw" || a === "ccw") { const n = ttRotate(s, a === "cw" ? 1 : -1); if (n !== s) { sfx("tap"); sync(n); } }
+    if (a === "left" || a === "right") { const n = ttMove(s, a === "left" ? -1 : 1); if (n !== s) { sfx("tap"); sync(n); bump(); } }
+    else if (a === "cw" || a === "ccw") { const n = ttRotate(s, a === "cw" ? 1 : -1); if (n !== s) { sfx("tap"); sync(n); bump(); } }
     else if (a === "soft") { const r = ttDown(s, Math.random, true); acc.current = 0; after(r.s, r.locked); }
     else if (a === "hard") { after(ttHard(s), true); acc.current = 0; }
     else { const n = ttHold(s); if (n !== s) { sfx("flip"); sync(n); } }
@@ -83,7 +83,9 @@ export default function Blockfall() {
       if (phaseRef.current === "play" && !document.hidden) {
         acc.current += dt * 1000;
         const iv = ttInterval(st.current.level);
-        while (acc.current >= iv && phaseRef.current === "play") { acc.current -= iv; const r = ttDown(st.current); after(r.s, r.locked); }
+        const grounded = !ttFits(st.current.board, { ...st.current.piece, y: st.current.piece.y + 1 });
+        if (grounded) { lockT.current += dt * 1000; acc.current = 0; if (lockT.current >= 500) { lockT.current = 0; resets.current = 0; const r = ttDown(st.current); after(r.s, r.locked); } }
+        else { lockT.current = 0; while (acc.current >= iv && phaseRef.current === "play") { acc.current -= iv; const r = ttDown(st.current); after(r.s, r.locked); } }
       }
       fx.current = fx.current.filter((p) => (p.life -= dt * 1.8) > 0).map((p) => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, vy: p.vy + 120 * dt }));
       draw();
@@ -92,8 +94,8 @@ export default function Blockfall() {
       const c = canvas.current; if (!c) return;
       const ctx = prep(c, c.clientWidth || cw, c.clientHeight || ch, TT_W * CELL); if (!ctx) return;
       const s = st.current, W = TT_W * CELL, H = TT_H * CELL;
-      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0d1330"); bg.addColorStop(1, "#070a1c"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(140,160,255,.07)"; ctx.lineWidth = 0.15;
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#050814"); bg.addColorStop(1, "#02030a"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(140,160,255,.13)"; ctx.lineWidth = 0.12;
       for (let x = 1; x < TT_W; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, H); ctx.stroke(); }
       for (let y = 1; y < TT_H; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(W, y * CELL); ctx.stroke(); }
       for (let i = 0; i < s.board.length; i++) if (s.board[i]) drawCell(ctx, (i % TT_W) * CELL, Math.floor(i / TT_W) * CELL, TT_PIECES[s.board[i] - 1].color);
@@ -113,6 +115,22 @@ export default function Blockfall() {
     sync({ ...s, level: lvl, lines: (lvl - 1) * 10 }); acc.current = 0; fx.current = []; setPh("play"); sfx("tap"); focusField(wrap.current);
   }
   const hold = (a: Parameters<typeof act>[0]) => ({ onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); act(a); }, onClick: (e: React.MouseEvent) => { if (e.detail === 0) act(a); } });
+  const g = useRef<{ x: number; y: number; cx: number; t: number; moved: boolean } | null>(null);
+  const gest = {
+    onPointerDown: (e: React.PointerEvent) => { if (e.pointerType === "mouse") return; g.current = { x: e.clientX, y: e.clientY, cx: e.clientX, t: performance.now(), moved: false }; },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = g.current; if (!d) return; const cell = (cw || 200) / TT_W;
+      while (e.clientX - d.cx > cell) { act("right"); d.cx += cell; d.moved = true; }
+      while (d.cx - e.clientX > cell) { act("left"); d.cx -= cell; d.moved = true; }
+      if (e.clientY - d.y > cell * 1.1) { act("soft"); d.y += cell * 1.1; d.moved = true; }
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const d = g.current; g.current = null; if (!d) return;
+      const dt = performance.now() - d.t, dy = e.clientY - d.y;
+      if (!d.moved && Math.abs(e.clientX - d.x) < 8 && Math.abs(dy) < 8) act("cw");
+      else if (dt < 260 && dy > 40 && Math.abs(e.clientX - d.x) < dy) act("hard");
+    },
+  };
   const s = view;
   return (
     <Shell>
@@ -126,7 +144,8 @@ export default function Blockfall() {
         </div>
         <div className="cv-wrap" ref={wrap}>
           <div className="cv-box" style={{ width: cw, height: ch }}>
-            <canvas ref={canvas} className="cv" style={{ width: cw, height: ch }} role="img" aria-label={t("Blockfall-Spielfeld")} />
+            <canvas ref={canvas} className="cv" {...gest} style={{ width: cw, height: ch }} role="img" aria-label={t("Blockfall-Spielfeld")} />
+            {msg && <div key={msg.k} className="tt-msg">{msg.t}</div>}
             {phase === "ready" && <div className="cv-over"><b>{t("Blockfall")}</b><span>{t("Teile drehen und lückenlos stapeln – volle Reihen verschwinden.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={begin}>{t("Start")}</Button></div>}
             {phase === "pause" && <div className="cv-over"><b>{t("Pause")}</b><Button variant="primary" icon={<Play size={17} />} onClick={() => setPh("play")}>{t("Weiter")}</Button></div>}
             {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Game Over")} text={s.score >= best && s.score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: s.score }) : t("{n} Punkte", { n: s.score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin}>{t("Nochmal")}</Button>} /></div>}

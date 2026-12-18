@@ -1,11 +1,11 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
-import { Brush, Crown, Globe2, Lightbulb, RotateCcw, Undo2, User } from "lucide-react";
+import { Crown, Globe2, RotateCcw, User } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { BP, BP_DIFFS, bpAnyFit, bpDeal, bpEmpty, bpFits, bpHint, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
+import { BP, BP_DIFFS, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
 import heroUrl from "./blockpuzzle-hero.jpg";
 import { DiffIntro } from "./DiffIntro";
 import { Imm } from "./Imm";
@@ -25,7 +25,7 @@ export default function BlockPuzzle() {
   const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<BpGrid>(bpEmpty);
   const [pieces, setPieces] = useState<(BpPiece | null)[]>([]);
-  const [score, setScore] = useState(0), [combo, setCombo] = useState(0), [broom, setBroom] = useState(1);
+  const [score, setScore] = useState(0), [combo, setCombo] = useState(0);
   const [sel, setSel] = useState<number | null>(null), [hover, setHover] = useState<[number, number] | null>(null), [hint, setHint] = useState<{ i: number; r: number; c: number } | null>(null);
   const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number } | null>(null);
   const drRef = useRef<Drag | null>(null);
@@ -42,7 +42,7 @@ export default function BlockPuzzle() {
 
   function startSeed(sd: number | null) {
     setSeed(sd); dealN.current = 0; setTheirs(null);
-    const g = bpEmpty(); setGrid(g); setPieces(sd !== null ? bpDeal(g, "normal", seeded(sd + 7919 * dealN.current++)) : bpDeal(g, diff)); setScore(0); setCombo(0); setBroom(1); setSel(null); setHover(null); setHint(null); setOver(false); hist.current = []; setStarted(true);
+    const g = bpEmpty(); setGrid(g); setPieces(sd !== null ? bpDeal(g, "normal", seeded(sd + 7919 * dealN.current++)) : bpDeal(g, diff)); setScore(0); setCombo(0); setSel(null); setHover(null); setHint(null); setOver(false); hist.current = []; setStarted(true);
   }
   startRef.current = (sd) => startSeed(sd);
   const start = () => startSeed(opp === "online" ? seed : null);
@@ -63,9 +63,6 @@ export default function BlockPuzzle() {
     const dead = !bpAnyFit(g, next); if (dead) { setOver(true); sfx("lose"); }
     share(ns, dead, g);
   }
-  function undo() { const h = hist.current.pop(); if (!h) return; setGrid(h.grid); setPieces(h.pieces); setScore(h.score); setCombo(h.combo); setOver(false); setSel(null); setHint(null); sfx("tap"); }
-  function sweep() { if (broom < 1 || over) return; hist.current.push({ grid, pieces, score, combo }); setGrid(bpEmpty()); setBroom(broom - 1); setCombo(0); setHint(null); sfx("boom"); }
-  function showHint() { const h = bpHint(grid, pieces); if (h) { setHint(h); setSel(h.i); sfx("tap"); setTimeout(() => setHint(null), 2500); } }
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
     const b = board.current?.getBoundingClientRect(); if (!b) return null;
     const x = Math.floor(((e.clientX - b.left) / b.width) * BP), y = Math.floor(((e.clientY - b.top) / b.height) * BP);
@@ -114,12 +111,6 @@ export default function BlockPuzzle() {
     <div className="stack bp">
       <div className="bp-top">
         <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>
-        <div className="bp-tools">
-          <Button icon={<RotateCcw size={16} />} onClick={start} aria-label={t("Neustart")} title={t("Neustart")} />
-          <Button icon={<Undo2 size={16} />} onClick={undo} disabled={!hist.current.length} aria-label={t("Rückgängig")} title={t("Rückgängig")} />
-          <Button icon={<Brush size={16} />} onClick={sweep} disabled={broom < 1 || over} aria-label={t("Besen: Feld leeren (1× pro Spiel)")} title={t("Besen: Feld leeren (1× pro Spiel)")} />
-          <Button icon={<Lightbulb size={16} />} onClick={showHint} disabled={over} aria-label={t("Hinweis")} title={t("Hinweis")} />
-        </div>
       </div>
       <div className="bp-score" key={score}>{score}</div>
       {seed !== null && online && <div className="bp-duel">

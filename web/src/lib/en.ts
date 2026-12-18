@@ -8430,6 +8430,8 @@ export const en: Record<string, string> = {
   "Warte auf den Gegner …": "Waiting for your opponent …",
   "Alle da – drück auf Spielen!": "Everyone is here – press Play!",
   "Warte, bis der Raum-Ersteller startet …": "Waiting for the room host to start …",
+  "Doppelt": "Double",
+  "Dreifach": "Triple",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",
