@@ -1,25 +1,24 @@
 {
-  "version": "3.159.0",
+  "version": "3.159.1",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion.exe",
-  "size": 109567056,
-  "sha256": "8e0b1aa6674a3977bc3098d3753190f964e5307efa5e76d07d75c98f4279e2cf",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion.exe",
+  "size": 109567316,
+  "sha256": "7d1e50ecd4aed908f2eebf60982f272746d1564c3704dc60946343729c0ab95f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.159.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion-3.159.0-win-x64.zip",
-    "size": 103828501,
-    "sha256": "7f9776ebf81d77051a01acf9dbdd671c6dcfd4cb8b5abfbb12f61c2f12c68f49"
+    "fileName": "PCGameLauncherCompanion-3.159.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion-3.159.1-win-x64.zip",
+    "size": 103828828,
+    "sha256": "7dbc4d97e6084944d500b1fc14fda59c908ba2089a3c1235d777a4e316a6dc99"
   },
-  "notes": "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS. · Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl.",
+  "notes": "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS.",
-      "Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl."
+      "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg."
     ],
     "behoben": []
   },
-  "signature": "C/fLfcq9sIKgMXO8eDfeIJXO7kTJ1mdGAnUSB8rJmBMIqyLs/8YiXHBUohuXu6sRWF+lzwNk7albG7CIlfWQCA=="
+  "signature": "pFMSOUlCWT9PY35tKKi/6zJ70BNbtgvKwtop7t0eO+iT3UTbhYSDfVISMt+W+zJa+xYF5lrGUAThAVCa7eInPQ=="
 }

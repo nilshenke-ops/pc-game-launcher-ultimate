@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.159.1",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion.exe",
+    "size": 109567316,
+    "sha256": "7d1e50ecd4aed908f2eebf60982f272746d1564c3704dc60946343729c0ab95f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.159.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion-3.159.1-win-x64.zip",
+      "size": 103828828,
+      "sha256": "7dbc4d97e6084944d500b1fc14fda59c908ba2089a3c1235d777a4e316a6dc99"
+    },
+    "notes": "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg."
+      ],
+      "behoben": []
+    },
+    "signature": "pFMSOUlCWT9PY35tKKi/6zJ70BNbtgvKwtop7t0eO+iT3UTbhYSDfVISMt+W+zJa+xYF5lrGUAThAVCa7eInPQ=="
+  },
+  {
     "version": "3.159.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1254,29 +1278,5 @@
       "behoben": []
     },
     "signature": "09OZXlHtnD0G2pGvZ2g5OlnZSRRBCYnp+xED2erx+vO0yi2Zzh0i/6RCmxnmuPfPH33cJBTFANqGt3dyBDvr1w=="
-  },
-  {
-    "version": "3.125.1",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion.exe",
-    "size": 106642083,
-    "sha256": "9eb93e3c02b8c920084aa6eee838c312b6e5bd8358d1aa24e90948876ed4ab46",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.125.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.125.1/PCGameLauncherCompanion-3.125.1-win-x64.zip",
-      "size": 100903250,
-      "sha256": "664d7442e2a50fd07c3737221e81c24832d74687c489556fba7cfd4282749016"
-    },
-    "notes": "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Anmelden ohne PC: Kennt die Cloud ein Konto noch nicht (zum Beispiel weil es bisher nur auf dem PC liegt), bietet der Dialog jetzt direkt „Konto jetzt hier anlegen“ an. Das geht sofort und überall ohne PC – statt nur eine Fehlermeldung zu zeigen."
-      ],
-      "behoben": []
-    },
-    "signature": "h8nL0sQ66GnLDcG3nhjqs9d75Pl5/1iKpjeqyy/lf33Q4QiyAgd6yRMzvZ1ifBcYKQHww8Sje01RyGpciL6Ucg=="
   }
 ]
