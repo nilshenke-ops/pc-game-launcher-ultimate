@@ -1,24 +1,24 @@
 {
-  "version": "3.157.0",
+  "version": "3.158.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion.exe",
-  "size": 109539564,
-  "sha256": "86bf98366620364fe4dc020c29b9dbe234c2b28e6be27354efb6976cc31ec4f7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion.exe",
+  "size": 109539843,
+  "sha256": "6dfb2105aace2151e37447fa3c3e30857a2ac28a85c716a77f78de3c40520abc",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.157.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion-3.157.0-win-x64.zip",
-    "size": 103801231,
-    "sha256": "0a51fa5495570bfaca4730af80996cbcf9ae9b4c73df0dafc16fddc2b37d7e25"
+    "fileName": "PCGameLauncherCompanion-3.158.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion-3.158.0-win-x64.zip",
+    "size": 103801775,
+    "sha256": "122ced68e3702843087d982352058391b02af9f15a0f0fa001c8ea975e9183f1"
   },
-  "notes": "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint.",
+  "notes": "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint."
+    "neu": [
+      "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "/w70BoKVh56F9RWM4I88FCgA3K2ODVGDpObBMYFpmGsYGLLj0MA8Ywdjl2vyXoqNfC8ieFENWZbWOEIN3BtQ5g=="
+  "signature": "vBdO0gQgqF0YoIw6D0v3BJx5pr2L0iIMn/t3dvJNzzA+5h05w2/KjVYXfYKAX99r1DtLpzPauivnSPd41uvixg=="
 }

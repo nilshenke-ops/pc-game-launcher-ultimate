@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.158.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion.exe",
+    "size": 109539843,
+    "sha256": "6dfb2105aace2151e37447fa3c3e30857a2ac28a85c716a77f78de3c40520abc",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.158.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion-3.158.0-win-x64.zip",
+      "size": 103801775,
+      "sha256": "122ced68e3702843087d982352058391b02af9f15a0f0fa001c8ea975e9183f1"
+    },
+    "notes": "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt.",
+    "changes": {
+      "neu": [
+        "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "vBdO0gQgqF0YoIw6D0v3BJx5pr2L0iIMn/t3dvJNzzA+5h05w2/KjVYXfYKAX99r1DtLpzPauivnSPd41uvixg=="
+  },
+  {
     "version": "3.157.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1260,31 +1284,5 @@
       "behoben": []
     },
     "signature": "FoRCxBSh7AHNAhZBdve5BdWipPfNY5oq109a4npSjmBsqnKjXpP/TYZLUiK8it5SK5fIaIBUCL2cJLFH1fbxAw=="
-  },
-  {
-    "version": "3.123.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion.exe",
-    "size": 106632658,
-    "sha256": "1def5d495c21ae355059b994562b6a464b221a8a702be7c2b40e6f2cd9006381",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.123.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.123.0/PCGameLauncherCompanion-3.123.0-win-x64.zip",
-      "size": 100893454,
-      "sha256": "5a502f5812a5f1e910e63696544908e33c92ffc99b8d818058c73ff6af0e1fad"
-    },
-    "notes": "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet. · Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter. · Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft.",
-    "changes": {
-      "neu": [
-        "Kostenlose realistische Stimme direkt im Browser: „Lokal realistisch (kostenlos)“ nutzt Piper, eine offene neuronale Sprachausgabe (deutsche Stimmen Thorsten – auch in hoher Qualität und emotional –, Kerstin und Ramona). Kein Konto, kein Schlüssel, keine Kosten; der Text verlässt beim Sprechen das Gerät nicht, und nach dem einmaligen Laden (63–110 MB) geht es auch ohne Internet.",
-        "Auswahl, Herunterladen mit Fortschritt, Probe hören und Löschen unter KI-Verwaltung → Sprache sprechen. „Automatisch“ nimmt die geladene Stimme, wenn kein ElevenLabs bereit ist; bei jedem Fehler spricht die Browser-Stimme weiter.",
-        "Die Stimme spricht Satz für Satz: der nächste Satz wird schon berechnet, während der erste läuft."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "75QB0kPH+Mg5kP9l7tQcgLA51AxZ/EKYeOiE+d07WwAk1WN8F7gyF4K6b6TZmSeLEn+8CUMfbrg/eYisx24P5w=="
   }
 ]
