@@ -4,13 +4,13 @@ import type { GrSkill } from "./gravityrun";
 export type WjDiff = "easy" | "normal" | "hard" | "extra";
 export const WJ_DIFFS: { id: WjDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
 export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4, arc: 13, buf: 0.14 };
-const DIFF = { easy: { speed: 36, gap: 1.55, pillars: 0.1 }, normal: { speed: 48, gap: 1.3, pillars: 0.22 }, hard: { speed: 62, gap: 1.1, pillars: 0.3 }, extra: { speed: 78, gap: 0.95, pillars: 0.4 } } as const;
+const DIFF = { easy: { speed: 44, gap: 1.2, pillars: 0.16 }, normal: { speed: 58, gap: 0.98, pillars: 0.3 }, hard: { speed: 74, gap: 0.84, pillars: 0.4 }, extra: { speed: 94, gap: 0.72, pillars: 0.5 } } as const;
 export interface WjSeg { y: number; h: number; l: number; r: number }
 export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; y: number; w: number; h: number }
 export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; skill?: GrSkill; think?: number; slip?: 0 | 1 }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
-export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(0.9, time * 0.011));
+export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(1.3, time * 0.016));
 /** Wall thickness (left, right) at screen height y. */
 export function wjWalls(s: Wj, y: number): { l: number; r: number } {
   const g = s.segs.find((q) => y >= q.y && y < q.y + q.h) ?? s.segs[s.segs.length - 1];
@@ -44,10 +44,16 @@ export function wjJump(s: Wj, i: number) {
   p.fx = surface(s, p.side, WJ.py); p.t = 0; return true;
 }
 function spawn(s: Wj) {
-  const d = DIFF[s.diff], pillar = s.rng() < d.pillars + 0.15 * Math.min(1, s.time / 80), heat = Math.min(1, s.time / 80), gap = d.gap * wjSpeed(s.diff, s.time) * (1 - 0.25 * heat);
+  const d = DIFF[s.diff], pillar = s.rng() < d.pillars + 0.15 * Math.min(1, s.time / 80), heat = Math.min(1, s.time / 80), gap = d.gap * wjSpeed(s.diff, s.time) * (1 - 0.3 * heat);
   if (pillar) { const h = 34; s.spawnY -= gap + h; s.obstacles.push({ kind: "pillar", side: 0, x: WJ.w / 2 - 3, y: s.spawnY, w: 6, h }); return; }
   const h = 15; s.spawnY -= gap + h; const side = s.rng() < 0.5 ? 0 : 1, w = wjWalls(s, s.spawnY);
-  s.obstacles.push({ kind: "crate", side, x: side === 0 ? w.l : WJ.w - w.r - 15, y: s.spawnY, w: 15, h });
+  const crate = (sd: 0 | 1, y: number) => { const q = wjWalls(s, y); s.obstacles.push({ kind: "crate", side: sd, x: sd === 0 ? q.l : WJ.w - q.r - 15, y, w: 15, h }); };
+  crate(side, s.spawnY);
+  const r = s.rng();
+  // 3.166: more hazards – a stack of two crates, or a zig-zag of crates on alternating walls
+  if (r < 0.42 + 0.2 * heat) { crate(side, s.spawnY - h - 1); s.spawnY -= h + 1; }
+  else if (r < 0.62 + 0.2 * heat) { const sp = 26 + 0.9 * wjSpeed(s.diff, s.time) * WJ.flight; crate(side === 0 ? 1 : 0, s.spawnY - sp); s.spawnY -= sp; if (r < 0.7) { crate(side, s.spawnY - sp); s.spawnY -= sp; } }
+  void w;
 }
 const hits = (s: Wj, p: WjPlayer, o: WjObstacle) => {
   const x = wjX(s, p);

@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.166.0 – 2026-12-18
+
+### Verbessert
+- Gravity Run: Schwerkraft lässt sich nur noch am Boden bzw. an der Decke wechseln, nicht mehr mitten in der Luft.
+- Wandsprung: deutlich schwerer – schneller, dichtere Kisten, doppelte Kisten und Zickzack-Folgen.
+
 ## 3.165.0 – 2026-12-18
 
 ### Verbessert
