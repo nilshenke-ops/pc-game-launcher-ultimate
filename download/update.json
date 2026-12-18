@@ -1,26 +1,25 @@
 {
-  "version": "3.164.0",
+  "version": "3.165.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion.exe",
-  "size": 109561495,
-  "sha256": "098f4e2e76411b58e8885d59c0f15168c67415fb97789ec13447fcf5b1117ac3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion.exe",
+  "size": 109561667,
+  "sha256": "238d8f757158a946986cdf9253be102544b78646a5c838c4c90ebb52e7ae64dd",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.164.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion-3.164.0-win-x64.zip",
-    "size": 103823487,
-    "sha256": "1be0570b75d397ef232c710688153ebc585d251e713e11a1efb14341c1a1590b"
+    "fileName": "PCGameLauncherCompanion-3.165.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion-3.165.0-win-x64.zip",
+    "size": 103823479,
+    "sha256": "e3242c7fae92308e12c57925b726f2a462ec2f762091131f555e6ab134f2a48d"
   },
-  "notes": "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“). · Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus.",
+  "notes": "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf. · Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo).",
   "changes": {
-    "neu": [
-      "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“)."
-    ],
+    "neu": [],
     "verbessert": [
-      "Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus."
+      "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf.",
+      "Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo)."
     ],
     "behoben": []
   },
-  "signature": "no9g3oqdcIU1FY1/KBbpG7UP/PcuBcISrbucvG3n85jWjCr8XN/J8aTbDLggOgSvPBaTf03wPiQTKjsZwkyXeg=="
+  "signature": "x8mNfOmwICn3Aatfyu36obNavrwbe9GFGusb8WbD1oacPOAhblagYMcbHLKRf2Z/vKEoR4gHSw7g05C6LR3Vbg=="
 }

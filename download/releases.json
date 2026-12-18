@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.165.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion.exe",
+    "size": 109561667,
+    "sha256": "238d8f757158a946986cdf9253be102544b78646a5c838c4c90ebb52e7ae64dd",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.165.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion-3.165.0-win-x64.zip",
+      "size": 103823479,
+      "sha256": "e3242c7fae92308e12c57925b726f2a462ec2f762091131f555e6ab134f2a48d"
+    },
+    "notes": "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf. · Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf.",
+        "Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo)."
+      ],
+      "behoben": []
+    },
+    "signature": "x8mNfOmwICn3Aatfyu36obNavrwbe9GFGusb8WbD1oacPOAhblagYMcbHLKRf2Z/vKEoR4gHSw7g05C6LR3Vbg=="
+  },
+  {
     "version": "3.164.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1245,30 +1270,5 @@
       "behoben": []
     },
     "signature": "h8wY/oxqmwCjRNif3Rz8UfKH8A8pTwtPsGqwM1eqzXqsMsAI7a5tgDJV1w6m9uzANuU/NVyRPcREV3DM+UaYdw=="
-  },
-  {
-    "version": "3.131.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion.exe",
-    "size": 106665564,
-    "sha256": "cf0312f8ec2ca30866e9b8ad57776906211d77e1a91b26e64725b99393defec3",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.131.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.131.0/PCGameLauncherCompanion-3.131.0-win-x64.zip",
-      "size": 100926076,
-      "sha256": "cb6b118e2c9820a53c09ed2fb02bb53778b7257ef5c04dc79666f44d9c93684c"
-    },
-    "notes": "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist. · JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist.",
-    "changes": {
-      "neu": [
-        "Soundboard ohne PC im gewohnten Kachel-Design: Die Sounds auf diesem Gerät erscheinen als bunte Pads (Tippen = abspielen), egal ob der PC verbunden ist.",
-        "JARVIS baut Soundboards jetzt auch ohne Cloud-Konto zu Fortnite, Among Us, Roblox, GTA, Counter-Strike, Valorant und League of Legends (fertige Boards in der Galerie). Für andere Themen sucht er weiter bei MyInstants, wenn du angemeldet bist."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "xylwOVFXi7nwHrT/4lG5DiDggWGJF7KhPcrh1aZoX+x4geD7EczD5BTQrZ/5vvfG/u/+rNJje1SyhZuk9rKNsw=="
   }
 ]
