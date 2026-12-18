@@ -355,3 +355,17 @@
 .bp-mbtn:active { transform: translateY(4px); }
 .bp-inf { font-size: 1.8rem; line-height: 1; }
 .bp-online { width: min(100%, 360px); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: rgba(6, 22, 45, .4); }
+
+/* 3.160: noch näher am Original – dickere Kante, Punkte-Leuchten, Zahnrad-Menü, Steine im Fach in 60 % Feldgröße */
+.bp { --bpc: calc((min(100vw, 520px) - 24px) / 8 * .6); gap: 6px; }
+.bp-top { width: min(100%, 520px); }
+.bp-gear { background: none; border: 0; color: rgba(255, 255, 255, .85); cursor: pointer; padding: 4px; display: grid; place-items: center; transition: transform .3s; }
+.bp-gear:active { transform: rotate(60deg); }
+.bp-score { position: relative; z-index: 0; margin: 2px 0 8px; }
+.bp-score::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 190%; transform: translate(-50%, -50%); z-index: -1; background: radial-gradient(closest-side, rgba(255, 214, 90, .55), rgba(255, 214, 90, 0)); }
+.bp-cell.on { box-shadow: inset 6px 6px 0 rgba(255, 255, 255, .34), inset -6px -6px 0 rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(0, 0, 0, .2); border-radius: 3px; }
+.bp-mini i { box-shadow: inset 4px 4px 0 rgba(255, 255, 255, .34), inset -4px -4px 0 rgba(0, 0, 0, .3); }
+.bp-tray { align-items: center; margin-top: 18px; }
+.bp-slot { flex: 1; }
+.bp-again.alt { margin-top: 10px; background: linear-gradient(180deg, #6bb4ee, #3a8ad8); box-shadow: 0 5px 0 #24639f, 0 10px 18px rgba(0, 0, 0, .3); }
+.bp-card .bp-again { width: 100%; justify-content: center; }

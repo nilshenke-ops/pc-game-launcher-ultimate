@@ -1,7 +1,7 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Crown, Globe2, RotateCcw } from "lucide-react";
+import { Crown, Settings, Globe2, RotateCcw } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
@@ -27,7 +27,7 @@ export default function BlockPuzzle() {
   const [score, setScore] = useState(0), [combo, setCombo] = useState(0);
   const [sel, setSel] = useState<number | null>(null), [hover, setHover] = useState<[number, number] | null>(null), [hint, setHint] = useState<{ i: number; r: number; c: number } | null>(null);
   const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number } | null>(null);
-  const drRef = useRef<Drag | null>(null);
+  const drRef = useRef<Drag | null>(null), [menu, setMenu] = useState(false);
   // Online duel: both players get exactly the same pieces (shared seed) and race for points on their own board.
   const [opp, setOpp] = useState<"solo" | "online">("solo");
   const [seed, setSeed] = useState<number | null>(null), [theirs, setTheirs] = useState<{ score: number; over: boolean; g: string } | null>(null);
@@ -121,6 +121,7 @@ export default function BlockPuzzle() {
     <div className="stack bp">
       <div className="bp-top">
         <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>
+        <button type="button" className="bp-gear" onClick={() => setMenu(true)} aria-label={t("Menü")}><Settings size={26} /></button>
       </div>
       <div className="bp-score" key={score}>{score}</div>
       {seed !== null && online && <div className="bp-duel">
@@ -147,7 +148,7 @@ export default function BlockPuzzle() {
       <div className="bp-tray">
         {pieces.map((p, i) => (
           <button key={i} type="button" disabled={!p || over} className={`bp-slot ${sel === i ? "sel" : ""} ${dr?.i === i ? "lifted" : ""}`} onPointerDown={(e) => { if (!p) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* none */ } startDrag(i, e); }} onClick={(e) => { if (e.detail === 0) setSel(i); }} aria-label={t("Block {n}", { n: i + 1 })}>
-            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `${p.w * 34}px` }}>
+            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `calc(${p.w} * var(--bpc))` }}>
               {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color] } : { visibility: "hidden" }} />)}
             </div>}
           </button>
@@ -156,6 +157,12 @@ export default function BlockPuzzle() {
       {dr && pieces[dr.i] && (() => { const p = pieces[dr.i]!; return <div className="bp-float" style={{ left: dr.x - (p.w * dr.pitch) / 2, top: dr.y - (p.h * dr.pitch) / 2 - LIFT * dr.pitch, gridTemplateColumns: `repeat(${p.w}, ${dr.cs}px)`, gridAutoRows: `${dr.cs}px`, gap: dr.pitch - dr.cs }}>
         {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} className={p.cells.some(([y, x]) => y * p.w + x === k) ? "bp-cell on" : ""} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color], ["--c" as string]: COL[p.color] } : { visibility: "hidden" }} />)}
       </div>; })()}
+      {menu && <div className="bp-end" style={{ position: "fixed" }} onClick={() => setMenu(false)}><div className="bp-card" onClick={(e) => e.stopPropagation()}>
+        <div className="bp-card-t">{t("Pause")}</div>
+        <button type="button" className="bp-again" onClick={() => setMenu(false)}>{t("Weiter")}</button>
+        <button type="button" className="bp-again alt" onClick={() => { setMenu(false); start(); }}><RotateCcw size={18} /> {t("Neustart")}</button>
+        <button type="button" className="bp-again alt" onClick={() => { setMenu(false); leave(); setStarted(false); }}>{t("Beenden")}</button>
+      </div></div>}
       {pop && <div key={pop.k} className="bp-pop">+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
     </div>
     </Imm>
