@@ -703,7 +703,7 @@ export const en: Record<string, string> = {
   "geklappt": "worked",
   "kein Netz": "no network",
   "über die Relay-Verbindung (verschlüsselt)": "via the relay connection (encrypted)",
-  "Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – ich warte {s} s …": "The free service allows only about one answer every 45 seconds – waiting {s} s …",
+  "Die kostenlosen KI-Dienste sind gerade ausgelastet – ich warte {s} s und frage dann automatisch noch einmal …": "The free AI services are busy right now – waiting {s} s, then I will ask again automatically …",
   "Diese Seite kommt von deinem PC und ist noch v{v} – neu ist v{n}": "This page comes from your PC and is still v{v} – the newest is v{n}",
   "Zu den Updates": "To the updates",
   "Eine Seite, die dein PC ausliefert, wird nur neuer, wenn der Begleiter am PC aktualisiert wird – „Neu laden“ ändert daran nichts. Dort unter „Updates“ auf „Jetzt aktualisieren“ tippen (das Herunterladen geht auch von hier). Danach siehst du hier die neueste Oberfläche.": "A page that your PC serves only gets newer when the companion is updated at the PC – “Reload” changes nothing. Tap “Update now” there under “Updates” (downloading also works from here). Then you will see the newest interface here.",

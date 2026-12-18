@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.156.2 – 2026-12-18
+
+### Verbessert
+- JARVIS: Wartet er auf einen ausgelasteten kostenlosen KI-Dienst, steht im Chat jetzt eine Meldung mit laufendem Countdown („… ich warte 17 s und frage dann automatisch noch einmal“).
+
 ## 3.156.1 – 2026-12-17
 
 ### Behoben

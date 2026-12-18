@@ -561,9 +561,11 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
   if (!o.strict && freeAiConsent() === "yes") {
     const until = Date.now() + (o.patience ?? 70_000);
     while (Date.now() < until) {
-      const wait = 22_000;
-      o.onWait?.(Math.ceil(wait / 1000));
-      await new Promise<void>((res, rej) => { const t = setTimeout(res, wait); o.signal?.addEventListener("abort", () => { clearTimeout(t); rej(new FreeAiError("Abgebrochen.")); }, { once: true }); });
+      // countdown: the message shows the seconds left, ticking every second
+      for (let left = 22; left > 0; left--) {
+        o.onWait?.(left);
+        await new Promise<void>((res, rej) => { const t = setTimeout(res, 1000); o.signal?.addEventListener("abort", () => { clearTimeout(t); rej(new FreeAiError("Abgebrochen.")); }, { once: true }); });
+      }
       resetBackupPause();
       try { const r = await askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` }); }
       catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; }

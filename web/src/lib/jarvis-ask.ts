@@ -170,7 +170,7 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       const [{ answerOffline }, lib] = await Promise.all([import("../lib/assistant-offline"), client.call<{ items: LibraryItem[] }>("library.list").catch(() => ({ items: [] as LibraryItem[] }))]);
       let r = answerOffline(question, { library: lib.items ?? [], paired: !!client.credentials });
       // Not a question about the app: a general question goes to the free AI (only with this device's yes – asked once).
-      if (r.unsure) { const { freeAiAnswer } = await import("../lib/free-ai-chat"); r = await freeAiAnswer(question, env.turns.map((x) => ({ role: x.role, text: x.role === "user" ? x.text ?? "" : x.reply?.text ?? "" })).filter((x) => x.text), r, (s) => hooks.setLive?.(t("Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – ich warte {s} s …", { s })), (txt) => hooks.setLive?.(txt)); }
+      if (r.unsure) { const { freeAiAnswer } = await import("../lib/free-ai-chat"); r = await freeAiAnswer(question, env.turns.map((x) => ({ role: x.role, text: x.role === "user" ? x.text ?? "" : x.reply?.text ?? "" })).filter((x) => x.text), r, (s) => hooks.setLive?.(t("Die kostenlosen KI-Dienste sind gerade ausgelastet – ich warte {s} s und frage dann automatisch noch einmal …", { s })), (txt) => hooks.setLive?.(txt)); }
       add(r);
       return;
     }
