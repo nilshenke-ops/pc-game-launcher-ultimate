@@ -1,24 +1,26 @@
 {
-  "version": "3.168.0",
+  "version": "3.169.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.168.0/PCGameLauncherCompanion.exe",
-  "size": 109561377,
-  "sha256": "967e6ce98d10d6458eafc882c5e7c00cb05e7614c8c9da0abd44d2ad422569a7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion.exe",
+  "size": 109562252,
+  "sha256": "c4268244d02696d46a63bf0e81edcee60b04963e49bdd29e69c6ca0d9ea4e35f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.168.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.168.0/PCGameLauncherCompanion-3.168.0-win-x64.zip",
-    "size": 103823382,
-    "sha256": "1bd49ef675769a9c161e850760f418eabb2187ebca723ae4b4917839a33c3acb"
+    "fileName": "PCGameLauncherCompanion-3.169.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion-3.169.0-win-x64.zip",
+    "size": 103824068,
+    "sha256": "c91579cafe2f8344b7e096f01463706ea4d60c12ee0da994036bc6baeb8ed815"
   },
-  "notes": "Gravity Run: schwerer – schneller, engere Abstände und früher Sägen, Kugeln und Hindernisketten.",
+  "notes": "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende. · Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende."
+    ],
     "verbessert": [
-      "Gravity Run: schwerer – schneller, engere Abstände und früher Sägen, Kugeln und Hindernisketten."
+      "Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln."
     ],
     "behoben": []
   },
-  "signature": "I87USO9LYakdG73/ODmlaWkMH28xt7GWgUOYYJzxE6Oo7dQvuWntuoWLdri0TguVEpmpr9x87G5v2wmTVOL1xQ=="
+  "signature": "B90P/ldNil6asUbUDiHYwWl8sJDEgW7MgKU3y2LeOcUt0GfXfOEHJ80zhDuIdB0PPVYa1C8JVRyi3gL2UAX80Q=="
 }

@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.169.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion.exe",
+    "size": 109562252,
+    "sha256": "c4268244d02696d46a63bf0e81edcee60b04963e49bdd29e69c6ca0d9ea4e35f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.169.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion-3.169.0-win-x64.zip",
+      "size": 103824068,
+      "sha256": "c91579cafe2f8344b7e096f01463706ea4d60c12ee0da994036bc6baeb8ed815"
+    },
+    "notes": "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende. · Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln.",
+    "changes": {
+      "neu": [
+        "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende."
+      ],
+      "verbessert": [
+        "Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln."
+      ],
+      "behoben": []
+    },
+    "signature": "B90P/ldNil6asUbUDiHYwWl8sJDEgW7MgKU3y2LeOcUt0GfXfOEHJ80zhDuIdB0PPVYa1C8JVRyi3gL2UAX80Q=="
+  },
+  {
     "version": "3.168.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1239,30 +1265,5 @@
       "behoben": []
     },
     "signature": "C8iEa35tKWrnenLTkUqfgbFR4BczcokHvWTgmfDJY9Sbr8hurirXO6enWDxxxGP/kQ6uC8aw9XK9i7J2uQzAHA=="
-  },
-  {
-    "version": "3.134.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.134.0/PCGameLauncherCompanion.exe",
-    "size": 106686948,
-    "sha256": "eab3b2cb9a281032f0e49bb816cfaea5b561eac9ca99774b83efefad998580a6",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.134.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.134.0/PCGameLauncherCompanion-3.134.0-win-x64.zip",
-      "size": 100947860,
-      "sha256": "e7f51207ec556fde952f2bddf78ffa7d66dd7d1e1333d92cda01db0b2a2927a5"
-    },
-    "notes": "Drei neue Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes, keine Originalgrafiken): **Schrauben-Sortierer** (Muttern auf Schrauben nach Farbe sortieren, viele Level, Rückgängig, Hinweis, Schraube hinzufügen), **Wandsprung** (von Wand zu Wand springen und Kisten ausweichen, allein oder zu zweit an einem Gerät) und **Blockrätsel** (8×8-Feld mit drei Blöcken pro Runde, Allzeit-Rekord, Rückgängig, Besen und Hinweis). · Alle drei starten mit einem Startbild und einem Schwierigkeits-Regler (Leicht bis Extra schwer bzw. Schwerer-Modus); die Schwierigkeit und die Rekorde bleiben pro Stufe auf dem Gerät.",
-    "changes": {
-      "neu": [
-        "Drei neue Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes, keine Originalgrafiken): **Schrauben-Sortierer** (Muttern auf Schrauben nach Farbe sortieren, viele Level, Rückgängig, Hinweis, Schraube hinzufügen), **Wandsprung** (von Wand zu Wand springen und Kisten ausweichen, allein oder zu zweit an einem Gerät) und **Blockrätsel** (8×8-Feld mit drei Blöcken pro Runde, Allzeit-Rekord, Rückgängig, Besen und Hinweis).",
-        "Alle drei starten mit einem Startbild und einem Schwierigkeits-Regler (Leicht bis Extra schwer bzw. Schwerer-Modus); die Schwierigkeit und die Rekorde bleiben pro Stufe auf dem Gerät."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "ilwiPp0XFI5hxEYJTqrpFb4LVSRfsp6Bx8fLZ/tl5cdi//OuZzJUYJYttERocwv/sSIqtHz1XBuuxG8y6FqcKA=="
   }
 ]
