@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.158.1",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.1/PCGameLauncherCompanion.exe",
+    "size": 109566879,
+    "sha256": "65522fe4509d600f94c7638afab14754e00bb921395657c102646762521557ec",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.158.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.1/PCGameLauncherCompanion-3.158.1-win-x64.zip",
+      "size": 103828437,
+      "sha256": "dc23e536a6c594b832d2dc853227795304e9c69d2d225dfd10de1a60e4182934"
+    },
+    "notes": "Blockrätsel sieht jetzt aus wie das Original: blauer Hintergrund, dunkles Feld mit feinem Raster, flache Steine mit heller und dunkler Kante, große Punktzahl oben, Bestwert mit Krone und Blöcke ohne Kasten unter dem Feld. Neues Titelbild aus 3D-Blöcken (Blender).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockrätsel sieht jetzt aus wie das Original: blauer Hintergrund, dunkles Feld mit feinem Raster, flache Steine mit heller und dunkler Kante, große Punktzahl oben, Bestwert mit Krone und Blöcke ohne Kasten unter dem Feld. Neues Titelbild aus 3D-Blöcken (Blender)."
+      ],
+      "behoben": []
+    },
+    "signature": "chM/2lh6YYlm5NQ92FSd//vhQNFy5EQewTL1vIe+qgy/hwTI6szKGJPNmQc/rmbGuBkCl1jiT7Avf6lr1h4bWQ=="
+  },
+  {
     "version": "3.158.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1256,33 +1280,5 @@
       "behoben": []
     },
     "signature": "3hCt4GXfAtfNRYOGpp/Xyzh7uJeobS2bpD+CzbxYdzW0aJ94241AszwNXCt8aWDfV2JF//PA96jpiQZem6hRxg=="
-  },
-  {
-    "version": "3.124.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion.exe",
-    "size": 106636504,
-    "sha256": "47e0705cf5573d47915f1c62453195605b85710cbcd117dfd8d52f1a00954b7f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.124.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.124.0/PCGameLauncherCompanion-3.124.0-win-x64.zip",
-      "size": 100897058,
-      "sha256": "fdf69f660e5177cb569957dd0b128bf276bf3dbf6a08f51b0dfb9b75f9a7f589"
-    },
-    "notes": "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto. · **Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel. · **Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
-    "changes": {
-      "neu": [
-        "JARVIS führt jetzt **Listen**: „Setz Milch und Eier auf die Einkaufsliste“, „Was steht auf meiner Einkaufsliste?“, „Streich Milch“, „Leere die Liste“ – auch To-do-, Pack-, Wunsch-, Film- und Spieleliste. Sie bleiben auf dem Gerät und reisen mit dem Konto.",
-        "**Timer per Chat**: „Stell einen Timer auf 10 Minuten“, „Pomodoro starten“, „Timer stoppen“, „Wie lange läuft der Timer noch?“ – nutzt die Timer der JARVIS-Insel.",
-        "**Zufall und Entscheidungen**: Würfeln (auch „w20 3 mal“), Münze werfen, Zufallszahl zwischen zwei Werten, „Entscheide Pizza oder Pasta“.",
-        "**Sonnenauf- und -untergang**: „Wann geht die Sonne unter in Hamburg?“ (ohne Ort nimmt JARVIS deinen Wohnort).",
-        "**Tagesbriefing**: „Guten Morgen“ oder „Tagesbriefing“ zeigt Datum, Wetter am Wohnort, aktive Erinnerungen, offene Listen und die Schlagzeilen in einer Antwort."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "FoRCxBSh7AHNAhZBdve5BdWipPfNY5oq109a4npSjmBsqnKjXpP/TYZLUiK8it5SK5fIaIBUCL2cJLFH1fbxAw=="
   }
 ]
