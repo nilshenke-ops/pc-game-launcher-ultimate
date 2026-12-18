@@ -1,24 +1,24 @@
 {
-  "version": "3.167.0",
+  "version": "3.168.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion.exe",
-  "size": 109561334,
-  "sha256": "fdd8d06affc092b2634e88e82f2f3287b2da359287be0d2ddc44a07195cdd234",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.168.0/PCGameLauncherCompanion.exe",
+  "size": 109561377,
+  "sha256": "967e6ce98d10d6458eafc882c5e7c00cb05e7614c8c9da0abd44d2ad422569a7",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.167.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.167.0/PCGameLauncherCompanion-3.167.0-win-x64.zip",
-    "size": 103823141,
-    "sha256": "805c472abde4aae95650f2dbcc2808469172a838c6b9292b4270df012ed00664"
+    "fileName": "PCGameLauncherCompanion-3.168.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.168.0/PCGameLauncherCompanion-3.168.0-win-x64.zip",
+    "size": 103823382,
+    "sha256": "1bd49ef675769a9c161e850760f418eabb2187ebca723ae4b4917839a33c3acb"
   },
-  "notes": "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo).",
+  "notes": "Gravity Run: schwerer – schneller, engere Abstände und früher Sägen, Kugeln und Hindernisketten.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Gravity Run: statt Touch-Bereichen gibt es jetzt für jeden Spieler einen runden Knopf in seiner Farbe (auch Solo)."
+      "Gravity Run: schwerer – schneller, engere Abstände und früher Sägen, Kugeln und Hindernisketten."
     ],
     "behoben": []
   },
-  "signature": "HZwefllzH6Jn1JNbIPxwDsftFCjFQETNkvqVyoMvk25pcWrhuX+TMg/saXRB5004quPAsBs1+Z2UBzhcDY/sgw=="
+  "signature": "I87USO9LYakdG73/ODmlaWkMH28xt7GWgUOYYJzxE6Oo7dQvuWntuoWLdri0TguVEpmpr9x87G5v2wmTVOL1xQ=="
 }
