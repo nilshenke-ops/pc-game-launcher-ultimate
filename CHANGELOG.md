@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.161.0 – 2026-12-18
+
+### Verbessert
+- Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge.
+- Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld.
+- Neue Tests für Kombo-Punkte und überlappende Platzierungen.
+
 ## 3.160.0 – 2026-12-18
 
 ### Verbessert

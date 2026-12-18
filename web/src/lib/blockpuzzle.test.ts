@@ -30,3 +30,17 @@ describe("Blockrätsel", () => {
     expect(bpFits(g, ps[h.i], h.r, h.c)).toBe(true);
   });
 });
+
+describe("Blockrätsel: Punkte und Linien (Original-Regeln)", () => {
+  it("löscht volle Reihe und Spalte gleichzeitig und gibt Kombo-Bonus", () => {
+    const g = bpEmpty(); for (let x = 1; x < 8; x++) g[0][x] = 1; for (let y = 1; y < 8; y++) g[y][0] = 1;
+    const p: BpPiece = { cells: [[0, 0]], color: 1, w: 1, h: 1 };
+    const r = bpPlace(g, p, 0, 0, 0);
+    expect(r.lines).toBe(2); expect(r.cleared.length).toBe(15); expect(r.gain).toBeGreaterThan(1 + 8);
+    expect(bpPlace(g, p, 0, 0, 3).gain).toBeGreaterThan(r.gain);
+  });
+  it("lässt keine überlappenden Platzierungen zu", () => {
+    const g = bpEmpty(); g[2][2] = 3; const p: BpPiece = { cells: [[0, 0], [0, 1]], color: 1, w: 2, h: 1 };
+    expect(bpFits(g, p, 2, 1)).toBe(false); expect(bpFits(g, p, 2, 3)).toBe(true); expect(bpFits(g, p, 2, 7)).toBe(false);
+  });
+});
