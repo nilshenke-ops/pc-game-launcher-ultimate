@@ -5,7 +5,7 @@ export type GrDiff = "easy" | "normal" | "hard" | "extra";
 export const GR_DIFFS: { id: GrDiff; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "normal", label: "Mittel" }, { id: "hard", label: "Schwer" }, { id: "extra", label: "Extra schwer" }];
 /** w,h = visible world; rx = where the front runner sits on screen; floor/ceil = surface lines; r = runner half-size; g/kick/vmax = gravity physics. */
 export const GR = { w: 160, h: 90, rx: 52, floor: 84, ceil: 6, r: 5.5, g: 4200, kick: 120, vmax: 520, cool: 0.05, buf: 0.14, fall: 0.15 };
-const D = { easy: { speed: 52, opp: 0.5 }, normal: { speed: 64, opp: 0.45 }, hard: { speed: 78, opp: 0.42 }, extra: { speed: 94, opp: 0.4 } } as const;
+const D = { easy: { speed: 58, opp: 0.42 }, normal: { speed: 72, opp: 0.37 }, hard: { speed: 88, opp: 0.34 }, extra: { speed: 106, opp: 0.31 } } as const;
 export type GrKind = "block" | "spike" | "hole" | "saw" | "mace";
 /** side 0 = floor, 1 = ceiling. x is a world coordinate. h = height of blocks/spikes. */
 export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrKind }
@@ -15,7 +15,7 @@ export const GR_SKILLS: { id: GrSkill; label: string }[] = [{ id: "rookie", labe
 export interface GrP { skill?: GrSkill; x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
 export interface Gr { bonus: number; diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
 export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(3.4, time * 0.026));
-export const grHeat = (s: Gr) => Math.min(1, s.time / 60);
+export const grHeat = (s: Gr) => Math.min(1, s.time / 40);
 const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
 export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.random): Gr {
   return {
@@ -89,9 +89,9 @@ function spawn(s: Gr, v: number, opp: number): number {
   const add = (dx: number, w: number, h: number, kind: GrKind, sd: 0 | 1 = side) => { s.obs.push({ x: x + dx, side: sd, w, h, kind }); end = Math.max(end, x + dx + w); };
   const holeW = () => Math.round(v * 0.32) + ri(4, 14), pick = (): GrKind => { const q = rng(); return q < 0.4 ? "block" : q < 0.7 ? "spike" : "hole"; };
   // Blender hazards: circular saw and spiked ball (half sunk into the floor/ceiling) – more of them the longer a run lasts
-  const hz = (): GrKind => { if (heat > 0.12 && rng() < 0.3 + 0.25 * heat) return rng() < 0.5 ? "saw" : "mace"; return pick(); };
+  const hz = (): GrKind => { if (heat > 0.05 && rng() < 0.4 + 0.3 * heat) return rng() < 0.5 ? "saw" : "mace"; return pick(); };
   const one = (dx: number, sd: 0 | 1, kind: GrKind) => kind === "block" ? add(dx, ri(14, 24), ri(18, 38), "block", sd) : kind === "spike" ? add(dx, ri(14, 32), 12, "spike", sd) : kind === "saw" ? add(dx, 20, 10, "saw", sd) : kind === "mace" ? add(dx, 18, 9, "mace", sd) : add(dx, holeW(), 0, "hole", sd);
-  const gap = 18 + opp * v;
+  const gap = 16 + opp * v * 0.8;
   const longSpike = () => add(0, ri(34, 58), 12, "spike");
   if (r < 0.14 - 0.04 * heat) add(0, ri(14, 24), ri(18, 38), "block");
   else if (r < 0.24 - 0.05 * heat) add(0, ri(32, 52), ri(14, 26), "block"); // long platform you can run along
@@ -114,7 +114,7 @@ function spawn(s: Gr, v: number, opp: number): number {
   } else { // stagger: one obstacle, then the other side after the swap gap
     one(0, side, hz()); const e = end; one(e - x + gap, side === 0 ? 1 : 0, hz());
   }
-  return end + Math.max(opp * v + 12, 26);
+  return end + Math.max(opp * v * 0.72 + 6, 20);
 }
 export const grOver = (s: Gr) => s.players.every((p) => !p.alive);
 /** Points of a run: metres run plus the hazards left behind. */

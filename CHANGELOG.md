@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.168.0 – 2026-12-18
+
+### Verbessert
+- Gravity Run: schwerer – schneller, engere Abstände und früher Sägen, Kugeln und Hindernisketten.
+
 ## 3.167.0 – 2026-12-18
 
 ### Verbessert
