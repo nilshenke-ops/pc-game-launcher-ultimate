@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.165.0 – 2026-12-18
+
+### Verbessert
+- Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf.
+
 ## 3.164.0 – 2026-12-18
 
 ### Neu

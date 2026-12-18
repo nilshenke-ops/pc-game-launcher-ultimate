@@ -8440,6 +8440,8 @@ export const en: Record<string, string> = {
   "Unglaublich!": "Incredible!",
   "belegt": "filled",
   "Perfekt!": "Perfect!",
+  "Profi": "Pro",
+  "Ich habe {n} Punkte im Blockrätsel geschafft!": "I scored {n} points in Block Puzzle!",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",

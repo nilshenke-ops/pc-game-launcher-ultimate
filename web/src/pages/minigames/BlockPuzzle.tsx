@@ -1,7 +1,7 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Crown, Settings, Volume2, VolumeX, Globe2, RotateCcw } from "lucide-react";
+import { Crown, Share2, Star, Settings, Volume2, VolumeX, Globe2, RotateCcw } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
@@ -9,7 +9,7 @@ import { BP, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGri
 import logoUrl from "./blockpuzzle-logo.webp";
 import { Imm } from "./Imm";
 import { OnlinePanel, buzz, useStored } from "./shared";
-import { sfx, setSoundOn, soundOn } from "./fx";
+import { confetti, sfx, setSoundOn, soundOn } from "./fx";
 
 const COL = ["", "#2fb6e6", "#3d5be0", "#f0801f", "#f2c12e", "#3cb44b", "#e03a2e", "#9a55d6"];
 const LIFT = 1.6; // dragged piece floats above the finger, like in the original
@@ -65,6 +65,12 @@ export default function BlockPuzzle() {
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   });
   const shown = useCount(score);
+  const stars = score >= 1000 ? 3 : score >= 400 ? 2 : score >= 100 ? 1 : 0;
+  const rank = score >= 1000 ? t("Meister") : score >= 400 ? t("Profi") : score >= 100 ? t("Fortgeschritten") : t("Anfänger");
+  const shareScore = async () => {
+    const text = t("Ich habe {n} Punkte im Blockrätsel geschafft!", { n: score });
+    try { if (typeof navigator.share === "function") await navigator.share({ text, url: location.href.split("#")[0] }); else await navigator.clipboard.writeText(text); } catch { /* cancelled */ }
+  };
   function startSeed(sd: number | null) {
     setSeed(sd); dealN.current = 0; setTheirs(null);
     const g = bpEmpty(); setGrid(g); setPieces(sd !== null ? bpDeal(g, "normal", seeded(sd + 7919 * dealN.current++)) : bpDeal(g, diff)); setScore(0); setStats({ lines: 0, combo: 0, moves: 0 }); setCombo(0); setSel(null); setHover(null); setHint(null); setOver(false); hist.current = []; setStarted(true);
@@ -85,7 +91,7 @@ export default function BlockPuzzle() {
     if (np.every((x) => !x)) { next = deal(g); }
     setPieces(next);
     if (ns > (best[diff] ?? 0)) setBest((b) => ({ ...b, [diff]: ns }));
-    const dead = !bpAnyFit(g, next); if (dead) { setOver(true); sfx("lose"); }
+    const dead = !bpAnyFit(g, next); if (dead) { setOver(true); if (ns > (best[diff] ?? 0) && ns > 0) { sfx("win"); setTimeout(() => confetti(), 250); } else sfx("lose"); }
     share(ns, dead, g);
   }
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
@@ -164,11 +170,13 @@ export default function BlockPuzzle() {
           return <div key={k} role="gridcell" aria-label={`${y + 1}/${x + 1}: ${v ? t("belegt") : t("frei")}`} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""} ${soon.has(k) ? "soon" : ""}`} style={v ? { background: COL[v], ["--c" as string]: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color], ["--c" as string]: COL[pieces[gi]!.color] } : undefined} />;
         }))}
         {over && <div className="bp-end"><div className="bp-card">
-          <div className="bp-card-t">{t("Spielende")}</div>
+          <div className="bp-stars" aria-label={`${stars} / 3`}>{[0, 1, 2].map((i) => <Star key={i} size={38} className={i < stars ? "on" : ""} style={{ animationDelay: `${0.25 + i * 0.18}s` }} />)}</div>
+          <div className="bp-card-t">{score >= bst && score > 0 ? t("Neuer Rekord!") : t("Spielende")} · {rank}</div>
           <div className="bp-card-n">{shown}</div>
           <div className="bp-stats"><span><b>{stats.lines}</b>{t("Reihen")}</span><span><b>{stats.combo}</b>{t("Serie")}</span><span><b>{stats.moves}</b>{t("Züge")}</span></div>
-          <div className="bp-card-b"><Crown size={20} /> {Math.max(bst, score)}{score >= bst && score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div>
+          <div className="bp-card-b"><Crown size={20} /> {Math.max(bst, score)}</div>
           <button type="button" className="bp-again" onClick={start}><RotateCcw size={18} /> {t("Nochmal")}</button>
+          <button type="button" className="bp-again alt" onClick={shareScore}><Share2 size={18} /> {t("Teilen")}</button>
         </div></div>}
       </div>
       <div className="bp-tray">
