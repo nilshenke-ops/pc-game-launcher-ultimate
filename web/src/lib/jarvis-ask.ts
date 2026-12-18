@@ -138,7 +138,7 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
         ], sources: [], suggestions: [], mode: "device" });
         return;
       }
-      const r = await research(question, { pc: env.online ? { call: (m, p) => client.call(m, p) } : null, webSearch: env.webSearch, route, requestId: env.requestId, engine: env.engine, onPhase: hooks.setPhase, history: ctx.history });
+      const r = await research(question, { pc: env.online ? { call: (m, p) => client.call(m, p) } : null, webSearch: env.webSearch, route, requestId: env.requestId, engine: env.engine, onPhase: hooks.setPhase, history: ctx.history, onWait: (sec) => hooks.setLive?.(t("Die kostenlosen KI-Dienste sind gerade ausgelastet – ich warte {s} s und frage dann automatisch noch einmal …", { s: sec })), onPartial: (txt) => hooks.setLive?.(txt) });
       add(r);
       return;
     }

@@ -84,7 +84,7 @@ type Pc = { call: <T>(method: string, params?: unknown) => Promise<T> };
 const safeUrl = (u: string) => /^https:\/\//.test(u) ? u : "";
 
 /** Research one question. With the PC: server search (Claude) or free sources; without: the open wikis in the browser. */
-export async function research(question: string, opts: { pc: Pc | null; webSearch: boolean; route: Route; requestId: string; engine: string; onPhase?: (p: Phase, text?: string) => void; fetcher?: typeof fetch; /** The last turns of this chat – only for the AI on the PC, as context. */ history?: { role: "user" | "bot"; text: string }[] }): Promise<ResearchReply> {
+export async function research(question: string, opts: { pc: Pc | null; webSearch: boolean; route: Route; requestId: string; engine: string; onPhase?: (p: Phase, text?: string) => void; /** Seconds left while the free AI is busy and JARVIS waits. */ onWait?: (seconds: number) => void; onPartial?: (text: string) => void; fetcher?: typeof fetch; /** The last turns of this chat – only for the AI on the PC, as context. */ history?: { role: "user" | "bot"; text: string }[] }): Promise<ResearchReply> {
   const w = await import("./web-lookup");
   let game = opts.route.game;
   if (!game && MY_GAME.test(question)) {
@@ -110,7 +110,7 @@ export async function research(question: string, opts: { pc: Pc | null; webSearc
       opts.onPhase?.("writing");
       const { freeAiAnswer } = await import("./free-ai-chat");
       const fb: ResearchReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device", cites: [], research: { searched: false, provider: "", errors: [] } };
-      const a = await freeAiAnswer(q, (opts.history ?? []).map((h) => ({ role: h.role, text: h.text })), fb);
+      const a = await freeAiAnswer(q, (opts.history ?? []).map((h) => ({ role: h.role, text: h.text })), fb, opts.onWait, opts.onPartial);
       const ok = a.mode === "free";
       return { ...a, text: ok ? a.text : a.text.replace(/\n\n$/, "").trim() || "Die freie KI hat gerade nicht geantwortet – bitte noch einmal fragen.", cites: [], research: { searched: false, provider: "freie KI ohne PC", errors: [] } };
     }
@@ -130,7 +130,7 @@ export async function research(question: string, opts: { pc: Pc | null; webSearc
     opts.onPhase?.("writing");
     const { freeAiAnswer } = await import("./free-ai-chat");
     const fb: ResearchReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device", cites: [], research: { searched: false, provider: "", errors: [] } };
-    const a = await freeAiAnswer(q, (opts.history ?? []).map((h) => ({ role: h.role, text: h.text })), fb);
+    const a = await freeAiAnswer(q, (opts.history ?? []).map((h) => ({ role: h.role, text: h.text })), fb, opts.onWait, opts.onPartial);
     if (a.mode === "free") return { ...a, cites: found.all.slice(0, 5).map((x, i) => ({ n: i + 1, title: x.title, url: safeUrl(x.url), provider: x.source.split(" – ")[0], cited: false })), research: { searched: found.tried.length > 0, provider: "freie KI ohne PC (Pollinations) + offene Wikis", errors: found.errors } };
   }
   // Without the PC: only the open wikis, the best passage word for word.
