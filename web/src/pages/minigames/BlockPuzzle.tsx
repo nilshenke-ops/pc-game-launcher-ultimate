@@ -1,17 +1,18 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
-import { Brush, Globe2, Lightbulb, RotateCcw, Undo2, User } from "lucide-react";
+import { Brush, Crown, Globe2, Lightbulb, RotateCcw, Undo2, User } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { BP, BP_DIFFS, bpAnyFit, bpDeal, bpEmpty, bpFits, bpHint, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
+import heroUrl from "./blockpuzzle-hero.jpg";
 import { DiffIntro } from "./DiffIntro";
 import { Imm } from "./Imm";
-import { OnlinePanel, Result, Seg, Stat, buzz, useStored } from "./shared";
+import { OnlinePanel, Result, Seg, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 
-const COL = ["", "#38bdf8", "#f472b6", "#fbbf24", "#34d399", "#a78bfa", "#fb923c", "#f43f5e"];
+const COL = ["", "#2fb6e6", "#3d5be0", "#f0801f", "#f2c12e", "#3cb44b", "#e03a2e", "#9a55d6"];
 const LIFT = 1.6; // dragged piece floats above the finger, like in the original
 interface Drag { i: number; x: number; y: number; cs: number; pitch: number; at: [number, number] | null }
 type Msg = { a: "start"; seed: number } | { a: "state"; score: number; over: boolean; g: string };
@@ -97,7 +98,7 @@ export default function BlockPuzzle() {
   }, [dr !== null, grid, pieces]);
 
   if (!started) return (
-    <DiffIntro title="Blockrätsel" text="Setze die Blöcke auf das 8×8-Feld. Volle Reihen und Spalten verschwinden – wenn kein Block mehr passt, ist Schluss." labels={BP_DIFFS.map((d) => d.label)}
+    <DiffIntro hero={heroUrl} title="Blockrätsel" text="Setze die Blöcke auf das 8×8-Feld. Volle Reihen und Spalten verschwinden – wenn kein Block mehr passt, ist Schluss." labels={BP_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={play} extra={<><Seg label={t("Spielart")} value={opp} onChange={(o) => { setOpp(o); if (o !== "online") leave(); }} options={[{ id: "solo", label: t("Allein"), icon: <User size={16} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={16} /> }]} />{opp === "online" && <OnlinePanel path="/blockraetsel" room={room} join={join} leave={leave} />}{opp === "online" && online && <p className="di-cap">{room.peers.length < 2 ? t("Warte auf Mitspieler …") : room.seat === 0 ? t("Alle da – drück auf Spielen!") : t("Warte, bis der Raum-Ersteller startet …")}</p>}</>}
       art={<div className="bp-art">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ background: [3, 4, 5, 9, 12, 13].includes(i) ? COL[(i % 7) + 1] : undefined }} />)}</div>} />
   );
@@ -109,11 +110,10 @@ export default function BlockPuzzle() {
   const bst = best[diff] ?? 0;
 
   return (
-    <Imm onBack={() => setStarted(false)} bg="#231a3a">
+    <Imm onBack={() => setStarted(false)} bg="#3b55a8">
     <div className="stack bp">
       <div className="bp-top">
-        <Stat label={t(BP_DIFFS.find((d) => d.id === diff)!.label)} value={score} accent />
-        <Stat label={t("Allzeit")} value={Math.max(bst, score)} />
+        <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>
         <div className="bp-tools">
           <Button icon={<RotateCcw size={16} />} onClick={start} aria-label={t("Neustart")} title={t("Neustart")} />
           <Button icon={<Undo2 size={16} />} onClick={undo} disabled={!hist.current.length} aria-label={t("Rückgängig")} title={t("Rückgängig")} />
@@ -121,6 +121,7 @@ export default function BlockPuzzle() {
           <Button icon={<Lightbulb size={16} />} onClick={showHint} disabled={over} aria-label={t("Hinweis")} title={t("Hinweis")} />
         </div>
       </div>
+      <div className="bp-score" key={score}>{score}</div>
       {seed !== null && online && <div className="bp-duel">
         <div className="bp-oppgrid" style={{ gridTemplateColumns: `repeat(${BP}, 1fr)` }}>{(theirs?.g ?? "0".repeat(BP * BP)).split("").map((c, i) => <i key={i} className={c === "1" ? "on" : ""} />)}</div>
         <div><b>{room.peers.find((p) => p.seat !== room.seat)?.name ?? t("Gegner")}</b><div>{theirs?.score ?? 0} {t("Punkte")}{theirs?.over ? ` · ${t("fertig")}` : ""}</div>
@@ -140,7 +141,7 @@ export default function BlockPuzzle() {
       <div className="bp-tray">
         {pieces.map((p, i) => (
           <button key={i} type="button" disabled={!p || over} className={`bp-slot ${sel === i ? "sel" : ""} ${dr?.i === i ? "lifted" : ""}`} onPointerDown={(e) => { if (!p) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* none */ } startDrag(i, e); }} onClick={(e) => { if (e.detail === 0) setSel(i); }} aria-label={t("Block {n}", { n: i + 1 })}>
-            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `${p.w * 26}px` }}>
+            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `${p.w * 34}px` }}>
               {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color] } : { visibility: "hidden" }} />)}
             </div>}
           </button>

@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.158.1 – 2026-12-18
+
+### Verbessert
+- Blockrätsel sieht jetzt aus wie das Original: blauer Hintergrund, dunkles Feld mit feinem Raster, flache Steine mit heller und dunkler Kante, große Punktzahl oben, Bestwert mit Krone und Blöcke ohne Kasten unter dem Feld. Neues Titelbild aus 3D-Blöcken (Blender).
+
 ## 3.158.0 – 2026-12-18
 
 ### Neu
