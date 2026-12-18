@@ -387,3 +387,5 @@
 .tt-layout .mg-stat b, .tt-layout .tt-box small { color: #fff; }
 .tt-layout .mg-stat.accent b { color: #ffd45a; }
 .tt-layout .cv-box { border-radius: 8px; box-shadow: 0 0 0 4px #1d4f86, 0 12px 28px rgba(0, 0, 0, .45); }
+
+.bp-logo { width: min(86%, 400px); border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .35)); margin-bottom: 14px; }
