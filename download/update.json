@@ -1,24 +1,24 @@
 {
-  "version": "3.163.0",
+  "version": "3.163.1",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion.exe",
-  "size": 109567756,
-  "sha256": "6db5b306ea436e3bf42287844b120d97079af6236c602f9cc556d859156c1b0d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion.exe",
+  "size": 109560978,
+  "sha256": "07067e5ee68aa4d961a9530003af271a8c0d9e2d85ac981672a15b7ae56527ef",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.163.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion-3.163.0-win-x64.zip",
-    "size": 103829097,
-    "sha256": "dfcbae9090fa26106d027ec3f4805ecf3aa93163d8bc518999e4280a76bac47a"
+    "fileName": "PCGameLauncherCompanion-3.163.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion-3.163.1-win-x64.zip",
+    "size": 103822954,
+    "sha256": "a0130718f52b43009a4725cbf95ae07c8d11b216a6043e928389dad4c627f745"
   },
-  "notes": "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen.",
+  "notes": "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen."
+      "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten."
     ],
     "behoben": []
   },
-  "signature": "WvzFDxtt9+V485qa3spQXWoP20KjSY97eh80RBjxm+QbWRmee1UDnhgBGO5yqM7Ye7VPM8x2i/u1pC/s3CWQQw=="
+  "signature": "2F49zxRUoGYldlRv6VbIHwLK+k89/cPgqeLHUHcpQ4Bj/OeIX/d0NMfeLEWWo9Zr8tB9wei5/kXKpgDxTUbAxA=="
 }
