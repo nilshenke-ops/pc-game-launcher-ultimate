@@ -3492,7 +3492,7 @@ export const en: Record<string, string> = {
   "Muster": "Pattern",
   "Name auf dem Cover": "Name on the cover",
   "Neues Icon gewählt – wird mit „Speichern“ übernommen.": "New icon chosen – applied with \"Save\".",
-  "Punkte": "Dots",
+  "Punkte": "Points",
   "Quadrat": "Square",
   "Rand": "Border",
   "Randbreite: {v}": "Border width: {v}",
