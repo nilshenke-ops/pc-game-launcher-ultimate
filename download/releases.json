@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.161.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion.exe",
+    "size": 109568181,
+    "sha256": "8e7a24c88fac70a2848a618c9e6751edf54834c3aadc65f07a6804613aa2e75e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.161.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion-3.161.0-win-x64.zip",
+      "size": 103829641,
+      "sha256": "d472876658e465b94ce9e14011e837913883f9ded6a3e36580d6852d1c2d4119"
+    },
+    "notes": "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge. · Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld. · Neue Tests für Kombo-Punkte und überlappende Platzierungen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge.",
+        "Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld.",
+        "Neue Tests für Kombo-Punkte und überlappende Platzierungen."
+      ],
+      "behoben": []
+    },
+    "signature": "AxN9IMecrLdtTh6NZIB2atqR8WE3/lKKUQNz1sJaoGCl8BQvRiByImU3fBTZ8qUB2dlJ4cGBFjx5+5HBIlxzSg=="
+  },
+  {
     "version": "3.160.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1250,32 +1276,5 @@
       ]
     },
     "signature": "fE0UvCYiwYKmVa6GkY9juJG+b/N9Hsxn38U94nuJlHCgDrc0oXQiNKyc/7NxTPcoEQHZMhhbKwnv9vfXSNNzxw=="
-  },
-  {
-    "version": "3.127.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion.exe",
-    "size": 106652678,
-    "sha256": "640bac0aa1589c684cc14b6b9f623b2f75331393c66e9dee6d3735c9addca117",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.127.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.127.0/PCGameLauncherCompanion-3.127.0-win-x64.zip",
-      "size": 100913503,
-      "sha256": "7d793b9cfae52098bcb5eb3403a2d4eece2cd9bb31a562297cdeb430b4a2a4ea"
-    },
-    "notes": "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto). · **Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert. · **Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
-    "changes": {
-      "neu": [
-        "**Übersetzer im Chat:** „Übersetze Guten Morgen auf Spanisch“, „Wie sagt man Danke auf Englisch?“ (20 Sprachen, auch zurück ins Deutsche). Gesendet wird nur der Text, den du übersetzen lässt (MyMemory, kostenlos, ohne Konto).",
-        "**Passwort-Generator:** „Erstelle ein Passwort mit 20 Zeichen“ (auch „ohne Sonderzeichen“). Es wird auf dem Gerät zufällig erzeugt, nichts wird gesendet oder gespeichert.",
-        "**Datum rechnen:** „Welcher Wochentag ist der 24.12.2027?“, „Was ist in 100 Tagen?“, „Wie viele Tage sind es bis 1. März?“.",
-        "**Witze und Fun Facts:** „Erzähl mir einen Witz“, „Fun Fact“ – jeder Eintrag kommt einmal, bevor er sich wiederholt."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "CZMXhAp5mwkYUtoeOZrFdFiH7nO8+fuMqts/MZeWmr1IZuxRDEUH55d9kXyBtE1EPxLMwqQn2IDV1BM6S6NwtA=="
   }
 ]

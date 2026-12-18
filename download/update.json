@@ -1,24 +1,26 @@
 {
-  "version": "3.160.0",
+  "version": "3.161.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.160.0/PCGameLauncherCompanion.exe",
-  "size": 109567485,
-  "sha256": "61a6cb8e709821b410d0113fed730902575d0644e422b0e8d5d1a2fa418476a4",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion.exe",
+  "size": 109568181,
+  "sha256": "8e7a24c88fac70a2848a618c9e6751edf54834c3aadc65f07a6804613aa2e75e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.160.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.160.0/PCGameLauncherCompanion-3.160.0-win-x64.zip",
-    "size": 103828916,
-    "sha256": "46882c31c6b65738cc7e7e7c13628590f8ab3123994815ad41fbe5e343836e1b"
+    "fileName": "PCGameLauncherCompanion-3.161.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion-3.161.0-win-x64.zip",
+    "size": 103829641,
+    "sha256": "d472876658e465b94ce9e14011e837913883f9ded6a3e36580d6852d1c2d4119"
   },
-  "notes": "Blockrätsel noch näher am Original: dickere Steinkanten, leuchtende Punktzahl, Zahnrad oben rechts mit Menü (Weiter, Neustart, Beenden), Blöcke im Fach in 60 % der Feldgröße.",
+  "notes": "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge. · Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld. · Neue Tests für Kombo-Punkte und überlappende Platzierungen.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Blockrätsel noch näher am Original: dickere Steinkanten, leuchtende Punktzahl, Zahnrad oben rechts mit Menü (Weiter, Neustart, Beenden), Blöcke im Fach in 60 % der Feldgröße."
+      "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge.",
+      "Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld.",
+      "Neue Tests für Kombo-Punkte und überlappende Platzierungen."
     ],
     "behoben": []
   },
-  "signature": "xCw0UvlgKql+3JvqvXQW5VS8a43mK8XxJnIpEbclm2346Z3el2Bz4VQ4PjxRM6O29mQ9kjAtVlgnDnV+E7zhXw=="
+  "signature": "AxN9IMecrLdtTh6NZIB2atqR8WE3/lKKUQNz1sJaoGCl8BQvRiByImU3fBTZ8qUB2dlJ4cGBFjx5+5HBIlxzSg=="
 }
