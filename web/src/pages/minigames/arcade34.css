@@ -389,3 +389,12 @@
 .tt-layout .cv-box { border-radius: 8px; box-shadow: 0 0 0 4px #1d4f86, 0 12px 28px rgba(0, 0, 0, .45); }
 
 .bp-logo { width: min(86%, 400px); border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .35)); margin-bottom: 14px; }
+
+/* 3.164: Funken beim Löschen, Einblend-Animation im Fach */
+.bp-board .bp-cell { position: relative; }
+.bp-cell.flash::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: #fff; pointer-events: none; animation: bp-spark .55s ease-out forwards;
+  box-shadow: -26px -22px 0 -1px #ffe27a, 24px -26px 0 -1px #9be7ff, -28px 20px 0 -1px #ff9bd0, 26px 24px 0 -1px #b5ff9b, 0 -34px 0 -2px #fff, 0 34px 0 -2px #ffe27a; }
+@keyframes bp-spark { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+.bp-mini { animation: bp-in .38s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes bp-in { from { transform: translateY(26px) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bp-cell.flash::after, .bp-mini, .bp-pop, .bp-score { animation: none; } }
