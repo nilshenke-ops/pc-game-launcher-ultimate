@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.158.0 – 2026-12-18
+
+### Neu
+- Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt.
+
 ## 3.157.0 – 2026-12-18
 
 ### Verbessert
