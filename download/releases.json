@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.162.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.162.0/PCGameLauncherCompanion.exe",
+    "size": 109568609,
+    "sha256": "c3da6416c0772029ab70a8c1e7279310da16929417b316623dca6f81a2659ab8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.162.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.162.0/PCGameLauncherCompanion-3.162.0-win-x64.zip",
+      "size": 103830005,
+      "sha256": "b0b941c0fb9d9386021a0c4887591b961dedd0feb26bc9ab0b5c6d1b69dee835"
+    },
+    "notes": "Blockfall: Start-, Pause- und Game-Over-Menü im Stil des Blockrätsels (Karten mit Bestwert, Punkten, Reihen und Stufe). Auf Touch-Geräten sind die Tasten unter dem Feld weg, gesteuert wird per Wischen und Tippen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Blockfall: Start-, Pause- und Game-Over-Menü im Stil des Blockrätsels (Karten mit Bestwert, Punkten, Reihen und Stufe). Auf Touch-Geräten sind die Tasten unter dem Feld weg, gesteuert wird per Wischen und Tippen."
+      ],
+      "behoben": [
+        "Englisch: „Punkte“ hieß in allen Spielen „Dots“, jetzt „Points“."
+      ]
+    },
+    "signature": "LAIfcgjtokY7qQAzkg5iFiJaS0lx1aINm+PwE/m7JsIlOeCgso1jE1OiyIV14THxzCgleIj8eU3xC0Jt7v59sg=="
+  },
+  {
     "version": "3.161.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1248,33 +1274,5 @@
       "behoben": []
     },
     "signature": "+P4u3POIlc2m4wsHZz4UCtceAfipKYndTOzrxVO9dbPCQU8ugj7ZUr5TX5Rpt6Ymy8v2vzWjsd1HfXfXWJ1G4w=="
-  },
-  {
-    "version": "3.128.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion.exe",
-    "size": 106655687,
-    "sha256": "90692dc18ea5b5e41ddbda5b7cbd3779ee7bab9328a6a5357e639eab8ff3c975",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.128.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.128.0/PCGameLauncherCompanion-3.128.0-win-x64.zip",
-      "size": 100916413,
-      "sha256": "9823889082e0c963cdf73f0056418e119524d8a42901b20c247ef06263a27b4d"
-    },
-    "notes": "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen. · **Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin.",
-    "changes": {
-      "neu": [
-        "**JARVIS erstellt Soundboards und sucht Sounds:** „Mach mir ein Soundboard zu Minecraft“, „Erstelle ein Soundboard für Horror-Spiele“, „Such mir einen guten Sound für einen Fail“. Zu Schach, Minecraft, Freunden und Beliebtem kommen die Sounds sofort aus den fertigen Boards; alles andere sucht JARVIS bei MyInstants (mit Cloud-Konto, ohne PC). Im Chat gibt es ▶ zum Probehören, „Alle ins Soundboard“ und ＋ zum Hinzufügen."
-      ],
-      "verbessert": [
-        "**Soundboard ohne PC nutzbar:** Hinzugefügte Sounds (auch Links aus der Galerie) lassen sich sofort auf dem Gerät abspielen, statt nur „auf den PC zu warten“. Sobald der PC verbunden ist, wandern sie automatisch dorthin."
-      ],
-      "behoben": [
-        "Normale Befehle wie „Stell einen Timer auf 10 Minuten“ oder „Mach mir ein Soundboard …“ wurden ohne PC fälschlich als vorgemerkter PC-Auftrag gespeichert. Vorgemerkt werden jetzt nur noch echte PC-Befehle wie „Starte …“ oder „Öffne …“."
-      ]
-    },
-    "signature": "fE0UvCYiwYKmVa6GkY9juJG+b/N9Hsxn38U94nuJlHCgDrc0oXQiNKyc/7NxTPcoEQHZMhhbKwnv9vfXSNNzxw=="
   }
 ]
