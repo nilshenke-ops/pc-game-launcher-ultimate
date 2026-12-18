@@ -5,6 +5,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { FF, ffFlap, ffGapSize, ffNew, ffStep, type Ff } from "../../lib/minigames7";
 import { Shell } from "./Shell";
+import { ScoreDuel } from "./ScoreDuel";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
@@ -81,6 +82,7 @@ export default function Flutter() {
   });
   return (
     <Shell>
+      <ScoreDuel game="flutter" path="/flatterflug" score={score} over={phase === "over"} />
       <div className="mg-side row"><Stat label={t("Punkte")} value={score} accent /><Stat label={t("Rekord")} value={Math.max(best, score)} /></div>
       <div className="cv-wrap" ref={wrap}>
         <div className="cv-box" style={{ width: cw, height: ch }}>

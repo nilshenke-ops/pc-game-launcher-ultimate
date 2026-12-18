@@ -6,6 +6,7 @@ import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { ttFits, TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
 import { Shell } from "./Shell";
+import { ScoreDuel } from "./ScoreDuel";
 import { Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
@@ -134,6 +135,7 @@ export default function Blockfall() {
   const s = view;
   return (
     <Shell>
+      <ScoreDuel game="blocks" path="/blockfall" score={s.score} over={phase === "over"} />
       <div className="mg-controls">
         <Seg label={t("Startstufe")} value={String(start) as "1"} onChange={(v) => setStart(Number(v))} small disabled={phase === "play" || phase === "pause"} options={["1", "4", "7", "10"].map((v) => ({ id: v as "1", label: `${t("Stufe")} ${v}` }))} />
       </div>
