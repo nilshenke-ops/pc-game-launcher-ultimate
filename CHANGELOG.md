@@ -8,6 +8,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Verbessert
 - Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf.
+- Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo).
 
 ## 3.164.0 – 2026-12-18
 

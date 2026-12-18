@@ -126,7 +126,7 @@ export default function BlockPuzzle() {
   }, [dr !== null, grid, pieces]);
 
   if (!started) return (
-    <Imm onBack={() => nav("/minispiele")} bg="#1f7ac4">
+    <Imm onBack={() => nav("/minispiele")} bg="#4a3fc0">
       <div className="bp-menu">
         <img src={logoUrl} alt={t("Blockrätsel")} className="bp-logo" />
         <div className="bp-streak"><Crown size={30} /><span>{t("Bestwert")}</span><b>{best[diff] ?? 0}</b></div>
@@ -148,7 +148,7 @@ export default function BlockPuzzle() {
   const bst = best[diff] ?? 0;
 
   return (
-    <Imm onBack={() => setStarted(false)} bg="#1f7ac4">
+    <Imm onBack={() => setStarted(false)} bg="#4a3fc0">
     <div className="stack bp">
       <div className="bp-top">
         <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>

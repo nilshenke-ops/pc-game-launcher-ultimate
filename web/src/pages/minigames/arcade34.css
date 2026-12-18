@@ -407,3 +407,8 @@
 @keyframes bp-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
 .bp-card { position: relative; padding-top: 34px; }
 .bp-end .bp-again.alt { margin-top: 8px; }
+
+/* 3.165 – größeres Spielfeld, anderer Blauton */
+.imm2 .bp-board, .imm2 .bp-top, .imm2 .bp-tray { width: min(100%, 680px, 62vh); }
+.imm2:has(.bp) { background: linear-gradient(180deg, #5b4bd6, #3a2fa3); }
+.bp-board { background: #1a1550; box-shadow: 0 0 0 4px #4a3fc0; }

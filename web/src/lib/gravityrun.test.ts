@@ -8,11 +8,11 @@ function run(d: "easy" | "normal" | "hard" | "extra", sec: number, seed0: number
 }
 const empty = (n: 1 | 2 | 3 | 4 = 1): Gr => { const s = grNew("normal", n, () => 0.5); s.nextX = 1e9; return s; };
 describe("Gravity Run", () => {
-  it("a tap reverses gravity and the runner reaches the ceiling quickly, even when flipped again in mid-air", () => {
+  it("a tap reverses gravity and the runner reaches the ceiling quickly, but cannot be flipped again in mid-air", () => {
     const s = empty(); grFlip(s, 0); let t = 0; while (!s.players[0].grounded && t < 1) { grStep(s, 0.005); t += 0.005; }
     expect(t).toBeLessThan(0.22); expect(grFrac(s.players[0])).toBe(1);
     grFlip(s, 0); for (let i = 0; i < 6; i++) grStep(s, 0.01);
-    expect(s.players[0].grounded).toBe(false); expect(grFlip(s, 0)).toBe(true); expect(s.players[0].g).toBe(-1);
+    expect(s.players[0].grounded).toBe(false); expect(grFlip(s, 0)).toBe(false); expect(s.players[0].g).toBe(1);
   });
   it("a block is solid: the runner stops at its face, is pushed out of the picture and dies there – but does not die from the touch", () => {
     const s = empty(); s.obs = [{ x: s.players[0].x + 20, w: 20, h: 30, side: 0, kind: "block" }];
