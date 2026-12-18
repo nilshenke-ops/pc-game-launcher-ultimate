@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.156.4",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.4/PCGameLauncherCompanion.exe",
+    "size": 109537729,
+    "sha256": "5b926ab65335a403b4c84b3fe3b5d630d815abda3630b3fdfc1b7c3be0cc7aa4",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.156.4-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.4/PCGameLauncherCompanion-3.156.4-win-x64.zip",
+      "size": 103799334,
+      "sha256": "8b7b693a4915c7d877cba75123b2a9dd25dd3da1711d1608b912d1a5e01bb8b6"
+    },
+    "notes": "Schach zu viert: Das Brett füllt jetzt den verfügbaren Platz (im Vollbild deutlich größer, auch auf iPad und PC).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Schach zu viert: Das Brett füllt jetzt den verfügbaren Platz (im Vollbild deutlich größer, auch auf iPad und PC)."
+      ],
+      "behoben": [
+        "Schach zu viert: Figuren sitzen exakt mittig auf ihren Feldern, nichts ist mehr verschoben."
+      ]
+    },
+    "signature": "a2vHlIEUyQmCUEuucgLFff4hEjFlP1w93vookkhDmz7gxpVPL4ZhZfID0AIG6IgStu0xoGl6TEQUSeXBLQv1AQ=="
+  },
+  {
     "version": "3.156.3",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1263,34 +1289,5 @@
       "behoben": []
     },
     "signature": "bymOj6gm1lFF759iQkMz5wYQrGGu+1jsvbj7sbeHGNChwkiGfMyx3efY+2ErPpYZS3JatmOG0+1Y0BH9uAeiOA=="
-  },
-  {
-    "version": "3.121.0",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion.exe",
-    "size": 106521952,
-    "sha256": "a2d060bd6901a64a46dcbe26fc05712674ad90e653921995f4ad80619a97eead",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.121.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.121.0/PCGameLauncherCompanion-3.121.0-win-x64.zip",
-      "size": 100782904,
-      "sha256": "5b2223da31b3b01ac24292845015cd7357c78d1a6c29684b7a22a88e1e838869"
-    },
-    "notes": "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy. · Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein). · „Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
-    "changes": {
-      "neu": [
-        "Erinnerungen auf dem Sperrbildschirm – ohne PC und ohne offene App: Sag JARVIS „Erinner mich jeden Morgen um 8 Uhr ans Wetter“, „Erinner mich um 18 Uhr an Training“ oder „Pin mir den Spielstand von Bayern“. Der Cloud-Dienst schickt zur Zeit eine echte Push-Benachrichtigung aufs Handy.",
-        "Angepinnter Spielstand: Anpfiff, jedes Tor und Endstand deines Teams (egal gegen wen) als Benachrichtigung, die auf dem Sperrbildschirm bleibt und bei jedem Tor aktualisiert wird (Bundesliga, 2./3. Liga, Champions League; Stand kann einige Minuten verzögert sein).",
-        "„Welche Erinnerungen habe ich?“ und „Lösch die Wetter-Erinnerung“ per Sprache; Verwaltung, Einschalten und Test unter Benachrichtigungen.",
-        "Der Cloud-Dienst prüft jede Minute, was fällig ist (Cron). Die Nachrichten sind nach dem Web-Push-Standard Ende-zu-Ende verschlüsselt; der Schlüssel entsteht beim ersten Gebrauch automatisch."
-      ],
-      "verbessert": [
-        "Voraussetzung: Anmeldung auf der Website mit dem Cloud-Konto und erlaubte Benachrichtigungen; auf dem iPhone muss die Website zum Home-Bildschirm hinzugefügt sein."
-      ],
-      "behoben": []
-    },
-    "signature": "H0t7SHYMoCS3vJPRN0/sehWfc7mQmrKvvaSvvBcFoSPNjLKX89bc5lB42yn4RHj+QkOodCPUmsuV05oXbcpxDw=="
   }
 ]
