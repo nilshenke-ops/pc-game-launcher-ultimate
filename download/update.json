@@ -1,24 +1,26 @@
 {
-  "version": "3.163.1",
+  "version": "3.164.0",
   "date": "2026-12-18",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion.exe",
-  "size": 109560978,
-  "sha256": "07067e5ee68aa4d961a9530003af271a8c0d9e2d85ac981672a15b7ae56527ef",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion.exe",
+  "size": 109561495,
+  "sha256": "098f4e2e76411b58e8885d59c0f15168c67415fb97789ec13447fcf5b1117ac3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.163.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion-3.163.1-win-x64.zip",
-    "size": 103822954,
-    "sha256": "a0130718f52b43009a4725cbf95ae07c8d11b216a6043e928389dad4c627f745"
+    "fileName": "PCGameLauncherCompanion-3.164.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion-3.164.0-win-x64.zip",
+    "size": 103823487,
+    "sha256": "1be0570b75d397ef232c710688153ebc585d251e713e11a1efb14341c1a1590b"
   },
-  "notes": "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten.",
+  "notes": "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“). · Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“)."
+    ],
     "verbessert": [
-      "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten."
+      "Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus."
     ],
     "behoben": []
   },
-  "signature": "2F49zxRUoGYldlRv6VbIHwLK+k89/cPgqeLHUHcpQ4Bj/OeIX/d0NMfeLEWWo9Zr8tB9wei5/kXKpgDxTUbAxA=="
+  "signature": "no9g3oqdcIU1FY1/KBbpG7UP/PcuBcISrbucvG3n85jWjCr8XN/J8aTbDLggOgSvPBaTf03wPiQTKjsZwkyXeg=="
 }

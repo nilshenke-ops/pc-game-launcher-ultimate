@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.164.0",
+    "date": "2026-12-18",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion.exe",
+    "size": 109561495,
+    "sha256": "098f4e2e76411b58e8885d59c0f15168c67415fb97789ec13447fcf5b1117ac3",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.164.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion-3.164.0-win-x64.zip",
+      "size": 103823487,
+      "sha256": "1be0570b75d397ef232c710688153ebc585d251e713e11a1efb14341c1a1590b"
+    },
+    "notes": "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“). · Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus.",
+    "changes": {
+      "neu": [
+        "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“)."
+      ],
+      "verbessert": [
+        "Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus."
+      ],
+      "behoben": []
+    },
+    "signature": "no9g3oqdcIU1FY1/KBbpG7UP/PcuBcISrbucvG3n85jWjCr8XN/J8aTbDLggOgSvPBaTf03wPiQTKjsZwkyXeg=="
+  },
+  {
     "version": "3.163.1",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1244,31 +1270,5 @@
       "behoben": []
     },
     "signature": "xylwOVFXi7nwHrT/4lG5DiDggWGJF7KhPcrh1aZoX+x4geD7EczD5BTQrZ/5vvfG/u/+rNJje1SyhZuk9rKNsw=="
-  },
-  {
-    "version": "3.130.1",
-    "date": "2026-12-15",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion.exe",
-    "size": 106664502,
-    "sha256": "2d22bc841415925d5c97d51653af79bd873f148a1e04d14f516d22689c036a14",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.130.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.130.1/PCGameLauncherCompanion-3.130.1-win-x64.zip",
-      "size": 100925369,
-      "sha256": "bbc12b62557e99fe390a0eb0e8427d3b235e78327f5611610af6729257556dba"
-    },
-    "notes": "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus. · Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert. · Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Einkaufshilfe genauer: Mit Tavily-Schlüssel liest JARVIS die Preise der günstigsten Treffer direkt auf der Produktseite (✔) statt nur aus dem Suchergebnis; Seiten, die das Produkt nicht mehr zeigen, fallen heraus.",
-        "Treffer für Zubehör oder andere Modelle sowie Ausreißer-Preise (Kabel statt Produkt) werden aussortiert.",
-        "Bei „Welche … ist am besten?“ prüft JARVIS das Modell, das in den aktuellen Tests am häufigsten genannt wird, statt immer meiner festen Wahl."
-      ],
-      "behoben": []
-    },
-    "signature": "1/cxGOS8pzFWBm+0RUH79WKucFRJa/P1YG9t8S2e3dAODjAj6iRD8x+CbatiY0R/s/qWhN1WqMt5pKGclTag+Q=="
   }
 ]
