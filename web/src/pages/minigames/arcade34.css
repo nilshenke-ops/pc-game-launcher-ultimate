@@ -299,3 +299,9 @@
 .bp-float .bp-cell { transition: none; }
 .bp-pop { position: fixed; left: 50%; top: 38%; z-index: 2000; transform: translateX(-50%); font-size: 2.2rem; font-weight: 900; color: #fde68a; text-shadow: 0 3px 0 #b45309, 0 0 18px rgba(251, 191, 36, .8); pointer-events: none; animation: bp-pop .9s ease-out forwards; }
 @keyframes bp-pop { 0% { transform: translateX(-50%) scale(.4); opacity: 0; } 25% { transform: translateX(-50%) scale(1.15); opacity: 1; } 100% { transform: translateX(-50%) translateY(-50px) scale(1); opacity: 0; } }
+
+.bp-duel { display: flex; align-items: center; gap: 10px; width: min(100%, 440px); padding: 6px 10px; border-radius: 12px; background: rgba(20, 31, 63, .75); font-size: .85rem; }
+.imm2 .bp-duel { width: min(100%, 520px); }
+.bp-oppgrid { display: grid; gap: 1px; width: 54px; flex: none; }
+.bp-oppgrid i { aspect-ratio: 1; border-radius: 1px; background: rgba(120, 150, 220, .18); }
+.bp-oppgrid i.on { background: #f472b6; }
