@@ -1,7 +1,7 @@
 // Blockrätsel (3.134): drag or tap three pieces onto the 8×8 field; full rows and columns disappear.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Crown, Settings, Globe2, RotateCcw } from "lucide-react";
+import { Crown, Settings, Volume2, VolumeX, Globe2, RotateCcw } from "lucide-react";
 import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
@@ -9,13 +9,24 @@ import { BP, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGri
 import heroUrl from "./blockpuzzle-hero.jpg";
 import { Imm } from "./Imm";
 import { OnlinePanel, buzz, useStored } from "./shared";
-import { sfx } from "./fx";
+import { sfx, setSoundOn, soundOn } from "./fx";
 
 const COL = ["", "#2fb6e6", "#3d5be0", "#f0801f", "#f2c12e", "#3cb44b", "#e03a2e", "#9a55d6"];
 const LIFT = 1.6; // dragged piece floats above the finger, like in the original
 interface Drag { i: number; x: number; y: number; cs: number; pitch: number; at: [number, number] | null }
 type Msg = { a: "start"; seed: number } | { a: "state"; score: number; over: boolean; g: string };
 interface Snap { grid: BpGrid; pieces: (BpPiece | null)[]; score: number; combo: number }
+
+function useCount(v: number) {
+  const [d, setD] = useState(v), cur = useRef(v);
+  useEffect(() => {
+    let raf = 0; const from = cur.current, t0 = performance.now(), dur = Math.min(700, 150 + Math.abs(v - from) * 12);
+    const f = (now: number) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); cur.current = Math.round(from + (v - from) * e); setD(cur.current); if (k < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
+  }, [v]);
+  return d;
+}
+const PRAISE = ["", "Gut!", "Super!", "Toll!", "Genial!", "Unglaublich!"];
 
 export default function BlockPuzzle() {
   const nav = useNavigate();
@@ -26,8 +37,8 @@ export default function BlockPuzzle() {
   const [pieces, setPieces] = useState<(BpPiece | null)[]>([]);
   const [score, setScore] = useState(0), [combo, setCombo] = useState(0);
   const [sel, setSel] = useState<number | null>(null), [hover, setHover] = useState<[number, number] | null>(null), [hint, setHint] = useState<{ i: number; r: number; c: number } | null>(null);
-  const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number } | null>(null);
-  const drRef = useRef<Drag | null>(null), [menu, setMenu] = useState(false);
+  const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number; l: number } | null>(null), [stats, setStats] = useState({ lines: 0, combo: 0, moves: 0 });
+  const drRef = useRef<Drag | null>(null), [menu, setMenu] = useState(false), [snd, setSnd] = useState(soundOn());
   // Online duel: both players get exactly the same pieces (shared seed) and race for points on their own board.
   const [opp, setOpp] = useState<"solo" | "online">("solo");
   const [seed, setSeed] = useState<number | null>(null), [theirs, setTheirs] = useState<{ score: number; over: boolean; g: string } | null>(null);
@@ -39,9 +50,24 @@ export default function BlockPuzzle() {
   const share = (sc: number, ov: boolean, g: BpGrid) => { if (online) send({ a: "state", score: sc, over: ov, g: g.map((r) => r.map((v) => (v ? 1 : 0)).join("")).join("") }); };
   const hist = useRef<Snap[]>([]), board = useRef<HTMLDivElement>(null), drag = useRef(false);
 
+  // Keyboard: 1–3 pick a block, arrows move it on the field, Enter/Space places it, Esc opens the menu.
+  useEffect(() => {
+    if (!started || over || menu) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+      if (e.key === "Escape") { setMenu(true); return; }
+      if (["1", "2", "3"].includes(e.key)) { const i = Number(e.key) - 1; if (pieces[i]) { setSel(i); setHover((h) => h ?? [3, 3]); } e.preventDefault(); return; }
+      if (sel === null) return;
+      const d: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      if (d[e.key]) { e.preventDefault(); setHover((h) => { const [r, c] = h ?? [3, 3]; return [Math.max(0, Math.min(BP - 1, r + d[e.key][0])), Math.max(0, Math.min(BP - 1, c + d[e.key][1]))]; }); }
+      else if ((e.key === "Enter" || e.key === " ") && hover && pieces[sel]) { e.preventDefault(); const [r, c] = target(sel, hover[0], hover[1]); place(sel, r, c); }
+    };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  });
+  const shown = useCount(score);
   function startSeed(sd: number | null) {
     setSeed(sd); dealN.current = 0; setTheirs(null);
-    const g = bpEmpty(); setGrid(g); setPieces(sd !== null ? bpDeal(g, "normal", seeded(sd + 7919 * dealN.current++)) : bpDeal(g, diff)); setScore(0); setCombo(0); setSel(null); setHover(null); setHint(null); setOver(false); hist.current = []; setStarted(true);
+    const g = bpEmpty(); setGrid(g); setPieces(sd !== null ? bpDeal(g, "normal", seeded(sd + 7919 * dealN.current++)) : bpDeal(g, diff)); setScore(0); setStats({ lines: 0, combo: 0, moves: 0 }); setCombo(0); setSel(null); setHover(null); setHint(null); setOver(false); hist.current = []; setStarted(true);
   }
   startRef.current = (sd) => startSeed(sd);
   const start = () => startSeed(opp === "online" ? seed : null);
@@ -53,8 +79,8 @@ export default function BlockPuzzle() {
     const res = bpPlace(grid, p, r, c, combo);
     const np = pieces.map((x, k) => (k === i ? null : x));
     const ns = score + res.gain;
-    setGrid(res.grid); setScore(ns); setCombo(res.lines ? combo + 1 : 0); setSel(null); setHover(null); setHint(null);
-    if (res.lines) { setPop({ n: res.gain, k: Date.now() }); setTimeout(() => setPop(null), 900); sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 520); } else sfx("place");
+    setStats((x) => ({ lines: x.lines + res.lines, combo: Math.max(x.combo, res.lines ? combo + 1 : 0), moves: x.moves + 1 })); setGrid(res.grid); setScore(ns); setCombo(res.lines ? combo + 1 : 0); setSel(null); setHover(null); setHint(null);
+    if (res.lines) { setPop({ n: res.gain, k: Date.now(), l: res.lines }); setTimeout(() => setPop(null), 900); sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 520); } else sfx("place");
     let next = np, g = res.grid;
     if (np.every((x) => !x)) { next = deal(g); }
     setPieces(next);
@@ -123,24 +149,25 @@ export default function BlockPuzzle() {
         <div className="bp-best"><Crown size={22} /> {Math.max(bst, score)}</div>
         <button type="button" className="bp-gear" onClick={() => setMenu(true)} aria-label={t("Menü")}><Settings size={26} /></button>
       </div>
-      <div className="bp-score" key={score}>{score}</div>
+      <div className="bp-score" key={score}>{shown}</div>
       {seed !== null && online && <div className="bp-duel">
         <div className="bp-oppgrid" style={{ gridTemplateColumns: `repeat(${BP}, 1fr)` }}>{(theirs?.g ?? "0".repeat(BP * BP)).split("").map((c, i) => <i key={i} className={c === "1" ? "on" : ""} />)}</div>
         <div><b>{room.peers.find((p) => p.seat !== room.seat)?.name ?? t("Gegner")}</b><div>{theirs?.score ?? 0} {t("Punkte")}{theirs?.over ? ` · ${t("fertig")}` : ""}</div>
           {over && theirs?.over && <b>{score > theirs.score ? t("Gewonnen!") : score < theirs.score ? t("Verloren") : t("Unentschieden")}</b>}
           {over && theirs && !theirs.over && <span>{t("Warte auf den Gegner …")}</span>}</div>
       </div>}
-      <div className="bp-board" ref={board}
+      <div className="bp-board" ref={board} role="grid" aria-label={t("Spielfeld")}
         onPointerMove={(e) => { if (sel !== null && !dr) setHover(cellAt(e)); }}
         onPointerLeave={() => { if (!drag.current) setHover(null); }}
         onPointerUp={(e) => { const c = cellAt(e); if (!dr && sel !== null && c) { const [r, cc] = target(sel, c[0], c[1]); place(sel, r, cc); } drag.current = false; }}>
         {grid.map((row, y) => row.map((v, x) => {
           const k = `${y}-${x}`, g = ghost.get(k);
-          return <div key={k} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""} ${soon.has(k) ? "soon" : ""}`} style={v ? { background: COL[v], ["--c" as string]: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color], ["--c" as string]: COL[pieces[gi]!.color] } : undefined} />;
+          return <div key={k} role="gridcell" aria-label={`${y + 1}/${x + 1}: ${v ? t("belegt") : t("frei")}`} className={`bp-cell ${v ? "on" : ""} ${g === true ? "ghost" : g === false ? "bad" : ""} ${flash.includes(k) ? "flash" : ""} ${soon.has(k) ? "soon" : ""}`} style={v ? { background: COL[v], ["--c" as string]: COL[v] } : g === true && gi !== null ? { background: COL[pieces[gi]!.color], ["--c" as string]: COL[pieces[gi]!.color] } : undefined} />;
         }))}
         {over && <div className="bp-end"><div className="bp-card">
           <div className="bp-card-t">{t("Spielende")}</div>
-          <div className="bp-card-n">{score}</div>
+          <div className="bp-card-n">{shown}</div>
+          <div className="bp-stats"><span><b>{stats.lines}</b>{t("Reihen")}</span><span><b>{stats.combo}</b>{t("Serie")}</span><span><b>{stats.moves}</b>{t("Züge")}</span></div>
           <div className="bp-card-b"><Crown size={20} /> {Math.max(bst, score)}{score >= bst && score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div>
           <button type="button" className="bp-again" onClick={start}><RotateCcw size={18} /> {t("Nochmal")}</button>
         </div></div>}
@@ -160,10 +187,11 @@ export default function BlockPuzzle() {
       {menu && <div className="bp-end" style={{ position: "fixed" }} onClick={() => setMenu(false)}><div className="bp-card" onClick={(e) => e.stopPropagation()}>
         <div className="bp-card-t">{t("Pause")}</div>
         <button type="button" className="bp-again" onClick={() => setMenu(false)}>{t("Weiter")}</button>
+        <button type="button" className="bp-again alt" aria-pressed={!snd} onClick={() => { setSoundOn(!snd); setSnd(!snd); }}>{snd ? <Volume2 size={18} /> : <VolumeX size={18} />} {snd ? t("Ton an") : t("Ton aus")}</button>
         <button type="button" className="bp-again alt" onClick={() => { setMenu(false); start(); }}><RotateCcw size={18} /> {t("Neustart")}</button>
         <button type="button" className="bp-again alt" onClick={() => { setMenu(false); leave(); setStarted(false); }}>{t("Beenden")}</button>
       </div></div>}
-      {pop && <div key={pop.k} className="bp-pop">+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
+      {pop && <div key={pop.k} className="bp-pop"><small>{t(PRAISE[Math.min(5, pop.l)])}</small>+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
     </div>
     </Imm>
   );
