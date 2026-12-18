@@ -6,7 +6,7 @@ import { seeded } from "../../lib/minigames";
 import { useRoom } from "../../lib/play-online";
 import { t } from "../../lib/i18n";
 import { BP, bpAnyFit, bpDeal, bpEmpty, bpFits, bpPlace, type BpDiff, type BpGrid, type BpPiece } from "../../lib/blockpuzzle";
-import heroUrl from "./blockpuzzle-hero.jpg";
+import logoUrl from "./blockpuzzle-logo.webp";
 import { Imm } from "./Imm";
 import { OnlinePanel, buzz, useStored } from "./shared";
 import { sfx, setSoundOn, soundOn } from "./fx";
@@ -122,8 +122,7 @@ export default function BlockPuzzle() {
   if (!started) return (
     <Imm onBack={() => nav("/minispiele")} bg="#1f7ac4">
       <div className="bp-menu">
-        <img src={heroUrl} alt="" className="bp-logo" />
-        <h2 className="bp-title">{t("Blockrätsel")}</h2>
+        <img src={logoUrl} alt={t("Blockrätsel")} className="bp-logo" />
         <div className="bp-streak"><Crown size={30} /><span>{t("Bestwert")}</span><b>{best[diff] ?? 0}</b></div>
         <button type="button" className="bp-mbtn green" onClick={() => { if (opp === "online") leave(); setOpp("solo"); startSeed(null); }}><span className="bp-inf">∞</span> {t("Klassisch")}</button>
         <button type="button" className={`bp-mbtn orange ${opp === "online" ? "on" : ""}`} onClick={() => setOpp(opp === "online" ? "solo" : "online")}><Globe2 size={22} /> {t("Online-Duell")}</button>
