@@ -412,3 +412,6 @@
 .imm2 .bp-board, .imm2 .bp-top, .imm2 .bp-tray { width: min(100%, 680px, 62vh); }
 .imm2:has(.bp) { background: linear-gradient(180deg, #5b4bd6, #3a2fa3); }
 .bp-board { background: #1a1550; box-shadow: 0 0 0 4px #4a3fc0; }
+
+/* 3.166 – Gravity Run: runde Knöpfe in Spielerfarbe statt Bereiche */
+.gr-solo { position: absolute; left: 14px; top: 10px; pointer-events: none; }

@@ -161,11 +161,10 @@ export default function GravityRun() {
     <div className="imm">
       <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
-          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch }} role="img" aria-label={t("Gravity-Run-Bahn")} />
+          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Gravity-Run-Bahn")} onPointerDown={(e) => { e.preventDefault(); if (!multi) flip(0); }} />
+          {!multi && <span className="gr-score gr-solo" style={{ color: NINJA[0] }}>{scores[0] ?? 0}</span>}
           {Array.from({ length: humans }, (_, i) => (
-            <button key={i} type="button" className={`gr-lane ${multi && alive[i] === false ? "out" : ""}`} style={{ left: `${(i / humans) * 100}%`, width: `${100 / humans}%` }} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); flip(i); }}>
-              {!multi && <span className="gr-score" style={{ color: NINJA[i] }}>{scores[i] ?? 0}</span>}
-            </button>
+            <button key={i} type="button" className={`wj-big ${multi ? ["tl", "tr", "bl", "br"][i] : "br"} ${multi && alive[i] === false ? "out" : ""}`} style={{ "--bc": multi ? NINJA[i] : "#ff5a52" } as React.CSSProperties} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); flip(i); }} />
           ))}
           <span className="gr-tempo">⚡ ×{speed.toFixed(1)}</span>
           {multi && Array.from({ length: n }, (_, i) => (
