@@ -8439,6 +8439,7 @@ export const en: Record<string, string> = {
   "Genial!": "Brilliant!",
   "Unglaublich!": "Incredible!",
   "belegt": "filled",
+  "Perfekt!": "Perfect!",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",

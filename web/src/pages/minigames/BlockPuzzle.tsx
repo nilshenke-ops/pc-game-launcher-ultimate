@@ -26,7 +26,7 @@ function useCount(v: number) {
   }, [v]);
   return d;
 }
-const PRAISE = ["", "Gut!", "Super!", "Toll!", "Genial!", "Unglaublich!"];
+const PRAISE = ["", "Gut!", "Super!", "Toll!", "Genial!", "Unglaublich!", "Perfekt!"];
 
 export default function BlockPuzzle() {
   const nav = useNavigate();
@@ -78,9 +78,9 @@ export default function BlockPuzzle() {
     hist.current.push({ grid, pieces, score, combo });
     const res = bpPlace(grid, p, r, c, combo);
     const np = pieces.map((x, k) => (k === i ? null : x));
-    const ns = score + res.gain;
+    const perfect = res.lines > 0 && res.grid.every((r) => r.every((v) => !v)), ns = score + res.gain + (perfect ? 300 : 0);
     setStats((x) => ({ lines: x.lines + res.lines, combo: Math.max(x.combo, res.lines ? combo + 1 : 0), moves: x.moves + 1 })); setGrid(res.grid); setScore(ns); setCombo(res.lines ? combo + 1 : 0); setSel(null); setHover(null); setHint(null);
-    if (res.lines) { setPop({ n: res.gain, k: Date.now(), l: res.lines }); setTimeout(() => setPop(null), 900); sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 520); } else sfx("place");
+    if (res.lines) { setPop({ n: res.gain + (perfect ? 300 : 0), k: Date.now(), l: perfect ? 6 : res.lines }); setTimeout(() => setPop(null), 900); sfx("merge"); buzz(30); setFlash(res.cleared.map(([y, x]) => `${y}-${x}`)); setTimeout(() => setFlash([]), 520); } else sfx("place");
     let next = np, g = res.grid;
     if (np.every((x) => !x)) { next = deal(g); }
     setPieces(next);
@@ -174,7 +174,7 @@ export default function BlockPuzzle() {
       <div className="bp-tray">
         {pieces.map((p, i) => (
           <button key={i} type="button" disabled={!p || over} className={`bp-slot ${sel === i ? "sel" : ""} ${dr?.i === i ? "lifted" : ""}`} onPointerDown={(e) => { if (!p) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* none */ } startDrag(i, e); }} onClick={(e) => { if (e.detail === 0) setSel(i); }} aria-label={t("Block {n}", { n: i + 1 })}>
-            {p && <div className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `calc(${p.w} * var(--bpc))` }}>
+            {p && <div key={`${p.color}-${p.cells.join(";")}`} className="bp-mini" data-c={p.color} style={{ gridTemplateColumns: `repeat(${p.w}, 1fr)`, aspectRatio: `${p.w} / ${p.h}`, width: `calc(${p.w} * var(--bpc))` }}>
               {Array.from({ length: p.w * p.h }, (_, k) => <i key={k} style={p.cells.some(([y, x]) => y * p.w + x === k) ? { background: COL[p.color] } : { visibility: "hidden" }} />)}
             </div>}
           </button>
@@ -190,7 +190,7 @@ export default function BlockPuzzle() {
         <button type="button" className="bp-again alt" onClick={() => { setMenu(false); start(); }}><RotateCcw size={18} /> {t("Neustart")}</button>
         <button type="button" className="bp-again alt" onClick={() => { setMenu(false); leave(); setStarted(false); }}>{t("Beenden")}</button>
       </div></div>}
-      {pop && <div key={pop.k} className="bp-pop"><small>{t(PRAISE[Math.min(5, pop.l)])}</small>+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
+      {pop && <div key={pop.k} className="bp-pop"><small>{t(PRAISE[Math.min(6, pop.l)])}</small>+{pop.n}{combo > 1 ? ` · ${t("Serie")} ×${combo}` : ""}</div>}
     </div>
     </Imm>
   );
