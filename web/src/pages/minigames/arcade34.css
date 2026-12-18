@@ -398,3 +398,17 @@
 .bp-mini { animation: bp-in .38s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes bp-in { from { transform: translateY(26px) scale(.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bp-cell.flash::after, .bp-mini, .bp-pop, .bp-score { animation: none; } }
+
+/* 3.165: Ergebnis-Menü mit Sternen, Rang, Konfetti bei Rekord und Teilen */
+.bp-stars { display: flex; justify-content: center; gap: 4px; margin: -34px 0 6px; }
+.bp-stars svg { color: #9db8d4; fill: #c9dbec; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .15)); }
+.bp-stars svg.on { color: #e89b00; fill: #ffd34d; animation: bp-star .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bp-stars svg:nth-child(2) { transform: translateY(-8px) scale(1.2); }
+@keyframes bp-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+.bp-card { position: relative; padding-top: 34px; }
+.bp-end .bp-again.alt { margin-top: 8px; }
+
+/* 3.165 – größeres Spielfeld, anderer Blauton */
+.imm2 .bp-board, .imm2 .bp-top, .imm2 .bp-tray { width: min(100%, 680px, 62vh); }
+.imm2:has(.bp) { background: linear-gradient(180deg, #5b4bd6, #3a2fa3); }
+.bp-board { background: #1a1550; box-shadow: 0 0 0 4px #4a3fc0; }

@@ -24,12 +24,11 @@ export function grNew(diff: GrDiff, players: 1 | 2 | 3 | 4, rng: Rng = Math.rand
   };
 }
 const doFlip = (p: GrP) => { p.g = p.g === 1 ? -1 : 1; p.grounded = false; p.vy = p.g * GR.kick; p.cool = GR.cool; };
-/** Tap: reverses gravity at once – standing or in mid-air (then the fall is damped). Returns true when it flipped. */
+/** Tap: reverses gravity – only while standing on a surface (3.166: no mid-air flips). Returns true when it flipped. */
 export function grFlip(s: Gr, i: number) {
   const p = s.players[i]; if (!p?.alive) return false;
   if (p.grounded) { doFlip(p); return true; }
-  if (p.cool > 0) { p.buf = GR.buf; return false; }
-  p.g = p.g === 1 ? -1 : 1; p.vy *= 0.25; p.cool = GR.cool; return true;
+  return false; // in the air: no new direction until a surface was touched
 }
 export const grY = (p: GrP) => p.y;
 /** 0 = on the floor, 1 = on the ceiling – drives the sprite rotation. */
