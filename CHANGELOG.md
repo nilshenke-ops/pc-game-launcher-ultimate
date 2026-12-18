@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.163.0 – 2026-12-18
+
+### Verbessert
+- Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen.
+
 ## 3.162.0 – 2026-12-18
 
 ### Verbessert

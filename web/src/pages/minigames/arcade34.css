@@ -381,3 +381,9 @@
 /* 3.162: Blockfall – Menüs im Stil des Blockrätsels, Tastenfeld nur ohne Touch */
 .cv-box { position: relative; }
 @media (pointer: coarse) { .tt-pad-keys, .gshell > p.tiny { display: none; } }
+
+/* 3.163: Blockfall – Seitenfelder im gleichen blauen Kartenstil */
+.tt-layout .tt-box, .tt-layout .mg-stat { background: linear-gradient(180deg, #1b5a96, #134775); border: 0; box-shadow: 0 4px 0 #0b3157, 0 8px 14px rgba(0, 0, 0, .3); border-radius: 14px; }
+.tt-layout .mg-stat b, .tt-layout .tt-box small { color: #fff; }
+.tt-layout .mg-stat.accent b { color: #ffd45a; }
+.tt-layout .cv-box { border-radius: 8px; box-shadow: 0 0 0 4px #1d4f86, 0 12px 28px rgba(0, 0, 0, .45); }
