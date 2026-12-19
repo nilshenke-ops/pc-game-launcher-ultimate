@@ -45,4 +45,15 @@ public class StudioVoiceTests
         var s = new StudioVoice(null, new Fake(_ => throw new HttpRequestException("refused")));
         Assert.False(await s.ReadyAsync(default));
     }
+
+    [Fact]
+    public async Task Transcribes_with_local_whisper()
+    {
+        var h = new Fake(r => r.RequestUri!.AbsolutePath.EndsWith("/voices") ? Voices("JARVIS") : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"text\":\"  Starte   Minecraft \"}", Encoding.UTF8, "application/json") });
+        var s = new StudioVoice(null, h);
+        var text = await s.TranscribeAsync(Convert.ToBase64String(new byte[4000]), "audio/webm", "de", default);
+        Assert.Equal("Starte Minecraft", text);
+        Assert.Contains("POST /v1/audio/transcriptions", h.Calls);
+        Assert.Equal("", await s.TranscribeAsync(Convert.ToBase64String(new byte[10]), "audio/webm", "de", default));
+    }
 }

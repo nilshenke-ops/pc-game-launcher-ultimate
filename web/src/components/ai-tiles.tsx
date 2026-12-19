@@ -34,7 +34,7 @@ function Tile({ id, icon, title, duty, parts, children, hint }: { id: string; ic
   );
 }
 
-const NAME_STT: Record<SttRoute, string> = { browser: "Browser-Erkennung", groq: "Groq Whisper", "eleven-device": "ElevenLabs Scribe (Schlüssel dieses Geräts)", "eleven-pc": "ElevenLabs Scribe (Schlüssel am PC)" };
+const NAME_STT: Record<SttRoute, string> = { studio: "Whisper am PC (VoiceStudio)", browser: "Browser-Erkennung", groq: "Groq Whisper", "eleven-device": "ElevenLabs Scribe (Schlüssel dieses Geräts)", "eleven-pc": "ElevenLabs Scribe (Schlüssel am PC)" };
 
 /** Who is responsible for what: answering, commands, football/weather, web search, listening, speaking – each with the services behind it and whether they work. */
 export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | null }) {
@@ -55,12 +55,14 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
   const eng = sttEngine();
   const route = resolveStt(eng, r);
   const sttParts: Part[] = [
+    { name: t("Whisper am PC (VoiceStudio)"), state: r.studio ? "works" : "none", note: r.studio ? undefined : t("VoiceStudio am PC starten") },
     { name: t("Browser-Erkennung"), state: r.browser ? "works" : "none", note: r.browser ? undefined : t("hat dieser Browser nicht (z. B. Firefox)") },
     { name: "Groq Whisper", state: r.groq ? "works" : "none", note: r.groq ? undefined : t("Groq-Schlüssel auf diesem Gerät nötig") },
     { name: "ElevenLabs Scribe", state: r.elevenDevice || r.elevenPc ? "works" : "none", note: r.elevenDevice ? t("Schlüssel dieses Geräts") : r.elevenPc ? t("Schlüssel am PC") : t("ElevenLabs-Schlüssel nötig") },
   ];
   const sttOpt: [SttEngine, string, string][] = [
-    ["auto", t("Automatisch"), t("Browser, wo es ihn gibt – sonst Whisper/Scribe")],
+    ["auto", t("Automatisch"), t("Whisper am PC, wenn er läuft – sonst Browser oder Groq")],
+    ["studio", t("Whisper am PC"), t("am genauesten, kostenlos, bleibt auf deinem PC")],
     ["browser", t("Browser"), t("kostenlos, Audio geht an den Browser-Hersteller")],
     ["groq", "Groq Whisper", t("sehr genau, kostenloser Tarif")],
     ["eleven", "ElevenLabs Scribe", t("sehr genau, eigenes Kontingent")],

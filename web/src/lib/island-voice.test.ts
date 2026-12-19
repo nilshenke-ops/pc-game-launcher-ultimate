@@ -18,7 +18,7 @@ describe("Aufnahme-Ende bei Sprechpause", () => {
   });
 });
 
-const R = (o: Partial<{ browser: boolean; groq: boolean; elevenDevice: boolean; elevenPc: boolean }> = {}) => ({ browser: false, groq: false, elevenDevice: false, elevenPc: false, ...o });
+const R = (o: Partial<{ studio: boolean; browser: boolean; groq: boolean; elevenDevice: boolean; elevenPc: boolean }> = {}) => ({ browser: false, groq: false, elevenDevice: false, elevenPc: false, ...o });
 describe("Welche Spracherkennung hört zu", () => {
   it("Automatisch: Browser, wo es ihn gibt – sonst Scribe/Whisper, damit das Mikrofon auch in Firefox geht", () => {
     expect(resolveStt("auto", R({ browser: true, groq: true }))).toBe("browser");
@@ -33,5 +33,12 @@ describe("Welche Spracherkennung hört zu", () => {
     expect(resolveStt("eleven", R({ browser: true, elevenDevice: true, elevenPc: true }))).toBe("eleven-device");
     expect(resolveStt("eleven", R({ browser: true }))).toBe("browser");
     expect(resolveStt("browser", R({ groq: true }))).toBeNull();                                            // "browser" never silently goes to a cloud
+  });
+  it("Whisper am PC (VoiceStudio) hat in Automatisch Vorrang, ausdrückliche Wahl bleibt", () => {
+    expect(resolveStt("auto", R({ studio: true, browser: true, groq: true }))).toBe("studio");
+    expect(resolveStt("studio", R({ studio: true }))).toBe("studio");
+    expect(resolveStt("studio", R({ browser: true }))).toBe("browser");
+    expect(resolveStt("groq", R({ studio: true, groq: true }))).toBe("groq");
+    expect(resolveStt("browser", R({ studio: true, browser: true }))).toBe("browser");
   });
 });

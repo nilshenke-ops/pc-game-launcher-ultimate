@@ -27,7 +27,7 @@ public sealed class StudioVoice
         if (!Uri.TryCreate(b, UriKind.Absolute, out var u) || !u.IsLoopback) throw new ArgumentException("VoiceStudio is only reached on this PC (loopback).");
         _base = b;
         _http = handler == null ? new HttpClient() : new HttpClient(handler);
-        _http.Timeout = TimeSpan.FromSeconds(60);
+        _http.Timeout = TimeSpan.FromSeconds(90);
         _now = now ?? (() => DateTime.UtcNow);
     }
 
@@ -53,7 +53,40 @@ public sealed class StudioVoice
         return ok;
     }
 
-    public async Task<object> StatusAsync(CancellationToken ct) => new { ready = await ReadyAsync(ct), profile = ProfileName };
+    public async Task<object> StatusAsync(CancellationToken ct) { var ok = await ReadyAsync(ct); return new { ready = ok, stt = ok, profile = ProfileName }; }
+
+    public const int MaxAudioInBytes = 3_000_000;
+
+    /// <summary>Speech → text with VoiceStudio's local Whisper large-v3 on this PC's GPU. Nothing leaves the PC, no key, no monthly cap.</summary>
+    public async Task<string> TranscribeAsync(string? base64, string? mime, string? lang, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(base64)) throw new RpcException("invalid-params", "Keine Aufnahme.");
+        byte[] audio;
+        try { audio = Convert.FromBase64String(base64); } catch (FormatException) { throw new RpcException("invalid-params", "Die Aufnahme ist beschädigt."); }
+        if (audio.Length < 1500) return "";
+        if (audio.Length > MaxAudioInBytes) throw new RpcException("invalid-params", "Die Aufnahme ist zu lang.");
+        if (!await ReadyAsync(ct)) throw new RpcException("studio-off", "VoiceStudio läuft nicht.");
+        var ext = mime != null && mime.Contains("mp4") ? "mp4" : mime != null && mime.Contains("ogg") ? "ogg" : mime != null && mime.Contains("wav") ? "wav" : "webm";
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("whisper-1"), "model" },
+            { new StringContent(lang != null && lang.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "en" : "de"), "language" },
+            { new StringContent("json"), "response_format" },
+            { new StringContent("JARVIS, Nexus, Steam, Discord, Minecraft, Fortnite, Spielzeit, Lautstärke."), "prompt" },
+            { new ByteArrayContent(audio), "file", $"sprache.{ext}" },
+        };
+        HttpResponseMessage res;
+        try { res = await _http.PostAsync(_base + "/v1/audio/transcriptions", form, ct); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { _probe = null; throw new RpcException("studio-off", "VoiceStudio antwortet nicht."); }
+        using (res)
+        {
+            if (!res.IsSuccessStatusCode) throw new RpcException("studio-off", $"VoiceStudio-Spracherkennung meldet einen Fehler (HTTP {(int)res.StatusCode}).");
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+            var text = doc.RootElement.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() ?? "" : "";
+            text = Regex.Replace(text, @"\s+", " ").Trim();
+            return text[..Math.Min(600, text.Length)];
+        }
+    }
 
     /// <summary>Text → MP3 with the JARVIS profile. Throws "studio-off" when VoiceStudio is not running, so the device uses its own voice.</summary>
     public async Task<VoiceService.Speech> SpeakAsync(string? text, int volume, CancellationToken ct)

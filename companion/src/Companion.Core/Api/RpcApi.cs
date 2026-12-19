@@ -367,6 +367,7 @@ public static class RpcApi
         rpc.Register("memory.remember", ctx => s.Memory.Remember(ctx.Str("text", 700), s.Library.List().Where(i => i.Kind == ItemKind.Game).Select(i => i.Name), ctx.OptStr("resolve", 10) is "replace" or "both" ? ctx.OptStr("resolve", 10) : null));
         rpc.Register("memory.delete", ctx => { s.Memory.Delete(ctx.Str("path", 160), ctx.OptBool("confirm") == true); return true; });
         rpc.Register("voice.status", _ => s.Voice.Status());
+        rpc.Register("studio.transcribe", async ctx => new { text = await s.Studio.TranscribeAsync(ctx.OptStr("base64", 4_500_000), ctx.OptStr("mime", 60), ctx.OptStr("lang", 10), default) });
         rpc.Register("studio.status", async _ => await s.Studio.StatusAsync(default));
         rpc.Register("studio.speak", async ctx => await s.Studio.SpeakAsync(ctx.Params.ValueKind == JsonValueKind.Object && ctx.Params.TryGetProperty("text", out var tx) && tx.ValueKind == JsonValueKind.String ? tx.GetString() : null, s.Voice.Volume, default));
         rpc.Register("voice.configure", ctx => { var r = s.Voice.Configure(ctx.Bind<Assistant.VoiceService.Config>(), ctx.Session.IsLocalAdmin); s.Rpc.Changed("voice"); return r; });

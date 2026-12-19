@@ -68,6 +68,7 @@
     "voice.status": "view",
     "studio.status": "view",
     "studio.speak": "view",
+    "studio.transcribe": "view",
     "voice.configure": "admin",
     "voice.voices": "admin",
     "memory.status": "view",
