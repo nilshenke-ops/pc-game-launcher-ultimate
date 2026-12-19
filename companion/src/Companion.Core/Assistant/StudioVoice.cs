@@ -105,6 +105,7 @@ public sealed class StudioVoice
             { new StringContent("whisper-1"), "model" },
             { new StringContent(lang != null && lang.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "en" : "de"), "language" },
             { new StringContent("json"), "response_format" },
+            { new StringContent("0"), "temperature" },
             { new StringContent("JARVIS, Nexus, Steam, Discord, Minecraft, Fortnite, Spielzeit, Lautstärke."), "prompt" },
             { new ByteArrayContent(audio), "file", $"sprache.{ext}" },
         };

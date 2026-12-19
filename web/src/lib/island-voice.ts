@@ -135,7 +135,7 @@ export function useVoiceInput(onFinal: (text: string) => void, onProblem?: (text
 
   const startWhisper = useCallback(async () => {
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
     catch { problem.current?.("Das Mikrofon ist nicht erlaubt (Browser-Einstellung der Seite)."); return; }
     const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported?.(t));
     const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
@@ -144,11 +144,23 @@ export function useVoiceInput(onFinal: (text: string) => void, onProblem?: (text
     const ctx = new AC(); const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
     const buf = new Float32Array(an.fftSize);
     let aborted = false, vad: Vad = { speaking: false, lastLoud: 0, startedAt: performance.now() };
+    // Live text: with Whisper on the PC the recording so far is recognised about every 1.2 s while speaking, so the words appear as they are said.
+    const live = resolveStt() === "studio", lang = document.documentElement.lang === "en" ? "en" : "de";
+    let liveText = "", liveBusy = false, liveAt = 0, liveCount = 0;
+    const liveStep = (now: number) => {
+      if (!live || liveBusy || !vad.speaking || now - liveAt < 1200 || chunks.length === liveCount || mr.state !== "recording") return;
+      liveBusy = true; liveAt = now; liveCount = chunks.length;
+      const b = new Blob(chunks, { type: mr.mimeType || type || "audio/webm" });
+      void toBase64(b).then((base64) => client.call<{ text: string }>("studio.transcribe", { base64, mime: b.type, lang })).then((r) => r.text)
+        .then((t) => { if (t && mr.state === "recording") { liveText = t; setInterim(t); } }, () => undefined)
+        .finally(() => { liveBusy = false; });
+    };
     const timer = window.setInterval(() => {
       an.getFloatTimeDomainData(buf);
       let sum = 0; for (const v of buf) sum += v * v;
       const r = vadStep(vad, Math.sqrt(sum / buf.length), performance.now());
-      vad = r.state; setInterim(vad.speaking ? "…" : "");
+      vad = r.state; if (!liveText) setInterim(vad.speaking ? "…" : "");
+      liveStep(performance.now());
       if (r.stop && mr.state === "recording") mr.stop();
     }, 80);
     const cleanup = () => { window.clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); void ctx.close().catch(() => {}); wh.current = null; setListening(false); setInterim(""); };

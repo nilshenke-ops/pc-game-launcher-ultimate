@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.183.1 – 2026-12-19
+
+### Verbessert
+
+- Live-Mitschrift: mit Whisper am PC erscheinen die Worte schon beim Sprechen.
+- Mikrofon mit Echo- und Rauschunterdrückung; Whisper erkennt gleichbleibend (Temperatur 0).
+
 ## 3.183.0 – 2026-12-19
 
 ### Verbessert
