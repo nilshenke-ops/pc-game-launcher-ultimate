@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.177.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion.exe",
+    "size": 109572301,
+    "sha256": "161351d4363d29afc1f873a1d6559c3650e61e9b88c7c1784f2c35bb2f8ea0ce",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.177.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion-3.177.0-win-x64.zip",
+      "size": 103833838,
+      "sha256": "1741d76dd1910f404e457690b0cadc42ae0f874c3c473fa61119f7d1c316e000"
+    },
+    "notes": "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar."
+      ],
+      "behoben": []
+    },
+    "signature": "yBPqYE8XxWev3dgjD+Mrmx0rVYzUNOX3lujH0B8VgfrApHGu5y9kHepQxu3WUKfYq8jCKv4xAmBKbkDi900yqw=="
+  },
+  {
     "version": "3.176.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1229,30 +1253,5 @@
       "behoben": []
     },
     "signature": "UH3QENBcFtyp9/vv9vs4Op0fmQb5pl7xp8d8zs9jvy4pBZ5Se8CGXicEYgNVjetBcwTkE9n6tzDUFdtADmefzw=="
-  },
-  {
-    "version": "3.141.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion.exe",
-    "size": 106698119,
-    "sha256": "da33d813e71dc8724f568caa0cbf485a71faa64bf1cec629c93195d298aa129f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.141.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.141.0/PCGameLauncherCompanion-3.141.0-win-x64.zip",
-      "size": 100958800,
-      "sha256": "c9f9f315265ac9543bffe03e2fe9047e35e16bedbda89d319c1b7c4002217574"
-    },
-    "notes": "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung. · Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Gravity Run: echte Schwerkraft – die Figur beschleunigt im Fall, dreht sich dabei, prallt mit kurzem Stauchen auf und merkt sich ein Tippen kurz vor der Landung.",
-        "Gravity Run: neue Hindernisse – Blöcke in verschiedenen Höhen, lange Plattformen, Stacheln, Treppen und Wechsel-Paare (erst unten, dann oben). Der Abstand dazwischen ist immer fair."
-      ],
-      "behoben": []
-    },
-    "signature": "ZB1a7L2312q+F1e8R0sKs+mAwwIwJId2TNQ/u6F1cPwNWG4H3KQMSSquqtJvhIlBzs+671tkZ5LcHxVkoV3kfw=="
   }
 ]
