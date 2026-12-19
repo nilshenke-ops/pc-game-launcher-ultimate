@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.182.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion.exe",
+    "size": 109584041,
+    "sha256": "00ae9654797ad50789bbfe4a07a89418d6eb6078a37f28f24ca027bacc419fab",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.182.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion-3.182.0-win-x64.zip",
+      "size": 103845127,
+      "sha256": "777bab30d5e1746d6a4a78f5cd4d3ec8ebb86bc4c11aee54e5c88fc31b7cd1b0"
+    },
+    "notes": "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist.",
+    "changes": {
+      "neu": [
+        "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "89x/KBnDw0ulHirqd6I2zCDQwp/3o2Vm7ZD4z2eT7fjTQCl6xrAivCjV39X8DejZmE463Zfd0xFWj+jO0Dd4WA=="
+  },
+  {
     "version": "3.181.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1218,29 +1242,5 @@
       ]
     },
     "signature": "v9sByXA+olTOoRnRjdtq06GHhSfnNX4w1niPl7qBvfxXfSX0EFa20XK4BgLlla3STVSEUn61FC2TNaTwWXo0Cw=="
-  },
-  {
-    "version": "3.148.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion.exe",
-    "size": 108405247,
-    "sha256": "660662ad00209e30ad0b955928fe765d2dad372c4f7b400b9cec3ad1a80b69d9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.148.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.0/PCGameLauncherCompanion-3.148.0-win-x64.zip",
-      "size": 102666702,
-      "sha256": "c4eb19cdde81f15dd29163104a6bcd3a8d45d2f7863a8a5a6573402a40d36e29"
-    },
-    "notes": "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten.",
-    "changes": {
-      "neu": [
-        "Wandsprung: neue Weltoptik wie im Original – blauer Weltraum-Himmel mit Planeten und Kometen, Schieferwände mit lila Zackenrand und Kisten, alles in Blender gerendert. Die Wüste und der Wald bleiben als weitere Welten."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "6UreuFKzP9HCxfpxPKSSYDOuNRWuTHEVhPsZxVoBlekyrNi05YL0w0Y2p+bDgU1uxoZHJPdZs8INLtKslBqFtQ=="
   }
 ]
