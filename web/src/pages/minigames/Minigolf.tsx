@@ -35,7 +35,7 @@ export default function Minigolf() {
   cur.current = { hi, turn, points, misses, phase };
   const hole: Hole = pick(hi);
 
-  function start() { order.current = [Math.floor(Math.random() * Math.min(3, holes.length))]; setHi(0); setTurn(0); setPoints(Array(n).fill(0)); setMisses(0); setShot(false); ball.current = mgBall(pick(0)); setMsg(n > 1 ? t("{n} ist dran", { n: t(NINJA_NAMES[0]) }) : ""); setPhase("play"); }
+  function start() { order.current = [0]; /* first hole: the easiest of the course; every later one is random */ setHi(0); setTurn(0); setPoints(Array(n).fill(0)); setMisses(0); setShot(false); ball.current = mgBall(pick(0)); setMsg(n > 1 ? t("{n} ist dran", { n: t(NINJA_NAMES[0]) }) : ""); setPhase("play"); }
   /** One shot per player and hole: a hit scores a point. First to 10 wins; on a tie at the top the match goes on until someone leads. Solo: three misses end the run. */
   function next(hit: boolean) {
     const c = cur.current, pts = [...c.points]; if (hit) pts[c.turn]++; setPoints(pts);
