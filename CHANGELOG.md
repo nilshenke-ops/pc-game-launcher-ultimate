@@ -10,6 +10,13 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 - Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.
 
+## 3.182.1 – 2026-12-19
+
+### Verbessert
+
+- Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang.
+- Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen.
+
 ## 3.182.0 – 2026-12-19
 
 ### Neu

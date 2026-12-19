@@ -65,7 +65,14 @@ async function toBase64(b: Blob): Promise<string> {
   return btoa(s);
 }
 async function transcribeVia(route: SttRoute, blob: Blob, lang: string): Promise<string> {
-  if (route === "studio") return (await client.call<{ text: string }>("studio.transcribe", { base64: await toBase64(blob), mime: blob.type, lang })).text;
+  if (route === "studio") {
+    try { return (await client.call<{ text: string }>("studio.transcribe", { base64: await toBase64(blob), mime: blob.type, lang })).text; }
+    catch (e) {
+      const r = sttReady(), next: SttRoute | null = r.groq ? "groq" : r.elevenDevice ? "eleven-device" : r.elevenPc ? "eleven-pc" : null;
+      if (!next) throw e;
+      return transcribeVia(next, blob, lang);
+    }
+  }
   if (route === "groq") return (await localAi()).transcribeGroq(blob, lang);
   if (route === "eleven-device") return (await localAi()).transcribeEleven(blob, lang);
   const r = await client.call<{ text: string }>("voice.transcribe", { base64: await toBase64(blob), mime: blob.type, lang });
