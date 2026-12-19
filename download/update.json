@@ -1,24 +1,26 @@
 {
-  "version": "3.177.0",
+  "version": "3.178.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion.exe",
-  "size": 109572301,
-  "sha256": "161351d4363d29afc1f873a1d6559c3650e61e9b88c7c1784f2c35bb2f8ea0ce",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.178.0/PCGameLauncherCompanion.exe",
+  "size": 109574491,
+  "sha256": "4b575df215bdf91cfc9a2e7b4ae9ef628ddfb020278889b36cdc31eb1810a3e9",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.177.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion-3.177.0-win-x64.zip",
-    "size": 103833838,
-    "sha256": "1741d76dd1910f404e457690b0cadc42ae0f874c3c473fa61119f7d1c316e000"
+    "fileName": "PCGameLauncherCompanion-3.178.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.178.0/PCGameLauncherCompanion-3.178.0-win-x64.zip",
+    "size": 103836321,
+    "sha256": "7b74176869987223fee1bbc34aa53ee2161602b0f9f57699b5b6f98c040a0c1f"
   },
-  "notes": "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar.",
+  "notes": "Minigolf: 12 neue Bahnen mit Hindernissen (Kegel, Engstelle, Seitenwand, Dreieck, Sandinsel, Pinball, Mühlen-Tor, Wassergraben, Bunker, Schikane, Sternfeld, Mühlenteich) – jetzt 36 Bahnen, alle mit einem Schlag schaffbar. · Minigolf: Die erste Bahn ist immer die leichteste, danach kommen die Bahnen zufällig.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Minigolf: 12 neue Bahnen mit Hindernissen (Kegel, Engstelle, Seitenwand, Dreieck, Sandinsel, Pinball, Mühlen-Tor, Wassergraben, Bunker, Schikane, Sternfeld, Mühlenteich) – jetzt 36 Bahnen, alle mit einem Schlag schaffbar."
+    ],
     "verbessert": [
-      "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar."
+      "Minigolf: Die erste Bahn ist immer die leichteste, danach kommen die Bahnen zufällig."
     ],
     "behoben": []
   },
-  "signature": "yBPqYE8XxWev3dgjD+Mrmx0rVYzUNOX3lujH0B8VgfrApHGu5y9kHepQxu3WUKfYq8jCKv4xAmBKbkDi900yqw=="
+  "signature": "w0NtFKn5mGbBdAKoSg2CQWe8f5R4NtrA+fozaRkCK65Ol2fBqkvxETygDyfY+WsGX7O4msYZ9yDVGYUi0T2aoA=="
 }
