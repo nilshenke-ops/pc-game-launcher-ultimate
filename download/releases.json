@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.175.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion.exe",
+    "size": 109572273,
+    "sha256": "5040394514f2b8674db251988c6d6326fe25756c72c69c0c2fee337108ea9656",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.175.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion-3.175.0-win-x64.zip",
+      "size": 103834123,
+      "sha256": "bd81dac11189103323668f9e053e34c1f996244b073639f00206192d0212d6f3"
+    },
+    "notes": "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr."
+      ],
+      "behoben": []
+    },
+    "signature": "T1mA9aixbVel1Bm+nQETG0wvtN3QMAJwdDGLVXBJ8RSHrcr/SbbIs4KRwxAmsOgxcp9povY7BjPdfNocOgGfCQ=="
+  },
+  {
     "version": "3.174.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1232,29 +1256,5 @@
       ]
     },
     "signature": "B6NVd9ShxEWUGtwyjIB1PoPpEJVw2NXE06yuZiPOOXddmZImUDWQ48dAIMp2HX+R2ZeISSz8DifEnR5TjjjKXA=="
-  },
-  {
-    "version": "3.139.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.139.0/PCGameLauncherCompanion.exe",
-    "size": 106697436,
-    "sha256": "9b9067493fe14b9befbb615229d885fd2f29fd6a5ae1d8d245bd53bdb051532c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.139.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.139.0/PCGameLauncherCompanion-3.139.0-win-x64.zip",
-      "size": 100958351,
-      "sha256": "45e28cc96c5b747f674e758713f7b34828bc7d9e3c7020df73bc42aa21e89730"
-    },
-    "notes": "Schrauben-Sortierer, Blockrätsel, Kopfball-Fußball und Tauziehen spielen jetzt im Vollbild mit Zurück-Pfeil, wie Wandsprung und Gravity Run.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schrauben-Sortierer, Blockrätsel, Kopfball-Fußball und Tauziehen spielen jetzt im Vollbild mit Zurück-Pfeil, wie Wandsprung und Gravity Run."
-      ],
-      "behoben": []
-    },
-    "signature": "j1Rpc87nbSFZSaAgzdmS1L1pb9QhUuqWz7HHxQKi5KiQPdAQnfQi5daeCmZ4e0JfV00fMAXje6QtZvAZuI2nCg=="
   }
 ]
