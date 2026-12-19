@@ -12,7 +12,7 @@ import { prep, useFit } from "./canvas";
 import { NINJA, NINJA_NAMES } from "./cartoon";
 import { ScoreDuel } from "./ScoreDuel";
 
-const GOAL = 10, LIVES = 3, IDX = MG_COURSES.map((c) => c.id), CORNER = ["tl", "br", "tr", "bl"];
+const GOAL = 10, LIVES = 3, IDX = MG_COURSES.map((c) => c.id);
 type Phase = "intro" | "play" | "over";
 const shade = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16), f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 function path(ctx: CanvasRenderingContext2D, poly: Pt[]) { ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
@@ -117,8 +117,13 @@ export default function Minigolf() {
       <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Minigolf-Bahn")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (aim.current = null)} />
-          {Array.from({ length: n }, (_, i) => <div key={i} className={`wj-pill ${CORNER[i]} ${phase === "play" && i !== turn && n > 1 ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{points[i] ?? 0}</b></div>)}
-          <div className="mgf-hud"><span className="mgf-hole">{t("Bahn {n}", { n: hi + 1 })}</span><b>{t(hole.name)}</b><span className="mgf-goal">{n > 1 ? `🏆 ${GOAL}` : `❤ ${LIVES - misses}`}</span></div>
+          <div className="mgf-board">
+            <div className="mgf-bhead"><span>{t("Bahn {n}", { n: hi + 1 })}</span><em>{t(hole.name)}</em></div>
+            <div className="mgf-rows">
+              {Array.from({ length: n }, (_, i) => <div key={i} className={`mgf-row ${phase === "play" && i === turn && n > 1 ? "on" : ""}`}><i style={{ background: NINJA[i] }} /><b>{points[i] ?? 0}</b></div>)}
+              <div className="mgf-row mgf-aim">{n > 1 ? <>🏆<b>{GOAL}</b></> : <>❤<b>{LIVES - misses}</b></>}</div>
+            </div>
+          </div>
           {phase === "play" && n > 1 && !shot && <div className="mgf-turn" key={`t${hi}-${turn}`} style={{ background: NINJA[turn] }}><span>{t("Du bist dran!")}</span></div>}
           {msg && phase === "play" && !msg.includes(t(NINJA_NAMES[turn])) && <div className="mgf-msg" key={msg + hi + turn} style={{ background: n > 1 ? NINJA[turn] : "#22c3ee" }}>{msg}</div>}
           {phase === "over" && (
