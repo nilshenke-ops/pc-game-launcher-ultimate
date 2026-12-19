@@ -26,7 +26,7 @@ export default function Minigolf() {
   const isLand = () => typeof window !== "undefined" && window.innerWidth > window.innerHeight * 1.1;
   const [land, setLand] = useState(isLand);
   useEffect(() => { const f = () => setLand(isLand()); window.addEventListener("resize", f); window.addEventListener("orientationchange", f); return () => { window.removeEventListener("resize", f); window.removeEventListener("orientationchange", f); }; }, []);
-  const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const trail = useRef<[number, number][]>([]), wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, land ? MG.h : MG.w, land ? MG.w : MG.h, 0, `${phase}${land}`);
   const holes = mgHoles(course), n = count;
   const order = useRef<number[]>([0]);
@@ -81,6 +81,11 @@ export default function Minigolf() {
       for (const bl of h.blocks) { ctx.save(); ctx.translate(2.5, 2.5); path(ctx, bl); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill(); ctx.restore(); path(ctx, bl); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 3.6; ctx.strokeStyle = "#111"; ctx.stroke(); }
       for (const m of h.mills) { const [a, e] = millEnds(m, time.current); ctx.lineCap = "round"; ctx.strokeStyle = "#111"; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.strokeStyle = "#e0523f"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(m.c[0], m.c[1], 2.6, 0, 7); ctx.fill(); }
       ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(h.cup[0], h.cup[1], MG.cup + 0.4, 0, 7); ctx.fill();
+      { // little waving flag on a pole in the cup
+        const fx = h.cup[0], fy = h.cup[1], wv = Math.sin(time.current * 4) * 1.2;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 16); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#111"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(fx, fy - 16); ctx.quadraticCurveTo(fx + 5, fy - 15 + wv, fx + 9, fy - 13 + wv); ctx.lineTo(fx, fy - 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
       // aim line + power
       const am = aim.current;
       if (am && !b.moving && !b.sunk) {
@@ -94,6 +99,9 @@ export default function Minigolf() {
           ctx.fillStyle = col; ctx.strokeStyle = "#111"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(tx, ty, 1.6 + 1.6 * p, 0, 7); ctx.fill(); ctx.stroke();
         }
       }
+      if (b.moving) { trail.current.push([b.x, b.y]); if (trail.current.length > 14) trail.current.shift(); } else trail.current = [];
+      trail.current.forEach(([x, y], k) => { ctx.fillStyle = `rgba(255,255,255,${(k / trail.current.length) * 0.35})`; ctx.beginPath(); ctx.arc(x, y, MG.r * (0.4 + 0.6 * k / trail.current.length), 0, 7); ctx.fill(); });
+      if (!b.sunk) { ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(b.x + 1.2, b.y + 1.6, MG.r + 1.6, MG.r + 1.2, 0, 0, 7); ctx.fill(); }
       if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.8, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
