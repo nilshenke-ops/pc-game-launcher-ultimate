@@ -38,7 +38,7 @@ export default function Minigolf() {
   function start() { order.current = [0]; /* first hole: the easiest of the course; every later one is random */ setHi(0); setTurn(0); setPoints(Array(n).fill(0)); setMisses(0); setShot(false); ball.current = mgBall(pick(0)); setMsg(n > 1 ? t("{n} ist dran", { n: t(NINJA_NAMES[0]) }) : ""); setPhase("play"); }
   /** One shot per player and hole: a hit scores a point. First to 10 wins; on a tie at the top the match goes on until someone leads. Solo: three misses end the run. */
   function next(hit: boolean) {
-    const c = cur.current, pts = [...c.points]; if (hit) pts[c.turn]++; setPoints(pts);
+    const c = cur.current, pts = [...c.points]; // a hit was already counted the moment the ball dropped
     const ms = c.misses + (hit ? 0 : 1); if (n === 1) setMisses(ms);
     let tn = c.turn + 1, h = c.hi;
     if (tn >= n) {
@@ -62,7 +62,7 @@ export default function Minigolf() {
         const ev = mgStep(b, h, dt, time.current);
         if (ev === "wall") sfx("tap");
         if (ev === "water") { sfx("lose"); buzz(80); setMsg(t("Ins Wasser!")); hit = false; wait = now + 1100; }
-        if (ev === "sink") { sfx("win"); setMsg(t("Hole in One! +1")); hit = true; wait = now + 1200; }
+        if (ev === "sink") { const pp = [...cur.current.points]; pp[cur.current.turn]++; cur.current.points = pp; setPoints(pp); buzz(40); sfx("win"); setMsg(t("Hole in One! +1")); hit = true; wait = now + 1200; }
         if (ev === "stop") { sfx("lose"); setMsg(t("Daneben!")); hit = false; wait = now + 1000; }
         if (wait && now >= wait) { wait = 0; next(hit); }
       }
@@ -126,7 +126,7 @@ export default function Minigolf() {
           <div className="mgf-board top">
             <div className="mgf-bhead"><span>{t("Bahn {n}", { n: hi + 1 })}</span><em>{t(hole.name)}</em></div>
             <div className="mgf-rows">
-              {Array.from({ length: n }, (_, i) => <div key={i} className={`mgf-row ${phase === "play" && i === turn && n > 1 ? "on" : ""}`}><i style={{ background: NINJA[i] }} /><b>{points[i] ?? 0}</b></div>)}
+              {Array.from({ length: n }, (_, i) => <div key={i} className={`mgf-row ${phase === "play" && i === turn && n > 1 ? "on" : ""}`}><i style={{ background: NINJA[i] }} /><b key={points[i] ?? 0} className="mgf-bump">{points[i] ?? 0}</b></div>)}
               <div className="mgf-row mgf-aim">{n > 1 ? <>🏆<b>{GOAL}</b></> : <>❤<b>{LIVES - misses}</b></>}</div>
             </div>
           </div>
