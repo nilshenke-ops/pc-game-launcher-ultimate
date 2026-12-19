@@ -441,3 +441,7 @@
 .mgf-turn span { font-size: 2.1rem; font-weight: 900; letter-spacing: .01em; -webkit-text-stroke: 1.2px #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); left: 22px; top: 52px; }
 .mgf-turn { width: 240px; height: 240px; right: -70px; bottom: -70px; }
 .mgf-turn span { font-size: 1.75rem; left: 16px; top: 66px; }
+
+/* Minigolf: fill every screen edge to edge with grass so the course looks as big as possible */
+.mgf-imm, .mgf-imm .imm-wrap { background: #2e9e3c; }
+.mgf-imm .imm-wrap { padding: 0; }
