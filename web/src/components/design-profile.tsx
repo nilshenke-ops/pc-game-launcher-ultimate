@@ -46,7 +46,11 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
       // Not in the cloud and no PC: one tap creates the account right here (no hunting for a button below the form).
       if (nic && mode === "login" && cloud && valid && await confirmDialog(t("Konto „{u}“ gibt es in der Cloud noch nicht", { u }), t("Jetzt mit diesem Passwort hier anlegen? Danach meldest du dich überall ohne PC an. Hast du dich vertippt, brich ab und versuch es noch einmal."), { ok: t("Ja, anlegen") })) {
         try { await createProfile(u, pw); setNotInCloud(false); toast(t("Konto angelegt – deine Daten sind gespeichert"), "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
-        catch (e2) { toast((e2 as Error).message, "error"); }
+        catch (e2) {
+          // The name exists in the cloud: the login failed because the password there is a different one (e.g. changed on another device earlier).
+          const taken = (e2 as { code?: string }).code === "conflict" || /gibt es schon/i.test((e2 as Error).message);
+          toast(taken ? t("„{u}“ gibt es in der Cloud schon – aber mit einem anderen Passwort. Nimm das Passwort, das du zuletzt auf einem anderen Gerät benutzt hast; die Anzeige am PC kann ein älteres sein.", { u }) : (e2 as Error).message, "error");
+        }
       } else toast((e as Error).message, "error");
     }
     finally { setBusy(false); }

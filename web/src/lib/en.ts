@@ -6921,6 +6921,7 @@ export const en: Record<string, string> = {
   "Änderungen werden automatisch in der Cloud gespeichert – auch wenn dein PC aus ist.": "Changes are saved to the cloud automatically – even when your PC is off.",
   "Benutzername oder Passwort falsch.": "User name or password is wrong.",
   "Diesen Benutzernamen gibt es schon – bitte anmelden.": "This user name already exists – please sign in.",
+  "„{u}“ gibt es in der Cloud schon – aber mit einem anderen Passwort. Nimm das Passwort, das du zuletzt auf einem anderen Gerät benutzt hast; die Anzeige am PC kann ein älteres sein.": "“{u}” already exists in the cloud – but with a different password. Use the password you last used on another device; the one shown on the PC may be older.",
   "Zu viele Versuche – bitte kurz warten und noch mal probieren.": "Too many attempts – please wait a moment and try again.",
   "Die Cloud hat die Anfrage abgelehnt.": "The cloud rejected the request.",
   "Die Cloud hat die Anfrage abgelehnt: {m}": "The cloud rejected the request: {m}",

@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.183.3 – 2026-12-19
+
+### Behoben
+
+- Anmelden ohne PC: gibt es das Konto in der Cloud schon mit anderem Passwort, sagt die Meldung das jetzt klar statt „gibt es noch nicht“ und „gibt es schon“.
+
 ## 3.183.2 – 2026-12-19
 
 ### Behoben
