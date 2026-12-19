@@ -1,24 +1,24 @@
 {
-  "version": "3.175.0",
+  "version": "3.176.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion.exe",
-  "size": 109572273,
-  "sha256": "5040394514f2b8674db251988c6d6326fe25756c72c69c0c2fee337108ea9656",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion.exe",
+  "size": 109572328,
+  "sha256": "56dfe85c64015d8f39ef600944ee9917f398f07ebbe45a390facf2e04f5667da",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.175.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion-3.175.0-win-x64.zip",
-    "size": 103834123,
-    "sha256": "bd81dac11189103323668f9e053e34c1f996244b073639f00206192d0212d6f3"
+    "fileName": "PCGameLauncherCompanion-3.176.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion-3.176.0-win-x64.zip",
+    "size": 103834069,
+    "sha256": "5a6ae07471b3a97a403fde5cd8110ed9b4d0f76641c2e3914e927948d4255312"
   },
-  "notes": "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr.",
+  "notes": "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr."
+      "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand."
     ],
     "behoben": []
   },
-  "signature": "T1mA9aixbVel1Bm+nQETG0wvtN3QMAJwdDGLVXBJ8RSHrcr/SbbIs4KRwxAmsOgxcp9povY7BjPdfNocOgGfCQ=="
+  "signature": "Dsm0f4/Wy5dbvOD+6B1xe5nJMX4VH2LqaXF9U2OcKNaPWzVwPQg6Ks4T6BeuwxHXs3Ha0zmVzXduk/gb0mGUrQ=="
 }

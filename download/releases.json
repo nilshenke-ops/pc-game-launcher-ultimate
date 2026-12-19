@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.176.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion.exe",
+    "size": 109572328,
+    "sha256": "56dfe85c64015d8f39ef600944ee9917f398f07ebbe45a390facf2e04f5667da",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.176.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion-3.176.0-win-x64.zip",
+      "size": 103834069,
+      "sha256": "5a6ae07471b3a97a403fde5cd8110ed9b4d0f76641c2e3914e927948d4255312"
+    },
+    "notes": "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand."
+      ],
+      "behoben": []
+    },
+    "signature": "Dsm0f4/Wy5dbvOD+6B1xe5nJMX4VH2LqaXF9U2OcKNaPWzVwPQg6Ks4T6BeuwxHXs3Ha0zmVzXduk/gb0mGUrQ=="
+  },
+  {
     "version": "3.175.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1230,31 +1254,5 @@
       "behoben": []
     },
     "signature": "ZB1a7L2312q+F1e8R0sKs+mAwwIwJId2TNQ/u6F1cPwNWG4H3KQMSSquqtJvhIlBzs+671tkZ5LcHxVkoV3kfw=="
-  },
-  {
-    "version": "3.140.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion.exe",
-    "size": 106697663,
-    "sha256": "0c24cbbac15f8945961d3096c46c980144e3d49f5d178be2bd813a8f7d4584e0",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.140.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.140.0/PCGameLauncherCompanion-3.140.0-win-x64.zip",
-      "size": 100958584,
-      "sha256": "a40a869dbc1ede8f04d1c37876a8e6e6ee9173b790ab0ac72ce58c7a761d7d22"
-    },
-    "notes": "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert.",
-    "changes": {
-      "neu": [
-        "Gravity Run: Im Einzelspiel läuft jetzt ein CPU-Gegner in einer eigenen Bahn mit; wer zuerst stolpert, verliert."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "Gravity Run: Die Figur wurde an Decke und Boden angeschnitten – sie sitzt jetzt vollständig in der Bahn."
-      ]
-    },
-    "signature": "B6NVd9ShxEWUGtwyjIB1PoPpEJVw2NXE06yuZiPOOXddmZImUDWQ48dAIMp2HX+R2ZeISSz8DifEnR5TjjjKXA=="
   }
 ]
