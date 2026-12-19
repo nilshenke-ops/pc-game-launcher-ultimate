@@ -1,24 +1,24 @@
 {
-  "version": "3.171.0",
+  "version": "3.172.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion.exe",
-  "size": 109572373,
-  "sha256": "8fef3e189fc2028227fde47c2ca5ce453d51e0124a96d693a44e484cb0a9aafc",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.172.0/PCGameLauncherCompanion.exe",
+  "size": 109572256,
+  "sha256": "bab709e663239fa365ee3aaffa9ea99390e211eb6f0e99251623ae0a107a99fa",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.171.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion-3.171.0-win-x64.zip",
-    "size": 103834140,
-    "sha256": "8b474e12706d1cc2d044af3c9bbae8df7974cf08ace561001d091863b8a06dc9"
+    "fileName": "PCGameLauncherCompanion-3.172.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.172.0/PCGameLauncherCompanion-3.172.0-win-x64.zip",
+    "size": 103834118,
+    "sha256": "e4860f5be4263e9591b74ce101b36bd227587eaf14b15bbb9e35925a0cc51616"
   },
-  "notes": "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat.",
+  "notes": "Minigolf: dickere Bahnränder, neue Anzeige oben, „Du bist dran!“ in dickerer Schrift, weißer und größerer Ball, größeres Loch.",
   "changes": {
-    "neu": [
-      "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat."
+    "neu": [],
+    "verbessert": [
+      "Minigolf: dickere Bahnränder, neue Anzeige oben, „Du bist dran!“ in dickerer Schrift, weißer und größerer Ball, größeres Loch."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "krkPCWuBH9H3ffKzVgum9Friaf6rRlfZe6SJup9mk4kw56bPMSPnCW2HV4tVyKyXtZLln3L8Q3WzOb7jN9GAlw=="
+  "signature": "TRCGMlUkox34Ls8m7AgfCevIS78jUzQ/nEem08ezs//2CeDs+U67NRotcdPMb9y1f+OKgrppcEbWni5/XUJsmA=="
 }
