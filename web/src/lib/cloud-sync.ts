@@ -220,12 +220,14 @@ export async function linkPcNow(force = false): Promise<"linked" | "already" | "
   if (client.status.phase !== "online" || client.status.auth !== "ok") return "skipped";
   // The rights may have just been given at the PC (the connection's cached copy is then old): ask the PC once more.
   const me = await client.call<{ isLocal: boolean; permissions: string[] }>("devices.me").catch(() => client.status.me), local = !!me?.isLocal;
-  if (!local && !me?.permissions.includes("admin")) return "skipped";
+  const admin = local || !!me?.permissions.includes("admin");
+  if (!admin && !me?.permissions.includes("manage")) return "skipped";
   if (!force && readJson<string>(NOAUTO_KEY) === s.user) return "skipped";
   linking = true;
   try {
     const st = await client.call<{ linked: boolean; user: string | null; api: string | null }>("cloud.status");
     if (st.linked && st.user === s.user && st.api === s.api) return "already";
+    if (!admin && st.linked && st.user?.toLowerCase() !== s.user.toLowerCase()) return "skipped";   // moving a linked PC to another account needs admin
     const params: Record<string, unknown> = { api: s.api, user: s.user };
     if (local) { params.auth = s.auth; params.enc = s.enc; }
     else {
@@ -319,8 +321,8 @@ export async function diagnoseCloud(): Promise<CheckLine[]> {
   const online = client.status.phase === "online" && client.status.auth === "ok";
   if (!online) { add(false, t("Dieses Gerät ist gerade nicht mit dem PC verbunden. Öffne diese Prüfung am PC selbst – nur dort kann der PC mit dem Konto verbunden werden.")); return out; }
   const me = await client.call<{ isLocal: boolean; permissions: string[] }>("devices.me").catch(() => client.status.me);
-  const admin = !!me?.isLocal || !!me?.permissions.includes("admin");
-  add(admin, admin ? t("Dieses Gerät darf den PC mit dem Konto verbinden.") : t("Dieses Gerät hat am PC kein Admin-Recht – am PC selbst oder mit einem Gerät mit Admin-Recht wiederholen."));
+  const admin = !!me?.isLocal || !!me?.permissions.includes("manage") || !!me?.permissions.includes("admin");
+  add(admin, admin ? t("Dieses Gerät darf den PC mit dem Konto verbinden.") : t("Dieses Gerät darf am PC nichts verwalten – am PC selbst oder mit einem Gerät mit mehr Rechten wiederholen."));
   if (!admin) return out;
   // 3 the PC's own link, repaired when missing
   type PcSt = { linked: boolean; user: string | null; lastPushAt: string | null; lastError: string | null; state: string };

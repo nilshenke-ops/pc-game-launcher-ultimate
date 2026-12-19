@@ -182,7 +182,7 @@ export async function signIn(userIn: string, password: string) {
       // Accounts made before the cloud still live on the PC: an unknown name there is tried on the connected PC once.
       if (!/falsch/i.test((e as Error).message)) throw e;
       // Not in the cloud and no PC to ask: say what is probably the case (the account only exists at the PC) instead of just "wrong".
-      if (client.status.auth !== "ok") throw Object.assign(new Error(t("Dieses Konto ist noch nicht in der Cloud (oder das Passwort ist falsch). Melde dich einmal an einem Gerät an, auf dem der PC verbunden ist – dann zieht das Konto automatisch in die Cloud und geht danach überall ohne PC.")), { notInCloud: true });
+      if (client.status.auth !== "ok") throw Object.assign(new Error(t("Benutzername oder Passwort falsch – oder das Konto gibt es noch nicht in der Cloud. Prüfe das Passwort (Groß-/Kleinschreibung zählt).")), { notInCloud: true });
     }
   }
   const k = await deriveKeys(user, password);

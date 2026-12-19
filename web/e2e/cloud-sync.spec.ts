@@ -83,7 +83,7 @@ async function startPc() {
   const dotnet = process.env.DOTNET ?? (existsSync("/opt/dotnet/dotnet") ? "/opt/dotnet/dotnet" : "dotnet");
   mkdirSync(dataDir, { recursive: true });
   if (!existsSync(join(dataDir, "settings.json"))) writeFileSync(join(dataDir, "settings.json"), JSON.stringify({ port: PC_PORT, lanAccess: false, pcName: "CLOUD-TEST-PC", webAppUrl: HOSTED_SITE, pluginCatalogUrl: "", updateManifestUrl: "" }));
-  pc = spawn(dotnet, [dll, "--data", dataDir], { env: { ...process.env, PGL_WEB_DIR: join(ROOT, "web/dist"), PGL_ADMIN_TOKEN_FILE: join(work, "admin.txt") }, stdio: "ignore", detached: true });
+  pc = spawn(dotnet, [dll, "--data", dataDir], { env: { ...process.env, PGL_WEB_DIR: join(ROOT, "web/dist"), PGL_ADMIN_TOKEN_FILE: join(work, "admin.txt"), PGL_PCLINK_API: "off" }, stdio: "ignore", detached: true });
   await waitFor(`${PC}/healthz`);
 }
 function stopPc() { if (pc?.pid) { try { process.kill(-pc.pid, "SIGTERM"); } catch { /* gone */ } } pc = null; }
@@ -160,7 +160,7 @@ test("1–3 PC läuft, Änderungen am PC, Übertragung in die Cloud – verschl�
   await expect.poll(async () => (await libraryOf())?.find((i) => i.name === "Cloud Testspiel"), { timeout: 20_000 }).toMatchObject({ favorite: true, categories: ["Indie"], rating: 4 });
 });
 
-test("Handy mit Admin-Recht verbindet den PC mit dem Konto (versiegelt) – ohne Admin-Recht passiert nichts", async ({ browser }) => {
+test("Gekoppeltes Handy (Standardrechte) verbindet den noch freien PC mit dem Konto (versiegelt) – nur mit Ansehen/Starten passiert nichts", async ({ browser }) => {
   // The PC forgets the account; the phone (signed in with the account, paired with this PC) hands it over again.
   await rpc("cloud.unlink");
   expect((await rpc("cloud.status")).linked).toBe(false);
@@ -173,12 +173,12 @@ test("Handy mit Admin-Recht verbindet den PC mit dem Konto (versiegelt) – ohne
   await rpc("pairing.decide", { requestId: req.requestId, approve: true, permissions: ["view", "launch"] });
   await expect(phone.getByText("Gaming-Zentrale").first()).toBeVisible({ timeout: 20_000 });
   const dev = (await rpc("devices.list")).devices[0];
-  // Without the admin right the PC is NOT connected (the account keys would travel to it).
+  // Without the right "manage" the PC is NOT connected.
   await rpc("devices.setPermissions", { id: dev.id, permissions: ["view", "launch"] });
   await phone.waitForTimeout(4000);
   expect((await rpc("cloud.status")).linked).toBe(false);
-  // With it, the phone seals the keys for the PC and the PC takes the account over by itself.
-  await rpc("devices.setPermissions", { id: dev.id, permissions: ["view", "launch", "manage", "admin"] });
+  // With the default rights of a paired device (no admin), the phone seals the keys for the PC and the PC takes the account over by itself.
+  await rpc("devices.setPermissions", { id: dev.id, permissions: ["view", "launch", "soundboard", "manage"] });
   await expect.poll(async () => (await rpc("cloud.status")).linked, { timeout: 40_000 }).toBe(true);
   expect((await rpc("cloud.status")).user).toBe(USER);
   await expect.poll(async () => (await pullAll()).pcAt, { timeout: 30_000 }).not.toBeNull();

@@ -371,7 +371,7 @@
     "obs.replayToggle": "launch",
     "cloud.status": "view",
     "link.ticket": "view",
-    "cloud.link": "admin",
+    "cloud.link": "manage",
     "cloud.unlink": "admin",
     "cloud.syncNow": "manage",
     "inbox.list": "view",

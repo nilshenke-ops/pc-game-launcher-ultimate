@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.184.0 – 2026-12-19
+
+### Behoben
+
+- Anmelden mit falschem Passwort: Der Dialog sagt jetzt ehrlich „nicht gefunden – oder Passwort falsch“ (die Cloud verrät aus Sicherheitsgründen nicht, ob ein Name existiert), statt „gibt es noch nicht“ zu behaupten.
+- Spielebibliothek und „Zuletzt gespielt“ fehlten in der Cloud, weil sich der PC nur mit einem Gerät mit Admin-Recht mit dem Konto verbinden ließ – ein normal gekoppeltes iPad hat dieses Recht nicht. Jetzt reicht das Standard-Recht „Verwalten“, um einen noch nicht verbundenen PC mit dem eigenen Konto zu verbinden; der PC zeigt dazu einen Hinweis. Ein PC, der schon mit einem anderen Konto verbunden ist, lässt sich weiterhin nur mit Admin-Recht umstellen.
+
+### Hinweis
+
+- Der Begleiter am PC muss auf diese Version aktualisiert sein; danach das iPad einmal mit dem PC verbinden (WLAN/Tailscale) – der PC übernimmt dann das Konto und lädt seine Spiele hoch.
+- Nicht getestet: die echte Cloud im Internet und ein echtes iPad. Der Soundboard-Cloud-Test (e2e) scheitert schon vor dieser Änderung.
+
 ## 3.183.3 – 2026-12-19
 
 ### Behoben

@@ -19,6 +19,7 @@ export function CloudSyncCard() {
   const s = useCloudSync();
   const pcOnline = conn.phase === "online" && conn.auth === "ok";
   const canAdmin = pcOnline && (!!conn.me?.isLocal || !!conn.me?.permissions.includes("admin"));
+  const canLink = pcOnline && (canAdmin || !!conn.me?.permissions.includes("manage"));
   const pc = useRpc<PcCloud>("cloud.status", {}, ["cloud"], pcOnline);
   const [busy, setBusy] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -97,7 +98,7 @@ export function CloudSyncCard() {
         )}
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <Button icon={<RefreshCw size={16} />} busy={busy} onClick={() => run(async () => { await flushOps(); await pullNow(); if (pcOnline) await client.call("cloud.syncNow").catch(() => undefined); }, t("Abgleich abgeschlossen"))}>{t("Jetzt abgleichen")}</Button>
-          {canAdmin && !pcLinked && <Button variant="primary" busy={busy} onClick={() => run(async () => { setAutoLink(true); const r = await linkPcNow(true); if (r === "failed") throw new Error(t("Der PC konnte nicht mit der Cloud verbunden werden.")); }, t("PC mit dem Konto verbunden"))}>{t("PC mit diesem Konto verbinden")}</Button>}
+          {canLink && !pcLinked && <Button variant="primary" busy={busy} onClick={() => run(async () => { setAutoLink(true); const r = await linkPcNow(true); if (r === "failed") throw new Error(t("Der PC konnte nicht mit der Cloud verbunden werden.")); }, t("PC mit dem Konto verbunden"))}>{t("PC mit diesem Konto verbinden")}</Button>}
           {canAdmin && pcLinked && <Button variant="ghost" busy={busy} onClick={() => run(async () => { setAutoLink(false); await client.call("cloud.unlink"); }, t("PC von der Cloud getrennt"))}>{t("PC von der Cloud trennen")}</Button>}
         </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>

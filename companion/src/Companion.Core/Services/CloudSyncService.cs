@@ -80,6 +80,7 @@ public sealed class CloudSyncService : IDisposable
 
     /// <summary>The linked account's cloud address (null without an account).</summary>
     public string? ApiBase => _store.Snapshot().Api;
+    public string? LinkedUser => Linked ? _store.Snapshot().User : null;
 
     public bool Linked { get { var f = _store.Snapshot(); return f.User != null && f.TokenProtected != null && f.EncProtected != null; } }
 

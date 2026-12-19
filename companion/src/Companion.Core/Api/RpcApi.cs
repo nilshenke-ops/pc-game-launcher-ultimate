@@ -532,7 +532,15 @@ public static class RpcApi
             }
             else if (!ctx.Session.IsLocalAdmin) throw new RpcException("forbidden", "Vom Handy aus nur versiegelt.");
             if (auth == null || enc == null) throw new RpcException("invalid-params", "Schlüssel fehlen.");
-            return await s.CloudSync.LinkAsync(ctx.OptStr("api", 300), ctx.Str("user", 30), auth, enc);
+            var user = ctx.Str("user", 30);
+            // A paired device with "manage" may hand a PC that is not linked yet its account (the usual phone/tablet has no admin right):
+            // the PC then only uploads what such a device may see anyway (secrets never leave the PC). Moving a linked PC to another account stays admin-only.
+            var admin = ctx.Session.Has(Permissions.Admin);
+            if (!admin && s.CloudSync.Linked && !string.Equals(s.CloudSync.LinkedUser, user.Trim(), StringComparison.OrdinalIgnoreCase))
+                throw new RpcException("forbidden", "Der PC ist schon mit einem anderen Cloud-Konto verbunden – umstellen kann nur ein Gerät mit Admin-Recht oder der PC selbst.");
+            var result = await s.CloudSync.LinkAsync(ctx.OptStr("api", 300), user, auth, enc);
+            if (!ctx.Session.IsLocalAdmin) try { s.Platform.Desktop.ShowToast("Mit Cloud-Konto verbunden", $"{ctx.Session.Who} hat diesen PC mit dem Konto „{user.Trim()}“ verbunden. Trennen: Profil → Cloud am PC."); } catch { /* the notice is optional */ }
+            return result;
         });
         rpc.Register("cloud.unlink", async _ => await s.CloudSync.UnlinkAsync());
         rpc.Register("cloud.syncNow", async _ => { await s.CloudSync.SyncAsync(force: true); return s.CloudSync.Status(); });

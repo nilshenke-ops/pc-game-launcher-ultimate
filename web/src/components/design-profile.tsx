@@ -44,7 +44,7 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
       const nic = !!(e as { notInCloud?: boolean }).notInCloud;
       setNotInCloud(nic);
       // Not in the cloud and no PC: one tap creates the account right here (no hunting for a button below the form).
-      if (nic && mode === "login" && cloud && valid && await confirmDialog(t("Konto „{u}“ gibt es in der Cloud noch nicht", { u }), t("Jetzt mit diesem Passwort hier anlegen? Danach meldest du dich überall ohne PC an. Hast du dich vertippt, brich ab und versuch es noch einmal."), { ok: t("Ja, anlegen") })) {
+      if (nic && mode === "login" && cloud && valid && await confirmDialog(t("Konto „{u}“ nicht gefunden – oder Passwort falsch", { u }), t("Aus Sicherheitsgründen sagt die Cloud nicht, ob es den Namen gibt. Gibt es „{u}“ schon, ist dein Passwort falsch: dann brich ab und tippe es noch einmal ein. Ist das Konto neu, kannst du es jetzt mit diesem Passwort anlegen.", { u }), { ok: t("Neu anlegen") })) {
         try { await createProfile(u, pw); setNotInCloud(false); toast(t("Konto angelegt – deine Daten sind gespeichert"), "success"); setPw(""); setPw2(""); refresh(); window.dispatchEvent(new Event("pgl-account")); onDone?.(); }
         catch (e2) {
           // The name exists in the cloud: the login failed because the password there is a different one (e.g. changed on another device earlier).
@@ -91,7 +91,7 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
               <Button type="submit" variant="primary" icon={mode === "login" ? <LogIn size={15} /> : <UserPlus size={15} />} busy={busy} disabled={!valid || !allowed}>{mode === "login" ? t("Anmelden") : t("Konto anlegen")}</Button>
               {notInCloud && mode === "login" && cloud && (
                 <Banner kind="info" title={t("Ohne PC weitermachen")}>
-                  <p className="small" style={{ margin: "0 0 8px" }}>{t("Dieses Konto gibt es in der Cloud noch nicht. Du musst nicht auf den PC warten: Lege „{u}“ mit diesem Passwort jetzt hier an – es geht sofort und überall ohne PC. Die Daten, die nur auf dem PC liegen (Spiele, Deck), bleiben dort.", { u })}</p>
+                  <p className="small" style={{ margin: "0 0 8px" }}>{t("Konto nicht gefunden – oder das Passwort ist falsch. Gibt es „{u}“ schon, tippe das Passwort noch einmal ein. Ist das Konto neu, lege es mit diesem Passwort jetzt hier an – es geht sofort und überall ohne PC. Die Daten, die nur auf dem PC liegen (Spiele, Deck), bleiben dort.", { u })}</p>
                   <Button size="sm" variant="primary" icon={<UserPlus size={14} />} busy={busy} disabled={!valid} onClick={() => void run(() => createProfile(u, pw), t("Konto angelegt – deine Daten sind gespeichert"))}>{t("Konto jetzt hier anlegen")}</Button>
                 </Banner>
               )}
