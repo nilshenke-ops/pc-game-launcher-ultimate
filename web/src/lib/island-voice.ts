@@ -55,7 +55,7 @@ export function resolveStt(engine: SttEngine = sttEngine(), r = sttReady()): Stt
   if (engine === "browser") return r.browser ? "browser" : null;
   if (engine === "groq") return r.groq ? "groq" : r.browser ? "browser" : eleven();
   if (engine === "eleven") return eleven() ?? (r.groq ? "groq" : r.browser ? "browser" : null);
-  return r.browser ? "browser" : eleven() ?? (r.groq ? "groq" : null);
+  return r.browser ? "browser" : r.groq ? "groq" : null;                  // "auto" never uses ElevenLabs – only when chosen
 }
 export const whisperUsable = () => { const r = resolveStt(); return r !== null && r !== "browser"; };   // kept for older callers
 

@@ -9810,7 +9810,7 @@ export const en: Record<string, string> = {
   "Herunterladen ({mb} MB)": "Download ({mb} MB)",
   "Lädt … {p} %": "Loading … {p} %",
   "Lokal realistisch (kostenlos)": "Local realistic (free)",
-  "JARVIS-Stimme (VoiceStudio am PC), sonst ElevenLabs, dann die lokale JARVIS-Stimme – sonst Browser": "JARVIS voice (VoiceStudio on the PC), otherwise ElevenLabs, then the local JARVIS voice – otherwise browser",
+  "JARVIS-Stimme (VoiceStudio am PC), sonst die lokale Stimme – sonst Browser; ElevenLabs nur bei eigener Wahl": "JARVIS voice (VoiceStudio on the PC), otherwise the local voice – otherwise the browser; ElevenLabs only when chosen",
   "JARVIS (VoiceStudio)": "JARVIS (VoiceStudio)",
   "eigene JARVIS-Stimme vom PC, kostenlos; PC aus: lokale JARVIS-Stimme": "JARVIS's own voice from the PC, free; PC off: local JARVIS voice",
   "neuronale Stimme auf diesem Gerät, einmal laden": "neural voice on this device, download once",

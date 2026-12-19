@@ -108,19 +108,19 @@ export function speak(text: string, lang = document.documentElement.lang === "en
       .then((ok) => { if (!ok && mine === seq) speakDevice(say, lang, mine); });
     return;
   }
-  if (engine === "piper" || (engine === "auto" && !elevenReady() && !elevenDeviceReady() && piperHas() && lang.startsWith("de"))) {
+  if (engine === "piper" || (engine === "auto" && piperHas() && lang.startsWith("de"))) {
     // free neural voice on this device (Piper) – nothing leaves the device; anything that goes wrong → the browser voice
     void import("./voice-piper").then((m) => { stopPiperLater = m.stopPiper; return m.speakPiper(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
       .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
     return;
   }
-  if (engine !== "browser" && !elevenReady() && elevenDeviceReady() && deviceCharsLeft() >= say.length) {
+  if (engine === "eleven" && !elevenReady() && elevenDeviceReady() && deviceCharsLeft() >= say.length) {
     // this device's own ElevenLabs key: text → MP3 straight from here; anything that goes wrong → the browser voice
     void localAi().then((m) => m.speakElevenDevice(say)).then((b) => { countDeviceChars(say.length); return playElevenBlob(b, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
       .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, (e) => { setTtsProblem((e as Error).message || "ElevenLabs"); if (mine === seq) speakBrowser(say, lang); });
     return;
   }
-  if (engine !== "browser" && elevenReady()) {
+  if (engine === "eleven" && elevenReady()) {
     void speakEleven(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } })
       .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); });
     return;

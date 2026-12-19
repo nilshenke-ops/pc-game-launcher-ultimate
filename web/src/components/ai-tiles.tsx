@@ -78,7 +78,7 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
     { name: "ElevenLabs", state: pcEleven || deviceEleven ? "works" : elevenPcKeySet() ? "begun" : "none", note: pcEleven ? t("am PC eingeschaltet") : deviceEleven ? t("Schlüssel dieses Geräts") : elevenPcKeySet() ? t("am PC noch nicht eingeschaltet") : t("ElevenLabs-Schlüssel nötig") },
   ];
   const ttsOpt: [TtsEngine, string, string][] = [
-    ["auto", t("Automatisch"), t("JARVIS-Stimme (VoiceStudio am PC), sonst ElevenLabs, dann die lokale JARVIS-Stimme – sonst Browser")],
+    ["auto", t("Automatisch"), t("JARVIS-Stimme (VoiceStudio am PC), sonst die lokale Stimme – sonst Browser; ElevenLabs nur bei eigener Wahl")],
     ["browser", t("Browser-Stimme"), t("kostenlos, klingt je nach Gerät unterschiedlich")],
     ["studio", t("JARVIS (VoiceStudio)"), t("eigene JARVIS-Stimme vom PC, kostenlos; PC aus: lokale JARVIS-Stimme")],
     ["eleven", "ElevenLabs", t("natürlichste Stimme, eigenes Kontingent")],

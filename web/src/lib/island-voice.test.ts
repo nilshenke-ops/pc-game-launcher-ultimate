@@ -22,8 +22,8 @@ const R = (o: Partial<{ studio: boolean; browser: boolean; groq: boolean; eleven
 describe("Welche Spracherkennung hört zu", () => {
   it("Automatisch: Browser, wo es ihn gibt – sonst Scribe/Whisper, damit das Mikrofon auch in Firefox geht", () => {
     expect(resolveStt("auto", R({ browser: true, groq: true }))).toBe("browser");
-    expect(resolveStt("auto", R({ elevenPc: true }))).toBe("eleven-pc");                                    // Firefox + key at the PC
-    expect(resolveStt("auto", R({ elevenDevice: true, groq: true }))).toBe("eleven-device");
+    expect(resolveStt("auto", R({ elevenPc: true }))).toBeNull();                                    // Firefox + key at the PC
+    expect(resolveStt("auto", R({ elevenDevice: true, groq: true }))).toBe("groq");
     expect(resolveStt("auto", R({ groq: true }))).toBe("groq");
     expect(resolveStt("auto", R())).toBeNull();                                                             // cannot listen at all
   });
