@@ -1,24 +1,25 @@
 {
-  "version": "3.183.0",
+  "version": "3.183.1",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion.exe",
-  "size": 109584678,
-  "sha256": "73277d77716549cd226ccc967b72c38d1e0c5a3eed60eeb06de900e7ebc6d952",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.1/PCGameLauncherCompanion.exe",
+  "size": 109585288,
+  "sha256": "5834055fefafbb52703aaf9984e7f1ebc20596abccd85ccdc7e957fedbeff881",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.183.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion-3.183.0-win-x64.zip",
-    "size": 103845573,
-    "sha256": "1037fc1198942e07d8871c57af2d417f8bd4dba97e81629131133ccf277c3562"
+    "fileName": "PCGameLauncherCompanion-3.183.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.1/PCGameLauncherCompanion-3.183.1-win-x64.zip",
+    "size": 103846011,
+    "sha256": "184c46cec86042926e1ea37ec14f0dfd0192aef94f0d0b738f4c4509a3c9871d"
   },
-  "notes": "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.",
+  "notes": "Live-Mitschrift: mit Whisper am PC erscheinen die Worte schon beim Sprechen. · Mikrofon mit Echo- und Rauschunterdrückung; Whisper erkennt gleichbleibend (Temperatur 0).",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren."
+      "Live-Mitschrift: mit Whisper am PC erscheinen die Worte schon beim Sprechen.",
+      "Mikrofon mit Echo- und Rauschunterdrückung; Whisper erkennt gleichbleibend (Temperatur 0)."
     ],
     "behoben": []
   },
-  "signature": "8HDhIm47byFefGw8uOwYqPSekMMKAIoCEVYU27kX3cbaQDcdsnMstK9vmeoRb3QqMyy4UCNNj9OsBmKIOl/B9Q=="
+  "signature": "O4EaVihN5OMXSh5K6e4MtoE/KvN8Ai1YQLh4P2Ul2erXwRfkeoaWXba2jo+Pb1E9w2l8dOrkR41wobVHFoWXag=="
 }
