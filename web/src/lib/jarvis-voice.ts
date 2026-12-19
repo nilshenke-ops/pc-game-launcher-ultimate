@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { elevenReady, playElevenBlob, setTtsProblem, speakEleven, stopEleven } from "./voice-eleven";
 import { elevenDeviceReady, localAi } from "./local-ai";
+import { speakStudio, studioReady } from "./voice-studio";
 
 const KEY = "pgl.jarvis.voice";
 let on = readJson<boolean>(KEY) ?? true;
@@ -65,11 +66,11 @@ function voiceFor(lang: string): SpeechSynthesisVoice | null {
 }
 
 // ---- which voice speaks: "auto" = ElevenLabs when it is ready (at the PC, or with this device's own key), otherwise the browser voice; "browser" = never ElevenLabs.
-export type TtsEngine = "auto" | "browser" | "eleven" | "ttsff" | "piper";
+export type TtsEngine = "auto" | "browser" | "eleven" | "ttsff" | "piper" | "studio";
 const TTS_KEY = "pgl.ttsEngine", TTS_USED = "pgl.ttsEleven";
 const TTS_MONTHLY_CHARS = 15000;                                   // this device's own cap for its own ElevenLabs key
 const tl = new Set<() => void>();
-export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" || v === "ttsff" || v === "piper" ? v : "auto"; } catch { return "auto"; } }
+export function ttsEngine(): TtsEngine { try { const v = localStorage.getItem(TTS_KEY); return v === "browser" || v === "eleven" || v === "ttsff" || v === "piper" || v === "studio" ? v : "auto"; } catch { return "auto"; } }
 export const setTtsEngine = (e: TtsEngine) => { try { localStorage.setItem(TTS_KEY, e); } catch { /* blocked */ } tl.forEach((l) => l()); };
 export const useTtsEngine = () => useSyncExternalStore((fn) => { tl.add(fn); return () => { tl.delete(fn); }; }, ttsEngine);
 function deviceCharsLeft(): number {
@@ -101,6 +102,12 @@ export function speak(text: string, lang = document.documentElement.lang === "en
       .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
     return;
   }
+  if ((engine === "studio" || engine === "auto") && studioReady() && lang.startsWith("de")) {
+    // JARVIS's own voice from VoiceStudio on the PC; when it fails → the on-device JARVIS voice (Piper), then the browser voice
+    void speakStudio(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } })
+      .then((ok) => { if (!ok && mine === seq) speakDevice(say, lang, mine); });
+    return;
+  }
   if (engine === "piper" || (engine === "auto" && !elevenReady() && !elevenDeviceReady() && piperHas() && lang.startsWith("de"))) {
     // free neural voice on this device (Piper) – nothing leaves the device; anything that goes wrong → the browser voice
     void import("./voice-piper").then((m) => { stopPiperLater = m.stopPiper; return m.speakPiper(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
@@ -127,6 +134,12 @@ export function sentences(text: string): string[] {
   const out: string[] = [];
   for (const p of parts) { if (out.length && out[out.length - 1].length < 28) out[out.length - 1] += " " + p; else out.push(p); }   // no one-word utterances
   return out;
+}
+
+function speakDevice(say: string, lang: string, mine: number) {
+  if (!piperHas()) { speakBrowser(say, lang); return; }
+  void import("./voice-piper").then((m) => { stopPiperLater = m.stopPiper; return m.speakPiper(say, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
+    .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, () => { if (mine === seq) speakBrowser(say, lang); });
 }
 
 function speakBrowser(say: string, lang: string) {

@@ -2,11 +2,37 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { CheckCircle2, Clock, Eye, KeyRound, Link2, LogOut, MonitorSmartphone, Palette, QrCode, ShieldCheck, Smartphone, XCircle } from "lucide-react";
-import { client, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
+import { client, accountLinkTarget, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
 import { directPairUrl, pcAddressToWs, wsToPcAddress, isLoopbackAddress } from "../lib/address";
 import { t } from "../lib/i18n";
 import { useConn, useEvent, useNow, useRpc, toast } from "../lib/hooks";
-import { Banner, Button, Card, Field, PageHead } from "../components/ui";
+import { Banner, Button, Card, Field, Modal, PageHead } from "../components/ui";
+import { createPortal } from "react-dom";
+import { Cloud } from "lucide-react";
+import { session } from "../lib/design-account";
+import { AccountPanel } from "../components/design-profile";
+
+/** Website without Tailscale: the PC and this device meet at the account's cloud link – no address, no VPN, no router setting. */
+function AccountConnect({ onUse }: { onUse: () => void }) {
+  const [, setTick] = useState(0);
+  const [login, setLogin] = useState(false);
+  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("pgl-account", f); window.addEventListener("storage", f); return () => { window.removeEventListener("pgl-account", f); window.removeEventListener("storage", f); }; }, []);
+  const link = accountLinkTarget();
+  const acct = session();
+  return (
+    <Banner kind="info" title={t("Ohne Tailscale: über dein Cloud-Konto verbinden")}>
+      {link ? <>
+        <p className="small" style={{ margin: "4px 0 8px" }}>{t("Dieses Gerät ist als „{u}“ angemeldet. Ist am PC im Nexus Gaming Hub unter „Cloud“ dasselbe Konto angemeldet, findet die Seite deinen PC darüber – in jedem Netz, ohne Adresse und ohne Code.", { u: link.user })}</p>
+        <Button variant="primary" block icon={<Cloud size={17} />} onClick={onUse}>{t("Über mein Konto verbinden")}</Button>
+      </> : <>
+        <p className="small" style={{ margin: "4px 0 8px" }}>{acct ? t("Dieses Gerät ist als „{u}“ nur lokal angemeldet. Melde dich mit deinem Cloud-Konto an – demselben wie am PC unter „Cloud“. Dann findet die Seite deinen PC in jedem Netz, ohne Adresse und ohne Code.", { u: acct.user }) : t("Melde dich mit deinem Cloud-Konto an – demselben wie am PC im Nexus Gaming Hub unter „Cloud“. Dann findet die Seite deinen PC in jedem Netz, ohne Adresse und ohne Code.")}</p>
+        <Button variant="primary" block icon={<Cloud size={17} />} onClick={() => setLogin(true)}>{t("Mit Cloud-Konto anmelden")}</Button>
+      </>}
+      <p className="small muted" style={{ margin: "8px 0 0" }}>{t("Ohne Konto: Einmal koppeln reicht – mit Tailscale oder im selben WLAN über den QR-Code. Danach findet dieses Gerät deinen PC in jedem Netz von selbst über die Cloud.")}</p>
+      {login && createPortal(<Modal title={t("Anmelden oder registrieren")} onClose={() => setLogin(false)}><AccountPanel onDone={() => { setLogin(false); client.linkChanged(); }} /></Modal>, document.body)}
+    </Banner>
+  );
+}
 
 const PENDING_KEY = "pgl.pairing";
 
@@ -87,6 +113,16 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
     }
   }, [code, name]);
 
+  // The typed/stale PC address (e.g. a Tailscale name) is dropped: the connection then goes straight to the account's cloud link.
+  const useAccount = () => {
+    writeJson(PENDING_KEY, null, "session");
+    setServerUrl(null);
+    setError(null);
+    client.restart();
+    toast(t("Verbinde über dein Konto …"), "info");
+    navigate("/", { replace: true });
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -118,7 +154,7 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
     else if (conn.phase === "offline" && conn.lastError) {
       setConnecting(false);
       setState({ step: "form" });
-      setError({ code: "unreachable", message: t("Der PC ist unter dieser Adresse nicht erreichbar. Prüfe: Ist der PC an und läuft der Nexus Gaming Hub? Bei einer …ts.net-Adresse: Ist die Tailscale-App am Handy an und mit demselben Konto angemeldet (sonst findet das Handy den Namen nicht – Fehler „ERR_NAME_NOT_RESOLVED“)? Stimmt die Adresse mit der im Nexus Gaming Hub unter „Gerät koppeln“ überein? Ohne Tailscale am Handy: am PC unter Einstellungen → Verbindung „Für Handys ohne Tailscale einschalten“ (Funnel) – oder im selben WLAN den QR-Code am PC scannen.") });
+      setError({ code: "unreachable", message: t("Der PC ist unter dieser Adresse nicht erreichbar. Prüfe: Ist der PC an und läuft der Nexus Gaming Hub? Bei einer …ts.net-Adresse: Ist die Tailscale-App am Handy an und mit demselben Konto angemeldet (sonst findet das Handy den Namen nicht – Fehler „ERR_NAME_NOT_RESOLVED“)? Stimmt die Adresse mit der im Nexus Gaming Hub unter „Gerät koppeln“ überein? Ohne Tailscale: oben „Über dein Cloud-Konto verbinden“ (am PC muss dasselbe Konto unter „Cloud“ angemeldet sein) – oder im selben WLAN den QR-Code am PC scannen.") });
     }
   }, [connecting, conn.phase, conn.hello, conn.lastError, request]);
 
@@ -143,6 +179,7 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
         <Card>
           {(state.step === "form" || state.step === "sending") && (
             <form className="stack" onSubmit={submit}>
+              {HOSTED && <AccountConnect onUse={useAccount} />}
               <Field label={t("Kopplungscode")} error={error?.message}>
                 <input className="input code-input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX" maxLength={9} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required aria-invalid={!!error} />
               </Field>

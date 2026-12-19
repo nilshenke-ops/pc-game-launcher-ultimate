@@ -8,7 +8,7 @@ import { SheetNav } from "./sidebar-nav";
 import { MockNav } from "./mock-nav";
 import { JarvisIsland } from "./jarvis-island";
 import { useInAppIsland } from "../lib/island-inapp";
-import { client, exitDemo, HOSTED, lanPc } from "../lib/rpc";
+import { accountLinkTarget, client, exitDemo, HOSTED, lanPc } from "../lib/rpc";
 import { connView, isHomeNetworkHost } from "../lib/conn-state";
 import { DEMO_BUILD } from "../lib/demo-flag";
 import { t } from "../lib/i18n";
@@ -324,7 +324,7 @@ function StatusStrip({ preview, waiting, home, hidePreview, onShowOutbox }: { pr
   const lanHome = HOSTED && location.protocol === "https:" ? lanPc() : null;
   const detail = [
     lanHome && preview ? t("Diese Website (https) darf den PC im WLAN nicht direkt erreichen. Im WLAN läuft die App direkt vom PC unter {u} – dort ist dieses Gerät gekoppelt. Tipp: Diese PC-Seite zum Home-Bildschirm hinzufügen (Geräte & Verbindungen → „Als App auf den Home-Bildschirm“).", { u: lanHome.replace(/^http:\/\//, "") }) : null,
-    cloudWait ? t("Dein Konto ist angemeldet, deine Cloud-Daten sind da. Sobald dein PC an ist und der Begleiter läuft, verbindet sich diese Seite von selbst – ohne QR-Code, ohne Code und ohne erneutes Anmelden.") : null,
+    cloudWait ? (accountLinkTarget() ? t("Dein Konto ist angemeldet, deine Cloud-Daten sind da. Sobald dein PC an ist und der Begleiter läuft, verbindet sich diese Seite von selbst – ohne QR-Code, ohne Code und ohne erneutes Anmelden.") : t("Dieses Gerät ist mit deinem PC gekoppelt. Sobald der PC an ist und der Begleiter läuft, verbindet sich diese Seite über die Cloud von selbst – in jedem Netz, ohne Tailscale und ohne Anmeldung.")) : null,
     cloudDown ? t("Die Cloud antwortet gerade nicht. Es wird in wachsenden Abständen erneut versucht; im WLAN verbindet sich die Seite weiter direkt mit dem PC.") : null,
     preview && !cloudWait && !cloudDown ? t("Du kannst schon alles einrichten – Spiele bearbeiten, Sounds, Profile, Hotkeys, Aktionen, Automatisierungen, Plugins, Design. Übertragen wird beim ersten Verbinden.") : null,
     paused ? `${conn.authError ?? ""} ${t("Sobald der Datenschutzmodus am PC aus ist, verbindet sich dieses Gerät von selbst wieder. Angezeigt wird bis dahin der letzte Stand.")}`.trim() : null,

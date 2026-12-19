@@ -29,7 +29,7 @@ public sealed class RelayClient : IAsyncDisposable
 
     readonly string _name, _label;
     /// <param name="name">"relay" (self-hosted relay server) or "cloudlink" (the account's cloud link – same frames, see cloud-account-worker/src/link.js).</param>
-    public RelayClient(RpcServer rpc, string name = "relay") { _rpc = rpc; _name = name; _label = name == "relay" ? "Relay" : "Cloud-Verbindung"; }
+    public RelayClient(RpcServer rpc, string name = "relay") { _rpc = rpc; _name = name; _label = name == "relay" ? "Relay" : name == "pclink" ? "Cloud-Verbindung (ohne Konto)" : "Cloud-Verbindung"; }
 
     public object Status() => new { state = State, url = Url, lastError = LastError, connectedAt = ConnectedAt, clients = _channels.Count };
 
@@ -48,13 +48,14 @@ public sealed class RelayClient : IAsyncDisposable
         Log.Warn(_name, problem);
     }
 
-    public void Start(string url, string companionId, string secret)
+    /// <param name="clientKeyHash">Only for the PC link ("pclink"): SHA-256 of the key that paired devices present at the link.</param>
+    public void Start(string url, string companionId, string secret, string? clientKeyHash = null)
     {
         _ = StopAsync();
         Url = url;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        _loop = Task.Run(() => Loop(CompanionEndpoint(url), companionId, secret, ct));
+        _loop = Task.Run(() => Loop(CompanionEndpoint(url), companionId, secret, clientKeyHash, ct));
     }
 
     void SetState(string s, string? error = null)
@@ -65,7 +66,7 @@ public sealed class RelayClient : IAsyncDisposable
         _rpc.Broadcast(_name + ".status", Status());
     }
 
-    async Task Loop(string endpoint, string id, string secret, CancellationToken ct)
+    async Task Loop(string endpoint, string id, string secret, string? key, CancellationToken ct)
     {
         var delay = TimeSpan.FromSeconds(2);
         while (!ct.IsCancellationRequested)
@@ -81,7 +82,7 @@ public sealed class RelayClient : IAsyncDisposable
                     await ws.ConnectAsync(new Uri(endpoint), connectCts.Token);
                 }
                 _ws = ws;
-                await SendRaw(JsonSerializer.Serialize(new { t = "auth", id, secret, protocol = RpcServer.ProtocolVersion }));
+                await SendRaw(key == null ? JsonSerializer.Serialize(new { t = "auth", id, secret, protocol = RpcServer.ProtocolVersion }) : JsonSerializer.Serialize(new { t = "auth", id, secret, key, protocol = RpcServer.ProtocolVersion }));
                 var first = await Receive(ws, ct);
                 using (var doc = JsonDocument.Parse(first ?? "{}"))
                 {

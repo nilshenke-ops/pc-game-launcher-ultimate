@@ -5,7 +5,13 @@
 import { setTtsProblem, stopEleven } from "./voice-eleven";
 import { sentences } from "./jarvis-voice";
 
+/** JARVIS's own trained voice (fine-tuned from Thorsten on VoiceStudio audio of the "JARVIS" profile). Empty = not published yet. */
+export const JARVIS_BASE: string = "";
+const JARVIS_ID = "de_DE-jarvis-medium";
+const custom = (id: string) => (id === JARVIS_ID && JARVIS_BASE ? `${JARVIS_BASE}/${JARVIS_ID}.onnx` : null);
+
 export const PIPER_VOICES = [
+  ...(JARVIS_BASE ? [{ id: JARVIS_ID, label: "JARVIS (eigene Stimme, gleich wie am PC)", mb: 63 }] : []),
   { id: "de_DE-thorsten-medium", label: "Thorsten (männlich, natürlich)", mb: 63 },
   { id: "de_DE-thorsten-high", label: "Thorsten hoch (männlich, beste Qualität, langsamer)", mb: 110 },
   { id: "de_DE-thorsten_emotional-medium", label: "Thorsten emotional (männlich, lebendig)", mb: 77 },
@@ -26,7 +32,8 @@ export const piperHave = (): string[] => read().have ?? [];
 export const piperReady = () => piperHave().includes(piperVoice());
 export const piperSupported = () => typeof window !== "undefined" && typeof WebAssembly === "object" && typeof Worker !== "undefined" && !!navigator.storage?.getDirectory;
 
-const lib = () => import("@mintplex-labs/piper-tts-web");
+// The library finds a voice through PATH_MAP and keeps files under their file name; the JARVIS voice is added under its own name.
+const lib = () => import("@mintplex-labs/piper-tts-web").then((p) => { if (JARVIS_BASE) (p.PATH_MAP as Record<string, string>)[JARVIS_ID] = `custom/${JARVIS_ID}.onnx`; return p; });
 
 /** Downloads a voice file once (progress 0–100) into the browser's private storage under the names the library reads. Throws a readable message. */
 export async function piperDownload(id: string, onProgress: (pct: number) => void): Promise<void> {
@@ -37,7 +44,8 @@ export async function piperDownload(id: string, onProgress: (pct: number) => voi
   try {
     const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("piper", { create: true });
     // The library's own download() does not wait for its file writes, so the voice is fetched and written here (awaited, with progress and a size check).
-    for (const url of [`${p.HF_BASE}/${path}`, `${p.HF_BASE}/${path}.json`]) {
+    const onnx = custom(id) ?? `${p.HF_BASE}/${path}`;
+    for (const url of [onnx, `${onnx}.json`]) {
       const res = await fetch(url);
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
       const total = +(res.headers.get("Content-Length") ?? 0);

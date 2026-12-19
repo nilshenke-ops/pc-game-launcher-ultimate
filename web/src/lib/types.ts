@@ -203,6 +203,8 @@ export interface Settings {
   port: number;
   publicUrl?: string;
   webAppUrl?: string;
+  /** Paired devices reach the PC via the cloud from any network (default on). */
+  cloudLink?: boolean;
   relayEnabled: boolean;
   relayUrl?: string;
   relayCompanionId?: string;

@@ -58,6 +58,9 @@ public sealed class VoiceService
 
     string Month => _now().ToString("yyyy-MM");
 
+    /// <summary>Playback volume (also used for the VoiceStudio voice).</summary>
+    public int Volume => _store.Snapshot().Volume;
+
     public object Status()
     {
         var f = _store.Snapshot();

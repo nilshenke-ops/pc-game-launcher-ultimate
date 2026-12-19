@@ -3,6 +3,7 @@
 // the audio of that one sentence is processed by the browser maker's service, nothing goes through this app. It runs only while the
 // microphone button is active; there is no wake word and no listening in the background.
 
+import { studioReady } from "./voice-studio";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { elevenDeviceReady, localAi, useLocalAi, whisperKeyReady } from "./local-ai";
 import { elevenPcKeySet } from "./voice-eleven";
@@ -25,14 +26,14 @@ export const voiceInputSupported = () => ctor() !== null;
 // ---- Speech → text, which engine listens. "browser" = the browser's own recognition (Chrome, Edge, Safari – not Firefox); the others record one sentence and
 // have a service turn it into text: "groq" (Whisper, own Groq key on this device), "eleven" (ElevenLabs Scribe: own key on this device, or the PC's key).
 // "auto" (default) = the browser's own where it exists, otherwise a recorded engine that is ready – so the microphone also works in Firefox and others.
-export type SttEngine = "auto" | "browser" | "groq" | "eleven";
-export type SttRoute = "browser" | "groq" | "eleven-device" | "eleven-pc";
+export type SttEngine = "auto" | "studio" | "browser" | "groq" | "eleven";
+export type SttRoute = "studio" | "browser" | "groq" | "eleven-device" | "eleven-pc";
 const STT_KEY = "pgl.sttEngine", WHISPER_KEY = "pgl.whisper";
 const wl = new Set<() => void>();
 export function sttEngine(): SttEngine {
   try {
     const v = localStorage.getItem(STT_KEY);
-    if (v === "auto" || v === "browser" || v === "groq" || v === "eleven") return v;
+    if (v === "auto" || v === "studio" || v === "browser" || v === "groq" || v === "eleven") return v;
     if (localStorage.getItem(WHISPER_KEY) === "1") return "groq";            // the earlier on/off switch
   } catch { /* blocked */ }
   return "auto";
@@ -42,13 +43,15 @@ export const useSttEngine = () => useSyncExternalStore((fn) => { wl.add(fn); ret
 const canRecord = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
 
 /** What is ready right now (for the tiles): the browser's recognition, Groq Whisper, ElevenLabs Scribe with this device's key or the PC's key. */
-export function sttReady(): { browser: boolean; groq: boolean; elevenDevice: boolean; elevenPc: boolean } {
+export function sttReady(): { studio?: boolean; browser: boolean; groq: boolean; elevenDevice: boolean; elevenPc: boolean } {
   const rec = canRecord();
-  return { browser: voiceInputSupported(), groq: rec && whisperKeyReady(), elevenDevice: rec && elevenDeviceReady(), elevenPc: rec && elevenPcKeySet() };
+  return { studio: rec && studioReady(), browser: voiceInputSupported(), groq: rec && whisperKeyReady(), elevenDevice: rec && elevenDeviceReady(), elevenPc: rec && elevenPcKeySet() };
 }
 /** The way this device will really listen, or null if it cannot listen at all. */
 export function resolveStt(engine: SttEngine = sttEngine(), r = sttReady()): SttRoute | null {
   const eleven = (): SttRoute | null => (r.elevenDevice ? "eleven-device" : r.elevenPc ? "eleven-pc" : null);
+  if (r.studio && (engine === "studio" || engine === "auto")) return "studio";
+  if (engine === "studio") return r.browser ? "browser" : r.groq ? "groq" : eleven();
   if (engine === "browser") return r.browser ? "browser" : null;
   if (engine === "groq") return r.groq ? "groq" : r.browser ? "browser" : eleven();
   if (engine === "eleven") return eleven() ?? (r.groq ? "groq" : r.browser ? "browser" : null);
@@ -62,6 +65,7 @@ async function toBase64(b: Blob): Promise<string> {
   return btoa(s);
 }
 async function transcribeVia(route: SttRoute, blob: Blob, lang: string): Promise<string> {
+  if (route === "studio") return (await client.call<{ text: string }>("studio.transcribe", { base64: await toBase64(blob), mime: blob.type, lang })).text;
   if (route === "groq") return (await localAi()).transcribeGroq(blob, lang);
   if (route === "eleven-device") return (await localAi()).transcribeEleven(blob, lang);
   const r = await client.call<{ text: string }>("voice.transcribe", { base64: await toBase64(blob), mime: blob.type, lang });

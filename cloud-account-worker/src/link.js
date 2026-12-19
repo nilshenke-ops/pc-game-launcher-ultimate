@@ -10,8 +10,13 @@
 // (challenge-response with its device key), exactly as in the home network. Tokens are the account's sync tokens (D1 keeps only their SHA-256);
 // revoking a token or deleting the account ends its access here as well (checked whenever a socket authenticates).
 
-export const LINK_VERSION = "1.0.0";
+// PC link without an account ("?pc=<32 hex>"): a PC under a random name it chose itself. The first connection of that name stores the
+// SHA-256 of its secret (the name is 128 random bits, so nobody can take it first); later ones must present the same secret. The PC also
+// sends the SHA-256 of the key its paired devices get; a device is put through only with that key – and still logs in at the PC end to end.
+export const LINK_VERSION = "1.1.0";
 const USER_RX = /^[a-z0-9._-]{3,24}$/;
+const PC_RX = /^[a-f0-9]{32}$/;
+const HASH_RX = /^[a-f0-9]{64}$/;
 const MAX_CLIENTS = 20;
 const MAX_FRAME = 4 * 1024 * 1024;
 const AUTH_TIMEOUT_MS = 15_000;
@@ -37,6 +42,11 @@ export function handleLink(request, env, url) {
   const role = url.pathname === "/api/link/companion" ? "companion" : url.pathname === "/api/link/ws" ? "client" : null;
   if (!role) return plain(404, "not-found", "Unbekannter Pfad.");
   if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return plain(426, "upgrade-required", "Hier wird eine WebSocket-Verbindung erwartet.");
+  const pc = url.searchParams.get("pc");
+  if (pc != null) {
+    if (!PC_RX.test(pc)) return plain(400, "invalid-params", "Ungültige PC-Kennung.");
+    return env.PC_LINK.get(env.PC_LINK.idFromName("pc:" + pc)).fetch(request);
+  }
   const user = (url.searchParams.get("user") || "").toLowerCase();
   if (!USER_RX.test(user)) return plain(400, "invalid-params", "Ungültiger Benutzername.");
   return env.PC_LINK.get(env.PC_LINK.idFromName(user)).fetch(request);
@@ -53,11 +63,12 @@ export class PcLink {
     const url = new URL(request.url);
     const role = url.pathname === "/api/link/companion" ? "companion" : "client";
     const user = (url.searchParams.get("user") || "").toLowerCase();
+    const pc = url.searchParams.get("pc");
     if (role === "client" && this.ctx.getWebSockets("client").length >= MAX_CLIENTS) return new Response("Too many devices", { status: 429 });
     const pair = new WebSocketPair();
     const ch = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     this.ctx.acceptWebSocket(pair[1], role === "client" ? ["client", "ch:" + ch] : ["companion"]);
-    pair[1].serializeAttachment({ role, user, ch, ip: request.headers.get("cf-connecting-ip") || "cloud", authed: false, attached: false, at: Date.now() });
+    pair[1].serializeAttachment({ role, user, pc: pc && PC_RX.test(pc) ? pc : null, ch, ip: request.headers.get("cf-connecting-ip") || "cloud", authed: false, attached: false, at: Date.now() });
     // A socket that never authenticates is closed (the alarm also wakes a hibernating object).
     try { const cur = await this.ctx.storage.getAlarm(); if (cur == null) await this.ctx.storage.setAlarm(Date.now() + AUTH_TIMEOUT_MS); } catch { /* no alarms: the socket just stays unauthenticated and useless */ }
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -82,6 +93,21 @@ export class PcLink {
   }
   send(ws, obj) { try { ws.send(typeof obj === "string" ? obj : JSON.stringify(obj)); return true; } catch { return false; } }
 
+  /** PC link without an account: the PC owns its name by its secret; devices need the key the PC announced. */
+  async pcAuth(a, f) {
+    if (a.role === "companion") {
+      if (f?.t !== "auth" || f.id !== a.pc || typeof f.secret !== "string" || f.secret.length < 20 || f.secret.length > 200 || typeof f.key !== "string" || !HASH_RX.test(f.key)) return false;
+      const secret = await sha256Hex(f.secret);
+      const cur = await this.ctx.storage.get("pcAuth");
+      if (cur && cur.secret !== secret) return false;
+      if (!cur || cur.key !== f.key) await this.ctx.storage.put("pcAuth", { secret, key: f.key });
+      return true;
+    }
+    if (f?.type !== "link-auth" || typeof f.token !== "string" || f.token.length < 20 || f.token.length > 200) return false;
+    const cur = await this.ctx.storage.get("pcAuth");
+    return !!cur && cur.key === await sha256Hex(f.token);
+  }
+
   /** Puts an authenticated device through to the PC (a new channel at the PC). */
   attach(ws, a) {
     const pc = this.companion();
@@ -101,9 +127,9 @@ export class PcLink {
       const token = a.role === "companion" ? (f?.t === "auth" && f.id === a.user ? f.secret : null) : (f?.type === "link-auth" ? f.token : null);
       // Marked at once, so a second frame that arrives while the token is checked is not taken for another login attempt.
       ws.serializeAttachment({ ...a, at: Date.now() + 60_000 });
-      const ok = token != null && await tokenValid(this.env, a.user, token);
+      const ok = a.pc ? await this.pcAuth(a, f) : token != null && await tokenValid(this.env, a.user, token);
       if (!ok) {
-        this.send(ws, a.role === "companion" ? { t: "error", message: "Cloud-Konto oder Geräte-Token ungültig – der PC meldet sich beim nächsten Abgleich neu an." } : { type: "relay", state: "auth-failed" });
+        this.send(ws, a.role === "companion" ? { t: "error", message: a.pc ? "Diese PC-Kennung gehört einem anderen PC." : "Cloud-Konto oder Geräte-Token ungültig – der PC meldet sich beim nächsten Abgleich neu an." } : { type: "relay", state: "auth-failed" });
         try { ws.close(4403, "forbidden"); } catch { /* gone */ }
         return;
       }

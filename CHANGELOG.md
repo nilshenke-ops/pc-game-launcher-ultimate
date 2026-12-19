@@ -4,11 +4,35 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.180.0 – 2026-12-19
+## 3.183.0 – 2026-12-19
 
 ### Verbessert
 
 - Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.
+
+## 3.182.0 – 2026-12-19
+
+### Neu
+
+- Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist.
+
+### Hinweis
+
+- Dafür muss der Begleiter am PC auf diese Version aktualisiert sein und das Gerät sich einmal neu mit dem PC verbinden (z. B. ein letztes Mal über Tailscale oder im WLAN). Die Cloud leitet nur weiter; angemeldet wird weiter Ende-zu-Ende mit der Kopplung, ein am PC entferntes Gerät kommt nicht mehr hinein. Ausschalten: am PC unter Einstellungen → Verbindung „Unterwegs über die Cloud erreichbar“.
+- Getestet mit dem echten Cloud-Worker (lokal), dem echten Begleiter und einem Browser. Nicht getestet: die echte Cloud im Internet und ein echtes iPad.
+
+## 3.181.0 – 2026-12-19
+
+### Neu
+
+- JARVIS spricht mit eigener, natürlich klingender Stimme aus VoiceStudio am PC (kostenlos, ohne Schlüssel, bleibt auf dem PC).
+- Spracherkennung „Whisper am PC“: VoiceStudio erkennt Gesprochenes lokal mit Whisper large-v3, ohne ElevenLabs; in „Automatisch“ hat sie Vorrang.
+
+## 3.180.0 – 2026-12-19
+
+### Verbessert
+
+- PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen.
 
 ## 3.179.0 – 2026-12-19
 

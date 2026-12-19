@@ -641,8 +641,9 @@ Alle gekoppelten Geräte mit Rechten (ansehen, starten, Soundboard, verwalten, a
 
 ## Gerät koppeln
 Seite: /pair
-Stichworte: koppeln code qr neues gerät iphone ipad android
+Stichworte: koppeln code qr neues gerät iphone ipad android ohne tailscale cloud konto website github.io
 Am PC „Neuen Code erzeugen“, QR-Code mit dem Handy scannen oder Code eingeben, am PC „Erlauben“. Codes gelten 5 Minuten und nur einmal. Nach Fehlversuchen wird das ratende Gerät gesperrt.
+Ohne Tailscale auf der Website (github.io): Oben auf „PC verbinden“ steht „Ohne Tailscale: über dein Cloud-Konto verbinden“. Auf dem Gerät mit dem Cloud-Konto anmelden, das auch am PC im Nexus Gaming Hub unter „Cloud“ angemeldet ist (und dort die Cloud-Verbindung an), dann „Über mein Konto verbinden“: Die Seite findet den PC über die Cloud – in jedem Netz, ohne Adresse, ohne Code. Ein nur lokal angemeldetes Konto (Konto am PC) reicht dafür nicht. Ganz ohne Konto: Ein Gerät, das einmal mit dem PC gekoppelt ist (z. B. über Tailscale oder im WLAN per QR-Code), bekommt vom PC dessen eigene Cloud-Verbindung und findet ihn danach in jedem Netz von selbst – ohne Tailscale, ohne Anmeldung. Abschalten: am PC unter Einstellungen → Verbindung „Unterwegs über die Cloud erreichbar“ ausschalten. Ein am PC entferntes Gerät kann sich darüber nicht mehr anmelden.
 Der QR-Code nutzt zuerst einen festen Namen des PCs (Router-Name wie gaming-pc.fritz.box oder Tailscale-Name), dann die WLAN-IP – mit festem Namen bleibt die Kopplung, auch wenn der Router dem PC eine neue IP gibt.
 
 ## iPhone/iPad dauerhaft verbunden
