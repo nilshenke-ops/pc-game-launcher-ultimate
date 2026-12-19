@@ -49,8 +49,41 @@ public sealed class StudioVoice
             }
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException) { }
+        var was = _probe?.ok ?? false;
         _probe = (_now(), ok);
+        if (ok && !was && !_warmed) { _warmed = true; _ = Task.Run(WarmUpAsync); }
         return ok;
+    }
+
+    bool _warmed;
+
+    /// <summary>Loads Whisper once in the background as soon as VoiceStudio is seen, so the first spoken question is not the one that waits minutes.</summary>
+    async Task WarmUpAsync()
+    {
+        try
+        {
+            using var form = new MultipartFormDataContent
+            {
+                { new StringContent("whisper-1"), "model" },
+                { new StringContent("de"), "language" },
+                { new ByteArrayContent(SilentWav()), "file", "warmup.wav" },
+            };
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(6));
+            using var res = await _http.PostAsync(_base + "/v1/audio/transcriptions", form, cts.Token);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { _warmed = false; }
+    }
+
+    static byte[] SilentWav()
+    {
+        const int rate = 16000, samples = rate;
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write("RIFF"u8); w.Write(36 + samples * 2); w.Write("WAVE"u8);
+        w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+        w.Write("data"u8); w.Write(samples * 2); w.Write(new byte[samples * 2]);
+        w.Flush();
+        return ms.ToArray();
     }
 
     public async Task<object> StatusAsync(CancellationToken ct) { var ok = await ReadyAsync(ct); return new { ready = ok, stt = ok, profile = ProfileName }; }
