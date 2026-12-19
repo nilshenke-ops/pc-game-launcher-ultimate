@@ -1,24 +1,25 @@
 {
-  "version": "3.183.3",
+  "version": "3.184.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion.exe",
-  "size": 109585534,
-  "sha256": "659a31d086100878946c21aa989fabd38a47330a5434bbed8513fa5bb9690c97",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion.exe",
+  "size": 109586633,
+  "sha256": "88d01884f1e9aabc04bd0b4d844b9c5337311fc46caf41757be5e2676ca18690",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.183.3-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion-3.183.3-win-x64.zip",
-    "size": 103846129,
-    "sha256": "91847fe6fc7d4b779af2eaaebaae15f6966ae22b310578f0de4a66f213e33f14"
+    "fileName": "PCGameLauncherCompanion-3.184.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion-3.184.0-win-x64.zip",
+    "size": 103847174,
+    "sha256": "5af367c4e6697d64aed12f186d9a0e77e1fa8f8b92608a50f67c239c063bcdd4"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "Anmelden ohne PC: gibt es das Konto in der Cloud schon mit anderem Passwort, sagt die Meldung das jetzt klar statt „gibt es noch nicht“ und „gibt es schon“."
+      "Anmelden mit falschem Passwort: Der Dialog sagt jetzt ehrlich „nicht gefunden – oder Passwort falsch“ (die Cloud verrät aus Sicherheitsgründen nicht, ob ein Name existiert), statt „gibt es noch nicht“ zu behaupten.",
+      "Spielebibliothek und „Zuletzt gespielt“ fehlten in der Cloud, weil sich der PC nur mit einem Gerät mit Admin-Recht mit dem Konto verbinden ließ – ein normal gekoppeltes iPad hat dieses Recht nicht. Jetzt reicht das Standard-Recht „Verwalten“, um einen noch nicht verbundenen PC mit dem eigenen Konto zu verbinden; der PC zeigt dazu einen Hinweis. Ein PC, der schon mit einem anderen Konto verbunden ist, lässt sich weiterhin nur mit Admin-Recht umstellen."
     ]
   },
-  "signature": "JTQF4L9JmNp8m0NVRywpBmFES6eA6oxGYvVSB5m8xtLlJE+x3jxwkwG5u2STtjX7AVk93sO/fM4QyN3ht3CuzQ=="
+  "signature": "5HvoIyUnMOK9ltXWzAt0ZVCiVDlQJ/zc12+UC01xg8DnjUYsQt6PJV1HsCwDYImWJyzswFYh054QgfOmYBFHTg=="
 }
