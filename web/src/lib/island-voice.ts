@@ -68,13 +68,22 @@ async function transcribeVia(route: SttRoute, blob: Blob, lang: string): Promise
   if (route === "studio") {
     try { return (await client.call<{ text: string }>("studio.transcribe", { base64: await toBase64(blob), mime: blob.type, lang })).text; }
     catch (e) {
-      const r = sttReady(), next: SttRoute | null = r.groq ? "groq" : r.elevenDevice ? "eleven-device" : r.elevenPc ? "eleven-pc" : null;
+      const r = sttReady(), next: SttRoute | null = r.groq ? "groq" : null;
       if (!next) throw e;
       return transcribeVia(next, blob, lang);
     }
   }
   if (route === "groq") return (await localAi()).transcribeGroq(blob, lang);
-  if (route === "eleven-device") return (await localAi()).transcribeEleven(blob, lang);
+  if (route === "eleven-device") {
+    try { return await (await localAi()).transcribeEleven(blob, lang); }
+    catch (e) {
+      if ((e as { kind?: string }).kind !== "key") throw e;
+      setSttEngine("auto");                                                  // a rejected key: back to "Automatisch"
+      const r = resolveStt("auto");
+      if (r === "studio" || r === "groq") return transcribeVia(r, blob, lang);
+      throw new Error("Der ElevenLabs-Schlüssel wird abgelehnt – Spracherkennung steht jetzt auf „Automatisch“. Bitte noch einmal sprechen.");
+    }
+  }
   const r = await client.call<{ text: string }>("voice.transcribe", { base64: await toBase64(blob), mime: blob.type, lang });
   return r.text;
 }

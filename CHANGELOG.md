@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.184.1 – 2026-12-19
+
+### Behoben
+
+- Ein abgelehnter ElevenLabs-Schlüssel zeigt keinen Fehler mehr: Stimme und Spracherkennung wechseln von selbst auf „Automatisch“ (VoiceStudio am PC, sonst lokal).
+
 ## 3.184.0 – 2026-12-19
 
 ### Behoben

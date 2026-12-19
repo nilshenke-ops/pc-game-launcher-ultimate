@@ -117,7 +117,7 @@ export function speak(text: string, lang = document.documentElement.lang === "en
   if (engine === "eleven" && !elevenReady() && elevenDeviceReady() && deviceCharsLeft() >= say.length) {
     // this device's own ElevenLabs key: text → MP3 straight from here; anything that goes wrong → the browser voice
     void localAi().then((m) => m.speakElevenDevice(say)).then((b) => { countDeviceChars(say.length); return playElevenBlob(b, () => mine === seq, () => { speaking = true; publish(); }, () => { if (mine === seq) { speaking = false; publish(); } }); })
-      .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, (e) => { setTtsProblem((e as Error).message || "ElevenLabs"); if (mine === seq) speakBrowser(say, lang); });
+      .then((ok) => { if (!ok && mine === seq) speakBrowser(say, lang); }, (e) => { if ((e as { kind?: string }).kind === "key") setTtsEngine("auto"); else setTtsProblem((e as Error).message || "ElevenLabs"); if (mine === seq) speakDevice(say, lang, mine); });   // a rejected key: back to "Automatisch", no error
     return;
   }
   if (engine === "eleven" && elevenReady()) {
