@@ -90,3 +90,11 @@ describe("smallTalk – sofort, ohne KI-Dienst", () => {
     expect(smallTalk("", noon)).toBeNull();
   });
 });
+
+describe("smallTalk – Hilfe und Langeweile", () => {
+  it("antwortet sofort", async () => {
+    const { smallTalk } = await import("./jarvis-fun");
+    expect(smallTalk("Was kannst du?")).toMatch(/starten/);
+    expect(smallTalk("Mir ist langweilig")).toMatch(/spielen/);
+  });
+});

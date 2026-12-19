@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.186.0 – 2026-12-19
+
+### Verbessert
+
+- JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren.
+- Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge.
+
 ## 3.185.0 – 2026-12-19
 
 ### Behoben

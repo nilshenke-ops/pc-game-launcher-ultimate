@@ -7932,6 +7932,8 @@ export const en: Record<string, string> = {
   "Warte auf das Spiel": "Waiting for the game",
   "Warum wichtig:": "Why it matters:",
   "Was fällt auf?": "What stands out?",
+  "Ich kann zum Beispiel: Spiele und Apps starten, Profile aktivieren, Sounds abspielen, Timer und Listen führen, Spielepreise und Zeiten nennen, Tipps zu Spielen geben, Schach analysieren, Texte übersetzen und allgemeine Fragen beantworten. Einiges davon braucht den verbundenen PC. Frag einfach drauflos.": "I can, for example: start games and apps, activate profiles, play sounds, keep timers and lists, give game prices and times, give game tips, analyse chess, translate texts and answer general questions. Some of it needs the connected PC. Just ask away.",
+  "Dann los! Frag mich „Was kann ich heute spielen?“, lass dir einen Witz oder Fun-Fakt erzählen („Erzähl einen Witz“) oder starte eine Runde Schach.": "Let's go then! Ask me “What can I play today?”, have me tell a joke or fun fact (“Tell a joke”) or start a round of chess.",
   "Gute Nacht": "Good night",
   "Hallo! 👋": "Hello! 👋",
   "ich bin JARVIS. Sag mir z. B. „Starte Steam“, „Was kann ich heute spielen?“ oder stell mir irgendeine Frage.": "I'm JARVIS. Tell me e.g. “Start Steam”, “What can I play today?” or ask me anything.",

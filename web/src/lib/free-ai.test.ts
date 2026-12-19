@@ -104,3 +104,26 @@ describe("Antwort in Stücken", () => {
     expect(r.text).toBe("Hallo Welt.");
   });
 });
+
+describe("Warteschlange und Auslastung", () => {
+  const ok = (text: string) => new Response(JSON.stringify({ choices: [{ message: { content: text } }], model: "m" }), { status: 200, headers: { "content-type": "application/json" } });
+  it("Fragen laufen nacheinander (der Dienst antwortet nur eine pro Netzwerk gleichzeitig)", async () => {
+    let running = 0, maxRunning = 0;
+    const fetcher = (async () => { running++; maxRunning = Math.max(maxRunning, running); await new Promise((r) => setTimeout(r, 15)); running--; return ok("Antwort"); }) as unknown as typeof fetch;
+    await Promise.all([askFreeAi("a", { fetcher }), askFreeAi("b", { fetcher }), askFreeAi("c", { fetcher })]);
+    expect(maxRunning).toBe(1);
+  });
+  it("nach „ausgelastet“ scheitert ein Aufruf ohne Warten sofort – ohne neue Anfrage", async () => {
+    let calls = 0;
+    const busy = (async () => { calls++; return new Response("{}", { status: 429, headers: { "retry-after": "30" } }); }) as unknown as typeof fetch;
+    await expect(askFreeAi("a", { fetcher: busy, noWait: true })).rejects.toMatchObject({ status: 429 });
+    await expect(askFreeAi("b", { fetcher: busy, noWait: true })).rejects.toMatchObject({ status: 429 });
+    expect(calls).toBe(1);
+  });
+  it("zurückgezogener Modellname (400): es geht mit dem Hauptmodell weiter", async () => {
+    const models: string[] = [];
+    const fetcher = (async (_u: unknown, init: RequestInit) => { const b = JSON.parse(String(init.body)); models.push(b.model); return b.model === "openai" ? ok("Hallo") : new Response("{}", { status: 400 }); }) as unknown as typeof fetch;
+    expect((await askFreeAi("x", { fetcher })).text).toBe("Hallo");
+    expect(models.at(-1)).toBe("openai");
+  });
+});

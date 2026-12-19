@@ -49,7 +49,7 @@ export class FreeAiError extends Error { status?: number; constructor(message: s
 /** After a "budget reached" notice the service is left alone for a while. */
 const PAUSE_MS = 30 * 60_000;
 let pausedUntil = 0;
-export const resetFreeAiPause = () => { pausedUntil = 0; };
+export const resetFreeAiPause = () => { pausedUntil = 0; busyUntil = 0; };
 const NOTICE = /(budget|raise the key|top.?up|payment|insufficient|credits?\b|pollen|upgrade your|quota|billing|subscribe)/i;
 /** The same rule as at the PC: payment words with zero output tokens (or a very short text) are a notice, not an answer. */
 export function looksLikePaymentNotice(text: string, completionTokens: number): boolean {
@@ -64,7 +64,19 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", () => { clearTimeout(t); reject(new FreeAiError("Abgebrochen.")); }, { once: true });
 });
 
-export async function askFreeAi(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** Called with the answer so far while it is still being written (first words after about a second). */ onPartial?: (text: string) => void; /** On a busy service (402/429) fail at once instead of waiting – another service may answer first. */ noWait?: boolean; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
+type AskOpts = Parameters<typeof askFreeAiOnce>[1];
+// The anonymous service answers ONE request at a time per network ("Your previous request is still running" = 429): questions of this page go one after the other,
+// and after a busy answer (402/429 with Retry-After) a call that must not wait fails at once, so the second free service answers without a lost round trip.
+let queue: Promise<unknown> = Promise.resolve(), busyUntil = 0;
+export const resetFreeAiQueue = () => { queue = Promise.resolve(); busyUntil = 0; };
+export function askFreeAi(question: string, opts: AskOpts = {}): Promise<{ text: string; model: string }> {
+  if (opts.noWait && busyUntil > (opts.now ?? Date.now())) return Promise.reject(new FreeAiError(`Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – bitte in ${Math.ceil((busyUntil - (opts.now ?? Date.now())) / 1000)} Sekunden noch einmal fragen (oder den PC verbinden).`, 429));
+  const run = queue.then(() => askFreeAiOnce(question, opts), () => askFreeAiOnce(question, opts));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+async function askFreeAiOnce(question: string, opts: { history?: Turn[]; fetcher?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; now?: number; onWait?: (seconds: number) => void; /** Called with the answer so far while it is still being written (first words after about a second). */ onPartial?: (text: string) => void; /** On a busy service (402/429) fail at once instead of waiting – another service may answer first. */ noWait?: boolean; /** JPEG data URLs of pictures (or video frames) the question is about – needs a vision model. */ images?: string[] } = {}): Promise<{ text: string; model: string }> {
   if (freeAiConsent() !== "yes") throw new FreeAiError("Die freie KI ohne PC ist auf diesem Gerät nicht erlaubt.");
   if (pausedUntil > (opts.now ?? Date.now())) throw new FreeAiError("Der kostenlose Dienst ohne Konto ist gerade aufgebraucht – ich frage ihn eine Weile nicht mehr. Bitte später noch einmal oder den PC verbinden.");
   if (freeAiBudget(opts.now) <= 0) throw new FreeAiError(`Du hast in der letzten Stunde schon ${FREE_AI_PER_HOUR} Fragen an die freie KI gestellt – bitte später noch einmal oder den PC verbinden.`);
@@ -92,6 +104,7 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
     if (res.status === 402 || res.status === 429) {
       const retry = Number(res.headers.get("retry-after"));
       const wait = (Number.isFinite(retry) && retry > 0 ? retry : 20) * 1000;
+      busyUntil = Math.max(busyUntil, (opts.now ?? Date.now()) + wait);
       if (!opts.noWait && !waited && wait <= MAX_WAIT_MS) { waited = true; opts.onWait?.(Math.ceil(wait / 1000)); await sleep(wait + 300, opts.signal); continue; }
       throw new FreeAiError(`Der kostenlose Dienst erlaubt nur etwa eine Antwort alle 45 Sekunden – bitte in ${Math.ceil(wait / 1000)} Sekunden noch einmal fragen (oder den PC verbinden).`, res.status);
     }
