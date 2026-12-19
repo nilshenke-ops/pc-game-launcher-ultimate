@@ -1,24 +1,24 @@
 {
-  "version": "3.183.2",
+  "version": "3.183.3",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion.exe",
-  "size": 109585037,
-  "sha256": "b5bcf9bad216654383d0c0b776c1e67860911291279ec6972112c206f077ca38",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion.exe",
+  "size": 109585534,
+  "sha256": "659a31d086100878946c21aa989fabd38a47330a5434bbed8513fa5bb9690c97",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.183.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion-3.183.2-win-x64.zip",
-    "size": 103845955,
-    "sha256": "1b9501a53604584c4b42095449760dd20bf6f69c78df9aacd1db9a47cd24965c"
+    "fileName": "PCGameLauncherCompanion-3.183.3-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion-3.183.3-win-x64.zip",
+    "size": 103846129,
+    "sha256": "91847fe6fc7d4b779af2eaaebaae15f6966ae22b310578f0de4a66f213e33f14"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "„Automatisch“ nimmt ElevenLabs nicht mehr (Stimme und Spracherkennung): erst VoiceStudio am PC, dann lokale Stimme/Browser bzw. Browser/Groq. ElevenLabs nur bei ausdrücklicher Wahl."
+      "Anmelden ohne PC: gibt es das Konto in der Cloud schon mit anderem Passwort, sagt die Meldung das jetzt klar statt „gibt es noch nicht“ und „gibt es schon“."
     ]
   },
-  "signature": "IXmF9vdRcNjCiWJ6RUTJDI7Uy9MocTs+lI2aiC8vDSpY1lD45v28pxPMa5nr9hIJplDBzVrHtyVWd8yi8f3iBQ=="
+  "signature": "JTQF4L9JmNp8m0NVRywpBmFES6eA6oxGYvVSB5m8xtLlJE+x3jxwkwG5u2STtjX7AVk93sO/fM4QyN3ht3CuzQ=="
 }

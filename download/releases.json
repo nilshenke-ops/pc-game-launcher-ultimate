@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.183.3",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion.exe",
+    "size": 109585534,
+    "sha256": "659a31d086100878946c21aa989fabd38a47330a5434bbed8513fa5bb9690c97",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.183.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion-3.183.3-win-x64.zip",
+      "size": 103846129,
+      "sha256": "91847fe6fc7d4b779af2eaaebaae15f6966ae22b310578f0de4a66f213e33f14"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Anmelden ohne PC: gibt es das Konto in der Cloud schon mit anderem Passwort, sagt die Meldung das jetzt klar statt „gibt es noch nicht“ und „gibt es schon“."
+      ]
+    },
+    "signature": "JTQF4L9JmNp8m0NVRywpBmFES6eA6oxGYvVSB5m8xtLlJE+x3jxwkwG5u2STtjX7AVk93sO/fM4QyN3ht3CuzQ=="
+  },
+  {
     "version": "3.183.2",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1211,29 +1235,5 @@
       "behoben": []
     },
     "signature": "of8eV2hzCBVSZ1PpHTerW4/BUOrK+Y/pGQx+H8eemivZNT+GsiHWyKa7V80I+58WJO95xl6hAHpsPGwgKBDD5w=="
-  },
-  {
-    "version": "3.149.3",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion.exe",
-    "size": 108820020,
-    "sha256": "15328af5c14c879aaa29fb2ada38dd6077b295caec6683e506bbd99c189578e0",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.149.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.3/PCGameLauncherCompanion-3.149.3-win-x64.zip",
-      "size": 103081619,
-      "sha256": "83468cffc1af67f0e33937867bb9d47e1143020bd7c62c48c62e96a46a79d974"
-    },
-    "notes": "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Anmelden ohne PC: Gibt es das Konto in der Cloud noch nicht, fragt die App sofort nach und legt es mit einem Tipp neu an – du musst den Button nicht mehr unter dem Formular suchen."
-      ],
-      "behoben": []
-    },
-    "signature": "gTHcTRMoaCVcSUV4Bqh+/7Ade4DA8gpWY4TPbAfxBXTw6WnnX4JJfAXUboB3jkc/Z1TQ7+IlKnJGnfOk/AmF4w=="
   }
 ]
