@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.180.0 – 2026-12-19
+
+### Verbessert
+
+- Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.
+
 ## 3.179.0 – 2026-12-19
 
 ### Verbessert
