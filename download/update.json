@@ -1,24 +1,24 @@
 {
-  "version": "3.179.0",
+  "version": "3.180.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion.exe",
-  "size": 109574878,
-  "sha256": "ac38ef62a3fb16d74713d2d290c289a7c174d389696c2e45572a0e6da6183871",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion.exe",
+  "size": 109576182,
+  "sha256": "16cd828a9197c5abf11486083091e71e1dd94a6d2d75518fdc9576d82549b975",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.179.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion-3.179.0-win-x64.zip",
-    "size": 103836506,
-    "sha256": "5a3f2b291b66893176ce4f520d4710548cc1e7341ebcda929fc515a0a2738c4b"
+    "fileName": "PCGameLauncherCompanion-3.180.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion-3.180.0-win-x64.zip",
+    "size": 103838104,
+    "sha256": "0c562b7531655cf22953b13c41fef8be30a33217c38b734033db16358e2145d9"
   },
-  "notes": "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball.",
+  "notes": "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball."
+      "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen."
     ],
     "behoben": []
   },
-  "signature": "F9CnqAiZ0mHiHwnXzDEbDrowOgoCJhTaBYIgM8Qt/SyNfdll5CGaCmj8YaeDtmBw1L8AdZMBzl0p1+Z+yeDZwQ=="
+  "signature": "46xrpwxsPnfCGVYcQVpjt+DJxtXjYMVVqzCay4xC7U4Ca0gKoqBiPs96pcG3kTP3CqS/9wjE7XRTVL+qY7Ntig=="
 }

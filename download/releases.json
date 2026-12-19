@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.180.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion.exe",
+    "size": 109576182,
+    "sha256": "16cd828a9197c5abf11486083091e71e1dd94a6d2d75518fdc9576d82549b975",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.180.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion-3.180.0-win-x64.zip",
+      "size": 103838104,
+      "sha256": "0c562b7531655cf22953b13c41fef8be30a33217c38b734033db16358e2145d9"
+    },
+    "notes": "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen."
+      ],
+      "behoben": []
+    },
+    "signature": "46xrpwxsPnfCGVYcQVpjt+DJxtXjYMVVqzCay4xC7U4Ca0gKoqBiPs96pcG3kTP3CqS/9wjE7XRTVL+qY7Ntig=="
+  },
+  {
     "version": "3.179.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1224,30 +1248,5 @@
       ]
     },
     "signature": "k2iZYx7kI9a4i4zm3Uk8NvHp0p8LpFUU65Jyrz3lQ0VMVUKLtIyKZpR7WBLLmXOVnhxvlzlI+cf+3g7BnoV8ug=="
-  },
-  {
-    "version": "3.144.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion.exe",
-    "size": 107307893,
-    "sha256": "d614fdb35008a9ae321a3441c56ec75bf8834c8c9d880e2da9f0eff0177b19a5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.144.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.144.0/PCGameLauncherCompanion-3.144.0-win-x64.zip",
-      "size": 101568720,
-      "sha256": "e4aee79be8834783b623ee40560324c6da6ee8e28c3a28e3a597430c301882b8"
-    },
-    "notes": "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run). · Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Das bisherige „Gravity Run\" (Rennen mit Schwerkraft-Wechsel) ist entfernt. Aus „Wandsprung\" wird „Gravity Run\" (neue Adresse: /gravity-run).",
-        "Neues Startmenü für die Arcade-Spiele: dunkel, mit Glas-Karten für die Spielerzahl, die jetzt die in Blender gerenderten 3D-Ninjas zeigen."
-      ],
-      "behoben": []
-    },
-    "signature": "REnqO0jRy6Nnq7bnaMZm7yRqlkIQKfJmesvV8B1aCIWWXDVXT84EyvWFqR8wiyrV6llWtOShfQUKhpef/TkF6A=="
   }
 ]
