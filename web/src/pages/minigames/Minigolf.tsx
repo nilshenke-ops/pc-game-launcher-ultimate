@@ -70,13 +70,13 @@ export default function Minigolf() {
       ctx.fillStyle = "#2e9e3c"; ctx.fillRect(-5, -5, MG.w + 10, MG.h + 10);
       // white rim + black frame around the course (as in the reference)
       ctx.lineJoin = "round";
-      path(ctx, h.outer); ctx.lineWidth = 14; ctx.strokeStyle = "#111"; ctx.stroke(); ctx.lineWidth = 9; ctx.strokeStyle = "#fff"; ctx.stroke();
+      path(ctx, h.outer); ctx.lineWidth = 22; ctx.strokeStyle = "#111"; ctx.stroke(); ctx.lineWidth = 14; ctx.strokeStyle = "#fff"; ctx.stroke();
       ctx.fillStyle = h.color; ctx.fill();
       ctx.save(); path(ctx, h.outer); ctx.clip(); ctx.strokeStyle = shade(h.color, 0.82); ctx.lineWidth = 6; ctx.translate(3, 3); path(ctx, h.outer); ctx.stroke(); ctx.restore();
       for (const s of h.sand) { path(ctx, s); ctx.fillStyle = "#f2dc9b"; ctx.fill(); ctx.fillStyle = "rgba(180,140,60,.35)"; for (let i = 0; i < 30; i++) { const x = s[0][0] + ((i * 37) % 97) / 97 * (s[1][0] - s[0][0]), y = s[0][1] + ((i * 53) % 89) / 89 * (s[2][1] - s[0][1]); ctx.fillRect(x, y, 0.8, 0.8); } }
       for (const w of h.water) { path(ctx, w); ctx.fillStyle = "#2f7fd6"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 0.7; for (let y = w[0][1] + 4; y < w[2][1]; y += 6) { ctx.beginPath(); for (let x = w[0][0] + 1; x < w[1][0]; x += 2) ctx.lineTo(x, y + Math.sin(x * 0.5 + time.current * 3) * 0.8); ctx.stroke(); } }
-      path(ctx, h.outer); ctx.lineWidth = 2.6; ctx.strokeStyle = "#111"; ctx.stroke();
-      for (const bl of h.blocks) { ctx.save(); ctx.translate(2.5, 2.5); path(ctx, bl); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill(); ctx.restore(); path(ctx, bl); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = "#111"; ctx.stroke(); }
+      path(ctx, h.outer); ctx.lineWidth = 4.5; ctx.strokeStyle = "#111"; ctx.stroke();
+      for (const bl of h.blocks) { ctx.save(); ctx.translate(2.5, 2.5); path(ctx, bl); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill(); ctx.restore(); path(ctx, bl); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 3.6; ctx.strokeStyle = "#111"; ctx.stroke(); }
       for (const m of h.mills) { const [a, e] = millEnds(m, time.current); ctx.lineCap = "round"; ctx.strokeStyle = "#111"; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.strokeStyle = "#e0523f"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(m.c[0], m.c[1], 2.6, 0, 7); ctx.fill(); }
       ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(h.cup[0], h.cup[1], MG.cup + 0.4, 0, 7); ctx.fill();
       // aim line + power
@@ -90,7 +90,7 @@ export default function Minigolf() {
           ctx.fillStyle = `hsl(${120 - 120 * p},80%,45%)`; ctx.beginPath(); ctx.arc(tx, ty, 1.4, 0, 7); ctx.fill();
         }
       }
-      if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = cur.current.phase === "play" && n > 1 ? NINJA[cur.current.turn] : "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
+      if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.8, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
   }, [phase === "intro", cw, ch, land, course, n]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -116,7 +116,7 @@ export default function Minigolf() {
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Minigolf-Bahn")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (aim.current = null)} />
           {Array.from({ length: n }, (_, i) => <div key={i} className={`wj-pill ${CORNER[i]} ${phase === "play" && i !== turn && n > 1 ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{points[i] ?? 0}</b></div>)}
-          <div className="mgf-hud"><b>{t("Bahn {n}", { n: hi + 1 })}</b> · {t(hole.name)} · {n > 1 ? t("Erster bei {n} Punkten", { n: GOAL }) : t("Fehlschüsse: {a}/{b}", { a: misses, b: LIVES })}</div>
+          <div className="mgf-hud"><span className="mgf-hole">{t("Bahn {n}", { n: hi + 1 })}</span><b>{t(hole.name)}</b><span className="mgf-goal">{n > 1 ? `🏆 ${GOAL}` : `❤ ${LIVES - misses}`}</span></div>
           {phase === "play" && n > 1 && !shot && <div className="mgf-turn" key={`t${hi}-${turn}`} style={{ background: NINJA[turn] }}><span>{t("Du bist dran!")}</span></div>}
           {msg && phase === "play" && !msg.includes(t(NINJA_NAMES[turn])) && <div className="mgf-msg" key={msg + hi + turn} style={{ background: n > 1 ? NINJA[turn] : "#22c3ee" }}>{msg}</div>}
           {phase === "over" && (
