@@ -1,25 +1,24 @@
 {
-  "version": "3.184.0",
+  "version": "3.184.1",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion.exe",
-  "size": 109586633,
-  "sha256": "88d01884f1e9aabc04bd0b4d844b9c5337311fc46caf41757be5e2676ca18690",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion.exe",
+  "size": 109586288,
+  "sha256": "ece499bd300a99e59cc90f5dccdfa25999e8c883783c7eb6bca3f1f5165775cc",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.184.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion-3.184.0-win-x64.zip",
-    "size": 103847174,
-    "sha256": "5af367c4e6697d64aed12f186d9a0e77e1fa8f8b92608a50f67c239c063bcdd4"
+    "fileName": "PCGameLauncherCompanion-3.184.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion-3.184.1-win-x64.zip",
+    "size": 103846768,
+    "sha256": "b8c277b9483bfc527e42b099a79acb84cac01fed1c0cd7d4b61b0f88e0a98934"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "Anmelden mit falschem Passwort: Der Dialog sagt jetzt ehrlich „nicht gefunden – oder Passwort falsch“ (die Cloud verrät aus Sicherheitsgründen nicht, ob ein Name existiert), statt „gibt es noch nicht“ zu behaupten.",
-      "Spielebibliothek und „Zuletzt gespielt“ fehlten in der Cloud, weil sich der PC nur mit einem Gerät mit Admin-Recht mit dem Konto verbinden ließ – ein normal gekoppeltes iPad hat dieses Recht nicht. Jetzt reicht das Standard-Recht „Verwalten“, um einen noch nicht verbundenen PC mit dem eigenen Konto zu verbinden; der PC zeigt dazu einen Hinweis. Ein PC, der schon mit einem anderen Konto verbunden ist, lässt sich weiterhin nur mit Admin-Recht umstellen."
+      "Ein abgelehnter ElevenLabs-Schlüssel zeigt keinen Fehler mehr: Stimme und Spracherkennung wechseln von selbst auf „Automatisch“ (VoiceStudio am PC, sonst lokal)."
     ]
   },
-  "signature": "5HvoIyUnMOK9ltXWzAt0ZVCiVDlQJ/zc12+UC01xg8DnjUYsQt6PJV1HsCwDYImWJyzswFYh054QgfOmYBFHTg=="
+  "signature": "qze8H2B4V+FsITxKrsLhl8+Tre2V0eSJMicqn2xOT1yKKhKh83RIRStmNllAWZ/peVbKQV2am5DjL1r+OdRhYg=="
 }

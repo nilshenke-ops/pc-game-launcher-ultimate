@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.184.1",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion.exe",
+    "size": 109586288,
+    "sha256": "ece499bd300a99e59cc90f5dccdfa25999e8c883783c7eb6bca3f1f5165775cc",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.184.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion-3.184.1-win-x64.zip",
+      "size": 103846768,
+      "sha256": "b8c277b9483bfc527e42b099a79acb84cac01fed1c0cd7d4b61b0f88e0a98934"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Ein abgelehnter ElevenLabs-Schlüssel zeigt keinen Fehler mehr: Stimme und Spracherkennung wechseln von selbst auf „Automatisch“ (VoiceStudio am PC, sonst lokal)."
+      ]
+    },
+    "signature": "qze8H2B4V+FsITxKrsLhl8+Tre2V0eSJMicqn2xOT1yKKhKh83RIRStmNllAWZ/peVbKQV2am5DjL1r+OdRhYg=="
+  },
+  {
     "version": "3.184.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1209,29 +1233,5 @@
       "behoben": []
     },
     "signature": "0CAzOHxeK+YCoRgxM9YkQKNYsUFCCft6FhV4wfZRgE+G6WrhAUXCtiz0+uNlP8FK5tJlRa3OGF1TmaMKUnKFiw=="
-  },
-  {
-    "version": "3.150.1",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion.exe",
-    "size": 108983365,
-    "sha256": "b6ffaadd35c4867bc42c4b83f15b4b443c3eb2c137dfc48e713b14b0875b5538",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.150.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.150.1/PCGameLauncherCompanion-3.150.1-win-x64.zip",
-      "size": 103245156,
-      "sha256": "fea7b3b576f2182720c4e6241d167e75f7f99abb55fefe5ddd17c06166b085f7"
-    },
-    "notes": "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Gravity Run und Wandsprung: das kleine Kreuz oben in der Mitte ist weg. Mit der Esc-Taste kommst du weiterhin zurück ins Menü."
-      ],
-      "behoben": []
-    },
-    "signature": "TEI3QGm97OrYPiloKNEmjMDVjfHNxZtynXunxv2P9LtJDWyjyLjleFku7+xpR6wxKv+tL65snpEvcBqGJnwwuQ=="
   }
 ]
