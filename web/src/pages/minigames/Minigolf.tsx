@@ -23,7 +23,9 @@ export default function Minigolf() {
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.golf.best1", {});
   const [phase, setPhase] = useState<Phase>("intro");
   const [hi, setHi] = useState(0), [turn, setTurn] = useState(0), [points, setPoints] = useState<number[]>([]), [misses, setMisses] = useState(0), [msg, setMsg] = useState(""), [shot, setShot] = useState(false);
-  const land = typeof window !== "undefined" && window.innerWidth > window.innerHeight * 1.1;
+  const isLand = () => typeof window !== "undefined" && window.innerWidth > window.innerHeight * 1.1;
+  const [land, setLand] = useState(isLand);
+  useEffect(() => { const f = () => setLand(isLand()); window.addEventListener("resize", f); window.addEventListener("orientationchange", f); return () => { window.removeEventListener("resize", f); window.removeEventListener("orientationchange", f); }; }, []);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, land ? MG.h : MG.w, land ? MG.w : MG.h, 0, `${phase}${land}`);
   const holes = mgHoles(course), n = count;
@@ -110,7 +112,7 @@ export default function Minigolf() {
   );
   const top = Math.max(0, ...points), win = points.indexOf(top), bst = best[course] ?? 0;
   return createPortal(
-    <div className="imm">
+    <div className="imm mgf-imm">
       {n === 1 && <ScoreDuel game="minigolf" path="/minigolf" score={points[0] ?? 0} over={phase === "over"} />}
       <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
