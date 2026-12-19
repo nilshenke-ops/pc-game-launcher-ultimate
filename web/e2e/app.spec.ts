@@ -3011,7 +3011,7 @@ test("PC aus: App öffnet trotzdem, Design änderbar, verbindet sich automatisch
   const root = join(s.workDir, "..");
   void root;
   const dll = new URL("../../companion/src/Companion.Headless/bin/Debug/net8.0/pgl-companion-headless.dll", import.meta.url).pathname;
-  const proc = spawn(dotnet, [dll, "--data", s.dataDir], { env: { ...process.env, PGL_TEST_LAN_HOST: "127.0.0.1", PGL_WEB_DIR: new URL("../dist", import.meta.url).pathname }, stdio: "ignore", detached: true });
+  const proc = spawn(dotnet, [dll, "--data", s.dataDir], { env: { ...process.env, PGL_PCLINK_API: "off", PGL_TEST_LAN_HOST: "127.0.0.1", PGL_WEB_DIR: new URL("../dist", import.meta.url).pathname }, stdio: "ignore", detached: true });
   proc.unref();
   try {
     // The open app reconnects by itself, without reloading: at most 1 s between tries while it is on screen.

@@ -33,7 +33,7 @@ const dotnet = () => process.env.DOTNET ?? (existsSync("/opt/dotnet/dotnet") ? "
 async function startCompanion() {
   try { (await import("node:fs")).rmSync(join(work, "admin.txt")); } catch { /* first start */ }
   companion = spawn(dotnet(), [join(ROOT, "companion/src/Companion.Headless/bin/Debug/net8.0/pgl-companion-headless.dll"), "--data", data], {
-    env: { ...process.env, PGL_WEB_DIR: join(ROOT, "web/dist"), PGL_ADMIN_TOKEN_FILE: join(work, "admin.txt"), PGL_TEST_LAN_HOST: "127.0.0.2", PGL_TEST_ROUTER_NAME: "gaming-pc.fritz.box", PGL_SESSION_LIFETIME_SECONDS: String(SESSION_SECONDS) },
+    env: { ...process.env, PGL_PCLINK_API: "off", PGL_WEB_DIR: join(ROOT, "web/dist"), PGL_ADMIN_TOKEN_FILE: join(work, "admin.txt"), PGL_TEST_LAN_HOST: "127.0.0.2", PGL_TEST_ROUTER_NAME: "gaming-pc.fritz.box", PGL_SESSION_LIFETIME_SECONDS: String(SESSION_SECONDS) },
     stdio: "ignore", detached: true,
   });
   companion.unref();

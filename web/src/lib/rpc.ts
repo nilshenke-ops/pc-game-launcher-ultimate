@@ -53,7 +53,8 @@ export class RpcError extends Error {
   constructor(public code: string, message: string) { super(message); }
 }
 
-interface Credentials { deviceId: string; token: string; pcName?: string }
+/** link: the PC's account-free cloud link (see PcLinkService) – with it this device finds its PC from any network. */
+interface Credentials { deviceId: string; token: string; pcName?: string; link?: { url: string; key: string } }
 type Listener = (data: unknown) => void;
 
 const CRED_KEY = "pgl.cred";
@@ -111,7 +112,18 @@ export function serverConfigured() { return !!readJson<string>(SERVER_KEY); }
 // there while its companion runs; the link only forwards, the login at the PC stays end to end.
 const ACCOUNT_KEY = "pgl.designAccount", SYNC_TOKEN_KEY = "pgl.cloudSync.token";
 export interface LinkTarget { url: string; user: string; token: string; enc: string }
-export function cloudLinkTarget(): LinkTarget | null {
+/** The account's cloud link, else the paired PC's own cloud link (no account needed – the device logs in with its pairing). */
+export function cloudLinkTarget(): LinkTarget | null { return accountLinkTarget() ?? pcLinkTarget(); }
+export function pcLinkTarget(): LinkTarget | null {
+  const link = readJson<Credentials>(CRED_KEY)?.link;
+  if (!link?.url || !link.key) return null;
+  try {
+    const u = new URL(link.url);
+    if (u.protocol !== "wss:" && !(u.protocol === "ws:" && !(typeof location !== "undefined" && location.protocol === "https:"))) return null;
+    return { url: u.toString(), user: "", token: link.key, enc: "" };
+  } catch { return null; }
+}
+export function accountLinkTarget(): LinkTarget | null {
   const acc = readJson<{ user?: string; enc?: string }>(ACCOUNT_KEY), tok = readJson<{ user?: string; api?: string; token?: string }>(SYNC_TOKEN_KEY);
   if (!acc?.user || !acc.enc || !tok?.token || !tok.api || tok.user !== acc.user) return null;
   try {
@@ -467,6 +479,19 @@ class Client {
     ws.onerror = () => { /* onclose follows */ };
   }
 
+  /** Keeps the PC's cloud link ticket with this pairing (older PCs without it: nothing changes). */
+  private async fetchLinkTicket() {
+    try {
+      const t = await this.call<{ url: string; key: string } | null>("link.ticket", {});
+      const cur = readJson<Credentials>(CRED_KEY);
+      if (!cur) return;
+      const link = t && typeof t.url === "string" && typeof t.key === "string" ? { url: t.url, key: t.key } : undefined;
+      if (JSON.stringify(cur.link ?? null) === JSON.stringify(link ?? null)) return;
+      writeJson(CRED_KEY, { ...cur, link });
+      rememberPc(this.status.hello?.info?.pcName);
+    } catch { /* PC without the cloud link (older version or switched off) */ }
+  }
+
   private cloudFails = 0;
   private onClosed(reason: string) {
     this.ws = null;
@@ -664,7 +689,7 @@ class Client {
       resetLoginFailures(); this.loginRetries = 0; if (this.loginRetryTimer) { clearTimeout(this.loginRetryTimer); this.loginRetryTimer = null; }
       this.set({ auth: "ok", me, authError: undefined, everAuthed: true });
       askPersistentStorage(); // the browser may then keep the saved state even when space gets short
-      if (!admin) rememberPc(hello.info?.pcName);
+      if (!admin) { rememberPc(hello.info?.pcName); void this.fetchLinkTicket(); }
       writeJson(PERMS_KEY, me.permissions);
       this.emit("authenticated", me);
     } catch (e) {

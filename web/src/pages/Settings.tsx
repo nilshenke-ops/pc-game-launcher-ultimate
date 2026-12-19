@@ -479,6 +479,7 @@ function Connection() {
       <Card title={t("Lokales Netzwerk (WLAN)")} icon={<Globe size={18} />}>
         <div className="stack">
           <Switch checked={!!set?.lanAccess} disabled={!isLocal} onChange={(v) => s.save({ lanAccess: v }, true)} label={t("Im WLAN erreichbar")} hint={t("Smartphones und Tablets im selben Netzwerk können die Web-App öffnen. Aus = nur dieser PC. Es werden keine Router-Ports geöffnet.")} />
+          <Switch checked={set?.cloudLink !== false} disabled={!isLocal} onChange={(v) => s.save({ cloudLink: v }, true)} label={t("Unterwegs über die Cloud erreichbar")} hint={t("Gekoppelte Geräte finden den PC in jedem Netz über die Cloud – ohne Tailscale, ohne Konto, ohne Portfreigabe. Die Cloud leitet nur weiter; angemeldet wird Ende-zu-Ende mit der Kopplung.")} />
           <Field label={t("Port")} hint={t("Standard 8787. Änderung wird nach Neustart wirksam.")}>
             <div className="row nowrap"><input className="input" type="number" min={1024} max={65535} value={f.port} disabled={!isLocal} onChange={(e) => setF({ ...f, port: +e.target.value })} style={{ maxWidth: 140 }} />
               {isLocal && <Button onClick={() => s.save({ port: f.port }, true)}>{t("Übernehmen")}</Button>}</div>
