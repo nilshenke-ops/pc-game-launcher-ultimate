@@ -1,4 +1,5 @@
 // Quick games of 3.88 (all play alone, a round takes a minute): Merkmuster (Simon), Lichter aus, Schiebepuzzle, Tippmeister and Reaktionstest.
+import { ScoreDuel } from "./ScoreDuel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Lightbulb, Play, RotateCcw, Undo2, Zap } from "lucide-react";
 import { t } from "../../lib/i18n";
@@ -39,6 +40,7 @@ export function Simon() {
   const score = phase === "over" ? seq.length - 1 : seq.length - (phase === "input" ? 1 : 0);
   return (
     <div className="stack qk">
+      <ScoreDuel game="simon" path="/merkmuster" score={Math.max(0, seq.length - (phase === "over" ? 1 : 0))} over={phase === "over"} />
       <div className="mg-controls"><Seg label={t("Tempo")} value={speed} onChange={setSpeed} small disabled={phase === "show" || phase === "input"} options={[{ id: "slow", label: t("Langsam") }, { id: "normal", label: t("Normal") }, { id: "fast", label: t("Schnell") }]} /></div>
       <div className="mg-side row"><Stat label={t("Runde")} value={Math.max(0, score)} accent /><Stat label={t("Rekord")} value={Math.max(best, phase === "over" ? score : 0)} /></div>
       <div className="sm-board">
@@ -149,6 +151,7 @@ export function Typing() {
   const shown = useMemo(() => words.slice(Math.max(0, i - 3), i + 22), [words, i]);
   return (
     <div className="stack qk">
+      <ScoreDuel game="typing" path="/tippen" score={Math.round(stats.wpm)} over={phase === "over"} />
       <div className="mg-side row"><Stat label={t("Zeit")} value={`${Math.ceil(left)} s`} accent /><Stat label={t("Wörter/Min")} value={stats.wpm} /><Stat label={t("Genauigkeit")} value={`${stats.acc} %`} /><Stat label={t("Rekord")} value={Math.max(best, phase === "over" ? stats.wpm : 0)} /></div>
       <div className="tp-text" onClick={() => input.current?.focus()}>
         {shown.map((w, k) => { const idx = Math.max(0, i - 3) + k, cur = idx === i, done = idx < i;

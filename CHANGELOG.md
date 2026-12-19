@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.170.0 – 2026-12-19
+
+### Neu
+- Online-Duell auch für Snake, Merkmuster und Tippen.
+
+### Verbessert
+- Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg.
+
 ## 3.169.0 – 2026-12-18
 
 ### Neu

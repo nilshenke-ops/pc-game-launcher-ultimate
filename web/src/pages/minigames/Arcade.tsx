@@ -1,4 +1,5 @@
 // Memory, Snake, 2048 and Minesweeper (3.79) – single-player games with best scores on this device (Memory also for two on one device).
+import { ScoreDuel } from "./ScoreDuel";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bomb, Flag, Pause, Play, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
@@ -169,6 +170,7 @@ export function SnakeGame() {
   }, [s]);
   return (
     <div className="stack">
+      <ScoreDuel game="snake" path="/snake" score={s.score} over={run === "over"} />
       <div className="mg-controls">
         <Seg label={t("Tempo")} value={speed} onChange={(v) => { setSpeed(v); setRun("ready"); }} disabled={run === "run"} options={[{ id: "slow", label: t("Gemütlich") }, { id: "normal", label: t("Normal") }, { id: "fast", label: t("Schnell") }]} />
         <Seg label={t("Wände")} value={wrap ? "wrap" : "walls"} small disabled={run === "run"} onChange={(v) => { setWrap(v === "wrap"); setS(snakeNew(SW, SH, v === "wrap")); setRun("ready"); }} options={[{ id: "walls", label: t("Mit Wänden") }, { id: "wrap", label: t("Durch die Wand") }]} />
