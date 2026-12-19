@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.185.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion.exe",
+    "size": 109588541,
+    "sha256": "cf925108fa92a020070da4652488988f6de0959f5f924a110d3614ce274a655b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.185.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion-3.185.0-win-x64.zip",
+      "size": 103849183,
+      "sha256": "32cbbd4b3bd2a657851417c0031241e3007da97696a275b6c556aabbcf18c992"
+    },
+    "notes": "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher).",
+    "changes": {
+      "neu": [
+        "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher)."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "JARVIS ohne PC: Der kostenlose KI-Dienst (Pollinations) hat den schnellen Modellnamen „openai-fast“ zurückgezogen und lehnte jede Frage ab – deshalb hieß es dauernd „kostenlose KI-Dienste sind ausgelastet“. Die App fällt jetzt automatisch auf das Hauptmodell „openai“ zurück."
+      ]
+    },
+    "signature": "YQX94AQkWRSbMtvN1P+xCJ2sS4WjYAJEnyebtX4MrXm+1Zqm9V//Aflcd6kDsC+ksIahuxsI78EJ5PWOuzaICg=="
+  },
+  {
     "version": "3.184.1",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1208,30 +1234,5 @@
       "behoben": []
     },
     "signature": "+DfFZv9OLh3x/uTHUCd33iBxepFA7P/vGjnyipUZBotei6hN/s2G5tixoPLvHnLcAaHvbT+dNo5hn9B9DPpV4w=="
-  },
-  {
-    "version": "3.151.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.0/PCGameLauncherCompanion.exe",
-    "size": 108985310,
-    "sha256": "504e00417bd9fa4ba6a804ae479b651a0183aacaa7e680d1e0bd94f8333efe64",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.151.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.0/PCGameLauncherCompanion-3.151.0-win-x64.zip",
-      "size": 103247183,
-      "sha256": "89eba613cc9d10813353ea755cb58bfe8ab130999736d387eae5ff15fc51a8dd"
-    },
-    "notes": "Gravity Run: Der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später und nur an schwereren Hindernissen; Anfänger stolpern auch an einfachen Dingen. · Solo-Modus in Gravity Run und Wandsprung: allein spielen, bis man stirbt, dann gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse) mit Rekord. Ohne Bot und ohne weitere Spieler.",
-    "changes": {
-      "neu": [
-        "Gravity Run: Der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später und nur an schwereren Hindernissen; Anfänger stolpern auch an einfachen Dingen.",
-        "Solo-Modus in Gravity Run und Wandsprung: allein spielen, bis man stirbt, dann gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse) mit Rekord. Ohne Bot und ohne weitere Spieler."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "0CAzOHxeK+YCoRgxM9YkQKNYsUFCCft6FhV4wfZRgE+G6WrhAUXCtiz0+uNlP8FK5tJlRa3OGF1TmaMKUnKFiw=="
   }
 ]

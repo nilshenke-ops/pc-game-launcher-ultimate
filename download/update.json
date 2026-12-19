@@ -1,24 +1,26 @@
 {
-  "version": "3.184.1",
+  "version": "3.185.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion.exe",
-  "size": 109586288,
-  "sha256": "ece499bd300a99e59cc90f5dccdfa25999e8c883783c7eb6bca3f1f5165775cc",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion.exe",
+  "size": 109588541,
+  "sha256": "cf925108fa92a020070da4652488988f6de0959f5f924a110d3614ce274a655b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.184.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion-3.184.1-win-x64.zip",
-    "size": 103846768,
-    "sha256": "b8c277b9483bfc527e42b099a79acb84cac01fed1c0cd7d4b61b0f88e0a98934"
+    "fileName": "PCGameLauncherCompanion-3.185.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion-3.185.0-win-x64.zip",
+    "size": 103849183,
+    "sha256": "32cbbd4b3bd2a657851417c0031241e3007da97696a275b6c556aabbcf18c992"
   },
-  "notes": "",
+  "notes": "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher).",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher)."
+    ],
     "verbessert": [],
     "behoben": [
-      "Ein abgelehnter ElevenLabs-Schlüssel zeigt keinen Fehler mehr: Stimme und Spracherkennung wechseln von selbst auf „Automatisch“ (VoiceStudio am PC, sonst lokal)."
+      "JARVIS ohne PC: Der kostenlose KI-Dienst (Pollinations) hat den schnellen Modellnamen „openai-fast“ zurückgezogen und lehnte jede Frage ab – deshalb hieß es dauernd „kostenlose KI-Dienste sind ausgelastet“. Die App fällt jetzt automatisch auf das Hauptmodell „openai“ zurück."
     ]
   },
-  "signature": "qze8H2B4V+FsITxKrsLhl8+Tre2V0eSJMicqn2xOT1yKKhKh83RIRStmNllAWZ/peVbKQV2am5DjL1r+OdRhYg=="
+  "signature": "YQX94AQkWRSbMtvN1P+xCJ2sS4WjYAJEnyebtX4MrXm+1Zqm9V//Aflcd6kDsC+ksIahuxsI78EJ5PWOuzaICg=="
 }
