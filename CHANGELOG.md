@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.175.0 – 2026-12-19
+
+### Verbessert
+
+- Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr.
+
 ## 3.174.0 – 2026-12-19
 
 ### Verbessert
