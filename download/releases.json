@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.183.2",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion.exe",
+    "size": 109585037,
+    "sha256": "b5bcf9bad216654383d0c0b776c1e67860911291279ec6972112c206f077ca38",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.183.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion-3.183.2-win-x64.zip",
+      "size": 103845955,
+      "sha256": "1b9501a53604584c4b42095449760dd20bf6f69c78df9aacd1db9a47cd24965c"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "„Automatisch“ nimmt ElevenLabs nicht mehr (Stimme und Spracherkennung): erst VoiceStudio am PC, dann lokale Stimme/Browser bzw. Browser/Groq. ElevenLabs nur bei ausdrücklicher Wahl."
+      ]
+    },
+    "signature": "IXmF9vdRcNjCiWJ6RUTJDI7Uy9MocTs+lI2aiC8vDSpY1lD45v28pxPMa5nr9hIJplDBzVrHtyVWd8yi8f3iBQ=="
+  },
+  {
     "version": "3.183.1",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1211,31 +1235,5 @@
       "behoben": []
     },
     "signature": "gTHcTRMoaCVcSUV4Bqh+/7Ade4DA8gpWY4TPbAfxBXTw6WnnX4JJfAXUboB3jkc/Z1TQ7+IlKnJGnfOk/AmF4w=="
-  },
-  {
-    "version": "3.149.2",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.2/PCGameLauncherCompanion.exe",
-    "size": 108819623,
-    "sha256": "ec2bb6a6ee91f69361b006f3efe71e33f6a5d71d048f3a96ad7a46ee8829f16a",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.149.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.149.2/PCGameLauncherCompanion-3.149.2-win-x64.zip",
-      "size": 103081318,
-      "sha256": "ff7e5bcc13d12ae23d8e3c42b39871286a2d8e49fa728d49926731227621ed83"
-    },
-    "notes": "JARVIS ohne PC hat einen zweiten kostenlosen KI-Dienst (LLM7) als Reserve: ist der erste ausgelastet, antwortet der zweite sofort – auch bei Fragen zu Bildern.",
-    "changes": {
-      "neu": [
-        "JARVIS ohne PC hat einen zweiten kostenlosen KI-Dienst (LLM7) als Reserve: ist der erste ausgelastet, antwortet der zweite sofort – auch bei Fragen zu Bildern."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "Die Meldung „Momentan ist keine kostenlose externe KI erreichbar – bitte in 45 Sekunden noch einmal fragen“ kommt nicht mehr sofort. JARVIS probiert erst den zweiten Dienst und wartet zuletzt bis zu 50 Sekunden auf den ersten."
-      ]
-    },
-    "signature": "7iuDZmfpysssPB0sTEPEXWGnDFMuvCaCw9Je6rSYCj/ltOAKxW2a47phgfNV0bcmIl3KZ79b4qwxaPjKC+EEtA=="
   }
 ]

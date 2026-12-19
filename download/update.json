@@ -1,25 +1,24 @@
 {
-  "version": "3.183.1",
+  "version": "3.183.2",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.1/PCGameLauncherCompanion.exe",
-  "size": 109585288,
-  "sha256": "5834055fefafbb52703aaf9984e7f1ebc20596abccd85ccdc7e957fedbeff881",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion.exe",
+  "size": 109585037,
+  "sha256": "b5bcf9bad216654383d0c0b776c1e67860911291279ec6972112c206f077ca38",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.183.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.1/PCGameLauncherCompanion-3.183.1-win-x64.zip",
-    "size": 103846011,
-    "sha256": "184c46cec86042926e1ea37ec14f0dfd0192aef94f0d0b738f4c4509a3c9871d"
+    "fileName": "PCGameLauncherCompanion-3.183.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.2/PCGameLauncherCompanion-3.183.2-win-x64.zip",
+    "size": 103845955,
+    "sha256": "1b9501a53604584c4b42095449760dd20bf6f69c78df9aacd1db9a47cd24965c"
   },
-  "notes": "Live-Mitschrift: mit Whisper am PC erscheinen die Worte schon beim Sprechen. · Mikrofon mit Echo- und Rauschunterdrückung; Whisper erkennt gleichbleibend (Temperatur 0).",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "Live-Mitschrift: mit Whisper am PC erscheinen die Worte schon beim Sprechen.",
-      "Mikrofon mit Echo- und Rauschunterdrückung; Whisper erkennt gleichbleibend (Temperatur 0)."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "„Automatisch“ nimmt ElevenLabs nicht mehr (Stimme und Spracherkennung): erst VoiceStudio am PC, dann lokale Stimme/Browser bzw. Browser/Groq. ElevenLabs nur bei ausdrücklicher Wahl."
+    ]
   },
-  "signature": "O4EaVihN5OMXSh5K6e4MtoE/KvN8Ai1YQLh4P2Ul2erXwRfkeoaWXba2jo+Pb1E9w2l8dOrkR41wobVHFoWXag=="
+  "signature": "IXmF9vdRcNjCiWJ6RUTJDI7Uy9MocTs+lI2aiC8vDSpY1lD45v28pxPMa5nr9hIJplDBzVrHtyVWd8yi8f3iBQ=="
 }
