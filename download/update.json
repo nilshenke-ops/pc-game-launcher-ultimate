@@ -1,26 +1,24 @@
 {
-  "version": "3.178.0",
+  "version": "3.179.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.178.0/PCGameLauncherCompanion.exe",
-  "size": 109574491,
-  "sha256": "4b575df215bdf91cfc9a2e7b4ae9ef628ddfb020278889b36cdc31eb1810a3e9",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion.exe",
+  "size": 109574878,
+  "sha256": "ac38ef62a3fb16d74713d2d290c289a7c174d389696c2e45572a0e6da6183871",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.178.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.178.0/PCGameLauncherCompanion-3.178.0-win-x64.zip",
-    "size": 103836321,
-    "sha256": "7b74176869987223fee1bbc34aa53ee2161602b0f9f57699b5b6f98c040a0c1f"
+    "fileName": "PCGameLauncherCompanion-3.179.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion-3.179.0-win-x64.zip",
+    "size": 103836506,
+    "sha256": "5a3f2b291b66893176ce4f520d4710548cc1e7341ebcda929fc515a0a2738c4b"
   },
-  "notes": "Minigolf: 12 neue Bahnen mit Hindernissen (Kegel, Engstelle, Seitenwand, Dreieck, Sandinsel, Pinball, Mühlen-Tor, Wassergraben, Bunker, Schikane, Sternfeld, Mühlenteich) – jetzt 36 Bahnen, alle mit einem Schlag schaffbar. · Minigolf: Die erste Bahn ist immer die leichteste, danach kommen die Bahnen zufällig.",
+  "notes": "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball.",
   "changes": {
-    "neu": [
-      "Minigolf: 12 neue Bahnen mit Hindernissen (Kegel, Engstelle, Seitenwand, Dreieck, Sandinsel, Pinball, Mühlen-Tor, Wassergraben, Bunker, Schikane, Sternfeld, Mühlenteich) – jetzt 36 Bahnen, alle mit einem Schlag schaffbar."
-    ],
+    "neu": [],
     "verbessert": [
-      "Minigolf: Die erste Bahn ist immer die leichteste, danach kommen die Bahnen zufällig."
+      "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball."
     ],
     "behoben": []
   },
-  "signature": "w0NtFKn5mGbBdAKoSg2CQWe8f5R4NtrA+fozaRkCK65Ol2fBqkvxETygDyfY+WsGX7O4msYZ9yDVGYUi0T2aoA=="
+  "signature": "F9CnqAiZ0mHiHwnXzDEbDrowOgoCJhTaBYIgM8Qt/SyNfdll5CGaCmj8YaeDtmBw1L8AdZMBzl0p1+Z+yeDZwQ=="
 }

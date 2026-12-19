@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.179.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion.exe",
+    "size": 109574878,
+    "sha256": "ac38ef62a3fb16d74713d2d290c289a7c174d389696c2e45572a0e6da6183871",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.179.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion-3.179.0-win-x64.zip",
+      "size": 103836506,
+      "sha256": "5a3f2b291b66893176ce4f520d4710548cc1e7341ebcda929fc515a0a2738c4b"
+    },
+    "notes": "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball."
+      ],
+      "behoben": []
+    },
+    "signature": "F9CnqAiZ0mHiHwnXzDEbDrowOgoCJhTaBYIgM8Qt/SyNfdll5CGaCmj8YaeDtmBw1L8AdZMBzl0p1+Z+yeDZwQ=="
+  },
+  {
     "version": "3.178.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1225,34 +1249,5 @@
       "behoben": []
     },
     "signature": "REnqO0jRy6Nnq7bnaMZm7yRqlkIQKfJmesvV8B1aCIWWXDVXT84EyvWFqR8wiyrV6llWtOShfQUKhpef/TkF6A=="
-  },
-  {
-    "version": "3.143.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion.exe",
-    "size": 107082065,
-    "sha256": "352116cc86c5c44ff2ca870866ce87ed3941de0a77228ec55533ce7166c4aa28",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.143.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.143.0/PCGameLauncherCompanion-3.143.0-win-x64.zip",
-      "size": 101343261,
-      "sha256": "c3701cdbbb0918f507539c3cb78edcc1264d187a939fbb909bddd5c7416d1c95"
-    },
-    "notes": "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung. · Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung). · Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
-    "changes": {
-      "neu": [
-        "Neue 3D-Ninjas: In Blender gerendert (mit Umriss und Lauf-Animation in vier Farben) – im Gravity Run und im Wandsprung.",
-        "Spielerwahl mit den Ninja-Karten statt der einfachen Zahlenleiste (Gravity Run und Wandsprung)."
-      ],
-      "verbessert": [
-        "Gravity Run: Der CPU-Gegner ist weg – das Spiel ist für zwei bis vier Spieler an einem Bildschirm gedacht (Standard: zwei).",
-        "Gravity Run: Die Figur reagiert sofort. Die Schwerkraft dreht beim Tippen auch mitten im Fall um, und der Fall dauert nur noch ca. 0,12 s.",
-        "Gravity Run: Wird mit der Zeit deutlich schneller (nach einer Minute über doppelt so schnell) und schwerer – engere Abstände und neue Folgen aus abwechselnd oben und unten. Eine Tempo-Anzeige zeigt es an."
-      ],
-      "behoben": []
-    },
-    "signature": "gws9R52/A/BATr3MumSdBsuzogINDadxfUVInW1/FWjrIuNmzfI4IUPqJkj3I+HsBgizJYf0o6gyckdwOWUdaA=="
   }
 ]
