@@ -112,8 +112,8 @@ export default function Minigolf() {
   );
   const top = Math.max(0, ...points), win = points.indexOf(top), bst = best[course] ?? 0;
   return createPortal(
-    <div className={`imm mgf-imm ${land ? "land" : ""}`}>
-          <div className={`mgf-board ${land ? "side" : "top"}`}>
+    <div className="imm mgf-imm">
+          <div className="mgf-board top">
             <div className="mgf-bhead"><span>{t("Bahn {n}", { n: hi + 1 })}</span><em>{t(hole.name)}</em></div>
             <div className="mgf-rows">
               {Array.from({ length: n }, (_, i) => <div key={i} className={`mgf-row ${phase === "play" && i === turn && n > 1 ? "on" : ""}`}><i style={{ background: NINJA[i] }} /><b>{points[i] ?? 0}</b></div>)}

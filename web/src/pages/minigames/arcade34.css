@@ -448,10 +448,10 @@
 
 /* Minigolf scorecard: its own strip beside the course (top in portrait, left in landscape), never over the play area */
 .mgf-imm { flex-direction: column; }
-.mgf-imm.land { flex-direction: row; }
+
 .mgf-imm .imm-wrap { flex: 1; min-width: 0; min-height: 0; }
 .mgf-board { flex: none; z-index: 2; display: flex; align-items: center; gap: 10px; background: #fff; color: #14321b; border: 4px solid #111; border-radius: 16px; box-shadow: 0 5px 0 #1b5e25; pointer-events: none; font-family: inherit; }
-.mgf-board.top { margin: max(8px, env(safe-area-inset-top)) 10px 6px; padding: 6px 10px; max-width: calc(100% - 20px); }
+.mgf-board.top { margin: max(12px, env(safe-area-inset-top)) 10px 10px; padding: 6px 10px; max-width: calc(100% - 20px); }
 .mgf-board.side { flex-direction: column; margin: 10px 0 10px max(10px, env(safe-area-inset-left)); padding: 10px 8px; width: 92px; }
 .mgf-bhead { display: flex; flex-direction: column; align-items: center; line-height: 1.05; min-width: 0; }
 .mgf-bhead span { font-size: .62rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #2e9e3c; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
