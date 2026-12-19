@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.173.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.173.0/PCGameLauncherCompanion.exe",
+    "size": 109573758,
+    "sha256": "8698f47b2da2eead2748b8a7c0db467fd456e68ef4c12eaed80bc2cf21c0cbe8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.173.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.173.0/PCGameLauncherCompanion-3.173.0-win-x64.zip",
+      "size": 103835638,
+      "sha256": "46611473374fbb6861978431efe4d81c7e52670008c9c95370c202abbbd2e4d2"
+    },
+    "notes": "Minigolf füllt PC, Handy und iPad in Hoch- und Querformat randlos aus und dreht sich beim Drehen des Geräts sofort mit.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf füllt PC, Handy und iPad in Hoch- und Querformat randlos aus und dreht sich beim Drehen des Geräts sofort mit."
+      ],
+      "behoben": []
+    },
+    "signature": "KFQiiohYlmEvqahp692OaRN0XR2Nyr3VQsokESkAp8m42HTW5woLonjqakp1ZYNXfm5EjZgVD8D6L77he4mrgA=="
+  },
+  {
     "version": "3.172.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1235,30 +1259,5 @@
       ]
     },
     "signature": "kjtgJbTDNRhXtuX9+KwkGEmG6y4ssMHIEyU5N+h7ZpgaRzBYQrgRrQ6qEjY6p1mouOew10fOtf1PVcCJIjmNYg=="
-  },
-  {
-    "version": "3.137.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.137.0/PCGameLauncherCompanion.exe",
-    "size": 106696907,
-    "sha256": "d7f5fa44e4d62a6031b49dea61e0579edf4183f6407b948475d851735d31c1ca",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.137.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.137.0/PCGameLauncherCompanion-3.137.0-win-x64.zip",
-      "size": 100957855,
-      "sha256": "eab1d69cfb262cbdc64dee49d71a0cd9ef189ffb46514a7b8660d64b23552949"
-    },
-    "notes": "Schrauben-Sortierer: dicke 3D-Muttern mit Loch und hellerer Oberseite, Schrauben mit Gewinde und Unterlegscheibe, dunkler Lila-Hintergrund, größere Muttern und Symbole. · Wandsprung: größeres Spielfeld.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schrauben-Sortierer: dicke 3D-Muttern mit Loch und hellerer Oberseite, Schrauben mit Gewinde und Unterlegscheibe, dunkler Lila-Hintergrund, größere Muttern und Symbole.",
-        "Wandsprung: größeres Spielfeld."
-      ],
-      "behoben": []
-    },
-    "signature": "ZYB4sYwILIR12UdhW5sMRZtH+C32ToN4+/ze44ygH//I2TZqmFSgroPNDRWB9AqYEyz1CqO3RYgGb8TrtASkjA=="
   }
 ]
