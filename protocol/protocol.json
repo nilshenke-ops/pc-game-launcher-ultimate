@@ -66,6 +66,8 @@
     "ai.test": "admin",
     "ai.models": "admin",
     "voice.status": "view",
+    "studio.status": "view",
+    "studio.speak": "view",
     "voice.configure": "admin",
     "voice.voices": "admin",
     "memory.status": "view",

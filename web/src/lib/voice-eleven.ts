@@ -86,12 +86,12 @@ export async function speakEleven(text: string, isCurrent: () => boolean, onStar
 }
 
 /** Plays an MP3 that came from this device's own ElevenLabs key. */
-export async function playElevenBlob(blob: Blob, isCurrent: () => boolean, onStart: () => void, onEnd: () => void): Promise<boolean> {
+export async function playElevenBlob(blob: Blob, isCurrent: () => boolean, onStart: () => void, onEnd: () => void, volume = 90): Promise<boolean> {
   if (!isCurrent()) return true;
   stopEleven();
   const url = URL.createObjectURL(blob);
   const a = new Audio(url);
-  a.volume = 0.9;
+  a.volume = Math.min(1, Math.max(0, volume / 100));
   audio = a;
   const done = () => { if (audio === a) audio = null; URL.revokeObjectURL(url); onEnd(); };
   a.onended = done; a.onerror = done;
