@@ -1,26 +1,24 @@
 {
-  "version": "3.170.0",
+  "version": "3.171.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion.exe",
-  "size": 109562003,
-  "sha256": "f5f66349d0be84ede89ac0f11aa13f6858866d90117f45d9046ac651271f7e34",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion.exe",
+  "size": 109572373,
+  "sha256": "8fef3e189fc2028227fde47c2ca5ce453d51e0124a96d693a44e484cb0a9aafc",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.170.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion-3.170.0-win-x64.zip",
-    "size": 103823966,
-    "sha256": "b63f247e9695c34944a4961aa00080a01928a6aa0c59a4aa484fd77c4b481ede"
+    "fileName": "PCGameLauncherCompanion-3.171.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion-3.171.0-win-x64.zip",
+    "size": 103834140,
+    "sha256": "8b474e12706d1cc2d044af3c9bbae8df7974cf08ace561001d091863b8a06dc9"
   },
-  "notes": "Online-Duell auch für Snake, Merkmuster und Tippen. · Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg.",
+  "notes": "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat.",
   "changes": {
     "neu": [
-      "Online-Duell auch für Snake, Merkmuster und Tippen."
+      "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat."
     ],
-    "verbessert": [
-      "Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "YQYF3Gff6/oqQk9hhGbfSUHFANYICqOwPTTdRIZYiaO7/TUhRnH04fLAy2VUnoub1FgDzn/h/uCg31pXga4MYA=="
+  "signature": "krkPCWuBH9H3ffKzVgum9Friaf6rRlfZe6SJup9mk4kw56bPMSPnCW2HV4tVyKyXtZLln3L8Q3WzOb7jN9GAlw=="
 }
