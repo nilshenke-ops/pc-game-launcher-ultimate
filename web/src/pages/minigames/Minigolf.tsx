@@ -1,0 +1,134 @@
+// Minigolf (3.171): 19 holes, easy to hard. Pull back from the ball and let go to putt. one shot per hole, a point per hole-in-one; first to 10 wins.
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { t } from "../../lib/i18n";
+import { MG, MG_COURSES, mgBall, mgHoles, mgShoot, mgStep, millEnds, type Ball, type Hole, type MgCourse, type Pt } from "../../lib/minigolf";
+import { DiffIntro } from "./DiffIntro";
+import { PlayerPick } from "./PlayerPick";
+import { buzz, portalRoot, useStored } from "./shared";
+import { confetti, sfx } from "./fx";
+import { EndCard, LOSE_IMG, WIN_IMG } from "./EndCard";
+import { prep, useFit } from "./canvas";
+import { NINJA, NINJA_NAMES } from "./cartoon";
+import { ScoreDuel } from "./ScoreDuel";
+
+const GOAL = 10, LIVES = 3, IDX = MG_COURSES.map((c) => c.id), CORNER = ["tl", "br", "tr", "bl"];
+type Phase = "intro" | "play" | "over";
+const shade = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16), f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+function path(ctx: CanvasRenderingContext2D, poly: Pt[]) { ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+
+export default function Minigolf() {
+  const [course, setCourse] = useStored<MgCourse>("pgl.mg.golf.course", "easy");
+  const [count, setCount] = useStored<number>("pgl.mg.golf.n", 1);
+  const [best, setBest] = useStored<Record<string, number>>("pgl.mg.golf.best1", {});
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [hi, setHi] = useState(0), [turn, setTurn] = useState(0), [points, setPoints] = useState<number[]>([]), [misses, setMisses] = useState(0), [msg, setMsg] = useState(""), [shot, setShot] = useState(false);
+  const land = typeof window !== "undefined" && window.innerWidth > window.innerHeight * 1.1;
+  const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const { cw, ch } = useFit(wrap, land ? MG.h : MG.w, land ? MG.w : MG.h, 0, `${phase}${land}`);
+  const holes = mgHoles(course), n = count;
+  const order = useRef<number[]>([0]);
+  const pick = (k: number) => { while (order.current.length <= k) { const prev = order.current[order.current.length - 1]; let q = Math.floor(Math.random() * holes.length); if (q === prev) q = (q + 1) % holes.length; order.current.push(q); } return holes[order.current[k]]; };
+  const ball = useRef<Ball>(mgBall(holes[0])), aim = useRef<{ a: Pt; b: Pt } | null>(null), time = useRef(0), cur = useRef({ hi: 0, turn: 0, points: [] as number[], misses: 0, phase: "intro" as Phase });
+  cur.current = { hi, turn, points, misses, phase };
+  const hole: Hole = pick(hi);
+
+  function start() { order.current = [Math.floor(Math.random() * Math.min(3, holes.length))]; setHi(0); setTurn(0); setPoints(Array(n).fill(0)); setMisses(0); setShot(false); ball.current = mgBall(pick(0)); setMsg(n > 1 ? t("{n} ist dran", { n: t(NINJA_NAMES[0]) }) : ""); setPhase("play"); }
+  /** One shot per player and hole: a hit scores a point. First to 10 wins; on a tie at the top the match goes on until someone leads. Solo: three misses end the run. */
+  function next(hit: boolean) {
+    const c = cur.current, pts = [...c.points]; if (hit) pts[c.turn]++; setPoints(pts);
+    const ms = c.misses + (hit ? 0 : 1); if (n === 1) setMisses(ms);
+    let tn = c.turn + 1, h = c.hi;
+    if (tn >= n) {
+      tn = 0; h++;
+      const top = Math.max(...pts);
+      if (n > 1 && top >= GOAL && pts.filter((v) => v === top).length === 1) { setPhase("over"); confetti(); sfx("win"); return; }
+      if (n === 1 && ms >= LIVES) { setPhase("over"); const old = best[course] ?? 0; if (pts[0] > old) { setBest({ ...best, [course]: pts[0] }); confetti(); sfx("win"); } else sfx("lose"); return; }
+    }
+    setTurn(tn); setHi(h); setShot(false); ball.current = mgBall(pick(h)); setMsg(n > 1 ? t("{n} ist dran", { n: t(NINJA_NAMES[tn]) }) : "");
+  }
+
+  // physics + drawing
+  useEffect(() => {
+    if (phase === "intro") return;
+    let raf = 0, last = performance.now(), wait = 0, hit = false;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; time.current += dt;
+      const b = ball.current, h = pick(cur.current.hi);
+      if (cur.current.phase === "play") {
+        const ev = mgStep(b, h, dt, time.current);
+        if (ev === "wall") sfx("tap");
+        if (ev === "water") { sfx("lose"); buzz(80); setMsg(t("Ins Wasser!")); hit = false; wait = now + 1100; }
+        if (ev === "sink") { sfx("win"); setMsg(t("Hole in One! +1")); hit = true; wait = now + 1200; }
+        if (ev === "stop") { sfx("lose"); setMsg(t("Daneben!")); hit = false; wait = now + 1000; }
+        if (wait && now >= wait) { wait = 0; next(hit); }
+      }
+      const c = canvas.current; if (!c) return;
+      const ctx = prep(c, cw, ch, land ? MG.h : MG.w); if (!ctx) return;
+      if (land) { ctx.translate(MG.h, 0); ctx.rotate(Math.PI / 2); }
+      ctx.fillStyle = "#2e9e3c"; ctx.fillRect(-5, -5, MG.w + 10, MG.h + 10);
+      // white rim + black frame around the course (as in the reference)
+      ctx.lineJoin = "round";
+      path(ctx, h.outer); ctx.lineWidth = 14; ctx.strokeStyle = "#111"; ctx.stroke(); ctx.lineWidth = 9; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = h.color; ctx.fill();
+      ctx.save(); path(ctx, h.outer); ctx.clip(); ctx.strokeStyle = shade(h.color, 0.82); ctx.lineWidth = 6; ctx.translate(3, 3); path(ctx, h.outer); ctx.stroke(); ctx.restore();
+      for (const s of h.sand) { path(ctx, s); ctx.fillStyle = "#f2dc9b"; ctx.fill(); ctx.fillStyle = "rgba(180,140,60,.35)"; for (let i = 0; i < 30; i++) { const x = s[0][0] + ((i * 37) % 97) / 97 * (s[1][0] - s[0][0]), y = s[0][1] + ((i * 53) % 89) / 89 * (s[2][1] - s[0][1]); ctx.fillRect(x, y, 0.8, 0.8); } }
+      for (const w of h.water) { path(ctx, w); ctx.fillStyle = "#2f7fd6"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 0.7; for (let y = w[0][1] + 4; y < w[2][1]; y += 6) { ctx.beginPath(); for (let x = w[0][0] + 1; x < w[1][0]; x += 2) ctx.lineTo(x, y + Math.sin(x * 0.5 + time.current * 3) * 0.8); ctx.stroke(); } }
+      path(ctx, h.outer); ctx.lineWidth = 2.6; ctx.strokeStyle = "#111"; ctx.stroke();
+      for (const bl of h.blocks) { ctx.save(); ctx.translate(2.5, 2.5); path(ctx, bl); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill(); ctx.restore(); path(ctx, bl); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = "#111"; ctx.stroke(); }
+      for (const m of h.mills) { const [a, e] = millEnds(m, time.current); ctx.lineCap = "round"; ctx.strokeStyle = "#111"; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.strokeStyle = "#e0523f"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(m.c[0], m.c[1], 2.6, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(h.cup[0], h.cup[1], MG.cup + 0.4, 0, 7); ctx.fill();
+      // aim line + power
+      const am = aim.current;
+      if (am && !b.moving && !b.sunk) {
+        const dx = am.a[0] - am.b[0], dy = am.a[1] - am.b[1], l = Math.hypot(dx, dy), p = Math.min(1, l / 55);
+        if (l > 1) { // white wedge pointing back to the finger, like a stretched rubber band
+          const ux = -dx / l, uy = -dy / l, len = MG.r + 6 + 42 * p, R = MG.r + 3.2, tx = b.x + ux * len, ty = b.y + uy * len, px = -uy, py = ux;
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(b.x + px * R, b.y + py * R); ctx.lineTo(tx, ty); ctx.lineTo(b.x - px * R, b.y - py * R); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = `hsl(${120 - 120 * p},80%,45%)`; ctx.beginPath(); ctx.arc(tx, ty, 1.4, 0, 7); ctx.fill();
+        }
+      }
+      if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = cur.current.phase === "play" && n > 1 ? NINJA[cur.current.turn] : "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
+    };
+    raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
+  }, [phase === "intro", cw, ch, land, course, n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toCourse = (e: React.PointerEvent): Pt => { const r = canvas.current!.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; return land ? [v * MG.w, (1 - u) * MG.h] : [u * MG.w, v * MG.h]; };
+  const down = (e: React.PointerEvent) => { if (phase !== "play" || shot || ball.current.moving || ball.current.sunk) return; (e.target as Element).setPointerCapture?.(e.pointerId); const p = toCourse(e); aim.current = { a: p, b: p }; };
+  const move = (e: React.PointerEvent) => { if (aim.current) aim.current.b = toCourse(e); };
+  const up = () => {
+    const am = aim.current; aim.current = null; if (!am || cur.current.phase !== "play") return;
+    const dx = am.a[0] - am.b[0], dy = am.a[1] - am.b[1], l = Math.hypot(dx, dy); if (l < 2 || shot) return;
+    if (mgShoot(ball.current, dx, dy, l / 55)) { sfx("tap"); setShot(true); setMsg(""); }
+  };
+
+  if (phase === "intro") return (
+    <DiffIntro title="Minigolf" text="Ein Schlag pro Bahn! Ziehe vom Ball weg und lass los – je weiter, desto fester. Jedes Loch ist mit einem Schlag schaffbar, oft nur über die Bande. Für jeden Treffer gibt es einen Punkt; wer zuerst 10 Punkte hat, gewinnt – bei Gleichstand geht es weiter. Allein: Wie viele Löcher schaffst du mit 3 Fehlschüssen?" labels={MG_COURSES.map((c) => c.label)}
+      index={IDX.indexOf(course)} onIndex={(i) => setCourse(IDX[i])} onPlay={start} extra={<PlayerPick value={count} onChange={setCount} />} />
+  );
+  const top = Math.max(0, ...points), win = points.indexOf(top), bst = best[course] ?? 0;
+  return createPortal(
+    <div className="imm">
+      {n === 1 && <ScoreDuel game="minigolf" path="/minigolf" score={points[0] ?? 0} over={phase === "over"} />}
+      <div className="cv-wrap imm-wrap" ref={wrap}>
+        <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
+          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Minigolf-Bahn")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (aim.current = null)} />
+          {Array.from({ length: n }, (_, i) => <div key={i} className={`wj-pill ${CORNER[i]} ${phase === "play" && i !== turn && n > 1 ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{points[i] ?? 0}</b></div>)}
+          <div className="mgf-hud"><b>{t("Bahn {n}", { n: hi + 1 })}</b> · {t(hole.name)} · {n > 1 ? t("Erster bei {n} Punkten", { n: GOAL }) : t("Fehlschüsse: {a}/{b}", { a: misses, b: LIVES })}</div>
+          {phase === "play" && n > 1 && !shot && <div className="mgf-turn" key={`t${hi}-${turn}`} style={{ background: NINJA[turn] }}><span>{t("Du bist dran!")}</span></div>}
+          {msg && phase === "play" && !msg.includes(t(NINJA_NAMES[turn])) && <div className="mgf-msg" key={msg + hi + turn} style={{ background: n > 1 ? NINJA[turn] : "#22c3ee" }}>{msg}</div>}
+          {phase === "over" && (
+            <EndCard img={n > 1 || (points[0] ?? 0) >= bst ? WIN_IMG[0] : LOSE_IMG[0]} color={n > 1 ? NINJA[win] : "#facc15"}
+              title={n > 1 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[win]) }) : t("{n} Löcher geschafft", { n: points[0] ?? 0 })}
+              rows={n > 1 ? points.map((v, i) => ({ color: NINJA[i], value: v })) : undefined} top={n > 1 ? win : null}
+              text={n > 1 ? undefined : <small>{t("Rekord: {n}", { n: Math.max(bst, points[0] ?? 0) })}</small>}
+              onAgain={start} onMenu={() => setPhase("intro")} />
+          )}
+        </div>
+      </div>
+    </div>,
+    portalRoot(),
+  );
+}
