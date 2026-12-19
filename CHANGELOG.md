@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.177.0 – 2026-12-19
+
+### Verbessert
+
+- Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar.
+
 ## 3.176.0 – 2026-12-19
 
 ### Verbessert

@@ -86,10 +86,12 @@ export default function Minigolf() {
       if (am && !b.moving && !b.sunk) {
         const dx = am.a[0] - am.b[0], dy = am.a[1] - am.b[1], l = Math.hypot(dx, dy), p = Math.min(1, l / 55);
         if (l > 1) { // white wedge pointing back to the finger, like a stretched rubber band
-          const ux = -dx / l, uy = -dy / l, len = MG.r + 6 + 42 * p, R = MG.r + 3.2, tx = b.x + ux * len, ty = b.y + uy * len, px = -uy, py = ux;
+          // the further you pull back, the longer, wider and redder the wedge gets
+          const ux = -dx / l, uy = -dy / l, len = MG.r + 4 + 62 * p, R = MG.r + 2 + 3 * p, tx = b.x + ux * len, ty = b.y + uy * len, px = -uy, py = ux, col = `hsl(${120 - 120 * p},85%,48%)`;
+          const g = ctx.createLinearGradient(b.x, b.y, tx, ty); g.addColorStop(0, "#fff"); g.addColorStop(1, p > 0.15 ? col : "#fff");
           ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(b.x + px * R, b.y + py * R); ctx.lineTo(tx, ty); ctx.lineTo(b.x - px * R, b.y - py * R); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = `hsl(${120 - 120 * p},80%,45%)`; ctx.beginPath(); ctx.arc(tx, ty, 1.4, 0, 7); ctx.fill();
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b.x + px * R, b.y + py * R); ctx.lineTo(tx, ty); ctx.lineTo(b.x - px * R, b.y - py * R); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = col; ctx.strokeStyle = "#111"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(tx, ty, 1.6 + 1.6 * p, 0, 7); ctx.fill(); ctx.stroke();
         }
       }
       if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.8, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
