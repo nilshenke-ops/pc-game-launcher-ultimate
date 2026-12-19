@@ -2,7 +2,7 @@
 export type Pt = [number, number];
 export interface Mill { c: Pt; len: number; speed: number }
 export interface Hole { name: string; par: number; color: string; outer: Pt[]; blocks: Pt[][]; sand: Pt[][]; water: Pt[][]; mills: Mill[]; start: Pt; cup: Pt }
-export const MG = { w: 100, h: 200, r: 3.8, cup: 5.2, maxV: 270, drag: 0.75, roll: 12, sandDrag: 95, stop: 2.2, sinkV: 85, maxStrokes: 10 };
+export const MG = { w: 100, h: 200, r: 4.6, cup: 6.2, maxV: 270, drag: 0.75, roll: 12, sandDrag: 95, stop: 2.2, sinkV: 85, maxStrokes: 10 };
 
 const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const dia = (x: number, y: number, s: number): Pt[] => [[x, y - s], [x + s, y], [x, y + s], [x - s, y]];
