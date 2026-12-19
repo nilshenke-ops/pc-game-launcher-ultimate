@@ -26,6 +26,12 @@ export const HOLES: Hole[] = [
   H("Bumper", 2, SUN, BOX, [50, 170], [50, 32], { blocks: [oct(33, 92, 6), oct(67, 92, 6), oct(50, 122, 6)] }),
   H("Sandkasten", 3, MINT, BOX, [50, 172], [50, 30], { sand: [rect(15, 82, 85, 118)] }),
   H("Kehrtwende", 2, BLUE, rect(10, 10, 90, 190), [27, 172], [73, 72], { blocks: [rect(46, 130, 54, 190), dia(66, 110, 5)] }),
+  // more easy holes with obstacles
+  H("Kegel", 2, MINT, BOX, [50, 170], [50, 32], { blocks: [oct(50, 100, 7), oct(30, 60, 4), oct(70, 60, 4)] }),
+  H("Engstelle", 2, SUN, BOX, [50, 170], [50, 32], { blocks: [rect(15, 96, 40, 104), rect(60, 96, 85, 104), dia(50, 140, 4)] }),
+  H("Seitenwand", 2, LILAC, BOX, [30, 170], [70, 32], { blocks: [rect(15, 80, 45, 88)] }),
+  H("Dreieck", 2, BLUE, BOX, [50, 172], [50, 30], { blocks: [dia(35, 75, 6), dia(65, 75, 6), dia(50, 125, 6)] }),
+  H("Sandinsel", 2, SALMON, BOX, [50, 172], [50, 30], { sand: [rect(15, 90, 35, 120), rect(65, 90, 85, 120)], blocks: [dia(50, 60, 5)] }),
   H("Ausrufezeichen", 3, SALMON, CH, [50, 172], [50, 30], { blocks: [rect(42, 58, 58, 150)] }),
   H("Spiegel", 3, BLUE, CH2, [50, 30], [50, 172], { blocks: [rect(42, 52, 58, 145)] }),
   H("Schräge", 2, MINT, CH, [28, 172], [65, 34], { blocks: [dia(50, 100, 7)] }),
@@ -40,10 +46,18 @@ export const HOLES: Hole[] = [
   H("Wasserweg", 4, MINT, BOX, [50, 176], [50, 28], { water: [rect(15, 58, 40, 150), rect(60, 58, 85, 150)] }),
   H("Z-Gang", 3, SALMON, [[15, 10], [85, 10], [85, 100], [62, 125], [85, 150], [85, 190], [15, 190], [15, 110], [38, 85], [15, 60]], [50, 174], [60, 30]),
   H("Finale", 3, BLUE, BOX, [50, 176], [50, 30], { water: [rect(15, 120, 38, 136), rect(62, 120, 85, 136)], mills: [{ c: [50, 80], len: 20, speed: 1.4 }], blocks: [dia(28, 48, 6), dia(72, 48, 6)] }),
+  // more hard holes with obstacles
+  H("Pinball", 3, SUN, BOX, [50, 176], [50, 28], { blocks: [oct(30, 60, 5), oct(70, 60, 5), oct(40, 88, 4), oct(30, 115, 5), oct(70, 115, 5), oct(60, 142, 4)] }),
+  H("Mühlen-Tor", 3, LILAC, BOX, [50, 176], [50, 28], { blocks: [rect(15, 96, 38, 104), rect(62, 96, 85, 104)], mills: [{ c: [50, 60], len: 16, speed: 1.5 }] }),
+  H("Wassergraben", 3, BLUE, BOX, [50, 176], [50, 28], { water: [rect(15, 95, 42, 108), rect(58, 95, 85, 108)], blocks: [dia(50, 140, 5), dia(50, 60, 5)] }),
+  H("Bunker", 3, MINT, BOX, [30, 176], [70, 28], { sand: [rect(50, 40, 85, 80), rect(15, 120, 50, 150)], blocks: [oct(50, 100, 6)] }),
+  H("Schikane", 3, SALMON, BOX, [50, 176], [50, 28], { blocks: [rect(15, 60, 42, 66), rect(58, 100, 85, 106), rect(15, 140, 42, 146)] }),
+  H("Sternfeld", 4, SUN, BOX, [50, 178], [50, 26], { blocks: [dia(30, 55, 5), dia(70, 55, 5), dia(40, 80, 4), dia(30, 105, 5), dia(70, 105, 5), dia(60, 130, 4), dia(30, 155, 5), dia(70, 155, 5)] }),
+  H("Mühlenteich", 4, LILAC, BOX, [50, 178], [50, 26], { water: [rect(15, 130, 36, 150), rect(64, 130, 85, 150)], mills: [{ c: [50, 70], len: 14, speed: -1.2 }], blocks: [oct(50, 105, 5)] }),
 ];
 export type MgCourse = "easy" | "hard" | "all";
 export const MG_COURSES: { id: MgCourse; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "hard", label: "Schwer" }, { id: "all", label: "Alle Bahnen" }];
-export const mgHoles = (c: MgCourse) => (c === "easy" ? HOLES.slice(0, 12) : c === "hard" ? HOLES.slice(10) : HOLES);
+export const mgHoles = (c: MgCourse) => (c === "easy" ? HOLES.slice(0, 17) : c === "hard" ? HOLES.slice(15) : HOLES);
 
 export function inPoly(p: Pt, poly: Pt[]): boolean {
   let ins = false;
