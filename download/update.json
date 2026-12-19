@@ -1,26 +1,26 @@
 {
-  "version": "3.169.0",
-  "date": "2026-12-18",
+  "version": "3.170.0",
+  "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion.exe",
-  "size": 109562252,
-  "sha256": "c4268244d02696d46a63bf0e81edcee60b04963e49bdd29e69c6ca0d9ea4e35f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion.exe",
+  "size": 109562003,
+  "sha256": "f5f66349d0be84ede89ac0f11aa13f6858866d90117f45d9046ac651271f7e34",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.169.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion-3.169.0-win-x64.zip",
-    "size": 103824068,
-    "sha256": "c91579cafe2f8344b7e096f01463706ea4d60c12ee0da994036bc6baeb8ed815"
+    "fileName": "PCGameLauncherCompanion-3.170.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion-3.170.0-win-x64.zip",
+    "size": 103823966,
+    "sha256": "b63f247e9695c34944a4961aa00080a01928a6aa0c59a4aa484fd77c4b481ede"
   },
-  "notes": "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende. · Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln.",
+  "notes": "Online-Duell auch für Snake, Merkmuster und Tippen. · Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg.",
   "changes": {
     "neu": [
-      "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende."
+      "Online-Duell auch für Snake, Merkmuster und Tippen."
     ],
     "verbessert": [
-      "Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln."
+      "Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg."
     ],
     "behoben": []
   },
-  "signature": "B90P/ldNil6asUbUDiHYwWl8sJDEgW7MgKU3y2LeOcUt0GfXfOEHJ80zhDuIdB0PPVYa1C8JVRyi3gL2UAX80Q=="
+  "signature": "YQYF3Gff6/oqQk9hhGbfSUHFANYICqOwPTTdRIZYiaO7/TUhRnH04fLAy2VUnoub1FgDzn/h/uCg31pXga4MYA=="
 }

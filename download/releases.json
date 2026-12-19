@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.170.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion.exe",
+    "size": 109562003,
+    "sha256": "f5f66349d0be84ede89ac0f11aa13f6858866d90117f45d9046ac651271f7e34",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.170.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion-3.170.0-win-x64.zip",
+      "size": 103823966,
+      "sha256": "b63f247e9695c34944a4961aa00080a01928a6aa0c59a4aa484fd77c4b481ede"
+    },
+    "notes": "Online-Duell auch für Snake, Merkmuster und Tippen. · Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg.",
+    "changes": {
+      "neu": [
+        "Online-Duell auch für Snake, Merkmuster und Tippen."
+      ],
+      "verbessert": [
+        "Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg."
+      ],
+      "behoben": []
+    },
+    "signature": "YQYF3Gff6/oqQk9hhGbfSUHFANYICqOwPTTdRIZYiaO7/TUhRnH04fLAy2VUnoub1FgDzn/h/uCg31pXga4MYA=="
+  },
+  {
     "version": "3.169.0",
     "date": "2026-12-18",
     "channel": "stable",
@@ -1240,30 +1266,5 @@
       ]
     },
     "signature": "+cIG0k99CwtB4F3XoXcanabWgvUGdhhhFuVWJl/ljpRvl7pAWqzGU+GZH8e5F/me8935Zj0SM0ofjegClCFFsg=="
-  },
-  {
-    "version": "3.135.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion.exe",
-    "size": 106692605,
-    "sha256": "5bb6c5e6262cdd9824235f56c03223860281dff625f3996d23514fe0154de354",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.135.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.135.0/PCGameLauncherCompanion-3.135.0-win-x64.zip",
-      "size": 100953736,
-      "sha256": "6c7662fcdef70ca8de2fbd19e5c846b01667ed0a2aa2dc3224cfee03617f5116"
-    },
-    "notes": "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen). · Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur.",
-    "changes": {
-      "neu": [
-        "Zwei weitere Minispiele im Stil von „1234 Player Games“ (selbst gebaute Look-alikes): **Kopfball-Fußball** (laufen, springen, den Ball ins gegnerische Tor köpfen; gegen den Computer oder zu zweit; erster mit fünf Toren gewinnt) und **Tauziehen** (schnell tippen, den Knoten auf die eigene Seite ziehen).",
-        "Beide haben einen Schwierigkeits-Regler mit vier Stufen und Steuerung per Knöpfen oder Tastatur."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "C8iEa35tKWrnenLTkUqfgbFR4BczcokHvWTgmfDJY9Sbr8hurirXO6enWDxxxGP/kQ6uC8aw9XK9i7J2uQzAHA=="
   }
 ]
