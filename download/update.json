@@ -1,24 +1,25 @@
 {
-  "version": "3.180.0",
+  "version": "3.181.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion.exe",
-  "size": 109576182,
-  "sha256": "16cd828a9197c5abf11486083091e71e1dd94a6d2d75518fdc9576d82549b975",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.181.0/PCGameLauncherCompanion.exe",
+  "size": 109581308,
+  "sha256": "bdcdab781fa9e15a07122898cbb2be9a875cf8a7e4e515263e2808c5503dc1b3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.180.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.180.0/PCGameLauncherCompanion-3.180.0-win-x64.zip",
-    "size": 103838104,
-    "sha256": "0c562b7531655cf22953b13c41fef8be30a33217c38b734033db16358e2145d9"
+    "fileName": "PCGameLauncherCompanion-3.181.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.181.0/PCGameLauncherCompanion-3.181.0-win-x64.zip",
+    "size": 103842622,
+    "sha256": "cc01be079c3356b8f421f29d3aee32a2a9b05478d389457bc455411a487eff1c"
   },
-  "notes": "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen.",
+  "notes": "JARVIS spricht mit eigener, natürlich klingender Stimme aus VoiceStudio am PC (kostenlos, ohne Schlüssel, bleibt auf dem PC). · Spracherkennung „Whisper am PC“: VoiceStudio erkennt Gesprochenes lokal mit Whisper large-v3, ohne ElevenLabs; in „Automatisch“ hat sie Vorrang.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen."
+    "neu": [
+      "JARVIS spricht mit eigener, natürlich klingender Stimme aus VoiceStudio am PC (kostenlos, ohne Schlüssel, bleibt auf dem PC).",
+      "Spracherkennung „Whisper am PC“: VoiceStudio erkennt Gesprochenes lokal mit Whisper large-v3, ohne ElevenLabs; in „Automatisch“ hat sie Vorrang."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "46xrpwxsPnfCGVYcQVpjt+DJxtXjYMVVqzCay4xC7U4Ca0gKoqBiPs96pcG3kTP3CqS/9wjE7XRTVL+qY7Ntig=="
+  "signature": "aFq4mVWGlcNWwkVHE6QMaSNhpRZa6rSIaR1bnKuDQHuaYH8Pq3Sk11OPK4hrtKnjq+xXSUiqWXEH7J8oETk3IA=="
 }
