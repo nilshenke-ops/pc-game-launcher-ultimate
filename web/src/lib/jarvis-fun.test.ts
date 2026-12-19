@@ -71,3 +71,22 @@ describe("Übersetzer", () => {
     expect(await translateAnswer({ text: "x", to: "es", from: "de" }, bad)).toBeNull();
   });
 });
+
+describe("smallTalk – sofort, ohne KI-Dienst", () => {
+  const noon = new Date(2026, 11, 19, 13, 0);
+  it("Begrüßung, Dank, Befinden", async () => {
+    const { smallTalk } = await import("./jarvis-fun");
+    expect(smallTalk("Hallo", noon)).toMatch(/Guten Tag/);
+    expect(smallTalk("hey jarvis!", noon)).toMatch(/JARVIS/);
+    expect(smallTalk("Moin 👋", new Date(2026, 11, 19, 8))).toMatch(/Guten Morgen/);
+    expect(smallTalk("Danke!", noon)).toMatch(/Gern/);
+    expect(smallTalk("Wie geht's?", noon)).toMatch(/gut/);
+    expect(smallTalk("wer bist du", noon)).toMatch(/JARVIS/);
+  });
+  it("alles andere geht weiter an die normale Verarbeitung", async () => {
+    const { smallTalk } = await import("./jarvis-fun");
+    expect(smallTalk("Hallo, starte Steam", noon)).toBeNull();
+    expect(smallTalk("Wie wird das Wetter morgen", noon)).toBeNull();
+    expect(smallTalk("", noon)).toBeNull();
+  });
+});

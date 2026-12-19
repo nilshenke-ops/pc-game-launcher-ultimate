@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.185.0 – 2026-12-19
+
+### Behoben
+
+- JARVIS ohne PC: Der kostenlose KI-Dienst (Pollinations) hat den schnellen Modellnamen „openai-fast“ zurückgezogen und lehnte jede Frage ab – deshalb hieß es dauernd „kostenlose KI-Dienste sind ausgelastet“. Die App fällt jetzt automatisch auf das Hauptmodell „openai“ zurück.
+
+### Neu
+
+- Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher).
+
+### Hinweis
+
+- Der freie Dienst erlaubt weiterhin nur eine Antwort alle ~45 Sekunden pro Netzwerk. Mit verbundenem PC oder eigenem kostenlosen Schlüssel (Einstellungen → KI) antwortet JARVIS ohne Wartezeit.
+
 ## 3.184.1 – 2026-12-19
 
 ### Behoben

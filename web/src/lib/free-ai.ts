@@ -73,7 +73,7 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
   const seeing = !!opts.images?.length;
   if (seeing) { const last = messages[messages.length - 1]; messages[messages.length - 1] = { role: last.role, content: [{ type: "text", text: question }, ...opts.images!.map((url) => ({ type: "image_url", image_url: { url } }))] }; }
   const streaming = !!opts.onPartial && !seeing;
-  let effort = true, waited = false;
+  let effort = true, waited = false, model = seeing ? "openai" : "openai-fast";
   for (let attempt = 0; attempt < 4; attempt++) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? (seeing ? 60_000 : 25_000));
@@ -82,12 +82,13 @@ export async function askFreeAi(question: string, opts: { history?: Turn[]; fetc
     try {
       // "openai-fast" with little thinking: short factual answers arrive in a few seconds.
       res = await (opts.fetcher ?? fetch)(FREE_AI_URL, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: seeing ? "openai" : "openai-fast", messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}), ...(streaming ? { stream: true } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+        body: JSON.stringify({ model, messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}), ...(streaming ? { stream: true } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
     } catch (e) {
       if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
       throw new FreeAiError(ctl.signal.aborted ? "Die freie KI hat zu lange gebraucht – bitte noch einmal versuchen." : "Die freie KI ist gerade nicht erreichbar (Internet?).");
     } finally { clearTimeout(timer); }
     if (res.status === 400 && effort) { effort = false; continue; }                      // the thinking setting was refused: ask plainly
+    if (res.status === 400 && model !== "openai") { model = "openai"; continue; }        // the fast model name was withdrawn by the service (2026-12): the main model still answers
     if (res.status === 402 || res.status === 429) {
       const retry = Number(res.headers.get("retry-after"));
       const wait = (Number.isFinite(retry) && retry > 0 ? retry : 20) * 1000;

@@ -111,8 +111,27 @@ export function dateAnswer(q: string, now = new Date()): string | null {
   return null;
 }
 
+/**
+ * Greetings, thanks and "how are you" are answered on the spot, on this device – never through an AI service that may be busy or need a wait.
+ * Only a message that is nothing but the greeting counts ("Hallo, starte Steam" goes on to the normal routing).
+ */
+export function smallTalk(q: string, now = new Date()): string | null {
+  const s = q.toLowerCase().replace(/[!?.,;:…\u{1F300}-\u{1FAFF}\u2600-\u27BF]+/gu, " ").replace(/\s+/g, " ").trim();
+  if (!s || s.length > 40) return null;
+  const h = now.getHours(), day = h < 5 ? t("Gute Nacht") : h < 11 ? t("Guten Morgen") : h < 18 ? t("Guten Tag") : t("Guten Abend");
+  const name = "(?:\\s+(?:jarvis|jarvi|computer))?";
+  if (new RegExp(`^(?:hallo|hi|hey|hej|huhu|servus|moin|moin moin|na|tach|grüß dich|gruß dich|hallo zusammen|hello|yo|jo|hi there)${name}(?:\\s+(?:du|da))?$`).test(s)) return `${t("Hallo! 👋")} ${day} – ${t("ich bin JARVIS. Sag mir z. B. „Starte Steam“, „Was kann ich heute spielen?“ oder stell mir irgendeine Frage.")}`;
+  if (/^(?:guten (?:morgen|tag|abend)|gute nacht|morgen|abend|mahlzeit)(?: jarvis)?$/.test(s)) return `${day}! 👋 ${t("Was kann ich für dich tun?")}`;
+  if (/^(?:danke|dankeschön|danke schön|vielen dank|dankee?|thx|thanks|thank you|super danke|danke dir|danke jarvis|cool danke)$/.test(s)) return t("Gern geschehen! 😊");
+  if (/^(?:wie geht(?:'| i|’)?s(?: dir)?|wie geht es dir|alles gut|alles klar|was geht|was geht ab|na wie geht(?:'| i|’)?s)(?: jarvis| so)?$/.test(s)) return t("Mir geht es gut, danke! 😊 Und dir? Sag mir, was du spielen oder wissen willst.");
+  if (/^(?:wer bist du|was bist du|wie heißt du|wie heisst du|stell dich vor)$/.test(s)) return t("Ich bin JARVIS, der Assistent deiner Spielezentrale: Ich starte Spiele und Apps, beantworte Fragen, gebe Tipps und steuere deinen PC – sobald er verbunden ist.");
+  if (/^(?:tschüss|tschüs|tschau|ciao|bye|bis später|bis dann|auf wiedersehen|gute nacht jarvis|bis bald)$/.test(s)) return t("Bis später! 👋");
+  return null;
+}
+
 /** The first fun helper that fits, or null. */
 export function funAnswer(q: string, now = new Date()): AssistantReply | null {
+  const st = smallTalk(q, now); if (st) return reply(st);
   const p = passwordIntent(q);
   if (p) return reply(`🔐 ${makePassword(p)}\n${t("Zufällig auf diesem Gerät erzeugt – nichts wird gespeichert oder gesendet. Es steht aber in diesem Chat: lösche das Gespräch, wenn du es benutzt hast.")}`);
   const d = dateAnswer(q, now); if (d) return reply(d);
