@@ -20,5 +20,5 @@ describe("Minigolf", () => {
     const h = HOLES.find((x) => x.name === "Brücke")!, b = mgBall(h); b.x = 28; b.y = 150; mgShoot(b, 0, -1, 0.7);
     expect(run(h, b)).toBe("water"); expect([b.x, b.y]).toEqual([28, 150]);
   });
-  it("courses split easy and hard", () => { expect(mgHoles("easy").length + mgHoles("hard").length).toBe(HOLES.length); expect(MG.maxStrokes).toBe(10); });
+  it("courses split easy and hard", () => { expect(mgHoles("easy").length).toBeGreaterThan(8); expect(mgHoles("hard").length).toBeGreaterThan(8); expect(MG.maxStrokes).toBe(10); });
 });

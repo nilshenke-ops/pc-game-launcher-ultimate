@@ -83,7 +83,12 @@ export default function Minigolf() {
       const am = aim.current;
       if (am && !b.moving && !b.sunk) {
         const dx = am.a[0] - am.b[0], dy = am.a[1] - am.b[1], l = Math.hypot(dx, dy), p = Math.min(1, l / 55);
-        if (l > 1) { ctx.setLineDash([2, 2]); ctx.strokeStyle = `hsl(${120 - 120 * p},85%,45%)`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + (dx / l) * (12 + 40 * p), b.y + (dy / l) * (12 + 40 * p)); ctx.stroke(); ctx.setLineDash([]); }
+        if (l > 1) { // white wedge pointing back to the finger, like a stretched rubber band
+          const ux = -dx / l, uy = -dy / l, len = MG.r + 6 + 42 * p, R = MG.r + 3.2, tx = b.x + ux * len, ty = b.y + uy * len, px = -uy, py = ux;
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(b.x + px * R, b.y + py * R); ctx.lineTo(tx, ty); ctx.lineTo(b.x - px * R, b.y - py * R); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = `hsl(${120 - 120 * p},80%,45%)`; ctx.beginPath(); ctx.arc(tx, ty, 1.4, 0, 7); ctx.fill();
+        }
       }
       if (!b.sunk) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = cur.current.phase === "play" && n > 1 ? NINJA[cur.current.turn] : "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, MG.r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 0.7, b.y - 0.8, 0.8, 0, 7); ctx.fill(); }
     };
@@ -112,7 +117,8 @@ export default function Minigolf() {
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Minigolf-Bahn")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (aim.current = null)} />
           {Array.from({ length: n }, (_, i) => <div key={i} className={`wj-pill ${CORNER[i]} ${phase === "play" && i !== turn && n > 1 ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{points[i] ?? 0}</b></div>)}
           <div className="mgf-hud"><b>{t("Bahn {n}", { n: hi + 1 })}</b> · {t(hole.name)} · {n > 1 ? t("Erster bei {n} Punkten", { n: GOAL }) : t("Fehlschüsse: {a}/{b}", { a: misses, b: LIVES })}</div>
-          {msg && phase === "play" && <div className="mgf-msg" key={msg + hi + turn} style={{ background: n > 1 ? NINJA[turn] : "#22c3ee" }}>{msg}</div>}
+          {phase === "play" && n > 1 && !shot && <div className="mgf-turn" key={`t${hi}-${turn}`} style={{ background: NINJA[turn] }}><span>{t("Du bist dran!")}</span></div>}
+          {msg && phase === "play" && !msg.includes(t(NINJA_NAMES[turn])) && <div className="mgf-msg" key={msg + hi + turn} style={{ background: n > 1 ? NINJA[turn] : "#22c3ee" }}>{msg}</div>}
           {phase === "over" && (
             <EndCard img={n > 1 || (points[0] ?? 0) >= bst ? WIN_IMG[0] : LOSE_IMG[0]} color={n > 1 ? NINJA[win] : "#facc15"}
               title={n > 1 ? t("{n} gewinnt!", { n: t(NINJA_NAMES[win]) }) : t("{n} Löcher geschafft", { n: points[0] ?? 0 })}

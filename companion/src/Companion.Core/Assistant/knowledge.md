@@ -840,6 +840,11 @@ Seite: /wandsprung
 Stichworte: wandsprung wand springen ninja kisten säulen cpu gegner duell punkte zu zweit arcade schwierigkeit
 Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), auf Wunsch mit CPU-Gegnern (ohne eigenen Knopf), vier Schwierigkeiten. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt, wer zuerst 5 Punkte hat, gewinnt; allein bleibt der Rekord pro Stufe auf dem Gerät.
 
+## Minigolf
+Seite: /minigolf
+Stichworte: minigolf golf putten loch bahn hole in one windmühle wasser sand zu zweit punkte
+Menü Spielbegleiter → Minispiele → Minigolf. Ein Schlag pro Bahn: vom Ball wegziehen und loslassen, jedes Loch ist mit einem Schlag schaffbar (oft über die Bande). Jeder Treffer bringt einen Punkt, wer zuerst 10 Punkte hat, gewinnt; bei Gleichstand geht es weiter. 1–4 Spieler abwechselnd an einem Gerät; allein zählt, wie viele Löcher du mit 3 Fehlschüssen schaffst, auch als Online-Duell.
+
 ## Kopfball-Fußball
 Seite: /kopfball
 Stichworte: kopfball fußball fussball tor ball köpfen zu zweit computer schwierigkeit

@@ -2,7 +2,7 @@
 export type Pt = [number, number];
 export interface Mill { c: Pt; len: number; speed: number }
 export interface Hole { name: string; par: number; color: string; outer: Pt[]; blocks: Pt[][]; sand: Pt[][]; water: Pt[][]; mills: Mill[]; start: Pt; cup: Pt }
-export const MG = { w: 100, h: 200, r: 2.4, cup: 3.6, maxV: 270, drag: 0.75, roll: 12, sandDrag: 95, stop: 2.2, sinkV: 75, maxStrokes: 10 };
+export const MG = { w: 100, h: 200, r: 3.8, cup: 5.2, maxV: 270, drag: 0.75, roll: 12, sandDrag: 95, stop: 2.2, sinkV: 85, maxStrokes: 10 };
 
 const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const dia = (x: number, y: number, s: number): Pt[] => [[x, y - s], [x + s, y], [x, y + s], [x - s, y]];
@@ -11,6 +11,9 @@ const BLUE = "#62aed2", SALMON = "#f49a78", MINT = "#6fd1a4", LILAC = "#a99be8",
 const H = (name: string, par: number, color: string, outer: Pt[], start: Pt, cup: Pt, o: Partial<Pick<Hole, "blocks" | "sand" | "water" | "mills">> = {}): Hole =>
   ({ name, par, color, outer, start, cup, blocks: o.blocks ?? [], sand: o.sand ?? [], water: o.water ?? [], mills: o.mills ?? [] });
 const BOX = rect(15, 10, 85, 190);
+const CH: Pt[] = [[15, 10], [58, 10], [85, 37], [85, 190], [42, 190], [15, 163]];
+const CH2: Pt[] = [[15, 37], [42, 10], [85, 10], [85, 163], [58, 190], [15, 190]];
+
 
 export const HOLES: Hole[] = [
   H("Gerade", 2, BLUE, BOX, [50, 165], [50, 38]),
@@ -23,6 +26,11 @@ export const HOLES: Hole[] = [
   H("Bumper", 2, SUN, BOX, [50, 170], [50, 32], { blocks: [oct(33, 92, 6), oct(67, 92, 6), oct(50, 122, 6)] }),
   H("Sandkasten", 3, MINT, BOX, [50, 172], [50, 30], { sand: [rect(15, 82, 85, 118)] }),
   H("Kehrtwende", 2, BLUE, rect(10, 10, 90, 190), [27, 172], [73, 72], { blocks: [rect(46, 130, 54, 190), dia(66, 110, 5)] }),
+  H("Ausrufezeichen", 3, SALMON, CH, [50, 172], [50, 30], { blocks: [rect(42, 58, 58, 150)] }),
+  H("Spiegel", 3, BLUE, CH2, [50, 30], [50, 172], { blocks: [rect(42, 52, 58, 145)] }),
+  H("Schräge", 2, MINT, CH, [28, 172], [65, 34], { blocks: [dia(50, 100, 7)] }),
+  H("Pfeiler", 3, LILAC, BOX, [50, 176], [50, 28], { blocks: [oct(30, 70, 5), oct(70, 70, 5), oct(50, 100, 5), oct(30, 130, 5), oct(70, 130, 5)] }),
+  H("Kanal", 3, SUN, CH2, [32, 176], [68, 28], { blocks: [rect(40, 60, 60, 66), rect(40, 130, 60, 136)], water: [rect(42, 92, 58, 104)] }),
   H("Brücke", 3, LILAC, BOX, [50, 172], [50, 30], { water: [rect(15, 90, 43, 112), rect(57, 90, 85, 112)] }),
   H("Windmühle", 3, SALMON, BOX, [50, 172], [50, 30], { mills: [{ c: [50, 100], len: 24, speed: 1.6 }] }),
   H("Slalom", 3, MINT, BOX, [50, 176], [50, 28], { blocks: [rect(15, 58, 38, 64), rect(62, 98, 85, 104), rect(15, 138, 38, 144)] }),
@@ -34,8 +42,8 @@ export const HOLES: Hole[] = [
   H("Finale", 3, BLUE, BOX, [50, 176], [50, 30], { water: [rect(15, 120, 38, 136), rect(62, 120, 85, 136)], mills: [{ c: [50, 80], len: 20, speed: 1.4 }], blocks: [dia(28, 48, 6), dia(72, 48, 6)] }),
 ];
 export type MgCourse = "easy" | "hard" | "all";
-export const MG_COURSES: { id: MgCourse; label: string }[] = [{ id: "easy", label: "Leicht (1–10)" }, { id: "hard", label: "Schwer (11–19)" }, { id: "all", label: "Alle 19" }];
-export const mgHoles = (c: MgCourse) => (c === "easy" ? HOLES.slice(0, 10) : c === "hard" ? HOLES.slice(10) : HOLES);
+export const MG_COURSES: { id: MgCourse; label: string }[] = [{ id: "easy", label: "Leicht" }, { id: "hard", label: "Schwer" }, { id: "all", label: "Alle Bahnen" }];
+export const mgHoles = (c: MgCourse) => (c === "easy" ? HOLES.slice(0, 12) : c === "hard" ? HOLES.slice(10) : HOLES);
 
 export function inPoly(p: Pt, poly: Pt[]): boolean {
   let ins = false;

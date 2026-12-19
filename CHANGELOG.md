@@ -7,7 +7,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ## 3.171.0 – 2026-12-19
 
 ### Neu
-- Minigolf: 19 Bahnen von leicht bis schwer mit Rauten, Bumpern, Sand, Wasser und Windmühlen. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat.
+- Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat.
 
 ## 3.170.0 – 2026-12-19
 
