@@ -511,6 +511,8 @@ public static class RpcApi
         // "An PC senden": a link or text from a phone/tablet; links can be opened in the PC's browser right away.
         // Cloud sync: this PC keeps the account's cloud copy of its data up to date (see CloudSyncService).
         rpc.Register("cloud.status", _ => s.CloudSync.Status());
+        // Every logged-in device gets the PC's account-free cloud link (address + key) – from then on it finds this PC from any network.
+        rpc.Register("link.ticket", _ => s.PcLinkTicket());
         rpc.Register("cloud.link", async ctx =>
         {
             var p = ctx.Params;

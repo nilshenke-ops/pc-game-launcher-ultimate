@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.182.0 – 2026-12-19
+
+### Neu
+
+- Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist.
+
+### Hinweis
+
+- Dafür muss der Begleiter am PC auf diese Version aktualisiert sein und das Gerät sich einmal neu mit dem PC verbinden (z. B. ein letztes Mal über Tailscale oder im WLAN). Die Cloud leitet nur weiter; angemeldet wird weiter Ende-zu-Ende mit der Kopplung, ein am PC entferntes Gerät kommt nicht mehr hinein. Ausschalten: am PC unter Einstellungen → Verbindung „Unterwegs über die Cloud erreichbar“.
+- Getestet mit dem echten Cloud-Worker (lokal), dem echten Begleiter und einem Browser. Nicht getestet: die echte Cloud im Internet und ein echtes iPad.
+
 ## 3.181.0 – 2026-12-19
 
 ### Neu

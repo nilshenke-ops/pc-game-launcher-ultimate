@@ -107,6 +107,9 @@ public sealed class CompanionServices : IAsyncDisposable
     public RelayClient Relay { get; }
     /// <summary>Outbound connection to the cloud account's link: the account's devices reach this PC through it from anywhere (no open port).</summary>
     public RelayClient CloudLink { get; }
+    /// <summary>Outbound cloud link without an account: paired devices reach this PC through it from anywhere (see PcLinkService).</summary>
+    public RelayClient PcLink { get; }
+    public PcLinkService PcLinkIds { get; }
     /// <summary>Wrong answers to the account login (pairing.account) per address.</summary>
     public RateLimiter AccountPairLimiter { get; } = new(8, TimeSpan.FromMinutes(5));
     public WebHost Web { get; }
@@ -141,6 +144,8 @@ public sealed class CompanionServices : IAsyncDisposable
             () => Settings.Get().DownloadNotices);
         Relay = new RelayClient(Rpc);
         CloudLink = new RelayClient(Rpc, "cloudlink");
+        PcLink = new RelayClient(Rpc, "pclink");
+        PcLinkIds = new PcLinkService(paths, platform.Secrets);
         Web = new WebHost(this, assets);
         Network = new NetworkDiagnostics(Relay.Status, Settings.Get, Web.LanUrls);
         Updates = new UpdateService(paths, Settings.Get, platform.UpdateInstaller, Rpc);
@@ -245,7 +250,7 @@ public sealed class CompanionServices : IAsyncDisposable
         CloudSync.LinkStatus = () => new { enabled = Settings.Get().CloudLink, state = CloudLink.State, lastError = CloudLink.LastError, connectedAt = CloudLink.ConnectedAt };
         CloudLink.StateChanged += _ => Rpc.Changed("cloud");
         Rpc.TopicChanged += CloudSync.Changed;
-        Rpc.TopicChanged += topic => { if (topic == "cloud") ApplyCloudLink(); };
+        Rpc.TopicChanged += topic => { if (topic == "cloud") { ApplyCloudLink(); ApplyPcLink(); } };
         Activity = new ActivityService(paths, Rpc, () => Sessions.Running().Select(r => (r.itemId, Library.Get(r.itemId)?.Name ?? "?", r.since)).ToList());
         Capture = new CaptureService(Settings.Get, Settings, Obs, platform) { OwnHotkeys = () => Hotkeys.List().Where(h => h.Enabled).Select(h => h.Keys) };
         Launchers = new LauncherService(Library, platform, Settings, Rpc) { CoverByName = name => Covers.FindByNameAsync(name) };
@@ -503,7 +508,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Notifications.ProfileQuiet = () => Profiles.Active()?.QuietNotifications == true;
         Notifications.OnDesktop = n => { try { Platform.Desktop.ShowToast(n.Title, n.Message ?? ""); } catch { } };
 
-        Settings.Saved += s => { ApplyRelaySettings(s); ApplyCloudLink(); };
+        Settings.Saved += s => { ApplyRelaySettings(s); ApplyCloudLink(); ApplyPcLink(); };
         Settings.Saved += s => Metrics.Apply(s.Metrics ?? new());
         var (epicWasOn, eaWasOn) = (Settings.Get().EpicEnabled, Settings.Get().EaEnabled);
         Settings.Saved += s =>
@@ -656,6 +661,36 @@ public sealed class CompanionServices : IAsyncDisposable
         }
     }
 
+    string? _pcLinkFingerprint;
+    /// <summary>The cloud API the PC link uses: the account's cloud when one is linked, else the project's cloud.</summary>
+    public string PcLinkApi { get; private set; } = PcLinkService.DefaultApi;
+
+    /// <summary>Starts or stops the account-free cloud link (same switch as the account's cloud link).</summary>
+    void ApplyPcLink()
+    {
+        lock (_cloudLinkLock)
+        {
+            // PGL_PCLINK_API: another cloud for tests, or "off" (e.g. end-to-end tests without internet).
+            var over = Environment.GetEnvironmentVariable("PGL_PCLINK_API");
+            if (!Settings.Get().CloudLink || over == "off") { if (_pcLinkFingerprint != null) { _pcLinkFingerprint = null; _ = PcLink.StopAsync(); } return; }
+            var api = over is { Length: > 0 } ? over : CloudSync.ApiBase ?? PcLinkService.DefaultApi;
+            var (id, secret, key) = PcLinkIds.Credentials();
+            var fp = $"{api}|{id}|{Ids.Sha256Hex(secret)}|{Ids.Sha256Hex(key)}";
+            if (fp == _pcLinkFingerprint) return;
+            _pcLinkFingerprint = fp;
+            PcLinkApi = api;
+            PcLink.Start(PcLinkService.CompanionEndpoint(api, id), id, secret, Ids.Sha256Hex(key));
+        }
+    }
+
+    /// <summary>What a paired device needs to find this PC through the cloud (null while the cloud link is switched off).</summary>
+    public object? PcLinkTicket()
+    {
+        if (!Settings.Get().CloudLink || _pcLinkFingerprint == null) return null;
+        var (id, _, key) = PcLinkIds.Credentials();
+        return new { url = PcLinkService.DeviceEndpoint(PcLinkApi, id), key };
+    }
+
     void ApplyRelaySettings(Settings s)
     {
         var secret = s.RelaySecretProtected == null ? null : Platform.Secrets.Unprotect(s.RelaySecretProtected);
@@ -716,6 +751,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Launchers.Start();
         ApplyRelaySettings(Settings.Get());
         ApplyCloudLink();
+        ApplyPcLink();
         Downloads.Start();
         _ = Automations.Fire(TriggerType.CompanionStarted, null);
         _scheduleTimer = new Timer(_ => _ = Automations.CheckSchedule(DateTime.Now), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
@@ -898,6 +934,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Downloads.Dispose();
         await Relay.DisposeAsync();
         await CloudLink.DisposeAsync();
+        await PcLink.DisposeAsync();
         await Web.DisposeAsync();
         Log.Info("companion", "Companion beendet.");
     }

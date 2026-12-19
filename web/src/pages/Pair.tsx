@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { CheckCircle2, Clock, Eye, KeyRound, Link2, LogOut, MonitorSmartphone, Palette, QrCode, ShieldCheck, Smartphone, XCircle } from "lucide-react";
-import { client, cloudLinkTarget, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
+import { client, accountLinkTarget, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
 import { directPairUrl, pcAddressToWs, wsToPcAddress, isLoopbackAddress } from "../lib/address";
 import { t } from "../lib/i18n";
 import { useConn, useEvent, useNow, useRpc, toast } from "../lib/hooks";
@@ -17,7 +17,7 @@ function AccountConnect({ onUse }: { onUse: () => void }) {
   const [, setTick] = useState(0);
   const [login, setLogin] = useState(false);
   useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("pgl-account", f); window.addEventListener("storage", f); return () => { window.removeEventListener("pgl-account", f); window.removeEventListener("storage", f); }; }, []);
-  const link = cloudLinkTarget();
+  const link = accountLinkTarget();
   const acct = session();
   return (
     <Banner kind="info" title={t("Ohne Tailscale: über dein Cloud-Konto verbinden")}>
@@ -28,6 +28,7 @@ function AccountConnect({ onUse }: { onUse: () => void }) {
         <p className="small" style={{ margin: "4px 0 8px" }}>{acct ? t("Dieses Gerät ist als „{u}“ nur lokal angemeldet. Melde dich mit deinem Cloud-Konto an – demselben wie am PC unter „Cloud“. Dann findet die Seite deinen PC in jedem Netz, ohne Adresse und ohne Code.", { u: acct.user }) : t("Melde dich mit deinem Cloud-Konto an – demselben wie am PC im Nexus Gaming Hub unter „Cloud“. Dann findet die Seite deinen PC in jedem Netz, ohne Adresse und ohne Code.")}</p>
         <Button variant="primary" block icon={<Cloud size={17} />} onClick={() => setLogin(true)}>{t("Mit Cloud-Konto anmelden")}</Button>
       </>}
+      <p className="small muted" style={{ margin: "8px 0 0" }}>{t("Ohne Konto: Einmal koppeln reicht – mit Tailscale oder im selben WLAN über den QR-Code. Danach findet dieses Gerät deinen PC in jedem Netz von selbst über die Cloud.")}</p>
       {login && createPortal(<Modal title={t("Anmelden oder registrieren")} onClose={() => setLogin(false)}><AccountPanel onDone={() => { setLogin(false); client.linkChanged(); }} /></Modal>, document.body)}
     </Banner>
   );
