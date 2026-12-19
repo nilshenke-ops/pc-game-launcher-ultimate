@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.174.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.174.0/PCGameLauncherCompanion.exe",
+    "size": 109572425,
+    "sha256": "500e4b5e2632a40985d870976a286674b64b95befb819810c337b6f7cf581aa1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.174.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.174.0/PCGameLauncherCompanion-3.174.0-win-x64.zip",
+      "size": 103834245,
+      "sha256": "30ae5c061b6f57e4280f7f54894359994faac00e99c303aaf457de0a98590820"
+    },
+    "notes": "Minigolf: neue kompakte Punkte-Karte oben links mit Bahn, Spielerfarben, Punkten und Ziel statt der Leiste über der Bahn.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Minigolf: neue kompakte Punkte-Karte oben links mit Bahn, Spielerfarben, Punkten und Ziel statt der Leiste über der Bahn."
+      ],
+      "behoben": []
+    },
+    "signature": "mphhacRBI+8IOUPbJqZprMYSyrk+VC2qgRESjOaEIa7Piq22op9R6tlKVBhwqhGwP/uycGOQL7wu+Ln87XSf6Q=="
+  },
+  {
     "version": "3.173.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1232,32 +1256,5 @@
       "behoben": []
     },
     "signature": "j1Rpc87nbSFZSaAgzdmS1L1pb9QhUuqWz7HHxQKi5KiQPdAQnfQi5daeCmZ4e0JfV00fMAXje6QtZvAZuI2nCg=="
-  },
-  {
-    "version": "3.138.0",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.138.0/PCGameLauncherCompanion.exe",
-    "size": 106696769,
-    "sha256": "8de2fb66458e19424590f7257efb046a6f0f89cf06b05a6c73d40d417ba218a8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.138.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.138.0/PCGameLauncherCompanion-3.138.0-win-x64.zip",
-      "size": 100957771,
-      "sha256": "ad1510e950bfffbd3223f577192def561fd8b10b125e75e0b336098722195d4a"
-    },
-    "notes": "Wandsprung und Gravity Run laufen jetzt im Vollbild wie im Original (ohne Seitenmenü und Ränder), mit großem Spielfeld. · Das Startbild aller Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) füllt den ganzen Bildschirm und hat einen Zurück-Pfeil.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Wandsprung und Gravity Run laufen jetzt im Vollbild wie im Original (ohne Seitenmenü und Ränder), mit großem Spielfeld.",
-        "Das Startbild aller Arcade-Spiele (Blockrätsel, Schrauben-Sortierer, Wandsprung, Gravity Run, Kopfball-Fußball, Tauziehen) füllt den ganzen Bildschirm und hat einen Zurück-Pfeil."
-      ],
-      "behoben": [
-        "Das Spielfeld von Wandsprung, Gravity Run und Kopfball-Fußball blieb nach dem Start klein, weil es erst nach dem Startbild gemessen wurde."
-      ]
-    },
-    "signature": "kjtgJbTDNRhXtuX9+KwkGEmG6y4ssMHIEyU5N+h7ZpgaRzBYQrgRrQ6qEjY6p1mouOew10fOtf1PVcCJIjmNYg=="
   }
 ]
