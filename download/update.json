@@ -1,25 +1,24 @@
 {
-  "version": "3.182.1",
+  "version": "3.183.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion.exe",
-  "size": 109584969,
-  "sha256": "0a536fdb6bfdcbf807def66df793e5eca636217e21420afad006c3c3bf6aa6f8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion.exe",
+  "size": 109584678,
+  "sha256": "73277d77716549cd226ccc967b72c38d1e0c5a3eed60eeb06de900e7ebc6d952",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.182.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion-3.182.1-win-x64.zip",
-    "size": 103845822,
-    "sha256": "b0ffe3e59d0cf8fc5048d46acad8365b5a539e182ac780ac81a7157b30a08ce2"
+    "fileName": "PCGameLauncherCompanion-3.183.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion-3.183.0-win-x64.zip",
+    "size": 103845573,
+    "sha256": "1037fc1198942e07d8871c57af2d417f8bd4dba97e81629131133ccf277c3562"
   },
-  "notes": "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang. · Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen.",
+  "notes": "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang.",
-      "Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen."
+      "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren."
     ],
     "behoben": []
   },
-  "signature": "cudtnJJyTw2jAuLunDBNIet4hZFW5Zl+am0kWoZKfqfYo33y3zAGwYGppii6hZNorB6BDfSgDQ1dpCb9Wyxx8g=="
+  "signature": "8HDhIm47byFefGw8uOwYqPSekMMKAIoCEVYU27kX3cbaQDcdsnMstK9vmeoRb3QqMyy4UCNNj9OsBmKIOl/B9Q=="
 }
