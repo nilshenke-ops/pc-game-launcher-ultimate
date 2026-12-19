@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.180.0 – 2026-12-19
+
+### Verbessert
+
+- PC verbinden ohne Tailscale: Die Koppel-Seite der Website bietet oben „Über dein Cloud-Konto verbinden“ an. Mit demselben Cloud-Konto wie am PC findet die Seite den PC über die Cloud – in jedem Netz, ohne Adresse und ohne Code. Eine falsche oder alte PC-Adresse wird dabei verworfen.
+
 ## 3.179.0 – 2026-12-19
 
 ### Verbessert
