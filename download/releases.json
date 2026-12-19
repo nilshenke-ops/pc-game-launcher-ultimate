@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.182.1",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion.exe",
+    "size": 109584969,
+    "sha256": "0a536fdb6bfdcbf807def66df793e5eca636217e21420afad006c3c3bf6aa6f8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.182.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion-3.182.1-win-x64.zip",
+      "size": 103845822,
+      "sha256": "b0ffe3e59d0cf8fc5048d46acad8365b5a539e182ac780ac81a7157b30a08ce2"
+    },
+    "notes": "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang. · Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang.",
+        "Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen."
+      ],
+      "behoben": []
+    },
+    "signature": "cudtnJJyTw2jAuLunDBNIet4hZFW5Zl+am0kWoZKfqfYo33y3zAGwYGppii6hZNorB6BDfSgDQ1dpCb9Wyxx8g=="
+  },
+  {
     "version": "3.182.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1218,29 +1243,5 @@
       "behoben": []
     },
     "signature": "Gk3QiCaIDDJ/JukGK1It/2lz13Yj0d2vRmOUwGC2XyKYSgqIIL2tIr4jZ8Ydj/snfrtfAyMXE8xTeEEhJWTBzQ=="
-  },
-  {
-    "version": "3.148.1",
-    "date": "2026-12-16",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion.exe",
-    "size": 108404322,
-    "sha256": "afdfb77a8eb902d96910ea9b08f5db864eb8963768954c9a75db2c90bd88344e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.148.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.148.1/PCGameLauncherCompanion-3.148.1-win-x64.zip",
-      "size": 102665538,
-      "sha256": "73943326441113e83b98d37d5abcdfef6d64cb3a9539f78b9d6360f9ca20c13b"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Wandsprung: Die Füße der Ninjas stehen jetzt auf beiden Wänden an der Wand, der Kopf zeigt zur Schachtmitte und das Gesicht nach oben. Die Drehung war auf einer Seite falsch herum. Im Sprung drehen sie sich aufrecht zur Zielwand und landen mit den Füßen voran."
-      ]
-    },
-    "signature": "v9sByXA+olTOoRnRjdtq06GHhSfnNX4w1niPl7qBvfxXfSX0EFa20XK4BgLlla3STVSEUn61FC2TNaTwWXo0Cw=="
   }
 ]

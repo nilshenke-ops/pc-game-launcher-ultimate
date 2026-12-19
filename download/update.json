@@ -1,24 +1,25 @@
 {
-  "version": "3.182.0",
+  "version": "3.182.1",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion.exe",
-  "size": 109584041,
-  "sha256": "00ae9654797ad50789bbfe4a07a89418d6eb6078a37f28f24ca027bacc419fab",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion.exe",
+  "size": 109584969,
+  "sha256": "0a536fdb6bfdcbf807def66df793e5eca636217e21420afad006c3c3bf6aa6f8",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.182.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion-3.182.0-win-x64.zip",
-    "size": 103845127,
-    "sha256": "777bab30d5e1746d6a4a78f5cd4d3ec8ebb86bc4c11aee54e5c88fc31b7cd1b0"
+    "fileName": "PCGameLauncherCompanion-3.182.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.1/PCGameLauncherCompanion-3.182.1-win-x64.zip",
+    "size": 103845822,
+    "sha256": "b0ffe3e59d0cf8fc5048d46acad8365b5a539e182ac780ac81a7157b30a08ce2"
   },
-  "notes": "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist.",
+  "notes": "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang. · Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen.",
   "changes": {
-    "neu": [
-      "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist."
+    "neu": [],
+    "verbessert": [
+      "Whisper am PC lädt gleich nach dem Start von VoiceStudio vor, die erste Frage wartet nicht mehr minutenlang.",
+      "Klappt Whisper am PC nicht, erkennt Groq oder ElevenLabs die Aufnahme, statt einen Fehler zu zeigen."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "89x/KBnDw0ulHirqd6I2zCDQwp/3o2Vm7ZD4z2eT7fjTQCl6xrAivCjV39X8DejZmE463Zfd0xFWj+jO0Dd4WA=="
+  "signature": "cudtnJJyTw2jAuLunDBNIet4hZFW5Zl+am0kWoZKfqfYo33y3zAGwYGppii6hZNorB6BDfSgDQ1dpCb9Wyxx8g=="
 }
