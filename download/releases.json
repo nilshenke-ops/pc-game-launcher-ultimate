@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.186.0",
+    "date": "2026-12-19",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion.exe",
+    "size": 109588778,
+    "sha256": "90d68142c186839585c52e6deafac8e5ffda0f19075ff471f1ea9d1ececcd6fe",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.186.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion-3.186.0-win-x64.zip",
+      "size": 103849512,
+      "sha256": "cb796addeaeb2d68f1536c03dd3439d3a024b9bc669eb29b8457152eed8f4cdf"
+    },
+    "notes": "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren. · Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren.",
+        "Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge."
+      ],
+      "behoben": []
+    },
+    "signature": "OLTQcLxfA2vgMTYzE1CYnrpLwKMrrPPDrAoLWZOI0wgufQpMWZLjTrxvLTPdZxVBPL6/1n7lJA0ji+LxWDDnqw=="
+  },
+  {
     "version": "3.185.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1210,29 +1235,5 @@
       "behoben": []
     },
     "signature": "qy5mvMXet6ZFUE7u9eFGxxk1XnYAn6x9cNhe0QfDVHeukt+xkROjlR2GknEOpLNCdcqqWH/do/u59Br/HQHScg=="
-  },
-  {
-    "version": "3.151.1",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.1/PCGameLauncherCompanion.exe",
-    "size": 108984221,
-    "sha256": "4057b7b3625c37ed0c8ef51637857e34029da849f35990549a8b277fe515410c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.151.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.151.1/PCGameLauncherCompanion-3.151.1-win-x64.zip",
-      "size": 103246007,
-      "sha256": "0e7c63fdb61f67196c8642d0273493976f8cb8da12d512068537fdf164efa6c5"
-    },
-    "notes": "Wandsprung: Auch der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später.",
-    "changes": {
-      "neu": [
-        "Wandsprung: Auch der CPU-Gegner hat jetzt Stärkestufen (Anfänger, Normal, Profi, Meister oder Gemischt). Er stirbt zufällig, aber je stärker, desto später."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "+DfFZv9OLh3x/uTHUCd33iBxepFA7P/vGjnyipUZBotei6hN/s2G5tixoPLvHnLcAaHvbT+dNo5hn9B9DPpV4w=="
   }
 ]

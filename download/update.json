@@ -1,26 +1,25 @@
 {
-  "version": "3.185.0",
+  "version": "3.186.0",
   "date": "2026-12-19",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion.exe",
-  "size": 109588541,
-  "sha256": "cf925108fa92a020070da4652488988f6de0959f5f924a110d3614ce274a655b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion.exe",
+  "size": 109588778,
+  "sha256": "90d68142c186839585c52e6deafac8e5ffda0f19075ff471f1ea9d1ececcd6fe",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.185.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion-3.185.0-win-x64.zip",
-    "size": 103849183,
-    "sha256": "32cbbd4b3bd2a657851417c0031241e3007da97696a275b6c556aabbcf18c992"
+    "fileName": "PCGameLauncherCompanion-3.186.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion-3.186.0-win-x64.zip",
+    "size": 103849512,
+    "sha256": "cb796addeaeb2d68f1536c03dd3439d3a024b9bc669eb29b8457152eed8f4cdf"
   },
-  "notes": "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher).",
+  "notes": "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren. · Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge.",
   "changes": {
-    "neu": [
-      "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher)."
+    "neu": [],
+    "verbessert": [
+      "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren.",
+      "Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge."
     ],
-    "verbessert": [],
-    "behoben": [
-      "JARVIS ohne PC: Der kostenlose KI-Dienst (Pollinations) hat den schnellen Modellnamen „openai-fast“ zurückgezogen und lehnte jede Frage ab – deshalb hieß es dauernd „kostenlose KI-Dienste sind ausgelastet“. Die App fällt jetzt automatisch auf das Hauptmodell „openai“ zurück."
-    ]
+    "behoben": []
   },
-  "signature": "YQX94AQkWRSbMtvN1P+xCJ2sS4WjYAJEnyebtX4MrXm+1Zqm9V//Aflcd6kDsC+ksIahuxsI78EJ5PWOuzaICg=="
+  "signature": "OLTQcLxfA2vgMTYzE1CYnrpLwKMrrPPDrAoLWZOI0wgufQpMWZLjTrxvLTPdZxVBPL6/1n7lJA0ji+LxWDDnqw=="
 }
