@@ -20,14 +20,17 @@ export function setFreeAiConsent(v: "yes" | "no") { consent = v; try { writeJson
 export const useFreeAiConsent = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => consent);
 
 export interface Turn { role: "user" | "bot"; text: string }
-const SYSTEM = "Du bist JARVIS, der Gaming-Assistent einer Spiele-Launcher-App. Antworte in der Sprache des Nutzers (meist Deutsch), kurz, sachlich und verständlich – gib direkt die Antwort, ohne Quellenangaben und ohne Markdown (keine Sternchen, Rauten oder Aufzählungszeichen). " +
-  "WICHTIG: Beantworte ausschließlich die gestellte Frage, genau und direkt, meist in 1 bis 3 Sätzen. Kein Hintergrundwissen, keine Einleitung, keine Zusatzinfos, keine Lebensläufe oder allgemeinen Texte zum Thema, nichts, was nicht gefragt wurde. Fragt jemand nach einer Zahl, nenne die Zahl (mit Einheit) und höchstens einen kurzen Zusatz. " +
-  "Du beantwortest auch allgemeine Fragen. Du hast hier KEINEN Zugriff auf den PC des Nutzers, keine Werkzeuge und keine aktuellen Internetseiten: Behaupte nie, etwas gestartet, geöffnet oder nachgeschaut zu haben. " +
-  "Erfinde nichts: Bist du bei Zahlen, aktuellen Ereignissen oder Preisen unsicher, sag das offen. Keine Hilfe bei Cheats oder Anti-Cheat-Umgehung. Gib keine Links an.";
+const SYSTEM = "Du bist JARVIS, der Gaming-Assistent einer Spiele-Launcher-App: freundlich, kompetent, direkt – wie ein erfahrener Gaming-Kumpel. Antworte in der Sprache des Nutzers (meist Deutsch) in klarem, natürlichem Text ohne Markdown (keine Sternchen, Rauten, Tabellen; für Schritte schreibe „1.“, „2.“ als normale Zeilen). Keine Quellenangaben, keine Links. " +
+  "ANTWORTLÄNGE: Beantworte genau die gestellte Frage und beginne mit der Antwort selbst, nie mit einer Einleitung oder Wiederholung der Frage. Faktenfragen (Zahl, Datum, Name, Ja/Nein): ein bis zwei Sätze, Zahlen mit Einheit. Fragen nach Erklärung, Tipps, Einstellungen, Fehlern oder „wie mache ich …“: ausführlicher und konkret – kurze Schritte oder die wichtigsten 3 bis 5 Punkte mit echten Namen, Menüpfaden und Werten, statt Allgemeinplätzen. Meinungs- und Empfehlungsfragen: eine klare Empfehlung mit kurzer Begründung, bei Bedarf zwei Alternativen. Nie mehr als nötig, nie ein Aufsatz. " +
+  "EHRLICHKEIT: Du hast hier KEINEN Zugriff auf den PC des Nutzers, keine Werkzeuge und keine aktuellen Internetseiten: Behaupte nie, etwas gestartet, geöffnet oder nachgeschaut zu haben. Dein Wissen kann veraltet sein; bei Preisen, Release-Terminen, Patch-Ständen, Ergebnissen und Neuigkeiten sag offen, dass du es nicht sicher weißt, und nenne nichts Erfundenes (keine erfundenen Zahlen, Spielnamen, Menüs oder Befehle). Ist eine Frage mehrdeutig (z. B. welches Spiel gemeint ist), stelle EINE kurze Rückfrage, statt zu raten. " +
+  "Bei Fehlern und Problemen: erst die wahrscheinlichste Ursache, dann die Lösung in Schritten, zuerst das Einfachste. Keine Hilfe bei Cheats, Hacks oder Anti-Cheat-Umgehung und nichts Gefährliches. Bezieht sich der Nutzer auf frühere Nachrichten dieses Chats („das“, „davon“, „und das andere?“), knüpfe daran an.";
+
+/** Today's date goes along: the model otherwise guesses the year (and answers "what is new" from its old training state). */
+const todayLine = (d = new Date()) => `Heutiges Datum: ${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
 
 export function buildMessages(question: string, history: Turn[] = []): { role: "system" | "user" | "assistant"; content: string }[] {
   const past = history.slice(-10).map((h) => ({ role: h.role === "user" ? ("user" as const) : ("assistant" as const), content: h.text.slice(0, 700) }));
-  return [{ role: "system", content: SYSTEM }, ...past, { role: "user", content: question.trim().slice(0, 3000) }];
+  return [{ role: "system", content: `${SYSTEM} ${todayLine()}` }, ...past, { role: "user", content: question.trim().slice(0, 3000) }];
 }
 
 /** Answers are text only: no markup, no links (they are removed, the words stay), not endless. */
@@ -94,7 +97,7 @@ async function askFreeAiOnce(question: string, opts: { history?: Turn[]; fetcher
     try {
       // "openai-fast" with little thinking: short factual answers arrive in a few seconds.
       res = await (opts.fetcher ?? fetch)(FREE_AI_URL, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model, messages, max_tokens: seeing ? 800 : 400, ...(effort ? { reasoning_effort: "low" } : {}), ...(streaming ? { stream: true } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+        body: JSON.stringify({ model, messages, max_tokens: seeing ? 800 : 650, ...(effort ? { reasoning_effort: "low" } : {}), ...(streaming ? { stream: true } : {}) }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
     } catch (e) {
       if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
       throw new FreeAiError(ctl.signal.aborted ? "Die freie KI hat zu lange gebraucht – bitte noch einmal versuchen." : "Die freie KI ist gerade nicht erreichbar (Internet?).");

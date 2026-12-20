@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.187.0 – 2026-12-20
+
+### Verbessert
+
+- Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort.
+
+### Hinweis
+
+- Die freien Dienste ohne Konto (Pollinations, LLM7) sind zeitweise gestört oder aufgebraucht; die Antwortqualität der neuen Anweisung konnte deshalb nicht live gegen den echten Dienst verglichen werden. Mit verbundenem PC oder eigenem Schlüssel (Einstellungen → KI) antwortet JARVIS unabhängig davon.
+
 ## 3.186.0 – 2026-12-19
 
 ### Verbessert

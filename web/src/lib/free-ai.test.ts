@@ -18,7 +18,7 @@ describe("Freie KI ohne PC", () => {
     expect(Object.keys(seen!.init.headers as Record<string, string>)).toEqual(["content-type"]); // no Authorization
   });
   it("der Systemtext verlangt: nur die gestellte Frage beantworten", () => {
-    expect(buildMessages("Wie hoch ist der Eifelturm?")[0].content).toMatch(/ausschließlich die gestellte Frage/);
+    expect(buildMessages("Wie hoch ist der Eifelturm?")[0].content).toMatch(/genau die gestellte Frage/);
   });
   it("Fehler 413 (Bild zu groß) trägt den Statuscode, damit das Bild verkleinert neu gesendet werden kann", async () => {
     const e = await askFreeAi("Was ist auf dem Bild?", { fetcher: (async () => new Response("", { status: 413 })) as unknown as typeof fetch, now: 1 }).catch((x) => x);
@@ -89,7 +89,7 @@ describe("Freie KI ohne PC", () => {
     const fetcher = (async (_u: string, init: RequestInit) => { const b = JSON.parse(String(init.body)); bodies.push(b); return "reasoning_effort" in b ? new Response("{}", { status: 400 }) : ok("Antwort."); }) as unknown as typeof fetch;
     const r = await askFreeAi("Frage?", { fetcher });
     expect(r.text).toBe("Antwort.");
-    expect(bodies[0]).toMatchObject({ model: "openai-fast", reasoning_effort: "low", max_tokens: 400 });
+    expect(bodies[0]).toMatchObject({ model: "openai-fast", reasoning_effort: "low", max_tokens: 650 });
     expect(bodies[1]).not.toHaveProperty("reasoning_effort");
     expect(bodies).toHaveLength(2);
   });

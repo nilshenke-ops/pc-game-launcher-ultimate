@@ -456,7 +456,7 @@ export async function askLocal(p: LocalProvider, question: string, history: Turn
   let last: LocalAiError | null = null;
   for (const m of models) {
     if (p === "openrouter" && !isFreeId(m.id)) continue;                       // the price check of THIS model, right before the request
-    const body: Record<string, unknown> = { model: m.id, messages, max_tokens: 500, stream: false };
+    const body: Record<string, unknown> = { model: m.id, messages, max_tokens: 700, stream: false };
     if (p === "openrouter") body.provider = { max_price: { prompt: 0, completion: 0, request: 0, image: 0 } };   // OpenRouter itself refuses anything that is not free
     let res: Response;
     try { res = await call(p, "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}`, "x-title": "Nexus Gaming Hub" }, body: JSON.stringify(body) }, o); }

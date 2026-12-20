@@ -20,7 +20,7 @@ export async function askBackupAi(question: string, opts: { history?: Turn[]; im
   opts.signal?.addEventListener("abort", () => ctl.abort(), { once: true });
   let res: Response;
   try {
-    res = await (opts.fetcher ?? fetch)(BACKUP_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer unused" }, body: JSON.stringify({ model: "default", messages, max_tokens: seeing ? 700 : 400 }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+    res = await (opts.fetcher ?? fetch)(BACKUP_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer unused" }, body: JSON.stringify({ model: "default", messages, max_tokens: seeing ? 700 : 650 }), signal: ctl.signal, referrerPolicy: "no-referrer", credentials: "omit" });
   } catch {
     if (opts.signal?.aborted) throw new FreeAiError("Abgebrochen.");
     throw new FreeAiError(ctl.signal.aborted ? "Der zweite freie Dienst (LLM7) hat zu lange gebraucht." : "Der zweite freie Dienst (LLM7) ist nicht erreichbar.");
