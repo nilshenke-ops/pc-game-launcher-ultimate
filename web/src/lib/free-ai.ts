@@ -87,7 +87,8 @@ async function askFreeAiOnce(question: string, opts: { history?: Turn[]; fetcher
   const messages: { role: string; content: unknown }[] = buildMessages(question, opts.history);
   const seeing = !!opts.images?.length;
   if (seeing) { const last = messages[messages.length - 1]; messages[messages.length - 1] = { role: last.role, content: [{ type: "text", text: question }, ...opts.images!.map((url) => ({ type: "image_url", image_url: { url } }))] }; }
-  const streaming = !!opts.onPartial && !seeing;
+  // Streaming hangs at the service since 2026-12 (no bytes for 30 s+) while a normal request answers in under a second – so ask normally.
+  const streaming = false as boolean;
   let effort = true, waited = false, model = seeing ? "openai" : "openai-fast";
   for (let attempt = 0; attempt < 4; attempt++) {
     const ctl = new AbortController();

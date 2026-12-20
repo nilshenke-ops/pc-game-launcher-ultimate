@@ -95,12 +95,11 @@ describe("Freie KI ohne PC", () => {
   });
 });
 
-describe("Antwort in Stücken", () => {
-  it("zeigt die Wörter schon beim Schreiben und liefert am Ende den sauberen Text", async () => {
-    const sse = 'data: {"model":"m","choices":[{"delta":{"content":"Hal"}}]}\n\ndata: {"choices":[{"delta":{"content":"lo Welt."}}]}\n\ndata: [DONE]\n\n';
-    const parts: string[] = [];
-    const r = await askFreeAi("Sag Hallo", { onPartial: (x) => parts.push(x), fetcher: (async () => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } })) as unknown as typeof fetch });
-    expect(parts).toEqual(["Hal", "Hallo Welt."]);
+describe("ohne Streaming", () => {
+  it("fragt normal (Streaming hängt beim Dienst) und liefert den sauberen Text", async () => {
+    let body = "";
+    const r = await askFreeAi("Sag Hallo", { onPartial: () => {}, fetcher: (async (_u: string, i: RequestInit) => { body = String(i.body); return new Response(JSON.stringify({ choices: [{ message: { content: "Hallo Welt." } }], model: "m" }), { status: 200, headers: { "content-type": "application/json" } }); }) as unknown as typeof fetch });
+    expect(JSON.parse(body).stream).toBeUndefined();
     expect(r.text).toBe("Hallo Welt.");
   });
 });
