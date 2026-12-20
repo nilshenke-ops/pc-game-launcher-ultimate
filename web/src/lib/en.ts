@@ -8555,6 +8555,8 @@ export const en: Record<string, string> = {
   "Schikane": "Chicane",
   "Sternfeld": "Star Field",
   "Mühlenteich": "Mill Pond",
+  "JARVIS-Stimme (VoiceStudio)": "JARVIS voice (VoiceStudio)",
+  "läuft am PC": "running on the PC",
   "Serie": "Streak",
   "Snake": "Snake",
   "Spalte": "Column",

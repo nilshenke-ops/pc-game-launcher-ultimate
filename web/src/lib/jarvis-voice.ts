@@ -17,9 +17,25 @@ const publish = () => { snap = { ...snap, on, speaking }; listeners.forEach((l) 
 export function setVoice(v: boolean) { on = v; writeJson(KEY, v); if (!v) stopSpeaking(); publish(); }
 export const useVoice = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, () => snap);
 
+/** Markdown, abbreviations and units the way a person says them: "**ca. 330 m** hoch, z. B. 2,5 km" → "circa 330 Meter hoch, zum Beispiel 2,5 Kilometer". */
+export function spokenWords(text: string): string {
+  const U: [RegExp, string][] = [
+    [/\bz\.\s?B\./g, "zum Beispiel"], [/\bd\.\s?h\./g, "das heißt"], [/\bu\.\s?a\./g, "unter anderem"], [/\bbzw\./g, "beziehungsweise"], [/\bca\./g, "circa"],
+    [/\busw\./g, "und so weiter"], [/\bevtl\./g, "eventuell"], [/\bggf\./g, "gegebenenfalls"], [/\binkl\./g, "inklusive"], [/\bvgl\./g, "vergleiche"], [/\bNr\.\s?(?=\d)/g, "Nummer "],
+    [/\bMio\./g, "Millionen"], [/\bMrd\./g, "Milliarden"], [/\bTsd\./g, "Tausend"], [/\bStd\./g, "Stunden"], [/\bMin\./g, "Minuten"], [/\bSek\./g, "Sekunden"],
+    [/(\d)\s*km\b(?!\/)/g, "$1 Kilometer"], [/(\d)\s*cm\b/g, "$1 Zentimeter"], [/(\d)\s*mm\b/g, "$1 Millimeter"], [/(\d)\s*m\b(?![²³\/])/g, "$1 Meter"], [/(\d)\s*m²/g, "$1 Quadratmeter"],
+    [/(\d)\s*kg\b/g, "$1 Kilogramm"], [/(\d)\s*g\b/g, "$1 Gramm"], [/(\d)\s*GB\b/g, "$1 Gigabyte"], [/(\d)\s*MB\b/g, "$1 Megabyte"], [/(\d)\s*TB\b/g, "$1 Terabyte"],
+    [/(\d)\s*h\b/g, "$1 Stunden"], [/(\d)\s*fps\b/gi, "$1 Bilder pro Sekunde"], [/(\d)\s*Hz\b/g, "$1 Hertz"], [/(\d)\s*\$/g, "$1 Dollar"], [/\$\s*(\d[\d.,]*)/g, "$1 Dollar"],
+    [/(\d)\s*[–-]\s*(\d)/g, "$1 bis $2"], [/\s&\s/g, " und "],
+  ];
+  let s = text.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/(^|\s)\*([^*\n]+)\*/g, "$1$2").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/^\s*[-*]\s+/gm, "").replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
+  for (const [re, to] of U) s = s.replace(re, to);
+  return s;
+}
+
 /** Text as it is read aloud: no symbols, no lists of buttons, at most a few sentences. */
 export function speakable(text: string, max = 420): string {
-  const s = text
+  const s = spokenWords(text)
     .replace(/[✓✗•→★▶]/g, " ").replace(/\p{Extended_Pictographic}/gu, " ").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b ?? a)
     .replace(/https?:\/\/\S+/g, " ").replace(/\b(\d):(\d)\b/g, "$1 zu $2")           // a score (single digits): "2:1" → "2 zu 1"; times have two-digit minutes ("18:30 Uhr")
     .replace(/(\d)\s*°\s*C\b/g, "$1 Grad Celsius").replace(/(\d)\s*°/g, "$1 Grad").replace(/(\d)\s*%/g, "$1 Prozent").replace(/(\d)\s*km\/h\b/gi, "$1 Kilometer pro Stunde").replace(/(\d)\s*€/g, "$1 Euro").replace(/\b(\d+)\.\s/g, "$1: ").replace(/\s*\n+\s*/g, ". ").replace(/\.\s*\./g, ".").replace(/\s{2,}/g, " ").trim();
