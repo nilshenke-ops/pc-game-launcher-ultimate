@@ -1,24 +1,24 @@
 {
-  "version": "3.192.0",
+  "version": "3.193.0",
   "date": "2026-12-20",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion.exe",
-  "size": 109591568,
-  "sha256": "25a434dff1fef10318c73e270849f9b19c072f61a5fba4b35eff21b1a21d4f93",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion.exe",
+  "size": 109591896,
+  "sha256": "6550cf5875e547e789ddd9423c3f882cffa92e28ebe05b8553a5ff9865d58fef",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.192.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion-3.192.0-win-x64.zip",
-    "size": 103852739,
-    "sha256": "6be1998b97d018a15807f0bf6ee1c57a5ccfe359ba115d443f868c95b56fabea"
+    "fileName": "PCGameLauncherCompanion-3.193.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion-3.193.0-win-x64.zip",
+    "size": 103853130,
+    "sha256": "c471e34f99aaa81f5ca5fd457be89058a6b1b2e192d1d67f0c546c882a3103be"
   },
-  "notes": "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“.",
+  "notes": "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.",
   "changes": {
-    "neu": [
-      "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“."
+    "neu": [],
+    "verbessert": [
+      "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "Zt1ZAhRmwJ+5yjghBHsXlAXnCcDW02DITNzX0pwH1WgO7mxiRYkiRneSsgA7VPyZt5D2Uc4QdTKVULIo8WBW3A=="
+  "signature": "asUF9Co2WLt9RzwHaclJnAQxIHavPt3JLYVWcARv6pAmvo5OYm7lqHEQnQMX05LKfp59sIqiXqUPDGQz2Pv6Zw=="
 }

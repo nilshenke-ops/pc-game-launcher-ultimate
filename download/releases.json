@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.193.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion.exe",
+    "size": 109591896,
+    "sha256": "6550cf5875e547e789ddd9423c3f882cffa92e28ebe05b8553a5ff9865d58fef",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.193.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion-3.193.0-win-x64.zip",
+      "size": 103853130,
+      "sha256": "c471e34f99aaa81f5ca5fd457be89058a6b1b2e192d1d67f0c546c882a3103be"
+    },
+    "notes": "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet."
+      ],
+      "behoben": []
+    },
+    "signature": "asUF9Co2WLt9RzwHaclJnAQxIHavPt3JLYVWcARv6pAmvo5OYm7lqHEQnQMX05LKfp59sIqiXqUPDGQz2Pv6Zw=="
+  },
+  {
     "version": "3.192.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1200,29 +1224,5 @@
       "behoben": []
     },
     "signature": "N82uW078P09P71b7U/Y693TCZEEqiqWUhlcs8KTITQNaf1LDrTALnMK5YekeHlvPHUpAqPnqSAPVfB4xB324qA=="
-  },
-  {
-    "version": "3.155.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion.exe",
-    "size": 109241641,
-    "sha256": "82ad2c1fcf95e527e0a338702fffc279da455efad8589243229a1ac557294b99",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.155.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.155.0/PCGameLauncherCompanion-3.155.0-win-x64.zip",
-      "size": 103503009,
-      "sha256": "cf56685b75703248ef4b41dd0278f39215368a4f39ffda9af8469ee02cd05ca5"
-    },
-    "notes": "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche.",
-    "changes": {
-      "neu": [
-        "Minispiele: Jedes der 44 Spiele hat ein eigenes Cover mit passender Illustration (Karten, Brett, Ball, Schlange, Schiff …) statt nur Logo auf Farbfläche."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "LzNkIUODm9jvR03AKm8jxYKqX/vQvGYMh/GOT3MVHwjSuwcIU/g1pOXpRXPvXOF48Cdu+J5xXcd4dd/rDKqWcg=="
   }
 ]
