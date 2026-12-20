@@ -1,24 +1,24 @@
 {
-  "version": "3.188.0",
+  "version": "3.189.0",
   "date": "2026-12-20",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion.exe",
-  "size": 109590767,
-  "sha256": "5004989e31c19007ba8100891536b8600711a8cdbc91d2d301501879409107b3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.189.0/PCGameLauncherCompanion.exe",
+  "size": 109591064,
+  "sha256": "8da2f079a9bb07cd2ec29eb537f6e879fad67ab22c0b41b1130558bc50477f67",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.188.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion-3.188.0-win-x64.zip",
-    "size": 103851668,
-    "sha256": "2606be98ac5e77fa2217edcb733d7e3bd65066701d9ea9ef5b225a52910b3926"
+    "fileName": "PCGameLauncherCompanion-3.189.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.189.0/PCGameLauncherCompanion-3.189.0-win-x64.zip",
+    "size": 103851655,
+    "sha256": "3043de7ae3a6438e0109292860424301cdcde717503d07511a33b2171d0c795a"
   },
-  "notes": "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“.",
+  "notes": "JARVIS ohne PC wartet nicht mehr auf einzelne KI-Dienste: Alle eigenen KI-Schlüssel werden gleichzeitig gefragt, ebenso Pollinations und der zweite freie Dienst – die erste Antwort gewinnt. Ist alles ausgelastet, versucht JARVIS es alle 8 statt 22 Sekunden erneut und fragt dabei auch wieder alle Dienste.",
   "changes": {
-    "neu": [
-      "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“."
+    "neu": [],
+    "verbessert": [
+      "JARVIS ohne PC wartet nicht mehr auf einzelne KI-Dienste: Alle eigenen KI-Schlüssel werden gleichzeitig gefragt, ebenso Pollinations und der zweite freie Dienst – die erste Antwort gewinnt. Ist alles ausgelastet, versucht JARVIS es alle 8 statt 22 Sekunden erneut und fragt dabei auch wieder alle Dienste."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "r/cZbeKpjF88gWrYu1HiUZyT5FWjlozHPEa9GaGQFuCIWuGwwqRWpURR3ug50FLfPsNGEnlsmFYaBL+xUJCctg=="
+  "signature": "5pGhKnJ1dB5QLDN2404T3tgB3Thb2IjnoP6gEhza2xunQHiKmDGeYHErb2UJm/aKPX/jlQaXhw7KnyxKlmpHQA=="
 }

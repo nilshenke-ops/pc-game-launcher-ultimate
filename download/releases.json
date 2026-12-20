@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.189.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.189.0/PCGameLauncherCompanion.exe",
+    "size": 109591064,
+    "sha256": "8da2f079a9bb07cd2ec29eb537f6e879fad67ab22c0b41b1130558bc50477f67",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.189.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.189.0/PCGameLauncherCompanion-3.189.0-win-x64.zip",
+      "size": 103851655,
+      "sha256": "3043de7ae3a6438e0109292860424301cdcde717503d07511a33b2171d0c795a"
+    },
+    "notes": "JARVIS ohne PC wartet nicht mehr auf einzelne KI-Dienste: Alle eigenen KI-Schlüssel werden gleichzeitig gefragt, ebenso Pollinations und der zweite freie Dienst – die erste Antwort gewinnt. Ist alles ausgelastet, versucht JARVIS es alle 8 statt 22 Sekunden erneut und fragt dabei auch wieder alle Dienste.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS ohne PC wartet nicht mehr auf einzelne KI-Dienste: Alle eigenen KI-Schlüssel werden gleichzeitig gefragt, ebenso Pollinations und der zweite freie Dienst – die erste Antwort gewinnt. Ist alles ausgelastet, versucht JARVIS es alle 8 statt 22 Sekunden erneut und fragt dabei auch wieder alle Dienste."
+      ],
+      "behoben": []
+    },
+    "signature": "5pGhKnJ1dB5QLDN2404T3tgB3Thb2IjnoP6gEhza2xunQHiKmDGeYHErb2UJm/aKPX/jlQaXhw7KnyxKlmpHQA=="
+  },
+  {
     "version": "3.188.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1203,31 +1227,5 @@
       ]
     },
     "signature": "q+cIkbV71NUvApbfk1KMqrst2ZclO0aMtPG4WIFDTCKU5db/tyfw+Cav4i6IoFmiHZAZrYbASNShmJ3A2QGgxA=="
-  },
-  {
-    "version": "3.154.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion.exe",
-    "size": 109237843,
-    "sha256": "3624cfc74aa3e151a04a4ce7f825e8af34e20a1594aafdfd8669c24c065d5737",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.154.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.0/PCGameLauncherCompanion-3.154.0-win-x64.zip",
-      "size": 103499504,
-      "sha256": "f6bc48300d389fa185a38fa06a0b63d731550fc4dcb5ba5c1fcd01184df0174c"
-    },
-    "notes": "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück. · Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben. · Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Auf Handy und Tablet öffnen sich alle Minispiele jetzt sofort bildschirmfüllend (Schlange, Air-Hockey, Brettspiele usw.), das Spielfeld liegt nie mehr unter dem sichtbaren Bereich. „Vollbild beenden\" bringt die normale Ansicht zurück.",
-        "Gravity Run und Wandsprung: Das Spielfeld war durch einen Rahmen um 3 Pixel verschoben und am rechten/unteren Rand abgeschnitten – behoben.",
-        "Barrierefreiheit (per axe-Prüfung gefunden): Schach zu viert hat jetzt Beschriftungen für alle 96 Felder (z. B. „a1\"), die Gitter bei Sudoku, Lichter aus, Schiebepuzzle, Fünf in Reihe und Schach zu viert nutzen korrekte Rollen, und beschriftete Anzeigen bei Mühle, Solitär, Würfelblock, Wortraten und Schlangen & Leitern haben jetzt eine Rolle."
-      ],
-      "behoben": []
-    },
-    "signature": "I9uFQZ1rruQRZObYCDNe85UeTH3C4O1Rn/3Dqd4+CHaH1KAOwePju9YAc2YuHwwBi2nkV9+Dy4cHSSSCDLrIKg=="
   }
 ]
