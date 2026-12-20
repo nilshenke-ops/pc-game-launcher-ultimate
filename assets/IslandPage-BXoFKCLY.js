@@ -1,0 +1,1 @@
+import{j as t}from"./ui-c84suoUb.js";import{r as e}from"./react-ZdiUvtA2.js";import{J as s}from"./jarvis-island-2CLccHP-.js";import"./now-playing-BKgWaCY4.js";import"./check-B0M2uop_.js";function d(){return e.useEffect(()=>(document.documentElement.classList.add("island-mode"),()=>document.documentElement.classList.remove("island-mode")),[]),t.jsx(s,{})}export{d as default};
