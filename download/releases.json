@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.188.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion.exe",
+    "size": 109590767,
+    "sha256": "5004989e31c19007ba8100891536b8600711a8cdbc91d2d301501879409107b3",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.188.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion-3.188.0-win-x64.zip",
+      "size": 103851668,
+      "sha256": "2606be98ac5e77fa2217edcb733d7e3bd65066701d9ea9ef5b225a52910b3926"
+    },
+    "notes": "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“.",
+    "changes": {
+      "neu": [
+        "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "r/cZbeKpjF88gWrYu1HiUZyT5FWjlozHPEa9GaGQFuCIWuGwwqRWpURR3ug50FLfPsNGEnlsmFYaBL+xUJCctg=="
+  },
+  {
     "version": "3.187.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1205,30 +1229,5 @@
       "behoben": []
     },
     "signature": "I9uFQZ1rruQRZObYCDNe85UeTH3C4O1Rn/3Dqd4+CHaH1KAOwePju9YAc2YuHwwBi2nkV9+Dy4cHSSSCDLrIKg=="
-  },
-  {
-    "version": "3.153.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.153.0/PCGameLauncherCompanion.exe",
-    "size": 109238436,
-    "sha256": "088799caa66865ee2b27f4bc4ed573f9469d142c82c8127aa75259f7fcc9d279",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.153.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.153.0/PCGameLauncherCompanion-3.153.0-win-x64.zip",
-      "size": 103499894,
-      "sha256": "5fb4aaa2a36d07a308d3345374fc49a2a6ff6b838ba92672526b2a12c98f762d"
-    },
-    "notes": "Ziegelbrecher, Sternenwächter, Flatterflug und Blockfall nutzen jetzt das neue Vollbild-Layout: Das Spielfeld füllt den ganzen Bildschirm und passt sich Hochkant, Querformat, Handy, iPad und PC an. Der Zurück-Pfeil sitzt oben links. · Blockfall ist im Querformat auf dem Handy kompakter (Seitenfelder und Tasten).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Ziegelbrecher, Sternenwächter, Flatterflug und Blockfall nutzen jetzt das neue Vollbild-Layout: Das Spielfeld füllt den ganzen Bildschirm und passt sich Hochkant, Querformat, Handy, iPad und PC an. Der Zurück-Pfeil sitzt oben links.",
-        "Blockfall ist im Querformat auf dem Handy kompakter (Seitenfelder und Tasten)."
-      ],
-      "behoben": []
-    },
-    "signature": "9f0n1jdfkfpwBIxrlTNPiiSQVcDonZVB3mNp6NME1x34kqUVVLNoX7zVNiO5OGjtCaNfN05eokC6tbTuGWKCCA=="
   }
 ]

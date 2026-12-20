@@ -1,24 +1,24 @@
 {
-  "version": "3.187.0",
+  "version": "3.188.0",
   "date": "2026-12-20",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion.exe",
-  "size": 109589542,
-  "sha256": "ea6746f14363abfe271d649c2e4afae3ad394628f8ecf9a7ff2d71c191f77c61",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion.exe",
+  "size": 109590767,
+  "sha256": "5004989e31c19007ba8100891536b8600711a8cdbc91d2d301501879409107b3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.187.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion-3.187.0-win-x64.zip",
-    "size": 103850170,
-    "sha256": "749dccdd5234cd7aaeacc99109613708f67b73d68118d1756d753d84e5d4328f"
+    "fileName": "PCGameLauncherCompanion-3.188.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion-3.188.0-win-x64.zip",
+    "size": 103851668,
+    "sha256": "2606be98ac5e77fa2217edcb733d7e3bd65066701d9ea9ef5b225a52910b3926"
   },
-  "notes": "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort.",
+  "notes": "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort."
+    "neu": [
+      "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "uD2EdDIwIBZf90/Ylq8y6WdQrLzBaXmGQB957CWewczNPAo1C+fEO/NDL1lrw1usDLroT54OTPP0CczHFOPoKA=="
+  "signature": "r/cZbeKpjF88gWrYu1HiUZyT5FWjlozHPEa9GaGQFuCIWuGwwqRWpURR3ug50FLfPsNGEnlsmFYaBL+xUJCctg=="
 }
