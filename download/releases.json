@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.192.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion.exe",
+    "size": 109591568,
+    "sha256": "25a434dff1fef10318c73e270849f9b19c072f61a5fba4b35eff21b1a21d4f93",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.192.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion-3.192.0-win-x64.zip",
+      "size": 103852739,
+      "sha256": "6be1998b97d018a15807f0bf6ee1c57a5ccfe359ba115d443f868c95b56fabea"
+    },
+    "notes": "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“.",
+    "changes": {
+      "neu": [
+        "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "Zt1ZAhRmwJ+5yjghBHsXlAXnCcDW02DITNzX0pwH1WgO7mxiRYkiRneSsgA7VPyZt5D2Uc4QdTKVULIo8WBW3A=="
+  },
+  {
     "version": "3.191.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1200,31 +1224,5 @@
       "behoben": []
     },
     "signature": "LzNkIUODm9jvR03AKm8jxYKqX/vQvGYMh/GOT3MVHwjSuwcIU/g1pOXpRXPvXOF48Cdu+J5xXcd4dd/rDKqWcg=="
-  },
-  {
-    "version": "3.154.3",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.3/PCGameLauncherCompanion.exe",
-    "size": 109238515,
-    "sha256": "bc94133f889e66afdd16d6a65006fea5bba5b3d7d13f66fd26a4e658812d261e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.154.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.3/PCGameLauncherCompanion-3.154.3-win-x64.zip",
-      "size": 103500043,
-      "sha256": "4bf9f1be90a7796488286f60955810bb8375e5dddff2cf27ff9cc84e2fd543ea"
-    },
-    "notes": "Die JARVIS-Insel oben in der App ist jetzt standardmäßig aus; in den Insel-Einstellungen lässt sie sich wieder einschalten.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Die JARVIS-Insel oben in der App ist jetzt standardmäßig aus; in den Insel-Einstellungen lässt sie sich wieder einschalten."
-      ],
-      "behoben": [
-        "Minispiele: Die Übersicht lässt sich immer scrollen, auch wenn ein Spiel die Seite vorher gesperrt hatte (Air-Hockey-Sperre wird sauber gelöst)."
-      ]
-    },
-    "signature": "13mgpYHW833OCX2TZvGyW/ZO51OajMM2Z6XH8WeAS2NSV6fLtbFSmyA9MwxZJ1m2dq68WqqZRvzaiZzva3j8Yw=="
   }
 ]

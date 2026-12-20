@@ -1,25 +1,24 @@
 {
-  "version": "3.191.0",
+  "version": "3.192.0",
   "date": "2026-12-20",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion.exe",
-  "size": 109590900,
-  "sha256": "9813ed2555d3062e9da2715d99941dbc2c3f822062332d693b921ee937920cd8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion.exe",
+  "size": 109591568,
+  "sha256": "25a434dff1fef10318c73e270849f9b19c072f61a5fba4b35eff21b1a21d4f93",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.191.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion-3.191.0-win-x64.zip",
-    "size": 103851761,
-    "sha256": "26849c6d9659158ec3528036653723977b2c80d977f1daccf0cdb0a506261488"
+    "fileName": "PCGameLauncherCompanion-3.192.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion-3.192.0-win-x64.zip",
+    "size": 103852739,
+    "sha256": "6be1998b97d018a15807f0bf6ee1c57a5ccfe359ba115d443f868c95b56fabea"
   },
-  "notes": "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen. · KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten).",
+  "notes": "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen.",
-      "KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten)."
+    "neu": [
+      "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "L5nId5CAgo2oE83li+Sl4NJLb1zgUMRUfHkd6ovNW1C7LFghR3lvEIf0XQlSjzY2lr1UcuNX9zjnXpvP4bSTuA=="
+  "signature": "Zt1ZAhRmwJ+5yjghBHsXlAXnCcDW02DITNzX0pwH1WgO7mxiRYkiRneSsgA7VPyZt5D2Uc4QdTKVULIo8WBW3A=="
 }
