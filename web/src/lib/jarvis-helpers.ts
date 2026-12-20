@@ -170,6 +170,8 @@ export async function helperAnswer(q: string, f: Fetcher = fetch, now = new Date
   const li = listIntent(q); if (li) return reply(applyList(li), [t("Auf diesem Gerät gespeichert")]);
   const ti = timerIntent(q); if (ti) return reply(await applyTimer(ti));
   const ch = chanceAnswer(q); if (ch) return reply(ch);
+  const { playtimeAnswer } = await import("./jarvis-playtime");
+  const pt = await playtimeAnswer(q, now.getTime()); if (pt) return pt;
   const { worldTimeAnswer } = await import("./jarvis-worldtime");
   const wt = worldTimeAnswer(q, now); if (wt) return wt;
   const { shopAnswer } = await import("./jarvis-shop");

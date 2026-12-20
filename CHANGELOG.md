@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.188.0 – 2026-12-20
+
+### Neu
+
+- JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“.
+
 ## 3.187.0 – 2026-12-20
 
 ### Verbessert
