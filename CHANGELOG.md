@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.189.0 – 2026-12-20
+
+### Verbessert
+
+- JARVIS ohne PC wartet nicht mehr auf einzelne KI-Dienste: Alle eigenen KI-Schlüssel werden gleichzeitig gefragt, ebenso Pollinations und der zweite freie Dienst – die erste Antwort gewinnt. Ist alles ausgelastet, versucht JARVIS es alle 8 statt 22 Sekunden erneut und fragt dabei auch wieder alle Dienste.
+
 ## 3.188.0 – 2026-12-20
 
 ### Neu

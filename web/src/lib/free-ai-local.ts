@@ -539,19 +539,30 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
   }
   { const league = !via ? uncoveredLeague(question) : null; if (league && readySearch().length === 0) return { text: uncoveredAnswer(league), model: "", provider: "local", label: "JARVIS – ohne Datenquelle" }; }
   const tag = (a: LocalAnswer): LocalAnswer => via ? { ...a, label: `${a.label} · ${via}` } : a;
-  for (const p of readyProviders()) {
-    try { return tag(await askLocal(p, asked, history, o)); }
-    catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; failed.push((e as Error).message); }
-  }
+  // All own-key services at the same time: the first good answer wins, nobody waits for a slow or busy one.
+  const race = async (): Promise<LocalAnswer | null> => {
+    const ready = readyProviders(); if (!ready.length) return null;
+    try { return tag(await Promise.any(ready.map((p) => askLocal(p, asked, history, o)))); }
+    catch (e) {
+      if (o.signal?.aborted) throw new FreeAiError("Abgebrochen.");
+      for (const x of (e as AggregateError).errors ?? [e]) { if (x instanceof FreeAiError && x.message === "Abgebrochen.") throw x; failed.push((x as Error).message); }
+      return null;
+    }
+  };
+  { const a = await race(); if (a) return a; }
   if (freeAiConsent() === "yes") {
-    const pol = (noWait: boolean) => askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait, onPartial: o.onPartial, noWait });
+    let won = false; // once another service answered, a still-streaming Pollinations must not overwrite the text
+    const pol = (noWait: boolean) => askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now, onWait: o.onWait, onPartial: o.onPartial && ((t: string) => { if (!won) o.onPartial!(t); }), noWait });
     const done = (r: { text: string; model: string }, provider: "pollinations", label: string) => tag({ text: r.text, model: r.model, provider, label });
     let busy = false;
     // 1. Pollinations – if it is busy, the second free service answers at once instead of waiting; 2. as the last resort wait for Pollinations.
-    try { return done(await pol(true), "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto"); }
-    catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; busy = e instanceof FreeAiError && (e.status === 429 || e.status === 402); if (!busy) failed.push((e as Error).message); }
-    try { const r = await askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` }); }
-    catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; failed.push((e as Error).message); }
+    // Both free services at the same time – whichever answers first is used.
+    const polTry = pol(true).then((r) => done(r, "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto")).catch((e) => { busy = e instanceof FreeAiError && (e.status === 429 || e.status === 402); throw e; });
+    const backTry = askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal, now: o.now }).then((r) => (won = true, tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` })));
+    try { return await Promise.any([polTry, backTry]); }
+    catch (e) {
+      for (const x of (e as AggregateError).errors ?? [e]) { if (x instanceof FreeAiError && x.message === "Abgebrochen.") throw x; if (!(busy && x instanceof FreeAiError && (x.status === 429 || x.status === 402))) failed.push((x as Error).message); }
+    }
     if (busy) {
       try { return done(await pol(false), "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto"); }
       catch (e) { failed.push((e as Error).message); }
@@ -562,11 +573,13 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     const until = Date.now() + (o.patience ?? 70_000);
     while (Date.now() < until) {
       // countdown: the message shows the seconds left, ticking every second
-      for (let left = 22; left > 0; left--) {
+      for (let left = 8; left > 0; left--) {
         o.onWait?.(left);
         await new Promise<void>((res, rej) => { const t = setTimeout(res, 1000); o.signal?.addEventListener("abort", () => { clearTimeout(t); rej(new FreeAiError("Abgebrochen.")); }, { once: true }); });
       }
       resetBackupPause();
+      // meanwhile the own-key services may be free again – ask them all once more
+      { const a = await race(); if (a) return a; }
       try { const r = await askBackupAi(asked, { history, fetcher: o.fetcher, signal: o.signal }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${BACKUP_NAME}` }); }
       catch (e) { if (e instanceof FreeAiError && e.message === "Abgebrochen.") throw e; }
       try { const r = await askFreeAi(asked, { history, fetcher: o.fetcher, signal: o.signal, onWait: o.onWait, onPartial: o.onPartial, noWait: true }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: "Beantwortet von Pollinations – kostenloser Dienst ohne Konto" }); }
