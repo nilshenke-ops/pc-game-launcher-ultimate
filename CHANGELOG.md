@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.192.0 – 2026-12-20
+
+### Verbessert
+
+- JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.
+
 ## 3.191.0 – 2026-12-20
 
 ### Verbessert

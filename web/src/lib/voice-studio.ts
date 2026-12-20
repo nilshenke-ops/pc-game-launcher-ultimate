@@ -1,3 +1,4 @@
+import { sentences } from "./jarvis-voice";
 // JARVIS's own voice from VoiceStudio on the PC (profile "JARVIS", an original designed voice). The text goes to the PC (studio.speak),
 // VoiceStudio speaks it locally – no key, no cost, nothing leaves the PC. When the PC or VoiceStudio is off, the device speaks with the
 // trained on-device JARVIS voice (Piper "jarvis"), so the voice stays the same.
@@ -30,11 +31,25 @@ function blob(base64: string): Blob {
 }
 
 /** Speak with VoiceStudio. Resolves false when the device should use its own voice instead. */
+/** The first sentence is made and played at once while the PC already makes the rest – JARVIS starts talking much sooner on long answers. */
 export async function speakStudio(text: string, isCurrent: () => boolean, onStart: () => void, onEnd: () => void): Promise<boolean> {
+  const all = sentences(text), chunks = all.length > 1 ? [all[0], all.slice(1).join(" ")] : [text];
+  const make = (t: string) => client.call<{ base64: string; mime: string; volume: number }>("studio.speak", { text: t });
+  let next: Promise<{ base64: string; mime: string; volume: number }> | null = make(chunks[0]);
   try {
-    const r = await client.call<{ base64: string; mime: string; volume: number }>("studio.speak", { text });
-    if (!isCurrent()) return true;
-    return await playElevenBlob(blob(r.base64), isCurrent, onStart, onEnd, r.volume);
+    for (let i = 0; i < chunks.length; i++) {
+      const r = await next!;
+      if (!isCurrent()) return true;
+      next = i + 1 < chunks.length ? make(chunks[i + 1]) : null;
+      next?.catch(() => undefined);
+      const last = i === chunks.length - 1;
+      const ended = new Promise<void>((res) => {
+        void playElevenBlob(blob(r.base64), isCurrent, i === 0 ? onStart : () => undefined, () => { if (last) onEnd(); res(); }, r.volume).then((ok) => { if (!ok) res(); });
+      });
+      await ended;
+      if (!isCurrent()) return true;
+    }
+    return true;
   } catch {
     ready = false;
     window.setTimeout(() => { void refreshStudio(); }, 30_000);
