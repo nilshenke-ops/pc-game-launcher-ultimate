@@ -60,7 +60,7 @@ export function playAnswer(intent: PlayIntent, items: LibraryItem[], stats: Play
 }
 
 /** The data: live from the PC if connected, otherwise this device's copy of it. Null = no data at all. */
-async function load(): Promise<{ items: LibraryItem[]; stats: PlayStat[]; measured: "live" | "cache" } | null> {
+export async function load(): Promise<{ items: LibraryItem[]; stats: PlayStat[]; measured: "live" | "cache" } | null> {
   if (client.status.phase === "online" && client.status.auth === "ok") {
     try {
       const [lib, hist] = await Promise.all([client.call<{ items: LibraryItem[] }>("library.list"), client.call<{ stats: PlayStat[] }>("history.get")]);

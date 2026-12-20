@@ -4,11 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.192.0 – 2026-12-20
+## 3.193.0 – 2026-12-20
 
 ### Verbessert
 
 - JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.
+
+## 3.192.0 – 2026-12-20
+
+### Neu
+
+- Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“.
 
 ## 3.191.0 – 2026-12-20
 
