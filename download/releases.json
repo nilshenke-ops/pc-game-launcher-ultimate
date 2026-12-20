@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.187.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion.exe",
+    "size": 109589542,
+    "sha256": "ea6746f14363abfe271d649c2e4afae3ad394628f8ecf9a7ff2d71c191f77c61",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.187.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion-3.187.0-win-x64.zip",
+      "size": 103850170,
+      "sha256": "749dccdd5234cd7aaeacc99109613708f67b73d68118d1756d753d84e5d4328f"
+    },
+    "notes": "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort."
+      ],
+      "behoben": []
+    },
+    "signature": "uD2EdDIwIBZf90/Ylq8y6WdQrLzBaXmGQB957CWewczNPAo1C+fEO/NDL1lrw1usDLroT54OTPP0CczHFOPoKA=="
+  },
+  {
     "version": "3.186.0",
     "date": "2026-12-19",
     "channel": "stable",
@@ -1206,34 +1230,5 @@
       "behoben": []
     },
     "signature": "9f0n1jdfkfpwBIxrlTNPiiSQVcDonZVB3mNp6NME1x34kqUVVLNoX7zVNiO5OGjtCaNfN05eokC6tbTuGWKCCA=="
-  },
-  {
-    "version": "3.152.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion.exe",
-    "size": 109237500,
-    "sha256": "fed0bbc3f5338a21d5ce99f71d2c86a6fa0355268deb7e7e955a4f4b067abb23",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.152.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.152.0/PCGameLauncherCompanion-3.152.0-win-x64.zip",
-      "size": 103499173,
-      "sha256": "43afcdd6bf2ff8325e6303459ad01ccb017cb0b1795b9fdd4a004b3215e5d08b"
-    },
-    "notes": "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken. · Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball. · Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf).",
-    "changes": {
-      "neu": [
-        "Kopfball-Fußball und Tauziehen komplett neu: echte Blender-Modelle (Ninjas, Fußball, Tor mit Netz, Tauziehen-Ninjas mit Seil, Flagge), neuer Hintergrund mit Hügeln und Wolken.",
-        "Neues Bildschirm-Layout für diese Spiele: das Spielfeld passt sich immer an (Hochkant, Querformat, Handy, iPad, PC) und nutzt den ganzen Platz. Auf dem Handy hochkant wird das Fußballfeld herangezoomt und folgt dem Ball.",
-        "Große Touch-Knöpfe, die auch mit mehreren Fingern gleichzeitig funktionieren (links/rechts/springen, großer Zieh-Knopf)."
-      ],
-      "verbessert": [
-        "Fußball: Die Tore sind jetzt fest – man kann weder hineinlaufen noch hineinspringen. Die Latte lässt den Ball von oben und von innen abprallen, ein Tor zählt erst im Netz.",
-        "Tauziehen: Die Ninjas ziehen sichtbar mit, die Flagge wandert über die Linien, kleine Grube in der Mitte."
-      ],
-      "behoben": []
-    },
-    "signature": "qy5mvMXet6ZFUE7u9eFGxxk1XnYAn6x9cNhe0QfDVHeukt+xkROjlR2GknEOpLNCdcqqWH/do/u59Br/HQHScg=="
   }
 ]
