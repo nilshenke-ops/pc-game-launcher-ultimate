@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.191.0",
+    "date": "2026-12-20",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion.exe",
+    "size": 109590900,
+    "sha256": "9813ed2555d3062e9da2715d99941dbc2c3f822062332d693b921ee937920cd8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.191.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion-3.191.0-win-x64.zip",
+      "size": 103851761,
+      "sha256": "26849c6d9659158ec3528036653723977b2c80d977f1daccf0cdb0a506261488"
+    },
+    "notes": "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen. · KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen.",
+        "KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten)."
+      ],
+      "behoben": []
+    },
+    "signature": "L5nId5CAgo2oE83li+Sl4NJLb1zgUMRUfHkd6ovNW1C7LFghR3lvEIf0XQlSjzY2lr1UcuNX9zjnXpvP4bSTuA=="
+  },
+  {
     "version": "3.190.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1201,31 +1226,5 @@
       ]
     },
     "signature": "13mgpYHW833OCX2TZvGyW/ZO51OajMM2Z6XH8WeAS2NSV6fLtbFSmyA9MwxZJ1m2dq68WqqZRvzaiZzva3j8Yw=="
-  },
-  {
-    "version": "3.154.2",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.2/PCGameLauncherCompanion.exe",
-    "size": 109238155,
-    "sha256": "272a0cab71d6c6d243e2a41a45844713bd3ca6efdc78fad02ef4eb14d8388f1a",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.154.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.154.2/PCGameLauncherCompanion-3.154.2-win-x64.zip",
-      "size": 103499753,
-      "sha256": "1710167f80e875ecda6c965aed5827af9a770880aa17f7cde7bccaebc586df66"
-    },
-    "notes": "Blockfall: Die Level-Auswahl ist im Vollbild-Layout jetzt gut lesbar (Kontrast). · Spielfelder passen sich auf Handys im Querformat besser an (kleinere Mindesthöhe). · Snake: Das Spielfeld passt im Querformat komplett auf den Bildschirm.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockfall: Die Level-Auswahl ist im Vollbild-Layout jetzt gut lesbar (Kontrast).",
-        "Spielfelder passen sich auf Handys im Querformat besser an (kleinere Mindesthöhe).",
-        "Snake: Das Spielfeld passt im Querformat komplett auf den Bildschirm."
-      ],
-      "behoben": []
-    },
-    "signature": "xKMhdTvGyRLlFK9SWZolalqnpAt05IkTXc3VoMTdLWgx9QZ8fZ/WBhrmSLyFwAiJzsJRcJhbmOLjkB3BB5albw=="
   }
 ]
