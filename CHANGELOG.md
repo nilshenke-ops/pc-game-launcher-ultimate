@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.191.0 – 2026-12-20
+
+### Verbessert
+
+- JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen.
+- KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten).
+
 ## 3.190.0 – 2026-12-20
 
 ### Behoben

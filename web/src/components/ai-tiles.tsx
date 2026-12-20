@@ -73,6 +73,7 @@ export function AiTiles({ online, ai }: { online: boolean; ai?: AiOverview | nul
   const deviceEleven = elevenDeviceReady();
   const pcEleven = elevenReady();
   const ttsParts: Part[] = [
+    { name: t("JARVIS-Stimme (VoiceStudio)"), state: r.studio ? "works" : "none", note: r.studio ? t("läuft am PC") : t("VoiceStudio am PC starten") },
     { name: t("Browser-Stimme"), state: typeof window !== "undefined" && "speechSynthesis" in window ? "works" : "none" },
     { name: t("Lokal (Piper)"), state: piperHave().length ? "works" : "none", note: piperHave().length ? undefined : t("Stimme noch nicht geladen") },
     { name: "ElevenLabs", state: pcEleven || deviceEleven ? "works" : elevenPcKeySet() ? "begun" : "none", note: pcEleven ? t("am PC eingeschaltet") : deviceEleven ? t("Schlüssel dieses Geräts") : elevenPcKeySet() ? t("am PC noch nicht eingeschaltet") : t("ElevenLabs-Schlüssel nötig") },
