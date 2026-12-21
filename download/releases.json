@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.203.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion.exe",
+    "size": 109630246,
+    "sha256": "230984d8a497cde432194a88e6d13ed9c1d4d26b9a8dc656310cfbfa66be9c10",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.203.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion-3.203.0-win-x64.zip",
+      "size": 103891300,
+      "sha256": "a7018ddbcc81e5c2ad9e1cf01b71403879029b1fde4e82cb79ecd97ae563d8b5"
+    },
+    "notes": "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit.",
+    "changes": {
+      "neu": [
+        "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "Gi02+VcTLMwaEMOHmfjuZi0ZhdyBcIt74/dUudD/QjsJxeUlh2IZmuUqWpC2oq4pOt+iMROULYs3eKexkO9FWA=="
+  },
+  {
     "version": "3.202.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1208,29 +1232,5 @@
       "behoben": []
     },
     "signature": "xCw0UvlgKql+3JvqvXQW5VS8a43mK8XxJnIpEbclm2346Z3el2Bz4VQ4PjxRM6O29mQ9kjAtVlgnDnV+E7zhXw=="
-  },
-  {
-    "version": "3.159.1",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion.exe",
-    "size": 109567316,
-    "sha256": "7d1e50ecd4aed908f2eebf60982f272746d1564c3704dc60946343729c0ab95f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.159.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.1/PCGameLauncherCompanion-3.159.1-win-x64.zip",
-      "size": 103828828,
-      "sha256": "7dbc4d97e6084944d500b1fc14fda59c908ba2089a3c1235d777a4e316a6dc99"
-    },
-    "notes": "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel: Startmenü und Ergebnis-Menü im Stil des Originals (großer Klassisch-Knopf, Bestwert mit Krone, Ergebnis-Karte), in einem eigenen Blauton. Alle Tasten und Hinweistexte auf dem Spielfeld sind weg."
-      ],
-      "behoben": []
-    },
-    "signature": "pFMSOUlCWT9PY35tKKi/6zJ70BNbtgvKwtop7t0eO+iT3UTbhYSDfVISMt+W+zJa+xYF5lrGUAThAVCa7eInPQ=="
   }
 ]

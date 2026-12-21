@@ -1,25 +1,24 @@
 {
-  "version": "3.202.0",
+  "version": "3.203.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion.exe",
-  "size": 109629747,
-  "sha256": "60f4b389c62c247690af9a7873a03c89ce373bf99b591f84c17b697b330e71c5",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion.exe",
+  "size": 109630246,
+  "sha256": "230984d8a497cde432194a88e6d13ed9c1d4d26b9a8dc656310cfbfa66be9c10",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.202.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion-3.202.0-win-x64.zip",
-    "size": 103890650,
-    "sha256": "913f63312bfbe76434867c9cfdb7396e7cfe6ada41b584a667ec96c8ee111320"
+    "fileName": "PCGameLauncherCompanion-3.203.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion-3.203.0-win-x64.zip",
+    "size": 103891300,
+    "sha256": "a7018ddbcc81e5c2ad9e1cf01b71403879029b1fde4e82cb79ecd97ae563d8b5"
   },
-  "notes": "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten. · Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.",
+  "notes": "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit.",
   "changes": {
     "neu": [
-      "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.",
-      "Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden."
+      "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "PH9U8fEpG46yW10fLD9Co8ym6S27AQBMQ3uXNDG/ugj/XZC7sJ4Yf4CyG5pRhLMuIZA6w1kQPNakWoS2Xn0gVQ=="
+  "signature": "Gi02+VcTLMwaEMOHmfjuZi0ZhdyBcIt74/dUudD/QjsJxeUlh2IZmuUqWpC2oq4pOt+iMROULYs3eKexkO9FWA=="
 }
