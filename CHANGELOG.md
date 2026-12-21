@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.198.0 – 2026-12-21
+
+### Neu
+- Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner.
+- Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie.
+
 ## 3.197.0 – 2026-12-21
 
 ### Verbessert

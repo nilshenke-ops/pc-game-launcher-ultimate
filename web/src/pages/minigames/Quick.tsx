@@ -74,6 +74,7 @@ export function LightsOut() {
       <div className="lo-board" style={{ "--n": n } as React.CSSProperties} role="group" aria-label={t("Lichter")}>
         {g.map((on, i) => <button key={i} type="button" className={`lo-cell ${on ? "on" : ""} ${hint === i ? "hint" : ""}`} onClick={() => press(i)} aria-label={`${t("Lampe")} ${i + 1} ${on ? t("an") : t("aus")}`} />)}
       </div>
+      <ScoreDuel game="lightsout" path="/lichter-aus" score={moves} over={won && moves > 0} lower />
       {won ? <Result kind="win" title={t("Alle Lichter aus!")} text={t("{n} Züge", { n: moves })} action={<Button variant="primary" icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neues Rätsel")}</Button>} />
         : <div className="mg-online-row"><Button icon={<Undo2 size={16} />} disabled={!hist.length} onClick={undo}>{t("Zurück")}</Button><Button icon={<Lightbulb size={16} />} onClick={tip}>{t("Tipp")}</Button><Button icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neu mischen")}</Button></div>}
       <p className="tiny muted">{t("Ein Tipp auf eine Lampe schaltet sie und ihre vier Nachbarn um. Mach alle aus – mit möglichst wenigen Zügen. Der Tipp zeigt ein Feld einer kürzesten Lösung.")}</p>
@@ -116,6 +117,7 @@ export function SlidePuzzle() {
           <button key={v} type="button" className={`sp-tile ${v === i + 1 ? "ok" : ""}`} style={{ width: size, height: size, left: `calc(${i % n} * 100% / ${n})`, top: `calc(${Math.floor(i / n)} * 100% / ${n})`, "--h": `${(v * 47) % 360}` } as React.CSSProperties} onClick={() => move(i)}>{v}</button>
         ) : null)}
       </div>
+      <ScoreDuel game="slide" path="/schiebepuzzle" score={moves} over={done} lower />
       {done ? <Result kind="win" title={t("Gelöst in {n} Zügen!", { n: moves })} action={<Button variant="primary" icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neues Puzzle")}</Button>} />
         : <div className="mg-online-row"><Button icon={<RotateCcw size={16} />} onClick={() => fresh()}>{t("Neu mischen")}</Button></div>}
       <p className="tiny muted">{t("Schiebe die Zahlen in die richtige Reihenfolge, die Lücke unten rechts. Du kannst auch mehrere Steine in einer Reihe auf einmal schieben. Pfeiltasten gehen auch.")}</p>
@@ -187,6 +189,7 @@ export function Reaction() {
   const avg = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
   return (
     <div className="stack qk">
+      <ScoreDuel game="reaction" path="/reaktion" score={avg} over={st === "result"} lower />
       <div className="mg-side row"><Stat label={t("Versuch")} value={`${Math.min(5, times.length + (st === "result" ? 0 : 1))}/5`} accent /><Stat label={t("Schnitt")} value={avg ? `${avg} ms` : "–"} /><Stat label={t("Bestwert")} value={best ? `${best} ms` : "–"} /></div>
       <button type="button" className={`rx-pad ${st}`} onPointerDown={(e) => { e.preventDefault(); click(); }} onClick={(e) => { if (e.detail === 0) click(); }}>
         {st === "idle" && <><Zap size={34} /><b>{times.length ? `${last} ms` : t("Tippen zum Starten")}</b><span>{times.length ? t("Tippen für den nächsten Versuch") : t("Sobald der Bildschirm grün wird: so schnell wie möglich tippen!")}</span></>}

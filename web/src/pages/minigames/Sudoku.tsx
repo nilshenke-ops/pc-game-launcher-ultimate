@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eraser, Lightbulb, PencilLine, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import { sdConflicts, sdGenerate, sdPeers, type Grid, type Lvl } from "../../lib/minigames2";
 import { Result, Seg, Stat, useStored } from "./shared";
@@ -108,6 +109,7 @@ export default function Sudoku() {
           </div>
         </div>
       </div>
+      <ScoreDuel game="sudoku" path="/sudoku" score={g.done ? Math.round(g.ms / 1000) : 0} over={!!g.done} lower />
       {g.done && <Result kind="win" title={t("Gelöst in {t}!").replace("{t}", fmt(g.ms))} text={g.hints ? t("Mit Tipps zählt es nicht als Bestzeit.") : best[g.level] === g.ms ? t("Neue Bestzeit!") : undefined}
         action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => fresh(g.level)}>{t("Neues Rätsel")}</Button>} />}
       <p className="tiny muted center">{t("Feld antippen, dann Zahl wählen. Tastatur: Ziffern, Pfeiltasten, Entf, N für Notizen. Das Spiel wird gemerkt.")}</p>

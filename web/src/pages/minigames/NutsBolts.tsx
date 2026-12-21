@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Lightbulb, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import { NB_CAP, NB_DIFFS, nbBoltDone, nbCanMove, nbDone, nbGenerate, nbHint, nbMove, nbStuck, type NbBolts, type NbDiff } from "../../lib/nutsbolts";
 import { DiffIntro } from "./DiffIntro";
@@ -88,6 +89,7 @@ export default function NutsBolts() {
         <Button icon={<Plus size={16} />} onClick={addBolt} disabled={extra >= 2 || done} aria-label={t("Schraube hinzufügen")} title={t("Schraube hinzufügen")}>{2 - extra}</Button>
         <Button icon={<Lightbulb size={16} />} onClick={showHint} disabled={done}>{t("Hinweis")}</Button>
       </div>
+      <ScoreDuel game="nutsbolts" path="/schrauben" score={moves} over={done} lower />
       {stuck && <Result kind="lose" title={t("Festgefahren")} text={t("Kein Zug mehr möglich – mach Züge rückgängig oder starte neu.")} silent />}
       {done && <Result kind="win" title={t("Geschafft!")} text={t("Level {n} in {m} Zügen.", { n: level, m: moves })} action={<Button variant="primary" onClick={() => load(level + 1)}>{t("Nächstes Level")}</Button>} />}
       {(bestLevel[diff] ?? 0) > 0 && <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Bestes Level: {n}", { n: bestLevel[diff] })}</p>}

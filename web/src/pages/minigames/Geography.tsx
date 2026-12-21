@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Building2, Check, Crosshair, Eraser, Flag, Map as MapIcon, Minus, PencilLine, Plus, RotateCcw, Scaling, Shapes, Star, Trophy, Undo2, Users, X } from "lucide-react";
 import { getLanguage, locale, t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import {
   GEO_REGIONS, REGION_BOX, countryName, drawScore, fitUnit, fmtBig, geoOptions, geoPoints, geoPool, higherLowerPair, kmBetween, loadGeo, nextCountry, outlineShape, ringPath, shapePath, worldPath,
@@ -124,6 +125,7 @@ function Finish({ env, score, right, total, again }: { env: Env; score: number; 
     <div className="geo-done">
       <div className="fq-score"><small>{t("Punkte")}</small><b>{score}</b>{right !== undefined && total !== undefined && <span>{t("{r} von {n} richtig", { r: right, n: total })}</span>}</div>
       {fresh && <Result kind="win" title={t("Neuer Bestwert!")} />}
+      <ScoreDuel game="geo" path="/geografie" score={score} over />
       <div className="mg-online-row"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={again}>{t("Nochmal")}</Button><Button variant="ghost" onClick={env.menu}>{t("Alle Modi")}</Button></div>
     </div>
   );
