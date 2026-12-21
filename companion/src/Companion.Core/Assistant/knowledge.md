@@ -115,6 +115,11 @@ Seite: /move
 Stichworte: verschieben umziehen laufwerk festplatte ssd wechseln platz frei machen steam bibliothek kopieren anderes laufwerk installationsordner
 System → Spiele verschieben → Spiel wählen. Zuerst steht der offizielle Weg des Launchers (Steam: Eigenschaften → Installierte Dateien → „Installationsordner verschieben“; Xbox-App: Verwalten → Dateien → Verschieben; Epic: neu installieren oder Ordner kopieren und „Überprüfen“). Für Steam-Spiele gibt es zusätzlich den Assistenten: Ziel = Steam-Bibliothek auf einem anderen Laufwerk (in Steam: Einstellungen → Speicher → „Laufwerk hinzufügen“), Prüfungen (vollständig installiert, Spiel läuft nicht, genug Platz + 1 GB Reserve, keine Verknüpfungen) → „Umzug vorbereiten“ → „Kopieren starten“ (jede Datei mit SHA-256 geprüft, anhalten/fortsetzen möglich) → Steam ganz schließen → „Umstellen“ → Spiel in Steam starten → „Funktioniert – Original löschen“. Bis dahin „Rückgängig“/„Abbrechen“ (Original bleibt immer). Ändert sich das Spiel nach dem Kopieren (Update), muss erst „Fortsetzen“ abgleichen. Ohne PC lässt sich ein Umzug nur vorbereiten.
 
+## Kahoot beitreten
+Seite: /kahoot
+Stichworte: kahoot quiz pin spiel pin beitreten join schule klasse
+Spielbegleiter → Kahoot beitreten. Spiel-PIN eingeben und „Beitreten“ antippen: die offizielle Seite kahoot.it öffnet sich mit der PIN, dort nur noch den Namen eingeben. Es gibt keine Bots und keine Lösungen – gespielt wird ganz normal auf kahoot.it.
+
 ## Spiele-Journal (Wo war ich?, Zielpfade, Sammlung, Story)
 Seite: /journal
 Stichworte: wo war ich noch mal erinnerung notizen tagebuch fortschritt zielpfad ziele etappen meilensteine belohnung vorlage archiv quest sammlung fund funde gegenstand geheimnis ort tags favoriten story kapitel figuren offene fragen spoiler spoilerfrei zusammenfassung
