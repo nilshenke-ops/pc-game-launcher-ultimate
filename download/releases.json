@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.194.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion.exe",
+    "size": 109594759,
+    "sha256": "65d023f36aac7380a97fdda48e2c249d7c99b3cf4025dc37073b77f40f16bb43",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.194.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion-3.194.0-win-x64.zip",
+      "size": 103856050,
+      "sha256": "9b8507b4b4accfae542e2606e95a1645db847a79f9d2be346a644592c2d39ee6"
+    },
+    "notes": "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN.",
+    "changes": {
+      "neu": [
+        "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "aBpUv9sw6QC4IaGDpnHRH3Sp4R+5UOh1rE8ji2IvMBB1z4N6WK91UIz5WYNIcg7UNT1IB4PCw46iCK0Dw8sCVg=="
+  },
+  {
     "version": "3.193.0",
     "date": "2026-12-20",
     "channel": "stable",
@@ -1200,29 +1224,5 @@
       ]
     },
     "signature": "FhayaMPSABJG37P4xxlRLpdCCTCAmeOKLLgiXK9ZtTSlGJGxHqys+A+paDacWoj8oovaCLqWA/o8ETay0FpoCg=="
-  },
-  {
-    "version": "3.156.0",
-    "date": "2026-12-17",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion.exe",
-    "size": 109535487,
-    "sha256": "19f5294e0c122524413b77a413e109dc4b526683fa91c6c6493d80fc2c638fca",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.156.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.0/PCGameLauncherCompanion-3.156.0-win-x64.zip",
-      "size": 103796698,
-      "sha256": "38a917231320744d38b584ce1452501eb1064d770ff5e557dbf0b3a5cecb408f"
-    },
-    "notes": "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minispiele: Die Cover aller 44 Spiele sind jetzt echte 3D-Renderings aus Blender (Schachfiguren, Würfel, Karten, Schlange, Ninjas, Ball …) statt einfacher Zeichnungen."
-      ],
-      "behoben": []
-    },
-    "signature": "N82uW078P09P71b7U/Y693TCZEEqiqWUhlcs8KTITQNaf1LDrTALnMK5YekeHlvPHUpAqPnqSAPVfB4xB324qA=="
   }
 ]

@@ -1,24 +1,24 @@
 {
-  "version": "3.193.0",
-  "date": "2026-12-20",
+  "version": "3.194.0",
+  "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion.exe",
-  "size": 109591896,
-  "sha256": "6550cf5875e547e789ddd9423c3f882cffa92e28ebe05b8553a5ff9865d58fef",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion.exe",
+  "size": 109594759,
+  "sha256": "65d023f36aac7380a97fdda48e2c249d7c99b3cf4025dc37073b77f40f16bb43",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.193.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion-3.193.0-win-x64.zip",
-    "size": 103853130,
-    "sha256": "c471e34f99aaa81f5ca5fd457be89058a6b1b2e192d1d67f0c546c882a3103be"
+    "fileName": "PCGameLauncherCompanion-3.194.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion-3.194.0-win-x64.zip",
+    "size": 103856050,
+    "sha256": "9b8507b4b4accfae542e2606e95a1645db847a79f9d2be346a644592c2d39ee6"
   },
-  "notes": "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.",
+  "notes": "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet."
+    "neu": [
+      "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "asUF9Co2WLt9RzwHaclJnAQxIHavPt3JLYVWcARv6pAmvo5OYm7lqHEQnQMX05LKfp59sIqiXqUPDGQz2Pv6Zw=="
+  "signature": "aBpUv9sw6QC4IaGDpnHRH3Sp4R+5UOh1rE8ji2IvMBB1z4N6WK91UIz5WYNIcg7UNT1IB4PCw46iCK0Dw8sCVg=="
 }
