@@ -1,7 +1,8 @@
-// Kahoot bots: join a live game with several players at once. The browser reserves one session per bot through our
-// worker (cloud-account-worker/src/kahoot.js – the browser cannot read Kahoot's session header cross-origin), solves
-// the challenge Kahoot sends for the connection key and then speaks the CometD/Bayeux handshake with kahoot.it
-// directly over WebSocket. The bots only join and stay in the game; they do not answer questions.
+// Kahoot bots: join a live game with several players at once. The browser reserves one session per bot and opens
+// its WebSocket through our worker (cloud-account-worker/src/kahoot.js – the browser cannot read Kahoot's session
+// header cross-origin, and the relay sends Kahoot's own Origin on the upgrade), solves the challenge Kahoot sends
+// for the connection key and then speaks the CometD/Bayeux handshake over that relay. The bots only join and stay
+// in the game; they do not answer questions.
 import { cloudApi } from "./cloud-account";
 
 export const MAX_BOTS = 50;
@@ -22,6 +23,17 @@ export function parseBotCount(raw: string): number | null {
   if (!/^\d{1,3}$/.test(s)) return null;
   const n = Number(s);
   return n >= 1 && n <= MAX_BOTS ? n : null;
+}
+
+/** First name that appears twice (ignoring case), or null when all names are unique. */
+export function duplicateBotName(names: string[]): string | null {
+  const seen = new Set<string>();
+  for (const n of names) {
+    const key = n.trim().toLowerCase();
+    if (seen.has(key)) return n;
+    seen.add(key);
+  }
+  return null;
 }
 
 /** Numbered bot names: "Bot 1", "Bot 2", … The base is shortened so every name fits into 15 characters. */
@@ -91,7 +103,7 @@ export function combineSessionToken(headerB64: string, challenge: string): strin
 }
 
 export interface KahootSession { token: string; challenge: string; namerator: boolean }
-export type SessionErrorCode = "service" | "not-found" | "invalid-pin";
+export type SessionErrorCode = "service" | "not-found" | "invalid-pin" | "rate-limited";
 export type BotErrorCode = SessionErrorCode | "timeout" | "websocket" | "duplicate-name" | "join-rejected" | "locked" | "two-step" | "unknown";
 
 export class BotError extends Error {
@@ -112,11 +124,25 @@ export async function fetchKahootSession(pin: string, fetchImpl: typeof fetch = 
   try { data = await res.json(); } catch { /* not JSON */ }
   if (res.status === 404 || data.error === "not-found") throw new BotError("not-found");
   if (res.status === 400 || data.error === "invalid-pin") throw new BotError("invalid-pin");
+  if (res.status === 429 || data.error === "rate-limited") throw new BotError("rate-limited");
   if (!res.ok || data.ok !== true || typeof data.token !== "string" || typeof data.challenge !== "string") throw new BotError("service");
   return { token: data.token, challenge: data.challenge, namerator: !!data.namerator };
 }
 
-export type BotState = "waiting" | "connecting" | "joining" | "joined" | "ended" | "kicked" | "left" | "error";
+/** WebSocket address of the worker relay for one bot: <base>/api/kahoot/ws?pin=…&token=… (ws:// for an http base). */
+export function botSocketUrl(base: string | null, pin: string, token: string): string | null {
+  if (!base) return null;
+  let u: URL;
+  try { u = new URL(base); } catch { return null; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  u.protocol = u.protocol === "http:" ? "ws:" : "wss:";
+  u.pathname = `${u.pathname.replace(/\/+$/, "")}/api/kahoot/ws`;
+  u.search = `?pin=${encodeURIComponent(pin)}&token=${encodeURIComponent(token)}`;
+  u.hash = "";
+  return u.toString();
+}
+
+export type BotState = "waiting" | "connecting" | "joining" | "joined" | "ended" | "kicked" | "disconnected" | "left" | "error";
 export interface BotStatus { state: BotState; code?: BotErrorCode; detail?: string }
 
 export interface BotSocket {
@@ -131,6 +157,8 @@ export interface BotSocket {
 
 export interface BotDeps {
   fetchSession: (pin: string) => Promise<KahootSession>;
+  /** Browser: WebSocket address of the worker relay (see botSocketUrl). */
+  socketUrl: (pin: string, token: string) => string;
   createSocket: (url: string) => BotSocket;
   now: () => number;
   setTimeout: (fn: () => void, ms: number) => unknown;
@@ -144,12 +172,17 @@ export interface BotDeps {
 export function browserBotDeps(): BotDeps {
   return {
     fetchSession: (pin) => fetchKahootSession(pin),
+    socketUrl: (pin, token) => {
+      const url = botSocketUrl(cloudApi(), pin, token);
+      if (!url) throw new Error("cloud service not configured");
+      return url;
+    },
     createSocket: (url) => new WebSocket(url) as unknown as BotSocket,
     now: () => Date.now(),
     setTimeout: (fn, ms) => window.setTimeout(fn, ms),
     clearTimeout: (id) => window.clearTimeout(id as number),
     userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "Mozilla/5.0",
-    screen: { width: 1920, height: 1080 },
+    screen: typeof screen !== "undefined" ? { width: screen.width || 1920, height: screen.height || 1080 } : { width: 1920, height: 1080 },
     loginDelayMs: 800,
     joinTimeoutMs: 20_000,
   };
@@ -160,6 +193,7 @@ interface Packet {
   clientId?: string;
   successful?: boolean;
   ext?: { ack?: number; timesync?: { tc?: number; ts?: number; p?: number } };
+  advice?: { reconnect?: string; timeout?: number };
   data?: { type?: string; id?: number; cid?: string; error?: unknown; description?: string; status?: string; content?: string };
 }
 
@@ -205,9 +239,8 @@ export class KahootBot {
     let token: string;
     try { token = combineSessionToken(session.token, session.challenge); } catch { this.fail("unknown"); return; }
     this.namerator = session.namerator;
-    const url = `wss://kahoot.it/cometd/${encodeURIComponent(pin)}/${encodeURIComponent(token)}`;
     let ws: BotSocket;
-    try { ws = this.deps.createSocket(url); } catch { this.fail("websocket"); return; }
+    try { ws = this.deps.createSocket(this.deps.socketUrl(pin, token)); } catch { this.fail("websocket"); return; }
     this.ws = ws;
     this.phase = "opening";
     this.timeoutTimer = this.deps.setTimeout(() => {
@@ -216,12 +249,18 @@ export class KahootBot {
     }, this.deps.joinTimeoutMs);
     ws.onopen = () => { if (this.stopped || this.phase === "done" || this.ws !== ws) return; this.sendHandshake(); };
     ws.onmessage = (ev) => { if (this.stopped || this.phase === "done" || this.ws !== ws) return; this.onMessage(ev.data); };
-    ws.onerror = () => { if (this.stopped || this.phase === "done" || this.ws !== ws) return; if (this.phase !== "joined") this.fail("websocket"); };
+    ws.onerror = () => {
+      if (this.stopped || this.phase === "done" || this.ws !== ws) return;
+      if (this.phase === "joined") this.finish("disconnected");
+      else this.fail("websocket");
+    };
     ws.onclose = () => {
       if (this.ws !== ws) return;
       this.ws = null;
       if (this.stopped || this.phase === "done") return;
-      if (this.phase === "joined") this.finish("ended");
+      // Closed by Kahoot itself (game ended / kicked) the bot already finished in onPacket; any other close after
+      // joining is a lost connection, not a finished game.
+      if (this.phase === "joined") this.finish("disconnected");
       else this.fail("websocket");
     };
   }
@@ -288,6 +327,7 @@ export class KahootBot {
 
   private sendLogin() {
     this.phase = "login";
+    this.emit("joining");
     this.send([{
       channel: "/service/controller",
       data: {
@@ -335,8 +375,12 @@ export class KahootBot {
 
     if (packet.channel === "/meta/connect") {
       if (typeof packet.ext?.ack === "number") this.ack = packet.ext.ack;
+      // A failed connect or an advice to stop/handshake again means this socket is finished.
+      if (packet.successful === false) { this.fail("websocket"); return; }
+      const reconnect = packet.advice?.reconnect;
+      if (reconnect === "none" || reconnect === "handshake") { this.fail("websocket"); return; }
       this.sendConnect();
-      if (this.phase === "connecting" && packet.successful !== false && this.loginTimer === null) {
+      if (this.phase === "connecting" && this.loginTimer === null) {
         this.loginTimer = this.deps.setTimeout(() => {
           this.loginTimer = null;
           if (this.phase === "connecting" && !this.stopped) this.sendLogin();

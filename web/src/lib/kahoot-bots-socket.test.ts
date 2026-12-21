@@ -1,11 +1,12 @@
-// Real WebSocket round trip of the Kahoot bots against a small Kahoot-like test server:
-// HTTP session proxy → challenge solving → CometD handshake → login → duplicate name → disconnect.
+// Real WebSocket round trip of the Kahoot bots against a small test server that mimics the worker:
+// HTTP session proxy → challenge solving → worker WebSocket relay (browser-like Origin) → CometD handshake →
+// login → duplicate name → disconnect.
 import { afterEach, describe, expect, it } from "vitest";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket, WebSocketServer } from "ws";
 import {
-  KahootBot, fetchKahootSession, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
+  KahootBot, botSocketUrl, fetchKahootSession, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
 const MESSAGE = "KWWegtcjd7X3zvwL98druR5Vj58Om8OBSpDYO2px2MEMF6KW7JqhxeuSXyqqxWeYGiiRsSRTWgn67DcJBTGV08XJEBQjGWYeWJyR";
@@ -35,9 +36,9 @@ async function startFakeKahoot(): Promise<FakeServer> {
   const wss = new WebSocketServer({ noServer: true });
   http.on("upgrade", (req, socket, head) => {
     const u = new URL(req.url ?? "/", "http://127.0.0.1");
-    const m = /^\/cometd\/(\d+)\/([^/]+)$/.exec(u.pathname);
-    // Like Kahoot: the WebSocket path must carry the session token decoded from the challenge.
-    if (!m || m[1] !== "123456" || decodeURIComponent(m[2]) !== PLAIN_TOKEN) { socket.destroy(); return; }
+    // Like the worker relay: the browser connects to /api/kahoot/ws with its own Origin and the token from the challenge.
+    if (u.pathname !== "/api/kahoot/ws" || u.searchParams.get("pin") !== "123456" || u.searchParams.get("token") !== PLAIN_TOKEN) { socket.destroy(); return; }
+    if (!/^https:\/\/site\.example$/.test(req.headers.origin ?? "")) { socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws));
   });
   let seq = 0;
@@ -89,7 +90,8 @@ async function startFakeKahoot(): Promise<FakeServer> {
 function deps(port: number): BotDeps {
   return {
     fetchSession: (pin) => fetchKahootSession(pin, fetch, `http://127.0.0.1:${port}`),
-    createSocket: (url) => new WebSocket(`ws://127.0.0.1:${port}${new URL(url).pathname}`) as unknown as BotSocket,
+    socketUrl: (pin, token) => botSocketUrl(`http://127.0.0.1:${port}`, pin, token) as string,
+    createSocket: (url) => new WebSocket(url, { origin: "https://site.example" }) as unknown as BotSocket,
     now: () => Date.now(),
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),

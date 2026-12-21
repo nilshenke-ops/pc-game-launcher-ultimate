@@ -1,10 +1,12 @@
 // Kahoot bots: challenge/token decoding, the join state machine against a fake WebSocket, and the worker's session proxy.
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain JS module of the worker
-import { handleKahoot } from "../../../cloud-account-worker/src/kahoot.js";
+// @ts-expect-error plain JS modules of the worker
+import { handleKahoot, handleKahootSocket } from "../../../cloud-account-worker/src/kahoot.js";
+// @ts-expect-error plain JS entry of the worker
+import worker from "../../../cloud-account-worker/src/index.js";
 import {
-  BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, combineSessionToken, evalArithmetic, fetchKahootSession, numberedBotNames,
-  parseBotCount, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
+  BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, combineSessionToken, duplicateBotName, evalArithmetic,
+  fetchKahootSession, numberedBotNames, parseBotCount, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
 const MESSAGE = "KWWegtcjd7X3zvwL98druR5Vj58Om8OBSpDYO2px2MEMF6KW7JqhxeuSXyqqxWeYGiiRsSRTWgn67DcJBTGV08XJEBQjGWYeWJyR";
@@ -68,6 +70,12 @@ describe("Bot-Namen", () => {
     expect(parseBotCount("1,5")).toBeNull();
     expect(parseBotCount("abc")).toBeNull();
   });
+
+  it("findet doppelte Namen unabhängig von Groß- und Kleinschreibung", () => {
+    expect(duplicateBotName(["Bot 1", "Bot 2", "Bot 3"])).toBeNull();
+    expect(duplicateBotName(["Max", "Lisa", "max"])).toBe("max");
+    expect(duplicateBotName(["a", "a"])).toBe("a");
+  });
 });
 
 class FakeSocket implements BotSocket {
@@ -92,6 +100,7 @@ function harness(over: Partial<BotDeps> = {}) {
   const sockets: FakeSocket[] = [];
   const deps: BotDeps = {
     fetchSession: async () => ({ token: Buffer.from("0123456789abcdef0123456789abcdef").toString("base64"), challenge: CHALLENGE, namerator: false }),
+    socketUrl: (pin, token) => `wss://worker.example/api/kahoot/ws?pin=${pin}&token=${encodeURIComponent(token)}`,
     createSocket: (url) => { const s = new FakeSocket(url); sockets.push(s); return s; },
     now: () => clock,
     setTimeout: (fn, ms) => { const id = nextId++; timers.push({ id, fn, at: clock + ms }); return id; },
@@ -128,7 +137,7 @@ describe("KahootBot: Beitritt über CometD", () => {
     await flush();
     expect(sockets).toHaveLength(1);
     const ws = sockets[0];
-    expect(ws.url).toBe(`wss://kahoot.it/cometd/123456/${encodeURIComponent(combineSessionToken(Buffer.from("0123456789abcdef0123456789abcdef").toString("base64"), CHALLENGE))}`);
+    expect(ws.url).toBe(`wss://worker.example/api/kahoot/ws?pin=123456&token=${encodeURIComponent(combineSessionToken(Buffer.from("0123456789abcdef0123456789abcdef").toString("base64"), CHALLENGE))}`);
 
     ws.open();
     expect(ws.last()).toMatchObject({ channel: "/meta/handshake", version: "1.0", minimumVersion: "1.0" });
@@ -143,6 +152,8 @@ describe("KahootBot: Beitritt über CometD", () => {
     expect(ws.sent.some((m) => m.channel === "/service/controller")).toBe(false);
 
     advance(800);
+    expect(bot.status.state).toBe("joining");
+    expect(states[states.length - 1].state).toBe("joining");
     const login = ws.sent.find((m) => m.channel === "/service/controller")!;
     expect(login).toMatchObject({ clientId: "cid-1", data: { gameid: "123456", host: "kahoot.it", name: "Bot 1", type: "login" }, ext: {} });
     expect(JSON.parse(String((login.data as { content: string }).content))).toEqual({ device: { userAgent: "TestBrowser/1.0", screen: { width: 1920, height: 1080 } } });
@@ -216,7 +227,56 @@ describe("KahootBot: Beitritt über CometD", () => {
     expect(bot4.status.state).toBe("joined");
     h4.sockets[0].readyState = 3;
     h4.sockets[0].onclose?.();
-    expect(bot4.status.state).toBe("ended");
+    expect(bot4.status.state).toBe("disconnected");
+
+    // Kahoot's own end message (id 10 without kick code) stays "ended"; a socket error after joining is a lost connection.
+    const h5 = harness();
+    const bot5 = new KahootBot("Bot", h5.deps, () => undefined);
+    void bot5.start("123456");
+    await flush();
+    await connect(h5.sockets[0]);
+    h5.advance(800);
+    h5.sockets[0].receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "1" } });
+    h5.sockets[0].receive({ channel: "/service/player", data: { id: 10, content: JSON.stringify({ kickCode: false }) } });
+    expect(bot5.status.state).toBe("ended");
+
+    const h6 = harness();
+    const bot6 = new KahootBot("Bot", h6.deps, () => undefined);
+    void bot6.start("123456");
+    await flush();
+    await connect(h6.sockets[0]);
+    h6.advance(800);
+    h6.sockets[0].receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "1" } });
+    h6.sockets[0].onerror?.();
+    expect(bot6.status.state).toBe("disconnected");
+    expect(h6.sockets[0].closed).toBe(true);
+  });
+
+  it("bricht bei abgelehntem /meta/connect oder advice none/handshake sofort ab", async () => {
+    const h = harness();
+    const bot = new KahootBot("Bot", h.deps, () => undefined);
+    void bot.start("123456");
+    await flush();
+    const ws = h.sockets[0];
+    ws.open();
+    ws.receive({ channel: "/meta/handshake", successful: true, clientId: "cid-1" });
+    ws.receive({ channel: "/meta/connect", successful: false });
+    expect(bot.status).toMatchObject({ state: "error", code: "websocket" });
+    expect(ws.closed).toBe(true);
+    expect(h.timers).toHaveLength(0);
+
+    for (const advice of ["none", "handshake"]) {
+      const h2 = harness();
+      const bot2 = new KahootBot("Bot", h2.deps, () => undefined);
+      void bot2.start("123456");
+      await flush();
+      const ws2 = h2.sockets[0];
+      ws2.open();
+      ws2.receive({ channel: "/meta/handshake", successful: true, clientId: "cid-1" });
+      ws2.receive({ channel: "/meta/connect", successful: true, advice: { reconnect: advice } });
+      expect(bot2.status).toMatchObject({ state: "error", code: "websocket" });
+      expect(ws2.closed).toBe(true);
+    }
   });
 
   it("übersetzt Reserve-Fehler und trennt sauber, auch während noch reserviert wird", async () => {
@@ -262,6 +322,16 @@ describe("KahootBot: Beitritt über CometD", () => {
     await expect(fetchKahootSession("123456", broken, "https://cloud.example")).rejects.toMatchObject({ code: "service" });
     const offline = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
     await expect(fetchKahootSession("123456", offline, "https://cloud.example")).rejects.toMatchObject({ code: "service" });
+    const limited = (async () => new Response(JSON.stringify({ ok: false, error: "rate-limited" }), { status: 429 })) as unknown as typeof fetch;
+    await expect(fetchKahootSession("123456", limited, "https://cloud.example")).rejects.toMatchObject({ code: "rate-limited" });
+  });
+
+  it("baut die Relay-Adresse für den Worker (wss aus https, Pfadpräfix bleibt)", () => {
+    expect(botSocketUrl("https://cloud.example", "123456", "a b")).toBe("wss://cloud.example/api/kahoot/ws?pin=123456&token=a%20b");
+    expect(botSocketUrl("http://127.0.0.1:8787", "123456", "tok")).toBe("ws://127.0.0.1:8787/api/kahoot/ws?pin=123456&token=tok");
+    expect(botSocketUrl("https://cloud.example/prefix/", "123456", "tok")).toBe("wss://cloud.example/prefix/api/kahoot/ws?pin=123456&token=tok");
+    expect(botSocketUrl(null, "123456", "tok")).toBeNull();
+    expect(botSocketUrl("ftp://cloud.example", "123456", "tok")).toBeNull();
   });
 });
 
@@ -302,5 +372,137 @@ describe("Worker: /api/kahoot/session", () => {
     expect(ok.headers.get("access-control-allow-origin")).toBe("https://site.example");
     const no = await handleKahoot(get("?pin=123456", "https://evil.example"), { ALLOWED_ORIGINS: "https://site.example" }, url("?pin=123456"), f);
     expect(no.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("begrenzt die Session-Anfragen pro IP (429 mit Retry-After)", async () => {
+    const ok = (async () => new Response(JSON.stringify({ challenge: CHALLENGE }), { headers: { "x-kahoot-session-token": "dG9rZW4=" } })) as unknown as typeof fetch;
+    const env = { ALLOWED_ORIGINS: "*" };
+    const req = (ip: string) => new Request(url("?pin=123456"), { headers: { "cf-connecting-ip": ip } });
+    for (let i = 0; i < 200; i++) {
+      expect((await handleKahoot(req("203.0.113.5"), env, url("?pin=123456"), ok)).status).toBe(200);
+    }
+    let called = 0;
+    const spy = (async () => { called++; return new Response("{}"); }) as unknown as typeof fetch;
+    const blocked = await handleKahoot(req("203.0.113.5"), env, url("?pin=123456"), spy);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).toBe("60");
+    expect(blocked.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await blocked.json()).toMatchObject({ ok: false, error: "rate-limited" });
+    expect(called).toBe(0);
+    expect((await handleKahoot(req("203.0.113.6"), env, url("?pin=123456"), ok)).status).toBe(200);
+
+    // Session and relay share the same budget per IP, so a limited IP cannot open sockets either.
+    const TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113c";
+    const wsUrl = new URL(`https://worker.example/api/kahoot/ws?pin=123456&token=${TOKEN}`);
+    const wsReq = new Request(wsUrl, { headers: { Upgrade: "websocket", "cf-connecting-ip": "203.0.113.5" } });
+    const wsBlocked = await handleKahootSocket(wsReq, env, wsUrl, spy);
+    expect(wsBlocked.status).toBe(429);
+    expect(await wsBlocked.json()).toMatchObject({ ok: false, error: "rate-limited" });
+    expect(called).toBe(0);
+  });
+
+  it("zählt mit D1 atomar in kahoot_hits, wenn die Datenbank gebunden ist", async () => {
+    const prepared: { sql: string; args: unknown[] }[] = [];
+    const changes = [0, 1];
+    let next = 0;
+    const db = {
+      prepare(sql: string) {
+        const st = { sql, args: [] as unknown[], bind(...args: unknown[]) { st.args = args; return st; } };
+        prepared.push(st);
+        return st;
+      },
+      async batch(stmts: { sql: string }[]) {
+        return stmts.map((s) => ({ meta: { changes: s.sql.startsWith("INSERT") ? (changes[next++] ?? 0) : 0 } }));
+      },
+    };
+    const env = { ALLOWED_ORIGINS: "*", DB: db };
+    const f = (async () => new Response(JSON.stringify({ challenge: CHALLENGE }), { headers: { "x-kahoot-session-token": "dG9rZW4=" } })) as unknown as typeof fetch;
+    const req = () => new Request(url("?pin=123456"), { headers: { "cf-connecting-ip": "203.0.113.9" } });
+    expect((await handleKahoot(req(), env, url("?pin=123456"), f)).status).toBe(429);
+    expect((await handleKahoot(req(), env, url("?pin=123456"), f)).status).toBe(200);
+    const inserts = prepared.filter((p) => p.sql.startsWith("INSERT INTO kahoot_hits"));
+    expect(inserts).toHaveLength(2);
+    expect(inserts[0].args[0]).toBe("203.0.113.9");
+    expect(inserts[0].args[3]).toBe(200);
+    expect(prepared.some((p) => p.sql.startsWith("CREATE TABLE IF NOT EXISTS kahoot_hits"))).toBe(true);
+  });
+
+  it("leitet /api/kahoot/ws im Worker an den Relay-Handler weiter", async () => {
+    const u = new URL("https://worker.example/api/kahoot/ws?pin=123456&token=85aa1bd52520b9f3c3d7fdc41f55113c");
+    const res = await worker.fetch(new Request(u), {});
+    expect(res.status).toBe(426);
+    expect(await res.json()).toMatchObject({ ok: false, error: "upgrade-required" });
+  });
+});
+
+describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
+  const TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113c";
+  const url = (q: string) => new URL(`https://worker.example/api/kahoot/ws${q}`);
+  const req = (q: string, opts: { method?: string; ip?: string; upgrade?: string | null; origin?: string } = {}) => {
+    const headers: Record<string, string> = {};
+    if (opts.upgrade !== null) headers.Upgrade = opts.upgrade ?? "websocket";
+    if (opts.ip) headers["cf-connecting-ip"] = opts.ip;
+    if (opts.origin) headers.Origin = opts.origin;
+    return new Request(url(q), { headers, method: opts.method ?? "GET" });
+  };
+
+  it("reicht den Upgrade mit Kahoots Origin an kahoot.it weiter und gibt die 101-Antwort zurück", async () => {
+    const calls: { url: string; headers: Headers }[] = [];
+    const upstream = { status: 101, webSocket: { marker: "upstream" } };
+    const f = (async (u: string, init?: RequestInit) => {
+      calls.push({ url: u, headers: new Headers(init?.headers) });
+      return upstream;
+    }) as unknown as typeof fetch;
+    const q = `?pin=123456&token=${TOKEN}`;
+    const res = await handleKahootSocket(req(q, { origin: "https://site.example", ip: "198.51.100.1" }), { ALLOWED_ORIGINS: "*" }, url(q), f);
+    expect(res).toBe(upstream);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`https://kahoot.it/cometd/123456/${TOKEN}`);
+    expect(calls[0].headers.get("upgrade")).toBe("websocket");
+    expect(calls[0].headers.get("origin")).toBe("https://kahoot.it");
+    expect(calls[0].headers.get("origin")).not.toBe("https://site.example");
+    expect(calls[0].headers.get("user-agent")).toContain("Mozilla/5.0");
+  });
+
+  it("weist Anfragen ohne Upgrade, mit falscher PIN oder falschem Token ab", async () => {
+    let called = 0;
+    const f = (async () => { called++; return { status: 101, webSocket: {} }; }) as unknown as typeof fetch;
+    const env = { ALLOWED_ORIGINS: "*" };
+    const q = `?pin=123456&token=${TOKEN}`;
+    expect((await handleKahootSocket(req(q, { upgrade: null, ip: "198.51.100.2" }), env, url(q), f)).status).toBe(426);
+    expect((await handleKahootSocket(req(q, { method: "POST", ip: "198.51.100.2" }), env, url(q), f)).status).toBe(405);
+    expect((await handleKahootSocket(req(`?pin=abc&token=${TOKEN}`, { ip: "198.51.100.2" }), env, url(`?pin=abc&token=${TOKEN}`), f)).status).toBe(400);
+    const bad = `?pin=123456&token=${encodeURIComponent("abc/defgh")}`;
+    expect((await handleKahootSocket(req(bad, { ip: "198.51.100.2" }), env, url(bad), f)).status).toBe(400);
+    const missing = "?pin=123456";
+    expect((await handleKahootSocket(req(missing, { ip: "198.51.100.2" }), env, url(missing), f)).status).toBe(400);
+    expect(called).toBe(0);
+  });
+
+  it("meldet abgelehnte oder unerreichbare Upstreams als 502 und begrenzt pro IP", async () => {
+    const env = { ALLOWED_ORIGINS: "*" };
+    const q = `?pin=123456&token=${TOKEN}`;
+    const rejected = (async () => new Response("no", { status: 403 })) as unknown as typeof fetch;
+    const r1 = await handleKahootSocket(req(q, { ip: "198.51.100.3" }), env, url(q), rejected);
+    expect(r1.status).toBe(502);
+    expect(await r1.json()).toMatchObject({ ok: false, error: "upstream-rejected" });
+    const broken = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+    const r2 = await handleKahootSocket(req(q, { ip: "198.51.100.3" }), env, url(q), broken);
+    expect(r2.status).toBe(502);
+    expect(await r2.json()).toMatchObject({ ok: false, error: "upstream-unreachable" });
+
+    const upstream = { status: 101, webSocket: {} };
+    const ok = (async () => upstream) as unknown as typeof fetch;
+    for (let i = 0; i < 200; i++) {
+      expect(await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), ok)).toBe(upstream);
+    }
+    let called = 0;
+    const spy = (async () => { called++; return upstream; }) as unknown as typeof fetch;
+    const blocked = await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), spy);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).toBe("60");
+    expect(await blocked.json()).toMatchObject({ ok: false, error: "rate-limited" });
+    expect(called).toBe(0);
+    expect(await handleKahootSocket(req(q, { ip: "198.51.100.78" }), env, url(q), ok)).toBe(upstream);
   });
 });

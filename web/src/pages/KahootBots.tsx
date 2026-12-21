@@ -4,7 +4,7 @@ import { Bot, Gamepad, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
 import {
-  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, numberedBotNames, parseBotCount, validPin, type BotStatus,
+  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin, type BotStatus,
 } from "../lib/kahoot-bots";
 import "./kahoot-join.css";
 
@@ -21,6 +21,7 @@ function describeError(s: BotStatus): string {
     case "locked": return t("Das Spiel ist gesperrt – der Spielleiter muss es wieder öffnen.");
     case "timeout": return t("Der Beitritt dauert zu lange – bitte erneut versuchen.");
     case "websocket": return t("Verbindung zu Kahoot fehlgeschlagen.");
+    case "rate-limited": return t("Zu viele Anfragen in kurzer Zeit. Bitte ein paar Sekunden warten.");
     case "join-rejected": return s.detail ? t("Kahoot hat den Beitritt abgelehnt: {m}", { m: s.detail }) : t("Kahoot hat den Beitritt abgelehnt.");
     default: return t("Unbekannter Fehler beim Beitritt.");
   }
@@ -35,6 +36,7 @@ function stateLabel(s: BotStatus): string {
     case "joined": return t("Beigetreten");
     case "ended": return t("Spiel beendet");
     case "kicked": return t("Vom Spielleiter entfernt");
+    case "disconnected": return t("Verbindung getrennt.");
     default: return t("Getrennt");
   }
 }
@@ -87,6 +89,7 @@ export default function KahootBots() {
     if (mode === "numbered" && count === null) { setProblem(t("Bitte eine Anzahl von 1 bis {n} Bots eingeben.", { n: MAX_BOTS })); return; }
     if (names.length === 0) { setProblem(t("Bitte mindestens einen Bot-Namen eingeben.")); return; }
     if (names.length > MAX_BOTS) { setProblem(t("Zu viele Bots – höchstens {n} auf einmal.", { n: MAX_BOTS })); return; }
+    if (duplicateBotName(names)) { setProblem(t("Jeder Name darf nur einmal vorkommen.")); return; }
     setProblem("");
     disconnectAll();
     const run = runRef.current;
@@ -112,6 +115,8 @@ export default function KahootBots() {
   };
 
   const joined = rows.filter((r) => r.state === "joined").length;
+  // While bots are still being created or connecting, a second click would silently drop them: keep the button off.
+  const busy = starting || rows.some((r) => r.state === "waiting" || r.state === "connecting" || r.state === "joining");
 
   return (
     <>
@@ -150,7 +155,7 @@ export default function KahootBots() {
           </div>
           {problem && <div style={{ marginTop: 10 }}><Banner kind="error">{problem}</Banner></div>}
           <div className="khb-actions">
-            <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || starting} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
+            <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
             <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>
           </div>
           <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.")}</p>
