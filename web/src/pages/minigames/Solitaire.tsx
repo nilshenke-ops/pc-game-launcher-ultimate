@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { Layers, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import { solAuto, solCanFinish, solDraw, solFinishStep, solHasMove, solMove, solNew, solPick, solWon, type Card, type Sol, type SolFrom, type SolTo } from "../../lib/minigames4";
 import { buzz, Result, Seg, Stat, useStored } from "./shared";
@@ -161,6 +162,7 @@ export default function Solitaire() {
           </div>
         )}
       </div>
+      <ScoreDuel game="solitaire" path="/solitaer" score={secs} over={won} lower />
       {won ? (
         <Result kind="win" title={t("Geschafft!")} text={`${fmt(secs)} · ${s.moves} ${t("Züge")}`} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => newGame()}>{t("Neues Spiel")}</Button>} />
       ) : (

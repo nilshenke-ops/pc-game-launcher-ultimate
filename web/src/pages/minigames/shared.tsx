@@ -11,6 +11,12 @@ import { inviteLink, newRoomCode, normalizeRoom, onlineAvailable, playerName, se
 
 export function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => void] {
   const [v, setV] = useState<T>(() => readJson<T>(key) ?? initial);
+  // Something else changed this setting (a friend's invite switches the game to online play): follow it.
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === key) setV(readJson<T>(key) ?? initial); };
+    window.addEventListener("pgl-store", on);
+    return () => window.removeEventListener("pgl-store", on);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (n: T | ((p: T) => T)) => setV((p) => { const next = typeof n === "function" ? (n as (p: T) => T)(p) : n; writeJson(key, next); return next; });
   return [v, set];
 }
@@ -35,7 +41,12 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
   const available = onlineAvailable();
   // An invite link (#/tictactoe?room=ABC123) fills in the code.
   useEffect(() => { const r = normalizeRoom(params.get("room") ?? ""); if (r.length === 6) setCode(r); }, [params]);
-  const go = (c: string) => { setPlayerName(name); join(c, name.trim() || t("Gast")); if (params.get("room")) { params.delete("room"); setParams(params, { replace: true }); } };
+  const go = (c: string) => { setPlayerName(name); join(c, name.trim() || t("Gast")); if (params.get("room")) { params.delete("room"); params.delete("auto"); setParams(params, { replace: true }); } };
+  // A friend's invite (#/tictactoe?room=ABC123&auto=1) joins the room right away.
+  useEffect(() => {
+    const r = normalizeRoom(params.get("room") ?? "");
+    if (params.get("auto") === "1" && r.length === 6 && available && (room.status === "off" || (room.status === "closed" && !room.code))) go(r);
+  }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   const copy = async (text: string, what: string) => { try { await navigator.clipboard.writeText(text); toast(what, "success"); } catch { toast(text, "info"); } };
   // On phones the system share sheet (WhatsApp, Messages, …) is the natural way to invite someone.
   const canShare = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;

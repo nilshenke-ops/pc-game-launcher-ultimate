@@ -8,6 +8,9 @@
 import { useSyncExternalStore } from "react";
 import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play-online";
 import { readJson, writeJson } from "./rpc";
+import { type ChatBox, type ChatMsg, cleanText, markSent, newMsgId, pendingFor, pushMsg, validMsgId } from "./friend-chat";
+import { isInviteGame, joinPath, selectOnline } from "./friend-games";
+import { type CallMsg, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
 
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
 export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
@@ -15,11 +18,13 @@ export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAcc
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
 export interface FriendStatus { online: boolean; name?: string; act?: Activity | null }
-export interface Invite { id: number; from: string; code: string; room: string; game: "chess"; at: number }
+export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number }
 export type Msg =
   | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
-  | { a: "inv"; n: string; c: string; room: string; g: "chess" }
-  | { a: "dec"; n: string; room: string };
+  | { a: "inv"; n: string; c: string; room: string; g: string }
+  | { a: "dec"; n: string; room: string }
+  | { a: "chat"; n: string; c: string; id: string; x: string }
+  | CallMsg;
 
 export const MAX_FRIENDS = 40;
 export const LI_RX = /^[A-Za-z0-9_-]{2,30}$/;
@@ -68,7 +73,9 @@ export function validMsg(d: unknown): d is Msg {
     const a = m.act as Record<string, unknown>;
     return a.game === "chess" && typeof a.room === "string" && ROOM_RX.test(a.room) && typeof a.players === "number";
   }
-  if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && m.g === "chess";
+  if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
+  if (m.a === "call") return validCallMsg(m);
+  if (m.a === "chat") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && typeof m.x === "string" && m.x.length > 0 && m.x.length <= 600;
   if (m.a === "dec") return typeof m.n === "string" && typeof m.room === "string";
   return false;
 }
@@ -148,12 +155,20 @@ function openOwn() {
   set({ mine: "connecting" });
   open(myCode(), own, (d, from) => {
     if (d.a === "inv") {
-      const inv: Invite = { id: inviteId++, from: cleanName(d.n) || d.c, code: d.c, room: d.room, game: "chess", at: Date.now() };
+      const inv: Invite = { id: inviteId++, from: cleanName(d.n) || d.c, code: d.c, room: d.room, game: d.g, at: Date.now() };
       // one invite per friend at a time; the newest wins
       set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) });
       lastInviteFrom.set(inv.room, from);
+    } else if (d.a === "chat") receiveChat(d, from);
+    else if (d.a === "call") {
+      // only friends can ring us; everything else of a call comes from the person we are talking to
+      if (d.k === "offer") { if (isFriend(d.c) && !blocked().includes(d.c)) incomingCall(d, (m) => sendOn(own, m, from)); }
+      else void onCallSignal(d);
     }
-  }, () => broadcastStatus(), (o) => set({ mine: o ? "open" : "connecting" }));
+  }, (peers) => {
+    for (const [c, seat] of chatSeat) if (!peers.some((p) => p.seat === seat)) chatSeat.delete(c); // that device has left
+    broadcastStatus();
+  }, (o) => set({ mine: o ? "open" : "connecting" }));
 }
 const lastInviteFrom = new Map<string, number>();
 
@@ -164,10 +179,13 @@ function visit(f: Friend) {
   const put = (st: FriendStatus) => set({ status: { ...snap.status, [f.code]: st } });
   open(f.code, conn, (d, from) => {
     if (d.a === "st") {
+      const was = conn.owner;
       conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null });
+      if (was !== from) flushChat(f.code);
       if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
     }
     else if (d.a === "dec") onDecline?.(cleanName(d.n) || f.name, d.room);
+    else if (d.a === "call" && d.k !== "offer") void onCallSignal(d);
   }, (peers) => {
     if (conn.owner >= 0 && !peers.some((p) => p.seat === conn.owner)) { conn.owner = -1; put({ online: false }); }
   }, (o) => { if (!o) { conn.owner = -1; put({ online: false }); } });
@@ -205,13 +223,14 @@ export function setActivity(act: Activity | null) {
   set({ act }); broadcastStatus();
 }
 
-/** Invites a friend to a new chess room; returns the room code (the caller joins it) or null when the friend is offline. */
-export function inviteToChess(code: string): string | null {
+/** Invites a friend to a new room of a game; returns the room code (the caller joins it) or null when the friend is offline. */
+export function inviteToGame(code: string, game: string): string | null {
   const conn = visits.get(code);
-  if (!conn || conn.owner < 0) return null;
+  if (!conn || conn.owner < 0 || !isInviteGame(game)) return null;
   const room = newRoomCode();
-  return sendOn(conn, { a: "inv", n: myName(), c: myCode(), room, g: "chess" }, conn.owner) ? room : null;
+  return sendOn(conn, { a: "inv", n: myName(), c: myCode(), room, g: game }, conn.owner) ? room : null;
 }
+export const inviteToChess = (code: string) => inviteToGame(code, "chess");
 export function dismissInvite(id: number, decline = false) {
   const inv = snap.invites.find((x) => x.id === id);
   if (inv && decline) { const to = lastInviteFrom.get(inv.room); sendOn(own, { a: "dec", n: myName(), room: inv.room }, to); }
@@ -240,6 +259,88 @@ export function pendingChessJoin(): string | null {
   return j.room;
 }
 export const clearChessJoin = () => writeJson("pgl.mg.ch.join", null);
+
+/** Opens the game of an invite (or of our own invitation) in online mode and joins the room by itself. */
+export function requestGameJoin(game: string, room: string, navigate: (to: string) => void) {
+  if (game === "chess") { requestChessJoin(room, navigate); return; }
+  selectOnline(game);
+  navigate(joinPath(game, room));
+}
+
+// ---------------------------------------------------------------------------------- voice call
+
+setCallIdentity(() => ({ n: myName(), c: myCode() }));
+/** Rings a friend (only while their device is online). Returns false when they cannot be reached. */
+export function callFriend(code: string): boolean {
+  const conn = visits.get(code);
+  if (!conn || conn.owner < 0) return false;
+  void startCall(code, friendName(code), (m) => conn.owner >= 0 && sendOn(conn, m, conn.owner));
+  return true;
+}
+
+// ---------------------------------------------------------------------------------- chat
+
+const CHAT_KEY = "pgl.fr.chat", BLOCK_KEY = "pgl.fr.blocked", READ_KEY = "pgl.fr.read";
+export const chatBox = (): ChatBox => { const v = readJson<ChatBox>(CHAT_KEY); return v && typeof v === "object" ? v : {}; };
+const saveBox = (b: ChatBox) => { writeJson(CHAT_KEY, b); set({}); };
+export const blocked = (): string[] => (readJson<string[]>(BLOCK_KEY) ?? []).filter((c) => ROOM_RX.test(c));
+export const chatHistory = (code: string): ChatMsg[] => chatBox()[code]?.m ?? [];
+/** Per conversation: when it was last opened; newer messages from the friend count as unread. */
+const readAt = (): Record<string, number> => readJson<Record<string, number>>(READ_KEY) ?? {};
+export const unreadOf = (code: string): number => { const t0 = readAt()[code] ?? 0; return chatHistory(code).filter((m) => !m.mine && m.at > t0).length; };
+export const unreadTotal = (): number => Object.keys(chatBox()).reduce((n, c) => n + unreadOf(c), 0);
+let chatOpen: string | null = null;
+let onChat: ((code: string, name: string, text: string) => void) | null = null;
+export const onChatMessage = (fn: (code: string, name: string, text: string) => void) => { onChat = fn; };
+/** The conversation on screen: its messages count as read while it stays open. */
+export function setChatOpen(code: string | null) { chatOpen = code; if (code) markRead(code); }
+export function markRead(code: string) { writeJson(READ_KEY, { ...readAt(), [code]: Date.now() }); set({}); }
+export const friendName = (code: string) => friends().find((f) => f.code === code)?.name ?? chatBox()[code]?.n ?? code;
+export const isFriend = (code: string) => friends().some((f) => f.code === code);
+
+/** Seat of an unknown sender in our own room, so we can still answer while they are connected. */
+const chatSeat = new Map<string, number>();
+function receiveChat(d: Extract<Msg, { a: "chat" }>, from: number) {
+  if (blocked().includes(d.c) || d.c === myCode()) return;
+  const x = cleanText(d.x); if (!x) return;
+  const name = cleanName(d.n) || d.c;
+  chatSeat.set(d.c, from);
+  const before = chatBox();
+  const box = pushMsg(before, d.c, name, { id: d.id, mine: false, x, at: Date.now() });
+  if (box === before) return; // a repeat
+  writeJson(CHAT_KEY, box);
+  if (chatOpen === d.c) markRead(d.c); else { set({}); onChat?.(d.c, friendName(d.c) === d.c ? name : friendName(d.c), x); }
+}
+/** Tries to deliver one of our messages: through the visit to the friend's room, or – for someone not on our list – back through our own room. */
+function deliver(code: string, m: ChatMsg): boolean {
+  const msg: Msg = { a: "chat", n: myName(), c: myCode(), id: m.id, x: m.x };
+  const conn = visits.get(code);
+  if (conn) return conn.owner >= 0 && sendOn(conn, msg, conn.owner); // a friend: only while their device is in its room
+  const seat = chatSeat.get(code);
+  return seat !== undefined && sendOn(own, msg, seat);
+}
+function flushChat(code: string) {
+  let box = chatBox(), changed = false;
+  for (const m of pendingFor(box, code)) { if (!deliver(code, m)) break; box = markSent(box, code, m.id); changed = true; }
+  if (changed) saveBox(box);
+}
+/** Writes to a friend. Returns "sent" now, or "queued" when the friend is offline (goes out when they come online). */
+export function sendChat(code: string, text: string): "sent" | "queued" | "empty" {
+  const x = cleanText(text); if (!x) return "empty";
+  const m: ChatMsg = { id: newMsgId(), mine: true, x, at: Date.now(), st: "p" };
+  let box = pushMsg(chatBox(), code, friendName(code), m);
+  saveBox(box);
+  if (deliver(code, m)) { box = markSent(chatBox(), code, m.id); saveBox(box); return "sent"; }
+  return "queued";
+}
+export function clearChat(code: string) { const { [code]: _gone, ...rest } = chatBox(); saveBox(rest); }
+export function blockCode(code: string) { writeJson(BLOCK_KEY, [...new Set([...blocked(), code])]); clearChat(code); }
+export function unblockCode(code: string) { writeJson(BLOCK_KEY, blocked().filter((c) => c !== code)); set({}); }
+/** Conversations with someone who is not on the friends list yet (they wrote to us first). */
+export const strangers = (): { code: string; name: string; unread: number; last: string }[] => {
+  const box = chatBox(), known = new Set(friends().map((f) => f.code));
+  return Object.keys(box).filter((c) => !known.has(c) && box[c].m.some((m) => !m.mine)).map((c) => ({ code: c, name: box[c].n || c, unread: unreadOf(c), last: box[c].m.at(-1)?.x ?? "" }));
+};
 
 
 // ---------------------------------------------------------------------------------- Lichess friends

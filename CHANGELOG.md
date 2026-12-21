@@ -4,6 +4,67 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.203.0 – 2026-12-21
+
+### Neu
+- Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit.
+
+## 3.202.0 – 2026-12-21
+
+### Neu
+- Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.
+- Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.
+
+### Hinweis
+- Es gibt keinen Vermittlungsserver: In manchen strengen Netzen (einige Mobilfunk- und Firmennetze) kommt keine direkte Verbindung zustande – dann endet der Anruf mit einem Hinweis. Mit einem Anruf sieht dein Freund technisch deine Netzwerkadresse, wie bei jedem direkten Anruf.
+- Getestet mit zwei echten Browsern (WebRTC, Test-Mikrofone) über den echten Cloud-Worker, nicht auf iPhone/iPad.
+
+## 3.201.0 – 2026-12-21
+
+### Neu
+- Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde.
+- Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen.
+- Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche.
+
+## 3.200.0 – 2026-12-21
+
+### Neu
+- Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest.
+- Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“.
+
+### Behoben
+- Minigolf-Beschreibung nennt jetzt die richtigen 36 Bahnen.
+
+## 3.199.0 – 2026-12-21
+
+### Neu
+- Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum.
+- Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist.
+- Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren.
+
+### Verbessert
+- Freundesliste übersichtlicher: Avatare mit Online-Punkt, klarere Zeilen, ruhigerer Chat.
+
+### Hinweis
+- Anrufe und Sprachchat gibt es noch nicht. Der Freundescode ist wie eine Telefonnummer, kein Passwort: Wer ihn und deinen Namen kennt, kann dir schreiben; blockieren hilft.
+
+## 3.198.0 – 2026-12-21
+
+### Neu
+- Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner.
+- Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie.
+
+## 3.197.0 – 2026-12-21
+
+### Verbessert
+- Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere.
+
+## 3.196.0 – 2026-12-21
+
+### Neu
+- Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch.
+- Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus).
+
 ## 3.195.0 – 2026-12-21
 
 ### Verbessert

@@ -3612,7 +3612,47 @@ select.input { text-overflow: ellipsis; }
 .fl.compact .fl-me { align-items: center; }
 .fl-invites { position: fixed; right: 16px; bottom: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
 .fl-invite { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: #221d3a; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .8); animation: fl-in .25s ease-out; }
+.fl-games { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.fl-game { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gc, #888) 55%, transparent); background: color-mix(in srgb, var(--gc, #888) 14%, transparent); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
+.fl-game:hover { background: color-mix(in srgb, var(--gc, #888) 28%, transparent); }
+.fl-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: #ef4444; color: #fff; font-size: .7rem; font-weight: 700; }
+.fl-chat { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
+.fl-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fl-chat-msgs { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; padding-right: 4px; }
+.fl-msg { align-self: flex-start; max-width: 85%; padding: 6px 10px; border-radius: 14px 14px 14px 4px; background: rgba(var(--surface-rgb), .8); border: 1px solid var(--border); overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.fl-msg.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent, #8b5cf6) 35%, transparent); }
+.fl-msg small { font-size: .7rem; color: var(--muted); align-self: flex-end; }
+.fl-req { display: flex; flex-direction: column; gap: 6px; }
 .fl-invite .grow { display: flex; flex-direction: column; min-width: 160px; }
 @keyframes fl-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 .chx-friends h4 { margin: 0 0 8px; }
 .chx-setup .chx-friends { margin-top: 12px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .5); }
+
+/* Friends: calmer, clearer rows (3.198) */
+.fl-list li { padding: 10px 12px; gap: 12px; transition: border-color .15s, background .15s; }
+.fl-list li.on { border-color: color-mix(in srgb, #22c55e 40%, var(--border)); }
+.fl-list li > .grow b { font-size: .98rem; }
+.fl-list li > .grow small { font-size: .78rem; }
+.fl-avatar { position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent, #8b5cf6), color-mix(in srgb, var(--accent, #8b5cf6) 45%, #0ea5e9)); }
+.fl-avatar.sm { width: 30px; height: 30px; font-size: .85rem; }
+.fl-avatar .fl-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--bg, #14121f); }
+.fl-list li.on .fl-avatar .fl-dot, .fl-avatar .fl-dot.on { background: #22c55e; box-shadow: none; }
+.fl-pick { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, .18); }
+.fl-pick > b { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fl-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.fl-game { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; text-align: left; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .6); }
+.fl-game:hover { border-color: color-mix(in srgb, var(--gc, #888) 70%, transparent); background: color-mix(in srgb, var(--gc, #888) 16%, transparent); }
+.fl-gi { flex: none; width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--gc, #888); }
+.fl-chat { padding: 12px; gap: 10px; border: 1px solid var(--border); }
+.fl-chat-head { justify-content: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.fl-chat-head .grow { display: flex; flex-direction: column; min-width: 0; }
+.fl-chat-head > button:last-child { margin-left: auto; }
+.fl-chat-head small { font-size: .72rem; }
+.fl-chat-msgs { min-height: 90px; }
+.fl-req { padding: 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border)); background: rgba(245, 158, 11, .07); }
+.fl-req > b { font-size: .9rem; }
+@media (max-width: 560px) { .fl-games { grid-template-columns: repeat(2, 1fr); } .fl-list li { gap: 8px; } }
+.fl-call.live { border-color: #22c55e; }
+.fl-call.ringing { border-color: #f59e0b; animation: fl-in .25s ease-out, fl-pulse 1.4s ease-in-out infinite; }
+.fl-hang { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+@keyframes fl-pulse { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .25); } }

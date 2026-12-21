@@ -1,4 +1,4 @@
-// Minigolf (3.171): 19 holes, easy to hard. Pull back from the ball and let go to putt. one shot per hole, a point per hole-in-one; first to 10 wins.
+// Minigolf (3.171): 36 holes, easy to hard. Pull back from the ball and let go to putt. one shot per hole, a point per hole-in-one; first to 10 wins.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";

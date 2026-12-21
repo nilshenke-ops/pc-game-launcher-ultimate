@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Coins, Hand, Lightbulb, Plus, RotateCcw, Split, Trash2 } from "lucide-react";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import { bjDeal, bjDouble, bjHint, bjHit, bjInsure, bjNew, bjOptions, bjSplit, bjStand, bjValue, type Bj, type BCard } from "../../lib/minigames5";
 import { buzz, Stat, useStored } from "./shared";
@@ -52,6 +53,7 @@ export default function Blackjack() {
 
   return (
     <div className="stack">
+      <ScoreDuel game="blackjack" path="/blackjack" score={bank} over={bank <= 0} />
       <div className="mg-side row">
         <Stat label={t("Chips")} value={s.chips.toLocaleString()} accent />
         <Stat label={t("Höchster Stand")} value={best.toLocaleString()} />

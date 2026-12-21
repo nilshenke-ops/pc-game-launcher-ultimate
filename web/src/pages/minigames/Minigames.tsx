@@ -1,8 +1,9 @@
 // Mini games (3.79): overview at /minispiele and one page per game. Each game is its own
 // component; this file gives them the shared page frame (title, accent colour, back link).
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Maximize2, Minimize2, Volume2, VolumeX, Wifi } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, CalendarDays, Heart, Maximize2, Minimize2, Search, Shuffle, Volume2, VolumeX, Wifi } from "lucide-react";
+import { bumpStreak, dailyPick, EMPTY_PLAYS, EMPTY_STREAK, liveStreak, localDay, matchGame, randomGame, recordPlay, toggleId, topPlayed, type Plays, type Streak } from "../../lib/mg-hub";
 import { t } from "../../lib/i18n";
 import { PageHead } from "../../components/ui";
 import { GAMES, GAME_ORDER, type GameId, type GameKind } from "../../lib/games-meta";
@@ -77,32 +78,44 @@ const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? 
 const POPULAR = new Set<GameId>(["chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
 
 import { Cover } from "./covers";
-function Tile({ id }: { id: GameId }) {
+function Tile({ id, fav, onFav, plays }: { id: GameId; fav?: boolean; onFav?: (id: GameId) => void; plays?: number }) {
   const g = GAMES[id];
   return (
     <Link to={g.path} className="mg-card" style={{ "--c": g.color } as CSSProperties}>
       <span className="mg-art" aria-hidden="true"><Cover id={id} /><span className="ico"><g.icon size={22} /></span></span>
       {(g.online || POPULAR.has(id)) && <span className="badge">{g.online ? <><Wifi size={11} /> {t("Online")}</> : "★"}</span>}
+      {onFav && <button type="button" className={`mg-fav ${fav ? "on" : ""}`} aria-pressed={!!fav} aria-label={fav ? t("Aus Favoriten entfernen") : t("Zu Favoriten")} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onFav(id); }}><Heart size={16} /></button>}
       <span className="mg-body">
         <b>{t(g.label)}</b>
         <p>{t(brief(g.text))}</p>
-        <span className="mg-chips">{g.tags.split(" · ").filter((x) => x !== "Online").map((x) => <span key={x}>{t(x)}</span>)}</span>
+        <span className="mg-chips">{g.tags.split(" · ").filter((x) => x !== "Online").map((x) => <span key={x}>{t(x)}</span>)}{plays ? <span className="mg-plays">{t("{n}× gespielt", { n: plays })}</span> : null}</span>
       </span>
     </Link>
   );
 }
 
-export function GameTiles({ filter = "all" }: { filter?: GameKind | "all" }) {
-  const shown = (ids: GameId[]) => ids.filter((id) => filter === "all" || GAMES[id].kinds.includes(filter));
+/** Favourites and play history of the mini games, kept on this device. */
+function useHub() {
+  const [plays, setPlays] = useStored<Plays>("pgl.mg.plays", EMPTY_PLAYS);
+  const [favs, setFavs] = useStored<string[]>("pgl.mg.favs", []);
+  return { plays, favs, toggleFav: (id: GameId) => setFavs(toggleId(favs, id)), record: (id: GameId) => setPlays(recordPlay(plays, id)) };
+}
+
+export function GameTiles({ filter = "all", query = "" }: { filter?: GameKind | "all"; query?: string }) {
+  const hub = useHub();
+  const shown = (ids: GameId[]) => ids.filter((id) => (filter === "all" || GAMES[id].kinds.includes(filter)) && matchGame(query, [GAMES[id].label, t(GAMES[id].label), GAMES[id].text, GAMES[id].tags]));
   const listed = new Set(SECTIONS.flatMap((x) => x.ids));
   const rest = GAME_ORDER.filter((id) => !listed.has(id));
-  const sections = [...SECTIONS, ...(rest.length ? [{ title: "Weitere", ids: rest }] : [])].map((x) => ({ ...x, ids: shown(x.ids) })).filter((x) => x.ids.length);
+  const favIds = hub.favs.filter((x): x is GameId => x in GAMES), recentIds = hub.plays.recent.filter((x): x is GameId => x in GAMES);
+  const top = query ? [] : [...(favIds.length ? [{ title: "Favoriten", ids: favIds }] : []), ...(recentIds.length ? [{ title: "Zuletzt gespielt", ids: recentIds.slice(0, 6) }] : [])];
+  const sections = [...top, ...SECTIONS, ...(rest.length ? [{ title: "Weitere", ids: rest }] : [])].map((x) => ({ ...x, ids: shown(x.ids) })).filter((x) => x.ids.length);
   return (
     <div className="stack">
+      {sections.length === 0 && <p className="muted">{t("Kein Spiel gefunden.")}</p>}
       {sections.map((x) => (
         <section key={x.title}>
           <div className="mg-sec"><h2>{t(x.title)}</h2><span>{x.ids.length}</span></div>
-          <div className="mg-tiles" style={{ marginTop: 10 }}>{x.ids.map((id) => <Tile key={id} id={id} />)}</div>
+          <div className="mg-tiles" style={{ marginTop: 10 }}>{x.ids.map((id) => <Tile key={id} id={id} fav={hub.favs.includes(id)} onFav={hub.toggleFav} plays={hub.plays.count[id]} />)}</div>
         </section>
       ))}
     </div>
@@ -181,6 +194,9 @@ export default function Minigames({ game }: { game?: GameId }) {
 function GamePage({ game }: { game: GameId }) {
   const m = GAMES[game], View = VIEWS[game];
   const fs = useFullscreen();
+  const hub = useHub();
+  const [streak, setStreak] = useStored<Streak>("pgl.mg.streak", EMPTY_STREAK);
+  useEffect(() => { hub.record(game); if (dailyPick([...GAME_ORDER], new Date()) === game) setStreak(bumpStreak(streak, localDay())); }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stack app-page mg-page" style={{ "--app-c": m.color } as CSSProperties}>
       <div className="mg-top"><Link to="/minispiele" className="mg-back"><ArrowLeft size={15} />{t("Alle Minispiele")}</Link></div>
@@ -204,7 +220,13 @@ function GamePage({ game }: { game: GameId }) {
 
 function Overview() {
   const [filter, setFilter] = useStored<GameKind | "all">("pgl.mg.filter", "all");
-  const n = GAME_ORDER.length;
+  const n = GAME_ORDER.length, nav = useNavigate();
+  const [q, setQ] = useState("");
+  const daily = dailyPick([...GAME_ORDER], new Date()) as GameId | undefined;
+  const [plays] = useStored<Plays>("pgl.mg.plays", EMPTY_PLAYS);
+  const [streak] = useStored<Streak>("pgl.mg.streak", EMPTY_STREAK);
+  const today = localDay(), sNow = liveStreak(streak, today), doneToday = streak.last === today;
+  const total = Object.values(plays.count).reduce((a, b) => a + b, 0), top = topPlayed(plays.count, 3).filter(([id]) => id in GAMES);
   // safety net: a game left the page locked (overflow hidden / fullscreen flag) – the overview must always scroll
   useEffect(() => { document.body.style.overflow = ""; document.body.classList.remove("mg-full-on"); }, []);
   return (
@@ -216,7 +238,29 @@ function Overview() {
         </div>
         <SoundToggle />
       </div>
-      <GameTiles filter={filter} />
+      <div className="mg-hub-row">
+        <label className="mg-search"><Search size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Spiel suchen …")} aria-label={t("Spiel suchen …")} /></label>
+        <button type="button" className="mg-hub-btn" onClick={() => { const id = randomGame([...GAME_ORDER], plays.recent[0]) as GameId | undefined; if (id) nav(GAMES[id].path); }}><Shuffle size={16} />{t("Zufälliges Spiel")}</button>
+      </div>
+      {daily && !q && (
+        <Link to={GAMES[daily].path} className="mg-daily" style={{ "--c": GAMES[daily].color } as CSSProperties}>
+          <span className="mg-daily-art" aria-hidden="true"><Cover id={daily} /></span>
+          <span className="mg-daily-txt"><small><CalendarDays size={13} /> {t("Spiel des Tages")}</small><b>{t(GAMES[daily].label)}</b><span>{t(brief(GAMES[daily].text))}</span></span>
+          <span className="mg-daily-side">
+            {sNow > 0 && <span className="mg-streak" title={t("Rekord: {n} Tage", { n: streak.best })}>🔥 {t("{n} Tage in Folge", { n: sNow })}</span>}
+            <span className={`mg-daily-go ${doneToday ? "done" : ""}`}>{doneToday ? t("✓ Heute gespielt") : t("Jetzt spielen")}</span>
+          </span>
+        </Link>
+      )}
+      {total > 0 && !q && (
+        <div className="mg-mystats" aria-label={t("Deine Statistik")}>
+          <div><b>{total}</b><span>{t("Runden gespielt")}</span></div>
+          <div><b>{Object.keys(plays.count).length}</b><span>{t("Verschiedene Spiele")}</span></div>
+          <div><b>{streak.best}</b><span>{t("Beste Tages-Serie")}</span></div>
+          {top.length > 0 && <div className="wide"><span>{t("Am liebsten")}</span><b className="mg-top3">{top.map(([id, c]) => <Link key={id} to={GAMES[id as GameId].path}>{t(GAMES[id as GameId].label)} <small>{c}×</small></Link>)}</b></div>}
+        </div>
+      )}
+      <GameTiles filter={filter} query={q} />
     </div>
   );
 }

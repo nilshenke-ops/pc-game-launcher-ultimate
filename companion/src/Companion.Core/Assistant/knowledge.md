@@ -895,3 +895,8 @@ Menü Spielbegleiter → Minispiele → Tippmeister. 60 Sekunden Wörter tippen,
 Seite: /reaktion
 Stichworte: reaktionstest reaktion reflex schnell tippen millisekunden
 Menü Spielbegleiter → Minispiele → Reaktionstest. Sobald der Bildschirm grün wird, so schnell wie möglich tippen; fünf Versuche, der Durchschnitt zählt. Zu früh tippen zählt nicht. Läuft ohne PC.
+
+## Helfer
+Seite: /helfer
+Stichworte: helfer, werkzeuge, prozentrechner, bmi, trinkgeld, mehrwertsteuer, spritkosten, zinsen, notendurchschnitt, fps, ppi, maus empfindlichkeit, cps, klicktest, tastatur tester, morse, base64, römische zahlen, turnier, gamertag, passwort stärke, json, schlafrechner
+Über 35 kleine Rechner und Werkzeuge mit Suche und Favoriten: Prozent, Datum, Countdown, Alter, BMI, Rechnung teilen, MwSt, Sprit, Zinseszins, Sparziel, Noten, Tempo, Temperatur, FPS, Bildschirm, Maus-Empfindlichkeit zwischen Spielen umrechnen, Klick-Test, Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufall, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertags, Textstatistik, Groß-/Kleinschreibung, Morse, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON und Passwort-Stärke.
