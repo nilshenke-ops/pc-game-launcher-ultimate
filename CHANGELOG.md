@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.201.0 – 2026-12-21
+
+### Neu
+- Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde.
+- Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen.
+- Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche.
+
 ## 3.200.0 – 2026-12-21
 
 ### Neu

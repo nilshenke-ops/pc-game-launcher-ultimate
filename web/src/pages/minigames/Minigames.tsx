@@ -3,7 +3,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Heart, Maximize2, Minimize2, Search, Shuffle, Volume2, VolumeX, Wifi } from "lucide-react";
-import { dailyPick, EMPTY_PLAYS, matchGame, randomGame, recordPlay, toggleId, type Plays } from "../../lib/mg-hub";
+import { bumpStreak, dailyPick, EMPTY_PLAYS, EMPTY_STREAK, liveStreak, localDay, matchGame, randomGame, recordPlay, toggleId, topPlayed, type Plays, type Streak } from "../../lib/mg-hub";
 import { t } from "../../lib/i18n";
 import { PageHead } from "../../components/ui";
 import { GAMES, GAME_ORDER, type GameId, type GameKind } from "../../lib/games-meta";
@@ -195,7 +195,8 @@ function GamePage({ game }: { game: GameId }) {
   const m = GAMES[game], View = VIEWS[game];
   const fs = useFullscreen();
   const hub = useHub();
-  useEffect(() => { hub.record(game); }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [streak, setStreak] = useStored<Streak>("pgl.mg.streak", EMPTY_STREAK);
+  useEffect(() => { hub.record(game); if (dailyPick([...GAME_ORDER], new Date()) === game) setStreak(bumpStreak(streak, localDay())); }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stack app-page mg-page" style={{ "--app-c": m.color } as CSSProperties}>
       <div className="mg-top"><Link to="/minispiele" className="mg-back"><ArrowLeft size={15} />{t("Alle Minispiele")}</Link></div>
@@ -223,6 +224,9 @@ function Overview() {
   const [q, setQ] = useState("");
   const daily = dailyPick([...GAME_ORDER], new Date()) as GameId | undefined;
   const [plays] = useStored<Plays>("pgl.mg.plays", EMPTY_PLAYS);
+  const [streak] = useStored<Streak>("pgl.mg.streak", EMPTY_STREAK);
+  const today = localDay(), sNow = liveStreak(streak, today), doneToday = streak.last === today;
+  const total = Object.values(plays.count).reduce((a, b) => a + b, 0), top = topPlayed(plays.count, 3).filter(([id]) => id in GAMES);
   // safety net: a game left the page locked (overflow hidden / fullscreen flag) – the overview must always scroll
   useEffect(() => { document.body.style.overflow = ""; document.body.classList.remove("mg-full-on"); }, []);
   return (
@@ -242,8 +246,19 @@ function Overview() {
         <Link to={GAMES[daily].path} className="mg-daily" style={{ "--c": GAMES[daily].color } as CSSProperties}>
           <span className="mg-daily-art" aria-hidden="true"><Cover id={daily} /></span>
           <span className="mg-daily-txt"><small><CalendarDays size={13} /> {t("Spiel des Tages")}</small><b>{t(GAMES[daily].label)}</b><span>{t(brief(GAMES[daily].text))}</span></span>
-          <span className="mg-daily-go">{t("Jetzt spielen")}</span>
+          <span className="mg-daily-side">
+            {sNow > 0 && <span className="mg-streak" title={t("Rekord: {n} Tage", { n: streak.best })}>🔥 {t("{n} Tage in Folge", { n: sNow })}</span>}
+            <span className={`mg-daily-go ${doneToday ? "done" : ""}`}>{doneToday ? t("✓ Heute gespielt") : t("Jetzt spielen")}</span>
+          </span>
         </Link>
+      )}
+      {total > 0 && !q && (
+        <div className="mg-mystats" aria-label={t("Deine Statistik")}>
+          <div><b>{total}</b><span>{t("Runden gespielt")}</span></div>
+          <div><b>{Object.keys(plays.count).length}</b><span>{t("Verschiedene Spiele")}</span></div>
+          <div><b>{streak.best}</b><span>{t("Beste Tages-Serie")}</span></div>
+          {top.length > 0 && <div className="wide"><span>{t("Am liebsten")}</span><b className="mg-top3">{top.map(([id, c]) => <Link key={id} to={GAMES[id as GameId].path}>{t(GAMES[id as GameId].label)} <small>{c}×</small></Link>)}</b></div>}
+        </div>
       )}
       <GameTiles filter={filter} query={q} />
     </div>

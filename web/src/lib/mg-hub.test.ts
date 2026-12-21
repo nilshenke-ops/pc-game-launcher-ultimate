@@ -17,3 +17,13 @@ describe("Minispiele-Hub", () => {
   it("Zufall meidet das letzte Spiel", () => { for (let i = 0; i < 20; i++) expect(randomGame(["a", "b"], "a")).toBe("b"); expect(randomGame(["a"], "a")).toBe("a"); });
   it("Suche", () => { expect(matchGame("schach", ["Schach", "Brett"])).toBe(true); expect(matchGame("fussball", ["Fußball"])).toBe(true); expect(matchGame("muhle brett", ["Mühle", "Brettspiel"])).toBe(true); expect(matchGame("xyz", ["Snake"])).toBe(false); });
 });
+import { bumpStreak, EMPTY_STREAK, liveStreak, topPlayed } from "./mg-hub";
+describe("Tages-Serie", () => {
+  it("zählt Folgetage und setzt bei Lücke zurück", () => {
+    let s = bumpStreak(EMPTY_STREAK, "2026-12-30"); s = bumpStreak(s, "2026-12-31"); s = bumpStreak(s, "2027-01-01"); s = bumpStreak(s, "2027-01-01");
+    expect(s).toEqual({ last: "2027-01-01", cur: 3, best: 3 });
+    expect(liveStreak(s, "2027-01-02")).toBe(3); expect(liveStreak(s, "2027-01-03")).toBe(0);
+    expect(bumpStreak(s, "2027-01-05")).toEqual({ last: "2027-01-05", cur: 1, best: 3 });
+  });
+  it("meistgespielt", () => { expect(topPlayed({ a: 1, b: 5, c: 5 }, 2)).toEqual([["b", 5], ["c", 5]]); });
+});
