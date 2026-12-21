@@ -11,12 +11,16 @@
 //     the relay sets exactly that Origin and a browser user agent. The worker then only passes bytes through.
 //
 // Both endpoints share one rate-limit budget per IP (sliding minute, D1 table kahoot_hits; in-memory fallback
-// without D1). Nothing else is stored; the PIN is only passed through to kahoot.it.
+// without D1). The relay only accepts allowed browser origins (see relayOriginAllowed), so foreign websites cannot
+// use the worker as a detour to kahoot.it. Nothing else is stored; the PIN is only passed through to kahoot.it.
 
 const PIN_RX = /^\d{4,10}$/;
 const TOKEN_RX = /^[A-Za-z0-9_-]{8,512}$/;
 const UPSTREAM_TIMEOUT_MS = 10_000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+// Published origins of the app that may use the WebSocket relay besides the worker's own origin.
+const RELAY_APP_ORIGINS = ["https://nilshenke-ops.github.io"];
+const LOOPBACK_ORIGIN_RX = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 // Every bot costs two hits (one session call + one relay socket), so 200 per minute and IP allow two full
 // runs of 50 bots. A third run is already stopped at the session call with a clear 429 answer instead of
@@ -145,6 +149,21 @@ export async function handleKahoot(request, env, url, fetcher = fetch) {
 // ------------------------------------------------------------------ WebSocket relay
 
 /**
+ * Origin check for the relay. A browser cannot hide the Origin header of a WebSocket upgrade, so this keeps foreign
+ * websites from tunneling their bots through this worker. Allowed are the worker's own origin (the hosted app),
+ * the published GitHub Pages app, loopback addresses for local development, and origins listed explicitly in
+ * ALLOWED_ORIGINS. The wildcard "*" only opens the HTTP API for reading and is ignored here.
+ */
+function relayOriginAllowed(request, env) {
+  const origin = request.headers.get("origin") ?? "";
+  if (!origin) return false;
+  if (origin === new URL(request.url).origin) return true;
+  if (RELAY_APP_ORIGINS.includes(origin) || LOOPBACK_ORIGIN_RX.test(origin)) return true;
+  const listed = String(env?.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*");
+  return listed.includes(origin);
+}
+
+/**
  * Relays one bot WebSocket. The browser connects to /api/kahoot/ws?pin=…&token=…; the worker forwards the
  * upgrade to kahoot.it with Kahoot's own Origin and user agent and returns the upstream 101 response unchanged
  * (the Workers runtime then proxies the bytes; the worker never reads a message). A rejected upstream upgrade
@@ -157,6 +176,7 @@ export async function handleKahootSocket(request, env, url, fetcher = fetch) {
   if (url.pathname !== "/api/kahoot/ws") return fail("not-found", "Unbekannter Pfad.", 404);
   if (request.method !== "GET") return fail("method-not-allowed", "Diese Aktion ist nur per GET verfügbar.", 405);
   if ((request.headers.get("upgrade") ?? "").toLowerCase() !== "websocket") return fail("upgrade-required", "Hier werden nur WebSocket-Verbindungen angenommen.", 426);
+  if (!relayOriginAllowed(request, env)) return fail("origin-not-allowed", "Diese Website darf die Bot-Verbindung nicht nutzen.", 403);
   const pin = (url.searchParams.get("pin") ?? "").trim();
   const token = (url.searchParams.get("token") ?? "").trim();
   if (!PIN_RX.test(pin)) return fail("invalid-pin", "Ungültige Spiel-PIN.", 400);

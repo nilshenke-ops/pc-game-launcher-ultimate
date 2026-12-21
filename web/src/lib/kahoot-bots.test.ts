@@ -394,7 +394,7 @@ describe("Worker: /api/kahoot/session", () => {
     // Session and relay share the same budget per IP, so a limited IP cannot open sockets either.
     const TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113c";
     const wsUrl = new URL(`https://worker.example/api/kahoot/ws?pin=123456&token=${TOKEN}`);
-    const wsReq = new Request(wsUrl, { headers: { Upgrade: "websocket", "cf-connecting-ip": "203.0.113.5" } });
+    const wsReq = new Request(wsUrl, { headers: { Upgrade: "websocket", Origin: "https://worker.example", "cf-connecting-ip": "203.0.113.5" } });
     const wsBlocked = await handleKahootSocket(wsReq, env, wsUrl, spy);
     expect(wsBlocked.status).toBe(429);
     expect(await wsBlocked.json()).toMatchObject({ ok: false, error: "rate-limited" });
@@ -438,11 +438,13 @@ describe("Worker: /api/kahoot/session", () => {
 describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
   const TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113c";
   const url = (q: string) => new URL(`https://worker.example/api/kahoot/ws${q}`);
-  const req = (q: string, opts: { method?: string; ip?: string; upgrade?: string | null; origin?: string } = {}) => {
+  // Default: the worker's own origin (hosted app). Pass origin: null to omit the header, a string to set it.
+  const req = (q: string, opts: { method?: string; ip?: string; upgrade?: string | null; origin?: string | null } = {}) => {
     const headers: Record<string, string> = {};
     if (opts.upgrade !== null) headers.Upgrade = opts.upgrade ?? "websocket";
     if (opts.ip) headers["cf-connecting-ip"] = opts.ip;
-    if (opts.origin) headers.Origin = opts.origin;
+    const origin = opts.origin === undefined ? "https://worker.example" : opts.origin;
+    if (origin) headers.Origin = origin;
     return new Request(url(q), { headers, method: opts.method ?? "GET" });
   };
 
@@ -454,7 +456,7 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
       return upstream;
     }) as unknown as typeof fetch;
     const q = `?pin=123456&token=${TOKEN}`;
-    const res = await handleKahootSocket(req(q, { origin: "https://site.example", ip: "198.51.100.1" }), { ALLOWED_ORIGINS: "*" }, url(q), f);
+    const res = await handleKahootSocket(req(q, { origin: "https://site.example", ip: "198.51.100.1" }), { ALLOWED_ORIGINS: "https://site.example" }, url(q), f);
     expect(res).toBe(upstream);
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(`https://kahoot.it/cometd/123456/${TOKEN}`);
@@ -477,6 +479,39 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
     const missing = "?pin=123456";
     expect((await handleKahootSocket(req(missing, { ip: "198.51.100.2" }), env, url(missing), f)).status).toBe(400);
     expect(called).toBe(0);
+  });
+
+  it("beschränkt den Relay auf erlaubte Origins (auch bei ALLOWED_ORIGINS=*)", async () => {
+    let called = 0;
+    const upstream = { status: 101, webSocket: {} };
+    const f = (async () => { called++; return upstream; }) as unknown as typeof fetch;
+    const q = `?pin=123456&token=${TOKEN}`;
+    const call = (origin: string | null | undefined, env: { ALLOWED_ORIGINS?: string }, ip: string) => handleKahootSocket(req(q, { origin, ip }), env, url(q), f);
+    // Own origin (hosted app), the GitHub Pages app and loopback for local development are always allowed.
+    expect(await call(undefined, { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
+    expect(await call("https://nilshenke-ops.github.io", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
+    expect(await call("http://localhost:5173", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
+    expect(await call("http://127.0.0.1:3000", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
+    // Foreign sites are rejected, even when the wildcard opens the HTTP API.
+    const denied: [string | null, { ALLOWED_ORIGINS: string }][] = [
+      ["https://evil.example", { ALLOWED_ORIGINS: "*" }],
+      ["https://evil.example", { ALLOWED_ORIGINS: "https://site.example" }],
+      ["https://site.example", { ALLOWED_ORIGINS: "*" }],
+      ["https://nilshenke-ops.github.io.evil.example", { ALLOWED_ORIGINS: "*" }],
+      ["http://localhost.evil.example", { ALLOWED_ORIGINS: "*" }],
+      ["https://worker.example.evil.example", { ALLOWED_ORIGINS: "*" }],
+      ["null", { ALLOWED_ORIGINS: "*" }],
+      [null, { ALLOWED_ORIGINS: "*" }],
+    ];
+    for (const [origin, env] of denied) {
+      const res = await call(origin, env, "198.51.100.11");
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ ok: false, error: "origin-not-allowed" });
+    }
+    expect(called).toBe(4);
+    // Origins listed explicitly in ALLOWED_ORIGINS are allowed as well.
+    expect(await call("https://site.example", { ALLOWED_ORIGINS: "https://other.example, https://site.example" }, "198.51.100.12")).toBe(upstream);
+    expect(called).toBe(5);
   });
 
   it("meldet abgelehnte oder unerreichbare Upstreams als 502 und begrenzt pro IP", async () => {
