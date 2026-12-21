@@ -27,6 +27,21 @@ describe("friends live", () => {
     expect(validMsg({ a: "boom" })).toBe(false);
     expect(validMsg(null)).toBe(false);
   });
+  it("accepts an invite to any online game, but not to an unknown one", () => {
+    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "ttt" })).toBe(true);
+    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "c4" })).toBe(true);
+    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "snake" })).toBe(false);
+    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "../x" })).toBe(false);
+  });
+  it("accepts a well-formed chat message only", () => {
+    const ok = { a: "chat", n: "Nils", c: "ABC234", id: "lq1abc23", x: "Hallo!" };
+    expect(validMsg(ok)).toBe(true);
+    expect(validMsg({ ...ok, x: "" })).toBe(false);
+    expect(validMsg({ ...ok, x: "a".repeat(601) })).toBe(false);
+    expect(validMsg({ ...ok, c: "bad" })).toBe(false);
+    expect(validMsg({ ...ok, id: "A B" })).toBe(false);
+    expect(validMsg({ ...ok, id: undefined })).toBe(false);
+  });
 });
 
 

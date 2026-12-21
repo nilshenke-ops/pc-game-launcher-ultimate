@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.199.0 – 2026-12-21
+
+### Neu
+- Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum.
+- Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist.
+- Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren.
+
+### Verbessert
+- Freundesliste übersichtlicher: Avatare mit Online-Punkt, klarere Zeilen, ruhigerer Chat.
+
+### Hinweis
+- Anrufe und Sprachchat gibt es noch nicht. Der Freundescode ist wie eine Telefonnummer, kein Passwort: Wer ihn und deinen Namen kennt, kann dir schreiben; blockieren hilft.
+
 ## 3.198.0 – 2026-12-21
 
 ### Neu
