@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { WJ, WJ_DIFFS, wjBotStep, wjJump, wjNew, wjOver, wjScore, wjStep, wjX, wjY, type Wj, type WjDiff } from "../../lib/walljump";
 import { GR_SKILLS, type GrSkill } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
@@ -145,6 +146,7 @@ export default function WallJump() {
           )}
         </div>
       </div>
+      {!multi && <div className="imm-duel"><ScoreDuel game="walljump" path="/wandsprung" score={scores[0] ?? 0} over={phase === "over"} /></div>}
     </div>,
     portalRoot(),
   );

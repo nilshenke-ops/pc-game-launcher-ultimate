@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { GR, GR_DIFFS, GR_SKILLS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff, type GrSkill } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { PlayerPick } from "./PlayerPick";
@@ -181,6 +182,7 @@ export default function GravityRun() {
           )}
         </div>
       </div>
+      {!multi && <div className="imm-duel"><ScoreDuel game="gravityrun" path="/gravity-run" score={scores[0] ?? 0} over={phase === "over"} /></div>}
     </div>,
     portalRoot(),
   );

@@ -467,3 +467,4 @@
 .mgf-bump { animation: mgf-bump .45s ease; }
 @keyframes mgf-bump { 0% { transform: scale(1); } 40% { transform: scale(1.6); color: #16a34a; } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .mgf-bump { animation: none; } }
+.imm-duel { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; }
