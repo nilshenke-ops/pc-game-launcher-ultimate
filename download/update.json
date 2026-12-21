@@ -1,28 +1,27 @@
 {
-  "version": "3.199.0",
+  "version": "3.200.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion.exe",
-  "size": 109617102,
-  "sha256": "a5317b098547cae30d88d8bd33e5410bd441283ab48b6c5acb2a47d749e3a578",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.200.0/PCGameLauncherCompanion.exe",
+  "size": 109624080,
+  "sha256": "c052989ca1b10db9113c6fed2f3ea70369bed55c3ccaf267a2a4aa210a4c8528",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.199.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion-3.199.0-win-x64.zip",
-    "size": 103878119,
-    "sha256": "7b510362524852a8e86b6276f8d824eedc3e864ccf2c3cdc78c0e44955d5a8de"
+    "fileName": "PCGameLauncherCompanion-3.200.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.200.0/PCGameLauncherCompanion-3.200.0-win-x64.zip",
+    "size": 103885191,
+    "sha256": "441d058fe0a88f0e704347af70f50c0c78c9e000e4d0fe725c19e553f6ea4f77"
   },
-  "notes": "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum. · Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist. · Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren.",
+  "notes": "Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest. · Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“.",
   "changes": {
     "neu": [
-      "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum.",
-      "Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist.",
-      "Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren."
+      "Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest.",
+      "Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“."
     ],
-    "verbessert": [
-      "Freundesliste übersichtlicher: Avatare mit Online-Punkt, klarere Zeilen, ruhigerer Chat."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Minigolf-Beschreibung nennt jetzt die richtigen 36 Bahnen."
+    ]
   },
-  "signature": "b6B1IcHNwFNazY5BgQoSUKXzT8vFO6alN73M/uxXvtMp6N6TJJAPLMO56WPrVqZQw8rADucnjSh9ZZuFJEcQyg=="
+  "signature": "6zSBM0AUgI4tfaBViRtYGFNmugX0nsB6e4ySFBsD2qxjzPHQ+NY+Y9FeGXr1yvVNy4297GE2GNqkLe8Z15Ob2A=="
 }

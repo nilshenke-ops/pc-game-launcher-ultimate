@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.200.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.200.0/PCGameLauncherCompanion.exe",
+    "size": 109624080,
+    "sha256": "c052989ca1b10db9113c6fed2f3ea70369bed55c3ccaf267a2a4aa210a4c8528",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.200.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.200.0/PCGameLauncherCompanion-3.200.0-win-x64.zip",
+      "size": 103885191,
+      "sha256": "441d058fe0a88f0e704347af70f50c0c78c9e000e4d0fe725c19e553f6ea4f77"
+    },
+    "notes": "Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest. · Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“.",
+    "changes": {
+      "neu": [
+        "Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest.",
+        "Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Minigolf-Beschreibung nennt jetzt die richtigen 36 Bahnen."
+      ]
+    },
+    "signature": "6zSBM0AUgI4tfaBViRtYGFNmugX0nsB6e4ySFBsD2qxjzPHQ+NY+Y9FeGXr1yvVNy4297GE2GNqkLe8Z15Ob2A=="
+  },
+  {
     "version": "3.199.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1203,29 +1230,5 @@
       "behoben": []
     },
     "signature": "chM/2lh6YYlm5NQ92FSd//vhQNFy5EQewTL1vIe+qgy/hwTI6szKGJPNmQc/rmbGuBkCl1jiT7Avf6lr1h4bWQ=="
-  },
-  {
-    "version": "3.158.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion.exe",
-    "size": 109539843,
-    "sha256": "6dfb2105aace2151e37447fa3c3e30857a2ac28a85c716a77f78de3c40520abc",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.158.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.0/PCGameLauncherCompanion-3.158.0-win-x64.zip",
-      "size": 103801775,
-      "sha256": "122ced68e3702843087d982352058391b02af9f15a0f0fa001c8ea975e9183f1"
-    },
-    "notes": "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt.",
-    "changes": {
-      "neu": [
-        "Blockrätsel Online-Duell: Raum erstellen oder per Code beitreten, beide bekommen exakt dieselben Blöcke und spielen um Punkte. Das Feld und der Punktestand des Gegners sind live zu sehen, am Ende wird der Sieger angezeigt."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "vBdO0gQgqF0YoIw6D0v3BJx5pr2L0iIMn/t3dvJNzzA+5h05w2/KjVYXfYKAX99r1DtLpzPauivnSPd41uvixg=="
   }
 ]
