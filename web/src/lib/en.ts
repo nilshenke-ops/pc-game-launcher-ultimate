@@ -10177,5 +10177,6 @@ export const en: Record<string, string> = {
   "Eigene Namen": "Custom names",
   "Die Bots heißen dann „Name 1“, „Name 2“ und so weiter.": "The bots are then called “Name 1”, “Name 2” and so on.",
   "Wie viele Bots beitreten sollen (1–{n}).": "How many bots should join (1–{n}).",
-  "Bitte eine Anzahl von 1 bis {n} Bots eingeben.": "Please enter a number of bots from 1 to {n}."
+  "Bitte eine Anzahl von 1 bis {n} Bots eingeben.": "Please enter a number of bots from 1 to {n}.",
+  "Gib die Spiel-PIN ein – Kahoot öffnet sich direkt hier auf der Seite, dann nur noch deinen Namen eingeben. Darunter: Bots mit Namen und Anzahl beitreten lassen.": "Enter the game PIN – Kahoot opens right here on the page, then you just enter your name. Below: let bots join with names and count."
 };

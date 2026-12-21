@@ -43,8 +43,11 @@ function stateLabel(s: BotStatus): string {
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-/** Second Kahoot page: bot names + game PIN in → the bots join the game as players. */
-export default function KahootBots() {
+/**
+ * Bot form + bot list: game PIN, name mode (numbered or custom names), how many bots, live status per bot.
+ * It sits directly on the "Kahoot beitreten" page (embedded) and is also its own page (/kahoot/bots).
+ */
+export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
   const [pin, setPin] = useState("");
   const [mode, setMode] = useState<NameMode>("numbered");
   const [baseName, setBaseName] = useState("Bot");
@@ -120,63 +123,78 @@ export default function KahootBots() {
 
   return (
     <>
+      {embedded && (
+        <div className="khb-embed-head">
+          <h2><Bot size={18} /> {t("Kahoot-Bots")}</h2>
+          <p className="muted">{t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")}</p>
+        </div>
+      )}
+      <Card title={t("Spiel-PIN")} icon={<Gamepad size={18} />}>
+        <div className="khb-form">
+          <Field label={t("Spiel-PIN")} hint={t("Die PIN steht beim Spielleiter auf dem Bildschirm.")}>
+            <input className="input mono" inputMode="numeric" autoComplete="off" placeholder="123456" value={cleanPin} onChange={(e) => setPin(e.target.value)} style={{ fontSize: "1.4rem", letterSpacing: ".15em" }} />
+          </Field>
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            label={t("Namensart")}
+            options={[{ value: "numbered", label: t("Nummeriert") }, { value: "custom", label: t("Eigene Namen") }]}
+          />
+          {mode === "custom" ? (
+            <Field label={t("Bot-Namen")} hint={t("Einer pro Zeile oder mit Komma getrennt – höchstens {n} Bots. Jeder Name darf nur einmal vorkommen.", { n: MAX_BOTS })}>
+              <textarea className="input mono" rows={5} spellCheck={false} autoComplete="off" placeholder={"Bot 1\nBot 2\nBot 3"} value={namesText} onChange={(e) => setNamesText(e.target.value)} />
+            </Field>
+          ) : (
+            <div className="khb-row2">
+              <Field label={t("Name")} hint={t("Die Bots heißen dann „Name 1“, „Name 2“ und so weiter.")}>
+                <input className="input" autoComplete="off" maxLength={MAX_NAME} placeholder="Bot" value={baseName} onChange={(e) => setBaseName(e.target.value)} />
+              </Field>
+              <Field
+                label={t("Anzahl")}
+                hint={t("Wie viele Bots beitreten sollen (1–{n}).", { n: MAX_BOTS })}
+                error={count === null ? t("Bitte eine Anzahl von 1 bis {n} Bots eingeben.", { n: MAX_BOTS }) : undefined}
+              >
+                <input className="input mono" inputMode="numeric" autoComplete="off" value={countText} onChange={(e) => setCountText(e.target.value.replace(/\D/g, "").slice(0, 3))} />
+              </Field>
+            </div>
+          )}
+          {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
+        </div>
+        {problem && <div style={{ marginTop: 10 }}><Banner kind="error">{problem}</Banner></div>}
+        <div className="khb-actions">
+          <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
+          {!embedded && <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>}
+        </div>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.")}</p>
+      </Card>
+      <Card
+        title={t("Bots")}
+        icon={<Bot size={18} />}
+        meta={rows.length ? t("{a} von {b} beigetreten", { a: joined, b: rows.length }) : undefined}
+        actions={rows.length ? <button className="btn sm" type="button" onClick={stopAll}><X size={14} /> {t("Alle trennen")}</button> : undefined}
+      >
+        {rows.length === 0 ? <p className="muted">{t("Noch keine Bots – oben PIN und Namen eingeben.")}</p> : (
+          <ul className="khb-list">
+            {rows.map((r) => (
+              <li key={r.id} className={`khb-row ${r.state}`}>
+                <span className="khb-name">{r.name}</span>
+                <span className="khb-state" role="status">{stateLabel(r)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>
+  );
+}
+
+/** Own page /kahoot/bots: same panel with its own page heading. */
+export default function KahootBots() {
+  return (
+    <>
       <PageHead eyebrow={t("Spielen")} title={t("Kahoot-Bots")} text={t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")} />
       <div className="stack">
-        <Card title={t("Spiel-PIN")} icon={<Gamepad size={18} />}>
-          <div className="khb-form">
-            <Field label={t("Spiel-PIN")} hint={t("Die PIN steht beim Spielleiter auf dem Bildschirm.")}>
-              <input className="input mono" inputMode="numeric" autoComplete="off" placeholder="123456" value={cleanPin} onChange={(e) => setPin(e.target.value)} style={{ fontSize: "1.4rem", letterSpacing: ".15em" }} />
-            </Field>
-            <Segmented
-              value={mode}
-              onChange={setMode}
-              label={t("Namensart")}
-              options={[{ value: "numbered", label: t("Nummeriert") }, { value: "custom", label: t("Eigene Namen") }]}
-            />
-            {mode === "custom" ? (
-              <Field label={t("Bot-Namen")} hint={t("Einer pro Zeile oder mit Komma getrennt – höchstens {n} Bots. Jeder Name darf nur einmal vorkommen.", { n: MAX_BOTS })}>
-                <textarea className="input mono" rows={5} spellCheck={false} autoComplete="off" placeholder={"Bot 1\nBot 2\nBot 3"} value={namesText} onChange={(e) => setNamesText(e.target.value)} />
-              </Field>
-            ) : (
-              <div className="khb-row2">
-                <Field label={t("Name")} hint={t("Die Bots heißen dann „Name 1“, „Name 2“ und so weiter.")}>
-                  <input className="input" autoComplete="off" maxLength={MAX_NAME} placeholder="Bot" value={baseName} onChange={(e) => setBaseName(e.target.value)} />
-                </Field>
-                <Field
-                  label={t("Anzahl")}
-                  hint={t("Wie viele Bots beitreten sollen (1–{n}).", { n: MAX_BOTS })}
-                  error={count === null ? t("Bitte eine Anzahl von 1 bis {n} Bots eingeben.", { n: MAX_BOTS }) : undefined}
-                >
-                  <input className="input mono" inputMode="numeric" autoComplete="off" value={countText} onChange={(e) => setCountText(e.target.value.replace(/\D/g, "").slice(0, 3))} />
-                </Field>
-              </div>
-            )}
-            {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
-          </div>
-          {problem && <div style={{ marginTop: 10 }}><Banner kind="error">{problem}</Banner></div>}
-          <div className="khb-actions">
-            <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
-            <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>
-          </div>
-          <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.")}</p>
-        </Card>
-        <Card
-          title={t("Bots")}
-          icon={<Bot size={18} />}
-          meta={rows.length ? t("{a} von {b} beigetreten", { a: joined, b: rows.length }) : undefined}
-          actions={rows.length ? <button className="btn sm" type="button" onClick={stopAll}><X size={14} /> {t("Alle trennen")}</button> : undefined}
-        >
-          {rows.length === 0 ? <p className="muted">{t("Noch keine Bots – oben PIN und Namen eingeben.")}</p> : (
-            <ul className="khb-list">
-              {rows.map((r) => (
-                <li key={r.id} className={`khb-row ${r.state}`}>
-                  <span className="khb-name">{r.name}</span>
-                  <span className="khb-state" role="status">{stateLabel(r)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <KahootBotsPanel />
       </div>
     </>
   );
