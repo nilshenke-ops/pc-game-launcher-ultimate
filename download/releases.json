@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.198.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion.exe",
+    "size": 109616617,
+    "sha256": "96138e79012f8b99c962dfceeed010602f52c7d576216d8505028af9a9ce92a2",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.198.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion-3.198.0-win-x64.zip",
+      "size": 103877656,
+      "sha256": "6d4bf0c2190e7a2949e4e925b5761b02a4ad90591097daf43f86c77d9555e0db"
+    },
+    "notes": "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner. · Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie.",
+    "changes": {
+      "neu": [
+        "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner.",
+        "Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "hth4vNYWDfM+foxX4DKu+MHmoiega7wja2SGUiY/iZ7v1WuDv2vSmIUbKWM4uhoPL4RXt/jL76c4EayX0Qhtig=="
+  },
+  {
     "version": "3.197.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1198,31 +1223,5 @@
       "behoben": []
     },
     "signature": "/w70BoKVh56F9RWM4I88FCgA3K2ODVGDpObBMYFpmGsYGLLj0MA8Ywdjl2vyXoqNfC8ieFENWZbWOEIN3BtQ5g=="
-  },
-  {
-    "version": "3.156.4",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.4/PCGameLauncherCompanion.exe",
-    "size": 109537729,
-    "sha256": "5b926ab65335a403b4c84b3fe3b5d630d815abda3630b3fdfc1b7c3be0cc7aa4",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.156.4-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.4/PCGameLauncherCompanion-3.156.4-win-x64.zip",
-      "size": 103799334,
-      "sha256": "8b7b693a4915c7d877cba75123b2a9dd25dd3da1711d1608b912d1a5e01bb8b6"
-    },
-    "notes": "Schach zu viert: Das Brett füllt jetzt den verfügbaren Platz (im Vollbild deutlich größer, auch auf iPad und PC).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Schach zu viert: Das Brett füllt jetzt den verfügbaren Platz (im Vollbild deutlich größer, auch auf iPad und PC)."
-      ],
-      "behoben": [
-        "Schach zu viert: Figuren sitzen exakt mittig auf ihren Feldern, nichts ist mehr verschoben."
-      ]
-    },
-    "signature": "a2vHlIEUyQmCUEuucgLFff4hEjFlP1w93vookkhDmz7gxpVPL4ZhZfID0AIG6IgStu0xoGl6TEQUSeXBLQv1AQ=="
   }
 ]

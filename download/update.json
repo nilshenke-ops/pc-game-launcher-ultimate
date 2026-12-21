@@ -1,24 +1,25 @@
 {
-  "version": "3.197.0",
+  "version": "3.198.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion.exe",
-  "size": 109602520,
-  "sha256": "037e62288dd50d98606103d298ea416d5fee358a17e0a9c4b9af208fd1d8402e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion.exe",
+  "size": 109616617,
+  "sha256": "96138e79012f8b99c962dfceeed010602f52c7d576216d8505028af9a9ce92a2",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.197.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion-3.197.0-win-x64.zip",
-    "size": 103863044,
-    "sha256": "f0c5e6d075a8713675adfbe6b99a042f41e15f6414ee8d61a62fb16ce9e32fb2"
+    "fileName": "PCGameLauncherCompanion-3.198.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion-3.198.0-win-x64.zip",
+    "size": 103877656,
+    "sha256": "6d4bf0c2190e7a2949e4e925b5761b02a4ad90591097daf43f86c77d9555e0db"
   },
-  "notes": "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere.",
+  "notes": "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner. · Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere."
+    "neu": [
+      "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner.",
+      "Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie."
     ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "2hBbXPAYzWLO5xOO5wGE1+zXxpcvMtoLZlT12jKHHbFqAsERGq3jt8adpz7mHHW6qV0kp4iCx6I8b7t8Y0HmKQ=="
+  "signature": "hth4vNYWDfM+foxX4DKu+MHmoiega7wja2SGUiY/iZ7v1WuDv2vSmIUbKWM4uhoPL4RXt/jL76c4EayX0Qhtig=="
 }
