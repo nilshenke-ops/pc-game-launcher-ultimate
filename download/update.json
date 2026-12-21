@@ -1,24 +1,24 @@
 {
-  "version": "3.194.0",
+  "version": "3.195.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion.exe",
-  "size": 109594759,
-  "sha256": "65d023f36aac7380a97fdda48e2c249d7c99b3cf4025dc37073b77f40f16bb43",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.195.0/PCGameLauncherCompanion.exe",
+  "size": 109593848,
+  "sha256": "cafe244bfe53ebd6a78d7818f54a27e31c01ea55b4bcb324d069bbb208b06128",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.194.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion-3.194.0-win-x64.zip",
-    "size": 103856050,
-    "sha256": "9b8507b4b4accfae542e2606e95a1645db847a79f9d2be346a644592c2d39ee6"
+    "fileName": "PCGameLauncherCompanion-3.195.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.195.0/PCGameLauncherCompanion-3.195.0-win-x64.zip",
+    "size": 103854951,
+    "sha256": "eb19d1f5d07743446a7ef6be19f3e8faf519b7613fa47db132da89f24be53ec1"
   },
-  "notes": "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN.",
+  "notes": "Kahoot beitreten: Kahoot öffnet sich jetzt direkt auf der Seite im Vollbild (oben „Schließen“) statt in einem neuen Tab; ein neuer Tab geht weiterhin auf Wunsch.",
   "changes": {
-    "neu": [
-      "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN."
+    "neu": [],
+    "verbessert": [
+      "Kahoot beitreten: Kahoot öffnet sich jetzt direkt auf der Seite im Vollbild (oben „Schließen“) statt in einem neuen Tab; ein neuer Tab geht weiterhin auf Wunsch."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "aBpUv9sw6QC4IaGDpnHRH3Sp4R+5UOh1rE8ji2IvMBB1z4N6WK91UIz5WYNIcg7UNT1IB4PCw46iCK0Dw8sCVg=="
+  "signature": "dOamEESx+HyqHgod7jfylaI7C18xAuHFaGc1AIpPxehUFaWg1uhwKA+0sqxiz2WL0wT1n7a9jNeKN+VdrDJpOQ=="
 }
