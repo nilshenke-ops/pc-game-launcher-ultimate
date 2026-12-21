@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.201.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.201.0/PCGameLauncherCompanion.exe",
+    "size": 109625608,
+    "sha256": "44ba7893072faad29166a2f7d86c5d3fbaedc58714b62e7811a54e26d30f772e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.201.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.201.0/PCGameLauncherCompanion-3.201.0-win-x64.zip",
+      "size": 103886592,
+      "sha256": "c286c5a212d77bed1c2bda413783211ef076d13c4ac2a3932f1d75bf2a414f34"
+    },
+    "notes": "Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde. · Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen. · Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche.",
+    "changes": {
+      "neu": [
+        "Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde.",
+        "Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen.",
+        "Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "Iin3V+JvoWlIZPSAiIbwRZSJAtwge9v6kZJSoTmABp7BfvXGlUXHOClo4Eai5sdfUdaikgy72QZKjMM33GctQw=="
+  },
+  {
     "version": "3.200.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1206,29 +1232,5 @@
       "behoben": []
     },
     "signature": "C/fLfcq9sIKgMXO8eDfeIJXO7kTJ1mdGAnUSB8rJmBMIqyLs/8YiXHBUohuXu6sRWF+lzwNk7albG7CIlfWQCA=="
-  },
-  {
-    "version": "3.158.1",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.1/PCGameLauncherCompanion.exe",
-    "size": 109566879,
-    "sha256": "65522fe4509d600f94c7638afab14754e00bb921395657c102646762521557ec",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.158.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.158.1/PCGameLauncherCompanion-3.158.1-win-x64.zip",
-      "size": 103828437,
-      "sha256": "dc23e536a6c594b832d2dc853227795304e9c69d2d225dfd10de1a60e4182934"
-    },
-    "notes": "Blockrätsel sieht jetzt aus wie das Original: blauer Hintergrund, dunkles Feld mit feinem Raster, flache Steine mit heller und dunkler Kante, große Punktzahl oben, Bestwert mit Krone und Blöcke ohne Kasten unter dem Feld. Neues Titelbild aus 3D-Blöcken (Blender).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel sieht jetzt aus wie das Original: blauer Hintergrund, dunkles Feld mit feinem Raster, flache Steine mit heller und dunkler Kante, große Punktzahl oben, Bestwert mit Krone und Blöcke ohne Kasten unter dem Feld. Neues Titelbild aus 3D-Blöcken (Blender)."
-      ],
-      "behoben": []
-    },
-    "signature": "chM/2lh6YYlm5NQ92FSd//vhQNFy5EQewTL1vIe+qgy/hwTI6szKGJPNmQc/rmbGuBkCl1jiT7Avf6lr1h4bWQ=="
   }
 ]
