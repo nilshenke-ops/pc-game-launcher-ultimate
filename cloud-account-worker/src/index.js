@@ -8,6 +8,8 @@
 //   POST /api/account/rekey    { user, key, newUser, newKey, blob }  (change user name and/or password; the data is sealed anew by the client)
 //   POST /api/account/delete   { user, key }
 //   POST /api/sync/…                       -> automatic sync PC ↔ cloud ↔ devices (see sync.js)
+//   GET  /api/kahoot/session?pin=<PIN>     -> Kahoot session token + challenge for the bots (see kahoot.js)
+//   GET  /api/kahoot/ws?pin=<PIN>&token=…  -> WebSocket relay to kahoot.it for the bots (see kahoot.js)
 //
 // Everything outside /api is the built hosted app (env.ASSETS, see wrangler.json). The browser sends only a derived
 // login key (never the password) and an AES-GCM ciphertext it alone can open; the server keeps a PBKDF2 hash of
@@ -16,6 +18,7 @@
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
+import { handleKahoot, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
 
 // The cloud link (PC ↔ devices of one account) lives in a Durable Object – see link.js.
@@ -46,6 +49,8 @@ export default {
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
     if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
+    if (url.pathname === "/api/kahoot/ws") return handleKahootSocket(request, env, url);
+    if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
     if (env.ASSETS) return env.ASSETS.fetch(request);

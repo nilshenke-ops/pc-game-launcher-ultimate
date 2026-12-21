@@ -1,0 +1,201 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Bot, Gamepad, X } from "lucide-react";
+import { t } from "../lib/i18n";
+import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
+import {
+  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin, type BotStatus,
+} from "../lib/kahoot-bots";
+import "./kahoot-join.css";
+
+interface Row extends BotStatus { id: number; name: string }
+type NameMode = "numbered" | "custom";
+
+function describeError(s: BotStatus): string {
+  switch (s.code) {
+    case "service": return t("Der Kahoot-Dienst ist nicht erreichbar – bitte Internetverbindung prüfen.");
+    case "not-found": return t("Dieses Spiel gibt es nicht (PIN prüfen) oder es ist schon beendet.");
+    case "invalid-pin": return t("Bitte eine gültige Spiel-PIN eingeben.");
+    case "duplicate-name": return t("Dieser Name wird im Spiel schon benutzt – bitte einen anderen wählen.");
+    case "two-step": return t("Dieses Spiel nutzt den 2-Schritt-Beitritt – Bots können nicht beitreten.");
+    case "locked": return t("Das Spiel ist gesperrt – der Spielleiter muss es wieder öffnen.");
+    case "timeout": return t("Der Beitritt dauert zu lange – bitte erneut versuchen.");
+    case "websocket": return t("Verbindung zu Kahoot fehlgeschlagen.");
+    case "rate-limited": return t("Zu viele Anfragen in kurzer Zeit. Bitte ein paar Sekunden warten.");
+    case "join-rejected": return s.detail ? t("Kahoot hat den Beitritt abgelehnt: {m}", { m: s.detail }) : t("Kahoot hat den Beitritt abgelehnt.");
+    default: return t("Unbekannter Fehler beim Beitritt.");
+  }
+}
+
+function stateLabel(s: BotStatus): string {
+  if (s.state === "error") return describeError(s);
+  switch (s.state) {
+    case "waiting": return t("Wartet");
+    case "connecting": return t("Verbinde …");
+    case "joining": return t("Trete bei …");
+    case "joined": return t("Beigetreten");
+    case "ended": return t("Spiel beendet");
+    case "kicked": return t("Vom Spielleiter entfernt");
+    case "disconnected": return t("Verbindung getrennt.");
+    default: return t("Getrennt");
+  }
+}
+
+const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * Bot form + bot list: game PIN, name mode (numbered or custom names), how many bots, live status per bot.
+ * It sits directly on the "Kahoot beitreten" page (embedded) and is also its own page (/kahoot/bots).
+ */
+export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
+  const [pin, setPin] = useState("");
+  const [mode, setMode] = useState<NameMode>("numbered");
+  const [baseName, setBaseName] = useState("Bot");
+  const [countText, setCountText] = useState("5");
+  const [namesText, setNamesText] = useState("");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [problem, setProblem] = useState("");
+  const [starting, setStarting] = useState(false);
+  const botsRef = useRef(new Map<number, KahootBot>());
+  const runRef = useRef(0);
+
+  const cleanPin = pin.replace(/\D/g, "").slice(0, 10);
+  const pinOk = validPin(cleanPin);
+  const count = parseBotCount(countText);
+  const names = useMemo(
+    () => (mode === "custom" ? botNamesFromText(namesText) : numberedBotNames(baseName, count ?? 0)),
+    [mode, namesText, baseName, count],
+  );
+  const preview = names.length ? names.slice(0, 12).join(", ") + (names.length > 12 ? ` … (+${names.length - 12})` : "") : "";
+
+  const disconnectAll = () => {
+    runRef.current++;
+    botsRef.current.forEach((b) => b.stop());
+    botsRef.current.clear();
+    setRows((rs) => rs.map((r) => (r.state === "waiting" || r.state === "connecting" || r.state === "joining" || r.state === "joined" ? { ...r, state: "left", code: undefined, detail: undefined } : r)));
+  };
+
+  // Leaving the page closes every bot connection.
+  useEffect(() => () => {
+    runRef.current++;
+    botsRef.current.forEach((b) => b.stop());
+    botsRef.current.clear();
+  }, []);
+
+  const stopAll = () => {
+    disconnectAll();
+    setStarting(false);
+  };
+
+  const start = () => {
+    if (!pinOk) { setProblem(t("Bitte eine gültige Spiel-PIN eingeben.")); return; }
+    if (mode === "numbered" && count === null) { setProblem(t("Bitte eine Anzahl von 1 bis {n} Bots eingeben.", { n: MAX_BOTS })); return; }
+    if (names.length === 0) { setProblem(t("Bitte mindestens einen Bot-Namen eingeben.")); return; }
+    if (names.length > MAX_BOTS) { setProblem(t("Zu viele Bots – höchstens {n} auf einmal.", { n: MAX_BOTS })); return; }
+    if (duplicateBotName(names)) { setProblem(t("Jeder Name darf nur einmal vorkommen.")); return; }
+    setProblem("");
+    disconnectAll();
+    const run = runRef.current;
+    const map = new Map<number, KahootBot>();
+    botsRef.current = map;
+    const created: Row[] = names.map((name, i) => ({ id: run * 1000 + i, name, state: "waiting" }));
+    setRows(created);
+    setStarting(true);
+    const deps = browserBotDeps();
+    const update = (id: number, s: BotStatus) => setRows((rs) => rs.map((r) => (r.id === id ? { id: r.id, name: r.name, ...s } : r)));
+    void (async () => {
+      for (const row of created) {
+        if (runRef.current !== run || botsRef.current !== map) break;
+        if (row !== created[0]) await pause(350 + Math.random() * 350); // stagger: Kahoot does not like a burst of joins
+        if (runRef.current !== run || botsRef.current !== map) break;
+        const bot = new KahootBot(row.name, deps, (s) => update(row.id, s));
+        map.set(row.id, bot);
+        update(row.id, { state: "connecting" });
+        void bot.start(cleanPin);
+      }
+      if (runRef.current === run) setStarting(false);
+    })();
+  };
+
+  const joined = rows.filter((r) => r.state === "joined").length;
+  // While bots are still being created or connecting, a second click would silently drop them: keep the button off.
+  const busy = starting || rows.some((r) => r.state === "waiting" || r.state === "connecting" || r.state === "joining");
+
+  return (
+    <>
+      {embedded && (
+        <div className="khb-embed-head">
+          <h2><Bot size={18} /> {t("Kahoot-Bots")}</h2>
+          <p className="muted">{t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")}</p>
+        </div>
+      )}
+      <Card title={t("Spiel-PIN")} icon={<Gamepad size={18} />}>
+        <div className="khb-form">
+          <Field label={t("Spiel-PIN")} hint={t("Die PIN steht beim Spielleiter auf dem Bildschirm.")}>
+            <input className="input mono" inputMode="numeric" autoComplete="off" placeholder="123456" value={cleanPin} onChange={(e) => setPin(e.target.value)} style={{ fontSize: "1.4rem", letterSpacing: ".15em" }} />
+          </Field>
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            label={t("Namensart")}
+            options={[{ value: "numbered", label: t("Nummeriert") }, { value: "custom", label: t("Eigene Namen") }]}
+          />
+          {mode === "custom" ? (
+            <Field label={t("Bot-Namen")} hint={t("Einer pro Zeile oder mit Komma getrennt – höchstens {n} Bots. Jeder Name darf nur einmal vorkommen.", { n: MAX_BOTS })}>
+              <textarea className="input mono" rows={5} spellCheck={false} autoComplete="off" placeholder={"Bot 1\nBot 2\nBot 3"} value={namesText} onChange={(e) => setNamesText(e.target.value)} />
+            </Field>
+          ) : (
+            <div className="khb-row2">
+              <Field label={t("Name")} hint={t("Die Bots heißen dann „Name 1“, „Name 2“ und so weiter.")}>
+                <input className="input" autoComplete="off" maxLength={MAX_NAME} placeholder="Bot" value={baseName} onChange={(e) => setBaseName(e.target.value)} />
+              </Field>
+              <Field
+                label={t("Anzahl")}
+                hint={t("Wie viele Bots beitreten sollen (1–{n}).", { n: MAX_BOTS })}
+                error={count === null ? t("Bitte eine Anzahl von 1 bis {n} Bots eingeben.", { n: MAX_BOTS }) : undefined}
+              >
+                <input className="input mono" inputMode="numeric" autoComplete="off" value={countText} onChange={(e) => setCountText(e.target.value.replace(/\D/g, "").slice(0, 3))} />
+              </Field>
+            </div>
+          )}
+          {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
+        </div>
+        {problem && <div style={{ marginTop: 10 }}><Banner kind="error">{problem}</Banner></div>}
+        <div className="khb-actions">
+          <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
+          {!embedded && <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>}
+        </div>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.")}</p>
+      </Card>
+      <Card
+        title={t("Bots")}
+        icon={<Bot size={18} />}
+        meta={rows.length ? t("{a} von {b} beigetreten", { a: joined, b: rows.length }) : undefined}
+        actions={rows.length ? <button className="btn sm" type="button" onClick={stopAll}><X size={14} /> {t("Alle trennen")}</button> : undefined}
+      >
+        {rows.length === 0 ? <p className="muted">{t("Noch keine Bots – oben PIN und Namen eingeben.")}</p> : (
+          <ul className="khb-list">
+            {rows.map((r) => (
+              <li key={r.id} className={`khb-row ${r.state}`}>
+                <span className="khb-name">{r.name}</span>
+                <span className="khb-state" role="status">{stateLabel(r)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>
+  );
+}
+
+/** Own page /kahoot/bots: same panel with its own page heading. */
+export default function KahootBots() {
+  return (
+    <>
+      <PageHead eyebrow={t("Spielen")} title={t("Kahoot-Bots")} text={t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")} />
+      <div className="stack">
+        <KahootBotsPanel />
+      </div>
+    </>
+  );
+}
