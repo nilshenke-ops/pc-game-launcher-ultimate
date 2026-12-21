@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.196.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion.exe",
+    "size": 109601108,
+    "sha256": "3fa0090622aba6a8355c364858ab8f5960b5c4ecec575c1a2bd17ff93c6b6912",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.196.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion-3.196.0-win-x64.zip",
+      "size": 103861841,
+      "sha256": "5f9ab9f1a5f6e0b76920301bb885fd178787be61cb8d0afb3d795bf610aff390"
+    },
+    "notes": "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch. · Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus).",
+    "changes": {
+      "neu": [
+        "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch.",
+        "Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus)."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "BpJHJC0vHrF6Vuc4AhNDLxAvupexNMnNVR3EjeuO1+foU5tgWKpWk3yQk33Zd9Xtp3KXOr3En4BROZE7p/AWKw=="
+  },
+  {
     "version": "3.195.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1199,29 +1224,5 @@
       "behoben": []
     },
     "signature": "x7mnDSG9VCKFyrpSOh1w7MDKb983hcGa/c97vg3kxa+TosjaqJqycYaCz/zOUlFu+J6N2VMx7LgqwNZuR1EA9Q=="
-  },
-  {
-    "version": "3.156.2",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.2/PCGameLauncherCompanion.exe",
-    "size": 109535737,
-    "sha256": "4b5f2275202c08fefa2fc5f36570ac149d1639c1d572fa9b45e043378505b4c5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.156.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.2/PCGameLauncherCompanion-3.156.2-win-x64.zip",
-      "size": 103797236,
-      "sha256": "585e4b90e49b84848f0a44e7c27c5fd920803219f827523d5bda80f364ac9a85"
-    },
-    "notes": "JARVIS: Wartet er auf einen ausgelasteten kostenlosen KI-Dienst, steht im Chat jetzt eine Meldung mit laufendem Countdown („… ich warte 17 s und frage dann automatisch noch einmal“).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS: Wartet er auf einen ausgelasteten kostenlosen KI-Dienst, steht im Chat jetzt eine Meldung mit laufendem Countdown („… ich warte 17 s und frage dann automatisch noch einmal“)."
-      ],
-      "behoben": []
-    },
-    "signature": "6ayg+04piVmXm/a8L+iz+j8iTx202zZ/Q6PVyrosBf3NmNI48a19dAMFB+5ZDAYq0QBjgC3C324YSfvIaN8Sig=="
   }
 ]
