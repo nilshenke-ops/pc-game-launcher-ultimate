@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.203.1 – 2026-12-21
+### Verbessert
+- Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen
+- Kahoot-Bots: Rate-Limit pro IP, WebSocket-Relay über den Worker, Review-Fixes
+- Kahoot-Bots: WebSocket-Relay nur für erlaubte Origins
+- Kahoot-Bots direkt auf der Seite "Kahoot beitreten"
+
 ## 3.203.0 – 2026-12-21
 
 ### Neu
