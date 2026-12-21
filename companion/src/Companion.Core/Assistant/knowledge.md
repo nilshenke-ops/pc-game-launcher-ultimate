@@ -118,7 +118,7 @@ System → Spiele verschieben → Spiel wählen. Zuerst steht der offizielle Weg
 ## Kahoot beitreten
 Seite: /kahoot
 Stichworte: kahoot quiz pin spiel pin beitreten join schule klasse
-Spielbegleiter → Kahoot beitreten. Spiel-PIN eingeben und „Beitreten“ antippen: die offizielle Seite kahoot.it öffnet sich mit der PIN, dort nur noch den Namen eingeben. Es gibt keine Bots und keine Lösungen – gespielt wird ganz normal auf kahoot.it.
+Spielbegleiter → Kahoot beitreten. Spiel-PIN eingeben und „Beitreten“ antippen: Kahoot öffnet sich direkt in der Seite (Vollbild, oben „Schließen“), dort nur noch den Namen eingeben; „Lieber in neuem Tab öffnen“ geht auch. Es gibt keine Bots und keine Lösungen – gespielt wird ganz normal auf kahoot.it.
 
 ## Spiele-Journal (Wo war ich?, Zielpfade, Sammlung, Story)
 Seite: /journal
