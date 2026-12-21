@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.197.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion.exe",
+    "size": 109602520,
+    "sha256": "037e62288dd50d98606103d298ea416d5fee358a17e0a9c4b9af208fd1d8402e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.197.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion-3.197.0-win-x64.zip",
+      "size": 103863044,
+      "sha256": "f0c5e6d075a8713675adfbe6b99a042f41e15f6414ee8d61a62fb16ce9e32fb2"
+    },
+    "notes": "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere."
+      ],
+      "behoben": []
+    },
+    "signature": "2hBbXPAYzWLO5xOO5wGE1+zXxpcvMtoLZlT12jKHHbFqAsERGq3jt8adpz7mHHW6qV0kp4iCx6I8b7t8Y0HmKQ=="
+  },
+  {
     "version": "3.196.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1200,29 +1224,5 @@
       ]
     },
     "signature": "a2vHlIEUyQmCUEuucgLFff4hEjFlP1w93vookkhDmz7gxpVPL4ZhZfID0AIG6IgStu0xoGl6TEQUSeXBLQv1AQ=="
-  },
-  {
-    "version": "3.156.3",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion.exe",
-    "size": 109538188,
-    "sha256": "c6a6824ebc6a97f57d69f3316b2cd70e1c6bcbe0a8ebb8c9b372ce2bab21e74e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.156.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.156.3/PCGameLauncherCompanion-3.156.3-win-x64.zip",
-      "size": 103799965,
-      "sha256": "f08fc218226376d9785f12fa72ce6b71f4414efbb00de8277e025275b9ce8a94"
-    },
-    "notes": "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS-Recherche: Auch bei der Recherche zeigt JARVIS jetzt die Wartemeldung mit Countdown, wenn die kostenlosen KI-Dienste ausgelastet sind, und zeigt die Antwort schon beim Schreiben."
-      ],
-      "behoben": []
-    },
-    "signature": "x7mnDSG9VCKFyrpSOh1w7MDKb983hcGa/c97vg3kxa+TosjaqJqycYaCz/zOUlFu+J6N2VMx7LgqwNZuR1EA9Q=="
   }
 ]

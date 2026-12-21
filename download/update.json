@@ -1,25 +1,24 @@
 {
-  "version": "3.196.0",
+  "version": "3.197.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion.exe",
-  "size": 109601108,
-  "sha256": "3fa0090622aba6a8355c364858ab8f5960b5c4ecec575c1a2bd17ff93c6b6912",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion.exe",
+  "size": 109602520,
+  "sha256": "037e62288dd50d98606103d298ea416d5fee358a17e0a9c4b9af208fd1d8402e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.196.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion-3.196.0-win-x64.zip",
-    "size": 103861841,
-    "sha256": "5f9ab9f1a5f6e0b76920301bb885fd178787be61cb8d0afb3d795bf610aff390"
+    "fileName": "PCGameLauncherCompanion-3.197.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.197.0/PCGameLauncherCompanion-3.197.0-win-x64.zip",
+    "size": 103863044,
+    "sha256": "f0c5e6d075a8713675adfbe6b99a042f41e15f6414ee8d61a62fb16ce9e32fb2"
   },
-  "notes": "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch. · Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus).",
+  "notes": "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere.",
   "changes": {
-    "neu": [
-      "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch.",
-      "Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus)."
+    "neu": [],
+    "verbessert": [
+      "Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "BpJHJC0vHrF6Vuc4AhNDLxAvupexNMnNVR3EjeuO1+foU5tgWKpWk3yQk33Zd9Xtp3KXOr3En4BROZE7p/AWKw=="
+  "signature": "2hBbXPAYzWLO5xOO5wGE1+zXxpcvMtoLZlT12jKHHbFqAsERGq3jt8adpz7mHHW6qV0kp4iCx6I8b7t8Y0HmKQ=="
 }
