@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, Gamepad, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bot, ExternalLink, Gamepad, X } from "lucide-react";
 import "./kahoot-join.css";
 import { t } from "../lib/i18n";
+import { validPin } from "../lib/kahoot-bots";
 import { PageHead, Card } from "../components/ui";
 
-/** Kahoot game PIN → the official kahoot.it join page with the PIN filled in (nothing else: no bots, no answers). */
+/** Kahoot game PIN → the official kahoot.it join page with the PIN filled in (the bots have their own page: /kahoot/bots). */
 export const kahootUrl = (pin: string) => `https://kahoot.it/?pin=${encodeURIComponent(pin)}&refer_method=link`;
-export const validPin = (pin: string) => /^\d{4,10}$/.test(pin);
 
 export default function KahootJoin() {
   const [pin, setPin] = useState(""), [playing, setPlaying] = useState<string | null>(null);
@@ -21,7 +22,10 @@ export default function KahootJoin() {
           <input className="input grow mono" inputMode="numeric" autoComplete="off" placeholder="123456" aria-label={t("Spiel-PIN")} value={clean} onChange={(e) => setPin(e.target.value)} style={{ fontSize: "1.6rem", letterSpacing: ".2em", minWidth: 0 }} />
           <button className="btn primary" type="submit" disabled={!ok}><Gamepad size={16} /> {t("Beitreten")}</button>
         </form>
-        {ok && <button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => window.open(kahootUrl(clean), "_blank", "noopener,noreferrer")}><ExternalLink size={14} /> {t("Lieber in neuem Tab öffnen")}</button>}
+        <div className="row" style={{ marginTop: 10, gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          {ok && <button type="button" className="btn sm" onClick={() => window.open(kahootUrl(clean), "_blank", "noopener,noreferrer")}><ExternalLink size={14} /> {t("Lieber in neuem Tab öffnen")}</button>}
+          <Link to="/kahoot/bots" className="btn sm"><Bot size={14} /> {t("Kahoot-Bots")}</Link>
+        </div>
         <p className="muted" style={{ marginTop: 10 }}>{t("Die PIN steht beim Spielleiter auf dem Bildschirm (meist 6–7 Ziffern). Gespielt wird auf kahoot.it.")}</p>
       </Card>
       {playing && createPortal(

@@ -1,0 +1,146 @@
+// Real WebSocket round trip of the Kahoot bots against a small Kahoot-like test server:
+// HTTP session proxy → challenge solving → CometD handshake → login → duplicate name → disconnect.
+import { afterEach, describe, expect, it } from "vitest";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { WebSocket, WebSocketServer } from "ws";
+import {
+  KahootBot, fetchKahootSession, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
+} from "./kahoot-bots";
+
+const MESSAGE = "KWWegtcjd7X3zvwL98druR5Vj58Om8OBSpDYO2px2MEMF6KW7JqhxeuSXyqqxWeYGiiRsSRTWgn67DcJBTGV08XJEBQjGWYeWJyR";
+const CHALLENGE = `decode.call(this, '${MESSAGE}'); function decode(message) { var offset = (20 + ((61 + 3) + 22 + 86)); return message; }`;
+const PLAIN_TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113cc1c8fcfe830a3a01e382b8252dd9";
+const HEADER = (() => {
+  const key = solveChallenge(CHALLENGE);
+  return Buffer.from([...PLAIN_TOKEN].map((c, i) => c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).toString("base64");
+})();
+
+interface FakeServer { wss: WebSocketServer; port: number; logins: string[]; close: () => Promise<void> }
+const openServers: FakeServer[] = [];
+afterEach(async () => { while (openServers.length) await openServers.pop()!.close(); });
+
+async function startFakeKahoot(): Promise<FakeServer> {
+  const logins: string[] = [];
+  const http: Server = createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    const u = new URL(req.url ?? "/", "http://127.0.0.1");
+    if (u.pathname === "/api/kahoot/session" && u.searchParams.get("pin") === "123456") {
+      res.end(JSON.stringify({ ok: true, token: HEADER, challenge: CHALLENGE, namerator: false }));
+      return;
+    }
+    res.statusCode = 404;
+    res.end(JSON.stringify({ ok: false, error: "not-found" }));
+  });
+  const wss = new WebSocketServer({ noServer: true });
+  http.on("upgrade", (req, socket, head) => {
+    const u = new URL(req.url ?? "/", "http://127.0.0.1");
+    const m = /^\/cometd\/(\d+)\/([^/]+)$/.exec(u.pathname);
+    // Like Kahoot: the WebSocket path must carry the session token decoded from the challenge.
+    if (!m || m[1] !== "123456" || decodeURIComponent(m[2]) !== PLAIN_TOKEN) { socket.destroy(); return; }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws));
+  });
+  let seq = 0;
+  wss.on("connection", (ws) => {
+    const clientId = `client-${++seq}`;
+    let answeredConnect = false;
+    ws.on("message", (raw) => {
+      let packets: Record<string, unknown>[];
+      try { packets = JSON.parse(String(raw)) as Record<string, unknown>[]; } catch { return; }
+      for (const p of packets) {
+        const ext = p.ext as { timesync?: { tc?: number } } | undefined;
+        if (p.channel === "/meta/handshake") {
+          ws.send(JSON.stringify([{ channel: "/meta/handshake", successful: true, clientId, version: "1.0", ext: { ack: true, timesync: { p: 1, tc: ext?.timesync?.tc ?? Date.now(), ts: Date.now() } } }]));
+        } else if (p.channel === "/meta/connect") {
+          // Answer only the first connect (advice timeout 0); later heartbeats stay open like a long-poll.
+          if (!answeredConnect) {
+            answeredConnect = true;
+            ws.send(JSON.stringify([{ channel: "/meta/connect", successful: true, clientId, ext: { ack: 1, timesync: { tc: Date.now(), ts: Date.now() } }, advice: { reconnect: "retry" } }]));
+          }
+        } else if (p.channel === "/service/controller") {
+          const data = p.data as { type?: string; name?: string } | undefined;
+          if (data?.type === "login") {
+            const name = String(data.name ?? "");
+            if (logins.includes(name)) {
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", error: "USER_INPUT", description: "Duplicate name" } }]));
+            } else {
+              logins.push(name);
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid: `player-${logins.length}` } }]));
+            }
+          }
+        }
+      }
+    });
+  });
+  await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
+  const port = (http.address() as AddressInfo).port;
+  const server: FakeServer = {
+    wss, port, logins,
+    close: async () => {
+      for (const c of wss.clients) c.terminate();
+      await new Promise<void>((resolve) => wss.close(() => resolve()));
+      await new Promise<void>((resolve) => http.close(() => resolve()));
+    },
+  };
+  openServers.push(server);
+  return server;
+}
+
+function deps(port: number): BotDeps {
+  return {
+    fetchSession: (pin) => fetchKahootSession(pin, fetch, `http://127.0.0.1:${port}`),
+    createSocket: (url) => new WebSocket(`ws://127.0.0.1:${port}${new URL(url).pathname}`) as unknown as BotSocket,
+    now: () => Date.now(),
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+    userAgent: "TestBrowser/1.0",
+    screen: { width: 1920, height: 1080 },
+    loginDelayMs: 60,
+    joinTimeoutMs: 5000,
+  };
+}
+
+async function waitFor(check: () => boolean, ms = 5000): Promise<void> {
+  const until = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > until) throw new Error("waitFor: Zeit abgelaufen");
+    await new Promise((resolve) => setTimeout(resolve, 15));
+  }
+}
+
+describe("Kahoot-Bots über echte WebSockets", () => {
+  it("zwei Bots treten bei, ein doppelter Name wird abgelehnt, Trennen schließt die Verbindung", async () => {
+    const srv = await startFakeKahoot();
+    let s1: BotStatus = { state: "waiting" };
+    let s2: BotStatus = { state: "waiting" };
+    let dup: BotStatus = { state: "waiting" };
+    const b1 = new KahootBot("Bot 1", deps(srv.port), (s) => { s1 = s; });
+    const b2 = new KahootBot("Bot 2", deps(srv.port), (s) => { s2 = s; });
+    void b1.start("123456");
+    void b2.start("123456");
+    await waitFor(() => s1.state === "joined" && s2.state === "joined");
+    expect([...srv.logins].sort()).toEqual(["Bot 1", "Bot 2"]);
+    expect(srv.wss.clients.size).toBe(2);
+
+    const b3 = new KahootBot("Bot 1", deps(srv.port), (s) => { dup = s; });
+    void b3.start("123456");
+    await waitFor(() => dup.state === "error");
+    expect(dup).toMatchObject({ state: "error", code: "duplicate-name", detail: "Duplicate name" });
+    await waitFor(() => srv.wss.clients.size === 2);
+
+    b1.stop();
+    expect(s1.state).toBe("left");
+    await waitFor(() => srv.wss.clients.size === 1);
+    b2.stop();
+    await waitFor(() => srv.wss.clients.size === 0);
+  });
+
+  it("ein unbekanntes Spiel meldet 'nicht gefunden'", async () => {
+    const srv = await startFakeKahoot();
+    let s: BotStatus = { state: "waiting" };
+    const bot = new KahootBot("Bot", deps(srv.port), (x) => { s = x; });
+    await bot.start("999999");
+    expect(s).toMatchObject({ state: "error", code: "not-found" });
+    expect(srv.wss.clients.size).toBe(0);
+  });
+});

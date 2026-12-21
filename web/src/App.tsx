@@ -58,6 +58,7 @@ const ControlPage = lazyRetry(() => import("./pages/Control"));
 const MovePage = lazyRetry(() => import("./pages/Move"));
 const JournalPage = lazyRetry(() => import("./pages/Journal"));
 const KahootJoinPage = lazyRetry(() => import("./pages/KahootJoin"));
+const KahootBotsPage = lazyRetry(() => import("./pages/KahootBots"));
 const WikiPage = lazyRetry(() => import("./pages/Wiki"));
 const PlayPage = lazyRetry(() => import("./pages/Play"));
 const WorldsPage = lazyRetry(() => import("./pages/Worlds"));
@@ -258,6 +259,7 @@ function Gate() {
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/kahoot" element={<KahootJoinPage />} />
+          <Route path="/kahoot/bots" element={<KahootBotsPage />} />
           <Route path="/wiki" element={<WikiPage />} />
           <Route path="/play" element={<PlayPage />} />
           <Route path="/worlds" element={<WorldsPage />} />
