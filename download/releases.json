@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.199.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion.exe",
+    "size": 109617102,
+    "sha256": "a5317b098547cae30d88d8bd33e5410bd441283ab48b6c5acb2a47d749e3a578",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.199.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion-3.199.0-win-x64.zip",
+      "size": 103878119,
+      "sha256": "7b510362524852a8e86b6276f8d824eedc3e864ccf2c3cdc78c0e44955d5a8de"
+    },
+    "notes": "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum. · Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist. · Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren.",
+    "changes": {
+      "neu": [
+        "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum.",
+        "Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist.",
+        "Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren."
+      ],
+      "verbessert": [
+        "Freundesliste übersichtlicher: Avatare mit Online-Punkt, klarere Zeilen, ruhigerer Chat."
+      ],
+      "behoben": []
+    },
+    "signature": "b6B1IcHNwFNazY5BgQoSUKXzT8vFO6alN73M/uxXvtMp6N6TJJAPLMO56WPrVqZQw8rADucnjSh9ZZuFJEcQyg=="
+  },
+  {
     "version": "3.198.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1199,29 +1227,5 @@
       "behoben": []
     },
     "signature": "vBdO0gQgqF0YoIw6D0v3BJx5pr2L0iIMn/t3dvJNzzA+5h05w2/KjVYXfYKAX99r1DtLpzPauivnSPd41uvixg=="
-  },
-  {
-    "version": "3.157.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion.exe",
-    "size": 109539564,
-    "sha256": "86bf98366620364fe4dc020c29b9dbe234c2b28e6be27354efb6976cc31ec4f7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.157.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.157.0/PCGameLauncherCompanion-3.157.0-win-x64.zip",
-      "size": 103801231,
-      "sha256": "0a51fa5495570bfaca4730af80996cbcf9ae9b4c73df0dafc16fddc2b37d7e25"
-    },
-    "notes": "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel wie im Original: Der Block schwebt beim Ziehen über dem Finger, die Vorschau zeigt, welche Reihen und Spalten verschwinden würden, die Steine sind glänzend, gelöschte Linien platzen auf und eine Punkte-Anzeige mit Serie erscheint."
-      ],
-      "behoben": []
-    },
-    "signature": "/w70BoKVh56F9RWM4I88FCgA3K2ODVGDpObBMYFpmGsYGLLj0MA8Ywdjl2vyXoqNfC8ieFENWZbWOEIN3BtQ5g=="
   }
 ]
