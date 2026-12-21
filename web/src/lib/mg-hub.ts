@@ -30,3 +30,22 @@ export function matchGame(q: string, fields: string[]): boolean {
   const hay = norm(fields.join(" "));
   return words.every((w) => hay.includes(w));
 }
+
+/** Daily-game streak: played the game of the day on consecutive days. `day` is yyyy-mm-dd (local). */
+export type Streak = { last: string; cur: number; best: number };
+export const EMPTY_STREAK: Streak = { last: "", cur: 0, best: 0 };
+export function bumpStreak(s: Streak, day: string): Streak {
+  if (s.last === day) return s;
+  const prev = new Date(`${day}T12:00:00`); prev.setDate(prev.getDate() - 1);
+  const y = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}-${String(prev.getDate()).padStart(2, "0")}`;
+  const cur = s.last === y ? s.cur + 1 : 1;
+  return { last: day, cur, best: Math.max(s.best, cur) };
+}
+/** Streak as shown today: it is lost once a whole day was skipped. */
+export function liveStreak(s: Streak, day: string): number {
+  if (!s.last) return 0; if (s.last === day) return s.cur;
+  return bumpStreak(s, day).cur === s.cur + 1 ? s.cur : 0;
+}
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** Most played games, highest first. */
+export const topPlayed = (count: Record<string, number>, n = 5) => Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);

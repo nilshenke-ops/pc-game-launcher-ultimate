@@ -1,7 +1,8 @@
 // "Helfer" (3.198): a searchable box of small calculators and text tools. All logic lives in lib/helpers.ts (unit-tested);
 // this page is only inputs and results. Favourites and the last used inputs stay on this device.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Copy, Search, Star } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Copy, Link2, Search, Star } from "lucide-react";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { readJson, writeJson } from "../lib/rpc";
@@ -387,6 +388,14 @@ const TOOLS: { id: string; title: string; cat: Cat; icon: string; C: () => React
 const CATS: [Cat | "all" | "fav", string][] = [["all", "Alle"], ["fav", "Favoriten"], ["gaming", "Gaming"], ["rechnen", "Rechnen"], ["alltag", "Alltag"], ["text", "Text"], ["zufall", "Zufall"]];
 
 export default function Helpers() {
+  const [params] = useSearchParams(), deep = params.get("tool");
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (deep && TOOLS.some((x) => x.id === deep)) { setOpen(deep); window.setTimeout(() => document.getElementById(`hp-${deep}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150); } }, [deep]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { const el = e.target as HTMLElement; if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && !el.isContentEditable) { e.preventDefault(); search.current?.focus(); } };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, []);
+  const share = (id: string) => copy(`${location.href.split("#")[0]}#/helfer?tool=${id}`);
   const [q, setQ] = useState(""), [cat, setCat] = useStored<Cat | "all" | "fav">("pgl.hp.cat", "all"), [fav, setFav] = useStored<string[]>("pgl.hp.fav", []), [open, setOpen] = useStored<string>("pgl.hp.open", "sens");
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -398,7 +407,7 @@ export default function Helpers() {
     <div className="stack">
       <PageHead eyebrow={t("Werkzeuge")} title={t("Helfer")} text={t("{n} kleine Rechner und Werkzeuge für Gaming, Schule und Alltag – mit Suche und Favoriten. Alles läuft nur hier im Browser.", { n: TOOLS.length })} />
       <div className="hp-bar">
-        <label className="hp-search"><Search size={16} /><input type="search" placeholder={t("Werkzeug suchen …")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("Werkzeug suchen …")} /></label>
+        <label className="hp-search"><Search size={16} /><input ref={search} type="search" placeholder={t("Werkzeug suchen … (Taste /)")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("Werkzeug suchen …")} /></label>
         <div className="hp-chips" role="tablist">{CATS.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={cat === id} className={`chip ${cat === id ? "on" : ""}`} onClick={() => setCat(id)}>{t(l)}{id === "fav" && fav.length ? ` (${fav.length})` : ""}</button>)}</div>
       </div>
       {list.length === 0 && <p className="muted">{cat === "fav" ? t("Noch keine Favoriten – tippe bei einem Werkzeug auf den Stern.") : t("Nichts gefunden.")}</p>}
@@ -406,9 +415,10 @@ export default function Helpers() {
         {list.map(({ id, title, icon, C }) => {
           const isOpen = open === id || list.length === 1;
           return (
-            <section key={id} className={`card hp-card ${isOpen ? "open" : ""}`}>
+            <section key={id} id={`hp-${id}`} className={`card hp-card ${isOpen ? "open" : ""}`}>
               <header>
                 <button type="button" className="hp-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? "" : id)}><span className="hp-ico" aria-hidden="true">{icon}</span><b>{t(title)}</b></button>
+                {isOpen && <button type="button" className="hp-star" aria-label={t("Link zu diesem Werkzeug kopieren")} title={t("Link zu diesem Werkzeug kopieren")} onClick={() => share(id)}><Link2 size={17} /></button>}
                 <button type="button" className={`hp-star ${fav.includes(id) ? "on" : ""}`} aria-label={fav.includes(id) ? t("Aus Favoriten entfernen") : t("Zu Favoriten")} aria-pressed={fav.includes(id)} onClick={() => toggleFav(id)}><Star size={17} /></button>
               </header>
               {isOpen && <div className="hp-body"><C /></div>}
