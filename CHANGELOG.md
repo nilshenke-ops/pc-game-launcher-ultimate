@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.197.0 – 2026-12-21
+
+### Verbessert
+- Titelbilder überarbeitet: Würfel mit Augen, Flagge hängt an der Stange, Solitär ohne losen Block, Schere-Stein-Papier mit echter Schere.
+
 ## 3.196.0 – 2026-12-21
 
 ### Neu
