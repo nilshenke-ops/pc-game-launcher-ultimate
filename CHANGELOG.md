@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.196.0 – 2026-12-21
+
+### Neu
+- Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch.
+- Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus).
+
 ## 3.195.0 – 2026-12-21
 
 ### Verbessert

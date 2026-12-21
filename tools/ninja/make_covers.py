@@ -318,7 +318,21 @@ def S_ladders(c):
     for i in range(14):
         t = i/13; sp((.5 + math.sin(t*5)*.9, 1.2 - t*2.6, .4 + (1-t)*1.4), .34 - .12*t + .05, g)
     sp((.5, 1.2, 1.85), .5, g); die((2.2, -.6, .75), 20, 4)
-
+def S_golf(c):
+    cube((0, .3, .15), (6.4, 3.4, .3), M((.3, .7, .9), .6), .25)                      # the course (blue like the game)
+    for x, y, w, h in ((0, 2.05, 6.6, .25), (0, -1.45, 6.6, .25), (-3.25, .3, .25, 3.7), (3.25, .3, .25, 3.7)): cube((x, y, .4), (w, h, .5), M((.96, .96, .98), .3), .08)
+    cube((-.6, .9, .55), (.9, .9, .5), M((.12, .12, .15), .4), .1, (0, 0, 45))          # a diamond block
+    cyl((2.1, .9, .31), .42, .04, M((.03, .03, .04), .6), bevel=0)                         # the cup
+    cyl((2.1, .9, .33), .48, .02, M((.98, .98, .98), .3), bevel=0)                       # cup rim
+    cyl((2.1, .9, .345), .42, .02, M((.02, .02, .03), .7), bevel=0)
+    cyl((2.1, .9, 1.45), .035, 2.25, M((.95, .95, .95), .2, .8))
+    cube((2.53, .9, 2.3), (.82, .03, .52), M((.95, .2, .2), .5), .015)                   # flag touching the pole
+    sp((-1.55, -.6, .62), .32, M((.98, .98, .98), .25, 0, .4))                             # white ball
+    import math; a = math.radians(22)
+    cube((-2.12, -.6, .45), (.16, .62, .24), M((.75, .76, .8), .2, .9), .04)              # putter head right behind the ball
+    L = 2.6; bx, bz = -2.12, .55
+    cyl((bx - math.sin(a) * L / 2, -.6, bz + math.cos(a) * L / 2), .035, L, M((.8, .8, .85), .15, 1), rot=(0, -22, 0))
+    cyl((bx - math.sin(a) * (L - .35), -.6, bz + math.cos(a) * (L - .35)), .06, .7, M((.08, .08, .1), .7), rot=(0, -22, 0))   # grip
 def render(gid):
     sc = stage(gid, COLORS[gid]); globals()["S_" + gid](hexrgb(COLORS[gid]))
     # soft contact: a slight dark fill so objects read
