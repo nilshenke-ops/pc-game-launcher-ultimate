@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.202.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion.exe",
+    "size": 109629747,
+    "sha256": "60f4b389c62c247690af9a7873a03c89ce373bf99b591f84c17b697b330e71c5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.202.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion-3.202.0-win-x64.zip",
+      "size": 103890650,
+      "sha256": "913f63312bfbe76434867c9cfdb7396e7cfe6ada41b584a667ec96c8ee111320"
+    },
+    "notes": "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten. · Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.",
+    "changes": {
+      "neu": [
+        "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.",
+        "Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "PH9U8fEpG46yW10fLD9Co8ym6S27AQBMQ3uXNDG/ugj/XZC7sJ4Yf4CyG5pRhLMuIZA6w1kQPNakWoS2Xn0gVQ=="
+  },
+  {
     "version": "3.201.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1207,30 +1232,5 @@
       "behoben": []
     },
     "signature": "pFMSOUlCWT9PY35tKKi/6zJ70BNbtgvKwtop7t0eO+iT3UTbhYSDfVISMt+W+zJa+xYF5lrGUAThAVCa7eInPQ=="
-  },
-  {
-    "version": "3.159.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion.exe",
-    "size": 109567056,
-    "sha256": "8e0b1aa6674a3977bc3098d3753190f964e5307efa5e76d07d75c98f4279e2cf",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.159.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.159.0/PCGameLauncherCompanion-3.159.0-win-x64.zip",
-      "size": 103828501,
-      "sha256": "7f9776ebf81d77051a01acf9dbdd671c6dcfd4cb8b5abfbb12f61c2f12c68f49"
-    },
-    "notes": "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS. · Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockfall wie das Original: Steine in den klassischen Tetris-Farben mit Kante, schwarzes Feld mit Raster, Wischen zum Bewegen, Tippen zum Drehen, schnelles Runterwischen lässt fallen, Auflege-Verzögerung wie im Original und Meldungen bei Doppelt, Dreifach und TETRIS.",
-        "Blockrätsel: Die Knöpfe oben (Neustart, Rückgängig, Besen, Hinweis) sind weg – wie im Original bleibt nur Bestwert und Punktzahl."
-      ],
-      "behoben": []
-    },
-    "signature": "C/fLfcq9sIKgMXO8eDfeIJXO7kTJ1mdGAnUSB8rJmBMIqyLs/8YiXHBUohuXu6sRWF+lzwNk7albG7CIlfWQCA=="
   }
 ]

@@ -1,26 +1,25 @@
 {
-  "version": "3.201.0",
+  "version": "3.202.0",
   "date": "2026-12-21",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.201.0/PCGameLauncherCompanion.exe",
-  "size": 109625608,
-  "sha256": "44ba7893072faad29166a2f7d86c5d3fbaedc58714b62e7811a54e26d30f772e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion.exe",
+  "size": 109629747,
+  "sha256": "60f4b389c62c247690af9a7873a03c89ce373bf99b591f84c17b697b330e71c5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.201.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.201.0/PCGameLauncherCompanion-3.201.0-win-x64.zip",
-    "size": 103886592,
-    "sha256": "c286c5a212d77bed1c2bda413783211ef076d13c4ac2a3932f1d75bf2a414f34"
+    "fileName": "PCGameLauncherCompanion-3.202.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion-3.202.0-win-x64.zip",
+    "size": 103890650,
+    "sha256": "913f63312bfbe76434867c9cfdb7396e7cfe6ada41b584a667ec96c8ee111320"
   },
-  "notes": "Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde. · Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen. · Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche.",
+  "notes": "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten. · Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.",
   "changes": {
     "neu": [
-      "Minispiele: Tages-Serie fürs „Spiel des Tages“ (🔥 Tage in Folge, Rekord) und ein Häkchen, wenn es heute schon gespielt wurde.",
-      "Minispiele: eigene Statistik mit gespielten Runden, verschiedenen Spielen, bester Tages-Serie und den Lieblingsspielen.",
-      "Helfer: Direkt-Link zu jedem Werkzeug kopieren (öffnet es sofort) und Taste „/“ springt in die Suche."
+      "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.",
+      "Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "Iin3V+JvoWlIZPSAiIbwRZSJAtwge9v6kZJSoTmABp7BfvXGlUXHOClo4Eai5sdfUdaikgy72QZKjMM33GctQw=="
+  "signature": "PH9U8fEpG46yW10fLD9Co8ym6S27AQBMQ3uXNDG/ugj/XZC7sJ4Yf4CyG5pRhLMuIZA6w1kQPNakWoS2Xn0gVQ=="
 }
