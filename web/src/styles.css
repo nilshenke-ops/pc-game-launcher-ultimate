@@ -3652,3 +3652,7 @@ select.input { text-overflow: ellipsis; }
 .fl-req { padding: 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border)); background: rgba(245, 158, 11, .07); }
 .fl-req > b { font-size: .9rem; }
 @media (max-width: 560px) { .fl-games { grid-template-columns: repeat(2, 1fr); } .fl-list li { gap: 8px; } }
+.fl-call.live { border-color: #22c55e; }
+.fl-call.ringing { border-color: #f59e0b; animation: fl-in .25s ease-out, fl-pulse 1.4s ease-in-out infinite; }
+.fl-hang { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+@keyframes fl-pulse { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .25); } }

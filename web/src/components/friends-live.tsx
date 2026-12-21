@@ -2,15 +2,16 @@
 // and the invite card that pops up anywhere in the app.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Send, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { onlineAvailable, playerName, setPlayerName } from "../lib/play-online";
 import {
-  addFriend, blockCode, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
+  addFriend, blockCode, callFriend, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
   removeFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
+import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, toggleMute, useCall } from "../lib/friend-call";
 import { GAMES, type GameId } from "../lib/games-meta";
 import { Button } from "./ui";
 import { addFromLichess, myLichess, siteSignedIn } from "../lib/friends-live";
@@ -146,6 +147,7 @@ function Strangers({ open, onOpen }: { open: string | null; onOpen: (code: strin
 /** The friends list with live status. `compact` = the box on the chess page. */
 export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
   const live = useFriendsLive();
+  const call = useCall();
   const nav = useNavigate();
   const [input, setInput] = useState(""), [name, setName] = useState(playerName());
   const [params] = useSearchParams();
@@ -201,6 +203,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
                   </div>
                   {act && act.players >= 2 && <Button size="sm" variant="primary" icon={<Eye size={15} />} onClick={() => requestChessJoin(act.room, nav)}>{t("Zuschauen")}</Button>}
                   {on && !act && <Button size="sm" icon={<Gamepad2 size={15} />} aria-expanded={pick === f.code} onClick={() => setPick(pick === f.code ? null : f.code)}>{t("Spiel einladen")}</Button>}
+                  {on && callSupported() && <Button size="sm" variant="ghost" icon={<Phone size={15} />} aria-label={t("{n} anrufen").replace("{n}", nm)} title={t("Sprachanruf")} disabled={call.phase !== "idle"} onClick={() => { if (!callFriend(f.code)) toast(t("{n} ist gerade nicht online.").replace("{n}", nm), "warning"); }} />}
                   <Button size="sm" variant="ghost" icon={<MessageCircle size={15} />} aria-label={t("Chat mit {n}").replace("{n}", nm)} aria-expanded={chatWith === f.code} onClick={() => setChatWith(chatWith === f.code ? null : f.code)}>{t("Chat")}{unreadOf(f.code) > 0 && <span className="fl-badge">{unreadOf(f.code)}</span>}</Button>
                   {!compact && f.li && lichessCanFollow() && siteSignedIn() && <Button size="sm" variant="ghost" onClick={() => lichess.follow(f.li!).then(() => toast(t("Auf Lichess hinzugefügt"), "success"), (e) => toast(e instanceof Error ? e.message : t("Das hat nicht geklappt."), "error"))}>{t("Auf Lichess folgen")}</Button>}
                   {!compact && <Button size="sm" variant="ghost" icon={<Trash2 size={15} />} aria-label={t("Entfernen")} onClick={() => removeFriend(f.code)} />}
@@ -218,6 +221,33 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** The call card: ringing (answer / decline), calling, and the running call with mute and hang up. */
+function CallCard() {
+  const call = useCall();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { if (call.phase !== "live") return; const i = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(i); }, [call.phase]);
+  useEffect(() => { onCallNotice((text) => toast(t(text).replace("{n}", call.name), "info")); }, [call.name]);
+  if (call.phase === "idle") return null;
+  const status = call.phase === "ringing" ? t("ruft dich an …") : call.phase === "calling" ? t("Es klingelt …") : call.phase === "connecting" ? t("Verbinde …") : fmtDuration(now - call.since);
+  return (
+    <div className={`fl-invite fl-call ${call.phase}`} role="alertdialog" aria-label={t("Sprachanruf")}>
+      <span className="fl-avatar sm" aria-hidden>{call.name.slice(0, 1).toUpperCase()}</span>
+      <div className="grow"><b>{call.name}</b><small className="muted">{status}</small></div>
+      {call.phase === "ringing" ? (
+        <>
+          <Button size="sm" variant="primary" icon={<Phone size={15} />} onClick={() => void acceptCall()}>{t("Annehmen")}</Button>
+          <Button size="sm" variant="ghost" icon={<PhoneOff size={15} />} onClick={declineCall}>{t("Ablehnen")}</Button>
+        </>
+      ) : (
+        <>
+          {call.phase === "live" && <Button size="sm" variant="ghost" icon={call.muted ? <MicOff size={15} /> : <Mic size={15} />} aria-pressed={call.muted} onClick={toggleMute}>{call.muted ? t("Stumm") : t("Mikrofon")}</Button>}
+          <Button size="sm" variant="primary" className="fl-hang" icon={<PhoneOff size={15} />} onClick={hangUp}>{t("Auflegen")}</Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Starts the live connections and shows incoming invites anywhere in the app. */
 export function FriendInvites() {
   const live = useFriendsLive();
@@ -229,9 +259,11 @@ export function FriendInvites() {
     // a new chat message: one card per sender, the newest text wins
     onChatMessage((code, name, text) => setNotes((l) => [...l.filter((x) => x.code !== code), { code, name, text }].slice(-3)));
   }, []);
-  if (!live.invites.length && !notes.length) return null;
+  const calling = useCall().phase !== "idle";
+  if (!live.invites.length && !notes.length && !calling) return null;
   return (
     <div className="fl-invites" aria-live="assertive">
+      <CallCard />
       {live.invites.map((inv) => (
         <div key={inv.id} className="fl-invite" role="alertdialog" aria-label={t("Einladung")}>
           <Gamepad2 size={20} />

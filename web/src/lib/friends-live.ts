@@ -10,6 +10,7 @@ import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play
 import { readJson, writeJson } from "./rpc";
 import { type ChatBox, type ChatMsg, cleanText, markSent, newMsgId, pendingFor, pushMsg, validMsgId } from "./friend-chat";
 import { isInviteGame, joinPath, selectOnline } from "./friend-games";
+import { type CallMsg, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
 
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
 export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
@@ -22,7 +23,8 @@ export type Msg =
   | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
   | { a: "inv"; n: string; c: string; room: string; g: string }
   | { a: "dec"; n: string; room: string }
-  | { a: "chat"; n: string; c: string; id: string; x: string };
+  | { a: "chat"; n: string; c: string; id: string; x: string }
+  | CallMsg;
 
 export const MAX_FRIENDS = 40;
 export const LI_RX = /^[A-Za-z0-9_-]{2,30}$/;
@@ -72,6 +74,7 @@ export function validMsg(d: unknown): d is Msg {
     return a.game === "chess" && typeof a.room === "string" && ROOM_RX.test(a.room) && typeof a.players === "number";
   }
   if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
+  if (m.a === "call") return validCallMsg(m);
   if (m.a === "chat") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && typeof m.x === "string" && m.x.length > 0 && m.x.length <= 600;
   if (m.a === "dec") return typeof m.n === "string" && typeof m.room === "string";
   return false;
@@ -157,6 +160,11 @@ function openOwn() {
       set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) });
       lastInviteFrom.set(inv.room, from);
     } else if (d.a === "chat") receiveChat(d, from);
+    else if (d.a === "call") {
+      // only friends can ring us; everything else of a call comes from the person we are talking to
+      if (d.k === "offer") { if (isFriend(d.c) && !blocked().includes(d.c)) incomingCall(d, (m) => sendOn(own, m, from)); }
+      else void onCallSignal(d);
+    }
   }, (peers) => {
     for (const [c, seat] of chatSeat) if (!peers.some((p) => p.seat === seat)) chatSeat.delete(c); // that device has left
     broadcastStatus();
@@ -177,6 +185,7 @@ function visit(f: Friend) {
       if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
     }
     else if (d.a === "dec") onDecline?.(cleanName(d.n) || f.name, d.room);
+    else if (d.a === "call" && d.k !== "offer") void onCallSignal(d);
   }, (peers) => {
     if (conn.owner >= 0 && !peers.some((p) => p.seat === conn.owner)) { conn.owner = -1; put({ online: false }); }
   }, (o) => { if (!o) { conn.owner = -1; put({ online: false }); } });
@@ -256,6 +265,17 @@ export function requestGameJoin(game: string, room: string, navigate: (to: strin
   if (game === "chess") { requestChessJoin(room, navigate); return; }
   selectOnline(game);
   navigate(joinPath(game, room));
+}
+
+// ---------------------------------------------------------------------------------- voice call
+
+setCallIdentity(() => ({ n: myName(), c: myCode() }));
+/** Rings a friend (only while their device is online). Returns false when they cannot be reached. */
+export function callFriend(code: string): boolean {
+  const conn = visits.get(code);
+  if (!conn || conn.owner < 0) return false;
+  void startCall(code, friendName(code), (m) => conn.owner >= 0 && sendOn(conn, m, conn.owner));
+  return true;
 }
 
 // ---------------------------------------------------------------------------------- chat

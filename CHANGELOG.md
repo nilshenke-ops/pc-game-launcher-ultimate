@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.202.0 – 2026-12-21
+
+### Neu
+- Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.
+- Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.
+
+### Hinweis
+- Es gibt keinen Vermittlungsserver: In manchen strengen Netzen (einige Mobilfunk- und Firmennetze) kommt keine direkte Verbindung zustande – dann endet der Anruf mit einem Hinweis. Mit einem Anruf sieht dein Freund technisch deine Netzwerkadresse, wie bei jedem direkten Anruf.
+- Getestet mit zwei echten Browsern (WebRTC, Test-Mikrofone) über den echten Cloud-Worker, nicht auf iPhone/iPad.
+
 ## 3.201.0 – 2026-12-21
 
 ### Neu
