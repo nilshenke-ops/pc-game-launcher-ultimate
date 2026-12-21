@@ -272,3 +272,102 @@ export function numberWords(n: number): string {
   if (rest % 100 === 1) s += "s"; // "eins" at the very end
   return s;
 }
+
+/* ---------- round 2 (3.199) ---------- */
+const UNITS = { B: 1, KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12, KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 } as const;
+export type DataUnit = keyof typeof UNITS;
+export const DATA_UNITS = Object.keys(UNITS) as DataUnit[];
+export const dataConvert = (v: number, from: DataUnit, to: DataUnit) => (Number.isFinite(v) ? (v * UNITS[from]) / UNITS[to] : NaN);
+
+const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+export function weekInfo(d: string): { weekday: string; week: number; dayOfYear: number; leap: boolean } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return null;
+  const y = +m[1], ms = Date.UTC(y, +m[2] - 1, +m[3]), dt = new Date(ms), wd = dt.getUTCDay();
+  const th = new Date(ms + (3 - ((wd + 6) % 7)) * DAY), y1 = Date.UTC(th.getUTCFullYear(), 0, 1);
+  return { weekday: WD[wd], week: 1 + Math.floor((th.getTime() - y1) / DAY / 7), dayOfYear: 1 + Math.round((ms - Date.UTC(y, 0, 1)) / DAY), leap: (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 };
+}
+
+/** k distinct numbers from 1..n, sorted (e.g. Lotto 6 aus 49). */
+export function draw(k: number, n: number, rnd = Math.random): number[] {
+  if (!(k >= 1 && n >= k && n <= 1000)) return [];
+  const pool = Array.from({ length: n }, (_, i) => i + 1);
+  for (let i = 0; i < k; i++) { const j = i + Math.floor(rnd() * (n - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, k).sort((a, b) => a - b);
+}
+
+export function shuffleWord(w: string, rnd = Math.random): string {
+  const a = [...w]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join("");
+}
+export function findReplace(s: string, find: string, rep: string, caseSensitive = false): { text: string; count: number } {
+  if (!find) return { text: s, count: 0 };
+  const re = new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), caseSensitive ? "g" : "gi");
+  let count = 0; const text = s.replace(re, () => { count++; return rep; });
+  return { text, count };
+}
+export type LineOp = "sort" | "sortDesc" | "unique" | "reverse" | "trim" | "shuffle" | "number";
+export function lineTool(s: string, op: LineOp, rnd = Math.random): string {
+  const l = s.split("\n");
+  switch (op) {
+    case "sort": return [...l].sort((a, b) => a.localeCompare(b, "de", { numeric: true })).join("\n");
+    case "sortDesc": return [...l].sort((a, b) => b.localeCompare(a, "de", { numeric: true })).join("\n");
+    case "unique": return [...new Set(l)].join("\n");
+    case "reverse": return [...l].reverse().join("\n");
+    case "trim": return l.map((x) => x.trim()).filter(Boolean).join("\n");
+    case "shuffle": { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join("\n"); }
+    case "number": return l.map((x, i) => `${i + 1}. ${x}`).join("\n");
+  }
+}
+const LEET: Record<string, string> = { a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", g: "9", b: "8" };
+export const leet = (s: string) => [...s].map((c) => LEET[c.toLowerCase()] ?? c).join("");
+const FANCY = "𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ";
+/** Gothic-looking capitals for names (only A–Z change). */
+export const fancy = (s: string) => [...s].map((c) => { const i = c.toUpperCase().charCodeAt(0) - 65; return i >= 0 && i < 26 && /[a-z]/i.test(c) ? [...FANCY][i] : c; }).join("");
+export const spaced = (s: string) => [...s.toUpperCase()].join(" ");
+
+/** Price per hour played – is the game worth it? */
+export const costPerHour = (price: number, hours: number) => (price >= 0 && hours > 0 ? round(price / hours) : NaN);
+/** How many games of size `each` (GB) fit in `free` GB, keeping 10 % reserve. */
+export const gamesFit = (free: number, each: number) => (free > 0 && each > 0 ? Math.floor((free * 0.9) / each) : 0);
+
+export function stats(list: number[]): { n: number; sum: number; mean: number; median: number; min: number; max: number; sd: number } | null {
+  const v = list.filter(Number.isFinite); if (!v.length) return null;
+  const s = [...v].sort((a, b) => a - b), n = v.length, sum = v.reduce((a, b) => a + b, 0), mean = sum / n;
+  const median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  return { n, sum: round(sum, 4), mean: round(mean, 4), median: round(median, 4), min: s[0], max: s[n - 1], sd: round(Math.sqrt(v.reduce((a, x) => a + (x - mean) ** 2, 0) / n), 4) };
+}
+export const parseNums = (s: string) => s.split(/[\s;]+|,(?=\s)|,$/).map((x) => parseFloat(x.replace(",", "."))).filter(Number.isFinite);
+
+/** a/b op c/d, reduced. */
+export function fraction(a: number, b: number, op: "+" | "-" | "*" | "/", c: number, d: number): { n: number; d: number; text: string } | null {
+  if (![a, b, c, d].every(Number.isInteger) || b === 0 || d === 0 || (op === "/" && c === 0)) return null;
+  let n = op === "+" ? a * d + c * b : op === "-" ? a * d - c * b : op === "*" ? a * c : a * d, m = op === "+" || op === "-" ? b * d : op === "*" ? b * d : b * c;
+  if (m < 0) { n = -n; m = -m; }
+  const g = gcd(Math.abs(n), m) || 1; n /= g; m /= g;
+  const whole = Math.trunc(n / m), rest = Math.abs(n % m);
+  return { n, d: m, text: m === 1 ? String(n) : whole ? `${n}/${m} = ${whole} ${rest}/${m}` : `${n}/${m}` };
+}
+/** Rule of three: a is to b as c is to x. */
+export const ruleOfThree = (a: number, b: number, c: number) => (a !== 0 && ok(a, b, c) ? round((b * c) / a, 4) : NaN);
+export const discount = (price: number, pct: number) => (ok(price, pct) ? { now: round(price * (1 - pct / 100)), saved: round(price * pct / 100) } : { now: NaN, saved: NaN });
+/** Which discount was it, from old and new price? */
+export const discountPct = (was: number, now: number) => (was > 0 && now >= 0 ? round((1 - now / was) * 100, 1) : NaN);
+
+const WORDS = "spiel level punkte runde held drache schatz karte pixel boss quest burg wald stern insel turm portal rakete zauber schild".split(" ");
+/** German-looking placeholder text with gaming words. */
+export function placeholder(sentences: number, rnd = Math.random): string {
+  const out: string[] = [];
+  for (let i = 0; i < Math.max(1, Math.min(50, sentences)); i++) {
+    const n = 5 + Math.floor(rnd() * 7), w = Array.from({ length: n }, () => WORDS[Math.floor(rnd() * WORDS.length)]);
+    w[0] = w[0][0].toUpperCase() + w[0].slice(1); out.push(w.join(" ") + ".");
+  }
+  return out.join(" ");
+}
+/** Median frame interval from rAF timestamps → refresh rate in Hz. */
+export function refreshFromFrames(stamps: number[]): number {
+  if (stamps.length < 3) return NaN;
+  const d = stamps.slice(1).map((v, i) => v - stamps[i]).filter((x) => x > 0).sort((a, b) => a - b);
+  if (!d.length) return NaN; const med = d[Math.floor(d.length / 2)];
+  const hz = 1000 / med, common = [30, 50, 60, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+  const near = common.reduce((a, b) => (Math.abs(b - hz) < Math.abs(a - hz) ? b : a));
+  return Math.abs(near - hz) / near < 0.04 ? near : Math.round(hz);
+}

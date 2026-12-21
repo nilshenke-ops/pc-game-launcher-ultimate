@@ -241,6 +241,91 @@ function Laps() {
     {s && <><Out label={t("Beste Runde")} value={f(s.best)} /><Out label={t("Schnitt")} value={f(s.avg)} /><ol className="hp-laps">{laps.map((l, i) => <li key={i} className={l === s.best ? "best" : l === s.worst && laps.length > 1 ? "worst" : ""}>{f(l)}</li>)}</ol></>}</>;
 }
 
+function DataUnits() {
+  const [v, setV] = useState("100"), [from, setFrom] = useState<H.DataUnit>("GB"); const opts = H.DATA_UNITS.map((u) => [u, u] as [H.DataUnit, string]);
+  return <><div className="hp-row"><In label={t("Wert")} value={v} onChange={setV} /><Pick label={t("Einheit")} value={from} onChange={setFrom} options={opts} /></div>
+    <div className="hp-grid2">{H.DATA_UNITS.filter((u) => u !== from).map((u) => <Out key={u} label={u} value={fmt(H.dataConvert(num(v), from, u), 4)} />)}</div><p className="tiny muted">{t("Windows zeigt „GB“, meint aber GiB – deshalb wirkt eine 1-TB-Platte kleiner.")}</p></>;
+}
+function Week() {
+  const [d, setD] = useState(today()); const w = H.weekInfo(d);
+  return <><In label={t("Datum")} type="date" value={d} onChange={setD} />{w ? <><Out big label={t("Wochentag")} value={t(w.weekday)} /><Out label={t("Kalenderwoche")} value={w.week} /><Out label={t("Tag im Jahr")} value={w.dayOfYear} /><Out label={t("Schaltjahr")} value={w.leap ? t("Ja") : t("Nein")} /></> : <Out label={t("Ergebnis")} value="–" />}</>;
+}
+function Lotto() {
+  const [k, setK] = useState("6"), [n, setN] = useState("49"), [r, setR] = useState<number[]>([]);
+  return <><div className="hp-row"><In label={t("Anzahl")} type="number" value={k} onChange={setK} /><In label={t("Aus")} type="number" value={n} onChange={setN} /></div><Button variant="primary" onClick={() => setR(H.draw(num(k), num(n)))}>{t("Ziehen")}</Button>
+    <div className="hp-balls">{r.map((x, i) => <span key={`${x}-${i}`} style={{ animationDelay: `${i * 70}ms` }}>{x}</span>)}</div>{r.length === 0 && <p className="tiny muted">{t("Zum Beispiel 6 aus 49 oder 5 aus 50.")}</p>}</>;
+}
+function Anagram() {
+  const [w, setW] = useState("Minigolf"), [r, setR] = useState(""), [show, setShow] = useState(false);
+  return <><In label={t("Wort zum Mischen")} value={w} onChange={(v) => { setW(v); setR(""); setShow(false); }} /><Button variant="primary" onClick={() => { setR(H.shuffleWord(w.trim().toLocaleUpperCase("de"))); setShow(false); }}>{t("Buchstaben mischen")}</Button>
+    {r && <><Out big label={t("Rätsel")} value={r} copyable={r} /><Button size="sm" variant="ghost" onClick={() => setShow(!show)}>{show ? w : t("Lösung zeigen")}</Button></>}</>;
+}
+function Replace() {
+  const [s, setS] = useState("Ich spiele gerne Minigolf. Minigolf macht Spaß."), [f, setF] = useState("Minigolf"), [r, setR] = useState("Snake"), [cs, setCs] = useState<"no" | "yes">("no"); const o = H.findReplace(s, f, r, cs === "yes");
+  return <><Area label={t("Text")} value={s} onChange={setS} rows={3} /><div className="hp-row"><In label={t("Suchen")} value={f} onChange={setF} /><In label={t("Ersetzen durch")} value={r} onChange={setR} /><Pick label={t("Groß/klein beachten")} value={cs} onChange={setCs} options={[["no", t("Nein")], ["yes", t("Ja")]]} /></div>
+    <Out label={t("{n} Treffer ersetzt", { n: o.count })} value="" /><pre className="hp-pre">{o.text}</pre><Button size="sm" onClick={() => copy(o.text)}>{t("Kopieren")}</Button></>;
+}
+function Lines() {
+  const [s, setS] = useState("Zelda\nMario\nZelda\nAmong Us\nTetris"), [op, setOp] = useState<H.LineOp>("sort"); const o = H.lineTool(s, op);
+  return <><Area label={t("Liste (eine Zeile pro Eintrag)")} value={s} onChange={setS} rows={5} /><Pick label={t("Aktion")} value={op} onChange={setOp} options={[["sort", t("A → Z sortieren")], ["sortDesc", t("Z → A sortieren")], ["unique", t("Doppelte entfernen")], ["reverse", t("Umdrehen")], ["trim", t("Leere Zeilen entfernen")], ["shuffle", t("Mischen")], ["number", t("Nummerieren")]]} />
+    <pre className="hp-pre">{o}</pre><div className="hp-row"><Button size="sm" onClick={() => copy(o)}>{t("Kopieren")}</Button><Button size="sm" variant="ghost" onClick={() => setS(o)}>{t("Übernehmen")}</Button></div></>;
+}
+function GamerFont() {
+  const [s, setS] = useState("Pro Gamer");
+  return <><In label={t("Name oder Text")} value={s} onChange={setS} wide />{[["Leetspeak", H.leet(s)], [t("Gotisch"), H.fancy(s)], [t("Gesperrt"), H.spaced(s)], [t("Rückwärts"), H.changeCase(s, "reverse")]].map(([l, v]) => <Out key={l} label={l} value={v} copyable={v} />)}</>;
+}
+function CostHour() {
+  const [p, setP] = useState("69,99"), [h, setH] = useState("40");
+  const v = H.costPerHour(num(p), num(h)), verdict = !Number.isFinite(v) ? "" : v <= 1 ? t("Super Preis-Leistung") : v <= 3 ? t("Günstiger als Kino") : t("Eher teuer pro Stunde");
+  return <><div className="hp-row"><In label={t("Preis (€)")} value={p} onChange={setP} /><In label={t("Gespielte Stunden")} value={h} onChange={setH} /></div><Out big label={t("Pro Stunde")} value={`${fmt(v)} €`} /><Out label={t("Fazit")} value={verdict || "–"} /></>;
+}
+function StorageFit() {
+  const [f, setF] = useState("500"), [e, setE] = useState("120");
+  return <><div className="hp-row"><In label={t("Freier Speicher (GB)")} value={f} onChange={setF} /><In label={t("Größe pro Spiel (GB)")} value={e} onChange={setE} /></div>
+    <div className="hp-chips">{[["Indie", 5], ["Fortnite", 40], ["GTA V", 120], ["CoD", 200]].map(([l, v]) => <button key={l} type="button" className="chip" onClick={() => setE(String(v))}>{l} · {v} GB</button>)}</div>
+    <Out big label={t("Passen drauf")} value={t("{n} Spiele", { n: H.gamesFit(num(f), num(e)) })} /><p className="tiny muted">{t("Mit 10 % Reserve, damit Updates noch Platz haben.")}</p></>;
+}
+function Stats() {
+  const [s, setS] = useState("12 15 9 21 15 18"); const r = H.stats(H.parseNums(s));
+  return <><Area label={t("Zahlen (mit Leerzeichen getrennt)")} value={s} onChange={setS} rows={2} />{r ? <div className="hp-grid2"><Out label={t("Anzahl")} value={r.n} /><Out label={t("Summe")} value={fmt(r.sum, 4)} /><Out label={t("Durchschnitt")} value={fmt(r.mean, 4)} /><Out label={t("Median")} value={fmt(r.median, 4)} /><Out label={t("Minimum")} value={fmt(r.min, 4)} /><Out label={t("Maximum")} value={fmt(r.max, 4)} /><Out label={t("Standardabweichung")} value={fmt(r.sd, 4)} /></div> : <Out label={t("Ergebnis")} value="–" />}</>;
+}
+function Fraction() {
+  const [a, setA] = useState("1"), [b, setB] = useState("2"), [op, setOp] = useState<"+" | "-" | "*" | "/">("+"), [c, setC] = useState("1"), [d, setD] = useState("3"); const r = H.fraction(num(a), num(b), op, num(c), num(d));
+  return <><div className="hp-row hp-frac"><In label={t("Zähler")} type="number" value={a} onChange={setA} /><In label={t("Nenner")} type="number" value={b} onChange={setB} /><Pick label={t("Rechenart")} value={op} onChange={setOp} options={[["+", "+"], ["-", "−"], ["*", "×"], ["/", "÷"]]} /><In label={t("Zähler")} type="number" value={c} onChange={setC} /><In label={t("Nenner")} type="number" value={d} onChange={setD} /></div>
+    <Out big label={t("Ergebnis")} value={r ? r.text : t("Ungültige Eingabe")} /></>;
+}
+function Rule3() {
+  const [a, setA] = useState("3"), [b, setB] = useState("4,50"), [c, setC] = useState("5");
+  return <><p className="tiny muted">{t("Wenn A … B kostet/ergibt, was ergibt dann C?")}</p><div className="hp-row"><In label="A" value={a} onChange={setA} /><In label="B" value={b} onChange={setB} /><In label="C" value={c} onChange={setC} /></div><Out big label={t("Ergebnis")} value={fmt(H.ruleOfThree(num(a), num(b), num(c)), 4)} /></>;
+}
+function Sale() {
+  const [p, setP] = useState("59,99"), [pct, setPct] = useState("40"), [now, setNow] = useState(""); const r = H.discount(num(p), num(pct));
+  return <><div className="hp-row"><In label={t("Normalpreis (€)")} value={p} onChange={setP} /><In label={t("Rabatt (%)")} value={pct} onChange={setPct} /></div><Out big label={t("Sale-Preis")} value={`${fmt(r.now)} €`} /><Out label={t("Du sparst")} value={`${fmt(r.saved)} €`} />
+    <div className="hp-row"><In label={t("Oder: Sale-Preis eingeben (€)")} value={now} onChange={setNow} /><Out label={t("Das sind")} value={now ? `−${fmt(H.discountPct(num(p), num(now)), 1)} %` : "–"} /></div></>;
+}
+function Filler() {
+  const [n, setN] = useState("3"), [s, setS] = useState(() => H.placeholder(3));
+  return <><div className="hp-row"><In label={t("Sätze")} type="number" value={n} onChange={setN} /><Button variant="primary" onClick={() => setS(H.placeholder(num(n)))}>{t("Neu erzeugen")}</Button></div><pre className="hp-pre">{s}</pre><Button size="sm" onClick={() => copy(s)}>{t("Kopieren")}</Button></>;
+}
+function Refresh() {
+  const [hz, setHz] = useState<number | null>(null), [busy, setBusy] = useState(false);
+  const run = () => { setBusy(true); const st: number[] = []; const step = (ts: number) => { st.push(ts); if (st.length < 90) requestAnimationFrame(step); else { setHz(H.refreshFromFrames(st)); setBusy(false); } }; requestAnimationFrame(step); };
+  const dpr = window.devicePixelRatio || 1;
+  return <><Button variant="primary" busy={busy} onClick={run}>{t("Bildwiederholrate messen")}</Button><Out big label={t("Bildwiederholrate")} value={hz ? `${hz} Hz` : "–"} />
+    <Out label={t("Auflösung")} value={`${Math.round(screen.width * dpr)} × ${Math.round(screen.height * dpr)}`} /><Out label={t("Fenster")} value={`${innerWidth} × ${innerHeight}`} /><Out label={t("Pixeldichte (DPR)")} value={fmt(dpr)} /><p className="tiny muted">{t("Gemessen im Browser – Energiesparmodus kann den Wert senken.")}</p></>;
+}
+function Ping() {
+  const [res, setRes] = useState<number[]>([]), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
+  const run = async () => {
+    setBusy(true); setErr(false); const out: number[] = [];
+    for (let i = 0; i < 5; i++) { const t0 = performance.now(); try { await fetch(`${location.href.split("#")[0]}?ping=${Date.now()}-${i}`, { cache: "no-store", method: "HEAD" }); out.push(Math.round(performance.now() - t0)); setRes([...out]); } catch { setErr(true); break; } }
+    setBusy(false);
+  };
+  const s = H.stats(res);
+  return <><Button variant="primary" busy={busy} onClick={() => void run()}>{t("Verbindung testen")}</Button>{err && <p className="tiny" style={{ color: "var(--danger, #f87171)" }}>{t("Keine Verbindung zum Server.")}</p>}
+    <div className="hp-chips">{res.map((v, i) => <span key={i} className="chip">{v} ms</span>)}</div>{s && <><Out big label={t("Antwortzeit (Median)")} value={`${fmt(s.median, 0)} ms`} /><Out label={t("Schwankung (Jitter)")} value={`${fmt(s.sd, 0)} ms`} /></>}<p className="tiny muted">{t("Misst die Antwortzeit zu dieser Webseite, nicht zu einem Spielserver.")}</p></>;
+}
+
 type Cat = "rechnen" | "alltag" | "gaming" | "text" | "zufall";
 const TOOLS: { id: string; title: string; cat: Cat; icon: string; C: () => ReactNode }[] = [
   { id: "percent", title: "Prozentrechner", cat: "rechnen", icon: "％", C: Percent },
@@ -282,6 +367,22 @@ const TOOLS: { id: string; title: string; cat: Cat; icon: string; C: () => React
   { id: "json", title: "JSON formatieren", cat: "text", icon: "{ }", C: Json },
   { id: "pw", title: "Passwort-Stärke", cat: "text", icon: "🛡️", C: Pw },
   { id: "recipe", title: "Rezept umrechnen", cat: "alltag", icon: "🍰", C: Recipe },
+  { id: "data", title: "Datengrößen (GB, GiB …)", cat: "rechnen", icon: "💾", C: DataUnits },
+  { id: "week", title: "Wochentag & Kalenderwoche", cat: "alltag", icon: "🗓️", C: Week },
+  { id: "lotto", title: "Zahlen ziehen (Lotto)", cat: "zufall", icon: "🎱", C: Lotto },
+  { id: "anagram", title: "Buchstabensalat", cat: "zufall", icon: "🔀", C: Anagram },
+  { id: "replace", title: "Suchen & Ersetzen", cat: "text", icon: "🔎", C: Replace },
+  { id: "lines", title: "Listen sortieren & aufräumen", cat: "text", icon: "📋", C: Lines },
+  { id: "gamerfont", title: "Coole Schrift für Namen", cat: "gaming", icon: "✨", C: GamerFont },
+  { id: "costhour", title: "Spielpreis pro Stunde", cat: "gaming", icon: "💸", C: CostHour },
+  { id: "storage", title: "Wie viele Spiele passen drauf?", cat: "gaming", icon: "🗄️", C: StorageFit },
+  { id: "stats", title: "Durchschnitt & Statistik", cat: "rechnen", icon: "📊", C: Stats },
+  { id: "fraction", title: "Bruchrechner", cat: "rechnen", icon: "➗", C: Fraction },
+  { id: "rule3", title: "Dreisatz", cat: "rechnen", icon: "🔺", C: Rule3 },
+  { id: "sale", title: "Rabatt & Sale-Preis", cat: "alltag", icon: "🏷️", C: Sale },
+  { id: "filler", title: "Platzhaltertext", cat: "text", icon: "📄", C: Filler },
+  { id: "refresh", title: "Bildschirm-Hz messen", cat: "gaming", icon: "📺", C: Refresh },
+  { id: "ping", title: "Verbindungstest", cat: "gaming", icon: "📶", C: Ping },
 ];
 const CATS: [Cat | "all" | "fav", string][] = [["all", "Alle"], ["fav", "Favoriten"], ["gaming", "Gaming"], ["rechnen", "Rechnen"], ["alltag", "Alltag"], ["text", "Text"], ["zufall", "Zufall"]];
 

@@ -54,3 +54,6 @@
 .hp-laps { margin: 0; padding-left: 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 4px; font-variant-numeric: tabular-nums; }
 .hp-laps .best { color: #22c55e; font-weight: 700; } .hp-laps .worst { color: #f87171; }
 .hp-chips .chip.on { background: rgba(var(--primary-rgb), .42); color: #fff; border-color: rgba(var(--primary-rgb), .9); }
+.hp-balls { display: flex; flex-wrap: wrap; gap: 8px; }
+.hp-balls span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #1e1b4b; background: radial-gradient(circle at 35% 30%, #fff, #facc15 60%, #ca8a04); box-shadow: 0 4px 10px rgba(0,0,0,.3); animation: hp-pop .4s ease-out both; }
+.hp-frac .hp-in { flex-basis: 70px; }

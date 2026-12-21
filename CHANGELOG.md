@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.200.0 – 2026-12-21
+
+### Neu
+- Helfer: 16 weitere Werkzeuge (jetzt 55) – Datengrößen (GB/GiB), Wochentag & Kalenderwoche, Lotto-Ziehung, Buchstabensalat, Suchen & Ersetzen, Listen sortieren/aufräumen, coole Schrift für Namen, Spielpreis pro Stunde, wie viele Spiele passen auf die Platte, Statistik, Bruchrechner, Dreisatz, Rabatt-Rechner, Platzhaltertext, Bildschirm-Hz messen und Verbindungstest.
+- Minispiele: Favoriten mit Herz, „Zuletzt gespielt“, Spielzähler auf jeder Karte, Suche, „Zufälliges Spiel“ und ein täglich wechselndes „Spiel des Tages“.
+
+### Behoben
+- Minigolf-Beschreibung nennt jetzt die richtigen 36 Bahnen.
+
 ## 3.199.0 – 2026-12-21
 
 ### Neu
