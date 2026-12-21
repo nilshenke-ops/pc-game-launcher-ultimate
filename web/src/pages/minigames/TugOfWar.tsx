@@ -10,7 +10,10 @@ import { prep } from "./canvas";
 import blueUrl from "./ninja/tug_blue.png";
 import redUrl from "./ninja/tug_red.png";
 import flagUrl from "./ninja/tug_flag.png";
-import { Result, Seg, useStored } from "./shared";
+import { OnlinePanel, Result, Seg, useStored } from "./shared";
+import { useRoom } from "../../lib/play-online";
+
+type Msg = { a: "start" } | { a: "tap" } | { a: "pos"; p: number } | { a: "over"; w: 0 | 1 };
 import { sfx } from "./fx";
 
 const IDX = TW_DIFFS.map((d) => d.id), COLORS = ["#3b82f6", "#ef4444"];
@@ -18,14 +21,29 @@ const imgs: Record<string, HTMLImageElement> = {};
 const img = (k: string, url: string) => { if (typeof Image === "undefined") return null; let i = imgs[k]; if (!i) { i = new Image(); i.src = url; imgs[k] = i; } return i.complete && i.naturalWidth > 0 ? i : null; };
 export default function TugOfWar() {
   const [diff, setDiff] = useStored<TwDiff>("pgl.mg.tw.diff", "normal");
-  const [mode, setMode] = useStored<"cpu" | "2p">("pgl.mg.tw.mode", "cpu");
+  const [mode, setMode] = useStored<"cpu" | "2p" | "online">("pgl.mg.tw.mode", "cpu");
   const [phase, setPhase] = useState<"intro" | "count" | "play" | "over">("intro");
   const [, setPos] = useState(0), [count, setCount] = useState(3), [winner, setWinner] = useState<0 | 1>(0);
   const p = useRef(0), ph = useRef(phase), canvas = useRef<HTMLCanvasElement>(null), pulse = useRef([0, 0]), wide = useWide(), narrow = !wide && typeof window !== "undefined" && window.innerHeight > window.innerWidth;
   ph.current = phase;
-  const set = (v: number) => { p.current = v; setPos(v); const w = twWinner(v); if (w !== null) { setWinner(w); setPhase("over"); sfx(w === 0 || mode === "2p" ? "win" : "lose"); } };
+  // online (3.202): the host (blue, seat 0) runs the rope; the guest (red) sends its taps and draws the host's position
+  const startRef = useRef<() => void>(() => {});
+  const { room, join, leave, send } = useRoom<Msg>("tauziehen", (d) => {
+    if (d.a === "tap") { if (ph.current === "play" && room.seat === 0) { pulse.current[1] = performance.now(); set(twTap(p.current, 1)); } }
+    else if (d.a === "start") startRef.current();
+    else if (d.a === "pos") { if (room.seat !== 0) { if (d.p !== p.current && Math.abs(d.p) > Math.abs(p.current) && Math.sign(d.p) > 0) pulse.current[1] = performance.now(); p.current = d.p; setPos(d.p); } }
+    else if (d.a === "over") { if (room.seat !== 0) { setWinner(d.w); setPhase("over"); sfx(d.w === 1 ? "win" : "lose"); } }
+  });
+  const online = mode === "online", ready = online && room.status === "open" && room.peers.length >= 2, host = room.seat === 0, mySide: 0 | 1 = online && !host ? 1 : 0;
+  const set = (v: number) => { p.current = v; setPos(v); const w = twWinner(v); if (w !== null) { setWinner(w); setPhase("over"); sfx(w === mySide || mode === "2p" ? "win" : "lose"); if (online && host) send({ a: "over", w }); } };
   function start() { p.current = 0; setPos(0); setCount(3); setPhase("count"); }
-  const tap = (side: 0 | 1) => { if (ph.current !== "play") return; sfx("tap"); pulse.current[side] = performance.now(); set(twTap(p.current, side)); };
+  startRef.current = start;
+  const begin = () => { if (online) { if (!ready || !host) return; send({ a: "start" }); } start(); };
+  const tap = (side: 0 | 1) => {
+    if (ph.current !== "play") return; sfx("tap");
+    if (online) { pulse.current[mySide] = performance.now(); if (host) set(twTap(p.current, 0)); else send({ a: "tap" }); return; }
+    pulse.current[side] = performance.now(); set(twTap(p.current, side));
+  };
 
   useEffect(() => {
     if (phase !== "count") return;
@@ -38,6 +56,8 @@ export default function TugOfWar() {
     const id = setInterval(() => {
       const now = performance.now(), dt = (now - last) / 1000; last = now;
       if (ph.current !== "play") return;
+      if (online && !host) return;
+      if (online) send({ a: "pos", p: Math.round(p.current * 1000) / 1000 });
       if (mode === "cpu") { acc += dt * twRate(diff) * (0.7 + Math.random() * 0.6); while (acc >= 1) { acc -= 1; set(twTap(p.current, 1)); if (ph.current !== "play") return; } }
       set(twDrift(p.current, dt));
     }, 40);
@@ -84,21 +104,26 @@ export default function TugOfWar() {
 
   if (phase === "intro") return (
     <DiffIntro title="Tauziehen" text="Tippe so schnell du kannst auf deinen Knopf – der Knoten wandert zu deiner Seite. Wer ihn über die Linie zieht, gewinnt." labels={TW_DIFFS.map((d) => d.label)}
-      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
-      extra={<Seg<"cpu" | "2p"> value={mode} label={t("Modus")} onChange={setMode} options={[{ id: "cpu", label: t("Gegen Computer") }, { id: "2p", label: t("Zu zweit") }]} />} />
+      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={begin}
+      extra={<>
+        <Seg<"cpu" | "2p" | "online"> value={mode} label={t("Modus")} onChange={setMode} options={[{ id: "cpu", label: t("Gegen Computer") }, { id: "2p", label: t("Zu zweit") }, { id: "online", label: t("Online") }]} />
+        {online && <OnlinePanel path="/tauziehen" room={room} join={join} leave={leave}>
+          <p className="tiny muted" style={{ margin: 0 }}>{!ready ? t("Teile den Raumcode – sobald dein Freund drin ist, kann es losgehen.") : host ? t("Du bist Blau. Tippe auf „Spielen“, um zu starten.") : t("Du bist Rot. Warte, bis Blau das Spiel startet.")}</p>
+        </OnlinePanel>}
+      </>} />
   );
   const tapBtn = (side: 0 | 1, full: boolean) => (
     <button type="button" className={`stg-tap ${full ? "full" : ""}`} style={{ background: COLORS[side] }} onPointerDown={(e) => { e.preventDefault(); tap(side); }}>{t("Ziehen")}</button>
   );
   return (
     <Stage onBack={() => setPhase("intro")} bg="#3b2a1a" aspect={(w) => (w || !narrow ? 2 : 112 / 110)}
-      top={<span style={{ fontSize: "1rem", opacity: 0.85 }}>{mode === "2p" ? t("Blau: Taste A · Rot: Taste L (oder die Knöpfe)") : t("Tippen oder Taste A / Leertaste: ziehen.")}</span>}
-      left={tapBtn(0, mode === "cpu")} right={mode === "2p" ? tapBtn(1, false) : null}>
+      top={<span style={{ fontSize: "1rem", opacity: 0.85 }}>{online ? (host ? t("Du bist Blau – tippen oder Leertaste!") : t("Du bist Rot – tippen oder Leertaste!")) : mode === "2p" ? t("Blau: Taste A · Rot: Taste L (oder die Knöpfe)") : t("Tippen oder Taste A / Leertaste: ziehen.")}</span>}
+      left={online ? (host ? tapBtn(0, true) : null) : tapBtn(0, mode === "cpu")} right={mode === "2p" ? tapBtn(1, false) : online && !host ? tapBtn(1, true) : null}>
       {(size) => (
         <div className="stg-box" style={{ width: size.w, height: size.h }}>
           <canvas ref={canvas} className="stg-canvas" style={{ width: size.w, height: size.h }} role="img" aria-label={t("Tauziehen")} />
           {phase === "count" && <div className="tw-count" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textShadow: "0 3px 12px rgba(0,0,0,.6)" }}>{count || t("Los!")}</div>}
-          {phase === "over" && <div className="cv-over"><Result kind={mode === "2p" || winner === 0 ? "win" : "lose"} title={mode === "2p" ? (winner === 0 ? t("Blau gewinnt!") : t("Rot gewinnt!")) : winner === 0 ? t("Du gewinnst!") : t("Der Computer gewinnt")} action={<Button variant="primary" onClick={start} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} silent /></div>}
+          {phase === "over" && <div className="cv-over"><Result kind={mode === "2p" || winner === mySide ? "win" : "lose"} title={online ? (winner === mySide ? t("Du gewinnst!") : t("Dein Freund gewinnt")) : mode === "2p" ? (winner === 0 ? t("Blau gewinnt!") : t("Rot gewinnt!")) : winner === 0 ? t("Du gewinnst!") : t("Der Computer gewinnt")} action={<Button variant="primary" onClick={begin} disabled={online && !host} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} silent /></div>}
         </div>
       )}
     </Stage>

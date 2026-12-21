@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.203.0 – 2026-12-21
+
+### Neu
+- Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit.
+
 ## 3.202.0 – 2026-12-21
 
 ### Neu
