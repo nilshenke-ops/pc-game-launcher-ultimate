@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Copy, Delete, RotateCcw, Shuffle } from "lucide-react";
 import { t } from "../../lib/i18n";
+import { ScoreDuel } from "./ScoreDuel";
 import { Button } from "../../components/ui";
 import { toast } from "../../lib/hooks";
 import { wlDaily, wlEval, wlKeys, type WlMark } from "../../lib/minigames6";
@@ -105,6 +106,7 @@ export default function Wortle() {
         })}
       </div>
       <div className="mg-status" aria-live="polite">{msg}</div>
+      <ScoreDuel game="wortle" path="/woertle" score={won ? 7 - guesses.length : 0} over={over} />
       {over ? (
         <Result kind={won ? "win" : "lose"} title={won ? t("Geschafft in {n} Versuchen!", { n: guesses.length }) : t("Leider nicht")} text={lost ? t("Das Wort war: {w}", { w: answer.toUpperCase() }) : undefined}
           action={<div className="mg-online-row"><Button icon={<Copy size={16} />} onClick={() => void share()}>{t("Teilen")}</Button>{!dailyDone && <Button variant="primary" icon={<RotateCcw size={16} />} onClick={next}>{t("Nächstes Wort")}</Button>}{dailyDone && <Button variant="primary" icon={<Shuffle size={16} />} onClick={() => setMode("random")}>{t("Zufallswort spielen")}</Button>}</div>} />
