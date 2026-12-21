@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.203.1",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.1/PCGameLauncherCompanion.exe",
+    "size": 109636164,
+    "sha256": "d6d58270a118ddc6fa69e4972a16a04f44132665a937a51cd33be02b29afad29",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.203.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.1/PCGameLauncherCompanion-3.203.1-win-x64.zip",
+      "size": 103896957,
+      "sha256": "d856703072d1883b493119f31c90fb8d91fca65eb74f7d2cce222e5e3a0c7a2b"
+    },
+    "notes": "Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen · Kahoot-Bots: Rate-Limit pro IP, WebSocket-Relay über den Worker, Review-Fixes · Kahoot-Bots: WebSocket-Relay nur für erlaubte Origins",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen",
+        "Kahoot-Bots: Rate-Limit pro IP, WebSocket-Relay über den Worker, Review-Fixes",
+        "Kahoot-Bots: WebSocket-Relay nur für erlaubte Origins",
+        "Kahoot-Bots direkt auf der Seite \"Kahoot beitreten\""
+      ],
+      "behoben": []
+    },
+    "signature": "W4GqdDB4G+DKZV+ZldjfAvtcpbGUS8UDzLBSHxZkBGLEwbvhIkC3N/3AQTrdvdUc3NQOxdUkBEsSeR5GJaQfFQ=="
+  },
+  {
     "version": "3.203.0",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1208,29 +1235,5 @@
       "behoben": []
     },
     "signature": "AxN9IMecrLdtTh6NZIB2atqR8WE3/lKKUQNz1sJaoGCl8BQvRiByImU3fBTZ8qUB2dlJ4cGBFjx5+5HBIlxzSg=="
-  },
-  {
-    "version": "3.160.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.160.0/PCGameLauncherCompanion.exe",
-    "size": 109567485,
-    "sha256": "61a6cb8e709821b410d0113fed730902575d0644e422b0e8d5d1a2fa418476a4",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.160.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.160.0/PCGameLauncherCompanion-3.160.0-win-x64.zip",
-      "size": 103828916,
-      "sha256": "46882c31c6b65738cc7e7e7c13628590f8ab3123994815ad41fbe5e343836e1b"
-    },
-    "notes": "Blockrätsel noch näher am Original: dickere Steinkanten, leuchtende Punktzahl, Zahnrad oben rechts mit Menü (Weiter, Neustart, Beenden), Blöcke im Fach in 60 % der Feldgröße.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel noch näher am Original: dickere Steinkanten, leuchtende Punktzahl, Zahnrad oben rechts mit Menü (Weiter, Neustart, Beenden), Blöcke im Fach in 60 % der Feldgröße."
-      ],
-      "behoben": []
-    },
-    "signature": "xCw0UvlgKql+3JvqvXQW5VS8a43mK8XxJnIpEbclm2346Z3el2Bz4VQ4PjxRM6O29mQ9kjAtVlgnDnV+E7zhXw=="
   }
 ]
