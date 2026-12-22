@@ -1,8 +1,11 @@
 # NULLPEGEL
 
 Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Nullpegel** (Route `#/nullpegel`).
-Deichwacht (Verteidigung) gegen Brandung (Angriff) auf der Karte **Siel**: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal,
-der in den letzten 45 Sekunden einer Runde vollläuft.
+Deichwacht (Verteidigung) gegen Brandung (Angriff) auf zwei Karten:
+- **Siel** – Schleuse am Abend: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal.
+- **Werft** – Trockendock am Morgen: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
+
+In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 
 ## Spielen
 | Aktion | Taste | Touch |
@@ -27,8 +30,9 @@ Alle Modelle, Texturen, Klänge und Namen sind selbst gemacht. Das Kachelbild ko
 ```
 cd web
 npx vitest run src/games/nullpegel                                    # Regeln, Waffen, Karte
-AUTOTEST=1 npx vitest run src/games/nullpegel/sim/autotest.test.ts    # 10 Bot-Matches im Zeitraffer → autotest.json
+AUTOTEST=1 npx vitest run src/games/nullpegel/sim/autotest.test.ts    # 10 Bot-Matches im Zeitraffer (AUTOTEST_MAP=siel|werft, AUTOTEST_N, AUTOTEST_OUT)
 ```
-Im Browser spielt `#/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`mode=dm|train|short`, `level`, `side`, `seed`).
+`autotest.json` enthält die letzte Messung mit 40 Matches je Karte.
+Im Browser spielt `#/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`map=siel|werft`, `mode=dm|train|short`, `level`, `side`, `seed`).
 
 Was fehlt oder ungeprüft ist, steht in `OFFEN.md`, der Verlauf in `FORTSCHRITT.md`, Bilder in `screenshots/`.

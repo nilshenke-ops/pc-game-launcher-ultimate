@@ -1,7 +1,8 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
 import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TIMES, WEAPONS, ZONES } from "./data";
 import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
-import { World, buildSiel } from "./map";
+import { MAPS, World } from "./map";
+import type { MapId } from "./map";
 import type { Mat } from "./map";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
@@ -69,7 +70,7 @@ export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; x: number; y: number; z: number; vy: number; t: number }
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number }
-export interface Config { mode: Mode; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean }
+export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean }
 
 export const sideName = (s: Side) => (s === 0 ? "Deichwacht" : "Brandung");
 const rad = Math.PI / 180;
@@ -88,8 +89,8 @@ export class Game {
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
   constructor(cfg: Partial<Config> = {}) {
-    this.cfg = { mode: "match", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
-    this.r = rng(this.cfg.seed); this.world = new World(buildSiel());
+    this.cfg = { mode: "match", map: "siel", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
+    this.r = rng(this.cfg.seed); if (this.cfg.mode === "train") this.cfg.map = "siel"; this.world = new World(MAPS[this.cfg.map]());
     if (this.cfg.mode === "short") this.needed = MATCH.short;
     this.setup();
   }
@@ -134,7 +135,7 @@ export class Game {
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(STARTER[s], p);
       if (s === 0 && !p.alive) p.kit = false;
       p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z);
-      p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - 40) * -0.03 : Math.atan2(spot.x - 40, spot.z - 84); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
+      p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
     }
@@ -159,7 +160,7 @@ export class Game {
     return yaw;
   }
   private respawnDm(p: Player) {
-    const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h) => ({ x: h.x, z: h.z })), { x: 40.5, z: 44.5 }, { x: 6.5, z: 60.5 }, { x: 40.5, z: 70.5 }, { x: 20.5, z: 37.5 }, { x: 56.5, z: 47.5 }];
+    const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h) => ({ x: h.x, z: h.z })), ...this.world.m.roam];
     // farthest-from-enemies spawn among a few random picks
     let best = pts[0], bd = -1;
     for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o !== p && o.alive) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
@@ -390,9 +391,9 @@ export class Game {
   }
   private tryMove(p: Player, dx: number, dz: number, force: boolean) {
     if (!dx && !dz) return;
-    const w = this.world, nx = p.x + dx, nz = p.z + dz, r = MOVE.radius;
+    const nx = p.x + dx, nz = p.z + dz;
     // highest obstacle under the new footprint
-    let top = -Infinity; for (const [ox, oz] of RING) top = Math.max(top, w.top(nx + ox * r, nz + oz * r));
+    const top = this.footTop(nx, nz);
     const climb = p.onGround ? MOVE.step : p.crouch > 0.5 ? 0.55 : 0.12; // crouch-jump pulls the legs up
     if (top <= p.y + climb || force) {
       p.x = nx; p.z = nz;
@@ -409,7 +410,10 @@ export class Game {
       }
     }
   }
-  private nudge(p: Player, dx: number, dz: number) { if (p.dummy) return; const t = this.world.groundUnder(p.x + dx, p.z + dz, MOVE.radius, p.y + MOVE.step); if (t <= p.y + MOVE.step && this.world.top(p.x + dx, p.z + dz) <= p.y + MOVE.step) { p.x += dx; p.z += dz; } }
+  /** Highest ground under the whole footprint. */
+  private footTop(x: number, z: number) { let top = -Infinity; for (const [ox, oz] of RING) top = Math.max(top, this.world.top(x + ox * MOVE.radius, z + oz * MOVE.radius)); return top; }
+  /** Push players apart, one axis at a time, and never into a wall (that used to wedge people in corners). */
+  private nudge(p: Player, dx: number, dz: number) { if (p.dummy) return; const lim = p.y + MOVE.step; if (this.footTop(p.x + dx, p.z) <= lim) p.x += dx; if (this.footTop(p.x, p.z + dz) <= lim) p.z += dz; }
 
   // ---------- weapons ----------
   private switchSlot(p: Player) {

@@ -10,7 +10,9 @@ import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
 import type { Config, Ev, Player } from "../sim/game";
 import { BotDirector } from "../sim/bots";
-import { World, buildSiel, findPath } from "../sim/map";
+import { MAPS, World, findPath } from "../sim/map";
+import type { MapId } from "../sim/map";
+import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { Actors } from "./actors";
 import { Fx } from "./fx";
@@ -39,13 +41,14 @@ export class Engine {
   autopilot = false; noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); lastSpot = 0;
-  constructor(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, settings: Settings) {
+  mapId: MapId = "siel"; private sky: THREE.Mesh | null = null;
+  constructor(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, settings: Settings, map: MapId = "siel") {
     this.canvas = canvas; this.overlay = overlay; this.octx = overlay.getContext("2d")!; this.settings = settings; this.profile = loadProfile();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = settings.quality > 0; this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 900); this.camera.rotation.order = "YXZ";
-    this.world = new World(buildSiel());
+    this.world = new World(MAPS[map]()); this.mapId = map;
     this.buildSky();
     this.mapView = new MapView(this.world, this.scene, settings.quality);
     this.actors = new Actors(this.scene); this.fx = new Fx(this.scene, this.world);
@@ -54,19 +57,30 @@ export class Engine {
     this.setupPost(); this.applySettings(settings); this.buildShowcase();
     this.bindInput(); this.resize();
   }
+  /** Switch the visible map (menu background and matches). */
+  setMap(id: MapId) {
+    if (id === this.mapId) return; this.mapId = id;
+    this.mapView.dispose(); this.world = new World(MAPS[id]()); this.fx.world = this.world; this.buildSky();
+    this.mapView = new MapView(this.world, this.scene, this.settings.quality); this.mapView.sun.castShadow = this.settings.quality > 0 && this.settings.shadows;
+    if (this.navMesh) { this.scene.remove(this.navMesh); this.navMesh = null; this.showNav = false; } for (const m of this.hitMarks.splice(0)) this.scene.remove(m);
+    this.vm.setEnv(this.envMap); this.placeShowcase(); POST.value = this.composer ? 1 : 0;
+  }
+  private envRT: THREE.WebGLRenderTarget | null = null;
   private buildSky() {
+    const look = LOOKS[this.mapId], v = (a: number[]) => `vec3(${a.map((n) => n.toFixed(3)).join(",")})`;
+    if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); (this.sky.material as THREE.Material).dispose(); this.envRT?.dispose(); }
     POST.value = 0; // the environment map is captured without the post chain
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, sun: { value: new THREE.Vector3(-60, 38, 20).normalize() } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, sun: { value: new THREE.Vector3(...look.sun).normalize() } },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
-      fragmentShader: `${DISPLAY} uniform vec3 sun; varying vec3 vD; void main(){ float h = clamp(vD.y, -0.2, 1.0); vec3 top = vec3(0.22,0.33,0.43), mid = vec3(0.62,0.62,0.62), hor = vec3(0.95,0.66,0.45); vec3 c = mix(hor, mid, smoothstep(0.0,0.18,h)); c = mix(c, top, smoothstep(0.18,0.7,h)); float s = max(dot(normalize(vD), sun), 0.0); c += vec3(1.0,0.62,0.32) * pow(s, 220.0) * 6.0 + vec3(1.0,0.5,0.25) * pow(s, 8.0) * 0.35; float cl = sin(vD.x*9.0+vD.z*5.0)*sin(vD.z*7.0-vD.x*3.0); c = mix(c, c*0.82, smoothstep(0.2,0.9,cl)*smoothstep(0.05,0.35,h)*0.6); gl_FragColor = vec4(npDisplay(c, 0.78 + 0.17 * smoothstep(0.985, 0.999, s)),1.0); }`,
+      fragmentShader: `${DISPLAY} uniform vec3 sun; varying vec3 vD; void main(){ float h = clamp(vD.y, -0.2, 1.0); vec3 top = ${v(look.sky.top)}, mid = ${v(look.sky.mid)}, hor = ${v(look.sky.hor)}; vec3 c = mix(hor, mid, smoothstep(0.0,0.18,h)); c = mix(c, top, smoothstep(0.18,0.7,h)); float s = max(dot(normalize(vD), sun), 0.0); c += ${v(look.sky.glow)} * pow(s, 220.0) * 6.0 + vec3(1.0,0.5,0.25) * pow(s, 8.0) * 0.35; float cl = sin(vD.x*9.0+vD.z*5.0)*sin(vD.z*7.0-vD.x*3.0); c = mix(c, c*0.82, smoothstep(0.2,0.9,cl)*smoothstep(0.05,0.35,h)*0.6); gl_FragColor = vec4(npDisplay(c, 0.78 + 0.17 * smoothstep(0.985, 0.999, s)),1.0); }`,
     }));
-    sky.frustumCulled = false; this.scene.add(sky);
-    this.scene.fog = new THREE.Fog(0x8f9ba3, 45, 330);
+    sky.frustumCulled = false; this.scene.add(sky); this.sky = sky;
+    this.scene.fog = new THREE.Fog(...look.fog);
     // environment map for reflections (wet ground, metal)
     const pm = new THREE.PMREMGenerator(this.renderer), envScene = new THREE.Scene(); envScene.add(sky.clone());
     const lightBox = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 40), new THREE.MeshBasicMaterial({ color: 0x3a4246 })); lightBox.position.y = -12; envScene.add(lightBox);
-    this.envMap = pm.fromScene(envScene, 0.02).texture; this.scene.environment = this.envMap; pm.dispose();
+    this.envRT = pm.fromScene(envScene, 0.02); this.envMap = this.envRT.texture; this.scene.environment = this.envMap; pm.dispose();
   }
   private setupPost() {
     if (this.composer) { this.composer.dispose(); this.composer = null; this.bloom = null; }
@@ -78,9 +92,10 @@ export class Engine {
   }
   private buildShowcase() {
     const a = character(0, 0), b = character(1, 0);
-    a.root.position.set(8.3, 0, 45.2); a.root.rotation.y = -0.35; b.root.position.set(9.7, 0, 46.3); b.root.rotation.y = 0.3;
     for (const r of [a, b]) { r.armR[0].rotation.x = 0.25; r.armL[0].rotation.x = 0.15; r.armL[0].rotation.z = -0.12; r.armR[0].rotation.z = 0.12; this.scene.add(r.root); this.showcase.push(r.root); }
+    this.placeShowcase();
   }
+  private placeShowcase() { const m = LOOKS[this.mapId].menu; [m.a, m.b].forEach(([x, z, ry], i) => { const o = this.showcase[i]; if (o) { o.position.set(x, 0, z); o.rotation.y = ry; } }); }
   /** Automatic render resolution: steps down while the frame rate stays low, and steps back when that did not help (e.g. a 30 Hz power-saving mode). */
   private dyn = 1; private dynLow = 0; private dynBefore = 0; private dynOff = false;
   private adapt() {
@@ -111,7 +126,7 @@ export class Engine {
   // ---------- lifecycle ----------
   startLoop() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now: number) => { this.raf = requestAnimationFrame(loop); this.frame(now); }; this.raf = requestAnimationFrame(loop); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
-    this.actors.clear(); for (const s of this.showcase) s.visible = false;
+    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
     this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
     this.world = this.game.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.spectate = -1;
@@ -202,7 +217,7 @@ export class Engine {
     else this.vm.root.visible = false;
     this.mdx = 0; this.mdy = 0;
     this.render(); this.drawOverlay();
-    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z); this.audio.indoor = /halle|haus|Unterf/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
+    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
     for (const s of this.sounds) if (g && g.time >= s.at) { this.audio?.play(s.key, { vol: 0.8 }); s.at = Infinity; } this.sounds = this.sounds.filter((s) => s.at !== Infinity);
   }
   private gullT = 0; private dripT = 0;
@@ -222,7 +237,7 @@ export class Engine {
   private updateCamera(dt: number, alpha: number) {
     const cam = this.camera;
     if (this.menuMode || !this.game || !this.me) {
-      const t = this.frameT * 0.06; cam.position.set(7.4 + Math.sin(t) * 1.1, 1.72 + Math.sin(t * 1.7) * 0.06, 41.4 + Math.cos(t) * 0.3); cam.lookAt(9.4 + Math.sin(t * 0.7) * 0.3, 1.2, 46.4); const vf = cam.aspect < 1 ? 62 : 46; if (cam.fov !== vf) { cam.fov = vf; cam.updateProjectionMatrix(); } return;
+      const t = this.frameT * 0.06, m = LOOKS[this.mapId].menu; cam.position.set(m.cam[0] + Math.sin(t) * 1.1, m.cam[1] + Math.sin(t * 1.7) * 0.06, m.cam[2] + Math.cos(t) * 0.3); cam.lookAt(m.at[0] + Math.sin(t * 0.7) * 0.3, m.at[1], m.at[2]); const vf = cam.aspect < 1 ? 62 : 46; if (cam.fov !== vf) { cam.fov = vf; cam.updateProjectionMatrix(); } return;
     }
     const v = this.viewer()!, lerp = (a: number, b: number) => a + (b - a) * alpha;
     const x = lerp(v.px, v.x), y = lerp(v.py, v.y), z = lerp(v.pz, v.z), eye = y + (v.eye - v.y);
@@ -362,7 +377,7 @@ export class Engine {
     if (!this.showNav) return;
     const w = this.world, pts: number[] = []; for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) if (w.walkable(x, z)) pts.push(x + 0.5, w.m.cells[z * w.w + x].top + 0.05, z + 0.5);
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); this.navMesh = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x40ff90, size: 0.25 })); this.scene.add(this.navMesh);
-    if (this.me) { const path = findPath(w, this.me.x, this.me.z, 63.5, 24.5); if (path) { const lg = new THREE.BufferGeometry().setFromPoints(path.map((p) => new THREE.Vector3(p.x, 0.3, p.z))); this.navMesh.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffd040 }))); } }
+    if (this.me) { const path = findPath(w, this.me.x, this.me.z, w.m.sites[1].center.x, w.m.sites[1].center.z); if (path) { const lg = new THREE.BufferGeometry().setFromPoints(path.map((p) => new THREE.Vector3(p.x, 0.3, p.z))); this.navMesh.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffd040 }))); } }
   }
 
   // ---------- overlay (crosshair, hit markers, minimap, flash, scope) ----------

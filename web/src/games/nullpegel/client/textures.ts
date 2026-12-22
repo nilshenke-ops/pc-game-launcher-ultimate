@@ -102,13 +102,13 @@ export function siteDecal(letter: string) {
   x.strokeStyle = "rgba(242,194,48,0.85)"; x.lineWidth = 18; x.strokeRect(20, 20, 472, 472);
   x.save(); x.beginPath(); x.rect(20, 20, 472, 472); x.clip(); x.lineWidth = 10; for (let i = -512; i < 1024; i += 56) { x.beginPath(); x.moveTo(i, 20); x.lineTo(i + 120, 120); x.stroke(); }
   x.restore(); x.fillStyle = "rgba(242,194,48,0.92)"; x.font = "bold 300px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(letter, 256, 300);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.own = true; return t;
 }
 /** Painted sign texture with text (area names). */
 export function signTex(text: string, bg = "#123f45", fg = "#f2c230") {
   const [c, x] = canvas(512, 128); x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.strokeStyle = fg; x.lineWidth = 6; x.strokeRect(8, 8, 496, 112);
   x.fillStyle = fg; x.font = "bold 54px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 256, 68);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.own = true; return t;
 }
 /** Soft round sprite (smoke, sparks, glow). */
 export function softSprite(inner = "rgba(255,255,255,1)", outer = "rgba(255,255,255,0)") {
