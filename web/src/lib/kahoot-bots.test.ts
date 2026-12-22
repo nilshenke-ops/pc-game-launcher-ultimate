@@ -1,7 +1,7 @@
 // Kahoot bots: challenge/token decoding, the join state machine against a fake WebSocket, and the worker's session proxy.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS modules of the worker
-import { handleKahoot, handleKahootSocket } from "../../../cloud-account-worker/src/kahoot.js";
+import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "../../../cloud-account-worker/src/kahoot.js";
 // @ts-expect-error plain JS entry of the worker
 import worker from "../../../cloud-account-worker/src/index.js";
 import {
@@ -121,6 +121,7 @@ function harness(over: Partial<BotDeps> = {}) {
     setTimeout: (fn, ms) => { const id = nextId++; timers.push({ id, fn, at: clock + ms }); return id; },
     clearTimeout: (id) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); },
     loginDelayMs: 800, joinTimeoutMs: 20_000,
+    reconnectDelayMs: 1000, maxReconnectAttempts: 3, random: () => 0,
     ...over,
   };
   const advance = (ms: number) => {
@@ -241,7 +242,7 @@ describe("KahootBot: Beitritt über CometD", () => {
     expect(bot4.status.state).toBe("joined");
     h4.sockets[0].readyState = 3;
     h4.sockets[0].onclose?.();
-    expect(bot4.status.state).toBe("disconnected");
+    expect(bot4.status.state).toBe("reconnecting");
 
     // Kahoot's own end message (id 10 without kick code) stays "ended"; a socket error after joining is a lost connection.
     const h5 = harness();
@@ -262,7 +263,7 @@ describe("KahootBot: Beitritt über CometD", () => {
     h6.advance(800);
     h6.sockets[0].receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "1" } });
     h6.sockets[0].onerror?.();
-    expect(bot6.status.state).toBe("disconnected");
+    expect(bot6.status.state).toBe("reconnecting");
     expect(h6.sockets[0].closed).toBe(true);
   });
 
@@ -489,6 +490,151 @@ describe("KahootBot: Antworten", () => {
   });
 });
 
+describe("KahootBot: Automatisches Neuverbinden und Erneut versuchen", () => {
+  const expectedToken = () => combineSessionToken(Buffer.from("0123456789abcdef0123456789abcdef").toString("base64"), CHALLENGE);
+  async function joinBot(over: Partial<BotDeps> = {}) {
+    const h = harness(over);
+    const states: BotStatus[] = [];
+    const bot = new KahootBot("Bot 1", h.deps, (s) => states.push({ ...s }));
+    void bot.start("123456");
+    await flush();
+    await connect(h.sockets[0]);
+    h.advance(800);
+    h.sockets[0].receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-9" } });
+    expect(bot.status.state).toBe("joined");
+    return { ...h, bot, states };
+  }
+
+  it("verbindet sich nach einem Abbruch automatisch neu, gibt den alten Controller frei und meldet sich mit relogin an", async () => {
+    const cleanupCalls: unknown[][] = [];
+    const h = await joinBot({ disconnectSession: async (...args) => { cleanupCalls.push(args); } });
+    const old = h.sockets[0];
+    expect(h.bot.retry()).toBe(false);
+
+    old.readyState = 3;
+    old.onclose?.();
+    expect(h.bot.status.state).toBe("reconnecting");
+    expect(h.timers).toHaveLength(1);
+
+    h.advance(1000);
+    await flush();
+    expect(cleanupCalls).toEqual([["123456", expectedToken(), "player-9", "cid-1"]]);
+    expect(h.sockets).toHaveLength(2);
+    const ws2 = h.sockets[1];
+    expect(ws2.url).toBe(old.url);
+
+    await connect(ws2);
+    h.advance(800);
+    const relogin = ws2.sent.find((m) => m.channel === "/service/controller")!;
+    expect(relogin).toMatchObject({ clientId: "cid-1", data: { gameid: "123456", host: "kahoot.it", type: "relogin", cid: "player-9", content: "{}" }, ext: {} });
+    expect("name" in (relogin.data as Record<string, unknown>)).toBe(false);
+    expect(h.bot.status.state).toBe("reconnecting");
+
+    ws2.receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-9" } });
+    expect(h.bot.status.state).toBe("joined");
+    expect(ws2.last()).toMatchObject({ channel: "/service/controller", data: { id: 16, type: "message", gameid: "123456" } });
+
+    // After reconnecting the current question can be answered again (its index was reset).
+    ws2.receive({ channel: "/service/player", data: { id: 2, content: JSON.stringify({ questionIndex: 0, gameBlockType: "quiz", numberOfChoices: 4 }) } });
+    h.advance(250);
+    expect(ws2.sent.some((m) => (m.data as { id?: number } | undefined)?.id === 45)).toBe(true);
+  });
+
+  it("räumt nach einem fehlgeschlagenen disconnect_session mit der alten Comet-Sitzung weiter auf und verbindet sich dann", async () => {
+    const cleanupCalls: unknown[][] = [];
+    let failed = false;
+    const h = await joinBot({
+      disconnectSession: async (...args) => {
+        cleanupCalls.push(args);
+        if (!failed) { failed = true; throw new Error("cleanup failed"); }
+      },
+    });
+    const old = h.sockets[0];
+    old.readyState = 3;
+    old.onclose?.();
+    expect(h.bot.status.state).toBe("reconnecting");
+
+    // First attempt: cleanup fails, the bot still tries relogin on a fresh socket (best effort).
+    h.advance(1000);
+    await flush();
+    expect(cleanupCalls).toEqual([["123456", expectedToken(), "player-9", "cid-1"]]);
+    expect(h.sockets).toHaveLength(2);
+    const ws2 = h.sockets[1];
+    ws2.open();
+    ws2.receive({ channel: "/meta/handshake", successful: true, clientId: "cid-2", ext: { timesync: { p: 1, tc: 1_000_000, ts: 1_000_040 } } });
+    ws2.receive({ channel: "/meta/connect", successful: true, ext: { ack: 1 }, advice: { reconnect: "retry" } });
+    h.advance(800);
+    expect(ws2.sent.find((m) => m.channel === "/service/controller")).toMatchObject({ data: { type: "relogin", cid: "player-9" } });
+    // Kahoot rejects the relogin while the old controller is still registered (RESTART).
+    ws2.receive({ channel: "/service/controller", data: { type: "loginResponse", error: "RESTART", description: "restart" } });
+    expect(ws2.closed).toBe(true);
+    expect(h.bot.status.state).toBe("reconnecting");
+
+    // Second attempt: cleanup uses the OLD comet session (cid-1), not the handshake id of the failed attempt (cid-2).
+    h.advance(2000);
+    await flush();
+    expect(cleanupCalls).toHaveLength(2);
+    expect(cleanupCalls[1]).toEqual(["123456", expectedToken(), "player-9", "cid-1"]);
+    expect(h.sockets).toHaveLength(3);
+    const ws3 = h.sockets[2];
+    ws3.open();
+    ws3.receive({ channel: "/meta/handshake", successful: true, clientId: "cid-3", ext: { timesync: { p: 1, tc: 1_000_000, ts: 1_000_000 } } });
+    ws3.receive({ channel: "/meta/connect", successful: true, ext: { ack: 1 }, advice: { reconnect: "retry" } });
+    h.advance(800);
+    ws3.receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-9" } });
+    expect(h.bot.status.state).toBe("joined");
+  });
+
+  it("versucht es mit wachsendem Abstand mehrfach, meldet danach 'getrennt' und lässt sich mit retry erneut starten", async () => {
+    const h = await joinBot({ reconnectDelayMs: 1000, maxReconnectAttempts: 2 });
+    const old = h.sockets[0];
+    old.readyState = 3;
+    old.onclose?.();
+    expect(h.bot.status.state).toBe("reconnecting");
+
+    h.advance(1000);
+    await flush();
+    expect(h.sockets).toHaveLength(2);
+    expect(h.timers).toHaveLength(1); // join timeout of the attempt
+    h.sockets[1].readyState = 3;
+    h.sockets[1].onclose?.();
+    expect(h.bot.status.state).toBe("reconnecting");
+
+    h.advance(2000); // doubled delay
+    await flush();
+    expect(h.sockets).toHaveLength(3);
+    h.sockets[2].onerror?.();
+    expect(h.bot.status).toEqual({ state: "disconnected" });
+    expect(h.timers).toHaveLength(0);
+
+    expect(h.bot.retry()).toBe(true);
+    expect(h.bot.status.state).toBe("connecting");
+    await flush();
+    expect(h.sockets).toHaveLength(4);
+    const ws4 = h.sockets[3];
+    await connect(ws4);
+    h.advance(800);
+    expect(ws4.sent.find((m) => m.channel === "/service/controller")).toMatchObject({ data: { type: "login", name: "Bot 1", content: "{}" } });
+    ws4.receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-10" } });
+    expect(h.bot.status.state).toBe("joined");
+    h.bot.stop();
+    expect(h.bot.retry()).toBe(false);
+  });
+
+  it("beendet das Warten auf die Neuverbindung, wenn der Nutzer trennt", async () => {
+    const h = await joinBot();
+    h.sockets[0].readyState = 3;
+    h.sockets[0].onclose?.();
+    expect(h.bot.status.state).toBe("reconnecting");
+    h.bot.stop();
+    expect(h.bot.status.state).toBe("left");
+    expect(h.timers).toHaveLength(0);
+    h.advance(5000);
+    await flush();
+    expect(h.sockets).toHaveLength(1);
+  });
+});
+
 describe("Worker: /api/kahoot/session", () => {
   const url = (q: string) => new URL(`https://worker.example/api/kahoot/session${q}`);
   const get = (q: string, origin?: string) => new Request(url(q), { headers: origin ? { Origin: origin } : {} });
@@ -581,11 +727,14 @@ describe("Worker: /api/kahoot/session", () => {
     expect(prepared.some((p) => p.sql.startsWith("CREATE TABLE IF NOT EXISTS kahoot_hits"))).toBe(true);
   });
 
-  it("leitet /api/kahoot/ws im Worker an den Relay-Handler weiter", async () => {
+  it("leitet /api/kahoot/ws und /api/kahoot/disconnect im Worker an die Kahoot-Handler weiter", async () => {
     const u = new URL("https://worker.example/api/kahoot/ws?pin=123456&token=85aa1bd52520b9f3c3d7fdc41f55113c");
     const res = await worker.fetch(new Request(u), {});
     expect(res.status).toBe(426);
     expect(await res.json()).toMatchObject({ ok: false, error: "upgrade-required" });
+    const d = await worker.fetch(new Request("https://worker.example/api/kahoot/disconnect", { method: "GET", headers: { Origin: "https://worker.example" } }), {});
+    expect(d.status).toBe(405);
+    expect(await d.json()).toMatchObject({ ok: false, error: "method-not-allowed" });
   });
 });
 
@@ -602,22 +751,78 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
     return new Request(url(q), { headers, method: opts.method ?? "GET" });
   };
 
-  it("reicht den Upgrade mit Kahoots Origin an kahoot.it weiter und gibt die 101-Antwort zurück", async () => {
+  // Minimal Workers-WebSocket stand-in: accepts listeners, records sends and lets tests fire events.
+  class FakeWs {
+    readyState = 1;
+    accepted = false;
+    closed = false;
+    sent: unknown[] = [];
+    private listeners = new Map<string, ((ev: { code?: number; reason?: string; data?: unknown }) => void)[]>();
+    accept() { this.accepted = true; }
+    addEventListener(type: string, fn: (ev: { code?: number; reason?: string; data?: unknown }) => void) {
+      const list = this.listeners.get(type) ?? [];
+      list.push(fn);
+      this.listeners.set(type, list);
+    }
+    send(data: unknown) {
+      if (this.readyState !== 1) throw new Error("closed");
+      this.sent.push(data);
+    }
+    close(code?: number, reason?: string) {
+      if (this.readyState === 3) return;
+      this.readyState = 3;
+      this.closed = true;
+      this.emit("close", { code, reason });
+    }
+    emit(type: string, ev: { code?: number; reason?: string; data?: unknown } = {}) {
+      for (const fn of [...(this.listeners.get(type) ?? [])]) fn(ev);
+    }
+  }
+
+  // Node's Response rejects status 101, so the relay gets a small runtime shim in tests.
+  const relayRuntime = () => {
+    const pairs: { client: FakeWs; server: FakeWs }[] = [];
+    const Pair = function () {
+      const client = new FakeWs();
+      const server = new FakeWs();
+      pairs.push({ client, server });
+      return [client, server];
+    } as unknown as new () => unknown[];
+    return { pairs, runtime: { WebSocketPair: Pair, upgradeResponse: (webSocket: FakeWs) => ({ status: 101, webSocket }) } };
+  };
+
+  it("reicht den Upgrade mit Kahoots Origin an kahoot.it weiter und pumpt alle Frames in beide Richtungen", async () => {
     const calls: { url: string; headers: Headers }[] = [];
-    const upstream = { status: 101, webSocket: { marker: "upstream" } };
+    const upstreamWs = new FakeWs();
+    const { pairs, runtime } = relayRuntime();
     const f = (async (u: string, init?: RequestInit) => {
       calls.push({ url: u, headers: new Headers(init?.headers) });
-      return upstream;
+      return { status: 101, webSocket: upstreamWs };
     }) as unknown as typeof fetch;
     const q = `?pin=123456&token=${TOKEN}`;
-    const res = await handleKahootSocket(req(q, { origin: "https://site.example", ip: "198.51.100.1" }), { ALLOWED_ORIGINS: "https://site.example" }, url(q), f);
-    expect(res).toBe(upstream);
+    const res = await handleKahootSocket(req(q, { origin: "https://site.example", ip: "198.51.100.1" }), { ALLOWED_ORIGINS: "https://site.example" }, url(q), f, runtime);
+    expect(res).toEqual({ status: 101, webSocket: pairs[0].client });
+    expect(upstreamWs.accepted).toBe(true);
+    expect(pairs[0].server.accepted).toBe(true);
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(`https://kahoot.it/cometd/123456/${TOKEN}`);
     expect(calls[0].headers.get("upgrade")).toBe("websocket");
     expect(calls[0].headers.get("origin")).toBe("https://kahoot.it");
     expect(calls[0].headers.get("origin")).not.toBe("https://site.example");
     expect(calls[0].headers.get("user-agent")).toContain("Mozilla/5.0");
+
+    // Browser → Kahoot.
+    pairs[0].server.emit("message", { data: "login-packet" });
+    expect(upstreamWs.sent).toEqual(["login-packet"]);
+    // Kahoot → browser: a whole burst (loginResponse and several Bayeux acks) must arrive frame by frame.
+    upstreamWs.emit("message", { data: "loginResponse" });
+    upstreamWs.emit("message", { data: "ack-3" });
+    upstreamWs.emit("message", { data: "ack-4" });
+    expect(pairs[0].server.sent).toEqual(["loginResponse", "ack-3", "ack-4"]);
+    // Closing one side closes the other.
+    pairs[0].server.close(1000, "bye");
+    expect(upstreamWs.closed).toBe(true);
+    expect(upstreamWs.readyState).toBe(3);
   });
 
   it("weist Anfragen ohne Upgrade, mit falscher PIN oder falschem Token ab", async () => {
@@ -637,15 +842,15 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
 
   it("beschränkt den Relay auf erlaubte Origins (auch bei ALLOWED_ORIGINS=*)", async () => {
     let called = 0;
-    const upstream = { status: 101, webSocket: {} };
-    const f = (async () => { called++; return upstream; }) as unknown as typeof fetch;
+    const f = (async () => { called++; return { status: 101, webSocket: new FakeWs() }; }) as unknown as typeof fetch;
     const q = `?pin=123456&token=${TOKEN}`;
-    const call = (origin: string | null | undefined, env: { ALLOWED_ORIGINS?: string }, ip: string) => handleKahootSocket(req(q, { origin, ip }), env, url(q), f);
+    const { runtime } = relayRuntime();
+    const call = (origin: string | null | undefined, env: { ALLOWED_ORIGINS?: string }, ip: string) => handleKahootSocket(req(q, { origin, ip }), env, url(q), f, runtime);
     // Own origin (hosted app), the GitHub Pages app and loopback for local development are always allowed.
-    expect(await call(undefined, { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
-    expect(await call("https://nilshenke-ops.github.io", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
-    expect(await call("http://localhost:5173", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
-    expect(await call("http://127.0.0.1:3000", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).toBe(upstream);
+    expect((await call(undefined, { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).status).toBe(101);
+    expect((await call("https://nilshenke-ops.github.io", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).status).toBe(101);
+    expect((await call("http://localhost:5173", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).status).toBe(101);
+    expect((await call("http://127.0.0.1:3000", { ALLOWED_ORIGINS: "*" }, "198.51.100.10")).status).toBe(101);
     // Foreign sites are rejected, even when the wildcard opens the HTTP API.
     const denied: [string | null, { ALLOWED_ORIGINS: string }][] = [
       ["https://evil.example", { ALLOWED_ORIGINS: "*" }],
@@ -664,7 +869,7 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
     }
     expect(called).toBe(4);
     // Origins listed explicitly in ALLOWED_ORIGINS are allowed as well.
-    expect(await call("https://site.example", { ALLOWED_ORIGINS: "https://other.example, https://site.example" }, "198.51.100.12")).toBe(upstream);
+    expect((await call("https://site.example", { ALLOWED_ORIGINS: "https://other.example, https://site.example" }, "198.51.100.12")).status).toBe(101);
     expect(called).toBe(5);
   });
 
@@ -680,18 +885,76 @@ describe("Worker: /api/kahoot/ws (WebSocket-Relay)", () => {
     expect(r2.status).toBe(502);
     expect(await r2.json()).toMatchObject({ ok: false, error: "upstream-unreachable" });
 
-    const upstream = { status: 101, webSocket: {} };
-    const ok = (async () => upstream) as unknown as typeof fetch;
+    const { runtime } = relayRuntime();
+    const ok = (async () => ({ status: 101, webSocket: new FakeWs() })) as unknown as typeof fetch;
     for (let i = 0; i < 200; i++) {
-      expect(await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), ok)).toBe(upstream);
+      expect((await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), ok, runtime)).status).toBe(101);
     }
     let called = 0;
-    const spy = (async () => { called++; return upstream; }) as unknown as typeof fetch;
-    const blocked = await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), spy);
+    const spy = (async () => { called++; return { status: 101, webSocket: new FakeWs() }; }) as unknown as typeof fetch;
+    const blocked = await handleKahootSocket(req(q, { ip: "198.51.100.77" }), env, url(q), spy, runtime);
     expect(blocked.status).toBe(429);
     expect(blocked.headers.get("retry-after")).toBe("60");
     expect(await blocked.json()).toMatchObject({ ok: false, error: "rate-limited" });
     expect(called).toBe(0);
-    expect(await handleKahootSocket(req(q, { ip: "198.51.100.78" }), env, url(q), ok)).toBe(upstream);
+    expect((await handleKahootSocket(req(q, { ip: "198.51.100.78" }), env, url(q), ok, runtime)).status).toBe(101);
+  });
+});
+
+describe("Worker: /api/kahoot/disconnect", () => {
+  const TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113c";
+  const url = () => new URL("https://worker.example/api/kahoot/disconnect");
+  const post = (body: unknown, origin: string | null = "https://worker.example", ip = "198.51.100.50") => {
+    const headers: Record<string, string> = { "Content-Type": "application/json", "cf-connecting-ip": ip };
+    if (origin) headers.Origin = origin;
+    return new Request(url(), { method: "POST", headers, body: JSON.stringify(body) });
+  };
+
+  it("leitet das Freigeben des alten Controllers an Kahoot weiter", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const f = (async (u: string, init?: RequestInit) => {
+      calls.push({ url: u, init });
+      return new Response("", { status: 202 });
+    }) as unknown as typeof fetch;
+    const res = await handleKahootDisconnect(post({ pin: "123456", token: TOKEN, cid: "player-9", cometSessionId: "comet-1" }), { ALLOWED_ORIGINS: "*" }, url(), f);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`https://kahoot.it/cometd/123456/${TOKEN}/api/disconnect_session`);
+    expect(calls[0].init?.method).toBe("POST");
+    const headers = new Headers(calls[0].init?.headers);
+    expect(headers.get("origin")).toBe("https://kahoot.it");
+    expect(headers.get("content-type")).toContain("application/json");
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ cid: "player-9", gameId: "123456", cometSessionId: "comet-1" });
+  });
+
+  it("prüft Herkunft, Eingaben und Upstream-Fehler", async () => {
+    let called = 0;
+    const f = (async () => { called++; return new Response("", { status: 202 }); }) as unknown as typeof fetch;
+    const env = { ALLOWED_ORIGINS: "*" };
+    const good = { pin: "123456", token: TOKEN, cid: "c-1", cometSessionId: "s-1" };
+    expect((await handleKahootDisconnect(post(good, "https://evil.example"), env, url(), f)).status).toBe(403);
+    expect((await handleKahootDisconnect(post(good, null), env, url(), f)).status).toBe(403);
+    expect((await handleKahootDisconnect(post({ ...good, pin: "abc" }), env, url(), f)).status).toBe(400);
+    expect((await handleKahootDisconnect(post({ ...good, token: "x" }), env, url(), f)).status).toBe(400);
+    expect((await handleKahootDisconnect(post({ ...good, cid: "" }), env, url(), f)).status).toBe(400);
+    expect((await handleKahootDisconnect(post({ ...good, cometSessionId: "bad/id" }), env, url(), f)).status).toBe(400);
+    expect((await handleKahootDisconnect(new Request(url(), { method: "GET", headers: { Origin: "https://worker.example" } }), env, url(), f)).status).toBe(405);
+    expect(called).toBe(0);
+    const bad = (async () => new Response("no", { status: 500 })) as unknown as typeof fetch;
+    expect((await handleKahootDisconnect(post(good), env, url(), bad)).status).toBe(502);
+    const broken = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+    expect((await handleKahootDisconnect(post(good), env, url(), broken)).status).toBe(502);
+  });
+
+  it("erlaubt nur die App-Origins und beantwortet OPTIONS", async () => {
+    const f = (async () => new Response("", { status: 202 })) as unknown as typeof fetch;
+    const env = { ALLOWED_ORIGINS: "*" };
+    const body = { pin: "123456", token: TOKEN, cid: "c-1", cometSessionId: "s-1" };
+    expect((await handleKahootDisconnect(post(body, "https://nilshenke-ops.github.io"), env, url(), f)).status).toBe(200);
+    expect((await handleKahootDisconnect(post(body, "http://localhost:5173"), env, url(), f)).status).toBe(200);
+    expect((await handleKahootDisconnect(post(body, "https://evil.example"), env, url(), f)).status).toBe(403);
+    const pre = await handleKahootDisconnect(new Request(url(), { method: "OPTIONS", headers: { Origin: "https://worker.example" } }), env, url(), f);
+    expect(pre.status).toBe(204);
   });
 });

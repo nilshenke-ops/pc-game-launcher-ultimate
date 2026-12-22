@@ -10470,6 +10470,7 @@ export const en: Record<string, string> = {
   "Wartet": "Waiting",
   "Trete bei …": "Joining …",
   "Beigetreten": "Joined",
+  "Verbinde neu …": "Reconnecting …",
   "Spiel beendet": "Game ended",
   "Vom Spielleiter entfernt": "Removed by the host",
   "Der Kahoot-Dienst ist nicht erreichbar – bitte Internetverbindung prüfen.": "The Kahoot service is not reachable – please check your internet connection.",

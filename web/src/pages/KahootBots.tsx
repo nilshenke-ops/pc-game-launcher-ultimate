@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Gamepad, X } from "lucide-react";
+import { Bot, Gamepad, RotateCcw, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
 import {
@@ -35,6 +35,7 @@ function stateLabel(s: BotStatus): string {
     case "connecting": return t("Verbinde …");
     case "joining": return t("Trete bei …");
     case "joined": return t("Beigetreten");
+    case "reconnecting": return t("Verbinde neu …");
     case "ended": return t("Spiel beendet");
     case "kicked": return t("Vom Spielleiter entfernt");
     case "disconnected": return t("Verbindung getrennt.");
@@ -87,7 +88,12 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
     runRef.current++;
     botsRef.current.forEach((b) => b.stop());
     botsRef.current.clear();
-    setRows((rs) => rs.map((r) => (r.state === "waiting" || r.state === "connecting" || r.state === "joining" || r.state === "joined" ? { ...r, state: "left", code: undefined, detail: undefined } : r)));
+    setRows((rs) => rs.map((r) => (r.state === "waiting" || r.state === "connecting" || r.state === "joining" || r.state === "joined" || r.state === "reconnecting" || r.state === "error" || r.state === "disconnected" ? { ...r, state: "left", code: undefined, detail: undefined } : r)));
+  };
+
+  const retry = (id: number) => {
+    const bot = botsRef.current.get(id);
+    if (bot?.retry()) setProblem("");
   };
 
   // The bots read this ref on every question, so switching mode/colour mid-game applies from the next question.
@@ -226,6 +232,11 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
                     <span className="khb-answer-tag"><span className={`khb-swatch c${r.choice}`} aria-hidden="true" />{colorLabel(r.choice)}</span>
                   )}
                   <span className="khb-state" role="status">{stateLabel(r)}</span>
+                  {(r.state === "error" || r.state === "disconnected") && (
+                    <button className="btn sm" type="button" onClick={() => retry(r.id)}>
+                      <RotateCcw size={14} /> {t("Erneut versuchen")}
+                    </button>
+                  )}
                 </span>
               </li>
             ))}

@@ -1,8 +1,10 @@
 // Kahoot bots: the session reservation and the WebSocket upgrade of the bots go through this worker.
 //
-//   GET /api/kahoot/session?pin=<PIN>           -> { ok, pin, token, challenge, namerator }
-//   GET /api/kahoot/ws?pin=<PIN>&token=<TOKEN>  -> WebSocket relay to wss://kahoot.it/cometd/<pin>/<token>
+//   GET  /api/kahoot/session?pin=<PIN>           -> { ok, pin, token, challenge, namerator }
+//   GET  /api/kahoot/ws?pin=<PIN>&token=<TOKEN>  -> WebSocket relay to wss://kahoot.it/cometd/<pin>/<token>
 //   (the relay needs the request header "Upgrade: websocket")
+//   POST /api/kahoot/disconnect {pin, token, cid, cometSessionId}
+//                                                -> releases an old controller at Kahoot (after a lost connection)
 //
 // Why through the worker:
 //   - A browser cannot read the x-kahoot-session-token header of kahoot.it from another origin (CORS).
@@ -13,6 +15,8 @@
 // Both endpoints share one rate-limit budget per IP (sliding minute, D1 table kahoot_hits; in-memory fallback
 // without D1). The relay only accepts allowed browser origins (see relayOriginAllowed), so foreign websites cannot
 // use the worker as a detour to kahoot.it. Nothing else is stored; the PIN is only passed through to kahoot.it.
+
+import { corsHeaders, fail as failResponse, json as jsonResponse } from "./http.js";
 
 const PIN_RX = /^\d{4,10}$/;
 const TOKEN_RX = /^[A-Za-z0-9_-]{8,512}$/;
@@ -29,24 +33,6 @@ const RL_WINDOW_MS = 60_000;
 const RL_MAX = 200;
 const RL_HEADERS = { "Retry-After": "60" };
 const MSG_RL = "Zu viele Anfragen – bitte kurz warten und noch mal probieren.";
-
-/** Same CORS rule as the account API: allowed origins from ALLOWED_ORIGINS, or "*". */
-function corsHeaders(request, env) {
-  const base = {
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
-    "Access-Control-Max-Age": "86400",
-    "Cache-Control": "no-store",
-    Vary: "Origin",
-  };
-  const allowed = String(env?.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (allowed.includes("*")) return { ...base, "Access-Control-Allow-Origin": "*" };
-  const origin = request.headers.get("origin") ?? "";
-  if (origin && (allowed.includes(origin) || origin === new URL(request.url).origin)) {
-    return { ...base, "Access-Control-Allow-Origin": origin };
-  }
-  return base;
-}
 
 // ------------------------------------------------------------------ rate limit per IP
 
@@ -107,9 +93,9 @@ async function allowHit(env, ip, now) {
 // ------------------------------------------------------------------ session reservation
 
 export async function handleKahoot(request, env, url, fetcher = fetch) {
-  const cors = corsHeaders(request, env);
-  const json = (body, status, extra) => new Response(JSON.stringify(body), { status, headers: { ...cors, ...extra, "content-type": "application/json; charset=utf-8" } });
-  const fail = (error, message, status, extra) => json({ ok: false, error, message }, status, extra);
+  const cors = corsHeaders(request, env, "GET, OPTIONS");
+  const json = (body, status, extra) => jsonResponse(body, status, cors, extra);
+  const fail = (error, message, status, extra) => failResponse(error, message, status, cors, extra);
 
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (url.pathname !== "/api/kahoot/session") return fail("not-found", "Unbekannter Pfad.", 404);
@@ -165,13 +151,14 @@ function relayOriginAllowed(request, env) {
 
 /**
  * Relays one bot WebSocket. The browser connects to /api/kahoot/ws?pin=…&token=…; the worker forwards the
- * upgrade to kahoot.it with Kahoot's own Origin and user agent and returns the upstream 101 response unchanged
- * (the Workers runtime then proxies the bytes; the worker never reads a message). A rejected upstream upgrade
- * becomes a clear 502 JSON answer before the browser socket opens.
+ * upgrade to kahoot.it with Kahoot's own Origin and user agent and pumps every frame in both directions through
+ * a WebSocketPair. Kahoot sends loginResponse and Bayeux acks in one burst; returning the upstream response
+ * directly (the runtime's automatic proxy) lost those frames, so the bot never received its loginResponse and
+ * timed out. A rejected upstream upgrade becomes a clear 502 JSON answer before the browser socket opens.
  */
-export async function handleKahootSocket(request, env, url, fetcher = fetch) {
-  const cors = corsHeaders(request, env);
-  const fail = (error, message, status, extra) => new Response(JSON.stringify({ ok: false, error, message }), { status, headers: { ...cors, ...extra, "content-type": "application/json; charset=utf-8" } });
+export async function handleKahootSocket(request, env, url, fetcher = fetch, runtime = {}) {
+  const cors = corsHeaders(request, env, "GET, OPTIONS");
+  const fail = (error, message, status, extra) => failResponse(error, message, status, cors, extra);
 
   if (url.pathname !== "/api/kahoot/ws") return fail("not-found", "Unbekannter Pfad.", 404);
   if (request.method !== "GET") return fail("method-not-allowed", "Diese Aktion ist nur per GET verfügbar.", 405);
@@ -203,5 +190,94 @@ export async function handleKahootSocket(request, env, url, fetcher = fetch) {
   if (upstream.status !== 101 || !upstream.webSocket) {
     return fail("upstream-rejected", "Kahoot hat die Verbindung abgelehnt (Spiel beendet oder Sitzung abgelaufen?).", 502);
   }
-  return upstream;
+
+  const Pair = runtime.WebSocketPair ?? WebSocketPair;
+  const upgradeResponse = runtime.upgradeResponse ?? ((webSocket) => new Response(null, { status: 101, webSocket }));
+  const pair = new Pair();
+  const client = pair[0];
+  const server = pair[1];
+  const upstreamWs = upstream.webSocket;
+  server.accept();
+  upstreamWs.accept();
+
+  const closeBoth = () => {
+    for (const ws of [server, upstreamWs]) {
+      try { if (ws.readyState === 1) ws.close(); } catch { /* already closed */ }
+    }
+  };
+  const forward = (to, data) => {
+    if (to.readyState !== 1) return;
+    try { to.send(data); } catch { closeBoth(); }
+  };
+  server.addEventListener("message", (ev) => forward(upstreamWs, ev.data));
+  upstreamWs.addEventListener("message", (ev) => forward(server, ev.data));
+  server.addEventListener("close", (ev) => forwardClose(upstreamWs, ev));
+  upstreamWs.addEventListener("close", (ev) => forwardClose(server, ev));
+  server.addEventListener("error", () => closeBoth());
+  upstreamWs.addEventListener("error", () => closeBoth());
+  return upgradeResponse(client);
+}
+
+const CLOSE_CODES_OK = (code) => typeof code === "number" && code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code);
+
+function forwardClose(peer, ev) {
+  if (peer.readyState !== 1) return;
+  try {
+    if (CLOSE_CODES_OK(ev?.code)) peer.close(ev.code, typeof ev.reason === "string" ? ev.reason : "");
+    else peer.close();
+  } catch { try { peer.close(); } catch { /* already closed */ } }
+}
+
+// ------------------------------------------------------------------ releasing an old controller
+
+const ID_RX = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * After a lost connection the old Bayeux controller stays registered at Kahoot, and a relogin on a new socket is
+ * answered with RESTART until it is released. This mirrors the controller's own POST /api/disconnect_session
+ * call (it cannot be made from the browser because of CORS) and shares the rate-limit budget with session/socket.
+ */
+export async function handleKahootDisconnect(request, env, url, fetcher = fetch) {
+  const cors = corsHeaders(request, env, "POST, OPTIONS");
+  const json = (body, status, extra) => jsonResponse(body, status, cors, extra);
+  const fail = (error, message, status, extra) => failResponse(error, message, status, cors, extra);
+
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (url.pathname !== "/api/kahoot/disconnect") return fail("not-found", "Unbekannter Pfad.", 404);
+  if (request.method !== "POST") return fail("method-not-allowed", "Diese Aktion ist nur per POST verfügbar.", 405);
+  if (!relayOriginAllowed(request, env)) return fail("origin-not-allowed", "Diese Website darf die Bot-Verbindung nicht nutzen.", 403);
+
+  let body;
+  try { body = await request.json(); } catch { body = null; }
+  const pin = typeof body?.pin === "string" ? body.pin.trim() : "";
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  const cid = typeof body?.cid === "string" ? body.cid.trim() : "";
+  const cometSessionId = typeof body?.cometSessionId === "string" ? body.cometSessionId.trim() : "";
+  if (!PIN_RX.test(pin)) return fail("invalid-pin", "Ungültige Spiel-PIN.", 400);
+  if (!TOKEN_RX.test(token)) return fail("invalid-token", "Ungültiges Verbindungstoken.", 400);
+  if (!ID_RX.test(cid) || !ID_RX.test(cometSessionId)) return fail("invalid-body", "Ungültige Sitzungsdaten.", 400);
+
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (!(await allowHit(env, ip, Date.now()))) return fail("rate-limited", MSG_RL, 429, RL_HEADERS);
+
+  let res;
+  try {
+    res = await fetcher(`https://kahoot.it/cometd/${pin}/${encodeURIComponent(token)}/api/disconnect_session`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "*/*",
+        "Accept-Language": "en-US,en;q=0.8",
+        "Origin": "https://kahoot.it",
+        "Referer": "https://kahoot.it/",
+        "User-Agent": UA,
+      },
+      body: JSON.stringify({ cid, gameId: pin, cometSessionId }),
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) : undefined,
+    });
+  } catch {
+    return fail("upstream-unreachable", "Kahoot ist nicht erreichbar.", 502);
+  }
+  if (res.status < 200 || res.status >= 300) return fail("upstream-error", `Kahoot antwortet mit Fehler ${res.status}.`, 502);
+  return json({ ok: true }, 200);
 }

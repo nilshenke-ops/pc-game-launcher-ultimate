@@ -10,6 +10,7 @@
 //   POST /api/sync/…                       -> automatic sync PC ↔ cloud ↔ devices (see sync.js)
 //   GET  /api/kahoot/session?pin=<PIN>     -> Kahoot session token + challenge for the bots (see kahoot.js)
 //   GET  /api/kahoot/ws?pin=<PIN>&token=…  -> WebSocket relay to kahoot.it for the bots (see kahoot.js)
+//   POST /api/kahoot/disconnect           -> release an old bot controller after a lost connection (see kahoot.js)
 //
 // Everything outside /api is the built hosted app (env.ASSETS, see wrangler.json). The browser sends only a derived
 // login key (never the password) and an AES-GCM ciphertext it alone can open; the server keeps a PBKDF2 hash of
@@ -18,8 +19,9 @@
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
-import { handleKahoot, handleKahootSocket } from "./kahoot.js";
+import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
+import { corsHeaders, fail, json } from "./http.js";
 
 // The cloud link (PC ↔ devices of one account) lives in a Durable Object – see link.js.
 export { PcLink };
@@ -50,6 +52,7 @@ export default {
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
     if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
     if (url.pathname === "/api/kahoot/ws") return handleKahootSocket(request, env, url);
+    if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
@@ -247,29 +250,4 @@ function sameBytes(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
-}
-
-/** CORS is not the auth boundary (every call needs the account key); it only lets the allowed app origins read answers. */
-function corsHeaders(request, env) {
-  const base = {
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
-    "Access-Control-Max-Age": "86400",
-    "Cache-Control": "no-store",
-    Vary: "Origin",
-  };
-  const allowed = String(env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (allowed.includes("*")) return { ...base, "Access-Control-Allow-Origin": "*" };
-  const origin = request.headers.get("origin") ?? "";
-  const self = new URL(request.url).origin;
-  if (origin && (allowed.includes(origin) || origin === self)) {
-    return { ...base, "Access-Control-Allow-Origin": origin };
-  }
-  return base;
-}
-function json(body, status, cors) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
-}
-function fail(error, message, status, cors) {
-  return json({ ok: false, error, message }, status, cors);
 }
