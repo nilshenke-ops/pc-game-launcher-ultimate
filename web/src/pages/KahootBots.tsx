@@ -5,7 +5,7 @@ import { t } from "../lib/i18n";
 import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
 import {
   KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin,
-  type AnswerMode, type AnswerSettings, type BotColor, type BotStatus,
+  type AnswerMode, type AnswerSettings, type BotAnswer, type BotColor, type BotStatus,
 } from "../lib/kahoot-bots";
 import "./kahoot-join.css";
 
@@ -54,6 +54,15 @@ function colorLabel(c: BotColor): string {
     case 2: return t("Gelb");
     default: return t("Grün");
   }
+}
+
+/** Tag next to a joined bot: the chosen color for quiz/poll blocks, else the guessed question type. */
+function answerTag(a: BotAnswer) {
+  if (a.kind === "choice") {
+    return <span className="khb-answer-tag"><span className={`khb-swatch c${a.color}`} aria-hidden="true" />{colorLabel(a.color)}</span>;
+  }
+  const label = a.kind === "slider" ? t("Schieberegler") : a.kind === "jumble" ? t("Puzzle") : t("Mehrfachauswahl");
+  return <span className="khb-answer-tag">{label}</span>;
 }
 
 /**
@@ -201,10 +210,10 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
                     </button>
                   ))}
                 </div>
-                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei jeder Frage diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau.")}</p>
+                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei Quizfragen diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau. Schieberegler, Puzzle und Mehrfachauswahl raten sie unabhängig davon.")}</p>
               </>
             ) : (
-              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und wählen bei jeder Frage zufällig eine Farbe.")}</p>
+              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und raten bei jeder Frage: Farbe, Mehrfachauswahl, Schieberegler-Wert oder Puzzle-Reihenfolge.")}</p>
             )}
           </div>
           {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
@@ -214,7 +223,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
           <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
           {!embedded && <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>}
         </div>
-        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch) automatisch; andere Fragetypen bleiben unbeantwortet.")}</p>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch), Mehrfachauswahl, Schieberegler und Puzzle automatisch; offene Textfragen und andere Fragetypen bleiben unbeantwortet. Starte das Spiel erst, wenn alle Bots beigetreten sind.")}</p>
       </Card>
       <Card
         title={t("Bots")}
@@ -228,9 +237,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
               <li key={r.id} className={`khb-row ${r.state}`}>
                 <span className="khb-name">{r.name}</span>
                 <span className="khb-meta">
-                  {r.state === "joined" && r.choice !== undefined && (
-                    <span className="khb-answer-tag"><span className={`khb-swatch c${r.choice}`} aria-hidden="true" />{colorLabel(r.choice)}</span>
-                  )}
+                  {r.state === "joined" && r.answer && answerTag(r.answer)}
                   <span className="khb-state" role="status">{stateLabel(r)}</span>
                   {(r.state === "error" || r.state === "disconnected") && (
                     <button className="btn sm" type="button" onClick={() => retry(r.id)}>

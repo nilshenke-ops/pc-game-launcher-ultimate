@@ -6,7 +6,8 @@ import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "../../
 import worker from "../../../cloud-account-worker/src/index.js";
 import {
   BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, browserBotDeps, combineSessionToken, duplicateBotName, evalArithmetic,
-  fetchKahootSession, kahootSocketUrl, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, solveChallenge,
+  fetchKahootSession, kahootSocketUrl, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices,
+  pickSliderValue, solveChallenge,
   type AnswerSettings, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
@@ -356,20 +357,49 @@ describe("KahootBot: Beitritt über CometD", () => {
 });
 
 describe("Kahoot-Fragen und Farbwahl", () => {
-  it("liest Quizfragen in beiden Feld-Schreibweisen und lehnt andere Fragetypen ab", () => {
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2] })).toEqual({ index: 0, layout: "CLASSIC", choices: 4 });
-    expect(parseKahootQuestion({ gameBlockIndex: 1, type: "quiz", quizQuestionAnswers: [4, 3] })).toEqual({ index: 1, layout: "", choices: 3 });
-    expect(parseKahootQuestion({ gameBlockIndex: 2, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 })).toEqual({ index: 2, layout: "TRUE_FALSE", choices: 2 });
-    expect(parseKahootQuestion({ gameBlockIndex: 3, type: "quiz", numberOfChoices: 2 }, [4, 4, 4, 4])).toEqual({ index: 3, layout: "", choices: 2 });
-    expect(parseKahootQuestion({ gameBlockIndex: 4, type: "quiz" }, [4, 4, 4, 4, 3])).toEqual({ index: 4, layout: "", choices: 3 });
-    expect(parseKahootQuestion({ gameBlockIndex: 5, type: "quiz", numberOfChoices: 9 })).toEqual({ index: 5, layout: "", choices: 4 });
-    expect(parseKahootQuestion({ gameBlockIndex: 6, type: "quiz" })).toEqual({ index: 6, layout: "", choices: 4 });
+  it("liest Quiz-, Umfrage-, Mehrfachauswahl-, Schieberegler- und Puzzle-Fragen", () => {
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2] }))
+      .toEqual({ kind: "choice", type: "quiz", index: 0, layout: "CLASSIC", choices: 4 });
+    expect(parseKahootQuestion({ gameBlockIndex: 1, type: "quiz", quizQuestionAnswers: [4, 3] }))
+      .toEqual({ kind: "choice", type: "quiz", index: 1, layout: "", choices: 3 });
+    expect(parseKahootQuestion({ gameBlockIndex: 2, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 }))
+      .toEqual({ kind: "choice", type: "quiz", index: 2, layout: "TRUE_FALSE", choices: 2 });
+    expect(parseKahootQuestion({ gameBlockIndex: 3, type: "quiz", numberOfChoices: 2 }, [4, 4, 4, 4]))
+      .toEqual({ kind: "choice", type: "quiz", index: 3, layout: "", choices: 2 });
+    expect(parseKahootQuestion({ gameBlockIndex: 4, type: "quiz" }, [4, 4, 4, 4, 3]))
+      .toEqual({ kind: "choice", type: "quiz", index: 4, layout: "", choices: 3 });
+    expect(parseKahootQuestion({ gameBlockIndex: 5, type: "quiz", numberOfChoices: 9 }))
+      .toEqual({ kind: "choice", type: "quiz", index: 5, layout: "", choices: 4 });
+    expect(parseKahootQuestion({ gameBlockIndex: 6, type: "quiz" }))
+      .toEqual({ kind: "choice", type: "quiz", index: 6, layout: "", choices: 4 });
     // Current fields win over the older spellings when both are present.
     expect(parseKahootQuestion({ gameBlockIndex: 7, questionIndex: 9, type: "quiz", gameBlockType: "open_ended", layout: "TRUE_FALSE", gameBlockLayout: "CLASSIC", numberOfChoices: 2 }))
-      .toEqual({ index: 7, layout: "TRUE_FALSE", choices: 2 });
+      .toEqual({ kind: "choice", type: "quiz", index: 7, layout: "TRUE_FALSE", choices: 2 });
+    // Single-choice polls use the same colored buttons.
+    expect(parseKahootQuestion({ gameBlockIndex: 8, type: "survey", layout: "CLASSIC", numberOfChoices: 3 }))
+      .toEqual({ kind: "choice", type: "survey", index: 8, layout: "CLASSIC", choices: 3 });
+    // Multiple select: up to six choices, the answer is a list.
+    expect(parseKahootQuestion({ gameBlockIndex: 9, type: "multiple_select_quiz", numberOfChoices: 6 }))
+      .toEqual({ kind: "multi", type: "multiple_select_quiz", index: 9, choices: 6 });
+    expect(parseKahootQuestion({ questionIndex: 10, gameBlockType: "multiple_select_poll", numberOfChoices: 4 }))
+      .toEqual({ kind: "multi", type: "multiple_select_poll", index: 10, choices: 4 });
+    // Jumble: the tile count comes from numberOfChoices (live packet) or the question list.
+    expect(parseKahootQuestion({ gameBlockIndex: 11, type: "jumble", numberOfChoices: 4 }))
+      .toEqual({ kind: "jumble", type: "jumble", index: 11, tiles: 4 });
+    expect(parseKahootQuestion({ gameBlockIndex: 2, type: "jumble" }, [4, 4, 3]))
+      .toEqual({ kind: "jumble", type: "jumble", index: 2, tiles: 3 });
+    // Slider: live QuestionReady/QuestionStart packets carry minRange, maxRange and step.
+    expect(parseKahootQuestion({ gameBlockIndex: 13, type: "slider", minRange: 102000, maxRange: 399000, step: 3000 }))
+      .toEqual({ kind: "slider", type: "slider", index: 13, min: 102000, max: 399000, step: 3000 });
+    expect(parseKahootQuestion({ gameBlockIndex: 14, gameBlockType: "slider", choiceRange: { start: 0, end: 10, step: 2 } }))
+      .toEqual({ kind: "slider", type: "slider", index: 14, min: 0, max: 10, step: 2 });
+    expect(parseKahootQuestion({ gameBlockIndex: 15, type: "slider" }))
+      .toEqual({ kind: "slider", type: "slider", index: 15, min: 0, max: 100, step: 1 });
+    // Open text, word cloud, pin, scale and content blocks are not answered.
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "open_ended" })).toBeNull();
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "multiple_select_quiz", numberOfChoices: 6 })).toBeNull();
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "jumble", numberOfChoices: 4 })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "word_cloud" })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "pin_it" })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "content" })).toBeNull();
     expect(parseKahootQuestion(null)).toBeNull();
     expect(parseKahootQuestion({})).toBeNull();
   });
@@ -385,6 +415,26 @@ describe("Kahoot-Fragen und Farbwahl", () => {
     expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 0)).toBe(0);
     expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 0.999)).toBe(3);
     expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 1.5)).toBe(3);
+  });
+
+  it("rät gültige Schieberegler-Werte, Puzzle-Reihenfolgen und Mehrfachauswahl-Antworten", () => {
+    const half = () => 0.5;
+    expect(pickSliderValue(102000, 399000, 3000, half)).toBe(252000);
+    expect(pickSliderValue(102000, 399000, 3000, () => 0)).toBe(102000);
+    expect(pickSliderValue(102000, 399000, 3000, () => 0.999)).toBe(399000);
+    expect(pickSliderValue(0.1, 0.4, 0.1, half)).toBe(0.3);
+    expect(pickSliderValue(5, 5, 1, half)).toBe(5);
+    expect(pickSliderValue(0, 100, 0, half)).toBe(50);
+
+    expect(pickJumbleOrder(4, half)).toEqual([0, 3, 1, 2]);
+    expect(pickJumbleOrder(4, () => 0)).toEqual([1, 2, 3, 0]);
+    expect(pickJumbleOrder(3, half).slice().sort()).toEqual([0, 1, 2]);
+    expect(pickJumbleOrder(0, half)).toHaveLength(4);
+
+    expect(pickMultiChoices(6, () => 0.25)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(pickMultiChoices(6, half)).toEqual([3]);
+    expect(pickMultiChoices(4, () => 0.75)).toEqual([3]);
+    expect(pickMultiChoices(4, () => 0.1)).toEqual([0, 1, 2, 3]);
   });
 });
 
@@ -423,7 +473,7 @@ describe("KahootBot: Antworten", () => {
       data: { gameid: "123456", host: "kahoot.it", id: 45, type: "message" },
     });
     expect(h.answerContent(0)).toEqual({ type: "quiz", choice: 2, questionIndex: 0 });
-    expect(h.bot.status).toEqual({ state: "joined", choice: 2 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "choice", color: 2 } });
 
     // The same question index again is not answered twice.
     h.player(2, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC" });
@@ -436,9 +486,8 @@ describe("KahootBot: Antworten", () => {
     expect(h.answers()).toHaveLength(2);
     expect(h.answerContent(1)).toMatchObject({ choice: 1, questionIndex: 1, type: "quiz" });
 
-    // Other question types are not answered.
+    // Open text questions are not answered.
     h.player(2, { questionIndex: 2, gameBlockType: "open_ended" });
-    h.player(2, { questionIndex: 2, gameBlockType: "multiple_select_quiz", numberOfChoices: 6 });
     h.advance(1000);
     expect(h.answers()).toHaveLength(2);
 
@@ -463,7 +512,7 @@ describe("KahootBot: Antworten", () => {
     h.player(2, q(1));
     h.advance(375);
     expect(h.answerContent(1)).toMatchObject({ choice: 3, questionIndex: 1 });
-    expect(h.bot.status.choice).toBe(3);
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "choice", color: 3 } });
 
     // A colour change while the answer is waiting is used for that same question.
     h.player(2, q(2));
@@ -482,6 +531,50 @@ describe("KahootBot: Antworten", () => {
     h.player(2, q(4));
     h.advance(375);
     expect(h.answerContent(4)).toMatchObject({ choice: 2, questionIndex: 4 });
+  });
+
+  it("beantwortet Schieberegler, Puzzle, Mehrfachauswahl und Umfragen", async () => {
+    const h = await joinedBot({ random: () => 0.5 });
+
+    // Jumble: live QuestionStart packet (gameBlockIndex, type jumble, numberOfChoices).
+    h.player(2, { gameBlockIndex: 1, totalGameBlockCount: 13, extensiveMode: false, type: "jumble", timeRemaining: 29996, timeAvailable: 30000, numberOfAnswersAllowed: 1, currentQuestionAnswerCount: 0, numberOfChoices: 4 });
+    h.advance(374);
+    expect(h.answers()).toHaveLength(0);
+    h.advance(1);
+    expect(h.answers()).toHaveLength(1);
+    expect(h.answerContent(0)).toEqual({ type: "jumble", choice: [0, 3, 1, 2], questionIndex: 1 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "jumble", order: [0, 3, 1, 2] } });
+
+    // Slider: QuestionReady carries the range, QuestionStart only repeats it.
+    h.player(1, { gameBlockIndex: 5, type: "slider", unit: "km per sec", minRange: 102000, maxRange: 399000, step: 3000, questionIndex: 5, gameBlockType: "slider" });
+    h.player(2, { gameBlockIndex: 5, type: "slider", minRange: 102000, maxRange: 399000, step: 3000 });
+    h.advance(375);
+    expect(h.answers()).toHaveLength(2);
+    expect(h.answerContent(1)).toEqual({ type: "slider", choice: 252000, questionIndex: 5 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "slider", value: 252000 } });
+
+    // Multiple select: list of indices; 0.5 picks none at first, so the fallback index goes out.
+    h.player(2, { gameBlockIndex: 10, type: "multiple_select_quiz", numberOfChoices: 6 });
+    h.advance(375);
+    expect(h.answers()).toHaveLength(3);
+    expect(h.answerContent(2)).toEqual({ type: "multiple_select_quiz", choice: [3], questionIndex: 10 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "multi", choices: [3] } });
+
+    // Single-choice poll uses the colored buttons with its own type.
+    h.player(2, { gameBlockIndex: 11, type: "survey", layout: "CLASSIC", numberOfChoices: 4 });
+    h.advance(375);
+    expect(h.answers()).toHaveLength(4);
+    expect(h.answerContent(3)).toEqual({ type: "survey", choice: 2, questionIndex: 11 });
+
+    // The same block index is not answered twice, even if the next packet has another type.
+    h.player(2, { gameBlockIndex: 11, type: "quiz", numberOfChoices: 4 });
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(4);
+
+    // Open text blocks stay unanswered.
+    h.player(2, { gameBlockIndex: 12, type: "open_ended" });
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(4);
   });
 
   it("sendet keine Antwort mehr, wenn der Bot vorher getrennt wird", async () => {

@@ -1,14 +1,14 @@
-// One Kahoot bot: reserve session → WebSocket → Bayeux handshake → login → stays in the game and answers quiz questions.
+// One Kahoot bot: reserve session → WebSocket → Bayeux handshake → login → stays in the game and answers the questions.
 // The WebSocket goes directly to kahoot.it; the worker only reserves the session and releases an old controller.
 // If the connection drops during the game, the bot automatically reconnects (relogin with the same cid) with backoff.
 import { combineSessionToken } from "./kahoot-challenge";
-import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, type AnswerSettings, type BotColor, type KahootQuestion } from "./kahoot-question";
+import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices, pickSliderValue, type AnswerSettings, type BotAnswer, type KahootQuestion } from "./kahoot-question";
 import { BotError, disconnectKahootSession, fetchKahootSession, kahootSocketUrl, type KahootSession, type SessionErrorCode } from "./kahoot-session";
 
 export type BotErrorCode = SessionErrorCode | "timeout" | "websocket" | "duplicate-name" | "join-rejected" | "locked" | "two-step" | "unknown";
 
 export type BotState = "waiting" | "connecting" | "joining" | "joined" | "reconnecting" | "ended" | "kicked" | "disconnected" | "left" | "error";
-export interface BotStatus { state: BotState; code?: BotErrorCode; detail?: string; choice?: BotColor }
+export interface BotStatus { state: BotState; code?: BotErrorCode; detail?: string; answer?: BotAnswer }
 
 export interface BotSocket {
   readyState: number;
@@ -105,7 +105,7 @@ export class KahootBot {
 
   constructor(public readonly name: string, private readonly deps: BotDeps, private readonly onChange: (s: BotStatus) => void) {}
 
-  private emit(state: BotState, extra?: { code?: BotErrorCode; detail?: string; choice?: BotColor }) {
+  private emit(state: BotState, extra?: { code?: BotErrorCode; detail?: string; answer?: BotAnswer }) {
     this.status = { state, ...extra };
     this.onChange(this.status);
   }
@@ -503,7 +503,7 @@ export class KahootBot {
     }
   }
 
-  /** Schedules one answer for a started quiz question, after a short per-bot delay so the clicks look natural. */
+  /** Schedules one guessed answer for a started question, after a short per-bot delay so the clicks look natural. */
   private startAnswer(raw: Record<string, unknown>) {
     if (this.phase !== "joined" || this.stopped) return;
     const q = parseKahootQuestion(raw, this.choiceCounts);
@@ -517,13 +517,26 @@ export class KahootBot {
       if (this.stopped || this.phase !== "joined") return;
       // Read the setting when the answer goes out, so a colour change applies to this question if it is still waiting.
       const settings = this.deps.answer?.() ?? DEFAULT_ANSWER;
-      this.sendAnswer(q, pickBotChoice(settings, q.choices, rand));
+      let answer: BotAnswer;
+      switch (q.kind) {
+        case "choice": answer = { kind: "choice", color: pickBotChoice(settings, q.choices, rand) }; break;
+        case "multi": answer = { kind: "multi", choices: pickMultiChoices(q.choices, rand) }; break;
+        case "jumble": answer = { kind: "jumble", order: pickJumbleOrder(q.tiles, rand) }; break;
+        case "slider": answer = { kind: "slider", value: pickSliderValue(q.min, q.max, q.step, rand) }; break;
+      }
+      this.sendAnswer(q, answer);
     }, delay);
   }
 
-  private sendAnswer(q: KahootQuestion, choice: BotColor) {
+  private sendAnswer(q: KahootQuestion, answer: BotAnswer) {
     const ws = this.ws;
     if (!ws || ws.readyState !== WS_OPEN) return;
+    // Same answer packets as the current kahoot.it controller: type, choice (color, list of indexes, tile order or
+    // number) and the question's gameBlockIndex. Verified live against kahoot.it for quiz, jumble and slider.
+    const content = answer.kind === "choice" ? { type: q.type, choice: answer.color, questionIndex: q.index }
+      : answer.kind === "multi" ? { type: q.type, choice: answer.choices, questionIndex: q.index }
+      : answer.kind === "jumble" ? { type: "jumble", choice: answer.order, questionIndex: q.index }
+      : { type: "slider", choice: answer.value, questionIndex: q.index };
     this.send([{
       channel: "/service/controller",
       data: {
@@ -531,11 +544,10 @@ export class KahootBot {
         host: "kahoot.it",
         id: 45,
         type: "message",
-        // Same answer packet as the current kahoot.it controller: type, choice and the question's gameBlockIndex.
-        content: JSON.stringify({ type: "quiz", choice, questionIndex: q.index }),
+        content: JSON.stringify(content),
       },
       ext: {},
     }]);
-    this.emit("joined", { choice });
+    this.emit("joined", { answer });
   }
 }
