@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.209.1",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion.exe",
+    "size": 109818146,
+    "sha256": "f8559dae26f2005807ef216f6f9174c26646b35dd6fe9b4e22da50d4cf6134e5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.209.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion-3.209.1-win-x64.zip",
+      "size": 104078979,
+      "sha256": "21eb8b3285fb54523ebd7e1a4d7a109f4522a289756929ff747995995390ab6c"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an."
+      ]
+    },
+    "signature": "SB86xluCCcRlbbockFF3pNi2/1KTzkS4eVu/WwYhTvcWzopvoHN4IXAHgMQPDZgdCQZd/o6wFGZyLMu5mpab3w=="
+  },
+  {
     "version": "3.208.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1233,30 +1257,5 @@
       "behoben": []
     },
     "signature": "QpKXWV19UgIiBmQ8yx7UUUoQtIBKf5i362Ax120T6jucaHp2OEl+h6agTYU7SNKc7+MdQRjcCdTfuujqi7NriA=="
-  },
-  {
-    "version": "3.165.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion.exe",
-    "size": 109561667,
-    "sha256": "238d8f757158a946986cdf9253be102544b78646a5c838c4c90ebb52e7ae64dd",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.165.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.165.0/PCGameLauncherCompanion-3.165.0-win-x64.zip",
-      "size": 103823479,
-      "sha256": "e3242c7fae92308e12c57925b726f2a462ec2f762091131f555e6ab134f2a48d"
-    },
-    "notes": "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf. · Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel: neues Ergebnis-Menü mit Sternen, Rang, Konfetti bei neuem Rekord und Teilen-Knopf.",
-        "Blockrätsel: größeres Spielfeld und neuer Blauton (Indigo)."
-      ],
-      "behoben": []
-    },
-    "signature": "x8mNfOmwICn3Aatfyu36obNavrwbe9GFGusb8WbD1oacPOAhblagYMcbHLKRf2Z/vKEoR4gHSw7g05C6LR3Vbg=="
   }
 ]

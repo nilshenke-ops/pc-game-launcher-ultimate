@@ -1,27 +1,24 @@
 {
-  "version": "3.208.0",
+  "version": "3.209.1",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion.exe",
-  "size": 109652016,
-  "sha256": "c01e9939acca4b979f698f8e85343441d24d59a678901f906d2356366e9ed848",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion.exe",
+  "size": 109818146,
+  "sha256": "f8559dae26f2005807ef216f6f9174c26646b35dd6fe9b4e22da50d4cf6134e5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.208.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion-3.208.0-win-x64.zip",
-    "size": 103912396,
-    "sha256": "a936b235667c9676ac8fb504f0e25c84c9abbbd5e04b30f0192b7d3327f04884"
+    "fileName": "PCGameLauncherCompanion-3.209.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion-3.209.1-win-x64.zip",
+    "size": 104078979,
+    "sha256": "21eb8b3285fb54523ebd7e1a4d7a109f4522a289756929ff747995995390ab6c"
   },
-  "notes": "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter. · Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt. · Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist.",
+  "notes": "",
   "changes": {
-    "neu": [
-      "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter.",
-      "Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt."
-    ],
-    "verbessert": [
-      "Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist."
-    ],
-    "behoben": []
+    "neu": [],
+    "verbessert": [],
+    "behoben": [
+      "Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an."
+    ]
   },
-  "signature": "gYEONzT/eBB5Ccl83+NN0Ha8EsSueMdxMewkDJaVAhzi+RnZ0owMzWnmo4tijm9ZNF/UHmrfvc6lg46189d+fQ=="
+  "signature": "SB86xluCCcRlbbockFF3pNi2/1KTzkS4eVu/WwYhTvcWzopvoHN4IXAHgMQPDZgdCQZd/o6wFGZyLMu5mpab3w=="
 }
