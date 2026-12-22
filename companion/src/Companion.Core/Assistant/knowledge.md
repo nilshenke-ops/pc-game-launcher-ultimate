@@ -853,8 +853,8 @@ Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen W
 
 ## Nullpegel
 Seite: /nullpegel
-Stichworte: nullpegel shooter ego-shooter fünf gegen fünf taktik bots resonator deichwacht brandung siel waffen kaufmenü lackierung training
-Menü Spielbegleiter → Minispiele → Nullpegel. Taktischer 5-gegen-5-Shooter im Browser gegen Bots in vier Stufen: Die Brandung bringt den Resonator an Station A oder B an, die Deichwacht verhindert das oder schaltet ihn ab. Modi: kurzes Match (bis 7), Match (bis 13), Jeder gegen jeden und Training. Steuerung am PC mit WASD und Maus, B öffnet das Kaufmenü, Tab die Punktetabelle; auf Handy und iPad mit Touch-Knöpfen. Grafik, Tasten, Ton, Fadenkreuz und Sprache stehen in den Einstellungen des Spiels. Erfahrung schaltet Lackierungen, Messer und Handschuhe frei. Es gibt keinen Online-Modus.
+Stichworte: nullpegel shooter ego-shooter fünf gegen fünf taktik bots resonator deichwacht brandung siel werft karte waffen kaufmenü lackierung training
+Menü Spielbegleiter → Minispiele → Nullpegel. Taktischer 5-gegen-5-Shooter im Browser gegen Bots in vier Stufen: Die Brandung bringt den Resonator an Station A oder B an, die Deichwacht verhindert das oder schaltet ihn ab. Zwei Karten: Siel (Schleuse am Abend) und Werft (Trockendock am Morgen), wählbar unter „Spiel einrichten“. Modi: kurzes Match (bis 7), Match (bis 13), Jeder gegen jeden und Training. Steuerung am PC mit WASD und Maus, B öffnet das Kaufmenü, Tab die Punktetabelle; auf Handy und iPad mit Touch-Knöpfen. Grafik, Tasten, Ton, Fadenkreuz und Sprache stehen in den Einstellungen des Spiels. Erfahrung schaltet Lackierungen, Messer und Handschuhe frei. Es gibt keinen Online-Modus.
 
 ## Minigolf
 Seite: /minigolf

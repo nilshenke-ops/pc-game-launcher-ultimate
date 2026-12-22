@@ -27,8 +27,12 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Überarbeitung: neue Figuren mit Arm-IK, Wand- und Bodenshader, Fassadendetails, Waffendetails
 - Waffenbilder im Kaufmenü, automatische Auflösung, Himmel bei „Extra hoch“ korrigiert, Kaufmenü schließt nach der Kaufzeit
 - Handy und iPad hoch/quer mit nachgestellten Bildschirmgrößen geprüft, Endbildschirm und Punktetabelle geprüft
+- Zweite Karte „Werft“ mit eigenem Licht, Schiffsrumpf, Portalkran und Backstein; Kartenwahl mit Plan
+- Bots und Spieler werden nicht mehr in Wandecken gedrückt; Verteidiger gehen auf den los, der am Resonator arbeitet
+- Alle Langwaffen neu modelliert (Profile, Zielfernrohre, Verschlüsse), je Material zusammengefasst
+- Kartenwechsel gibt Texturen und Geometrie wieder frei
 
 ## Letzte Messung
-- 10 Bot-Matches (kurz, alle vier Stufen): 120 Runden, Angriff 52,5 % / Verteidigung 47,5 %, alle Matches beendet.
-  808-mal blieb ein Bot kurz hängen und befreite sich über die Neuplanung des Wegs selbst (`stuckEvents` in `autotest.json`).
-- Alle Web-Tests grün (1248), keine Seitenfehler in Match, Jeder gegen jeden und Training.
+- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 482 Runden, Angriff 50,2 %; Werft 461 Runden, Angriff 49,2 %.
+  Hängenbleiber: 55 (Siel) und 51 (Werft) in je 40 Matches, vorher 808 in 10. Einzelwerte in `autotest.json`.
+- Alle Web-Tests grün (1277), keine Seitenfehler auf beiden Karten.

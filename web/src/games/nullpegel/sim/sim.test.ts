@@ -61,7 +61,7 @@ describe("nullpegel damage", () => {
   it("hitscan hits the head of a player in front", () => {
     const g = new Game({ seed: 8, humans: 0 }); toLive(g);
     const [a, v] = [g.players.find((p) => g.side(p) === 1)!, g.players.find((p) => g.side(p) === 0)!];
-    a.x = 40.5; a.z = 26.5; a.y = 0; v.x = 40.5; v.z = 16.5; v.y = 0; v.helmet = false; v.armor = 0;
+    a.x = 46.5; a.z = 28.5; a.y = 0; v.x = 46.5; v.z = 18.5; v.y = 0; v.helmet = false; v.armor = 0;
     for (const o of g.players) if (o !== a && o !== v) { o.x = 70 + o.id; o.z = 95; }
     const pitch = Math.atan2(v.y + v.height - 0.14 - a.eye, 10);
     g.bullet(a, "lotse", a.x, a.eye, a.z, 0, Math.sin(pitch), -Math.cos(pitch), true);

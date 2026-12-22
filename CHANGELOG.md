@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.213.0 – 2026-12-22
+
+### Neu
+- **Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan.
+
+### Verbessert
+- **Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen.
+- **Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.
+- **Nullpegel – Balance:** Angriff und Verteidigung gewinnen in Bot-Matches auf beiden Karten etwa gleich oft.
+
+### Behoben
+- **Nullpegel:** Spieler werden nicht mehr in Wandecken gedrückt; die Beschriftung der Weste überdeckt die Zahl nicht mehr.
+
 ## 3.212.0 – 2026-12-22
 
 ### Neu

@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BOT_LEVELS, EQUIP, GRENADES, MAX_GRENADES, WEAPONS } from "./sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "./sim/data";
+import { MAPS } from "./sim/map";
+import type { MapId } from "./sim/map";
 import { KIND_LABEL } from "./sim/game";
 import type { BuyItem, Mode, Player, Side } from "./sim/game";
 import { Engine, WNAME } from "./client/engine";
@@ -48,18 +50,19 @@ export default function Nullpegel() {
   const [buyOpen, setBuyOpen] = useState(false), [scoreOpen, setScoreOpen] = useState(false), [paused, setPaused] = useState(false), [consoleOpen, setConsoleOpen] = useState(false);
   const [started, setStarted] = useState(false); // first click into the match
   const [profile, setProfile] = useState<Profile>(() => loadProfile());
-  const [setup, setSetup] = useState<{ mode: Mode; side: Side; level: BotLevel }>(() => { try { return { mode: "short", side: 1, level: "normal", ...JSON.parse(localStorage.getItem("nullpegel.setup.v1") ?? "{}") }; } catch { return { mode: "short", side: 1, level: "normal" }; } });
+  const [setup, setSetup] = useState<Setup>(() => { try { return { mode: "short", side: 1, level: "normal", map: "siel", ...JSON.parse(localStorage.getItem("nullpegel.setup.v1") ?? "{}") }; } catch { return { mode: "short", side: 1, level: "normal", map: "siel" }; } });
   const [xpBefore, setXpBefore] = useState(0);
   const [touch] = useState(isCoarse);
   const [glFail, setGlFail] = useState(false);
   const L = useCallback((de: string, en: string) => (settings.lang === "en" ? en : de), [settings.lang]);
   const uiBlock = buyOpen || paused || consoleOpen || !started;
 
+  const mapRef = useRef<MapId>(setup.map); mapRef.current = setup.map;
   // create the engine once (rebuilt when the quality level changes outside a match)
   const build = useCallback(() => {
     if (!canvas.current || !overlay.current) return;
     eng.current?.destroy();
-    try { eng.current = new Engine(canvas.current, overlay.current, loadSettings()); } catch (e) { console.error(e); setGlFail(true); return; }
+    try { eng.current = new Engine(canvas.current, overlay.current, loadSettings(), mapRef.current); } catch (e) { console.error(e); setGlFail(true); return; }
     const e = eng.current; e.startLoop();
     e.onLockChange = (locked) => { if (locked) { setStarted(true); setPaused(false); e.paused = false; } else if (e.game && !e.menuMode && !e.uiOpen && e.game.phase !== "over") { setPaused(true); e.paused = true; } };
     e.onAction = (a) => { if (a === "buy") setBuyOpen((o) => !o); if (a === "score") setScoreOpen(true); if (a === "scoreUp") setScoreOpen(false); };
@@ -72,7 +75,7 @@ export default function Nullpegel() {
     const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest")) return;
     const id = setTimeout(() => {
       const e = eng.current; if (!e) return; (window as unknown as { __np: Engine }).__np = e;
-      e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
+      e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", map: q.get("map") === "werft" ? "werft" : "siel", humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
       e.enableAutopilot(); e.timeScale = Number(q.get("speed") ?? 1); e.paused = false; setScreen("game"); setStarted(true); setHud(e.hud());
     }, 400);
     return () => clearTimeout(id);
@@ -100,7 +103,7 @@ export default function Nullpegel() {
     let e = eng.current; if (!e) return;
     if (e.settings.quality !== settings.quality || e.mapView.lamps.length === 0 && settings.quality > 0) { build(); e = eng.current; if (!e) return; }
     setXpBefore(loadProfile().xp);
-    e.startMatch({ mode: setup.mode, humanSide: setup.side, seed: (Math.random() * 1e9) | 0, humans: 1 }, setup.mode === "train" ? "normal" : setup.level);
+    e.startMatch({ mode: setup.mode, map: setup.map, humanSide: setup.side, seed: (Math.random() * 1e9) | 0, humans: 1 }, setup.mode === "train" ? "normal" : setup.level);
     setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setHud(e.hud());
     if (touch) { e.paused = false; e.ensureAudio(); } else e.paused = true;
   };
@@ -113,7 +116,7 @@ export default function Nullpegel() {
       <canvas ref={overlay} className="np-overlay" />
       {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" onClick={() => nav("/minispiele")}>{L("Zurück", "Back")}</button></div>}
       {screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onQuit={leave} />}
-      {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => setScreen("menu")} onStart={startMatch} />}
+      {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} />}
       {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
       {screen === "game" && hud && <HudView L={L} h={hud} s={settings} touch={touch} />}
@@ -139,7 +142,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onQuit }: { 
     <div className="np-menu">
       <div className="np-menu-col">
         <Brand />
-        <p className="np-tag">{L("Taktischer 5-gegen-5-Shooter an der Nordseeküste. Deichwacht gegen Brandung – auf der Karte Siel.", "Tactical 5v5 shooter on the North Sea coast. Dyke Watch versus Breakers – on the map Siel.")}</p>
+        <p className="np-tag">{L("Taktischer 5-gegen-5-Shooter an der Nordseeküste. Deichwacht gegen Brandung – in der Schleuse „Siel“ und in der „Werft“.", "Tactical 5v5 shooter on the North Sea coast. Dyke Watch versus Breakers – in the lock “Siel” and the shipyard “Werft”.")}</p>
         <nav className="np-nav">
           <button className="np-btn big primary" onClick={onPlay}>{L("Spielen", "Play")}<small>{L("Match gegen Bots", "Match vs bots")}</small></button>
           <button className="np-btn big" onClick={onTrain}>{L("Training", "Training")}<small>{L("Ziele, Rückstoß, Bojen", "Targets, recoil, grenades")}</small></button>
@@ -155,7 +158,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onQuit }: { 
         </div>
         <div className="np-card np-lore">
           <div className="np-kicker">{L("Lage", "Briefing")}</div>
-          <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Pumpenhalle A und Trockendock B. In den letzten 45 Sekunden steigt das Wasser im Spülkanal.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds pump hall A and dry dock B. In the last 45 seconds the water in the flush channel rises.")}</p>
+          <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Station A und B, in der alten Schleuse „Siel“ oder in der „Werft“. In den letzten 45 Sekunden steigt das Wasser im Kanal.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds stations A and B, in the old lock “Siel” or in the shipyard “Werft”. In the last 45 seconds the water in the channel rises.")}</p>
         </div>
       </div>
     </div>
@@ -164,7 +167,23 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onQuit }: { 
 function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string; sub?: string }[]; onChange: (v: T) => void }) {
   return <div className="np-seg">{options.map((o) => <button key={String(o.v)} className={o.v === value ? "on" : ""} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.label}{o.sub && <small>{o.sub}</small>}</button>)}</div>;
 }
-function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: string) => string; setup: { mode: Mode; side: Side; level: BotLevel }; setSetup: (s: { mode: Mode; side: Side; level: BotLevel }) => void; onBack: () => void; onStart: () => void }) {
+interface Setup { mode: Mode; side: Side; level: BotLevel; map: MapId }
+/** Small plan of a map, drawn from the real layout. */
+function MapPlan({ id }: { id: MapId }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const m = MAPS[id](), c = ref.current; if (!c) return; const k = 3; c.width = m.d * k; c.height = m.w * k; const x = c.getContext("2d"); if (!x) return;
+    // turned by 90° so that the plan fits a wide card: defence right, attack left
+    for (let z = 0; z < m.d; z++) for (let i = 0; i < m.w; i++) { const e = m.cells[z * m.w + i]; if (e.ch === "#") continue; x.fillStyle = e.ch === "b" ? "#123a44" : e.ch === "~" ? "#2b7480" : e.ch === "A" || e.ch === "B" ? "#f2c230" : e.top > 1.05 ? "#3a4d54" : e.top > 0.3 ? "#63777e" : "#93a5aa"; x.fillRect((m.d - 1 - z) * k, i * k, k, k); }
+    x.fillStyle = "#10282d"; x.font = "bold 30px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; for (const s of m.sites) x.fillText(s.id, (m.d - s.center.z) * k, s.center.x * k);
+  }, [id]);
+  return <canvas ref={ref} className="np-plan" aria-hidden="true" />;
+}
+const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
+  { v: "siel", name: "Siel", de: "Schleuse am Abend · enge Mitte, Spülkanal", en: "lock at dusk · tight middle, flush channel" },
+  { v: "werft", name: "Werft", de: "Trockendock am Morgen · Helling, Segelhaus", en: "dry dock at dawn · slipway, sail loft" },
+];
+function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: string) => string; setup: Setup; setSetup: (s: Setup) => void; onBack: () => void; onStart: () => void }) {
   return (
     <div className="np-screen">
       <div className="np-panel np-setup">
@@ -176,6 +195,10 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
           { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer, sofort wieder da", "30 kills, instant respawn") },
           { v: "train", label: L("Training", "Training"), sub: L("Ziele, Bojenbahnen, unendlich Munition", "targets, grenade arcs, infinite ammo") },
         ]} />
+        {setup.mode !== "train" && <>
+          <label className="np-label">{L("Karte", "Map")}</label>
+          <div className="np-maps">{MAP_LIST.map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
+        </>}
         {setup.mode !== "train" && setup.mode !== "dm" && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
@@ -244,7 +267,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       {hint && <div className="np-hint">{hint}</div>}
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
         <div className="np-dial"><Dial k={h.hp / 100} color={lowHp ? "#ff5a4a" : "#5cf2a8"} /><b>{h.hp}</b><small>{L("Leben", "Health")}</small></div>
-        <div className="np-dial"><Dial k={h.armor / 100} color="#8fc7ff" /><b>{h.armor}</b><small>{h.helmet ? L("Weste + Helm", "Vest + helmet") : L("Weste", "Vest")}</small></div>
+        <div className="np-dial"><Dial k={h.armor / 100} color="#8fc7ff" /><b>{h.armor}</b><small>{L("Weste", "Vest")}</small>{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</div>
         {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
         {h.mode !== "dm" && h.mode !== "train" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
       </div>
