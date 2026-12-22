@@ -1,0 +1,63 @@
+/* Welt-Raten: the stage covers the window; Google's logo and copyright line stay visible at the bottom. */
+body.wt-on { overflow: hidden; }
+.wt-setup { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: rgba(var(--surface-rgb), .45); }
+.wt-setup p { margin: 0; max-width: 62ch; }
+.wt-opts { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.wt-opts select { min-width: 190px; }
+.wt-go { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.wt-credit { margin: 0; max-width: 80ch; }
+.wt-stage { position: fixed; inset: 0; z-index: 1100; overflow: hidden; background: #0b1020; color: #fff; }
+.wt-pano { position: absolute; inset: 0; overflow: hidden; }
+.wt-pano iframe { position: absolute; left: 0; top: -80px; width: 100%; height: calc(100% + 80px); border: 0; }
+.wt-still, .wt-loading { position: absolute; inset: 0; }
+.wt-still { bottom: 24px; }
+.wt-loading { display: grid; place-items: center; background: #0b1020; font-weight: 700; }
+.wt-top { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; }
+.wt-top > * { pointer-events: auto; }
+.wt-chip, .wt-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 13px; background: rgba(11, 16, 32, .86); color: #fff; font: inherit; font-size: .9rem; }
+.wt-btn { width: 44px; padding: 0; justify-content: center; cursor: pointer; }
+.wt-btn:hover { background: #1c2745; }
+.wt-chip b { font-variant-numeric: tabular-nums; }
+.wt-chip.hot { background: #b91c1c; }
+.wt-panel { position: absolute; z-index: 2; left: 14px; bottom: 34px; width: 340px; height: 270px; display: flex; flex-direction: column; gap: 8px; transition: width .18s ease, height .18s ease; }
+.wt-panel:hover, .wt-panel:focus-within { width: min(620px, calc(100vw - 28px)); height: min(480px, calc(100vh - 130px)); }
+.wt-map { flex: 1; min-height: 0; border-radius: 14px; background: #aad3df; cursor: crosshair; isolation: isolate; }
+.wt-panel .wt-map { border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.wt-panel-row { display: flex; gap: 8px; }
+.wt-guess, .wt-open { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 13px; background: #16a34a; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.wt-guess { flex: 1; }
+.wt-guess:disabled { background: rgba(11, 16, 32, .86); color: rgba(255, 255, 255, .8); cursor: default; }
+.wt-open, .wt-close { display: none; }
+.wt-wait, .wt-lost { position: absolute; z-index: 4; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 28px); padding: 12px 18px; border-radius: 14px; background: rgba(11, 16, 32, .92); font-weight: 700; }
+.wt-lost { bottom: auto; top: 76px; background: #b91c1c; }
+.wt-answers { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 34px; margin: auto; max-width: 720px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wt-answers button { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 13px; background: rgba(11, 16, 32, .9); color: #fff; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.wt-answers button:hover { background: #1c2745; }
+.wt-card img, .wt-answers img { width: 30px; height: 20px; object-fit: cover; border-radius: 4px; flex: none; }
+.wt-reveal { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #0b1020; }
+.wt-reveal .wt-map { border-radius: 0; cursor: grab; }
+.wt-reveal .leaflet-top { top: max(66px, env(safe-area-inset-top)); }
+.wt-card { display: grid; justify-items: center; gap: 12px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); max-height: 62vh; overflow: auto; background: #111831; text-align: center; }
+.wt-land { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; font-size: 1.1rem; }
+.wt-dist { margin: 0; }
+.wt-dist b { font-size: 1.5rem; margin-left: 8px; font-variant-numeric: tabular-nums; }
+.wt-bar { width: min(420px, 100%); height: 10px; border-radius: 9px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.wt-bar u { display: block; height: 100%; border-radius: 9px; background: #22c55e; }
+.wt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.wt-acts .btn.ghost { color: #fff; }
+.wt-list { list-style: none; margin: 0; padding: 0; width: min(440px, 100%); display: grid; gap: 5px; }
+.wt-list li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, .07); text-align: left; }
+.wt-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wt-list i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.wt-list small { opacity: .8; }
+.wt-list b { font-variant-numeric: tabular-nums; }
+.wt-pin div { width: 26px; height: 26px; position: relative; }
+.wt-pin div::before { content: ""; position: absolute; left: 2px; top: -5px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--pin); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.wt-pin span { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); padding: 1px 7px; border-radius: 7px; background: rgba(11, 16, 32, .88); color: #fff; font: 700 11px/1.5 inherit; white-space: nowrap; }
+@media (max-width: 760px), (pointer: coarse) {
+  .wt-panel, .wt-panel:hover, .wt-panel:focus-within { display: none; left: 0; right: 0; bottom: 0; width: 100%; height: 62vh; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); box-sizing: border-box; background: #111831; border-radius: 18px 18px 0 0; }
+  .wt-panel.open { display: flex; }
+  .wt-close { display: inline-flex; min-height: 48px; width: 48px; }
+  .wt-open { display: inline-flex; position: absolute; z-index: 2; left: 14px; bottom: calc(40px + env(safe-area-inset-bottom)); padding: 0 22px; }
+}
+@media (max-width: 760px) { .wt-answers { grid-template-columns: repeat(2, 1fr); right: 66px; } .wt-answers button { padding: 8px 10px; font-size: .88rem; } .wt-chip { padding: 0 10px; font-size: .82rem; } }

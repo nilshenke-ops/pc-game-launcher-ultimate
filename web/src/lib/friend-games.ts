@@ -25,6 +25,7 @@ export const INVITE_GAMES: InviteSpec[] = [
   { id: "soccer", key: "pgl.mg.so.mode", value: "online" },
   { id: "hockey", key: "pgl.mg.ah.mode", value: "online" },
   { id: "tugofwar", key: "pgl.mg.tw.mode", value: "online" },
+  { id: "welt", key: "pgl.mg.wt.mode", value: "online" },
   { id: "chess4", key: "pgl.mg.c4.opp", value: "online" },
 ];
 export const INVITE_IDS: ReadonlySet<string> = new Set(INVITE_GAMES.map((g) => g.id));

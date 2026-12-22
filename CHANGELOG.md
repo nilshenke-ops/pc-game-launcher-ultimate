@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.209.0 – 2026-12-22
+
+### Neu
+- **Welt-Raten** (Minispiele → Denken & Wörter): Du stehst irgendwo auf der Welt in der Straßenansicht, schaust dich um, läufst die Straße entlang und tippst auf der Karte an, wo du bist. Fünf Runden, bis zu 25.000 Punkte, direkt auf dieser Seite, ohne Konto.
+- Welt-Raten als Länder-Serie: das richtige Land aus sechs antippen, ein Fehler beendet die Serie.
+- Welt-Raten online: Alle raten am selben Ort, auf der Karte siehst du die Tipps der anderen. Freunde lädst du wie bei den anderen Spielen ein.
+- Wählbar: ganze Welt, ein Kontinent oder ein einzelnes Land, Zeit pro Runde und „Herumlaufen“ oder „Nur schauen“.
+
+### Hinweis
+- Welt-Raten ist nach dem Vorbild von WorldGuessr gebaut und nutzt dessen Orte und Punkteregel (© Gautam Anand, nur für nichtkommerzielle Nutzung). Konten, Ranglisten und fremde Gegner von dort gibt es hier nicht.
+- Straßenbilder kommen von Google, die Karte von OpenStreetMap. Beide sehen beim Spielen deine IP-Adresse.
+
 ## 3.208.0 – 2026-12-22
 
 ### Neu
