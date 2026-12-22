@@ -176,7 +176,7 @@ describe("Kahoot-Bots über echte WebSockets", () => {
     void bot.start("123456");
     await waitFor(() => srv.answers.length === 1);
     expect(srv.answers[0]).toEqual({ name: "Bot 1", content: { type: "quiz", choice: 3, questionIndex: 0 } });
-    expect(s).toMatchObject({ state: "joined", choice: 3 });
+    expect(s).toMatchObject({ state: "joined", answer: { kind: "choice", color: 3 } });
     bot.stop();
     await waitFor(() => srv.wss.clients.size === 0);
   });
