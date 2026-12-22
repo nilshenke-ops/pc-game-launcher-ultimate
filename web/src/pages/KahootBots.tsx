@@ -4,7 +4,8 @@ import { Bot, Gamepad, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
 import {
-  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin, type BotStatus,
+  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin,
+  type AnswerMode, type AnswerSettings, type BotColor, type BotStatus,
 } from "../lib/kahoot-bots";
 import "./kahoot-join.css";
 
@@ -43,6 +44,17 @@ function stateLabel(s: BotStatus): string {
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
+const COLOR_IDS: BotColor[] = [0, 1, 2, 3];
+
+function colorLabel(c: BotColor): string {
+  switch (c) {
+    case 0: return t("Rot");
+    case 1: return t("Blau");
+    case 2: return t("Gelb");
+    default: return t("Grün");
+  }
+}
+
 /**
  * Bot form + bot list: game PIN, name mode (numbered or custom names), how many bots, live status per bot.
  * It sits directly on the "Kahoot beitreten" page (embedded) and is also its own page (/kahoot/bots).
@@ -53,11 +65,14 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
   const [baseName, setBaseName] = useState("Bot");
   const [countText, setCountText] = useState("5");
   const [namesText, setNamesText] = useState("");
+  const [answerMode, setAnswerMode] = useState<AnswerMode>("auto");
+  const [manualColor, setManualColor] = useState<BotColor>(0);
   const [rows, setRows] = useState<Row[]>([]);
   const [problem, setProblem] = useState("");
   const [starting, setStarting] = useState(false);
   const botsRef = useRef(new Map<number, KahootBot>());
   const runRef = useRef(0);
+  const answerRef = useRef<AnswerSettings>({ mode: "auto", color: 0 });
 
   const cleanPin = pin.replace(/\D/g, "").slice(0, 10);
   const pinOk = validPin(cleanPin);
@@ -74,6 +89,9 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
     botsRef.current.clear();
     setRows((rs) => rs.map((r) => (r.state === "waiting" || r.state === "connecting" || r.state === "joining" || r.state === "joined" ? { ...r, state: "left", code: undefined, detail: undefined } : r)));
   };
+
+  // The bots read this ref on every question, so switching mode/colour mid-game applies from the next question.
+  useEffect(() => { answerRef.current = { mode: answerMode, color: manualColor }; }, [answerMode, manualColor]);
 
   // Leaving the page closes every bot connection.
   useEffect(() => () => {
@@ -101,7 +119,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
     const created: Row[] = names.map((name, i) => ({ id: run * 1000 + i, name, state: "waiting" }));
     setRows(created);
     setStarting(true);
-    const deps = browserBotDeps();
+    const deps = { ...browserBotDeps(), answer: () => answerRef.current };
     const update = (id: number, s: BotStatus) => setRows((rs) => rs.map((r) => (r.id === id ? { id: r.id, name: r.name, ...s } : r)));
     void (async () => {
       for (const row of created) {
@@ -126,7 +144,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
       {embedded && (
         <div className="khb-embed-head">
           <h2><Bot size={18} /> {t("Kahoot-Bots")}</h2>
-          <p className="muted">{t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")}</p>
+          <p className="muted">{t("Namen eingeben, Spiel-PIN eintragen – die Bots treten bei und beantworten die Quizfragen.")}</p>
         </div>
       )}
       <Card title={t("Spiel-PIN")} icon={<Gamepad size={18} />}>
@@ -158,6 +176,31 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
               </Field>
             </div>
           )}
+          <div className="khb-answer-box">
+            <Field label={t("Antworten")}>
+              <Segmented
+                value={answerMode}
+                onChange={setAnswerMode}
+                label={t("Antworten")}
+                options={[{ value: "auto", label: t("Automatisch") }, { value: "manual", label: t("Manuell") }]}
+              />
+            </Field>
+            {answerMode === "manual" ? (
+              <>
+                <div className="khb-colors" role="radiogroup" aria-label={t("Farbe")}>
+                  {COLOR_IDS.map((c) => (
+                    <button key={c} type="button" role="radio" aria-checked={manualColor === c} className={`khb-color ${manualColor === c ? "on" : ""}`} onClick={() => setManualColor(c)}>
+                      <span className={`khb-swatch c${c}`} aria-hidden="true" />
+                      {colorLabel(c)}
+                    </button>
+                  ))}
+                </div>
+                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei jeder Frage diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau.")}</p>
+              </>
+            ) : (
+              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und wählen bei jeder Frage zufällig eine Farbe.")}</p>
+            )}
+          </div>
           {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
         </div>
         {problem && <div style={{ marginTop: 10 }}><Banner kind="error">{problem}</Banner></div>}
@@ -165,7 +208,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
           <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
           {!embedded && <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>}
         </div>
-        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.")}</p>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch) automatisch; andere Fragetypen bleiben unbeantwortet.")}</p>
       </Card>
       <Card
         title={t("Bots")}
@@ -178,7 +221,12 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
             {rows.map((r) => (
               <li key={r.id} className={`khb-row ${r.state}`}>
                 <span className="khb-name">{r.name}</span>
-                <span className="khb-state" role="status">{stateLabel(r)}</span>
+                <span className="khb-meta">
+                  {r.state === "joined" && r.choice !== undefined && (
+                    <span className="khb-answer-tag"><span className={`khb-swatch c${r.choice}`} aria-hidden="true" />{colorLabel(r.choice)}</span>
+                  )}
+                  <span className="khb-state" role="status">{stateLabel(r)}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -192,7 +240,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
 export default function KahootBots() {
   return (
     <>
-      <PageHead eyebrow={t("Spielen")} title={t("Kahoot-Bots")} text={t("Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.")} />
+      <PageHead eyebrow={t("Spielen")} title={t("Kahoot-Bots")} text={t("Namen eingeben, Spiel-PIN eintragen – die Bots treten bei und beantworten die Quizfragen.")} />
       <div className="stack">
         <KahootBotsPanel />
       </div>

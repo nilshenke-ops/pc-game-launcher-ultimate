@@ -17,12 +17,13 @@ const HEADER = (() => {
   return Buffer.from([...PLAIN_TOKEN].map((c, i) => c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).toString("base64");
 })();
 
-interface FakeServer { wss: WebSocketServer; port: number; logins: string[]; close: () => Promise<void> }
+interface FakeServer { wss: WebSocketServer; port: number; logins: string[]; answers: { name: string; content: unknown }[]; close: () => Promise<void> }
 const openServers: FakeServer[] = [];
 afterEach(async () => { while (openServers.length) await openServers.pop()!.close(); });
 
 async function startFakeKahoot(): Promise<FakeServer> {
   const logins: string[] = [];
+  const answers: { name: string; content: unknown }[] = [];
   const http: Server = createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
     const u = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -45,6 +46,7 @@ async function startFakeKahoot(): Promise<FakeServer> {
   wss.on("connection", (ws) => {
     const clientId = `client-${++seq}`;
     let answeredConnect = false;
+    let playerName = "";
     ws.on("message", (raw) => {
       let packets: Record<string, unknown>[];
       try { packets = JSON.parse(String(raw)) as Record<string, unknown>[]; } catch { return; }
@@ -59,15 +61,23 @@ async function startFakeKahoot(): Promise<FakeServer> {
             ws.send(JSON.stringify([{ channel: "/meta/connect", successful: true, clientId, ext: { ack: 1, timesync: { tc: Date.now(), ts: Date.now() } }, advice: { reconnect: "retry" } }]));
           }
         } else if (p.channel === "/service/controller") {
-          const data = p.data as { type?: string; name?: string } | undefined;
+          const data = p.data as { type?: string; name?: string; id?: number; content?: string } | undefined;
           if (data?.type === "login") {
             const name = String(data.name ?? "");
             if (logins.includes(name)) {
               ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", error: "USER_INPUT", description: "Duplicate name" } }]));
             } else {
               logins.push(name);
+              playerName = name;
               ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid: `player-${logins.length}` } }]));
+              // Like Kahoot: the quiz starts right after the login and the first question begins.
+              const player = (id: number, content: unknown) => ws.send(JSON.stringify([{ channel: "/service/player", data: { id, type: "message", gameid: "123456", content: JSON.stringify(content) } }]));
+              player(9, { quizQuestionAnswers: [4] });
+              player(1, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4] });
+              player(2, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4], timeAvailable: 20000 });
             }
+          } else if (data?.id === 45) {
+            answers.push({ name: playerName, content: JSON.parse(String(data.content ?? "{}")) });
           }
         }
       }
@@ -76,7 +86,7 @@ async function startFakeKahoot(): Promise<FakeServer> {
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
   const port = (http.address() as AddressInfo).port;
   const server: FakeServer = {
-    wss, port, logins,
+    wss, port, logins, answers,
     close: async () => {
       for (const c of wss.clients) c.terminate();
       await new Promise<void>((resolve) => wss.close(() => resolve()));
@@ -134,6 +144,20 @@ describe("Kahoot-Bots über echte WebSockets", () => {
     expect(s1.state).toBe("left");
     await waitFor(() => srv.wss.clients.size === 1);
     b2.stop();
+    await waitFor(() => srv.wss.clients.size === 0);
+  });
+
+  it("beantwortet eine gestartete Quizfrage mit der gewählten Farbe", async () => {
+    const srv = await startFakeKahoot();
+    let s: BotStatus = { state: "waiting" };
+    const d = deps(srv.port);
+    d.answer = () => ({ mode: "manual", color: 3 });
+    const bot = new KahootBot("Bot 1", d, (x) => { s = x; });
+    void bot.start("123456");
+    await waitFor(() => srv.answers.length === 1);
+    expect(srv.answers[0]).toMatchObject({ name: "Bot 1", content: { choice: 3, questionIndex: 0, type: "quiz" } });
+    expect(s).toMatchObject({ state: "joined", choice: 3 });
+    bot.stop();
     await waitFor(() => srv.wss.clients.size === 0);
   });
 

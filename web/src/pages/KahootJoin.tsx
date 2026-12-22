@@ -16,7 +16,7 @@ export default function KahootJoin() {
   const join = () => { if (ok) setPlaying(clean); };
   return (
     <>
-      <PageHead eyebrow={t("Spielen")} title={t("Kahoot beitreten")} text={t("Gib die Spiel-PIN ein – Kahoot öffnet sich direkt hier auf der Seite, dann nur noch deinen Namen eingeben. Darunter: Bots mit Namen und Anzahl beitreten lassen.")} />
+      <PageHead eyebrow={t("Spielen")} title={t("Kahoot beitreten")} text={t("Gib die Spiel-PIN ein – Kahoot öffnet sich direkt hier auf der Seite, dann nur noch deinen Namen eingeben. Darunter: Bots mit Namen und Anzahl beitreten und die Fragen beantworten lassen.")} />
       <div className="stack">
         <Card title={t("Selbst beitreten")} icon={<Gamepad size={18} />}>
           <form onSubmit={(e) => { e.preventDefault(); join(); }} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

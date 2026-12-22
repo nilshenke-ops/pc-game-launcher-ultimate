@@ -1,8 +1,9 @@
 // Kahoot bots: join a live game with several players at once. The browser reserves one session per bot and opens
 // its WebSocket through our worker (cloud-account-worker/src/kahoot.js – the browser cannot read Kahoot's session
 // header cross-origin, and the relay sends Kahoot's own Origin on the upgrade), solves the challenge Kahoot sends
-// for the connection key and then speaks the CometD/Bayeux handshake over that relay. The bots only join and stay
-// in the game; they do not answer questions.
+// for the connection key and then speaks the CometD/Bayeux handshake over that relay. In the game the bots answer
+// single-choice quiz questions (the colored buttons, including true/false): automatically with a random color, or
+// with a color the user picks on the page.
 import { cloudApi } from "./cloud-account";
 
 export const MAX_BOTS = 50;
@@ -34,6 +35,40 @@ export function duplicateBotName(names: string[]): string | null {
     seen.add(key);
   }
   return null;
+}
+
+export type BotColor = 0 | 1 | 2 | 3;
+export type AnswerMode = "auto" | "manual";
+export interface AnswerSettings { mode: AnswerMode; color: BotColor }
+export const DEFAULT_ANSWER: AnswerSettings = { mode: "auto", color: 0 };
+
+export interface KahootQuestion { index: number; layout: string; choices: number }
+
+/**
+ * Reads the content of a QuestionReady/QuestionStart packet. Only single-choice quiz blocks are answered – the ones
+ * with colored answer buttons, including true/false. Other blocks (text, puzzle, multiple select …) return null.
+ * Both field spellings Kahoot has used are supported (gameBlockType/type, gameBlockLayout/layout, questionIndex/gameBlockIndex).
+ */
+export function parseKahootQuestion(raw: unknown, quizChoiceCounts?: number[] | null): KahootQuestion | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  if ((text(c.gameBlockType) || text(c.type)) !== "quiz") return null;
+  const layout = (text(c.gameBlockLayout) || text(c.layout)).toUpperCase();
+  const rawIndex = [c.questionIndex, c.gameBlockIndex, c.index].find((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0);
+  const index = rawIndex === undefined ? 0 : Math.floor(rawIndex);
+  const listed = (v: unknown) => (Array.isArray(v) && typeof v[index] === "number" ? Math.floor(v[index] as number) : 0);
+  let choices = layout === "TRUE_FALSE" ? 2 : typeof c.numberOfChoices === "number" && Number.isFinite(c.numberOfChoices) ? Math.floor(c.numberOfChoices) : 0;
+  if (choices < 1) choices = listed(c.quizQuestionAnswers) || listed(quizChoiceCounts) || 4;
+  if (choices < 1) choices = 4;
+  return { index, layout, choices: Math.min(4, choices) };
+}
+
+/** Color index (0 red, 1 blue, 2 yellow, 3 green) for one question: the chosen color in manual mode, else random. */
+export function pickBotChoice(settings: AnswerSettings, choices: number, random: () => number): BotColor {
+  const n = Math.max(1, Math.min(4, Math.floor(choices) || 1));
+  if (settings.mode === "manual" && settings.color >= 0 && settings.color < n) return settings.color;
+  return Math.min(n - 1, Math.max(0, Math.floor(random() * n))) as BotColor;
 }
 
 /** Numbered bot names: "Bot 1", "Bot 2", … The base is shortened so every name fits into 15 characters. */
@@ -143,7 +178,7 @@ export function botSocketUrl(base: string | null, pin: string, token: string): s
 }
 
 export type BotState = "waiting" | "connecting" | "joining" | "joined" | "ended" | "kicked" | "disconnected" | "left" | "error";
-export interface BotStatus { state: BotState; code?: BotErrorCode; detail?: string }
+export interface BotStatus { state: BotState; code?: BotErrorCode; detail?: string; choice?: BotColor }
 
 export interface BotSocket {
   readyState: number;
@@ -167,6 +202,12 @@ export interface BotDeps {
   screen: { width: number; height: number };
   loginDelayMs: number;
   joinTimeoutMs: number;
+  /** Supplies the current answer setting (auto/random or a fixed color); read at every question. Default: auto. */
+  answer?: () => AnswerSettings;
+  /** Random number in [0, 1); defaults to Math.random. */
+  random?: () => number;
+  /** Base delay after QuestionStart before the answer goes out (0–250 ms jitter is added). Default: 250 ms. */
+  answerDelayMs?: number;
 }
 
 export function browserBotDeps(): BotDeps {
@@ -185,6 +226,7 @@ export function browserBotDeps(): BotDeps {
     screen: typeof screen !== "undefined" ? { width: screen.width || 1920, height: screen.height || 1080 } : { width: 1920, height: 1080 },
     loginDelayMs: 800,
     joinTimeoutMs: 20_000,
+    answerDelayMs: 250,
   };
 }
 
@@ -214,10 +256,14 @@ export class KahootBot {
   private loginTimer: unknown = null;
   private timeoutTimer: unknown = null;
   private namerator = false;
+  private choiceCounts: number[] | null = null;
+  private pendingReady: Record<string, unknown> | null = null;
+  private lastQuestionIndex: number | null = null;
+  private answerTimer: unknown = null;
 
   constructor(public readonly name: string, private readonly deps: BotDeps, private readonly onChange: (s: BotStatus) => void) {}
 
-  private emit(state: BotState, extra?: { code?: BotErrorCode; detail?: string }) {
+  private emit(state: BotState, extra?: { code?: BotErrorCode; detail?: string; choice?: BotColor }) {
     this.status = { state, ...extra };
     this.onChange(this.status);
   }
@@ -275,6 +321,7 @@ export class KahootBot {
   private clearTimers() {
     if (this.loginTimer !== null) { this.deps.clearTimeout(this.loginTimer); this.loginTimer = null; }
     if (this.timeoutTimer !== null) { this.deps.clearTimeout(this.timeoutTimer); this.timeoutTimer = null; }
+    if (this.answerTimer !== null) { this.deps.clearTimeout(this.answerTimer); this.answerTimer = null; }
   }
 
   private finish(state: BotState, extra?: { code?: BotErrorCode; detail?: string }, disconnect = false) {
@@ -423,6 +470,79 @@ export class KahootBot {
       }
       // 53 = 2-step join pattern required, 51 = wrong pattern: a bot cannot read the host's screen.
       if (d.id === 53 || d.id === 51) { this.fail("two-step"); return; }
+      if (d.id === 9) {
+        // Quiz start: remember how many choices each question has (fallback when a question packet omits it).
+        const content = this.parseContent(d.content);
+        if (Array.isArray(content?.quizQuestionAnswers)) this.choiceCounts = content.quizQuestionAnswers.filter((n): n is number => typeof n === "number");
+        this.lastQuestionIndex = null;
+        this.pendingReady = null;
+        return;
+      }
+      if (d.id === 5) {
+        // The host started the quiz again: the same question indexes may be answered once more.
+        this.lastQuestionIndex = null;
+        this.pendingReady = null;
+        return;
+      }
+      if (d.id === 1) {
+        // Question ready: the question is shown, the timer has not started yet.
+        this.pendingReady = this.parseContent(d.content);
+        return;
+      }
+      if (d.id === 2) {
+        const content = this.parseContent(d.content);
+        if (content) {
+          // QuestionStart can carry fewer fields than QuestionReady; merge both before answering.
+          const question = { ...(this.pendingReady ?? {}), ...content };
+          this.pendingReady = null;
+          this.startAnswer(question);
+        }
+      }
     }
+  }
+
+  private parseContent(raw: unknown): Record<string, unknown> | null {
+    if (typeof raw !== "string") return null;
+    try {
+      const v: unknown = JSON.parse(raw);
+      return v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Schedules one answer for a started quiz question, after a short per-bot delay so the clicks look natural. */
+  private startAnswer(raw: Record<string, unknown>) {
+    if (this.phase !== "joined" || this.stopped) return;
+    const q = parseKahootQuestion(raw, this.choiceCounts);
+    if (!q || this.lastQuestionIndex === q.index) return;
+    this.lastQuestionIndex = q.index;
+    const rand = this.deps.random ?? Math.random;
+    const delay = (this.deps.answerDelayMs ?? 250) + Math.floor(rand() * 250);
+    if (this.answerTimer !== null) { this.deps.clearTimeout(this.answerTimer); this.answerTimer = null; }
+    this.answerTimer = this.deps.setTimeout(() => {
+      this.answerTimer = null;
+      if (this.stopped || this.phase !== "joined") return;
+      // Read the setting when the answer goes out, so a colour change applies to this question if it is still waiting.
+      const settings = this.deps.answer?.() ?? DEFAULT_ANSWER;
+      this.sendAnswer(q, pickBotChoice(settings, q.choices, rand));
+    }, delay);
+  }
+
+  private sendAnswer(q: KahootQuestion, choice: BotColor) {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== WS_OPEN) return;
+    this.send([{
+      channel: "/service/controller",
+      data: {
+        gameid: this.pin,
+        host: "kahoot.it",
+        id: 45,
+        type: "message",
+        content: JSON.stringify({ choice, questionIndex: q.index, meta: { lag: this.timesync.l || 30 }, type: "quiz" }),
+      },
+      ext: {},
+    }]);
+    this.emit("joined", { choice });
   }
 }

@@ -10454,13 +10454,13 @@ export const en: Record<string, string> = {
   "Königsbauernspiel": "King's Pawn Game",
   "Damenbauer-Eröffnung": "Queen's Pawn Opening",
   "Kahoot-Bots": "Kahoot bots",
-  "Namen eingeben, Spiel-PIN eintragen – die Bots treten dem Spiel bei.": "Enter names and the game PIN – the bots join the game.",
+  "Namen eingeben, Spiel-PIN eintragen – die Bots treten bei und beantworten die Quizfragen.": "Enter names and the game PIN – the bots join and answer the quiz questions.",
   "Die PIN steht beim Spielleiter auf dem Bildschirm.": "The PIN is shown on the host's screen.",
   "Bot-Namen": "Bot names",
   "Einer pro Zeile oder mit Komma getrennt – höchstens {n} Bots. Jeder Name darf nur einmal vorkommen.": "One per line or separated by commas – at most {n} bots. Each name must be unique.",
   "Bots beitreten lassen": "Let bots join",
   "Selbst beitreten": "Join yourself",
-  "Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten keine Fragen.": "Note: if 2-step join is active in the game, bots cannot join. Bots do not answer questions.",
+  "Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch) automatisch; andere Fragetypen bleiben unbeantwortet.": "Note: if 2-step join is active in the game, bots cannot join. Bots answer quiz questions (including true/false) automatically; other question types stay unanswered.",
   "Bitte eine gültige Spiel-PIN eingeben.": "Please enter a valid game PIN.",
   "Bitte mindestens einen Bot-Namen eingeben.": "Please enter at least one bot name.",
   "Zu viele Bots – höchstens {n} auf einmal.": "Too many bots – at most {n} at once.",
@@ -10488,5 +10488,7 @@ export const en: Record<string, string> = {
   "Die Bots heißen dann „Name 1“, „Name 2“ und so weiter.": "The bots are then called “Name 1”, “Name 2” and so on.",
   "Wie viele Bots beitreten sollen (1–{n}).": "How many bots should join (1–{n}).",
   "Bitte eine Anzahl von 1 bis {n} Bots eingeben.": "Please enter a number of bots from 1 to {n}.",
-  "Gib die Spiel-PIN ein – Kahoot öffnet sich direkt hier auf der Seite, dann nur noch deinen Namen eingeben. Darunter: Bots mit Namen und Anzahl beitreten lassen.": "Enter the game PIN – Kahoot opens right here on the page, then you just enter your name. Below: let bots join with names and count."
+  "Gib die Spiel-PIN ein – Kahoot öffnet sich direkt hier auf der Seite, dann nur noch deinen Namen eingeben. Darunter: Bots mit Namen und Anzahl beitreten und die Fragen beantworten lassen.": "Enter the game PIN – Kahoot opens right here on the page, then you just enter your name. Below: let bots join with names and count and answer the questions.",
+  "Die Bots antworten schnell und wählen bei jeder Frage zufällig eine Farbe.": "The bots answer quickly and pick a random colour for each question.",
+  "Die Bots wählen bei jeder Frage diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau.": "The bots choose this colour for every question. Changes apply from the next question; true/false questions only have red and blue."
 };
