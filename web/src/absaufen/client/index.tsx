@@ -9,7 +9,7 @@ import "./absaufen.css";
 import { Assets } from "./engine/assets";
 import { Sound } from "./engine/audio";
 import { World } from "./engine/world";
-import { game, join } from "./game";
+import { detach, game, join } from "./game";
 import { de } from "./i18n/de";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
@@ -21,6 +21,9 @@ import { Chat, EmoteWheel, NetNotice, SettingsMenu } from "./ui/Overlays";
 import { Briefing, Finale, Payday, Result, Shop } from "./ui/Phases";
 import { TablePanel } from "./ui/TablePanel";
 import { Touch } from "./ui/Touch";
+import { usePad } from "./ui/pad";
+import { Turn } from "./ui/Turn";
+import { useAppIdentity } from "./download";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -45,7 +48,7 @@ function Engine({ assets, sound }: { assets: Assets; sound: Sound }) {
     world.current = w; game.world = w; w.net = game.net;
     setUi({ ready3d: true });
     const s = savedSession();
-    if (s && !game.net) join(s.code, playerName() || "Gast", false); // reload in the middle of a run
+    if (s && !game.net) join(s.code, playerName() || "Gast", false, s.solo); // reload in the middle of a run
     return () => { world.current = null; game.world = null; w.dispose(); };
   }, [gl, scene, camera, assets, sound, setDpr]);
   useFrame((_, dt) => world.current?.update(dt));
@@ -58,7 +61,8 @@ function supported(): boolean {
 
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
-  const { screen, state, overlay, error, touch, net, explore } = useUi();
+  const { screen, state, overlay, error, touch, pad, net, explore } = useUi();
+  usePad(root); useAppIdentity();
   const quality = useSettings((s) => s.quality), aid = useSettings((s) => s.colorAid);
   const [kit, setKit] = useState<{ assets: Assets; sound: Sound } | null>(null);
   const param = (new URLSearchParams(loc.search).get("raum") ?? "").toUpperCase(), invited = CODE_RX.test(param) && savedSession()?.code !== param ? param : "";
@@ -74,22 +78,23 @@ export default function Absaufen() {
       const fonts = Promise.all(["400 20px AbsaufenText", "700 20px AbsaufenText", "400 20px AbsaufenDisplay"].map((f) => document.fonts.load(f))).catch(() => undefined);
       Promise.all([Assets.load(BASE, (loaded) => setUi({ loaded })), fonts]).then(([a]) => { if (dead) { a.dispose(); return; } assets = a; setKit({ assets: a, sound }); }, () => { if (!dead) setUi({ error: "assets" }); });
     }
-    const touched = (e: PointerEvent) => { if (e.pointerType === "touch" !== ui().touch) setUi({ touch: e.pointerType === "touch" }); };
-    window.addEventListener("pointerdown", touched, true);
+    const touched = (e: PointerEvent) => { const touch = e.pointerType === "touch"; if (touch !== ui().touch || ui().pad) setUi({ touch, pad: "" }); };
+    const typed = () => { if (ui().pad) setUi({ pad: "" }); };
+    window.addEventListener("pointerdown", touched, true); window.addEventListener("keydown", typed, true);
     return () => {
       dead = true;
-      window.removeEventListener("pointerdown", touched, true);
-      game.net?.stop(); game.net = null; game.world = null; game.sound = null;
+      window.removeEventListener("pointerdown", touched, true); window.removeEventListener("keydown", typed, true);
+      detach(); game.world = null; game.sound = null;
       sound.dispose(); resetUi(); document.title = title;
       // the canvas unmounts first; the shared models follow
       window.setTimeout(() => assets?.dispose(), 0);
     };
   }, []);
-  const exit = useCallback(() => nav("/minispiele"), [nav]);
+  const exit = useCallback(() => nav("/games?filter=own"), [nav]);
   const phase = state?.phase, menuLike = screen !== "game" || phase === "lobby";
 
   return (
-    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang="de">
+    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang="de">
       {kit && (
         // a new quality level needs new materials and shadows, so the scene is built again
         <Canvas key={quality} className="ab-canvas" gl={{ antialias: quality !== "low", powerPreference: "high-performance", stencil: false }} flat dpr={1} camera={{ fov: 80 }}>
@@ -97,7 +102,7 @@ export default function Absaufen() {
         </Canvas>
       )}
       {error === "nogl" || error === "assets" ? <div className="ab-shade"><section className="ab-plate ab-net"><p>{de.errors[error]}</p><button type="button" className="ab-btn ab-main" onClick={() => location.reload()}>{de.errors.reload}</button><button type="button" className="ab-btn ab-quiet" onClick={exit}>{de.menu.back}</button></section></div>
-        : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} /> : null}
+        : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
           <Hud />
@@ -115,6 +120,7 @@ export default function Absaufen() {
         </>
       )}
       {net !== "ok" && <NetNotice />}
+      <Turn />
     </div>
   );
 }

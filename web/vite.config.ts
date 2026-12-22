@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import motionQueries from "./postcss-motion.mjs";
 
 // Single version source shared with the companion build.
@@ -14,9 +14,11 @@ function offlineManifest() {
   return {
     name: "pgl-offline-manifest",
     generateBundle(_: unknown, bundle: Record<string, unknown>) {
-      // the online game ABSAUFEN! needs its server anyway, so nobody has to store its 3D engine for offline use
+      // the 3D game ABSAUFEN! is only stored when the player asks for it (absaufen-files.json, see src/absaufen/client/download.ts)
       const files = Object.keys(bundle).filter((f) => f.startsWith("assets/") && !f.startsWith("assets/absaufen"));
       (this as unknown as { emitFile: (f: object) => void }).emitFile({ type: "asset", fileName: "offline-files.json", source: JSON.stringify(files) });
+      const own = (readdirSync(new URL("./public/absaufen", import.meta.url), { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && !f.name.endsWith(".txt")).map((f) => `${f.parentPath}/${f.name}`.replace(/^.*\/public\//, ""));
+      (this as unknown as { emitFile: (f: object) => void }).emitFile({ type: "asset", fileName: "absaufen-files.json", source: JSON.stringify([...Object.keys(bundle).filter((f) => f.startsWith("assets/absaufen")), "absaufen.webmanifest", ...own]) });
     },
   };
 }
@@ -51,7 +53,7 @@ export default defineConfig({
       // The hosted demo is one script file (simpler to publish); the real app splits pages into chunks.
       output: demo ? { inlineDynamicImports: true, entryFileNames: "assets/app.js", assetFileNames: "assets/[name][extname]" } : {
         manualChunks: { react: ["react", "react-dom", "react-dom/client", "scheduler", "react-router-dom"] },
-        chunkFileNames: (c: { moduleIds: string[] }) => (c.moduleIds.some((id) => id.includes("/src/absaufen/client/")) ? "assets/absaufen-[hash].js" : "assets/[name]-[hash].js"),
+        chunkFileNames: (c: { moduleIds: string[] }) => (c.moduleIds.some((id) => id.includes("/src/absaufen/")) ? "assets/absaufen-[hash].js" : "assets/[name]-[hash].js"),
         assetFileNames: (a: { originalFileNames?: string[]; names?: string[] }) => ((a.originalFileNames ?? []).some((n) => n.includes("absaufen")) || (a.names ?? []).some((n) => n.includes("absaufen")) ? "assets/absaufen-[name]-[hash][extname]" : "assets/[name]-[hash][extname]"),
       },
       // The small windows of the Windows companion (island, overlay, desktop widgets) start from their own slim page (widget.html).

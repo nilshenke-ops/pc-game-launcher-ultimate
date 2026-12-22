@@ -4,12 +4,27 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.214.0 – 2026-12-22
+
+### Neu
+- **ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es unter Spiele → „Meine Spiele“ und im Menü.
+- Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App.
+- Gespielt wird nur mit wertlosen Spielchips.
+- **ABSAUFEN! läuft direkt im Browser**, ohne Download. Wer mag, kann es zusätzlich auf dem Gerät speichern und allein auch ohne Internet spielen.
+- **ABSAUFEN! am Computer, Handy und iPad:** gedacht für Tastatur und Maus; auf Handy und iPad im Querformat mit den Fingern oder mit einem Controller.
+
 ## 3.213.0 – 2026-12-22
 
 ### Neu
-- **ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es im Menü und unter Minispiele.
-- Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App.
-- Gespielt wird nur mit wertlosen Spielchips.
+- **Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan.
+
+### Verbessert
+- **Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen.
+- **Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.
+- **Nullpegel – Balance:** Angriff und Verteidigung gewinnen in Bot-Matches auf beiden Karten etwa gleich oft.
+
+### Behoben
+- **Nullpegel:** Spieler werden nicht mehr in Wandecken gedrückt; die Beschriftung der Weste überdeckt die Zahl nicht mehr.
 
 ## 3.212.0 – 2026-12-22
 

@@ -10,15 +10,17 @@ import { game, join, leave, send } from "../game";
 import { newCode } from "../net";
 import { Icon, Shape } from "./icons";
 import { Btn, Dot, Plate } from "./parts";
+import { goLandscape } from "./Turn";
+import { DownloadSheet } from "./Download";
 
 export const inviteUrl = (code: string) => `${location.href.split("#")[0]}#/spiele/absaufen?raum=${code}`;
 const clean = (s: string) => s.toUpperCase().replace(/[^A-HJKMNP-Z2-9]/g, "").slice(0, 5);
 
-export function Menu({ invited, onExit }: { invited: string; onExit: () => void }) {
+export function Menu({ invited, onExit, download }: { invited: string; onExit: () => void; download: boolean }) {
   const { error, ready3d, loaded, screen } = useUi();
-  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [how, setHow] = useState(false);
+  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [how, setHow] = useState(false), [load, setLoad] = useState(download);
   useEffect(() => setCode(invited), [invited]);
-  const go = (c: string, create: boolean) => { const n = name.trim().slice(0, 16) || "Gast"; setPlayerName(n); join(c, n, create); };
+  const go = (c: string, create: boolean, alone = false) => { void goLandscape(); const n = name.trim().slice(0, 16) || "Gast"; setPlayerName(n); void join(c, n, create, alone); };
   const busy = screen === "connecting" || !ready3d, valid = CODE_RX.test(code);
   return (
     <div className="ab-menu">
@@ -28,6 +30,7 @@ export function Menu({ invited, onExit }: { invited: string; onExit: () => void 
           <label className="ab-field"><span>{de.menu.name}</span><input value={name} maxLength={16} placeholder={de.menu.namePh} autoComplete="nickname" onChange={(e) => setName(e.target.value)} data-testid="name" /></label>
           {invited && <p className="ab-invited">{fmt(de.menu.invited, { code: invited })}</p>}
           {!invited && <Btn kind="main" className="ab-wide" disabled={busy} data-testid="create" onClick={() => go(newCode(), true)}>{de.menu.create}</Btn>}
+          {!invited && <Btn className="ab-wide" disabled={busy} data-testid="alone" onClick={() => go(newCode(), true, true)}>{de.menu.alone}</Btn>}
           {!invited && <p className="ab-or">{de.menu.or}</p>}
           <div className="ab-join">
             {!invited && <label className="ab-field"><span>{de.menu.code}</span><input className="ab-code" value={code} placeholder={de.menu.codePh} inputMode="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setCode(clean(e.target.value))} data-testid="code" /></label>}
@@ -40,10 +43,12 @@ export function Menu({ invited, onExit }: { invited: string; onExit: () => void 
       </Plate>
       <div className="ab-menu-foot">
         <Btn kind="quiet" onClick={() => setHow(!how)} aria-expanded={how}>{de.menu.howto}</Btn>
+        <Btn kind="quiet" data-testid="download" onClick={() => setLoad(true)}>{de.menu.download}</Btn>
         <Btn kind="quiet" onClick={onExit}>{de.menu.back}</Btn>
         <p>{de.chipsOnly}</p>
       </div>
-      {how && <div className="ab-shade" onClick={() => setHow(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how"><h2>{de.menu.howto}</h2><ol>{de.menu.steps.map((s) => <li key={s}>{s}</li>)}</ol><p>{de.menu.solo}</p><Btn kind="main" onClick={() => setHow(false)}>{de.lobby.done}</Btn></Plate></div></div>}
+      {how && <div className="ab-shade" onClick={() => setHow(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how"><h2>{de.menu.howto}</h2><ol>{de.menu.steps.map((s) => <li key={s}>{s}</li>)}</ol><p>{de.menu.solo}</p><Btn kind="main" data-back onClick={() => setHow(false)}>{de.lobby.done}</Btn></Plate></div></div>}
+      {load && <DownloadSheet close={() => setLoad(false)} />}
     </div>
   );
 }
@@ -64,12 +69,12 @@ function Swatches({ look, set }: { look: Look; set: (l: Look) => void }) {
 }
 
 export function Lobby() {
-  const { state, code, explore, touch } = useUi();
+  const { state, code, explore, touch, solo } = useUi();
   const s = state!, p = useUi(me)!, [copied, setCopied] = useState(false), [qr, setQr] = useState(""), [edit, setEdit] = useState(false);
   const url = useMemo(() => inviteUrl(code), [code]), timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   if (!p) return null;
-  if (explore) return <div className="ab-explore"><Btn kind="brass" onClick={() => { setUi({ explore: false }); game.world?.input.unlock(); }}>{de.lobby.done}</Btn><span>{de.lobby.code}: <b>{code}</b></span></div>;
+  if (explore) return <div className="ab-explore"><Btn kind="brass" onClick={() => { setUi({ explore: false }); game.world?.input.unlock(); }}>{de.lobby.done}</Btn>{!solo && <span>{de.lobby.code}: <b>{code}</b></span>}</div>;
   const others = s.players.filter((x) => !x.asleep && !x.host), all = others.every((x) => x.ready), host = s.players.find((x) => x.host);
   const look: Look = { color: p.color, helmet: p.helmet, back: p.back, pattern: p.pattern };
   const set = (l: Look) => { useSettings.getState().set({ look: l }); send({ t: "look", ...l }); game.world?.preview("cheer"); };
@@ -79,15 +84,15 @@ export function Lobby() {
   return (
     <div className="ab-lobby">
       <Plate className="ab-crew">
-        <div className="ab-codeplate"><small>{de.lobby.code}</small><strong data-testid="room-code">{code}</strong></div>
-        <div className="ab-row ab-share"><Btn onClick={copy}><Icon n="link" size={20} />{copied ? de.lobby.copied : de.lobby.copy}</Btn><Btn aria-expanded={!!qr} aria-label={de.lobby.qr} onClick={async () => setQr(qr ? "" : await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#10202B", light: "#F6E7C8" } }))}><Icon n="qr" size={20} /></Btn></div>
+        {!solo && <div className="ab-codeplate"><small>{de.lobby.code}</small><strong data-testid="room-code">{code}</strong></div>}
+        {!solo && <div className="ab-row ab-share"><Btn onClick={copy}><Icon n="link" size={20} />{copied ? de.lobby.copied : de.lobby.copy}</Btn><Btn aria-expanded={!!qr} aria-label={de.lobby.qr} onClick={async () => setQr(qr ? "" : await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#10202B", light: "#F6E7C8" } }))}><Icon n="qr" size={20} /></Btn></div>}
         {qr && <figure className="ab-qr"><img src={qr} alt={de.lobby.qr} width={180} height={180} /><figcaption>{de.lobby.qrHint}</figcaption></figure>}
         {!edit && <h2>{de.lobby.crew}</h2>}
         {!edit && <ul className="ab-list">
           {s.players.map((x) => <li key={x.id} className={x.asleep ? "ab-off" : ""}><Dot color={x.color} size={22} /><b>{x.name}</b>{x.id === p.id && <small>({de.lobby.you})</small>}<span className={x.ready || x.host ? "ab-good" : ""}>{x.asleep ? de.lobby.asleep : x.host ? de.lobby.host : x.ready ? de.lobby.ready1 : de.lobby.waiting}</span></li>)}
-          {s.players.length < MAX_PLAYERS && <li className="ab-off"><i className="ab-dot ab-hole" /><b>{de.lobby.empty}</b></li>}
+          {!solo && s.players.length < MAX_PLAYERS && <li className="ab-off"><i className="ab-dot ab-hole" /><b>{de.lobby.empty}</b></li>}
         </ul>}
-        {edit ? <><Swatches look={look} set={set} /><Btn kind="main" className="ab-wide" data-testid="look-done" onClick={() => setEdit(false)}>{de.lobby.done}</Btn></>
+        {edit ? <><Swatches look={look} set={set} /><Btn kind="main" className="ab-wide" data-testid="look-done" data-back onClick={() => setEdit(false)}>{de.lobby.done}</Btn></>
           : <div className="ab-row"><Btn data-testid="edit-look" onClick={() => setEdit(true)}>{de.lobby.look}</Btn><Btn onClick={() => { setUi({ explore: true }); game.world?.input.lock(); }}>{de.lobby.explore}</Btn></div>}
         {edit ? null : p.host ? <Btn kind="main" className="ab-wide" disabled={!all} data-testid="start" onClick={() => send({ t: "start" })}>{all ? de.lobby.start : de.lobby.startWait}</Btn>
           : <><Btn kind={p.ready ? "brass" : "main"} className="ab-wide" aria-pressed={p.ready} data-testid="ready" onClick={() => send({ t: "ready", ready: !p.ready })}>{p.ready ? <><Icon n="check" size={22} />{de.lobby.ready}</> : de.lobby.ready}</Btn><p className="ab-small">{fmt(de.lobby.waitHost, { name: host?.name ?? "" })}</p></>}

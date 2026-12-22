@@ -61,16 +61,16 @@ function Notes() {
 }
 
 function Prompt() {
-  const { focus, table, choreHold, carrying, overlay, touch, locked, state, explore } = useUi();
+  const { focus, table, choreHold, carrying, overlay, touch, pad, locked, state, explore } = useUi(), key = pad === "ps" ? "□" : pad ? "X" : de.prompts.key;
   if (!state || table || overlay !== "none") return null;
   if (choreHold) return <ChoreBar />;
-  const seen = !locked && !touch && (state.phase === "round" || state.phase === "briefing" || (state.phase === "lobby" && explore));
+  const seen = !locked && !touch && !pad && (state.phase === "round" || state.phase === "briefing" || (state.phase === "lobby" && explore));
   if (seen && !focus) return <p className="ab-prompt ab-soft">{de.prompts.click}</p>;
-  if (carrying) return touch ? null : <p className="ab-prompt"><kbd>{de.prompts.key}</kbd>{de.prompts.throw}</p>;
+  if (carrying) return touch ? null : <p className="ab-prompt"><kbd>{pad === "ps" ? "L2" : pad ? "LT" : de.prompts.key}</kbd>{de.prompts.throw}</p>;
   if (!focus) return null;
   return (
     <p className={`ab-prompt ${focus.kind === "chore" && focus.blocked ? "ab-soft" : ""}`}>
-      {!touch && <kbd>{de.prompts.key}</kbd>}<b>{focus.label}</b>{focus.kind === "chore" && <span>{focus.blocked ? focus.hint : `${touch ? "" : `${de.choreHold}, `}${focus.hint}`}</span>}
+      {!touch && <kbd>{key}</kbd>}<b>{focus.label}</b>{focus.kind === "chore" && <span>{focus.blocked ? focus.hint : `${touch ? "" : `${de.choreHold}, `}${focus.hint}`}</span>}
     </p>
   );
 }
@@ -92,24 +92,24 @@ function Countdown() {
 }
 
 function Items() {
-  const p = useUi(me), touch = useUi((s) => s.touch);
+  const p = useUi(me), touch = useUi((s) => s.touch), pad = useUi((s) => s.pad);
   if (!p?.items.length) return null;
   return (
     <div className="ab-items">{p.items.map((id, i) => (
       <button key={i} type="button" className="ab-item" title={de.items[id][1]} onClick={() => { const w = game.world; if (w) send({ t: "use", slot: i, yaw: w.input.yaw, pitch: w.input.pitch }); }}>
-        <ItemIcon id={id} size={30} />{!touch && <kbd>{i + 1}</kbd>}<span>{de.items[id][0]}</span>
+        <ItemIcon id={id} size={30} />{!touch && <kbd>{pad ? ["◂", "▸"][i] : i + 1}</kbd>}<span>{de.items[id][0]}</span>
       </button>))}
     </div>
   );
 }
 
 function Hint() {
-  const { state, touch, table, overlay } = useUi();
+  const { state, touch, pad, table, overlay } = useUi();
   const seen = useSettings((s) => s.hintsSeen), left = useLeft(1000);
   if (!state || state.phase !== "round" || table || overlay !== "none") return null;
   const gone = TIMING.round - left;
-  const text = !seen.includes("walk") && gone < 9 ? (touch ? de.hints.walkTouch : de.hints.walk)
-    : !seen.includes("table") && gone < 60 ? (touch ? de.hints.tableTouch : de.hints.table)
+  const text = !seen.includes("walk") && gone < 9 ? (pad ? de.hints.walkPad : touch ? de.hints.walkTouch : de.hints.walk)
+    : !seen.includes("table") && gone < 60 ? (pad ? fmt(de.hints.tablePad, { key: pad === "ps" ? "□" : "X" }) : touch ? de.hints.tableTouch : de.hints.table)
     : state.money < 10 ? de.hints.chore
     : !seen.includes("water") && left < 262 && left > 244 ? de.hints.water : "";
   return text ? <p className="ab-hint">{text}</p> : null;

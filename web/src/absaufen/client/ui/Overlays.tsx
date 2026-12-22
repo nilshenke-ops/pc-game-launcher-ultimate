@@ -18,7 +18,7 @@ function Slider({ label, value, min = 0, max = 1, step = 0.05, unit, set }: { la
 const Check = ({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) => <label className="ab-check"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{label}</span></label>;
 
 export function SettingsMenu() {
-  const c = useSettings(), { state, voice, muted, touch, you } = useUi(), [sure, setSure] = useState(false), t = de.settings, p = useUi(me);
+  const c = useSettings(), { state, voice, muted, touch, you, solo } = useUi(), [sure, setSure] = useState(false), t = de.settings, p = useUi(me);
   const inRun = state && state.phase !== "lobby" && state.phase !== "result";
   return (
     <div className="ab-shade"><Plate className="ab-settings" label={t.title}>
@@ -35,11 +35,12 @@ export function SettingsMenu() {
           <Check label={t.shake} on={c.lessShake} set={(v) => c.set({ lessShake: v })} /><Check label={t.colorAid} on={c.colorAid} set={(v) => c.set({ colorAid: v })} /><Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
         </div>
         <div>
-          <h3>{t.voice}</h3>
+          {!solo && <><h3>{t.voice}</h3>
           <p>{voice === "on" ? t.voiceOn : voice === "denied" ? t.voiceDenied : t.voiceOff}</p>
-          <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn>
+          <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn></>}
           {state && state.players.length > 1 && <><h3>{t.crew}</h3><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b><Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn></li>; })}</ul></>}
           {!touch && <><h3>{t.controls}</h3><dl className="ab-keys">{t.keys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
+          <h3>{t.pad}</h3><p>{t.padHint}</p><dl className="ab-keys">{t.padKeys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
     </Plate></div>
@@ -72,7 +73,7 @@ export function NetNotice() {
   if (net === "ok") return null;
   return (
     <div className="ab-shade"><Plate className="ab-net"><h2>{net === "gone" ? de.net.gone : de.net.lost}</h2>
-      {net === "lost" ? <><div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div><p role="status">{fmt(de.net.tries, { n: tries })}</p></> : <div className="ab-row"><Btn kind="main" onClick={() => join(savedSession()?.code ?? code, playerName() || "Gast", false)}>{de.net.rejoin}</Btn><Btn onClick={leave}>{de.net.menu}</Btn></div>}
+      {net === "lost" ? <><div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div><p role="status">{fmt(de.net.tries, { n: tries })}</p></> : <div className="ab-row"><Btn kind="main" onClick={() => void join(savedSession()?.code ?? code, playerName() || "Gast", false)}>{de.net.rejoin}</Btn><Btn onClick={leave}>{de.net.menu}</Btn></div>}
     </Plate></div>
   );
 }

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { WEAPONS } from "../sim/data";
 import type { Kind, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
-import { fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
+import { bake, fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
 import { softSprite } from "./textures";
 
 const POSE: Record<Kind | "nade" | "res", { pos: [number, number, number]; support: number; supportY: number }> = {
@@ -57,8 +57,8 @@ export class ViewModel {
     const key = g ? `${g.id}:${g.skin}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
     const kind: Kind | "nade" | "res" = g ? WEAPONS[g.id].kind : p.slot === 4 ? "nade" : "res";
     if (key !== this.key) {
-      if (this.model) this.holder.remove(this.model); this.key = key; this.model = null;
-      if (g) this.model = weaponModel(g.id, g.skin, p.id * 0.13 + 0.2); else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); this.model.scale.setScalar(1.3); } else if (p.slot === 5) { this.model = resonatorModel(); this.model.scale.setScalar(0.62); }
+      if (this.model) { this.holder.remove(this.model); this.model.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); } this.key = key; this.model = null;
+      if (g) { this.model = bake(weaponModel(g.id, g.skin, p.id * 0.13 + 0.2)); for (const c of this.model.children) if (c.name && c.type === "Group" && c.children.length) bake(c as THREE.Group); } else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); this.model.scale.setScalar(1.3); } else if (p.slot === 5) { this.model = resonatorModel(); this.model.scale.setScalar(0.62); }
       if (this.model) { this.model.traverse((o) => { o.castShadow = false; o.frustumCulled = false; }); this.holder.add(this.model); }
       this.drawS.x = 1; this.drawS.v = 0; this.lastDraw = t;
     }

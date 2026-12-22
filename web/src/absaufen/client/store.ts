@@ -17,16 +17,18 @@ export interface Ui {
   notes: NoteItem[]; overlay: Overlay; table: GameId | null; focus: Focus | null; locked: boolean; explore: boolean;
   net: "ok" | "lost" | "gone"; tries: number; error: string; loaded: number; ready3d: boolean; talking: boolean;
   muted: string[]; voice: "off" | "on" | "denied"; carrying: boolean; choreProgress: number; choreHold: boolean; underwater: boolean; fps: number; touch: boolean; hint: string;
+  /** Which controller is in use ("" = none) and whether the player is alone without a server. */
+  pad: "" | "xbox" | "ps"; solo: boolean;
 }
 const initial: Ui = {
   screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", carrying: false, choreProgress: 0, choreHold: false, underwater: false, fps: 0,
-  touch: false, hint: "",
+  touch: false, hint: "", pad: "", solo: false,
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();
 export const setUi = (p: Partial<Ui>) => useUi.setState(p);
-export const resetUi = () => useUi.setState({ ...initial, touch: ui().touch, loaded: ui().loaded, ready3d: false });
+export const resetUi = () => useUi.setState({ ...initial, touch: ui().touch, pad: ui().pad, loaded: ui().loaded, ready3d: false });
 
 let serial = 0;
 export function pushNote(text: string, kind: NoteItem["kind"]) {
@@ -34,5 +36,10 @@ export function pushNote(text: string, kind: NoteItem["kind"]) {
   const list = ui().notes.filter((n) => at - n.at < 9000).slice(-5);
   if (list.at(-1)?.text === text) return;
   setUi({ notes: [...list, { id: ++serial, text, kind, at }] });
+}
+/** Menus and panels take the controller; otherwise it moves the figure. */
+export function inPanel(u: Ui = ui()): boolean {
+  const p = u.state?.phase;
+  return u.screen !== "game" || u.net !== "ok" || u.overlay !== "none" || !!u.table || (p === "lobby" && !u.explore) || p === "payday" || p === "shop" || p === "finale" || p === "result";
 }
 export const me = (s: Ui) => s.state?.players.find((p) => p.id === s.you);

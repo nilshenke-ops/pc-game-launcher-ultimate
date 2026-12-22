@@ -5,7 +5,7 @@ import { cloudApi } from "../../lib/cloud-account";
 import { CODE_ALPHABET } from "../shared/balance";
 
 const TOKEN = "pgl.absaufen.session";
-export interface Session { code: string; token: string }
+export interface Session { code: string; token: string; solo?: boolean }
 export const savedSession = (): Session | null => { try { return JSON.parse(sessionStorage.getItem(TOKEN) ?? "null") as Session | null; } catch { return null; } };
 const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
 export const forgetSession = () => saveSession(null);
@@ -40,7 +40,7 @@ export class Net {
   rtt = 0;
   bytes = 0;
 
-  constructor(private code: string, private name: string, private create: boolean, private h: NetHandlers) {
+  constructor(private code: string, private name: string, private create: boolean, private h: NetHandlers, private solo?: (q: URLSearchParams) => WebSocket) {
     const s = savedSession();
     if (s?.code === code) this.token = s.token;
     this.open();
@@ -60,7 +60,7 @@ export class Net {
     if (this.token) q.set("token", this.token);
     else if (this.create) q.set("create", "1");
     let ws: WebSocket;
-    try { ws = new WebSocket(`${serverUrl()}?${q}`); } catch { this.h.refused("offline"); return; }
+    try { ws = this.solo ? this.solo(q) : new WebSocket(`${serverUrl()}?${q}`); } catch { this.h.refused("offline"); return; }
     this.ws = ws;
     this.lastSeen = performance.now();
     let opened = false;
@@ -74,7 +74,7 @@ export class Net {
       if (m.t === "hb") { const r = performance.now() - m.at; this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r; return; }
       if (m.t === "welcome") {
         opened = true; this.token = m.token; this.tries = 0; this.lostAt = 0; this.create = false;
-        saveSession({ code: m.code, token: m.token });
+        saveSession({ code: m.code, token: m.token, ...(this.solo ? { solo: true } : {}) });
         this.h.status("open", 0);
       }
       this.h.message(m);

@@ -20,4 +20,9 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 
 ## App
 - **Zugangscode.** Nur Einladungslinks mit gültigem Raumcode öffnen das Spiel ohne den vierstelligen Code der App. Alles andere bleibt geschützt.
-- Das Spiel wird erst beim Öffnen geladen und gehört nicht zum Offline-Paket.
+- Das Spiel wird erst beim Öffnen geladen und gehört nicht zum Offline-Paket der App.
+- **Meine Spiele.** Das Spiel steht dort ganz oben und ist auch ohne verbundenen PC da. `/games?filter=own` öffnet die Kategorie direkt.
+- **Herunterladen ist freiwillig.** „Auf dem Gerät speichern“ legt die Spieldateien (etwa 7 MB) in einen eigenen Browser-Speicher, „Als eigenes Symbol“ nutzt das Installieren des Browsers. Eine EXE gibt es bewusst nicht.
+- **Allein spielen** läuft mit demselben Spielkern direkt im Browser, ohne Server. Darum geht es nach dem Speichern auch ohne Internet. Bei Crews entscheidet weiterhin nur der Server.
+- **Nur Querformat auf Handy und iPad.** Im Hochformat verdeckt ein Schild das Spiel. Android dreht nach einem Tipp selbst, Apple erlaubt das Webseiten nicht. Die Runde läuft hinter dem Schild weiter.
+- **Controller** geht am Computer, Handy und iPad, auch in allen Menüs. Die Tastenhinweise passen sich an (Xbox oder PlayStation). Tastatur und Maus bleiben die Standardsteuerung.

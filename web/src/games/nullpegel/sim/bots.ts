@@ -11,28 +11,10 @@ interface Memory { x: number; z: number; t: number; seen: boolean }
 type AttackPlan = "rushA" | "rushB" | "splitA" | "splitB" | "slowA" | "slowB" | "fakeA" | "fakeB";
 type DefPlan = "212" | "stackA" | "stackB" | "push";
 
-// lanes (waypoints the A* path is forced through) – names match the HUD areas
-const LANES: Record<string, V[]> = {
-  kaiA: [{ x: 6, z: 80 }, { x: 6, z: 50 }, { x: 8, z: 37 }],
-  pierA: [{ x: 40, z: 78 }, { x: 40, z: 50 }, { x: 34, z: 40 }, { x: 20, z: 37 }, { x: 8, z: 36 }],
-  midA: [{ x: 40, z: 78 }, { x: 40, z: 50 }, { x: 40, z: 33 }, { x: 34, z: 22 }, { x: 29, z: 22 }],
-  kanalB: [{ x: 69, z: 86 }, { x: 69, z: 52 }, { x: 69, z: 40 }],
-  unterB: [{ x: 40, z: 78 }, { x: 44, z: 48 }, { x: 57, z: 47 }, { x: 68, z: 44 }, { x: 69, z: 39 }],
-  midB: [{ x: 40, z: 78 }, { x: 40, z: 50 }, { x: 40, z: 33 }, { x: 46, z: 24 }, { x: 51, z: 24 }],
-};
-const SITE_SPOTS: Record<"A" | "B", V[]> = {
-  A: [{ x: 12.5, z: 22.5 }, { x: 16.5, z: 18.5 }, { x: 19.5, z: 26.5 }, { x: 14.5, z: 26.5 }],
-  B: [{ x: 60.5, z: 20.5 }, { x: 64.5, z: 25.5 }, { x: 67.5, z: 21.5 }, { x: 58.5, z: 27.5 }],
-};
-const POSTPLANT: Record<"A" | "B", { x: number; z: number; look: V }[]> = {
-  A: [{ x: 24.5, z: 31.5, look: { x: 16, z: 14 } }, { x: 8.5, z: 37.5, look: { x: 14, z: 22 } }, { x: 21.5, z: 29.5, look: { x: 28, z: 22 } }, { x: 17.5, z: 12.5, look: { x: 15, z: 22 } }],
-  B: [{ x: 69.5, z: 41.5, look: { x: 63, z: 24 } }, { x: 74.5, z: 33.5, look: { x: 60, z: 14 } }, { x: 54.5, z: 30.5, look: { x: 51, z: 24 } }, { x: 66.5, z: 36.5, look: { x: 62, z: 11 } }],
-};
-
 class Brain {
   p: Player; lvl: (typeof BOT_LEVELS)[BotLevel]; role: Role = "support";
   goal: V | null = null; goalKey = ""; lane: V[] = []; laneI = 0; path: V[] = []; pi = 0; repathAt = 0;
-  stuckT = 0; stuckRef: V = { x: 0, z: 0 }; unstickUntil = 0; unstickDir = 1; jumpNext = false;
+  steerT = -9; stuckT = 0; stuckRef: V = { x: 0, z: 0 }; unstickUntil = 0; unstickDir = 1; jumpNext = false;
   target = -1; reactEnd = 0; lastSeen = new Map<number, number>(); mem = new Map<number, Memory>();
   aimVY = 0; aimVP = 0; errY = 0; errP = 0; headShot = false; burst = 0; pauseUntil = 0; strafe = 1; strafeT = 0;
   hold: { x: number; z: number; look: V } | null = null; holdCrouch = false; lookAt: V | null = null; lookUntil = 0; pathLookT = -9; pathLookV: V | null = null;
@@ -77,14 +59,14 @@ export class BotDirector {
   private assign() {
     const g = this.g, atk = [...this.brains.values()].filter((b) => g.side(b.p) === 1), def = [...this.brains.values()].filter((b) => g.side(b.p) === 0);
     const site = this.plans.site, other = site === "A" ? "B" : "A", plan = this.plans.atk;
-    const lanesFor = (s: "A" | "B") => (s === "A" ? ["kaiA", "pierA", "midA"] : ["kanalB", "unterB", "midB"]);
+    const lanesFor = (s: "A" | "B") => g.world.m.lanes[s];
     atk.forEach((b, i) => {
-      let lane: string;
+      let lane: V[];
       if (plan.startsWith("rush")) lane = lanesFor(site)[i % 2];
       else if (plan.startsWith("split")) lane = lanesFor(site)[i % 3];
       else if (plan.startsWith("slow")) lane = lanesFor(site)[i % 3];
       else lane = i < 2 ? lanesFor(other)[i % 2] : lanesFor(site)[i % 2]; // fake: two make noise at the other site
-      b.lane = LANES[lane].map((v) => ({ x: v.x + 0.5, z: v.z + 0.5 })); b.laneI = 0;
+      b.lane = lane.map((v) => ({ x: v.x + 0.5, z: v.z + 0.5 })); b.laneI = 0;
       if (plan.startsWith("slow")) b.waitUntil = g.phaseEnd - 110 + 15 + 25 + g.r() * 10; // lurk at the lane, then go
       const sp = g.world.m.nadeSpots.filter((n) => n.site === site);
       if (sp.length && g.r() < b.lvl.nades) { const n = sp[i % sp.length]; b.nadePlan = { kind: n.kind, from: { x: n.from.x + 0.5, z: n.from.z + 0.5 }, to: { x: n.to.x + 0.5, z: n.to.z + 0.5 } }; }
@@ -94,7 +76,7 @@ export class BotDirector {
     const def212: ("A" | "B" | "mid")[] = this.plans.def === "stackA" ? ["A", "A", "A", "mid", "B"] : this.plans.def === "stackB" ? ["B", "B", "B", "mid", "A"] : ["A", "A", "mid", "B", "B"];
     const count: Record<string, number> = {};
     def.forEach((b, i) => { const s = def212[i % 5]; count[s] = (count[s] ?? 0) + 1; const h = pick(s, count[s] - 1); b.hold = { x: h.x, z: h.z, look: { x: h.look.x + 0.5, z: h.look.z + 0.5 } }; b.holdCrouch = g.r() < 0.3; });
-    if (this.plans.def === "push" && def[2]) def[2].lane = [{ x: 40.5, z: 33.5 }, { x: 40.5, z: 45.5 }];
+    if (this.plans.def === "push" && def[2]) def[2].lane = g.world.m.push;
   }
 
   // ---------- economy ----------
@@ -162,12 +144,18 @@ export class BotDirector {
     else if (side === 1) {
       if (p.resonator && g.phase === "live") {
         const site = this.plans.site, here = g.world.site(p.x, p.z);
-        if (here) { if (this.siteSafe(b)) { inp.use = true; stop = true; inp.crouch = true; } else moveTo = this.laneGoal(b) ?? SITE_SPOTS[site][0]; }
-        else moveTo = this.laneGoal(b) ?? SITE_SPOTS[site][(p.id) % 4];
+        if (here) { if (this.siteSafe(b)) { inp.use = true; stop = true; inp.crouch = true; } else moveTo = this.laneGoal(b) ?? g.world.m.siteSpots[site][0]; }
+        else moveTo = this.laneGoal(b) ?? g.world.m.siteSpots[site][(p.id) % 4];
       } else if (res.state === "dropped" && g.phase === "live") moveTo = { x: res.x, z: res.z };
-      else if (g.phase === "planted" && res.site) { const pp = POSTPLANT[res.site][p.id % 4]; moveTo = { x: pp.x, z: pp.z }; if (Math.hypot(p.x - pp.x, p.z - pp.z) < 1.2) { look = pp.look; stop = true; inp.crouch = p.id % 2 === 0; } }
+      else if (g.phase === "planted" && res.site) { const pp = g.world.m.postplant[res.site][p.id % 4]; moveTo = { x: pp.x, z: pp.z };
+        // someone is audibly working on the resonator: go and stop them instead of waiting at the post
+        const busy = b.lvl.tactics >= 1 && Math.hypot(p.x - res.x, p.z - res.z) < 24 && g.players.some((o) => o.alive && o.defusing > 0 && t - o.defusing > 0.6 + p.id % 3 * 0.4);
+        if (busy) { moveTo = { x: res.x, z: res.z }; look = moveTo; } else if (Math.hypot(p.x - pp.x, p.z - pp.z) < 1.2) { look = pp.look; stop = true; inp.crouch = p.id % 2 === 0; } }
       else if (t < b.waitUntil && b.laneI >= 1) { stop = true; look = b.lane[Math.min(b.laneI, b.lane.length - 1)]; }
-      else moveTo = this.laneGoal(b) ?? SITE_SPOTS[this.plans.site][(p.id + 1) % 4];
+      else {
+        const spot = g.world.m.siteSpots[this.plans.site][(p.id + 1) % 4]; moveTo = this.laneGoal(b) ?? spot;
+        if (moveTo === spot && Math.hypot(p.x - spot.x, p.z - spot.z) < 0.9) { stop = true; look = this.sweep(b, { x: g.world.w / 2, z: 8 }); }
+      }
     } else {
       if (g.phase === "planted" && res.site) {
         const d = Math.hypot(p.x - res.x, p.z - res.z);
@@ -175,7 +163,7 @@ export class BotDirector {
         const mates = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p && Math.hypot(o.x - res.x, o.z - res.z) < 25).length;
         if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; }
         else if (!threat || mates >= 1 || res.fuseEnd - t < 15) moveTo = { x: res.x, z: res.z };
-        else { moveTo = { x: res.x + (res.site === "A" ? 10 : -6), z: res.z + 8 }; }
+        else moveTo = this.free(res.x + (res.site === "A" ? 10 : -6), res.z + 8);
       } else if (b.lane.length && b.laneI < b.lane.length && t - g.roundStart < 40) moveTo = this.laneGoal(b);
       else if (b.hold) {
         // rotate if teammates call the other site
@@ -327,24 +315,27 @@ export class BotDirector {
   }
   private dmRoam(b: Brain): V {
     const g = this.g, p = b.p, hs = g.world.m.holds;
-    if (!b.goal || Math.hypot(p.x - b.goal.x, p.z - b.goal.z) < 2) { const extra = [{ x: 40.5, z: 44.5 }, { x: 6.5, z: 60.5 }, { x: 40.5, z: 70.5 }, { x: 20.5, z: 37.5 }, { x: 56.5, z: 47.5 }, { x: 69.5, z: 60.5 }]; const all = [...hs.map((h) => ({ x: h.x, z: h.z })), ...extra]; b.goal = all[Math.floor(g.r() * all.length)]; }
+    if (!b.goal || Math.hypot(p.x - b.goal.x, p.z - b.goal.z) < 2) { const extra = g.world.m.roam; const all = [...hs.map((h) => ({ x: h.x, z: h.z })), ...extra]; b.goal = all[Math.floor(g.r() * all.length)]; }
     return b.goal;
   }
   private steer(b: Brain, to: V, inp: ReturnType<typeof emptyInput>) {
     const g = this.g, p = b.p, t = g.time;
+    // standing still on purpose (waiting, fighting, buying) must not count as being stuck
+    if (t - b.steerT > 0.1) { b.stuckT = t; b.stuckRef = { x: p.x, z: p.z }; } b.steerT = t;
     const key = `${Math.floor(to.x)},${Math.floor(to.z)}`;
     if (key !== b.goalKey || t > b.repathAt || !b.path.length) {
       b.goalKey = key; b.repathAt = t + 2.5;
       b.path = findPath(g.world, p.x, p.z, to.x, to.z) ?? []; b.pi = 0; this.stats.repaths++;
     }
     // skip reached waypoints and shortcut to the farthest visible one
-    while (b.pi < b.path.length && Math.hypot(b.path[b.pi].x - p.x, b.path[b.pi].z - p.z) < 0.55) b.pi++;
+    // (a corner waypoint only counts as reached once the next one can be walked to in a straight line)
+    while (b.pi < b.path.length) { const q = b.path[b.pi], n = b.path[b.pi + 1], d = Math.hypot(q.x - p.x, q.z - p.z); if (d < 0.12 || (d < 0.55 && (!n || this.walkLine(p.x, p.z, n.x, n.z)))) b.pi++; else break; }
     for (let k = Math.min(b.path.length - 1, b.pi + 4); k > b.pi; k--) { const w = b.path[k]; if (this.walkLine(p.x, p.z, w.x, w.z)) { b.pi = k; break; } }
     const wp = b.path[b.pi] ?? (Math.hypot(to.x - p.x, to.z - p.z) > 0.3 ? to : null);
     if (!wp) return;
     // stuck detection: no progress for 2 s → new path and a sidestep
     if (t - b.stuckT > 2) {
-      if (Math.hypot(p.x - b.stuckRef.x, p.z - b.stuckRef.z) < 0.4 && !p.planting && !p.defusing) { b.repathAt = 0; b.unstickUntil = t + 0.6; b.unstickDir = g.r() < 0.5 ? -1 : 1; b.jumpNext = true; this.stats.stuck++; }
+      if (Math.hypot(p.x - b.stuckRef.x, p.z - b.stuckRef.z) < 0.4 && Math.hypot(to.x - p.x, to.z - p.z) > 1.2 && !p.planting && !p.defusing) { b.repathAt = 0; b.unstickUntil = t + 0.6; b.unstickDir = g.r() < 0.5 ? -1 : 1; b.jumpNext = true; this.stats.stuck++; }
       b.stuckT = t; b.stuckRef = { x: p.x, z: p.z };
     }
     const wy = Math.atan2(-(wp.x - p.x), -(wp.z - p.z)), rel = angDiff(wy, p.input.yaw);
@@ -353,9 +344,15 @@ export class BotDirector {
     // walk quietly when close to the enemy's area as an attacker on a slow plan
     if (this.plans.atk.startsWith("slow") && g.side(p) === 1 && g.world.site(p.x, p.z) === null && t - g.roundStart < 55 && b.lvl.tactics >= 2) inp.walk = true;
   }
+  /** Nearest walkable spot to a wished position. */
+  private free(x: number, z: number): V {
+    const w = this.g.world, cx = Math.floor(x), cz = Math.floor(z);
+    for (let k = 0; k < 6; k++) for (let dz = -k; dz <= k; dz++) for (let dx = -k; dx <= k; dx++) if (Math.max(Math.abs(dx), Math.abs(dz)) === k && w.walkable(cx + dx, cz + dz) && w.m.cells[(cz + dz) * w.w + cx + dx].top < 0.6) return { x: cx + dx + 0.5, z: cz + dz + 0.5 };
+    return { x, z };
+  }
   private walkLine(ax: number, az: number, bx: number, bz: number) {
     const w = this.g.world, L = Math.hypot(bx - ax, bz - az), base = w.top(ax, az);
-    for (let s = 0.3; s < L; s += 0.3) { const x = ax + (bx - ax) * s / L, z = az + (bz - az) * s / L; for (const [ox, oz] of [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]]) { const c = w.cell(x + ox, z + oz); if (Math.abs(c.top - base) > 0.5 || c.mat === "rail" || c.top < -1) return false; } }
+    for (let s = 0.3; s < L; s += 0.3) { const x = ax + (bx - ax) * s / L, z = az + (bz - az) * s / L; for (const [ox, oz] of [[0.36, 0], [-0.36, 0], [0, 0.36], [0, -0.36], [0.26, 0.26], [-0.26, 0.26], [0.26, -0.26], [-0.26, -0.26]]) { const c = w.cell(x + ox, z + oz); if (Math.abs(c.top - base) > 0.5 || c.mat === "rail" || c.top < -1) return false; } }
     return true;
   }
   private pathLook(b: Brain): V | null {

@@ -1,6 +1,6 @@
 // Keyboard, mouse, touch and gamepad become one small intention record that the world reads.
 import { settings } from "../settings";
-import { setUi, ui } from "../store";
+import { inPanel, setUi, ui } from "../store";
 
 export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "talk" | "talkEnd" | "useEnd";
 export class InputManager {
@@ -10,6 +10,7 @@ export class InputManager {
   touchRun = false; touchJump = false; touchCrouch = false;
   private keys = new Set<string>();
   private pad: boolean[] = [];
+  private padWait = false; // the press that closed a panel must not make the figure jump
   private off: (() => void)[] = [];
   private useHeld = false;
   constructor(private canvas: HTMLElement, private act: (a: Action) => void) {
@@ -45,7 +46,7 @@ export class InputManager {
   private playing() { const u = ui(); return u.screen === "game" && u.overlay === "none" && !u.table && u.net === "ok"; }
   lock() {
     (document.activeElement as HTMLElement | null)?.blur?.(); // or Enter and Space would press the last button again
-    if (ui().touch || document.pointerLockElement === this.canvas) return;
+    if (ui().touch || ui().pad || document.pointerLockElement === this.canvas) return;
     try { const r = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined; r?.catch?.(() => undefined); } catch { /* not available */ }
   }
   unlock() { this.keys.clear(); if (document.pointerLockElement === this.canvas) { this.releasing = true; document.exitPointerLock(); } }
@@ -108,7 +109,14 @@ export class InputManager {
     const pads = navigator.getGamepads?.() ?? [];
     for (const p of pads) {
       if (!p || !p.connected || p.mapping !== "standard") continue;
-      const dz = (v: number) => (Math.abs(v) < 0.16 ? 0 : v);
+      const dz = (v: number) => (Math.abs(v) < 0.16 ? 0 : v), start = p.buttons[9]?.pressed && !this.pad[9];
+      if (inPanel()) {
+        this.endUse(); this.padWait = true;
+        this.pad = p.buttons.map((q) => q.pressed);
+        if (start) this.act("menu");
+        break;
+      }
+      if (this.padWait) { if (p.buttons.some((q) => q.pressed)) { this.pad = p.buttons.map((q) => q.pressed); break; } this.padWait = false; }
       x += dz(p.axes[0]); z -= dz(p.axes[1]);
       if (!blocked) this.turn(dz(p.axes[2]) * dt * 900, dz(p.axes[3]) * dt * 700, 0.003 * settings().mouse);
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], up = (i: number) => !b[i] && this.pad[i];
@@ -116,7 +124,7 @@ export class InputManager {
       if (hit(2) || hit(7)) this.startUse(); if (up(2) || up(7)) this.endUse();
       if (hit(6)) this.act("throw"); if (hit(1)) this.act("push");
       if (hit(12)) this.act("emotes"); if (hit(13)) this.act("ping"); if (hit(14)) this.act("item1"); if (hit(15)) this.act("item2");
-      if (hit(4)) this.act("talk"); if (up(4)) this.act("talkEnd"); if (hit(9)) this.act("menu");
+      if (hit(4)) this.act("talk"); if (up(4)) this.act("talkEnd"); if (hit(9)) { if (ui().explore && ui().state?.phase === "lobby") setUi({ explore: false }); else this.act("menu"); }
       this.pad = b;
       break;
     }

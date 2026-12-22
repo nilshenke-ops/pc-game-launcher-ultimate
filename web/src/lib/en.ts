@@ -10651,4 +10651,8 @@ export const en: Record<string, string> = {
   "Die Bots wählen bei jeder Frage diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau.": "The bots choose this colour for every question. Changes apply from the next question; true/false questions only have red and blue.",
   "Online, 1 bis 6 Leute": "Online, 1 to 6 people",
   "Ein Kasinodampfer sinkt, ihr teilt euch eine Kasse. 3D-Koop mit acht verrückten Tischen.": "A casino steamer is sinking and you all share one cash box. 3D co-op with eight crazy tables.",
+  "Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit acht verrückten Tischen.": "A casino steamer is sinking and you all share one cash box. 3D co-op for 1 to 6 people with eight crazy tables.",
+  "ABSAUFEN! spielen": "Play ABSAUFEN!",
+  "Herunterladen (freiwillig)": "Download (optional)",
+  "Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus. Auf Handy und iPad im Querformat, mit den Fingern oder einem Controller.": "Runs right in the browser. Best on a computer with keyboard and mouse. On phone and iPad in landscape, with your fingers or a controller.",
 };

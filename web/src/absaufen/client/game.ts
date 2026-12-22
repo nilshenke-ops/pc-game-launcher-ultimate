@@ -17,9 +17,17 @@ export function phaseLeft(): number {
   return Math.max(0, s.phase === "round" ? s.timeLeft - Math.max(0, now - s.now) : s.phaseUntil - now);
 }
 
-export function join(code: string, name: string, create: boolean) {
+let solo: typeof import("./solo") | null = null;
+let joining = 0;
+/** `alone`: no server, the game core runs in this page. */
+export async function join(code: string, name: string, create: boolean, alone = false) {
+  const turn = ++joining;
   game.net?.stop();
-  setUi({ screen: "connecting", error: "", code, state: null, net: "ok", notes: [] });
+  setUi({ screen: "connecting", error: "", code, solo: alone, state: null, net: "ok", notes: [] });
+  if (alone) {
+    try { solo ??= await import("./solo"); } catch { leave(); setUi({ error: "assets" }); return; }
+    if (turn !== joining) return; // left the page or joined another crew meanwhile
+  }
   let attempts = 0;
   const open = (c: string) => {
     const net: Net = new Net(c, name, create, {
@@ -32,17 +40,21 @@ export function join(code: string, name: string, create: boolean) {
         if (why === "exists" && create && attempts++ < 4) { open(newCode()); return; }
         leave(); setUi({ error: why });
       },
-    });
+    }, alone ? solo!.soloSocket : undefined);
     game.net = net;
     if (game.world) game.world.net = net;
   };
   open(code);
 }
 export function leave() {
+  joining++;
   game.net?.stop(); game.net = null;
+  if (ui().solo) solo?.endSolo();
   forgetSession();
   game.world?.leave();
   const ready = ui().ready3d;
   resetUi(); setUi({ ready3d: ready });
 }
 export const canResume = () => savedSession();
+/** The page is closed, the run may continue later. */
+export function detach() { joining++; game.net?.stop(); game.net = null; }

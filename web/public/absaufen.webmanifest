@@ -1,0 +1,18 @@
+{
+  "id": "./absaufen",
+  "name": "ABSAUFEN!",
+  "short_name": "ABSAUFEN!",
+  "description": "3D-Koop auf einem sinkenden Kasinodampfer",
+  "start_url": "./#/spiele/absaufen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0E3B43",
+  "theme_color": "#0E3B43",
+  "lang": "de",
+  "icons": [
+    { "src": "absaufen/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "absaufen/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "absaufen/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
