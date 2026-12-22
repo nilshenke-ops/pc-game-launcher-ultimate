@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.208.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion.exe",
+    "size": 109652016,
+    "sha256": "c01e9939acca4b979f698f8e85343441d24d59a678901f906d2356366e9ed848",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.208.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion-3.208.0-win-x64.zip",
+      "size": 103912396,
+      "sha256": "a936b235667c9676ac8fb504f0e25c84c9abbbd5e04b30f0192b7d3327f04884"
+    },
+    "notes": "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter. · Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt. · Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist.",
+    "changes": {
+      "neu": [
+        "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter.",
+        "Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt."
+      ],
+      "verbessert": [
+        "Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist."
+      ],
+      "behoben": []
+    },
+    "signature": "gYEONzT/eBB5Ccl83+NN0Ha8EsSueMdxMewkDJaVAhzi+RnZ0owMzWnmo4tijm9ZNF/UHmrfvc6lg46189d+fQ=="
+  },
+  {
     "version": "3.207.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1231,31 +1258,5 @@
       "behoben": []
     },
     "signature": "x8mNfOmwICn3Aatfyu36obNavrwbe9GFGusb8WbD1oacPOAhblagYMcbHLKRf2Z/vKEoR4gHSw7g05C6LR3Vbg=="
-  },
-  {
-    "version": "3.164.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion.exe",
-    "size": 109561495,
-    "sha256": "098f4e2e76411b58e8885d59c0f15168c67415fb97789ec13447fcf5b1117ac3",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.164.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.164.0/PCGameLauncherCompanion-3.164.0-win-x64.zip",
-      "size": 103823487,
-      "sha256": "1be0570b75d397ef232c710688153ebc585d251e713e11a1efb14341c1a1590b"
-    },
-    "notes": "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“). · Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus.",
-    "changes": {
-      "neu": [
-        "Blockrätsel: Bonus von 300 Punkten, wenn das ganze Feld leer geräumt wird („Perfekt!“)."
-      ],
-      "verbessert": [
-        "Blockrätsel: Funken beim Löschen von Linien, neue Blöcke im Fach poppen mit Animation ein. Bei „Bewegung reduzieren“ im System bleiben die Animationen aus."
-      ],
-      "behoben": []
-    },
-    "signature": "no9g3oqdcIU1FY1/KBbpG7UP/PcuBcISrbucvG3n85jWjCr8XN/J8aTbDLggOgSvPBaTf03wPiQTKjsZwkyXeg=="
   }
 ]

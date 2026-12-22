@@ -1,31 +1,27 @@
 {
-  "version": "3.207.0",
+  "version": "3.208.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion.exe",
-  "size": 109649220,
-  "sha256": "168e32f98967d9a9b6732a3dbf472ea0ba44da448f1acd696dfd42a2e493baae",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion.exe",
+  "size": 109652016,
+  "sha256": "c01e9939acca4b979f698f8e85343441d24d59a678901f906d2356366e9ed848",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.207.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion-3.207.0-win-x64.zip",
-    "size": 103910193,
-    "sha256": "5726096d9eb4c373ed55ee6f47c31d00cf68d8678fbf4762724951c407ef3772"
+    "fileName": "PCGameLauncherCompanion-3.208.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.208.0/PCGameLauncherCompanion-3.208.0-win-x64.zip",
+    "size": 103912396,
+    "sha256": "a936b235667c9676ac8fb504f0e25c84c9abbbd5e04b30f0192b7d3327f04884"
   },
-  "notes": "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer. · **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts. · **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
+  "notes": "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter. · Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt. · Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist.",
   "changes": {
     "neu": [
-      "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.",
-      "**Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.",
-      "**Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
-      "**Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.",
-      "**Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers."
+      "Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter.",
+      "Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt."
     ],
     "verbessert": [
-      "Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.",
-      "Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe."
+      "Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist."
     ],
     "behoben": []
   },
-  "signature": "hkcJthfbAUsZiAFdB7fzfI9cSGKZB0sEcyNjo02c0/rBZ6FhS4mkPMhpU3DPmF13VIEkOkX81dp4p0jn39llxA=="
+  "signature": "gYEONzT/eBB5Ccl83+NN0Ha8EsSueMdxMewkDJaVAhzi+RnZ0owMzWnmo4tijm9ZNF/UHmrfvc6lg46189d+fQ=="
 }
