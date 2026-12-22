@@ -1,26 +1,33 @@
 {
-  "version": "3.204.0",
+  "version": "3.205.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion.exe",
-  "size": 109640452,
-  "sha256": "9d47249033b85a72da9a714802a10573be3cc4d3beb07bc1b4357739c82750c7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.205.0/PCGameLauncherCompanion.exe",
+  "size": 109646587,
+  "sha256": "262443bb5bbf093993b29eed6cb0704862794fa33fd79b96b840d56b953a3d78",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.204.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion-3.204.0-win-x64.zip",
-    "size": 103901715,
-    "sha256": "0dd6dc6bb0c8288cff7fb969556a858a51a0ab2ecdbf169f96bc784bb9416ae2"
+    "fileName": "PCGameLauncherCompanion-3.205.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.205.0/PCGameLauncherCompanion-3.205.0-win-x64.zip",
+    "size": 103907395,
+    "sha256": "63af44c2611b0cf7ca2a0e09cc7e11be936133912246ab3c231b0b775eb4131c"
   },
-  "notes": "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand. · **Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen. · **Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt.",
+  "notes": "Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät. · Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg. · Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.",
   "changes": {
     "neu": [
-      "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand.",
-      "**Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen.",
-      "**Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt."
+      "Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät.",
+      "Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg.",
+      "Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.",
+      "Anruf: Ton aus (den Freund stummschalten), Chat-Knopf, Anzeige wer gerade spricht, „Name ist stumm“ und Hinweis bei schwacher Verbindung."
     ],
-    "verbessert": [],
-    "behoben": []
+    "verbessert": [
+      "Stummschalten geht schon ab dem ersten Klingeln, und dein Freund sieht es. Im Test gemessen: Beim anderen kommt dann kein Ton mehr an.",
+      "Wechselt das Netz mitten im Gespräch, repariert sich die Verbindung selbst, statt sofort aufzulegen. Fällt die Cloud aus, läuft das Gespräch weiter, Stumm und Auflegen eingeschlossen.",
+      "Rufen sich zwei Freunde gleichzeitig an, entsteht ein Gespräch statt zweimal „besetzt“. Der Bildschirm bleibt im Gespräch an."
+    ],
+    "behoben": [
+      "Wer auflegte, während der Browser noch nach dem Mikrofon fragte, ließ das Mikrofon eingeschaltet. Es geht jetzt sicher aus."
+    ]
   },
-  "signature": "niqc7B39rhXjqoin7CQV+F/1cAgtHFOCnRPqZ7RtUxPJMMfEyW6aTXxv56EJPHN+KOaIcj804cFihQb58UIvnQ=="
+  "signature": "5HZbqPz+BWzcuKXaLxNj9alpZFxzrmHa8+hAKrKhSnLt85zfPOyBWLERg0AGRQIURRnl+ClO6QIZe6Mu4NeD5A=="
 }
