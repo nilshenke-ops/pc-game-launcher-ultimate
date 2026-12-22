@@ -42,6 +42,7 @@ const Geography = lazy(() => import("./Geography"));
 const Blockfall = lazy(() => import("./Blockfall"));
 const Wortle = lazy(() => import("./Wortle"));
 const Chess4 = lazy(() => import("./Chess4"));
+const Nullpegel = lazy(() => import("../../games/nullpegel/Nullpegel"));
 const Wirbel = lazy(() => import("./Wirbel"));
 const Romme = lazy(() => import("./Romme"));
 const Ladders = lazy(() => import("./Ladders"));
@@ -62,13 +63,14 @@ const SlidePuzzle = lazy(() => import("./Quick").then((m) => ({ default: m.Slide
 const Typing = lazy(() => import("./Quick").then((m) => ({ default: m.Typing })));
 const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction })));
 
-const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
+const VIEWS: Record<GameId, React.ComponentType> = { nullpegel: Nullpegel, ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
   chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
   welt: WorldGuess, geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, soccer: Soccer, tugofwar: TugOfWar, gravityrun: GravityRun, golf: Minigolf, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 const SECTIONS: { title: string; ids: GameId[] }[] = [
+  { title: "Action & 3D", ids: ["nullpegel"] },
   { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
   { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
   { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "welt", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
@@ -76,7 +78,7 @@ const SECTIONS: { title: string; ids: GameId[] }[] = [
 ];
 /** First sentence of the description – the card is for browsing, the game page has the full text. */
 const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };
-const POPULAR = new Set<GameId>(["chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
+const POPULAR = new Set<GameId>(["nullpegel", "chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
 
 import { Cover } from "./covers";
 function Tile({ id, fav, onFav, plays }: { id: GameId; fav?: boolean; onFav?: (id: GameId) => void; plays?: number }) {

@@ -17,13 +17,15 @@
     "@mintplex-labs/piper-tts-web": "^1.0.5",
     "@noble/ciphers": "2.4.0",
     "@noble/hashes": "2.4.0",
+    "@types/three": "^0.188.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.59.0",
     "onnxruntime-web": "1.18.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",

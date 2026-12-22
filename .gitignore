@@ -26,3 +26,4 @@ android/local.properties
 wrangler.deploy.json
 .wrangler/
 companion/src/Companion.Windows/tools/PresentMon.exe
+.startzeit
