@@ -10,7 +10,8 @@ import {
 } from "./kahoot-bots";
 
 const MESSAGE = "KWWegtcjd7X3zvwL98druR5Vj58Om8OBSpDYO2px2MEMF6KW7JqhxeuSXyqqxWeYGiiRsSRTWgn67DcJBTGV08XJEBQjGWYeWJyR";
-const CHALLENGE = `decode.call(this, '${MESSAGE}'); function decode(message) { var offset = (20 + ((61 + 3) + 22 + 86)); return message; }`;
+// Current challenge shape: offset is the expression after the first "=" up to ";" (no "var offset" needed).
+const CHALLENGE = `var _c\u2003=\u2003(20 + ((61 + 3) + 22 + 86)); function decode(message) { return message; } decode.call(this, '${MESSAGE}');`;
 const PLAIN_TOKEN = "85aa1bd52520b9f3c3d7fdc41f55113cc1c8fcfe830a3a01e382b8252dd9";
 const HEADER = (() => {
   const key = solveChallenge(CHALLENGE);
@@ -64,7 +65,10 @@ async function startFakeKahoot(): Promise<FakeServer> {
           const data = p.data as { type?: string; name?: string; id?: number; content?: string } | undefined;
           if (data?.type === "login") {
             const name = String(data.name ?? "");
-            if (logins.includes(name)) {
+            if (data.content !== "{}") {
+              // Like Kahoot: the login content of a guest is an empty JSON object.
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", error: "USER_INPUT", description: "Invalid login content" } }]));
+            } else if (logins.includes(name)) {
               ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", error: "USER_INPUT", description: "Duplicate name" } }]));
             } else {
               logins.push(name);
@@ -72,9 +76,10 @@ async function startFakeKahoot(): Promise<FakeServer> {
               ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid: `player-${logins.length}` } }]));
               // Like Kahoot: the quiz starts right after the login and the first question begins.
               const player = (id: number, content: unknown) => ws.send(JSON.stringify([{ channel: "/service/player", data: { id, type: "message", gameid: "123456", content: JSON.stringify(content) } }]));
+              // Field names of the current kahoot.it controller (type, layout, gameBlockIndex, numberOfChoices).
               player(9, { quizQuestionAnswers: [4] });
-              player(1, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4] });
-              player(2, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4], timeAvailable: 20000 });
+              player(1, { gameBlockIndex: 0, type: "quiz", layout: "CLASSIC", numberOfChoices: 4, quizQuestionAnswers: [4] });
+              player(2, { gameBlockIndex: 0, type: "quiz", layout: "CLASSIC", numberOfChoices: 4, quizQuestionAnswers: [4], timeAvailable: 20000 });
             }
           } else if (data?.id === 45) {
             answers.push({ name: playerName, content: JSON.parse(String(data.content ?? "{}")) });
@@ -105,8 +110,6 @@ function deps(port: number): BotDeps {
     now: () => Date.now(),
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
-    userAgent: "TestBrowser/1.0",
-    screen: { width: 1920, height: 1080 },
     loginDelayMs: 60,
     joinTimeoutMs: 5000,
   };
@@ -155,7 +158,7 @@ describe("Kahoot-Bots über echte WebSockets", () => {
     const bot = new KahootBot("Bot 1", d, (x) => { s = x; });
     void bot.start("123456");
     await waitFor(() => srv.answers.length === 1);
-    expect(srv.answers[0]).toMatchObject({ name: "Bot 1", content: { choice: 3, questionIndex: 0, type: "quiz" } });
+    expect(srv.answers[0]).toEqual({ name: "Bot 1", content: { type: "quiz", choice: 3, questionIndex: 0 } });
     expect(s).toMatchObject({ state: "joined", choice: 3 });
     bot.stop();
     await waitFor(() => srv.wss.clients.size === 0);

@@ -47,15 +47,16 @@ export interface KahootQuestion { index: number; layout: string; choices: number
 /**
  * Reads the content of a QuestionReady/QuestionStart packet. Only single-choice quiz blocks are answered – the ones
  * with colored answer buttons, including true/false. Other blocks (text, puzzle, multiple select …) return null.
- * Both field spellings Kahoot has used are supported (gameBlockType/type, gameBlockLayout/layout, questionIndex/gameBlockIndex).
+ * The current kahoot.it controller reads type, layout, gameBlockIndex and numberOfChoices; older spellings
+ * (gameBlockType, gameBlockLayout, questionIndex) are still supported.
  */
 export function parseKahootQuestion(raw: unknown, quizChoiceCounts?: number[] | null): KahootQuestion | null {
   if (!raw || typeof raw !== "object") return null;
   const c = raw as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
-  if ((text(c.gameBlockType) || text(c.type)) !== "quiz") return null;
-  const layout = (text(c.gameBlockLayout) || text(c.layout)).toUpperCase();
-  const rawIndex = [c.questionIndex, c.gameBlockIndex, c.index].find((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0);
+  if ((text(c.type) || text(c.gameBlockType)) !== "quiz") return null;
+  const layout = (text(c.layout) || text(c.gameBlockLayout)).toUpperCase();
+  const rawIndex = [c.gameBlockIndex, c.questionIndex, c.index].find((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0);
   const index = rawIndex === undefined ? 0 : Math.floor(rawIndex);
   const listed = (v: unknown) => (Array.isArray(v) && typeof v[index] === "number" ? Math.floor(v[index] as number) : 0);
   let choices = layout === "TRUE_FALSE" ? 2 : typeof c.numberOfChoices === "number" && Number.isFinite(c.numberOfChoices) ? Math.floor(c.numberOfChoices) : 0;
@@ -112,16 +113,30 @@ export function evalArithmetic(expr: string): number {
 }
 
 /**
- * Solves the challenge snippet from /reserve/session: the string passed to decode.call(this, '…') is turned into
- * the key with ((charCode * position + offset) % 77) + 48. Kahoot hides unicode spaces in the snippet.
+ * Solves the challenge snippet from /reserve/session the same way the current kahoot.it controller does: the message
+ * is the first single-quoted word string, the offset is the expression between the first "=" and the next ";".
+ * The key is ((charCode * position + offset) % 77) + 48. Kahoot hides unicode spaces in the snippet.
+ * Older snippets ("var offset = …; decode.call(this, '…')") are still supported as a fallback.
  */
 export function solveChallenge(challenge: string): string {
   const ascii = challenge.replace(/[^\x20-\x7E]/g, " ");
-  const message = /decode\.call\(\s*this\s*,\s*['"]([^'"]+)['"]\s*\)/.exec(ascii)?.[1];
+  const message =
+    /'(\d*[a-z]*[A-Z]*\w+)'/.exec(ascii)?.[1] ??
+    /decode\.call\(\s*this\s*,\s*['"]([^'"]+)['"]\s*\)/.exec(ascii)?.[1];
   if (!message) throw new Error("challenge message not found");
-  const offsetExpr = /(?:var\s+)?offset\s*=\s*([^;]+);/.exec(ascii)?.[1];
-  if (!offsetExpr) throw new Error("challenge offset not found");
-  const offset = evalArithmetic(offsetExpr);
+  let offset: number | null = null;
+  const eq = ascii.indexOf("=");
+  if (eq >= 0) {
+    const rest = ascii.slice(eq + 1);
+    const semi = rest.indexOf(";");
+    const expr = (semi >= 0 ? rest.slice(0, semi) : rest).trim();
+    try { offset = evalArithmetic(expr); } catch { /* try the legacy form below */ }
+  }
+  if (offset === null) {
+    const legacy = /(?:var\s+)?offset\s*=\s*([^;]+);/.exec(ascii)?.[1];
+    if (!legacy) throw new Error("challenge offset not found");
+    offset = evalArithmetic(legacy);
+  }
   let out = "";
   for (let i = 0; i < message.length; i++) out += String.fromCharCode(((message.charCodeAt(i) * i + offset) % 77) + 48);
   return out;
@@ -198,8 +213,6 @@ export interface BotDeps {
   now: () => number;
   setTimeout: (fn: () => void, ms: number) => unknown;
   clearTimeout: (id: unknown) => void;
-  userAgent: string;
-  screen: { width: number; height: number };
   loginDelayMs: number;
   joinTimeoutMs: number;
   /** Supplies the current answer setting (auto/random or a fixed color); read at every question. Default: auto. */
@@ -222,8 +235,6 @@ export function browserBotDeps(): BotDeps {
     now: () => Date.now(),
     setTimeout: (fn, ms) => window.setTimeout(fn, ms),
     clearTimeout: (id) => window.clearTimeout(id as number),
-    userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "Mozilla/5.0",
-    screen: typeof screen !== "undefined" ? { width: screen.width || 1920, height: screen.height || 1080 } : { width: 1920, height: 1080 },
     loginDelayMs: 800,
     joinTimeoutMs: 20_000,
     answerDelayMs: 250,
@@ -356,7 +367,7 @@ export class KahootBot {
       channel: "/meta/handshake",
       version: "1.0",
       minimumVersion: "1.0",
-      supportedConnectionTypes: ["websocket", "long-polling"],
+      supportedConnectionTypes: ["websocket", "long-polling", "callback-polling"],
       advice: { timeout: 60000, interval: 0 },
       ext: { ack: true, timesync: { l: 0, o: 0, tc: this.deps.now() } },
     }]);
@@ -382,13 +393,15 @@ export class KahootBot {
         host: "kahoot.it",
         name: this.name,
         type: "login",
-        content: JSON.stringify({ device: { userAgent: this.deps.userAgent, screen: this.deps.screen } }),
+        // Current controller: an empty JSON object (only optional fields would go in here).
+        content: "{}",
       },
       ext: {},
     }]);
   }
 
-  private sendNamerator() {
+  /** After login the controller asks for recovery data (id 16); a fresh guest sends just its namerator flag. */
+  private sendInit() {
     this.send([{
       channel: "/service/controller",
       data: { id: 16, type: "message", gameid: this.pin, host: "kahoot.it", content: JSON.stringify({ usingNamerator: this.namerator }) },
@@ -455,7 +468,7 @@ export class KahootBot {
         this.phase = "joined";
         if (this.timeoutTimer !== null) { this.deps.clearTimeout(this.timeoutTimer); this.timeoutTimer = null; }
         this.emit("joined");
-        this.sendNamerator();
+        this.sendInit();
       }
       return;
     }
@@ -539,7 +552,8 @@ export class KahootBot {
         host: "kahoot.it",
         id: 45,
         type: "message",
-        content: JSON.stringify({ choice, questionIndex: q.index, meta: { lag: this.timesync.l || 30 }, type: "quiz" }),
+        // Same answer packet as the current kahoot.it controller: type, choice and the question's gameBlockIndex.
+        content: JSON.stringify({ type: "quiz", choice, questionIndex: q.index }),
       },
       ext: {},
     }]);
