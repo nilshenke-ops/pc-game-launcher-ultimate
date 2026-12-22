@@ -1,0 +1,41 @@
+// Game server for browser tests. Unlike the real server it has a small remote control, so a test can jump
+// to a table or to the last seconds of a round. It is never part of a build that goes online.
+import { createServer } from "node:http";
+import { startServer } from "../server/node";
+import type { GameRoomCore } from "../server/room";
+import { newBody } from "../shared/movement";
+import type { ServerMessage } from "../shared/protocol";
+
+interface Inside {
+  players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string } }>; now: number; phaseUntil: number; dirty: boolean;
+  ledger: { money: number }; book(pid: string, reason: string, amount: number): void; startEvent(id: string): void; endRound(): void; startFinale(): void; broadcast(m: ServerMessage): void;
+}
+const port = Number(process.env.PORT ?? 2567);
+const server = startServer(port);
+createServer((req, res) => {
+  const u = new URL(req.url ?? "/", "http://x"), q = u.searchParams, host = server.rooms.get(q.get("room") ?? "");
+  const room = host?.room as GameRoomCore | undefined, r = room as unknown as Inside | undefined;
+  const out: Record<string, unknown> = { ok: !!r };
+  if (room && r) {
+    const who = [...r.players.values()].filter((p) => !q.get("name") || p.pub.name === q.get("name"));
+    switch (u.pathname) {
+      case "/tp": { const table = room.level.tables.find((t) => t.game === q.get("table")); who.forEach((p, i) => {
+        const x = table ? table.x + (i % 3 - (who.length > 1 ? 1 : 0)) * 0.9 : Number(q.get("x")), y = table ? table.y : Number(q.get("y")), z = table ? table.z + 2.1 + Math.floor(i / 3) * 0.8 : Number(q.get("z"));
+        Object.assign(p.body, newBody(x, y, z)); r.broadcast({ t: "fx", fx: "teleport", x, y, z, pid: p.id }); }); break; }
+      case "/time": room.state.timeLeft = Number(q.get("left")); break;
+      case "/phase": r.phaseUntil = r.now + Number(q.get("left")); break;
+      case "/money": r.book("", "test", Number(q.get("to")) - r.ledger.money); break;
+      case "/event": r.startEvent(q.get("id")!); break;
+      case "/round": room.state.round = Number(q.get("n")); break;
+      case "/marks": room.state.marks = Number(q.get("n")); break;
+      case "/end": r.endRound(); break;
+      case "/finale": r.startFinale(); break;
+    }
+    r.dirty = true;
+    out.state = room.state; out.now = r.now;
+    out.players = [...r.players.values()].map((p) => ({ name: p.pub.name, x: p.body.x, y: p.body.y, z: p.body.z }));
+  }
+  res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
+  res.end(JSON.stringify(out));
+}).listen(port + 1);
+console.log(`test server on :${port}, remote control on :${port + 1}`);

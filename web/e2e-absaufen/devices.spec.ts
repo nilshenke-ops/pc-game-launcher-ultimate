@@ -1,0 +1,106 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { errors, me, phase, state } from "./helpers";
+
+test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Win = { __absaufen: { ui(): any; world: any; setUi(o: object): void }; __pad: { press(i: number): Promise<void>; axis(i: number, v: number): void } };
+const HASH = /ACCESS_HASH\s*=\s*"([^"]+)"/.exec(readFileSync(new URL("../src/lib/access.ts", import.meta.url), "utf8"))?.[1] ?? "";
+
+async function open(browser: Browser, path: string, o: BrowserContextOptions = {}, pad = ""): Promise<Page> {
+  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 }, ...o });
+  await c.addInitScript(({ h, id }) => {
+    localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h);
+    if (!id) return;
+    // a controller that the test presses
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes = [0, 0, 0, 0];
+    navigator.getGamepads = () => [{ id, index: 0, connected: true, mapping: "standard", buttons, axes, timestamp: 0 } as unknown as Gamepad];
+    const frames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+    (window as unknown as Win).__pad = { press: async (i) => { buttons[i].pressed = true; await frames(); buttons[i].pressed = false; await frames(); }, axis: (i, v) => { axes[i] = v; } };
+  }, { h: HASH, id: pad });
+  const p = await c.newPage();
+  p.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 600)));
+  await p.goto(`/#${path}`);
+  return p;
+}
+const ready = (p: Page) => p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
+const press = (p: Page, i: number) => p.evaluate((n) => (window as unknown as Win).__pad.press(n), i);
+const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "");
+const A = 0, B = 1, X = 2, UP = 12, DOWN = 13;
+/** Moves with the cross until the wanted button has the focus. */
+async function to(p: Page, id: string) { for (const d of [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, UP, UP, UP, UP, UP, UP, UP, UP]) { if (await focused(p) === id) return; await press(p, d); } expect(await focused(p)).toBe(id); }
+
+test("„Meine Spiele“ zeigt das Spiel ohne PC, ein Klick startet es, allein spielen überlebt ein Neuladen", async ({ browser }) => {
+  const p = await open(browser, "/games?filter=own", { viewport: { width: 1100, height: 700 } });
+  await expect(p.getByTestId("own-absaufen")).toBeVisible();
+  await p.getByTestId("own-absaufen").getByRole("link", { name: "Jetzt spielen" }).click();
+  await ready(p);
+  const lines: string[] = [];
+  p.on("websocket", (w) => { if (w.url().includes("absaufen")) lines.push(w.url()); });
+  await p.getByTestId("name").fill("Mia");
+  await p.getByTestId("alone").click();
+  await p.getByTestId("start").click();
+  await phase(p, "round", 40_000);
+  await expect(p.getByTestId("till")).toHaveAttribute("data-money", /^[1-9]\d*$/);
+  const id = await me(p), money = (await state(p)).money;
+  await p.waitForTimeout(6000); // the run is kept every five seconds
+  await p.reload();
+  await phase(p, "round", 40_000);
+  expect(await me(p)).toBe(id);
+  expect((await state(p)).money).toBe(money);
+  expect(lines).toEqual([]); // no server involved
+  await p.context().close();
+});
+
+test("Handy: Hochformat zeigt das Dreh-Schild, quer verschwindet es; am Computer gibt es keins", async ({ browser }) => {
+  const p = await open(browser, "/spiele/absaufen", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ready(p);
+  await expect(p.getByTestId("turn")).toBeVisible();
+  await expect(p.getByText("Dreh dein Gerät")).toBeVisible();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await expect(p.getByTestId("turn")).toBeHidden();
+  await p.getByTestId("name").fill("Tom");
+  await p.getByTestId("alone").tap();
+  await p.getByTestId("start").tap();
+  await phase(p, "round", 40_000);
+  await expect(p.locator(".ab-touch")).toBeVisible();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await expect(p.getByTestId("turn")).toBeVisible();
+  await p.context().close();
+  const pc = await open(browser, "/spiele/absaufen", { viewport: { width: 600, height: 800 } });
+  await ready(pc);
+  await expect(pc.getByTestId("turn")).toBeHidden();
+  await pc.context().close();
+});
+
+test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem Handy", async ({ browser }) => {
+  const p = await open(browser, "/spiele/absaufen", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c)");
+  await ready(p);
+  await press(p, DOWN);
+  await to(p, "alone"); await press(p, A);
+  await p.waitForFunction(() => (window as unknown as Win).__absaufen.ui().state?.phase === "lobby");
+  expect(await p.evaluate(() => (window as unknown as Win).__absaufen.ui().pad)).toBe("ps");
+  await to(p, "start"); await press(p, A);
+  await phase(p, "round", 40_000);
+  await expect(p.locator(".ab-touch")).toHaveCount(0); // the touch buttons make room
+  // the left stick walks
+  const at = () => p.evaluate(() => { const q = (window as unknown as Win).__absaufen.world.position(); return [q.x, q.z] as [number, number]; });
+  const from = await at();
+  await p.evaluate(() => (window as unknown as Win).__pad.axis(1, 1));
+  await expect.poll(async () => { const q = await at(); return Math.hypot(q[0] - from[0], q[1] - from[1]); }).toBeGreaterThan(1);
+  await p.evaluate(() => (window as unknown as Win).__pad.axis(1, 0));
+  // Options opens the settings, B closes them, the figure does not get pushed by that
+  await press(p, 9);
+  await expect(p.getByRole("heading", { name: "Controller" })).toBeVisible();
+  await press(p, B);
+  await expect(p.getByRole("heading", { name: "Controller" })).toBeHidden();
+  // a table: the panel opens, the stake is placed with A
+  await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: "slots" }); });
+  await expect(p.getByTestId("place")).toBeVisible();
+  await to(p, "place");
+  await press(p, B);
+  await expect(p.getByTestId("place")).toBeHidden();
+  await press(p, X);
+  await p.context().close();
+});

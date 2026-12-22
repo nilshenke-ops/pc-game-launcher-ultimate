@@ -42,6 +42,7 @@ const Geography = lazy(() => import("./Geography"));
 const Blockfall = lazy(() => import("./Blockfall"));
 const Wortle = lazy(() => import("./Wortle"));
 const Chess4 = lazy(() => import("./Chess4"));
+const Nullpegel = lazy(() => import("../../games/nullpegel/Nullpegel"));
 const Wirbel = lazy(() => import("./Wirbel"));
 const Romme = lazy(() => import("./Romme"));
 const Ladders = lazy(() => import("./Ladders"));
@@ -62,13 +63,14 @@ const SlidePuzzle = lazy(() => import("./Quick").then((m) => ({ default: m.Slide
 const Typing = lazy(() => import("./Quick").then((m) => ({ default: m.Typing })));
 const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction })));
 
-const VIEWS: Record<GameId, React.ComponentType> = { ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
+const VIEWS: Record<GameId, React.ComponentType> = { nullpegel: Nullpegel, ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
   chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
   welt: WorldGuess, geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, soccer: Soccer, tugofwar: TugOfWar, gravityrun: GravityRun, golf: Minigolf, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 const SECTIONS: { title: string; ids: GameId[] }[] = [
+  { title: "Action & 3D", ids: ["nullpegel"] },
   { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
   { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
   { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "welt", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
@@ -76,7 +78,7 @@ const SECTIONS: { title: string; ids: GameId[] }[] = [
 ];
 /** First sentence of the description – the card is for browsing, the game page has the full text. */
 const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };
-const POPULAR = new Set<GameId>(["chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
+const POPULAR = new Set<GameId>(["nullpegel", "chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
 
 import { Cover } from "./covers";
 function Tile({ id, fav, onFav, plays }: { id: GameId; fav?: boolean; onFav?: (id: GameId) => void; plays?: number }) {
@@ -120,6 +122,23 @@ export function GameTiles({ filter = "all", query = "" }: { filter?: GameKind | 
         </section>
       ))}
     </div>
+  );
+}
+
+/** The big 3D co-op game has its own page outside the app frame, so it gets its own banner instead of a tile. */
+function AbsaufenTile() {
+  return (
+    <Link to="/spiele/absaufen" className="mg-daily" style={{ "--c": "#F2694B" } as CSSProperties}>
+      <span className="mg-daily-art" aria-hidden="true">
+        <svg viewBox="0 0 200 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <rect width="200" height="100" fill="#0E3B43" /><circle cx="152" cy="26" r="13" fill="#F6E7C8" />
+          <g transform="rotate(9 100 60)" stroke="#10202B" strokeWidth="3" strokeLinejoin="round"><path d="M72 44V20h13v24M104 44V20h13v24" fill="#F2694B" /><path d="M52 58V42h84v16" fill="#F6E7C8" /><path d="M32 58h130l-13 34H48z" fill="#D9A441" /><path d="M64 50h6M80 50h6M96 50h6M112 50h6" strokeLinecap="round" /></g>
+          <path d="M0 74q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V100H0z" fill="#2F7F79" /><path d="M0 84q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V100H0z" fill="#1F5F60" />
+        </svg>
+      </span>
+      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Online, 1 bis 6 Leute")}</small><b>ABSAUFEN!</b><span>{t("Ein Kasinodampfer sinkt, ihr teilt euch eine Kasse. 3D-Koop mit acht verrückten Tischen.")}</span></span>
+      <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
+    </Link>
   );
 }
 
@@ -243,6 +262,7 @@ function Overview() {
         <label className="mg-search"><Search size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Spiel suchen …")} aria-label={t("Spiel suchen …")} /></label>
         <button type="button" className="mg-hub-btn" onClick={() => { const id = randomGame([...GAME_ORDER], plays.recent[0]) as GameId | undefined; if (id) nav(GAMES[id].path); }}><Shuffle size={16} />{t("Zufälliges Spiel")}</button>
       </div>
+      {(filter === "all" || filter === "online" || filter === "solo") && matchGame(q, ["ABSAUFEN!", "absaufen koop coop 3d kasino casino dampfer taucher schiff"]) && <AbsaufenTile />}
       {daily && !q && (
         <Link to={GAMES[daily].path} className="mg-daily" style={{ "--c": GAMES[daily].color } as CSSProperties}>
           <span className="mg-daily-art" aria-hidden="true"><Cover id={daily} /></span>

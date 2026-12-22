@@ -21,12 +21,15 @@ import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
 import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
+import { AbsaufenRoom, handleAbsaufen } from "./absaufen.js";
 import { corsHeaders, fail, json } from "./http.js";
 
 // The cloud link (PC ↔ devices of one account) lives in a Durable Object – see link.js.
 export { PcLink };
 // Online rooms of the mini games – see play.js.
 export { GameRoom };
+// Rooms of the 3D co-op game "ABSAUFEN!" – built from web/src/absaufen (npm run build:absaufen-server).
+export { AbsaufenRoom };
 
 const API_PREFIX = "/api/account/";
 const SYNC_PREFIX = "/api/sync/";
@@ -51,6 +54,7 @@ export default {
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
     if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
+    if (url.pathname.startsWith("/api/absaufen/")) return handleAbsaufen(request, env, url);
     if (url.pathname === "/api/kahoot/ws") return handleKahootSocket(request, env, url);
     if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);

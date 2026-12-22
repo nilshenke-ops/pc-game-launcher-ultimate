@@ -1,0 +1,66 @@
+// Controller in menus and panels: the cross or the left stick moves the focus, A (Cross) presses, B (Circle) goes back.
+// Walking with the controller lives in engine/input.ts.
+import { useEffect, type RefObject } from "react";
+import { inPanel, setUi, ui } from "../store";
+import { game } from "../game";
+
+const PS = /054c|playstation|dualsense|dualshock|wireless controller/i;
+export function firstPad(): Gamepad | null {
+  for (const p of navigator.getGamepads?.() ?? []) if (p?.connected && p.mapping === "standard") return p;
+  return null;
+}
+/** Everything that can be pressed in the topmost layer. */
+function targets(root: HTMLElement): HTMLElement[] {
+  const layer = [...root.querySelectorAll<HTMLElement>(".ab-shade")].at(-1) ?? (ui().table ? root.querySelector<HTMLElement>(".ab-table") : null) ?? root;
+  return [...layer.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), summary, a[href]")].filter((e) => e.getClientRects().length > 0 && !e.closest(".ab-touch, .ab-touch-top"));
+}
+const main = (list: HTMLElement[]) => list.find((e) => e.classList.contains("ab-main")) ?? list[0];
+function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number): HTMLElement | null {
+  const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best: HTMLElement | null = null, score = Infinity;
+  for (const e of list) {
+    if (e === from) continue;
+    const r = e.getBoundingClientRect();
+    // distance between the edges in the wanted direction, plus a penalty for being off to the side
+    const x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, ahead = x * dx + y * dy;
+    if (ahead < 4) continue;
+    const side = dx ? Math.max(0, r.top - a.bottom, a.top - r.bottom) + Math.abs(y) * 0.3 : Math.max(0, r.left - a.right, a.left - r.right) + Math.abs(x) * 0.3;
+    const s = ahead + side * 2.5;
+    if (s < score) { score = s; best = e; }
+  }
+  return best;
+}
+function move(root: HTMLElement, dx: number, dy: number) {
+  const list = targets(root), now = document.activeElement as HTMLElement | null;
+  if (!list.length) return;
+  if (!now || !list.includes(now)) { main(list).focus(); return; }
+  if (dx && now instanceof HTMLInputElement && now.type === "range") { if (dx > 0) now.stepUp(); else now.stepDown(); now.dispatchEvent(new Event("input", { bubbles: true })); return; }
+  nearest(now, list, dx, dy)?.focus();
+}
+
+export function usePad(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let id = 0, was: boolean[] = [], dir = "", next = 0, seen = false;
+    const frame = (t: number) => {
+      id = requestAnimationFrame(frame);
+      const p = firstPad(), el = root.current;
+      if (!p || !el) { if (seen) { seen = false; was = []; if (ui().pad) setUi({ pad: "", touch: matchMedia("(pointer: coarse)").matches }); } return; }
+      seen = true;
+      const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !was[i];
+      if (!ui().pad && (b.some((x, i) => x && !was[i]) || p.axes.some((x) => Math.abs(x) > 0.6))) { setUi({ pad: PS.test(p.id) ? "ps" : "xbox", touch: false }); game.world?.input.unlock(); }
+      if (ui().pad && inPanel()) {
+        const list = targets(el);
+        // a new panel opened or the pressed button vanished: continue at its main button
+        if (list.length && !list.includes(document.activeElement as HTMLElement)) main(list).focus({ preventScroll: true });
+        const d = b[12] || p.axes[1] < -0.6 ? "0,-1" : b[13] || p.axes[1] > 0.6 ? "0,1" : b[14] || p.axes[0] < -0.6 ? "-1,0" : b[15] || p.axes[0] > 0.6 ? "1,0" : "";
+        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); move(el, x, y); next = t + (d === dir ? 110 : 380); }
+        dir = d;
+        if (hit(0)) (document.activeElement as HTMLElement | null)?.click?.();
+        if (hit(1)) { if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
+      } else dir = "";
+      was = b;
+    };
+    id = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(id);
+  }, [root]);
+}

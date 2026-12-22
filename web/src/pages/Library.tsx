@@ -19,6 +19,7 @@ import { AppTile, useLaunch } from "../components/launch-tiles";
 import { GamePassView } from "./GamePass";
 import { SteamView } from "./Steam";
 import { OwnGamesView } from "./OwnGames";
+import { OwnBrowserGame } from "./OwnBrowserGame";
 import { LauncherView, type Source as LauncherSource } from "./Launchers";
 
 type Sort = "name" | "recent" | "added" | "rating";
@@ -47,9 +48,9 @@ export default function Library({ kind }: { kind: ItemKind }) {
   useEffect(() => {
     if (seenFilter.current === urlFilter) return;
     seenFilter.current = urlFilter;
-    setCat(urlFilter === "fav" ? "__fav" : "__all");
+    setCat(urlFilter === "fav" ? "__fav" : urlFilter === "own" ? "__own" : "__all");
   }, [urlFilter]);
-  useEffect(() => { if (urlFilter === "fav") setCat("__fav"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (urlFilter === "fav") setCat("__fav"); else if (urlFilter === "own" && kind === "game") setCat("__own"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [editing, setEditing] = useState<LibraryItem | null>(null);
   const [adding, setAdding] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -127,7 +128,7 @@ export default function Library({ kind }: { kind: ItemKind }) {
         </div>
       </div>
 
-      {cat === "__own" ? <OwnGamesView search={search} /> : cat === "__gamepass" ? <GamePassView search={search} /> : cat === "__steam" ? <SteamView search={search} /> : cat === "__epic" || cat === "__ea" || cat === "__xbox" ? <LauncherView key={cat} source={cat.slice(2) as LauncherSource} search={search} /> : (<>
+      {cat === "__own" ? <div className="stack"><OwnBrowserGame search={search} /><OwnGamesView search={search} /></div> : cat === "__gamepass" ? <GamePassView search={search} /> : cat === "__steam" ? <SteamView search={search} /> : cat === "__epic" || cat === "__ea" || cat === "__xbox" ? <LauncherView key={cat} source={cat.slice(2) as LauncherSource} search={search} /> : (<>
       {q.stale && !q.updatedAt && <div style={{ marginBottom: 14 }}><Banner kind="info" title={t("Noch kein PC verbunden")}>{isGame
         ? t("Deine installierten Spiele erkennt der PC beim ersten Verbinden. Steam-Spiele kannst du schon jetzt unter „Steam“ zur Bibliothek hinzufügen; Bewertung, Favorit und Kategorien lassen sich bearbeiten – übertragen wird später.")
         : t("Programme gibt der PC selbst frei (aus Sicherheitsgründen nur direkt am PC). Sie erscheinen hier nach dem Verbinden.")}</Banner></div>}

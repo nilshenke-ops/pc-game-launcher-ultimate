@@ -11,21 +11,33 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:absaufen-server": "esbuild src/absaufen/server/worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --minify --legal-comments=none --outfile=../cloud-account-worker/src/absaufen.js",
+    "build:absaufen-node": "esbuild src/absaufen/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/absaufen-server.mjs",
+    "absaufen:server": "npm run build:absaufen-node && node dist-server/absaufen-server.mjs",
+    "test:absaufen": "playwright test -c playwright.absaufen.config.ts"
   },
   "dependencies": {
     "@mintplex-labs/piper-tts-web": "^1.0.5",
     "@noble/ciphers": "2.4.0",
     "@noble/hashes": "2.4.0",
+    "@react-three/fiber": "9.8",
+    "@types/three": "^0.188.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.59.0",
+    "nipplejs": "^1.0.4",
     "onnxruntime-web": "1.18.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.188.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
     "@playwright/test": "1.56.1",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.5",

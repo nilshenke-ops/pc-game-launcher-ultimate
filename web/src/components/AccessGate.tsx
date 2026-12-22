@@ -21,7 +21,8 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
   // The page of a shared wish list (#/w/<code>, 3.68) is open the same way: it shows only the list that is inside the link itself – nothing of
   // the app, the account or the PC – so the person who gets the link does not need the code.
-  if (open || /^#\/x\/[A-Za-z0-9_.-]+$/.test(hash) || /^#\/w\/[zp][A-Za-z0-9_-]{1,60000}$/.test(hash)) return <>{children}</>;
+  // An invitation to a room of the game ABSAUFEN! (#/spiele/absaufen?raum=CODE): shows only the game. Without a room code the page asks as usual.
+  if (open || /^#\/spiele\/absaufen\?raum=[A-HJKMNP-Z2-9]{5}$/.test(hash) || /^#\/x\/[A-Za-z0-9_.-]+$/.test(hash) || /^#\/w\/[zp][A-Za-z0-9_-]{1,60000}$/.test(hash)) return <>{children}</>;
   const submit = (value: string) => {
     if (value.length !== 4 || wait > 0) return;
     if (unlock(value)) { setOpen(true); return; }
