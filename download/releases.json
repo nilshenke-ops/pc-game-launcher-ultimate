@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.206.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion.exe",
+    "size": 109647802,
+    "sha256": "f576479c229faf25212d2e790b98f684da1dc0c0753cc88c0635ebae9940106e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.206.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion-3.206.0-win-x64.zip",
+      "size": 103908744,
+      "sha256": "8f29e0448515aa438ab9558e322572a98e260e11a340dae1333faef8854453d3"
+    },
+    "notes": "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken. · **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln. · **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
+    "changes": {
+      "neu": [
+        "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.",
+        "**Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln."
+      ],
+      "verbessert": [
+        "**Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
+        "**Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.",
+        "**Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.",
+        "**Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild."
+      ],
+      "behoben": [
+        "Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig."
+      ]
+    },
+    "signature": "w8DUxJvW6ArJP9IvcFdeB74eClscJXUzX5QVp9XMv2sOm6y4ynRxjWn89pp7inthqPzjbfgsVbdFaWTNgYC4kA=="
+  },
+  {
     "version": "3.205.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1218,29 +1250,5 @@
       "behoben": []
     },
     "signature": "2F49zxRUoGYldlRv6VbIHwLK+k89/cPgqeLHUHcpQ4Bj/OeIX/d0NMfeLEWWo9Zr8tB9wei5/kXKpgDxTUbAxA=="
-  },
-  {
-    "version": "3.163.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion.exe",
-    "size": 109567756,
-    "sha256": "6db5b306ea436e3bf42287844b120d97079af6236c602f9cc556d859156c1b0d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.163.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.0/PCGameLauncherCompanion-3.163.0-win-x64.zip",
-      "size": 103829097,
-      "sha256": "dfcbae9090fa26106d027ec3f4805ecf3aa93163d8bc518999e4280a76bac47a"
-    },
-    "notes": "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockfall: Hold-, Vorschau- und Punktefelder im blauen Kartenstil des Blockrätsels, Spielfeld mit kräftigem Rahmen."
-      ],
-      "behoben": []
-    },
-    "signature": "WvzFDxtt9+V485qa3spQXWoP20KjSY97eh80RBjxm+QbWRmee1UDnhgBGO5yqM7Ye7VPM8x2i/u1pC/s3CWQQw=="
   }
 ]

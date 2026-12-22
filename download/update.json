@@ -1,33 +1,32 @@
 {
-  "version": "3.205.0",
+  "version": "3.206.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.205.0/PCGameLauncherCompanion.exe",
-  "size": 109646587,
-  "sha256": "262443bb5bbf093993b29eed6cb0704862794fa33fd79b96b840d56b953a3d78",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion.exe",
+  "size": 109647802,
+  "sha256": "f576479c229faf25212d2e790b98f684da1dc0c0753cc88c0635ebae9940106e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.205.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.205.0/PCGameLauncherCompanion-3.205.0-win-x64.zip",
-    "size": 103907395,
-    "sha256": "63af44c2611b0cf7ca2a0e09cc7e11be936133912246ab3c231b0b775eb4131c"
+    "fileName": "PCGameLauncherCompanion-3.206.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion-3.206.0-win-x64.zip",
+    "size": 103908744,
+    "sha256": "8f29e0448515aa438ab9558e322572a98e260e11a340dae1333faef8854453d3"
   },
-  "notes": "Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät. · Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg. · Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.",
+  "notes": "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken. · **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln. · **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
   "changes": {
     "neu": [
-      "Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät.",
-      "Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg.",
-      "Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.",
-      "Anruf: Ton aus (den Freund stummschalten), Chat-Knopf, Anzeige wer gerade spricht, „Name ist stumm“ und Hinweis bei schwacher Verbindung."
+      "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.",
+      "**Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln."
     ],
     "verbessert": [
-      "Stummschalten geht schon ab dem ersten Klingeln, und dein Freund sieht es. Im Test gemessen: Beim anderen kommt dann kein Ton mehr an.",
-      "Wechselt das Netz mitten im Gespräch, repariert sich die Verbindung selbst, statt sofort aufzulegen. Fällt die Cloud aus, läuft das Gespräch weiter, Stumm und Auflegen eingeschlossen.",
-      "Rufen sich zwei Freunde gleichzeitig an, entsteht ein Gespräch statt zweimal „besetzt“. Der Bildschirm bleibt im Gespräch an."
+      "**Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
+      "**Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.",
+      "**Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.",
+      "**Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild."
     ],
     "behoben": [
-      "Wer auflegte, während der Browser noch nach dem Mikrofon fragte, ließ das Mikrofon eingeschaltet. Es geht jetzt sicher aus."
+      "Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig."
     ]
   },
-  "signature": "5HZbqPz+BWzcuKXaLxNj9alpZFxzrmHa8+hAKrKhSnLt85zfPOyBWLERg0AGRQIURRnl+ClO6QIZe6Mu4NeD5A=="
+  "signature": "w8DUxJvW6ArJP9IvcFdeB74eClscJXUzX5QVp9XMv2sOm6y4ynRxjWn89pp7inthqPzjbfgsVbdFaWTNgYC4kA=="
 }
