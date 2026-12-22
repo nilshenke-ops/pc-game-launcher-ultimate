@@ -1,8 +1,9 @@
 // Friends live UI (3.103): own friend code, add friends, who is online and what they play, invite to chess, watch live,
 // and the invite card that pops up anywhere in the app.
 import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Share2, Trash2, Unplug, UserPlus, Users, Volume2, VolumeX, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { onlineAvailable, playerName, setPlayerName } from "../lib/play-online";
@@ -11,7 +12,8 @@ import {
   removeFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
-import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, toggleMute, useCall } from "../lib/friend-call";
+import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, playSound, toggleDeaf, toggleMute, useCall } from "../lib/friend-call";
+import { acceptAnswer, answerInvite, decodeToken, directSupported, makeInvite } from "../lib/friend-direct";
 import { GAMES, type GameId } from "../lib/games-meta";
 import { Button } from "./ui";
 import { addFromLichess, myLichess, siteSignedIn } from "../lib/friends-live";
@@ -105,7 +107,7 @@ function FriendChat({ code, name, online, onClose }: { code: string; name: strin
     <div className="fl-chat">
       <div className="fl-chat-head"><span className="fl-avatar sm" aria-hidden>{name.slice(0, 1).toUpperCase()}<i className={`fl-dot ${online ? "on" : ""}`} /></span><div className="grow"><b>{t("Chat mit {n}").replace("{n}", name)}</b><small className="muted">{online ? t("Online") : t("Offline")}</small></div><Button size="sm" variant="ghost" icon={<X size={15} />} aria-label={t("Schließen")} onClick={onClose} /></div>
       <div className="fl-chat-msgs" ref={box} role="log" aria-live="polite">
-        {msgs.length === 0 && <p className="muted tiny">{t("Noch keine Nachrichten. Schreib los – der Chat läuft über die Nexus-Cloud, gespeichert wird nur auf euren Geräten.")}</p>}
+        {msgs.length === 0 && <p className="muted tiny">{t("Noch keine Nachrichten. Schreib los – gespeichert wird nur auf euren Geräten.")}</p>}
         {msgs.map((m) => (
           <div key={m.id} className={`fl-msg ${m.mine ? "mine" : ""}`}>
             <span>{m.x}</span>
@@ -118,6 +120,54 @@ function FriendChat({ code, name, online, onClose }: { code: string; name: strin
         <input className="input" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder={t("Nachricht schreiben …")} aria-label={t("Nachricht schreiben …")} onKeyDown={(e) => e.key === "Enter" && send()} />
         <Button size="sm" variant="primary" icon={<Send size={15} />} disabled={!text.trim()} onClick={send}>{t("Senden")}</Button>
       </div>
+    </div>
+  );
+}
+
+/** Connects two friends without the cloud: invitation there, answer code back. */
+function DirectConnect({ initial, start }: { initial: string; start: boolean }) {
+  const [open, setOpen] = useState(start || !!initial);
+  const [link, setLink] = useState(""), [qr, setQr] = useState(""), [answer, setAnswer] = useState(""), [from, setFrom] = useState("");
+  const [input, setInput] = useState(initial), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  const live = useFriendsLive();
+  const linked = Object.values(live.status).filter((s) => s.direct).length, was = useRef(linked);
+  useEffect(() => { if (start) setOpen(true); }, [start]);
+  useEffect(() => { if (initial) { setInput(initial); setOpen(true); } }, [initial]);
+  // connected: the codes are used up
+  useEffect(() => { if (linked > was.current) { setLink(""); setQr(""); setAnswer(""); setInput(""); setMsg(t("Direkt verbunden – ganz ohne Cloud.")); } was.current = linked; }, [linked]);
+  if (!directSupported()) return null;
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setMsg(""); try { await fn(); } catch { setMsg(t("Das hat nicht geklappt.")); } finally { setBusy(false); } };
+  const invite = () => run(async () => {
+    setAnswer("");
+    const url = `${location.href.split("#")[0]}#/friends?tab=live&direct=${await makeInvite()}`;
+    setLink(url); setQr(await QRCode.toDataURL(url, { margin: 2, width: 480, errorCorrectionLevel: "L" }).catch(() => ""));
+  });
+  const use = () => run(async () => {
+    const x = await decodeToken(input);
+    if (!x) { setMsg(t("Das ist kein gültiger Verbindungscode.")); return; }
+    if (x.c === myCode()) { setMsg(t("Das ist dein eigener Code – schick ihn deinem Freund.")); return; }
+    if (x.t === "o") { const a = await answerInvite(x); setLink(""); setQr(""); setFrom(x.n || x.c); setAnswer(a); setInput(""); }
+    else if (await acceptAnswer(x)) setMsg(t("Verbinde …"));
+    else setMsg(t("Diese Antwort gehört zu einer älteren Einladung. Erstelle eine neue."));
+  });
+  const send = async (text: string) => {
+    try { if (navigator.share && window.matchMedia("(pointer: coarse)").matches) { await navigator.share({ text }); return; } } catch { return; }
+    void copy(text, t("Kopiert"));
+  };
+  return (
+    <div className="fl-direct">
+      <button type="button" className="fl-direct-head" aria-expanded={open} onClick={() => setOpen(!open)}><Unplug size={17} aria-hidden /><b>{t("Ohne Cloud verbinden")}</b><small className="muted">{linked ? t("{n} direkt verbunden").replace("{n}", String(linked)) : t("direkt von Gerät zu Gerät")}</small></button>
+      {open && (
+        <div className="fl-direct-body">
+          {!answer && <div className="fl-step"><i>1</i><div><b>{t("Einladung schicken")}</b>
+            {link ? <div className="fl-code-out">{qr && <img src={qr} alt={t("QR-Code der Einladung")} />}<div><Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void send(link)}>{t("Einladung teilen")}</Button><small className="muted">{t("Dein Freund öffnet sie und schickt dir einen Antwort-Code. Lass diese Seite so lange offen.")}</small></div></div>
+              : <Button size="sm" variant="primary" disabled={busy} onClick={() => void invite()}>{t("Einladung erstellen")}</Button>}</div></div>}
+          {answer && <div className="fl-step"><i>✓</i><div><b>{t("Schick {n} diesen Antwort-Code").replace("{n}", from)}</b><textarea className="input" readOnly rows={3} value={answer} aria-label={t("Antwort-Code")} onFocus={(e) => e.target.select()} /><Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void send(answer)}>{t("Antwort teilen")}</Button><small className="muted">{t("Sobald {n} ihn einfügt, seid ihr verbunden. Lass diese Seite so lange offen.").replace("{n}", from)}</small></div></div>}
+          <div className="fl-step"><i>{answer ? "↻" : 2}</i><div><b>{t("Code vom Freund einfügen")}</b><div className="fl-add"><input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Einladung oder Antwort-Code")} aria-label={t("Einladung oder Antwort-Code")} onKeyDown={(e) => e.key === "Enter" && input.trim() && void use()} /><Button size="sm" disabled={busy || !input.trim()} onClick={() => void use()}>{t("Verbinden")}</Button></div></div></div>
+          {msg && <p className="tiny" role="status">{msg}</p>}
+          <p className="muted tiny">{t("Chat, Anrufe und Spiele zu zweit laufen dann direkt. Es hält, solange beide Seiten offen bleiben; nach dem Neuladen braucht ihr neue Codes. Im selben WLAN klappt es am sichersten. Die Codes enthalten deine Netzwerkadresse – schick sie nur deinem Freund.")}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -155,7 +205,10 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
   useEffect(() => { const c = params.get("chat"); if (c) setChatWith(c); }, [params]);
   const list = friends();
   const code = myCode();
-  if (!onlineAvailable()) return <p className="muted tiny">{t("Freunde online braucht die Nexus-Cloud – in dieser Version ist sie nicht eingerichtet.")}</p>;
+  // the cloud gets a few seconds before we call it unreachable
+  const waits = !onlineAvailable() || (visible() && live.mine === "connecting");
+  const [noCloud, setNoCloud] = useState(!onlineAvailable());
+  useEffect(() => { if (!waits) { setNoCloud(false); return; } const i = window.setTimeout(() => setNoCloud(true), 6000); return () => window.clearTimeout(i); }, [waits]);
   const add = () => { const err = addFriend(input); if (err) toast(t(err), "error"); else { setInput(""); toast(t("Freund hinzugefügt"), "success"); } };
   const invite = (c: string, n: string, game: string) => {
     const room = inviteToGame(c, game);
@@ -185,6 +238,8 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
         <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Freundescode oder Link")} aria-label={t("Freundescode oder Link")} onKeyDown={(e) => e.key === "Enter" && input.trim() && add()} />
         <Button size="sm" icon={<UserPlus size={15} />} disabled={!input.trim()} onClick={add}>{t("Hinzufügen")}</Button>
       </div>
+      {noCloud && <p className="fl-nocloud" role="status">{t("Die Cloud ist gerade nicht erreichbar. Deine Freunde und Chats sind trotzdem da – verbinde dich direkt, ohne Cloud.")}</p>}
+      {(!compact || noCloud) && <DirectConnect initial={params.get("direct") ?? ""} start={noCloud} />}
       <Strangers open={chatWith} onOpen={setChatWith} />
       {chatWith && !list.some((f) => f.code === chatWith) && <FriendChat code={chatWith} name={friendName(chatWith)} online={false} onClose={() => setChatWith(null)} />}
       {list.length === 0 ? <p className="muted tiny">{t("Noch keine Freunde. Schick deinen Code oder Link – wer ihn eingibt, sieht dich, und du trägst seinen Code hier ein.")}</p> : (
@@ -199,7 +254,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
                   <span className="fl-avatar" aria-hidden>{nm.slice(0, 1).toUpperCase()}<i className="fl-dot" /></span>
                   <div className="grow">
                     <b>{nm}</b>
-                    <small className="muted">{!on ? t("Offline") : act ? (act.players >= 2 ? t("Spielt Schach: {w} – {b} · Zug {n}").replace("{w}", act.white ?? "?").replace("{b}", act.black ?? "?").replace("{n}", String(Math.ceil((act.moves ?? 0) / 2))) : t("Wartet in einem Schachraum")) : t("Online")}</small>
+                    <small className="muted">{!on ? t("Offline") : act ? (act.players >= 2 ? t("Spielt Schach: {w} – {b} · Zug {n}").replace("{w}", act.white ?? "?").replace("{b}", act.black ?? "?").replace("{n}", String(Math.ceil((act.moves ?? 0) / 2))) : t("Wartet in einem Schachraum")) : st?.direct ? t("Direkt verbunden") : t("Online")}</small>
                   </div>
                   {act && act.players >= 2 && <Button size="sm" variant="primary" icon={<Eye size={15} />} onClick={() => requestChessJoin(act.room, nav)}>{t("Zuschauen")}</Button>}
                   {on && !act && <Button size="sm" icon={<Gamepad2 size={15} />} aria-expanded={pick === f.code} onClick={() => setPick(pick === f.code ? null : f.code)}>{t("Spiel einladen")}</Button>}
@@ -216,34 +271,39 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
         </>
       )}
       {!compact && <LichessFriends />}
-      {!compact && <p className="muted tiny">{t("Der Status läuft über die Nexus-Cloud, die nur weiterleitet und nichts speichert. Wer deinen Code kennt, sieht, ob du online bist und was du spielst – „Online sichtbar“ schaltet das ab.")}</p>}
+      {!compact && <p className="muted tiny">{t("Mit Cloud läuft der Status über die Nexus-Cloud, die nur weiterleitet und nichts speichert. Wer deinen Code kennt, sieht, ob du online bist und was du spielst – „Online sichtbar“ schaltet das ab.")}</p>}
     </div>
   );
 }
 
-/** The call card: ringing (answer / decline), calling, and the running call with mute and hang up. */
+/** The call card: ringing (answer / decline), calling, and the running call with mute, speaker, chat and hang up. */
 function CallCard() {
   const call = useCall();
+  const nav = useNavigate();
   const [now, setNow] = useState(Date.now());
-  useEffect(() => { if (call.phase !== "live") return; const i = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(i); }, [call.phase]);
-  useEffect(() => { onCallNotice((text) => toast(t(text).replace("{n}", call.name), "info")); }, [call.name]);
+  useEffect(() => { if (call.phase !== "live") return; setNow(Date.now()); const i = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(i); }, [call.phase]);
   if (call.phase === "idle") return null;
-  const status = call.phase === "ringing" ? t("ruft dich an …") : call.phase === "calling" ? t("Es klingelt …") : call.phase === "connecting" ? t("Verbinde …") : fmtDuration(now - call.since);
+  const live = call.phase === "live";
+  const status = call.phase === "ringing" ? t("ruft dich an …") : call.phase === "calling" ? t("Es klingelt …") : !live ? t("Verbinde …") : call.repairing ? t("Verbindung wird repariert …") : fmtDuration(now - call.since);
   return (
-    <div className={`fl-invite fl-call ${call.phase}`} role="alertdialog" aria-label={t("Sprachanruf")}>
-      <span className="fl-avatar sm" aria-hidden>{call.name.slice(0, 1).toUpperCase()}</span>
-      <div className="grow"><b>{call.name}</b><small className="muted">{status}</small></div>
+    <div className={`fl-invite fl-call ${call.phase}`} role={call.phase === "ringing" ? "alertdialog" : "group"} aria-label={t("Sprachanruf")}>
+      <span className={`fl-avatar ${call.peerTalks ? "talks" : ""}`} aria-hidden>{call.name.slice(0, 1).toUpperCase()}</span>
+      <div className="grow" aria-live="off"><b>{call.name}</b><small className="muted">{status}{live && call.quality === "weak" && !call.repairing ? ` · ${t("schwache Verbindung")}` : ""}</small>
+        {live && call.peerMuted && <small className="fl-peer-muted"><MicOff size={12} aria-hidden /> {t("{n} ist stumm").replace("{n}", call.name)}</small>}</div>
       {call.phase === "ringing" ? (
-        <>
-          <Button size="sm" variant="primary" icon={<Phone size={15} />} onClick={() => void acceptCall()}>{t("Annehmen")}</Button>
-          <Button size="sm" variant="ghost" icon={<PhoneOff size={15} />} onClick={declineCall}>{t("Ablehnen")}</Button>
-        </>
+        <div className="fl-call-btns">
+          <Button size="sm" variant="primary" className="fl-take" icon={<Phone size={15} />} onClick={() => void acceptCall()}>{t("Annehmen")}</Button>
+          <Button size="sm" variant="primary" className="fl-hang" icon={<PhoneOff size={15} />} onClick={declineCall}>{t("Ablehnen")}</Button>
+        </div>
       ) : (
-        <>
-          {call.phase === "live" && <Button size="sm" variant="ghost" icon={call.muted ? <MicOff size={15} /> : <Mic size={15} />} aria-pressed={call.muted} onClick={toggleMute}>{call.muted ? t("Stumm") : t("Mikrofon")}</Button>}
-          <Button size="sm" variant="primary" className="fl-hang" icon={<PhoneOff size={15} />} onClick={hangUp}>{t("Auflegen")}</Button>
-        </>
+        <div className="fl-call-btns">
+          <button type="button" className={`fl-cb ${call.muted ? "off" : ""} ${call.meTalks ? "talks" : ""}`} aria-pressed={call.muted} aria-label={t("Stummschalten")} onClick={toggleMute}>{call.muted ? <MicOff size={19} /> : <Mic size={19} />}<small>{call.muted ? t("Du bist stumm") : t("Mikrofon an")}</small></button>
+          {live && <button type="button" className={`fl-cb ${call.deaf ? "off" : ""}`} aria-pressed={call.deaf} aria-label={t("Ton aus")} onClick={toggleDeaf}>{call.deaf ? <VolumeX size={19} /> : <Volume2 size={19} />}<small>{call.deaf ? t("Ton aus") : t("Ton an")}</small></button>}
+          {live && <button type="button" className="fl-cb" aria-label={t("Chat öffnen")} onClick={() => nav(`/friends?tab=live&chat=${call.code}&k=${Date.now()}`)}><MessageCircle size={19} /><small>{t("Chat")}</small></button>}
+          <button type="button" className="fl-cb end" aria-label={t("Auflegen")} onClick={hangUp}><PhoneOff size={19} /><small>{t("Auflegen")}</small></button>
+        </div>
       )}
+      {call.needTap && <Button size="sm" variant="primary" icon={<Volume2 size={15} />} onClick={playSound}>{t("Tippen, um {n} zu hören").replace("{n}", call.name)}</Button>}
     </div>
   );
 }
@@ -256,6 +316,7 @@ export function FriendInvites() {
   useEffect(() => {
     startFriendsLive();
     onInviteDeclined((n) => toast(t("{n} hat die Einladung abgelehnt.").replace("{n}", n), "info"));
+    onCallNotice((text, name) => toast(t(text).replace("{n}", name), "info"));
     // a new chat message: one card per sender, the newest text wins
     onChatMessage((code, name, text) => setNotes((l) => [...l.filter((x) => x.code !== code), { code, name, text }].slice(-3)));
   }, []);

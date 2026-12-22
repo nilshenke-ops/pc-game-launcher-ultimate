@@ -3656,3 +3656,33 @@ select.input { text-overflow: ellipsis; }
 .fl-call.ringing { border-color: #f59e0b; animation: fl-in .25s ease-out, fl-pulse 1.4s ease-in-out infinite; }
 .fl-hang { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
 @keyframes fl-pulse { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .25); } }
+
+/* Friends without the cloud, and the call card (3.205) */
+.fl-direct { border: 1px solid var(--border); border-radius: 14px; background: rgba(var(--surface-rgb), .35); }
+.fl-direct-head { width: 100%; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 14px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fl-direct-head small { margin-left: auto; font-size: .78rem; }
+.fl-direct-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 14px; }
+.fl-direct-body p { margin: 0; }
+.fl-step { display: flex; gap: 12px; }
+.fl-step > i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: .8rem; font-weight: 700; border: 1px solid var(--border); }
+.fl-step > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fl-step .fl-add, .fl-step textarea { width: 100%; }
+.fl-step textarea { font: .75rem/1.4 ui-monospace, monospace; resize: none; word-break: break-all; }
+.fl-code-out { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.fl-code-out img { width: 190px; height: 190px; border-radius: 10px; }
+.fl-code-out > div { flex: 1; min-width: 180px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fl-nocloud { margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border)); background: rgba(245, 158, 11, .08); font-size: .88rem; }
+.fl-call { width: min(420px, calc(100vw - 32px)); }
+.fl-call-btns { flex-basis: 100%; display: flex; gap: 8px; }
+.fl-call-btns > * { flex: 1; }
+.fl-cb { min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, .07); color: #fff; font: inherit; cursor: pointer; }
+.fl-cb small { font-size: .7rem; line-height: 1.15; }
+.fl-cb:hover { background: rgba(255, 255, 255, .14); }
+.fl-cb.off { background: #f59e0b; border-color: #f59e0b; color: #1c1300; }
+.fl-cb.end { background: #dc2626; border-color: #dc2626; }
+.fl-cb.talks { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, .45); }
+.fl-call .fl-avatar.talks { box-shadow: 0 0 0 3px #22c55e; }
+.fl-take { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+.fl-peer-muted { display: inline-flex; align-items: center; gap: 4px; color: #fbbf24; }
+.fl-invites { bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) { .fl-invites { bottom: calc(108px + env(safe-area-inset-bottom)); } }

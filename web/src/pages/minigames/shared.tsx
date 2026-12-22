@@ -7,7 +7,7 @@ import { t } from "../../lib/i18n";
 import { toast } from "../../lib/hooks";
 import { Button } from "../../components/ui";
 import { confetti, sfx } from "./fx";
-import { inviteLink, newRoomCode, normalizeRoom, onlineAvailable, playerName, setPlayerName, type Room } from "../../lib/play-online";
+import { inviteLink, newRoomCode, normalizeRoom, roomsAvailable, playerName, setPlayerName, type Room } from "../../lib/play-online";
 
 export function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => void] {
   const [v, setV] = useState<T>(() => readJson<T>(key) ?? initial);
@@ -38,7 +38,7 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
   const [params, setParams] = useSearchParams();
   const [name, setName] = useState(playerName());
   const [code, setCode] = useState("");
-  const available = onlineAvailable();
+  const available = roomsAvailable();
   // An invite link (#/tictactoe?room=ABC123) fills in the code.
   useEffect(() => { const r = normalizeRoom(params.get("room") ?? ""); if (r.length === 6) setCode(r); }, [params]);
   const go = (c: string) => { setPlayerName(name); join(c, name.trim() || t("Gast")); if (params.get("room")) { params.delete("room"); params.delete("auto"); setParams(params, { replace: true }); } };

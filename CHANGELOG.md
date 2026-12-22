@@ -4,6 +4,26 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.205.0 – 2026-12-22
+
+### Neu
+- Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät.
+- Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg.
+- Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.
+- Anruf: Ton aus (den Freund stummschalten), Chat-Knopf, Anzeige wer gerade spricht, „Name ist stumm“ und Hinweis bei schwacher Verbindung.
+
+### Verbessert
+- Stummschalten geht schon ab dem ersten Klingeln, und dein Freund sieht es. Im Test gemessen: Beim anderen kommt dann kein Ton mehr an.
+- Wechselt das Netz mitten im Gespräch, repariert sich die Verbindung selbst, statt sofort aufzulegen. Fällt die Cloud aus, läuft das Gespräch weiter, Stumm und Auflegen eingeschlossen.
+- Rufen sich zwei Freunde gleichzeitig an, entsteht ein Gespräch statt zweimal „besetzt“. Der Bildschirm bleibt im Gespräch an.
+
+### Behoben
+- Wer auflegte, während der Browser noch nach dem Mikrofon fragte, ließ das Mikrofon eingeschaltet. Es geht jetzt sicher aus.
+
+### Hinweis
+- Die direkte Verbindung hält, solange beide Seiten offen sind; nach dem Neuladen braucht ihr neue Codes. Die Codes enthalten deine Netzwerkadresse. Im selben WLAN klappt es am sichersten, in manchen strengen Netzen gar nicht (kein Vermittlungsserver).
+- Getestet mit zwei echten Browsern auf einem Rechner, nicht auf iPhone/iPad und nicht zwischen zwei verschiedenen Internet-Anschlüssen.
+
 ## 3.204.0 – 2026-12-22
 
 ### Neu

@@ -22,6 +22,13 @@ export function roomUrl(room: string, game: string, name: string): string | null
   } catch { return null; }
 }
 export const onlineAvailable = () => roomUrl("AAAAAA", "x", "x") !== null;
+
+/** What a room needs from its connection – a WebSocket to the cloud, or a direct link between two friends (friend-direct.ts). */
+export interface RoomSocket { readyState: number; onmessage: ((e: { data: unknown }) => void) | null; onclose: (() => void) | null; send: (s: string) => void; close: (code?: number, reason?: string) => void }
+const directRooms = new Map<string, (name: string) => RoomSocket>();
+export const registerRoom = (code: string, open: (name: string) => RoomSocket) => { directRooms.set(code, open); };
+/** Can this device open rooms at all – through the cloud or over a direct link? */
+export const roomsAvailable = () => onlineAvailable() || directRooms.size > 0;
 export function inviteLink(path: string, room: string): string {
   const base = typeof location !== "undefined" ? location.href.split("#")[0] : "";
   return `${base}#${path}?room=${room}`;
@@ -37,18 +44,18 @@ const OFF: Room = { status: "off", code: "", seat: -1, peers: [], error: "" };
 /** One online room. `onMessage` gets what the other players send; `onPeers` fires when someone joins or leaves. */
 export function useRoom<M>(game: string, onMessage: (d: M, from: number) => void, onPeers?: (peers: Peer[], seat: number) => void) {
   const [room, setRoom] = useState<Room>(OFF);
-  const ws = useRef<WebSocket | null>(null), ping = useRef<number | undefined>(undefined);
+  const ws = useRef<RoomSocket | null>(null), ping = useRef<number | undefined>(undefined);
   const handlers = useRef({ onMessage, onPeers }); handlers.current = { onMessage, onPeers };
   const stop = useCallback(() => { window.clearInterval(ping.current); const s = ws.current; ws.current = null; try { s?.close(1000, "bye"); } catch { /* gone */ } }, []);
   useEffect(() => stop, [stop]);
 
   const join = useCallback((code: string, name: string) => {
     stop();
-    const url = roomUrl(code, game, name || "Gast");
-    if (!url) { setRoom({ ...OFF, status: "closed", error: "Online-Spielen ist in dieser Version nicht verfügbar." }); return; }
+    const direct = directRooms.get(code), url = direct ? "" : roomUrl(code, game, name || "Gast");
+    if (url === null) { setRoom({ ...OFF, status: "closed", error: "Online-Spielen ist in dieser Version nicht verfügbar." }); return; }
     setRoom({ ...OFF, status: "connecting", code });
-    let s: WebSocket;
-    try { s = new WebSocket(url); } catch { setRoom({ ...OFF, status: "closed", code, error: "Verbindung fehlgeschlagen." }); return; }
+    let s: RoomSocket;
+    try { s = direct ? direct(name || "Gast") : (new WebSocket(url) as unknown as RoomSocket); } catch { setRoom({ ...OFF, status: "closed", code, error: "Verbindung fehlgeschlagen." }); return; }
     ws.current = s;
     s.onmessage = (e) => {
       let f: { t: string; seat?: number; peers?: Peer[]; from?: number; d?: M; message?: string };
