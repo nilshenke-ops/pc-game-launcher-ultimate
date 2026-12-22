@@ -6,7 +6,13 @@ export type P4 = 0 | 1 | 2 | 3;
 export type T4 = "P" | "N" | "B" | "R" | "Q" | "K";
 export const NAMES4 = ["Rot", "Blau", "Gelb", "Grün"] as const;
 export const COLORS4 = ["#e5484d", "#3e8ef7", "#f5c518", "#30a46c"] as const;
-export interface C4 { b: string[]; turn: P4; dead: boolean[]; last: { from: number; to: number } | null; winner: P4 | null; over: boolean; moves: number }
+export interface C4 {
+  b: string[]; turn: P4; dead: boolean[]; last: { from: number; to: number } | null; winner: P4 | null; over: boolean; moves: number;
+  /** 3.207: points per player (captures, king capture +20), captured pieces per capturer, order in which players went out */
+  pts?: number[]; cap?: string[][]; out?: P4[];
+}
+/** Points for capturing a live piece (as on the common 4-player boards); a king is worth 20, grey pieces nothing. */
+export const PTS4: Record<T4, number> = { P: 1, N: 3, B: 5, R: 5, Q: 9, K: 20 };
 
 const FWD: [number, number][] = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const BACK: T4[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
@@ -69,8 +75,10 @@ export function c4Play(s: C4, from: number, to: number): C4 {
   const b = s.b.slice(), dead = s.dead.slice(), cell = b[from], o = owner(cell)!, victim = b[to];
   b[to] = cell; b[from] = "";
   if (kind(cell) === "P" && progress(o, Math.floor(to / N4), to % N4) >= 7) b[to] = `${o}Q`;
-  if (victim && kind(victim) === "K") { const q = owner(victim)!; if (q !== o && !dead[q]) dead[q] = true; }
-  const n: C4 = { b, dead, turn: s.turn, last: { from, to }, winner: null, over: false, moves: s.moves + 1 };
+  const pts = (s.pts ?? [0, 0, 0, 0]).slice(), cap = (s.cap ?? [[], [], [], []]).map((x) => x.slice()), out = (s.out ?? []).slice();
+  if (victim && !dead[owner(victim)!]) { pts[o] += PTS4[kind(victim)]; cap[o].push(victim); }
+  if (victim && kind(victim) === "K") { const q = owner(victim)!; if (q !== o && !dead[q]) { dead[q] = true; out.push(q); } }
+  const n: C4 = { b, dead, turn: s.turn, last: { from, to }, winner: null, over: false, moves: s.moves + 1, pts, cap, out };
   const left = alive(n);
   if (left.length <= 1) { n.over = true; n.winner = left[0] ?? null; return n; }
   // next player who is still in and can move (others are skipped)
@@ -106,4 +114,20 @@ export function c4Ai(s: C4, level: "easy" | "normal" | "hard"): { from: number; 
     if (sc > bs) { bs = sc; best = m; }
   }
   return best;
+}
+
+/** The player to move gives up: out of the game, pieces stay as grey obstacles. */
+export function c4Resign(s: C4): C4 {
+  const dead = s.dead.slice(); dead[s.turn] = true;
+  const out = [...(s.out ?? []), s.turn], left = [0, 1, 2, 3].filter((p) => !dead[p]) as P4[];
+  let next = s.turn; for (let i = 1; i <= 4; i++) { const q = ((s.turn + i) % 4) as P4; if (!dead[q]) { next = q; break; } }
+  return { ...s, dead, out, turn: next, over: left.length <= 1, winner: left.length === 1 ? left[0] : null };
+}
+
+/** Final places: the winner first, then still-standing players by points, then the eliminated, last out first. */
+export function c4Ranking(s: C4): P4[] {
+  const pts = s.pts ?? [0, 0, 0, 0], out = s.out ?? [];
+  const standing = ([0, 1, 2, 3] as P4[]).filter((p) => !s.dead[p]).sort((a, b) => (a === s.winner ? -1 : b === s.winner ? 1 : pts[b] - pts[a]));
+  const gone = ([0, 1, 2, 3] as P4[]).filter((p) => s.dead[p]).sort((a, b) => out.indexOf(b) - out.indexOf(a));
+  return [...standing, ...gone];
 }

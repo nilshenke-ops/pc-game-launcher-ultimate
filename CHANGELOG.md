@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.207.0 – 2026-12-22
+
+### Neu
+- **Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.
+- **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.
+- **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.
+- **Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.
+- **Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers.
+
+### Verbessert
+- Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.
+- Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe.
+
 ## 3.206.0 – 2026-12-22
 
 ### Neu
