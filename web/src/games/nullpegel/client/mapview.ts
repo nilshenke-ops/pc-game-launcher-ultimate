@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { World } from "../sim/map";
 import { concrete, container, grating, signTex, siteDecal, waterNormal, wetGround, wood } from "./textures";
-import { barrel, boat, bollard, crane, lamp, lighthouse, pump, windTurbine } from "./models";
+import { enrich, occlusionTexture } from "./surface";
+import { bake, barrel, boat, bollard, crane, lamp, lighthouse, pump, windTurbine } from "./models";
 
 /** Axis-aligned box with world-space UVs (1 texture repeat = `tile` metres). */
 function boxGeo(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile: number, faces = 0b111111) {
@@ -40,25 +41,27 @@ export class MapView {
       const geos = rects(w, (c) => c === ch).map((r) => boxGeo(r.x0, y0, r.z0, r.x1, top ?? r.top, r.z1, tile));
       if (!geos.length) return; const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = cast; m.receiveShadow = true; g.add(m);
     };
-    const wall = pbrMat(concrete([138, 146, 150])), wallDark = pbrMat(concrete([104, 112, 116]));
-    const ground = pbrMat(wetGround(), { envMapIntensity: 0.7 });
+    const occ = occlusionTexture(w), rich = (m: THREE.MeshStandardMaterial, k: "wall" | "ground" | "prop") => enrich(m, k, occ, w);
+    const wall = rich(pbrMat(concrete([150, 154, 152])), "wall"), wallDark = pbrMat(concrete([104, 112, 116]));
+    const ground = rich(pbrMat(wetGround()), "ground");
     // walls: tall concrete, with a darker band near the ground (wet)
     solid("#", 4, wall, -0.4, undefined, true);
     for (const ch of [".", "A", "B", "L", "g"]) solid(ch, 6, ground, -0.4, 0, false);
     solid("~", 4, wallDark, -1.2, undefined, false);
     solid("b", 4, wallDark, -2.2, undefined, false);
-    solid("c", 2, pbrMat(wood(false)));
-    solid("W", 2.5, pbrMat(wood(true)));
+    solid("c", 2, rich(pbrMat(wood(false)), "prop"));
+    solid("W", 2.5, rich(pbrMat(wood(true)), "prop"));
     solid("h", 2, pbrMat(grating(), { metalness: 0.35 }));
     solid("s", 2, pbrMat(grating(), { metalness: 0.35 }));
     // containers in three colours
     const conts = rects(w, (c) => c === "C"), cols: [number, number, number][] = [[150, 52, 36], [20, 92, 100], [196, 160, 70]];
-    cols.forEach((col, k) => { const geos = conts.filter((_, i) => i % 3 === k).map((r) => boxGeo(r.x0 + 0.04, 0, r.z0 + 0.04, r.x1 - 0.04, r.top, r.z1 - 0.04, 2.6)); if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), pbrMat(container(col), { metalness: 0.5 })); m.castShadow = m.receiveShadow = true; g.add(m); } });
+    cols.forEach((col, k) => { const geos = conts.filter((_, i) => i % 3 === k).map((r) => boxGeo(r.x0 + 0.04, 0, r.z0 + 0.04, r.x1 - 0.04, r.top, r.z1 - 0.04, 2.6)); if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), rich(pbrMat(container(col), { metalness: 0.4 }), "prop")); m.castShadow = m.receiveShadow = true; g.add(m); } });
     // wall caps (darker coping) for a cleaner silhouette
     const caps = rects(w, (c) => c === "#").map((r) => boxGeo(r.x0 - 0.06, r.top, r.z0 - 0.06, r.x1 + 0.06, r.top + 0.18, r.z1 + 0.06, 2, 0b11111));
     const cap = new THREE.Mesh(mergeGeometries(caps), new THREE.MeshStandardMaterial({ color: 0x3c464c, roughness: 0.6 })); cap.castShadow = true; g.add(cap);
+    this.dressWalls(wall);
     // barrels and pumps instead of boxes
-    for (const r of rects(w, (c) => c === "o")) for (let z = r.z0; z < r.z1; z++) for (let x = r.x0; x < r.x1; x++) { const b = barrel([0x1f5d66, 0x8a3422, 0xc9a13a][(x + z) % 3]); b.position.set(x + 0.5, 0, z + 0.5); g.add(b); }
+    for (const r of rects(w, (c) => c === "o")) for (let z = r.z0; z < r.z1; z++) for (let x = r.x0; x < r.x1; x++) { const b = barrel([0x1f5d66, 0x8a3422, 0xc9a13a][(x + z) % 3]); b.position.set(x + 0.5, 0, z + 0.5); g.add(bake(b)); }
     for (const r of rects(w, (c) => c === "P")) { const p = pump(); p.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2); g.add(p); const wh = p.getObjectByName("wheel"); if (wh) this.animated.push(wh); }
     // railings around the harbour basin (movement-only collision)
     const railMat = new THREE.MeshStandardMaterial({ color: 0xd9a21e, roughness: 0.5, metalness: 0.5 }), railGeos: THREE.BufferGeometry[] = [];
@@ -108,6 +111,38 @@ export class MapView {
     this.sun.castShadow = quality > 0; const sc = this.sun.shadow.camera as THREE.OrthographicCamera; sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 1; sc.far = 220;
     this.sun.shadow.mapSize.set(quality >= 2 ? 4096 : 2048, quality >= 2 ? 4096 : 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
     this.minimap = this.drawMinimap();
+  }
+  /** Pilasters, pipes, cable trays and lit windows along the wall faces (visual only, a few merged meshes). */
+  private dressWalls(wallMat: THREE.Material) {
+    const w = this.w, pil: THREE.BufferGeometry[] = [], pipe: THREE.BufferGeometry[] = [], frame: THREE.BufferGeometry[] = [], glow: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = [];
+    const open = (x: number, z: number) => x >= 0 && z >= 0 && x < w.w && z < w.d && w.m.cells[z * w.w + x].ch !== "#" && w.m.cells[z * w.w + x].top < 0.5;
+    const solidAt = (x: number, z: number) => x >= 0 && z >= 0 && x < w.w && z < w.d && w.m.cells[z * w.w + x].ch === "#";
+    const signs: [number, number][] = [[16, 12], [62, 12], [40, 30], [2, 60], [66, 82], [38, 76], [54, 44], [20, 36], [2, 50], [2, 75], [66, 60], [40, 52], [28, 3], [52, 3], [40, 94]];
+    let n = 0;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const A = dx ? w.w : w.d, B = dx ? w.d : w.w; // A: across the face, B: along it
+      for (let a = 0; a < A; a++) for (let b = 0; b < B; b++) {
+        const at = (k: number) => dx ? solidAt(a, k) && open(a + dx, k) : solidAt(k, a) && open(k, a + dz);
+        if (!at(b)) continue; let e = b; while (e < B && at(e)) e++;
+        const L = e - b, dir = dx || dz, f = dir > 0 ? a + 1 : a, H = dx ? w.m.cells[b * w.w + a].top : w.m.cells[a * w.w + b].top; n++;
+        // box in face coordinates: along [s0,s1], height [y0,y1], sticking out d metres
+        const bx = (s0: number, s1: number, y0: number, y1: number, d: number, o = 0) => { const p0 = Math.min(f + dir * o, f + dir * (o + d)), p1 = Math.max(f + dir * o, f + dir * (o + d)); return dx ? boxGeo(p0, y0, s0, p1, y1, s1, 4) : boxGeo(s0, y0, p0, s1, y1, p1, 4); };
+        const nearSign = (s: number, r: number) => signs.some(([sx, sz]) => dx ? Math.abs(sx - f) < 0.6 && Math.abs(sz - s) < r : Math.abs(sz - f) < 0.6 && Math.abs(sx - s) < r);
+        if (L >= 4) {
+          const cnt = Math.max(1, Math.round(L / 6)), st = L / cnt;
+          for (let k = 0; k <= cnt; k++) { const s = Math.min(e - 0.3, Math.max(b + 0.3, b + k * st)); if (!nearSign(s, 2.1)) { pil.push(bx(s - 0.3, s + 0.3, -0.1, H, 0.1)); dark.push(bx(s - 0.36, s + 0.36, H - 0.32, H - 0.1, 0.15)); } }
+          for (let k = 0; k < cnt; k++) { const s = b + (k + 0.5) * st; if (st < 3.4 || H < 3.9 || nearSign(s, 2.9)) continue; const kind = (n * 7 + k * 3) % 4;
+            if (kind === 0) { const y = H - 1.5; frame.push(bx(s - 0.85, s + 0.85, y, y + 0.75, 0.07)); for (const i of [-1, 0, 1]) (((n + k + i) % 3) ? glow : dark).push(bx(s + i * 0.54 - 0.22, s + i * 0.54 + 0.22, y + 0.1, y + 0.65, 0.02, 0.07)); }
+            else if (kind === 1) { const y = 2.1; frame.push(bx(s - 0.5, s + 0.5, y, y + 0.7, 0.08)); for (let i = 0; i < 5; i++) dark.push(bx(s - 0.42, s + 0.42, y + 0.08 + i * 0.12, y + 0.14 + i * 0.12, 0.02, 0.08)); }
+            else if (kind === 2) { frame.push(bx(s - 0.28, s + 0.28, 1.5, 2.25, 0.16)); dark.push(bx(s - 0.02, s + 0.02, 2.25, H - 0.3, 0.05)); } }
+        }
+        if (L >= 8 && n % 2) for (const [y, r] of [[2.72, 0.07], [2.52, 0.045]] as const) { const c = new THREE.CylinderGeometry(r, r, L, 10); if (dx) c.rotateX(Math.PI / 2); else c.rotateZ(Math.PI / 2); const o = f + dir * 0.18; c.translate(dx ? o : b + L / 2, y, dx ? b + L / 2 : o); pipe.push(c.toNonIndexed()); for (let s = b + 1.5; s < e; s += 3) frame.push(bx(s - 0.05, s + 0.05, y - r - 0.03, y + r + 0.03, 0.27)); }
+        b = e;
+      }
+    }
+    const add = (geos: THREE.BufferGeometry[], m: THREE.Material, cast = true) => { if (!geos.length) return; const o = new THREE.Mesh(mergeGeometries(geos), m); o.castShadow = cast; o.receiveShadow = true; this.group.add(o); };
+    add(pil, wallMat); add(pipe, new THREE.MeshStandardMaterial({ color: 0x9a5a34, roughness: 0.45, metalness: 0.6 })); add(frame, new THREE.MeshStandardMaterial({ color: 0x4d5a60, roughness: 0.5, metalness: 0.5 }), false);
+    add(dark, new THREE.MeshStandardMaterial({ color: 0x20282c, roughness: 0.5, metalness: 0.4 }), false); add(glow, new THREE.MeshStandardMaterial({ color: 0xffc36b, emissive: 0xffa53a, emissiveIntensity: 1.5, roughness: 0.4 }), false);
   }
   private drawMinimap() {
     const w = this.w, c = document.createElement("canvas"), S = 3; c.width = w.w * S; c.height = w.d * S; const x = c.getContext("2d")!;

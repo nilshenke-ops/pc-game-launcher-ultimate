@@ -173,7 +173,8 @@ export class Engine {
       this.acc += dt * this.timeScale; let n = 0;
       while (this.acc >= TIMES.tick && n++ < 12 * Math.max(1, this.timeScale)) {
         if (this.me && !this.autopilot) { this.me.input = this.buildInput(); if (this.noclip) this.noclipMove(this.me); }
-        this.bots?.update(); g.step();
+        const wasAlive = this.me?.alive; this.bots?.update(); g.step();
+        if (this.me?.alive && !wasAlive) { this.yaw = this.me.yaw; this.pitch = 0; }
         if (this.autopilot && this.me) { this.yaw = this.me.yaw; this.pitch = this.me.pitch; } this.acc -= TIMES.tick; this.handleEvents(g);
       }
       if (this.acc > TIMES.tick * 4) this.acc = 0;
@@ -311,7 +312,7 @@ export class Engine {
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
         a?.sting(won ? "win" : "loss"); if (won) this.xpGain += 30; break;
       }
-      case "phase": if (e.phase === "live" && g.cfg.mode !== "dm" && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
+      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && g.cfg.mode !== "dm" && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
       case "half": this.radio.unshift({ t: g.time, who: "", text: this.L("Seitenwechsel!", "Switching sides!"), team: false }); if (me) this.vm.setLook(g.side(me), this.profile.glove, this.profile.knife); break;
       case "overtime": this.radio.unshift({ t: g.time, who: "", text: this.L("Verlängerung! Jeder startet mit 10 000.", "Overtime! Everyone starts with 10,000."), team: false }); break;
       case "matchEnd": { this.xpGain += 150; if (me && g.score[me.squad] > g.score[1 - me.squad]) this.xpGain += 150; this.commitXp(); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
@@ -398,7 +399,7 @@ export class Engine {
     c.globalAlpha = 1;
   }
   private drawMinimap(c: CanvasRenderingContext2D, W: number, H: number, g: Game, me: Player) {
-    const size = Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, scale = 2.6, mm = this.mapView.minimap;
+    const size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, scale = 2.6, mm = this.mapView.minimap;
     c.save(); c.beginPath(); c.arc(x0 + size / 2, y0 + size / 2, size / 2, 0, Math.PI * 2); c.fillStyle = "rgba(6,22,26,0.78)"; c.fill(); c.clip();
     c.translate(x0 + size / 2, y0 + size / 2); c.rotate(this.yaw); c.scale(scale / 3 * 1, scale / 3 * 1);
     const px = (me.alive ? me.x : v.x) * 3, pz = (me.alive ? me.z : v.z) * 3; c.drawImage(mm, -px, -pz);

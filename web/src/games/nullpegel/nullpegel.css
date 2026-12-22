@@ -277,7 +277,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 .np-touch .np-feed { top: 56px; }
 .np-touch .np-arms { bottom: calc(10px + env(safe-area-inset-bottom)); right: calc(250px + env(safe-area-inset-right)); }
 .np-touch .np-slots { display: none; }
-.np-touch .np-hint { bottom: auto; top: 30%; }
+.np-touch .np-hint { bottom: auto; top: 61%; }
 
 /* ---------- animations ---------- */
 @keyframes np-pulse { 50% { opacity: 0.45; } }
@@ -324,10 +324,32 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
   .np-touch .np-vitals { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .np-tbtns { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
+/* narrow phones (portrait): small minimap left, menu buttons stacked right, clock between them */
+@media (max-width: 599px) {
+  .np-top { top: calc(14px + env(safe-area-inset-top)); }
+  .np-top { left: 118px; right: 66px; transform: none; }
+  .np-clock-face { min-width: 66px; padding: 4px 6px; } .np-clock-face small { letter-spacing: 0.06em; font-size: 9px; } .np-team { min-width: 0; padding: 3px 7px; }
+  .np-pips { gap: 2px; } .np-pips i { width: 6px; }
+  .np-touch .np-hint { top: 41%; white-space: normal; text-align: center; max-width: 80vw; }
+  .np-touch .np-vitals { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .np-touch .np-tbtns { bottom: calc(168px + env(safe-area-inset-bottom)); }
+  .np-zone { top: calc(14px + 96px + 4px); width: 96px; font-size: 9.5px; letter-spacing: 0.06em; }
+  .np-tmenu { flex-direction: column; align-items: flex-end; }
+  .np-feed, .np-touch .np-feed { top: calc(132px + env(safe-area-inset-top)); left: 12px; right: auto; max-width: 70vw; align-items: flex-start; }
+  .np-banner { top: 190px; min-width: 0; width: calc(100vw - 32px); padding: 10px 14px; }
+  .np-banner small { font-size: 12px; }
+}
 @media (max-height: 520px) {
+  .np-menu { padding: 12px 20px; align-content: center; }
+  .np-menu-col { gap: 10px; justify-content: center; }
+  .np-brand b { font-size: 36px; } .np-menu-col > p { display: none; }
+  .np-nav { gap: 6px; } .np-nav .np-btn.big { padding: 8px 14px; } .np-nav .np-btn.big small { display: none; }
   .np-dial { width: 56px; height: 56px; } .np-dial b { font-size: 16px; } .np-dial small { display: none; }
   .np-ammo b { font-size: 28px; }
-  .np-banner { top: 16%; padding: 8px 18px; } .np-banner b { font-size: 20px; }
+  .np-banner { top: 84px; padding: 6px 18px; } .np-banner b { font-size: 20px; }
   .np-tbtns { bottom: calc(70px + env(safe-area-inset-bottom)); transform: scale(0.88); transform-origin: bottom right; }
   .np-screen .np-panel { padding: 14px; }
 }
+
+/* the start button stays reachable on small screens */
+@media (max-width: 760px), (max-height: 620px) { .np-setup footer { position: sticky; bottom: -14px; margin: 0 -14px -14px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(8, 30, 35, 0), rgba(8, 30, 35, 0.96) 30%); } }

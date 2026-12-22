@@ -114,7 +114,7 @@ export default function Nullpegel() {
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => setScreen("menu")} onStart={startMatch} />}
       {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
-      {screen === "game" && hud && <HudView L={L} h={hud} s={settings} />}
+      {screen === "game" && hud && <HudView L={L} h={hud} s={settings} touch={touch} />}
       {screen === "game" && hud && touch && !uiBlock && <TouchControls eng={eng} s={settings} onBuy={() => setBuyOpen((o) => !o)} onScore={(v) => setScoreOpen(v)} onPause={() => { setPaused(true); if (eng.current) eng.current.paused = true; }} h={hud} />}
       {screen === "game" && buyOpen && hud && <BuyMenu L={L} eng={eng} h={hud} onClose={() => setBuyOpen(false)} lang={settings.lang} />}
       {screen === "game" && scoreOpen && <Scoreboard L={L} eng={eng} />}
@@ -206,17 +206,19 @@ function PauseMenu({ L, onResume, onSettings, onMenu, s }: { L: (d: string, e: s
 }
 
 // ---------------------------------------------------------------- HUD
-function HudView({ L, h, s }: { L: (d: string, e: string) => string; h: Hud; s: Settings }) {
+function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: Hud; s: Settings; touch: boolean }) {
+  // on touch the buttons are labelled E and Kauf, so the hints name those instead of keyboard keys
+  const kn = (k: string) => touch ? (k === s.keys.buy ? "Kauf" : "E") : keyName(k);
   const mine = h.mySide === 0 ? "dw" : "br", theirs = h.mySide === 0 ? "br" : "dw";
   const phase = h.phase === "buy" ? L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.mode === "dm" ? L("Jeder gegen jeden", "Free for all") : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
   const low = h.phase === "live" && h.left < 10 || h.phase === "planted" && h.left < 10;
   const lowHp = h.hp <= 25;
   let hint = "";
-  if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${keyName(s.keys.use)}] halten: Resonator anbringen`, `Hold [${keyName(s.keys.use)}] to plant the resonator`);
+  if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
   else if (h.alive && h.resonator && h.phase === "live") hint = L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
-  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = L(`Resonator finden und [${keyName(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${keyName(s.keys.use)}] to shut it down`);
-  else if (h.alive && h.nearDrop) hint = L(`[${keyName(s.keys.use)}] Waffe aufheben`, `[${keyName(s.keys.use)}] pick up weapon`);
-  else if (h.canBuy && h.phase === "buy") hint = L(`[${keyName(s.keys.buy)}] Kaufmenü`, `[${keyName(s.keys.buy)}] buy menu`);
+  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
+  else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
+  else if (h.canBuy && h.phase === "buy") hint = L(`[${kn(s.keys.buy)}] Kaufmenü`, `[${kn(s.keys.buy)}] buy menu`);
   return (
     <div className="np-hud">
       <div className="np-top">

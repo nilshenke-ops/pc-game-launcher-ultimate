@@ -134,7 +134,7 @@ export class Game {
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(STARTER[s], p);
       if (s === 0 && !p.alive) p.kit = false;
       p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z);
-      p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI : 0; p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
+      p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - 40) * -0.03 : Math.atan2(spot.x - 40, spot.z - 84); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
     }
@@ -152,13 +152,19 @@ export class Game {
       p.y = p.py = this.world.top(p.x, p.z);
     }
   }
+  /** Direction with the longest free view, so nobody spawns facing a wall. */
+  private openYaw(x: number, z: number) {
+    let yaw = 0, far = -1; const off = this.r() * Math.PI, y = this.world.top(x, z) + 1.6;
+    for (let i = 0; i < 16; i++) { const a = off + i * Math.PI / 8; let d = 1; while (d < 30 && this.world.los(x, y, z, x - Math.sin(a) * d, y, z - Math.cos(a) * d, false)) d++; if (d > far) { far = d; yaw = a; } }
+    return yaw;
+  }
   private respawnDm(p: Player) {
     const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h) => ({ x: h.x, z: h.z })), { x: 40.5, z: 44.5 }, { x: 6.5, z: 60.5 }, { x: 40.5, z: 70.5 }, { x: 20.5, z: 37.5 }, { x: 56.5, z: 47.5 }];
     // farthest-from-enemies spawn among a few random picks
     let best = pts[0], bd = -1;
     for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o !== p && o.alive) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
     p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z); p.vx = p.vy = p.vz = 0;
-    p.spawnProt = this.time + 1.5; p.yaw = this.r() * Math.PI * 2; p.input.yaw = p.yaw;
+    p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z); p.input.yaw = p.yaw;
     if (!p.secondary) p.secondary = this.newGun(p.squad ? "krabbe" : "moewe", p);
     if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
     else { p.primary.ammo = WEAPONS[p.primary.id].mag; p.primary.reserve = WEAPONS[p.primary.id].reserve; }

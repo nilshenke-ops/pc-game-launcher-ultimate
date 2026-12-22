@@ -7,7 +7,7 @@ import { fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
 import { softSprite } from "./textures";
 
 const POSE: Record<Kind | "nade" | "res", { pos: [number, number, number]; support: number; supportY: number }> = {
-  pistol: { pos: [0.135, -0.15, -0.4], support: 0.0, supportY: -0.06 }, smg: { pos: [0.14, -0.165, -0.38], support: -0.24, supportY: 0.03 },
+  pistol: { pos: [0.125, -0.135, -0.43], support: 0.0, supportY: -0.06 }, smg: { pos: [0.14, -0.165, -0.38], support: -0.24, supportY: 0.03 },
   rifle: { pos: [0.14, -0.17, -0.4], support: -0.34, supportY: 0.03 }, shotgun: { pos: [0.14, -0.17, -0.41], support: -0.33, supportY: 0.02 },
   sniper: { pos: [0.14, -0.165, -0.38], support: -0.36, supportY: 0.01 }, mg: { pos: [0.16, -0.19, -0.43], support: -0.32, supportY: 0.0 },
   knife: { pos: [0.16, -0.15, -0.3], support: 0, supportY: 0 }, nade: { pos: [0.15, -0.16, -0.3], support: 0, supportY: 0 }, res: { pos: [0.02, -0.2, -0.36], support: 0.1, supportY: 0 },
@@ -34,7 +34,8 @@ export class ViewModel {
     this.faction = faction; this.glove = glove; this.knife = knife; this.holder.remove(this.armL); this.holder.remove(this.armR);
     const a = fpArms(faction, glove); this.armL = a.left; this.armR = a.right; this.holder.add(this.armL); this.holder.add(this.armR); this.key = "";
   }
-  resize(aspect: number) { this.camera.aspect = aspect; this.camera.updateProjectionMatrix(); }
+  /** Portrait screens: widen the view and pull the weapon toward the centre so it stays fully visible. */
+  resize(aspect: number) { const n = Math.max(0, 1 - aspect); this.camera.aspect = aspect; this.camera.fov = 56 + n * 30; this.camera.updateProjectionMatrix(); this.root.position.x = -n * 0.11; this.root.position.z = -n * 0.16; }
   onFire(p: Player, w: WeaponId) {
     const d = WEAPONS[w]; this.kz.kickBy(d.kind === "sniper" ? 5 : d.kind === "shotgun" ? 4.5 : d.kind === "pistol" ? 2.6 : 2.2); this.kp.kickBy(d.kind === "sniper" || d.kind === "shotgun" ? 9 : d.kind === "pistol" ? 7 : 3.5 + Math.random());
     this.sx.kickBy((Math.random() - 0.5) * 0.6);

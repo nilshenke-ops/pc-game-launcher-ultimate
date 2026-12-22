@@ -55,12 +55,12 @@ export function concrete(tint = [150, 154, 156]): PBR {
 /** Wet ground: concrete slabs with puddles (low roughness) and moss in the gaps. */
 export function wetGround(): PBR {
   if (cache.has("wet")) return cache.get("wet")!;
-  const S = 512, n = fbm(S, 4, 5, 5), fine = fbm(S, 64, 2, 11), pud = fbm(S, 3, 4, 33);
+  const S = 512, n = fbm(S, 4, 5, 5), fine = fbm(S, 64, 2, 11);
   const h = new Float32Array(S * S);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, seam = i % 128 < 3 || j % 128 < 3 ? -0.6 : 0; h[k] = fine[k] * 0.6 + n[k] * 0.3 + seam; }
-  const map = paint(S, (i, j) => { const k = j * S + i, wet = pud[k] > 0.6 ? 1 : pud[k] > 0.55 ? 0.5 : 0, seam = h[k] < -0.2, v = 0.42 + n[k] * 0.25 + fine[k] * 0.1 - wet * 0.22; return seam ? [44, 52, 46] : [88 * v * 1.4, 96 * v * 1.4, 102 * v * 1.4]; }, n);
-  const rough = gray(S, (i, j) => { const k = j * S + i; return pud[k] > 0.6 ? 0.14 : pud[k] > 0.55 ? 0.38 : 0.8 - fine[k] * 0.15; });
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 1.6), false), roughnessMap: fromCanvas(rough, false) }; cache.set("wet", r); return r;
+  const map = paint(S, (i, j) => { const k = j * S + i, seam = h[k] < -0.2, v = 0.42 + n[k] * 0.25 + fine[k] * 0.1; return seam ? [44, 52, 46] : [88 * v * 1.4, 96 * v * 1.4, 102 * v * 1.4]; }, n);
+  const rough = gray(S, (i, j) => { const k = j * S + i; return 0.82 - fine[k] * 0.15; });
+  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 1.1), false), roughnessMap: fromCanvas(rough, false) }; cache.set("wet", r); return r;
 }
 /** Planks for crates and the wooden partition. */
 export function wood(dark = false): PBR {

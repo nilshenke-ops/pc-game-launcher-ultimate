@@ -340,6 +340,33 @@ def S_golf(c):
     L = 2.6; bx, bz = -2.12, .55
     cyl((bx - math.sin(a) * L / 2, -.6, bz + math.cos(a) * L / 2), .035, L, M((.8, .8, .85), .15, 1), rot=(0, -22, 0))
     cyl((bx - math.sin(a) * (L - .35), -.6, bz + math.cos(a) * (L - .35)), .06, .7, M((.08, .08, .1), .7), rot=(0, -22, 0))   # grip
+def S_nullpegel(c):
+    pet, dark, yel, rust, conc = M((.03, .24, .28), .35, .3, .4), M((.035, .04, .05), .4, .5), M((.95, .62, .06), .35, 0, .4), M((.55, .1, .05), .5, .2), M((.42, .43, .44), .8)
+    # lighthouse
+    for i in range(4): cone((-3.7, 2.6, .55 + i*1.05), .78 - i*.09, .69 - i*.09, 1.05, M((.8, .08, .06), .4) if i % 2 == 0 else M((.92, .92, .9), .4))
+    cyl((-3.7, 2.6, 4.3), .58, .12, dark); cyl((-3.7, 2.6, 4.62), .3, .55, M((1, .8, .35), .2, 0, 0, 5)); cone((-3.7, 2.6, 5.1), .5, .03, .45, M((.8, .08, .06), .4))
+    t = bpy.data.objects.new('tower', None); bpy.context.collection.objects.link(t)
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and abs(o.location.x + 3.7) < .01]: o.parent = t
+    t.scale = (.4,)*3; t.location = (-1.9, 1.3, 0)
+    # corrugated container and a concrete wall
+    cube((3.6, 2.6, 1.0), (3.2, 1.6, 2.0), rust, .04)
+    for i in range(13): cube((2.15 + i*.24, 1.78, 1.0), (.1, .08, 1.8), rust, .02)
+    cube((0, 3.4, .6), (4.4, .4, 1.2), conc, .05); cube((0, 3.4, 1.24), (4.5, .5, .1), yel, .02)
+    # resonator: ribbed case, glowing core
+    cyl((2.75, -.7, .2), .72, .4, dark, bevel=.06); cyl((2.75, -.7, .95), .34, 1.3, M((.25, .95, 1), .2, 0, 0, 4)); cyl((2.75, -.7, 1.7), .62, .25, dark, bevel=.05)
+    for k in range(4):
+        a = math.radians(45 + k*90); cyl((2.75 + math.cos(a)*.52, -.7 + math.sin(a)*.52, .95), .07, 1.4, yel)
+    tor((2.75, -.7, .95), .5, .05, yel)
+    # rifle, tilted, muzzle to the left
+    before = set(bpy.data.objects)
+    cube((0, 0, 0), (1.9, .3, .46), pet, .06); cube((-1.45, 0, .03), (1.2, .26, .32), dark, .05); cyl((-2.55, 0, .06), .07, 1.3, dark, (0, 90, 0)); cyl((-3.15, 0, .06), .11, .3, dark, (0, 90, 0))
+    for i in range(6): cube((-1.9 + i*.18, 0, .22), (.08, .2, .08), dark, .01)
+    cube((1.45, 0, -.06), (1.1, .2, .3), pet, .06); cube((1.98, 0, -.14), (.16, .24, .62), dark, .05)
+    cube((.45, 0, -.5), (.26, .22, .66), dark, .05, (0, -18, 0)); cube((-.35, 0, -.55), (.36, .2, .8), yel, .05, (0, 12, 0)); tor((.12, 0, -.32), .16, .03, dark, (90, 0, 0))
+    cyl((-.05, 0, .46), .15, .8, dark, (0, 90, 0)); cyl((-.46, 0, .46), .12, .03, M((.2, .8, 1), .1, 0, 1, 1.5), (0, 90, 0)); cube((-.05, 0, .28), (.4, .12, .16), dark, .02)
+    e = bpy.data.objects.new("rifle", None); bpy.context.collection.objects.link(e)
+    for o in set(bpy.data.objects) - before - {e}: o.parent = e
+    e.location = (-.35, -1.3, 1.35); e.rotation_euler = (math.radians(-12), math.radians(12), math.radians(-14)); e.scale = (1.05,)*3
 def render(gid):
     sc = stage(gid, COLORS[gid]); globals()["S_" + gid](hexrgb(COLORS[gid]))
     # soft contact: a slight dark fill so objects read
