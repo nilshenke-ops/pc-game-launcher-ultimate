@@ -24,7 +24,7 @@
 }
 .khb-row.joined .khb-state { color: #34d399; }
 .khb-row.error .khb-state { color: #f87171; }
-.khb-row.kicked .khb-state, .khb-row.ended .khb-state { color: #fbbf24; }
+.khb-row.kicked .khb-state, .khb-row.ended .khb-state, .khb-row.reconnecting .khb-state { color: #fbbf24; }
 .khb-answer-box { display: grid; gap: 8px; }
 .khb-answer-box > .segmented { justify-self: start; }
 .khb-answer-box .field { gap: 6px; }

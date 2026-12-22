@@ -18,12 +18,14 @@ const HEADER = (() => {
   return Buffer.from([...PLAIN_TOKEN].map((c, i) => c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).toString("base64");
 })();
 
-interface FakeServer { wss: WebSocketServer; port: number; logins: string[]; answers: { name: string; content: unknown }[]; close: () => Promise<void> }
+interface FakeServer { wss: WebSocketServer; port: number; logins: string[]; relogins: string[]; answers: { name: string; content: unknown }[]; close: () => Promise<void> }
 const openServers: FakeServer[] = [];
 afterEach(async () => { while (openServers.length) await openServers.pop()!.close(); });
 
 async function startFakeKahoot(): Promise<FakeServer> {
   const logins: string[] = [];
+  const relogins: string[] = [];
+  const players = new Map<string, string>();
   const answers: { name: string; content: unknown }[] = [];
   const http: Server = createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
@@ -62,7 +64,7 @@ async function startFakeKahoot(): Promise<FakeServer> {
             ws.send(JSON.stringify([{ channel: "/meta/connect", successful: true, clientId, ext: { ack: 1, timesync: { tc: Date.now(), ts: Date.now() } }, advice: { reconnect: "retry" } }]));
           }
         } else if (p.channel === "/service/controller") {
-          const data = p.data as { type?: string; name?: string; id?: number; content?: string } | undefined;
+          const data = p.data as { type?: string; name?: string; cid?: string; id?: number; content?: string } | undefined;
           if (data?.type === "login") {
             const name = String(data.name ?? "");
             if (data.content !== "{}") {
@@ -73,13 +75,25 @@ async function startFakeKahoot(): Promise<FakeServer> {
             } else {
               logins.push(name);
               playerName = name;
-              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid: `player-${logins.length}` } }]));
+              const cid = `player-${logins.length}`;
+              players.set(cid, name);
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid } }]));
               // Like Kahoot: the quiz starts right after the login and the first question begins.
               const player = (id: number, content: unknown) => ws.send(JSON.stringify([{ channel: "/service/player", data: { id, type: "message", gameid: "123456", content: JSON.stringify(content) } }]));
               // Field names of the current kahoot.it controller (type, layout, gameBlockIndex, numberOfChoices).
               player(9, { quizQuestionAnswers: [4] });
               player(1, { gameBlockIndex: 0, type: "quiz", layout: "CLASSIC", numberOfChoices: 4, quizQuestionAnswers: [4] });
               player(2, { gameBlockIndex: 0, type: "quiz", layout: "CLASSIC", numberOfChoices: 4, quizQuestionAnswers: [4], timeAvailable: 20000 });
+            }
+          } else if (data?.type === "relogin") {
+            const cid = String(data.cid ?? "");
+            const name = players.get(cid);
+            if (!name) {
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", error: "NONEXISTING_SESSION", description: "Player not found" } }]));
+            } else {
+              relogins.push(cid);
+              playerName = name;
+              ws.send(JSON.stringify([{ channel: "/service/controller", successful: true, data: { type: "loginResponse", cid } }]));
             }
           } else if (data?.id === 45) {
             answers.push({ name: playerName, content: JSON.parse(String(data.content ?? "{}")) });
@@ -91,7 +105,7 @@ async function startFakeKahoot(): Promise<FakeServer> {
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
   const port = (http.address() as AddressInfo).port;
   const server: FakeServer = {
-    wss, port, logins, answers,
+    wss, port, logins, relogins, answers,
     close: async () => {
       for (const c of wss.clients) c.terminate();
       await new Promise<void>((resolve) => wss.close(() => resolve()));
@@ -112,6 +126,9 @@ function deps(port: number): BotDeps {
     clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
     loginDelayMs: 60,
     joinTimeoutMs: 5000,
+    reconnectDelayMs: 50,
+    maxReconnectAttempts: 3,
+    random: () => 0,
   };
 }
 
@@ -160,6 +177,27 @@ describe("Kahoot-Bots über echte WebSockets", () => {
     await waitFor(() => srv.answers.length === 1);
     expect(srv.answers[0]).toEqual({ name: "Bot 1", content: { type: "quiz", choice: 3, questionIndex: 0 } });
     expect(s).toMatchObject({ state: "joined", choice: 3 });
+    bot.stop();
+    await waitFor(() => srv.wss.clients.size === 0);
+  });
+
+  it("verbindet sich nach einem Verbindungsabbruch automatisch neu und meldet sich mit relogin an", async () => {
+    const srv = await startFakeKahoot();
+    let s: BotStatus = { state: "waiting" };
+    const states: BotStatus[] = [];
+    const bot = new KahootBot("Bot 1", deps(srv.port), (x) => { s = x; states.push({ ...x }); });
+    void bot.start("123456");
+    await waitFor(() => s.state === "joined");
+    expect(srv.logins).toEqual(["Bot 1"]);
+
+    // Drop the connection from the server side (lost network connection).
+    for (const c of srv.wss.clients) c.terminate();
+    await waitFor(() => states.some((x) => x.state === "reconnecting"));
+    await waitFor(() => srv.relogins.length === 1);
+    await waitFor(() => s.state === "joined");
+    expect(srv.logins).toEqual(["Bot 1"]); // relogin, not a second login with a duplicate name
+    expect(srv.wss.clients.size).toBe(1);
+
     bot.stop();
     await waitFor(() => srv.wss.clients.size === 0);
   });

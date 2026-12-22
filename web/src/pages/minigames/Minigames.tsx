@@ -53,6 +53,7 @@ const BlockPuzzle = lazy(() => import("./BlockPuzzle"));
 const NutsBolts = lazy(() => import("./NutsBolts"));
 const WallJump = lazy(() => import("./WallJump"));
 const Soccer = lazy(() => import("./Soccer"));
+const WorldGuess = lazy(() => import("./WorldGuess"));
 const TugOfWar = lazy(() => import("./TugOfWar"));
 const GravityRun = lazy(() => import("./GravityRun"));
 const Minigolf = lazy(() => import("./Minigolf"));
@@ -65,14 +66,14 @@ const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction
 const VIEWS: Record<GameId, React.ComponentType> = { nullpegel: Nullpegel, ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
   chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
-  geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, soccer: Soccer, tugofwar: TugOfWar, gravityrun: GravityRun, golf: Minigolf, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
+  welt: WorldGuess, geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, soccer: Soccer, tugofwar: TugOfWar, gravityrun: GravityRun, golf: Minigolf, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 const SECTIONS: { title: string; ids: GameId[] }[] = [
   { title: "Action & 3D", ids: ["nullpegel"] },
   { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
   { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
-  { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
+  { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "welt", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
   { title: "Arcade & Geschick", ids: ["hockey", "bricks", "snake", "blocks", "invaders", "flutter", "walljump", "soccer", "tugofwar", "gravityrun", "golf", "simon", "reaction", "rps"] },
 ];
 /** First sentence of the description – the card is for browsing, the game page has the full text. */
