@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.214.1 – 2026-12-22
+
+### Behoben
+- Große Handys im Querformat und kleine Tablets (900 bis 1023 Pixel breit): Alle Seiten nutzen wieder die volle Breite, statt in einer schmalen Spalte zu kleben.
+
 ## 3.214.0 – 2026-12-22
 
 ### Neu
