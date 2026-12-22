@@ -1,7 +1,7 @@
 // The shared look: one opaque material for everything solid (matte, brass, glow and tint live in the
 // vertex data), one for clear glass, one for water. Uniforms in `U` are shared by all of them.
 import * as THREE from "three";
-import type { Quality } from "../settings";
+import { fancy, type Level } from "../graphics";
 
 export const PAL = { night: "#0E3B43", sea: "#2F7F79", coral: "#F2694B", brass: "#D9A441", cream: "#F6E7C8", ink: "#10202B" };
 export const U = {
@@ -26,12 +26,19 @@ uniform float uTime, uWater, uLamp, uAlarm, uGlow, uCaustic; uniform vec3 uTint;
 varying vec3 vCol; varying vec4 vMat; varying vec3 vLamp; varying vec3 vWP; varying vec3 vOP; varying float vUp;
 float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float caustic(vec2 p, float t) {
+#if SAFE == 1
+  return 0.0;
+#else
   float a = sin(p.x * 1.7 + t) + sin(p.y * 2.1 - t * 1.2) + sin((p.x + p.y) * 1.3 + t * 0.8);
   float b = sin(p.x * 2.3 - t * 0.9 + a) + sin(p.y * 1.9 + t * 1.1 - a);
   return pow(max(0.0, 1.0 - abs(b) * 0.55), 5.0);
+#endif
 }
 /** Deep sea behind the portholes: slow light and passing fish. */
 vec3 porthole(vec3 wp) {
+#if SAFE == 1
+  return vec3(0.03, 0.17, 0.18);
+#else
   vec2 p = vec2(wp.x + wp.z, wp.y);
   vec3 c = mix(vec3(0.012, 0.075, 0.09), vec3(0.05, 0.27, 0.28), smoothstep(-0.6, 0.9, fract(wp.y / 3.4) * 3.4 - 1.9 + 0.12 * sin(p.x * 2.0 + uTime * 0.5)));
   c += 0.06 * caustic(p * 1.4, uTime * 0.5) * vec3(0.5, 1.0, 0.9);
@@ -44,6 +51,7 @@ vec3 porthole(vec3 wp) {
     c = mix(c, vec3(0.006, 0.035, 0.045), (1.0 - smoothstep(-0.012, 0.012, min(body, tail))) * step(0.35, hash21(vec2(cell, fi))));
   }
   return c;
+#endif
 }
 float pattern(vec3 p, float id) {
   if (id < 0.5) return 0.0;
@@ -54,8 +62,8 @@ float pattern(vec3 p, float id) {
   return step(0.5, fract(atan(p.x, p.z) * 1.9));
 }`;
 
-function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } }, standard: boolean, lamps: boolean) {
-  m.defines = { ...(m.defines ?? {}), LAMPS: lamps ? 1 : 0 };
+function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } }, standard: boolean, lamps: boolean, safe: boolean) {
+  m.defines = { ...(m.defines ?? {}), LAMPS: lamps ? 1 : 0, SAFE: safe ? 1 : 0 };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, own);
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${HEAD_V}`).replace("#include <project_vertex>", `#include <project_vertex>\n${BODY_V}`);
@@ -96,15 +104,15 @@ function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern
         #include <opaque_fragment>`);
     s.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => `absaufen-${standard}-${lamps}`;
+  m.customProgramCacheKey = () => `absaufen-${standard}-${lamps}-${safe}`;
 }
 
 export interface SolidMaterial extends THREE.Material { own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } } }
-export function solid(quality: Quality, lamps = false): SolidMaterial {
-  const standard = quality !== "low";
+export function solid(quality: Level, lamps = false): SolidMaterial {
+  const standard = fancy(quality);
   const m = (standard ? new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0 }) : new THREE.MeshLambertMaterial()) as unknown as SolidMaterial;
   m.own = { uTint: { value: new THREE.Color("#ffffff") }, uPattern: { value: 0 }, uFlash: { value: 0 } };
-  patch(m, m.own, standard, lamps);
+  patch(m, m.own, standard, lamps, quality === "safe");
   return m;
 }
 export function glass(): THREE.Material {

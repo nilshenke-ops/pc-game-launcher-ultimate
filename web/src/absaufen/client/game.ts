@@ -1,11 +1,26 @@
 // Holds the running engine for the interface: components call these functions, the engine never imports React.
-import type { ClientMessage } from "../shared/protocol";
+import type { ClientMessage, ServerMessage } from "../shared/protocol";
 import type { World } from "./engine/world";
 import type { Sound } from "./engine/audio";
 import { forgetSession, Net, newCode, savedSession } from "./net";
 import { resetUi, setUi, ui } from "./store";
 
 export const game: { world: World | null; sound: Sound | null; net: Net | null } = { world: null, sound: null, net: null };
+/** Kept while the picture is being rebuilt; the new engine starts with these. */
+const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
+function deliver(m: ServerMessage) {
+  if (game.world) game.world.message(m);
+  else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
+}
+/** Connects a new engine to the running game, exactly where the old one stopped. */
+export function attach(w: World) {
+  game.world = w; w.net = game.net;
+  if (!game.net) return;
+  const now = ui().state;
+  if (missed.welcome) w.message(missed.welcome);
+  if (missed.state) w.message(missed.state); else if (now && ui().screen === "game") w.message({ t: "state", s: now });
+  missed.welcome = missed.state = null;
+}
 export const send = (m: ClientMessage) => game.net?.send(m);
 export const click = () => game.sound?.play("click");
 
@@ -22,7 +37,7 @@ let joining = 0;
 /** `alone`: no server, the game core runs in this page. */
 export async function join(code: string, name: string, create: boolean, alone = false) {
   const turn = ++joining;
-  game.net?.stop();
+  game.net?.stop(); missed.welcome = missed.state = null;
   setUi({ screen: "connecting", error: "", code, solo: alone, state: null, net: "ok", notes: [] });
   if (alone) {
     try { solo ??= await import("./solo"); } catch { leave(); setUi({ error: "assets" }); return; }
@@ -31,7 +46,7 @@ export async function join(code: string, name: string, create: boolean, alone = 
   let attempts = 0;
   const open = (c: string) => {
     const net: Net = new Net(c, name, create, {
-      message: (m) => game.world?.message(m),
+      message: deliver,
       status: (s, tries) => {
         if (s !== "open") game.world?.input.unlock();
         setUi({ net: s === "open" ? "ok" : s, tries, ...(s === "open" ? {} : { table: null }) });

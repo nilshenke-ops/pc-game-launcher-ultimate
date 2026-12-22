@@ -71,7 +71,7 @@ CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npm run deploy:cloud
 
 ### Automatisch über GitHub
 
-`.github/workflows/cloud-worker.yml` veröffentlicht den Worker bei Änderungen an Worker, Cloud-Seite oder Konfiguration. Dafür die Repository-Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen (optional `CLOUDFLARE_D1_DATABASE_ID`). Ohne Token überspringt sich der Lauf mit einem Hinweis, statt rot zu werden.
+`.github/workflows/cloud-worker.yml` veröffentlicht Website und Worker bei jeder Änderung auf `main`. Vorher laufen die Web-Tests; schlägt einer fehl, bleibt die Website unverändert. Dafür die Repository-Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen (optional `CLOUDFLARE_D1_DATABASE_ID`). Ohne Token überspringt sich der Lauf mit einem Hinweis, statt rot zu werden.
 
 ## Mehrere Konten und was mitreist
 

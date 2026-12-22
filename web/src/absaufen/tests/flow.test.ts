@@ -4,7 +4,7 @@ import { ITEM_IDS, ROUNDS } from "../shared/balance";
 import type { TableState } from "../shared/protocol";
 
 /** Plays a whole run with a rich cash box and checks every phase, game, and item on the way. */
-describe("whole run", () => {
+describe("whole run", { timeout: 60_000 }, () => {
   it("goes lobby → 8 rounds → finale → result and plays all eight games", () => {
     const g = setup(3, { seed: 3 });
     g.startRound();

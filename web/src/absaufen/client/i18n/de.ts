@@ -25,6 +25,11 @@ export const de = {
     nogl: "Dein Browser kann kein 3D (WebGL 2) anzeigen. Aktualisiere den Browser oder schalte die Grafikbeschleunigung ein.",
     assets: "Das Spiel konnte nicht geladen werden. Prüfe die Verbindung und lade neu.", reload: "Neu laden",
   },
+  gfx: {
+    title: "Das Bild startet neu", text: "Dein Browser hat das 3D-Bild abgebrochen. Gleich geht es weiter, dein Platz bleibt.",
+    failed: "Das 3D-Bild startet nicht", help: "Schließe andere Tabs und Apps und versuch es noch einmal. Hilft das nicht, lade die Seite neu.", retry: "Noch einmal versuchen",
+    chip: "Grafikchip: {chip}", simpler: "Das Bild ist jetzt einfacher, damit es stabil läuft.", voice: "Der Sprachchat ist jetzt aus. Schalte ihn in den Einstellungen wieder ein.",
+  },
   turn: { title: "Dreh dein Gerät", text: "Dieses Schiff fährt nur quer. Im Querformat siehst du genug vom Deck.", go: "Quer spielen", lock: "Tut sich nichts? Dann schalte die Drehsperre im Kontrollzentrum aus." },
   download: {
     title: "Herunterladen, wenn du magst", free: "Musst du nicht: Das Spiel läuft komplett im Browser.",

@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.215.1 – 2026-12-22
+
+### Behoben
+- ABSAUFEN!: Bricht das Handy das 3D-Bild ab, blieb der Bildschirm weiß. Jetzt startet das Bild von selbst neu, einfacher und stabiler, und die Runde geht weiter.
+- ABSAUFEN!: Die Grafikstufe lässt sich mitten in der Fahrt ändern, ohne die Verbindung zu verlieren.
+- ABSAUFEN!: Die Bildschärfe passt sich wieder an Gerät und Tempo an.
+
+### Verbessert
+- Jede Änderung landet nach bestandenen Tests automatisch auf der Webseite.
+
 ## 3.215.0 – 2026-12-22
 
 ### Neu

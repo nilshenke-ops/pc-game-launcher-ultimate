@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { COLORS, type EmoteId } from "../../shared/balance";
 import type { Look } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
-import type { Quality } from "../settings";
+import type { Level } from "../graphics";
 import { merge, primitive, at, type Assets, type Part } from "./assets";
 import { PAL, TextSprite, solid, type SolidMaterial } from "./materials";
 
@@ -43,7 +43,7 @@ export class Avatar {
   hatOn = true;
   private hatFly = 0;
 
-  constructor(private assets: Assets, quality: Quality, look: Look, name: string) {
+  constructor(private assets: Assets, quality: Level, look: Look, name: string) {
     this.mat = solid(quality);
     for (const n of BONES) { const b = new THREE.Bone(); b.name = n; this.bones[n] = b; }
     for (const n of BONES) {
@@ -157,7 +157,7 @@ export class Hands {
   mat: SolidMaterial;
   private L = new THREE.Group(); private R = new THREE.Group();
   private t = 0; private phase = 0; private grab = 0; private push = 0; private throwing = 0;
-  constructor(assets: Assets, quality: Quality, look: Look) {
+  constructor(assets: Assets, quality: Level, look: Look) {
     this.mat = solid(quality);
     this.look(look);
     const joint = (n: string) => assets.joints.get(n)!;

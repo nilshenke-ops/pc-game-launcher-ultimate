@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { EMOTES } from "../../shared/balance";
+import { forgetTrouble } from "../graphics";
 import { de, fmt } from "../i18n/de";
 import { useSettings, type Quality } from "../settings";
 import { me, setUi, useUi } from "../store";
@@ -29,7 +30,7 @@ export function SettingsMenu() {
           <h3>{t.sound}</h3>
           <Slider label={t.music} value={c.music} set={(v) => c.set({ music: v })} /><Slider label={t.effects} value={c.effects} set={(v) => { c.set({ effects: v }); game.sound?.play("chips"); }} /><Slider label={t.voices} value={c.voices} set={(v) => c.set({ voices: v })} />
           <h3>{t.view}</h3>
-          <div className="ab-seg" role="radiogroup" aria-label={t.quality}>{(["auto", "low", "medium", "high"] as (Quality | "auto")[]).map((q) => <button key={q} type="button" role="radio" aria-checked={c.quality === q} onClick={() => c.set({ quality: q })}>{t.qualities[q]}</button>)}</div>
+          <div className="ab-seg" role="radiogroup" aria-label={t.quality}>{(["auto", "low", "medium", "high"] as (Quality | "auto")[]).map((q) => <button key={q} type="button" role="radio" aria-checked={c.quality === q} onClick={() => { forgetTrouble(); c.set({ quality: q }); }}>{t.qualities[q]}</button>)}</div>
           <Slider label={t.fov} value={c.fov} min={65} max={100} step={1} unit={(v) => `${v}°`} set={(v) => c.set({ fov: v })} />
           <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString("de-DE", { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />
           <Check label={t.shake} on={c.lessShake} set={(v) => c.set({ lessShake: v })} /><Check label={t.colorAid} on={c.colorAid} set={(v) => c.set({ colorAid: v })} /><Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
@@ -65,6 +66,16 @@ export function Chat() {
       <input ref={ref} value={text} maxLength={200} placeholder={de.chat.placeholder} aria-label={de.chat.placeholder} onChange={(e) => set(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") close(); }} onBlur={() => window.setTimeout(() => setUi({ overlay: "none" }), 150)} />
       <Btn kind="main" type="submit" onClick={undefined}>{de.chat.send}</Btn>
     </form>
+  );
+}
+
+/** The browser dropped the 3D picture: it is being started again, or that failed for good. */
+export function PictureNotice({ failed, never, chip, onRetry }: { failed: boolean; never: boolean; chip: string; onRetry: () => void }) {
+  return (
+    <div className="ab-shade" data-testid="picture"><Plate className="ab-net"><h2>{failed ? de.gfx.failed : de.gfx.title}</h2>
+      <p role="status">{never ? de.errors.nogl : failed ? de.gfx.help : de.gfx.text}</p>
+      {failed ? <><div className="ab-row"><Btn kind="main" onClick={onRetry}>{de.gfx.retry}</Btn><Btn onClick={() => location.reload()}>{de.errors.reload}</Btn></div>{chip && <small>{fmt(de.gfx.chip, { chip })}</small>}</> : <div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div>}
+    </Plate></div>
   );
 }
 

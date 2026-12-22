@@ -26,3 +26,6 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 - **Allein spielen** läuft mit demselben Spielkern direkt im Browser, ohne Server. Darum geht es nach dem Speichern auch ohne Internet. Bei Crews entscheidet weiterhin nur der Server.
 - **Nur Querformat auf Handy und iPad.** Im Hochformat verdeckt ein Schild das Spiel. Android dreht nach einem Tipp selbst, Apple erlaubt das Webseiten nicht. Die Runde läuft hinter dem Schild weiter.
 - **Controller** geht am Computer, Handy und iPad, auch in allen Menüs. Die Tastenhinweise passen sich an (Xbox oder PlayStation). Tastatur und Maus bleiben die Standardsteuerung.
+- **Bild bricht ab.** Beendet der Browser die 3D-Grafik (meist auf Handys), baut das Spiel das Bild selbst neu auf: beim ersten Mal einfacher, beim zweiten Mal in einer Notstufe. Platz, Kasse und Runde bleiben. Das Gerät merkt sich die Stufe 7 Tage oder bis jemand die Grafik selbst wählt.
+- **Android startet mit „Einfach“.** Die Grafiktreiber dort sind zu unterschiedlich. „Mittel“ und „Schön“ lassen sich in den Einstellungen wählen.
+- **Website folgt `main`.** Jede Änderung wird nach bestandenen Tests veröffentlicht. Dabei starten die Spielräume kurz neu; laufende Fahrten gehen danach weiter.

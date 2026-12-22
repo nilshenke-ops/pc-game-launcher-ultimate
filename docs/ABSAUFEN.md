@@ -18,7 +18,7 @@ npm run test:absaufen        # Browser: 2 und 6 Personen, Abbruch, ganze Fahrt, 
 ## Online bringen
 Der Worker der Website enthält auch den Spielserver, ein eigener Server ist nicht nötig.
 1. Nach Änderungen am Serverteil `npm run build:absaufen-server` ausführen und `cloud-account-worker/src/absaufen.js` mit einchecken.
-2. Nach `main` übernehmen. „Cloud-Worker veröffentlichen“ baut Website und Worker und legt den Spielraum-Speicher selbst an.
+2. Nach `main` übernehmen. „Cloud-Worker veröffentlichen“ startet bei jeder Änderung von selbst, prüft die Tests, baut Website und Worker und legt den Spielraum-Speicher selbst an.
 3. Zum Prüfen zwei Geräte öffnen, Raum gründen, mit dem Code beitreten.
 
 Cloudflares kostenlose Stufe hat Tagesgrenzen für Durable Objects. Bei sehr vielen gleichzeitigen Räumen lohnt ein Blick in das Cloudflare-Dashboard.

@@ -81,5 +81,7 @@ git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bo
   -m "$(git log --no-merges --reverse --pretty='- %s' "$TAG"..HEAD -- "${PATHS[@]}" | head -20)"
 git push origin HEAD:main
 gh workflow run release.yml --ref main
+# the push above starts no workflow by itself, so the website is told about the new version here
+gh workflow run cloud-worker.yml --ref main
 say "Version $NEXT ausgelöst – der Release-Workflow baut jetzt Webseite und Windows-Begleiter."
 summary "Version $NEXT ausgelöst (vorher $TAG)."

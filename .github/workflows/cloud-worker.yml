@@ -1,22 +1,18 @@
 # Deploys the one Worker that serves the hosted website and /api/account (D1).
+# Runs on every push to main, so the website always shows the latest state. The tests come first: if one fails,
+# nothing is deployed and the website stays as it is.
 # Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; optional CLOUDFLARE_D1_DATABASE_ID.
 name: Cloud-Worker veröffentlichen
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "cloud-account-worker/**"
-      - "web/src/lib/cloud-account.ts"
-      - "web/src/pages/Cloud.tsx"
-      - "wrangler.json"
-      - "scripts/deploy-cloud-worker.sh"
-      - ".github/workflows/cloud-worker.yml"
 permissions:
   contents: read
 concurrency:
   group: cloud-worker
-  cancel-in-progress: true
+  # never stop halfway through a migration; of several waiting pushes only the newest is deployed
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -40,6 +36,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - if: steps.gate.outputs.ready == '1'
+        name: Tests
+        working-directory: web
+        run: npm ci && npm test
       - if: steps.gate.outputs.ready == '1'
         name: Bauen, migrieren, veröffentlichen
         env:

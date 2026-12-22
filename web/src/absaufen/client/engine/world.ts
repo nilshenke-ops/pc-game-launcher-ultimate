@@ -6,7 +6,8 @@ import { buildLevel, DECK_HEIGHT, lobbyLevel, type Level } from "../../shared/le
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, type ChoreState, type GameState, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import { de, fmt } from "../i18n/de";
-import { settings, type Quality } from "../settings";
+import { settings } from "../settings";
+import { fancy, type Level as Detail } from "../graphics";
 import { pushNote, setUi, ui } from "../store";
 import type { Net } from "../net";
 import type { Assets } from "./assets";
@@ -65,25 +66,25 @@ export class World {
   private v = new THREE.Vector3(); private v2 = new THREE.Vector3();
   private disposed = false;
 
-  constructor(private gl: THREE.WebGLRenderer, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private assets: Assets, private sound: Sound, private quality: Quality, private setDpr: (d: number) => void) {
-    this.dpr = quality === "high" ? Math.min(2, devicePixelRatio) : quality === "medium" ? Math.min(1.5, devicePixelRatio) : Math.min(1, devicePixelRatio);
+  constructor(private gl: THREE.WebGLRenderer, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private assets: Assets, private sound: Sound, private quality: Detail, private setDpr: (d: number) => void) {
+    this.dpr = quality === "high" ? Math.min(2, devicePixelRatio) : quality === "medium" ? Math.min(1.5, devicePixelRatio) : quality === "low" ? Math.min(1, devicePixelRatio) : 0.75;
     setDpr(this.dpr);
     this.mat = solid(quality); this.lampMat = solid(quality, true); this.flashMat = solid(quality);
     gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.3;
-    gl.shadowMap.enabled = quality !== "low"; gl.shadowMap.type = THREE.PCFShadowMap;
+    gl.shadowMap.enabled = fancy(quality); gl.shadowMap.type = THREE.PCFShadowMap;
     scene.background = new THREE.Color("#0A2A31");
     scene.fog = new THREE.Fog("#12424B", 14, 50);
-    if (quality !== "low") scene.environment = this.environment();
+    if (fancy(quality)) scene.environment = this.environment();
     scene.environmentIntensity = 0.62;
     this.hemi = new THREE.HemisphereLight("#A5D8D8", "#6B5340", 1.5);
     this.key = new THREE.SpotLight("#FFD7A0", 60, 16, 1.15, 0.75, 1.4);
-    this.key.castShadow = quality !== "low";
+    this.key.castShadow = fancy(quality);
     this.key.shadow.mapSize.setScalar(quality === "high" ? 1024 : 512); this.key.shadow.bias = -0.002; this.key.shadow.normalBias = 0.03; this.key.shadow.camera.near = 0.4; this.key.shadow.camera.far = 14;
     scene.add(this.hemi, this.key, this.key.target);
     this.waterMat = waterMaterial();
-    const geo = new THREE.PlaneGeometry(36, 22, quality === "low" ? 24 : 60, quality === "low" ? 16 : 36); geo.rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(36, 22, fancy(quality) ? 60 : 24, fancy(quality) ? 36 : 16); geo.rotateX(-Math.PI / 2);
     this.water = new THREE.Mesh(geo, this.waterMat); this.water.renderOrder = 2; this.water.visible = false;
-    this.fx = new Fx(assets, this.mat, quality === "low");
+    this.fx = new Fx(assets, this.mat, !fancy(quality));
     scene.add(this.water, this.fx.root);
     camera.near = 0.05; camera.far = 90; camera.rotation.order = "YXZ";
     this.input = new InputManager(gl.domElement, (a) => this.action(a));
@@ -238,6 +239,8 @@ export class World {
 
   private reconcile(q: PosRow, water: number) {
     this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & FLAG.ragdoll) > 0; this.mods.float = (q[6] & FLAG.float) > 0;
+    // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
+    if (q[8] > this.seq) { this.seq = q[8]; this.outbox.length = 0; }
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
     if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
     if (h.seq === seq) this.corrections++;
@@ -578,8 +581,8 @@ export class World {
     const near = this.ship?.nearestLamp(this.camera.position.x, this.camera.position.y - 1.2, this.camera.position.z);
     if (near) { this.lamp.lerp(this.v.set(near.x, near.y + 0.35, near.z), Math.min(1, dt * 3)); this.key.color.lerp(near.color, Math.min(1, dt * 3)); }
     this.key.position.copy(this.lamp); this.key.target.position.set(this.lamp.x, this.lamp.y - 3, this.lamp.z + 0.01);
-    this.key.intensity = (this.quality === "low" ? 34 : 30) * this.power;
-    this.hemi.intensity = (this.quality === "low" ? 1.95 : 1.5) * (0.3 + 0.7 * this.power);
+    this.key.intensity = (fancy(this.quality) ? 30 : 34) * this.power;
+    this.hemi.intensity = (fancy(this.quality) ? 1.5 : 1.95) * (0.3 + 0.7 * this.power);
     // music follows the water
     const phase = s?.phase;
     if (!s || phase === "lobby") this.sound.music(2, false);
@@ -692,7 +695,7 @@ export class World {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.voice.dispose(); this.net?.stop(); this.net = null; this.input.unlock();
+    this.voice.dispose(); this.net = null; // the line belongs to `game`: it survives a rebuilt picture this.input.unlock();
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
@@ -701,6 +704,7 @@ export class World {
     this.setLevel("attract", buildLevel(4), false);
   }
   dispose() {
+    if (this.voice.on) { this.voice.disable(); pushNote(de.gfx.voice, "info"); }
     this.leave();
     this.disposed = true;
     this.input.dispose(); this.fx.dispose(); this.ship?.dispose();
