@@ -1,5 +1,5 @@
 // Return-to-player per game, measured with at least one million simulated plays each.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ALLIN, BOILER, CHESTS, CRABS } from "../shared/balance";
 import { crashPoint } from "../server/games/boiler";
 import { cannonFactor, WHEEL } from "../server/games/cannon";
@@ -10,6 +10,7 @@ import { blackjackFactor, handValue, newDeck } from "../server/games/blackjack";
 import { seededRng } from "./helpers";
 
 const N = 1_000_000;
+vi.setConfig({ testTimeout: 60_000 }); // a million plays take more than the default 5 s on a slow build machine
 const rtp = (play: () => number) => { let s = 0; for (let i = 0; i < N; i++) s += play(); return s / N; };
 const results: Record<string, number> = {};
 const check = (name: string, value: number, lo = 0.96, hi = 1.0) => {
