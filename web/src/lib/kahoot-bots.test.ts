@@ -33,6 +33,20 @@ describe("Kahoot challenge und Verbindungstoken", () => {
     expect(() => solveChallenge("console.log('nichts')")).toThrow();
   });
 
+  it("löst das aktuelle Challenge-Format (erste '='-Zuweisung bis ';', erstes Wort-String-Literal)", () => {
+    // Same extraction as the current kahoot.it controller: no "decode.call" or "var offset" required.
+    const message = "V10tWQX5hk9F6MYjKl";
+    const snippet = `var _a\u2003=\u2003((84*33)*28)+28*61;function decode(e){return e}foo('${message}');`;
+    const key = solveChallenge(snippet);
+    let expected = "";
+    for (let i = 0; i < message.length; i++) expected += String.fromCharCode(((message.charCodeAt(i) * i + 79324) % 77) + 48);
+    expect(key).toBe(expected);
+    // A snippet with an all-uppercase message in the old form keeps working as well.
+    const legacy = `decode.call(this, 'ABCD'); var offset = 5 * (2 + 3);`;
+    expect(solveChallenge(legacy)).toHaveLength(4);
+    expect(() => solveChallenge(`foo('ABCD'); var x = process.exit(1);`)).toThrow();
+  });
+
   it("XORt den Base64-Sessiontoken zyklisch mit dem Schlüssel", () => {
     const key = solveChallenge(CHALLENGE);
     const plain = "85aa1bd52520b9f3c3d7fdc41f55113c";
@@ -106,7 +120,7 @@ function harness(over: Partial<BotDeps> = {}) {
     now: () => clock,
     setTimeout: (fn, ms) => { const id = nextId++; timers.push({ id, fn, at: clock + ms }); return id; },
     clearTimeout: (id) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); },
-    userAgent: "TestBrowser/1.0", screen: { width: 1920, height: 1080 }, loginDelayMs: 800, joinTimeoutMs: 20_000,
+    loginDelayMs: 800, joinTimeoutMs: 20_000,
     ...over,
   };
   const advance = (ms: number) => {
@@ -156,8 +170,7 @@ describe("KahootBot: Beitritt über CometD", () => {
     expect(bot.status.state).toBe("joining");
     expect(states[states.length - 1].state).toBe("joining");
     const login = ws.sent.find((m) => m.channel === "/service/controller")!;
-    expect(login).toMatchObject({ clientId: "cid-1", data: { gameid: "123456", host: "kahoot.it", name: "Bot 1", type: "login" }, ext: {} });
-    expect(JSON.parse(String((login.data as { content: string }).content))).toEqual({ device: { userAgent: "TestBrowser/1.0", screen: { width: 1920, height: 1080 } } });
+    expect(login).toMatchObject({ clientId: "cid-1", data: { gameid: "123456", host: "kahoot.it", name: "Bot 1", type: "login", content: "{}" }, ext: {} });
 
     ws.receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-9" } });
     expect(bot.status.state).toBe("joined");
@@ -345,6 +358,9 @@ describe("Kahoot-Fragen und Farbwahl", () => {
     expect(parseKahootQuestion({ gameBlockIndex: 4, type: "quiz" }, [4, 4, 4, 4, 3])).toEqual({ index: 4, layout: "", choices: 3 });
     expect(parseKahootQuestion({ gameBlockIndex: 5, type: "quiz", numberOfChoices: 9 })).toEqual({ index: 5, layout: "", choices: 4 });
     expect(parseKahootQuestion({ gameBlockIndex: 6, type: "quiz" })).toEqual({ index: 6, layout: "", choices: 4 });
+    // Current fields win over the older spellings when both are present.
+    expect(parseKahootQuestion({ gameBlockIndex: 7, questionIndex: 9, type: "quiz", gameBlockType: "open_ended", layout: "TRUE_FALSE", gameBlockLayout: "CLASSIC", numberOfChoices: 2 }))
+      .toEqual({ index: 7, layout: "TRUE_FALSE", choices: 2 });
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "open_ended" })).toBeNull();
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "multiple_select_quiz", numberOfChoices: 6 })).toBeNull();
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "jumble", numberOfChoices: 4 })).toBeNull();
@@ -400,7 +416,7 @@ describe("KahootBot: Antworten", () => {
       channel: "/service/controller", clientId: "cid-1", ext: {},
       data: { gameid: "123456", host: "kahoot.it", id: 45, type: "message" },
     });
-    expect(h.answerContent(0)).toEqual({ choice: 2, questionIndex: 0, meta: { lag: 30 }, type: "quiz" });
+    expect(h.answerContent(0)).toEqual({ type: "quiz", choice: 2, questionIndex: 0 });
     expect(h.bot.status).toEqual({ state: "joined", choice: 2 });
 
     // The same question index again is not answered twice.
