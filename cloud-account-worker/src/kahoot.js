@@ -228,6 +228,70 @@ function forwardClose(peer, ev) {
   } catch { try { peer.close(); } catch { /* already closed */ } }
 }
 
+// ------------------------------------------------------------------ temporary debug (remove after diagnosis)
+
+export async function handleKahootDebug(request, env, url, fetcher = fetch) {
+  const cors = corsHeaders(request, env, "GET, OPTIONS");
+  const json = (body, status) => jsonResponse(body, status, cors);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  const pin = (url.searchParams.get("pin") ?? "").trim();
+  const token = (url.searchParams.get("token") ?? "").trim();
+  const name = (url.searchParams.get("name") ?? "DebugBot").trim().replace(/[^A-Za-z0-9 ]/g, "").slice(0, 15) || "DebugBot";
+  const waitMs = Math.min(12000, Math.max(1000, Number(url.searchParams.get("wait") ?? 6000) || 6000));
+  const events = [];
+  const t0 = Date.now();
+  const add = (ev, extra = {}) => events.push({ t: Date.now() - t0, ...extra, ev });
+  let ws;
+  try {
+    const upstream = await fetcher(`https://kahoot.it/cometd/${pin}/${encodeURIComponent(token)}`, {
+      headers: {
+        "Upgrade": "websocket", "Origin": "https://kahoot.it", "User-Agent": UA,
+        "Accept-Language": "en-US,en;q=0.8", "Cache-Control": "no-cache", "Pragma": "no-cache",
+      },
+    });
+    add("fetch", { status: upstream.status, hasWs: !!upstream.webSocket });
+    if (upstream.status !== 101 || !upstream.webSocket) return json({ ok: false, events }, 200);
+    ws = upstream.webSocket;
+    ws.accept();
+    let clientId = "";
+    let seq = 0;
+    let connectSent = false;
+    const send = (msgs) => {
+      const framed = msgs.map((m) => ({ id: String(++seq), ...(clientId ? { clientId } : {}), ...m }));
+      add("send", framed);
+      ws.send(JSON.stringify(framed));
+    };
+    ws.addEventListener("message", (ev) => {
+      const d = ev.data;
+      let text;
+      if (typeof d === "string") text = d;
+      else if (d instanceof ArrayBuffer) text = new TextDecoder().decode(d);
+      else text = `[non-string ${d?.constructor?.name ?? typeof d}]`;
+      add("message", { dataType: typeof d, ctor: d?.constructor?.name, text: text.slice(0, 800) });
+      let list;
+      try { list = JSON.parse(text); } catch { return; }
+      for (const p of list) {
+        if (p.channel === "/meta/handshake" && p.clientId) {
+          clientId = String(p.clientId);
+          send([{ channel: "/meta/connect", connectionType: "websocket", advice: { timeout: 0 }, ext: { ack: 0, timesync: { l: 0, o: 0, tc: Date.now() } } }]);
+        } else if (p.channel === "/meta/connect" && !connectSent) {
+          connectSent = true;
+          send([{ channel: "/meta/connect", connectionType: "websocket", ext: { ack: 1, timesync: { l: 0, o: 0, tc: Date.now() } } }]);
+          setTimeout(() => send([{ channel: "/service/controller", data: { gameid: pin, host: "kahoot.it", name, type: "login", content: "{}" }, ext: {} }]), 800);
+        }
+      }
+    });
+    ws.addEventListener("close", (ev) => add("close", { code: ev?.code, reason: ev?.reason }));
+    ws.addEventListener("error", (ev) => add("error", { msg: String(ev?.message ?? ev) }));
+    await new Promise((r) => setTimeout(r, waitMs));
+    try { ws.close(); } catch { /* gone */ }
+    return json({ ok: true, events }, 200);
+  } catch (e) {
+    add("exception", { msg: String(e?.stack ?? e) });
+    return json({ ok: false, events }, 200);
+  }
+}
+
 // ------------------------------------------------------------------ releasing an old controller
 
 const ID_RX = /^[A-Za-z0-9_-]{1,128}$/;

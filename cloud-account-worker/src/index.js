@@ -19,7 +19,7 @@
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
-import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "./kahoot.js";
+import { handleKahoot, handleKahootDebug, handleKahootDisconnect, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
 import { corsHeaders, fail, json } from "./http.js";
 
@@ -51,6 +51,7 @@ export default {
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
     if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
+    if (url.pathname === "/api/kahoot/debug") return handleKahootDebug(request, env, url);
     if (url.pathname === "/api/kahoot/ws") return handleKahootSocket(request, env, url);
     if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
