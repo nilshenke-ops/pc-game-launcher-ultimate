@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.215.1",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.1/PCGameLauncherCompanion.exe",
+    "size": 113816591,
+    "sha256": "61b9b1daff28cb92517543b2b5e2219970b27a39390fb6722482e2ff0485f35e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.215.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.1/PCGameLauncherCompanion-3.215.1-win-x64.zip",
+      "size": 107957710,
+      "sha256": "b408c3d68a75278923a756dd02f02705c39ed523559f6bb983e76e9d840f5725"
+    },
+    "notes": "Jede Änderung landet nach bestandenen Tests automatisch auf der Webseite.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Jede Änderung landet nach bestandenen Tests automatisch auf der Webseite."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Bricht das Handy das 3D-Bild ab, blieb der Bildschirm weiß. Jetzt startet das Bild von selbst neu, einfacher und stabiler, und die Runde geht weiter.",
+        "ABSAUFEN!: Die Grafikstufe lässt sich mitten in der Fahrt ändern, ohne die Verbindung zu verlieren.",
+        "ABSAUFEN!: Die Bildschärfe passt sich wieder an Gerät und Tempo an."
+      ]
+    },
+    "signature": "VqyOYTxTCc631bRO7GWRyQYNsSndL3ux5umXvB136Z3dxix0/xdPpTx8Zo5k+TS8p1xV2IyJv71/DyZGfQgffQ=="
+  },
+  {
     "version": "3.215.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1269,29 +1297,5 @@
       "behoben": []
     },
     "signature": "mphhacRBI+8IOUPbJqZprMYSyrk+VC2qgRESjOaEIa7Piq22op9R6tlKVBhwqhGwP/uycGOQL7wu+Ln87XSf6Q=="
-  },
-  {
-    "version": "3.173.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.173.0/PCGameLauncherCompanion.exe",
-    "size": 109573758,
-    "sha256": "8698f47b2da2eead2748b8a7c0db467fd456e68ef4c12eaed80bc2cf21c0cbe8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.173.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.173.0/PCGameLauncherCompanion-3.173.0-win-x64.zip",
-      "size": 103835638,
-      "sha256": "46611473374fbb6861978431efe4d81c7e52670008c9c95370c202abbbd2e4d2"
-    },
-    "notes": "Minigolf füllt PC, Handy und iPad in Hoch- und Querformat randlos aus und dreht sich beim Drehen des Geräts sofort mit.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf füllt PC, Handy und iPad in Hoch- und Querformat randlos aus und dreht sich beim Drehen des Geräts sofort mit."
-      ],
-      "behoben": []
-    },
-    "signature": "KFQiiohYlmEvqahp692OaRN0XR2Nyr3VQsokESkAp8m42HTW5woLonjqakp1ZYNXfm5EjZgVD8D6L77he4mrgA=="
   }
 ]
