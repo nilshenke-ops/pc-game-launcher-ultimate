@@ -26,6 +26,10 @@
       {
         "name": "PLAY_ROOM",
         "class_name": "GameRoom"
+      },
+      {
+        "name": "ABSAUFEN_ROOM",
+        "class_name": "AbsaufenRoom"
       }
     ]
   },
@@ -40,6 +44,12 @@
       "tag": "v2",
       "new_sqlite_classes": [
         "GameRoom"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "AbsaufenRoom"
       ]
     }
   ],
