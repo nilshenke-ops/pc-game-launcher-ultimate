@@ -1,24 +1,35 @@
 {
-  "version": "3.214.1",
+  "version": "3.215.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion.exe",
-  "size": 113795572,
-  "sha256": "f43f6df380882ed16b827e471a44ca21959bb764f60460d4d0a131ab38583ea7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.0/PCGameLauncherCompanion.exe",
+  "size": 113815863,
+  "sha256": "f1629278e4bae9c392ac51500b674d28a598945a3c7d5c1dd69405968c669c4b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.214.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion-3.214.1-win-x64.zip",
-    "size": 107934257,
-    "sha256": "5aad958e720ab251badd570e984a8aeca226114cf4015f6d9999d91976f6520c"
+    "fileName": "PCGameLauncherCompanion-3.215.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.0/PCGameLauncherCompanion-3.215.0-win-x64.zip",
+    "size": 107958003,
+    "sha256": "bd5ea5a1ec34a4b7d9a7835853d4ff77e5aac3a54f087bc9cc662d1d9dbfd06b"
   },
-  "notes": "",
+  "notes": "Online spielen in fast allen Minispielen: Blockfall, Sternenwächter, Flatterflug, Wandsprung, Gravity Run, Minigolf, Merkmuster, Lichter aus, Schiebepuzzle und viele mehr. Alle starten gleichzeitig mit derselben Aufgabe, je nach Spiel 2 bis 8 Spieler. · Blockfall: Du siehst die Felder der anderen und schickst ihnen Reihen. Flatterflug, Wandsprung und Gravity Run: Die anderen sind live auf derselben Strecke. · Minigolf online: Ihr schlagt abwechselnd und seht jeden Schlag des anderen.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
+    "neu": [
+      "Online spielen in fast allen Minispielen: Blockfall, Sternenwächter, Flatterflug, Wandsprung, Gravity Run, Minigolf, Merkmuster, Lichter aus, Schiebepuzzle und viele mehr. Alle starten gleichzeitig mit derselben Aufgabe, je nach Spiel 2 bis 8 Spieler.",
+      "Blockfall: Du siehst die Felder der anderen und schickst ihnen Reihen. Flatterflug, Wandsprung und Gravity Run: Die anderen sind live auf derselben Strecke.",
+      "Minigolf online: Ihr schlagt abwechselnd und seht jeden Schlag des anderen.",
+      "Freunde lassen sich jetzt in jedes Online-Spiel direkt einladen."
+    ],
+    "verbessert": [
+      "Air-Hockey, Kopfball-Fußball und Tauziehen verbinden eure Geräte wenn möglich direkt miteinander und laufen dadurch flüssiger.",
+      "Jeder im Raum kann das Spiel und die Revanche starten, nicht nur, wer den Raum erstellt hat.",
+      "Countdown, laufende Punktetafel und Ergebnis mit Plätzen in den Online-Duellen."
+    ],
     "behoben": [
-      "Große Handys im Querformat und kleine Tablets (900 bis 1023 Pixel breit): Alle Seiten nutzen wieder die volle Breite, statt in einer schmalen Spalte zu kleben."
+      "Air-Hockey und andere schnelle Spiele warfen nach wenigen Sekunden aus dem Raum, weil der Server zu viele Nachrichten sperrte.",
+      "Reißt die Verbindung kurz ab, verbindet sich das Spiel von selbst neu und geht weiter.",
+      "Schiebepuzzle: Die Zahlen sind wieder sichtbar, und das Brett passt aufs Handy."
     ]
   },
-  "signature": "Twxg2jgD+FTaItHTiRpOdhcM8+YJNwhwh2WX5En2HYCLEM4LL/ivoAp7WtwjcXh7v6djBXlrJBxn5LTvffno7A=="
+  "signature": "etlHIVQtxZ0NWHP38drLAjll/oJr17bsJvz6Xh5pK3LbiRh1Qgqs9FNJx/vcfuvXkwUT2jDlPzl+fiKPy7GQTw=="
 }
