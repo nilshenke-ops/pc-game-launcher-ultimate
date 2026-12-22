@@ -12,6 +12,7 @@ import "./lib/state";
 import { captureAdminToken, captureHandoff, client, demoRequested } from "./lib/rpc";
 import { startCloudSync } from "./lib/cloud-sync";
 import { startTapTracking } from "./lib/last-tap";
+import { startTapFx } from "./lib/tap-fx";
 import { startAccountToPc } from "./lib/account-to-pc";
 import { startLocalAiIfKeys } from "./lib/local-ai";
 import { DEMO_BUILD } from "./lib/demo-flag";
@@ -54,6 +55,7 @@ void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
 const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
 if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startCloudSync(); startAccountToPc(); }
 startTapTracking();
+startTapFx();
 startLocalAiIfKeys();
 // Back from signing in on lichess.org (?code=…&state=…): finish that first, then the app opens on the chess page.
 const lichessBack = /[?&]state=/.test(location.search) ? import("./lib/lichess-play").then((m) => m.lichessFinishLogin()).catch(() => {}) : Promise.resolve();
