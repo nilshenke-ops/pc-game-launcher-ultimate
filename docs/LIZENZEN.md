@@ -31,3 +31,7 @@ Für Spiele ohne Logo zeigt die App das Cover bzw. das Programmsymbol, das der P
 Solange die WorldGuessr-Daten enthalten sind, darf dieses Projekt damit kein Geld verdienen. worldguessr.com selbst ist
 nicht eingebettet (dessen Bedingungen verbieten das ohne schriftliche Erlaubnis); Server, Konten und Schlüssel von dort
 werden nicht benutzt.
+
+OpenGuessr (© PaulPlay GmbH) wird nur auf Klick unverändert von openguessr.com in einem Rahmen geladen; Code oder Daten von
+dort sind hier nicht enthalten. Dessen Bedingungen (Stand 22.12.2026) erlauben das Einbinden nicht ausdrücklich, verbieten es
+aber auch nicht. Wünscht der Anbieter es nicht, wird `web/src/pages/minigames/WorldSites.tsx` entfernt.

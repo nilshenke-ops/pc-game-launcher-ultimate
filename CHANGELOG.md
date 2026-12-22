@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.210.0 – 2026-12-22
+
+### Neu
+- Welt-Raten → „Andere Seiten“: OpenGuessr läuft auf Klick direkt in der Seite. Mit einem Raumcode spielst du ohne Konto mit Leuten, die auf openguessr.com sind; gegen Fremde verlangt OpenGuessr ein kostenloses Konto.
+- Welt-Raten → „Tagesaufgabe“: jeden Tag fünf Orte, für alle gleich. Der erste Versuch zählt.
+- Welt-Raten → „Duell“ mit Freunden: alle starten mit 6.000 Leben, wer schlechter rät, verliert den Unterschied.
+- „Freund herausfordern“: ein Link mit denselben fünf Orten und deinen Punkten.
+
+### Verbessert
+- Welt-Raten sieht komplett neu aus: Startbild mit allen Orten als Lichtpunkte, Karten für die Spielarten, neue Anzeige im Spiel, Zeit als Ring, neue Auflösung und neuer Endstand.
+- Die nächste Runde lädt schon, während du das Ergebnis ansiehst.
+- Die Karte lässt sich groß festhalten, und das Ergebnis sagt, ob wenigstens das Land stimmte.
+- „Ort ansehen“ zeigt den Ort nach der Runde in der Seite, statt Google Maps in einem neuen Tab zu öffnen.
+
+### Hinweis
+- WorldGuessr verbietet das Einbinden in andere Seiten, GeoGuessr sperrt es technisch. Mit Leuten von dort kann man von hier aus nicht spielen.
+
 ## 3.209.1 – 2026-12-22
 
 ### Behoben

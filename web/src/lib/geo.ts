@@ -74,6 +74,9 @@ function inside(rings: Pt[][], x: number, y: number): boolean {
   }
   return hit;
 }
+/** The country at a point (lat, lng), or null at sea and in places without an outline. */
+export const countryAt = (all: GeoCountry[], lat: number, lng: number) => all.find((c) => inside(c.polys.map((p) => p.pts), lng, lat)) ?? null;
+
 /** Even-odd fill of several rings on an n × n grid (rings in 0..1 coordinates). */
 export function rasterize(rings: Pt[][], n = 56): Uint8Array {
   const g = new Uint8Array(n * n);

@@ -2,16 +2,17 @@
 // Built after the source-available game WorldGuessr – its places and its points formula are used here:
 //   Required Notice: Copyright Gautam Anand (https://worldguessr.com)
 //   PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
-// The site itself is not embedded (its terms do not allow that), and none of its servers or keys are used.
+// WorldGuessr itself is not embedded (its terms do not allow that), and none of its servers or keys are used.
+// OpenGuessr can be opened inside the page, unchanged and only on a click (pages/minigames/WorldSites.tsx).
 import { REGION_BOX, type GeoCountry, type GeoRegion } from "./geo";
-import type { Rng } from "./minigames";
+import { seeded, type Rng } from "./minigames";
 
 /** lat, lng, viewing direction, country */
 export type Place = [number, number, number, string];
 export type LL = [number, number];
 export interface WeltCountry { max: number; places: Place[] }
 export type WeltData = Record<string, WeltCountry>;
-export const ROUNDS = 5, FULL = 5000;
+export const ROUNDS = 5, FULL = 5000, DUEL_ROUNDS = 10, DUEL_HP = 6000;
 
 export function decodeWelt(raw: { c: Record<string, { m: number; p: string }> }): WeltData {
   const out: WeltData = {};
@@ -62,7 +63,6 @@ export const nearLng = (x: number, to: number) => x + Math.round((to - x) / 360)
 
 /** Google's own "embed this street view" address. It needs no key; `hl` is the language. */
 export const panoUrl = (p: Place, hl: string) => `https://www.google.com/maps/embed?origin=mfe&pb=!3m1!1s${hl}!5m1!1s${hl}!6m7!1m6!2m2!1d${p[0]}!2d${p[1]}!3f${p[2]}!4f0!5f1`;
-export const mapsLink = (p: Place) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p[0]},${p[1]}&heading=${p[2]}`;
 
 /** South-west and north-east corner of the start view. */
 export function areaBounds(data: WeltData, area: Area): [LL, LL] {
@@ -72,18 +72,65 @@ export function areaBounds(data: WeltData, area: Area): [LL, LL] {
   return ps.length ? [[Math.min(...la), Math.min(...ln)], [Math.max(...la), Math.max(...ln)]] : [[-56, -165], [74, 178]];
 }
 
+// ---------------------------------------------------------------------------------- daily places, duel, challenge links
+
+/** The same five places for everybody on the same day. */
+export function dailyPlaces(data: WeltData, day: string): Place[] {
+  let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return pickPlaces(data, Object.keys(data), ROUNDS, seeded(h));
+}
+
+/** From the fourth round on every hit counts more, so a duel comes to an end. */
+export const duelFactor = (round: number) => 1 + Math.max(0, round - 2) * 0.5;
+export interface DuelState { hp: Record<number, number>; hit: Record<number, number>; over: boolean }
+/** Everybody starts with 6000 lives. After a round each player loses the distance to the best guess of those still in. `rounds[n][seat]` = points. */
+export function duelState(rounds: Record<number, number>[], seats: number[]): DuelState {
+  const hp: Record<number, number> = {}; let hit: Record<number, number> = {};
+  for (const s of seats) hp[s] = DUEL_HP;
+  rounds.forEach((r, n) => {
+    const alive = seats.filter((s) => hp[s] > 0); hit = {};
+    if (alive.length < 2) return;
+    const top = Math.max(...alive.map((s) => r[s] ?? 0));
+    for (const s of alive) { hit[s] = Math.min(hp[s], Math.round((top - (r[s] ?? 0)) * duelFactor(n))); hp[s] -= hit[s]; }
+  });
+  return { hp, hit, over: rounds.length >= DUEL_ROUNDS || seats.filter((s) => hp[s] > 0).length < 2 };
+}
+
+export interface Challenge { places: Place[]; cfg: WeltCfg; pts: number; name: string }
+const flat = (data: WeltData) => Object.values(data).flatMap((c) => c.places);
+/** A short code with the places (as numbers, so that the link gives nothing away), the settings and the points to beat. */
+export function challengeCode(data: WeltData, c: Challenge): string {
+  const all = flat(data), at = new Map(all.map((p, i) => [placeId(p), i])), ids = c.places.map((p) => (at.get(placeId(p)) ?? 0).toString(36));
+  return [all.length.toString(36), c.cfg.area, c.cfg.secs, c.cfg.still ? 1 : 0, c.pts.toString(36), ids.join("-"), c.name.slice(0, 24)].join("_");
+}
+/** null = broken, or made with another list of places. */
+export function readChallenge(data: WeltData, code: string): Challenge | null {
+  const [n, area, secs, still, pts, ids, ...name] = code.split("_"), all = flat(data);
+  if (parseInt(n, 36) !== all.length || !ids || !(isRegion(area) || data[area])) return null;
+  const places = ids.split("-").map((x) => all[parseInt(x, 36)]), s = Number(secs), p = parseInt(pts, 36);
+  if (places.length !== ROUNDS || places.some((x) => !x) || !(s >= 0 && s <= 600) || !(p >= 0 && p <= ROUNDS * FULL)) return null;
+  return { places, cfg: { area, max: areaMax(data, area), secs: s, still: still === "1" }, pts: p, name: name.join("_").slice(0, 24) };
+}
+
+/** Room codes of OpenGuessr: six letters or digits. Accepts "5KX-GY9" and a whole invite link. */
+export function openGuessrCode(text: string): string {
+  const link = /[?&]join=([^&#\s]+)/i.exec(text);
+  return (link ? link[1] : text).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+}
+export const openGuessrUrl = (code: string) => `https://openguessr.com/${code.length === 6 ? `?join=${code}` : ""}`;
+
 // ---------------------------------------------------------------------------------- online
 
-export interface WeltCfg { area: string; max: number; secs: number; still: boolean }
+export interface WeltCfg { area: string; max: number; secs: number; still: boolean; duel?: boolean }
 export type WeltMsg = { a: "start"; places: Place[]; cfg: WeltCfg } | { a: "guess"; r: number; g: LL | null } | { a: "reveal"; r: number } | { a: "next"; r: number };
 const num = (x: unknown, lim: number): x is number => typeof x === "number" && Number.isFinite(x) && Math.abs(x) <= lim;
 /** Only well-formed messages of the other players are used. */
 export function validWelt(d: unknown): d is WeltMsg {
   const m = d as Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!m || typeof m !== "object") return false;
-  const r = Number.isInteger(m.r) && m.r >= 0 && m.r <= ROUNDS;
+  const r = Number.isInteger(m.r) && m.r >= 0 && m.r <= DUEL_ROUNDS;
   if (m.a === "reveal" || m.a === "next") return r;
   if (m.a === "guess") return r && (m.g === null || (Array.isArray(m.g) && num(m.g[0], 90) && num(m.g[1], 180)));
-  if (m.a !== "start" || !m.cfg || typeof m.cfg.area !== "string" || m.cfg.area.length > 3 || !num(m.cfg.max, 20000) || m.cfg.max < 1 || !num(m.cfg.secs, 600) || typeof m.cfg.still !== "boolean") return false;
-  return Array.isArray(m.places) && m.places.length === ROUNDS && m.places.every((p: unknown) => Array.isArray(p) && num(p[0], 90) && num(p[1], 180) && num(p[2], 360) && typeof p[3] === "string" && /^[A-Z]{2}$/.test(p[3]));
+  if (m.a !== "start" || !m.cfg || typeof m.cfg.area !== "string" || m.cfg.area.length > 3 || !num(m.cfg.max, 20000) || m.cfg.max < 1 || !num(m.cfg.secs, 600) || typeof m.cfg.still !== "boolean" || !["boolean", "undefined"].includes(typeof m.cfg.duel)) return false;
+  return Array.isArray(m.places) && m.places.length === (m.cfg.duel ? DUEL_ROUNDS : ROUNDS) && m.places.every((p: unknown) => Array.isArray(p) && num(p[0], 90) && num(p[1], 180) && num(p[2], 360) && typeof p[3] === "string" && /^[A-Z]{2}$/.test(p[3]));
 }

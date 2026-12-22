@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "./minigames";
 import { loadGeo } from "./geo";
-import { areaBounds, areaCountries, areaMax, km, loadWelt, nearLng, panoUrl, pickPlaces, placeId, validWelt, weltPoints, wrapLng } from "./welt";
+import { DUEL_HP, areaBounds, areaCountries, areaMax, challengeCode, dailyPlaces, duelFactor, duelState, km, openGuessrCode, openGuessrUrl, readChallenge, loadWelt, nearLng, panoUrl, pickPlaces, placeId, validWelt, weltPoints, wrapLng } from "./welt";
 
 describe("Welt-Raten", () => {
   it("has valid places in many countries, every one with a name", async () => {
@@ -36,6 +36,30 @@ describe("Welt-Raten", () => {
     expect(validWelt({ a: "start", places: places.slice(1), cfg })).toBe(false);
     expect(validWelt({ a: "start", places: [...places.slice(1), ["1!x", 2, 3, "DE"]], cfg })).toBe(false);
     expect(validWelt({ a: "guess", r: 1, g: null })).toBe(true); expect(validWelt({ a: "guess", r: 1, g: [99, 0] })).toBe(false);
-    expect(validWelt({ a: "next", r: 9 })).toBe(false); expect(validWelt(null)).toBe(false);
+    expect(validWelt({ a: "next", r: 11 })).toBe(false);
+    expect(validWelt({ a: "start", places, cfg: { ...cfg, duel: true } })).toBe(false); expect(validWelt({ a: "start", places: [...places, ...places], cfg: { ...cfg, duel: true } })).toBe(true); expect(validWelt(null)).toBe(false);
+  });
+  it("has the same daily places for everybody, other ones the next day", async () => {
+    const d = await loadWelt(), a = dailyPlaces(d, "2026-12-22");
+    expect(dailyPlaces(d, "2026-12-22")).toEqual(a); expect(dailyPlaces(d, "2026-12-23")).not.toEqual(a); expect(new Set(a.map(placeId)).size).toBe(5);
+  });
+  it("counts a duel: the difference to the best guess hurts, later rounds more", () => {
+    expect(duelState([], [0, 1])).toMatchObject({ hp: { 0: DUEL_HP, 1: DUEL_HP }, over: false });
+    expect(duelState([{ 0: 5000, 1: 3000 }], [0, 1])).toEqual({ hp: { 0: 6000, 1: 4000 }, hit: { 0: 0, 1: 2000 }, over: false });
+    expect(duelFactor(2)).toBe(1); expect(duelFactor(4)).toBe(2);
+    const end = duelState([{ 0: 5000, 1: 0 }, { 0: 5000 }], [0, 1]); // no answer = 0 points
+    expect(end).toEqual({ hp: { 0: 6000, 1: 0 }, hit: { 0: 0, 1: 1000 }, over: true });
+    // whoever is out no longer sets the pace for the others
+    expect(duelState([{ 0: 5000, 1: 4000, 2: 0 }, { 0: 5000, 1: 4000, 2: 0 }, { 0: 1000, 1: 1000, 2: 5000 }], [0, 1, 2]).hp).toEqual({ 0: 6000, 1: 4000, 2: 0 });
+    expect(duelState(Array(10).fill({ 0: 10, 1: 10 }), [0, 1]).over).toBe(true);
+  });
+  it("packs a challenge into a link and refuses broken ones", async () => {
+    const d = await loadWelt(), c = { places: pickPlaces(d, ["DE"], 5, seeded(3)), cfg: { area: "DE", max: areaMax(d, "DE"), secs: 60, still: true }, pts: 12345, name: "Nils_P" };
+    const code = challengeCode(d, c); expect(readChallenge(d, code)).toEqual(c); expect(code.length).toBeLessThan(80);
+    for (const x of ["", "abc", `1${code}`, code.replace("_DE_", "_XX_"), code.replace(/-[^-_]+_/, "_")]) expect(readChallenge(d, x), x).toBeNull();
+  });
+  it("reads OpenGuessr codes from what people paste", () => {
+    for (const x of ["5kxgy9", "5KX-GY9", " https://openguessr.com/?join=5KXGY9 "]) expect(openGuessrCode(x)).toBe("5KXGY9");
+    expect(openGuessrUrl("5KXGY9")).toBe("https://openguessr.com/?join=5KXGY9"); expect(openGuessrUrl("5K")).toBe("https://openguessr.com/");
   });
 });
