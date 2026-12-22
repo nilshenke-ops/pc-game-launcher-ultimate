@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.213.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion.exe",
+    "size": 110091904,
+    "sha256": "9f3c3b01a93d19fbce397d8c5468cbd6399b9efa4b2d2f1bd67db0b700d7897c",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.213.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion-3.213.0-win-x64.zip",
+      "size": 104352866,
+      "sha256": "0b182090ab21e2de55471eca4d626409d6816e241ba977fa2c0362f978e69dbb"
+    },
+    "notes": "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan. · **Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen. · **Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
+    "changes": {
+      "neu": [
+        "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan."
+      ],
+      "verbessert": [
+        "**Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen.",
+        "**Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
+        "**Nullpegel – Balance:** Angriff und Verteidigung gewinnen in Bot-Matches auf beiden Karten etwa gleich oft."
+      ],
+      "behoben": [
+        "**Nullpegel:** Spieler werden nicht mehr in Wandecken gedrückt; die Beschriftung der Weste überdeckt die Zahl nicht mehr."
+      ]
+    },
+    "signature": "eZE8QFIk4PV/MwXRl74OAhqHQAg8hykZqOriK04SCfiJz6tbOmEhJzNnSyrtWjJ7fBE0dg7+IcHMDXtpxtn0OQ=="
+  },
+  {
     "version": "3.212.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1250,31 +1280,5 @@
       "behoben": []
     },
     "signature": "YQYF3Gff6/oqQk9hhGbfSUHFANYICqOwPTTdRIZYiaO7/TUhRnH04fLAy2VUnoub1FgDzn/h/uCg31pXga4MYA=="
-  },
-  {
-    "version": "3.169.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion.exe",
-    "size": 109562252,
-    "sha256": "c4268244d02696d46a63bf0e81edcee60b04963e49bdd29e69c6ca0d9ea4e35f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.169.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.169.0/PCGameLauncherCompanion-3.169.0-win-x64.zip",
-      "size": 103824068,
-      "sha256": "c91579cafe2f8344b7e096f01463706ea4d60c12ee0da994036bc6baeb8ed815"
-    },
-    "notes": "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende. · Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln.",
-    "changes": {
-      "neu": [
-        "Online-Duell für Blockfall, Ziegelbrecher, Sternenwächter, Flatterflug und Kopfrechnen: Raum per Code, Live-Punkte des Gegners, Sieger am Ende."
-      ],
-      "verbessert": [
-        "Gravity Run: noch mehr Hindernisse, engere Abstände und früher Sägen und Kugeln."
-      ],
-      "behoben": []
-    },
-    "signature": "B90P/ldNil6asUbUDiHYwWl8sJDEgW7MgKU3y2LeOcUt0GfXfOEHJ80zhDuIdB0PPVYa1C8JVRyi3gL2UAX80Q=="
   }
 ]

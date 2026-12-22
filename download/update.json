@@ -1,29 +1,30 @@
 {
-  "version": "3.212.0",
+  "version": "3.213.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion.exe",
-  "size": 110083626,
-  "sha256": "38571861b2f99ab4b26c4061b8622ea6fd8384d23665e98be13af63d15452453",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion.exe",
+  "size": 110091904,
+  "sha256": "9f3c3b01a93d19fbce397d8c5468cbd6399b9efa4b2d2f1bd67db0b700d7897c",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.212.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion-3.212.0-win-x64.zip",
-    "size": 104345014,
-    "sha256": "6862ff50c3f5f0aaea3116c1605ffe0a71e87f46eb6ec705c779f6df5c718237"
+    "fileName": "PCGameLauncherCompanion-3.213.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion-3.213.0-win-x64.zip",
+    "size": 104352866,
+    "sha256": "0b182090ab21e2de55471eca4d626409d6816e241ba977fa2c0362f978e69dbb"
   },
-  "notes": "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll. · **Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen. · **Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
+  "notes": "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan. · **Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen. · **Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
   "changes": {
     "neu": [
-      "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll.",
-      "**Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen.",
-      "**Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
-      "**Inventar:** Lackierungen, Messer und Handschuhe, die du mit Erfahrung freischaltest.",
-      "**Einstellungen:** Tasten, Grafik (Start mit „Extra hoch“, Auflösung sinkt automatisch bei Rucklern), Ton, Fadenkreuz-Editor, Deutsch/Englisch.",
-      "**Handy, iPad und PC:** Touch-Steuerung und eigene Anordnung für Hoch- und Querformat."
+      "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan."
     ],
-    "verbessert": [],
-    "behoben": []
+    "verbessert": [
+      "**Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen.",
+      "**Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
+      "**Nullpegel – Balance:** Angriff und Verteidigung gewinnen in Bot-Matches auf beiden Karten etwa gleich oft."
+    ],
+    "behoben": [
+      "**Nullpegel:** Spieler werden nicht mehr in Wandecken gedrückt; die Beschriftung der Weste überdeckt die Zahl nicht mehr."
+    ]
   },
-  "signature": "lTPiHc4ZqnpLski2NT89cgsNfQNfencZxENbtb808N8ips5nuYwMkANcd/Abm9CJGWPCTbkckw54rmhzec4EGA=="
+  "signature": "eZE8QFIk4PV/MwXRl74OAhqHQAg8hykZqOriK04SCfiJz6tbOmEhJzNnSyrtWjJ7fBE0dg7+IcHMDXtpxtn0OQ=="
 }
