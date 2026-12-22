@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.209.1 – 2026-12-22
+
+### Behoben
+- Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an.
+
 ## 3.209.0 – 2026-12-22
 
 ### Neu
