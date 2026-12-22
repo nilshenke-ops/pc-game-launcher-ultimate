@@ -6,6 +6,8 @@ import { BET_STEPS, EMOTES, ITEM_IDS, type BetStep, type ChoreId, type EmoteId, 
 const num = z.number().finite();
 export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("in"), seq: z.number().int().min(0), mx: num.min(-1).max(1), mz: num.min(-1).max(1), yaw: num, pitch: num.min(-1.6).max(1.6), run: z.boolean(), jump: z.boolean(), crouch: z.boolean() }),
+  // several input steps in one message: [seq, strafe, forward, yaw, pitch, buttons (1 run, 2 jump, 4 crouch)]
+  z.object({ t: z.literal("q"), q: z.array(z.tuple([z.number().int().min(0), num.min(-1).max(1), num.min(-1).max(1), num, num.min(-1.6).max(1.6), z.number().int().min(0).max(7)])).min(1).max(4) }),
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: z.number().int().min(0).max(7), helmet: z.number().int().min(0).max(7), back: z.number().int().min(0).max(7), pattern: z.number().int().min(0).max(5) }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
@@ -26,7 +28,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("rtc"), to: z.string().max(24), data: z.string().max(12000) }),
   z.object({ t: z.literal("voice"), on: z.boolean() }),
   z.object({ t: z.literal("again") }),
-  z.object({ t: z.literal("hb"), at: num }),
+  z.object({ t: z.literal("hb"), at: num, away: z.boolean().optional() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -47,10 +49,12 @@ export interface TableState {
   result?: number; reels?: number[]; dice?: number[]; multiplier?: number; hand?: number[]; dealer?: number[]; opened?: number; pressed?: string[];
 }
 export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number }
-export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; until?: number }
+export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; until?: number; at?: [number, number, number] }
 export interface Note { key: string; p?: Record<string, string | number> }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number;
+  /** server time at which briefing, payday, shop or finale end */
+  phaseUntil: number;
   lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: GameId;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: ItemId[]; levers: string[]; event?: { id: EventId; until: number }; ending?: Ending;
@@ -67,7 +71,7 @@ export type PropRow = [string, string, number, number, number, string];
 export type ServerMessage =
   | { t: "welcome"; you: string; token: string; code: string }
   | { t: "state"; s: GameState }
-  | { t: "pos"; water: number; p: PosRow[]; o: PropRow[] }
+  | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[] }
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number }

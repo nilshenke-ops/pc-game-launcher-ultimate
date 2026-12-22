@@ -64,6 +64,36 @@ const FINALE_DECOR: [string, number, number, number?][] = [
   ["treasure_pile", -4, -5], ["treasure_pile", 4, -5], ["globe", -6, 0], ["telescope", 6, 0, 1.6],
 ];
 
+// Solid footprints (half width, half depth); anything missing here can be walked through.
+const SOLID: Record<string, [number, number]> = {
+  barrel: [0.4, 0.4], crate: [0.4, 0.4], pipe_rack: [1.55, 0.22], boiler_tank: [0.85, 0.85], coal_pile: [0.6, 0.5], valve_wheel: [0.4, 0.2],
+  anchor: [0.5, 0.15], sea_chest: [0.5, 0.35], pump: [0.65, 0.4], gauge_panel: [0.8, 0.12], bar_counter: [1.95, 0.5], stool: [0.24, 0.24],
+  palm: [0.32, 0.32], deck_chair: [0.42, 0.6], sofa: [1.25, 0.5], armchair: [0.62, 0.45], side_table: [0.38, 0.38], globe: [0.45, 0.4],
+  gramophone: [0.32, 0.32], umbrella_stand: [0.2, 0.2], treasure_pile: [0.7, 0.5], ship_wheel: [0.7, 0.2], telescope: [0.3, 0.3],
+  curtain: [0.95, 0.25], music_stand: [0.18, 0.18], double_bass: [0.35, 0.18], velvet_rope: [1.1, 0.1], fish_tank: [0.9, 0.31],
+  column: [0.33, 0.33], vase: [0.27, 0.27], piano: [0.95, 1.1], clock: [0.42, 0.42], buffet: [1.5, 0.5], champagne_tower: [0.5, 0.5],
+  ship_bell: [0.5, 0.3], locker: [0.5, 0.36], bench: [1.1, 0.27], horn: [0.36, 0.36], diving_suit_stand: [0.38, 0.38],
+};
+const TABLE_SOLID: Record<GameId, [number, number, number]> = { // half width, half depth, z offset
+  boiler: [1.24, 0.72, 0], cannon: [1.25, 1.0, 0.12], slots: [1.0, 0.55, 0], crabs: [1.75, 0.9, 0],
+  allin: [1.05, 1.05, 0], dice: [1.1, 1.1, 0], chests: [1.7, 0.65, 0], blackjack: [1.5, 0.85, 0],
+};
+function solids(level: { decor: Decor[]; tables: TableSpot[]; walls: Box[] }) {
+  for (const d of level.decor) {
+    const b = SOLID[d.model];
+    if (!b) continue;
+    const c = Math.abs(Math.cos(d.rot)), s = Math.abs(Math.sin(d.rot));
+    const hx = c * b[0] + s * b[1], hz = s * b[0] + c * b[1];
+    level.walls.push({ x0: d.x - hx, x1: d.x + hx, z0: d.z - hz, z1: d.z + hz, y0: d.y, y1: d.y + 1.6 });
+  }
+  for (const t of level.tables) {
+    const [hx, hz, dz] = TABLE_SOLID[t.game];
+    level.walls.push({ x0: t.x - hx, x1: t.x + hx, z0: t.z + dz - hz, z1: t.z + dz + hz, y0: t.y, y1: t.y + 1.8 });
+  }
+}
+/** Jobs at the ship's side stand against the hull, in the free stretches between the stairs. */
+export const HULL_Z = 10.6;
+
 export function buildLevel(seed: number): Level {
   const rnd = mulberry32(seed);
   const platforms: Platform[] = [], ramps: Ramp[] = [], walls: Box[] = [];
@@ -112,7 +142,9 @@ export function buildLevel(seed: number): Level {
       const cx = -DECK_X + MODULE / 2 + i * MODULE;
       modules.push({ id: m.id, deck, x: cx, y });
       for (const g of m.games) tables.push({ game: g, x: cx, y, z: 0.5, rot: 0, deck });
-      m.chores.forEach((kind, k) => chores.push({ id: `${m.id}_${kind}`, kind, x: cx + (k ? 3 : -3), y, z: 7.4 * (kind === "porthole" || kind === "leak" ? -1 : 0.55), deck }));
+      m.chores.forEach((kind, k) => chores.push(kind === "porthole" || kind === "leak"
+        ? { id: `${m.id}_${kind}`, kind, x: cx * 1.25, y, z: -HULL_Z, deck }
+        : { id: `${m.id}_${kind}`, kind, x: cx + (k ? 3 : -3), y, z: 4.07, deck }));
       for (const [model, dx, dz, rot] of m.decor) decor.push({ model, x: cx + dx, y, z: dz, rot: rot ?? 0 });
       // Partition walls between modules with a wide doorway at fixed door points (z = -4 … 4).
       if (i > 0) {
@@ -130,6 +162,9 @@ export function buildLevel(seed: number): Level {
   for (const [model, x, z, rot] of FINALE_DECOR) decor.push({ model, x, y: FINALE_Y, z, rot: rot ?? 0 });
 
   const promenade = modules.find((m) => m.deck === 1 && m.x === 0)!;
+  // the ballroom stage is a low step you can climb
+  for (const d of decor) if (d.model === "stage") platforms.push({ x0: d.x - 2.6, x1: d.x + 2.6, z0: d.z - 1.1, z1: d.z + 1.2, y: d.y + 0.34 });
+  solids({ decor, tables, walls });
   return {
     platforms, ramps, walls, tables, chores, decor, modules,
     spawn: { x: promenade.x, y: DECK_HEIGHT, z: 4.5 },
@@ -145,11 +180,13 @@ export function lobbyLevel(): Level {
     { x0: -6, x1: 6, z0: -5.5, z1: -5, y0: 0, y1: 3 }, { x0: -6, x1: 6, z0: 5, z1: 5.5, y0: 0, y1: 3 },
   ];
   const d = (model: string, x: number, z: number, rot = 0): Decor => ({ model, x, y: 0, z, rot });
-  return {
+  const level: Level = {
     platforms: [{ x0: -6, x1: 6, z0: -5, z1: 5, y: 0 }], ramps: [], walls,
     tables: [], chores: [], modules: [{ id: "locker_room", deck: 0, x: 0, y: 0 }],
     decor: [d("locker", -4, -4.6), d("locker", -2.8, -4.6), d("locker", -1.6, -4.6), d("locker", 1.6, -4.6), d("locker", 2.8, -4.6), d("locker", 4, -4.6),
       d("bench", -4.6, 0, 1.57), d("bench", 4.6, 0, 1.57), d("horn", 0, -4.4), d("diving_suit_stand", -5.2, 4.2, 0.8), d("lifebuoy", 5.2, -4.8), d("lamp_warm", 0, 0), d("rug", 0, 0)],
     spawn: { x: 0, y: 0, z: 2.5 }, finaleSpawn: { x: 0, y: 0, z: 0 }, lever: { x: 0, y: 0, z: -4.4 },
   };
+  solids(level);
+  return level;
 }

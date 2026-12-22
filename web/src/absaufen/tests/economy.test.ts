@@ -75,3 +75,23 @@ describe("shared cash box", () => {
     expect(g.room.state.players).toHaveLength(2);
   });
 });
+
+describe("silent connections", () => {
+  it("lets somebody doze off after 20 silent seconds, hands over the captain and wakes them again", () => {
+    const g = setup(2); g.startRound();
+    for (let i = 0; i < 30 * 21; i++) { if (i % 60 === 0) g.send(1, { t: "hb", at: 0 }); g.room.tick(); }
+    expect(g.room.state.players[0].asleep).toBe(true);
+    expect(g.room.state.players[1].host).toBe(true);
+    g.send(0, { t: "hb", at: 0 }); g.room.tick();
+    expect(g.room.state.players[0].asleep).toBe(false);
+    g.send(0, { t: "hb", at: 0, away: true }); g.room.tick();
+    expect(g.room.state.players[0].asleep).toBe(true);
+  });
+  it("stops the clock while nobody is there", () => {
+    const g = setup(1); g.startRound();
+    g.send(0, { t: "hb", at: 0, away: true });
+    const before = g.room.state.timeLeft;
+    for (let i = 0; i < 300; i++) g.room.tick();
+    expect(g.room.state.timeLeft).toBe(before);
+  });
+});

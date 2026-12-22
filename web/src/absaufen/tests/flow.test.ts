@@ -44,7 +44,7 @@ describe("whole run", () => {
     expect(played.size).toBe(8);
     expect(g.room.state.phase).toBe("finale");
     for (let i = 0; i < 3; i++) g.send(i, { t: "lever" });
-    g.run(0.2);
+    g.run(4.2); // the wave rolls for four seconds
     expect(g.room.state.phase).toBe("result");
     expect(["secret", "saved"]).toContain(g.room.state.ending);
   });

@@ -27,3 +27,4 @@ wrangler.deploy.json
 .wrangler/
 companion/src/Companion.Windows/tools/PresentMon.exe
 dist-server/
+__pycache__/

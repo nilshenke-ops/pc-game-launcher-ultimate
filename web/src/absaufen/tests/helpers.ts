@@ -15,7 +15,13 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean } = 
   });
   const conns = Array.from({ length: players }, (_, i) => `c${i}`);
   const ids = conns.map((c, i) => room.join(c, `Bot${i}`)!);
-  const run = (seconds: number) => { for (let i = 0; i < Math.round(seconds * 30); i++) room.tick(); };
+  let ticks = 0;
+  const run = (seconds: number) => {
+    for (let i = 0; i < Math.round(seconds * 30); i++) {
+      if (ticks++ % 150 === 0) for (const c of conns) room.message(c, { t: "hb", at: 0 }); // real browsers report every two seconds
+      room.tick();
+    }
+  };
   const send = (i: number, m: object) => room.message(conns[i], m);
   const startRound = () => {
     for (let i = 1; i < players; i++) send(i, { t: "ready", ready: true });

@@ -62,31 +62,31 @@ for name, fn in floors.items():
 
 # hull panel: 4 m wide, 3.4 high, centred on x, faces -Y
 join("hull_panel",
-     box((4.0, 0.2, 3.4), (0, 0.1, 1.7), "night", bevel=0.02, cuts=3), box((4.0, 0.3, 1.0), (0, 0.06, 0.5), "wood2", bevel=0.05, cuts=3),
-     box((4.0, 0.36, 0.14), (0, 0.03, 1.05), "brass", "brass", bevel=0.05), box((4.0, 0.34, 0.2), (0, 0.04, 3.28), "wood3", bevel=0.07),
-     [box((0.24, 0.34, 3.4), (x, 0.04, 1.7), "wood", bevel=0.08) for x in (-1.88, 1.88)],
-     torus(0.62, 0.13, (0, -0.03, 1.98), "brass", "brass", rot=(P2, 0, 0), seg=28, sides=8), cyl(0.58, 0.04, (0, 0.0, 1.98), "sea", "glow", rot=(P2, 0, 0), sides=28, bevel=0),
+     box((4.0, 0.2, 3.4), (0, 0.1, 1.7), "night", bevel=0.02, seg=1, cuts=3), box((4.0, 0.3, 1.0), (0, 0.06, 0.5), "wood2", bevel=0.05, seg=1, cuts=3),
+     box((4.0, 0.36, 0.14), (0, 0.03, 1.05), "brass", "brass", bevel=0.05, seg=1), box((4.0, 0.34, 0.2), (0, 0.04, 3.28), "wood3", bevel=0.07, seg=1),
+     [box((0.24, 0.34, 3.4), (x, 0.04, 1.7), "wood", bevel=0.08, seg=1) for x in (-1.88, 1.88)],
+     torus(0.62, 0.13, (0, -0.03, 1.98), "brass", "brass", rot=(P2, 0, 0), seg=22, sides=6), cyl(0.58, 0.04, (0, 0.0, 1.98), "sea", "glow", rot=(P2, 0, 0), sides=28, bevel=0),
      [ball(0.05, (math.cos(a) * 0.62, -0.16, 1.98 + math.sin(a) * 0.62), "ink", sub=1) for a in (i * math.pi / 4 for i in range(8))],
-     [box((0.5, 0.06, 0.55), (x, -0.1, 0.5), "wood", bevel=0.025) for x in (-1.2, 0, 1.2)])
+     [box((0.5, 0.06, 0.55), (x, -0.1, 0.5), "wood", bevel=0.025, seg=1) for x in (-1.2, 0, 1.2)])
 join("fish_silhouette", ball(0.12, (0, 0, 0), "ink", scale=(1.8, 0.2, 0.9)), lathe([(0.0, 0), (0.1, 0.16)], (-0.34, 0, 0), "ink", sides=4, rot=(0, P2, 0)))
 
 # door frame on a partition: opening along Y (world z), used rotated as needed
 join("doorframe",
-     [box((0.5, 0.45, 3.1), (0, sy * 3.0, 1.55), "wood", bevel=0.1) for sy in (1, -1)], [box((0.6, 0.55, 0.3), (0, sy * 3.0, 0.15), "brass", "brass", bevel=0.08) for sy in (1, -1)],
-     box((0.55, 6.5, 0.45), (0, 0, 3.0), "wood2", bevel=0.12), [box((0.6, 0.5 - i * 0.12, 0.12), (0, 0, 2.72 - i * 0.12), "brass", "brass", bevel=0.035) for i in range(3)],
+     [box((0.5, 0.45, 3.1), (0, sy * 3.0, 1.55), "wood", bevel=0.1, seg=1) for sy in (1, -1)], [box((0.6, 0.55, 0.3), (0, sy * 3.0, 0.15), "brass", "brass", bevel=0.08, seg=1) for sy in (1, -1)],
+     box((0.55, 6.5, 0.45), (0, 0, 3.0), "wood2", bevel=0.12, seg=1), [box((0.6, 0.5 - i * 0.12, 0.12), (0, 0, 2.72 - i * 0.12), "brass", "brass", bevel=0.035, seg=1) for i in range(3)],
      [ball(0.11, (sx * 0.34, sy * 2.62, 2.55), "glow", "glow") for sx in (1, -1) for sy in (1, -1)])
 
-join("partition", box((0.4, 1.0, 3.1), (0, 0, 1.55), "night", bevel=0.03, cuts=2), box((0.46, 1.0, 1.0), (0, 0, 0.5), "wood2", bevel=0.04, cuts=2),
+join("partition", box((0.4, 1.0, 3.1), (0, 0, 1.55), "night", bevel=0.03, seg=1, cuts=2), box((0.46, 1.0, 1.0), (0, 0, 0.5), "wood2", bevel=0.04, seg=1, cuts=2),
      box((0.52, 1.0, 0.12), (0, 0, 1.05), "brass", "brass"), box((0.52, 1.0, 0.16), (0, 0, 3.02), "wood3"))
 
 # stair: rises along +X from 0 to 3.4 over 10 m, 3 m wide
 join("stair",
-     [box((0.56, 3.0, 0.18), (0.25 + i * 0.5, 0, (i + 0.5) * 0.17 - 0.09), "wood3" if i % 2 else "wood", bevel=0.04) for i in range(20)],
-     [box((10.6, 0.14, 0.35), (5, sy * 1.45, 1.55), "wood2", bevel=0.05, rot=(0, -math.atan2(3.4, 10), 0)) for sy in (1, -1)],
+     [box((0.56, 3.0, 0.18), (0.25 + i * 0.5, 0, (i + 0.5) * 0.17 - 0.09), "wood3" if i % 2 else "wood", bevel=0.04, seg=1) for i in range(20)],
+     [box((10.6, 0.14, 0.35), (5, sy * 1.45, 1.55), "wood2", bevel=0.05, seg=1, rot=(0, -math.atan2(3.4, 10), 0)) for sy in (1, -1)],
      [box((0.1, 0.1, 1.0), (x, sy * 1.45, x * 0.34 + 0.45), "brass", "brass") for sy in (1, -1) for x in (0.4, 3.4, 6.4, 9.4)],
      [tube([(0.2, sy * 1.45, 1.02), (9.8, sy * 1.45, 4.28)], 0.06, "brass", "brass") for sy in (1, -1)])
 
-join("railing", box((2.0, 0.12, 0.1), (0, 0, 0.98), "wood3", bevel=0.04), box((2.0, 0.07, 0.06), (0, 0, 0.55), "brass", "brass"),
+join("railing", box((2.0, 0.12, 0.1), (0, 0, 0.98), "wood3", bevel=0.04, seg=1), box((2.0, 0.07, 0.06), (0, 0, 0.55), "brass", "brass"),
      [box((0.1, 0.1, 1.0), (x, 0, 0.5), "brass", "brass") for x in (-0.95, 0, 0.95)], [ball(0.075, (x, 0, 1.08), "brass", "brass") for x in (-0.95, 0.95)])
 
 join("deck_tile", box((0.96, 0.96, 0.14), (0, 0, -0.07), "wood2", bevel=0.03))

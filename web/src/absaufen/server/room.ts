@@ -5,7 +5,7 @@ import {
   MAX_PLAYERS, PLAYER, RICH_THRESHOLD, ROUNDS, SNAPSHOT_HZ, TICK_HZ, TIMING, betAmount, billFor,
   type ChoreId, type EventId, type ItemId, type TaskId,
 } from "../shared/balance";
-import { buildLevel, lobbyLevel, type Level } from "../shared/level";
+import { buildLevel, DECK_HEIGHT, HULL_Z, lobbyLevel, type Level } from "../shared/level";
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import {
   clientMessage, FLAG, type BetInfo, type ClientMessage, type GameState, type Note, type PlayerState, type PosRow,
@@ -17,11 +17,12 @@ import { MODULES } from "./games";
 import { baseReset, type GameCtx, type Table } from "./games/types";
 
 const DT = 1 / TICK_HZ;
+const IDLE_AFTER = 20, DEAD_AFTER = 90; // seconds without any message
 
 interface Player {
   id: string; token: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number;
   carrying: string; goneAt: number; lastLoss: number; police: boolean; hook: boolean; bellTables: number;
   wonTables: Set<string>;
 }
@@ -76,13 +77,13 @@ export class GameRoomCore {
   get state(): GameState { return this.snapshotState(); }
   playerByConn(conn: string) { for (const p of this.players.values()) if (p.conn === conn) return p; return undefined; }
   player(id: string) { return this.players.get(id); }
-  private awake(): string[] { return [...this.players.values()].filter((p) => p.conn !== null).map((p) => p.id); }
-  private awakePlayers(): Player[] { return [...this.players.values()].filter((p) => p.conn !== null); }
+  private awake(): string[] { return this.awakePlayers().map((p) => p.id); }
+  private awakePlayers(): Player[] { return [...this.players.values()].filter((p) => p.conn !== null && !p.idle); }
 
   join(conn: string, name: string, token?: string): string | null {
     let p = token ? [...this.players.values()].find((x) => x.token === token) : undefined;
     if (p) {
-      p.conn = conn; p.goneAt = 0; p.pub.asleep = false;
+      p.conn = conn; p.goneAt = 0; p.pub.asleep = p.idle = false; p.lastMsgAt = this.now;
       this.note("note.back", { name: p.pub.name }, "info");
     } else {
       if (this.players.size >= MAX_PLAYERS) { this.opts.send(conn, { t: "error", code: "full" }); return null; }
@@ -93,7 +94,7 @@ export class GameRoomCore {
         pub: { id, name: clean(name, 16) || `Gast ${this.order}`, host: false, ready: false, asleep: false, items: [], voice: false, hat: true, color, helmet: color % 8, back: color % 8, pattern: color % 6 },
         body: newBody(this.level.spawn.x + ((this.order % 3) - 1) * 1.1, this.level.spawn.y, this.level.spawn.z),
         yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
-        lastInputAt: 0, budget: 30, msgBudget: 60, ragdollUntil: 0, floatUntil: 0, bootsUntil: 0, megaUntil: 0,
+        lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, floatUntil: 0, bootsUntil: 0, megaUntil: 0,
         emote: "", emoteUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, police: false, hook: false, bellTables: 0, wonTables: new Set(),
       };
       this.players.set(id, p);
@@ -111,18 +112,24 @@ export class GameRoomCore {
   leave(conn: string) {
     const p = this.playerByConn(conn);
     if (!p) return;
-    p.conn = null; p.goneAt = this.now; p.pub.asleep = true; p.pub.voice = false;
+    const silent = p.idle;
+    p.conn = null; p.idle = false; p.goneAt = this.now; p.pub.asleep = true; p.pub.voice = false;
     p.input = { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: false };
     this.drop(p);
-    this.note("note.asleep", { name: p.pub.name }, "info");
+    if (!silent) this.note("note.asleep", { name: p.pub.name }, "info");
     this.assignHost();
     this.dirty = true;
   }
 
+  private doze(p: Player) {
+    p.idle = p.pub.asleep = true; p.input = { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: false };
+    this.drop(p); this.note("note.asleep", { name: p.pub.name }, "info"); this.assignHost(); this.dirty = true;
+  }
+
   private assignHost() {
     const list = [...this.players.values()].sort((a, b) => a.order - b.order);
-    const current = list.find((p) => p.pub.host && p.conn !== null);
-    const next = current ?? list.find((p) => p.conn !== null) ?? list[0];
+    const here = (p: Player) => p.conn !== null && !p.idle;
+    const next = list.find((p) => p.pub.host && here(p)) ?? list.find(here) ?? list[0];
     for (const p of list) p.pub.host = p === next;
   }
 
@@ -136,12 +143,19 @@ export class GameRoomCore {
     if (typeof raw === "string") { if (raw.length > 14000) return; try { data = JSON.parse(raw); } catch { return; } }
     const parsed = clientMessage.safeParse(data);
     if (!parsed.success) return;
+    p.lastMsgAt = this.now;
+    // a hidden tab reports "away": the figure sleeps, but the connection stays
+    const away = parsed.data.t === "hb" && parsed.data.away === true;
+    if (away !== p.idle) { if (away) this.doze(p); else { p.idle = p.pub.asleep = false; this.assignHost(); this.dirty = true; } }
     this.handle(p, parsed.data);
   }
 
   private handle(p: Player, m: ClientMessage) {
     switch (m.t) {
       case "in": return this.onInput(p, m);
+      case "q":
+        for (const [seq, mx, mz, yaw, pitch, b] of m.q) this.onInput(p, { t: "in", seq, mx, mz, yaw, pitch, run: (b & 1) > 0, jump: (b & 2) > 0, crouch: (b & 4) > 0 });
+        return;
       case "hb": return this.opts.send(p.conn!, { t: "hb", at: m.at, now: this.now });
       case "ready": p.pub.ready = m.ready; break;
       case "look": p.pub.color = m.color; p.pub.helmet = m.helmet; p.pub.back = m.back; p.pub.pattern = m.pattern; break;
@@ -194,7 +208,7 @@ export class GameRoomCore {
   private blankState(): GameState {
     return {
       phase: "lobby", round: 0, money: 0, bill: 0, marks: 0, timeLeft: 0, now: this.now, seed: 0, lifebuoy: true, lockUntil: 0, happyUntil: 0,
-      players: [], tables: [], chores: [], tasks: [], offers: [], levers: [], stats: { wagered: 0, won: 0, chores: 0 },
+      phaseUntil: 0, players: [], tables: [], chores: [], tasks: [], offers: [], levers: [], stats: { wagered: 0, won: 0, chores: 0 },
     };
   }
 
@@ -260,8 +274,9 @@ export class GameRoomCore {
     const count = 1 + this.rng.int(2);
     for (let i = 0; i < count; i++) this.events.push({ at: TIMING.round - 40 - i * 130 - this.rng.int(90), id: ids.splice(this.rng.int(ids.length), 1)[0] });
     this.pumpUsed = false; this.itemsUsed = 0; this.taskTimer = 0;
-    this.props = [this.prop("b1", "bottle", -10, 0.3, 4), this.prop("b2", "bottle", 9, 0.3, -5), this.prop("c1", "crate", 2, 0.4, 5.5),
-      this.prop("c2", "crate", -4, 0.4, -5), this.prop("ball", "ball", 3, 3.9, 3), this.prop("b3", "bottle", -8, 3.7, -4)];
+    // in the doorways, where no furniture stands
+    this.props = [this.prop("b1", "bottle", -6.2, 0.3, -2), this.prop("b2", "bottle", 6.3, 0.3, -1.8), this.prop("c1", "crate", 6, 0.4, 1.5),
+      this.prop("c2", "crate", -6, 0.4, 1), this.prop("ball", "ball", 5.8, 3.9, 0), this.prop("b3", "bottle", -6, 3.7, 1)];
     for (const p of this.players.values()) { p.pub.hat = true; p.wonTables.clear(); p.carrying = ""; p.lastLoss = 0; }
     this.fx("bell");
   }
@@ -321,6 +336,7 @@ export class GameRoomCore {
     st.phase = "finale";
     st.levers = [];
     this.phaseUntil = this.now + TIMING.finale;
+    this.payAt = 0;
     for (const p of this.players.values()) { this.drop(p); this.place(p, this.level.finaleSpawn); }
     this.fx("finale");
   }
@@ -338,6 +354,11 @@ export class GameRoomCore {
   private end(ending: GameState["ending"]) {
     this.st.phase = "result";
     this.st.ending = ending;
+    // the crew lines up for the last picture; on a sinking ship everybody stays where they are
+    if (ending !== "sunk") [...this.players.values()].sort((a, b) => a.order - b.order).forEach((p, i, all) => {
+      const s = this.level.finaleSpawn;
+      this.drop(p); Object.assign(p.body, newBody(s.x + (i - (all.length - 1) / 2) * 1.25, s.y, s.z));
+    });
     this.fx(ending === "sunk" ? "sink" : "victory");
     this.dirty = true;
   }
@@ -625,13 +646,11 @@ export class GameRoomCore {
   private startEvent(id: EventId) {
     const st = this.st;
     st.event = { id, until: this.now + EVENTS[id] };
-    this.note(`event.${id}`, {}, "info");
-    this.fx(`event_${id}`);
     if (id === "leak") {
       const deck = this.water() > 1.4 ? 1 : this.rng.int(2);
-      const spot = { id: "event_leak", kind: "leak" as ChoreId, x: -9 + this.rng.int(18), y: deck * 3.4, z: -7.3, deck };
+      const spot = { id: "event_leak", kind: "leak" as ChoreId, x: (this.rng.int(3) - 1) * 15, y: deck * DECK_HEIGHT, z: HULL_Z, deck };
       this.level.chores = this.level.chores.filter((c) => c.id !== "event_leak").concat(spot);
-      st.chores = st.chores.filter((c) => c.id !== "event_leak").concat({ id: spot.id, kind: "leak", readyAt: 0 });
+      st.chores = st.chores.filter((c) => c.id !== "event_leak").concat({ id: spot.id, kind: "leak", readyAt: 0, at: [spot.x, spot.y, spot.z] });
       this.broadcast({ t: "fx", fx: "leak_at", x: spot.x, y: spot.y, z: spot.z });
     }
     if (id === "seagull") for (const p of this.players.values()) p.pub.hat = false;
@@ -639,6 +658,8 @@ export class GameRoomCore {
       const t = this.level.tables.filter((x) => x.deck > 0);
       st.happyGame = t[this.rng.int(t.length)].game; st.happyUntil = st.event.until;
     }
+    this.note(`event.${id}`, id === "happy" ? { game: st.happyGame! } : {}, "info");
+    this.fx(`event_${id}`);
     if (id === "tilt") for (const o of this.props) { o.vx += 2.5; o.vy += 1; }
     this.dirty = true;
   }
@@ -687,6 +708,10 @@ export class GameRoomCore {
     for (const p of this.players.values()) {
       p.budget = Math.min(45, p.budget + dt * 36);
       p.msgBudget = Math.min(90, p.msgBudget + dt * 60);
+      if (p.conn !== null && !p.idle && this.now - p.lastMsgAt > IDLE_AFTER) {
+        this.doze(p);
+      }
+      if (p.conn !== null && this.now - p.lastMsgAt > DEAD_AFTER) this.leave(p.conn);
       if (p.conn === null && this.now - p.goneAt > TIMING.reconnect) {
         this.players.delete(p.id); this.assignHost(); this.dirty = true;
         continue;
@@ -705,7 +730,8 @@ export class GameRoomCore {
         if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
       } else if (st.phase === "shop" && (this.now >= this.phaseUntil || allIn(st.levers))) this.briefing();
       else if (st.phase === "finale") {
-        if (allIn(st.levers)) this.resolveFinale(true);
+        if (this.payAt) { if (this.now >= this.payAt) this.resolveFinale(true); }
+        else if (allIn(st.levers)) { this.payAt = this.now + 4; this.fx("allin_wave"); this.dirty = true; }
         else if (this.now >= this.phaseUntil) this.resolveFinale(false);
       }
     } else if (this.phaseUntil) this.phaseUntil += dt; // nobody there: freeze the clock
@@ -748,6 +774,7 @@ export class GameRoomCore {
     const st = this.st;
     st.money = this.ledger.money;
     st.now = this.now;
+    st.phaseUntil = this.phaseUntil;
     st.players = [...this.players.values()].map((p) => p.pub);
     st.tables = this.tables.map((t) => t.s);
     return st;
@@ -766,12 +793,12 @@ export class GameRoomCore {
     for (const p of this.players.values()) {
       const b = p.body;
       const flags = (b.grounded ? FLAG.grounded : 0) | (b.swimming ? FLAG.swimming : 0) | (b.crouching ? FLAG.crouching : 0) |
-        (p.ragdollUntil > this.now ? FLAG.ragdoll : 0) | (p.carrying ? FLAG.carrying : 0) | (p.conn === null ? FLAG.asleep : 0) |
+        (p.ragdollUntil > this.now ? FLAG.ragdoll : 0) | (p.carrying ? FLAG.carrying : 0) | (p.pub.asleep ? FLAG.asleep : 0) |
         (p.floatUntil > this.now ? FLAG.float : 0) | (p.bootsUntil > this.now ? FLAG.boots : 0) | (p.megaUntil > this.now ? FLAG.talking : 0);
       rows.push([p.id, r(b.x), r(b.y), r(b.z), r(p.yaw), r(p.pitch), flags, p.emote, p.input.seq, r(b.vx), r(b.vy), r(b.vz)]);
     }
     const props: PropRow[] = this.props.map((o) => [o.id, o.kind, r(o.x), r(o.y), r(o.z), o.held]);
-    this.broadcast({ t: "pos", water: r(this.water()), p: rows, o: props });
+    this.broadcast({ t: "pos", now: Math.round(this.now * 1000) / 1000, water: r(this.water()), p: rows, o: props });
   }
   private broadcast(msg: ServerMessage) { for (const p of this.players.values()) if (p.conn !== null) this.opts.send(p.conn, msg); }
   private note(key: string, p?: Note["p"], kind: "good" | "bad" | "info" = "info") { this.broadcast({ t: "note", n: { key, p }, kind }); }

@@ -1,0 +1,196 @@
+// The shared look: one opaque material for everything solid (matte, brass, glow and tint live in the
+// vertex data), one for clear glass, one for water. Uniforms in `U` are shared by all of them.
+import * as THREE from "three";
+import type { Quality } from "../settings";
+
+export const PAL = { night: "#0E3B43", sea: "#2F7F79", coral: "#F2694B", brass: "#D9A441", cream: "#F6E7C8", ink: "#10202B" };
+export const U = {
+  uTime: { value: 0 }, uWater: { value: -5 }, uLamp: { value: 1 }, uAlarm: { value: 0 }, uGlow: { value: 1 }, uCaustic: { value: 1 },
+  /** Closeness to furniture and walls per deck (r, g, b) and in the captain's hall (a): contact shadows and foam. */
+  uNear: { value: null as THREE.Texture | null },
+};
+export const NEAR_SIZE = { x: 38, z: 24 };
+
+const HEAD_V = /* glsl */ `
+attribute vec4 aCol; attribute vec4 aMat; attribute vec4 aLamp;
+varying vec3 vCol; varying vec4 vMat; varying vec3 vLamp; varying vec3 vWP; varying vec3 vOP; varying float vUp;`;
+const BODY_V = /* glsl */ `
+vCol = aCol.rgb * aCol.rgb; vMat = aMat; vLamp = aLamp.rgb * 2.0 * step(0.5, aLamp.a) * float(LAMPS); vOP = position;
+{ vec4 wp4 = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+wp4 = instanceMatrix * wp4;
+#endif
+vWP = (modelMatrix * wp4).xyz; vUp = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz).y; }`;
+const HEAD_F = /* glsl */ `
+uniform float uTime, uWater, uLamp, uAlarm, uGlow, uCaustic; uniform vec3 uTint; uniform float uPattern, uFlash; uniform sampler2D uNear;
+varying vec3 vCol; varying vec4 vMat; varying vec3 vLamp; varying vec3 vWP; varying vec3 vOP; varying float vUp;
+float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float caustic(vec2 p, float t) {
+  float a = sin(p.x * 1.7 + t) + sin(p.y * 2.1 - t * 1.2) + sin((p.x + p.y) * 1.3 + t * 0.8);
+  float b = sin(p.x * 2.3 - t * 0.9 + a) + sin(p.y * 1.9 + t * 1.1 - a);
+  return pow(max(0.0, 1.0 - abs(b) * 0.55), 5.0);
+}
+/** Deep sea behind the portholes: slow light and passing fish. */
+vec3 porthole(vec3 wp) {
+  vec2 p = vec2(wp.x + wp.z, wp.y);
+  vec3 c = mix(vec3(0.012, 0.075, 0.09), vec3(0.05, 0.27, 0.28), smoothstep(-0.6, 0.9, fract(wp.y / 3.4) * 3.4 - 1.9 + 0.12 * sin(p.x * 2.0 + uTime * 0.5)));
+  c += 0.06 * caustic(p * 1.4, uTime * 0.5) * vec3(0.5, 1.0, 0.9);
+  for (int i = 0; i < 2; i++) {
+    float fi = float(i), lane = 1.75 + fi * 0.32;
+    float x = p.x * (i == 0 ? 1.0 : -1.0) - uTime * (0.55 + fi * 0.3) + fi * 3.7;
+    float cell = floor(x / 5.0); vec2 q = vec2((fract(x / 5.0) - 0.5) * 5.0, fract(wp.y / 3.4) * 3.4 - lane - 0.18 * sin(cell * 7.0 + uTime));
+    float body = length(q * vec2(1.0, 2.3)) - 0.16;
+    float tail = max(abs(q.y) - (-(q.x + 0.12)) * 0.75, max(q.x + 0.14, -(q.x + 0.3)));
+    c = mix(c, vec3(0.006, 0.035, 0.045), (1.0 - smoothstep(-0.012, 0.012, min(body, tail))) * step(0.35, hash21(vec2(cell, fi))));
+  }
+  return c;
+}
+float pattern(vec3 p, float id) {
+  if (id < 0.5) return 0.0;
+  if (id < 1.5) return step(0.5, fract(p.y * 9.0));
+  if (id < 2.5) { vec2 q = vec2(atan(p.x, p.z) * 1.6, p.y * 7.0); q.x += 0.5 * mod(floor(q.y), 2.0); return 1.0 - step(0.3, length(fract(q) - 0.5)); }
+  if (id < 3.5) { vec2 q = vec2(atan(p.x, p.z) * 1.9, p.y * 7.0); return mod(floor(q.x) + floor(q.y), 2.0); }
+  if (id < 4.5) return step(0.5, fract(p.y * 7.0 + 0.16 * sin(atan(p.x, p.z) * 6.0)));
+  return step(0.5, fract(atan(p.x, p.z) * 1.9));
+}`;
+
+function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } }, standard: boolean, lamps: boolean) {
+  m.defines = { ...(m.defines ?? {}), LAMPS: lamps ? 1 : 0 };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, own);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${HEAD_V}`).replace("#include <project_vertex>", `#include <project_vertex>\n${BODY_V}`);
+    let f = s.fragmentShader.replace("#include <common>", `#include <common>\n${HEAD_F}`)
+      .replace("#include <color_fragment>", /* glsl */ `
+        float isTint = vMat.z; vec3 base = vCol; float contact = 1.0;
+        if (isTint > 0.5) { base *= mix(uTint, mix(uTint * 0.45, vec3(0.93, 0.83, 0.62), 0.55), pattern(vOP, uPattern)); }
+#if LAMPS == 1
+        float floorY = vWP.y > 13.0 ? 14.0 : floor((vWP.y + 0.5) / 3.4) * 3.4;
+        if (vUp > 0.8 && vWP.y - floorY < 0.08) {
+          vec4 nearMap = texture2D(uNear, vWP.xz / vec2(38.0, 24.0) + 0.5);
+          float nr = vWP.y > 13.0 ? nearMap.a : floorY < 1.0 ? nearMap.r : floorY < 4.0 ? nearMap.g : nearMap.b;
+          contact = 1.0 - 0.62 * smoothstep(0.45, 1.0, nr);
+        }
+        base *= contact;
+#endif
+        diffuseColor.rgb = base;`)
+      .replace("#include <emissivemap_fragment>", /* glsl */ `
+        float isGlow = vMat.y; bool isPort = isGlow > 0.5 && vCol.g > vCol.r * 1.6;
+        float alarm = vWP.y < 3.3 ? uAlarm * (0.55 + 0.45 * sin(uTime * 5.0)) : 0.0;
+        vec3 lamp = mix(vLamp, vec3(vLamp.r * 1.5, vLamp.g * 0.35, vLamp.b * 0.3), min(1.0, alarm * 1.2)) * uLamp;
+        if (isPort) { diffuseColor.rgb = vec3(0.0); totalEmissiveRadiance = porthole(vWP) * 1.5; }
+        else totalEmissiveRadiance += base * (isGlow * (0.35 + 1.5 * uGlow) + lamp) + uFlash * vec3(0.95, 0.35, 0.22);`)
+      .replace("#include <opaque_fragment>", /* glsl */ `
+        float under = smoothstep(0.03, -0.05, vWP.y - uWater);
+        if (under > 0.0 && uWater > -1.0) {
+          float depth = clamp((uWater - vWP.y) * 0.5, 0.0, 1.0);
+          outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.42, 0.92, 0.9) + vec3(0.0, 0.03, 0.035), under * (0.55 + 0.45 * depth));
+          outgoingLight += under * uCaustic * caustic(vWP.xz * 1.25 + vWP.y, uTime) * vec3(0.16, 0.34, 0.28) * (0.35 + base);
+          float wet = smoothstep(0.09, 0.0, abs(vWP.y - uWater)); outgoingLight = mix(outgoingLight, vec3(0.75, 0.86, 0.78), wet * 0.35);
+        }
+        #include <opaque_fragment>`);
+    if (standard) f = f
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.3, vMat.x), 0.12, vMat.w);")
+      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = 0.82 * vMat.x;");
+    else f = f.replace("#include <opaque_fragment>", /* glsl */ `
+        { float shine = max(vMat.x, vMat.w); if (shine > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normalize(vNormal)); outgoingLight += base * (pow(max(0.0, r.y * 0.5 + 0.5), 3.0) * 1.1 + pow(max(0.0, r.y), 24.0) * 2.0); } }
+        #include <opaque_fragment>`);
+    s.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => `absaufen-${standard}-${lamps}`;
+}
+
+export interface SolidMaterial extends THREE.Material { own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } } }
+export function solid(quality: Quality, lamps = false): SolidMaterial {
+  const standard = quality !== "low";
+  const m = (standard ? new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0 }) : new THREE.MeshLambertMaterial()) as unknown as SolidMaterial;
+  m.own = { uTint: { value: new THREE.Color("#ffffff") }, uPattern: { value: 0 }, uFlash: { value: 0 } };
+  patch(m, m.own, standard, lamps);
+  return m;
+}
+export function glass(): THREE.Material {
+  const m = new THREE.MeshBasicMaterial({ color: "#9FD8DA", transparent: true, opacity: 0.22, depthWrite: false });
+  return m;
+}
+
+/** Waves, foam along walls and furniture (from a mask painted out of the level), light on top. */
+export function waterMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { ...U, uEye: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
+    vertexShader: /* glsl */ `
+      uniform float uTime, uWaves; varying vec3 vP; varying float vH;
+      float wave(vec2 p) { return sin(p.x * 0.9 + uTime * 1.3) * 0.035 + sin(p.y * 1.3 - uTime * 1.1) * 0.03 + sin((p.x + p.y) * 2.1 + uTime * 2.0) * 0.014; }
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vH = wave(w.xz) * uWaves; w.y += vH; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTime, uEye, uAlarm, uLamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
+      float n(vec2 p) { return sin(p.x * 3.1 + uTime * 0.9 + sin(p.y * 2.3 + uTime * 0.6)) * sin(p.y * 2.7 - uTime * 0.7 + sin(p.x * 1.9)); }
+      void main() {
+        vec2 uv = vP.xz / vec2(38.0, 24.0) + 0.5;
+        vec3 view = normalize(cameraPosition - vP); float dist = length(cameraPosition - vP);
+        vec3 nor = normalize(vec3(-0.12 * n(vP.xz * 1.6) , 1.0, -0.12 * n(vP.zx * 1.7 + 3.0)));
+        float fres = pow(1.0 - max(0.0, abs(dot(view, nor))), 3.0);
+        vec3 deep = vec3(0.012, 0.13, 0.14), shallow = vec3(0.05, 0.33, 0.3);
+        vec3 c = mix(shallow, deep, fres * 0.4 + 0.25 + vH * 3.0);
+        float r = texture2D(uNear, uv + 0.004 * n(vP.xz * 2.0)).r;
+        float lines = smoothstep(0.84, 0.9, r + 0.13 * n(vP.xz * 2.4) + 0.05 * sin(uTime * 1.5 + r * 30.0));
+        float inner = smoothstep(0.6, 0.64, r + 0.1 * n(vP.xz * 3.0)) - smoothstep(0.66, 0.71, r + 0.1 * n(vP.xz * 3.0));
+        float speck = smoothstep(0.93, 0.98, n(vP.xz * 1.1) * 0.5 + 0.5) * 0.5;
+        c = mix(c, vec3(0.8, 0.9, 0.8), clamp(lines * 0.8 + inner * 0.45 + speck, 0.0, 0.9));
+        float glint = pow(max(0.0, dot(reflect(-view, nor), normalize(vec3(0.2, 1.0, 0.1)))), 60.0);
+        c += glint * vec3(1.0, 0.8, 0.45) * uLamp + fres * vec3(0.03, 0.12, 0.12);
+        c = mix(c, c * vec3(1.6, 0.55, 0.5), uAlarm * (0.35 + 0.25 * sin(uTime * 5.0)));
+        float a = mix(0.74, 0.95, fres) + lines * 0.2;
+        if (uEye > 0.5) { a = 0.5; c = mix(c, vec3(0.35, 0.75, 0.7), 0.35); }
+        c = mix(c, fogColor, smoothstep(14.0, 42.0, dist));
+        gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** Soft halo sprite around lamps: the cheap replacement for a bloom pass. */
+export function haloTexture(): THREE.Texture {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d")!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,.85)"); r.addColorStop(0.25, "rgba(255,255,255,.32)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Text drawn into a texture, on a sprite that always faces the camera. */
+export class TextSprite extends THREE.Sprite {
+  private canvas: HTMLCanvasElement;
+  private last = "";
+  private tex: THREE.CanvasTexture;
+  constructor(private o: { size: number; color?: string; back?: string; font?: string; border?: string; depthTest?: boolean }) {
+    const canvas = document.createElement("canvas");
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    super(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: o.depthTest ?? true, toneMapped: false, fog: false }));
+    this.canvas = canvas; this.tex = tex;
+  }
+  set(text: string, color = this.o.color ?? PAL.cream) {
+    const key = text + color;
+    if (key === this.last) return;
+    this.last = key;
+    this.visible = text !== "";
+    if (!text) return;
+    const g = this.canvas.getContext("2d")!, px = 56, font = `${this.o.font ? "" : "700 "}${px}px ${this.o.font ?? "AbsaufenText, sans-serif"}`;
+    g.font = font;
+    const w = Math.ceil(g.measureText(text).width) + 48, h = px + 34;
+    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; this.tex.dispose(); }
+    g.clearRect(0, 0, w, h);
+    if (this.o.back) {
+      g.fillStyle = this.o.back; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 18); g.fill();
+      if (this.o.border) { g.strokeStyle = this.o.border; g.lineWidth = 6; g.stroke(); }
+    }
+    g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    if (!this.o.back) { g.strokeStyle = PAL.ink; g.lineWidth = 10; g.strokeText(text, w / 2, h / 2 + 3); }
+    g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 3);
+    this.tex.needsUpdate = true;
+    this.scale.set((this.o.size * w) / h, this.o.size, 1);
+  }
+  dispose() { this.tex.dispose(); this.material.dispose(); }
+}

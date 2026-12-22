@@ -1,0 +1,104 @@
+// WebSocket connection to the game server with automatic reconnect. After a reload the token in
+// sessionStorage brings the same figure back.
+import type { ClientMessage, ServerMessage } from "../shared/protocol";
+import { cloudApi } from "../../lib/cloud-account";
+import { CODE_ALPHABET } from "../shared/balance";
+
+const TOKEN = "pgl.absaufen.session";
+export interface Session { code: string; token: string }
+export const savedSession = (): Session | null => { try { return JSON.parse(sessionStorage.getItem(TOKEN) ?? "null") as Session | null; } catch { return null; } };
+const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
+export const forgetSession = () => saveSession(null);
+
+/** VITE_GAME_SERVER_URL points to a separate server; otherwise the website's own service is used. */
+export function serverUrl(): string {
+  const custom = String(import.meta.env.VITE_GAME_SERVER_URL ?? "");
+  const base = custom || (import.meta.env.DEV ? location.origin : cloudApi() ?? location.origin);
+  return base.replace(/^http/, "ws").replace(/\/+$/, "") + "/api/absaufen/ws";
+}
+export function newCode(): string {
+  const a = new Uint32Array(5);
+  crypto.getRandomValues(a);
+  return Array.from(a, (v) => CODE_ALPHABET[v % CODE_ALPHABET.length]).join("");
+}
+
+export interface NetHandlers {
+  message(m: ServerMessage): void;
+  status(s: "open" | "lost" | "gone", tries: number): void;
+  refused(code: string): void;
+}
+export class Net {
+  private ws: WebSocket | null = null;
+  private closed = false;
+  private timer = 0;
+  private beat = 0;
+  private lostAt = 0;
+  private tries = 0;
+  private hiddenAt = 0;
+  private lastSeen = 0;
+  private token: string | undefined;
+  rtt = 0;
+  bytes = 0;
+
+  constructor(private code: string, private name: string, private create: boolean, private h: NetHandlers) {
+    const s = savedSession();
+    if (s?.code === code) this.token = s.token;
+    this.open();
+    this.beat = window.setInterval(() => {
+      if (!document.hidden) this.hiddenAt = 0; else this.hiddenAt ||= performance.now();
+      const away = this.hiddenAt > 0 && performance.now() - this.hiddenAt > 10_000;
+      this.send(away ? { t: "hb", at: performance.now(), away } : { t: "hb", at: performance.now() });
+      // a silent line (e.g. phone changed the network) counts as lost
+      if (this.ws?.readyState === WebSocket.OPEN && performance.now() - this.lastSeen > 6000) this.ws.close();
+    }, 2000);
+    window.addEventListener("online", this.retryNow);
+  }
+
+  private open() {
+    if (this.closed) return;
+    const q = new URLSearchParams({ room: this.code, name: this.name });
+    if (this.token) q.set("token", this.token);
+    else if (this.create) q.set("create", "1");
+    let ws: WebSocket;
+    try { ws = new WebSocket(`${serverUrl()}?${q}`); } catch { this.h.refused("offline"); return; }
+    this.ws = ws;
+    this.lastSeen = performance.now();
+    let opened = false;
+    ws.onmessage = (e) => {
+      if (ws !== this.ws) return;
+      this.lastSeen = performance.now();
+      this.bytes += (e.data as string).length;
+      let m: ServerMessage;
+      try { m = JSON.parse(e.data as string) as ServerMessage; } catch { return; }
+      if (m.t === "error") { this.stop(); if (m.code === "notfound") saveSession(null); this.h.refused(m.code); return; }
+      if (m.t === "hb") { const r = performance.now() - m.at; this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r; return; }
+      if (m.t === "welcome") {
+        opened = true; this.token = m.token; this.tries = 0; this.lostAt = 0; this.create = false;
+        saveSession({ code: m.code, token: m.token });
+        this.h.status("open", 0);
+      }
+      this.h.message(m);
+    };
+    ws.onclose = () => {
+      if (ws !== this.ws || this.closed) return;
+      if (!opened && !this.token) { this.stop(); this.h.refused("offline"); return; }
+      this.lostAt ||= performance.now();
+      this.tries++;
+      if (performance.now() - this.lostAt > 62_000) { this.h.status("gone", this.tries); return; }
+      this.h.status("lost", this.tries);
+      this.timer = window.setTimeout(() => this.open(), Math.min(4000, 300 * 1.6 ** this.tries));
+    };
+  }
+
+  private retryNow = () => { if (this.lostAt && this.ws?.readyState !== WebSocket.OPEN) { clearTimeout(this.timer); this.open(); } };
+  send(m: ClientMessage) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m)); }
+  /** Tests: cut the line without telling the game. */
+  drop() { this.ws?.close(); }
+  stop() {
+    this.closed = true;
+    clearTimeout(this.timer); clearInterval(this.beat);
+    window.removeEventListener("online", this.retryNow);
+    const ws = this.ws; this.ws = null;
+    if (ws) { ws.onmessage = ws.onclose = null; ws.close(); }
+  }
+}
