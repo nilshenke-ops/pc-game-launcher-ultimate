@@ -1,31 +1,29 @@
 {
-  "version": "3.211.0",
+  "version": "3.212.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.211.0/PCGameLauncherCompanion.exe",
-  "size": 109830006,
-  "sha256": "58fdfad5c2ec3e2f91c9ed7de0b3bcb27ada5af26752ea07ac2cd441038432a8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion.exe",
+  "size": 110083626,
+  "sha256": "38571861b2f99ab4b26c4061b8622ea6fd8384d23665e98be13af63d15452453",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.211.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.211.0/PCGameLauncherCompanion-3.211.0-win-x64.zip",
-    "size": 104090900,
-    "sha256": "2dfd272113ac3eec899b9915df33ffd4d72176bb41cb1ab1a9dda3bb5483ef08"
+    "fileName": "PCGameLauncherCompanion-3.212.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion-3.212.0-win-x64.zip",
+    "size": 104345014,
+    "sha256": "6862ff50c3f5f0aaea3116c1605ffe0a71e87f46eb6ec705c779f6df5c718237"
   },
-  "notes": "Klick-Animationen auch auf Handy und Tablet: Dort waren sie bisher durch den automatischen Leichtmodus komplett aus. · Auch Enter und Leertaste lösen die Animation aus, und im Vollbild ist sie jetzt sichtbar. · Alle Knöpfe, Links, Karten und Menüpunkte reagieren gleich: Sie sinken beim Drücken leicht ein und federn zurück, Kleines deutlicher als Großes. Vorher gab es rund 80 einzelne, teils widersprüchliche Regeln.",
+  "notes": "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll. · **Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen. · **Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
   "changes": {
     "neu": [
-      "Klick-Animationen auch auf Handy und Tablet: Dort waren sie bisher durch den automatischen Leichtmodus komplett aus.",
-      "Auch Enter und Leertaste lösen die Animation aus, und im Vollbild ist sie jetzt sichtbar."
+      "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll.",
+      "**Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen.",
+      "**Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
+      "**Inventar:** Lackierungen, Messer und Handschuhe, die du mit Erfahrung freischaltest.",
+      "**Einstellungen:** Tasten, Grafik (Start mit „Extra hoch“, Auflösung sinkt automatisch bei Rucklern), Ton, Fadenkreuz-Editor, Deutsch/Englisch.",
+      "**Handy, iPad und PC:** Touch-Steuerung und eigene Anordnung für Hoch- und Querformat."
     ],
-    "verbessert": [
-      "Alle Knöpfe, Links, Karten und Menüpunkte reagieren gleich: Sie sinken beim Drücken leicht ein und federn zurück, Kleines deutlicher als Großes. Vorher gab es rund 80 einzelne, teils widersprüchliche Regeln.",
-      "Auch ein sehr kurzer Tipp spielt die Animation vollständig ab."
-    ],
-    "behoben": [
-      "Beim Scrollen mit dem Finger blitzt nichts mehr auf.",
-      "Nach einem Seitenwechsel bleibt keine Lichtwelle vom alten Knopf stehen."
-    ]
+    "verbessert": [],
+    "behoben": []
   },
-  "signature": "GV7T6V391Xhcb6bdANFCGAyayobKJTldelnXHogjRBQFopM/1dEQqDWxvuCir/LI/B1dHem6GGhw6hnDE5LMgg=="
+  "signature": "lTPiHc4ZqnpLski2NT89cgsNfQNfencZxENbtb808N8ips5nuYwMkANcd/Abm9CJGWPCTbkckw54rmhzec4EGA=="
 }
