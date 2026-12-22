@@ -19,7 +19,6 @@ body.wt-on .toasts { z-index: 1200; }
 .wt-mode span { color: var(--muted); font-size: .85rem; line-height: 1.35; }
 .wt-mode em { position: absolute; top: 14px; right: 14px; padding: 3px 9px; border-radius: 99px; background: rgba(var(--surface-rgb), .9); border: 1px solid var(--border); font-size: .76rem; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wt-mode:hover { border-color: color-mix(in srgb, var(--wt) 55%, var(--border)); }
-.wt-mode:active { transform: scale(.98); }
 .wt-mode[aria-pressed="true"] { border-color: var(--wt); background: color-mix(in srgb, var(--wt) 13%, rgba(var(--surface-rgb), .6)); box-shadow: inset 0 0 0 1px var(--wt); }
 .wt-mode[aria-pressed="true"] i { background: var(--wt); color: var(--wt-ink); }
 .wt-setup { display: grid; gap: 18px; padding: clamp(16px, 2.4vw, 24px); border: 1px solid var(--border); border-radius: 20px; background: rgba(var(--surface-rgb), .45); }
@@ -84,7 +83,6 @@ body.wt-on .toasts { z-index: 1200; }
 .wt-panel-row .wt-btn { min-height: 52px; width: 52px; }
 .wt-guess, .wt-open { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 15px; background: var(--wt); color: var(--wt-ink); font: inherit; font-size: 1.02rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); transition: background-color .15s, transform .12s; }
 .wt-guess:hover:not(:disabled), .wt-open:hover { background: #4ade80; }
-.wt-guess:active:not(:disabled) { transform: scale(.98); }
 .wt-guess { flex: 1; }
 .wt-guess:disabled { background: var(--wt-glass); color: #d1fae5; cursor: default; }
 .wt-open, .wt-close { display: none; }

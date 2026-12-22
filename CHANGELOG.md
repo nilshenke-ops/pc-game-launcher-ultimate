@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.211.0 – 2026-12-22
+
+### Neu
+- Klick-Animationen auch auf Handy und Tablet: Dort waren sie bisher durch den automatischen Leichtmodus komplett aus.
+- Auch Enter und Leertaste lösen die Animation aus, und im Vollbild ist sie jetzt sichtbar.
+
+### Verbessert
+- Alle Knöpfe, Links, Karten und Menüpunkte reagieren gleich: Sie sinken beim Drücken leicht ein und federn zurück, Kleines deutlicher als Großes. Vorher gab es rund 80 einzelne, teils widersprüchliche Regeln.
+- Auch ein sehr kurzer Tipp spielt die Animation vollständig ab.
+
+### Behoben
+- Beim Scrollen mit dem Finger blitzt nichts mehr auf.
+- Nach einem Seitenwechsel bleibt keine Lichtwelle vom alten Knopf stehen.
+
+### Hinweis
+- Mit „Animationen reduzieren“ bewegt sich nichts, gedrückte Knöpfe werden nur kurz blasser.
+
 ## 3.210.0 – 2026-12-22
 
 ### Neu

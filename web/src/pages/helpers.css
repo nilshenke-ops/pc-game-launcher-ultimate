@@ -28,7 +28,6 @@
 .hp-copy:hover { color: inherit; }
 .hp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .hp-pad { min-height: 150px; border-radius: 16px; border: 2px dashed var(--accent, #8b5cf6); background: color-mix(in srgb, var(--accent, #8b5cf6) 12%, transparent); color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; touch-action: manipulation; user-select: none; font: inherit; }
-.hp-pad:active { transform: scale(.98); }
 .hp-pad b { font-size: 44px; } .hp-pad small { color: var(--muted, #94a3b8); }
 .hp-keys { outline: none; border-radius: 12px; padding: 8px; border: 1px solid transparent; display: flex; flex-direction: column; gap: 8px; }
 .hp-keys:focus { border-color: var(--accent, #8b5cf6); }

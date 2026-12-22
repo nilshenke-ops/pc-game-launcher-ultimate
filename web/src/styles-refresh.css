@@ -87,7 +87,6 @@ h3 { letter-spacing: -0.012em; }
 .mn-link svg { color: var(--muted); transition: color 0.2s ease, transform 0.45s var(--spr-bounce); }
 .mn-link:hover { opacity: 1; background: rgba(255, 255, 255, 0.055); transform: translateX(2px); }
 .mn-link:hover svg { color: var(--text); transform: scale(1.09); }
-.mn-link:active { transform: scale(0.975); transition-duration: 0.1s; }
 
 /* Aktiv: eine ruhige, getönte Fläche statt eines hellen Glanzverlaufs. */
 .mn-link.active, .mn-pill {
@@ -180,7 +179,6 @@ h3 { letter-spacing: -0.012em; }
   }
   .card:hover::after { opacity: 1; transform: translateX(70%); }
 }
-.card:active { transform: translateY(-1px); }
 .card.flat::after, .card.glow::after { content: none; }
 
 .card-head { margin-bottom: 16px; }
@@ -194,7 +192,6 @@ h3 { letter-spacing: -0.012em; }
   transition: transform 0.4s var(--spr-snap), background-color 0.2s ease, background-position 0.55s var(--ease), border-color 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
 }
 @media (hover: hover) { .btn:not(:disabled):hover { transform: translateY(-1px); } }
-.btn:not(:disabled):active { transform: translateY(1px) scale(0.975); transition-duration: 0.1s; }
 
 .btn.primary {
   background-image: linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--accent)), var(--primary));
@@ -227,7 +224,6 @@ h3 { letter-spacing: -0.012em; }
 /* ---------------------------------------------------------------- Listen und Zeilen */
 button.list-item { transition: background-color 0.18s ease, transform 0.35s var(--spr-snap); }
 @media (hover: hover) { button.list-item:hover { transform: translateX(2px); } }
-button.list-item:active { transform: translateX(1px) scale(0.998); }
 .list-item .thumb { border-radius: 12px; box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.8); }
 
 /* Erste Zeilen kommen mit der Karte an, danach steht die Liste still. */
@@ -417,7 +413,6 @@ button.list-item:active { transform: translateX(1px) scale(0.998); }
   :root .dash .btn:not(.primary):not(.danger):not(.ghost):not(:disabled):hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .18); }
   :root .dash .btn.ghost:not(:disabled):hover { background: rgba(255, 255, 255, .07); }
 }
-:root .dash .btn:not(:disabled):active { transform: scale(.96); }
 .dash > * > .card > .card-head .btn { min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: .75rem; }
 
 /* Chips wie .gb-chip ----------------------------------------------------- */
@@ -428,7 +423,6 @@ button.list-item:active { transform: translateX(1px) scale(0.998); }
   color: var(--gb-text); font-size: 12px;
 }
 @media (hover: hover) { .dash .chip:not(:disabled):hover { background: rgba(var(--primary-rgb), .18); border-color: rgba(var(--primary-rgb), .5); transform: none; } }
-.dash .chip:active { transform: scale(.94); }
 .dash .chip.on { background: rgba(var(--primary-rgb), .24); border-color: rgba(var(--primary-rgb), .65); color: var(--gb-text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 
 /* Felder wie .gb-search -------------------------------------------------- */
