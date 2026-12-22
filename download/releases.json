@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.214.1",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion.exe",
+    "size": 113795572,
+    "sha256": "f43f6df380882ed16b827e471a44ca21959bb764f60460d4d0a131ab38583ea7",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.214.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion-3.214.1-win-x64.zip",
+      "size": 107934257,
+      "sha256": "5aad958e720ab251badd570e984a8aeca226114cf4015f6d9999d91976f6520c"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Große Handys im Querformat und kleine Tablets (900 bis 1023 Pixel breit): Alle Seiten nutzen wieder die volle Breite, statt in einer schmalen Spalte zu kleben."
+      ]
+    },
+    "signature": "Twxg2jgD+FTaItHTiRpOdhcM8+YJNwhwh2WX5En2HYCLEM4LL/ivoAp7WtwjcXh7v6djBXlrJBxn5LTvffno7A=="
+  },
+  {
     "version": "3.214.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1258,29 +1282,5 @@
       "behoben": []
     },
     "signature": "TRCGMlUkox34Ls8m7AgfCevIS78jUzQ/nEem08ezs//2CeDs+U67NRotcdPMb9y1f+OKgrppcEbWni5/XUJsmA=="
-  },
-  {
-    "version": "3.171.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion.exe",
-    "size": 109572373,
-    "sha256": "8fef3e189fc2028227fde47c2ca5ce453d51e0124a96d693a44e484cb0a9aafc",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.171.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.171.0/PCGameLauncherCompanion-3.171.0-win-x64.zip",
-      "size": 103834140,
-      "sha256": "8b474e12706d1cc2d044af3c9bbae8df7974cf08ace561001d091863b8a06dc9"
-    },
-    "notes": "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat.",
-    "changes": {
-      "neu": [
-        "Minigolf: 24 Bahnen von leicht bis schwer mit Rauten, Pfeilern, Sand, Wasser, Windmühlen und abgeschrägten Bahnen. Zielen per weißem Keil, großer Ball, „Du bist dran!“-Anzeige. Ein Schlag pro Bahn – jedes Loch ist mit einem Schlag schaffbar. Pro Treffer ein Punkt, wer zuerst 10 hat gewinnt (bei Gleichstand geht es weiter). 1–4 Spieler abwechselnd, solo mit 3 Fehlschüssen und Online-Duell; Hoch- und Querformat."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "krkPCWuBH9H3ffKzVgum9Friaf6rRlfZe6SJup9mk4kw56bPMSPnCW2HV4tVyKyXtZLln3L8Q3WzOb7jN9GAlw=="
   }
 ]

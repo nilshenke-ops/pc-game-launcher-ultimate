@@ -1,28 +1,24 @@
 {
-  "version": "3.214.0",
+  "version": "3.214.1",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.0/PCGameLauncherCompanion.exe",
-  "size": 113794658,
-  "sha256": "fb04d3aa8751367a94850bc076b0c58c43d03cc206eaebbd2aeae9faee3bad58",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion.exe",
+  "size": 113795572,
+  "sha256": "f43f6df380882ed16b827e471a44ca21959bb764f60460d4d0a131ab38583ea7",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.214.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.0/PCGameLauncherCompanion-3.214.0-win-x64.zip",
-    "size": 107933276,
-    "sha256": "a6448a16048be219025006da62379a83e05b71a90b9d0fd63afa0696b9ed7999"
+    "fileName": "PCGameLauncherCompanion-3.214.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion-3.214.1-win-x64.zip",
+    "size": 107934257,
+    "sha256": "5aad958e720ab251badd570e984a8aeca226114cf4015f6d9999d91976f6520c"
   },
-  "notes": "**ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es unter Spiele → „Meine Spiele“ und im Menü. · Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App. · Gespielt wird nur mit wertlosen Spielchips.",
+  "notes": "",
   "changes": {
-    "neu": [
-      "**ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es unter Spiele → „Meine Spiele“ und im Menü.",
-      "Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App.",
-      "Gespielt wird nur mit wertlosen Spielchips.",
-      "**ABSAUFEN! läuft direkt im Browser**, ohne Download. Wer mag, kann es zusätzlich auf dem Gerät speichern und allein auch ohne Internet spielen.",
-      "**ABSAUFEN! am Computer, Handy und iPad:** gedacht für Tastatur und Maus; auf Handy und iPad im Querformat mit den Fingern oder mit einem Controller."
-    ],
+    "neu": [],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Große Handys im Querformat und kleine Tablets (900 bis 1023 Pixel breit): Alle Seiten nutzen wieder die volle Breite, statt in einer schmalen Spalte zu kleben."
+    ]
   },
-  "signature": "eBBsCJj+Q/eL8zqCHIAza1904AbOaN4SLKC/Xnc87wspuyZZCAU9cymsYiizppx19Psa4XhOhfqigiQ0PwwCvg=="
+  "signature": "Twxg2jgD+FTaItHTiRpOdhcM8+YJNwhwh2WX5En2HYCLEM4LL/ivoAp7WtwjcXh7v6djBXlrJBxn5LTvffno7A=="
 }
