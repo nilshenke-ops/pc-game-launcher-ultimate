@@ -237,6 +237,7 @@ function Gate() {
           <Route path="/kaesekaestchen" element={<Minigames game="dots" />} />
           <Route path="/wuerfelblock" element={<Minigames game="dice" />} />
           <Route path="/wortraten" element={<Minigames game="words" />} />
+          <Route path="/welt-raten" element={<Minigames game="welt" />} />
           <Route path="/geografie" element={<Minigames game="geo" />} />
           <Route path="/blockfall" element={<Minigames game="blocks" />} />
           <Route path="/woertle" element={<Minigames game="wortle" />} />

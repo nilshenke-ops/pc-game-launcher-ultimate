@@ -131,3 +131,8 @@
   .absaufen .ab-lobby { padding: 8px 12px; } .absaufen .ab-crew { width: 370px; gap: 8px; } .absaufen .ab-crew li:has(.ab-hole), .absaufen .ab-crew > h2 { display: none; } .absaufen .ab-codeplate strong { font-size: 30px; } .absaufen .ab-cycle .ab-btn { min-height: 38px; } .absaufen :is(.ab-brief, .ab-pay, .ab-shop, .ab-finale) { top: 50%; max-height: calc(100% - 12px); z-index: 12; } .absaufen .ab-pay { width: min(640px, 96vw); } .absaufen .ab-table { width: 336px; top: 50%; max-height: calc(100% - 12px); padding: 14px 18px; gap: 8px; } .absaufen .ab-table .ab-rule { font-size: 15px; } .absaufen .ab-prompt { bottom: 12%; } .absaufen .ab-pick { min-height: 60px; padding: 5px 2px; } .absaufen .ab-place { min-height: 46px; } .absaufen .ab-huge { min-height: 60px; font-size: 21px; } .absaufen .ab-lever { width: 96px; height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .absaufen *, .absaufen *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+/* very small landscape screens: the logo makes room for the form */
+@media (max-width: 700px) and (max-height: 430px) and (orientation: landscape) {
+  .absaufen .ab-code { font-size: 17px; letter-spacing: 0; padding-inline: 10px; }
+  .absaufen .ab-menu { grid-template-columns: minmax(0, 1fr) 310px; padding: 10px 12px; } .absaufen .ab-logo h1 { font-size: 5.4vw; -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--coral), 0 5px 0 var(--ink); } .absaufen .ab-logo p { font-size: 14px; }
+}

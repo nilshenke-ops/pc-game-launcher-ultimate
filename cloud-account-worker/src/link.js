@@ -13,6 +13,8 @@
 // PC link without an account ("?pc=<32 hex>"): a PC under a random name it chose itself. The first connection of that name stores the
 // SHA-256 of its secret (the name is 128 random bits, so nobody can take it first); later ones must present the same secret. The PC also
 // sends the SHA-256 of the key its paired devices get; a device is put through only with that key – and still logs in at the PC end to end.
+import { fail } from "./http.js";
+
 export const LINK_VERSION = "1.1.0";
 const USER_RX = /^[a-z0-9._-]{3,24}$/;
 const PC_RX = /^[a-f0-9]{32}$/;
@@ -36,19 +38,20 @@ async function tokenValid(env, user, token) {
 }
 
 /** Entry from the Worker: picks the account's object. Everything else happens inside it. */
+const NO_STORE = { "Cache-Control": "no-store" };
+
 export function handleLink(request, env, url) {
-  const plain = (status, error, message) => new Response(JSON.stringify({ ok: false, error, message }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-  if (!env.PC_LINK) return plain(503, "link-unavailable", "Der Cloud-Verbindungsdienst ist auf diesem Server nicht eingerichtet (Durable-Object-Bindung PC_LINK fehlt).");
+  if (!env.PC_LINK) return fail("link-unavailable", "Der Cloud-Verbindungsdienst ist auf diesem Server nicht eingerichtet (Durable-Object-Bindung PC_LINK fehlt).", 503, NO_STORE);
   const role = url.pathname === "/api/link/companion" ? "companion" : url.pathname === "/api/link/ws" ? "client" : null;
-  if (!role) return plain(404, "not-found", "Unbekannter Pfad.");
-  if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return plain(426, "upgrade-required", "Hier wird eine WebSocket-Verbindung erwartet.");
+  if (!role) return fail("not-found", "Unbekannter Pfad.", 404, NO_STORE);
+  if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return fail("upgrade-required", "Hier wird eine WebSocket-Verbindung erwartet.", 426, NO_STORE);
   const pc = url.searchParams.get("pc");
   if (pc != null) {
-    if (!PC_RX.test(pc)) return plain(400, "invalid-params", "Ungültige PC-Kennung.");
+    if (!PC_RX.test(pc)) return fail("invalid-params", "Ungültige PC-Kennung.", 400, NO_STORE);
     return env.PC_LINK.get(env.PC_LINK.idFromName("pc:" + pc)).fetch(request);
   }
   const user = (url.searchParams.get("user") || "").toLowerCase();
-  if (!USER_RX.test(user)) return plain(400, "invalid-params", "Ungültiger Benutzername.");
+  if (!USER_RX.test(user)) return fail("invalid-params", "Ungültiger Benutzername.", 400, NO_STORE);
   return env.PC_LINK.get(env.PC_LINK.idFromName(user)).fetch(request);
 }
 

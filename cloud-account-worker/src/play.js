@@ -12,6 +12,8 @@
 // The room only forwards. It keeps no game state, no history and no account data; the code is the only key, so it is
 // short-lived by nature: when the last player leaves, nothing remains. Limits keep it from being misused as a general relay.
 
+import { fail } from "./http.js";
+
 export const PLAY_VERSION = "1.0.0";
 export const ROOM_RX = /^[A-HJ-NP-Z2-9]{6}$/;
 const GAME_RX = /^[a-z0-9-]{2,24}$/;
@@ -21,14 +23,15 @@ export const RATE = { n: 40, ms: 10_000 };
 
 const cleanName = (s) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 24) || "Gast";
 
+const NO_STORE = { "Cache-Control": "no-store" };
+
 export function handlePlay(request, env, url) {
-  const plain = (status, error, message) => new Response(JSON.stringify({ ok: false, error, message }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-  if (!env.PLAY_ROOM) return plain(503, "play-unavailable", "Online-Spielräume sind auf diesem Server nicht eingerichtet (Durable-Object-Bindung PLAY_ROOM fehlt).");
-  if (url.pathname !== "/api/play/ws") return plain(404, "not-found", "Unbekannter Pfad.");
-  if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return plain(426, "upgrade-required", "Hier wird eine WebSocket-Verbindung erwartet.");
+  if (!env.PLAY_ROOM) return fail("play-unavailable", "Online-Spielräume sind auf diesem Server nicht eingerichtet (Durable-Object-Bindung PLAY_ROOM fehlt).", 503, NO_STORE);
+  if (url.pathname !== "/api/play/ws") return fail("not-found", "Unbekannter Pfad.", 404, NO_STORE);
+  if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return fail("upgrade-required", "Hier wird eine WebSocket-Verbindung erwartet.", 426, NO_STORE);
   const room = (url.searchParams.get("room") || "").toUpperCase();
   const game = (url.searchParams.get("game") || "").toLowerCase();
-  if (!ROOM_RX.test(room) || !GAME_RX.test(game)) return plain(400, "invalid-params", "Ungültiger Raumcode oder ungültiges Spiel.");
+  if (!ROOM_RX.test(room) || !GAME_RX.test(game)) return fail("invalid-params", "Ungültiger Raumcode oder ungültiges Spiel.", 400, NO_STORE);
   return env.PLAY_ROOM.get(env.PLAY_ROOM.idFromName("play:" + room)).fetch(request);
 }
 

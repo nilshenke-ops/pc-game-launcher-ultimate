@@ -4,6 +4,47 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.211.0 – 2026-12-22
+
+### Neu
+- **ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es im Menü und unter Minispiele.
+- Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App.
+- Gespielt wird nur mit wertlosen Spielchips.
+
+## 3.210.0 – 2026-12-22
+
+### Neu
+- Welt-Raten → „Andere Seiten“: OpenGuessr läuft auf Klick direkt in der Seite. Mit einem Raumcode spielst du ohne Konto mit Leuten, die auf openguessr.com sind; gegen Fremde verlangt OpenGuessr ein kostenloses Konto.
+- Welt-Raten → „Tagesaufgabe“: jeden Tag fünf Orte, für alle gleich. Der erste Versuch zählt.
+- Welt-Raten → „Duell“ mit Freunden: alle starten mit 6.000 Leben, wer schlechter rät, verliert den Unterschied.
+- „Freund herausfordern“: ein Link mit denselben fünf Orten und deinen Punkten.
+
+### Verbessert
+- Welt-Raten sieht komplett neu aus: Startbild mit allen Orten als Lichtpunkte, Karten für die Spielarten, neue Anzeige im Spiel, Zeit als Ring, neue Auflösung und neuer Endstand.
+- Die nächste Runde lädt schon, während du das Ergebnis ansiehst.
+- Die Karte lässt sich groß festhalten, und das Ergebnis sagt, ob wenigstens das Land stimmte.
+- „Ort ansehen“ zeigt den Ort nach der Runde in der Seite, statt Google Maps in einem neuen Tab zu öffnen.
+
+### Hinweis
+- WorldGuessr verbietet das Einbinden in andere Seiten, GeoGuessr sperrt es technisch. Mit Leuten von dort kann man von hier aus nicht spielen.
+
+## 3.209.1 – 2026-12-22
+
+### Behoben
+- Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an.
+
+## 3.209.0 – 2026-12-22
+
+### Neu
+- **Welt-Raten** (Minispiele → Denken & Wörter): Du stehst irgendwo auf der Welt in der Straßenansicht, schaust dich um, läufst die Straße entlang und tippst auf der Karte an, wo du bist. Fünf Runden, bis zu 25.000 Punkte, direkt auf dieser Seite, ohne Konto.
+- Welt-Raten als Länder-Serie: das richtige Land aus sechs antippen, ein Fehler beendet die Serie.
+- Welt-Raten online: Alle raten am selben Ort, auf der Karte siehst du die Tipps der anderen. Freunde lädst du wie bei den anderen Spielen ein.
+- Wählbar: ganze Welt, ein Kontinent oder ein einzelnes Land, Zeit pro Runde und „Herumlaufen“ oder „Nur schauen“.
+
+### Hinweis
+- Welt-Raten ist nach dem Vorbild von WorldGuessr gebaut und nutzt dessen Orte und Punkteregel (© Gautam Anand, nur für nichtkommerzielle Nutzung). Konten, Ranglisten und fremde Gegner von dort gibt es hier nicht.
+- Straßenbilder kommen von Google, die Karte von OpenStreetMap. Beide sehen beim Spielen deine IP-Adresse.
+
 ## 3.208.0 – 2026-12-22
 
 ### Neu

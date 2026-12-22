@@ -18,3 +18,20 @@ Logos, die simple-icons auf Wunsch der Markeninhaber entfernt hat, werden nicht 
 `scripts/gen-brand-icons.mjs`.
 
 Für Spiele ohne Logo zeigt die App das Cover bzw. das Programmsymbol, das der PC selbst liefert.
+
+## Welt-Raten (`/welt-raten`)
+
+| Quelle | Lizenz | Verwendet für |
+|---|---|---|
+| [WorldGuessr](https://github.com/codergautam/worldguessr) – **Required Notice: Copyright Gautam Anand (https://worldguessr.com)** | [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) – **nur nichtkommerziell** | Auswahl der Orte (`web/src/lib/welt-data.json`, erzeugt mit `scripts/make-welt-data.py`) und die Punkteformel |
+| [Leaflet](https://leafletjs.com) 1.9.4 | [BSD-2-Clause](https://github.com/Leaflet/Leaflet/blob/v1.9.4/LICENSE) | Karte zum Antippen |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright), Kacheln von openstreetmap.de/.org | [ODbL](https://opendatacommons.org/licenses/odbl/) | Kartenbilder, direkt geladen |
+| Google Street View | Googles Nutzungsbedingungen | Straßenansicht über Googles eigene Einbettung, direkt geladen |
+
+Solange die WorldGuessr-Daten enthalten sind, darf dieses Projekt damit kein Geld verdienen. worldguessr.com selbst ist
+nicht eingebettet (dessen Bedingungen verbieten das ohne schriftliche Erlaubnis); Server, Konten und Schlüssel von dort
+werden nicht benutzt.
+
+OpenGuessr (© PaulPlay GmbH) wird nur auf Klick unverändert von openguessr.com in einem Rahmen geladen; Code oder Daten von
+dort sind hier nicht enthalten. Dessen Bedingungen (Stand 22.12.2026) erlauben das Einbinden nicht ausdrücklich, verbieten es
+aber auch nicht. Wünscht der Anbieter es nicht, wird `web/src/pages/minigames/WorldSites.tsx` entfernt.
