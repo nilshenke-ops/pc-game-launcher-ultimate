@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Building2, Check, Crosshair, Eraser, Flag, Map as MapIcon, Minus, PencilLine, Plus, RotateCcw, Scaling, Shapes, Star, Trophy, Undo2, Users, X } from "lucide-react";
 import { getLanguage, locale, t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
+import { readJson, writeJson } from "../../lib/rpc";
 import { Button } from "../../components/ui";
 import {
   GEO_REGIONS, REGION_BOX, countryName, drawScore, fitUnit, fmtBig, geoOptions, geoPoints, geoPool, higherLowerPair, kmBetween, loadGeo, nextCountry, outlineShape, ringPath, shapePath, worldPath,
@@ -26,7 +27,7 @@ const MODES: { id: Mode; label: string; text: string; icon: typeof Flag }[] = [
 const ROUND = 10;
 const flagSrc = (a: string) => new URL(`flags/${a.toLowerCase()}.svg`, location.href.split("#")[0]).href;
 
-interface Env { all: GeoCountry[]; pool: GeoCountry[]; region: GeoRegion; name: (c: GeoCountry) => string; best: number; saveBest: (score: number) => void; menu: () => void }
+interface Env { all: GeoCountry[]; pool: GeoCountry[]; region: GeoRegion; name: (c: GeoCountry) => string; best: number; saveBest: (score: number) => void; menu: () => void; /** online duel: the same countries for everybody */ seed: number | null; report: (score: number, over: boolean) => void }
 
 export default function Geography() {
   const [mode, setMode] = useStored<Mode | "">("pgl.mg.geo.mode", "");
@@ -41,14 +42,17 @@ export default function Geography() {
   const name = useCallback((c: GeoCountry) => countryName(c, names, lang), [names, lang]);
   const pool = useMemo(() => (all ? geoPool(all, region) : []), [all, region]);
   const key = `${mode}:${region}`;
+  const [seed, setSeed] = useState<number | null>(null), [rep, setRep] = useState({ s: 0, over: false }), report = useCallback((s: number, over: boolean) => setRep((x) => (x.s === s && x.over === over ? x : { s, over })), []);
 
   if (failed) return <div className="mg-online off">{t("Die Länderdaten konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.")}</div>;
   if (!all) return <div className="app-skel">{t("Lädt …")}</div>;
-  const env: Env = { all, pool, region, name, best: bests[key] ?? 0, saveBest: (s) => setBests((b) => (s > (b[key] ?? 0) ? { ...b, [key]: s } : b)), menu: () => setMode("") };
+  const env: Env = { all, pool, region, name, best: bests[key] ?? 0, saveBest: (s) => setBests((b) => (s > (b[key] ?? 0) ? { ...b, [key]: s } : b)), menu: () => { setSeed(null); setMode(""); }, seed, report };
   const m = MODES.find((x) => x.id === mode);
 
   return (
     <div className="stack geo">
+      <ScoreDuel game="geo" path="/geografie" score={rep.s} over={rep.over} rule={t("Alle bekommen dieselben Länder – die meisten Punkte gewinnen.")} cfg={{ mode: mode || "outline", region, stat: readJson<string>("pgl.mg.geo.stat") ?? "pop" }}
+        onStart={(x, c) => { const o = c as { mode: Mode; region: GeoRegion; stat: string }; writeJson("pgl.mg.geo.stat", o.stat); setRep({ s: 0, over: false }); setRegion(o.region); setMode(o.mode); setSeed(x); setRun((r) => r + 1); }} />
       {!m ? (
         <>
           <div className="geo-hero" aria-hidden="true"><Globe all={all} /></div>
@@ -57,7 +61,7 @@ export default function Geography() {
           </div>
           <div className="geo-modes">
             {MODES.map((x) => (
-              <button key={x.id} type="button" className="geo-mode" onClick={() => { setMode(x.id); setRun((r) => r + 1); }}>
+              <button key={x.id} type="button" className="geo-mode" onClick={() => { setSeed(null); setMode(x.id); setRun((r) => r + 1); }}>
                 <span className="geo-mode-ico"><x.icon size={22} /></span>
                 <b>{t(x.label)}</b>
                 <p>{t(x.text)}</p>
@@ -125,7 +129,6 @@ function Finish({ env, score, right, total, again }: { env: Env; score: number; 
     <div className="geo-done">
       <div className="fq-score"><small>{t("Punkte")}</small><b>{score}</b>{right !== undefined && total !== undefined && <span>{t("{r} von {n} richtig", { r: right, n: total })}</span>}</div>
       {fresh && <Result kind="win" title={t("Neuer Bestwert!")} />}
-      <ScoreDuel game="geo" path="/geografie" score={score} over />
       <div className="mg-online-row"><Button variant="primary" icon={<RotateCcw size={17} />} onClick={again}>{t("Nochmal")}</Button><Button variant="ghost" onClick={env.menu}>{t("Alle Modi")}</Button></div>
     </div>
   );
@@ -135,7 +138,7 @@ function Finish({ env, score, right, total, again }: { env: Env; score: number; 
 
 interface Q { answer: GeoCountry; opts: GeoCountry[]; rev: boolean }
 function Choice({ env, kind }: { env: Env; kind: "outline" | "capital" }) {
-  const rng = useRef(Math.random), recent = useRef<string[]>([]), askedAt = useRef(0);
+  const rng = useRef(env.seed === null ? Math.random : seeded(env.seed)), recent = useRef<string[]>([]), askedAt = useRef(0);
   const capPool = useMemo(() => env.pool.filter((c) => c.cap), [env.pool]);
   const pool = kind === "capital" ? capPool : env.pool;
   const make = useCallback((): Q => {
@@ -154,6 +157,7 @@ function Choice({ env, kind }: { env: Env; kind: "outline" | "capital" }) {
   const [done, setDone] = useState(false);
   useEffect(() => { askedAt.current = performance.now(); }, [q]);
 
+  useEffect(() => env.report(points, done), [points, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (a: string) => {
     if (picked || done) return;
     setPicked(a);
@@ -196,7 +200,7 @@ function Choice({ env, kind }: { env: Env; kind: "outline" | "capital" }) {
 
 const DRAW_ROUNDS = 5;
 function Draw({ env }: { env: Env }) {
-  const rng = useRef(Math.random), recent = useRef<string[]>([]);
+  const rng = useRef(env.seed === null ? Math.random : seeded(env.seed)), recent = useRef<string[]>([]);
   const [easy, setEasy] = useStored<boolean>("pgl.mg.geo.easy", false);
   const [target, setTarget] = useState(() => nextCountry(env.pool, rng.current, []));
   const [strokes, setStrokes] = useState<Pt[][]>([]);
@@ -212,6 +216,7 @@ function Draw({ env }: { env: Env }) {
   const move = (e: RPointerEvent) => { if (!cur.current) return; const p = at(e), l = cur.current[cur.current.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.7) { cur.current.push(p); setLive([...cur.current]); } };
   const up = () => { if (!cur.current) return; const s = cur.current; cur.current = null; setLive([]); if (s.length > 2) { setStrokes((x) => [...x, s]); sfx("tap"); } };
 
+  useEffect(() => env.report(total, done), [total, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = () => {
     const r = drawScore(truth, strokes), pts = easy ? Math.round(r.points / 2) : r.points;
     setShown({ overlap: r.overlap, points: pts, stars: r.stars }); setTotal((x) => x + pts); sfx(r.stars >= 2 ? "win" : r.stars === 1 ? "right" : "wrong");
@@ -264,7 +269,7 @@ function Draw({ env }: { env: Env }) {
 // ---------- find on the map ----------
 
 function MapFind({ env }: { env: Env }) {
-  const rng = useRef(Math.random), recent = useRef<string[]>([]), askedAt = useRef(0);
+  const rng = useRef(env.seed === null ? Math.random : seeded(env.seed)), recent = useRef<string[]>([]), askedAt = useRef(0);
   const frame = REGION_BOX[env.region];
   const [view, setView] = useState<[number, number, number, number]>(frame);
   const [target, setTarget] = useState(() => nextCountry(env.pool, rng.current, []));
@@ -297,6 +302,7 @@ function MapFind({ env }: { env: Env }) {
   };
   const up = () => { window.setTimeout(() => { drag.current = null; }, 0); };
 
+  useEffect(() => env.report(points, done), [points, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const choose = (c: GeoCountry) => {
     if (drag.current?.moved || guess || done) return;
     const good = c.a === target.a, ms = performance.now() - askedAt.current;
@@ -356,7 +362,7 @@ function MapFind({ env }: { env: Env }) {
 
 function Duel({ env }: { env: Env }) {
   const [stat, setStat] = useStored<StatKey>("pgl.mg.geo.stat", "pop");
-  const rng = useRef(seeded(Math.floor(Math.random() * 2 ** 31)));
+  const rng = useRef(seeded(env.seed ?? Math.floor(Math.random() * 2 ** 31)));
   const lang = getLanguage();
   const [pair, setPair] = useState(() => higherLowerPair(env.pool, stat, rng.current));
   const [reveal, setReveal] = useState<null | boolean>(null);
@@ -365,6 +371,7 @@ function Duel({ env }: { env: Env }) {
   const show = (c: GeoCountry) => (stat === "pop" ? fmtBig(c.pop, lang) : `${new Intl.NumberFormat(locale()).format(c.ar)} km²`);
   const restart = (s: StatKey = stat) => { rng.current = seeded(Math.floor(Math.random() * 2 ** 31)); setPair(higherLowerPair(env.pool, s, rng.current)); setScore(0); setOver(false); setReveal(null); };
 
+  useEffect(() => env.report(score, over), [score, over]); // eslint-disable-line react-hooks/exhaustive-deps
   const guess = (higher: boolean) => {
     if (reveal !== null) return;
     const [a, b] = pair, good = higher ? b[stat] > a[stat] : b[stat] < a[stat];

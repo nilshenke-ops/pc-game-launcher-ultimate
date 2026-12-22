@@ -66,7 +66,7 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
         <input className="input mg-code-in" value={code} onChange={(e) => setCode(normalizeRoom(e.target.value))} placeholder="ABC123" aria-label={t("Raumcode")} onKeyDown={(e) => e.key === "Enter" && code.length === 6 && go(code)} />
         <Button icon={<DoorOpen size={17} />} disabled={code.length !== 6} onClick={() => go(code)}>{t("Beitreten")}</Button>
       </div>
-      <p className="tiny muted" style={{ margin: 0 }}>{t("Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter – nichts wird gespeichert. Wer den Code kennt, kann beitreten.")}</p>
+      <p className="tiny muted" style={{ margin: 0 }}>{t("Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter – nichts wird gespeichert. Schnelle Spiele verbinden eure Geräte wenn möglich direkt miteinander. Wer den Code kennt, kann beitreten.")}</p>
     </div>
   );
   const waiting = room.status === "open" && room.peers.length < need;
@@ -86,13 +86,19 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
         </div>
       </div>
       <div className="mg-peers"><Users size={16} />
-        {room.status === "connecting" ? <span className="muted">{t("Verbinde …")}</span> : room.peers.map((p) => <span key={p.seat} className={`mg-peer ${p.seat === room.seat ? "me" : ""}`}>{p.name}{p.seat === room.seat ? ` (${t("du")})` : ""}</span>)}
+        {room.status === "connecting" ? <span className="muted">{room.seat >= 0 ? t("Verbindung wird wiederhergestellt …") : t("Verbinde …")}</span> : room.peers.map((p) => <span key={p.seat} className={`mg-peer ${p.seat === room.seat ? "me" : ""}`}>{p.name}{p.seat === room.seat ? ` (${t("du")})` : ""}</span>)}
       </div>
       {room.error && <p className="mg-online-err">{t(room.error)}</p>}
       {waiting && <p className="mg-wait"><span className="mg-dot" />{t("Warte auf Mitspieler – schick ihnen den Code oder den Link.")}</p>}
       {children}
     </div>
   );
+}
+
+/** Over the field while the other side is gone for a moment – the game stands still and goes on by itself. */
+export function NetWait({ room, name }: { room: Room; name?: string }) {
+  const other = name ?? room.peers.find((p) => p.seat !== room.seat)?.name ?? t("deinen Freund");
+  return <div className="net-wait" role="status"><span className="mg-dot" /><b>{room.status === "open" ? t("Warte auf {n} …", { n: other }) : room.status === "connecting" ? t("Verbindung wird wiederhergestellt …") : t("Verbindung getrennt.")}</b><small>{t("Das Spiel geht von selbst weiter.")}</small></div>;
 }
 
 /** A short vibration on phones that support it (Android; iPhones ignore it). */

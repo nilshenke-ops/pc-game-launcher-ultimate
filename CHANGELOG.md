@@ -4,6 +4,27 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.215.0 – 2026-12-22
+
+### Neu
+- Online spielen in fast allen Minispielen: Blockfall, Sternenwächter, Flatterflug, Wandsprung, Gravity Run, Minigolf, Merkmuster, Lichter aus, Schiebepuzzle und viele mehr. Alle starten gleichzeitig mit derselben Aufgabe, je nach Spiel 2 bis 8 Spieler.
+- Blockfall: Du siehst die Felder der anderen und schickst ihnen Reihen. Flatterflug, Wandsprung und Gravity Run: Die anderen sind live auf derselben Strecke.
+- Minigolf online: Ihr schlagt abwechselnd und seht jeden Schlag des anderen.
+- Freunde lassen sich jetzt in jedes Online-Spiel direkt einladen.
+
+### Verbessert
+- Air-Hockey, Kopfball-Fußball und Tauziehen verbinden eure Geräte wenn möglich direkt miteinander und laufen dadurch flüssiger.
+- Jeder im Raum kann das Spiel und die Revanche starten, nicht nur, wer den Raum erstellt hat.
+- Countdown, laufende Punktetafel und Ergebnis mit Plätzen in den Online-Duellen.
+
+### Behoben
+- Air-Hockey und andere schnelle Spiele warfen nach wenigen Sekunden aus dem Raum, weil der Server zu viele Nachrichten sperrte.
+- Reißt die Verbindung kurz ab, verbindet sich das Spiel von selbst neu und geht weiter.
+- Schiebepuzzle: Die Zahlen sind wieder sichtbar, und das Brett passt aufs Handy.
+
+### Hinweis
+- Poker und Nullpegel haben noch keinen Online-Modus.
+
 ## 3.214.1 – 2026-12-22
 
 ### Behoben

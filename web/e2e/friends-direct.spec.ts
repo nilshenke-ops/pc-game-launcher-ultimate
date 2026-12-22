@@ -75,10 +75,11 @@ test("4 – Tic-Tac-Toe: beide im selben Raum, ein Zug kommt an", async () => {
 });
 
 test("4b – jedes Spiel der Liste: beide landen im selben Raum", async () => {
+  test.setTimeout(360_000); // more than 40 games
   await toFriends();
   await anna.getByRole("button", { name: "Spiel einladen" }).click();
   const games = (await anna.locator(".fl-games button").allInnerTexts()).map((x) => x.trim());
-  expect(games.length).toBeGreaterThanOrEqual(19);
+  expect(games.length).toBeGreaterThanOrEqual(40);
   await anna.getByRole("button", { name: "Spiel einladen" }).click();
   for (const g of games) await test.step(g, () => play(g));
 });

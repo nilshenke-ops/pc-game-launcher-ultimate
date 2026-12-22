@@ -1,6 +1,6 @@
 // Blackjack (3.85) with play money: 6 decks, the dealer stands on soft 17, blackjack pays 3:2, doubling, splitting
 // (up to 4 hands) and insurance. "Tipp" shows the basic strategy move for the current hand.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Coins, Hand, Lightbulb, Plus, RotateCcw, Split, Trash2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
@@ -33,7 +33,9 @@ export default function Blackjack() {
   // the dealer's second card stays face down until the player is done
   const hole = s.phase === "play" || s.phase === "insurance";
 
-  useEffect(() => { setBank(s.chips); if (s.chips > best) setBest(s.chips); }, [s.chips]); // eslint-disable-line react-hooks/exhaustive-deps
+  // in a duel everybody plays with new chips; the own bank comes back afterwards
+  const [duel, setDuel] = useState(false), kept = useRef<Bj | null>(null);
+  useEffect(() => { if (duel || kept.current) return; setBank(s.chips); if (s.chips > best) setBest(s.chips); }, [s.chips]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const apply = (n: Bj) => {
     setS(n);
@@ -53,7 +55,8 @@ export default function Blackjack() {
 
   return (
     <div className="stack">
-      <ScoreDuel game="blackjack" path="/blackjack" score={bank} over={bank <= 0} />
+      <ScoreDuel game="blackjack" path="/blackjack" score={s.chips + (s.phase === "done" ? 0 : s.hands.reduce((a, h) => a + h.bet, 0))} over={betting && s.chips <= 0} limit={180} rule={t("Alle beginnen mit 1000 Chips. Wer am Ende die meisten hat, gewinnt – dein eigenes Guthaben bleibt unberührt.")}
+        onStart={() => { kept.current ??= s; setDuel(true); setS(bjNew(START)); setBet(0); }} onActive={(on) => { if (on || !kept.current) return; const k = kept.current; kept.current = null; setDuel(false); setS(k.phase === "bet" || k.phase === "done" ? k : bjNew(bank)); setBet(0); }} />
       <div className="mg-side row">
         <Stat label={t("Chips")} value={s.chips.toLocaleString()} accent />
         <Stat label={t("Höchster Stand")} value={best.toLocaleString()} />
@@ -101,7 +104,7 @@ export default function Blackjack() {
       )}
       {betting && (
         s.chips <= 0 ? (
-          <div className="bj-actions"><span>{t("Keine Chips mehr.")}</span><Button variant="primary" icon={<RotateCcw size={16} />} onClick={refill}>{t("Neu anfangen mit {n} Chips").replace("{n}", String(START))}</Button></div>
+          <div className="bj-actions"><span>{t("Keine Chips mehr.")}</span>{!duel && <Button variant="primary" icon={<RotateCcw size={16} />} onClick={refill}>{t("Neu anfangen mit {n} Chips").replace("{n}", String(START))}</Button>}</div>
         ) : (
           <div className="bj-bet">
             <div className="row">{[5, 10, 25, 100, 500].map((v) => <Chip key={v} value={v} onClick={() => add(v)} disabled={bet + v > s.chips} />)}</div>

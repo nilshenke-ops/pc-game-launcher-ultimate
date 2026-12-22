@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Pause, Play, RotateCcw, RotateCw, Archive, Crown } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
-import { ttFits, TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, type Tt } from "../../lib/minigames6";
+import { ttFits, TT_H, TT_PIECES, TT_W, ttCells, ttDown, ttGhost, ttHard, ttHold, ttInterval, ttMove, ttNew, ttRotate, ttGarbage, type Tt } from "../../lib/minigames6";
 import { Shell } from "./Shell";
-import { ScoreDuel } from "./ScoreDuel";
+import { ScoreDuel, type DuelOut } from "./ScoreDuel";
+import { seeded, type Rng } from "../../lib/minigames";
+import type { DuelRow } from "../../lib/duel";
 import { Seg, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
@@ -33,6 +35,15 @@ function MiniPiece({ k, dim }: { k: number | null; dim?: boolean }) {
   );
 }
 
+/** The others' boards next to the own one. */
+function OtherBoards({ list }: { list: DuelRow[] }) {
+  return <>{list.slice(0, 3).map((r) => { const b = typeof (r.v as View)?.b === "string" ? (r.v as View).b : ""; return (
+    <div key={r.seat} className={`tt-box tt-other ${r.over || r.gone ? "out" : ""}`}><small>{r.name}</small>
+      <svg viewBox={`0 0 ${TT_W} ${TT_H}`} role="img" aria-label={t("Feld von {n}", { n: r.name })}>{[...b].map((c, i) => c === "0" ? null : <rect key={i} x={i % TT_W} y={Math.floor(i / TT_W)} width={0.94} height={0.94} fill={TT_PIECES[+c - 1]?.color ?? "#64748b"} />)}</svg></div>); })}</>;
+}
+/** b: the board as digits, a: rows sent to the others so far in this match. */
+interface View { b: string; a: number }
+
 export default function Blockfall() {
   const [best, setBest] = useStored("pgl.mg.tt.best", 0);
   const [start, setStart] = useStored<number>("pgl.mg.tt.start", 1);
@@ -41,10 +52,20 @@ export default function Blockfall() {
   const st = useRef<Tt>(view), phaseRef = useRef<Phase>("ready"), acc = useRef(0), lockT = useRef(0), resets = useRef(0), [msg, setMsg] = useState<{ t: string; k: number } | null>(null), fx = useRef<{ x: number; y: number; vx: number; vy: number; life: number; c: string }[]>([]);
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, TT_W * CELL, TT_H * CELL, 330);
+  const rng = useRef<Rng>(Math.random), holes = useRef<Rng>(Math.random), duelRef = useRef(false), [duel, setDuel] = useState(false), others: DuelOut = useRef<DuelRow[]>([]), [boards, setBoards] = useState<DuelRow[]>([]), sentRows = useRef(0), took = useRef(new Map<number, number>());
+  useEffect(() => { const id = window.setInterval(() => setBoards((b) => (others.current.length || b.length ? [...others.current] : b)), 200); return () => window.clearInterval(id); }, []);
+  /** Rows the others sent arrive when the own piece has landed. */
+  const garbage = (s: Tt): Tt => {
+    if (!duelRef.current || s.over) return s;
+    let n = 0; for (const o of others.current) { const a = Number((o.v as View)?.a) || 0, had = took.current.get(o.seat) ?? 0; if (a > had) { n += a - had; took.current.set(o.seat, a); } }
+    if (n) { sfx("boom"); buzz(60); setMsg({ t: `+${Math.min(n, 8)} ${t("Reihen")}`, k: Date.now() }); setTimeout(() => setMsg(null), 900); }
+    return n ? ttGarbage(s, Math.min(n, 8), holes.current) : s;
+  };
   const setPh = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
   const sync = (s: Tt) => { st.current = s; setView(s); };
-  const after = useCallback((s: Tt, locked: boolean, cleared = false) => {
+  const after = useCallback((q: Tt, locked: boolean, cleared = false) => {
+    let s = q; if (locked) { if (duelRef.current) sentRows.current += [0, 0, 1, 2, 4][Math.min(4, s.cleared.length)]; s = { ...garbage(s), cleared: q.cleared }; }
     sync(s);
     if (locked) {
       sfx(s.cleared.length ? (s.cleared.length >= 4 ? "win" : "flip") : "drop");
@@ -52,7 +73,7 @@ export default function Blockfall() {
       if (s.over) { setPh("over"); sfx("lose"); buzz(180); setBest((b) => Math.max(b, s.score)); }
     }
     void cleared;
-  }, [setBest]);
+  }, [setBest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bump = () => { if (resets.current < 15) { resets.current++; lockT.current = 0; } };
   const act = useCallback((a: "left" | "right" | "cw" | "ccw" | "soft" | "hard" | "hold") => {
@@ -60,8 +81,8 @@ export default function Blockfall() {
     const s = st.current;
     if (a === "left" || a === "right") { const n = ttMove(s, a === "left" ? -1 : 1); if (n !== s) { sfx("tap"); sync(n); bump(); } }
     else if (a === "cw" || a === "ccw") { const n = ttRotate(s, a === "cw" ? 1 : -1); if (n !== s) { sfx("tap"); sync(n); bump(); } }
-    else if (a === "soft") { const r = ttDown(s, Math.random, true); acc.current = 0; after(r.s, r.locked); }
-    else if (a === "hard") { after(ttHard(s), true); acc.current = 0; }
+    else if (a === "soft") { const r = ttDown(s, rng.current, true); acc.current = 0; after(r.s, r.locked); }
+    else if (a === "hard") { after(ttHard(s, rng.current), true); acc.current = 0; }
     else { const n = ttHold(s); if (n !== s) { sfx("flip"); sync(n); } }
   }, [after]);
 
@@ -69,7 +90,7 @@ export default function Blockfall() {
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
       const map: Record<string, Parameters<typeof act>[0]> = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "cw", w: "cw", x: "cw", z: "ccw", ArrowDown: "soft", s: "soft", " ": "hard", c: "hold", Shift: "hold" };
-      if (e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); if (phaseRef.current === "play") setPh("pause"); else if (phaseRef.current === "pause") setPh("play"); return; }
+      if (e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); if (phaseRef.current === "play") { if (!duelRef.current) setPh("pause"); } else if (phaseRef.current === "pause") setPh("play"); return; }
       if ((e.key === " " || e.key === "Enter") && (phaseRef.current === "ready" || phaseRef.current === "over")) { e.preventDefault(); begin(); return; }
       const a = map[e.key]; if (a) { e.preventDefault(); act(a); }
     };
@@ -85,8 +106,8 @@ export default function Blockfall() {
         acc.current += dt * 1000;
         const iv = ttInterval(st.current.level);
         const grounded = !ttFits(st.current.board, { ...st.current.piece, y: st.current.piece.y + 1 });
-        if (grounded) { lockT.current += dt * 1000; acc.current = 0; if (lockT.current >= 500) { lockT.current = 0; resets.current = 0; const r = ttDown(st.current); after(r.s, r.locked); } }
-        else { lockT.current = 0; while (acc.current >= iv && phaseRef.current === "play") { acc.current -= iv; const r = ttDown(st.current); after(r.s, r.locked); } }
+        if (grounded) { lockT.current += dt * 1000; acc.current = 0; if (lockT.current >= 500) { lockT.current = 0; resets.current = 0; const r = ttDown(st.current, rng.current); after(r.s, r.locked); } }
+        else { lockT.current = 0; while (acc.current >= iv && phaseRef.current === "play") { acc.current -= iv; const r = ttDown(st.current, rng.current); after(r.s, r.locked); } }
       }
       fx.current = fx.current.filter((p) => (p.life -= dt * 1.8) > 0).map((p) => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, vy: p.vy + 120 * dt }));
       draw();
@@ -99,7 +120,7 @@ export default function Blockfall() {
       ctx.strokeStyle = "rgba(140,160,255,.13)"; ctx.lineWidth = 0.12;
       for (let x = 1; x < TT_W; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, H); ctx.stroke(); }
       for (let y = 1; y < TT_H; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(W, y * CELL); ctx.stroke(); }
-      for (let i = 0; i < s.board.length; i++) if (s.board[i]) drawCell(ctx, (i % TT_W) * CELL, Math.floor(i / TT_W) * CELL, TT_PIECES[s.board[i] - 1].color);
+      for (let i = 0; i < s.board.length; i++) if (s.board[i]) drawCell(ctx, (i % TT_W) * CELL, Math.floor(i / TT_W) * CELL, TT_PIECES[s.board[i] - 1]?.color ?? "#64748b");
       if (!s.over && phaseRef.current !== "ready") {
         const g = ttGhost(s);
         for (const [x, y] of ttCells(g)) if (y >= 0) { ctx.strokeStyle = TT_PIECES[s.piece.k].color; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.roundRect(x * CELL + 0.8, y * CELL + 0.8, CELL - 1.6, CELL - 1.6, 1.4); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -111,8 +132,9 @@ export default function Blockfall() {
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
   }, [cw, ch, after]);
 
-  function begin() {
-    const s = ttNew(); const lvl = Math.max(1, start);
+  function begin(seed?: number, from = start) {
+    rng.current = seed === undefined ? Math.random : seeded(seed); if (seed !== undefined) { holes.current = seeded(seed ^ 0x5bd1e995); sentRows.current = 0; took.current.clear(); }
+    const s = ttNew(rng.current); const lvl = Math.max(1, from); lockT.current = 0; resets.current = 0;
     sync({ ...s, level: lvl, lines: (lvl - 1) * 10 }); acc.current = 0; fx.current = []; setPh("play"); sfx("tap"); focusField(wrap.current);
   }
   const hold = (a: Parameters<typeof act>[0]) => ({ onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); act(a); }, onClick: (e: React.MouseEvent) => { if (e.detail === 0) act(a); } });
@@ -135,9 +157,10 @@ export default function Blockfall() {
   const s = view;
   return (
     <Shell>
-      <ScoreDuel game="blocks" path="/blockfall" score={s.score} over={phase === "over"} />
+      <ScoreDuel game="blocks" path="/blockfall" score={s.score} over={phase === "over"} rule={t("Alle bekommen dieselben Blöcke. Wer zwei oder mehr Reihen auf einmal löscht, schickt den anderen Reihen. Die meisten Punkte gewinnen.")}
+        cfg={start} onStart={(x, c) => { setStart(Number(c)); begin(x, Number(c)); }} onActive={(on) => { duelRef.current = on; setDuel(on); }} view={() => ({ b: st.current.board.join(""), a: sentRows.current })} hz={6} out={others} />
       <div className="mg-controls">
-        <Seg label={t("Startstufe")} value={String(start) as "1"} onChange={(v) => setStart(Number(v))} small disabled={phase === "play" || phase === "pause"} options={["1", "4", "7", "10"].map((v) => ({ id: v as "1", label: `${t("Stufe")} ${v}` }))} />
+        <Seg label={t("Startstufe")} value={String(start) as "1"} onChange={(v) => setStart(Number(v))} small disabled={duel || phase === "play" || phase === "pause"} options={["1", "4", "7", "10"].map((v) => ({ id: v as "1", label: `${t("Stufe")} ${v}` }))} />
       </div>
       <div className="tt-layout">
         <div className="tt-side">
@@ -148,14 +171,15 @@ export default function Blockfall() {
           <div className="cv-box" style={{ width: cw, height: ch }}>
             <canvas ref={canvas} className="cv" {...gest} style={{ width: cw, height: ch }} role="img" aria-label={t("Blockfall-Spielfeld")} />
             {msg && <div key={msg.k} className="tt-msg">{msg.t}</div>}
-            {phase === "ready" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Blockfall")}</div><div className="bp-card-b"><Crown size={20} /> {best}</div><button type="button" className="bp-again" onClick={begin}><Play size={18} /> {t("Start")}</button></div></div>}
+            {phase === "ready" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Blockfall")}</div><div className="bp-card-b"><Crown size={20} /> {best}</div><button type="button" className="bp-again" onClick={() => begin()}><Play size={18} /> {t("Start")}</button></div></div>}
             {phase === "pause" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Pause")}</div><button type="button" className="bp-again" onClick={() => setPh("play")}><Play size={18} /> {t("Weiter")}</button></div></div>}
-            {phase === "over" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Game Over")}</div><div className="bp-card-n">{s.score}</div><div className="bp-stats"><span><b>{s.lines}</b>{t("Reihen")}</span><span><b>{s.level}</b>{t("Stufe")}</span></div><div className="bp-card-b"><Crown size={20} /> {Math.max(best, s.score)}{s.score >= best && s.score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div><button type="button" className="bp-again" onClick={begin}><RotateCcw size={18} /> {t("Nochmal")}</button></div></div>}
+            {phase === "over" && <div className="bp-end"><div className="bp-card"><div className="bp-card-t">{t("Game Over")}</div><div className="bp-card-n">{s.score}</div><div className="bp-stats"><span><b>{s.lines}</b>{t("Reihen")}</span><span><b>{s.level}</b>{t("Stufe")}</span></div><div className="bp-card-b"><Crown size={20} /> {Math.max(best, s.score)}{s.score >= best && s.score > 0 ? <em>{t("Neuer Rekord!")}</em> : null}</div><button type="button" className="bp-again" onClick={() => begin()}><RotateCcw size={18} /> {t("Nochmal")}</button></div></div>}
           </div>
         </div>
         <div className="tt-side">
           <div className="tt-box"><small>{t("Nächste")}</small>{s.queue.slice(0, 3).map((k, i) => <MiniPiece key={i} k={k} />)}</div>
-          {phase === "play" && <Button size="sm" variant="ghost" icon={<Pause size={15} />} onClick={() => setPh("pause")}>{t("Pause")}</Button>}
+          {boards.length > 0 && <OtherBoards list={boards} />}
+          {phase === "play" && !duel && <Button size="sm" variant="ghost" icon={<Pause size={15} />} onClick={() => setPh("pause")}>{t("Pause")}</Button>}
         </div>
       </div>
       <div className="tt-pad tt-pad-keys" aria-label={t("Steuerung")}>

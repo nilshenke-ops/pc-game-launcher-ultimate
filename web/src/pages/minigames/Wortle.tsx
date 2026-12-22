@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Copy, Delete, RotateCcw, Shuffle } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
+import { seeded, type Rng } from "../../lib/minigames";
 import { Button } from "../../components/ui";
 import { toast } from "../../lib/hooks";
 import { wlDaily, wlEval, wlKeys, type WlMark } from "../../lib/minigames6";
@@ -33,7 +34,7 @@ export default function Wortle() {
   const [shake, setShake] = useState(false);
   const [msg, setMsg] = useState("");
   const [reveal, setReveal] = useState(-1);
-  const busy = useRef(false);
+  const busy = useRef(false), rng = useRef<Rng>(Math.random), [duel, setDuel] = useState(false);
   useEffect(() => { void load().then(setWords); }, []);
 
   const start = useCallback((m: Mode, w: Words) => {
@@ -41,7 +42,7 @@ export default function Wortle() {
     if (m === "daily") {
       const a = wlDaily(w.answers); setAnswer(a);
       setGuesses(daily.day === today() ? daily.guesses : []);
-    } else { setAnswer(w.answers[Math.floor(Math.random() * w.answers.length)]); setGuesses([]); }
+    } else { setAnswer(w.answers[Math.floor(rng.current() * w.answers.length)]); setGuesses([]); rng.current = Math.random; }
   }, [daily]);
   useEffect(() => { if (words) start(mode, words); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [words, mode]);
 
@@ -87,7 +88,7 @@ export default function Wortle() {
   return (
     <div className="stack wl">
       <div className="mg-controls">
-        <Seg label={t("Modus")} value={mode} onChange={setMode} options={[{ id: "daily", label: t("Wort des Tages"), icon: <CalendarDays size={16} /> }, { id: "random", label: t("Zufallswort"), icon: <Shuffle size={16} /> }]} />
+        <Seg label={t("Modus")} value={mode} onChange={setMode} disabled={duel} options={[{ id: "daily", label: t("Wort des Tages"), icon: <CalendarDays size={16} /> }, { id: "random", label: t("Zufallswort"), icon: <Shuffle size={16} /> }]} />
         <Stat label={t("Serie")} value={`🔥 ${stats.streak}`} /><Stat label={t("Gewonnen")} value={`${stats.won}/${stats.played}`} />
       </div>
       <div className={`wl-grid ${shake ? "shake" : ""}`} role="grid" aria-label={t("Rateraster")}>
@@ -106,10 +107,10 @@ export default function Wortle() {
         })}
       </div>
       <div className="mg-status" aria-live="polite">{msg}</div>
-      <ScoreDuel game="wortle" path="/woertle" score={won ? 7 - guesses.length : 0} over={over} />
+      <ScoreDuel game="wortle" path="/woertle" score={won ? 7 - guesses.length : 0} over={over && reveal < 0} time rule={t("Alle suchen dasselbe Wort – weniger Versuche gewinnen, bei Gleichstand die kürzere Zeit.")} onStart={(x) => { rng.current = seeded(x); if (mode === "random") start("random", words); else setMode("random"); }} onActive={setDuel} />
       {over ? (
         <Result kind={won ? "win" : "lose"} title={won ? t("Geschafft in {n} Versuchen!", { n: guesses.length }) : t("Leider nicht")} text={lost ? t("Das Wort war: {w}", { w: answer.toUpperCase() }) : undefined}
-          action={<div className="mg-online-row"><Button icon={<Copy size={16} />} onClick={() => void share()}>{t("Teilen")}</Button>{!dailyDone && <Button variant="primary" icon={<RotateCcw size={16} />} onClick={next}>{t("Nächstes Wort")}</Button>}{dailyDone && <Button variant="primary" icon={<Shuffle size={16} />} onClick={() => setMode("random")}>{t("Zufallswort spielen")}</Button>}</div>} />
+          action={<div className="mg-online-row"><Button icon={<Copy size={16} />} onClick={() => void share()}>{t("Teilen")}</Button>{!dailyDone && !duel && <Button variant="primary" icon={<RotateCcw size={16} />} onClick={next}>{t("Nächstes Wort")}</Button>}{dailyDone && <Button variant="primary" icon={<Shuffle size={16} />} onClick={() => setMode("random")}>{t("Zufallswort spielen")}</Button>}</div>} />
       ) : (
         <div className="wl-keys" role="group" aria-label={t("Tastatur")}>
           {ROWS.map((row, i) => (

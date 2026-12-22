@@ -81,6 +81,14 @@ export function ttHard(s: Tt, rng: Rng = Math.random): Tt {
   const g = ttGhost(s), dist = g.y - s.piece.y;
   return ttLock({ ...s, piece: g, score: s.score + 2 * dist }, rng);
 }
+/** Online duel (3.213): `n` grey rows push the pile up from below, all with the same hole. The falling piece gives way upwards. */
+export function ttGarbage(s: Tt, n: number, rng: Rng = Math.random): Tt {
+  if (n <= 0 || s.over) return s;
+  const hole = Math.floor(rng() * TT_W), row = Array.from({ length: TT_W }, (_, x) => (x === hole ? 0 : 8));
+  const over = s.board.slice(0, n * TT_W).some(Boolean), board = [...s.board.slice(n * TT_W), ...Array.from({ length: n }, () => row).flat()];
+  let piece = s.piece; for (let k = 0; k < n + 2 && !ttFits(board, piece); k++) piece = { ...piece, y: piece.y - 1 };
+  return { ...s, board, piece, over: over || !ttFits(board, piece) };
+}
 export function ttHold(s: Tt): Tt {
   if (s.over || !s.canHold) return s;
   const k = s.piece.k;

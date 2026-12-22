@@ -7,13 +7,14 @@ describe("friend game invites", () => {
   it("only offers games that exist and have an online room", () => {
     for (const g of INVITE_GAMES) { expect(GAMES[g.id], g.id).toBeTruthy(); expect(GAMES[g.id].online, g.id).toBe(true); }
   });
-  it("every game except chess says which setting switches it to online play", () => {
-    for (const g of INVITE_GAMES.filter((x) => x.id !== "chess")) expect(g.key, g.id).toMatch(/^pgl\.mg\.[a-z0-9]+\.(opp|mode)$/);
+  it("a game with an online switch names its setting; every online game can be used to invite a friend", () => {
+    for (const g of INVITE_GAMES.filter((x) => x.key)) expect(g.key, g.id).toMatch(/^pgl\.mg\.[a-z0-9]+\.(opp|mode)$/);
+    expect(Object.entries(GAMES).filter(([id, g]) => g.online && !isInviteGame(id)).map(([id]) => id)).toEqual([]);
   });
   it("knows its ids, labels and addresses", () => {
     expect(isInviteGame("chess")).toBe(true);
     expect(isInviteGame("ttt")).toBe(true);
-    expect(isInviteGame("snake")).toBe(false); // a single-player game
+    expect(isInviteGame("poker")).toBe(false); // a single-player game
     expect(isInviteGame("<script>")).toBe(false);
     expect(isInviteGame(undefined)).toBe(false);
     expect(gameLabel("c4")).toBe("Vier gewinnt");

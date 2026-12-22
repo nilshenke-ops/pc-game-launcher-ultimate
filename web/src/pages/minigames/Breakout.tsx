@@ -114,7 +114,7 @@ export default function Breakout() {
 
   return (
     <Shell>
-      <ScoreDuel game="bricks" path="/ziegel" score={hud.score} over={phase === "over"} />
+      <ScoreDuel game="bricks" path="/ziegel" score={hud.score} over={phase === "over"} limit={300} rule={t("Alle starten bei Level 1 mit drei Leben. Die meisten Punkte gewinnen.")} onStart={() => start()} />
       <div className="mg-side row">
         <Stat label={t("Punkte")} value={hud.score} accent /><Stat label={t("Level")} value={hud.level} />
         <Stat label={t("Leben")} value={<span className="bk-lives">{Array.from({ length: Math.max(0, hud.lives) }, (_, i) => <Heart key={i} size={14} fill="currentColor" />)}</span>} />
