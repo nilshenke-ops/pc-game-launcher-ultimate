@@ -1,0 +1,144 @@
+// Pooled visual effects. Everything is allocated once; per frame only buffers are updated.
+import * as THREE from "three";
+import { DISPLAY, POST } from "./surface";
+import type { World } from "../sim/map";
+import type { Game } from "../sim/game";
+import { holeTex, smokeSprite, softSprite } from "./textures";
+
+const MAT_DUST: Record<string, [number, number, number]> = { concrete: [0.62, 0.62, 0.6], wood: [0.55, 0.4, 0.25], metal: [1, 0.75, 0.35], grate: [1, 0.7, 0.3], water: [0.8, 0.9, 0.95], body: [0.45, 0.06, 0.05], rail: [1, 0.7, 0.3], smoke: [0.8, 0.8, 0.8] };
+
+export class Fx {
+  scene: THREE.Scene; world: World;
+  // particles (one Points draw call)
+  private N = 1400; private pPos: Float32Array; private pVel: Float32Array; private pCol: Float32Array; private pLife: Float32Array; private pMax: Float32Array; private pSize: Float32Array; private pi = 0; private points: THREE.Points;
+  private sparks: THREE.Points; private sPos: Float32Array; private sVel: Float32Array; private sLife: Float32Array; private si = 0; private SN = 400;
+  // tracers
+  private tracers: { m: THREE.Mesh; life: number }[] = []; private ti = 0;
+  // decals
+  private decals: THREE.Mesh[] = []; private di = 0;
+  // shells
+  private shells: { m: THREE.Mesh; vx: number; vy: number; vz: number; life: number; bounced: boolean }[] = []; private shi = 0;
+  // flashes (muzzle / explosions)
+  private flashLight: THREE.PointLight; private flashT = 0; private boomLight: THREE.PointLight; private boomT = 0;
+  private muzzleSprites: { s: THREE.Sprite; life: number }[] = []; private mi = 0;
+  // smoke / fire
+  private smoke: THREE.Points; private smokeGeo: THREE.BufferGeometry; private fire: THREE.Points; private fireGeo: THREE.BufferGeometry; fireLights: THREE.PointLight[] = [];
+  onShellBounce: (x: number, y: number, z: number) => void = () => {};
+  constructor(scene: THREE.Scene, world: World) {
+    this.scene = scene; this.world = world;
+    const N = this.N; this.pPos = new Float32Array(N * 3); this.pVel = new Float32Array(N * 3); this.pCol = new Float32Array(N * 3); this.pLife = new Float32Array(N); this.pMax = new Float32Array(N); this.pSize = new Float32Array(N);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(this.pPos, 3)); g.setAttribute("color", new THREE.BufferAttribute(this.pCol, 3)); g.setAttribute("size", new THREE.BufferAttribute(this.pSize, 1));
+    this.points = new THREE.Points(g, sizedPointsMaterial(smokeSprite(), THREE.NormalBlending, 0.85)); this.points.frustumCulled = false; scene.add(this.points);
+    const SN = this.SN; this.sPos = new Float32Array(SN * 3); this.sVel = new Float32Array(SN * 3); this.sLife = new Float32Array(SN);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(this.sPos, 3));
+    this.sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffc070, size: 0.045, map: softSprite(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); this.sparks.frustumCulled = false; scene.add(this.sparks);
+    const tg = new THREE.CylinderGeometry(0.008, 0.008, 1, 5, 1, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -0.5);
+    const tm = new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tg, tm.clone()); m.visible = false; scene.add(m); this.tracers.push({ m, life: 0 }); }
+    const dg = new THREE.PlaneGeometry(0.11, 0.11), dm = new THREE.MeshBasicMaterial({ map: holeTex(false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), dmm = new THREE.MeshBasicMaterial({ map: holeTex(true), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(dg, i % 2 ? dm : dmm); m.visible = false; m.userData.mats = [dm, dmm]; scene.add(m); this.decals.push(m); }
+    const shg = new THREE.CylinderGeometry(0.006, 0.006, 0.03, 6), shm = new THREE.MeshStandardMaterial({ color: 0xc99a3a, metalness: 1, roughness: 0.3 });
+    for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(shg, shm); m.visible = false; scene.add(m); this.shells.push({ m, vx: 0, vy: 0, vz: 0, life: 0, bounced: false }); }
+    this.flashLight = new THREE.PointLight(0xffb060, 0, 9, 2); scene.add(this.flashLight);
+    this.boomLight = new THREE.PointLight(0xff9a40, 0, 30, 1.6); scene.add(this.boomLight);
+    const ms = new THREE.SpriteMaterial({ map: softSprite("rgba(255,236,170,1)", "rgba(255,140,30,0)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(ms); s.visible = false; scene.add(s); this.muzzleSprites.push({ s, life: 0 }); }
+    this.smokeGeo = new THREE.BufferGeometry(); this.smoke = new THREE.Points(this.smokeGeo, sizedPointsMaterial(smokeSprite(), THREE.NormalBlending, 0.92)); this.smoke.frustumCulled = false; scene.add(this.smoke);
+    this.fireGeo = new THREE.BufferGeometry(); this.fire = new THREE.Points(this.fireGeo, sizedPointsMaterial(softSprite("rgba(255,200,90,1)", "rgba(255,60,10,0)"), THREE.AdditiveBlending, 1)); this.fire.frustumCulled = false; scene.add(this.fire);
+    for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xff7a2a, 0, 10, 1.8); scene.add(l); this.fireLights.push(l); }
+  }
+  burst(x: number, y: number, z: number, n: number, mat: string, speed = 1.6, size = 0.35, life = 0.7, up = 0.6) {
+    const c = MAT_DUST[mat] ?? MAT_DUST.concrete;
+    for (let k = 0; k < n; k++) {
+      const i = this.pi = (this.pi + 1) % this.N;
+      this.pPos.set([x, y, z], i * 3); this.pVel.set([(Math.random() - 0.5) * speed, Math.random() * speed * up + 0.2, (Math.random() - 0.5) * speed], i * 3);
+      const v = 0.85 + Math.random() * 0.3; this.pCol.set([c[0] * v, c[1] * v, c[2] * v], i * 3); this.pLife[i] = this.pMax[i] = life * (0.6 + Math.random() * 0.6); this.pSize[i] = size * (0.6 + Math.random() * 0.8);
+    }
+  }
+  spark(x: number, y: number, z: number, n: number, speed = 4) { for (let k = 0; k < n; k++) { const i = this.si = (this.si + 1) % this.SN; this.sPos.set([x, y, z], i * 3); this.sVel.set([(Math.random() - 0.5) * speed, Math.random() * speed * 0.8, (Math.random() - 0.5) * speed], i * 3); this.sLife[i] = 0.2 + Math.random() * 0.35; } }
+  tracer(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
+    const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0); if (L < 1.5) return;
+    const t = this.tracers[this.ti = (this.ti + 1) % this.tracers.length];
+    t.m.position.set(x0, y0, z0); t.m.lookAt(x1, y1, z1); t.m.rotateY(Math.PI); t.m.scale.set(1, 1, L); t.m.visible = true; t.life = 0.07; (t.m.material as THREE.MeshBasicMaterial).opacity = 0.85;
+  }
+  decal(x: number, y: number, z: number, nx: number, ny: number, nz: number, metal: boolean) {
+    const m = this.decals[this.di = (this.di + 1) % this.decals.length]; m.material = m.userData.mats[metal ? 1 : 0];
+    m.position.set(x + nx * 0.012, y + ny * 0.012, z + nz * 0.012); m.lookAt(x + nx, y + ny, z + nz); m.rotateZ(Math.random() * 6.28); m.scale.setScalar(0.7 + Math.random() * 0.6); m.visible = true;
+  }
+  impact(x: number, y: number, z: number, nx: number, ny: number, nz: number, mat: string) {
+    if (mat === "water") { this.burst(x, y + 0.05, z, 8, "water", 1.2, 0.3, 0.6, 2.2); return; }
+    if (mat === "body") { this.burst(x, y, z, 5, "body", 0.9, 0.18, 0.4, 0.4); return; }
+    if (mat === "smoke") return;
+    this.burst(x + nx * 0.05, y + ny * 0.05, z + nz * 0.05, mat === "wood" ? 6 : 4, mat, 1.0, 0.22, 0.6, 0.5);
+    if (mat === "metal" || mat === "grate" || mat === "rail") this.spark(x, y, z, 8);
+    this.decal(x, y, z, nx, ny, nz, mat === "metal" || mat === "grate");
+  }
+  muzzle(x: number, y: number, z: number, scale = 1) {
+    const m = this.muzzleSprites[this.mi = (this.mi + 1) % this.muzzleSprites.length]; m.s.position.set(x, y, z); m.s.scale.setScalar(0.45 * scale * (0.8 + Math.random() * 0.4)); m.s.material.rotation = Math.random() * 6; m.s.visible = true; m.life = 0.045;
+    this.flashLight.position.set(x, y, z); this.flashLight.intensity = 6 * scale; this.flashT = 0.05;
+  }
+  shell(x: number, y: number, z: number, rx: number, rz: number) {
+    const s = this.shells[this.shi = (this.shi + 1) % this.shells.length]; s.m.position.set(x, y, z); s.vx = rx * 2 + (Math.random() - 0.5); s.vy = 2 + Math.random(); s.vz = rz * 2 + (Math.random() - 0.5); s.life = 2.5; s.bounced = false; s.m.visible = true;
+  }
+  boom(x: number, y: number, z: number, big: boolean) {
+    this.burst(x, y + 0.4, z, big ? 70 : 34, "concrete", big ? 7 : 4.5, big ? 1.6 : 0.9, big ? 2.4 : 1.3, 0.7); this.spark(x, y + 0.3, z, big ? 80 : 40, big ? 14 : 9);
+    this.boomLight.position.set(x, y + 1.5, z); this.boomLight.intensity = big ? 120 : 50; this.boomT = big ? 0.5 : 0.25;
+  }
+  update(dt: number, game: Game | null, t: number, camPos: THREE.Vector3) {
+    for (let i = 0; i < this.N; i++) {
+      if (this.pLife[i] <= 0) { this.pSize[i] = 0; continue; }
+      this.pLife[i] -= dt; const k = i * 3;
+      this.pVel[k + 1] -= dt * (this.pCol[k] > 0.9 && this.pCol[k + 2] > 0.85 ? 6 : 0.4); this.pVel[k] *= 1 - dt * 2; this.pVel[k + 2] *= 1 - dt * 2;
+      this.pPos[k] += this.pVel[k] * dt; this.pPos[k + 1] += this.pVel[k + 1] * dt; this.pPos[k + 2] += this.pVel[k + 2] * dt;
+      this.pSize[i] += dt * 0.5; if (this.pLife[i] <= 0) this.pSize[i] = 0;
+    }
+    const g = this.points.geometry; g.attributes.position.needsUpdate = true; g.attributes.size.needsUpdate = true; g.attributes.color.needsUpdate = true;
+    for (let i = 0; i < this.SN; i++) { if (this.sLife[i] <= 0) { this.sPos[i * 3 + 1] = -99; continue; } this.sLife[i] -= dt; const k = i * 3; this.sVel[k + 1] -= 9.8 * dt; this.sPos[k] += this.sVel[k] * dt; this.sPos[k + 1] += this.sVel[k + 1] * dt; this.sPos[k + 2] += this.sVel[k + 2] * dt; }
+    this.sparks.geometry.attributes.position.needsUpdate = true;
+    for (const tr of this.tracers) if (tr.life > 0) { tr.life -= dt; (tr.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, tr.life / 0.07) * 0.85; if (tr.life <= 0) tr.m.visible = false; }
+    for (const m of this.muzzleSprites) if (m.life > 0) { m.life -= dt; if (m.life <= 0) m.s.visible = false; }
+    if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) this.flashLight.intensity = 0; }
+    if (this.boomT > 0) { this.boomT -= dt; this.boomLight.intensity *= 0.9; if (this.boomT <= 0) this.boomLight.intensity = 0; }
+    for (const s of this.shells) if (s.life > 0) {
+      s.life -= dt; s.vy -= 9.8 * dt; const p = s.m.position; p.x += s.vx * dt; p.y += s.vy * dt; p.z += s.vz * dt; s.m.rotation.x += dt * 20; s.m.rotation.z += dt * 13;
+      const gr = this.world.top(p.x, p.z) + 0.01; if (p.y < gr) { p.y = gr; s.vy = -s.vy * 0.35; s.vx *= 0.5; s.vz *= 0.5; if (!s.bounced) { s.bounced = true; this.onShellBounce(p.x, p.y, p.z); } }
+      if (s.life <= 0) s.m.visible = false;
+    }
+    // smoke clouds: 2 puffs per cell, fade in/out, holes where bullets tore through
+    if (game) this.updateSmoke(game, t, camPos);
+  }
+  private updateSmoke(game: Game, t: number, cam: THREE.Vector3) {
+    const w = this.world, pos: number[] = [], size: number[] = [], col: number[] = [];
+    for (const c of game.clouds) if (c.kind === "nebel") {
+      const age = t - (c.end - 16), left = c.end - t, a = Math.min(1, age / 1.2) * Math.min(1, left / 2.5);
+      for (const cell of c.cells) {
+        const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top, hole = game.smokeHoles.has(cell);
+        const s = (hole ? 0.6 : 3.4) * a, h = (cell * 9301 + 49297) % 233280 / 233280;
+        for (let k = 0; k < 2; k++) { pos.push(cx + Math.sin(t * 0.3 + h * 6 + k) * 0.25, base + 0.9 + k * 1.4 + Math.sin(t * 0.4 + h * 3) * 0.1, cz + Math.cos(t * 0.27 + h * 5 + k) * 0.25); size.push(s * (0.9 + h * 0.3)); const v = 0.78 + h * 0.12 - k * 0.06; col.push(v, v * 1.01, v * 1.03); }
+      }
+    }
+    setPts(this.smokeGeo, pos, size, col);
+    // fire
+    const fp: number[] = [], fs: number[] = [], fc: number[] = []; let li = 0;
+    for (const c of game.clouds) if (c.kind === "brand" && c.cells.length) {
+      for (const cell of c.cells) { const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top; for (let k = 0; k < 2; k++) { const f = Math.sin(t * 17 + cell * 1.3 + k * 2); fp.push(cx + (k - 0.5) * 0.4, base + 0.25 + k * 0.35 + f * 0.05, cz + Math.sin(cell + k) * 0.3); fs.push(0.9 + f * 0.25 - k * 0.2); fc.push(1, 0.75 - k * 0.2, 0.35); } }
+      if (li < this.fireLights.length) { const l = this.fireLights[li++]; l.position.set(c.x, c.y + 0.8, c.z); l.intensity = 14 + Math.sin(t * 23) * 4; }
+    }
+    for (; li < this.fireLights.length; li++) this.fireLights[li].intensity = 0;
+    setPts(this.fireGeo, fp, fs, fc);
+    void cam;
+  }
+  /** 0..1 how deep the camera is inside smoke (for a full-screen veil). */
+  smokeAt(game: Game, x: number, y: number, z: number) { const w = this.world, i = Math.floor(z) * w.w + Math.floor(x); if (w.smoke[i] > 0 && !game.smokeHoles.has(i) && y < w.m.cells[i]?.top + 3.4) { const c = game.clouds.find((k) => k.kind === "nebel" && k.cells.includes(i)); if (!c) return 0; return Math.min(1, (game.time - (c.end - 16)) / 1.2) * Math.min(1, (c.end - game.time) / 2.5); } return 0; }
+}
+function setPts(g: THREE.BufferGeometry, pos: number[], size: number[], col: number[]) {
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("size", new THREE.Float32BufferAttribute(size, 1)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();
+}
+/** Points with a per-vertex world size (perspective-correct), soft texture and vertex colour. */
+function sizedPointsMaterial(map: THREE.Texture, blending: THREE.Blending, opacity: number) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uPost: POST, map: { value: map }, opacity: { value: opacity }, scale: { value: 600 } }, transparent: true, depthWrite: false, blending, vertexColors: true,
+    vertexShader: `attribute float size; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = size * 600.0 / max(0.3, -mv.z); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float opacity; varying vec3 vC; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(npDisplay(vC * t.rgb, 0.9), t.a * opacity); if (gl_FragColor.a < 0.01) discard; }`,
+  });
+}

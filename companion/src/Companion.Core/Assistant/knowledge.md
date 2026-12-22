@@ -851,6 +851,16 @@ Seite: /wandsprung
 Stichworte: wandsprung wand springen ninja kisten säulen cpu gegner duell punkte zu zweit arcade schwierigkeit
 Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), auf Wunsch mit CPU-Gegnern (ohne eigenen Knopf), vier Schwierigkeiten. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt, wer zuerst 5 Punkte hat, gewinnt; allein bleibt der Rekord pro Stufe auf dem Gerät.
 
+## ABSAUFEN!
+Seite: /spiele/absaufen
+Stichworte: absaufen koop kasino casino dampfer schiff untergang taucher crew raum code einladung krabbenrennen kanonenrad 3d online freunde zusammen
+Menü → ABSAUFEN!, oder Minispiele → ABSAUFEN!. 3D-Koop für 1 bis 6 Leute auf einem sinkenden Kasinodampfer mit gemeinsamer Kasse. Eine Person gründet eine Crew und verschickt Link, QR-Code oder den Code mit fünf Zeichen. Acht Runden: an den Tischen Spielchips gewinnen, Aushilfsjobs machen, am Ende jeder Runde die Rechnung zahlen, bevor das Wasser alles überflutet. Steuerung am PC mit WASD und Maus, E benutzen, F schubsen, Q Gesten, Enter Chat; am Handy mit Stick und Tasten. Wer die Verbindung verliert, hat 60 Sekunden Zeit und kommt an dieselbe Stelle zurück. Nur wertlose Spielchips, kein echtes Geld.
+
+## Nullpegel
+Seite: /nullpegel
+Stichworte: nullpegel shooter ego-shooter fünf gegen fünf taktik bots resonator deichwacht brandung siel waffen kaufmenü lackierung training
+Menü Spielbegleiter → Minispiele → Nullpegel. Taktischer 5-gegen-5-Shooter im Browser gegen Bots in vier Stufen: Die Brandung bringt den Resonator an Station A oder B an, die Deichwacht verhindert das oder schaltet ihn ab. Modi: kurzes Match (bis 7), Match (bis 13), Jeder gegen jeden und Training. Steuerung am PC mit WASD und Maus, B öffnet das Kaufmenü, Tab die Punktetabelle; auf Handy und iPad mit Touch-Knöpfen. Grafik, Tasten, Ton, Fadenkreuz und Sprache stehen in den Einstellungen des Spiels. Erfahrung schaltet Lackierungen, Messer und Handschuhe frei. Es gibt keinen Online-Modus.
+
 ## Minigolf
 Seite: /minigolf
 Stichworte: minigolf golf putten loch bahn hole in one windmühle wasser sand zu zweit punkte

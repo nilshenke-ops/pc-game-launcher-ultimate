@@ -83,7 +83,6 @@
 :root:not([data-motion="reduce"]) .mn-link.active svg { animation: m-icon-pop .6s var(--spr-bounce) backwards; }
 :root:not([data-motion="reduce"]) .mn-link .mn-chev { transition: translate .4s var(--spr-soft); }
 :root:not([data-motion="reduce"]) .mn-more-btn:hover .mn-chev { translate: 4px 0; }
-:root:not([data-motion="reduce"]) .mn-link:active { scale: .97; }
 :root:not([data-motion="reduce"]) .mn-user .mn-av { transition: transform .5s var(--spr-bounce); }
 :root:not([data-motion="reduce"]) .mn-user:hover .mn-av { transform: scale(1.12) rotate(-6deg); }
 @media (max-width: 899px) {
@@ -122,7 +121,6 @@
 .segmented.has-thumb > button.on { background: transparent; box-shadow: none; }
 /* chips and filter buttons: a small spring on press and on selection */
 :root:not([data-motion="reduce"]) .chip { transition: background-color .25s ease, color .2s ease, transform .4s var(--spr-snap), box-shadow .25s ease; }
-:root:not([data-motion="reduce"]) .chip:active { transform: scale(.94); }
 :root:not([data-motion="reduce"]) .chip.on, :root:not([data-motion="reduce"]) .chip[aria-pressed="true"] { animation: m-chip-pop .45s var(--spr-bounce); }
 @keyframes m-chip-pop { from { transform: scale(.92); } 60% { transform: scale(1.05); } }
 
@@ -146,8 +144,6 @@
 :root:not([data-motion="reduce"]) .list > .list-item { animation: m-rise .5s var(--spr-soft) backwards; }
 :root:not([data-motion="reduce"]) .list > .list-item:nth-child(2) { animation-delay: .04s; } :root:not([data-motion="reduce"]) .list > .list-item:nth-child(3) { animation-delay: .08s; }
 :root:not([data-motion="reduce"]) .list > .list-item:nth-child(4) { animation-delay: .12s; } :root:not([data-motion="reduce"]) .list > .list-item:nth-child(n+5) { animation-delay: .16s; }
-/* buttons answer a press with a quick squash */
-:root:not([data-motion="reduce"]) .btn:active:not(:disabled) { scale: .96; transition-duration: .08s; }
 
 /* While the island opens or closes the page's glass blur is paused: re-blurring everything behind the moving island on every frame
    is what made the movement stutter. The surfaces are mostly opaque, so the difference is barely visible for under a second. */
@@ -195,7 +191,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
   :root:not([data-motion="reduce"]) .chip, :root:not([data-motion="reduce"]) .badge { transition: transform .5s var(--spr-bounce), background-color .25s ease, border-color .25s ease; }
   :root:not([data-motion="reduce"]) .chip:hover { transform: translateY(-2px) scale(1.04); }
 }
-:root:not([data-motion="reduce"]) .chip:active { transform: scale(.94); transition-duration: .12s; }
 
 
 
@@ -424,7 +419,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
 }
 @keyframes pc-ic-pop { 0% { scale: 1; rotate: 0deg; } 40% { scale: 1.2; rotate: -10deg; } 100% { scale: 1; rotate: 0deg; } }
 @keyframes pc-wiggle { 0%, 100% { rotate: 0deg; translate: 0 0; } 30% { rotate: -12deg; translate: 0 -2px; } 65% { rotate: 9deg; translate: 0 -1px; } }
-:root:not([data-motion="reduce"]) .isl-host.v2.pc .isl2-chip:active:not(:disabled), :root:not([data-motion="reduce"]) .isl-host.v2.pc .isl2-tab:active:not(:disabled) { transform: scale(.9); transition-duration: .1s; }
 /* the three dots turn while the menu is open */
 :root:not([data-motion="reduce"]) .isl-host.v2.pc .isl2-more svg { transition: rotate .5s var(--spr-bounce); }
 :root:not([data-motion="reduce"]) .isl-host.v2.pc .isl2-more[aria-expanded="true"] svg { rotate: 90deg; }
@@ -471,7 +465,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
 .isl2-ahead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .isl2-copy { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 0; cursor: pointer; color: inherit; background: color-mix(in srgb, currentColor 10%, transparent); transition: background .2s ease, transform .3s var(--spr-bounce, ease); }
 .isl2-copy:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
-.isl2-copy:active { transform: scale(.88); }
 .isl2-copy:focus-visible { outline: 2px solid var(--isl-ring, #9ef0c8); outline-offset: 2px; }
 .isl2-answer { border-radius: 20px; border: 1px solid color-mix(in srgb, currentColor 9%, transparent); }
 .isl2-engines { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -501,8 +494,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
 :root:not([data-motion="reduce"]) .isl2-conn.warn .isl-ic, :root:not([data-motion="reduce"]) .isl2-conn.error .isl-ic { animation: isl-conn-pulse 2.2s ease-in-out infinite; }
 @keyframes isl-conn-pulse { 50% { opacity: .5; scale: .92; } }
 :root:not([data-motion="reduce"]) .isl2-card.pc.off .isl2-art { animation: isl-conn-pulse 2.6s ease-in-out infinite; }
-/* the time jumps a little when minutes are added */
-:root:not([data-motion="reduce"]) .isl2-tchips.more .isl2-chip:active { transform: scale(.88); }
 /* the connection banner of the pages glides in instead of appearing */
 :root:not([data-motion="reduce"]) .status-strip { animation: strip-in .5s var(--out-expo, ease-out) backwards; }
 @keyframes strip-in { from { opacity: 0; translate: 0 -10px; } }
@@ -541,7 +532,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
 
 /* ================================================================ Widget kit 3.54 – movement of the new building blocks */
 .cw-tap { transition: transform .25s var(--spr-bounce, ease), background-color .2s ease; }
-.cw-tap:active { transform: scale(.85); }
 .cw-note::placeholder { color: inherit; opacity: .5; }
 :root:not([data-motion="reduce"]) .cw-pop { display: inline-block; animation: cw-pop .35s var(--spr-bounce, ease-out); }
 @keyframes cw-pop { from { scale: 1.35; } }
@@ -668,7 +658,6 @@ html[data-isl-anim] :not(.isl-host, .isl-host *) { backdrop-filter: none !import
 @keyframes isl3-today { from { scale: .5; opacity: 0; } }
 :root:not([data-motion="reduce"]) .isl3-focus.running:not(.paused) .isl3-ring::before { filter: drop-shadow(0 0 5px var(--isl-c, #9ef0c8)); animation: pc-ring 2.2s ease-in-out infinite; }
 :root:not([data-motion="reduce"]) .isl3-wicon svg { animation: isl-empty-float 4s ease-in-out infinite; }
-:root:not([data-motion="reduce"]) .isl3-tog:active:not(.info):not(:disabled) { scale: .96; }
 :root:not([data-motion="reduce"]) .isl3-tog.on .isl3-togic { animation: m-icon-pop .5s var(--spr-bounce, ease-out); }
 :root:not([data-motion="reduce"]) .isl3-spark polyline { stroke-dasharray: 300; animation: isl3-draw 1s ease-out; }
 @keyframes isl3-draw { from { stroke-dashoffset: 300; } }
@@ -1038,7 +1027,6 @@ button.isl3-pill { cursor: pointer; }
 .isl3-stat.tap, .isl3-sysrow.tap { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; transition: background .2s ease, scale .15s ease; }
 .isl3-sysrow.tap { padding: 0; border: 0; background: none; border-radius: 8px; }
 .isl3-stat.tap:hover, .isl3-sysrow.tap:hover { background-color: rgba(255,255,255,.08); }
-.isl3-stat.tap:active { scale: .98; }
 .isl3-seg { display: inline-flex; margin-left: auto; padding: 2px; border-radius: 12px; background: rgba(255,255,255,.07); }
 .isl3-seg button { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: .74rem; font-weight: 600; opacity: .7; cursor: pointer; }
 .isl3-seg button.on { background: rgba(255,255,255,.14); opacity: 1; }

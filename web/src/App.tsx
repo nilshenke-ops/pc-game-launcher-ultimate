@@ -87,6 +87,7 @@ const Mail = lazyRetry(() => import("./pages/Mail"));
 const Apps = lazyRetry(() => import("./pages/Apps"));
 const Minigames = lazyRetry(() => import("./pages/minigames/Minigames"));
 const Absaufen = lazyRetry(() => import("./absaufen/client"));
+const Nullpegel = lazyRetry(() => import("./games/nullpegel/Nullpegel"));
 const WishlistShared = lazyRetry(() => import("./pages/WishlistShared"));
 const Connect = lazyRetry(() => import("./pages/Connect"));
 const ProfilePage = lazyRetry(() => import("./pages/Profile"));
@@ -251,6 +252,7 @@ function Gate() {
           <Route path="/tauziehen" element={<Minigames game="tugofwar" />} />
           <Route path="/gravity-run" element={<Minigames game="gravityrun" />} />
           <Route path="/minigolf" element={<Minigames game="golf" />} />
+          <Route path="/nullpegel" element={<Nullpegel />} />
           <Route path="/merkmuster" element={<Minigames game="simon" />} />
           <Route path="/lichter-aus" element={<Minigames game="lights" />} />
           <Route path="/schiebepuzzle" element={<Minigames game="slide" />} />
