@@ -39,6 +39,13 @@ export interface RoomOptions {
 
 const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, "").trim().slice(0, max);
 
+/** Everything needed to continue a run after the server process was replaced (each publication restarts it). */
+export interface RoomSave {
+  v: 1; now: number; money: number; order: number; st: Omit<GameState, "tables" | "players">; used: string[];
+  phaseUntil: number; lifebuoyUsed: boolean; events: { at: number; id: EventId }[]; pumpUsed: boolean; itemsUsed: number; bells: [string, number][];
+  players: { id: string; token: string; order: number; pub: PlayerState; at: [number, number, number]; police: boolean; hook: boolean; bells: number; won: string[] }[];
+}
+
 export class GameRoomCore {
   readonly code: string;
   now = 0;
@@ -71,6 +78,54 @@ export class GameRoomCore {
     this.toLobby();
   }
 
+  // ───────────────────────── saving ─────────────────────────
+  /** Open bets are handed back: their games cannot be continued elsewhere. */
+  save(): RoomSave {
+    const { tables: _t, players: _p, ...st } = this.snapshotState();
+    const open = this.tables.filter((t) => t.s.state === "betting" || t.s.state === "running").flatMap((t) => t.s.bets).filter((b) => b.out === undefined);
+    return {
+      v: 1, now: this.now, money: this.ledger.money + open.reduce((n, b) => n + b.amount, 0), order: this.order, st, used: this.tables.filter((t) => t.s.used).map((t) => t.s.id),
+      phaseUntil: this.phaseUntil, lifebuoyUsed: this.lifebuoyUsed, events: this.events, pumpUsed: this.pumpUsed, itemsUsed: this.itemsUsed, bells: [...this.bellUntil],
+      players: [...this.players.values()].map((p) => ({ id: p.id, token: p.token, order: p.order, pub: p.pub, at: [p.body.x, p.body.y, p.body.z], police: p.police, hook: p.hook, bells: p.bellTables, won: [...p.wonTables] })),
+    };
+  }
+  /** Everybody is asleep at first; the clock stands still until the first one is back. */
+  static restore(opts: RoomOptions, s: RoomSave): GameRoomCore | null {
+    if (s?.v !== 1 || !s.players?.length) return null;
+    const r = new GameRoomCore(opts);
+    r.now = s.now; r.order = s.order;
+    r.st = { ...s.st, tables: [], players: [] };
+    if (s.money > 0) r.ledger.applyTransaction({ id: "restore#1", pid: "", reason: "restore", amount: s.money });
+    if (r.st.phase !== "lobby") {
+      r.level = buildLevel(r.st.seed);
+      r.tables = r.newTables();
+      for (const t of r.tables) t.s.used = s.used.includes(t.s.id);
+      r.props = r.roundProps();
+    }
+    r.phaseUntil = s.phaseUntil; r.lifebuoyUsed = s.lifebuoyUsed; r.events = s.events; r.pumpUsed = s.pumpUsed; r.itemsUsed = s.itemsUsed; r.bellUntil = new Map(s.bells);
+    r.stateAt = r.posAt = r.now;
+    for (const p of s.players) r.players.set(p.id, {
+      ...r.blankPlayer(p.id, p.token, p.order), pub: { ...p.pub, asleep: true, voice: false }, body: newBody(...p.at), goneAt: r.now,
+      police: p.police, hook: p.hook, bellTables: p.bells, wonTables: new Set(p.won),
+    });
+    return r;
+  }
+  private blankPlayer(id: string, token: string, order: number): Omit<Player, "pub" | "body"> {
+    return {
+      id, token, order, conn: null, yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
+      lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, floatUntil: 0, bootsUntil: 0, megaUntil: 0,
+      emote: "", emoteUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, police: false, hook: false, bellTables: 0, wonTables: new Set(),
+    };
+  }
+  private newTables(): Table[] {
+    return this.level.tables.map((t) => ({ s: { id: t.game, game: t.game, state: "idle", until: 0, startedAt: 0, flooded: false, bets: [] }, secret: {} }));
+  }
+  /** Loose things to throw, in the doorways where no furniture stands. */
+  private roundProps(): Prop[] {
+    return [this.prop("b1", "bottle", -6.2, 0.3, -2), this.prop("b2", "bottle", 6.3, 0.3, -1.8), this.prop("c1", "crate", 6, 0.4, 1.5),
+      this.prop("c2", "crate", -6, 0.4, 1), this.prop("ball", "ball", 5.8, 3.9, 0), this.prop("b3", "bottle", -6, 3.7, 1)];
+  }
+
   // ───────────────────────── connections ─────────────────────────
   get isEmpty() { return this.players.size === 0; }
   get connectedCount() { return this.awake().length; }
@@ -84,18 +139,16 @@ export class GameRoomCore {
     let p = token ? [...this.players.values()].find((x) => x.token === token) : undefined;
     if (p) {
       p.conn = conn; p.goneAt = 0; p.pub.asleep = p.idle = false; p.lastMsgAt = this.now;
+      p.input.seq = 0; // a new connection counts its input steps from zero again
       this.note("note.back", { name: p.pub.name }, "info");
     } else {
       if (this.players.size >= MAX_PLAYERS) { this.opts.send(conn, { t: "error", code: "full" }); return null; }
       const id = `p${++this.order}`;
       const color = (this.order - 1) % 8;
       p = {
-        id, token: this.token(), conn, order: this.order,
+        ...this.blankPlayer(id, this.token(), this.order), conn,
         pub: { id, name: clean(name, 16) || `Gast ${this.order}`, host: false, ready: false, asleep: false, items: [], voice: false, hat: true, color, helmet: color % 8, back: color % 8, pattern: color % 6 },
         body: newBody(this.level.spawn.x + ((this.order % 3) - 1) * 1.1, this.level.spawn.y, this.level.spawn.z),
-        yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
-        lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, floatUntil: 0, bootsUntil: 0, megaUntil: 0,
-        emote: "", emoteUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, police: false, hook: false, bellTables: 0, wonTables: new Set(),
       };
       this.players.set(id, p);
       this.note("note.joined", { name: p.pub.name }, "info");
@@ -245,9 +298,7 @@ export class GameRoomCore {
     if (this.awakePlayers().some((x) => x !== p && !x.pub.ready)) { this.opts.send(p.conn!, { t: "note", n: { key: "err.notReady" }, kind: "bad" }); return; }
     this.st.seed = this.opts.seed ?? this.rng.int(0x7fffffff);
     this.level = buildLevel(this.st.seed);
-    this.tables = this.level.tables.map((t) => ({
-      s: { id: t.game, game: t.game, state: "idle", until: 0, startedAt: 0, flooded: false, bets: [] }, secret: {},
-    }));
+    this.tables = this.newTables();
     for (const x of this.players.values()) this.place(x, this.level.spawn);
     this.briefing();
   }
@@ -274,9 +325,7 @@ export class GameRoomCore {
     const count = 1 + this.rng.int(2);
     for (let i = 0; i < count; i++) this.events.push({ at: TIMING.round - 40 - i * 130 - this.rng.int(90), id: ids.splice(this.rng.int(ids.length), 1)[0] });
     this.pumpUsed = false; this.itemsUsed = 0; this.taskTimer = 0;
-    // in the doorways, where no furniture stands
-    this.props = [this.prop("b1", "bottle", -6.2, 0.3, -2), this.prop("b2", "bottle", 6.3, 0.3, -1.8), this.prop("c1", "crate", 6, 0.4, 1.5),
-      this.prop("c2", "crate", -6, 0.4, 1), this.prop("ball", "ball", 5.8, 3.9, 0), this.prop("b3", "bottle", -6, 3.7, 1)];
+    this.props = this.roundProps();
     for (const p of this.players.values()) { p.pub.hat = true; p.wonTables.clear(); p.carrying = ""; p.lastLoss = 0; }
     this.fx("bell");
   }
@@ -716,7 +765,10 @@ export class GameRoomCore {
         this.players.delete(p.id); this.assignHost(); this.dirty = true;
         continue;
       }
-      if (this.now - p.lastInputAt > 0.15) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: false }, this.mods(p), dt);
+      // Somebody who walks keeps sending. A gap then only means a late packet: wait for it instead of braking,
+      // otherwise their screen would have to be corrected afterwards.
+      const i = p.input, moving = i.mx !== 0 || i.mz !== 0 || i.run || i.jump || i.crouch || Math.abs(p.body.vx) + Math.abs(p.body.vz) > 0.1 || !p.body.grounded;
+      if (this.now - p.lastInputAt > (moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: false }, this.mods(p), dt);
       if (p.emote && this.now > p.emoteUntil) p.emote = "";
     }
     const awake = this.awake();

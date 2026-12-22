@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Ledger } from "../server/economy";
 import { billFor } from "../shared/balance";
+import { GameRoomCore } from "../server/room";
 import { setup } from "./helpers";
 
 describe("shared cash box", () => {
@@ -93,5 +94,43 @@ describe("silent connections", () => {
     const before = g.room.state.timeLeft;
     for (let i = 0; i < 300; i++) g.room.tick();
     expect(g.room.state.timeLeft).toBe(before);
+  });
+});
+
+describe("coming back", () => {
+  it("lets a figure walk at once after a reconnect (the client counts its steps from zero again)", () => {
+    const g = setup(1); g.startRound();
+    for (let i = 1; i <= 300; i++) { g.send(0, { t: "in", seq: i, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: false, crouch: false }); if (i % 2) g.room.tick(); }
+    const token = (g.inbox.get("c0")!.find((m) => m.t === "welcome") as { token: string }).token;
+    g.room.leave("c0"); g.room.tick();
+    g.room.join("c1", "Bot0", token); g.conns[0] = "c1";
+    const z = g.room.player(g.ids[0])!.body.z;
+    for (let i = 1; i <= 30; i++) { g.send(0, { t: "in", seq: i, mx: 0, mz: 1, yaw: 0, pitch: 0, run: false, jump: false, crouch: false }); g.room.tick(); }
+    expect(Math.abs(g.room.player(g.ids[0])!.body.z - z)).toBeGreaterThan(1);
+  });
+
+  it("continues a saved run after the server was restarted and gives open bets back", () => {
+    const g = setup(2); g.startRound();
+    const tokens = [0, 1].map((i) => (g.inbox.get(`c${i}`)!.find((m) => m.t === "welcome") as { token: string }).token);
+    g.run(30);
+    const before = g.room.state.money, left = g.room.state.timeLeft;
+    g.send(0, { t: "bet", table: "cannon", step: "100", pick: 0 }); g.room.tick();
+    expect(g.room.state.money).toBe(before - 100);
+    const saved = JSON.parse(JSON.stringify(g.room.save()));
+    const sent: { conn: string; m: { t: string } }[] = [];
+    const next = GameRoomCore.restore({ code: "ABCDE", noRange: true, send: (conn, m) => sent.push({ conn, m }) }, saved)!;
+    expect(next.state.money).toBe(before);
+    expect(next.state.phase).toBe("round");
+    expect(next.state.players.every((p) => p.asleep)).toBe(true);
+    for (let i = 0; i < 90; i++) next.tick();
+    expect(Math.abs(next.state.timeLeft - left)).toBeLessThan(0.1); // the clock waits for the crew
+    expect(next.join("n0", "Bot0", tokens[0])).toBe(g.ids[0]);
+    expect(next.join("n1", "Bot1", tokens[1])).toBe(g.ids[1]);
+    expect(next.state.players.filter((p) => p.host)).toHaveLength(1);
+    next.message("n1", { t: "bet", table: "slots", step: "10" });
+    for (let i = 0; i < 300; i++) { if (i % 60 === 0) for (const c of ["n0", "n1"]) next.message(c, { t: "hb", at: 0 }); next.tick(); }
+    expect(next.state.stats.wagered).toBeGreaterThan(0);
+    expect(next.state.timeLeft).toBeLessThan(left - 5);
+    expect(GameRoomCore.restore({ code: "ABCDE", send: () => {} }, { v: 99 } as never)).toBeNull();
   });
 });

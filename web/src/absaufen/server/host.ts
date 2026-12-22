@@ -1,5 +1,5 @@
 // Glue between one WebSocket-like connection set and the game core. Used by both server adapters.
-import { GameRoomCore } from "./room";
+import { GameRoomCore, type RoomSave } from "./room";
 import { TICK_HZ } from "../shared/balance";
 import { CODE_RX } from "../shared/balance";
 
@@ -12,7 +12,9 @@ export class RoomHost {
   private timer: ReturnType<typeof setInterval> | null = null;
   private last = 0;
   private serial = 0;
-  constructor(readonly code: string, private onEmpty?: () => void) {}
+  private savedAt = 0;
+  /** `store` keeps a copy of the run outside of the process (null = run is over). `saved` is the copy of a previous process. */
+  constructor(readonly code: string, private onEmpty?: () => void, private store?: (s: RoomSave | null) => void, private saved: RoomSave | null = null) {}
 
   get room() { return this.core; }
 
@@ -22,9 +24,13 @@ export class RoomHost {
       return null;
     };
     if (!CODE_RX.test(this.code)) return refuse("bad");
+    if (!this.core && this.saved && query.token && query.create !== "1" && this.saved.players.some((p) => p.token === query.token)) {
+      this.core = GameRoomCore.restore(this.options(), this.saved);
+      this.saved = null;
+    }
     if (query.create === "1") { if (this.core && !this.core.isEmpty) return refuse("exists"); this.core = null; }
     else if (!this.core || this.core.isEmpty) return refuse("notfound");
-    this.core ??= new GameRoomCore({ code: this.code, send: (conn, msg) => { try { this.sockets.get(conn)?.send(JSON.stringify(msg)); } catch { /* closing */ } } });
+    this.core ??= new GameRoomCore(this.options());
     const core = this.core;
     const conn = `c${++this.serial}`;
     // A reload reconnects before the old socket is closed: drop the stale one first.
@@ -42,6 +48,15 @@ export class RoomHost {
     };
   }
 
+  private options() {
+    return { code: this.code, send: (conn: string, msg: unknown) => { try { this.sockets.get(conn)?.send(JSON.stringify(msg)); } catch { /* closing */ } } };
+  }
+  private keep(now: number) {
+    if (!this.store || !this.core || now - this.savedAt < 5000) return;
+    this.savedAt = now;
+    if (this.core.connectedCount > 0) this.store(this.core.save());
+  }
+
   private start() {
     if (this.timer) return;
     this.last = Date.now();
@@ -51,7 +66,7 @@ export class RoomHost {
       let steps = Math.min(8, Math.floor(((now - this.last) * TICK_HZ) / 1000));
       if (steps >= 8) this.last = now; else this.last += (steps * 1000) / TICK_HZ;
       while (steps-- > 0) this.core?.tick();
-      if (this.core?.isEmpty) this.stop();
+      if (this.core?.isEmpty) this.stop(); else this.keep(now);
     }, 1000 / TICK_HZ);
   }
 
@@ -59,6 +74,7 @@ export class RoomHost {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.core = null;
+    this.store?.(null);
     this.onEmpty?.();
   }
 }

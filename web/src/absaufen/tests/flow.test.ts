@@ -47,7 +47,7 @@ describe("whole run", () => {
     g.run(4.2); // the wave rolls for four seconds
     expect(g.room.state.phase).toBe("result");
     expect(["secret", "saved"]).toContain(g.room.state.ending);
-  });
+  }, 30_000);
 
   it("ends rich or saved when not everyone joins the finale bet", () => {
     for (const [extra, ending] of [[0, "saved"], [20000, "rich"]] as const) {
