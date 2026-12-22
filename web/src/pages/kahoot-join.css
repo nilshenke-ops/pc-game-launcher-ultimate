@@ -19,8 +19,24 @@
 .khb-state { color: var(--muted); font-size: .85rem; text-align: right; }
 @media (max-width: 520px) {
   .khb-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .khb-meta { justify-content: flex-start; }
   .khb-state { text-align: left; }
 }
 .khb-row.joined .khb-state { color: #34d399; }
 .khb-row.error .khb-state { color: #f87171; }
 .khb-row.kicked .khb-state, .khb-row.ended .khb-state { color: #fbbf24; }
+.khb-answer-box { display: grid; gap: 8px; }
+.khb-answer-box > .segmented { justify-self: start; }
+.khb-answer-box .field { gap: 6px; }
+.khb-answer-hint { margin: 0; }
+.khb-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.khb-color { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .6); color: var(--text); font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
+.khb-color:hover { border-color: rgba(255, 255, 255, .28); }
+.khb-color.on { border-color: rgba(var(--primary-rgb), .75); box-shadow: inset 0 0 0 1px rgba(var(--primary-rgb), .55), 0 0 0 2px rgba(var(--primary-rgb), .18); }
+.khb-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.khb-swatch.c0 { background: #e21b3c; }
+.khb-swatch.c1 { background: #1368ce; }
+.khb-swatch.c2 { background: #e0a000; }
+.khb-swatch.c3 { background: #26890c; }
+.khb-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.khb-answer-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--muted); white-space: nowrap; }

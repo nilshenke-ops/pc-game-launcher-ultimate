@@ -6,7 +6,8 @@ import { handleKahoot, handleKahootSocket } from "../../../cloud-account-worker/
 import worker from "../../../cloud-account-worker/src/index.js";
 import {
   BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, combineSessionToken, duplicateBotName, evalArithmetic,
-  fetchKahootSession, numberedBotNames, parseBotCount, solveChallenge, type BotDeps, type BotSocket, type BotStatus,
+  fetchKahootSession, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, solveChallenge,
+  type AnswerSettings, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
 const MESSAGE = "KWWegtcjd7X3zvwL98druR5Vj58Om8OBSpDYO2px2MEMF6KW7JqhxeuSXyqqxWeYGiiRsSRTWgn67DcJBTGV08XJEBQjGWYeWJyR";
@@ -332,6 +333,143 @@ describe("KahootBot: Beitritt über CometD", () => {
     expect(botSocketUrl("https://cloud.example/prefix/", "123456", "tok")).toBe("wss://cloud.example/prefix/api/kahoot/ws?pin=123456&token=tok");
     expect(botSocketUrl(null, "123456", "tok")).toBeNull();
     expect(botSocketUrl("ftp://cloud.example", "123456", "tok")).toBeNull();
+  });
+});
+
+describe("Kahoot-Fragen und Farbwahl", () => {
+  it("liest Quizfragen in beiden Feld-Schreibweisen und lehnt andere Fragetypen ab", () => {
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2] })).toEqual({ index: 0, layout: "CLASSIC", choices: 4 });
+    expect(parseKahootQuestion({ gameBlockIndex: 1, type: "quiz", quizQuestionAnswers: [4, 3] })).toEqual({ index: 1, layout: "", choices: 3 });
+    expect(parseKahootQuestion({ gameBlockIndex: 2, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 })).toEqual({ index: 2, layout: "TRUE_FALSE", choices: 2 });
+    expect(parseKahootQuestion({ gameBlockIndex: 3, type: "quiz", numberOfChoices: 2 }, [4, 4, 4, 4])).toEqual({ index: 3, layout: "", choices: 2 });
+    expect(parseKahootQuestion({ gameBlockIndex: 4, type: "quiz" }, [4, 4, 4, 4, 3])).toEqual({ index: 4, layout: "", choices: 3 });
+    expect(parseKahootQuestion({ gameBlockIndex: 5, type: "quiz", numberOfChoices: 9 })).toEqual({ index: 5, layout: "", choices: 4 });
+    expect(parseKahootQuestion({ gameBlockIndex: 6, type: "quiz" })).toEqual({ index: 6, layout: "", choices: 4 });
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "open_ended" })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "multiple_select_quiz", numberOfChoices: 6 })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "jumble", numberOfChoices: 4 })).toBeNull();
+    expect(parseKahootQuestion(null)).toBeNull();
+    expect(parseKahootQuestion({})).toBeNull();
+  });
+
+  it("wählt automatisch zufällig und manuell die gewünschte Farbe, wenn es sie gibt", () => {
+    const half = () => 0.5;
+    expect(pickBotChoice({ mode: "auto", color: 0 }, 4, half)).toBe(2);
+    expect(pickBotChoice({ mode: "auto", color: 3 }, 4, half)).toBe(2);
+    expect(pickBotChoice({ mode: "manual", color: 0 }, 4, half)).toBe(0);
+    expect(pickBotChoice({ mode: "manual", color: 3 }, 4, half)).toBe(3);
+    expect(pickBotChoice({ mode: "manual", color: 3 }, 2, half)).toBe(1);
+    expect(pickBotChoice({ mode: "manual", color: 2 }, 2, half)).toBe(1);
+    expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 0)).toBe(0);
+    expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 0.999)).toBe(3);
+    expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 1.5)).toBe(3);
+  });
+});
+
+describe("KahootBot: Antworten", () => {
+  async function joinedBot(over: Partial<BotDeps> = {}) {
+    const h = harness(over);
+    const states: BotStatus[] = [];
+    const bot = new KahootBot("Bot 1", h.deps, (s) => states.push({ ...s }));
+    void bot.start("123456");
+    await flush();
+    await connect(h.sockets[0]);
+    h.advance(800);
+    h.sockets[0].receive({ channel: "/service/controller", data: { type: "loginResponse", cid: "player-1" } });
+    const ws = h.sockets[0];
+    const answers = () => ws.sent.filter((m) => m.channel === "/service/controller" && (m.data as { id?: number } | undefined)?.id === 45);
+    const answerContent = (i: number) => JSON.parse(String((answers()[i].data as { content: string }).content));
+    const player = (id: number, content: unknown) => ws.receive({ channel: "/service/player", data: { id, content: JSON.stringify(content) } });
+    return { ...h, bot, states, ws, answers, answerContent, player };
+  }
+
+  it("beantwortet Quizfragen automatisch schnell mit einer zufälligen Farbe", async () => {
+    const h = await joinedBot({ random: () => 0.5 });
+    h.player(9, { quizQuestionAnswers: [4, 2] });
+    h.player(1, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2] });
+    h.advance(5000);
+    expect(h.answers()).toHaveLength(0); // only QuestionStart begins the question
+
+    h.player(2, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2], timeAvailable: 20000 });
+    h.advance(374); // 250 ms base + 125 ms jitter from random() = 0.5
+    expect(h.answers()).toHaveLength(0);
+    h.advance(1);
+    const sent = h.answers();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      channel: "/service/controller", clientId: "cid-1", ext: {},
+      data: { gameid: "123456", host: "kahoot.it", id: 45, type: "message" },
+    });
+    expect(h.answerContent(0)).toEqual({ choice: 2, questionIndex: 0, meta: { lag: 30 }, type: "quiz" });
+    expect(h.bot.status).toEqual({ state: "joined", choice: 2 });
+
+    // The same question index again is not answered twice.
+    h.player(2, { questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC" });
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(1);
+
+    // True/false: only two choices, so the random colour stays in range.
+    h.player(2, { gameBlockIndex: 1, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 });
+    h.advance(375);
+    expect(h.answers()).toHaveLength(2);
+    expect(h.answerContent(1)).toMatchObject({ choice: 1, questionIndex: 1, type: "quiz" });
+
+    // Other question types are not answered.
+    h.player(2, { questionIndex: 2, gameBlockType: "open_ended" });
+    h.player(2, { questionIndex: 2, gameBlockType: "multiple_select_quiz", numberOfChoices: 6 });
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(2);
+
+    // A pending answer is dropped when the game ends before it is sent.
+    h.player(2, { questionIndex: 3, gameBlockType: "quiz", numberOfChoices: 4 });
+    h.player(10, { kickCode: false });
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(2);
+    expect(h.bot.status.state).toBe("ended");
+  });
+
+  it("folgt der manuellen Farbwahl, auch bei Änderung während des Spiels", async () => {
+    let settings: AnswerSettings = { mode: "manual", color: 0 };
+    const h = await joinedBot({ random: () => 0.5, answer: () => settings });
+    const q = (index: number) => ({ questionIndex: index, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", numberOfChoices: 4 });
+
+    h.player(2, q(0));
+    h.advance(375);
+    expect(h.answerContent(0)).toMatchObject({ choice: 0, questionIndex: 0 });
+
+    settings = { mode: "manual", color: 3 };
+    h.player(2, q(1));
+    h.advance(375);
+    expect(h.answerContent(1)).toMatchObject({ choice: 3, questionIndex: 1 });
+    expect(h.bot.status.choice).toBe(3);
+
+    // A colour change while the answer is waiting is used for that same question.
+    h.player(2, q(2));
+    settings = { mode: "manual", color: 2 };
+    h.advance(375);
+    expect(h.answerContent(2)).toMatchObject({ choice: 2, questionIndex: 2 });
+
+    // True/false only has red and blue: yellow/green fall back to a random available colour.
+    settings = { mode: "manual", color: 3 };
+    h.player(2, { gameBlockIndex: 3, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 });
+    h.advance(375);
+    expect(h.answerContent(3)).toMatchObject({ choice: 1, questionIndex: 3 });
+
+    // Auto mode ignores the stored colour.
+    settings = { mode: "auto", color: 0 };
+    h.player(2, q(4));
+    h.advance(375);
+    expect(h.answerContent(4)).toMatchObject({ choice: 2, questionIndex: 4 });
+  });
+
+  it("sendet keine Antwort mehr, wenn der Bot vorher getrennt wird", async () => {
+    const h = await joinedBot({ random: () => 0.5 });
+    h.player(2, { questionIndex: 0, gameBlockType: "quiz", numberOfChoices: 4 });
+    h.bot.stop();
+    h.advance(1000);
+    expect(h.answers()).toHaveLength(0);
+    expect(h.bot.status.state).toBe("left");
+    expect(h.timers).toHaveLength(0);
   });
 });
 
