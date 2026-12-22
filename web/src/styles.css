@@ -2027,7 +2027,7 @@ html.island-mode .app-bg { display: none; }
 .side-status.warn .side-status-ic { background: rgba(250, 204, 21, 0.18); color: #facc15; }
 .side-status-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .side-status-txt b { font-size: 0.82rem; } .side-status-txt small { color: var(--muted); font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   :root[data-surface="glass"] .shell { grid-template-columns: 1fr; }
   :root[data-surface="glass"] .topbar { padding-top: env(safe-area-inset-top); height: calc(var(--topbar-h) + env(safe-area-inset-top)); }
 }
@@ -2429,6 +2429,11 @@ html[data-nav-plain] .nav-link svg { color: currentColor; }
 
 /* 2.98b: round menu button; the notch has its own gap between the left group (menu, dot) and the right group (search, account, bell) */
 @media (max-width: 899px) {
+}
+
+/* small tablets and big phones in landscape: no side menu there, so the round menu button is needed as well */
+@media (min-width: 900px) and (max-width: 1023px) {
+  :root[data-surface] .topbar .topbar-menu { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--text); cursor: pointer; background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08)); border: 1px solid rgba(255,255,255,0.3); }
 }
 
 /* ================================================================== phone top bar (final): clean row of round buttons, the island in its own gap
