@@ -1,32 +1,31 @@
 {
-  "version": "3.206.0",
+  "version": "3.207.0",
   "date": "2026-12-22",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion.exe",
-  "size": 109647802,
-  "sha256": "f576479c229faf25212d2e790b98f684da1dc0c0753cc88c0635ebae9940106e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion.exe",
+  "size": 109649220,
+  "sha256": "168e32f98967d9a9b6732a3dbf472ea0ba44da448f1acd696dfd42a2e493baae",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.206.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion-3.206.0-win-x64.zip",
-    "size": 103908744,
-    "sha256": "8f29e0448515aa438ab9558e322572a98e260e11a340dae1333faef8854453d3"
+    "fileName": "PCGameLauncherCompanion-3.207.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion-3.207.0-win-x64.zip",
+    "size": 103910193,
+    "sha256": "5726096d9eb4c373ed55ee6f47c31d00cf68d8678fbf4762724951c407ef3772"
   },
-  "notes": "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken. · **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln. · **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
+  "notes": "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer. · **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts. · **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
   "changes": {
     "neu": [
-      "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.",
-      "**Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln."
+      "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.",
+      "**Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.",
+      "**Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
+      "**Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.",
+      "**Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers."
     ],
     "verbessert": [
-      "**Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
-      "**Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.",
-      "**Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.",
-      "**Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild."
+      "Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.",
+      "Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe."
     ],
-    "behoben": [
-      "Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig."
-    ]
+    "behoben": []
   },
-  "signature": "w8DUxJvW6ArJP9IvcFdeB74eClscJXUzX5QVp9XMv2sOm6y4ynRxjWn89pp7inthqPzjbfgsVbdFaWTNgYC4kA=="
+  "signature": "hkcJthfbAUsZiAFdB7fzfI9cSGKZB0sEcyNjo02c0/rBZ6FhS4mkPMhpU3DPmF13VIEkOkX81dp4p0jn39llxA=="
 }

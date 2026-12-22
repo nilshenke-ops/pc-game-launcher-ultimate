@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.207.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion.exe",
+    "size": 109649220,
+    "sha256": "168e32f98967d9a9b6732a3dbf472ea0ba44da448f1acd696dfd42a2e493baae",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.207.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion-3.207.0-win-x64.zip",
+      "size": 103910193,
+      "sha256": "5726096d9eb4c373ed55ee6f47c31d00cf68d8678fbf4762724951c407ef3772"
+    },
+    "notes": "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer. · **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts. · **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
+    "changes": {
+      "neu": [
+        "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.",
+        "**Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.",
+        "**Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
+        "**Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.",
+        "**Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers."
+      ],
+      "verbessert": [
+        "Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.",
+        "Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe."
+      ],
+      "behoben": []
+    },
+    "signature": "hkcJthfbAUsZiAFdB7fzfI9cSGKZB0sEcyNjo02c0/rBZ6FhS4mkPMhpU3DPmF13VIEkOkX81dp4p0jn39llxA=="
+  },
+  {
     "version": "3.206.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1226,29 +1257,5 @@
       "behoben": []
     },
     "signature": "no9g3oqdcIU1FY1/KBbpG7UP/PcuBcISrbucvG3n85jWjCr8XN/J8aTbDLggOgSvPBaTf03wPiQTKjsZwkyXeg=="
-  },
-  {
-    "version": "3.163.1",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion.exe",
-    "size": 109560978,
-    "sha256": "07067e5ee68aa4d961a9530003af271a8c0d9e2d85ac981672a15b7ae56527ef",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.163.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.163.1/PCGameLauncherCompanion-3.163.1-win-x64.zip",
-      "size": 103822954,
-      "sha256": "a0130718f52b43009a4725cbf95ae07c8d11b216a6043e928389dad4c627f745"
-    },
-    "notes": "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel: Neues 3D-Logo „BLOCK RÄTSEL“ aus Blender im Startmenü, frei auf dem Blau statt in einem Foto-Kasten."
-      ],
-      "behoben": []
-    },
-    "signature": "2F49zxRUoGYldlRv6VbIHwLK+k89/cPgqeLHUHcpQ4Bj/OeIX/d0NMfeLEWWo9Zr8tB9wei5/kXKpgDxTUbAxA=="
   }
 ]
