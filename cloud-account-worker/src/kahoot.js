@@ -283,6 +283,7 @@ export async function handleKahootDebug(request, env, url, fetcher = fetch) {
     });
     ws.addEventListener("close", (ev) => add("close", { code: ev?.code, reason: ev?.reason }));
     ws.addEventListener("error", (ev) => add("error", { msg: String(ev?.message ?? ev) }));
+    send([{ channel: "/meta/handshake", version: "1.0", minimumVersion: "1.0", supportedConnectionTypes: ["websocket", "long-polling", "callback-polling"], advice: { timeout: 60000, interval: 0 }, ext: { ack: true, timesync: { l: 0, o: 0, tc: Date.now() } } }]);
     await new Promise((r) => setTimeout(r, waitMs));
     try { ws.close(); } catch { /* gone */ }
     return json({ ok: true, events }, 200);
