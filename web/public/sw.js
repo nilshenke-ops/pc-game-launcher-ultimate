@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell on the device so the page opens even while the PC is off
 // (design and layout stay usable; the app connects by itself once the PC is reachable).
 // Live data always goes over the WebSocket and is never cached. Works only over https (e.g. a tunnel) or localhost.
-const CACHE = "pgl-shell-v5";
+const CACHE = "pgl-shell-v6";
 const NAV_TIMEOUT_MS = 9000;
 
 self.addEventListener("install", (e) => {
