@@ -1,9 +1,9 @@
 // One Kahoot bot: reserve session → WebSocket → Bayeux handshake → login → stays in the game and answers quiz questions.
+// The WebSocket goes directly to kahoot.it; the worker only reserves the session and releases an old controller.
 // If the connection drops during the game, the bot automatically reconnects (relogin with the same cid) with backoff.
-import { cloudApi } from "./cloud-account";
 import { combineSessionToken } from "./kahoot-challenge";
 import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, type AnswerSettings, type BotColor, type KahootQuestion } from "./kahoot-question";
-import { BotError, botSocketUrl, disconnectKahootSession, fetchKahootSession, type KahootSession, type SessionErrorCode } from "./kahoot-session";
+import { BotError, disconnectKahootSession, fetchKahootSession, kahootSocketUrl, type KahootSession, type SessionErrorCode } from "./kahoot-session";
 
 export type BotErrorCode = SessionErrorCode | "timeout" | "websocket" | "duplicate-name" | "join-rejected" | "locked" | "two-step" | "unknown";
 
@@ -22,7 +22,7 @@ export interface BotSocket {
 
 export interface BotDeps {
   fetchSession: (pin: string) => Promise<KahootSession>;
-  /** Browser: WebSocket address of the worker relay (see botSocketUrl). */
+  /** WebSocket address of Kahoot's CometD endpoint (see kahootSocketUrl). */
   socketUrl: (pin: string, token: string) => string;
   createSocket: (url: string) => BotSocket;
   now: () => number;
@@ -47,11 +47,7 @@ export interface BotDeps {
 export function browserBotDeps(): BotDeps {
   return {
     fetchSession: (pin) => fetchKahootSession(pin),
-    socketUrl: (pin, token) => {
-      const url = botSocketUrl(cloudApi(), pin, token);
-      if (!url) throw new Error("cloud service not configured");
-      return url;
-    },
+    socketUrl: (pin, token) => kahootSocketUrl(pin, token),
     createSocket: (url) => new WebSocket(url) as unknown as BotSocket,
     now: () => Date.now(),
     setTimeout: (fn, ms) => window.setTimeout(fn, ms),

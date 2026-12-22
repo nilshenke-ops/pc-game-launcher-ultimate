@@ -5,8 +5,8 @@ import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "../../
 // @ts-expect-error plain JS entry of the worker
 import worker from "../../../cloud-account-worker/src/index.js";
 import {
-  BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, combineSessionToken, duplicateBotName, evalArithmetic,
-  fetchKahootSession, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, solveChallenge,
+  BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, browserBotDeps, combineSessionToken, duplicateBotName, evalArithmetic,
+  fetchKahootSession, kahootSocketUrl, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, solveChallenge,
   type AnswerSettings, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
@@ -339,6 +339,11 @@ describe("KahootBot: Beitritt über CometD", () => {
     await expect(fetchKahootSession("123456", offline, "https://cloud.example")).rejects.toMatchObject({ code: "service" });
     const limited = (async () => new Response(JSON.stringify({ ok: false, error: "rate-limited" }), { status: 429 })) as unknown as typeof fetch;
     await expect(fetchKahootSession("123456", limited, "https://cloud.example")).rejects.toMatchObject({ code: "rate-limited" });
+  });
+
+  it("verbindet die Bots direkt mit kahoot.it (nicht über das Worker-Relay)", () => {
+    expect(kahootSocketUrl("123456", "a b")).toBe("wss://kahoot.it/cometd/123456/a%20b");
+    expect(browserBotDeps().socketUrl("123456", "tok")).toBe("wss://kahoot.it/cometd/123456/tok");
   });
 
   it("baut die Relay-Adresse für den Worker (wss aus https, Pfadpräfix bleibt)", () => {

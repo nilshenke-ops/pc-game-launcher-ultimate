@@ -1,5 +1,8 @@
-// Session reservation and relay address for the Kahoot bots: the browser asks our worker for the Kahoot session
-// token/challenge (it cannot read Kahoot's session header cross-origin) and opens the bot socket through the worker.
+// Session reservation and addresses for the Kahoot bots: the browser asks our worker for the Kahoot session
+// token/challenge (it cannot read Kahoot's session header cross-origin and needs CORS for the disconnect call).
+// The bot WebSocket itself goes directly to kahoot.it: browsers may open WebSockets cross-origin and Kahoot accepts
+// the app's origin. The worker relay is not used for the bots because outbound Worker WebSockets lost Kahoot's
+// login frames in production.
 import { cloudApi } from "./cloud-account";
 
 export const validPin = (pin: string) => /^\d{4,10}$/.test(pin);
@@ -56,7 +59,12 @@ export async function disconnectKahootSession(
   if (!res.ok) throw new BotError(res.status === 429 ? "rate-limited" : "service");
 }
 
-/** WebSocket address of the worker relay for one bot: <base>/api/kahoot/ws?pin=…&token=… (ws:// for an http base). */
+/** Direct WebSocket address of Kahoot's CometD endpoint for one bot. */
+export function kahootSocketUrl(pin: string, token: string): string {
+  return `wss://kahoot.it/cometd/${encodeURIComponent(pin)}/${encodeURIComponent(token)}`;
+}
+
+/** WebSocket address of the worker relay: <base>/api/kahoot/ws?pin=…&token=… (ws:// for an http base). */
 export function botSocketUrl(base: string | null, pin: string, token: string): string | null {
   if (!base) return null;
   let u: URL;
