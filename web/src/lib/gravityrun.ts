@@ -12,8 +12,8 @@ export interface GrObs { x: number; w: number; h: number; side: 0 | 1; kind: GrK
 export type GrSkill = "rookie" | "normal" | "pro" | "master";
 export const GR_SKILLS: { id: GrSkill; label: string }[] = [{ id: "rookie", label: "Anfänger" }, { id: "normal", label: "Normal" }, { id: "pro", label: "Profi" }, { id: "master", label: "Meister" }];
 /** skill: only for CPU runners – without it the runner is flawless (tests, demos). */
-export interface GrP { skill?: GrSkill; x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge" }
-export interface Gr { bonus: number; diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng }
+export interface GrP { skill?: GrSkill; x: number; y: number; vy: number; g: 1 | -1; grounded: boolean; stuck: boolean; buf: number; cool: number; alive: boolean; score: number; land: number; why: "" | "spike" | "hole" | "edge"; /** runs on another device (online): `nx`/`ny` = last confirmed place */ net?: boolean; nx?: number; ny?: number }
+export interface Gr { bonus: number; diff: GrDiff; time: number; cam: number; obs: GrObs[]; nextX: number; players: GrP[]; rng: Rng; /** online: way of a runner nothing ever stops – the course grows along it, so it is the same on every device */ pace?: number }
 export const grSpeed = (d: GrDiff, time: number) => D[d].speed * (1 + Math.min(3.4, time * 0.026));
 export const grHeat = (s: Gr) => Math.min(1, s.time / 40);
 const FLOOR_Y = GR.floor - GR.r, CEIL_Y = GR.ceil + GR.r;
@@ -30,6 +30,14 @@ export function grFlip(s: Gr, i: number) {
   if (p.grounded) { doFlip(p); return true; }
   return false; // in the air: no new direction until a surface was touched
 }
+/** What the others need to draw the own runner. */
+export const grSay = (p: GrP) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, v: Math.round(p.vy), g: p.g, s: p.stuck ? 1 : 0, l: p.grounded ? 1 : 0 });
+export function grHear(s: Gr, i: number, v: ReturnType<typeof grSay>, at: number) {
+  const p = s.players[i]; if (!p?.net || !p.alive) return;
+  const late = Math.max(0, Math.min(0.3, s.time - at)), x = v.x + (v.s ? 0 : grSpeed(s.diff, s.time) * late);
+  p.nx = v.x; p.g = v.g; p.stuck = !!v.s; p.grounded = !!v.l; p.ny = Math.max(CEIL_Y - 20, Math.min(FLOOR_Y + 20, v.y + (v.l ? 0 : v.v * Math.min(late, 0.06))));
+  p.x = Math.abs(p.x - x) > 25 ? x : p.x + (x - p.x) * 0.3;
+}
 export const grY = (p: GrP) => p.y;
 /** 0 = on the floor, 1 = on the ceiling – drives the sprite rotation. */
 export const grFrac = (p: GrP) => Math.min(1, Math.max(0, (FLOOR_Y - p.y) / (FLOOR_Y - CEIL_Y)));
@@ -39,17 +47,19 @@ export function grRect(b: GrObs): { y0: number; y1: number } {
   return b.side === 0 ? { y0: GR.floor - hh, y1: GR.floor } : { y0: GR.ceil, y1: GR.ceil + hh };
 }
 const overHole = (s: Gr, side: 0 | 1, x: number) => s.obs.some((o) => o.kind === "hole" && o.side === side && x > o.x + 1 && x < o.x + o.w - 1);
-export const grLeader = (s: Gr) => s.players.reduce((m, p) => (p.alive ? Math.max(m, p.x) : m), -Infinity);
+export const grLeader = (s: Gr) => s.players.reduce((m, p) => (p.alive ? Math.max(m, p.net ? p.nx ?? p.x : p.x) : m), -Infinity);
 export function grStep(s: Gr, dt: number): { died: number[]; landed: number[] } {
   const died: number[] = [], landed: number[] = [], v = grSpeed(s.diff, s.time), r = GR.r, opp = D[s.diff].opp;
   s.time += dt;
   const lead = grLeader(s);
   s.cam = Math.max(s.cam + v * 0.6 * dt, (Number.isFinite(lead) ? lead : s.cam + GR.rx) - GR.rx);
-  while (s.nextX < s.cam + GR.w + 60) s.nextX = spawn(s, v, opp);
+  if (s.pace !== undefined) s.pace += v * dt;
+  while (s.nextX < (s.pace ?? s.cam) + GR.w + 60) s.nextX = spawn(s, v, opp);
   s.obs = s.obs.filter((o) => o.x + o.w > s.cam - 30);
   const blocks = s.obs.filter((o) => o.kind === "block");
   s.players.forEach((p, i) => {
     if (!p.alive) return;
+    if (p.net) { if (!p.stuck) p.x += v * dt; p.y += ((p.ny ?? p.y) - p.y) * Math.min(1, dt * 26); return; }
     p.land = Math.max(0, p.land - dt); p.cool = Math.max(0, p.cool - dt); p.buf = Math.max(0, p.buf - dt);
     // run: solid blocks stop you at their left face
     let nx = p.x + v * dt; p.stuck = false;

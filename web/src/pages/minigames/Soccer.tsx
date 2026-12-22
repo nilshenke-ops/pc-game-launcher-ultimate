@@ -6,7 +6,9 @@ import { Button } from "../../components/ui";
 import { SO, SO_DIFFS, soCpu, soNew, soStep, type So, type SoDiff, type SoIn } from "../../lib/soccer";
 import { DiffIntro } from "./DiffIntro";
 import { HoldBtn, Stage, useWide } from "./Stage";
-import { OnlinePanel, Result, Seg, buzz, useStored } from "./shared";
+import { addKeys, soCatchUp, type KeyLog } from "../../lib/soccer-net";
+import { Glide, NetClock, type Stamp } from "../../lib/net-sync";
+import { NetWait, OnlinePanel, Result, Seg, buzz, useStored } from "./shared";
 import { useRoom } from "../../lib/play-online";
 import { sfx } from "./fx";
 import { prep } from "./canvas";
@@ -17,9 +19,9 @@ import goalUrl from "./ninja/goal.png";
 const IDX = SO_DIFFS.map((d) => d.id), COLORS = ["#3b82f6", "#ef4444"], GOALS = 5;
 type Phase = "intro" | "play" | "over";
 type Mode = "cpu" | "2p" | "online";
-// online (3.204): blue (room seat 0) runs the match and streams snapshots; red sends its buttons and fills the gaps
-// between snapshots by simulating with both players' last inputs, so the picture stays smooth.
-type Msg = { a: "start"; d: SoDiff } | { a: "in"; k: SoIn } | { a: "st"; s: So; k: SoIn };
+// online (3.213, soccer-net.ts): blue (room seat 0) runs the match and sends it 30 times a second; red sends its buttons just as
+// often and sees the match without waiting for the line. Every packet stands for itself, so a lost one does no harm.
+type Msg = { a: "in"; c: Stamp; k: SoIn; m: number } | { a: "st"; c: Stamp; s: So; k: SoIn; m: number } | { a: "again" };
 const NONE: SoIn = { left: false, right: false, jump: false };
 const imgs: Record<string, HTMLImageElement> = {};
 const img = (k: string, url: string) => { if (typeof Image === "undefined") return null; let i = imgs[k]; if (!i) { i = new Image(); i.src = url; imgs[k] = i; } return i.complete && i.naturalWidth > 0 ? i : null; };
@@ -33,52 +35,65 @@ export default function Soccer() {
   view.current.w = zoom ? 100 : SO.w;
   const st = useRef<So>(soNew("normal")), ph = useRef<Phase>("intro"), keys = useRef<[SoIn, SoIn]>([{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]), modeRef = useRef(mode);
   modeRef.current = mode;
-  const remote = useRef<SoIn>({ ...NONE }), hostRef = useRef(true), sendRef = useRef<(m: Msg) => void>(() => {});
+  const remote = useRef<SoIn>({ ...NONE }), hostRef = useRef(true), fastRef = useRef<(m: Msg) => void>(() => {}), clock = useRef(new NetClock()), log = useRef<KeyLog[]>([]), matchNo = useRef(0), sent = useRef(0), readyRef = useRef(false), waitRef = useRef(false);
+  const glides = useRef([new Glide(), new Glide(), new Glide()]), [wait, setWait] = useState(false);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
   const press = (i: 0 | 1, k: keyof SoIn, v: boolean) => {
     if (keys.current[i][k] === v) return; keys.current[i][k] = v;
-    if (modeRef.current === "online" && !hostRef.current && i === 0) sendRef.current({ a: "in", k: { ...keys.current[0] } });
+    if (modeRef.current === "online" && !hostRef.current && i === 0) { log.current = addKeys(log.current, performance.now(), keys.current[0]); sent.current = 0; }
   };
-  const startRef = useRef<(d?: SoDiff) => void>(() => {});
-  const { room, join, leave, send } = useRoom<Msg>("kopfball", (d) => {
-    if (d.a === "start") { if (room.seat !== 0) startRef.current(d.d); }
-    else if (d.a === "in") { if (room.seat === 0) remote.current = d.k; }
-    else if (d.a === "st" && room.seat !== 0 && ph.current !== "intro") {
-      const prev = st.current.score; st.current = d.s; remote.current = d.k;
-      if (d.s.score[0] !== prev[0] || d.s.score[1] !== prev[1]) {
-        sfx("goal"); buzz(60); setScore([d.s.score[0], d.s.score[1]]);
-        if (d.s.score[0] >= GOALS || d.s.score[1] >= GOALS) { setP("over"); sfx(d.s.score[1] > d.s.score[0] ? "win" : "lose"); }
-      }
+  const { room, join, leave, send, fast } = useRoom<Msg>("kopfball", (d) => {
+    const now = performance.now();
+    if (d.a === "again") { if (hostRef.current && ph.current !== "play") begin(); return; }
+    if (d.a === "in") { if (hostRef.current) { clock.current.hear(d.c, now); if (d.m === matchNo.current) remote.current = d.k; } return; }
+    if (d.a !== "st" || hostRef.current) return;
+    clock.current.hear(d.c, now);
+    if (d.m !== matchNo.current) { matchNo.current = d.m; start(d.s.diff); for (const g of glides.current) g.clear(); }
+    const old = st.current, spots = (x: So) => [x.ball, x.p[0], x.p[1]], was = spots(old).map((q, i) => ({ x: q.x + glides.current[i].x, y: q.y + glides.current[i].y }));
+    remote.current = d.k; st.current = d.s.pause > 0 ? d.s : soCatchUp(d.s, d.k, log.current, now, clock.current.rtt);
+    spots(st.current).forEach((q, i) => glides.current[i].fix(was[i], q, 26));
+    if (d.s.score[0] !== old.score[0] || d.s.score[1] !== old.score[1]) {
+      setScore([d.s.score[0], d.s.score[1]]);
+      if (d.s.score[0] + d.s.score[1] > 0) { sfx("goal"); buzz(60); }
     }
-  });
-  sendRef.current = send;
+    if (ph.current === "play" && (d.s.score[0] >= GOALS || d.s.score[1] >= GOALS)) { setP("over"); sfx(d.s.score[1] > d.s.score[0] ? "win" : "lose"); }
+  }, () => { sent.current = 0; });
+  fastRef.current = fast;
   const online = mode === "online", ready = online && room.status === "open" && room.peers.length >= 2, host = !online || room.seat === 0, mySide: 0 | 1 = host ? 0 : 1;
-  hostRef.current = host;
-  const begin = () => { if (online) { if (!ready || !host) return; send({ a: "start", d: diff }); } start(); };
-  function start(d: SoDiff = diff) { remote.current = { ...NONE }; st.current = soNew(d); keys.current = [{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]; setScore([0, 0]); setP("play"); }
-  startRef.current = start;
+  hostRef.current = host; readyRef.current = ready;
+  function begin() {
+    if (online) { if (!ready) return; if (!host) { send({ a: "again" }); return; } matchNo.current = Date.now(); clock.current.hear({ t: 0, e: 0, h: 0 }, performance.now()); }
+    start();
+  }
+  function start(d: SoDiff = diff) { remote.current = { ...NONE }; log.current = []; st.current = soNew(d); keys.current = [{ left: false, right: false, jump: false }, { left: false, right: false, jump: false }]; setScore([0, 0]); setP("play"); }
+  useEffect(() => { if (online && room.status === "off" && phase !== "intro") setP("intro"); }, [online, room.status, phase]);
 
   useEffect(() => {
     if (phase === "intro") return;
-    let raf = 0, last = performance.now(), acc = 0, sent = 0; const STEP = 1 / 120;
+    let raf = 0, last = performance.now(), acc = 0; const STEP = 1 / 120;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (ph.current === "play" && !document.hidden) {
+      const onl = modeRef.current === "online";
+      if (onl) {
+        const w = ph.current === "play" && (!readyRef.current || clock.current.quiet(now) > 1500); if (w !== waitRef.current) { waitRef.current = w; setWait(w); }
+        for (const g of glides.current) g.tick(dt, 11);
+        if (readyRef.current && now - sent.current > 30) { sent.current = now; const c = clock.current.stamp(now), k = keys.current[0], m = matchNo.current; fastRef.current(hostRef.current ? { a: "st", c, s: st.current, k, m } : { a: "in", c, k, m }); }
+      }
+      if (ph.current === "play" && !document.hidden && !(onl && waitRef.current)) {
         acc += dt;
         while (acc >= STEP && ph.current === "play") {
           acc -= STEP; const s = st.current;
           const m = modeRef.current;
           if (m === "online" && !hostRef.current) {
             // guest: predict with blue's last buttons and our own until the next snapshot lands; goals only count from snapshots
-            const sc: [number, number] = [s.score[0], s.score[1]]; soStep(s, [remote.current, keys.current[0]], STEP); s.score = sc; continue;
+            const sc: [number, number] = [s.score[0], s.score[1]], r = soStep(s, [remote.current, keys.current[0]], STEP); s.score = sc; if (r.goal !== null) s.pause = 0.05; if (r.touch) sfx("hit"); continue;
           }
           const ins: [SoIn, SoIn] = [keys.current[0], m === "cpu" ? soCpu(s) : m === "online" ? remote.current : keys.current[1]];
           const r = soStep(s, ins, STEP);
           if (r.touch) sfx("hit");
-          if (r.goal !== null) { sfx("goal"); buzz(60); setScore([s.score[0], s.score[1]]); if (s.score[0] >= GOALS || s.score[1] >= GOALS) { if (m === "online") sendRef.current({ a: "st", s, k: keys.current[0] }); setP("over"); sfx(s.score[0] > s.score[1] || m === "2p" ? "win" : "lose"); } }
+          if (r.goal !== null) { sfx("goal"); buzz(60); setScore([s.score[0], s.score[1]]); if (s.score[0] >= GOALS || s.score[1] >= GOALS) { setP("over"); sfx(s.score[0] > s.score[1] || m === "2p" ? "win" : "lose"); } }
         }
-        if (modeRef.current === "online" && hostRef.current && now - sent > 33 && ph.current === "play") { sent = now; sendRef.current({ a: "st", s: st.current, k: keys.current[0] }); }
       } else acc = 0;
       draw();
     };
@@ -86,7 +101,8 @@ export default function Soccer() {
       const c = canvas.current; if (!c) return;
       const v = view.current, cw = c.clientWidth || 300, ch = c.clientHeight || 160;
       const ctx = prep(c, cw, ch, v.w); if (!ctx) return;
-      const s = st.current, b = s.ball, tm = s.time;
+      const s0 = st.current, gl = modeRef.current === "online" && !hostRef.current ? glides.current : null, tm = s0.time;
+      const s = gl ? { ...s0, ball: { ...s0.ball, x: s0.ball.x + gl[0].x, y: Math.min(SO.ground - SO.br, s0.ball.y + gl[0].y) }, p: s0.p.map((q, i) => ({ ...q, x: q.x + gl[i + 1].x, y: Math.min(SO.ground - SO.pr, q.y + gl[i + 1].y) })) } : s0, b = s.ball;
       const tgt = Math.max(v.w / 2, Math.min(SO.w - v.w / 2, b.x)); v.cam += (tgt - v.cam) * 0.12; if (!Number.isFinite(v.cam) || v.w >= SO.w) v.cam = SO.w / 2;
       const cx = v.cam - v.w / 2; ctx.save(); ctx.translate(-cx, 0);
       const sky = ctx.createLinearGradient(0, 0, 0, SO.ground); sky.addColorStop(0, "#38bdf8"); sky.addColorStop(1, "#c9ecff"); ctx.fillStyle = sky; ctx.fillRect(cx - 2, 0, v.w + 4, SO.h);
@@ -130,12 +146,12 @@ export default function Soccer() {
   }, []);
 
   if (phase === "intro") return (
-    <DiffIntro title="Kopfball-Fußball" text="Lauf, spring und köpfe den Ball ins gegnerische Tor. Wer zuerst fünf Tore hat, gewinnt – gegen den Computer oder zu zweit an einem Gerät." labels={SO_DIFFS.map((d) => d.label)}
+    <DiffIntro title="Kopfball-Fußball" text="Lauf, spring und köpfe den Ball ins gegnerische Tor. Wer zuerst fünf Tore hat, gewinnt – gegen den Computer, zu zweit an einem Gerät oder online." labels={SO_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={begin}
       extra={<>
         <Seg<Mode> value={mode} label={t("Modus")} onChange={setMode} options={[{ id: "cpu", label: t("Gegen Computer") }, { id: "2p", label: t("Zu zweit") }, { id: "online", label: t("Online") }]} />
         {online && <OnlinePanel path="/kopfball" room={room} join={join} leave={leave}>
-          <p className="tiny muted" style={{ margin: 0 }}>{!ready ? t("Teile den Raumcode – sobald dein Freund drin ist, kann es losgehen.") : host ? t("Du bist Blau. Tippe auf „Spielen“, um zu starten.") : t("Du bist Rot. Warte, bis Blau das Spiel startet.")}</p>
+          <p className="tiny muted" style={{ margin: 0 }}>{!ready ? t("Teile den Raumcode – sobald dein Freund drin ist, kann es losgehen.") : host ? t("Du bist Blau. Jeder von euch kann mit „Spielen“ starten.") : t("Du bist Rot. Jeder von euch kann mit „Spielen“ starten.")}</p>
         </OnlinePanel>}
       </>} />
   );
@@ -151,7 +167,8 @@ export default function Soccer() {
       {(size) => (
         <div className="stg-box" style={{ width: size.w, height: size.h }}>
           <canvas ref={canvas} className="stg-canvas" style={{ width: size.w, height: size.h }} role="img" aria-label={t("Fußballfeld")} />
-          {phase === "over" && <div className="cv-over"><Result kind={mode === "2p" || score[mySide] > score[1 - mySide] ? "win" : "lose"} title={online ? (score[mySide] > score[1 - mySide] ? t("Du gewinnst!") : t("Dein Freund gewinnt")) : mode === "2p" ? (score[0] > score[1] ? t("Blau gewinnt!") : t("Rot gewinnt!")) : score[0] > score[1] ? t("Du gewinnst!") : t("Der Computer gewinnt")} text={`${score[0]} : ${score[1]}`} action={<Button variant="primary" onClick={begin} disabled={online && (!host || !ready)} icon={<RotateCcw size={16} />}>{online && !host ? t("Blau startet die Revanche") : t("Nochmal")}</Button>} /></div>}
+          {online && phase === "play" && wait && <NetWait room={room} />}
+          {phase === "over" && <div className="cv-over"><Result kind={mode === "2p" || score[mySide] > score[1 - mySide] ? "win" : "lose"} title={online ? (score[mySide] > score[1 - mySide] ? t("Du gewinnst!") : t("Dein Freund gewinnt")) : mode === "2p" ? (score[0] > score[1] ? t("Blau gewinnt!") : t("Rot gewinnt!")) : score[0] > score[1] ? t("Du gewinnst!") : t("Der Computer gewinnt")} text={`${score[0]} : ${score[1]}`} action={<Button variant="primary" onClick={begin} disabled={online && !ready} icon={<RotateCcw size={16} />}>{t("Nochmal")}</Button>} /></div>}
         </div>
       )}
     </Stage>

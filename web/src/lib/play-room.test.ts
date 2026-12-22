@@ -15,7 +15,7 @@ function room() {
   const socks: FakeWs[] = [];
   const ctx = { acceptWebSocket: (ws: FakeWs) => socks.push(ws), getWebSockets: () => socks.filter((s) => !s.closed) };
   const r = new GameRoom(ctx, {});
-  const join = (name: string, game = "tictactoe") => { const ws = new FakeWs(); r.join(ws, { game, name }); return ws; };
+  const join = (name: string, game = "tictactoe", more: { key?: string; seat?: string } = {}) => { const ws = new FakeWs(); r.join(ws, { game, name, ...more }); return ws; };
   return { r, join, socks };
 }
 
@@ -45,6 +45,19 @@ describe("Online-Spielräume", () => {
     expect(b.last()).toMatchObject({ t: "peers", peers: [{ seat: 1, name: "B" }] });
     expect(join("C").sent[0]).toMatchObject({ seat: 0 });
   });
+  it("nach einem Abbruch: alter Platz zurück, auch wenn die alte Verbindung noch offen scheint", async () => {
+    const { r, join } = room(), key = "ABCDEFGH23456789";
+    const a = join("Anna", "tictactoe", { key }), b = join("Ben");
+    const j = (b.last().peers as { j: number }[])[0].j;
+    const a2 = join("Anna", "tictactoe", { key, seat: "0" });
+    expect(a2.sent[0]).toMatchObject({ t: "hello", seat: 0 }); expect((a2.sent[0].peers as unknown[]).length).toBe(2);
+    expect(a.closed).toBe(4001); await r.webSocketClose(a); // the late goodbye of the old connection changes nothing
+    expect((b.last().peers as { seat: number; j: number }[]).map((p) => p.seat)).toEqual([0, 1]);
+    expect((b.last().peers as { j: number }[])[0].j).not.toBe(j);
+    await r.webSocketClose(a2); a2.closed = 1000; await r.webSocketClose(b); b.closed = 1000;
+    expect(join("Ben", "tictactoe", { key: "ZZZZZZZZZZ", seat: "1" }).sent[0]).toMatchObject({ seat: 1 }); // back first into the empty room
+    expect(join("Fremd", "tictactoe", { key: "YYYYYYYYYY", seat: "1" }).sent[0]).toMatchObject({ seat: 0 }); // taken: next free one
+  });
   it("lehnt anderes Spiel, vollen Raum, zu große und zu viele Nachrichten ab", async () => {
     const { join } = room();
     join("A");
@@ -59,6 +72,7 @@ describe("Online-Spielräume", () => {
     const t = room(); const p = t.join("A"); t.join("B");
     for (let i = 0; i <= RATE.n; i++) await t.r.webSocketMessage(p, JSON.stringify({ t: "msg", d: i }));
     expect(p.last()).toMatchObject({ code: "too-fast" });
+    expect(RATE.n).toBeGreaterThanOrEqual(900); // an action game sends 30–60 times a second for minutes
   });
   it("prüft Raumcode und Spiel vor dem Raum", async () => {
     expect(ROOM_RX.test("AB2CDE")).toBe(true);

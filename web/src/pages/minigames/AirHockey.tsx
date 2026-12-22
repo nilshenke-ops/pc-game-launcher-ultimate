@@ -7,16 +7,17 @@ import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
 import { Button } from "../../components/ui";
 import { AH, AH_AI_SPEED, ahAiTarget, ahClampPad, ahNew, ahStep, type Ah, type Lvl, type Vec } from "../../lib/minigames2";
-import { OnlinePanel, Result, Seg, Stat, buzz, useStored, portalRoot } from "./shared";
+import { hnMerge, hnNew, hnOver, hnStep, type Hn } from "../../lib/hockey-net";
+import { Glide, NetClock, type Stamp } from "../../lib/net-sync";
+import { NetWait, OnlinePanel, Result, Seg, Stat, buzz, useStored, portalRoot } from "./shared";
 import { useRoom } from "../../lib/play-online";
 import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
 
 type Mode = "cpu" | "local" | "online";
-// online (3.204): the room's first player (bottom, cyan) runs the table and streams it; the friend plays pink from the
-// top but sees the table turned round, so their own goal is at the bottom too. Between snapshots the friend's device
-// keeps simulating, so the puck glides and the own paddle reacts at once.
-type Msg = { a: "start"; g: Goals } | { a: "t"; p: Vec | null } | { a: "st"; s: Ah };
+// online (3.213, hockey-net.ts): every device moves the puck in its own half, so the own paddle hits at once; both send the
+// whole table about 40 times a second. The friend plays pink from the top but sees the table turned round.
+type Msg = { a: "hn"; c: Stamp; s: Hn; p: Vec };
 type Phase = "ready" | "play" | "over";
 type Goals = "5" | "7" | "10";
 const STEP = 1 / 120;
@@ -57,27 +58,31 @@ export default function AirHockey() {
   const phaseRef = useRef(phase); phaseRef.current = phase;
   const goalsRef = useRef(goals); goalsRef.current = goals;
   const rotRef = useRef(rot); rotRef.current = rot;
-  const hostRef = useRef(true), sendRef = useRef<(m: Msg) => void>(() => {}), startRef = useRef<() => void>(() => {}), lastSend = useRef(0);
-  const { room, join, leave, send } = useRoom<Msg>("airhockey", (d) => {
-    if (room.seat === 0) { if (d.a === "t") target.current[2] = d.p; return; }
-    if (d.a === "start") { setGoals(d.g); goalsRef.current = d.g; startRef.current(); }
-    else if (d.a === "st" && phaseRef.current !== "ready") {
-      const prev = st.current;
-      // keep our own paddle where our finger is; everything else follows the host
-      st.current = { ...d.s, p2: prev.p2, v2: prev.v2 }; target.current[1] = d.s.p1;
-      if (d.s.score[0] !== prev.score[0] || d.s.score[1] !== prev.score[1]) {
-        const who: 1 | 2 = d.s.score[0] > prev.score[0] ? 1 : 2, now = performance.now();
-        sfx("goal"); buzz([40, 40, 40]); goalAt.current = { t: now, who }; trail.current = [];
-        burst({ x: AH.w / 2, y: who === 1 ? 2 : AH.h - 2 }, who === 1 ? P1 : P2, 40, 90);
-        setScore([d.s.score[0], d.s.score[1]]);
-        const win = Number(goalsRef.current);
-        if (d.s.score[0] >= win || d.s.score[1] >= win) { setPhase("over"); phaseRef.current = "over"; }
-      }
-    }
-  });
-  sendRef.current = send;
+  const net = useRef<Hn>(hnNew(0, 7)), clock = useRef(new NetClock()), glide = useRef(new Glide()), sent = useRef(0), sideRef = useRef<0 | 1>(0), readyRef = useRef(false), waitRef = useRef(false);
+  const [wait, setWait] = useState(false);
+  const { room, join, leave, fast } = useRoom<Msg>("airhockey", (d) => {
+    if (d.a !== "hn" || !d.p) return;
+    const now = performance.now(), me = sideRef.current, was = st.current.puck; clock.current.hear(d.c, now);
+    target.current[me === 0 ? 2 : 1] = d.p;
+    if (d.s?.m === 0) return; // the friend is still in front of the table
+    const r = hnMerge(net.current, d.s, me, clock.current.lag()); if (!r.took) return;
+    const shown = { x: was.x + glide.current.x, y: was.y + glide.current.y };
+    net.current = r.s;
+    if (r.fresh) { setGoals(String(r.s.g) as Goals); goalsRef.current = String(r.s.g) as Goals; begin0(); }
+    show();
+    if (r.fresh || r.goal) glide.current.clear(); else glide.current.fix(shown, st.current.puck);
+    if (r.goal) scored(r.goal);
+  }, () => { sent.current = 0; });
   const online = mode === "online", ready = online && room.status === "open" && room.peers.length >= 2, host = !online || room.seat === 0, mySide: 0 | 1 = host ? 0 : 1;
-  hostRef.current = host;
+  sideRef.current = mySide; readyRef.current = ready;
+  /** The shared table becomes what is drawn; the own paddle stays where the own finger is. */
+  const show = () => { const n = net.current; st.current = { ...st.current, puck: n.puck, v: n.v, score: n.score }; };
+  const scored = (who: 1 | 2) => {
+    sfx("goal"); buzz([40, 40, 40]); goalAt.current = { t: performance.now(), who }; trail.current = []; glide.current.clear();
+    burst({ x: AH.w / 2, y: who === 1 ? 2 : AH.h - 2 }, who === 1 ? P1 : P2, 40, 90);
+    setScore([net.current.score[0], net.current.score[1]]);
+    if (hnOver(net.current)) { setPhase("over"); phaseRef.current = "over"; }
+  };
 
   const burst = (p: Vec, col: string, n: number, speed: number) => {
     for (let k = 0; k < n; k++) {
@@ -87,6 +92,8 @@ export default function AirHockey() {
     if (sparks.current.length > 160) sparks.current.splice(0, sparks.current.length - 160);
   };
 
+  const fastRef = useRef(fast); fastRef.current = fast;
+
   // physics + drawing loop
   useEffect(() => {
     let raf = 0, last = performance.now(), acc = 0, lastWall = 0;
@@ -94,11 +101,35 @@ export default function AirHockey() {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const paused = now - goalAt.current.t < PAUSE_MS;
-      if (phaseRef.current === "play" && !document.hidden && !paused) {
+      const onl = modeRef.current === "online";
+      if (onl) {
+        // the friend's device is silent (another app, no net): stand still instead of playing against a statue
+        const w = phaseRef.current === "play" && (!readyRef.current || clock.current.quiet(now) > 1500);
+        if (w !== waitRef.current) { waitRef.current = w; setWait(w); }
+        if (readyRef.current && now - sent.current > 24) { sent.current = now; const s = st.current; fastRef.current({ a: "hn", c: clock.current.stamp(now), s: net.current, p: sideRef.current === 0 ? s.p1 : s.p2 }); }
+        glide.current.tick(dt);
+      }
+      if (onl && phaseRef.current === "play" && !document.hidden && !waitRef.current) {
+        acc += dt;
+        while (acc >= STEP) {
+          acc -= STEP; const s = st.current, me = sideRef.current;
+          for (const who of [1, 2] as const) {
+            const want = target.current[who], mine = who === (me === 0 ? 1 : 2), key = who === 1 ? "p1" : "p2", vk = who === 1 ? "v1" : "v2";
+            if (!want) { s[vk] = { x: 0, y: 0 }; continue; }
+            const n = ahClampPad(want, who), o = s[key], dx = n.x - o.x, dy = n.y - o.y, d = Math.hypot(dx, dy), max = HAND_SPEED * STEP, k = mine ? (d > max ? max / d : 1) : 0.22; // the friend's paddle glides from packet to packet
+            const p = { x: o.x + dx * k, y: o.y + dy * k }; s[vk] = { x: (p.x - o.x) / STEP, y: (p.y - o.y) / STEP }; s[key] = p;
+          }
+          const r = hnStep(net.current, me, me === 0 ? s.p1 : s.p2, me === 0 ? s.v1 : s.v2, STEP); net.current = r.s; show();
+          if (r.hit) { sfx("hit"); buzz(12); burst(r.s.puck, "#e0f2fe", 8, 40 + Math.hypot(r.s.v.x, r.s.v.y) * 0.3); }
+          else if (r.wall && now - lastWall > 90) { sfx("wall"); lastWall = now; burst(r.s.puck, "rgba(255,255,255,.7)", 3, 25); }
+          if (r.goal) { scored(r.goal); break; }
+        }
+        if (net.current.pause <= 0) { trail.current.push({ x: st.current.puck.x + glide.current.x, y: st.current.puck.y + glide.current.y }); if (trail.current.length > 12) trail.current.shift(); }
+      } else if (!onl && phaseRef.current === "play" && !document.hidden && !paused) {
         acc += dt;
         while (acc >= STEP) {
           acc -= STEP;
-          const s = st.current, guest = modeRef.current === "online" && !hostRef.current;
+          const s = st.current;
           for (const who of [1, 2] as const) {
             let want = target.current[who];
             const cpu = who === 2 && modeRef.current === "cpu";
@@ -112,7 +143,6 @@ export default function AirHockey() {
             } else s[vk] = { x: 0, y: 0 };
           }
           const r = ahStep(s, STEP);
-          if (guest && r.goal) break; // goals only count when the host's snapshot says so
           st.current = r.s;
           if (r.hit) { sfx("hit"); buzz(12); burst(r.s.puck, "#e0f2fe", 8, 40 + Math.hypot(r.s.v.x, r.s.v.y) * 0.3); }
           else if (r.wall && now - lastWall > 90) { sfx("wall"); lastWall = now; burst(r.s.puck, "rgba(255,255,255,.7)", 3, 25); }
@@ -122,12 +152,10 @@ export default function AirHockey() {
             trail.current = [];
             setScore([...r.s.score] as [number, number]);
             const win = Number(goalsRef.current);
-            if (modeRef.current === "online") sendRef.current({ a: "st", s: r.s });
             if (r.s.score[0] >= win || r.s.score[1] >= win) { setPhase("over"); phaseRef.current = "over"; }
             break;
           }
         }
-        if (modeRef.current === "online" && hostRef.current && now - lastSend.current > 33) { lastSend.current = now; sendRef.current({ a: "st", s: st.current }); }
         trail.current.push({ ...st.current.puck }); if (trail.current.length > 12) trail.current.shift();
       } else acc = 0;
       for (const p of sparks.current) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.life -= dt * 1.8; }
@@ -138,10 +166,10 @@ export default function AirHockey() {
       const c = canvas.current; if (!c) return;
       const R = rotRef.current, sw = c.clientWidth, shh = c.clientHeight;
       const ctx = prep(c, sw, shh, R ? AH.h : AH.w); if (!ctx) return;
-      const s = st.current, W = AH.w, H = AH.h;
+      const s = st.current, W = AH.w, H = AH.h, gl = modeRef.current === "online" ? glide.current : null, puck = gl ? { x: Math.min(W - AH.puckR, Math.max(AH.puckR, s.puck.x + gl.x)), y: s.puck.y + gl.y } : s.puck;
       ctx.save();
       if (R) ctx.transform(0, -1, 1, 0, 0, AH.w); // field (x, y) → screen (y, 100 − x): bottom player sits right
-      if (modeRef.current === "online" && !hostRef.current) { ctx.translate(W, H); ctx.rotate(Math.PI); } // the friend sees their own goal at the bottom
+      if (modeRef.current === "online" && sideRef.current === 1) { ctx.translate(W, H); ctx.rotate(Math.PI); } // the friend sees their own goal at the bottom
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1e1038"); g.addColorStop(0.5, "#0c1226"); g.addColorStop(1, "#08202e");
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       // air holes
@@ -187,8 +215,8 @@ export default function AirHockey() {
         ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(p.x, p.y, AH.padR * 0.38, 0, Math.PI * 2); ctx.fill();
       };
       mallet(s.p2, P2); mallet(s.p1, P1);
-      ctx.save(); ctx.shadowColor = "#fff"; ctx.shadowBlur = 6; ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(s.puck.x, s.puck.y, AH.puckR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(s.puck.x, s.puck.y, AH.puckR * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.shadowColor = "#fff"; ctx.shadowBlur = 6; ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(puck.x, puck.y, AH.puckR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(puck.x, puck.y, AH.puckR * 0.55, 0, Math.PI * 2); ctx.fill();
       // "TOR!" during the pause, towards both players
       if (phaseRef.current === "play" && since < PAUSE_MS) {
         const a = Math.min(1, since / 150) * Math.min(1, (PAUSE_MS - since) / 250), col = goalAt.current.who === 1 ? P1 : P2;
@@ -209,6 +237,8 @@ export default function AirHockey() {
     setWins(([a, b]) => (won1 ? [a + 1, b] : [a, b + 1]));
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (online && room.status === "off" && phase !== "ready") { setPhase("ready"); net.current = hnNew(0, 7); } }, [online, room.status, phase]);
+
   // Escape leaves the big table; the page behind must not scroll while it is open
   useEffect(() => {
     if (!big) return;
@@ -218,41 +248,39 @@ export default function AirHockey() {
     return () => { window.removeEventListener("keydown", key); document.body.style.overflow = ""; };
   }, [big]);
 
-  const begin = () => { if (online) { if (!ready || !host) return; send({ a: "start", g: goals }); } start(); };
-  const start = () => {
-    st.current = ahNew(1); target.current = { 1: null, 2: null }; owner.current.clear(); trail.current = []; sparks.current = [];
-    goalAt.current = { t: -1e9, who: 0 }; setScore([0, 0]); setPhase("play"); phaseRef.current = "play"; sfx("tap"); if (!big) focusField(wrap.current);
+  const begin = () => {
+    if (online) { if (!ready) return; net.current = hnNew(net.current.m + 1, Number(goals)); clock.current.hear({ t: 0, e: 0, h: 0 }, performance.now()); }
+    begin0();
   };
-  startRef.current = start;
+  function begin0() {
+    st.current = ahNew(1); target.current = { 1: null, 2: null }; owner.current.clear(); trail.current = []; sparks.current = []; glide.current.clear();
+    goalAt.current = { t: -1e9, who: 0 }; setScore(online ? [...net.current.score] : [0, 0]); setPhase("play"); phaseRef.current = "play"; sfx("tap"); if (!big) focusField(wrap.current);
+    if (online) { show(); if (hnOver(net.current)) { setPhase("over"); phaseRef.current = "over"; } }
+  }
   /** Pointer position in field units, also on the table that lies across. */
   const fieldPos = (e: { clientX: number; clientY: number }): Vec => {
     const c = canvas.current!, r = c.getBoundingClientRect();
     let p: Vec;
     if (!rotRef.current) p = { x: ((e.clientX - r.left) / r.width) * AH.w, y: ((e.clientY - r.top) / r.height) * AH.h };
     else { const X = ((e.clientX - r.left) / r.width) * AH.h, Y = ((e.clientY - r.top) / r.height) * AH.w; p = { x: AH.w - Y, y: X }; }
-    return modeRef.current === "online" && !hostRef.current ? { x: AH.w - p.x, y: AH.h - p.y } : p;
+    return modeRef.current === "online" && sideRef.current === 1 ? { x: AH.w - p.x, y: AH.h - p.y } : p;
   };
-  const whoFor = (y: number): 1 | 2 => (modeRef.current === "online" ? (hostRef.current ? 1 : 2) : modeRef.current === "cpu" || y > AH.h / 2 ? 1 : 2);
-  /** The friend's finger goes to the host as well; a lifted finger right away, moves at most every 16 ms. */
-  const share = (who: 1 | 2, p: Vec | null, force = false) => {
-    if (modeRef.current !== "online" || hostRef.current || who !== 2) return;
-    const now = performance.now(); if (!force && now - lastSend.current < 16) return; lastSend.current = now; send({ a: "t", p });
-  };
+  const whoFor = (y: number): 1 | 2 => (modeRef.current === "online" ? (sideRef.current === 0 ? 1 : 2) : modeRef.current === "cpu" || y > AH.h / 2 ? 1 : 2);
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const c = canvas.current; if (!c) return;
     const p = fieldPos(e), who = whoFor(p.y);
-    owner.current.set(e.pointerId, who); target.current[who] = p; share(who, p, true);
+    owner.current.set(e.pointerId, who); target.current[who] = p;
     try { c.setPointerCapture(e.pointerId); } catch { /* fine */ }
-    if (phaseRef.current === "ready" && (!online || (host && ready))) begin();
+    if (phaseRef.current === "ready" && (!online || ready)) begin();
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canvas.current) return;
     const p = fieldPos(e);
     let who = owner.current.get(e.pointerId);
     if (!who && e.pointerType === "mouse") who = whoFor(p.y); // a mouse steers without holding a button
-    if (who) { target.current[who] = p; share(who, p); }
+    if (who) { target.current[who] = p; }
   };
-  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => { const who = owner.current.get(e.pointerId); owner.current.delete(e.pointerId); if (who && e.pointerType !== "mouse") { target.current[who] = null; share(who, null, true); } };
+  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => { const who = owner.current.get(e.pointerId); owner.current.delete(e.pointerId); if (who && e.pointerType !== "mouse") { target.current[who] = null; } };
 
   const friend = room.peers.find((p) => p.seat !== room.seat)?.name || t("Gegner");
   const names: [string, string] = online ? (host ? [t("Du"), friend] : [friend, t("Du")]) : mode === "cpu" ? [t("Du"), t("Computer")] : big && rot ? [t("Rechts"), t("Links")] : [t("Unten"), t("Oben")];
@@ -261,21 +289,22 @@ export default function AirHockey() {
     <div className="cv-box" style={{ width: cw, height: ch }}>
       <canvas ref={canvas} className="cv ah" style={{ width: cw, height: ch }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         aria-label={t("Air-Hockey-Spielfeld")} role="img" />
-      {phase === "ready" && <div className="cv-over"><b>{t("Wer zuerst {n} Tore schießt, gewinnt").replace("{n}", goals)}</b><span>{mode === "local" ? t("Jeder steuert seinen Schläger in seiner Hälfte – mit dem Finger.") : t("Schläger mit Maus oder Finger bewegen.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={begin} disabled={online && (!host || !ready)}>{online && !ready ? t("Warte auf deinen Freund …") : online && !host ? t("Dein Freund startet") : t("Anstoß")}</Button></div>}
+      {phase === "ready" && <div className="cv-over"><b>{t("Wer zuerst {n} Tore schießt, gewinnt").replace("{n}", goals)}</b><span>{mode === "local" ? t("Jeder steuert seinen Schläger in seiner Hälfte – mit dem Finger.") : t("Schläger mit Maus oder Finger bewegen.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={begin} disabled={online && !ready}>{online && !ready ? t("Warte auf deinen Freund …") : t("Anstoß")}</Button></div>}
+      {online && phase === "play" && wait && <NetWait room={room} />}
       {phase === "over" && <div className="cv-over"><Result kind={mode === "local" ? "win" : winner === mySide ? "win" : "lose"} title={mode === "local" ? t("{p} gewinnt!").replace("{p}", names[winner]) : winner === mySide ? t("Gewonnen!") : t("Verloren")} text={`${score[0]} : ${score[1]}`}
-        action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin} disabled={online && (!host || !ready)}>{online && !host ? t("Dein Freund startet die Revanche") : t("Revanche")}</Button>} /></div>}
+        action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin} disabled={online && !ready}>{t("Revanche")}</Button>} /></div>}
     </div>
   );
   return (
     <div className="stack">
       <div className="mg-controls">
-        <Seg label={t("Gegner")} value={mode} disabled={phase === "play"} onChange={(m) => { setMode(m); setPhase("ready"); st.current = ahNew(1); setScore([0, 0]); setWins([0, 0]); }} options={[{ id: "cpu", label: t("Computer"), icon: <Bot size={15} /> }, { id: "local", label: t("Zu zweit"), icon: <Users size={15} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={15} /> }]} />
+        <Seg label={t("Gegner")} value={mode} disabled={phase === "play"} onChange={(m) => { setMode(m); setPhase("ready"); net.current = hnNew(0, 7); st.current = ahNew(1); setScore([0, 0]); setWins([0, 0]); }} options={[{ id: "cpu", label: t("Computer"), icon: <Bot size={15} /> }, { id: "local", label: t("Zu zweit"), icon: <Users size={15} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={15} /> }]} />
         {mode === "cpu" && <Seg small label={t("Stufe")} value={level} disabled={phase === "play"} onChange={setLevel} options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />}
         <Seg small label={t("Tore bis zum Sieg")} value={goals} disabled={phase === "play" || (online && !host)} onChange={setGoals} options={[{ id: "5", label: "5" }, { id: "7", label: "7" }, { id: "10", label: "10" }]} />
         <Button size="sm" variant={big ? "primary" : "ghost"} icon={big ? <Minimize2 size={15} /> : <Maximize2 size={15} />} onClick={() => setBig(!big)}>{t("Großer Tisch")}</Button>
       </div>
       {online && <OnlinePanel path="/air-hockey" room={room} join={join} leave={leave}>
-        <p className="tiny muted" style={{ margin: 0 }}>{!ready ? t("Teile den Raumcode – sobald dein Freund drin ist, kann es losgehen.") : host ? t("Du spielst Türkis. Tippe auf „Start“ oder aufs Feld.") : t("Du spielst Pink – dein Tor ist unten. Dein Freund startet.")}</p>
+        <p className="tiny muted" style={{ margin: 0 }}>{!ready ? t("Teile den Raumcode – sobald dein Freund drin ist, kann es losgehen.") : host ? t("Du spielst Türkis – dein Tor ist unten. Jeder von euch kann den Anstoß machen.") : t("Du spielst Pink – dein Tor ist unten. Jeder von euch kann den Anstoß machen.")}</p>
       </OnlinePanel>}
       <div className="mg-side row"><Stat label={names[0]} value={score[0]} accent /><Stat label={names[1]} value={score[1]} /><Stat label={t("Siege")} value={`${wins[0]} : ${wins[1]}`} /></div>
       <div className="cv-wrap" ref={wrap}>

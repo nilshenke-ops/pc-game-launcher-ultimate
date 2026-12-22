@@ -6,6 +6,7 @@ import { Button } from "../../components/ui";
 import { SI, siFoeX, siFoeY, siNew, siStep, type Si } from "../../lib/minigames7";
 import { Shell } from "./Shell";
 import { ScoreDuel } from "./ScoreDuel";
+import { seeded, type Rng } from "../../lib/minigames";
 import { Result, Stat, buzz, useStored } from "./shared";
 import { sfx } from "./fx";
 import { focusField, prep, toField, useFit } from "./canvas";
@@ -22,6 +23,7 @@ export default function Invaders() {
   const st = useRef<Si>(siNew(1)), phaseRef = useRef<Phase>("ready"), keys = useRef({ l: false, r: false, f: false }), touch = useRef<{ x: number; down: boolean }>({ x: -1, down: false });
   const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; c: string }[]>([]);
   const stars = useRef(Array.from({ length: 60 }, () => ({ x: Math.random() * SI.w, y: Math.random() * SI.h, s: 0.2 + Math.random() * 0.8 })));
+  const rng = useRef<Rng>(Math.random);
   const setPh = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Invaders() {
       if (phaseRef.current === "play" && !document.hidden) {
         let move: -1 | 0 | 1 = keys.current.l ? -1 : keys.current.r ? 1 : 0;
         if (!move && touch.current.down && touch.current.x >= 0) { const dx = touch.current.x - st.current.x; move = Math.abs(dx) < 1.5 ? 0 : dx > 0 ? 1 : -1; }
-        const r = siStep(st.current, dt, { move, fire: keys.current.f || touch.current.down });
+        const r = siStep(st.current, dt, { move, fire: keys.current.f || touch.current.down }, rng.current);
         st.current = r.s;
         if (r.ev.shot) sfx("tap");
         if (r.ev.kills) { sfx("hit"); const f = r.s.foes.filter((q) => !q.alive); const lastDead = f[f.length - 1]; if (lastDead) boom(siFoeX(r.s, lastDead), siFoeY(r.s, lastDead), ROWC[lastDead.r % 6]); }
@@ -77,7 +79,7 @@ export default function Invaders() {
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
   }, [cw, ch, setBest]);
 
-  const begin = () => { st.current = siNew(1); setHud({ score: 0, lives: 3, wave: 1 }); setPh("play"); sfx("tap"); focusField(wrap.current); };
+  const begin = (seed?: number) => { rng.current = seed === undefined ? Math.random : seeded(seed); st.current = siNew(1); setHud({ score: 0, lives: 3, wave: 1 }); setPh("play"); sfx("tap"); focusField(wrap.current); };
   const nextWave = () => { const o = st.current; st.current = siNew(o.wave + 1, { lives: Math.min(5, o.lives + (o.wave % 2 === 0 ? 1 : 0)), score: o.score }); setHud({ score: o.score, lives: st.current.lives, wave: o.wave + 1 }); setPh("play"); };
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -92,7 +94,7 @@ export default function Invaders() {
   const track = (e: React.PointerEvent<HTMLCanvasElement>) => { const c = canvas.current; if (c) touch.current.x = toField(c, e, SI.w, SI.h).x; };
   return (
     <Shell>
-      <ScoreDuel game="invaders" path="/sternenwaechter" score={hud.score} over={phase === "over"} />
+      <ScoreDuel game="invaders" path="/sternenwaechter" score={hud.score} over={phase === "over"} limit={300} rule={t("Alle starten bei Welle 1 mit drei Leben. Die meisten Punkte gewinnen.")} onStart={(x) => begin(x)} />
       <div className="mg-side row">
         <Stat label={t("Punkte")} value={hud.score} accent /><Stat label={t("Welle")} value={hud.wave} />
         <Stat label={t("Leben")} value={<span className="bk-lives">{Array.from({ length: Math.max(0, hud.lives) }, (_, i) => <Heart key={i} size={14} fill="currentColor" />)}</span>} /><Stat label={t("Rekord")} value={best} />
@@ -101,9 +103,9 @@ export default function Invaders() {
         <div className="cv-box" style={{ width: cw, height: ch }}>
           <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Sternenwächter-Spielfeld")}
             onPointerDown={(e) => { (e.currentTarget as Element).setPointerCapture(e.pointerId); touch.current.down = true; track(e); }} onPointerMove={track} onPointerUp={() => { touch.current.down = false; touch.current.x = -1; }} onPointerCancel={() => { touch.current.down = false; touch.current.x = -1; }} />
-          {phase === "ready" && <div className="cv-over"><b>{t("Halte die Sterne sauber")}</b><span>{t("Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen. Am Handy: Finger ziehen – geschossen wird automatisch.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={begin}>{t("Start")}</Button></div>}
+          {phase === "ready" && <div className="cv-over"><b>{t("Halte die Sterne sauber")}</b><span>{t("Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen. Am Handy: Finger ziehen – geschossen wird automatisch.")}</span><Button variant="primary" icon={<Play size={17} />} onClick={() => begin()}>{t("Start")}</Button></div>}
           {phase === "wave" && <div className="cv-over"><Result kind="win" title={t("Welle {n} geschafft!", { n: hud.wave })} action={<Button variant="primary" icon={<Play size={17} />} onClick={nextWave}>{t("Nächste Welle")}</Button>} /></div>}
-          {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Game Over")} text={hud.score >= best && hud.score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: hud.score }) : t("{n} Punkte", { n: hud.score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={begin}>{t("Nochmal")}</Button>} /></div>}
+          {phase === "over" && <div className="cv-over"><Result kind="lose" title={t("Game Over")} text={hud.score >= best && hud.score > 0 ? t("Neuer Rekord: {n} Punkte!", { n: hud.score }) : t("{n} Punkte", { n: hud.score })} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => begin()}>{t("Nochmal")}</Button>} /></div>}
         </div>
       </div>
     </Shell>

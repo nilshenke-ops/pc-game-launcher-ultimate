@@ -40,7 +40,7 @@ export default function BlockPuzzle() {
   const [over, setOver] = useState(false), [flash, setFlash] = useState<string[]>([]), [dr, setDr] = useState<Drag | null>(null), [pop, setPop] = useState<{ n: number; k: number; l: number } | null>(null), [stats, setStats] = useState({ lines: 0, combo: 0, moves: 0 });
   const drRef = useRef<Drag | null>(null), [menu, setMenu] = useState(false), [snd, setSnd] = useState(soundOn());
   // Online duel: both players get exactly the same pieces (shared seed) and race for points on their own board.
-  const [opp, setOpp] = useState<"solo" | "online">("solo");
+  const [opp, setOpp] = useState<"solo" | "online">(() => (/[?&]room=/.test(location.hash) ? "online" : "solo"));
   const [seed, setSeed] = useState<number | null>(null), [theirs, setTheirs] = useState<{ score: number; over: boolean; g: string } | null>(null);
   const dealN = useRef(0), sendRef = useRef<(m: Msg) => boolean>(() => false), startRef = useRef<(sd: number) => void>(() => {});
   const { room, join, leave, send } = useRoom<Msg>("blockpuzzle", (m) => { if (m.a === "start") startRef.current(m.seed); else setTheirs({ score: m.score, over: m.over, g: m.g }); }, (peers) => { if (peers.length < 2) setTheirs(null); });
@@ -134,8 +134,8 @@ export default function BlockPuzzle() {
         <button type="button" className={`bp-mbtn orange ${opp === "online" ? "on" : ""}`} onClick={() => setOpp(opp === "online" ? "solo" : "online")}><Globe2 size={22} /> {t("Online-Duell")}</button>
         {opp === "online" && <div className="bp-online">
           <OnlinePanel path="/blockraetsel" room={room} join={join} leave={leave} />
-          {online && <p className="di-cap">{room.peers.length < 2 ? t("Warte auf Mitspieler …") : room.seat === 0 ? t("Alle da – drück auf Spielen!") : t("Warte, bis der Raum-Ersteller startet …")}</p>}
-          {online && room.peers.length >= 2 && room.seat === 0 && <button type="button" className="bp-mbtn green" onClick={play}>{t("Spielen")}</button>}
+          {online && <p className="di-cap">{room.peers.length < 2 ? t("Warte auf Mitspieler …") : t("Alle da – drück auf Spielen!")}</p>}
+          {online && room.peers.length >= 2 && <button type="button" className="bp-mbtn green" onClick={play}>{t("Spielen")}</button>}
         </div>}
       </div>
     </Imm>

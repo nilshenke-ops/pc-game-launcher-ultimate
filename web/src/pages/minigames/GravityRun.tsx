@@ -2,8 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../../lib/i18n";
-import { ScoreDuel } from "./ScoreDuel";
-import { GR, GR_DIFFS, GR_SKILLS, grBot, grFlip, grFrac, grNew, grScore, grSpeed, grStep, type Gr, type GrDiff, type GrSkill } from "../../lib/gravityrun";
+import { useSearchParams } from "react-router-dom";
+import { LogOut } from "lucide-react";
+import { seeded } from "../../lib/minigames";
+import { RaceCount, RaceLobby, useRace, type RaceGo } from "./race";
+import { GR, GR_DIFFS, GR_SKILLS, grBot, grFlip, grFrac, grHear, grNew, grSay, grScore, grSpeed, grStep, type Gr, type GrDiff, type GrSkill } from "../../lib/gravityrun";
 import { DiffIntro } from "./DiffIntro";
 import { PlayerPick } from "./PlayerPick";
 import { Seg, buzz, portalRoot, useStored } from "./shared";
@@ -28,28 +31,51 @@ export default function GravityRun() {
   const [diff, setDiff] = useStored<GrDiff>("pgl.mg.gr.diff", "normal");
   const [count, setCount] = useStored<"1" | "2" | "3" | "4">("pgl.mg.gr.n3", "1");
   const [cpuSet, setCpuSet] = useStored<"0" | "1" | "2" | "3">("pgl.mg.gr.cpu", "0");
-  const [mode, setMode] = useStored<"solo" | "duel">("pgl.mg.gr.mode", "solo");
+  const [mode, setMode] = useStored<"solo" | "duel" | "online">("pgl.mg.gr.mode", "solo");
   const [skillSet, setSkillSet] = useStored<"mix" | GrSkill>("pgl.mg.gr.skill", "mix");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.gr.best", {});
   const [phase, setPhase] = useState<Phase>("intro");
+  const [params] = useSearchParams(), online = mode === "online"; useEffect(() => { if (params.get("room")) setMode("online"); }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
+  const race = useRace("gravityrun", WIN_PTS, {
+    prepare: (g, first) => { setMode("online"); setDiff(g.cfg as GrDiff); setRound(g.r); setScores([...g.pts]); if (first) { setWinner(null); setBanner(""); build(g); } else setBanner(g.won ? t("Punkt für {n}", { n: g.won }) : t("Unentschieden")); setP("round"); },
+    start: (g) => { build(g); setP("play"); },
+    over: (w, p) => { setScores([...p]); setWinner(w); setP("over"); if (w !== null && w === race.live.current.me) { sfx("win"); confetti(); } else sfx("lose"); },
+    hear: (i, v, at) => grHear(st.current, i, v as ReturnType<typeof grSay>, at),
+    closed: () => setP("intro"),
+  });
+  const told = useRef(0), dead = useRef("");
   const [scores, setScores] = useState<number[]>([0]), [alive, setAlive] = useState<boolean[]>([true]), [winner, setWinner] = useState<number | null>(null), [round, setRound] = useState(1), [banner, setBanner] = useState("");
-  const solo = mode === "solo", humans = solo ? 1 : Number(count), bots = solo ? 0 : Math.max(humans === 1 ? 1 : 0, Math.min(Number(cpuSet), 4 - humans)), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
+  const solo = mode === "solo", humans = solo ? 1 : online ? Math.max(2, race.live.current.seats.length) : Number(count), bots = solo || online ? 0 : Math.max(humans === 1 ? 1 : 0, Math.min(Number(cpuSet), 4 - humans)), n = (humans + bots) as 1 | 2 | 3 | 4, multi = n > 1;
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const { cw, ch } = useFit(wrap, GR.w, GR.h, 0, phase);
   const st = useRef<Gr>(grNew("normal", 2)), ph = useRef<Phase>("intro"), pts = useRef<number[]>([]), pauseUntil = useRef(0), rnd = useRef(1), puffs = useRef<Puff[]>([]);
   const setP = (p: Phase) => { ph.current = p; setPhase(p); };
   const skills = useRef<GrSkill[]>([]);
+  /** The same course on every device; the starting order changes every round so that nobody is always at the back. */
+  function build(g: RaceGo) { const k = g.seats.length as 2 | 3 | 4, me = race.live.current.me, s = grNew(g.cfg as GrDiff, k, seeded(g.seed)); s.pace = 0; s.players.forEach((q, i) => { q.x = q.nx = GR.rx - ((i + g.r) % k) * 6; q.net = i !== me; if (race.live.current.out[i] !== null) q.alive = false; }); st.current = s; setAlive(s.players.map((x) => x.alive)); dead.current = ""; }
   function newRound() { st.current = grNew(diff, n); for (let i = humans; i < n; i++) st.current.players[i].skill = skills.current[i - humans] ?? "normal"; setAlive(Array(n).fill(true)); setP("play"); }
-  function start() { skills.current = Array.from({ length: bots }, () => { if (skillSet !== "mix") return skillSet; const q = Math.random(); return q < 0.3 ? "rookie" : q < 0.65 ? "normal" : q < 0.9 ? "pro" : "master"; }); pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
-  const flip = (i: number) => { if (ph.current === "play" && i < humans && grFlip(st.current, i)) sfx("tap"); };
+  function start() { if (online) { race.go(diff); return; } skills.current = Array.from({ length: bots }, () => { if (skillSet !== "mix") return skillSet; const q = Math.random(); return q < 0.3 ? "rookie" : q < 0.65 ? "normal" : q < 0.9 ? "pro" : "master"; }); pts.current = Array(n).fill(0); rnd.current = 1; setRound(1); setScores(Array(n).fill(0)); setWinner(null); setBanner(""); newRound(); }
+  const flip = (i: number) => { if (online) { const s = st.current, me = race.live.current.me; if (ph.current === "play" && me >= 0 && grFlip(s, me)) { sfx("tap"); told.current = performance.now(); race.share(s.time, grSay(s.players[me])); } return; } if (ph.current === "play" && i < humans && grFlip(st.current, i)) sfx("tap"); };
 
   useEffect(() => {
     if (phase === "intro") return;
     let raf = 0, last = performance.now(), acc = 0; const STEP = 1 / 120;
     const endMatch = (w: number | null) => { setWinner(w); setP("over"); sfx(w === null || w >= humans ? "lose" : "win"); if (w !== null && w < humans) confetti(); };
+    const boom = (i: number) => { const s = st.current, p = s.players[i]; for (let k = 0; k < 22; k++) { const a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50; puffs.current.push({ x: Math.max(p.x, s.cam + 2), y: Math.min(GR.h - 4, Math.max(4, p.y)), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: NINJA[i], r: 0.8 + Math.random() * 1.6 }); } };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
+      if (online) {
+        const l = race.live.current, s = st.current, me = l.me;
+        if (ph.current === "play" && l.state === "play") {
+          acc += Math.min(8, raw); // a hidden page catches up: the others did not wait either
+          while (acc >= STEP) { acc -= STEP; const r = grStep(s, STEP); if (r.died.includes(me)) { race.fall(s.time); boom(me); sfx("hit"); buzz(80); } }
+          l.out.forEach((o, i) => { if (o !== null && i !== me && s.players[i]?.alive) { s.players[i].alive = false; boom(i); sfx("hit"); } });
+          if (now - told.current > (s.players[me]?.alive ? 45 : 250)) { told.current = now; const p = s.players[me]; race.share(s.time, p ? grSay(p) : null); }
+          const key = s.players.map((q) => (q.alive ? 1 : 0)).join(""); if (key !== dead.current) { dead.current = key; setAlive(s.players.map((q) => q.alive)); setScores(race.points()); }
+        } else acc = 0;
+        draw(now); return;
+      }
       if (ph.current === "round" && now >= pauseUntil.current) newRound();
       if (ph.current === "play" && !document.hidden) {
         acc += dt;
@@ -134,55 +160,58 @@ export default function GravityRun() {
       });
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
-  }, [phase === "intro", cw, ch, setBest, n, humans, diff]);
+  }, [phase === "intro", cw, ch, setBest, n, humans, diff, online]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (e.key === "Escape" && ph.current !== "intro") { setP("intro"); return; }
+      if (e.key === "Escape" && ph.current !== "intro") { if (online && ph.current !== "over") race.leave(); setP("intro"); return; }
       if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") { e.preventDefault(); if (ph.current === "over") start(); else flip(0); return; }
-      const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0 && i < humans) { e.preventDefault(); flip(i); }
+      const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0 && i < humans && !online) { e.preventDefault(); flip(i); }
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   });
 
   if (phase === "intro") return (
     <DiffIntro title="Gravity Run" text="Tippe, um die Schwerkraft zu wechseln. Solo: Lauf, so weit du kommst – am Ende gibt es einen Punktescore (Strecke plus ausgewichene Hindernisse). Duell: Alle laufen auf derselben Strecke, Stacheln, Sägen und Löcher sind tödlich, und wer hinter dem Bildrand hängen bleibt, ist raus. Für jeden Sturz eines Gegners gibt es einen Punkt." labels={GR_DIFFS.map((d) => d.label)} hero={heroUrl}
-      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start}
+      index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={start} wait={online && !race.ready}
       extra={<>
-        <Seg label={t("Spielmodus")} value={mode} onChange={setMode} options={[{ id: "solo", label: t("Solo – Punkte") }, { id: "duel", label: t("Duell") }]} />
-        {!solo && <><PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
+        <Seg label={t("Spielmodus")} value={mode} onChange={setMode} options={[{ id: "solo", label: t("Solo – Punkte") }, { id: "duel", label: t("Duell") }, { id: "online", label: t("Online") }]} />
+        {online && <RaceLobby race={race} path="/gravity-run" />}
+        {mode === "duel" && <><PlayerPick value={humans} onChange={(k) => { setCount(String(k) as "1" | "2" | "3" | "4"); if (Number(cpuSet) > 4 - k) setCpuSet(String(4 - k) as "0" | "1" | "2" | "3"); }} />
         <Seg label={t("CPU-Gegner")} value={String(bots) as "0" | "1" | "2" | "3"} onChange={setCpuSet} options={(["0", "1", "2", "3"] as const).filter((v) => Number(v) <= 4 - humans && (humans > 1 || v !== "0")).map((v) => ({ id: v, label: v === "0" ? t("Keine") : `${v} CPU` }))} />
         {bots > 0 && <Seg label={t("CPU-Stärke")} value={skillSet} onChange={setSkillSet} options={[{ id: "mix" as const, label: t("Gemischt") }, ...GR_SKILLS.map((k) => ({ id: k.id, label: t(k.label) }))]} />}</>}
       </>} />
   );
   const sc = multi ? 0 : scores[0] ?? 0, bst = best[diff] ?? 0, record = !multi && sc >= bst && sc > 0, speed = grSpeed(st.current.diff, st.current.time) / grSpeed(st.current.diff, 0);
-  const look = endLook(winner, humans, NINJA_NAMES, NINJA);
+  const who = online ? race.live.current.names : [], mine = race.live.current.me;
+  const look = online ? { img: winner === mine ? WIN_IMG[Math.max(0, mine)] : LOSE_IMG[Math.max(0, mine)], color: winner === null ? "#94a3b8" : NINJA[winner], key: winner === null ? "draw" as const : "win" as const, name: winner === null ? "" : who[winner] } : endLook(winner, humans, NINJA_NAMES, NINJA);
   return createPortal(
     <div className="imm">
       <div className="cv-wrap imm-wrap" ref={wrap}>
         <div className="cv-box wj-box" style={{ width: cw, height: ch }}>
-          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Gravity-Run-Bahn")} onPointerDown={(e) => { e.preventDefault(); if (!multi) flip(0); }} />
+          <canvas ref={canvas} className="cv" style={{ width: cw, height: ch, touchAction: "none" }} role="img" aria-label={t("Gravity-Run-Bahn")} onPointerDown={(e) => { e.preventDefault(); if (!multi || online) flip(0); }} />
           {!multi && <span className="gr-score gr-solo" style={{ color: NINJA[0] }}>{scores[0] ?? 0}</span>}
-          {Array.from({ length: humans }, (_, i) => (
+          {Array.from({ length: humans }, (_, i) => (online && i !== mine ? null :
             <button key={i} type="button" className={`wj-big ${multi ? ["tl", "tr", "bl", "br"][i] : "br"} ${multi && alive[i] === false ? "out" : ""}`} style={{ "--bc": multi ? NINJA[i] : "#ff5a52" } as React.CSSProperties} aria-label={t("Schwerkraft wechseln") + " " + t(NINJA_NAMES[i])} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); flip(i); }} />
           ))}
           <span className="gr-tempo">⚡ ×{speed.toFixed(1)}</span>
           {multi && Array.from({ length: n }, (_, i) => (
-            <div key={i} className={`wj-pill ${["tl", "tr", "bl", "br"][i]} gr-pill ${alive[i] === false ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{scores[i] ?? 0}</b>{i >= humans && <em>CPU</em>}</div>
+            <div key={i} className={`wj-pill ${["tl", "tr", "bl", "br"][i]} gr-pill ${alive[i] === false ? "out" : ""}`}><b style={{ color: NINJA[i] }}>{scores[i] ?? 0}</b>{i >= humans && <em>CPU</em>}{online && <em>{i === mine ? t("Du") : who[i]}</em>}</div>
           ))}
           {multi && phase !== "over" && <div className="wj-rd">{t("Runde {n}", { n: round })} · {t("Erster bei {n} Punkten", { n: WIN_PTS })}</div>}
           {phase === "round" && <div className="wj-banner" role="status"><b>{banner}</b></div>}
           {phase === "over" && (
             <EndCard img={multi ? look.img : record ? WIN_IMG[0] : LOSE_IMG[0]} color={multi ? look.color : record ? "#facc15" : "#fb7185"}
-              title={multi ? (look.key === "draw" ? t("Unentschieden") : look.key === "cpu" ? t("CPU {n} gewinnt", { n: t(look.name) }) : t("{n} gewinnt!", { n: t(look.name) })) : record ? t("Neuer Rekord!") : t("Erwischt!")}
+              title={online && winner !== null && winner === mine ? t("Du gewinnst!") : multi ? (look.key === "draw" ? t("Unentschieden") : look.key === "cpu" ? t("CPU {n} gewinnt", { n: t(look.name) }) : t("{n} gewinnt!", { n: t(look.name) })) : record ? t("Neuer Rekord!") : t("Erwischt!")}
               rows={multi ? scores.map((v, i) => ({ color: NINJA[i], value: v, cpu: i >= humans })) : undefined} top={winner}
               text={multi ? (look.key === "cpu" ? t("Diesmal hat der Computer gewonnen") : undefined) : <>{t("{n} Punkte", { n: sc })}{!record && bst > 0 && <small> · {t("Rekord: {n} Punkte", { n: bst })}</small>}</>}
               onAgain={start} onMenu={() => setP("intro")} />
           )}
         </div>
       </div>
-      {!multi && <div className="imm-duel"><ScoreDuel game="gravityrun" path="/gravity-run" score={scores[0] ?? 0} over={phase === "over"} /></div>}
+      <RaceCount n={race.count} />
+      {online && phase !== "over" && <button type="button" className="race-exit" onClick={race.leave} aria-label={t("Raum verlassen")} title={t("Raum verlassen")}><LogOut size={18} /></button>}
     </div>,
     portalRoot(),
   );

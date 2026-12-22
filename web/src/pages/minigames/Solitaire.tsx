@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { Layers, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
+import { seeded } from "../../lib/minigames";
 import { Button } from "../../components/ui";
 import { solAuto, solCanFinish, solDraw, solFinishStep, solHasMove, solMove, solNew, solPick, solWon, type Card, type Sol, type SolFrom, type SolTo } from "../../lib/minigames4";
 import { buzz, Result, Seg, Stat, useStored } from "./shared";
@@ -29,6 +30,7 @@ function Face({ c }: { c: Card }) {
 }
 
 export default function Solitaire() {
+  const [duel, setDuel] = useState(false);
   const [draw, setDraw] = useStored<"1" | "3">("pgl.mg.sol.draw", "1");
   const [best, setBest] = useStored<Record<string, number>>("pgl.mg.sol.best", {});
   const [s, setS] = useState<Sol>(() => solNew(Number(draw) as 1 | 3));
@@ -58,7 +60,7 @@ export default function Solitaire() {
     sfx(toFound ? "right" : sound); buzz(8);
     return true;
   };
-  const newGame = (d = draw) => { const n = solNew(Number(d) as 1 | 3); cur.current = n; setS(n); setHist([]); setStart(null); setFinishing(false); };
+  const newGame = (d = draw, seed?: number) => { const n = seed === undefined ? solNew(Number(d) as 1 | 3) : solNew(Number(d) as 1 | 3, seeded(seed)); cur.current = n; setS(n); setHist([]); setStart(null); setFinishing(false); };
   const undo = () => { if (!hist.length || finishing) return; const p = hist[hist.length - 1]; setHist(hist.slice(0, -1)); cur.current = p; setS(p); sfx("tap"); };
   const tapStock = () => { if (finishing) return; apply(solDraw(s), "flip"); };
   const fail = (id: string) => { setShake(id); sfx("wrong"); window.setTimeout(() => setShake(null), 380); };
@@ -105,7 +107,7 @@ export default function Solitaire() {
   return (
     <div className="stack">
       <div className="mg-controls">
-        <Seg label={t("Ziehen")} value={draw} onChange={(d) => { setDraw(d); newGame(d); }} options={[{ id: "1", label: t("1 Karte") }, { id: "3", label: t("3 Karten") }]} />
+        <Seg label={t("Ziehen")} value={draw} disabled={duel} onChange={(d) => { setDraw(d); newGame(d); }} options={[{ id: "1", label: t("1 Karte") }, { id: "3", label: t("3 Karten") }]} />
         <div className="mg-side row sol-stats">
           <Stat label={t("Zeit")} value={fmt(secs)} />
           <Stat label={t("Züge")} value={s.moves} />
@@ -162,14 +164,14 @@ export default function Solitaire() {
           </div>
         )}
       </div>
-      <ScoreDuel game="solitaire" path="/solitaer" score={secs} over={won} lower />
+      <ScoreDuel game="solitaire" path="/solitaer" score={secs} over={won} lower rule={t("Alle bekommen dieselben Karten – wer sie zuerst abräumt, gewinnt.")} cfg={draw} onStart={(x, c) => { setDraw(c as typeof draw); newGame(c as typeof draw, x); setStart(Date.now()); }} onActive={setDuel} />
       {won ? (
         <Result kind="win" title={t("Geschafft!")} text={`${fmt(secs)} · ${s.moves} ${t("Züge")}`} action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => newGame()}>{t("Neues Spiel")}</Button>} />
       ) : (
         <div className="mg-actions">
           <Button icon={<Undo2 size={16} />} disabled={!hist.length || finishing} onClick={undo}>{t("Zurück")}</Button>
           {solCanFinish(s) && <Button variant="primary" icon={<Sparkles size={16} />} disabled={finishing} onClick={() => setFinishing(true)}>{t("Automatisch ablegen")}</Button>}
-          <Button variant="ghost" icon={<Layers size={16} />} onClick={() => newGame()}>{t("Neu geben")}</Button>
+          <Button variant="ghost" icon={<Layers size={16} />} disabled={duel} onClick={() => newGame()}>{t("Neu geben")}</Button>
           {stuck && <span className="mg-note">{t("Keine Züge mehr – „Zurück“ oder neu geben.")}</span>}
         </div>
       )}

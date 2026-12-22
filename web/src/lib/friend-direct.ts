@@ -3,6 +3,8 @@
 // Chat, invites, two-player rooms and the set-up of voice calls all run over it. It lasts as long as both pages stay open.
 import { ROOM_RX, registerRoom, type RoomSocket } from "./play-online";
 import { validMsgId, newMsgId } from "./friend-chat";
+import { gathered } from "./play-direct";
+export { gathered };
 
 export interface Token { t: "o" | "a"; c: string; n: string; id: string; sdp: string }
 export const TOKEN_RX = /D[01]\.[A-Za-z0-9_-]{20,}/;
@@ -51,14 +53,6 @@ export function closeDirect(code: string) { const l = links.get(code); if (l) { 
 // leaving the page: the friend sees it at once instead of after a timeout
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("pagehide", () => { for (const c of [...links.keys()]) closeDirect(c); });
 
-/** Resolves when all own addresses are known (or after a few seconds with those found so far). */
-export const gathered = (p: RTCPeerConnection, ms = 4000) => new Promise<void>((res) => {
-  if (p.iceGatheringState === "complete") return res();
-  const done = () => { clearTimeout(t); p.removeEventListener("icegatheringstatechange", chk); res(); };
-  const chk = () => { if (p.iceGatheringState === "complete") done(); };
-  const t = setTimeout(done, ms);
-  p.addEventListener("icegatheringstatechange", chk);
-});
 function newPc() { const pc = new RTCPeerConnection({ iceServers: ICE }); return { pc, dc: pc.createDataChannel("nexus", { negotiated: true, id: 7 }) }; }
 
 function down(l: Link) { if (!l.up) return; l.up = false; if (links.get(l.code) !== l) return; for (const r of rooms.values()) if (r.code === l.code) r.lost(); hooks?.onDown(l.code); }
@@ -137,7 +131,7 @@ export class DirectRoom {
     if (this.sock) this.sock.close();
     this.name = name;
     const s: RoomSocket & { closed?: boolean } = {
-      readyState: 0, onmessage: null, onclose: null,
+      direct: true, readyState: 0, onmessage: null, onclose: null,
       send: (t) => { if (s.closed) return; const f = JSON.parse(t) as { t: string; d?: unknown }; if (f.t === "msg") this.tx({ rm: this.room, k: "msg", d: f.d }); },
       close: () => { if (s.closed) return; s.closed = true; s.readyState = 3; if (this.sock === s) { this.sock = null; this.tx({ rm: this.room, k: "bye" }); } s.onclose?.(); },
     };

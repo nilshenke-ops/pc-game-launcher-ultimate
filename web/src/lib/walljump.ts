@@ -7,7 +7,7 @@ export const WJ = { w: 100, h: 170, py: 128, half: 4.5, flight: 0.4, arc: 13, bu
 const DIFF = { easy: { speed: 44, gap: 1.2, pillars: 0.16 }, normal: { speed: 58, gap: 0.98, pillars: 0.3 }, hard: { speed: 74, gap: 0.84, pillars: 0.4 }, extra: { speed: 94, gap: 0.72, pillars: 0.5 } } as const;
 export interface WjSeg { y: number; h: number; l: number; r: number }
 export interface WjObstacle { kind: "crate" | "pillar"; side: 0 | 1; x: number; y: number; w: number; h: number }
-export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; skill?: GrSkill; think?: number; slip?: 0 | 1 }
+export interface WjPlayer { side: 0 | 1; t: number; fx: number; alive: boolean; score: number; buf: number; bot?: boolean; skill?: GrSkill; think?: number; slip?: 0 | 1; /** runs on another device (online): only drawn here, hits are decided there */ net?: boolean }
 export interface Wj { diff: WjDiff; time: number; dist: number; segs: WjSeg[]; obstacles: WjObstacle[]; spawnY: number; segY: number; players: WjPlayer[]; rng: Rng }
 
 export const wjSpeed = (diff: WjDiff, time: number) => DIFF[diff].speed * (1 + Math.min(1.3, time * 0.016));
@@ -74,9 +74,17 @@ export function wjStep(s: Wj, dt: number): { died: number[] } {
     if (!p.alive) return;
     if (p.t >= 0) { p.t += dt / WJ.flight; if (p.t >= 1) { p.t = -1; p.side = p.side === 0 ? 1 : 0; if (p.buf > 0) { p.buf = 0; wjJump(s, i); } } }
     p.buf = Math.max(0, p.buf - dt);
-    if (s.obstacles.some((o) => hits(s, p, o))) { p.alive = false; p.score = Math.floor(s.dist / 10); died.push(i); }
+    if (!p.net && s.obstacles.some((o) => hits(s, p, o))) { p.alive = false; p.score = Math.floor(s.dist / 10); died.push(i); }
   });
   return { died };
+}
+/** Newest state of a runner on another device, taken at course time `at`: where it is now, without a jump when it was right already. */
+export function wjHear(s: Wj, i: number, v: { s: 0 | 1; t: number }, at: number) {
+  const p = s.players[i]; if (!p?.net || !p.alive) return;
+  let side = v.s, k = v.t; if (k >= 0) { k += Math.max(0, Math.min(0.3, s.time - at)) / WJ.flight; if (k >= 1) { side = side === 0 ? 1 : 0; k = -1; } }
+  if (p.side === side && p.t >= 0 && k >= 0 && Math.abs(p.t - k) < 0.2) return;
+  if (k >= 0 && !(p.t >= 0 && p.side === side)) { p.side = side; p.fx = surface(s, side, WJ.py); }
+  p.side = side; p.t = k;
 }
 /** Advance a copy of the world for the player alone by `dur` seconds. Returns false if it was hit. */
 function adv(c: Wj, p: WjPlayer, dur: number): boolean {

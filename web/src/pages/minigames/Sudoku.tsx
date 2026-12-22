@@ -1,9 +1,10 @@
 // Sudoku (3.80): generated puzzles with exactly one solution in three levels. Notes, mistakes check,
 // hints, undo and best times. The running game is remembered on this device.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Eraser, Lightbulb, PencilLine, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
+import { seeded } from "../../lib/minigames";
 import { Button } from "../../components/ui";
 import { sdConflicts, sdGenerate, sdPeers, type Grid, type Lvl } from "../../lib/minigames2";
 import { Result, Seg, Stat, useStored } from "./shared";
@@ -11,7 +12,7 @@ import { sfx } from "./fx";
 
 interface Game { level: Lvl; puzzle: Grid; solution: Grid; cells: Grid; notes: number[][]; mistakes: number; hints: number; ms: number; done: boolean }
 const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const newGame = (level: Lvl): Game => { const { puzzle, solution } = sdGenerate(level); return { level, puzzle, solution, cells: [...puzzle], notes: Array.from({ length: 81 }, () => []), mistakes: 0, hints: 0, ms: 0, done: false }; };
+const newGame = (level: Lvl, seed?: number): Game => { const { puzzle, solution } = seed === undefined ? sdGenerate(level) : sdGenerate(level, seeded(seed)); return { level, puzzle, solution, cells: [...puzzle], notes: Array.from({ length: 81 }, () => []), mistakes: 0, hints: 0, ms: 0, done: false }; };
 const okGame = (g: Game | null): g is Game => !!g && Array.isArray(g.cells) && g.cells.length === 81 && Array.isArray(g.notes);
 
 export default function Sudoku() {
@@ -23,7 +24,8 @@ export default function Sudoku() {
   const [notes, setNotes] = useState(false);
   const [checkErr, setCheckErr] = useStored("pgl.mg.sd.check", true);
   const [hist, setHist] = useState<Game[]>([]);
-  useEffect(() => { setSaved(g); }, [g]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [duel, setDuel] = useState(false), kept = useRef<Game | null>(null); // the own puzzle waits while a duel is running
+  useEffect(() => { if (!kept.current) setSaved(g); }, [g]); // eslint-disable-line react-hooks/exhaustive-deps
   // clock runs while the page is visible and the puzzle is open
   useEffect(() => {
     if (g.done) return;
@@ -79,9 +81,9 @@ export default function Sudoku() {
   return (
     <div className="stack">
       <div className="mg-controls">
-        <Seg label={t("Stufe")} value={g.level} onChange={(l) => fresh(l)} options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />
+        <Seg label={t("Stufe")} value={g.level} disabled={duel} onChange={(l) => fresh(l)} options={[{ id: "easy", label: t("Leicht") }, { id: "normal", label: t("Mittel") }, { id: "hard", label: t("Schwer") }]} />
         <button type="button" className={`mg-toggle ${checkErr ? "on soft" : ""}`} aria-pressed={checkErr} onClick={() => setCheckErr(!checkErr)}>{t("Fehler zeigen")}</button>
-        <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} onClick={() => fresh(g.level)}>{t("Neues Rätsel")}</Button>
+        <Button size="sm" variant="ghost" icon={<RotateCcw size={15} />} disabled={duel} onClick={() => fresh(g.level)}>{t("Neues Rätsel")}</Button>
       </div>
       <div className="mg-side row"><Stat label={t("Zeit")} value={fmt(g.ms)} accent /><Stat label={t("Fehler")} value={g.mistakes} /><Stat label={t("Tipps")} value={g.hints} /><Stat label={t("Bestzeit")} value={best[g.level] ? fmt(best[g.level]!) : "–"} /></div>
       <div className="sd-layout">
@@ -105,11 +107,12 @@ export default function Sudoku() {
             <button type="button" onClick={() => { const p = hist[hist.length - 1]; if (p) { setG({ ...p, ms: g.ms }); setHist((h) => h.slice(0, -1)); } }} disabled={!hist.length}><Undo2 size={18} /><span>{t("Zurück")}</span></button>
             <button type="button" onClick={() => put(0)}><Eraser size={18} /><span>{t("Löschen")}</span></button>
             <button type="button" className={notes ? "on" : ""} aria-pressed={notes} onClick={() => setNotes(!notes)}><PencilLine size={18} /><span>{t("Notizen")}</span></button>
-            <button type="button" onClick={hint} disabled={g.done}><Lightbulb size={18} /><span>{t("Tipp")}</span></button>
+            <button type="button" onClick={hint} disabled={g.done || duel}><Lightbulb size={18} /><span>{t("Tipp")}</span></button>
           </div>
         </div>
       </div>
-      <ScoreDuel game="sudoku" path="/sudoku" score={g.done ? Math.round(g.ms / 1000) : 0} over={!!g.done} lower />
+      <ScoreDuel game="sudoku" path="/sudoku" score={Math.round(g.ms / 1000)} over={!!g.done} lower rule={t("Alle bekommen dasselbe Rätsel – wer es zuerst löst, gewinnt.")} cfg={level}
+        onStart={(x, c) => { kept.current ??= g; setLevel(c as Lvl); setG(newGame(c as Lvl, x)); setHist([]); setSel(null); }} onActive={(on) => { setDuel(on); if (on || !kept.current) return; const k = kept.current; kept.current = null; if (!k.done) { setG(k); setLevel(k.level); setHist([]); } }} />
       {g.done && <Result kind="win" title={t("Gelöst in {t}!").replace("{t}", fmt(g.ms))} text={g.hints ? t("Mit Tipps zählt es nicht als Bestzeit.") : best[g.level] === g.ms ? t("Neue Bestzeit!") : undefined}
         action={<Button variant="primary" icon={<RotateCcw size={17} />} onClick={() => fresh(g.level)}>{t("Neues Rätsel")}</Button>} />}
       <p className="tiny muted center">{t("Feld antippen, dann Zahl wählen. Tastatur: Ziffern, Pfeiltasten, Entf, N für Notizen. Das Spiel wird gemerkt.")}</p>

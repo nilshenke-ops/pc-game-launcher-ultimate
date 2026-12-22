@@ -364,7 +364,7 @@ Menü Mehr → Dashboard → Wetter. Ort suchen oder „Mein Standort“ nehmen 
 ## Minispiele
 Seite: /minispiele
 Stichworte: minispiele spiele zwischendurch online zu zweit freunde raum raumcode einladen link mitspieler
-Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Viele kleine Spiele; im Menü steht nur der Punkt „Minispiele“, jedes Spiel hat aber eine eigene Seite (Link): Schach, Tic-Tac-Toe, Vier gewinnt, Reversi, Dame, Mühle, Käsekästchen, Würfelblock, Poker, Blackjack, Solitär, Wortraten, Schiffe versenken, Flaggen-Quiz, Welt-Raten, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier, Geografie, Blockfall, Wörtle, Fünf in Reihe, Sternenwächter, Flatterflug, Merkmuster, Lichter aus, Schiebepuzzle, Tippmeister, Reaktionstest. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen (Schach, Dame, Mühle, Käsekästchen, Würfelblock, Tic-Tac-Toe, Vier gewinnt, Reversi, Schiffe versenken, Schere-Stein-Papier, Flaggen-Duell): „Online“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Jedes Spiel liegt auf einer eigenen Spielfläche mit Symbol, Ton-Knopf und „Vollbild“: Vollbild nutzt den ganzen Bildschirm (im Browser echtes Vollbild, auf dem iPhone füllt das Spiel das Fenster), „Vollbild beenden“ oder Esc beendet es. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele (auch unter Werkzeuge). Viele kleine Spiele; im Menü steht nur der Punkt „Minispiele“, jedes Spiel hat aber eine eigene Seite (Link): Schach, Tic-Tac-Toe, Vier gewinnt, Reversi, Dame, Mühle, Käsekästchen, Würfelblock, Poker, Blackjack, Solitär, Wortraten, Schiffe versenken, Flaggen-Quiz, Welt-Raten, Air-Hockey, Ziegelbrecher, Snake, 2048, Sudoku, Minesweeper, Kopfrechnen, Memory, Schere-Stein-Papier, Geografie, Blockfall, Wörtle, Fünf in Reihe, Sternenwächter, Flatterflug, Merkmuster, Lichter aus, Schiebepuzzle, Tippmeister, Reaktionstest. Oben filtern: Alle, Online, Zu zweit, Allein, Denken, Arcade. Soundeffekte (im Browser erzeugt, nichts wird geladen) lassen sich mit „Ton an/aus“ abschalten; bei Siegen gibt es Konfetti (nicht bei „Bewegung reduzieren“). Online spielen: „Online“ bzw. „Online spielen“ wählen, Namen eingeben, „Raum erstellen“ – es erscheint ein 6-stelliger Raumcode; den Code oder den kopierten Einladungslink an Freunde schicken, die „Beitreten“ drücken. Der Raum läuft über die Nexus-Cloud und leitet nur die Spielzüge weiter, gespeichert wird nichts; wer den Code kennt, kann beitreten (bis zu 8, ab dem dritten schaut man zu). Ohne Internet bzw. ohne Nexus-Cloud gehen nur die lokalen Modi. Alle Spiele gehen auf PC, iPad (hoch und quer, größere Bretter) und Handy: tippen und wischen, Snake und 2048 zusätzlich mit Steuerkreuz; auf dem Handy öffnet „Einladen“ das Teilen-Menü (z. B. WhatsApp). Android-Handys vibrieren kurz bei Zügen und am Spielende. Jedes Spiel liegt auf einer eigenen Spielfläche mit Symbol, Ton-Knopf und „Vollbild“: Vollbild nutzt den ganzen Bildschirm (im Browser echtes Vollbild, auf dem iPhone füllt das Spiel das Fenster), „Vollbild beenden“ oder Esc beendet es. Bestwerte bleiben auf diesem Gerät. Läuft ohne PC. Online spielen gehen alle Minispiele außer Poker und Nullpegel; Freunde lassen sich auch direkt aus „Freunde & Gruppe“ in jedes dieser Spiele einladen.
 
 ## Tic-Tac-Toe
 Seite: /tictactoe
@@ -384,22 +384,22 @@ Menü Spielbegleiter → Minispiele → Vier gewinnt. 7×6-Feld, Spalte anklicke
 ## Memory
 Seite: /paare
 Stichworte: memory paare karten aufdecken gedächtnis merken bestzeit zu zweit
-Menü Spielbegleiter → Minispiele → Memory. Größen 4×4, 5×4 und 6×6. Allein: Züge und Zeit zählen, Bestzeit pro Größe. Zu zweit an einem Gerät: wer ein Paar findet, darf weiter; am Ende gewinnt, wer mehr Paare hat.
+Menü Spielbegleiter → Minispiele → Memory. Größen 4×4, 5×4 und 6×6. Allein: Züge und Zeit zählen, Bestzeit pro Größe. Zu zweit an einem Gerät: wer ein Paar findet, darf weiter; am Ende gewinnt, wer mehr Paare hat. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselben Karten, die wenigsten Züge gewinnen.
 
 ## Snake
 Seite: /snake
 Stichworte: snake schlange arcade retro wände bestwert
-Menü Spielbegleiter → Minispiele → Snake. Pfeiltasten, WASD, Wischen oder das Steuerkreuz (Handy); Leertaste pausiert. Tempo Gemütlich, Normal oder Schnell; „Mit Wänden“ oder „Durch die Wand“. Bestwert pro Einstellung.
+Menü Spielbegleiter → Minispiele → Snake. Pfeiltasten, WASD, Wischen oder das Steuerkreuz (Handy); Leertaste pausiert. Tempo Gemütlich, Normal oder Schnell; „Mit Wänden“ oder „Durch die Wand“. Bestwert pro Einstellung. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselbe Reihenfolge der Äpfel, wer mehr frisst, gewinnt.
 
 ## 2048
 Seite: /kacheln
 Stichworte: 2048 kacheln schieben verdoppeln puzzle zahlen rückgängig
-Menü Spielbegleiter → Minispiele → 2048. Pfeiltasten, WASD oder wischen schieben alle Kacheln; gleiche verschmelzen. Ein Zug lässt sich rückgängig machen. Das laufende Spiel und der Bestwert werden auf diesem Gerät gemerkt. Nach 2048 kann man weiterspielen.
+Menü Spielbegleiter → Minispiele → 2048. Pfeiltasten, WASD oder wischen schieben alle Kacheln; gleiche verschmelzen. Ein Zug lässt sich rückgängig machen. Das laufende Spiel und der Bestwert werden auf diesem Gerät gemerkt. Nach 2048 kann man weiterspielen. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). 3 Minuten mit demselben Feld, die meisten Punkte gewinnen; das eigene Spiel bleibt gemerkt.
 
 ## Minesweeper
 Seite: /minen
 Stichworte: minesweeper minen minensucher felder flaggen puzzle bestzeit
-Menü Spielbegleiter → Minispiele → Minesweeper. Leicht 9×9 (10 Minen), Mittel 16×16 (40), Schwer 24×16 (70). Linksklick deckt auf, Rechtsklick oder lange drücken setzt eine Flagge (auf dem Handy auch per Schalter „Flaggen setzen“); eine Zahl antippen, deren Flaggen stimmen, deckt den Rest drumherum auf. Der erste Klick ist immer sicher. Bestzeit pro Stufe.
+Menü Spielbegleiter → Minispiele → Minesweeper. Leicht 9×9 (10 Minen), Mittel 16×16 (40), Schwer 24×16 (70). Linksklick deckt auf, Rechtsklick oder lange drücken setzt eine Flagge (auf dem Handy auch per Schalter „Flaggen setzen“); eine Zahl antippen, deren Flaggen stimmen, deckt den Rest drumherum auf. Der erste Klick ist immer sicher. Bestzeit pro Stufe. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Gleich viele Minen für alle, wer zuerst fertig ist, gewinnt.
 
 ## Schere, Stein, Papier
 Seite: /schnick-schnack
@@ -466,7 +466,7 @@ Menü Spielbegleiter → Minispiele → Würfelblock. Fünf Würfel, pro Runde b
 ## Solitär
 Seite: /solitaer
 Stichworte: solitär solitaer patience klondike karten kartenspiel ablegen stapel ass könig
-Menü Spielbegleiter → Minispiele → Solitär. Klondike: Alle Karten nach Farbe von Ass bis König auf die vier Ablagen oben rechts legen. Unten abwärts in abwechselnden Farben (rot/schwarz) bauen, auf leere Spalten nur einen König. Oben links den Stapel antippen, um eine oder drei Karten zu ziehen (umschaltbar); ist er leer, wird der Ablagestapel wieder umgedreht. Eine Karte antippen legt sie automatisch an eine passende Stelle (Ablage zuerst); man kann Karten und ganze Reihen auch mit Maus oder Finger ziehen. „Zurück“ nimmt Züge zurück, „Automatisch ablegen“ erscheint, sobald alle Karten offen sind, „Neu geben“ mischt neu. Zeit, Züge und Bestzeit stehen oben; wenn kein Zug mehr möglich ist, gibt es einen Hinweis.
+Menü Spielbegleiter → Minispiele → Solitär. Klondike: Alle Karten nach Farbe von Ass bis König auf die vier Ablagen oben rechts legen. Unten abwärts in abwechselnden Farben (rot/schwarz) bauen, auf leere Spalten nur einen König. Oben links den Stapel antippen, um eine oder drei Karten zu ziehen (umschaltbar); ist er leer, wird der Ablagestapel wieder umgedreht. Eine Karte antippen legt sie automatisch an eine passende Stelle (Ablage zuerst); man kann Karten und ganze Reihen auch mit Maus oder Finger ziehen. „Zurück“ nimmt Züge zurück, „Automatisch ablegen“ erscheint, sobald alle Karten offen sind, „Neu geben“ mischt neu. Zeit, Züge und Bestzeit stehen oben; wenn kein Zug mehr möglich ist, gibt es einen Hinweis. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselben Karten, wer sie zuerst abräumt, gewinnt.
 
 ## Wortraten
 Seite: /wortraten
@@ -481,12 +481,12 @@ Menü Spielbegleiter → Minispiele → Schiffe versenken. Flotte aus 5 Schiffen
 ## Sudoku
 Seite: /sudoku
 Stichworte: sudoku rätsel zahlen 9x9 notizen tipp fehler bestzeit leicht mittel schwer
-Menü Spielbegleiter → Minispiele → Sudoku. Jedes Rätsel wird neu erzeugt und hat genau eine Lösung (Leicht, Mittel, Schwer). Feld antippen, Zahl wählen; „Notizen“ für kleine Merkzahlen, „Tipp“ füllt ein Feld, „Zurück“ macht rückgängig. „Fehler zeigen“ markiert falsche Zahlen sofort. Bestzeiten je Stufe zählen nur ohne Tipps. Am PC: Ziffern, Pfeiltasten, Entf, N für Notizen. Das laufende Rätsel bleibt auf dem Gerät gespeichert.
+Menü Spielbegleiter → Minispiele → Sudoku. Jedes Rätsel wird neu erzeugt und hat genau eine Lösung (Leicht, Mittel, Schwer). Feld antippen, Zahl wählen; „Notizen“ für kleine Merkzahlen, „Tipp“ füllt ein Feld, „Zurück“ macht rückgängig. „Fehler zeigen“ markiert falsche Zahlen sofort. Bestzeiten je Stufe zählen nur ohne Tipps. Am PC: Ziffern, Pfeiltasten, Entf, N für Notizen. Das laufende Rätsel bleibt auf dem Gerät gespeichert. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dasselbe Rätsel, wer es zuerst löst, gewinnt.
 
 ## Kopfrechnen
 Seite: /kopfrechnen
 Stichworte: kopfrechnen mathe rechnen plus minus mal geteilt 60 sekunden rekord tempo
-Menü Spielbegleiter → Minispiele → Kopfrechnen. 60 Sekunden so viele Aufgaben wie möglich: Leicht (Plus/Minus), Mittel (auch Mal/Geteilt), Schwer (größere Zahlen, gemischte Aufgaben). Richtig gibt einen Punkt, falsch kostet 3 Sekunden; ab Mittel bringt jede 5er-Serie 3 Sekunden extra. Auf Handy/iPad gibt es ein Ziffernfeld, am PC einfach tippen und Enter. Rekord je Stufe bleibt auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Kopfrechnen. 60 Sekunden so viele Aufgaben wie möglich: Leicht (Plus/Minus), Mittel (auch Mal/Geteilt), Schwer (größere Zahlen, gemischte Aufgaben). Richtig gibt einen Punkt, falsch kostet 3 Sekunden; ab Mittel bringt jede 5er-Serie 3 Sekunden extra. Auf Handy/iPad gibt es ein Ziffernfeld, am PC einfach tippen und Enter. Rekord je Stufe bleibt auf dem Gerät. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselben Aufgaben.
 
 ## Poker
 Seite: /poker
@@ -496,17 +496,17 @@ Menü Spielbegleiter → Minispiele → Poker. Texas Hold'em mit Spielgeld (kein
 ## Blackjack
 Seite: /blackjack
 Stichworte: blackjack 21 karten chips geber dealer verdoppeln teilen split versicherung spielgeld
-Menü Spielbegleiter → Minispiele → Blackjack. Gegen den Geber mit Spielgeld (Start 1000 Chips, bleibt auf diesem Gerät gespeichert). Einsatz mit den Chips 5, 10, 25, 100, 500 zusammenklicken, „Austeilen“ (oder „Wieder N“ für den letzten Einsatz). Regeln: 6 Kartenspiele, der Geber zieht bis 17 und bleibt bei weicher 17 stehen, Blackjack zahlt 3:2; Karte, Halten, Verdoppeln (eine Karte), Teilen bis zu 4 Hände (geteilte Asse bekommen nur eine Karte), Versicherung (zahlt 2:1), wenn der Geber ein Ass zeigt. „Tipp“ zeigt für jede Hand den Zug der Grundstrategie. Bei 0 Chips: „Neu anfangen“. Anzeige: Chips, höchster Stand, gewonnene Hände.
+Menü Spielbegleiter → Minispiele → Blackjack. Gegen den Geber mit Spielgeld (Start 1000 Chips, bleibt auf diesem Gerät gespeichert). Einsatz mit den Chips 5, 10, 25, 100, 500 zusammenklicken, „Austeilen“ (oder „Wieder N“ für den letzten Einsatz). Regeln: 6 Kartenspiele, der Geber zieht bis 17 und bleibt bei weicher 17 stehen, Blackjack zahlt 3:2; Karte, Halten, Verdoppeln (eine Karte), Teilen bis zu 4 Hände (geteilte Asse bekommen nur eine Karte), Versicherung (zahlt 2:1), wenn der Geber ein Ass zeigt. „Tipp“ zeigt für jede Hand den Zug der Grundstrategie. Bei 0 Chips: „Neu anfangen“. Anzeige: Chips, höchster Stand, gewonnene Hände. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle beginnen mit 1000 Chips, nach 3 Minuten gewinnt, wer die meisten hat; das eigene Guthaben bleibt unberührt.
 
 ## Air-Hockey
 Seite: /air-hockey
 Stichworte: air hockey airhockey puck schläger tor zu zweit computer tischspiel
-Menü Spielbegleiter → Minispiele → Air-Hockey. Wer zuerst 5, 7 oder 10 Tore schießt (einstellbar), gewinnt. Gegen den Computer (drei Stufen) oder zu zweit an einem Gerät: Jeder steuert mit dem Finger seinen Schläger in seiner Hälfte (Multi-Touch). „Großer Tisch“ zeigt das Spielfeld über den ganzen Bildschirm; im Querformat liegt der Tisch quer (links gegen rechts) – iPad oder Handy flach hinlegen. Nach jedem Tor gibt es eine kurze Pause mit „TOR!“, der Puck zieht eine Spur, Treffer sprühen Funken. Escape oder das X schließt den großen Tisch. Am PC steuert die Maus.
+Menü Spielbegleiter → Minispiele → Air-Hockey. Wer zuerst 5, 7 oder 10 Tore schießt (einstellbar), gewinnt. Gegen den Computer (drei Stufen) oder zu zweit an einem Gerät: Jeder steuert mit dem Finger seinen Schläger in seiner Hälfte (Multi-Touch). „Großer Tisch“ zeigt das Spielfeld über den ganzen Bildschirm; im Querformat liegt der Tisch quer (links gegen rechts) – iPad oder Handy flach hinlegen. Nach jedem Tor gibt es eine kurze Pause mit „TOR!“, der Puck zieht eine Spur, Treffer sprühen Funken. Escape oder das X schließt den großen Tisch. Am PC steuert die Maus. Online verbinden sich die Geräte wenn möglich direkt; reißt die Verbindung ab, geht das Spiel nach dem Wiederverbinden von selbst weiter.
 
 ## Ziegelbrecher
 Seite: /ziegel
 Stichworte: ziegelbrecher ziegel ball schläger mauer arcade level leben rekord
-Menü Spielbegleiter → Minispiele → Ziegelbrecher. Ball mit dem Schläger abprallen lassen und alle Ziegel abräumen; stärkere Ziegel brauchen mehrere Treffer. Wo der Ball auf den Schläger trifft, bestimmt den Winkel. 3 Leben, jedes geschaffte Level gibt ein Leben dazu (bis 5) und wird schneller. Steuerung mit Maus, Finger oder Pfeiltasten; Tippen bzw. Leertaste schießt den Ball ab. Rekord bleibt auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Ziegelbrecher. Ball mit dem Schläger abprallen lassen und alle Ziegel abräumen; stärkere Ziegel brauchen mehrere Treffer. Wo der Ball auf den Schläger trifft, bestimmt den Winkel. 3 Leben, jedes geschaffte Level gibt ein Leben dazu (bis 5) und wird schneller. Steuerung mit Maus, Finger oder Pfeiltasten; Tippen bzw. Leertaste schießt den Ball ab. Rekord bleibt auf dem Gerät. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). 5 Minuten, die meisten Punkte gewinnen.
 
 ## Aim-Trainer und Reaktionstest
 Seite: /aim
@@ -814,17 +814,17 @@ Menü Spielbegleiter → Minispiele → Welt-Raten. Du stehst irgendwo auf der W
 ## Geografie
 Seite: /geografie
 Stichworte: geografie länder umrisse zeichnen weltkarte hauptstädte karte quiz erdkunde duell einwohner fläche
-Menü Spielbegleiter → Minispiele → Geografie. Fünf Modi: „Umriss“ (Land am Umriss erkennen, vier Antworten), „Zeichnen“ (den Umriss eines Landes selbst malen – bewertet wird die Form, nicht Größe oder Ort; bis zu drei Sterne), „Weltkarte“ (ein genanntes Land auf der Karte antippen, mit Zoomen und Verschieben), „Hauptstädte“ und „Duell“ (hat das Land mehr oder weniger Einwohner bzw. Fläche). Nach Region filterbar, Bestwerte bleiben auf diesem Gerät. Daten: Natural Earth (gemeinfrei) und mledoze/countries (ODbL); sehr kleine Länder fehlen bei den Umrissen. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Geografie. Fünf Modi: „Umriss“ (Land am Umriss erkennen, vier Antworten), „Zeichnen“ (den Umriss eines Landes selbst malen – bewertet wird die Form, nicht Größe oder Ort; bis zu drei Sterne), „Weltkarte“ (ein genanntes Land auf der Karte antippen, mit Zoomen und Verschieben), „Hauptstädte“ und „Duell“ (hat das Land mehr oder weniger Einwohner bzw. Fläche). Nach Region filterbar, Bestwerte bleiben auf diesem Gerät. Daten: Natural Earth (gemeinfrei) und mledoze/countries (ODbL); sehr kleine Länder fehlen bei den Umrissen. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselben Länder.
 
 ## Blockfall
 Seite: /blockfall
 Stichworte: blockfall tetris blöcke steine reihen fallen hold geisterstein arcade
-Menü Spielbegleiter → Minispiele → Blockfall. Tetris-Spiel: Teile drehen und lückenlos stapeln, volle Reihen verschwinden. Pfeiltasten bewegen und drehen, Z dreht zurück, Leertaste lässt fallen, C hält ein Teil zurück, P pausiert; am Handy Tasten auf dem Bildschirm. Mit Vorschau der nächsten drei Teile, Geisterstein und Startstufe. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Blockfall. Tetris-Spiel: Teile drehen und lückenlos stapeln, volle Reihen verschwinden. Pfeiltasten bewegen und drehen, Z dreht zurück, Leertaste lässt fallen, C hält ein Teil zurück, P pausiert; am Handy Tasten auf dem Bildschirm. Mit Vorschau der nächsten drei Teile, Geisterstein und Startstufe. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselben Blöcke und sehen die Felder der anderen; wer zwei oder mehr Reihen auf einmal löscht, schickt den anderen Reihen.
 
 ## Wörtle
 Seite: /woertle
 Stichworte: wörtle wortle wordle wort raten buchstaben fünf wort des tages
-Menü Spielbegleiter → Minispiele → Wörtle. Deutsches Wortraten mit fünf Buchstaben und sechs Versuchen; grün = richtiger Platz, gelb = Buchstabe woanders. „Wort des Tages“ ist für alle gleich, „Zufallswort“ für beliebig viele Runden. Ergebnis lässt sich kopieren und teilen. Wörter: enz/german-wordlist, Häufigkeit: hermitdave/FrequencyWords. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Wörtle. Deutsches Wortraten mit fünf Buchstaben und sechs Versuchen; grün = richtiger Platz, gelb = Buchstabe woanders. „Wort des Tages“ ist für alle gleich, „Zufallswort“ für beliebig viele Runden. Ergebnis lässt sich kopieren und teilen. Wörter: enz/german-wordlist, Häufigkeit: hermitdave/FrequencyWords. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle suchen dasselbe Wort.
 
 ## Fünf in Reihe
 Seite: /fuenf-in-reihe
@@ -834,7 +834,7 @@ Menü Spielbegleiter → Minispiele → Fünf in Reihe (Gomoku). 15×15-Brett: w
 ## Sternenwächter
 Seite: /sternenwaechter
 Stichworte: sternenwächter invaders space shooter schießen wellen aliens arcade
-Menü Spielbegleiter → Minispiele → Sternenwächter. Weltraum-Ballerspiel in Wellen: Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen; am Handy Finger ziehen, geschossen wird automatisch. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Sternenwächter. Weltraum-Ballerspiel in Wellen: Pfeiltasten oder A/D zum Fliegen, Leertaste zum Schießen; am Handy Finger ziehen, geschossen wird automatisch. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). 5 Minuten, die meisten Punkte gewinnen.
 
 ## Blockrätsel
 Seite: /blockraetsel
@@ -844,12 +844,12 @@ Menü Spielbegleiter → Minispiele → Blockrätsel. Blöcke aufs 8×8-Feld tip
 ## Schrauben-Sortierer
 Seite: /schrauben
 Stichworte: schrauben sortierer muttern nuts bolts farben sortieren level schwierigkeit
-Menü Spielbegleiter → Minispiele → Schrauben-Sortierer. Muttern nur auf gleiche Farbe oder eine leere Schraube legen, bis jede Schraube eine Farbe hat. Vier Schwierigkeiten (bis Extra schwer), viele Level, Rückgängig, Hinweis und bis zu zwei zusätzliche Schrauben.
+Menü Spielbegleiter → Minispiele → Schrauben-Sortierer. Muttern nur auf gleiche Farbe oder eine leere Schraube legen, bis jede Schraube eine Farbe hat. Vier Schwierigkeiten (bis Extra schwer), viele Level, Rückgängig, Hinweis und bis zu zwei zusätzliche Schrauben. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dasselbe Rätsel.
 
 ## Wandsprung
 Seite: /wandsprung
 Stichworte: wandsprung wand springen ninja kisten säulen cpu gegner duell punkte zu zweit arcade schwierigkeit
-Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), auf Wunsch mit CPU-Gegnern (ohne eigenen Knopf), vier Schwierigkeiten. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt, wer zuerst 5 Punkte hat, gewinnt; allein bleibt der Rekord pro Stufe auf dem Gerät.
+Menü Spielbegleiter → Minispiele → Wandsprung. Tippen springt zur anderen Wand; Kisten und Säulen ausweichen. Allein oder mit bis zu vier Spielern an einem Gerät (Tasten A, L, Z, M), auf Wunsch mit CPU-Gegnern (ohne eigenen Knopf), vier Schwierigkeiten. Im Duell gibt es für jeden Sturz eines Gegners einen Punkt, wer zuerst 5 Punkte hat, gewinnt; allein bleibt der Rekord pro Stufe auf dem Gerät. Online: Modus „Online“, 2 bis 4 Spieler live auf derselben Strecke; jeder im Raum kann starten.
 
 ## ABSAUFEN!
 Seite: /spiele/absaufen
@@ -864,52 +864,52 @@ Menü Spielbegleiter → Minispiele → Nullpegel. Taktischer 5-gegen-5-Shooter 
 ## Minigolf
 Seite: /minigolf
 Stichworte: minigolf golf putten loch bahn hole in one windmühle wasser sand zu zweit punkte
-Menü Spielbegleiter → Minispiele → Minigolf. Ein Schlag pro Bahn: vom Ball wegziehen und loslassen, jedes Loch ist mit einem Schlag schaffbar (oft über die Bande). Jeder Treffer bringt einen Punkt, wer zuerst 10 Punkte hat, gewinnt; bei Gleichstand geht es weiter. 1–4 Spieler abwechselnd an einem Gerät; allein zählt, wie viele Löcher du mit 3 Fehlschüssen schaffst, auch als Online-Duell.
+Menü Spielbegleiter → Minispiele → Minigolf. Ein Schlag pro Bahn: vom Ball wegziehen und loslassen, jedes Loch ist mit einem Schlag schaffbar (oft über die Bande). Jeder Treffer bringt einen Punkt, wer zuerst 10 Punkte hat, gewinnt; bei Gleichstand geht es weiter. 1–4 Spieler abwechselnd an einem Gerät; allein zählt, wie viele Löcher du mit 3 Fehlschüssen schaffst. Online: Modus „Online“, 2 bis 4 Spieler abwechselnd, die anderen sehen jeden Schlag; pro Schlag 60 Sekunden.
 
 ## Kopfball-Fußball
 Seite: /kopfball
 Stichworte: kopfball fußball fussball tor ball köpfen zu zweit computer schwierigkeit
-Menü Spielbegleiter → Minispiele → Kopfball-Fußball. Laufen, springen und den Ball ins gegnerische Tor köpfen; wer zuerst fünf Tore hat, gewinnt. Gegen den Computer (vier Schwierigkeiten) oder zu zweit an einem Gerät (Blau A, D, W – Rot Pfeiltasten) oder per Knöpfen.
+Menü Spielbegleiter → Minispiele → Kopfball-Fußball. Laufen, springen und den Ball ins gegnerische Tor köpfen; wer zuerst fünf Tore hat, gewinnt. Gegen den Computer (vier Schwierigkeiten) oder zu zweit an einem Gerät (Blau A, D, W – Rot Pfeiltasten) oder per Knöpfen. Oder online mit Raumcode (Modus „Online“); jeder von beiden kann starten.
 
 ## Tauziehen
 Seite: /tauziehen
 Stichworte: tauziehen tippen knoten ziehen zu zweit computer schwierigkeit
-Menü Spielbegleiter → Minispiele → Tauziehen. So schnell wie möglich tippen, der Knoten wandert zur eigenen Seite. Gegen den Computer (vier Schwierigkeiten) oder zu zweit (Blau Taste A, Rot Taste L).
+Menü Spielbegleiter → Minispiele → Tauziehen. So schnell wie möglich tippen, der Knoten wandert zur eigenen Seite. Gegen den Computer (vier Schwierigkeiten) oder zu zweit (Blau Taste A, Rot Taste L). Oder online mit Raumcode (Modus „Online“); jeder von beiden kann starten.
 
 ## Gravity Run
 Seite: /gravity-run
 Stichworte: gravity run schwerkraft wechseln rennen blöcke boden decke löcher stacheln kamera vier spieler schwierigkeit
-Menü Spielbegleiter → Minispiele → Gravity Run. Tippen wechselt die Schwerkraft zwischen Boden und Decke, die Figur dreht sich mit den Füßen zum Boden. Alle laufen auf derselben Strecke: Blöcke sind fest (man kann darauf landen), Stacheln und Löcher sind tödlich, und wer hinter dem Bildrand hängen bleibt, ist raus. Allein oder mit bis zu vier Spielern (Tasten A, L, Z, M), vier Schwierigkeiten.
+Menü Spielbegleiter → Minispiele → Gravity Run. Tippen wechselt die Schwerkraft zwischen Boden und Decke, die Figur dreht sich mit den Füßen zum Boden. Alle laufen auf derselben Strecke: Blöcke sind fest (man kann darauf landen), Stacheln und Löcher sind tödlich, und wer hinter dem Bildrand hängen bleibt, ist raus. Allein oder mit bis zu vier Spielern (Tasten A, L, Z, M), vier Schwierigkeiten. Online: Modus „Online“, 2 bis 4 Spieler live auf derselben Strecke; jeder im Raum kann starten.
 
 ## Flatterflug
 Seite: /flatterflug
 Stichworte: flatterflug flappy vogel lücken hindernisse arcade
-Menü Spielbegleiter → Minispiele → Flatterflug. Tippen, klicken oder Leertaste lässt die Figur flattern; durch die Lücken fliegen, ohne anzustoßen. Bestwert bleibt auf diesem Gerät. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Flatterflug. Tippen, klicken oder Leertaste lässt die Figur flattern; durch die Lücken fliegen, ohne anzustoßen. Bestwert bleibt auf diesem Gerät. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle fliegen durch dieselben Lücken, die anderen sieht man live mitfliegen.
 
 ## Merkmuster
 Seite: /merkmuster
 Stichworte: merkmuster simon merken lichter töne reihenfolge gedächtnis
-Menü Spielbegleiter → Minispiele → Merkmuster. Die Reihenfolge der leuchtenden Felder merken und nachtippen; jede Runde kommt ein Ton dazu. Tasten 1–4 gehen auch. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Merkmuster. Die Reihenfolge der leuchtenden Felder merken und nachtippen; jede Runde kommt ein Ton dazu. Tasten 1–4 gehen auch. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dieselbe Reihenfolge.
 
 ## Lichter aus
 Seite: /lichter-aus
 Stichworte: lichter aus lights out puzzle lampen logik knobeln
-Menü Spielbegleiter → Minispiele → Lichter aus. Ein Tipp auf eine Lampe schaltet sie und ihre vier Nachbarn um; alle ausmachen, mit möglichst wenigen Zügen. „Tipp“ zeigt ein Feld einer kürzesten Lösung. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Lichter aus. Ein Tipp auf eine Lampe schaltet sie und ihre vier Nachbarn um; alle ausmachen, mit möglichst wenigen Zügen. „Tipp“ zeigt ein Feld einer kürzesten Lösung. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dasselbe Rätsel, die wenigsten Züge gewinnen.
 
 ## Schiebepuzzle
 Seite: /schiebepuzzle
 Stichworte: schiebepuzzle schieben zahlen puzzle fünfzehn 15 kacheln
-Menü Spielbegleiter → Minispiele → Schiebepuzzle. Zahlen in die richtige Reihenfolge schieben, die Lücke ist unten rechts; mehrere Steine in einer Reihe lassen sich auf einmal schieben, Pfeiltasten gehen auch. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Schiebepuzzle. Zahlen in die richtige Reihenfolge schieben, die Lücke ist unten rechts; mehrere Steine in einer Reihe lassen sich auf einmal schieben, Pfeiltasten gehen auch. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle bekommen dasselbe Puzzle, die wenigsten Züge gewinnen.
 
 ## Tippmeister
 Seite: /tippen
 Stichworte: tippmeister tippen schreiben tastatur wörter pro minute geschwindigkeit
-Menü Spielbegleiter → Minispiele → Tippmeister. 60 Sekunden Wörter tippen, Leertaste nach jedem Wort; gezählt werden nur richtig getippte Wörter (fünf Buchstaben = ein Wort). Zeigt Wörter pro Minute und Genauigkeit. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Tippmeister. 60 Sekunden Wörter tippen, Leertaste nach jedem Wort; gezählt werden nur richtig getippte Wörter (fünf Buchstaben = ein Wort). Zeigt Wörter pro Minute und Genauigkeit. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Alle tippen denselben Text.
 
 ## Reaktionstest
 Seite: /reaktion
 Stichworte: reaktionstest reaktion reflex schnell tippen millisekunden
-Menü Spielbegleiter → Minispiele → Reaktionstest. Sobald der Bildschirm grün wird, so schnell wie möglich tippen; fünf Versuche, der Durchschnitt zählt. Zu früh tippen zählt nicht. Läuft ohne PC.
+Menü Spielbegleiter → Minispiele → Reaktionstest. Sobald der Bildschirm grün wird, so schnell wie möglich tippen; fünf Versuche, der Durchschnitt zählt. Zu früh tippen zählt nicht. Läuft ohne PC. Online: „Online spielen“ antippen, Raum erstellen, Code oder Link teilen (2 bis 8 Spieler). Der schnellste Schnitt gewinnt.
 
 ## Helfer
 Seite: /helfer

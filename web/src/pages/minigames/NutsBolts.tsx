@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Lightbulb, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { ScoreDuel } from "./ScoreDuel";
+import { seeded } from "../../lib/minigames";
 import { Button } from "../../components/ui";
 import { NB_CAP, NB_DIFFS, nbBoltDone, nbCanMove, nbDone, nbGenerate, nbHint, nbMove, nbStuck, type NbBolts, type NbDiff } from "../../lib/nutsbolts";
 import { DiffIntro } from "./DiffIntro";
@@ -37,7 +38,8 @@ export default function NutsBolts() {
   const [anim, setAnim] = useState<{ i: number; kind: "drop" | "done" | "wrong" } | null>(null), [sel, setSel] = useState<number | null>(null), [hint, setHint] = useState<[number, number] | null>(null), [extra, setExtra] = useState(0), [moves, setMoves] = useState(0);
 
   const play = (i: number, kind: "drop" | "done" | "wrong", ms = 800) => { setAnim({ i, kind }); setTimeout(() => setAnim((a) => (a && a.i === i && a.kind === kind ? null : a)), ms); };
-  function load(lv: number) { const b = nbGenerate(diff, lv); initial.current = b; hist.current = []; setBolts(b); setLevel(lv); setSel(null); setHint(null); setExtra(0); setMoves(0); setStarted(true); }
+  const [duel, setDuel] = useState(false);
+  function load(lv: number, d = diff, seed?: number) { const b = seed === undefined ? nbGenerate(d, lv) : nbGenerate(d, lv, seeded(seed)); initial.current = b; hist.current = []; setBolts(b); setLevel(lv); setSel(null); setHint(null); setExtra(0); setMoves(0); setStarted(true); }
   function restart() { hist.current = []; setBolts(initial.current.map((x) => x.slice())); setSel(null); setHint(null); setExtra(0); setMoves(0); }
   function tapBolt(i: number) {
     if (nbDone(bolts)) return;
@@ -53,16 +55,18 @@ export default function NutsBolts() {
   }
   function undo() { const h = hist.current.pop(); if (!h) return; setBolts(h); setSel(null); setHint(null); setMoves((m) => Math.max(0, m - 1)); sfx("tap"); }
   function addBolt() { if (extra >= 2 || nbDone(bolts)) return; hist.current.push(bolts); setBolts([...bolts, []]); setExtra(extra + 1); sfx("drop"); }
-  function showHint() { const h = nbHint(bolts); if (h) { setHint(h); setSel(null); sfx("tap"); setTimeout(() => setHint(null), 2500); } }
+  function showHint() { if (duel) return; const h = nbHint(bolts); if (h) { setHint(h); setSel(null); sfx("tap"); setTimeout(() => setHint(null), 2500); } }
 
-  if (!started) return (
+  const online = <ScoreDuel key="duel" game="nutsbolts" path="/schrauben" score={moves} over={started && nbDone(bolts)} lower rule={t("Alle bekommen dasselbe Rätsel – die wenigsten Züge gewinnen, bei Gleichstand die kürzere Zeit.")} cfg={{ d: diff, l: started ? level : 1 }}
+    onStart={(x, c) => { const o = c as { d: NbDiff; l: number }; setDiff(o.d); load(o.l, o.d, x); }} onActive={setDuel} />;
+  if (!started) return (<>{online}
     <DiffIntro title="Schrauben-Sortierer" text="Bewege die Muttern zwischen den Schrauben, bis auf jeder Schraube nur noch Muttern einer Farbe sind. Du darfst eine Mutter nur auf eine Mutter derselben Farbe oder auf eine leere Schraube legen." labels={NB_DIFFS.map((d) => d.label)}
       index={IDX.indexOf(diff)} onIndex={(i) => setDiff(IDX[i])} onPlay={() => load(1)}
       art={<div className="nb-art">{[0, 1, 2].map((k) => <div key={k}>{[0, 1, 2].map((j) => <img key={j} src={NUT[(k * 3 + j * 2) % 12]} alt="" draggable={false} />)}</div>)}</div>} />
-  );
+  </>);
   const done = nbDone(bolts), stuck = !done && nbStuck(bolts) && extra >= 2;
   const cols = bolts.length > 6 ? 5 : Math.min(bolts.length, 4);
-  return (
+  return (<>{online}
     <Imm onBack={() => setStarted(false)} bg="#261743">
     <div className="stack nb">
       <div className="nb-top">
@@ -89,11 +93,10 @@ export default function NutsBolts() {
         <Button icon={<Plus size={16} />} onClick={addBolt} disabled={extra >= 2 || done} aria-label={t("Schraube hinzufügen")} title={t("Schraube hinzufügen")}>{2 - extra}</Button>
         <Button icon={<Lightbulb size={16} />} onClick={showHint} disabled={done}>{t("Hinweis")}</Button>
       </div>
-      <ScoreDuel game="nutsbolts" path="/schrauben" score={moves} over={done} lower />
       {stuck && <Result kind="lose" title={t("Festgefahren")} text={t("Kein Zug mehr möglich – mach Züge rückgängig oder starte neu.")} silent />}
       {done && <Result kind="win" title={t("Geschafft!")} text={t("Level {n} in {m} Zügen.", { n: level, m: moves })} action={<Button variant="primary" onClick={() => load(level + 1)}>{t("Nächstes Level")}</Button>} />}
       {(bestLevel[diff] ?? 0) > 0 && <p className="tiny muted" style={{ textAlign: "center", margin: 0 }}>{t("Bestes Level: {n}", { n: bestLevel[diff] })}</p>}
     </div>
     </Imm>
-  );
+  </>);
 }

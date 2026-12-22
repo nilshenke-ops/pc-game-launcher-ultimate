@@ -19,7 +19,7 @@ export function Face({ level, tone }: { level: number; tone: string }) {
     </svg>
   );
 }
-export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, art, hero }: { title: string; text: string; labels: string[]; index: number; onIndex: (i: number) => void; onPlay: () => void; extra?: ReactNode; art?: ReactNode; hero?: string }) {
+export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, art, hero, wait }: { /** the play button waits, e.g. for a second player online */ wait?: boolean; title: string; text: string; labels: string[]; index: number; onIndex: (i: number) => void; onPlay: () => void; extra?: ReactNode; art?: ReactNode; hero?: string }) {
   const tone = TONES[index] ?? TONES[0], [help, setHelp] = useState(false), nav = useNavigate();
   const fill = labels.length > 1 ? `${(index / (labels.length - 1)) * 82 + 12}%` : "100%";
   return createPortal(
@@ -37,7 +37,7 @@ export function DiffIntro({ title, text, labels, index, onIndex, onPlay, extra, 
         <p className="di-cap">{t("Passe die Schwierigkeit mit dem Regler an")}</p>
         {extra}
         <div className="di-row">
-          <button type="button" className="di-play" onClick={onPlay}>{t("Spielen")}</button>
+          <button type="button" className="di-play" onClick={onPlay} disabled={wait}>{t("Spielen")}</button>
           <button type="button" className="di-help" onClick={() => setHelp(!help)} aria-label={t("Hilfe")} aria-pressed={help}>?</button>
         </div>
         {help && <p className="di-cap" style={{ fontWeight: 600 }}>{t(text)}</p>}
