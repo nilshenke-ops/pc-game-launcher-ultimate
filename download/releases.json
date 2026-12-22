@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.204.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion.exe",
+    "size": 109640452,
+    "sha256": "9d47249033b85a72da9a714802a10573be3cc4d3beb07bc1b4357739c82750c7",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.204.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion-3.204.0-win-x64.zip",
+      "size": 103901715,
+      "sha256": "0dd6dc6bb0c8288cff7fb969556a858a51a0ab2ecdbf169f96bc784bb9416ae2"
+    },
+    "notes": "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand. · **Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen. · **Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt.",
+    "changes": {
+      "neu": [
+        "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand.",
+        "**Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen.",
+        "**Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "niqc7B39rhXjqoin7CQV+F/1cAgtHFOCnRPqZ7RtUxPJMMfEyW6aTXxv56EJPHN+KOaIcj804cFihQb58UIvnQ=="
+  },
+  {
     "version": "3.203.1",
     "date": "2026-12-21",
     "channel": "stable",
@@ -1209,31 +1235,5 @@
       ]
     },
     "signature": "LAIfcgjtokY7qQAzkg5iFiJaS0lx1aINm+PwE/m7JsIlOeCgso1jE1OiyIV14THxzCgleIj8eU3xC0Jt7v59sg=="
-  },
-  {
-    "version": "3.161.0",
-    "date": "2026-12-18",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion.exe",
-    "size": 109568181,
-    "sha256": "8e7a24c88fac70a2848a618c9e6751edf54834c3aadc65f07a6804613aa2e75e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.161.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.161.0/PCGameLauncherCompanion-3.161.0-win-x64.zip",
-      "size": 103829641,
-      "sha256": "d472876658e465b94ce9e14011e837913883f9ded6a3e36580d6852d1c2d4119"
-    },
-    "notes": "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge. · Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld. · Neue Tests für Kombo-Punkte und überlappende Platzierungen.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Blockrätsel: Die Punktzahl zählt hoch wie im Original, bei Linien erscheinen Lobwörter (Gut, Super, Toll, Genial), am Ende zeigt die Ergebnis-Karte Reihen, Serie und Züge.",
-        "Blockrätsel: Ton lässt sich im Zahnrad-Menü ausschalten, Bedienung per Tastatur (1–3 Block wählen, Pfeiltasten, Enter, Esc) und Screenreader-Beschriftungen für das Spielfeld.",
-        "Neue Tests für Kombo-Punkte und überlappende Platzierungen."
-      ],
-      "behoben": []
-    },
-    "signature": "AxN9IMecrLdtTh6NZIB2atqR8WE3/lKKUQNz1sJaoGCl8BQvRiByImU3fBTZ8qUB2dlJ4cGBFjx5+5HBIlxzSg=="
   }
 ]
