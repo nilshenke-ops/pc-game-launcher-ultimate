@@ -479,8 +479,8 @@ export class World {
       else { a.root.position.set(r.x, r.y, r.z); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
       a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote, pitch: p1.pitch, vy: p1.vy });
-      a.label.visible = near < 16 && near > 0.8;
-      const ls = Math.max(0.2, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
+      a.label.visible = near < 16 && near > 1.1;
+      const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;
       this.footsteps(r, speed, p1.flags, dt);
       if (this.voice.on && this.time - r.voiceAt > 0.1) { r.voiceAt = this.time; this.voice.volume(id, near, (p1.flags & FLAG.talking) > 0); }
