@@ -3686,3 +3686,6 @@ select.input { text-overflow: ellipsis; }
 .fl-peer-muted { display: inline-flex; align-items: center; gap: 4px; color: #fbbf24; }
 .fl-invites { bottom: calc(16px + env(safe-area-inset-bottom)); }
 @media (max-width: 760px) { .fl-invites { bottom: calc(108px + env(safe-area-inset-bottom)); } }
+.fl-auto { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.fl-auto input { margin-top: 3px; }
+.fl-auto span { display: flex; flex-direction: column; gap: 2px; }

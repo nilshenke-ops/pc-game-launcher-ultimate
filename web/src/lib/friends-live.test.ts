@@ -25,6 +25,10 @@ describe("friends live", () => {
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "chess" })).toBe(true);
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "bad", g: "chess" })).toBe(false);
     expect(validMsg({ a: "boom" })).toBe(false);
+    expect(validMsg({ a: "ty", c: "ABC234" })).toBe(true);
+    expect(validMsg({ a: "dl", k: "q", c: "ABC234", id: "lq1abc23" })).toBe(true);
+    expect(validMsg({ a: "dl", k: "o", c: "ABC234", id: "lq1abc23" })).toBe(false);
+    expect(validMsg({ a: "dl", k: "o", c: "ABC234", id: "lq1abc23", sdp: "v=0" + "a".repeat(9000) })).toBe(false);
     expect(validMsg(null)).toBe(false);
   });
   it("accepts an invite to any online game, but not to an unknown one", () => {

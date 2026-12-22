@@ -2,6 +2,7 @@
 // and the invite card that pops up anywhere in the app.
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { autoDirect, sendTyping, setAutoDirect } from "../lib/friends-live";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Share2, Trash2, Unplug, UserPlus, Users, Volume2, VolumeX, X } from "lucide-react";
 import { t } from "../lib/i18n";
@@ -96,7 +97,7 @@ function GamePick({ onPick }: { onPick: (game: string) => void }) {
 
 /** One conversation: the messages kept on this device, and a box to write. */
 function FriendChat({ code, name, online, onClose }: { code: string; name: string; online: boolean; onClose: () => void }) {
-  useFriendsLive(); // re-render on every new message
+  const live = useFriendsLive(); // re-render on every new message
   const [text, setText] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const msgs = chatHistory(code);
@@ -105,7 +106,7 @@ function FriendChat({ code, name, online, onClose }: { code: string; name: strin
   const send = () => { if (sendChat(code, text) !== "empty") setText(""); };
   return (
     <div className="fl-chat">
-      <div className="fl-chat-head"><span className="fl-avatar sm" aria-hidden>{name.slice(0, 1).toUpperCase()}<i className={`fl-dot ${online ? "on" : ""}`} /></span><div className="grow"><b>{t("Chat mit {n}").replace("{n}", name)}</b><small className="muted">{online ? t("Online") : t("Offline")}</small></div><Button size="sm" variant="ghost" icon={<X size={15} />} aria-label={t("Schließen")} onClick={onClose} /></div>
+      <div className="fl-chat-head"><span className="fl-avatar sm" aria-hidden>{name.slice(0, 1).toUpperCase()}<i className={`fl-dot ${online ? "on" : ""}`} /></span><div className="grow"><b>{t("Chat mit {n}").replace("{n}", name)}</b><small className="muted">{online && live.typing[code] ? t("{n} schreibt …").replace("{n}", name) : online ? t("Online") : t("Offline")}</small></div><Button size="sm" variant="ghost" icon={<X size={15} />} aria-label={t("Schließen")} onClick={onClose} /></div>
       <div className="fl-chat-msgs" ref={box} role="log" aria-live="polite">
         {msgs.length === 0 && <p className="muted tiny">{t("Noch keine Nachrichten. Schreib los – gespeichert wird nur auf euren Geräten.")}</p>}
         {msgs.map((m) => (
@@ -117,7 +118,7 @@ function FriendChat({ code, name, online, onClose }: { code: string; name: strin
       </div>
       {!online && <p className="muted tiny">{t("{n} ist gerade offline – deine Nachricht wartet auf diesem Gerät und geht raus, sobald {n} online ist (die Seite muss dann offen sein).").replace(/\{n\}/g, name)}</p>}
       <div className="fl-add">
-        <input className="input" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder={t("Nachricht schreiben …")} aria-label={t("Nachricht schreiben …")} onKeyDown={(e) => e.key === "Enter" && send()} />
+        <input className="input" value={text} maxLength={500} onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) sendTyping(code); }} placeholder={t("Nachricht schreiben …")} aria-label={t("Nachricht schreiben …")} onKeyDown={(e) => e.key === "Enter" && send()} />
         <Button size="sm" variant="primary" icon={<Send size={15} />} disabled={!text.trim()} onClick={send}>{t("Senden")}</Button>
       </div>
     </div>
@@ -130,6 +131,7 @@ function DirectConnect({ initial, start }: { initial: string; start: boolean }) 
   const [link, setLink] = useState(""), [qr, setQr] = useState(""), [answer, setAnswer] = useState(""), [from, setFrom] = useState("");
   const [input, setInput] = useState(initial), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
   const live = useFriendsLive();
+  const auto = autoDirect();
   const linked = Object.values(live.status).filter((s) => s.direct).length, was = useRef(linked);
   useEffect(() => { if (start) setOpen(true); }, [start]);
   useEffect(() => { if (initial) { setInput(initial); setOpen(true); } }, [initial]);
@@ -159,6 +161,7 @@ function DirectConnect({ initial, start }: { initial: string; start: boolean }) 
       <button type="button" className="fl-direct-head" aria-expanded={open} onClick={() => setOpen(!open)}><Unplug size={17} aria-hidden /><b>{t("Ohne Cloud verbinden")}</b><small className="muted">{linked ? t("{n} direkt verbunden").replace("{n}", String(linked)) : t("direkt von Gerät zu Gerät")}</small></button>
       {open && (
         <div className="fl-direct-body">
+          <label className="fl-auto"><input type="checkbox" checked={auto} onChange={(e) => setAutoDirect(e.target.checked)} /><span><b>{t("Automatisch direkt verbinden")}</b><small className="muted">{t("Solange die Cloud läuft, verbinden sich eure Geräte von selbst – ohne Codes. Fällt sie aus, gehen Chat und Anrufe weiter. Ihr müsst es beide einschalten; dein Freund kann dann deine Netzwerkadresse sehen.")}</small></span></label>
           {!answer && <div className="fl-step"><i>1</i><div><b>{t("Einladung schicken")}</b>
             {link ? <div className="fl-code-out">{qr && <img src={qr} alt={t("QR-Code der Einladung")} />}<div><Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void send(link)}>{t("Einladung teilen")}</Button><small className="muted">{t("Dein Freund öffnet sie und schickt dir einen Antwort-Code. Lass diese Seite so lange offen.")}</small></div></div>
               : <Button size="sm" variant="primary" disabled={busy} onClick={() => void invite()}>{t("Einladung erstellen")}</Button>}</div></div>}
@@ -238,7 +241,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
         <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Freundescode oder Link")} aria-label={t("Freundescode oder Link")} onKeyDown={(e) => e.key === "Enter" && input.trim() && add()} />
         <Button size="sm" icon={<UserPlus size={15} />} disabled={!input.trim()} onClick={add}>{t("Hinzufügen")}</Button>
       </div>
-      {noCloud && <p className="fl-nocloud" role="status">{t("Die Cloud ist gerade nicht erreichbar. Deine Freunde und Chats sind trotzdem da – verbinde dich direkt, ohne Cloud.")}</p>}
+      {noCloud && <p className="fl-nocloud" role="status">{list.some((f) => live.status[f.code]?.direct) ? t("Die Cloud ist gerade nicht erreichbar. Direkt verbundene Freunde erreichst du weiter.") : t("Die Cloud ist gerade nicht erreichbar. Deine Freunde und Chats sind trotzdem da – verbinde dich direkt, ohne Cloud.")}</p>}
       {(!compact || noCloud) && <DirectConnect initial={params.get("direct") ?? ""} start={noCloud} />}
       <Strangers open={chatWith} onOpen={setChatWith} />
       {chatWith && !list.some((f) => f.code === chatWith) && <FriendChat code={chatWith} name={friendName(chatWith)} online={false} onClose={() => setChatWith(null)} />}

@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.208.0 – 2026-12-22
+
+### Neu
+- Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter.
+- Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt.
+
+### Verbessert
+- Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist.
+
+### Hinweis
+- Das automatische Verbinden ist ausgeschaltet, bis du es willst: Dein Freund kann dabei deine Netzwerkadresse sehen. Zum Verbinden selbst muss die Cloud kurz erreichbar sein; ohne sie gehen weiterhin die Codes.
+
 ## 3.207.0 – 2026-12-22
 
 ### Neu

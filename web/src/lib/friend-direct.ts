@@ -48,6 +48,9 @@ const raw = (code: string, o: unknown): boolean => { const l = links.get(code); 
 export const sendDirect = (code: string, d: unknown) => raw(code, { d });
 export function closeDirect(code: string) { const l = links.get(code); if (l) { try { l.pc.close(); } catch { /* gone */ } down(l); links.delete(code); } }
 
+// leaving the page: the friend sees it at once instead of after a timeout
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("pagehide", () => { for (const c of [...links.keys()]) closeDirect(c); });
+
 /** Resolves when all own addresses are known (or after a few seconds with those found so far). */
 export const gathered = (p: RTCPeerConnection, ms = 4000) => new Promise<void>((res) => {
   if (p.iceGatheringState === "complete") return res();
@@ -97,6 +100,29 @@ export async function acceptAnswer(x: Token): Promise<boolean> {
   const w = waiting; if (!w || w.id !== x.id) return false;
   await w.pc.setRemoteDescription({ type: "answer", sdp: x.sdp });
   waiting = null; adopt(x.c, x.n, w.pc, w.dc); return true;
+}
+
+// The same three steps without codes: friends-live carries the messages through the cloud while it is there (3.208).
+const offers = new Map<string, { id: string; pc: RTCPeerConnection; dc: RTCDataChannel }>();
+export async function offerTo(code: string, id: string): Promise<string> {
+  const { pc, dc } = newPc(), mine = { id, pc, dc }; dropOffer(code); offers.set(code, mine);
+  setTimeout(() => { if (offers.get(code) === mine) dropOffer(code); }, 40_000);
+  await pc.setLocalDescription(await pc.createOffer()); await gathered(pc, 2500);
+  return pc.localDescription!.sdp;
+}
+function dropOffer(code: string) { const o = offers.get(code); if (o) { offers.delete(code); try { o.pc.close(); } catch { /* gone */ } } }
+export async function answerFrom(code: string, name: string, sdp: string): Promise<string> {
+  const { pc, dc } = newPc();
+  try { await pc.setRemoteDescription({ type: "offer", sdp }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc, 2500); }
+  catch (e) { pc.close(); throw e; }
+  if (directUp(code)) { pc.close(); throw new Error("already connected"); }
+  adopt(code, name, pc, dc); return pc.localDescription!.sdp;
+}
+export async function acceptFrom(code: string, name: string, id: string, sdp: string): Promise<void> {
+  const o = offers.get(code); if (!o || o.id !== id) return;
+  offers.delete(code);
+  try { await o.pc.setRemoteDescription({ type: "answer", sdp }); } catch { o.pc.close(); return; }
+  if (directUp(code)) o.pc.close(); else adopt(code, name, o.pc, o.dc);
 }
 
 // ---------------------------------------------------------------------------------- two-player rooms over a link

@@ -133,3 +133,29 @@ test("5 – Nachricht von Unbekanntem: erst als Anfrage; Blockieren wirft sie we
   await ben.waitForTimeout(2500);
   await expect(ben.getByText("Nachrichten von Unbekannten")).toHaveCount(0);
 });
+
+test("6 – „schreibt …“ erscheint und verschwindet wieder", async () => {
+  await anna.goto(`${HOSTED_SITE}/#/friends?tab=live&chat=${BEN}`); await ben.goto(`${HOSTED_SITE}/#/friends?tab=live&chat=${ANNA}`);
+  await expect(anna.locator(".fl-list > li.on")).toHaveCount(1, { timeout: 30_000 });
+  await expect(ben.locator(".fl-list > li.on", { hasText: "Anna" })).toHaveCount(1, { timeout: 30_000 });
+  await ben.locator(".fl-chat input").fill("Ich");
+  await expect(anna.locator(".fl-chat-head")).toContainText("Ben schreibt");
+  await expect(anna.locator(".fl-chat-head")).not.toContainText("schreibt", { timeout: 8_000 });
+});
+
+test("7 – automatisch direkt: erst wenn beide es einschalten; nach Neuladen von selbst wieder; Chat läuft ohne Cloud weiter", async () => {
+  const on = async (p: Page) => { await p.locator(".fl-direct-head").click(); await p.getByLabel("Automatisch direkt verbinden").check(); };
+  const linked = (p: Page) => p.locator(".fl-list > li.on", { hasText: "Direkt verbunden" });
+  await anna.reload(); await ben.reload();
+  await expect(anna.locator(".fl-list > li.on")).toHaveCount(1, { timeout: 30_000 });
+  await on(anna); await anna.waitForTimeout(4000);
+  await expect(linked(anna)).toHaveCount(0);
+  await on(ben);
+  for (const p of [anna, ben]) await expect(linked(p)).toHaveCount(1, { timeout: 12_000 });
+  await ben.reload();
+  for (const p of [ben, anna]) await expect(linked(p)).toHaveCount(1, { timeout: 20_000 });
+  stopWorker();
+  await expect(anna.getByText("Direkt verbundene Freunde erreichst du weiter.")).toBeVisible({ timeout: 30_000 });
+  await ben.locator(".fl-chat input").fill("Cloud weg, geht trotzdem"); await ben.locator(".fl-chat").getByRole("button", { name: "Senden" }).click();
+  await expect(anna.locator(".fl-chat .fl-msg", { hasText: "Cloud weg, geht trotzdem" })).toBeVisible();
+});
