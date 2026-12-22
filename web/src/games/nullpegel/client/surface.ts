@@ -36,7 +36,7 @@ const WALL = `
     col = mix(vec3(0.24, 0.225, 0.20), br, mix(0.82, m, far)) * (0.85 + fine * 0.3); npFlat = 0.75;
   }
   // painted dado in the colour of the area, chipped at the edges
-  vec3 paintC = vWp.z < 35.0 ? (vWp.x < 29.0 ? vec3(0.020, 0.125, 0.145) : vWp.x > 49.0 ? vec3(0.27, 0.060, 0.030) : vec3(0.10, 0.13, 0.14)) : vWp.x < 28.0 ? vec3(0.05, 0.16, 0.15) : vWp.z > 87.0 ? vec3(0.25, 0.085, 0.04) : vec3(0.10, 0.12, 0.12);
+  vec3 paintC = vWp.z < 35.0 ? (vWp.x < 29.0 ? vec3(0.020, 0.125, 0.145) : vWp.x > 49.0 ? vec3(0.27, 0.060, 0.030) : vec3(0.10, 0.13, 0.14)) : vWp.z > 87.0 ? vec3(0.25, 0.085, 0.04) : vWp.x < 28.0 ? vec3(0.05, 0.16, 0.15) : vec3(0.10, 0.12, 0.12);
   float chip = smoothstep(0.30, 0.37, npF(vec2(u * 1.9, y * 2.3)) + smoothstep(0.0, 0.5, y) * 0.12);
   float band = side * chip * step(y, 1.32), line = side * chip * step(1.32, y) * step(y, 1.40);
   if (!brick) { col = mix(col, paintC * (0.75 + big * 0.55 + fine * 0.12), band * 0.92); col = mix(col, vec3(0.62, 0.40, 0.05) * (0.7 + fine * 0.5), line * 0.85); npGloss = band * 0.3; }
@@ -69,3 +69,13 @@ export function enrich(m: THREE.MeshStandardMaterial, kind: "wall" | "ground" | 
   };
   m.customProgramCacheKey = () => "np-" + kind; return m;
 }
+
+/** 1 while the scene is rendered through the post chain (linear target, tone-mapped at the end), 0 when drawn directly. */
+export const POST = { value: 0 };
+/** Lets custom shaders write display colours: undoes ACES + sRGB when the post chain will apply them later. */
+export const DISPLAY = `
+uniform float uPost;
+vec3 npDisplay(vec3 c, float cap){ if (uPost < 0.5) return c; vec3 y = min(pow(max(c, 0.0), vec3(2.2)), vec3(cap));
+  vec3 a = 1.0 - 0.983729 * y, b = 0.0245786 - 0.4329510 * y, k = -0.000090537 - 0.238081 * y;
+  return max((-b + sqrt(max(b * b - 4.0 * a * k, 0.0))) / (2.0 * a), 0.0) * 0.6 / 1.05; }
+`;

@@ -11,6 +11,7 @@ import { KIND_LABEL } from "./sim/game";
 import type { BuyItem, Mode, Player, Side } from "./sim/game";
 import { Engine, WNAME } from "./client/engine";
 import type { Hud } from "./client/engine";
+import { icon, renderIcons } from "./client/icons";
 import { ACTION_LABEL, DEFAULTS, DEFAULT_KEYS, keyName, loadSettings, saveSettings } from "./client/settings";
 import type { Action, Settings } from "./client/settings";
 import { GLOVES, KNIVES, SKINS, TIER_COLOR, TIER_EN, loadProfile, saveProfile, tickSkins } from "./client/skins";
@@ -65,6 +66,7 @@ export default function Nullpegel() {
     e.onMatchEnd = () => { setScreen("over"); setBuyOpen(false); setScoreOpen(false); setProfile(loadProfile()); };
   }, []);
   useEffect(() => { build(); return () => { eng.current?.destroy(); eng.current = null; }; }, [build]);
+  useEffect(() => { const id = setTimeout(renderIcons, 900); return () => clearTimeout(id); }, []);
   // browser autotest: #/nullpegel?autotest=1[&mode=dm&level=experte&speed=4] – a bot drives the local player, the match runs by itself
   useEffect(() => {
     const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest")) return;
@@ -232,7 +234,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       </div>
       <div className="np-zone">{h.zone}</div>
       {s.showFps && <div className="np-fps">{h.fps} FPS</div>}
-      <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}</span><em>{WNAME(k.w)}{k.head ? " ◎" : ""}{k.wall ? " ⟂" : ""}</em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
+      <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}</span><em>{icon(k.w) ? <img className="np-ico" src={icon(k.w)} alt={WNAME(k.w)} /> : WNAME(k.w)}{k.head ? " ◎" : ""}{k.wall ? " ⟂" : ""}</em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
       <div className="np-radio">{h.radio.map((r, i) => <div key={`${r.t}-${i}`}>{r.who && <b>{r.who}:</b>} {r.text}</div>)}</div>
       {h.banner && <div className={`np-banner ${h.banner.tone}`} key={h.banner.t}><b>{h.banner.title}</b>{h.banner.sub && <small>{h.banner.sub}</small>}</div>}
       {h.spectating && <div className="np-spec">{L("Zuschauen", "Spectating")}: <b>{h.name}</b> <small>{L("Klick: nächster Mitspieler", "Click: next teammate")}</small></div>}
@@ -274,12 +276,14 @@ function itemName(it: BuyItem, lang: string) {
 }
 function itemSub(it: BuyItem, lang: string) {
   const en = lang === "en";
-  if (it in WEAPONS) { const w = WEAPONS[it as WeaponId]; return `${KIND_LABEL[w.kind][en ? 1 : 0]} · ${w.damage}${w.pellets > 1 ? `×${w.pellets}` : ""} ${en ? "dmg" : "Schaden"} · ${w.mag} ${en ? "rds" : "Schuss"}${w.team === 0 ? " · Deichwacht" : w.team === 1 ? " · Brandung" : ""}`; }
+  if (it in WEAPONS) { const w = WEAPONS[it as WeaponId]; return `${KIND_LABEL[w.kind][en ? 1 : 0]} · ${w.damage}${w.pellets > 1 ? `×${w.pellets}` : ""} ${en ? "dmg" : "Schaden"} · ${w.mag} ${en ? "rds" : "Schuss"}`; }
   if (it in GRENADES) return ({ nebel: ["16 s Sichtschutz, füllt Räume", "16 s cover, fills rooms"], blitz: ["blendet alle, die hinsehen", "blinds everyone looking"], spreng: ["Splitterschaden im Umkreis", "blast damage around it"], brand: ["7 s Feuerfläche, Nebel löscht", "7 s fire, smoke puts it out"], koeder: ["täuscht Schritte und Schüsse vor", "fakes steps and shots"] } as Record<string, [string, string]>)[it][en ? 1 : 0];
   return ({ vest: ["100 Panzerung", "100 armour"], vestHelmet: ["Panzerung und Kopfschutz", "armour and head protection"], kit: ["Abschalten in 5 s statt 10 s", "shut down in 5 s instead of 10 s"] } as Record<string, [string, string]>)[it][en ? 1 : 0];
 }
 function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => string; eng: React.MutableRefObject<Engine | null>; h: Hud; onClose: () => void; lang: string }) {
   const [cat, setCat] = useState<number | null>(null), [forId, setForId] = useState(-1), [, force] = useState(0);
+  renderIcons();
+  useEffect(() => { if (!h.canBuy) onClose(); }, [h.canBuy]); // eslint-disable-line react-hooks/exhaustive-deps
   const e = eng.current, g = e?.game, me = e?.me;
   const mates = g && me ? g.players.filter((p) => p !== me && p.alive && p.squad === me.squad && !p.dummy && g.cfg.mode !== "dm") : [];
   const act = useCallback((it: BuyItem, sell = false) => { const e2 = eng.current; if (!e2?.game || !e2.me) return; if (sell) e2.game.sell(e2.me, it); else e2.game.buy(e2.me, it, forId); force((x) => x + 1); }, [eng, forId]);
@@ -316,7 +320,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
                 return (
                   <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
                     <span className="k">{cat === ci ? ii + 1 : ""}</span>
-                    <span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang)}</small></span>
+                    {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang)}</small></span>
                     <span className="p">{free ? "—" : it === "vestHelmet" && me.armor >= 100 && !me.helmet ? EQUIP.vestHelmet - EQUIP.vest : g.price(it)}</span>
                     {ref && <span className="r" onClick={(ev) => { ev.stopPropagation(); act(it, true); }} title={L("Zurückgeben", "Refund")}>↺</span>}
                   </button>
@@ -420,6 +424,7 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <Seg value={s.quality} onChange={(q) => set({ ...s, quality: q })} options={[{ v: 0, label: L("Niedrig", "Low"), sub: L("ohne Schatten", "no shadows") }, { v: 1, label: L("Mittel", "Medium"), sub: L("Schatten, 4 Lampen", "shadows, 4 lamps") }, { v: 2, label: L("Hoch", "High"), sub: L("4K-Schatten, 7 Lampen", "4K shadows, 7 lamps") }, { v: 3, label: L("Extra hoch", "Ultra"), sub: L("+ Leuchteffekt, volle Auflösung", "+ bloom, full resolution") }]} />
             <p className="np-note">{L("Schattenauflösung und Lampenzahl gelten ab dem nächsten Match, der Rest sofort.", "Shadow resolution and lamp count apply from the next match, the rest right away.")}</p>
             <Slider label={L("Renderauflösung", "Render scale")} value={s.scale} min={0.5} max={1} step={0.05} onChange={(v) => set({ ...s, scale: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Toggle label={L("Auflösung automatisch senken, wenn es ruckelt", "Lower resolution automatically when it stutters")} value={s.autoRes} onChange={(v) => set({ ...s, autoRes: v })} />
             <Toggle label={L("Schatten", "Shadows")} value={s.shadows} onChange={(v) => set({ ...s, shadows: v })} />
             <label className="np-label">{L("Bildrate begrenzen", "Frame rate limit")}</label>
             <Seg value={s.fpsCap} onChange={(v) => set({ ...s, fpsCap: v })} options={[{ v: 0, label: L("Bildschirm", "Display") }, { v: 30, label: "30" }, { v: 60, label: "60" }, { v: 120, label: "120" }]} />
@@ -481,6 +486,8 @@ function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s
 
 // ---------------------------------------------------------------- inventory with 3D preview
 const INV_WEAPONS: WeaponId[] = ["moewe", "krabbe", "anker", "stint", "kescher", "lotse", "brecher", "dorn", "leuchtturm", "walross"];
+/** The paint every weapon comes with, then the unlockable finishes. */
+const FINISHES: typeof SKINS = [{ ...SKINS[0], id: 0, name: "Werkslack", en: "Factory paint", xp: 0 }, ...SKINS];
 function Inventory({ L, profile, setProfile, onBack, lang }: { L: (d: string, e: string) => string; profile: Profile; setProfile: (p: Profile) => void; onBack: () => void; lang: string }) {
   const [wid, setWid] = useState<WeaponId>("lotse"), [skin, setSkin] = useState(profile.equipped[wid] ?? 0);
   const ref = useRef<HTMLCanvasElement>(null), view = useRef<{ r: THREE.WebGLRenderer; s: THREE.Scene; c: THREE.PerspectiveCamera; holder: THREE.Group } | null>(null);
@@ -506,20 +513,20 @@ function Inventory({ L, profile, setProfile, onBack, lang }: { L: (d: string, e:
     const m = weaponModel(wid, skin, (profile.seeds[wid] ?? 0.37)); const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     m.position.sub(ctr); const k = 0.9 / Math.max(size.x, size.y, size.z); const g = new THREE.Group(); g.add(m); g.scale.setScalar(k); g.rotation.y = Math.PI / 2; v.holder.add(g);
   }, [wid, skin, profile.seeds]);
-  const sk = SKINS.find((x) => x.id === skin) ?? SKINS[0], open = profile.xp >= sk.xp, equipped = (profile.equipped[wid] ?? 0) === skin;
+  const sk = FINISHES.find((x) => x.id === skin) ?? FINISHES[0], open = profile.xp >= sk.xp, equipped = (profile.equipped[wid] ?? 0) === skin;
   return (
     <div className="np-screen">
       <div className="np-panel np-inv">
         <header><h2>{L("Inventar", "Inventory")}</h2><span className="np-chip">{profile.xp} XP</span></header>
         <div className="np-inv-body">
-          <div className="np-inv-list">{INV_WEAPONS.map((w) => <button key={w} className={w === wid ? "on" : ""} onClick={() => setWid(w)}>{WEAPONS[w].name}<small>{KIND_LABEL[WEAPONS[w].kind][lang === "en" ? 1 : 0]} · {SKINS.find((x) => x.id === (profile.equipped[w] ?? 0))?.[lang === "en" ? "en" : "name"]}</small></button>)}</div>
+          <div className="np-inv-list">{INV_WEAPONS.map((w) => <button key={w} className={w === wid ? "on" : ""} onClick={() => setWid(w)}>{icon(w) && <img className="np-ico" src={icon(w)} alt="" />}{WEAPONS[w].name}<small>{KIND_LABEL[WEAPONS[w].kind][lang === "en" ? 1 : 0]} · {FINISHES.find((x) => x.id === (profile.equipped[w] ?? 0))?.[lang === "en" ? "en" : "name"]}</small></button>)}</div>
           <div className="np-inv-stage">
             <canvas ref={ref} className="np-inv-canvas" onPointerDown={(e) => { drag.current.on = true; drag.current.x = e.clientX; (e.target as Element).setPointerCapture(e.pointerId); }} onPointerMove={(e) => { const d = drag.current; if (!d.on) return; const dx = (e.clientX - d.x) * 0.01; d.rot += dx; d.vel = dx; d.x = e.clientX; }} onPointerUp={() => { drag.current.on = false; }} />
             <div className="np-inv-info"><b>{WEAPONS[wid].name} | {lang === "en" ? sk.en : sk.name}</b><span style={{ color: TIER_COLOR[sk.tier] }}>{lang === "en" ? TIER_EN[sk.tier] : sk.tier}{sk.animated ? L(" · bewegt", " · animated") : ""}</span>
               {open ? <button className="np-btn primary sm" disabled={equipped} onClick={() => setProfile({ ...profile, equipped: { ...profile.equipped, [wid]: skin } })}>{equipped ? L("Ausgerüstet", "Equipped") : L("Ausrüsten", "Equip")}</button> : <span className="np-chip">{L(`Ab ${sk.xp} XP`, `From ${sk.xp} XP`)}</span>}
               <small className="np-muted">{L("Ziehen zum Drehen", "Drag to rotate")}</small></div>
           </div>
-          <div className="np-inv-skins">{SKINS.map((x) => <button key={x.id} className={`${x.id === skin ? "on" : ""} ${profile.xp >= x.xp ? "" : "locked"}`} style={{ "--tc": TIER_COLOR[x.tier] } as CSSProperties} onClick={() => setSkin(x.id)}><b>{lang === "en" ? x.en : x.name}</b><small>{profile.xp >= x.xp ? (lang === "en" ? TIER_EN[x.tier] : x.tier) : `${x.xp} XP`}</small></button>)}</div>
+          <div className="np-inv-skins">{FINISHES.map((x) => <button key={x.id} className={`${x.id === skin ? "on" : ""} ${profile.xp >= x.xp ? "" : "locked"}`} style={{ "--tc": TIER_COLOR[x.tier] } as CSSProperties} onClick={() => setSkin(x.id)}><b>{lang === "en" ? x.en : x.name}</b><small>{profile.xp >= x.xp ? (lang === "en" ? TIER_EN[x.tier] : x.tier) : `${x.xp} XP`}</small></button>)}</div>
         </div>
         <div className="np-inv-extra">
           <div><div className="np-kicker">{L("Messer", "Knife")}</div><div className="np-seg">{KNIVES.map((k) => <button key={k.id} className={profile.knife === k.id ? "on" : ""} disabled={profile.xp < k.xp} onClick={() => setProfile({ ...profile, knife: k.id })}>{lang === "en" ? k.en : k.name}<small>{profile.xp < k.xp ? `${k.xp} XP` : ""}</small></button>)}</div></div>

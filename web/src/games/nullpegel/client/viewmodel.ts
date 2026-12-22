@@ -12,7 +12,8 @@ const POSE: Record<Kind | "nade" | "res", { pos: [number, number, number]; suppo
   sniper: { pos: [0.14, -0.165, -0.38], support: -0.36, supportY: 0.01 }, mg: { pos: [0.16, -0.19, -0.43], support: -0.32, supportY: 0.0 },
   knife: { pos: [0.16, -0.15, -0.3], support: 0, supportY: 0 }, nade: { pos: [0.15, -0.16, -0.3], support: 0, supportY: 0 }, res: { pos: [0.02, -0.2, -0.36], support: 0.1, supportY: 0 },
 };
-class Spring { v = 0; x = 0; constructor(public k = 120, public d = 14) {} step(target: number, dt: number) { this.v += ((target - this.x) * this.k - this.v * this.d) * dt; this.x += this.v * dt; return this.x; } kickBy(a: number) { this.v += a; } }
+class Spring { v = 0; x = 0; constructor(public k = 120, public d = 14) {} /** fixed sub-steps: stays stable when the frame rate drops */
+  step(target: number, dt: number) { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.d) * h; this.x += this.v * h; } return this.x; } kickBy(a: number) { this.v += a; } }
 
 export class ViewModel {
   scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; root = new THREE.Group(); holder = new THREE.Group(); model: THREE.Object3D | null = null; key = "";

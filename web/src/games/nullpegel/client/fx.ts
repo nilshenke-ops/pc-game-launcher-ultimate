@@ -1,5 +1,6 @@
 // Pooled visual effects. Everything is allocated once; per frame only buffers are updated.
 import * as THREE from "three";
+import { DISPLAY, POST } from "./surface";
 import type { World } from "../sim/map";
 import type { Game } from "../sim/game";
 import { holeTex, smokeSprite, softSprite } from "./textures";
@@ -136,8 +137,8 @@ function setPts(g: THREE.BufferGeometry, pos: number[], size: number[], col: num
 /** Points with a per-vertex world size (perspective-correct), soft texture and vertex colour. */
 function sizedPointsMaterial(map: THREE.Texture, blending: THREE.Blending, opacity: number) {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, opacity: { value: opacity }, scale: { value: 600 } }, transparent: true, depthWrite: false, blending, vertexColors: true,
+    uniforms: { uPost: POST, map: { value: map }, opacity: { value: opacity }, scale: { value: 600 } }, transparent: true, depthWrite: false, blending, vertexColors: true,
     vertexShader: `attribute float size; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = size * 600.0 / max(0.3, -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D map; uniform float opacity; varying vec3 vC; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(vC * t.rgb, t.a * opacity); if (gl_FragColor.a < 0.01) discard; }`,
+    fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float opacity; varying vec3 vC; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(npDisplay(vC * t.rgb, 0.9), t.a * opacity); if (gl_FragColor.a < 0.01) discard; }`,
   });
 }

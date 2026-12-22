@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { DISPLAY, POST } from "./surface";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { GRENADES, TIMES, WEAPONS } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
@@ -54,10 +55,11 @@ export class Engine {
     this.bindInput(); this.resize();
   }
   private buildSky() {
+    POST.value = 0; // the environment map is captured without the post chain
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { sun: { value: new THREE.Vector3(-60, 38, 20).normalize() } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, sun: { value: new THREE.Vector3(-60, 38, 20).normalize() } },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
-      fragmentShader: `uniform vec3 sun; varying vec3 vD; void main(){ float h = clamp(vD.y, -0.2, 1.0); vec3 top = vec3(0.22,0.33,0.43), mid = vec3(0.62,0.62,0.62), hor = vec3(0.95,0.66,0.45); vec3 c = mix(hor, mid, smoothstep(0.0,0.18,h)); c = mix(c, top, smoothstep(0.18,0.7,h)); float s = max(dot(normalize(vD), sun), 0.0); c += vec3(1.0,0.62,0.32) * pow(s, 220.0) * 6.0 + vec3(1.0,0.5,0.25) * pow(s, 8.0) * 0.35; float cl = sin(vD.x*9.0+vD.z*5.0)*sin(vD.z*7.0-vD.x*3.0); c = mix(c, c*0.82, smoothstep(0.2,0.9,cl)*smoothstep(0.05,0.35,h)*0.6); gl_FragColor = vec4(c,1.0); }`,
+      fragmentShader: `${DISPLAY} uniform vec3 sun; varying vec3 vD; void main(){ float h = clamp(vD.y, -0.2, 1.0); vec3 top = vec3(0.22,0.33,0.43), mid = vec3(0.62,0.62,0.62), hor = vec3(0.95,0.66,0.45); vec3 c = mix(hor, mid, smoothstep(0.0,0.18,h)); c = mix(c, top, smoothstep(0.18,0.7,h)); float s = max(dot(normalize(vD), sun), 0.0); c += vec3(1.0,0.62,0.32) * pow(s, 220.0) * 6.0 + vec3(1.0,0.5,0.25) * pow(s, 8.0) * 0.35; float cl = sin(vD.x*9.0+vD.z*5.0)*sin(vD.z*7.0-vD.x*3.0); c = mix(c, c*0.82, smoothstep(0.2,0.9,cl)*smoothstep(0.05,0.35,h)*0.6); gl_FragColor = vec4(npDisplay(c, 0.78 + 0.17 * smoothstep(0.985, 0.999, s)),1.0); }`,
     }));
     sky.frustumCulled = false; this.scene.add(sky);
     this.scene.fog = new THREE.Fog(0x8f9ba3, 45, 330);
@@ -68,7 +70,7 @@ export class Engine {
   }
   private setupPost() {
     if (this.composer) { this.composer.dispose(); this.composer = null; this.bloom = null; }
-    if (this.settings.quality < 3) return;
+    POST.value = this.settings.quality < 3 ? 0 : 1; if (this.settings.quality < 3) return;
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     const rt = new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType });
     this.composer = new EffectComposer(this.renderer, rt); this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -79,10 +81,21 @@ export class Engine {
     a.root.position.set(8.3, 0, 45.2); a.root.rotation.y = -0.35; b.root.position.set(9.7, 0, 46.3); b.root.rotation.y = 0.3;
     for (const r of [a, b]) { r.armR[0].rotation.x = 0.25; r.armL[0].rotation.x = 0.15; r.armL[0].rotation.z = -0.12; r.armR[0].rotation.z = 0.12; this.scene.add(r.root); this.showcase.push(r.root); }
   }
+  /** Automatic render resolution: steps down while the frame rate stays low, and steps back when that did not help (e.g. a 30 Hz power-saving mode). */
+  private dyn = 1; private dynLow = 0; private dynBefore = 0; private dynOff = false;
+  private adapt() {
+    if (!this.settings.autoRes || this.dynOff || this.autopilot || !this.game || this.paused || document.hidden) { this.dynLow = 0; return; }
+    const want = this.settings.fpsCap > 0 ? Math.min(45, this.settings.fpsCap * 0.8) : 45;
+    this.dynLow = this.fps < want ? this.dynLow + 1 : 0; if (this.dynLow < 6) return; this.dynLow = 0;
+    if (this.dynBefore && this.fps < this.dynBefore * 1.06) { this.dyn = Math.min(1, this.dyn / 0.8); this.dynOff = true; }
+    else if (this.dyn > 0.52) { this.dynBefore = this.fps; this.dyn = Math.max(0.5, this.dyn * 0.8); }
+    else return;
+    this.applyRes(); this.resize();
+  }
+  private applyRes() { const s = this.settings; this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, s.quality >= 3 ? 2 : s.quality === 2 ? 1.5 : 1) * s.scale * this.dyn); }
   applySettings(s: Settings) {
     const qChanged = this.settings.quality !== s.quality; this.settings = s;
-    const pr = Math.min(window.devicePixelRatio || 1, s.quality >= 3 ? 2 : s.quality === 2 ? 1.5 : 1) * s.scale;
-    this.renderer.setPixelRatio(pr); this.renderer.shadowMap.enabled = s.quality > 0 && s.shadows; this.mapView.sun.castShadow = s.quality > 0 && s.shadows;
+    this.dyn = 1; this.dynLow = this.dynBefore = 0; this.dynOff = false; this.applyRes(); this.renderer.shadowMap.enabled = s.quality > 0 && s.shadows; this.mapView.sun.castShadow = s.quality > 0 && s.shadows;
     this.audio?.setVolumes(s.vol); this.actors.colorblind = s.colorblind;
     if (qChanged) this.setupPost();
     this.resize();
@@ -91,7 +104,7 @@ export class Engine {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.vm.resize(w / h);
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.overlay.width = w * dpr; this.overlay.height = h * dpr; this.octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (this.composer) { const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.composer.setSize(w, h); this.bloom?.setSize(s.x, s.y); }
+    if (this.composer) { const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); this.bloom?.setSize(s.x, s.y); }
   }
   ensureAudio() { if (!this.audio) { this.audio = new Audio(this.settings.vol); this.audio.occlude = (x, y, z) => { const c = this.camera.position; return !this.world.los(c.x, c.y, c.z, x, y, z, false); }; this.audio.startAmbience(); } this.audio.resume(); }
 
@@ -167,7 +180,7 @@ export class Engine {
   private frame(now: number) {
     let dt = Math.min(0.1, (now - this.last) / 1000);
     if (this.settings.fpsCap > 0 && dt < 1 / this.settings.fpsCap - 0.002) return;
-    this.last = now; this.fpsAcc += dt; this.fpsN++; if (this.fpsAcc > 0.5) { this.fps = Math.round(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0; }
+    this.last = now; this.fpsAcc += dt; this.fpsN++; if (this.fpsAcc > 0.5) { this.fps = Math.round(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0; this.adapt(); }
     const g = this.game; this.frameT += dt;
     if (g && !this.paused) {
       this.acc += dt * this.timeScale; let n = 0;
@@ -230,7 +243,7 @@ export class Engine {
     const dx = Math.sin(yaw) * cp * back, dz = Math.cos(yaw) * cp * back, dy = -Math.sin(pitch) * back + 0.45;
     const h = this.world.trace(x, eye, z, dx / back, dy / back, dz / back, back + 0.3);
     const k = Math.max(0.2, Math.min(1, (h.dist - 0.3) / back));
-    cam.position.set(x + dx * k, eye + dy * k, z + dz * k); cam.rotation.set(-pitch * 0.9, yaw, 0);
+    cam.position.set(x + dx * k, eye + dy * k, z + dz * k); cam.rotation.set(pitch * 0.9, yaw, 0);
     const vf = 2 * Math.atan(Math.tan(this.settings.fov * rad / 2) / Math.max(1, cam.aspect)) / rad; if (Math.abs(cam.fov - vf) > 0.1) { cam.fov = vf; cam.updateProjectionMatrix(); }
   }
   private render() {
