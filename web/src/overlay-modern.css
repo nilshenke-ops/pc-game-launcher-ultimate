@@ -86,7 +86,6 @@
   transition: transform .35s var(--spr-snap), border-color .2s ease, box-shadow .25s ease;
 }
 @media (hover: hover) { .gb-panel-body .qa-tile:hover { transform: translateY(-2px); border-color: rgba(var(--primary-rgb), .55); box-shadow: 0 14px 28px -16px rgba(var(--primary-rgb), .7); } }
-.gb-panel-body .qa-tile:active { transform: scale(.96); transition-duration: .1s; }
 .gb-panel-body .qa-tile .ico { width: 44px; height: 44px; border-radius: 15px; background: var(--gb-tint); color: var(--gb-text); }
 
 .gb-panel-body .mini-deck { gap: 10px; }
@@ -99,7 +98,6 @@
   background: linear-gradient(160deg, rgba(var(--primary-rgb), .26), rgba(var(--accent-rgb), .12)), color-mix(in srgb, var(--text) 6%, transparent);
 }
 @media (hover: hover) { .gb-panel-body .deck-key:not(.empty):hover { transform: translateY(-2px); border-color: rgba(var(--primary-rgb), .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 16px 30px -14px rgba(var(--primary-rgb), .75); } }
-.gb-panel-body .deck-key:active { transform: scale(.95); }
 .gb-panel-body .deck-key.on { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary), 0 0 22px -2px rgba(var(--primary-rgb), .65); }
 .gb-panel-body .deck-key.empty { border-color: transparent; box-shadow: none; }
 

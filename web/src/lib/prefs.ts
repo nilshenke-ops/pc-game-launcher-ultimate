@@ -210,6 +210,8 @@ export function applyTheme(t: Theme) {
   root.style.setProperty("--bg-sky", scene?.sky ?? "transparent");
   const osCalm = followOsMotion() && osReducesMotion(), island = isIslandWindow();
   root.dataset.motion = osCalm || (!island && (t.reduceMotion || lite)) ? "reduce" : "full";
+  // the short answer to a tap costs next to nothing, so phones (always in the light mode) get it too – only a real "reduce motion" stops it
+  root.dataset.tap = osCalm || (!island && t.reduceMotion) ? "off" : "on";
   root.dataset.lite = lite && !island ? "1" : "0";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.background);
 }

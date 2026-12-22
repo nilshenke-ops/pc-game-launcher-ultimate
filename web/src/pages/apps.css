@@ -173,7 +173,6 @@
 .sk-group + .sk-group { padding-left: 10px; border-left: 1px solid var(--border); }
 .sk-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 0; background: transparent; color: var(--text); cursor: pointer; transition: background .15s, color .15s, transform .1s; }
 .sk-btn:hover:not(:disabled) { background: var(--app-soft); }
-.sk-btn:active:not(:disabled) { transform: scale(.92); }
 .sk-btn[aria-pressed="true"] { background: var(--app-c); color: #111; }
 .sk-btn.primary { background: color-mix(in srgb, var(--app-c) 85%, #fff); color: #111; }
 .sk-btn:disabled { opacity: .35; cursor: default; }
