@@ -19,7 +19,7 @@ const LEGEND: Record<string, Cell> = {
   ".": { top: 0, mat: "concrete", ch: "." }, A: { top: 0, mat: "concrete", ch: "A" }, B: { top: 0, mat: "concrete", ch: "B" },
   "~": { top: -0.5, mat: "concrete", ch: "~" }, c: { top: 1.0, mat: "wood", ch: "c" }, C: { top: 2.6, mat: "metal", ch: "C" },
   o: { top: 1.1, mat: "metal", ch: "o" }, s: { top: 0.5, mat: "grate", ch: "s" }, h: { top: 1.0, mat: "grate", ch: "h" },
-  w: { top: 1.6, mat: "rail", ch: "w" }, b: { top: -2.6, mat: "water", ch: "b" }, L: { top: 0, mat: "metal", ch: "L" }, P: { top: 2.0, mat: "metal", ch: "P" }, g: { top: 0, mat: "concrete", ch: "g" },
+  w: { top: 1.6, mat: "rail", ch: "w" }, b: { top: -1.2, mat: "water", ch: "b" }, L: { top: 0, mat: "metal", ch: "L" }, P: { top: 2.0, mat: "metal", ch: "P" }, g: { top: 0, mat: "concrete", ch: "g" },
 };
 
 export function buildSiel(): MapDef {

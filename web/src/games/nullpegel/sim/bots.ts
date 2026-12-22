@@ -46,6 +46,7 @@ export class BotDirector {
   roundSeen = -1; bought = -1; liveSeen = -1; stats = { stuck: 0, repaths: 0 };
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
+  addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   update() {
     const g = this.g;
     if (g.cfg.mode !== "dm" && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }

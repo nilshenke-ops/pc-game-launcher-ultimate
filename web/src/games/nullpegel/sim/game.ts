@@ -210,6 +210,17 @@ export class Game {
   }
   private strip(p: Player, keepMoney: boolean) { p.primary = null; p.secondary = null; p.nades = []; p.armor = 0; p.helmet = false; p.kit = false; p.alive = false; if (!keepMoney) p.money = ECON.start; }
 
+  // ---------- console helpers ----------
+  addBot(squad: 0 | 1): Player | null {
+    if (this.cfg.mode === "train" || this.players.filter((p) => !p.dummy).length >= 16) return null;
+    const used = new Set(this.players.map((p) => p.name)), name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.nextId}`;
+    const p = new Player(this.nextId++, name, squad, true); p.money = this.cfg.mode === "dm" ? 16000 : ECON.start; p.alive = false; this.players.push(p);
+    if (this.cfg.mode === "dm") this.respawnDm(p);
+    return p;
+  }
+  kickBot(): Player | null { const i = this.players.map((p) => p.bot).lastIndexOf(true); if (i < 0) return null; const [p] = this.players.splice(i, 1); if (this.res.carrier === p.id) this.res.carrier = -1; return p; }
+  restartRound() { if (this.cfg.mode === "dm" || this.cfg.mode === "train") { for (const p of this.players) if (!p.dummy) this.respawnDm(p); return; } this.round--; for (const p of this.players) p.alive = true; this.startRound(); }
+
   // ---------- buying ----------
   canBuy(p: Player) { if (this.cfg.mode === "dm" || this.cfg.mode === "train") return p.alive; return this.phase === "buy" && p.alive; }
   price(item: BuyItem) { return item in WEAPONS ? WEAPONS[item as WeaponId].price : item in GRENADES ? GRENADES[item as GrenadeId].price : EQUIP[item as "vest" | "vestHelmet" | "kit"]; }
