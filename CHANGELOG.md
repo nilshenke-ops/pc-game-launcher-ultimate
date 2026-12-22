@@ -7,12 +7,19 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ## 3.211.0 – 2026-12-22
 
 ### Neu
-- **NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll.
-- **Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen.
-- **Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.
-- **Inventar:** Lackierungen, Messer und Handschuhe, die du mit Erfahrung freischaltest.
-- **Einstellungen:** Tasten, Grafik (Start mit „Extra hoch“, Auflösung sinkt automatisch bei Rucklern), Ton, Fadenkreuz-Editor, Deutsch/Englisch.
-- **Handy, iPad und PC:** Touch-Steuerung und eigene Anordnung für Hoch- und Querformat.
+- Klick-Animationen auch auf Handy und Tablet: Dort waren sie bisher durch den automatischen Leichtmodus komplett aus.
+- Auch Enter und Leertaste lösen die Animation aus, und im Vollbild ist sie jetzt sichtbar.
+
+### Verbessert
+- Alle Knöpfe, Links, Karten und Menüpunkte reagieren gleich: Sie sinken beim Drücken leicht ein und federn zurück, Kleines deutlicher als Großes. Vorher gab es rund 80 einzelne, teils widersprüchliche Regeln.
+- Auch ein sehr kurzer Tipp spielt die Animation vollständig ab.
+
+### Behoben
+- Beim Scrollen mit dem Finger blitzt nichts mehr auf.
+- Nach einem Seitenwechsel bleibt keine Lichtwelle vom alten Knopf stehen.
+
+### Hinweis
+- Mit „Animationen reduzieren“ bewegt sich nichts, gedrückte Knöpfe werden nur kurz blasser.
 
 ## 3.210.0 – 2026-12-22
 
