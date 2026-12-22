@@ -2,3 +2,18 @@
 /* the small heading line above every page title was 10 px – now 11 px at least */
 .eyebrow { font-size: max(0.7rem, 11px); }
 @media (pointer: coarse) { .btn.sm, .btn.ghost { min-height: 36px; } }
+
+/* 3.205 – tap feedback: a wave from the finger (lib/tap-fx.ts) and a springy press on buttons, chips and pills */
+.tapfx-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden; }
+.tapfx { position: fixed; overflow: hidden; pointer-events: none; }
+.tapfx > i { position: absolute; border-radius: 50%; transform: scale(.08); opacity: 1; animation: tapfx-in .5s cubic-bezier(.2, .8, .2, 1) forwards; }
+.tapfx.out { opacity: 0; transition: opacity .38s ease; }
+@keyframes tapfx-in { to { transform: scale(1); } }
+.btn, .app-seg > button, .chip, .mg-fav, .hp-card button { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s, background-color .2s, filter .2s; -webkit-tap-highlight-color: transparent; }
+.btn:active:not(:disabled), .chip:active, .app-seg > button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s; }
+.btn.primary:active:not(:disabled) { filter: brightness(.94) saturate(1.1); box-shadow: 0 4px 14px -6px rgba(var(--primary-rgb), .9); }
+.app-seg > button[aria-pressed="true"] { animation: seg-pick .32s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes seg-pick { 0% { transform: scale(.9); } 100% { transform: none; } }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .app-seg > button[aria-pressed="true"] { animation: none; } }
+:root[data-motion="reduce"] .app-seg > button[aria-pressed="true"] { animation: none; }

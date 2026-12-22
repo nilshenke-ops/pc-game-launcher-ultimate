@@ -10,20 +10,25 @@ import { newRoomCode, normalizeRoom, playerName, roomUrl, ROOM_RX } from "./play
 import { readJson, writeJson } from "./rpc";
 import { type ChatBox, type ChatMsg, cleanText, markSent, newMsgId, pendingFor, pushMsg, validMsgId } from "./friend-chat";
 import { isInviteGame, joinPath, selectOnline } from "./friend-games";
-import { type CallMsg, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
+import { acceptFrom, answerFrom, closeDirect, configureDirect, directSupported, directUp, offerTo, openDirectRoom, sendDirect } from "./friend-direct";
+import { type CallMsg, SDP_MAX, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
 
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
 export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
 
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
-export interface FriendStatus { online: boolean; name?: string; act?: Activity | null }
+export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean }
 export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number }
 export type Msg =
   | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
   | { a: "inv"; n: string; c: string; room: string; g: string }
   | { a: "dec"; n: string; room: string }
   | { a: "chat"; n: string; c: string; id: string; x: string }
+  /** typing right now */
+  | { a: "ty"; c: string }
+  /** sets up a direct link through the cloud: question, offer, answer */
+  | { a: "dl"; k: "q" | "o" | "a"; c: string; id: string; sdp?: string }
   | CallMsg;
 
 export const MAX_FRIENDS = 40;
@@ -75,6 +80,8 @@ export function validMsg(d: unknown): d is Msg {
   }
   if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
   if (m.a === "call") return validCallMsg(m);
+  if (m.a === "ty") return typeof m.c === "string" && ROOM_RX.test(m.c);
+  if (m.a === "dl") return typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && (m.k === "q" || ((m.k === "o" || m.k === "a") && typeof m.sdp === "string" && m.sdp.startsWith("v=0") && m.sdp.length <= SDP_MAX));
   if (m.a === "chat") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && typeof m.x === "string" && m.x.length > 0 && m.x.length <= 600;
   if (m.a === "dec") return typeof m.n === "string" && typeof m.room === "string";
   return false;
@@ -100,9 +107,9 @@ export const myLichess = (): string => { const v = readJson<string>("pgl.mg.ch.l
 // ---------------------------------------------------------------------------------- live connections
 
 interface Conn { ws: WebSocket | null; ping?: number; retry?: number; tries: number; seat: number; owner: number }
-interface Snap { status: Record<string, FriendStatus>; invites: Invite[]; act: Activity | null; mine: "off" | "connecting" | "open" }
+interface Snap { status: Record<string, FriendStatus>; invites: Invite[]; act: Activity | null; mine: "off" | "connecting" | "open"; typing: Record<string, boolean> }
 
-let snap: Snap = { status: {}, invites: [], act: null, mine: "off" };
+let snap: Snap = { status: {}, invites: [], act: null, mine: "off", typing: {} };
 const listeners = new Set<() => void>();
 const set = (p: Partial<Snap>) => { snap = { ...snap, ...p }; listeners.forEach((l) => l()); };
 const own: Conn = { ws: null, tries: 0, seat: -1, owner: -1 };
@@ -154,23 +161,108 @@ function openOwn() {
   if (own.ws || !visible()) return;
   set({ mine: "connecting" });
   open(myCode(), own, (d, from) => {
-    if (d.a === "inv") {
-      const inv: Invite = { id: inviteId++, from: cleanName(d.n) || d.c, code: d.c, room: d.room, game: d.g, at: Date.now() };
-      // one invite per friend at a time; the newest wins
-      set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) });
-      lastInviteFrom.set(inv.room, from);
-    } else if (d.a === "chat") receiveChat(d, from);
-    else if (d.a === "call") {
-      // only friends can ring us; everything else of a call comes from the person we are talking to
-      if (d.k === "offer") { if (isFriend(d.c) && !blocked().includes(d.c)) incomingCall(d, (m) => sendOn(own, m, from)); }
-      else void onCallSignal(d);
-    }
+    if (d.a === "chat") chatSeat.set(d.c, from);
+    fromFriend(d, (m) => sendOn(own, m, from));
   }, (peers) => {
     for (const [c, seat] of chatSeat) if (!peers.some((p) => p.seat === seat)) chatSeat.delete(c); // that device has left
     broadcastStatus();
   }, (o) => set({ mine: o ? "open" : "connecting" }));
 }
-const lastInviteFrom = new Map<string, number>();
+/** Answers the sender of an invite (by room code), over whatever way it came in. */
+const inviteReply = new Map<string, (m: Msg) => boolean>();
+
+/** Something a friend sent to us – through our cloud room or over a direct link. */
+function fromFriend(d: Msg, reply: (m: Msg) => boolean) {
+  if (d.a === "inv") {
+    if (blocked().includes(d.c)) return;
+    const inv: Invite = { id: inviteId++, from: cleanName(d.n) || d.c, code: d.c, room: d.room, game: d.g, at: Date.now() };
+    // one invite per friend at a time; the newest wins
+    set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) });
+    inviteReply.set(inv.room, reply);
+  } else if (d.a === "chat") { setTyping(d.c, false); receiveChat(d); }
+  else if (d.a === "ty") { if (isFriend(d.c) && !blocked().includes(d.c)) setTyping(d.c, true); }
+  else if (d.a === "dl") void onDirectSetup(d);
+  else if (d.a === "call") {
+    // only friends can ring us; everything else of a call comes from the person we are talking to
+    if (d.k !== "offer") void onCallSignal(d);
+    else if (isFriend(d.c) && !blocked().includes(d.c)) incomingCall({ ...d, n: friendName(d.c) }, reply);
+  }
+}
+const typingOff = new Map<string, number>();
+function setTyping(code: string, on: boolean) {
+  window.clearTimeout(typingOff.get(code));
+  if (on) typingOff.set(code, window.setTimeout(() => setTyping(code, false), 4000));
+  if (!!snap.typing[code] !== on) set({ typing: { ...snap.typing, [code]: on } });
+}
+let typedAt = 0;
+/** Tells the friend that we are writing (at most every 2.5 seconds). */
+export function sendTyping(code: string) { if (Date.now() - typedAt < 2500 || !isFriend(code)) return; typedAt = Date.now(); sendTo(code, { a: "ty", c: myCode() }); }
+
+// ---- direct links without codes: set up through the cloud while it is there, so everything goes on when it is gone.
+// Off by default, because the friend's device learns our network address; works when both have it on.
+const AUTO_KEY = "pgl.fr.auto";
+export const autoDirect = () => readJson<boolean>(AUTO_KEY) === true;
+export function setAutoDirect(on: boolean) { writeJson(AUTO_KEY, on); asked.clear(); set({}); if (!on) return; linkAll();
+  for (const { code } of friends()) if (myCode() > code && !directUp(code)) toRoom(code, { a: "dl", k: "q", c: myCode(), id: newMsgId() }); // wakes the side that asks
+}
+const asked = new Map<string, { id: string; at: number; tries: number }>();
+const offered = new Map<string, number>();
+/** Only through the friend's own room, never back to whoever wrote to us – a stranger could claim any code. */
+const toRoom = (code: string, m: Msg) => { const c = visits.get(code); return !!c && c.owner >= 0 && sendOn(c, m, c.owner); };
+function linkAll() {
+  if (!autoDirect() || !directSupported()) return;
+  for (const { code } of friends()) {
+    if (directUp(code) || myCode() > code || blocked().includes(code)) continue; // the smaller code asks
+    const a = asked.get(code), tries = a?.tries ?? 0;
+    if (a && Date.now() - a.at < Math.min(15_000 * 2 ** tries, 300_000)) continue;
+    const id = newMsgId();
+    if (toRoom(code, { a: "dl", k: "q", c: myCode(), id })) asked.set(code, { id, at: Date.now(), tries: tries + 1 });
+  }
+}
+async function onDirectSetup(d: Extract<Msg, { a: "dl" }>) {
+  const code = d.c, name = snap.status[code]?.name ?? "";
+  if (!autoDirect() || !directSupported() || !isFriend(code) || blocked().includes(code) || directUp(code)) return;
+  try {
+    if (d.k === "q") {
+      if (Date.now() - (offered.get(code) ?? 0) < 5000) return;
+      offered.set(code, Date.now());
+      if (myCode() < code) { asked.delete(code); linkAll(); return; } // the friend has just switched it on
+      toRoom(code, { a: "dl", k: "o", c: myCode(), id: d.id, sdp: await offerTo(code, d.id) });
+    } else if (d.k === "o") {
+      const a = asked.get(code); if (!a || a.id !== d.id) return; // not our question
+      a.id = ""; toRoom(code, { a: "dl", k: "a", c: myCode(), id: d.id, sdp: await answerFrom(code, name, d.sdp!) });
+    } else await acceptFrom(code, name, d.id, d.sdp!);
+  } catch { /* the next round tries again */ }
+}
+
+/** Sends to a friend: over the direct link when there is one, else through the cloud. False when they cannot be reached. */
+function sendTo(code: string, m: Msg): boolean {
+  if (directUp(code) && sendDirect(code, m)) return true;
+  const conn = visits.get(code);
+  return !!conn && conn.owner >= 0 && sendOn(conn, m, conn.owner);
+}
+/** The cloud says offline: with a direct link the friend is still there. */
+const cloudGone = (code: string) => {
+  const st = snap.status[code];
+  set({ status: { ...snap.status, [code]: directUp(code) ? { ...st, online: true, direct: true, act: null } : { online: false } } });
+};
+configureDirect({
+  me: () => ({ c: myCode(), n: myName() }),
+  onUp: (code, name) => {
+    const r = addFriendTo(friends(), { code, name: isFriend(code) ? "" : cleanName(name) }, myCode());
+    if (!r.error) writeJson(LIST_KEY, r.list);
+    set({ status: { ...snap.status, [code]: { act: null, ...snap.status[code], name: cleanName(name), online: true, direct: true } } });
+    asked.delete(code); startFriendsLive(); flushChat(code);
+  },
+  onDown: (code) => { window.setTimeout(linkAll, 1500); const c = visits.get(code); set({ status: { ...snap.status, [code]: c && c.owner >= 0 ? { ...snap.status[code], direct: false } : { online: false } } }); },
+  onMsg: (code, raw) => {
+    if (!validMsg(raw) || blocked().includes(code)) return;
+    if (raw.a === "st") return;
+    if (raw.a === "dec") { onDecline?.(cleanName(raw.n) || friendName(code), raw.room); return; }
+    if (raw.a === "inv") openDirectRoom(code, raw.room, false);
+    fromFriend({ ...raw, c: code }, (m) => sendDirect(code, m)); // the link decides who it is, not the message
+  },
+});
 
 function visit(f: Friend) {
   if (visits.has(f.code)) return;
@@ -180,30 +272,32 @@ function visit(f: Friend) {
   open(f.code, conn, (d, from) => {
     if (d.a === "st") {
       const was = conn.owner;
-      conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null });
-      if (was !== from) flushChat(f.code);
+      conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null, direct: directUp(f.code) });
+      if (was !== from) { flushChat(f.code); asked.delete(f.code); linkAll(); }
       if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
     }
     else if (d.a === "dec") onDecline?.(cleanName(d.n) || f.name, d.room);
     else if (d.a === "call" && d.k !== "offer") void onCallSignal(d);
   }, (peers) => {
-    if (conn.owner >= 0 && !peers.some((p) => p.seat === conn.owner)) { conn.owner = -1; put({ online: false }); }
-  }, (o) => { if (!o) { conn.owner = -1; put({ online: false }); } });
+    if (conn.owner >= 0 && !peers.some((p) => p.seat === conn.owner)) { conn.owner = -1; cloudGone(f.code); }
+  }, (o) => { if (!o) { conn.owner = -1; cloudGone(f.code); } });
 }
 
 let onDecline: ((name: string, room: string) => void) | null = null;
 export const onInviteDeclined = (fn: (name: string, room: string) => void) => { onDecline = fn; };
 
+let linkTimer: number | undefined;
 /** Starts (or refreshes) all connections – called once by the app shell and again after any change. */
 export function startFriendsLive() {
-  if (!roomUrl("AAAAAA", "presence", "x")) return;
+  if (!roomUrl("AAAAAA", "presence", "x")) return; // no cloud: direct links still work
+  if (!started) linkTimer = window.setInterval(linkAll, 15_000);
   started = true;
   if (visible()) { openOwn(); openOwnLi(); } else { if (own.ws) { close(own); set({ mine: "off" }); } close(ownLi); }
   const list = friends(), codes = new Set(list.map((f) => f.code));
   for (const [code, conn] of visits) if (!codes.has(code)) { close(conn); visits.delete(code); const { [code]: _gone, ...rest } = snap.status; set({ status: rest }); }
   for (const f of list) visit(f);
 }
-export function stopFriendsLive() { started = false; close(own); close(ownLi); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
+export function stopFriendsLive() { started = false; window.clearInterval(linkTimer); close(own); close(ownLi); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
 
 export function addFriend(input: string, name = ""): string | null {
   const p = parseFriend(input);
@@ -212,7 +306,7 @@ export function addFriend(input: string, name = ""): string | null {
   if (r.error) return r.error;
   writeJson(LIST_KEY, r.list); set({}); startFriendsLive(); return null;
 }
-export function removeFriend(code: string) { writeJson(LIST_KEY, friends().filter((f) => f.code !== code)); set({}); startFriendsLive(); }
+export function removeFriend(code: string) { closeDirect(code); writeJson(LIST_KEY, friends().filter((f) => f.code !== code)); set({}); startFriendsLive(); }
 export function renameFriend(code: string, name: string) { writeJson(LIST_KEY, friends().map((f) => (f.code === code ? { ...f, name: cleanName(name) || f.name } : f))); set({}); }
 export function setVisible(on: boolean) { writeJson(VIS_KEY, on); startFriendsLive(); set({}); }
 
@@ -225,15 +319,17 @@ export function setActivity(act: Activity | null) {
 
 /** Invites a friend to a new room of a game; returns the room code (the caller joins it) or null when the friend is offline. */
 export function inviteToGame(code: string, game: string): string | null {
-  const conn = visits.get(code);
-  if (!conn || conn.owner < 0 || !isInviteGame(game)) return null;
-  const room = newRoomCode();
-  return sendOn(conn, { a: "inv", n: myName(), c: myCode(), room, g: game }, conn.owner) ? room : null;
+  if (!isInviteGame(game)) return null;
+  const room = newRoomCode(), m: Msg = { a: "inv", n: myName(), c: myCode(), room, g: game }, conn = visits.get(code);
+  if (conn && conn.owner >= 0 && sendOn(conn, m, conn.owner)) return room; // a cloud room: others can watch
+  if (!sendDirect(code, m)) return null;
+  openDirectRoom(code, room, true); return room;
 }
 export const inviteToChess = (code: string) => inviteToGame(code, "chess");
 export function dismissInvite(id: number, decline = false) {
   const inv = snap.invites.find((x) => x.id === id);
-  if (inv && decline) { const to = lastInviteFrom.get(inv.room); sendOn(own, { a: "dec", n: myName(), room: inv.room }, to); }
+  if (inv && decline) inviteReply.get(inv.room)?.({ a: "dec", n: myName(), room: inv.room });
+  if (inv) inviteReply.delete(inv.room);
   set({ invites: snap.invites.filter((x) => x.id !== id) });
 }
 
@@ -272,9 +368,8 @@ export function requestGameJoin(game: string, room: string, navigate: (to: strin
 setCallIdentity(() => ({ n: myName(), c: myCode() }));
 /** Rings a friend (only while their device is online). Returns false when they cannot be reached. */
 export function callFriend(code: string): boolean {
-  const conn = visits.get(code);
-  if (!conn || conn.owner < 0) return false;
-  void startCall(code, friendName(code), (m) => conn.owner >= 0 && sendOn(conn, m, conn.owner));
+  if (!directUp(code) && (visits.get(code)?.owner ?? -1) < 0) return false;
+  void startCall(code, friendName(code), (m) => sendTo(code, m));
   return true;
 }
 
@@ -300,11 +395,10 @@ export const isFriend = (code: string) => friends().some((f) => f.code === code)
 
 /** Seat of an unknown sender in our own room, so we can still answer while they are connected. */
 const chatSeat = new Map<string, number>();
-function receiveChat(d: Extract<Msg, { a: "chat" }>, from: number) {
+function receiveChat(d: Extract<Msg, { a: "chat" }>) {
   if (blocked().includes(d.c) || d.c === myCode()) return;
   const x = cleanText(d.x); if (!x) return;
   const name = cleanName(d.n) || d.c;
-  chatSeat.set(d.c, from);
   const before = chatBox();
   const box = pushMsg(before, d.c, name, { id: d.id, mine: false, x, at: Date.now() });
   if (box === before) return; // a repeat
@@ -314,8 +408,7 @@ function receiveChat(d: Extract<Msg, { a: "chat" }>, from: number) {
 /** Tries to deliver one of our messages: through the visit to the friend's room, or – for someone not on our list – back through our own room. */
 function deliver(code: string, m: ChatMsg): boolean {
   const msg: Msg = { a: "chat", n: myName(), c: myCode(), id: m.id, x: m.x };
-  const conn = visits.get(code);
-  if (conn) return conn.owner >= 0 && sendOn(conn, msg, conn.owner); // a friend: only while their device is in its room
+  if (directUp(code) || visits.has(code)) return sendTo(code, msg); // a friend: only while their device is there
   const seat = chatSeat.get(code);
   return seat !== undefined && sendOn(own, msg, seat);
 }

@@ -11,6 +11,34 @@ import { sfx } from "./fx";
 import { focusField, prep, useFit } from "./canvas";
 
 type Phase = "ready" | "play" | "over";
+/** The bird (3.205): shaded round body, light belly, flapping wing, tail, big eye with shine and a two-part beak. */
+function drawBird(ctx: CanvasRenderingContext2D, wing: number, dead: boolean) {
+  ctx.lineJoin = "round"; ctx.lineWidth = 0.55; ctx.strokeStyle = "#7c2d12";
+  // tail feathers
+  ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.moveTo(-4.6, -0.6); ctx.lineTo(-8.2, -2.6); ctx.lineTo(-7.4, 0.2); ctx.lineTo(-8.4, 2.4); ctx.lineTo(-4.6, 1.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // body
+  const body = ctx.createRadialGradient(-1.2, -2, 0.6, 0, 0, 6.2); body.addColorStop(0, "#fff7c2"); body.addColorStop(0.35, "#fde047"); body.addColorStop(1, "#f59e0b");
+  ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, 5.6, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // belly
+  ctx.fillStyle = "rgba(255,251,235,.9)"; ctx.beginPath(); ctx.ellipse(0.8, 2, 3.4, 2.1, 0.1, 0, Math.PI * 2); ctx.fill();
+  // cheek
+  ctx.fillStyle = "rgba(251,113,133,.55)"; ctx.beginPath(); ctx.ellipse(3, 1.4, 1.1, 0.7, 0, 0, Math.PI * 2); ctx.fill();
+  // wing: swings up and down
+  ctx.save(); ctx.translate(-1.6, 0.6); ctx.rotate(-wing * 0.18);
+  const wg = ctx.createLinearGradient(0, -2, 0, 3); wg.addColorStop(0, "#fbbf24"); wg.addColorStop(1, "#d97706");
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(1.6, -0.8); ctx.quadraticCurveTo(-1, -2.6 - wing * 0.5, -3.6, -0.6 - wing * 0.4); ctx.quadraticCurveTo(-2.2, 0.6, -3.2, 1.6); ctx.quadraticCurveTo(-0.4, 2.8, 1.8, 1.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(124,45,18,.45)"; ctx.beginPath(); ctx.moveTo(-0.6, 0.2); ctx.lineTo(-2.4, 0.4); ctx.moveTo(-0.2, 1); ctx.lineTo(-2, 1.4); ctx.stroke();
+  ctx.restore();
+  // eye
+  ctx.strokeStyle = "#7c2d12"; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(2.7, -1.6, 1.9, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (dead) { ctx.strokeStyle = "#111827"; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(2.1, -2.3); ctx.lineTo(3.5, -0.9); ctx.moveTo(3.5, -2.3); ctx.lineTo(2.1, -0.9); ctx.stroke(); }
+  else { ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(3.3, -1.5, 0.95, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(3.6, -1.9, 0.35, 0, Math.PI * 2); ctx.fill(); }
+  // beak: upper and lower half
+  ctx.lineWidth = 0.5; ctx.strokeStyle = "#9a3412";
+  ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.moveTo(4.4, -0.3); ctx.quadraticCurveTo(7.8, 0, 8.3, 0.9); ctx.lineTo(4.6, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.moveTo(4.6, 1); ctx.lineTo(7.6, 1.2); ctx.quadraticCurveTo(6.6, 2.3, 4.6, 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
 export default function Flutter() {
   const [best, setBest] = useStored("pgl.mg.ff.best", 0);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -56,8 +84,12 @@ export default function Flutter() {
       for (const p of s.pipes) {
         const g = ctx.createLinearGradient(p.x, 0, p.x + FF.pipeW, 0); g.addColorStop(0, "#15803d"); g.addColorStop(0.45, "#4ade80"); g.addColorStop(1, "#166534");
         ctx.fillStyle = g; ctx.fillRect(p.x, -2, FF.pipeW, p.gap + 2); ctx.fillRect(p.x, p.gap + gap, FF.pipeW, FF.ground - p.gap - gap);
-        ctx.fillStyle = "#22c55e"; ctx.strokeStyle = "#14532d"; ctx.lineWidth = 0.5;
-        for (const y of [p.gap - 4, p.gap + gap]) { ctx.fillRect(p.x - 1.4, y, FF.pipeW + 2.8, 4); ctx.strokeRect(p.x - 1.4, y, FF.pipeW + 2.8, 4); }
+        ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(p.x + FF.pipeW * 0.22, -2, FF.pipeW * 0.12, p.gap + 2); ctx.fillRect(p.x + FF.pipeW * 0.22, p.gap + gap, FF.pipeW * 0.12, FF.ground - p.gap - gap);
+        ctx.strokeStyle = "rgba(20,83,45,.85)"; ctx.lineWidth = 0.5; ctx.strokeRect(p.x, -2, FF.pipeW, p.gap + 2); ctx.strokeRect(p.x, p.gap + gap, FF.pipeW, FF.ground - p.gap - gap);
+        for (const y of [p.gap - 5, p.gap + gap]) {
+          const lip = ctx.createLinearGradient(p.x - 1.6, 0, p.x + FF.pipeW + 1.6, 0); lip.addColorStop(0, "#166534"); lip.addColorStop(0.4, "#86efac"); lip.addColorStop(1, "#15803d");
+          ctx.fillStyle = lip; ctx.beginPath(); ctx.roundRect(p.x - 1.6, y, FF.pipeW + 3.2, 5, 1); ctx.fill(); ctx.strokeStyle = "#14532d"; ctx.stroke();
+        }
       }
       ctx.fillStyle = "#d6a756"; ctx.fillRect(0, FF.ground, FF.w, FF.h - FF.ground);
       ctx.fillStyle = "#7c5a1e"; for (let x = -((scroll * FF.speed) % 8); x < FF.w; x += 8) ctx.fillRect(x, FF.ground, 4, 2);
@@ -67,10 +99,8 @@ export default function Flutter() {
       // the bird: tilts with its speed
       const tilt = Math.max(-0.5, Math.min(1.1, s.vy / 130)), wing = Math.sin(now / 55) * 2.4;
       ctx.save(); ctx.translate(FF.bx, s.y); ctx.rotate(tilt);
-      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.ellipse(0, 0, 5.4, 4.3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.ellipse(-1.8, 1 + wing * 0.3, 3, 1.9 + Math.abs(wing) * 0.25, -0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(2.4, -1.4, 1.7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(2.9, -1.4, 0.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.moveTo(4.8, 0.2); ctx.lineTo(8, 1.2); ctx.lineTo(4.8, 2.4); ctx.closePath(); ctx.fill(); ctx.restore();
+      drawBird(ctx, wing, phaseRef.current === "over");
+      ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.2; ctx.strokeText(String(s.score), FF.w / 2, 18); ctx.fillText(String(s.score), FF.w / 2, 18);
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);

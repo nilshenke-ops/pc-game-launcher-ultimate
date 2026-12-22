@@ -202,7 +202,13 @@ jobs:
           if [ "$RELEASE" = "true" ]; then MESSAGE="Version $V veröffentlicht"; else MESSAGE="Website aktualisiert"; fi
           if ! git diff --cached --quiet; then
             git commit -m "$MESSAGE"
-            git push
+            # Das GitHub-Release gibt es hier schon: Ein kurzer Fehler bei GitHub darf die Webseite nicht zurücklassen.
+            for i in 1 2 3 4 5 6; do
+              if git push; then break; fi
+              [ "$i" = 6 ] && exit 1
+              echo "Hochladen fehlgeschlagen, neuer Versuch ..."; sleep $((i * 15))
+              git pull --rebase --quiet origin gh-pages || { git rebase --abort 2>/dev/null || true; }
+            done
           else
             echo "gh-pages ist bereits aktuell."
           fi

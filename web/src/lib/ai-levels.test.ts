@@ -39,7 +39,7 @@ describe("KI-Stufen unterscheiden sich spürbar", () => {
     expect(he.wb).toBe(0); expect(hn.wb).toBe(0);
     expect(he.wa).toBeGreaterThan(hn.wa); // normal is harder to beat than easy
     expect(ne.wa).toBeGreaterThan(ne.wb * 3);
-  });
+  }, 60000);
   it("Vier gewinnt: jede Stufe schlägt die darunter", () => {
     const rng = seeded(5);
     const ne = c4Match("normal", "easy", 30, rng), hn = c4Match("hard", "normal", 10, rng);

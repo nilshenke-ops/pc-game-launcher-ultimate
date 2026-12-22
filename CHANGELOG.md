@@ -4,6 +4,107 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.210.0 – 2026-12-22
+
+### Neu
+- Welt-Raten → „Andere Seiten“: OpenGuessr läuft auf Klick direkt in der Seite. Mit einem Raumcode spielst du ohne Konto mit Leuten, die auf openguessr.com sind; gegen Fremde verlangt OpenGuessr ein kostenloses Konto.
+- Welt-Raten → „Tagesaufgabe“: jeden Tag fünf Orte, für alle gleich. Der erste Versuch zählt.
+- Welt-Raten → „Duell“ mit Freunden: alle starten mit 6.000 Leben, wer schlechter rät, verliert den Unterschied.
+- „Freund herausfordern“: ein Link mit denselben fünf Orten und deinen Punkten.
+
+### Verbessert
+- Welt-Raten sieht komplett neu aus: Startbild mit allen Orten als Lichtpunkte, Karten für die Spielarten, neue Anzeige im Spiel, Zeit als Ring, neue Auflösung und neuer Endstand.
+- Die nächste Runde lädt schon, während du das Ergebnis ansiehst.
+- Die Karte lässt sich groß festhalten, und das Ergebnis sagt, ob wenigstens das Land stimmte.
+- „Ort ansehen“ zeigt den Ort nach der Runde in der Seite, statt Google Maps in einem neuen Tab zu öffnen.
+
+### Hinweis
+- WorldGuessr verbietet das Einbinden in andere Seiten, GeoGuessr sperrt es technisch. Mit Leuten von dort kann man von hier aus nicht spielen.
+
+## 3.209.1 – 2026-12-22
+
+### Behoben
+- Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an.
+
+## 3.209.0 – 2026-12-22
+
+### Neu
+- **Welt-Raten** (Minispiele → Denken & Wörter): Du stehst irgendwo auf der Welt in der Straßenansicht, schaust dich um, läufst die Straße entlang und tippst auf der Karte an, wo du bist. Fünf Runden, bis zu 25.000 Punkte, direkt auf dieser Seite, ohne Konto.
+- Welt-Raten als Länder-Serie: das richtige Land aus sechs antippen, ein Fehler beendet die Serie.
+- Welt-Raten online: Alle raten am selben Ort, auf der Karte siehst du die Tipps der anderen. Freunde lädst du wie bei den anderen Spielen ein.
+- Wählbar: ganze Welt, ein Kontinent oder ein einzelnes Land, Zeit pro Runde und „Herumlaufen“ oder „Nur schauen“.
+
+### Hinweis
+- Welt-Raten ist nach dem Vorbild von WorldGuessr gebaut und nutzt dessen Orte und Punkteregel (© Gautam Anand, nur für nichtkommerzielle Nutzung). Konten, Ranglisten und fremde Gegner von dort gibt es hier nicht.
+- Straßenbilder kommen von Google, die Karte von OpenStreetMap. Beide sehen beim Spielen deine IP-Adresse.
+
+## 3.208.0 – 2026-12-22
+
+### Neu
+- Freunde: „Automatisch direkt verbinden“ (unter „Ohne Cloud verbinden“). Haben beide es eingeschaltet, verbinden sich die Geräte von selbst, ganz ohne Codes, auch nach dem Neuladen. Fällt die Cloud danach aus, gehen Chat und Anrufe weiter.
+- Chat: „schreibt …“ zeigt, wenn dein Freund gerade tippt.
+
+### Verbessert
+- Schließt ein Freund die Seite, siehst du bei einer direkten Verbindung sofort, dass er weg ist.
+
+### Hinweis
+- Das automatische Verbinden ist ausgeschaltet, bis du es willst: Dein Freund kann dabei deine Netzwerkadresse sehen. Zum Verbinden selbst muss die Cloud kurz erreichbar sein; ohne sie gehen weiterhin die Codes.
+
+## 3.207.0 – 2026-12-22
+
+### Neu
+- **Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.
+- **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.
+- **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.
+- **Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.
+- **Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers.
+
+### Verbessert
+- Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.
+- Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe.
+
+## 3.206.0 – 2026-12-22
+
+### Neu
+- **Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.
+- **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln.
+
+### Verbessert
+- **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.
+- **Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.
+- **Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.
+- **Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild.
+
+### Behoben
+- Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig.
+
+## 3.205.0 – 2026-12-22
+
+### Neu
+- Freunde ohne Cloud: „Ohne Cloud verbinden“ auf der Freunde-Seite. Du schickst deinem Freund eine Einladung (Link oder QR-Code), er schickt dir einen Antwort-Code zurück – danach laufen Chat, Sprachanrufe und Spiele zu zweit direkt von Gerät zu Gerät.
+- Ist die Cloud weg, lädt die Freunde-Seite trotzdem: Freundesliste, Chat-Verlauf und Freundescode bleiben da, dazu ein Hinweis und der direkte Weg.
+- Einladen geht jetzt zu 19 Spielen: neu sind Wortraten, Kopfball-Fußball, Air-Hockey, Tauziehen und Schach zu viert.
+- Anruf: Ton aus (den Freund stummschalten), Chat-Knopf, Anzeige wer gerade spricht, „Name ist stumm“ und Hinweis bei schwacher Verbindung.
+
+### Verbessert
+- Stummschalten geht schon ab dem ersten Klingeln, und dein Freund sieht es. Im Test gemessen: Beim anderen kommt dann kein Ton mehr an.
+- Wechselt das Netz mitten im Gespräch, repariert sich die Verbindung selbst, statt sofort aufzulegen. Fällt die Cloud aus, läuft das Gespräch weiter, Stumm und Auflegen eingeschlossen.
+- Rufen sich zwei Freunde gleichzeitig an, entsteht ein Gespräch statt zweimal „besetzt“. Der Bildschirm bleibt im Gespräch an.
+
+### Behoben
+- Wer auflegte, während der Browser noch nach dem Mikrofon fragte, ließ das Mikrofon eingeschaltet. Es geht jetzt sicher aus.
+
+### Hinweis
+- Die direkte Verbindung hält, solange beide Seiten offen sind; nach dem Neuladen braucht ihr neue Codes. Die Codes enthalten deine Netzwerkadresse. Im selben WLAN klappt es am sichersten, in manchen strengen Netzen gar nicht (kein Vermittlungsserver).
+- Getestet mit zwei echten Browsern auf einem Rechner, nicht auf iPhone/iPad und nicht zwischen zwei verschiedenen Internet-Anschlüssen.
+
+## 3.204.0 – 2026-12-22
+
+### Neu
+- **Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand.
+- **Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen.
+- **Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt.
+
 ## 3.203.1 – 2026-12-21
 ### Verbessert
 - Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen

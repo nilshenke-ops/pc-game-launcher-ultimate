@@ -2,7 +2,7 @@
 // ("Anna" and "Ben", fake microphones) connect with WebRTC and really exchange audio packets.
 //
 //  1 Anna rings, Ben sees the call card and accepts · 2 both are "live" and audio arrives on both sides · 3 mute stops Anna's
-//  audio, Ben hangs up and both are idle again · 4 a declined call · 5 a stranger cannot ring.
+//  audio (measured), Ben hangs up · 4 a declined call · 5 a stranger cannot ring.
 //
 // Needs a wrangler binary: PGL_WRANGLER=/path/to/node_modules/.bin/wrangler (skipped without it).
 import { expect, test, type Browser, type Page } from "@playwright/test";
@@ -97,14 +97,38 @@ test("2 – beide sind im Gespräch und es kommt Ton an", async () => {
   await expect.poll(() => received(ben), { timeout: 15_000 }).toBeGreaterThan(5);
 });
 
-test("3 – Stummschalten wirkt, Auflegen beendet bei beiden", async () => {
-  await anna.getByRole("button", { name: "Mikrofon" }).click();
-  await expect(anna.getByRole("button", { name: "Stumm" })).toBeVisible();
-  const before = await received(ben);
-  await anna.waitForTimeout(2500);
-  const after = await received(ben);
-  // a muted track sends silence packets at most; the stream keeps running but carries no voice – the check is that the call stays up
-  expect(after).toBeGreaterThanOrEqual(before);
+/** Sound energy that arrived at the page so far – silence adds (almost) nothing. */
+const energy = (p: Page) => p.evaluate(async () => {
+  let n = 0;
+  for (const pc of (window as unknown as { __pcs: RTCPeerConnection[] }).__pcs ?? []) for (const r of (await pc.getStats()).values()) if (r.type === "inbound-rtp" && r.kind === "audio") n += r.totalAudioEnergy ?? 0;
+  return n;
+});
+const gain = async (p: Page, ms = 3000) => { const a = await energy(p); await p.waitForTimeout(ms); return (await energy(p)) - a; };
+
+test("3 – Stummschalten: beim anderen kommt nachweislich kein Ton mehr an, und er sieht es", async () => {
+  const loud = await gain(ben);
+  expect(loud).toBeGreaterThan(0.0001);                            // the fake microphone beeps
+  await anna.getByRole("button", { name: "Stummschalten" }).click();
+  await expect(ben.locator(".fl-peer-muted")).toContainText("Anna ist stumm");
+  await anna.waitForTimeout(700);                                  // what was already on its way
+  expect(await gain(ben)).toBeLessThan(loud / 1000);
+  await anna.getByRole("button", { name: "Stummschalten" }).click();
+  await expect(ben.locator(".fl-peer-muted")).toHaveCount(0);
+  expect(await gain(ben)).toBeGreaterThan(loud / 10);
+});
+
+test("3b – Netzwechsel: die Verbindung wird mit neuen Adressen repariert", async () => {
+  const ufrag = () => anna.evaluate(() => /a=ice-ufrag:(\S+)/.exec((window as unknown as { __pcs: RTCPeerConnection[] }).__pcs.at(-1)!.currentLocalDescription!.sdp)![1]);
+  const before = await ufrag();
+  await anna.evaluate(() => { const pc = (window as unknown as { __pcs: RTCPeerConnection[] }).__pcs.at(-1)!; Object.defineProperty(pc, "connectionState", { configurable: true, get: () => "disconnected" }); pc.dispatchEvent(new Event("connectionstatechange")); });
+  await expect(anna.locator(".fl-call")).toContainText("Verbindung wird repariert");
+  await expect.poll(ufrag, { timeout: 15_000 }).not.toBe(before);
+  await anna.evaluate(() => { const pc = (window as unknown as { __pcs: RTCPeerConnection[] }).__pcs.at(-1)!; delete (pc as unknown as { connectionState?: string }).connectionState; pc.dispatchEvent(new Event("connectionstatechange")); });
+  await expect(anna.locator(".fl-call")).not.toContainText("repariert", { timeout: 10_000 });
+  expect(await gain(ben)).toBeGreaterThan(0.0001);
+});
+
+test("3c – Auflegen beendet bei beiden", async () => {
   await ben.locator(".fl-call").getByRole("button", { name: "Auflegen" }).click();
   await expect(ben.locator(".fl-call")).toHaveCount(0);
   await expect(anna.locator(".fl-call")).toHaveCount(0, { timeout: 15_000 });
@@ -126,4 +150,32 @@ test("5 – wer nicht in der Freundesliste steht, kann nicht klingeln", async ({
   await ben.waitForTimeout(3000);
   await expect(ben.locator(".fl-call")).toHaveCount(0);
   await stranger.getByRole("button", { name: "Auflegen" }).click();
+});
+
+test("5b – Auflegen, während der Browser noch nach dem Mikrofon fragt: das Mikrofon bleibt nicht an", async () => {
+  await anna.evaluate(() => {
+    const w = window as unknown as { __mics: MediaStreamTrack[]; __gum: typeof navigator.mediaDevices.getUserMedia }; w.__mics = [];
+    const md = navigator.mediaDevices, orig = md.getUserMedia.bind(md); w.__gum = orig;
+    md.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 1500)); const m = await orig(c); w.__mics.push(...m.getTracks()); return m; };
+  });
+  await anna.getByRole("button", { name: "Ben anrufen" }).click();
+  await anna.locator(".fl-call").getByRole("button", { name: "Auflegen" }).click();
+  await expect.poll(() => anna.evaluate(() => (window as unknown as { __mics: MediaStreamTrack[] }).__mics.map((m) => m.readyState)), { timeout: 8_000 }).toEqual(["ended"]);
+  await expect(ben.locator(".fl-call")).toHaveCount(0);
+  await anna.evaluate(() => { navigator.mediaDevices.getUserMedia = (window as unknown as { __gum: typeof navigator.mediaDevices.getUserMedia }).__gum; });
+});
+
+test("6 – beide rufen sich gleichzeitig an: ein Gespräch, kein „besetzt“", async () => {
+  await Promise.all([anna.getByRole("button", { name: "Ben anrufen" }).click(), ben.getByRole("button", { name: "Anna anrufen" }).click()]);
+  for (const p of [anna, ben]) await expect(p.locator(".fl-call.live")).toBeVisible({ timeout: 30_000 });
+});
+
+test("7 – die Cloud fällt mitten im Gespräch aus: es läuft weiter, Stumm und Auflegen kommen trotzdem an", async () => {
+  stopWorker();
+  await anna.waitForTimeout(1500);
+  expect(await gain(ben)).toBeGreaterThan(0.0001);
+  await anna.getByRole("button", { name: "Stummschalten" }).click();
+  await expect(ben.locator(".fl-peer-muted")).toBeVisible();
+  await anna.locator(".fl-call").getByRole("button", { name: "Auflegen" }).click();
+  await expect(ben.locator(".fl-call")).toHaveCount(0, { timeout: 5_000 });
 });

@@ -118,3 +118,8 @@
 .mg-top3 { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px !important; }
 .mg-top3 a { color: inherit; text-decoration: none; padding: 3px 10px; border-radius: 99px; background: rgba(167,139,250,.22); }
 .mg-top3 small { opacity: .7; }
+
+/* 3.205: the heart no longer sits on the game symbol – heart top right, "Online"/★ badge bottom right of the picture */
+.mg-card { container-type: inline-size; }
+.mg-card button.mg-fav.mg-fav { left: auto; right: 8px; top: 8px; width: 38px; height: 38px; min-width: 38px; min-height: 38px; padding: 0; box-shadow: 0 4px 12px -4px rgba(0,0,0,.5); }
+.mg-card .badge { top: calc(100cqw * 312 / 640 - 30px); right: 8px; }

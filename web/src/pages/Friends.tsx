@@ -497,7 +497,7 @@ function ServerStatusView({ e, save }: { e: Entry<Data>; save: (d: Data) => void
 function AddFriendLink({ code, name, onDone }: { code: string; name: string; onDone: () => void }) {
   useEffect(() => {
     let on = true;
-    void confirmDialog(t("Freund hinzufügen?"), t("{n} mit dem Code {c} zu deinen Freunden hinzufügen? Ihr seht dann, wann der andere online ist, und könnt euch zu Schach einladen.").replace("{n}", name || code).replace("{c}", code), { ok: t("Hinzufügen") })
+    void confirmDialog(t("Freund hinzufügen?"), t("{n} mit dem Code {c} zu deinen Freunden hinzufügen? Ihr seht dann, wann der andere online ist, und könnt schreiben, telefonieren und zusammen spielen.").replace("{n}", name || code).replace("{c}", code), { ok: t("Hinzufügen") })
       .then((yes) => { if (!on) return; if (yes) { const err = addFriend(`?add=${code}&n=${encodeURIComponent(name)}`); toast(err ? t(err) : t("Freund hinzugefügt"), err ? "error" : "success"); } onDone(); });
     return () => { on = false; };
   }, [code, name]); // eslint-disable-line react-hooks/exhaustive-deps
