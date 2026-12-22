@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.206.0 – 2026-12-22
+
+### Neu
+- **Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.
+- **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln.
+
+### Verbessert
+- **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.
+- **Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.
+- **Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.
+- **Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild.
+
+### Behoben
+- Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig.
+
 ## 3.205.0 – 2026-12-22
 
 ### Neu

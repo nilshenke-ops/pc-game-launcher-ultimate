@@ -1,7 +1,7 @@
 // Shared pieces of the mini games: stored settings, segmented controls, score chips and the online room panel.
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Copy, DoorOpen, Globe2, LogOut, Share2, Users, Wifi, WifiOff } from "lucide-react";
+import { Copy, DoorOpen, Globe2, Handshake, HeartCrack, LogOut, Share2, Sparkles, Trophy, Users, Wifi, WifiOff } from "lucide-react";
 import { readJson, writeJson } from "../../lib/rpc";
 import { t } from "../../lib/i18n";
 import { toast } from "../../lib/hooks";
@@ -104,7 +104,9 @@ export function Result({ kind, title, text, action, silent }: { kind: "win" | "l
     buzz(kind === "win" ? [30, 60, 30, 60, 60] : kind === "lose" ? 160 : 40);
     if (kind === "win") { sfx("win"); confetti(); } else if (kind === "lose") sfx("lose"); else if (kind === "draw") sfx("draw");
   }, [kind, silent]);
-  return <div className={`mg-result ${kind}`} role="status"><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
+  const Icon = kind === "win" ? Trophy : kind === "lose" ? HeartCrack : kind === "draw" ? Handshake : Sparkles;
+  // 3.205: every end screen gets a glowing badge, a bigger title and a springy entrance instead of a plain box
+  return <div className={`mg-result ${kind}`} role="status"><i className="mg-result-ic" aria-hidden><Icon size={26} strokeWidth={2.2} /></i><b>{title}</b>{text && <span>{text}</span>}{action}</div>;
 }
 
 /** Where overlays that are portalled out of the page go: the fullscreen game stage while one is open, else <body>. */

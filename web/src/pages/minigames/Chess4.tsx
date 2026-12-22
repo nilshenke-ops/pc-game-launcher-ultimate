@@ -76,7 +76,7 @@ export default function Chess4() {
       <div className="c4-players">
         {([0, 1, 2, 3] as P4[]).map((p) => <span key={p} className={`c4-pl ${s.turn === p && !s.over ? "on" : ""} ${s.dead[p] ? "out" : ""}`} style={{ "--pc": COLORS4[p] } as React.CSSProperties}><i />{nameOf(p)}{s.dead[p] ? ` · ${t("raus")}` : c4InCheck(s, p) ? ` · ${t("Schach!")}` : ""}</span>)}
       </div>
-      <div className="c4-board" style={{ "--n": N4 } as React.CSSProperties} role="group" aria-label={t("Schach zu viert")}>
+      <div className="ch4-board" style={{ "--n": N4 } as React.CSSProperties} role="group" aria-label={t("Schach zu viert")}>
         {cells.map(({ i, r, c }) => {
           if (!ok4(...(cellOf(i) as [number, number]))) return <span key={i} className="c4-void" style={{ gridRow: r + 1, gridColumn: c + 1 }} />;
           const cell = s.b[i], p = cell ? owner(cell)! : null, dead = isDeadPiece(s, cell);
