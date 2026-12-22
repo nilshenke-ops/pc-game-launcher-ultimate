@@ -35,7 +35,7 @@ class Brain {
   stuckT = 0; stuckRef: V = { x: 0, z: 0 }; unstickUntil = 0; unstickDir = 1; jumpNext = false;
   target = -1; reactEnd = 0; lastSeen = new Map<number, number>(); mem = new Map<number, Memory>();
   aimVY = 0; aimVP = 0; errY = 0; errP = 0; headShot = false; burst = 0; pauseUntil = 0; strafe = 1; strafeT = 0;
-  hold: { x: number; z: number; look: V } | null = null; holdCrouch = false; lookAt: V | null = null; lookUntil = 0;
+  hold: { x: number; z: number; look: V } | null = null; holdCrouch = false; lookAt: V | null = null; lookUntil = 0; pathLookT = -9; pathLookV: V | null = null;
   nadePlan: { kind: GrenadeId; from: V; to: V } | null = null; nadeStage = 0; nadeT = 0; nadeAim: { yaw: number; pitch: number; power: number } | null = null;
   retreat = false; lastCall = 0; reloadWant = false; waitUntil = 0; scoped = false;
   constructor(p: Player, lvl: BotLevel) { this.p = p; this.lvl = BOT_LEVELS[lvl]; }
@@ -361,8 +361,13 @@ export class BotDirector {
   private pathLook(b: Brain): V | null {
     const p = b.p, t = this.g.time;
     if (b.lookAt && t < b.lookUntil) return b.lookAt;
-    const w = b.path[Math.min(b.path.length - 1, b.pi + 5)];
-    return w && Math.hypot(w.x - p.x, w.z - p.z) > 0.8 ? w : null;
+    // look down the way ahead: the farthest upcoming waypoint that is still in sight (not into the corner wall)
+    if (t - b.pathLookT > 0.3) {
+      b.pathLookT = t; b.pathLookV = null; const w = this.g.world;
+      for (let k = Math.min(b.path.length - 1, b.pi + 10); k >= b.pi; k -= 2) { const q = b.path[k]; if (Math.hypot(q.x - p.x, q.z - p.z) > 1.5 && w.los(p.x, p.eye, p.z, q.x, w.top(q.x, q.z) + 1.5, q.z, false)) { b.pathLookV = q; break; } }
+      if (!b.pathLookV) { const q = b.path[Math.min(b.path.length - 1, b.pi + 2)]; b.pathLookV = q && Math.hypot(q.x - p.x, q.z - p.z) > 0.8 ? q : null; }
+    }
+    return b.pathLookV;
   }
 
   // ---------- grenades ----------

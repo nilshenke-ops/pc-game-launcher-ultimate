@@ -41,7 +41,7 @@ export class MapView {
       if (!geos.length) return; const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = cast; m.receiveShadow = true; g.add(m);
     };
     const wall = pbrMat(concrete([138, 146, 150])), wallDark = pbrMat(concrete([104, 112, 116]));
-    const ground = pbrMat(wetGround(), { envMapIntensity: 1.4 });
+    const ground = pbrMat(wetGround(), { envMapIntensity: 0.7 });
     // walls: tall concrete, with a darker band near the ground (wet)
     solid("#", 4, wall, -0.4, undefined, true);
     for (const ch of [".", "A", "B", "L", "g"]) solid(ch, 6, ground, -0.4, 0, false);
@@ -49,8 +49,8 @@ export class MapView {
     solid("b", 4, wallDark, -2.2, undefined, false);
     solid("c", 2, pbrMat(wood(false)));
     solid("W", 2.5, pbrMat(wood(true)));
-    solid("h", 2, pbrMat(grating(), { metalness: 0.6 }));
-    solid("s", 2, pbrMat(grating(), { metalness: 0.6 }));
+    solid("h", 2, pbrMat(grating(), { metalness: 0.35 }));
+    solid("s", 2, pbrMat(grating(), { metalness: 0.35 }));
     // containers in three colours
     const conts = rects(w, (c) => c === "C"), cols: [number, number, number][] = [[150, 52, 36], [20, 92, 100], [196, 160, 70]];
     cols.forEach((col, k) => { const geos = conts.filter((_, i) => i % 3 === k).map((r) => boxGeo(r.x0 + 0.04, 0, r.z0 + 0.04, r.x1 - 0.04, r.top, r.z1 - 0.04, 2.6)); if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), pbrMat(container(col), { metalness: 0.5 })); m.castShadow = m.receiveShadow = true; g.add(m); } });

@@ -35,7 +35,7 @@ export class Engine {
   acc = 0; last = 0; raf = 0; running = false; paused = false; uiOpen = false; menuMode = true; timeScale = 1; frameT = 0; fps = 0; fpsAcc = 0; fpsN = 0;
   killfeed: KillEntry[] = []; radio: { t: number; who: string; text: string; team: boolean }[] = []; banner: Banner | null = null;
   hitT = -9; hitHead = false; hitKill = false; dmgDirs: { a: number; t: number }[] = []; shake = 0; spectate = -1; xpGain = 0; sounds: { at: number; key: string }[] = [];
-  noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
+  autopilot = false; noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); lastSpot = 0;
   constructor(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, settings: Settings) {
@@ -105,6 +105,8 @@ export class Engine {
     if (this.me) { this.yaw = this.me.yaw; this.pitch = 0; this.vm.setLook(this.game.side(this.me), this.profile.glove, this.profile.knife); }
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
+  /** Let a bot brain drive the local player (browser autotest and attract mode). */
+  enableAutopilot() { if (!this.me || !this.bots) return; this.autopilot = true; this.me.bot = true; this.bots.addBrain(this.me); }
   toMenu() { this.game = null; this.bots = null; this.me = null; this.menuMode = true; this.actors.clear(); for (const s of this.showcase) s.visible = true; this.audio?.playMusic("menu"); if (document.pointerLockElement) document.exitPointerLock(); }
   destroy() { cancelAnimationFrame(this.raf); this.running = false; this.unbind(); this.audio?.close(); this.renderer.dispose(); this.composer?.dispose(); }
   private skinMap() { const out: Partial<Record<WeaponId, number>> = {}; for (const [k, v] of Object.entries(this.profile.equipped)) out[k as WeaponId] = v; return out; }
@@ -170,8 +172,9 @@ export class Engine {
     if (g && !this.paused) {
       this.acc += dt * this.timeScale; let n = 0;
       while (this.acc >= TIMES.tick && n++ < 12 * Math.max(1, this.timeScale)) {
-        if (this.me) { this.me.input = this.buildInput(); if (this.noclip) this.noclipMove(this.me); }
-        this.bots?.update(); g.step(); this.acc -= TIMES.tick; this.handleEvents(g);
+        if (this.me && !this.autopilot) { this.me.input = this.buildInput(); if (this.noclip) this.noclipMove(this.me); }
+        this.bots?.update(); g.step();
+        if (this.autopilot && this.me) { this.yaw = this.me.yaw; this.pitch = this.me.pitch; } this.acc -= TIMES.tick; this.handleEvents(g);
       }
       if (this.acc > TIMES.tick * 4) this.acc = 0;
     }

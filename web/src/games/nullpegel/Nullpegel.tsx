@@ -65,6 +65,16 @@ export default function Nullpegel() {
     e.onMatchEnd = () => { setScreen("over"); setBuyOpen(false); setScoreOpen(false); setProfile(loadProfile()); };
   }, []);
   useEffect(() => { build(); return () => { eng.current?.destroy(); eng.current = null; }; }, [build]);
+  // browser autotest: #/nullpegel?autotest=1[&mode=dm&level=experte&speed=4] – a bot drives the local player, the match runs by itself
+  useEffect(() => {
+    const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest")) return;
+    const id = setTimeout(() => {
+      const e = eng.current; if (!e) return; (window as unknown as { __np: Engine }).__np = e;
+      e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
+      e.enableAutopilot(); e.timeScale = Number(q.get("speed") ?? 1); e.paused = false; setScreen("game"); setStarted(true); setHud(e.hud());
+    }, 400);
+    return () => clearTimeout(id);
+  }, []);
   useEffect(() => { const e = eng.current; if (e) e.uiOpen = buyOpen || consoleOpen || paused; if (e && (buyOpen || consoleOpen) && document.pointerLockElement) document.exitPointerLock(); }, [buyOpen, consoleOpen, paused]);
   // HUD polling
   useEffect(() => { if (screen !== "game") return; const id = setInterval(() => setHud(eng.current?.hud() ?? null), 66); return () => clearInterval(id); }, [screen]);

@@ -58,8 +58,8 @@ export function wetGround(): PBR {
   const S = 512, n = fbm(S, 4, 5, 5), fine = fbm(S, 64, 2, 11), pud = fbm(S, 3, 4, 33);
   const h = new Float32Array(S * S);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, seam = i % 128 < 3 || j % 128 < 3 ? -0.6 : 0; h[k] = fine[k] * 0.6 + n[k] * 0.3 + seam; }
-  const map = paint(S, (i, j) => { const k = j * S + i, wet = pud[k] > 0.56 ? 1 : 0, seam = h[k] < -0.2, v = 0.42 + n[k] * 0.25 + fine[k] * 0.1 - wet * 0.12; return seam ? [52, 64, 50] : [96 * v * 1.45, 102 * v * 1.45, 106 * v * 1.45]; }, n);
-  const rough = gray(S, (i, j) => { const k = j * S + i; return pud[k] > 0.56 ? 0.08 : pud[k] > 0.5 ? 0.35 : 0.78 - fine[k] * 0.15; });
+  const map = paint(S, (i, j) => { const k = j * S + i, wet = pud[k] > 0.6 ? 1 : pud[k] > 0.55 ? 0.5 : 0, seam = h[k] < -0.2, v = 0.42 + n[k] * 0.25 + fine[k] * 0.1 - wet * 0.22; return seam ? [44, 52, 46] : [88 * v * 1.4, 96 * v * 1.4, 102 * v * 1.4]; }, n);
+  const rough = gray(S, (i, j) => { const k = j * S + i; return pud[k] > 0.6 ? 0.14 : pud[k] > 0.55 ? 0.38 : 0.8 - fine[k] * 0.15; });
   const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 1.6), false), roughnessMap: fromCanvas(rough, false) }; cache.set("wet", r); return r;
 }
 /** Planks for crates and the wooden partition. */
@@ -86,7 +86,7 @@ export function container(color: [number, number, number]): PBR {
 export function grating(): PBR {
   if (cache.has("grate")) return cache.get("grate")!;
   const S = 128; const h = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) h[j * S + i] = i % 16 < 3 || j % 32 < 4 ? 1 : 0;
-  const map = paint(S, (i, j) => (h[j * S + i] ? [128, 132, 136] : [26, 30, 33]), h);
+  const map = paint(S, (i, j) => (h[j * S + i] ? [156, 160, 162] : [58, 64, 68]), h);
   const rough = gray(S, (i, j) => (h[j * S + i] ? 0.4 : 0.9));
   const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 3), false), roughnessMap: fromCanvas(rough, false) }; cache.set("grate", r); return r;
 }
