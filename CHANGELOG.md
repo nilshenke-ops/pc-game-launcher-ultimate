@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.204.0 – 2026-12-22
+
+### Neu
+- **Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand.
+- **Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen.
+- **Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt.
+
 ## 3.203.1 – 2026-12-21
 ### Verbessert
 - Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen
