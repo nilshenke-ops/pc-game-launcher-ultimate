@@ -3,6 +3,16 @@
 // Live data always goes over the WebSocket and is never cached. Works only over https (e.g. a tunnel) or localhost.
 const CACHE = "pgl-shell-v6";
 const NAV_TIMEOUT_MS = 9000;
+// The game ABSAUFEN!, only when the player stored it on purpose (src/absaufen/client/download.ts).
+const GAME = "pgl-absaufen";
+async function updateGame() {
+  if (!(await caches.has(GAME))) return;
+  const c = await caches.open(GAME);
+  const files = (await (await fetch("./absaufen-files.json", { cache: "no-store" })).json()).map((f) => new URL("./" + f, self.registration.scope).href);
+  // files with a build number in the name never change; models, sounds and fonts are asked again
+  for (const f of files) if (!f.includes("/assets/") || !(await c.match(f))) await c.add(new Request(f, { cache: "no-cache" }));
+  for (const r of await c.keys()) if (r.url.includes("/assets/") && !files.includes(r.url)) await c.delete(r);
+}
 
 self.addEventListener("install", (e) => {
   // Store the whole app (all pages), not only what was visited, so every area opens while the PC is off.
@@ -13,13 +23,14 @@ self.addEventListener("install", (e) => {
       const files = await (await fetch("./offline-files.json", { cache: "no-store" })).json();
       await c.addAll(files.map((f) => "./" + f));
     } catch { /* partial cache still works for visited pages */ }
+    try { await updateGame(); } catch { /* the stored game is refreshed with the next update */ }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    await Promise.all((await caches.keys()).filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all((await caches.keys()).filter((k) => k !== CACHE && k !== GAME).map((k) => caches.delete(k)));
     // Files of older builds are removed – otherwise every update would leave a few hundred KB behind on the device.
     try {
       const files = new Set((await (await fetch("./offline-files.json", { cache: "no-store" })).json()).map((f) => new URL("./" + f, self.registration.scope).href));

@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.214.0",
+    "date": "2026-12-22",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.0/PCGameLauncherCompanion.exe",
+    "size": 113794658,
+    "sha256": "fb04d3aa8751367a94850bc076b0c58c43d03cc206eaebbd2aeae9faee3bad58",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.214.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.0/PCGameLauncherCompanion-3.214.0-win-x64.zip",
+      "size": 107933276,
+      "sha256": "a6448a16048be219025006da62379a83e05b71a90b9d0fd63afa0696b9ed7999"
+    },
+    "notes": "**ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es unter Spiele → „Meine Spiele“ und im Menü. · Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App. · Gespielt wird nur mit wertlosen Spielchips.",
+    "changes": {
+      "neu": [
+        "**ABSAUFEN! – 3D-Koop für 1 bis 6 Leute:** Ihr seid Taucher auf einem sinkenden Kasinodampfer und teilt euch eine Kasse. Acht Tische, zwölf Gegenstände, acht Runden, vier Enden. Raum gründen, Link oder Code verschicken, losspielen – am PC und am Handy. Du findest es unter Spiele → „Meine Spiele“ und im Menü.",
+        "Einladungslinks zu ABSAUFEN! öffnen das Spiel direkt, ohne den Zugangscode der App.",
+        "Gespielt wird nur mit wertlosen Spielchips.",
+        "**ABSAUFEN! läuft direkt im Browser**, ohne Download. Wer mag, kann es zusätzlich auf dem Gerät speichern und allein auch ohne Internet spielen.",
+        "**ABSAUFEN! am Computer, Handy und iPad:** gedacht für Tastatur und Maus; auf Handy und iPad im Querformat mit den Fingern oder mit einem Controller."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "eBBsCJj+Q/eL8zqCHIAza1904AbOaN4SLKC/Xnc87wspuyZZCAU9cymsYiizppx19Psa4XhOhfqigiQ0PwwCvg=="
+  },
+  {
     "version": "3.213.0",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1254,31 +1282,5 @@
       "behoben": []
     },
     "signature": "krkPCWuBH9H3ffKzVgum9Friaf6rRlfZe6SJup9mk4kw56bPMSPnCW2HV4tVyKyXtZLln3L8Q3WzOb7jN9GAlw=="
-  },
-  {
-    "version": "3.170.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion.exe",
-    "size": 109562003,
-    "sha256": "f5f66349d0be84ede89ac0f11aa13f6858866d90117f45d9046ac651271f7e34",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.170.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.170.0/PCGameLauncherCompanion-3.170.0-win-x64.zip",
-      "size": 103823966,
-      "sha256": "b63f247e9695c34944a4961aa00080a01928a6aa0c59a4aa484fd77c4b481ede"
-    },
-    "notes": "Online-Duell auch für Snake, Merkmuster und Tippen. · Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg.",
-    "changes": {
-      "neu": [
-        "Online-Duell auch für Snake, Merkmuster und Tippen."
-      ],
-      "verbessert": [
-        "Duell-Anzeige mit Kräfte-Balken (grün/rot), Konfetti beim Sieg."
-      ],
-      "behoben": []
-    },
-    "signature": "YQYF3Gff6/oqQk9hhGbfSUHFANYICqOwPTTdRIZYiaO7/TUhRnH04fLAy2VUnoub1FgDzn/h/uCg31pXga4MYA=="
   }
 ]
