@@ -21,3 +21,14 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 
 ## Log
 15:06 Start, Plan geschrieben
+- Spiellogik, Karte „Siel“, 11 Waffen, Bojen, Bots, Runden und Geld fertig; Regeltests grün
+- 3D-Client, HUD, Menüs, Kaufmenü, Inventar, Einstellungen, Einbindung unter Spiele
+- Browser-Autotest per URL; Bots schauen beim Laufen in Blickrichtung ihres Wegs
+- Überarbeitung: neue Figuren mit Arm-IK, Wand- und Bodenshader, Fassadendetails, Waffendetails
+- Waffenbilder im Kaufmenü, automatische Auflösung, Himmel bei „Extra hoch“ korrigiert, Kaufmenü schließt nach der Kaufzeit
+- Handy und iPad hoch/quer mit nachgestellten Bildschirmgrößen geprüft, Endbildschirm und Punktetabelle geprüft
+
+## Letzte Messung
+- 10 Bot-Matches (kurz, alle vier Stufen): 120 Runden, Angriff 52,5 % / Verteidigung 47,5 %, alle Matches beendet.
+  808-mal blieb ein Bot kurz hängen und befreite sich über die Neuplanung des Wegs selbst (`stuckEvents` in `autotest.json`).
+- Alle Web-Tests grün (1248), keine Seitenfehler in Match, Jeder gegen jeden und Training.
