@@ -1,0 +1,159 @@
+{
+  "summary": {
+    "matches": 10,
+    "rounds": 98,
+    "attackShare": 0.561,
+    "defenceShare": 0.439,
+    "plantsPerRound": 0.78,
+    "avgRoundSec": 46.2,
+    "stuckEvents": 592,
+    "reasons": {
+      "elim": 70,
+      "defuse": 24,
+      "boom": 3,
+      "time": 1
+    }
+  },
+  "matches": [
+    {
+      "match": 0,
+      "level": "leicht",
+      "score": [
+        7,
+        4
+      ],
+      "attackWins": 3,
+      "defenceWins": 8,
+      "plants": 6,
+      "stuckEvents": 54,
+      "avgRound": 41.8,
+      "finished": true
+    },
+    {
+      "match": 1,
+      "level": "normal",
+      "score": [
+        4,
+        7
+      ],
+      "attackWins": 4,
+      "defenceWins": 7,
+      "plants": 8,
+      "stuckEvents": 55,
+      "avgRound": 49.9,
+      "finished": true
+    },
+    {
+      "match": 2,
+      "level": "schwer",
+      "score": [
+        7,
+        1
+      ],
+      "attackWins": 3,
+      "defenceWins": 5,
+      "plants": 4,
+      "stuckEvents": 30,
+      "avgRound": 38.9,
+      "finished": true
+    },
+    {
+      "match": 3,
+      "level": "experte",
+      "score": [
+        7,
+        5
+      ],
+      "attackWins": 7,
+      "defenceWins": 5,
+      "plants": 9,
+      "stuckEvents": 106,
+      "avgRound": 44.5,
+      "finished": true
+    },
+    {
+      "match": 4,
+      "level": "leicht",
+      "score": [
+        1,
+        7
+      ],
+      "attackWins": 5,
+      "defenceWins": 3,
+      "plants": 7,
+      "stuckEvents": 38,
+      "avgRound": 47.3,
+      "finished": true
+    },
+    {
+      "match": 5,
+      "level": "normal",
+      "score": [
+        0,
+        7
+      ],
+      "attackWins": 6,
+      "defenceWins": 1,
+      "plants": 7,
+      "stuckEvents": 31,
+      "avgRound": 39.2,
+      "finished": true
+    },
+    {
+      "match": 6,
+      "level": "schwer",
+      "score": [
+        7,
+        4
+      ],
+      "attackWins": 7,
+      "defenceWins": 4,
+      "plants": 9,
+      "stuckEvents": 73,
+      "avgRound": 47.3,
+      "finished": true
+    },
+    {
+      "match": 7,
+      "level": "experte",
+      "score": [
+        4,
+        7
+      ],
+      "attackWins": 6,
+      "defenceWins": 5,
+      "plants": 7,
+      "stuckEvents": 110,
+      "avgRound": 55.8,
+      "finished": true
+    },
+    {
+      "match": 8,
+      "level": "leicht",
+      "score": [
+        7,
+        4
+      ],
+      "attackWins": 9,
+      "defenceWins": 2,
+      "plants": 11,
+      "stuckEvents": 63,
+      "avgRound": 47.5,
+      "finished": true
+    },
+    {
+      "match": 9,
+      "level": "normal",
+      "score": [
+        1,
+        7
+      ],
+      "attackWins": 5,
+      "defenceWins": 3,
+      "plants": 8,
+      "stuckEvents": 32,
+      "avgRound": 46,
+      "finished": true
+    }
+  ]
+}
