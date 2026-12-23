@@ -6,11 +6,11 @@ import { questById } from "../../shared/quests";
 import type { GameState, PlayerState } from "../../shared/protocol";
 import { clock, fmt, money, questText, T, thing } from "../i18n";
 import { useSettings } from "../settings";
-import { HARBOUR_WINDOWS, me, setUi, useUi, type Overlay } from "../store";
+import { HARBOUR_WINDOWS, me, setUi, useUi, type Overlay, waiting } from "../store";
 import { game, send } from "../game";
 import { Icon, ItemIcon } from "./icons";
 import { Btn, Dot, Plate, useCount, useLeft } from "./parts";
-import { cartSum, MarksFrom } from "./Phases";
+import { cartSum, DayReport } from "./Phases";
 import { QuestLine, sectionText } from "./Hud";
 import { Album } from "./Album";
 import { Wardrobe } from "./Looks";
@@ -78,7 +78,7 @@ function Board({ s }: { s: GameState }) {
         <h3>{T.harbour.boardWays}</h3>
         <ol className="ab-way" aria-label={fmt(T.hud.round, { n: s.round, m: 12 })}>{steps.map((n) => <li key={n} className={n < s.round ? "ab-done" : n === s.round ? "ab-now" : ""}>{n < s.round ? <Icon n="check" size={16} /> : n}</li>)}</ol>
         <p className="ab-sections">{T.sections.map((x, i) => <span key={x[0]} className={sectionOf(s.round) === i ? "ab-on" : ""}>{x[0]}</span>)}</p>
-        {s.lastBill && <><h3>{T.harbour.boardLast}</h3><MarksFrom /></>}
+        {s.lastBill && <><h3>{T.harbour.boardLast}</h3><DayReport /></>}
         {s.quest?.taken ? <QuestLine full /> : <p>{T.harbour.noQuest}</p>}
         <p>{fmt(T.harbour.hoops, { n: s.hoops, best: Math.max(best, s.bestHoops) })}</p>
       </div>
@@ -117,17 +117,18 @@ export function HarbourWindow() {
 
 /** Small sign while walking around: where the trip goes, who is missing, and the plan. */
 export function HarbourBar() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), [seen, setSeen] = useState(0);
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && s.players.some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
   const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - 4;
-  if (overlay !== "none") return null;
+  if (overlay !== "none" || watching) return null;
   const show = s.lastBill && s.round > 1 && seen !== s.round;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
   return (
     <>
-      {show ? <Plate className="ab-fromplate"><MarksFrom onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
+      {show ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><DayReport onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
       <div className="ab-boatline"><b>{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
         {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - 4 - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
         {left > 0 && <span role="timer">{fmt(T.harbour.timeLeft, { t: clock(left) })}</span>}
+        {idle && <Btn data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn>}
         <Btn kind="brass" data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="map" size={20} />{T.harbour.all}</Btn></div>
     </>
   );

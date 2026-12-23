@@ -389,7 +389,7 @@ export class GameRoomCore extends RoomHarbour {
     this.dirty = true;
   }
 
-  private startRound() { this.st.phase = "round"; this.phaseUntil = 0; this.fx("round_start"); this.dirty = true; }
+  private startRound() { this.st.day = { round: this.st.round, rows: {} }; this.st.phase = "round"; this.phaseUntil = 0; this.fx("round_start"); this.dirty = true; }
 
   protected closeEarly() { this.st.timeLeft = Math.min(this.st.timeLeft, 0.01); this.tideTo = 0; this.closed = true; this.overtimeUntil = this.now + 40; this.note("note.lastGames", {}, "info"); }
 

@@ -177,6 +177,18 @@ export function haloTexture(): THREE.Texture {
 }
 
 /** Text drawn into a texture, on a sprite that always faces the camera. */
+/** The sign over somebody who is speaking: a round speech mark that swells with the voice. */
+export class VoiceSign extends THREE.Sprite {
+  constructor() {
+    const c = document.createElement("canvas"); c.width = c.height = 96;
+    const g = c.getContext("2d")!; g.lineCap = "round";
+    g.fillStyle = PAL.cream; g.strokeStyle = PAL.ink; g.lineWidth = 7; g.beginPath(); g.arc(48, 44, 36, 0, 7); g.moveTo(30, 72); g.lineTo(26, 92); g.lineTo(50, 78); g.fill(); g.stroke(); g.beginPath(); g.arc(48, 44, 33, 0, 7); g.fill();
+    g.lineWidth = 8; for (const [x, h] of [[26, 8], [41, 20], [56, 13], [71, 5]]) { g.beginPath(); g.moveTo(x, 44 - h); g.lineTo(x, 44 + h); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    super(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false })); this.visible = false;
+  }
+  dispose() { this.material.map?.dispose(); this.material.dispose(); }
+}
 export class TextSprite extends THREE.Sprite {
   private canvas: HTMLCanvasElement;
   private last = "";

@@ -94,6 +94,9 @@ export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: s
 export interface Note { key: string; p?: Record<string, string | number> }
 export interface BookRow { n: number; name: string; game: GameId | ""; net: number; at: number }
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
+/** What one person did in one round. */
+export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
+export interface Day { round: number; rows: Record<string, DayRow>; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number;
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
@@ -110,6 +113,7 @@ export interface GameState {
   lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
   ask?: { to: string; from: string; part: PartId; until: number };
   hoops: number; bestHoops: number; book: BookRow[]; sums: Record<string, number>;
+  /** the running round, until the next one starts */ day?: Day;
   stats: { wagered: number; won: number; lost: number; chores: number; best: number; bestName: string; bestGame: string; quests: number; paid: number; earned: number };
 }
 

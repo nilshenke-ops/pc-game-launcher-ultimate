@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { MARKS, nextBill, PART_IDS, PARTS, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
 import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
-import { me, setUi, useUi } from "../store";
+import { me, setUi, useUi, waiting } from "../store";
 import { game, leave, send } from "../game";
 import { useSettings } from "../settings";
+import { headlines } from "../day";
 import { Icon } from "./icons";
 import { Btn, Dot, Plate, useLeft } from "./parts";
 import { QuestLine, sectionText } from "./Hud";
@@ -99,6 +100,33 @@ export function MarksFrom({ onClose }: { onClose?: () => void }) {
       {onClose && <Btn kind="brass" data-back data-testid="marks-close" onClick={onClose}>{T.table.next}</Btn>}
     </div>
   );
+}
+/** The ship's paper: five headlines about the round, the picture of the day and what the bill brought. */
+export function DayReport({ onClose }: { onClose?: () => void }) {
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), pic = useUi((u) => u.picture), d = s.day; if (!d) return <MarksFrom onClose={onClose} />;
+  const h = headlines(d, s.players.map((p) => p.id)), who = (id: string) => s.players.find((p) => p.id === id), t = T.day, mine = h.photo?.pid === you, show = pic && pic.round === d.round && (pic.own ? mine : !h.photo || !mine) ? pic : null;
+  const lines: [string, string, string | undefined, string][] = [
+    ["win", t.win, h.win?.pid, h.win ? fmt(t.winText, { name: who(h.win.pid)!.name, amount: h.win.amount, game: gameName(h.win.game) }) : t.nobodyWin],
+    ["loss", t.loss, h.loss?.pid, h.loss ? fmt(t.lossText, { name: who(h.loss.pid)!.name, amount: h.loss.amount, game: gameName(h.loss.game) }) : t.nobodyLoss],
+    ["busy", t.busy, h.busy?.pid, h.busy ? fmt(h.busy.chores ? t.busyJobs : t.busyBets, { name: who(h.busy.pid)!.name, n: h.busy.chores || h.busy.bets }) : t.nobodyBusy],
+    ["unlucky", t.unlucky, h.unlucky?.pid, h.unlucky ? fmt(t.unluckyText, { name: who(h.unlucky.pid)!.name, amount: h.unlucky.net }) : t.nobodyUnlucky],
+  ];
+  const name = h.photo ? who(h.photo.pid)!.name : "", caption = h.photo ? (mine && show ? fmt(t.photoBy, { name, amount: h.photo.amount }) : fmt(t.photoFar, { name })) : show ? t.photoAuto : t.photoNone;
+  return (
+    <div className="ab-daily" data-testid="day">
+      <header><h2>{t.title}</h2><span>{fmt(t.issue, { n: d.round })}</span></header>
+      <figure>{show ? <img src={show.src} alt="" width={640} height={360} /> : <div aria-hidden="true"><Icon n="medal" size={56} /></div>}<figcaption><b>{t.photo}</b> {caption}</figcaption></figure>
+      <dl>{lines.map(([k, title, id, text]) => <div key={k} data-testid={`day-${k}`} data-pid={id}><dt>{title}</dt><dd>{id && <Dot color={who(id)!.color} size={16} />}{text}</dd></div>)}</dl>
+      <MarksFrom onClose={onClose} />
+    </div>
+  );
+}
+/** For everybody who waits: look over somebody's shoulder. */
+export function Watch() {
+  const u = useUi(), s = u.state, p = s?.players.find((x) => x.id === u.watch);
+  if (!s || (u.overlay !== "none" && u.overlay !== "chat") || u.table) return null;
+  if (p) return <div className="ab-watch" role="status" data-testid="watch"><Dot color={p.color} /><b>{fmt(T.watch.who, { name: p.name })}</b>{!u.touch && !u.pad && <small>{T.watch.hint}</small>}<Btn onClick={() => game.world?.watchNext()} data-testid="watch-next">{T.watch.next}</Btn><Btn kind="main" data-testid="watch-stop" onClick={() => game.world?.watch("")}>{T.watch.stop}</Btn></div>;
+  return waiting(u) && s.phase !== "harbour" && s.players.some((x) => x.id !== u.you && !x.asleep) ? <div className="ab-watch ab-quietly"><Btn kind="brass" data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn></div> : null;
 }
 export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
 

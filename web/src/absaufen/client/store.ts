@@ -21,11 +21,14 @@ export interface Ui {
   pad: "" | "xbox" | "ps"; solo: boolean;
   /** Feats that still have to be shown */ feats: string[];
   /** lying on the floor after a fall */ down: boolean;
+  /** Whom you are watching ("" = your own eyes) */ watch: string;
+  /** voice: own loudness, the microphones of this device, loudness per person */ micLevel: number; mics: { id: string; name: string }[]; volumes: Record<string, number>;
+  /** Picture of the round, only in the memory of this page: the own best photo, otherwise the biggest win */ picture: { src: string; round: number; amount: number; own: boolean } | null;
 }
 const initial: Ui = {
   screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, feats: [], down: false,
+  touch: false, pad: "", solo: false, feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null,
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();
@@ -40,6 +43,9 @@ export function pushNote(text: string, kind: NoteItem["kind"]) {
   setUi({ notes: [...list, { id: ++serial, text, kind, at }] });
 }
 export const HARBOUR_WINDOWS: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan"];
+/** Watching somebody else is for people who are waiting: in the boat, at the bell or after falling asleep. */
+export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && s.players.length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
+export const waiting = (u: Ui = ui()) => { const s = u.state, p = s?.players.find((x) => x.id === u.you); return !!s && !!p && canWatch(u) && (p.asleep || s.levers.includes(p.id)); };
 /** Phases in which the figure walks. */
 export const walks = (u: Ui = ui()) => { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); };
 /** Menus and panels take the controller; otherwise it moves the figure. */

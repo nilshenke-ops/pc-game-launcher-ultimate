@@ -93,7 +93,7 @@ export abstract class RoomItems extends RoomDeck {
       case "paddle": this.onPush(p, yaw, ITEMS.paddlePush); break;
       case "jelly": case "rat": if (p.pub.pets.includes(item)) return this.tell(p, "err.active"); p.pub.pets.push(item); p.ratAt = this.now + ITEMS.ratSeconds; break;
     }
-    if (KEEP_ITEMS.includes(item)) return;
+    if (KEEP_ITEMS.includes(item)) { this.fx(`use_${item}`, { pid: p.id }); return; }
     this.consume(p, slot, item);
   }
 
@@ -102,7 +102,7 @@ export abstract class RoomItems extends RoomDeck {
     else p.pub.items.splice(slot, 1);
     if (this.st.phase === "round" || this.st.phase === "briefing") { this.itemsUsed += 1; this.task("items", this.itemsUsed, true); }
     this.note("note.used", { name: p.pub.name, item }, "info");
-    this.fx("item", { pid: p.id });
+    this.fx(`use_${item}`, { pid: p.id });
     this.dirty = true;
   }
 

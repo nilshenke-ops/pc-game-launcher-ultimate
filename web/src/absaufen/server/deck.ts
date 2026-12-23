@@ -89,7 +89,7 @@ export abstract class RoomDeck extends RoomTables {
       const leakEvent = c.id === "event_leak", pay = chorePay(st.bill, st.round, st.rules.difficulty) * (leakEvent ? 2 : 1);
       this.book(c.by, "chore", pay);
       st.sums[p.id] = (st.sums[p.id] ?? 0) + pay;
-      st.stats.chores += 1;
+      st.stats.chores += 1; this.dayOf(p.id).chores++;
       this.note("note.chore", { name: p.pub.name, amount: pay, chore: c.kind }, "good");
       this.fx("coin", { pid: p.id });
       delete c.by; delete c.until;

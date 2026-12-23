@@ -95,6 +95,7 @@ function Prompt() {
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
   if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{pad === "ps" ? "✕" : pad ? "A" : T.prompts.jump}</kbd>}<b>{T.prompts.getup}</b></p>;
   if (choreHold) return <ChoreBar />;
+  if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
   if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{pad === "ps" ? "L2" : pad ? "LT" : "◐"}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
@@ -146,9 +147,9 @@ function Items() {
 }
 
 function Hint() {
-  const { state, touch, pad, table, overlay } = useUi();
+  const { state, touch, pad, table, overlay, watch } = useUi();
   const seen = useSettings((s) => s.hintsSeen), left = useLeft(1000), t0 = useRef({ round: "", at: 0 });
-  if (!state || (state.phase !== "round" && state.phase !== "harbour") || table || overlay !== "none") return null;
+  if (!state || watch || (state.phase !== "round" && state.phase !== "harbour") || table || overlay !== "none") return null;
   const key = `${state.phase}${state.round}`; if (t0.current.round !== key) t0.current = { round: key, at: state.now };
   const gone = state.now - t0.current.at, first = state.round === 1;
   const walk = pad ? T.hints.walkPad : touch ? T.hints.walkTouch : T.hints.walk;
@@ -177,6 +178,8 @@ export function FeatCard() {
   return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p></div></div>;
 }
 
+function Talking() { const l = useUi((u) => u.micLevel); return <p className="ab-talk" data-testid="talking"><Icon n="mic" size={22} />{T.hud.talk}<i style={{ transform: `scaleX(${0.08 + Math.min(1, l * 1.6) * 0.92})` }} /></p>; }
+
 export function Hud() {
   const { state, overlay, fps, underwater, talking, touch } = useUi();
   const showFps = useSettings((s) => s.fps);
@@ -195,7 +198,7 @@ export function Hud() {
       {moving && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
       <Prompt />
       {moving && <Items />}
-      {talking && <p className="ab-talk"><Icon n="mic" size={22} />{T.hud.talk}</p>}
+      {talking && <Talking />}
       {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}
       {showFps && <p className="ab-fps">{fps}</p>}
     </>

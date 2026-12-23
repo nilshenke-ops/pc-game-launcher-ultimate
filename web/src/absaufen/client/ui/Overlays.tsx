@@ -4,7 +4,7 @@ import { forgetTrouble } from "../graphics";
 import { fmt, gameName, money, T } from "../i18n";
 import { PARTS } from "../../shared/balance";
 import { language, useSettings, type Quality } from "../settings";
-import { me, setUi, useUi } from "../store";
+import { canWatch, me, setUi, useUi } from "../store";
 import { game, join, leave, send } from "../game";
 import { savedSession } from "../net";
 import { playerName } from "../../../lib/play-online";
@@ -22,7 +22,7 @@ function Slider({ label, value, min = 0, max = 1, step = 0.05, unit, set }: { la
 const Check = ({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) => <label className="ab-check"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{label}</span></label>;
 
 export function SettingsMenu() {
-  const c = useSettings(), { state, voice, links, muted, touch, you, solo } = useUi(), [sure, setSure] = useState(false), t = T.settings, p = useUi(me);
+  const c = useSettings(), { state, voice, links, muted, volumes, touch, you, solo } = useUi(), [sure, setSure] = useState(false), t = T.settings, p = useUi(me);
   const inRun = state && state.phase !== "lobby" && state.phase !== "result";
   return (
     <div className="ab-shade"><Plate className="ab-settings" label={t.title}>
@@ -42,15 +42,30 @@ export function SettingsMenu() {
         </div>
         <div>
           {!solo && <><h3>{t.voice}</h3>
-          <p>{voice === "on" ? t.voiceOn : voice === "denied" ? t.voiceDenied : t.voiceOff}</p>
+          <p>{voice === "on" ? (c.openMic ? t.voiceOnOpen : t.voiceOn) : voice === "denied" ? t.voiceDenied : t.voiceOff}</p>
           <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn>
+          {voice === "on" && <Mic />}
           {voice === "on" && Object.values(links).includes("failed") && <p className="ab-bad" role="status" data-testid="voice-help">{t.voiceHelp}</p>}</>}
-          {state && state.players.length > 1 && <><h3>{t.crew}</h3><RoomLock /><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b>{voice === "on" && links[x.id] && <small className={links[x.id] === "failed" ? "ab-bad" : ""}>{t.voiceState[links[x.id]]}</small>}<Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn><CrewTools p={x} /></li>; })}</ul></>}
+          {state && state.players.length > 1 && <><h3>{t.crew}</h3><RoomLock /><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b>{voice === "on" && links[x.id] && <small className={links[x.id] === "failed" ? "ab-bad" : ""}>{t.voiceState[links[x.id]]}</small>}<Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn><CrewTools p={x} />{voice === "on" && !m && <Slider label={fmt(t.loud, { name: x.name })} value={volumes[x.id] ?? 1} max={2} set={(v) => setUi({ volumes: { ...volumes, [x.id]: v } })} />}</li>; })}</ul></>}
           {!touch && <><h3>{t.controls}</h3><dl className="ab-keys">{t.keys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
           <h3>{t.pad}</h3><p>{t.padHint}</p><dl className="ab-keys">{t.padKeys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
     </Plate></div>
+  );
+}
+
+/** Level, choice of microphone and how it opens. */
+function Mic() {
+  const c = useSettings(), t = T.settings, { micLevel, mics, talking } = useUi();
+  return (
+    <div className="ab-mic">
+      <div className="ab-level" role="meter" aria-label={t.micLevel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(micLevel * 100)} data-testid="mic-level"><Icon n="mic" size={18} /><i className={talking ? "ab-on" : ""} style={{ transform: `scaleX(${Math.min(1, micLevel * 1.6)})` }} /></div>
+      {mics.length > 0 && <label className="ab-pick"><span>{t.micWhich}</span><select value={c.mic} data-testid="mic-pick" onChange={(e) => void game.world?.voice.choose(e.target.value)}>{!mics.some((m) => m.id === "") && <option value="">{t.micUsual}</option>}{mics.map((m, i) => <option key={m.id || "usual"} value={m.id}>{m.name || `${t.micWhich} ${i + 1}`}</option>)}</select></label>}
+      <Check label={t.micOpen} on={c.openMic} set={(v) => { c.set({ openMic: v }); game.world?.voice.talk(false); }} />
+      {!c.openMic && <Check label={t.micToggle} on={c.talkToggle} set={(v) => c.set({ talkToggle: v })} />}
+      <p className="ab-small">{t.voicePrivate}</p>
+    </div>
   );
 }
 
@@ -85,16 +100,19 @@ export function Chat() {
 /** Who staked where and what came of it, newest first, and everybody's balance. */
 export function Book() {
   const s = useUi((u) => u.state)!, sums = Object.entries(s.sums).map(([id, n]) => ({ p: s.players.find((x) => x.id === id), n })).filter((x) => x.p).sort((a, b) => b.n - a.n), sign = (n: number) => `${n > 0 ? "+" : ""}${money(n)}`;
-  if (!s.book.length && !sums.length) return <p>{T.hud.bookEmpty}</p>;
+  const you = useUi((u) => u.you), others = canWatch() ? s.players.filter((p) => p.id !== you && !p.asleep) : [];
+  const eyes = others.length > 0 && <div className="ab-row ab-eyes"><b>{T.watch.start}</b>{others.map((p) => <Btn key={p.id} kind="quiet" data-testid={`watch-${p.name}`} onClick={() => { close(); game.world?.watch(p.id); }}><Dot color={p.color} size={18} />{p.name}</Btn>)}</div>;
+  if (!s.book.length && !sums.length) return <>{eyes}<p>{T.hud.bookEmpty}</p></>;
   return (
     <div className="ab-book" data-testid="book">
+      {eyes}
       {sums.length > 0 && <><h3>{T.hud.bookSums}</h3><ul className="ab-list">{sums.map(({ p, n }) => <li key={p!.id}><Dot color={p!.color} size={18} /><b>{p!.name}</b><span className={n >= 0 ? "ab-good" : "ab-bad"}>{sign(n)}</span></li>)}</ul></>}
       <table><tbody>{s.book.map((b) => <tr key={b.n}><td>{Math.floor(b.at / 60)}:{String(b.at % 60).padStart(2, "0")}</td><td>{b.name}</td><td>{gameName(b.game)}</td><td className={b.net > 0 ? "ab-good" : b.net < 0 ? "ab-bad" : ""}>{sign(b.net)}</td></tr>)}</tbody></table>
     </div>
   );
 }
 export function BookSheet() {
-  return <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-booksheet" label={T.hud.bigBooks}><header><h2>{T.hud.bigBooks}</h2><Btn kind="main" data-back data-testid="book-close" onClick={close}>{T.table.close}</Btn></header><Book /></Plate></div></div>;
+  return <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-booksheet" label={T.hud.bigBooks}><header><h2>{T.hud.bigBooks}</h2><Btn kind="main" data-back data-testid="book-close" onClick={close}>{T.harbour.close}</Btn></header><Book /></Plate></div></div>;
 }
 /** Somebody aims the pawn harpoon at you. Without a clear yes nothing happens. */
 export function Ask() {

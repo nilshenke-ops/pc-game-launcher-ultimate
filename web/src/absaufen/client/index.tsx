@@ -21,7 +21,7 @@ import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
 import { Ask, BookSheet, Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
-import { Briefing, Finale, Payday, Result, Scene } from "./ui/Phases";
+import { Briefing, Finale, Payday, Result, Scene, Watch } from "./ui/Phases";
 import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
 import { Touch } from "./ui/Touch";
@@ -115,7 +115,7 @@ export default function Absaufen() {
   useEffect(() => {
     let dead = false, assets: Assets | null = null;
     reloadProfile(); reloadTrips();
-    const sound = new Sound(BASE);
+    const sound = new Sound();
     game.sound = sound;
     setUi({ touch: matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches });
     const title = document.title; document.title = T.title;
@@ -151,7 +151,7 @@ export default function Absaufen() {
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
-          <Hud /><FeatCard />
+          <Hud /><FeatCard /><Watch />
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}

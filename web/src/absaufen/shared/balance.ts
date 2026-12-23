@@ -2,6 +2,8 @@
 
 // ───────────────────────── campaign ─────────────────────────
 export const ROUNDS = 12;
+/** From which share of the bill a win, a loss or a stake of everything is a big moment for the whole crew. */
+export const MOMENTS = { win: 0.6, jackpot: 1.5, loss: 0.6, hush: 0.15, hushSeconds: 1.9 } as const;
 export const ROUNDS_PER_SECTION = 3;
 /** Twelve rounds in four sections; an endless run stays in the last one. */
 export const sectionOf = (round: number) => Math.max(0, Math.min(3, Math.floor((round - 1) / ROUNDS_PER_SECTION)));

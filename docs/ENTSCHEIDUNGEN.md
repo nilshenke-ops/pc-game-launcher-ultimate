@@ -68,3 +68,11 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Gesten zu zweit** klappen, wenn beide innerhalb weniger Sekunden dieselbe wählen und höchstens 2,2 m auseinanderstehen. Schere, Stein, Papier lost der Server aus, damit niemand schummeln kann.
 - **Hinfallen** dauert höchstens 3,5 Sekunden. Nach 0,7 Sekunden hilft Springen oder Benutzen beim Aufstehen.
 - **Gestenfeld statt Rad.** 21 Felder in einem Kreis wären auf dem Handy zu klein.
+
+### Ton, Stimmen und Tagesbericht
+- **Eine Bordband statt Aufnahmen.** Das Spiel spielt seine zehn Themen selbst, Ton für Ton. So kann die Musik in der letzten Minute dichter werden, und der Start braucht 2 MB weniger.
+- **Das Bordblatt** zählt nur, was am Tisch und bei Jobs wirklich gebucht wurde. Ohne Kamera macht das Gerät beim größten Gewinn selbst ein Bild. Es bleibt im Arbeitsspeicher und verschwindet mit der nächsten Runde.
+- **Der Raum wird still,** wenn jemand „ALLES“ setzt und das mindestens 15 % der Rechnung sind. Bei kleineren Beträgen wäre der Effekt nach drei Runden lästig.
+- **Zuschauen** kann, wer im Boot sitzt, an der Glocke wartet, schläft oder das Kassenbuch öffnet. Wer losläuft, ist sofort wieder bei sich.
+- **Offenes Mikrofon** sendet nur, solange wirklich jemand spricht. Es ist aus, bis man es selbst einschaltet.
+- **Immer dieselbe Person ruft an.** Wählten beide gleichzeitig, blieb die Verbindung manchmal hängen. Kommt sie nicht zustande, versucht es das Spiel nach 6 Sekunden neu.

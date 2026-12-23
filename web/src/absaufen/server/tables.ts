@@ -1,7 +1,7 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
-import { ITEMS, MARKS, MIN_BET, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
+import { ITEMS, MARKS, MIN_BET, MOMENTS, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
 import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
-import type { ActionId, BetInfo, TableState } from "../shared/protocol";
+import type { ActionId, BetInfo, DayRow, TableState } from "../shared/protocol";
 import { MODULES } from "./games";
 import { baseReset, type ActionData, type GameCtx } from "./games/types";
 import { RoomBase, type Player } from "./base";
@@ -38,6 +38,19 @@ export abstract class RoomTables extends RoomBase {
   }
   private shielded(p: Player) { return this.st.auras.some((a) => { const s = this.players.get(a.pid); return a.kind === "figure" && a.until > this.now && !!s && (this.opts.noRange || this.dist(p, s) <= ITEMS.figureRange); }); }
 
+  /** The line of a person in today's report. */
+  protected dayOf(pid: string): DayRow {
+    const day = (this.st.day ??= { round: this.st.round, rows: {} });
+    return (day.rows[pid] ??= { bets: 0, net: 0, win: 0, winGame: "", loss: 0, lossGame: "", chores: 0 });
+  }
+  private brokeSaid = false;
+  /** Nothing in the till and nothing on the tables: the whole crew hears it, once. */
+  protected checkBroke() {
+    if (this.ledger.money > 0) { this.brokeSaid = false; return; }
+    if (this.brokeSaid || this.openStakes() > 0 || this.st.phase !== "round") return;
+    this.brokeSaid = true; this.fx("broke"); this.note("note.broke", {}, "bad");
+  }
+
   protected settle(t: TableState, bet: BetInfo, factor: number, tags: string[]) {
     const st = this.st, p = this.players.get(bet.pid), up = st.upgrades;
     const camera = p && [...this.players.values()].find((c) => c.cameraUntil > this.now && (this.opts.noRange || this.dist(c, p) <= ITEMS.cameraRange));
@@ -50,7 +63,7 @@ export abstract class RoomTables extends RoomBase {
     const name = p?.pub.name ?? "?", net = r.net;
     if (p && r.usedHook) { p.hook = false; this.note("note.hook", { name }, "good"); }
     if (p && r.usedPolice) { p.police = false; this.note("note.police", { name }, "info"); }
-    if (camera && r.usedCamera) { camera.cameraUntil = 0; this.fx("photo", { pid: camera.id, table: t.id }); this.note("note.photo", { name: camera.pub.name }, "good"); }
+    if (camera && r.usedCamera) { camera.cameraUntil = 0; this.fx("photo", { pid: camera.id, table: t.id, n: Math.max(0, net) }); this.dayOf(camera.id); if (net > (st.day!.photo?.amount ?? 0)) st.day!.photo = { pid: camera.id, amount: net }; this.note("note.photo", { name: camera.pub.name }, "good"); }
     if (net > 0) {
       st.stats.won += net; for (const x of this.players.values()) this.chipFeats(x, net);
       if (net > st.stats.best) { st.stats.best = net; st.stats.bestName = name; st.stats.bestGame = t.game; }
@@ -61,16 +74,19 @@ export abstract class RoomTables extends RoomBase {
       }
       if (r.paid >= st.bill * 0.5) this.task("bigwin", 1);
       if (bet.all) this.task("allinbet", 1);
+      if (net >= st.bill * MOMENTS.win) this.fx(net >= st.bill * MOMENTS.jackpot ? "jackpot" : "bigwin", { pid: bet.pid, table: t.id, n: net });
       this.lucky(net);
     } else if (net < 0) {
       st.stats.lost -= net;
       if (p) { p.lastLoss = -net; p.lastWin = 0; }
       this.note("note.lost", { name, amount: -net, game: t.game }, "bad");
-      this.fx("lose", { pid: bet.pid });
+      this.fx(-net >= st.bill * MOMENTS.loss ? "bigloss" : "lose", { pid: bet.pid });
     }
+    if (p) { const d = this.dayOf(p.id); d.net += net; if (net > d.win) { d.win = net; d.winGame = t.game; } if (-net > d.loss) { d.loss = -net; d.lossGame = t.game; } }
     if (r.saved > 0) this.note("note.saved", { name, amount: r.saved }, "info");
     if (p) { st.book = [{ n: (st.book[0]?.n ?? 0) + 1, name, game: t.game, net, at: Math.round(this.elapsed) }, ...st.book].slice(0, 24); st.sums[p.id] = (st.sums[p.id] ?? 0) + net; }
     this.questResult(t.game, bet, factor, net, tags);
+    this.checkBroke();
   }
 
   /** Chips won over all trips: the device tells its old total once, everything after that is counted here. */
@@ -149,10 +165,11 @@ export abstract class RoomTables extends RoomBase {
     if (!free && !this.book(p.id, t.s.game, -amount, `bet:${t.s.id}:${p.id}:${pick}:${this.ledger.nextId("b")}`)) return this.tell(p, "err.empty");
     p.free = false;
     t.s.bets.push(bet); this.raiseTide();
-    st.stats.wagered += amount;
+    st.stats.wagered += amount; this.dayOf(p.id).bets++;
     p.emote = "";
     this.note(all ? "note.betAll" : "note.bet", { name: p.pub.name, amount, game: t.s.game, pick }, "info");
     this.fx("chips", { pid: p.id, table: t.s.id });
+    if (bet.all && !free && amount >= st.bill * MOMENTS.hush) this.fx("hush", { pid: p.id, table: t.s.id });
     if (!free) this.questBet(t.s.game, amount);
     if (t.s.state === "idle") {
       t.s.go = [];

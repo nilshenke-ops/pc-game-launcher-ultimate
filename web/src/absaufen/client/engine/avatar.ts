@@ -5,7 +5,7 @@ import type { Look, PlayerState } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
 import type { Level } from "../graphics";
 import { merge, primitive, at, type Assets, type Part } from "./assets";
-import { PAL, TextSprite, solid, type SolidMaterial } from "./materials";
+import { PAL, TextSprite, VoiceSign, solid, type SolidMaterial } from "./materials";
 
 const BONES = ["root", "hips", "chest", "head", "armL", "handL", "armR", "handR", "legL", "footL", "legR", "footR"] as const;
 /** Bones of the face, all on the head: rest position in the standing figure. */
@@ -45,7 +45,7 @@ export class Avatar {
   mesh: THREE.SkinnedMesh;
   mat: SolidMaterial;
   bones = {} as Record<BoneName, THREE.Bone>; private face = {} as Record<FaceBone, THREE.Bone>;
-  label: TextSprite;
+  label: TextSprite; sign = new VoiceSign(); private talkFor = 0;
   bubble: TextSprite;
   private hatMesh: THREE.Mesh; private top = -1;
   private inHand: THREE.Mesh; private handKind = "";
@@ -83,7 +83,7 @@ export class Avatar {
     this.label.position.y = 2.0; this.label.set(name);
     this.bubble = new TextSprite({ size: 0.24, back: PAL.cream, color: PAL.ink });
     this.bubble.position.y = 2.28; this.bubble.visible = false;
-    this.root.add(this.label, this.bubble);
+    this.root.add(this.label, this.bubble, this.sign);
   }
   private parent(n: BoneName): BoneName | null {
     const p = this.assets.parents.get(n);
@@ -170,6 +170,8 @@ export class Avatar {
 
   update(dt: number, p: Pose) {
     this.t += dt;
+    this.talkFor = (p.talk ?? 0) > 0 ? 0.45 : Math.max(0, this.talkFor - dt); this.sign.visible = this.talkFor > 0;
+    if (this.sign.visible) { this.sign.position.y = this.bubble.visible ? 2.62 : 2.34; this.sign.scale.setScalar(0.3 + 0.14 * Math.min(1, (p.talk ?? 0) * 1.6)); }
     const B = this.bones, t = this.t, f = p.flags;
     const swim = (f & FLAG.swimming) > 0, air = !(f & FLAG.grounded) && !swim, crouch = (f & FLAG.crouching) > 0, carry = (f & FLAG.carrying) > 0;
     const asleep = (f & FLAG.asleep) > 0, float = (f & FLAG.float) > 0, tumbling = (f & FLAG.ragdoll) > 0;
@@ -252,7 +254,7 @@ export class Avatar {
   }
   dispose() {
     this.keepPets([]);
-    this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.mat.dispose(); this.label.dispose(); this.bubble.dispose();
+    this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.mat.dispose(); this.label.dispose(); this.bubble.dispose(); this.sign.dispose();
     this.root.removeFromParent();
   }
 }

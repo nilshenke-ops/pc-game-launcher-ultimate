@@ -57,13 +57,13 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [~] Mimik: Gewinn, Verlust, Wasser, Sprechen
 
 ## 15 Sprache, Ton, Gefühl
-- [ ] Sprachchat: Richtung, dumpf unter Wasser und hinter Wänden, Sprechtaste oder offen, Pegel, Mikrofonwahl, Lautstärke je Person, Stumm
-- [ ] Mundbewegung und Zeichen über der sprechenden Person
-- [ ] Musik: je Abschnitt, Hafen, Finale, je Ende; letzte 60 s dichter
-- [ ] Geräusche: je Tisch, Gegenstand, Schritt je Boden, große Gewinne, Pleite
-- [ ] Jackpot mit Lichtshow, Chipregen, Jubel; „ALLES“ lässt den Raum still werden
-- [ ] Zuschauen für Schlafende und Wartende
-- [ ] Tagesbericht: größter Gewinn, größter Verlust, fleißigste Person, Pechvogel, bestes Foto
+- [x] Sprachchat: Richtung, dumpf unter Wasser und hinter Wänden, Sprechtaste oder offen, Pegel, Mikrofonwahl, Lautstärke je Person, Stumm
+- [x] Mundbewegung und Zeichen über der sprechenden Person
+- [~] Musik: je Abschnitt, Hafen, Finale, je Ende; letzte 60 s dichter
+- [x] Geräusche: je Tisch, Gegenstand, Schritt je Boden, große Gewinne, Pleite
+- [x] Jackpot mit Lichtshow, Chipregen, Jubel; „ALLES“ lässt den Raum still werden
+- [x] Zuschauen für Schlafende und Wartende
+- [x] Tagesbericht: größter Gewinn, größter Verlust, fleißigste Person, Pechvogel, bestes Foto
 
 ## 16 Oberfläche, Geräte, Sprachen
 - [~] Spielbild mit allen Angaben, klein reduziert

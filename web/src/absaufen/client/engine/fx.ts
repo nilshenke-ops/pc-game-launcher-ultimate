@@ -51,6 +51,9 @@ export class Fx {
   bubble(at: THREE.Vector3) { this.put(this.blobs.take(C.set("#BFE9E2")), at, R(0.3), 0.8 + Math.random() * 0.5, R(0.3), -0.3, 1.4, 0.04 + Math.random() * 0.06, 0.02); }
   burst(at: THREE.Vector3, n: number, color: string, power: number) { for (let i = 0; i < n; i++) this.put(this.blobs.take(C.set(color)), at, R(power * 1.6), Math.random() * power, R(power * 1.6), 9, 0.7 + Math.random() * 0.5, 0.07 + Math.random() * 0.06, 0); }
   coins(at: THREE.Vector3, n: number) { for (let i = 0; i < n; i++) this.put(this.coinPool.take(), at, R(2.6), 2 + Math.random() * 2.6, R(2.6), 10, 1.2 + Math.random() * 0.8, 1, 0); }
+  /** Chips from the ceiling, `n` per call. */
+  rain(at: THREE.Vector3, n: number, wide = 3.4) { for (let i = 0; i < n; i++) { this.v.set(at.x + R(wide * 2), at.y + 1.6 + Math.random() * 0.5, at.z + R(wide * 2)); this.put(this.coinPool.take(), this.v, R(0.4), -0.5, R(0.4), 5, 1.1 + Math.random() * 0.4, 1.5, 0); } }
+  private v = new THREE.Vector3();
   splash(at: THREE.Vector3, n = 14) { for (let i = 0; i < n; i++) this.drop(at, 3); }
   ring(at: THREE.Vector3, color: string) {
     const mesh = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, toneMapped: false }));
