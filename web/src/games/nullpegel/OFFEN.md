@@ -8,6 +8,10 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Online rechnet das Gerät des Gastgebers.** Es gibt keinen eigenen Spielserver. Verlässt der Gastgeber den Raum (nach 2,5 s) oder verstummt sein Gerät (nach 7 s), rechnet das nächste Gerät vom letzten empfangenen Stand weiter. Was in diesem Augenblick in der Luft war (Anbringen, Entschärfen, Granaten der Bots), geht dabei verloren.
 - **Ton ist synthetisch**, gesprochen wird mit einer Stimme, die auf dem Gerät schon vorhanden ist. Ohne passende Stimme bleibt der Text.
 - **Bewegung in Metern statt in fremden Einheiten:** Reibung 5,2/s, Schub 35 m/s², Schwerkraft 20,3 m/s², Sprung 1,45 m (geduckt 1,75 m). Das Verhältnis von Loslassen zu Gegensteuern entspricht dem Vorbild.
+- **Nachladen:** Der Rest des Magazins ist weg, sobald es heraus ist. Wer dann abbricht, macht beim nächsten Mal dort weiter. Loslassen oder Antippen schaltet von leise auf schnell, ohne von vorn zu beginnen.
+- **Durchschüsse:** Jede Mauer hat ein Material mit einer Tiefe je Meter. Durch ganze Häuser kommt keine Kugel, Kanten, Bretter, Blech und dünne Wände lassen je nach Waffe etwas durch.
+- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen. Das Spannen kommt mit dem Revolver.
+- **Trefferzonen:** 16 Kapseln aus denselben Gelenkwinkeln, die auch die Figur bewegen. Ausrüstung und Waffe zählen nicht als Körper.
 - **Resonator:** Die Verteidigung erfährt den Ort durch Sehen. Bots dürfen ihn auch am Piepen erkennen (unter 26 m) und sagen ihn dann an. Sonst laufen sie erst zur näheren Station.
 - **Kaufen für andere:** Alles ist übertragbar, bezahlt wird vom eigenen Geld. Eine abgegebene Waffe kommt bei der Rückgabe nicht zurück, wenn sie inzwischen jemand aufgehoben hat.
 - **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.

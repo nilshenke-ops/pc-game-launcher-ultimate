@@ -153,7 +153,8 @@ export class Audio {
     const v = opt.verb ?? this.indoor * 0.5; if (v > 0) { const s = this.ctx.createGain(); s.gain.value = v; out.connect(s); s.connect(this.verbIn); }
     src.start(); return src;
   }
-  shot(w: WeaponId, x: number, y: number, z: number, mine: boolean) {
+  shot(w: WeaponId, x: number, y: number, z: number, mine: boolean, silent = true) {
+    if (w === "moewe" && !silent) w = "krabbe"; // silencer off
     const d = Math.hypot(x - this.listener.x, z - this.listener.z), far = d > 28 && !mine;
     this.play(`shot:${w}:${far ? 1 : 0}`, mine ? { vol: 0.9, rate: 0.97 + Math.random() * 0.06, verb: 0.25 + this.indoor * 0.4 } : { x, y, z, vol: 1.6, range: 140, rate: 0.96 + Math.random() * 0.08, verb: 0.3 });
   }

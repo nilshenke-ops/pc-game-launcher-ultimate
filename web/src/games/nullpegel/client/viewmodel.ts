@@ -1,8 +1,8 @@
 // First-person view model: arms + weapon in their own scene, animated procedurally with springs (anticipation, overshoot).
 import * as THREE from "three";
-import { WEAPONS } from "../sim/data";
+import { FN, WEAPONS } from "../sim/data";
 import type { Kind, WeaponId } from "../sim/data";
-import type { Game, Player } from "../sim/game";
+import type { Gun, Game, Player } from "../sim/game";
 import { fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
 import { flashSprite, smokeSprite } from "./textures";
 
@@ -58,12 +58,17 @@ export class ViewModel {
     f.scale.setScalar(Math.min(size * (0.8 + Math.random() * 0.4), Math.max(0.03, free * 1.5))); f.material.rotation = Math.random() * 6; f.visible = true;
   }
   private inv3 = new THREE.Vector3();
-  onFire(p: Player, w: WeaponId) {
+  /** Where the barrel ends in the picture, as a point of the world: tracers start exactly there. Through the telescope: just below the view. */
+  muzzle(cam: THREE.PerspectiveCamera, scoped: boolean): THREE.Vector3 {
+    const m = scoped ? null : this.model?.getObjectByName("muzzle"); if (!m) return new THREE.Vector3(0, -0.12, -0.6).applyEuler(cam.rotation).add(cam.position);
+    this.camera.updateMatrixWorld(); const v = m.getWorldPosition(new THREE.Vector3()).project(this.camera), t = Math.tan((cam.fov * Math.PI) / 360) * 0.75; return new THREE.Vector3(v.x * t * cam.aspect, v.y * t, -0.75).applyEuler(cam.rotation).add(cam.position);
+  }
+  onFire(p: Player, w: WeaponId, silent = false) {
     const d = WEAPONS[w]; this.kz.kickBy(d.kind === "sniper" ? 5 : d.kind === "shotgun" ? 4.5 : d.kind === "pistol" ? 2.6 : 2.2); this.kp.kickBy(d.kind === "sniper" || d.kind === "shotgun" ? 9 : d.kind === "pistol" ? 7 : 3.5 + Math.random());
     this.sx.kickBy((Math.random() - 0.5) * 0.6);
     const m = this.model?.getObjectByName("muzzle");
-    if (m && !d.silent) { this.flashAt(m, d.kind === "smg" || d.kind === "pistol" ? 0.12 : d.kind === "rifle" || d.kind === "mg" ? 0.17 : 0.24); this.puff(this.flash.position, 1); if (d.kind !== "smg" && d.kind !== "pistol") this.puff(this.flash.position, 1.8); this.heat = 1; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 5; this.flashT = 0.045; }
-    else if (m && d.silent) { this.flashAt(m, 0.05); this.puff(this.flash.position, 0.6); this.flashT = 0.03; }
+    if (m && !silent) { this.flashAt(m, d.kind === "smg" || d.kind === "pistol" ? 0.12 : d.kind === "rifle" || d.kind === "mg" ? 0.17 : 0.24); this.puff(this.flash.position, 1); if (d.kind !== "smg" && d.kind !== "pistol") this.puff(this.flash.position, 1.8); this.heat = 1; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 5; this.flashT = 0.045; }
+    else if (m) { this.flashAt(m, 0.05); this.puff(this.flash.position, 0.6); this.flashT = 0.03; }
     const bolt = this.model?.getObjectByName("bolt"); if (bolt) bolt.userData.kick = 1; void p;
   }
   onThrow() { this.throwT = performance.now() / 1000; }
@@ -96,9 +101,9 @@ export class ViewModel {
     // reload choreography: tilt in, magazine out, new magazine, bolt if it was empty, settle
     let supportZ = pose.support, supportY = pose.supportY, magDrop = 0;
     if (p.reloading && d && d.mag > 0) {
-      if (d.shellReload) { const ph = ((p.reloadAdd - t) / d.reload); rz += 0.35; rx += 0.1; supportZ = -0.05 - Math.max(0, Math.sin(ph * Math.PI)) * 0.08; supportY = -0.06; }
+      if (d.shellReload) { const ph = 1 - p.rel; rz += 0.35; rx += 0.1; supportZ = -0.05 - Math.max(0, Math.sin(ph * Math.PI)) * 0.08; supportY = -0.06; }
       else {
-        const k = 1 - Math.max(0, p.reloadEnd - t) / d.reload, tilt = Math.sin(Math.min(1, k * 1.25) * Math.PI);
+        const k = p.rel, tilt = Math.sin(Math.min(1, k * 1.25) * Math.PI);
         rz += tilt * 0.55; rx += tilt * 0.18; py -= tilt * 0.02;
         if (k > 0.15 && k < d.reloadAt) { magDrop = Math.min(1, (k - 0.15) / 0.15); supportZ = pose.support * 0.3; supportY = -0.12 - magDrop * 0.05; }
         if (k >= d.reloadAt - 0.05) { magDrop = Math.max(0, 1 - (k - d.reloadAt + 0.05) / 0.08); supportZ = pose.support * 0.5; supportY = -0.07; }
@@ -109,6 +114,14 @@ export class ViewModel {
     } else this.magOut = false;
     const mag = this.model?.getObjectByName("mag"); if (mag) { if (mag.userData.y === undefined) mag.userData.y = mag.position.y; mag.position.y = mag.userData.y - magDrop * 0.25; mag.visible = magDrop < 0.95; }
     const bolt = this.model?.getObjectByName("bolt"); if (bolt) { if (bolt.userData.z === undefined) bolt.userData.z = bolt.position.z; bolt.userData.kick = Math.max(0, (bolt.userData.kick ?? 0) - dt * 14); bolt.position.z = bolt.userData.z + bolt.userData.kick * (kind === "shotgun" ? 0.08 : 0.03); }
+    // silencer: the left hand takes hold of it, turns it and it goes on or off
+    const sil = this.model?.getObjectByName("sil");
+    if (sil && g) {
+      const off = !!(g as Gun).fn, busy = p.fnEnd > t, k = busy ? 1 - (p.fnEnd - t) / FN.silencer.time : 1, e = Math.sin(Math.min(1, k * 1.15) * Math.PI); if (sil.userData.z === undefined) { sil.userData.z = sil.position.z; sil.userData.y = sil.position.y; }
+      const away = busy ? Math.min(1, Math.max(0, off ? 1 - (k - 0.15) / 0.3 : (k - 0.55) / 0.35)) : off ? 1 : 0; // 1 = gone
+      sil.visible = away < 0.98; sil.position.z = sil.userData.z - away * 0.09; sil.position.y = sil.userData.y - away * away * 0.16; const m = this.model!.getObjectByName("muzzle"); if (m) { m.userData.z ??= m.position.z; m.position.z = off && !busy ? -0.145 : m.userData.z; }
+      if (busy) { rz += e * 0.35; ry += e * 0.5; pz += e * 0.05; px -= e * 0.03; supportZ = -0.2 - away * 0.08; supportY = 0.03 - away * 0.1; }
+    }
     // inspect: turn the weapon to show it off
     if (p.inspectEnd > t && g) { const k = 1 - (p.inspectEnd - t) / 2.4, e = Math.sin(k * Math.PI); ry += e * 1.1 * (k < 0.5 ? 1 : 1); rz += e * 0.5 + Math.sin(k * Math.PI * 2) * 0.25; px -= e * 0.06; py += e * 0.03; }
     // knife swings

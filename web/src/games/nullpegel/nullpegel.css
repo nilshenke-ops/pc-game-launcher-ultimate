@@ -144,7 +144,9 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 .np-ammo small { display: block; font-size: 13px; font-weight: 700; color: #f0d68a; }
 .np-ammo div { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; font-variant-numeric: tabular-nums; }
 .np-ammo b { font-size: 38px; font-weight: 800; line-height: 1; } .np-ammo b.warn { color: #ff7a6b; }
-.np-ammo span { font-size: 18px; color: #b9c9cd; font-weight: 700; }
+.np-ammo span { font-size: 18px; color: #b9c9cd; font-weight: 700; } .np-ammo span svg { width: 9px; height: 13px; margin-right: 4px; }
+.np-ammo small i { font-style: normal; font-weight: 600; color: #b9c9cd; margin-left: 6px; }
+.np-fill { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.16); overflow: hidden; } .np-fill i { display: block; height: 100%; margin-left: auto; background: #f0d68a; }
 .np-slots { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12.5px; margin-bottom: 3px; }
 .np-slots span { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 9px; border-radius: 6px; color: #b9c9cd; background: rgba(4, 14, 17, 0.62); }
 .np-slots span.on { color: var(--np-ink); background: rgba(58, 48, 14, 0.82); box-shadow: inset -2px 0 0 var(--np-yellow); }

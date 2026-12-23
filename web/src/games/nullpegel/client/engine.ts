@@ -5,7 +5,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { DISPLAY, POST } from "./surface";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { GRENADES, TIMES, WEAPONS, LADDER } from "../sim/data";
+import { FN, GRENADES, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
 import type { BuyItem, Config, Ev, Player, Seat } from "../sim/game";
@@ -43,7 +43,7 @@ export class Engine {
   touch = { mx: 0, my: 0, fire: false, alt: false, jump: false, crouch: false, use: false, reload: false };
   acc = 0; last = 0; raf = 0; running = false; paused = false; uiOpen = false; menuMode = true; /** a screen with its own 3D view hides the map: one picture per second is enough */ covered = false; timeScale = 1; frameT = 0; fps = 0; fpsAcc = 0; fpsN = 0;
   killfeed: KillEntry[] = []; radio: { t: number; who: string; text: string; team: boolean }[] = []; banner: Banner | null = null;
-  hitT = -9; hitHead = false; hitKill = false; dmgDirs: { a: number; t: number }[] = []; shake = 0; spectate = -1; xpGain = 0; sounds: { at: number; key: string }[] = [];
+  hitT = -9; hitHead = false; hitKill = false; hitShow = false; dmgDirs: { a: number; t: number }[] = []; shake = 0; spectate = -1; xpGain = 0; sounds: { at: number; key: string }[] = [];
   autopilot = false; noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); lastSpot = 0;
@@ -207,11 +207,11 @@ export class Engine {
     this.on(document, "pointerlockchange", () => this.onLockChange(this.locked()));
     this.on(document, "mousemove", ((e: MouseEvent) => {
       if (!this.locked() || this.paused) return;
-      const g = this.me?.gun(), scoped = !!(g && WEAPONS[g.id].scope && this.mouse[1]), zoom = scoped ? (WEAPONS[g!.id].scope ?? 90) / this.settings.fov : 1;
+      const zoom = this.zoomSens();
       const s = this.settings.sens * 0.0011 * zoom; this.yaw -= e.movementX * s; this.pitch -= e.movementY * s * (this.settings.invertY ? -1 : 1);
       this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch)); this.mdx += e.movementX; this.mdy += e.movementY;
     }) as EventListener);
-    this.on(this.canvas, "mousedown", ((e: MouseEvent) => { this.ensureAudio(); if (!this.locked()) { this.lock(); return; } if (e.button === 0) this.mouse[0] = true; if (e.button === 2) this.mouse[1] = true; if (e.button === 1) { e.preventDefault(); this.point(); } if (this.me && !this.me.alive && e.button === 0) this.nextSpectate(); }) as EventListener);
+    this.on(this.canvas, "mousedown", ((e: MouseEvent) => { this.ensureAudio(); if (!this.locked()) { this.lock(); return; } if (e.button === 0) { this.mouse[0] = true; this.click = { yaw: this.yaw, pitch: this.pitch, at: this.when(e) }; } if (e.button === 2) { this.mouse[1] = true; this.altClick = this.when(e); } if (e.button === 1) { e.preventDefault(); this.point(); } if (this.me && !this.me.alive && e.button === 0) this.nextSpectate(); }) as EventListener);
     this.on(window, "mouseup", ((e: MouseEvent) => { if (e.button === 0) this.mouse[0] = false; if (e.button === 2) this.mouse[1] = false; }) as EventListener);
     this.on(this.canvas, "contextmenu", (e) => e.preventDefault());
     this.on(this.canvas, "wheel", ((e: WheelEvent) => { if (!this.locked() || !this.me) return; const order = [1, 2, 3, 4].filter((s) => (s === 1 ? !!this.me!.primary : s === 2 ? !!this.me!.secondary : s === 4 ? this.me!.nades.length > 0 : true)); const i = order.indexOf(this.me.slot); this.pendingSlot = order[(i + (e.deltaY > 0 ? 1 : order.length - 1)) % order.length] ?? 2; }) as EventListener, { passive: true });
@@ -221,17 +221,31 @@ export class Engine {
       if (e.repeat) return;
       if (a === "buy") { this.onAction("buy"); return; } if (a === "score") { this.onAction("score"); return; }
       if (this.uiOpen) return;
-      this.keys.add(e.code);
+      this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
       if (!this.me) return;
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
       if (a === "last") this.pendingSlot = this.lastSlot;
       if (a === "jump" && !this.me.alive) this.nextSpectate();
     }) as EventListener);
-    this.on(window, "keyup", ((e: KeyboardEvent) => { this.keys.delete(e.code); if (this.act(e.code) === "score") this.onAction("scoreUp"); }) as EventListener);
-    this.on(window, "blur", () => { this.keys.clear(); this.mouse = [false, false]; });
+    this.on(window, "keyup", ((e: KeyboardEvent) => { if (this.keys.delete(e.code)) this.keyLog.push({ code: e.code, at: this.when(e), down: false }); if (this.act(e.code) === "score") this.onAction("scoreUp"); }) as EventListener);
+    this.on(window, "blur", () => { this.keys.clear(); this.mouse = [false, false]; this.forget(); });
   }
-  private held(a: keyof Settings["keys"]) { return this.keys.has(this.settings.keys[a]); }
+  // What happens between two ticks keeps its exact moment: `at` = seconds after the last tick that was calculated.
+  private click: { yaw: number; pitch: number; at: number } | null = null; private altClick = -1; private keyLog: { code: string; at: number; down: boolean }[] = []; private tickKeys = new Set<string>(); private quietOn = false; private wasReload = false;
+  private when(e: Event) { return this.acc + Math.max(0, ((e.timeStamp || performance.now()) - this.last) / 1000); }
+  /** Everything pressed so far lies before this picture, also when a slow device leaves time out. */
+  private caught() { const m = this.acc; for (const k of this.keyLog) if (k.at > m) k.at = m; if (this.click && this.click.at > m) this.click.at = m; if (this.altClick > m) this.altClick = m; }
+  private forget() { this.click = null; this.altClick = -1; this.keyLog = []; this.tickKeys.clear(); }
+  /** Pressed at any moment of this tick – a short tap between two ticks is not lost. */
+  private held(a: keyof Settings["keys"]) { const c = this.settings.keys[a]; return this.tickKeys.has(c) || this.keyLog.some((k) => k.code === c && k.down && k.at < TIMES.tick); }
+  /** Share of this tick for which the key was down. */
+  private share(a: keyof Settings["keys"]) { const c = this.settings.keys[a]; let on = this.tickKeys.has(c), from = 0, sum = 0; for (const k of this.keyLog) if (k.code === c && k.at < TIMES.tick) { if (on) sum += k.at - from; on = k.down; from = k.at; } if (on) sum += TIMES.tick - from; return Math.min(1, sum / TIMES.tick); }
+  /** The tick is over: what lay in it counts from now on, the rest moves closer. */
+  private tickDone() { const T = TIMES.tick; this.keyLog = this.keyLog.filter((k) => { if (k.at >= T) { k.at -= T; return true; } if (k.down) this.tickKeys.add(k.code); else this.tickKeys.delete(k.code); return false; }); if (this.click) { if (this.click.at < T) this.click = null; else this.click.at -= T; } if (this.altClick >= 0) this.altClick = this.altClick < T ? -1 : this.altClick - T; }
+  /** Turning is slower while looking through the telescope. */
+  zoomSens() { const z = this.zoomFov(); return z ? Math.tan(z * rad / 2) / Math.tan(this.settings.fov * rad / 2) * this.settings.scopeSens : 1; }
+  zoomFov() { const g = this.me?.gun(), s = g && WEAPONS[g.id].scope; return this.me?.alive && s && this.me.zoom ? s[this.me.zoom - 1] : 0; }
   nextNade() { const me = this.me; if (!me?.nades.length) return; const uniq = [...new Set(me.nades)]; this.nadeIdx = me.slot === 4 ? (uniq.indexOf(me.nade ?? uniq[0]) + 1) % uniq.length : 0; this.pendingSlot = 4; me.input.nade = uniq[this.nadeIdx]; }
   padUsed() { this.padT = this.frameT; this.ensureAudio(); }
   turn(dy: number, dp: number) { this.yaw += dy; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + dp)); this.mdx -= dy * 260; this.mdy -= dp * 260; }
@@ -259,12 +273,16 @@ export class Engine {
     const me = this.me!, inp = emptyInput(), block = this.uiOpen || this.paused, q = this.pad.state;
     inp.yaw = this.yaw; inp.pitch = this.pitch; inp.nade = me.input.nade;
     if (!block) {
-      inp.fwd = (this.held("fwd") ? 1 : 0) - (this.held("back") ? 1 : 0) - this.touch.my - this.pad.state.my; inp.right = (this.held("right") ? 1 : 0) - (this.held("left") ? 1 : 0) + this.touch.mx + this.pad.state.mx;
+      inp.fwd = this.share("fwd") - this.share("back") - this.touch.my - this.pad.state.my; inp.right = this.share("right") - this.share("left") + this.touch.mx + this.pad.state.mx;
       inp.fwd = Math.max(-1, Math.min(1, inp.fwd)); inp.right = Math.max(-1, Math.min(1, inp.right));
       inp.jump = this.held("jump") || this.touch.jump || q.jump; inp.crouch = this.held("crouch") || this.touch.crouch || q.crouch; inp.walk = this.held("walk") || q.walk;
-      inp.fire = this.mouse[0] || this.touch.fire || q.fire; inp.alt = this.mouse[1] || this.touch.alt || q.alt; inp.reload = this.held("reload") || this.touch.reload || q.reload; inp.use = this.held("use") || this.touch.use || q.use; inp.drop = this.held("drop"); inp.inspect = this.held("inspect");
+      const c = this.click, now = c && c.at < TIMES.tick; inp.fire = now || (this.mouse[0] && !c) || this.touch.fire || q.fire; if (c && now) { inp.shotYaw = c.yaw; inp.shotPitch = c.pitch; inp.shotAt = c.at / TIMES.tick; }
+      inp.alt = (this.altClick >= 0 && this.altClick < TIMES.tick) || (this.mouse[1] && this.altClick < 0) || this.touch.alt || q.alt;
+      const r = this.held("reload") || this.touch.reload || q.reload; // a setting turns "hold for quiet" into "tap again for quiet"
+      if (!me.reloading) this.quietOn = false; else if (this.settings.quietToggle && r && !this.wasReload) this.quietOn = !this.quietOn; inp.reload = this.settings.quietToggle && me.reloading ? this.quietOn : r; this.wasReload = r; inp.use = this.held("use") || this.touch.use || q.use; inp.drop = this.held("drop"); inp.inspect = this.held("inspect");
     }
     if (this.pendingSlot) { if (this.pendingSlot !== me.slot) this.lastSlot = me.slot; inp.slot = this.pendingSlot; this.pendingSlot = 0; }
+    if (block) this.forget(); else this.tickDone();
     return inp;
   }
   nextSpectate() { const g = this.game; if (!g || !this.me) return; const mates = g.players.filter((p) => p.alive && !p.dummy && (g.ffa ? p !== this.me : p.squad === this.me!.squad)); if (!mates.length) { this.spectate = -1; return; } const i = mates.findIndex((p) => p.id === this.spectate); this.spectate = mates[(i + 1) % mates.length].id; }
@@ -279,13 +297,13 @@ export class Engine {
     this.last = now; this.fpsAcc += dt; this.fpsN++; if (this.fpsAcc > 0.5) { this.fps = Math.round(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0; this.adapt(); }
     const g = this.game; this.frameT += dt;
     if (g && (!this.paused || this.online)) { // online nobody can stop the match: the menu only takes the hands off the keys
-      this.acc += dt * (this.online ? 1 : this.timeScale); let n = 0;
+      this.acc += dt * (this.online ? 1 : this.timeScale); let n = 0; this.caught();
       while (this.acc >= TIMES.tick && n++ < 12 * Math.max(1, this.timeScale)) { this.acc -= TIMES.tick; this.tick(g); }
       if (this.acc > TIMES.tick * 4) this.acc = 0;
     }
     const alpha = g ? Math.min(1, this.acc / TIMES.tick) : 0;
     this.updateCamera(dt, alpha);
-    if (g) { this.actors.update(g, alpha, dt, this.viewer()?.id === this.me?.id && this.me?.alive ? this.me!.id : -1, this.frameT); this.updateSpotted(g); }
+    if (g) { this.actors.update(g, alpha, dt, this.viewer()?.id === this.me?.id && this.me?.alive ? this.me!.id : -1); this.updateSpotted(g); }
     this.mapView.update(this.frameT, g ? g.floodLevel : -9);
     this.fx.update(dt, g, g ? g.time : this.frameT, this.camera.position);
     tickSkins(this.frameT);
@@ -312,7 +330,7 @@ export class Engine {
     this.audio.playMusic(left < 10 && !g.arena && g.cfg.mode !== "train" ? "tense" : "");
   }
   private noclipMove(p: Player) { const i = p.input, s = 12 * TIMES.tick, cp = Math.cos(this.pitch); p.x += (-Math.sin(this.yaw) * cp * i.fwd + Math.cos(this.yaw) * i.right) * s; p.z += (-Math.cos(this.yaw) * cp * i.fwd - Math.sin(this.yaw) * i.right) * s; p.y += Math.sin(this.pitch) * i.fwd * s + (i.jump ? s : 0) - (i.crouch ? s : 0); p.vx = p.vz = p.vy = 0; i.fwd = 0; i.right = 0; i.jump = false; }
-  isScoped() { const g = this.me?.gun(); return !!(this.me?.alive && g && WEAPONS[g.id].scope && this.me.input.alt && !this.me.reloading && this.me.slot === 1); }
+  isScoped() { return this.zoomFov() > 0; }
   spectating() { return !!this.me && !this.me.alive && this.spectate >= 0; }
   viewer(): Player | null { if (!this.me) return null; if (this.me.alive || !this.game) return this.me; const s = this.game.byId(this.spectate); if (!s || !s.alive) { this.nextSpectate(); return this.game.byId(this.spectate) ?? this.me; } return s; }
 
@@ -328,9 +346,9 @@ export class Engine {
       // half a millimetre off the grid: standing exactly in the plane of a tile edge makes some renderers draw that tile without texture
       cam.position.set(x + off.x + 0.0005 + (Math.random() - 0.5) * sh, eye + off.y + (Math.random() - 0.5) * sh, z + off.z + 0.0005 + (Math.random() - 0.5) * sh);
       cam.rotation.set(this.pitch + this.me.punchP * rad * 0.9, this.yaw - this.me.punchY * rad * 0.9, 0);
-      const g = this.me.gun(), zoom = this.isScoped() && g ? WEAPONS[g.id].scope! : this.settings.fov;
+      const zoom = this.zoomFov() || this.settings.fov;
       const vf = 2 * Math.atan(Math.tan(zoom * rad / 2) / Math.max(1, cam.aspect)) / rad; // horizontal FOV setting → vertical
-      const target = Math.max(30, Math.min(100, vf * (cam.aspect < 1 ? 1.25 : 1))); if (Math.abs(cam.fov - target) > 0.01) { cam.fov += (target - cam.fov) * Math.min(1, dt * 18); if (Math.abs(cam.fov - target) < 0.2) cam.fov = target; cam.updateProjectionMatrix(); }
+      const target = Math.max(this.isScoped() ? 4 : 30, Math.min(100, vf * (cam.aspect < 1 ? 1.25 : 1))); if (Math.abs(cam.fov - target) > 0.01) { cam.fov += (target - cam.fov) * Math.min(1, dt * 26); if (Math.abs(cam.fov - target) < 0.2) cam.fov = target; cam.updateProjectionMatrix(); }
       return;
     }
     if (!this.me.alive && v === this.me) { // death cam: look down at the body, then the killer
@@ -370,15 +388,15 @@ export class Engine {
         const p = g.byId(e.id); if (!p) break;
         const fpv = mine(e.id) && me!.alive && this.viewer() === me;
         let mx: number, my: number, mz: number;
-        if (fpv) { const f = new THREE.Vector3(0.13, -0.11, -0.7).applyEuler(this.camera.rotation); mx = cam.x + f.x; my = cam.y + f.y; mz = cam.z + f.z; if (WEAPONS[e.w].pellets === 1 || Math.random() < 0.5) this.vm.onFire(p, e.w); a?.shot(e.w, e.x, e.y, e.z, true); const s = new THREE.Vector3(0.18, -0.12, -0.35).applyEuler(this.camera.rotation), r = new THREE.Vector3(1, 0, 0).applyEuler(this.camera.rotation); if (WEAPONS[e.w].kind !== "shotgun" && WEAPONS[e.w].kind !== "knife") this.fx.shell(cam.x + s.x, cam.y + s.y, cam.z + s.z, r.x, r.z); }
-        else { const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); mx = p.x + fx * 0.75 + Math.cos(p.yaw) * 0.18; my = p.eye - 0.18; mz = p.z + fz * 0.75 - Math.sin(p.yaw) * 0.18; if (!e.silent) this.fx.muzzle(mx, my, mz, WEAPONS[e.w].kind === "sniper" ? 1.6 : 1); a?.shot(e.w, e.x, e.y, e.z, false); }
+        if (fpv) { const m = this.vm.muzzle(this.camera, this.isScoped()); mx = m.x; my = m.y; mz = m.z; if (WEAPONS[e.w].pellets === 1 || Math.random() < 0.5) this.vm.onFire(p, e.w, e.silent); a?.shot(e.w, e.x, e.y, e.z, true, e.silent); const s = new THREE.Vector3(0.18, -0.12, -0.35).applyEuler(this.camera.rotation), r = new THREE.Vector3(1, 0, 0).applyEuler(this.camera.rotation); if (WEAPONS[e.w].kind !== "shotgun" && WEAPONS[e.w].kind !== "knife") this.fx.shell(cam.x + s.x, cam.y + s.y, cam.z + s.z, r.x, r.z); }
+        else { const m = this.actors.muzzle(p); mx = m.x; my = m.y; mz = m.z; if (!e.silent) this.fx.muzzle(mx, my, mz, WEAPONS[e.w].kind === "sniper" ? 1.6 : 1); a?.shot(e.w, e.x, e.y, e.z, false, e.silent); }
         if (WEAPONS[e.w].kind !== "knife" && (Math.random() < 0.55 || !fpv)) this.fx.tracer(mx, my, mz, e.ex, e.ey, e.ez);
         if (e.mat) { this.fx.impact(e.ex, e.ey, e.ez, e.nx, e.ny, e.nz, e.mat); if (Math.random() < 0.6) a?.play(`imp:${e.mat}`, { x: e.ex, y: e.ey, z: e.ez, vol: 0.7, range: 25 }); }
         if (this.showHits) this.markHit(e.ex, e.ey, e.ez);
         break;
       }
       case "hit": {
-        if (mine(e.attacker)) { this.hitT = g.time; this.hitHead = e.zone === "head"; this.hitKill = e.killed; a?.play(e.zone === "head" ? "head" : "hit", { vol: e.zone === "head" ? 0.8 : 0.5 }); }
+        if (mine(e.attacker)) { this.hitT = g.time; this.hitHead = e.zone === "head"; this.hitShow = this.settings.hitMarker || g.cfg.mode === "train"; this.hitKill = e.killed; a?.play(e.zone === "head" ? "head" : "hit", { vol: e.zone === "head" ? 0.8 : 0.5 }); }
         if (mine(e.victim)) { const at = g.byId(e.attacker); if (at) this.dmgDirs.push({ a: Math.atan2(-(at.x - me!.x), -(at.z - me!.z)), t: g.time }); a?.play("hurt", { vol: 0.6 }); this.buzz(e.killed ? 130 : 35, e.killed ? 1 : 0.5, 0.6); this.shake = Math.min(1, this.shake + 0.35); }
         this.actors.onHit(e.victim); break;
       }
@@ -394,9 +412,15 @@ export class Engine {
       case "jump": if (mine(e.id)) a?.play("jump", { vol: 0.4 }); break;
       case "land": if (mine(e.id)) { this.vm.onLand(e.hard ?? 0); if ((e.hard ?? 0) > 0.8) a?.play("jump", { vol: 0.6, rate: 0.8 }); } else if ((e.hard ?? 0) > 1.2) { const p = g.byId(e.id); if (p) a?.play("jump", { x: p.x, y: p.y, z: p.z, vol: 1.2, range: 18 }); } break;
       case "reload": {
-        const p = g.byId(e.id); if (!p || !e.w) break; const d = WEAPONS[e.w], wasEmpty = (p.gun()?.ammo ?? 1) === 0;
-        if (mine(e.id)) { if (d.shellReload) this.sounds.push({ at: g.time + d.reload * 0.8, key: "magin" }); else { this.sounds.push({ at: g.time + d.reload * 0.25, key: "magout" }, { at: g.time + d.reload * d.reloadAt, key: "magin" }); if (wasEmpty) this.sounds.push({ at: g.time + d.reload * 0.9, key: "bolt" }); } }
-        else a?.play("magout", { x: p.x, y: p.eye, z: p.z, vol: 1.2, range: 10 });
+        break; // the parts of the reload make their own noise
+      }
+      case "mag": {
+        const p = g.byId(e.id), key = ["magout", "magin", "bolt"][e.step]; if (!p) break; if (mine(e.id)) a?.play(key, { vol: e.quiet ? 0.22 : 0.8 }); else a?.play(key, { x: p.x, y: p.eye, z: p.z, vol: e.quiet ? 0.5 : 1.2, range: e.quiet ? 3 : 12 });
+        break;
+      }
+      case "zoom": if (mine(e.id) && e.z) a?.play("draw", { vol: 0.12, rate: 1.7 }); break; // only the own ear; lowering makes no sound at all
+      case "fn": {
+        const p = g.byId(e.id); if (!p) break; const at = mine(e.id) ? { vol: 0.5 } : { x: p.x, y: p.eye, z: p.z, vol: 0.8, range: 8 }; if (WEAPONS[e.w].fn === "burst") a?.play("empty", at); else { a?.play("magout", at); if (mine(e.id)) this.sounds.push({ at: g.time + FN.silencer.time - 0.1, key: "magin" }); }
         break;
       }
       case "draw": if (mine(e.id)) a?.play("draw", { vol: 0.5 }); break;
@@ -481,12 +505,14 @@ export class Engine {
     const sv = this.fx.smokeAt(g, this.camera.position.x, this.camera.position.y, this.camera.position.z); if (sv > 0) { c.fillStyle = `rgba(200,204,206,${Math.min(0.97, sv)})`; c.fillRect(0, 0, W, H); }
     // scope overlay
     if (this.isScoped()) {
-      const r = Math.min(W, H) * 0.46; c.fillStyle = "#050607"; c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, r, 0, Math.PI * 2, true); c.fill();
-      c.strokeStyle = "rgba(0,0,0,0.9)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx - r, cy); c.lineTo(cx + r, cy); c.moveTo(cx, cy - r); c.lineTo(cx, cy + r); c.stroke();
-      c.fillStyle = "rgba(242,194,48,0.9)"; for (let i = 1; i < 6; i++) { c.fillRect(cx - 4, cy + i * r * 0.09, 8, 1.5); }
+      // moving or just raised: the lines swim and widen by the real inaccuracy
+      const r = Math.min(W, H) * 0.46, soft = Math.min(16, Math.tan(g.inaccuracy(me) * rad) / Math.tan(this.camera.fov * rad / 2) * (H / 2) * 0.35), lw = 1.5 + soft; c.fillStyle = "#050607"; c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, r, 0, Math.PI * 2, true); c.fill();
+      const rim = c.createRadialGradient(cx, cy, r * 0.86, cx, cy, r); rim.addColorStop(0, "rgba(5,6,7,0)"); rim.addColorStop(1, "rgba(5,6,7,0.9)"); c.fillStyle = rim; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+      for (const [w, al] of soft > 1 ? [[lw, 0.25], [lw * 0.55, 0.3], [1.5, 0.4]] : [[1.5, 0.95]]) { c.strokeStyle = `rgba(0,0,0,${al})`; c.lineWidth = w; c.beginPath(); c.moveTo(cx - r, cy); c.lineTo(cx + r, cy); c.moveTo(cx, cy - r); c.lineTo(cx, cy + r); c.stroke(); }
+      c.strokeStyle = "rgba(0,0,0,0.9)"; c.lineWidth = Math.max(3, r * 0.018); c.beginPath(); for (const [x, y] of [[1, 0], [-1, 0], [0, 1]]) { c.moveTo(cx + x * r, cy + y * r); c.lineTo(cx + x * r * 0.45, cy + y * r * 0.45); } c.stroke();
     } else if (me.alive && v === me && me.slot !== 4 && me.slot !== 5) this.drawCrosshair(c, cx, cy, me);
     // hit marker
-    const ht = g.time - this.hitT; if (ht < 0.25 && me.alive) { const a = 1 - ht / 0.25, s = 6 + (this.hitKill ? 4 : 0); c.strokeStyle = this.hitKill ? `rgba(255,70,60,${a})` : this.hitHead ? `rgba(255,214,90,${a})` : `rgba(255,255,255,${a})`; c.lineWidth = 2; c.beginPath(); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.moveTo(cx + dx * 5, cy + dy * 5); c.lineTo(cx + dx * (5 + s), cy + dy * (5 + s)); } c.stroke(); }
+    const ht = g.time - this.hitT; if (this.hitShow && ht < 0.25 && me.alive) { const a = 1 - ht / 0.25, s = 6 + (this.hitKill ? 4 : 0); c.strokeStyle = this.hitKill ? `rgba(255,70,60,${a})` : this.hitHead ? `rgba(255,214,90,${a})` : `rgba(255,255,255,${a})`; c.lineWidth = 2; c.beginPath(); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.moveTo(cx + dx * 5, cy + dy * 5); c.lineTo(cx + dx * (5 + s), cy + dy * (5 + s)); } c.stroke(); }
     // damage direction arcs
     this.dmgDirs = this.dmgDirs.filter((d) => g.time - d.t < 1.4);
     for (const d of this.dmgDirs) { const rel = d.a - this.yaw, a = 1 - (g.time - d.t) / 1.4; c.strokeStyle = `rgba(230,60,40,${a * 0.85})`; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, Math.min(W, H) * 0.18, -Math.PI / 2 - rel - 0.28, -Math.PI / 2 - rel + 0.28); c.stroke(); }
@@ -564,7 +590,7 @@ export class Engine {
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,
-      weapon: d ? d.name : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
+      perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? d.name : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en"), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,

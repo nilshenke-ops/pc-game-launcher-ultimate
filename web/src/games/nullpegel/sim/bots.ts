@@ -3,6 +3,7 @@ import { BOT_LEVELS, SIDE_EDGE, WEAPONS } from "./data";
 import type { BotLevel, GrenadeId, WeaponId } from "./data";
 import { findPath } from "./map";
 import { Game, emptyInput } from "./game";
+import { headOf } from "./skeleton";
 import type { Player, Side } from "./game";
 
 type V = { x: number; z: number };
@@ -162,7 +163,10 @@ export class BotDirector {
     }
     // reload when safe
     const gun = p.gun();
-    if (gun && WEAPONS[gun.id].mag > 0 && gun.ammo < WEAPONS[gun.id].mag * 0.45 && gun.reserve > 0 && (t - Math.max(...[...b.lastSeen.values(), -9])) > 1.2) inp.reload = true;
+    const calm = t - Math.max(...[...b.lastSeen.values(), -9]);
+    if (p.reloading) inp.reload = p.relQuiet || (b.lvl.tactics >= 2 && t - p.relT < 0.3 && calm > 3 && [...b.mem.values()].some((m) => t - m.t < 6 && Math.hypot(m.x - p.x, m.z - p.z) < 16)); // somebody near who has not seen us: quietly
+    else if (gun && WEAPONS[gun.id].mag > 0 && gun.ammo < WEAPONS[gun.id].mag * (WEAPONS[gun.id].shellReload ? 0.8 : 0.34) && gun.reserve > 0 && calm > 1.2 && !p.prevInput.reload) inp.reload = true; // the rest of the magazine is lost: only when it is nearly empty
+    if (p.zoom && calm > 1.5 && !p.prevInput.alt) inp.alt = true; // telescope down
     // remembered enemy: pre-aim at it, sometimes go after it
     const recent = [...b.mem.entries()].filter(([, m]) => t - m.t < 5).sort((a, b2) => b2[1].t - a[1].t)[0];
     // objectives
@@ -289,10 +293,10 @@ export class BotDirector {
     const g = this.g, p = b.p, t = g.time, dt = 1 / 64;
     const gun = p.gun(), d = gun ? WEAPONS[gun.id] : null;
     const dx = o.x - p.x, dz = o.z - p.z, dist = Math.hypot(dx, dz);
-    const aimY = b.headShot ? o.y + o.height - 0.14 : o.y + o.height * 0.66;
+    const hd = b.headShot ? headOf(o) : null, aimY = hd ? hd[1] : o.y + o.height * 0.66;
     // lead a little, plus a slowly settling personal aim error
     const lead = 0.05 * (1 - b.lvl.tactics * 0.2);
-    const tx = o.x + o.vx * lead, tz = o.z + o.vz * lead;
+    const tx = (hd ? hd[0] : o.x) + o.vx * lead, tz = (hd ? hd[2] : o.z) + o.vz * lead;
     b.errY *= Math.exp(-dt * (0.9 + b.lvl.tactics * 0.5)); b.errP *= Math.exp(-dt * (0.9 + b.lvl.tactics * 0.5));
     const moving = Math.hypot(o.vx, o.vz) > 2;
     const jitter = (b.lvl.aimErr * Math.PI / 180) * (moving ? 0.35 : 0.12) * 0.05;
@@ -309,11 +313,11 @@ export class BotDirector {
     // stop before shooting at range (steer against the own movement)
     if (dist > 8 && d.kind !== "smg" && d.kind !== "shotgun") this.brake(b, inp);
     else if (d.kind === "shotgun" && dist > 5) { inp.fwd = 1; }
-    if (d.scope) inp.alt = true;
+    if (d.scope && !p.zoom && !p.zoomNext && !p.prevInput.alt) inp.alt = true;
     const ey = angDiff(p.input.yaw, yaw), ep = p.input.pitch - pitch;
     const tol = Math.max(0.8 * Math.PI / 180, Math.atan2(0.22, dist)) * (dist < 6 ? 2.2 : 1);
     if (Math.abs(ey) > tol * 2.4 || Math.abs(ep) > tol * 2.4) return;
-    if (d.scope && p.speed() > 1.2) return;
+    if (d.scope && (p.speed() > 1.2 || !p.zoom || t - p.zoomT < 0.16)) return;
     if (gun.ammo === 0) { inp.reload = true; return; }
     if (t < b.pauseUntil) return;
     const maxBurst = dist > 22 ? Math.max(2, b.lvl.burst - 2) : dist > 12 ? b.lvl.burst : 30;

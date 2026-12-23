@@ -305,7 +305,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
           {h.secondary && <span className={h.slot === 2 ? "on" : ""}>{h.secondary}<kbd>2</kbd></span>}
           {h.primary && <span className={h.slot === 1 ? "on" : ""}>{h.primary}<kbd>1</kbd></span>}
         </div>
-        <div className="np-ammo"><small>{h.reloading ? L("lädt …", "reloading …") : h.weapon}</small>{h.ammo >= 0 && <div><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>/ {h.reserve}</span></div>}</div>
+        <div className="np-ammo"><small>{h.reloading ? (h.quiet ? L("lädt leise …", "quiet reload …") : L("lädt …", "reloading …")) : h.weapon}{!h.reloading && h.fn && <i>{h.fn}</i>}</small>{h.ammo >= 0 && <div><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>{h.perMag > 1 ? <><svg viewBox="0 0 10 14" aria-label={L("Magazine", "magazines")}><path d="M2 1h6l1 12H3z" fill="currentColor" /></svg>{Math.ceil(h.reserve / h.perMag)}</> : `/ ${h.reserve}`}</span></div>}{h.ammo >= 0 && <em className="np-fill"><i style={{ width: `${Math.min(100, (h.ammo / Math.max(1, h.mag)) * 100)}%` }} /></em>}</div>
       </div>
     </div>
   );
@@ -460,6 +460,8 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
           {tab === "ctl" && <>
             <Slider label={L("Mausempfindlichkeit", "Mouse sensitivity")} value={s.sens} min={0.1} max={4} step={0.05} onChange={(v) => set({ ...s, sens: v })} fmt={(v) => v.toFixed(2)} />
             <Slider label={L("Sichtfeld (horizontal)", "Field of view (horizontal)")} value={s.fov} min={70} max={110} step={1} onChange={(v) => set({ ...s, fov: v })} fmt={(v) => `${v}°`} />
+            <Slider label={L("Empfindlichkeit im Zielfernrohr", "Telescope sensitivity")} value={s.scopeSens} min={0.2} max={2.5} step={0.05} onChange={(v) => set({ ...s, scopeSens: v })} fmt={(v) => v.toFixed(2)} />
+            <Toggle label={L("Leises Nachladen umschalten statt halten", "Toggle quiet reload instead of holding")} sub={L("Beim Nachladen noch einmal tippen: leise. Noch einmal: wieder schnell.", "Tap again while reloading: quiet. Once more: fast again.")} value={s.quietToggle} onChange={(v) => set({ ...s, quietToggle: v })} />
             <Toggle label={L("Maus-Y umkehren", "Invert mouse Y")} value={s.invertY} onChange={(v) => set({ ...s, invertY: v })} />
             <Slider label={L("Waffenschwanken", "Weapon bob")} value={s.bob} min={0} max={1.5} step={0.05} onChange={(v) => set({ ...s, bob: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Slider label={L("Controller-Geschwindigkeit", "Controller speed")} value={s.padSens} min={0.3} max={2.5} step={0.05} onChange={(v) => set({ ...s, padSens: v })} fmt={(v) => v.toFixed(2)} />
@@ -600,7 +602,7 @@ function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.Muta
   const stick = useRef<{ id: number; x: number; y: number } | null>(null), look = useRef<{ id: number; x: number; y: number } | null>(null);
   const [knob, setKnob] = useState<{ x: number; y: number; bx: number; by: number } | null>(null);
   const T = () => eng.current?.touch;
-  const lookMove = (dx: number, dy: number) => { const e = eng.current; if (!e) return; e.touchT = e.frameT; const k = 0.0042 * s.sens * (e.isScoped() ? 0.4 : 1) * e.slow(); e.yaw -= dx * k; e.pitch = Math.max(-1.5, Math.min(1.5, e.pitch - dy * k * (s.invertY ? -1 : 1))); e.mdx += dx * 0.6; e.mdy += dy * 0.6; };
+  const lookMove = (dx: number, dy: number) => { const e = eng.current; if (!e) return; e.touchT = e.frameT; const k = 0.0042 * s.sens * e.zoomSens() * e.slow(); e.yaw -= dx * k; e.pitch = Math.max(-1.5, Math.min(1.5, e.pitch - dy * k * (s.invertY ? -1 : 1))); e.mdx += dx * 0.6; e.mdy += dy * 0.6; };
   const btn = (label: ReactNode, cls: string, down: () => void, up?: () => void) => <button className={`np-tb ${cls}`} onPointerDown={(e) => { e.preventDefault(); (e.target as Element).setPointerCapture?.(e.pointerId); eng.current?.ensureAudio(); down(); }} onPointerUp={() => up?.()} onPointerCancel={() => up?.()}>{label}</button>;
   const hold = (k: "jump" | "crouch" | "reload" | "use" | "alt") => [() => { const t = T(); if (t) t[k] = true; }, () => { const t = T(); if (t) t[k] = false; }] as const;
   return (

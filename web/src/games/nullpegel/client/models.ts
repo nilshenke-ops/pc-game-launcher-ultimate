@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { WEAPONS } from "../sim/data";
 import type { GrenadeId, WeaponId } from "../sim/data";
 import { model } from "./assets";
 import { skinMaterial } from "./skins";
@@ -10,17 +11,30 @@ import { skinMaterial } from "./skins";
 type Std = THREE.MeshStandardMaterial;
 const each = (o: THREE.Object3D, f: (m: THREE.Mesh) => void) => o.traverse((c) => { if ((c as THREE.Mesh).isMesh) f(c as THREE.Mesh); });
 
+const BARREL = 0.145; // the silencer sits in front of this line (metres from the right hand)
+const split = new WeakSet<THREE.Object3D>();
+/** The model with the silencer as a part „sil“ of its own, cut out of the body once. */
+function whole(id: WeaponId) {
+  const g = model(id); if (WEAPONS[id].fn !== "silencer" || split.has(g)) return g; split.add(g); g.updateMatrixWorld(true); const v = new THREE.Vector3(), add: [THREE.Object3D, THREE.Mesh][] = [];
+  each(g, (m) => {
+    const geo = m.geometry, ix = geo.index, a = geo.attributes.position; if (!ix) return; const rel = new THREE.Matrix4().copy(g.matrixWorld).invert().multiply(m.matrixWorld), front: number[] = [], rest: number[] = [];
+    for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; (t.every((k) => v.fromBufferAttribute(a, k).applyMatrix4(rel).z < -BARREL) ? front : rest).push(...t); }
+    if (!front.length || !rest.length) return; const mk = (l: number[]) => { const n = new THREE.BufferGeometry(); for (const k in geo.attributes) n.setAttribute(k, geo.attributes[k]); n.setIndex(l); return n; };
+    const s = new THREE.Mesh(mk(front), m.material); s.name = "sil"; m.geometry = mk(rest); add.push([m, s]);
+  });
+  for (const [m, s] of add) { s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); m.parent!.add(s); } return g;
+}
 /** Weapon with moving parts: nodes „body“, „mag“, „bolt“ and the empty nodes „muzzle“, „eject“, „hold“. Geometry is shared – never dispose it. */
 export function weaponModel(id: WeaponId, skin = 0, seed = 0.37): THREE.Group {
-  const g = model(id).clone(true); each(g, (m) => { m.castShadow = true; if ((m.material as Std).name === "gun") m.material = skinMaterial(m.material as Std, skin, seed); }); return g;
+  const g = whole(id).clone(true); each(g, (m) => { m.castShadow = true; if ((m.material as Std).name === "gun") m.material = skinMaterial(m.material as Std, skin, seed); }); return g;
 }
 /** Where something sits on a weapon (metres from the right hand). */
-export const spot = (id: WeaponId, name: "muzzle" | "eject" | "hold") => model(id).getObjectByName(name)?.position ?? new THREE.Vector3();
+export const spot = (id: WeaponId, name: "muzzle" | "eject" | "hold", bare = false) => { const p = model(id).getObjectByName(name)?.position.clone() ?? new THREE.Vector3(); if (bare && name === "muzzle") p.z = -BARREL; return p; };
 const merged = new Map<string, { g: THREE.BufferGeometry; m: Std }[]>();
 /** The same weapon with one mesh per material for other players and the ground. */
-export function plainWeapon(id: WeaponId, skin = 0, seed = 0.37): THREE.Group {
-  let l = merged.get(id);
-  if (!l) { const by = new Map<Std, THREE.BufferGeometry[]>(); each(model(id), (m) => { const k = m.material as Std; by.set(k, [...(by.get(k) ?? []), m.geometry]); }); l = [...by].map(([m, gs]) => ({ m, g: gs.length > 1 ? mergeGeometries(gs) : gs[0] })); merged.set(id, l); }
+export function plainWeapon(id: WeaponId, skin = 0, seed = 0.37, bare = false): THREE.Group {
+  const key = bare ? `${id}-` : id; let l = merged.get(key);
+  if (!l) { const by = new Map<Std, THREE.BufferGeometry[]>(); each(whole(id), (m) => { if (bare && m.name === "sil") return; const k = m.material as Std; by.set(k, [...(by.get(k) ?? []), m.geometry]); }); l = [...by].map(([m, gs]) => ({ m, g: gs.length > 1 ? mergeGeometries(gs) : gs[0] })); merged.set(key, l); }
   const g = new THREE.Group(); for (const { g: geo, m } of l) { const me = new THREE.Mesh(geo, m.name === "gun" ? skinMaterial(m, skin, seed) : m); me.castShadow = me.receiveShadow = true; g.add(me); } return g;
 }
 
