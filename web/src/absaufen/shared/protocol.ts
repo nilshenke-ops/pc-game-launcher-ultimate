@@ -1,7 +1,7 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
 import { z } from "zod";
-import { EMOTES, HATS, PART_IDS, PRICES, TRINKETS, WEAR, type ChoreId, type EmoteId, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
+import { CLOTH_KINDS, CLOTHES, EMOTES, PART_IDS, PRICES, type ChoreId, type ClothKind, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
@@ -11,15 +11,13 @@ export const SAVE_MAX = 80_000;
 
 const num = z.number().finite();
 const table = z.string().max(16);
+const cloth = (kind: ClothKind) => z.number().int().min(0).max(CLOTHES[kind].length - 1).default(0);
 export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("in"), seq: z.number().int().min(0), mx: num.min(-1).max(1), mz: num.min(-1).max(1), yaw: num, pitch: num.min(-1.6).max(1.6), run: z.boolean(), jump: z.boolean(), crouch: z.boolean() }),
   // several input steps in one message: [seq, strafe, forward, yaw, pitch, buttons (1 run, 2 jump, 4 crouch)]
   z.object({ t: z.literal("q"), q: z.array(z.tuple([z.number().int().min(0), num.min(-1).max(1), num.min(-1).max(1), num, num.min(-1.6).max(1.6), z.number().int().min(0).max(7)])).min(1).max(4) }),
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
-  z.object({
-    t: z.literal("look"), color: z.number().int().min(0).max(7), helmet: z.number().int().min(0).max(7), back: z.number().int().min(0).max(7), pattern: z.number().int().min(0).max(5),
-    top: z.number().int().min(0).max(HATS.length - 1).optional(), wear: z.number().int().min(0).max(WEAR.length - 1).optional(), trinket: z.number().int().min(0).max(TRINKETS.length - 1).optional(),
-  }),
+  z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
   z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600) }),
   z.object({ t: z.literal("start") }),
@@ -31,7 +29,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("checkout") }),
   z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
   z.object({ t: z.literal("quest"), take: z.boolean() }),
-  z.object({ t: z.literal("wardrobe"), kind: z.enum(["top", "wear", "trinket"]), i: z.number().int().min(1).max(20) }),
+  z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
   z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
   z.object({ t: z.literal("redeem"), pid: z.string().max(24), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
   z.object({ t: z.literal("consent"), yes: z.boolean() }),
@@ -45,7 +43,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("release") }),
   z.object({ t: z.literal("throw"), yaw: num, pitch: num, soft: z.boolean().optional() }),
   z.object({ t: z.literal("push"), yaw: num }),
-  z.object({ t: z.literal("emote"), emote: z.enum(EMOTES as [EmoteId, ...EmoteId[]]) }),
+  z.object({ t: z.literal("emote"), emote: z.enum(EMOTES) }),
+  z.object({ t: z.literal("getup") }),
   z.object({ t: z.literal("ping"), x: num, y: num, z: num }),
   z.object({ t: z.literal("chat"), text: z.string().max(400) }),
   z.object({ t: z.literal("rtc"), to: z.string().max(24), data: z.string().max(12000) }),
@@ -64,7 +63,8 @@ export type ActionId = Extract<ClientMessage, { t: "act" }>["a"];
 export type Phase = "lobby" | "harbour" | "briefing" | "round" | "payday" | "finale" | "coin" | "sinking" | "result";
 export type Ending = "saved" | "rich" | "sunk" | "secret";
 
-export interface Look { color: number; helmet: number; back: number; pattern: number; top?: number; wear?: number; trinket?: number }
+export type Look = Record<ClothKind, number>;
+export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
   id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean;
   /** parts of the suit that are pawned right now */
@@ -125,9 +125,9 @@ export type ServerMessage =
   | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[] }
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
-  | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string }
+  | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
   | { t: "feat"; id: FeatId }
-  | { t: "unlock"; kind: "top" | "wear" | "trinket"; i: number }
+  | { t: "unlock"; kind: ClothKind; i: number }
   | { t: "rtc"; from: string; data: string }
   /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
   | { t: "save"; file: string; info?: SaveInfo }

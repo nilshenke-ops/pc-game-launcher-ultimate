@@ -30,7 +30,7 @@ function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number)
   }
   return best;
 }
-function move(root: HTMLElement, dx: number, dy: number) {
+export function moveFocus(root: HTMLElement, dx: number, dy: number) {
   const list = targets(root), now = document.activeElement as HTMLElement | null;
   if (!list.length) return;
   if (!now || !list.includes(now)) { main(list).focus(); return; }
@@ -53,7 +53,7 @@ export function usePad(root: RefObject<HTMLElement | null>) {
         // a new panel opened or the pressed button vanished: continue at its main button
         if (list.length && !list.includes(document.activeElement as HTMLElement)) main(list).focus({ preventScroll: true });
         const d = b[12] || p.axes[1] < -0.6 ? "0,-1" : b[13] || p.axes[1] > 0.6 ? "0,1" : b[14] || p.axes[0] < -0.6 ? "-1,0" : b[15] || p.axes[0] > 0.6 ? "1,0" : "";
-        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); move(el, x, y); next = t + (d === dir ? 110 : 380); }
+        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); moveFocus(el, x, y); next = t + (d === dir ? 110 : 380); }
         dir = d;
         if (hit(0)) (document.activeElement as HTMLElement | null)?.click?.();
         if (hit(1)) { if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }

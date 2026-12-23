@@ -20,11 +20,12 @@ export interface Ui {
   /** Which controller is in use ("" = none) and whether the player is alone without a server. */
   pad: "" | "xbox" | "ps"; solo: boolean;
   /** Feats that still have to be shown */ feats: string[];
+  /** lying on the floor after a fall */ down: boolean;
 }
 const initial: Ui = {
   screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, feats: [],
+  touch: false, pad: "", solo: false, feats: [], down: false,
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();

@@ -1,11 +1,11 @@
 // The floating harbour. Everything here also stands on the pier as a real thing; these windows are for
 // touch, controller and anybody who does not want to walk.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MARKS, PART_IDS, PARTS, REDEEM_EXTRA, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
 import { questById } from "../../shared/quests";
 import type { GameState, PlayerState } from "../../shared/protocol";
 import { clock, fmt, money, questText, T, thing } from "../i18n";
-import { CLOTHES, owns, useSettings, type ClothKind } from "../settings";
+import { useSettings } from "../settings";
 import { HARBOUR_WINDOWS, me, setUi, useUi, type Overlay } from "../store";
 import { game, send } from "../game";
 import { Icon, ItemIcon } from "./icons";
@@ -13,6 +13,7 @@ import { Btn, Dot, Plate, useCount, useLeft } from "./parts";
 import { cartSum, MarksFrom } from "./Phases";
 import { QuestLine, sectionText } from "./Hud";
 import { Album } from "./Album";
+import { Wardrobe } from "./Looks";
 import { Book } from "./Overlays";
 
 const close = () => { setUi({ overlay: "none" }); game.world?.input.lock(); };
@@ -53,21 +54,6 @@ function Shop({ s }: { s: GameState }) {
         <Btn kind="main" disabled={!sum || sum > s.marks} data-testid="checkout" onClick={() => send({ t: "checkout" })}>{T.harbour.checkout}<Price n={sum} /></Btn></footer>
       {s.orders.length > 0 && <p className="ab-small">{T.harbour.ordered}: {s.orders.map((id) => thing(id)[0]).join(", ")}</p>}
       <p className="ab-small">{T.harbour.delivery}</p>
-    </>
-  );
-}
-const NAMES: Record<ClothKind, "tops" | "wears" | "trinkets"> = { top: "tops", wear: "wears", trinket: "trinkets" };
-function Wardrobe({ s, p }: { s: GameState; p: PlayerState }) {
-  const set = useSettings();
-  const wear = (kind: ClothKind, i: number) => {
-    const look = { color: p.color, helmet: p.helmet, back: p.back, pattern: p.pattern, top: p.top ?? 0, wear: p.wear ?? 0, trinket: p.trinket ?? 0, [kind]: i };
-    set.set({ look }); send({ t: "look", ...look }); game.world?.emote("cheer");
-  };
-  return (
-    <>
-      <p>{T.harbour.forever}</p>
-      <div className="ab-clothes">{(["top", "wear", "trinket"] as ClothKind[]).map((kind) => <section key={kind}><h3>{T.lobby[kind]}</h3><ul>{CLOTHES[kind].map(([id, price], i) => { const on = (p[kind] ?? 0) === i, mine = owns(set, kind, i), name = T.lobby[NAMES[kind]][i]; return (
-        <li key={id}><Btn kind={on ? "brass" : "plain"} aria-pressed={on} disabled={!mine && s.marks < price} data-testid={`cloth-${kind}-${i}`} onClick={() => { if (mine) wear(kind, i); else send({ t: "wardrobe", kind, i }); }}><b>{name}</b><small>{on ? T.harbour.worn : mine ? (i ? T.harbour.wear : "") : fmt(T.harbour.buy, { n: price })}</small></Btn></li>); })}</ul></section>)}</div>
     </>
   );
 }
@@ -115,11 +101,13 @@ function Boat({ s, p }: { s: GameState; p: PlayerState }) {
 const TITLE: Partial<Record<Overlay, keyof typeof T.harbour>> = { office: "office", shop: "shop", wardrobe: "wardrobe", press: "press", board: "board", plan: "boat" };
 export function HarbourWindow() {
   const u = useUi(), s = u.state!, p = me(u), w = u.overlay, marks = useCount(s.marks, 400);
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => { tabs.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [w]);
   if (!p || s.phase !== "harbour" || !HARBOUR_WINDOWS.includes(w)) return null;
   const go = (o: Overlay) => { game.sound?.play("click"); setUi({ overlay: o }); };
   return (
-    <div className="ab-shade"><Plate className="ab-harbour" label={T.harbour.title}>
-      <header><nav aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
+    <div className={`ab-shade ${w === "wardrobe" ? "ab-mirror" : ""}`}><Plate className="ab-harbour" label={T.harbour.title}>
+      <header><nav ref={tabs} aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
         <span className="ab-marks" title={T.hud.marksLong}><Icon n="mark" size={24} /><b>{marks}</b></span><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="harbour-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
       <h2>{T.harbour[TITLE[w]!] as string}</h2>
       <div className="ab-body">{w === "office" ? <Office s={s} /> : w === "shop" ? <Shop s={s} /> : w === "wardrobe" ? <Wardrobe s={s} p={p} /> : w === "press" ? <Press s={s} p={p} /> : w === "board" ? <Board s={s} /> : <Boat s={s} p={p} />}</div>

@@ -93,6 +93,7 @@ function Notes() {
 function Prompt() {
   const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, key = pad === "ps" ? "□" : pad ? "X" : T.prompts.key;
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
+  if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{pad === "ps" ? "✕" : pad ? "A" : T.prompts.jump}</kbd>}<b>{T.prompts.getup}</b></p>;
   if (choreHold) return <ChoreBar />;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
   if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{pad === "ps" ? "L2" : pad ? "LT" : "◐"}</kbd>{T.prompts.throw}</p>;

@@ -84,6 +84,7 @@ export class Voice {
       } else if (m.c) await pc.addIceCandidate(m.c);
     } catch { /* late or duplicate messages */ }
   }
+  level(_id: string) { return 0; }
   volume(id: string, distance: number, everywhere: boolean) {
     const p = this.peers.get(id);
     if (!p?.gain || !this.sound.ctx) return;

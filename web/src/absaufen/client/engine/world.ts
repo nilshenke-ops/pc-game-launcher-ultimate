@@ -1,10 +1,10 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { chorePay, EMOTES, INTERP_MS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type EmoteId } from "../../shared/balance";
+import { chorePay, EMOTE_TIME, EMOTES, isDuet, INTERP_MS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
 import { buildLevel, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat, lobbyLevel, TABLE_SOLID, type Level } from "../../shared/level";
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
-import { FLAG, type ChoreState, type GameState, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
+import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
 import { settings } from "../settings";
@@ -27,7 +27,7 @@ import { Voice } from "./voice";
 
 const DT = 1 / TICK_HZ, HIST = 128;
 interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; emote: string; vx: number; vz: number; vy: number }
-interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number }
+interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string }
 interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number }
 interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -98,8 +98,15 @@ export class World {
     this.input = new InputManager(gl.domElement, (a) => this.action(a));
     this.voice = new Voice((m) => this.net?.send(m), sound);
     this.setLevel("attract", buildLevel(4, 0), "run");
+    void assets.extra(import.meta.env.BASE_URL, "clothes").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
     if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi };
   }
+
+  /** Puts the late clothes on everybody. */
+  private redress() { const s = ui().state; if (s) this.syncPlayers(s.players); }
+  private trying: Partial<Look> | null = null;
+  /** Shows clothes on your own figure without buying them; null = what you really wear. */
+  tryOn(l: Partial<Look> | null) { this.trying = l; this.redress(); }
 
   /** A small light tent for the brass, rendered once. */
   private environment(): THREE.Texture {
@@ -163,7 +170,7 @@ export class World {
       }
       case "fx": this.onFx(m); break;
       case "feat": this.gotFeat(m.id); break;
-      case "unlock": { const k = `${m.kind}:${m.i}`; if (!settings().clothes.includes(k)) settings().set({ clothes: [...settings().clothes, k] }); const l = settings().look; if (l) settings().set({ look: { ...l, [m.kind]: m.i } }); break; }
+      case "unlock": { const k = `${m.kind}:${m.i}`; if (!settings().clothes.includes(k)) settings().set({ clothes: [...settings().clothes, k] }); settings().set({ look: { ...lookOf(myself(ui()) ?? {}), ...settings().look, [m.kind]: m.i } }); break; }
       case "rtc": void this.voice.signal(m.from, m.data); break;
     }
   }
@@ -194,7 +201,7 @@ export class World {
   private onState(s: GameState) {
     this.syncClock(s.now);
     this.countLife(s.stats.won);
-    const old = ui().state;
+    const old = ui().state, you = ui().you;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
     // chores that only exist during an event
@@ -216,6 +223,7 @@ export class World {
     if (s.ask?.to === ui().you && !old?.ask) this.input.unlock();
     setUi(patch);
     this.syncPlayers(s.players);
+    if (old) for (const p of s.players) { const d = (s.sums[p.id] ?? 0) - (old.sums[p.id] ?? 0); if (d && old.phase === s.phase) (p.id === you ? this.self : this.remotes.get(p.id)?.avatar)?.feel(d > 0 ? "happy" : "sad", 4); }
     this.voice.sync(s.players.filter((p) => p.voice && p.id !== ui().you && !p.asleep).map((p) => p.id));
     if (this.holding && !s.chores.some((c) => c.by === ui().you)) { if (this.time - this.focusAt > 0.6) { this.holding = ""; setUi({ choreHold: false }); } }
   }
@@ -227,15 +235,15 @@ export class World {
         if (!this.self) {
           this.self = new Avatar(this.assets, this.quality, p, ""); this.scene.add(this.self.root);
           this.hands = new Hands(this.assets, this.quality, p); this.camera.add(this.hands.root); this.scene.add(this.camera);
-          const l = settings().look; if (l) this.net?.send({ t: "look", ...l });
+          const l = settings().look; if (l) this.net?.send({ t: "look", ...lookOf(l) });
           if (settings().mild) this.net?.send({ t: "mild", on: true });
         }
-        this.self.rebuild(p); this.self.hatOn = p.hat; this.hands!.look(p);
+        const d = this.trying ? { ...p, ...this.trying } : p; this.self.rebuild(d); this.self.hatOn = p.hat; this.hands!.look(d);
         continue;
       }
       let r = this.remotes.get(p.id);
       if (!r) {
-        r = { snaps: [], avatar: new Avatar(this.assets, this.quality, p, p.name), x: 0, y: -50, z: 0, yaw: 0, step: 0, grounded: true, bubbleUntil: 0, voiceAt: 0 };
+        r = { snaps: [], avatar: new Avatar(this.assets, this.quality, p, p.name), x: 0, y: -50, z: 0, yaw: 0, step: 0, grounded: true, bubbleUntil: 0, voiceAt: 0, emote: "" };
         r.avatar.root.visible = false;
         this.remotes.set(p.id, r); this.scene.add(r.avatar.root);
       }
@@ -280,7 +288,7 @@ export class World {
   private reconcile(q: PosRow, water: number) {
     this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0 || this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
     this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
-    this.tumbling = (q[6] & FLAG.ragdoll) > 0; this.carried = (q[6] & FLAG.carried) > 0;
+    const down = (q[6] & FLAG.ragdoll) > 0; if (down !== this.tumbling) { this.tumbling = down; setUi({ down }); if (down) this.fallAt = this.time; } this.carried = (q[6] & FLAG.carried) > 0;
     // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
     if (q[8] > this.seq) { this.seq = q[8]; this.outbox.length = 0; }
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
@@ -343,6 +351,12 @@ export class World {
       this.fx.ring(at!, this.colorOf(m.pid)); this.sound.play("ping", null, { gain: 0.8 });
       return;
     }
+    if (m.fx.startsWith("duet_") && m.pid && m.to) {
+      this.duets = this.duets.filter((d) => ![d.a, d.b].some((x) => x === m.pid || x === m.to));
+      this.duets.push({ a: m.pid, b: m.to, kind: m.fx.slice(5) as DuetId, t: 0, pair: m.pair, hit: false });
+      if (you || m.to === ui().you) { this.myEmote = m.fx.slice(5); this.myEmoteUntil = this.time + EMOTE_TIME.both; }
+      return;
+    }
     const tone = m.fx === "sing" && !m.n ? "sing_miss" : m.fx;
     if (this.sound.has(tone)) this.sound.play(tone, you && !m.table ? null : at);
     switch (m.fx) {
@@ -371,7 +385,7 @@ export class World {
       case "leak_at": this.shake = Math.max(this.shake, 0.6); break;
     }
   }
-  private colorOf(pid?: string) { const c = ui().state?.players.find((p) => p.id === pid)?.color ?? 0; return ["#F2694B", "#D9A441", "#4FB3AC", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#8F93D0"][c]; }
+  private colorOf(pid?: string) { const c = ui().state?.players.find((p) => p.id === pid)?.color ?? 0; return ["#F2694B", "#D9A441", "#4FB3AC", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#8F93D0", "#7A93A8", "#B4DC6A", "#D9805F", "#BBA6E6"][c]; }
   private releaseGulls() {
     for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
   }
@@ -411,6 +425,7 @@ export class World {
       case "use": {
         if (u.table) { this.closeTable(); return; }
         if (u.overlay !== "none") return;
+        if (this.tumbling) { send({ t: "getup" }); return; }
         if (s.phase === "payday") { send({ t: "lever" }); return; }
         const f = u.focus;
         if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
@@ -440,7 +455,45 @@ export class World {
   openWindow(overlay: Overlay) { this.input.unlock(); setUi({ overlay, table: null }); }
   openTable(id: string) { this.input.unlock(); setUi({ table: id }); if (!settings().hintsSeen.includes("table")) settings().set({ hintsSeen: [...settings().hintsSeen, "table"] }); }
   closeTable() { setUi({ table: null }); this.input.lock(); }
-  emote(e: EmoteId) { this.net?.send({ t: "emote", emote: e }); this.myEmote = e; this.myEmoteUntil = this.time + 2.5; setUi({ overlay: "none" }); this.input.lock(); }
+  emote(e: EmoteId) { this.net?.send({ t: "emote", emote: e }); if (!this.duetOf(ui().you)) { this.myEmote = e; this.myEmoteUntil = this.time + (isDuet(e) ? EMOTE_TIME.wait : e === "sit" ? EMOTE_TIME.sit : EMOTE_TIME.one); this.emoteSound(e, null); if (isDuet(e)) pushNote(fmt(T.duet.wait, { what: T.emotes[e] }), "info"); } setUi({ overlay: "none" }); this.input.lock(); }
+  private emoteSound(e: string, at: { x: number; y: number; z: number } | null) { if (this.sound.has(`e_${e}`)) this.sound.play(`e_${e}`, at, { gain: 0.7 }); }
+
+  // ───────────────────────── gestures for two ─────────────────────────
+  private duets: { a: string; b: string; kind: DuetId; t: number; pair?: number[]; hit: boolean }[] = [];
+  private duetOf(id: string) { return this.duets.find((d) => d.a === id || d.b === id); }
+  private updateDuets(dt: number) {
+    if (!this.duets.length) return;
+    const you = ui().you, name = (id: string) => ui().state?.players.find((p) => p.id === id)?.name ?? "";
+    for (const d of this.duets) {
+      d.t += dt;
+      const mine = d.a === you || d.b === you, a = this.feetOf(d.a), b = this.feetOf(d.b);
+      if (!a || !b) { d.t = 99; continue; }
+      if (mine) { const o = d.a === you ? b : a, yaw = Math.atan2(-(o.x - this.body.x), -(o.z - this.body.z)); this.input.yaw = lerpAngle(this.input.yaw, yaw, Math.min(1, dt * 7)); this.input.pitch += (-0.05 - this.input.pitch) * Math.min(1, dt * 5); }
+      if (d.hit || d.t < (d.kind === "highfive" ? 0.6 : d.kind === "hug" ? 0.4 : 1.35)) continue;
+      d.hit = true;
+      const mid = new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2 + 1.45, (a.z + b.z) / 2);
+      this.sound.play(d.kind, mine ? null : mid);
+      if (d.kind === "highfive") this.fx.burst(mid, 14, PAL.brass, 2.4);
+      if (d.kind === "hug") for (let i = 0; i < 8; i++) this.fx.bubble(mid.clone());
+      if (d.kind === "rps" && d.pair) {
+        const [x, y] = d.pair;
+        for (const [id, n] of [[d.a, x], [d.b, y]] as const) { const r = this.remotes.get(id); if (r) { r.avatar.bubble.set(T.duet.signs[n]); r.avatar.bubble.visible = true; r.bubbleUntil = this.time + 3; } }
+        if (mine) { const [me, other, who] = d.a === you ? [x, y, d.b] : [y, x, d.a], k = (me - other + 3) % 3; pushNote(fmt(T.duet.results[k], { mine: T.duet.signs[me], theirs: T.duet.signs[other], name: name(who) }), k === 1 ? "good" : "info"); }
+      }
+    }
+    this.duets = this.duets.filter((d) => d.t < EMOTE_TIME.both);
+  }
+  /** Both step together for the common gesture: only in the picture, nobody is really moved. */
+  private duetPose(id: string, root: THREE.Object3D): number | undefined {
+    const d = this.duetOf(id); if (!d) return undefined;
+    const other = d.a === id ? d.b : d.a, me = this.feetOf(id), o = this.feetOf(other); if (!me || !o) return undefined;
+    const ease = (k: number) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); }, k = ease(d.t / 0.35) * ease((EMOTE_TIME.both - d.t) / 0.45);
+    const dx = o.x - me.x, dz = o.z - me.z, dist = Math.hypot(dx, dz) || 1, gap = (d.kind === "hug" ? 0.62 : d.kind === "highfive" ? 0.95 : 1.15) + (other === ui().you ? 0.25 : 0), share = other === ui().you && !this.isMenuView() ? 1 : 0.5;
+    const step = ((dist - gap) * share * k) / dist;
+    root.position.x += dx * step; root.position.z += dz * step; root.rotation.y = lerpAngle(root.rotation.y, Math.atan2(dx, dz), Math.max(k, 0.001));
+    return d.t;
+  }
+
   private aimPoint(): THREE.Vector3 {
     const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = this.kind !== "run" ? 0 : deckOf(this.body.y) === 3 ? FINALE_Y : deckOf(this.body.y) * DECK_HEIGHT;
     let t = 12;
@@ -516,6 +569,7 @@ export class World {
     const now = this.serverNow();
     let passenger: TableView["passenger"] = null;
     for (const v of this.views.values()) passenger ??= v.passenger;
+    this.updateDuets(dt);
     if (playing) this.simulate(Math.min(rawDt, 0.5), passenger?.pid === u.you || this.isMenuView());
     this.updateRemotes(dt, now - INTERP_MS / 1000, passenger);
     this.updateProps(now - INTERP_MS / 1000, dt);
@@ -543,7 +597,9 @@ export class World {
   private feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
   private takePhoto = false;
   private focusTick = 0;
-  private isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking"; }
+  private isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
+  /** In front of the clothes chest you see yourself. */
+  private mirror() { const u = ui(); return u.overlay === "wardrobe" && u.state?.phase === "harbour"; }
 
   private simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
@@ -553,6 +609,8 @@ export class World {
       this.acc -= DT;
       const mx = still ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
       this.prevPos.set(b.x, b.y, b.z);
+      if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
+      if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
       const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
       const wasStill = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
       stepBody(this.level, b, p, this.mods, DT);
@@ -583,9 +641,11 @@ export class World {
       const speed = Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
       else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y, r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
-      this.sceneSpot(a.root, id); a.updatePets(this.scene, dt, a.root.visible);
+      this.sceneSpot(a.root, id);
+      const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
+      a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
-      a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote, pitch: p1.pitch, vy: p1.vy });
+      a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote, pitch: p1.pitch, vy: p1.vy, duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
       a.label.visible = near < 16 && near > 1.1;
       const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;
@@ -597,7 +657,7 @@ export class World {
       const mine = passenger?.pid === ui().you ? passenger : null, third = this.isMenuView();
       me.root.visible = third || !!mine;
       if (mine) { me.root.position.copy(mine.pos); me.root.rotation.set(0, Math.PI, mine.spin); }
-      else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, (third ? this.previewYaw : this.input.yaw) + Math.PI, 0); }
+      else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, this.mirror() ? this.input.yaw + Math.sin(this.time * 0.7) * 0.5 : (third ? this.previewYaw : this.input.yaw) + Math.PI, 0); }
       if (third) this.sceneSpot(me.root, ui().you);
       me.updatePets(this.scene, dt, true);
       if (me.root.visible) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
@@ -739,6 +799,11 @@ export class World {
     }
     const shot = this.stage.shot(s, this.serverNow(), this.time);
     if (shot) { if (c.position.distanceTo(shot.from) > 6) c.position.copy(shot.from); else c.position.lerp(shot.from, Math.min(1, dt * 4)); c.up.set(0, 1, 0); c.lookAt(shot.at); this.camY = -99; return; }
+    if (this.mirror()) { // seen from behind your back; the figure has turned round to face you
+      const yaw = this.input.yaw, d = 3.3, side = c.aspect > 1.2 ? -d * Math.tan((c.fov * Math.PI) / 360) * c.aspect * (c.aspect > 2 ? 0.66 : 0.54) : 0, fx = Math.sin(yaw), fz = Math.cos(yaw), y = b.y + (this.stage.ride && inBoat(b.x, b.z) ? 0.2 : 0);
+      c.position.lerp(this.v.set(b.x + fx * d + fz * side, y + 1.5, b.z + fz * d - fx * side), Math.min(1, dt * 7)); c.up.set(0, 1, 0); c.lookAt(this.v2.set(b.x + fz * side, y + 1.0, b.z - fx * side));
+      return;
+    }
     if (this.isMenuView()) {
       this.orbit += dt;
       const lobby = s.phase === "lobby", wide = c.aspect > 1, a = Math.sin(this.orbit * 0.25) * (lobby ? 0.12 : 0.4), d = lobby ? (wide ? 3.0 : 3.6) : 4.2;
@@ -761,7 +826,7 @@ export class World {
     }
     const k = this.acc / DT, speed = Math.hypot(b.vx, b.vz), calm = set.lessShake;
     const px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
-    const wantEye = this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? PLAYER.crouchEye : this.tumbling ? 0.45 : PLAYER.eye;
+    const wantEye = this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? PLAYER.crouchEye : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
     this.eyeY += (wantEye - this.eyeY) * Math.min(1, dt * 11);
     if (b.grounded && speed > 0.4) this.bob += dt * (3.4 + speed * 1.75);
     const amp = calm ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
@@ -779,8 +844,12 @@ export class World {
     const depth = this.waterNow - this.camY, wantLift = b.swimming && depth < 1.62 && depth > 1 ? Math.max(0, depth + 0.2 - this.eyeY) : 0;
     this.swimLift += (wantLift - this.swimLift) * Math.min(1, dt * 7);
     c.position.set(px + Math.sin(this.time * 47) * 0.02 * sh, this.camY + this.swimLift + this.eyeY + Math.abs(Math.sin(this.bob * 0.5)) * 0.045 * amp - 0.02 * amp, pz + Math.cos(this.time * 41) * 0.02 * sh);
+    { // the view sinks to the side and swings out softly
+      const ft = this.time - this.fallAt, want = this.tumbling ? (calm ? 0.25 : 0.95) * (1 + (calm ? 0 : 0.35 * Math.exp(-ft * 2.2) * Math.cos(ft * 8))) : 0;
+      this.fallRoll += (want - this.fallRoll) * Math.min(1, dt * (this.tumbling ? 9 : 5));
+    }
     const fizz = this.mods.fizz ? (calm ? 0.3 : 1) : 0;
-    const tumble = (this.tumbling && !calm ? Math.sin(this.time * 9) * 0.55 : 0) + Math.sin(this.time * 1.7) * 0.16 * fizz + (this.carried && !calm ? 0.12 + Math.sin(this.time * 5) * 0.03 : 0);
+    const tumble = this.fallRoll + Math.sin(this.time * 1.7) * 0.16 * fizz + (this.carried && !calm ? 0.12 + Math.sin(this.time * 5) * 0.03 : 0);
     if (this.stage.ride && inBoat(b.x, b.z)) c.position.z += this.stage.ride;
     if (u.table) { // the view turns to the table and leaves room for the panel
       const v = this.views.get(u.table);
@@ -794,9 +863,9 @@ export class World {
     } else this.leanTo.set(0, 0, 0);
     this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean);
     c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
-    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying, emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table });
+    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying, emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
   }
-  private tumbling = false; private carried = false;
+  private tumbling = false; private carried = false; private fallAt = -9; private fallRoll = 0; private jumpWas = false;
   private camY = -99; private swimLift = 0;
   private lean = new THREE.Vector3(); private leanTo = new THREE.Vector3();
 
@@ -833,7 +902,7 @@ export class World {
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
     for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
-    this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
+    this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
     this.setLevel("attract", buildLevel(4, 0), "run");
   }
   dispose() {

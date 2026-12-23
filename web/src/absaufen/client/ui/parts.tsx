@@ -4,6 +4,8 @@ import { click, phaseLeft } from "../game";
 import { useSettings } from "../settings";
 import { Shape } from "./icons";
 
+/** Readable drawing colour on a suit colour. */
+export const inkOn = (color: number) => ([0, 1, 3, 4, 6, 9, 11].includes(color) ? "#10202B" : "#F6E7C8");
 export function Btn({ kind = "plain", className = "", onClick, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "main" | "plain" | "brass" | "quiet" }) {
   return <button type="button" className={`ab-btn ab-${kind} ${className}`} onClick={(e) => { click(); onClick?.(e); }} {...p} />;
 }
@@ -36,5 +38,5 @@ export function useCount(value: number, ms = 600): number {
 }
 export function Dot({ color, size = 16 }: { color: number; size?: number }) {
   const aid = useSettings((s) => s.colorAid);
-  return <span className="ab-dot" style={{ background: COLORS[color], width: size, height: size, color: [0, 1, 3, 4, 6].includes(color) ? "#10202B" : "#F6E7C8" }}>{aid && <Shape n={color} size={size * 0.72} />}</span>;
+  return <span className="ab-dot" style={{ background: COLORS[color], width: size, height: size, color: inkOn(color) }}>{aid && <Shape n={color} size={size * 0.72} />}</span>;
 }

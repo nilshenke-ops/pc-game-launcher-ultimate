@@ -50,11 +50,11 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [x] 56 Erfolge (42 Aufträge, 5 × Chips 1 Mio. bis 10 Mrd., 4 Enden, 5 geheime) mit Einblendung, Übersicht, Fortschritt, Datum
 
 ## 14 Figuren und Gesten
-- [ ] Kleidung: ≥ 24 Hüte, 16 Brillen/Gesichtsteile, 16 Oberteile, 12 Handschuhe/Stiefel, 12 Muster, 12 Farben, 12 Rückenteile; 3 bis 25 Marken; Bisheriges kostenlos; dauerhaft im Profil
-- [ ] 5 Plätze für Aussehen und „Zufällig“
-- [ ] 20 Gesten; High five, Umarmen, Schere-Stein-Papier zu zweit
-- [ ] Weiches Umfallen, Aufstehen auf Tastendruck
-- [ ] Mimik: Gewinn, Verlust, Wasser, Sprechen
+- [x] Kleidung: ≥ 24 Hüte, 16 Brillen/Gesichtsteile, 16 Oberteile, 12 Handschuhe/Stiefel, 12 Muster, 12 Farben, 12 Rückenteile; 3 bis 25 Marken; Bisheriges kostenlos; dauerhaft im Profil
+- [x] 5 Plätze für Aussehen und „Zufällig“
+- [x] 20 Gesten; High five, Umarmen, Schere-Stein-Papier zu zweit
+- [x] Weiches Umfallen, Aufstehen auf Tastendruck
+- [~] Mimik: Gewinn, Verlust, Wasser, Sprechen
 
 ## 15 Sprache, Ton, Gefühl
 - [ ] Sprachchat: Richtung, dumpf unter Wasser und hinter Wänden, Sprechtaste oder offen, Pegel, Mikrofonwahl, Lautstärke je Person, Stumm

@@ -1,11 +1,11 @@
 // The authoritative game. Transport-free: the Cloudflare Durable Object (website), the Node server
 // (local, Docker) and the page itself (playing alone) feed it messages and ticks and deliver what it sends.
 import {
-  HATS, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, TIDE, TIMING, TRINKETS, WEAR, advanceFor, firstBill, nextBill, sectionOf, surplusMarks,
+  EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, TIDE, TIMING, advanceFor, firstBill, nextBill, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENTS } from "../shared/balance";
 import { buildLevel, harbourLevel, HARBOUR, lobbyLevel } from "../shared/level";
 import { newBody, stepBody } from "../shared/movement";
-import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type PropRow, type ServerMessage } from "../shared/protocol";
+import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type PropRow, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
 import { clean, DT, type Player, type RoomOptions } from "./base";
 import { RoomHarbour } from "./harbour";
@@ -78,7 +78,7 @@ export class GameRoomCore extends RoomHarbour {
   }
   private revive(s: SavedPlayer, conn: string | null): Player {
     const p: Player = {
-      ...this.blankPlayer(s.id, s.token, s.order, s.device), conn, pub: { ...s.pub, asleep: conn === null, voice: false }, body: newBody(...s.at), goneAt: this.now,
+      ...this.blankPlayer(s.id, s.token, s.order, s.device), conn, pub: { ...s.pub, ...lookOf(s.pub), asleep: conn === null, voice: false }, body: newBody(...s.at), goneAt: this.now,
       police: s.police, hook: s.hook, free: s.free, wonTables: new Set(s.won),
     };
     delete p.pub.carriedBy;
@@ -90,7 +90,7 @@ export class GameRoomCore extends RoomHarbour {
     return {
       id, token, order, device, conn: null, yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
       lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, floatUntil: 0, bootsUntil: 0, megaUntil: 0,
-      emote: "", emoteUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, lastWin: 0, police: false, hook: false, free: false, fizzUntil: 0, cameraUntil: 0, singHit: -9, ratAt: 0,
+      emote: "", emoteUntil: 0, duetUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, lastWin: 0, police: false, hook: false, free: false, fizzUntil: 0, cameraUntil: 0, singHit: -9, ratAt: 0,
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), askedAt: 0,
     };
   }
@@ -126,7 +126,7 @@ export class GameRoomCore extends RoomHarbour {
         const id = `p${++this.order}`, color = (this.order - 1) % 8;
         p = {
           ...this.blankPlayer(id, this.token(), this.order, device), conn,
-          pub: { id, name: clean(name, 16) || `Gast ${this.order}`, host: false, ready: false, asleep: false, items: [], voice: false, hat: true, color, helmet: color % 8, back: color % 8, pattern: color % 6, off: [], mild: false, pets: [], armed: [] },
+          pub: { id, name: clean(name, 16) || `Gast ${this.order}`, host: false, ready: false, asleep: false, items: [], voice: false, hat: true, ...lookOf({ color, helmet: color, back: color, pattern: color % 6 }), off: [], mild: false, pets: [], armed: [] },
           body: newBody(this.level.spawn.x + ((this.order % 3) - 1) * 1.1, this.level.spawn.y, this.level.spawn.z),
         };
         this.players.set(id, p);
@@ -184,6 +184,17 @@ export class GameRoomCore extends RoomHarbour {
     this.handle(p, parsed.data);
   }
 
+  /** High five, hug and rock-paper-scissors start when two people close to each other offer the same. */
+  private duet(p: Player, kind: DuetId) {
+    let best: Player | null = null, near: number = EMOTE_TIME.near;
+    for (const q of this.players.values()) {
+      const d = Math.hypot(q.body.x - p.body.x, q.body.z - p.body.z);
+      if (q !== p && q.emote === kind && q.emoteUntil > this.now && q.duetUntil <= this.now && !q.pub.asleep && Math.abs(q.body.y - p.body.y) < 1 && d <= near) { best = q; near = d; }
+    }
+    if (!best) return;
+    for (const q of [p, best]) { q.emoteUntil = q.duetUntil = this.now + EMOTE_TIME.both; }
+    this.fx(`duet_${kind}`, { pid: best.id, to: p.id, ...(kind === "rps" ? { pair: [this.rng.int(3), this.rng.int(3)] } : {}) });
+  }
   private handle(p: Player, m: ClientMessage) {
     const st = this.st;
     switch (m.t) {
@@ -194,8 +205,7 @@ export class GameRoomCore extends RoomHarbour {
       case "hb": return this.opts.send(p.conn!, { t: "hb", at: m.at, now: this.now });
       case "ready": p.pub.ready = m.ready; break;
       case "look":
-        Object.assign(p.pub, { color: m.color, helmet: m.helmet, back: m.back, pattern: m.pattern });
-        if (m.top !== undefined && m.top < HATS.length) p.pub.top = m.top; if (m.wear !== undefined && m.wear < WEAR.length) p.pub.wear = m.wear; if (m.trinket !== undefined && m.trinket < TRINKETS.length) p.pub.trinket = m.trinket;
+        Object.assign(p.pub, lookOf(m));
         break;
       case "name": { const n = clean(m.name, 16); if (n && st.phase === "lobby") p.pub.name = n; break; }
       case "rules": if (st.phase === "lobby" && p.pub.host) st.rules = cleanRules(m); break;
@@ -227,9 +237,12 @@ export class GameRoomCore extends RoomHarbour {
       case "throw": this.onThrow(p, m.yaw, m.pitch, m.soft === true); break;
       case "push": this.onPush(p, m.yaw); break;
       case "emote":
-        p.emote = m.emote; p.emoteUntil = this.now + 2.5;
+        if (p.ragdollUntil > this.now || p.carriedBy.length || p.duetUntil > this.now) return;
+        p.emote = m.emote; p.emoteUntil = this.now + (isDuet(m.emote) ? EMOTE_TIME.wait : m.emote === "sit" ? EMOTE_TIME.sit : EMOTE_TIME.one);
+        if (isDuet(m.emote)) this.duet(p, m.emote);
         if (m.emote === "dance" && this.players.size === MAX_PLAYERS && [...this.players.values()].every((x) => x.emote === "dance" && x.emoteUntil > this.now)) this.feat("dance6");
         break;
+      case "getup": if (p.ragdollUntil > this.now && p.ragdollUntil - this.now < PLAYER.ragdoll - PLAYER.ragdollMin) p.ragdollUntil = this.now; return;
       case "life": if (!p.lifeKnown) { p.lifeKnown = true; p.life = 0; this.chipFeats(p, m.won); } return;
       case "ping": this.broadcast({ t: "fx", fx: "ping", x: m.x, y: m.y, z: m.z, pid: p.id }); return;
       case "chat": {

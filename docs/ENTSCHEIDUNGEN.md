@@ -60,3 +60,11 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Entfernte Personen** erkennt der Raum am Platz-Ausweis und an einer Zufallsnummer des Browsers. Wer den Browser wechselt, kommt mit dem Link wieder herein. Dagegen hilft „Raum abschließen“.
 - **Seiten mit altem Stand** lehnt der Server ab und bittet um Neuladen. So spielen nie zwei Fassungen miteinander.
 - **Fahrten aus der ersten Fassung** (vor dem Ausbau) haben noch keine Abschnitte und passen nicht zu den neuen Regeln. Sie enden mit einem klaren Hinweis, Kleidung und Einstellungen bleiben.
+
+### Figuren und Gesten
+- **Gesicht, Hände und Füße** sind eigene Fächer in der Kleiderkiste. So lässt sich eine Brille mit jedem Hut tragen.
+- **Gekaufte Kleidung gehört dem Profil,** nicht dem Raum. Sie bleibt auch nach einer verlorenen Fahrt und in anderen Räumen. Weil sie nur gut aussieht, prüft der Server beim Anziehen nur, ob es das Teil gibt. Marken zieht er beim Kauf selbst ab.
+- **Die neuen Teile werden nachgeladen.** Beim Start fehlen sie für einen Augenblick, dafür lädt das Spiel schneller.
+- **Gesten zu zweit** klappen, wenn beide innerhalb weniger Sekunden dieselbe wählen und höchstens 2,2 m auseinanderstehen. Schere, Stein, Papier lost der Server aus, damit niemand schummeln kann.
+- **Hinfallen** dauert höchstens 3,5 Sekunden. Nach 0,7 Sekunden hilft Springen oder Benutzen beim Aufstehen.
+- **Gestenfeld statt Rad.** 21 Felder in einem Kreis wären auf dem Handy zu klein.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { BACKS, CODE_RX, COLORS, HATS, HELMETS, MAX_PLAYERS, PATTERNS, RULE_CHOICES, sectionOf, TRINKETS, WEAR, type Rules } from "../../shared/balance";
-import type { Look } from "../../shared/protocol";
+import { CLOTH_KINDS, CLOTHES, CODE_RX, COLORS, MAX_PLAYERS, RULE_CHOICES, sectionOf, type ClothKind, type Rules } from "../../shared/balance";
+import { lookOf, type Look } from "../../shared/protocol";
 import { playerName, setPlayerName } from "../../../lib/play-online";
 import { CHIP_FEATS, FEATS, isSecret, type FeatId } from "../../shared/quests";
 import { day, featText, fmt, money, T } from "../i18n";
@@ -10,7 +10,8 @@ import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
 import { game, join, leave, resume, send } from "../game";
 import { newCode } from "../net";
-import { Icon, Shape } from "./icons";
+import { Icon } from "./icons";
+import { SavedLooks, Swatch } from "./Looks";
 import { Btn, Dot, Plate } from "./parts";
 import { CrewTools, RoomLock } from "./Crew";
 import { goLandscape } from "./Turn";
@@ -130,25 +131,18 @@ function RulesBox({ rules, host }: { rules: Rules; host: boolean }) {
 }
 
 function Swatches({ look, set }: { look: Look; set: (l: Look) => void }) {
-  const aid = useSettings((s) => s.colorAid);
-  const set2 = useSettings();
-  const own = (key: "top" | "wear" | "trinket", n: number, names: string[], label: string) => {
-    const mine = Array.from({ length: n }, (_, i) => i).filter((i) => owns(set2, key, i)), now = Math.max(0, mine.indexOf(look[key] ?? 0)), step = (d: number) => set({ ...look, [key]: mine[(now + d + mine.length) % mine.length] });
-    return <div className="ab-cycle"><span>{label}</span><Btn kind="plain" disabled={mine.length < 2} aria-label={`${label}: ${T.lobby.prev}`} onClick={() => step(-1)}>‹</Btn><b>{names[mine[now]]}</b><Btn kind="plain" disabled={mine.length < 2} aria-label={`${label}: ${T.lobby.next}`} onClick={() => step(1)}>›</Btn></div>;
+  const mine = useSettings();
+  const row = (kind: ClothKind) => {
+    const have = CLOTHES[kind].map((_, i) => i).filter((i) => owns(mine, kind, i)), now = Math.max(0, have.indexOf(look[kind])), label = T.lobby.kinds[kind];
+    const step = (d: number) => { game.sound?.play("click"); set({ ...look, [kind]: have[(now + d + have.length) % have.length] }); };
+    return <div className="ab-cycle" key={kind} data-testid={`look-${kind}`}><span>{label}</span><Btn kind="plain" disabled={have.length < 2} aria-label={`${label}: ${T.lobby.prev}`} onClick={() => step(-1)}>‹</Btn><b>{T.clothes[kind][have[now]]}</b><Btn kind="plain" disabled={have.length < 2} aria-label={`${label}: ${T.lobby.next}`} onClick={() => step(1)}>›</Btn></div>;
   };
-  const row = (key: "helmet" | "back" | "pattern", n: number, names: string[], label: string) => (
-    <div className="ab-cycle"><span>{label}</span><Btn kind="plain" aria-label={`${label}: ${T.lobby.prev}`} onClick={() => set({ ...look, [key]: (look[key] + n - 1) % n })}>‹</Btn><b>{names[look[key]]}</b><Btn kind="plain" aria-label={`${label}: ${T.lobby.next}`} onClick={() => set({ ...look, [key]: (look[key] + 1) % n })}>›</Btn></div>
-  );
   return (
     <div className="ab-look">
-      <div className="ab-colors" role="radiogroup" aria-label={T.lobby.color}>{COLORS.map((c, i) => <button key={c} type="button" role="radio" aria-checked={look.color === i} aria-label={T.lobby.colors[i]} style={{ background: c, color: [0, 1, 3, 4, 6].includes(i) ? "#10202B" : "#F6E7C8" }} onClick={() => { game.sound?.play("click"); set({ ...look, color: i }); }}>{aid && <Shape n={i} size={20} />}</button>)}</div>
-      {row("helmet", HELMETS, T.lobby.helmets, T.lobby.helmet)}
-      {row("back", BACKS, T.lobby.backs, T.lobby.back)}
-      {row("pattern", PATTERNS, T.lobby.patterns, T.lobby.pattern)}
-      {own("top", HATS.length, T.lobby.tops, T.lobby.top)}
-      {own("wear", WEAR.length, T.lobby.wears, T.lobby.wear)}
-      {own("trinket", TRINKETS.length, T.lobby.trinkets, T.lobby.trinket)}
-      {(["top", "wear", "trinket"] as const).some((k) => ({ top: HATS, wear: WEAR, trinket: TRINKETS })[k].some((_, i) => !owns(set2, k, i))) && <p className="ab-small">{T.lobby.locked}</p>}
+      <SavedLooks look={look} set={set} />
+      <div className="ab-colors" role="radiogroup" aria-label={T.lobby.kinds.color}>{COLORS.map((c, i) => owns(mine, "color", i) && <Swatch key={c} i={i} on={look.color === i} onClick={() => { game.sound?.play("click"); set({ ...look, color: i }); }} />)}</div>
+      {CLOTH_KINDS.filter((k) => k !== "color").map(row)}
+      {CLOTH_KINDS.some((k) => CLOTHES[k].some((_, i) => !owns(mine, k, i))) && <p className="ab-small">{T.lobby.locked}</p>}
     </div>
   );
 }
@@ -161,7 +155,7 @@ export function Lobby() {
   if (!p) return null;
   if (explore) return <div className="ab-explore"><Btn kind="brass" onClick={() => { setUi({ explore: false }); game.world?.input.unlock(); }}>{T.lobby.done}</Btn>{!solo && <span>{T.lobby.code}: <b>{code}</b></span>}</div>;
   const others = s.players.filter((x) => !x.asleep && !x.host), all = others.every((x) => x.ready), host = s.players.find((x) => x.host);
-  const look: Look = { color: p.color, helmet: p.helmet, back: p.back, pattern: p.pattern, top: p.top ?? 0, wear: p.wear ?? 0, trinket: p.trinket ?? 0 };
+  const look = lookOf(p);
   const set = (l: Look) => { useSettings.getState().set({ look: l }); send({ t: "look", ...l }); game.world?.preview("cheer"); };
   const copy = async () => {
     try { if (touch && navigator.share) await navigator.share({ title: T.title, url }); else await navigator.clipboard.writeText(url); setCopied(true); timer.current = window.setTimeout(() => setCopied(false), 2000); } catch { /* the code stays readable */ }
@@ -169,9 +163,9 @@ export function Lobby() {
   return (
     <div className="ab-lobby">
       <Plate className="ab-crew">
-        {!solo && <div className="ab-codeplate"><small>{T.lobby.code}</small><strong data-testid="room-code">{code}</strong></div>}
-        {!solo && <div className="ab-row ab-share"><Btn onClick={copy}><Icon n="link" size={20} />{copied ? T.lobby.copied : T.lobby.copy}</Btn><Btn aria-expanded={!!qr} aria-label={T.lobby.qr} onClick={async () => setQr(qr ? "" : await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#10202B", light: "#F6E7C8" } }))}><Icon n="qr" size={20} /></Btn></div>}
-        {qr && <figure className="ab-qr"><img src={qr} alt={T.lobby.qr} width={180} height={180} /><figcaption>{T.lobby.qrHint}</figcaption></figure>}
+        {!solo && !edit && <div className="ab-codeplate"><small>{T.lobby.code}</small><strong data-testid="room-code">{code}</strong></div>}
+        {!solo && !edit && <div className="ab-row ab-share"><Btn onClick={copy}><Icon n="link" size={20} />{copied ? T.lobby.copied : T.lobby.copy}</Btn><Btn aria-expanded={!!qr} aria-label={T.lobby.qr} onClick={async () => setQr(qr ? "" : await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#10202B", light: "#F6E7C8" } }))}><Icon n="qr" size={20} /></Btn></div>}
+        {qr && !edit && <figure className="ab-qr"><img src={qr} alt={T.lobby.qr} width={180} height={180} /><figcaption>{T.lobby.qrHint}</figcaption></figure>}
         {!edit && <h2>{T.lobby.crew}</h2>}
         {!edit && <ul className="ab-list">
           {s.players.map((x) => <li key={x.id} className={x.asleep ? "ab-off" : ""}><Dot color={x.color} size={22} /><b>{x.name}</b>{x.id === p.id && <small>({T.lobby.you})</small>}<span className={x.ready || x.host ? "ab-good" : ""}>{x.asleep ? T.lobby.asleep : x.host ? T.lobby.host : x.ready ? T.lobby.ready1 : T.lobby.waiting}</span><CrewTools p={x} /></li>)}

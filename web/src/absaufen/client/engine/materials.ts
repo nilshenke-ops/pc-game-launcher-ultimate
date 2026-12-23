@@ -59,7 +59,15 @@ float pattern(vec3 p, float id) {
   if (id < 2.5) { vec2 q = vec2(atan(p.x, p.z) * 1.6, p.y * 7.0); q.x += 0.5 * mod(floor(q.y), 2.0); return 1.0 - step(0.3, length(fract(q) - 0.5)); }
   if (id < 3.5) { vec2 q = vec2(atan(p.x, p.z) * 1.9, p.y * 7.0); return mod(floor(q.x) + floor(q.y), 2.0); }
   if (id < 4.5) return step(0.5, fract(p.y * 7.0 + 0.16 * sin(atan(p.x, p.z) * 6.0)));
-  return step(0.5, fract(atan(p.x, p.z) * 1.9));
+  float a = atan(p.x, p.z);
+  if (id < 5.5) return step(0.5, fract(a * 1.9099));
+  if (id < 6.5) return step(0.5, fract(p.y * 6.0 + a * 0.9549));
+  if (id < 7.5) { vec2 q = vec2(a * 1.5915, p.y * 9.0); q.x += 0.5 * mod(floor(q.y), 2.0); float d = length((fract(q) - vec2(0.5, 1.0)) * vec2(1.0, 0.9)); return step(0.36, d) * step(d, 0.56); }
+  if (id < 8.5) return step(0.25, sin(a * 5.0 + sin(p.y * 24.0) * 1.7) + sin(p.y * 31.0 + a * 4.0) * 0.8);
+  if (id < 9.5) { vec2 q = vec2(a * 1.5915, p.y * 6.0); q.x += 0.5 * mod(floor(q.y), 2.0); q = fract(q) - 0.5; return step(length(q), 0.22 + 0.1 * cos(5.0 * atan(q.x, q.y))); }
+  if (id < 10.5) { vec2 q = vec2(a * 1.5915, p.y * 6.0); q.x += 0.5 * mod(floor(q.y), 2.0); q = (fract(q) - 0.5) * 1.25; q.y = q.y + 0.08 - sqrt(abs(q.x)) * 0.62; return step(length(q), 0.34); }
+  vec2 q = vec2(a * 1.4324, p.y * 7.0); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 c = floor(q); q = fract(q) - 0.5 - 0.16 * (vec2(hash21(c), hash21(c + 7.0)) - 0.5);
+  float d = length(q * vec2(1.0, 1.25)); return step(0.17, d) * step(d, 0.38) * step(-0.55, sin(atan(q.x, q.y) * 2.0 + hash21(c + 3.0) * 6.28));
 }`;
 
 function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } }, standard: boolean, lamps: boolean, safe: boolean) {

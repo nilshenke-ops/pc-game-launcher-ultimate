@@ -1,6 +1,6 @@
 // Every visible German text of ABSAUFEN! in one place. en.ts has the same shape. Numbers never stand here:
 // the odds, prices and percentages are filled in from shared/balance.ts (see index.ts).
-import type { ChoreId, EmoteId, EventId, GameId, OfferId, PartId, TaskId } from "../../shared/balance";
+import type { ChoreId, ClothKind, EmoteId, EventId, GameId, OfferId, PartId, TaskId } from "../../shared/balance";
 import type { OtherFeat } from "../../shared/quests";
 import type { Ending } from "../../shared/protocol";
 
@@ -64,15 +64,8 @@ export const de = {
     crew: "Eure Crew", code: "Raumcode", copy: "Einladungslink kopieren", copied: "Link kopiert", qr: "QR-Code zeigen", qrHint: "Mit dem Handy scannen und mitspielen",
     ready: "Bereit", notReady: "Nicht bereit", start: "Ablegen", startWait: "Warte, bis alle bereit sind", waitHost: "{name} legt ab, sobald alle bereit sind",
     look: "Figur ändern", explore: "Umkleide erkunden", host: "Kapitän", you: "du", ready1: "bereit", waiting: "zieht sich um", asleep: "Verbindung weg",
-    color: "Farbe", helmet: "Helm", back: "Rücken", pattern: "Muster", top: "Hut", wear: "Kleidung", trinket: "Schmuck", next: "Weiter", prev: "Zurück", done: "Fertig", locked: "Gibt es in der Kleiderkiste im Hafen",
+    kinds: { color: "Farbe", helmet: "Helm", top: "Hut", face: "Gesicht", wear: "Kleidung", gear: "Hände, Füße", pattern: "Muster", back: "Rücken", trinket: "Schmuck" } as Record<ClothKind, string>, next: "Weiter", prev: "Zurück", done: "Fertig", locked: "Gibt es in der Kleiderkiste im Hafen",
     empty: "freier Platz",
-    helmets: ["Kupferkugel", "Streifenglocke", "Weitblick", "Goldfischglas", "Teekessel", "Laterne", "Leuchtturm", "Papagei"],
-    backs: ["Doppelflasche", "Fass", "Koffer", "Ananas", "Rettungsring", "Schildkröte", "Flossen", "Schornstein"],
-    patterns: ["Uni", "Ringel", "Punkte", "Karo", "Wellen", "Längsstreifen"],
-    colors: ["Koralle", "Messing", "Meergrün", "Creme", "Himmelblau", "Beere", "Alge", "Tinte"],
-    tops: ["Ohne", "Kapitänsmütze", "Matrosenmütze", "Fes", "Zylinder", "Krone", "Warnkegel", "Putzeimer", "Haiflosse", "Propellermütze", "Kochmütze", "Piratenhut", "Heiligenschein", "Oktopus"],
-    wears: ["Ohne", "Ringelschal", "Fliege", "Schürze", "Weste", "Umhang", "Tutu", "Dinnerjacke", "Muschelpanzer"],
-    trinkets: ["Ohne", "Orden", "Perlenkette", "Monokel", "Ankerkette", "Brille", "Schnurrbart", "Blume", "Laterne"],
   },
   hud: {
     box: "Kasse", bill: "Rechnung", round: "Runde {n} von {m}", roundEndless: "Runde {n}, Endlosfahrt", roundShort: "Runde {n}/{m}", marks: "Marken", marksLong: "Messingmarken", happy: "Happy Hour: {game}", locked: "Kassenschloss",
@@ -124,7 +117,7 @@ export const de = {
     office: "Büro der Gläubigerin", creditor: "Frau Kommerzienrätin Muräne", shop: "Treibgut-Laden", wardrobe: "Kleiderkiste", press: "Pfandpresse", board: "Schwarzes Brett", boat: "Beiboot", toys: "Spielecke", all: "Hafenplan",
     questOffer: "Mein Angebot", questTake: "Annehmen", questNo: "Ablehnen", questTaken: "Angenommen. Gilt ab dem Ablegen.", questNone: "Heute kein Auftrag mehr.", reroll: "Neu auslosen", reward: "{n} Marken Lohn", levels: ["leicht", "mittel", "schwer"],
     put: "In die Kiste", back: "Zurücklegen", checkout: "Bezahlen", sold: "Bestellt", inCart: "In der Kiste", cart: "Kiste: {n} Marken", cartEmpty: "Leg etwas in die Kiste.", poor: "Dafür fehlen Marken.", delivery: "Barnabas bringt alles zu Rundenbeginn an den Speiseaufzug.", ordered: "Bestellt", upgradeNote: "wirkt die ganze nächste Runde",
-    buy: "Für {n} Marken", wear: "Anziehen", worn: "An", free: "Frei", forever: "Gekaufte Kleidung bleibt für immer auf diesem Gerät.",
+    buy: "Für {n} Marken kaufen", wear: "Anziehen", worn: "Angezogen", free: "Kostenlos", owned: "Gehört dir", rarity: ["Für alle", "Gewöhnlich", "Selten", "Kostbar", "Legendär"], forever: "Gekaufte Kleidung gehört dir für immer, auch in anderen Räumen und nach einer verlorenen Fahrt. Sie sieht nur gut aus und hilft nicht beim Spielen.",
     pawn: "Verpfänden: {n} Marken", pawnSure: "Wirklich abgeben?", redeem: "Auslösen: {n} Marken", gone: "verpfändet", whole: "Alles dran", pressHint: "Nur du selbst kannst Teile abgeben. Auslösen kann jede Person. Nach einer verlorenen Fahrt bekommt ihr alles zurück.", others: "Aus der Crew",
     boardLast: "Letzte Runde", boardTrip: "Diese Fahrt", boardWays: "Der Weg", hoops: "Korbtreffer: {n}, Rekord {best}", noQuest: "Kein Auftrag angenommen.",
     in: "Einsteigen", out: "Aussteigen", missing: "Es fehlen noch: {names}", casting: "Leinen los in {n}", riding: "Kurs auf den Dampfer …", timeLeft: "Der Hafen schließt in {t}", boatHint: "Sitzen alle im Beiboot, geht es weiter.",
@@ -244,7 +237,7 @@ export const de = {
     endless: ["Sie sind ja immer noch da.", "Mir gehen die Nullen aus. Ihnen hoffentlich nicht.", "Irgendwann ist das Papier zu kurz für diese Rechnung.", "Ich habe jemanden eingestellt, der nur für Sie zählt."],
   },
   prompts: {
-    table: "{game} spielen", pickup: "{item} aufheben", prop: "Aufheben", horn: "Hupen", throw: "Werfen", putdown: "Ablegen", key: "E", player: "{name} tragen", drop: "{name} absetzen", give: "{item} an {name} geben", eel: "Limit erhöhen", bell: "Schlussglocke läuten", bellHint: "Wenn alle läuten, ist die Runde vorbei ({a} von {b})", stow: "Einstecken",
+    table: "{game} spielen", pickup: "{item} aufheben", prop: "Aufheben", horn: "Hupen", getup: "Aufstehen", jump: "Leertaste", throw: "Werfen", putdown: "Ablegen", key: "E", player: "{name} tragen", drop: "{name} absetzen", give: "{item} an {name} geben", eel: "Limit erhöhen", bell: "Schlussglocke läuten", bellHint: "Wenn alle läuten, ist die Runde vorbei ({a} von {b})", stow: "Einstecken",
     office: "Mit Frau Muräne reden", shelf: "{item}, {n} Marken", shelfBack: "{item} zurücklegen", till: "Bezahlen: {n} Marken", tillEmpty: "Laden ansehen", wardrobe: "Kleiderkiste öffnen", press: "Pfandpresse", board: "Aushang lesen", boat: "Ins Beiboot steigen", outBoat: "Aussteigen", toys: { ball: "Ball", crate: "Kiste", bottle: "Flasche" } as Record<string, string>,
     click: "Klick ins Bild, um dich umzusehen", clickTouch: "Links laufen, rechts wischen",
   },
@@ -270,7 +263,20 @@ export const de = {
     "err.limit": "Über dem Tischlimit", "err.lock": "Kassenschloss: nur kleine Einsätze", "err.marks": "Dafür fehlen Marken", "err.maxBets": "Mehr Einsätze passen nicht auf den Tisch", "err.minBet": "Der Einsatz ist zu klein", "err.noClock": "Diese Fahrt läuft ohne Uhr", "err.noLimitRule": "Hier gibt es kein Tischlimit", "err.noMouth": "Ohne Sprechrohr kannst du nicht trinken",
     "err.noPart": "Da ist nichts mehr zum Abnehmen", "err.notNow": "Das geht gerade nicht", "err.pocketsFull": "Beide Taschen sind voll", "err.seats": "Der Tisch ist voll", "err.tooBig": "Zu groß für die Tasche", "err.tooHigh": "Der Tisch ist zu hoch. Lass dich tragen.", "err.walks": "Läuft doch noch allein",
   } as Record<string, string>,
-  emotes: { wave: "Winken", cheer: "Jubeln", facepalm: "Facepalm", beg: "Betteln", dance: "Tanzen", point: "Zeigen", cry: "Weinen", salute: "Salutieren" } as Record<EmoteId, string>,
+  clothes: {
+    color: ["Koralle", "Messing", "Meergrün", "Creme", "Himmelblau", "Beere", "Alge", "Tinte", "Nacht", "Limette", "Rost", "Flieder"],
+    helmet: ["Kupferkugel", "Streifenglocke", "Weitblick", "Goldfischglas", "Teekessel", "Laterne", "Leuchtturm", "Papagei"],
+    top: ["Ohne", "Kapitänsmütze", "Matrosenmütze", "Fes", "Zylinder", "Krone", "Warnkegel", "Putzeimer", "Haiflosse", "Propellermütze", "Kochmütze", "Piratenhut", "Heiligenschein", "Oktopus", "Strohhut", "Bommelmütze", "Papierboot", "Baskenmütze", "Narrenkappe", "Fliegenpilz", "Teekanne", "Möwe", "Leuchtturm", "Torte", "Sehrohr"],
+    face: ["Ohne", "Monokel", "Sonnenbrille", "Schnurrbart", "Runde Brille", "Sternenbrille", "Herzbrille", "Augenklappe", "Clownsnase", "Taucherbrille", "Vollbart", "Kussmund", "Rote Wangen", "3D-Brille", "Blubberpfeife", "Möhrennase", "Goldzähne"],
+    wear: ["Ohne", "Ringelschal", "Fliege", "Schürze", "Weste", "Umhang", "Tutu", "Dinnerjacke", "Muschelpanzer", "Ringelpulli", "Friesennerz", "Blumenkette", "Rettungsweste", "Smoking", "Fass", "Poncho", "Ritterrüstung"],
+    gear: ["Taucherstiefel", "Gummistiefel", "Fäustlinge und Hausschuhe", "Schwimmflossen", "Ofenhandschuhe und Clogs", "Boxhandschuhe", "Turnschuhe", "Krebsscheren", "Ritterhandschuhe", "Rollschuhe", "Entenfüße", "Mondstiefel", "Ganz in Gold"],
+    pattern: ["Uni", "Ringel", "Punkte", "Karo", "Wellen", "Längsstreifen", "Schrägstreifen", "Schuppen", "Tarnmuster", "Sterne", "Herzen", "Leopard"],
+    back: ["Doppelflasche", "Fass", "Koffer", "Ananas", "Rettungsring", "Schildkröte", "Flossen", "Schornstein", "Schatztruhe", "Goldfischglas", "Segel", "Plüschkrake"],
+    trinket: ["Ohne", "Orden", "Perlenkette", "Ankerkette", "Blume", "Laterne"],
+  } as Record<ClothKind, string[]>,
+  looks: { title: "Gemerkte Figuren", keep: "Merken", random: "Zufällig", keepHint: "Tippe auf einen Platz, um diese Figur dort abzulegen.", keepIn: "Figur auf Platz {n} merken", putOn: "Figur von Platz {n} anziehen" },
+  duet: { two: "Mit Rand: braucht zwei Leute, die dicht beieinander dieselbe Geste wählen.", wait: "{what}: Wer in der Nähe dieselbe Geste wählt, macht mit.", offer: "{name} bietet dir an: {what}. Wähle dieselbe Geste!", signs: ["Stein", "Papier", "Schere"], results: ["{mine} gegen {theirs}: unentschieden mit {name}", "{mine} schlägt {theirs}: gewonnen gegen {name}!", "{theirs} schlägt {mine}: {name} gewinnt"] },
+  emotes: { wave: "Winken", cheer: "Jubeln", clap: "Klatschen", thumbs: "Daumen hoch", no: "Kopfschütteln", shrug: "Schulterzucken", laugh: "Auslachen", facepalm: "Stirnklatscher", point: "Zeigen", salute: "Salutieren", bow: "Verbeugen", beg: "Betteln", pray: "Beten", cry: "Weinen", dance: "Tanzen", trumpet: "Lufttrompete", sit: "Hinsetzen", highfive: "High five", hug: "Umarmen", rps: "Schere, Stein, Papier" } as Record<EmoteId, string>,
   emoteWheel: { title: "Gesten", ping: "Hierher!" },
   settings: {
     title: "Einstellungen", resume: "Weiterspielen", music: "Musik", effects: "Effekte", voices: "Stimmen", mouse: "Umsehen: Empfindlichkeit", fov: "Sichtfeld", quality: "Grafik", language: "Sprache", languages: { de: "Deutsch", en: "English" },

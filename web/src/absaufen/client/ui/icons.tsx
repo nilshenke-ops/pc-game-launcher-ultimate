@@ -66,6 +66,18 @@ export const GameIcon = ({ id, size }: { id: GameId; size?: number }) => <S size
 const EMOTE: Record<EmoteId, ReactNode> = {
   wave: <><circle cx="13" cy="9" r="4.5" /><path d="M13 14v9M13 17l-6 4M13 17l8-3 3-7M13 23l-4 6M13 23l4 6" /></>,
   cheer: <><circle cx="16" cy="10" r="4.5" /><path d="M16 15v8M16 18L8 9M16 18l8-9M16 23l-4 6M16 23l4 6" /></>,
+  clap: <><path d="M9 26l-4-8 3-1 3 4-3-12 3-1 4 10" /><path d="M23 26l4-8-3-1-3 4 3-12-3-1-4 10" /><path d="M16 4v3M11 3l1 3M21 3l-1 3" /></>,
+  thumbs: <><path d="M5 15h5v12H5z" /><path d="M10 16l5-11c3 0 4 2 3 5l-1 4h8c2 0 3 2 2 4l-2 7c-1 2-2 2-4 2H10" /></>,
+  no: <><circle cx="16" cy="15" r="8" /><path d="M13 14v.01M19 14v.01M13 19h6" /><path d="M4 11c-2 3-2 6 0 9M28 11c2 3 2 6 0 9" /></>,
+  shrug: <><circle cx="16" cy="9" r="4.500" /><path d="M16 14v9M16 17l-6 2-2-6M8 13H4M16 17l6 2 2-6M24 13h4M16 23l-4 6M16 23l4 6" /></>,
+  laugh: <><circle cx="16" cy="16" r="11" /><path d="M10 12l3 1.500-3 1.500M22 12l-3 1.500 3 1.500" /><path d="M10 18h12c0 7-12 7-12 0z" {...f} /></>,
+  bow: <><circle cx="8" cy="15" r="4.500" /><path d="M13 14h9l1 15M22 14l-7 6M18 29h8" /></>,
+  pray: <><path d="M16 5v20M16 5c-3 5-5 9-5 14l-4 4 4 5 5-3M16 5c3 5 5 9 5 14l4 4-4 5-5-3" /></>,
+  trumpet: <><path d="M3 13v4l17 1 7 6V6l-7 6z" /><path d="M8 13V9M12 12V8M16 12V8" /><path d="M9 17c0 6 9 6 9 1" /></>,
+  sit: <><circle cx="13" cy="7" r="4.500" /><path d="M13 12v9h9v8M13 15l6 4" /><path d="M6 14v15M6 24h7" /></>,
+  highfive: <><path d="M14 27L5 20l3-3 3 2-2-10 3 0 2 7V6l3 0v11" /><path d="M19 27l8-6-1-10-3 0-1 6" /><path d="M20 3l1 3M26 4l-2 3M29 8l-3 1" /></>,
+  hug: <><circle cx="11" cy="9" r="4.500" /><circle cx="21" cy="9" r="4.500" /><path d="M8 14c-3 5-2 10 0 15M24 14c3 5 2 10 0 15M8 18c5 4 11 4 16 0M8 23c5-3 11-3 16 0" /></>,
+  rps: <><circle cx="8" cy="12" r="5" /><path d="M20 4l8 3-3 10-8-3z" /><path d="M9 28l11-7M9 21l11 7" /><circle cx="7" cy="20" r="2" /><circle cx="7" cy="29" r="2" /></>,
   facepalm: <><circle cx="16" cy="10" r="5" /><path d="M16 15v9M16 19l7-3-5-5M16 19l-6 5M16 24l-4 5M16 24l4 5" /></>,
   beg: <><circle cx="13" cy="9" r="4.5" /><path d="M13 14v8M13 17l8-2M13 19l8-4M13 22h7v6M13 22l-4 6h7" /></>,
   dance: <><circle cx="16" cy="8" r="4.5" /><path d="M16 13l-2 9M15 16l-8-3M15 16l8 3 3-5M14 22l-6 4M14 22l7 2-1 5" /></>,
@@ -112,7 +124,7 @@ const UI = {
 /** Shapes for the colour aid: every selectable colour also has its own symbol. */
 export const Shape = ({ n, size = 18 }: { n: number; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-    {[<circle key="a" cx="10" cy="10" r="7" />, <path key="b" d="M10 2l8 15H2z" />, <path key="c" d="M10 1l2.600 6 6.400.600-4.900 4.300 1.500 6.300-5.600-3.400-5.600 3.400 1.500-6.300L1 7.600 7.400 7z" />, <rect key="d" x="3" y="3" width="14" height="14" rx="2" />, <path key="e" d="M10 1l9 9-9 9-9-9z" />, <path key="f" d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6z" />, <path key="g" d="M10 3a7 7 0 1 0 0 14A9 9 0 0 1 10 3z" />, <path key="h" d="M2 4h16l-8 13z" />][n % 8]}
+    {[<circle key="a" cx="10" cy="10" r="7" />, <path key="b" d="M10 2l8 15H2z" />, <path key="c" d="M10 1l2.600 6 6.400.600-4.900 4.300 1.500 6.300-5.600-3.400-5.600 3.400 1.500-6.300L1 7.600 7.400 7z" />, <rect key="d" x="3" y="3" width="14" height="14" rx="2" />, <path key="e" d="M10 1l9 9-9 9-9-9z" />, <path key="f" d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6z" />, <path key="g" d="M10 3a7 7 0 1 0 0 14A9 9 0 0 1 10 3z" />, <path key="h" d="M2 4h16l-8 13z" />, <path key="i" d="M10 18C3 12 1 9 1 6.500A4.500 4.500 0 0 1 10 5a4.500 4.500 0 0 1 9 1.500C19 9 17 12 10 18z" />, <path key="j" d="M5 2h10l4 8-4 8H5l-4-8z" />, <path key="k" d="M2 3h16v5H2zM2 12h16v5H2z" />, <path key="l" d="M4 2h12v3l-5 5 5 5v3H4v-3l5-5-5-5z" />][n % 12]}
   </svg>
 );
 export const Suit = ({ n, size = 20 }: { n: number; size?: number }) => (

@@ -1,5 +1,5 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
-import { CREW_ITEMS, HATS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TRINKETS, UPGRADE_IDS, WEAR, isUpgrade, sectionOf, type OfferId, type PartId } from "../shared/balance";
+import { CLOTHES, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
 import { buildLevel, HARBOUR, inBoat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
 import type { Offer } from "../shared/protocol";
@@ -79,9 +79,9 @@ export abstract class RoomHarbour extends RoomItems {
   protected questGoal() { return this.st.quest ? questById(this.st.quest.id)!.goal : 0; }
 
   // ───────────────────────── wardrobe and press ─────────────────────────
-  protected onWardrobe(p: Player, kind: "top" | "wear" | "trinket", i: number) {
-    const st = this.st, price = (kind === "top" ? HATS : kind === "wear" ? WEAR : TRINKETS)[i]?.[1];
-    if (st.phase !== "harbour" || price === undefined) return;
+  protected onWardrobe(p: Player, kind: ClothKind, i: number) {
+    const st = this.st, price = (CLOTHES[kind] as [string, number][])[i]?.[1];
+    if (st.phase !== "harbour" || !price) return;
     if (st.marks < price) return this.tell(p, "err.marks");
     st.marks -= price; p.pub[kind] = i;
     this.keepSoon();

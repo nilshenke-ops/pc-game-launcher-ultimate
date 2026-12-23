@@ -65,7 +65,7 @@ export const PLAYER = {
   walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6, roll: 2.7, rollMild: 3.4,
   height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9, rollEye: 0.62,
   jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
-  ragdoll: 1.5, carryOne: 2.6, carryTwo: 4.2, carryHeight: 1.05,
+  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, carryOne: 2.6, carryTwo: 4.2, carryHeight: 1.05,
 };
 export const TICK_HZ = 30;
 export const SNAPSHOT_HZ = 20;
@@ -200,16 +200,34 @@ export const CHORE_COOLDOWN = 35;
 export type TaskId = "tables3" | "meet" | "chores3" | "allinbet" | "items" | "bigwin";
 
 // ───────────────────────── looks ─────────────────────────
-export const COLORS = ["#F2694B", "#D9A441", "#2F7F79", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#5B5F97"];
-export const HELMETS = 8;
-export const BACKS = 8;
-export const PATTERNS = 6;
-/** Clothes from the wardrobe: [id, price in marks]. Index 0 = nothing. They stay unlocked on the device for good. */
-export const HATS: [string, number][] = [["none", 0], ["captain", 0], ["sailor", 0], ["fez", 6], ["tophat", 8], ["crown", 20], ["cone", 5], ["bucket", 5], ["shark", 14], ["propeller", 10], ["chef", 7], ["pirate", 9], ["halo", 16], ["octopus", 18]];
-export const WEAR: [string, number][] = [["none", 0], ["scarf", 0], ["bow", 5], ["apron", 6], ["vest", 8], ["cape", 12], ["tutu", 10], ["jacket", 14], ["shell", 9]];
-export const TRINKETS: [string, number][] = [["none", 0], ["medal", 0], ["pearls", 8], ["monocle", 7], ["chain", 12], ["glasses", 6], ["moustache", 5], ["flower", 5], ["lantern", 11]];
-export type EmoteId = "wave" | "cheer" | "facepalm" | "beg" | "dance" | "point" | "cry" | "salute";
-export const EMOTES: EmoteId[] = ["wave", "cheer", "facepalm", "beg", "dance", "point", "cry", "salute"];
+export const COLORS = ["#F2694B", "#D9A441", "#2F7F79", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#5B5F97", "#26323D", "#B4DC6A", "#A4502F", "#BBA6E6"];
+/** Everything a figure can wear: [id, price in marks]. Price 0 is free for everybody; bought clothes stay in the profile for good and never help in the game. */
+const free = (...ids: string[]) => ids.map((id): [string, number] => [id, 0]);
+export const CLOTHES = {
+  color: [...free("coral", "brass", "sea", "cream", "sky", "berry", "weed", "ink"), ["night", 5], ["lime", 3], ["rust", 4], ["lilac", 6]],
+  helmet: free("ball", "bell", "wide", "bowl", "kettle", "lantern", "tower", "parrot"),
+  top: [["none", 0], ["captain", 0], ["sailor", 0], ["fez", 6], ["tophat", 8], ["crown", 20], ["cone", 5], ["bucket", 5], ["shark", 14], ["propeller", 10], ["chef", 7], ["pirate", 9], ["halo", 16], ["octopus", 18],
+    ["straw", 4], ["beanie", 3], ["paperboat", 6], ["beret", 4], ["jester", 12], ["mushroom", 8], ["teapot", 11], ["gull", 15], ["lighthouse", 22], ["cake", 13], ["periscope", 25]],
+  face: [["none", 0], ["monocle", 7], ["shades", 6], ["moustache", 5], ["round", 4], ["stars", 8], ["hearts", 8], ["patch", 6], ["clown", 3], ["goggles", 9], ["beard", 10], ["lips", 5], ["cheeks", 3], ["cinema", 7], ["pipe", 12], ["carrot", 4], ["teeth", 16]],
+  wear: [["none", 0], ["scarf", 0], ["bow", 5], ["apron", 6], ["vest", 8], ["cape", 12], ["tutu", 10], ["jacket", 14], ["shell", 9], ["jumper", 4], ["raincoat", 7], ["flowers", 6], ["lifevest", 5], ["tuxedo", 18], ["barrel", 11], ["poncho", 9], ["armour", 24]],
+  gear: [["none", 0], ["wellies", 3], ["mittens", 4], ["fins", 6], ["oven", 5], ["boxing", 8], ["sneakers", 7], ["claws", 14], ["knight", 17], ["skates", 15], ["duck", 10], ["moon", 12], ["gold", 25]],
+  pattern: [...free("plain", "rings", "dots", "checks", "waves", "stripes"), ["diagonal", 3], ["scales", 6], ["camouflage", 5], ["stars", 8], ["hearts", 8], ["leopard", 12]],
+  back: [...free("tanks", "barrel", "case", "pineapple", "buoy", "turtle", "flippers", "funnel"), ["treasure", 9], ["fishbowl", 13], ["sail", 16], ["plush", 7]],
+  trinket: [["none", 0], ["medal", 0], ["pearls", 8], ["chain", 12], ["flower", 5], ["lantern", 11]],
+} satisfies Record<string, [string, number][]>;
+export type ClothKind = keyof typeof CLOTHES;
+export const CLOTH_KINDS = Object.keys(CLOTHES) as ClothKind[];
+/** 0 free, 1 common, 2 rare, 3 precious, 4 legendary: only a word for the price */
+export const rarity = (price: number) => (price <= 0 ? 0 : price <= 6 ? 1 : price <= 12 ? 2 : price <= 18 ? 3 : 4);
+export const LOOKS = 5; // places to save a look
+export const EMOTES = ["wave", "cheer", "clap", "thumbs", "no", "shrug", "laugh", "facepalm", "point", "salute", "bow", "beg", "pray", "cry", "dance", "trumpet", "sit", "highfive", "hug", "rps"] as const;
+export type EmoteId = (typeof EMOTES)[number];
+/** These need a second person who answers with the same gesture. */
+export const DUETS = ["highfive", "hug", "rps"] as const satisfies readonly EmoteId[];
+export type DuetId = (typeof DUETS)[number];
+export const isDuet = (e: string): e is DuetId => (DUETS as readonly string[]).includes(e);
+/** seconds a gesture lasts, how long an offered one waits, how close the two have to be, how long the common one takes */
+export const EMOTE_TIME = { one: 2.5, sit: 600, wait: 8, near: 2.2, both: 2.6 };
 
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 export const CODE_RX = /^[A-HJKMNP-Z2-9]{5}$/;

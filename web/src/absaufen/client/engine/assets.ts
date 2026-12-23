@@ -15,10 +15,25 @@ export class Assets {
   joints = new Map<string, THREE.Vector3>(); // bind position of every figure joint (world)
   parents = new Map<string, string>();
 
+  private late = new Map<string, Promise<void>>();
+  /** Files that are not needed for the start. `then` runs once everything in them can be used. */
+  extra(base: string, file: string): Promise<void> {
+    let p = this.late.get(file);
+    if (!p) {
+      p = new GLTFLoader().loadAsync(`${base}absaufen/models/${file}.glb`).then((g) => {
+        g.scene.updateMatrixWorld(true);
+        g.scene.traverse((o) => { const name = o.userData.name as string | undefined; if (name && !this.nodes.has(name)) this.nodes.set(name, o); });
+      });
+      p.catch(() => this.late.delete(file)); // tried again the next time
+      this.late.set(file, p);
+    }
+    return p;
+  }
+
   static async load(base: string, progress: (f: number) => void): Promise<Assets> {
     const a = new Assets();
     const loader = new GLTFLoader();
-    const loaded = new Map<string, number>(), total = new Map<string, number>([["character", 638e3], ["props", 1672e3], ["tables", 543e3], ["tables2", 812e3], ["rooms", 2074e3], ["harbour", 900e3], ["items", 427e3]]);
+    const loaded = new Map<string, number>(), total = new Map<string, number>([["character", 271e3], ["props", 1672e3], ["tables", 543e3], ["tables2", 812e3], ["rooms", 2074e3], ["harbour", 900e3], ["items", 427e3]]);
     const sum = [...total.values()].reduce((x, y) => x + y, 0);
     await Promise.all(FILES.map(async (f) => {
       const g = await loader.loadAsync(`${base}absaufen/models/${f}.glb`, (e) => {

@@ -7,7 +7,7 @@ import { newBody } from "../shared/movement";
 import type { ServerMessage } from "../shared/protocol";
 import type { ItemId, PartId } from "../shared/balance";
 
-interface Inside {
+interface Inside { knock(p: unknown, vx: number, vy: number, vz: number, tumble: boolean): void;
   players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string; items: ItemId[]; off: PartId[] } }>; now: number; phaseUntil: number; dirty: boolean;
   ledger: { money: number }; book(pid: string, reason: string, amount: number): void; startEvent(id: string): void; endRound(): void; startFinale(): void; broadcast(m: ServerMessage): void;
   toHarbour(round: number): void; briefing(): void; startRound(): void;
@@ -34,6 +34,7 @@ createServer((req, res) => {
       case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
       case "/harbour": r.toHarbour(Number(q.get("n"))); break;
       case "/give": for (const p of who) p.pub.items = (q.get("items") ?? "").split(",").filter(Boolean) as ItemId[]; break;
+      case "/knock": for (const p of who) r.knock(p, Number(q.get("vx") ?? 0), 3, Number(q.get("vz") ?? 0), true); break;
       case "/pawn": for (const p of who) p.pub.off = (q.get("parts") ?? "").split(",").filter(Boolean) as PartId[]; break;
       case "/end": r.endRound(); break;
       case "/finale": r.startFinale(); break;

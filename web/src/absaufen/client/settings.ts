@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import { getLanguage } from "../../lib/i18n";
-import { HATS, TRINKETS, WEAR } from "../shared/balance";
-import type { Look } from "../shared/protocol";
+import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind } from "../shared/balance";
+import { lookOf, type Look } from "../shared/protocol";
 import type { FeatId } from "../shared/quests";
 
 export type Quality = "low" | "medium" | "high";
 export interface Settings {
   music: number; effects: number; voices: number; mouse: number; fov: number; invert: boolean;
   quality: Quality | "auto"; lessShake: boolean; colorAid: boolean; fps: boolean;
-  look: Look | null; hintsSeen: string[];
+  look: Look | null; /** saved looks, null = empty place */ looks: (Look | null)[]; hintsSeen: string[];
   /** Clock in the picture; the water always shows roughly how late it is. */
   showTime: boolean;
   /** Softer drawbacks for pawned parts of the suit */
@@ -22,16 +22,20 @@ export interface Settings {
   endless: { round: number; money: number; at: number }[]; bestHoops: number;
 }
 export const language = (s: Pick<Settings, "lang"> = settings()) => s.lang || getLanguage();
-export type ClothKind = "top" | "wear" | "trinket";
-export const CLOTHES: Record<ClothKind, [string, number][]> = { top: HATS, wear: WEAR, trinket: TRINKETS };
 export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
+/** Everything of a look that is not owned (any more) falls back to the free standard. */
+export const wearable = (l: Partial<Look>, s: Pick<Settings, "clothes"> = settings()): Look => { const f = lookOf(l); for (const k of CLOTH_KINDS) if (!owns(s, k, f[k])) f[k] = 0; return f; };
+export function randomLook(s: Pick<Settings, "clothes"> = settings()): Look {
+  const pick = (k: ClothKind) => { const mine = CLOTHES[k].map((_, i) => i).filter((i) => owns(s, k, i)), bare = CLOTHES[k][0][0] === "none" && Math.random() < 0.3; return bare ? 0 : mine[Math.floor(Math.random() * mine.length)]; };
+  return Object.fromEntries(CLOTH_KINDS.map((k) => [k, pick(k)])) as Look;
+}
 const KEY = "pgl.absaufen.settings";
 /** Clothes, feats and records belong to the person and travel with the account of the website; the rest belongs to the device. */
 export const PROFILE = "pgl.absaufen.profile";
-const PERSONAL = ["look", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
+const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
-  lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, hintsSeen: [],
+  lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
   showTime: true, mild: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };

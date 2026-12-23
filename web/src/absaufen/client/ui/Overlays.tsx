@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EMOTES } from "../../shared/balance";
+import { EMOTES, isDuet } from "../../shared/balance";
 import { forgetTrouble } from "../graphics";
 import { fmt, gameName, money, T } from "../i18n";
 import { PARTS } from "../../shared/balance";
@@ -9,6 +9,7 @@ import { game, join, leave, send } from "../game";
 import { savedSession } from "../net";
 import { playerName } from "../../../lib/play-online";
 import { EmoteIcon, Icon } from "./icons";
+import { moveFocus } from "./pad";
 import { Btn, Dot, Plate } from "./parts";
 import { Tasks } from "./Phases";
 import { CrewTools, RoomLock } from "./Crew";
@@ -53,12 +54,19 @@ export function SettingsMenu() {
   );
 }
 
+/** Twenty gestures and the pointer. Arrow keys, Tab, the controller cross and tapping all work. */
 export function EmoteWheel() {
-  const all = [...EMOTES];
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!useUi.getState().touch) box.current?.querySelector("button")?.focus({ preventScroll: true }); }, []);
+  const arrow = (e: React.KeyboardEvent) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); moveFocus(box.current!, d[0], d[1]); }
+  };
   return (
-    <div className="ab-shade ab-clear" onClick={close}><div className="ab-wheel" role="menu" aria-label={T.emoteWheel.title} onClick={(e) => e.stopPropagation()}>
-      {all.map((e, i) => { const a = (i / all.length) * Math.PI * 2 - Math.PI / 2; return <button key={e} type="button" role="menuitem" style={{ left: `${50 + Math.cos(a) * 37}%`, top: `${50 + Math.sin(a) * 37}%` }} onClick={() => game.world?.emote(e)}><EmoteIcon id={e} size={34} /><span>{T.emotes[e]}</span></button>; })}
+    <div className="ab-shade ab-clear" onClick={close}><div className="ab-gestures" ref={box} role="menu" aria-label={T.emoteWheel.title} onKeyDown={arrow} onClick={(e) => e.stopPropagation()}>
+      {EMOTES.map((e) => <button key={e} type="button" role="menuitem" className={isDuet(e) ? "ab-duet" : ""} data-testid={`emote-${e}`} title={isDuet(e) ? T.duet.two : undefined} onClick={() => game.world?.emote(e)}><EmoteIcon id={e} size={34} /><span>{T.emotes[e]}</span></button>)}
       <button type="button" role="menuitem" className="ab-ping" onClick={() => { game.world?.action("ping"); close(); }}><Icon n="ping" size={34} /><span>{T.emoteWheel.ping}</span></button>
+      <p>{T.duet.two}</p>
     </div></div>
   );
 }
