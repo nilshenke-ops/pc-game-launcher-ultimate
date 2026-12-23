@@ -1,30 +1,24 @@
 {
-  "version": "3.216.0",
+  "version": "3.216.1",
   "date": "2026-12-23",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion.exe",
-  "size": 129919405,
-  "sha256": "935139f633f35af20eb31227b61c4caabbb679f92c45ba4ad7d99943afcb4a65",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion.exe",
+  "size": 129919955,
+  "sha256": "76a47307f069c7de1bbcd6a71725a6fdb5496f87cb66c00ea8585788d1651760",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.216.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion-3.216.0-win-x64.zip",
-    "size": 124040117,
-    "sha256": "4720b6a757017b8eb877690403541c31efdcb9790ec67f3b7b014890b03457a8"
+    "fileName": "PCGameLauncherCompanion-3.216.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion-3.216.1-win-x64.zip",
+    "size": 124039764,
+    "sha256": "30c07d97d077ba4ae859d044bd46d906c48dc847afb1b440e29dfb3f1ab8267c"
   },
-  "notes": "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel. · **Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt. · **Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz.",
+  "notes": "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen",
   "changes": {
-    "neu": [
-      "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel.",
-      "**Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt.",
-      "**Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz."
-    ],
+    "neu": [],
     "verbessert": [
-      "**Nullpegel:** neues Mündungsfeuer mit Rauch, helleres Tageslicht, neue Waffenbilder im Kaufmenü, neues Inventar und Kachelbild.",
-      "**Nullpegel:** deutlich weniger Zeichenaufrufe pro Bild. Beim ersten Start werden rund 19 MB geladen.",
-      "Vorlagen: Poly Haven (CC0) und Microsoft Rocketbox (MIT), Lizenztext liegt bei."
+      "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen"
     ],
     "behoben": []
   },
-  "signature": "11nS6X4XivogH36BCS9r94GfRQNmKSwdTBIUb/sNIzKjtkYYQApW2tplEZPGWL/taKyPhjNUcaqAeqPVJEBpMg=="
+  "signature": "f/LttQR+XAwPX7mkAoOkoRU5j/+QBPgItFmxSd/Ll+/w4AO6kl4xdCY3O12TuS5NIKbcgzh76uZce3/uppQMuw=="
 }

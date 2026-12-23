@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.216.1",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion.exe",
+    "size": 129919955,
+    "sha256": "76a47307f069c7de1bbcd6a71725a6fdb5496f87cb66c00ea8585788d1651760",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.216.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion-3.216.1-win-x64.zip",
+      "size": 124039764,
+      "sha256": "30c07d97d077ba4ae859d044bd46d906c48dc847afb1b440e29dfb3f1ab8267c"
+    },
+    "notes": "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen"
+      ],
+      "behoben": []
+    },
+    "signature": "f/LttQR+XAwPX7mkAoOkoRU5j/+QBPgItFmxSd/Ll+/w4AO6kl4xdCY3O12TuS5NIKbcgzh76uZce3/uppQMuw=="
+  },
+  {
     "version": "3.216.0",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1279,29 +1303,5 @@
       "behoben": []
     },
     "signature": "Dsm0f4/Wy5dbvOD+6B1xe5nJMX4VH2LqaXF9U2OcKNaPWzVwPQg6Ks4T6BeuwxHXs3Ha0zmVzXduk/gb0mGUrQ=="
-  },
-  {
-    "version": "3.175.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion.exe",
-    "size": 109572273,
-    "sha256": "5040394514f2b8674db251988c6d6326fe25756c72c69c0c2fee337108ea9656",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.175.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.175.0/PCGameLauncherCompanion-3.175.0-win-x64.zip",
-      "size": 103834123,
-      "sha256": "bd81dac11189103323668f9e053e34c1f996244b073639f00206192d0212d6f3"
-    },
-    "notes": "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: Punkte-Karte im Golf-Scorecard-Stil sitzt jetzt neben der Bahn – im Hochformat oben, im Querformat links – und verdeckt nichts mehr."
-      ],
-      "behoben": []
-    },
-    "signature": "T1mA9aixbVel1Bm+nQETG0wvtN3QMAJwdDGLVXBJ8RSHrcr/SbbIs4KRwxAmsOgxcp9povY7BjPdfNocOgGfCQ=="
   }
 ]
