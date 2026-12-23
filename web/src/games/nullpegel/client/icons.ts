@@ -14,7 +14,7 @@ export function renderIcons() {
   try {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.5; r.setClearColor(0, 0);
     const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(r), env = pm.fromScene(new RoomEnvironment(), 0.04); sc.environment = env.texture;
-    const l = new THREE.DirectionalLight(0xffffff, 2.5); l.position.set(-3, 4, 1); sc.add(l);
+    const l = new THREE.DirectionalLight(0xfff2e0, 5); l.position.set(-4, 3, 1); sc.add(l);
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
     for (const id of [...Object.keys(WEAPONS), ...Object.keys(GRENADES)]) {
       const m = id in WEAPONS ? weaponModel(id as WeaponId) : nadeModel(id as GrenadeId); sc.add(m);

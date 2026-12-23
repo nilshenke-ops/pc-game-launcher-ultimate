@@ -2,8 +2,8 @@
 
 Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Nullpegel** (Route `#/nullpegel`).
 Deichwacht (Verteidigung) gegen Brandung (Angriff) auf zwei Karten:
-- **Siel** – Schleuse am Abend: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal.
-- **Werft** – Trockendock am Morgen: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
+- **Siel** – alte Hafenstadt mit Kopfsteinpflaster: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal.
+- **Werft** – sandiges Werftviertel: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
 
 In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 
@@ -24,7 +24,17 @@ Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurz
 - `client/` – Three.js-Darstellung, synthetischer Ton, Eingabe, Waffen in Ich-Ansicht, Figuren mit Arm-IK, Oberflächen-Shader.
 - `Nullpegel.tsx`, `nullpegel.css` – Menüs, HUD, Kaufmenü, Inventar, Einstellungen.
 
-Alle Modelle, Texturen, Klänge und Namen sind selbst gemacht. Das Kachelbild kommt aus Blender (`tools/ninja/make_covers.py`).
+- `public/nullpegel/` – fertige Modelle und Oberflächen (GLB, zusammen rund 19 MB, werden erst beim Start des Spiels geladen).
+
+## Modelle und Lizenzen
+Die Modelle entstehen mit Blender (`bpy`) aus den Skripten in `tools/nullpegel/`:
+```
+python3 fetch.py <cache>                          # lädt die freien Vorlagen (Poly Haven, CC0)
+python3 world.py …  |  guns.py …  |  people.py …  # Aufruf steht oben in jeder Datei
+```
+- Gescannte Oberflächen, Himmel und einige Gegenstände: **Poly Haven, CC0**.
+- Körper und Skelette der Figuren: **Microsoft Rocketbox, MIT** (Lizenztext in `web/public/nullpegel/LICENSE.txt`).
+- Häuser, die meisten Waffen, Bojen, Lackierungen, Karten, Klänge und Namen sind selbst gemacht. Aus anderen Spielen ist nichts übernommen.
 
 ## Prüfen
 ```

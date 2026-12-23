@@ -31,6 +31,7 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Bots und Spieler werden nicht mehr in Wandecken gedrückt; Verteidiger gehen auf den los, der am Resonator arbeitet
 - Alle Langwaffen neu modelliert (Profile, Zielfernrohre, Verschlüsse), je Material zusammengefasst
 - Kartenwechsel gibt Texturen und Geometrie wieder frei
+- Grafik komplett ersetzt: gescannte Oberflächen, neue Häuser, Schiff, Figuren mit Skelett, Waffen, Lackierungen, Himmel und Mündungsfeuer; alte Modelle entfernt
 
 ## Letzte Messung
 - 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 482 Runden, Angriff 50,2 %; Werft 461 Runden, Angriff 49,2 %.

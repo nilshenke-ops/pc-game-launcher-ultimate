@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { DISPLAY, POST } from "./surface";
 import type { World } from "../sim/map";
 import type { Game } from "../sim/game";
-import { holeTex, smokeSprite, softSprite } from "./textures";
+import { flashSprite, holeTex, smokeSprite, softSprite } from "./textures";
 
 const MAT_DUST: Record<string, [number, number, number]> = { concrete: [0.62, 0.62, 0.6], wood: [0.55, 0.4, 0.25], metal: [1, 0.75, 0.35], grate: [1, 0.7, 0.3], water: [0.8, 0.9, 0.95], body: [0.45, 0.06, 0.05], rail: [1, 0.7, 0.3], smoke: [0.8, 0.8, 0.8] };
 
@@ -41,7 +41,7 @@ export class Fx {
     for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(shg, shm); m.visible = false; scene.add(m); this.shells.push({ m, vx: 0, vy: 0, vz: 0, life: 0, bounced: false }); }
     this.flashLight = new THREE.PointLight(0xffb060, 0, 9, 2); scene.add(this.flashLight);
     this.boomLight = new THREE.PointLight(0xff9a40, 0, 30, 1.6); scene.add(this.boomLight);
-    const ms = new THREE.SpriteMaterial({ map: softSprite("rgba(255,236,170,1)", "rgba(255,140,30,0)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    const ms = new THREE.SpriteMaterial({ map: flashSprite(), color: new THREE.Color(2.4, 2, 1.6), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
     for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(ms); s.visible = false; scene.add(s); this.muzzleSprites.push({ s, life: 0 }); }
     this.smokeGeo = new THREE.BufferGeometry(); this.smoke = new THREE.Points(this.smokeGeo, sizedPointsMaterial(smokeSprite(), THREE.NormalBlending, 0.92)); this.smoke.frustumCulled = false; scene.add(this.smoke);
     this.fireGeo = new THREE.BufferGeometry(); this.fire = new THREE.Points(this.fireGeo, sizedPointsMaterial(softSprite("rgba(255,200,90,1)", "rgba(255,60,10,0)"), THREE.AdditiveBlending, 1)); this.fire.frustumCulled = false; scene.add(this.fire);
@@ -74,7 +74,7 @@ export class Fx {
     this.decal(x, y, z, nx, ny, nz, mat === "metal" || mat === "grate");
   }
   muzzle(x: number, y: number, z: number, scale = 1) {
-    const m = this.muzzleSprites[this.mi = (this.mi + 1) % this.muzzleSprites.length]; m.s.position.set(x, y, z); m.s.scale.setScalar(0.45 * scale * (0.8 + Math.random() * 0.4)); m.s.material.rotation = Math.random() * 6; m.s.visible = true; m.life = 0.045;
+    const m = this.muzzleSprites[this.mi = (this.mi + 1) % this.muzzleSprites.length]; m.s.position.set(x, y, z); m.s.scale.setScalar(0.7 * scale * (0.8 + Math.random() * 0.4)); m.s.material.rotation = Math.random() * 6; m.s.visible = true; m.life = 0.045;
     this.flashLight.position.set(x, y, z); this.flashLight.intensity = 6 * scale; this.flashT = 0.05;
   }
   shell(x: number, y: number, z: number, rx: number, rz: number) {
