@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.218.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.218.0/PCGameLauncherCompanion.exe",
+    "size": 130665467,
+    "sha256": "f6fe12c1bbd63af32df6f7c4d254bd9a432b994cdcdf95e389d1be940078e121",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.218.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.218.0/PCGameLauncherCompanion-3.218.0-win-x64.zip",
+      "size": 124809308,
+      "sha256": "ac5b06ff741568ce87f95d3c1c3f74375c454840496c423ca08f969445e2fcb8"
+    },
+    "notes": "**Nullpegel online mit Freunden:** Raum öffnen, Link oder Code verschicken und zu 2 bis 8 Leuten spielen; Bots füllen auf 5 gegen 5 auf. Eingeladene brauchen nur den Link. Wer die Verbindung verliert, kommt zurück ins laufende Match. · **Nullpegel unter „Meine Spiele“:** eigener Eintrag mit Bild, eigener Menüpunkt, eigene Seite im ganzen Fenster. Auf Wunsch herunterladen (gegen Bots auch ohne Internet spielbar) und als eigene App auf den Startbildschirm legen. · **Nullpegel:** getroffene Figuren fallen je nach Treffer anders, Funksprüche werden gesprochen, weiche Schatten in Ecken.",
+    "changes": {
+      "neu": [
+        "**Nullpegel online mit Freunden:** Raum öffnen, Link oder Code verschicken und zu 2 bis 8 Leuten spielen; Bots füllen auf 5 gegen 5 auf. Eingeladene brauchen nur den Link. Wer die Verbindung verliert, kommt zurück ins laufende Match.",
+        "**Nullpegel unter „Meine Spiele“:** eigener Eintrag mit Bild, eigener Menüpunkt, eigene Seite im ganzen Fenster. Auf Wunsch herunterladen (gegen Bots auch ohne Internet spielbar) und als eigene App auf den Startbildschirm legen.",
+        "**Nullpegel:** getroffene Figuren fallen je nach Treffer anders, Funksprüche werden gesprochen, weiche Schatten in Ecken."
+      ],
+      "verbessert": [
+        "**Nullpegel lädt schneller:** 12,5 statt 19 MB, auf Handy und iPad 5,7 MB.",
+        "**Nullpegel läuft leichter:** weniger Arbeit pro Bild; wenn es ruckelt, wird die Grafik in sechs Stufen angepasst.",
+        "**Nullpegel ist fairer:** Angriff und Verteidigung gewinnen auf allen vier Bot-Stufen etwa gleich oft. Menü für kleine Bildschirme neu geordnet."
+      ],
+      "behoben": [
+        "**Die Website startet wieder ohne Internet:** Das Speichern der App für unterwegs schlug bisher unbemerkt fehl."
+      ]
+    },
+    "signature": "0gjG3p4Nk7fh4NrXs/kwvZ3QwdmaQbIlYxd+HQzrADKKqSplq5C2l6TOf9PXpnnS6atGOsYIHgDR4uTu4xZImA=="
+  },
+  {
     "version": "3.217.0",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1284,29 +1316,5 @@
       "behoben": []
     },
     "signature": "w0NtFKn5mGbBdAKoSg2CQWe8f5R4NtrA+fozaRkCK65Ol2fBqkvxETygDyfY+WsGX7O4msYZ9yDVGYUi0T2aoA=="
-  },
-  {
-    "version": "3.177.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion.exe",
-    "size": 109572301,
-    "sha256": "161351d4363d29afc1f873a1d6559c3650e61e9b88c7c1784f2c35bb2f8ea0ce",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.177.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.177.0/PCGameLauncherCompanion-3.177.0-win-x64.zip",
-      "size": 103833838,
-      "sha256": "1741d76dd1910f404e457690b0cadc42ae0f874c3c473fa61119f7d1c316e000"
-    },
-    "notes": "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: Je weiter man zurückzieht, desto länger, breiter und röter wird der Zielkeil – die Schlagkraft ist jetzt klar sichtbar."
-      ],
-      "behoben": []
-    },
-    "signature": "yBPqYE8XxWev3dgjD+Mrmx0rVYzUNOX3lujH0B8VgfrApHGu5y9kHepQxu3WUKfYq8jCKv4xAmBKbkDi900yqw=="
   }
 ]
