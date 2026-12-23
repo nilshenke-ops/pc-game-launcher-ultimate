@@ -36,6 +36,8 @@ export class Player {
   roundKills = 0; roundDamage = 0; bought: { item: BuyItem; price: number; forId: number }[] = [];
   input: Input = emptyInput(); prevInput: Input = emptyInput();
   skins: Partial<Record<WeaponId, number>> = {};
+  /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
+  seat = -1; viewT = 0;
   constructor(id: number, name: string, squad: 0 | 1, bot: boolean) { this.id = id; this.name = name; this.squad = squad; this.bot = bot; }
   gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : null; }
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
@@ -63,14 +65,17 @@ export type Ev =
   | { t: "half" | "overtime" | "matchEnd" }
   | { t: "radio"; id: number; text: string; en: string }
   | { t: "buy"; id: number; item: BuyItem }
-  | { t: "decoy"; x: number; y: number; z: number; w: WeaponId };
+  | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
+  | { t: "spawn"; id: number; yaw: number };
 
 export interface Sound { x: number; z: number; t: number; side: Side; id: number; r: number; kind: "step" | "shot" | "reload" | "res" | "nade" | "land" }
 export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t0: number; rest: boolean; restT: number; done: boolean }
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; x: number; y: number; z: number; vy: number; t: number }
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number }
-export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean }
+export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
+/** A person in an online match. */
+export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>> }
 
 export const sideName = (s: Side) => (s === 0 ? "Deichwacht" : "Brandung");
 const rad = Math.PI / 180;
@@ -80,7 +85,10 @@ export function rng(seed: number) { let a = seed >>> 0 || 1; return () => { a |=
 
 const BOT_NAMES = ["Hauke", "Wiebke", "Momme", "Tjark", "Imke", "Ocko", "Swantje", "Fenna", "Jelto", "Ubbo", "Gesche", "Lüder", "Tamme", "Rieke", "Eilert"];
 
+type Pose = Pick<Player, "x" | "y" | "z" | "yaw" | "height">;
 export class Game {
+  /** Copy on a guest's device: only the own player is computed ahead, nothing here hurts anybody. `mute` keeps repeated steps silent. */
+  puppet = false; mute = false; private past: { t: number; p: Map<number, Pose> }[] = [];
   world: World; cfg: Config; r: () => number;
   players: Player[] = []; time = 0; tick = 0; phase: Phase = "warmup"; phaseEnd = 0; round = 0;
   score: [number, number] = [0, 0]; swapped = false; loss: [number, number] = [0, 0]; overtime = 0; otRound = 0; needed: number = MATCH.long;
@@ -98,7 +106,7 @@ export class Game {
   side(p: Player): Side { return (p.squad ^ (this.swapped ? 1 : 0)) as Side; }
   enemies(a: Player, b: Player) { return a !== b && (this.cfg.mode === "dm" || a.squad !== b.squad); }
   human() { return this.players.find((p) => !p.bot && !p.dummy) ?? null; }
-  emit(e: Ev) { this.events.push(e); }
+  emit(e: Ev) { if (!this.mute) this.events.push(e); }
   sound(p: Player | null, x: number, z: number, r: number, kind: Sound["kind"]) { this.sounds.push({ x, z, r, kind, t: this.time, side: p ? this.side(p) : 0, id: p ? p.id : -1 }); }
   radio(p: Player, text: string, en: string) { this.emit({ t: "radio", id: p.id, text, en }); }
 
@@ -112,8 +120,11 @@ export class Game {
       for (const [x, z] of spots) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = true; d.x = x + 0.5; d.z = z + 0.5; this.players.push(d); }
       this.cfg.infiniteAmmo = true;
     } else {
-      const total = 10, humans = Math.min(this.cfg.humans, total);
-      for (let i = 0; i < total; i++) {
+      const total = 10, humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
+      if (seats) for (const squad of [0, 1] as const) {
+        const own = (this.cfg.mode === "dm" ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
+        for (let i = 0; i < 5; i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; } this.players.push(p); }
+      } else      for (let i = 0; i < total; i++) {
         const squad: 0 | 1 = this.cfg.mode === "dm" ? ((i % 2) as 0 | 1) : i < 5 ? humanSquad : ((1 - humanSquad) as 0 | 1);
         const human = i < humans;
         this.players.push(new Player(this.nextId++, human ? "Du" : names[n++ % names.length], squad, !human));
@@ -139,6 +150,7 @@ export class Game {
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
     }
+    for (const p of this.players) this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
     const att = this.players.filter((p) => this.side(p) === 1);
     if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
     this.emit({ t: "phase", phase: "buy" });
@@ -169,7 +181,7 @@ export class Game {
     if (!p.secondary) p.secondary = this.newGun(p.squad ? "krabbe" : "moewe", p);
     if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
     else { p.primary.ammo = WEAPONS[p.primary.id].mag; p.primary.reserve = WEAPONS[p.primary.id].reserve; }
-    p.secondary.ammo = WEAPONS[p.secondary.id].mag; p.slot = 1; p.reloading = false; p.flashEnd = 0;
+    p.secondary.ammo = WEAPONS[p.secondary.id].mag; p.slot = 1; p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
   }
   newGun(id: WeaponId, owner?: Player): Gun { const d = WEAPONS[id]; return { id, ammo: d.mag, reserve: d.reserve, skin: owner?.skins[id] ?? 0 }; }
 
@@ -291,7 +303,24 @@ export class Game {
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
     if (this.cfg.mode === "dm" && this.phase === "live" && this.players.some((p) => p.stats.kills >= this.dmLimit)) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
+    if (this.cfg.roster) { this.past.push({ t: this.time, p: new Map(this.players.map((p) => [p.id, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, height: p.height }])) }); if (this.past.length > 32) this.past.shift(); }
   }
+  /** Where `o` stood in the picture that `by` had on the screen when firing (online, at most half a second back). */
+  private seen(o: Player, by: Player): Pose {
+    if (!by.viewT || by.viewT >= this.time || !this.past.length) return o;
+    let i = this.past.length - 1; while (i > 0 && this.past[i].t > by.viewT) i--;
+    const a = this.past[i].p.get(o.id), n = this.past[i + 1], b = n?.p.get(o.id); if (!a) return o; if (!b || Math.hypot(a.x - b.x, a.z - b.z) > 1) return a;
+    const k = clamp((by.viewT - this.past[i].t) / (n.t - this.past[i].t), 0, 1), l = (u: number, v: number) => u + (v - u) * k; return { x: l(a.x, b.x), y: l(a.y, b.y), z: l(a.z, b.z), yaw: b.yaw, height: l(a.height, b.height) };
+  }
+  // ---------- guest device: own player ahead of the host ----------
+  /** One tick of the own player with all its weapons – effects at once, the host decides what they do. */
+  predict(p: Player) {
+    const dt = TIMES.tick; this.tick++; this.sounds.length = 0; p.px = p.x; p.py = p.y; p.pz = p.z; for (const [cell, end] of this.smokeHoles) if (end <= this.time) this.smokeHoles.delete(cell);
+    if (p.alive) this.updatePlayer(p, dt); p.prevInput = { ...p.input };
+    this.updateFlood(dt); this.updateClouds(); for (const d of this.drops) { const g = this.world.top(d.x, d.z); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); } }
+  }
+  /** Repeat only the movement of an input the host has not counted yet. */
+  replay(p: Player, input: Input, before: Input) { const i = p.input, q = p.prevInput; p.input = input; p.prevInput = before; this.mute = true; this.move(p, TIMES.tick); this.mute = false; p.input = i; p.prevInput = q; }
   private updateFlood(dt: number) {
     if (this.cfg.mode === "train") return;
     const left = this.phase === "live" ? this.phaseEnd - this.time : this.phase === "planted" ? 0 : Infinity;
@@ -303,7 +332,7 @@ export class Game {
   }
   frozen() { return this.phase === "buy" || this.phase === "over" || this.phase === "warmup"; }
 
-  private updatePlayer(p: Player, dt: number) {
+  private move(p: Player, dt: number) {
     const inp = p.input, w = this.world;
     p.yaw = inp.yaw; p.pitch = clamp(inp.pitch, -1.5, 1.5);
     if (p.dummy) { p.input.fwd = 0; return this.physics(p, dt, 0, 0, false); }
@@ -324,6 +353,9 @@ export class Game {
     if (this.time < p.tagEnd) max *= 1 - MOVE.tagSlow;
     if (w.waterAt(p.x, p.z) > p.y + 0.15) max *= MOVE.waterSlow;
     this.physics(p, dt, fx * max, fz * max, !frozen && inp.jump && !p.prevInput.jump);
+  }
+  private updatePlayer(p: Player, dt: number) {
+    const inp = p.input, w = this.world; this.move(p, dt); if (p.dummy) return;
     // footsteps (walking quietly and crouching are silent)
     const sp = p.speed();
     if (p.onGround && sp > 0.5) {
@@ -339,11 +371,11 @@ export class Game {
     const fc = Math.floor(p.z) * w.w + Math.floor(p.x);
     if (w.fire[fc] > this.time && p.y < w.top(p.x, p.z) + 0.6 && this.tick % 8 === 0) { const c = this.clouds.find((k) => k.kind === "brand" && k.cells.includes(fc)); this.damage(p, c ? this.byId(c.owner) : null, 5, "legs", "brand", false, p.x, p.y + 0.2, p.z); if (!p.alive) return; }
     if (this.frozen()) { this.switchSlot(p); return; }
-    this.useAction(p);
+    if (!this.puppet) this.useAction(p);
     if (p.planting > 0 || p.defusing > 0) return;
     this.switchSlot(p);
     this.weaponLogic(p, dt);
-    if (inp.drop && !p.prevInput.drop) this.dropCurrent(p);
+    if (inp.drop && !p.prevInput.drop && !this.puppet) this.dropCurrent(p);
     if (inp.inspect && !p.prevInput.inspect && p.drawEnd < this.time && !p.reloading) { p.inspectEnd = this.time + 2.4; this.emit({ t: "inspect", id: p.id }); }
   }
   /** Ground movement with strong friction (stop in ~0.12 s), limited air control, step-up, ladders, height-field collision. */
@@ -504,7 +536,7 @@ export class Game {
       let best: { p: Player; t: number; zone: Zone } | null = null;
       for (const o of this.players) {
         if (!o.alive || o === p || hitDone.has(o.id)) continue;
-        const h = hitBody(o, sx, sy, sz, dx, dy, dz); if (h && h.t < hit.dist && (!best || h.t < best.t)) best = { p: o, t: h.t, zone: h.zone };
+        const h = hitBody(this.seen(o, p), sx, sy, sz, dx, dy, dz); if (h && h.t < hit.dist && (!best || h.t < best.t)) best = { p: o, t: h.t, zone: h.zone };
       }
       if (best) {
         const dist = travelled + best.t, fall = dist > d.range ? Math.max(0.25, 1 - ((dist - d.range) / 10) * d.falloff) : 1;
@@ -542,9 +574,9 @@ export class Game {
     let best: Player | null = null, bd = 1.7;
     for (const o of this.players) {
       if (!o.alive || o === p || !this.enemies(p, o)) continue;
-      const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > bd || Math.abs(o.y - p.y) > 1.2) continue;
+      const at = this.seen(o, p), dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz); if (d > bd || Math.abs(at.y - p.y) > 1.2) continue;
       if ((dx * fx + dz * fz) / (d || 1) < 0.55) continue;
-      if (!this.world.los(p.x, p.eye, p.z, o.x, o.y + 1.1, o.z, false)) continue;
+      if (!this.world.los(p.x, p.eye, p.z, at.x, at.y + 1.1, at.z, false)) continue;
       best = o; bd = d;
     }
     if (!best) return;
@@ -553,7 +585,7 @@ export class Game {
     this.damage(best, p, dmg, "chest", "messer", false, best.x, best.y + 1.2, best.z);
   }
   damage(v: Player, a: Player | null, raw: number, zone: Zone, w: WeaponId | GrenadeId | "fall" | "boom", wall: boolean, x: number, y: number, z: number) {
-    if (!v.alive || this.phase === "over") return;
+    if (this.puppet || !v.alive || this.phase === "over") return;
     if (this.time < v.spawnProt) return;
     let dmg = raw * (w in WEAPONS ? ZONES[zone] : 1), armorHit = false;
     const wd = w in WEAPONS ? WEAPONS[w as WeaponId] : null;
@@ -634,7 +666,7 @@ export class Game {
     const i = p.nades.indexOf(kind); if (i < 0) return; p.nades.splice(i, 1);
     const sp = 4 + 13 * power, pitch = p.pitch + 0.08, cp = Math.cos(pitch);
     const dx = -Math.sin(p.yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(p.yaw) * cp;
-    this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: p.eye - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + p.vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
+    if (!this.puppet) this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: p.eye - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + p.vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
     this.emit({ t: "throw", id: p.id, kind }); p.nextFire = this.time + 0.4;
     const names: Record<GrenadeId, [string, string]> = { nebel: ["Nebel raus!", "Smoke out!"], blitz: ["Blitz!", "Flash out!"], spreng: ["Sprengboje!", "Frag out!"], brand: ["Brandöl!", "Fire out!"], koeder: ["Köder liegt.", "Decoy out."] };
     if (p.bot && this.r() < 0.5) this.radio(p, names[kind][0], names[kind][1]);
@@ -807,7 +839,7 @@ export class Game {
 const RING: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
 
 /** Ray vs. player body: head sphere + body cylinder with zones (legs, stomach, chest, arms). */
-export function hitBody(o: Player, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): { t: number; zone: Zone } | null {
+export function hitBody(o: Pose, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): { t: number; zone: Zone } | null {
   const h = o.height, headY = o.y + h - 0.14, hr = 0.15;
   let best: { t: number; zone: Zone } | null = null;
   // head sphere

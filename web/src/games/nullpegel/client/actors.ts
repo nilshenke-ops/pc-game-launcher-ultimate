@@ -5,6 +5,7 @@ import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
 import { BODY, character, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
 import type { Rig } from "./models";
+import { Ragdoll } from "./ragdoll";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const DOWN = new THREE.Vector3(0, -1, 0), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), POLE = new THREE.Vector3();
@@ -20,9 +21,9 @@ function reach(arm: [THREE.Object3D, THREE.Object3D], to: THREE.Vector3, pole: T
 const LEFT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.45, -0.45, -1.25)), LEFT_P = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, -0.5, -0.25));
 class Actor {
   hr = new THREE.Vector3(0.12, 0.3, -0.3); hl = new THREE.Vector3(-0.05, 0.3, -0.4);
-  rig: Rig; faction: 0 | 1; gunId: string = ""; gun: THREE.Object3D | null = null; phase = 0; hit = 0; deadT = -1; fallDir = 1; fallSide = 0;
+  rig: Rig; faction: 0 | 1; gunId: string = ""; gun: THREE.Object3D | null = null; phase = 0; hit = 0; doll: Ragdoll | null = null; from: [number, number, number] | null = null; headShot = false; rest = new THREE.Vector3();
   lastPos = new THREE.Vector3(); vel = new THREE.Vector3(); outline: THREE.Mesh | null = null;
-  constructor(public p: Player, faction: 0 | 1, scene: THREE.Scene) { this.faction = faction; this.rig = character(faction, p.id % 2); scene.add(this.rig.root); }
+  constructor(public p: Player, faction: 0 | 1, scene: THREE.Scene) { this.faction = faction; this.rig = character(faction, p.id % 2); scene.add(this.rig.root); this.rest.copy(this.rig.hips.position); }
 }
 
 export class Actors {
@@ -31,7 +32,8 @@ export class Actors {
   constructor(private scene: THREE.Scene) { this.res = resonatorModel(); this.res.visible = false; scene.add(this.res); this.resLight = new THREE.PointLight(0x5fd6ff, 0, 6, 2); scene.add(this.resLight); }
   clear() { for (const a of this.actors.values()) this.scene.remove(a.rig.root); this.actors.clear(); for (const d of this.drops.values()) this.scene.remove(d); this.drops.clear(); for (const n of this.nades.values()) this.scene.remove(n); this.nades.clear(); this.res.visible = false; }
   onHit(id: number) { const a = this.actors.get(id); if (a) a.hit = 0.18; }
-  onKill(id: number, fromX: number, fromZ: number) { const a = this.actors.get(id); if (!a) return; a.deadT = 0; const dx = a.p.x - fromX, dz = a.p.z - fromZ; const rel = Math.atan2(-dx, -dz) - a.p.yaw; a.fallDir = Math.cos(rel) >= 0 ? -1 : 1; a.fallSide = Math.sin(rel) * 0.6; }
+  /** `push`: how hard the hit throws the body, m/s. */
+  onKill(id: number, fromX: number, fromZ: number, push = 1.8, head = false) { const a = this.actors.get(id); if (a) { a.from = [fromX, fromZ, push]; a.headShot = head; } }
   beep() { this.resPulse = 1; }
   update(game: Game, alpha: number, dt: number, hideId: number, t: number) {
     const seen = new Set<number>();
@@ -45,7 +47,7 @@ export class Actors {
       if (!r.root.visible) continue;
       const x = lerp(p.px, p.x, alpha), y = lerp(p.py, p.y, alpha), z = lerp(p.pz, p.z, alpha);
       r.root.position.set(x, y, z);
-      if (p.alive) { a.deadT = -1; r.root.rotation.set(0, p.yaw, 0); }
+      if (p.alive || !a.doll) r.root.rotation.set(0, p.yaw, 0);
       // weapon in hand
       const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: 0 } : null;
       const key = g ? `${g.id}:${g.skin}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
@@ -80,18 +82,13 @@ export class Actors {
   }
   private animate(a: Actor, game: Game, dt: number, t: number) {
     const p = a.p, r = a.rig;
-    if (!p.alive) { // ragdoll-like fall: pivot over the feet, limbs go limp, settle with a small bounce
-      if (a.deadT < 0) { a.deadT = 0; a.fallDir = Math.random() < 0.5 ? -1 : 1; }
-      a.deadT += dt; const k = Math.min(1, a.deadT / 0.55), e = 1 - Math.pow(1 - k, 3), bounce = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.05;
-      r.root.rotation.set(a.fallDir * e * 1.52, p.yaw, a.fallSide * e);
-      r.root.position.y += bounce;
-      r.hips.position.y = lerp(BODY.hips, 0.2, e * 0.2);
-      r.armR[0].rotation.set(lerp(r.armR[0].rotation.x, -2.6 * a.fallDir, dt * 6), 0, 0.5); r.armL[0].rotation.set(lerp(r.armL[0].rotation.x, -2.3 * a.fallDir, dt * 6), 0, -0.6);
-      r.legL[0].rotation.x = lerp(r.legL[0].rotation.x, 0.25, dt * 5); r.legR[0].rotation.x = lerp(r.legR[0].rotation.x, -0.15, dt * 5); r.legL[1].rotation.x = -0.3; r.legR[1].rotation.x = -0.5;
-      r.torso.rotation.x = lerp(r.torso.rotation.x, 0, dt * 5); r.head.rotation.x = lerp(r.head.rotation.x, -0.4 * a.fallDir, dt * 4);
+    if (!p.alive) {
+      if (!a.doll) { const dir = a.from ? V1.set(p.x - a.from[0], 0, p.z - a.from[1]).normalize() : V1.set(Math.random() - 0.5, 0, Math.random() - 0.5).normalize(), k = a.from?.[2] ?? 1.2; a.doll = new Ragdoll(r, game.world, V2.set(p.vx, Math.max(-3, Math.min(2, p.vy)), p.vz).multiplyScalar(0.7), dir.multiplyScalar(k).setY(k > 4 ? 3.2 : 0.4), a.headShot); }
+      if (a.doll.update(dt)) a.doll.apply(r);
       if (a.gun) a.gun.visible = false;
       return;
     }
+    if (a.doll) { a.doll = null; a.from = null; r.hips.position.copy(a.rest); for (const o of [r.hips, r.torso, r.head, ...r.armL, ...r.armR, ...r.legL, ...r.legR]) o.rotation.set(0, 0, 0); }
     if (a.gun) a.gun.visible = true;
     const sp = Math.hypot(p.vx, p.vz), max = Math.max(1, p.maxSpeed());
     // movement relative to facing (8 directions)

@@ -1,5 +1,5 @@
 // NULLPEGEL – bots. They only ever write the same Input a human produces, and they only know what they saw or heard.
-import { BOT_LEVELS, WEAPONS } from "./data";
+import { BOT_LEVELS, SIDE_EDGE, WEAPONS } from "./data";
 import type { BotLevel, GrenadeId, WeaponId } from "./data";
 import { findPath } from "./map";
 import { Game, emptyInput } from "./game";
@@ -28,6 +28,8 @@ export class BotDirector {
   roundSeen = -1; bought = -1; liveSeen = -1; stats = { stuck: 0, repaths: 0 };
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
+  /** Handicap of one bot: 1 = none. */
+  private edge(p: Player) { const g = this.g; if (g.cfg.mode === "dm" || g.cfg.mode === "train") return 1; const k = SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   update() {
     const g = this.g;
@@ -231,9 +233,9 @@ export class BotDirector {
     }
     if (best && best.id !== b.target) {
       const fresh = t - (b.mem.get(best.id)?.t ?? -9) > 0 && (t - (b.lastSeen.get(best.id) ?? -9) < 0.2);
-      const r = b.lvl.react; b.target = best.id; b.reactEnd = t + r[0] + g.r() * (r[1] - r[0]) * (fresh ? 1 : 0.5);
+      const r = b.lvl.react, k = this.edge(p); b.target = best.id; b.reactEnd = t + (r[0] + g.r() * (r[1] - r[0]) * (fresh ? 1 : 0.5)) * k;
       b.headShot = g.r() < 0.18 + b.lvl.tactics * 0.12;
-      const e = b.lvl.aimErr * Math.PI / 180, d = Math.hypot(best.x - p.x, best.z - p.z);
+      const e = b.lvl.aimErr * k * Math.PI / 180, d = Math.hypot(best.x - p.x, best.z - p.z);
       b.errY = (g.r() - 0.5) * 2 * e * (1.4 + 6 / (d + 2)); b.errP = (g.r() - 0.5) * e * (1.2 + 4 / (d + 2));
       b.burst = 0; b.pauseUntil = 0;
     } else if (!best && b.target >= 0 && t - (b.lastSeen.get(b.target) ?? -9) > 1.5) b.target = -1;

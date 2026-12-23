@@ -1,6 +1,6 @@
 # NULLPEGEL
 
-Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Nullpegel** (Route `#/nullpegel`).
+Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Meine Spiele → Nullpegel** (Route `#/spiele/nullpegel`, füllt das ganze Fenster).
 Deichwacht (Verteidigung) gegen Brandung (Angriff) auf zwei Karten:
 - **Siel** – alte Hafenstadt mit Kopfsteinpflaster: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal.
 - **Werft** – sandiges Werftviertel: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
@@ -19,12 +19,18 @@ In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 
 Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Training. Vier Bot-Stufen.
 
+**Mit Freunden:** Raum öffnen, Link oder Code verschicken, 2 bis 8 Leute, Bots füllen auf. Eingeladene brauchen keinen Zugangscode der App.
+**Herunterladen:** freiwillig (PC rund 13 MB, Handy/iPad rund 6 MB); danach läuft das Spiel gegen Bots ohne Internet.
+
 ## Aufbau
 - `sim/` – reine Spiellogik ohne Browser (64 Ticks/s): Karte, Bewegung, Waffen, Runden, Geld, Bots.
 - `client/` – Three.js-Darstellung, synthetischer Ton, Eingabe, Waffen in Ich-Ansicht, Figuren mit Arm-IK, Oberflächen-Shader.
+- `sim/net.ts` – Netzspiel: das Gerät des Gastgebers rechnet das Match, die anderen schicken Eingaben und sagen die eigene Bewegung voraus; Treffer werden um die Verzögerung zurückgerechnet.
+- `Online.tsx` – Lobby und Verbindung über die Online-Räume der App (`lib/play-online.ts`, direkt zwischen den Geräten, sonst über den Raum).
+- `Store.tsx`, `client/store.ts` – Herunterladen und als App hinzufügen.
 - `Nullpegel.tsx`, `nullpegel.css` – Menüs, HUD, Kaufmenü, Inventar, Einstellungen.
 
-- `public/nullpegel/` – fertige Modelle und Oberflächen (GLB, zusammen rund 19 MB, werden erst beim Start des Spiels geladen).
+- `public/nullpegel/` – fertige Modelle und Oberflächen (GLB/WebP, 12,5 MB; `s/` ist der kleine Satz für Handy und iPad mit 5,7 MB), gepackt mit `tools/nullpegel/pack.mjs`.
 
 ## Modelle und Lizenzen
 Die Modelle entstehen mit Blender (`bpy`) aus den Skripten in `tools/nullpegel/`:
@@ -43,6 +49,6 @@ npx vitest run src/games/nullpegel                                    # Regeln, 
 AUTOTEST=1 npx vitest run src/games/nullpegel/sim/autotest.test.ts    # 10 Bot-Matches im Zeitraffer (AUTOTEST_MAP=siel|werft, AUTOTEST_N, AUTOTEST_OUT)
 ```
 `autotest.json` enthält die letzte Messung mit 40 Matches je Karte.
-Im Browser spielt `#/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`map=siel|werft`, `mode=dm|train|short`, `level`, `side`, `seed`).
+Im Browser spielt `#/spiele/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`map=siel|werft`, `mode=dm|train|short`, `level`, `side`, `seed`).
 
 Was fehlt oder ungeprüft ist, steht in `OFFEN.md`, der Verlauf in `FORTSCHRITT.md`, Bilder in `screenshots/`.

@@ -150,6 +150,7 @@ function Gate() {
   if (loc.pathname.startsWith("/x/")) return <Suspense fallback={null}><ShareTransfer token={decodeURIComponent(loc.pathname.slice(3))} /></Suspense>;
   // The 3D co-op game fills the whole window; it needs neither the PC nor an account, and invited friends come in through their link.
   if (loc.pathname === "/spiele/absaufen") return <PageErrorBoundary><Suspense fallback={<div className="center-screen" style={{ background: "#0A2A31" }} />}><Absaufen /></Suspense></PageErrorBoundary>;
+  if (loc.pathname === "/spiele/nullpegel" || loc.pathname === "/nullpegel") return <PageErrorBoundary><Suspense fallback={<div className="center-screen" style={{ background: "#06181c" }} />}><div style={{ position: "fixed", inset: 0 }}><Nullpegel /></div></Suspense></PageErrorBoundary>;
   if (!client.demo && conn.phase === "online" && conn.auth === "checking" && !conn.me)
     return <div className="center-screen"><div className="center-card"><Loading /></div></div>;
   const pcLoggedIn = client.demo || conn.auth === "ok" || !!conn.me || !!client.credentials;
@@ -252,7 +253,6 @@ function Gate() {
           <Route path="/tauziehen" element={<Minigames game="tugofwar" />} />
           <Route path="/gravity-run" element={<Minigames game="gravityrun" />} />
           <Route path="/minigolf" element={<Minigames game="golf" />} />
-          <Route path="/nullpegel" element={<Nullpegel />} />
           <Route path="/merkmuster" element={<Minigames game="simon" />} />
           <Route path="/lichter-aus" element={<Minigames game="lights" />} />
           <Route path="/schiebepuzzle" element={<Minigames game="slide" />} />

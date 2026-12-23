@@ -92,6 +92,11 @@ export const BOT_LEVELS = {
   experte: { react: [0.17, 0.24], aimErr: 0.6, aimSpeed: 12, nades: 0.95, burst: 6, tactics: 3 },
 } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
+/** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
+export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
+  siel: { leicht: -0.04, normal: 0.045, schwer: 0, experte: -0.02 },
+  werft: { leicht: 0.055, normal: 0.05, schwer: -0.1, experte: -0.11 },
+};
 
 export const FACTION = [
   { name: "Deichwacht", short: "DW", color: "#14707a", accent: "#f2c230" },

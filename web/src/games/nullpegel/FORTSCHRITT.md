@@ -32,8 +32,12 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Alle Langwaffen neu modelliert (Profile, Zielfernrohre, Verschlüsse), je Material zusammengefasst
 - Kartenwechsel gibt Texturen und Geometrie wieder frei
 - Grafik komplett ersetzt: gescannte Oberflächen, neue Häuser, Schiff, Figuren mit Skelett, Waffen, Lackierungen, Himmel und Mündungsfeuer; alte Modelle entfernt
+- Online mit Freunden (Lobby, Seitenwahl, später dazukommen, Rückkehr nach Verbindungsverlust), eigene Vollbildseite, Einladungslink, Herunterladen
+- Getroffene Figuren fallen mit Gelenkphysik; Eckenschatten im Bild; Ladegröße 19 → 12,5 MB (Handy 5,7 MB); Häuser in Blöcken gezeichnet
+- Funksprüche werden gesprochen (Stimme des Geräts), Ton mit Begrenzer; Seiten je Bot-Stufe ausgeglichen
+- Offline-Liste der Website nannte Dateien, die es nicht gab: dadurch fehlte die ganze App ohne Internet, behoben
 
 ## Letzte Messung
-- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 482 Runden, Angriff 50,2 %; Werft 461 Runden, Angriff 49,2 %.
-  Hängenbleiber: 55 (Siel) und 51 (Werft) in je 40 Matches, vorher 808 in 10. Einzelwerte in `autotest.json`.
-- Alle Web-Tests grün (1277), keine Seitenfehler auf beiden Karten.
+- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 418 Runden, Angriff 47,4 %; Werft 449 Runden, Angriff 48,1 %.
+  Je Zehnergruppe 43 bis 55 %. Einzelwerte in `autotest.json`.
+- Online mit zwei Browsern über die echte Raum-Klasse des Servers geprüft, mit und ohne Direktverbindung.
