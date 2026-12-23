@@ -9,7 +9,7 @@ import { de, type Texts } from "./de";
 
 export type { Texts };
 /** Every language with its own name and the tag for numbers and dates. */
-export const LANGUAGES = [["de", "Deutsch", "de-DE"], ["en", "English", "en-GB"]] as const;
+export const LANGUAGES = [["de", "Deutsch", "de-DE"], ["en", "English", "en-GB"], ["fr", "Français", "fr-FR"], ["it", "Italiano", "it-IT"], ["es", "Español (España)", "es-ES"], ["es-419", "Español (Latinoamérica)", "es-419"], ["pt-BR", "Português (Brasil)", "pt-BR"]] as const;
 export type Language = (typeof LANGUAGES)[number][0];
 export const isLanguage = (l: unknown): l is Language => LANGUAGES.some(([id]) => id === l);
 /** Live binding: always the chosen language. */
@@ -18,9 +18,20 @@ export let language: Language = "de";
 let nf = new Intl.NumberFormat("de-DE");
 const tag = () => LANGUAGES.find(([id]) => id === language)![2];
 export const locale = tag;
+/** French sets a narrow gap before ? ! : ; and inside the quotation marks; it must never break there. */
+function french<X>(x: X): X {
+  if (typeof x === "string") return x.replace(/ ([?!;»])/g, "\u202f$1").replace(/ :/g, "\u00a0:").replace(/« /g, "«\u202f") as X;
+  if (Array.isArray(x)) return x.map(french) as X;
+  return x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, french(v)])) as X : x;
+}
 const LOAD: Record<Language, () => Promise<Texts>> = {
   de: async () => de,
   en: async () => (await import("./en")).en,
+  fr: async () => french((await import("./fr")).fr),
+  it: async () => (await import("./it")).it,
+  es: async () => (await import("./es")).es,
+  "es-419": async () => (await import("./es-419")).es419,
+  "pt-BR": async () => (await import("./pt-BR")).ptBR,
 };
 export const loadTexts = (l: Language): Promise<Texts> => LOAD[l]();
 export async function useTexts(l: Language): Promise<void> {
