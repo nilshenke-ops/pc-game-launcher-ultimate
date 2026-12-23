@@ -1,9 +1,11 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TAG, TIMES, WEAPONS, ZONES, LADDER } from "./data";
+import { BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SOLID, STARTER, TAG, TIMES, WEAPONS, ZONES, LADDER, kickOf } from "./data";
 import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
 import { MAPS, World } from "./map";
 import type { MapId } from "./map";
 import type { Mat } from "./map";
+import { between, hitBody, stanceOf } from "./skeleton";
+import type { Stance } from "./skeleton";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
 export type Mode = "match" | "short" | "dm" | "team" | "ladder" | "train";
@@ -15,11 +17,13 @@ export interface Input {
   fwd: number; right: number; yaw: number; pitch: number;
   jump: boolean; crouch: boolean; walk: boolean; fire: boolean; alt: boolean; reload: boolean; use: boolean; drop: boolean; inspect: boolean;
   slot: number; // 1 primary, 2 secondary, 3 knife, 4 grenade, 5 resonator
+  /** the view and the share of the tick at the moment of the click */ shotYaw?: number; shotPitch?: number; shotAt?: number;
   nade: GrenadeId | null; // which grenade to hold when slot = 4
 }
 export const emptyInput = (): Input => ({ fwd: 0, right: 0, yaw: 0, pitch: 0, jump: false, crouch: false, walk: false, fire: false, alt: false, reload: false, use: false, drop: false, inspect: false, slot: 0, nade: null });
 
-export interface Gun { id: WeaponId; ammo: number; reserve: number; skin: number }
+/** `part`: how far an interrupted reload had got; `fn`: second function (1 = silencer off, bursts). */
+export interface Gun { id: WeaponId; ammo: number; reserve: number; skin: number; part?: number; fn?: 0 | 1 }
 /** A purchase remembers what was there before, so that giving it back restores exactly that. */
 export interface Bought { item: BuyItem; price: number; forId: number; armor?: number; helmet?: boolean; old?: Gun | null; drop?: number; slot?: number }
 export interface Stats { kills: number; deaths: number; assists: number; damage: number; mvp: number; hs: number; plants: number; defuses: number }
@@ -30,7 +34,7 @@ export class Player {
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false;
   primary: Gun | null = null; secondary: Gun | null = null; nades: GrenadeId[] = []; resonator = false;
-  slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloadEnd = 0; reloadAdd = 0; reloading = false; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
+  slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloading = false; /** progress 0 … 1, held back = quiet, moment it began */ rel = 0; relQuiet = false; relT = 0; relEmpty = false; /** telescope: 0 off, 1, 2, and since when */ zoom: 0 | 1 | 2 = 0; zoomT = -9; zoomNext: 0 | 1 | 2 = 0; /** shots left in a burst, changing the silencer until */ burst = 0; fnEnd = 0; /** phase of the steps, drives legs and hit zones */ gait = 0; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
   shots = 0; punchP = 0; punchY = 0; spreadFire = 0; inspectEnd = 0; knifeSwing = 0;
   tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; stepDist = 0; deadAt = 0; spawnProt = 0;
   planting = 0; defusing = 0; useHeld = false; lastHurtBy = -1; hurtBy = new Map<number, number>();
@@ -56,6 +60,9 @@ export type Ev =
   | { t: "kill"; killer: number; victim: number; w: WeaponId | GrenadeId | "fall" | "boom"; head: boolean; wall: boolean; assist: number }
   | { t: "step"; id: number; x: number; y: number; z: number; mat: Mat | "water" }
   | { t: "jump" | "land" | "reload" | "draw" | "empty" | "knife" | "inspect" | "pickup"; id: number; w?: WeaponId; hard?: number }
+  | { t: "mag"; id: number; step: 0 | 1 | 2; quiet: 0 | 1 }
+  | { t: "zoom"; id: number; z: 0 | 1 | 2 }
+  | { t: "fn"; id: number; w: WeaponId; on: 0 | 1 }
   | { t: "throw"; id: number; kind: GrenadeId }
   | { t: "bounce"; x: number; y: number; z: number; kind: GrenadeId }
   | { t: "pop"; kind: GrenadeId; x: number; y: number; z: number; id: number }
@@ -89,10 +96,9 @@ export function rng(seed: number) { let a = seed >>> 0 || 1; return () => { a |=
 
 const BOT_NAMES = ["Hauke", "Wiebke", "Momme", "Tjark", "Imke", "Ocko", "Swantje", "Fenna", "Jelto", "Ubbo", "Gesche", "Lüder", "Tamme", "Rieke", "Eilert"];
 
-type Pose = Pick<Player, "x" | "y" | "z" | "yaw" | "height">;
 export class Game {
   /** Copy on a guest's device: only the own player is computed ahead, nothing here hurts anybody. `mute` keeps repeated steps silent. */
-  puppet = false; mute = false; private past: { t: number; p: Map<number, Pose> }[] = [];
+  puppet = false; mute = false; private past: { t: number; p: Map<number, Stance> }[] = [];
   world: World; cfg: Config; r: () => number;
   players: Player[] = []; time = 0; tick = 0; phase: Phase = "warmup"; phaseEnd = 0; round = 0;
   score: [number, number] = [0, 0]; swapped = false; loss: [number, number] = [0, 0]; overtime = 0; otRound = 0; needed: number = MATCH.long;
@@ -157,9 +163,10 @@ export class Game {
       if (!p.alive) { p.primary = null; p.armor = 0; p.helmet = false; p.kit = false; p.nades = []; }
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(STARTER[s], p);
       if (s === 0 && !p.alive) p.kit = false;
+      for (const g of [p.primary, p.secondary]) if (g) { g.ammo = WEAPONS[g.id].mag; g.reserve = WEAPONS[g.id].reserve; g.part = 0; } // every round starts with full magazines
       p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z);
       p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
-      p.slot = p.primary ? 1 : 2; p.reloading = false; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
+      p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
     }
     for (const p of this.players) this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
@@ -349,14 +356,14 @@ export class Game {
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
     if (this.arena && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => p.stats.kills >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
-    if (this.cfg.roster) { this.past.push({ t: this.time, p: new Map(this.players.map((p) => [p.id, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, height: p.height }])) }); if (this.past.length > 32) this.past.shift(); }
+    if (this.cfg.roster) { this.past.push({ t: this.time, p: new Map(this.players.map((p) => [p.id, stanceOf(p, this.time)])) }); if (this.past.length > 32) this.past.shift(); }
   }
   /** Where `o` stood in the picture that `by` had on the screen when firing (online, at most half a second back). */
-  private seen(o: Player, by: Player): Pose {
-    if (!by.viewT || by.viewT >= this.time || !this.past.length) return o;
+  private seen(o: Player, by: Player): Stance {
+    if (!by.viewT || by.viewT >= this.time || !this.past.length) return stanceOf(o, this.time);
     let i = this.past.length - 1; while (i > 0 && this.past[i].t > by.viewT) i--;
-    const a = this.past[i].p.get(o.id), n = this.past[i + 1], b = n?.p.get(o.id); if (!a) return o; if (!b || Math.hypot(a.x - b.x, a.z - b.z) > 1) return a;
-    const k = clamp((by.viewT - this.past[i].t) / (n.t - this.past[i].t), 0, 1), l = (u: number, v: number) => u + (v - u) * k; return { x: l(a.x, b.x), y: l(a.y, b.y), z: l(a.z, b.z), yaw: b.yaw, height: l(a.height, b.height) };
+    const a = this.past[i].p.get(o.id), n = this.past[i + 1], b = n?.p.get(o.id); if (!a) return stanceOf(o, this.time); if (!b || Math.hypot(a.x - b.x, a.z - b.z) > 1) return a;
+    const k = clamp((by.viewT - this.past[i].t) / (n.t - this.past[i].t), 0, 1); return between(a, b, k);
   }
   // ---------- guest device: own player ahead of the host ----------
   /** One tick of the own player with all its weapons – effects at once, the host decides what they do. */
@@ -395,7 +402,7 @@ export class Game {
       const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
     }
     let max = p.maxSpeed();
-    if (p.slot === 1 && p.primary && WEAPONS[p.primary.id].scope && inp.alt) max *= 0.55; // scoped
+    if (p.zoom) max *= 0.55; // scoped
     if (inp.walk) max *= MOVE.walkShare; if (p.crouch > 0.5) max *= MOVE.crouchShare / (inp.walk ? MOVE.walkShare : 1);
     if (this.time < p.tagEnd) max *= 1 - p.tagK * Math.min(1, (p.tagEnd - this.time) / (MOVE.tagTime * 0.6)); // the hit wears off softly
     max *= 1 - p.stamina / 100;
@@ -403,7 +410,7 @@ export class Game {
     this.physics(p, dt, fx * max, fz * max, !frozen && inp.jump && !p.prevInput.jump);
   }
   private updatePlayer(p: Player, dt: number) {
-    const inp = p.input, w = this.world; this.move(p, dt); if (p.dummy) return;
+    const inp = p.input, w = this.world; this.move(p, dt); p.gait = (p.gait + dt * p.speed() * 2.1) % (Math.PI * 2); if (p.dummy) return;
     // footsteps (walking quietly and crouching are silent)
     const sp = p.speed();
     if (p.onGround && sp > 0.5) {
@@ -517,7 +524,8 @@ export class Game {
     this.setSlot(p, want);
   }
   private setSlot(p: Player, s: number) {
-    p.slot = s; p.reloading = false; p.inspectEnd = 0; p.shots = 0;
+    this.stopReload(p); p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0;
+    p.slot = s; p.inspectEnd = 0; p.shots = 0;
     const g = p.gun(); p.drawEnd = this.time + (g ? WEAPONS[g.id].draw : 0.45); this.emit({ t: "draw", id: p.id, w: g?.id });
   }
   inaccuracy(p: Player): number {
@@ -526,69 +534,94 @@ export class Game {
     let a = d.spread.base + d.spread.move * moveF + p.spreadFire;
     if (p.ladder) a += d.spread.move * 0.8; else if (!p.onGround) a += d.spread.air; else if (this.time - p.landT < MOVE.landTime) a += d.spread.move * (1 - (this.time - p.landT) / MOVE.landTime);
     if (p.crouch > 0.5 && p.onGround) a *= d.spread.crouch;
-    if (d.scope && !p.input.alt) a += 4.5; // sniper unscoped
+    if (g.fn) a *= d.fn === "burst" ? FN.burst.spread : FN.silencer.spread;
+    if (d.scope) a += SCOPE.hip * (p.zoom ? Math.max(0, 1 - (this.time - p.zoomT) / SCOPE.settle) : 1);
     return a;
   }
+  /** Loud or not: with the silencer on (or never off) a shot carries less far. */
+  quietGun(g: Gun) { const d = WEAPONS[g.id]; return !!d.silent && !(d.fn === "silencer" && g.fn); }
+  private stopReload(p: Player) { const g = p.gun(); if (p.reloading && g && WEAPONS[g.id].mag && !WEAPONS[g.id].shellReload) g.part = p.rel < WEAPONS[g.id].reloadAt && p.rel >= RELOAD.out ? RELOAD.out : 0; p.reloading = false; p.rel = 0; p.relQuiet = false; }
+  /** Magazine out (its rest is lost), new one in, bolt. Holding the key does it quietly and more slowly; letting go or tapping again goes on fast. */
+  private reload(p: Player, g: Gun, dt: number) {
+    const d = WEAPONS[g.id], t = this.time, was = p.rel, held = p.input.reload && t - p.relT > RELOAD.hold;
+    if (t - p.relT > RELOAD.hold) p.relQuiet = held;
+    p.rel += dt / d.reload * (p.relQuiet ? RELOAD.quiet : 1);
+    const noise = (step: 0 | 1 | 2) => { this.emit({ t: "mag", id: p.id, step, quiet: p.relQuiet ? 1 : 0 }); this.sound(p, p.x, p.z, p.relQuiet ? RELOAD.quietHear : RELOAD.loudHear, "reload"); }, past = (k: number) => was < k && p.rel >= k;
+    if (d.shellReload) {
+      if (p.input.fire && g.ammo > 0) return this.stopReload(p);
+      if (p.rel < 1) return; p.rel = 0; noise(1); g.ammo++; if (!this.cfg.infiniteAmmo) g.reserve--; if (g.ammo >= d.mag || g.reserve <= 0) this.stopReload(p); return;
+    }
+    if (past(RELOAD.out)) { p.relEmpty = g.ammo === 0; if (!this.cfg.infiniteAmmo) g.ammo = 0; noise(0); }
+    if (past(d.reloadAt)) { g.ammo = this.cfg.infiniteAmmo ? d.mag : Math.min(d.mag, g.reserve); if (!this.cfg.infiniteAmmo) g.reserve -= g.ammo; noise(1); }
+    if (past(0.9) && p.relEmpty) noise(2);
+    if (p.rel >= 1) { p.reloading = false; p.rel = 0; p.relQuiet = false; g.part = 0; }
+  }
+  private setZoom(p: Player, z: 0 | 1 | 2) { if (p.zoom === z) return; if (!p.zoom && z) p.zoomT = this.time; p.zoom = z; this.emit({ t: "zoom", id: p.id, z }); }
   private weaponLogic(p: Player, dt: number) {
     const inp = p.input, g = p.gun(), t = this.time;
     p.spreadFire = g ? p.spreadFire * Math.exp(-WEAPONS[g.id].spread.recover * dt) : 0;
-    const firing = inp.fire;
+    const firing = inp.fire || p.burst > 0;
     if (!firing || t - p.lastFire > 0.45) { p.punchP *= Math.exp(-dt * 6.5); p.punchY *= Math.exp(-dt * 6.5); if (t - p.lastFire > 0.3) p.shots = Math.max(0, p.shots - dt * 24); }
+    if (!g || !WEAPONS[g.id].scope || p.ladder) { p.zoom = 0; p.zoomNext = 0; }
     if (p.slot === 4) return this.grenadeLogic(p);
     if (p.slot === 5) { if (inp.fire) p.input.use = true; return; }
     if (!g) return;
-    const d = WEAPONS[g.id];
+    const d = WEAPONS[g.id], alt = inp.alt && !p.prevInput.alt;
     if (t < p.drawEnd) return;
-    // reload
-    if (p.reloading) {
-      if (d.shellReload) {
-        if (t >= p.reloadAdd && g.reserve > 0 && g.ammo < d.mag) { g.ammo++; g.reserve--; p.reloadAdd = t + d.reload; if (g.ammo >= d.mag || g.reserve <= 0) p.reloading = false; }
-        if (inp.fire && g.ammo > 0) p.reloading = false; else return;
-      } else {
-        if (p.reloadAdd > 0 && t >= p.reloadAdd) { const need = d.mag - g.ammo, take = this.cfg.infiniteAmmo ? need : Math.min(need, g.reserve); g.ammo += take; if (!this.cfg.infiniteAmmo) g.reserve -= take; p.reloadAdd = 0; }
-        if (t >= p.reloadEnd) p.reloading = false; else return;
-      }
-    }
-    const wantReload = (inp.reload && !p.prevInput.reload) || (g.ammo === 0 && inp.fire && d.mag > 0);
+    if (p.reloading) { this.reload(p, g, dt); if (p.reloading) return; }
+    if (p.fnEnd) { if (t < p.fnEnd) return; p.fnEnd = 0; g.fn = g.fn ? 0 : 1; }
+    const wantReload = (inp.reload && !p.prevInput.reload) || (g.ammo === 0 && inp.fire && d.mag > 0 && !p.burst);
     if (wantReload && d.mag > 0 && g.ammo < d.mag && (g.reserve > 0 || this.cfg.infiniteAmmo)) {
-      p.reloading = true; p.inspectEnd = 0; p.shots = 0;
-      if (d.shellReload) p.reloadAdd = t + d.reload * 0.9; else { p.reloadEnd = t + d.reload; p.reloadAdd = t + d.reload * d.reloadAt; }
-      this.emit({ t: "reload", id: p.id, w: g.id }); this.sound(p, p.x, p.z, 9, "reload"); return;
+      p.reloading = true; p.rel = g.ammo ? 0 : g.part ?? 0; p.relT = t; p.relQuiet = false; p.relEmpty = g.ammo === 0; p.inspectEnd = 0; p.shots = 0; p.burst = 0; this.setZoom(p, 0); p.zoomNext = 0;
+      this.emit({ t: "reload", id: p.id, w: g.id }); return;
     }
     // knife
     if (d.kind === "knife") {
       if (t >= p.nextFire && (inp.fire || inp.alt)) { const heavy = inp.alt && !inp.fire; p.nextFire = t + (heavy ? 1.0 : 0.45); p.knifeSwing = t; p.inspectEnd = 0; this.emit({ t: "knife", id: p.id, hard: heavy ? 1 : 0 }); this.knife(p, heavy); }
       return;
     }
-    const edge = inp.fire && !p.prevInput.fire;
-    if (inp.fire && t >= p.nextFire && (d.auto || edge || (p.triggerHeld === false))) {
+    // telescope: off → near → far → off; after a shot with a bolt it comes back by itself
+    if (d.scope) { if (p.zoomNext && t >= p.nextFire - 0.15) { this.setZoom(p, p.zoomNext); p.zoomNext = 0; } else if (alt) { if (p.zoomNext) p.zoomNext = 0; else this.setZoom(p, ((p.zoom + 1) % 3) as 0 | 1 | 2); } }
+    else if (alt && d.fn && !p.burst) { p.inspectEnd = 0; if (d.fn === "burst") g.fn = g.fn ? 0 : 1; else { p.fnEnd = t + FN.silencer.time; } this.emit({ t: "fn", id: p.id, w: g.id, on: g.fn ? 1 : 0 }); if (p.fnEnd) return; }
+    const edge = inp.fire && !p.prevInput.fire, burst = d.fn === "burst" && !!g.fn;
+    if (p.burst > 0) { if (g.ammo <= 0) p.burst = 0; else if (t >= p.nextFire) { p.burst--; this.fire(p, g); p.nextFire = Math.max(p.nextFire, t - dt) + (p.burst ? FN.burst.gap : FN.burst.pause); } }
+    else if (inp.fire && t >= p.nextFire && (d.auto || edge || (p.triggerHeld === false))) {
       if (g.ammo <= 0) { if (edge) this.emit({ t: "empty", id: p.id, w: g.id }); return; }
       if (!d.auto) p.triggerHeld = true;
-      this.fire(p, g); p.nextFire = t + 60 / d.rpm; p.inspectEnd = 0;
+      this.fire(p, g); p.nextFire = Math.max(p.nextFire, t - dt) + 60 / d.rpm; p.inspectEnd = 0; // the rest of the tick counts: 600 a minute are 600, not 549
+      if (burst) { p.burst = FN.burst.shots - 1; p.nextFire = t + FN.burst.gap; }
+      if (d.scope && p.zoom) { p.zoomNext = p.zoom; this.setZoom(p, 0); }
     }
     if (!inp.fire) p.triggerHeld = false;
   }
   private fire(p: Player, g: Gun) {
-    const d = WEAPONS[g.id];
+    const d = WEAPONS[g.id], inp = p.input;
     if (!this.cfg.infiniteAmmo) g.ammo--; else if (g.ammo > 1) g.ammo--;
-    const spread = this.inaccuracy(p) * rad;
-    const pat = d.recoil[Math.min(Math.floor(p.shots), d.recoil.length - 1)];
-    const shotP = p.pitch + p.punchP * rad * 2, shotY = p.yaw - p.punchY * rad * 2;
+    const spread = this.inaccuracy(p) * rad, loud = d.fn === "silencer" && g.fn ? FN.silencer.kick : 1;
+    const pat = kickOf(d, Math.floor(p.shots));
+    // where the view was at the very moment of the click, not at the end of the tick
+    const lookY = inp.shotYaw ?? p.yaw, lookP = inp.shotPitch ?? p.pitch, shotP = lookP + p.punchP * rad * 2, shotY = lookY - p.punchY * rad * 2, back = inp.shotYaw === undefined ? 0 : clamp(inp.shotAt ?? 0, 0, 1) - 1;
+    const ox = p.x + (p.x - p.px) * back, oz = p.z + (p.z - p.pz) * back;
     for (let k = 0; k < d.pellets; k++) {
       const a = this.r() * Math.PI * 2, m = Math.sqrt(this.r()) * spread * (d.pellets > 1 ? 1 : 0.5 + this.r() * 0.5);
       const pp = shotP + Math.sin(a) * m, yy = shotY + Math.cos(a) * m;
       const cp = Math.cos(pp), dx = -Math.sin(yy) * cp, dy = Math.sin(pp), dz = -Math.cos(yy) * cp;
-      this.bullet(p, g.id, p.x, p.eye, p.z, dx, dy, dz, k === 0);
+      this.bullet(p, g.id, ox, p.eye, oz, dx, dy, dz, k === 0);
     }
-    p.punchP += pat[0] * d.kick * 0.5 + (this.r() - 0.5) * d.recoilRandom; p.punchY += pat[1] * 0.5 + (this.r() - 0.5) * d.recoilRandom;
+    p.punchP += pat[0] * d.kick * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom; p.punchY += pat[1] * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom;
     p.shots++; p.spreadFire += d.spread.fire; p.lastFire = this.time;
-    if (!d.silent) this.sound(p, p.x, p.z, 60, "shot"); else this.sound(p, p.x, p.z, 26, "shot");
+    this.sound(p, p.x, p.z, this.quietGun(g) ? 26 : 60, "shot");
   }
-  /** Hitscan with distance falloff, armour, wall penetration (wood/metal yes, concrete no) and hit zones. */
+  /** Way through the solid from an entry point: length and what is behind, or null when it is thicker than `max`. */
+  private through(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number): number | null {
+    const w = this.world, s = 0.02; for (let t = s; t <= max + s; t += s) { const ix = Math.floor(x + dx * t), iz = Math.floor(z + dz * t); if (ix < 0 || iz < 0 || ix >= w.w || iz >= w.d) return null; const c = w.m.cells[iz * w.w + ix]; if (c.mat === "rail" || y + dy * t >= c.top) return t; }
+    return null;
+  }
+  /** Hitscan with distance falloff, armour, walls by material and thickness, and hit zones. */
   bullet(p: Player, w: WeaponId, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, emitShot: boolean) {
-    const d = WEAPONS[w]; let pen = d.penetration, mult = 1, sx = ox, sy = oy, sz = oz, travelled = 0, wall = false;
+    const d = WEAPONS[w], gun = p.gun(), silent = gun?.id === w ? this.quietGun(gun) : !!d.silent; let force = d.penetration, mult = 1, sx = ox, sy = oy, sz = oz, travelled = 0, wall = false;
     const hitDone = new Set<number>();
-    for (let seg = 0; seg < 4; seg++) {
+    for (let seg = 0; seg < 6; seg++) {
       const hit = this.world.trace(sx, sy, sz, dx, dy, dz, 140 - travelled);
       // smoke holes along the ray
       if (seg === 0) this.tearSmoke(sx, sz, dx, dz, Math.min(hit.dist, 40));
@@ -601,23 +634,21 @@ export class Game {
       if (best) {
         const dist = travelled + best.t, fall = dist > d.range ? Math.max(0.25, 1 - ((dist - d.range) / 10) * d.falloff) : 1;
         const hx = sx + dx * best.t, hy = sy + dy * best.t, hz = sz + dz * best.t;
-        if (emitShot) this.emit({ t: "shot", id: p.id, w, x: ox, y: oy, z: oz, ex: hx, ey: hy, ez: hz, mat: "body", nx: -dx, ny: -dy, nz: -dz, silent: !!d.silent });
+        if (emitShot) this.emit({ t: "shot", id: p.id, w, x: ox, y: oy, z: oz, ex: hx, ey: hy, ez: hz, mat: "body", nx: -dx, ny: -dy, nz: -dz, silent });
         emitShot = false;
         if (this.enemies(p, best.p) || this.cfg.friendlyFire) this.damage(best.p, p, d.damage * fall * mult, best.zone, w, wall, hx, hy, hz);
-        hitDone.add(best.p.id); mult *= 0.6; // a body absorbs a bit, the bullet continues
-        if (seg === 3) return; continue;
+        hitDone.add(best.p.id); mult *= PIERCE.flesh; // a body absorbs a bit, the bullet continues
+        continue;
       }
-      const ex = sx + dx * hit.dist, ey = sy + dy * hit.dist, ez = sz + dz * hit.dist;
-      if (emitShot) { this.emit({ t: "shot", id: p.id, w, x: ox, y: oy, z: oz, ex, ey, ez, mat: hit.mat, nx: hit.normal[0], ny: hit.normal[1], nz: hit.normal[2], silent: !!d.silent }); emitShot = false; }
-      else if (hit.mat) this.emit({ t: "shot", id: -1, w, x: ex, y: ey, z: ez, ex, ey, ez, mat: hit.mat, nx: hit.normal[0], ny: hit.normal[1], nz: hit.normal[2], silent: true });
-      // penetrate thin wood/metal (one cell, max 1.2 m), never concrete
-      const thin = hit.mat === "wood" || hit.mat === "metal" || hit.mat === "grate";
-      if (!thin || pen <= 0 || hit.cell < 0) return;
-      pen--; wall = true; mult *= hit.mat === "wood" ? 0.7 : 0.5;
-      let t = hit.dist + 0.02, ok = false;
-      for (let k = 0; k < 60; k++) { t += 0.04; const qx = sx + dx * t, qy = sy + dy * t, qz = sz + dz * t; const c = Math.floor(qz) * this.world.w + Math.floor(qx); if (c !== hit.cell || qy > hit.top) { ok = (t - hit.dist) < 1.3; break; } }
-      if (!ok) return;
-      travelled += t; sx += dx * t; sy += dy * t; sz += dz * t;
+      const ex = sx + dx * hit.dist, ey = sy + dy * hit.dist, ez = sz + dz * hit.dist, n = hit.normal;
+      if (emitShot) { this.emit({ t: "shot", id: p.id, w, x: ox, y: oy, z: oz, ex, ey, ez, mat: hit.mat, nx: n[0], ny: n[1], nz: n[2], silent }); emitShot = false; }
+      else if (hit.mat) this.emit({ t: "shot", id: -1, w, x: ex, y: ey, z: ez, ex, ey, ez, mat: hit.mat, nx: n[0], ny: n[1], nz: n[2], silent: true });
+      if (!hit.mat || hit.cell < 0 || hit.mat === "smoke") return;
+      const depth = SOLID[hit.mat], th = this.through(ex, ey, ez, dx, dy, dz, depth * force); if (th === null) return;
+      const share = th / (depth * d.penetration); force -= d.penetration * Math.max(PIERCE.cost, share); mult *= 1 - PIERCE.entry - PIERCE.depth * Math.min(1, share); wall = true;
+      const t = hit.dist + th; travelled += t; sx += dx * t; sy += dy * t; sz += dz * t;
+      this.emit({ t: "shot", id: -1, w, x: sx, y: sy, z: sz, ex: sx, ey: sy, ez: sz, mat: hit.mat, nx: dx, ny: dy, nz: dz, silent: true }); // the hole on the far side
+      if (force <= 0.02) return;
     }
   }
   private tearSmoke(x: number, z: number, dx: number, dz: number, L: number) {
@@ -655,7 +686,7 @@ export class Game {
       if (zone === "head" && wd?.headOneShotHelmet) pen = 1;
       const toHp = dmg * pen; v.armor = Math.max(0, v.armor - (dmg - toHp) * 0.5); dmg = toHp; armorHit = true; if (v.armor <= 0) v.helmet = false;
     }
-    if (wd?.bodyLethal && (zone === "chest" || zone === "stomach" || zone === "head")) dmg = Math.max(dmg, 150);
+    if (wd?.bodyLethal && zone !== "arm" && zone !== "legs") dmg = Math.max(dmg, 150);
     dmg = Math.round(dmg);
     const real = Math.min(dmg, v.hp);
     v.hp -= dmg; const tag = wd ? TAG[wd.kind] * (armorHit ? 0.8 : 1) : MOVE.tagSlow; v.tagK = v.tagEnd > this.time ? Math.max(tag, v.tagK) : tag; v.tagEnd = this.time + MOVE.tagTime; v.vx *= 1 - tag * 0.7; v.vz *= 1 - tag * 0.7;
@@ -906,31 +937,6 @@ export class Game {
   }
 }
 const RING: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
-
-/** Ray vs. player body: head sphere + body cylinder with zones (legs, stomach, chest, arms). */
-export function hitBody(o: Pose, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): { t: number; zone: Zone } | null {
-  const h = o.height, headY = o.y + h - 0.14, hr = 0.15;
-  let best: { t: number; zone: Zone } | null = null;
-  // head sphere
-  { const lx = ox - o.x, ly = oy - headY, lz = oz - o.z, b = lx * dx + ly * dy + lz * dz, c = lx * lx + ly * ly + lz * lz - hr * hr, disc = b * b - c; if (disc >= 0) { const t = -b - Math.sqrt(disc); if (t > 0) best = { t, zone: "head" }; } }
-  // body cylinder
-  const R = 0.3, a = dx * dx + dz * dz;
-  if (a > 1e-6) {
-    const lx = ox - o.x, lz = oz - o.z, b = lx * dx + lz * dz, c = lx * lx + lz * lz - R * R, disc = b * b - a * c;
-    if (disc >= 0) {
-      const sq = Math.sqrt(disc);
-      for (const t of [(-b - sq) / a, (-b + sq) / a]) {
-        if (t <= 0) continue; const y = oy + dy * t, top = o.y + h - 0.28;
-        if (y < o.y || y > top) continue;
-        const f = (y - o.y) / h; let zone: Zone = f < 0.47 ? "legs" : f < 0.6 ? "stomach" : "chest";
-        if (zone === "chest") { const hx = ox + dx * t - o.x, hz = oz + dz * t - o.z, side = Math.abs(hx * Math.cos(o.yaw) - hz * Math.sin(o.yaw)); if (side > 0.2) zone = "arm"; }
-        if (!best || t < best.t) best = { t, zone };
-        break;
-      }
-    }
-  }
-  return best;
-}
 
 export const KIND_LABEL: Record<Kind, [string, string]> = { pistol: ["Pistole", "Pistol"], smg: ["Maschinenpistole", "SMG"], shotgun: ["Schrotflinte", "Shotgun"], rifle: ["Sturmgewehr", "Rifle"], sniper: ["Scharfschützengewehr", "Sniper rifle"], mg: ["Maschinengewehr", "Machine gun"], knife: ["Nahkampf", "Melee"] };
 export const levelSpec = (l: BotLevel) => BOT_LEVELS[l];

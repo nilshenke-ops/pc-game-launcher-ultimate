@@ -7,6 +7,7 @@
 import { TIMES, WEAPONS } from "./data";
 import type { GrenadeId, WeaponId } from "./data";
 import { Game, Player, emptyInput } from "./game";
+import { turn } from "./skeleton";
 import type { BuyItem, Cloud, Config, Drop, Ev, Gun, Input, Mode, Nade, Phase, Res, Seat, Stats } from "./game";
 import { BotDirector } from "./bots";
 import type { MapId } from "./map";
@@ -26,24 +27,24 @@ export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; i
 export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "ping"; x: number; y: number; z: number; foe: number };
 
 /** Seen and heard in the moment: may get lost. Everything else about an event must arrive. */
-const LOOSE = new Set<Ev["t"]>(["shot", "step", "jump", "land", "reload", "draw", "empty", "knife", "inspect", "pickup", "throw", "bounce", "beep", "decoy"]);
+const LOOSE = new Set<Ev["t"]>(["mag", "zoom", "fn", "shot", "step", "jump", "land", "reload", "draw", "empty", "knife", "inspect", "pickup", "throw", "bounce", "beep", "decoy"]);
 /** What a guest already showed by itself for its own player. */
 const OWN = new Set<Ev["t"]>(["shot", "step", "jump", "land", "reload", "draw", "empty", "knife", "inspect", "throw"]);
 const STAT: (keyof Stats)[] = ["kills", "deaths", "assists", "damage", "mvp", "hs", "plants", "defuses"];
 
 const BITS = ["jump", "crouch", "walk", "fire", "alt", "reload", "use", "drop", "inspect"] as const;
-export const packInput = (n: number, i: Input): InRow => [n, r2(i.fwd), r2(i.right), r4(i.yaw), r4(i.pitch), BITS.reduce((s, b, k) => s | (i[b] ? 1 << k : 0), 0), i.slot, i.nade ? NADES.indexOf(i.nade) + 1 : 0];
+export const packInput = (n: number, i: Input): InRow => [n, r2(i.fwd), r2(i.right), r4(i.yaw), r4(i.pitch), BITS.reduce((s, b, k) => s | (i[b] ? 1 << k : 0), 0), i.slot, i.nade ? NADES.indexOf(i.nade) + 1 : 0, ...(i.shotYaw === undefined ? [] : [r4(i.shotYaw), r4(i.shotPitch ?? i.pitch), r2(i.shotAt ?? 1)])];
 export function readInput(r: unknown): { n: number; i: Input } | null {
   if (!Array.isArray(r) || r.length < 8 || !r.every((v) => typeof v === "number" && Number.isFinite(v))) return null;
   const i = emptyInput(), b = r[5] | 0; i.fwd = num(r[1], -1, 1); i.right = num(r[2], -1, 1); i.yaw = num(r[3], -1e4, 1e4); i.pitch = num(r[4], -1.5, 1.5);
-  BITS.forEach((k, j) => { i[k] = !!(b & (1 << j)); }); i.slot = num(r[6], 0, 5) | 0; i.nade = NADES[(r[7] | 0) - 1] ?? null; return { n: r[0], i };
+  BITS.forEach((k, j) => { i[k] = !!(b & (1 << j)); }); i.slot = num(r[6], 0, 5) | 0; i.nade = NADES[(r[7] | 0) - 1] ?? null; if (r.length > 10) { i.shotYaw = num(r[8], -1e4, 1e4); i.shotPitch = num(r[9], -1.5, 1.5); i.shotAt = num(r[10], 0, 1); } return { n: r[0], i };
 }
-const F = { alive: 1, ground: 2, ladder: 4, reload: 8, helmet: 16, kit: 32, res: 64, fire: 128, alt: 256, plant: 512, defuse: 1024 };
+const F = { alive: 1, ground: 2, ladder: 4, reload: 8, helmet: 16, kit: 32, res: 64, fire: 128, alt: 256, plant: 512, defuse: 1024, fn: 2048, quiet: 4096, zoom: 8192 };
 const gunOf = (g: Gun | null): [WeaponId, number] | 0 => (g ? [g.id, g.skin] : 0);
 const cut = (e: Ev): Ev => { const o = { ...e } as Record<string, unknown>; for (const k in o) if (typeof o[k] === "number") o[k] = r2(o[k] as number); return o as unknown as Ev; };
 
 // ---------- host ----------
-interface Line { q: { n: number; i: Input }[]; ack: number; last: Input; quiet: number; v: number }
+interface Line { q: { n: number; i: Input; v: number }[]; ack: number; last: Input; quiet: number; v: number }
 export class NetHost {
   private lines = new Map<number, Line>(); private loose: Ev[] = []; private firm: Ev[] = []; private key = ""; private slowAt = 0; private force = true; private clouds = new Set<number>(); private left = new Map<number, number>();
   /** Ticks between two packets: 3 = 21 per second, 5 when everything runs through the room on the internet. */
@@ -74,8 +75,8 @@ export class NetHost {
   message(seat: number, m: GuestMsg) {
     const l = this.lines.get(seat), p = this.bySeat(seat); if (!l || !p) return;
     if (m.k === "i" && Array.isArray(m.i)) {
-      l.v = num(m.v, 0, 1e7);
-      for (const row of m.i.slice(-16)) { const x = readInput(row); if (x && x.n > l.ack && (!l.ack || x.n < l.ack + 2000) && !l.q.some((y) => y.n === x.n)) l.q.push(x); }
+      l.v = num(m.v, 0, 1e7); const newest = m.i.reduce((a, r) => Math.max(a, Array.isArray(r) && Number.isFinite(r[0]) ? r[0] : 0), 0);
+      for (const row of m.i.slice(-16)) { const x = readInput(row); if (x && x.n > l.ack && (!l.ack || x.n < l.ack + 2000) && !l.q.some((y) => y.n === x.n)) l.q.push({ ...x, v: l.v - (newest - x.n) * TIMES.tick }); }
       l.q.sort((a, b) => a.n - b.n);
       if (!l.ack && l.q.length > 2) l.q.splice(0, l.q.length - 2); // first packet: start with the newest, else the old ones stay as delay for the whole match
     } else if (m.k === "ping") this.g.ping(p, num(m.x, 0, 999), num(m.y, -9, 99), num(m.z, 0, 999), num(m.foe, -1, 1e6, -1));
@@ -93,7 +94,8 @@ export class NetHost {
       const x = l.q.shift();
       if (x) { l.ack = x.n; l.last = x.i; l.quiet = 0; p.input = { ...x.i }; }
       else { l.quiet++; p.input = l.quiet > 24 ? { ...emptyInput(), yaw: l.last.yaw, pitch: l.last.pitch } : { ...l.last, slot: 0 }; }
-      p.viewT = l.v > 0 ? Math.max(this.g.time - 0.45, Math.min(this.g.time, l.v)) : 0;
+      // the picture that was on the screen: one tick older than the input, and for a click the exact share of a tick
+      const shown = x ? x.v - TIMES.tick * (x.i.shotAt === undefined ? 1 : 2 - x.i.shotAt) : l.v; p.viewT = l.v > 0 ? Math.max(this.g.time - 0.45, Math.min(this.g.time, shown)) : 0;
     }
   }
   /** After each tick, before the events are used up. */
@@ -117,8 +119,8 @@ export class NetHost {
   private snap(): Snap {
     const g = this.g, a: Snap["a"] = {}; for (const [s, l] of this.lines) a[s] = l.ack;
     const p = g.players.map((q) => [q.id, r3(q.x), r3(q.y), r3(q.z), r3(q.vx), r3(q.vy), r3(q.vz), r3(q.yaw), r3(q.pitch), Math.round(q.crouch * 100),
-      (q.alive ? F.alive : 0) | (q.onGround ? F.ground : 0) | (q.ladder ? F.ladder : 0) | (q.reloading ? F.reload : 0) | (q.helmet ? F.helmet : 0) | (q.kit ? F.kit : 0) | (q.resonator ? F.res : 0) | (q.input.fire ? F.fire : 0) | (q.input.alt ? F.alt : 0) | (q.planting > 0 ? F.plant : 0) | (q.defusing > 0 ? F.defuse : 0),
-      q.slot, Math.round(q.hp), Math.round(q.armor), q.nade ? NADES.indexOf(q.nade) + 1 : 0]);
+      (q.alive ? F.alive : 0) | (q.onGround ? F.ground : 0) | (q.ladder ? F.ladder : 0) | (q.reloading ? F.reload : 0) | (q.helmet ? F.helmet : 0) | (q.kit ? F.kit : 0) | (q.resonator ? F.res : 0) | (q.input.fire ? F.fire : 0) | (q.input.alt ? F.alt : 0) | (q.planting > 0 ? F.plant : 0) | (q.defusing > 0 ? F.defuse : 0) | (q.gun()?.fn ? F.fn : 0) | (q.relQuiet ? F.quiet : 0) | (q.zoom ? F.zoom : 0),
+      q.slot, Math.round(q.hp), Math.round(q.armor), q.nade ? NADES.indexOf(q.nade) + 1 : 0, r2(q.gait), r2(q.rel)]);
     const o = g.players.filter((q) => q.seat >= 0 && q.seat !== this.mine).map((q) => [q.id, q.primary?.ammo ?? 0, q.primary?.reserve ?? 0, q.secondary?.ammo ?? 0, q.secondary?.reserve ?? 0, r3(q.planting), r3(q.defusing), r3(q.flashStart), r3(q.flashEnd), r2(q.flashPower), r3(q.tagEnd), r3(q.airTop), r2(q.stamina), r3(q.duckTired), r3(q.landT), r2(q.tagK), r3(q.ladT), ...q.nades.map((n) => NADES.indexOf(n) + 1)]);
     const e = this.loose.slice(-24); this.loose = [];
     return { k: "s", t: r3(g.time), a, p, o, n: g.nades.map((n) => [n.id, NADES.indexOf(n.kind), r2(n.x), r2(n.y), r2(n.z), n.rest ? 1 : 0, n.owner]), e };
@@ -154,7 +156,7 @@ export class NetGuest {
   /** The host is gone and this device goes on: the copy becomes the real match, from the last picture that arrived. */
   promote(): Game {
     const g = this.g, last = this.snaps[this.snaps.length - 1]; delete (g as Partial<Game>).buy; delete (g as Partial<Game>).sell; delete (g as Partial<Game>).ping; g.puppet = false; g.events.length = 0; this.evs = [];
-    for (const r of last?.p ?? []) { const p = g.byId(r[0]); if (!p) continue; if (p !== this.me) { p.x = r[1]; p.y = r[2]; p.z = r[3]; p.nades = []; } p.planting = 0; p.defusing = 0; p.reloading = false; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; p.prevInput = { ...p.input }; p.px = p.x; p.py = p.y; p.pz = p.z; }
+    for (const r of last?.p ?? []) { const p = g.byId(r[0]); if (!p) continue; if (p !== this.me) { p.x = r[1]; p.y = r[2]; p.z = r[3]; p.nades = []; } p.planting = 0; p.defusing = 0; p.reloading = false; p.rel = 0; p.burst = 0; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; p.prevInput = { ...p.input }; p.px = p.x; p.py = p.y; p.pz = p.z; }
     for (const n of g.nades) n.t0 = g.time - 0.5; g.res.beep = g.time; if (g.res.state === "carried" && !g.byId(g.res.carrier)?.alive) g.res.state = "dropped";
     g.nextId = 1 + Math.max(0, ...[...g.players, ...g.drops, ...g.nades, ...g.clouds].map((x) => x.id)); return g;
   }
@@ -195,7 +197,7 @@ export class NetGuest {
     const o = m.o.find((x) => x[0] === me.id), quiet = g.time - this.ownT > this.log.length * TIMES.tick + 0.25;
     if (o) {
       me.planting = o[5]; me.defusing = o[6]; me.flashStart = o[7]; me.flashEnd = o[8]; me.flashPower = o[9]; me.tagEnd = o[10];
-      if (quiet || born) { if (me.primary) { me.primary.ammo = o[1]; me.primary.reserve = o[2]; } if (me.secondary) { me.secondary.ammo = o[3]; me.secondary.reserve = o[4]; } me.nades = o.slice(17).map((i) => NADES[i - 1]).filter(Boolean); if (me.slot !== r[11]) { me.slot = r[11]; me.reloading = false; me.shots = 0; } me.nade = NADES[r[14] - 1] ?? null; if (me.reloading && !(f & F.reload)) me.reloading = false; }
+      if (quiet || born) { if (me.primary) { me.primary.ammo = o[1]; me.primary.reserve = o[2]; } if (me.secondary) { me.secondary.ammo = o[3]; me.secondary.reserve = o[4]; } me.nades = o.slice(17).map((i) => NADES[i - 1]).filter(Boolean); if (me.slot !== r[11]) { me.slot = r[11]; me.reloading = false; me.shots = 0; } me.nade = NADES[r[14] - 1] ?? null; if (me.reloading && !(f & F.reload)) { me.reloading = false; me.rel = 0; } const gun = me.gun(); if (gun && gun.id !== "messer") gun.fn = f & F.fn ? 1 : 0; if (!me.zoomNext && !!me.zoom !== !!(f & F.zoom)) me.zoom = f & F.zoom ? 1 : 0; }
     }
     const bx = me.x, by = me.y, bz = me.z, pp = [me.px, me.py, me.pz], pitch = me.pitch, yaw = me.yaw;
     me.x = r[1]; me.y = r[2]; me.z = r[3]; me.vx = r[4]; me.vy = r[5]; me.vz = r[6]; me.crouch = r[9] / 100; me.onGround = !!(f & F.ground); me.ladder = !!(f & F.ladder); me.airTop = o?.[11] ?? me.y; if (o) { me.stamina = o[12]; me.duckTired = o[13]; me.landT = o[14]; me.tagK = o[15]; me.ladT = o[16]; }
@@ -213,7 +215,7 @@ export class NetGuest {
     const me = this.me;
     if (me) {
       const prev = me.input; me.input = inp; me.prevInput = prev; this.n++;
-      if (me.alive) { const gun = me.gun(), a0 = gun?.ammo, s0 = me.slot, r0 = me.reloading, n0 = me.nades.length; this.log.push({ n: this.n, i: { ...inp } }); if (this.log.length > 90) this.log.shift(); g.predict(me); me.input = inp; if (me.gun()?.ammo !== a0 || me.slot !== s0 || me.reloading !== r0 || me.nades.length !== n0) this.ownT = g.time; }
+      if (me.alive) { const gun = me.gun(), a0 = gun?.ammo, s0 = me.slot, r0 = me.reloading, n0 = me.nades.length, z0 = me.zoom, f0 = gun?.fn; this.log.push({ n: this.n, i: { ...inp } }); if (this.log.length > 90) this.log.shift(); g.predict(me); me.input = inp; if (me.gun()?.ammo !== a0 || me.slot !== s0 || me.reloading !== r0 || me.nades.length !== n0 || me.zoom !== z0 || me.gun()?.fn !== f0 || me.fnEnd) this.ownT = g.time; }
       else { g.predict(me); this.log = [{ n: this.n, i: { ...inp } }]; }
       this.sent.push(packInput(this.n, inp)); if (this.sent.length > 8) this.sent.shift(); if (this.n % 2 === 0) this.fast({ k: "i", v: r3(g.time - this.delay), i: this.sent });
     }
@@ -229,7 +231,7 @@ export class NetGuest {
       const alive = !!(f & F.alive) && !(a.t <= (this.deadT.get(p.id) ?? -1)), born = alive && !p.alive; if (!alive && p.alive) p.deadAt = g.time; p.alive = alive; if (!alive && r[1] !== undefined && p.x > -40) { p.px = p.x; p.py = p.y; p.pz = p.z; p.hp = 0; continue; }
       p.x = l(1) + r[4] * late; p.y = l(2); p.z = l(3) + r[6] * late; if (born || jump || Math.hypot(p.x - p.px, p.z - p.pz) > 2) { p.px = p.x; p.py = p.y; p.pz = p.z; }
       p.vx = r[4]; p.vy = r[5]; p.vz = r[6]; let dy = (q[7] - r[7]) % (Math.PI * 2); if (dy > Math.PI) dy -= Math.PI * 2; else if (dy < -Math.PI) dy += Math.PI * 2; p.yaw = r[7] + dy * k; p.pitch = l(8); p.crouch = l(9) / 100;
-      p.onGround = !!(f & F.ground); p.ladder = !!(f & F.ladder); p.reloading = !!(f & F.reload); p.helmet = !!(f & F.helmet); p.kit = !!(f & F.kit); p.resonator = !!(f & F.res); p.input.fire = !!(f & F.fire); p.input.alt = !!(f & F.alt); p.planting = f & F.plant ? g.time : 0; p.defusing = f & F.defuse ? g.time : 0; p.slot = r[11]; p.hp = r[12]; p.armor = r[13]; p.nade = NADES[r[14] - 1] ?? null;
+      p.onGround = !!(f & F.ground); p.ladder = !!(f & F.ladder); p.reloading = !!(f & F.reload); p.helmet = !!(f & F.helmet); p.kit = !!(f & F.kit); p.resonator = !!(f & F.res); p.input.fire = !!(f & F.fire); p.input.alt = !!(f & F.alt); p.planting = f & F.plant ? g.time : 0; p.defusing = f & F.defuse ? g.time : 0; p.slot = r[11]; p.hp = r[12]; p.armor = r[13]; p.nade = NADES[r[14] - 1] ?? null; p.gait = turn(r[15] ?? 0, q[15] ?? r[15] ?? 0, k); p.rel = r[16] ?? 0; const gun = p.gun(); if (gun && gun.id !== "messer") gun.fn = f & F.fn ? 1 : 0; p.zoom = f & F.zoom ? 1 : 0; p.relQuiet = !!(f & F.quiet);
     }
     const near = b ?? a; g.nades = near.n.map((r): Nade => { const o = g.nades.find((x) => x.id === r[0]), e = 0.3; return { id: r[0], kind: NADES[r[1]] ?? "nebel", owner: r[6], x: o ? o.x + (r[2] - o.x) * e : r[2], y: o ? o.y + (r[3] - o.y) * e : r[3], z: o ? o.z + (r[4] - o.z) * e : r[4], vx: 0, vy: 0, vz: 0, t0: 0, rest: !!r[5], restT: 0, done: false }; });
     if (g.res.state === "carried") { const c = g.byId(g.res.carrier); if (c) { g.res.x = c.x; g.res.y = c.y; g.res.z = c.z; } }

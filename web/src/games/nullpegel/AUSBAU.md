@@ -10,7 +10,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] **F4** **Kaufmenü abgeschnitten.** Bei 1280×720 fehlen die untersten Granaten. → *Soll:* Alles passt ohne Scrollen ab 1280×720.
 - [x] **F5** **Gegensteuern bringt nichts.** `physics()` bremst immer mit 52 m/s², ob man loslässt oder gegenlenkt. Damit fehlt das wichtigste Können aus CS2. → *Soll:* Siehe Abschnitt 7.
 - [x] **F6** **Der Resonator verrät sich.** Nach dem Anbringen sehen alle seinen Kreis durch Wände, und das Radar zeigt ihn der Verteidigung sofort. → *Soll:* Die Verteidigung sieht ihn erst, wenn jemand aus dem Team ihn gesehen hat. Bis dahin hilft nur das Piepen.
-- [ ] **F7** **Trefferzonen passen nicht zur Figur.** Es zählen eine Kugel und ein Zylinder, egal wie die Figur steht. → *Soll:* Trefferzonen am Skelett, siehe Abschnitt 8.
+- [x] **F7** **Trefferzonen passen nicht zur Figur.** Es zählen eine Kugel und ein Zylinder, egal wie die Figur steht. → *Soll:* Trefferzonen am Skelett, siehe Abschnitt 8.
 - [ ] **F8** **Es gibt keine zweite Ebene.** Jede Stelle der Karte hat nur eine Höhe. Räume mit Dach, Brücken und Tunnel sind unmöglich. „Pumpenhalle“ und „Schiffbauhalle“ sind offene Plätze. → *Soll:* Echte 3D-Geometrie, siehe Abschnitt 12.
 - [x] **F9** **Unlesbare Anzeige.** Waffenname überlappt die Waffenliste, „Leben“ und „Weste“ ragen aus den Kreisen, die Ortsangabe ist gelb auf hellem Putz, Namen von Mitspielern liegen übereinander. → *Soll:* Siehe Abschnitt 14.
 - [x] **F10** **Waffe und Mündungsfeuer verdecken das Ziel.** Langwaffen füllen gut ein Drittel des Bildes, der Blitz überstrahlt die Bildmitte. → *Soll:* Kleinere, einstellbare Waffenansicht. Mündungsfeuer lässt das Fadenkreuz frei.
@@ -23,34 +23,34 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] **Genauigkeit** hängt am tatsächlichen Tempo. Unter rund einem Drittel des Höchsttempos der Waffe ist man voll genau.
 - [x] **Luft:** Luftsteuerung über Maus und Seitwärtstaste. Aneinandergereihte Sprünge sind möglich, bringen aber durch Tempogrenze und Landestrafe keinen Dauervorteil.
 - [x] **Springen:** kurze Ermüdung nach Sprüngen, Springen mit Ducken erreicht höhere Kisten, Landung bremst.
-- [ ] **Ducken:** schnell, aber bei Dauerklopfen langsamer. Kopf und Trefferzonen bewegen sich genau mit. → *Stand:* Bremse bei Dauerklopfen gebaut und getestet; Trefferzonen am Skelett fehlen noch.
+- [x] **Ducken:** schnell, aber bei Dauerklopfen langsamer. Kopf und Trefferzonen bewegen sich genau mit.
 - [x] **Leitern:** hoch, runter, seitlich, abspringen, leise bewegen, eingeschränkt schießen.
 - [x] **Huckepack:** Mitspieler können aufeinander stehen und sich über Kanten helfen.
 - [x] **Treffer bremsen** je nach Waffe unterschiedlich stark.
 - [ ] **Kanten, Fensterbänke und schmale Simse** sind genau begehbar. Man bleibt nirgends hängen.
 - [x] **Waffengewicht** bestimmt das Tempo, das Messer ist am schnellsten.
-- [ ] **Eingaben zwischen zwei Rechenschritten:** Speichere den genauen Zeitpunkt von Schuss, Sprung und Richtungswechsel und werte ihn dort aus. Das Ergebnis darf nicht von der Bildrate abhängen.
+- [ ] **Eingaben zwischen zwei Rechenschritten:** Speichere den genauen Zeitpunkt von Schuss, Sprung und Richtungswechsel und werte ihn dort aus. Das Ergebnis darf nicht von der Bildrate abhängen. → *Stand:* Schuss, Zielen und Laufanteil je Rechenschritt genau; Sprung zählt ab dem nächsten Rechenschritt.
 - [x] **Test:** Miss Anlaufen, Loslassen, Gegensteuern, Sprunghöhe und Sprungweite bei 30, 60, 144 und 240 Bildern pro Sekunde. Die Werte sind gleich.
 
 ## 8. Schießen und Treffer
 
-- [ ] **Trefferzonen am Skelett:** Kopf, Hals, Brust, Bauch, Becken, Arme und Beine als Kapseln, die jeder Haltung folgen. Sichtbare Figur und Trefferzonen stimmen überein, auch online.
-- [ ] **Schaden:** Kopf ×4, Bauch ×1,25, Beine ×0,75 ohne Westenschutz, dazu Panzerung, Durchschlag und Entfernung.
-- [ ] **Rückstoß:** festes, lernbares Muster pro Automatikwaffe über das ganze Magazin. Der Blick wandert mit. Erholung nach kurzer Pause.
-- [ ] **Streuung:** eigene Werte für Stehen, Gehen, Laufen, Springen, Landen, Ducken, Leiter und Dauerfeuer.
-- [ ] **Durchschüsse:** jedes Material hat eigene Werte, auch Putz, Ziegel, dünner Beton, Glas und Fleisch. Dicke zählt. Kein grundsätzliches Verbot mehr für Mauern.
-- [ ] **Zielfernrohr:** zwei Stufen, Unschärfe bei Bewegung, kurze Verzögerung bis zur vollen Genauigkeit, schnelles Zielen möglich. Eigene Empfindlichkeit einstellbar.
-- [ ] **Zweitfunktion:** Schalldämpfer abnehmen, Feuerstoß umschalten, Revolver spannen, je nach Waffe.
-- [ ] **Leuchtspuren** starten an der sichtbaren Mündung und zeigen echte Flugbahnen.
-- [ ] **Trefferkreuz** nur im Training an, sonst einstellbar und anfangs aus. Rückmeldung kommt durch Klang, Funken, Zucken und Figur.
+- [x] **Trefferzonen am Skelett:** Kopf, Hals, Brust, Bauch, Becken, Arme und Beine als Kapseln, die jeder Haltung folgen. Sichtbare Figur und Trefferzonen stimmen überein, auch online.
+- [x] **Schaden:** Kopf ×4, Bauch ×1,25, Beine ×0,75 ohne Westenschutz, dazu Panzerung, Durchschlag und Entfernung.
+- [x] **Rückstoß:** festes, lernbares Muster pro Automatikwaffe über das ganze Magazin. Der Blick wandert mit. Erholung nach kurzer Pause.
+- [x] **Streuung:** eigene Werte für Stehen, Gehen, Laufen, Springen, Landen, Ducken, Leiter und Dauerfeuer.
+- [x] **Durchschüsse:** jedes Material hat eigene Werte, auch Putz, Ziegel, dünner Beton, Glas und Fleisch. Dicke zählt. Kein grundsätzliches Verbot mehr für Mauern.
+- [x] **Zielfernrohr:** zwei Stufen, Unschärfe bei Bewegung, kurze Verzögerung bis zur vollen Genauigkeit, schnelles Zielen möglich. Eigene Empfindlichkeit einstellbar.
+- [ ] **Zweitfunktion:** Schalldämpfer abnehmen, Feuerstoß umschalten, Revolver spannen, je nach Waffe. → *Stand:* Dämpfer (Möwe) und Feuerstoß (Krabbe) fertig, Spannen kommt mit dem Revolver.
+- [ ] **Leuchtspuren** starten an der sichtbaren Mündung und zeigen echte Flugbahnen. → *Stand:* gebaut (Start an der Mündung, laufender Strich), im Bild noch nicht nachgemessen.
+- [x] **Trefferkreuz** nur im Training an, sonst einstellbar und anfangs aus. Rückmeldung kommt durch Klang, Funken, Zucken und Figur.
 
 ### Nachladen nach den Regeln von 2026
 
-- [ ] Bei Waffen mit Magazin geht beim Nachladen der Rest des Magazins verloren.
-- [ ] Reserve wird als Magazine, Schrotpatronen oder Einzelschüsse angezeigt, dazu ein kleiner Füllstand unter der Munitionszahl.
-- [ ] **R antippen:** normales, hörbares Nachladen. **R halten:** leises, langsameres Nachladen. Umschalten statt Halten ist einstellbar. Antippen bricht ab und lädt schnell weiter.
-- [ ] Abzielen mit dem Scharfschützengewehr macht kein Geräusch.
-- [ ] Passe die Reserve jeder Waffe an diese Regel an.
+- [x] Bei Waffen mit Magazin geht beim Nachladen der Rest des Magazins verloren.
+- [x] Reserve wird als Magazine, Schrotpatronen oder Einzelschüsse angezeigt, dazu ein kleiner Füllstand unter der Munitionszahl.
+- [x] **R antippen:** normales, hörbares Nachladen. **R halten:** leises, langsameres Nachladen. Umschalten statt Halten ist einstellbar. Antippen bricht ab und lädt schnell weiter.
+- [x] Abzielen mit dem Scharfschützengewehr macht kein Geräusch.
+- [x] Passe die Reserve jeder Waffe an diese Regel an.
 
 ## 9. Waffen: von 10 auf 34, dazu ein Elektroschocker
 

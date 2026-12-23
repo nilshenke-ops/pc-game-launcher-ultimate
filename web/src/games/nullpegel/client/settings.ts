@@ -7,7 +7,7 @@ export const ACTION_LABEL: Record<Action, [string, string]> = {
 };
 export interface Crosshair { size: number; thick: number; gap: number; dot: boolean; color: string; outline: boolean; dynamic: boolean; alpha: number }
 export interface Settings {
-  sens: number; fov: number; invertY: boolean; keys: Record<Action, string>;
+  sens: number; /** turning speed through the telescope */ scopeSens: number; /** cross at the crosshair when hitting (always in training) */ hitMarker: boolean; /** quiet reload: tap again instead of holding the key */ quietToggle: boolean; fov: number; invertY: boolean; keys: Record<Action, string>;
   quality: 0 | 1 | 2 | 3; scale: number; autoRes: boolean; fpsCap: number; vsync: boolean; shadows: boolean;
   vol: { master: number; sfx: number; music: number; amb: number; voice: number };
   colorblind: boolean; lang: "de" | "en"; crosshair: Crosshair; showSpread: boolean; bob: number; showFps: boolean; /** controller speed, aim help for thumbs, buzzing */ padSens: number; aimHelp: boolean; rumble: boolean;
@@ -15,7 +15,7 @@ export interface Settings {
 }
 export const DEFAULT_KEYS: Record<Action, string> = { fwd: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", crouch: "KeyC", walk: "ShiftLeft", reload: "KeyR", use: "KeyE", drop: "KeyG", inspect: "KeyF", buy: "KeyB", score: "Tab", s1: "Digit1", s2: "Digit2", s3: "Digit3", s4: "Digit4", s5: "Digit5", last: "KeyQ", ping: "KeyT" };
 export const DEFAULTS: Settings = {
-  sens: 1.0, fov: 90, invertY: false, keys: DEFAULT_KEYS, quality: 3, scale: 1, autoRes: true, fpsCap: 0, vsync: true, shadows: true,
+  sens: 1.0, scopeSens: 1, hitMarker: false, quietToggle: false, fov: 90, invertY: false, keys: DEFAULT_KEYS, quality: 3, scale: 1, autoRes: true, fpsCap: 0, vsync: true, shadows: true,
   vol: { master: 0.8, sfx: 0.9, music: 0.5, amb: 0.6, voice: 0.7 }, colorblind: false, lang: "de",
   crosshair: { size: 7, thick: 2, gap: 4, dot: false, color: "#5cf2a8", outline: true, dynamic: true, alpha: 1 }, showSpread: false, bob: 1, showFps: false, padSens: 1, aimHelp: true, rumble: true, view: { fov: 54, dist: 0, height: 0, side: 0, left: false },
 };

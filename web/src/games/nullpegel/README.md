@@ -13,13 +13,15 @@ In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 | Laufen / Umsehen | WASD / Maus | linke / rechte Bildschirmhälfte |
 | Schießen / Zielen | linke / rechte Maustaste | roter Knopf / ◎ |
 | Springen, Ducken, leise gehen | Leertaste, C, Umschalt | ⤒, ⤓, – |
-| Nachladen, Benutzen/Anbringen | R, E | R, E |
+| Nachladen (halten = leise, aber langsamer), Benutzen/Anbringen | R, E | R, E |
 | Kaufmenü, Punktetabelle, Pause | B, Tab, Esc | Kauf, Tab, ❚❚ |
 | Waffen | 1–5, Q | ⇄ |
 | Stelle oder Gegner zeigen | T, Mausrad-Klick | gelbe Raute |
 
 Controller: Zuordnung unter Einstellungen → Steuerung.
 Loslassen bremst weich, Gegensteuern stoppt sofort. Unter einem Drittel des Höchsttempos ist der erste Schuss genau.
+
+Beim Nachladen geht der Rest des Magazins verloren; die kleine Zahl zeigt volle Magazine. Zielen schaltet das Fernrohr in zwei Stufen, bei der Krabbe den Feuerstoß, bei der Möwe den Dämpfer.
 
 Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Teamkampf, Waffenleiter, Training. Vier Bot-Stufen.
 

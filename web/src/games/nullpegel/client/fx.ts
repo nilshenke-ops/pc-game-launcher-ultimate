@@ -13,7 +13,7 @@ export class Fx {
   private N = 1400; private pPos: Float32Array; private pVel: Float32Array; private pCol: Float32Array; private pLife: Float32Array; private pMax: Float32Array; private pSize: Float32Array; private pi = 0; private points: THREE.Points;
   private sparks: THREE.Points; private sPos: Float32Array; private sVel: Float32Array; private sLife: Float32Array; private si = 0; private SN = 400;
   // tracers
-  private tracers: { m: THREE.Mesh; life: number }[] = []; private ti = 0;
+  private tracers: { m: THREE.Mesh; life: number; o: THREE.Vector3; d: THREE.Vector3; at: number; L: number }[] = []; private ti = 0;
   // decals
   private decals: THREE.Mesh[] = []; private di = 0;
   // shells
@@ -34,7 +34,7 @@ export class Fx {
     this.sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffc070, size: 0.045, map: softSprite(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); this.sparks.frustumCulled = false; scene.add(this.sparks);
     const tg = new THREE.CylinderGeometry(0.008, 0.008, 1, 5, 1, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -0.5);
     const tm = new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-    for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tg, tm.clone()); m.visible = false; scene.add(m); this.tracers.push({ m, life: 0 }); }
+    for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tg, tm.clone()); m.visible = false; scene.add(m); this.tracers.push({ m, life: 0, o: new THREE.Vector3(), d: new THREE.Vector3(), at: 0, L: 0 }); }
     const dg = new THREE.PlaneGeometry(0.11, 0.11), dm = new THREE.MeshBasicMaterial({ map: holeTex(false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), dmm = new THREE.MeshBasicMaterial({ map: holeTex(true), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
     for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(dg, i % 2 ? dm : dmm); m.visible = false; m.userData.mats = [dm, dmm]; scene.add(m); this.decals.push(m); }
     const shg = new THREE.CylinderGeometry(0.006, 0.006, 0.03, 6), shm = new THREE.MeshStandardMaterial({ color: 0xc99a3a, metalness: 1, roughness: 0.3 });
@@ -59,7 +59,12 @@ export class Fx {
   tracer(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
     const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0); if (L < 1.5) return;
     const t = this.tracers[this.ti = (this.ti + 1) % this.tracers.length];
-    t.m.position.set(x0, y0, z0); t.m.lookAt(x1, y1, z1); t.m.rotateY(Math.PI); t.m.scale.set(1, 1, L); t.m.visible = true; t.life = 0.07; (t.m.material as THREE.MeshBasicMaterial).opacity = 0.85;
+t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L = L; t.at = 0; t.life = 1; t.m.position.copy(t.o); t.m.lookAt(x1, y1, z1); t.m.rotateY(Math.PI); t.m.visible = true; this.fly(t, 0.012);
+  }
+  /** A short streak races along the real path from the barrel to the hit. */
+  private fly(t: (typeof this.tracers)[number], dt: number) {
+    t.at += dt * 260; const tail = Math.max(0, t.at - 7), head = Math.min(t.L, t.at); if (tail >= t.L) { t.life = 0; t.m.visible = false; return; }
+    t.m.position.copy(t.o).addScaledVector(t.d, tail); t.m.scale.set(1, 1, Math.max(0.05, head - tail)); (t.m.material as THREE.MeshBasicMaterial).opacity = 0.8;
   }
   decal(x: number, y: number, z: number, nx: number, ny: number, nz: number, metal: boolean) {
     const m = this.decals[this.di = (this.di + 1) % this.decals.length]; m.material = m.userData.mats[metal ? 1 : 0];
@@ -95,7 +100,7 @@ export class Fx {
     const g = this.points.geometry; g.attributes.position.needsUpdate = true; g.attributes.size.needsUpdate = true; g.attributes.color.needsUpdate = true;
     for (let i = 0; i < this.SN; i++) { if (this.sLife[i] <= 0) { this.sPos[i * 3 + 1] = -99; continue; } this.sLife[i] -= dt; const k = i * 3; this.sVel[k + 1] -= 9.8 * dt; this.sPos[k] += this.sVel[k] * dt; this.sPos[k + 1] += this.sVel[k + 1] * dt; this.sPos[k + 2] += this.sVel[k + 2] * dt; }
     this.sparks.geometry.attributes.position.needsUpdate = true;
-    for (const tr of this.tracers) if (tr.life > 0) { tr.life -= dt; (tr.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, tr.life / 0.07) * 0.85; if (tr.life <= 0) tr.m.visible = false; }
+    for (const tr of this.tracers) if (tr.life > 0) this.fly(tr, dt);
     for (const m of this.muzzleSprites) if (m.life > 0) { m.life -= dt; if (m.life <= 0) m.s.visible = false; }
     if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) this.flashLight.intensity = 0; }
     if (this.boomT > 0) { this.boomT -= dt; this.boomLight.intensity *= 0.9; if (this.boomT <= 0) this.boomLight.intensity = 0; }
