@@ -6,6 +6,7 @@ import {
 import { questById, type FeatId, type OtherFeat } from "../../shared/quests";
 import type { TaskState } from "../../shared/protocol";
 import { de, type Texts } from "./de";
+import { loadFonts } from "./fonts";
 
 export type { Texts };
 /** Every language with its own name and the tag for numbers and dates. */
@@ -15,6 +16,8 @@ export const isLanguage = (l: unknown): l is Language => LANGUAGES.some(([id]) =
 /** Live binding: always the chosen language. */
 export let T: Texts = de;
 export let language: Language = "de";
+/** What stands between a number and the percent sign: an unbreakable gap (50 %) or nothing (50%) */
+let gap = "\u00a0";
 let nf = new Intl.NumberFormat("de-DE");
 const tag = () => LANGUAGES.find(([id]) => id === language)![2];
 export const locale = tag;
@@ -42,13 +45,14 @@ const LOAD: Record<Language, () => Promise<Texts>> = {
 };
 export const loadTexts = (l: Language): Promise<Texts> => LOAD[l]();
 export async function useTexts(l: Language): Promise<void> {
-  const next = await loadTexts(l);
+  const [next] = await Promise.all([loadTexts(l), loadFonts(l)]);
   T = next; language = l; nf = new Intl.NumberFormat(tag());
+  gap = /\s%/.test((0.5).toLocaleString(tag(), { style: "percent" })) ? "\u00a0" : "";
 }
 
 /** Fills {placeholders}. Values are plain text and rendered by React, so nothing can inject markup. */
 export function fmt(text: string, p: Record<string, string | number> = {}): string {
-  return text.replace(/ %/g, "\u00a0%").replace(/\{(\w+)\}/g, (_, k: string) => (p[k] === undefined ? "" : typeof p[k] === "number" ? money(p[k] as number) : String(p[k])));
+  return text.replace(/ %/g, `${gap}%`).replace(/\{(\w+)\}/g, (_, k: string) => (p[k] === undefined ? "" : typeof p[k] === "number" ? money(p[k] as number) : String(p[k])));
 }
 const num = (n: number, max: number, min = 0) => n.toLocaleString(tag(), { maximumFractionDigits: max, minimumFractionDigits: min });
 /** Big amounts are cut (never rounded up), so "enough" on the screen is always enough. */
@@ -62,7 +66,8 @@ export function money(n: number): string {
 export const factor = (n: number) => num(n, 2, Number.isInteger(n) && n >= 10 ? 0 : 2);
 /** ×2,1 instead of ×2,10 for the fixed payouts. */
 export const short = (n: number) => num(n, 2);
-export const percent = (n: number) => `${num(n * 100, n < 0.01 ? 2 : 1)} %`;
+/** The sign stands where the language wants it: 50 %, 50%, %50. */
+export const percent = (n: number) => n.toLocaleString(tag(), { style: "percent", maximumFractionDigits: n < 0.01 ? 2 : 1 });
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export const gameName = (g?: string) => (g ? T.games[g as GameId]?.[0] ?? "" : "");
@@ -85,7 +90,7 @@ export function taskText(t: Pick<TaskState, "id"> & Partial<TaskState>): string 
   return fmt(T.tasks[t.id as TaskId] ?? "", { goal: `${t.goal ?? 2}`, room: T.rooms[room] ?? "…", deck: T.decks[Number(deck)] ?? "" });
 }
 export const pickName = (g: GameId, pick: number): string =>
-  g === "roulette" ? (pick <= 36 ? `${pick}` : T.outside[ROULETTE_OUTSIDE[pick - 37]] ?? "") : g === "depth" ? `${pick} %` : g === "mines" ? fmt(T.table.mines, { n: pick }) : g === "plinko" ? fmt(T.table.balls, { n: pick }) : T.picks[g]?.[pick] ?? "";
+  g === "roulette" ? (pick <= 36 ? `${pick}` : T.outside[ROULETTE_OUTSIDE[pick - 37]] ?? "") : g === "depth" ? percent(pick / 100) : g === "mines" ? fmt(T.table.mines, { n: pick }) : g === "plinko" ? fmt(T.table.balls, { n: pick }) : T.picks[g]?.[pick] ?? "";
 export const taskReward = () => fmt(T.phases.taskReward, { n: MARKS.task });
 export const happyBonus = () => percent(EVENTS.happyBonus);
 

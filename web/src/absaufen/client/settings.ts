@@ -22,7 +22,7 @@ export interface Settings {
   /** the practice trip was done or skipped */ tourDone: boolean;
   /** One press starts, another one ends: running, ducking, holding a job */ toggles: boolean;
   /** Only what differs from the usual keys and buttons */ keys: Partial<Record<Act, string>>; pads: Partial<Record<Act, number>>;
-  /** "" = the language of the website */
+  /** "" = the language of the browser if only the game has it, or else the language of the website */
   lang: "" | Language;
   /** Bought clothes stay on this device, e.g. "top:5" */
   clothes: string[]; /** feat → when it was earned */ feats: Record<FeatId, number>;
@@ -30,7 +30,15 @@ export interface Settings {
   life: number; lifeTrip: { token: string; won: number };
   endless: { round: number; money: number; at: number }[]; bestHoops: number;
 }
-export const language = (s: Pick<Settings, "lang"> = settings()): Language => s.lang || getLanguage();
+/** The browser asks for a language the website does not have, but the game does. */
+export function browserLanguage(tag = typeof navigator === "undefined" ? "" : navigator.language ?? ""): Language | "" {
+  const [first, ...rest] = tag.toLowerCase().split("-"), where = rest.at(-1);
+  if (first === "es") return !where || where === "es" ? "es" : "es-419";
+  if (first === "pt") return "pt-BR";
+  if (first === "zh") return rest.some((r) => ["hant", "tw", "hk", "mo"].includes(r)) ? "" : "zh-Hans";
+  return (["fr", "it", "pl", "tr", "uk", "ru", "ja", "ko"] as const).find((l) => l === first) ?? "";
+}
+export const language = (s: Pick<Settings, "lang"> = settings()): Language => s.lang || browserLanguage() || getLanguage();
 export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
 /** Everything of a look that is not owned (any more) falls back to the free standard. */
 export const wearable = (l: Partial<Look>, s: Pick<Settings, "clothes"> = settings()): Look => { const f = lookOf(l); for (const k of CLOTH_KINDS) if (!owns(s, k, f[k])) f[k] = 0; return f; };

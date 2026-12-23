@@ -112,7 +112,7 @@ export default function Absaufen() {
   // texts follow the game's own setting, or else the language of the website
   useLanguageVersion(); useSettings((s) => s.lang);
   const lang = language(), [spoken, setSpoken] = useState("");
-  useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) setSpoken(lang); }); return () => { on = false; }; }, [lang]);
+  useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) { setSpoken(lang); game.world?.placeTables(); } }); return () => { on = false; }; }, [lang]);
   const quality = useSettings((s) => s.quality), aid = useSettings((s) => s.colorAid);
   const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality);
   const [kit, setKit] = useState<{ assets: Assets; sound: Sound } | null>(null);

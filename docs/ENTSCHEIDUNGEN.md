@@ -92,3 +92,5 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Die Karte verrät nur Gesehenes.** Tische erscheinen, sobald jemand aus der Crew in ihrer Nähe war, der Geheimraum erst nach dem Fund.
 - **Große Schrift wächst nur, soweit der Bildschirm Platz hat.** Die Knöpfe für Finger behalten ihre Größe, sonst würden sie sich überdecken.
 - **Doppelt belegte Tasten tauschen,** statt eine Aktion ohne Taste zu lassen.
+- **ABSAUFEN!, Schriften:** Lateinische Sonderbuchstaben und Kyrillisch lädt der Browser erst, wenn ein Text sie braucht; Japanisch, Koreanisch und Chinesisch nur in der gewählten Sprache, weil sich ihre Zeichen überschneiden. So bleibt das Startpaket klein. Seltene Zeichen in Namen zeigt die Schrift des Geräts.
+- **ABSAUFEN!, Sprache beim ersten Start:** Spricht der Browser eine der zwölf Sprachen, die nur das Spiel hat, startet das Spiel darin; sonst gilt die Sprache der Website. In den Einstellungen lässt sie sich immer ändern.

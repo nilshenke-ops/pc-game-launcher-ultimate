@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { de } from "../client/i18n/de";
 import { LANGUAGES, loadTexts } from "../client/i18n";
+import { browserLanguage } from "../client/settings";
 
 type Leaf = [string, string];
 function leaves(x: unknown, path = ""): Leaf[] {
@@ -23,6 +24,10 @@ describe.each(LANGUAGES.map(([id]) => id))("texts in %s", (id) => {
     expect(list.filter(([k, v]) => !v.trim() && want.get(k)!.trim()).map(([k]) => k), "empty").toEqual([]);
     expect(list.filter(([k, v]) => slots(v) !== slots(want.get(k)!)).map(([k, v]) => `${k}: ${v}`), "placeholders").toEqual([]);
   });
+});
+it("finds the language of the browser when only the game has it", () => {
+  expect(["fr", "fr-CA", "es", "es-ES", "es-MX", "es-419", "pt-PT", "pt-BR", "zh-CN", "zh-Hans-SG", "uk-UA", "ko-KR"].map(browserLanguage)).toEqual(["fr", "fr", "es", "es", "es-419", "es-419", "pt-BR", "pt-BR", "zh-Hans", "zh-Hans", "uk", "ko"]);
+  expect(["de-DE", "en-US", "zh-TW", "zh-Hant-HK", "sv", ""].map(browserLanguage)).toEqual(["", "", "", "", "", ""]);
 });
 describe("interface", () => {
   it("nothing in the interface writes German words past the language files", () => {

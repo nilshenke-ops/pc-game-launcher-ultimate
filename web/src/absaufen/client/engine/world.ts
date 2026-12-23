@@ -6,8 +6,8 @@ import { buildLevel, CABIN, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
-import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
-import { settings } from "../settings";
+import { fmt, gameName, happyBonus, pickName, T, taskText, thing, type Language } from "../i18n";
+import { settings, useSettings } from "../settings";
 import { fancy, type Level as Detail } from "../graphics";
 import { canWatch, me as myself, pushNote, walks, setUi, ui, type Focus, type Overlay } from "../store";
 import { repeatBet } from "../game";
@@ -103,7 +103,7 @@ export class World {
     this.voice = new Voice((m) => this.net?.send(m), sound);
     this.setLevel("attract", buildLevel(4, 0), "run");
     void assets.extra(import.meta.env.BASE_URL, "clothes").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
-    if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi };
+    if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi, setLang: (lang: Language) => useSettings.getState().set({ lang }) };
   }
 
   /** Puts the late clothes on everybody. */
@@ -129,23 +129,28 @@ export class World {
     if (key === this.levelKey) return;
     this.levelKey = key; this.level = level; this.kind = kind;
     this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
-    for (const v of this.views.values()) v.dispose(); this.views.clear();
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
-    this.sheets.dispose(); this.sheets = new Sheets();
     this.stage.setLevel(kind);
     this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo);
     this.scene.add(this.ship.root);
     if (kind === "run") { this.extras = new Extras(this.assets, level, this.mat, this.flashMat); this.scene.add(this.extras.root); }
-    const ctx: ViewCtx = { assets: this.assets, mat: this.mat, fx: this.fx, sound: (n, a, o) => this.sound.play(n, a, o), sheets: this.sheets,
-      name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "", color: (id) => ui().state?.players.find((p) => p.id === id)?.color ?? 0 };
-    for (const t of level.tables) { const v = makeView(ctx, t); this.views.set(t.id, v); this.scene.add(v.root); }
+    this.placeTables();
     for (const c of level.chores) this.addChore(c.id, c.kind, c.x, c.y, c.z);
     if (kind === "run") {
       const g = new THREE.Group(), base = new THREE.Mesh(this.assets.geometry("lever_big"), this.mat), arm = new THREE.Mesh(this.assets.geometry("lever_arm"), this.flashMat);
       arm.position.y = 0.45; arm.name = "arm"; g.add(base, arm); g.position.set(level.lever.x, level.lever.y, level.lever.z); g.scale.setScalar(1.3);
       this.finaleLever = g; this.scene.add(g);
     }
+  }
+  /** Builds all tables of the level, also anew when the language changes: their signs and cloths carry words. */
+  placeTables() {
+    if (!this.level) return;
+    for (const v of this.views.values()) v.dispose(); this.views.clear();
+    this.sheets.dispose(); this.sheets = new Sheets();
+    const ctx: ViewCtx = { assets: this.assets, mat: this.mat, fx: this.fx, sound: (n, a, o) => this.sound.play(n, a, o), sheets: this.sheets,
+      name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "", color: (id) => ui().state?.players.find((p) => p.id === id)?.color ?? 0 };
+    for (const t of this.level.tables) { const v = makeView(ctx, t); this.views.set(t.id, v); this.scene.add(v.root); }
   }
   private addChore(id: string, kind: string, x: number, y: number, z: number) {
     if (this.chores.has(id)) return;

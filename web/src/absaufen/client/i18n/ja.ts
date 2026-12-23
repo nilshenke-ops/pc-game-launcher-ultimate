@@ -108,7 +108,7 @@ export const ja: Texts = {
     title: "浮かぶ港", next: "次：ラウンド {n}、{section}", bill: "請求額：{bill}", close: "戻る",
     office: "債権者の事務所", creditor: "商務顧問 ウツボ夫人", shop: "漂流品の店", wardrobe: "衣装箱", press: "質入れプレス", board: "掲示板", boat: "ボート", toys: "遊び場", all: "港の見取り図",
     questOffer: "わたくしの依頼", questTake: "引き受ける", questNo: "断る", questTaken: "引き受けました。出航したら数え始めます。", questNone: "今日の依頼はもうありません。", reroll: "引き直す", reward: "報酬：{n}マルク", levels: ["やさしい", "普通", "難しい"],
-    put: "買い物箱に入れる", back: "棚に戻す", checkout: "支払う", sold: "注文済み", cart: "買い物箱：{n}マルク", cartEmpty: "買い物箱に何か入れてください。", poor: "マルクが足りません。", delivery: "ラウンドの初めに、バルナバが荷物用リフトまで届けます。", ordered: "注文済み", upgradeNote: "次のラウンドの間ずっと効きます。",
+    put: "箱に入れる", back: "棚に戻す", checkout: "支払う", sold: "注文済み", cart: "買い物箱：{n}マルク", cartEmpty: "買い物箱に何か入れてください。", poor: "マルクが足りません。", delivery: "ラウンドの初めに、バルナバが荷物用リフトまで届けます。", ordered: "注文済み", upgradeNote: "次のラウンドの間ずっと効きます。",
     buy: "{n}マルクで買う", wear: "着る", worn: "着用中", free: "無料", owned: "所有", rarity: ["みんなのもの", "普通", "珍しい", "高級", "伝説"], forever: "買った服はずっとあなたのもの。別のルームでも、航海に失敗したあとでも使えます。見た目だけで、ゲームが有利になることはありません。",
     pawn: "質に入れる：{n}マルク", pawnSure: "本当に渡しますか？", redeem: "取り戻す：{n}マルク", gone: "質入れ中", whole: "すべて無事", pressHint: "自分の部品を渡せるのは自分だけ。取り戻すのは誰でもできます。航海に失敗しても、すべて返ってきます。", others: "クルーの部品",
     boardLast: "前のラウンド", boardTrip: "この航海", boardWays: "航路", hoops: "シュート：{n}本、記録 {best}本", noQuest: "依頼は受けていません。",
