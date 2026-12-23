@@ -41,7 +41,7 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
     if (hosting()) {
       if (m.k === "hi") { s.skins.set(from, cleanSkins(m.skins)); if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.skins = s.skins.get(from)!; } }
       else if (m.k === "team" && !e?.host) { const q = m.squad === 1 ? 1 : 0; if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== from).length < 5) { setTeams({ ...s.teams, [from]: q }); tell(); } }
-      else if (m.k === "i" || m.k === "buy") e?.host?.message(from, m);
+      else if (m.k === "i" || m.k === "buy" || m.k === "ping") e?.host?.message(from, m);
       return;
     }
     if (from !== s.host) return;
@@ -119,19 +119,19 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
           <div className="np-card"><b>{L("Raum öffnen", "Open a room")}</b><p>{L("Du bekommst einen Link für deine Freunde. Sie brauchen nur einen Browser.", "You get a link for your friends. All they need is a browser.")}</p><button className={`np-btn ${code.length === 6 ? "" : "primary"}`} disabled={room.status === "connecting"} onClick={() => enter(newRoomCode())}>{L("Neuen Raum öffnen", "Open a new room")}</button></div>
           <form className="np-card" onSubmit={(e) => { e.preventDefault(); if (code.length === 6) enter(code); }}><b>{L("Raum beitreten", "Join a room")}</b><input className="np-input code" aria-label={L("Raumcode", "Room code")} value={code} placeholder="CODE" autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(normalizeRoom(e.target.value))} /><button className={`np-btn ${code.length === 6 ? "primary" : ""}`} disabled={code.length !== 6 || room.status === "connecting"}>{room.status === "connecting" ? L("Verbinde …", "Connecting …") : L("Beitreten", "Join")}</button></form>
         </div>
-        <footer><button className="np-btn ghost" onClick={onBack}>{L("Zurück", "Back")}</button></footer>
+        <footer><button className="np-btn ghost" data-back onClick={onBack}>{L("Zurück", "Back")}</button></footer>
       </> : <>
         <div className="np-invite"><div><small>{L("Raumcode", "Room code")}</small><b>{room.code}</b></div><button className="np-btn sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? L("Kopiert", "Copied") : L("Link kopieren", "Copy link")}</button>{share && <button className="np-btn sm" onClick={() => { void navigator.share({ title: "Nullpegel", url: link }).catch(() => undefined); }}><Share2 size={16} />{L("Teilen", "Share")}</button>}</div>
-        {net.cfg.mode !== "dm" ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
+        {net.cfg.mode !== "dm" && net.cfg.mode !== "ladder" ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
         <fieldset disabled={!net.isHost}>
           <label className="np-label">{L("Modus", "Mode")}</label>
-          <Seg value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode })} options={[{ v: "short", label: L("Kurzes Match", "Short match"), sub: L("bis 7 Runden", "first to 7") }, { v: "match", label: L("Match", "Match"), sub: L("bis 13", "first to 13") }, { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer", "30 kills") }]} />
+          <Seg value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode })} options={[{ v: "short", label: L("Kurzes Match", "Short match"), sub: L("bis 7 Runden", "first to 7") }, { v: "match", label: L("Match", "Match"), sub: L("bis 13", "first to 13") }, { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer", "30 kills") }, { v: "team", label: L("Teamkampf", "Team battle"), sub: L("5 gegen 5, bis 60", "5 vs 5, first to 60") }, { v: "ladder", label: L("Waffenleiter", "Weapon ladder"), sub: L("mit jeder Waffe treffen", "score with every weapon") }]} />
           <label className="np-label">{L("Karte", "Map")}</label>
           <div className="np-maps">{MAP_LIST.map((m) => <button type="button" key={m.v} className={m.v === net.cfg.map ? "on" : ""} aria-pressed={m.v === net.cfg.map} onClick={() => set({ ...net.cfg, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
           <label className="np-label">{L("Bots", "Bots")}</label>
           <Seg value={net.cfg.level} onChange={(level: BotLevel) => set({ ...net.cfg, level })} options={LEVELS.map((l) => ({ v: l, label: L(...LEVEL_LABEL[l]) }))} />
         </fieldset>
-        <footer><button className="np-btn ghost" onClick={onBack}>{L("Raum verlassen", "Leave room")}</button>{net.isHost ? <button className="np-btn primary" onClick={net.start}>{L("Match starten", "Start match")}</button> : <span className="np-wait">{net.running ? L("Das Match läuft, du kommst gleich dazu …", "The match is running, you will join in a moment …") : L(`${lead} startet das Match`, `${lead} starts the match`)}</span>}</footer>
+        <footer><button className="np-btn ghost" data-back onClick={onBack}>{L("Raum verlassen", "Leave room")}</button>{net.isHost ? <button className="np-btn primary" onClick={net.start}>{L("Match starten", "Start match")}</button> : <span className="np-wait">{net.running ? L("Das Match läuft, du kommst gleich dazu …", "The match is running, you will join in a moment …") : L(`${lead} startet das Match`, `${lead} starts the match`)}</span>}</footer>
       </>}
     </div></div>
   );

@@ -1,12 +1,12 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TIMES, WEAPONS, ZONES } from "./data";
+import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TIMES, WEAPONS, ZONES, LADDER } from "./data";
 import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
 import { MAPS, World } from "./map";
 import type { MapId } from "./map";
 import type { Mat } from "./map";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
-export type Mode = "match" | "short" | "dm" | "train";
+export type Mode = "match" | "short" | "dm" | "team" | "ladder" | "train";
 export type Phase = "warmup" | "buy" | "live" | "planted" | "end" | "over";
 export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
 
@@ -37,7 +37,7 @@ export class Player {
   input: Input = emptyInput(); prevInput: Input = emptyInput();
   skins: Partial<Record<WeaponId, number>> = {};
   /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
-  seat = -1; viewT = 0;
+  seat = -1; viewT = 0; pingAt = 0;
   constructor(id: number, name: string, squad: 0 | 1, bot: boolean) { this.id = id; this.name = name; this.squad = squad; this.bot = bot; }
   gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : null; }
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
@@ -65,6 +65,7 @@ export type Ev =
   | { t: "half" | "overtime" | "matchEnd" }
   | { t: "radio"; id: number; text: string; en: string }
   | { t: "buy"; id: number; item: BuyItem }
+  | { t: "ping"; id: number; x: number; y: number; z: number; foe: number }
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
   | { t: "spawn"; id: number; yaw: number };
 
@@ -95,16 +96,24 @@ export class Game {
   res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1 };
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
+  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number }[] = [];
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
   constructor(cfg: Partial<Config> = {}) {
     this.cfg = { mode: "match", map: "siel", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
     this.r = rng(this.cfg.seed); if (this.cfg.mode === "train") this.cfg.map = "siel"; this.world = new World(MAPS[this.cfg.map]());
-    if (this.cfg.mode === "short") this.needed = MATCH.short;
+    if (this.cfg.mode === "short") this.needed = MATCH.short; if (this.cfg.mode === "ladder") this.dmLimit = (LADDER.length - 1) * 2 + 1; if (this.cfg.mode === "team") this.dmLimit = MATCH.team;
     this.setup();
   }
+  /** No rounds: whoever falls is back after a moment. */
+  get arena() { const m = this.cfg.mode; return m === "dm" || m === "team" || m === "ladder"; }
+  /** Everybody against everybody. */
+  get ffa() { const m = this.cfg.mode; return m === "dm" || m === "ladder"; }
+  /** Step on the weapon ladder: two hits per weapon, the knife last. */
+  stage(p: Player) { return Math.min(LADDER.length - 1, Math.floor(p.stats.kills / 2)); }
+  won(p: Player) { return this.ffa ? !this.players.some((o) => o !== p && o.stats.kills > p.stats.kills) && p.stats.kills > 0 : this.score[p.squad] > this.score[1 - p.squad]; }
   get half() { return this.cfg.mode === "short" ? MATCH.halfShort : MATCH.halfLong; }
   side(p: Player): Side { return (p.squad ^ (this.swapped ? 1 : 0)) as Side; }
-  enemies(a: Player, b: Player) { return a !== b && (this.cfg.mode === "dm" || a.squad !== b.squad); }
+  enemies(a: Player, b: Player) { return a !== b && (this.ffa || a.squad !== b.squad); }
   human() { return this.players.find((p) => !p.bot && !p.dummy) ?? null; }
   emit(e: Ev) { if (!this.mute) this.events.push(e); }
   sound(p: Player | null, x: number, z: number, r: number, kind: Sound["kind"]) { this.sounds.push({ x, z, r, kind, t: this.time, side: p ? this.side(p) : 0, id: p ? p.id : -1 }); }
@@ -122,15 +131,15 @@ export class Game {
     } else {
       const total = 10, humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
       if (seats) for (const squad of [0, 1] as const) {
-        const own = (this.cfg.mode === "dm" ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
+        const own = (this.ffa ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
         for (let i = 0; i < 5; i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; } this.players.push(p); }
       } else      for (let i = 0; i < total; i++) {
-        const squad: 0 | 1 = this.cfg.mode === "dm" ? ((i % 2) as 0 | 1) : i < 5 ? humanSquad : ((1 - humanSquad) as 0 | 1);
+        const squad: 0 | 1 = this.ffa ? ((i % 2) as 0 | 1) : i < 5 ? humanSquad : ((1 - humanSquad) as 0 | 1);
         const human = i < humans;
         this.players.push(new Player(this.nextId++, human ? "Du" : names[n++ % names.length], squad, !human));
       }
     }
-    if (this.cfg.mode === "dm") { for (const p of this.players) p.money = 16000; this.startDm(); } else if (this.cfg.mode === "train") this.startTrain(); else this.startRound();
+    if (this.arena) { for (const p of this.players) p.money = 16000; this.startDm(); } else if (this.cfg.mode === "train") this.startTrain(); else this.startRound();
   }
 
   // ---------- rounds ----------
@@ -175,13 +184,19 @@ export class Game {
     const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h) => ({ x: h.x, z: h.z })), ...this.world.m.roam];
     // farthest-from-enemies spawn among a few random picks
     let best = pts[0], bd = -1;
-    for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o !== p && o.alive) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
+    for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o.alive && this.enemies(p, o)) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
     p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z); p.vx = p.vy = p.vz = 0;
     p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z); p.input.yaw = p.yaw;
+    if (this.cfg.mode === "ladder") { this.arm(p); p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); return; }
     if (!p.secondary) p.secondary = this.newGun(p.squad ? "krabbe" : "moewe", p);
     if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
     else { p.primary.ammo = WEAPONS[p.primary.id].mag; p.primary.reserve = WEAPONS[p.primary.id].reserve; }
     p.secondary.ammo = WEAPONS[p.secondary.id].mag; p.slot = 1; p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
+  }
+  /** Weapon of the current step on the ladder. */
+  private arm(p: Player) {
+    const id = LADDER[this.stage(p)], w = WEAPONS[id]; p.primary = w.slot === "primary" ? this.newGun(id, p) : null; p.secondary = w.slot === "secondary" ? this.newGun(id, p) : null; p.nades = [];
+    p.reloading = false; this.setSlot(p, w.slot === "primary" ? 1 : w.slot === "secondary" ? 2 : 3);
   }
   newGun(id: WeaponId, owner?: Player): Gun { const d = WEAPONS[id]; return { id, ammo: d.mag, reserve: d.reserve, skin: owner?.skins[id] ?? 0 }; }
 
@@ -233,19 +248,26 @@ export class Game {
   addBot(squad: 0 | 1): Player | null {
     if (this.cfg.mode === "train" || this.players.filter((p) => !p.dummy).length >= 16) return null;
     const used = new Set(this.players.map((p) => p.name)), name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.nextId}`;
-    const p = new Player(this.nextId++, name, squad, true); p.money = this.cfg.mode === "dm" ? 16000 : ECON.start; p.alive = false; this.players.push(p);
-    if (this.cfg.mode === "dm") this.respawnDm(p);
+    const p = new Player(this.nextId++, name, squad, true); p.money = this.arena ? 16000 : ECON.start; p.alive = false; this.players.push(p);
+    if (this.arena) this.respawnDm(p);
     return p;
   }
   kickBot(): Player | null { const i = this.players.map((p) => p.bot).lastIndexOf(true); if (i < 0) return null; const [p] = this.players.splice(i, 1); if (this.res.carrier === p.id) this.res.carrier = -1; return p; }
-  restartRound() { if (this.cfg.mode === "dm" || this.cfg.mode === "train") { for (const p of this.players) if (!p.dummy) this.respawnDm(p); return; } this.round--; for (const p of this.players) p.alive = true; this.startRound(); }
+  restartRound() { if (this.arena || this.cfg.mode === "train") { for (const p of this.players) if (!p.dummy) this.respawnDm(p); return; } this.round--; for (const p of this.players) p.alive = true; this.startRound(); }
 
   // ---------- buying ----------
-  canBuy(p: Player) { if (this.cfg.mode === "dm" || this.cfg.mode === "train") return p.alive; return this.phase === "buy" && p.alive; }
+  /** Point at a place or an enemy for the own team. Bots of the team listen. */
+  ping(p: Player, x: number, y: number, z: number, foe = -1): boolean {
+    if (this.ffa || this.cfg.mode === "train" || !p.alive || this.time < p.pingAt) return false; p.pingAt = this.time + 0.7;
+    const o = foe >= 0 ? this.byId(foe) : null, f = o && o.alive && this.enemies(p, o) && this.canSee(p, o, 0.3) ? o : null;
+    if (f) { x = f.x; y = f.y + f.height * 0.6; z = f.z; } else { x = clamp(x, 0, this.world.w - 0.01); z = clamp(z, 0, this.world.d - 0.01); y = clamp(y, -4, 20); }
+    this.emit({ t: "ping", id: p.id, x, y, z, foe: f ? f.id : -1 }); this.orders.push({ by: p.id, squad: p.squad, x, z, foe: f ? f.id : -1 }); if (this.orders.length > 8) this.orders.shift(); return true;
+  }
+  canBuy(p: Player) { if (this.cfg.mode === "ladder") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return this.phase === "buy" && p.alive; }
   price(item: BuyItem) { return item in WEAPONS ? WEAPONS[item as WeaponId].price : item in GRENADES ? GRENADES[item as GrenadeId].price : EQUIP[item as "vest" | "vestHelmet" | "kit"]; }
   buyable(p: Player, item: BuyItem): string | null {
     if (!this.canBuy(p)) return "Kaufphase vorbei";
-    const s = this.side(p), free = this.cfg.mode === "dm" || this.cfg.mode === "train";
+    const s = this.side(p), free = this.arena || this.cfg.mode === "train";
     if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; }
     if (item === "kit" && s !== 0) return "Nur Deichwacht";
     if (item === "vest" && p.armor >= 100) return "Schon vorhanden";
@@ -257,7 +279,7 @@ export class Game {
   }
   buy(p: Player, item: BuyItem, forId = -1): boolean {
     if (this.buyable(p, item)) return false;
-    const free = this.cfg.mode === "dm" || this.cfg.mode === "train";
+    const free = this.arena || this.cfg.mode === "train";
     let price = this.price(item);
     if (item === "vestHelmet" && p.armor >= 100) price = EQUIP.vestHelmet - EQUIP.vest;
     const target = forId >= 0 ? this.players.find((o) => o.id === forId && o.alive && o.squad === p.squad) ?? p : p;
@@ -293,15 +315,15 @@ export class Game {
     // phase timers
     if (this.phase === "buy" && this.time >= this.phaseEnd) { this.phase = "live"; this.phaseEnd = this.time + TIMES.round; this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
     else if (this.phase === "end" && this.time >= this.phaseEnd) this.nextRound();
-    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.cfg.mode === "dm") { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(0, "time"); }
+    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(0, "time"); }
     else if (this.phase === "planted" && this.time >= this.res.fuseEnd) this.detonate();
     this.updateFlood(dt);
     for (const p of this.players) { p.px = p.x; p.py = p.y; p.pz = p.z; }
-    for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.cfg.mode === "dm" && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
+    for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.arena && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
     this.separate();
     this.updateNades(dt); this.updateClouds(); this.updateDrops(dt); this.updateResonator();
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
-    if (this.cfg.mode === "dm" && this.phase === "live" && this.players.some((p) => p.stats.kills >= this.dmLimit)) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
+    if (this.arena && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => p.stats.kills >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
     if (this.cfg.roster) { this.past.push({ t: this.time, p: new Map(this.players.map((p) => [p.id, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, height: p.height }])) }); if (this.past.length > 32) this.past.shift(); }
   }
@@ -324,10 +346,10 @@ export class Game {
   private updateFlood(dt: number) {
     if (this.cfg.mode === "train") return;
     const left = this.phase === "live" ? this.phaseEnd - this.time : this.phase === "planted" ? 0 : Infinity;
-    const rising = this.cfg.mode === "dm" ? (this.time % 180) > 135 : left <= TIMES.flood;
+    const rising = this.arena ? (this.time % 180) > 135 : left <= TIMES.flood;
     const top = this.world.m.floodTop, floor = top - 0.45 - 0.05;
     if (rising) this.floodLevel = this.floodLevel < floor ? floor : Math.min(top, this.floodLevel + dt * 0.45 / 15);
-    else if (this.cfg.mode === "dm") this.floodLevel = this.floodLevel < floor ? -9 : this.floodLevel - dt * 0.05;
+    else if (this.arena) this.floodLevel = this.floodLevel < floor ? -9 : this.floodLevel - dt * 0.05;
     this.world.flood = this.floodLevel;
   }
   frozen() { return this.phase === "buy" || this.phase === "over" || this.phase === "warmup"; }
@@ -610,23 +632,24 @@ export class Game {
     let assist = -1;
     for (const [id, d] of v.hurtBy) if (d >= 40 && id !== a?.id) { const o = this.byId(id); if (o && o.squad !== v.squad) { o.stats.assists++; assist = id; } }
     if (a && a !== v) {
-      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (this.cfg.mode !== "dm") a.money = Math.min(ECON.max, a.money + rew); }
-      else if (this.cfg.mode !== "dm") { a.stats.kills--; a.money = Math.max(0, a.money - 300); }
+      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; if (this.cfg.mode === "ladder" && a.alive && a.stats.kills < this.dmLimit && LADDER[this.stage(a)] !== a.gun()?.id) this.arm(a); if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(ECON.max, a.money + rew); }
+      else if (!this.arena) { a.stats.kills--; a.money = Math.max(0, a.money - 300); }
     }
     this.emit({ t: "kill", killer: a?.id ?? -1, victim: v.id, w, head, wall, assist });
     if (this.cfg.mode === "train") return;
     // drop the best weapon and the resonator
+    if (this.cfg.mode === "ladder") { v.primary = v.secondary = null; v.nades = []; return; }
     const g = v.primary ?? (v.secondary && v.secondary.id !== STARTER[0] && v.secondary.id !== STARTER[1] ? v.secondary : null);
     if (g) this.drops.push({ id: this.nextId++, gun: { ...g }, res: false, x: v.x, y: v.y + 1, z: v.z, vy: 0, t: this.time });
     if (v.resonator) { v.resonator = false; this.res.state = "dropped"; this.res.carrier = -1; this.drops.push({ id: this.nextId++, gun: null, res: true, x: v.x, y: v.y + 1, z: v.z, vy: 0, t: this.time }); }
     v.primary = null; v.nades = [];
-    if (this.cfg.mode !== "dm") { v.secondary = null; v.armor = 0; v.helmet = false; v.kit = false; }
+    if (!this.arena) { v.secondary = null; v.armor = 0; v.helmet = false; v.kit = false; }
     // teammates call it out
     const mate = this.players.find((o) => o.alive && o.bot && o.squad === v.squad);
-    if (mate && a && this.r() < 0.6) { const zn = this.world.zoneName(a.x, a.z), en = this.world.zoneName(a.x, a.z, true); this.radio(mate, `${v.name} ist gefallen – Gegner ${zn ? "bei " + zn : "in der Nähe"}.`, `${v.name} is down – enemy ${en ? "at " + en : "close"}.`); }
+    if (mate && a && this.r() < 0.6) { const zn = this.world.zoneName(a.x, a.z), en = this.world.zoneName(a.x, a.z, true); this.radio(mate, `${v.name === "Du" ? "Mitspieler" : v.name} ist gefallen – Gegner ${zn ? "bei " + zn : "in der Nähe"}.`, `${v.name === "Du" ? "Teammate" : v.name} is down – enemy ${en ? "at " + en : "close"}.`); }
   }
   private dropGun(p: Player, g: Gun) { this.drops.push({ id: this.nextId++, gun: { ...g }, res: false, x: p.x - Math.sin(p.yaw) * 0.8, y: p.eye, z: p.z - Math.cos(p.yaw) * 0.8, vy: 1.5, t: this.time }); }
-  private dropCurrent(p: Player) {
+  private dropCurrent(p: Player) { if (this.cfg.mode === "ladder") return;
     if (p.slot === 1 && p.primary) { this.dropGun(p, p.primary); p.primary = null; this.setSlot(p, 2); }
     else if (p.slot === 2 && p.secondary && p.primary) { this.dropGun(p, p.secondary); p.secondary = null; this.setSlot(p, 1); }
     else if (p.slot === 5 && p.resonator) { p.resonator = false; this.res.state = "dropped"; this.res.carrier = -1; this.drops.push({ id: this.nextId++, gun: null, res: true, x: p.x - Math.sin(p.yaw), y: p.eye, z: p.z - Math.cos(p.yaw), vy: 1, t: this.time }); this.setSlot(p, p.primary ? 1 : 2); }
@@ -637,7 +660,7 @@ export class Game {
       if (this.time - d.t < 0.6) continue;
       for (const p of this.players) {
         if (!p.alive || p.dummy || Math.hypot(p.x - d.x, p.z - d.z) > 0.9 || Math.abs(p.y - d.y) > 1.5) continue;
-        if (d.res) { if (this.side(p) === 1 && this.cfg.mode !== "dm") { p.resonator = true; this.res.state = "carried"; this.res.carrier = p.id; d.t = Infinity; this.emit({ t: "pickup", id: p.id }); if (p.bot) this.radio(p, "Resonator aufgenommen.", "Picked up the resonator."); } continue; }
+        if (d.res) { if (this.side(p) === 1 && !this.arena) { p.resonator = true; this.res.state = "carried"; this.res.carrier = p.id; d.t = Infinity; this.emit({ t: "pickup", id: p.id }); if (p.bot) this.radio(p, "Resonator aufgenommen.", "Picked up the resonator."); } continue; }
         if (!d.gun) continue;
         const ws = WEAPONS[d.gun.id].slot, use = p.input.use && !p.prevInput.use;
         if (ws === "primary" && (!p.primary || use)) { if (p.primary) this.dropGun(p, p.primary); p.primary = d.gun; d.t = Infinity; if (p.slot !== 4) this.setSlot(p, 1); this.emit({ t: "pickup", id: p.id, w: d.gun.id }); }
@@ -768,7 +791,7 @@ export class Game {
   // ---------- resonator ----------
   private useAction(p: Player) {
     const inp = p.input, s = this.side(p), t = this.time;
-    if (this.cfg.mode === "dm" || this.cfg.mode === "train") return;
+    if (this.arena || this.cfg.mode === "train") return;
     const want = inp.use || (p.slot === 5 && inp.fire);
     // plant
     if (s === 1 && p.resonator && this.phase === "live") {
@@ -817,7 +840,7 @@ export class Game {
     this.endRound(1, "boom");
   }
   private checkElimination() {
-    if (this.cfg.mode === "dm" || this.cfg.mode === "train") return;
+    if (this.arena || this.cfg.mode === "train") return;
     const aliveA = this.players.some((p) => p.alive && this.side(p) === 1), aliveD = this.players.some((p) => p.alive && this.side(p) === 0);
     if (!aliveD) this.endRound(1, "elim");
     else if (!aliveA && this.phase === "live") this.endRound(0, "elim");

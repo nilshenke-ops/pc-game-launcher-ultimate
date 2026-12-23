@@ -80,7 +80,9 @@ export const TIMES = {
   buy: 15, round: 110, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 5, flood: 45, freezeHalf: 0,
   dmRespawn: 2, tick: 1 / 64,
 };
-export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000 };
+export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000, team: 60 };
+/** Weapon ladder: from easy to hard, the knife decides. */
+export const LADDER: WeaponId[] = ["stint", "kescher", "lotse", "brecher", "walross", "dorn", "leuchtturm", "anker", "moewe", "messer"];
 
 export const ZONES = { head: 4, chest: 1, stomach: 1.25, arm: 1, legs: 0.75 } as const;
 export type Zone = keyof typeof ZONES;

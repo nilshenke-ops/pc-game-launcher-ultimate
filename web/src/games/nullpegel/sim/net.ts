@@ -23,7 +23,7 @@ interface SlowPlayer { i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: 
 export interface Slow { k: "w"; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; fl: number; hi: Game["history"]; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number }
 export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
-export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean };
+export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "ping"; x: number; y: number; z: number; foe: number };
 
 /** Seen and heard in the moment: may get lost. Everything else about an event must arrive. */
 const LOOSE = new Set<Ev["t"]>(["shot", "step", "jump", "land", "reload", "draw", "empty", "knife", "inspect", "pickup", "throw", "bounce", "beep", "decoy"]);
@@ -76,7 +76,8 @@ export class NetHost {
       l.v = num(m.v, 0, 1e7);
       for (const row of m.i.slice(-16)) { const x = readInput(row); if (x && x.n > l.ack && (!l.ack || x.n < l.ack + 2000) && !l.q.some((y) => y.n === x.n)) l.q.push(x); }
       l.q.sort((a, b) => a.n - b.n);
-    } else if (m.k === "buy" && typeof m.item === "string") {
+    } else if (m.k === "ping") this.g.ping(p, num(m.x, 0, 999), num(m.y, -9, 99), num(m.z, 0, 999), num(m.foe, -1, 1e6, -1));
+    else if (m.k === "buy" && typeof m.item === "string") {
       const ok = m.item in WEAPONS || (NADES as string[]).includes(m.item) || ["vest", "vestHelmet", "kit"].includes(m.item); if (!ok) return;
       if (m.sell) this.g.sell(p, m.item); else this.g.buy(p, m.item, num(m.forId, -1, 1e6, -1)); this.force = true;
     }
@@ -130,6 +131,7 @@ export class NetGuest {
   constructor(cfg: NetCfg, private id: number, private seat: number, private fast: (m: GuestMsg) => void, private send: (m: GuestMsg) => void) {
     const c: Partial<Config> = { ...cfg, humans: 0 }; this.g = new Game(c); this.g.puppet = true; this.g.events.length = 0; this.g.players = []; this.g.drops = [];
     const g = this.g; g.buy = (_p, item, forId = -1) => { if (g.buyable(_p, item)) return false; this.send({ k: "buy", item, forId }); return true; };
+    g.ping = (_p, x, y, z, foe = -1) => { if (g.ffa || !_p.alive || g.time < _p.pingAt) return false; _p.pingAt = g.time + 0.7; this.send({ k: "ping", x: r2(x), y: r2(y), z: r2(z), foe }); return true; };
     g.sell = (_p, item) => { this.send({ k: "buy", item, forId: -1, sell: true }); return true; };
   }
   /** `now` in seconds, any clock that only goes forward. */

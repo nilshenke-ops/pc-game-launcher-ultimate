@@ -16,6 +16,7 @@ class Brain {
   goal: V | null = null; goalKey = ""; lane: V[] = []; laneI = 0; path: V[] = []; pi = 0; repathAt = 0;
   steerT = -9; stuckT = 0; stuckRef: V = { x: 0, z: 0 }; unstickUntil = 0; unstickDir = 1; jumpNext = false;
   target = -1; reactEnd = 0; lastSeen = new Map<number, number>(); mem = new Map<number, Memory>();
+  order: { x: number; z: number; until: number } | null = null;
   aimVY = 0; aimVP = 0; errY = 0; errP = 0; headShot = false; burst = 0; pauseUntil = 0; strafe = 1; strafeT = 0;
   hold: { x: number; z: number; look: V } | null = null; holdCrouch = false; lookAt: V | null = null; lookUntil = 0; pathLookT = -9; pathLookV: V | null = null;
   nadePlan: { kind: GrenadeId; from: V; to: V } | null = null; nadeStage = 0; nadeT = 0; nadeAim: { yaw: number; pitch: number; power: number } | null = null;
@@ -29,16 +30,17 @@ export class BotDirector {
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
   /** Handicap of one bot: 1 = none. */
-  private edge(p: Player) { const g = this.g; if (g.cfg.mode === "dm" || g.cfg.mode === "train") return 1; const k = SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
+  private edge(p: Player) { const g = this.g; if (g.arena || g.cfg.mode === "train") return 1; const k = SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   update() {
     const g = this.g;
-    if (g.cfg.mode !== "dm" && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }
+    if (!g.arena && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }
     if (g.phase === "buy" && this.bought !== g.round && g.time - (g.phaseEnd - 15) > 1.2) { this.bought = g.round; this.buyAll(); }
-    if (g.cfg.mode === "dm" && this.bought !== 1) { this.bought = 1; for (const b of this.brains.values()) b.role = "entry"; }
+    if (g.arena && this.bought !== 1) { this.bought = 1; for (const b of this.brains.values()) b.role = "entry"; }
+    for (const o of g.orders.splice(0)) this.order(o);
     for (const b of this.brains.values()) {
       const p = b.p;
-      if (!p.alive) { p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; b.target = -1; b.path = []; continue; }
+      if (!p.alive) { b.order = null; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; b.target = -1; b.path = []; continue; }
       this.think(b);
     }
   }
@@ -54,7 +56,7 @@ export class BotDirector {
     let i = 0;
     for (const b of this.brains.values()) {
       b.role = roles[i++ % 5]; b.target = -1; b.mem.clear(); b.lastSeen.clear(); b.path = []; b.goal = null; b.goalKey = ""; b.hold = null; b.retreat = false;
-      b.nadePlan = null; b.nadeStage = 0; b.lane = []; b.laneI = 0; b.waitUntil = 0; b.scoped = false; b.errY = b.errP = 0;
+      b.nadePlan = null; b.nadeStage = 0; b.lane = []; b.laneI = 0; b.waitUntil = 0; b.scoped = false; b.order = null; b.errY = b.errP = 0;
     }
     this.assign();
   }
@@ -79,6 +81,20 @@ export class BotDirector {
     const count: Record<string, number> = {};
     def.forEach((b, i) => { const s = def212[i % 5]; count[s] = (count[s] ?? 0) + 1; const h = pick(s, count[s] - 1); b.hold = { x: h.x, z: h.z, look: { x: h.look.x + 0.5, z: h.look.z + 0.5 } }; b.holdCrouch = g.r() < 0.3; });
     if (this.plans.def === "push" && def[2]) def[2].lane = g.world.m.push;
+  }
+
+  /** Somebody of the own team pointed at a place or an enemy. */
+  private order(o: Game["orders"][number]) {
+    const g = this.g, t = g.time, team = [...this.brains.values()].filter((b) => b.p.alive && b.p.squad === o.squad), far = (b: Brain) => Math.hypot(b.p.x - o.x, b.p.z - o.z); if (!team.length || g.phase === "end" || g.phase === "over") return;
+    if (o.foe >= 0) { for (const b of team) if (far(b) < 45) b.mem.set(o.foe, { x: o.x, z: o.z, t, seen: false }); return; }
+    const goal = this.free(o.x, o.z), zn = g.world.zoneName(o.x, o.z), en = g.world.zoneName(o.x, o.z, true), say = (b: Brain) => g.radio(b.p, zn ? `Verstanden, unterwegs: ${zn}.` : "Verstanden, bin unterwegs.", `Copy, moving ${en ? "to " + en : "there"}.`);
+    const site = g.arena ? undefined : g.world.m.sites.find((s) => Math.hypot(s.center.x - o.x, s.center.z - o.z) < 9);
+    if (site && g.side(team[0].p) === 1 && g.phase !== "planted") { // the attack goes to the other station
+      this.plans.site = site.id; this.plans.atk = `rush${site.id}` as AttackPlan;
+      team.forEach((b, i) => { b.waitUntil = 0; b.nadePlan = null; b.order = null; b.laneI = 0; b.lane = g.phase === "buy" ? g.world.m.lanes[site.id][i % g.world.m.lanes[site.id].length].map((v) => ({ x: v.x + 0.5, z: v.z + 0.5 })) : []; });
+      say(team[0]); return;
+    }
+    const go = team.filter((b) => !b.p.resonator && !b.p.defusing).sort((a, b) => far(a) - far(b)).slice(0, 2); for (const b of go) b.order = { ...goal, until: Math.max(t, g.phase === "buy" ? g.phaseEnd : 0) + 18 }; if (go.length) say(go[0]);
   }
 
   // ---------- economy ----------
@@ -129,7 +145,7 @@ export class BotDirector {
     if (visible && tgt) {
       this.combat(b, tgt, inp);
       const d = Math.hypot(tgt.x - p.x, tgt.z - p.z);
-      if (d < 9 && b.lvl.tactics >= 1) { // strafe while spraying up close
+      if (d < 9 && b.lvl.tactics >= 1 && p.slot !== 3) { // strafe while spraying up close
         if (t > b.strafeT) { b.strafe = -b.strafe; b.strafeT = t + 0.25 + g.r() * 0.45; }
         inp.right = b.strafe;
       }
@@ -142,7 +158,9 @@ export class BotDirector {
     const recent = [...b.mem.entries()].filter(([, m]) => t - m.t < 5).sort((a, b2) => b2[1].t - a[1].t)[0];
     // objectives
     const side = g.side(p), res = g.res;
-    if (g.cfg.mode === "dm") { moveTo = this.dmRoam(b); }
+    if (b.order && t < b.order.until && g.phase === "live" && !p.resonator) {
+      moveTo = b.order; if (Math.hypot(p.x - b.order.x, p.z - b.order.z) < 1.6) { stop = true; look = this.sweep(b, { x: g.world.w / 2, z: g.world.d / 2 }); }
+    } else if (g.arena) { moveTo = this.dmRoam(b); }
     else if (side === 1) {
       if (p.resonator && g.phase === "live") {
         const site = this.plans.site, here = g.world.site(p.x, p.z);
@@ -175,14 +193,14 @@ export class BotDirector {
     }
     // low health: back off towards teammates (unless we're the one planting/defusing)
     if (b.lvl.tactics >= 1 && p.hp < 30 && recent && !inp.use && g.phase !== "planted") {
-      const mate = g.players.filter((o) => o.alive && o.squad === p.squad && o !== p).sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z))[0];
+      const mate = g.players.filter((o) => o.alive && o !== p && !g.enemies(p, o) && !o.dummy).sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z))[0];
       if (mate && Math.hypot(mate.x - p.x, mate.z - p.z) > 4) moveTo = { x: mate.x, z: mate.z };
     }
     // hunt a remembered enemy (attackers, aggressive roles) when nothing else is urgent
     if (recent && !stop && !inp.use) {
       const m = recent[1], d = Math.hypot(m.x - p.x, m.z - p.z);
       look = { x: m.x, z: m.z };
-      if ((b.role === "entry" || b.role === "flank" || g.cfg.mode === "dm") && d < 25 && !p.resonator && g.phase !== "planted") moveTo = { x: m.x, z: m.z };
+      if ((b.role === "entry" || b.role === "flank" || g.arena) && d < 25 && !p.resonator && g.phase !== "planted") moveTo = { x: m.x, z: m.z };
       if (d < 18 && b.lvl.nades > 0.5 && p.nades.includes("spreng") && g.r() < 0.004 && !g.world.los(p.x, p.eye, p.z, m.x, 1, m.z)) this.startNade(b, "spreng", m);
     }
     if (b.nadePlan && !b.nadeStage && Math.hypot(p.x - b.nadePlan.from.x, p.z - b.nadePlan.from.z) < 2.2 && p.nades.includes(b.nadePlan.kind) && g.phase === "live") { this.startNade(b, b.nadePlan.kind, b.nadePlan.to); b.nadePlan = null; }
@@ -276,6 +294,7 @@ export class BotDirector {
     const reacting = t < b.reactEnd;
     this.turnTo(b, yaw, pitch, inp, reacting ? b.lvl.aimSpeed * 0.35 : b.lvl.aimSpeed);
     if (reacting || !d || !gun) return;
+    if (d.kind === "knife") { if (dist > 1.1) this.steer(b, { x: o.x, z: o.z }, inp); inp.fire = dist < 1.75; return; }
     // stop before shooting at range (counter-strafe = no input → strong friction)
     if (dist > 8 && d.kind !== "smg" && d.kind !== "shotgun") { inp.fwd = 0; inp.right = 0; }
     else if (d.kind === "shotgun" && dist > 5) { inp.fwd = 1; }
