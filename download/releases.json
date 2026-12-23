@@ -1,5 +1,41 @@
 [
   {
+    "version": "3.220.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion.exe",
+    "size": 130679593,
+    "sha256": "d98a3acbe89d96780071cc06956c35d4c9ff95c17db9c106f1e34db847eb5afa",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.220.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion-3.220.0-win-x64.zip",
+      "size": 124824503,
+      "sha256": "50d41ee8ae8020a05445bf955ec3b7f6ceea0a01d0ecd1a9878950722475cede"
+    },
+    "notes": "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer). · **Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner. · **Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
+    "changes": {
+      "neu": [
+        "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer).",
+        "**Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner.",
+        "**Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
+        "**Nullpegel, eigene Waffe im Bild:** Blickwinkel, Abstand, Höhe, Seite und linke Hand sind einstellbar."
+      ],
+      "verbessert": [
+        "**Nullpegel, Bewegung:** Loslassen bremst weich, Gegensteuern stoppt sofort und macht den ersten Schuss genau. Sprünge lassen sich in der Luft lenken, Leitern klettern sich sauber, Mitspieler können aufeinander stehen. Treffer bremsen je nach Waffe.",
+        "**Nullpegel, Anzeige:** Leben, Weste, Munition, Ort und Namen sind klar lesbar und überlappen nicht mehr. Waffe und Mündungsfeuer lassen das Ziel frei.",
+        "**Nullpegel, Kaufmenü:** fünf Spalten, ab 1280×720 passt alles ohne Scrollen.",
+        "**Nullpegel, Resonator:** Die Verteidigung sieht ihn erst, wenn ihn jemand aus dem Team gesehen hat. Vorher hilft nur das Piepen, das gilt auch für Bots."
+      ],
+      "behoben": [
+        "Nullpegel: Westen, Werkzeug und Bojen gehen beim Kaufen für andere jetzt wirklich an die gewählte Person.",
+        "Nullpegel: Zurückgeben stellt genau den Zustand vor dem Kauf wieder her.",
+        "Nullpegel: Jedes Menüfenster lässt sich mit Zurück-Knopf und Esc schließen."
+      ]
+    },
+    "signature": "uL4MLStTXJdF2tKgk6+qEKh2QDySd1ycOydcTmKN+Fa7ZA/CD/lSv3egtC7DCjFxDVlX2rUg61FgleDcKEydKw=="
+  },
+  {
     "version": "3.219.0",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1294,29 +1330,5 @@
       "behoben": []
     },
     "signature": "46xrpwxsPnfCGVYcQVpjt+DJxtXjYMVVqzCay4xC7U4Ca0gKoqBiPs96pcG3kTP3CqS/9wjE7XRTVL+qY7Ntig=="
-  },
-  {
-    "version": "3.179.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion.exe",
-    "size": 109574878,
-    "sha256": "ac38ef62a3fb16d74713d2d290c289a7c174d389696c2e45572a0e6da6183871",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.179.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.179.0/PCGameLauncherCompanion-3.179.0-win-x64.zip",
-      "size": 103836506,
-      "sha256": "5a3f2b291b66893176ce4f520d4710548cc1e7341ebcda929fc515a0a2738c4b"
-    },
-    "notes": "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: wehende rote Fahne am Loch, Schatten unter dem Ball und eine Spur hinter dem rollenden Ball."
-      ],
-      "behoben": []
-    },
-    "signature": "F9CnqAiZ0mHiHwnXzDEbDrowOgoCJhTaBYIgM8Qt/SyNfdll5CGaCmj8YaeDtmBw1L8AdZMBzl0p1+Z+yeDZwQ=="
   }
 ]

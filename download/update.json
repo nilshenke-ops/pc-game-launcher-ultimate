@@ -1,28 +1,36 @@
 {
-  "version": "3.219.0",
+  "version": "3.220.0",
   "date": "2026-12-23",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.219.0/PCGameLauncherCompanion.exe",
-  "size": 130665774,
-  "sha256": "e592adc5bedcba9ac8645e12300de673b65c783f79fa173cfc73d8ad80e622da",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion.exe",
+  "size": 130679593,
+  "sha256": "d98a3acbe89d96780071cc06956c35d4c9ff95c17db9c106f1e34db847eb5afa",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.219.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.219.0/PCGameLauncherCompanion-3.219.0-win-x64.zip",
-    "size": 124809467,
-    "sha256": "59e4c85dff6fe2bb2cee6928ea08edbd98bc43cf0794eb2286292484cd4ee7e5"
+    "fileName": "PCGameLauncherCompanion-3.220.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion-3.220.0-win-x64.zip",
+    "size": 124824503,
+    "sha256": "50d41ee8ae8020a05445bf955ec3b7f6ceea0a01d0ecd1a9878950722475cede"
   },
-  "notes": "**Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen. · **Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder.",
+  "notes": "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer). · **Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner. · **Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
   "changes": {
     "neu": [
-      "**Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen."
+      "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer).",
+      "**Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner.",
+      "**Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
+      "**Nullpegel, eigene Waffe im Bild:** Blickwinkel, Abstand, Höhe, Seite und linke Hand sind einstellbar."
     ],
     "verbessert": [
-      "**Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder."
+      "**Nullpegel, Bewegung:** Loslassen bremst weich, Gegensteuern stoppt sofort und macht den ersten Schuss genau. Sprünge lassen sich in der Luft lenken, Leitern klettern sich sauber, Mitspieler können aufeinander stehen. Treffer bremsen je nach Waffe.",
+      "**Nullpegel, Anzeige:** Leben, Weste, Munition, Ort und Namen sind klar lesbar und überlappen nicht mehr. Waffe und Mündungsfeuer lassen das Ziel frei.",
+      "**Nullpegel, Kaufmenü:** fünf Spalten, ab 1280×720 passt alles ohne Scrollen.",
+      "**Nullpegel, Resonator:** Die Verteidigung sieht ihn erst, wenn ihn jemand aus dem Team gesehen hat. Vorher hilft nur das Piepen, das gilt auch für Bots."
     ],
     "behoben": [
-      "**Nullpegel online:** Nach dem Einsteigen konnten die eigenen Eingaben beim Gastgeber dauerhaft etwas zu spät ankommen."
+      "Nullpegel: Westen, Werkzeug und Bojen gehen beim Kaufen für andere jetzt wirklich an die gewählte Person.",
+      "Nullpegel: Zurückgeben stellt genau den Zustand vor dem Kauf wieder her.",
+      "Nullpegel: Jedes Menüfenster lässt sich mit Zurück-Knopf und Esc schließen."
     ]
   },
-  "signature": "Gnppt+fVRCR2PYtj2JuUxQm7KimeiG4wiP3Ykl8DDSn6rsbQFLDy4ewnMSqlFquUzVED+k384JQ6EN7liG2m4A=="
+  "signature": "uL4MLStTXJdF2tKgk6+qEKh2QDySd1ycOydcTmKN+Fa7ZA/CD/lSv3egtC7DCjFxDVlX2rUg61FgleDcKEydKw=="
 }
