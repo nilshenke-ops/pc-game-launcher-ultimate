@@ -15,6 +15,13 @@ type Mats = "wall" | "stone" | "ground" | "roof" | "planks" | "beams" | "cloth" 
 interface Style { tint: Tint; stone: boolean; tiled: boolean; wood: Tint; plinth: boolean; band: boolean; id: number }
 const EAVE = 0.4, PITCH = 0.42;
 
+/** All of the town that throws a shadow as one mesh: a single draw call into the shadow map, nothing in the picture itself. */
+function shadowOnly(parts: Geo[]) {
+  const g = new THREE.BufferGeometry(), n = parts.reduce((a, p) => a + p.pos.length, 0), pos = new Float32Array(n), idx = new Uint32Array(parts.reduce((a, p) => a + p.idx.length, 0)); let v = 0, i = 0;
+  for (const p of parts) { pos.set(p.pos, v); for (const k of p.idx) idx[i++] = k + v / 3; v += p.pos.length; }
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.castShadow = true; m.frustumCulled = false; m.onBeforeShadow = () => g.setDrawRange(0, Infinity); m.onAfterShadow = () => g.setDrawRange(0, 0); return m;
+}
 export class MapView {
   group = new THREE.Group(); floodMeshes: THREE.Mesh[] = []; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; look: Look; minimap: HTMLCanvasElement;
   private waterNorm: THREE.Texture; private occ: THREE.Texture; private floats: { o: THREE.Object3D; y: number; k: number }[] = []; private geo: Record<Mats, Geo>; private ivy: number[][] = []; private stamps = new Stamps(); private pictures: THREE.Mesh[] = []; private bulbs: V3[] = [];
@@ -34,7 +41,9 @@ export class MapView {
       wall: surf("plaster", { kind: "wall", second: "rubble", occ, dim, bump: 1.15 }), stone, ashlar: surf("ashlar", { occ, dim }), ground: surf(w.m.id === "siel" ? "cobble" : "oldroad", { kind: "ground", second: "gravel", occ, dim }), roof, planks, beams: surf("beams"), cloth: surf("cloth", { side: THREE.DoubleSide, bump: 0.7 }), metal: surf("metal", { metalness: 0.35 }),
       iron: new THREE.MeshStandardMaterial({ color: 0x24211f, roughness: 0.55, metalness: 0.7 }), glass: new THREE.MeshStandardMaterial({ color: 0x17222a, roughness: 0.08, metalness: 0.25, envMapIntensity: 1.1 }), water: waterMat,
     };
-    for (const k of Object.keys(G) as Mats[]) if (!G[k].empty) { const m = new THREE.Mesh(G[k].build(), mats[k]); m.castShadow = k !== "ground" && k !== "glass" && k !== "trim" && k !== "tiles" && k !== "boards"; m.receiveShadow = true; g.add(m); }
+    // drawn in blocks, so that only what the camera sees costs anything
+    const cast: Geo[] = []; for (const k of Object.keys(G) as Mats[]) if (!G[k].empty) { if (!["ground", "glass", "trim", "tiles", "boards", "water"].includes(k)) cast.push(G[k]); for (const part of k === "water" ? [G[k].build()] : G[k].chunks(24)) { const m = new THREE.Mesh(part, mats[k]); m.receiveShadow = true; g.add(m); } }
+    g.add(shadowOnly(cast));
     this.stamps.build(g, model); this.leaves(); this.lights();
     for (const p of this.pictures) { p.receiveShadow = true; g.add(p); }
     // light: the sun stands where the sky picture shows it

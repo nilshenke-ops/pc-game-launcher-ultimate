@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.218.0 – 2026-12-23
+
+### Neu
+- **Nullpegel online mit Freunden:** Raum öffnen, Link oder Code verschicken und zu 2 bis 8 Leuten spielen; Bots füllen auf 5 gegen 5 auf. Eingeladene brauchen nur den Link. Wer die Verbindung verliert, kommt zurück ins laufende Match.
+- **Nullpegel unter „Meine Spiele“:** eigener Eintrag mit Bild, eigener Menüpunkt, eigene Seite im ganzen Fenster. Auf Wunsch herunterladen (gegen Bots auch ohne Internet spielbar) und als eigene App auf den Startbildschirm legen.
+- **Nullpegel:** getroffene Figuren fallen je nach Treffer anders, Funksprüche werden gesprochen, weiche Schatten in Ecken.
+
+### Verbessert
+- **Nullpegel lädt schneller:** 12,5 statt 19 MB, auf Handy und iPad 5,7 MB.
+- **Nullpegel läuft leichter:** weniger Arbeit pro Bild; wenn es ruckelt, wird die Grafik in sechs Stufen angepasst.
+- **Nullpegel ist fairer:** Angriff und Verteidigung gewinnen auf allen vier Bot-Stufen etwa gleich oft. Menü für kleine Bildschirme neu geordnet.
+
+### Behoben
+- **Die Website startet wieder ohne Internet:** Das Speichern der App für unterwegs schlug bisher unbemerkt fehl.
+
 ## 3.217.0 – 2026-12-23
 
 ### Neu

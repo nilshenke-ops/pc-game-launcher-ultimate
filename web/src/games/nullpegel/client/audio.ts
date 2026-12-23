@@ -1,6 +1,7 @@
 // All sounds and music are synthesised at start-up into AudioBuffers (no sample files). 3D playback through HRTF panners,
 // wall occlusion via a low-pass, room reverb via a generated impulse response.
 import type { GrenadeId, WeaponId } from "../sim/data";
+import type { Settings } from "./settings";
 
 const SR = 44100;
 type Gen = (t: number, i: number) => number;
@@ -22,21 +23,22 @@ const SHOT: Record<WeaponId, ShotSpec> = {
 };
 
 export class Audio {
+  /** Radio messages read aloud, 0 = off. */ voice = 0.7; private voices: SpeechSynthesisVoice[] = [];
   ctx: AudioContext; master: GainNode; sfx: GainNode; music: GainNode; amb: GainNode; verb: ConvolverNode; verbIn: GainNode;
   bufs = new Map<string, AudioBuffer>(); musicSrc: AudioBufferSourceNode | null = null; musicKey = ""; ambSrc: AudioBufferSourceNode[] = [];
   listener = { x: 0, y: 0, z: 0 }; occlude: (x: number, y: number, z: number) => boolean = () => false; indoor = 0.3;
-  constructor(vol: { master: number; sfx: number; music: number; amb: number }) {
+  constructor(vol: Settings["vol"]) {
     this.ctx = new AudioContext({ latencyHint: "interactive" });
-    this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination);
+    this.master = this.ctx.createGain(); const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; this.master.connect(lim); lim.connect(this.ctx.destination); // nothing gets louder than this, however many shots fall at once
     const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(this.master);
     this.sfx = this.ctx.createGain(); this.sfx.connect(comp); this.music = this.ctx.createGain(); this.music.connect(this.master); this.amb = this.ctx.createGain(); this.amb.connect(this.master);
     this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(1.8, 2.6); this.verbIn = this.ctx.createGain(); this.verbIn.gain.value = 0.5; this.verbIn.connect(this.verb); this.verb.connect(comp);
     this.setVolumes(vol); this.build();
   }
-  setVolumes(v: { master: number; sfx: number; music: number; amb: number }) { this.master.gain.value = v.master; this.sfx.gain.value = v.sfx; this.music.gain.value = v.music * 0.5; this.amb.gain.value = v.amb * 0.6; }
+  setVolumes(v: Settings["vol"]) { this.voice = v.voice * v.master; this.master.gain.value = v.master; this.sfx.gain.value = v.sfx; this.music.gain.value = v.music * 0.5; this.amb.gain.value = v.amb * 0.6; }
   resume() { if (this.ctx.state !== "running") void this.ctx.resume(); }
   private impulse(sec: number, decay: number) { const n = Math.floor(SR * sec), b = this.ctx.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = rn() * Math.pow(1 - i / n, decay) * (i < 200 ? i / 200 : 1); } return b; }
-  private make(sec: number, gen: Gen) { const n = Math.max(1, Math.floor(SR * sec)), b = this.ctx.createBuffer(1, n, SR), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = gen(i / SR, i); let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i])); if (peak > 0.98) for (let i = 0; i < n; i++) d[i] *= 0.98 / peak; return b; }
+  private make(sec: number, gen: Gen) { const n = Math.max(1, Math.floor(SR * sec)), b = this.ctx.createBuffer(1, n, SR), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = gen(i / SR, i); let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i])); if (peak > 0.98) for (let i = 0; i < n; i++) d[i] *= 0.98 / peak; const f = Math.min(n >> 2, 160); for (let i = 0; i < f; i++) d[n - 1 - i] *= i / f; return b; } // the last 4 ms fade out: no click at the end
   private lp(cut: number) { const a = 1 - Math.exp(-2 * Math.PI * cut / SR); let y = 0; return (x: number) => (y += a * (x - y)); }
   private hp(cut: number) { const l = this.lp(cut); return (x: number) => x - l(x); }
 
@@ -59,13 +61,14 @@ export class Audio {
     // footsteps per material, 4 variants each
     const mats: Record<string, [number, number, number]> = { concrete: [1400, 0.05, 0.0], metal: [3200, 0.09, 1.0], grate: [2600, 0.12, 0.8], wood: [700, 0.07, 0.0], water: [900, 0.22, 0.0], rail: [3000, 0.08, 1] };
     for (const [m, [cut, dec, ring]] of Object.entries(mats)) for (let v = 0; v < 4; v++) {
+      const even = { concrete: 1.3, wood: 1.5, water: 0.8 }[m] ?? 0.6; // about equally loud on every ground
       const l = this.lp(cut * (0.85 + v * 0.1)), l2 = this.lp(400 + v * 60), fr = 380 + v * 70 + (m === "grate" ? 260 : 0);
       this.bufs.set(`step:${m}:${v}`, this.make(m === "water" ? 0.4 : 0.2, (t) => {
         const heel = l(rn()) * Math.exp(-t / dec) * (t < 0.002 ? t / 0.002 : 1);
         const toe = t > 0.06 ? l2(rn()) * 0.5 * Math.exp(-(t - 0.06) / dec) : 0;
         const r = ring ? Math.sin(2 * Math.PI * fr * t) * ring * 0.25 * Math.exp(-t / 0.08) : 0;
         const splash = m === "water" ? l(rn()) * 0.8 * Math.exp(-Math.abs(t - 0.08) / 0.07) : 0;
-        return (heel + toe + r + splash) * 0.9;
+        return (heel + toe + r + splash) * even;
       }));
     }
     // impacts
@@ -75,6 +78,7 @@ export class Audio {
     const click = (f: number, d: number) => { const h = this.hp(f); return this.make(d + 0.03, (t) => h(rn()) * Math.exp(-t / d) * 0.8); };
     this.bufs.set("magout", click(1500, 0.03)); this.bufs.set("magin", click(2200, 0.025)); this.bufs.set("bolt", this.make(0.18, (t) => { const h = this.hp(1800); return (t < 0.02 ? h(rn()) : 0) + (t > 0.09 && t < 0.11 ? rn() * 0.7 : 0); }));
     this.bufs.set("shell", this.make(0.12, (t) => Math.sin(2 * Math.PI * 3800 * t) * 0.3 * Math.exp(-t / 0.03) + Math.sin(2 * Math.PI * 5200 * t) * 0.15 * Math.exp(-t / 0.02)));
+    this.bufs.set("squelch", (() => { const h = this.hp(900), l = this.lp(3200); return this.make(0.09, (t) => l(h(rn())) * Math.min(1, t / 0.004) * Math.exp(-t / 0.045)); })());
     this.bufs.set("empty", click(3000, 0.01)); this.bufs.set("draw", (() => { const l = this.lp(3000); return this.make(0.3, (t) => l(rn()) * 0.4 * Math.sin(Math.PI * Math.min(1, t / 0.3))); })());
     this.bufs.set("swish", (() => { const l = this.lp(2500); return this.make(0.22, (t) => l(rn()) * Math.sin(Math.PI * t / 0.22) * 0.9); })());
     this.bufs.set("jump", (() => { const l = this.lp(600); return this.make(0.12, (t) => l(rn()) * Math.exp(-t / 0.04)); })());
@@ -174,5 +178,13 @@ export class Audio {
     this.listener = { x, y, z }; const l = this.ctx.listener, t = this.ctx.currentTime;
     if (l.positionX) { l.positionX.setTargetAtTime(x, t, 0.01); l.positionY.setTargetAtTime(y, t, 0.01); l.positionZ.setTargetAtTime(z, t, 0.01); l.forwardX.setTargetAtTime(-Math.sin(yaw), t, 0.01); l.forwardY.setTargetAtTime(0, t, 0.01); l.forwardZ.setTargetAtTime(-Math.cos(yaw), t, 0.01); l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0; }
   }
-  close() { this.stopAmbience(); void this.ctx.close(); }
+  /** Radio message in the voice of the device (nothing leaves it): click, short sentence, click. Every speaker sounds a little different. */
+  say(text: string, lang: "de" | "en", who: number) {
+    const s = typeof speechSynthesis === "undefined" ? null : speechSynthesis; if (!s || this.voice < 0.02 || this.ctx.state !== "running" || s.pending) return;
+    if (!this.voices.length) this.voices = s.getVoices(); const own = this.voices.filter((v) => v.localService && v.lang.toLowerCase().startsWith(lang)); if (!own.length) { this.voices = []; return; }
+    const u = new SpeechSynthesisUtterance(text.replace(/–/g, ",")); u.voice = own[who % own.length]; u.lang = u.voice.lang; u.volume = Math.min(1, this.voice); u.rate = 1.18 + (who % 3) * 0.05; u.pitch = 0.8 + (who * 7 % 5) * 0.08;
+    u.onstart = () => this.play("squelch", { vol: 0.35 * this.voice }); u.onend = () => this.play("squelch", { vol: 0.25 * this.voice, rate: 0.85 }); s.speak(u);
+  }
+  hush() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
+  close() { this.hush(); this.stopAmbience(); void this.ctx.close(); }
 }

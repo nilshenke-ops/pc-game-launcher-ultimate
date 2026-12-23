@@ -120,7 +120,8 @@ export function useRoom<M>(game: string, onMessage: (d: M, from: number) => void
     const s = ws.current, others = peersRef.current.filter((p) => p.seat !== seatRef.current); if (!s || s.readyState !== 1 || !others.length) return;
     num.current = Math.max(num.current + 1, Date.now()); // still grows after the page was loaded again
     const o = { $f: num.current, d }, text = JSON.stringify(o), rest = others.filter((p) => !mesh.current?.send(p.seat, text));
-    try { if (rest.length === others.length) s.send(JSON.stringify({ t: "msg", d: o })); else for (const p of rest) s.send(JSON.stringify({ t: "msg", d: o, to: p.seat })); } catch { /* closing */ }
+    // several without a direct line: one message to all (whoever has it already drops the second copy) instead of one each
+    try { if (rest.length === others.length || rest.length > 1) s.send(JSON.stringify({ t: "msg", d: o })); else for (const p of rest) s.send(JSON.stringify({ t: "msg", d: o, to: p.seat })); } catch { /* closing */ }
   }, []);
   /** Do all other devices talk to this one directly right now? */
   const isDirect = useCallback(() => peersRef.current.every((p) => p.seat === seatRef.current || !!mesh.current?.up(p.seat)), []);

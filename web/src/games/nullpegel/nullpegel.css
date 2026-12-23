@@ -379,3 +379,25 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 .np-load p { margin: 0; color: var(--np-dim); font-variant-numeric: tabular-nums; }
 .np-loadbar { width: min(420px, 74vw); height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
 .np-loadbar i { display: block; height: 100%; background: var(--np-yellow); transform-origin: left; transition: transform 0.2s ease-out; }
+
+/* with friends */
+.np-input { width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--np-line); border-radius: 10px; padding: 11px 14px; color: var(--np-ink); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.np-input:focus-visible { outline: 2px solid var(--np-yellow); outline-offset: 1px; }
+.np-input.code { text-transform: uppercase; letter-spacing: 0.3em; font-weight: 750; text-align: center; }
+.np-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 16px; }
+.np-ways .np-card { display: flex; flex-direction: column; gap: 10px; } .np-ways .np-card p { margin: 0; color: var(--np-dim); font-size: 14px; } .np-ways .np-btn { margin-top: auto; align-items: center; text-align: center; }
+.np-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(226, 88, 56, 0.16); border: 1px solid rgba(226, 88, 56, 0.5); }
+.np-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(242, 194, 48, 0.08); border: 1px solid var(--np-line); margin-top: 8px; }
+.np-invite > div { margin-right: auto; display: flex; flex-direction: column; } .np-invite small { color: var(--np-dim); font-size: 12px; } .np-invite b { font-size: 24px; letter-spacing: 0.2em; color: var(--np-yellow); user-select: text; -webkit-user-select: text; }
+.np-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.np-side { --c: #3fd0dc; border: 1px solid rgba(255, 255, 255, 0.12); border-top: 3px solid var(--c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; } .np-side.br { --c: #ff8a5c; } .np-side.on { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.np-lobby .np-side header { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 2px 8px; margin: 0; } .np-side header b { color: var(--c); } .np-side small { color: var(--np-dim); font-size: 12px; }
+.np-side ul, .np-all { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } .np-side li, .np-all li { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; } .np-side li svg, .np-all li svg { color: var(--np-yellow); flex: none; } .np-side li em { font-style: normal; font-size: 12px; color: var(--np-dim); } .np-lobby li.bots { color: var(--np-dim); font-size: 14px; }
+.np-side .np-btn { margin-top: auto; align-self: flex-start; } .np-all { flex-flow: row wrap; gap: 6px 16px; margin-top: 12px; }
+.np-lobby fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .np-lobby fieldset:disabled button { cursor: default; opacity: 0.5; } .np-lobby fieldset:disabled button.on { opacity: 1; }
+.np-wait { color: var(--np-dim); align-self: center; }
+.np-netnote { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(6, 20, 24, 0.9); border: 1px solid var(--np-yellow); color: var(--np-ink); font-weight: 650; text-align: center; max-width: 88vw; }
+.np-storebtn { align-self: flex-start; } .np-store p { margin: 6px 0; } .np-store small { color: var(--np-dim); } .np-storego { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.np-menu { overflow-y: auto; } .np-menu-col { justify-content: safe center; }
+@media (max-height: 860px) { .np-menu { padding-block: 16px; } .np-menu-col { gap: 10px; } .np-menu-col .np-nav { gap: 6px; } .np-menu-col .np-btn.big { padding: 8px 16px; } }
+@media (max-height: 520px) and (min-width: 560px) { .np-menu-col .np-nav { display: grid; grid-template-columns: 1fr 1fr; } }
