@@ -23,7 +23,7 @@ class Brain {
   target = -1; reactEnd = 0; lastSeen = new Map<number, number>(); mem = new Map<number, Memory>();
   order: { x: number; z: number; until: number } | null = null;
   aimVY = 0; aimVP = 0; errY = 0; errP = 0; headShot = false; burst = 0; pauseUntil = 0; strafe = 1; strafeT = 0;
-  hold: (V & { look: V }) | null = null; holdCrouch = false; lookAt: V | null = null; lookUntil = 0; pathLookT = -9; pathLookV: V | null = null;
+  hold: (V & { look: V }) | null = null; holdCrouch = false; gathered = false; lookAt: V | null = null; lookUntil = 0; pathLookT = -9; pathLookV: V | null = null;
   nadePlan: { kind: GrenadeId; from: V; to: V } | null = null; nadeStage = 0; nadeT = 0; nadeAim: { yaw: number; pitch: number; power: number } | null = null;
   retreat = false; lastCall = 0; reloadWant = false; waitUntil = 0; scoped = false; listen = 0;
   constructor(p: Player, lvl: BotLevel) { this.p = p; this.lvl = BOT_LEVELS[lvl]; }
@@ -69,7 +69,7 @@ export class BotDirector {
     const roles: Role[] = ["entry", "support", "awp", "flank", "anchor"];
     let i = 0;
     for (const b of this.brains.values()) {
-      b.role = roles[i++ % 5]; b.target = -1; b.mem.clear(); b.lastSeen.clear(); b.path = []; b.goal = null; b.goalKey = ""; b.hold = null; b.retreat = false;
+      b.role = roles[i++ % 5]; b.target = -1; b.mem.clear(); b.lastSeen.clear(); b.path = []; b.goal = null; b.goalKey = ""; b.hold = null; b.retreat = false; b.gathered = false;
       b.nadePlan = null; b.nadeStage = 0; b.lane = []; b.laneI = 0; b.waitUntil = 0; b.scoped = false; b.listen = 0; b.order = null; b.errY = b.errP = 0;
     }
     this.assign();
@@ -89,11 +89,11 @@ export class BotDirector {
       const sp = g.world.m.nadeSpots.filter((n) => n.site === site);
       if (sp.length && g.r() < b.lvl.nades) { const n = sp[i % sp.length]; b.nadePlan = { kind: n.kind, from: mid(n.from), to: mid(n.to) }; }
     });
-    const holds = g.world.m.holds;
-    const pick = (s: "A" | "B" | "mid", k: number) => { const hs = holds.filter((h) => h.site === s); return hs[k % hs.length]; };
+    const holds = g.world.m.holds, turn = Math.floor(g.r() * 12); // other posts every round
+    const pick = (s: "A" | "B" | "mid", k: number) => { const hs = holds.filter((h) => h.site === s); return hs[(k + turn) % hs.length]; };
     const def212: ("A" | "B" | "mid")[] = this.plans.def === "stackA" ? ["A", "A", "A", "mid", "B"] : this.plans.def === "stackB" ? ["B", "B", "B", "mid", "A"] : ["A", "A", "mid", "B", "B"];
     const count: Record<string, number> = {};
-    def.forEach((b, i) => { const s = def212[i % 5]; count[s] = (count[s] ?? 0) + 1; const h = pick(s, count[s] - 1); b.hold = { x: h.x, z: h.z, y: h.y, look: mid(h.look) }; b.holdCrouch = g.r() < 0.3; });
+    def.forEach((b, i) => { const s = def212[i % 5]; count[s] = (count[s] ?? 0) + 1; const h = pick(s, count[s] - 1); b.hold = { x: h.x, z: h.z, y: h.y, look: mid(h.look) }; const y = h.y ?? g.world.top(h.x, h.z), ly = g.world.top(h.look.x, h.look.z, y + 1); b.holdCrouch = g.r() < 0.3 && g.world.los(h.x + 0.001, y + 1.1, h.z + 0.001, h.look.x, ly + 1.4, h.look.z, false); });
     if (this.plans.def === "push" && def[2]) def[2].lane = g.world.m.push;
   }
 
@@ -200,7 +200,11 @@ export class BotDirector {
         const d = away(p, res);
         const threat = [...b.mem.values()].some((m) => t - m.t < 2.5 && Math.hypot(m.x - res.x, m.z - res.z) < 14);
         const mates = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p && Math.hypot(o.x - res.x, o.z - res.z) < 25).length;
-        if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; look = { x: res.x, z: res.z }; down = Math.atan2(res.y + 0.15 - p.eye, Math.max(0.05, d)); }
+        // retake together: gather out of sight and go in as a group, as long as the time allows it
+        const left = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p), close = left.filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < 10).length, meet = g.world.m.rally?.[res.site];
+        if (meet && !b.gathered) { const m = away(p, meet); if (b.lvl.tactics < 1 || !left.length || d < 15 || res.fuseEnd - t < 21 || (m < 7 && close >= Math.min(2, left.length))) b.gathered = true; }
+        if (meet && !b.gathered) { moveTo = { x: meet.x, z: meet.z }; if (away(p, meet) < 2) { stop = true; look = { x: res.x, z: res.z }; } }
+        else if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; look = { x: res.x, z: res.z }; down = Math.atan2(res.y + 0.15 - p.eye, Math.max(0.05, d)); }
         else if (!threat || mates >= 1 || res.fuseEnd - t < 15) moveTo = { x: res.x, z: res.z, y: res.y };
         else moveTo = this.free(res.x + (res.site === "A" ? 10 : -6), res.z + 8, res.y);
       } else if (b.lane.length && b.laneI < b.lane.length && t - g.roundStart < 40) moveTo = this.laneGoal(b);

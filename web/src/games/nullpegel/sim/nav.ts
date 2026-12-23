@@ -40,7 +40,7 @@ export class Nav {
           if (!this.fits(mx, mz, 0.3, hi, 0.3, DUCK) || w.groundUnder(mx, mz, 0.1, hi + 0.3) < Math.min(y, v) - 0.45) continue;
           out.push(n, L + (this.low[n] ? 1.2 : 0), 0); any = true;
         } else if (!diag && Math.abs(v - y) < 3.4 && this.fits(mx, mz, 0.3, hi, 0.1, DUCK) && this.fits(v < y ? cx + dx : cx, v < y ? cz + dz : cz, R, hi, 0.1, DUCK)) {
-          if (v < y) { out.push(n, L + 1.5 + (y - v) * 0.6, 2); any = true; } else if (v - y < 1.12) { out.push(n, L + 3.5, 1); any = true; }
+          if (v < y) { if (w.groundUnder(cx + dx, cz + dz, 0.3, hi + 0.2) > v + 0.6) continue; /* a floor in between */ out.push(n, L + 1.5 + (y - v) * 0.6, 2); any = true; } else if (v - y < 1.12) { out.push(n, L + 3.5, 1); any = true; }
         }
       }
       if (!any) this.wall[i] = true;

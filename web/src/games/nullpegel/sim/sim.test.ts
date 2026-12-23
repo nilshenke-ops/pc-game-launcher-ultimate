@@ -71,11 +71,11 @@ describe("nullpegel damage", () => {
     const g = new Game({ seed: 9, humans: 0 }); toLive(g);
     const [a, v] = [g.players.find((p) => g.side(p) === 1)!, g.players.find((p) => g.side(p) === 0)!];
     for (const o of g.players) if (o !== a && o !== v) { o.x = 70 + o.id; o.z = 95; }
-    // wooden partition inside the lock house (row z=40, x 40..46)
+    // wooden partition inside the lock house (z = 40, x 38…48)
     a.x = 44.5; a.z = 44.5; a.y = 0; v.x = 44.5; v.z = 37.5; v.y = 0; v.armor = 0; v.hp = 100;
     g.bullet(a, "lotse", a.x, 1.2, a.z, 0, 0, -1, true); expect(v.hp).toBeLessThan(100);
-    // concrete wall between pump hall and Schleusenplatz
-    v.hp = 100; a.x = 31.5; a.z = 26.5; v.x = 25.5; v.z = 26.5;
+    // a whole house: the windlass house on the lock square
+    v.hp = 100; a.x = 43.5; a.z = 20; v.x = 34.5; v.z = 20;
     g.bullet(a, "leuchtturm", a.x, 1.2, a.z, -1, 0, 0, true); expect(v.hp).toBe(100);
   });
 });

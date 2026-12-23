@@ -17,10 +17,13 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Resonator:** Die Verteidigung erfährt den Ort durch Sehen. Bots dürfen ihn auch am Piepen erkennen (unter 26 m) und sagen ihn dann an. Sonst laufen sie erst zur näheren Station.
 - **Kaufen für andere:** Alles ist übertragbar, bezahlt wird vom eigenen Geld. Eine abgegebene Waffe kommt bei der Rückgabe nicht zurück, wenn sie inzwischen jemand aufgehoben hat.
 - **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.
+- **Karten aus Körpern:** Wand, Boden, Treppe und Dach sind dieselben Körper, die Spieler, Kugeln, Rauch und Bots aufhalten. Das Bild wird daraus gezeichnet. Nur Rahmen, Rinnen und Simse kommen als Zierde dazu.
+- **Rückeroberung:** Verteidiger sammeln sich an einem verdeckten Platz und gehen zusammen hinein, solange die Zeit reicht. Einzeln starben sie im Test 28-mal so oft wie die Angreifer.
+- **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
 
 ## Hier nicht prüfbar
-- **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es 170 bis 360 Zeichenaufrufe und
-  0,5 bis 0,8 Millionen Dreiecke, mit Schatten 1,1 bis 1,5 Millionen. Ruckelt es, senkt das Spiel die Grafik in sechs Stufen von selbst.
+- **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es je Bild mit Schatten 460 bis 490 Zeichenaufrufe,
+  auf Siel 0,4 und in der Werft 1,6 Millionen Dreiecke (je ein Standort gemessen). Ruckelt es, senkt das Spiel die Grafik in sechs Stufen von selbst.
 - **Echte Handys und iPads:** nur mit nachgestellten Bildschirmgrößen geprüft.
 - **Klang:** Pegel, Übersteuerung und Knacken sind gemessen, angehört hat ihn niemand.
 - **Online über weite Strecken:** mit zwei Browsern auf einem Rechner geprüft, nicht zwischen echten Anschlüssen.

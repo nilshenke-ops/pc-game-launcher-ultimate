@@ -8,7 +8,7 @@ import type { Surface } from "./assets";
 /** Blurred occupancy of everything taller than knee height – cheap, stable ambient occlusion for ground and walls. */
 export function occlusionTexture(w: World) {
   const S = 4, W = w.w * S, H = w.d * S; let a = new Float32Array(W * H), b = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = w.m.cells[Math.floor(y / S) * w.w + Math.floor(x / S)]; a[y * W + x] = c.ch === "w" ? 0 : Math.min(1, Math.max(0, c.top / 1.1)); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = w.m.cells[Math.floor(y / S) * w.w + Math.floor(x / S)]; a[y * W + x] = w.m.style === "solids" ? (w.inside((x + 0.5) / S, Math.min(0, c.top) + 0.45, (y + 0.5) / S) ? 1 : 0) : c.ch === "w" ? 0 : Math.min(1, Math.max(0, c.top / 1.1)); }
   const R = 3;
   for (let pass = 0; pass < 2; pass++) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += a[y * W + Math.min(W - 1, Math.max(0, x + k))]; b[y * W + x] = s / (2 * R + 1); }
@@ -51,7 +51,22 @@ const GROUND = `
   npC = mix(npC * vTint.rgb, sand * vTint.rgb, s); npX = mix(npX, sn.xyz, s);
   npC *= 0.80 + big * 0.36; npC *= 1.0 - smoothstep(0.60, 0.80, npF(q * 0.33 + 31.0)) * 0.26; npC *= 1.0 - npOcc * 0.45; }
 `;
-const FRAG = { wall: WALL, ground: GROUND, plain: PLAIN };
+const BRICK = `
+{ vec3 n = normalize(vWn); float u = abs(n.x) > 0.5 ? vWp.z + n.x * 31.0 : vWp.x + n.z * 57.0, y = vWp.y; vec2 q = vec2(u, y);
+  npOcc = smoothstep(0.22, 0.8, texture2D(uOcc, (vWp.xz + n.xz * 0.55) / uDim).r) * exp(-max(y - 0.5, 0.0) * 0.45) * step(0.0, y);
+  float big = npF(q * vec2(0.21, 0.33)), mid = npF(q * vec2(0.8, 1.3) + 4.0), fine = npF(q * 5.0); npC *= vTint.rgb * (0.76 + big * 0.5);
+  // limewash that has worn off the edges and near the ground
+  float lime = smoothstep(0.36, 0.44, vTint.a - smoothstep(0.9, 0.0, y) * 0.35 + (big - 0.5) * 0.35 + (mid - 0.5) * 0.35 + (fine - 0.5) * 0.12 - (1.0 - step(0.01, vTint.a)));
+  npC = mix(npC, mix(vec3(0.80, 0.79, 0.74), npC * 1.7, 0.16) * (0.86 + mid * 0.22), lime);
+  float salt = smoothstep(0.60, 0.80, mid) * smoothstep(3.4, 0.4, abs(y)) * (1.0 - lime); npC = mix(npC, npC * 0.7 + 0.16, salt * 0.55); // salt that bleeds out of the joints
+  float streak = smoothstep(0.55, 0.85, npN(vec2(u * 3.3, y * 0.14))) * smoothstep(1.0, 5.0, y); npC *= 1.0 - streak * 0.28;
+  float foot = exp(-max(y, 0.0) * 2.4); npC = mix(npC, vec3(0.16, 0.19, 0.10) * (0.6 + fine), foot * (0.15 + 0.5 * fine));
+  if (y < 0.0) { npC *= mix(vec3(1.0), vec3(0.42, 0.52, 0.38), smoothstep(-0.1, -1.7, y)); npX.z *= mix(1.0, 0.55, smoothstep(-0.1, -1.7, y)); }
+  npC *= 1.0 - npOcc * 0.30; }
+`;
+// oil paint on wood: the grain shows through a little, chipped where it is old
+const PAINT = `{ float l = dot(npC, vec3(0.33)), f = npF(vWp.xz * 3.0 + vWp.y * 2.3), chip = smoothstep(0.74, 0.80, npF(vWp.xz * 7.0 + vWp.yy * vec2(6.0, 9.0))); npC = mix(vTint.rgb * (0.80 + l * 0.35) * (0.86 + f * 0.22), npC * 0.8, chip * 0.7); npX.z = mix(0.55, npX.z, chip); npX.xy = mix(vec2(0.5), npX.xy, 0.5); npOcc = 0.0; }`;
+const FRAG = { paint: PAINT, brick: BRICK, wall: WALL, ground: GROUND, plain: PLAIN };
 export interface SurfOpts extends THREE.MeshStandardMaterialParameters { kind?: keyof typeof FRAG; second?: Surface; occ?: THREE.Texture | null; dim?: [number, number]; bump?: number }
 /** Standard material fed by a scanned surface: colour texture + texture with normal (R,G) and roughness (B). Tint comes from the vertices (vec4: rgb + amount). */
 export function surf(name: Surface, o: SurfOpts = {}) {

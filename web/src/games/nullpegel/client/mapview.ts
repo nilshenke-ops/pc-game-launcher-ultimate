@@ -7,11 +7,12 @@ import { model, picture } from "./assets";
 import { LOOKS } from "./looks";
 import type { Look } from "./looks";
 import { occlusionTexture, surf } from "./surface";
+import { buildVillage } from "./village";
 import { advert, plate, spray, waterNormal } from "./textures";
 import { Geo, Stamps, WHITE, crate, frameAt, rnd, shade, wallFrame } from "./town";
 import type { Frame, Tint, V3 } from "./town";
 
-type Mats = "wall" | "stone" | "ground" | "roof" | "planks" | "beams" | "cloth" | "metal" | "iron" | "glass" | "ashlar" | "water" | "trim" | "tiles" | "boards";
+type Mats = "wall" | "stone" | "ground" | "roof" | "planks" | "beams" | "cloth" | "metal" | "iron" | "glass" | "ashlar" | "water" | "trim" | "tiles" | "boards" | "brick" | "brick2" | "thatch" | "concrete" | "klinker" | "grass" | "floor" | "paint";
 interface Style { tint: Tint; stone: boolean; tiled: boolean; wood: Tint; plinth: boolean; band: boolean; id: number }
 const EAVE = 0.4, PITCH = 0.42;
 
@@ -27,12 +28,12 @@ export class MapView {
   private waterNorm: THREE.Texture; private occ: THREE.Texture; private floats: { o: THREE.Object3D; y: number; k: number }[] = []; private geo: Record<Mats, Geo>; private ivy: number[][] = []; private stamps = new Stamps(); private pictures: THREE.Mesh[] = []; private bulbs: V3[] = [];
   constructor(private w: World, private scene: THREE.Scene, quality: number) {
     const g = this.group, look = this.look = LOOKS[w.m.id], cx = w.w / 2, cz = w.d / 2, dim: [number, number] = [w.w, w.d]; scene.add(g);
-    const occ = this.occ = occlusionTexture(w), trim = new Geo(2.2), G = this.geo = { trim, tiles: new Geo(4.2), boards: new Geo(1.8), wall: new Geo(3), stone: new Geo(2.2, trim), ground: new Geo(w.m.id === "siel" ? 3 : 3.6), roof: new Geo(4.2), planks: new Geo(1.8), beams: new Geo(1.6), cloth: new Geo(1.1), metal: new Geo(1.4), iron: new Geo(1), glass: new Geo(1), ashlar: new Geo(2.4), water: new Geo(1) };
-    this.houses(); this.ground(); this.cargo(); this.harbour(); this.overhead(); this.skyline();
+    const occ = this.occ = occlusionTexture(w), trim = new Geo(2.2), G = this.geo = { trim, tiles: new Geo(4.2), boards: new Geo(1.8), wall: new Geo(3), stone: new Geo(2.2, trim), ground: new Geo(w.m.id === "siel" ? 3 : 3.6), roof: new Geo(4.2), planks: new Geo(1.8), beams: new Geo(1.6), cloth: new Geo(1.1), metal: new Geo(1.4), iron: new Geo(1), glass: new Geo(1), ashlar: new Geo(2.4), water: new Geo(1), brick: new Geo(2.6), brick2: new Geo(1.5), thatch: new Geo(2.6), concrete: new Geo(3), klinker: new Geo(2), grass: new Geo(4), floor: new Geo(3.4), paint: new Geo(1.8) };
+    const solids = w.m.style === "solids"; if (solids) buildVillage({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs }); else { this.houses(); this.ground(); this.cargo(); this.harbour(); this.overhead(); this.skyline(); }
     // water: harbour basin + flood channels (rise during the flood)
     this.waterNorm = waterNormal(); this.waterNorm.repeat.set(6, 6);
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x1d4a4c, roughness: 0.05, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
-    if (w.m.id === "siel") { const basin = new THREE.Mesh(new THREE.PlaneGeometry(14, 42), waterMat); basin.rotation.x = -Math.PI / 2; basin.position.set(19, -0.75, 62); basin.receiveShadow = true; g.add(basin); }
+    if (w.m.id === "siel") { const basin = new THREE.Mesh(new THREE.PlaneGeometry(16, 44), waterMat); basin.rotation.x = -Math.PI / 2; basin.position.set(19, -1.15, 62); basin.receiveShadow = true; g.add(basin); const s = model("ship").clone(); s.traverse((o) => { o.castShadow = o.receiveShadow = true; o.userData.shared = true; }); g.add(s); s.position.set(19, -2.5, 61); s.rotation.y = Math.PI / 2; this.floats.push({ o: s, y: -2.5, k: 1 }); }
     for (const r of w.m.flood) { const f = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), waterMat.clone()); f.rotation.x = -Math.PI / 2; f.position.set((r.x0 + r.x1) / 2, -9, (r.z0 + r.z1) / 2); f.visible = false; g.add(f); this.floodMeshes.push(f); }
     const sea = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.MeshStandardMaterial({ color: 0x2f5f72, roughness: 0.2, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.3, 0.3) })); sea.rotation.x = -Math.PI / 2; sea.position.set(cx, -2.8, cz); g.add(sea);
     // one mesh per material
@@ -40,9 +41,10 @@ export class MapView {
     const mats: Record<Mats, THREE.Material> = { trim: stone, tiles: roof, boards: planks,
       wall: surf("plaster", { kind: "wall", second: "rubble", occ, dim, bump: 1.15 }), stone, ashlar: surf("ashlar", { occ, dim }), ground: surf(w.m.id === "siel" ? "cobble" : "oldroad", { kind: "ground", second: "gravel", occ, dim }), roof, planks, beams: surf("beams"), cloth: surf("cloth", { side: THREE.DoubleSide, bump: 0.7 }), metal: surf("metal", { metalness: 0.35 }),
       iron: new THREE.MeshStandardMaterial({ color: 0x24211f, roughness: 0.55, metalness: 0.7 }), glass: new THREE.MeshStandardMaterial({ color: 0x17222a, roughness: 0.08, metalness: 0.25, envMapIntensity: 1.1 }), water: waterMat,
+      paint: surf("planks", { kind: "paint", bump: 0.6 }), brick: surf("brick", { kind: "brick", occ, dim, bump: 1.2 }), brick2: surf("brick2", { kind: "brick", occ, dim, bump: 1.1 }), thatch: surf("thatch", { bump: 1.4 }), concrete: surf("concrete", { occ, dim }), klinker: surf("klinker", { kind: "ground", second: "gravel", occ, dim }), grass: surf("grass", { kind: "ground", second: "gravel", occ, dim }), floor: surf("concrete", { kind: "ground", second: "gravel", occ, dim }),
     };
     // drawn in blocks, so that only what the camera sees costs anything
-    const cast: Geo[] = []; for (const k of Object.keys(G) as Mats[]) if (!G[k].empty) { if (!["ground", "glass", "trim", "tiles", "boards", "water"].includes(k)) cast.push(G[k]); for (const part of k === "water" ? [G[k].build()] : G[k].chunks(24)) { const m = new THREE.Mesh(part, mats[k]); m.receiveShadow = true; g.add(m); } }
+    const cast: Geo[] = []; for (const k of Object.keys(G) as Mats[]) if (!G[k].empty) { if (!["ground", "klinker", "floor", "glass", "trim", "tiles", "boards", "paint", "water"].includes(k)) cast.push(G[k]); for (const part of k === "water" ? [G[k].build()] : G[k].chunks(24)) { const m = new THREE.Mesh(part, mats[k]); m.receiveShadow = true; g.add(m); } }
     g.add(shadowOnly(cast));
     this.stamps.build(g, model); this.leaves(); this.lights();
     for (const p of this.pictures) { p.receiveShadow = true; g.add(p); }
@@ -273,11 +275,17 @@ export class MapView {
   private drawMinimap() {
     const w = this.w, c = document.createElement("canvas"), S = 3; c.width = w.w * S; c.height = w.d * S; const x = c.getContext("2d")!;
     for (let z = 0; z < w.d; z++) for (let i = 0; i < w.w; i++) { const cell = w.m.cells[z * w.w + i]; x.fillStyle = cell.ch === "#" ? "rgba(0,0,0,0)" : cell.ch === "b" ? "#173840" : cell.ch === "~" ? "#21505a" : cell.ch === "A" || cell.ch === "B" ? "#5c4f22" : cell.top > 1.2 ? "#3b4a50" : cell.top > 0.3 ? "#54666c" : "#7d9096"; x.fillRect(i * S, z * S, S, S); }
+    // buildings, floors above and cover come from the solids: walls bright, upper storeys lighter than the ground
+    if (w.m.style === "solids") for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) {
+      const X = (i + 0.5) / S, Z = (j + 0.5) / S, cell = w.cell(X, Z), y = Math.min(0, cell.top); let k = ""; if (cell.ch === "x") k = "#22343a";
+      for (const s of w.bodies(X | 0, Z | 0)) if (!s.only && X > s.x0 && X < s.x1 && Z > s.z0 && Z < s.z1 && s.look !== "none") { const deep = s.y1 <= y + 0.05; if (deep) continue; if (s.y0 <= y + 0.3 && s.y1 > y + 1.7 && !s.rise) k = s.x1 - s.x0 < 0.5 || s.z1 - s.z0 < 0.5 ? "#dfe6df" : s.mat === "wood" || s.mat === "metal" ? "#4c5a52" : "#22343a"; else if (!k && s.y0 <= y + 0.3 && !s.rise && s.y1 > y + 0.4) k = "#5d6b62"; else if (!k && s.rise && s.y1 <= 3.3 && s.y0 < 1) k = Math.floor((s.rise.ax === "x" ? X : Z) * 1.5) % 2 ? "#a7b4b2" : "#8a999a"; else if (!k && s.y0 > 2.4 && s.y1 < 3.3 && s.look === "grate") k = "#93a2a3"; }
+      if (k) { x.fillStyle = k; x.fillRect(i, j, 1, 1); }
+    }
     x.fillStyle = "#f2c230"; x.font = "bold 22px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; for (const s of w.m.sites) x.fillText(s.id, s.center.x * S, s.center.z * S); return c;
   }
   update(t: number, flood: number) {
     this.waterNorm.offset.set(t * 0.012, t * 0.02);
     for (const f of this.floats) { f.o.position.y = f.y + Math.sin(t * 0.7) * 0.05; f.o.rotation.x = Math.sin(t * 0.55) * 0.012 * f.k; }
-    for (const f of this.floodMeshes) { f.visible = flood > -2; f.position.y = flood; }
+    for (const f of this.floodMeshes) { f.visible = flood > -8; f.position.y = flood; }
   }
 }

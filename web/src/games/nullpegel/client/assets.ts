@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 
-export const SURFACES = ["plaster", "plaster2", "stone", "rubble", "ashlar", "cobble", "gravel", "oldroad", "roof", "planks", "beams", "cloth", "metal"] as const;
+export const SURFACES = ["plaster", "plaster2", "stone", "rubble", "ashlar", "cobble", "gravel", "oldroad", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass"] as const;
 export type Surface = (typeof SURFACES)[number];
 export const PROPS = ["cask", "drum", "chest", "mil", "gate", "lantern", "pot", "bucket", "ship"] as const;
 export type Prop = (typeof PROPS)[number];

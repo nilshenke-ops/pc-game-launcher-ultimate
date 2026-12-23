@@ -2,7 +2,8 @@ Free source material used for the models, textures and the sky of the game "Null
 =====================================================================================
 
 1) Poly Haven – https://polyhaven.com – licence: CC0 1.0 (public domain dedication)
-   Scanned surfaces (plaster, masonry, cobbles, roof tiles, wood, metal, cloth), several props (barrels, crates, door,
+   Scanned surfaces (plaster, masonry, cobbles, roof tiles, wood, metal, cloth, brick, thatch,
+   concrete, clinker, grass), several props (barrels, crates, door,
    lamp, flower pots, plants, sailing ship, bolt action rifle, pistol, knife, stick grenade …) and the sky.
    The exact list is in tools/nullpegel/fetch.py. Everything was reduced, repainted, recombined or rebuilt.
 
