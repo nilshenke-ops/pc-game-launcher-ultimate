@@ -260,9 +260,9 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   let hint = "";
   if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
   else if (h.alive && h.resonator && h.phase === "live") hint = L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
-  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
+  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
-  else if (h.canBuy && h.phase === "buy") hint = L(`[${kn(s.keys.buy)}] Kaufmenü`, `[${kn(s.keys.buy)}] buy menu`);
+  else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü · noch ${Math.ceil(h.buyLeft)} s`, `[${kn(s.keys.buy)}] buy menu · ${Math.ceil(h.buyLeft)} s left`);
   return (
     <div className={`np-hud ${h.recap ? "down" : ""}`}>
       <div className="np-top">
@@ -334,7 +334,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
       const n = /^Digit([1-9])$/.exec(ev.code)?.[1]; if (!n) { if (ev.code === "Backspace") setCat(null); return; }
-      ev.preventDefault(); ev.stopPropagation(); const i = Number(n) - 1;
+      ev.preventDefault(); ev.stopPropagation(); const i = Number(n) - 1; if (cat === null && i === 7) { eng.current?.again(); force((x) => x + 1); return; } if (cat === null && i === 8) { eng.current?.auto(); force((x) => x + 1); return; }
       if (cat === null) { if (i < BUY_CATS.length) setCat(i); } else { const it = BUY_CATS[cat].items[i]; if (it) act(it); setCat(null); }
     };
     window.addEventListener("keydown", key, true); return () => window.removeEventListener("keydown", key, true);
@@ -350,8 +350,10 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
         <header>
           <div><div className="np-kicker">{L("Kaufmenü", "Buy menu")} · {g.side(me) === 0 ? "Deichwacht" : "Brandung"}</div><h2>{free ? L("Alles frei", "Everything free") : <>{me.money.toLocaleString("de-DE")} <small>Taler</small></>}</h2></div>
           <div className="np-buy-meta">
-            {g.phase === "buy" && <span className="np-chip">{L(`Kaufzeit ${Math.ceil(g.phaseEnd - g.time)} s`, `Buy time ${Math.ceil(g.phaseEnd - g.time)} s`)}</span>}
+            {!free && g.minNext(me) > 0 && <span className="np-chip" title={L("Auch wenn ihr diese Runde verliert", "Even if you lose this round")}>{L(`Nächste Runde mindestens ${g.minNext(me).toLocaleString("de-DE")}`, `Next round at least ${g.minNext(me).toLocaleString("en-GB")}`)}</span>}
+            {h.buyLeft > 0 && <span className="np-chip">{L(`Kaufzeit ${Math.ceil(h.buyLeft)} s`, `Buy time ${Math.ceil(h.buyLeft)} s`)}</span>}
             {mates.length > 0 && <label className="np-for">{L("Kaufen für", "Buy for")} <select value={forId} onChange={(ev) => setForId(Number(ev.target.value))}><option value={-1}>{L("mich", "me")}</option>{mates.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.money})</option>)}</select></label>}
+            {!free && <><button className="np-btn ghost sm" disabled={!e?.lastBuy.length} onClick={() => { e?.again(); force((x) => x + 1); }}>{L("Wie letzte Runde", "Same as last round")} <kbd>8</kbd></button><button className="np-btn ghost sm" onClick={() => { e?.auto(); force((x) => x + 1); }}>{L("Automatisch", "Auto buy")} <kbd>9</kbd></button></>}
             <button className="np-btn ghost sm" data-back onClick={onClose}>{L("Schließen", "Close")} <kbd>B</kbd></button>
           </div>
         </header>
@@ -374,7 +376,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
             </section>
           ))}
         </div>
-        <footer className="np-buy-foot">{L(`Ziffern: Gruppe, dann Gegenstand · Rechtsklick oder ↺: in der Kaufzeit zurückgeben · höchstens ${MAX_GRENADES} Bojen`, `Digits: group, then item · right-click or ↺: refund during buy time · max ${MAX_GRENADES} grenades`)}{h.phase !== "buy" && !free && <b> · {L("Kaufzeit vorbei", "Buy time over")}</b>}</footer>
+        <footer className="np-buy-foot">{L(`Ziffern: Gruppe, dann Gegenstand · Rechtsklick oder ↺: in der Kaufzeit zurückgeben · höchstens ${MAX_GRENADES} Bojen`, `Digits: group, then item · right-click or ↺: refund during buy time · max ${MAX_GRENADES} grenades`)}{!h.canBuy && !free && <b> · {L("Kaufzeit vorbei", "Buy time over")}</b>}</footer>
       </div>
     </div>
   );

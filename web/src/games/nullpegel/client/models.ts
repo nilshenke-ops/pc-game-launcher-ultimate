@@ -41,6 +41,19 @@ export function plainWeapon(id: WeaponId, skin = 0, seed = 0.37, bare = false): 
 const pick = (names: string[]) => { const g = new THREE.Group(), src = model("nades"); for (const n of names) { const o = src.getObjectByName(n)?.clone(true); if (o) g.add(o); } each(g, (m) => { m.castShadow = m.receiveShadow = true; }); return g; };
 /** Grenades are buoys – every kind has its own body. */
 export const nadeModel = (kind: GrenadeId) => pick([kind]);
+/** The tool roll of the wardens: rolled canvas with straps, handles of the tools look out. */
+let roll: THREE.Group | null = null;
+export function kitModel() {
+  if (!roll) {
+    roll = new THREE.Group(); const cloth = new THREE.MeshStandardMaterial({ color: "#3d5a52", roughness: 0.95 }), strap = new THREE.MeshStandardMaterial({ color: "#5b3d22", roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: "#a9b2b5", roughness: 0.35, metalness: 0.9 }), grip = new THREE.MeshStandardMaterial({ color: "#c8792a", roughness: 0.6 });
+    const add = (g: THREE.BufferGeometry, m: Std, x: number, y: number, z: number, turn = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (turn) o.rotation.z = Math.PI / 2; o.castShadow = true; roll!.add(o); };
+    const pts = [...Array(40)].map((_, i) => { const a = i * 0.42, r = 0.018 + i * 0.00105; return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); }), shape = new THREE.Shape([...pts, ...pts.map((p) => p.clone().multiplyScalar(0.86)).reverse()]);
+    const g = new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: false }); const m = new THREE.Mesh(g, cloth); m.rotation.y = Math.PI / 2; m.position.set(-0.15, 0.06, 0); m.castShadow = true; roll.add(m);
+    for (const x of [-0.08, 0.08]) { add(new THREE.TorusGeometry(0.062, 0.006, 8, 28), strap, x, 0.06, 0, false); roll.children[roll.children.length - 1].rotation.y = Math.PI / 2; add(new THREE.BoxGeometry(0.018, 0.022, 0.006), steel, x, 0.06, 0.066, false); }
+    for (const [y, z, l, mt] of [[0.075, 0.012, 0.05, grip], [0.05, -0.02, 0.07, steel], [0.055, 0.022, 0.04, grip]] as [number, number, number, Std][]) add(new THREE.CylinderGeometry(0.009, 0.007, l, 10), mt, 0.15 + l / 2, y, z);
+  }
+  return roll.clone();
+}
 /** The resonator; its child „core“ glows. */
 export function resonatorModel() { const g = pick(["res", "core"]), c = g.getObjectByName("core") as THREE.Mesh; c.material = (c.material as Std).clone(); return g; }
 

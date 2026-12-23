@@ -247,6 +247,18 @@ export class World {
     return out;
   }
   clearSmoke(cells: number[], id: number) { for (const i of cells) if (this.smoke[i] === id) this.smoke[i] = 0; }
+  /** Way through the open from a point to every cell within `reach` (metres): over low things, around walls. */
+  spread(x: number, z: number, reach: number): Map<number, number> {
+    const W = this.w, s = Math.floor(z) * W + Math.floor(x), done = new Map<number, number>(), h = new Heap(), best = new Map<number, number>([[s, 0]]); h.push(s, 0);
+    while (h.size) {
+      const c = h.pop(), d = best.get(c)!; if (done.has(c)) continue; done.set(c, d); const cx = c % W, cz = (c / W) | 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx, nz = cz + dz, n = nz * W + nx, nd = d + Math.hypot(dx, dz); if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= W || nz >= this.d || nd > reach || done.has(n) || this.m.cells[n].top > 2) continue;
+        if (dx && dz && (this.m.cells[cz * W + nx].top > 2 || this.m.cells[nz * W + cx].top > 2)) continue; if (nd < (best.get(n) ?? 1e9)) { best.set(n, nd); h.push(n, nd); }
+      }
+    }
+    return done;
+  }
   walkable(ix: number, iz: number) { const c = this.m.cells[iz * this.w + ix]; return !!c && c.top < 1.2 && c.mat !== "rail" && c.top > -1; }
 }
 export interface TraceHit { dist: number; mat: Mat | "smoke" | null; cell: number; normal: [number, number, number]; top: number }

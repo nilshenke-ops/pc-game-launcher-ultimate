@@ -80,12 +80,15 @@ export const TAG: Record<Kind, number> = { pistol: 0.35, smg: 0.4, shotgun: 0.5,
 
 export const ECON = {
   start: 800, max: 16000, win: 3250, winObjective: 3500, lossBase: 1400, lossStep: 500, lossMax: 3400, plantDefuse: 300,
+  defenceKill: 50, // every defender, for each attacker taken out
   plantLossBonus: 600, // attackers get this on a lost round in which they planted
 };
 export const TIMES = {
-  buy: 15, round: 110, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 5, flood: 45, freezeHalf: 0,
+  buy: 15, /** still buying in the own start area after the start of the round */ buyLate: 5, buyArea: 9, round: 115, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 7, flood: 45, freezeHalf: 0,
   dmRespawn: 2, tick: 1 / 64,
 };
+/** Blast of the resonator: spreads over open ground from its middle, walls make it take the long way round. */
+export const BLAST = { reach: 24, full: 8, damage: 500, speed: 45, behind: 0.6 };
 export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000, team: 60 };
 /** Weapon ladder: from easy to hard, the knife decides. */
 export const LADDER: WeaponId[] = ["stint", "kescher", "lotse", "brecher", "walross", "dorn", "leuchtturm", "anker", "moewe", "messer"];
@@ -102,8 +105,8 @@ export const BOT_LEVELS = {
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
-  siel: { leicht: 0.015, normal: 0.075, schwer: -0.02, experte: -0.05 },
-  werft: { leicht: 0.14, normal: 0.17, schwer: 0.02, experte: 0.06 },
+  siel: { leicht: 0.015, normal: 0.075, schwer: -0.05, experte: -0.07 },
+  werft: { leicht: 0.14, normal: 0.17, schwer: 0.06, experte: 0.0 },
 };
 
 export const FACTION = [
