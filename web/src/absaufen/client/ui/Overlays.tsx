@@ -11,6 +11,7 @@ import { playerName } from "../../../lib/play-online";
 import { EmoteIcon, Icon } from "./icons";
 import { Btn, Dot, Plate } from "./parts";
 import { Tasks } from "./Phases";
+import { CrewTools, RoomLock } from "./Crew";
 
 const close = () => { setUi({ overlay: "none" }); game.world?.input.lock(); };
 
@@ -43,7 +44,7 @@ export function SettingsMenu() {
           <p>{voice === "on" ? t.voiceOn : voice === "denied" ? t.voiceDenied : t.voiceOff}</p>
           <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn>
           {voice === "on" && Object.values(links).includes("failed") && <p className="ab-bad" role="status" data-testid="voice-help">{t.voiceHelp}</p>}</>}
-          {state && state.players.length > 1 && <><h3>{t.crew}</h3><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b>{voice === "on" && links[x.id] && <small className={links[x.id] === "failed" ? "ab-bad" : ""}>{t.voiceState[links[x.id]]}</small>}<Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn></li>; })}</ul></>}
+          {state && state.players.length > 1 && <><h3>{t.crew}</h3><RoomLock /><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b>{voice === "on" && links[x.id] && <small className={links[x.id] === "failed" ? "ab-bad" : ""}>{t.voiceState[links[x.id]]}</small>}<Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn><CrewTools p={x} /></li>; })}</ul></>}
           {!touch && <><h3>{t.controls}</h3><dl className="ab-keys">{t.keys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
           <h3>{t.pad}</h3><p>{t.padHint}</p><dl className="ab-keys">{t.padKeys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>

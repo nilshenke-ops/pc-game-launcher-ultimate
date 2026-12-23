@@ -39,11 +39,12 @@ export abstract class RoomHarbour extends RoomItems {
       if (isUpgrade(o.id)) { st.upgrades[o.id] = (st.upgrades[o.id] ?? 0) + 1; } else st.orders.push(o.id);
       this.note("note.bought", { name: p.pub.name, item: o.id }, "info");
     }
-    this.fx("buy", { pid: p.id });
+    this.fx("buy", { pid: p.id }); this.keepSoon();
   }
   protected onReroll(p: Player, what: "shop" | "quest") {
     const st = this.st;
     if (st.phase !== "harbour") return;
+    this.keepSoon();
     if (what === "shop") {
       const cost = MARKS.reroll + st.rerolls * MARKS.rerollStep;
       if (st.marks < cost) return this.tell(p, "err.marks");
@@ -71,6 +72,7 @@ export abstract class RoomHarbour extends RoomItems {
   protected onQuest(p: Player, take: boolean) {
     const st = this.st;
     if (st.phase !== "harbour" || !st.quest || st.quest.taken) return;
+    this.keepSoon();
     if (take) { st.quest.taken = true; this.note("note.questTaken", { name: p.pub.name }, "info"); this.fx("stamp", { pid: p.id }); }
     else { delete st.quest; this.note("note.questNo", { name: p.pub.name }, "info"); }
   }
@@ -82,6 +84,7 @@ export abstract class RoomHarbour extends RoomItems {
     if (st.phase !== "harbour" || price === undefined) return;
     if (st.marks < price) return this.tell(p, "err.marks");
     st.marks -= price; p.pub[kind] = i;
+    this.keepSoon();
     if (p.conn) this.opts.send(p.conn, { t: "unlock", kind, i });
     this.fx("buy", { pid: p.id });
   }
@@ -90,14 +93,14 @@ export abstract class RoomHarbour extends RoomItems {
     if (p.pub.off.includes(part)) return;
     if (st.phase === "payday") return this.pawnForBill(p, part);
     if (st.phase !== "harbour") return;
-    this.takePart(p, part); this.addMarks(PARTS[part].marks);
+    this.takePart(p, part); this.addMarks(PARTS[part].marks); this.keepSoon();
     this.note("note.pawn", { name: p.pub.name, marks: PARTS[part].marks }, "info");
   }
   protected onRedeem(p: Player, pid: string, part: PartId) {
     const st = this.st, q = this.players.get(pid), cost = PARTS[part].marks + REDEEM_EXTRA;
     if (st.phase !== "harbour" || !q || !q.pub.off.includes(part)) return;
     if (st.marks < cost) return this.tell(p, "err.marks");
-    st.marks -= cost; q.pub.off = q.pub.off.filter((x) => x !== part);
+    st.marks -= cost; this.keepSoon(); q.pub.off = q.pub.off.filter((x) => x !== part);
     if (part === "legs") this.release(q);
     this.note("note.redeem", { name: q.pub.name, other: p.pub.name }, "good"); this.fx("part_on", { pid: q.id });
   }

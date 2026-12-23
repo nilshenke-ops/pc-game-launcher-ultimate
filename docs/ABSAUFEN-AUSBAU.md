@@ -17,7 +17,7 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [~] F4 Laden nach Personenzahl
 - [~] F5 Treffpunkt ist nicht der Startort
 - [~] F6 Tische mehrfach, mehr Mehrspieler-Tische
-- [ ] F7 Speicherstände (siehe 17)
+- [x] F7 Speicherstände (siehe 17)
 - [~] F8 Happy Hour nur an nutzbaren Tischen
 - [~] F9 Schalter „Zeit anzeigen“, anfangs an
 - [ ] F10 Simulation mit den echten Modulen (siehe 18)
@@ -76,12 +76,12 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [ ] Computer, Android, iPhone quer, iPad, Controller
 
 ## 17 Räume und Spielstände
-- [ ] 3 Spielstände (Name, Runde, Abschnitt, Kasse, Marken, Crew, Datum), fortsetzen, umbenennen, löschen
-- [ ] Beim Anlegen fest: Normal / Schwer ×1,15 / Extrem ×1,3; 3, 5, 7, 10 min oder ohne; Startgeld, Startmarken; Endlos; ohne Limit
-- [ ] Ohne Zeit steigt das Wasser mit den Einsätzen, die Crew beendet selbst
-- [ ] Speichern nach jeder Runde und jedem Hafenbesuch; Cloud-Konto oder Gerät; signiert, Verändertes wird abgelehnt
-- [ ] Alte Fahrten und Einstellungen sauber übernommen oder beendet
-- [ ] Raum sperren, Person entfernen (kommt nicht zurück), Kapitän übergeben, Nachkommen
+- [x] 3 Spielstände (Name, Runde, Abschnitt, Kasse, Marken, Crew, Datum), fortsetzen, umbenennen, löschen
+- [x] Beim Anlegen fest: Normal / Schwer ×1,15 / Extrem ×1,3; 3, 5, 7, 10 min oder ohne; Startgeld, Startmarken; Endlos; ohne Limit
+- [~] Ohne Zeit steigt das Wasser mit den Einsätzen, die Crew beendet selbst
+- [~] Speichern nach jeder Runde und jedem Hafenbesuch; Cloud-Konto oder Gerät; signiert, Verändertes wird abgelehnt
+- [x] Alte Fahrten und Einstellungen sauber übernommen oder beendet
+- [x] Raum sperren, Person entfernen (kommt nicht zurück), Kapitän übergeben, Nachkommen
 
 ## 18 Balance
 - [ ] ≥ 10.000 Fahrten je Spielweise für 1, 3, 6 Personen mit echten Modulen, Gegenständen, Aufträgen, Jobs

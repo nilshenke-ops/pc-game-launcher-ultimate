@@ -4,6 +4,11 @@ import { z } from "zod";
 import { EMOTES, HATS, PART_IDS, PRICES, TRINKETS, WEAR, type ChoreId, type EmoteId, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
 import type { FeatId, QuestState } from "./quests";
 
+/** Goes up with every change that old and new pages could not play together. */
+export const PROTOCOL = 3;
+/** Longest sealed trip a server accepts */
+export const SAVE_MAX = 80_000;
+
 const num = z.number().finite();
 const table = z.string().max(16);
 export const clientMessage = z.discriminatedUnion("t", [
@@ -16,7 +21,7 @@ export const clientMessage = z.discriminatedUnion("t", [
     top: z.number().int().min(0).max(HATS.length - 1).optional(), wear: z.number().int().min(0).max(WEAR.length - 1).optional(), trinket: z.number().int().min(0).max(TRINKETS.length - 1).optional(),
   }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600) }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600) }),
   z.object({ t: z.literal("start") }),
   z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
   z.object({ t: z.literal("act"), table, a: z.enum(["cashout", "auto", "hit", "stand", "double", "split", "open", "pass", "leave", "press", "step", "draw", "roll", "go"]), n: num.min(0).max(1000).optional(), nums: z.array(z.number().int().min(0).max(4)).max(5).optional() }),
@@ -46,6 +51,9 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("rtc"), to: z.string().max(24), data: z.string().max(12000) }),
   z.object({ t: z.literal("voice"), on: z.boolean() }),
   z.object({ t: z.literal("again") }),
+  z.object({ t: z.literal("lock"), on: z.boolean() }),
+  z.object({ t: z.literal("kick"), pid: z.string().max(24) }),
+  z.object({ t: z.literal("captain"), pid: z.string().max(24) }),
   z.object({ t: z.literal("life"), won: num.min(0).max(9e15) }),
   z.object({ t: z.literal("hb"), at: num, away: z.boolean().optional() }),
 ]);
@@ -90,7 +98,7 @@ export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number;
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
   phaseUntil: number;
-  rules: Rules; roundSeconds: number;
+  rules: Rules; roundSeconds: number; /** nobody new comes aboard */ locked?: boolean;
   lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: string;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
@@ -121,6 +129,10 @@ export type ServerMessage =
   | { t: "feat"; id: FeatId }
   | { t: "unlock"; kind: "top" | "wear" | "trinket"; i: number }
   | { t: "rtc"; from: string; data: string }
+  /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
+  | { t: "save"; file: string; info?: SaveInfo }
   | { t: "hb"; at: number; now: number }
-  | { t: "error"; code: "full" | "notfound" | "exists" | "flood" | "bad" };
+  | { t: "error"; code: ErrorCode };
+export type ErrorCode = "full" | "notfound" | "exists" | "flood" | "bad" | "version" | "badsave" | "locked" | "kicked";
+export interface SaveInfo { round: number; money: number; marks: number; bill: number; endless: boolean; finale: boolean; names: string[] }
 export { PRICES };

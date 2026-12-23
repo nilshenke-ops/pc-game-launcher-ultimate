@@ -26,7 +26,7 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean; lev
   const send = (i: number, m: object) => room.message(conns[i], m);
   const each = (m: object) => conns.forEach((_, i) => send(i, m));
   const toHarbour = (rules?: object) => {
-    if (rules) send(0, { t: "rules", minutes: 5, difficulty: 1, noLimit: false, endless: false, marks: 4, harbour: 0, ...rules });
+    if (rules) send(0, { t: "rules", minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, ...rules });
     for (let i = 1; i < players; i++) send(i, { t: "ready", ready: true });
     send(0, { t: "start" });
   };

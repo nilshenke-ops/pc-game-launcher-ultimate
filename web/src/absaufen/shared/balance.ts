@@ -12,8 +12,9 @@ export const SURPLUS_SHARE = 0.75;          // this share of what is left over m
 export const ADVANCE_RATIO = 0.3;           // the advance fills the box up to this share of the bill
 export const CHORE_PAY = [0.075, 0.06, 0.05, 0.045]; // one board job pays this share of the bill, by section: the start forgives more
 export const CHORE_MIN_PAY = 20;
-/** The bills grow with the difficulty, but so does the till. What really makes a trip easier or harder is the wage for jobs. */
-export const chorePay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(bill * CHORE_PAY[sectionOf(round)] * (difficulty < 1 ? 1.4 : difficulty > 1 ? 0.7 : 1)));
+/** Wages, table limits and the advance follow the bill as it would be without the difficulty. If they grew along with it, a steeper bill would change nothing. */
+export const easeOf = (bill: number, difficulty = 1) => bill / difficulty;
+export const chorePay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * CHORE_PAY[sectionOf(round)]));
 export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
 export const MAX_MONEY = 9e15;              // everything stays a safe whole number
 export const BUOYS = 1;
@@ -26,16 +27,19 @@ export function nice(v: number): number {
   return Math.round(v / p) * p;
 }
 export const growthInto = (round: number) => (round <= 1 ? 1 : round <= ROUNDS ? BILLS[round - 1] / BILLS[round - 2] : ENDLESS_GROWTH + (round - ROUNDS - 1) * ENDLESS_STEP);
-export const firstBill = (players: number, difficulty = 1) => nice(BILLS[0] * teamFactor(players) * difficulty);
+export const firstBill = (players: number) => nice(BILLS[0] * teamFactor(players));
 /** The next bill. `surplus` is what the crew keeps after paying. Difficulty changes the growth, not every bill again. */
 export function nextBill(bill: number, surplus: number, round: number, difficulty = 1): number {
   return Math.min(1e15, nice((bill + SURPLUS_SHARE * Math.max(0, surplus)) * growthInto(round) * difficulty));
 }
-export const advanceFor = (bill: number, money: number) => Math.max(0, Math.round(bill * ADVANCE_RATIO) - money);
+export const advanceFor = (bill: number, money: number, difficulty = 1) => Math.max(0, Math.round(easeOf(bill, difficulty) * ADVANCE_RATIO) - money);
 
-export interface Rules { minutes: number; difficulty: number; noLimit: boolean; endless: boolean; marks: number; harbour: number }
-export const RULES: Rules = { minutes: 5, difficulty: 1, noLimit: false, endless: false, marks: 4, harbour: 0 };
-export const RULE_CHOICES = { minutes: [3, 5, 8, 0], difficulty: [0.94, 1, 1.06], marks: [0, 4, 12], harbour: [0, 60, 120] };
+export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number }
+export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0 };
+export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
+
+/** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */
+export const TIDE = { seconds: 300, base: 14, stakes: 9, flow: 4 };
 
 export const TIMING = {
   briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
@@ -111,7 +115,7 @@ export const SECTION_GAMES: GameId[][] = [
   ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
 ];
 export const TABLES_PER_ROUND = 14, MAX_COPIES = 3;
-export const tableLimit = (bill: number, game: GameId) => Math.max(MIN_BET, nice(bill * LIMIT_SHARE * GAME_INFO[game].limit));
+export const tableLimit = (bill: number, game: GameId, difficulty = 1) => Math.max(MIN_BET, nice(easeOf(bill, difficulty) * LIMIT_SHARE * GAME_INFO[game].limit));
 
 // Payout factors include the stake.
 export const CRABS = { chances: [0.35, 0.25, 0.18, 0.13, 0.09], factors: [2.8, 3.9, 5.4, 7.5, 10.8], raceSeconds: 12 };

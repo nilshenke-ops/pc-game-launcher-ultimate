@@ -148,7 +148,7 @@ export abstract class RoomTables extends RoomBase {
     if (error) return this.tell(p, error);
     if (!free && !this.book(p.id, t.s.game, -amount, `bet:${t.s.id}:${p.id}:${pick}:${this.ledger.nextId("b")}`)) return this.tell(p, "err.empty");
     p.free = false;
-    t.s.bets.push(bet);
+    t.s.bets.push(bet); this.raiseTide();
     st.stats.wagered += amount;
     p.emote = "";
     this.note(all ? "note.betAll" : "note.bet", { name: p.pub.name, amount, game: t.s.game, pick }, "info");
@@ -162,7 +162,7 @@ export abstract class RoomTables extends RoomBase {
     this.dirty = true;
   }
   /** No new bets: the clock has run out. */
-  protected get closing() { return this.st.roundSeconds > 0 ? this.st.timeLeft <= 0 : this.closed; }
+  protected get closing() { return this.closed || this.st.timeLeft <= 0; }
   protected closed = false;
 
   protected onAct(p: Player, tableId: string, a: ActionId, data: ActionData) {

@@ -24,21 +24,26 @@ export const de = {
     invited: "Du bist eingeladen: Crew {code}", medals: "Erfolge", guest: "Gast",
   },
   saves: {
-    title: "Deine Fahrten", empty: "Freier Platz", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
-    full: "Alle drei Plätze sind belegt. Lösche eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Jede Fahrt wird von selbst gespeichert, sobald ihr im ersten Hafen seid. Crew-Fahrten warten 30 Tage.",
-    endless: "Endlosfahrt", with: "mit {names}", newTrip: "Neue Fahrt",
+    title: "Deine Fahrten", empty: "Freier Platz", go: "Weiter: {name}", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
+    full: "Alle drei Plätze sind belegt. Lösche eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Eure Fahrt wird in jedem Hafen gespeichert. Sie gehört der Person, die sie gestartet hat.",
+    endless: "Endlosfahrt", with: "mit {names}", marks: "{n} Marken", nameSolo: "Allein auf See", nameCrew: "Fahrt mit {name}", name: "Name der Fahrt", keep: "Übernehmen", rename: "{name} umbenennen", finale: "Im Kapitänssaal",
+    others: "Bei anderen an Bord", of: "Fahrt von {name}", back: "Wieder an Bord", forget: "Fahrt von {name} aus der Liste nehmen",
   },
   rules: {
-    title: "Regeln dieser Fahrt", fixed: "Gelten fest, sobald ihr ablegt.", minutes: "Zeit pro Runde", minute: "{n} min", noClock: "Ohne Uhr", difficulty: "Schwierigkeit", levels: ["Ruhige See", "Normal", "Sturm"],
+    title: "Regeln dieser Fahrt", fixed: "Gelten fest, sobald ihr ablegt.", minutes: "Zeit pro Runde", minute: "{n} min", noClock: "Ohne Uhr", difficulty: "Schwierigkeit", levels: ["Normal", "Schwer", "Extrem"], money: "Geld am Start", moneys: ["Vorschuss", "Halbe Rechnung", "Ganze Rechnung"], tide: "Ohne Uhr steigt das Wasser mit jedem Einsatz. Ihr beendet die Runde selbst mit der Schlussglocke.",
     marks: "Marken am Start", harbour: "Zeit im Hafen", unlimited: "Ohne Grenze", seconds: "{n} s", noLimit: "Ohne Tischlimit", endless: "Endlosfahrt (kein Finale)", edit: "Regeln ändern", summary: "{time}, {level}",
   },
   errors: {
     full: "Diese Crew ist schon zu sechst.", notfound: "Diesen Raum gibt es nicht. Prüfe den Code oder gründe eine neue Crew.",
     exists: "Der Raum war gerade vergeben. Versuch es noch einmal.", bad: "Der Code hat 5 Zeichen, ohne 0, O, 1, I und L.",
     flood: "Zu viele Versuche. Warte eine Minute.", offline: "Der Spielserver antwortet nicht. Prüfe deine Internetverbindung.",
+    version: "Das Spiel wurde aktualisiert. Lade die Seite neu, dann geht es weiter.", badsave: "Dieser Spielstand wurde verändert oder ist beschädigt. Er lässt sich nicht öffnen.",
+    sleeps: "Diese Fahrt ruht gerade. Sobald die Person, die sie gestartet hat, sie fortsetzt, kommst du wieder an Bord.",
+    locked: "Die Crew hat den Raum abgeschlossen. Bitte sie, dir aufzumachen.", kicked: "Der Kapitän hat dich aus diesem Raum entfernt.",
     nogl: "Dein Browser kann kein 3D (WebGL 2) anzeigen. Aktualisiere den Browser oder schalte die Grafikbeschleunigung ein.",
     assets: "Das Spiel konnte nicht geladen werden. Prüfe die Verbindung und lade neu.", reload: "Neu laden",
   } as Record<string, string>,
+  crewTools: { open: "{name} verwalten", captain: "Zum Kapitän machen", kick: "Entfernen", kickSure: "Ja, entfernen", kickText: "{name} kommt mit diesem Link nicht wieder herein.", lock: "Raum abschließen: Niemand Neues kommt dazu", locked: "Der Raum ist abgeschlossen." },
   gfx: {
     title: "Das Bild startet neu", text: "Dein Browser hat das 3D-Bild abgebrochen. Gleich geht es weiter, dein Platz bleibt.",
     failed: "Das 3D-Bild startet nicht", help: "Schließe andere Tabs und Apps und versuch es noch einmal. Hilft das nicht, lade die Seite neu.", retry: "Noch einmal versuchen",
@@ -246,6 +251,7 @@ export const de = {
   ask: { title: "{name} zielt mit der Pfandharpune auf dich", text: "Gibst du dein Teil her: {part}? Das deckt bis zu {amount} der Rechnung.", yes: "Ja, nimm es", no: "Nein, meins", left: "{n} s" },
   notes: {
     "note.hatsBack": "Die Möwe lässt eure Hüte wieder fallen", "note.back": "{name} ist wieder da", "note.joined": "{name} kommt an Bord", "note.asleep": "{name} ist eingenickt (Verbindung weg)",
+    "note.captain": "{name} trägt jetzt den Kapitänshut", "note.kicked": "{name} ist von Bord", "note.locked": "Der Raum ist abgeschlossen", "note.unlocked": "Der Raum ist wieder offen",
     "note.lifebuoy": "Rettungsring! Die Kasse ist leer, aber ihr schwimmt noch.", "note.hook": "Doppelhaken! {name} holt extra viel raus", "note.police": "Die Police zahlt {name} einen Teil zurück",
     "note.won": "{name} gewinnt {amount} bei {game}", "note.lost": "{name} verliert {amount} bei {game}", "note.bet": "{name} setzt {amount} bei {game}", "note.betPick": "{name} setzt {amount} auf {pick}",
     "note.betAll": "{name} setzt ALLES ({amount}) bei {game}", "note.chore": "{name}: {chore}, plus {amount}", "note.task": "Geschafft: {task}", "note.saved": "{name} bekommt {amount} zurück",

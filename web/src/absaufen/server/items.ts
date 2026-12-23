@@ -23,8 +23,7 @@ export abstract class RoomItems extends RoomDeck {
       }
       case "pump":
         if (st.pumpUsed || st.phase !== "round") return this.tell(p, "err.oncePerRound");
-        if (!st.roundSeconds) return this.tell(p, "err.noClock");
-        st.pumpUsed = true; st.timeLeft += Math.round(ITEMS.pumpSeconds * amp);
+        st.pumpUsed = true; { const s = Math.round(ITEMS.pumpSeconds * amp); st.timeLeft += s; this.tideTo += s; }
         break;
       case "police": if (p.police) return this.tell(p, "err.active"); p.police = true; break;
       case "hook": if (p.hook) return this.tell(p, "err.active"); p.hook = true; break;
@@ -133,7 +132,7 @@ export abstract class RoomItems extends RoomDeck {
     const now = this.ledger.money;
     this.clearTables();
     if (s.money !== now) this.book("", "rewind", s.money - now);
-    if (st.roundSeconds) st.timeLeft = Math.max(st.timeLeft, s.timeLeft);
+    st.timeLeft = Math.max(st.timeLeft, s.timeLeft); this.tideTo = Math.max(this.tideTo, s.timeLeft);
     for (const t of this.tables) { t.s.used = s.used.includes(t.s.id); t.s.boosts = s.boosts[t.s.id] ?? 0; t.s.limit = this.limitOf(t); }
     // nothing from the lost minute can be used a second time
     for (const q of this.players.values()) { q.lastLoss = q.lastWin = 0; }

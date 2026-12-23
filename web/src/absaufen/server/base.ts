@@ -1,12 +1,12 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
 import {
-  GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIMING, tableLimit, type EventId, type GameId, type ItemId,
+  GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { lobbyLevel, type Level } from "../shared/level";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
-import type { GameState, Note, PlayerState, ServerMessage } from "../shared/protocol";
+import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
 import { Ledger } from "./economy";
 import { cryptoRng, type Rng } from "./rng";
 import type { Table } from "./games/types";
@@ -15,7 +15,7 @@ import { ampOf } from "./payout";
 export const DT = 1 / TICK_HZ;
 
 export interface Player {
-  id: string; token: string; conn: string | null; order: number; pub: PlayerState;
+  id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
   lastMsgAt: number; idle: boolean; ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number;
   carrying: string; goneAt: number;
@@ -34,6 +34,10 @@ export interface RoomOptions {
   /** tests: skip the "stand close enough" checks */
   noRange?: boolean;
   seed?: number;
+  /** ends one connection for good */
+  hangUp?(conn: string): void;
+  /** gives the founder of the trip a copy to keep (null = over) */
+  keepsake?(conn: string, run: unknown, info: SaveInfo | null): void;
 }
 
 export const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -124,7 +128,7 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {
@@ -148,6 +152,14 @@ export abstract class RoomBase {
   /** Medals live on the devices; the server only says when one is earned. */
   protected feat(id: FeatId, pid?: string) { if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
 
-  protected roundLength() { return this.st.rules.minutes * 60; }
+  /** Without a clock the round still has an inner length; stakes use it up instead of seconds. */
+  protected roundLength() { return this.st.rules.minutes * 60 || TIDE.seconds; }
+  protected get tide() { return this.st.rules.minutes === 0; }
+  /** When the founder gets the next copy of the trip (0 = nothing planned) */
+  protected keepAt = 0;
+  protected keepSoon(wait = 1.5) { this.keepAt = this.keepAt ? Math.min(this.keepAt, this.now + wait) : this.now + wait; }
+  protected tideTo = 0;
+  /** One stake was placed: without a clock the water comes closer. */
+  protected raiseTide() { if (this.tide) this.tideTo = Math.max(1, this.tideTo - this.st.roundSeconds / (TIDE.base + TIDE.stakes * Math.max(1, this.awake().length))); }
   protected get floodMarks() { return [this.st.roundSeconds * TIMING.flood1At, this.st.roundSeconds * TIMING.flood2At]; }
 }

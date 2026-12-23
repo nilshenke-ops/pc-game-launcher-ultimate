@@ -13,7 +13,7 @@ interface Inside {
   toHarbour(round: number): void; briefing(): void; startRound(): void;
 }
 const port = Number(process.env.PORT ?? 2567);
-const server = startServer(port);
+const server = startServer(port, "the same key for every test run");
 createServer((req, res) => {
   const u = new URL(req.url ?? "/", "http://x"), q = u.searchParams, host = server.rooms.get(q.get("room") ?? "");
   const room = host?.room as GameRoomCore | undefined, r = room as unknown as Inside | undefined;

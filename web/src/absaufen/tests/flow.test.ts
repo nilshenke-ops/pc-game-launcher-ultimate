@@ -86,9 +86,9 @@ describe("whole trip", () => {
     g.send(0, { t: "interact", target: "bell" }); g.run(2); expect(g.room.state.phase).toBe("round"); g.send(1, { t: "interact", target: "bell" }); g.run(2); expect(g.room.state.phase).toBe("payday");
   });
   it("only accepts the rules the menu offers, only from the captain, only in the lobby", () => {
-    const g = setup(2); g.send(0, { t: "rules", minutes: 1, difficulty: 0.5, noLimit: true, endless: false, marks: 50, harbour: 1 });
-    expect(g.room.state.rules).toMatchObject({ minutes: 5, difficulty: 1, noLimit: true, marks: 4, harbour: 0 });
-    g.send(1, { t: "rules", minutes: 3, difficulty: 1, noLimit: false, endless: true, marks: 0, harbour: 0 }); expect(g.room.state.rules.endless).toBe(false);
+    const g = setup(2); g.send(0, { t: "rules", minutes: 1, difficulty: 0.5, money: 0.2, noLimit: true, endless: false, marks: 50, harbour: 1 });
+    expect(g.room.state.rules).toMatchObject({ minutes: 5, difficulty: 1, money: 0, noLimit: true, marks: 4, harbour: 0 });
+    g.send(1, { t: "rules", minutes: 3, difficulty: 1, money: 0, noLimit: false, endless: true, marks: 0, harbour: 0 }); expect(g.room.state.rules.endless).toBe(false);
   });
   it("locks tables on the flooded deck until the diving bell is used", () => {
     const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.deck === 0 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);

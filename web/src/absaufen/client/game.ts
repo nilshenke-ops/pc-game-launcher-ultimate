@@ -3,7 +3,7 @@ import type { ClientMessage, ServerMessage } from "../shared/protocol";
 import type { World } from "./engine/world";
 import type { Sound } from "./engine/audio";
 import { forgetSession, Net, newCode, savedSession, saveSession } from "./net";
-import { forgetTrip, noteTrip, type Trip } from "./saves";
+import { crewToken, forgetTrip, isGuest, keepTrip, noteTrip, tripFile, type Trip } from "./saves";
 import { resetUi, setUi, ui } from "./store";
 
 export const game: { world: World | null; sound: Sound | null; net: Net | null } = { world: null, sound: null, net: null };
@@ -11,6 +11,7 @@ export const game: { world: World | null; sound: Sound | null; net: Net | null }
 const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
 function deliver(m: ServerMessage) {
   if (m.t === "state") { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
+  if (m.t === "save") { const s = savedSession(); if (s?.code === ui().code) { if (m.file && m.info) keepTrip(s.code, s.token, ui().solo, m.file, m.info); else forgetTrip(s.code); } return; }
   if (game.world) game.world.message(m);
   else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
 }
@@ -48,7 +49,7 @@ export function phaseLeft(): number {
   const s = ui().state, w = game.world;
   if (!s) return 0;
   const now = w ? w.serverNow() : s.now;
-  return Math.max(0, s.phase === "round" ? (s.roundSeconds ? s.timeLeft - Math.max(0, now - s.now) : 0) : s.phaseUntil ? s.phaseUntil - now : 0);
+  return Math.max(0, s.phase === "round" ? (s.rules.minutes ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
 }
 
 let solo: typeof import("./solo") | null = null;
@@ -56,6 +57,9 @@ let joining = 0;
 /** `alone`: no server, the game core runs in this page. */
 export async function join(code: string, name: string, create: boolean, alone = false) {
   const turn = ++joining;
+  // somebody who was aboard before gets the own figure back, also after the browser was closed
+  const known = create || savedSession()?.code === code ? "" : crewToken(code);
+  if (known) saveSession({ code, token: known });
   game.net?.stop(); missed.welcome = missed.state = null;
   setUi({ screen: "connecting", error: "", code, solo: alone, state: null, net: "ok", notes: [] });
   if (alone) {
@@ -64,7 +68,7 @@ export async function join(code: string, name: string, create: boolean, alone = 
   }
   let attempts = 0;
   const open = (c: string) => {
-    const net: Net = new Net(c, name, create, {
+    const net: Net = new Net(c, name, create, tripFile(c), {
       message: deliver,
       status: (s, tries) => {
         if (s !== "open") game.world?.input.unlock();
@@ -72,9 +76,10 @@ export async function join(code: string, name: string, create: boolean, alone = 
       },
       refused: (why) => {
         if (why === "exists" && create && attempts++ < 4) { open(newCode()); return; }
-        const trip = !create && why === "notfound" && savedSession()?.code === c;
-        if (trip) forgetTrip(c);
-        leave(); setUi({ error: trip ? "gone" : why });
+        const trip = !create && why === "notfound" && savedSession()?.code === c, guest = trip && isGuest(c);
+        // the trip of somebody else sleeps until its founder continues it; the ticket stays good
+        if ((trip && !guest) || why === "kicked") forgetTrip(c);
+        leave(); setUi({ error: guest ? "sleeps" : trip ? "gone" : why });
       },
     }, alone ? solo!.soloSocket : undefined);
     game.net = net;
@@ -83,7 +88,7 @@ export async function join(code: string, name: string, create: boolean, alone = 
   open(code);
 }
 /** Continues a saved trip with the own figure. */
-export function resume(t: Trip, name: string) { saveSession({ code: t.code, token: t.token, ...(t.solo ? { solo: true } : {}) }); void join(t.code, name, false, t.solo); }
+export function resume(t: Pick<Trip, "code" | "token" | "solo">, name: string) { saveSession({ code: t.code, token: t.token, ...(t.solo ? { solo: true } : {}) }); void join(t.code, name, false, t.solo); }
 export function leave() {
   joining++;
   game.net?.stop(); game.net = null;

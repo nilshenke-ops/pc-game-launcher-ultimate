@@ -4,6 +4,7 @@ import { BILLS, PARTS, advanceFor, chipValues, firstBill, nextBill, nice, surplu
 import { buildLevel } from "../shared/level";
 import { GameRoomCore } from "../server/room";
 import { RoomHost } from "../server/host";
+import { PROTOCOL } from "../shared/protocol";
 import { levelWith, setup } from "./helpers";
 
 const L1 = levelWith(buildLevel, 0, ["roulette", "slots", "helm", "blackjack"]);
@@ -151,17 +152,17 @@ describe("coming back", () => {
   });
 
   it("keeps a trip when the whole crew leaves, for days, and refuses to overwrite it", async () => {
-    let store: unknown = null; const got: { t: string; s?: { phase: string; round: number } }[] = [];
+    const v = String(PROTOCOL); let store: unknown = null; const got: { t: string; s?: { phase: string; round: number } }[] = [];
     const socket = { send: (d: string) => { got.push(JSON.parse(d)); }, close: () => {} };
-    const host = new RoomHost("ABCDE", undefined, (s) => { store = s && JSON.parse(JSON.stringify(s)); });
-    const c = host.connect(socket, { name: "A", create: "1" })!; const t = (got.find((m) => m.t === "welcome") as unknown as { token: string }).token;
+    const host = new RoomHost("ABCDE", undefined, { store: (s) => { store = s && JSON.parse(JSON.stringify(s)); } });
+    const c = host.connect(socket, { v, name: "A", create: "1" })!; const t = (got.find((m) => m.t === "welcome") as unknown as { token: string }).token;
     c.message(JSON.stringify({ t: "start" })); c.close();
     const core = host.room!; for (let i = 0; i < 30 * 62; i++) core.tick();
     expect(core.isEmpty).toBe(true); await new Promise((r) => setTimeout(r, 120));
     expect(host.room).toBeNull(); expect(host.parked).toBe(true); expect(store).not.toBeNull();
-    expect(host.connect(socket, { name: "X", create: "1" })).toBeNull();
-    const later = new RoomHost("ABCDE", undefined, undefined, store as never); got.length = 0;
-    const back = later.connect(socket, { name: "A", token: t })!; expect(back).not.toBeNull();
+    expect(host.connect(socket, { v, name: "X", create: "1" })).toBeNull();
+    const later = new RoomHost("ABCDE", undefined, { saved: store as never }); got.length = 0;
+    const back = later.connect(socket, { v, name: "A", token: t })!; expect(back).not.toBeNull();
     expect(got.find((m) => m.t === "state")!.s).toMatchObject({ phase: "harbour", round: 1 }); expect(later.room!.state.players).toHaveLength(1);
     later.stop(); host.stop();
   });

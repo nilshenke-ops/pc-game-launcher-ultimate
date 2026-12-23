@@ -23,7 +23,7 @@ const TABLES: [GameId, { pick?: number }][] = [["roulette", { pick: 37 }], ["cra
 const WANT: OfferId[] = ["oyster", "hook", "grate", "police", "hubris", "insure", "camera", "mic", "fizz", "figure", "harpoon"];
 
 function trip(rng: Rng, s: Style, players: number, difficulty: number): number {
-  let money = 0, marks = 4, buoy = true, bill = firstBill(players, difficulty), carried: ItemId[] = [];
+  let money = 0, marks = 4, buoy = true, bill = firstBill(players), carried: ItemId[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
     const sec = sectionOf(round), bag: ItemId[] = carried, up = { hubris: 0, insure: 0 };
     if (s.items) {
@@ -34,12 +34,12 @@ function trip(rng: Rng, s: Style, players: number, difficulty: number): number {
         for (const id of WANT) if (shelf.includes(id) && marks >= PRICES[id][sec] && bag.length < players * ITEMS.slots) { marks -= PRICES[id][sec]; if (id === "hubris" || id === "insure") up[id]++; else bag.push(id as ItemId); }
       }
     }
-    money += advanceFor(bill, money);
+    money += advanceFor(bill, money, difficulty);
     money += (s.jobs[0] + rng.int(s.jobs[1] - s.jobs[0] + 1)) * chorePay(bill, round, difficulty);
     const goal = bill * (1 + s.cushion), use = (id: ItemId) => { const i = bag.indexOf(id); if (i < 0) return false; bag.splice(i, 1); return true; };
     let area: Boost = {}, areaLeft = 0;
     for (let i = 0; i < s.bets && money < goal && (money >= 10 || bag.includes("oyster")); i++) {
-      const [game, wish] = TABLES[rng.int(TABLES.length)], limit = tableLimit(bill, game);
+      const [game, wish] = TABLES[rng.int(TABLES.length)], limit = tableLimit(bill, game, difficulty);
       const b: Boost = { ...up, free: use("oyster") };
       const over = money - bill;
       if (!b.free && over >= 0 && over < 10) break;
@@ -72,6 +72,6 @@ describe("balance of a whole trip", () => {
   it("beginners see at least the second section but rarely the end", () => { const r = measure("beginners"); expect(r.median).toBeGreaterThanOrEqual(4); expect(r.wins).toBeLessThan(0.15); expect(r.first).toBeLessThan(0.45); });
   it("a practised crew is saved about every third time", () => { const r = measure("practised"); expect(r.wins).toBeGreaterThan(0.22); expect(r.wins).toBeLessThan(0.5); });
   it("daring crews have a real but smaller chance", () => { const r = measure("daring"); expect(r.wins).toBeGreaterThan(0.06); expect(r.wins).toBeLessThan(0.45); });
-  it("difficulty matters", () => { const easy = measure("practised", 0.94), hard = measure("practised", 1.06); expect(easy.wins).toBeGreaterThan(hard.wins); });
+  it("difficulty matters", () => { const easy = measure("practised", 1), hard = measure("practised", 1.15), most = measure("practised", 1.3); expect(easy.wins).toBeGreaterThan(hard.wins * 1.2); expect(hard.wins).toBeGreaterThan(most.wins * 1.2); });
   it("no single thing wins a trip", () => { expect(ADVANCE_RATIO + ITEMS.harpoonShare).toBeLessThan(1); expect(UPGRADES.hubris).toBeLessThan(0.5); });
 });

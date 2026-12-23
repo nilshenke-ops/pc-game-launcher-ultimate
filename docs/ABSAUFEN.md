@@ -9,7 +9,7 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 4. **Zahltag:** Alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring.
 5. Nach zwölf Runden in vier Abschnitten folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
 
-Spielstände: allein automatisch auf dem Gerät. Bei Crews hebt der Server die Fahrt 30 Tage auf, das Menü zeigt sie unter „Weiterfahren“.
+Spielstände: drei Plätze unter „Deine Fahrten“, mit Name, Runde, Kasse und Crew. Gespeichert wird in jedem Hafen, mit Anmeldung auch im Konto der App. Der Server versiegelt den Stand, Verändertes öffnet er nicht. Kapitäne können den Raum abschließen, Personen entfernen und den Hut abgeben.
 
 ## Lokal
 ```bash

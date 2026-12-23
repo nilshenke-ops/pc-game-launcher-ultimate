@@ -20,21 +20,26 @@ export const en: Texts = {
     invited: "You are invited: crew {code}", medals: "Feats", guest: "Guest",
   },
   saves: {
-    title: "Your trips", empty: "Empty slot", resume: "Continue", remove: "Delete", removeSure: "Really delete?", solo: "Alone", crew: "Crew {code}", round: "Round {n}", money: "Till {money}",
-    full: "All three slots are taken. Delete a trip to start a new one.", gone: "This trip no longer exists.", hint: "Every trip saves itself once you are in the first harbour. Crew trips wait for 30 days.",
-    endless: "Endless trip", with: "with {names}", newTrip: "New trip",
+    title: "Your trips", empty: "Empty slot", go: "Continue: {name}", resume: "Continue", remove: "Delete", removeSure: "Really delete?", solo: "Alone", crew: "Crew {code}", round: "Round {n}", money: "Till {money}",
+    full: "All three slots are taken. Delete a trip to start a new one.", gone: "This trip no longer exists.", hint: "Your trip is saved in every harbour. It belongs to the person who started it.",
+    endless: "Endless trip", with: "with {names}", marks: "{n} marks", nameSolo: "Alone at sea", nameCrew: "Trip with {name}", name: "Name of the trip", keep: "Save", rename: "Rename {name}", finale: "In the captain's hall",
+    others: "Aboard with others", of: "{name}'s trip", back: "Back aboard", forget: "Take {name}'s trip off the list",
   },
   rules: {
-    title: "Rules of this trip", fixed: "Fixed as soon as you cast off.", minutes: "Time per round", minute: "{n} min", noClock: "No clock", difficulty: "Difficulty", levels: ["Calm sea", "Normal", "Storm"],
+    title: "Rules of this trip", fixed: "Fixed as soon as you cast off.", minutes: "Time per round", minute: "{n} min", noClock: "No clock", difficulty: "Difficulty", levels: ["Normal", "Hard", "Extreme"], money: "Money at the start", moneys: ["Advance", "Half the bill", "Whole bill"], tide: "Without a clock the water rises with every stake. You end the round yourselves with the closing bell.",
     marks: "Marks at the start", harbour: "Time in the harbour", unlimited: "No limit", seconds: "{n} s", noLimit: "No table limit", endless: "Endless trip (no finale)", edit: "Change rules", summary: "{time}, {level}",
   },
   errors: {
     full: "This crew already has six people.", notfound: "This room does not exist. Check the code or start a new crew.",
     exists: "That room was just taken. Try again.", bad: "The code has 5 characters, without 0, O, 1, I and L.",
     flood: "Too many attempts. Wait a minute.", offline: "The game server does not answer. Check your internet connection.",
+    version: "The game has been updated. Reload the page to go on.", badsave: "This saved trip was changed or is damaged. It cannot be opened.",
+    sleeps: "This trip is resting. As soon as the person who started it continues, you can come back aboard.",
+    locked: "The crew has locked the room. Ask them to let you in.", kicked: "The captain has removed you from this room.",
     nogl: "Your browser cannot show 3D (WebGL 2). Update the browser or turn on hardware acceleration.",
     assets: "The game could not be loaded. Check the connection and reload.", reload: "Reload",
   },
+  crewTools: { open: "Manage {name}", captain: "Make captain", kick: "Remove", kickSure: "Yes, remove", kickText: "{name} cannot come back with this link.", lock: "Lock the room: nobody new comes in", locked: "The room is locked." },
   gfx: {
     title: "The picture is restarting", text: "Your browser dropped the 3D picture. It will be back in a moment, your place is safe.",
     failed: "The 3D picture does not start", help: "Close other tabs and apps and try again. If that does not help, reload the page.", retry: "Try again",
@@ -236,6 +241,7 @@ export const en: Texts = {
   ask: { title: "{name} aims the pawn harpoon at you", text: "Will you give up your part: {part}? It covers up to {amount} of the bill.", yes: "Yes, take it", no: "No, mine", left: "{n} s" },
   notes: {
     "note.hatsBack": "The gull drops your hats again", "note.back": "{name} is back", "note.joined": "{name} comes aboard", "note.asleep": "{name} dozed off (connection lost)",
+    "note.captain": "{name} now wears the captain's hat", "note.kicked": "{name} has left the ship", "note.locked": "The room is locked", "note.unlocked": "The room is open again",
     "note.lifebuoy": "Lifebuoy! The till is empty, but you are still afloat.", "note.hook": "Double hook! {name} hauls in extra", "note.police": "The policy pays {name} a part back",
     "note.won": "{name} wins {amount} at {game}", "note.lost": "{name} loses {amount} at {game}", "note.bet": "{name} bets {amount} at {game}", "note.betPick": "{name} bets {amount} on {pick}",
     "note.betAll": "{name} goes ALL IN ({amount}) at {game}", "note.chore": "{name}: {chore}, plus {amount}", "note.task": "Done: {task}", "note.saved": "{name} gets {amount} back",

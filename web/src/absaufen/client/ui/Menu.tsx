@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { BACKS, CODE_RX, COLORS, HATS, HELMETS, MAX_PLAYERS, PATTERNS, RULE_CHOICES, TRINKETS, WEAR, type Rules } from "../../shared/balance";
+import { BACKS, CODE_RX, COLORS, HATS, HELMETS, MAX_PLAYERS, PATTERNS, RULE_CHOICES, sectionOf, TRINKETS, WEAR, type Rules } from "../../shared/balance";
 import type { Look } from "../../shared/protocol";
 import { playerName, setPlayerName } from "../../../lib/play-online";
 import { CHIP_FEATS, FEATS, isSecret, type FeatId } from "../../shared/quests";
 import { day, featText, fmt, money, T } from "../i18n";
-import { forgetTrip, isFull, SLOTS, useTrips, type Trip } from "../saves";
+import { forgetTrip, isFull, renameTrip, SLOTS, useTrips, type Crew, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
 import { game, join, leave, resume, send } from "../game";
 import { newCode } from "../net";
 import { Icon, Shape } from "./icons";
 import { Btn, Dot, Plate } from "./parts";
+import { CrewTools, RoomLock } from "./Crew";
 import { goLandscape } from "./Turn";
 import { DownloadSheet } from "./Download";
 import { Album } from "./Album";
@@ -21,10 +22,12 @@ const clean = (s: string) => s.toUpperCase().replace(/[^A-HJKMNP-Z2-9]/g, "").sl
 
 export function Menu({ invited, onExit, download }: { invited: string; onExit: () => void; download: boolean }) {
   const { error, ready3d, loaded, screen } = useUi();
-  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [how, setHow] = useState(false), [load, setLoad] = useState(download), [medals, setMedals] = useState(false);
-  const trips = useTrips((t) => t.list), full = !invited && isFull() && trips.length >= SLOTS;
+  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [how, setHow] = useState(false), [load, setLoad] = useState(download), [medals, setMedals] = useState(false), [saves, setSaves] = useState(false);
+  const trips = useTrips((t) => t.list), crews = useTrips((t) => t.crews), full = !invited && isFull() && trips.length >= SLOTS;
   useEffect(() => setCode(invited), [invited]);
   const go = (c: string, create: boolean, alone = false) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void join(c, n, create, alone); };
+  const sail = (t: Pick<Trip, "code" | "token" | "solo">) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); };
+  const latest = [...trips].sort((a, b) => b.at - a.at)[0];
   const busy = screen === "connecting" || !ready3d, valid = CODE_RX.test(code);
   return (
     <div className="ab-menu">
@@ -33,8 +36,12 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
         <form onSubmit={(e) => { e.preventDefault(); if (valid && !busy) go(code, false); }}>
           <label className="ab-field"><span>{T.menu.name}</span><input value={name} maxLength={16} placeholder={T.menu.namePh} autoComplete="nickname" onChange={(e) => setName(e.target.value)} data-testid="name" /></label>
           {invited && <p className="ab-invited">{fmt(T.menu.invited, { code: invited })}</p>}
-          {!invited && <Btn kind="main" className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}>{T.menu.create}</Btn>}
-          {!invited && <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}>{T.menu.alone}</Btn>}
+          {!invited && latest && <Btn kind="main" className="ab-wide" disabled={busy} data-testid="continue" onClick={() => sail(latest)}><span className="ab-two">{fmt(T.saves.go, { name: tripTitle(latest) })}<small>{latest.finale ? T.saves.finale : fmt(T.saves.round, { n: latest.round })}</small></span></Btn>}
+          {!invited && trips.length + crews.length > 0 && <Btn className="ab-wide" data-testid="trips" onClick={() => setSaves(true)}>{T.saves.title}</Btn>}
+          {!invited && <div className="ab-begin">
+          <Btn kind={latest ? "plain" : "main"} className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}>{T.menu.create}</Btn>
+          <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}>{T.menu.alone}</Btn>
+          </div>}
           {full && <p className="ab-small">{T.saves.full}</p>}
           {!invited && <p className="ab-or">{T.menu.or}</p>}
           <div className="ab-join">
@@ -46,7 +53,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
         <p className={`ab-status ${error ? "ab-bad" : ""}`} role="status">{error ? error === "gone" ? T.saves.gone : T.errors[error as keyof typeof T.errors] ?? T.errors.offline : !ready3d ? `${T.menu.loading} ${Math.round(loaded * 100)} %` : screen === "connecting" ? T.menu.connecting : ""}</p>
         {!ready3d && !error && <div className="ab-bar"><i style={{ transform: `scaleX(${loaded})` }} /></div>}
       </Plate>
-      {!invited && trips.length > 0 && <Trips list={trips} busy={busy} go={(t) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); }} />}
+      {saves && <Trips list={trips} crews={crews} busy={busy} close={() => setSaves(false)} go={sail} />}
       <div className="ab-menu-foot">
         <Btn kind="quiet" data-testid="medals" onClick={() => setMedals(true)}>{T.menu.medals}</Btn>
         <Btn kind="quiet" onClick={() => setHow(!how)} aria-expanded={how}>{T.menu.howto}</Btn>
@@ -61,15 +68,24 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
   );
 }
 
-/** Three places for trips that wait to be continued. */
-function Trips({ list, busy, go }: { list: Trip[]; busy: boolean; go: (t: Trip) => void }) {
-  const [sure, setSure] = useState("");
+const tripTitle = (t: Trip) => t.name || (t.solo ? T.saves.nameSolo : t.names[0] ? fmt(T.saves.nameCrew, { name: t.names[0] }) : fmt(T.saves.crew, { code: t.code }));
+/** Three pages of the logbook for own trips, and below them the trips of other people one was part of. */
+function Trips({ list, crews, busy, close, go }: { list: Trip[]; crews: Crew[]; busy: boolean; close: () => void; go: (t: Pick<Trip, "code" | "token" | "solo">) => void }) {
+  const [sure, setSure] = useState(""), [edit, setEdit] = useState(""), S = T.saves;
   return (
-    <Plate className="ab-trips" label={T.saves.title}><h2>{T.saves.title}</h2><ul>
-      {list.map((t) => <li key={t.code} data-testid={`trip-${t.code}`}><div><b>{t.endless ? `${T.saves.endless}, ` : ""}{fmt(T.saves.round, { n: t.round })}</b><small>{fmt(T.saves.money, { money: money(t.money) })}, {t.solo ? T.saves.solo : fmt(T.saves.crew, { code: t.code })}{t.names.length ? ` ${fmt(T.saves.with, { names: t.names.join(", ") })}` : ""}</small></div>
-        <Btn kind="brass" disabled={busy} data-testid="trip-resume" onClick={() => go(t)}>{T.saves.resume}</Btn><Btn kind="quiet" data-testid="trip-remove" onClick={() => { if (sure !== t.code) { setSure(t.code); return; } forgetTrip(t.code); setSure(""); }}>{sure === t.code ? T.saves.removeSure : T.saves.remove}</Btn></li>)}
-      {Array.from({ length: Math.max(0, SLOTS - list.length) }, (_, i) => <li key={i} className="ab-off">{T.saves.empty}</li>)}
-    </ul><p className="ab-small">{T.saves.hint}</p></Plate>
+    <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-trips" label={S.title}>
+      <header><h2>{S.title}</h2><Btn kind="main" data-back data-testid="trips-close" onClick={close}>{T.lobby.done}</Btn></header>
+      <ul className="ab-log">{Array.from({ length: SLOTS }, (_, i) => list[i]).map((t, i) => (t ? <li key={t.code} data-testid={`trip-${t.code}`}>
+        {edit === t.code
+          ? <form onSubmit={(e) => { e.preventDefault(); renameTrip(t.code, String(new FormData(e.currentTarget).get("name") ?? "")); setEdit(""); }}><input name="name" autoFocus maxLength={24} defaultValue={tripTitle(t)} aria-label={S.name} data-testid="trip-name" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setEdit(""); } }} /><Btn kind="brass" type="submit" onClick={undefined} data-testid="trip-name-ok">{S.keep}</Btn></form>
+          : <h3><button type="button" data-testid="trip-rename" aria-label={fmt(S.rename, { name: tripTitle(t) })} onClick={() => setEdit(t.code)}>{tripTitle(t)}</button></h3>}
+        <p>{t.finale ? S.finale : `${T.sections[sectionOf(t.round)][0]}, ${fmt(S.round, { n: t.round })}`}{t.endless ? <><br />{S.endless}</> : null}</p>
+        <p>{fmt(S.money, { money: money(t.money) })}<br />{fmt(S.marks, { n: t.marks })}</p>
+        <p>{t.solo ? S.solo : t.names.length ? fmt(S.with, { names: t.names.join(", ") }) : fmt(S.crew, { code: t.code })}{t.at ? <><br />{day(t.at)}</> : null}</p>
+        <div className="ab-row"><Btn kind="brass" disabled={busy} data-testid="trip-resume" onClick={() => go(t)}>{S.resume}</Btn><Btn kind="quiet" data-testid="trip-remove" onClick={() => { if (sure !== t.code) { setSure(t.code); return; } forgetTrip(t.code); setSure(""); }}>{sure === t.code ? S.removeSure : S.remove}</Btn></div>
+      </li> : <li key={i} className="ab-off">{S.empty}</li>))}</ul>
+      {crews.length > 0 && <><h3>{S.others}</h3><ul className="ab-list">{crews.slice(0, 5).map((c) => <li key={c.code} data-testid={`crew-trip-${c.code}`}><b>{fmt(S.of, { name: c.host || c.code })}</b><small>{fmt(S.round, { n: c.round })}, {day(c.at)}</small><div className="ab-row"><Btn disabled={busy} onClick={() => go({ code: c.code, token: c.token, solo: false })}>{S.back}</Btn><Btn kind="quiet" aria-label={fmt(S.forget, { name: c.host || c.code })} onClick={() => forgetTrip(c.code)}><Icon n="close" size={18} /></Btn></div></li>)}</ul></>}
+      <p className="ab-small">{S.hint}</p></Plate></div></div>
   );
 }
 function Medal({ id }: { id: FeatId }) {
@@ -96,7 +112,7 @@ export function Medals({ close }: { close: () => void }) {
 function RulesBox({ rules, host }: { rules: Rules; host: boolean }) {
   const [open, setOpen] = useState(false), R = T.rules, change = (p: Partial<Rules>) => send({ t: "rules", ...rules, ...p });
   const time = (n: number) => (n ? fmt(R.minute, { n }) : R.noClock);
-  const row = (label: string, key: "minutes" | "difficulty" | "marks" | "harbour", name: (n: number, i: number) => string) => (
+  const row = (label: string, key: "minutes" | "difficulty" | "money" | "marks" | "harbour", name: (n: number, i: number) => string) => (
     <div className="ab-rule-row"><span>{label}</span><div className={`ab-seg ab-seg-${RULE_CHOICES[key].length}`} role="radiogroup" aria-label={label}>{RULE_CHOICES[key].map((n, i) => <button key={n} type="button" role="radio" aria-checked={rules[key] === n} data-testid={`rule-${key}-${n}`} onClick={() => { game.sound?.play("click"); change({ [key]: n }); }}>{name(n, i)}</button>)}</div></div>
   );
   const level = R.levels[Math.max(0, RULE_CHOICES.difficulty.indexOf(rules.difficulty))];
@@ -104,8 +120,9 @@ function RulesBox({ rules, host }: { rules: Rules; host: boolean }) {
   return (
     <div className="ab-rules"><p><b>{R.title}</b> <span data-testid="rules">{fmt(R.summary, { time: time(rules.minutes), level })}{rules.noLimit ? `, ${R.noLimit}` : ""}{rules.endless ? `, ${T.saves.endless}` : ""}</span></p>
       {host && <Btn kind="quiet" data-testid="rules-edit" aria-expanded={open} onClick={() => setOpen(true)}>{R.edit}</Btn>}
-      {open && host && <div className="ab-shade" onClick={() => setOpen(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how" label={R.title}><h2>{R.title}</h2><p>{R.fixed}</p>
-        {row(R.minutes, "minutes", time)}{row(R.difficulty, "difficulty", (_, i) => R.levels[i])}{row(R.marks, "marks", String)}{row(R.harbour, "harbour", (n) => (n ? fmt(R.seconds, { n }) : R.unlimited))}
+      {open && host && <div className="ab-shade" onClick={() => setOpen(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-rulesheet" label={R.title}><h2>{R.title}</h2><p>{R.fixed}</p>
+        {row(R.minutes, "minutes", time)}{row(R.difficulty, "difficulty", (_, i) => R.levels[i])}{row(R.money, "money", (_, i) => R.moneys[i])}{row(R.marks, "marks", String)}{row(R.harbour, "harbour", (n) => (n ? fmt(R.seconds, { n }) : R.unlimited))}
+        {!rules.minutes && <p className="ab-small">{R.tide}</p>}
         {check("noLimit")}{check("endless")}
         <Btn kind="main" data-back data-testid="rules-done" onClick={() => setOpen(false)}>{T.lobby.done}</Btn></Plate></div></div>}
     </div>
@@ -157,11 +174,12 @@ export function Lobby() {
         {qr && <figure className="ab-qr"><img src={qr} alt={T.lobby.qr} width={180} height={180} /><figcaption>{T.lobby.qrHint}</figcaption></figure>}
         {!edit && <h2>{T.lobby.crew}</h2>}
         {!edit && <ul className="ab-list">
-          {s.players.map((x) => <li key={x.id} className={x.asleep ? "ab-off" : ""}><Dot color={x.color} size={22} /><b>{x.name}</b>{x.id === p.id && <small>({T.lobby.you})</small>}<span className={x.ready || x.host ? "ab-good" : ""}>{x.asleep ? T.lobby.asleep : x.host ? T.lobby.host : x.ready ? T.lobby.ready1 : T.lobby.waiting}</span></li>)}
+          {s.players.map((x) => <li key={x.id} className={x.asleep ? "ab-off" : ""}><Dot color={x.color} size={22} /><b>{x.name}</b>{x.id === p.id && <small>({T.lobby.you})</small>}<span className={x.ready || x.host ? "ab-good" : ""}>{x.asleep ? T.lobby.asleep : x.host ? T.lobby.host : x.ready ? T.lobby.ready1 : T.lobby.waiting}</span><CrewTools p={x} /></li>)}
           {!solo && s.players.length < MAX_PLAYERS && <li className="ab-off"><i className="ab-dot ab-hole" /><b>{T.lobby.empty}</b></li>}
         </ul>}
         {edit ? <><Swatches look={look} set={set} /><Btn kind="main" className="ab-wide" data-testid="look-done" data-back onClick={() => setEdit(false)}>{T.lobby.done}</Btn></>
           : <div className="ab-row"><Btn data-testid="edit-look" onClick={() => setEdit(true)}>{T.lobby.look}</Btn><Btn onClick={() => { setUi({ explore: true }); game.world?.input.lock(); }}>{T.lobby.explore}</Btn></div>}
+        {!edit && <RoomLock />}
         {!edit && <RulesBox rules={s.rules} host={p.host} />}
         {edit ? null : p.host ? <Btn kind="main" className="ab-wide" disabled={!all} data-testid="start" onClick={() => send({ t: "start" })}>{all ? T.lobby.start : T.lobby.startWait}</Btn>
           : <><Btn kind={p.ready ? "brass" : "main"} className="ab-wide" aria-pressed={p.ready} data-testid="ready" onClick={() => send({ t: "ready", ready: !p.ready })}>{p.ready ? <><Icon n="check" size={22} />{T.lobby.ready}</> : T.lobby.ready}</Btn><p className="ab-small">{fmt(T.lobby.waitHost, { name: host?.name ?? "" })}</p></>}

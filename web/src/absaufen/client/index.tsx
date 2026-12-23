@@ -15,7 +15,8 @@ import { T, useTexts } from "./i18n";
 import { useLanguageVersion } from "../../lib/i18n";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
-import { language, useSettings } from "./settings";
+import { language, reloadProfile, useSettings } from "./settings";
+import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
@@ -113,6 +114,7 @@ export default function Absaufen() {
 
   useEffect(() => {
     let dead = false, assets: Assets | null = null;
+    reloadProfile(); reloadTrips();
     const sound = new Sound(BASE);
     game.sound = sound;
     setUi({ touch: matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches });

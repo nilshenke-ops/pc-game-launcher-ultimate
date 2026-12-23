@@ -26,20 +26,35 @@ export type ClothKind = "top" | "wear" | "trinket";
 export const CLOTHES: Record<ClothKind, [string, number][]> = { top: HATS, wear: WEAR, trinket: TRINKETS };
 export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
 const KEY = "pgl.absaufen.settings";
+/** Clothes, feats and records belong to the person and travel with the account of the website; the rest belongs to the device. */
+export const PROFILE = "pgl.absaufen.profile";
+const PERSONAL = ["look", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, hintsSeen: [],
   showTime: true, mild: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
+const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {
-  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings> }; } catch { return defaults; }
+  const read = (k: string) => { try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? "{}"); return v && typeof v === "object" ? v as Partial<Settings> : {}; } catch { return {}; } };
+  const device = read(KEY), own = localStorageHas(PROFILE) ? read(PROFILE) : device, s = { ...defaults, ...device };
+  for (const k of PERSONAL) Object.assign(s, { [k]: own[k] ?? defaults[k] });
+  return s;
 }
 export const useSettings = create<Settings & { set: (p: Partial<Settings>) => void }>()((set, get) => ({
   ...load(),
   set: (p) => {
     set(p);
     const { set: _omit, ...data } = get();
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode */ }
+    const own = Object.fromEntries(PERSONAL.map((k) => [k, data[k]])), device = Object.fromEntries(Object.entries(data).filter(([k]) => !(k in own)));
+    try {
+      if (PERSONAL.some((k) => k in p) || !localStorageHas(PROFILE)) localStorage.setItem(PROFILE, JSON.stringify(own));
+      localStorage.setItem(KEY, JSON.stringify(device));
+    } catch { /* private mode */ }
+    // the running count of chips changes all the time and is saved along with the rest
+    if (typeof window !== "undefined" && PERSONAL.some((k) => k in p && k !== "life" && k !== "lifeTrip")) window.dispatchEvent(new Event("pgl-keys"));
   },
 }));
+/** After signing in, the profile of the account lies here. */
+export const reloadProfile = () => useSettings.setState(load());
 export const settings = () => useSettings.getState();

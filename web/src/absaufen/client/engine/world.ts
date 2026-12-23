@@ -174,7 +174,7 @@ export class World {
     this.offset = this.offset === null || o < this.offset || o - this.offset > 1.5 ? o : this.offset + (o - this.offset) * 0.004;
   }
   serverNow() { return performance.now() / 1000 - (this.offset ?? performance.now() / 1000); }
-  private timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.roundSeconds ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
+  private timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.rules.minutes ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
   /** Share of the round that is left; without a clock it is always early. */
   private share() { const s = ui().state; return s?.roundSeconds ? this.timeLeft() / s.roundSeconds : 1; }
   private gotFeat(id: FeatId) {
@@ -464,7 +464,7 @@ export class World {
       if (v > score) { score = v; best = make(); }
     };
     const P = T.prompts, free = !u.carrying, load = this.load();
-    if (s.phase === "round" && (this.timeLeft() > 0 || !s.roundSeconds)) {
+    if (s.phase === "round" && this.timeLeft() > 0) {
       for (const t of this.level.tables) {
         const st = s.tables.find((q) => q.id === t.id);
         if (!st || st.flooded) continue;

@@ -16,7 +16,7 @@ function ShipGauge() {
   const left = useLeft(400), share = s.roundSeconds ? left / s.roundSeconds : 1, y = 58 - fill(share, phase) * 17;
   const [deck, setDeck] = useState(0);
   useEffect(() => { const id = window.setInterval(() => { const p = game.world?.position().y ?? 0; setDeck(p > 12 ? 3 : p > 6 ? 2 : p > 2.6 ? 1 : 0); }, 400); return () => clearInterval(id); }, []);
-  const danger = phase === "round" && share < TIMING.flood2At, text = s.roundSeconds ? clock(left) : T.hud.noClock;
+  const danger = phase === "round" && share < TIMING.flood2At, text = s.rules.minutes ? clock(left) : T.hud.noClock;
   return (
     <div className={`ab-ship ${danger ? "ab-danger" : ""}`} role="img" aria-label={`${T.hud.water}. ${phase === "round" ? fmt(T.hud.timeText, { t: text }) : ""}`}>
       <svg viewBox="0 0 120 66">
@@ -116,7 +116,7 @@ function ChoreBar() {
 
 function Countdown() {
   const left = useLeft(100), s = useUi((u) => u.state);
-  if (s?.phase !== "round" || !s.roundSeconds || left > 10 || left <= 0) return null;
+  if (s?.phase !== "round" || !s.rules.minutes || left > 10 || left <= 0) return null;
   return <div className="ab-count" key={Math.ceil(left)} role="timer" aria-label={fmt(T.hud.lastSeconds, { n: Math.ceil(left) })}>{Math.ceil(left)}</div>;
 }
 

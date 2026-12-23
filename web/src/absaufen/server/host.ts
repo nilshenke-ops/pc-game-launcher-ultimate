@@ -1,10 +1,18 @@
-// Glue between one WebSocket-like connection set and the game core. Used by both server adapters.
+// Glue between one WebSocket-like connection set and the game core. Used by both server adapters and by the page itself.
 import { GameRoomCore, type RoomSave } from "./room";
-import { TICK_HZ } from "../shared/balance";
-import { CODE_RX } from "../shared/balance";
+import type { Sealer } from "./seal";
+import { CODE_RX, TICK_HZ } from "../shared/balance";
+import { PROTOCOL, SAVE_MAX, type ErrorCode, type SaveInfo, type ServerMessage } from "../shared/protocol";
 
 export interface Socket { send(data: string): void; close(code?: number, reason?: string): void }
 export interface Connection { message(data: unknown): void; close(): void }
+export interface Query { name?: string | null; token?: string | null; create?: string | null; /** the browser holds a saved trip */ load?: string | null; device?: string | null; v?: string | null }
+export interface HostOptions {
+  /** keeps a copy of the run outside of the process (null = run is over) */ store?: (s: RoomSave | null) => void;
+  /** the copy of a previous process */ saved?: RoomSave | null;
+  /** seals the trips that the captain keeps */ sealer?: () => Promise<Sealer>;
+}
+const LOAD_WAIT = 15_000;
 
 export class RoomHost {
   private core: GameRoomCore | null = null;
@@ -13,35 +21,72 @@ export class RoomHost {
   private last = 0;
   private serial = 0;
   private savedAt = 0;
-  /** `store` keeps a copy of the run outside of the process (null = run is over). `saved` is the copy of a previous process. */
-  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, private store?: (s: RoomSave | null) => void, private saved: RoomSave | null = null) {}
+  private loading = 0;
+  private store: HostOptions["store"];
+  private saved: RoomSave | null;
+  private sealer: HostOptions["sealer"];
+  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, o: HostOptions = {}) { this.store = o.store; this.saved = o.saved ?? null; this.sealer = o.sealer; }
 
   get room() { return this.core; }
 
-  connect(socket: Socket, query: { name?: string | null; token?: string | null; create?: string | null }): Connection | null {
-    const refuse = (code: "notfound" | "exists" | "bad") => {
-      try { socket.send(JSON.stringify({ t: "error", code })); socket.close(4400, code); } catch { /* gone */ }
+  connect(socket: Socket, query: Query): Connection | null {
+    const refuse = (code: ErrorCode) => {
+      try { socket.send(JSON.stringify({ t: "error", code } satisfies ServerMessage)); socket.close(4400, code); } catch { /* gone */ }
       return null;
     };
+    if (query.v !== String(PROTOCOL)) return refuse("version");
     if (!CODE_RX.test(this.code)) return refuse("bad");
     // a parked trip continues for everybody who has the code
     if (!this.core && this.saved && query.create !== "1") {
       this.core = GameRoomCore.restore(this.options(), this.saved);
       this.saved = null;
     }
-    if (query.create === "1") { if ((this.core && !this.core.isEmpty) || this.parked) return refuse("exists"); this.core = null; }
+    if (query.load === "1" && this.sealer) {
+      // The trip may still be here, and then it is at least as new as the file. Anybody else's room is taken.
+      if (this.core) return this.core.knows(query.token ?? "") ? this.enter(socket, query) : refuse("exists");
+      return this.waitForFile(socket, query, refuse);
+    }
+    if (query.create === "1") { if ((this.core && !this.core.isEmpty) || this.parked || this.loading) return refuse("exists"); this.core = null; }
     else if (!this.core) return refuse("notfound");
     this.core ??= new GameRoomCore(this.options());
-    const core = this.core;
-    const conn = `c${++this.serial}`;
+    return this.enter(socket, query);
+  }
+
+  private unload() { if (!this.core && !this.parked && !this.loading) this.onEmpty?.(false); }
+  /** The first message has to be the sealed trip. Only what this server has sealed itself opens. */
+  private waitForFile(socket: Socket, query: Query, refuse: (c: ErrorCode) => null): Connection {
+    let inner: Connection | null = null, done = false, asked = false;
+    const later: unknown[] = [], stop = () => { if (!done) { done = true; this.loading--; clearTimeout(timer); } };
+    this.loading++;
+    const timer = setTimeout(() => { if (!done) { stop(); refuse("badsave"); this.unload(); } }, LOAD_WAIT);
+    const load = async (raw: unknown) => {
+      let file = "";
+      if (typeof raw === "string" && raw.length <= SAVE_MAX + 100) try { const m = JSON.parse(raw) as { t?: string; file?: unknown }; if (m.t === "load" && typeof m.file === "string") file = m.file; } catch { /* not a file */ }
+      const text = file ? await (await this.sealer!()).open(file) : null;
+      if (done) return;
+      stop();
+      if (this.core) { if (!this.core.knows(query.token ?? "")) { refuse("exists"); return; } }
+      else { let run: RoomSave | null = null; try { run = text ? JSON.parse(text) as RoomSave : null; } catch { /* broken */ } this.core = run && GameRoomCore.restore(this.options(), run); }
+      if (!this.core) { refuse("badsave"); this.unload(); return; }
+      inner = this.enter(socket, query);
+      for (const d of later) inner?.message(d);
+    };
+    return {
+      message: (d) => { if (inner) inner.message(d); else if (!asked) { asked = true; void load(d); } else if (later.length < 20) later.push(d); },
+      close: () => { if (inner) inner.close(); else if (!done) { stop(); this.unload(); } },
+    };
+  }
+
+  private enter(socket: Socket, query: Query): Connection | null {
+    const core = this.core!, conn = `c${++this.serial}`;
     // A reload reconnects before the old socket is closed: drop the stale one first.
     if (query.token) for (const id of this.sockets.keys()) {
       const p = core.playerByConn(id);
       if (p && p.token === query.token) { core.leave(id); this.sockets.get(id)?.close(4000, "replaced"); this.sockets.delete(id); }
     }
     this.sockets.set(conn, socket);
-    const id = core.join(conn, (query.name ?? "").slice(0, 32), query.token ?? undefined);
-    if (!id) { this.sockets.delete(conn); try { socket.close(4400, "full"); } catch { /* gone */ } return null; }
+    const id = core.join(conn, (query.name ?? "").slice(0, 32), query.token ?? undefined, (query.device ?? "").slice(0, 40));
+    if (!id) { this.sockets.delete(conn); try { socket.close(4400, "refused"); } catch { /* gone */ } return null; }
     this.start();
     return {
       message: (data) => { if (typeof data === "string" && this.sockets.has(conn)) core.message(conn, data); },
@@ -50,7 +95,16 @@ export class RoomHost {
   }
 
   private options() {
-    return { code: this.code, send: (conn: string, msg: unknown) => { try { this.sockets.get(conn)?.send(JSON.stringify(msg)); } catch { /* closing */ } } };
+    const send = (conn: string, msg: ServerMessage) => { try { this.sockets.get(conn)?.send(JSON.stringify(msg)); } catch { /* closing */ } };
+    return {
+      code: this.code, send,
+      hangUp: (conn: string) => { const s = this.sockets.get(conn); this.sockets.delete(conn); try { s?.close(4400, "removed"); } catch { /* gone */ } },
+      keepsake: (conn: string, run: RoomSave | null, info: SaveInfo | null) => {
+        if (!run || !info) { send(conn, { t: "save", file: "" }); return; }
+        const text = JSON.stringify(run);
+        void this.sealer?.().then((s) => s.seal(text)).then((file) => send(conn, { t: "save", file, info }), () => { /* the trip still waits on the server */ });
+      },
+    };
   }
   private keep(now: number) {
     if (!this.store || !this.core || now - this.savedAt < 5000) return;

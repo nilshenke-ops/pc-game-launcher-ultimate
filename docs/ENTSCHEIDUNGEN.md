@@ -49,3 +49,14 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Die Möwe** bringt die Hüte nach 40 Sekunden zurück und kommt manchmal ein zweites Mal. Nur so ist der geheime Erfolg möglich.
 - **Gewonnene Chips** meldet das Gerät einmal beim Betreten, danach zählt der Server weiter.
 - **Erfolge der App.** GameQuest wird auf dem PC aus echten Spielzeiten berechnet und lässt sich vom Browser aus nicht ergänzen. Der Trophäenraum zeigt die Erfolge aus ABSAUFEN! deshalb auf einer eigenen Karte, ohne XP.
+
+### Räume und Spielstände
+- **Versiegelt statt nur signiert.** Der Server verschlüsselt jeden Spielstand (AES-GCM). So lässt er sich nicht ändern, und niemand liest daraus kommende Ereignisse. Den Schlüssel legt der Dienst beim ersten Mal selbst an. Wer lieber einen eigenen will, setzt `ABSAUFEN_SAVE_KEY`.
+- **Der Spielstand gehört der Person, die die Fahrt startet.** Auch wenn sie den Kapitänshut abgibt. Alle anderen merken sich nur ihren Platz und kommen zurück, sobald sie weiterfährt.
+- **Gespeichert wird im Hafen und im Kapitänssaal.** Zusätzlich hebt der Server die laufende Fahrt 30 Tage auf. Ist sie dort noch da, gilt immer sie und nicht die ältere Datei.
+- **Allein gespielte Fahrten** versiegelt das Gerät mit einem eigenen Schlüssel. Er reist im verschlüsselten Konto mit. Ein Online-Raum nimmt solche Fahrten nicht an, denn dort hat kein Server mitgerechnet.
+- **Schwer und Extrem.** Nur die Rechnung steigt schneller. Tischlimits, Löhne und Vorschuss richten sich nach der Rechnung ohne diesen Aufschlag. Sonst wüchse alles gleich mit und nichts würde schwerer.
+- **Ohne Uhr.** Das Wasser steigt mit jedem Einsatz. Zu zweit ist das Schiff nach etwa 32 Einsätzen voll, zu sechst nach etwa 68. Beendet wird die Runde mit der Schlussglocke.
+- **Entfernte Personen** erkennt der Raum am Platz-Ausweis und an einer Zufallsnummer des Browsers. Wer den Browser wechselt, kommt mit dem Link wieder herein. Dagegen hilft „Raum abschließen“.
+- **Seiten mit altem Stand** lehnt der Server ab und bittet um Neuladen. So spielen nie zwei Fassungen miteinander.
+- **Fahrten aus der ersten Fassung** (vor dem Ausbau) haben noch keine Abschnitte und passen nicht zu den neuen Regeln. Sie enden mit einem klaren Hinweis, Kleidung und Einstellungen bleiben.
