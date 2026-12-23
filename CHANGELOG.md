@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.223.0 – 2026-12-23
+
+### Neu
+- **Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen.
+- **Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal.
+- Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont.
+
+### Verbessert
+- Was du siehst, hält auch Kugeln auf: Wände, Treppen und Dächer sind im Bild und in der Berechnung dieselben Körper.
+- Rauch füllt Räume in alle Richtungen und fließt durch Türen und Treppen.
+- Verteidiger wechseln jede Runde ihre Posten, stehen hinter Deckung und erobern Stationen gemeinsam zurück.
+- Die Übersichtskarte zeigt Häuser, Wände, Treppen und Deckung.
+
+### Behoben
+- Bots bleiben seltener an Kanten und Treppen hängen.
+
 ## 3.222.0 – 2026-12-23
 
 ### Neu
