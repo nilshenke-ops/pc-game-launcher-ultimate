@@ -1,7 +1,7 @@
 // The clumsy diver: one skinned mesh with 11 rigid bones per person (one draw call), animated in code.
 import * as THREE from "three";
-import { COLORS, type EmoteId } from "../../shared/balance";
-import type { Look } from "../../shared/protocol";
+import { COLORS, type EmoteId, type ItemId } from "../../shared/balance";
+import type { Look, PlayerState } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
 import type { Level } from "../graphics";
 import { merge, primitive, at, type Assets, type Part } from "./assets";
@@ -9,6 +9,9 @@ import { PAL, TextSprite, solid, type SolidMaterial } from "./materials";
 
 const BONES = ["root", "hips", "chest", "head", "armL", "handL", "armR", "handR", "legL", "footL", "legR", "footR"] as const;
 type BoneName = (typeof BONES)[number];
+const TRINKET_BONE: BoneName[] = ["head", "chest", "chest", "head", "chest", "head", "head", "head", "hips"];
+/** The parts of the suit that decide how the figure looks. */
+export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets">>;
 const MESH_BONE: [string, BoneName][] = [["torso", "chest"], ["sleeveL", "armL"], ["gloveL", "handL"], ["sleeveR", "armR"], ["gloveR", "handR"], ["thighL", "legL"], ["bootL", "footL"], ["thighR", "legR"], ["bootR", "footR"]];
 
 const eyes = (() => {
@@ -33,17 +36,20 @@ export class Avatar {
   bones = {} as Record<BoneName, THREE.Bone>;
   label: TextSprite;
   bubble: TextSprite;
-  private hatMesh: THREE.Mesh;
+  private hatMesh: THREE.Mesh; private top = -1;
+  private inHand: THREE.Mesh; private handKind = "";
+  private pets: { mesh: THREE.Mesh; id: ItemId; x: number; y: number; z: number }[] = [];
+  legless = false;
   private key = "";
   private phase = Math.random() * 6;
   private t = Math.random() * 10;
   private act = { push: 0, throw: 0, bonk: 0 };
   private tumble = 0;
-  private yawTumble = 0;
+  private yawTumble = 0; private lying = 0;
   hatOn = true;
   private hatFly = 0;
 
-  constructor(private assets: Assets, quality: Level, look: Look, name: string) {
+  constructor(private assets: Assets, quality: Level, look: Dress, name: string) {
     this.mat = solid(quality);
     for (const n of BONES) { const b = new THREE.Bone(); b.name = n; this.bones[n] = b; }
     for (const n of BONES) {
@@ -54,12 +60,12 @@ export class Avatar {
     this.root.updateMatrixWorld(true);
     this.mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), this.mat);
     this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true;
+    this.hatMesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.inHand = new THREE.Mesh(new THREE.BufferGeometry(), this.mat);
     this.rebuild(look);
     this.mesh.bind(new THREE.Skeleton(BONES.map((n) => this.bones[n])), new THREE.Matrix4());
     this.root.add(this.mesh);
-    this.hatMesh = new THREE.Mesh(assets.pivoted("hat", 0, 1.32, 0), this.mat);
-    this.hatMesh.castShadow = true;
-    this.bones.head.add(this.hatMesh);
+    this.hatMesh.castShadow = this.inHand.castShadow = true; this.inHand.visible = false;
+    this.bones.head.add(this.hatMesh); this.root.add(this.inHand);
     this.label = new TextSprite({ size: 0.2 });
     this.label.position.y = 2.0; this.label.set(name);
     this.bubble = new TextSprite({ size: 0.24, back: PAL.cream, color: PAL.ink });
@@ -71,14 +77,23 @@ export class Avatar {
     return p && (BONES as readonly string[]).includes(p) ? (p as BoneName) : null;
   }
 
-  rebuild(look: Look) {
-    const key = `${look.color}|${look.helmet}|${look.back}|${look.pattern}`;
+  rebuild(look: Dress) {
+    const off = look.off ?? [], top = look.top ?? 1, wear = look.wear ?? 0, trinket = look.trinket ?? 0;
+    this.legless = off.includes("legs");
+    if (top !== this.top) { this.top = top; this.hatMesh.geometry = top ? this.assets.pivoted(top === 1 ? "hat" : `top_${top}`, 0, 1.32, 0) : new THREE.BufferGeometry(); }
+    this.keepPets(look.pets ?? []);
+    const key = `${look.color}|${look.helmet}|${look.back}|${look.pattern}|${wear}|${trinket}|${off.join()}`;
     if (key === this.key) return;
     this.key = key;
     this.mat.own.uTint.value.set(COLORS[look.color]);
     this.mat.own.uPattern.value = look.pattern;
-    const list: [THREE.BufferGeometry, BoneName][] = [...MESH_BONE.map(([m, b]) => [this.assets.geometry(m), b] as [THREE.BufferGeometry, BoneName]),
-      [this.assets.geometry(`helmet_${look.helmet}`), "head"], [this.assets.geometry(`back_${look.back}`), "chest"], [eyes(), "head"]];
+    const A = this.assets, body = this.legless ? MESH_BONE.filter(([, b]) => !/^(leg|foot)/.test(b)) : MESH_BONE;
+    const list: [THREE.BufferGeometry, BoneName][] = [...body.map(([m, b]) => [A.geometry(m), b] as [THREE.BufferGeometry, BoneName]),
+      [A.geometry(`helmet_${look.helmet}`), "head"], [A.geometry(`back_${look.back}`), "chest"], [eyes(), "head"]];
+    if (wear) list.push([A.geometry(`wear_${wear}`), "chest"]);
+    if (trinket) list.push([A.geometry(`trinket_${trinket}`), TRINKET_BONE[trinket]]);
+    if (off.includes("eye")) list.push([A.geometry("plaster"), "head"]);
+    if (this.legless) list.push([A.geometry("roller"), "hips"]);
     const g = merge(list.map(([geo]) => ({ geo })));
     const n = g.getAttribute("position").count, idx = new Uint8Array(n * 4), w = new Uint8Array(n * 4);
     let o = 0;
@@ -88,6 +103,31 @@ export class Avatar {
     this.mesh.geometry = g;
   }
 
+  /** What everybody can see in the gloves. */
+  hold(kind: string) {
+    if (kind === this.handKind) return;
+    this.handKind = kind; this.inHand.visible = kind !== "";
+    if (kind) this.inHand.geometry = this.assets.geometry(kind);
+  }
+  private keepPets(ids: ItemId[]) {
+    if (ids.length === this.pets.length && ids.every((id, i) => this.pets[i].id === id)) return;
+    for (const p of this.pets) p.mesh.removeFromParent();
+    this.pets = ids.map((id) => { const mesh = new THREE.Mesh(this.assets.geometry(`i_${id}`), this.mat); mesh.castShadow = true; return { mesh, id, x: this.root.position.x, y: this.root.position.y, z: this.root.position.z }; });
+  }
+  /** Pets trot behind their person in the world, not in the figure. */
+  updatePets(scene: THREE.Object3D, dt: number, show: boolean) {
+    this.pets.forEach((p, i) => {
+      if (!p.mesh.parent) scene.add(p.mesh);
+      const r = this.root.position, yaw = this.root.rotation.y, side = i ? -0.55 : 0.55, tx = r.x - Math.sin(yaw) * 0.75 + Math.cos(yaw) * side, tz = r.z - Math.cos(yaw) * 0.75 - Math.sin(yaw) * side;
+      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), k = d > 6 ? 1 : Math.min(1, dt * 3.2);
+      p.x += dx * k; p.z += dz * k; p.y += (r.y - p.y) * Math.min(1, dt * 8);
+      const jelly = p.id === "jelly", go = Math.min(1, d);
+      p.mesh.visible = show; p.mesh.position.set(p.x, p.y + (jelly ? 0.75 + Math.sin(this.t * 2) * 0.12 : Math.abs(Math.sin(this.t * 12)) * 0.05 * go), p.z);
+      p.mesh.rotation.set(0, d > 0.1 ? Math.atan2(dx, dz) : yaw, jelly ? Math.sin(this.t * 1.5) * 0.12 : 0);
+      if (jelly) p.mesh.scale.set(1 + Math.sin(this.t * 4) * 0.06, 1 - Math.sin(this.t * 4) * 0.08, 1 + Math.sin(this.t * 4) * 0.06);
+    });
+  }
+
   trigger(a: "push" | "throw" | "bonk") { this.act[a] = 1; }
 
   update(dt: number, p: Pose) {
@@ -95,6 +135,7 @@ export class Avatar {
     const B = this.bones, t = this.t, f = p.flags;
     const swim = (f & FLAG.swimming) > 0, air = !(f & FLAG.grounded) && !swim, crouch = (f & FLAG.crouching) > 0, carry = (f & FLAG.carrying) > 0;
     const asleep = (f & FLAG.asleep) > 0, float = (f & FLAG.float) > 0, tumbling = (f & FLAG.ragdoll) > 0;
+    const fizz = (f & FLAG.fizz) > 0, carried = (f & FLAG.carried) > 0, singing = (f & FLAG.singing) > 0;
     for (const k of ["push", "throw", "bonk"] as const) this.act[k] = Math.max(0, this.act[k] - dt * 3);
     this.tumble += ((tumbling ? 1 : 0) - this.tumble) * Math.min(1, dt * (tumbling ? 14 : 6));
     if (tumbling) this.yawTumble += dt * 9;
@@ -116,6 +157,10 @@ export class Avatar {
     if (carry) { armLx = armRx = -1.35; armLz = -0.12; armRz = 0.12; }
     if (float) { armLz = 1.4 + Math.sin(t * 4) * 0.4; armRz = -armLz; legL = Math.sin(t * 5) * 0.6; legR = -legL; roll = Math.sin(t * 2) * 0.35; }
     if (asleep) { lean = 0.35; headX = 0.55; headY = 0; armLx = armRx = 0.1; hipsY = Math.sin(t * 1.2) * 0.02; }
+    if (this.legless && !swim) { hipsY = Math.sin(ph * 2) * 0.012 * s; roll *= 0.4; lean *= 0.6; if (!carry) { armLx = Math.sin(ph) * 1.1 * s + 0.2; armRx = -Math.sin(ph) * 1.1 * s + 0.2; } }
+    if (fizz) { roll += Math.sin(t * 2.6) * 0.2; headZ += Math.sin(t * 3.4) * 0.25; whole += Math.sin(t * 1.3) * 0.2; }
+    if (carried) { lean = 0; legL = 0.5 + Math.sin(t * 6) * 0.25; legR = 0.5 - Math.sin(t * 6) * 0.25; armLz = 0.9 + Math.sin(t * 5) * 0.3; armRz = -armLz; armLx = armRx = 0; }
+    if (singing) { const q = t * 5.2; roll = Math.sin(q) * 0.16; armRx = -2.1; armRz = 0.25; armLz = 1.6 + Math.sin(q) * 0.5; armLx = 0; headX = -0.25; hipsY += Math.abs(Math.sin(q)) * 0.06; }
     if (this.act.push > 0) { const k = Math.sin(this.act.push * Math.PI); armLx = armRx = -1.55 * k; lean += 0.3 * k; }
     if (this.act.throw > 0) { const k = this.act.throw; armRx = -2.9 * k + 0.3; }
     if (this.act.bonk > 0) { headX += Math.sin(t * 40) * 0.2 * this.act.bonk; }
@@ -132,8 +177,9 @@ export class Avatar {
     const k = Math.min(1, dt * 14), q = this.tumble;
     const rot = (b: THREE.Bone, x: number, y: number, z: number) => { b.rotation.x += (x - b.rotation.x) * k; b.rotation.y += (y - b.rotation.y) * k; b.rotation.z += (z - b.rotation.z) * k; };
     B.root.rotation.set(q * -1.5, whole + q * Math.sin(this.yawTumble) * 0.8, q * Math.sin(this.yawTumble * 0.7) * 0.5);
-    B.root.position.y = q * 0.32;
-    B.hips.position.y = 0.55 + hipsY;
+    const lie = carried ? 1 : 0; this.lying += (lie - this.lying) * Math.min(1, dt * 8);
+    if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.32 + this.lying * 0.35; } else B.root.position.y = q * 0.32;
+    B.hips.position.y = (this.legless ? 0.3 : 0.55) + hipsY;
     rot(B.hips, lean * 0.35, 0, roll);
     rot(B.chest, lean * 0.65, chestY, -roll * 0.5);
     rot(B.head, headX, headY, headZ);
@@ -141,11 +187,13 @@ export class Avatar {
     rot(B.legL, -legL + q * Math.sin(t * 18) * 0.7, 0, 0); rot(B.legR, -legR - q * Math.sin(t * 18) * 0.7, 0, 0);
     rot(B.footL, Math.max(0, -legL) * 0.6 + (crouch ? 0.9 : 0), 0, 0); rot(B.footR, Math.max(0, -legR) * 0.6 + (crouch ? 0.9 : 0), 0, 0);
     rot(B.handL, carry ? -0.4 : 0, 0, 0); rot(B.handR, carry ? -0.4 : 0, 0, 0);
+    if (this.inHand.visible) { this.inHand.position.set(0, (this.legless ? 0.55 : 0.8) + hipsY, 0.42); this.inHand.rotation.set(0, Math.sin(t * 1.4) * 0.05, roll * 0.5); }
     // hats: snatched by gulls, back next round
     if (!this.hatOn && this.hatFly < 3) { this.hatFly += dt * 2; this.hatMesh.position.y = this.hatFly * this.hatFly * 0.6; this.hatMesh.rotation.y += dt * 9; this.hatMesh.visible = this.hatFly < 3; }
     if (this.hatOn && this.hatFly) { this.hatFly = 0; this.hatMesh.position.y = 0; this.hatMesh.rotation.y = 0; this.hatMesh.visible = true; }
   }
   dispose() {
+    this.keepPets([]);
     this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.mat.dispose(); this.label.dispose(); this.bubble.dispose();
     this.root.removeFromParent();
   }
@@ -172,7 +220,7 @@ export class Hands {
   }
   look(l: Look) { this.mat.own.uTint.value.set(COLORS[l.color]); this.mat.own.uPattern.value = l.pattern; }
   trigger(a: "grab" | "push" | "throw") { if (a === "grab") this.grab = 1; else if (a === "push") this.push = 1; else this.throwing = 1; }
-  update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean }) {
+  update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean; item?: boolean; sing?: boolean }) {
     this.t += dt; this.phase += dt * (1.6 + p.speed * 2.0);
     this.grab = Math.max(0, this.grab - dt * 3.5); this.push = Math.max(0, this.push - dt * 3.5); this.throwing = Math.max(0, this.throwing - dt * 3);
     const s = p.calm ? 0.25 : 1, m = Math.min(1, p.speed / 4) * s, t = this.t;
@@ -180,9 +228,11 @@ export class Hands {
     let lx = -0.2 + bobX, ly = -0.23 + bobY, lz = -0.13, rx = 0.2 + bobX, ry = -0.23 + bobY, rz = -0.13;
     let lp = 1.42 + Math.sin(this.phase) * 0.06 * m, rp = 1.42 - Math.sin(this.phase) * 0.06 * m, ly2 = -0.12, ry2 = 0.12, lr = 0, rr = 0;
     if (p.swimming) { const k = Math.sin(t * 4.6); lp = rp = 1.35; ly2 = 0.1 + k * 0.55; ry2 = -ly2; lz = rz = -0.16 - k * 0.05; ly = ry = -0.17; }
-    if (p.carrying) { lp = rp = 1.3; lx = -0.17; rx = 0.17; ly2 = -0.12; ry2 = 0.12; ly = ry = -0.15; }
+    if (p.item) { rp = 1.36; rx = 0.17; ry = -0.2; rz = -0.17; }
+    else if (p.carrying) { lp = rp = 1.3; lx = -0.17; rx = 0.17; ly2 = -0.12; ry2 = 0.12; ly = ry = -0.15; }
     if (p.table) { ly -= 0.1; ry -= 0.1; lp -= 0.25; rp -= 0.25; }
     if (p.busy) { rp = 1.4 + Math.sin(t * 9) * 0.18; ry2 = 0.1 + Math.cos(t * 9) * 0.22; ry = -0.16; }
+    if (p.sing) { rp = 2.05; rx = 0.1; ry = -0.2; rz = -0.12; lp = 1.8 + Math.sin(t * 10.47) * 0.2; }
     const g = Math.sin(this.grab * Math.PI), u = Math.sin(this.push * Math.PI), th = this.throwing;
     rz -= g * 0.16; ry += g * 0.05; rp += g * 0.12; lz -= u * 0.2; rz -= u * 0.2; ly += u * 0.06; ry += u * 0.06; lp += u * 0.25; rp += u * 0.25; rp += th > 0 ? Math.sin(th * Math.PI) * 1.1 : 0; ry += Math.sin(th * Math.PI) * 0.12;
     switch (p.emote) {

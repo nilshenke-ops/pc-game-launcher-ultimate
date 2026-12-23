@@ -2,7 +2,7 @@
 // into a few chunks per deck (one draw call each) with the lamp light baked into the vertices.
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
-import { DECK_HEIGHT, DECK_X, FINALE_Y, STAIR_Z, type Level } from "../../shared/level";
+import { DECK_HEIGHT, DECK_X, FINALE_Y, HARBOUR, STAIR_Z, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { NEAR_SIZE, U, glass, type SolidMaterial } from "./materials";
 
@@ -10,6 +10,7 @@ export interface Lamp { x: number; y: number; z: number; color: THREE.Color; pow
 export const CHORE_MODEL: Record<ChoreId, string> = { bottles: "bottle_crate", leak: "leak_pipe", crabfeed: "feed_trough", porthole: "porthole" };
 const LAMPS: Record<string, [number, string, number, number, number]> = { // lamp height, colour, power, range, halo size
   lamp_red: [2.55, "#FF9A62", 1.15, 8.5, 1.5], lamp_warm: [2.6, "#FFD08A", 1.3, 9, 1.7], chandelier: [2.75, "#FFDCA0", 1.6, 10, 2.6],
+  lamp_deep: [2.5, "#7FE3E8", 1.5, 9.5, 1.9], coral_lamp: [1.15, "#FF8FA8", 0.75, 4.6, 0.9], glow_jelly: [1.75, "#8FE6FF", 0.7, 4.4, 1.1], harbour_lamp: [2.9, "#FFCB84", 1.5, 9, 1.6],
 };
 export const deckOf = (y: number) => (y > 12 ? 3 : Math.max(0, Math.min(2, Math.floor((y + 0.6) / DECK_HEIGHT))));
 
@@ -23,11 +24,12 @@ export class Ship {
   private halo: THREE.InstancedMesh | null = null;
   private haloMat: THREE.MeshBasicMaterial;
 
-  constructor(private assets: Assets, public level: Level, private lobby: boolean, private mat: SolidMaterial, haloTex: THREE.Texture) {
+  /** "run" = the ship, the others are single places on one floor */
+  constructor(private assets: Assets, public level: Level, private kind: "run" | "lobby" | "harbour", private mat: SolidMaterial, haloTex: THREE.Texture) {
     this.near = nearMap(level);
     U.uNear.value = this.near;
     this.collectLamps();
-    if (lobby) this.buildLobby(); else { for (let d = 0; d < 3; d++) this.buildDeck(d); this.buildHall(); }
+    if (kind === "lobby") this.buildLobby(); else if (kind === "harbour") this.buildHarbour(); else { for (let d = 0; d < 3; d++) this.buildDeck(d); this.buildHall(); }
     this.haloMat = new THREE.MeshBasicMaterial({ map: haloTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false });
     this.buildHalos();
   }
@@ -40,11 +42,13 @@ export class Ship {
       if (l) add(d.x, d.y + l[0], d.z, l[1], l[2], l[3], l[4], deckOf(d.y));
     }
     for (const t of this.level.tables) add(t.x, t.y + 3.1, t.z + 0.6, "#FFC982", 1.1, 4.6, 0, t.deck); // every table is an island of light
-    if (this.lobby) return;
+    if (this.kind === "harbour") { const h = HARBOUR; for (const p of [h.office, h.till, h.wardrobe, h.press, { x: -4.4, z: -6.4 }, { x: 11.6, z: h.board.z }]) add(p.x, 2.9, p.z + 0.6, "#FFC982", 1.0, 4.8, 0, 0); add(0, 9, 0, "#F2A07A", 0.55, 26, 0, 0); return; }
+    if (this.kind !== "run") return;
+    const wall = ["#FFC982", "#FF9A62", "#FFD9A8", "#7FE3E8"][this.level.section];
     for (let deck = 0; deck < 3; deck++) {
       const y = deck * DECK_HEIGHT;
-      for (const x of [-15, 0, 15]) for (const z of [-9.6, 9.6]) add(x, y + 2.55, z, deck ? "#FFC982" : "#FF9A62", 0.9, 6.5, 1.1, deck);
-      for (const x of [-6, 6]) for (const z of [-2.6, 2.6]) add(x, y + 2.5, z, "#FFD9A0", 0.4, 3.4, 0.5, deck);
+      for (const x of [-15, 0, 15]) for (const z of [-9.6, 9.6]) add(x, y + 2.55, z, deck ? wall : "#FF9A62", 0.9, 6.5, 1.1, deck);
+      for (const x of [-6, 6]) for (const z of [-2.6, 2.6]) add(x, y + 2.5, z, this.level.section === 3 ? "#9FE8E8" : "#FFD9A0", 0.4, 3.4, 0.5, deck);
     }
     add(0, FINALE_Y + 6, 0, "#FFD9A0", 1.4, 16, 0, 3);
   }
@@ -78,7 +82,7 @@ export class Ship {
   private buildDeck(deck: number) {
     const L = this.level, y = deck * DECK_HEIGHT;
     for (const m of L.modules.filter((x) => x.deck === deck)) {
-      const parts = [{ name: `floor_${m.id}`, m: at(m.x, y, 0) }, { name: "ceiling", m: at(m.x, y, 0) }, { name: "ceiling_beams", m: at(m.x, y, 0) }];
+      const parts = [{ name: m.floor, m: at(m.x, y, 0) }, { name: "ceiling", m: at(m.x, y, 0) }, { name: "ceiling_beams", m: at(m.x, y, 0) }];
       for (const d of L.decor) if (d.y === y && Math.abs(d.x - m.x) <= 6) parts.push({ name: d.model, m: at(d.x, y, d.z, d.rot) });
       for (const t of L.tables) if (t.deck === deck && Math.abs(t.x - m.x) < 6) parts.push({ name: `table_${t.game}`, m: at(t.x, y, t.z) });
       if (m.x > -12) {
@@ -132,6 +136,15 @@ export class Ship {
     this.chunk(0, false, parts);
   }
 
+  private buildHarbour() {
+    const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, parts = [{ name: "floor_harbour", m: at(0, 0, 0) }];
+    for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, 0, d.z, d.rot) });
+    // the floating edge, open where the boat lies
+    for (let i = 0; i < 7; i++) { const x = -hx + 2 + i * 4; parts.push({ name: "pontoon", m: at(x, 0, -hz - 0.1, Math.PI) }); if (x + 2 <= b.x0 + 0.1 || x - 2 >= b.x1 - 0.1) parts.push({ name: "pontoon", m: at(x, 0, hz + 0.1) }); }
+    for (let i = 0; i < 4; i++) { const z = -hz + 2.25 + i * 4.5; parts.push({ name: "pontoon", m: at(-hx - 0.1, 0, z, -Math.PI / 2, 1.12) }, { name: "pontoon", m: at(hx + 0.1, 0, z, Math.PI / 2, 1.12) }); }
+    this.chunk(0, false, parts);
+  }
+
   private buildHalos() {
     const list = this.lamps.filter((l) => l.halo > 0);
     if (!list.length) return;
@@ -143,7 +156,7 @@ export class Ship {
   private hm = new THREE.Matrix4(); private hs = new THREE.Vector3(); private hp = new THREE.Vector3();
   /** Shows only what can be seen from this height and turns the lamp halos to the camera. */
   update(cam: THREE.Camera, level: number) {
-    const deck = this.lobby ? 0 : deckOf(cam.position.y - 1.2);
+    const deck = this.kind !== "run" ? 0 : deckOf(cam.position.y - 1.2);
     const stairs = Math.abs(cam.position.z) > 5.4; // the other decks can only be seen from the stairwells
     for (const g of this.groups) g.group.visible = deck === 3 ? g.deck === 3 : g.deck === deck || (stairs && g.gallery && Math.abs(g.deck - deck) === 1);
     if (!this.halo) return;
@@ -159,7 +172,7 @@ export class Ship {
   }
   /** The lamp that lights the people around this point. */
   nearestLamp(x: number, y: number, z: number): Lamp | null {
-    const deck = this.lobby ? 0 : deckOf(y);
+    const deck = this.kind !== "run" ? 0 : deckOf(y);
     let best: Lamp | null = null, d = 1e9;
     for (const l of this.lamps) if (l.deck === deck && l.halo > 1) { const q = (l.x - x) ** 2 + (l.z - z) ** 2; if (q < d) { d = q; best = l; } }
     return best;

@@ -1,105 +1,211 @@
 import { describe, expect, it } from "vitest";
-import { setup } from "./helpers";
-import { ITEM_IDS, ROUNDS } from "../shared/balance";
-import type { TableState } from "../shared/protocol";
+import { levelWith, setup } from "./helpers";
+import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
+import { buildLevel, HARBOUR, harbourLevel, lobbyLevel, type Level } from "../shared/level";
+import { newBody, stepBody } from "../shared/movement";
+import { QUESTS, questBet, questResult, type Result } from "../shared/quests";
 
-/** Plays a whole run with a rich cash box and checks every phase, game, and item on the way. */
-describe("whole run", { timeout: 60_000 }, () => {
-  it("goes lobby → 8 rounds → finale → result and plays all eight games", () => {
-    const g = setup(3, { seed: 3 });
-    g.startRound();
-    const played = new Set<string>();
+describe("levels", () => {
+  /** Flood fill on a 25 cm grid with the real movement rules. */
+  const reach = (l: Level) => {
+    const seen = new Set<string>(), q: [number, number, number][] = [[l.spawn.x, l.spawn.y, l.spawn.z]], S = 0.5, key = (x: number, y: number, z: number) => `${Math.round(x / S)}|${Math.round(y / 1.2)}|${Math.round(z / S)}`;
+    const at: [number, number, number][] = [];
+    while (q.length) {
+      const [x, y, z] = q.pop()!; const k = key(x, y, z); if (seen.has(k)) continue; seen.add(k); at.push([x, y, z]);
+      for (const [mx, mz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const b = newBody(x, y, z); for (let i = 0; i < 6; i++) stepBody(l, b, { seq: 0, mx, mz, yaw: 0, run: true, jump: false, crouch: false }, { water: -9, boots: false, frozen: false, float: false }, 1 / 30);
+        if (!seen.has(key(b.x, b.y, b.z))) q.push([b.x, b.y, b.z]);
+      }
+    }
+    return at;
+  };
+  it("has the promised mix of tables and only reachable ones in every section", { timeout: 60_000 }, () => {
+    for (let section = 0; section < 4; section++) for (let seed = 1; seed <= 400; seed++) {
+      const l = buildLevel(seed * 7919, section), games = l.tables.map((t) => t.game), kinds = new Set(games);
+      expect(l.tables.length).toBeGreaterThanOrEqual(8); expect(new Set(l.tables.map((t) => t.id)).size).toBe(l.tables.length);
+      for (const c of ["simple", "shared", "risky"] as GameClass[]) expect([...kinds].filter((g) => GAME_INFO[g].is.includes(c)).length, `${section}/${seed}/${c}`).toBeGreaterThanOrEqual(2);
+      for (const g of kinds) { expect(games.filter((x) => x === g).length).toBeLessThanOrEqual(3); expect([...SECTION_GAMES[section], "dice", "allin"]).toContain(g); }
+      expect(games.filter((g) => g === "allin").length).toBeLessThanOrEqual(1);
+      if (seed > 6) continue;
+      const at = reach(l);
+      for (const t of [...l.tables, ...l.chores, { id: "lift", ...l.lift }, { id: "bell", ...l.bell }]) expect(at.some(([x, y, z]) => Math.hypot(x - t.x, z - t.z) < 2.3 && Math.abs(y - t.y) < 1), `${section}/${seed}/${t.id}`).toBe(true);
+    }
+    expect(new Set(SECTION_GAMES.flat()).size + 2).toBe(GAME_IDS.length);
+  });
+  it("lets people reach everything in the harbour, the slide included", () => {
+    const at = reach(harbourLevel(0)), H = HARBOUR;
+    for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 10.5, r: 1 }, { x: -8.8, z: 7, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
+    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) < 14 && z < 11.7)).toBe(true);
+    expect(reach(lobbyLevel()).length).toBeGreaterThan(50);
+  });
+});
+
+const wishes: Record<GameId, object> = Object.fromEntries(GAME_IDS.map((g) => [g, g === "keno" ? { nums: [1, 2, 3, 4, 5] } : g === "depth" ? { pick: 50, nums: [1] } : g === "plinko" || g === "mines" ? { pick: 3 } : {}])) as Record<GameId, object>;
+
+describe("whole trip", () => {
+  it("goes through twelve rounds and four sections, plays all tables and reaches a finale", { timeout: 60_000 }, () => {
+    const g = setup(3, { seed: 3 }); g.toHarbour({ minutes: 3 });
+    const played = new Set<string>(), sections = new Set<number>(); let bill = g.room.state.bill;
     for (let round = 1; round <= ROUNDS; round++) {
-      expect(g.room.state.phase).toBe("round");
-      g.room.ledger.applyTransaction({ id: `test${round}`, pid: "", reason: "test", amount: 200000 });
-      const bets: [string, number][] = [["boiler", 0], ["cannon", 1], ["slots", 0], ["crabs", 2], ["dice", 1], ["blackjack", 0], ["chests", 0], ["allin", 0]];
-      for (const [table, pick] of bets) g.send(0, { t: "bet", table, step: "100", pick });
-      for (const [table] of bets) {
-        const t = g.room.state.tables.find((x) => x.id === table) as TableState;
-        if (!t.flooded) expect(t.state, table).not.toBe("idle");
-        played.add(table);
-      }
-      g.run(2.9);
-      for (let i = 0; i < 3; i++) g.send(i, { t: "act", table: "allin", a: "press" });
-      g.run(2);
-      g.send(0, { t: "act", table: "boiler", a: "cashout" });
-      g.send(0, { t: "act", table: "blackjack", a: "stand" });
-      g.send(0, { t: "act", table: "chests", a: "open" });
-      g.send(0, { t: "act", table: "chests", a: "leave" });
-      g.run(30);
-      expect(g.room.state.tables.every((t) => t.state === "idle")).toBe(true);
-      g.run(328);
-      expect(g.room.state.phase).toBe("payday");
-      for (let i = 0; i < 3; i++) g.send(i, { t: "lever" });
-      g.run(2);
-      if (round < ROUNDS) {
-        expect(g.room.state.phase).toBe("shop");
-        const offer = g.room.state.offers[0];
-        g.send(1, { t: "buy", item: offer });
-        for (let i = 0; i < 3; i++) g.send(i, { t: "shopDone" });
-        g.run(10.5);
-        for (let s = 0; s < 2; s++) g.send(1, { t: "use", slot: 0, yaw: 0, pitch: 0 });
-      }
+      expect(g.room.state).toMatchObject({ phase: "harbour", round }); sections.add(sectionOf(round));
+      expect(g.room.state.offers).toHaveLength(5); expect(g.room.state.quest).toBeTruthy();
+      if (round > 1) expect(g.room.state.bill).toBeGreaterThan(bill); bill = g.room.state.bill;
+      g.send(1, { t: "quest", take: true }); g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.level.section).toBe(sectionOf(round));
+      g.setMoney(bill * 8);
+      for (const t of g.room.level.tables) { g.send(0, { t: "bet", table: t.id, amount: 100, ...wishes[t.game] }); expect(g.st(t.id).state, t.id).not.toBe("idle"); played.add(t.game); }
+      g.run(2.9); const allin = g.table("allin"); if (allin) { g.each({ t: "act", table: allin, a: "press" }); }
+      g.run(4); for (const t of g.room.level.tables) for (const a of ["cashout", "stand", "open", "step", "leave", "draw", "roll"]) g.send(0, { t: "act", table: t.id, a, n: 1, nums: [0] });
+      for (let i = 0; i < 70; i++) { g.run(1); for (const t of g.room.level.tables) if (t.game === "craps") g.send(0, { t: "act", table: t.id, a: "roll" }); } expect(g.room.state.tables.every((t) => t.state === "idle"), JSON.stringify(g.room.state.tables.filter((t) => t.state !== "idle"))).toBe(true);
+      g.setMoney(bill * 1.3); g.payday();
     }
-    expect(played.size).toBe(8);
+    expect(played.size).toBeGreaterThanOrEqual(18); expect(sections.size).toBe(4);
     expect(g.room.state.phase).toBe("finale");
-    for (let i = 0; i < 3; i++) g.send(i, { t: "lever" });
-    g.run(4.2); // the wave rolls for four seconds
-    expect(g.room.state.phase).toBe("result");
-    expect(["secret", "saved"]).toContain(g.room.state.ending);
-  }, 30_000);
-
-  it("ends rich or saved when not everyone joins the finale bet", () => {
-    for (const [extra, ending] of [[0, "saved"], [20000, "rich"]] as const) {
-      const g = setup(2);
-      g.startRound();
-      for (let r = 1; r <= ROUNDS; r++) {
-        g.room.ledger.applyTransaction({ id: `t${r}`, pid: "", reason: "t", amount: 40000 });
-        if (r === ROUNDS) g.room.ledger.applyTransaction({ id: "trim", pid: "", reason: "t", amount: -(g.room.ledger.money - 27600 - extra) });
-        g.run(364); g.send(0, { t: "lever" }); g.send(1, { t: "lever" }); g.run(2);
-        if (r < ROUNDS) { g.send(0, { t: "shopDone" }); g.send(1, { t: "shopDone" }); g.run(10.5); }
-      }
-      g.run(46);
-      expect(g.room.state.ending).toBe(ending);
-    }
+    const money = g.room.state.money; g.each({ t: "vote", coin: true }); g.run(1); expect(g.room.state.phase).toBe("coin"); expect(g.room.state.coin!.result).toBeUndefined();
+    g.run(6.5); expect(g.room.state.coin!.result).toBeTypeOf("boolean"); expect(g.room.state.money).toBe(g.room.state.coin!.result ? money * 2 : 0);
+    g.run(4); expect(g.room.state.phase).toBe("result"); expect(["secret", "saved"]).toContain(g.room.state.ending);
   });
 
-  it("lets every one of the 12 items be used", () => {
-    for (const item of ITEM_IDS) {
-      const g = setup(2, { seed: 11 });
-      g.startRound();
-      const me = g.room.player(g.ids[0])!;
-      const other = g.room.player(g.ids[1])!;
-      me.body.x = 0; me.body.z = 3; other.body.x = 0; other.body.z = 1; other.body.y = me.body.y;
-      me.lastLoss = 50;
-      me.pub.items = [item];
-      g.send(0, { t: "use", slot: 0, yaw: 0, pitch: 0 });
-      expect(me.pub.items, item).toEqual([]);
+  it("ends saved or rich when the crew just pays and leaves", () => {
+    for (const [left, ending] of [[0.2, "saved"], [0.8, "rich"]] as const) {
+      const g = setup(2); g.toHarbour({ minutes: 3 });
+      for (let r = 1; r <= ROUNDS; r++) { g.sail(); g.setMoney(Math.round(g.room.state.bill * (1 + left))); g.payday(); }
+      g.each({ t: "vote", coin: false }); g.run(0.2); expect(g.room.state.ending).toBe(ending);
     }
   });
-
+  it("needs everybody for the coin and leaves by itself otherwise", () => {
+    const g = setup(2); g.toHarbour({ minutes: 3 }); for (let r = 1; r <= ROUNDS; r++) { g.sail(); g.setMoney(g.room.state.bill * 2); g.payday(); }
+    g.send(0, { t: "vote", coin: true }); g.send(1, { t: "vote", coin: false }); g.run(30); expect(g.room.state.phase).toBe("finale"); g.run(32); expect(g.room.state.phase).toBe("result");
+  });
+  it("goes on forever in endless mode with whole safe numbers", { timeout: 40_000 }, () => {
+    const g = setup(1); g.toHarbour({ endless: true, minutes: 3 });
+    for (let r = 1; r <= 26; r++) { expect(g.room.state.round).toBe(r); g.sail(); expect(g.room.level.section).toBe(sectionOf(r)); g.setMoney(Math.min(9e15, g.room.state.bill * 2)); g.payday(); expect(Number.isSafeInteger(g.room.state.bill)).toBe(true); }
+    expect(g.room.state.phase).toBe("harbour");
+  });
+  it("runs without a clock until everybody rings the closing bell", () => {
+    const g = setup(2); g.startRound({ minutes: 0 }); g.run(400); expect(g.room.state.phase).toBe("round"); expect(g.room.water()).toBeLessThan(0);
+    g.send(0, { t: "interact", target: "bell" }); g.run(2); expect(g.room.state.phase).toBe("round"); g.send(1, { t: "interact", target: "bell" }); g.run(2); expect(g.room.state.phase).toBe("payday");
+  });
+  it("only accepts the rules the menu offers, only from the captain, only in the lobby", () => {
+    const g = setup(2); g.send(0, { t: "rules", minutes: 1, difficulty: 0.5, noLimit: true, endless: false, marks: 50, harbour: 1 });
+    expect(g.room.state.rules).toMatchObject({ minutes: 5, difficulty: 1, noLimit: true, marks: 4, harbour: 0 });
+    g.send(1, { t: "rules", minutes: 3, difficulty: 1, noLimit: false, endless: true, marks: 0, harbour: 0 }); expect(g.room.state.rules.endless).toBe(false);
+  });
   it("locks tables on the flooded deck until the diving bell is used", () => {
-    const g = setup(1);
-    g.startRound();
-    g.run(245);
-    g.send(0, { t: "bet", table: "slots", step: "10" });
-    expect(g.room.state.tables.find((t) => t.id === "slots")!.flooded).toBe(true);
-    expect(g.room.state.tables.find((t) => t.id === "slots")!.bets).toHaveLength(0);
+    const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.deck === 0 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);
+    const t = g.room.level.tables.find((x) => x.deck === 0 && x.game === "helm")!; expect(g.st(t.id).flooded).toBe(true);
+    g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(0);
+    const p = g.room.player(g.ids[0])!; Object.assign(p.body, { x: t.x, y: 0, z: t.z + 1 }); p.pub.items = ["bell"]; g.send(0, { t: "use", slot: 0, yaw: 0, pitch: 0 }); g.run(0.1);
+    expect(g.st(t.id).flooded).toBe(false); g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(1);
   });
-
   it("enforces standing next to the table", () => {
-    const g = setup(1, { noRange: false });
-    g.startRound();
-    g.send(0, { t: "bet", table: "slots", step: "10" });
-    expect(g.room.state.tables.find((t) => t.id === "slots")!.bets).toHaveLength(0);
+    const g = setup(1, { noRange: false }); g.startRound(); const t = g.room.level.tables.find((x) => x.deck === 0)!;
+    g.send(0, { t: "bet", table: t.id, amount: 10, ...wishes[t.game] }); expect(g.st(t.id).bets).toHaveLength(0); expect(g.notes(0)).toContain("err.tooFar");
   });
+  it("never lets the happy hour hit a table that cannot be used", () => {
+    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed }); g.startRound(); (g.room as unknown as { startEvent(e: string): void }).startEvent("happy"); const t = g.room.level.tables.find((x) => x.id === g.room.state.happyGame)!; expect(t.deck).toBeGreaterThan(0); expect(t.game).not.toBe("allin"); }
+  });
+  it("sends the crew to a meeting point that is not the start", () => {
+    let seen = 0;
+    for (let seed = 0; seed < 60 && seen < 5; seed++) {
+      const g = setup(1, { seed }); g.startRound(); const t = g.room.state.tasks.find((x) => x.id === "meet"); if (!t) continue; seen++;
+      g.run(20); expect(g.room.state.tasks.find((x) => x.id === "meet")!.done).toBe(false);
+      const [deck, x] = t.at!.split(":").map(Number); Object.assign(g.room.player(g.ids[0])!.body, { x, y: deck * 3.4, z: 5 }); g.run(4); expect(g.room.state.tasks.find((q) => q.id === "meet")!.done).toBe(true);
+    }
+    expect(seen).toBeGreaterThan(2);
+  });
+});
 
-  it("freezes the clock when nobody is connected", () => {
-    const g = setup(1);
-    g.startRound();
-    g.room.leave("c0");
-    const left = g.room.state.timeLeft;
-    g.run(20);
-    expect(g.room.state.timeLeft).toBe(left);
+describe("harbour", () => {
+  it("sells from the shelf over the till, lets things be put back and delivers them at the hatch", () => {
+    const g = setup(2); g.toHarbour({ marks: 12 }); const o = () => g.room.state.offers, small = o().map((x, i) => ({ ...x, i })).sort((a, b) => a.price - b.price)[0];
+    g.send(0, { t: "shelf", i: small.i }); expect(o()[small.i].state).toBe("cart"); g.send(1, { t: "shelf", i: small.i }); expect(o()[small.i].state).toBe("shelf");
+    g.send(0, { t: "checkout" }); expect(g.room.state.marks).toBe(12);
+    g.send(0, { t: "shelf", i: small.i }); g.send(1, { t: "checkout" }); expect(g.room.state.marks).toBe(12 - small.price); expect(o()[small.i].state).toBe("sold");
+    g.send(0, { t: "reroll", what: "shop" }); g.send(0, { t: "reroll", what: "shop" }); expect(g.room.state.marks).toBe(12 - small.price - 2 - 3); expect(o()[small.i].state).toBe("sold"); expect(o()).toHaveLength(5);
+    if (isUpgrade(small.id)) return; expect(g.room.state.orders).toEqual([small.id]); g.sail(); expect(g.room.state.orders).toEqual([]);
+    const pos = g.inbox.get("c0")!.filter((m) => m.t === "pos").at(-1) as unknown as { o: [string, string][] }; expect(pos.o.some((x) => x[1] === `i_${small.id}`)).toBe(true);
+    g.setMoney(g.room.state.bill); g.payday(); expect(g.room.state.orders).toEqual([small.id]); // nobody fetched it: it comes again
+  });
+  it("offers nothing useless to somebody alone", () => {
+    for (let seed = 0; seed < 80; seed++) { const g = setup(1, { seed }); g.toHarbour(); for (const o of g.room.state.offers) expect(CREW_ITEMS).not.toContain(o.id as ItemId); }
+  });
+  it("offers only orders that can be done, and pays them", () => {
+    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed * 13 }); g.toHarbour(); const q = QUESTS.find((x) => x.id === g.room.state.quest!.id)!, l = buildLevel(g.room.state.seed, 0); if (q.games) expect(q.games.some((x) => l.tables.some((t) => t.game === x))).toBe(true); }
+    const lv = levelWith(buildLevel, 0, ["roulette"]), g = setup(1, { level: lv }); g.toHarbour(); g.room.state.quest!.id = "redtide"; const marks = g.room.state.marks, reward = g.room.state.quest!.reward;
+    g.send(0, { t: "quest", take: true }); g.sail(); g.setMoney(1e6); const id = g.table("roulette");
+    for (let i = 0; i < 12 && !g.room.state.quest!.done; i++) { g.send(0, { t: "bet", table: id, amount: 100, pick: 37 }); g.run(21.5); }
+    expect(g.room.state.quest!.done).toBe(true); expect(g.room.state.marks - marks).toBeGreaterThanOrEqual(reward);
+  });
+  it("shows every source of marks on its own", () => {
+    const g = setup(1); g.startRound(); g.setMoney(Math.round(g.room.state.bill * 1.5)); const before = g.room.state.marks; g.payday(); const m = g.room.state.lastBill!.marks;
+    expect(m).toMatchObject({ base: MARKS.base[0], surplus: 3 }); expect(g.room.state.marks - before).toBe(m.base + m.surplus);
+  });
+  it("leaves only when everybody sits in the boat", () => {
+    const g = setup(2); g.toHarbour(); g.send(0, { t: "boat", on: true }); g.run(8); expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.levers).toEqual([g.ids[0]]);
+    g.send(1, { t: "boat", on: true }); g.run(0.5); expect(g.room.state.departAt).toBeTruthy(); g.send(1, { t: "boat", on: false }); g.run(0.2); expect(g.room.state.departAt).toBeUndefined();
+    g.send(1, { t: "boat", on: true }); g.run(6); expect(g.room.state.phase).toBe("briefing");
+  });
+  it("pays marks for parts of the suit and makes them matter", () => {
+    const lv = levelWith(buildLevel, 0, ["helm", "roulette"]), g = setup(2, { level: lv }); g.toHarbour(); g.each({ t: "pawn", part: "legs" }); g.send(0, { t: "pawn", part: "mouth" }); g.send(0, { t: "pawn", part: "legs" });
+    expect(g.room.state.marks).toBe(4 + 25); g.send(1, { t: "mild", on: true }); g.sail();
+    g.send(0, { t: "chat", text: "Hallo ihr da" }); expect(g.inbox.get("c1")!.filter((m) => m.t === "chat").at(-1)).toMatchObject({ text: "Blubb Blubb Blubb" });
+    const high = g.table("helm"); g.send(0, { t: "bet", table: high, amount: 10 }); expect(g.notes(0)).toContain("err.tooHigh"); g.send(1, { t: "bet", table: high, amount: 10 }); expect(g.st(high).bets).toHaveLength(1);
+    g.send(0, { t: "bet", table: g.table("roulette"), amount: 10, pick: 40 }); expect(g.st(g.table("roulette")).bets).toHaveLength(1);
+  });
+  it("lets people be carried, play from the shoulders and get free again", () => {
+    const lv = levelWith(buildLevel, 0, ["helm"]), g = setup(3, { level: lv }); g.toHarbour(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); expect(g.notes(0)).toContain("err.walks");
+    g.send(1, { t: "pawn", part: "legs" }); g.sail(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); g.run(0.1); const q = g.room.player(g.ids[1])!, c = g.room.player(g.ids[0])!;
+    expect(q.pub.carriedBy).toEqual([g.ids[0]]); expect(q.body.y).toBeGreaterThan(c.body.y + 0.9); g.send(1, { t: "bet", table: g.table("helm"), amount: 10 }); expect(g.st(g.table("helm")).bets).toHaveLength(1);
+    Object.assign(g.room.player(g.ids[2])!.body, { x: c.body.x + 0.8, y: c.body.y, z: c.body.z }); g.send(2, { t: "interact", target: `player:${g.ids[1]}` }); expect(q.pub.carriedBy).toHaveLength(2);
+    g.send(1, { t: "in", seq: 9, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: true, crouch: false }); expect(q.pub.carriedBy).toBeUndefined();
+  });
+  it("counts baskets", () => {
+    const g = setup(1); g.toHarbour(); const H = HARBOUR.hoop, props = (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vy: number; vx: number; vz: number }[] }).props, b = props.find((o) => o.id === "ball")!;
+    Object.assign(b, { x: H.x, y: H.y + 0.5, z: H.z, vx: 0, vy: 0, vz: 0 }); g.run(0.6); expect(g.room.state.hoops).toBe(1);
+  });
+});
+
+describe("items", () => {
+  const prep = (item: ItemId, seed = 11) => {
+    const lv = levelWith(buildLevel, 0, ["helm", "roulette"]), g = setup(2, { seed, level: lv }); g.startRound(); const me = g.room.player(g.ids[0])!, other = g.room.player(g.ids[1])!;
+    Object.assign(me.body, { x: 0, z: 3 }); Object.assign(other.body, { x: 0, z: 1, y: me.body.y }); me.lastLoss = 50; me.lastWin = 40;
+    const room = g.room as unknown as { itemProp(i: ItemId, x: number, y: number, z: number): { held: string; id: string } };
+    if (BIG_ITEMS.includes(item)) { const o = room.itemProp(item, 0, 4, 3); o.held = me.id; me.carrying = o.id; } else me.pub.items = [item];
+    return { g, me, other, slot: BIG_ITEMS.includes(item) ? 2 : 0 };
+  };
+  it("every item can be used and is gone afterwards", () => {
+    for (const item of ITEM_IDS) {
+      const { g, me, slot } = prep(item); g.send(0, { t: "use", slot, yaw: 0, pitch: 0 }); if (item === "harpoon") g.send(1, { t: "consent", yes: true });
+      const has = me.pub.items.includes(item) || (g.room as unknown as { props: { held: string; item?: string }[] }).props.some((o) => o.held === me.id && o.item === item);
+      expect(has, item).toBe(KEEP_ITEMS.includes(item));
+    }
+  });
+  it("turns the hourglass back once: till, clock and tables", () => {
+    const { g, slot } = prep("hourglass"); g.run(70); g.setMoney(5000); g.run(61); const left = g.room.state.timeLeft; g.setMoney(900); g.send(0, { t: "bet", table: g.table("roulette"), amount: 100, pick: 37 });
+    g.send(0, { t: "use", slot, yaw: 0, pitch: 0 }); expect(g.room.state.money).toBe(5000); expect(g.room.state.timeLeft).toBeGreaterThan(left + 55); expect(g.room.state.tables.every((t) => t.state === "idle")).toBe(true); expect(g.room.state.rewound).toBe(true);
+    g.run(20); expect(g.room.state.money).toBe(5000); // the called-off bet pays nothing later
+  });
+  it("asks before the harpoon takes anything and never covers more than the bill", () => {
+    const { g, other, slot } = prep("harpoon"); g.setMoney(g.room.state.bill - 100); g.send(0, { t: "use", slot, yaw: 0, pitch: 0 }); expect(other.pub.off).toEqual([]); expect(g.room.state.ask).toMatchObject({ to: other.id }); g.send(0, { t: "consent", yes: true }); expect(other.pub.off).toEqual([]);
+    g.send(1, { t: "consent", yes: true }); expect(other.pub.off).toHaveLength(1); expect(g.room.state.money).toBe(g.room.state.bill);
+  });
+  it("raises a table limit at most twice", () => {
+    const { g, me } = prep("eel"); const id = g.table("roulette"), was = g.st(id).limit;
+    for (let i = 0; i < 3; i++) { me.pub.items = ["eel"]; g.send(0, { t: "use", slot: 0, yaw: 0, pitch: 0, table: id }); } expect(g.st(id).limit).toBe(was * 2); expect(me.pub.items).toEqual(["eel"]);
+  });
+  it("hands things over and keeps them when somebody drops out", () => {
+    const { g, me, other } = prep("hook"); g.send(0, { t: "hand", slot: 0 }); expect(me.pub.items).toEqual([]); g.send(0, { t: "interact", target: `player:${other.id}` }); expect(other.pub.items).toEqual(["hook"]);
+    g.send(1, { t: "hand", slot: 0 }); g.room.leave("c1"); g.run(1); const props = (g.room as unknown as { props: { item?: string; held: string }[] }).props; expect(props.find((o) => o.item === "hook")).toMatchObject({ held: "" });
+  });
+});
+
+describe("orders", () => {
+  const r = (o: Partial<Result>): Result => ({ game: "roulette", amount: 100, factor: 2, profit: 100, pick: 37, share: 0.1, tags: [], ...o });
+  it("has ten orders per section with every table covered", () => { for (let s = 0; s < 4; s++) expect(QUESTS.filter((x) => x.section === s).length).toBeGreaterThanOrEqual(10); expect(new Set(QUESTS.map((x) => x.id)).size).toBe(QUESTS.length); });
+  it("counts wins, streaks, losses and stakes", () => {
+    expect(questResult({ id: "redtide", progress: 0, done: false }, r({}))).toBe(1); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ share: 0.05 }))).toBe(0); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ pick: 38 }))).toBe(0);
+    expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 0 }))).toBe(0); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 1 }))).toBe(2); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({}))).toBe(3);
+    expect(questResult({ id: "krakenfood", progress: 1, done: false }, r({ game: "tower", factor: 0 }))).toBe(2); expect(questResult({ id: "stoneface", progress: 0, done: false }, r({ game: "poker", factor: 1, tags: ["nohold"] }))).toBe(1);
+    expect(questBet({ id: "regular", progress: 240, done: false }, "slots", 0.2)).toBe(250); expect(questBet({ id: "bigfin", progress: 0, done: false }, "slots", 0.39)).toBe(0); expect(questBet({ id: "bigfin", progress: 0, done: false }, "slots", 0.4)).toBe(1);
   });
 });

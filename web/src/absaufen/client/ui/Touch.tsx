@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import nipplejs from "nipplejs";
-import { de } from "../i18n/de";
+import { T } from "../i18n";
 import { setUi, useUi } from "../store";
 import { game } from "../game";
 import { Icon } from "./icons";
@@ -9,8 +9,8 @@ import type { Action } from "../engine/input";
 /** Left thumb: stick. Right thumb: view (on the picture itself) and the buttons. */
 export function Touch() {
   const zone = useRef<HTMLDivElement>(null);
-  const { overlay, table, focus, carrying, voice, state } = useUi();
-  const show = overlay === "none" && !table && state && !["payday", "shop", "finale", "result"].includes(state.phase);
+  const { overlay, table, focus, carrying, hand, voice, state, you } = useUi();
+  const show = overlay === "none" && !table && state && ["round", "briefing", "harbour", "lobby"].includes(state.phase) && state.ask?.to !== you, tool = hand.startsWith("i_");
   useEffect(() => {
     if (!zone.current || !show) return;
     const m = nipplejs.create({ zone: zone.current, mode: "dynamic", color: { front: "#D9A441", back: "#0E3B43" }, size: 116, fadeTime: 120, restOpacity: 0.7 } as never);
@@ -27,15 +27,17 @@ export function Touch() {
     <>
       <div className="ab-stick" ref={zone} aria-hidden="true" />
       <div className="ab-touch" onContextMenu={(e) => e.preventDefault()}>
-        <button type="button" className={`ab-t-use ${focus || carrying ? "ab-hot" : ""}`} aria-label={carrying ? de.touch.throw : de.touch.use} onPointerDown={() => (carrying ? act("throw") : game.world?.input.startUse())} onPointerUp={() => game.world?.input.endUse()} onPointerCancel={() => game.world?.input.endUse()}><Icon n={carrying ? "throw" : "hand"} size={36} /></button>
-        <button type="button" className="ab-t-jump" aria-label={de.touch.jump} {...hold("touchJump")}><Icon n="jump" size={28} /></button>
-        <button type="button" className="ab-t-crouch" aria-label={de.touch.crouch} {...hold("touchCrouch")}><Icon n="crouch" size={26} /></button>
-        <button type="button" className="ab-t-push" aria-label={de.touch.push} onPointerDown={() => act("push")}><Icon n="push" size={26} /></button>
+        <button type="button" className={`ab-t-use ${focus || carrying ? "ab-hot" : ""}`} aria-label={carrying ? T.touch.throw : T.touch.use} onPointerDown={() => (carrying ? act("throw") : game.world?.input.startUse())} onPointerUp={() => game.world?.input.endUse()} onPointerCancel={() => game.world?.input.endUse()}><Icon n={carrying ? "throw" : "hand"} size={36} /></button>
+        <button type="button" className="ab-t-jump" aria-label={T.touch.jump} {...hold("touchJump")}><Icon n="jump" size={28} /></button>
+        <button type="button" className="ab-t-crouch" aria-label={T.touch.crouch} {...hold("touchCrouch")}><Icon n="crouch" size={26} /></button>
+        {tool && <button type="button" className="ab-t-tool" aria-label={T.touch.item} onPointerDown={() => act("useHand")}><Icon n="check" size={26} /></button>}
+        <button type="button" className="ab-t-push" aria-label={T.touch.push} onPointerDown={() => act("push")}><Icon n="push" size={26} /></button>
       </div>
       <div className="ab-touch-top">
-        <button type="button" aria-label={de.touch.emote} onClick={() => act("emotes")}><Icon n="smile" size={26} /></button>
-        <button type="button" aria-label={de.touch.chat} onClick={() => setUi({ overlay: "chat" })}><Icon n="chat" size={26} /></button>
-        {voice === "on" && <button type="button" aria-label={de.touch.talk} onPointerDown={() => act("talk")} onPointerUp={() => act("talkEnd")} onPointerCancel={() => act("talkEnd")}><Icon n="mic" size={26} /></button>}
+        <button type="button" aria-label={T.touch.emote} onClick={() => act("emotes")}><Icon n="smile" size={26} /></button>
+        <button type="button" aria-label={T.touch.chat} onClick={() => setUi({ overlay: "chat" })}><Icon n="chat" size={26} /></button>
+        {state.phase !== "lobby" && state.phase !== "harbour" && <button type="button" aria-label={T.touch.book} onClick={() => act("book")}><Icon n="book" size={26} /></button>}
+        {voice === "on" && <button type="button" aria-label={T.touch.talk} onPointerDown={() => act("talk")} onPointerUp={() => act("talkEnd")} onPointerCancel={() => act("talkEnd")}><Icon n="mic" size={26} /></button>}
       </div>
     </>
   );

@@ -1,0 +1,201 @@
+// Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
+import { ITEMS, MARKS, MIN_BET, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
+import { questBet, questById, questResult } from "../shared/quests";
+import type { ActionId, BetInfo, TableState } from "../shared/protocol";
+import { MODULES } from "./games";
+import { baseReset, type ActionData, type GameCtx } from "./games/types";
+import { RoomBase, type Player } from "./base";
+import { payout } from "./payout";
+
+export abstract class RoomTables extends RoomBase {
+  protected ctx(): GameCtx { return this.ctxAt(); }
+  private ctxAt(table?: string): GameCtx {
+    return {
+      now: this.now, rng: this.rng,
+      awake: () => this.awake(),
+      settle: (t, b, f, tags) => this.settle(t, b, f, tags ?? []),
+      refund: (t, b) => { if (!b.free) this.book(b.pid, "refund", b.amount, `refund:${t.id}:${b.pid}:${b.pick}:${this.ledger.nextId("r")}`); b.paid = b.free ? 0 : b.amount; },
+      raise: (t, b, amount) => {
+        const p = this.players.get(b.pid);
+        if (this.ledger.money < amount) { if (p) this.tell(p, "err.notEnough"); return false; }
+        const ok = this.book(b.pid, t.game, -amount); if (ok) { this.st.stats.wagered += amount; this.questBet(t.game, amount); } return ok;
+      },
+      note: (key, p, kind) => this.note(key, p, kind),
+      fx: (fx, extra) => this.fx(fx, { table, ...extra }),
+      name: (pid) => this.players.get(pid)?.pub.name ?? "?",
+    };
+  }
+
+  private dist(a: Player, b: Player) { return Math.abs(a.body.y - b.body.y) > 2.2 ? 99 : Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z); }
+  /** How well somebody sings close by (0…1). */
+  private song(p: Player): number {
+    let best = 0;
+    for (const a of this.st.auras) if (a.kind === "mic" && a.until > this.now) {
+      const s = this.players.get(a.pid);
+      if (s && (this.opts.noRange || this.dist(p, s) <= ITEMS.micRange)) best = Math.max(best, this.now - s.singHit < 2.5 ? 1 : 0.5);
+    }
+    return best;
+  }
+  private shielded(p: Player) { return this.st.auras.some((a) => { const s = this.players.get(a.pid); return a.kind === "figure" && a.until > this.now && !!s && (this.opts.noRange || this.dist(p, s) <= ITEMS.figureRange); }); }
+
+  protected settle(t: TableState, bet: BetInfo, factor: number, tags: string[]) {
+    const st = this.st, p = this.players.get(bet.pid), up = st.upgrades;
+    const camera = p && [...this.players.values()].find((c) => c.cameraUntil > this.now && (this.opts.noRange || this.dist(c, p) <= ITEMS.cameraRange));
+    const r = payout(bet.amount, factor, {
+      hook: p?.hook, fizz: !!p && p.fizzUntil > this.now, camera: !!camera, hubris: up.hubris, amp: up.amp, mic: p ? this.song(p) : 0,
+      happy: st.happyGame === t.id && st.happyUntil > this.now, figure: !!p && this.shielded(p), police: p?.police, insure: up.insure, free: bet.free,
+    });
+    bet.paid = r.paid;
+    if (r.paid > 0) this.book(bet.pid, t.game, r.paid, `pay:${t.id}:${bet.pid}:${bet.pick}:${t.startedAt}:${this.ledger.nextId("p")}`);
+    const name = p?.pub.name ?? "?", net = r.net;
+    if (p && r.usedHook) { p.hook = false; this.note("note.hook", { name }, "good"); }
+    if (p && r.usedPolice) { p.police = false; this.note("note.police", { name }, "info"); }
+    if (camera && r.usedCamera) { camera.cameraUntil = 0; this.fx("photo", { pid: camera.id, table: t.id }); this.note("note.photo", { name: camera.pub.name }, "good"); this.feat("photo5", camera.id); }
+    if (net > 0) {
+      st.stats.won += net;
+      if (net > st.stats.best) { st.stats.best = net; st.stats.bestName = name; st.stats.bestGame = t.game; }
+      this.note("note.won", { name, amount: net, game: t.game }, "good");
+      if (p) {
+        p.lastWin = net; p.lastLoss = 0; p.wonTables.add(t.id); p.wonGames.add(t.game); p.streak++;
+        this.task("tables3", new Set([...this.players.values()].flatMap((x) => [...x.wonTables])).size, true);
+        this.feat("firstWin", p.id);
+        if (p.wonGames.size >= 19) this.feat("allGames", p.id);
+        if (p.streak >= 5) this.feat("streak5", p.id);
+        this.winFeats(t, bet, factor, tags, p);
+      }
+      if (r.paid >= st.bill * 0.5) this.task("bigwin", 1);
+      if (bet.all) this.task("allinbet", 1);
+      this.lucky(net);
+    } else if (net < 0) {
+      st.stats.lost -= net;
+      if (p) { p.lastLoss = -net; p.lastWin = 0; p.streak = 0; }
+      this.note("note.lost", { name, amount: -net, game: t.game }, "bad");
+      this.fx("lose", { pid: bet.pid });
+    }
+    if (r.saved > 0) this.note("note.saved", { name, amount: r.saved }, "info");
+    if (p) { st.book = [{ n: (st.book[0]?.n ?? 0) + 1, name, game: t.game, net, at: Math.round(this.elapsed) }, ...st.book].slice(0, 24); st.sums[p.id] = (st.sums[p.id] ?? 0) + net; }
+    this.questResult(t.game, bet, factor, net, tags);
+  }
+
+  private winFeats(t: TableState, bet: BetInfo, f: number, tags: string[], p: Player) {
+    const g = t.game, ok = (x: boolean, id: Parameters<typeof this.feat>[0]) => { if (x) this.feat(id, p.id); };
+    ok(g === "slots" && f >= 40, "jackpot40"); ok(tags.includes("royal"), "royal"); ok(g === "dice" && bet.pick === 2, "exact28"); ok(g === "roulette" && f === 36, "number36");
+    ok(g === "cannon" && bet.pick === 2, "pearl12"); ok(g === "boiler" && f >= 20, "boiler20"); ok(g === "tower" && tags.includes("all"), "tower8"); ok(g === "crossing" && tags.includes("all"), "crossing10");
+    ok(g === "mines" && f >= 50, "mines50"); ok(g === "chests" && f > 5, "chests5"); ok(this.ledger.money === bet.paid && bet.all === true, "emptybox");
+  }
+  private lucky(net: number) {
+    const st = this.st, n = st.upgrades.lucky ?? 0;
+    if (!n || st.luckyMarks >= UPGRADES.luckyMax || net < st.bill * UPGRADES.luckyMin || this.rng.float() >= UPGRADES.luckyChance * n) return;
+    st.luckyMarks++; this.addMarks(1); this.note("note.lucky", {}, "good"); this.fx("task");
+  }
+  protected addMarks(n: number) { this.st.marks += n; this.st.stats.earned += Math.max(0, n); this.dirty = true; }
+
+  // ───────────────────────── orders ─────────────────────────
+  private questBet(game: GameId, amount: number) { const q = this.st.quest; if (q?.taken) { q.progress = questBet(q, game, amount / this.st.bill); this.questCheck(); } }
+  private questResult(game: GameId, bet: BetInfo, factor: number, profit: number, tags: string[]) {
+    const q = this.st.quest;
+    if (!q?.taken || q.done) return;
+    const d = questById(q.id)!;
+    // red on the wheel is remembered as a pick so the order can ask for it
+    const pick = game === "roulette" && bet.pick <= 36 && ROULETTE_RED.includes(bet.pick) && d.picks?.includes(37) ? 37 : bet.pick;
+    q.progress = questResult(q, { game, amount: bet.amount, factor, profit, pick, share: bet.amount / this.st.bill, tags });
+    this.questCheck();
+  }
+  private questCheck() {
+    const q = this.st.quest!, d = questById(q.id)!;
+    this.dirty = true;
+    if (q.done || q.progress < d.goal - 1e-9) return;
+    q.done = true; q.progress = d.goal; this.st.stats.quests++;
+    this.addMarks(q.reward); this.questSections.add(d.section);
+    this.note("note.quest", { marks: q.reward }, "good"); this.fx("quest");
+    this.feat("quest1"); if (this.st.stats.quests >= 10) this.feat("quest10"); if (this.questSections.size === 4) this.feat("questAllSections");
+  }
+  protected questSections = new Set<number>();
+
+  protected task(id: TaskId, progress: number, absolute = false) {
+    const t = this.st.tasks.find((x) => x.id === id);
+    if (!t || t.done) return;
+    t.progress = Math.min(t.goal, absolute ? progress : t.progress + progress);
+    if (t.progress >= t.goal) { t.done = true; this.addMarks(MARKS.task); this.taskMarks += MARKS.task; this.note("note.task", { task: id }, "good"); this.fx("task"); }
+    this.dirty = true;
+  }
+  protected taskMarks = 0;
+
+  // ───────────────────────── bets ─────────────────────────
+  protected isFlooded(id: string) { return this.level.tables.find((t) => t.id === id)?.deck === 0 && this.water() > 1.4 && !((this.bellUntil.get(id) ?? 0) > this.now); }
+
+  protected onBet(p: Player, tableId: string, wish: number, all: boolean, pick: number, nums?: number[]) {
+    const st = this.st, t = this.tables.find((x) => x.s.id === tableId), spot = this.level.tables.find((x) => x.id === tableId);
+    if (!t || !spot) return;
+    if (st.phase !== "round" || this.closing) return this.tell(p, "err.closed");
+    if (p.ragdollUntil > this.now) return;
+    if (this.isFlooded(tableId)) return this.tell(p, "err.flooded");
+    if (!this.near(p, spot.x, spot.y, spot.z, 4.2)) return this.tell(p, "err.tooFar");
+    if (this.isHigh(spot.game) && this.legless(p) === 1 && !p.carriedBy.length) return this.tell(p, "err.tooHigh");
+    if (t.s.state !== "idle" && t.s.state !== "betting") return this.tell(p, "err.busy");
+    const mod = MODULES[t.s.game];
+    if (t.s.state === "betting" && mod.window === 0) return this.tell(p, "err.busy");
+    const money = this.ledger.money, limit = this.limitOf(t), free = p.free && t.s.game !== "allin";
+    let amount = wish;
+    if (free) amount = Math.max(MIN_BET, limit || Math.round(st.bill * 0.6)); // the golden oyster stakes the table limit
+    else {
+      if (money <= 0) return this.tell(p, "err.empty");
+      if (all) amount = limit ? Math.min(limit, money) : money;
+      if (st.lockUntil > this.now) amount = Math.min(amount, Math.max(1, Math.floor(money * ITEMS.lockRatio)));
+      if (limit && amount > limit) return this.tell(p, "err.limit");
+      if (amount > money) return this.tell(p, "err.notEnough");
+      if (amount < MIN_BET && amount < money) return this.tell(p, "err.minBet");
+    }
+    const bet: BetInfo = { pid: p.id, amount, pick };
+    if (nums) bet.nums = nums.slice();
+    if (free) bet.free = true;
+    if (all && amount >= Math.min(money, limit || money)) bet.all = true;
+    const error = mod.placeBet(t, bet, this.ctxAt(t.s.id));
+    if (error) return this.tell(p, error);
+    if (!free && !this.book(p.id, t.s.game, -amount, `bet:${t.s.id}:${p.id}:${pick}:${this.ledger.nextId("b")}`)) return this.tell(p, "err.empty");
+    p.free = false;
+    t.s.bets.push(bet);
+    st.stats.wagered += amount;
+    p.emote = "";
+    this.note(all ? "note.betAll" : "note.bet", { name: p.pub.name, amount, game: t.s.game, pick }, "info");
+    this.fx("chips", { pid: p.id, table: t.s.id });
+    if (!free) this.questBet(t.s.game, amount);
+    if (t.s.state === "idle") {
+      t.s.go = [];
+      if (mod.window > 0) { t.s.state = "betting"; t.s.until = this.now + mod.window; t.s.startedAt = this.now; }
+      else mod.start(t, this.ctxAt(t.s.id));
+    }
+    this.dirty = true;
+  }
+  /** No new bets: the clock has run out. */
+  protected get closing() { return this.st.roundSeconds > 0 ? this.st.timeLeft <= 0 : this.closed; }
+  protected closed = false;
+
+  protected onAct(p: Player, tableId: string, a: ActionId, data: ActionData) {
+    const t = this.tables.find((x) => x.s.id === tableId);
+    if (!t || this.st.phase !== "round") return;
+    if (a === "go") { // everybody at the table is done betting: do not wait for the clock
+      if (t.s.state !== "betting" || t.s.game === "allin" || !t.s.bets.some((b) => b.pid === p.id)) return;
+      t.s.go = [...new Set([...(t.s.go ?? []), p.id])];
+      const spot = this.level.tables.find((x) => x.id === tableId)!;
+      const waiting = this.awakePlayers().filter((q) => t.s.bets.some((b) => b.pid === q.id) || (this.near(q, spot.x, spot.y, spot.z, 3) && !this.opts.noRange));
+      if (waiting.every((q) => t.s.go!.includes(q.id) || !t.s.bets.some((b) => b.pid === q.id))) t.s.until = Math.min(t.s.until, this.now + 0.4);
+      return;
+    }
+    MODULES[t.s.game].onAction(t, p.id, a, this.ctxAt(t.s.id), data);
+  }
+
+  protected updateTables() {
+    for (const t of this.tables) {
+      const mod = MODULES[t.s.game], was = t.s.state;
+      if (was === "betting" && this.now >= t.s.until) { mod.start(t, this.ctxAt(t.s.id)); this.dirty = true; }
+      else if (was === "running") { const at = t.s.until, turn = t.s.turn; mod.update(t, this.ctxAt(t.s.id)); if (was !== (t.s.state as string) || at !== t.s.until || turn !== t.s.turn) this.dirty = true; }
+      else if (was === "show" && this.now >= t.s.until) { mod.reset(t); this.dirty = true; }
+      const flooded = this.isFlooded(t.s.id);
+      if (flooded !== t.s.flooded) { t.s.flooded = flooded; this.dirty = true; }
+    }
+  }
+  /** Calls every open game off without paying (the caller settles the till). */
+  protected clearTables() { for (const t of this.tables) { baseReset(t); this.dirty = true; } }
+  protected openStakes() { return this.tables.filter((t) => t.s.state === "betting" || t.s.state === "running").flatMap((t) => t.s.bets).filter((b) => b.paid === undefined && !b.free).reduce((n, b) => n + b.amount, 0); }
+}

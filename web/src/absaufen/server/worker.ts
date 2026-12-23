@@ -30,8 +30,8 @@ export function handleAbsaufen(request: Request, env: Env, url: URL): Response |
   return env.ABSAUFEN_ROOM.get(env.ABSAUFEN_ROOM.idFromName("absaufen:" + code)).fetch(request);
 }
 
-/** A copy of a run is only useful while its crew is still trying to reconnect. */
-const KEEP_MS = 10 * 60_000;
+/** A trip waits this long for its crew. */
+const KEEP_MS = 30 * 24 * 3600_000;
 
 export class AbsaufenRoom {
   private host: RoomHost | null = null;
@@ -47,7 +47,7 @@ export class AbsaufenRoom {
   private store = (s: RoomSave | null) => {
     if (!s) { this.alarmAt = 0; void this.ctx.storage.deleteAll(); void this.ctx.storage.deleteAlarm(); return; }
     void this.ctx.storage.put("run", { at: Date.now(), json: JSON.stringify(s) });
-    if (Date.now() - this.alarmAt > KEEP_MS / 2) { this.alarmAt = Date.now(); void this.ctx.storage.setAlarm(Date.now() + KEEP_MS * 2); }
+    if (Date.now() - this.alarmAt > 24 * 3600_000) { this.alarmAt = Date.now(); void this.ctx.storage.setAlarm(Date.now() + KEEP_MS); }
   };
   /** Cleans up after a run nobody came back to. */
   async alarm() { if (!this.host?.room) await this.ctx.storage.deleteAll(); }

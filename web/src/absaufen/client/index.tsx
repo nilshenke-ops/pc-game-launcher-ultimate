@@ -11,15 +11,17 @@ import { Sound } from "./engine/audio";
 import { World } from "./engine/world";
 import { attach, detach, game, join } from "./game";
 import { chooseLevel, fancy, noteTrouble, probe, type Level } from "./graphics";
-import { de } from "./i18n/de";
+import { T, useTexts } from "./i18n";
+import { useLanguageVersion } from "../../lib/i18n";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
-import { useSettings } from "./settings";
+import { language, useSettings } from "./settings";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
-import { Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
-import { Briefing, Finale, Payday, Result, Shop } from "./ui/Phases";
+import { Ask, BookSheet, Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
+import { Briefing, Finale, Payday, Result, Scene } from "./ui/Phases";
+import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
 import { Touch } from "./ui/Touch";
 import { usePad } from "./ui/pad";
@@ -43,7 +45,7 @@ function Engine({ assets, sound, level, setDpr, onLost }: { assets: Assets; soun
     attach(w);
     setUi({ ready3d: true });
     const s = savedSession();
-    if (s && !game.net) join(s.code, playerName() || "Gast", false, s.solo); // reload in the middle of a run
+    if (s && !game.net) join(s.code, playerName() || T.menu.guest, false, s.solo); // reload in the middle of a run
     return () => { canvas.removeEventListener("webglcontextlost", onLost); view = [w.input.yaw, w.input.pitch]; world.current = null; game.world = null; w.dispose(); };
   }, [gl, scene, camera, assets, sound, level, setDpr, onLost]);
   useFrame((_, dt) => world.current?.update(dt));
@@ -79,7 +81,7 @@ function usePicture(quality: string) {
     falls.current = [...falls.current.filter((t) => now - t < 60_000), now];
     // the system takes the picture away from pages in the background; that says nothing about the device
     const background = document.hidden || now - seen.current < 3000;
-    if (!background) { noteTrouble(); pushNote(de.gfx.simpler, "info"); }
+    if (!background) { noteTrouble(); pushNote(T.gfx.simpler, "info"); }
     clearTimeout(timer.current);
     if (falls.current.length > 4) { setPic((p) => ({ state: "failed", run: p.run })); return; }
     setPic((p) => ({ state: "restart", run: p.run }));
@@ -100,6 +102,10 @@ export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
   const { screen, state, overlay, error, touch, pad, net, explore } = useUi();
   usePad(root); useAppIdentity();
+  // texts follow the game's own setting, or else the language of the website
+  useLanguageVersion(); useSettings((s) => s.lang);
+  const lang = language(), [spoken, setSpoken] = useState("");
+  useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) setSpoken(lang); }); return () => { on = false; }; }, [lang]);
   const quality = useSettings((s) => s.quality), aid = useSettings((s) => s.colorAid);
   const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality);
   const [kit, setKit] = useState<{ assets: Assets; sound: Sound } | null>(null);
@@ -110,7 +116,7 @@ export default function Absaufen() {
     const sound = new Sound(BASE);
     game.sound = sound;
     setUi({ touch: matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches });
-    const title = document.title; document.title = de.title;
+    const title = document.title; document.title = T.title;
     {
       const fonts = Promise.all(["400 20px AbsaufenText", "700 20px AbsaufenText", "400 20px AbsaufenDisplay"].map((f) => document.fonts.load(f))).catch(() => undefined);
       Promise.all([Assets.load(BASE, (loaded) => setUi({ loaded })), fonts]).then(([a]) => { if (dead) { a.dispose(); return; } assets = a; setKit({ assets: a, sound }); }, () => { if (!dead) setUi({ error: "assets" }); });
@@ -131,7 +137,7 @@ export default function Absaufen() {
   const phase = state?.phase, menuLike = screen !== "game" || phase === "lobby";
 
   return (
-    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang="de">
+    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang={spoken || "de"}>
       {kit && pic.state === "on" && (
         <Guard key={pic.run} onError={lost}>
           <Canvas className="ab-canvas" gl={{ antialias: fancy(pic.level), powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
@@ -139,7 +145,7 @@ export default function Absaufen() {
           </Canvas>
         </Guard>
       )}
-      {error === "assets" ? <div className="ab-shade"><section className="ab-plate ab-net"><p>{de.errors.assets}</p><button type="button" className="ab-btn ab-main" onClick={() => location.reload()}>{de.errors.reload}</button><button type="button" className="ab-btn ab-quiet" onClick={exit}>{de.menu.back}</button></section></div>
+      {error === "assets" ? <div className="ab-shade"><section className="ab-plate ab-net"><p>{T.errors.assets}</p><button type="button" className="ab-btn ab-main" onClick={() => location.reload()}>{T.errors.reload}</button><button type="button" className="ab-btn ab-quiet" onClick={exit}>{T.menu.back}</button></section></div>
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
@@ -147,14 +153,17 @@ export default function Absaufen() {
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}
-          {phase === "shop" && <Shop />}
+          {(phase === "coin" || phase === "sinking") && <Scene />}
+          {phase === "harbour" && <><HarbourBar /><HarbourWindow /></>}
           {phase === "finale" && <Finale />}
           {phase === "result" && <Result />}
           <TablePanel />
-          {touch && (phase === "round" || phase === "briefing" || (phase === "lobby" && explore)) && <Touch />}
+          {touch && (phase === "round" || phase === "briefing" || phase === "harbour" || (phase === "lobby" && explore)) && <Touch />}
           {overlay === "emotes" && <EmoteWheel />}
           {overlay === "chat" && <Chat />}
+          {overlay === "book" && <BookSheet />}
           {overlay === "menu" && <SettingsMenu />}
+          <Ask />
         </>
       )}
       {net !== "ok" && <NetNotice />}

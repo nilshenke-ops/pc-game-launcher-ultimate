@@ -15,9 +15,9 @@ export function startServer(port: number) {
     if (url.pathname !== "/api/absaufen/ws") return ws.close(4404);
     const code = (url.searchParams.get("room") ?? "").toUpperCase();
     let host = rooms.get(code);
-    if (!host) { host = new RoomHost(code, () => rooms.delete(code)); rooms.set(code, host); }
+    if (!host) { host = new RoomHost(code, (parked) => { if (!parked || rooms.size > 500) rooms.delete(code); }); rooms.set(code, host); }
     const conn = host.connect(ws, { name: url.searchParams.get("name"), token: url.searchParams.get("token"), create: url.searchParams.get("create") });
-    if (!conn) { if (!host.room || host.room.isEmpty) rooms.delete(code); return; }
+    if (!conn) { if (!host.room && !host.parked) rooms.delete(code); return; }
     ws.on("message", (data) => conn.message(String(data)));
     ws.on("close", () => conn.close());
     ws.on("error", () => conn.close());

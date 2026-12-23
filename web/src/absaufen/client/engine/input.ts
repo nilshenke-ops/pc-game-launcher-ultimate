@@ -2,7 +2,7 @@
 import { settings } from "../settings";
 import { inPanel, setUi, ui } from "../store";
 
-export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "talk" | "talkEnd" | "useEnd";
+export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "talk" | "talkEnd" | "useEnd";
 export class InputManager {
   mx = 0; mz = 0; run = false; jump = false; crouch = false;
   yaw = 0; pitch = 0;
@@ -35,14 +35,16 @@ export class InputManager {
     on(canvas, "pointerdown", (e: PointerEvent) => {
       if (e.pointerType === "touch") return this.touchStart(e);
       if (document.pointerLockElement !== canvas) { if (this.playing()) this.lock(); return; }
-      if (e.button === 0) this.startUse(); else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
+      if (e.button === 0) { if (ui().hand.startsWith("i_")) this.act("useHand"); else this.startUse(); } else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
     });
     on(window, "pointerup", (e: PointerEvent) => { if (e.pointerType === "touch") this.touches.delete(e.pointerId); else if (e.button === 0) this.endUse(); });
     on(window, "pointercancel", (e: PointerEvent) => { this.touches.delete(e.pointerId); });
     on(canvas, "pointermove", (e: PointerEvent) => this.touchMove(e));
+    on(canvas, "wheel", (e: WheelEvent) => { if (document.pointerLockElement === canvas && Math.abs(e.deltaY) > 8 && performance.now() - this.wheeled > 500) { this.wheeled = performance.now(); this.act("emotes"); } }, { passive: true });
     on(canvas, "contextmenu", (e: Event) => e.preventDefault());
   }
-  private releasing = false;
+  private releasing = false; private wheeled = 0;
+  private walking(u = ui()) { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); }
   private playing() { const u = ui(); return u.screen === "game" && u.overlay === "none" && !u.table && u.net === "ok"; }
   lock() {
     (document.activeElement as HTMLElement | null)?.blur?.(); // or Enter and Space would press the last button again
@@ -70,13 +72,16 @@ export class InputManager {
       return;
     }
     if (e.metaKey || (e.ctrlKey && k !== "ControlLeft" && k !== "ControlRight" && !["KeyW", "KeyA", "KeyS", "KeyD"].includes(k))) return;
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(k) && u.overlay === "none" && !u.table) e.preventDefault();
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(k) && u.overlay === "none" && !u.table && (this.playing() && this.walking(u))) e.preventDefault();
     if (e.ctrlKey && document.pointerLockElement) e.preventDefault();
     if (e.repeat) return;
     this.keys.add(k);
-    if (this.playing() && (u.state?.phase === "round" || u.state?.phase === "briefing" || u.explore) && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
+    if (this.playing() && this.walking(u) && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
     if (k === "Escape") { this.act("menu"); return; }
-    if (u.overlay === "menu" || u.overlay === "chat") return;
+    if (k === "Tab" && (u.overlay === "book" || u.overlay === "plan" || (u.overlay === "none" && !u.table && this.walking(u)))) { e.preventDefault(); this.act("book"); return; }
+    if (k === "KeyR") { this.act("repeat"); return; }
+    if (u.overlay !== "none" && u.overlay !== "emotes") return;
+    const shift = e.shiftKey;
     switch (k) {
       case "KeyE": this.startUse(); break;
       case "KeyF": this.act("push"); break;
@@ -84,8 +89,9 @@ export class InputManager {
       case "KeyG": this.act("ping"); break;
       case "KeyV": this.act("talk"); break;
       case "Enter": if (!document.activeElement?.closest?.("button")) { e.preventDefault(); this.act("chat"); } break;
-      case "Digit1": this.act("item1"); break;
-      case "Digit2": this.act("item2"); break;
+      case "KeyX": this.act("stow"); break;
+      case "Digit1": this.act(shift ? "hand1" : "item1"); break;
+      case "Digit2": this.act(shift ? "hand2" : "item2"); break;
     }
   }
 
@@ -101,7 +107,7 @@ export class InputManager {
 
   /** Once per frame. */
   poll(dt: number) {
-    const K = this.keys, blocked = ui().overlay === "menu" || ui().overlay === "chat";
+    const K = this.keys, blocked = !["none", "emotes"].includes(ui().overlay);
     let x = (K.has("KeyD") || K.has("ArrowRight") ? 1 : 0) - (K.has("KeyA") || K.has("ArrowLeft") ? 1 : 0) + this.stickX;
     let z = (K.has("KeyW") || K.has("ArrowUp") ? 1 : 0) - (K.has("KeyS") || K.has("ArrowDown") ? 1 : 0) + this.stickY;
     let run = K.has("ShiftLeft") || K.has("ShiftRight") || this.touchRun, jump = K.has("Space") || this.touchJump;
@@ -121,7 +127,8 @@ export class InputManager {
       if (!blocked) this.turn(dz(p.axes[2]) * dt * 900, dz(p.axes[3]) * dt * 700, 0.003 * settings().mouse);
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], up = (i: number) => !b[i] && this.pad[i];
       jump ||= b[0]; run ||= b[10]; crouch ||= b[11];
-      if (hit(2) || hit(7)) this.startUse(); if (up(2) || up(7)) this.endUse();
+      if (hit(2)) this.startUse(); if (up(2)) this.endUse();
+      if (hit(7)) this.act("useHand"); if (hit(3)) this.act("stow"); if (hit(5)) this.act("repeat"); if (hit(8)) this.act("book");
       if (hit(6)) this.act("throw"); if (hit(1)) this.act("push");
       if (hit(12)) this.act("emotes"); if (hit(13)) this.act("ping"); if (hit(14)) this.act("item1"); if (hit(15)) this.act("item2");
       if (hit(4)) this.act("talk"); if (up(4)) this.act("talkEnd"); if (hit(9)) { if (ui().explore && ui().state?.phase === "lobby") setUi({ explore: false }); else this.act("menu"); }

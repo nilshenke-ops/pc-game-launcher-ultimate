@@ -14,7 +14,7 @@ export class RoomHost {
   private serial = 0;
   private savedAt = 0;
   /** `store` keeps a copy of the run outside of the process (null = run is over). `saved` is the copy of a previous process. */
-  constructor(readonly code: string, private onEmpty?: () => void, private store?: (s: RoomSave | null) => void, private saved: RoomSave | null = null) {}
+  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, private store?: (s: RoomSave | null) => void, private saved: RoomSave | null = null) {}
 
   get room() { return this.core; }
 
@@ -24,12 +24,13 @@ export class RoomHost {
       return null;
     };
     if (!CODE_RX.test(this.code)) return refuse("bad");
-    if (!this.core && this.saved && query.token && query.create !== "1" && this.saved.players.some((p) => p.token === query.token)) {
+    // a parked trip continues for everybody who has the code
+    if (!this.core && this.saved && query.create !== "1") {
       this.core = GameRoomCore.restore(this.options(), this.saved);
       this.saved = null;
     }
-    if (query.create === "1") { if (this.core && !this.core.isEmpty) return refuse("exists"); this.core = null; }
-    else if (!this.core || this.core.isEmpty) return refuse("notfound");
+    if (query.create === "1") { if ((this.core && !this.core.isEmpty) || this.parked) return refuse("exists"); this.core = null; }
+    else if (!this.core) return refuse("notfound");
     this.core ??= new GameRoomCore(this.options());
     const core = this.core;
     const conn = `c${++this.serial}`;
@@ -54,7 +55,7 @@ export class RoomHost {
   private keep(now: number) {
     if (!this.store || !this.core || now - this.savedAt < 5000) return;
     this.savedAt = now;
-    if (this.core.connectedCount > 0) this.store(this.core.save());
+    if (this.core.connectedCount > 0) this.store(this.core.running ? this.core.save() : null);
   }
 
   private start() {
@@ -66,15 +67,17 @@ export class RoomHost {
       let steps = Math.min(8, Math.floor(((now - this.last) * TICK_HZ) / 1000));
       if (steps >= 8) this.last = now; else this.last += (steps * 1000) / TICK_HZ;
       while (steps-- > 0) this.core?.tick();
-      if (this.core?.isEmpty) this.stop(); else this.keep(now);
+      if (this.core?.isEmpty) this.park(); else this.keep(now);
     }, 1000 / TICK_HZ);
   }
 
-  stop() {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
-    this.core = null;
-    this.store?.(null);
-    this.onEmpty?.();
+  /** Everybody is gone. A trip that is still under way waits for its crew, anything else is thrown away. */
+  private park() {
+    const run = this.core?.running ? this.core.save() : null;
+    this.halt(); this.saved = run; this.store?.(run); this.onEmpty?.(!!run);
   }
+  get parked() { return !this.core && this.saved !== null; }
+  private halt() { if (this.timer) clearInterval(this.timer); this.timer = null; this.core = null; }
+  /** Stops at once. What is under way has already been stored. */
+  stop() { const keep = !!this.core?.running; if (keep) this.store?.(this.core!.save()); else if (this.core) this.store?.(null); this.halt(); this.onEmpty?.(keep); }
 }

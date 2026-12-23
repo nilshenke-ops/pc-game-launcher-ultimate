@@ -2,13 +2,15 @@
 import type { ClientMessage, ServerMessage } from "../shared/protocol";
 import type { World } from "./engine/world";
 import type { Sound } from "./engine/audio";
-import { forgetSession, Net, newCode, savedSession } from "./net";
+import { forgetSession, Net, newCode, savedSession, saveSession } from "./net";
+import { forgetTrip, noteTrip, type Trip } from "./saves";
 import { resetUi, setUi, ui } from "./store";
 
 export const game: { world: World | null; sound: Sound | null; net: Net | null } = { world: null, sound: null, net: null };
 /** Kept while the picture is being rebuilt; the new engine starts with these. */
 const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
 function deliver(m: ServerMessage) {
+  if (m.t === "state") { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
   if (game.world) game.world.message(m);
   else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
 }
@@ -24,12 +26,29 @@ export function attach(w: World) {
 export const send = (m: ClientMessage) => game.net?.send(m);
 export const click = () => game.sound?.play("click");
 
+type Bet = Extract<ClientMessage, { t: "bet" }>;
+let lastBets: { key: string; bets: Bet[] }[] = [];
+const betKey = (table: string) => `${ui().state?.seed}/${table}`;
+export const lastBet = (table: string): Bet[] => lastBets.find((l) => l.key === betKey(table))?.bets ?? [];
+/** Every bet goes through here, so the same stake can be placed again with one key. */
+export function placeBet(m: Bet) {
+  const mine = ui().state?.tables.find((t) => t.id === m.table)?.bets.some((b) => b.pid === ui().you);
+  const bets = [...(mine ? lastBet(m.table) : []), { ...m, all: undefined }];
+  lastBets = [...lastBets.filter((l) => l.key !== betKey(m.table)).slice(-20), { key: betKey(m.table), bets }];
+  send(m);
+}
+export function repeatBet(table: string) {
+  const t = ui().state?.tables.find((x) => x.id === table), bets = lastBet(table);
+  if (!t || !bets.length || (t.state !== "idle" && t.state !== "betting") || t.bets.some((b) => b.pid === ui().you)) return;
+  for (const b of bets) send(b);
+}
+
 /** Seconds left in the current phase, smooth between two server messages. */
 export function phaseLeft(): number {
   const s = ui().state, w = game.world;
   if (!s) return 0;
   const now = w ? w.serverNow() : s.now;
-  return Math.max(0, s.phase === "round" ? s.timeLeft - Math.max(0, now - s.now) : s.phaseUntil - now);
+  return Math.max(0, s.phase === "round" ? (s.roundSeconds ? s.timeLeft - Math.max(0, now - s.now) : 0) : s.phaseUntil ? s.phaseUntil - now : 0);
 }
 
 let solo: typeof import("./solo") | null = null;
@@ -53,7 +72,9 @@ export async function join(code: string, name: string, create: boolean, alone = 
       },
       refused: (why) => {
         if (why === "exists" && create && attempts++ < 4) { open(newCode()); return; }
-        leave(); setUi({ error: why });
+        const trip = !create && why === "notfound" && savedSession()?.code === c;
+        if (trip) forgetTrip(c);
+        leave(); setUi({ error: trip ? "gone" : why });
       },
     }, alone ? solo!.soloSocket : undefined);
     game.net = net;
@@ -61,6 +82,8 @@ export async function join(code: string, name: string, create: boolean, alone = 
   };
   open(code);
 }
+/** Continues a saved trip with the own figure. */
+export function resume(t: Trip, name: string) { saveSession({ code: t.code, token: t.token, ...(t.solo ? { solo: true } : {}) }); void join(t.code, name, false, t.solo); }
 export function leave() {
   joining++;
   game.net?.stop(); game.net = null;

@@ -1,11 +1,11 @@
-import { de, fmt } from "../i18n/de";
+import { fmt, T } from "../i18n";
 import { addToDevice, possible, remove, store, useDownload } from "../download";
 import { handheld } from "./Turn";
 import { Btn, Plate } from "./parts";
 
 /** Optional: keep the game on the device and give it its own icon. */
 export function DownloadSheet({ close }: { close: () => void }) {
-  const d = useDownload(), t = de.download, apple = handheld() && /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  const d = useDownload(), t = T.download, apple = handheld() && /iPhone|iPad|Macintosh/.test(navigator.userAgent);
   return (
     <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-download" label={t.title}>
       <h2>{t.title}</h2><p>{t.free}</p>

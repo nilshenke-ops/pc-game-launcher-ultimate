@@ -1,17 +1,14 @@
 // Playing alone: the same game core that runs on the server runs here in the page. Needs no internet once the
-// game is stored on the device. The run is kept in localStorage, so a reload continues it.
+// game is stored on the device. The trip is kept in localStorage, so it can be continued any time.
 import { RoomHost, type Connection } from "../server/host";
-import type { RoomSave } from "../server/room";
+import { readRun, writeRun } from "./saves";
 
-const KEY = "pgl.absaufen.solo";
 let host: RoomHost | null = null;
-const read = (code: string): RoomSave | null => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as { code: string; run: RoomSave } | null; return s?.code === code ? s.run : null; } catch { return null; } };
-const write = (code: string, run: RoomSave | null) => { try { if (run) localStorage.setItem(KEY, JSON.stringify({ code, run })); else localStorage.removeItem(KEY); } catch { /* private mode: only the reload is lost */ } };
 
 /** The few parts of a WebSocket that net.ts uses. */
 export function soloSocket(q: URLSearchParams): WebSocket {
   const code = q.get("room") ?? "";
-  if (host?.code !== code) { host?.stop(); host = new RoomHost(code, undefined, (s) => write(code, s), read(code)); }
+  if (host?.code !== code) { host?.stop(); host = new RoomHost(code, undefined, (s) => writeRun(code, s), readRun(code)); }
   let conn: Connection | null = null, open = true;
   const ws = {
     get readyState() { return open ? WebSocket.OPEN : WebSocket.CLOSED; },

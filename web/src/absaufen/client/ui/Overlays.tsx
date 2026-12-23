@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { EMOTES } from "../../shared/balance";
 import { forgetTrouble } from "../graphics";
-import { de, fmt } from "../i18n/de";
-import { useSettings, type Quality } from "../settings";
+import { fmt, gameName, money, T } from "../i18n";
+import { PARTS } from "../../shared/balance";
+import { language, useSettings, type Quality } from "../settings";
 import { me, setUi, useUi } from "../store";
 import { game, join, leave, send } from "../game";
 import { savedSession } from "../net";
@@ -19,7 +20,7 @@ function Slider({ label, value, min = 0, max = 1, step = 0.05, unit, set }: { la
 const Check = ({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) => <label className="ab-check"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{label}</span></label>;
 
 export function SettingsMenu() {
-  const c = useSettings(), { state, voice, muted, touch, you, solo } = useUi(), [sure, setSure] = useState(false), t = de.settings, p = useUi(me);
+  const c = useSettings(), { state, voice, links, muted, touch, you, solo } = useUi(), [sure, setSure] = useState(false), t = T.settings, p = useUi(me);
   const inRun = state && state.phase !== "lobby" && state.phase !== "result";
   return (
     <div className="ab-shade"><Plate className="ab-settings" label={t.title}>
@@ -32,14 +33,17 @@ export function SettingsMenu() {
           <h3>{t.view}</h3>
           <div className="ab-seg" role="radiogroup" aria-label={t.quality}>{(["auto", "low", "medium", "high"] as (Quality | "auto")[]).map((q) => <button key={q} type="button" role="radio" aria-checked={c.quality === q} onClick={() => { forgetTrouble(); c.set({ quality: q }); }}>{t.qualities[q]}</button>)}</div>
           <Slider label={t.fov} value={c.fov} min={65} max={100} step={1} unit={(v) => `${v}°`} set={(v) => c.set({ fov: v })} />
-          <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString("de-DE", { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />
+          <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString(language() === "en" ? "en-GB" : "de-DE", { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />
+          <div className="ab-seg ab-seg-2" role="radiogroup" aria-label={t.language}>{(["de", "en"] as const).map((l) => <button key={l} type="button" role="radio" lang={l} aria-checked={language() === l} data-testid={`lang-${l}`} onClick={() => c.set({ lang: l })}>{t.languages[l]}</button>)}</div>
+          <Check label={t.showTime} on={c.showTime} set={(v) => c.set({ showTime: v })} /><Check label={t.mild} on={c.mild} set={(v) => { c.set({ mild: v }); if (p) send({ t: "mild", on: v }); }} />
           <Check label={t.shake} on={c.lessShake} set={(v) => c.set({ lessShake: v })} /><Check label={t.colorAid} on={c.colorAid} set={(v) => c.set({ colorAid: v })} /><Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
         </div>
         <div>
           {!solo && <><h3>{t.voice}</h3>
           <p>{voice === "on" ? t.voiceOn : voice === "denied" ? t.voiceDenied : t.voiceOff}</p>
-          <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn></>}
-          {state && state.players.length > 1 && <><h3>{t.crew}</h3><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b><Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn></li>; })}</ul></>}
+          <Btn kind={voice === "on" ? "plain" : "brass"} onClick={() => { if (voice === "on") game.world?.voice.disable(); else void game.world?.voice.enable(); }}><Icon n="mic" size={20} />{voice === "on" ? t.voiceDisable : t.voiceEnable}</Btn>
+          {voice === "on" && Object.values(links).includes("failed") && <p className="ab-bad" role="status" data-testid="voice-help">{t.voiceHelp}</p>}</>}
+          {state && state.players.length > 1 && <><h3>{t.crew}</h3><ul className="ab-list">{state.players.filter((x) => x.id !== you).map((x) => { const m = muted.includes(x.id); return <li key={x.id}><Dot color={x.color} size={20} /><b>{x.name}</b>{voice === "on" && links[x.id] && <small className={links[x.id] === "failed" ? "ab-bad" : ""}>{t.voiceState[links[x.id]]}</small>}<Btn kind="quiet" aria-pressed={m} onClick={() => setUi({ muted: m ? muted.filter((i) => i !== x.id) : [...muted, x.id] })}><Icon n={m ? "mute" : "sound"} size={20} />{m ? t.unmute : t.mute}</Btn></li>; })}</ul></>}
           {!touch && <><h3>{t.controls}</h3><dl className="ab-keys">{t.keys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
           <h3>{t.pad}</h3><p>{t.padHint}</p><dl className="ab-keys">{t.padKeys.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
@@ -51,9 +55,9 @@ export function SettingsMenu() {
 export function EmoteWheel() {
   const all = [...EMOTES];
   return (
-    <div className="ab-shade ab-clear" onClick={close}><div className="ab-wheel" role="menu" aria-label={de.emoteWheel.title} onClick={(e) => e.stopPropagation()}>
-      {all.map((e, i) => { const a = (i / all.length) * Math.PI * 2 - Math.PI / 2; return <button key={e} type="button" role="menuitem" style={{ left: `${50 + Math.cos(a) * 37}%`, top: `${50 + Math.sin(a) * 37}%` }} onClick={() => game.world?.emote(e)}><EmoteIcon id={e} size={34} /><span>{de.emotes[e]}</span></button>; })}
-      <button type="button" role="menuitem" className="ab-ping" onClick={() => { game.world?.action("ping"); close(); }}><Icon n="ping" size={34} /><span>{de.emoteWheel.ping}</span></button>
+    <div className="ab-shade ab-clear" onClick={close}><div className="ab-wheel" role="menu" aria-label={T.emoteWheel.title} onClick={(e) => e.stopPropagation()}>
+      {all.map((e, i) => { const a = (i / all.length) * Math.PI * 2 - Math.PI / 2; return <button key={e} type="button" role="menuitem" style={{ left: `${50 + Math.cos(a) * 37}%`, top: `${50 + Math.sin(a) * 37}%` }} onClick={() => game.world?.emote(e)}><EmoteIcon id={e} size={34} /><span>{T.emotes[e]}</span></button>; })}
+      <button type="button" role="menuitem" className="ab-ping" onClick={() => { game.world?.action("ping"); close(); }}><Icon n="ping" size={34} /><span>{T.emoteWheel.ping}</span></button>
     </div></div>
   );
 }
@@ -63,18 +67,45 @@ export function Chat() {
   useEffect(() => ref.current?.focus(), []);
   return (
     <form className="ab-chat" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send({ t: "chat", text: text.trim() }); close(); }}>
-      <input ref={ref} value={text} maxLength={200} placeholder={de.chat.placeholder} aria-label={de.chat.placeholder} onChange={(e) => set(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") close(); }} onBlur={() => window.setTimeout(() => setUi({ overlay: "none" }), 150)} />
-      <Btn kind="main" type="submit" onClick={undefined}>{de.chat.send}</Btn>
+      <input ref={ref} value={text} maxLength={200} placeholder={T.chat.placeholder} aria-label={T.chat.placeholder} onChange={(e) => set(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") close(); }} onBlur={() => window.setTimeout(() => setUi({ overlay: "none" }), 150)} />
+      <Btn kind="main" type="submit" onClick={undefined}>{T.chat.send}</Btn>
     </form>
+  );
+}
+
+/** Who staked where and what came of it, newest first, and everybody's balance. */
+export function Book() {
+  const s = useUi((u) => u.state)!, sums = Object.entries(s.sums).map(([id, n]) => ({ p: s.players.find((x) => x.id === id), n })).filter((x) => x.p).sort((a, b) => b.n - a.n), sign = (n: number) => `${n > 0 ? "+" : ""}${money(n)}`;
+  if (!s.book.length && !sums.length) return <p>{T.hud.bookEmpty}</p>;
+  return (
+    <div className="ab-book" data-testid="book">
+      {sums.length > 0 && <><h3>{T.hud.bookSums}</h3><ul className="ab-list">{sums.map(({ p, n }) => <li key={p!.id}><Dot color={p!.color} size={18} /><b>{p!.name}</b><span className={n >= 0 ? "ab-good" : "ab-bad"}>{sign(n)}</span></li>)}</ul></>}
+      <table><tbody>{s.book.map((b) => <tr key={b.n}><td>{Math.floor(b.at / 60)}:{String(b.at % 60).padStart(2, "0")}</td><td>{b.name}</td><td>{gameName(b.game)}</td><td className={b.net > 0 ? "ab-good" : b.net < 0 ? "ab-bad" : ""}>{sign(b.net)}</td></tr>)}</tbody></table>
+    </div>
+  );
+}
+export function BookSheet() {
+  return <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-booksheet" label={T.hud.bigBooks}><header><h2>{T.hud.bigBooks}</h2><Btn kind="main" data-back data-testid="book-close" onClick={close}>{T.table.close}</Btn></header><Book /></Plate></div></div>;
+}
+/** Somebody aims the pawn harpoon at you. Without a clear yes nothing happens. */
+export function Ask() {
+  const { state: s, you } = useUi(), a = s?.ask, [left, set] = useState(0);
+  useEffect(() => { if (!a) return; const f = () => set(Math.max(0, Math.ceil(a.until - (game.world?.serverNow() ?? 0)))); f(); const id = window.setInterval(f, 200); return () => clearInterval(id); }, [a?.until]);
+  if (!s || !a || a.to !== you) return null;
+  const say = (yes: boolean) => { send({ t: "consent", yes }); game.world?.input.lock(); };
+  return (
+    <div className="ab-shade"><Plate className="ab-net ab-ask" label={T.parts[a.part][0]}><h2>{fmt(T.ask.title, { name: s.players.find((p) => p.id === a.from)?.name ?? "" })}</h2>
+      <p>{fmt(T.ask.text, { part: T.parts[a.part][0], amount: money(Math.round(s.bill * PARTS[a.part].bill)) })}</p><p className="ab-small" role="timer">{fmt(T.ask.left, { n: left })}</p>
+      <div className="ab-row"><Btn kind="main" data-back data-testid="ask-no" onClick={() => say(false)}>{T.ask.no}</Btn><Btn data-testid="ask-yes" onClick={() => say(true)}>{T.ask.yes}</Btn></div></Plate></div>
   );
 }
 
 /** The browser dropped the 3D picture: it is being started again, or that failed for good. */
 export function PictureNotice({ failed, never, chip, onRetry }: { failed: boolean; never: boolean; chip: string; onRetry: () => void }) {
   return (
-    <div className="ab-shade" data-testid="picture"><Plate className="ab-net"><h2>{failed ? de.gfx.failed : de.gfx.title}</h2>
-      <p role="status">{never ? de.errors.nogl : failed ? de.gfx.help : de.gfx.text}</p>
-      {failed ? <><div className="ab-row"><Btn kind="main" onClick={onRetry}>{de.gfx.retry}</Btn><Btn onClick={() => location.reload()}>{de.errors.reload}</Btn></div>{chip && <small>{fmt(de.gfx.chip, { chip })}</small>}</> : <div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div>}
+    <div className="ab-shade" data-testid="picture"><Plate className="ab-net"><h2>{failed ? T.gfx.failed : T.gfx.title}</h2>
+      <p role="status">{never ? T.errors.nogl : failed ? T.gfx.help : T.gfx.text}</p>
+      {failed ? <><div className="ab-row"><Btn kind="main" onClick={onRetry}>{T.gfx.retry}</Btn><Btn onClick={() => location.reload()}>{T.errors.reload}</Btn></div>{chip && <small>{fmt(T.gfx.chip, { chip })}</small>}</> : <div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div>}
     </Plate></div>
   );
 }
@@ -83,8 +114,8 @@ export function NetNotice() {
   const { net, tries, code } = useUi();
   if (net === "ok") return null;
   return (
-    <div className="ab-shade"><Plate className="ab-net"><h2>{net === "gone" ? de.net.gone : de.net.lost}</h2>
-      {net === "lost" ? <><div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div><p role="status">{fmt(de.net.tries, { n: tries })}</p></> : <div className="ab-row"><Btn kind="main" onClick={() => void join(savedSession()?.code ?? code, playerName() || "Gast", false)}>{de.net.rejoin}</Btn><Btn onClick={leave}>{de.net.menu}</Btn></div>}
+    <div className="ab-shade"><Plate className="ab-net"><h2>{net === "gone" ? T.net.gone : T.net.lost}</h2>
+      {net === "lost" ? <><div className="ab-bubbles" aria-hidden="true"><i /><i /><i /></div><p role="status">{fmt(T.net.tries, { n: tries })}</p></> : <div className="ab-row"><Btn kind="main" onClick={() => void join(savedSession()?.code ?? code, playerName() || T.menu.guest, false)}>{T.net.rejoin}</Btn><Btn onClick={leave}>{T.net.menu}</Btn></div>}
     </Plate></div>
   );
 }

@@ -1,4 +1,4 @@
-import { CRABS } from "../../shared/balance";
+import { CRABS, TIMING } from "../../shared/balance";
 import { baseReset, toShow, type GameModule } from "./types";
 import type { Rng } from "../rng";
 
@@ -9,10 +9,10 @@ export function crabWinner(rng: Rng): number {
 }
 
 export const crabs: GameModule = {
-  id: "crabs", window: 5,
-  placeBet(t, pid, pick) {
-    if (pick < 0 || pick > 4) return "err.pick";
-    if (t.s.bets.some((b) => b.pid === pid && b.pick === pick)) return "err.alreadyBet";
+  id: "crabs", window: TIMING.betWindow,
+  placeBet(t, bet) {
+    if (bet.pick > 4) return "err.pick";
+    if (t.s.bets.some((b) => b.pid === bet.pid && b.pick === bet.pick)) return "err.alreadyBet";
     return null;
   },
   start(t, ctx) {

@@ -1,14 +1,17 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { EMOTES, INTERP_MS, PLAYER, TICK_HZ, type EmoteId, type GameId } from "../../shared/balance";
-import { buildLevel, DECK_HEIGHT, lobbyLevel, type Level } from "../../shared/level";
+import { chorePay, EMOTES, INTERP_MS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type EmoteId } from "../../shared/balance";
+import { buildLevel, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat, lobbyLevel, TABLE_SOLID, type Level } from "../../shared/level";
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, type ChoreState, type GameState, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
-import { de, fmt } from "../i18n/de";
+import type { FeatId } from "../../shared/quests";
+import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
 import { settings } from "../settings";
 import { fancy, type Level as Detail } from "../graphics";
-import { pushNote, setUi, ui } from "../store";
+import { me as myself, pushNote, setUi, ui, type Focus, type Overlay } from "../store";
+import { repeatBet } from "../game";
+import { snap } from "../album";
 import type { Net } from "../net";
 import type { Assets } from "./assets";
 import { Avatar, Hands } from "./avatar";
@@ -16,7 +19,9 @@ import { Fx } from "./fx";
 import { InputManager, type Action } from "./input";
 import { haloTexture, PAL, solid, U, waterMaterial } from "./materials";
 import { CHORE_MODEL, deckOf, Ship } from "./ship";
+import { Stage, type StageKind } from "./stage";
 import { makeView, type TableView, type ViewCtx } from "./tables";
+import { Sheets } from "./tableview";
 import type { Sound } from "./audio";
 import { Voice } from "./voice";
 
@@ -27,6 +32,8 @@ interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number;
 interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+/** Colours of the air: harbour in the evening, promenade, engine world, ballroom, vault under the sea */
+const AIR = { harbour: ["#5F6F86", "#E8C6B8", "#5C4A48"], lobby: ["#12424B", "#A5D8D8", "#6B5340"], run: [["#12424B", "#A5D8D8", "#6B5340"], ["#3A1F1C", "#F2B596", "#5A3A30"], ["#2C1A36", "#E2C2E0", "#6A4038"], ["#07304A", "#8FD8F2", "#2F4A5C"]] };
 const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
 
 export class World {
@@ -34,7 +41,7 @@ export class World {
   input: InputManager;
   voice: Voice;
   fx: Fx;
-  private ship: Ship | null = null;
+  private ship: Ship | null = null; private stage: Stage; private sheets = new Sheets(); private kind: StageKind = "run";
   private levelKey = "";
   private level: Level = lobbyLevel();
   private mat; private lampMat; private flashMat;
@@ -45,7 +52,7 @@ export class World {
   private self: Avatar | null = null;
   private remotes = new Map<string, Remote>();
   private props = new Map<string, PropView>();
-  private views = new Map<GameId, TableView>();
+  private views = new Map<string, TableView>();
   private chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   private gulls: { mesh: THREE.Mesh; t: number }[] = [];
   private finaleLever: THREE.Group | null = null;
@@ -85,11 +92,12 @@ export class World {
     const geo = new THREE.PlaneGeometry(36, 22, fancy(quality) ? 60 : 24, fancy(quality) ? 36 : 16); geo.rotateX(-Math.PI / 2);
     this.water = new THREE.Mesh(geo, this.waterMat); this.water.renderOrder = 2; this.water.visible = false;
     this.fx = new Fx(assets, this.mat, !fancy(quality));
-    scene.add(this.water, this.fx.root);
+    this.stage = new Stage(assets, this.mat, this.fx);
+    scene.add(this.water, this.fx.root, this.stage.root);
     camera.near = 0.05; camera.far = 90; camera.rotation.order = "YXZ";
     this.input = new InputManager(gl.domElement, (a) => this.action(a));
     this.voice = new Voice((m) => this.net?.send(m), sound);
-    this.setLevel("attract", buildLevel(4), false);
+    this.setLevel("attract", buildLevel(4, 0), "run");
     if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi };
   }
 
@@ -106,19 +114,22 @@ export class World {
   }
 
   // ───────────────────────── level ─────────────────────────
-  private setLevel(key: string, level: Level, lobby: boolean) {
+  private setLevel(key: string, level: Level, kind: StageKind) {
     if (key === this.levelKey) return;
-    this.levelKey = key; this.level = level;
+    this.levelKey = key; this.level = level; this.kind = kind;
     this.ship?.dispose();
     for (const v of this.views.values()) v.dispose(); this.views.clear();
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
-    this.ship = new Ship(this.assets, level, lobby, this.lampMat, this.halo);
+    this.sheets.dispose(); this.sheets = new Sheets();
+    this.stage.setLevel(kind);
+    this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo);
     this.scene.add(this.ship.root);
-    const ctx: ViewCtx = { assets: this.assets, mat: this.mat, fx: this.fx, sound: (n, a, o) => this.sound.play(n, a, o), name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "" };
-    for (const t of level.tables) { const v = makeView(ctx, t); this.views.set(t.game, v); this.scene.add(v.root); }
+    const ctx: ViewCtx = { assets: this.assets, mat: this.mat, fx: this.fx, sound: (n, a, o) => this.sound.play(n, a, o), sheets: this.sheets,
+      name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "", color: (id) => ui().state?.players.find((p) => p.id === id)?.color ?? 0 };
+    for (const t of level.tables) { const v = makeView(ctx, t); this.views.set(t.id, v); this.scene.add(v.root); }
     for (const c of level.chores) this.addChore(c.id, c.kind, c.x, c.y, c.z);
-    if (!lobby) {
+    if (kind === "run") {
       const g = new THREE.Group(), base = new THREE.Mesh(this.assets.geometry("lever_big"), this.mat), arm = new THREE.Mesh(this.assets.geometry("lever_arm"), this.flashMat);
       arm.position.y = 0.45; arm.name = "arm"; g.add(base, arm); g.position.set(level.lever.x, level.lever.y, level.lever.z); g.scale.setScalar(1.3);
       this.finaleLever = g; this.scene.add(g);
@@ -151,6 +162,8 @@ export class World {
         break;
       }
       case "fx": this.onFx(m); break;
+      case "feat": this.gotFeat(m.id); break;
+      case "unlock": { const k = `${m.kind}:${m.i}`; if (!settings().clothes.includes(k)) settings().set({ clothes: [...settings().clothes, k] }); const l = settings().look; if (l) settings().set({ look: { ...l, [m.kind]: m.i } }); break; }
       case "rtc": void this.voice.signal(m.from, m.data); break;
     }
   }
@@ -161,12 +174,20 @@ export class World {
     this.offset = this.offset === null || o < this.offset || o - this.offset > 1.5 ? o : this.offset + (o - this.offset) * 0.004;
   }
   serverNow() { return performance.now() / 1000 - (this.offset ?? performance.now() / 1000); }
-  private timeLeft() { const s = ui().state; return s ? (s.phase === "round" ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
+  private timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.roundSeconds ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
+  /** Share of the round that is left; without a clock it is always early. */
+  private share() { const s = ui().state; return s?.roundSeconds ? this.timeLeft() / s.roundSeconds : 1; }
+  private gotFeat(id: FeatId) {
+    if (settings().feats.includes(id) || (id === "photo5" && settings().photos < 5)) return;
+    settings().set({ feats: [...settings().feats, id] });
+    pushNote(fmt(T.medals.got, { name: T.feats[id][0] }), "good"); this.sound.play("task");
+  }
 
   private onState(s: GameState) {
     this.syncClock(s.now);
     const old = ui().state;
-    if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), true); else this.setLevel(`run-${s.seed}`, buildLevel(s.seed), false);
+    const place = sectionOf(s.round);
+    if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
     // chores that only exist during an event
     for (const c of s.chores) if (c.at) this.addChore(c.id, c.kind, ...c.at);
     for (const [id, c] of this.chores) if (id === "event_leak" && !s.chores.some((x) => x.id === id)) { c.mesh.removeFromParent(); this.chores.delete(id); }
@@ -175,11 +196,15 @@ export class World {
     if (old && old.phase !== s.phase) {
       patch.table = null; patch.choreHold = false; this.holding = "";
       if (s.phase === "lobby") patch.explore = false;
-      if (s.phase !== "round" && s.phase !== "briefing") this.input.unlock();
+      if (HARBOUR_CLOSE.includes(ui().overlay)) patch.overlay = "none";
+      if (!["round", "briefing", "harbour"].includes(s.phase)) this.input.unlock();
+      if (s.phase === "result" && s.rules.endless) { const list = [...settings().endless, { round: s.round, money: s.stats.earned, at: Date.now() }].sort((a, b) => b.round - a.round || b.money - a.money).slice(0, 5); settings().set({ endless: list }); }
       if (s.phase === "result") this.sinkAt = this.time;
     }
     const t = ui().table && s.tables.find((x) => x.id === ui().table);
     if (t && t.flooded && t.state === "idle" && ui().table) patch.table = null;
+    if (s.bestHoops > settings().bestHoops) settings().set({ bestHoops: s.bestHoops });
+    if (s.ask?.to === ui().you && !old?.ask) this.input.unlock();
     setUi(patch);
     this.syncPlayers(s.players);
     this.voice.sync(s.players.filter((p) => p.voice && p.id !== ui().you && !p.asleep).map((p) => p.id));
@@ -194,6 +219,7 @@ export class World {
           this.self = new Avatar(this.assets, this.quality, p, ""); this.scene.add(this.self.root);
           this.hands = new Hands(this.assets, this.quality, p); this.camera.add(this.hands.root); this.scene.add(this.camera);
           const l = settings().look; if (l) this.net?.send({ t: "look", ...l });
+          if (settings().mild) this.net?.send({ t: "mild", on: true });
         }
         this.self.rebuild(p); this.self.hatOn = p.hat; this.hands!.look(p);
         continue;
@@ -204,7 +230,7 @@ export class World {
         r.avatar.root.visible = false;
         this.remotes.set(p.id, r); this.scene.add(r.avatar.root);
       }
-      r.avatar.rebuild(p); r.avatar.hatOn = p.hat; r.avatar.label.set(p.asleep ? `${p.name} (${de.hud.asleep})` : p.name, p.asleep ? "#9FB8B8" : PAL.cream);
+      r.avatar.rebuild(p); r.avatar.hatOn = p.hat; r.avatar.label.set(p.asleep ? `${p.name} (${T.hud.asleep})` : p.name, p.asleep ? "#9FB8B8" : PAL.cream);
     }
     for (const [id, r] of this.remotes) if (!list.some((p) => p.id === id)) { r.avatar.dispose(); this.remotes.delete(id); }
   }
@@ -233,12 +259,19 @@ export class World {
       p.snaps.push({ t: now, x: o[2], y: o[3], z: o[4] }); if (p.snaps.length > 8) p.snaps.shift();
     }
     for (const [id, p] of this.props) if (!props.some((o) => o[0] === id)) { p.mesh.removeFromParent(); this.props.delete(id); }
-    const carrying = props.some((o) => o[5] === you);
-    if (carrying !== ui().carrying) setUi({ carrying });
+    const hand = props.find((o) => o[5] === you)?.[1] ?? "", carrying = hand !== "" || !!this.load();
+    if (carrying !== ui().carrying || hand !== ui().hand) setUi({ carrying, hand });
+    for (const [id, r] of this.remotes) r.avatar.hold(props.find((o) => o[5] === id)?.[1] ?? "");
   }
 
+  /** Who you are carrying right now. */
+  private load() { const you = ui().you; return ui().state?.players.find((p) => p.carriedBy?.includes(you)); }
+  private riding() { const s = ui().state; return s?.phase === "harbour" && !!s.departAt && this.serverNow() > s.departAt - 4; }
+
   private reconcile(q: PosRow, water: number) {
-    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & FLAG.ragdoll) > 0; this.mods.float = (q[6] & FLAG.float) > 0;
+    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0 || this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
+    this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
+    this.tumbling = (q[6] & FLAG.ragdoll) > 0; this.carried = (q[6] & FLAG.carried) > 0;
     // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
     if (q[8] > this.seq) { this.seq = q[8]; this.outbox.length = 0; }
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
@@ -263,13 +296,14 @@ export class World {
   private record(c: Sent) { const b = this.body; c.x = b.x; c.y = b.y; c.z = b.z; c.vx = b.vx; c.vy = b.vy; c.vz = b.vz; c.coyote = b.coyote; c.jb = b.jumpBuffer; c.grounded = b.grounded; }
 
   private onNote(key: string, p: Record<string, string | number>, kind: "good" | "bad" | "info") {
-    let text = de.notes[key] ?? "";
+    let text = T.notes[key] ?? "";
     const q: Record<string, string | number> = { ...p };
-    if (p.game) q.game = de.games[p.game as GameId]?.name ?? "";
-    if (p.item) q.item = de.items[p.item as keyof typeof de.items]?.[0] ?? "";
-    if (p.chore) q.chore = de.chores[p.chore as keyof typeof de.chores] ?? "";
-    if (p.task) q.task = de.tasks[p.task as keyof typeof de.tasks] ?? "";
-    if (key === "note.bet" && typeof p.pick === "number") { const pick = de.games[p.game as GameId]?.picks[p.pick]; if (pick) { text = de.notes["note.betPick"]; q.pick = pick; } }
+    if (p.game) q.game = gameName(String(p.game));
+    if (p.item) q.item = thing(String(p.item))[0];
+    if (p.chore) q.chore = T.chores[p.chore as ChoreId] ?? "";
+    if (p.task) { const t = ui().state?.tasks.find((x) => x.id === p.task); q.task = taskText(t ?? { id: p.task as never }); }
+    if (key === "event.happy") q.happy = happyBonus();
+    if (key === "note.bet" && typeof p.pick === "number") { const pick = pickName(p.game as never, p.pick); if (pick) { text = T.notes["note.betPick"]; q.pick = pick; } }
     if (text) pushNote(fmt(text, q), kind);
     if (key === "note.won") {
       const s = ui().state, big = typeof p.amount === "number" && s && p.amount > s.bill * 0.4;
@@ -283,18 +317,16 @@ export class World {
     const r = this.remotes.get(pid);
     return r ? new THREE.Vector3(r.x, r.y + 1, r.z) : null;
   }
-  private tableOf(fx: string): THREE.Vector3 | null {
-    const map: Record<string, GameId> = { boiler_start: "boiler", boiler_burst: "boiler", cannon_fire: "cannon", wheel_stop: "cannon", slots_spin: "slots", slots_win: "slots", slots_lose: "slots", crabs_start: "crabs", feed: "crabs", crabs_end: "crabs",
-      dice_throw: "dice", splash_card: "blackjack", octopus_grumble: "blackjack", octopus_laugh: "blackjack", puffer: "chests", chest_open: "chests", allin_now: "allin", press: "allin", allin_wave: "allin", allin_lose: "allin" };
-    const s = this.level.tables.find((t) => t.game === map[fx]);
+  private tableOf(id?: string): THREE.Vector3 | null {
+    const s = id ? this.level.tables.find((t) => t.id === id) : undefined;
     return s ? new THREE.Vector3(s.x, s.y + 1.2, s.z) : null;
   }
   private onFx(m: Extract<ServerMessage, { t: "fx" }>) {
-    const you = m.pid === ui().you, at = this.tableOf(m.fx) ?? (m.x !== undefined ? new THREE.Vector3(m.x, m.y, m.z) : this.posOf(m.pid)), r = m.pid ? this.remotes.get(m.pid) : undefined;
+    const you = m.pid === ui().you, at = this.tableOf(m.table) ?? (m.x !== undefined ? new THREE.Vector3(m.x, m.y, m.z) : this.posOf(m.pid)), r = m.pid ? this.remotes.get(m.pid) : undefined;
     if (m.fx === "teleport") {
       if (!you) return;
       Object.assign(this.body, newBody(m.x!, m.y!, m.z!)); this.off.set(0, 0, 0); this.prevPos.set(m.x!, m.y!, m.z!); this.eyeY = PLAYER.eye;
-      this.input.yaw = 0; this.input.pitch = 0;
+      this.input.yaw = this.kind === "harbour" && inBoat(this.body.x, this.body.z) ? Math.PI : 0; this.input.pitch = 0;
       for (const h of this.hist) h.seq = -1;
       return;
     }
@@ -302,7 +334,8 @@ export class World {
       this.fx.ring(at!, this.colorOf(m.pid)); this.sound.play("ping", null, { gain: 0.8 });
       return;
     }
-    if (this.sound.has(m.fx)) this.sound.play(m.fx, you && !this.tableOf(m.fx) ? null : at);
+    const tone = m.fx === "sing" && !m.n ? "sing_miss" : m.fx;
+    if (this.sound.has(tone)) this.sound.play(tone, you && !m.table ? null : at);
     switch (m.fx) {
       case "throw": r?.avatar.trigger("throw"); if (you) this.hands?.trigger("throw"); break;
       case "pickup": if (you) this.hands?.trigger("grab"); break;
@@ -316,6 +349,16 @@ export class World {
       case "event_seagull": this.releaseGulls(); break;
       case "allin_lose": if (at) this.fx.splash(at, 60); break;
       case "victory": for (let i = 0; i < 3; i++) this.fx.coins(this.v.set(this.body.x + i - 1, this.body.y + 2.6, this.body.z).clone(), 20); break;
+      case "photo": setUi({ flash: this.serverNow() }); if (you) settings().set({ photos: settings().photos + 1 }); this.takePhoto = you; if (you && settings().photos >= 5) this.gotFeat("photo5"); break;
+      case "part_off": if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
+      case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
+      case "hoop": if (at) this.fx.coins(at, 12); break;
+      case "zap": if (at) this.fx.burst(at, 18, "#FFE27A", 3); break;
+      case "fizz": if (at) for (let i = 0; i < 12; i++) this.fx.bubble(at.clone()); break;
+      case "mine_boom": case "tentacle": case "crossing_hit": if (at && at.distanceTo(this.camera.position) < 7) this.shake = Math.max(this.shake, 0.6); break;
+      case "coin_lost": case "sink": this.shake = 1.2; break;
+      case "quest": this.fx.coins(this.v.set(this.body.x, this.body.y + 2.4, this.body.z).clone(), 16); break;
+      case "sing": if (at && m.n) this.fx.burst(at.setY(at.y + 0.9), 2, "#FFD98A", 1.4); break;
       case "leak_at": this.shake = Math.max(this.shake, 0.6); break;
     }
   }
@@ -343,7 +386,12 @@ export class World {
       case "ping": { const p = this.aimPoint(); send({ t: "ping", x: p.x, y: p.y, z: p.z }); return; }
       case "talk": this.voice.talk(true); return;
       case "talkEnd": this.voice.talk(false); return;
-      case "item1": case "item2": send({ t: "use", slot: a === "item1" ? 0 : 1, yaw: this.input.yaw, pitch: this.input.pitch }); return;
+      case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
+      case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
+      case "stow": if (this.singing()) send({ t: "sing" }); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
+      case "repeat": { if (this.singing()) { send({ t: "sing" }); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
+      case "book": if (u.overlay === "book" || u.overlay === "plan") { setUi({ overlay: "none" }); this.input.lock(); } else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: u.state?.phase === "harbour" ? "plan" : "book" }); } return;
       case "throw": if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch }); return;
       case "push":
         if (this.time - this.lastPush < 0.6) return;
@@ -356,21 +404,36 @@ export class World {
         if (u.overlay !== "none") return;
         if (s.phase === "payday") { send({ t: "lever" }); return; }
         const f = u.focus;
-        if (f?.kind === "table" && !u.carrying) { this.openTable(f.id); return; }
-        if (u.carrying) { send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch }); return; }
-        if (!f) return;
-        this.hands?.trigger("grab");
-        if (f.kind === "horn") send({ t: "interact", target: "horn" });
-        else if (f.kind === "prop") send({ t: "interact", target: `prop:${f.id}` });
-        else if (f.kind === "chore" && !f.blocked) { this.holding = f.id; this.focusAt = this.time; send({ t: "interact", target: `chore:${f.id}` }); setUi({ choreHold: true }); }
+        if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
+        if (f.kind !== "table" && f.kind !== "window") this.hands?.trigger("grab");
+        switch (f.kind) {
+          case "table": this.openTable(f.id); return;
+          case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
+          case "horn": send({ t: "interact", target: "horn" }); return;
+          case "prop": case "bell": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "player": case "give": send({ t: "interact", target: `player:${f.id}` }); return;
+          case "shelf": send({ t: "shelf", i: Number(f.id) }); return;
+          case "till": send({ t: "checkout" }); return;
+          case "eel": this.useItem(2); return;
+          case "window": this.openWindow(f.id as Overlay); return;
+          case "boat": send({ t: "boat", on: f.id === "in" }); return;
+          case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; send({ t: "interact", target: `chore:${f.id}` }); setUi({ choreHold: true }); }
+        }
       }
     }
   }
-  openTable(id: GameId) { this.input.unlock(); setUi({ table: id, hint: "" }); if (!settings().hintsSeen.includes("table")) settings().set({ hintsSeen: [...settings().hintsSeen, "table"] }); }
+  singing() { const you = ui().you; return !!ui().state?.auras.some((a) => a.pid === you && a.kind === "mic" && a.until > this.serverNow()); }
+  /** 0 and 1 are the pockets, 2 is what you hold. The table in front of you goes along for the eel. */
+  useItem(slot: 0 | 1 | 2) {
+    const u = ui(), table = u.table ?? (u.focus?.kind === "table" || u.focus?.kind === "eel" ? u.focus.id : undefined);
+    this.net?.send({ t: "use", slot, yaw: this.input.yaw, pitch: this.input.pitch, ...(table ? { table } : {}) });
+  }
+  openWindow(overlay: Overlay) { this.input.unlock(); setUi({ overlay, table: null }); }
+  openTable(id: string) { this.input.unlock(); setUi({ table: id }); if (!settings().hintsSeen.includes("table")) settings().set({ hintsSeen: [...settings().hintsSeen, "table"] }); }
   closeTable() { setUi({ table: null }); this.input.lock(); }
   emote(e: EmoteId) { this.net?.send({ t: "emote", emote: e }); this.myEmote = e; this.myEmoteUntil = this.time + 2.5; setUi({ overlay: "none" }); this.input.lock(); }
   private aimPoint(): THREE.Vector3 {
-    const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = deckOf(this.body.y) === 3 ? 14 : deckOf(this.body.y) * DECK_HEIGHT;
+    const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = this.kind !== "run" ? 0 : deckOf(this.body.y) === 3 ? FINALE_Y : deckOf(this.body.y) * DECK_HEIGHT;
     let t = 12;
     if (d.y < -0.02) t = Math.min(t, (floor + 0.1 - c.position.y) / d.y);
     if (d.y > 0.02) t = Math.min(t, (floor + 3 - c.position.y) / d.y);
@@ -381,8 +444,8 @@ export class World {
     const u = ui(), s = u.state;
     if (!s || u.table || this.holding) return;
     const x = this.body.x, y = this.body.y, z = this.body.z, fx = -Math.sin(this.input.yaw), fz = -Math.cos(this.input.yaw);
-    let best: typeof u.focus = null, score = 0;
-    const test = (px: number, py: number, pz: number, range: number, hx: number, hz: number, weight: number, make: () => NonNullable<typeof u.focus>) => {
+    let best: Focus | null = null, score = 0;
+    const test = (px: number, py: number, pz: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => {
       if (Math.abs(py - y) > 1.6) return;
       const ex = Math.max(0, Math.abs(px - x) - hx), ez = Math.max(0, Math.abs(pz - z) - hz), d = Math.hypot(ex, ez);
       if (d > range) return;
@@ -391,23 +454,46 @@ export class World {
       const v = weight * (1.5 + dot) / (0.6 + d);
       if (v > score) { score = v; best = make(); }
     };
-    if (s.phase === "round" && this.timeLeft() > 0) {
+    const P = T.prompts, free = !u.carrying, load = this.load();
+    if (s.phase === "round" && (this.timeLeft() > 0 || !s.roundSeconds)) {
       for (const t of this.level.tables) {
-        const st = s.tables.find((q) => q.id === t.game);
-        if (st?.flooded) continue;
-        test(t.x, t.y, t.z, 1.7, 1.2, 0.8, 1.15, () => ({ kind: "table", id: t.game, label: fmt(de.prompts.table, { game: de.games[t.game].name }) }));
+        const st = s.tables.find((q) => q.id === t.id);
+        if (!st || st.flooded) continue;
+        const [hx, hz, dz] = TABLE_SOLID[t.game];
+        if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
+        else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const pay = Math.max(20, Math.round(s.bill * 0.03));
-      for (const [id, c] of this.chores) {
+      const pay = chorePay(s.bill, s.round, s.rules.difficulty);
+      if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;
-        test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: de.chores[c.kind as keyof typeof de.chores], hint: st.by && st.by !== u.you ? de.choreBusy : fmt(de.choreHint, { amount: pay * (id === "event_leak" ? 2 : 1) }), blocked: !!st.by && st.by !== u.you }));
+        const busy = !!st.by && st.by !== u.you;
+        test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: T.chores[c.kind as ChoreId], hint: busy ? T.choreBusy : fmt(T.choreHint, { amount: pay * (id === "event_leak" ? 2 : 1) }), hold: !busy, blocked: busy }));
       }
+      const b = this.level.bell, awake = s.players.filter((p) => !p.asleep).length;
+      if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
-    if (!u.carrying) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, 0.9, () => ({ kind: "prop", id, label: de.prompts.prop }));
-    if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", label: de.prompts.horn }));
-    const b = best as typeof u.focus, o = u.focus;
-    if (b?.kind !== o?.kind || b?.label !== o?.label || (b && "id" in b && o && "id" in o && b.id !== o.id) || (b?.kind === "chore" && o?.kind === "chore" && b.hint !== o.hint)) setUi({ focus: b });
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind] ?? P.prop }));
+    if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
+    else for (const [id, r] of this.remotes) {
+      const q = s.players.find((x) => x.id === id), f = r.snaps.at(-1)?.flags ?? 0;
+      if (!q) continue;
+      if (u.hand.startsWith("i_")) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.give, { item: thing(u.hand.slice(2))[0], name: q.name }) }));
+      else if (free && (q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
+    }
+    if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
+    if (s.phase === "harbour") {
+      const H = HARBOUR, win = (id: Overlay, x: number, z: number, hx: number, label: string) => test(x, 0, z, 1.8, hx, 0.5, 1.1, () => ({ kind: "window", id, label }));
+      win("office", H.office.x, H.office.z, 1.3, P.office); win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); win("press", H.press.x, H.press.z, 0.9, P.press); win("board", H.board.x, H.board.z, 0.2, P.board);
+      const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
+      test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
+      s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
+      test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
+      if (inBoat(x, z)) { if (!this.riding()) { best = { kind: "boat", id: "out", label: P.outBoat }; } }
+      else test((H.boat.x0 + H.boat.x1) / 2, 0, H.boat.z0, 1.9, 2.2, 0.1, 1.2, () => ({ kind: "boat", id: "in", label: P.boat }));
+    }
+    const b = best as Focus | null, o = u.focus;
+    if (b?.kind !== o?.kind || b?.label !== o?.label || b?.id !== o?.id || b?.hint !== o?.hint || b?.blocked !== o?.blocked) setUi({ focus: b });
   }
 
   // ───────────────────────── frame ─────────────────────────
@@ -419,16 +505,19 @@ export class World {
     const u = ui(), s = u.state, playing = u.screen === "game" && s !== null;
     this.input.poll(dt);
     const now = this.serverNow();
-    const passenger = this.views.get("cannon")?.passenger ?? null;
+    let passenger: TableView["passenger"] = null;
+    for (const v of this.views.values()) passenger ??= v.passenger;
     if (playing) this.simulate(Math.min(rawDt, 0.5), passenger?.pid === u.you || this.isMenuView());
     this.updateRemotes(dt, now - INTERP_MS / 1000, passenger);
     this.updateProps(now - INTERP_MS / 1000, dt);
     if (s) for (const t of s.tables) {
-      const v = this.views.get(t.game); if (!v) continue;
+      const v = this.views.get(t.id); if (!v) continue;
       v.tick(t, now, dt);
       // the sign helps to find a table; next to it the button already says the name
-      v.sign.visible = ui().table !== t.game && Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z) > 4.2 && Math.abs(v.root.position.y - this.camera.position.y + 1.4) < 2.4;
+      if (ui().table === t.id) v.who.visible = false;
+      v.sign.visible = ui().table !== t.id && Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z) > 4.2 && Math.abs(v.root.position.y - this.camera.position.y + 1.4) < 2.4;
     }
+    this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid));
     this.updateChores(s, now, dt);
     this.updateMood(s, now, dt);
     this.updateCamera(dt, passenger);
@@ -436,11 +525,16 @@ export class World {
     this.fx.update(dt, this.camera);
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
     this.ship?.update(this.camera, 1);
+    if (this.takePhoto) { this.takePhoto = false; if (this.hands) this.hands.root.visible = false; this.gl.render(this.scene, this.camera); snap(this.gl.domElement); }
     this.sound.listener(this.camera.position.x, this.camera.position.y, this.camera.position.z, this.camera.rotation.y);
     this.measure(rawDt);
   }
+  private spots: { x: number; y: number; z: number }[] = [];
+  private people() { this.spots.length = 0; if (this.kind === "harbour") { this.spots.push(this.body); for (const r of this.remotes.values()) this.spots.push(r); } return this.spots; }
+  private feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
+  private takePhoto = false;
   private focusTick = 0;
-  private isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result"; }
+  private isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking"; }
 
   private simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
@@ -467,7 +561,7 @@ export class World {
     this.off.multiplyScalar(Math.exp(-dt * 11));
   }
   private flush() { while (this.outbox.length) this.net?.send({ t: "q", q: this.outbox.splice(0, 4) }); }
-  private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft()) : s?.phase === "payday" ? 0.9 : -1; }
+  private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds) : s?.phase === "payday" ? 0.9 : -1; }
 
   private updateRemotes(dt: number, t: number, passenger: TableView["passenger"]) {
     for (const [id, r] of this.remotes) {
@@ -479,7 +573,8 @@ export class World {
       r.x = lerp(p0.x, p1.x, k); r.y = lerp(p0.y, p1.y, k); r.z = lerp(p0.z, p1.z, k); r.yaw = lerpAngle(p0.yaw, p1.yaw, Math.min(1, k));
       const speed = Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
-      else { a.root.position.set(r.x, r.y, r.z); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
+      else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y, r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
+      this.sceneSpot(a.root, id); a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
       a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote, pitch: p1.pitch, vy: p1.vy });
       a.label.visible = near < 16 && near > 1.1;
@@ -494,8 +589,18 @@ export class World {
       me.root.visible = third || !!mine;
       if (mine) { me.root.position.copy(mine.pos); me.root.rotation.set(0, Math.PI, mine.spin); }
       else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, (third ? this.previewYaw : this.input.yaw) + Math.PI, 0); }
-      if (me.root.visible) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : "", pitch: 0, vy: 0 });
+      if (third) this.sceneSpot(me.root, ui().you);
+      me.updatePets(this.scene, dt, true);
+      if (me.root.visible) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
     }
+  }
+  /** In the special scenes the crew stands where the picture needs it, wherever the figures really are. */
+  private sceneSpot(o: THREE.Object3D, id: string) {
+    const s = ui().state;
+    if (s?.phase !== "sinking" && s?.phase !== "coin") return;
+    const i = Math.max(0, s.players.findIndex((p) => p.id === id)), n = s.players.length, side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
+    if (s.phase === "sinking") { const w = Stage.flood(s, this.serverNow()) ?? FINALE_Y; o.position.set((i - (n - 1) / 2) * 1.05 + 0.6, w - 1.1 + Math.sin(this.time * 1.8 + i) * 0.07, 1.5 + (i % 2) * 0.5); o.rotation.set(0, Math.PI + (i - n / 2) * 0.12, Math.sin(this.time * 1.4 + i) * 0.06); }
+    else { o.position.set(side * (2.3 + k * 1.05), FINALE_Y, -2.2 + k * 0.5); o.rotation.set(0, -side * 1.15, 0); }
   }
   previewYaw = 0.12;
   preview(e: EmoteId | null) { this.myEmote = e ?? EMOTES[Math.floor(Math.random() * EMOTES.length)]; this.myEmoteUntil = this.time + 1.6; }
@@ -522,11 +627,16 @@ export class World {
       p.x = x; p.y = y; p.z = z;
       if (p.held === ui().you) { // carried in your own hands: no delay
         const f = this.v.set(0, -0.36, -0.75).applyQuaternion(this.camera.quaternion).add(this.camera.position);
-        p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62);
+        const item = p.kind.startsWith("i_");
+        if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
+        else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
+        p.mesh.visible = !this.isMenuView();
         continue;
       }
       p.mesh.scale.setScalar(1);
-      p.mesh.position.set(x, y + (p.held ? (PROP_Y[p.kind] ?? -0.2) : PROP_Y[p.kind] ?? -0.2), z);
+      p.mesh.visible = !p.held; // the figure shows it in its gloves
+      if (p.held) continue;
+      p.mesh.position.set(x, y + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z);
       if (p.kind === "ball") { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
       else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
       if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
@@ -551,7 +661,7 @@ export class World {
       } else c.mesh.rotation.z = 0;
     }
     if (this.finaleLever) {
-      const arm = this.finaleLever.getObjectByName("arm")!, pulled = s.phase === "finale" && s.levers.length ? s.levers.length / Math.max(1, s.players.filter((p) => !p.asleep).length) : 0;
+      const arm = this.finaleLever.getObjectByName("arm")!, n = Object.keys(s.votes).length, pulled = s.phase === "finale" && n ? n / Math.max(1, s.players.filter((p) => !p.asleep).length) : 0;
       arm.rotation.x += ((pulled ? 0.5 + pulled * 0.6 : -0.45) - arm.rotation.x) * Math.min(1, dt * 6);
     }
   }
@@ -562,19 +672,23 @@ export class World {
     const flicker = ev === "blackout" ? (Math.sin(this.time * 31) > 0.93 ? 0.35 : 0.03) : 1;
     this.power += (flicker - this.power) * Math.min(1, dt * (ev === "blackout" ? 18 : 4));
     U.uLamp.value = this.power;
-    const left = this.timeLeft(), flood2 = s?.phase === "round" && left < 120;
+    const left = this.timeLeft(), share = this.share(), flood2 = s?.phase === "round" && share < 1 / 3;
     U.uAlarm.value += ((flood2 ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
     // water
     let w = playingWater(s, left);
     if (s?.phase === "result" && s.ending === "sunk") w = Math.min(this.body.y + 2.6, this.body.y - 1.5 + (this.time - this.sinkAt) * 0.5);
     if (!s) w = 0.35;
+    w = Stage.flood(s, now) ?? w;
     this.waterNow = w; U.uWater.value = w;
-    this.water.visible = w > -0.02; this.water.position.y = w;
-    const under = this.camera.position.y < w - 0.02 && this.water.visible;
-    this.waterMat.uniforms.uEye.value = under ? 1 : 0;
+    const sea = this.kind === "harbour"; // here the water is the open sea around the pontoons
+    this.water.visible = sea || w > -0.02; this.water.position.y = sea ? -0.42 : w; this.water.scale.setScalar(sea ? 4 : 1);
+    const under = this.camera.position.y < w - 0.02 && !sea && this.water.visible;
+    this.waterMat.uniforms.uEye.value = under ? 1 : 0; this.waterMat.uniforms.uSea.value = sea ? 1 : 0;
     if (under !== this.underwater) { this.underwater = under; this.sound.underwater(under); setUi({ underwater: under }); if (under) this.fx.splash(this.v.copy(this.camera.position).setY(w).clone(), 10); }
     const fog = this.scene.fog as THREE.Fog;
-    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : "#12424B"); fog.near = under ? 1.5 : 14; fog.far = under ? 17 : 50;
+    const air = this.kind === "run" ? AIR.run[this.level.section] : AIR[this.kind];
+    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air[0]); fog.near = under ? 1.5 : sea ? 26 : 14; fog.far = under ? 17 : sea ? 110 : 50;
+    this.hemi.color.set(air[1]); this.hemi.groundColor.set(air[2]);
     (this.scene.background as THREE.Color).copy(fog.color);
     if (under && Math.random() < dt * 5) this.fx.bubble(this.v.set(0, -0.1, -0.6).applyQuaternion(this.camera.quaternion).add(this.camera.position).clone());
     // one real light with shadows follows the lamp you stand under
@@ -585,10 +699,14 @@ export class World {
     this.hemi.intensity = (fancy(this.quality) ? 1.5 : 1.95) * (0.3 + 0.7 * this.power);
     // music follows the water
     const phase = s?.phase;
+    const band = this.kind === "run" ? this.level.section + 1 : 0;
     if (!s || phase === "lobby") this.sound.music(2, false);
-    else if (phase === "round") this.sound.music(left > 240 ? 1 : left > 120 ? 2 : 3, left <= 120);
-    else if (phase === "finale" || (phase === "result" && s.ending !== "sunk")) this.sound.music(3, phase === "finale");
-    else this.sound.music(1, false);
+    else if (phase === "harbour") this.sound.music(3, false);
+    else if (phase === "coin") this.sound.music(-1, false, band); // silence before the result
+    else if (phase === "sinking" || (phase === "result" && s.ending === "sunk")) this.sound.music(0, false, 4);
+    else if (phase === "round") this.sound.music(share > 2 / 3 ? 1 : share > 1 / 3 ? 2 : 3, share <= 1 / 3, band);
+    else if (phase === "finale" || (phase === "result" && s.ending !== "sunk")) this.sound.music(3, phase === "finale", band);
+    else this.sound.music(1, false, band);
     // sounds and coins at the happy hour table
     if (s?.happyGame && s.happyUntil > now) { const v = this.views.get(s.happyGame); if (v) { v.sign.position.x = Math.sin(this.time * 5) * 0.05; if (Math.random() < dt * 5) this.fx.burst(this.v.copy(v.root.position).setY(v.root.position.y + 2.8).clone(), 2, PAL.brass, 1.6); } }
     // tilt
@@ -605,11 +723,13 @@ export class World {
     if (Math.abs(c.fov - portrait) > 0.1) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && passenger?.pid !== u.you;
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
-      const t = this.time * 0.05, table = this.level.tables.find((x) => x.game === "crabs") ?? this.level.tables[0];
+      const t = this.time * 0.05, table = this.level.tables.find((x) => x.game === "helm" || x.game === "crabs") ?? this.level.tables[0];
       c.position.set(table.x + Math.sin(t) * 1.6 + 1.2, 1.75 + Math.sin(this.time * 0.6) * 0.05, table.z + 4.6);
       c.rotation.set(-0.1, 0.2 + Math.sin(t) * 0.18, Math.sin(this.time * 0.6) * 0.012);
       return;
     }
+    const shot = this.stage.shot(s, this.serverNow(), this.time);
+    if (shot) { if (c.position.distanceTo(shot.from) > 6) c.position.copy(shot.from); else c.position.lerp(shot.from, Math.min(1, dt * 4)); c.up.set(0, 1, 0); c.lookAt(shot.at); this.camY = -99; return; }
     if (this.isMenuView()) {
       this.orbit += dt;
       const lobby = s.phase === "lobby", wide = c.aspect > 1, a = Math.sin(this.orbit * 0.25) * (lobby ? 0.12 : 0.4), d = lobby ? (wide ? 3.0 : 3.6) : 4.2;
@@ -626,13 +746,13 @@ export class World {
       return;
     }
     if (passenger?.pid === u.you) { // you are the cannonball: watch yourself fly
-      const v = this.views.get("cannon")!.root.position;
+      const v = [...this.views.values()].find((x) => x.passenger === passenger)?.root.position ?? this.camera.position;
       c.position.lerp(this.v.set(v.x + 0.6, v.y + 1.9, v.z + 3.9), Math.min(1, dt * 6)); c.rotation.set(-0.02, 0.12, 0);
       return;
     }
     const k = this.acc / DT, speed = Math.hypot(b.vx, b.vz), calm = set.lessShake;
     const px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
-    const wantEye = b.crouching ? PLAYER.crouchEye : b.swimming ? 1.32 : this.mods.frozen ? 0.45 : PLAYER.eye;
+    const wantEye = this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? PLAYER.crouchEye : this.tumbling ? 0.45 : PLAYER.eye;
     this.eyeY += (wantEye - this.eyeY) * Math.min(1, dt * 11);
     if (b.grounded && speed > 0.4) this.bob += dt * (3.4 + speed * 1.75);
     const amp = calm ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
@@ -650,7 +770,9 @@ export class World {
     const depth = this.waterNow - this.camY, wantLift = b.swimming && depth < 1.62 && depth > 1 ? Math.max(0, depth + 0.2 - this.eyeY) : 0;
     this.swimLift += (wantLift - this.swimLift) * Math.min(1, dt * 7);
     c.position.set(px + Math.sin(this.time * 47) * 0.02 * sh, this.camY + this.swimLift + this.eyeY + Math.abs(Math.sin(this.bob * 0.5)) * 0.045 * amp - 0.02 * amp, pz + Math.cos(this.time * 41) * 0.02 * sh);
-    const tumble = this.mods.frozen && !calm ? Math.sin(this.time * 9) * 0.55 : 0;
+    const fizz = this.mods.fizz ? (calm ? 0.3 : 1) : 0;
+    const tumble = (this.tumbling && !calm ? Math.sin(this.time * 9) * 0.55 : 0) + Math.sin(this.time * 1.7) * 0.16 * fizz + (this.carried && !calm ? 0.12 + Math.sin(this.time * 5) * 0.03 : 0);
+    if (this.stage.ride && inBoat(b.x, b.z)) c.position.z += this.stage.ride;
     if (u.table) { // the view turns to the table and leaves room for the panel
       const v = this.views.get(u.table);
       if (v) {
@@ -662,9 +784,10 @@ export class World {
       }
     } else this.leanTo.set(0, 0, 0);
     this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean);
-    c.rotation.set(this.input.pitch + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
-    this.hands?.update(dt, { speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying, emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table });
+    c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
+    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying, emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table });
   }
+  private tumbling = false; private carried = false;
   private camY = -99; private swimLift = 0;
   private lean = new THREE.Vector3(); private leanTo = new THREE.Vector3();
 
@@ -695,19 +818,20 @@ export class World {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.voice.dispose(); this.net = null; // the line belongs to `game`: it survives a rebuilt picture this.input.unlock();
+    this.voice.dispose(); this.input.unlock();
+    this.net = null; // the line belongs to `game`: it survives a rebuilt picture
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
     for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
     this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
-    this.setLevel("attract", buildLevel(4), false);
+    this.setLevel("attract", buildLevel(4, 0), "run");
   }
   dispose() {
-    if (this.voice.on) { this.voice.disable(); pushNote(de.gfx.voice, "info"); }
+    if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
     this.leave();
     this.disposed = true;
-    this.input.dispose(); this.fx.dispose(); this.ship?.dispose();
+    this.input.dispose(); this.fx.dispose(); this.ship?.dispose(); this.stage.dispose(); this.sheets.dispose();
     for (const v of this.views.values()) v.dispose();
     this.water.geometry.dispose(); this.waterMat.dispose(); this.halo.dispose(); this.mat.dispose(); this.lampMat.dispose(); this.flashMat.dispose();
     this.scene.environment?.dispose(); this.scene.environment = null; this.key.dispose(); this.scene.clear();
@@ -715,4 +839,5 @@ export class World {
     delete (window as unknown as { __absaufen?: unknown }).__absaufen;
   }
 }
-function playingWater(s: GameState | null, left: number) { return s?.phase === "round" ? waterLevel(left) : s?.phase === "payday" ? 0.9 : s?.phase === "briefing" ? -0.05 : -1; }
+const HARBOUR_CLOSE: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan", "book"];
+function playingWater(s: GameState | null, left: number) { return s?.phase === "round" ? waterLevel(left, s.roundSeconds) : s?.phase === "payday" ? 0.9 : s?.phase === "briefing" ? -0.05 : -1; }

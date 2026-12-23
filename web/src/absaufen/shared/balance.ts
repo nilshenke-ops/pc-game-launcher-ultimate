@@ -1,84 +1,209 @@
 // All tuning values of "ABSAUFEN!" in one place. Server and client read the same numbers.
 
-export const ROUNDS = 8;
-export const BILLS = [800, 1400, 2400, 4000, 6500, 10000, 15500, 24000];
-export const ADVANCE_RATIO = 0.6;           // paid out at round start, relative to the bill
-export const CHORE_PAY_RATIO = 0.03;        // one board job pays this share of the bill
+// ───────────────────────── campaign ─────────────────────────
+export const ROUNDS = 12;
+export const ROUNDS_PER_SECTION = 3;
+/** Twelve rounds in four sections; an endless run stays in the last one. */
+export const sectionOf = (round: number) => Math.max(0, Math.min(3, Math.floor((round - 1) / ROUNDS_PER_SECTION)));
+/** Bills of a crew that never has anything left over. The steps between them are the growth per round. */
+export const BILLS = [800, 1100, 1600, 2700, 4900, 9300, 20000, 46000, 120000, 320000, 930000, 2900000];
+export const ENDLESS_GROWTH = 3.1, ENDLESS_STEP = 0.1; // growth after round 12 and how much it rises each round
+export const SURPLUS_SHARE = 0.75;          // this share of what is left over makes the next bill bigger
+export const ADVANCE_RATIO = 0.3;           // the advance fills the box up to this share of the bill
+export const CHORE_PAY = [0.075, 0.06, 0.05, 0.045]; // one board job pays this share of the bill, by section: the start forgives more
 export const CHORE_MIN_PAY = 20;
-export const RICH_THRESHOLD = 10000;
+/** The bills grow with the difficulty, but so does the till. What really makes a trip easier or harder is the wage for jobs. */
+export const chorePay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(bill * CHORE_PAY[sectionOf(round)] * (difficulty < 1 ? 1.4 : difficulty > 1 ? 0.7 : 1)));
+export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
+export const MAX_MONEY = 9e15;              // everything stays a safe whole number
+export const BUOYS = 1;
 export const teamFactor = (n: number) => (n <= 1 ? 0.8 : n <= 3 ? 1 : 1.15);
-export const billFor = (round: number, players: number) => Math.round((BILLS[round - 1] * teamFactor(players)) / 10) * 10;
+
+/** Rounded to two significant digits. */
+export function nice(v: number): number {
+  if (v < 10) return Math.max(1, Math.round(v));
+  const p = 10 ** (Math.floor(Math.log10(v)) - 1);
+  return Math.round(v / p) * p;
+}
+export const growthInto = (round: number) => (round <= 1 ? 1 : round <= ROUNDS ? BILLS[round - 1] / BILLS[round - 2] : ENDLESS_GROWTH + (round - ROUNDS - 1) * ENDLESS_STEP);
+export const firstBill = (players: number, difficulty = 1) => nice(BILLS[0] * teamFactor(players) * difficulty);
+/** The next bill. `surplus` is what the crew keeps after paying. Difficulty changes the growth, not every bill again. */
+export function nextBill(bill: number, surplus: number, round: number, difficulty = 1): number {
+  return Math.min(1e15, nice((bill + SURPLUS_SHARE * Math.max(0, surplus)) * growthInto(round) * difficulty));
+}
+export const advanceFor = (bill: number, money: number) => Math.max(0, Math.round(bill * ADVANCE_RATIO) - money);
+
+export interface Rules { minutes: number; difficulty: number; noLimit: boolean; endless: boolean; marks: number; harbour: number }
+export const RULES: Rules = { minutes: 5, difficulty: 1, noLimit: false, endless: false, marks: 4, harbour: 0 };
+export const RULE_CHOICES = { minutes: [3, 5, 8, 0], difficulty: [0.94, 1, 1.06], marks: [0, 4, 12], harbour: [0, 60, 120] };
 
 export const TIMING = {
-  briefing: 10, round: 360, payday: 20, shop: 60, finale: 45,
-  flood1At: 240,   // seconds left when the lowest deck goes waist deep
-  flood2At: 120,   // seconds left when the lowest deck is full
+  briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
+  flood1At: 2 / 3, // share of the round that is left when the lowest deck goes waist deep
+  flood2At: 1 / 3, // … when the lowest deck is full
   reconnect: 60,
-  betWindow: 4,    // shared tables collect bets for this long
+  betWindow: 6,    // shared tables collect bets for this long
   allInWindow: 1,  // "Alle Mann!": everyone presses within this window
   allInCountdown: 3,
 };
 
-export const PLAYER = {
-  walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6,
-  height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9,
-  jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
-  ragdoll: 1.5,
+// ───────────────────────── marks ─────────────────────────
+export const MARKS = {
+  base: [9, 11, 13, 15],
+  /** [money / bill, marks per section]; only the best tier counts */
+  surplus: [[5, [5, 10, 20, 25]], [3, [5, 10, 15, 20]], [2, [4, 8, 12, 16]], [1.5, [3, 6, 9, 12]], [1.25, [2, 4, 6, 8]], [1.1, [1, 2, 3, 4]]] as [number, number[]][],
+  task: 1, reroll: 2, rerollStep: 1, questReroll: [2, 3, 4, 5], quest: [[4, 6, 8], [7, 9, 11], [10, 12, 14], [12, 16, 20]],
 };
+export const surplusMarks = (money: number, bill: number, section: number) => MARKS.surplus.find(([k]) => money >= bill * k)?.[1][section] ?? 0;
 
+// ───────────────────────── people ─────────────────────────
+export const PLAYER = {
+  walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6, roll: 2.7, rollMild: 3.4,
+  height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9, rollEye: 0.62,
+  jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
+  ragdoll: 1.5, carryOne: 2.6, carryTwo: 4.2, carryHeight: 1.05,
+};
 export const TICK_HZ = 30;
 export const SNAPSHOT_HZ = 20;
 export const INTERP_MS = 100;
 export const MAX_PLAYERS = 6;
 
-export type BetStep = "10" | "50" | "100" | "quarter" | "all";
-export const BET_STEPS: BetStep[] = ["10", "50", "100", "quarter", "all"];
-export function betAmount(step: BetStep, money: number): number {
-  if (step === "all") return money;
-  if (step === "quarter") return Math.floor(money * 0.25);
-  return Number(step);
+export type PartId = "eye" | "mouth" | "legs";
+export const PART_IDS: PartId[] = ["eye", "mouth", "legs"];
+/** marks: what the press pays; bill: share of the bill it is worth on payday */
+export const PARTS: Record<PartId, { marks: number; bill: number }> = { eye: { marks: 7, bill: 0.12 }, mouth: { marks: 5, bill: 0.08 }, legs: { marks: 10, bill: 0.18 } };
+export const REDEEM_EXTRA = 2;
+
+// ───────────────────────── bets ─────────────────────────
+export const MIN_BET = 10;
+export const BET_SHARES = [0.01, 0.05, 0.1, 0.25];
+export const LIMIT_SHARE = 0.6;
+export const chipValues = (bill: number): number[] => {
+  const out: number[] = [];
+  for (const s of BET_SHARES) { const v = Math.max(MIN_BET, roundChip(bill * s)); if (!out.includes(v)) out.push(v); }
+  return out;
+};
+/** 1, 2, 2.5 or 5 times a power of ten. */
+export function roundChip(v: number): number {
+  const p = 10 ** Math.floor(Math.log10(Math.max(1, v)));
+  const m = v / p, k = [1, 2, 2.5, 5, 10].reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+  return Math.round(k * p);
 }
 
-export type GameId = "crabs" | "cannon" | "boiler" | "slots" | "blackjack" | "chests" | "dice" | "allin";
-export const GAME_IDS: GameId[] = ["boiler", "cannon", "slots", "crabs", "allin", "dice", "chests", "blackjack"];
+export type GameId = "crabs" | "cannon" | "boiler" | "slots" | "blackjack" | "chests" | "dice" | "allin"
+  | "roulette" | "helm" | "baccarat" | "poker" | "crossing" | "keno" | "tower" | "plinko" | "depth" | "craps" | "mines";
+export const GAME_IDS: GameId[] = ["boiler", "cannon", "slots", "crabs", "allin", "dice", "chests", "blackjack",
+  "roulette", "helm", "baccarat", "poker", "crossing", "keno", "tower", "plinko", "depth", "craps", "mines"];
+export type GameClass = "simple" | "shared" | "risky";
+/** What a table is good for (a table can be more than one) and which share of the normal limit it takes. */
+export const GAME_INFO: Record<GameId, { is: GameClass[]; limit: number; high?: boolean }> = {
+  slots: { is: ["simple", "risky"], limit: 0.5, high: true }, roulette: { is: ["simple", "shared"], limit: 1 }, helm: { is: ["simple", "shared"], limit: 1, high: true },
+  blackjack: { is: ["shared"], limit: 1 }, crabs: { is: ["shared", "risky"], limit: 1 }, craps: { is: ["simple", "shared"], limit: 1 },
+  boiler: { is: ["shared", "risky"], limit: 1, high: true }, cannon: { is: ["shared"], limit: 1, high: true }, depth: { is: ["simple", "risky"], limit: 1 },
+  crossing: { is: ["simple", "risky"], limit: 1 }, plinko: { is: ["simple", "risky"], limit: 1, high: true }, keno: { is: ["shared", "risky"], limit: 0.5 },
+  poker: { is: ["risky"], limit: 1 }, mines: { is: ["risky"], limit: 0.5 }, tower: { is: ["risky"], limit: 0.5, high: true }, chests: { is: ["simple", "risky"], limit: 1 },
+  baccarat: { is: ["simple", "shared"], limit: 1 }, dice: { is: ["simple", "shared"], limit: 1 }, allin: { is: ["shared"], limit: 1, high: true },
+};
+export const SECTION_GAMES: GameId[][] = [
+  ["blackjack", "slots", "roulette", "helm", "crabs", "craps"],
+  ["boiler", "cannon", "depth", "crossing", "plinko", "keno"],
+  ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests"],
+  ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
+];
+export const TABLES_PER_ROUND = 14, MAX_COPIES = 3;
+export const tableLimit = (bill: number, game: GameId) => Math.max(MIN_BET, nice(bill * LIMIT_SHARE * GAME_INFO[game].limit));
 
 // Payout factors include the stake.
 export const CRABS = { chances: [0.35, 0.25, 0.18, 0.13, 0.09], factors: [2.8, 3.9, 5.4, 7.5, 10.8], raceSeconds: 12 };
-export const CANNON = { coral: 11, petrol: 11, pearl: 2, coralFactor: 2.1, petrolFactor: 2.1, pearlFactor: 12, flightSeconds: 7 };
+export const CANNON = { coral: 11, petrol: 11, pearl: 2, coralFactor: 2.1, petrolFactor: 2.1, pearlFactor: 11.8, flightSeconds: 7 };
 export const BOILER = { edge: 0.97, cap: 50, growth: 0.18 };
-export const SLOTS = { table: [[0.68, 0], [0.2, 1.5], [0.09, 3], [0.025, 8], [0.005, 40]] as [number, number][], spinSeconds: 5 };
-export const BLACKJACK = { win: 2, natural: 2.5, push: 1, dealerStands: 17, turnSeconds: 20 };
+export const SLOTS = { table: [[0.68, 0], [0.2, 1.5], [0.09, 3], [0.025, 8], [0.005, 40]] as [number, number][], spinSeconds: 4.5 };
+export const BLACKJACK = { win: 2, natural: 2.5, push: 1, dealerStands: 17, turnSeconds: 20, seats: 4, decks: 6, doubleFrom: 9, doubleTo: 11, /** share that comes back with sensible play, measured over 1.5 million hands */ measured: 0.991 };
 export const CHESTS = { factors: [1.16, 1.45, 1.94, 2.91, 5.82], count: 6, turnSeconds: 15 };
 export const DICE = { count: 8, middle: 28, sideFactor: 2.1, exactFactor: 12, rollSeconds: 6 };
 export const ALLIN = { chance: 0.5, factor: 2.2 };
+export const ROULETTE = { fields: 37, half: 2, third: 3, number: 36, spinSeconds: 7, maxBets: 12 };
+/** picks 0…36 = number, then the outside bets */
+export const ROULETTE_OUTSIDE = ["red", "black", "even", "odd", "low", "high", "dozen1", "dozen2", "dozen3", "column1", "column2", "column3"] as const;
+export const ROULETTE_RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+export const ROULETTE_WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+export const HELM = { fields: [5, 0.2, 1.5, 0.2, 0.5, 0.2, 2, 0.2, 0.5, 0.2, 1.5, 0.5, 3, 0.2, 0.5, 1.5, 0.2, 0.5, 2, 0.2, 0.5, 1.5, 0.2, 0.2], spinSeconds: 6 };
+export const BACCARAT = { crew: 2, kraken: 1.95, tie: 10, decks: 8, dealSeconds: 6 };
+export const POKER = { pays: [0, 1, 2, 3, 4, 6, 9, 25, 50, 250], turnSeconds: 40, /** with sensible holding, measured over 2.5 million hands */ measured: 0.977 }; // nothing, jacks, two pair, three, straight, flush, full house, four, straight flush, royal
+export const CROSSING = { lanes: 10, chance: 0.85, edge: 0.97, turnSeconds: 15 };
+export const KENO = { fields: 40, choose: 5, open: 10, pays: [0, 0, 1.7, 4, 15, 100], drawSeconds: 7 };
+export const TOWER = { levels: 8, doors: 3, edge: 0.97, turnSeconds: 20 };
+export const PLINKO = { rows: 12, pays: [24, 8, 3.5, 1.6, 1.1, 0.7, 0.4, 0.7, 1.1, 1.6, 3.5, 8, 24], dropSeconds: 5.5, maxBalls: 5 };
+export const DEPTH = { edge: 0.97, min: 5, max: 92, dropSeconds: 3.5 }; // chance in percent: ×19.4 … ×1.05
+export const CRAPS = { factor: 2, turnSeconds: 12, rollSeconds: 2.4 };
+export const MINES = { fields: 25, min: 1, max: 15, edge: 0.97, cap: 100, turnSeconds: 25 };
 
+export const floor2 = (v: number) => Math.floor(v * 100 + 1e-7) / 100;
+export const round2 = (v: number) => Math.round(v * 100) / 100;
+export const crossingFactor = (n: number) => round2(CROSSING.edge / CROSSING.chance ** n);
+export const towerFactor = (n: number) => round2(TOWER.edge / (2 / 3) ** n);
+export const depthFactor = (chance: number) => floor2((DEPTH.edge * 100) / chance);
+export function minesFactor(mines: number, open: number): number {
+  let p = 1;
+  for (let i = 0; i < open; i++) p *= (MINES.fields - mines - i) / (MINES.fields - i);
+  return Math.min(MINES.cap, floor2(MINES.edge / p));
+}
+
+// ───────────────────────── items ─────────────────────────
 export type ItemId =
-  | "grate" | "pump" | "police" | "hook" | "lock" | "whistle"
-  | "megaphone" | "glove" | "boots" | "bell" | "bubble" | "hat";
-export const ITEM_PRICES: Record<ItemId, number> = {
-  grate: 3, pump: 3, police: 2, hook: 4, lock: 2, whistle: 1,
-  megaphone: 1, glove: 2, boots: 2, bell: 3, bubble: 1, hat: 2,
+  | "grate" | "pump" | "police" | "hook" | "lock" | "whistle" | "megaphone" | "glove" | "boots" | "bell" | "bubble" | "hat"
+  | "tooth" | "oyster" | "crate" | "eel" | "fizz" | "harpoon" | "camera" | "mic" | "hourglass" | "figure" | "paddle" | "jelly" | "rat";
+export type UpgradeId = "amp" | "hubris" | "insure" | "lucky";
+export type OfferId = ItemId | UpgradeId;
+/** Prices in marks per section. 0 = never on the shelf, only in the flotsam crate. */
+export const PRICES: Record<OfferId, number[]> = {
+  grate: [4, 6, 8, 10], pump: [4, 6, 8, 10], police: [3, 4, 6, 8], hook: [5, 7, 10, 13], lock: [2, 3, 4, 5], whistle: [1, 1, 2, 2],
+  megaphone: [1, 2, 2, 3], glove: [2, 3, 4, 5], boots: [2, 3, 4, 5], bell: [3, 4, 6, 8], bubble: [1, 2, 2, 3], hat: [1, 2, 2, 3],
+  tooth: [3, 5, 7, 9], oyster: [4, 6, 8, 10], crate: [4, 6, 8, 10], eel: [4, 6, 8, 10], fizz: [5, 8, 11, 14], harpoon: [5, 8, 11, 14],
+  camera: [6, 9, 12, 15], mic: [6, 9, 12, 15], hourglass: [6, 9, 12, 15], figure: [7, 11, 15, 19], paddle: [0, 0, 0, 0], jelly: [0, 0, 0, 0], rat: [0, 0, 0, 0],
+  amp: [6, 9, 12, 15], hubris: [7, 10, 13, 16], insure: [7, 10, 13, 16], lucky: [8, 10, 12, 14],
 };
-export const ITEM_IDS = Object.keys(ITEM_PRICES) as ItemId[];
+export const UPGRADE_IDS: UpgradeId[] = ["amp", "hubris", "insure", "lucky"];
+export const ITEM_IDS = (Object.keys(PRICES) as OfferId[]).filter((k): k is ItemId => !UPGRADE_IDS.includes(k as UpgradeId));
+export const isUpgrade = (id: OfferId): id is UpgradeId => UPGRADE_IDS.includes(id as UpgradeId);
+/** Need both hands: they never fit into a pocket. */
+export const BIG_ITEMS: ItemId[] = ["figure", "crate", "hourglass", "harpoon", "paddle"];
+/** Stay in the hand after use. */
+export const KEEP_ITEMS: ItemId[] = ["paddle"];
+/** Pointless without somebody else, so a lone diver never gets them. */
+export const CREW_ITEMS: ItemId[] = ["bubble", "megaphone", "whistle", "glove", "hat", "paddle"];
 export const ITEMS = {
-  slots: 2, shopOffers: 5, marksPerBill: 2, marksPerTask: 1,
-  grateMaxRatio: 0.25, pumpSeconds: 45, hookBonus: 0.5, lockSeconds: 30, lockRatio: 0.1,
+  slots: 2, shopOffers: 5,
+  grateMaxRatio: 0.25, pumpSeconds: 45, hookBonus: 0.5, policeRefund: 0.5, lockSeconds: 30, lockRatio: 0.1,
   megaphoneSeconds: 20, bootsSeconds: 120, bellSeconds: 40, bubbleSeconds: 4, gloveRange: 9,
+  toothChance: 1 / 3, eelBonus: 0.5, eelMax: 2, fizzSeconds: 30, fizzBonus: 0.5, harpoonShare: 0.33,
+  cameraSeconds: 6, cameraBonus: 0.25, cameraRange: 12, micSeconds: 20, micBonus: 0.3, micRange: 6,
+  hourglassSeconds: 60, figureSeconds: 15, figureRange: 5, paddlePush: 15, ratSeconds: 40, ratShare: 0.004,
 };
+/** What the flotsam crate can hold; the chances are printed on it. */
+export const CRATE: [ItemId, number][] = [["paddle", 12], ["jelly", 12], ["rat", 14], ["grate", 12], ["police", 12], ["hook", 10], ["eel", 8], ["tooth", 8], ["fizz", 6], ["camera", 4], ["figure", 2]];
+export const UPGRADES = { amp: 0.5, hubris: 0.2, insure: 0.25, luckyChance: 0.1, luckyMin: 0.02, luckyMax: 5 };
+export const MAX_BONUS = 1.5;               // all bonuses together add at most this share of the win
 
+// ───────────────────────── ship life ─────────────────────────
 export type EventId = "blackout" | "leak" | "seagull" | "tilt" | "happy";
 export const EVENTS = { blackout: 15, leak: 45, seagull: 10, tilt: 20, happy: 60, happyBonus: 0.1 };
 
 export type ChoreId = "bottles" | "leak" | "crabfeed" | "porthole";
-export const CHORE_SECONDS: Record<ChoreId, number> = { bottles: 10, leak: 14, crabfeed: 11, porthole: 12 };
+export const CHORE_SECONDS: Record<ChoreId, number> = { bottles: 9, leak: 12, crabfeed: 10, porthole: 11 };
 export const CHORE_COOLDOWN = 35;
 
-export type TaskId = "tables3" | "deck2" | "chores3" | "allinbet" | "items" | "bigwin";
+export type TaskId = "tables3" | "meet" | "chores3" | "allinbet" | "items" | "bigwin";
 
+// ───────────────────────── looks ─────────────────────────
 export const COLORS = ["#F2694B", "#D9A441", "#2F7F79", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#5B5F97"];
 export const HELMETS = 8;
 export const BACKS = 8;
 export const PATTERNS = 6;
+/** Clothes from the wardrobe: [id, price in marks]. Index 0 = nothing. They stay unlocked on the device for good. */
+export const HATS: [string, number][] = [["none", 0], ["captain", 0], ["sailor", 0], ["fez", 6], ["tophat", 8], ["crown", 20], ["cone", 5], ["bucket", 5], ["shark", 14], ["propeller", 10], ["chef", 7], ["pirate", 9], ["halo", 16], ["octopus", 18]];
+export const WEAR: [string, number][] = [["none", 0], ["scarf", 0], ["bow", 5], ["apron", 6], ["vest", 8], ["cape", 12], ["tutu", 10], ["jacket", 14], ["shell", 9]];
+export const TRINKETS: [string, number][] = [["none", 0], ["medal", 0], ["pearls", 8], ["monocle", 7], ["chain", 12], ["glasses", 6], ["moustache", 5], ["flower", 5], ["lantern", 11]];
 export type EmoteId = "wave" | "cheer" | "facepalm" | "beg" | "dance" | "point" | "cry" | "salute";
 export const EMOTES: EmoteId[] = ["wave", "cheer", "facepalm", "beg", "dance", "point", "cry", "salute"];
 

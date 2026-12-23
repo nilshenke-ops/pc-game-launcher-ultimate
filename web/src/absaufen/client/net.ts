@@ -7,7 +7,7 @@ import { CODE_ALPHABET } from "../shared/balance";
 const TOKEN = "pgl.absaufen.session";
 export interface Session { code: string; token: string; solo?: boolean }
 export const savedSession = (): Session | null => { try { return JSON.parse(sessionStorage.getItem(TOKEN) ?? "null") as Session | null; } catch { return null; } };
-const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
+export const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
 export const forgetSession = () => saveSession(null);
 
 /** VITE_GAME_SERVER_URL points to a separate server; otherwise the website's own service is used. */
@@ -70,7 +70,7 @@ export class Net {
       this.bytes += (e.data as string).length;
       let m: ServerMessage;
       try { m = JSON.parse(e.data as string) as ServerMessage; } catch { return; }
-      if (m.t === "error") { this.stop(); if (m.code === "notfound") saveSession(null); this.h.refused(m.code); return; }
+      if (m.t === "error") { this.stop(); this.h.refused(m.code); return; }
       if (m.t === "hb") { const r = performance.now() - m.at; this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r; return; }
       if (m.t === "welcome") {
         opened = true; this.token = m.token; this.tries = 0; this.lostAt = 0; this.create = false;

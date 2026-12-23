@@ -1,4 +1,4 @@
-// Loads the four model files and turns every named model into one merged geometry with a small
+// Loads the model files and turns every named model into one merged geometry with a small
 // per-vertex material code, so a whole room or figure needs a single draw call.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const CODE: Record<string, [number, number, number, number]> = { matte: [0, 0, 0, 0], brass: [255, 0, 0, 0], glow: [0, 255, 0, 0], tint: [0, 0, 255, 0], glass: [0, 0, 0, 255] };
 
 export interface Part { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }
-export const FILES = ["character", "props", "tables", "rooms"] as const;
+export const FILES = ["character", "props", "tables", "tables2", "rooms", "harbour", "items"] as const;
 
 export class Assets {
   private nodes = new Map<string, THREE.Object3D>();
@@ -18,7 +18,7 @@ export class Assets {
   static async load(base: string, progress: (f: number) => void): Promise<Assets> {
     const a = new Assets();
     const loader = new GLTFLoader();
-    const loaded = new Map<string, number>(), total = new Map<string, number>([["character", 295e3], ["props", 1720e3], ["tables", 556e3], ["rooms", 1410e3]]);
+    const loaded = new Map<string, number>(), total = new Map<string, number>([["character", 638e3], ["props", 1672e3], ["tables", 543e3], ["tables2", 812e3], ["rooms", 2074e3], ["harbour", 900e3], ["items", 427e3]]);
     const sum = [...total.values()].reduce((x, y) => x + y, 0);
     await Promise.all(FILES.map(async (f) => {
       const g = await loader.loadAsync(`${base}absaufen/models/${f}.glb`, (e) => {

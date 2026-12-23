@@ -1,13 +1,13 @@
 // Own line icons in one style: thick rounded strokes like cut tin. No emoji, no icon font.
 import type { ReactNode } from "react";
-import type { EmoteId, GameId, ItemId } from "../../shared/balance";
+import type { EmoteId, GameId, OfferId } from "../../shared/balance";
 
 const S = ({ children, size = 32, label }: { children: ReactNode; size?: number; label?: string }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>{children}</svg>
 );
 const f = { fill: "currentColor", stroke: "none" };
 
-const ITEM: Record<ItemId, ReactNode> = {
+const ITEM: Record<OfferId, ReactNode> = {
   grate: <><path d="M5 16h19" /><path d="M10 11v10M15 10v12M20 11v10" /><path d="M24 16l4-5v10z" {...f} /><circle cx="5.5" cy="16" r="2.5" {...f} /></>,
   pump: <><path d="M8 27V13h10v14z" /><path d="M13 13V5M8 5h10" /><path d="M18 19h6v5" /><path d="M24 28v.01" /></>,
   police: <><path d="M8 4h12l5 5v19H8z" /><path d="M20 4v5h5M12 14h9M12 18h9" /><circle cx="15" cy="24" r="1.6" {...f} /></>,
@@ -19,9 +19,26 @@ const ITEM: Record<ItemId, ReactNode> = {
   boots: <><path d="M11 4v14l-5 4v5h20v-5c-5 0-8-2-8-6V4z" /><path d="M6 27h20" /></>,
   bell: <><path d="M7 24c0-12 2-18 9-18s9 6 9 18z" /><path d="M16 6V3" /><circle cx="16" cy="16" r="3.4" /><path d="M5 28h22" /></>,
   bubble: <><circle cx="16" cy="16" r="11" /><path d="M10 13a7 7 0 0 1 4-4" /></>,
+  tooth: <><path d="M6 6h20c-1 10-5 18-10 21C11 24 7 16 6 6z" /><path d="M11 11c1 5 2 8 5 11" /></>,
+  oyster: <><path d="M4 18c2-9 7-12 12-12s10 3 12 12" /><path d="M4 18h24c-2 6-7 9-12 9S6 24 4 18z" /><circle cx="16" cy="17" r="3.4" {...f} /></>,
+  eel: <><path d="M4 22c4 0 4-8 8-8s4 8 8 8 4-6 7-9" /><circle cx="27" cy="11" r="2.2" {...f} /><path d="M14 4l-3 5h5l-3 5" /></>,
+  hourglass: <><path d="M8 4h16M8 28h16M10 4c0 7 6 8 6 12S10 21 10 28M22 4c0 7-6 8-6 12s6 5 6 12" /><path d="M13 26h6l-3-4z" {...f} /></>,
+  fizz: <><path d="M10 12h12l-1.500 16h-9z" /><path d="M10 12V8h12v4M14 8V4h4v4" /><path d="M14 17v.01M18 20v.01M15 23v.01" /></>,
+  harpoon: <><path d="M4 28L24 8" /><path d="M28 4l-9 3 6 6z" {...f} /><path d="M9 17l6 6" /></>,
+  camera: <><rect x="4" y="10" width="24" height="16" rx="3" /><path d="M11 10l2-4h6l2 4" /><circle cx="16" cy="18" r="4.500" /><path d="M24 14v.01" /></>,
+  mic: <><rect x="17" y="3" width="10" height="12" rx="5" transform="rotate(40 22 9)" /><path d="M16 15L5 27" /><path d="M5 9v6M9 6v5" /></>,
+  crate: <><path d="M5 11h22v16H5z" /><path d="M5 11l3-6h16l3 6M5 19h22" /><path d="M14 16h4" /></>,
+  figure: <><circle cx="17" cy="8" r="4" /><path d="M17 12c-5 2-7 7-5 11 1 3 5 5 10 5M17 12c4 2 5 5 4 9M12 6c-3 1-4 4-3 7" /></>,
+  jelly: <><path d="M6 16c0-7 4-11 10-11s10 4 10 11z" /><path d="M10 16c0 4-2 5-1 10M16 16c0 5-1 6 0 11M22 16c0 4 2 5 1 10" /><path d="M13 11v.01M19 11v.01" /></>,
+  rat: <><path d="M5 22c0-6 5-10 11-10 5 0 9 3 11 8l-3 3H8" /><circle cx="19" cy="10" r="3.200" /><path d="M23 18v.01M8 23c-4 0-4 5 1 5h8" /></>,
+  paddle: <><path d="M5 27l12-12" /><rect x="15" y="3" width="10" height="15" rx="5" transform="rotate(45 20 10)" /></>,
+  amp: <><path d="M5 27L13 9l5 9 3-5 6 14z" /><path d="M20 4v5M17.500 6.500h5" /></>,
+  hubris: <><path d="M5 24V10l6 5 5-9 5 9 6-5v14z" /><path d="M5 28h22" /></>,
+  insure: <><path d="M16 4l10 4v7c0 7-4 11-10 13C10 26 6 22 6 15V8z" /><path d="M11 16l4 4 6-8" /></>,
+  lucky: <><path d="M4 9h24v5a2.500 2.500 0 0 0 0 5v5H4v-5a2.500 2.500 0 0 0 0-5z" /><path d="M16 12l1.300 2.700 3 .3-2.200 2 .7 3-2.800-1.600L13.200 20l.7-3-2.200-2 3-.3z" {...f} /></>,
   hat: <><path d="M6 19c0-7 4-10 10-10s10 3 10 10" /><path d="M4 22c6-3 18-3 24 0-2 3-22 3-24 0z" /><path d="M16 12v4M14 14h4" /></>,
 };
-export const ItemIcon = ({ id, size }: { id: ItemId; size?: number }) => <S size={size}>{ITEM[id]}</S>;
+export const ItemIcon = ({ id, size }: { id: OfferId; size?: number }) => <S size={size}>{ITEM[id]}</S>;
 
 const GAME: Record<GameId, ReactNode> = {
   boiler: <><path d="M8 27V13a8 8 0 0 1 16 0v14z" /><circle cx="16" cy="16" r="4" /><path d="M16 16l2-2M12 5l-1-2M20 5l1-2" /></>,
@@ -31,6 +48,17 @@ const GAME: Record<GameId, ReactNode> = {
   allin: <><path d="M6 27h20" /><path d="M9 27v-6h14v6" /><path d="M11 21v-4a5 5 0 0 1 10 0v4" /><path d="M16 3v5M7 7l3 3M25 7l-3 3" /></>,
   dice: <><rect x="5" y="5" width="22" height="22" rx="5" /><circle cx="11" cy="11" r="2" {...f} /><circle cx="21" cy="21" r="2" {...f} /><circle cx="16" cy="16" r="2" {...f} /></>,
   chests: <><path d="M5 15c0-5 3-7 11-7s11 2 11 7v11H5z" /><path d="M5 16h22" /><rect x="13" y="14" width="6" height="6" rx="1.5" /></>,
+  roulette: <><circle cx="16" cy="16" r="12" /><circle cx="16" cy="16" r="6.500" /><path d="M16 4v5.500M16 22.500V28M4 16h5.500M22.500 16H28" /><circle cx="22" cy="9" r="1.800" {...f} /></>,
+  helm: <><circle cx="16" cy="16" r="8" /><circle cx="16" cy="16" r="2" {...f} /><path d="M16 3v10M16 19v10M3 16h10M19 16h10M7 7l7 7M18 18l7 7M25 7l-7 7M14 18l-7 7" /></>,
+  baccarat: <><rect x="4" y="6" width="10" height="15" rx="2" /><rect x="18" y="11" width="10" height="15" rx="2" /><path d="M9 11v5M23 16v5" /></>,
+  poker: <><path d="M6 24L4 10l6-1M10 25V8h7v17zM17 9l6-1 3 15-9 2" /></>,
+  crossing: <><path d="M7 20h18l-3 6H10z" /><path d="M16 20V6l7 9h-7" /><path d="M3 12h5M3 7h8M26 7h3" /></>,
+  keno: <><circle cx="9" cy="9" r="4" /><circle cx="23" cy="9" r="4" {...f} /><circle cx="9" cy="23" r="4" {...f} /><circle cx="23" cy="23" r="4" /></>,
+  tower: <><path d="M9 28V8l7-5 7 5v20z" /><path d="M9 14h14M9 21h14" /><path d="M16 24v.01M16 17v.01M16 10v.01" /></>,
+  plinko: <><path d="M16 7v.01M11 13v.01M21 13v.01M6 19v.01M16 19v.01M26 19v.01" strokeWidth="4" /><path d="M4 26h24" /><circle cx="13.500" cy="16" r="1.500" {...f} /></>,
+  depth: <><path d="M16 3v14" /><path d="M12 17h8l-2 9h-4z" {...f} /><path d="M4 8h5M4 14h3M4 20h5M4 26h3" /></>,
+  craps: <><rect x="4" y="12" width="13" height="13" rx="3" /><path d="M15 9l8-4 6 11-8 4" /><circle cx="8.500" cy="16.500" r="1.500" {...f} /><circle cx="12.500" cy="20.500" r="1.500" {...f} /></>,
+  mines: <><circle cx="16" cy="17" r="8" /><path d="M16 9V4M8 11L5 8M24 11l3-3M8 23l-3 3M24 23l3 3" /><circle cx="13" cy="14" r="1.600" {...f} /></>,
   blackjack: <><rect x="5" y="7" width="12" height="18" rx="2.5" /><path d="M17 10l8 2-3 16-10-2" /><path d="M11 13v6" /></>,
 };
 export const GameIcon = ({ id, size }: { id: GameId; size?: number }) => <S size={size}>{GAME[id]}</S>;
@@ -69,6 +97,15 @@ const UI = {
   sound: <><path d="M5 13v6h5l7 6V7l-7 6zM22 12c2 2 2 6 0 8M25 8c5 5 5 11 0 16" /></>,
   mute: <><path d="M5 13v6h5l7 6V7l-7 6zM22 13l6 6M28 13l-6 6" /></>,
   door: <><path d="M8 28V4h13v24M4 28h24" /><path d="M17 16v.01" /></>,
+  book: <><path d="M6 5h17a3 3 0 0 1 3 3v19H9a3 3 0 0 1-3-3z" /><path d="M6 24a3 3 0 0 1 3-3h17M11 10h10M11 15h7" /></>,
+  medal: <><circle cx="16" cy="20" r="8" /><path d="M11 13L7 3h6l3 7 3-7h6l-4 10" /><path d="M16 16v8" /></>,
+  map: <><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z" /><path d="M12 5v19M20 8v19" /></>,
+  boat: <><path d="M4 18h24l-4 8H8z" /><path d="M10 18v-6h12v6M3 29c3-2 5-2 8 0 3-2 7-2 10 0 3-2 5-2 8 0" /></>,
+  stow: <><path d="M7 13h18l-2 15H9z" /><path d="M11 13a5 5 0 0 1 10 0M16 17v7M13 21l3 3 3-3" /></>,
+  note: <><path d="M12 24V7l13-3v17" /><circle cx="9" cy="24" r="3.500" {...f} /><circle cx="22" cy="21" r="3.500" {...f} /></>,
+  clock: <><circle cx="16" cy="16" r="12" /><path d="M16 9v7l5 3" /></>,
+  repeat: <><path d="M6 14a10 10 0 0 1 18-4l2 3M26 5v8h-8M26 18a10 10 0 0 1-18 4l-2-3M6 27v-8h8" /></>,
+  photo: <><rect x="4" y="6" width="24" height="20" rx="2.500" /><path d="M5 23l7-8 5 5 4-4 6 6" /><circle cx="22" cy="12" r="2" {...f} /></>,
   mark: <><circle cx="16" cy="16" r="11" /><path d="M16 9v14M11 12c3 3 7 3 10 0" /></>,
 };
 

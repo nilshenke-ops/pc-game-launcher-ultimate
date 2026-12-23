@@ -1,6 +1,6 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
-import { PLAYER } from "./balance";
+import { PLAYER, TIMING } from "./balance";
 import type { Level } from "./level";
 
 export interface Body {
@@ -11,7 +11,10 @@ export interface Input {
   seq: number; mx: number; mz: number; // strafe / forward in [-1, 1]
   yaw: number; run: boolean; jump: boolean; crouch: boolean;
 }
-export interface MoveMods { water: number; boots: boolean; frozen: boolean; float: boolean }
+export interface MoveMods {
+  water: number; boots: boolean; frozen: boolean; float: boolean;
+  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean;
+}
 
 export const newBody = (x: number, y: number, z: number): Body =>
   ({ x, y, z, vx: 0, vy: 0, vz: 0, grounded: true, coyote: 0, jumpBuffer: 0, swimming: false, crouching: false });
@@ -54,12 +57,15 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   const len = Math.hypot(mx, mz);
   if (len > 1) { mx /= len; mz /= len; }
   let speed: number = inp.run ? PLAYER.run : PLAYER.walk;
+  if (mods.roll) speed = mods.roll === 1 ? PLAYER.roll : PLAYER.rollMild;
+  if (mods.slow) speed = Math.min(speed, PLAYER.carryOne);
   if (b.crouching) speed = PLAYER.crouch;
   if (!mods.boots) {
     if (b.swimming) speed = PLAYER.swim;
     else if (depth > 0.5) speed = Math.min(speed, PLAYER.wade);
   }
-  const s = Math.sin(inp.yaw), c = Math.cos(inp.yaw);
+  const yaw = mods.fizz ? inp.yaw + Math.sin(inp.seq * 0.045) * 0.55 : inp.yaw;
+  const s = Math.sin(yaw), c = Math.cos(yaw);
   // yaw 0 looks towards -z
   const tx = (c * mx - s * mz) * speed, tz = (-s * mx - c * mz) * speed;
   const accel = b.grounded || b.swimming ? 14 : 4;
@@ -79,7 +85,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
     b.vy += (want - b.vy) * Math.min(1, 8 * dt);
     b.grounded = false;
   } else {
-    if (b.jumpBuffer > 0 && b.coyote > 0) { b.vy = PLAYER.jumpSpeed; b.coyote = 0; b.jumpBuffer = 0; b.grounded = false; }
+    if (b.jumpBuffer > 0 && b.coyote > 0) { b.vy = PLAYER.jumpSpeed * (mods.roll === 1 ? 0.6 : 1); b.coyote = 0; b.jumpBuffer = 0; b.grounded = false; }
     b.vy -= PLAYER.gravity * dt;
   }
 
@@ -90,15 +96,19 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   b.y += b.vy * dt;
   const g = groundAt(level, b.x, b.z, b.y - Math.min(0, b.vy * dt));
   // stick to ramps while walking down
-  if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { b.y = g; b.vy = 0; b.grounded = true; }
-  else b.grounded = false;
+  if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { 
+    b.y = g; b.vy = 0; b.grounded = true;
+    // a trampoline throws everybody up again; crouching stops it
+    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = inp.jump ? 9.2 : 6.4; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
+  } else b.grounded = false;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }
 
-/** Water surface height (world y) for the remaining round time. Lower deck floor is y = 0. */
-export function waterLevel(timeLeft: number): number {
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
-  if (timeLeft > 240) return lerp(0.12, -0.05, (timeLeft - 240) / 120);
-  if (timeLeft > 120) return lerp(0.95, 0.12, (timeLeft - 225) / 15);
-  return lerp(2.7, 0.95, (timeLeft - 105) / 15);
+/** Water surface height (world y). `total` is the length of the round; 0 = no clock, the water waits. */
+export function waterLevel(timeLeft: number, total: number): number {
+  if (!total) return -0.05;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t)), one = total * TIMING.flood1At, two = total * TIMING.flood2At;
+  if (timeLeft > one) return lerp(0.12, -0.05, (timeLeft - one) / (total - one));
+  if (timeLeft > two) return lerp(0.95, 0.12, (timeLeft - (one - 15)) / 15);
+  return lerp(2.7, 0.95, (timeLeft - (two - 15)) / 15);
 }

@@ -124,15 +124,16 @@ export function glass(): THREE.Material {
 export function waterMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { ...U, uEye: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
+    uniforms: { ...U, uEye: { value: 0 }, uSea: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
     vertexShader: /* glsl */ `
       uniform float uTime, uWaves; varying vec3 vP; varying float vH;
       float wave(vec2 p) { return sin(p.x * 0.9 + uTime * 1.3) * 0.035 + sin(p.y * 1.3 - uTime * 1.1) * 0.03 + sin((p.x + p.y) * 2.1 + uTime * 2.0) * 0.014; }
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vH = wave(w.xz) * uWaves; w.y += vH; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uEye, uAlarm, uLamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
+      uniform float uTime, uEye, uSea, uAlarm, uLamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
       float n(vec2 p) { return sin(p.x * 3.1 + uTime * 0.9 + sin(p.y * 2.3 + uTime * 0.6)) * sin(p.y * 2.7 - uTime * 0.7 + sin(p.x * 1.9)); }
       void main() {
+        if (uSea > 0.5 && abs(vP.x) < 13.9 && abs(vP.z) < 9.0) discard; // no sea under the pontoons
         vec2 uv = vP.xz / vec2(38.0, 24.0) + 0.5;
         vec3 view = normalize(cameraPosition - vP); float dist = length(cameraPosition - vP);
         vec3 nor = normalize(vec3(-0.12 * n(vP.xz * 1.6) , 1.0, -0.12 * n(vP.zx * 1.7 + 3.0)));

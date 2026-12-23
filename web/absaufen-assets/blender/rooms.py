@@ -57,6 +57,30 @@ floors = {
     "captain_hall": lambda: [slab(-9 + 1 + i * 2, -9 + 1 + j * 2, 2, 2, "night" if (i + j) % 2 else "sea") for i in range(9) for j in range(9)] + medallion("velvet", "brass", 4.2),
     "locker_room": lambda: [slab(-6 + 0.75 + i * 1.5, -5 + 0.625 + j * 1.25, 1.5, 1.25, "sea" if (i + j) % 2 else "cream") for i in range(8) for j in range(8)],
 }
+def tiles_round(c1, c2, c3):  # fan pattern for the glass rooms
+    return checker(c1, c2, 1.5 if False else 2.0) + [torus(r, 0.05, (0, 0, 0.0), c3, "brass" if c3 == "brass" else "glow", seg=44, sides=6) for r in (1.6, 3.2, 4.8)]
+def strips(a, n=5):  # glowing floor strips
+    return [box((0.08, 14.6, 0.03), (-4.8 + i * 9.6 / (n - 1), 0, 0.004), a, "glow", bevel=0) for i in range(n)]
+def diamonds(a, b, c):
+    out = checker(a, a, 2.0)
+    return out + [box((0.92, 0.92, 0.02), (-5 + i * 2, -7 + j * 2, 0.0), b if (i + j) % 2 else c, rot=(0, 0, 0.785), bevel=0.004) for i in range(6) for j in range(8)]
+def deck(w, d):  # harbour: broad planks, 28 × 18.8 m, a compass rose in the middle
+    out = []
+    for i in range(int(w)):
+        y = -9.4
+        while y < d / 2 - 0.01:
+            l = min(R.uniform(2.5, 6), 9 - y); out.append(slab(-w / 2 + i + 0.5, y + l / 2, 1, l, ("wood3", "wood", "wood3", "rope")[int(R.random() * 4)])); y += l
+    return out + [box((w - 0.4, 0.14, 0.03), (0, sy * 8.7, 0.004), "brass", "brass", bevel=0) for sy in (1, -1)] + medallion("night", "cream", 2.0)
+floors.update({
+    "palm_court": lambda: diamonds("cream", "coral", "sea") + border(),
+    "gear_hall": lambda: plates("rust", "brass") + [torus(2.6, 0.12, (0, 0, 0), "steel", seg=40, sides=6)] + [box((0.5, 0.5, 0.03), (math.cos(a) * 2.85, math.sin(a) * 2.85, 0.0), "steel", rot=(0, 0, a), bevel=0.01) for a in (i * math.pi / 8 for i in range(16))] + grate(-5.4) + grate(5.4),
+    "mirror_salon": lambda: diamonds("velvet", "cream", "gold") + border(),
+    "glass_tunnel": lambda: tiles_round("night", "sea", "sea") + strips("sea", 2) + border(),
+    "gold_vault": lambda: checker("night", "steel", 2.0) + medallion("gold", "ink", 2.7) + border("gold", "brass"),
+    "reef_garden": lambda: checker("sand", "sand", 2.0) + [ball(R.uniform(0.3, 0.9), (R.uniform(-5, 5), R.uniform(-7, 7), -0.02), ("sea", "coral", "pink", "gold")[i % 4], scale=(1, 1, 0.03)) for i in range(22)] + border("coral", "matte"),
+    "pearl_hall": lambda: tiles_round("cream", "pink", "brass") + medallion("sea", "cream", 1.5) + border(),
+    "harbour": lambda: deck(28, 18),
+})
 for name, fn in floors.items():
     join("floor_" + name, fn())
 
