@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.216.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion.exe",
+    "size": 129919405,
+    "sha256": "935139f633f35af20eb31227b61c4caabbb679f92c45ba4ad7d99943afcb4a65",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.216.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion-3.216.0-win-x64.zip",
+      "size": 124040117,
+      "sha256": "4720b6a757017b8eb877690403541c31efdcb9790ec67f3b7b014890b03457a8"
+    },
+    "notes": "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel. · **Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt. · **Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz.",
+    "changes": {
+      "neu": [
+        "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel.",
+        "**Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt.",
+        "**Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz."
+      ],
+      "verbessert": [
+        "**Nullpegel:** neues Mündungsfeuer mit Rauch, helleres Tageslicht, neue Waffenbilder im Kaufmenü, neues Inventar und Kachelbild.",
+        "**Nullpegel:** deutlich weniger Zeichenaufrufe pro Bild. Beim ersten Start werden rund 19 MB geladen.",
+        "Vorlagen: Poly Haven (CC0) und Microsoft Rocketbox (MIT), Lizenztext liegt bei."
+      ],
+      "behoben": []
+    },
+    "signature": "11nS6X4XivogH36BCS9r94GfRQNmKSwdTBIUb/sNIzKjtkYYQApW2tplEZPGWL/taKyPhjNUcaqAeqPVJEBpMg=="
+  },
+  {
     "version": "3.215.1",
     "date": "2026-12-22",
     "channel": "stable",
@@ -1273,29 +1303,5 @@
       "behoben": []
     },
     "signature": "T1mA9aixbVel1Bm+nQETG0wvtN3QMAJwdDGLVXBJ8RSHrcr/SbbIs4KRwxAmsOgxcp9povY7BjPdfNocOgGfCQ=="
-  },
-  {
-    "version": "3.174.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.174.0/PCGameLauncherCompanion.exe",
-    "size": 109572425,
-    "sha256": "500e4b5e2632a40985d870976a286674b64b95befb819810c337b6f7cf581aa1",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.174.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.174.0/PCGameLauncherCompanion-3.174.0-win-x64.zip",
-      "size": 103834245,
-      "sha256": "30ae5c061b6f57e4280f7f54894359994faac00e99c303aaf457de0a98590820"
-    },
-    "notes": "Minigolf: neue kompakte Punkte-Karte oben links mit Bahn, Spielerfarben, Punkten und Ziel statt der Leiste über der Bahn.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: neue kompakte Punkte-Karte oben links mit Bahn, Spielerfarben, Punkten und Ziel statt der Leiste über der Bahn."
-      ],
-      "behoben": []
-    },
-    "signature": "mphhacRBI+8IOUPbJqZprMYSyrk+VC2qgRESjOaEIa7Piq22op9R6tlKVBhwqhGwP/uycGOQL7wu+Ln87XSf6Q=="
   }
 ]
