@@ -107,7 +107,7 @@ export function HarbourWindow() {
   const go = (o: Overlay) => { game.sound?.play("click"); setUi({ overlay: o }); };
   return (
     <div className={`ab-shade ${w === "wardrobe" ? "ab-mirror" : ""}`}><Plate className="ab-harbour" label={T.harbour.title}>
-      <header><nav ref={tabs} aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
+      <header><nav ref={tabs} aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" disabled={o === "wardrobe" && u.tour} title={o === "wardrobe" && u.tour ? T.tour.notHere : undefined} aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
         <span className="ab-marks" title={T.hud.marksLong}><Icon n="mark" size={24} /><b>{marks}</b></span><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="harbour-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
       <h2>{T.harbour[TITLE[w]!] as string}</h2>
       <div className="ab-body">{w === "office" ? <Office s={s} /> : w === "shop" ? <Shop s={s} /> : w === "wardrobe" ? <Wardrobe s={s} p={p} /> : w === "press" ? <Press s={s} p={p} /> : w === "board" ? <Board s={s} /> : <Boat s={s} p={p} />}</div>
@@ -120,7 +120,7 @@ export function HarbourBar() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && s.players.some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
   const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - 4;
   if (overlay !== "none" || watching) return null;
-  const show = s.lastBill && s.round > 1 && seen !== s.round;
+  const show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
   return (
     <>

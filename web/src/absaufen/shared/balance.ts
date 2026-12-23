@@ -43,6 +43,11 @@ export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1
 /** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */
 export const TIDE = { seconds: 300, base: 14, stakes: 9, flow: 4 };
 
+/** The practice trip for new people: one short round alone, then the harbour. Nothing of it is kept. */
+export const TOUR = { seed: 6, bill: 120, money: 300, marks: 12 };
+/** The map shows a table once somebody of the crew has been this close to it (metres). */
+export const MAP_SIGHT = 6.5;
+
 export const TIMING = {
   briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
   flood1At: 2 / 3, // share of the round that is left when the lowest deck goes waist deep

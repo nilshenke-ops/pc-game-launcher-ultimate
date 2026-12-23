@@ -207,7 +207,7 @@ export class World {
 
   private onState(s: GameState) {
     this.syncClock(s.now);
-    this.countLife(s.stats.won);
+    if (!ui().tour) this.countLife(s.stats.won);
     const old = ui().state, you = ui().you;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
@@ -488,7 +488,12 @@ export class World {
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
       case "stow": if (this.singing()) send({ t: "sing" }); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
       case "repeat": { if (this.singing()) { send({ t: "sing" }); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
-      case "book": if (u.overlay === "book" || u.overlay === "plan") { setUi({ overlay: "none" }); this.input.lock(); } else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: u.state?.phase === "harbour" ? "plan" : "book" }); } return;
+      case "book": case "map": case "help": {
+        const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
+        if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
+        else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: open, ...(a === "book" ? {} : { folder: a }) }); }
+        return;
+      }
       case "throw": if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch }); return;
       case "push":
         if (this.time - this.lastPush < 0.6) return;
@@ -496,8 +501,9 @@ export class World {
         this.sound.play("throw", null, { gain: 0.35, rate: 1.3 });
         return;
       case "stopWork": this.stopWork(); return;
-      case "useEnd": if (this.holding && u.choreHold) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
+      case "useEnd": if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
       case "use": {
+        if (this.holding && u.choreHold && settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); return; }
         if (u.watch) { this.watchNext(); return; }
         if (u.table) { this.closeTable(); return; }
         if (u.overlay !== "none") return;
@@ -638,7 +644,7 @@ export class World {
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
     if (s.phase === "harbour") {
       const H = HARBOUR, win = (id: Overlay, x: number, z: number, hx: number, label: string) => test(x, 0, z, 1.8, hx, 0.5, 1.1, () => ({ kind: "window", id, label }));
-      win("office", H.office.x, H.office.z, 1.3, P.office); win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); win("press", H.press.x, H.press.z, 0.9, P.press); win("board", H.board.x, H.board.z, 0.2, P.board);
+      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); win("press", H.press.x, H.press.z, 0.9, P.press); win("board", H.board.x, H.board.z, 0.2, P.board);
       const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
@@ -695,6 +701,7 @@ export class World {
     this.updateCamera(dt, passenger);
     this.updateGulls(dt);
     this.fx.update(dt, this.camera);
+    if (this.guideAt && this.guideMark) this.guideMark.position.set(this.guideAt.x, this.guideAt.y + 2.1 + (settings().lessShake ? 0 : Math.sin(this.time * 3.5) * 0.12), this.guideAt.z);
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
     this.ship?.update(this.camera, 1);
     if (this.takePhoto >= 0) {
@@ -1012,6 +1019,30 @@ export class World {
     if (fps < 38 && this.dpr > min) { if (++this.slow >= 2) { this.slow = 0; this.dpr = Math.max(min, this.dpr * 0.8); this.setDpr(this.dpr); if (this.dpr <= 0.8 && this.key.castShadow) this.key.castShadow = false; } } else this.slow = 0;
   }
   stats() { const i = this.gl.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, corrections: this.corrections, dpr: this.dpr }; }
+  // ───────────────────────── guide of the practice trip ─────────────────────────
+  private guideAt: { x: number; y: number; z: number } | null = null; private guideMark: THREE.Mesh | null = null;
+  map() { return this.level; }
+  /** Things that lie around and can be picked up. */
+  things() { return [...this.props.values()].filter((p) => !p.held && !p.kind.startsWith("i_")).map((p) => ({ x: p.x, y: p.y, z: p.z })); }
+  guide(at: { x: number; y: number; z: number } | null) {
+    this.guideAt = at;
+    if (at && !this.guideMark) {
+      this.guideMark = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 5), new THREE.MeshBasicMaterial({ color: "#F2694B", toneMapped: false, fog: false, depthTest: false, transparent: true }));
+      this.guideMark.rotation.x = Math.PI; this.guideMark.renderOrder = 20;
+    }
+    if (this.guideMark) { if (at) this.scene.add(this.guideMark); else this.guideMark.removeFromParent(); }
+  }
+  /** Direction on the screen (0 = straight ahead) and distance. */
+  guided(): { turn: number; far: number; floor: number } | null {
+    const g = this.guideAt; if (!g) return null;
+    const dx = g.x - this.body.x, dz = g.z - this.body.z;
+    return { turn: this.input.yaw - Math.atan2(-dx, -dz), far: Math.hypot(dx, dz), floor: Math.abs(g.y - this.body.y) < 2 ? 0 : Math.sign(g.y - this.body.y) };
+  }
+  /** Everybody on board with place and view, for the map. */
+  crew(): { id: string; name: string; color: number; x: number; y: number; z: number; yaw: number }[] {
+    const you = ui().you;
+    return (ui().state?.players ?? []).flatMap((p) => { const r = p.id === you ? { ...this.position(), yaw: this.input.yaw } : this.remotes.get(p.id); return r ? [{ id: p.id, name: p.name, color: p.color, x: r.x, y: r.y, z: r.z, yaw: r.yaw }] : []; });
+  }
   position() { return { x: this.body.x, y: this.body.y, z: this.body.z }; }
   /** Tests and spectators of a finished game */
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }

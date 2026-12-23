@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { COLORS } from "../../shared/balance";
 import { click, phaseLeft } from "../game";
+import { useCaps, type Act } from "../keys";
 import { useSettings } from "../settings";
+import { useUi } from "../store";
 import { Shape } from "./icons";
 
 /** Readable drawing colour on a suit colour. */
@@ -40,3 +42,5 @@ export function Dot({ color, size = 16 }: { color: number; size?: number }) {
   const aid = useSettings((s) => s.colorAid);
   return <span className="ab-dot" style={{ background: COLORS[color], width: size, height: size, color: inkOn(color) }}>{aid && <Shape n={color} size={size * 0.72} />}</span>;
 }
+/** The key or controller button of an action; nothing on a touch screen. */
+export function KeyCap({ act }: { act: Act }) { const cap = useCaps(), hide = useUi((u) => u.touch && !u.pad); useUi((u) => u.pad); return hide ? null : <kbd>{cap(act)}</kbd>; }

@@ -118,6 +118,7 @@ export interface GameState {
   advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number }[];
   lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
   ask?: { to: string; from: string; part: PartId; until: number };
+  /** ids of the tables the crew has found this round */ found: string[];
   hoops: number; bestHoops: number; book: BookRow[]; sums: Record<string, number>;
   /** the running round, until the next one starts */ day?: Day;
   stats: { wagered: number; won: number; lost: number; chores: number; best: number; bestName: string; bestGame: string; quests: number; paid: number; earned: number };

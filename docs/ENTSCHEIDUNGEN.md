@@ -85,3 +85,10 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Das Wasser** kündigt sich 30 Sekunden vorher an und lässt immer mindestens vier Tische trocken.
 - **Frau Muräne** kommt nur an trockene Tische, an denen einer allein gewinnen kann. Sie ändert keine Quote, sondern legt für einen guten Gewinn eine Marke dazu.
 - **1.000 Schiffe je Abschnitt** prüft ein eigener Test auf Überschneidungen und Wege. Er fand Kisten, die eine Treppe neben dem Geheimraum versperrten.
+
+### Oberfläche und Hilfen
+- **Der Rundgang läuft allein auf dem eigenen Gerät,** mit kleiner Rechnung und gut gefüllter Kasse. Er zählt nicht für Spielstände und Erfolge, damit ihn niemand zum Sammeln nutzt.
+- **Schritte überspringt man mit der Rücktaste** oder im Menü, weil die Maus beim Laufen im Bild gefangen ist.
+- **Die Karte verrät nur Gesehenes.** Tische erscheinen, sobald jemand aus der Crew in ihrer Nähe war, der Geheimraum erst nach dem Fund.
+- **Große Schrift wächst nur, soweit der Bildschirm Platz hat.** Die Knöpfe für Finger behalten ihre Größe, sonst würden sie sich überdecken.
+- **Doppelt belegte Tasten tauschen,** statt eine Aktion ohne Taste zu lassen.

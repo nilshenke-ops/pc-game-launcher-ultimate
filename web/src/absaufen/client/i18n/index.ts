@@ -8,14 +8,23 @@ import type { TaskState } from "../../shared/protocol";
 import { de, type Texts } from "./de";
 
 export type { Texts };
-export type Language = "de" | "en";
+/** Every language with its own name and the tag for numbers and dates. */
+export const LANGUAGES = [["de", "Deutsch", "de-DE"], ["en", "English", "en-GB"]] as const;
+export type Language = (typeof LANGUAGES)[number][0];
+export const isLanguage = (l: unknown): l is Language => LANGUAGES.some(([id]) => id === l);
 /** Live binding: always the chosen language. */
 export let T: Texts = de;
 export let language: Language = "de";
 let nf = new Intl.NumberFormat("de-DE");
-const tag = () => (language === "en" ? "en-GB" : "de-DE");
+const tag = () => LANGUAGES.find(([id]) => id === language)![2];
+export const locale = tag;
+const LOAD: Record<Language, () => Promise<Texts>> = {
+  de: async () => de,
+  en: async () => (await import("./en")).en,
+};
+export const loadTexts = (l: Language): Promise<Texts> => LOAD[l]();
 export async function useTexts(l: Language): Promise<void> {
-  const next = l === "en" ? (await import("./en")).en : de;
+  const next = await loadTexts(l);
   T = next; language = l; nf = new Intl.NumberFormat(tag());
 }
 
@@ -51,7 +60,7 @@ export function questText(id: string): [string, string] {
   return [x[0], fmt(x[1], { goal: `${q.goal}`, share: percent(q.share ?? 0), factor: short(q.factor ?? 0) })];
 }
 export const featText = (id: FeatId): [string, string] => (id.startsWith("quest:") ? questText(id.slice(6)) : T.feats[id as OtherFeat] ?? ["", ""]);
-export const day = (at: number) => new Date(at).toLocaleDateString(language === "de" ? "de-DE" : "en-GB");
+export const day = (at: number) => new Date(at).toLocaleDateString(tag());
 /** "deck:x:room" from the server becomes "Palmenhof, Oberdeck". */
 export function taskText(t: Pick<TaskState, "id"> & Partial<TaskState>): string {
   const [deck, , room] = (t.at ?? "").split(":");

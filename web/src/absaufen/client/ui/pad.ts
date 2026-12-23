@@ -46,6 +46,7 @@ export function usePad(root: RefObject<HTMLElement | null>) {
       const p = firstPad(), el = root.current;
       if (!p || !el) { if (seen) { seen = false; was = []; if (ui().pad) setUi({ pad: "", touch: matchMedia("(pointer: coarse)").matches }); } return; }
       seen = true;
+      if (ui().catching) { was = p.buttons.map((q) => q.pressed); return; } // the settings wait for a new button
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !was[i];
       if (!ui().pad && (b.some((x, i) => x && !was[i]) || p.axes.some((x) => Math.abs(x) > 0.6))) { setUi({ pad: PS.test(p.id) ? "ps" : "xbox", touch: false }); game.world?.input.unlock(); }
       if (ui().pad && inPanel()) {
@@ -55,8 +56,10 @@ export function usePad(root: RefObject<HTMLElement | null>) {
         const d = b[12] || p.axes[1] < -0.6 ? "0,-1" : b[13] || p.axes[1] > 0.6 ? "0,1" : b[14] || p.axes[0] < -0.6 ? "-1,0" : b[15] || p.axes[0] > 0.6 ? "1,0" : "";
         if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); moveFocus(el, x, y); next = t + (d === dir ? 110 : 380); }
         dir = d;
+        const y = p.axes[3] ?? 0;
+        if (Math.abs(y) > 0.25) [...el.querySelectorAll<HTMLElement>(".ab-ref-page, .ab-page, .ab-body, .ab-shade, .ab-shade > .ab-plate")].filter((e) => e.scrollHeight > e.clientHeight + 4).at(-1)?.scrollBy(0, y * 14);
         if (hit(0)) (document.activeElement as HTMLElement | null)?.click?.();
-        if (hit(1)) { if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
+        if (hit(1)) { if (ui().screen !== "game" && ui().overlay !== "none") setUi({ overlay: "none" }); else if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
       } else dir = "";
       was = b;
     };

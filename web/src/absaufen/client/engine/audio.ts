@@ -294,7 +294,16 @@ export class Sound {
     g.cancelScheduledValues(t); g.setTargetAtTime(0.04, t, 0.08); g.setTargetAtTime(1, t + seconds, 0.35);
   }
   underwater(on: boolean) { if (this.ctx) this.low.frequency.setTargetAtTime(on ? 700 : 20000, this.ctx.currentTime, on ? 0.08 : 0.18); }
+  private ear = { x: 0, z: 0, yaw: 0 };
+  /** Set by the interface: hears what is played and from where (0 = front or everywhere, -1 left, 1 right, 2 behind). */
+  heard: ((name: string, side: number) => void) | null = null;
+  private side(at?: { x: number; z: number } | null): number {
+    if (!at) return 0;
+    const dx = at.x - this.ear.x, dz = at.z - this.ear.z, ahead = -dx * Math.sin(this.ear.yaw) - dz * Math.cos(this.ear.yaw), right = dx * Math.cos(this.ear.yaw) - dz * Math.sin(this.ear.yaw);
+    return Math.hypot(dx, dz) < 1.5 || ahead > Math.abs(right) ? 0 : -ahead > Math.abs(right) ? 2 : right > 0 ? 1 : -1;
+  }
   listener(x: number, y: number, z: number, yaw: number) {
+    this.ear.x = x; this.ear.z = z; this.ear.yaw = yaw;
     const l = this.ctx?.listener;
     if (!l) return;
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
@@ -306,6 +315,7 @@ export class Sound {
     const c = this.ctx, f = SOUNDS[name];
     if (!f) return;
     this.played.add(name);
+    if (this.heard && (!at || Math.hypot(at.x - this.ear.x, at.z - this.ear.z) < 26)) this.heard(name, this.side(at));
     if (!c || c.state !== "running") return;
     const t = c.currentTime;
     if (t - (this.last.get(name) ?? -1) < (MIN_GAP[name] ?? 0.02)) return;

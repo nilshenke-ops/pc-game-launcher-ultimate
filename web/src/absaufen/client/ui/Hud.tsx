@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { MARKS, ROUNDS, sectionOf, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
 import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
-import { useSettings } from "../settings";
+import { useCaps, walkKeys } from "../keys";
+import { settings, useSettings } from "../settings";
 import { me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
 import { FLOOD } from "../../shared/balance";
@@ -50,6 +51,7 @@ function Till() {
       {s.phase !== "harbour" && <ShipGauge />}
       <div className="ab-till-main">
         <div className={`ab-till-box ab-${dir || "still"}`}><span>{T.hud.box}</span><strong>{money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
+        {(s.phase === "round" || s.phase === "briefing") && <p className="ab-till-place" data-testid="place-name">{sectionText(s.round)[0]}</p>}
         <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-if-wide">{fmt(endless ? T.hud.roundEndless : T.hud.round, { n: s.round, m: ROUNDS })}</span><span className="ab-if-narrow">{endless ? s.round : fmt(T.hud.roundShort, { n: s.round, m: ROUNDS })}</span><span>{T.hud.bill}</span><strong>{money(s.bill)}</strong>{enough && <Icon n="check" size={18} label={T.lobby.ready1} />}</div>
       </div>
       <div className="ab-till-marks" title={T.hud.marksLong}><Icon n="mark" size={22} label={T.hud.marksLong} /><b>{marks}</b></div>
@@ -75,12 +77,16 @@ export function QuestLine({ full }: { full?: boolean }) {
 function Side() {
   const s = useUi((u) => u.state)!, table = useUi((u) => u.table);
   if (table || s.phase !== "round") return null;
+  const auras = s.auras.filter((a) => a.until > s.now), event = s.event && s.event.until > s.now ? s.event : null;
   const ups = Object.entries(s.upgrades).filter(([, n]) => n) as [OfferId, number][], happy = s.happyGame && s.happyUntil > s.now ? s.tables.find((t) => t.id === s.happyGame) : null;
   return (
     <aside className="ab-side">
       {s.quest?.taken && <QuestLine />}
       {s.tasks.length > 0 && <ul className="ab-side-tasks">{s.tasks.map((t) => <li key={t.id} className={t.done ? "ab-done" : ""}><Icon n={t.done ? "check" : "mark"} size={15} /><span>{taskText(t)}</span>{t.goal > 1 && !t.done && <b>{t.progress}/{t.goal}</b>}</li>)}</ul>}
       {ups.length > 0 && <p className="ab-ups" aria-label={T.hud.upgrades}>{ups.map(([id, n]) => <span key={id} title={`${thing(id)[0]}: ${thing(id)[1]}`}><ItemIcon id={id} size={22} />{n > 1 && <b>{n}</b>}</span>)}</p>}
+      {event && <p className="ab-now-on" data-testid="now-event"><span>{T.events[event.id]}</span><b>{Math.ceil(event.until - s.now)} s</b></p>}
+      {s.lockUntil > s.now && <p className="ab-now-on"><ItemIcon id="lock" size={20} /><span>{thing("lock")[0]}</span><b>{Math.ceil(s.lockUntil - s.now)} s</b></p>}
+      {auras.map((a) => <p key={a.kind + a.pid} className="ab-now-on"><ItemIcon id={a.kind as OfferId} size={20} /><span>{thing(a.kind as OfferId)[0]}</span><b>{Math.ceil(a.until - s.now)} s</b></p>)}
       {happy && <p className="ab-happy">{fmt(T.hud.happy, { game: gameName(happy.game) })} +{happyBonus()}</p>}
     </aside>
   );
@@ -94,15 +100,35 @@ function Notes() {
   return <ul className="ab-notes" aria-live="polite">{notes.filter((n) => now - n.at < 7000).map((n) => <li key={n.id} className={`ab-note-${n.kind}`}>{n.text}</li>)}</ul>;
 }
 
+/** Important sounds as words, with the side they come from. */
+function Captions() {
+  const on = useSettings((s) => s.captions), list = useUi((u) => u.captions), [, tick] = useState(0);
+  useEffect(() => {
+    const sound = game.sound; if (!sound || !on) return;
+    let n = 0;
+    sound.heard = (name, side) => {
+      const text = T.captions[name], now = Date.now(), old = ui().captions.filter((c) => now - c.at < 3200);
+      if (!text) return;
+      const same = old.find((c) => c.text === text);
+      setUi({ captions: same ? old.map((c) => (c === same ? { ...c, side, at: now } : c)) : [...old, { id: ++n, text, side, at: now }].slice(-3) });
+    };
+    const id = window.setInterval(() => tick((x) => x + 1), 500);
+    return () => { sound.heard = null; clearInterval(id); setUi({ captions: [] }); };
+  }, [on]);
+  const now = Date.now(), live = list.filter((c) => now - c.at < 3200);
+  if (!on || !live.length) return null;
+  return <ul className="ab-captions" data-testid="captions" aria-live="polite">{live.map((c) => <li key={c.id}>{c.side === -1 && <i>◄</i>}{c.side === 2 && <i>▼</i>}{c.text}{c.side === 1 && <i>►</i>}</li>)}</ul>;
+}
+
 function Prompt() {
-  const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, key = pad === "ps" ? "□" : pad ? "X" : T.prompts.key;
+  const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, cap = useCaps(), key = cap("use");
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
-  if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{pad === "ps" ? "✕" : pad ? "A" : T.prompts.jump}</kbd>}<b>{T.prompts.getup}</b></p>;
+  if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{cap("jump")}</kbd>}<b>{T.prompts.getup}</b></p>;
   if (u.job) return <Job />;
   if (choreHold) return <ChoreBar />;
   if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
-  if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{pad === "ps" ? "L2" : pad ? "LT" : "◐"}</kbd>{T.prompts.throw}</p>;
+  if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
   return (
     <p className={`ab-prompt ${focus.blocked ? "ab-soft" : ""}`} data-testid="prompt" data-kind={focus.kind} data-id={focus.id}>
@@ -128,22 +154,22 @@ function Countdown() {
 }
 
 function Items() {
-  const p = useUi(me), { touch, pad, hand, state } = useUi(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
+  const p = useUi(me), { touch, pad, hand, state } = useUi(), cap = useCaps(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
   if (!p || !state) return null;
   const now = state.now, aura = state.auras.find((a) => a.pid === p.id && a.kind === "mic" && a.until > now), held = hand.startsWith("i_") ? (hand.slice(2) as OfferId) : null;
   const armed = p.armed.map((a) => T.hud.armed[a]).filter(Boolean);
   return (
     <div className="ab-belt">
-      {aura && <button type="button" className="ab-sing" onClick={() => send({ t: "sing" })}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: "R" })}</span></button>}
+      {aura && <button type="button" className="ab-sing" onClick={() => send({ t: "sing" })}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: cap("repeat") })}</span></button>}
       {(armed.length > 0 || p.pets.length > 0) && <p className="ab-armed">{armed.map((a) => <span key={a}>{a}</span>)}{p.pets.map((id) => <span key={id}><ItemIcon id={id} size={18} />{T.hud.pets[id]}</span>)}</p>}
       {p.carriedBy?.length ? <p className="ab-armed"><span>{T.hud.carried}</span></p> : null}
       <div className="ab-items">
         {p.items.map((id, i) => (
           <div key={i} className="ab-slot">
-            <button type="button" className="ab-item" data-testid={`item-${i}`} title={thing(id)[1]} onClick={() => use(i as 0 | 1)}><ItemIcon id={id} size={30} />{!touch && <kbd>{pad ? ["◂", "▸"][i] : i + 1}</kbd>}<span>{thing(id)[0]}</span></button>
+            <button type="button" className="ab-item" data-testid={`item-${i}`} title={thing(id)[1]} onClick={() => use(i as 0 | 1)}><ItemIcon id={id} size={30} />{!touch && <kbd>{cap(i ? "item2" : "item1")}</kbd>}<span>{thing(id)[0]}</span></button>
             {touch && !hand && <button type="button" className="ab-tohand" aria-label={`${thing(id)[0]}: ${T.hud.hand}`} onClick={() => send({ t: "hand", slot: i })}><Icon n="hand" size={18} /></button>}
           </div>))}
-        {held && <div className="ab-slot"><button type="button" className="ab-item ab-held" data-testid="held" title={thing(held)[1]} onClick={() => use(2)}><ItemIcon id={held} size={30} />{!touch && <kbd>{pad === "ps" ? "R2" : pad ? "RT" : "◑"}</kbd>}<span>{thing(held)[0]}</span></button>
+        {held && <div className="ab-slot"><button type="button" className="ab-item ab-held" data-testid="held" title={thing(held)[1]} onClick={() => use(2)}><ItemIcon id={held} size={30} />{!touch && <kbd>{pad ? cap("hand") : "◑"}</kbd>}<span>{thing(held)[0]}</span></button>
           {touch && <button type="button" className="ab-tohand" aria-label={T.prompts.stow} onClick={() => send({ t: "stow" })}><Icon n="stow" size={18} /></button>}</div>}
       </div>
       {held && <p className="ab-held-text">{thing(held)[1]}</p>}
@@ -152,14 +178,14 @@ function Items() {
 }
 
 function Hint() {
-  const { state, touch, pad, table, overlay, watch } = useUi();
+  const { state, touch, pad, table, overlay, watch, tour } = useUi(), cap = useCaps();
   const seen = useSettings((s) => s.hintsSeen), left = useLeft(1000), t0 = useRef({ round: "", at: 0 });
-  if (!state || watch || (state.phase !== "round" && state.phase !== "harbour") || table || overlay !== "none") return null;
+  if (!state || watch || tour || (state.phase !== "round" && state.phase !== "harbour") || table || overlay !== "none") return null;
   const key = `${state.phase}${state.round}`; if (t0.current.round !== key) t0.current = { round: key, at: state.now };
   const gone = state.now - t0.current.at, first = state.round === 1;
-  const walk = pad ? T.hints.walkPad : touch ? T.hints.walkTouch : T.hints.walk;
+  const walk = pad ? T.hints.walkPad : touch ? T.hints.walkTouch : fmt(T.hints.walk, { keys: walkKeys() });
   const text = state.phase === "harbour" ? (!first || state.departAt ? "" : gone < 8 ? walk : gone < 24 ? T.hints.harbour : "")
-    : !seen.includes("table") && first && gone < 60 ? (pad ? fmt(T.hints.tablePad, { key: pad === "ps" ? "□" : "X" }) : touch ? T.hints.tableTouch : T.hints.table)
+    : !seen.includes("table") && first && gone < 60 ? (touch && !pad ? T.hints.tableTouch : fmt(T.hints.table, { key: cap("use") }))
     : state.money < 10 ? T.hints.chore
     : state.orders.length > 0 && gone < 14 ? T.hints.delivery
     : !seen.includes("water") && state.roundSeconds && left < state.roundSeconds * 0.73 && left > state.roundSeconds * 0.66 ? T.hints.water : "";
@@ -172,7 +198,7 @@ function Plaster() {
   if (!p?.off.includes("eye") || !s || !["round", "briefing", "harbour"].includes(s.phase)) return null;
   return <div className={`ab-plaster ${p.mild ? "ab-mild" : ""}`} aria-hidden="true"><i /><i /></div>;
 }
-function Flash() { const at = useUi((u) => u.flash); return at ? <div className="ab-flash" key={at} aria-hidden="true" /> : null; }
+function Flash() { const at = useUi((u) => u.flash); return at ? <div className={`ab-flash ${settings().lessShake ? "ab-soft-flash" : ""}`} key={at} aria-hidden="true" /> : null; }
 
 /** A feat drops in at the top like a coin on a ribbon; several wait for their turn. */
 export function FeatCard() {
@@ -201,6 +227,7 @@ export function Hud() {
       <Countdown />
       {!scene && <Notes />}
       {moving && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
+      <Captions />
       <Prompt />
       {moving && <Items />}
       {talking && <Talking />}

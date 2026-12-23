@@ -1,7 +1,7 @@
 // Glue between one WebSocket-like connection set and the game core. Used by both server adapters and by the page itself.
 import { GameRoomCore, type RoomSave } from "./room";
 import type { Sealer } from "./seal";
-import { CODE_RX, TICK_HZ } from "../shared/balance";
+import { CODE_RX, TICK_HZ, TOUR } from "../shared/balance";
 import { PROTOCOL, SAVE_MAX, type ErrorCode, type SaveInfo, type ServerMessage } from "../shared/protocol";
 
 export interface Socket { send(data: string): void; close(code?: number, reason?: string): void }
@@ -11,6 +11,7 @@ export interface HostOptions {
   /** keeps a copy of the run outside of the process (null = run is over) */ store?: (s: RoomSave | null) => void;
   /** the copy of a previous process */ saved?: RoomSave | null;
   /** seals the trips that the captain keeps */ sealer?: () => Promise<Sealer>;
+  /** the practice trip, only used by the page itself */ tour?: boolean;
 }
 const LOAD_WAIT = 15_000;
 
@@ -25,7 +26,8 @@ export class RoomHost {
   private store: HostOptions["store"];
   private saved: RoomSave | null;
   private sealer: HostOptions["sealer"];
-  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, o: HostOptions = {}) { this.store = o.store; this.saved = o.saved ?? null; this.sealer = o.sealer; }
+  private tour: boolean;
+  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, o: HostOptions = {}) { this.tour = !!o.tour; this.store = o.store; this.saved = o.saved ?? null; this.sealer = o.sealer; }
 
   get room() { return this.core; }
 
@@ -97,7 +99,7 @@ export class RoomHost {
   private options() {
     const send = (conn: string, msg: ServerMessage) => { try { this.sockets.get(conn)?.send(JSON.stringify(msg)); } catch { /* closing */ } };
     return {
-      code: this.code, send,
+      code: this.code, send, ...(this.tour ? { tour: true, seed: TOUR.seed } : {}),
       hangUp: (conn: string) => { const s = this.sockets.get(conn); this.sockets.delete(conn); try { s?.close(4400, "removed"); } catch { /* gone */ } },
       keepsake: (conn: string, run: RoomSave | null, info: SaveInfo | null) => {
         if (!run || !info) { send(conn, { t: "save", file: "" }); return; }

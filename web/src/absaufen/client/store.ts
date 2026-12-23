@@ -19,7 +19,9 @@ export interface Ui {
   /** What lies in your gloves: "" | "ball" | "i_<item>" | … and whether the hands are full at all (also with a person). */
   hand: string; carrying: boolean; choreHold: boolean; /** the handiwork you are doing right now */ job: { id: string; kind: ChoreId; step: JobStep } | null; underwater: boolean; fps: number; touch: boolean; /** server time of the last photo flash */ flash: number;
   /** Which controller is in use ("" = none) and whether the player is alone without a server. */
-  pad: "" | "xbox" | "ps"; solo: boolean;
+  pad: "" | "xbox" | "ps"; solo: boolean; /** the practice trip is running */ tour: boolean; tourSkip: boolean;
+  /** open page of the ship's folder */ folder: "map" | "book" | "help"; /** the settings wait for a new key */ catching: boolean;
+  /** Written words for sounds */ captions: { id: number; text: string; side: number; at: number }[];
   /** Feats that still have to be shown */ feats: string[];
   /** lying on the floor after a fall */ down: boolean;
   /** Whom you are watching ("" = your own eyes) */ watch: string;
@@ -29,7 +31,7 @@ export interface Ui {
 const initial: Ui = {
   screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null,
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null,
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();

@@ -1,7 +1,7 @@
 // The authoritative game. Transport-free: the Cloudflare Durable Object (website), the Node server
 // (local, Docker) and the page itself (playing alone) feed it messages and ticks and deliver what it sends.
 import {
-  EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, TIDE, TIMING, advanceFor, firstBill, nextBill, sectionOf, surplusMarks,
+  EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, TIMING, advanceFor, firstBill, nextBill, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS } from "../shared/balance";
 import { buildLevel, harbourLevel, HARBOUR, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
@@ -59,7 +59,7 @@ export class GameRoomCore extends RoomHarbour {
     if (s?.v !== 2 || !s.players) return null;
     const r = new GameRoomCore(opts);
     r.now = s.now; r.order = s.order;
-    r.st = { ...s.st, tables: [], players: [] };
+    r.st = { ...s.st, found: s.st.found ?? [], tables: [], players: [] };
     if (s.money > 0) r.ledger.applyTransaction({ id: "restore#1", pid: "", reason: "restore", amount: s.money });
     const phase = r.st.phase, section = sectionOf(r.st.round);
     if (phase === "harbour") { r.level = harbourLevel(section); r.props = r.harbourProps(); }
@@ -277,7 +277,7 @@ export class GameRoomCore extends RoomHarbour {
   // ───────────────────────── phases ─────────────────────────
   private blankState(): GameState {
     return {
-      phase: "lobby", round: 0, money: 0, bill: 0, marks: 0, timeLeft: 0, now: this.now, seed: 0, rules: this.st?.rules ?? { ...RULES }, roundSeconds: 0, lifebuoy: true, lockUntil: 0, happyUntil: 0,
+      found: [], phase: "lobby", round: 0, money: 0, bill: 0, marks: 0, timeLeft: 0, now: this.now, seed: 0, rules: this.st?.rules ?? { ...RULES }, roundSeconds: 0, lifebuoy: true, lockUntil: 0, happyUntil: 0,
       phaseUntil: 0, players: [], tables: [], chores: [], tasks: [], offers: [], rerolls: 0, line: 0, questRerolls: 0, orders: [], upgrades: {}, luckyMarks: 0, levers: [], votes: {}, advance: 0, pumpUsed: false, rewound: false, auras: [],
       hoops: 0, bestHoops: 0, book: [], sums: {}, stats: { wagered: 0, won: 0, lost: 0, chores: 0, best: 0, bestName: "", bestGame: "", quests: 0, paid: 0, earned: 0 },
     };
@@ -330,6 +330,11 @@ export class GameRoomCore extends RoomHarbour {
     if (this.awakePlayers().some((x) => x !== p && !x.pub.ready)) return this.tell(p, "err.notReady");
     st.marks = st.rules.marks;
     st.bill = firstBill(this.crewSize()); this.owner = p.token;
+    if (this.opts.tour) {
+      st.rules = { ...RULES }; st.marks = TOUR.marks; st.bill = TOUR.bill; this.book("", "start", TOUR.money);
+      this.toHarbour(1); delete st.quest; this.briefing(); this.events = []; st.tasks = [];
+      return;
+    }
     if (st.rules.money) this.book("", "start", Math.round(st.bill * st.rules.money));
     this.toHarbour(1);
   }
@@ -338,7 +343,7 @@ export class GameRoomCore extends RoomHarbour {
   private toHarbour(round: number) {
     const st = this.st, section = sectionOf(round);
     st.phase = "harbour"; st.round = round; st.seed = this.opts.seed !== undefined ? this.opts.seed + round - 1 : this.rng.int(0x7fffffff);
-    st.levers = []; delete st.departAt; this.cast = false; delete st.event; delete st.ask; delete st.lift; delete st.secret; this.clearVisitors(); st.auras = []; st.tasks = []; st.chores = [];
+    st.levers = []; delete st.departAt; this.cast = false; delete st.event; delete st.ask; delete st.lift; delete st.secret; this.clearVisitors(); st.auras = []; st.tasks = []; st.chores = []; st.found = [];
     st.upgrades = {}; st.rerolls = 0; st.questRerolls = 0; st.hoops = 0; st.line = this.rng.int(1000);
     this.collectItems();
     this.tables = [];
@@ -364,7 +369,7 @@ export class GameRoomCore extends RoomHarbour {
     this.bellUntil.clear(); this.hatsBackAt = 0;
     st.advance = advanceFor(st.bill, this.ledger.money, st.rules.difficulty);
     if (st.advance) this.book("", "advance", st.advance);
-    this.level = buildLevel(st.seed, section);
+    this.level = buildLevel(st.seed, section); st.found = [];
     st.lift = { deck: 1 }; st.secret = {}; this.gates(); this.clearVisitors(); this.resetWarning();
     this.tables = this.newTables();
     st.chores = this.level.chores.map((c) => ({ id: c.id, kind: c.kind, readyAt: 0 }));
@@ -392,6 +397,14 @@ export class GameRoomCore extends RoomHarbour {
   }
 
   private startRound() { this.st.day = { round: this.st.round, rows: {} }; this.st.phase = "round"; this.phaseUntil = 0; this.fx("round_start"); this.dirty = true; }
+
+  private lookAt = 0;
+  /** Whatever somebody walks past goes on the map of the whole crew. */
+  private lookAround() {
+    if (this.now < this.lookAt) return;
+    this.lookAt = this.now + 0.4;
+    for (const t of this.level.tables) if (!this.st.found.includes(t.id) && this.awakePlayers().some((p) => Math.abs(p.body.y - t.y) < 1.6 && Math.hypot(p.body.x - t.x, p.body.z - t.z) < MAP_SIGHT)) { this.st.found.push(t.id); this.dirty = true; }
+  }
 
   protected closeEarly() { this.st.timeLeft = Math.min(this.st.timeLeft, 0.01); this.tideTo = 0; this.closed = true; this.overtimeUntil = this.now + 40; this.note("note.lastGames", {}, "info"); }
 
@@ -555,6 +568,7 @@ export class GameRoomCore extends RoomHarbour {
     this.updateTables();
     this.updateChores();
     this.updateVisitors();
+    this.lookAround();
     const meet = st.tasks.find((t) => t.id === "meet" && !t.done);
     if (meet?.at) {
       const [deck, x] = meet.at.split(":").map(Number), y = this.level.modules.find((m) => m.deck === deck)!.y;

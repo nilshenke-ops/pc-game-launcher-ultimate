@@ -8,7 +8,7 @@ import { factor, fmt, money, odds, percent, pickName, short, T } from "../i18n";
 import { useUi } from "../store";
 import { game, lastBet, placeBet, repeatBet, send } from "../game";
 import { GameIcon, Icon, Suit } from "./icons";
-import { Btn, Dot, Plate } from "./parts";
+import { KeyCap, Btn, Dot, Plate } from "./parts";
 import { complete, Picks, startChoice, type Choice } from "./picks";
 
 type Props = { s: GameState; t: TableState; you: string };
@@ -65,7 +65,7 @@ function Betting({ s, t, you }: Props) {
         {!complete(g, c) ? T.table.chooseFirst : sure ? T.table.confirmAll : free ? T.table.place : tooMuch ? fmt(T.table.tooMuch, { amount: Math.max(0, Math.floor(cap / (amount * n > s.money ? n : 1))) }) : tooLow ? fmt(T.table.min, { amount: low }) : `${T.table.place}: ${money(amount * n)}`}
       </Btn>
       {g === "roulette" && c.picks.length > 1 && <p className="ab-small">{money(amount)} {T.table.perBet}</p>}
-      {last.length > 0 && !mine.length && <Btn kind="plain" data-testid="repeat" disabled={lastSum > s.money} onClick={() => repeatBet(t.id)}><Icon n="repeat" size={20} />{fmt(T.table.again, { amount: lastSum })}<kbd>{T.table.againKey}</kbd></Btn>}
+      {last.length > 0 && !mine.length && <Btn kind="plain" data-testid="repeat" disabled={lastSum > s.money} onClick={() => repeatBet(t.id)}><Icon n="repeat" size={20} />{fmt(T.table.again, { amount: lastSum })}<KeyCap act="repeat" /></Btn>}
       {lock && <p className="ab-small">{fmt(T.table.lockHint, { n: ITEMS.lockRatio * 100 })}</p>}
       {many && mine.length > 0 && <Waiting s={s} t={t} you={you} />}
     </>

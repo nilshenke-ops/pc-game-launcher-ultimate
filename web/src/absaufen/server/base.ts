@@ -34,6 +34,8 @@ export interface RoomOptions {
   /** tests: skip the "stand close enough" checks */
   noRange?: boolean;
   seed?: number;
+  /** the practice trip: no feats, no clothes, no events, ends in the first harbour */
+  tour?: boolean;
   /** ends one connection for good */
   hangUp?(conn: string): void;
   /** gives the founder of the trip a copy to keep (null = over) */
@@ -151,7 +153,7 @@ export abstract class RoomBase {
   protected tell(p: Player, key: string, kind: "good" | "bad" | "info" = "bad", q?: Note["p"]) { if (p.conn) this.opts.send(p.conn, { t: "note", n: { key, p: q }, kind }); }
   protected fx(fx: string, extra?: { pid?: string; n?: number; table?: string; x?: number; y?: number; z?: number; to?: string; pair?: number[] }) { this.broadcast({ t: "fx", fx, ...extra }); }
   /** Medals live on the devices; the server only says when one is earned. */
-  protected feat(id: FeatId, pid?: string) { if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
+  protected feat(id: FeatId, pid?: string) { if (this.opts.tour) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
 
   /** Without a clock the round still has an inner length; stakes use it up instead of seconds. */
   protected roundLength() { return this.st.rules.minutes * 60 || TIDE.seconds; }

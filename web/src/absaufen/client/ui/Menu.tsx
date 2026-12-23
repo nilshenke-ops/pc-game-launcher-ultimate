@@ -8,7 +8,7 @@ import { day, featText, fmt, money, T } from "../i18n";
 import { forgetTrip, isFull, renameTrip, SLOTS, useTrips, type Crew, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
-import { game, join, leave, resume, send } from "../game";
+import { game, join, leave, resume, send, startTour } from "../game";
 import { newCode } from "../net";
 import { Icon } from "./icons";
 import { SavedLooks, Swatch } from "./Looks";
@@ -23,11 +23,13 @@ const clean = (s: string) => s.toUpperCase().replace(/[^A-HJKMNP-Z2-9]/g, "").sl
 
 export function Menu({ invited, onExit, download }: { invited: string; onExit: () => void; download: boolean }) {
   const { error, ready3d, loaded, screen } = useUi();
-  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [how, setHow] = useState(false), [load, setLoad] = useState(download), [medals, setMedals] = useState(false), [saves, setSaves] = useState(false);
+  const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [load, setLoad] = useState(download), [medals, setMedals] = useState(false), [saves, setSaves] = useState(false);
   const trips = useTrips((t) => t.list), crews = useTrips((t) => t.crews), full = !invited && isFull() && trips.length >= SLOTS;
   useEffect(() => setCode(invited), [invited]);
   const go = (c: string, create: boolean, alone = false) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void join(c, n, create, alone); };
   const sail = (t: Pick<Trip, "code" | "token" | "solo">) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); };
+  const done = useSettings((x) => x.tourDone || x.hintsSeen.includes("table"));
+  const tour = () => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void startTour(n); };
   const latest = [...trips].sort((a, b) => b.at - a.at)[0];
   const busy = screen === "connecting" || !ready3d, valid = CODE_RX.test(code);
   return (
@@ -43,6 +45,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
           <Btn kind={latest ? "plain" : "main"} className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}>{T.menu.create}</Btn>
           <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}>{T.menu.alone}</Btn>
           </div>}
+          {!invited && !done && <Btn kind="brass" className="ab-wide" disabled={busy} data-testid="tour-start" onClick={tour}><Icon n="map" size={22} />{T.tour.offer}</Btn>}
           {full && <p className="ab-small">{T.saves.full}</p>}
           {!invited && <p className="ab-or">{T.menu.or}</p>}
           <div className="ab-join">
@@ -57,12 +60,13 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
       {saves && <Trips list={trips} crews={crews} busy={busy} close={() => setSaves(false)} go={sail} />}
       <div className="ab-menu-foot">
         <Btn kind="quiet" data-testid="medals" onClick={() => setMedals(true)}>{T.menu.medals}</Btn>
-        <Btn kind="quiet" onClick={() => setHow(!how)} aria-expanded={how}>{T.menu.howto}</Btn>
+        {done && <Btn kind="quiet" disabled={busy} data-testid="tour-start" onClick={tour}>{T.tour.again}</Btn>}
+        <Btn kind="quiet" data-testid="menu-help" onClick={() => setUi({ overlay: "book", folder: "help" })}>{T.menu.help}</Btn>
+        <Btn kind="quiet" data-testid="menu-settings" onClick={() => setUi({ overlay: "menu" })}>{T.menu.settings}</Btn>
         <Btn kind="quiet" data-testid="download" onClick={() => setLoad(true)}>{T.menu.download}</Btn>
         <Btn kind="quiet" onClick={onExit}>{T.menu.back}</Btn>
         <p>{T.chipsOnly}</p>
       </div>
-      {how && <div className="ab-shade" onClick={() => setHow(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how"><h2>{T.menu.howto}</h2><ol>{T.menu.steps.map((s) => <li key={s}>{s}</li>)}</ol><p>{T.menu.solo}</p><Btn kind="main" data-back onClick={() => setHow(false)}>{T.lobby.done}</Btn></Plate></div></div>}
       {medals && <Medals close={() => setMedals(false)} />}
       {load && <DownloadSheet close={() => setLoad(false)} />}
     </div>

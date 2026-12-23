@@ -4,6 +4,7 @@ import type { Offer } from "../../shared/protocol";
 import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
 import { me, setUi, useUi, waiting } from "../store";
 import { game, leave, send } from "../game";
+import { useCaps } from "../keys";
 import { useSettings } from "../settings";
 import { headlines } from "../day";
 import { Icon } from "./icons";
@@ -123,9 +124,9 @@ export function DayReport({ onClose }: { onClose?: () => void }) {
 }
 /** For everybody who waits: look over somebody's shoulder. */
 export function Watch() {
-  const u = useUi(), s = u.state, p = s?.players.find((x) => x.id === u.watch);
+  const u = useUi(), cap = useCaps(), s = u.state, p = s?.players.find((x) => x.id === u.watch);
   if (!s || (u.overlay !== "none" && u.overlay !== "chat") || u.table) return null;
-  if (p) return <div className="ab-watch" role="status" data-testid="watch"><Dot color={p.color} /><b>{fmt(T.watch.who, { name: p.name })}</b>{!u.touch && !u.pad && <small>{T.watch.hint}</small>}<Btn onClick={() => game.world?.watchNext()} data-testid="watch-next">{T.watch.next}</Btn><Btn kind="main" data-testid="watch-stop" onClick={() => game.world?.watch("")}>{T.watch.stop}</Btn></div>;
+  if (p) return <div className="ab-watch" role="status" data-testid="watch"><Dot color={p.color} /><b>{fmt(T.watch.who, { name: p.name })}</b>{!u.touch && !u.pad && <small>{fmt(T.watch.hint, { key: cap("use") })}</small>}<Btn onClick={() => game.world?.watchNext()} data-testid="watch-next">{T.watch.next}</Btn><Btn kind="main" data-testid="watch-stop" onClick={() => game.world?.watch("")}>{T.watch.stop}</Btn></div>;
   return waiting(u) && s.phase !== "harbour" && s.players.some((x) => x.id !== u.you && !x.asleep) ? <div className="ab-watch ab-quietly"><Btn kind="brass" data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn></div> : null;
 }
 export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);

@@ -1,11 +1,14 @@
 // Keyboard, mouse, touch and gamepad become one small intention record that the world reads.
 import { JOBS } from "../../shared/balance";
+import { actOf, keyOf, padOf, type Act } from "../keys";
 import { settings } from "../settings";
-import { inPanel, setUi, ui } from "../store";
+import { inPanel, setUi, ui, walks } from "../store";
 
-export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "talk" | "talkEnd" | "useEnd" | "stopWork";
-/** 0 left, 1 up, 2 right, 3 down */
-const WORK_KEYS: Record<string, number> = { KeyA: 0, ArrowLeft: 0, KeyW: 1, ArrowUp: 1, KeyD: 2, ArrowRight: 2, KeyS: 3, ArrowDown: 3 };
+export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "map" | "help" | "talk" | "talkEnd" | "useEnd" | "stopWork";
+/** 0 left, 1 up, 2 right, 3 down: the keys for walking and for looking around */
+const WORK_KEYS: Partial<Record<Act, number>> = { left: 0, lookLeft: 0, fwd: 1, lookUp: 1, right: 2, lookRight: 2, back: 3, lookDown: 3 };
+/** What a single press does. Everything that is held is read once per frame. */
+const PRESS: Partial<Record<Act, Action>> = { push: "push", emotes: "emotes", ping: "ping", talk: "talk", stow: "stow", throw: "throw", hand: "useHand", item1: "item1", item2: "item2", book: "book", map: "map", help: "help", repeat: "repeat" };
 export class InputManager {
   mx = 0; mz = 0; run = false; jump = false; crouch = false;
   yaw = 0; pitch = 0;
@@ -52,7 +55,7 @@ export class InputManager {
   private playing() { const u = ui(); return u.screen === "game" && u.overlay === "none" && !u.table && u.net === "ok"; }
   lock() {
     (document.activeElement as HTMLElement | null)?.blur?.(); // or Enter and Space would press the last button again
-    if (ui().touch || ui().pad || document.pointerLockElement === this.canvas) return;
+    if (ui().touch || ui().pad || !walks() || document.pointerLockElement === this.canvas) return; // in the lobby and at the lever the mouse belongs to the buttons
     try { const r = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined; r?.catch?.(() => undefined); } catch { /* not available */ }
   }
   unlock() { this.keys.clear(); if (document.pointerLockElement === this.canvas) { this.releasing = true; document.exitPointerLock(); } }
@@ -64,53 +67,53 @@ export class InputManager {
   endUse() { if (this.useHeld) { this.useHeld = false; this.act("useEnd"); } }
 
   /** At a job the keys belong to the handiwork. */
-  private jobKey(k: string): boolean {
+  private jobKey(k: string, act: Act | undefined): boolean {
     const j = ui().job;
     if (!j || ui().overlay !== "none") return false;
-    const dir = WORK_KEYS[k], beat = JOBS[j.kind].way === "beat";
+    const dir = act && WORK_KEYS[act], beat = JOBS[j.kind].way === "beat";
     if (dir !== undefined) this.work(dir);
-    else if (k === "KeyX" || (k === "KeyE" && !beat)) this.act("stopWork");
-    else if (k === "KeyE" || k === "Space" || k === "Enter") this.work(4);
+    else if (act === "stow" || (act === "use" && !beat)) this.act("stopWork");
+    else if (act === "use" || act === "jump" || k === "Enter") this.work(4);
     else return false;
     return true;
   }
   private lean = -1;
+  /** Running and ducking can stay on after one press. */
+  private stay = { run: false, crouch: false };
+  private held(a: Act) { return this.keys.has(keyOf(a)) || (a === "run" && this.keys.has("ShiftRight") && actOf("ShiftRight") === "run") || (a === "crouch" && this.keys.has("ControlLeft") && actOf("ControlLeft") === "crouch"); }
 
   private key(e: KeyboardEvent, down: boolean) {
     const typing = (e.target as HTMLElement | null)?.matches?.("input, textarea, select");
     if (typing && down) { if (e.code !== "Escape" || e.repeat || ui().screen !== "game") return; (e.target as HTMLElement).blur(); this.act("menu"); return; } // a key let go counts wherever the focus is
     const u = ui();
-    if (u.screen !== "game") return;
-    const k = e.code;
+    if (u.screen !== "game" || (u.catching && down)) return;
+    const k = e.code, act = actOf(k), walking = this.playing() && this.walking(u);
     if (!down) {
       this.keys.delete(k);
-      if (k === "KeyE") this.endUse();
-      if (k === "KeyV") this.act("talkEnd");
+      if (act === "use") this.endUse();
+      if (act === "talk") this.act("talkEnd");
       return;
     }
-    if (e.metaKey || (e.ctrlKey && k !== "ControlLeft" && k !== "ControlRight" && !["KeyW", "KeyA", "KeyS", "KeyD"].includes(k))) return;
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(k) && u.overlay === "none" && !u.table && (this.playing() && this.walking(u))) e.preventDefault();
+    if (e.metaKey || (e.ctrlKey && k !== "ControlLeft" && k !== "ControlRight" && !(act && ["fwd", "back", "left", "right"].includes(act)))) return;
+    // a focused button keeps Enter and Space, everything else belongs to the game while walking
+    if (walking && u.overlay === "none" && !u.table && act && k !== "Enter") e.preventDefault();
     if (e.ctrlKey && document.pointerLockElement) e.preventDefault();
     if (e.repeat) return;
     this.keys.add(k);
-    if (this.jobKey(k)) { e.preventDefault(); return; }
-    if (this.playing() && this.walking(u) && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
+    if (this.jobKey(k, act)) { e.preventDefault(); return; }
+    if (walking && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
     if (k === "Escape") { this.act("menu"); return; }
-    if (k === "Tab" && (u.overlay === "book" || u.overlay === "plan" || (u.overlay === "none" && !u.table && this.walking(u)))) { e.preventDefault(); this.act("book"); return; }
-    if (k === "KeyR") { this.act("repeat"); return; }
+    if (!act) return;
+    // the folder opens and closes with its own keys; at a table Tab moves the focus as everywhere
+    const folder = act === "book" || act === "map" || act === "help";
+    if (folder && (u.overlay === "book" || u.overlay === "plan" || (u.overlay === "none" && !u.table && this.walking(u)))) { if (k === "Tab" && u.overlay !== "none") return; e.preventDefault(); this.act(act as Action); return; }
+    if (act === "repeat") { this.act("repeat"); return; }
     if (u.overlay !== "none" && u.overlay !== "emotes") return;
-    const shift = e.shiftKey;
-    switch (k) {
-      case "KeyE": this.startUse(); break;
-      case "KeyF": this.act("push"); break;
-      case "KeyQ": this.act("emotes"); break;
-      case "KeyG": this.act("ping"); break;
-      case "KeyV": this.act("talk"); break;
-      case "Enter": if (!document.activeElement?.closest?.("button")) { e.preventDefault(); this.act("chat"); } break;
-      case "KeyX": this.act("stow"); break;
-      case "Digit1": this.act(shift ? "hand1" : "item1"); break;
-      case "Digit2": this.act(shift ? "hand2" : "item2"); break;
-    }
+    if (act === "use") this.startUse();
+    else if (act === "chat") { if (!document.activeElement?.closest?.("button")) { e.preventDefault(); this.act("chat"); } }
+    else if ((act === "run" || act === "crouch") && settings().toggles) this.stay[act] = !this.stay[act];
+    else if (act === "item1" || act === "item2") this.act(e.shiftKey ? (act === "item1" ? "hand1" : "hand2") : act);
+    else if (PRESS[act] && !folder) this.act(PRESS[act]!);
   }
 
   // touch: the right part of the picture turns the view
@@ -125,11 +128,11 @@ export class InputManager {
 
   /** Once per frame. */
   poll(dt: number) {
-    const K = this.keys, blocked = !["none", "emotes"].includes(ui().overlay);
-    let x = (K.has("KeyD") || K.has("ArrowRight") ? 1 : 0) - (K.has("KeyA") || K.has("ArrowLeft") ? 1 : 0) + this.stickX;
-    let z = (K.has("KeyW") || K.has("ArrowUp") ? 1 : 0) - (K.has("KeyS") || K.has("ArrowDown") ? 1 : 0) + this.stickY;
-    let run = K.has("ShiftLeft") || K.has("ShiftRight") || this.touchRun, jump = K.has("Space") || this.touchJump;
-    let crouch = K.has("ControlLeft") || K.has("ControlRight") || K.has("KeyC") || this.touchCrouch;
+    const on = (a: Act) => (this.held(a) ? 1 : 0), blocked = !["none", "emotes"].includes(ui().overlay), toggles = settings().toggles;
+    let x = on("right") - on("left") + this.stickX, z = on("fwd") - on("back") + this.stickY;
+    let run = (toggles ? this.stay.run : !!on("run")) || this.touchRun, jump = !!on("jump") || this.touchJump, crouch = (toggles ? this.stay.crouch : !!on("crouch")) || this.touchCrouch;
+    if (!x && !z) this.stay.run = false; // standing still ends the run
+    if (!blocked && !ui().job && !ui().table) this.turn((on("lookRight") - on("lookLeft")) * dt * 620, (on("lookDown") - on("lookUp")) * dt * 420, 0.003 * settings().mouse);
     const pads = navigator.getGamepads?.() ?? [];
     for (const p of pads) {
       if (!p || !p.connected || p.mapping !== "standard") continue;
@@ -152,12 +155,12 @@ export class InputManager {
       x += dz(p.axes[0]); z -= dz(p.axes[1]);
       if (!blocked) this.turn(dz(p.axes[2]) * dt * 900, dz(p.axes[3]) * dt * 700, 0.003 * settings().mouse);
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], up = (i: number) => !b[i] && this.pad[i];
-      jump ||= b[0]; run ||= b[10]; crouch ||= b[11];
-      if (hit(2)) this.startUse(); if (up(2)) this.endUse();
-      if (hit(7)) this.act("useHand"); if (hit(3)) this.act("stow"); if (hit(5)) this.act("repeat"); if (hit(8)) this.act("book");
-      if (hit(6)) this.act("throw"); if (hit(1)) this.act("push");
-      if (hit(12)) this.act("emotes"); if (hit(13)) this.act("ping"); if (hit(14)) this.act("item1"); if (hit(15)) this.act("item2");
-      if (hit(4)) this.act("talk"); if (up(4)) this.act("talkEnd"); if (hit(9)) { if (ui().explore && ui().state?.phase === "lobby") setUi({ explore: false }); else this.act("menu"); }
+      const is = (a: Act) => !!b[padOf(a)!], press = (a: Act) => hit(padOf(a)!), let_ = (a: Act) => up(padOf(a)!);
+      jump ||= is("jump");
+      if (toggles) { for (const a of ["run", "crouch"] as const) if (press(a)) this.stay[a] = !this.stay[a]; } else { run ||= is("run"); crouch ||= is("crouch"); }
+      if (press("use")) this.startUse(); if (let_("use")) this.endUse();
+      for (const a of ["hand", "stow", "repeat", "book", "throw", "push", "emotes", "ping", "item1", "item2"] as const) if (press(a)) this.act(PRESS[a]!);
+      if (press("talk")) this.act("talk"); if (let_("talk")) this.act("talkEnd"); if (hit(9)) { if (ui().explore && ui().state?.phase === "lobby") setUi({ explore: false }); else this.act("menu"); }
       this.pad = b;
       break;
     }

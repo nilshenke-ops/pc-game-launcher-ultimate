@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { JOBS, type ChoreId } from "../../shared/balance";
 import { KEYS_OF, needle } from "../../shared/jobs";
 import type { JobStep } from "../../shared/protocol";
 import { T } from "../i18n";
+import { buttonName, useCaps } from "../keys";
 import { useUi } from "../store";
 import { game } from "../game";
 
@@ -61,15 +62,15 @@ export function Job() {
   if (!job) return null;
   const { kind, step: s } = job, way = JOBS[kind].way, work = (k: number) => game.world?.work(k), slip = !!s.slip;
   const keys = way === "beat" ? [4] : way === "crank" || way === "turn" ? [0, 2] : KEYS_OF[JOBS[kind].keys!];
-  const cap: ReactNode = pad ? null : T.job.keys;
+  const cap = useCaps(), keyOn = (["left", "fwd", "right", "back", "use"] as const).map((a) => cap(a));
   return (
     <section className={`ab-job ${slip ? "ab-slip" : ""}`} data-testid="job" data-kind={kind} data-n={s.n} data-want={s.want} data-from={s.from} aria-label={T.chores[kind]}>
       <header><b>{T.chores[kind]}</b><span aria-label={`${s.n} / ${s.of}`}>{s.of <= 10 ? Array.from({ length: s.of }, (_, i) => <i key={i} className={i < s.n ? "ab-on" : ""} />) : `${s.n} / ${s.of}`}</span></header>
       <svg viewBox="0 0 320 132" role="img" aria-label={T.job.how[kind]}>{way === "beat" ? <Beat kind={kind} s={s} /> : <Picture kind={kind} s={s} />}</svg>
       <p aria-live="polite">{slip ? T.job.slip : T.job.how[kind]}</p>
       <div className="ab-job-keys">
-        {keys.map((k) => <button key={k} type="button" data-testid={`work-${k}`} className={way === "crank" && s.want === k ? "ab-on" : ""} aria-label={T.job.names[k]} onPointerDown={(e) => { e.preventDefault(); work(k); }}>{k === 4 ? T.job.names[4] : <Arrow to={k} />}{!touch && cap && <kbd>{(cap as unknown as string[])[k]}</kbd>}</button>)}
-        <button type="button" className="ab-job-stop" data-testid="work-stop" onPointerDown={(e) => { e.preventDefault(); game.world?.stopWork(); }}>{T.job.stop}{!touch && <kbd>{pad === "ps" ? "○" : pad ? "B" : "X"}</kbd>}</button>
+        {keys.map((k) => <button key={k} type="button" data-testid={`work-${k}`} className={way === "crank" && s.want === k ? "ab-on" : ""} aria-label={T.job.names[k]} onPointerDown={(e) => { e.preventDefault(); work(k); }}>{k === 4 ? T.job.names[4] : <Arrow to={k} />}{!touch && !pad && <kbd>{keyOn[k]}</kbd>}</button>)}
+        <button type="button" className="ab-job-stop" data-testid="work-stop" onPointerDown={(e) => { e.preventDefault(); game.world?.stopWork(); }}>{T.job.stop}{!touch && <kbd>{pad ? buttonName(1) : cap("stow")}</kbd>}</button>
       </div>
     </section>
   );

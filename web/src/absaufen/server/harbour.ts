@@ -81,7 +81,7 @@ export abstract class RoomHarbour extends RoomItems {
   // ───────────────────────── wardrobe and press ─────────────────────────
   protected onWardrobe(p: Player, kind: ClothKind, i: number) {
     const st = this.st, price = (CLOTHES[kind] as [string, number][])[i]?.[1];
-    if (st.phase !== "harbour" || !price) return;
+    if (st.phase !== "harbour" || !price || this.opts.tour) return;
     if (st.marks < price) return this.tell(p, "err.marks");
     st.marks -= price; p.pub[kind] = i;
     this.keepSoon();

@@ -10,7 +10,10 @@ export const game: { world: World | null; sound: Sound | null; net: Net | null }
 /** Kept while the picture is being rebuilt; the new engine starts with these. */
 const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
 function deliver(m: ServerMessage) {
-  if (m.t === "state") { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
+  if (ui().tour && (m.t === "save" || m.t === "feat" || m.t === "unlock")) return;
+  if (ui().tour && m.t === "welcome") forgetSession(); // a reload in the middle simply shows the menu
+  if (ui().tour && m.t === "state" && m.s.phase === "lobby") game.net?.send({ t: "start" }); // alone there is nobody to wait for
+  if (m.t === "state" && !ui().tour) { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
   if (m.t === "save") { const s = savedSession(); if (s?.code === ui().code) { if (m.file && m.info) keepTrip(s.code, s.token, ui().solo, m.file, m.info); else forgetTrip(s.code); } return; }
   if (game.world) game.world.message(m);
   else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
@@ -52,18 +55,22 @@ export function phaseLeft(): number {
   return Math.max(0, s.phase === "round" ? (s.rules.minutes ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
 }
 
+/** A practice round alone, about three minutes. */
+export const startTour = (name: string) => join(newCode(), name, true, true, true);
+
 let solo: typeof import("./solo") | null = null;
 let joining = 0;
 /** `alone`: no server, the game core runs in this page. */
-export async function join(code: string, name: string, create: boolean, alone = false) {
+export async function join(code: string, name: string, create: boolean, alone = false, tour = false) {
   const turn = ++joining;
   // somebody who was aboard before gets the own figure back, also after the browser was closed
   const known = create || savedSession()?.code === code ? "" : crewToken(code);
   if (known) saveSession({ code, token: known });
   game.net?.stop(); missed.welcome = missed.state = null;
-  setUi({ screen: "connecting", error: "", code, solo: alone, state: null, net: "ok", notes: [] });
+  setUi({ screen: "connecting", error: "", code, solo: alone, tour, state: null, net: "ok", notes: [] });
   if (alone) {
     try { solo ??= await import("./solo"); } catch { leave(); setUi({ error: "assets" }); return; }
+    solo.practise(tour);
     if (turn !== joining) return; // left the page or joined another crew meanwhile
   }
   let attempts = 0;

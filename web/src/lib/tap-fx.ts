@@ -5,7 +5,7 @@
 //  - A finger that starts to scroll triggers nothing; a very quick tap still plays completely.
 //  - Runs in the light mode of phones as well; with "reduce motion" nothing moves, polish.css dims the pressed element instead.
 const SEL = 'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .chip, .card.tappable, .mg-tile, .home-tile, .app-tile';
-const SKIP = ".stg-tap, .stg-btn, .no-fx, .cv, canvas, input, textarea, select, [data-no-fx]";
+const SKIP = ".absaufen, .stg-tap, .stg-btn, .no-fx, .cv, canvas, input, textarea, select, [data-no-fx]";
 /** Keys that already travel down like real ones keep their own movement and only get the wave. */
 const OWN = ".chx-cbtns button, .chx-rv-go, .wj-btns button, .wj-act button, .so-pad button, .di-play, .bp-again, .bp-mbtn, .bp-gear, .sm-pad, .bottom-nav a, .bottom-nav button";
 

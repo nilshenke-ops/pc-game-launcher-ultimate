@@ -67,10 +67,10 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 
 ## 16 Oberfläche, Geräte, Sprachen
 - [~] Spielbild mit allen Angaben, klein reduziert
-- [ ] Übersichtskarte des Decks mit gefundenen Tischen und Crew
-- [ ] Einführung, etwa 3 Minuten, überspringbar
-- [ ] Nachschlagewerk: Tische, Chancen, Gegenstände, Verbesserungen, Aufträge, Tasten
-- [ ] Tasten frei belegbar, Tastatur und Controller
+- [x] Übersichtskarte des Decks mit gefundenen Tischen und Crew
+- [x] Einführung, etwa 3 Minuten, überspringbar
+- [x] Nachschlagewerk: Tische, Chancen, Gegenstände, Verbesserungen, Aufträge, Tasten
+- [~] Tasten frei belegbar, Tastatur und Controller
 - [ ] Schriftgröße, Untertitel, Farbhilfe, weniger Wackeln, kein schnelles Blitzen, Halten oder Umschalten, ohne Maus, Beschriftungen
 - [ ] Sprachen: de, en, fr, it, es, es-419, pt-BR, pl, tr, uk, ru, ja, ko, zh-Hans; Test auf fehlende Texte und Platzhalter; Schriften zeigen alles
 - [ ] Computer, Android, iPhone quer, iPad, Controller

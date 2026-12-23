@@ -12,15 +12,20 @@ import { World } from "./engine/world";
 import { attach, detach, game, join } from "./game";
 import { chooseLevel, fancy, noteTrouble, probe, type Level } from "./graphics";
 import { T, useTexts } from "./i18n";
+import { readKeyboard } from "./keys";
 import { useLanguageVersion } from "../../lib/i18n";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
 import { language, reloadProfile, useSettings } from "./settings";
+import { useTextSize } from "./textsize";
 import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
-import { Ask, BookSheet, Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
+import { Ask, Chat, EmoteWheel, NetNotice, PictureNotice } from "./ui/Overlays";
+import { SettingsMenu } from "./ui/Settings";
+import { Folder } from "./ui/Folder";
+import { Tour } from "./ui/Tour";
 import { Briefing, Finale, Payday, Result, Scene, Watch } from "./ui/Phases";
 import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
@@ -101,8 +106,9 @@ function usePicture(quality: string) {
 
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
-  const { screen, state, overlay, error, touch, pad, net, explore } = useUi();
-  usePad(root); useAppIdentity();
+  const { screen, state, overlay, error, touch, pad, net, explore, tour } = useUi();
+  usePad(root); useAppIdentity(); useTextSize(root);
+  useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
   useLanguageVersion(); useSettings((s) => s.lang);
   const lang = language(), [spoken, setSpoken] = useState("");
@@ -163,11 +169,12 @@ export default function Absaufen() {
           {touch && (phase === "round" || phase === "briefing" || phase === "harbour" || (phase === "lobby" && explore)) && <Touch />}
           {overlay === "emotes" && <EmoteWheel />}
           {overlay === "chat" && <Chat />}
-          {overlay === "book" && <BookSheet />}
-          {overlay === "menu" && <SettingsMenu />}
+          {tour && <Tour />}
           <Ask />
         </>
       )}
+      {overlay === "book" && <Folder />}
+      {overlay === "menu" && <SettingsMenu />}
       {net !== "ok" && <NetNotice />}
       {pic.state === "failed" && !(pic.run === 0 && error) || pic.state === "restart" && pic.run > 0 ? <PictureNotice failed={pic.state === "failed"} never={pic.run === 0} chip={chip.current} onRetry={retry} /> : null}
       <Turn />

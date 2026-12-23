@@ -3,6 +3,8 @@ import { getLanguage } from "../../lib/i18n";
 import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind } from "../shared/balance";
 import { lookOf, type Look } from "../shared/protocol";
 import type { FeatId } from "../shared/quests";
+import type { Language } from "./i18n";
+import type { Act } from "./keys";
 
 export type Quality = "low" | "medium" | "high";
 export interface Settings {
@@ -15,15 +17,20 @@ export interface Settings {
   mild: boolean;
   /** Jobs: hold one button instead of the handiwork */ easyJobs: boolean;
   /** voice: chosen microphone ("" = the usual one), open instead of a talk key, talk key switches instead of holding */ mic: string; openMic: boolean; talkToggle: boolean;
+  /** Size of all texts and buttons */ textSize: 1 | 1.2 | 1.4;
+  /** Written words for sounds that matter */ captions: boolean;
+  /** the practice trip was done or skipped */ tourDone: boolean;
+  /** One press starts, another one ends: running, ducking, holding a job */ toggles: boolean;
+  /** Only what differs from the usual keys and buttons */ keys: Partial<Record<Act, string>>; pads: Partial<Record<Act, number>>;
   /** "" = the language of the website */
-  lang: "" | "de" | "en";
+  lang: "" | Language;
   /** Bought clothes stay on this device, e.g. "top:5" */
   clothes: string[]; /** feat → when it was earned */ feats: Record<FeatId, number>;
   /** Chips won over all trips, and how much of the running trip is already in it */
   life: number; lifeTrip: { token: string; won: number };
   endless: { round: number; money: number; at: number }[]; bestHoops: number;
 }
-export const language = (s: Pick<Settings, "lang"> = settings()) => s.lang || getLanguage();
+export const language = (s: Pick<Settings, "lang"> = settings()): Language => s.lang || getLanguage();
 export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
 /** Everything of a look that is not owned (any more) falls back to the free standard. */
 export const wearable = (l: Partial<Look>, s: Pick<Settings, "clothes"> = settings()): Look => { const f = lookOf(l); for (const k of CLOTH_KINDS) if (!owns(s, k, f[k])) f[k] = 0; return f; };
@@ -38,7 +45,7 @@ const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endl
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  showTime: true, mild: false, easyJobs: false, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {
