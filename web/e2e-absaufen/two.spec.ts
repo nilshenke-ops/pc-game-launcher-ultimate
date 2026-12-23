@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, till } from "./helpers";
+import { ADVANCE_RATIO, nextBill, RICH_RATIO } from "../src/absaufen/shared/balance";
+import { bet, codeOf, ctl, cutLine, errors, harbour, leaveAll, me, openTable, person, phase, sail, sameTill, start, state, till } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -7,19 +8,19 @@ test("zwei Personen: beitreten, setzen, Verbindung verlieren, zurückkommen, neu
   const mia = await person(browser, "Mia"), code = await codeOf(mia);
   expect(code).toMatch(/^[A-HJKMNP-Z2-9]{5}$/);
   const jonas = await person(browser, "Jonas", code), all = [mia, jonas];
-  await start(all, code);
-  expect(await till(mia)).toBe(480); // 60 % of the first bill
+  await start(all, code, "slots,crabs");
+  expect(await till(mia)).toBe(800 * ADVANCE_RATIO);
   await sameTill(all, code);
 
   await openTable(mia, "Mia", code, "slots");
-  await bet(mia, "50");
+  await bet(mia, 1);
   await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 });
   await sameTill(all, code);
 
   // the line breaks while a bet is running: it is settled as usual and the figure is kept
   await openTable(jonas, "Jonas", code, "crabs");
-  await bet(jonas, "10", 0);
-  await expect.poll(async () => (await state(mia)).tables.find((t: { id: string }) => t.id === "crabs").bets.length).toBe(1);
+  await bet(jonas, 0, 0);
+  await expect.poll(async () => (await state(mia)).tables.find((t: { id: string }) => t.id === "crabs1").bets.length).toBe(1);
   const id = await me(jonas);
   await cutLine(jonas);
   await expect(jonas.getByText("Verbindung weg")).toBeVisible();
@@ -47,30 +48,40 @@ test("geht der Kapitän, übernimmt die nächste Person; das Spiel räumt beim V
   await leaveAll([mia, jonas]);
 });
 
-test("ganze Fahrt über acht Runden mit Zahltag, Laden und Finale", async ({ browser }) => {
+test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", async ({ browser }) => {
+  test.setTimeout(420_000);
   const mia = await person(browser, "Mia"), code = await codeOf(mia), jonas = await person(browser, "Jonas", code), all = [mia, jonas];
-  await start(all, code);
-  for (let round = 1; round <= 8; round++) {
+  await harbour(all);
+  await sail(all, code);
+  for (let round = 1; round <= 12; round++) {
     await expect.poll(async () => (await state(mia)).round).toBe(round);
     const bill = (await state(mia)).bill as number;
-    if (round === 2) { await openTable(mia, "Mia", code, "dice"); await bet(mia, "10", 0); await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 }); }
+    if (round === 2) { await openTable(mia, "Mia", code, "dice"); await bet(mia, 0, 0); await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 }); }
     await ctl("money", code, { to: bill + 500 });
     await ctl("time", code, { left: 0.5 });
     await Promise.all(all.map((p) => phase(p, "payday")));
     await Promise.all(all.map((p) => p.getByTestId("lever").click()));
-    if (round === 8) break;
-    await Promise.all(all.map((p) => phase(p, "shop")));
-    expect((await state(mia)).lastBill).toEqual({ paid: true, buoy: false, amount: bill });
-    expect((await state(mia)).marks).toBeGreaterThanOrEqual(2);
-    if (round === 1) { await mia.locator('[data-testid^="buy-"]:enabled').first().click(); await expect.poll(async () => (await state(jonas)).players.find((p: { name: string }) => p.name === "Mia").items.length).toBe(1); }
-    await Promise.all(all.map((p) => p.getByTestId("shop-done").click()));
-    await phase(mia, "briefing");
-    await ctl("phase", code, { left: 0 });
-    await Promise.all(all.map((p) => phase(p, "round")));
+    if (round === 12) break;
+    await Promise.all(all.map((p) => phase(p, "harbour")));
+    const s = await state(mia);
+    expect(s.lastBill).toMatchObject({ paid: true, buoy: false, amount: bill, surplus: 500 });
+    expect(s.bill).toBe(nextBill(bill, 500, round + 1));
+    await expect(mia.getByTestId("marks-from")).toBeVisible();
+    if (round === 1) { // shelf, crate, till; the goods arrive with the next round
+      await ctl("marks", code, { n: 40 });
+      await mia.getByTestId("plan").click(); await mia.getByTestId("tab-shop").click();
+      await mia.getByTestId("offer-0").getByRole("button").click();
+      await expect(mia.getByTestId("offer-0")).toHaveAttribute("data-state", "cart");
+      const price = Number(await mia.getByTestId("offer-0").getAttribute("data-price"));
+      await mia.getByTestId("checkout").click();
+      await expect.poll(async () => (await state(jonas)).marks).toBe(40 - price);
+      await mia.getByTestId("harbour-close").click();
+    }
+    await sail(all, code);
     await sameTill(all, code);
   }
   await Promise.all(all.map((p) => phase(p, "finale")));
-  await ctl("phase", code, { left: 0.5 });
+  await Promise.all(all.map((p) => p.getByTestId("finale-pay").click()));
   await expect(mia.getByTestId("ending")).toHaveAttribute("data-ending", "saved");
   await expect(jonas.getByTestId("ending")).toHaveAttribute("data-ending", "saved");
   await mia.getByTestId("again").click();
@@ -79,8 +90,13 @@ test("ganze Fahrt über acht Runden mit Zahltag, Laden und Finale", async ({ bro
 });
 
 test("alle vier Enden", async ({ browser }) => {
+  test.setTimeout(400_000);
   const mia = await person(browser, "Mia"), code = await codeOf(mia), jonas = await person(browser, "Jonas", code), all = [mia, jonas];
-  const again = async () => { await mia.getByTestId("again").click(); await phase(jonas, "lobby"); await start(all, code); };
+  const again = async (money: number) => {
+    await mia.getByTestId("again").click(); await phase(jonas, "lobby"); await harbour(all);
+    await ctl("deal", code, { n: 12 }); await ctl("money", code, { to: money }); await ctl("finale", code);
+    await Promise.all(all.map((p) => phase(p, "finale")));
+  };
   await start(all, code);
   // sunk: the lifebuoy helps once, the second missed bill sinks the ship
   for (const last of [false, true]) {
@@ -88,21 +104,23 @@ test("alle vier Enden", async ({ browser }) => {
     await Promise.all(all.map((p) => phase(p, "payday")));
     await Promise.all(all.map((p) => p.getByTestId("lever").click()));
     if (last) break;
-    await phase(mia, "shop");
+    await phase(mia, "harbour");
     expect((await state(mia)).lifebuoy).toBe(false);
-    await Promise.all(all.map((p) => p.getByTestId("shop-done").click()));
-    await phase(mia, "briefing"); await ctl("phase", code, { left: 0 }); await phase(mia, "round");
+    await sail(all, code);
   }
+  await expect(mia.getByTestId("sinking")).toBeVisible();
   await expect(mia.getByTestId("ending")).toHaveAttribute("data-ending", "sunk");
-  // rich: more than 10,000 after the last bill
-  await again(); await ctl("money", code, { to: 12_000 }); await ctl("finale", code); await phase(mia, "finale"); await ctl("phase", code, { left: 0.3 });
+  await again(Math.ceil(800 * RICH_RATIO) + 5000);
+  await Promise.all(all.map((p) => p.getByTestId("finale-pay").click()));
   await expect(mia.getByTestId("ending")).toHaveAttribute("data-ending", "rich");
-  // secret (everybody bets everything and wins, otherwise "saved" with an empty till)
+  // secret: everybody is for the coin and it shows the wheel; otherwise "saved" with an empty till
   const seen = new Set<string>();
-  for (let i = 0; i < 14 && !seen.has("secret"); i++) {
-    await again(); await ctl("money", code, { to: 3000 }); await ctl("finale", code);
+  for (let i = 0; i < 12 && !seen.has("secret"); i++) {
+    await again(3000);
     await Promise.all(all.map((p) => p.getByTestId("finale-all").click()));
-    await expect(mia.getByTestId("ending")).toBeVisible({ timeout: 12_000 });
+    await phase(mia, "coin");
+    expect((await state(mia)).coin.result).toBeUndefined(); // nobody knows it while the coin flies
+    await expect(mia.getByTestId("ending")).toBeVisible({ timeout: 25_000 });
     const s = await state(mia); seen.add(s.ending);
     expect(s.money).toBe(s.ending === "secret" ? 6000 : 0);
   }

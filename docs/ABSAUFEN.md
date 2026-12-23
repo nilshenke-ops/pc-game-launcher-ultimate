@@ -2,6 +2,15 @@
 
 Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Minispiele).
 
+## So läuft eine Fahrt
+1. **Anlegen:** Raum gründen oder allein spielen, Hausregeln festlegen (Rundenzeit, Schwierigkeit, Startmarken, Hafenzeit, ohne Tischlimit, Endlosfahrt). Mit dem Ablegen gelten sie fest.
+2. **Hafen:** Auftrag bei Frau Muräne holen, einkaufen, umziehen, Anzugteile verpfänden oder auslösen. Sitzen alle im Beiboot, geht es los.
+3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt.
+4. **Zahltag:** Alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring.
+5. Nach zwölf Runden in vier Abschnitten folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
+
+Spielstände: allein automatisch auf dem Gerät. Bei Crews hebt der Server die Fahrt 30 Tage auf, das Menü zeigt sie unter „Weiterfahren“.
+
 ## Lokal
 ```bash
 cd web && npm install
@@ -11,8 +20,8 @@ npm run dev                  # Fenster 2: http://localhost:5173/#/spiele/absaufe
 
 ## Testen
 ```bash
-npx vitest run src/absaufen  # Kasse, Ablauf, Chancen, Balance
-npm run test:absaufen        # Browser: 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, schlechtes Netz
+npx vitest run src/absaufen  # Kasse, Ablauf, Chancen, Balance (simulierte Fahrten mit den echten Tischen)
+npm run test:absaufen        # Browser: 1, 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, schlechtes Netz, Handy, Controller
 ```
 
 ## Online bringen
@@ -30,6 +39,17 @@ docker build -f Dockerfile.absaufen -t absaufen-server .
 docker run -p 2567:2567 absaufen-server
 ```
 Davor gehört ein https-Zugang. Die Website mit `VITE_GAME_SERVER_URL=https://spiel.example.de` bauen.
+
+## Sprachchat in strengen Netzen (TURN)
+Der Sprachchat verbindet die Geräte direkt. Manche Firmen- und Mobilfunknetze lassen das nicht zu. Dann zeigt das Spiel einen Hinweis und verweist auf den Textchat.
+Abhilfe ist ein TURN-Server (meist kostenpflichtig, bisher **nicht** eingerichtet). Beim Bauen der Website drei Werte setzen:
+```bash
+VITE_TURN_URL=turn:turn.example.de:3478 VITE_TURN_USER=name VITE_TURN_PASS=passwort npm run build
+```
+Die Werte stehen danach lesbar in der Website. Nur Zugänge verwenden, die auf dieses Spiel begrenzt sind.
+
+## Zahlen und Texte ändern
+Alle Quoten, Preise und Zeiten stehen in `web/src/absaufen/shared/balance.ts`, die Texte in `web/src/absaufen/client/i18n/de.ts` und `en.ts`.
 
 ## Modelle und Musik neu erzeugen
 `web/absaufen-assets/build.sh` (braucht Blender). Mit `ONLY="rooms"` nur eine Gruppe.

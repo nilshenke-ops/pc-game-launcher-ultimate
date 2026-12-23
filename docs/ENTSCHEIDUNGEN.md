@@ -13,19 +13,39 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 
 ## Spiel
 - **Schlafen.** Wer 20 Sekunden nichts sendet oder den Tab länger als 10 Sekunden versteckt, schläft. Der Kapitän wechselt dann, und niemand muss auf die Person warten. Schläft die ganze Crew, steht die Uhr.
-- **Keine Digitaluhr.** „Das Wasser ist die Uhr“: Die Zeit zeigt der Schiffsquerschnitt. Mit eingeschalteter Farbhilfe erscheint zusätzlich eine Zahl.
+- **Uhr.** Die Zeit zeigt der Schiffsquerschnitt. Die Zahl darunter lässt sich mit „Zeit anzeigen“ abschalten, anfangs ist sie an.
 - **Alle Mann!** zahlt im Schnitt 110 % zurück, geht aber nur einmal pro Runde und nur gemeinsam.
-- **Balance.** Gemessen mit je 10.000 simulierten Fahrten: Vorsichtige Bots schaffen 9 % (typisch Ende in Runde 4), mutige 26 % (typisch Runde 6). Echte Gruppen können davon abweichen.
 - **Bedienfelder als Schilder über dem Bild** (Hebel, Laden, Finale), damit sie auf dem Handy gut zu treffen sind.
+
+## Ausbau zum Koop-Kasino (Version 3.216)
+Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
+- **Balance.** Simulierte Fahrten zu dritt mit den echten Tischen: Anfänger werden in 0,3 % gerettet, geübte Crews in 44 %, waghalsige in 10 %. Echte Gruppen können davon abweichen.
+- **Schwierigkeit** ändert Rechnungen nur leicht und vor allem den Lohn für Jobs. Reine Aufschläge auf die Rechnung wirkten kaum, weil die Kasse mitwächst.
+- **Jobs zahlen am Anfang mehr** (7,5 % der Rechnung, später 4,5 %), damit ein schlechter Start noch zu retten ist.
+- **Kanonenrad:** Perle zahlt ×11,8, damit alle drei Farben über 95 % zurückzahlen.
+- **Münzwurf nur einstimmig.** Eine einzelne Person kann das Geld aller nicht verspielen. Wer die Münze verliert, ist trotzdem gerettet, nur mit leerer Kasse.
+- **Hafenfenster gehen von überall auf.** So bleibt der Hafen mit Handy, Controller und eingeschränkter Beweglichkeit bedienbar. In 3D geht alles auch direkt am Ort.
+- **Gelagerte Fahrten.** Der Server hebt Crew-Fahrten 30 Tage auf, dann werden sie gelöscht.
+- **Kleidung, Medaillen, Album und Bestwerte** liegen auf dem Gerät. Ein Konto ist dafür nicht nötig.
+- **Musik je Abschnitt** entsteht aus denselben Spuren mit anderem Tempo und anderer Mischung. Das hält den Download klein.
+- **Verpfändete Teile** sind Teile des Taucheranzugs. „Milde Nachteile“ ersetzt das verdeckte Bild und das Rollen.
 
 ## App
 - **Zugangscode.** Nur Einladungslinks mit gültigem Raumcode öffnen das Spiel ohne den vierstelligen Code der App. Alles andere bleibt geschützt.
 - Das Spiel wird erst beim Öffnen geladen und gehört nicht zum Offline-Paket der App.
 - **Meine Spiele.** Das Spiel steht dort ganz oben und ist auch ohne verbundenen PC da. `/games?filter=own` öffnet die Kategorie direkt.
-- **Herunterladen ist freiwillig.** „Auf dem Gerät speichern“ legt die Spieldateien (etwa 7 MB) in einen eigenen Browser-Speicher, „Als eigenes Symbol“ nutzt das Installieren des Browsers. Eine EXE gibt es bewusst nicht.
+- **Herunterladen ist freiwillig.** „Auf dem Gerät speichern“ legt die Spieldateien (etwa 9 MB) in einen eigenen Browser-Speicher, „Als eigenes Symbol“ nutzt das Installieren des Browsers. Eine EXE gibt es bewusst nicht.
 - **Allein spielen** läuft mit demselben Spielkern direkt im Browser, ohne Server. Darum geht es nach dem Speichern auch ohne Internet. Bei Crews entscheidet weiterhin nur der Server.
 - **Nur Querformat auf Handy und iPad.** Im Hochformat verdeckt ein Schild das Spiel. Android dreht nach einem Tipp selbst, Apple erlaubt das Webseiten nicht. Die Runde läuft hinter dem Schild weiter.
 - **Controller** geht am Computer, Handy und iPad, auch in allen Menüs. Die Tastenhinweise passen sich an (Xbox oder PlayStation). Tastatur und Maus bleiben die Standardsteuerung.
 - **Bild bricht ab.** Beendet der Browser die 3D-Grafik (meist auf Handys), baut das Spiel das Bild selbst neu auf: beim ersten Mal einfacher, beim zweiten Mal in einer Notstufe. Platz, Kasse und Runde bleiben. Das Gerät merkt sich die Stufe 7 Tage oder bis jemand die Grafik selbst wählt.
 - **Android startet mit „Einfach“.** Die Grafiktreiber dort sind zu unterschiedlich. „Mittel“ und „Schön“ lassen sich in den Einstellungen wählen.
 - **Website folgt `main`.** Jede Änderung wird nach bestandenen Tests veröffentlicht. Dabei starten die Spielräume kurz neu; laufende Fahrten gehen danach weiter.
+
+### Aufträge und Erfolge
+- **Angepasste Aufträge.** Eine Simulation mit den echten Tischen (`tests/quests.test.ts`, drei Personen, 5 Minuten) misst, wie oft jeder Auftrag gelingt. Was über 80 oder unter 10 % lag, wurde geändert: Rote Flut 2-mal statt einmal, Großzügig 150/170/180/200 %, Dicker Fisch 2 × 55 %, 3 × 30 %, 3 × 35 %, 3 × 40 %, Auf den Punkt 2-mal, Dauerdreher 60 %, Krake blank 50 %, Ohne Zögern 60 %, Rückenwind IV fünfmal mit je 5 %, Pechsträhne und Luft raus je 4 Verluste.
+- **„Gewinn“ in Prozent** zählt alle Gewinne zusammen, ohne Verluste abzuziehen. So geht der Fortschritt nie zurück.
+- **Zu kleine Einsätze** zählen bei Serien nicht und unterbrechen sie auch nicht. Niemand macht einer anderen Person die Serie mit 10 Chips kaputt.
+- **Die Möwe** bringt die Hüte nach 40 Sekunden zurück und kommt manchmal ein zweites Mal. Nur so ist der geheime Erfolg möglich.
+- **Gewonnene Chips** meldet das Gerät einmal beim Betreten, danach zählt der Server weiter.
+- **Erfolge der App.** GameQuest wird auf dem PC aus echten Spielzeiten berechnet und lässt sich vom Browser aus nicht ergänzen. Der Trophäenraum zeigt die Erfolge aus ABSAUFEN! deshalb auf einer eigenen Karte, ohne XP.

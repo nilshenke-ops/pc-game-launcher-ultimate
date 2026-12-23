@@ -61,7 +61,7 @@ export abstract class RoomDeck extends RoomTables {
     if (q.carriedBy.length >= 2) return;
     for (const c of this.players.values()) if (c.carriedBy.includes(p.id)) return; // one person at a time
     this.drop(q);
-    q.carriedBy.push(p.id); q.pub.carriedBy = q.carriedBy; this.fx("pickup", { pid: p.id }); this.feat("carry", p.id);
+    q.carriedBy.push(p.id); q.pub.carriedBy = q.carriedBy; this.fx("pickup", { pid: p.id });
   }
   protected updateCarried() {
     for (const q of this.players.values()) {
@@ -89,7 +89,7 @@ export abstract class RoomDeck extends RoomTables {
       const leakEvent = c.id === "event_leak", pay = chorePay(st.bill, st.round, st.rules.difficulty) * (leakEvent ? 2 : 1);
       this.book(c.by, "chore", pay);
       st.sums[p.id] = (st.sums[p.id] ?? 0) + pay;
-      st.stats.chores += 1; if (st.stats.chores >= 20) this.feat("chores20");
+      st.stats.chores += 1;
       this.note("note.chore", { name: p.pub.name, amount: pay, chore: c.kind }, "good");
       this.fx("coin", { pid: p.id });
       delete c.by; delete c.until;
@@ -140,6 +140,7 @@ export abstract class RoomDeck extends RoomTables {
   }
 
   // ───────────────────────── events ─────────────────────────
+  protected hatsBackAt = 0;
   protected startEvent(id: EventId) {
     const st = this.st;
     st.event = { id, until: this.now + EVENTS[id] };
@@ -150,7 +151,10 @@ export abstract class RoomDeck extends RoomTables {
       st.chores = st.chores.filter((c) => c.id !== "event_leak").concat({ id: spot.id, kind: "leak", readyAt: 0, at: [spot.x, spot.y, spot.z] });
       this.fx("leak_at", { x: spot.x, y: spot.y, z: spot.z });
     }
-    if (id === "seagull") for (const p of this.players.values()) p.pub.hat = false;
+    if (id === "seagull") {
+      for (const p of this.players.values()) if (p.pub.hat) { p.pub.hat = false; if (++p.robbed === 2) this.feat("gull2", p.id); }
+      this.hatsBackAt = this.now + EVENTS.hatsBack;
+    }
     let game = "";
     if (id === "happy") {
       // only tables that can really be used until the hour is over
@@ -210,7 +214,6 @@ export abstract class RoomDeck extends RoomTables {
     this.hoopAt.set(o.id, this.now + 1);
     this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
     this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.dirty = true;
-    if (this.st.hoops >= 10) this.feat("hoops10");
   }
   /** Seesaw: whoever lands on one end throws the other end up. */
   protected updateSeesaw(landed: Player[]) {

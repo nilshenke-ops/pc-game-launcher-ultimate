@@ -58,6 +58,7 @@ const SOUNDS: Record<string, Synth> = {
   tumble: (s, r) => { for (let i = 0; i < 4; i++) { s.tone("sine", (190 - i * 25) * r, 60, i * 0.16, 0.12, 0.3); s.bell(700 + i * 90, i * 0.16, 0.12, 0.05); } },
   chore_start: (s, r) => { s.noise("bandpass", 900 * r, 700, 3, 0, 0.12, 0.2); s.noise("bandpass", 1100 * r, 800, 3, 0.16, 0.12, 0.2); },
   scrub: (s, r, v) => s.noise("bandpass", (1500 + v * 300) * r, 2300, 2.5, 0, 0.16, 0.13, 0.05),
+  feat: (s) => { [523, 784, 1046, 1568].forEach((f, i) => s.bell(f, i * 0.13, 1.4, 0.13)); s.brass(262, 0.39, 0.7, 0.12); s.brass(392, 0.39, 0.7, 0.1); },
   task: (s) => { [784, 988, 1175].forEach((f, i) => s.bell(f, i * 0.1, 0.8, 0.13)); },
   buy: (s) => { s.noise("bandpass", 1800, 1100, 3, 0, 0.07, 0.2); s.bell(1320, 0.08, 0.7, 0.16); s.tone("triangle", 2600, 2400, 0.12, 0.05, 0.1); },
   ping: (s) => { s.tone("sine", 880, 880, 0, 0.12, 0.2); s.tone("sine", 1320, 1320, 0.13, 0.22, 0.2); },

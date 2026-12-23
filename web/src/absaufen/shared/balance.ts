@@ -187,7 +187,7 @@ export const MAX_BONUS = 1.5;               // all bonuses together add at most 
 
 // ───────────────────────── ship life ─────────────────────────
 export type EventId = "blackout" | "leak" | "seagull" | "tilt" | "happy";
-export const EVENTS = { blackout: 15, leak: 45, seagull: 10, tilt: 20, happy: 60, happyBonus: 0.1 };
+export const EVENTS = { blackout: 15, leak: 45, seagull: 10, tilt: 20, happy: 60, happyBonus: 0.1, /** the gull brings the hats back after this time and may come again */ hatsBack: 40, gullAgain: 0.35 };
 
 export type ChoreId = "bottles" | "leak" | "crabfeed" | "porthole";
 export const CHORE_SECONDS: Record<ChoreId, number> = { bottles: 9, leak: 12, crabfeed: 10, porthole: 11 };

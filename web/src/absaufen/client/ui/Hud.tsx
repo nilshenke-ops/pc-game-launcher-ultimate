@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { MARKS, ROUNDS, sectionOf, TIMING, type OfferId } from "../../shared/balance";
-import { questById } from "../../shared/quests";
-import { clock, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
+import { questById, questInPercent } from "../../shared/quests";
+import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
 import { useSettings } from "../settings";
-import { me, setUi, useUi, walks } from "../store";
+import { me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
 import { Icon, ItemIcon } from "./icons";
 import { Btn, useCount, useLeft } from "./parts";
@@ -57,7 +57,7 @@ function Till() {
 export function QuestLine({ full }: { full?: boolean }) {
   const q = useUi((u) => u.state?.quest);
   if (!q?.taken) return null;
-  const d = questById(q.id)!, [name, text] = questText(q.id), k = Math.min(1, q.progress / d.goal), share = d.kind === "wager";
+  const d = questById(q.id)!, [name, text] = questText(q.id), k = Math.min(1, q.progress / d.goal), share = questInPercent(d);
   return (
     <div className={`ab-quest ${q.done ? "ab-done" : ""}`} data-testid="quest" data-progress={q.progress}>
       <p><Icon n={q.done ? "check" : "mark"} size={18} /><b>{name}</b><span>{q.reward}</span></p>
@@ -166,6 +166,15 @@ function Plaster() {
   return <div className={`ab-plaster ${p.mild ? "ab-mild" : ""}`} aria-hidden="true"><i /><i /></div>;
 }
 function Flash() { const at = useUi((u) => u.flash); return at ? <div className="ab-flash" key={at} aria-hidden="true" /> : null; }
+
+/** A feat drops in at the top like a coin on a ribbon; several wait for their turn. */
+export function FeatCard() {
+  const id = useUi((u) => u.feats[0]);
+  useEffect(() => { if (!id) return; const t = setTimeout(() => setUi({ feats: ui().feats.slice(1) }), 5200); return () => clearTimeout(t); }, [id]);
+  if (!id) return null;
+  const [name, text] = featText(id);
+  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p></div></div>;
+}
 
 export function Hud() {
   const { state, overlay, fps, underwater, talking, touch } = useUi();

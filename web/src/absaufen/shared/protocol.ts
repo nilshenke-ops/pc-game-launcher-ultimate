@@ -46,6 +46,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("rtc"), to: z.string().max(24), data: z.string().max(12000) }),
   z.object({ t: z.literal("voice"), on: z.boolean() }),
   z.object({ t: z.literal("again") }),
+  z.object({ t: z.literal("life"), won: num.min(0).max(9e15) }),
   z.object({ t: z.literal("hb"), at: num, away: z.boolean().optional() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;

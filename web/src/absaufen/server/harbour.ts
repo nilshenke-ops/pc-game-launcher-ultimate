@@ -99,7 +99,7 @@ export abstract class RoomHarbour extends RoomItems {
     if (st.marks < cost) return this.tell(p, "err.marks");
     st.marks -= cost; q.pub.off = q.pub.off.filter((x) => x !== part);
     if (part === "legs") this.release(q);
-    this.note("note.redeem", { name: q.pub.name, other: p.pub.name }, "good"); this.fx("part_on", { pid: q.id }); this.feat("redeem", p.id);
+    this.note("note.redeem", { name: q.pub.name, other: p.pub.name }, "good"); this.fx("part_on", { pid: q.id });
   }
 
   // ───────────────────────── the boat ─────────────────────────

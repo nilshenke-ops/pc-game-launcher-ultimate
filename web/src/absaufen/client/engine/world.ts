@@ -12,7 +12,7 @@ import { fancy, type Level as Detail } from "../graphics";
 import { me as myself, pushNote, setUi, ui, type Focus, type Overlay } from "../store";
 import { repeatBet } from "../game";
 import { snap } from "../album";
-import type { Net } from "../net";
+import { savedSession, type Net } from "../net";
 import type { Assets } from "./assets";
 import { Avatar, Hands } from "./avatar";
 import { Fx } from "./fx";
@@ -150,7 +150,7 @@ export class World {
     switch (m.t) {
       case "welcome":
         setUi({ you: m.you, code: m.code, screen: "game", net: "ok", tries: 0, error: "" });
-        this.seq = 0; this.offset = null; this.outbox.length = 0; for (const h of this.hist) h.seq = -1;
+        this.lifeSent = false; this.seq = 0; this.offset = null; this.outbox.length = 0; for (const h of this.hist) h.seq = -1;
         if (this.voice.on) this.net?.send({ t: "voice", on: true });
         break;
       case "state": this.onState(m.s); break;
@@ -178,13 +178,22 @@ export class World {
   /** Share of the round that is left; without a clock it is always early. */
   private share() { const s = ui().state; return s?.roundSeconds ? this.timeLeft() / s.roundSeconds : 1; }
   private gotFeat(id: FeatId) {
-    if (settings().feats.includes(id) || (id === "photo5" && settings().photos < 5)) return;
-    settings().set({ feats: [...settings().feats, id] });
-    pushNote(fmt(T.medals.got, { name: T.feats[id][0] }), "good"); this.sound.play("task");
+    if (settings().feats[id]) return;
+    settings().set({ feats: { ...settings().feats, [id]: Date.now() } });
+    setUi({ feats: [...ui().feats, id] }); this.sound.play("feat");
+  }
+  private lifeSent = false;
+  /** Adds what the crew has won since the last look to the total of this device and tells the server the total once. */
+  private countLife(won: number) {
+    const token = savedSession()?.token ?? "", { life, lifeTrip: t } = settings();
+    if (t.token !== token) settings().set({ lifeTrip: { token, won } }); // what was won before you came aboard is not yours
+    else if (won !== t.won) settings().set({ life: Math.min(9e15, life + won - (won > t.won ? t.won : 0)), lifeTrip: { token, won } });
+    if (!this.lifeSent) { this.lifeSent = true; this.net?.send({ t: "life", won: Math.floor(settings().life) }); }
   }
 
   private onState(s: GameState) {
     this.syncClock(s.now);
+    this.countLife(s.stats.won);
     const old = ui().state;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
@@ -349,7 +358,7 @@ export class World {
       case "event_seagull": this.releaseGulls(); break;
       case "allin_lose": if (at) this.fx.splash(at, 60); break;
       case "victory": for (let i = 0; i < 3; i++) this.fx.coins(this.v.set(this.body.x + i - 1, this.body.y + 2.6, this.body.z).clone(), 20); break;
-      case "photo": setUi({ flash: this.serverNow() }); if (you) settings().set({ photos: settings().photos + 1 }); this.takePhoto = you; if (you && settings().photos >= 5) this.gotFeat("photo5"); break;
+      case "photo": setUi({ flash: this.serverNow() }); this.takePhoto = you; break;
       case "part_off": if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
       case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
       case "hoop": if (at) this.fx.coins(at, 12); break;

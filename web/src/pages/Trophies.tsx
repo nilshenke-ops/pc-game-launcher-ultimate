@@ -6,8 +6,21 @@ import { dateTime } from "../lib/format";
 import { tier, tierColor, type PassInput, type Tier } from "../lib/gamerpass";
 import { PassEditor } from "../components/pass-editor";
 import { CollectionTab } from "../components/collection";
+import { readJson } from "../lib/rpc";
+import { FEATS } from "../absaufen/shared/quests";
 import { progressOf } from "../lib/room";
 import { Banner, Card, Empty, Loadable, PageHead, Segmented } from "../components/ui";
+
+/** The feats of the browser game ABSAUFEN!. They live in the game's own profile on this device and give no XP. */
+function SunkCard() {
+  const feats = readJson<{ feats?: Record<string, number> }>("pgl.absaufen.settings")?.feats ?? {}, n = FEATS.filter((id) => feats[id]).length;
+  return (
+    <Card title={t("ABSAUFEN! ({n}/{m})", { n, m: FEATS.length })} icon={<Trophy size={18} />}>
+      <div className="run-bar"><span style={{ width: `${(n / FEATS.length) * 100}%` }} /></div>
+      <p className="small muted">{t("Erfolge aus dem Koop-Kasino auf dem sinkenden Dampfer. Alle Einzelheiten stehen im Spiel unter „Erfolge“.")} <Link to="/spiele/absaufen">{t("Zum Spiel")}</Link></p>
+    </Card>
+  );
+}
 
 const TIER_LABEL: Record<Tier, () => string> = { gold: () => t("Gold"), silver: () => t("Silber"), bronze: () => t("Bronze") };
 
@@ -51,6 +64,7 @@ export default function TrophiesPage() {
                 </div>
               </Card>
             ))}
+            <SunkCard />
             </>}
             <p className="tiny muted">{t("Neue Ziele und eigene Matches trägst du in")} <Link to="/quests">GameQuest</Link> {t("ein.")}</p>
           </div>

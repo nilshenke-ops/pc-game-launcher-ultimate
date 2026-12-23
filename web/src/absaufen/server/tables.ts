@@ -1,6 +1,6 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
 import { ITEMS, MARKS, MIN_BET, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
-import { questBet, questById, questResult } from "../shared/quests";
+import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
 import type { ActionId, BetInfo, TableState } from "../shared/protocol";
 import { MODULES } from "./games";
 import { baseReset, type ActionData, type GameCtx } from "./games/types";
@@ -50,25 +50,21 @@ export abstract class RoomTables extends RoomBase {
     const name = p?.pub.name ?? "?", net = r.net;
     if (p && r.usedHook) { p.hook = false; this.note("note.hook", { name }, "good"); }
     if (p && r.usedPolice) { p.police = false; this.note("note.police", { name }, "info"); }
-    if (camera && r.usedCamera) { camera.cameraUntil = 0; this.fx("photo", { pid: camera.id, table: t.id }); this.note("note.photo", { name: camera.pub.name }, "good"); this.feat("photo5", camera.id); }
+    if (camera && r.usedCamera) { camera.cameraUntil = 0; this.fx("photo", { pid: camera.id, table: t.id }); this.note("note.photo", { name: camera.pub.name }, "good"); }
     if (net > 0) {
-      st.stats.won += net;
+      st.stats.won += net; for (const x of this.players.values()) this.chipFeats(x, net);
       if (net > st.stats.best) { st.stats.best = net; st.stats.bestName = name; st.stats.bestGame = t.game; }
       this.note("note.won", { name, amount: net, game: t.game }, "good");
       if (p) {
-        p.lastWin = net; p.lastLoss = 0; p.wonTables.add(t.id); p.wonGames.add(t.game); p.streak++;
+        p.lastWin = net; p.lastLoss = 0; p.wonTables.add(t.id);
         this.task("tables3", new Set([...this.players.values()].flatMap((x) => [...x.wonTables])).size, true);
-        this.feat("firstWin", p.id);
-        if (p.wonGames.size >= 19) this.feat("allGames", p.id);
-        if (p.streak >= 5) this.feat("streak5", p.id);
-        this.winFeats(t, bet, factor, tags, p);
       }
       if (r.paid >= st.bill * 0.5) this.task("bigwin", 1);
       if (bet.all) this.task("allinbet", 1);
       this.lucky(net);
     } else if (net < 0) {
       st.stats.lost -= net;
-      if (p) { p.lastLoss = -net; p.lastWin = 0; p.streak = 0; }
+      if (p) { p.lastLoss = -net; p.lastWin = 0; }
       this.note("note.lost", { name, amount: -net, game: t.game }, "bad");
       this.fx("lose", { pid: bet.pid });
     }
@@ -77,11 +73,10 @@ export abstract class RoomTables extends RoomBase {
     this.questResult(t.game, bet, factor, net, tags);
   }
 
-  private winFeats(t: TableState, bet: BetInfo, f: number, tags: string[], p: Player) {
-    const g = t.game, ok = (x: boolean, id: Parameters<typeof this.feat>[0]) => { if (x) this.feat(id, p.id); };
-    ok(g === "slots" && f >= 40, "jackpot40"); ok(tags.includes("royal"), "royal"); ok(g === "dice" && bet.pick === 2, "exact28"); ok(g === "roulette" && f === 36, "number36");
-    ok(g === "cannon" && bet.pick === 2, "pearl12"); ok(g === "boiler" && f >= 20, "boiler20"); ok(g === "tower" && tags.includes("all"), "tower8"); ok(g === "crossing" && tags.includes("all"), "crossing10");
-    ok(g === "mines" && f >= 50, "mines50"); ok(g === "chests" && f > 5, "chests5"); ok(this.ledger.money === bet.paid && bet.all === true, "emptybox");
+  /** Chips won over all trips: the device tells its old total once, everything after that is counted here. */
+  protected chipFeats(p: Player, net: number) {
+    const was = p.life; p.life = Math.min(9e15, was + net);
+    for (const [id, goal] of CHIP_FEATS) if (was < goal && p.life >= goal) this.feat(id, p.id);
   }
   private lucky(net: number) {
     const st = this.st, n = st.upgrades.lucky ?? 0;
@@ -97,7 +92,7 @@ export abstract class RoomTables extends RoomBase {
     if (!q?.taken || q.done) return;
     const d = questById(q.id)!;
     // red on the wheel is remembered as a pick so the order can ask for it
-    const pick = game === "roulette" && bet.pick <= 36 && ROULETTE_RED.includes(bet.pick) && d.picks?.includes(37) ? 37 : bet.pick;
+    const pick = game === "roulette" && bet.pick <= 36 && ROULETTE_RED.includes(bet.pick) && d.picks?.includes(RED) ? RED : bet.pick;
     q.progress = questResult(q, { game, amount: bet.amount, factor, profit, pick, share: bet.amount / this.st.bill, tags });
     this.questCheck();
   }
@@ -106,11 +101,10 @@ export abstract class RoomTables extends RoomBase {
     this.dirty = true;
     if (q.done || q.progress < d.goal - 1e-9) return;
     q.done = true; q.progress = d.goal; this.st.stats.quests++;
-    this.addMarks(q.reward); this.questSections.add(d.section);
+    this.addMarks(q.reward);
     this.note("note.quest", { marks: q.reward }, "good"); this.fx("quest");
-    this.feat("quest1"); if (this.st.stats.quests >= 10) this.feat("quest10"); if (this.questSections.size === 4) this.feat("questAllSections");
+    this.feat(questFeat(q.id));
   }
-  protected questSections = new Set<number>();
 
   protected task(id: TaskId, progress: number, absolute = false) {
     const t = this.st.tasks.find((x) => x.id === id);

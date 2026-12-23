@@ -30,8 +30,8 @@ createServer((req, res) => {
       case "/event": r.startEvent(q.get("id")!); break;
       case "/round": room.state.round = Number(q.get("n")); break;
       case "/marks": room.state.marks = Number(q.get("n")); break;
-      // straight into a round of any section; with `game` it deals until that table is on board
-      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); r.briefing(); if (!q.get("game") || room.level.tables.some((t) => t.game === q.get("game"))) break; } r.startRound(); break;
+      // straight into a round of any section; with `game` (one or more, with commas) it deals until those tables are on board
+      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
       case "/harbour": r.toHarbour(Number(q.get("n"))); break;
       case "/give": for (const p of who) p.pub.items = (q.get("items") ?? "").split(",").filter(Boolean) as ItemId[]; break;
       case "/pawn": for (const p of who) p.pub.off = (q.get("parts") ?? "").split(",").filter(Boolean) as PartId[]; break;

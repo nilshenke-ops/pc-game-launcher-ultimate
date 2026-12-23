@@ -138,7 +138,7 @@ export abstract class RoomItems extends RoomDeck {
     // nothing from the lost minute can be used a second time
     for (const q of this.players.values()) { q.lastLoss = q.lastWin = 0; }
     st.rewound = true; this.history = []; st.levers = []; this.closed = false;
-    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: s.money }, "info"); this.feat("rewind", p.id);
+    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: s.money }, "info");
     return true;
   }
 
@@ -161,7 +161,7 @@ export abstract class RoomItems extends RoomDeck {
   protected takePart(p: Player, part: PartId) {
     p.pub.off.push(part);
     if (part === "legs") this.drop(p);
-    if (p.pub.off.length === 3) this.feat("pawnAll", p.id);
+    if ([...this.players.values()].every((x) => x.pub.off.length === 3)) this.feat("pawnCrew");
     this.fx("part_off", { pid: p.id }); this.dirty = true;
   }
   /** On payday a missing sum can be covered with parts of the suit. */

@@ -3,8 +3,8 @@ import QRCode from "qrcode";
 import { BACKS, CODE_RX, COLORS, HATS, HELMETS, MAX_PLAYERS, PATTERNS, RULE_CHOICES, TRINKETS, WEAR, type Rules } from "../../shared/balance";
 import type { Look } from "../../shared/protocol";
 import { playerName, setPlayerName } from "../../../lib/play-online";
-import { FEATS } from "../../shared/quests";
-import { fmt, money, T } from "../i18n";
+import { CHIP_FEATS, FEATS, isSecret, type FeatId } from "../../shared/quests";
+import { day, featText, fmt, money, T } from "../i18n";
 import { forgetTrip, isFull, SLOTS, useTrips, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
@@ -72,12 +72,22 @@ function Trips({ list, busy, go }: { list: Trip[]; busy: boolean; go: (t: Trip) 
     </ul><p className="ab-small">{T.saves.hint}</p></Plate>
   );
 }
+function Medal({ id }: { id: FeatId }) {
+  const at = useSettings((s) => s.feats[id]), life = useSettings((s) => s.life), secret = isSecret(id) && !at, [name, text] = secret ? [T.medals.secret, T.medals.secretText] : featText(id);
+  const goal = CHIP_FEATS.find(([x]) => x === id)?.[1];
+  return (
+    <li className={at ? "ab-on" : ""} data-testid={`medal-${id}`}><Icon n="medal" size={34} label={at ? "" : T.medals.hidden} /><div><b>{name}</b><p>{text}</p>
+      {goal && !at && <div className="ab-bar"><i style={{ transform: `scaleX(${Math.min(1, life / goal)})` }} /></div>}
+      {at ? <small>{fmt(T.medals.on, { date: day(at) })}</small> : goal ? <small>{fmt(T.medals.chips, { a: money(life), b: money(goal) })}</small> : null}</div></li>
+  );
+}
+const MEDAL_PARTS: ((id: FeatId) => boolean)[] = [(id) => id.startsWith("quest:"), (id) => id.startsWith("chips"), (id) => ["saved", "rich", "sunk", "secret"].includes(id), isSecret];
 export function Medals({ close }: { close: () => void }) {
-  const got = useSettings((s) => s.feats);
+  const got = useSettings((s) => s.feats), n = (l: FeatId[]) => l.filter((id) => got[id]).length;
   return (
     <div className="ab-shade" onClick={close}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-medals" label={T.medals.title}>
-      <header><h2>{T.medals.title}</h2><p>{fmt(T.medals.count, { a: got.length, b: FEATS.length })}</p><Btn kind="main" data-back data-testid="medals-close" onClick={close}>{T.lobby.done}</Btn></header>
-      <ul>{FEATS.map((id) => { const on = got.includes(id), [name, text] = T.feats[id]; return <li key={id} className={on ? "ab-on" : ""}><Icon n="medal" size={34} label={on ? "" : T.medals.hidden} /><div><b>{name}</b><p>{text}</p></div></li>; })}</ul>
+      <header><h2>{T.medals.title}</h2><p data-testid="medals-count">{fmt(T.medals.count, { a: n(FEATS), b: FEATS.length })}</p><Btn kind="main" data-back data-testid="medals-close" onClick={close}>{T.lobby.done}</Btn></header>
+      {MEDAL_PARTS.map((is, i) => { const list = FEATS.filter(is); return <section key={i}><h3>{T.medals.parts[i]} <small>{fmt(T.medals.count, { a: n(list), b: list.length })}</small></h3><ul>{list.map((id) => <Medal key={id} id={id} />)}</ul></section>; })}
       <Album />
     </Plate></div></div>
   );

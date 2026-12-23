@@ -1,7 +1,7 @@
 // Every visible German text of ABSAUFEN! in one place. en.ts has the same shape. Numbers never stand here:
 // the odds, prices and percentages are filled in from shared/balance.ts (see index.ts).
 import type { ChoreId, EmoteId, EventId, GameId, OfferId, PartId, TaskId } from "../../shared/balance";
-import type { FeatId } from "../../shared/quests";
+import type { OtherFeat } from "../../shared/quests";
 import type { Ending } from "../../shared/protocol";
 
 type Pair = [string, string];
@@ -21,7 +21,7 @@ export const de = {
       "Nach zwölf Rechnungen wartet der Kapitänssaal: gehen oder alles auf einen Münzwurf.",
     ],
     solo: "Am besten am Computer mit Tastatur und Maus. Handy und iPad: im Querformat, mit den Fingern oder einem Controller.",
-    invited: "Du bist eingeladen: Crew {code}", medals: "Medaillen", guest: "Gast",
+    invited: "Du bist eingeladen: Crew {code}", medals: "Erfolge", guest: "Gast",
   },
   saves: {
     title: "Deine Fahrten", empty: "Freier Platz", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
@@ -192,26 +192,40 @@ export const de = {
   } as Record<TaskId, string>,
   events: { blackout: "Stromausfall", leak: "Neues Leck", seagull: "Möwenüberfall", tilt: "Schräglage", happy: "Happy Hour" } as Record<EventId, string>,
   quests: {
-    natural: ["Glatter Start", "Gewinnt bei Hafenwürfel gleich mit dem ersten Wurf."], tailwind: ["Rückenwind", "Gewinnt {goal}-mal hintereinander, egal wo."], fullturn: ["Volle Drehung", "Gewinnt {goal}-mal am Steuerrad, mit mindestens {share} der Rechnung als Einsatz."],
-    redtide: ["Rote Flut", "Gewinnt am Roulette auf Rot, mit mindestens {share} der Rechnung."], treasure: ["Schatztaucher", "Holt am Automaten ×{factor} oder mehr."], grandpa: ["Opas Stunde", "Krabbe Opa Heinz gewinnt, und ihr habt auf ihn gesetzt."],
-    coldfish: ["Kalter Fisch", "Gewinnt beim Blackjack mit weniger als 15 Punkten."], bigfin: ["Dicke Flosse", "Setzt {share} der Rechnung auf einmal."], regular: ["Stammgast", "Setzt zusammen das {times}-Fache der Rechnung ein."], fisherman: ["Angelprofi", "Gewinnt beim Blackjack {goal}-mal hintereinander."],
-    pressure: ["Unter Druck", "Steigt am Kessel erst bei ×{factor} oder später aus."], coolhead: ["Kühler Kopf", "Steigt am Kessel {goal}-mal hintereinander ab ×{factor} aus."], pearl: ["Die Perle", "Gewinnt am Kanonenrad mit Perle."], bottom: ["Auf Grund", "Gewinnt am Tiefenlot ×{factor} oder mehr."],
-    crossing3: ["Sicherer Hafen", "Kommt {goal}-mal mit ×{factor} oder mehr über die Fahrrinnen."], farshore: ["Ans andere Ufer", "Gewinnt bei der Hafenquerung ×{factor} oder mehr."], threepearls: ["Drei Perlen", "Drei Richtige oder mehr beim Keno."], edge: ["Ganz außen", "Holt am Blasenbrett im Schnitt ×{factor} oder mehr."],
-    tailwind4: ["Sturm im Rücken", "Gewinnt {goal}-mal hintereinander, egal wo."], steamer: ["Volldampf", "Setzt zusammen das {times}-Fache der Rechnung ein."],
-    stoneface: ["Pokergesicht", "Tauscht beim Poker alle fünf Karten und verliert trotzdem nichts."], goodhand: ["Gutes Blatt", "Zwei Paare oder mehr beim Poker."], defuser: ["Entschärfer", "Gewinnt bei den Seeminen ×{factor} oder mehr."], krakenfood: ["Krakenfutter", "Verliert im Krakenturm {goal}-mal hintereinander, je mindestens {share} der Rechnung."],
-    upstairs: ["Treppauf", "Gewinnt im Krakenturm ×{factor} oder mehr."], patience: ["Geduld", "Gewinnt bei Hafenwürfel {goal}-mal über den Punkt."], abyss: ["Abgrund", "Gewinnt am Tiefenlot ×{factor} oder mehr."], marathon: ["Hafenmarathon", "Gewinnt bei der Hafenquerung ×{factor} oder mehr."], lastlid: ["Vorletzter Deckel", "Vier Truhen oder mehr ohne Kugelfisch."], bigwheel: ["Großes Rad", "Setzt am Steuerrad zusammen das {times}-Fache der Rechnung ein."],
-    crewlove: ["Treue Crew", "Gewinnt beim Baccarat {goal}-mal hintereinander auf Crew."], onnumber: ["Punktlandung", "Trefft am Roulette eine einzelne Zahl."], doubled: ["Doppelt hält besser", "Gewinnt beim Blackjack eine verdoppelte Hand."], rooftop: ["Dachterrasse", "Gewinnt im Krakenturm ×{factor} oder mehr."], minefield: ["Minenfeld", "Gewinnt mit zehn oder mehr Seeminen im Feld."],
-    nerves: ["Drahtseilnerven", "Gewinnt bei den Seeminen ×{factor} oder mehr."], pearlluck: ["Perlenglück", "Drei Richtige beim Keno, mit mindestens {share} der Rechnung."], boilerten: ["Kurz vorm Platzen", "Steigt am Kessel erst bei ×{factor} oder später aus."], bullseye: ["Volltreffer", "Gewinnt am Kanonenrad mit Perle."], tailwind5: ["Orkan im Rücken", "Gewinnt {goal}-mal hintereinander, egal wo."], whale: ["Walfang", "Setzt {share} der Rechnung auf einmal."],
+    natural: ["Glatter Start", "Gewinnt bei Hafenwürfel gleich mit dem ersten Wurf."], tailwind: ["Rückenwind", "Gewinnt {goal}-mal hintereinander, egal wo."],
+    fullturn: ["Volle Drehung", "Gewinnt {goal}-mal am Steuerrad, mit mindestens {share} der Rechnung."], redtide: ["Rote Flut", "Gewinnt am Roulette {goal}-mal auf Rot, mit mindestens {share} der Rechnung."],
+    treasure: ["Schatztaucher", "Holt am Automaten ×{factor} oder mehr."], grandpa: ["Opas Stunde", "Krabbe Opa Heinz gewinnt, und ihr habt auf sie gesetzt."],
+    generous: ["Großzügig", "Setzt zusammen {goal} % der Rechnung."], steadyhand: ["Ruhige Hand", "Gewinnt beim Blackjack {goal}-mal hintereinander."],
+    bigfish: ["Dicker Fisch", "Macht {goal} Einsätze ab {share} der Rechnung."], bluff: ["Bluff", "Gewinnt beim Blackjack mit weniger als 15 Punkten."],
+
+    sounding: ["Gut gelotet", "Holt am Tiefenlot zusammen {goal} % der Rechnung als Gewinn."], tailwind2: ["Rückenwind II", "Gewinnt {goal}-mal hintereinander, egal wo."],
+    generous2: ["Großzügig II", "Setzt zusammen {goal} % der Rechnung."], bigfish2: ["Dicker Fisch II", "Macht {goal} Einsätze ab {share} der Rechnung."],
+    safeclaws: ["Sichere Scheren", "Kommt bei der Hafenquerung {goal}-mal hintereinander auf ×{factor} oder mehr."], outside: ["Ganz außen", "Holt am Blasenbrett ×{factor} oder mehr."],
+    boilerpressure: ["Druck im Kessel", "Steigt am Kessel erst bei ×{factor} oder später aus."], cannonfodder: ["Kanonenfutter", "Gewinnt am Kanonenrad {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."],
+    pearldiver: ["Perlentaucher", "Setzt beim Keno zusammen {goal} % der Rechnung."],
+
+    tailwind3: ["Rückenwind III", "Gewinnt {goal}-mal hintereinander, egal wo."], newcards: ["Neue Karten", "Tauscht beim Poker alle fünf Karten und habt danach mindestens zwei Paare."],
+    minesweeper: ["Minenräumer", "Gewinnt bei den Seeminen ×{factor} oder mehr."], generous3: ["Großzügig III", "Setzt zusammen {goal} % der Rechnung."],
+    rushhour: ["Berufsverkehr", "Gewinnt bei der Hafenquerung ×{factor} oder mehr."], onpoint: ["Auf den Punkt", "Setzt bei Hafenwürfel einen Punkt und trefft ihn, {goal}-mal."],
+    spinner: ["Dauerdreher", "Setzt am Steuerrad zusammen {goal} % der Rechnung."], bigfish3: ["Dicker Fisch III", "Macht {goal} Einsätze ab {share} der Rechnung."],
+    armwrestling: ["Armdrücken", "Verliert im Krakenturm {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."], deeplook: ["Tiefer Blick", "Gewinnt am Tiefenlot ×{factor} oder mehr."],
+
+    krakenbroke: ["Krake blank", "Holt beim Blackjack zusammen {goal} % der Rechnung als Gewinn."], generous4: ["Großzügig IV", "Setzt zusammen {goal} % der Rechnung."],
+    pearlchain: ["Perlenkette", "Holt beim Keno zusammen {goal} % der Rechnung als Gewinn."], deflated: ["Luft raus", "Verliert am Blasenbrett {goal}-mal hintereinander."],
+    bigfish4: ["Dicker Fisch IV", "Macht {goal} Einsätze ab {share} der Rechnung."], vortex: ["Im Strudel", "Setzt am Roulette zusammen {goal} % der Rechnung."],
+    nohesitation: ["Ohne Zögern", "Setzt bei der Hafenquerung zusammen {goal} % der Rechnung."], tailwind4: ["Rückenwind IV", "Gewinnt {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."],
+    goodtiming: ["Rechtzeitig raus", "Gewinnt am Kessel {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."], towerlord: ["Turmherr", "Holt im Krakenturm {goal}-mal hintereinander ×{factor} oder mehr."],
+    defused: ["Entschärft", "Holt bei den Seeminen {goal}-mal hintereinander ×{factor} oder mehr."], badluck: ["Pechsträhne", "Verliert am Kanonenrad {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."],
+    crabwhisperer: ["Krabbenflüsterer", "Gewinnt beim Krabbenrennen {goal}-mal hintereinander, je mit mindestens {share} der Rechnung."],
   } as Record<string, Pair>,
   feats: {
-    firstWin: ["Seepferdchen", "Dein erster Gewinn."], allGames: ["Einmal alles, bitte", "In einer Fahrt an allen 19 Spielen gewonnen."], jackpot40: ["Perlentaucher", "Drei Perlen am Automaten."], royal: ["Königliche Welle", "Die höchste Hand beim Kapitänspoker."], exact28: ["Auf den Punkt", "Genau 28 beim Achtarm-Würfeln."], number36: ["Mitten im Strudel", "Eine einzelne Zahl am Roulette."],
-    pearl12: ["Menschliche Perle", "Mit Perle am Kanonenrad gewonnen."], boiler20: ["Eiserne Nerven", "Am Kessel bei ×20 oder später ausgestiegen."], tower8: ["Ganz oben", "Alle acht Ebenen im Krakenturm."], crossing10: ["Fährdienst", "Alle zehn Spuren der Hafenquerung."], mines50: ["Minenräumdienst", "×50 bei den Seeminen."], chests5: ["Fischfrei", "Alle fünf Goldtruhen geöffnet."],
-    streak5: ["Lauf, Krabbe, lauf", "Fünfmal hintereinander gewonnen."], quest1: ["Erster Auftrag", "Einen Auftrag der Gläubigerin erfüllt."], quest10: ["Rechte Hand", "Zehn Aufträge in einer Fahrt."], questAllSections: ["Überall geschätzt", "In jedem Abschnitt einen Auftrag erfüllt."], nochorelife: ["Reines Glücksspiel", "Sechs Runden ohne einen einzigen Job."], chores20: ["Gute Seele", "Zwanzig Jobs in einer Fahrt."],
-    carry: ["Huckepack", "Jemanden aus der Crew getragen."], pawnAll: ["Nur noch Schal", "Alle drei Anzugteile verpfändet."], redeem: ["Wieder ganz", "Ein Anzugteil ausgelöst."], hoops10: ["Korbjäger", "Zehn Körbe in einem Hafen."], peak: ["Gipfelstürmer", "Oben auf der Rutsche gestanden."],
-    section2: ["Heiß da unten", "Die Maschinenwelt erreicht."], section3: ["Darf ich bitten?", "Den Ballsaal erreicht."], section4: ["Tiefer geht's nicht", "Den Tiefsee-Tresor erreicht."], saved: ["Gerettet", "Alle zwölf Rechnungen bezahlt."], rich: ["Stinkreich", "Mit vollen Taschen ins Rettungsboot."], sunk: ["Abgesoffen", "Mit der Kapelle untergegangen."], secret: ["Reederei", "Den letzten Münzwurf gewonnen."],
-    endless15: ["Immer weiter", "Über Runde 15 der Endlosfahrt hinaus."], million: ["Millionär", "Eine Million in der Kasse am Zahltag."], billion: ["Milliardengrab", "Eine Milliarde in der Kasse am Zahltag."], photo5: ["Bordfotograf", "Fünf Gewinne fotografiert."], emptybox: ["Boden gesehen", "Die Kasse mit einem Einsatz geleert."], rewind: ["Das war nie passiert", "Die Sanduhr umgedreht."],
-  } as Record<FeatId, Pair>,
-  medals: { title: "Medaillen", count: "{a} von {b}", got: "Medaille: {name}", hidden: "Noch nicht geschafft" },
+    chips1: ["Kleingeld", "Gewinnt auf allen Fahrten zusammen 1 Mio. Chips."], chips2: ["Schwere Taschen", "Gewinnt auf allen Fahrten zusammen 10 Mio. Chips."], chips3: ["Tiefgang", "Gewinnt auf allen Fahrten zusammen 100 Mio. Chips."],
+    chips4: ["Goldballast", "Gewinnt auf allen Fahrten zusammen 1 Mrd. Chips."], chips5: ["Reicher als das Meer", "Gewinnt auf allen Fahrten zusammen 10 Mrd. Chips."],
+    saved: ["Gerettet", "Alle zwölf Rechnungen bezahlt."], rich: ["Stinkreich", "Bezahlt und mit mindestens der halben letzten Rechnung in der Kasse von Bord gegangen."], sunk: ["Abgesoffen", "Mit dem Schiff untergegangen."], secret: ["Untiefe", "Alles auf die Münze gesetzt und gewonnen."],
+    dry: ["Trocken geblieben", "Abgesoffen, ohne einen einzigen Einsatz."], pawnCrew: ["Nur noch Badehosen", "Die ganze Crew hat alle Anzugteile verpfändet."], dance6: ["Bordkapelle", "Zu sechst gleichzeitig getanzt."],
+    gull2: ["Stammkundin Möwe", "In einer Runde zweimal von der Möwe bestohlen."], zero: ["Auf den letzten Chip", "Bezahlt, und danach lagen genau 0 Chips in der Kasse."],
+  } as Record<OtherFeat, Pair>,
+  medals: { title: "Erfolge", count: "{a} von {b}", got: "Erfolg geschafft", hidden: "Noch nicht geschafft", secret: "Geheim", secretText: "Findet es selbst heraus.", on: "Am {date}", parts: ["Aufträge", "Gewonnene Chips", "Enden", "Geheim"], chips: "{a} von {b}" },
   /** Frau Muräne. One line per visit, chosen by what happened last. */
   creditorLines: {
     first: ["Willkommen an Bord. Atmen kostet nichts. Noch nicht.", "Sie sind also die neue Crew. Ich habe mir Schwimmende vorgestellt.", "Die erste Rechnung ist klein. Ich will Sie ja nicht verschrecken.", "Ich verleihe Geld, Zeit und ungern mein Mitgefühl.", "Unterschreiben Sie hier. Und hier. Und auf der nassen Stelle.", "Man sagte mir, Sie könnten rechnen. Wir werden sehen."],
@@ -231,7 +245,7 @@ export const de = {
   },
   ask: { title: "{name} zielt mit der Pfandharpune auf dich", text: "Gibst du dein Teil her: {part}? Das deckt bis zu {amount} der Rechnung.", yes: "Ja, nimm es", no: "Nein, meins", left: "{n} s" },
   notes: {
-    "note.back": "{name} ist wieder da", "note.joined": "{name} kommt an Bord", "note.asleep": "{name} ist eingenickt (Verbindung weg)",
+    "note.hatsBack": "Die Möwe lässt eure Hüte wieder fallen", "note.back": "{name} ist wieder da", "note.joined": "{name} kommt an Bord", "note.asleep": "{name} ist eingenickt (Verbindung weg)",
     "note.lifebuoy": "Rettungsring! Die Kasse ist leer, aber ihr schwimmt noch.", "note.hook": "Doppelhaken! {name} holt extra viel raus", "note.police": "Die Police zahlt {name} einen Teil zurück",
     "note.won": "{name} gewinnt {amount} bei {game}", "note.lost": "{name} verliert {amount} bei {game}", "note.bet": "{name} setzt {amount} bei {game}", "note.betPick": "{name} setzt {amount} auf {pick}",
     "note.betAll": "{name} setzt ALLES ({amount}) bei {game}", "note.chore": "{name}: {chore}, plus {amount}", "note.task": "Geschafft: {task}", "note.saved": "{name} bekommt {amount} zurück",

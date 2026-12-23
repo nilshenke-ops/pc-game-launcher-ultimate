@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { errors, me, phase, state } from "./helpers";
+import { codeOf, errors, me, sail, state } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -19,8 +19,9 @@ test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spi
   await p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
   await p.getByTestId("name").fill("Mia");
   await p.getByTestId("create").click();
+  const code = await codeOf(p);
   await p.getByTestId("start").click();
-  await phase(p, "round", 40_000);
+  await sail([p], code);
   const id = await me(p);
   const walk = async () => {
     const from = await world<{ x: number; z: number }>(p, "w.position()");

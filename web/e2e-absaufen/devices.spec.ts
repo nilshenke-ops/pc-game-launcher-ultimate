@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
-import { errors, me, phase, state } from "./helpers";
+import { board, errors, me, phase, state } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -27,7 +27,7 @@ async function open(browser: Browser, path: string, o: BrowserContextOptions = {
 const ready = (p: Page) => p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
 const press = (p: Page, i: number) => p.evaluate((n) => (window as unknown as Win).__pad.press(n), i);
 const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "");
-const A = 0, B = 1, X = 2, UP = 12, DOWN = 13;
+const A = 0, B = 1, X = 2, VIEW = 8, UP = 12, DOWN = 13;
 /** Moves with the cross until the wanted button has the focus. */
 async function to(p: Page, id: string) { for (const d of [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, UP, UP, UP, UP, UP, UP, UP, UP]) { if (await focused(p) === id) return; await press(p, d); } expect(await focused(p)).toBe(id); }
 
@@ -41,6 +41,8 @@ test("„Meine Spiele“ zeigt das Spiel ohne PC, ein Klick startet es, allein s
   await p.getByTestId("name").fill("Mia");
   await p.getByTestId("alone").click();
   await p.getByTestId("start").click();
+  await phase(p, "harbour");
+  await board(p);
   await phase(p, "round", 40_000);
   await expect(p.getByTestId("till")).toHaveAttribute("data-money", /^[1-9]\d*$/);
   const id = await me(p), money = (await state(p)).money;
@@ -63,6 +65,8 @@ test("Handy: Hochformat zeigt das Dreh-Schild, quer verschwindet es; am Computer
   await p.getByTestId("name").fill("Tom");
   await p.getByTestId("alone").tap();
   await p.getByTestId("start").tap();
+  await phase(p, "harbour");
+  await p.getByTestId("plan").tap(); await p.getByTestId("tab-plan").tap(); await p.getByTestId("boat").tap();
   await phase(p, "round", 40_000);
   await expect(p.locator(".ab-touch")).toBeVisible();
   await p.setViewportSize({ width: 390, height: 844 });
@@ -82,6 +86,10 @@ test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem
   await p.waitForFunction(() => (window as unknown as Win).__absaufen.ui().state?.phase === "lobby");
   expect(await p.evaluate(() => (window as unknown as Win).__absaufen.ui().pad)).toBe("ps");
   await to(p, "start"); await press(p, A);
+  await phase(p, "harbour");
+  await press(p, VIEW); // the harbour map, then into the boat
+  await expect(p.getByTestId("boat")).toBeVisible();
+  await to(p, "boat"); await press(p, A);
   await phase(p, "round", 40_000);
   await expect(p.locator(".ab-touch")).toHaveCount(0); // the touch buttons make room
   // the left stick walks
@@ -96,7 +104,7 @@ test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem
   await press(p, B);
   await expect(p.getByRole("heading", { name: "Controller" })).toBeHidden();
   // a table: the panel opens, the stake is placed with A
-  await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: "slots" }); });
+  await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: w.__absaufen.ui().state.tables.find((t: { game: string }) => t.game === "dice").id }); });
   await expect(p.getByTestId("place")).toBeVisible();
   await to(p, "place");
   await press(p, B);

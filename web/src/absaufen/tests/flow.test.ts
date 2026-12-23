@@ -3,7 +3,7 @@ import { levelWith, setup } from "./helpers";
 import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
 import { buildLevel, HARBOUR, harbourLevel, lobbyLevel, type Level } from "../shared/level";
 import { newBody, stepBody } from "../shared/movement";
-import { QUESTS, questBet, questResult, type Result } from "../shared/quests";
+import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
 
 describe("levels", () => {
   /** Flood fill on a 25 cm grid with the real movement rules. */
@@ -133,7 +133,7 @@ describe("harbour", () => {
     for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed * 13 }); g.toHarbour(); const q = QUESTS.find((x) => x.id === g.room.state.quest!.id)!, l = buildLevel(g.room.state.seed, 0); if (q.games) expect(q.games.some((x) => l.tables.some((t) => t.game === x))).toBe(true); }
     const lv = levelWith(buildLevel, 0, ["roulette"]), g = setup(1, { level: lv }); g.toHarbour(); g.room.state.quest!.id = "redtide"; const marks = g.room.state.marks, reward = g.room.state.quest!.reward;
     g.send(0, { t: "quest", take: true }); g.sail(); g.setMoney(1e6); const id = g.table("roulette");
-    for (let i = 0; i < 12 && !g.room.state.quest!.done; i++) { g.send(0, { t: "bet", table: id, amount: 100, pick: 37 }); g.run(21.5); }
+    for (let i = 0; i < 16 && !g.room.state.quest!.done; i++) { g.send(0, { t: "bet", table: id, amount: 100, pick: 37 }); g.run(21.5); }
     expect(g.room.state.quest!.done).toBe(true); expect(g.room.state.marks - marks).toBeGreaterThanOrEqual(reward);
   });
   it("shows every source of marks on its own", () => {
@@ -201,11 +201,41 @@ describe("items", () => {
 
 describe("orders", () => {
   const r = (o: Partial<Result>): Result => ({ game: "roulette", amount: 100, factor: 2, profit: 100, pick: 37, share: 0.1, tags: [], ...o });
-  it("has ten orders per section with every table covered", () => { for (let s = 0; s < 4; s++) expect(QUESTS.filter((x) => x.section === s).length).toBeGreaterThanOrEqual(10); expect(new Set(QUESTS.map((x) => x.id)).size).toBe(QUESTS.length); });
+  it("has 42 orders, 10 / 9 / 10 / 13 per section, each with a table that can stand there", () => {
+    expect([0, 1, 2, 3].map((x) => QUESTS.filter((d) => d.section === x).length)).toEqual([10, 9, 10, 13]); expect(new Set(QUESTS.map((x) => x.id)).size).toBe(42);
+    for (const d of QUESTS) if (d.games) expect(d.games.some((x) => SECTION_GAMES[d.section].includes(x)), d.id).toBe(true);
+  });
   it("counts wins, streaks, losses and stakes", () => {
     expect(questResult({ id: "redtide", progress: 0, done: false }, r({}))).toBe(1); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ share: 0.05 }))).toBe(0); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ pick: 38 }))).toBe(0);
     expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 0 }))).toBe(0); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 1 }))).toBe(2); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({}))).toBe(3);
-    expect(questResult({ id: "krakenfood", progress: 1, done: false }, r({ game: "tower", factor: 0 }))).toBe(2); expect(questResult({ id: "stoneface", progress: 0, done: false }, r({ game: "poker", factor: 1, tags: ["nohold"] }))).toBe(1);
-    expect(questBet({ id: "regular", progress: 240, done: false }, "slots", 0.2)).toBe(250); expect(questBet({ id: "bigfin", progress: 0, done: false }, "slots", 0.39)).toBe(0); expect(questBet({ id: "bigfin", progress: 0, done: false }, "slots", 0.4)).toBe(1);
+    expect(questResult({ id: "tailwind4", progress: 2, done: false }, r({ share: 0.01 }))).toBe(2); expect(questResult({ id: "tailwind4", progress: 2, done: false }, r({ factor: 0, share: 0.01 }))).toBe(2); // tiny stakes neither help nor hurt
+    expect(questResult({ id: "armwrestling", progress: 1, done: false }, r({ game: "tower", factor: 0 }))).toBe(2); expect(questResult({ id: "newcards", progress: 0, done: false }, r({ game: "poker", factor: 2, tags: ["nohold"] }))).toBe(1); expect(questResult({ id: "newcards", progress: 0, done: false }, r({ game: "poker", factor: 1, tags: ["nohold"] }))).toBe(0);
+    expect(questResult({ id: "krakenbroke", progress: 20, done: false }, r({ game: "blackjack", profit: 100, share: 0.1 }))).toBe(30);
+    expect(questBet({ id: "generous", progress: 140, done: false }, "slots", 0.2)).toBe(150); expect(questBet({ id: "bigfish3", progress: 0, done: false }, "slots", 0.34)).toBe(0); expect(questBet({ id: "bigfish3", progress: 0, done: false }, "slots", 0.35)).toBe(1); expect(questBet({ id: "spinner", progress: 0, done: false }, "slots", 0.35)).toBe(0);
+  });
+});
+
+describe("feats", () => {
+  const got = (g: ReturnType<typeof setup>, i = 0) => g.inbox.get(g.conns[i])!.flatMap((m) => (m.t === "feat" ? [m.id] : []));
+  it("has 56 of them: 42 orders, 5 for chips, 4 endings, 5 secrets", () => {
+    expect(FEATS).toHaveLength(56); expect(new Set(FEATS).size).toBe(56); expect(FEATS.filter((x) => x.startsWith("quest:"))).toHaveLength(42); expect(CHIP_FEATS.map(([, n]) => n)).toEqual([1e6, 1e7, 1e8, 1e9, 1e10]); expect(FEATS.filter(isSecret)).toHaveLength(5);
+  });
+  it("confirms an order that was done, and only then", () => {
+    const g = setup(2, { level: levelWith(buildLevel, 0, ["roulette"]) }); g.toHarbour(); g.room.state.quest!.id = "bigfish2"; g.send(0, { t: "quest", take: true }); g.sail(); g.setMoney(1e6); const stake = Math.ceil(g.room.state.bill * 0.3);
+    for (let i = 0; i < 3; i++) { expect(got(g)).toEqual([]); g.send(0, { t: "bet", table: g.table("roulette"), amount: stake, pick: 37 }); g.run(21.5); }
+    expect(got(g)).toEqual(["quest:bigfish2"]); expect(got(g, 1)).toEqual(["quest:bigfish2"]);
+  });
+  it("adds up the chips of all trips from what the device brings along, once", () => {
+    const g = setup(2, { level: levelWith(buildLevel, 0, ["roulette"]) }); g.send(0, { t: "life", won: 999_990 }); g.send(0, { t: "life", won: 5e9 }); expect(got(g)).toEqual([]); g.startRound(); g.setMoney(1e5);
+    for (let i = 0; i < 8 && !got(g).length; i++) { g.send(1, { t: "bet", table: g.table("roulette"), amount: 100, pick: 37 }); g.run(21.5); }
+    expect(got(g)).toEqual(["chips1"]); expect(got(g, 1)).toEqual([]);
+  });
+  it("knows the secrets", () => {
+    const dry = setup(1); dry.startRound(); dry.room.state.lifebuoy = false; dry.setMoney(0); dry.payday(); dry.run(12); expect(got(dry)).toEqual(["sunk", "dry"]);
+    const zero = setup(1); zero.startRound(); zero.setMoney(zero.room.state.bill); zero.payday(); expect(got(zero)).toEqual(["zero"]);
+    const pawn = setup(2); pawn.toHarbour(); for (const part of ["eye", "mouth", "legs"]) pawn.each({ t: "pawn", part }); expect(got(pawn)).toEqual(["pawnCrew"]);
+    const dance = setup(6); dance.startRound(); for (let i = 0; i < 5; i++) dance.send(i, { t: "emote", emote: "dance" }); expect(got(dance)).toEqual([]); dance.send(5, { t: "emote", emote: "dance" }); expect(got(dance)).toEqual(["dance6"]);
+    const gull = setup(1); gull.startRound(); const room = gull.room as unknown as { events: { at: number; id: string }[]; elapsed: number };
+    room.events = [{ at: room.elapsed + 1, id: "seagull" }, { at: room.elapsed + 55, id: "seagull" }]; gull.run(15); expect(gull.room.state.players[0].hat).toBe(false); gull.run(32); expect(gull.room.state.players[0].hat).toBe(true); expect(got(gull)).toEqual([]); gull.run(25); expect(got(gull)).toEqual(["gull2"]);
   });
 });

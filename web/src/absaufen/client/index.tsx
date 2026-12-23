@@ -17,7 +17,7 @@ import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
 import { language, useSettings } from "./settings";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
-import { Hud } from "./ui/Hud";
+import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
 import { Ask, BookSheet, Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
 import { Briefing, Finale, Payday, Result, Scene } from "./ui/Phases";
@@ -149,7 +149,7 @@ export default function Absaufen() {
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
-          <Hud />
+          <Hud /><FeatCard />
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}

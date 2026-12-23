@@ -16,7 +16,9 @@ export interface Settings {
   /** "" = the language of the website */
   lang: "" | "de" | "en";
   /** Bought clothes stay on this device, e.g. "top:5" */
-  clothes: string[]; feats: FeatId[]; photos: number;
+  clothes: string[]; /** feat → when it was earned */ feats: Record<FeatId, number>;
+  /** Chips won over all trips, and how much of the running trip is already in it */
+  life: number; lifeTrip: { token: string; won: number };
   endless: { round: number; money: number; at: number }[]; bestHoops: number;
 }
 export const language = (s: Pick<Settings, "lang"> = settings()) => s.lang || getLanguage();
@@ -27,7 +29,7 @@ const KEY = "pgl.absaufen.settings";
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, hintsSeen: [],
-  showTime: true, mild: false, lang: "", clothes: [], feats: [], photos: 0, endless: [], bestHoops: 0,
+  showTime: true, mild: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 function load(): Settings {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings> }; } catch { return defaults; }

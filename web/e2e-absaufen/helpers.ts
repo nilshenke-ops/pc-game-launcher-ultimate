@@ -47,26 +47,43 @@ export const phase = (p: Page, name: string, timeout = 15_000) => p.waitForFunct
 export const cutLine = (p: Page) => p.evaluate(() => (window as unknown as Win).__absaufen.world.net.drop());
 export const look = (p: Page, yaw: number) => p.evaluate((y) => (window as unknown as Win).__absaufen.world.look(y, 0), yaw);
 
-/** Everybody ready, the captain starts, straight into the round. */
-export async function start(all: Page[], code: string) {
+/** Everybody ready, the captain casts off, the crew stands in the harbour. */
+export async function harbour(all: Page[]) {
   await Promise.all(all.slice(1).map((p) => p.getByTestId("ready").click()));
   await expect(all[0].getByTestId("start")).toBeEnabled();
   await all[0].getByTestId("start").click();
-  await phase(all[0], "briefing");
-  await ctl("phase", code, { left: 0 });
-  await Promise.all(all.map((p) => phase(p, "round")));
+  await Promise.all(all.map((p) => phase(p, "harbour")));
+}
+export async function board(p: Page) {
+  await p.getByTestId("plan").click();
+  await p.getByTestId("tab-plan").click();
+  await p.getByTestId("boat").click();
+}
+/** Everybody gets into the boat, it takes the crew to the ship, the round begins. */
+export async function sail(all: Page[], code: string) {
+  await Promise.all(all.map(board));
+  await phase(all[0], "briefing", 30_000);
+  if (code) await ctl("phase", code, { left: 0 });
+  await Promise.all(all.map((p) => phase(p, "round", 30_000)));
+}
+/** Through lobby and harbour into the round. With `games` the deck is dealt until those tables are on board. */
+export async function start(all: Page[], code: string, games = "") {
+  await harbour(all); await sail(all, code);
+  if (games) { await ctl("deal", code, { n: 1, game: games }); await Promise.all(all.map((p) => p.waitForFunction((g) => { const s = (window as unknown as Win).__absaufen.ui().state; return s?.phase === "round" && g.split(",").every((x) => s.tables.some((t: { game: string }) => t.game === x)); }, games))); }
 }
 /** Walks up to a table (by remote control) and opens it with the E key like a player. */
 export async function openTable(p: Page, name: string, code: string, game: string) {
-  await ctl("tp", code, { table: game, name });
+  const spot = (await ctl("tp", code, { table: game, name })).tables.find((t: { game: string }) => t.game === game);
+  await p.waitForFunction(([x, z]) => { const q = (window as unknown as Win).__absaufen.world.position(); return Math.hypot(q.x - x, q.z - z) < 3; }, [spot.x, spot.z] as const);
   await look(p, 0);
-  await p.waitForFunction((g) => (window as unknown as Win).__absaufen.ui().focus?.id === g, game);
+  await p.waitForFunction((id) => (window as unknown as Win).__absaufen.ui().focus?.id === id, spot.id as string);
   await p.keyboard.press("e");
   await expect(p.getByTestId("place")).toBeVisible();
 }
-export async function bet(p: Page, chip: string, pick?: number) {
-  if (pick !== undefined) await p.locator(".ab-pick").nth(pick).click();
-  await p.locator(`.ab-chip-${chip}`).click();
+/** Chips count from 0: 1, 5, 10 and 25 % of the bill. */
+export async function bet(p: Page, chip: number, pick?: number) {
+  if (pick !== undefined) await p.getByTestId(`pick-${pick}`).click();
+  await p.getByTestId(`chip-${chip}`).click();
   await p.getByTestId("place").click();
 }
 /** The same amount in every till and in the server's ledger. */
