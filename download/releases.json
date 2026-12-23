@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.217.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.217.0/PCGameLauncherCompanion.exe",
+    "size": 129925583,
+    "sha256": "c10ec3b4622bc021c3916f7e31807754c1ff39fdd0aa17ef9101d149c5fa94b5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.217.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.217.0/PCGameLauncherCompanion-3.217.0-win-x64.zip",
+      "size": 124046525,
+      "sha256": "f7f1f718a52a306e785900328a5d9ac37a44ae6dcf12f9946b428c83e8270b7a"
+    },
+    "notes": "**Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen. · **Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken. · **Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol.",
+    "changes": {
+      "neu": [
+        "**Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen.",
+        "**Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken.",
+        "**Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol."
+      ],
+      "verbessert": [
+        "**Poker online:** 40 Sekunden pro Zug, die nächste Hand kommt von selbst. Nach dem Neuladen behältst du deinen Platz, und fällt das austeilende Gerät aus, macht ein anderes weiter.",
+        "Poker: Namensschilder am Rand sind auf dem Handy nicht mehr angeschnitten."
+      ],
+      "behoben": []
+    },
+    "signature": "kRZlClAe8yzih5V0ly4Y4d5EgvsSDL8cinJ2UmLi34nCy8bxIDzBvKsjFzLOuh0B3z8cW9XYujlNB9HqrzlvtQ=="
+  },
+  {
     "version": "3.216.1",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1279,29 +1308,5 @@
       "behoben": []
     },
     "signature": "yBPqYE8XxWev3dgjD+Mrmx0rVYzUNOX3lujH0B8VgfrApHGu5y9kHepQxu3WUKfYq8jCKv4xAmBKbkDi900yqw=="
-  },
-  {
-    "version": "3.176.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion.exe",
-    "size": 109572328,
-    "sha256": "56dfe85c64015d8f39ef600944ee9917f398f07ebbe45a390facf2e04f5667da",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.176.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.176.0/PCGameLauncherCompanion-3.176.0-win-x64.zip",
-      "size": 103834069,
-      "sha256": "5a6ae07471b3a97a403fde5cd8110ed9b4d0f76641c2e3914e927948d4255312"
-    },
-    "notes": "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: Die Punkte-Karte sitzt auch im Querformat mittig über der Bahn, mit Abstand zum Rand."
-      ],
-      "behoben": []
-    },
-    "signature": "Dsm0f4/Wy5dbvOD+6B1xe5nJMX4VH2LqaXF9U2OcKNaPWzVwPQg6Ks4T6BeuwxHXs3Ha0zmVzXduk/gb0mGUrQ=="
   }
 ]
