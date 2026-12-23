@@ -150,3 +150,22 @@ test("Tauziehen und Air-Hockey: auch der Zweite kann starten, gleicher Stand, Re
   await b.mouse.up(); await a.waitForTimeout(600); await expect.poll(async () => (await score(a)) === (await score(b)) && /^\d+:\d+$/.test(await score(a))).toBe(true);
   await expect(a.locator(".net-wait")).toHaveCount(0); expect(errors).toEqual([]);
 });
+
+test("Poker: jeder sieht nur seine Karten, Züge kommen an, Neuladen behält den Platz", async ({ browser }) => {
+  const mode = { "pgl.mg.pk.mode": "online" }, a = await person(browser, "Anna", mode), b = await person(browser, "Ben", mode), both = [a, b];
+  await together(a, b, "/poker");
+  await b.getByRole("button", { name: "Spiel starten" }).click(); // not only the one who made the room can start
+  for (const p of both) { await expect(p.locator(".pk-seat")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-face")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(2); }
+  const cards = (p: Page) => p.locator(".pk-seat .pc-card:not(.down)").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
+  const mine = await cards(b); expect(mine).not.toEqual(await cards(a));
+  await b.reload(); await b.getByRole("button", { name: "Beitreten" }).waitFor(); // same tab, same player
+  const code = (await a.locator(".mg-room-code").innerText()).trim();
+  await b.getByLabel("Raumcode").fill(code); await b.getByRole("button", { name: "Beitreten" }).click();
+  await expect.poll(() => cards(b)).toEqual(mine);
+  // both pay until all five cards are open and the hands are compared
+  for (let i = 0; i < 12 && await a.locator(".pk-say.win").count() === 0; i++) for (const p of both) { const k = p.locator(".pk-actions button").nth(1); if (await k.isVisible()) await k.click({ timeout: 1500 }).catch(() => undefined); await p.waitForTimeout(150); }
+  for (const p of both) { await expect(p.locator(".pk-say.win").first()).toBeVisible(); await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(0); await expect(p.locator(".pk-board .pc-card")).toHaveCount(5); }
+  expect(await a.locator(".mg-status").innerText()).toBe(await b.locator(".mg-status").innerText());
+  for (const p of both) await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(2, { timeout: 15_000 }); // the next hand comes by itself
+  expect(errors).toEqual([]);
+});

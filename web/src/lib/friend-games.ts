@@ -21,6 +21,7 @@ export const INVITE_GAMES: InviteSpec[] = [
   { id: "wirbel", key: "pgl.mg.wb.mode", value: "online" },
   { id: "romme", key: "pgl.mg.rm.mode", value: "online" },
   { id: "ladders", key: "pgl.mg.ld.mode", value: "online" },
+  { id: "poker", key: "pgl.mg.pk.mode", value: "online" },
   { id: "words", key: "pgl.mg.wr.mode", value: "online" },
   { id: "soccer", key: "pgl.mg.so.mode", value: "online" },
   { id: "hockey", key: "pgl.mg.ah.mode", value: "online" },

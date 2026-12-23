@@ -34,7 +34,7 @@ describe("friends live", () => {
   it("accepts an invite to any online game, but not to an unknown one", () => {
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "ttt" })).toBe(true);
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "c4" })).toBe(true);
-    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "poker" })).toBe(false);
+    expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "tetris" })).toBe(false);
     expect(validMsg({ a: "inv", n: "Nils", c: "ABC234", room: "XYZ789", g: "../x" })).toBe(false);
   });
   it("accepts a well-formed chat message only", () => {

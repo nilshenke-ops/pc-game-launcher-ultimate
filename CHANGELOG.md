@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.217.0 – 2026-12-23
+
+### Neu
+- **Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen.
+- **Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken.
+- **Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol.
+
+### Verbessert
+- **Poker online:** 40 Sekunden pro Zug, die nächste Hand kommt von selbst. Nach dem Neuladen behältst du deinen Platz, und fällt das austeilende Gerät aus, macht ein anderes weiter.
+- Poker: Namensschilder am Rand sind auf dem Handy nicht mehr angeschnitten.
+
+### Hinweis
+- Nullpegel hat noch keinen Online-Modus.
+
 ## 3.216.1 – 2026-12-23
 ### Verbessert
 - Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen
