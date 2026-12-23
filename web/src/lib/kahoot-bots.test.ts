@@ -7,7 +7,7 @@ import worker from "../../../cloud-account-worker/src/index.js";
 import {
   BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, browserBotDeps, combineSessionToken, duplicateBotName, evalArithmetic,
   fetchKahootSession, kahootSocketUrl, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices,
-  pickSliderValue, solveChallenge,
+  pickPinPoint, pickScaleValue, pickSliderValue, pickTextAnswer, solveChallenge,
   type AnswerSettings, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
@@ -357,7 +357,7 @@ describe("KahootBot: Beitritt über CometD", () => {
 });
 
 describe("Kahoot-Fragen und Farbwahl", () => {
-  it("liest Quiz-, Umfrage-, Mehrfachauswahl-, Schieberegler- und Puzzle-Fragen", () => {
+  it("liest Quiz-, Umfrage-, Mehrfachauswahl-, Schieberegler-, Puzzle-, Text-, Skala- und Pin-Fragen", () => {
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "quiz", gameBlockLayout: "CLASSIC", quizQuestionAnswers: [4, 2] }))
       .toEqual({ kind: "choice", type: "quiz", index: 0, layout: "CLASSIC", choices: 4 });
     expect(parseKahootQuestion({ gameBlockIndex: 1, type: "quiz", quizQuestionAnswers: [4, 3] }))
@@ -395,11 +395,30 @@ describe("Kahoot-Fragen und Farbwahl", () => {
       .toEqual({ kind: "slider", type: "slider", index: 14, min: 0, max: 10, step: 2 });
     expect(parseKahootQuestion({ gameBlockIndex: 15, type: "slider" }))
       .toEqual({ kind: "slider", type: "slider", index: 15, min: 0, max: 100, step: 1 });
-    // Open text, word cloud, pin, scale and content blocks are not answered.
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "open_ended" })).toBeNull();
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "word_cloud" })).toBeNull();
-    expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "pin_it" })).toBeNull();
+    // Open text, word cloud and brainstorm blocks: the answer is a short text.
+    expect(parseKahootQuestion({ gameBlockIndex: 16, type: "open_ended" }))
+      .toEqual({ kind: "text", type: "open_ended", index: 16, maxLength: 20 });
+    expect(parseKahootQuestion({ questionIndex: 17, gameBlockType: "word_cloud" }))
+      .toEqual({ kind: "text", type: "word_cloud", index: 17, maxLength: 20 });
+    expect(parseKahootQuestion({ gameBlockIndex: 18, type: "brainstorming", numberOfAnswersAllowed: 3 }))
+      .toEqual({ kind: "text", type: "brainstorming", index: 18, maxLength: 75 });
+    // Scale (likert 1–5, custom start/end) and NPS (0–10): the answer is one whole number.
+    expect(parseKahootQuestion({ gameBlockIndex: 19, type: "scale", start: 1, end: 5, scaleType: "likert" }))
+      .toEqual({ kind: "scale", type: "scale", index: 19, min: 1, max: 5 });
+    expect(parseKahootQuestion({ gameBlockIndex: 20, gameBlockType: "scale", scaleRange: { start: 2, end: 8, type: "custom" } }))
+      .toEqual({ kind: "scale", type: "scale", index: 20, min: 2, max: 8 });
+    expect(parseKahootQuestion({ gameBlockIndex: 21, type: "scale" }))
+      .toEqual({ kind: "scale", type: "scale", index: 21, min: 1, max: 5 });
+    expect(parseKahootQuestion({ gameBlockIndex: 22, type: "nps" }))
+      .toEqual({ kind: "scale", type: "nps", index: 22, min: 0, max: 10 });
+    // Pin blocks: the answer is a point on the image.
+    expect(parseKahootQuestion({ gameBlockIndex: 23, type: "drop_pin" }))
+      .toEqual({ kind: "pin", type: "drop_pin", index: 23 });
+    expect(parseKahootQuestion({ questionIndex: 24, gameBlockType: "pin_it" }))
+      .toEqual({ kind: "pin", type: "pin_it", index: 24 });
+    // Content blocks and unknown types are not answered.
     expect(parseKahootQuestion({ questionIndex: 0, gameBlockType: "content" })).toBeNull();
+    expect(parseKahootQuestion({ questionIndex: 0, type: "something_new" })).toBeNull();
     expect(parseKahootQuestion(null)).toBeNull();
     expect(parseKahootQuestion({})).toBeNull();
   });
@@ -417,7 +436,7 @@ describe("Kahoot-Fragen und Farbwahl", () => {
     expect(pickBotChoice({ mode: "auto", color: 0 }, 4, () => 1.5)).toBe(3);
   });
 
-  it("rät gültige Schieberegler-Werte, Puzzle-Reihenfolgen und Mehrfachauswahl-Antworten", () => {
+  it("rät gültige Schieberegler-Werte, Puzzle-Reihenfolgen, Mehrfachauswahl-Antworten, Skalen, Pins und Texte", () => {
     const half = () => 0.5;
     expect(pickSliderValue(102000, 399000, 3000, half)).toBe(252000);
     expect(pickSliderValue(102000, 399000, 3000, () => 0)).toBe(102000);
@@ -435,6 +454,28 @@ describe("Kahoot-Fragen und Farbwahl", () => {
     expect(pickMultiChoices(6, half)).toEqual([3]);
     expect(pickMultiChoices(4, () => 0.75)).toEqual([3]);
     expect(pickMultiChoices(4, () => 0.1)).toEqual([0, 1, 2, 3]);
+
+    expect(pickScaleValue(1, 5, half)).toBe(3);
+    expect(pickScaleValue(1, 5, () => 0)).toBe(1);
+    expect(pickScaleValue(1, 5, () => 0.999)).toBe(5);
+    expect(pickScaleValue(0, 10, half)).toBe(5);
+    expect(pickScaleValue(5, 5, half)).toBe(5);
+
+    expect(pickPinPoint(half)).toEqual({ x: 50, y: 50 });
+    expect(pickPinPoint(() => 0)).toEqual({ x: 0, y: 0 });
+    expect(pickPinPoint(() => 0.999)).toEqual({ x: 99.9, y: 99.9 });
+
+    // Text guesses are never empty and always fit the limit of the question type.
+    expect(pickTextAnswer(20, () => 0)).toBe("Ja");
+    expect(pickTextAnswer(20, () => 0.999)).toBe("100");
+    expect(pickTextAnswer(20, half)).toBe("Baum");
+    expect(pickTextAnswer(1, half)).toBe("3");
+    for (let r = 0; r < 1; r += 0.05) {
+      const text = pickTextAnswer(20, () => r);
+      expect(text.length).toBeGreaterThan(0);
+      expect(text.length).toBeLessThanOrEqual(20);
+      expect(text.trim()).toBe(text);
+    }
   });
 });
 
@@ -486,8 +527,8 @@ describe("KahootBot: Antworten", () => {
     expect(h.answers()).toHaveLength(2);
     expect(h.answerContent(1)).toMatchObject({ choice: 1, questionIndex: 1, type: "quiz" });
 
-    // Open text questions are not answered.
-    h.player(2, { questionIndex: 2, gameBlockType: "open_ended" });
+    // Info/content blocks are not answered.
+    h.player(2, { questionIndex: 2, gameBlockType: "content" });
     h.advance(1000);
     expect(h.answers()).toHaveLength(2);
 
@@ -533,7 +574,7 @@ describe("KahootBot: Antworten", () => {
     expect(h.answerContent(4)).toMatchObject({ choice: 2, questionIndex: 4 });
   });
 
-  it("beantwortet Schieberegler, Puzzle, Mehrfachauswahl und Umfragen", async () => {
+  it("beantwortet Schieberegler, Puzzle, Mehrfachauswahl, Umfragen, Text-, Skala- und Pin-Fragen", async () => {
     const h = await joinedBot({ random: () => 0.5 });
 
     // Jumble: live QuestionStart packet (gameBlockIndex, type jumble, numberOfChoices).
@@ -571,10 +612,49 @@ describe("KahootBot: Antworten", () => {
     h.advance(1000);
     expect(h.answers()).toHaveLength(4);
 
-    // Open text blocks stay unanswered.
+    // Open text, word cloud and brainstorm blocks: a short text answer that fits the limit.
     h.player(2, { gameBlockIndex: 12, type: "open_ended" });
+    h.advance(375);
+    expect(h.answers()).toHaveLength(5);
+    expect(h.answerContent(4)).toEqual({ type: "open_ended", text: "Baum", questionIndex: 12 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "text", type: "open_ended", text: "Baum" } });
+
+    h.player(2, { gameBlockIndex: 13, type: "word_cloud" });
+    h.advance(375);
+    expect(h.answerContent(5)).toEqual({ type: "word_cloud", text: "Baum", questionIndex: 13 });
+
+    h.player(2, { gameBlockIndex: 14, type: "brainstorming", numberOfAnswersAllowed: 3 });
+    h.advance(375);
+    expect(h.answerContent(6)).toEqual({ type: "brainstorming", text: "Baum", questionIndex: 14 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "text", type: "brainstorming", text: "Baum" } });
+
+    // Scale and NPS: one whole number inside the range.
+    h.player(2, { gameBlockIndex: 15, type: "scale", start: 1, end: 5, scaleType: "likert" });
+    h.advance(375);
+    expect(h.answerContent(7)).toEqual({ type: "scale", choice: 3, questionIndex: 15 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "scale", type: "scale", value: 3 } });
+
+    h.player(2, { gameBlockIndex: 16, type: "nps" });
+    h.advance(375);
+    expect(h.answerContent(8)).toEqual({ type: "nps", choice: 5, questionIndex: 16 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "scale", type: "nps", value: 5 } });
+
+    // Pin blocks: a random point on the image (percent); pin_it also sends the list.
+    h.player(2, { gameBlockIndex: 17, type: "pin_it" });
+    h.advance(375);
+    expect(h.answerContent(9)).toEqual({ type: "pin_it", pin: { x: 50, y: 50 }, choice: [50, 50], questionIndex: 17 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "pin", type: "pin_it", x: 50, y: 50 } });
+
+    h.player(2, { gameBlockIndex: 18, type: "drop_pin" });
+    h.advance(375);
+    expect(h.answerContent(10)).toEqual({ type: "drop_pin", pin: { x: 50, y: 50 }, questionIndex: 18 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "pin", type: "drop_pin", x: 50, y: 50 } });
+    expect(h.answers()).toHaveLength(11);
+
+    // Info/content blocks stay unanswered.
+    h.player(2, { gameBlockIndex: 19, type: "content" });
     h.advance(1000);
-    expect(h.answers()).toHaveLength(4);
+    expect(h.answers()).toHaveLength(11);
   });
 
   it("sendet keine Antwort mehr, wenn der Bot vorher getrennt wird", async () => {

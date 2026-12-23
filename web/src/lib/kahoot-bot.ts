@@ -2,7 +2,7 @@
 // The WebSocket goes directly to kahoot.it; the worker only reserves the session and releases an old controller.
 // If the connection drops during the game, the bot automatically reconnects (relogin with the same cid) with backoff.
 import { combineSessionToken } from "./kahoot-challenge";
-import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices, pickSliderValue, type AnswerSettings, type BotAnswer, type KahootQuestion } from "./kahoot-question";
+import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices, pickPinPoint, pickScaleValue, pickSliderValue, pickTextAnswer, type AnswerSettings, type BotAnswer, type KahootQuestion } from "./kahoot-question";
 import { BotError, disconnectKahootSession, fetchKahootSession, kahootSocketUrl, type KahootSession, type SessionErrorCode } from "./kahoot-session";
 
 export type BotErrorCode = SessionErrorCode | "timeout" | "websocket" | "duplicate-name" | "join-rejected" | "locked" | "two-step" | "unknown";
@@ -523,6 +523,13 @@ export class KahootBot {
         case "multi": answer = { kind: "multi", choices: pickMultiChoices(q.choices, rand) }; break;
         case "jumble": answer = { kind: "jumble", order: pickJumbleOrder(q.tiles, rand) }; break;
         case "slider": answer = { kind: "slider", value: pickSliderValue(q.min, q.max, q.step, rand) }; break;
+        case "text": answer = { kind: "text", type: q.type, text: pickTextAnswer(q.maxLength, rand) }; break;
+        case "scale": answer = { kind: "scale", type: q.type, value: pickScaleValue(q.min, q.max, rand) }; break;
+        case "pin": {
+          const p = pickPinPoint(rand);
+          answer = { kind: "pin", type: q.type, x: p.x, y: p.y };
+          break;
+        }
       }
       this.sendAnswer(q, answer);
     }, delay);
@@ -531,12 +538,16 @@ export class KahootBot {
   private sendAnswer(q: KahootQuestion, answer: BotAnswer) {
     const ws = this.ws;
     if (!ws || ws.readyState !== WS_OPEN) return;
-    // Same answer packets as the current kahoot.it controller: type, choice (color, list of indexes, tile order or
-    // number) and the question's gameBlockIndex. Verified live against kahoot.it for quiz, jumble and slider.
+    // Same answer packets as the current kahoot.it controller: type plus the answer field (color, list of indexes,
+    // tile order, number, text or pin) and the question's gameBlockIndex. Verified live against kahoot.it.
     const content = answer.kind === "choice" ? { type: q.type, choice: answer.color, questionIndex: q.index }
       : answer.kind === "multi" ? { type: q.type, choice: answer.choices, questionIndex: q.index }
       : answer.kind === "jumble" ? { type: "jumble", choice: answer.order, questionIndex: q.index }
-      : { type: "slider", choice: answer.value, questionIndex: q.index };
+      : answer.kind === "slider" ? { type: "slider", choice: answer.value, questionIndex: q.index }
+      : answer.kind === "text" ? { type: answer.type, text: answer.text, questionIndex: q.index }
+      : answer.kind === "scale" ? { type: answer.type, choice: answer.value, questionIndex: q.index }
+      : answer.type === "pin_it" ? { type: "pin_it", pin: { x: answer.x, y: answer.y }, choice: [answer.x, answer.y], questionIndex: q.index }
+      : { type: "drop_pin", pin: { x: answer.x, y: answer.y }, questionIndex: q.index };
     this.send([{
       channel: "/service/controller",
       data: {

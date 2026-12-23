@@ -61,7 +61,13 @@ function answerTag(a: BotAnswer) {
   if (a.kind === "choice") {
     return <span className="khb-answer-tag"><span className={`khb-swatch c${a.color}`} aria-hidden="true" />{colorLabel(a.color)}</span>;
   }
-  const label = a.kind === "slider" ? t("Schieberegler") : a.kind === "jumble" ? t("Puzzle") : t("Mehrfachauswahl");
+  const label =
+    a.kind === "slider" ? t("Schieberegler")
+    : a.kind === "jumble" ? t("Puzzle")
+    : a.kind === "multi" ? t("Mehrfachauswahl")
+    : a.kind === "text" ? (a.type === "word_cloud" ? t("Wortwolke") : a.type === "brainstorming" ? t("Brainstorming") : t("Freitext"))
+    : a.kind === "scale" ? t("Skala")
+    : t("Pin");
   return <span className="khb-answer-tag">{label}</span>;
 }
 
@@ -210,10 +216,10 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
                     </button>
                   ))}
                 </div>
-                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei Quizfragen diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau. Schieberegler, Puzzle und Mehrfachauswahl raten sie unabhängig davon.")}</p>
+                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei Quizfragen diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau. Alle anderen Fragetypen raten sie unabhängig davon.")}</p>
               </>
             ) : (
-              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und raten bei jeder Frage: Farbe, Mehrfachauswahl, Schieberegler-Wert oder Puzzle-Reihenfolge.")}</p>
+              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und raten bei jeder Frage: Farbe, Mehrfachauswahl, Schieberegler-Wert, Puzzle-Reihenfolge, Text, Skala-Wert oder Pin-Position.")}</p>
             )}
           </div>
           {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
@@ -223,7 +229,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
           <button className="btn primary" type="button" disabled={!pinOk || names.length === 0 || busy} onClick={start}><Bot size={16} /> {t("Bots beitreten lassen")}</button>
           {!embedded && <Link className="btn" to="/kahoot"><Gamepad size={16} /> {t("Selbst beitreten")}</Link>}
         </div>
-        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch), Mehrfachauswahl, Schieberegler und Puzzle automatisch; offene Textfragen und andere Fragetypen bleiben unbeantwortet. Starte das Spiel erst, wenn alle Bots beigetreten sind.")}</p>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch), Mehrfachauswahl, Schieberegler, Puzzle, offene Textfragen, Skala- und Pin-Fragen automatisch. Starte das Spiel erst, wenn alle Bots beigetreten sind.")}</p>
       </Card>
       <Card
         title={t("Bots")}

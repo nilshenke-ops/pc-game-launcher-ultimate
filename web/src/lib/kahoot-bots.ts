@@ -3,7 +3,8 @@
 // directly at kahoot.it, solves the challenge Kahoot sends for the connection key and then speaks the CometD/Bayeux
 // handshake over that socket.
 // In the game the bots guess answers for quiz and true/false questions (colored buttons), single-choice polls,
-// multiple select, sliders and puzzles: automatically, or with a color the user picks for the colored buttons.
+// multiple select, sliders, puzzles, open text, scales and pin questions: automatically, or with a color the user
+// picks for the colored buttons.
 export * from "./kahoot-names";
 export * from "./kahoot-question";
 export * from "./kahoot-challenge";
