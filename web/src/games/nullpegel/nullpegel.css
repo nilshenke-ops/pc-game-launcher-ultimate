@@ -420,3 +420,12 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 @media (max-width: 599px), (max-height: 520px) { .np-medals div:not(:last-child) { display: none; } }
 .np-over.draw h1 { color: var(--np-yellow); } .np-pause .np-tasks { margin-top: 14px; }
 @media (max-width: 760px), (max-height: 760px) { .np-over footer { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(8, 30, 35, 0), rgba(8, 30, 35, 0.96) 30%); } }
+/* buy menu on small screens: one tidy head, every item keeps room for its picture below the name */
+@media (max-height: 520px), (max-width: 520px) {
+  .np-buy header { flex-wrap: nowrap; align-items: center; margin-bottom: 6px; } .np-buy header h2 { white-space: nowrap; margin: 0; } .np-buy header h2 small { display: none; }
+  .np-buy-meta { gap: 5px; justify-content: flex-end; } .np-buy-meta kbd { display: none; } .np-buy-meta .np-btn { padding: 4px 9px; font-size: 12px; min-height: 32px; } .np-buy-meta .np-chip { padding: 3px 8px; font-size: 11.5px; } .np-for { font-size: 0; gap: 0; } .np-for select { font-size: 12px; padding: 4px 5px; min-height: 32px; }
+}
+@media (max-height: 520px) and (min-width: 521px) { .np-buy .np-item { min-height: 47px; margin-bottom: 4px; } .np-buy .np-item.plain { min-height: 36px; } .np-buy-grid section { padding: 5px 6px; } .np-buy-grid h3 { margin-bottom: 4px; } .np-buy-meta { flex-wrap: nowrap; } }
+@media (max-width: 520px) { .np-buy .np-item { min-height: 50px; margin-bottom: 4px; padding: 4px 8px; } .np-buy-grid section { padding: 6px; } .np-buy-grid h3 { margin-bottom: 4px; letter-spacing: 0.08em; } .np-buy-grid section:nth-child(5) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; } .np-buy-grid section:nth-child(5) h3 { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .np-vitals { max-width: 236px; flex-wrap: wrap; } .np-vitals .np-money, .np-vitals .np-chip { order: -1; } .np-vitals .np-money { margin-right: 110px; } .np-vitals .np-chip { margin-left: -106px; }
+  .np-buy-grid section:nth-child(5) .np-item { grid-template-columns: minmax(0, 1fr); } .np-buy-grid section:nth-child(5) .np-item .k { display: none; } .np-buy-grid section:nth-child(5) .np-item .p { position: absolute; right: 7px; bottom: 4px; } .np-buy-grid section:nth-child(5) .np-item .r { position: absolute; right: 4px; top: 2px; } .np-buy-foot { display: none; } }

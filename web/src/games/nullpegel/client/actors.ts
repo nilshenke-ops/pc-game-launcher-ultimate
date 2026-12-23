@@ -4,7 +4,7 @@ import { TIMES, WEAPONS } from "../sim/data";
 import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
 import { aimed, angles, stanceOf } from "../sim/skeleton";
-import { BODY, character, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
+import { BODY, character, kitModel, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
 import type { Rig } from "./models";
 import { Ragdoll } from "./ragdoll";
 
@@ -69,7 +69,7 @@ export class Actors {
     const dseen = new Set<number>();
     for (const d of game.drops) {
       dseen.add(d.id); let o = this.drops.get(d.id);
-      if (!o) { o = d.res ? resonatorModel() : plainWeapon(d.gun!.id, d.gun!.skin, d.id * 0.31, !!d.gun!.fn && WEAPONS[d.gun!.id].fn === "silencer"); if (!d.res) { o.rotation.set(0, d.id * 1.7, Math.PI / 2); } this.scene.add(o); this.drops.set(d.id, o); }
+      if (!o) { o = d.res ? resonatorModel() : d.nade ? nadeModel(d.nade) : d.kit ? kitModel() : plainWeapon(d.gun!.id, d.gun!.skin, d.id * 0.31, !!d.gun!.fn && WEAPONS[d.gun!.id].fn === "silencer"); if (d.gun || d.nade) { o.rotation.set(0, d.id * 1.7, Math.PI / 2); } else if (d.kit) o.rotation.y = d.id * 1.7; this.scene.add(o); this.drops.set(d.id, o); }
       o.position.set(d.x, d.y + (d.res ? 0 : 0.04), d.z); if (!d.res) o.rotation.y += dt * 0.0;
     }
     for (const [id, o] of this.drops) if (!dseen.has(id)) { this.scene.remove(o); this.drops.delete(id); }

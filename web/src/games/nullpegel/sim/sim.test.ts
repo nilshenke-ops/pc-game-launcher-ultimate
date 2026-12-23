@@ -36,14 +36,14 @@ describe("nullpegel economy and rounds", () => {
       const c = g.players.find((p) => p.resonator)!; c.x = 16.5; c.z = 22.5; c.y = 0; c.input = { ...emptyInput(), use: true };
       run(g, TIMES.plant + 0.2); c.input = emptyInput();
       expect(g.phase).toBe("planted"); expect(g.res.site).toBe("A");
-      if (defuse) { const d = g.players.find((p) => g.side(p) === 0)!; d.x = c.x + 0.5; d.z = c.z; d.y = 0; d.input = { ...emptyInput(), use: true }; run(g, TIMES.defuse + 0.3); expect(g.lastRound?.reason).toBe("defuse"); expect(g.lastRound?.side).toBe(0); }
+      if (defuse) { const d = g.players.find((p) => g.side(p) === 0)!; d.x = c.x + 0.5; d.z = c.z; d.y = 0; d.input = { ...emptyInput(), use: true, yaw: Math.PI / 2, pitch: -1.2 }; run(g, TIMES.defuse + 0.3); expect(g.lastRound?.reason).toBe("defuse"); expect(g.lastRound?.side).toBe(0); }
       else { run(g, TIMES.fuse + 0.3); expect(g.lastRound?.reason).toBe("boom"); expect(g.lastRound?.side).toBe(1); }
     }
   });
   it("kit halves the defuse time", () => {
     const g = new Game({ seed: 6, humans: 0 }); toLive(g);
     const c = g.players.find((p) => p.resonator)!; c.x = 63.5; c.z = 24.5; c.y = 0; c.input = { ...emptyInput(), use: true }; run(g, TIMES.plant + 0.2); c.input = emptyInput();
-    const d = g.players.find((p) => g.side(p) === 0)!; d.kit = true; d.x = c.x; d.z = c.z + 0.6; d.y = 0; d.input = { ...emptyInput(), use: true }; run(g, TIMES.defuseKit + 0.3);
+    const d = g.players.find((p) => g.side(p) === 0)!; d.kit = true; d.x = c.x; d.z = c.z + 0.6; d.y = 0; d.input = { ...emptyInput(), use: true, pitch: -1.2 }; run(g, TIMES.defuseKit + 0.3);
     expect(g.lastRound?.reason).toBe("defuse");
   });
 });

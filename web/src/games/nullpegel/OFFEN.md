@@ -12,6 +12,8 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Durchschüsse:** Jede Mauer hat ein Material mit einer Tiefe je Meter. Durch ganze Häuser kommt keine Kugel, Kanten, Bretter, Blech und dünne Wände lassen je nach Waffe etwas durch.
 - **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen. Das Spannen kommt mit dem Revolver.
 - **Trefferzonen:** 16 Kapseln aus denselben Gelenkwinkeln, die auch die Figur bewegen. Ausrüstung und Waffe zählen nicht als Körper.
+- **Zurückgeben** geht, solange man kaufen darf und mit der Waffe noch nicht geschossen hat.
+- **Druckwelle:** Sie nimmt den Weg durchs Freie. Wer hinter einer Mauer steht, wird später und schwächer getroffen, ab 24 m Weg gar nicht.
 - **Resonator:** Die Verteidigung erfährt den Ort durch Sehen. Bots dürfen ihn auch am Piepen erkennen (unter 26 m) und sagen ihn dann an. Sonst laufen sie erst zur näheren Station.
 - **Kaufen für andere:** Alles ist übertragbar, bezahlt wird vom eigenen Geld. Eine abgegebene Waffe kommt bei der Rückgabe nicht zurück, wenn sie inzwischen jemand aufgehoben hat.
 - **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.

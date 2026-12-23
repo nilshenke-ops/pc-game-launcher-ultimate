@@ -180,6 +180,11 @@ export class Engine {
   }
   /** Buying goes through here: online the host decides. */
   buy(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.buy(this.me, it, forId); }
+  /** What was bought for oneself in the round before; „again" buys the same. */
+  lastBuy: BuyItem[] = [];
+  private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
+  again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
+  auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
@@ -442,7 +447,7 @@ export class Engine {
       case "defused": { a?.play("defuse", { vol: 0.8 }); if (mine(e.id)) this.xpGain += 25; break; }
       case "boom": { this.blast = [e.x, e.z]; this.fx.boom(e.x, e.y, e.z, true); a?.play("boom", { x: e.x, y: e.y, z: e.z, vol: 3, range: 200, noOcclude: true, verb: 0.8 }); this.shake = 1; break; }
       case "beep": { a?.play("beep", { x: e.x, y: e.y + 0.3, z: e.z, vol: 1.6, range: 35, noOcclude: true }); this.actors.beep(); break; }
-      case "round": {
+      case "round": { this.noteBuy();
         const won = me ? e.winner === me.squad : e.side === 0; const reason = { elim: this.L("Alle Gegner ausgeschaltet", "All enemies eliminated"), time: this.L("Zeit abgelaufen", "Time ran out"), boom: this.L("Resonator ausgelöst", "Resonator triggered"), defuse: this.L("Resonator abgeschaltet", "Resonator shut down") }[e.reason];
         const mvp = g.byId(e.mvp);
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
@@ -594,9 +599,9 @@ export class Engine {
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en"), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
-      inSite: !!g.world.site(me.x, me.z), canBuy: g.canBuy(me), killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
+      inSite: !!g.world.site(me.x, me.z), canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
-      nearDrop: g.drops.some((dr) => !dr.res && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
+      nearDrop: g.drops.some((dr) => dr.gun && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
     };
   }
 }

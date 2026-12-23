@@ -39,10 +39,11 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Teamkampf, Waffenleiter, Zeigen, Controller, Todesübersicht, Auszeichnungen, Tagesaufgaben
 - Ausbau Block 1: Kaufen und Zurückgeben, Bewegung mit Gegensteuern, versteckter Resonator, neue Anzeige, Kaufmenü ohne Scrollen, kleinere Waffenansicht
 - Ausbau Block 2: Trefferzonen am Skelett, Durchschüsse nach Material und Dicke, Nachladen nach den Regeln von 2026, Zielfernrohr in zwei Stufen, Feuerstoß, abnehmbarer Dämpfer, Klick im genauen Augenblick
+- Ausbau Block 4, erster Teil: neue Geldregeln, Kaufen bis 5 s nach Rundenstart, Automatikkauf, Abschalten mit Blickpflicht, Druckwelle nach Weg, Fallenlassen von Boje und Werkzeug
 
 ## Letzte Messung
-- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 459 Runden, Angriff 52,7 %; Werft 414 Runden, Angriff 49,5 %.
-  Je Zehnergruppe 43 bis 60 %. Einzelwerte in `autotest.json`.
+- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 467 Runden, Angriff 52,5 %; Werft 444 Runden, Angriff 46,6 %.
+  Je Zehnergruppe 43 bis 61 %. Einzelwerte in `autotest.json`.
 - Trefferzonen gegen die sichtbare Figur in 11 Haltungen: 79 bis 87 % der Oberfläche liegen in den Zonen (2 cm Spielraum), der Rest ist vor allem Ausrüstung; weitester Punkt 7 cm.
 - Bewegung bei 30, 60, 144 und 240 Bildern pro Sekunde gleich (`sim/core.test.ts`).
 - Online mit zwei Browsern über die echte Raum-Klasse des Servers geprüft, mit und ohne Direktverbindung.

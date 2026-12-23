@@ -151,7 +151,7 @@ export class BotDirector {
     inp.slot = wantSlot;
     // grenade throwing sequence
     if (b.nadeStage > 0 && this.doNade(b, inp)) { p.input = inp; return; }
-    let moveTo: V | null = null, look: V | null = null, stop = false;
+    let moveTo: V | null = null, look: V | null = null, stop = false, down = -0.02;
     if (visible && tgt) {
       this.combat(b, tgt, inp);
       const d = Math.hypot(tgt.x - p.x, tgt.z - p.z);
@@ -196,7 +196,7 @@ export class BotDirector {
         const d = Math.hypot(p.x - res.x, p.z - res.z);
         const threat = [...b.mem.values()].some((m) => t - m.t < 2.5 && Math.hypot(m.x - res.x, m.z - res.z) < 14);
         const mates = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p && Math.hypot(o.x - res.x, o.z - res.z) < 25).length;
-        if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; }
+        if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; look = { x: res.x, z: res.z }; down = Math.atan2(res.y + 0.15 - p.eye, Math.max(0.05, d)); }
         else if (!threat || mates >= 1 || res.fuseEnd - t < 15) moveTo = { x: res.x, z: res.z };
         else moveTo = this.free(res.x + (res.site === "A" ? 10 : -6), res.z + 8);
       } else if (b.lane.length && b.laneI < b.lane.length && t - g.roundStart < 40) moveTo = this.laneGoal(b);
@@ -223,7 +223,7 @@ export class BotDirector {
     if (moveTo && !stop) this.steer(b, moveTo, inp);
     // where to look: threat > hold > path ahead
     if (!look) look = this.pathLook(b);
-    if (look) this.turnTo(b, Math.atan2(-(look.x - p.x), -(look.z - p.z)), -0.02, inp, 4.2);
+    if (look) this.turnTo(b, Math.atan2(-(look.x - p.x), -(look.z - p.z)), down, inp, down < -0.1 ? 9 : 4.2);
     if (inp.use && (side === 1 ? p.resonator : true)) { inp.fwd = 0; inp.right = 0; }
     p.input = inp; this.after(b, inp);
   }

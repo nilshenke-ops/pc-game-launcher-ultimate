@@ -113,24 +113,24 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 ### Ablauf
 
 - [ ] Einspielen mit freiem Kauf, dann Start, sobald alle bereit sind
-- [ ] Kaufzeit 15 Sekunden eingefroren, danach noch bis Sekunde 20 im Startbereich kaufen
-- [ ] Runde 1:55, Anbringen 3,2 s, Zünder 40 s, Abschalten 10 s oder 5 s mit Werkzeug
-- [ ] Werkzeug und Resonator müssen angesehen werden. Vortäuschen von Anbringen und Abschalten ist möglich.
-- [ ] **Explosion** breitet sich als Druckwelle vom Mittelpunkt aus. Wände und Entfernung schwächen den Schaden, berechnet aus der Karte.
-- [ ] Nach dem Rundenende bleibt Zeit zum Weiterkämpfen und Waffensammeln
+- [x] Kaufzeit 15 Sekunden eingefroren, danach noch bis Sekunde 20 im Startbereich kaufen
+- [x] Runde 1:55, Anbringen 3,2 s, Zünder 40 s, Abschalten 10 s oder 5 s mit Werkzeug
+- [x] Werkzeug und Resonator müssen angesehen werden. Vortäuschen von Anbringen und Abschalten ist möglich.
+- [x] **Explosion** breitet sich als Druckwelle vom Mittelpunkt aus. Wände und Entfernung schwächen den Schaden, berechnet aus der Karte.
+- [ ] Nach dem Rundenende bleibt Zeit zum Weiterkämpfen und Waffensammeln → *Stand:* 7 Sekunden, Schießen und Sammeln möglich, im Spiel noch nicht eigens geprüft.
 - [ ] Auszeiten: 3 je Team zu 30 Sekunden, dazu technische Pause
 - [ ] Bis 13 bei höchstens 24 Runden, Verlängerung mit je 3 Runden pro Seite, Unentschieden wählbar
 - [ ] Aufgeben per Abstimmung, Person entfernen per Abstimmung
 
 ### Geld
 
-- [ ] Start 800, höchstens 16.000
-- [ ] Sieg 3.250, durch Resonator oder Abschalten 3.500
-- [ ] Niederlage 1.400, danach +500 je weiterer Niederlage bis 3.400. Ein Sieg senkt die Stufe um eins, statt sie auf null zu setzen.
-- [ ] Anbringen und Abschalten 300 für die Person. Angebracht, aber verloren: 600 zusätzlich fürs Team
-- [ ] Die Verteidigung bekommt für jeden ausgeschalteten Gegner 50 für alle
-- [ ] Angriff, der nach Zeitablauf lebt, bekommt nichts
-- [ ] Anzeige „Mindestens nächste Runde“ im Kaufmenü, damit das Team planen kann
+- [x] Start 800, höchstens 16.000
+- [x] Sieg 3.250, durch Resonator oder Abschalten 3.500
+- [x] Niederlage 1.400, danach +500 je weiterer Niederlage bis 3.400. Ein Sieg senkt die Stufe um eins, statt sie auf null zu setzen.
+- [x] Anbringen und Abschalten 300 für die Person. Angebracht, aber verloren: 600 zusätzlich fürs Team
+- [x] Die Verteidigung bekommt für jeden ausgeschalteten Gegner 50 für alle
+- [x] Angriff, der nach Zeitablauf lebt, bekommt nichts
+- [x] Anzeige „Mindestens nächste Runde“ im Kaufmenü, damit das Team planen kann
 
 ### Kaufmenü
 
@@ -138,12 +138,12 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] **Eigene Auswahl:** pro Seite 15 Waffen, je 5 in drei Gruppen. Startpistole und Varianten wählbar. Vor dem Match einzustellen.
 - [ ] Käufe der Mitspieler sichtbar, Wunsch äußern, für andere kaufen, alles zurückgeben
 - [ ] Kurze verständliche Beschreibung statt Zahlenkolonnen, Werte auf Wunsch
-- [ ] Schnellkauf: letzter Kauf wiederholen, automatisch kaufen, eigene Tastenbelegung je Gegenstand
-- [ ] Rechtsklick gibt zurück. Benutztes lässt sich nicht zurückgeben.
+- [ ] Schnellkauf: letzter Kauf wiederholen, automatisch kaufen, eigene Tastenbelegung je Gegenstand → *Stand:* letzter Kauf und Automatik fertig, eigene Taste je Gegenstand fehlt.
+- [x] Rechtsklick gibt zurück. Benutztes lässt sich nicht zurückgeben.
 
 ### Fallenlassen
 
-- [ ] Beim Tod fallen beste Waffe, eine Granate, Werkzeug und Resonator. Alles hat Physik und lässt sich gezielt aufheben und werfen.
+- [ ] Beim Tod fallen beste Waffe, eine Granate, Werkzeug und Resonator. Alles hat Physik und lässt sich gezielt aufheben und werfen. → *Stand:* alles fällt und lässt sich aufheben, auch Bojen weitergeben; seitliche Physik fehlt.
 
 ## 12. Karten
 
