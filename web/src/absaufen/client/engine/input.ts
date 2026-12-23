@@ -1,8 +1,11 @@
 // Keyboard, mouse, touch and gamepad become one small intention record that the world reads.
+import { JOBS } from "../../shared/balance";
 import { settings } from "../settings";
 import { inPanel, setUi, ui } from "../store";
 
-export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "talk" | "talkEnd" | "useEnd";
+export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "talk" | "talkEnd" | "useEnd" | "stopWork";
+/** 0 left, 1 up, 2 right, 3 down */
+const WORK_KEYS: Record<string, number> = { KeyA: 0, ArrowLeft: 0, KeyW: 1, ArrowUp: 1, KeyD: 2, ArrowRight: 2, KeyS: 3, ArrowDown: 3 };
 export class InputManager {
   mx = 0; mz = 0; run = false; jump = false; crouch = false;
   yaw = 0; pitch = 0;
@@ -13,7 +16,7 @@ export class InputManager {
   private padWait = false; // the press that closed a panel must not make the figure jump
   private off: (() => void)[] = [];
   private useHeld = false;
-  constructor(private canvas: HTMLElement, private act: (a: Action) => void) {
+  constructor(private canvas: HTMLElement, private act: (a: Action) => void, private work: (k: number) => void) {
     const on = <K extends keyof WindowEventMap>(t: EventTarget, k: K | string, f: (e: never) => void, o?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, o); this.off.push(() => t.removeEventListener(k, f as EventListener, o)); };
     on(window, "keydown", (e: KeyboardEvent) => this.key(e, true));
     on(window, "keyup", (e: KeyboardEvent) => this.key(e, false));
@@ -35,6 +38,7 @@ export class InputManager {
     on(canvas, "pointerdown", (e: PointerEvent) => {
       if (e.pointerType === "touch") return this.touchStart(e);
       if (document.pointerLockElement !== canvas) { if (this.playing()) this.lock(); return; }
+      if (ui().job) { if (e.button === 0) this.work(4); else this.act("stopWork"); return; }
       if (e.button === 0) { if (ui().hand.startsWith("i_")) this.act("useHand"); else this.startUse(); } else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
     });
     on(window, "pointerup", (e: PointerEvent) => { if (e.pointerType === "touch") this.touches.delete(e.pointerId); else if (e.button === 0) this.endUse(); });
@@ -59,9 +63,22 @@ export class InputManager {
   startUse() { if (!this.useHeld) { this.useHeld = true; this.act("use"); } }
   endUse() { if (this.useHeld) { this.useHeld = false; this.act("useEnd"); } }
 
+  /** At a job the keys belong to the handiwork. */
+  private jobKey(k: string): boolean {
+    const j = ui().job;
+    if (!j || ui().overlay !== "none") return false;
+    const dir = WORK_KEYS[k], beat = JOBS[j.kind].way === "beat";
+    if (dir !== undefined) this.work(dir);
+    else if (k === "KeyX" || (k === "KeyE" && !beat)) this.act("stopWork");
+    else if (k === "KeyE" || k === "Space" || k === "Enter") this.work(4);
+    else return false;
+    return true;
+  }
+  private lean = -1;
+
   private key(e: KeyboardEvent, down: boolean) {
     const typing = (e.target as HTMLElement | null)?.matches?.("input, textarea, select");
-    if (typing) return;
+    if (typing && down) { if (e.code !== "Escape" || e.repeat || ui().screen !== "game") return; (e.target as HTMLElement).blur(); this.act("menu"); return; } // a key let go counts wherever the focus is
     const u = ui();
     if (u.screen !== "game") return;
     const k = e.code;
@@ -76,6 +93,7 @@ export class InputManager {
     if (e.ctrlKey && document.pointerLockElement) e.preventDefault();
     if (e.repeat) return;
     this.keys.add(k);
+    if (this.jobKey(k)) { e.preventDefault(); return; }
     if (this.playing() && this.walking(u) && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
     if (k === "Escape") { this.act("menu"); return; }
     if (k === "Tab" && (u.overlay === "book" || u.overlay === "plan" || (u.overlay === "none" && !u.table && this.walking(u)))) { e.preventDefault(); this.act("book"); return; }
@@ -122,6 +140,14 @@ export class InputManager {
         if (start) this.act("menu");
         break;
       }
+      if (ui().job) {
+        const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], [ax, ay] = p.axes;
+        const lean = Math.max(Math.abs(ax), Math.abs(ay)) < 0.55 ? -1 : Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 0 : 2) : ay < 0 ? 1 : 3;
+        const dir = hit(14) ? 0 : hit(12) ? 1 : hit(15) ? 2 : hit(13) ? 3 : lean !== this.lean ? lean : -1;
+        this.endUse(); this.lean = lean; this.pad = b; this.padWait = true;
+        if (dir >= 0) this.work(dir); else if (hit(0) || hit(2)) this.work(4); else if (hit(1)) this.act("stopWork"); else if (hit(9)) this.act("menu");
+        break;
+      }
       if (this.padWait) { if (p.buttons.some((q) => q.pressed)) { this.pad = p.buttons.map((q) => q.pressed); break; } this.padWait = false; }
       x += dz(p.axes[0]); z -= dz(p.axes[1]);
       if (!blocked) this.turn(dz(p.axes[2]) * dt * 900, dz(p.axes[3]) * dt * 700, 0.003 * settings().mouse);
@@ -135,7 +161,7 @@ export class InputManager {
       this.pad = b;
       break;
     }
-    if (blocked) { x = z = 0; run = jump = crouch = false; }
+    if (blocked || ui().job) { x = z = 0; run = jump = crouch = false; }
     this.mx = Math.max(-1, Math.min(1, x)); this.mz = Math.max(-1, Math.min(1, z));
     this.run = run; this.jump = jump; this.crouch = crouch;
   }

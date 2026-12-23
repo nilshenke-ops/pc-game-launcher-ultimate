@@ -2,6 +2,7 @@
 // message is validated on the server with these schemas.
 import { z } from "zod";
 import { CLOTH_KINDS, CLOTHES, EMOTES, PART_IDS, PRICES, type ChoreId, type ClothKind, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
+import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
@@ -41,6 +42,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("sing") }),
   z.object({ t: z.literal("interact"), target: z.string().max(40) }),
   z.object({ t: z.literal("release") }),
+  // one move of a job: 0 left, 1 up, 2 right, 3 down, 4 press; `at` = server time the person saw
+  z.object({ t: z.literal("work"), k: z.number().int().min(0).max(4), at: num }),
   z.object({ t: z.literal("throw"), yaw: num, pitch: num, soft: z.boolean().optional() }),
   z.object({ t: z.literal("push"), yaw: num }),
   z.object({ t: z.literal("emote"), emote: z.enum(EMOTES) }),
@@ -90,7 +93,9 @@ export interface TableState {
   /** boiler: the last ten values */ log?: number[];
 }
 export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number; at?: string }
-export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; until?: number; at?: [number, number, number] }
+export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; /** only when somebody does it the easy way */ until?: number; at?: [number, number, number] }
+/** What the person at a job has to do right now; only this person gets it. */
+export interface JobStep { n: number; of: number; /** counts from here on */ from: number; /** direction shown, or the shape of the pipe */ want?: number; /** turn of the pipe, 0 fits */ turn?: number; /** middle of the field for the needle */ mid?: number; /** last slip */ slip?: number }
 export interface Note { key: string; p?: Record<string, string | number> }
 export interface BookRow { n: number; name: string; game: GameId | ""; net: number; at: number }
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
@@ -108,7 +113,8 @@ export interface GameState {
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number;
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
-  event?: { id: EventId; until: number }; ending?: Ending;
+  event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
+  lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
   advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number }[];
   lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
   ask?: { to: string; from: string; part: PartId; until: number };
@@ -119,7 +125,7 @@ export interface GameState {
 
 /** Compact position record: [id, x, y, z, yaw, pitch, flags, emote, lastInputSeq, vx, vy, vz] */
 export type PosRow = [string, number, number, number, number, number, number, string, number, number, number, number];
-export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256, legless: 512, fizz: 1024, carried: 2048, singing: 4096, slow: 8192, shield: 16384 };
+export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256, legless: 512, fizz: 1024, carried: 2048, singing: 4096, slow: 8192, shield: 16384, fast: 32768 };
 /** [id, kind, x, y, z, heldBy]; items are called "i_<item>" */
 export type PropRow = [string, string, number, number, number, string];
 
@@ -130,6 +136,7 @@ export type ServerMessage =
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
+  | { t: "job"; id: string; step: JobStep | null; ok?: boolean }
   | { t: "feat"; id: FeatId }
   | { t: "unlock"; kind: ClothKind; i: number }
   | { t: "rtc"; from: string; data: string }

@@ -76,3 +76,12 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Zuschauen** kann, wer im Boot sitzt, an der Glocke wartet, schläft oder das Kassenbuch öffnet. Wer losläuft, ist sofort wieder bei sich.
 - **Offenes Mikrofon** sendet nur, solange wirklich jemand spricht. Es ist aus, bis man es selbst einschaltet.
 - **Immer dieselbe Person ruft an.** Wählten beide gleichzeitig, blieb die Verbindung manchmal hängen. Kommt sie nicht zustande, versucht es das Spiel nach 6 Sekunden neu.
+
+### Jobs, Ereignisse und Schiff
+- **Beide Arten bringen gleich viel.** Gedrückthalten dauert 8 Sekunden, mit geübten Handgriffen geht es etwas schneller. So lohnt sich Geschick, und „Jobs einfach“ bleibt ein fairer Ersatz.
+- **Der Server beurteilt jeden Handgriff.** Das Gerät schickt nur Taste und Zeitpunkt. Der Zeitpunkt zählt nur so weit zurück, wie eine langsame Leitung es erklärt.
+- **Der Aufzug fährt immer weiter.** Steht jemand in der Tür, schiebt sie die Person sanft hinein oder hinaus. Dinge landen in der Kabine. Wer die Verbindung verliert, fährt mit und wacht am richtigen Deck auf.
+- **Der Geheimraum liegt immer auf einer Galerie,** jede Runde woanders. Eine Kleinigkeit an der Wand verrät ihn. Die Wand bleibt nach dem ersten Drücken offen, deshalb kann niemand eingeschlossen werden. In der Truhe liegt eine Marke, ein Gegenstand oder der Lohn von zwei Jobs.
+- **Das Wasser** kündigt sich 30 Sekunden vorher an und lässt immer mindestens vier Tische trocken.
+- **Frau Muräne** kommt nur an trockene Tische, an denen einer allein gewinnen kann. Sie ändert keine Quote, sondern legt für einen guten Gewinn eine Marke dazu.
+- **1.000 Schiffe je Abschnitt** prüft ein eigener Test auf Überschneidungen und Wege. Er fand Kisten, die eine Treppe neben dem Geheimraum versperrten.

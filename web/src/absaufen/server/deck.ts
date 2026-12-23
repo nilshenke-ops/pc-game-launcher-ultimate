@@ -1,10 +1,12 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
-import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, PLAYER, chorePay, type ChoreId, type EventId, type ItemId } from "../shared/balance";
+import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
 import { DECK_HEIGHT, HARBOUR, HULL_Z } from "../shared/level";
+import { dealStep, judge, tooLate } from "../shared/jobs";
+import type { ChoreState, JobStep } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
-import { RoomTables } from "./tables";
+import { RoomShip } from "./ship";
 
-export abstract class RoomDeck extends RoomTables {
+export abstract class RoomDeck extends RoomShip {
   protected scorer = "";
   private hoopAt = new Map<string, number>();
   /** Loose things to throw, in the doorways where no furniture stands. */
@@ -17,8 +19,11 @@ export abstract class RoomDeck extends RoomTables {
   protected onInteract(p: Player, target: string) {
     if (p.ragdollUntil > this.now || p.carriedBy.length) return;
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
-    const [kind, id] = target.split(":");
+    const [kind, id, way] = target.split(":");
+    if (kind === "lift") return this.onLift(p);
+    if (kind === "secret") return this.onSecret(p, id);
     if (kind === "prop") {
+      if (id === "stow") return this.catchStow(p);
       const o = this.props.find((x) => x.id === id);
       if (!o || o.held || p.carrying || !this.near(p, o.x, o.y - 0.3, o.z, 2.2)) return;
       this.take(p, o);
@@ -35,7 +40,9 @@ export abstract class RoomDeck extends RoomTables {
       const c = this.st.chores.find((x) => x.id === id), spot = this.level.chores.find((x) => x.id === id);
       if (!c || !spot || c.by || c.readyAt > this.now || !this.near(p, spot.x, spot.y, spot.z, 2.4)) return;
       if (this.st.chores.some((x) => x.by === p.id)) return;
-      c.by = p.id; c.until = this.now + CHORE_SECONDS[c.kind];
+      c.by = p.id; delete c.until; this.steps.delete(p.id);
+      if (way === "hold") c.until = this.now + CHORE_SECONDS[c.kind];
+      else this.sendStep(p, c, dealStep(c.kind, 0, this.now + 0.4, () => this.rng.float()));
       this.fx("chore_start", { pid: p.id });
     }
   }
@@ -77,25 +84,68 @@ export abstract class RoomDeck extends RoomTables {
   }
 
   // ───────────────────────── jobs ─────────────────────────
-  protected onRelease(p: Player) { for (const c of this.st.chores) if (c.by === p.id) { delete c.by; delete c.until; } }
+  /** what the person at a job has to do now */
+  private steps = new Map<string, { id: string; step: JobStep; at: number }>();
+  private sendStep(p: Player, c: ChoreState, step: JobStep, ok?: boolean) {
+    this.steps.set(p.id, { id: c.id, step, at: this.now });
+    if (p.conn) this.opts.send(p.conn, { t: "job", id: c.id, step: { ...step }, ok });
+  }
+  private stopWork(c: ChoreState, ok = false) {
+    const p = this.players.get(c.by ?? "");
+    if (c.by && this.steps.delete(c.by) && p?.conn) this.opts.send(p.conn, { t: "job", id: c.id, step: null, ok });
+    delete c.by; delete c.until; this.dirty = true;
+  }
+  protected onRelease(p: Player) { for (const c of this.st.chores) if (c.by === p.id) this.stopWork(c); }
+
+  /** One move at a job. The time comes from the person's clock, but only within what a slow line explains. */
+  protected onWork(p: Player, k: number, at: number) {
+    const w = this.steps.get(p.id), c = this.st.chores.find((x) => x.by === p.id);
+    if (!w || !c || c.id !== w.id || p.ragdollUntil > this.now) return;
+    const when = Math.max(this.now - JOB_TIME.grace, Math.min(this.now + 0.05, at)), s = w.step, r = judge(c.kind, s, k, when);
+    if (!r) return;
+    if (r === "more") { this.sendStep(p, c, s, true); return; }
+    if (r === "slip") return this.slip(p, c, s);
+    if (s.n + 1 < s.of) { this.sendStep(p, c, dealStep(c.kind, s.n + 1, this.now + (JOB_TIME.next * (c.kind === "leak" || c.kind === "safe" ? 0.5 : 1)), () => this.rng.float(), s.want), true); return; }
+    this.finishJob(p, c);
+  }
+  /** A wrong move costs a moment, and with the glasses one of them. */
+  private slip(p: Player, c: ChoreState, s: JobStep) {
+    this.sendStep(p, c, { ...dealStep(c.kind, c.kind === "glasses" ? Math.max(0, s.n - 1) : s.n, this.now + JOB_TIME.slip, () => this.rng.float(), s.want), slip: this.now }, false);
+  }
+  private finishJob(p: Player, c: ChoreState) {
+    const st = this.st, event = c.id.startsWith("event_");
+    this.stopWork(c, true);
+    const amount = this.pay(p, c.id === "event_leak" ? 2 : c.id === "event_safe" ? EVENTS.safePay : 1, "chore");
+    st.stats.chores += 1; this.dayOf(p.id).chores++;
+    this.note(c.id === "event_safe" ? "note.safe" : "note.chore", { name: p.pub.name, amount, chore: c.kind }, "good");
+    if (event) { this.dropEventChore(c.id); if (c.id === `event_${st.event?.id}`) delete st.event; }
+    else c.readyAt = this.now + CHORE_COOLDOWN;
+    this.task("chores3", (st.tasks.find((t) => t.id === "chores3")?.progress ?? 0) + 1, true);
+  }
+  /** A workplace that is only there during an event. It never stands in the hidden room. */
+  private eventChore(id: string, kind: ChoreId, deck: number) {
+    const hide = this.level.secret, x = (hide?.deck === deck ? -hide.side : this.rng.int(2) ? 1 : -1) * 15, spot = { id, kind, x, y: deck * DECK_HEIGHT, z: HULL_Z, deck };
+    this.dropEventChore(id);
+    this.level.chores.push(spot);
+    this.st.chores.push({ id, kind, readyAt: 0, at: [spot.x, spot.y, spot.z] });
+    return spot;
+  }
+  protected dropEventChore(id: string) {
+    const c = this.st.chores.find((x) => x.id === id); if (c?.by) this.stopWork(c);
+    this.level.chores = this.level.chores.filter((x) => x.id !== id); this.st.chores = this.st.chores.filter((x) => x.id !== id);
+  }
+  /** After a restart: nobody is at work, and places of events are where they were. */
+  protected settleChores() {
+    for (const c of this.st.chores) { delete c.by; delete c.until; if (c.at) this.level.chores.push({ id: c.id, kind: c.kind, x: c.at[0], y: c.at[1], z: c.at[2], deck: Math.round(c.at[1] / DECK_HEIGHT) }); }
+  }
 
   protected updateChores() {
-    const st = this.st;
-    for (const c of st.chores) {
+    for (const c of [...this.st.chores]) {
       if (!c.by) continue;
-      const p = this.players.get(c.by), spot = this.level.chores.find((x) => x.id === c.id)!;
-      if (!p || p.conn === null || !this.near(p, spot.x, spot.y, spot.z, 2.8)) { delete c.by; delete c.until; this.dirty = true; continue; }
-      if (this.now < c.until!) continue;
-      const leakEvent = c.id === "event_leak", pay = chorePay(st.bill, st.round, st.rules.difficulty) * (leakEvent ? 2 : 1);
-      this.book(c.by, "chore", pay);
-      st.sums[p.id] = (st.sums[p.id] ?? 0) + pay;
-      st.stats.chores += 1; this.dayOf(p.id).chores++;
-      this.note("note.chore", { name: p.pub.name, amount: pay, chore: c.kind }, "good");
-      this.fx("coin", { pid: p.id });
-      delete c.by; delete c.until;
-      if (leakEvent) { st.chores = st.chores.filter((x) => x !== c); if (st.event?.id === "leak") delete st.event; }
-      else c.readyAt = this.now + CHORE_COOLDOWN;
-      this.task("chores3", (st.tasks.find((t) => t.id === "chores3")?.progress ?? 0) + 1, true);
+      const p = this.players.get(c.by), spot = this.level.chores.find((x) => x.id === c.id), w = this.steps.get(c.by);
+      if (!p || !spot || p.conn === null || !this.near(p, spot.x, spot.y, spot.z, 2.8) || (!c.until && (!w || this.now - w.at > JOB_TIME.idle))) { this.stopWork(c); continue; }
+      if (c.until) { if (this.now >= c.until) this.finishJob(p, c); }
+      else if (tooLate(c.kind, w!.step, this.now)) this.slip(p, c, w!.step);
     }
   }
 
@@ -143,14 +193,14 @@ export abstract class RoomDeck extends RoomTables {
   protected hatsBackAt = 0;
   protected startEvent(id: EventId) {
     const st = this.st;
-    st.event = { id, until: this.now + EVENTS[id] };
-    if (id === "leak") {
-      const deck = this.water() > 1.4 ? 1 : this.rng.int(2);
-      const spot = { id: "event_leak", kind: "leak" as ChoreId, x: (this.rng.int(3) - 1) * 15, y: deck * DECK_HEIGHT, z: HULL_Z, deck };
-      this.level.chores = this.level.chores.filter((c) => c.id !== "event_leak").concat(spot);
-      st.chores = st.chores.filter((c) => c.id !== "event_leak").concat({ id: spot.id, kind: "leak", readyAt: 0, at: [spot.x, spot.y, spot.z] });
-      this.fx("leak_at", { x: spot.x, y: spot.y, z: spot.z });
+    st.event = { id, until: this.now + EVENTS[id], from: this.now };
+    const wet = this.water() > 1;
+    if (id === "leak" || id === "safe") {
+      const at = this.eventChore(`event_${id}`, id, wet ? 1 : this.rng.int(2)); st.event.deck = at.deck;
+      this.fx(`${id}_at`, { x: at.x, y: at.y, z: at.z });
     }
+    if (id === "jellies") st.event.deck = wet ? 1 + this.rng.int(2) : this.rng.int(3);
+    if (id === "stowaway") this.hideStow();
     if (id === "seagull") {
       for (const p of this.players.values()) if (p.pub.hat) { p.pub.hat = false; if (++p.robbed === 2) this.feat("gull2", p.id); }
       this.hatsBackAt = this.now + EVENTS.hatsBack;
@@ -162,7 +212,11 @@ export abstract class RoomDeck extends RoomTables {
       const pick = t[this.rng.int(t.length)]; game = pick.game;
       st.happyGame = pick.id; st.happyUntil = st.event.until;
     }
-    this.note(`event.${id}`, game ? { game } : {}, "info");
+    if (id === "moray") {
+      const t = this.level.tables.filter((x) => x.deck > 0 && x.game !== "allin" && x.id !== st.happyGame), pick = t[this.rng.int(t.length)]; game = pick.game;
+      st.event.table = pick.id; st.event.deck = pick.deck;
+    }
+    this.note(`event.${id}`, { ...(game ? { game } : {}), ...(st.event.deck !== undefined ? { deck: st.event.deck + 1 } : {}) }, "info");
     this.fx(`event_${id}`);
     if (id === "tilt") for (const o of this.props) { o.vx += 2.5; o.vy += 1; }
     this.dirty = true;
@@ -189,7 +243,7 @@ export abstract class RoomDeck extends RoomTables {
         }
       }
       const nx = o.x + o.vx * DT, nz = o.z + o.vz * DT;
-      if (this.level.walls.some((w) => nx > w.x0 - 0.2 && nx < w.x1 + 0.2 && nz > w.z0 - 0.2 && nz < w.z1 + 0.2 && o.y > w.y0 && o.y < w.y1)) { o.vx *= -0.5; o.vz *= -0.5; }
+      if (this.level.walls.some((w) => !w.off && nx > w.x0 - 0.2 && nx < w.x1 + 0.2 && nz > w.z0 - 0.2 && nz < w.z1 + 0.2 && o.y > w.y0 && o.y < w.y1)) { o.vx *= -0.5; o.vz *= -0.5; }
       else { o.x = nx; o.z = nz; }
       const prevY = o.y;
       o.y += o.vy * DT;

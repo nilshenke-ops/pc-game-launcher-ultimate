@@ -5,7 +5,10 @@ import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T,
 import { useSettings } from "../settings";
 import { me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
+import { FLOOD } from "../../shared/balance";
+import { floodAt } from "../../shared/movement";
 import { Icon, ItemIcon } from "./icons";
+import { Job } from "./Job";
 import { Btn, useCount, useLeft } from "./parts";
 
 /** Water height inside the drawing: 0 = dry, 1 = lowest deck full. `share` = part of the round that is left. */
@@ -16,7 +19,7 @@ function ShipGauge() {
   const left = useLeft(400), share = s.roundSeconds ? left / s.roundSeconds : 1, y = 58 - fill(share, phase) * 17;
   const [deck, setDeck] = useState(0);
   useEffect(() => { const id = window.setInterval(() => { const p = game.world?.position().y ?? 0; setDeck(p > 12 ? 3 : p > 6 ? 2 : p > 2.6 ? 1 : 0); }, 400); return () => clearInterval(id); }, []);
-  const danger = phase === "round" && share < TIMING.flood2At, text = s.rules.minutes ? clock(left) : T.hud.noClock;
+  const danger = phase === "round" && share < TIMING.flood2At, text = s.rules.minutes ? clock(left) : T.hud.noClock, dry = left - floodAt(s.roundSeconds), soon = phase === "round" && s.rules.minutes > 0 && dry > 0 && dry <= FLOOD.warn;
   return (
     <div className={`ab-ship ${danger ? "ab-danger" : ""}`} role="img" aria-label={`${T.hud.water}. ${phase === "round" ? fmt(T.hud.timeText, { t: text }) : ""}`}>
       <svg viewBox="0 0 120 66">
@@ -31,6 +34,7 @@ function ShipGauge() {
         <circle cx="60" cy={[50, 33.5, 17.5, 5][deck]} r="4.500" fill="#10202B" stroke="#F6E7C8" strokeWidth="2" style={{ transition: "cy .3s" }} />
       </svg>
       {show && phase === "round" && <b data-testid="clock">{text}</b>}
+      {soon && <em className="ab-soon" data-testid="flood-soon">{fmt(T.hud.floodSoon, { n: Math.ceil(dry) })}</em>}
     </div>
   );
 }
@@ -94,6 +98,7 @@ function Prompt() {
   const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, key = pad === "ps" ? "□" : pad ? "X" : T.prompts.key;
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
   if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{pad === "ps" ? "✕" : pad ? "A" : T.prompts.jump}</kbd>}<b>{T.prompts.getup}</b></p>;
+  if (u.job) return <Job />;
   if (choreHold) return <ChoreBar />;
   if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
@@ -101,7 +106,7 @@ function Prompt() {
   if (!focus) return null;
   return (
     <p className={`ab-prompt ${focus.blocked ? "ab-soft" : ""}`} data-testid="prompt" data-kind={focus.kind} data-id={focus.id}>
-      {!touch && <kbd>{key}</kbd>}<b>{focus.label}</b>{focus.hint && <span>{focus.hold && !touch ? `${T.choreHold}, ` : ""}{focus.hint}</span>}
+      {!touch && <kbd>{key}</kbd>}<b>{focus.label}</b>{focus.hint && <span>{focus.hold ? `${T.choreHold}, ` : ""}{focus.hint}</span>}
     </p>
   );
 }

@@ -192,12 +192,42 @@ export const UPGRADES = { amp: 0.5, hubris: 0.2, insure: 0.25, luckyChance: 0.1,
 export const MAX_BONUS = 1.5;               // all bonuses together add at most this share of the win
 
 // ───────────────────────── ship life ─────────────────────────
-export type EventId = "blackout" | "leak" | "seagull" | "tilt" | "happy";
-export const EVENTS = { blackout: 15, leak: 45, seagull: 10, tilt: 20, happy: 60, happyBonus: 0.1, /** the gull brings the hats back after this time and may come again */ hatsBack: 40, gullAgain: 0.35 };
+export type EventId = "blackout" | "leak" | "seagull" | "tilt" | "happy" | "safe" | "moray" | "jellies" | "band" | "stowaway";
+export const EVENTS = {
+  blackout: 15, leak: 45, seagull: 10, tilt: 20, happy: 60, happyBonus: 0.1, /** the gull brings the hats back after this time and may come again */ hatsBack: 40, gullAgain: 0.35,
+  safe: 45, /** jobs' pay for the safe that was hauled in */ safePay: 3,
+  moray: 45, /** a win of at least this share of the bill at her table earns one mark */ morayMin: 0.02,
+  jellies: 30, jellyCount: 9, /** seconds a sting lifts you, and until the next one */ jellyLift: 1.1, jellyRest: 3.5,
+  band: 30, /** everybody walks faster */ bandSpeed: 1.25,
+  stowaway: 40, stowPay: 2,
+};
+export const EVENT_IDS: EventId[] = ["blackout", "leak", "seagull", "tilt", "happy", "safe", "moray", "jellies", "band", "stowaway"];
 
-export type ChoreId = "bottles" | "leak" | "crabfeed" | "porthole";
-export const CHORE_SECONDS: Record<ChoreId, number> = { bottles: 9, leak: 12, crabfeed: 10, porthole: 11 };
+/** "safe" is only there while a safe drifts past. */
+export type ChoreId = "bottles" | "leak" | "crabfeed" | "porthole" | "coal" | "glasses" | "pipes" | "freight" | "safe";
+export const CHORE_IDS: ChoreId[] = ["bottles", "leak", "crabfeed", "porthole", "coal", "glasses", "pipes", "freight"];
+/** The easy way: hold the button for so long. */
+export const CHORE_SECONDS: Record<ChoreId, number> = { bottles: 9, leak: 12, crabfeed: 10, porthole: 11, coal: 10, glasses: 9, pipes: 11, freight: 10, safe: 14 };
 export const CHORE_COOLDOWN = 35;
+/**
+ * The handiwork of a job. "dir" = press the direction you see, "tilt" = press against it in time, "beat" = press when the needle
+ * is in the field, "turn" = turn a piece until it fits, "crank" = left and right in turn.
+ */
+export type JobWay = "dir" | "tilt" | "beat" | "turn" | "crank";
+export const JOBS: Record<ChoreId, { way: JobWay; /** good moves until it is done */ n: number; keys?: number; period?: number; zone?: number; limit?: number }> = {
+  bottles: { way: "dir", n: 10, keys: 2 }, porthole: { way: "dir", n: 10, keys: 4 }, freight: { way: "dir", n: 10, keys: 3 },
+  glasses: { way: "tilt", n: 9, keys: 2, limit: 1.7 }, coal: { way: "beat", n: 5, period: 1.9, zone: 0.15 }, crabfeed: { way: "beat", n: 5, period: 2.3, zone: 0.12 },
+  pipes: { way: "turn", n: 7 }, leak: { way: "crank", n: 26 }, safe: { way: "crank", n: 36 },
+};
+/** seconds: short rest after a good move and after a slip, tolerance for the way through the net, and after which silence a job is free again */
+export const JOB_TIME = { next: 0.22, slip: 0.7, grace: 0.35, idle: 15 };
+
+/** The passenger lift. All times in seconds. */
+export const LIFT = { close: 1.5, start: 0.9, perDeck: 1.1, stop: 0.9, stay: 2.5 };
+/** What the chest in the hidden room holds: chips (in pays of a job), a mark or an item. */
+export const SECRET = { chips: 2, marks: 1, chance: { chips: 0.55, mark: 0.25 } };
+/** The lowest deck closes when the water is this deep there; it is announced so many seconds before. */
+export const FLOOD = { depth: 1.4, warn: 30 };
 
 export type TaskId = "tables3" | "meet" | "chores3" | "allinbet" | "items" | "bigwin";
 

@@ -77,7 +77,7 @@ export abstract class RoomBase {
   protected mods(p: Player): MoveMods {
     return {
       water: this.water(), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
-      roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p),
+      roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
     };
   }
   /** One person carries slowly; two are as quick as without a load. */
@@ -116,8 +116,9 @@ export abstract class RoomBase {
     if (o) o.held = "";
     p.carrying = "";
     for (const q of this.players.values()) if (q.carriedBy.includes(p.id)) { if (q.carriedBy.length > 1) { q.carriedBy = q.carriedBy.filter((x) => x !== p.id); q.pub.carriedBy = q.carriedBy; } else this.release(q); }
-    for (const c of this.st?.chores ?? []) if (c.by === p.id) { delete c.by; delete c.until; }
+    for (const c of this.st?.chores ?? []) if (c.by === p.id) this.onRelease(p);
   }
+  protected abstract onRelease(p: Player): void;
 
   // ───────────────────────── money ─────────────────────────
   protected book(pid: string, reason: string, amount: number, id?: string): boolean {

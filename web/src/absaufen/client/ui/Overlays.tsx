@@ -38,6 +38,7 @@ export function SettingsMenu() {
           <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString(language() === "en" ? "en-GB" : "de-DE", { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />
           <div className="ab-seg ab-seg-2" role="radiogroup" aria-label={t.language}>{(["de", "en"] as const).map((l) => <button key={l} type="button" role="radio" lang={l} aria-checked={language() === l} data-testid={`lang-${l}`} onClick={() => c.set({ lang: l })}>{t.languages[l]}</button>)}</div>
           <Check label={t.showTime} on={c.showTime} set={(v) => c.set({ showTime: v })} /><Check label={t.mild} on={c.mild} set={(v) => { c.set({ mild: v }); if (p) send({ t: "mild", on: v }); }} />
+          <Check label={t.easyJobs} on={c.easyJobs} set={(v) => c.set({ easyJobs: v })} />
           <Check label={t.shake} on={c.lessShake} set={(v) => c.set({ lessShake: v })} /><Check label={t.colorAid} on={c.colorAid} set={(v) => c.set({ colorAid: v })} /><Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
         </div>
         <div>

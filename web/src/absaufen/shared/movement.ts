@@ -1,6 +1,6 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
-import { PLAYER, TIMING } from "./balance";
+import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
 import type { Level } from "./level";
 
 export interface Body {
@@ -13,7 +13,7 @@ export interface Input {
 }
 export interface MoveMods {
   water: number; boots: boolean; frozen: boolean; float: boolean;
-  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean;
+  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the band plays faster */ fast?: boolean;
 }
 
 export const newBody = (x: number, y: number, z: number): Body =>
@@ -34,6 +34,7 @@ export function groundAt(level: Level, x: number, z: number, y: number): number 
 function collide(level: Level, b: Body, height: number) {
   const r = PLAYER.radius;
   for (const w of level.walls) {
+    if (w.off) continue;
     if (b.y + height <= w.y0 || b.y + PLAYER.step >= w.y1) continue;
     const cx = b.x < w.x0 ? w.x0 : b.x > w.x1 ? w.x1 : b.x;
     const cz = b.z < w.z0 ? w.z0 : b.z > w.z1 ? w.z1 : b.z;
@@ -58,6 +59,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   if (len > 1) { mx /= len; mz /= len; }
   let speed: number = inp.run ? PLAYER.run : PLAYER.walk;
   if (mods.roll) speed = mods.roll === 1 ? PLAYER.roll : PLAYER.rollMild;
+  if (mods.fast) speed *= EVENTS.bandSpeed;
   if (mods.slow) speed = Math.min(speed, PLAYER.carryOne);
   if (b.crouching) speed = PLAYER.crouch;
   if (!mods.boots) {
@@ -111,4 +113,9 @@ export function waterLevel(timeLeft: number, total: number): number {
   if (timeLeft > one) return lerp(0.12, -0.05, (timeLeft - one) / (total - one));
   if (timeLeft > two) return lerp(0.95, 0.12, (timeLeft - (one - 15)) / 15);
   return lerp(2.7, 0.95, (timeLeft - (two - 15)) / 15);
+}
+/** At which time left the lowest deck closes its tables. */
+export function floodAt(total: number): number {
+  const two = total * TIMING.flood2At;
+  return two - 15 + (15 * (2.7 - FLOOD.depth)) / (2.7 - 0.95);
 }

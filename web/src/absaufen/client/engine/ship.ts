@@ -7,7 +7,7 @@ import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { NEAR_SIZE, U, glass, type SolidMaterial } from "./materials";
 
 export interface Lamp { x: number; y: number; z: number; color: THREE.Color; power: number; range: number; halo: number; deck: number }
-export const CHORE_MODEL: Record<ChoreId, string> = { bottles: "bottle_crate", leak: "leak_pipe", crabfeed: "feed_trough", porthole: "porthole" };
+export const CHORE_MODEL: Record<ChoreId, string> = { bottles: "bottle_crate", leak: "leak_pipe", crabfeed: "feed_trough", porthole: "porthole", coal: "job_coal", glasses: "job_glasses", pipes: "job_pipes", freight: "job_freight", safe: "safe" };
 const LAMPS: Record<string, [number, string, number, number, number]> = { // lamp height, colour, power, range, halo size
   lamp_red: [2.55, "#FF9A62", 1.15, 8.5, 1.5], lamp_warm: [2.6, "#FFD08A", 1.3, 9, 1.7], chandelier: [2.75, "#FFDCA0", 1.6, 10, 2.6],
   lamp_deep: [2.5, "#7FE3E8", 1.5, 9.5, 1.9], coral_lamp: [1.15, "#FF8FA8", 0.75, 4.6, 0.9], glow_jelly: [1.75, "#8FE6FF", 0.7, 4.4, 1.1], harbour_lamp: [2.9, "#FFCB84", 1.5, 9, 1.6],
@@ -110,7 +110,12 @@ export class Ship {
         if (w.x1 - w.x0 > 1) for (let x = w.x0 + 1; x < w.x1; x += 2) parts.push({ name: "railing", m: at(x, y, (w.z0 + w.z1) / 2) });
         else parts.push({ name: "railing", m: at((w.x0 + w.x1) / 2, y, (w.z0 + w.z1) / 2, Math.PI / 2, 1.45) });
       }
-      for (const lx of [-15, 0, 15]) if (lx >= x0 && lx < x0 + 12) parts.push({ name: deck ? "lamp_warm" : "lamp_red", m: at(lx, y, side * 9.6, 0, 0.8, 1, 0.8) });
+      for (const lx of [-15, 0, 15]) if (lx >= x0 && lx < x0 + 12 && !(L.doors && side > 0 && !lx)) parts.push({ name: deck ? "lamp_warm" : "lamp_red", m: at(lx, y, side * 9.6, 0, 0.8, 1, 0.8) });
+      const s = L.secret; // the walls of the hidden room; its loose panel moves and is drawn elsewhere
+      if (s && s.deck === deck && side > 0 && third === (s.side > 0 ? 2 : 0)) {
+        for (const [x, w] of [[13.95, 1.7], [17.2, 1.6]]) for (const o of [-0.25, 0.25]) parts.push({ name: "partition", m: at((x + o * w) * s.side, y, 8.12, Math.PI / 2, 1, 1, w / 2) });
+        for (let i = 0; i < 3; i++) parts.push({ name: "partition", m: at(13.1 * s.side, y, 8.55 + i * 0.98) });
+      }
       this.chunk(deck, true, parts);
     }
   }

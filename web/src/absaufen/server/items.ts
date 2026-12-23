@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, CRATE, ITEMS, KEEP_ITEMS, PARTS, type ItemId, type PartId } from "../shared/balance";
+import { BIG_ITEMS, ITEMS, KEEP_ITEMS, PARTS, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -109,11 +109,10 @@ export abstract class RoomItems extends RoomDeck {
   private openCrate(p: Player) {
     const o = this.heldItem(p);
     if (o?.item !== "crate") return;
-    let x = this.rng.int(CRATE.reduce((n, [, w]) => n + w, 0)), i = 0;
-    while (x >= CRATE[i][1]) x -= CRATE[i++][1];
+    const item = this.fromCrate();
     this.props.splice(this.props.indexOf(o), 1); p.carrying = "";
-    this.take(p, this.itemProp(CRATE[i][0], p.body.x, p.body.y + 1, p.body.z));
-    this.note("note.crate", { name: p.pub.name, item: CRATE[i][0] }, "good"); this.fx("crate_open", { pid: p.id });
+    this.take(p, this.itemProp(item, p.body.x, p.body.y + 1, p.body.z));
+    this.note("note.crate", { name: p.pub.name, item }, "good"); this.fx("crate_open", { pid: p.id });
   }
 
   // ───────────────────────── the hourglass ─────────────────────────

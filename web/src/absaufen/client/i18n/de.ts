@@ -68,6 +68,7 @@ export const de = {
     empty: "freier Platz",
   },
   hud: {
+    floodSoon: "Deck 1: {n} s",
     box: "Kasse", bill: "Rechnung", round: "Runde {n} von {m}", roundEndless: "Runde {n}, Endlosfahrt", roundShort: "Runde {n}/{m}", marks: "Marken", marksLong: "Messingmarken", happy: "Happy Hour: {game}", locked: "Kassenschloss",
     settings: "Einstellungen", talk: "Du sprichst", talkGone: "Ohne Sprechrohr hört dich niemand", use: "Benutzen", asleep: "schläft", bigBooks: "Kassenbuch", quest: "Auftrag", upgrades: "Verbesserungen", noClock: "Ohne Uhr",
     water: "Wasserstand", timeText: "Noch {t}", lastSeconds: "Schott dicht in {n}", hand: "In der Hand", carried: "Du wirst getragen. Springen befreit dich.", sing: "Im Takt drücken: {key}", singPad: "Im Takt drücken",
@@ -182,13 +183,21 @@ export const de = {
     figure: ["Galionsfigur", "{figure} s lang verliert im Umkreis von {figureRange} m niemand den Einsatz."], paddle: ["Paddel", "Schubst Leute quer durch den Raum. Geht nie kaputt."], jelly: ["Qualle Quasi", "Schwebt neben dir her und leuchtet. Sonst nichts."], rat: ["Bordratte Krümel", "Bringt dir alle {rat} s ein paar gefundene Chips."],
     amp: ["Verstärker", "Alle Gegenstände wirken {amp} stärker oder länger."], hubris: ["Übermut", "{hubris} mehr auf jeden Gewinn."], insure: ["Seeversicherung", "{insure} jedes Verlusts kommen zurück."], lucky: ["Glückslos", "Gewinne ab {luckyMin} der Rechnung bringen mit {lucky} Chance eine Marke, höchstens {luckyMax}."],
   } as Record<OfferId, Pair>,
-  chores: { bottles: "Flaschen einräumen", leak: "Leck stopfen", crabfeed: "Krabben füttern", porthole: "Bullauge putzen" } as Record<ChoreId, string>,
+  chores: { bottles: "Flaschen einräumen", leak: "Leck stopfen", crabfeed: "Krabben füttern", porthole: "Bullauge putzen", coal: "Kohle schaufeln", glasses: "Gläser balancieren", pipes: "Rohre drehen", freight: "Fracht sortieren", safe: "Tresor hereinkurbeln" } as Record<ChoreId, string>,
+  job: {
+    keys: ["A", "W", "D", "S", "E"], names: ["Links", "Hoch", "Rechts", "Runter", "Jetzt!"], stop: "Aufhören", slip: "Daneben! Kurz durchatmen …", empty: "leer", full: "voll",
+    how: {
+      bottles: "Volle Flaschen nach rechts, leere nach links", porthole: "Wisch dorthin, wo der Fleck sitzt", freight: "In die Kiste mit dem gleichen Zeichen: links, Mitte (hoch) oder rechts",
+      glasses: "Das Tablett kippt: Drück schnell dagegen", coal: "Wirf, wenn der Zeiger im gelben Feld ist", crabfeed: "Füttere, wenn der Zeiger im gelben Feld ist",
+      pipes: "Dreh das Rohr, bis die Leitung dicht ist", leak: "Kurbeln: links und rechts im Wechsel", safe: "Kurbeln: links und rechts im Wechsel",
+    } as Record<ChoreId, string>,
+  },
   choreHint: "bringt {amount}", choreHold: "Gedrückt halten", choreBusy: "macht schon jemand",
   tasks: {
     tables3: "Gewinnt an drei verschiedenen Tischen", meet: "Trefft euch alle hier: {room}, {deck}", chores3: "Erledigt drei Jobs",
     allinbet: "Gewinnt einen Einsatz mit ALLES", items: "Benutzt {goal} Gegenstände", bigwin: "Holt die halbe Rechnung mit einem Gewinn",
   } as Record<TaskId, string>,
-  events: { blackout: "Stromausfall", leak: "Neues Leck", seagull: "Möwenüberfall", tilt: "Schräglage", happy: "Happy Hour" } as Record<EventId, string>,
+  events: { blackout: "Stromausfall", leak: "Neues Leck", seagull: "Möwenüberfall", tilt: "Schräglage", happy: "Happy Hour", safe: "Treibender Tresor", moray: "Besuch der Muräne", jellies: "Quallenschwarm", band: "Kapelle dreht auf", stowaway: "Blinder Passagier" } as Record<EventId, string>,
   quests: {
     natural: ["Glatter Start", "Gewinnt bei Hafenwürfel gleich mit dem ersten Wurf."], tailwind: ["Rückenwind", "Gewinnt {goal}-mal hintereinander, egal wo."],
     fullturn: ["Volle Drehung", "Gewinnt {goal}-mal am Steuerrad, mit mindestens {share} der Rechnung."], redtide: ["Rote Flut", "Gewinnt am Roulette {goal}-mal auf Rot, mit mindestens {share} der Rechnung."],
@@ -238,7 +247,8 @@ export const de = {
   },
   prompts: {
     table: "{game} spielen", pickup: "{item} aufheben", prop: "Aufheben", horn: "Hupen", getup: "Aufstehen", jump: "Leertaste", throw: "Werfen", putdown: "Ablegen", key: "E", player: "{name} tragen", drop: "{name} absetzen", give: "{item} an {name} geben", eel: "Limit erhöhen", bell: "Schlussglocke läuten", bellHint: "Wenn alle läuten, ist die Runde vorbei ({a} von {b})", stow: "Einstecken",
-    office: "Mit Frau Muräne reden", shelf: "{item}, {n} Marken", shelfBack: "{item} zurücklegen", till: "Bezahlen: {n} Marken", tillEmpty: "Laden ansehen", wardrobe: "Kleiderkiste öffnen", press: "Pfandpresse", board: "Aushang lesen", boat: "Ins Beiboot steigen", outBoat: "Aussteigen", toys: { ball: "Ball", crate: "Kiste", bottle: "Flasche" } as Record<string, string>,
+    office: "Mit Frau Muräne reden", shelf: "{item}, {n} Marken", shelfBack: "{item} zurücklegen", till: "Bezahlen: {n} Marken", tillEmpty: "Laden ansehen", wardrobe: "Kleiderkiste öffnen", press: "Pfandpresse", board: "Aushang lesen", boat: "Ins Beiboot steigen", outBoat: "Aussteigen", toys: { ball: "Ball", crate: "Kiste", bottle: "Flasche", suitcase: "Blinden Passagier schnappen" } as Record<string, string>,
+    lift: "Aufzug: weiter zu Deck {n}", liftCall: "Aufzug rufen", secretWall: "Gegen die lose Wand drücken", secretHint: "dahinter klingt es hohl", secretChest: "Truhe öffnen",
     click: "Klick ins Bild, um dich umzusehen", clickTouch: "Links laufen, rechts wischen",
   },
   ask: { title: "{name} zielt mit der Pfandharpune auf dich", text: "Gibst du dein Teil her: {part}? Das deckt bis zu {amount} der Rechnung.", yes: "Ja, nimm es", no: "Nein, meins", left: "{n} s" },
@@ -257,6 +267,10 @@ export const de = {
     "note.rewind": "Die Sanduhr läuft rückwärts. In der Kasse: {amount}", "note.toothLost": "Haifischzahn: {name} verliert {amount} wieder", "note.toothWon": "Haifischzahn! {name} bekommt {amount} dazu",
     "event.blackout": "Stromausfall! Nur die Tische leuchten noch", "event.leak": "Neues Leck an der Bordwand! Stopft es, das gibt doppelt", "event.seagull": "Möwen! Haltet eure Hüte fest", "event.tilt": "Das Schiff neigt sich",
     "event.happy": "Happy Hour bei {game}: {happy} mehr Gewinn",
+    "event.safe": "Ein Tresor treibt vorbei! Kurbelt ihn auf Deck {deck} herein", "event.moray": "Frau Muräne sitzt bei {game} auf Deck {deck}. Beeindruckt sie mit einem Gewinn", "event.jellies": "Quallenschwarm auf Deck {deck}! Wer eine berührt, hebt ab", "event.band": "Die Kapelle dreht auf. Eure Beine auch!", "event.stowaway": "Ein Koffer mit Füßen läuft herum. Schnappt den blinden Passagier!",
+    "note.safe": "{name} knackt den Tresor: plus {amount}", "note.safeGone": "Der Tresor ist weitergetrieben", "note.moray": "Frau Muräne klatscht für {name}: plus 1 Marke", "note.stowCaught": "{name} schnappt den Koffer. Er zahlt {amount} Fahrgeld", "note.stowGone": "Der blinde Passagier ist entwischt",
+    "note.secret": "{name} hat einen geheimen Raum gefunden!", "note.secretChips": "In der Truhe lagen {amount} für {name}", "note.secretMark": "In der Truhe lag {n} Marke für {name}", "note.secretItem": "In der Truhe lag für {name}: {item}",
+    "note.floodSoon": "Achtung: Die Tische auf Deck 1 schließen in {seconds} Sekunden", "note.floodSoonTide": "Achtung: Die Flut schließt gleich die Tische auf Deck 1",
     "err.notReady": "Noch sind nicht alle bereit", "err.closed": "Keine neuen Einsätze mehr", "err.flooded": "Der Tisch steht unter Wasser", "err.tooFar": "Geh näher heran", "err.busy": "Hier läuft gerade eine Runde",
     "err.empty": "Zu spät, die Kasse ist leer", "err.notEnough": "So viel ist nicht in der Kasse", "err.alreadyBet": "Du hast hier schon gesetzt", "err.pick": "Wähle zuerst aus", "err.pick5": "Wähle fünf Perlen", "err.oncePerRound": "Geht nur einmal pro Runde",
     "err.noLoss": "Du hast noch nichts verloren", "err.noWin": "Du hast noch nichts gewonnen", "err.active": "Wirkt schon", "err.noTarget": "Niemand in Reichweite", "err.noTable": "Hier steht kein passender Tisch", "err.billPaid": "Die Kasse reicht schon für die Rechnung", "err.eelMax": "Mehr Strom verträgt dieser Tisch nicht", "err.handsFull": "Du hast die Hände voll",
@@ -287,7 +301,7 @@ export const de = {
   watch: { who: "Du siehst {name} zu", next: "Nächste Person", stop: "Zurück zu mir", start: "Der Crew zusehen", one: "Zusehen", hint: "E: nächste Person, Laufen: zurück" },
   settings: {
     title: "Einstellungen", resume: "Weiterspielen", music: "Musik", effects: "Effekte", voices: "Stimmen", mouse: "Umsehen: Empfindlichkeit", fov: "Sichtfeld", quality: "Grafik", language: "Sprache", languages: { de: "Deutsch", en: "English" },
-    qualities: { auto: "Automatisch", low: "Einfach", medium: "Mittel", high: "Schön" }, shake: "Weniger Wackeln", colorAid: "Farbhilfe mit Symbolen", invert: "Umsehen: oben/unten tauschen", showTime: "Zeit anzeigen", mild: "Milde Nachteile bei verpfändeten Teilen",
+    qualities: { auto: "Automatisch", low: "Einfach", medium: "Mittel", high: "Schön" }, shake: "Weniger Wackeln", easyJobs: "Jobs einfach: Taste gedrückt halten", colorAid: "Farbhilfe mit Symbolen", invert: "Umsehen: oben/unten tauschen", showTime: "Zeit anzeigen", mild: "Milde Nachteile bei verpfändeten Teilen",
     voice: "Sprachchat", voiceOff: "Aus. Dein Mikrofon ist nicht aktiv.", voiceOn: "An. Halte V (oder die Sprechtaste) zum Reden. Andere hören dich bis 14 Meter.", voiceEnable: "Mikrofon einschalten", voiceDisable: "Ausschalten",
     voiceDenied: "Das Mikrofon wurde nicht freigegeben. Erlaube es in den Browser-Einstellungen.", mute: "Stumm", unmute: "Ton an", crew: "Crew", leave: "Spiel verlassen", leaveSure: "Wirklich verlassen?",
     micWhich: "Mikrofon", micUsual: "Standardmikrofon", micLevel: "Pegel", micOpen: "Offenes Mikrofon statt Sprechtaste", micToggle: "Sprechtaste schaltet um statt zu halten", micGone: "Dieses Mikrofon ist nicht erreichbar.", voiceOnOpen: "An, mit offenem Mikrofon. Andere hören dich bis 14 Meter, sobald du sprichst.", loud: "Lautstärke von {name}", voicePrivate: "Nichts wird aufgenommen. Hinter Wänden und unter Wasser klingt ihr dumpf.",

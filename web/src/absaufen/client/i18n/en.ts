@@ -64,6 +64,7 @@ export const en: Texts = {
     empty: "free place",
   },
   hud: {
+    floodSoon: "Deck 1: {n} s",
     box: "Till", bill: "Bill", round: "Round {n} of {m}", roundEndless: "Round {n}, endless trip", roundShort: "Round {n}/{m}", marks: "Marks", marksLong: "Brass marks", happy: "Happy hour: {game}", locked: "Till lock",
     settings: "Settings", talk: "You are talking", talkGone: "Nobody hears you without your speaking tube", use: "Use", asleep: "asleep", bigBooks: "Cash book", quest: "Order", upgrades: "Upgrades", noClock: "No clock",
     water: "Water level", timeText: "{t} left", lastSeconds: "Bulkhead closes in {n}", hand: "In your hand", carried: "You are being carried. Jump to get free.", sing: "Press on the beat: {key}", singPad: "Press on the beat",
@@ -176,10 +177,18 @@ export const en: Texts = {
     figure: ["Figurehead", "For {figure} s nobody within {figureRange} m loses their stake."], paddle: ["Paddle", "Shoves people across the room. Never breaks."], jelly: ["Quasi the jellyfish", "Floats beside you and glows. That's all."], rat: ["Crumb the ship's rat", "Brings you a few found chips every {rat} s."],
     amp: ["Amplifier", "All items work {amp} stronger or longer."], hubris: ["Hubris", "{hubris} more on every win."], insure: ["Marine insurance", "{insure} of every loss comes back."], lucky: ["Lucky ticket", "Wins of at least {luckyMin} of the bill bring a mark with a {lucky} chance, {luckyMax} at most."],
   },
-  chores: { bottles: "Sort the bottles", leak: "Plug the leak", crabfeed: "Feed the crabs", porthole: "Clean the porthole" },
+  chores: { bottles: "Sort the bottles", leak: "Plug the leak", crabfeed: "Feed the crabs", porthole: "Clean the porthole", coal: "Shovel coal", glasses: "Balance the glasses", pipes: "Turn the pipes", freight: "Sort the freight", safe: "Crank in the safe" },
+  job: {
+    keys: ["A", "W", "D", "S", "E"], names: ["Left", "Up", "Right", "Down", "Now!"], stop: "Stop", slip: "Missed! Take a breath …", empty: "empty", full: "full",
+    how: {
+      bottles: "Full bottles to the right, empty ones to the left", porthole: "Wipe towards the smudge", freight: "Into the crate with the same sign: left, middle (up) or right",
+      glasses: "The tray tips over: quickly push against it", coal: "Throw when the pointer is in the yellow field", crabfeed: "Feed when the pointer is in the yellow field",
+      pipes: "Turn the pipe until the line is tight", leak: "Crank: left and right in turn", safe: "Crank: left and right in turn",
+    },
+  },
   choreHint: "earns {amount}", choreHold: "Hold the button", choreBusy: "someone is on it",
   tasks: { tables3: "Win at three different tables", meet: "Meet up here: {room}, {deck}", chores3: "Do three jobs", allinbet: "Win an ALL IN bet", items: "Use {goal} items", bigwin: "Get half the bill with one win" },
-  events: { blackout: "Power cut", leak: "New leak", seagull: "Seagull raid", tilt: "Listing", happy: "Happy hour" },
+  events: { blackout: "Power cut", leak: "New leak", seagull: "Seagull raid", tilt: "Listing", happy: "Happy hour", safe: "Drifting safe", moray: "Mrs Moray visits", jellies: "Swarm of jellyfish", band: "The band speeds up", stowaway: "Stowaway" },
   quests: {
     natural: ["Smooth start", "Win at harbour dice with the very first roll."], tailwind: ["Tailwind", "Win {goal} times in a row, anywhere."],
     fullturn: ["Full turn", "Win {goal} times at the helm with at least {share} of the bill."], redtide: ["Red tide", "Win on red at roulette {goal} times with at least {share} of the bill."],
@@ -228,7 +237,8 @@ export const en: Texts = {
   },
   prompts: {
     table: "Play {game}", pickup: "Pick up {item}", prop: "Pick up", horn: "Honk", getup: "Get up", jump: "Space", throw: "Throw", putdown: "Put down", key: "E", player: "Carry {name}", drop: "Put {name} down", give: "Give {item} to {name}", eel: "Raise the limit", bell: "Ring the closing bell", bellHint: "When everyone has rung, the round is over ({a} of {b})", stow: "Pocket it",
-    office: "Talk to Mrs Moray", shelf: "{item}, {n} marks", shelfBack: "Put {item} back", till: "Pay: {n} marks", tillEmpty: "Look at the shop", wardrobe: "Open the wardrobe", press: "Pawn press", board: "Read the notices", boat: "Get into the dinghy", outBoat: "Get out", toys: { ball: "Ball", crate: "Crate", bottle: "Bottle" },
+    office: "Talk to Mrs Moray", shelf: "{item}, {n} marks", shelfBack: "Put {item} back", till: "Pay: {n} marks", tillEmpty: "Look at the shop", wardrobe: "Open the wardrobe", press: "Pawn press", board: "Read the notices", boat: "Get into the dinghy", outBoat: "Get out", toys: { ball: "Ball", crate: "Crate", bottle: "Bottle", suitcase: "Catch the stowaway" },
+    lift: "Lift: on to deck {n}", liftCall: "Call the lift", secretWall: "Push the loose wall", secretHint: "it sounds hollow", secretChest: "Open the chest",
     click: "Click the picture to look around", clickTouch: "Walk on the left, swipe on the right",
   },
   ask: { title: "{name} aims the pawn harpoon at you", text: "Will you give up your part: {part}? It covers up to {amount} of the bill.", yes: "Yes, take it", no: "No, mine", left: "{n} s" },
@@ -247,6 +257,10 @@ export const en: Texts = {
     "note.rewind": "The hourglass runs backwards. In the till: {amount}", "note.toothLost": "Shark tooth: {name} loses {amount} again", "note.toothWon": "Shark tooth! {name} gets another {amount}",
     "event.blackout": "Power cut! Only the tables still glow", "event.leak": "New leak in the hull! Plug it, it pays double", "event.seagull": "Seagulls! Hold on to your hats", "event.tilt": "The ship is listing",
     "event.happy": "Happy hour at {game}: {happy} more winnings",
+    "event.safe": "A safe is drifting past! Crank it in on deck {deck}", "event.moray": "Mrs Moray sits at {game} on deck {deck}. Impress her with a win", "event.jellies": "Jellyfish on deck {deck}! Touch one and up you go", "event.band": "The band speeds up. So do your legs!", "event.stowaway": "A suitcase with feet is on the run. Catch the stowaway!",
+    "note.safe": "{name} cracks the safe: plus {amount}", "note.safeGone": "The safe has drifted away", "note.moray": "Mrs Moray claps for {name}: plus 1 mark", "note.stowCaught": "{name} catches the suitcase. It pays a fare of {amount}", "note.stowGone": "The stowaway got away",
+    "note.secret": "{name} found a hidden room!", "note.secretChips": "The chest held {amount} for {name}", "note.secretMark": "The chest held {n} mark for {name}", "note.secretItem": "The chest held for {name}: {item}",
+    "note.floodSoon": "Careful: the tables on deck 1 close in {seconds} seconds", "note.floodSoonTide": "Careful: the tide is about to close the tables on deck 1",
     "err.notReady": "Not everyone is ready yet", "err.closed": "No more bets", "err.flooded": "The table is under water", "err.tooFar": "Go closer", "err.busy": "A round is running here",
     "err.empty": "Too late, the till is empty", "err.notEnough": "There is not that much in the till", "err.alreadyBet": "You already have a bet here", "err.pick": "Choose first", "err.pick5": "Choose five pearls", "err.oncePerRound": "Only once per round",
     "err.noLoss": "You haven't lost anything yet", "err.noWin": "You haven't won anything yet", "err.active": "Already at work", "err.noTarget": "Nobody in reach", "err.noTable": "There is no suitable table here", "err.billPaid": "The till already covers the bill", "err.eelMax": "This table can't take more current", "err.handsFull": "Your hands are full",
@@ -277,7 +291,7 @@ export const en: Texts = {
   watch: { who: "You are watching {name}", next: "Next person", stop: "Back to me", start: "Watch the crew", one: "Watch", hint: "E: next person, move: back" },
   settings: {
     title: "Settings", resume: "Keep playing", music: "Music", effects: "Effects", voices: "Voices", mouse: "Looking: sensitivity", fov: "Field of view", quality: "Graphics", language: "Language", languages: { de: "Deutsch", en: "English" },
-    qualities: { auto: "Automatic", low: "Simple", medium: "Medium", high: "Beautiful" }, shake: "Less shaking", colorAid: "Colour aid with symbols", invert: "Looking: swap up and down", showTime: "Show the time", mild: "Milder drawbacks for pawned parts",
+    qualities: { auto: "Automatic", low: "Simple", medium: "Medium", high: "Beautiful" }, shake: "Less shaking", easyJobs: "Easy jobs: just hold the button", colorAid: "Colour aid with symbols", invert: "Looking: swap up and down", showTime: "Show the time", mild: "Milder drawbacks for pawned parts",
     voice: "Voice chat", voiceOff: "Off. Your microphone is not active.", voiceOn: "On. Hold V (or the talk button) to speak. Others hear you up to 14 metres away.", voiceEnable: "Turn on microphone", voiceDisable: "Turn off",
     voiceDenied: "The microphone was not allowed. Allow it in the browser settings.", mute: "Mute", unmute: "Unmute", crew: "Crew", leave: "Leave game", leaveSure: "Really leave?",
     micWhich: "Microphone", micUsual: "Default microphone", micLevel: "Level", micOpen: "Open microphone instead of a talk key", micToggle: "Talk key switches instead of holding", micGone: "This microphone cannot be reached.", voiceOnOpen: "On, with an open microphone. Others hear you within 14 metres as soon as you speak.", loud: "Volume of {name}", voicePrivate: "Nothing is recorded. Behind walls and under water you sound muffled.",

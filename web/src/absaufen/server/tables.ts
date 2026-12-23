@@ -1,5 +1,5 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
-import { ITEMS, MARKS, MIN_BET, MOMENTS, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
+import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
 import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
 import type { ActionId, BetInfo, DayRow, TableState } from "../shared/protocol";
 import { MODULES } from "./games";
@@ -76,6 +76,8 @@ export abstract class RoomTables extends RoomBase {
       if (bet.all) this.task("allinbet", 1);
       if (net >= st.bill * MOMENTS.win) this.fx(net >= st.bill * MOMENTS.jackpot ? "jackpot" : "bigwin", { pid: bet.pid, table: t.id, n: net });
       this.lucky(net);
+      const ev = st.event;
+      if (ev?.id === "moray" && ev.table === t.id && net >= st.bill * EVENTS.morayMin) { delete st.event; this.addMarks(1); this.taskMarks += 1; this.note("note.moray", { name }, "good"); this.fx("moray_claps", { table: t.id }); }
     } else if (net < 0) {
       st.stats.lost -= net;
       if (p) { p.lastLoss = -net; p.lastWin = 0; }
@@ -132,7 +134,7 @@ export abstract class RoomTables extends RoomBase {
   protected taskMarks = 0;
 
   // ───────────────────────── bets ─────────────────────────
-  protected isFlooded(id: string) { return this.level.tables.find((t) => t.id === id)?.deck === 0 && this.water() > 1.4 && !((this.bellUntil.get(id) ?? 0) > this.now); }
+  protected isFlooded(id: string) { return this.level.tables.find((t) => t.id === id)?.deck === 0 && this.water() > FLOOD.depth && !((this.bellUntil.get(id) ?? 0) > this.now); }
 
   protected onBet(p: Player, tableId: string, wish: number, all: boolean, pick: number, nums?: number[]) {
     const st = this.st, t = this.tables.find((x) => x.s.id === tableId), spot = this.level.tables.find((x) => x.id === tableId);

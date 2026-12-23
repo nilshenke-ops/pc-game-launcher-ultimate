@@ -18,7 +18,7 @@ export function wallBetween(level: Level, a: { x: number; y: number; z: number }
   if (Math.abs(a.y - b.y) > 2.2) return true; // another deck
   const y = (a.y + b.y) / 2;
   for (const w of level.walls) {
-    if (w.y1 - w.y0 < 2 || y < w.y0 || y > w.y1) continue;
+    if (w.off || w.y1 - w.y0 < 2 || y < w.y0 || y > w.y1) continue;
     let t0 = 0, t1 = 1, hit = true;
     for (const [p, q, lo, hi] of [[a.x, b.x, w.x0, w.x1], [a.z, b.z, w.z0, w.z1]]) {
       const d = q - p;

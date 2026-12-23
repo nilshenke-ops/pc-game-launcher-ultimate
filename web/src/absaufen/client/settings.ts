@@ -13,6 +13,7 @@ export interface Settings {
   showTime: boolean;
   /** Softer drawbacks for pawned parts of the suit */
   mild: boolean;
+  /** Jobs: hold one button instead of the handiwork */ easyJobs: boolean;
   /** voice: chosen microphone ("" = the usual one), open instead of a talk key, talk key switches instead of holding */ mic: string; openMic: boolean; talkToggle: boolean;
   /** "" = the language of the website */
   lang: "" | "de" | "en";
@@ -37,7 +38,7 @@ const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endl
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  showTime: true, mild: false, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  showTime: true, mild: false, easyJobs: false, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {

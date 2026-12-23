@@ -90,11 +90,11 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [ ] Jede Quote mit ≥ 1 Mio. Spielen gegen den angezeigten Wert; Tabelle in `docs/ABSAUFEN-BALANCE.md`
 
 ## 19 Jobs, Ereignisse, Schiff
-- [ ] 8 Jobs mit kurzen Handgriffen, einfache Variante als Einstellung
-- [ ] 10 Ereignisse
-- [ ] Wasser schließt Tische mit Ankündigung, immer ≥ 4 Tische trocken
-- [ ] Aufzug zwischen den Decks
-- [ ] Ein versteckter Raum je Abschnitt
+- [x] 8 Jobs mit kurzen Handgriffen, einfache Variante als Einstellung
+- [x] 10 Ereignisse
+- [x] Wasser schließt Tische mit Ankündigung, immer ≥ 4 Tische trocken
+- [x] Aufzug zwischen den Decks
+- [x] Ein versteckter Raum je Abschnitt
 
 ## 20 Technik
 - [ ] 60 Bilder/s Laptop, 30 Mittelklasse-Handy, 6 Personen im vollsten Raum
