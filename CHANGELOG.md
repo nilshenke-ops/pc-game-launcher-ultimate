@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.216.0 – 2026-12-23
+
+### Neu
+- **Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel.
+- **Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt.
+- **Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz.
+
+### Verbessert
+- **Nullpegel:** neues Mündungsfeuer mit Rauch, helleres Tageslicht, neue Waffenbilder im Kaufmenü, neues Inventar und Kachelbild.
+- **Nullpegel:** deutlich weniger Zeichenaufrufe pro Bild. Beim ersten Start werden rund 19 MB geladen.
+- Vorlagen: Poly Haven (CC0) und Microsoft Rocketbox (MIT), Lizenztext liegt bei.
+
 ## 3.215.1 – 2026-12-22
 
 ### Behoben

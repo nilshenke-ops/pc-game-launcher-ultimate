@@ -2,6 +2,10 @@
 // material. That gives exact, fast collision, bullet traces (2D DDA + height) and a walk grid for the bots in one model.
 export type Mat = "concrete" | "wood" | "metal" | "grate" | "water" | "rail";
 export interface Cell { top: number; mat: Mat; ch: string }
+/** Which house of the town a wall cell belongs to: blocks of about 9 × 11 m with staggered seams. The client builds its houses from the same rule. */
+export function house(x: number, z: number) { const row = Math.floor((z + 3) / 11), r = Math.abs(Math.sin(row * 91.7 + 3.1) * 7919) % 1, col = Math.floor((x + r * 8) / 9), id = Math.floor(Math.abs(Math.sin(row * 127.1 + col * 311.7 + 1.7) * 43758.5453) % 1 * 4096); return { key: row * 100 + col, id, top: [5.5, 6.2, 6.9, 7.8][id & 3] }; }
+/** Turns a drawn grid into cells; every house gets its own height. */
+const toCells = (grid: string[][]) => grid.flatMap((row, z) => row.map((ch, x): Cell => { const c = LEGEND[ch] ?? LEGEND["#"]; return c.ch === "#" ? { ...c, top: house(x, z).top } : c; }));
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
 export type MapId = "siel" | "werft";
 export interface Pt { x: number; z: number }
@@ -58,7 +62,7 @@ export function buildSiel(): MapDef {
   R(38, 54, 42, 88, "."); R(36, 64, 44, 70, "."); R(36, 66, 38, 68, "c");
   // attackers' yard (south)
   R(2, 88, 78, 94, "."); R(14, 94, 66, 101, "."); R(22, 90, 24, 92, "c"); R(56, 90, 58, 92, "c"); R(66, 88, 72, 89, "~");
-  const cells: Cell[] = []; for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cells.push(LEGEND[grid[z][x]] ?? LEGEND["#"]);
+  const cells = toCells(grid);
   const pts = (x0: number, z0: number, n: number, dx: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * dx + 0.5, z: z0 + 0.5 }));
   const B = (l: [number, number][]) => l.map(([x, z]) => ({ x, z }));
   return {
@@ -132,7 +136,7 @@ export function buildWerft(): MapDef {
   R(71, 48, 77, 89, "~"); R(75, 56, 76, 57, "o");
   // attackers' yard
   R(2, 88, 82, 95, "."); R(71, 88, 77, 89, "~"); R(16, 95, 68, 100, "."); R(24, 90, 26, 92, "c"); R(58, 90, 60, 92, "c");
-  const cells: Cell[] = []; for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cells.push(LEGEND[grid[z][x]] ?? LEGEND["#"]);
+  const cells = toCells(grid);
   const pts = (x0: number, z0: number, n: number, dx: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * dx + 0.5, z: z0 + 0.5 })), P = (l: [number, number][]) => l.map(([x, z]) => ({ x, z }));
   return {
     id: "werft", name: "Werft", w, d, cells, aim: { x: 42, z: 84 },

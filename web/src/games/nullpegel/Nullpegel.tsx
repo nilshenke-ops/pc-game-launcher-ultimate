@@ -19,6 +19,7 @@ import type { Action, Settings } from "./client/settings";
 import { GLOVES, KNIVES, SKINS, TIER_COLOR, TIER_EN, loadProfile, saveProfile, tickSkins } from "./client/skins";
 import type { Profile } from "./client/skins";
 import { weaponModel } from "./client/models";
+import { loadAssets } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
 import "./nullpegel.css";
 
@@ -68,18 +69,23 @@ export default function Nullpegel() {
     e.onAction = (a) => { if (a === "buy") setBuyOpen((o) => !o); if (a === "score") setScoreOpen(true); if (a === "scoreUp") setScoreOpen(false); };
     e.onMatchEnd = () => { setScreen("over"); setBuyOpen(false); setScoreOpen(false); setProfile(loadProfile()); };
   }, []);
-  useEffect(() => { build(); return () => { eng.current?.destroy(); eng.current = null; }; }, [build]);
-  useEffect(() => { const id = setTimeout(renderIcons, 900); return () => clearTimeout(id); }, []);
+  const [load, setLoad] = useState<number | "error">(0), [tries, setTries] = useState(0); // models and textures; 1 = the engine runs
+  useEffect(() => {
+    let off = false; setLoad((v) => (v === "error" ? 0 : v));
+    loadAssets((k) => { if (!off) setLoad(Math.min(0.99, k)); }).then(() => { if (off) return; build(); setLoad(1); }).catch((e) => { console.error(e); if (!off) setLoad("error"); });
+    return () => { off = true; eng.current?.destroy(); eng.current = null; };
+  }, [build, tries]);
+  useEffect(() => { if (load !== 1) return; const id = setTimeout(renderIcons, 900); return () => clearTimeout(id); }, [load]);
   // browser autotest: #/nullpegel?autotest=1[&mode=dm&level=experte&speed=4] – a bot drives the local player, the match runs by itself
   useEffect(() => {
-    const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest")) return;
+    const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest") || load !== 1) return;
     const id = setTimeout(() => {
       const e = eng.current; if (!e) return; (window as unknown as { __np: Engine }).__np = e;
       e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", map: q.get("map") === "werft" ? "werft" : "siel", humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
       e.enableAutopilot(); e.timeScale = Number(q.get("speed") ?? 1); e.paused = false; setScreen("game"); setStarted(true); setHud(e.hud());
     }, 400);
     return () => clearTimeout(id);
-  }, []);
+  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const e = eng.current; if (e) e.uiOpen = buyOpen || consoleOpen || paused; if (e && (buyOpen || consoleOpen) && document.pointerLockElement) document.exitPointerLock(); }, [buyOpen, consoleOpen, paused]);
   // HUD polling
   useEffect(() => { if (screen !== "game") return; const id = setInterval(() => setHud(eng.current?.hud() ?? null), 66); return () => clearInterval(id); }, [screen]);
@@ -95,13 +101,14 @@ export default function Nullpegel() {
   }, [screen, buyOpen, consoleOpen, paused, touch]);
   // closing a menu returns to the game on desktop (re-lock; keyboard events count as a user gesture)
   const resume = useCallback(() => { const e = eng.current; if (!e) return; setPaused(false); setBuyOpen(false); setConsoleOpen(false); e.uiOpen = false; e.paused = false; setStarted(true); if (!touch) e.lock(); }, [touch]);
+  useEffect(() => { if (eng.current) eng.current.covered = screen === "inventory"; }, [screen]);
   useEffect(() => { if (!buyOpen && !consoleOpen && screen === "game" && started && !paused && !touch && !document.pointerLockElement) eng.current?.lock(); }, [buyOpen, consoleOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setSettings = (s: Settings) => { setSettingsState(s); saveSettings(s); eng.current?.applySettings(s); };
   const startMatch = () => {
     localStorage.setItem("nullpegel.setup.v1", JSON.stringify(setup));
     let e = eng.current; if (!e) return;
-    if (e.settings.quality !== settings.quality || e.mapView.lamps.length === 0 && settings.quality > 0) { build(); e = eng.current; if (!e) return; }
+    if (e.settings.quality !== settings.quality) { build(); e = eng.current; if (!e) return; }
     setXpBefore(loadProfile().xp);
     e.startMatch({ mode: setup.mode, map: setup.map, humanSide: setup.side, seed: (Math.random() * 1e9) | 0, humans: 1 }, setup.mode === "train" ? "normal" : setup.level);
     setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setHud(e.hud());
@@ -115,7 +122,10 @@ export default function Nullpegel() {
       <canvas ref={canvas} className="np-canvas" />
       <canvas ref={overlay} className="np-overlay" />
       {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" onClick={() => nav("/minispiele")}>{L("Zurück", "Back")}</button></div>}
-      {screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onQuit={leave} />}
+      {load !== 1 && !glFail && <div className="np-load"><div className="np-kicker">NULLPEGEL</div>{load === "error"
+        ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" onClick={() => nav("/minispiele")}>{L("Zurück", "Back")}</button></>
+        : <><p>{L("Stadt wird aufgebaut", "Building the town")} · {Math.round(load * 100)} %</p><div className="np-loadbar" role="progressbar" aria-valuenow={Math.round(load * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${load})` }} /></div></>}</div>}
+      {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onQuit={leave} />}
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} />}
       {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
@@ -180,8 +190,8 @@ function MapPlan({ id }: { id: MapId }) {
   return <canvas ref={ref} className="np-plan" aria-hidden="true" />;
 }
 const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
-  { v: "siel", name: "Siel", de: "Schleuse am Abend · enge Mitte, Spülkanal", en: "lock at dusk · tight middle, flush channel" },
-  { v: "werft", name: "Werft", de: "Trockendock am Morgen · Helling, Segelhaus", en: "dry dock at dawn · slipway, sail loft" },
+  { v: "siel", name: "Siel", de: "Alte Hafenstadt · enge Mitte, Spülkanal", en: "old harbour town · tight middle, flush channel" },
+  { v: "werft", name: "Werft", de: "Sandiges Werftviertel · Helling, Segelhaus", en: "sandy shipyard quarter · slipway, sail loft" },
 ];
 function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: string) => string; setup: Setup; setSetup: (s: Setup) => void; onBack: () => void; onStart: () => void }) {
   return (
@@ -444,7 +454,7 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
           </>}
           {tab === "gfx" && <>
             <label className="np-label">{L("Qualität", "Quality")}</label>
-            <Seg value={s.quality} onChange={(q) => set({ ...s, quality: q })} options={[{ v: 0, label: L("Niedrig", "Low"), sub: L("ohne Schatten", "no shadows") }, { v: 1, label: L("Mittel", "Medium"), sub: L("Schatten, 4 Lampen", "shadows, 4 lamps") }, { v: 2, label: L("Hoch", "High"), sub: L("4K-Schatten, 7 Lampen", "4K shadows, 7 lamps") }, { v: 3, label: L("Extra hoch", "Ultra"), sub: L("+ Leuchteffekt, volle Auflösung", "+ bloom, full resolution") }]} />
+            <Seg value={s.quality} onChange={(q) => set({ ...s, quality: q })} options={[{ v: 0, label: L("Niedrig", "Low"), sub: L("ohne Schatten", "no shadows") }, { v: 1, label: L("Mittel", "Medium"), sub: L("Schatten", "shadows") }, { v: 2, label: L("Hoch", "High"), sub: L("4K-Schatten", "4K shadows") }, { v: 3, label: L("Extra hoch", "Ultra"), sub: L("+ Leuchteffekt, volle Auflösung", "+ bloom, full resolution") }]} />
             <p className="np-note">{L("Schattenauflösung und Lampenzahl gelten ab dem nächsten Match, der Rest sofort.", "Shadow resolution and lamp count apply from the next match, the rest right away.")}</p>
             <Slider label={L("Renderauflösung", "Render scale")} value={s.scale} min={0.5} max={1} step={0.05} onChange={(v) => set({ ...s, scale: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Toggle label={L("Auflösung automatisch senken, wenn es ruckelt", "Lower resolution automatically when it stutters")} value={s.autoRes} onChange={(v) => set({ ...s, autoRes: v })} />
@@ -519,14 +529,14 @@ function Inventory({ L, profile, setProfile, onBack, lang }: { L: (d: string, e:
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     let r: THREE.WebGLRenderer; try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { return; }
-    r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+    r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-    const key = new THREE.DirectionalLight(0xffd2a8, 2.2); key.position.set(-2, 3, 2); s.add(key); const rim = new THREE.DirectionalLight(0x7fb8ff, 1.6); rim.position.set(2, 1, -2); s.add(rim);
+    const key = new THREE.DirectionalLight(0xfff0dc, 4.2); key.position.set(-1.6, 3, 2.6); s.add(key); const rim = new THREE.DirectionalLight(0xffc890, 3); rim.position.set(2, 1, -2); s.add(rim);
     const c = new THREE.PerspectiveCamera(30, 1, 0.01, 20); c.position.set(0, 0.12, 1.55); c.lookAt(0, 0, 0);
     const holder = new THREE.Group(); s.add(holder); view.current = { r, s, c, holder };
     let raf = 0; const loop = (t: number) => {
       raf = requestAnimationFrame(loop); const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * r.getPixelRatio())) { r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); }
-      const d = drag.current; if (!d.on) { d.vel *= 0.95; d.rot += d.vel + 0.004; } holder.rotation.y = d.rot; holder.rotation.x = Math.sin(t / 1800) * 0.06; tickSkins(t / 1000); r.render(s, c);
+      const d = drag.current; if (!d.on) { d.vel *= 0.95; d.rot += d.vel + 0.004; } holder.rotation.y = d.rot; holder.rotation.x = 0.08 + Math.sin(t / 1800) * 0.06; holder.scale.setScalar(Math.min(1.35, Math.max(0.5, 0.86 * c.aspect))); tickSkins(t / 1000); r.render(s, c);
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); r.dispose(); view.current = null; };

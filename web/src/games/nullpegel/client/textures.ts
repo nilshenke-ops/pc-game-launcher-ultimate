@@ -1,4 +1,4 @@
-// Procedural textures (canvas): albedo + roughness + normal maps, generated once at start-up. No image files.
+// Small pictures drawn at start-up (canvas): water, sprites, bullet holes, plates, adverts. Walls and ground come from public/nullpegel.
 import * as THREE from "three";
 
 let seed = 1234;
@@ -32,84 +32,9 @@ function normalFrom(h: Float32Array, size: number, strength: number) {
   }
   x.putImageData(img, 0, 0); return c;
 }
-function paint(size: number, f: (i: number, j: number, n: number) => [number, number, number], h: Float32Array) {
-  const [c, x] = canvas(size); const img = x.createImageData(size, size);
-  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const k = j * size + i, [r, g, b] = f(i, j, h[k]); img.data[k * 4] = r; img.data[k * 4 + 1] = g; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 255; }
-  x.putImageData(img, 0, 0); return c;
-}
-function gray(size: number, f: (i: number, j: number) => number) { return paint(size, (i, j) => { const v = Math.max(0, Math.min(255, f(i, j) * 255)); return [v, v, v]; }, new Float32Array(size * size)); }
-
-export interface PBR { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap: THREE.Texture }
-const cache = new Map<string, PBR>();
-
-/** Weathered concrete: panels, formwork lines, water stains running down. */
-export function concrete(tint = [150, 154, 156]): PBR {
-  const key = "concrete" + tint.join(); if (cache.has(key)) return cache.get(key)!;
-  const S = 256, n = fbm(S, 4, 5, 3), fine = fbm(S, 32, 2, 9), stain = fbm(S, 2, 4, 21);
-  const h = new Float32Array(S * S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, seam = i % 128 < 2 || j % 64 < 2 ? -0.5 : 0, hole = (i % 64 - 32) ** 2 + (j % 64 - 32) ** 2 < 6 ? -0.4 : 0; h[k] = n[k] * 0.4 + fine[k] * 0.5 + seam + hole; }
-  const map = paint(S, (i, j) => { const k = j * S + i, streak = stain[(Math.floor(j / 4) * 4) * 0 + k] * (0.6 + 0.4 * (j / S)), v = 0.78 + n[k] * 0.3 + fine[k] * 0.12 - streak * 0.28 - (h[k] < -0.2 ? 0.18 : 0); return [tint[0] * v, tint[1] * v, tint[2] * v]; }, n);
-  const rough = gray(S, (i, j) => 0.72 + fine[j * S + i] * 0.25 - stain[j * S + i] * 0.2);
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 2.2), false), roughnessMap: fromCanvas(rough, false) }; cache.set(key, r); return r;
-}
-/** Wet ground: concrete slabs with puddles (low roughness) and moss in the gaps. */
-export function wetGround(): PBR {
-  if (cache.has("wet")) return cache.get("wet")!;
-  const S = 512, n = fbm(S, 4, 5, 5), fine = fbm(S, 64, 2, 11);
-  const h = new Float32Array(S * S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, seam = i % 128 < 3 || j % 128 < 3 ? -0.6 : 0; h[k] = fine[k] * 0.6 + n[k] * 0.3 + seam; }
-  const map = paint(S, (i, j) => { const k = j * S + i, seam = h[k] < -0.2, v = 0.42 + n[k] * 0.25 + fine[k] * 0.1; return seam ? [44, 52, 46] : [88 * v * 1.4, 96 * v * 1.4, 102 * v * 1.4]; }, n);
-  const rough = gray(S, (i, j) => { const k = j * S + i; return 0.82 - fine[k] * 0.15; });
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 1.1), false), roughnessMap: fromCanvas(rough, false) }; cache.set("wet", r); return r;
-}
-/** Planks for crates and the wooden partition. */
-export function wood(dark = false): PBR {
-  const key = "wood" + dark; if (cache.has(key)) return cache.get(key)!;
-  const S = 256, grain = fbm(S, 2, 5, 17), n = fbm(S, 8, 3, 19);
-  const h = new Float32Array(S * S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, gap = j % 64 < 3 ? -0.8 : 0; h[k] = Math.sin((i / S) * 40 + grain[k] * 12) * 0.15 + gap + n[k] * 0.1; }
-  const base = dark ? [92, 66, 46] : [150, 112, 72];
-  const map = paint(S, (i, j) => { const k = j * S + i, v = 0.75 + Math.sin((i / S) * 40 + grain[k] * 12) * 0.12 + n[k] * 0.15 + (Math.floor(j / 64) % 2) * 0.06 - (j % 64 < 3 ? 0.5 : 0); return [base[0] * v, base[1] * v, base[2] * v]; }, n);
-  const rough = gray(S, (i, j) => 0.66 + n[j * S + i] * 0.2);
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 2), false), roughnessMap: fromCanvas(rough, false) }; cache.set(key, r); return r;
-}
-/** Corrugated, painted container metal with rust streaks and worn edges. */
-export function container(color: [number, number, number]): PBR {
-  const key = "cont" + color.join(); if (cache.has(key)) return cache.get(key)!;
-  const S = 256, rust = fbm(S, 4, 5, 41), n = fbm(S, 16, 3, 43);
-  const h = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) h[j * S + i] = Math.abs(Math.sin((i / S) * Math.PI * 16)) * 0.6 + n[j * S + i] * 0.08;
-  const map = paint(S, (i, j) => { const k = j * S + i, r = rust[k] * (0.5 + j / S * 0.7), rusty = r > 0.55, v = 0.8 + h[k] * 0.25; return rusty ? [120 * v + 30, 62 * v, 34 * v] : [color[0] * v, color[1] * v, color[2] * v]; }, n);
-  const rough = gray(S, (i, j) => (rust[j * S + i] > 0.55 ? 0.85 : 0.45));
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 3), false), roughnessMap: fromCanvas(rough, false) }; cache.set(key, r); return r;
-}
-/** Steel grating for catwalks. */
-export function grating(): PBR {
-  if (cache.has("grate")) return cache.get("grate")!;
-  const S = 128; const h = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) h[j * S + i] = i % 16 < 3 || j % 32 < 4 ? 1 : 0;
-  const map = paint(S, (i, j) => (h[j * S + i] ? [156, 160, 162] : [58, 64, 68]), h);
-  const rough = gray(S, (i, j) => (h[j * S + i] ? 0.4 : 0.9));
-  const r = { map: fromCanvas(map, true), normalMap: fromCanvas(normalFrom(h, S, 3), false), roughnessMap: fromCanvas(rough, false) }; cache.set("grate", r); return r;
-}
 /** Animated water: two scrolling normal maps. */
-export function waterNormal() {
-  if (cache.has("water")) return cache.get("water")!.normalMap;
-  const S = 256, a = fbm(S, 8, 4, 61); const c = normalFrom(a, S, 5);
-  const t = fromCanvas(c, false); cache.set("water", { map: t, normalMap: t, roughnessMap: t }); return t;
-}
-/** Painted site marking (big letter, hatching) as a transparent decal. */
-export function siteDecal(letter: string) {
-  const [c, x] = canvas(512); x.clearRect(0, 0, 512, 512);
-  x.strokeStyle = "rgba(242,194,48,0.85)"; x.lineWidth = 18; x.strokeRect(20, 20, 472, 472);
-  x.save(); x.beginPath(); x.rect(20, 20, 472, 472); x.clip(); x.lineWidth = 10; for (let i = -512; i < 1024; i += 56) { x.beginPath(); x.moveTo(i, 20); x.lineTo(i + 120, 120); x.stroke(); }
-  x.restore(); x.fillStyle = "rgba(242,194,48,0.92)"; x.font = "bold 300px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(letter, 256, 300);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.own = true; return t;
-}
-/** Painted sign texture with text (area names). */
-export function signTex(text: string, bg = "#123f45", fg = "#f2c230") {
-  const [c, x] = canvas(512, 128); x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.strokeStyle = fg; x.lineWidth = 6; x.strokeRect(8, 8, 496, 112);
-  x.fillStyle = fg; x.font = "bold 54px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 256, 68);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.own = true; return t;
-}
+let water: THREE.Texture | null = null;
+export function waterNormal() { return water ??= fromCanvas(normalFrom(fbm(256, 8, 4, 61), 256, 5), false); }
 /** Soft round sprite (smoke, sparks, glow). */
 export function softSprite(inner = "rgba(255,255,255,1)", outer = "rgba(255,255,255,0)") {
   const [c, x] = canvas(128); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
@@ -128,3 +53,20 @@ export function holeTex(metal: boolean) {
   else { g.addColorStop(0, "rgba(10,10,10,1)"); g.addColorStop(0.2, "rgba(30,28,26,0.95)"); g.addColorStop(0.55, "rgba(60,58,55,0.45)"); g.addColorStop(1, "rgba(0,0,0,0)"); }
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+
+const canvasTex = (w: number, h: number, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.own = true; return t; };
+/** Eats irregular holes into what was painted, so it looks weathered. */
+function weather(x: CanvasRenderingContext2D, w: number, h: number, keep: number, seed: number) { const n = fbm(256, 6, 5, seed), im = x.getImageData(0, 0, w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = n[(Math.floor(j * 256 / w) % 256) * 256 + Math.floor(i * 256 / w)], k = Math.min(1, Math.max(0, (v - keep) * 14)); im.data[(j * w + i) * 4 + 3] *= k * (0.72 + v * 0.3); } x.putImageData(im, 0, 0); }
+/** Enamel street plate with a chipped rim. */
+export const plate = (text: string) => canvasTex(512, 128, (x, w, h) => { x.fillStyle = "#e9dfc6"; x.fillRect(0, 0, w, h); x.strokeStyle = "#1d3f63"; x.lineWidth = 9; x.strokeRect(11, 11, w - 22, h - 22); x.fillStyle = "#1d3f63"; x.textAlign = "center"; x.textBaseline = "middle"; let s = 62; do { x.font = `700 ${s}px Georgia, serif`; s -= 2; } while (x.measureText(text).width > w - 60); x.fillText(text, w / 2, h / 2 + 4); const n = fbm(256, 5, 5, text.length * 7 + 3), im = x.getImageData(0, 0, w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = n[(j * 2 % 256) * 256 + (i >> 1)], e = Math.min(i, j, w - i, h - j), k = (j * w + i) * 4, r = v < 0.34 + (e < 14 ? 0.1 : 0), d = 0.8 + v * 0.35; for (let c = 0; c < 3; c++) im.data[k + c] = r ? [92, 52, 32][c] * (0.6 + v) : im.data[k + c] * d; } x.putImageData(im, 0, 0); });
+/** Site letter sprayed on a wall: red paint with drips. */
+export const spray = (text: string) => canvasTex(512, 512, (x, w, h) => { x.strokeStyle = x.fillStyle = "#b3201a"; x.lineCap = x.lineJoin = "round"; const line = (p: number[][], lw: number) => { x.lineWidth = lw; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a * w, b * h) : x.moveTo(a * w, b * h)); x.stroke(); };
+  const L = text === "A" ? [[[0.24, 0.80], [0.5, 0.18], [0.76, 0.80]], [[0.33, 0.58], [0.68, 0.57]]] : [[[0.3, 0.8], [0.29, 0.2], [0.55, 0.19], [0.68, 0.27], [0.67, 0.4], [0.54, 0.47], [0.31, 0.48]], [[0.54, 0.47], [0.72, 0.56], [0.73, 0.7], [0.6, 0.8], [0.3, 0.8]]];
+  x.globalAlpha = 0.16; for (const p of L) for (let k = 5; k > 0; k--) line(p, 46 + k * 9); x.globalAlpha = 1; for (const p of L) line(p, 44); for (let i = 0; i < 700; i++) { const a = Math.random() * 6.28, r = (0.2 + Math.random() * 0.26) * w; x.globalAlpha = Math.random() * 0.4; x.beginPath(); x.arc(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r, Math.random() * 2.2, 0, 7); x.fill(); }
+  x.globalAlpha = 0.9; for (const a of [0.27, 0.45, 0.62, 0.74]) { x.fillRect(a * w, 0.6 * h, 5, (0.22 + (a * 7 % 1) * 0.14) * h); } x.globalAlpha = 1; weather(x, w, h, 0.3, text.charCodeAt(0)); });
+/** Old painted advertisement (made-up shops of the town). */
+export const advert = (i: number) => canvasTex(1024, 640, (x, w, h) => { const [bg, fg, a, b, c] = [["#2f5a78", "#efe2bf", "Fischhalle", "JANSSEN", "täglich frischer Fang"], ["#8e2f22", "#f1dfb4", "Tee & Taue", "BRODERSEN", "am alten Siel"], ["#d2a640", "#4a2415", "Limonade", "SONNENDEICH", "eiskalt aus dem Keller"], ["#3f6148", "#f0e6c8", "Segel · Netze", "PETERSEN & CO", "seit Großvaters Zeiten"]][i % 4]; x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 12; x.strokeRect(30, 30, w - 60, h - 60); x.lineWidth = 3; x.strokeRect(52, 52, w - 104, h - 104); x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle"; const fit = (t: string, y: number, s: number, f: string) => { do { x.font = `${f} ${s}px Georgia, serif`; s -= 3; } while (x.measureText(t).width > w - 170); x.fillText(t, w / 2, y * h); }; fit(a, 0.25, 120, "italic 700"); fit(b, 0.52, 190, "900"); fit(c, 0.79, 74, "italic 400"); weather(x, w, h, 0.36, 40 + i); });
+/** Muzzle flash: a hot core with ragged petals. */
+export const flashSprite = () => { const c = document.createElement("canvas"), S = c.width = c.height = 256, x = c.getContext("2d")!; x.translate(S / 2, S / 2); x.globalCompositeOperation = "lighter";
+  const blob = (r: number, a: string, b: string) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, a); g.addColorStop(0.35, b); g.addColorStop(1, "rgba(255,90,10,0)"); x.fillStyle = g; x.fillRect(-S / 2, -S / 2, S, S); }; blob(118, "rgba(255,190,90,.55)", "rgba(255,120,30,.22)");
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + Math.sin(i * 7.1) * 0.2, l = 48 + Math.abs(Math.sin(i * 12.9)) * 74, w = 7 + Math.abs(Math.sin(i * 4.3)) * 12; x.save(); x.rotate(a); const g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, "rgba(255,246,214,.75)"); g.addColorStop(0.4, "rgba(255,186,80,.5)"); g.addColorStop(1, "rgba(255,90,20,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(0, -w * 0.4); x.quadraticCurveTo(l * 0.45, -w, l, 0); x.quadraticCurveTo(l * 0.45, w, 0, w * 0.4); x.fill(); x.restore(); } blob(46, "rgba(255,255,240,1)", "rgba(255,230,160,.7)"); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };

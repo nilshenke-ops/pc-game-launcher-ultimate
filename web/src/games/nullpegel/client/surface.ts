@@ -1,7 +1,9 @@
-// World-space surface shading: baked contact shadows, paint bands, brick, grime and puddles on top of the tiling textures.
+// World-space surface shading on top of the scanned textures: plaster that has come off the masonry, dirt at the foot of
+// the walls, rain streaks, sand between the cobbles and baked contact shadows.
 import * as THREE from "three";
 import type { World } from "../sim/map";
-import type { Look } from "./looks";
+import { surface } from "./assets";
+import type { Surface } from "./assets";
 
 /** Blurred occupancy of everything taller than knee height – cheap, stable ambient occlusion for ground and walls. */
 export function occlusionTexture(w: World) {
@@ -16,59 +18,54 @@ export function occlusionTexture(w: World) {
   const t = new THREE.DataTexture(d, W, H, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 
-const NOISE = `
-varying vec3 vWp; varying vec3 vWn; uniform sampler2D uOcc; uniform vec2 uDim;
+const COMMON = `
+varying vec3 vWp; varying vec3 vWn; varying vec4 vTint; uniform sampler2D uOcc; uniform vec2 uDim; uniform sampler2D uMap2; uniform sampler2D uNor2;
 float npH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float npN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(npH(i), npH(i+vec2(1,0)), f.x), mix(npH(i+vec2(0,1)), npH(i+vec2(1,1)), f.x), f.y); }
 float npF(vec2 p){ return npN(p)*0.55 + npN(p*2.13+7.1)*0.28 + npN(p*4.4+3.7)*0.17; }
 `;
+// every fragment block fills npC (colour), npX (normal x,y + roughness) and npOcc (contact shadow)
+const PLAIN = `npC *= vTint.rgb * (0.82 + npF(vWp.xz * 0.9 + vWp.y) * 0.36); npOcc = exp(-max(vWp.y, 0.0) * 4.0) * (1.0 - step(0.5, vWn.y)) * 0.6 * step(-0.02, vWp.y);`;
 const WALL = `
-{ vec3 n = normalize(vWn); float side = 1.0 - step(0.5, abs(n.y)); float u = abs(n.x) > 0.5 ? vWp.z : vWp.x, y = vWp.y;
-  npOcc = smoothstep(0.22, 0.75, texture2D(uOcc, (vWp.xz + n.xz * 0.55) / uDim).r);
-  float big = npF(vec2(u * 0.22 + n.x * 9.0, y * 0.3 + n.z * 5.0)), fine = npF(vec2(u * 2.6, y * 2.6));
-  vec3 col = diffuseColor.rgb * (0.78 + big * 0.5);
-  // brick for some areas of the map (looks.ts)
-  bool brick = __BRICK__;
-  if (brick && side > 0.5) {
-    vec2 q = vec2(u / 0.26, y / 0.085); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 f = fract(q); float id = npH(floor(q));
-    vec2 aa = fwidth(vec2(u / 0.26, y / 0.085)); float far = clamp(1.0 - max(aa.x, aa.y) * 1.6, 0.0, 1.0);
-    float m = smoothstep(0.0, 0.05 + aa.x, f.x) * smoothstep(0.0, 0.13 + aa.y, f.y);
-    vec3 br = mix(vec3(0.24, 0.085, 0.055), vec3(0.36, 0.16, 0.10), mix(0.5, id, far)) * (0.7 + big * 0.7);
-    col = mix(vec3(0.24, 0.225, 0.20), br, mix(0.82, m, far)) * (0.85 + fine * 0.3); npFlat = 0.75;
-  }
-  // painted dado in the colour of the area, chipped at the edges
-  vec3 paintC = __PAINT__;
-  float chip = smoothstep(0.30, 0.37, npF(vec2(u * 1.9, y * 2.3)) + smoothstep(0.0, 0.5, y) * 0.12);
-  float band = side * chip * step(y, 1.32), line = side * chip * step(1.32, y) * step(y, 1.40);
-  if (!brick) { col = mix(col, paintC * (0.75 + big * 0.55 + fine * 0.12), band * 0.92); col = mix(col, vec3(0.62, 0.40, 0.05) * (0.7 + fine * 0.5), line * 0.85); npGloss = band * 0.3; }
-  // rain streaks from the top, splash dirt and algae at the foot
-  float streak = smoothstep(0.5, 0.8, npN(vec2(u * 3.1, y * 0.16))) * smoothstep(0.8, 3.5, y); col *= 1.0 - side * streak * 0.38;
-  float foot = exp(-max(y, 0.0) * 2.6) * side; col = mix(col, vec3(0.045, 0.060, 0.038), foot * (0.35 + 0.5 * fine));
-  diffuseColor.rgb = col * (1.0 - npOcc * 0.45); }
+{ vec3 n = normalize(vWn); float u = abs(n.x) > 0.5 ? vWp.z + n.x * 31.0 : vWp.x + n.z * 57.0, y = vWp.y; vec2 q = vec2(u, y);
+  npOcc = smoothstep(0.22, 0.8, texture2D(uOcc, (vWp.xz + n.xz * 0.55) / uDim).r) * exp(-max(y - 0.5, 0.0) * 0.45);
+  float big = npF(q * vec2(0.23, 0.31)), mid = npF(q * vec2(0.9, 1.1) + 4.0), fine = npF(q * 5.0);
+  vec3 ren = mix(npC, texture2D(map, vMapUv * 0.37 + 0.31).rgb, 0.4) * vTint.rgb * (0.80 + big * 0.42);
+  // plaster has fallen off: mostly near the ground and in a few large patches
+  float gone = vTint.a + smoothstep(1.7, 0.0, y) * 0.34 + (big - 0.5) * 0.9 + (mid - 0.5) * 0.62 + (fine - 0.5) * 0.16;
+  float m = smoothstep(0.50, 0.53, gone), rim = smoothstep(0.42, 0.505, gone) * (1.0 - m);
+  vec3 st = texture2D(uMap2, vMapUv * 1.25).rgb * mix(vec3(1.0), vTint.rgb, 0.45) * (0.72 + mid * 0.42); vec4 sn = texture2D(uNor2, vMapUv * 1.25);
+  st *= 1.0 - smoothstep(0.62, 0.5, gone) * 0.38; ren = mix(ren, ren * vec3(0.80, 0.75, 0.68), rim * 0.8);
+  npC = mix(ren, st, m); npX = mix(npX, sn.xyz, m);
+  // rain streaks from the eaves, dust and splash dirt at the foot
+  float streak = smoothstep(0.52, 0.85, npN(vec2(u * 3.3, y * 0.14))) * smoothstep(1.2, 5.0, y); npC *= 1.0 - streak * 0.30;
+  float foot = exp(-max(y, 0.0) * 2.1); npC = mix(npC, vec3(0.30, 0.235, 0.16) * (0.6 + fine * 0.6), foot * (0.30 + 0.45 * fine));
+  if (y < 0.0) { npC *= mix(vec3(1.0), vec3(0.42, 0.50, 0.40), smoothstep(-0.05, -0.55, y)); npX.z *= 0.7; }
+  npC *= 1.0 - npOcc * 0.30; }
 `;
 const GROUND = `
-{ npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, vWp.xz / uDim).r);
-  float big = npF(vWp.xz * 0.13), p = npF(vWp.xz * 0.31 + 17.0) + (npN(vWp.xz * 3.0) - 0.5) * 0.05;
-  npFlat = smoothstep(0.575, 0.625, p) * step(0.5, vWn.y); float damp = smoothstep(0.47, 0.60, p);
-  diffuseColor.rgb *= (0.72 + big * 0.55) * mix(vec3(1.06, 1.0, 0.94), vec3(0.94, 1.0, 1.05), npN(vWp.xz * 0.07));
-  diffuseColor.rgb *= 1.0 - damp * 0.38 - npFlat * 0.25; npGloss = damp * 0.35;
-  diffuseColor.rgb *= 1.0 - npOcc * 0.62; }
+{ vec2 q = vWp.xz; npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, q / uDim).r);
+  float big = npF(q * 0.12), mid = npF(q * 0.55 + 9.0), fine = npF(q * 3.1);
+  vec3 sand = texture2D(uMap2, q / 3.4).rgb; sand = mix(sand, texture2D(uMap2, q.yx / 9.7).rgb, 0.4); vec4 sn = texture2D(uNor2, q / 3.4);
+  float lum = dot(npC, vec3(0.33)); float s = smoothstep(0.44, 0.62, vTint.a + (big - 0.5) * 0.85 + (mid - 0.5) * 0.45 + npOcc * 0.30 + (0.28 - lum) * 0.55);
+  npC = mix(npC * vTint.rgb, sand * vTint.rgb, s); npX = mix(npX, sn.xyz, s);
+  npC *= 0.80 + big * 0.36; npC *= 1.0 - smoothstep(0.60, 0.80, npF(q * 0.33 + 31.0)) * 0.26; npC *= 1.0 - npOcc * 0.45; }
 `;
-const PROP = `
-{ npOcc = exp(-max(vWp.y, 0.0) * 4.0) * (1.0 - step(0.5, vWn.y)) * 0.8; diffuseColor.rgb *= (0.8 + npF(vWp.xz * 0.9 + vWp.y) * 0.4) * (1.0 - npOcc * 0.6); }
-`;
-/** Adds world-space shading to a standard material. */
-export function enrich(m: THREE.MeshStandardMaterial, kind: "wall" | "ground" | "prop", occ: THREE.Texture, w: World, look: Look) {
+const FRAG = { wall: WALL, ground: GROUND, plain: PLAIN };
+export interface SurfOpts extends THREE.MeshStandardMaterialParameters { kind?: keyof typeof FRAG; second?: Surface; occ?: THREE.Texture | null; dim?: [number, number]; bump?: number }
+/** Standard material fed by a scanned surface: colour texture + texture with normal (R,G) and roughness (B). Tint comes from the vertices (vec4: rgb + amount). */
+export function surf(name: Surface, o: SurfOpts = {}) {
+  const { kind = "plain", second, occ = null, dim = [1, 1], bump = 1, ...rest } = o, m = new THREE.MeshStandardMaterial({ map: surface(name, "c"), normalMap: surface(name, "n"), roughness: 1, metalness: 0, normalScale: new THREE.Vector2(bump, bump), ...rest });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uOcc = { value: occ }; s.uniforms.uDim = { value: new THREE.Vector2(w.w, w.d) };
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp; varying vec3 vWn;").replace("#include <project_vertex>", "#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = mat3(modelMatrix) * objectNormal;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE)
-      .replace("#include <map_fragment>", "#include <map_fragment>\nfloat npOcc = 0.0, npFlat = 0.0, npGloss = 0.0;\n" + (kind === "wall" ? WALL.replace("__BRICK__", look.brick).replace("__PAINT__", look.paint) : kind === "ground" ? GROUND : PROP))
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - npGloss, 0.05, 1.0);" + (kind === "ground" ? " roughnessFactor = mix(roughnessFactor, 0.05, npFlat);" : ""))
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, npFlat));")
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 - npOcc * 0.45; reflectedLight.indirectSpecular *= 1.0 - npOcc * 0.8;");
+    s.uniforms.uOcc = { value: occ }; s.uniforms.uDim = { value: new THREE.Vector2(...dim) }; s.uniforms.uMap2 = { value: second ? surface(second, "c") : null }; s.uniforms.uNor2 = { value: second ? surface(second, "n") : null };
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 tint; varying vec3 vWp; varying vec3 vWn; varying vec4 vTint;").replace("#include <project_vertex>", "#include <project_vertex>\nvec4 npW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nnpW = instanceMatrix * npW;\n#endif\nvWp = (modelMatrix * npW).xyz; vWn = mat3(modelMatrix) * objectNormal; vTint = tint;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + COMMON)
+      .replace("#include <map_fragment>", `vec3 npC = texture2D(map, vMapUv).rgb, npX = texture2D(normalMap, vMapUv).xyz; float npOcc = 0.0;\n${FRAG[kind]}\ndiffuseColor.rgb *= npC;`)
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(roughness * npX.z, 0.05, 1.0);")
+      .replace("#include <normal_fragment_maps>", "vec3 mapN; mapN.xy = (npX.xy * 2.0 - 1.0) * normalScale; mapN.z = sqrt(max(0.05, 1.0 - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN);")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 - npOcc * 0.5; reflectedLight.indirectSpecular *= 1.0 - npOcc * 0.8;");
   };
-  m.customProgramCacheKey = () => `np-${kind}-${w.m.id}`; return m;
+  m.customProgramCacheKey = () => `np-${kind}`; return m;
 }
 
 /** 1 while the scene is rendered through the post chain (linear target, tone-mapped at the end), 0 when drawn directly. */
