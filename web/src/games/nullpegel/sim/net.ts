@@ -20,7 +20,7 @@ const num = (v: unknown, lo: number, hi: number, d = 0) => (typeof v === "number
 export type InRow = number[]; // tick number, forward, right, yaw, pitch, buttons, slot, grenade
 export interface Snap { k: "s"; t: number; a: Record<number, number>; p: number[][]; o: number[][]; n: number[][]; e: Ev[] }
 interface SlowPlayer { i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[] }
-export interface Slow { k: "w"; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; fl: number; hi: Game["history"]; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
+export interface Slow { k: "w"; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number }
 export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
 export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "ping"; x: number; y: number; z: number; foe: number };
@@ -48,7 +48,8 @@ export class NetHost {
   private lines = new Map<number, Line>(); private loose: Ev[] = []; private firm: Ev[] = []; private key = ""; private slowAt = 0; private force = true; private clouds = new Set<number>(); private left = new Map<number, number>();
   /** Ticks between two packets: 3 = 21 per second, 5 when everything runs through the room on the internet. */
   every = 3;
-  constructor(public g: Game, public bots: BotDirector, private mine: number, private fast: (m: HostMsg) => void, private send: (m: HostMsg, to?: number) => void) {
+  constructor(public g: Game, public bots: BotDirector, private mine: number, private fast: (m: HostMsg) => void, private send: (m: HostMsg, to?: number) => void, here?: number[]) {
+    if (here) for (const p of g.players) if (p.seat >= 0 && !here.includes(p.seat)) this.drop(p.seat); // taken over: whoever is gone becomes a bot
     for (const p of g.players) if (p.seat >= 0 && p.seat !== mine) this.line(p.seat);
     for (const s of this.lines.keys()) this.greet(s);
   }
@@ -76,6 +77,7 @@ export class NetHost {
       l.v = num(m.v, 0, 1e7);
       for (const row of m.i.slice(-16)) { const x = readInput(row); if (x && x.n > l.ack && (!l.ack || x.n < l.ack + 2000) && !l.q.some((y) => y.n === x.n)) l.q.push(x); }
       l.q.sort((a, b) => a.n - b.n);
+      if (!l.ack && l.q.length > 2) l.q.splice(0, l.q.length - 2); // first packet: start with the newest, else the old ones stay as delay for the whole match
     } else if (m.k === "ping") this.g.ping(p, num(m.x, 0, 999), num(m.y, -9, 99), num(m.z, 0, 999), num(m.foe, -1, 1e6, -1));
     else if (m.k === "buy" && typeof m.item === "string") {
       const ok = m.item in WEAPONS || (NADES as string[]).includes(m.item) || ["vest", "vestHelmet", "kit"].includes(m.item); if (!ok) return;
@@ -108,7 +110,7 @@ export class NetHost {
   }
   private slow(): Slow {
     const g = this.g;
-    return { k: "w", t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })),
+    return { k: "w", t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })), lo: g.loss, or: g.otRound, rt: r3(g.roundStart),
       p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought : [] })),
       d: g.drops.slice(-24).map((d) => ({ ...d, x: r2(d.x), y: r2(d.y), z: r2(d.z), vy: r2(d.vy), t: r2(d.t) })), c: g.clouds.filter((c) => c.cells.length).map((c) => ({ id: c.id, kind: c.kind, x: r2(c.x), y: r2(c.y), z: r2(c.z), end: r3(c.end), owner: c.owner })) };
   }
@@ -149,10 +151,17 @@ export class NetGuest {
       this.own(m);
     }
   }
+  /** The host is gone and this device goes on: the copy becomes the real match, from the last picture that arrived. */
+  promote(): Game {
+    const g = this.g, last = this.snaps[this.snaps.length - 1]; delete (g as Partial<Game>).buy; delete (g as Partial<Game>).sell; g.puppet = false; g.events.length = 0; this.evs = [];
+    for (const r of last?.p ?? []) { const p = g.byId(r[0]); if (!p) continue; if (p !== this.me) { p.x = r[1]; p.y = r[2]; p.z = r[3]; p.nades = []; } p.planting = 0; p.defusing = 0; p.reloading = false; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; p.prevInput = { ...p.input }; p.px = p.x; p.py = p.y; p.pz = p.z; }
+    for (const n of g.nades) n.t0 = g.time - 0.5; g.res.beep = g.time; if (g.res.state === "carried" && !g.byId(g.res.carrier)?.alive) g.res.state = "dropped";
+    g.nextId = 1 + Math.max(0, ...[...g.players, ...g.drops, ...g.nades, ...g.clouds].map((x) => x.id)); return g;
+  }
   quiet(now: number) { return this.heard ? now - this.heard : 0; }
 
   private slow(m: Slow) {
-    const g = this.g; g.phase = m.ph; g.phaseEnd = m.pe; g.round = m.rd; g.score = m.sc; g.swapped = m.sw; g.overtime = m.ot; g.needed = m.nd; g.res = m.rs; g.history = m.hi;
+    const g = this.g; g.phase = m.ph; g.phaseEnd = m.pe; g.round = m.rd; g.score = m.sc; g.swapped = m.sw; g.overtime = m.ot; g.needed = m.nd; g.res = m.rs; g.history = m.hi; g.loss = m.lo ?? g.loss; g.otRound = m.or ?? 0; g.roundStart = m.rt ?? 0;
     if (Math.abs(g.floodLevel - m.fl) > 0.03) g.floodLevel = g.world.flood = m.fl;
     const ids = new Set(m.p.map((p) => p.i)); g.players = g.players.filter((p) => ids.has(p.id));
     for (const s of m.p) {

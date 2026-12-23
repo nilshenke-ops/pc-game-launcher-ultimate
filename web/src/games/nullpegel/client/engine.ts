@@ -148,6 +148,11 @@ export class Engine {
     this.leaveNet(); this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map);
     this.guest = new NetGuest(cfg, id, seat, fast, send); this.game = this.guest.g; this.bots = null; this.acc = 0; this.begin(null);
   }
+  /** The host is gone: the match goes on from here. `here` = seats still in the room. */
+  takeOver(seat: number, here: number[], fast: (m: HostMsg) => void, send: (m: HostMsg, to?: number) => void) {
+    const n = this.guest; if (!n?.me) return false; const g = n.promote(); this.guest = null; this.game = g; this.me = n.me; this.bots = new BotDirector(g, g.cfg.level);
+    this.host = new NetHost(g, this.bots, seat, fast, send, here); this.bots.adopt(); this.background(); return true;
+  }
   leaveNet() { this.host = null; this.guest = null; this.timer?.terminate(); this.timer = null; }
   get online() { return !!(this.host || this.guest); }
   /** Browsers stop drawing in a hidden tab. The others are still playing, so a small timer keeps the host's match going. */
