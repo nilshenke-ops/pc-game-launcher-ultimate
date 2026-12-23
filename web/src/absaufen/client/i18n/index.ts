@@ -9,7 +9,7 @@ import { de, type Texts } from "./de";
 
 export type { Texts };
 /** Every language with its own name and the tag for numbers and dates. */
-export const LANGUAGES = [["de", "Deutsch", "de-DE"], ["en", "English", "en-GB"], ["fr", "Français", "fr-FR"], ["it", "Italiano", "it-IT"], ["es", "Español (España)", "es-ES"], ["es-419", "Español (Latinoamérica)", "es-419"], ["pt-BR", "Português (Brasil)", "pt-BR"]] as const;
+export const LANGUAGES = [["de", "Deutsch", "de-DE"], ["en", "English", "en-GB"], ["fr", "Français", "fr-FR"], ["it", "Italiano", "it-IT"], ["es", "Español (España)", "es-ES"], ["es-419", "Español (Latinoamérica)", "es-419"], ["pt-BR", "Português (Brasil)", "pt-BR"], ["pl", "Polski", "pl-PL"], ["tr", "Türkçe", "tr-TR"], ["uk", "Українська", "uk-UA"], ["ru", "Русский", "ru-RU"]] as const;
 export type Language = (typeof LANGUAGES)[number][0];
 export const isLanguage = (l: unknown): l is Language => LANGUAGES.some(([id]) => id === l);
 /** Live binding: always the chosen language. */
@@ -32,6 +32,10 @@ const LOAD: Record<Language, () => Promise<Texts>> = {
   es: async () => (await import("./es")).es,
   "es-419": async () => (await import("./es-419")).es419,
   "pt-BR": async () => (await import("./pt-BR")).ptBR,
+  pl: async () => (await import("./pl")).pl,
+  tr: async () => (await import("./tr")).tr,
+  uk: async () => (await import("./uk")).uk,
+  ru: async () => (await import("./ru")).ru,
 };
 export const loadTexts = (l: Language): Promise<Texts> => LOAD[l]();
 export async function useTexts(l: Language): Promise<void> {
