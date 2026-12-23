@@ -316,7 +316,7 @@ export class Engine {
     else this.vm.root.visible = false;
     this.mdx = 0; this.mdy = 0; this.lightWeapon(dt);
     this.render(); this.drawOverlay();
-    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
+    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z, false, c.y - 1); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
     for (const s of this.sounds) if (g && g.time >= s.at) { this.audio?.play(s.key, { vol: 0.8 }); s.at = Infinity; } this.sounds = this.sounds.filter((s) => s.at !== Infinity);
   }
   private sunDir = new THREE.Vector3(); private sunT = 0; private sunny = true;
@@ -460,7 +460,7 @@ export class Engine {
       case "radio": { const p = g.byId(e.id); if (!p) break; if (me && (g.ffa || p.squad !== me.squad) && e.text.indexOf("Gegner") < 0 && !/ausgeschaltet|abgeschaltet|ausgelöst|hält/.test(e.text)) break; this.radio.unshift({ t: g.time, who: p.name, text: this.L(e.text, e.en), team: true }); this.radio = this.radio.slice(0, 5); if (!g.ffa) a?.say(this.L(e.text, e.en), this.settings.lang, p.id); break; }
       case "buy": if (mine(e.id)) a?.play("buy", { vol: 0.5 }); break;
       case "ping": {
-        const p = g.byId(e.id); if (!p || !me || g.enemies(me, p)) break; const zn = g.world.zoneName(e.x, e.z), en = g.world.zoneName(e.x, e.z, true), foe = e.foe >= 0;
+        const p = g.byId(e.id); if (!p || !me || g.enemies(me, p)) break; const zn = g.world.zoneName(e.x, e.z, false, e.y), en = g.world.zoneName(e.x, e.z, true, e.y), foe = e.foe >= 0;
         this.pings = this.pings.filter((q) => q.name !== p.name || q.foe !== foe); this.pings.push({ t: g.time, x: e.x, y: e.y, z: e.z, foe, name: p.name }); a?.play("beep", { vol: 0.35, rate: foe ? 0.8 : 1.3 });
         this.radio.unshift({ t: g.time, who: p.name, text: foe ? this.L(`Gegner${zn ? " bei " + zn : " hier"}!`, `Enemy${en ? " at " + en : " here"}!`) : this.L(`Hierher${zn ? ": " + zn : ""}`, `Over here${en ? ": " + en : ""}`), team: true }); this.radio = this.radio.slice(0, 5); break;
       }
@@ -495,9 +495,9 @@ export class Engine {
   private toggleNav() {
     this.showNav = !this.showNav; if (this.navMesh) { this.scene.remove(this.navMesh); this.navMesh = null; }
     if (!this.showNav) return;
-    const w = this.world, pts: number[] = []; for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) if (w.walkable(x, z)) pts.push(x + 0.5, w.m.cells[z * w.w + x].top + 0.05, z + 0.5);
+    const w = this.world, pts: number[] = []; for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) for (const n of w.nav.of(x, z)) pts.push(x + 0.5, w.nav.y[n] + 0.05, z + 0.5);
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); this.navMesh = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x40ff90, size: 0.25 })); this.scene.add(this.navMesh);
-    if (this.me) { const path = findPath(w, this.me.x, this.me.z, w.m.sites[1].center.x, w.m.sites[1].center.z); if (path) { const lg = new THREE.BufferGeometry().setFromPoints(path.map((p) => new THREE.Vector3(p.x, 0.3, p.z))); this.navMesh.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffd040 }))); } }
+    if (this.me) { const path = findPath(w, this.me.x, this.me.z, w.m.sites[1].center.x, w.m.sites[1].center.z); if (path) { const lg = new THREE.BufferGeometry().setFromPoints(path.map((p) => new THREE.Vector3(p.x, p.y + 0.3, p.z))); this.navMesh.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffd040 }))); } }
   }
 
   // ---------- overlay (crosshair, hit markers, minimap, flash, scope) ----------
@@ -597,9 +597,9 @@ export class Engine {
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,
       perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? d.name : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
-      zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en"), flood, res: g.res.state, resSite: g.res.site,
+      zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
-      inSite: !!g.world.site(me.x, me.z), canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
+      inSite: !!g.world.site(me.x, me.z, me.y), canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
       nearDrop: g.drops.some((dr) => dr.gun && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
     };
