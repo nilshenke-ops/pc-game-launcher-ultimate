@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.221.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, Trefferzonen:** Kopf, Hals, Brust, Bauch, Becken, Arme und Beine folgen jetzt jeder Bewegung der Figur, auch online.
+- **Nullpegel, Nachladen:** Der Rest des Magazins geht verloren, die Anzeige zählt volle Magazine. R halten lädt leise und langsamer.
+- **Nullpegel, Zielfernrohr:** zwei Zoomstufen, unscharf beim Laufen, eigene Empfindlichkeit einstellbar.
+- **Nullpegel, Zweitfunktion:** Feuerstoß bei der Krabbe, abnehmbarer Schalldämpfer bei der Möwe.
+### Verbessert
+- **Nullpegel, Durchschüsse:** Material und Dicke entscheiden, dünne Wände und Hausecken schützen nicht mehr sicher.
+- **Nullpegel, Schießen:** Es zählt der genaue Augenblick des Klicks. Leuchtspuren starten an der Mündung.
+- **Nullpegel, Trefferkreuz:** nur noch im Training an, sonst in den Einstellungen wählbar.
+### Behoben
+- **Nullpegel, online:** Schüsse von Gästen wurden manchmal gegen einen etwas falschen Zeitpunkt geprüft.
+
 ## 3.220.0 – 2026-12-23
 
 ### Neu
