@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BOT_LEVELS, EQUIP, GRENADES, MAX_GRENADES, WEAPONS } from "./sim/data";
+import { BOT_LEVELS, GRENADES, MAX_GRENADES, WEAPONS } from "./sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "./sim/data";
 import type { MapId } from "./sim/map";
 import { KIND_LABEL } from "./sim/game";
@@ -40,11 +40,10 @@ const PAD_HELP: [string, string, string][] = [["RT / R2", "schießen", "shoot"],
 
 interface BuyCat { id: string; de: string; en: string; items: BuyItem[] }
 const BUY_CATS: BuyCat[] = [
-  { id: "pistol", de: "Pistolen", en: "Pistols", items: ["moewe", "krabbe", "anker"] },
-  { id: "smg", de: "Nahkampf", en: "Close range", items: ["stint", "kescher"] },
-  { id: "rifle", de: "Gewehre", en: "Rifles", items: ["lotse", "brecher", "dorn"] },
-  { id: "heavy", de: "Schwer", en: "Heavy", items: ["leuchtturm", "walross"] },
   { id: "gear", de: "Ausrüstung", en: "Equipment", items: ["vest", "vestHelmet", "kit"] },
+  { id: "pistol", de: "Pistolen", en: "Pistols", items: ["moewe", "krabbe", "anker"] },
+  { id: "mid", de: "Mittlere Klasse", en: "Mid-tier", items: ["stint", "kescher", "walross"] },
+  { id: "rifle", de: "Gewehre", en: "Rifles", items: ["lotse", "brecher", "dorn", "leuchtturm"] },
   { id: "nade", de: "Bojen", en: "Grenades", items: ["nebel", "blitz", "spreng", "brand", "koeder"] },
 ];
 
@@ -108,13 +107,15 @@ export default function Nullpegel() {
   // global keys: console, Esc closes menus
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
-      if (screen !== "game") return;
+      if (screen !== "game") { if (ev.code === "Escape") { const all = document.querySelectorAll<HTMLElement>(".np-root [data-back]"); all[all.length - 1]?.click(); } return; }
+      if (ev.code === "Escape" && paused && performance.now() - pausedAt.current > 1400) { resume(); return; } // browsers refuse to catch the mouse again right after Esc
       if (ev.code === "Backquote" || ev.code === "F8") { ev.preventDefault(); setConsoleOpen((o) => !o); return; }
       if (ev.code === "Escape" && (buyOpen || consoleOpen)) { setBuyOpen(false); setConsoleOpen(false); return; }
       if (ev.code === "Escape" && touch && !paused) { setPaused(true); if (eng.current) eng.current.paused = true; }
     };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
-  }, [screen, buyOpen, consoleOpen, paused, touch]);
+  }, [screen, buyOpen, consoleOpen, paused, touch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pausedAt = useRef(0); useEffect(() => { if (paused) pausedAt.current = performance.now(); }, [paused]);
   // closing a menu returns to the game on desktop (re-lock; keyboard events count as a user gesture)
   const resume = useCallback(() => { const e = eng.current; if (!e) return; setPaused(false); setBuyOpen(false); setConsoleOpen(false); e.uiOpen = false; e.paused = false; setStarted(true); if (!touch) e.lock(); }, [touch]);
   useEffect(() => { if (eng.current) eng.current.covered = screen === "inventory"; }, [screen]);
@@ -137,9 +138,9 @@ export default function Nullpegel() {
     <div className={`np-root ${touch ? "np-touch" : ""} ${settings.colorblind ? "np-cb" : ""}`} onContextMenu={(e) => e.preventDefault()}>
       <canvas ref={canvas} className="np-canvas" />
       <canvas ref={overlay} className="np-overlay" />
-      {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></div>}
+      {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" data-back onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></div>}
       {load !== 1 && !glFail && <div className="np-load"><div className="np-kicker">NULLPEGEL</div>{load === "error"
-        ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></>
+        ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" data-back onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></>
         : <><p>{L("Stadt wird aufgebaut", "Building the town")} · {Math.round(load * 100)} %</p><div className="np-loadbar" role="progressbar" aria-valuenow={Math.round(load * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${load})` }} /></div></>}</div>}
       {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
       {load === 1 && screen === "online" && <Lobby L={L} net={net} invited={invited} onBack={() => { net.leave(); setScreen("menu"); }} />}
@@ -273,7 +274,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
         </div>}
         {h.flood > 0 && <div className="np-flood"><span>{L("Flutpegel", "Flood level")}</span><div className="np-bar water"><i style={{ width: `${Math.round(h.flood * 100)}%` }} /></div></div>}
       </div>
-      <div className="np-zone">{h.zone}</div>
+      {h.zone && <div className="np-zone"><span>{h.zone}</span></div>}
       {s.showFps && <div className="np-fps">{h.fps} FPS</div>}
       <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}</span><em>{icon(k.w) ? <img className="np-ico" src={icon(k.w)} alt={WNAME(k.w)} /> : WNAME(k.w)}{k.head ? " ◎" : ""}{k.wall ? " ⟂" : ""}</em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
       <div className="np-radio">{h.radio.map((r, i) => <div key={`${r.t}-${i}`}>{r.who && <b>{r.who}:</b>} {r.text}</div>)}</div>
@@ -291,30 +292,25 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       {(h.plant > 0 || h.defuse > 0) && <div className="np-progress"><span>{h.plant > 0 ? L("Resonator wird angebracht", "Planting resonator") : L("Resonator wird abgeschaltet", "Shutting down resonator")}</span><div className="np-bar"><i style={{ width: `${Math.round((h.plant || h.defuse) * 100)}%` }} /></div></div>}
       {hint && <div className="np-hint">{hint}</div>}
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
-        <div className="np-dial"><Dial k={h.hp / 100} color={lowHp ? "#ff5a4a" : "#5cf2a8"} /><b>{h.hp}</b><small>{L("Leben", "Health")}</small></div>
-        <div className="np-dial"><Dial k={h.armor / 100} color="#8fc7ff" /><b>{h.armor}</b><small>{L("Weste", "Vest")}</small>{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</div>
-        {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
+        <div className="np-stat hp" aria-label={L(`${h.hp} Leben`, `${h.hp} health`)}><small>{L("Leben", "Health")}</small><b>{h.hp}</b><i><u style={{ transform: `scaleX(${h.hp / 100})` }} /></i></div>
+        <div className="np-stat ar" aria-label={L(`${h.armor} Weste`, `${h.armor} vest`)}><small>{L("Weste", "Vest")}{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</small><b>{h.armor}</b><i><u style={{ transform: `scaleX(${h.armor / 100})` }} /></i></div>
         {!h.arena && h.mode !== "train" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
+        {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
       </div>
       <div className="np-arms">
-        <div className="np-ammo">{h.ammo >= 0 ? <><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>/ {h.reserve}</span></> : <b className="sm">{h.weapon}</b>}{h.reloading && <em>{L("lädt …", "reloading …")}</em>}</div>
-        <div className="np-wname">{h.ammo >= 0 && h.weapon}</div>
         <div className="np-slots">
-          {h.primary && <span className={h.slot === 1 ? "on" : ""}><kbd>1</kbd>{h.primary}</span>}
-          {h.secondary && <span className={h.slot === 2 ? "on" : ""}><kbd>2</kbd>{h.secondary}</span>}
-          <span className={h.slot === 3 ? "on" : ""}><kbd>3</kbd>{L("Messer", "Knife")}</span>
-          {h.nades.length > 0 && <span className={h.slot === 4 ? "on" : ""}><kbd>4</kbd>{h.nades.map((n, i) => <i key={i} className={`np-nade ${n}`} title={GRENADES[n].name} />)}</span>}
-          {h.resonator && <span className={`res ${h.slot === 5 ? "on" : ""}`}><kbd>5</kbd>Resonator</span>}
+          {h.resonator && <span className={`res ${h.slot === 5 ? "on" : ""}`}>Resonator<kbd>5</kbd></span>}
+          {h.nades.length > 0 && <span className={h.slot === 4 ? "on" : ""}>{h.nades.map((n, i) => <i key={i} className={`np-nade ${n}`} title={GRENADES[n].name} />)}<kbd>4</kbd></span>}
+          <span className={h.slot === 3 ? "on" : ""}>{L("Messer", "Knife")}<kbd>3</kbd></span>
+          {h.secondary && <span className={h.slot === 2 ? "on" : ""}>{h.secondary}<kbd>2</kbd></span>}
+          {h.primary && <span className={h.slot === 1 ? "on" : ""}>{h.primary}<kbd>1</kbd></span>}
         </div>
+        <div className="np-ammo"><small>{h.reloading ? L("lädt …", "reloading …") : h.weapon}</small>{h.ammo >= 0 && <div><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>/ {h.reserve}</span></div>}</div>
       </div>
     </div>
   );
 }
 function Pips({ n, side }: { n: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
-function Dial({ k, color }: { k: number; color: string }) {
-  const r = 22, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, k));
-  return <svg viewBox="0 0 54 54" className="np-dial-svg" aria-hidden="true"><circle cx="27" cy="27" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="5" /><circle cx="27" cy="27" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * v * 0.75} ${c}`} transform="rotate(135 27 27)" />{Array.from({ length: 9 }, (_, i) => { const a = (135 + i * 33.75) * Math.PI / 180; return <line key={i} x1={27 + Math.cos(a) * 15} y1={27 + Math.sin(a) * 15} x2={27 + Math.cos(a) * 17.5} y2={27 + Math.sin(a) * 17.5} stroke="rgba(242,194,48,0.55)" strokeWidth="1" />; })}</svg>;
-}
 
 // ---------------------------------------------------------------- buy menu
 function itemName(it: BuyItem, lang: string) {
@@ -334,7 +330,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
   useEffect(() => { if (!h.canBuy) onClose(); }, [h.canBuy]); // eslint-disable-line react-hooks/exhaustive-deps
   const e = eng.current, g = e?.game, me = e?.me;
   const mates = g && me ? g.players.filter((p) => p !== me && p.alive && p.squad === me.squad && !p.dummy && !g.arena) : [];
-  const act = useCallback((it: BuyItem, sell = false) => { const e2 = eng.current; if (!e2?.game || !e2.me) return; if (sell) e2.sell(it); else e2.buy(it, forId); force((x) => x + 1); }, [eng, forId]);
+  const act = useCallback((it: BuyItem, sell = false) => { const e2 = eng.current; if (!e2?.game || !e2.me) return; if (sell) e2.sell(it, forId); else e2.buy(it, forId); force((x) => x + 1); }, [eng, forId]);
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
       const n = /^Digit([1-9])$/.exec(ev.code)?.[1]; if (!n) { if (ev.code === "Backspace") setCat(null); return; }
@@ -344,8 +340,9 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
     window.addEventListener("keydown", key, true); return () => window.removeEventListener("keydown", key, true);
   }, [cat, act]);
   if (!g || !me) return null;
-  const owned = (it: BuyItem) => me.primary?.id === it || me.secondary?.id === it || (it === "vest" && me.armor >= 100) || (it === "vestHelmet" && me.helmet) || (it === "kit" && me.kit);
-  const refundable = (it: BuyItem) => g.phase === "buy" && me.bought.some((b) => b.item === it);
+  const to = mates.find((m) => m.id === forId) ?? me; // everything below is about this person: prices, what they have, what can be given back
+  const owned = (it: BuyItem) => to.primary?.id === it || to.secondary?.id === it || (it === "vest" && to.armor >= 100) || (it === "vestHelmet" && to.armor >= 100 && to.helmet) || (it === "kit" && to.kit);
+  const refundable = (it: BuyItem) => g.refundable(me, it, forId) >= 0;
   const free = g.arena || g.cfg.mode === "train";
   return (
     <div className="np-dim" onMouseDown={(ev) => { if (ev.target === ev.currentTarget) onClose(); }}>
@@ -363,13 +360,13 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
             <section key={c.id} className={cat === ci ? "on" : ""}>
               <h3><kbd>{ci + 1}</kbd>{L(c.de, c.en)}</h3>
               {c.items.map((it, ii) => {
-                const why = g.buyable(me, it), own = owned(it), ref = refundable(it);
-                const nadeCount = it in GRENADES ? me.nades.filter((n) => n === it).length : 0;
+                const why = g.buyable(me, it, forId), own = owned(it), ref = refundable(it);
+                const nadeCount = it in GRENADES ? to.nades.filter((n) => n === it).length : 0;
                 return (
-                  <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
+                  <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""} ${icon(it) ? "" : "plain"}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
                     <span className="k">{cat === ci ? ii + 1 : ""}</span>
                     {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang)}</small></span>
-                    <span className="p">{free ? "—" : it === "vestHelmet" && me.armor >= 100 && !me.helmet ? EQUIP.vestHelmet - EQUIP.vest : g.price(it)}</span>
+                    <span className="p">{free ? "—" : g.priceFor(to, it)}</span>
                     {ref && <span className="r" onClick={(ev) => { ev.stopPropagation(); act(it, true); }} title={L("Zurückgeben", "Refund")}>↺</span>}
                   </button>
                 );
@@ -476,6 +473,12 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <label className="np-label">{L("Qualität", "Quality")}</label>
             <Seg value={s.quality} onChange={(q) => set({ ...s, quality: q })} options={[{ v: 0, label: L("Niedrig", "Low"), sub: L("ohne Schatten", "no shadows") }, { v: 1, label: L("Mittel", "Medium"), sub: L("Schatten", "shadows") }, { v: 2, label: L("Hoch", "High"), sub: L("4K-Schatten", "4K shadows") }, { v: 3, label: L("Extra hoch", "Ultra"), sub: L("+ Leuchteffekt, volle Auflösung", "+ bloom, full resolution") }]} />
             <p className="np-note">{L("Schattenauflösung und Lampenzahl gelten ab dem nächsten Match, der Rest sofort.", "Shadow resolution and lamp count apply from the next match, the rest right away.")}</p>
+            <label className="np-label">{L("Eigene Waffe im Bild", "Your weapon in the picture")}</label>
+            <Slider label={L("Blickwinkel", "Opening angle")} value={s.view.fov} min={46} max={68} step={1} onChange={(v) => set({ ...s, view: { ...s.view, fov: v } })} fmt={(v) => `${v}°`} />
+            <Slider label={L("Abstand", "Distance")} value={s.view.dist} min={-6} max={10} step={1} onChange={(v) => set({ ...s, view: { ...s.view, dist: v } })} />
+            <Slider label={L("Höhe", "Height")} value={s.view.height} min={-5} max={5} step={0.5} onChange={(v) => set({ ...s, view: { ...s.view, height: v } })} />
+            <Slider label={L("Seite", "Side")} value={s.view.side} min={-6} max={6} step={0.5} onChange={(v) => set({ ...s, view: { ...s.view, side: v } })} />
+            <Toggle label={L("Waffe in der linken Hand", "Weapon in the left hand")} value={s.view.left} onChange={(v) => set({ ...s, view: { ...s.view, left: v } })} />
             <Slider label={L("Renderauflösung", "Render scale")} value={s.scale} min={0.5} max={1} step={0.05} onChange={(v) => set({ ...s, scale: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Toggle label={L("Grafik automatisch anpassen, wenn es ruckelt", "Adjust graphics automatically when it stutters")} value={s.autoRes} onChange={(v) => set({ ...s, autoRes: v })} />
             <Toggle label={L("Schatten", "Shadows")} value={s.shadows} onChange={(v) => set({ ...s, shadows: v })} />

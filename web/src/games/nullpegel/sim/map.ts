@@ -195,6 +195,8 @@ export class World {
     for (const [dx, dz] of FOOT) { const t = this.top(x + dx * r, z + dz * r); if (t > y + 0.001 && t < y + h + 10) if (t > y) return true; }
     return false;
   }
+  /** Which way the wall behind a ladder lies. */
+  ladderWall(l: { x: number; z: number; top: number }) { for (const [x, z] of N4) if (Math.abs(this.top(l.x + 0.5 + x, l.z + 0.5 + z) - l.top) < 0.05) return { x, z }; return { x: 0, z: -1 }; }
   smokeAt(x: number, y: number, z: number) { const ix = Math.floor(x), iz = Math.floor(z); if (ix < 0 || iz < 0 || ix >= this.w || iz >= this.d) return false; return this.smoke[iz * this.w + ix] > 0 && y < this.top(x, z) + 3.4; }
   /** Ray through the height field. Returns distance to the first solid hit (or maxDist) and the walls crossed. */
   trace(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number, opts: { smoke?: boolean } = {}): TraceHit {

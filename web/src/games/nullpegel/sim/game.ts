@@ -1,5 +1,5 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TIMES, WEAPONS, ZONES, LADDER } from "./data";
+import { BOT_LEVELS, ECON, EQUIP, GRENADES, MATCH, MAX_GRENADES, MOVE, STARTER, TAG, TIMES, WEAPONS, ZONES, LADDER } from "./data";
 import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
 import { MAPS, World } from "./map";
 import type { MapId } from "./map";
@@ -20,6 +20,8 @@ export interface Input {
 export const emptyInput = (): Input => ({ fwd: 0, right: 0, yaw: 0, pitch: 0, jump: false, crouch: false, walk: false, fire: false, alt: false, reload: false, use: false, drop: false, inspect: false, slot: 0, nade: null });
 
 export interface Gun { id: WeaponId; ammo: number; reserve: number; skin: number }
+/** A purchase remembers what was there before, so that giving it back restores exactly that. */
+export interface Bought { item: BuyItem; price: number; forId: number; armor?: number; helmet?: boolean; old?: Gun | null; drop?: number; slot?: number }
 export interface Stats { kills: number; deaths: number; assists: number; damage: number; mvp: number; hs: number; plants: number; defuses: number }
 
 export class Player {
@@ -33,7 +35,8 @@ export class Player {
   tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; stepDist = 0; deadAt = 0; spawnProt = 0;
   planting = 0; defusing = 0; useHeld = false; lastHurtBy = -1; hurtBy = new Map<number, number>();
   stats: Stats = { kills: 0, deaths: 0, assists: 0, damage: 0, mvp: 0, hs: 0, plants: 0, defuses: 0 };
-  roundKills = 0; roundDamage = 0; bought: { item: BuyItem; price: number; forId: number }[] = [];
+  roundKills = 0; roundDamage = 0; bought: Bought[] = [];
+  /** Tiredness from jumping (0 = fresh … 80), from hammering the crouch key (0 … 1), and the moment of the last hard landing. */ stamina = 0; duckTired = 0; landT = -9; tagK = 0; ladT = -9;
   input: Input = emptyInput(); prevInput: Input = emptyInput();
   skins: Partial<Record<WeaponId, number>> = {};
   /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
@@ -73,7 +76,7 @@ export interface Sound { x: number; z: number; t: number; side: Side; id: number
 export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t0: number; rest: boolean; restT: number; done: boolean }
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; x: number; y: number; z: number; vy: number; t: number }
-export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number }
+export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number; /** somebody of the defence has seen it lying there */ seen: boolean }
 export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>> }
@@ -93,7 +96,7 @@ export class Game {
   world: World; cfg: Config; r: () => number;
   players: Player[] = []; time = 0; tick = 0; phase: Phase = "warmup"; phaseEnd = 0; round = 0;
   score: [number, number] = [0, 0]; swapped = false; loss: [number, number] = [0, 0]; overtime = 0; otRound = 0; needed: number = MATCH.long;
-  res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1 };
+  res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
   /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number }[] = [];
@@ -147,7 +150,7 @@ export class Game {
     this.round++; this.phase = "buy"; this.phaseEnd = this.time + TIMES.buy; this.roundStart = this.time;
     this.nades = []; for (const c of this.clouds) this.world.clearSmoke(c.cells, c.id); this.clouds = []; this.world.fire.fill(0); this.drops = []; this.smokeHoles.clear();
     this.floodLevel = -9; this.world.flood = -9; this.planTag++;
-    this.res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1 };
+    this.res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
     const counters: [number, number] = [0, 0];
     for (const p of this.players) {
       const s = this.side(p), spot = this.world.m.spawns[s][counters[s]++ % 5];
@@ -265,45 +268,66 @@ export class Game {
   }
   canBuy(p: Player) { if (this.cfg.mode === "ladder") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return this.phase === "buy" && p.alive; }
   price(item: BuyItem) { return item in WEAPONS ? WEAPONS[item as WeaponId].price : item in GRENADES ? GRENADES[item as GrenadeId].price : EQUIP[item as "vest" | "vestHelmet" | "kit"]; }
-  buyable(p: Player, item: BuyItem): string | null {
+  /** Who gets the goods: a living team mate, else the buyer. */
+  private buyFor(p: Player, forId: number) { return forId >= 0 && !this.arena && this.cfg.mode !== "train" ? this.players.find((o) => o.id === forId && o.alive && o.squad === p.squad && !o.dummy) ?? p : p; }
+  /** Price for this person: whoever has a full vest only pays for the helmet. */
+  priceFor(t: Player, item: BuyItem) { return item === "vestHelmet" && t.armor >= 100 ? EQUIP.vestHelmet - EQUIP.vest : this.price(item); }
+  buyable(p: Player, item: BuyItem, forId = -1): string | null {
     if (!this.canBuy(p)) return "Kaufphase vorbei";
-    const s = this.side(p), free = this.arena || this.cfg.mode === "train";
-    if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; }
+    const t = this.buyFor(p, forId), s = this.side(t), free = this.arena || this.cfg.mode === "train";
+    if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; if (!free && (t.primary?.id === item || t.secondary?.id === item)) return "Schon vorhanden"; }
     if (item === "kit" && s !== 0) return "Nur Deichwacht";
-    if (item === "vest" && p.armor >= 100) return "Schon vorhanden";
-    if (item === "vestHelmet" && p.armor >= 100 && p.helmet) return "Schon vorhanden";
-    if (item === "kit" && p.kit) return "Schon vorhanden";
-    if (item in GRENADES) { if (p.nades.length >= MAX_GRENADES) return "Maximal 4 Bojen"; const lim = item === "blitz" ? 2 : 1; if (p.nades.filter((n) => n === item).length >= lim) return "Schon vorhanden"; }
-    if (!free && p.money < this.price(item)) return "Zu wenig Geld";
+    if (item === "vest" && t.armor >= 100) return "Schon vorhanden";
+    if (item === "vestHelmet" && t.armor >= 100 && t.helmet) return "Schon vorhanden";
+    if (item === "kit" && t.kit) return "Schon vorhanden";
+    if (item in GRENADES) { if (t.nades.length >= MAX_GRENADES) return "Maximal 4 Bojen"; const lim = item === "blitz" ? 2 : 1; if (t.nades.filter((n) => n === item).length >= lim) return "Schon vorhanden"; }
+    if (!free && p.money < this.priceFor(t, item)) return "Zu wenig Geld";
     return null;
   }
   buy(p: Player, item: BuyItem, forId = -1): boolean {
-    if (this.buyable(p, item)) return false;
-    const free = this.arena || this.cfg.mode === "train";
-    let price = this.price(item);
-    if (item === "vestHelmet" && p.armor >= 100) price = EQUIP.vestHelmet - EQUIP.vest;
-    const target = forId >= 0 ? this.players.find((o) => o.id === forId && o.alive && o.squad === p.squad) ?? p : p;
+    if (this.buyable(p, item, forId)) return false;
+    const free = this.arena || this.cfg.mode === "train", t = this.buyFor(p, forId), price = this.priceFor(t, item), b: Bought = { item, price, forId: t.id };
     if (!free) p.money -= price;
     if (item in WEAPONS) {
-      const w = WEAPONS[item as WeaponId], g = this.newGun(item as WeaponId, target);
-      if (w.slot === "primary") { if (target.primary) this.dropGun(target, target.primary); target.primary = g; if (target === p) target.slot = 1; }
-      else { if (target.secondary) this.dropGun(target, target.secondary); target.secondary = g; if (target === p && !target.primary) target.slot = 2; }
-    } else if (item in GRENADES) p.nades.push(item as GrenadeId);
-    else if (item === "vest") p.armor = 100;
-    else if (item === "vestHelmet") { p.armor = 100; p.helmet = true; }
-    else if (item === "kit") p.kit = true;
-    if (!free) p.bought.push({ item, price, forId: target.id });
+      const k = WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary", old = t[k]; b.old = old; b.slot = t.slot;
+      if (old) { this.dropGun(t, old); b.drop = this.nextId - 1; }
+      t[k] = this.newGun(item as WeaponId, t); if (k === "primary") t.slot = 1; else if (!t.primary) t.slot = 2;
+    } else if (item in GRENADES) t.nades.push(item as GrenadeId);
+    else if (item === "kit") t.kit = true;
+    else { b.armor = t.armor; b.helmet = t.helmet; t.armor = 100; if (item === "vestHelmet") t.helmet = true; }
+    if (!free) p.bought.push(b);
     this.emit({ t: "buy", id: p.id, item });
     return true;
   }
-  /** Return a purchase during the buy phase (full refund). */
-  sell(p: Player, item: BuyItem): boolean {
-    if (this.phase !== "buy") return false;
-    const i = p.bought.findIndex((b) => b.item === item); if (i < 0) return false;
-    const b = p.bought[i], t = this.players.find((o) => o.id === b.forId) ?? p;
-    if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.slot === "primary") { if (t.primary?.id !== item) return false; t.primary = null; if (t.slot === 1) t.slot = 2; } else { if (t.secondary?.id !== item) return false; t.secondary = this.newGun(STARTER[this.side(t)], t); } }
-    else if (item in GRENADES) { const k = p.nades.indexOf(item as GrenadeId); if (k < 0) return false; p.nades.splice(k, 1); }
-    else if (item === "vest") { p.armor = 0; } else if (item === "vestHelmet") { p.armor = 0; p.helmet = false; } else if (item === "kit") p.kit = false;
+  /** Which purchase „give back" would undo (-1 = none). Weapons only while they are still in the hands of that person. */
+  refundable(p: Player, item: BuyItem, forId = -1): number {
+    if (this.phase !== "buy") return -1; const t = this.buyFor(p, forId).id;
+    for (let i = p.bought.length - 1; i >= 0; i--) {
+      const b = p.bought[i]; if (b.item !== item || b.forId !== t) continue; const o = this.byId(b.forId); if (!o?.alive) return -1;
+      if (item in WEAPONS) return o[WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary"]?.id === item ? i : -1;
+      if (item in GRENADES) return o.nades.includes(item as GrenadeId) ? i : -1;
+      if (item === "kit") return o.kit ? i : -1;
+      if (!this.puppet && b.armor === undefined) return -1; // match taken over from another device: the state before is not known
+      return i;
+    }
+    return -1;
+  }
+  /** Return a purchase during the buy phase: full price back, and the person has exactly what was there before. */
+  sell(p: Player, item: BuyItem, forId = -1): boolean {
+    const i = this.refundable(p, item, forId); if (i < 0) return false;
+    const b = p.bought[i], t = this.byId(b.forId)!;
+    if (item in WEAPONS) {
+      const k = WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary", lies = this.drops.findIndex((d) => d.id === b.drop);
+      // the old weapon comes back unless somebody has picked it up meanwhile
+      if (b.old && lies >= 0) { this.drops.splice(lies, 1); t[k] = b.old; } else t[k] = k === "secondary" ? this.newGun(STARTER[this.side(t)], t) : null;
+      t.slot = b.slot === 1 && !t.primary ? 2 : b.slot ?? t.slot;
+    } else if (item in GRENADES) { t.nades.splice(t.nades.lastIndexOf(item as GrenadeId), 1); if (t.slot === 4 && !t.nades.length) t.slot = t.primary ? 1 : 2; }
+    else if (item === "kit") t.kit = false;
+    else {
+      // a helmet bought on top of this vest goes back with it
+      for (let j = p.bought.length - 1; j > i; j--) { const c = p.bought[j]; if (c.forId === b.forId && c.item === "vestHelmet") { p.money += c.price; p.bought.splice(j, 1); } }
+      t.armor = b.armor ?? 0; t.helmet = !!b.helmet;
+    }
     p.money += b.price; p.bought.splice(i, 1); return true;
   }
 
@@ -360,7 +384,8 @@ export class Game {
     if (p.dummy) { p.input.fwd = 0; return this.physics(p, dt, 0, 0, false); }
     const frozen = this.frozen() || p.planting > 0 || p.defusing > 0;
     // crouch
-    const wantC = inp.crouch ? 1 : 0; p.crouch += clamp(wantC - p.crouch, -dt / MOVE.crouchTime, dt / MOVE.crouchTime);
+    const wantC = inp.crouch ? 1 : 0; if (inp.crouch && !p.prevInput.crouch) p.duckTired = Math.min(1, p.duckTired + MOVE.duckCost); else p.duckTired = Math.max(0, p.duckTired - dt * MOVE.duckRest);
+    const ct = MOVE.crouchTime * (1 + p.duckTired * p.duckTired * MOVE.duckSlow); p.crouch += clamp(wantC - p.crouch, -dt / ct, dt / ct); p.stamina = Math.max(0, p.stamina - MOVE.staminaRest * dt);
     if (!inp.crouch && p.crouch > 0 && w.top(p.x, p.z) > p.y + MOVE.height) p.crouch = 1;
     // movement wish
     let fx = 0, fz = 0;
@@ -372,7 +397,8 @@ export class Game {
     let max = p.maxSpeed();
     if (p.slot === 1 && p.primary && WEAPONS[p.primary.id].scope && inp.alt) max *= 0.55; // scoped
     if (inp.walk) max *= MOVE.walkShare; if (p.crouch > 0.5) max *= MOVE.crouchShare / (inp.walk ? MOVE.walkShare : 1);
-    if (this.time < p.tagEnd) max *= 1 - MOVE.tagSlow;
+    if (this.time < p.tagEnd) max *= 1 - p.tagK * Math.min(1, (p.tagEnd - this.time) / (MOVE.tagTime * 0.6)); // the hit wears off softly
+    max *= 1 - p.stamina / 100;
     if (w.waterAt(p.x, p.z) > p.y + 0.15) max *= MOVE.waterSlow;
     this.physics(p, dt, fx * max, fz * max, !frozen && inp.jump && !p.prevInput.jump);
   }
@@ -400,44 +426,56 @@ export class Game {
     if (inp.drop && !p.prevInput.drop && !this.puppet) this.dropCurrent(p);
     if (inp.inspect && !p.prevInput.inspect && p.drawEnd < this.time && !p.reloading) { p.inspectEnd = this.time + 2.4; this.emit({ t: "inspect", id: p.id }); }
   }
-  /** Ground movement with strong friction (stop in ~0.12 s), limited air control, step-up, ladders, height-field collision. */
+  /** Highest head or shoulder of somebody else right below (standing on each other). */
+  private mateTop(p: Player, maxTop: number) { let top = -Infinity; for (const o of this.players) { if (o === p || !o.alive) continue; const h = o.y + o.height; if (h <= maxTop && h > top && Math.hypot(o.x - p.x, o.z - p.z) < MOVE.radius * 1.5) top = h; } return top; }
+  /** Ground friction and acceleration, air steering, step-up, ladders, height-field collision. Letting go rolls out softly, steering against stops at once. */
   private physics(p: Player, dt: number, wx: number, wz: number, jump: boolean) {
     const w = this.world, r = MOVE.radius;
     // ladder: touching a ladder cell and pushing forward climbs
     const lad = w.m.ladders.find((l) => Math.abs(p.x - (l.x + 0.5)) < 0.9 && Math.abs(p.z - (l.z + 0.5)) < 0.9);
-    p.ladder = !!lad && p.y < lad.top + 0.05 && (p.input.fwd > 0.1 || (!p.onGround && p.y > 0.1));
+    const inp = p.input, on = !!lad && p.y < lad.top + 0.05 && this.time > p.ladT, wall = lad ? w.ladderWall(lad) : { x: 0, z: 0 }, at = -Math.sin(p.yaw) * wall.x - Math.cos(p.yaw) * wall.z > 0.3;
+    p.ladder = on && (p.ladder ? !p.onGround || (inp.fwd > 0.1 && at) : at && (inp.fwd > 0.1 || (!p.onGround && p.y > 0.1 && p.vy < 3))) && !(jump && !p.onGround);
+    if (on && jump && !p.onGround && !p.ladder && lad) { // jump off: away from the wall
+      p.vx = -wall.x * 3.2 + wx * 0.4; p.vz = -wall.z * 3.2 + wz * 0.4; p.vy = 2.4; p.ladT = this.time + 0.4; p.airTop = p.y; this.emit({ t: "jump", id: p.id });
+    }
     if (p.ladder && lad) {
-      p.vy = p.input.fwd > 0.1 ? 2.6 : p.input.fwd < -0.1 ? -2.6 : 0; p.vx = wx * 0.3; p.vz = wz * 0.3;
-      p.y = clamp(p.y + p.vy * dt, w.top(p.x, p.z), lad.top + 0.06);
-      if (p.y >= lad.top + 0.05) { // step off the top onto the container
-        const s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.tryMove(p, -s * 0.9, -c * 0.9, true);
-      }
+      // looking down turns „forward" into climbing down; sideways and standing still work too
+      const dir = inp.fwd * (p.pitch < -0.7 ? -1 : 1), v = MOVE.climb * (inp.walk || p.crouch > 0.5 ? 0.5 : 1), side = inp.right * v * 0.45, y0 = p.y, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+      p.vy = dir * v; p.vx = c * side; p.vz = -s * side; p.y = clamp(p.y + p.vy * dt, w.top(p.x, p.z), lad.top + 0.06);
+      this.tryMove(p, p.vx * dt, 0, false); this.tryMove(p, 0, p.vz * dt, false);
+      if (Math.floor(y0 / 0.55) !== Math.floor(p.y / 0.55) && !inp.walk && p.crouch < 0.5) { this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat: "metal" }); this.sound(p, p.x, p.z, MOVE.stepHear * 0.8, "step"); }
+      if (p.y >= lad.top + 0.05) this.tryMove(p, wall.x * 0.9, wall.z * 0.9, true); // step off the top
       p.onGround = p.y <= w.top(p.x, p.z) + 0.01; p.airTop = p.y; return;
     }
+    const wish = Math.hypot(wx, wz), ux = wish > 1e-4 ? wx / wish : 0, uz = wish > 1e-4 ? wz / wish : 0;
+    if (p.onGround && jump) {
+      // nobody jumps faster than running: rows of jumps bring no lasting gain
+      const sp = Math.hypot(p.vx, p.vz), lim = p.maxSpeed() * MOVE.jumpCap; if (sp > lim) { p.vx *= lim / sp; p.vz *= lim / sp; }
+      p.vy = MOVE.jumpVel * (1 - p.stamina / 100); p.stamina = Math.min(80, p.stamina + MOVE.jumpCost); p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, 12, "step");
+    }
     if (p.onGround) {
-      const rate = 52 * dt;
-      const dx = wx - p.vx, dz = wz - p.vz, d = Math.hypot(dx, dz);
-      if (d <= rate) { p.vx = wx; p.vz = wz; } else { p.vx += (dx / d) * rate; p.vz += (dz / d) * rate; }
-      if (jump) { p.vy = MOVE.jumpVel; p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, 12, "step"); }
+      const sp = Math.hypot(p.vx, p.vz);
+      if (sp > 0) { const n = Math.max(0, sp - Math.max(sp, MOVE.stopSpeed) * MOVE.friction * dt) / sp; p.vx *= n; p.vz *= n; if (!wish && sp * n < 0.06) p.vx = p.vz = 0; }
+      const add = wish - (p.vx * ux + p.vz * uz); if (add > 0 && wish > 0) { const k = Math.min(add, MOVE.accel * dt); p.vx += ux * k; p.vz += uz * k; }
+      // slower weapon or walking: glide down to the new top speed, never above it
+      const n = Math.hypot(p.vx, p.vz); if (wish > 0 && n > wish && sp <= n) { const k = Math.max(wish, sp * (1 - MOVE.friction * dt)) / n; p.vx *= k; p.vz *= k; }
     } else {
-      // limited air control: steer, but never accelerate beyond the speed you jumped with (or 90 % of max)
-      const cur = Math.hypot(p.vx, p.vz), lim = Math.max(cur, Math.hypot(wx, wz) * MOVE.airMax);
-      p.vx += wx * MOVE.airAccel * dt * 0.18; p.vz += wz * MOVE.airAccel * dt * 0.18;
-      const nn = Math.hypot(p.vx, p.vz); if (nn > lim && nn > 0) { p.vx *= lim / nn; p.vz *= lim / nn; }
-      p.vy -= MOVE.gravity * dt;
+      // in the air only a little speed can be added in the wished direction – turning the view along with a side key bends the jump
+      const add = Math.min(wish, MOVE.airWish) - (p.vx * ux + p.vz * uz); if (add > 0 && wish > 0) { const k = Math.min(add, MOVE.airAccel * wish * dt); p.vx += ux * k; p.vz += uz * k; }
+      p.vy -= MOVE.gravity * dt * 0.5;
     }
     this.tryMove(p, p.vx * dt, 0, false); this.tryMove(p, 0, p.vz * dt, false);
     // vertical
-    const ground = w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.05 + (p.onGround ? MOVE.step : 0));
+    const ground = Math.max(w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.05 + (p.onGround ? MOVE.step : 0)), this.mateTop(p, p.y + 0.12));
     if (p.onGround) {
       if (ground < p.y - 0.06) { p.onGround = false; p.vy = 0; p.airTop = p.y; } // walked off an edge
       else p.y = ground; // includes stepping down small steps
     }
     if (!p.onGround) {
-      p.y += p.vy * dt; p.airTop = Math.max(p.airTop, p.y);
-      const g = w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.2);
+      p.y += p.vy * dt; p.vy -= MOVE.gravity * dt * 0.5; p.airTop = Math.max(p.airTop, p.y);
+      const g = Math.max(w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.2), this.mateTop(p, p.y + 0.3));
       if (p.y <= g && p.vy <= 0) {
-        const fall = p.airTop - g; p.y = g; p.vy = 0; p.onGround = true;
+        const fall = p.airTop - g; p.y = g; p.vy = 0; p.onGround = true; if (fall > 0.3) { p.landT = this.time; p.stamina = Math.min(80, p.stamina + MOVE.landCost * Math.min(2, Math.sqrt(fall))); }
         this.emit({ t: "land", id: p.id, hard: fall }); if (fall > 1.2) this.sound(p, p.x, p.z, 16, "land");
         if (fall > MOVE.fallSafe) this.damage(p, null, (fall - MOVE.fallSafe) * MOVE.fallDmgPerM * 2.2, "legs", "fall", false, p.x, p.y, p.z);
       }
@@ -448,7 +486,7 @@ export class Game {
     const nx = p.x + dx, nz = p.z + dz;
     // highest obstacle under the new footprint
     const top = this.footTop(nx, nz);
-    const climb = p.onGround ? MOVE.step : p.crouch > 0.5 ? 0.55 : 0.12; // crouch-jump pulls the legs up
+    const climb = p.onGround ? MOVE.step : p.crouch > 0.5 ? MOVE.duckLift : 0.08; // crouch-jump pulls the legs up
     if (top <= p.y + climb || force) {
       p.x = nx; p.z = nz;
       if (top > p.y && (p.onGround || p.vy <= 0.5)) { p.y = top; if (!p.onGround) { p.onGround = true; p.vy = 0; } }
@@ -458,7 +496,7 @@ export class Game {
     const ps = this.players.filter((p) => p.alive);
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
       const a = ps[i], b = ps[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = MOVE.radius * 2;
-      if (d < min && Math.abs(a.y - b.y) < 1.6) {
+      if (d < min && a.y < b.y + b.height - 0.15 && b.y < a.y + a.height - 0.15) {
         const push = (min - d) / 2 + 0.001, ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
         this.nudge(a, -ux * push, -uz * push); this.nudge(b, ux * push, uz * push);
       }
@@ -486,7 +524,7 @@ export class Game {
     const g = p.gun(); if (!g) return 0; const d = WEAPONS[g.id];
     const sp = p.speed(), max = d.moveSpeed, moveF = clamp((sp - max * 0.34) / (max * 0.66), 0, 1);
     let a = d.spread.base + d.spread.move * moveF + p.spreadFire;
-    if (!p.onGround && !p.ladder) a += d.spread.air;
+    if (p.ladder) a += d.spread.move * 0.8; else if (!p.onGround) a += d.spread.air; else if (this.time - p.landT < MOVE.landTime) a += d.spread.move * (1 - (this.time - p.landT) / MOVE.landTime);
     if (p.crouch > 0.5 && p.onGround) a *= d.spread.crouch;
     if (d.scope && !p.input.alt) a += 4.5; // sniper unscoped
     return a;
@@ -620,7 +658,7 @@ export class Game {
     if (wd?.bodyLethal && (zone === "chest" || zone === "stomach" || zone === "head")) dmg = Math.max(dmg, 150);
     dmg = Math.round(dmg);
     const real = Math.min(dmg, v.hp);
-    v.hp -= dmg; v.tagEnd = this.time + MOVE.tagTime; if (zone !== "legs") { v.vx *= 0.6; v.vz *= 0.6; }
+    v.hp -= dmg; const tag = wd ? TAG[wd.kind] * (armorHit ? 0.8 : 1) : MOVE.tagSlow; v.tagK = v.tagEnd > this.time ? Math.max(tag, v.tagK) : tag; v.tagEnd = this.time + MOVE.tagTime; v.vx *= 1 - tag * 0.7; v.vz *= 1 - tag * 0.7;
     if (a && a !== v) { v.hurtBy.set(a.id, (v.hurtBy.get(a.id) ?? 0) + real); v.lastHurtBy = a.id; a.stats.damage += real; a.roundDamage += real; }
     const killed = v.hp <= 0;
     this.emit({ t: "hit", victim: v.id, attacker: a?.id ?? -1, dmg: real, zone, x, y, z, killed, armor: armorHit });
@@ -801,7 +839,7 @@ export class Game {
         p.vx = p.vz = 0;
         if (t - p.planting >= TIMES.plant) {
           p.planting = 0; p.resonator = false; p.stats.plants++; p.money = Math.min(ECON.max, p.money + ECON.plantDefuse);
-          this.res = { state: "planted", carrier: -1, x: p.x, y: p.y, z: p.z, site, fuseEnd: t + TIMES.fuse, beep: t, plantedBy: p.id };
+          this.res = { state: "planted", carrier: -1, x: p.x, y: p.y, z: p.z, site, fuseEnd: t + TIMES.fuse, beep: t, plantedBy: p.id, seen: false };
           this.phase = "planted"; this.emit({ t: "plant", id: p.id, site }); this.emit({ t: "phase", phase: "planted" });
           this.radio(p, `Resonator sitzt an ${site}!`, `Resonator planted at ${site}!`);
           if (p.slot === 5) this.setSlot(p, p.primary ? 1 : 2);
@@ -829,6 +867,8 @@ export class Game {
     const r = this.res;
     if (r.state === "carried") { const c = this.byId(r.carrier); if (c) { r.x = c.x; r.y = c.y; r.z = c.z; } }
     if (r.state === "dropped") { const d = this.drops.find((x) => x.res); if (d) { r.x = d.x; r.y = d.y; r.z = d.z; } }
+    if ((r.state === "planted" || r.state === "dropped") && !r.seen && !this.puppet && this.tick % 8 === 0) r.seen = this.players.some((p) => p.alive && this.side(p) === 0 && this.canSeeAt(p, r.x, r.y + 0.25, r.z));
+    if (r.state === "carried") r.seen = false;
     if (r.state === "planted") {
       const left = r.fuseEnd - this.time, rate = left > 20 ? 1 : left > 10 ? 2 : left > 5 ? 4 : 8;
       if (this.time >= r.beep) { r.beep = this.time + 1 / rate; this.emit({ t: "beep", x: r.x, y: r.y, z: r.z, rate }); this.sounds.push({ x: r.x, z: r.z, t: this.time, side: 1, id: -3, r: 30, kind: "res" }); }
@@ -848,6 +888,12 @@ export class Game {
 
   // ---------- helpers for bots and client ----------
   byId(id: number) { return this.players.find((p) => p.id === id) ?? null; }
+  /** Does this person see a spot (a thing on the ground)? */
+  canSeeAt(a: Player, x: number, y: number, z: number, fovCos = 0.45) {
+    if (this.time < a.flashEnd - 0.3) return false; const dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz);
+    if (d > 1.2 && (-dx * Math.sin(a.yaw) - dz * Math.cos(a.yaw)) / d < fovCos) return false;
+    return this.world.los(a.x, a.eye, a.z, x, y, z, false) && !this.smokeBlocks(a.x, a.eye, a.z, x, y, z);
+  }
   /** Can a see b? Field of view, line of sight to several body points, smoke and blindness all count. */
   canSee(a: Player, b: Player, fovCos = 0.25) {
     if (!b.alive || this.time < a.flashEnd - 0.3) return false;

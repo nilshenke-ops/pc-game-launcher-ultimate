@@ -121,7 +121,7 @@ export class Engine {
   }
   setStage(n: number) { const post = (this.stage < 4) !== (n < 4); this.stage = n; if (this.ao) this.ao.enabled = n < 1; if (post) { this.setupPost(); } this.applyRes(); this.resize(); }
   private applyRes() { const s = this.settings; this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, s.quality >= 3 ? 2 : s.quality === 2 ? 1.5 : 1) * s.scale * this.dyn); }
-  applySettings(s: Settings) {
+  applySettings(s: Settings) { this.vm.setView(s.view);
     const qChanged = this.settings.quality !== s.quality || this.stage >= 4; this.settings = s;
     this.stage = this.dynLow = this.dynBefore = this.dynVain = 0; this.dynOff = false; if (this.ao) this.ao.enabled = true; this.applyRes(); this.renderer.shadowMap.enabled = s.quality > 0 && s.shadows; this.mapView.sun.castShadow = s.quality > 0 && s.shadows;
     this.audio?.setVolumes(s.vol); this.actors.colorblind = s.colorblind;
@@ -180,7 +180,7 @@ export class Engine {
   }
   /** Buying goes through here: online the host decides. */
   buy(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.buy(this.me, it, forId); }
-  sell(it: BuyItem) { if (this.game && this.me) this.game.sell(this.me, it); }
+  sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
     this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
@@ -331,7 +331,7 @@ export class Engine {
       const g = this.me.gun(), zoom = this.isScoped() && g ? WEAPONS[g.id].scope! : this.settings.fov;
       const vf = 2 * Math.atan(Math.tan(zoom * rad / 2) / Math.max(1, cam.aspect)) / rad; // horizontal FOV setting → vertical
       const target = Math.max(30, Math.min(100, vf * (cam.aspect < 1 ? 1.25 : 1))); if (Math.abs(cam.fov - target) > 0.01) { cam.fov += (target - cam.fov) * Math.min(1, dt * 18); if (Math.abs(cam.fov - target) < 0.2) cam.fov = target; cam.updateProjectionMatrix(); }
-      this.vm.camera.fov = 56; return;
+      return;
     }
     if (!this.me.alive && v === this.me) { // death cam: look down at the body, then the killer
       cam.position.set(x + 1.6, y + 2.6, z + 1.6); cam.lookAt(x, y + 0.4, z); return;
@@ -490,13 +490,18 @@ export class Engine {
     // damage direction arcs
     this.dmgDirs = this.dmgDirs.filter((d) => g.time - d.t < 1.4);
     for (const d of this.dmgDirs) { const rel = d.a - this.yaw, a = 1 - (g.time - d.t) / 1.4; c.strokeStyle = `rgba(230,60,40,${a * 0.85})`; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, Math.min(W, H) * 0.18, -Math.PI / 2 - rel - 0.28, -Math.PI / 2 - rel + 0.28); c.stroke(); }
-    // teammate tags
-    const pv = new THREE.Vector3();
+    // team mates: a small mark over everyone; the name only near the aim or close by, and names never on top of each other
+    const pv = new THREE.Vector3(), tags: { x: number; y: number; d: number; n: string; col: string; a: number }[] = [];
     for (const p of g.players) {
       if (!p.alive || p === v || p.dummy || g.enemies(me, p)) continue;
       pv.set(p.x, p.y + p.height + 0.35, p.z).project(this.camera); if (pv.z > 1 || Math.abs(pv.x) > 1 || Math.abs(pv.y) > 1) continue;
-      const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H, col = g.side(p) === 0 ? "#3fd0dc" : "#ff8a5c";
-      c.fillStyle = col; c.beginPath(); c.moveTo(sx - 5, sy - 6); c.lineTo(sx + 5, sy - 6); c.lineTo(sx, sy); c.fill(); c.font = "600 11px system-ui, sans-serif"; c.textAlign = "center"; c.fillStyle = "rgba(230,240,240,0.85)"; c.fillText(p.name, sx, sy - 9);
+      const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H, d = Math.hypot(p.x - v.x, p.z - v.z), off = Math.hypot(sx - cx, sy - cy) / H; tags.push({ x: sx, y: sy, d, n: p.name, col: g.side(p) === 0 ? "#3fd0dc" : "#ff8a5c", a: Math.max(d < 6 ? 1 : 0, 1 - Math.max(0, off - 0.12) * 12) });
+    }
+    const used: [number, number, number][] = []; c.font = "650 12px system-ui, sans-serif"; c.textAlign = "center"; c.lineJoin = "round";
+    for (const q of tags.sort((x, y) => x.d - y.d)) {
+      const k = q.d > 25 ? 3.5 : 5; c.fillStyle = q.col; c.strokeStyle = "rgba(4,14,17,0.8)"; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - k, q.y - k * 1.2); c.lineTo(q.x + k, q.y - k * 1.2); c.lineTo(q.x, q.y); c.closePath(); c.stroke(); c.fill();
+      if (q.a <= 0.05) continue; const w = c.measureText(q.n).width / 2 + 5; let y = q.y - 11; for (let i = 0; i < 6; i++) { const hit = used.find((u) => Math.abs(u[0] - q.x) < u[2] + w && Math.abs(u[1] - y) < 15); if (!hit) break; y = hit[1] - 15.5; }
+      used.push([q.x, y, w]); c.globalAlpha = q.a; c.lineWidth = 3.5; c.strokeStyle = "rgba(4,14,17,0.85)"; c.strokeText(q.n, q.x, y); c.fillStyle = "#eef5f2"; c.fillText(q.n, q.x, y); c.globalAlpha = 1;
     }
     // marks of the own team
     this.pings = this.pings.filter((q) => g.time - q.t < 6);
@@ -505,8 +510,9 @@ export class Engine {
       c.globalAlpha = Math.min(1, (6 - age) * 1.5); c.fillStyle = q.foe ? (this.settings.colorblind ? "#ffffff" : "#ff4a3d") : "#f2c230"; c.strokeStyle = "rgba(4,14,17,0.9)"; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, sy - r); c.lineTo(sx + r, sy); c.lineTo(sx, sy + r); c.lineTo(sx - r, sy); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = "#10282d"; c.font = "800 11px system-ui, sans-serif"; c.textAlign = "center"; if (q.foe && r < 10) c.fillText("!", sx, sy + 4); const s = `${q.name} · ${Math.round(Math.hypot(q.x - this.camera.position.x, q.z - this.camera.position.z))} m`; c.lineWidth = 3; c.font = "600 12px system-ui, sans-serif"; c.strokeText(s, sx, sy + r + 14); c.fillStyle = "#f4f1e4"; c.fillText(s, sx, sy + r + 14); c.globalAlpha = 1;
     }
-    // planted resonator marker for defenders
-    if (g.res.state === "planted") { pv.set(g.res.x, g.res.y + 0.6, g.res.z).project(this.camera); if (pv.z < 1) { const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1) { c.strokeStyle = "#5fd6ff"; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9 + Math.sin(g.time * 8) * 2, 0, Math.PI * 2); c.stroke(); } } }
+    // planted resonator: the attack knows where it is, the defence only once somebody of the team has seen it
+    const resKnown = g.side(me) === 1 || g.res.seen;
+    if (g.res.state === "planted" && resKnown) { pv.set(g.res.x, g.res.y + 0.6, g.res.z).project(this.camera); if (pv.z < 1) { const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1) { c.strokeStyle = "#5fd6ff"; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9 + Math.sin(g.time * 8) * 2, 0, Math.PI * 2); c.stroke(); } } }
     // training: grenade trajectory preview
     if (g.cfg.mode === "train" && me.slot === 4 && me.alive) { const power = me.input.fire && me.input.alt ? 0.62 : me.input.alt ? 0.33 : 1; const pts = g.predictThrow(me, power); c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); let started = false; for (const [x, y, z] of pts) { pv.set(x, y, z).project(this.camera); if (pv.z > 1) { started = false; continue; } const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (!started) { c.moveTo(sx, sy); started = true; } else c.lineTo(sx, sy); } c.stroke(); c.setLineDash([]); }
     this.drawMinimap(c, W, H, g, me);
@@ -537,7 +543,7 @@ export class Engine {
       dot(p.x, p.z, friend ? (g.side(p) === 0 ? "#3fd0dc" : "#ff8a5c") : this.settings.colorblind ? "#ffffff" : "#ff3b30", 6, !friend);
     }
     for (const q of this.pings) dot(q.x, q.z, q.foe ? "#ff4a3d" : "#f2c230", 6 + Math.sin(g.time * 7) * 2, true);
-    if (g.res.state === "planted" || g.res.state === "dropped" || (g.res.state === "carried" && g.side(me) === 1)) dot(g.res.x, g.res.z, "#5fd6ff", 5, true);
+    if (g.side(me) === 1 ? g.res.state === "planted" || g.res.state === "dropped" || g.res.state === "carried" : g.res.seen && (g.res.state === "planted" || g.res.state === "dropped")) dot(g.res.x, g.res.z, "#5fd6ff", 5, true);
     c.restore();
     // own arrow in the centre, ring and compass
     c.save(); c.translate(x0 + size / 2, y0 + size / 2); c.fillStyle = "#f2c230"; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fill(); c.restore();

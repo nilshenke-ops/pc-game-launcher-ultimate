@@ -11,16 +11,17 @@ export interface Settings {
   quality: 0 | 1 | 2 | 3; scale: number; autoRes: boolean; fpsCap: number; vsync: boolean; shadows: boolean;
   vol: { master: number; sfx: number; music: number; amb: number; voice: number };
   colorblind: boolean; lang: "de" | "en"; crosshair: Crosshair; showSpread: boolean; bob: number; showFps: boolean; /** controller speed, aim help for thumbs, buzzing */ padSens: number; aimHelp: boolean; rumble: boolean;
+  /** Own weapon in the picture: opening angle, nearer/farther, up/down, left/right (cm), left hand. */ view: { fov: number; dist: number; height: number; side: number; left: boolean };
 }
 export const DEFAULT_KEYS: Record<Action, string> = { fwd: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", crouch: "KeyC", walk: "ShiftLeft", reload: "KeyR", use: "KeyE", drop: "KeyG", inspect: "KeyF", buy: "KeyB", score: "Tab", s1: "Digit1", s2: "Digit2", s3: "Digit3", s4: "Digit4", s5: "Digit5", last: "KeyQ", ping: "KeyT" };
 export const DEFAULTS: Settings = {
   sens: 1.0, fov: 90, invertY: false, keys: DEFAULT_KEYS, quality: 3, scale: 1, autoRes: true, fpsCap: 0, vsync: true, shadows: true,
   vol: { master: 0.8, sfx: 0.9, music: 0.5, amb: 0.6, voice: 0.7 }, colorblind: false, lang: "de",
-  crosshair: { size: 7, thick: 2, gap: 4, dot: false, color: "#5cf2a8", outline: true, dynamic: true, alpha: 1 }, showSpread: false, bob: 1, showFps: false, padSens: 1, aimHelp: true, rumble: true,
+  crosshair: { size: 7, thick: 2, gap: 4, dot: false, color: "#5cf2a8", outline: true, dynamic: true, alpha: 1 }, showSpread: false, bob: 1, showFps: false, padSens: 1, aimHelp: true, rumble: true, view: { fov: 54, dist: 0, height: 0, side: 0, left: false },
 };
 const KEY = "nullpegel.settings.v1";
 export function loadSettings(): Settings {
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return { ...DEFAULTS, ...s, keys: { ...DEFAULT_KEYS, ...(s.keys ?? {}) }, vol: { ...DEFAULTS.vol, ...(s.vol ?? {}) }, crosshair: { ...DEFAULTS.crosshair, ...(s.crosshair ?? {}) } }; } catch { return { ...DEFAULTS }; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return { ...DEFAULTS, ...s, keys: { ...DEFAULT_KEYS, ...(s.keys ?? {}) }, vol: { ...DEFAULTS.vol, ...(s.vol ?? {}) }, crosshair: { ...DEFAULTS.crosshair, ...(s.crosshair ?? {}) }, view: { ...DEFAULTS.view, ...(s.view ?? {}) } }; } catch { return { ...DEFAULTS }; }
 }
 export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* blocked */ } }
 export const keyName = (code: string) => code.replace(/^Key/, "").replace(/^Digit/, "").replace("ShiftLeft", "Umschalt").replace("ControlLeft", "Strg").replace("Space", "Leertaste").replace("AltLeft", "Alt");

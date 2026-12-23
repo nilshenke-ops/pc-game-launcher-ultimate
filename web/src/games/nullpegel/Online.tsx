@@ -126,7 +126,7 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
     <div className="np-screen"><div className="np-panel np-setup np-lobby">
       <header><h2>{L("Mit Freunden spielen", "Play with friends")}</h2>{open && <span className="np-chip gold">{room.peers.length} / 8</span>}</header>
       {(net.note || room.error) && <p className="np-warn" role="alert">{net.note || room.error}</p>}
-      {!roomsAvailable() ? <p>{L("Online-Spielen ist in dieser Version nicht verfügbar.", "Playing online is not available in this version.")}</p> : !open ? <>
+      {!roomsAvailable() ? <><p>{L("Online-Spielen ist in dieser Version nicht verfügbar.", "Playing online is not available in this version.")}</p><footer><button className="np-btn primary" data-back onClick={onBack}>{L("Zurück", "Back")}</button></footer></> : !open ? <>
         <label className="np-label" htmlFor="np-name">{L("Dein Name", "Your name")}</label>
         <input id="np-name" className="np-input" value={name} maxLength={20} autoComplete="nickname" placeholder={L("So sehen dich die anderen", "What the others see")} onChange={(e) => setName(e.target.value)} />
         <div className="np-ways">
