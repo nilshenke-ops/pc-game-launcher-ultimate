@@ -26,9 +26,9 @@ describe("nullpegel rounds and money", () => {
   });
   it("the blast gets weaker with the way through the open and never crosses the map", () => {
     expect(blastDamage(3)).toBe(BLAST.damage); expect(blastDamage(16)).toBeLessThan(blastDamage(12)); expect(blastDamage(BLAST.reach)).toBe(0);
-    const { g, atk, def } = start(), [n, f, w] = def; run(g, TIMES.buy + 0.1); const r = plant(g, atk[0]), way = g.world.spread(r.x, r.z, BLAST.reach), W = g.world.w; let hid: [number, number, number] | null = null;
-    for (const [c, d] of way) { const x = c % W + 0.5, z = ((c / W) | 0) + 0.5, s = Math.hypot(x - r.x, z - r.z); if (g.world.walkable(x | 0, z | 0) && d > s + 6 && d < BLAST.reach - 1 && (!hid || d - s > hid[2])) hid = [x, z, d - s]; }
-    n.x = r.x + 2; n.z = r.z; f.x = 40; f.z = 95; for (const p of [n, f]) p.y = g.world.top(p.x, p.z); if (hid) { w.x = hid[0]; w.z = hid[1]; w.y = g.world.top(w.x, w.z); }
+    const { g, atk, def } = start(), [n, f, w] = def; run(g, TIMES.buy + 0.1); const r = plant(g, atk[0]), way = g.world.flow(r.x, r.y + 0.5, r.z, BLAST.reach); let hid: [number, number, number, number] | null = null;
+    for (const [c, d] of way) { const [x, y, z] = g.world.mid(c); if (y > 1) continue; const s = Math.hypot(x - r.x, z - r.z); if (g.world.walkable(x | 0, z | 0) && d > s + 6 && d < BLAST.reach - 1 && (!hid || d - s > hid[2])) hid = [x, z, d - s, y]; }
+    n.x = r.x + 2; n.z = r.z; f.x = 40; f.z = 95; for (const p of [n, f]) p.y = g.world.top(p.x, p.z); if (hid) { w.x = hid[0]; w.z = hid[1]; w.y = g.world.top(w.x, w.z, hid[3] + 0.5); }
     const free = 100 - blastDamage(Math.hypot(w.x - r.x, w.z - r.z)); r.fuseEnd = g.time; run(g, 1); expect(n.alive).toBe(false); expect(f.hp).toBe(100); expect(hid).not.toBeNull(); expect(w.hp).toBeGreaterThan(Math.max(0, free));
   });
   it("best weapon, dearest grenade and tool roll stay behind and can be picked up", () => {

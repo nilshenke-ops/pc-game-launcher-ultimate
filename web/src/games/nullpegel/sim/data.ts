@@ -105,8 +105,8 @@ export const BOT_LEVELS = {
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
-  siel: { leicht: 0.015, normal: 0.075, schwer: -0.05, experte: -0.07 },
-  werft: { leicht: 0.14, normal: 0.17, schwer: 0.06, experte: 0.0 },
+  siel: { leicht: 0.12, normal: 0.03, schwer: -0.11, experte: -0.16 },
+  werft: { leicht: 0.17, normal: 0.13, schwer: 0.0, experte: -0.07 },
 };
 
 export const FACTION = [

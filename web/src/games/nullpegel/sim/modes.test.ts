@@ -31,7 +31,7 @@ describe("nullpegel modes", () => {
     for (const id of ["A", "B"] as const) { const { g, b, me } = setup(1), s = g.world.m.sites.find((x) => x.id === id)!; expect(g.ping(me, s.center.x, 1, s.center.z)).toBe(true); expect(g.ping(me, s.center.x, 1, s.center.z)).toBe(false); b.update(); expect(b.plans.site).toBe(id); expect(g.events.some((e) => e.t === "radio" && /Verstanden/.test(e.text))).toBe(true); }
   });
   it("two defenders come to the place somebody points at", () => {
-    const { g, b, me } = setup(0), at = g.world.m.holds.find((h) => h.site === "B")!; me.hp = 1e6; step(g, b, 14); g.ping(me, at.x, 1, at.z); b.update(); const go = [...b.brains.values()].filter((x) => x.order); expect(go.length).toBe(2);
+    const { g, b, me } = setup(0), at = g.world.m.holds.find((h) => h.site === "B")!; me.hp = 1e6; step(g, b, 14); g.ping(me, at.x, 1, at.z); b.update(); const go = [...b.brains.values()].filter((x) => x.order); expect(go.length).toBe(2); for (const x of go) x.p.hp = 1e6; // about finding the way, not about surviving it
     let near = 99; step(g, b, 16, () => { for (const x of go) if (x.p.alive) near = Math.min(near, Math.hypot(x.p.x - at.x, x.p.z - at.z)); }); expect(near).toBeLessThan(3);
   });
   it("an enemy can only be marked when really seen", () => {

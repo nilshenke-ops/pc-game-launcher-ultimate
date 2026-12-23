@@ -25,6 +25,10 @@ if not what or "tex" in what:
     surface("gravel", "gravel_ground_01", gain=(1.2, 1.09, .92), sat=.85, flat=.5); surface("oldroad", "cobblestone_large_01", gain=(1.12, 1.02, .88), sat=.75, flat=.3)
     surface("roof", "clay_roof_tiles_02", gain=(.92, 1.1, 1.35), sat=.62); surface("planks", "weathered_planks", gain=(1.75, 1.55, 1.3)); surface("beams", "medieval_wood", 512, gain=(1.15, 1.0, .82))
     surface("cloth", "hessian_230", 512, gain=(1.25, 1.25, 1.3), sat=.4); surface("metal", "green_metal_rust", 1024, gain=(1.1, 1.1, 1.1), sat=.8)
+if not what or "north" in what: # the lock village: brick, thatch, clinker, grass
+    surface("brick", "medieval_red_brick", gain=(1.12, 1.1, 1.08), sat=.95, flat=.45); surface("brick2", "red_brick_03", gain=(1.15, 1.15, 1.15), sat=.85, flat=.3)
+    surface("thatch", "thatch_roof_angled", gain=(1.9, 1.7, 1.42), flat=.4); surface("concrete", "concrete_wall_007", gain=(1.15, 1.15, 1.18), sat=.7, flat=.5)
+    surface("klinker", "floor_klinkers_01", gain=(1., .98, 1.), sat=.62, flat=.45); surface("grass", "leafy_grass", gain=(.95, 1.12, .85), flat=.5)
 if not what or "sky" in what:
     import cv2 # OpenCV reads .hdr
     for n, src in (("sky", "kloofendal_48d_partly_cloudy_puresky"),):

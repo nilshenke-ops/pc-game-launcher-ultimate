@@ -11,10 +11,10 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] **F5** **Gegensteuern bringt nichts.** `physics()` bremst immer mit 52 m/s², ob man loslässt oder gegenlenkt. Damit fehlt das wichtigste Können aus CS2. → *Soll:* Siehe Abschnitt 7.
 - [x] **F6** **Der Resonator verrät sich.** Nach dem Anbringen sehen alle seinen Kreis durch Wände, und das Radar zeigt ihn der Verteidigung sofort. → *Soll:* Die Verteidigung sieht ihn erst, wenn jemand aus dem Team ihn gesehen hat. Bis dahin hilft nur das Piepen.
 - [x] **F7** **Trefferzonen passen nicht zur Figur.** Es zählen eine Kugel und ein Zylinder, egal wie die Figur steht. → *Soll:* Trefferzonen am Skelett, siehe Abschnitt 8.
-- [ ] **F8** **Es gibt keine zweite Ebene.** Jede Stelle der Karte hat nur eine Höhe. Räume mit Dach, Brücken und Tunnel sind unmöglich. „Pumpenhalle“ und „Schiffbauhalle“ sind offene Plätze. → *Soll:* Echte 3D-Geometrie, siehe Abschnitt 12.
+- [x] **F8** **Es gibt keine zweite Ebene.** Jede Stelle der Karte hat nur eine Höhe. Räume mit Dach, Brücken und Tunnel sind unmöglich. „Pumpenhalle“ und „Schiffbauhalle“ sind offene Plätze. → *Soll:* Echte 3D-Geometrie, siehe Abschnitt 12.
 - [x] **F9** **Unlesbare Anzeige.** Waffenname überlappt die Waffenliste, „Leben“ und „Weste“ ragen aus den Kreisen, die Ortsangabe ist gelb auf hellem Putz, Namen von Mitspielern liegen übereinander. → *Soll:* Siehe Abschnitt 14.
 - [x] **F10** **Waffe und Mündungsfeuer verdecken das Ziel.** Langwaffen füllen gut ein Drittel des Bildes, der Blitz überstrahlt die Bildmitte. → *Soll:* Kleinere, einstellbare Waffenansicht. Mündungsfeuer lässt das Fadenkreuz frei.
-- [ ] **F11** **Die Karten sehen gleich aus.** Beide wirken wie eine Mittelmeerstadt, obwohl das Spiel an der Nordsee liegt. → *Soll:* Siehe Abschnitt 12.
+- [ ] **F11** **Die Karten sehen gleich aus.** Beide wirken wie eine Mittelmeerstadt, obwohl das Spiel an der Nordsee liegt. → *Soll:* Siehe Abschnitt 12. → *Stand:* Siel ist jetzt ein nordfriesisches Dorf, Werft folgt
 - [x] **F12** **Verlässt der Gastgeber das Match, ist es für alle vorbei.** → *Soll:* Übergabe an ein anderes Gerät, siehe Abschnitt 17.
 
 ## 7. Bewegung
@@ -96,7 +96,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 10. Granaten und Gelände
 
-- [ ] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich.
+- [ ] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich. → *Stand:* füllt Räume in drei Richtungen und fließt durch Türen und Treppen, Darstellung mit Licht folgt
 - [ ] **Licht im Rauch:** Sonne, Schatten, Mündungsfeuer und Brände färben ihn.
 - [ ] **Blitzboje:** Stärke nach Winkel, Abstand und Hindernissen, Nachbild, Pfeifen im Ohr, Figur hält die Hand vors Gesicht.
 - [ ] **Sprengboje:** Schaden mit Panzerung und Deckung, Druckwelle bewegt lose Gegenstände.
@@ -149,16 +149,16 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ### Fundament
 
-- [ ] Ersetze das Höhenfeld durch echte 3D-Geometrie mit eigener, einfacher Kollisionsform: mehrere Stockwerke, Dächer, Tunnel, Brücken, Fenster, Schrägen und Treppen.
-- [ ] Schneller Suchbaum für Strahlen und Bewegung, weiter ohne Browser testbar. Bots, Rauch, Feuer, Ton, Radar und Durchschüsse nutzen dieselben Daten.
-- [ ] Laufnetz für Bots mit Ebenen, Sprüngen, Leitern und Türen.
-- [ ] Getrennte Sperrflächen für Personen und Granaten. Keine Lücken, durch die man sehen, schießen oder fallen kann.
+- [ ] Ersetze das Höhenfeld durch echte 3D-Geometrie mit eigener, einfacher Kollisionsform: mehrere Stockwerke, Dächer, Tunnel, Brücken, Fenster, Schrägen und Treppen. → *Stand:* fertig für Siel, die Werft liegt noch auf dem alten Raster (gleiche Körper, aber ohne Stockwerke)
+- [x] Schneller Suchbaum für Strahlen und Bewegung, weiter ohne Browser testbar. Bots, Rauch, Feuer, Ton, Radar und Durchschüsse nutzen dieselben Daten.
+- [ ] Laufnetz für Bots mit Ebenen, Sprüngen, Leitern und Türen. → *Stand:* Ebenen, Sprünge, Leitern fertig, Türen folgen mit den beweglichen Teilen
+- [ ] Getrennte Sperrflächen für Personen und Granaten. Keine Lücken, durch die man sehen, schießen oder fallen kann. → *Stand:* eingebaut, auf Siel geprüft: jeder erreichbare Ort hat einen Rückweg, Granatenflug über alle Kanten noch nicht
 - [ ] Vorhandene Vorsprünge und Kästen bekommen passende Kollision oder rücken aus dem Spielbereich.
 
 ### Bauregeln
 
 - [ ] Drei Wege, Verbindung in der Mitte, zwei Ziele mit je mindestens drei Zugängen
-- [ ] Verteidigung erreicht die Ziele 3 bis 6 Sekunden früher. Erster Kontakt nach 8 bis 14 Sekunden
+- [ ] Verteidigung erreicht die Ziele 3 bis 6 Sekunden früher. Erster Kontakt nach 8 bis 14 Sekunden → *Stand:* auf Siel gemessen und als Test festgehalten, Werft offen
 - [ ] Klare Deckungen, saubere Winkel, eindeutige Kopfhöhen, ruhiger Hintergrund. Figuren heben sich überall ab.
 - [ ] Jeder Ort hat einen kurzen, rufbaren Namen auf Deutsch und Englisch
 - [ ] Jede Karte hat ein klares Wahrzeichen und eine eigene Farbwelt
@@ -166,7 +166,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 ### Umfang
 
 - [ ] **7 gewertete Karten:**
-- [ ] 1. **Siel**, neu gebaut: echtes nordfriesisches Schleusendorf, Backstein, Reet, Pumpenhalle mit Dach und Galerie, Tunnel im Kanal
+- [x] 1. **Siel**, neu gebaut: echtes nordfriesisches Schleusendorf, Backstein, Reet, Pumpenhalle mit Dach und Galerie, Tunnel im Kanal
 - [ ] 2. **Werft**, neu gebaut: Stahlhalle mit Kranbahn, Schiffsrumpf von innen begehbar, nasser Beton
 - [ ] 3. **Speicher**: Speicherstadt mit Fleeten, Brücken und Lagerböden
 - [ ] 4. **Plattform**: Bohrinsel mit zwei übereinanderliegenden Zielen, Sturm

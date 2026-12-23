@@ -7,8 +7,8 @@ import { angles, capsules, headOf, hitBody, stanceOf } from "./skeleton";
 import type { Capsule } from "./skeleton";
 
 /** One player alone on open ground with a weapon, plus a second one as target. */
-function range(id: WeaponId) {
-  const g = new Game({ mode: "dm", seed: 3, humans: 0 }), [p, o] = g.players; g.players = [p, o]; for (const q of [p, o]) { q.x = q.px = 40.5; q.z = q.pz = 80.5; q.y = 0; q.vx = q.vz = 0; q.armor = 0; q.helmet = false; q.input = emptyInput(); q.spawnProt = 0; q.onGround = true; }
+function range(id: WeaponId, map: "siel" | "werft" = "siel") {
+  const g = new Game({ mode: "dm", map, seed: 3, humans: 0 }), [p, o] = g.players; g.players = [p, o]; for (const q of [p, o]) { q.x = q.px = 40.5; q.z = q.pz = 80.5; q.y = 0; q.vx = q.vz = 0; q.armor = 0; q.helmet = false; q.input = emptyInput(); q.spawnProt = 0; q.onGround = true; }
   o.x = o.px = 20.5; const w = WEAPONS[id]; if (w.slot === "primary") { p.primary = g.newGun(id, p); p.slot = 1; } else { p.secondary = g.newGun(id, p); p.slot = 2; } p.drawEnd = 0; g.events.length = 0;
   const log: Ev[] = [], run = (s: number, f: (i: number) => Partial<Input>) => { for (let i = 0; i < s * 64; i++) { p.input = { ...emptyInput(), ...f(i) }; g.step(); log.push(...g.events); g.events.length = 0; o.hp = 100; p.hp = 100; } };
   return { g, p, o, gun: () => p.gun()!, log, run };
@@ -58,9 +58,9 @@ describe("nullpegel shooting", () => {
 });
 
 describe("nullpegel walls", () => {
-  const dmg = (id: WeaponId, ox: number, oz: number, dx: number, dz: number, tx: number, tz: number) => { const { g, p, o } = range(id), l = Math.hypot(dx, dz); o.x = tx; o.z = tz; o.y = g.world.top(tx, tz); o.hp = 1e4; g.bullet(p, id, ox, 1.25, oz, dx / l, 0, dz / l, true); return 1e4 - o.hp; };
+  const dmg = (id: WeaponId, ox: number, oz: number, dx: number, dz: number, tx: number, tz: number) => { const { g, p, o } = range(id, "werft"), l = Math.hypot(dx, dz); o.x = tx; o.z = tz; o.y = g.world.top(tx, tz); o.hp = 1e4; g.bullet(p, id, ox, 1.25, oz, dx / l, 0, dz / l, true); return 1e4 - o.hp; };
   it("thickness and strength count: a corner of a house lets a rifle through, its middle never", () => {
-    const g = new Game({ mode: "dm", seed: 3, humans: 0 }), w = g.world, solid = (x: number, z: number) => w.m.cells[z * w.w + x]?.mat === "concrete" && w.top(x + 0.5, z + 0.5) > 3, open = (x: number, z: number) => Math.abs(w.top(x + 0.5, z + 0.5)) < 0.05; let seen = 0;
+    const g = new Game({ mode: "dm", map: "werft", seed: 3, humans: 0 }), w = g.world, solid = (x: number, z: number) => w.m.cells[z * w.w + x]?.mat === "concrete" && w.top(x + 0.5, z + 0.5) > 3, open = (x: number, z: number) => Math.abs(w.top(x + 0.5, z + 0.5)) < 0.05; let seen = 0;
     for (let z = 4; z < w.d - 4 && seen < 5; z++) for (let x = 4; x < w.w - 4 && seen < 5; x++) {
       if (!solid(x, z) || ![[-1, 0], [-2, 0], [-1, -1], [0, -1], [0, -2], [-2, 1], [1, -2], [-1, 1], [1, -1], [-2, 2], [2, -2]].every(([a, b]) => open(x + a, z + b))) continue; seen++;
       const cut = (k: number) => dmg("lotse", x + k + 1.5, z - 1.5, -1, 1, x + k - 1, z + 1); // 45° across the corner: thickness = k·√2

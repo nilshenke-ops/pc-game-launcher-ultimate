@@ -12,6 +12,7 @@ export interface Look {
   ground: V3; sand: number;
   /** Text, x, z, direction it faces. */
   signs: [string, number, number, number][]; lamps: [number, number, number][]; gauges: [number, number][];
+  /** Sprayed site letters on walls: site, x, z, direction. */ marks?: ["A" | "B", number, number, number][];
   /** Skyline: x, z, height, kind. */
   towers: [number, number, number, "dome" | "bell"][]; cranes: [number, number, number, number][];
   bollards: { x: number; z0: number; z1: number; step: number };
@@ -25,11 +26,12 @@ export const LOOKS: Record<MapId, Look> = {
     sun: [-52, 74, -36], sunColor: 0xfff0d6, sunPower: 4.2, hemi: [0xbfd6f2, 0x9c8262, 0.55], ambient: 0.85, fog: [0xb9cbdc, 60, 420],
     plaster: [[1.22, 0.98, 0.62], [1.26, 1.1, 0.80], [1.18, 0.88, 0.52], [1.3, 1.2, 0.98], [1.2, 0.84, 0.60]], stone: 0.2, wood: [[0.42, 0.62, 0.50], [0.55, 0.42, 0.30], [0.44, 0.58, 0.70], [0.62, 0.36, 0.26]],
     ground: [1, 0.97, 0.9], sand: 0.2,
-    signs: [["PUMPENHALLE A", 9, 12, 0], ["TROCKENDOCK B", 56, 12, 0], ["SCHLEUSENHAUS", 35, 32, 0], ["KAIMAUER", 2, 60, E], ["SPÜLKANAL", 66, 82, E], ["GASSE", 38, 76, E], ["UNTERFÜHRUNG", 54, 45, 0], ["PIER", 28, 39, S]],
-    lamps: [[9, 12, 0], [56, 12, 0], [35, 32, 0], [2, 50, E], [2, 75, E], [66, 60, E], [38, 58, E], [32, 2, 0], [48, 2, 0], [30, 88, 0]],
-    gauges: [[66, 60], [66, 74]], towers: [[57, 70, 19, "bell"], [-9, 46, 21, "dome"], [90, 30, 20, "bell"], [30, -14, 22, "dome"]], cranes: [[74.6, 20.5, 2.6, 0.9]],
+    signs: [["PUMPENHALLE A", 8, 34.15, 0], ["PUMPENHALLE A", 28.15, 22, E], ["BOOTSHOF B", 61.5, 38.15, 0], ["BOOTSHOF B", 51.85, 24, -E], ["SCHLEUSENHAUS", 40, 29.85, S], ["SCHLEUSENHAUS", 40, 52.15, 0], ["KANAL", 69, 41, 0]],
+    lamps: [[12, 34.15, 0], [36, 12.15, 0], [44, 12.15, 0], [28.15, 18, E], [51.85, 20, -E], [58, 38.15, 0], [36.8, 29.85, S], [35, 11.85, S]],
+    marks: [["A", 27.85, 18, -E], ["A", 11.5, 33.85, S], ["B", 75.85, 31, -E], ["B", 55, 12.15, 0], ["B", 52.15, 18, E]],
+    gauges: [], towers: [[96, 74, 17, "bell"], [-22, 108, 24, "dome"], [98, -26, 19, "bell"]], cranes: [],
     bollards: { x: 10.4, z0: 44, z1: 84, step: 8 },
-    menu: { cam: [7.4, 1.72, 41.4], at: [9.4, 1.2, 46.4], a: [8.3, 45.2, -0.35], b: [9.7, 46.3, 0.3] },
+    menu: { cam: [6.4, 1.72, 40.6], at: [9.6, 1.35, 47.4], a: [7.9, 45.2, -0.35], b: [9.3, 46.3, 0.3] },
   },
   // dusty yard town in the midday sun
   werft: {

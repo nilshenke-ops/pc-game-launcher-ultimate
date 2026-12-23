@@ -179,7 +179,7 @@ export class NetGuest {
   }
   private fill() {
     const g = this.g, w = g.world;
-    for (const c of g.clouds) { const cells = this.cells.get(c.id); if (!cells || c.cells.length || c.end <= g.time) continue; c.cells = cells.filter((i) => i >= 0 && i < w.m.cells.length); for (const i of c.cells) if (c.kind === "nebel") { w.smoke[i] = c.id; w.fire[i] = 0; } else w.fire[i] = c.end; }
+    for (const c of g.clouds) { const cells = this.cells.get(c.id); if (!cells || c.cells.length || c.end <= g.time) continue; c.cells = cells.filter((i) => i >= 0 && i < w.smoke.length); for (const i of c.cells) if (c.kind === "nebel") { w.smoke[i] = c.id; w.fire[i] = 0; } else w.fire[i] = c.end; }
     if (this.cells.size > 40) for (const id of this.cells.keys()) { if (this.cells.size <= 20) break; this.cells.delete(id); }
   }
   private event(e: Ev, t: number) {

@@ -2,7 +2,7 @@
 import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SOLID, STARTER, TAG, TIMES, WEAPONS, ZONES, LADDER, kickOf } from "./data";
 import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
 import { MAPS, World } from "./map";
-import type { MapId } from "./map";
+import type { MapId, Pt } from "./map";
 import type { Mat } from "./map";
 import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
@@ -105,7 +105,7 @@ export class Game {
   res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
-  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number }[] = [];
+  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
   constructor(cfg: Partial<Config> = {}) {
     this.cfg = { mode: "match", map: "siel", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
@@ -164,7 +164,7 @@ export class Game {
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(STARTER[s], p);
       if (s === 0 && !p.alive) p.kit = false;
       for (const g of [p.primary, p.secondary]) if (g) { g.ammo = WEAPONS[g.id].mag; g.reserve = WEAPONS[g.id].reserve; g.part = 0; } // every round starts with full magazines
-      p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z);
+      p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
       p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
@@ -181,22 +181,22 @@ export class Game {
       p.alive = true; p.hp = 100; p.px = p.x; p.pz = p.z;
       if (!p.dummy) { p.x = p.px = 40.5; p.z = p.pz = 92.5; p.money = 16000; p.secondary = this.newGun("moewe", p); p.primary = this.newGun("lotse", p); p.slot = 1; p.nades = ["nebel", "blitz", "spreng", "brand"]; p.armor = 100; p.helmet = true; }
       else { p.yaw = Math.PI * 0; p.armor = p.id % 2 ? 100 : 0; p.helmet = p.id % 3 === 0; }
-      p.y = p.py = this.world.top(p.x, p.z);
+      p.y = p.py = this.world.top(p.x, p.z, p.y + 0.3);
     }
   }
   /** Direction with the longest free view, so nobody spawns facing a wall. */
-  private openYaw(x: number, z: number) {
-    let yaw = 0, far = -1; const off = this.r() * Math.PI, y = this.world.top(x, z) + 1.6;
+  private openYaw(x: number, z: number, h = 0.9) {
+    let yaw = 0, far = -1; const off = this.r() * Math.PI, y = this.world.top(x, z, h + 0.3) + 1.6;
     for (let i = 0; i < 16; i++) { const a = off + i * Math.PI / 8; let d = 1; while (d < 30 && this.world.los(x, y, z, x - Math.sin(a) * d, y, z - Math.cos(a) * d, false)) d++; if (d > far) { far = d; yaw = a; } }
     return yaw;
   }
   private respawnDm(p: Player) {
-    const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h) => ({ x: h.x, z: h.z })), ...this.world.m.roam];
+    const pts = [...this.world.m.spawns[0], ...this.world.m.spawns[1], ...this.world.m.holds.map((h): Pt => ({ x: h.x, z: h.z, y: h.y })), ...this.world.m.roam];
     // farthest-from-enemies spawn among a few random picks
     let best = pts[0], bd = -1;
     for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o.alive && this.enemies(p, o)) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
-    p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z); p.vx = p.vy = p.vz = 0;
-    p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z); p.input.yaw = p.yaw;
+    p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z, (best.y ?? 0.6) + 0.3); p.vx = p.vy = p.vz = 0;
+    p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z, best.y); p.input.yaw = p.yaw;
     if (this.cfg.mode === "ladder") { this.arm(p); p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); return; }
     if (!p.secondary) p.secondary = this.newGun(p.squad ? "krabbe" : "moewe", p);
     if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
@@ -277,7 +277,7 @@ export class Game {
     if (this.ffa || this.cfg.mode === "train" || !p.alive || this.time < p.pingAt) return false; p.pingAt = this.time + 0.7;
     const o = foe >= 0 ? this.byId(foe) : null, f = o && o.alive && this.enemies(p, o) && this.canSee(p, o, 0.3) ? o : null;
     if (f) { x = f.x; y = f.y + f.height * 0.6; z = f.z; } else { x = clamp(x, 0, this.world.w - 0.01); z = clamp(z, 0, this.world.d - 0.01); y = clamp(y, -4, 20); }
-    this.emit({ t: "ping", id: p.id, x, y, z, foe: f ? f.id : -1 }); this.orders.push({ by: p.id, squad: p.squad, x, z, foe: f ? f.id : -1 }); if (this.orders.length > 8) this.orders.shift(); return true;
+    this.emit({ t: "ping", id: p.id, x, y, z, foe: f ? f.id : -1 }); this.orders.push({ by: p.id, squad: p.squad, x, y, z, foe: f ? f.id : -1 }); if (this.orders.length > 8) this.orders.shift(); return true;
   }
   canBuy(p: Player) { if (this.cfg.mode === "ladder") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
   /** The first seconds of the round: buying goes on where the team started. */
@@ -387,7 +387,7 @@ export class Game {
   predict(p: Player) {
     const dt = TIMES.tick; this.tick++; this.sounds.length = 0; p.px = p.x; p.py = p.y; p.pz = p.z; for (const [cell, end] of this.smokeHoles) if (end <= this.time) this.smokeHoles.delete(cell);
     if (p.alive) this.updatePlayer(p, dt); p.prevInput = { ...p.input };
-    this.updateFlood(dt); this.updateClouds(); for (const d of this.drops) { const g = this.world.top(d.x, d.z); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); } }
+    this.updateFlood(dt); this.updateClouds(); for (const d of this.drops) { const g = this.world.top(d.x, d.z, d.y + 0.05); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); } }
   }
   /** Repeat only the movement of an input the host has not counted yet. */
   replay(p: Player, input: Input, before: Input) { const i = p.input, q = p.prevInput; p.input = input; p.prevInput = before; this.mute = true; this.move(p, TIMES.tick); this.mute = false; p.input = i; p.prevInput = q; }
@@ -410,7 +410,7 @@ export class Game {
     // crouch
     const wantC = inp.crouch ? 1 : 0; if (inp.crouch && !p.prevInput.crouch) p.duckTired = Math.min(1, p.duckTired + MOVE.duckCost); else p.duckTired = Math.max(0, p.duckTired - dt * MOVE.duckRest);
     const ct = MOVE.crouchTime * (1 + p.duckTired * p.duckTired * MOVE.duckSlow); p.crouch += clamp(wantC - p.crouch, -dt / ct, dt / ct); p.stamina = Math.max(0, p.stamina - MOVE.staminaRest * dt);
-    if (!inp.crouch && p.crouch > 0 && w.top(p.x, p.z) > p.y + MOVE.height) p.crouch = 1;
+    if (!inp.crouch && p.crouch > 0 && !w.room(p.x, p.z, MOVE.radius * 0.9, p.y, MOVE.height - (MOVE.height - MOVE.heightCrouch) * Math.max(0, p.crouch - dt / ct))) p.crouch = Math.min(1, p.crouch + dt / ct);
     // movement wish
     let fx = 0, fz = 0;
     if (!frozen) {
@@ -435,13 +435,13 @@ export class Game {
       const quiet = (inp.walk || p.crouch > 0.5) && w.waterAt(p.x, p.z) <= p.y + 0.1;
       if (p.stepDist > (quiet ? 1.2 : 1.65)) {
         p.stepDist = 0;
-        if (!quiet) { const water = w.waterAt(p.x, p.z) > p.y + 0.05; const mat = water ? "water" : w.cell(p.x, p.z).mat; this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat }); this.sound(p, p.x, p.z, water ? MOVE.stepHear * 1.3 : MOVE.stepHear, "step"); }
+        if (!quiet) { const water = w.waterAt(p.x, p.z) > p.y + 0.05; const mat = water ? "water" : w.matAt(p.x, p.z, p.y); this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat }); this.sound(p, p.x, p.z, water ? MOVE.stepHear * 1.3 : MOVE.stepHear, "step"); }
       }
     }
     if (!p.alive) return;
     // fire in a burning cell
-    const fc = Math.floor(p.z) * w.w + Math.floor(p.x);
-    if (w.fire[fc] > this.time && p.y < w.top(p.x, p.z) + 0.6 && this.tick % 8 === 0) { const c = this.clouds.find((k) => k.kind === "brand" && k.cells.includes(fc)); this.damage(p, c ? this.byId(c.owner) : null, 5, "legs", "brand", false, p.x, p.y + 0.2, p.z); if (!p.alive) return; }
+    const fc = this.tick % 8 === 0 ? w.vox(p.x, w.top(p.x, p.z, p.y + 0.1) + 0.3, p.z) : -1;
+    if (fc >= 0 && w.fireAt(p.x, p.y, p.z) > this.time) { const c = this.clouds.find((k) => k.kind === "brand" && k.cells.includes(fc)); this.damage(p, c ? this.byId(c.owner) : null, 5, "legs", "brand", false, p.x, p.y + 0.2, p.z); if (!p.alive) return; }
     if (this.frozen()) { this.switchSlot(p); return; }
     if (!this.puppet) this.useAction(p);
     if (p.planting > 0 || p.defusing > 0) return;
@@ -456,20 +456,20 @@ export class Game {
   private physics(p: Player, dt: number, wx: number, wz: number, jump: boolean) {
     const w = this.world, r = MOVE.radius;
     // ladder: touching a ladder cell and pushing forward climbs
-    const lad = w.m.ladders.find((l) => Math.abs(p.x - (l.x + 0.5)) < 0.9 && Math.abs(p.z - (l.z + 0.5)) < 0.9);
+    const lad = w.m.ladders.find((l) => p.y > (l.base ?? 0) - 0.6 && Math.abs(p.x - (l.x + 0.5)) < 0.9 && Math.abs(p.z - (l.z + 0.5)) < 0.9);
     const inp = p.input, on = !!lad && p.y < lad.top + 0.05 && this.time > p.ladT, wall = lad ? w.ladderWall(lad) : { x: 0, z: 0 }, at = -Math.sin(p.yaw) * wall.x - Math.cos(p.yaw) * wall.z > 0.3;
-    p.ladder = on && (p.ladder ? !p.onGround || (inp.fwd > 0.1 && at) : at && (inp.fwd > 0.1 || (!p.onGround && p.y > 0.1 && p.vy < 3))) && !(jump && !p.onGround);
+    p.ladder = on && (p.ladder ? !p.onGround || (inp.fwd > 0.1 && at) : at && (inp.fwd > 0.1 || (!p.onGround && p.y > (lad?.base ?? 0) + 0.1 && p.vy < 3))) && !(jump && !p.onGround);
     if (on && jump && !p.onGround && !p.ladder && lad) { // jump off: away from the wall
       p.vx = -wall.x * 3.2 + wx * 0.4; p.vz = -wall.z * 3.2 + wz * 0.4; p.vy = 2.4; p.ladT = this.time + 0.4; p.airTop = p.y; this.emit({ t: "jump", id: p.id });
     }
     if (p.ladder && lad) {
       // looking down turns „forward" into climbing down; sideways and standing still work too
       const dir = inp.fwd * (p.pitch < -0.7 ? -1 : 1), v = MOVE.climb * (inp.walk || p.crouch > 0.5 ? 0.5 : 1), side = inp.right * v * 0.45, y0 = p.y, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
-      p.vy = dir * v; p.vx = c * side; p.vz = -s * side; p.y = clamp(p.y + p.vy * dt, w.top(p.x, p.z), lad.top + 0.06);
+      p.vy = dir * v; p.vx = c * side; p.vz = -s * side; p.y = clamp(p.y + p.vy * dt, w.top(p.x, p.z, p.y + 0.1), lad.top + 0.06);
       this.tryMove(p, p.vx * dt, 0, false); this.tryMove(p, 0, p.vz * dt, false);
       if (Math.floor(y0 / 0.55) !== Math.floor(p.y / 0.55) && !inp.walk && p.crouch < 0.5) { this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat: "metal" }); this.sound(p, p.x, p.z, MOVE.stepHear * 0.8, "step"); }
       if (p.y >= lad.top + 0.05) this.tryMove(p, wall.x * 0.9, wall.z * 0.9, true); // step off the top
-      p.onGround = p.y <= w.top(p.x, p.z) + 0.01; p.airTop = p.y; return;
+      p.onGround = p.y <= w.top(p.x, p.z, p.y + 0.1) + 0.01; p.airTop = p.y; return;
     }
     const wish = Math.hypot(wx, wz), ux = wish > 1e-4 ? wx / wish : 0, uz = wish > 1e-4 ? wz / wish : 0;
     if (p.onGround && jump) {
@@ -496,6 +496,7 @@ export class Game {
       else p.y = ground; // includes stepping down small steps
     }
     if (!p.onGround) {
+      if (p.vy > 0) { const c = w.ceiling(p.x, p.z, r * 0.7, p.y + p.height * 0.7); if (p.y + p.height + p.vy * dt > c) { p.y = Math.max(p.y, c - p.height); p.vy = 0; } } // head against a ceiling
       p.y += p.vy * dt; p.vy -= MOVE.gravity * dt * 0.5; p.airTop = Math.max(p.airTop, p.y);
       const g = Math.max(w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.2), this.mateTop(p, p.y + 0.3));
       if (p.y <= g && p.vy <= 0) {
@@ -509,9 +510,9 @@ export class Game {
     if (!dx && !dz) return;
     const nx = p.x + dx, nz = p.z + dz;
     // highest obstacle under the new footprint
-    const top = this.footTop(nx, nz);
+    const top = this.world.obstacle(nx, nz, MOVE.radius, p.y + 0.001, p.height);
     const climb = p.onGround ? MOVE.step : p.crouch > 0.5 ? MOVE.duckLift : 0.08; // crouch-jump pulls the legs up
-    if (top <= p.y + climb || force) {
+    if ((top <= p.y + climb && (top <= p.y + 0.002 || this.world.room(nx, nz, MOVE.radius, top, p.height))) || force) {
       p.x = nx; p.z = nz;
       if (top > p.y && (p.onGround || p.vy <= 0.5)) { p.y = top; if (!p.onGround) { p.onGround = true; p.vy = 0; } }
     } else { if (dx) p.vx = 0; if (dz) p.vz = 0; }
@@ -526,10 +527,8 @@ export class Game {
       }
     }
   }
-  /** Highest ground under the whole footprint. */
-  private footTop(x: number, z: number) { let top = -Infinity; for (const [ox, oz] of RING) top = Math.max(top, this.world.top(x + ox * MOVE.radius, z + oz * MOVE.radius)); return top; }
   /** Push players apart, one axis at a time, and never into a wall (that used to wedge people in corners). */
-  private nudge(p: Player, dx: number, dz: number) { if (p.dummy) return; const lim = p.y + MOVE.step; if (this.footTop(p.x + dx, p.z) <= lim) p.x += dx; if (this.footTop(p.x, p.z + dz) <= lim) p.z += dz; }
+  private nudge(p: Player, dx: number, dz: number) { if (p.dummy) return; const w = this.world, lim = p.y + MOVE.step, r = MOVE.radius, y = p.y + 0.001; if (w.obstacle(p.x + dx, p.z, r, y, p.height) <= lim) p.x += dx; if (w.obstacle(p.x, p.z + dz, r, y, p.height) <= lim) p.z += dz; }
 
   // ---------- weapons ----------
   private switchSlot(p: Player) {
@@ -631,7 +630,7 @@ export class Game {
   }
   /** Way through the solid from an entry point: length and what is behind, or null when it is thicker than `max`. */
   private through(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number): number | null {
-    const w = this.world, s = 0.02; for (let t = s; t <= max + s; t += s) { const ix = Math.floor(x + dx * t), iz = Math.floor(z + dz * t); if (ix < 0 || iz < 0 || ix >= w.w || iz >= w.d) return null; const c = w.m.cells[iz * w.w + ix]; if (c.mat === "rail" || y + dy * t >= c.top) return t; }
+    const w = this.world, s = 0.02; for (let t = s; t <= max + s; t += s) if (!w.inside(x + dx * t, y + dy * t, z + dz * t)) return t;
     return null;
   }
   /** Hitscan with distance falloff, armour, walls by material and thickness, and hit zones. */
@@ -641,7 +640,7 @@ export class Game {
     for (let seg = 0; seg < 6; seg++) {
       const hit = this.world.trace(sx, sy, sz, dx, dy, dz, 140 - travelled);
       // smoke holes along the ray
-      if (seg === 0) this.tearSmoke(sx, sz, dx, dz, Math.min(hit.dist, 40));
+      if (seg === 0) this.tearSmoke(sx, sy, sz, dx, dy, dz, Math.min(hit.dist, 40));
       // players in front of the wall
       let best: { p: Player; t: number; zone: Zone } | null = null;
       for (const o of this.players) {
@@ -668,13 +667,13 @@ export class Game {
       if (force <= 0.02) return;
     }
   }
-  private tearSmoke(x: number, z: number, dx: number, dz: number, L: number) {
-    const w = this.world, l = Math.hypot(dx, dz) || 1;
-    for (let s = 0.5; s < L; s += 0.7) { const c = Math.floor(z + (dz / l) * s) * w.w + Math.floor(x + (dx / l) * s); if (w.smoke[c] > 0) this.smokeHoles.set(c, this.time + 0.5); }
+  private tearSmoke(x: number, y: number, z: number, dx: number, dy: number, dz: number, L: number) {
+    const w = this.world; if (!this.clouds.length) return;
+    for (let s = 0.5; s < L; s += 0.7) { const c = w.vox(x + dx * s, y + dy * s, z + dz * s); if (c >= 0 && w.smoke[c] > 0) this.smokeHoles.set(c, this.time + 0.5); }
   }
   smokeBlocks(ax: number, ay: number, az: number, bx: number, by: number, bz: number) {
-    const w = this.world, L = Math.hypot(bx - ax, bz - az); let thick = 0;
-    for (let s = 0.4; s < L; s += 0.5) { const f = s / L, x = ax + (bx - ax) * f, z = az + (bz - az) * f, y = ay + (by - ay) * f; const c = Math.floor(z) * w.w + Math.floor(x); if (w.smoke[c] > 0 && !this.smokeHoles.has(c) && y < w.m.cells[c].top + 3.4) { thick += 0.5; if (thick > 0.9) return true; } }
+    const w = this.world, L = Math.hypot(bx - ax, by - ay, bz - az); let thick = 0; if (!this.clouds.length) return false;
+    for (let s = 0.4; s < L; s += 0.5) { const f = s / L, x = ax + (bx - ax) * f, z = az + (bz - az) * f, y = ay + (by - ay) * f; const c = w.vox(x, y, z); if (c >= 0 && w.smoke[c] > 0 && !this.smokeHoles.has(c)) { thick += 0.5; if (thick > 0.9) return true; } }
     return false;
   }
   private knife(p: Player, heavy: boolean) {
@@ -735,9 +734,9 @@ export class Game {
     if (!this.arena) { v.secondary = null; v.armor = 0; v.helmet = false; v.kit = false; }
     // teammates call it out
     const mate = this.players.find((o) => o.alive && o.bot && o.squad === v.squad);
-    if (mate && a && this.r() < 0.6) { const zn = this.world.zoneName(a.x, a.z), en = this.world.zoneName(a.x, a.z, true); this.radio(mate, `${v.name === "Du" ? "Mitspieler" : v.name} ist gefallen – Gegner ${zn ? "bei " + zn : "in der Nähe"}.`, `${v.name === "Du" ? "Teammate" : v.name} is down – enemy ${en ? "at " + en : "close"}.`); }
+    if (mate && a && this.r() < 0.6) { const zn = this.world.zoneName(a.x, a.z, false, a.y), en = this.world.zoneName(a.x, a.z, true, a.y); this.radio(mate, `${v.name === "Du" ? "Mitspieler" : v.name} ist gefallen – Gegner ${zn ? "bei " + zn : "in der Nähe"}.`, `${v.name === "Du" ? "Teammate" : v.name} is down – enemy ${en ? "at " + en : "close"}.`); }
   }
-  private lay(p: Player, what: { nade?: GrenadeId; kit?: boolean }, side: number) { const x = p.x + Math.cos(p.yaw) * 0.45 * side, z = p.z - Math.sin(p.yaw) * 0.45 * side, free = this.world.top(x, z) < p.y + 0.6; this.drops.push({ id: this.nextId++, gun: null, res: false, ...what, x: free ? x : p.x, y: p.y + 1, z: free ? z : p.z, vy: 0, t: this.time }); }
+  private lay(p: Player, what: { nade?: GrenadeId; kit?: boolean }, side: number) { const x = p.x + Math.cos(p.yaw) * 0.45 * side, z = p.z - Math.sin(p.yaw) * 0.45 * side, free = this.world.room(x, z, 0.1, p.y + 0.6, 0.6); this.drops.push({ id: this.nextId++, gun: null, res: false, ...what, x: free ? x : p.x, y: p.y + 1, z: free ? z : p.z, vy: 0, t: this.time }); }
   private canCarry(p: Player, n: GrenadeId) { return p.nades.length < MAX_GRENADES && p.nades.filter((x) => x === n).length < (n === "blitz" ? 2 : 1); }
   private dropGun(p: Player, g: Gun) { this.drops.push({ id: this.nextId++, gun: { ...g }, res: false, x: p.x - Math.sin(p.yaw) * 0.8, y: p.eye, z: p.z - Math.cos(p.yaw) * 0.8, vy: 1.5, t: this.time }); }
   private dropCurrent(p: Player) { if (this.cfg.mode === "ladder") return;
@@ -750,7 +749,7 @@ export class Game {
   }
   private updateDrops(dt: number) {
     for (const d of this.drops) {
-      const g = this.world.top(d.x, d.z); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); }
+      const g = this.world.top(d.x, d.z, d.y + 0.05); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); }
       if (this.time - d.t < 0.6) continue;
       for (const p of this.players) {
         if (!p.alive || p.dummy || Math.hypot(p.x - d.x, p.z - d.z) > 0.9 || Math.abs(p.y - d.y) > 1.5) continue;
@@ -804,18 +803,13 @@ export class Game {
     n.vy -= 9.81 * dt; const sub = 3;
     for (let s = 0; s < sub; s++) {
       const h = dt / sub, nx = n.x + n.vx * h, ny = n.y + n.vy * h, nz = n.z + n.vz * h;
-      const top = w.top(nx, nz);
-      if (ny < top) {
-        const fromAbove = n.y >= w.top(nx, nz) - 0.02 && n.y >= top;
-        let bounced = false;
-        if (fromAbove) { n.vy = -n.vy * 0.38; n.vx *= 0.72; n.vz *= 0.72; n.y = top + 0.001; bounced = true; }
-        else {
-          if (w.top(nx, n.z) > n.y) { n.vx = -n.vx * 0.45; bounced = true; }
-          if (w.top(n.x, nz) > n.y) { n.vz = -n.vz * 0.45; bounced = true; }
-          if (!bounced) { n.vx = -n.vx * 0.45; n.vz = -n.vz * 0.45; }
-        }
+      if (w.touches(nx, ny, nz)) {
+        // which way is it blocked? floors and ceilings first, then the walls
+        const py = w.touches(n.x, ny, n.z), px = w.touches(nx, n.y, n.z), pz = w.touches(n.x, n.y, nz);
+        if (py || (!px && !pz)) { n.vy = -n.vy * 0.38; n.vx *= 0.72; n.vz *= 0.72; if (n.vy >= 0) n.y = Math.max(n.y, w.top(n.x, n.z, n.y + 0.02) + 0.001); }
+        if (px) n.vx = -n.vx * 0.45; if (pz) n.vz = -n.vz * 0.45; if (!px && !py && !pz) { n.vx = -n.vx * 0.45; n.vz = -n.vz * 0.45; }
         if (emit && Math.hypot(n.vx, n.vy, n.vz) > 1.4) this.emit({ t: "bounce", x: n.x, y: n.y, z: n.z, kind: n.kind });
-        if (Math.abs(n.vy) < 0.6 && Math.hypot(n.vx, n.vz) < 0.5 && n.y <= w.top(n.x, n.z) + 0.02) { n.rest = true; n.vx = n.vy = n.vz = 0; return; }
+        if (Math.abs(n.vy) < 0.6 && Math.hypot(n.vx, n.vz) < 0.5 && n.y <= w.top(n.x, n.z, n.y + 0.1) + 0.03) { n.rest = true; n.vx = n.vy = n.vz = 0; return; }
         continue;
       }
       n.x = nx; n.y = ny; n.z = nz;
@@ -827,7 +821,7 @@ export class Game {
       this.moveNade(n, dt, true);
       if (n.rest && !n.restT) n.restT = this.time;
       const g = GRENADES[n.kind], age = this.time - n.t0;
-      const go = n.kind === "nebel" ? (n.rest && this.time - n.restT > 0.4) || age > 4 : n.kind === "brand" ? (n.rest || (n.vy < 0 && n.y < this.world.top(n.x, n.z) + 0.15)) && age > 0.3 || age > g.fuse : age > g.fuse;
+      const go = n.kind === "nebel" ? (n.rest && this.time - n.restT > 0.4) || age > 4 : n.kind === "brand" ? (n.rest || (n.vy < 0 && n.y < this.world.top(n.x, n.z, n.y + 0.1) + 0.15)) && age > 0.3 || age > g.fuse : age > g.fuse;
       if (go) { n.done = true; this.pop(n); }
     }
     this.nades = this.nades.filter((n) => !n.done);
@@ -836,12 +830,12 @@ export class Game {
     const w = this.world, owner = this.byId(n.owner);
     this.emit({ t: "pop", kind: n.kind, x: n.x, y: n.y, z: n.z, id: n.id }); this.sound(owner, n.x, n.z, 40, "nade");
     if (n.kind === "nebel") {
-      const cells = w.fillSmoke(n.x, n.z, GRENADES.nebel.radius, n.id % 60000 + 1);
+      const cells = w.fillSmoke(n.x, n.y, n.z, GRENADES.nebel.radius, n.id % 60000 + 1);
       this.clouds.push({ id: n.id % 60000 + 1, kind: "nebel", x: n.x, y: n.y, z: n.z, cells, end: this.time + GRENADES.nebel.duration, owner: n.owner });
       for (const c of cells) w.fire[c] = 0; // smoke extinguishes fire
     } else if (n.kind === "brand") {
-      const all = w.fillSmoke(n.x, n.z, GRENADES.brand.radius, 0); // reuse the flood fill (id 0 = no smoke written)
-      const cells = all.filter((c) => Math.abs(w.m.cells[c].top - w.top(n.x, n.z)) < 0.6 && !(w.smoke[c] > 0) && !w.inFlood(c % w.w, Math.floor(c / w.w)) || (w.inFlood(c % w.w, Math.floor(c / w.w)) && w.flood < -1));
+      // burning oil runs over the floor and down steps; smoke and water keep it out
+      const cells = w.nav.around(n.x, n.z, n.y, GRENADES.brand.radius).map((k) => w.nav.point(k)).filter((q) => q.y > w.waterAt(q.x, q.z) && !w.smokeAt(q.x, q.y + 0.3, q.z)).map((q) => w.vox(q.x, q.y + 0.3, q.z)).filter((i) => i >= 0);
       for (const c of cells) w.fire[c] = this.time + GRENADES.brand.duration;
       this.clouds.push({ id: n.id, kind: "brand", x: n.x, y: n.y, z: n.z, cells, end: this.time + GRENADES.brand.duration, owner: n.owner });
     } else if (n.kind === "spreng") {
@@ -853,7 +847,7 @@ export class Game {
         this.damage(p, owner, p.armor > 0 ? dmg * 0.6 : dmg, "chest", "spreng", false, p.x, p.y + 1, p.z);
       }
       // blast pushes smoke apart for a moment
-      for (const c of this.clouds) if (c.kind === "nebel") for (const cell of c.cells) { const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5; if (Math.hypot(cx - n.x, cz - n.z) < 3.2) this.smokeHoles.set(cell, this.time + 1.8); }
+      for (const c of this.clouds) if (c.kind === "nebel") for (const cell of c.cells) { const [cx, cy, cz] = w.mid(cell); if (Math.hypot(cx - n.x, cy - n.y, cz - n.z) < 3.4) this.smokeHoles.set(cell, this.time + 1.8); }
     } else if (n.kind === "blitz") {
       for (const p of this.players) {
         if (!p.alive) continue; const dx = n.x - p.x, dy = n.y + 0.1 - p.eye, dz = n.z - p.z, d = Math.hypot(dx, dy, dz);
@@ -891,7 +885,7 @@ export class Game {
     const want = inp.use || (p.slot === 5 && inp.fire);
     // plant
     if (s === 1 && p.resonator && this.phase === "live") {
-      const site = this.world.site(p.x, p.z);
+      const site = this.world.site(p.x, p.z, p.y);
       if (want && site && p.onGround) {
         if (!p.planting) { p.planting = t; this.emit({ t: "plantStart", id: p.id, site }); this.sound(p, p.x, p.z, 14, "res"); }
         p.vx = p.vz = 0;
@@ -936,7 +930,7 @@ export class Game {
   }
   private detonate() {
     const r = this.res; r.state = "exploded"; this.emit({ t: "boom", x: r.x, y: r.y, z: r.z });
-    this.blast = { t: this.time, x: r.x, z: r.z, way: this.world.spread(r.x, r.z, BLAST.reach), hit: new Set() };
+    this.blast = { t: this.time, x: r.x, z: r.z, way: this.world.flow(r.x, r.y + 0.5, r.z, BLAST.reach), hit: new Set() };
     this.endRound(1, "boom");
   }
   /** The pressure wave runs outwards; what counts is the way through the open, not the straight line. */
@@ -944,7 +938,7 @@ export class Game {
   private updateBlast() {
     const b = this.blast; if (!b) return; const at = (this.time - b.t) * BLAST.speed; if (at > BLAST.reach + 2) { this.blast = null; return; }
     for (const p of this.players) {
-      if (!p.alive || b.hit.has(p.id)) continue; const d = b.way.get(Math.floor(p.z) * this.world.w + Math.floor(p.x)); if (d === undefined || d > at) continue; b.hit.add(p.id);
+      if (!p.alive || b.hit.has(p.id)) continue; const d = b.way.get(this.world.vox(p.x, p.y + 0.9, p.z)); if (d === undefined || d > at) continue; b.hit.add(p.id);
       const dmg = blastDamage(d) * (this.world.los(b.x, this.res.y + 0.6, b.z, p.x, p.y + p.height * 0.6, p.z, false) ? 1 : BLAST.behind); if (dmg >= 1) this.damage(p, null, dmg, "chest", "boom", false, p.x, p.y + 1, p.z);
     }
   }
@@ -975,7 +969,6 @@ export class Game {
   }
 }
 export const blastDamage = (d: number) => d >= BLAST.reach ? 0 : BLAST.damage * Math.pow(1 - Math.max(0, d - BLAST.full) / (BLAST.reach - BLAST.full), 1.6);
-const RING: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
 
 export const KIND_LABEL: Record<Kind, [string, string]> = { pistol: ["Pistole", "Pistol"], smg: ["Maschinenpistole", "SMG"], shotgun: ["Schrotflinte", "Shotgun"], rifle: ["Sturmgewehr", "Rifle"], sniper: ["Scharfschützengewehr", "Sniper rifle"], mg: ["Maschinengewehr", "Machine gun"], knife: ["Nahkampf", "Melee"] };
 export const levelSpec = (l: BotLevel) => BOT_LEVELS[l];

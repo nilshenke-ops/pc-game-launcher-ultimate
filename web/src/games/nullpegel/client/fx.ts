@@ -106,7 +106,7 @@ t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L =
     if (this.boomT > 0) { this.boomT -= dt; this.boomLight.intensity *= 0.9; if (this.boomT <= 0) this.boomLight.intensity = 0; }
     for (const s of this.shells) if (s.life > 0) {
       s.life -= dt; s.vy -= 9.8 * dt; const p = s.m.position; p.x += s.vx * dt; p.y += s.vy * dt; p.z += s.vz * dt; s.m.rotation.x += dt * 20; s.m.rotation.z += dt * 13;
-      const gr = this.world.top(p.x, p.z) + 0.01; if (p.y < gr) { p.y = gr; s.vy = -s.vy * 0.35; s.vx *= 0.5; s.vz *= 0.5; if (!s.bounced) { s.bounced = true; this.onShellBounce(p.x, p.y, p.z); } }
+      const gr = this.world.top(p.x, p.z, p.y + 0.1) + 0.01; if (p.y < gr) { p.y = gr; s.vy = -s.vy * 0.35; s.vx *= 0.5; s.vz *= 0.5; if (!s.bounced) { s.bounced = true; this.onShellBounce(p.x, p.y, p.z); } }
       if (s.life <= 0) s.m.visible = false;
     }
     // smoke clouds: 2 puffs per cell, fade in/out, holes where bullets tore through
@@ -117,16 +117,15 @@ t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L =
     for (const c of game.clouds) if (c.kind === "nebel") {
       const age = t - (c.end - 16), left = c.end - t, a = Math.min(1, age / 1.2) * Math.min(1, left / 2.5);
       for (const cell of c.cells) {
-        const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top, hole = game.smokeHoles.has(cell);
-        const s = (hole ? 0.6 : 3.4) * a, h = (cell * 9301 + 49297) % 233280 / 233280;
-        for (let k = 0; k < 2; k++) { pos.push(cx + Math.sin(t * 0.3 + h * 6 + k) * 0.25, base + 0.9 + k * 1.4 + Math.sin(t * 0.4 + h * 3) * 0.1, cz + Math.cos(t * 0.27 + h * 5 + k) * 0.25); size.push(s * (0.9 + h * 0.3)); const v = 0.78 + h * 0.12 - k * 0.06; col.push(v, v * 1.01, v * 1.03); }
+        const [cx, cy, cz] = w.mid(cell), hole = game.smokeHoles.has(cell), s = (hole ? 0.45 : 2.3) * a, h = (cell * 9301 + 49297) % 233280 / 233280, v = 0.74 + h * 0.1 + (cy - c.y) * 0.02;
+        pos.push(cx + Math.sin(t * 0.3 + h * 6) * 0.2, cy + Math.sin(t * 0.4 + h * 3) * 0.1, cz + Math.cos(t * 0.27 + h * 5) * 0.2); size.push(s * (0.9 + h * 0.3)); col.push(v, v * 1.01, v * 1.03);
       }
     }
     setPts(this.smokeGeo, pos, size, col);
     // fire
     const fp: number[] = [], fs: number[] = [], fc: number[] = []; let li = 0;
     for (const c of game.clouds) if (c.kind === "brand" && c.cells.length) {
-      for (const cell of c.cells) { const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top; for (let k = 0; k < 2; k++) { const f = Math.sin(t * 17 + cell * 1.3 + k * 2); fp.push(cx + (k - 0.5) * 0.4, base + 0.25 + k * 0.35 + f * 0.05, cz + Math.sin(cell + k) * 0.3); fs.push(0.9 + f * 0.25 - k * 0.2); fc.push(1, 0.75 - k * 0.2, 0.35); } }
+      for (const cell of c.cells) { const [cx, , cz] = w.mid(cell), base = w.voxFloor(cell); for (let k = 0; k < 2; k++) { const f = Math.sin(t * 17 + cell * 1.3 + k * 2); fp.push(cx + (k - 0.5) * 0.4, base + 0.25 + k * 0.35 + f * 0.05, cz + Math.sin(cell + k) * 0.3); fs.push(0.9 + f * 0.25 - k * 0.2); fc.push(1, 0.75 - k * 0.2, 0.35); } }
       if (li < this.fireLights.length) { const l = this.fireLights[li++]; l.position.set(c.x, c.y + 0.8, c.z); l.intensity = 14 + Math.sin(t * 23) * 4; }
     }
     for (; li < this.fireLights.length; li++) this.fireLights[li].intensity = 0;
@@ -134,7 +133,7 @@ t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L =
     void cam;
   }
   /** 0..1 how deep the camera is inside smoke (for a full-screen veil). */
-  smokeAt(game: Game, x: number, y: number, z: number) { const w = this.world, i = Math.floor(z) * w.w + Math.floor(x); if (w.smoke[i] > 0 && !game.smokeHoles.has(i) && y < w.m.cells[i]?.top + 3.4) { const c = game.clouds.find((k) => k.kind === "nebel" && k.cells.includes(i)); if (!c) return 0; return Math.min(1, (game.time - (c.end - 16)) / 1.2) * Math.min(1, (c.end - game.time) / 2.5); } return 0; }
+  smokeAt(game: Game, x: number, y: number, z: number) { const w = this.world, i = w.vox(x, y, z); if (i >= 0 && w.smoke[i] > 0 && !game.smokeHoles.has(i)) { const c = game.clouds.find((k) => k.kind === "nebel" && k.cells.includes(i)); if (!c) return 0; return Math.min(1, (game.time - (c.end - 16)) / 1.2) * Math.min(1, (c.end - game.time) / 2.5); } return 0; }
 }
 function setPts(g: THREE.BufferGeometry, pos: number[], size: number[], col: number[]) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("size", new THREE.Float32BufferAttribute(size, 1)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();
