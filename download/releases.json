@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.222.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion.exe",
+    "size": 130686074,
+    "sha256": "415e65f9a7d19e960874e1bdfa04219a7f93d67135b6f6cc1c64e8dae7217e6d",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.222.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion-3.222.0-win-x64.zip",
+      "size": 124829652,
+      "sha256": "64f55b4ecb1d8dafa927a23ad7a0f2aa4481111ee0a9c63e0683ba4829ec5e78"
+    },
+    "notes": "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast. · **Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen. · **Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben.",
+    "changes": {
+      "neu": [
+        "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast.",
+        "**Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen.",
+        "**Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben."
+      ],
+      "verbessert": [
+        "**Nullpegel, Geld:** Ein Sieg senkt die Verlustprämie nur um eine Stufe, die Verteidigung bekommt 50 Taler je ausgeschaltetem Gegner.",
+        "**Nullpegel, Resonator:** Zum Abschalten musst du ihn ansehen. Die Druckwelle läuft um Mauern herum und wird dabei schwächer.",
+        "**Nullpegel, Handy:** Das Kaufmenü passt quer und hochkant auf den Bildschirm."
+      ],
+      "behoben": [
+        "**Nullpegel, Hochformat:** Die Munition verdeckt das Geld nicht mehr."
+      ]
+    },
+    "signature": "DwLyk+GYQ1wCCC4KOrIQmMvEpX9rNP6cI/IGUnijs1SCf56yyVCFIJmF4EoNH7y5ey9sfjXZg5h75gd+lDChCg=="
+  },
+  {
     "version": "3.221.0",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1314,30 +1346,5 @@
       "behoben": []
     },
     "signature": "89x/KBnDw0ulHirqd6I2zCDQwp/3o2Vm7ZD4z2eT7fjTQCl6xrAivCjV39X8DejZmE463Zfd0xFWj+jO0Dd4WA=="
-  },
-  {
-    "version": "3.181.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.181.0/PCGameLauncherCompanion.exe",
-    "size": 109581308,
-    "sha256": "bdcdab781fa9e15a07122898cbb2be9a875cf8a7e4e515263e2808c5503dc1b3",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.181.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.181.0/PCGameLauncherCompanion-3.181.0-win-x64.zip",
-      "size": 103842622,
-      "sha256": "cc01be079c3356b8f421f29d3aee32a2a9b05478d389457bc455411a487eff1c"
-    },
-    "notes": "JARVIS spricht mit eigener, natürlich klingender Stimme aus VoiceStudio am PC (kostenlos, ohne Schlüssel, bleibt auf dem PC). · Spracherkennung „Whisper am PC“: VoiceStudio erkennt Gesprochenes lokal mit Whisper large-v3, ohne ElevenLabs; in „Automatisch“ hat sie Vorrang.",
-    "changes": {
-      "neu": [
-        "JARVIS spricht mit eigener, natürlich klingender Stimme aus VoiceStudio am PC (kostenlos, ohne Schlüssel, bleibt auf dem PC).",
-        "Spracherkennung „Whisper am PC“: VoiceStudio erkennt Gesprochenes lokal mit Whisper large-v3, ohne ElevenLabs; in „Automatisch“ hat sie Vorrang."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "aFq4mVWGlcNWwkVHE6QMaSNhpRZa6rSIaR1bnKuDQHuaYH8Pq3Sk11OPK4hrtKnjq+xXSUiqWXEH7J8oETk3IA=="
   }
 ]
