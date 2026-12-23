@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.222.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast.
+- **Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen.
+- **Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben.
+### Verbessert
+- **Nullpegel, Geld:** Ein Sieg senkt die Verlustprämie nur um eine Stufe, die Verteidigung bekommt 50 Taler je ausgeschaltetem Gegner.
+- **Nullpegel, Resonator:** Zum Abschalten musst du ihn ansehen. Die Druckwelle läuft um Mauern herum und wird dabei schwächer.
+- **Nullpegel, Handy:** Das Kaufmenü passt quer und hochkant auf den Bildschirm.
+### Behoben
+- **Nullpegel, Hochformat:** Die Munition verdeckt das Geld nicht mehr.
+
 ## 3.221.0 – 2026-12-23
 
 ### Neu
