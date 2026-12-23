@@ -4,6 +4,25 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.220.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer).
+- **Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner.
+- **Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.
+- **Nullpegel, eigene Waffe im Bild:** Blickwinkel, Abstand, Höhe, Seite und linke Hand sind einstellbar.
+
+### Verbessert
+- **Nullpegel, Bewegung:** Loslassen bremst weich, Gegensteuern stoppt sofort und macht den ersten Schuss genau. Sprünge lassen sich in der Luft lenken, Leitern klettern sich sauber, Mitspieler können aufeinander stehen. Treffer bremsen je nach Waffe.
+- **Nullpegel, Anzeige:** Leben, Weste, Munition, Ort und Namen sind klar lesbar und überlappen nicht mehr. Waffe und Mündungsfeuer lassen das Ziel frei.
+- **Nullpegel, Kaufmenü:** fünf Spalten, ab 1280×720 passt alles ohne Scrollen.
+- **Nullpegel, Resonator:** Die Verteidigung sieht ihn erst, wenn ihn jemand aus dem Team gesehen hat. Vorher hilft nur das Piepen, das gilt auch für Bots.
+
+### Behoben
+- Nullpegel: Westen, Werkzeug und Bojen gehen beim Kaufen für andere jetzt wirklich an die gewählte Person.
+- Nullpegel: Zurückgeben stellt genau den Zustand vor dem Kauf wieder her.
+- Nullpegel: Jedes Menüfenster lässt sich mit Zurück-Knopf und Esc schließen.
+
 ## 3.219.0 – 2026-12-23
 
 ### Neu

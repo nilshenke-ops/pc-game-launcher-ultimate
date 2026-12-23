@@ -16,8 +16,12 @@ In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 | Nachladen, Benutzen/Anbringen | R, E | R, E |
 | Kaufmenü, Punktetabelle, Pause | B, Tab, Esc | Kauf, Tab, ❚❚ |
 | Waffen | 1–5, Q | ⇄ |
+| Stelle oder Gegner zeigen | T, Mausrad-Klick | gelbe Raute |
 
-Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Training. Vier Bot-Stufen.
+Controller: Zuordnung unter Einstellungen → Steuerung.
+Loslassen bremst weich, Gegensteuern stoppt sofort. Unter einem Drittel des Höchsttempos ist der erste Schuss genau.
+
+Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Teamkampf, Waffenleiter, Training. Vier Bot-Stufen.
 
 **Mit Freunden:** Raum öffnen, Link oder Code verschicken, 2 bis 8 Leute, Bots füllen auf. Eingeladene brauchen keinen Zugangscode der App.
 **Herunterladen:** freiwillig (PC rund 13 MB, Handy/iPad rund 6 MB); danach läuft das Spiel gegen Bots ohne Internet.

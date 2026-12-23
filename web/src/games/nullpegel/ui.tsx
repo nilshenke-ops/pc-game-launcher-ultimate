@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { BotLevel } from "./sim/data";
 import { MAPS } from "./sim/map";
 import type { MapId } from "./sim/map";
+import type { Mode } from "./sim/game";
 
 export type Lang = (de: string, en: string) => string;
 export const LEVELS: BotLevel[] = ["leicht", "normal", "schwer", "experte"];
@@ -25,3 +26,4 @@ export const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
   { v: "siel", name: "Siel", de: "Alte Hafenstadt · enge Mitte, Spülkanal", en: "old harbour town · tight middle, flush channel" },
   { v: "werft", name: "Werft", de: "Sandiges Werftviertel · Helling, Segelhaus", en: "sandy shipyard quarter · slipway, sail loft" },
 ];
+export const MODE_NAME: Record<Mode, [string, string]> = { short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Waffenleiter", "Weapon ladder"], train: ["Training", "Training"] };

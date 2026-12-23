@@ -7,7 +7,7 @@ import { NetGuest, NetHost, packInput, readInput } from "./net";
 import type { GuestMsg, HostMsg } from "./net";
 
 /** A match on a line with delay, jitter and loss. Reliable messages arrive late but always and in order. */
-function line(opt: { mode?: "short" | "dm"; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
+function line(opt: { mode?: "short" | "dm" | "team" | "ladder"; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
   const { mode = "short", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5 } = opt, r = rng(seed);
   const roster: Seat[] = Array.from({ length: seats }, (_, i) => ({ seat: i, name: `P${i}`, squad: (i % 2) as 0 | 1 }));
   const g = new Game({ mode, map: "siel", level: "normal", seed, roster }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
@@ -64,6 +64,12 @@ describe("nullpegel online", () => {
     const L = line({ seats: 3 }), w = walk(9); L.run(2, (s) => w(s)); const p = L.g.players.find((x) => x.seat === 1)!; expect(p.bot).toBe(false);
     L.cut.add(1); L.host.drop(1); L.run(2, (s) => w(s)); expect(p.bot).toBe(true); expect(L.guests.get(2)!.g.byId(p.id)!.bot).toBe(true);
     L.cut.delete(1); expect(L.host.add({ seat: 1, name: "Neu", squad: 1 })).toBe(true); L.run(1.5, (s) => w(s)); expect(p.bot).toBe(false); expect(L.guests.get(1)!.me!.id).toBe(p.id); expect(L.guests.get(1)!.me!.name).toBe("Neu");
+  });
+  it("weapon ladder and pointing work for a guest", () => {
+    const L = line({ mode: "ladder", seats: 2 }), n = () => L.guests.get(1)!; L.run(2, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(n().me!.primary?.id).toBe("stint"); expect(n().g.dmLimit).toBe(L.g.dmLimit); expect(n().g.canBuy(n().me!)).toBe(false);
+    p.stats.kills = 18; p.hp = 0.1; p.primary = p.secondary = null; p.slot = 3; L.run(1.5, () => emptyInput()); expect(n().me!.primary).toBe(null); expect(n().g.stage(n().me!)).toBe(9);
+    const T = line({ mode: "team", seats: 3 }); T.run(2, () => emptyInput()); const g = T.guests.get(1)!, real = T.g.ping.bind(T.g); let got = 0; T.g.ping = (...x) => { const ok = real(...x); if (ok) got++; return ok; };
+    expect(g.g.ping(g.me!, 20, 1, 30)).toBe(true); expect(g.g.ping(g.me!, 20, 1, 30)).toBe(false); T.run(0.5, () => emptyInput()); expect(got).toBe(1);
   });
   it("the host leaves: the next device runs the same match on, the others notice nothing but a bot", () => {
     const L = line({ seats: 3 }), w = walk(4); L.run(22, (s) => w(s)); const a = L.guests.get(1)!, b = L.guests.get(2)!, round = a.g.round, money = a.g.players.map((p) => p.money), hostId = L.g.players.find((p) => p.seat === 0)!.id, bId = b.me!.id, mine = a.me!;

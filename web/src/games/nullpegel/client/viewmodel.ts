@@ -46,13 +46,24 @@ export class ViewModel {
     const a = fpArms(faction, glove); this.armL = a.left; this.armR = a.right; this.holder.add(this.armL); this.holder.add(this.armR); this.key = "";
   }
   /** Portrait screens: widen the view and pull the weapon toward the centre so it stays fully visible. */
-  resize(aspect: number) { const n = Math.max(0, 1 - aspect); this.camera.aspect = aspect; this.camera.fov = 56 + n * 30; this.camera.updateProjectionMatrix(); this.root.position.x = -n * 0.11; this.root.position.z = -n * 0.16; }
+  resize(aspect: number) {
+    const n = Math.max(0, 1 - aspect), v = this.view; this.camera.aspect = aspect; this.camera.fov = v.fov + n * 30; this.camera.updateProjectionMatrix();
+    this.root.scale.x = v.left ? -1 : 1; this.root.position.set((0.03 + v.side * 0.01 - n * 0.14) * this.root.scale.x, v.height * 0.01 - 0.058, -0.215 - v.dist * 0.01 - n * 0.3);
+  }
+  private view = { fov: 54, dist: 0, height: 0, side: 0, left: false };
+  setView(v: { fov: number; dist: number; height: number; side: number; left: boolean }) { this.view = v; this.resize(this.camera.aspect); }
+  /** Muzzle flash: small, and never reaching the middle of the picture where the crosshair is. */
+  private flashAt(m: THREE.Object3D, size: number) {
+    const f = this.flash; m.getWorldPosition(f.position); this.inv3.copy(f.position).project(this.camera); const free = Math.hypot(this.inv3.x * this.camera.aspect, this.inv3.y) * Math.tan((this.camera.fov * Math.PI) / 360) * -f.position.z;
+    f.scale.setScalar(Math.min(size * (0.8 + Math.random() * 0.4), Math.max(0.03, free * 1.5))); f.material.rotation = Math.random() * 6; f.visible = true;
+  }
+  private inv3 = new THREE.Vector3();
   onFire(p: Player, w: WeaponId) {
     const d = WEAPONS[w]; this.kz.kickBy(d.kind === "sniper" ? 5 : d.kind === "shotgun" ? 4.5 : d.kind === "pistol" ? 2.6 : 2.2); this.kp.kickBy(d.kind === "sniper" || d.kind === "shotgun" ? 9 : d.kind === "pistol" ? 7 : 3.5 + Math.random());
     this.sx.kickBy((Math.random() - 0.5) * 0.6);
     const m = this.model?.getObjectByName("muzzle");
-    if (m && !d.silent) { m.getWorldPosition(this.flash.position); this.flash.scale.setScalar((d.kind === "smg" || d.kind === "pistol" ? 0.2 : d.kind === "rifle" || d.kind === "mg" ? 0.3 : 0.42) * (0.8 + Math.random() * 0.4)); this.puff(this.flash.position, 1); if (d.kind !== "smg" && d.kind !== "pistol") this.puff(this.flash.position, 1.8); this.heat = 1; this.flash.material.rotation = Math.random() * 6; this.flash.visible = true; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 5; this.flashT = 0.045; }
-    else if (m && d.silent) { m.getWorldPosition(this.flash.position); this.flash.scale.setScalar(0.07); this.puff(this.flash.position, 0.6); this.flash.visible = true; this.flashT = 0.03; }
+    if (m && !d.silent) { this.flashAt(m, d.kind === "smg" || d.kind === "pistol" ? 0.12 : d.kind === "rifle" || d.kind === "mg" ? 0.17 : 0.24); this.puff(this.flash.position, 1); if (d.kind !== "smg" && d.kind !== "pistol") this.puff(this.flash.position, 1.8); this.heat = 1; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 5; this.flashT = 0.045; }
+    else if (m && d.silent) { this.flashAt(m, 0.05); this.puff(this.flash.position, 0.6); this.flashT = 0.03; }
     const bolt = this.model?.getObjectByName("bolt"); if (bolt) bolt.userData.kick = 1; void p;
   }
   onThrow() { this.throwT = performance.now() / 1000; }

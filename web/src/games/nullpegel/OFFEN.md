@@ -1,12 +1,16 @@
 # Offen
 
-Aus dem Auftrag ist nichts mehr ungebaut. Was hier steht, sind Entscheidungen und Dinge, die nur echte Geräte zeigen können.
+Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier stehen Entscheidungen und Dinge, die nur echte Geräte zeigen können.
 
 ## So entschieden
 - **Three.js statt Godot:** Die Vorgabe war ein Browser-Spiel.
 - **Wandvorsprünge, Rohre und Kästen** sind nur Optik: keine Deckung, keine Kollision. So bleibt man nirgends hängen.
 - **Online rechnet das Gerät des Gastgebers.** Es gibt keinen eigenen Spielserver. Verlässt der Gastgeber den Raum (nach 2,5 s) oder verstummt sein Gerät (nach 7 s), rechnet das nächste Gerät vom letzten empfangenen Stand weiter. Was in diesem Augenblick in der Luft war (Anbringen, Entschärfen, Granaten der Bots), geht dabei verloren.
 - **Ton ist synthetisch**, gesprochen wird mit einer Stimme, die auf dem Gerät schon vorhanden ist. Ohne passende Stimme bleibt der Text.
+- **Bewegung in Metern statt in fremden Einheiten:** Reibung 5,2/s, Schub 35 m/s², Schwerkraft 20,3 m/s², Sprung 1,45 m (geduckt 1,75 m). Das Verhältnis von Loslassen zu Gegensteuern entspricht dem Vorbild.
+- **Resonator:** Die Verteidigung erfährt den Ort durch Sehen. Bots dürfen ihn auch am Piepen erkennen (unter 26 m) und sagen ihn dann an. Sonst laufen sie erst zur näheren Station.
+- **Kaufen für andere:** Alles ist übertragbar, bezahlt wird vom eigenen Geld. Eine abgegebene Waffe kommt bei der Rückgabe nicht zurück, wenn sie inzwischen jemand aufgehoben hat.
+- **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.
 
 ## Hier nicht prüfbar
 - **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es 170 bis 360 Zeichenaufrufe und

@@ -67,10 +67,16 @@ export const MAX_GRENADES = 4;
 export const EQUIP = { vest: 650, vestHelmet: 1000, kit: 400 };
 
 export const MOVE = {
-  walkShare: 0.52, crouchShare: 0.34, accel: 60, friction: 9.5, airAccel: 8, airMax: 0.9, jumpVel: 4.65, gravity: 9.81,
+  walkShare: 0.52, crouchShare: 0.34,
+  // ground: friction 5.2/s (at least as strong as at 2 m/s) against 35 m/s² push – letting go takes about 0.2 s to an accurate shot, steering against about 0.07 s
+  accel: 35, friction: 5.2, stopSpeed: 2.03,
+  // air: only 0.76 m/s in the wished direction, but quickly – that is what makes bending a jump work
+  airAccel: 12, airWish: 0.76, jumpCap: 1.1, jumpVel: 7.67, gravity: 20.32, jumpCost: 24, landCost: 13, staminaRest: 60, landTime: 0.35, duckLift: 0.3,
   eye: 1.65, eyeCrouch: 1.15, height: 1.82, heightCrouch: 1.3, radius: 0.32, step: 0.55, fallSafe: 4.5, fallDmgPerM: 11,
-  tagSlow: 0.45, tagTime: 0.35, waterSlow: 0.62, waterDepth: 0.45, stepHear: 22, crouchTime: 0.12,
+  tagSlow: 0.45, tagTime: 0.5, waterSlow: 0.62, waterDepth: 0.45, stepHear: 22, crouchTime: 0.14, duckCost: 0.28, duckRest: 0.45, duckSlow: 2.5, climb: 3.4,
 };
+/** How much a hit slows the victim down, by weapon. */
+export const TAG: Record<Kind, number> = { pistol: 0.35, smg: 0.4, shotgun: 0.5, rifle: 0.5, sniper: 0.6, mg: 0.55, knife: 0.3 };
 
 export const ECON = {
   start: 800, max: 16000, win: 3250, winObjective: 3500, lossBase: 1400, lossStep: 500, lossMax: 3400, plantDefuse: 300,
@@ -80,7 +86,9 @@ export const TIMES = {
   buy: 15, round: 110, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 5, flood: 45, freezeHalf: 0,
   dmRespawn: 2, tick: 1 / 64,
 };
-export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000 };
+export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000, team: 60 };
+/** Weapon ladder: from easy to hard, the knife decides. */
+export const LADDER: WeaponId[] = ["stint", "kescher", "lotse", "brecher", "walross", "dorn", "leuchtturm", "anker", "moewe", "messer"];
 
 export const ZONES = { head: 4, chest: 1, stomach: 1.25, arm: 1, legs: 0.75 } as const;
 export type Zone = keyof typeof ZONES;

@@ -36,8 +36,11 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Getroffene Figuren fallen mit Gelenkphysik; Eckenschatten im Bild; Ladegröße 19 → 12,5 MB (Handy 5,7 MB); Häuser in Blöcken gezeichnet
 - Funksprüche werden gesprochen (Stimme des Geräts), Ton mit Begrenzer; Seiten je Bot-Stufe ausgeglichen
 - Offline-Liste der Website nannte Dateien, die es nicht gab: dadurch fehlte die ganze App ohne Internet, behoben
+- Teamkampf, Waffenleiter, Zeigen, Controller, Todesübersicht, Auszeichnungen, Tagesaufgaben
+- Ausbau Block 1: Kaufen und Zurückgeben, Bewegung mit Gegensteuern, versteckter Resonator, neue Anzeige, Kaufmenü ohne Scrollen, kleinere Waffenansicht
 
 ## Letzte Messung
-- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 418 Runden, Angriff 47,4 %; Werft 449 Runden, Angriff 48,1 %.
-  Je Zehnergruppe 43 bis 55 %. Einzelwerte in `autotest.json`.
+- 40 Bot-Matches je Karte (kurz, alle vier Stufen), alle beendet: Siel 418 Runden, Angriff 48,1 %; Werft 420 Runden, Angriff 54,3 %.
+  Je Zehnergruppe 45 bis 59 %. Einzelwerte in `autotest.json`.
+- Bewegung bei 30, 60, 144 und 240 Bildern pro Sekunde gleich (`sim/core.test.ts`).
 - Online mit zwei Browsern über die echte Raum-Klasse des Servers geprüft, mit und ohne Direktverbindung.
