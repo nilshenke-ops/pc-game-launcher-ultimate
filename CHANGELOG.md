@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.219.0 – 2026-12-23
+
+### Neu
+- **Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen.
+
+### Verbessert
+- **Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder.
+
+### Behoben
+- **Nullpegel online:** Nach dem Einsteigen konnten die eigenen Eingaben beim Gastgeber dauerhaft etwas zu spät ankommen.
+
 ## 3.218.0 – 2026-12-23
 
 ### Neu

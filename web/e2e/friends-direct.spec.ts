@@ -60,10 +60,12 @@ test("3 – Sprachanruf", async ({}, info) => {
 
 const toFriends = async () => { for (const p of [anna, ben]) await p.evaluate(() => { location.hash = "#/friends?tab=live"; }); };
 const play = async (game: string) => {
+  if (game === "Nullpegel") for (const p of [anna, ben]) await p.evaluate(() => localStorage.setItem("nullpegel.settings.v1", JSON.stringify({ quality: 0, scale: 0.5, shadows: false }))); // no graphics card here
   await toFriends();
   await anna.getByRole("button", { name: "Spiel einladen" }).click();
   await anna.locator(".fl-games").getByRole("button", { name: game, exact: true }).click();
   await ben.locator(".fl-invite", { hasText: `lädt dich zu ${game} ein` }).getByRole("button", { name: "Annehmen" }).click();
+  if (game === "Nullpegel") { for (const p of [anna, ben]) await expect(p.locator(".np-lobby .np-chip"), game).toHaveText("2 / 8", { timeout: 60_000 }); return; } // own lobby, loads its 3D world first
   for (const p of [anna, ben]) await expect(p.locator(".mg-peers .mg-peer"), game).toHaveCount(2, { timeout: 10_000 });
 };
 

@@ -31,6 +31,8 @@ export class BotDirector {
   /** Handicap of one bot: 1 = none. */
   private edge(p: Player) { const g = this.g; if (g.cfg.mode === "dm" || g.cfg.mode === "train") return 1; const k = SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
+  /** Into a round that is already running (online, the host left): everybody gets a plan and a place, nobody buys again. */
+  adopt() { const g = this.g; if (g.cfg.mode === "dm") return; this.roundSeen = g.round; this.newRound(); if (g.phase !== "buy") this.bought = g.round; }
   update() {
     const g = this.g;
     if (g.cfg.mode !== "dm" && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }
