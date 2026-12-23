@@ -1,5 +1,38 @@
 [
   {
+    "version": "3.223.0",
+    "date": "2026-12-23",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion.exe",
+    "size": 133816418,
+    "sha256": "77757a07bd66fe8436c33cc5b8987ea5df888756b0655a1ab8933ad3e031e020",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.223.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion-3.223.0-win-x64.zip",
+      "size": 127964467,
+      "sha256": "92f3c7621ad7ec29ec3c389c1512952fe41825c1089780c5f17ed6e49aef98b6"
+    },
+    "notes": "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen. · **Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal. · Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont.",
+    "changes": {
+      "neu": [
+        "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen.",
+        "**Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal.",
+        "Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont."
+      ],
+      "verbessert": [
+        "Was du siehst, hält auch Kugeln auf: Wände, Treppen und Dächer sind im Bild und in der Berechnung dieselben Körper.",
+        "Rauch füllt Räume in alle Richtungen und fließt durch Türen und Treppen.",
+        "Verteidiger wechseln jede Runde ihre Posten, stehen hinter Deckung und erobern Stationen gemeinsam zurück.",
+        "Die Übersichtskarte zeigt Häuser, Wände, Treppen und Deckung."
+      ],
+      "behoben": [
+        "Bots bleiben seltener an Kanten und Treppen hängen."
+      ]
+    },
+    "signature": "atGvFAZ3cU65ONwP/d5AzDBJgAncMRMxjrbHlXkElFTnKKfrNBTxsePtV7qQnqkE+gjoLWhynCVcoG0UtTEASw=="
+  },
+  {
     "version": "3.222.0",
     "date": "2026-12-23",
     "channel": "stable",
@@ -1322,29 +1355,5 @@
       "behoben": []
     },
     "signature": "cudtnJJyTw2jAuLunDBNIet4hZFW5Zl+am0kWoZKfqfYo33y3zAGwYGppii6hZNorB6BDfSgDQ1dpCb9Wyxx8g=="
-  },
-  {
-    "version": "3.182.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion.exe",
-    "size": 109584041,
-    "sha256": "00ae9654797ad50789bbfe4a07a89418d6eb6078a37f28f24ca027bacc419fab",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.182.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.182.0/PCGameLauncherCompanion-3.182.0-win-x64.zip",
-      "size": 103845127,
-      "sha256": "777bab30d5e1746d6a4a78f5cd4d3ec8ebb86bc4c11aee54e5c88fc31b7cd1b0"
-    },
-    "notes": "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist.",
-    "changes": {
-      "neu": [
-        "Einmal koppeln, überall verbunden – ohne Tailscale und ohne Cloud-Konto: Jedes mit dem PC gekoppelte Gerät bekommt die eigene Cloud-Verbindung des PCs und findet ihn danach in jedem Netz von selbst, auch wenn die PC-Adresse (z. B. der Tailscale-Name) nicht erreichbar ist."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "89x/KBnDw0ulHirqd6I2zCDQwp/3o2Vm7ZD4z2eT7fjTQCl6xrAivCjV39X8DejZmE463Zfd0xFWj+jO0Dd4WA=="
   }
 ]

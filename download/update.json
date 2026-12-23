@@ -1,32 +1,33 @@
 {
-  "version": "3.222.0",
+  "version": "3.223.0",
   "date": "2026-12-23",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion.exe",
-  "size": 130686074,
-  "sha256": "415e65f9a7d19e960874e1bdfa04219a7f93d67135b6f6cc1c64e8dae7217e6d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion.exe",
+  "size": 133816418,
+  "sha256": "77757a07bd66fe8436c33cc5b8987ea5df888756b0655a1ab8933ad3e031e020",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.222.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion-3.222.0-win-x64.zip",
-    "size": 124829652,
-    "sha256": "64f55b4ecb1d8dafa927a23ad7a0f2aa4481111ee0a9c63e0683ba4829ec5e78"
+    "fileName": "PCGameLauncherCompanion-3.223.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion-3.223.0-win-x64.zip",
+    "size": 127964467,
+    "sha256": "92f3c7621ad7ec29ec3c389c1512952fe41825c1089780c5f17ed6e49aef98b6"
   },
-  "notes": "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast. · **Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen. · **Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben.",
+  "notes": "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen. · **Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal. · Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont.",
   "changes": {
     "neu": [
-      "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast.",
-      "**Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen.",
-      "**Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben."
+      "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen.",
+      "**Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal.",
+      "Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont."
     ],
     "verbessert": [
-      "**Nullpegel, Geld:** Ein Sieg senkt die Verlustprämie nur um eine Stufe, die Verteidigung bekommt 50 Taler je ausgeschaltetem Gegner.",
-      "**Nullpegel, Resonator:** Zum Abschalten musst du ihn ansehen. Die Druckwelle läuft um Mauern herum und wird dabei schwächer.",
-      "**Nullpegel, Handy:** Das Kaufmenü passt quer und hochkant auf den Bildschirm."
+      "Was du siehst, hält auch Kugeln auf: Wände, Treppen und Dächer sind im Bild und in der Berechnung dieselben Körper.",
+      "Rauch füllt Räume in alle Richtungen und fließt durch Türen und Treppen.",
+      "Verteidiger wechseln jede Runde ihre Posten, stehen hinter Deckung und erobern Stationen gemeinsam zurück.",
+      "Die Übersichtskarte zeigt Häuser, Wände, Treppen und Deckung."
     ],
     "behoben": [
-      "**Nullpegel, Hochformat:** Die Munition verdeckt das Geld nicht mehr."
+      "Bots bleiben seltener an Kanten und Treppen hängen."
     ]
   },
-  "signature": "DwLyk+GYQ1wCCC4KOrIQmMvEpX9rNP6cI/IGUnijs1SCf56yyVCFIJmF4EoNH7y5ey9sfjXZg5h75gd+lDChCg=="
+  "signature": "atGvFAZ3cU65ONwP/d5AzDBJgAncMRMxjrbHlXkElFTnKKfrNBTxsePtV7qQnqkE+gjoLWhynCVcoG0UtTEASw=="
 }
