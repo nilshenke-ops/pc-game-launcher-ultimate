@@ -72,7 +72,8 @@ for (const [way, title, parts] of WAYS) for (let part = 0; part < parts; part++)
     const [round, first, then] = PLAY[game]; await ctl("deal", code, { n: round, game }); await ctl("time", code, { left: 280 }); await ctl("money", code, { to: 5000 });
     await p.waitForFunction((g) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.phase === "round" && s.tables.some((t: any) => t.game === g); }, game);
     const t = await walk(p, "Mia", code, game), before = (await state(p)).stats.wagered as number;
-    for (const id of first) expect(await reach(p, t.id, id, way), `${game}: ${id}`).toBe(true);
+    // a table with chips on it starts by itself after a while: then its button is gone, and that is fine too
+    for (const id of first) expect(await reach(p, t.id, id, way) || (await tableOf(p, t.id)).state !== "idle", `${game}: ${id}`).toBe(true);
     // the server has booked a stake and the game runs or is already over
     await expect.poll(async () => (await state(p)).stats.wagered > before, { message: `${game}: a stake was booked` }).toBe(true);
     await expect.poll(async () => {
@@ -142,6 +143,23 @@ test("Zwei Personen drücken gleichzeitig: ein Einsatz, eine Kasse, und jede sie
   await expect.poll(async () => (await state(a)).stats.wagered).toBeGreaterThan(0); await a.waitForTimeout(600);
   const s = await tableOf(a, t.id), one = s.desk.last[0].n; expect((await state(a)).stats.wagered % one).toBe(0); await sameTill([a, b], code);
   // Ben changes the amount on the console, Mia sees it on hers
-  await expect.poll(async () => (await tableOf(a, t.id)).state, { timeout: 30_000 }).toBe("idle"); await b.keyboard.press("7"); await b.keyboard.press("7");
+  await Promise.all([a, b].map((p) => expect.poll(async () => (await tableOf(p, t.id)).state, { timeout: 30_000 }).toBe("idle"))); await b.keyboard.press("7"); await b.keyboard.press("7");
   await expect.poll(async () => (await tableOf(a, t.id)).desk.n).toBe(77); expect((await tableOf(a, t.id)).desk.by).toBe(await me(b)); expect(errors).toEqual([]); await leaveAll([a, b]);
+});
+
+test("Fünf Bilder in der Sekunde: kein Tisch bleibt hängen, die nächste Runde startet mit einem Druck", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const p = await person(browser, "Mia", "", { hands: true, frames: 5 }), code = await codeOf(p); await start([p], code);
+  for (const [round, game] of [[1, "slots"], [1, "roulette"], [1, "crabs"], [4, "boiler"], [4, "keno"]] as const) {
+    await ctl("deal", code, { n: round, game }); await ctl("time", code, { left: 280 }); await ctl("money", code, { to: 5000 });
+    await p.waitForFunction((g) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.phase === "round" && s.tables.some((t: any) => t.game === g); }, game);
+    const t = await walk(p, "Mia", code, game); if (game !== "slots" && game !== "boiler" && game !== "keno") expect(await press(p, t.id, PLAY[game][1][0])).toBe(true);
+    for (const again of [false, true]) {
+      const wagered = (await state(p)).stats.wagered;
+      await p.keyboard.press("r"); await expect.poll(async () => (await state(p)).stats.wagered, { message: `${game}: ${again ? "the second" : "the first"} game starts`, timeout: 8000 }).toBeGreaterThan(wagered);
+      await expect.poll(async () => (await tableOf(p, t.id)).state, { message: `${game}: comes to an end`, timeout: 45_000 }).toBe("show");
+      await expect.poll(async () => (await tableOf(p, t.id)).state, { message: `${game}: is free again`, timeout: 15_000 }).toBe("idle");
+    }
+  }
+  await sameTill([p], code); expect(errors).toEqual([]); await leaveAll([p]);
 });

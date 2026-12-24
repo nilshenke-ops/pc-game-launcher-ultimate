@@ -345,6 +345,8 @@ export const pl: Texts = {
       ["Zastaw", "Brakuje pieniędzy lub marek? Możecie zastawić części skafandra. Ma to swoje wady, dopóki ktoś ich nie wykupi."],
       ["Uczciwe szanse", "Każdy stół pokazuje, jak często wygrywa i ile płaci. Los pochodzi z serwera gry i nie ma pamięci. Gracie zawsze tylko o bezwartościowe żetony."],
       ["Wygłupy na pokładzie", "Przyjaciół można nosić, rzucać nimi i brać ich za rękę: kucnij i chwyć. Wierzganie uwalnia. Wózek rozdaje popcorn, a prawie wszystko da się rzucać i układać w stos."],
+      ["Towarzysze z pokładu", "Gdy grasz solo, idą z tobą Kalle i Jette. Zawołaj ich do stołu, a postawią małe stawki. Zawołaj do przedmiotu, a go przyniosą. Możesz ich wyłączyć w ustawieniach."],
+      ["Plac zabaw", "Tu wypróbujesz wszystko: skrzynka z narzędziami daje pieniądze, przedmioty i wydarzenia, zmienia salę i zatrzymuje zegar. Bez osiągnięć i zapisów."],
     ],
   },
   tour: {

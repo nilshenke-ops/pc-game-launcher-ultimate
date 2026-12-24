@@ -344,6 +344,8 @@ export const ptBR: Texts = {
       ["Penhorar", "Falta dinheiro ou marcos? Vocês podem penhorar peças do escafandro. Isso traz desvantagens até alguém resgatá-las."],
       ["Chances honestas", "Cada mesa mostra com que frequência ganha e quanto paga. A sorte vem do servidor do jogo e não tem memória. Vocês sempre jogam só por fichas sem valor."],
       ["Bagunça a bordo", "Dá para carregar os amigos, jogá-los e levá-los pela mão: abaixe-se e agarre. Quem se sacode se solta. O carrinho dá pipoca, e quase tudo pode ser jogado e empilhado."],
+      ["Companheiros de bordo", "No jogo solo, Kalle e Jette vão com você. Chame os dois para uma mesa e eles fazem apostas pequenas. Chame para um objeto e eles trazem. Dá para desativar nas configurações."],
+      ["Parquinho", "Aqui você testa tudo: a caixa de ferramentas traz dinheiro, itens e eventos, troca de salão e para o relógio. Não há medalhas nem jogos salvos."],
     ],
   },
   tour: {

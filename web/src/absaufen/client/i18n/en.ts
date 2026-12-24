@@ -340,6 +340,8 @@ export const en: Texts = {
       ["Pawning", "Short of money or marks? You can pawn parts of the diving suit. That has drawbacks until somebody redeems them."],
       ["Honest chances", "Every table shows how often it wins and what it pays. Chance comes from the game server and has no memory. You only ever play for worthless chips."],
       ["Nonsense on board", "Friends can be carried, thrown and led by the hand: crouch and grab. Wriggling sets you free. The cart hands out popcorn, and almost everything can be thrown and stacked."],
+      ["Shipmates", "Playing alone? Kalle and Jette come along. Call them to a table and they place small bets. Call them to a thing and they bring it. You can turn them off in the settings."],
+      ["Playground", "Try everything here: the toolbox fetches money, items and events, changes the hall and stops the clock. There are no medals and no saves."],
     ],
   },
   tour: {

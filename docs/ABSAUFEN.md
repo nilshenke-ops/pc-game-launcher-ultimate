@@ -5,9 +5,11 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 ## So läuft eine Fahrt
 1. **Anlegen:** Raum gründen oder allein spielen, Hausregeln festlegen (Rundenzeit, Schwierigkeit, Startmarken, Hafenzeit, ohne Tischlimit, Endlosfahrt). Mit dem Ablegen gelten sie fest.
 2. **Hafen:** Auftrag bei Frau Muräne holen, einkaufen, umziehen, Anzugteile verpfänden oder auslösen. Sitzen alle im Beiboot, geht es los.
-3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt.
+3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt. Vor dem Tisch auf einen Knopf schauen und drücken, ein Fenster gibt es nur noch als „Einfache Bedienung“.
 4. **Zahltag:** Alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring.
-5. Nach zwölf Runden in vier Abschnitten folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
+5. Alle drei Runden öffnet eine neue Halle: Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor. Der Aufzug verbindet sie. Nach zwölf Runden folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
+
+Allein fahren zwei Bordkameraden mit (abschaltbar). Die **Spielwiese** im Menü öffnet jede Halle mit Werkzeugkasten, ohne Erfolge und Spielstände.
 
 Spielstände: drei Plätze unter „Deine Fahrten“, mit Name, Runde, Kasse und Crew. Gespeichert wird in jedem Hafen, mit Anmeldung auch im Konto der App. Der Server versiegelt den Stand, Verändertes öffnet er nicht. Kapitäne können den Raum abschließen, Personen entfernen und den Hut abgeben.
 
@@ -22,7 +24,8 @@ npm run dev                  # Fenster 2: http://localhost:5173/#/spiele/absaufe
 ```bash
 npx vitest run src/absaufen  # Kasse, Ablauf, Chancen, Balance (simulierte Fahrten mit den echten Tischen)
 npm run balance:absaufen     # rechnet docs/ABSAUFEN-BALANCE.md neu, etwa 2 Minuten
-npm run test:absaufen        # Browser: 1, 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, Endlosfahrt, Kapitänswechsel, schlechtes Netz, Handy, Controller
+npm run test:absaufen        # Browser: 1, 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, Endlosfahrt, Kapitänswechsel, schlechtes Netz, Handy;
+                             # dazu jeder Tisch mit Hinschauen, nur Tasten, nur Controller und nur Finger
 ```
 
 ## Online bringen
@@ -51,8 +54,13 @@ VITE_TURN_URL=turn:turn.example.de:3478 VITE_TURN_USER=name VITE_TURN_PASS=passw
 ```
 Die Werte stehen danach lesbar in der Website. Nur Zugänge verwenden, die auf dieses Spiel begrenzt sind.
 
+## Aufbau des Programms
+- `shared/` läuft auf beiden Seiten: `balance.ts` (alle Zahlen), `halls.ts` (die vier Hallen und ihre Auslosung), `spots.ts` (jeder Knopf an jedem Tisch), `movement.ts` (Laufen, Fallen, Wasser), `protocol.ts` (Nachrichten, mit `zod` geprüft).
+- `server/` entscheidet: `economy.ts` (Kasse), `tables.ts` und `games/` (Tische), `hands.ts` (Knopfdrücke), `crowd.ts` (Gäste), `things.ts` (Dinge), `items.ts` (Gegenstände), `harbour.ts` (Hafen), `mates.ts` (Bordkameraden), `room.ts` (Ablauf).
+- `client/engine/` zeichnet: `world-*.ts` (Figuren, Gäste, Bewegung, Hände, Schauspiel), `hall.ts` (Hallen), `play.ts` und `desk.ts` (Knöpfe und Bedienpult), `ragdoll.ts` (Schlenkerkörper), `moments.ts` (große Momente und Rückblick).
+
 ## Zahlen und Texte ändern
 Alle Quoten, Preise und Zeiten stehen in `web/src/absaufen/shared/balance.ts`, die Texte in `web/src/absaufen/client/i18n` (eine Datei je Sprache). Ein Test meldet fehlende Texte, Platzhalter und Zeichen, die in den Schriften fehlen.
 
-## Modelle und Musik neu erzeugen
+## Modelle neu erzeugen
 `bash web/absaufen-assets/build.sh` (braucht Blender). Mit `ONLY=rooms` davor nur eine Gruppe. Die Modelle landen in `web/absaufen-assets/models`, `pack.mjs` packt sie nach `web/public/absaufen/models` und schreibt die Größen für den Ladebalken auf.

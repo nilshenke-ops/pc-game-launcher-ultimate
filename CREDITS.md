@@ -1,8 +1,9 @@
 # Quellen und Lizenzen von „ABSAUFEN!“
 
 Figuren, Räume, Tische, Gegenstände, Oberfläche, Texte, Musik und Geräusche sind für dieses Spiel selbst gemacht.
-Die Modelle entstehen aus Blender-Skripten (`web/absaufen-assets/blender`), die Musik aus `web/absaufen-assets/audio/music.py`,
-die Geräusche rechnet der Browser beim Laden aus. Fremd sind nur diese Teile:
+Die Modelle entstehen aus Blender-Skripten (`web/absaufen-assets/blender`) und aus Code (`web/src/absaufen/client/engine/kit.ts`),
+Muster und Schilder malt der Browser. Die Bordkapelle (`band.ts`), alle Geräusche und die Blubberstimmen rechnet er beim Spielen aus.
+Das Titelbild in „Meine Spiele“ ist eine Aufnahme aus dem Spiel. Fremd sind nur diese Teile:
 
 | Teil | Wofür | Lizenz |
 |---|---|---|

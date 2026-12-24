@@ -24,15 +24,16 @@ export async function alone(c: BrowserContext) {
 }
 
 /** One person with an own browser context. With a code they arrive through the invite link, without the app's access code. */
-export async function person(browser: Browser, name: string, code = "", o: BrowserContextOptions & { line?: "bad"; /** play with the buttons in the room, not in the window at the edge */ hands?: boolean } = {}): Promise<Page> {
-  const { line, hands, ...rest } = o;
+export async function person(browser: Browser, name: string, code = "", o: BrowserContextOptions & { line?: "bad"; /** play with the buttons in the room, not in the window at the edge */ hands?: boolean; /** at most this many pictures in a second */ frames?: number; /** the simplest picture, for many pages on one computer */ plain?: boolean } = {}): Promise<Page> {
+  const { line, hands, frames, plain, ...rest } = o;
   const c = await browser.newContext({ locale: "de-DE", ...SMALL, ...rest });
-  await c.addInitScript(({ h, invited, hands }) => {
+  await c.addInitScript(({ h, invited, hands, frames, plain }) => {
     localStorage.setItem("pgl.absaufen.debug", "1");
     localStorage.setItem("pgl.offlineShell", "true");
+    if (frames) { let next = 0; window.requestAnimationFrame = (f) => { const now = performance.now(); next = next > now ? next : now + 1000 / frames; return window.setTimeout(() => f(performance.now()), next - now); }; window.cancelAnimationFrame = (n) => clearTimeout(n); }
     if (!invited) localStorage.setItem("pgl.access", h);
-    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ simple: hands ? "off" : "on" }));
-  }, { h: HASH, invited: !!code, hands: !!hands });
+    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ simple: hands ? "off" : "on", ...(plain ? { quality: "low", sharp: 0.5 } : {}) }));
+  }, { h: HASH, invited: !!code, hands: !!hands, frames: frames ?? 0, plain: !!plain });
   await alone(c);
   if (line === "bad") await c.addInitScript(() => {
     const Real = window.WebSocket;
@@ -116,6 +117,6 @@ export async function sameTill(all: Page[], code: string) {
   await expect.poll(async () => {
     const server = (await ctl("state", code)).state.money as number, seen = await Promise.all(all.map(till));
     return seen.every((m) => m === server) ? "same" : `${server} / ${seen.join(" ")}`;
-  }).toBe("same");
+  }, { timeout: 40_000 }).toBe("same"); // six pages without a graphics chip answer slowly
 }
 export const leaveAll = (all: Page[]) => Promise.all(all.map((p) => p.context().close()));

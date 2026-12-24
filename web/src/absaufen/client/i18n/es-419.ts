@@ -344,6 +344,8 @@ export const es419: Texts = {
       ["Empeñar", "¿Falta dinero o marcos? Pueden empeñar piezas de la escafandra. Eso trae desventajas hasta que alguien las recupere."],
       ["Probabilidades honestas", "Cada mesa muestra cuántas veces gana y cuánto paga. El azar viene del servidor del juego y no tiene memoria. Solo se juega por fichas sin valor."],
       ["Travesuras a bordo", "A los amigos se les puede cargar, lanzar y tomar de la mano: agáchate y agarra. Si te sacudes, te sueltas. El carrito reparte palomitas y casi todo se puede lanzar y apilar."],
+      ["Compañeros", "Si juegas a solas, Kalle y Jette te acompañan. Llámalos a una mesa y harán apuestas pequeñas. Llámalos a un objeto y te lo traerán. Puedes desactivarlos en los ajustes."],
+      ["Zona de pruebas", "Aquí puedes probarlo todo: la caja de herramientas trae dinero, objetos y sucesos, cambia de sala y para el reloj. No hay medallas ni partidas guardadas."],
     ],
   },
   tour: {

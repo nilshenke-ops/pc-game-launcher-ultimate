@@ -351,6 +351,8 @@ export const de = {
       ["Pfand", "Fehlt Geld oder fehlen Marken, könnt ihr Teile vom Taucheranzug verpfänden. Das hat Nachteile, bis jemand sie auslöst."],
       ["Ehrliche Chancen", "Jeder Tisch zeigt, wie oft er gewinnt und was er zahlt. Der Zufall kommt vom Spielserver und merkt sich nichts. Gespielt wird nur um wertlose Chips."],
       ["Unfug an Bord", "Freunde lassen sich tragen, werfen und an die Hand nehmen: Duck dich und fass zu. Zappeln befreit. Am Popcornwagen gibt es Popcorn, und fast alles lässt sich werfen und stapeln."],
+      ["Bordkameraden", "Spielst du allein, kommen Kalle und Jette mit. Ruf sie an einen Tisch, dann setzen sie klein mit. Ruf sie zu einem Gegenstand, dann bringen sie ihn. In den Einstellungen kannst du sie abwählen."],
+      ["Spielwiese", "Hier probierst du alles aus: Der Werkzeugkasten holt Geld, Gegenstände und Ereignisse, wechselt die Halle und hält die Uhr an. Erfolge und Spielstände gibt es dort nicht."],
     ] as Pair[],
   },
   tour: {

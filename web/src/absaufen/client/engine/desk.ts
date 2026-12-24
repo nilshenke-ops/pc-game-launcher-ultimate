@@ -223,12 +223,12 @@ export class DeskView {
       if (t.flooded) return label(g, T.desk.wet, w / 2, h / 2, 60, "#8FD8CF", w - 40);
       if (t.used) { g.font = TEXT(38); rows(g, T.table.usedUp, w - 50).forEach((x, i, a) => label(g, x, w / 2, h / 2 + (i - (a.length - 1) / 2) * 46, 38, "#FF9C85", w - 40)); return; }
       const people = () => { const m = new Map<string, number>(); for (const b of t.bets) m.set(b.pid, (m.get(b.pid) ?? 0) + (t.state === "show" ? (b.paid ?? 0) - b.amount : b.amount)); let x = 26; g.textBaseline = "middle"; for (const [pid, n] of m) { g.fillStyle = COLORS[this.c.color(pid)]; g.beginPath(); g.arc(x, h - 34, 13, 0, 7); g.fill(); g.font = TEXT(30); g.textAlign = "left"; g.fillStyle = PAL.cream; const s = `${n > 0 && t.state === "show" ? "+" : ""}${money(n)}`; g.fillText(s, x + 20, h - 32); x += 46 + g.measureText(s).width; } };
-      const past = () => { let x = w - 22; g.textAlign = "right"; g.textBaseline = "middle"; g.font = TEXT(26); for (const e of [...this.history].reverse()) { g.fillStyle = e.good ? "#7FE6B4" : "#7FA3A6"; g.fillText(e.text, x, h - 32); x -= g.measureText(e.text).width + 16; if (x < w * 0.42) break; } };
+      const past = () => { let x = w - 22; g.textAlign = "right"; g.textBaseline = "middle"; g.font = TEXT(32); for (const e of [...this.history].reverse()) { g.fillStyle = e.good ? "#7FE6B4" : "#9DBDBF"; g.fillText(e.text, x, h - 26); x -= g.measureText(e.text).width + 16; if (x < 70) break; } };
       if (t.state === "idle" || t.state === "betting") {
         const sum = t.state === "betting", n = sum ? put : stake;
         label(g, d.all && !sum ? T.desk.all : T.desk.stake, w / 2, 40, 38, d.all && !sum ? "#FF8C78" : "#8FD8CF", w * 0.6); label(g, money(n), w / 2, 118, 104, GOLD, w - 40);
         if (sum) { g.fillStyle = "#F0745A"; g.beginPath(); g.arc(w - 48, 44, 34, 0, 7); g.fill(); label(g, String(left), w - 48, 44, 44, "#FFF6E0"); label(g, `+${money(stake)}`, w / 2, 182, 32, "#8FD8CF", w - 60); people(); }
-        else { g.font = TEXT(28); g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = t.boosts ? "#FFE27A" : "#9CC9C4"; g.fillText(fmt(T.desk.range, { a: money(p.low), b: t.limit ? money(t.limit) : "∞" }) + (t.boosts ? ` ${"⚡".repeat(t.boosts)}` : ""), 24, this.history.length ? h - 76 : h - 32, w - 48); past(); }
+        else { label(g, fmt(T.desk.range, { a: money(p.low), b: t.limit ? money(t.limit) : "∞" }) + (t.boosts ? ` ${"⚡".repeat(t.boosts)}` : ""), w / 2, this.history.length ? h - 72 : h - 44, 42, t.boosts ? "#FFE27A" : "#CFEDE6", w - 40); past(); }
         return;
       }
       if (t.state === "show") {

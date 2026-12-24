@@ -4,6 +4,29 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.241.0 – 2026-12-24
+
+### Neu
+- **ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an.
+- **ABSAUFEN! – vier große Hallen:** Promenade mit Glaskuppel, Maschinenhalle mit Laufstegen, Ballsaal mit Kronleuchter und Tiefsee-Tresor am Meeresgrund. Alle drei Runden öffnet eine neue, der Aufzug verbindet sie.
+- **ABSAUFEN! – Gäste und Personal:** Fische, Krabben, Möwen und Seebären spielen, tanzen, jubeln und fliehen vor dem Wasser. Man kann sie tragen, ihnen den Hut klauen und bekommt dafür Ärger mit den Türstehern.
+- **ABSAUFEN! – Schlenkerkörper:** Freunde hochheben, werfen, stapeln und an die Hand nehmen. Wer umfällt, purzelt mit allen Gelenken. Eine Hausregel schaltet das Greifen ab.
+- **ABSAUFEN! – Dinge zum Anfassen:** Popcorn, Hüte, Bälle, Stühle und Tabletts lassen sich greifen, werfen und stapeln. Alle 25 Gegenstände wirken sichtbar in der Welt, der Laden hat Regal, Kiste und Kurbel.
+- **ABSAUFEN! – große Momente:** Vier Gewinnstufen, Scheinwerfer auf den größten Verlust, eine schräge letzte Minute mit Sirene und am Rundenende ein Rückblick in drei Bildern.
+- **ABSAUFEN! – Bordkameraden:** Wer allein spielt, bekommt Kalle und Jette dazu. Sie tragen, jubeln und setzen auf Zuruf kleine Beträge. Abschaltbar.
+- **ABSAUFEN! – Spielwiese:** Alles ausprobieren mit Werkzeugkasten: Geld, Gegenstände, Ereignisse, Hallen und angehaltene Uhr.
+- **ABSAUFEN! – Hausregeln** „Nur eigene Einsätze“ und „Greifen“.
+### Verbessert
+- **ABSAUFEN! – weniger Text:** Kasse, Rechnung und Zeit sind kleiner, höchstens drei kurze Zeilen stehen im Bild. Jede Buchung fliegt mit Namen vorbei.
+- **ABSAUFEN! – Schwer und Extrem** sind jetzt für jede Crewgröße schaffbar abgestimmt, auch allein.
+- **ABSAUFEN! – Klang:** eine gemeinsame Melodie in vier Fassungen, Blubberstimmen zum Textchat und Sprachchat mit Raumklang.
+- **ABSAUFEN! – Einstellungen:** Sichtfeld bis 110, Mausempfindlichkeit als Zahl, Tempo des Mausrads, Schärfe schräger Flächen und Filmkorn.
+- **ABSAUFEN! – Endlosfahrt:** Beliebig große Kassen werden gekürzt angezeigt und auf den Chip genau gerechnet.
+- **Meine Spiele:** Das Titelbild von ABSAUFEN! ist jetzt eine kurze, echte Szene aus dem Spiel.
+### Behoben
+- **ABSAUFEN! – abgeschnittene Zeilen** im Tischfenster und Überlappungen mit der Anzeige.
+- **ABSAUFEN! – Wasser** liegt nicht mehr schon nach Sekunden auf dem ganzen Boden, Schilder werden nicht mehr verdeckt, und der Startplatz ist frei.
+
 ## 3.240.0 – 2026-12-24
 
 ### Neu

@@ -1,12 +1,17 @@
 # ABSAUFEN! im Vergleich mit „Gamble With Your Friends“
 
-Stand 24.12.2026. Über das Vorbild weiß ich nur, was auf der Steam-Seite und in zwei Fan-Wikis steht, gespielt habe ich es nicht. Übernommen sind Spielideen, keine Namen, Figuren, Texte, Bilder, Modelle, Musik oder Geräusche.
+Stand 24.12.2026. Über das Vorbild weiß ich nur, was auf der Steam-Seite, in Testberichten, in zwei Fan-Wikis und auf den Bildern des Auftrags zu sehen ist, gespielt habe ich es nicht. Was daran witzig und schnell ist, steht in `ABSAUFEN-GEFUEHL.md`. Übernommen sind Spielideen, keine Namen, Figuren, Texte, Bilder, Modelle, Musik oder Geräusche.
 
 | Spielidee des Vorbilds | in ABSAUFEN! |
 |---|---|
 | 1 bis 6 Leute, eine gemeinsame Kasse | gleich |
 | 5 Minuten je Tag, dann muss die Quote stimmen | Rechnung je Runde, das steigende Wasser ist die Uhr; 3 bis 10 Minuten oder ohne Uhr |
-| 4 Etagen | 4 Abschnitte mit je 3 Runden, jede Runde neu ausgelost |
+| 4 Etagen mit eigenem Thema | 4 hohe Hallen (Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor), je Abschnitt kommt eine dazu, alle per Aufzug verbunden, jede Runde neu ausgelost |
+| Große Knöpfe am Gerät, mit den eigenen Händen gedrückt | gleich an allen 19 Tischen, dazu Hebel, Räder, Würfel und Chips; auch mit Tastatur, Controller und Finger |
+| Gäste an Bar und Tischen | 12 bis 20 Gäste je Halle und Personal, die spielen, jubeln, fliehen und sich ärgern lassen |
+| Freunde umhauen und werfen | Schlenkerkörper, tragen, werfen, stapeln, an die Hand nehmen, höchstens 5 Sekunden am Stück |
+| Spielzeug in den Hallen | Popcornwagen, Trampolin, Rutsche, Kanone, Kronleuchter, Klettergerüst, Korbwurf |
+| – | Spielwiese mit Werkzeugkasten und zwei Bordkameraden im Alleinspiel |
 | 17 Spiele | 19 Tische |
 | Roulette, Glücksrad, Blackjack, Slots, Baccarat, Poker | Strudel-Roulette, Steuerrad des Glücks, Angel-Blackjack (bis vier), Muschel-Automat, Muschel-Baccarat, Kapitänspoker |
 | Entenrennen, Pinguin-Überquerung, Drachenturm, Minenfeld | Krabbenrennen, Hafenquerung, Krakenturm, Seeminen |

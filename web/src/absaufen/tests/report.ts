@@ -102,7 +102,7 @@ Die drei Spielweisen sind Annahmen über Menschen, keine Messung an echten Crews
 |---|---|---|---|---|---|---|
 ${WAYS.flatMap(([name], w) => CREWS.map((p) => `| ${name} | ${p} | ${goal[w]} | ${HARD.map((_, h) => pc(trip(w, p, h).wins)).join(" | ")} | ${pc(trip(w, p, 0).first)} |`)).join("\n")}
 
-Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (`HARD` in `balance.ts`). Im Mittel über die drei Spielweisen bleiben Schwer ${CREWS.map((p) => `${pc(share(p, 1), 0)} (${p} P.)`).join(", ")}, Extrem ${CREWS.map((p) => `${pc(share(p, 2), 0)} (${p} P.)`).join(", ")} von Normal.
+Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (\`HARD\` in \`balance.ts\`). Im Mittel über die drei Spielweisen bleiben Schwer ${CREWS.map((p) => `${pc(share(p, 1), 0)} (${p} P.)`).join(", ")}, Extrem ${CREWS.map((p) => `${pc(share(p, 2), 0)} (${p} P.)`).join(", ")} von Normal.
 
 ### Bezahlte Rechnungen je Runde (Normal, 3 Personen)
 

@@ -344,6 +344,8 @@ export const it: Texts = {
       ["Impegnare", "Mancano soldi o marchi? Potete impegnare pezzi dello scafandro. Ha degli svantaggi finché qualcuno non li riscatta."],
       ["Probabilità oneste", "Ogni tavolo mostra quanto spesso vince e quanto paga. Il caso arriva dal server di gioco e non ha memoria. Giocate sempre e solo per gettoni senza valore."],
       ["Sciocchezze a bordo", "Gli amici si possono portare, lanciare e prendere per mano: accovacciati e afferra. Chi si dimena si libera. Il carretto dà popcorn e quasi tutto si può lanciare e impilare."],
+      ["Compagni di bordo", "Se giochi da solo, Kalle e Jette vengono con te. Chiamali a un tavolo e faranno piccole puntate. Chiamali vicino a un oggetto e te lo porteranno. Puoi disattivarli nelle impostazioni."],
+      ["Area giochi", "Qui puoi provare tutto: la cassetta degli attrezzi dà soldi, oggetti ed eventi, cambia sala e ferma l'orologio. Niente medaglie né salvataggi."],
     ],
   },
   tour: {

@@ -344,6 +344,8 @@ export const fr: Texts = {
       ["Mettre en gage", "Il manque de l'argent ou du laiton ? Vous pouvez mettre en gage des pièces du scaphandre. Cela a des inconvénients jusqu'à ce que quelqu'un les rachète."],
       ["Des chances honnêtes", "Chaque table affiche combien de fois elle gagne et ce qu'elle paie. Le hasard vient du serveur de jeu et n'a pas de mémoire. Vous ne jouez que pour des jetons sans valeur."],
       ["Bêtises à bord", "On peut porter ses amis, les lancer et les prendre par la main : baisse-toi et attrape. Gigoter libère. Le chariot donne du pop-corn, et presque tout se lance et s'empile."],
+      ["Camarades de bord", "En solo, Kalle et Jette t'accompagnent. Appelle-les à une table : ils misent un peu. Appelle-les vers un objet : ils te l'apportent. Tu peux les désactiver dans les réglages."],
+      ["Bac à sable", "Ici, essaie tout : la boîte à outils fournit argent, objets et événements, change de salle et arrête l'horloge. Pas de succès ni de sauvegardes."],
     ],
   },
   tour: {

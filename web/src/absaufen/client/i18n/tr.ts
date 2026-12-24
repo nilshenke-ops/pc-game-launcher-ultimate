@@ -345,6 +345,8 @@ export const tr: Texts = {
       ["Rehin", "Para ya da mark mı eksik? Giysi parçalarını rehin verebilirsiniz. Biri geri alana kadar bunun sıkıntıları olur."],
       ["Dürüst şanslar", "Her masa ne sıklıkla kazandırdığını ve ne ödediğini gösterir. Şans oyun sunucusundan gelir ve hafızası yoktur. Her zaman yalnızca değersiz fişlerle oynarsınız."],
       ["Gemide haylazlık", "Arkadaşlarını taşıyabilir, fırlatabilir ve elinden tutabilirsin: çömel ve tut. Çırpınan kurtulur. Arabada patlamış mısır var, neredeyse her şey fırlatılır ve üst üste dizilir."],
+      ["Gemi yoldaşları", "Tek başına oynarken Kalle ve Jette seninle gelir. Onları bir masaya çağır, küçük bahis koyarlar. Bir eşyaya çağır, onu getirirler. Ayarlardan kapatabilirsin."],
+      ["Oyun alanı", "Burada her şeyi dene: alet çantası para, eşya ve olay getirir, salonu değiştirir ve saati durdurur. Başarı ve kayıt yoktur."],
     ],
   },
   tour: {
