@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.226.0 – 2026-12-24
+
+### Neu
+- Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst.
+
+### Verbessert
+- Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse.
+- Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.
+- Das Spiel lädt weniger herunter, weil alte Bilder und Modelle entfernt sind.
+
 ## 3.225.0 – 2026-12-24
 
 ### Neu
