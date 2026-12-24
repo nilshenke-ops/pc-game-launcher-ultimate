@@ -15,7 +15,7 @@ import type { Stance } from "./skeleton";
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
 export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "custom";
 /** Things people do besides playing. */
-export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card";
+export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
 export type Phase = "warmup" | "buy" | "live" | "planted" | "end" | "over";
 export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
@@ -52,7 +52,7 @@ export class Player {
   input: Input = emptyInput(); prevInput: Input = emptyInput();
   skins: Partial<Record<WeaponId, number>> = {};
   /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
-  seat = -1; viewT = 0; pingAt = 0;
+  seat = -1; viewT = 0; pingAt = 0; /** goes on in the body of this bot until the round is over (-1 = own body) */ took = -1;
   constructor(id: number, name: string, squad: 0 | 1, bot: boolean) { this.id = id; this.name = name; this.squad = squad; this.bot = bot; }
   gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : this.slot === 6 ? this.shock : null; }
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
@@ -60,6 +60,8 @@ export class Player {
   speed() { return Math.hypot(this.vx, this.vz); }
   maxSpeed() { const g = this.gun(); return g ? WEAPONS[g.id].moveSpeed : 6.0; }
 }
+/** Everything that belongs to the body and not to the person in it. */
+const BODY_KEYS: (keyof Player)[] = ["alive", "hp", "armor", "helmet", "kit", "x", "y", "z", "vx", "vy", "vz", "px", "py", "pz", "yaw", "pitch", "crouch", "onGround", "airTop", "ladder", "jumpT", "jumpY", "primary", "secondary", "shock", "nades", "resonator", "cockT", "slot", "nade", "drawEnd", "reloading", "rel", "relQuiet", "relT", "relEmpty", "zoom", "zoomT", "zoomNext", "burst", "fnEnd", "shots", "punchP", "punchY", "spreadFire", "inspectEnd", "knifeSwing", "tagEnd", "tagK", "flashEnd", "flashStart", "flashPower", "flashBy", "deadAt", "lastHurtBy", "hurtBy", "stamina", "duckTired", "landT", "ladT", "stepDist"];
 const KNIFE: Gun = { id: "messer", ammo: 0, reserve: 0, skin: 0 };
 
 export type Ev =
@@ -185,6 +187,7 @@ export class Game {
 
   // ---------- rounds ----------
   private startRound() {
+    for (const p of this.players) this.giveBack(p);
     this.round++; this.phase = "buy"; this.phaseEnd = this.time + this.rules.buy; this.pauseEnd = 0; if (this.wantBreak) { this.wantBreak = false; this.phaseEnd += TIMES.pause; this.pauseEnd = this.phaseEnd - this.rules.buy; } this.roundStart = this.time;
     this.nades = []; for (const c of this.clouds) this.world.clearSmoke(c.cells, c.id); this.clouds = []; this.world.fire.fill(0); this.drops = []; this.smokeHoles.clear(); this.world.resetParts(); this.setLoose();
     this.floodLevel = -9; this.world.flood = -9; this.planTag++;
@@ -330,7 +333,21 @@ export class Game {
 
   // ---------- around the match ----------
   /** Ready, time-out, giving up, throwing somebody out, bonus weapon, choice of set. False = not possible now. */
+  /** The bot this person could go on as: `want` if it fits, otherwise any of the own side. */
+  canTake(p: Player, want = -1): Player | null {
+    if (!this.rules.takeover || p.bot || p.alive || this.arena || this.warm || (this.phase !== "live" && this.phase !== "planted")) return null;
+    const l = this.players.filter((o) => o.bot && o.alive && !o.dummy && o.squad === p.squad); return l.find((o) => o.id === want) ?? l[0] ?? null;
+  }
+  /** Two players trade bodies: place, health and everything carried. Names, money and results stay with the person. */
+  private trade(a: Player, b: Player) {
+    const x = a as unknown as Record<string, unknown>, y = b as unknown as Record<string, unknown>; for (const k of BODY_KEYS) { const v = x[k]; x[k] = y[k]; y[k] = v; }
+    if (this.res.carrier === a.id) this.res.carrier = b.id; else if (this.res.carrier === b.id) this.res.carrier = a.id;
+    for (const p of [a, b]) { p.planting = p.defusing = 0; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; p.prevInput = { ...p.input }; }
+  }
+  /** Bodies go back to their owners, so a bot keeps the weapon somebody saved for it. */
+  private giveBack(p: Player) { const b = p.took >= 0 ? this.byId(p.took) : null; p.took = -1; if (b) this.trade(p, b); }
   act(p: Player, a: Act, n = 0): boolean {
+    if (a === "takeover") { if (!this.canTake(p, n)) return false; this.giveBack(p); const b = this.canTake(p, n); if (!b) return false; this.trade(p, b); p.took = b.id; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); this.emit({ t: "draw", id: p.id }); this.radio(p, `Ich mache für ${b.name} weiter.`, `I go on for ${b.name}.`); return true; }
     const people = this.players.filter((o) => !o.bot && !o.dummy), rounds = !this.arena && this.cfg.mode !== "train" && this.phase !== "over";
     if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
     if (a === "card") { if (this.cfg.mode !== "retake" || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }

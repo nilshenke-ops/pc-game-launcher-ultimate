@@ -7,10 +7,10 @@ export interface Rules {
   /** rounds to win, rounds until the sides change (0 = never), what happens at an even score */ target: number; half: number; even: "overtime" | "draw" | "last";
   /** money */ start: number; max: number; win: number; winGoal: number; loss: number; lossStep: number; lossMax: number; /** share of the reward per kill */ reward: number;
   /** seconds */ buy: number; round: number; fuse: number;
-  /** vest, helmet and tool for free */ armour: boolean; /** only hits on the head count */ headOnly: boolean; ammo: boolean; friendly: boolean; flood: boolean;
+  /** vest, helmet and tool for free */ armour: boolean; /** only hits on the head count */ headOnly: boolean; ammo: boolean; friendly: boolean; flood: boolean; /** who is out may go on as a bot of the own side */ takeover: boolean;
   /** stations in play */ sites: "AB" | "A" | "B";
 }
-const BASE: Rules = { def: 5, att: 5, target: 13, half: 12, even: "overtime", start: 800, max: 16000, win: 3250, winGoal: 3500, loss: 1400, lossStep: 500, lossMax: 3400, reward: 1, buy: 15, round: 115, fuse: 40, armour: false, headOnly: false, ammo: false, friendly: false, flood: true, sites: "AB" };
+const BASE: Rules = { def: 5, att: 5, target: 13, half: 12, even: "overtime", start: 800, max: 16000, win: 3250, winGoal: 3500, loss: 1400, lossStep: 500, lossMax: 3400, reward: 1, buy: 15, round: 115, fuse: 40, takeover: true, armour: false, headOnly: false, ammo: false, friendly: false, flood: true, sites: "AB" };
 const FREE: Rules = { ...BASE, start: 16000, round: 600, target: 0, half: 0 };
 export const RULES: Record<Mode, Rules> = {
   match: BASE, short: { ...BASE, target: 7, half: 6 },
@@ -25,7 +25,7 @@ export const RANGE = { def: [1, 5, 1], att: [1, 5, 1], target: [1, 16, 1], start
 export function cleanRules(x: unknown): Partial<Rules> {
   const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>, out: Record<string, unknown> = {};
   for (const [k, [lo, hi]] of Object.entries(RANGE)) { const v = o[k]; if (typeof v === "number" && Number.isFinite(v)) out[k] = Math.min(hi, Math.max(lo, Math.round(v))); }
-  for (const k of ["armour", "headOnly", "ammo", "friendly", "flood"]) if (typeof o[k] === "boolean") out[k] = o[k];
+  for (const k of ["armour", "headOnly", "ammo", "friendly", "flood", "takeover"]) if (typeof o[k] === "boolean") out[k] = o[k];
   if (o.sites === "A" || o.sites === "B" || o.sites === "AB") out.sites = o.sites; if (o.even === "overtime" || o.even === "draw" || o.even === "last") out.even = o.even;
   if (typeof out.target === "number") out.half = Math.max(1, out.target - 1); return out as Partial<Rules>;
 }

@@ -209,7 +209,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 - [x] 9 Formen, Maße in Pixeln, negativer Innenabstand ausgeschlossen, Farbe, Umriss, Punkt, T-Form, Rückstoß folgen
 - [ ] Eigene Einstellung für Zielfernrohr, Live-Vorschau auf mehreren Hintergründen, Teilen als Code, Fadenkreuz eines anderen übernehmen → *Stand:* Vorschau auf drei Hintergründen und Code laufen; Zielfernrohr und Übernehmen im Match fehlen
-- [ ] **Waffenansicht:** Sichtfeld, Abstand, Höhe, links oder rechts, Tastendruck zum Wechseln der Hand
+- [x] **Waffenansicht:** Sichtfeld, Abstand, Höhe, links oder rechts, Tastendruck zum Wechseln der Hand
 
 ### Menüs
 
@@ -263,7 +263,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] Vorgaben vom Team: „Folgt mir“, „Haltet B“, „Werft Rauch“
 - [ ] Sechs Stufen von Einsteiger bis Profi. Unterschiede entstehen durch Zielen, Reaktion und Entscheidungen, nie durch geheimes Wissen.
 - [ ] Beherrschen jeden Modus, jede Karte, jede Waffe, Stockwerke, Türen, Leitern und Flut
-- [ ] Tote können einen Bot des Teams übernehmen, abschaltbar
+- [x] Tote können einen Bot des Teams übernehmen, abschaltbar
 
 ## 19. Rang, Fortschritt und Statistik
 

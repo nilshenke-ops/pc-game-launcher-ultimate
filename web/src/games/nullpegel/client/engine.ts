@@ -27,6 +27,7 @@ import { ViewModel } from "./viewmodel";
 import { Audio } from "./audio";
 import { character } from "./models";
 import type { Settings } from "./settings";
+import { saveSettings } from "./settings";
 import { Pad } from "./pad";
 import { Track } from "./track";
 import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
@@ -51,7 +52,7 @@ export class Engine {
   killfeed: KillEntry[] = []; radio: { t: number; who: string; text: string; team: boolean }[] = []; banner: Banner | null = null;
   hitT = -9; hitHead = false; hitKill = false; hitShow = false; dmgDirs: { a: number; t: number }[] = []; shake = 0; spectate = -1; xpGain = 0; sounds: { at: number; key: string }[] = [];
   autopilot = false; noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
-  showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause") => void = () => {}; onMatchEnd: () => void = () => {};
+  showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause" | "settings") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); private lastAt = new Map<number, [number, number, number]>(); lastSpot = 0;
   pad = new Pad(this); padT = -99; touchT = -99; pings: { t: number; x: number; y: number; z: number; foe: boolean; name: string }[] = [];
   track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; });
@@ -261,7 +262,8 @@ export class Engine {
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
       if (this.drill && !a) { const t = DRILL_KEYS.find(([, code]) => code === e.code); if (t) this.train(t[0]); }
       if (a === "last") this.pendingSlot = this.lastSlot;
-      if (a === "jump" && !this.me.alive) this.nextSpectate();
+      if (a === "jump" && !this.me.alive) this.nextSpectate(); if (a === "use" && !this.me.alive) this.team("takeover", this.spectate);
+      if (a === "hand") { this.settings = { ...this.settings, view: { ...this.settings.view, left: !this.settings.view.left } }; saveSettings(this.settings); this.vm.setView(this.settings.view); this.onAction("settings"); }
     }) as EventListener);
     this.on(window, "keyup", ((e: KeyboardEvent) => { if (this.keys.delete(e.code)) this.keyLog.push({ code: e.code, at: this.when(e), down: false }); if (this.act(e.code) === "score") this.onAction("scoreUp"); }) as EventListener);
     this.on(window, "blur", () => { this.keys.clear(); this.mouse = [false, false]; this.forget(); });
@@ -679,6 +681,7 @@ export class Engine {
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
+      takeover: this.spectating() && g.canTake(me, this.spectate)?.id === this.spectate ? g.byId(this.spectate)!.name : null,
       drill: this.drill ? { pose: this.drill.pose, own: this.drill.own.length, fly: this.noclip, react: this.drill.react ? { state: this.drill.react.state, n: this.drill.react.n, early: this.drill.react.early, shots: [...this.drill.react.shots], hits: [...this.drill.react.hits] } : null } : null,
       door: me.alive && g.phase !== "buy" ? ((i) => (i < 0 ? 0 : g.world.state[i] ? 2 : 1))(g.doorAt(me)) : 0, inSite: !!g.world.site(me.x, me.z, me.y), sites: g.world.m.sites.length, canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
