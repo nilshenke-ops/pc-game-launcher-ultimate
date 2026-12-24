@@ -1,7 +1,7 @@
 // Small building blocks shared by the menus.
 import { useEffect, useRef } from "react";
 import type { BotLevel } from "./sim/data";
-import { ARENAS, MAPS, SMALL, fits } from "./sim/map";
+import { ARENAS, GROUND, MAPS, SMALL, fits } from "./sim/map";
 import type { MapId, Solid } from "./sim/map";
 import type { Mode } from "./sim/game";
 
@@ -39,11 +39,12 @@ export const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
   { v: "containerhof", name: "Containerhof", de: "Klein · Umschlagplatz am Morgen, Zollschuppen, Containerstapel", en: "small · freight yard at dawn, customs shed, container stacks" },
   { v: "eismarkt", name: "Eismarkt", de: "Arena · verschneiter Marktplatz, Wärmehalle mit begehbarem Dach", en: "arena · snowy market square, warming hall with a roof to stand on" },
   { v: "maschinenraum", name: "Maschinenraum", de: "Arena · Schiffsmaschinen auf zwei Ebenen, Galerien und Brücke", en: "arena · ship engines on two levels, galleries and a bridge" },
+  { v: "uebungsplatz", name: "Übungsplatz", de: "Trainingsgelände · Schießbahn bis 38 m, Rückstoßwand, Granatenhaus, Parcours", en: "training ground · firing range up to 38 m, recoil wall, grenade house, course" },
 ];
-const own = (m: MapId, mode: Mode) => Number(mode === "duo" ? SMALL.includes(m) : mode === "ladder" && ARENAS.includes(m));
+const own = (m: MapId, mode: Mode) => Number(mode === "train" ? GROUND.includes(m) : mode === "duo" ? SMALL.includes(m) : mode === "ladder" && ARENAS.includes(m));
 /** The maps a mode is played on, the small ones first where they belong. */
 export const mapsFor = (mode: Mode) => MAP_LIST.filter((m) => fits(m.v, mode)).sort((a, b) => own(b.v, mode) - own(a.v, mode));
 /** Keeps the chosen map if the mode allows it. */
-export const mapFor = (mode: Mode, map: MapId): MapId => mode === "duo" && !SMALL.includes(map) ? SMALL[0] : mode === "ladder" && !ARENAS.includes(map) ? ARENAS[0] : fits(map, mode) ? map : "siel";
+export const mapFor = (mode: Mode, map: MapId): MapId => mode === "train" ? GROUND[0] : mode === "duo" && !SMALL.includes(map) ? SMALL[0] : mode === "ladder" && !ARENAS.includes(map) ? ARENAS[0] : fits(map, mode) ? map : "siel";
 export const MODE_NAME: Record<Mode, [string, string]> = { casual: ["Locker", "Casual"], duo: ["Zu zweit", "Two on two"], retake: ["Rückeroberung", "Retake"], heads: ["Nur Kopftreffer", "Headshots only"], custom: ["Eigenes Spiel", "Custom game"], short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Wettrüsten", "Arms race"], train: ["Training", "Training"] };
 export function Tick({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) { return <button type="button" className={`np-flag ${value ? "on" : ""}`} aria-pressed={value} onClick={() => onChange(!value)}><i />{label}</button>; }

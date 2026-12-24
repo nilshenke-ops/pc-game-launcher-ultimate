@@ -211,7 +211,7 @@ export class Engine {
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
-    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
+    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
     this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
     this.noclip = false; this.drill = cfg.mode === "train" && this.me ? new Drill(this.game, this.me) : null; this.begin(this.me);

@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.242.0 – 2026-12-24
+
+### Neu
+- Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours.
+- Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten.
+### Behoben
+- Nullpegel: Im Training auf Siel steckten zwei Ziele in einer Mauer.
+
 ## 3.241.0 – 2026-12-24
 
 ### Neu
