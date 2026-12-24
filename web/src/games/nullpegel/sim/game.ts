@@ -1,6 +1,6 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SOLID, STARTER, TAG, TIMES, WEAPONS, ZONES, LADDER, kickOf } from "./data";
-import type { BotLevel, GrenadeId, Kind, WeaponId, Zone } from "./data";
+import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, LADDER, kickOf } from "./data";
+import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
 import { MAPS, World } from "./map";
 import type { MapId, Pt } from "./map";
 import type { Mat } from "./map";
@@ -16,7 +16,7 @@ export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
 export interface Input {
   fwd: number; right: number; yaw: number; pitch: number;
   jump: boolean; crouch: boolean; walk: boolean; fire: boolean; alt: boolean; reload: boolean; use: boolean; drop: boolean; inspect: boolean;
-  slot: number; // 1 primary, 2 secondary, 3 knife, 4 grenade, 5 resonator
+  slot: number; // 1 primary, 2 secondary, 3 knife, 4 grenade, 5 resonator, 6 shock device (also by pressing 3 twice)
   /** the view and the share of the tick at the moment of the click */ shotYaw?: number; shotPitch?: number; shotAt?: number;
   nade: GrenadeId | null; // which grenade to hold when slot = 4
 }
@@ -33,7 +33,7 @@ export class Player {
   alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false;
-  primary: Gun | null = null; secondary: Gun | null = null; nades: GrenadeId[] = []; resonator = false;
+  primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
   slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloading = false; /** progress 0 … 1, held back = quiet, moment it began */ rel = 0; relQuiet = false; relT = 0; relEmpty = false; /** telescope: 0 off, 1, 2, and since when */ zoom: 0 | 1 | 2 = 0; zoomT = -9; zoomNext: 0 | 1 | 2 = 0; /** shots left in a burst, changing the silencer until */ burst = 0; fnEnd = 0; /** phase of the steps, drives legs and hit zones */ gait = 0; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
   shots = 0; punchP = 0; punchY = 0; spreadFire = 0; inspectEnd = 0; knifeSwing = 0;
   tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; stepDist = 0; deadAt = 0; spawnProt = 0;
@@ -46,7 +46,7 @@ export class Player {
   /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
   seat = -1; viewT = 0; pingAt = 0;
   constructor(id: number, name: string, squad: 0 | 1, bot: boolean) { this.id = id; this.name = name; this.squad = squad; this.bot = bot; }
-  gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : null; }
+  gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : this.slot === 6 ? this.shock : null; }
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
   get height() { return MOVE.height - (MOVE.height - MOVE.heightCrouch) * this.crouch; }
   speed() { return Math.hypot(this.vx, this.vz); }
@@ -74,7 +74,11 @@ export type Ev =
   | { t: "phase"; phase: Phase }
   | { t: "half" | "overtime" | "matchEnd" }
   | { t: "radio"; id: number; text: string; en: string }
-  | { t: "buy"; id: number; item: BuyItem }
+  | { t: "cock"; id: number }
+  /** The knife met something: "body" or the material of the wall. */
+  | { t: "stab"; id: number; mat: Mat | "body"; x: number; y: number; z: number; nx: number; ny: number; nz: number; back: boolean }
+  | { t: "buy"; id: number; item: BuyItem; /** bought for somebody else */ to?: number }
+  | { t: "wish"; id: number; item: BuyItem }
   | { t: "ping"; id: number; x: number; y: number; z: number; foe: number }
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
   | { t: "spawn"; id: number; yaw: number };
@@ -86,7 +90,7 @@ export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: Grenad
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number; /** somebody of the defence has seen it lying there */ seen: boolean }
 export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
 /** A person in an online match. */
-export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>> }
+export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
 
 export const sideName = (s: Side) => (s === 0 ? "Deichwacht" : "Brandung");
 const rad = Math.PI / 180;
@@ -141,7 +145,7 @@ export class Game {
       const total = 10, humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
       if (seats) for (const squad of [0, 1] as const) {
         const own = (this.ffa ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
-        for (let i = 0; i < 5; i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; } this.players.push(p); }
+        for (let i = 0; i < 5; i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; if (o.load) p.load = cleanLoadout(o.load); } this.players.push(p); }
       } else      for (let i = 0; i < total; i++) {
         const squad: 0 | 1 = this.ffa ? ((i % 2) as 0 | 1) : i < 5 ? humanSquad : ((1 - humanSquad) as 0 | 1);
         const human = i < humans;
@@ -161,12 +165,12 @@ export class Game {
     for (const p of this.players) {
       const s = this.side(p), spot = this.world.m.spawns[s][counters[s]++ % 5];
       if (!p.alive) { p.primary = null; p.armor = 0; p.helmet = false; p.kit = false; p.nades = []; }
-      if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(STARTER[s], p);
+      if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(p.load[s][0][0], p); if (p.shock) p.shock.ammo = 1;
       if (s === 0 && !p.alive) p.kit = false;
       for (const g of [p.primary, p.secondary]) if (g) { g.ammo = WEAPONS[g.id].mag; g.reserve = WEAPONS[g.id].reserve; g.part = 0; } // every round starts with full magazines
       p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
       p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
-      p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.shots = 0; p.punchP = p.punchY = 0;
+      p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.wish = null; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false;
     }
     for (const p of this.players) this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
@@ -198,8 +202,8 @@ export class Game {
     p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z, (best.y ?? 0.6) + 0.3); p.vx = p.vy = p.vz = 0;
     p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z, best.y); p.input.yaw = p.yaw;
     if (this.cfg.mode === "ladder") { this.arm(p); p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); return; }
-    if (!p.secondary) p.secondary = this.newGun(p.squad ? "krabbe" : "moewe", p);
-    if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
+    if (!p.secondary) p.secondary = this.newGun(p.load[p.squad][0][0], p);
+    if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher", "seeschwalbe", "barsch", "schwarm", "kutter", "barkasse", "lotse_s", "harpune", "sextant", "schott", "dorsch"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
     else { p.primary.ammo = WEAPONS[p.primary.id].mag; p.primary.reserve = WEAPONS[p.primary.id].reserve; }
     p.secondary.ammo = WEAPONS[p.secondary.id].mag; p.slot = 1; p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
   }
@@ -258,7 +262,7 @@ export class Game {
     if (reset) for (const p of this.players) { this.strip(p, false); p.money = this.overtime ? MATCH.overtimeMoney : ECON.start; this.loss = [0, 0]; }
     this.startRound();
   }
-  private strip(p: Player, keepMoney: boolean) { p.primary = null; p.secondary = null; p.nades = []; p.armor = 0; p.helmet = false; p.kit = false; p.alive = false; if (!keepMoney) p.money = ECON.start; }
+  private strip(p: Player, keepMoney: boolean) { p.primary = null; p.secondary = null; p.shock = null; p.nades = []; p.armor = 0; p.helmet = false; p.kit = false; p.alive = false; if (!keepMoney) p.money = ECON.start; }
 
   // ---------- console helpers ----------
   addBot(squad: 0 | 1): Player | null {
@@ -279,6 +283,8 @@ export class Game {
     if (f) { x = f.x; y = f.y + f.height * 0.6; z = f.z; } else { x = clamp(x, 0, this.world.w - 0.01); z = clamp(z, 0, this.world.d - 0.01); y = clamp(y, -4, 20); }
     this.emit({ t: "ping", id: p.id, x, y, z, foe: f ? f.id : -1 }); this.orders.push({ by: p.id, squad: p.squad, x, y, z, foe: f ? f.id : -1 }); if (this.orders.length > 8) this.orders.shift(); return true;
   }
+  /** Ask the team for something („can somebody buy me …"); the same again takes it back. */
+  wish(p: Player, item: BuyItem | null) { if (this.arena || this.cfg.mode === "train" || (this.phase !== "buy" && !this.lateBuy(p))) return; p.wish = item && p.wish !== item && !(item in GRENADES && p.nades.length >= MAX_GRENADES) ? item : null; if (p.wish) this.emit({ t: "wish", id: p.id, item: p.wish }); }
   canBuy(p: Player) { if (this.cfg.mode === "ladder") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
   /** The first seconds of the round: buying goes on where the team started. */
   lateBuy(p: Player) { return this.phase === "live" && this.buyLeft() > 0 && this.world.m.spawns[this.side(p)].some((s) => Math.hypot(s.x - p.x, s.z - p.z) < TIMES.buyArea); }
@@ -291,7 +297,7 @@ export class Game {
   buyable(p: Player, item: BuyItem, forId = -1): string | null {
     if (!this.canBuy(p)) return "Kaufphase vorbei";
     const t = this.buyFor(p, forId), s = this.side(t), free = this.arena || this.cfg.mode === "train";
-    if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; if (!free && (t.primary?.id === item || t.secondary?.id === item)) return "Schon vorhanden"; }
+    if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; if (w.slot === "shock" ? !!t.shock : !free && (t.primary?.id === item || t.secondary?.id === item)) return "Schon vorhanden"; if (!free && !p.bot && w.slot !== "shock" && !(t !== p && t.wish === item) && !p.load[this.side(p)].some((l) => l.includes(w.id))) return "Nicht in deiner Auswahl"; }
     if (item === "kit" && s !== 0) return "Nur Deichwacht";
     if (item === "vest" && t.armor >= 100) return "Schon vorhanden";
     if (item === "vestHelmet" && t.armor >= 100 && t.helmet) return "Schon vorhanden";
@@ -304,7 +310,8 @@ export class Game {
     if (this.buyable(p, item, forId)) return false;
     const free = this.arena || this.cfg.mode === "train", t = this.buyFor(p, forId), price = this.priceFor(t, item), b: Bought = { item, price, forId: t.id };
     if (!free) p.money -= price;
-    if (item in WEAPONS) {
+    if (item === "zitterrochen") t.shock = this.newGun(item, t);
+    else if (item in WEAPONS) {
       const k = WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary", old = t[k]; b.old = old; b.slot = t.slot;
       if (old) { this.dropGun(t, old); b.drop = this.nextId - 1; }
       t[k] = this.newGun(item as WeaponId, t); if (k === "primary") t.slot = 1; else if (!t.primary) t.slot = 2;
@@ -312,13 +319,14 @@ export class Game {
     else if (item === "kit") t.kit = true;
     else { b.armor = t.armor; b.helmet = t.helmet; t.armor = 100; if (item === "vestHelmet") t.helmet = true; }
     if (!free) p.bought.push(b);
-    this.emit({ t: "buy", id: p.id, item });
+    if (t.wish === item || (t.wish && t.wish in WEAPONS && item in WEAPONS && WEAPONS[t.wish as WeaponId].slot === WEAPONS[item as WeaponId].slot)) t.wish = null;
+    this.emit({ t: "buy", id: p.id, item, to: t === p ? undefined : t.id });
     return true;
   }
   /** Everything sensible for the money at hand: weapon of the side, protection, tool, then grenades. Leaves the rest for the next round if it is not enough for a real weapon. */
   autoBuy(p: Player) {
-    const s = this.side(p), rifle: WeaponId = s ? "brecher" : "lotse", W = (id: WeaponId) => WEAPONS[id].price, armour = this.priceFor(p, "vestHelmet"), all: BuyItem[] = [];
-    if (!p.primary) { if (p.money >= W(rifle) + armour) all.push(rifle); else if (p.money >= W("stint") + EQUIP.vest) all.push("stint"); }
+    const s = this.side(p), W = (id: WeaponId) => WEAPONS[id].price, armour = this.priceFor(p, "vestHelmet"), all: BuyItem[] = [], mine = (want: WeaponId[], g: number) => [...want, ...p.load[s][g].filter((w) => WEAPONS[w].kind === "rifle" || WEAPONS[w].kind === "smg").sort((a, b) => W(b) - W(a))].filter((w) => p.load[s][g].includes(w));
+    if (!p.primary) { const rifle = mine(s ? ["brecher"] : ["lotse", "lotse_s"], 2).find((w) => p.money >= W(w) + armour), small = mine([], 1).filter((w) => W(w) < 2000).find((w) => p.money >= W(w) + EQUIP.vest); if (rifle) all.push(rifle); else if (small) all.push(small); }
     all.push("vestHelmet", "vest"); if (s === 0) all.push("kit"); all.push("nebel", "blitz", "spreng", "brand", "blitz"); let n = 0; for (const it of all) if (this.buy(p, it)) n++; return n;
   }
   /** Which purchase „give back" would undo (-1 = none). Weapons only while they are still in the hands of that person. */
@@ -326,6 +334,7 @@ export class Game {
     if (this.phase !== "buy" && !this.lateBuy(p)) return -1; const t = this.buyFor(p, forId).id;
     for (let i = p.bought.length - 1; i >= 0; i--) {
       const b = p.bought[i]; if (b.item !== item || b.forId !== t) continue; const o = this.byId(b.forId); if (!o?.alive) return -1;
+      if (item === "zitterrochen") return o.shock?.ammo ? i : -1;
       if (item in WEAPONS) return o[WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary"]?.id === item && !this.used(o, item as WeaponId) ? i : -1;
       if (item in GRENADES) return o.nades.includes(item as GrenadeId) ? i : -1;
       if (item === "kit") return o.kit ? i : -1;
@@ -340,10 +349,11 @@ export class Game {
   sell(p: Player, item: BuyItem, forId = -1): boolean {
     const i = this.refundable(p, item, forId); if (i < 0) return false;
     const b = p.bought[i], t = this.byId(b.forId)!;
-    if (item in WEAPONS) {
+    if (item === "zitterrochen") { t.shock = null; if (t.slot === 6) t.slot = 3; }
+    else if (item in WEAPONS) {
       const k = WEAPONS[item as WeaponId].slot === "primary" ? "primary" : "secondary", lies = this.drops.findIndex((d) => d.id === b.drop);
       // the old weapon comes back unless somebody has picked it up meanwhile
-      if (b.old && lies >= 0) { this.drops.splice(lies, 1); t[k] = b.old; } else t[k] = k === "secondary" ? this.newGun(STARTER[this.side(t)], t) : null;
+      if (b.old && lies >= 0) { this.drops.splice(lies, 1); t[k] = b.old; } else t[k] = k === "secondary" ? this.newGun(t.load[this.side(t)][0][0], t) : null;
       t.slot = b.slot === 1 && !t.primary ? 2 : b.slot ?? t.slot;
     } else if (item in GRENADES) { t.nades.splice(t.nades.lastIndexOf(item as GrenadeId), 1); if (t.slot === 4 && !t.nades.length) t.slot = t.primary ? 1 : 2; }
     else if (item === "kit") t.kit = false;
@@ -419,7 +429,7 @@ export class Game {
       const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
     }
     let max = p.maxSpeed();
-    if (p.zoom) max *= 0.55; // scoped
+    if (p.zoom) max *= WEAPONS[p.gun()?.id ?? "messer"].kind === "rifle" ? 0.75 : 0.55; // scoped
     if (inp.walk) max *= MOVE.walkShare; if (p.crouch > 0.5) max *= MOVE.crouchShare / (inp.walk ? MOVE.walkShare : 1);
     if (this.time < p.tagEnd) max *= 1 - p.tagK * Math.min(1, (p.tagEnd - this.time) / (MOVE.tagTime * 0.6)); // the hit wears off softly
     max *= 1 - p.stamina / 100;
@@ -532,15 +542,15 @@ export class Game {
 
   // ---------- weapons ----------
   private switchSlot(p: Player) {
-    const inp = p.input; let want = inp.slot;
+    const inp = p.input; let want = inp.slot; if (want === 3 && p.slot === 3 && p.shock) want = 6; // the same key goes on to the shock device
     if (want === 4 && inp.nade && p.nades.includes(inp.nade) && (p.slot !== 4 || p.nade !== inp.nade)) { p.nade = inp.nade; this.setSlot(p, 4); return; }
     if (!want || want === p.slot) return;
-    if (want === 1 && !p.primary) return; if (want === 2 && !p.secondary) return; if (want === 4 && !p.nades.length) return; if (want === 5 && !p.resonator) return;
+    if (want === 1 && !p.primary) return; if (want === 2 && !p.secondary) return; if (want === 4 && !p.nades.length) return; if (want === 5 && !p.resonator) return; if (want === 6 && !p.shock) return;
     if (want === 4) p.nade = p.nades[0];
     this.setSlot(p, want);
   }
   private setSlot(p: Player, s: number) {
-    this.stopReload(p); p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0;
+    this.stopReload(p); p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.cockT = 0;
     p.slot = s; p.inspectEnd = 0; p.shots = 0;
     const g = p.gun(); p.drawEnd = this.time + (g ? WEAPONS[g.id].draw : 0.45); this.emit({ t: "draw", id: p.id, w: g?.id });
   }
@@ -551,7 +561,8 @@ export class Game {
     if (p.ladder) a += d.spread.move * 0.8; else if (!p.onGround) a += d.spread.air; else if (this.time - p.landT < MOVE.landTime) a += d.spread.move * (1 - (this.time - p.landT) / MOVE.landTime);
     if (p.crouch > 0.5 && p.onGround) a *= d.spread.crouch;
     if (g.fn) a *= d.fn === "burst" ? FN.burst.spread : FN.silencer.spread;
-    if (d.scope) a += SCOPE.hip * (p.zoom ? Math.max(0, 1 - (this.time - p.zoomT) / SCOPE.settle) : 1);
+    if (d.scope && d.kind === "rifle") { if (p.zoom) a *= SCOPE.rifle; }
+    else if (d.scope) a += SCOPE.hip * (p.zoom ? Math.max(0, 1 - (this.time - p.zoomT) / SCOPE.settle) : 1);
     return a;
   }
   /** Loud or not: with the silencer on (or never off) a shot carries less far. */
@@ -574,7 +585,7 @@ export class Game {
   }
   private setZoom(p: Player, z: 0 | 1 | 2) { if (p.zoom === z) return; if (!p.zoom && z) p.zoomT = this.time; p.zoom = z; this.emit({ t: "zoom", id: p.id, z }); }
   private weaponLogic(p: Player, dt: number) {
-    const inp = p.input, g = p.gun(), t = this.time;
+    const inp = p.input, g = p.gun(), t = this.time; if (p.shock && !p.shock.ammo && t >= (p.shock.part ?? 0)) p.shock.ammo = 1;
     p.spreadFire = g ? p.spreadFire * Math.exp(-WEAPONS[g.id].spread.recover * dt) : 0;
     const firing = inp.fire || p.burst > 0;
     if (!firing || t - p.lastFire > 0.45) { p.punchP *= Math.exp(-dt * 6.5); p.punchY *= Math.exp(-dt * 6.5); if (t - p.lastFire > 0.3) p.shots = Math.max(0, p.shots - dt * 24); }
@@ -587,7 +598,7 @@ export class Game {
     if (p.reloading) { this.reload(p, g, dt); if (p.reloading) return; }
     if (p.fnEnd) { if (t < p.fnEnd) return; p.fnEnd = 0; g.fn = g.fn ? 0 : 1; }
     const wantReload = (inp.reload && !p.prevInput.reload) || (g.ammo === 0 && inp.fire && d.mag > 0 && !p.burst);
-    if (wantReload && d.mag > 0 && g.ammo < d.mag && (g.reserve > 0 || this.cfg.infiniteAmmo)) {
+    if (wantReload && d.kind !== "shock" && d.mag > 0 && g.ammo < d.mag && (g.reserve > 0 || this.cfg.infiniteAmmo)) {
       p.reloading = true; p.rel = g.ammo ? 0 : g.part ?? 0; p.relT = t; p.relQuiet = false; p.relEmpty = g.ammo === 0; p.inspectEnd = 0; p.shots = 0; p.burst = 0; this.setZoom(p, 0); p.zoomNext = 0;
       this.emit({ t: "reload", id: p.id, w: g.id }); return;
     }
@@ -596,8 +607,16 @@ export class Game {
       if (t >= p.nextFire && (inp.fire || inp.alt)) { const heavy = inp.alt && !inp.fire; p.nextFire = t + (heavy ? 1.0 : 0.45); p.knifeSwing = t; p.inspectEnd = 0; this.emit({ t: "knife", id: p.id, hard: heavy ? 1 : 0 }); this.knife(p, heavy); }
       return;
     }
+    // revolver: the hammer has to go back first; the second key pulls it over with the free hand, at once but wild
+    if (d.cock && g.ammo > 0) {
+      if (inp.alt && t >= p.nextFire) { p.cockT = 0; p.inspectEnd = 0; this.fire(p, g, FAN.spread); p.nextFire = Math.max(p.nextFire, t - dt) + 60 / FAN.rpm; return; }
+      if (!inp.fire) { p.cockT = 0; return; }
+      if (!p.cockT) { if (t >= p.nextFire - d.cock) { p.cockT = t; this.emit({ t: "cock", id: p.id }); } return; }
+      if (t < p.nextFire || t - p.cockT < d.cock) return;
+      p.cockT = 0; p.inspectEnd = 0; this.fire(p, g); p.nextFire = Math.max(p.nextFire, t - dt) + 60 / d.rpm; return;
+    }
     // telescope: off → near → far → off; after a shot with a bolt it comes back by itself
-    if (d.scope) { if (p.zoomNext && t >= p.nextFire - 0.15) { this.setZoom(p, p.zoomNext); p.zoomNext = 0; } else if (alt) { if (p.zoomNext) p.zoomNext = 0; else this.setZoom(p, ((p.zoom + 1) % 3) as 0 | 1 | 2); } }
+    if (d.scope) { if (p.zoomNext && t >= p.nextFire - 0.15) { this.setZoom(p, p.zoomNext); p.zoomNext = 0; } else if (alt) { if (p.zoomNext) p.zoomNext = 0; else this.setZoom(p, ((p.zoom + 1) % (d.scope.length + 1)) as 0 | 1 | 2); } }
     else if (alt && d.fn && !p.burst) { p.inspectEnd = 0; if (d.fn === "burst") g.fn = g.fn ? 0 : 1; else { p.fnEnd = t + FN.silencer.time; } this.emit({ t: "fn", id: p.id, w: g.id, on: g.fn ? 1 : 0 }); if (p.fnEnd) return; }
     const edge = inp.fire && !p.prevInput.fire, burst = d.fn === "burst" && !!g.fn;
     if (p.burst > 0) { if (g.ammo <= 0) p.burst = 0; else if (t >= p.nextFire) { p.burst--; this.fire(p, g); p.nextFire = Math.max(p.nextFire, t - dt) + (p.burst ? FN.burst.gap : FN.burst.pause); } }
@@ -606,14 +625,14 @@ export class Game {
       if (!d.auto) p.triggerHeld = true;
       this.fire(p, g); p.nextFire = Math.max(p.nextFire, t - dt) + 60 / d.rpm; p.inspectEnd = 0; // the rest of the tick counts: 600 a minute are 600, not 549
       if (burst) { p.burst = FN.burst.shots - 1; p.nextFire = t + FN.burst.gap; }
-      if (d.scope && p.zoom) { p.zoomNext = p.zoom; this.setZoom(p, 0); }
+      if (d.bolt && p.zoom) { p.zoomNext = p.zoom; this.setZoom(p, 0); }
     }
     if (!inp.fire) p.triggerHeld = false;
   }
-  private fire(p: Player, g: Gun) {
+  private fire(p: Player, g: Gun, wild = 0) {
     const d = WEAPONS[g.id], inp = p.input;
-    if (!this.cfg.infiniteAmmo) g.ammo--; else if (g.ammo > 1) g.ammo--;
-    const spread = this.inaccuracy(p) * rad, loud = d.fn === "silencer" && g.fn ? FN.silencer.kick : 1;
+    if (d.kind === "shock") { g.ammo = 0; g.part = this.time + SHOCK.recharge; } else if (!this.cfg.infiniteAmmo) g.ammo--; else if (g.ammo > 1) g.ammo--;
+    const spread = (this.inaccuracy(p) + wild) * rad, loud = d.fn === "silencer" && g.fn ? FN.silencer.kick : 1;
     const pat = kickOf(d, Math.floor(p.shots));
     // where the view was at the very moment of the click, not at the end of the tick
     const lookY = inp.shotYaw ?? p.yaw, lookP = inp.shotPitch ?? p.pitch, shotP = lookP + p.punchP * rad * 2, shotY = lookY - p.punchY * rad * 2, back = inp.shotYaw === undefined ? 0 : clamp(inp.shotAt ?? 0, 0, 1) - 1;
@@ -626,7 +645,7 @@ export class Game {
     }
     p.punchP += pat[0] * d.kick * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom; p.punchY += pat[1] * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom;
     p.shots++; p.spreadFire += d.spread.fire; p.lastFire = this.time;
-    this.sound(p, p.x, p.z, this.quietGun(g) ? 26 : 60, "shot");
+    this.sound(p, p.x, p.z, d.kind === "shock" ? 16 : this.quietGun(g) ? 26 : 60, "shot");
   }
   /** Way through the solid from an entry point: length and what is behind, or null when it is thicker than `max`. */
   private through(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number): number | null {
@@ -638,7 +657,7 @@ export class Game {
     const d = WEAPONS[w], gun = p.gun(), silent = gun?.id === w ? this.quietGun(gun) : !!d.silent; let force = d.penetration, mult = 1, sx = ox, sy = oy, sz = oz, travelled = 0, wall = false;
     const hitDone = new Set<number>();
     for (let seg = 0; seg < 6; seg++) {
-      const hit = this.world.trace(sx, sy, sz, dx, dy, dz, 140 - travelled);
+      const hit = this.world.trace(sx, sy, sz, dx, dy, dz, (d.reach ?? 140) - travelled);
       // smoke holes along the ray
       if (seg === 0) this.tearSmoke(sx, sy, sz, dx, dy, dz, Math.min(hit.dist, 40));
       // players in front of the wall
@@ -686,9 +705,10 @@ export class Game {
       if (!this.world.los(p.x, p.eye, p.z, at.x, at.y + 1.1, at.z, false)) continue;
       best = o; bd = d;
     }
-    if (!best) return;
+    if (!best) { const cp = Math.cos(p.pitch), h = this.world.trace(p.x, p.eye, p.z, fx * cp, Math.sin(p.pitch), fz * cp, 1.5); if (h.mat && h.mat !== "smoke" && h.dist < 1.5) this.emit({ t: "stab", id: p.id, mat: h.mat, x: p.x + fx * cp * h.dist, y: p.eye + Math.sin(p.pitch) * h.dist, z: p.z + fz * cp * h.dist, nx: h.normal[0], ny: h.normal[1], nz: h.normal[2], back: false }); return; }
     const back = (-Math.sin(best.yaw) * fx + -Math.cos(best.yaw) * fz) > 0.45; // victim looks the same way → hit from behind
     const dmg = heavy ? (back ? 180 : 65) : back ? 90 : 35;
+    this.emit({ t: "stab", id: p.id, mat: "body", x: best.x, y: best.y + 1.2, z: best.z, nx: 0, ny: 1, nz: 0, back });
     this.damage(best, p, dmg, "chest", "messer", false, best.x, best.y + 1.2, best.z);
   }
   damage(v: Player, a: Player | null, raw: number, zone: Zone, w: WeaponId | GrenadeId | "fall" | "boom", wall: boolean, x: number, y: number, z: number) {
@@ -724,13 +744,13 @@ export class Game {
     if (this.cfg.mode === "train") return;
     // drop the best weapon and the resonator
     if (this.cfg.mode === "ladder") { v.primary = v.secondary = null; v.nades = []; return; }
-    const g = v.primary ?? (v.secondary && v.secondary.id !== STARTER[0] && v.secondary.id !== STARTER[1] ? v.secondary : null);
+    const g = v.primary ?? (v.secondary && ![...STARTERS[0], ...STARTERS[1]].includes(v.secondary.id) ? v.secondary : null);
     if (g) this.drops.push({ id: this.nextId++, gun: { ...g }, res: false, x: v.x, y: v.y + 1, z: v.z, vy: 0, t: this.time });
     if (v.resonator) { v.resonator = false; this.res.state = "dropped"; this.res.carrier = -1; this.drops.push({ id: this.nextId++, gun: null, res: true, x: v.x, y: v.y + 1, z: v.z, vy: 0, t: this.time }); }
     if (!this.arena) { // the dearest grenade and the tool roll stay behind as well, a little apart
       const n = [...v.nades].sort((x, y) => GRENADES[y].price - GRENADES[x].price)[0]; if (n) this.lay(v, { nade: n }, 1); if (v.kit) this.lay(v, { kit: true }, -1);
     }
-    v.primary = null; v.nades = [];
+    v.primary = null; v.shock = null; v.nades = [];
     if (!this.arena) { v.secondary = null; v.armor = 0; v.helmet = false; v.kit = false; }
     // teammates call it out
     const mate = this.players.find((o) => o.alive && o.bot && o.squad === v.squad);
@@ -970,5 +990,5 @@ export class Game {
 }
 export const blastDamage = (d: number) => d >= BLAST.reach ? 0 : BLAST.damage * Math.pow(1 - Math.max(0, d - BLAST.full) / (BLAST.reach - BLAST.full), 1.6);
 
-export const KIND_LABEL: Record<Kind, [string, string]> = { pistol: ["Pistole", "Pistol"], smg: ["Maschinenpistole", "SMG"], shotgun: ["Schrotflinte", "Shotgun"], rifle: ["Sturmgewehr", "Rifle"], sniper: ["Scharfschützengewehr", "Sniper rifle"], mg: ["Maschinengewehr", "Machine gun"], knife: ["Nahkampf", "Melee"] };
+export const KIND_LABEL: Record<Kind, [string, string]> = { pistol: ["Pistole", "Pistol"], smg: ["Maschinenpistole", "SMG"], shotgun: ["Schrotflinte", "Shotgun"], rifle: ["Sturmgewehr", "Rifle"], sniper: ["Scharfschützengewehr", "Sniper rifle"], mg: ["Maschinengewehr", "Machine gun"], knife: ["Nahkampf", "Melee"], shock: ["Elektroschocker", "Shock device"] };
 export const levelSpec = (l: BotLevel) => BOT_LEVELS[l];

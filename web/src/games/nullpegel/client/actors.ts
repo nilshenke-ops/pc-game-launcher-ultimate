@@ -4,6 +4,7 @@ import { TIMES, WEAPONS } from "../sim/data";
 import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
 import { aimed, angles, stanceOf } from "../sim/skeleton";
+import { weaponReady } from "./assets";
 import { BODY, character, kitModel, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
 import type { Rig } from "./models";
 import { Ragdoll } from "./ragdoll";
@@ -37,7 +38,7 @@ export class Actors {
   onKill(id: number, fromX: number, fromZ: number, push = 1.8, head = false) { const a = this.actors.get(id); if (a) { a.from = [fromX, fromZ, push]; a.headShot = head; } }
   /** End of the barrel of somebody else, in the world. */
   muzzle(p: Player): THREE.Vector3 {
-    const a = this.actors.get(p.id), g = p.gun(); if (a?.gun && g && a.rig.root.visible) { a.gun.updateWorldMatrix(true, false); return a.gun.localToWorld(spot(g.id, "muzzle", !!g.fn && WEAPONS[g.id].fn === "silencer")); }
+    const a = this.actors.get(p.id), g = p.gun(); if (a?.gun && g && a.rig.root.visible) { a.gun.updateWorldMatrix(true, false); return a.gun.localToWorld(spot(g.id, g.id === "zwilling" && g.ammo % 2 ? "muzzle2" : "muzzle", !!g.fn && WEAPONS[g.id].fn === "silencer")); }
     return new THREE.Vector3(p.x - Math.sin(p.yaw) * 0.75 + Math.cos(p.yaw) * 0.18, p.eye - 0.18, p.z - Math.cos(p.yaw) * 0.75 - Math.sin(p.yaw) * 0.18);
   }
   beep() { this.resPulse = 1; }
@@ -55,11 +56,11 @@ export class Actors {
       r.root.position.set(x, y, z);
       if (p.alive || !a.doll) r.root.rotation.set(0, p.yaw, 0);
       // weapon in hand
-      const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: 0, fn: 0 } : null, bare = !!g?.fn && WEAPONS[g.id].fn === "silencer";
-      const key = g ? `${g.id}:${g.skin}:${bare}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
+      const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: 0, fn: 0 } : p.slot === 6 ? p.shock : null, bare = !!g?.fn && WEAPONS[g.id].fn === "silencer";
+      const have = !g || weaponReady(g.id), key = !have ? "wait" : g ? `${g.id}:${g.skin}:${bare}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
       if (key !== a.gunId) {
         if (a.gun) r.hand.remove(a.gun); a.gun = null; a.gunId = key;
-        if (g) a.gun = plainWeapon(g.id, g.skin, p.id * 0.13, bare); else if (p.slot === 4 && p.nade) a.gun = nadeModel(p.nade); else if (p.slot === 5) { a.gun = resonatorModel(); a.gun.scale.setScalar(0.7); }
+        if (!have) a.gun = null; else if (g) a.gun = plainWeapon(g.id, g.skin, p.id * 0.13, bare); else if (p.slot === 4 && p.nade) a.gun = nadeModel(p.nade); else if (p.slot === 5) { a.gun = resonatorModel(); a.gun.scale.setScalar(0.7); }
         if (a.gun) { a.gun.position.set(-0.03, 0, -0.085); r.hand.add(a.gun); }
       }
       this.animate(a, game, dt, alpha);
@@ -69,6 +70,7 @@ export class Actors {
     const dseen = new Set<number>();
     for (const d of game.drops) {
       dseen.add(d.id); let o = this.drops.get(d.id);
+      if (!o && d.gun && !weaponReady(d.gun.id)) continue;
       if (!o) { o = d.res ? resonatorModel() : d.nade ? nadeModel(d.nade) : d.kit ? kitModel() : plainWeapon(d.gun!.id, d.gun!.skin, d.id * 0.31, !!d.gun!.fn && WEAPONS[d.gun!.id].fn === "silencer"); if (d.gun || d.nade) { o.rotation.set(0, d.id * 1.7, Math.PI / 2); } else if (d.kit) o.rotation.y = d.id * 1.7; this.scene.add(o); this.drops.set(d.id, o); }
       o.position.set(d.x, d.y + (d.res ? 0 : 0.04), d.z); if (!d.res) o.rotation.y += dt * 0.0;
     }
@@ -104,17 +106,17 @@ export class Actors {
     // hand targets in torso space; both arms are solved with IK so they really hold the weapon
     const { hr } = q; let hl: [number, number, number] = q.hl;
     // long weapons and pistols: the left hand closes around the real grip point of the weapon and slides back until the arm reaches it
-    const gun = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : null, two = !!gun && gun.id !== "messer" && !p.reloading && !st.work && !p.ladder;
+    const gun = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 6 ? p.shock : null, pair = gun?.id === "zwilling", two = !!gun && !!a.gun && gun.id !== "messer" && !p.reloading && !st.work && !p.ladder;
     if (two) {
-      const o = r.armL[0].position, far = BODY.upper + BODY.fore - 0.012; let h = V3.set(-0.004, 0, 0).add(spot(gun!.id, "hold")); if (kind === "pistol") h = V3.set(-0.026, -0.022, 0);
-      V2.set(0.03, 0, -0.085).applyQuaternion(kind === "pistol" ? LEFT_P : LEFT); hl = [hr[0] - 0.03 + h.x - V2.x, hr[1] + h.y - V2.y, hr[2] - 0.085 + h.z - V2.z];
+      const o = r.armL[0].position, far = BODY.upper + BODY.fore - 0.012; let h = V3.set(-0.004, 0, 0).add(spot(gun!.id, "hold")); if (kind === "pistol" && !pair) h = V3.set(-0.026, -0.022, 0);
+      V2.set(0.03, 0, -0.085); if (!pair) V2.applyQuaternion(kind === "pistol" ? LEFT_P : LEFT); hl = [hr[0] - 0.03 + h.x - V2.x, hr[1] + h.y - V2.y, hr[2] - 0.085 + h.z - V2.z];
       const dx = hl[0] - o.x, dy = hl[1] - o.y, zz = Math.sqrt(Math.max(0, far * far - dx * dx - dy * dy)); hl[2] = Math.max(hl[2], o.z - zz);
     }
     { const k = Math.min(1, dt * 24); a.hr.lerp(V1.set(...aimed(hr, q.free, st.kick, p.ladder)), k); a.hl.lerp(V1.set(...aimed(hl, q.free, st.kick, p.ladder)), k); }
     reach(r.armR, a.hr, POLE.set(0.55, -1, 0.15)); reach(r.armL, a.hl, POLE.set(-0.5, -1, 0.1));
     // the weapon points where the player looks, whatever the forearm does
     r.hand.quaternion.copy(r.armR[0].quaternion).multiply(r.armR[1].quaternion).invert().multiply(Q1.setFromAxisAngle(V2.set(1, 0, 0), q.free + st.kick * 0.05));
-    r.handL.quaternion.copy(r.armL[0].quaternion).multiply(r.armL[1].quaternion).invert().multiply(Q1).multiply(kind === "pistol" ? LEFT_P : LEFT);
+    r.handL.quaternion.copy(r.armL[0].quaternion).multiply(r.armL[1].quaternion).invert().multiply(Q1); if (!pair) r.handL.quaternion.multiply(kind === "pistol" ? LEFT_P : LEFT);
   }
 }
 

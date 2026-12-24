@@ -28,7 +28,7 @@ export class Pad {
       if (me && !me.alive) { if (hit(B.a) || hit(B.rt)) e.nextSpectate(); }
       else if (me) {
         if (hit(B.y)) e.pendingSlot = me.slot === 1 && me.secondary ? 2 : me.primary ? 1 : me.secondary ? 2 : 3;
-        if (hit(B.lb)) e.nextNade(); if (hit(B.down)) e.pendingSlot = 3; if (hit(B.right) && me.resonator) e.pendingSlot = 5; if (hit(B.left) || hit(B.r3)) e.point();
+        if (hit(B.lb)) e.nextNade(); if (hit(B.down)) e.pendingSlot = me.slot === 3 && me.shock ? 6 : 3; if (hit(B.right) && me.resonator) e.pendingSlot = 5; if (hit(B.left) || hit(B.r3)) e.point();
         if (hit(B.up) && e.game?.canBuy(me)) e.onAction("buy");
       }
       if (hit(B.back)) e.onAction("score"); if (this.was[B.back] && !down[B.back]) e.onAction("scoreUp"); if (hit(B.start)) e.onAction("pause");

@@ -4,7 +4,7 @@
 // tick and says how far it got. The guest computes its own player ahead with the same rules and repeats the inputs the host
 // has not counted yet; everybody else is drawn a moment in the past, smoothly between two packets. When a guest fires, the
 // host looks up where the others stood in the picture that guest had on the screen.
-import { TIMES, WEAPONS } from "./data";
+import { TIMES, WEAPONS, cleanLoadout } from "./data";
 import type { GrenadeId, WeaponId } from "./data";
 import { Game, Player, emptyInput } from "./game";
 import { turn } from "./skeleton";
@@ -20,11 +20,12 @@ const num = (v: unknown, lo: number, hi: number, d = 0) => (typeof v === "number
 // ---------- messages ----------
 export type InRow = number[]; // tick number, forward, right, yaw, pitch, buttons, slot, grenade
 export interface Snap { k: "s"; t: number; a: Record<number, number>; p: number[][]; o: number[][]; n: number[][]; e: Ev[] }
-interface SlowPlayer { i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
+const isItem = (x: unknown): x is BuyItem => typeof x === "string" && (Object.hasOwn(WEAPONS, x) || (NADES as string[]).includes(x) || ["vest", "vestHelmet", "kit"].includes(x));
+interface SlowPlayer { /** wish */ wi?: BuyItem | null; i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; /** shock device: 0 none, 1 loaded, else the moment it is loaded again */ g3?: number; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
 export interface Slow { k: "w"; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number }
 export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
-export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "ping"; x: number; y: number; z: number; foe: number };
+export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "wish"; item: BuyItem | null } | { k: "ping"; x: number; y: number; z: number; foe: number };
 
 /** Seen and heard in the moment: may get lost. Everything else about an event must arrive. */
 const LOOSE = new Set<Ev["t"]>(["mag", "zoom", "fn", "shot", "step", "jump", "land", "reload", "draw", "empty", "knife", "inspect", "pickup", "throw", "bounce", "beep", "decoy"]);
@@ -37,7 +38,7 @@ export const packInput = (n: number, i: Input): InRow => [n, r2(i.fwd), r2(i.rig
 export function readInput(r: unknown): { n: number; i: Input } | null {
   if (!Array.isArray(r) || r.length < 8 || !r.every((v) => typeof v === "number" && Number.isFinite(v))) return null;
   const i = emptyInput(), b = r[5] | 0; i.fwd = num(r[1], -1, 1); i.right = num(r[2], -1, 1); i.yaw = num(r[3], -1e4, 1e4); i.pitch = num(r[4], -1.5, 1.5);
-  BITS.forEach((k, j) => { i[k] = !!(b & (1 << j)); }); i.slot = num(r[6], 0, 5) | 0; i.nade = NADES[(r[7] | 0) - 1] ?? null; if (r.length > 10) { i.shotYaw = num(r[8], -1e4, 1e4); i.shotPitch = num(r[9], -1.5, 1.5); i.shotAt = num(r[10], 0, 1); } return { n: r[0], i };
+  BITS.forEach((k, j) => { i[k] = !!(b & (1 << j)); }); i.slot = num(r[6], 0, 6) | 0; i.nade = NADES[(r[7] | 0) - 1] ?? null; if (r.length > 10) { i.shotYaw = num(r[8], -1e4, 1e4); i.shotPitch = num(r[9], -1.5, 1.5); i.shotAt = num(r[10], 0, 1); } return { n: r[0], i };
 }
 const F = { alive: 1, ground: 2, ladder: 4, reload: 8, helmet: 16, kit: 32, res: 64, fire: 128, alt: 256, plant: 512, defuse: 1024, fn: 2048, quiet: 4096, zoom: 8192 };
 const gunOf = (g: Gun | null): [WeaponId, number] | 0 => (g ? [g.id, g.skin] : 0);
@@ -66,7 +67,7 @@ export class NetHost {
   add(s: Seat): boolean {
     const have = this.bySeat(s.seat); if (have) { const l = this.lines.get(s.seat) ?? this.line(s.seat); l.q = []; l.ack = 0; this.greet(s.seat); return true; }
     const g = this.g, was = this.left.get(s.seat), bots = g.players.filter((p) => p.bot && !p.dummy), p = bots.find((b) => b.id === was) ?? bots.find((b) => b.squad === s.squad) ?? bots[0]; if (!p) return false;
-    p.bot = false; p.name = s.name; p.seat = s.seat; p.skins = { ...s.skins }; this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
+    p.bot = false; p.name = s.name; p.seat = s.seat; p.skins = { ...s.skins }; if (s.load) p.load = cleanLoadout(s.load); this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
   }
   /** Somebody is gone: a bot plays on with the same player. */
   drop(seat: number) { const p = this.bySeat(seat); this.lines.delete(seat); if (!p) return; this.left.set(seat, p.id); p.seat = -1; p.bot = true; p.viewT = 0; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; this.bots.addBrain(p); this.force = true; }
@@ -80,8 +81,9 @@ export class NetHost {
       l.q.sort((a, b) => a.n - b.n);
       if (!l.ack && l.q.length > 2) l.q.splice(0, l.q.length - 2); // first packet: start with the newest, else the old ones stay as delay for the whole match
     } else if (m.k === "ping") this.g.ping(p, num(m.x, 0, 999), num(m.y, -9, 99), num(m.z, 0, 999), num(m.foe, -1, 1e6, -1));
+    else if (m.k === "wish") { if (m.item === null || isItem(m.item)) { this.g.wish(p, m.item); this.force = true; } }
     else if (m.k === "buy" && typeof m.item === "string") {
-      const ok = m.item in WEAPONS || (NADES as string[]).includes(m.item) || ["vest", "vestHelmet", "kit"].includes(m.item); if (!ok) return;
+      if (!isItem(m.item)) return;
       if (m.sell) this.g.sell(p, m.item, num(m.forId, -1, 1e6, -1)); else this.g.buy(p, m.item, num(m.forId, -1, 1e6, -1)); this.force = true;
     }
   }
@@ -103,7 +105,7 @@ export class NetHost {
     const g = this.g; if (!this.lines.size) { this.loose.length = this.firm.length = 0; return; }
     for (const e of g.events) if (LOOSE.has(e.t)) this.loose.push(cut(e)); else this.firm.push(cut(e));
     if (g.tick % this.every) return;
-    const key = JSON.stringify([g.phase, g.round, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.secondary?.id, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
+    const key = JSON.stringify([g.phase, g.round, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.secondary?.id, p.shock?.ammo, p.wish, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
     const phase = this.firm.some((e) => e.t === "phase" || e.t === "half" || e.t === "overtime"); // the frame of the match goes first
     if (phase || this.force || (key !== this.key && now - this.slowAt > 0.15) || now - this.slowAt > 1) { this.key = key; this.slowAt = now; this.force = false; this.send(this.slow()); }
     for (const c of g.clouds) if (!this.clouds.has(c.id)) { this.clouds.add(c.id); if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }); }
@@ -113,7 +115,7 @@ export class NetHost {
   private slow(): Slow {
     const g = this.g;
     return { k: "w", t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })), lo: g.loss, or: g.otRound, rt: r3(g.roundStart),
-      p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought.map((b) => ({ item: b.item, price: b.price, forId: b.forId })) : [], nd: g.phase === "buy" || g.lateBuy(p) ? p.nades.map((n) => NADES.indexOf(n)) : null })),
+      p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), wi: p.wish ?? undefined, g3: p.shock ? p.shock.ammo ? 1 : r3(p.shock.part ?? 2) : 0, m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought.map((b) => ({ item: b.item, price: b.price, forId: b.forId })) : [], nd: g.phase === "buy" || g.lateBuy(p) ? p.nades.map((n) => NADES.indexOf(n)) : null })),
       d: g.drops.slice(-24).map((d) => ({ ...d, x: r2(d.x), y: r2(d.y), z: r2(d.z), vy: r2(d.vy), t: r2(d.t) })), c: g.clouds.filter((c) => c.cells.length).map((c) => ({ id: c.id, kind: c.kind, x: r2(c.x), y: r2(c.y), z: r2(c.z), end: r3(c.end), owner: c.owner })) };
   }
   private snap(): Snap {
@@ -136,6 +138,7 @@ export class NetGuest {
     const c: Partial<Config> = { ...cfg, humans: 0 }; this.g = new Game(c); this.g.puppet = true; this.g.events.length = 0; this.g.players = []; this.g.drops = [];
     const g = this.g; g.buy = (_p, item, forId = -1) => { if (g.buyable(_p, item, forId)) return false; this.send({ k: "buy", item, forId }); return true; };
     g.ping = (_p, x, y, z, foe = -1) => { if (g.ffa || !_p.alive || g.time < _p.pingAt) return false; _p.pingAt = g.time + 0.7; this.send({ k: "ping", x: r2(x), y: r2(y), z: r2(z), foe }); return true; };
+    g.wish = (_p, item) => { this.send({ k: "wish", item: item && _p.wish !== item ? item : null }); };
     g.sell = (_p, item, forId = -1) => { if (g.refundable(_p, item, forId) < 0) return false; this.send({ k: "buy", item, forId, sell: true }); return true; };
   }
   /** `now` in seconds, any clock that only goes forward. */
@@ -168,7 +171,8 @@ export class NetGuest {
     const ids = new Set(m.p.map((p) => p.i)); g.players = g.players.filter((p) => ids.has(p.id));
     for (const s of m.p) {
       let p = g.byId(s.i); if (!p) { p = new Player(s.i, s.n, s.q, true); p.x = p.px = -50; g.players.push(p); }
-      p.name = s.n; p.squad = s.q; p.seat = s.s; p.bot = !!s.b; p.money = s.m; p.bought = s.bo; if (s.nd && s.i !== this.id) p.nades = s.nd.map((i) => NADES[i]).filter(Boolean); STAT.forEach((k, i) => { p.stats[k] = s.st[i] ?? 0; });
+      p.name = s.n; p.squad = s.q; p.seat = s.s; p.bot = !!s.b; p.money = s.m; p.bought = s.bo; p.wish = s.wi && isItem(s.wi) ? s.wi : null; if (s.nd && s.i !== this.id) p.nades = s.nd.map((i) => NADES[i]).filter(Boolean); STAT.forEach((k, i) => { p.stats[k] = s.st[i] ?? 0; });
+      if (!s.g3) p.shock = null; else { p.shock ??= g.newGun("zitterrochen"); p.shock.ammo = s.g3 === 1 ? 1 : 0; if (s.g3 !== 1) p.shock.part = s.g3; }
       for (const [k, w] of [["primary", s.g1], ["secondary", s.g2]] as const) if (!w) p[k] = null; else if (w[0] in WEAPONS && p[k]?.id !== w[0]) { p[k] = { ...g.newGun(w[0]), skin: w[1] }; if (p.id === this.id) this.ownT = -9; } else if (p[k]) p[k]!.skin = w[1];
     }
     g.players.sort((a, b) => a.id - b.id); this.me = g.byId(this.id);

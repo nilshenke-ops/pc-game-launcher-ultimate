@@ -11,25 +11,27 @@ import { skinMaterial } from "./skins";
 type Std = THREE.MeshStandardMaterial;
 const each = (o: THREE.Object3D, f: (m: THREE.Mesh) => void) => o.traverse((c) => { if ((c as THREE.Mesh).isMesh) f(c as THREE.Mesh); });
 
-const BARREL = 0.145; // the silencer sits in front of this line (metres from the right hand)
+/** The silencer sits in front of this line (metres from the right hand). */
+const barrel = (id: WeaponId) => id === "lotse_s" ? 0.440 : 0.145;
 const split = new WeakSet<THREE.Object3D>();
-/** The model with the silencer as a part „sil“ of its own, cut out of the body once. */
+/** The model with the silencer as a part „sil“ of its own, cut out of the body once. The pair of pistols gets one slide „bolt“ and „bolt2“ per hand. */
 function whole(id: WeaponId) {
-  const g = model(id); if (WEAPONS[id].fn !== "silencer" || split.has(g)) return g; split.add(g); g.updateMatrixWorld(true); const v = new THREE.Vector3(), add: [THREE.Object3D, THREE.Mesh][] = [];
+  const g = model(id); const pair = id === "zwilling"; if (!pair && WEAPONS[id].fn !== "silencer" || split.has(g)) return g; split.add(g); g.updateMatrixWorld(true); const v = new THREE.Vector3(), add: [THREE.Object3D, THREE.Mesh][] = [];
   each(g, (m) => {
+    if (pair && m.name !== "bolt" && m.parent?.name !== "bolt") return;
     const geo = m.geometry, ix = geo.index, a = geo.attributes.position; if (!ix) return; const rel = new THREE.Matrix4().copy(g.matrixWorld).invert().multiply(m.matrixWorld), front: number[] = [], rest: number[] = [];
-    for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; (t.every((k) => v.fromBufferAttribute(a, k).applyMatrix4(rel).z < -BARREL) ? front : rest).push(...t); }
+    for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; (t.every((k) => { v.fromBufferAttribute(a, k).applyMatrix4(rel); return pair ? v.x < -0.117 : v.z < -barrel(id); }) ? front : rest).push(...t); }
     if (!front.length || !rest.length) return; const mk = (l: number[]) => { const n = new THREE.BufferGeometry(); for (const k in geo.attributes) n.setAttribute(k, geo.attributes[k]); n.setIndex(l); return n; };
-    const s = new THREE.Mesh(mk(front), m.material); s.name = "sil"; m.geometry = mk(rest); add.push([m, s]);
+    const s = new THREE.Mesh(mk(front), m.material); s.name = pair ? "bolt2" : "sil"; m.geometry = mk(rest); add.push([m, s]);
   });
-  for (const [m, s] of add) { s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); m.parent!.add(s); } return g;
+  for (const [m, s] of add) { if (pair && m.name !== "bolt") { m.parent!.parent!.add(s); s.position.copy(m.position); continue; } s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); m.parent!.add(s); } return g;
 }
 /** Weapon with moving parts: nodes „body“, „mag“, „bolt“ and the empty nodes „muzzle“, „eject“, „hold“. Geometry is shared – never dispose it. */
 export function weaponModel(id: WeaponId, skin = 0, seed = 0.37): THREE.Group {
   const g = whole(id).clone(true); each(g, (m) => { m.castShadow = true; if ((m.material as Std).name === "gun") m.material = skinMaterial(m.material as Std, skin, seed); }); return g;
 }
 /** Where something sits on a weapon (metres from the right hand). */
-export const spot = (id: WeaponId, name: "muzzle" | "eject" | "hold", bare = false) => { const p = model(id).getObjectByName(name)?.position.clone() ?? new THREE.Vector3(); if (bare && name === "muzzle") p.z = -BARREL; return p; };
+export const spot = (id: WeaponId, name: "muzzle" | "muzzle2" | "eject" | "hold", bare = false) => { const p = model(id).getObjectByName(name)?.position.clone() ?? new THREE.Vector3(); if (bare && name === "muzzle") p.z = -barrel(id); return p; };
 const merged = new Map<string, { g: THREE.BufferGeometry; m: Std }[]>();
 /** The same weapon with one mesh per material for other players and the ground. */
 export function plainWeapon(id: WeaponId, skin = 0, seed = 0.37, bare = false): THREE.Group {

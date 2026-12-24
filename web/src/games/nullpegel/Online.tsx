@@ -7,15 +7,16 @@ import type { Peer } from "../../lib/play-online";
 import type { Engine } from "./client/engine";
 import type { GuestMsg, HostMsg, NetCfg } from "./sim/net";
 import type { Seat } from "./sim/game";
-import { BOT_LEVELS, WEAPONS } from "./sim/data";
-import type { BotLevel, WeaponId } from "./sim/data";
+import { loadLoadout } from "./client/skins";
+import { BOT_LEVELS, WEAPONS, cleanLoadout } from "./sim/data";
+import type { BotLevel, Loadout, WeaponId } from "./sim/data";
 import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
 import type { Lang } from "./ui";
 
 export const GAME_PATH = "/spiele/nullpegel";
 type Skins = Partial<Record<WeaponId, number>>;
 type LobbyCfg = Pick<NetCfg, "mode" | "map" | "level">;
-type Msg = HostMsg | GuestMsg | { k: "hi"; skins: Skins } | { k: "team"; squad: 0 | 1 } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, 0 | 1>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" };
+type Msg = HostMsg | GuestMsg | { k: "hi"; skins: Skins; load?: unknown } | { k: "team"; squad: 0 | 1 } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, 0 | 1>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" };
 const cleanSkins = (v: unknown): Skins => { const o: Skins = {}; if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) if (k in WEAPONS && Number.isInteger(n) && (n as number) >= 0 && (n as number) < 500) o[k as WeaponId] = n as number; return o; };
 /** Everybody gets a side: old choices stay, newcomers go where fewer people are, never more than five. */
 export function teamsFor(seats: number[], old: Record<number, 0 | 1>): Record<number, 0 | 1> {
@@ -28,22 +29,22 @@ export interface Net { room: ReturnType<typeof useRoom<Msg>>["room"]; cfg: Lobby
 export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: MutableRefObject<Engine | null>; skins: () => Skins; prepare: () => Engine | null; onGame: () => void; onLobby: () => void; L: Lang }): Net {
   const [cfg, setCfgS] = useState<LobbyCfg>({ mode: "short", map: "siel", level: "normal" }), [teams, setTeamsS] = useState<Record<number, 0 | 1>>({}), [playing, setPlayingS] = useState(false), [running, setRunning] = useState(false), [note, setNote] = useState("");
   // the socket callbacks need the newest values at once
-  const st = useRef({ cfg, teams, playing: false, host: 99, seat: -1, peers: [] as Peer[], skins: new Map<number, Skins>(), seed: 0, gone: 0, term: 0, fresh: 0 }), s = st.current;
+  const st = useRef({ cfg, teams, playing: false, host: 99, seat: -1, peers: [] as Peer[], skins: new Map<number, Skins>(), loads: new Map<number, Loadout>(), seed: 0, gone: 0, term: 0, fresh: 0 }), s = st.current;
   const setTeams = (t: Record<number, 0 | 1>) => { s.teams = t; setTeamsS(t); }, setPlaying = (v: boolean) => { s.playing = v; setPlayingS(v); };
   const api = useRef<ReturnType<typeof useRoom<Msg>> | null>(null), cb = useRef({ prepare, onGame, onLobby, skins, L }); cb.current = { prepare, onGame, onLobby, skins, L };
   const tell = (to?: number) => { api.current?.send({ k: "lobby", cfg: s.cfg, teams: s.teams, run: !!eng.current?.host, term: s.term }, to); };
   const hosting = () => s.seat >= 0 && s.seat === s.host;
-  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] ?? 0, skins: n === s.seat ? cb.current.skins() : s.skins.get(n) });
+  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] ?? 0, skins: n === s.seat ? cb.current.skins() : s.skins.get(n), load: n === s.seat ? loadLoadout() : s.loads.get(n) });
   const closeMatch = (why: string) => { window.clearTimeout(s.gone); s.gone = 0; if (!s.playing) return; setPlaying(false); setNote(why); cb.current.onLobby(); };
 
   const onMessage = (m: Msg, from: number) => {
     if (!m || typeof m !== "object") return; const e = eng.current;
     // two devices think they lead (one was away for a while): the later one, else the lower seat
-    if (m.k === "lobby" && from !== s.host && ((m.term ?? 0) > s.term || ((m.term ?? 0) === s.term && hosting() && from < s.seat))) { s.host = from; if (e?.host) e.leaveNet(); api.current?.send({ k: "hi", skins: cb.current.skins() }, from); }
+    if (m.k === "lobby" && from !== s.host && ((m.term ?? 0) > s.term || ((m.term ?? 0) === s.term && hosting() && from < s.seat))) { s.host = from; if (e?.host) e.leaveNet(); api.current?.send({ k: "hi", skins: cb.current.skins(), load: loadLoadout() }, from); }
     if (hosting()) {
-      if (m.k === "hi") { s.skins.set(from, cleanSkins(m.skins)); if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.skins = s.skins.get(from)!; else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
+      if (m.k === "hi") { s.skins.set(from, cleanSkins(m.skins)); s.loads.set(from, cleanLoadout(m.load)); if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.skins = s.skins.get(from)!; else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
       else if (m.k === "team" && !e?.host) { const q = m.squad === 1 ? 1 : 0; if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== from).length < 5) { setTeams({ ...s.teams, [from]: q }); tell(); } }
-      else if (m.k === "i" || m.k === "buy" || m.k === "ping") e?.host?.message(from, m);
+      else if (m.k === "i" || m.k === "buy" || m.k === "wish" || m.k === "ping") e?.host?.message(from, m);
       return;
     }
     if (from !== s.host) return;
@@ -72,7 +73,7 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
   /** Who leads the room, and does everybody have a side? */
   const settle = () => {
     if (!s.peers.some((p) => p.seat === s.host)) { const first = s.host > 7; s.host = lowest(s.peers); if (!first && hosting()) s.term++; } if (s.host > 7) return; setRunning(false);
-    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } else api.current?.send({ k: "hi", skins: cb.current.skins() }, s.host);
+    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } else api.current?.send({ k: "hi", skins: cb.current.skins(), load: loadLoadout() }, s.host);
   };
   /** The host is gone (or silent) in the middle of a match: the next one in the room runs it on, the others just keep playing. */
   const nextHost = () => {

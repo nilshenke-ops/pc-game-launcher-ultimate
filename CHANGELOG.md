@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.224.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker
+- Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen
+- Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit
+- Eigene Schnellkauf-Taste für jeden Gegenstand (Einstellungen → Steuerung)
+### Verbessert
+- Kurze Beschreibung statt Zahlen im Kaufmenü, Werte auf Knopfdruck
+- Kaufmenü und Inventar auf Handy und iPad neu geordnet, Bilder verdecken keine Namen mehr
+- Bots benutzen die neuen Waffen, beide Karten sind neu ausgeglichen
+- Messer klingt am Körper und an der Wand unterschiedlich
+### Behoben
+- Im Training stand „noch Infinity s“ beim Kaufhinweis
+
 ## 3.223.0 – 2026-12-23
 
 ### Neu

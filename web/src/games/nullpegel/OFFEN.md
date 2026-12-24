@@ -10,7 +10,9 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Bewegung in Metern statt in fremden Einheiten:** Reibung 5,2/s, Schub 35 m/s², Schwerkraft 20,3 m/s², Sprung 1,45 m (geduckt 1,75 m). Das Verhältnis von Loslassen zu Gegensteuern entspricht dem Vorbild.
 - **Nachladen:** Der Rest des Magazins ist weg, sobald es heraus ist. Wer dann abbricht, macht beim nächsten Mal dort weiter. Loslassen oder Antippen schaltet von leise auf schnell, ohne von vorn zu beginnen.
 - **Durchschüsse:** Jede Mauer hat ein Material mit einer Tiefe je Meter. Durch ganze Häuser kommt keine Kugel, Kanten, Bretter, Blech und dünne Wände lassen je nach Waffe etwas durch.
-- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen. Das Spannen kommt mit dem Revolver.
+- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen.
+- **Neue Waffen laden nach:** Zum Start kommen die 11 bisherigen, die übrigen 25 im Hintergrund. So bleibt der Einstieg schnell.
+- **Eigene Auswahl** gilt nur für Menschen. Geschenkte und aufgehobene Waffen dürfen außerhalb liegen. Bots erfüllen Wünsche, wenn sie genug Geld übrig haben.
 - **Trefferzonen:** 16 Kapseln aus denselben Gelenkwinkeln, die auch die Figur bewegen. Ausrüstung und Waffe zählen nicht als Körper.
 - **Zurückgeben** geht, solange man kaufen darf und mit der Waffe noch nicht geschossen hat.
 - **Druckwelle:** Sie nimmt den Weg durchs Freie. Wer hinter einer Mauer steht, wird später und schwächer getroffen, ab 24 m Weg gar nicht.

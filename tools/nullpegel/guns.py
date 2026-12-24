@@ -5,6 +5,7 @@ import numpy as np, bpy, bmesh
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glb import Glb, weld
+import more
 C, OUT, WHAT = sys.argv[1], sys.argv[2], sys.argv[3:]; S = 1024
 # name: colour (linear), roughness, metal, colour of worn edges, how worn, takes paint, noise kind
 MATS = {
@@ -264,7 +265,8 @@ def scan(name, src, keep, rot, move, scale, paint, nodes, size=1024, budget=None
     for p, pr in meshes.items(): out.node(p, None, mesh=out.mesh(pr))
     for k, v in nodes.items(): out.node(k, None, translation=list(v))
     out.save(f"{OUT}/{name}.glb"); print(name, n3, "tris", os.path.getsize(f"{OUT}/{name}.glb") // 1024, "KB", flush=True)
-OWN = dict(lotse=lotse, brecher=brecher, stint=stint, kescher=kescher, leuchtturm=leuchtturm, walross=walross, moewe=moewe, anker=anker, messer=messer, nades=nades)
+more.box, more.arc, more.pistol_frame = box, arc, pistol_frame
+OWN = dict(lotse=lotse, brecher=brecher, stint=stint, kescher=kescher, leuchtturm=leuchtturm, walross=walross, moewe=moewe, anker=anker, messer=messer, nades=nades, **more.ALL)
 for k in WHAT or [*OWN, "krabbe", "dorn"]:
     if k in OWN: build(k, OWN[k])
     elif k == "krabbe": q = "service_pistol_"; scan(k, "service_pistol", {q + "pistol_a": "body", q + "hammer_a": "body", q + "trigger_a": "body", q + "slide_a": "bolt", q + "magazine_loaded": "mag"}, 90, (0, .005, .005), 1., lambda c: np.clip(1.3 - (c.max(-1) > .62) * 2., 0, 1), dict(muzzle=(0, .068, -.178), eject=(.012, .072, -.03), hold=(-.004, -.012, 0)), budget=9000, shift={q + "magazine_loaded": (.1, 0, 0)})
