@@ -53,10 +53,15 @@ export function flame(at: [number, number, number], time: { value: number }) {
   o.frustumCulled = false; o.renderOrder = 4; return o;
 }
 
-/** Streaks in a box around the camera. A height picture of the map cuts them off at roofs and decks. */
+const FLAKE = `attribute vec4 seed; uniform float uTime; uniform vec3 uEye; uniform sampler2D uRoof; uniform vec2 uDim, uWind; varying float vA; varying vec2 vS;
+  void main(){ vec3 B = vec3(22.0, 13.0, 22.0); float v = 0.7 + seed.w * 0.7; vec3 p = seed.xyz * B + vec3(uWind.x * 0.55, -v, uWind.y * 0.55) * uTime + vec3(sin(uTime * 0.9 + seed.w * 40.0), 0.0, cos(uTime * 0.7 + seed.x * 40.0)) * 0.28; vec3 lo = uEye - B * 0.5; p = lo + mod(p - lo, B);
+    float roof = -12.0; vec2 q = p.xz / uDim; if (q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) roof = texture2D(uRoof, q).r; float vis = step(roof, p.y), d = distance(p, uEye), r = (0.007 + seed.w * 0.008) + d * 0.0005; vec4 e = viewMatrix * vec4(p, 1.0); e.xy += vec2(position.x, position.y * 2.0 - 1.0) * r;
+    vS = vec2(position.x, position.y * 2.0 - 1.0); vA = vis * smoothstep(0.9, 2.6, d) * (1.0 - smoothstep(7.0, 11.0, d)) * 0.62; gl_Position = vis > 0.5 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0); }`;
+
+/** Rain: streaks, snow: slow turning flakes, both in a box around the camera. A height picture of the map cuts them off at roofs and decks. */
 export class Rain {
   o: THREE.Mesh; private u: Record<string, { value: unknown }>; private tex: THREE.DataTexture;
-  constructor(w: World, n: number) {
+  constructor(w: World, n: number, snow = false) {
     const S = 2, W = w.w * S, D = w.d * S, h = new Float32Array(W * D).fill(-12); for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) { const c = w.m.cells[z * w.w + x].top; for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) h[(z * S + j) * W + x * S + i] = c; }
     for (const s of w.m.solids ?? []) if (!s.only && s.mat !== "rail") for (let z = Math.max(0, Math.floor(s.z0 * S)); z < Math.min(D, Math.ceil(s.z1 * S)); z++) for (let x = Math.max(0, Math.floor(s.x0 * S)); x < Math.min(W, Math.ceil(s.x1 * S)); x++) h[z * W + x] = Math.max(h[z * W + x], s.y1);
     // the working platform of the derrick is an open frame
@@ -65,11 +70,11 @@ export class Rain {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); g.setAttribute("seed", new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
     this.u = { uTime: { value: 0 }, uEye: { value: new THREE.Vector3() }, uRoof: { value: this.tex }, uDim: { value: new THREE.Vector2(w.w, w.d) }, uWind: { value: WIND } };
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec3 uEye; uniform sampler2D uRoof; uniform vec2 uDim, uWind; varying float vA; varying vec2 vS;
+      vertexShader: snow ? FLAKE : `attribute vec4 seed; uniform float uTime; uniform vec3 uEye; uniform sampler2D uRoof; uniform vec2 uDim, uWind; varying float vA; varying vec2 vS;
         void main(){ vec3 B = vec3(26.0, 18.0, 26.0); float v = 15.0 + seed.w * 5.0; vec3 fall = vec3(uWind.x * 4.5, -v, uWind.y * 4.5), p = seed.xyz * B + fall * uTime; vec3 lo = uEye - B * 0.5; p = lo + mod(p - lo, B); float len = 0.34 + seed.w * 0.3; vec3 dir = normalize(fall);
           float roof = -12.0; vec2 q = p.xz / uDim; if (q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) roof = texture2D(uRoof, q).r; float vis = step(roof, p.y - len);
           vec3 side = normalize(cross(dir, p - uEye)); float d = distance(p, uEye), w = 0.0035 + d * 0.00055; vec3 P = p + dir * (position.y - 1.0) * -len * -1.0 + side * position.x * w; vS = position.xy; vA = vis * smoothstep(0.7, 2.2, d) * (1.0 - smoothstep(8.0, 13.0, d)) * 0.30; gl_Position = vis > 0.5 ? projectionMatrix * viewMatrix * vec4(P, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`,
-      fragmentShader: `${DISPLAY} varying float vA; varying vec2 vS; void main(){ gl_FragColor = vec4(npDisplay(vec3(0.76, 0.82, 0.86), 0.93), vA * (1.0 - abs(vS.x)) * smoothstep(0.0, 0.3, vS.y)); }` }));
+      fragmentShader: snow ? `${DISPLAY} varying float vA; varying vec2 vS; void main(){ gl_FragColor = vec4(npDisplay(vec3(0.95, 0.97, 1.0), 0.96), vA * smoothstep(1.0, 0.25, length(vS))); }` : `${DISPLAY} varying float vA; varying vec2 vS; void main(){ gl_FragColor = vec4(npDisplay(vec3(0.76, 0.82, 0.86), 0.93), vA * (1.0 - abs(vS.x)) * smoothstep(0.0, 0.3, vS.y)); }` }));
     this.u.uPost = POST; this.o.frustumCulled = false; this.o.renderOrder = 5;
   }
   update(t: number, eye: THREE.Vector3) { this.u.uTime.value = t; (this.u.uEye.value as THREE.Vector3).copy(eye); }

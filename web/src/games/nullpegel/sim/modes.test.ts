@@ -41,7 +41,7 @@ describe("nullpegel modes", () => {
   });
 });
 describe("nullpegel new modes", () => {
-  for (const [mode, map] of [["duo", "siel"], ["retake", "werft"], ["casual", "speicher"], ["heads", "siel"], ["retake", "speicher"], ["duo", "speicher"], ["retake", "plattform"], ["duo", "plattform"], ["dm", "plattform"], ["retake", "leuchtfeuer"], ["duo", "leuchtfeuer"], ["dm", "leuchtfeuer"], ["retake", "zeche"], ["duo", "zeche"], ["dm", "zeche"]] as const) it(`${mode} on ${map} runs to the end`, () => {
+  for (const [mode, map] of [["duo", "siel"], ["retake", "werft"], ["casual", "speicher"], ["heads", "siel"], ["retake", "speicher"], ["duo", "speicher"], ["retake", "plattform"], ["duo", "plattform"], ["dm", "plattform"], ["retake", "leuchtfeuer"], ["duo", "leuchtfeuer"], ["dm", "leuchtfeuer"], ["retake", "zeche"], ["duo", "zeche"], ["dm", "zeche"], ["retake", "winterhafen"], ["duo", "winterhafen"], ["dm", "winterhafen"]] as const) it(`${mode} on ${map} runs to the end`, () => {
     const { g, bad, used } = play(mode, map, "schwer", 2600, 5); expect(g.phase).toBe("over"); expect(bad).toBe(0); expect(used.size).toBeGreaterThan(2);
     if (mode === "duo") { expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThanOrEqual(9); expect(g.history.every((h) => h.reason !== "boom" || true)).toBe(true); }
     if (mode === "retake") { expect(g.players.filter((p) => g.side(p) === 0).length).toBe(4); expect(g.score[0] + g.score[1]).toBeGreaterThanOrEqual(8); expect(g.score[0]).toBeGreaterThan(0); expect(g.score[1]).toBeGreaterThan(0); }
