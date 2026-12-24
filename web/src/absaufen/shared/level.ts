@@ -165,6 +165,7 @@ export const HARBOUR = {
   shelf: [0, 1, 2, 3, 4].map((i) => ({ x: -6.2 + i * 0.9, y: 1.12, z: -7.5 })),
   hoop: { x: 3.4, y: 2.55, z: 7.6, r: 0.42 }, horn: { x: 5.4, z: 7.9 },
   trampoline: { x0: -4.6, x1: -2.4, z0: 4.6, z1: 6.8, y0: 0, y1: 0.9 },
+  frame: { x: -8.6, z: 2.4 },
   seesaw: { x: 0.2, z: 5.4, half: 1.7 },
   boat: { x0: 8, x1: 12.4, z0: 9.2, z1: 11.6 },
   crate: { x: 0.9, z: -5.9 },
@@ -173,7 +174,7 @@ export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
 export function harbourLevel(section = 0): Level {
-  const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw;
+  const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw, f = HARBOUR.frame;
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });
   const walls: Box[] = [
     wall(-hx - 0.5, -hx, -hz, hz), wall(hx, hx + 0.5, -hz, hz), wall(-hx, hx, -hz - 0.5, -hz),
@@ -186,7 +187,7 @@ export function harbourLevel(section = 0): Level {
   const level: Level = {
     platforms: [
       { x0: -hx, x1: hx, z0: -hz, z1: hz + 0.4, y: 0 }, { x0: b.x0, x1: b.x1, z0: hz + 0.2, z1: b.z1, y: 0.05 }, ...steps, { x0: -9.6, x1: -8, z0: 6.2, z1: 7.8, y: 2 },
-      { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, y: 0.42 }, { x0: s.x - s.half, x1: s.x + s.half, z0: s.z - 0.35, z1: s.z + 0.35, y: 0.4 },
+      { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, y: 0.42 }, { x0: s.x - s.half, x1: s.x + s.half, z0: s.z - 0.35, z1: s.z + 0.35, y: 0.4 }, { x0: f.x - 1.2, x1: f.x + 1.2, z0: f.z - 1.2, z1: f.z + 1.2, y: 4 },
     ],
     ramps: [{ x0: -13, x1: -9.6, z0: 6.2, z1: 7.8, y0: 0, y1: 2 }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],
@@ -194,9 +195,9 @@ export function harbourLevel(section = 0): Level {
       d("office", HARBOUR.office.x, -7.4), d("shop_shelf", -4.4, -7.9), d("shop_till", HARBOUR.till.x, -7.3), d("wardrobe", HARBOUR.wardrobe.x, -8.2), d("mirror", 6.6, -8.4), d("pawn_press", HARBOUR.press.x, -7.7),
       d("notice_board", 13.5, HARBOUR.board.z), d("hoop", HARBOUR.hoop.x, 8.2), d("horn", HARBOUR.horn.x, HARBOUR.horn.z, Math.PI), d("slide", 0, 0), d("trampoline", (t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2),
       d("harbour_lamp", -7, 0), d("harbour_lamp", 1.4, 8.3), d("harbour_lamp", 7, 0), d("harbour_lamp", -11, 3), d("harbour_lamp", 11.6, 6),
-      d("barrel", -13, -3.4), d("crate", -13, -2.2, 0.3), d("rope_coil", 12.8, 7.6), d("lifebuoy", 2.6, -8.7), d("anchor", 13, 3.4, 1.57), d("palm", -13, 2.6), d("palm", 12.9, -7.4),
+      d("barrel", -13, -3.4), d("crate", -13, -2.2, 0.3), d("rope_coil", 12.8, 7.6), d("lifebuoy", 2.6, -8.7), d("anchor", 13, 3.4, 1.57), d("palm", -13, 2.6), d("palm", 12.9, -7.4), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
     ],
-    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }],
+    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }], climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
     spawn: { x: 0, y: 0, z: 0 }, finaleSpawn: { x: 0, y: 0, z: 0 }, lever: { x: 0, y: 0, z: 0 },
   };
   solids(level);

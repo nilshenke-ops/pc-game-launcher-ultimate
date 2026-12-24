@@ -1,0 +1,157 @@
+// Loose things: throwing, stacking, kicking, popcorn, helmets that come off, and walking hand in hand.
+import { PLAYER } from "../shared/balance";
+import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS } from "../shared/level";
+import { groundAt } from "../shared/movement";
+import { LITTER, POPCORN_MAX, thingOf } from "../shared/things";
+import type { PropRow } from "../shared/protocol";
+import { DT, type Player, type Prop } from "./base";
+import { RoomCrowd } from "./crowd";
+
+export abstract class RoomThings extends RoomCrowd {
+  protected scorer = "";
+  private hoopAt = new Map<string, number>();
+  private swings: { p: Player; at: number; yaw: number; force: number }[] = [];
+  protected abstract onPush(p: Player, yaw: number, force?: number): void;
+
+  /** Things to throw about: on free floor, and glasses on every table top without a game. */
+  protected roundProps(): Prop[] {
+    const out: Prop[] = [], l = this.level, clear = (x: number, z: number, y: number) => !l.walls.some((w) => !w.off && x > w.x0 - 0.5 && x < w.x1 + 0.5 && z > w.z0 - 0.5 && z < w.z1 + 0.5 && w.y0 < y + 1.2 && w.y1 > y + 0.05) && Math.abs(groundAt(l, x, z, y + 0.3) - y) < 0.05;
+    for (let h = 0; h < l.halls; h++) {
+      const y = hallY(h);
+      for (const [i, kind] of LITTER[h].entries()) {
+        let x = (i % 2 ? 1 : -1) * 1.8, z = 5 - i * 1.6;
+        for (let k = 0; k < 40; k++) { const a = (this.rng.float() * 2 - 1) * (HALL_X - 2), b = (this.rng.float() * 2 - 1) * (HALL_Z - 3); if (clear(a, b, y) && Math.hypot(a, b - l.spawn.z) > 2.5) { x = a; z = b; break; } }
+        out.push(this.prop(kind, x, y + 0.2, z, `${kind}${h}${i}`));
+      }
+      let n = 0;
+      for (const d of l.decor) if (n < 4 && Math.abs(d.y - y) < 0.1 && ["bar_counter", "side_table", "buffet"].includes(d.model)) out.push(this.prop("glass", d.x + (n % 2 ? 0.12 : -0.12), d.y + TOPS[d.model] + 0.2, d.z, `glass${h}${n++}`));
+    }
+    return out;
+  }
+
+  /** A new place, new things: helmets are back on and nobody holds hands. */
+  protected setProps(list: Prop[]) { this.props = list; this.sentProps.clear(); this.fullAt = 0; for (const p of this.players.values()) { p.carrying = ""; p.pub.bare = undefined; p.pub.pulledBy = undefined; } }
+  private sentProps = new Map<string, string>(); protected fullAt = 0;
+  /** Only what has moved since the last time; once a second all of them. */
+  protected propRows(): { o: PropRow[]; all?: true } {
+    const r = (v: number) => Math.round(v * 100) / 100, all = this.now >= this.fullAt, o: PropRow[] = [];
+    if (all) { this.fullAt = this.now + 1; this.sentProps.clear(); }
+    for (const q of this.props) { const row: PropRow = [q.id, q.kind, r(q.x), r(q.y), r(q.z), q.held], key = row.join(); if (this.sentProps.get(q.id) === key) continue; this.sentProps.set(q.id, key); o.push(row); }
+    return all ? { o, all } : { o };
+  }
+
+  // ───────────────────────── popcorn and helmets ─────────────────────────
+  protected onPopcorn(p: Player, i: number) {
+    const d = this.level.decor[i];
+    if (d?.model !== "x_popcorn" || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
+    const bags = this.props.filter((o) => o.kind === "popbag");
+    if (bags.length >= POPCORN_MAX) { const old = bags.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
+    const o = this.prop("popbag", p.body.x, p.body.y + 1, p.body.z); this.props.push(o);
+    o.held = p.id; p.carrying = o.id; this.fx("popcorn", { pid: p.id, n: 1 });
+  }
+  /** On the pier a hard fall knocks the helmet off: a ball like any other until its owner has it back. */
+  protected loseHelmet(p: Player) {
+    if (p.pub.bare || (this.st.phase !== "harbour" && this.st.phase !== "lobby")) return;
+    p.pub.bare = true; this.dirty = true;
+    const o = this.prop(`helm_${p.pub.helmet}`, p.body.x, p.body.y + 1.5, p.body.z, `helm-${p.id}`);
+    { const a = this.rng.float() * Math.PI * 2; o.vx = p.body.vx * 0.6 + Math.sin(a) * 2.6; o.vz = p.body.vz * 0.6 + Math.cos(a) * 2.6; o.vy = 5; } this.props.push(o); this.freeSince.set(o.id, this.now); this.fx("pop", { x: o.x, y: o.y, z: o.z });
+  }
+  protected wearHelmet(p: Player) {
+    p.pub.bare = undefined; this.dirty = true;
+    const i = this.props.findIndex((o) => o.id === `helm-${p.id}`); if (i < 0) return;
+    for (const q of this.players.values()) if (q.carrying === this.props[i].id) q.carrying = "";
+    this.props.splice(i, 1);
+  }
+  private updateHelmets() {
+    for (const p of this.players.values()) if (p.pub.bare) {
+      const o = this.props.find((x) => x.id === `helm-${p.id}`);
+      if (!o || this.now - (this.freeSince.get(o.id) ?? 0) > 45) { this.wearHelmet(p); continue; }
+      if (!o.held && p.ragdollUntil <= this.now && this.now - (this.freeSince.get(o.id) ?? 0) > 4 && Math.hypot(o.vx, o.vz) < 2.5 && Math.hypot(o.x - p.body.x, o.z - p.body.z) < 0.7 && Math.abs(o.y - p.body.y) < 1) { this.wearHelmet(p); this.fx("pickup", { pid: p.id }); }
+    }
+  }
+
+  // ───────────────────────── the paddle ─────────────────────────
+  /** A proper backswing: the blow lands a moment later. */
+  protected swing(p: Player, yaw: number, force: number) { this.swings.push({ p, at: this.now + 0.26, yaw, force }); }
+
+  // ───────────────────────── hand in hand ─────────────────────────
+  protected onPull(p: Player, q: Player) {
+    if (q.pub.pulledBy) { if (q.pub.pulledBy === p.id) this.letGo(q); return; }
+    if (p.pub.pulledBy || p.carrying || q.carriedBy.length || !this.st.rules.grab || q.ragdollUntil > this.now || this.now < q.safeUntil) return;
+    for (const c of this.players.values()) if (c.pub.pulledBy === p.id) this.letGo(c);
+    q.pub.pulledBy = p.id; q.pulledSince = this.now; q.wriggles = 0; this.fx("pickup", { pid: p.id }); this.dirty = true;
+  }
+  protected letGo(q: Player) { if (!q.pub.pulledBy) return; q.pub.pulledBy = undefined; q.safeUntil = Math.max(q.safeUntil, this.now + 1); this.dirty = true; }
+  protected updatePulled() {
+    for (const q of this.players.values()) {
+      if (!q.pub.pulledBy) continue;
+      const a = this.players.get(q.pub.pulledBy), dx = a ? a.body.x - q.body.x : 0, dz = a ? a.body.z - q.body.z : 0, d = Math.hypot(dx, dz) || 1;
+      if (!a || a.conn === null || a.carriedBy.length || q.carriedBy.length || a.ragdollUntil > this.now || d > 4 || Math.abs(a.body.y - q.body.y) > 2.2 || this.now - q.pulledSince > PLAYER.pullMax) { this.letGo(q); continue; }
+      if (d > 1.05) { const v = Math.min(7, (d - 1.05) * 9); q.body.vx = q.body.vx * 0.5 + (dx / d) * v; q.body.vz = q.body.vz * 0.5 + (dz / d) * v; }
+    }
+  }
+
+  // ───────────────────────── physics ─────────────────────────
+  protected updateProps() {
+    for (let i = 0; i < this.swings.length; i++) { const s = this.swings[i]; if (s.at > this.now) continue; this.swings.splice(i--, 1); if (this.players.has(s.p.id)) this.onPush(s.p, s.yaw, s.force); }
+    this.updatePulled(); this.updateHelmets();
+    const harbour = this.st.phase === "harbour";
+    for (const [i, o] of this.props.entries()) {
+      if (o.held) {
+        const p = this.players.get(o.held);
+        if (!p) { o.held = ""; continue; }
+        o.x = p.body.x - Math.sin(p.yaw) * 0.8; o.z = p.body.z - Math.cos(p.yaw) * 0.8; o.y = p.body.y + 1.0;
+        o.vx = o.vy = o.vz = 0; o.still = 0;
+        continue;
+      }
+      const T = thingOf(o.kind), water = this.water(hallOf(o.y)), floating = water > o.y - 0.1;
+      // walking into light things kicks them
+      if (T.kick) for (const q of this.players.values()) {
+        const dx = o.x - q.body.x, dz = o.z - q.body.z, d = Math.hypot(dx, dz), v = Math.hypot(q.body.vx, q.body.vz);
+        if (d < T.r + 0.35 && Math.abs(o.y - q.body.y) < 1.2 && (v > 1 || o.kind === "ball")) { const k = o.kind === "ball" || o.kind.startsWith("helm") ? 4.5 : 1 + v * 0.45; o.vx = (dx / (d || 1)) * k; o.vz = (dz / (d || 1)) * k; o.vy = o.kind === "ball" ? 2.5 : 1.4; this.scorer = q.id; o.still = 0; }
+      }
+      // whatever has come to rest is only looked at now and then
+      if (!floating && Math.abs(o.vx) + Math.abs(o.vy) + Math.abs(o.vz) < 0.05) { o.still = (o.still ?? 0) + 1; if (o.still > 12 && (Math.round(this.now * 30) + i) % 6) continue; } else o.still = 0;
+      if (floating) { o.vy += (water - o.y) * 12 * DT; o.vy *= 0.92; o.vx *= 0.98; o.vz *= 0.98; }
+      o.vy -= (floating ? 2 : 14) * DT;
+      const speed = Math.hypot(o.vx, o.vz);
+      if (speed > 5.5) this.hitSomebody(o, speed, T.weight);
+      const nx = o.x + o.vx * DT, nz = o.z + o.vz * DT;
+      if (this.level.walls.some((w) => !w.off && nx > w.x0 - 0.2 && nx < w.x1 + 0.2 && nz > w.z0 - 0.2 && nz < w.z1 + 0.2 && o.y > w.y0 && o.y < w.y1)) { o.vx *= -0.5; o.vz *= -0.5; this.spill(o, speed); }
+      else { o.x = nx; o.z = nz; }
+      const prevY = o.y;
+      o.y += o.vy * DT;
+      if (harbour) this.hoop(o, prevY);
+      let floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
+      for (const q of this.props) { // a pile
+        const top = q === o || q.held ? 0 : thingOf(q.kind).top, y = q.y - 0.2 + top;
+        if (top && y > floor && prevY - 0.2 >= y - 0.12 && Math.hypot(q.x - o.x, q.z - o.z) < thingOf(q.kind).r) floor = y;
+      }
+      if (o.y < floor + 0.2) { this.spill(o, Math.abs(o.vy)); o.y = floor + 0.2; o.vy = Math.abs(o.vy) > 2 ? -o.vy * T.bounce : 0; o.vx *= 0.9; o.vz *= 0.9; if (Math.hypot(o.vx, o.vz) < 0.12) o.vx = o.vz = 0; }
+      // nothing ever gets lost outside the walls
+      const half = harbour ? HARBOUR.half : null;
+      if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
+      if (o.y < -2 || Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
+    }
+  }
+  /** Popcorn bursts out of its bag when it lands hard. */
+  private spill(o: Prop, speed: number) { if (o.kind === "popbag" && speed > 4) this.fx("popcorn", { x: o.x, y: o.y, z: o.z }); else if (speed > 3.5 && o.kind !== "ball") this.fx("clunk", { x: o.x, y: o.y, z: o.z, n: Math.round(thingOf(o.kind).weight * 10) }); }
+  private hitSomebody(o: Prop, speed: number, weight: number) {
+    for (const q of this.players.values()) {
+      if (Math.hypot(q.body.x - o.x, q.body.z - o.z) > 0.55 || o.y - q.body.y < 0 || o.y - q.body.y > 1.9 || q.carrying === o.id || q.ragdollUntil > this.now - 1 || q.carriedBy.length || (q.body.x - o.x) * o.vx + (q.body.z - o.z) * o.vz <= 0) continue;
+      if (o.kind === "tophat" && !q.pub.topper) { q.pub.topper = 4; o.held = ""; this.props.splice(this.props.indexOf(o), 1); this.fx("pop", { x: o.x, y: o.y, z: o.z }); this.dirty = true; return; } // a hit: now they wear it
+      if (weight >= 0.7) { this.knock(q, o.vx * 0.5, 3, o.vz * 0.5, true); this.fx("bonk", { pid: q.id, n: 1 }); }
+      else { this.knock(q, o.vx * 0.25, 1.2, o.vz * 0.25, false); this.fx("bonk", { pid: q.id }); }
+      this.spill(o, speed); o.vx *= -0.3; o.vz *= -0.3; return;
+    }
+    const p = this.players.get(this.scorer);
+    if (p && this.pushGuest(p, o.vx / speed, o.vz / speed, 0.75, weight >= 0.7 ? 8 : 5, o)) { this.spill(o, speed); o.vx *= -0.3; o.vz *= -0.3; }
+  }
+  private hoop(o: Prop, prevY: number) {
+    const h = HARBOUR.hoop;
+    if (prevY <= h.y || o.y > h.y || Math.hypot(o.x - h.x, o.z - h.z) > h.r || (this.hoopAt.get(o.id) ?? 0) > this.now) return;
+    this.hoopAt.set(o.id, this.now + 1);
+    this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
+    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.dirty = true;
+  }
+}

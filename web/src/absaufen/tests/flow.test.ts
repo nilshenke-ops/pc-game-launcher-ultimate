@@ -126,7 +126,7 @@ describe("harbour", () => {
     g.send(0, { t: "shelf", i: small.i }); g.send(1, { t: "checkout" }); expect(g.room.state.marks).toBe(12 - small.price); expect(o()[small.i].state).toBe("sold");
     g.send(0, { t: "reroll", what: "shop" }); g.send(0, { t: "reroll", what: "shop" }); expect(g.room.state.marks).toBe(12 - small.price - 2 - 3); expect(o()[small.i].state).toBe("sold"); expect(o()).toHaveLength(5);
     if (isUpgrade(small.id)) return; expect(g.room.state.orders).toEqual([small.id]); g.sail(); expect(g.room.state.orders).toEqual([]);
-    const pos = g.inbox.get("c0")!.filter((m) => m.t === "pos").at(-1) as unknown as { o: [string, string][] }; expect(pos.o.some((x) => x[1] === `i_${small.id}`)).toBe(true);
+    const pos = g.inbox.get("c0")!.filter((m) => m.t === "pos" && m.all).at(-1) as unknown as { o: [string, string][] }; expect(pos.o.some((x) => x[1] === `i_${small.id}`)).toBe(true);
     g.setMoney(g.room.state.bill); g.payday(); expect(g.room.state.orders).toEqual([small.id]); // nobody fetched it: it comes again
   });
   it("offers nothing useless to somebody alone", () => {
@@ -149,6 +149,27 @@ describe("harbour", () => {
     g.send(0, { t: "interact", target: "press" }); g.run(0.5); expect(sits(b)).toBe(true); expect(b.carriedBy).toEqual([]); expect(b.pub.off).toEqual([]);
     g.send(0, { t: "interact", target: "press" }); g.run(0.2); expect(sits(a)).toBe(false); // taken
     g.send(1, { t: "pawn", part: "mouth" }); expect(b.pub.off).toEqual(["mouth"]); expect(a.pub.off).toEqual([]);
+  });
+  it("knocks the helmet off on the pier: it counts as a ball and comes back", () => {
+    const g = setup(2); g.toHarbour(); const [a, b] = g.ids.map((id) => g.room.player(id)!), props = () => (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string }[] }).props;
+    (g.room as unknown as { knock(p: unknown, x: number, y: number, z: number, t: boolean): void }).knock(a, 0, 3, 0, true); expect(a.pub.bare).toBe(true); const helm = props().find((o) => o.id === `helm-${a.id}`)!; expect(helm).toBeTruthy();
+    const h = HARBOUR.hoop; Object.assign(helm, { x: h.x, y: h.y + 0.6, z: h.z, vx: 0, vy: 0, vz: 0 }); g.run(0.6); expect(g.room.state.hoops).toBe(1);
+    g.run(4); Object.assign(b.body, { x: helm.x + 1, y: 0, z: helm.z }); g.send(1, { t: "interact", target: `prop:${helm.id}` }); g.run(0.1); expect(helm.held).toBe(b.id);
+    g.send(1, { t: "throw", yaw: 0, pitch: 0, soft: true }); g.run(1); Object.assign(a.body, { x: helm.x, y: 0, z: helm.z }); g.run(0.3); expect(a.pub.bare).toBeUndefined(); expect(props().some((o) => o.id === `helm-${a.id}`)).toBe(false);
+  });
+  it("walks hand in hand until somebody lets go", () => {
+    const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); Object.assign(a.body, { x: 0, y: 0, z: 9 }); Object.assign(b.body, { x: 0, y: 0, z: 10 });
+    g.send(0, { t: "interact", target: `player:${b.id}:hand` }); expect(b.pub.pulledBy).toBe(a.id);
+    for (let i = 0; i < 60; i++) { a.body.z -= 0.08; g.run(0.034); } expect(b.body.z).toBeLessThan(7.5); expect(Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z)).toBeLessThan(2.5);
+    g.send(0, { t: "interact", target: `player:${b.id}:hand` }); expect(b.pub.pulledBy).toBeUndefined();
+  });
+  it("stacks crates, hands out popcorn and puts a thrown hat on somebody", () => {
+    const g = setup(2); g.startRound(); type O = { id: string; kind: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string };
+    const [a, b] = g.ids.map((id) => g.room.player(id)!), props = () => (g.room as unknown as { props: O[] }).props, still = { vx: 0, vy: 0, vz: 0 }, crate = props().find((o) => o.kind === "crate")!, chair = props().find((o) => o.kind === "chair")!, hat = props().find((o) => o.kind === "tophat")!;
+    Object.assign(crate, still, { x: 0, y: 0.2, z: 4 }); Object.assign(chair, still, { x: 0.05, y: 1.4, z: 4 }); g.run(2); expect(crate.y).toBeCloseTo(0.2, 1); expect(chair.y).toBeCloseTo(0.75, 1);
+    const l = g.room.level, i = l.decor.findIndex((d) => d.model === "x_popcorn"), d = l.decor[i];
+    for (let n = 0; n < 12; n++) { Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(a.carrying).not.toBe(""); g.send(0, { t: "throw", yaw: 0, pitch: 0.4 }); g.run(0.3); } expect(props().filter((o) => o.kind === "popbag").length).toBe(8);
+    Object.assign(b.body, { x: 0, y: 0, z: 8 }); Object.assign(hat, { x: 0, y: 1.4, z: 9, vx: 0, vy: 1, vz: -9 }); g.run(0.3); expect(b.pub.topper).toBeGreaterThan(0); expect(props().includes(hat)).toBe(false);
   });
   it("lets others take what somebody holds out", () => {
     const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); a.pub.items = ["whistle"]; g.send(0, { t: "hand", slot: 0 }); g.run(0.2); expect(a.carrying).not.toBe("");

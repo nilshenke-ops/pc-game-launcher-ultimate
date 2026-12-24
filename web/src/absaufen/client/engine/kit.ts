@@ -35,6 +35,36 @@ const indexed = (g: THREE.BufferGeometry) => { if (!g.index) g.setIndex([...Arra
 const W = "#FFF8EA", CORAL = "#FF6B57", SEA = "#18A999", GOLD = "#FFC53A", INK = "#17303C";
 /** Things without a model file. Same origin rule as the files: middle of the foot, front towards +z. */
 export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
+  popbag(k) { // striped paper bag, heaped with popcorn
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.box(0.115, 0.3, 0.02, Math.sin(a) * 0.13, 0.15, Math.cos(a) * 0.13, i % 2 ? W : CORAL, "matte", 0, a); }
+    k.cyl(0.13, 0.11, 0.26, 0, 0.14, 0, W, "matte", 8); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.12 * Math.sqrt(i / 16); k.ball(0.05 + (i % 3) * 0.01, Math.cos(a) * r, 0.33 + (0.12 - r) * 0.6, Math.sin(a) * r, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 0.85, 1, 6); }
+  },
+  glass(k) { k.cyl(0.085, 0.065, 0.22, 0, 0.11, 0, "#8FE3DA", "matte", 12).cyl(0.086, 0.08, 0.05, 0, 0.2, 0, W, "matte", 12).cyl(0.012, 0.012, 0.26, 0.03, 0.24, 0, CORAL, "matte", 6, 0, 0, -0.25).ball(0.045, -0.05, 0.23, 0.02, GOLD, "matte", 1, 1, 0.5, 8); },
+  chair(k) {
+    for (const x of [-0.24, 0.24]) for (const z of [-0.22, 0.22]) k.cyl(0.032, 0.026, 0.46, x, 0.23, z, "#7A4528", "matte", 8);
+    k.soft(0.6, 0.1, 0.56, 0, 0.47, 0, CORAL, 0.05); for (const x of [-0.24, 0.24]) k.cyl(0.03, 0.03, 0.56, x, 0.78, -0.24, "#7A4528", "matte", 8); k.soft(0.6, 0.26, 0.09, 0, 0.94, -0.24, "#B26A3A", 0.05).ball(0.05, -0.24, 1.09, -0.24, GOLD, "brass", 1, 1, 1, 8).ball(0.05, 0.24, 1.09, -0.24, GOLD, "brass", 1, 1, 1, 8);
+  },
+  pot(k) { // a bushy plant in a pot
+    k.cyl(0.24, 0.17, 0.32, 0, 0.16, 0, "#E0407B").cyl(0.27, 0.27, 0.07, 0, 0.32, 0, "#FFB3CF").cyl(0.2, 0.2, 0.03, 0, 0.345, 0, "#5B3A2A", "matte", 10);
+    for (let i = 0; i < 9; i++) { const a = i * 0.7, t = 0.35 + (i % 3) * 0.28; k.add(new THREE.SphereGeometry(0.17, 8, 6), i % 2 ? "#2F9E57" : "#4CC26E", Math.sin(a) * 0.17, 0.56 + (i % 3) * 0.1, Math.cos(a) * 0.17, "matte", t * Math.cos(a), 0, -t * Math.sin(a), 0.42, 1.5, 0.3); }
+    k.ball(0.07, 0.02, 0.93, 0.02, GOLD, "matte", 1, 1, 1, 8);
+  },
+  tray(k) { k.cyl(0.32, 0.29, 0.04, 0, 0.03, 0, GOLD, "brass", 20).ring(0.32, 0.022, 0, 0.05, 0, W); },
+  tophat(k) { k.cyl(0.3, 0.3, 0.03, 0, 0.02, 0, INK, "matte", 18).cyl(0.2, 0.17, 0.3, 0, 0.18, 0, INK, "matte", 18).cyl(0.178, 0.176, 0.07, 0, 0.07, 0, CORAL, "matte", 18); },
+  die(k) {
+    k.soft(0.5, 0.5, 0.5, 0, 0.25, 0, W, 0.09); const dot = (x: number, y: number, z: number) => k.ball(0.052, x, y, z, CORAL, "matte", x > 0.24 || x < -0.24 ? 0.25 : 1, y > 0.49 || y < 0.01 ? 0.25 : 1, z > 0.24 || z < -0.24 ? 0.25 : 1, 8);
+    dot(0, 0.5, 0); for (const s of [-1, 1]) { dot(s * 0.12, 0.25 + s * 0.12, 0.25); dot(0.25, 0.25 + s * 0.12, s * 0.12); dot(-0.25, 0.25 + 0.13, s * 0.12); dot(-0.25, 0.25 - 0.13, s * 0.12); for (const t of [-0.13, 0, 0.13]) dot(s * 0.11, 0.25 + t, -0.25); } dot(0, 0.25, 0.25); dot(0.25, 0.25, 0);
+  },
+  cushion(k) { k.ball(0.33, 0, 0.12, 0, "#7B2D8E", "matte", 1, 0.36, 1, 14).ball(0.04, 0, 0.24, 0, GOLD, "matte", 1, 0.6, 1, 8); for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; k.ball(0.05, Math.sin(a) * 0.32, 0.12, Math.cos(a) * 0.32, GOLD, "matte", 1, 1, 1, 6); } },
+  x_frame(k) { // the climbing tower on the pier: nets, a crow's nest and a rope bridge to the slide
+    const P = "#B26A3A", R = "#F2CC8B";
+    for (const x of [-1.1, 1.1]) for (const z of [-1.1, 1.1]) k.cyl(0.09, 0.11, 5.2, x, 2.6, z, P, "matte", 8).ball(0.15, x, 5.25, z, GOLD, "brass", 1, 1, 1, 10);
+    k.soft(2.4, 0.14, 2.4, 0, 3.93, 0, "#E0407B", 0.05); for (const [w, d, x, z] of [[2.2, 0.07, 0, -1.1], [0.07, 2.2, -1.1, 0]] as const) for (const y of [4.45, 4.9]) k.box(w, 0.07, d, x, y, z, GOLD);
+    for (let i = 0; i < 7; i++) { const y = 0.45 + i * 0.52; k.cyl(0.026, 0.026, 2.2, 0, y, 1.1, R, "matte", 6, 0, 0, Math.PI / 2).cyl(0.026, 0.026, 2.2, 1.1, y, 0, R, "matte", 6, Math.PI / 2); }
+    for (let i = -3; i <= 3; i++) k.cyl(0.026, 0.026, 3.8, i * 0.34, 1.95, 1.1, R, "matte", 6).cyl(0.026, 0.026, 3.8, 1.1, 1.95, i * 0.34, R, "matte", 6);
+    k.cyl(0.04, 0.05, 2.2, 0, 5, -1.1, W, "matte", 8).box(0.85, 0.5, 0.03, 0.44, 5.75, -1.1, CORAL).ball(0.14, 0.4, 5.75, -1.08, W, "matte", 1, 1, 0.2, 10);
+    for (const [x, c] of [[-0.55, SEA], [0.55, GOLD]] as const) k.ring(0.24, 0.07, x, 0.9, -1.16, c, "matte", 0); // to crawl through and to look at
+  },
   x_statue(k, hall) { // a stone diver who has won too much: easy to climb
     const s = ["#F4EBDD", "#D9A441", "#FFE9C4", "#FFC53A"][hall], shine: Kind = hall % 2 ? "brass" : "matte";
     k.soft(1.2, 0.5, 1.2, 0, 0.25, 0, [CORAL, "#2C5F8E", "#7B2D8E", "#0F6A7E"][hall], 0.06).soft(1.0, 0.14, 1.0, 0, 0.56, 0, GOLD, 0.04, "brass");

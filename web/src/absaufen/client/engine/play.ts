@@ -8,7 +8,7 @@ import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
 import { deskKey, deskOf, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
 import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
 import { isSimple } from "../settings";
-import { ui } from "../store";
+import { setUi, ui } from "../store";
 import { DeskView, plateAt } from "./desk";
 import type { InputManager } from "./input";
 import type { TableView, ViewCtx } from "./tableview";
@@ -99,7 +99,7 @@ export class Play {
 
   update(dt: number, on: boolean) {
     const s = ui().state, c = this.h.camera, list = on && s ? this.around() : [], simple = isSimple();
-    this.near = list[0] ?? "";
+    this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
     if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; if (this.turn.t <= 0) this.turn = null; }
     if (this.grip) {
       this.grip.t += dt; const i = this.h.input, g = this.grip, move = Math.abs(i.yaw - g.yaw) + Math.abs(i.pitch - g.pitch), k = Math.min(1, g.t * 2.2 + move * 1.5), desk = this.desks.get(g.hot.table);

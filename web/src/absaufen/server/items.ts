@@ -90,7 +90,7 @@ export abstract class RoomItems extends RoomDeck {
         break;
       }
       case "hourglass": if (!this.rewind(p)) return; break;
-      case "paddle": this.onPush(p, yaw, ITEMS.paddlePush); break;
+      case "paddle": this.swing(p, yaw, ITEMS.paddlePush); break;
       case "jelly": case "rat": if (p.pub.pets.includes(item)) return this.tell(p, "err.active"); p.pub.pets.push(item); p.ratAt = this.now + ITEMS.ratSeconds; break;
     }
     if (KEEP_ITEMS.includes(item)) { this.showUse(p, item); return; }

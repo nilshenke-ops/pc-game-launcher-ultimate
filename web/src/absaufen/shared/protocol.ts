@@ -73,7 +73,7 @@ export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS
 export interface PlayerState extends Look {
   id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean;
   /** parts of the suit that are pawned right now */
-  off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; pets: ItemId[]; armed: string[];
+  off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; /** led by the hand */ pulledBy?: string; /** without a helmet for a moment */ bare?: boolean; pets: ItemId[]; armed: string[];
 }
 export interface BetInfo {
   pid: string; amount: number; pick: number; nums?: number[];
@@ -138,7 +138,7 @@ export type PropRow = [string, string, number, number, number, string];
 export type ServerMessage =
   | { t: "welcome"; you: string; token: string; code: string }
   | { t: "state"; s: GameState }
-  | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[] }
+  | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[]; /** now and then the list is complete, in between only what moves */ all?: boolean }
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }

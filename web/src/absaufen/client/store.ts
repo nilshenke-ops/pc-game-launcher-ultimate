@@ -7,14 +7,14 @@ import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
-export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "board" | "plan";
-export type FocusKind = "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
+export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan";
+export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
 export interface Ui {
   screen: Screen; code: string; you: string; state: GameState | null;
-  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; focus: Focus | null; locked: boolean; explore: boolean;
+  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; /** standing at a table: digits type the stake there */ near: boolean; focus: Focus | null; locked: boolean; explore: boolean;
   net: "ok" | "lost" | "gone"; tries: number; error: string; loaded: number; ready3d: boolean; talking: boolean;
   muted: string[]; voice: "off" | "on" | "denied"; links: Record<string, VoiceLink>;
   /** What lies in your gloves: "" | "ball" | "i_<item>" | … and whether the hands are full at all (also with a person). */
@@ -33,7 +33,7 @@ export interface Ui {
   /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
-  screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
+  screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
   touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };

@@ -166,7 +166,7 @@ function Countdown() {
 }
 
 function Items() {
-  const p = useUi(me), { touch, pad, hand, state } = useUi(), cap = useCaps(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
+  const p = useUi(me), { touch, pad, hand, state, near } = useUi(), cap = useCaps(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
   if (!p || !state) return null;
   const now = state.now, aura = state.auras.find((a) => a.pid === p.id && a.kind === "mic" && a.until > now), held = hand.startsWith("i_") ? (hand.slice(2) as OfferId) : null;
   return (
@@ -177,7 +177,7 @@ function Items() {
       <div className="ab-items">
         {p.items.map((id, i) => (
           <div key={i} className="ab-slot">
-            <button type="button" className="ab-item" data-testid={`item-${i}`} title={thing(id)[1]} onClick={() => use(i as 0 | 1)}><ItemIcon id={id} size={30} />{!touch && <kbd>{cap(i ? "item2" : "item1")}</kbd>}<span>{thing(id)[0]}</span></button>
+            <button type="button" className="ab-item" data-testid={`item-${i}`} title={thing(id)[1]} onClick={() => use(i as 0 | 1)}><ItemIcon id={id} size={30} />{!touch && <kbd>{near && !pad ? "⇧ " : ""}{cap(i ? "item2" : "item1")}</kbd>}<span>{thing(id)[0]}</span></button>
             {touch && !hand && <button type="button" className="ab-tohand" aria-label={`${thing(id)[0]}: ${T.hud.hand}`} onClick={() => send({ t: "hand", slot: i })}><Icon n="hand" size={18} /></button>}
           </div>))}
         {held && <div className="ab-slot"><button type="button" className="ab-item ab-held" data-testid="held" title={thing(held)[1]} onClick={() => use(2)}><ItemIcon id={held} size={30} />{!touch && <kbd>{pad ? cap("hand") : "◑"}</kbd>}<span>{thing(held)[0]}</span></button>

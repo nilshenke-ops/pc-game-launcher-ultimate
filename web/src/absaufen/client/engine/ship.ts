@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
+import { hasProc, proc } from "./kit";
 import { FINALE_Y, GALLERY, HALL_X, HALL_Z, HALLS, HARBOUR, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
@@ -74,10 +75,10 @@ export class Ship {
   private chunk(parts: { name: string; m: THREE.Matrix4 }[]) {
     const solids: Part[] = [], clear: Part[] = [];
     for (const { name, m } of parts) {
-      if (!this.assets.has(name)) { this.incomplete = true; continue; } // comes with the rooms of the later sections
-      const g = this.assets.geometry(name, "without");
+      if (!hasProc(name) && !this.assets.has(name)) { this.incomplete = true; continue; } // comes with the rooms of the later sections
+      const g = hasProc(name) ? proc(name, 0) : this.assets.geometry(name, "without");
       if (g.index) solids.push({ geo: g, matrix: m });
-      const c = this.assets.geometry(name, "only");
+      if (hasProc(name)) continue; const c = this.assets.geometry(name, "only");
       if (c.index) clear.push({ geo: c, matrix: m });
     }
     const group = new THREE.Group();

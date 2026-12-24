@@ -1,23 +1,12 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
 import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
-import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY } from "../shared/level";
-import { groundAt } from "../shared/movement";
+import { HARBOUR, hallOf } from "../shared/level";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
-import { DT, type Player, type Prop } from "./base";
-import { RoomCrowd } from "./crowd";
+import type { Player, Prop } from "./base";
+import { RoomThings } from "./things";
 
-export abstract class RoomDeck extends RoomCrowd {
-  protected scorer = "";
-  private hoopAt = new Map<string, number>();
-  /** Loose things to throw, in the doorways where no furniture stands. */
-  protected roundProps(): Prop[] {
-    const out: Prop[] = [];
-    for (let h = 0; h < this.level.halls; h++) for (const [i, kind] of (["bottle", "crate", "ball", "bottle", "crate"] as const).entries())
-      out.push(this.prop(kind, (i % 2 ? 1 : -1) * (1.6 + this.rng.float()), hallY(h) + 0.4, 6 - i * 3, `${kind}${h}${i}`));
-    return out;
-  }
-
+export abstract class RoomDeck extends RoomThings {
   // ───────────────────────── reaching for things ─────────────────────────
   protected abstract onSeat(p: Player): void;
   protected onInteract(p: Player, target: string) {
@@ -31,8 +20,11 @@ export abstract class RoomDeck extends RoomCrowd {
       if (id === "stow") return this.catchStow(p);
       const o = this.props.find((x) => x.id === id);
       if (!o || o.held || p.carrying || !this.near(p, o.x, o.y - 0.3, o.z, 2.2)) return;
+      if (o.id === `helm-${p.id}`) { this.wearHelmet(p); this.fx("pickup", { pid: p.id }); return; } // your own: straight onto the head
       this.take(p, o);
     } else if (kind === "guest") this.onGuest(p, id);
+    else if (kind === "popcorn") this.onPopcorn(p, Number(id));
+    else if (kind === "player" && way === "hand") { const q = this.players.get(id); if (q && q !== p && this.near(p, q.body.x, q.body.y, q.body.z, 2)) this.onPull(p, q); }
     else if (kind === "player") this.onPerson(p, id);
     else if (kind === "bell" && this.st.phase === "round") {
       const b = this.level.bell;
@@ -72,6 +64,7 @@ export abstract class RoomDeck extends RoomCrowd {
     const offered = this.heldItem(q); // held out: whoever wants it takes it
     if (offered?.item && !this.weak(q)) { this.passItem(q, p, offered); return; }
     if (q.carriedBy.includes(p.id)) return this.drop(p);
+    if (q.pub.pulledBy) this.letGo(q);
     if (!this.weak(q) && !q.carriedBy.length && (!this.st.rules.grab || this.now < q.safeUntil)) return this.tell(p, "err.walks");
     if (q.carriedBy.length >= 2) return;
     for (const c of this.players.values()) if (c.carriedBy.includes(p.id)) return; // one person at a time
@@ -193,13 +186,13 @@ export abstract class RoomDeck extends RoomCrowd {
       if (q === p || q.carriedBy.length) continue;
       const dx = q.body.x - p.body.x, dz = q.body.z - p.body.z, d = Math.hypot(dx, dz);
       if (d > reach || Math.abs(q.body.y - p.body.y) > 1.2 || (dx * fx + dz * fz) / (d || 1) < 0.4) continue;
-      this.knock(q, fx * force, force > 7 ? 5 : 2.5, fz * force, force > 7 || (p.input.run && this.rng.float() < 0.6));
-      this.fx("push", { pid: q.id }); hit = true;
+      this.knock(q, fx * force, force > 7 ? 6.2 : 2.5, fz * force, force > 7 || (p.input.run && this.rng.float() < 0.6));
+      this.fx(force > 7 ? "whack" : "push", { pid: q.id }); hit = true;
       if (force <= 7) return;
     }
     if (!hit) hit = this.pushGuest(p, fx, fz, reach, force);
-    if (force > 7) for (const o of this.props) if (!o.held && Math.hypot(o.x - p.body.x, o.z - p.body.z) < reach && Math.abs(o.y - p.body.y) < 1.6) { o.vx = fx * force; o.vz = fz * force; o.vy = 5; this.scorer = p.id; hit = true; }
-    if (force > 7) this.fx(hit ? "bonk" : "throw", { pid: p.id });
+    if (force > 7) for (const o of this.props) if (!o.held && Math.hypot(o.x - p.body.x, o.z - p.body.z) < reach && Math.abs(o.y - p.body.y) < 1.6) { o.vx = fx * force; o.vz = fz * force; o.vy = 5; o.still = 0; this.scorer = p.id; hit = true; }
+    if (force > 7 && !hit) this.fx("throw", { pid: p.id });
   }
 
   protected aimTarget(p: Player, yaw: number, range: number): Player | undefined {
@@ -247,52 +240,7 @@ export abstract class RoomDeck extends RoomCrowd {
     this.dirty = true;
   }
 
-  // ───────────────────────── loose things ─────────────────────────
-  protected updateProps() {
-    const harbour = this.st.phase === "harbour";
-    for (const o of this.props) {
-      if (o.held) {
-        const p = this.players.get(o.held);
-        if (!p) { o.held = ""; continue; }
-        o.x = p.body.x - Math.sin(p.yaw) * 0.8; o.z = p.body.z - Math.cos(p.yaw) * 0.8; o.y = p.body.y + 1.0;
-        o.vx = o.vy = o.vz = 0;
-        continue;
-      }
-      const water = this.water(hallOf(o.y)), floating = water > o.y - 0.1;
-      if (floating) { o.vy += (water - o.y) * 12 * DT; o.vy *= 0.92; o.vx *= 0.98; o.vz *= 0.98; }
-      o.vy -= (floating ? 2 : 14) * DT;
-      const speed = Math.hypot(o.vx, o.vz);
-      if (speed > 5.5) for (const q of this.players.values()) {
-        if (Math.hypot(q.body.x - o.x, q.body.z - o.z) < 0.55 && o.y - q.body.y > 0 && o.y - q.body.y < 1.8 && q.carrying !== o.id && q.ragdollUntil < this.now - 1 && !q.carriedBy.length && (q.body.x - o.x) * o.vx + (q.body.z - o.z) * o.vz > 0) {
-          this.knock(q, o.vx * 0.5, 3, o.vz * 0.5, true); o.vx *= -0.3; o.vz *= -0.3; this.fx("bonk", { pid: q.id });
-        }
-      }
-      const nx = o.x + o.vx * DT, nz = o.z + o.vz * DT;
-      if (this.level.walls.some((w) => !w.off && nx > w.x0 - 0.2 && nx < w.x1 + 0.2 && nz > w.z0 - 0.2 && nz < w.z1 + 0.2 && o.y > w.y0 && o.y < w.y1)) { o.vx *= -0.5; o.vz *= -0.5; }
-      else { o.x = nx; o.z = nz; }
-      const prevY = o.y;
-      o.y += o.vy * DT;
-      if (harbour) this.hoop(o, prevY);
-      const floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
-      if (o.y < floor + 0.2) { o.y = floor + 0.2; o.vy = Math.abs(o.vy) > 2 ? -o.vy * (o.kind === "ball" ? 0.62 : 0.4) : 0; o.vx *= 0.9; o.vz *= 0.9; }
-      // nothing ever gets lost outside the walls
-      const half = harbour ? HARBOUR.half : null;
-      if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
-      if (o.y < -2 || Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
-      // walking into the ball kicks it
-      if (o.kind === "ball") for (const q of this.players.values()) {
-        const dx = o.x - q.body.x, dz = o.z - q.body.z, d = Math.hypot(dx, dz);
-        if (d < 0.65 && Math.abs(o.y - q.body.y) < 1.2) { o.vx = (dx / (d || 1)) * 4.5; o.vz = (dz / (d || 1)) * 4.5; o.vy = 2.5; this.scorer = q.id; }
-      }
-    }
-  }
-  private hoop(o: Prop, prevY: number) {
-    const h = HARBOUR.hoop;
-    if (prevY <= h.y || o.y > h.y || Math.hypot(o.x - h.x, o.z - h.z) > h.r || (this.hoopAt.get(o.id) ?? 0) > this.now) return;
-    this.hoopAt.set(o.id, this.now + 1);
-    this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
-    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.dirty = true;
-  }
+  // ───────────────────────── the pier ─────────────────────────
   /** Seesaw: whoever lands on one end throws the other end up. */
   protected updateSeesaw(landed: Player[]) {
     const s = HARBOUR.seesaw;
@@ -305,6 +253,6 @@ export abstract class RoomDeck extends RoomCrowd {
   protected collectItems() {
     for (const o of this.props) if (o.item) this.st.orders.push(o.item as ItemId);
     for (const p of this.players.values()) p.carrying = "";
-    this.props = [];
+    this.setProps([]);
   }
 }

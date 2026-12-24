@@ -1,0 +1,31 @@
+// Loose things on board: what they weigh, how they bounce and what can be stacked on them. Pure data for server and client.
+export interface Thing {
+  /** radius on the floor, height of a flat top others can rest on (0: nothing stays on it) */ r: number; top: number;
+  bounce: number; /** 1 = knocks people over when thrown, less only nudges them */ weight: number;
+  /** running into it kicks it away */ kick?: boolean;
+}
+export const THINGS: Record<string, Thing> = {
+  ball: { r: 0.3, top: 0, bounce: 0.62, weight: 1, kick: true },
+  crate: { r: 0.34, top: 0.55, bounce: 0.3, weight: 1 },
+  bottle: { r: 0.14, top: 0, bounce: 0.4, weight: 0.5, kick: true },
+  popbag: { r: 0.18, top: 0, bounce: 0.15, weight: 0.2, kick: true },
+  glass: { r: 0.12, top: 0.24, bounce: 0.3, weight: 0.3 },
+  chair: { r: 0.36, top: 0.5, bounce: 0.25, weight: 1 },
+  pot: { r: 0.3, top: 0, bounce: 0.2, weight: 1 },
+  tray: { r: 0.3, top: 0.06, bounce: 0.35, weight: 0.6 },
+  tophat: { r: 0.24, top: 0.32, bounce: 0.2, weight: 0.2, kick: true },
+  die: { r: 0.3, top: 0.5, bounce: 0.5, weight: 0.7, kick: true },
+  cushion: { r: 0.32, top: 0.2, bounce: 0.35, weight: 0.3, kick: true },
+  helm: { r: 0.3, top: 0, bounce: 0.6, weight: 0.8, kick: true },
+};
+const PLAIN: Thing = { r: 0.25, top: 0, bounce: 0.4, weight: 0.8 };
+export const thingOf = (kind: string): Thing => THINGS[kind] ?? (kind.startsWith("helm") ? THINGS.helm : PLAIN);
+/** What lies about in each hall at the start of a round. */
+export const LITTER: string[][] = [
+  ["ball", "chair", "chair", "pot", "tray", "tophat", "die", "cushion", "crate"],
+  ["crate", "crate", "crate", "bottle", "pot", "ball", "die", "chair", "tray"],
+  ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball"],
+  ["crate", "crate", "die", "die", "bottle", "pot", "ball", "cushion", "tophat"],
+];
+/** How many bags of popcorn can lie about at once; the oldest one is swept away. */
+export const POPCORN_MAX = 8;

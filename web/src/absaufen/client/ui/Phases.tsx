@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MARKS, nextBill, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import { MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
 import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
 import { me, setUi, useUi, waiting } from "../store";
@@ -78,7 +78,7 @@ function Replay() {
 export function Payday() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft();
   const awake = s.players.filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
-  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), bonus = surplusMarks(s.money, s.bill, section);
+  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), pay = (n: number) => paidMarks(n, s.rules.difficulty, s.players.length), base = pay(MARKS.base[section]), bonus = pay(MARKS.base[section] + surplusMarks(s.money, s.bill, section)) - base;
   const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
@@ -88,7 +88,7 @@ export function Payday() {
         <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{money(s.money)}</b><b>{money(s.bill)}</b>
       </div>
       <p className={`ab-big ${ok ? "ab-good" : "ab-bad"}`}>{ok ? fmt(T.phases.enough, { rest }) : fmt(T.phases.missing, { missing: -rest })}</p>
-      {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: more[1][section] }) : ""}</span></p>}
+      {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: pay(MARKS.base[section] + more[1][section]) - base }) : ""}</span></p>}
       {!ok && <p>{s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}</p>}
       {!ok && !done && <PawnForBill missing={-rest} />}
       <Lever done={done} onPull={() => send({ t: "lever" })} />

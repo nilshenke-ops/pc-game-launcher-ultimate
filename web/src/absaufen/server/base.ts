@@ -16,14 +16,14 @@ export const DT = 1 / TICK_HZ;
 export interface Player {
   id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
   carrying: string; goneAt: number;
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
   police: boolean; hook: boolean; free: boolean; fizzUntil: number; cameraUntil: number; singHit: number; ratAt: number;
   carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; askedAt: number;
 }
-export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string }
+export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** ticks without moving */ still?: number }
 export interface Snap { at: number; money: number; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
 
 export interface RoomOptions {
@@ -108,10 +108,10 @@ export abstract class RoomBase {
   }
   /** Impulse on a player; a hard hit makes them tumble. The client is told so its prediction follows. */
   protected knock(p: Player, vx: number, vy: number, vz: number, tumble: boolean) {
-    this.release(p);
+    this.release(p); this.letGo(p);
     p.body.vx = vx; p.body.vy = vy; p.body.vz = vz; p.body.grounded = false;
     if (tumble && this.now < p.safeUntil && p.ragdollUntil <= this.now) { p.body.vx *= 0.5; p.body.vz *= 0.5; return; }
-    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; p.safeUntil = p.ragdollUntil + PLAYER.safe; this.drop(p); this.fx("tumble", { pid: p.id }); }
+    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; p.safeUntil = p.ragdollUntil + PLAYER.safe; this.drop(p); this.fx("tumble", { pid: p.id }); this.loseHelmet(p); }
   }
   /** Lets go of everything: what was held stays in the room. */
   protected drop(p: Player) {
@@ -122,6 +122,8 @@ export abstract class RoomBase {
     for (const c of this.st?.chores ?? []) if (c.by === p.id) this.onRelease(p);
   }
   protected abstract onRelease(p: Player): void;
+  protected abstract letGo(p: Player): void;
+  protected abstract loseHelmet(p: Player): void;
 
   // ───────────────────────── money ─────────────────────────
   protected book(pid: string, reason: string, amount: number, id?: string): boolean {
@@ -135,7 +137,7 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.players.size, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {

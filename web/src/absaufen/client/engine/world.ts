@@ -1,6 +1,7 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
+import { thingGeometry } from "./things";
 import { bonusPay, ITEMS, PART_IDS, listing, TIMING, CROWD, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId, type ItemId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
 import { CABIN, FINALE_Y, HALLS, hallOf, hallY, HARBOUR, harbourLevel, inBoat, onSeat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
@@ -208,7 +209,7 @@ export class World {
         if (this.voice.on) this.net?.send({ t: "voice", on: true });
         break;
       case "state": this.onState(m.s); break;
-      case "pos": this.onPos(m.now, m.water, m.p, m.o); break;
+      case "pos": this.onPos(m.now, m.water, m.p, m.o, !!m.all); break;
       case "note": this.onNote(m.n.key, m.n.p ?? {}, m.kind ?? "info"); break;
       case "chat": {
         pushNote(`${m.from}: ${m.text}`, "chat");
@@ -310,7 +311,7 @@ export class World {
     for (const [id, r] of this.remotes) if (!list.some((p) => p.id === id)) { r.avatar.dispose(); this.remotes.delete(id); }
   }
 
-  private onPos(now: number, water: number, rows: PosRow[], props: PropRow[]) {
+  private onPos(now: number, water: number, rows: PosRow[], props: PropRow[], all = true) {
     this.syncClock(now);
     this.waterNow = water;
     const you = ui().you;
@@ -327,19 +328,40 @@ export class World {
       let p = this.props.get(o[0]);
       if (!p || p.kind !== o[1]) {
         if (p) p.mesh.removeFromParent();
-        const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : this.assets.geometry(o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
+        const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : thingGeometry(this.assets, o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
         p = { mesh, snaps: [], held: "", kind: o[1], x: o[2], y: o[3], z: o[4] }; this.props.set(o[0], p);
       }
       p.held = o[5];
       if (Math.abs((p.snaps.at(-1)?.y ?? o[3]) - o[3]) > 2.6) p.snaps.length = 0; // went along in the lift
+      const rest = p.snaps.at(-1); if (rest && now - rest.t > 0.12) p.snaps.push({ ...rest, t: now - 0.05 }); // lay still until now
       p.snaps.push({ t: now, x: o[2], y: o[3], z: o[4] }); if (p.snaps.length > 8) p.snaps.shift();
     }
-    for (const [id, p] of this.props) if (!props.some((o) => o[0] === id)) { p.mesh.removeFromParent(); this.props.delete(id); }
-    const hand = props.find((o) => o[5] === you)?.[1] ?? "", carrying = hand !== "" || !!this.load();
+    if (all) for (const [id, p] of this.props) if (!props.some((o) => o[0] === id) && id !== "stow") { p.mesh.removeFromParent(); this.props.delete(id); }
+    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, hand = held(you), carrying = hand !== "" || !!this.load();
     if (carrying !== ui().carrying || hand !== ui().hand) setUi({ carrying, hand });
-    for (const [id, r] of this.remotes) r.avatar.hold(props.find((o) => o[5] === id)?.[1] ?? "");
+    for (const [id, r] of this.remotes) r.avatar.hold(held(id));
   }
 
+  /** Stars and a loud word: that one hit home. */
+  private stars(at: THREE.Vector3, k: number) { const p = at.clone(); p.y += 0.7; this.fx.burst(p, 16 * k, "#FFD766", 3.4); this.fx.burst(p, 8 * k, "#FFF8EA", 2.4); this.gadgets.halo(p, "#FFD766", 0.9 * k); this.gadgets.word(["BONK!", "ZACK!", "PENG!", "DONG!"][Math.floor(Math.random() * 4)], p, this.time); }
+  /** What somebody looks at: the nearest face, else the game in front of them. */
+  private gazeOf(id: string, x: number, y: number, z: number, yaw: number) {
+    let best: { x: number; y: number; z: number } | null = null, d0 = 7;
+    const see = (px: number, py: number, pz: number, range: number) => { const dx = px - x, dz = pz - z, d = Math.hypot(dx, dz); if (d < Math.min(d0, range) && d > 0.4 && Math.abs(py - y) < 4 && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / d > -0.2) { d0 = d; best = { x: px, y: py, z: pz }; } };
+    see(this.body.x, this.body.y + 1.5, this.body.z, 7); for (const [o, r] of this.remotes) if (o !== id) see(r.x, r.y + 1.4, r.z, 7);
+    if (!best) for (const t of this.level.tables) if (hallOf(t.y) === hallOf(y)) see(t.x, t.y + 1.1, t.z, 4);
+    return best;
+  }
+  /** Hand in hand: both arms reach for the middle between the two. */
+  private grips() {
+    const you = ui().you;
+    for (const q of ui().state?.players ?? []) {
+      if (!q.pulledBy) continue;
+      const spot = (id: string) => (id === you ? this.body : this.remotes.get(id)), a = spot(q.pulledBy), b = spot(q.id); if (!a || !b) continue;
+      const mid = this.v2.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.95, (a.z + b.z) / 2);
+      for (const id of [q.id, q.pulledBy]) if (id === you) this.hands?.reach(this.camera.worldToLocal(mid.clone()), true); else this.remotes.get(id)?.avatar.grip(mid);
+    }
+  }
   /** Who you are carrying right now. */
   private load() { const you = ui().you; return ui().state?.players.find((p) => p.carriedBy?.includes(you)); }
   private riding() { const s = ui().state; return s?.phase === "harbour" && !!s.departAt && this.serverNow() > s.departAt - TIMING.ride; }
@@ -435,7 +457,10 @@ export class World {
       case "siren": { const v = m.table ? this.views.get(m.table) : undefined; if (v) this.sirens.push({ at: v.root.position, until: this.time + 2.6 }); break; }
       case "throw": r?.avatar.trigger("throw"); if (you) this.hands?.trigger("throw"); break;
       case "pickup": if (you) this.hands?.trigger("grab"); break;
-      case "push": case "bonk": if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
+      case "whack": if (at) this.stars(at, 1); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 1; break;
+      case "popcorn": if (at) for (const c of ["#FFF3C4", "#FFD766"]) this.fx.burst(at, m.n ? 3 : 14, c, m.n ? 1.4 : 3); if (you) this.hands?.trigger("grab"); break;
+      case "pop": if (at) this.fx.burst(at, 6, PAL.cream, 1.8); break;
+      case "push": case "bonk": if (m.n && at) this.stars(at, 0.6); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
       case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
       case "coin": if (at) this.fx.coins(at, 8); break;
       case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
@@ -601,6 +626,7 @@ export class World {
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
           case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "popcorn": send({ t: "interact", target: `popcorn:${f.id}` }); return;
           case "player": case "give": send({ t: "interact", target: `player:${f.id}` }); return;
           case "shelf": send({ t: "shelf", i: Number(f.id) }); return;
           case "press": send({ t: "interact", target: "press" }); return;
@@ -716,7 +742,7 @@ export class World {
         if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
         else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty);
+      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, s.players.length);
       if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;
@@ -726,7 +752,8 @@ export class World {
       const b = this.level.bell, awake = s.players.filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
-    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind] ?? P.prop }));
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
+    if (free && !u.hand) this.level.decor.forEach((d, i) => { if (d.model === "x_popcorn") test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.popcorn })); });
     if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
     if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
     else for (const [id, r] of this.remotes) {
@@ -734,6 +761,8 @@ export class World {
       if (!q) continue;
       if (u.hand.startsWith("i_")) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.give, { item: thing(u.hand.slice(2))[0], name: q.name }) }));
       else if (free && this.heldBy(id)?.startsWith("i_") && !(f & FLAG.ragdoll) && !q.asleep) test(r.x, r.y, r.z, 1.9, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.take, { item: thing(this.heldBy(id)!.slice(2))[0] }) }));
+      else if (q.pulledBy === u.you) test(r.x, r.y, r.z, 2.6, 0, 0, 0.9, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.letGo, { name: q.name }) }));
+      else if (free && this.body.crouching && s.rules.grab && !q.asleep && !(f & (FLAG.ragdoll | FLAG.legless | FLAG.carried))) test(r.x, r.y, r.z, 1.7, 0, 0, 1.15, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.pull, { name: q.name }) }));
       else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
     }
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
@@ -857,6 +886,7 @@ export class World {
   private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds, hallOf(this.body.y), this.level.halls) : -1; }
 
   private updateRemotes(dt: number, t: number, passenger: TableView["passenger"]) {
+    this.grips();
     const hoisting = new Set<string>(); for (const p of ui().state?.players ?? []) for (const c of p.carriedBy ?? []) hoisting.add(c);
     for (const [id, r] of this.remotes) {
       const q = r.snaps, a = r.avatar;
@@ -872,7 +902,7 @@ export class World {
       const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
       a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
-      a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
+      a.update(dt, { gaze: near < 14 ? this.gazeOf(id, r.x, r.y, r.z, r.yaw) : null, speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
       a.label.visible = near < 16 && near > 1.1;
       const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;
@@ -954,7 +984,7 @@ export class World {
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
       p.mesh.position.set(x, y + (this.stage.ride && inBoat(x, z) ? this.stage.bob : 0) + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z + (this.stage.ride && inBoat(x, z) ? this.stage.ride : 0));
-      if (p.kind === "ball") { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
+      if (p.kind === "ball" || p.kind === "die" || p.kind.startsWith("helm")) { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
       else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
       if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
     }

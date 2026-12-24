@@ -1,5 +1,6 @@
 // The clumsy diver: one skinned mesh with 11 rigid bones per person (one draw call), animated in code.
 import * as THREE from "three";
+import { thingGeometry } from "./things";
 import { COLORS, EMOTE_TIME, type EmoteId, type ItemId } from "../../shared/balance";
 import type { Look, PlayerState } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
@@ -12,13 +13,13 @@ import type { Level as Hall } from "../../shared/level";
 
 const BONES = ["root", "hips", "chest", "head", "armL", "handL", "armR", "handR", "legL", "footL", "legR", "footR"] as const;
 /** Bones of the face, all on the head: rest position in the standing figure. */
-const FACE = { eyeL: [0.052, 1.345, 0.243], eyeR: [-0.052, 1.345, 0.243], browL: [0.055, 1.405, 0.247], browR: [-0.055, 1.405, 0.247], smile: [0, 1.292, 0.25], mouth: [0, 1.268, 0.247], sad: [0, 1.25, 0.25] } as const;
+const FACE = { eyeL: [0.062, 1.35, 0.243], eyeR: [-0.062, 1.35, 0.243], pupilL: [0.06, 1.348, 0.262], pupilR: [-0.06, 1.348, 0.262], browL: [0.064, 1.427, 0.25], browR: [-0.064, 1.427, 0.25], smile: [0, 1.278, 0.255], mouth: [0, 1.262, 0.252], sad: [0, 1.242, 0.255] } as const;
 type FaceBone = keyof typeof FACE;
 type BoneName = (typeof BONES)[number];
 const TRINKET_BONE: BoneName[] = ["head", "chest", "chest", "chest", "head", "hips"];
 export type Mood = "calm" | "happy" | "sad" | "scared";
 /** The parts of the suit that decide how the figure looks. */
-export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper">>;
+export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper" | "bare">>;
 /** Stands for "nothing": without normals three would build a flat-shaded variant that our shader does not support. */
 const EMPTY = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Array(9).fill(0), 3)).setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
 const ALL_BONES: string[] = [...BONES, ...Object.keys(FACE)];
@@ -28,20 +29,26 @@ const face = (() => {
   let g: [THREE.BufferGeometry, FaceBone][] | null = null;
   const one = (...parts: Part[]) => merge(parts);
   return () => g ??= [
-    ...([["eyeL", 1], ["eyeR", -1]] as const).map(([b, s]): [THREE.BufferGeometry, FaceBone] => [one(
-      { geo: primitive(new THREE.SphereGeometry(0.036, 10, 8), "#FFFDF4"), matrix: at(FACE[b][0], FACE[b][1], FACE[b][2], 0, 1, 1.25, 0.45) },
-      { geo: primitive(new THREE.SphereGeometry(0.017, 8, 6), PAL.ink), matrix: at(FACE[b][0] - s * 0.005, FACE[b][1] - 0.005, FACE[b][2] + 0.012, 0, 1, 1.25, 0.5) }), b]),
-    ...(["browL", "browR"] as const).map((b): [THREE.BufferGeometry, FaceBone] => [one({ geo: primitive(new THREE.CapsuleGeometry(0.0085, 0.044, 2, 6).rotateZ(Math.PI / 2), PAL.ink), matrix: at(FACE[b][0], FACE[b][1], FACE[b][2]) }), b]),
-    [one({ geo: primitive(new THREE.TorusGeometry(0.036, 0.0085, 5, 10, Math.PI).rotateZ(Math.PI), PAL.ink), matrix: at(...FACE.smile) }), "smile"],
-    [one({ geo: primitive(new THREE.SphereGeometry(0.03, 10, 8), PAL.ink), matrix: at(FACE.mouth[0], FACE.mouth[1], FACE.mouth[2], 0, 1, 1, 0.35) }, { geo: primitive(new THREE.SphereGeometry(0.02, 8, 6), "#C2504A"), matrix: at(0, FACE.mouth[1] - 0.012, FACE.mouth[2] + 0.006, 0, 1, 0.6, 0.35) }), "mouth"],
-    [one({ geo: primitive(new THREE.TorusGeometry(0.032, 0.0085, 5, 10, Math.PI), PAL.ink), matrix: at(...FACE.sad) }), "sad"],
+    ...(["eyeL", "eyeR"] as const).map((b): [THREE.BufferGeometry, FaceBone] => [one({ geo: primitive(new THREE.SphereGeometry(0.058, 14, 10), "#FFFDF4"), matrix: at(FACE[b][0], FACE[b][1], FACE[b][2], 0, 1, 1.2, 0.36) }), b]),
+    ...(["pupilL", "pupilR"] as const).map((b): [THREE.BufferGeometry, FaceBone] => [one({ geo: primitive(new THREE.SphereGeometry(0.025, 10, 8), PAL.ink), matrix: at(FACE[b][0], FACE[b][1], FACE[b][2], 0, 1, 1.15, 0.3) }, { geo: primitive(new THREE.SphereGeometry(0.008, 6, 5), "#FFFDF4"), matrix: at(FACE[b][0] + 0.009, FACE[b][1] + 0.011, FACE[b][2] + 0.007, 0, 1, 1, 0.4) }), b]),
+    ...(["browL", "browR"] as const).map((b): [THREE.BufferGeometry, FaceBone] => [one({ geo: primitive(new THREE.CapsuleGeometry(0.011, 0.06, 2, 6).rotateZ(Math.PI / 2), PAL.ink), matrix: at(FACE[b][0], FACE[b][1], FACE[b][2]) }), b]),
+    [one({ geo: primitive(new THREE.TorusGeometry(0.05, 0.0105, 5, 12, Math.PI).rotateZ(Math.PI), PAL.ink), matrix: at(...FACE.smile) }), "smile"],
+    [one({ geo: primitive(new THREE.SphereGeometry(0.038, 12, 8), PAL.ink), matrix: at(FACE.mouth[0], FACE.mouth[1], FACE.mouth[2], 0, 1, 1, 0.35) }, { geo: primitive(new THREE.SphereGeometry(0.02, 8, 6), "#C2504A"), matrix: at(0, FACE.mouth[1] - 0.012, FACE.mouth[2] + 0.006, 0, 1, 0.6, 0.35) }), "mouth"],
+    [one({ geo: primitive(new THREE.TorusGeometry(0.042, 0.0105, 5, 12, Math.PI), PAL.ink), matrix: at(...FACE.sad) }), "sad"],
   ];
 })();
+/** Without the helmet: a round head with a red nose and three stubborn hairs. */
+let bald: THREE.BufferGeometry | null = null;
+const bareHead = () => bald ??= merge([
+  { geo: primitive(new THREE.SphereGeometry(0.225, 18, 14), "#F4B08C"), matrix: at(0, 1.34, 0.045, 0, 1, 1.04, 0.95) }, { geo: primitive(new THREE.SphereGeometry(0.04, 10, 8), "#E8604C"), matrix: at(0, 1.312, 0.272) },
+  ...[-1, 1].map((s) => ({ geo: primitive(new THREE.SphereGeometry(0.05, 10, 8), "#E99B78"), matrix: at(s * 0.225, 1.33, 0.03, 0, 0.5, 1, 0.8) })),
+  ...[-0.35, 0, 0.35].map((r) => ({ geo: primitive(new THREE.CapsuleGeometry(0.009, 0.11, 2, 6).rotateZ(r).translate(-r * 0.12, 0, 0), PAL.ink), matrix: at(0, 1.6, 0.02) })),
+]);
 /** The face each gesture makes. */
 const EMOTE_MOOD: Partial<Record<EmoteId, Mood>> = { wave: "happy", cheer: "happy", clap: "happy", thumbs: "happy", laugh: "happy", dance: "happy", highfive: "happy", hug: "happy", facepalm: "sad", beg: "sad", cry: "sad", pray: "scared", no: "sad" };
 
 /** `duet` runs from the moment both found each other; `talk` is the loudness of the voice, 0…1. */
-export interface Pose { speed: number; flags: number; emote: string; pitch: number; vy: number; duet?: number; talk?: number; drowned?: boolean; vx?: number; vz?: number; /** what the body falls onto */ level?: Hall; water?: number; /** holds somebody up in the air */ hoist?: boolean }
+export interface Pose { speed: number; flags: number; emote: string; pitch: number; vy: number; duet?: number; talk?: number; /** what the eyes follow */ gaze?: { x: number; y: number; z: number } | null; drowned?: boolean; vx?: number; vz?: number; /** what the body falls onto */ level?: Hall; water?: number; /** holds somebody up in the air */ hoist?: boolean }
 
 export class Avatar {
   root = new THREE.Group();
@@ -110,12 +117,13 @@ export class Avatar {
     this.keepPets(look.pets ?? []);
     this.mat.own.uTint.value.set(COLORS[look.color] ?? COLORS[0]);
     this.mat.own.uPattern.value = look.pattern;
-    const key = [look.helmet, back, mask, wear, gear, trinket, off.join()].join("|");
+    const key = [look.helmet, back, mask, wear, gear, trinket, off.join(), look.bare].join("|");
     if (key === this.key) return;
     this.key = key;
     const body = this.legless ? MESH_BONE.filter(([, b]) => !/^(leg|foot)/.test(b)) : MESH_BONE;
     const list: [THREE.BufferGeometry, BoneName | FaceBone][] = [...body.map(([m, b]) => [A.geometry(gear ? m.replace(/^(glove|boot)/, `$1_${gear}`) : m), b] as [THREE.BufferGeometry, BoneName]),
-      [A.geometry(`helmet_${look.helmet}`), "head"], [A.geometry(`back_${back}`), "chest"], ...face()];
+      [look.bare ? bareHead() : A.geometry(`helmet_${look.helmet}`), "head"], [A.geometry(`back_${back}`), "chest"], ...face()];
+    this.hatMesh.scale.setScalar(look.bare ? 0.001 : 1);
     if (mask) list.push([A.geometry(`face_${mask}`), "head"]);
     if (wear) list.push([A.geometry(`wear_${wear}`), "chest"]);
     if (trinket) list.push([A.geometry(`trinket_${trinket}`), TRINKET_BONE[trinket]]);
@@ -134,7 +142,7 @@ export class Avatar {
   hold(kind: string) {
     if (kind === this.handKind) return;
     this.handKind = kind; this.inHand.visible = kind !== "";
-    if (kind) this.inHand.geometry = kind === "guest" ? EMPTY : this.assets.geometry(kind);
+    if (kind) this.inHand.geometry = kind === "guest" ? EMPTY : thingGeometry(this.assets, kind);
   }
   private keepPets(ids: ItemId[]) {
     if (ids.length === this.pets.length && ids.every((id, i) => this.pets[i].id === id)) return;
@@ -168,11 +176,17 @@ export class Avatar {
     this.smile += ((mood === "happy" ? 1.15 : mood === "calm" ? 0.72 : 0) * flat - this.smile) * k; this.sad += ((mood === "sad" ? 1 : 0) * flat - this.sad) * k; this.wide += ((mood === "scared" ? 1 : 0) - this.wide) * k;
     const F = this.face, z = 0.001, eye = Math.max(0.09, 1 - this.eyesShut) * (1 + this.wide * 0.22), big = 1 + this.wide * 0.18;
     F.eyeL.scale.set(big, eye * (fizz ? 0.55 : 1), big); F.eyeR.scale.set(big * (fizz ? 1.2 : 1), eye * (fizz ? 1.2 : 1), big);
+    // the pupils follow whoever or whatever is interesting
+    { const g = p.gaze, R = this.root; let gx = 0, gy = 0; if (g) { const dx = g.x - R.position.x, dz = g.z - R.position.z, a = Math.atan2(dx, dz) - R.rotation.y - this.bones.head.rotation.y, l = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(l) < 2) { gx = Math.max(-1, Math.min(1, l * 1.1)); gy = Math.max(-1, Math.min(1, Math.atan2(g.y - R.position.y - 1.35, Math.hypot(dx, dz) || 1) * 1.6)); } } this.lookX += (gx - this.lookX) * Math.min(1, dt * 9); this.lookY += (gy - this.lookY) * Math.min(1, dt * 9); }
+    for (const [b, n] of [[F.pupilL, "pupilL"], [F.pupilR, "pupilR"]] as const) { const H = this.assets.joints.get("head")!; b.position.set(FACE[n][0] - H.x + this.lookX * 0.026, FACE[n][1] - H.y + this.lookY * 0.03 * eye, FACE[n][2] - H.z - Math.abs(this.lookX) * 0.004); b.scale.set(big * (fizz ? 0.7 : 1), eye < 0.3 ? 0.05 : eye * (fizz ? 0.7 : 1), eye < 0.3 ? 0.05 : 1); }
     F.smile.scale.set(Math.max(z, this.smile), Math.max(z, this.smile * (mood === "happy" ? 1.05 : 0.6)), this.smile > 0.03 ? 1 : z); F.sad.scale.set(Math.max(z, this.sad), Math.max(z, this.sad * 0.8), this.sad > 0.03 ? 1 : z);
     F.mouth.scale.set(this.open > 0.03 ? 0.55 + this.open * 0.5 : z, this.open > 0.03 ? 0.2 + this.open : z, this.open > 0.03 ? 1 : z);
     const tilt = mood === "sad" || mood === "scared" ? 0.42 : mood === "happy" ? 0.08 : 0, lift = mood === "scared" ? 0.022 : mood === "happy" ? 0.014 : 0, h = this.assets.joints.get("head")!;
     for (const [b, s] of [[F.browL, 1], [F.browR, -1]] as const) { b.rotation.z += (-s * tilt - b.rotation.z) * k; b.position.y += (FACE.browL[1] - h.y + lift - this.eyesShut * 0.012 - b.position.y) * k; }
   }
+  private lookX = 0; private lookY = 0;
+  /** Holds on to something for as long as this is called. */
+  grip(at: THREE.Vector3) { this.target.copy(at); this.act.reach = 0.5; }
   private lastEmote = ""; private emoteAt = 0;
   trigger(a: "push" | "throw" | "bonk") { this.act[a] = 1; }
   /** The arm goes to a button that this person has just pressed. */

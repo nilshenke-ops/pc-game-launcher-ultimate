@@ -13,21 +13,30 @@ export const ENDLESS_GROWTH = 3.1, ENDLESS_STEP = 0.1; // growth after round 12 
 export const SURPLUS_SHARE = 0.75;          // this share of what is left over makes the next bill bigger
 export const ADVANCE_RATIO = 0.3;           // the advance fills the box up to this share of the bill
 export const CHORE_MIN_PAY = 20;
-/** Wages, table limits and the advance follow the bill as it would be without the difficulty. If they grew along with it, a steeper bill would change nothing. */
-export const easeOf = (bill: number, difficulty = 1) => bill / difficulty;
+/**
+ * How much smaller wages, the advance and the table limits are on "hard" and "extreme", for 1 to 6 people. A crew of one has nobody to make up
+ * for a bad round, so the same step would hit it much harder. Tuned with 10,000 trips each to half and a quarter of the trips won on "normal".
+ */
+export const HARD: Record<number, Record<"wage" | "advance" | "limit" | "marks", number[]>> = {
+  1.15: { wage: [1.035, 1.06, 1.06, 1.065, 1.07, 1.075], advance: [1.035, 1.06, 1.06, 1.065, 1.07, 1.075], limit: [2.4, 2.6, 3.1, 3.1, 3.1, 3.2], marks: [3.5, 2, 2, 2.4, 3, 3.5] },
+  1.3: { wage: [1.07, 1.12, 1.12, 1.13, 1.115, 1.1], advance: [1.07, 1.12, 1.12, 1.13, 1.115, 1.1], limit: [2.7, 3, 3.4, 3.4, 3.5, 3.4], marks: [4.5, 3, 3.2, 4.5, 6, 8] },
+};
+/** Marks for a paid bill: the creditor is stingier on the harder trips. */
+export const paidMarks = (marks: number, difficulty: number, players: number) => { const h = HARD[difficulty]; return h ? Math.max(1, Math.round(marks / byCrew(h.marks, players))) : marks; };
+export const easeOf = (bill: number, difficulty: number, players: number, of: "wage" | "advance" | "limit") => { const h = HARD[difficulty]; return h ? bill / byCrew(h[of], players) : bill / difficulty; };
 /**
  * Wages of the board jobs. `pay` = share of the bill per job, by section: the start forgives more. `crew` = factor for 1 … 6 people,
  * because fewer hands get less done in the same time. `tired`: every finished job makes the next one of this round cheaper, so
  * that work alone never pays a bill. Whoever has less than `broke` of the bill left still gets at least `floor` of the wage.
  */
-export const WAGES = { pay: [0.155, 0.15, 0.15, 0.15], crew: [1.12, 1.12, 1.085, 1.08, 1.06, 1.03], tired: 0.73, broke: 0.05, floor: 0.2 };
+export const WAGES = { pay: [0.155, 0.15, 0.15, 0.15], crew: [1.11, 1.1, 1.085, 1.08, 1.06, 1.03], tired: 0.73, broke: 0.05, floor: 0.2 };
 const byCrew = (list: number[], players: number) => list[Math.max(1, Math.min(MAX_PLAYERS, players)) - 1];
 /** `done` = board jobs the crew has finished in this round. */
 export const chorePay = (bill: number, round: number, difficulty = 1, players = 3, done = 0, broke = false) =>
-  Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * WAGES.pay[sectionOf(round)] * byCrew(WAGES.crew, players) * Math.max(broke ? WAGES.floor : 0, WAGES.tired ** done)));
+  Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty, players, "wage") * WAGES.pay[sectionOf(round)] * byCrew(WAGES.crew, players) * Math.max(broke ? WAGES.floor : 0, WAGES.tired ** done)));
 /** Rewards beside the ordinary work (events, stowaway, the hidden chest): one share of the bill by section, it never tires. */
 export const BONUS_PAY = [0.075, 0.06, 0.05, 0.045];
-export const bonusPay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * BONUS_PAY[sectionOf(round)]));
+export const bonusPay = (bill: number, round: number, difficulty = 1, players = 3) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty, players, "wage") * BONUS_PAY[sectionOf(round)]));
 /** What the next ordinary job brings right now. Server and prompt use the same line. */
 export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: unknown[]; jobs: number; money: number }) =>
   chorePay(s.bill, s.round, s.rules.difficulty, s.players.length, s.jobs, s.money < s.bill * WAGES.broke);
@@ -48,7 +57,7 @@ export const firstBill = (players: number) => nice(BILLS[0] * teamFactor(players
 export function nextBill(bill: number, surplus: number, round: number, difficulty = 1): number {
   return Math.min(1e15, nice((bill + SURPLUS_SHARE * Math.max(0, surplus)) * growthInto(round) * difficulty));
 }
-export const advanceFor = (bill: number, money: number, difficulty = 1) => Math.max(0, Math.round(easeOf(bill, difficulty) * ADVANCE_RATIO) - money);
+export const advanceFor = (bill: number, money: number, difficulty = 1, players = 3) => Math.max(0, Math.round(easeOf(bill, difficulty, players, "advance") * ADVANCE_RATIO) - money);
 
 export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** people may be picked up and thrown */ grab?: boolean }
 export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true };
@@ -89,7 +98,7 @@ export const PLAYER = {
   walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6, roll: 2.7, rollMild: 3.4,
   height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9, rollEye: 0.62,
   jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
-  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, /** nobody can be knocked over again right away */ safe: 2, /** longest time a healthy friend can be carried */ carryMax: 5, wriggle: 4, throwFriend: 8.5, carryOne: 2.6, carryTwo: 4.2, climb: 2.6, carryHeight: 1.72,
+  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, /** nobody can be knocked over again right away */ safe: 2, /** longest time a healthy friend can be carried */ carryMax: 5, /** longest walk hand in hand */ pullMax: 12, wriggle: 4, throwFriend: 8.5, carryOne: 2.6, carryTwo: 4.2, climb: 2.6, carryHeight: 1.72,
 };
 export const TICK_HZ = 30;
 export const SNAPSHOT_HZ = 20;
@@ -142,7 +151,9 @@ export const SECTION_GAMES: GameId[][] = [
   ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
 ];
 export const MAX_COPIES = 3;
-export const tableLimit = (bill: number, game: GameId, difficulty = 1) => Math.max(MIN_BET, nice(easeOf(bill, difficulty) * LIMIT_SHARE * GAME_INFO[game].limit));
+/** The newest hall takes the highest stakes; the further below, the quieter and cheaper it gets. */
+export const HALL_LIMIT = [1, 0.7, 0.5, 0.4];
+export const tableLimit = (bill: number, game: GameId, difficulty = 1, players = 3, below = 0) => Math.max(MIN_BET, nice(easeOf(bill, difficulty, players, "limit") * LIMIT_SHARE * GAME_INFO[game].limit * HALL_LIMIT[below]));
 
 // Payout factors include the stake.
 export const CRABS = { chances: [0.35, 0.25, 0.18, 0.13, 0.09], factors: [2.8, 3.9, 5.4, 7.5, 10.8], raceSeconds: 12 };

@@ -2,7 +2,7 @@
 // tables that really stand on this deck. Results come from the real table modules, money from the real payout order, orders
 // from the real order rules, prices, marks and bills from balance.ts. Only talking, falling over and events are left out.
 import {
-  CHORE_COOLDOWN, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PART_IDS, partBill, PRICES, REDEEM_EXTRA, ROUNDS, WAGES, UPGRADE_IDS, advanceFor, chorePay, firstBill, isUpgrade, nextBill,
+  CHORE_COOLDOWN, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PART_IDS, partBill, PRICES, REDEEM_EXTRA, ROUNDS, WAGES, UPGRADE_IDS, HALL_LIMIT, advanceFor, chorePay, firstBill, isUpgrade, nextBill, paidMarks,
   sectionOf, surplusMarks, tableLimit, type GameId, type ItemId, type OfferId, type PartId, type UpgradeId,
 } from "../shared/balance";
 import { drawTables } from "../shared/level";
@@ -49,14 +49,15 @@ function draw(rng: Rng, game: GameId, w: Wish): Played {
 }
 /** best first: what a planning crew takes from the shelf */
 const WANT: OfferId[] = ["oyster", "hubris", "insure", "hook", "grate", "police", "harpoon", "fizz", "camera", "mic", "figure"];
-const WALK: [number, number] = [5, 8], WORK: [number, number] = [9, 7];
+const WALK: [number, number] = [4, 7], WORK: [number, number] = [9, 7];
 
 export interface Trip { /** round in which it ended, 99 = saved */ end: number; rounds: { paid: boolean; money: number; bill: number; bets: number; jobs: number }[] }
 export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip {
   let money = 0, marks = 4, buoy = true, bill = firstBill(players), carried: ItemId[] = [], given: PartId[] = [];
   const out: Trip = { end: 99, rounds: [] };
   for (let round = 1; round <= ROUNDS; round++) {
-    const sec = sectionOf(round), bag = carried, up: Partial<Record<UpgradeId, number>> = {}, deck = s.only ? Array.from({ length: 14 }, (_, i) => s.taste[i % s.taste.length][0]) : Array.from({ length: sec + 1 }, (_, h) => drawTables(() => rng.float(), h, HALL_TABLES[sec][0], h === sec)).flat();
+    const sec = sectionOf(round), below = new Map<GameId, number>(), bag = carried, up: Partial<Record<UpgradeId, number>> = {}, deck = s.only ? Array.from({ length: 14 }, (_, i) => s.taste[i % s.taste.length][0]) : Array.from({ length: sec + 1 }, (_, h) => drawTables(() => rng.float(), h, HALL_TABLES[sec][0], h === sec)).flatMap((list, h) => { for (const g of list) below.set(g, sec - h); return list; });
+    /** which part of the full limit a game takes, at its highest table */ const part = (g: GameId) => HALL_LIMIT[below.get(g) ?? 0];
     let quest: { d: Quest; s: QuestState } | null = null;
     if (round > 1 || s.items) {
       const fits = QUESTS.filter((q) => q.section === sec && (!q.games || q.games.some((g) => deck.includes(g)))), d = fits[rng.int(fits.length)];
@@ -71,7 +72,7 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
         for (const id of WANT) if (shelf.includes(id) && marks >= PRICES[id][sec] && (isUpgrade(id) || bag.length < players * ITEMS.slots)) { marks -= PRICES[id][sec]; if (isUpgrade(id)) up[id] = (up[id] ?? 0) + 1; else bag.push(id); }
       }
     }
-    money += advanceFor(bill, money, difficulty);
+    money += advanceFor(bill, money, difficulty, players);
     const end = 300, closeAt = 215, free = Array.from({ length: players }, () => 8 + rng.int(10)), ready = Array.from({ length: 8 }, () => 0), due: { at: number; money: number; run?: () => void }[] = [];
     const share = (id: ItemId) => { const i = bag.indexOf(id); if (i < 0) return false; bag.splice(i, 1); return true; };
     const goal = bill * (1 + s.more), aura: { until: number; b: Boost } = { until: 0, b: {} };
@@ -93,7 +94,7 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
       if (playing >= s.hands || (money >= goal && !hunting) || (over >= 0 && over + open < bill * 0.02) || money < 10) { free[who] = now + 6; continue; }
       const here = now > closeAt ? deck.slice(5) : deck, list = s.taste.filter(([g]) => here.includes(g));
       if (!list.length) { free[who] = now + 6; continue; }
-      const wished = hunting && quest!.d.games && list.find(([g]) => quest!.d.games!.includes(g)), [game, wish] = wished || list[rng.int(list.length)], limit = tableLimit(bill, game, difficulty);
+      const top = tableLimit(bill, "roulette", difficulty, players), roomy = list.filter(([g]) => part(g) >= Math.min(1, Math.min(bill * s.stake, money * s.ofTill) / top)), wide = roomy.length ? roomy : list, wished = hunting && quest!.d.games && list.find(([g]) => quest!.d.games!.includes(g)), [game, wish] = wished || wide[rng.int(wide.length)], limit = tableLimit(bill, game, difficulty, players, below.get(game) ?? 0);
       const b: Boost = { hubris: up.hubris, insure: up.insure, amp: up.amp, free: s.items && share("oyster") };
       const need = Math.max(10, Math.ceil(((over >= 0 ? goal : bill * 1.01) - money - open) / gain(game, wish))), usual = Math.min(limit, Math.max(10, Math.min(Math.round(bill * s.stake), Math.round(money * s.ofTill))));
       const stake = b.free ? limit : Math.min(money, over >= 0 ? Math.min(usual, over, need) : s.stake > 0.2 ? Math.min(usual, Math.max(need, Math.round(bill * 0.05))) : usual);
@@ -128,7 +129,7 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
     const paid = money >= bill;
     out.rounds.push({ paid, money, bill, bets, jobs });
     carried = bag;
-    if (paid) { marks += MARKS.base[sec] + surplusMarks(money, bill, sec) + rng.int(3); money -= bill; } else if (buoy) { buoy = false; money = 0; } else { out.end = round; return out; }
+    if (paid) { marks += paidMarks(MARKS.base[sec] + surplusMarks(money, bill, sec) + rng.int(3), difficulty, players); money -= bill; } else if (buoy) { buoy = false; money = 0; } else { out.end = round; return out; }
     if (round < ROUNDS) bill = nextBill(bill, money, round + 1, difficulty);
   }
   return out;

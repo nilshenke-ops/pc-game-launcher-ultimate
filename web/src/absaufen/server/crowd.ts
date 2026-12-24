@@ -7,7 +7,7 @@ import { RoomShip } from "./ship";
 
 export abstract class RoomCrowd extends RoomShip {
   /** since when a guest lies or stands where somebody put it */
-  private freeSince = new Map<string, number>();
+  protected freeSince = new Map<string, number>();
   private mischief = new Map<string, { n: number; at: number }>();
   private thrownOut: { pid: string; at: number }[] = [];
   protected abstract take(p: Player, o: Prop): void;
@@ -28,14 +28,14 @@ export abstract class RoomCrowd extends RoomShip {
   }
   private loosen(g: Guest, at: Place): Prop { const o = this.prop("guest", at.x, at.y + 0.3, at.z, g.id); this.props.push(o); this.freeSince.set(g.id, this.now); return o; }
   /** Somebody shoves: the nearest guest in front tumbles over. */
-  protected pushGuest(p: Player, fx: number, fz: number, reach: number, force: number): boolean {
+  protected pushGuest(p: Player, fx: number, fz: number, reach: number, force: number, from: { x: number; y: number; z: number } = p.body): boolean {
     if (this.st.phase !== "round" || !this.level.tables.length) return false;
-    const hall = Math.floor((p.body.y + 1.6) / 14); let best: Guest | null = null, spot: Place | null = null, close = reach;
+    const hall = Math.floor((from.y + 1.6) / 14); let best: Guest | null = null, spot: Place | null = null, close = reach;
     if (hall < 0 || hall >= this.level.halls) return false;
     for (const g of guestsOf(this.level, hall, this.st.seed)) {
       if (this.props.some((o) => o.id === g.id)) continue;
-      const at = guestAt(g, this.now), dx = at.x - p.body.x, dz = at.z - p.body.z, d = Math.hypot(dx, dz);
-      if (d < close && Math.abs(at.y - p.body.y) < 1.3 && (dx * fx + dz * fz) / (d || 1) > 0.4) { close = d; best = g; spot = at; }
+      const at = guestAt(g, this.now), dx = at.x - from.x, dz = at.z - from.z, d = Math.hypot(dx, dz);
+      if (d < close && Math.abs(at.y - from.y) < 1.3 && (dx * fx + dz * fz) / (d || 1) > 0.4) { close = d; best = g; spot = at; }
     }
     if (!best || !spot) return false;
     if (!best.staff) { const o = this.loosen(best, spot); o.vx = fx * force * 0.75; o.vz = fz * force * 0.75; o.vy = force > 7 ? 5 : 3; }

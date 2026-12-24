@@ -37,7 +37,7 @@ describe("every table with nothing but the hands", () => {
       expect(g.room.state.money - before).toBe(g.st(id).bets.reduce((a, b) => a + b.paid! - b.amount, 0)); square(g);
       // one press for the next game
       if (game === "allin") continue;
-      g.run(4); expect(g.st(id).state).toBe("idle"); tap(g, id, "a1"); expect(g.st(id).state, `${game} again`).toBe("running");
+      g.run(4); expect(g.st(id).state).toBe("idle"); tap(g, id, "a1"); /* a blackjack from the first two cards ends the hand at once */ expect(game === "blackjack" ? ["running", "show"] : ["running"], `${game} again`).toContain(g.st(id).state);
     }
   });
 });
