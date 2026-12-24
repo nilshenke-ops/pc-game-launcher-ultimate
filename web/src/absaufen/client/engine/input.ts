@@ -140,7 +140,7 @@ export class InputManager {
     if (act === "use") this.startUse();
     else if (act === "chat") { if (!document.activeElement?.closest?.("button")) { e.preventDefault(); this.act("chat"); } }
     else if ((act === "run" || act === "crouch") && settings().toggles) this.stay[act] = !this.stay[act];
-    else if (act === "item1" || act === "item2") this.act(e.shiftKey ? (act === "item1" ? "hand1" : "hand2") : act);
+    else if (act === "item1" || act === "item2") this.act(e.shiftKey && !(this.table?.near && this.playing()) ? (act === "item1" ? "hand1" : "hand2") : act); // at a table the bare digits belong to the console, there Shift uses the thing
     else if (PRESS[act] && !folder) this.act(PRESS[act]!);
   }
 

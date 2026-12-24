@@ -111,9 +111,9 @@ export class Guests {
   chase(at: () => { x: number; y: number; z: number } | null, time: number, seconds: number) { this.hunt = { at, from: time, until: time + seconds }; }
   has(id: string) { return this.actors.some((a) => a.g.id === id); }
   /** Who stands where, for looking at and picking up. */
-  each(f: (id: string, x: number, y: number, z: number, hat: boolean, staff: string | undefined) => void) { for (const a of this.actors) if (!a.loose && a.seen && !a.flee) f(a.g.id, a.x, a.y, a.z, a.g.hat > 0 && !a.bald, a.g.staff); }
+  each(f: (id: string, x: number, y: number, z: number, hat: boolean, staff: string | undefined) => void) { for (const a of this.actors) if (!a.loose && a.seen && !a.flee) f(a.g.id, a.x + a.ox, a.y, a.z + a.oz, a.g.hat > 0 && !a.bald, a.g.staff); }
   /** `panic` = the last seconds before the ship sinks; `wet` = water over the floor of this hall. */
-  update(level: Level, hall: number, seed: number, now: number, time: number, dt: number, o: { most: number; loose: Map<string, LooseGuest>; robbed: string[]; people: { x: number; y: number; z: number }[]; panic: boolean; wet: number; camera: THREE.Camera; busy: Record<string, number>; calm: boolean }) {
+  update(level: Level, hall: number, seed: number, now: number, time: number, dt: number, o: { most: number; loose: Map<string, LooseGuest>; robbed: string[]; people: { x: number; y: number; z: number }[]; panic: boolean; wet: number; camera: THREE.Camera; busy: Record<string, number>; calm: boolean; /** the floor between the own eyes and the table: nobody blocks the view there */ clear?: { y: number; left: number; right: number; back: number; front: number } | null }) {
     const key = `${seed}-${hall}-${o.most}-${level.tables.length}`; if (key !== this.key) { this.key = key; this.enter(level, hall, seed, o.most); }
     const base = hallY(hall);
     for (const a of this.actors) {
@@ -149,7 +149,9 @@ export class Guests {
       // Somebody pushes through: they step aside a little.
       let px = 0, pz = 0, gaze: { x: number; y: number; z: number } | null = null, close = 6;
       for (const q of o.people) { const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx, dz); if (Math.abs(q.y - a.y) > 1.6) continue; if (d < 0.85 && !loose && act !== "sit" && act !== "drink") { px += (dx / (d || 1)) * (0.85 - d); pz += (dz / (d || 1)) * (0.85 - d); } if (d < close) { close = d; gaze = q; } }
-      a.ox += (px - a.ox) * Math.min(1, dt * 10); a.oz += (pz - a.oz) * Math.min(1, dt * 10);
+      const c = o.clear, wide = c && !loose && act !== "sit" && Math.abs(c.y - a.y) < 1.6 && a.z > c.back && a.z < c.front && a.x > c.left && a.x < c.right;
+      if (wide) px = a.x - c.left < c.right - a.x ? c.left - a.x : c.right - a.x;
+      const soft = Math.min(1, dt * (wide || Math.abs(a.ox) > 0.85 ? 4 : 10)); a.ox += (px - a.ox) * soft; a.oz += (pz - a.oz) * soft;
       this.draw(a, B, act, step, pace, time, gaze, o, P.table);
     }
     for (const b of this.bubbles) { const a = this.actors.find((x) => x.g.id === b.who); b.sprite.visible = !!a && time < b.until; if (a) b.sprite.position.set(a.x, a.y + BUILD[a.g.kind].tall * a.g.size + 0.62, a.z); }

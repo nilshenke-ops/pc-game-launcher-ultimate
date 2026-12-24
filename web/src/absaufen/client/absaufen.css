@@ -334,3 +334,5 @@
 .absaufen .ab-grain { position: absolute; inset: -60px; pointer-events: none; opacity: .16; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); animation: ab-grain .5s steps(1) infinite; }
 @keyframes ab-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-31px, 17px); } 40% { transform: translate(23px, -38px); } 60% { transform: translate(-12px, 44px); } 80% { transform: translate(41px, 9px); } }
 @media (prefers-reduced-motion: reduce) { .absaufen .ab-grain { animation: none; } }
+/* small pictures: the window of a table reaches the top edge, so the gear steps aside until it is closed */
+@media (max-width: 900px), (max-height: 560px) { .absaufen:has(.ab-table) .ab-gear { visibility: hidden; } }

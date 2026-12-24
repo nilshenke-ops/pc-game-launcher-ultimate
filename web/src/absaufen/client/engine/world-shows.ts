@@ -122,13 +122,14 @@ export abstract class WorldShows extends WorldHands {
   protected endParty() { for (const b of this.beams) { b.removeFromParent(); b.geometry.dispose(); (b.material as THREE.Material).dispose(); } this.beams = []; this.party = null; }
   /** The screens on the walls and the little film of the round. */
   protected great(kind: "win" | "loss", m: { pid?: string; n?: number }, film: boolean) {
+    if (!m.pid) return; // the machine itself rings; whose win it was comes with the pay
     const n = m.n ?? 0, old = NEWS[kind], name = this.nameOf(m.pid), hall = deckOf(this.camera.position.y - 1.2), p = this.whereIs(m.pid)(); if (kind === "win" || !old || n >= old.amount) NEWS[kind] = { name, amount: n, color: this.colorOf(m.pid) };
     if (film && p && deckOf(p.y) === hall) this.moments.film(kind, name, n, this.whereIs(m.pid), this.time);
   }
   /** The ship's loudspeaker comments on the big sums, a moment after the cheering has begun. */
   protected proclaimed = 0; protected speech: { at: number; run: () => void } | null = null;
   protected proclaim(kind: "win" | "loss", pid?: string) {
-    if (this.time < this.proclaimed) return; this.proclaimed = this.time + 9;
+    if (!pid || this.time < this.proclaimed) return; this.proclaimed = this.time + 9;
     const lines = T.loud[kind], text = fmt(lines[Math.floor(Math.random() * lines.length)], { name: this.nameOf(pid) });
     this.speech = { at: this.time + 1.7, run: () => { this.sound.play("announce", null, { gain: 0.5 }); pushNote(text, kind === "win" ? "good" : "bad"); this.sound.babble(text.replace(/^[^:：]*[:：]/, ""), "speaker", null, 0.3); } };
   }

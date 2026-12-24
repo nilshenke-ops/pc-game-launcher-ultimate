@@ -44,7 +44,7 @@ export abstract class RoomMates extends RoomHarbour {
     const set = (m: Player, want: Want, sec: number) => { Object.assign(this.minds.get(m.id)!, { want, until: this.now + sec, stuck: 0 }); this.show(m, "thumbs", 1.1); };
     if (this.weak(from) && Math.hypot(from.body.x - x, from.body.z - z) > 2) return set(first, { k: "lift", x, z }, 25);
     if (o) return set(first, { k: "fetch", prop: o.id }, 20);
-    if (t) { if (!EASY.includes(t.game)) { mates.forEach((m) => this.show(m, "shrug")); return this.tell(from, "note.mateNo", "info", { name: mates[0].pub.name }); } mates.forEach((m) => set(m, { k: "bet", table: t.id }, 18)); return; }
+    if (t) { if (!EASY.includes(t.game)) { mates.forEach((m) => this.show(m, "shrug")); return this.tell(from, "note.mateNo", "info", { name: mates[0].pub.name }); } mates.forEach((m) => { if (Math.abs(m.body.y - t.y) > 2.2) Object.assign(m.body, newBody(from.body.x, from.body.y + 0.05, from.body.z)); set(m, { k: "bet", table: t.id }, 18); }); return; } // the other floor: no long way over the stairs
     mates.forEach((m, i) => set(m, { k: "go", x: x + (i ? 0.7 : -0.7), y, z }, 14));
   }
   /** Waving calls them back. */
@@ -81,7 +81,7 @@ export abstract class RoomMates extends RoomHarbour {
       }
       input.yaw = p.yaw; p.input = input;
       stepBody(this.level, b, input, this.mods(p), DT);
-      if (!lead || m.want.k !== "follow" || Math.hypot(b.x - lead.body.x, b.z - lead.body.z) < 5.5) m.near = this.now;
+      if (!lead || m.want.k !== "follow" || (Math.hypot(b.x - lead.body.x, b.z - lead.body.z) < 5.5 && Math.abs(b.y - lead.body.y) < 2.2)) m.near = this.now;
       // stairs, lifts and walls: whoever cannot follow turns up beside the person, as shipmates do
       if (lead && !lead.carriedBy.length && (m.stuck > 6 || this.now - m.near > 5 || hallOf(b.y) !== hallOf(lead.body.y) || (m.want.k === "follow" && Math.hypot(b.x - lead.body.x, b.z - lead.body.z) > 24) || (this.riding() && !inBoat(b.x, b.z)))) {
         m.stuck = 0; m.near = this.now; if (m.want.k !== "follow") this.drop(p); m.want = { k: "follow" }; Object.assign(b, newBody(lead.body.x, lead.body.y + 0.05, lead.body.z));
