@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { forgetTrouble } from "../graphics";
 import { fmt, LANGUAGES, locale, T } from "../i18n";
 import { ACTS, buttonName, keyName, keyOf, padOf, PADS, readKeyboard, setKey, setPad, useCaps, type Act } from "../keys";
-import { language, useSettings, type Quality } from "../settings";
+import { FOLLOW, language, useSettings, type Quality } from "../settings";
 import { me, setUi, ui, useUi } from "../store";
 import { game, leave, send } from "../game";
 import { Icon } from "./icons";
@@ -40,9 +40,17 @@ export function SettingsMenu() {
       {state && !solo && <Voice />}
     </>,
     view: () => <>
-      <Choice id="quality" label={t.quality} list={["auto", "low", "medium", "high"] as (Quality | "auto")[]} value={c.quality} name={(q) => t.qualities[q]} set={(q) => { forgetTrouble(); c.set({ quality: q }); }} />
+      <Choice id="quality" label={t.quality} list={["auto", "low", "medium", "high"] as (Quality | "auto")[]} value={c.quality} name={(q) => t.qualities[q]} set={(q) => { forgetTrouble(); c.set({ quality: q, ...FOLLOW }); }} />
+      <p className="ab-small">{t.follow}</p>
+      <Choice id="sharp" label={t.sharp} list={[0, 0.5, 0.75, 1, 1.5] as const} value={c.sharp} name={(v) => (v ? `${Math.round(v * 100)} %` : t.qualities.auto)} set={(v) => c.set({ sharp: v })} />
+      <Choice id="shadows" label={t.shadows} list={["auto", "off", "simple", "fine"] as const} value={c.shadows} name={(v, i) => (i ? t.shadowNames[i - 1] : t.qualities[v as "auto"])} set={(v) => c.set({ shadows: v })} />
+      <Choice id="particles" label={t.particles} list={["auto", "few", "normal", "many"] as const} value={c.particles} name={(v, i) => (i ? t.particleNames[i - 1] : t.qualities[v as "auto"])} set={(v) => c.set({ particles: v })} />
+      <Choice id="smooth" label={t.smooth} list={["auto", "off", "on"] as const} value={c.smooth} name={(v, i) => (i ? t.smoothNames[i - 1] : t.qualities[v as "auto"])} set={(v) => c.set({ smooth: v })} />
+      <Choice id="limit" label={t.limit} list={[0, 30, 60] as const} value={c.limit} name={(v) => (v ? String(v) : t.limitOff)} set={(v) => c.set({ limit: v })} />
+      <Slider label={t.bright} value={c.bright} min={0.6} max={1.6} set={(v) => c.set({ bright: v })} />
       <Slider label={t.fov} value={c.fov} min={65} max={100} step={1} unit={(v) => `${v}°`} set={(v) => c.set({ fov: v })} />
       <Check label={t.showTime} on={c.showTime} set={(v) => c.set({ showTime: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
+      <Btn kind="quiet" data-testid="graphics-reset" onClick={() => { forgetTrouble(); c.set({ quality: "auto", ...FOLLOW, bright: 1, limit: 0, fov: 80 }); }}>{t.graphicsReset}</Btn>
     </>,
     controls: () => <>
       <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString(locale(), { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />

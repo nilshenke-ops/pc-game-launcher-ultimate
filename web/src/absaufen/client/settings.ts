@@ -7,9 +7,17 @@ import type { Language } from "./i18n";
 import type { Act } from "./keys";
 
 export type Quality = "low" | "medium" | "high";
+export type Auto<T extends string> = "auto" | T;
+export type Shadows = "off" | "simple" | "fine";
+export type Particles = "few" | "normal" | "many";
+export type Sharp = 0 | 0.5 | 0.75 | 1 | 1.5;
+/** These follow the quality; choosing a quality sets them back to it. */
+export const FOLLOW = { sharp: 0, shadows: "auto", particles: "auto", smooth: "auto" } as const;
 export interface Settings {
   music: number; effects: number; voices: number; mouse: number; fov: number; invert: boolean;
-  quality: Quality | "auto"; lessShake: boolean; colorAid: boolean; fps: boolean;
+  quality: Quality | "auto"; /** share of the screen's own resolution, 0 = what the quality asks for */ sharp: Sharp;
+  shadows: Auto<Shadows>; particles: Auto<Particles>; smooth: Auto<"off" | "on">; bright: number; /** pictures per second, 0 = as many as the screen shows */ limit: 0 | 30 | 60;
+  lessShake: boolean; colorAid: boolean; fps: boolean;
   look: Look | null; /** saved looks, null = empty place */ looks: (Look | null)[]; hintsSeen: string[];
   /** Clock in the picture; the water always shows roughly how late it is. */
   showTime: boolean;
@@ -51,7 +59,7 @@ const KEY = "pgl.absaufen.settings";
 export const PROFILE = "pgl.absaufen.profile";
 const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
-  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
+  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
   showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };

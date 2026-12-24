@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.231.0 – 2026-12-24
+
+### Neu
+- **ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.
+- **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.
+- **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.
+
 ## 3.230.1 – 2026-12-24
 
 ### Behoben

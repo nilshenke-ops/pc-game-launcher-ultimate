@@ -10,13 +10,13 @@ import { Assets } from "./engine/assets";
 import { Sound } from "./engine/audio";
 import { World } from "./engine/world";
 import { attach, detach, game, join } from "./game";
-import { chooseLevel, fancy, noteTrouble, probe, type Level } from "./graphics";
+import { chooseLevel, finish, noteTrouble, probe, type Level } from "./graphics";
 import { T, useTexts } from "./i18n";
 import { readKeyboard } from "./keys";
 import { useLanguageVersion } from "../../lib/i18n";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
-import { language, reloadProfile, useSettings } from "./settings";
+import { language, reloadProfile, settings, useSettings } from "./settings";
 import { useTextSize } from "./textsize";
 import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
@@ -59,6 +59,18 @@ function Engine({ assets, sound, level, setDpr, onLost }: { assets: Assets; soun
   return null;
 }
 
+/** Draws at most `limit` pictures per second: calmer fans and a longer battery. */
+function Pace({ limit }: { limit: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const step = 1000 / limit; let id = 0, next = 0;
+    const tick = (t: number) => { id = requestAnimationFrame(tick); if (t < next - 1) return; next = Math.max(next + step, t + step / 2); invalidate(); };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [limit, invalidate]);
+  return null;
+}
+
 /** Starting the 3D picture can also fail outright; that must not take the whole page down. */
 class Guard extends Component<{ onError: () => void; children: ReactNode }, { broken: boolean }> {
   state = { broken: false };
@@ -70,7 +82,7 @@ class Guard extends Component<{ onError: () => void; children: ReactNode }, { br
 type Picture = { state: "on"; run: number; level: Level } | { state: "restart" | "failed"; run: number };
 const RETRY = [500, 1000, 2000, 4000];
 /** Runs the 3D picture and brings it back with a simpler look when the browser drops it. */
-function usePicture(quality: string) {
+function usePicture(quality: string, smooth: string) {
   const [pic, setPic] = useState<Picture>({ state: "restart", run: 0 }), [dpr, setDpr] = useState(1);
   const chip = useRef(""), timer = useRef(0), falls = useRef<number[]>([]), seen = useRef(0);
   const start = useCallback((tries: number) => {
@@ -100,8 +112,8 @@ function usePicture(quality: string) {
     document.addEventListener("visibilitychange", back);
     return () => { document.removeEventListener("visibilitychange", back); clearTimeout(timer.current); };
   }, []);
-  // the first start, and again after another quality was chosen: materials and shadows are built anew
-  useEffect(() => { start(RETRY.length); }, [quality, start]);
+  // the first start, and again after another quality or edge smoothing was chosen: the materials or the whole canvas are built anew
+  useEffect(() => { start(RETRY.length); }, [quality, smooth, start]);
   return { pic, dpr, setDpr, lost, retry, chip };
 }
 
@@ -114,8 +126,8 @@ export default function Absaufen() {
   useLanguageVersion(); useSettings((s) => s.lang);
   const lang = language(), [spoken, setSpoken] = useState("");
   useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) { setSpoken(lang); game.world?.placeTables(); } }); return () => { on = false; }; }, [lang]);
-  const quality = useSettings((s) => s.quality), aid = useSettings((s) => s.colorAid);
-  const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality);
+  const quality = useSettings((s) => s.quality), smooth = useSettings((s) => s.smooth), limit = useSettings((s) => s.limit), aid = useSettings((s) => s.colorAid);
+  const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality, smooth);
   const [kit, setKit] = useState<{ assets: Assets; sound: Sound } | null>(null);
   const param = (new URLSearchParams(loc.search).get("raum") ?? "").toUpperCase(), invited = CODE_RX.test(param) && savedSession()?.code !== param ? param : "";
 
@@ -149,8 +161,9 @@ export default function Absaufen() {
     <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang={spoken || "de"}>
       {kit && pic.state === "on" && (
         <Guard key={pic.run} onError={lost}>
-          <Canvas className="ab-canvas" gl={{ antialias: fancy(pic.level), powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
+          <Canvas className="ab-canvas" frameloop={limit ? "demand" : "always"} gl={{ antialias: finish(pic.level, settings(), devicePixelRatio).smooth, powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
             <Engine assets={kit.assets} sound={kit.sound} level={pic.level} setDpr={setDpr} onLost={lost} />
+            {limit > 0 && <Pace limit={limit} />}
           </Canvas>
         </Guard>
       )}

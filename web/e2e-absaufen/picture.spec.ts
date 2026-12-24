@@ -54,3 +54,41 @@ test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spi
   await expect(p.getByText("Verbindung", { exact: false }).first()).toBeHidden();
   await c.close();
 });
+
+test("Grafik einstellen: jeder Regler wirkt sofort, bleibt nach dem Neuladen und lässt sich zurücksetzen", async ({ browser }) => {
+  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 900, height: 700 } });
+  await c.addInitScript((h) => { localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h); }, HASH);
+  const p = await c.newPage();
+  p.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 600)));
+  await p.goto("/#/spiele/absaufen");
+  const ready = () => p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
+  type Stats = { dpr: number; frames: number; shadows: number; blobs: number; exposure: number; smooth: boolean };
+  const now = () => world<Stats | null>(p, "w.stats()"), is = (want: Partial<Stats>) => expect.poll(now, { timeout: 15_000 }).toMatchObject(want);
+  const pick = (id: string) => p.getByTestId(id).click();
+  await ready();
+  await p.getByTestId("menu-settings").click(); await pick("set-view");
+  await expect(p.getByTestId("set-view")).toHaveText("Grafik");
+  await pick("quality-low"); await is({ dpr: 1, shadows: 0, blobs: 110, smooth: false });
+  await pick("shadows-fine"); await is({ shadows: 1024 });
+  await pick("shadows-simple"); await is({ shadows: 512 });
+  await pick("sharp-0.5"); await is({ dpr: 0.5, shadows: 512 });
+  expect(await p.evaluate(() => document.querySelector<HTMLCanvasElement>(".ab-canvas canvas")!.width)).toBe(450);
+  await pick("particles-many"); await is({ blobs: 420 });
+  await pick("smooth-on"); await is({ smooth: true, dpr: 0.5, shadows: 512, blobs: 420 }); // a new canvas keeps the rest
+  await p.getByLabel("Helligkeit").fill("1.3"); await expect.poll(async () => (await now())!.exposure).toBeCloseTo(1.69, 2);
+  await pick("limit-30");
+  await p.waitForTimeout(500);
+  const from = (await now())!.frames, t = Date.now(); await p.waitForTimeout(3000);
+  const rate = ((await now())!.frames - from) / ((Date.now() - t) / 1000);
+  expect(rate).toBeGreaterThan(2); expect(rate).toBeLessThan(32);
+  await p.reload(); await ready();
+  await is({ dpr: 0.5, shadows: 512, blobs: 420, smooth: true });
+  await p.getByTestId("menu-settings").click(); await pick("set-view");
+  await expect(p.getByTestId("limit-30")).toHaveAttribute("aria-checked", "true");
+  await pick("quality-medium"); await is({ dpr: 1, shadows: 512, blobs: 240, smooth: true }); // a quality applies to everything again
+  await expect(p.getByTestId("sharp-0")).toHaveAttribute("aria-checked", "true");
+  await pick("graphics-reset");
+  for (const id of ["quality-auto", "sharp-0", "shadows-auto", "particles-auto", "smooth-auto", "limit-0"]) await expect(p.getByTestId(id)).toHaveAttribute("aria-checked", "true");
+  await expect.poll(async () => (await now())?.exposure).toBeCloseTo(1.3, 2);
+  await c.close();
+});

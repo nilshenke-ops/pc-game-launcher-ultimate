@@ -8,7 +8,7 @@ import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerSt
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing, type Language } from "../i18n";
 import { settings, useSettings } from "../settings";
-import { fancy, type Level as Detail } from "../graphics";
+import { fancy, finish, type Level as Detail } from "../graphics";
 import { canWatch, me as myself, pushNote, walks, setUi, ui, type Focus, type Overlay } from "../store";
 import { repeatBet } from "../game";
 import { keep, picture } from "../album";
@@ -39,6 +39,7 @@ const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math
 const AIR = { harbour: ["#5F6F86", "#E8C6B8", "#5C4A48"], lobby: ["#12424B", "#A5D8D8", "#6B5340"], run: [["#12424B", "#A5D8D8", "#6B5340"], ["#3A1F1C", "#F2B596", "#5A3A30"], ["#2C1A36", "#E2C2E0", "#6A4038"], ["#07304A", "#8FD8F2", "#2F4A5C"]] };
 const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
 
+const WATCH = ["sharp", "shadows", "particles", "bright"] as const;
 export class World {
   net: Net | null = null;
   input: InputManager;
@@ -72,30 +73,28 @@ export class World {
   private offset: number | null = null;
   private waterNow = -1; private eyeY: number = PLAYER.eye; private roll = 0; private shake = 0; private bob = 0; private stepAt = 0; private wasGround = true;
   private power = 1; private focusAt = 0; private holding = ""; private underwater = false; private beatN = -1; private time = 0; private fpsN = 0; private fpsT = 0; private sinkAt = 0; private orbit = 0; private lamp = new THREE.Vector3(0, 3, 0);
-  private slow = 0; dpr: number;
+  private slow = 0; dpr = 1;
   corrections = 0;
   private v = new THREE.Vector3(); private v2 = new THREE.Vector3();
   private disposed = false;
 
   constructor(private gl: THREE.WebGLRenderer, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private assets: Assets, private sound: Sound, private quality: Detail, private setDpr: (d: number) => void) {
-    this.dpr = quality === "high" ? Math.min(2, devicePixelRatio) : quality === "medium" ? Math.min(1.5, devicePixelRatio) : quality === "low" ? Math.min(1, devicePixelRatio) : 0.75;
-    setDpr(this.dpr);
     this.mat = solid(quality); this.lampMat = solid(quality, true); this.flashMat = solid(quality);
-    gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.3;
-    gl.shadowMap.enabled = fancy(quality); gl.shadowMap.type = THREE.PCFShadowMap;
+    gl.toneMapping = THREE.NeutralToneMapping; 
+    gl.shadowMap.type = THREE.PCFShadowMap;
     scene.background = new THREE.Color("#0A2A31");
     scene.fog = new THREE.Fog("#12424B", 14, 50);
     if (fancy(quality)) scene.environment = this.environment();
     scene.environmentIntensity = 0.62;
     this.hemi = new THREE.HemisphereLight("#A5D8D8", "#6B5340", 1.5);
     this.key = new THREE.SpotLight("#FFD7A0", 60, 16, 1.15, 0.75, 1.4);
-    this.key.castShadow = fancy(quality);
-    this.key.shadow.mapSize.setScalar(quality === "high" ? 1024 : 512); this.key.shadow.bias = -0.002; this.key.shadow.normalBias = 0.03; this.key.shadow.camera.near = 0.4; this.key.shadow.camera.far = 14;
+    this.key.shadow.bias = -0.002; this.key.shadow.normalBias = 0.03; this.key.shadow.camera.near = 0.4; this.key.shadow.camera.far = 14;
     scene.add(this.hemi, this.key, this.key.target);
     this.waterMat = waterMaterial();
     const geo = new THREE.PlaneGeometry(36, 22, fancy(quality) ? 60 : 24, fancy(quality) ? 36 : 16); geo.rotateX(-Math.PI / 2);
     this.water = new THREE.Mesh(geo, this.waterMat); this.water.renderOrder = 2; this.water.visible = false;
-    this.fx = new Fx(assets, this.mat, !fancy(quality));
+    this.fx = new Fx(assets, this.mat);
+    this.finish(); this.unwatch = useSettings.subscribe((a, b) => { if (WATCH.some((k) => a[k] !== b[k])) this.finish(); });
     this.stage = new Stage(assets, this.mat, this.fx);
     scene.add(this.water, this.fx.root, this.stage.root);
     camera.near = 0.05; camera.far = 90; camera.rotation.order = "YXZ";
@@ -105,6 +104,17 @@ export class World {
     this.lateRooms();
     void assets.extra(import.meta.env.BASE_URL, "clothes").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
     if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi, setLang: (lang: Language) => useSettings.getState().set({ lang }) };
+  }
+
+  private unwatch: () => void;
+  /** Resolution, shadows, particles and brightness as set; these change at once, without a new picture. */
+  private finish() {
+    const c = settings(), f = finish(this.quality, c, devicePixelRatio), size = f.shadows === "fine" ? 1024 : 512, on = f.shadows !== "off";
+    this.dpr = f.dpr; this.slow = 0; this.setDpr(f.dpr);
+    this.gl.toneMappingExposure = 1.3 * c.bright;
+    this.gl.shadowMap.enabled = this.key.castShadow = on;
+    if (this.key.shadow.mapSize.x !== size) { this.key.shadow.mapSize.setScalar(size); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
+    this.fx.amount(f.density, f.pool);
   }
 
   private roomTry = 0;
@@ -1037,11 +1047,12 @@ export class World {
     if (this.fpsT < 2) return;
     const fps = this.fpsN / this.fpsT; this.fpsN = 0; this.fpsT = 0;
     if (settings().fps) setUi({ fps: Math.round(fps) });
-    if (settings().quality !== "auto" || document.hidden) return;
+    const c = settings();
+    if (c.quality !== "auto" || c.sharp || document.hidden) return;
     const min = 0.6;
-    if (fps < 38 && this.dpr > min) { if (++this.slow >= 2) { this.slow = 0; this.dpr = Math.max(min, this.dpr * 0.8); this.setDpr(this.dpr); if (this.dpr <= 0.8 && this.key.castShadow) this.key.castShadow = false; } } else this.slow = 0;
+    if (fps < (c.limit === 30 ? 24 : 38) && this.dpr > min) { if (++this.slow >= 2) { this.slow = 0; this.dpr = Math.max(min, this.dpr * 0.8); this.setDpr(this.dpr); if (this.dpr <= 0.8 && c.shadows === "auto") this.key.castShadow = false; } } else this.slow = 0;
   }
-  stats() { const i = this.gl.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, corrections: this.corrections, dpr: this.dpr }; }
+  stats() { const i = this.gl.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, corrections: this.corrections, dpr: this.dpr, frames: i.render.frame, shadows: this.key.castShadow ? this.key.shadow.mapSize.x : 0, blobs: this.fx.inUse, exposure: this.gl.toneMappingExposure, smooth: !!this.gl.getContext().getContextAttributes()?.antialias }; }
   // ───────────────────────── guide of the practice trip ─────────────────────────
   private guideAt: { x: number; y: number; z: number } | null = null; private guideMark: THREE.Mesh | null = null;
   map() { return this.level; }
@@ -1083,7 +1094,7 @@ export class World {
   }
   dispose() {
     if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
-    this.leave(); clearTimeout(this.roomTry);
+    this.leave(); this.unwatch(); clearTimeout(this.roomTry);
     this.disposed = true;
     this.input.dispose(); this.fx.dispose(); this.ship?.dispose(); this.stage.dispose(); this.sheets.dispose();
     for (const v of this.views.values()) v.dispose();

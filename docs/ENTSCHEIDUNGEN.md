@@ -38,6 +38,7 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Controller** geht am Computer, Handy und iPad, auch in allen Menüs. Die Tastenhinweise passen sich an (Xbox oder PlayStation). Tastatur und Maus bleiben die Standardsteuerung.
 - **Bild bricht ab.** Beendet der Browser die 3D-Grafik (meist auf Handys), baut das Spiel das Bild selbst neu auf: beim ersten Mal einfacher, beim zweiten Mal in einer Notstufe. Platz, Kasse und Runde bleiben. Das Gerät merkt sich die Stufe 7 Tage oder bis jemand die Grafik selbst wählt.
 - **Android startet mit „Einfach“.** Die Grafiktreiber dort sind zu unterschiedlich. „Mittel“ und „Schön“ lassen sich in den Einstellungen wählen.
+- **Grafik einzeln einstellbar (3.231).** Jeder Regler steht auf „Automatisch“ und folgt damit der Qualität; wer eine Qualität wählt, setzt Auflösung, Schatten, Effekte und Kanten darauf zurück, damit die Wahl immer sichtbar wirkt. Die Notstufe nach zwei Abstürzen bleibt sparsam, egal was eingestellt ist. Selbst senkt das Spiel die Auflösung nur, wenn Qualität und Auflösung auf „Automatisch“ stehen.
 - **Website folgt `main`.** Jede Änderung wird nach bestandenen Tests veröffentlicht. Dabei starten die Spielräume kurz neu; laufende Fahrten gehen danach weiter.
 
 ### Aufträge und Erfolge
