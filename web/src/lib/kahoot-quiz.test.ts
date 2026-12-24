@@ -89,9 +89,9 @@ describe("pickQuizAnswer: die richtige Antwort aus dem Quiz", () => {
 
   it("wählt die richtige Farbe, auch bei Richtig/Falsch", () => {
     expect(pickQuizAnswer(quizQ(0), quiz, auto, () => 0)).toEqual({ kind: "choice", color: 2 });
-    // True is choice 0 and sits on the blue diamond (colour 1); False is choice 1 on the red triangle (colour 0).
-    expect(pickQuizAnswer(quizQ(1), quiz, auto, () => 0)).toEqual({ kind: "choice", color: 1 });
-    expect(pickQuizAnswer(quizQ(2), quiz, auto, () => 0)).toEqual({ kind: "choice", color: 0 });
+    // True/false: the game expects the choice index itself (0 = True, 1 = False), also when False is correct.
+    expect(pickQuizAnswer(quizQ(1), quiz, auto, () => 0)).toEqual({ kind: "choice", color: 0 });
+    expect(pickQuizAnswer(quizQ(2), quiz, auto, () => 0)).toEqual({ kind: "choice", color: 1 });
   });
 
   it("lässt die manuelle Farbe in Ruhe und rät bei Umfragen weiter", () => {

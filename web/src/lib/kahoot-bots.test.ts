@@ -661,7 +661,7 @@ describe("KahootBot: Antworten", () => {
     const quiz = parseKahootQuiz({
       uuid: "q-1", title: "Quiz", questions: [
         { type: "quiz", layout: "CLASSIC", question: "Q0", choices: [{ answer: "a", correct: false }, { answer: "b", correct: false }, { answer: "c", correct: true }, { answer: "d", correct: false }] },
-        { type: "quiz", layout: "TRUE_FALSE", question: "Q1", choices: [{ answer: "True", correct: true }, { answer: "False", correct: false }] },
+        { type: "quiz", layout: "TRUE_FALSE", question: "Q1", choices: [{ answer: "True", correct: false }, { answer: "False", correct: true }] },
         { type: "open_ended", question: "Q2", choices: [{ answer: "Griechenland", correct: true }, { answer: "Hellas", correct: true }] },
         { type: "slider", question: "Q3", choiceRange: { start: 0, end: 100, step: 1, correct: 42 } },
         { type: "pin_it", question: "Q4", imageMetadata: { width: 100, height: 100 }, choiceShapes: [{ type: "polygon", points: [{ x: 40, y: 20 }, { x: 60, y: 20 }, { x: 60, y: 40 }, { x: 40, y: 40 }] }] },
@@ -685,7 +685,7 @@ describe("KahootBot: Antworten", () => {
     h.advance(375);
     expect(h.answerContent(0)).toEqual({ type: "quiz", choice: 2, questionIndex: 0 });
 
-    // True/false: True is correct (choice 0) -> blue (colour 1), not the guessed red.
+    // True/false: False is correct (choice 1) -> the game expects the plain choice index 1, not the guessed 0.
     h.player(2, { gameBlockIndex: 1, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 });
     h.advance(375);
     expect(h.answerContent(1)).toEqual({ type: "quiz", choice: 1, questionIndex: 1 });
