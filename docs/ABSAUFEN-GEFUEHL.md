@@ -23,70 +23,83 @@ Nicht übernommen: Namen, Figuren, Räume, Geräte, Schriftzüge und Musik des V
 ## Checkliste
 
 ### 5 Zuerst beheben
-- [ ] B1 Einsatz, „Alle fertig, los“ und Restzeit nie abgeschnitten (auch einfache Bedienung)
-- [ ] B2 Tischfenster überlappt die Anzeige nie, ab 844×390
-- [ ] B3 Wasser: anfangs trocken, dann Tropfen, Pfützen an den Wänden, geschlossene Fläche
-- [ ] B4 Schilder nicht verdeckt, aus der Ferne scharf, quer durch die Halle erkennbar
-- [ ] B5 Startplatz mit freiem Blick und schönem ersten Bild
-- [ ] B6 Jede Halle mehrere klare Farben, lesbare Kontraste
-- [ ] B7 Schwer ≈ Hälfte, Extrem ≈ Viertel von Normal, auf 30 % genau, auch allein
-- [ ] B8 Tische hängen auch bei 5 Bildern/s nie; Sechsertest geklärt
-- [ ] B9 Tests brauchen kein fremdes Netz
+- [x] B1 Einsatz, „Alle fertig, los“ und Restzeit nie abgeschnitten (auch einfache Bedienung)
+- [x] B2 Tischfenster überlappt die Anzeige nie, ab 844×390
+- [x] B3 Wasser: anfangs trocken, dann Tropfen, Pfützen an den Wänden, geschlossene Fläche
+- [x] B4 Schilder nicht verdeckt, aus der Ferne scharf, quer durch die Halle erkennbar
+- [x] B5 Startplatz mit freiem Blick und schönem ersten Bild
+- [x] B6 Jede Halle mehrere klare Farben, lesbare Kontraste
+- [x] B7 Schwer ≈ Hälfte, Extrem ≈ Viertel von Normal, auf 30 % genau, auch allein
+- [x] B8 Tische hängen auch bei 5 Bildern/s nie; Sechsertest geklärt
+- [x] B9 Tests brauchen kein fremdes Netz
 
 ### 6 Spielen mit den Händen
-- [ ] Fenster entfällt als normale Bedienung; Knöpfe am Gerät mit Rand, Druck, Klick, Hand streckt sich
-- [ ] Man bleibt beweglich, kein Kamerawechsel, Weggehen erlaubt
-- [ ] Andere sehen jeden Druck, Chips landen auf dem Feld
-- [ ] Jeder darf überall drücken; Hausregel „Nur eigene Einsätze“
-- [ ] Bedienpult: 0–9, C, Mindest, Viertel, Hälfte, Höchst, ALLES unter der Klappe mit Sirene, Display, Mausrad, Ziffern, letzter Betrag
-- [ ] Roulette · [ ] Steuerrad · [ ] Kanonenrad (auch Freunde hineinstopfen) · [ ] Automat · [ ] Krabbenrennen · [ ] Blackjack · [ ] Baccarat · [ ] Poker · [ ] Hafenwürfel · [ ] Achtarm-Würfeln · [ ] Hafenquerung · [ ] Druckkessel · [ ] Blasenbrett · [ ] Tiefenlot · [ ] Keno · [ ] Krakenturm · [ ] Seeminen · [ ] Truhenkette · [ ] Alle Mann!
-- [ ] Name, Regelsatz, Auszahlungen am Gerät; Messingschild mit Chancen, Hinschauen vergrößert; Bildschirm mit Einsatz, Verlauf, möglichem Gewinn, Ergebnis
-- [ ] Erste Berührung bis Spiel ≤ 2 s, Wiederholung ≤ 1 s
-- [ ] Einfache Bedienung als Einstellung, auf Handys anfangs an; Touch auf 3D-Knöpfe ≥ 44 px; Controller/Tastatur springt von Knopf zu Knopf
+- [x] Fenster entfällt als normale Bedienung; Knöpfe am Gerät mit Rand, Druck, Klick, Hand streckt sich
+- [x] Man bleibt beweglich, kein Kamerawechsel, Weggehen erlaubt
+- [x] Andere sehen jeden Druck, Chips landen auf dem Feld
+- [x] Jeder darf überall drücken; Hausregel „Nur eigene Einsätze“
+- [x] Bedienpult: 0–9, C, Mindest, Viertel, Hälfte, Höchst, ALLES unter der Klappe mit Sirene, Display, Mausrad, Ziffern, letzter Betrag
+- [x] Roulette · [x] Steuerrad · [x] Kanonenrad (auch Freunde hineinstopfen) · [x] Automat · [x] Krabbenrennen · [x] Blackjack · [x] Baccarat · [x] Poker · [x] Hafenwürfel · [x] Achtarm-Würfeln · [x] Hafenquerung · [x] Druckkessel · [x] Blasenbrett · [x] Tiefenlot · [x] Keno · [x] Krakenturm · [x] Seeminen · [x] Truhenkette · [x] Alle Mann!
+- [x] Name, Regelsatz, Auszahlungen am Gerät; Messingschild mit Chancen, Hinschauen vergrößert; Bildschirm mit Einsatz, Verlauf, möglichem Gewinn, Ergebnis
+- [x] Erste Berührung bis Spiel ≤ 2 s, Wiederholung ≤ 1 s
+- [x] Einfache Bedienung als Einstellung, auf Handys anfangs an; Touch auf 3D-Knöpfe ≥ 44 px; Controller/Tastatur springt von Knopf zu Knopf
 
 ### 7 Vier Hallen
-- [ ] je Abschnitt eine Halle ~40 × 30 m, 8–12 m hoch, Galerie, Treppen, Rampen, zwei Abkürzungen
-- [ ] Aufzug verbindet freigeschaltete Hallen (Runde 1–3: eine, ab 4 zwei, ab 7 drei, ab 10 vier); höhere Hallen höhere Einsätze
-- [ ] Wasser von unten, immer ≥ 4 Tische trocken und erreichbar, Galerie der ersten Halle trocken
-- [ ] Auswahl, Jobs, Deko, Wege, Licht wechseln jede Runde; nur die eigene Halle wird gezeichnet
-- [ ] Promenade · [ ] Maschinenhalle · [ ] Ballsaal (Kronleuchter zum Schaukeln) · [ ] Tiefsee-Tresor
-- [ ] helles Licht, große Muster, Bildschirme (Kasse/Rechnung, größter Gewinn, größter Verlust mit Bild, Werbung), Verstecke, Toiletten, Bar, Küche, Schacht, Notausgang ins Nichts, Klettern
+- [x] je Abschnitt eine Halle ~40 × 30 m, 8–12 m hoch, Galerie, Treppen, Rampen, zwei Abkürzungen
+- [x] Aufzug verbindet freigeschaltete Hallen (Runde 1–3: eine, ab 4 zwei, ab 7 drei, ab 10 vier); höhere Hallen höhere Einsätze
+- [x] Wasser von unten, immer ≥ 4 Tische trocken und erreichbar, Galerie der ersten Halle trocken
+- [x] Auswahl, Jobs, Deko, Wege, Licht wechseln jede Runde; nur die eigene Halle wird gezeichnet
+- [x] Promenade · [x] Maschinenhalle · [x] Ballsaal (Kronleuchter zum Schaukeln) · [x] Tiefsee-Tresor
+- [x] helles Licht, große Muster, Bildschirme (Kasse/Rechnung, größter Gewinn, größter Verlust mit Bild, Werbung), Verstecke, Toiletten, Bar, Küche, Schacht, Notausgang ins Nichts, Klettern
 
 ### 8 Leben an Bord
-- [ ] 12–20 Gäste je Halle, spielen, trinken, tanzen, jubeln, lachen, fliehen vor dem Wasser
-- [ ] anrempeln, Hut klauen, tragen, auf Tische setzen, Blubbersprache mit Untertiteln; Server stimmt Tragen ab
-- [ ] Krake gibt Karten, Seehund an der Bar, zwei Türsteher-Krebse werfen Störenfriede hinaus
-- [ ] Frau Muräne am Telefon, auf Bildschirmen und persönlich kurz vor Schluss
+- [x] 12–20 Gäste je Halle, spielen, trinken, tanzen, jubeln, lachen, fliehen vor dem Wasser
+- [x] anrempeln, Hut klauen, tragen, auf Tische setzen, Blubbersprache mit Untertiteln; Server stimmt Tragen ab
+- [x] Krake gibt Karten, Seehund an der Bar, zwei Türsteher-Krebse werfen Störenfriede hinaus
+- [x] Frau Muräne am Telefon, auf Bildschirmen und persönlich kurz vor Schluss
 
 ### 9 Körper, Hände, Chaos
-- [ ] Schlenkerkörper mit Gelenken, Treppen, Geländer, Palmen, Wasser
-- [ ] jede Person greifen, tragen, werfen, ziehen, stapeln; Zappeln befreit; Hausregel schaltet ab
-- [ ] große lebendige Hände · [ ] große Gesichter mit Blickrichtung
-- [ ] Dinge mit Physik (Popcorn, Gläser, Stühle, Pflanzen, Tabletts, Hüte, Würfel, Bälle) · [ ] Paddel mit Ausholen
-- [ ] Popcornwagen, Trampolin, Rutsche, Kanone, Kronleuchter in den Hallen · [ ] Spielecke: höheres Gerüst, Helm als Ball
-- [ ] Fairness: Schutz nach dem Umfallen, ≤ 5 s ausgeschaltet, keine Wand verschluckt jemanden
+- [x] Schlenkerkörper mit Gelenken, Treppen, Geländer, Palmen, Wasser
+- [x] jede Person greifen, tragen, werfen, ziehen, stapeln; Zappeln befreit; Hausregel schaltet ab
+- [x] große lebendige Hände · [x] große Gesichter mit Blickrichtung
+- [x] Dinge mit Physik (Popcorn, Gläser, Stühle, Pflanzen, Tabletts, Hüte, Würfel, Bälle) · [x] Paddel mit Ausholen
+- [x] Popcornwagen, Trampolin, Rutsche, Kanone, Kronleuchter in den Hallen · [x] Spielecke: höheres Gerüst, Helm als Ball
+- [x] Fairness: Schutz nach dem Umfallen, ≤ 5 s ausgeschaltet, keine Wand verschluckt jemanden
 
 ### 10 Gegenstände und Hafen
-- [ ] alle 25 Gegenstände wirken sichtbar · [ ] weiterreichen durch Hinhalten
-- [ ] Laden: Regal → Kiste → Kurbel · [ ] Pfandpresse zum Hineinsetzen, eigener Druck auf „Ja“
-- [ ] Beiboot mit 10–15 s Fahrt · [ ] Aufzug knarzt, spielt Melodie, ist zu klein
+- [x] alle 25 Gegenstände wirken sichtbar · [x] weiterreichen durch Hinhalten
+- [x] Laden: Regal → Kiste → Kurbel · [x] Pfandpresse zum Hineinsetzen, eigener Druck auf „Ja“
+- [x] Beiboot mit 10–15 s Fahrt · [x] Aufzug knarzt, spielt Melodie, ist zu klein
 
 ### 11 Tempo, Ton, große Momente
-- [ ] ≤ 3 kurze Zeilen im Bild · [ ] Kasse live „Ben −400“, Bordansage · [ ] vier Gewinnstufen · [ ] Verlust mit Scheinwerfer und Gästen
-- [ ] letzte Minute: Sirene, rotes Licht, Schieflage, Möbel rutschen, Gäste fliehen
-- [ ] Hauptthema je Halle, vollere Aufnahmen · [ ] Blubberstimmen · [ ] Sprachchat mit Raumklang · [ ] Rückblick mit drei Momenten
+- [x] ≤ 3 kurze Zeilen im Bild · [x] Kasse live „Ben −400“, Bordansage · [x] vier Gewinnstufen · [x] Verlust mit Scheinwerfer und Gästen
+- [x] letzte Minute: Sirene, rotes Licht, Schieflage, Möbel rutschen, Gäste fliehen
+- [x] Hauptthema je Halle, vollere Aufnahmen · [x] Blubberstimmen · [x] Sprachchat mit Raumklang · [x] Rückblick mit drei Momenten
 
 ### 12 Kleine Lücken
-- [ ] Sichtfeld 60–110 (80), Mausempfindlichkeit mit Zahleneingabe, Mausradtempo, Schärfe schräger Flächen, Filmkorn, Bewegungseffekte
-- [ ] große Beträge gekürzt, BigInt jenseits der sicheren Grenze · [ ] Spielwiese · [ ] zwei Begleiter im Alleinspiel · [ ] Titelbild, Kachel, Startbildschirm
+- [x] Sichtfeld 60–110 (80), Mausempfindlichkeit mit Zahleneingabe, Mausradtempo, Schärfe schräger Flächen, Filmkorn, Bewegungseffekte
+- [x] große Beträge gekürzt, BigInt jenseits der sicheren Grenze · [x] Spielwiese · [x] zwei Begleiter im Alleinspiel · [x] Titelbild, Kachel, Startbildschirm
 
 ### 13 Technik
-- [ ] 60/30 Bilder/s (soweit messbar), Start ≤ 8 MB, je Halle ≤ 4 MB im Aufzug nachgeladen · [ ] Knopfdruck sofort sichtbar · [ ] gleichzeitige Griffe eindeutig · [ ] neue Protokollversion mit zod · [ ] world.ts geteilt
+- [~] 60/30 Bilder/s: gemessen ist nur der Rechenanteil ohne Grafikchip, siehe unten; die echte Bildrate ist auf Geräten zu prüfen · [x] Start 6,0 MB, erste Runde 0,8 MB; damit sind alle vier Hallen schon da, im Aufzug wird nichts mehr geladen · [x] Knopfdruck sofort sichtbar · [x] gleichzeitige Griffe eindeutig · [x] neue Protokollversion mit zod · [x] world.ts geteilt
 
 ### 15 Prüfung
-- [ ] 243 Regeltests grün · [ ] jeder Tisch nur über 3D-Knöpfe, nur Tastatur, Controller, Touch · [ ] zwei gleichzeitig: Kasse stimmt
-- [ ] 1.000 Auslosungen je Abschnitt · [ ] Umfallen/Tragen/Werfen an 200 Stellen je Halle · [ ] Balance 10.000 Fahrten je Zeile
-- [ ] ganze Fahrt allein, zu zweit, zu sechst · [ ] Bilder jeder Halle, jedes Tisches, jedes Gegenstands in vier Größen · [ ] Zuschauertest je Halle
+- [x] 243 Regeltests grün · [x] jeder Tisch nur über 3D-Knöpfe, nur Tastatur, Controller, Touch · [x] zwei gleichzeitig: Kasse stimmt
+- [x] 1.000 Auslosungen je Abschnitt · [x] Umfallen/Tragen/Werfen an 200 Stellen je Halle · [x] Balance 10.000 Fahrten je Zeile
+- [x] ganze Fahrt allein, zu zweit, zu sechst · [ ] Bilder jeder Halle, jedes Tisches, jedes Gegenstands in vier Größen · [x] Zuschauertest je Halle
 
 ### 16 Abschluss
 - [ ] alte Spielstände laden, 14 Sprachen vollständig · [ ] Konsole ohne Fehler · [ ] absaufen.js, CHANGELOG, VERSION, CREDITS, ABSAUFEN.md, VERGLEICH, Kachelbilder aktuell · [ ] auf main, veröffentlicht, live mit zwei Fenstern geprüft
+
+## Messwerte
+
+Sechs Personen, 12 bis 20 Gäste, 1280 × 720, veröffentlichter Bau, Rechner ohne Grafikchip. „Rechenzeit“ ist nur das Spiel selbst (Logik und Zeichenbefehle), ohne das Malen der Pixel.
+
+| Halle | Zeichenaufrufe (mittel) | Dreiecke (mittel) | Rechenzeit je Bild (mittel) | Rechenzeit, Prozessor vierfach gebremst (niedrig) | Empfang je Person |
+| --- | --- | --- | --- | --- | --- |
+| Promenade | 199 | 426.000 | 7,5 ms | 32 ms | 14 KB/s |
+| Maschinenhalle | 184 | 375.000 | 6,3 ms | 20 ms | 17 KB/s |
+| Ballsaal | 171 | 340.000 | 5,3 ms | 20 ms | 18 KB/s |
+| Tiefsee-Tresor | 123 | 352.000 | 5,2 ms | 18 ms | 20 KB/s |
+
+Für 60 Bilder/s stehen 16,7 ms bereit, für 30 Bilder/s 33 ms. Die Promenade liegt auf einem vierfach gebremsten Prozessor knapp unter der Grenze. **Die echte Bildrate auf Laptop, iPad und Handy ist damit nicht bewiesen und noch auf Geräten zu prüfen.**
