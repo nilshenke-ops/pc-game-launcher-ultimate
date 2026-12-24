@@ -180,8 +180,8 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 13. Spielmodi
 
-- [ ] 1. **Premier:** gewertet, 7 Karten. Auswahl: Team 1 wählt eine, Team 2 zwei, Team 1 noch eine, dann entscheidet das Los unter diesen vier. Seitenwahl für das andere Team.
-- [ ] 2. **Wettkampf:** eine Karte, eigener Rang je Karte
+- [x] 1. **Premier:** gewertet, 7 Karten. Auswahl: Team 1 wählt eine, Team 2 zwei, Team 1 noch eine, dann entscheidet das Los unter diesen vier. Seitenwahl für das andere Team.
+- [x] 2. **Wettkampf:** eine Karte, eigener Rang je Karte
 - [x] 3. **Zu zweit:** 2 gegen 2, ein Ziel, bis 9
 - [x] 4. **Locker:** bis zu 5 gegen 5, Weste gratis, vereinfachtes Geld, kurze Matches
 - [ ] 5. **Dauerfeuer:** alle gegen alle, Team oder nur Kopftreffer. Freie Waffenwahl, Startschutz, Bonuswaffe, 10 Minuten → *Stand:* alle drei Arten, Bonuswaffe und 10 Minuten; Teamkampf geht bis 60 Treffer
@@ -267,12 +267,12 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 19. Rang, Fortschritt und Statistik
 
-- [ ] **Premier-Wertung** als Zahl mit Farbstufen, **Rang je Karte** im Wettkampf mit 18 Stufen. Bot-Matches und Matches mit Menschen getrennt, klar beschriftet.
-- [ ] **Profilstufe** bis 40 mit jährlicher Auszeichnung
-- [ ] **Statistik:** Genauigkeit je Waffe, Kopfquote, Schaden, erster Kontakt, Runden im Alleingang, Granatenwirkung, Karten, Verlauf der letzten 50 Matches, Wertungszahl je Runde mit erklärter Formel
-- [ ] **Aufträge** täglich und wöchentlich, die man beim normalen Spielen schafft
-- [ ] **Erfolge:** mindestens 60
-- [ ] **Speicherung** im Cloud-Konto der App, sonst auf dem Gerät. Vorhandene XP und Freischaltungen bleiben.
+- [x] **Premier-Wertung** als Zahl mit Farbstufen, **Rang je Karte** im Wettkampf mit 18 Stufen. Bot-Matches und Matches mit Menschen getrennt, klar beschriftet.
+- [x] **Profilstufe** bis 40 mit jährlicher Auszeichnung
+- [x] **Statistik:** Genauigkeit je Waffe, Kopfquote, Schaden, erster Kontakt, Runden im Alleingang, Granatenwirkung, Karten, Verlauf der letzten 50 Matches, Wertungszahl je Runde mit erklärter Formel
+- [x] **Aufträge** täglich und wöchentlich, die man beim normalen Spielen schafft
+- [x] **Erfolge:** mindestens 60
+- [x] **Speicherung** im Cloud-Konto der App, sonst auf dem Gerät. Vorhandene XP und Freischaltungen bleiben.
 
 ## 20. Aussehen
 

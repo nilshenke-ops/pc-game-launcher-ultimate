@@ -66,3 +66,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Übungsplatz als eigenes Trainingsgelände, Training auf jeder Karte wählbar, Ziele schauen zum Start. Behoben: Zwei Trainingsziele auf Siel steckten in einer Mauer.
 - Geiselrettung als neuer Modus mit zwei eigenen Karten (Kurhaus, Fähre). Bots retten, tragen, geben Deckung und schneiden den Rückweg ab.
 - Sturmlauf als neuer Modus mit 15 Arenen auf einer Karte. 300 Bot-Matches (3.560 Runden): 49,4 % für die Deichwacht, je Spielstärke 48,9 bis 49,9 %; 94 Matches endeten mit einer gefallenen Festung, 48 in der Sonderarena.
+- Premier (vier Karten wählen, Los, Seitenwahl) und Wettkampf (18 Ränge je Karte), Karriere-Seite mit Rang, Statistik, Waffen, Verlauf und 66 Erfolgen, Wochenaufträge, Speicherung im Konto. Geprüft: allein auf drei Bildschirmgrößen, online mit zwei Browsern (Sieg +942, Niederlage −338), Konto mit nachgestellter Cloud. Behoben: Eine Vorlage bekommt nur noch, wer am meisten geholfen hat.
