@@ -5,7 +5,7 @@ import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "absaufen", "models")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
 
 def hex_rgb(h):
     h = h.lstrip("#")

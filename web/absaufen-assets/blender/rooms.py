@@ -81,8 +81,11 @@ floors.update({
     "pearl_hall": lambda: tiles_round("cream", "pink", "brass") + medallion("sea", "cream", 1.5) + border(),
     "harbour": lambda: deck(28, 18),
 })
+# a dark sheet under the tiles: otherwise the water of the deck below shines through the joints
+UNDER = {"captain_hall": (18, 18), "locker_room": (12, 10), "harbour": (28, 18.4)}
 for name, fn in floors.items():
-    join("floor_" + name, fn())
+    w, d = UNDER.get(name, (12, 16))
+    join("floor_" + name, fn(), box((w, d, 0.02), (0, -0.2 if name == "harbour" else 0, -0.1), "ink", bevel=0))
 
 # hull panel: 4 m wide, 3.4 high, centred on x, faces -Y
 join("hull_panel",

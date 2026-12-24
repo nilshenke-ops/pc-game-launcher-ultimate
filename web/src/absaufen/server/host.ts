@@ -22,12 +22,14 @@ export class RoomHost {
   private last = 0;
   private serial = 0;
   private savedAt = 0;
+  /** what the last copy was worth; "" = there is none */
+  private kept = "";
   private loading = 0;
   private store: HostOptions["store"];
   private saved: RoomSave | null;
   private sealer: HostOptions["sealer"];
   private tour: boolean;
-  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, o: HostOptions = {}) { this.tour = !!o.tour; this.store = o.store; this.saved = o.saved ?? null; this.sealer = o.sealer; }
+  constructor(readonly code: string, private onEmpty?: (parked: boolean) => void, o: HostOptions = {}) { this.tour = !!o.tour; this.store = o.store; this.saved = o.saved ?? null; if (this.saved) this.kept = "old"; this.sealer = o.sealer; }
 
   get room() { return this.core; }
 
@@ -108,10 +110,13 @@ export class RoomHost {
       },
     };
   }
+  /** Copies cost: every one is a write in the store. So at most one in 10 s, and one in 60 s while nothing of value changes. */
   private keep(now: number) {
-    if (!this.store || !this.core || now - this.savedAt < 5000) return;
-    this.savedAt = now;
-    if (this.core.connectedCount > 0) this.store(this.core.running ? this.core.save() : null);
+    if (!this.store || !this.core || now - this.savedAt < 10_000 || !this.core.connectedCount) return;
+    if (!this.core.running) { if (this.kept) { this.kept = ""; this.store(null); } return; }
+    const value = this.core.worth;
+    if (value === this.kept && now - this.savedAt < 60_000) return;
+    this.savedAt = now; this.kept = value; this.store(this.core.save());
   }
 
   private start() {

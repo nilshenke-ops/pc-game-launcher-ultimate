@@ -39,6 +39,8 @@ export class GameRoomCore extends RoomHarbour {
   // ───────────────────────── saving ─────────────────────────
   /** Is there a run worth keeping? */
   get running() { return this.st.phase !== "lobby" && this.st.phase !== "result" && this.st.phase !== "sinking"; }
+  /** Changes whenever a copy of the trip would be missed. */
+  get worth() { const s = this.st; return [s.phase, s.round, s.money, s.marks, s.players.map((p) => p.id + p.items + p.off).join(), s.orders.length].join("|"); }
   private savePlayer(p: Player): SavedPlayer {
     return { id: p.id, token: p.token, device: p.device, order: p.order, pub: { ...p.pub, carriedBy: undefined }, at: [p.body.x, p.body.y, p.body.z], police: p.police, hook: p.hook, free: p.free, won: [...p.wonTables], held: this.heldItem(p)?.item };
   }

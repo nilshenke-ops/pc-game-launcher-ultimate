@@ -41,7 +41,8 @@ export interface RoomOptions {
   keepsake?(conn: string, run: unknown, info: SaveInfo | null): void;
 }
 
-export const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+/** No tags, no control characters, nothing invisible that turns the writing around; an emoji is never cut in half. */
+export const clean = (s: string, max: number) => s.replace(/[\p{Cc}<>]/gu, " ").replace(/[\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "").replace(/\s+/g, " ").trim().slice(0, max).replace(/[\ud800-\udbff]$/, "").trim();
 
 export abstract class RoomBase {
   readonly code: string;

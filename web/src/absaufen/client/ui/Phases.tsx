@@ -158,7 +158,7 @@ export function Scene() {
 
 export function Result() {
   const s = useUi((u) => u.state)!, p = useUi(me), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
-  const paid = e === "sunk" ? s.round - 1 : s.round, name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
+  const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
   const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
   const rows: [string, string][] = [
     [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, money(s.money)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
