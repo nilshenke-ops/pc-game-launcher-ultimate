@@ -1,26 +1,29 @@
 {
-  "version": "3.239.0",
+  "version": "3.240.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion.exe",
-  "size": 144153839,
-  "sha256": "03d540946d451ec1f5ec2eef83b38b33880c074bbc5ad79d8b8308c0f1454f00",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.240.0/PCGameLauncherCompanion.exe",
+  "size": 144161080,
+  "sha256": "ba224317bce41994a5c71eec999403831c8f83168e197456c3d0384c49d9a670",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.239.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion-3.239.0-win-x64.zip",
-    "size": 138424690,
-    "sha256": "e135cfdd227bbf477b8d04874a88009877a2e6c4ee0bbaa21e3da61e49ac6118"
+    "fileName": "PCGameLauncherCompanion-3.240.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.240.0/PCGameLauncherCompanion-3.240.0-win-x64.zip",
+    "size": 138431978,
+    "sha256": "236ed3792454d1a17efaa9e670ca9fb35bccbb227b201fa1289fa3b15e71316f"
   },
-  "notes": "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken · **Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht · **Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi",
+  "notes": "**Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen · **Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen · **Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm",
   "changes": {
     "neu": [
-      "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken",
-      "**Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht",
-      "**Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi"
+      "**Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen",
+      "**Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen",
+      "**Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm"
     ],
-    "verbessert": [],
+    "verbessert": [
+      "**Gezeitenwerk:** Dichteres, saftigeres Gras, belaubte Bäume und Büsche, blaugraue Felsen mit Moos, klarerer Himmel und hellere Nächte",
+      "**Gezeitenwerk:** Menüs und Fenster sind jetzt dunkelgrau und kantig mit orangen Akzenten, dazu eine besser lesbare Schrift"
+    ],
     "behoben": []
   },
-  "signature": "xg82SAAMEqHajbx9bSmXzOJyJHPlmlkE5een9B3/M38pnRtYPcgriw8PJcva/OJkpDO4dociBzcoEBxCxU6qNA=="
+  "signature": "ePPbv5oPQQmcUKOCcYjP/EjW9b4gehgypYyQSY20RYs5gfK+8XLygU3m1sF107+Tq0WP9F1ma5n2KylUadM24Q=="
 }
