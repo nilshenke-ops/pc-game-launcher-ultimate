@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.229.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar.
+- **NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand.
+### Behoben
+- **NULLPEGEL – Werft:** Metalltüren sehen jetzt wie Stahlblech aus, nicht mehr fleckig.
+
 ## 3.228.0 – 2026-12-24
 
 ### Neu
