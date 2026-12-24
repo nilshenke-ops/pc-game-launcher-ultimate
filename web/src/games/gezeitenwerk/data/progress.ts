@@ -7,7 +7,7 @@ const belt = (n: number) => [`band${n}`, `lift${n}`];
 /** unlock ids: a building id, "r:<recipe>", "g:<gear>", "v:<vehicle>" or "f:<feature>" */
 export const STAGES: StageDef[] = [
   { start: ["werkbank", "handkurbel", "bohr1", "ofen", "band1", "bandstuetze", "kiste", "mast1", "r:rosteisen", "r:gruenkupfer", "g:handpickel", "g:laterne"], orders: [
-    o("s0a", { rosteisen: 15 }), o("s0b", { stab: 20, blech: 10 }), o("s0c", { gruenkupfer: 20, draht: 30 }, "lift1"), o("s0d", { rosteisen: 60, niete: 40 }, "wandhaken"),
+    o("s0a", { rosteisen: 40 }), o("s0b", { stab: 20, blech: 10 }), o("s0c", { gruenkupfer: 20, draht: 30 }, "lift1"), o("s0d", { rosteisen: 60, niete: 40 }, "wandhaken"),
   ] },
   { start: ["presse", "r:blech", "r:stab", "r:niete", "r:draht", "r:kalkmoertel"], orders: [
     o("s1a", { blech: 40 }, "torfkessel", "laternenmast"), o("s1b", { stab: 60, niete: 60 }, "teiler", "sammler"), o("s1c", { kalkmoertel: 40 }, "fundament8", "fundament4", "rampe1", "rampe2", "wand", "treppe", "leiter", "schild"),

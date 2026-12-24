@@ -23,6 +23,7 @@ export function sculptMaterial(parts: Part[], key = ""): THREE.MeshStandardMater
   if (parts.length > MAXP) throw new Error(`too many parts: ${parts.length}`);
   const m = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 1 });
   return patch(m, {
+    noHaze: key === "hand",
     uniforms: { uPA: { value: a }, uPX: { value: x }, uPS: { value: s }, iPaint: { value: new THREE.Vector4(0, 0, 0, 0) }, iState: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0) }, iAnim: { value: new THREE.Vector4() } },
     vPars: V_PARS, vNormal: "vC2 = vec4(aC.rgb / 255.0, 0.0); vS2 = aS; vP2 = iPaint; vI2 = iState; vec3 gwP = position; gwPart(gwP, objectNormal);", vBegin: "transformed = gwP; vH = gwP.y;",
     fPars: "varying vec4 vC2; varying vec4 vS2; varying vec4 vI2; varying vec4 vP2; varying float vH; uniform float uLamp;",

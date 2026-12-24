@@ -3,7 +3,7 @@ import { BUILD } from "../data/buildings";
 import { ITEMS } from "../data/items";
 import { RECIPE } from "../data/recipes";
 import { newState, SAVE_VERSION, type Sim } from "../sim/sim";
-import type { GameState } from "../sim/types";
+import type { Blueprint, Ent, GameState, Wire } from "../sim/types";
 
 export const checksum = (s: string) => { let a = 2166136261; for (let i = 0; i < s.length; i++) { a ^= s.charCodeAt(i); a = Math.imul(a, 16777619); } return (a >>> 0).toString(16).padStart(8, "0"); };
 export function encode(sim: Sim): string { sim.flushPipes(); const body = JSON.stringify(sim.g); return JSON.stringify({ game: "gezeitenwerk", v: SAVE_VERSION, sum: checksum(body), body }); }
@@ -25,4 +25,16 @@ export function decode(text: string): Loaded {
   const ids = new Map(s.ents.map((e) => [e.id, e])); for (const e of s.ents) { e.links = e.links?.map((l) => { if (!l) return null; const o = ids.get(l[0]); if (o && o.links?.[l[1]]?.[0] === e.id) return l; repaired.push("link"); return null; }); if (e.it && e.ps && e.it.length !== e.ps.length) { const k = Math.min(e.it.length, e.ps.length); e.it.length = e.ps.length = k; repaired.push("belt"); } if (e.it) for (let i = e.it.length - 1; i >= 0; i--) if (!ITEMS[e.it[i]]) { e.it.splice(i, 1); e.ps!.splice(i, 1); } }
   const w = s.wires.length; s.wires = s.wires.filter((q) => ids.has(q.a) && ids.has(q.b)); if (s.wires.length !== w) repaired.push("wires"); s.next = Math.max(s.next, ...s.ents.map((e) => e.id + 1), 1); s.vehicles = (s.vehicles ?? []).filter((v) => v && num(v.x)); for (const v of s.vehicles) if (v.state === "fahrer") v.state = "halt";
   return { state: s, repaired };
+}
+
+/** blueprints travel as text */
+export const encodeBlueprint = (b: Blueprint) => `GW1.${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(b))))}`.replace(/=+$/, "");
+/** text from strangers: only known fields with sane values get through */
+export function decodeBlueprint(text: string): Blueprint | null {
+  try {
+    const s = text.trim(); if (!s.startsWith("GW1.") || s.length > 2_000_000) return null; const b = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.slice(4)), (c) => c.charCodeAt(0)))) as Blueprint; if (!Array.isArray(b.ents) || !b.ents.length || b.ents.length > 4000) return null;
+    const n = (x: unknown, m = 40): number => { if (typeof x !== "number" || !Number.isFinite(x) || Math.abs(x) > m) throw new Error("number"); return x; }, ids = new Set<number>(), ents: Ent[] = [];
+    for (const o of b.ents) { const d = BUILD[o.def]; if (!d || d.hidden || !Object.hasOwn(BUILD, o.def)) return null; const id = n(o.id, 1e9); if (ids.has(id)) return null; ids.add(id); const e: Ent = { id, def: o.def, x: n(o.x), y: n(o.y), z: n(o.z), rot: n(o.rot, 720), on: o.on !== false, st: "idle" }; if (["belt", "lift", "pipe", "rail"].includes(d.kind)) { if (!Array.isArray(o.p) || o.p.length !== 6) return null; e.p = o.p.map((v) => n(v)) as Ent["p"]; e.a0 = n(o.a0, 1080); e.a1 = n(o.a1, 1080); e.len = n(o.len, 90); if (d.kind === "belt" || d.kind === "lift") { e.it = []; e.ps = []; } } if (o.rec && Object.hasOwn(RECIPE, o.rec) && RECIPE[o.rec].machine === d.machine) e.rec = o.rec; if (o.tempo !== undefined) e.tempo = Math.max(0.25, Math.min(1, n(o.tempo))); if (o.mat !== undefined) e.mat = Math.max(0, Math.min(3, Math.floor(n(o.mat)))); if (o.col !== undefined) e.col = Math.max(0, Math.min(15, Math.floor(n(o.col)))); if (o.prio !== undefined) e.prio = Math.max(1, Math.min(8, Math.floor(n(o.prio)))); if (o.set !== undefined) e.set = Math.max(0, Math.min(1, n(o.set))); if (d.kind === "switch") e.closed = o.closed !== false; if (d.kind === "sign") e.text = String(o.text ?? "").slice(0, 80); if (Array.isArray(o.flt)) e.flt = o.flt.slice(0, 3).map((f) => (ITEMS.some((i) => i.id === f) ? f : "*")); if (d.ports || e.p) e.links = Array.from({ length: d.ports?.length ?? 2 }, (_, i) => { const l = o.links?.[i]; return Array.isArray(l) ? [n(l[0], 1e9), n(l[1], 16)] : null; }); ents.push(e); }
+    for (const e of ents) e.links = e.links?.map((l, i) => { const o = l && ents.find((q) => q.id === l[0]); return o && o.links?.[l[1]]?.[0] === e.id && o.links[l[1]]![1] === i ? l : null; }); const wires: Wire[] = (Array.isArray(b.wires) ? b.wires : []).filter((w) => ids.has(w.a) && ids.has(w.b)).map((w, i) => ({ id: i, a: w.a, ap: w.ap === 1 ? 1 : 0, b: w.b, bp: w.bp === 1 ? 1 : 0 })); return { name: String(b.name ?? "").slice(0, 40), ents, wires };
+  } catch { return null; }
 }

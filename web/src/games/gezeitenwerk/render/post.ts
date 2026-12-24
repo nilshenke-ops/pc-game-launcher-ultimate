@@ -20,6 +20,11 @@ export class Post {
         float v = length((vUv - 0.5) * vec2(1.05, 1.0)); c *= 1.0 - vig * smoothstep(0.35, 0.85, v); c = mix(c, vec3(0.62, 0.12, 0.10), hurt * smoothstep(0.25, 0.8, v)); gl_FragColor = vec4(c, 1.0); 
         gl_FragColor = sRGBTransferOETF(gl_FragColor); gl_FragColor.rgb += (texture2D(uNoise, gl_FragCoord.xy / 256.0).a - 0.5) / 255.0; }`, { t: { value: null }, g: { value: null }, d: { value: null }, uNoise: U.uNoise, amt: { value: 0.5 }, dof: { value: 0 }, focus: { value: 10 }, near: { value: 0.1 }, far: { value: 4000 }, filt: { value: 0 }, vig: { value: 0.28 }, uUnder: U.uUnder, uTime: U.uTime, cb: { value: 0 }, ex: { value: 1 }, hurt: { value: 0 }, px: { value: new THREE.Vector2() } });
   }
+  private set(k: string, v: number) { this.out.uniforms[k].value = v; }
+  /** colour vision aid 0–3 */ set cb(v: number) { this.set("cb", v); }
+  /** brightness */ set ex(v: number) { this.set("ex", v); }
+  /** photo filter 0–5 */ set filt(v: number) { this.set("filt", v); }
+  get hurt() { return this.out.uniforms.hurt.value as number; } set hurt(v: number) { this.set("hurt", v); }
   size(w: number, h: number) { this.rt.setSize(w, h); this.b.forEach((b, i) => b.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); this.out.uniforms.px.value.set(1 / w, 1 / h); }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, over?: () => void) {
