@@ -41,6 +41,12 @@ describe("nullpegel online", { timeout: 30000 }, () => {
     const q = L.guests.get(1)!; let ok = 0, all = 0; for (const p of q.g.players) { const h = L.g.byId(p.id)!; if (p === q.me || !p.alive || !h.alive) continue; all++; if (Math.hypot(p.x - h.x, p.z - h.z) < 2.2) ok++; } expect(ok).toBe(all);
     expect(q.g.players).toHaveLength(10); expect(L.size()[0]).toBeLessThan(7000); expect(L.size()[1]).toBeLessThan(7900);
   });
+  it("a guest who is out goes on as a bot, in the right place and with the right weapon", () => {
+    const L = line({ seats: 2, loss: 0.02 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 }); L.run(1, still); while (L.g.phase !== "live") L.run(0.2, still);
+    const q = L.guests.get(1)!, h = L.g.byId(q.me!.id)!, mate = L.g.players.find((p) => p.bot && p.squad === h.squad && p.alive)!; expect(q.g.canTake(q.me!)).toBeNull(); h.alive = false; h.hp = 0; h.deadAt = L.g.time; L.run(0.6, still); expect(q.me!.alive).toBe(false);
+    mate.primary = L.g.newGun("brecher", mate); expect(q.g.canTake(q.me!, mate.id)?.id).toBe(mate.id); q.g.act(q.me!, "takeover", mate.id); L.run(1, still); expect(h.took).toBe(mate.id);
+    if (h.alive) { expect(q.me!.alive).toBe(true); expect(Math.hypot(q.me!.x - h.x, q.me!.z - h.z)).toBeLessThan(1); expect(q.me!.primary?.id).toBe("brecher"); expect(q.g.byId(mate.id)!.alive).toBe(false); }
+  });
   it("rounds, score, money and purchases reach the guest", () => {
     const L = line({ seats: 2 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 });
     L.run(1.5, still); const q = L.guests.get(1)!, me = q.me!; expect(me.name).toBe("P1"); expect(q.g.phase).toBe("buy"); expect(q.g.canBuy(me)).toBe(true); const money = me.money, h = L.g.byId(me.id)!;

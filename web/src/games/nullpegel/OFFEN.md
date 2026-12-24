@@ -3,6 +3,7 @@
 Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier stehen Entscheidungen und Dinge, die nur echte Geräte zeigen können.
 
 ## So entschieden
+- **Weiterspielen als Bot:** Abschüsse zählen für die Person. Die Ausrüstung gehört nach der Runde wieder dem Bot, damit niemand beim Kaufen im Nachteil ist.
 - **Three.js statt Godot:** Die Vorgabe war ein Browser-Spiel.
 - **Wandvorsprünge, Rohre und Kästen** sind nur Optik: keine Deckung, keine Kollision. So bleibt man nirgends hängen.
 - **Online rechnet das Gerät des Gastgebers.** Es gibt keinen eigenen Spielserver. Verlässt der Gastgeber den Raum (nach 2,5 s) oder verstummt sein Gerät (nach 7 s), rechnet das nächste Gerät vom letzten empfangenen Stand weiter. Was in diesem Augenblick in der Luft war (Anbringen, Entschärfen, Granaten der Bots), geht dabei verloren.
