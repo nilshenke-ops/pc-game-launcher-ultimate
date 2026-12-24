@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.238.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion.exe",
+    "size": 144137430,
+    "sha256": "f93d68db81fa34a6ccd627a509d4f5816b57e61eb5af80817abeec24eb7f8cea",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.238.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion-3.238.0-win-x64.zip",
+      "size": 138407940,
+      "sha256": "5930a72039e530fcb675e03e9a9d994d570c086f7df11363e5969858ebcc36ca"
+    },
+    "notes": "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert · **Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr",
+    "changes": {
+      "neu": [
+        "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert"
+      ],
+      "verbessert": [
+        "**Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr"
+      ],
+      "behoben": [
+        "**Gezeitenwerk:** Hinter einem Deich mit Schöpfwerk ist der Meeresboden jetzt auch zu sehen und trocken, wenn draußen Flut ist. Vorher lag dort weiter die Meeresoberfläche",
+        "**Gezeitenwerk:** Ein frisch eingedeichtes Becken ist nur noch bis zur normalen Fluthöhe gefüllt, nicht bis zur Deichkrone",
+        "**Gezeitenwerk:** Ein Gamepad wird auch erkannt, wenn es nicht als erstes Gerät angemeldet ist"
+      ]
+    },
+    "signature": "uEpb06MWhROyA6JZju3IFCqexuIwQr6z51sdfTjbz3N1vIIuNL6HV1+Y45v4oWhSh6Y8cRkboM+CH4Nc1PzqWw=="
+  },
+  {
     "version": "3.237.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1398,29 +1428,5 @@
       "behoben": []
     },
     "signature": "aBpUv9sw6QC4IaGDpnHRH3Sp4R+5UOh1rE8ji2IvMBB1z4N6WK91UIz5WYNIcg7UNT1IB4PCw46iCK0Dw8sCVg=="
-  },
-  {
-    "version": "3.193.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion.exe",
-    "size": 109591896,
-    "sha256": "6550cf5875e547e789ddd9423c3f882cffa92e28ebe05b8553a5ff9865d58fef",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.193.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.193.0/PCGameLauncherCompanion-3.193.0-win-x64.zip",
-      "size": 103853130,
-      "sha256": "c471e34f99aaa81f5ca5fd457be89058a6b1b2e192d1d67f0c546c882a3103be"
-    },
-    "notes": "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS-Stimme (VoiceStudio): JARVIS fängt bei langen Antworten viel früher an zu sprechen – der erste Satz wird sofort erzeugt und abgespielt, während der PC den Rest schon vorbereitet."
-      ],
-      "behoben": []
-    },
-    "signature": "asUF9Co2WLt9RzwHaclJnAQxIHavPt3JLYVWcARv6pAmvo5OYm7lqHEQnQMX05LKfp59sIqiXqUPDGQz2Pv6Zw=="
   }
 ]
