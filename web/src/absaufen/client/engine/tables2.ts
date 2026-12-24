@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { BACCARAT, CRAPS, CROSSING, crossingFactor, HELM, KENO, MINES, PLINKO, POKER, ROULETTE_RED, ROULETTE_WHEEL, TOWER, towerFactor, type GameId } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
+import { FELT, rouletteField, rouletteSpot } from "../../shared/spots";
 import { fmt, short, T } from "../i18n";
 import { primitive } from "./assets";
 import { PAL } from "./materials";
@@ -12,15 +13,6 @@ const TAU = Math.PI * 2, M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = n
 const wrap = (a: number) => ((a % TAU) + TAU) % TAU;
 const colorOfNumber = (n: number) => (n === 0 ? "#2F9E7C" : ROULETTE_RED.includes(n) ? "#D8503A" : "#122A33");
 
-/** Where a stake lies on the roulette felt, 0 … 1 in both directions. */
-function rouletteSpot(pick: number): [number, number] {
-  if (pick === 0) return [0.035, 0.3];
-  if (pick <= 36) return [0.07 + (Math.ceil(pick / 3) - 0.5) * 0.0725, 0.1 + (2 - ((pick - 1) % 3)) * 0.2];
-  const o = pick - 37;
-  if (o >= 9) return [0.972, 0.1 + (2 - (o - 9)) * 0.2];
-  if (o >= 6) return [0.07 + (o - 6 + 0.5) * 0.29, 0.69];
-  return [0.07 + ([2, 3, 1, 4, 0, 5][o] + 0.5) * 0.145, 0.87];
-}
 class RouletteView extends TableView {
   private rotor = this.add("roulette_rotor");
   private ball: THREE.Mesh;
@@ -57,8 +49,7 @@ class RouletteView extends TableView {
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && known;
     if (t.state === "show" && known) this.big.set(String(t.result), t.result === 0 ? "#6FE0B8" : ROULETTE_RED.includes(t.result!) ? "#FF7F68" : PAL.cream);
     if (entered && t.state === "show") this.c.fx.burst(this.world(-1, 1.3, 0), 14, PAL.brass, 2.5);
-    const stack = new Map<number, number>();
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const n = stack.get(b.pick) ?? 0; stack.set(b.pick, n + 1); const [x, y] = rouletteSpot(b.pick); return { x: 0.72 + (x - 0.5) * 1.72, y: 0.962 + n * 0.021, z: (y - 0.5) * 1.32, pid: b.pid }; }));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const [x, z] = rouletteField(b.pick); return { x, y: FELT.y, z, pid: b.pid, amount: b.amount }; }));
   }
 }
 
@@ -85,7 +76,7 @@ class HelmView extends TableView {
       const goal = Math.PI / 2 - ((t.result + 0.5) / HELM.fields.length) * TAU, full = 5 * TAU + wrap(goal - this.from);
       this.angle = this.from + full * ease(clamp01((now - t.startedAt) / (HELM.spinSeconds - 0.7)));
     } else if (t.state === "idle" || t.state === "betting") this.angle += dt * 0.08;
-    this.wheel.rotation.z = this.angle;
+    this.wheel.rotation.z = this.angle - this.moved("go") * 0.7; // whoever holds it winds it up
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && t.result !== undefined;
     if (t.state === "show" && t.result !== undefined) { const f = HELM.fields[t.result]; this.big.set(`×${short(f)}`, f > 1 ? GOLD : PAL.cream); if (entered && f > 1) this.c.fx.coins(this.world(0, 1.4, 0.5), Math.min(40, 8 + f * 6)); }
   }
@@ -115,8 +106,7 @@ class BaccaratView extends TableView {
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && t.result !== undefined;
     if (t.state === "show" && t.result !== undefined) this.big.set(T.picks.baccarat![t.result], GOLD);
     if (entered && t.state === "show") this.c.fx.burst(this.world(t.result === 1 ? 0.78 : t.result === 0 ? -0.78 : 0, 1.4, -0.3), 18, PAL.brass, 3);
-    const per = [0, 0, 0];
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick] + (per[b.pick]++ - 2) * 0.1, y: 0.98, z: 0.66, pid: b.pid })));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick], y: 0.98, z: 0.62, pid: b.pid, amount: b.amount })));
   }
 }
 
@@ -290,13 +280,14 @@ class CrapsView extends TableView {
     this.dice.forEach((m, i) => {
       m.scale.setScalar(1.1);
       if (t.dice && t.state !== "idle" && n) throwDie(m, t.dice[i], k, n * 3 + i + Math.floor(t.startedAt), (i ? 0.28 : -0.3) + rnd(n + i) * 0.16, 1.02, -0.05 + (rnd(n * 2 + i) - 0.5) * 0.4, 0.8);
-      else { m.position.set(i ? 0.14 : -0.14, 1.02, 0.42); m.rotation.set(0, i * 0.6 + 0.2, 0); }
+      else m.position.set(0, 0, 0);
+      if (!(t.dice && t.state !== "idle" && n) || this.moved("roll") > 0.02) this.shaken(m, i ? 0.14 : -0.14, 1.02, 0.42, i, Math.max(this.moved("go"), this.moved("roll")), now);
     });
     if (t.point && t.state !== "idle") { this.puck.visible = true; this.puck.set(String(t.point), PAL.ink); this.puck.position.set((130 + [4, 5, 6, 8, 9, 10].indexOf(t.point) * 180) / 400 - 1.45, 1.08, -0.45); } else this.puck.visible = false;
     if (t.state === "betting") this.countdown(t, now);
     else { this.big.visible = t.state !== "idle" && !!t.dice && k > 0.9; if (this.big.visible) this.big.set(String(t.dice![0] + t.dice![1]), t.state === "show" ? (t.result ? GOLD : PAL.coral) : PAL.cream); }
     if (entered && t.state === "show" && t.result) this.c.fx.coins(this.world(0, 1.2, 0.1), 20);
-    this.chips(t.state === "idle" ? [] : t.bets.map((b, i) => ({ x: -0.5 + i * 0.2, y: 0.94, z: 0.52, pid: b.pid })));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b, i) => ({ x: -0.9 + i * 0.16, y: 0.94, z: 0.44, pid: b.pid, amount: b.amount })));
   }
 }
 

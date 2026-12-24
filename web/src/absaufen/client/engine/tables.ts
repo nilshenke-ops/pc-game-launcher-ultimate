@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ALLIN, BOILER, CANNON, CHESTS, CRABS, DICE } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
+import { BLACK_Z, blackHand, FIELDS } from "../../shared/spots";
 import { handInfo } from "../../server/games/blackjack";
 import { factor, fmt, short, T } from "../i18n";
 import { merge, primitive } from "./assets";
@@ -146,6 +147,7 @@ class CrabsView extends TableView {
     if (entered && t.state === "show") { this.c.fx.burst(this.world(1.3, 1.2, 0.6 - (t.result ?? 0) * 0.29), 24, PAL.brass, 3); this.big.visible = true; this.big.set(T.picks.crabs![t.result ?? 0], GOLD); }
     if (t.state === "betting") { this.countdown(t, now); }
     if (running || t.state === "idle") this.big.visible = false;
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.crabs![b.pick]; return { x: f.x - 0.2, y: 0.96, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
   override dispose() { for (const n of this.names) n.dispose(); super.dispose(); }
 }
@@ -172,7 +174,7 @@ class DiceView extends TableView {
         const k = clamp01((e - 0.35 - i * 0.05) / (land - 0.35)), sd = t.startedAt + i;
         throwDie(m, t.dice[i], k, sd, Math.cos(a) * R, 1.11, Math.sin(a) * R, -1.3);
         if (e > land) settled++;
-      } else { m.position.set(Math.cos(a) * 0.5, 1.11, Math.sin(a) * 0.5); }
+      } else this.shaken(m, Math.cos(a) * 0.5, 1.11, Math.sin(a) * 0.5, i, this.moved("go"), now);
     }
     if (rolling && settled > this.rattled) { this.rattled = settled; this.c.sound("die_land", this.world(0, 1, 0)); }
     if (rolling || t.state === "show") {
@@ -180,6 +182,7 @@ class DiceView extends TableView {
       const sum = (t.dice ?? []).slice(0, t.state === "show" ? 8 : settled).reduce((p, c) => p + c, 0);
       this.big.set(fmt(T.table.sum, { n: String(sum) }), t.state === "show" ? GOLD : PAL.cream);
     } else if (t.state === "betting") { this.countdown(t, now); } else this.big.visible = false;
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.dice![b.pick]; return { x: f.x, y: f.y + 0.015, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
 }
 
@@ -237,6 +240,8 @@ class BlackjackView extends TableView {
     const d = this.sums[0]; d.visible = dealer.length > 0; if (dealer.length) { d.position.set(0, 1.5, -0.72); d.set(String(handInfo(dealer).sum), "#C9E8E2"); }
     this.cards.sync(want, dt, () => { for (let i = 0; i < 5; i++) this.c.fx.drop(this.world((Math.random() - 0.5) * 0.4, 1.1, (Math.random() - 0.5) * 0.4), 2.2); });
     this.big.visible = t.state === "betting"; if (t.state === "betting") this.countdown(t, now);
+    // the stakes lie in front of the cards; before they are dealt side by side
+    this.chips(t.state === "idle" ? [] : n ? hands.map((h, j) => ({ x: blackHand(j, n), y: 0.955, z: BLACK_Z, pid: t.bets[h.bet]?.pid ?? "", amount: t.bets[h.bet]?.amount ?? 0 })) : t.bets.map((b, i) => ({ x: (i - (t.bets.length - 1) / 2) * 0.4, y: 0.955, z: BLACK_Z, pid: b.pid, amount: b.amount })));
   }
 }
 

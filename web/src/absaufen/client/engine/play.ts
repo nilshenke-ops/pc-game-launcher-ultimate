@@ -100,6 +100,7 @@ export class Play {
   update(dt: number, on: boolean) {
     const s = ui().state, c = this.h.camera, list = on && s ? this.around() : [], simple = isSimple();
     this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
+    if ((this.kept -= dt) < 0) { this.kept = 0.4; this.remember(); }
     if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; if (this.turn.t <= 0) this.turn = null; }
     if (this.grip) {
       this.grip.t += dt; const i = this.h.input, g = this.grip, move = Math.abs(i.yaw - g.yaw) + Math.abs(i.pitch - g.pitch), k = Math.min(1, g.t * 2.2 + move * 1.5), desk = this.desks.get(g.hot.table);
@@ -159,7 +160,9 @@ export class Play {
   other(table: string, id: string): THREE.Vector3 | null { const v = this.h.views.get(table); if (!v || !v.root.visible) return null; const s = this.spots(table).find((x) => x.id === id) ?? this.old.get(`${v.spot.game}:${id}`); const at = s ? this.place(table, s) : v.root.position.clone().setY(v.root.position.y + 1.1); this.shown(table, id, at); return at; }
   private old = new Map<string, Spot>();
   /** Buttons vanish while the press is still on its way; their places stay known. */
-  remember() { for (const id of this.around()) { const g = this.h.views.get(id)?.spot.game; if (g) for (const s of this.spots(id)) this.old.set(`${g}:${s.id}`, s); } }
+  private kept = 0;
+  /** A press can end what was pressed: friends still see the hand go where it was. */
+  private remember() { for (const id of this.around()) { const g = this.h.views.get(id)?.spot.game; if (g) for (const s of this.spots(id)) this.old.set(`${g}:${s.id}`, s); } }
 
   private byId(id: string): Hot | null { const t = this.near ? this.table(this.near) : undefined, s = t ? spotsOf({ ...t, desk: this.deskOf(t) }, ui().state!.bill).find((x) => x.id === id) : undefined; return s ? { table: this.near, spot: s, at: this.place(this.near, s), score: 0 } : null; }
   /** A digit, C or the mouse wheel anywhere at the table. */

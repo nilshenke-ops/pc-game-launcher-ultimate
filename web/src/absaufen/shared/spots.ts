@@ -96,6 +96,8 @@ export const VALVE = { x: 0.62, y: 1.18, z: 0.62 }, HELM = { x: 0, y: 1.78, z: 0
   PUMP = { x: -0.86, y: 1.05, z: 0.52 }, CRANK = { x: 0.78, y: 1.2, z: 0.45 }, POKER_LEVER = { x: 0.86, y: 1.2, z: 0.36 }, ALLIN = { x: 0, y: 1.5, z: 0.52 };
 export const kenoCell = (n: number): [number, number] => [-1.25 + (((n - 1) % 8) + 0.5) * (2.5 / 8), 1.72 + 0.73 - (Math.floor((n - 1) / 8) + 0.5) * (1.46 / 5)];
 
+/** Blackjack: the stakes lie in a row in front of the cards, one pile for every hand. A second chip on the pile doubles or splits. */
+export const BLACK_Z = 0.98, blackHand = (j: number, n: number) => (j - (n - 1) / 2) * Math.min(0.8, 2.7 / Math.max(1, n));
 const start = (kind: SpotKind, x: number, y: number, z: number, w: number, h: number): Spot => ({ id: "go", kind, x, y, z, w, h, do: { k: "start" }, label: "start" });
 function device(t: TableState, d: Desk): Spot[] {
   const g = t.game, open = t.state === "idle" || (t.state === "betting" && g !== "allin"), run = t.state === "running", list: Spot[] = [];
@@ -105,6 +107,7 @@ function device(t: TableState, d: Desk): Spot[] {
   }
   if (open && FIELDS[g]) FIELDS[g]!.forEach((f, i) => list.push({ id: `f${i}`, ...f, do: { k: "chip", pick: i } }));
   if (g === "boiler") { if (run) list.push({ id: "valve", kind: "valve", ...VALVE, w: 0.24, h: 0.24, do: { k: "act", a: "cashout" }, label: "out" }); }
+  if (g === "blackjack" && run && t.turn && t.hands?.length && (t.may === "double" || t.may === "split")) list.push({ id: "chip", kind: "field", x: blackHand(t.active ?? 0, t.hands.length), y: 0.96, z: BLACK_Z, w: 0.17, h: 0.12, do: { k: "act", a: t.may }, label: t.may });
   if (g === "helm" && open) list.push(start("wheel", HELM.x, HELM.y, HELM.z, HELM.r * 0.8, HELM.r * 0.8));
   if (g === "slots" && open) list.push(start("lever", SLOT_LEVER.x, SLOT_LEVER.y, SLOT_LEVER.z, 0.16, 0.34));
   if (g === "crabs") { if (open) list.push(start("flag", FLAG.x, FLAG.y, FLAG.z, 0.2, 0.24)); else if (run) FIELDS.crabs!.forEach((f, i) => list.push({ id: `f${i}`, ...f, do: { k: "act", a: "press", n: i }, label: "feed" })); }

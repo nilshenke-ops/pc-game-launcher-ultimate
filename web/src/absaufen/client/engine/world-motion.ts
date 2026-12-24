@@ -1,0 +1,128 @@
+// Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import * as THREE from "three";
+import { thingGeometry } from "./things";
+import { type ItemId } from "../../shared/balance";
+import { hallOf, inBoat } from "../../shared/level";
+import { stepBody, waterLevel } from "../../shared/movement";
+import { FLAG, type PosRow, type PropRow } from "../../shared/protocol";
+import { me as myself, setUi, ui } from "../store";
+import { DT, HIST, Sent, lerp, lerpAngle, PROP_Y } from "./world-base";
+import { WorldGuests } from "./world-guests";
+
+export abstract class WorldMotion extends WorldGuests {
+
+  protected onPos(now: number, water: number, rows: PosRow[], props: PropRow[], all = true) {
+    this.syncClock(now);
+    this.waterNow = water;
+    const you = ui().you;
+    for (const q of rows) {
+      if (q[0] === you) { this.reconcile(q, water); continue; }
+      const r = this.remotes.get(q[0]);
+      if (!r) continue;
+      const last = r.snaps.at(-1);
+      if (last && (Math.hypot(q[1] - last.x, q[3] - last.z) + Math.abs(q[2] - last.y) > 3.5 || Math.abs(q[2] - last.y) > 2.6)) r.snaps.length = 0; // teleport, no sliding through walls
+      r.snaps.push({ t: now, x: q[1], y: q[2], z: q[3], yaw: q[4], pitch: q[5], flags: q[6], emote: q[7], vx: q[9], vy: q[10], vz: q[11] });
+      if (r.snaps.length > 14) r.snaps.shift();
+    }
+    for (const o of props) {
+      let p = this.props.get(o[0]);
+      if (!p || p.kind !== o[1]) {
+        if (p) p.mesh.removeFromParent();
+        const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : thingGeometry(this.assets, o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
+        p = { mesh, snaps: [], held: "", kind: o[1], x: o[2], y: o[3], z: o[4] }; this.props.set(o[0], p);
+      }
+      p.held = o[5];
+      if (Math.abs((p.snaps.at(-1)?.y ?? o[3]) - o[3]) > 2.6) p.snaps.length = 0; // went along in the lift
+      const rest = p.snaps.at(-1); if (rest && now - rest.t > 0.12) p.snaps.push({ ...rest, t: now - 0.05 }); // lay still until now
+      p.snaps.push({ t: now, x: o[2], y: o[3], z: o[4] }); if (p.snaps.length > 8) p.snaps.shift();
+    }
+    if (all) for (const [id, p] of this.props) if (!props.some((o) => o[0] === id) && id !== "stow") { p.mesh.removeFromParent(); this.props.delete(id); }
+    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, hand = held(you), carrying = hand !== "" || !!this.load();
+    if (carrying !== ui().carrying || hand !== ui().hand) setUi({ carrying, hand });
+    for (const [id, r] of this.remotes) r.avatar.hold(held(id));
+  }
+
+  protected reconcile(q: PosRow, water: number) {
+    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0; this.mods.boat = this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
+    this.myFlags = q[6]; this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; this.mods.fast = (q[6] & FLAG.fast) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
+    const down = (q[6] & FLAG.ragdoll) > 0; if (down !== this.tumbling) { this.tumbling = down; setUi({ down }); if (down) this.fallAt = this.time; } this.carried = (q[6] & FLAG.carried) > 0;
+    // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
+    if (q[8] > this.seq) { this.seq = q[8]; this.outbox.length = 0; }
+    const seq = q[8], b = this.body, h = this.hist[seq % HIST];
+    if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
+    if (h.seq === seq) this.corrections++;
+    const ox = b.x, oy = b.y, oz = b.z;
+    b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
+    b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
+    if (h.seq === seq) { b.coyote = h.coyote; b.jumpBuffer = h.jb; h.x = b.x; h.y = b.y; h.z = b.z; h.vx = b.vx; h.vy = b.vy; h.vz = b.vz; }
+    this.mods.water = water;
+    for (let s = seq + 1; s <= this.seq; s++) {
+      const c = this.hist[s % HIST];
+      if (c.seq !== s) continue;
+      const i = this.inp; i.mx = c.mx; i.mz = c.mz; i.yaw = c.yaw; i.run = (c.bits & 1) > 0; i.jump = (c.bits & 2) > 0; i.crouch = (c.bits & 4) > 0;
+      stepBody(this.level, b, i, this.mods, DT);
+      this.record(c);
+    }
+    const dx = ox - b.x, dy = oy - b.y, dz = oz - b.z;
+    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 2.5) { this.off.x += dx; this.off.y += dy; this.off.z += dz; } else this.off.set(0, 0, 0);
+    if (Math.abs(dy) > 2.5) this.camY = -99; // the lift: every floor looks the same from inside
+    this.prevPos.set(b.x, b.y, b.z);
+  }
+  protected record(c: Sent) { const b = this.body; c.x = b.x; c.y = b.y; c.z = b.z; c.vx = b.vx; c.vy = b.vy; c.vz = b.vz; c.coyote = b.coyote; c.jb = b.jumpBuffer; c.grounded = b.grounded; }
+
+  protected simulate(dt: number, still: boolean) {
+    const i = this.input, b = this.body;
+    this.acc += dt;
+    this.mods.water = this.waterForMe();
+    while (this.acc >= DT) {
+      this.acc -= DT;
+      const mx = still ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
+      this.prevPos.set(b.x, b.y, b.z);
+      if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
+      if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
+      const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
+      const wasStill = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
+      stepBody(this.level, b, p, this.mods, DT);
+      const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
+      const looked = Math.abs(p.yaw - this.lastYaw) + Math.abs(i.pitch - this.lastPitch) > 0.02;
+      if (rest && !(looked && this.time - this.lookSent > 0.1)) { const h = this.hist[this.seq % HIST]; if (h.seq === this.seq) this.record(h); continue; }
+      this.lookSent = this.time; this.lastYaw = p.yaw; this.lastPitch = i.pitch;
+      const seq = ++this.seq, h = this.hist[seq % HIST], pitch = Math.round(i.pitch * 100) / 100;
+      h.seq = seq; h.mx = p.mx; h.mz = p.mz; h.yaw = p.yaw; h.pitch = pitch; h.bits = bits; this.record(h);
+      this.outbox.push([seq, p.mx, p.mz, p.yaw, pitch, bits]);
+      // two steps per message: half the traffic, 33 ms at most
+      if (this.outbox.length >= 2 || rest) this.flush();
+    }
+    if (this.outbox.length && this.time - this.lookSent > 0.05) this.flush();
+    this.off.multiplyScalar(Math.exp(-dt * 11));
+  }
+  protected flush() { while (this.outbox.length) this.net?.send({ t: "q", q: this.outbox.splice(0, 4) }); }
+  protected waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds, hallOf(this.body.y), this.level.halls) : -1; }
+
+  protected updateProps(t: number, dt: number) {
+    for (const p of this.props.values()) {
+      const q = p.snaps; if (!q.length) continue;
+      while (q.length > 2 && q[1].t <= t) q.shift();
+      const a = q[0], b = q[1] ?? a, k = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1;
+      const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k), z = lerp(a.z, b.z, k), dx = x - p.x, dz = z - p.z;
+      p.x = x; p.y = y; p.z = z; if (p.kind === "guest") { p.mesh.visible = false; continue; } // drawn with the others
+      if (p.held === ui().you) { // carried in your own hands: no delay
+        const f = this.v.set(0, -0.36, -0.75).applyQuaternion(this.camera.quaternion).add(this.camera.position);
+        const item = p.kind.startsWith("i_");
+        if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
+        else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
+        p.mesh.visible = !this.isMenuView();
+        if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
+        continue;
+      }
+      p.mesh.scale.setScalar(1);
+      p.mesh.visible = !p.held; // the figure shows it in its gloves
+      if (p.held) continue;
+      if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
+      p.mesh.position.set(x, y + (this.stage.ride && inBoat(x, z) ? this.stage.bob : 0) + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z + (this.stage.ride && inBoat(x, z) ? this.stage.ride : 0));
+      if (p.kind === "ball" || p.kind === "die" || p.kind.startsWith("helm")) { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
+      else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
+      if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
+    }
+  }
+}

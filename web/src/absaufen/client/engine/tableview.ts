@@ -106,11 +106,23 @@ export abstract class TableView {
   }
   /** The same model many times in one draw call. */
   protected many(name: string, n: number) { const m = new THREE.InstancedMesh(this.c.assets.geometry(name), this.c.mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = true; this.keep(m); this.root.add(m); return m; }
-  /** Little stakes in the colour of the person who put them there. */
+  /** Little piles of chips in the colour of the person who put them there, one upon the other on the same field, with the sum on top. */
   private stakes: THREE.Mesh[] = [];
-  protected chips(list: { x: number; y: number; z: number; pid: string }[]) {
-    while (this.stakes.length < list.length) { const m = new THREE.Mesh(this.c.sheets.chip, this.c.sheets.chipMaterial(0)); this.stakes.push(m); this.root.add(m); }
-    this.stakes.forEach((m, i) => { const s = list[i]; m.visible = !!s; if (s) { m.position.set(s.x, s.y, s.z); m.material = this.c.sheets.chipMaterial(this.c.color(s.pid)); } });
+  private sumsOf: TextSprite[] = [];
+  protected chips(list: { x: number; y: number; z: number; pid: string; amount: number }[]) {
+    const piles = new Map<string, { x: number; y: number; z: number; sum: number }>(); let n = 0;
+    for (const b of list) {
+      const key = `${b.x.toFixed(2)}:${b.z.toFixed(2)}`, o = piles.get(key) ?? { x: b.x, y: b.y, z: b.z, sum: 0 }, high = Math.max(1, Math.min(7, Math.round(Math.log2(Math.max(1, b.amount / 40)) + 1)));
+      for (let i = 0; i < high && o.y < b.y + 0.36; i++, n++) {
+        let m = this.stakes[n]; if (!m) { m = new THREE.Mesh(this.c.sheets.chip, this.c.sheets.chipMaterial(0)); this.stakes.push(m); this.root.add(m); }
+        m.visible = true; m.material = this.c.sheets.chipMaterial(this.c.color(b.pid)); m.position.set(o.x + rnd(n * 1.7) * 0.008, o.y, o.z + rnd(n * 2.9) * 0.008); m.rotation.y = n * 1.3; o.y += 0.021;
+      }
+      o.sum += b.amount; piles.set(key, o);
+    }
+    for (; n < this.stakes.length; n++) this.stakes[n].visible = false;
+    const all = [...piles.values()].sort((a, b) => b.sum - a.sum).slice(0, 12);
+    while (this.sumsOf.length < all.length) this.sumsOf.push(this.text(0.105, { back: PAL.night }));
+    this.sumsOf.forEach((s, i) => { const o = all[i]; s.visible = !!o; if (o) { s.position.set(o.x, o.y + 0.09, o.z); s.set(money(o.sum), PAL.cream); } });
   }
   protected countdown(t: TableState, now: number) { this.big.visible = true; this.big.set(String(Math.max(1, Math.ceil(t.until - now)))); }
   protected world(x: number, y: number, z: number) { return V.set(x, y, z).add(this.root.position).clone(); }
@@ -119,6 +131,10 @@ export abstract class TableView {
   private pulse = new Map<string, number>();
   touched(id: string) { this.pulse.set(id, 1); }
   protected moved(id: string) { return Math.max(this.grip?.id === id ? this.grip.k : 0, Math.sin((this.pulse.get(id) ?? 0) * Math.PI)); }
+  /** Dice rest at their place; in the hand (`k`) they come up, shake and rattle. */
+  protected shaken(m: THREE.Mesh, x: number, y: number, z: number, i: number, k: number, now: number) {
+    m.position.set(x * (1 - k * 0.45) + Math.sin(now * 31 + i * 2) * 0.03 * k, y + k * 0.34 + Math.sin(now * 37 + i * 3) * 0.035 * k, z + k * 0.22); m.rotation.set(k * now * 9 + i * k, i * 0.6 + 0.2, k * now * 7);
+  }
   tick(t: TableState, now: number, dt: number) {
     for (const [k, v] of this.pulse) if (v <= dt * 3) this.pulse.delete(k); else this.pulse.set(k, v - dt * 3);
     const entered = t.state !== this.prev;
