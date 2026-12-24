@@ -1,5 +1,38 @@
 [
   {
+    "version": "3.247.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.247.0/PCGameLauncherCompanion.exe",
+    "size": 145043959,
+    "sha256": "16f4a289be8206312d98f5898f4f76c64aa3eb8ab6406413e99241161f731637",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.247.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.247.0/PCGameLauncherCompanion-3.247.0-win-x64.zip",
+      "size": 139315437,
+      "sha256": "19f0ffa7253a9620fec08c3c958ac2bf0e0c81f506978edb5245b604d16b4b5e"
+    },
+    "notes": "**Nullpegel – Modus „Premier“:** Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon, und das Team, dessen Karte nicht gezogen wurde, wählt die Seite. Das Ergebnis ändert deine Premier-Wertung mit sieben Farbstufen. · **Nullpegel – Rang je Karte:** „Wettkampf“ hat jetzt 18 Ränge, für jede der sieben Karten einen eigenen. Matches gegen Bots und gegen Menschen zählen getrennt. · **Nullpegel – Karriere:** Eine neue Seite zeigt Rang, Statistik, Werte je Waffe, die letzten 50 Matches und 66 Erfolge. Die Formel der Wertungszahl steht dabei.",
+    "changes": {
+      "neu": [
+        "**Nullpegel – Modus „Premier“:** Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon, und das Team, dessen Karte nicht gezogen wurde, wählt die Seite. Das Ergebnis ändert deine Premier-Wertung mit sieben Farbstufen.",
+        "**Nullpegel – Rang je Karte:** „Wettkampf“ hat jetzt 18 Ränge, für jede der sieben Karten einen eigenen. Matches gegen Bots und gegen Menschen zählen getrennt.",
+        "**Nullpegel – Karriere:** Eine neue Seite zeigt Rang, Statistik, Werte je Waffe, die letzten 50 Matches und 66 Erfolge. Die Formel der Wertungszahl steht dabei.",
+        "**Nullpegel – Wochenaufträge** und eine Auszeichnung für jedes Jahr. Die Profilstufe geht bis 40."
+      ],
+      "verbessert": [
+        "Nullpegel: Mit Konto reisen XP, Rang, Statistik und Waffenauswahl auf andere Geräte mit.",
+        "Nullpegel: Wer ein gewertetes Match verlässt, bekommt vorher einen Hinweis; es zählt als Niederlage.",
+        "Nullpegel: Auf flachen Bildschirmen passt das Hauptmenü ohne Scrollen besser ins Bild."
+      ],
+      "behoben": [
+        "Nullpegel: Bei einem Abschuss bekommt nur noch die Person eine Vorlage, die am meisten Schaden gemacht hat."
+      ]
+    },
+    "signature": "ElIOOjDGZukrufg/RwpnA1wrim9LoZuG88yY0XIVangDWmx4kQXIN3udtowaAyqnR0yqggohCw5MnSXMyZAC8w=="
+  },
+  {
     "version": "3.246.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1440,30 +1473,5 @@
       "behoben": []
     },
     "signature": "Gi02+VcTLMwaEMOHmfjuZi0ZhdyBcIt74/dUudD/QjsJxeUlh2IZmuUqWpC2oq4pOt+iMROULYs3eKexkO9FWA=="
-  },
-  {
-    "version": "3.202.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion.exe",
-    "size": 109629747,
-    "sha256": "60f4b389c62c247690af9a7873a03c89ce373bf99b591f84c17b697b330e71c5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.202.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.202.0/PCGameLauncherCompanion-3.202.0-win-x64.zip",
-      "size": 103890650,
-      "sha256": "913f63312bfbe76434867c9cfdb7396e7cfe6ada41b584a667ec96c8ee111320"
-    },
-    "notes": "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten. · Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden.",
-    "changes": {
-      "neu": [
-        "Freunde: Sprachanruf. In der Freundesliste gibt es bei Online-Freunden eine Telefon-Schaltfläche. Der Freund sieht eine Anrufkarte (annehmen oder ablehnen), im Gespräch gibt es Zeitanzeige, Stummschalten und Auflegen – überall in der App, auch auf anderen Seiten.",
-        "Die Sprache läuft direkt von Gerät zu Gerät; die Cloud leitet nur die Verbindungsdaten weiter und hört nichts mit. Es klingelt nur bei Freunden aus deiner Liste, nicht bei Fremden."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "PH9U8fEpG46yW10fLD9Co8ym6S27AQBMQ3uXNDG/ugj/XZC7sJ4Yf4CyG5pRhLMuIZA6w1kQPNakWoS2Xn0gVQ=="
   }
 ]
