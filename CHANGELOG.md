@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.243.0 – 2026-12-24
+
+### Verbessert
+- **Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden
+- **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben
+
+### Behoben
+- **Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms
+- **Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr
+
 ## 3.242.0 – 2026-12-24
 
 ### Neu
