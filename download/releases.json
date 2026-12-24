@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.239.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion.exe",
+    "size": 144153839,
+    "sha256": "03d540946d451ec1f5ec2eef83b38b33880c074bbc5ad79d8b8308c0f1454f00",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.239.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion-3.239.0-win-x64.zip",
+      "size": 138424690,
+      "sha256": "e135cfdd227bbf477b8d04874a88009877a2e6c4ee0bbaa21e3da61e49ac6118"
+    },
+    "notes": "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken · **Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht · **Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi",
+    "changes": {
+      "neu": [
+        "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken",
+        "**Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht",
+        "**Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi"
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "xg82SAAMEqHajbx9bSmXzOJyJHPlmlkE5een9B3/M38pnRtYPcgriw8PJcva/OJkpDO4dociBzcoEBxCxU6qNA=="
+  },
+  {
     "version": "3.238.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1404,29 +1430,5 @@
       "behoben": []
     },
     "signature": "dOamEESx+HyqHgod7jfylaI7C18xAuHFaGc1AIpPxehUFaWg1uhwKA+0sqxiz2WL0wT1n7a9jNeKN+VdrDJpOQ=="
-  },
-  {
-    "version": "3.194.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion.exe",
-    "size": 109594759,
-    "sha256": "65d023f36aac7380a97fdda48e2c249d7c99b3cf4025dc37073b77f40f16bb43",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.194.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.194.0/PCGameLauncherCompanion-3.194.0-win-x64.zip",
-      "size": 103856050,
-      "sha256": "9b8507b4b4accfae542e2606e95a1645db847a79f9d2be346a644592c2d39ee6"
-    },
-    "notes": "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN.",
-    "changes": {
-      "neu": [
-        "Kahoot beitreten (Spielbegleiter → Kahoot beitreten, /kahoot): Spiel-PIN eingeben, die offizielle Seite kahoot.it öffnet sich mit der PIN."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "aBpUv9sw6QC4IaGDpnHRH3Sp4R+5UOh1rE8ji2IvMBB1z4N6WK91UIz5WYNIcg7UNT1IB4PCw46iCK0Dw8sCVg=="
   }
 ]

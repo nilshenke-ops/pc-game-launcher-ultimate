@@ -1,30 +1,26 @@
 {
-  "version": "3.238.0",
+  "version": "3.239.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion.exe",
-  "size": 144137430,
-  "sha256": "f93d68db81fa34a6ccd627a509d4f5816b57e61eb5af80817abeec24eb7f8cea",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion.exe",
+  "size": 144153839,
+  "sha256": "03d540946d451ec1f5ec2eef83b38b33880c074bbc5ad79d8b8308c0f1454f00",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.238.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion-3.238.0-win-x64.zip",
-    "size": 138407940,
-    "sha256": "5930a72039e530fcb675e03e9a9d994d570c086f7df11363e5969858ebcc36ca"
+    "fileName": "PCGameLauncherCompanion-3.239.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.239.0/PCGameLauncherCompanion-3.239.0-win-x64.zip",
+    "size": 138424690,
+    "sha256": "e135cfdd227bbf477b8d04874a88009877a2e6c4ee0bbaa21e3da61e49ac6118"
   },
-  "notes": "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert · **Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr",
+  "notes": "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken · **Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht · **Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi",
   "changes": {
     "neu": [
-      "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert"
+      "**Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken",
+      "**Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht",
+      "**Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi"
     ],
-    "verbessert": [
-      "**Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr"
-    ],
-    "behoben": [
-      "**Gezeitenwerk:** Hinter einem Deich mit Schöpfwerk ist der Meeresboden jetzt auch zu sehen und trocken, wenn draußen Flut ist. Vorher lag dort weiter die Meeresoberfläche",
-      "**Gezeitenwerk:** Ein frisch eingedeichtes Becken ist nur noch bis zur normalen Fluthöhe gefüllt, nicht bis zur Deichkrone",
-      "**Gezeitenwerk:** Ein Gamepad wird auch erkannt, wenn es nicht als erstes Gerät angemeldet ist"
-    ]
+    "verbessert": [],
+    "behoben": []
   },
-  "signature": "uEpb06MWhROyA6JZju3IFCqexuIwQr6z51sdfTjbz3N1vIIuNL6HV1+Y45v4oWhSh6Y8cRkboM+CH4Nc1PzqWw=="
+  "signature": "xg82SAAMEqHajbx9bSmXzOJyJHPlmlkE5een9B3/M38pnRtYPcgriw8PJcva/OJkpDO4dociBzcoEBxCxU6qNA=="
 }
