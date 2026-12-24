@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ITEMS } from "../../shared/balance";
-import { deskAt, TABLE_SOLID, type Level } from "../../shared/level";
+import { deskAt, tablesAt, type Level } from "../../shared/level";
 import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
 import { deskKey, deskOf, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
 import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
@@ -58,9 +58,7 @@ export class Play {
   /** Tables whose things are close enough. */
   private around(): string[] {
     const s = ui().state, b = this.h.body(); if (!s || s.phase !== "round") return [];
-    const l: [number, string][] = [];
-    for (const t of this.h.level().tables) { if (Math.abs(t.y - b.y) > 1.6) continue; const [hx, hz, dz] = TABLE_SOLID[t.game], d = Math.hypot(Math.max(0, Math.abs(t.x - b.x) - hx - 0.9), Math.max(0, Math.abs(t.z + dz - b.z) - hz)); if (d < 1.9 && Math.hypot(t.x - b.x, t.z - b.z) < 4.15) l.push([d, t.id]); }
-    return l.sort((a, c) => a[0] - c[0]).slice(0, 2).map((x) => x[1]);
+    return tablesAt(this.h.level().tables, b);
   }
   /** How well a ray hits a thing: below 1 = on it. Flat things lie on the table, keys on the slope, the rest faces you. */
   private miss(s: Spot, at: THREE.Vector3, from: THREE.Vector3, dir: THREE.Vector3): number {

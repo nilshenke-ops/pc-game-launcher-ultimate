@@ -112,6 +112,16 @@ export const TABLE_SOLID: Record<GameId, [number, number, number]> = { // half w
 /** Where the console of a table stands, seen from the middle of the table: at the right end of its front. */
 export const DESK = { half: 0.44, depth: 0.24, height: 1.02 };
 export const deskAt = (game: GameId): [x: number, z: number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [hx + 0.42, dz + hz - 0.1]; };
+/** The two tables somebody stands at, nearest first. All face +z: one you stand behind only counts when there is none in front of you. */
+export function tablesAt(tables: readonly { id: string; game: GameId; x: number; y: number; z: number }[], b: { x: number; y: number; z: number }): string[] {
+  const l: [number, string][] = [];
+  for (const t of tables) {
+    if (Math.abs(t.y - b.y) > 1.6 || Math.hypot(t.x - b.x, t.z - b.z) >= 4.15) continue;
+    const [hx, hz, dz] = TABLE_SOLID[t.game], d = Math.hypot(Math.max(0, Math.abs(t.x - b.x) - hx - 0.9), Math.max(0, Math.abs(t.z + dz - b.z) - hz));
+    if (d < 1.9) l.push([b.z < t.z + dz - hz ? d + 2 : d, t.id]);
+  }
+  return l.sort((a, c) => a[0] - c[0]).slice(0, 2).map((x) => x[1]);
+}
 /** Things with a flat top: you can stand on them. */
 export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4, pawn_press: 0.92 };
 export const TABLE_TOP: Partial<Record<GameId, number>> = { blackjack: 0.94, baccarat: 0.94, roulette: 0.94, craps: 0.94, dice: 0.94, crabs: 0.94 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CABIN, deskAt, GALLERY, HALL_X, HALL_Z, hallY, setGates, TABLE_SOLID, type Level } from "../shared/level";
+import { CABIN, deskAt, GALLERY, HALL_X, HALL_Z, hallY, setGates, TABLE_SOLID, tablesAt, type Level } from "../shared/level";
 import { buildLevel, HALL_TABLES } from "../shared/halls";
 import { waterLevel } from "../shared/movement";
 import { FLOOD, PLAYER } from "../shared/balance";
@@ -49,6 +49,8 @@ describe.each([0, 1, 2, 3])("a thousand ships of section %i", (section) => {
         for (const b of box.slice(i + 1)) if (a.y === b.y && a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0) throw new Error(`${say}: ${a.id} in ${b.id}`);
         for (const w of others) if (!(w.y0 === a.y && Math.abs((w.x0 + w.x1) / 2 - a.desk) < 0.01 && w.z0 < a.z1 && w.z1 > a.z0) && w.y0 < a.y + 1.8 && w.y1 > a.y + 0.05 && a.x0 < w.x1 && a.x1 > w.x0 && a.z0 < w.z1 && a.z1 > w.z0) throw new Error(`${say}: ${a.id} in ${JSON.stringify(w)}`);
       }
+      // whoever stands in front of a table plays at that one, also with the back to another
+      for (const t of l.tables) if (tablesAt(l.tables, { x: t.x, y: t.y, z: t.z + 2.2 })[0] !== t.id) throw new Error(`${say}: in front of ${t.id} the hands are at ${tablesAt(l.tables, { x: t.x, y: t.y, z: t.z + 2.2 })[0]}`);
       for (const [i, c] of l.chores.entries()) {
         for (const d of l.chores.slice(i + 1)) if (c.deck === d.deck && Math.hypot(c.x - d.x, c.z - d.z) < 1.5) throw new Error(`${say}: ${c.id} next to ${d.id}`);
         for (const w of l.walls) if (Math.abs(w.y0 - c.y) < 0.1 && c.x > w.x0 && c.x < w.x1 && c.z > w.z0 && c.z < w.z1) throw new Error(`${say}: ${c.id} in ${JSON.stringify(w)}`);
