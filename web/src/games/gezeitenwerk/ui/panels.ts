@@ -21,7 +21,10 @@ export const needs = (c: PanelCtx, cost: [string, number][], have?: (k: string) 
 export const rates = (c: PanelCtx, r: RecipeDef, k = 1) => div("row wrap", side(c, r.in, k), sym("right", "dim"), side(c, r.out, k));
 const side = (c: PanelCtx, l: [string, number][], k: number) => l.map(([i, n]) => h("span", { class: "need", title: t(`item.${i}`) }, c.g.icons.item(i, "ic s"), span("num", `${num(n * k, 1)}`)));
 export const recipeName = (id: string) => (id.startsWith("a_") ? t(`recipe.${id}`) : t(`item.${id}`));
-export function tabs(list: [string, string][], cur: string, pick: (k: string) => void) { return div("tabs", list.map(([k, n]) => { const b = btn(k === cur ? "on" : "", () => pick(k), n); b.setAttribute("aria-pressed", String(k === cur)); return b; })); }
+export function tabs(list: [string, string][], cur: string, pick: (k: string) => void) { const box = div("tabs", list.map(([k, n]) => { const b = btn(k === cur ? "on" : "", () => pick(k), n); b.setAttribute("aria-pressed", String(k === cur)); return b; }));
+  // on low screens the row scrolls sideways: keep the chosen tab in view and fade the side that goes on
+  const mark = () => { box.classList.toggle("l", box.scrollLeft > 4); box.classList.toggle("r", box.scrollLeft + box.clientWidth < box.scrollWidth - 4); }; box.addEventListener("scroll", mark, { passive: true });
+  requestAnimationFrame(() => { const b = box.querySelector<HTMLElement>(".on"); if (b && box.scrollWidth > box.clientWidth + 4) box.scrollLeft += b.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - b.offsetWidth) / 2; mark(); }); return box; }
 /** a round slot with picture and amount */
 export function slot(c: PanelCtx, id: string | null, n: number | null, click?: (e: MouseEvent) => void, more: Record<string, unknown> = {}) { return h("button", { class: `gw-slot ${id ? "" : "empty"}`, type: "button", title: id ? `${t(`item.${id}`)}${n !== null ? ` · ${num(n)}` : ""}` : "", "aria-label": id ? `${t(`item.${id}`)} ${n ?? ""}` : t("ui.empty"), on: { ...(click ? { click } : {}) }, ...more }, id ? c.g.icons.item(id) : null, id && n !== null ? h("em", null, num(Math.floor(n))) : null); }
 /** the rucksack; a click hands the stack over */
