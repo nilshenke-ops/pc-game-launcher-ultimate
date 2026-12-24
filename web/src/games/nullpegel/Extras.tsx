@@ -9,12 +9,13 @@ import type { Settings } from "./client/settings";
 import { CARDS, RANGE, RULES, STORM_CARDS, cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
 import type { Mode } from "./sim/game";
-import { MODE_NAME, Seg } from "./ui";
+import { MODE_NAME, Seg, Tick } from "./ui";
 import type { Lang } from "./ui";
 
 export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "short", de: "bis 7 Runden, das schnelle Spiel", en: "first to 7, the quick game" },
-  { v: "match", de: "bis 13, mit Verlängerung", en: "first to 13, with overtime" },
+  { v: "premier", de: "gewertet: Kartenwahl beider Teams, bis 13", en: "ranked: both teams pick the map, first to 13" },
+  { v: "match", de: "gewertet: Rang je Karte, bis 13", en: "ranked: a rank per map, first to 13" },
   { v: "casual", de: "bis 8, Weste gratis, mehr Geld", en: "first to 8, free vest, more money" },
   { v: "duo", de: "2 gegen 2 um eine Station, bis 9", en: "2 vs 2 for one station, first to 9" },
   { v: "rescue", de: "Geisel herausholen und in Sicherheit bringen, bis 8", en: "bring a hostage out and to safety, first to 8" },
@@ -27,9 +28,14 @@ export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "custom", de: "alle Regeln selbst einstellen", en: "set every rule yourself" },
 ];
 export const FFA: Mode[] = ["dm", "heads", "ladder"];
-export const CAN_WARM: Mode[] = ["match", "casual", "duo", "rescue", "custom"];
+export const CAN_WARM: Mode[] = ["match", "premier", "casual", "duo", "rescue", "custom"];
 export function ModePick({ L, value, onChange, train }: { L: Lang; value: Mode; onChange: (m: Mode) => void; train?: boolean }) {
   return <Seg value={value} onChange={onChange} options={[...MODES.map((m) => ({ v: m.v, label: L(...MODE_NAME[m.v]), sub: L(m.de, m.en) })), ...(train ? [{ v: "train" as Mode, label: L(...MODE_NAME.train), sub: L("Ziele, Bojenbahnen, unendlich Munition", "targets, grenade arcs, infinite ammo") }] : [])]} />;
+}
+
+/** What counts in a ranked mode, and the only rule one may change there. */
+export function RankedNote({ L, mode, flood, onFlood }: { L: Lang; mode: Mode; flood: boolean; onFlood: (v: boolean) => void }) {
+  return <div className="np-rankednote"><p>{mode === "premier" ? L("Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon. Das Team, dessen Karte nicht gezogen wurde, wählt die Seite.", "Before the match both teams pick four maps and the lot takes one of them. The team whose map was not drawn chooses the side.") : L("Jede Karte hat ihren eigenen Rang mit 18 Stufen.", "Every map has its own rank with 18 steps.")} {L("Matches gegen Bots und gegen Menschen zählen getrennt. Wer das Match verlässt, verliert es.", "Matches against bots and against people count separately. Leaving the match means losing it.")}</p><Tick label={L("Flut in den letzten Sekunden", "Flood in the last seconds")} value={flood} onChange={onFlood} /></div>;
 }
 
 const STORE = "nullpegel.rules.v1";

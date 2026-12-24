@@ -14,7 +14,7 @@ export class Track {
   /** `pay` books XP, `tell` shows a line across the screen. */
   constructor(private pay: (xp: number) => void, private tell: (de: string, en: string) => void) {}
   private medal(t: number, de: string, en: string, xp: number) { this.medals.push({ t, de, en, xp }); if (this.medals.length > 4) this.medals.shift(); this.pay(xp); }
-  private task(t: number, id: Metric) { for (const x of count(id)) this.medal(t, `Aufgabe erledigt: ${x.de}`, `Task done: ${x.en}`, x.xp); }
+  private task(t: number, id: Metric) { for (const x of count(id)) this.medal(t, `${x.week ? "Wochenauftrag" : "Aufgabe"} erledigt: ${x.de}`, `${x.week ? "Weekly task" : "Task"} done: ${x.en}`, x.xp); }
   on(e: Ev, g: Game, me: Player) {
     const now = g.time;
     if (e.t === "spawn" && e.id === me.id) { this.got.clear(); this.gave.clear(); this.recap = null; if (!g.arena) { this.chain = 0; this.wasAlone = false; this.alone = 0; } return; }

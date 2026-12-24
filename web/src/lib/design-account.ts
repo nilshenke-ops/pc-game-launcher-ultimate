@@ -135,8 +135,12 @@ async function adoptKeys(keys?: unknown) {
 export const cloudMode = () => cloudAccountConfigured();
 
 /** Puts the decrypted data on this device. Called only after every step that can fail has succeeded. */
-function applyData(data: AccountData, reset = false) {
+function applyData(data: AccountData, reset = false, user = "") {
+  // Nullpegel kept its progress on the device before it travelled with the account: an account that knows nothing about it yet takes it along
+  // – unless it belongs to another account that is signed in right now.
+  const kept = reset && (session()?.user ?? user) === user ? ACCOUNT_KEYS.filter((k) => k.startsWith("nullpegel.") && !(k in data.local)).map((k) => [k, readJson<unknown>(k)] as const) : [];
   if (reset) clearAccountData();
+  for (const [k, v] of kept) if (v != null) writeJson(k, v);
   replacePrefs(keepDeviceMotion({ ...data.prefs, theme: { ...data.prefs.theme, bgImage: data.prefs.theme.bgImage ?? getPrefs().theme.bgImage } }));
   for (const key of ACCOUNT_KEYS) if (key in data.local) writeJson(key, data.local[key]);
   reloadRoom();
@@ -171,7 +175,7 @@ export async function signIn(userIn: string, password: string) {
     try {
       const remote = await cloudLoad(user, k.auth);         // wrong name/key ends here
       const data = remote ? await decryptDesign(k.enc, remote.blob) : null; // a wrong key ends here as well
-      if (data) applyData(data, true);                     // nothing of the account before stays on this device
+      if (data) applyData(data, true, user);                     // nothing of the account before stays on this device
       rememberPassword(user, password);
       store({ user, auth: k.auth, enc: k.enc, savedAt: Date.now(), cloud: true });
       await adoptKeys(data?.keys);                         // the keys of this account, and only these
@@ -188,7 +192,7 @@ export async function signIn(userIn: string, password: string) {
   const k = await deriveKeys(user, password);
   const r = await client.call<{ blob: string; updatedAt: string }>("design.load", { user, key: k.auth });
   const data = await decryptDesign(k.enc, r.blob);
-  applyData(data, true);
+  applyData(data, true, user);
   rememberPassword(user, password);
   store({ user, ...k, savedAt: Date.now() });
   await adoptKeys(data.keys);
@@ -218,7 +222,7 @@ export async function switchAccount(userIn: string) {
   if (target.cloud) {
     const remote = await cloudLoad(user, target.auth);        // wrong name/key or no connection ends here – nothing changed
     const data = remote ? await decryptDesign(target.enc, remote.blob) : null;
-    if (data) applyData(data, true); else clearAccountData();
+    if (data) applyData(data, true, user); else clearAccountData();
     store({ user, auth: target.auth, enc: target.enc, savedAt: Date.now(), cloud: true });
     await adoptKeys(data?.keys);
     await flushPending().catch(() => { /* next change tries again */ });
@@ -227,7 +231,7 @@ export async function switchAccount(userIn: string) {
   }
   const r = await client.call<{ blob: string; updatedAt: string }>("design.load", { user, key: target.auth });
   const data = await decryptDesign(target.enc, r.blob);
-  applyData(data, true);
+  applyData(data, true, user);
   store({ user, auth: target.auth, enc: target.enc, savedAt: Date.now() });
   await adoptKeys(data.keys);
   notifyAccount();

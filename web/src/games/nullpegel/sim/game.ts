@@ -13,7 +13,7 @@ import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
-export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
+export type Mode = "match" | "premier" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
 /** Things people do besides playing. */
 export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
@@ -66,7 +66,7 @@ const KNIFE: Gun = { id: "messer", ammo: 0, reserve: 0, skin: 0 };
 
 export type Ev =
   | { t: "shot"; id: number; w: WeaponId; x: number; y: number; z: number; ex: number; ey: number; ez: number; mat: Mat | "smoke" | "body" | null; nx: number; ny: number; nz: number; silent: boolean }
-  | { t: "hit"; victim: number; attacker: number; dmg: number; zone: Zone; x: number; y: number; z: number; killed: boolean; armor: boolean }
+  | { t: "hit"; victim: number; attacker: number; dmg: number; zone: Zone; x: number; y: number; z: number; killed: boolean; armor: boolean; w: WeaponId | GrenadeId | "fall" | "boom" }
   | { t: "kill"; killer: number; victim: number; w: WeaponId | GrenadeId | "fall" | "boom"; head: boolean; wall: boolean; /** HOW bits: smoke, blind, in the air, no scope, helped by a flash, payback */ how: number; assist: number }
   | { t: "step"; id: number; x: number; y: number; z: number; mat: Mat | "water" }
   | { t: "jump" | "land" | "reload" | "draw" | "empty" | "knife" | "inspect" | "pickup"; id: number; w?: WeaponId; hard?: number }
@@ -80,7 +80,7 @@ export type Ev =
   | { t: "kick"; k: LooseKind; x: number; y: number; z: number; v: number }
   | { t: "bounce"; x: number; y: number; z: number; kind: GrenadeId }
   | { t: "pop"; kind: GrenadeId; x: number; y: number; z: number; id: number }
-  | { t: "flash"; id: number; power: number }
+  | { t: "flash"; id: number; power: number; /** who threw it */ by: number }
   | { t: "plant" | "defused" | "plantStart" | "defuseStart"; id: number; site?: "A" | "B" }
   | { t: "taken" | "home"; id: number; /** seconds added to the clock */ more?: number }
   | { t: "boom"; x: number; y: number; z: number }
@@ -114,7 +114,7 @@ export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defu
 export interface Captive { site: "A" | "B"; x: number; y: number; z: number; yaw: number; state: "wait" | "carried" | "dropped" | "home"; carrier: number; seen: boolean; known: boolean }
 /** Tower of the storm run: who holds it, who is taking it and how far, and whether both sides stand on it. */
 export interface Tower { owner: -1 | 0 | 1; by: -1 | 0 | 1; take: number; both: boolean }
-export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
+export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[]; /** counted matches: mean rating and number of people of both teams at the start */ rate?: [number, number, number, number] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
 
@@ -873,14 +873,14 @@ export class Game {
     v.hp -= dmg; const tag = wd ? TAG[wd.kind] * (armorHit ? 0.8 : 1) : MOVE.tagSlow; v.tagK = v.tagEnd > this.time ? Math.max(tag, v.tagK) : tag; v.tagEnd = this.time + MOVE.tagTime; v.vx *= 1 - tag * 0.7; v.vz *= 1 - tag * 0.7;
     if (a && a !== v) { v.hurtBy.set(a.id, (v.hurtBy.get(a.id) ?? 0) + real); v.lastHurtBy = a.id; a.stats.damage += real; a.roundDamage += real; }
     const killed = v.hp <= 0;
-    this.emit({ t: "hit", victim: v.id, attacker: a?.id ?? -1, dmg: real, zone, x, y, z, killed, armor: armorHit });
+    this.emit({ t: "hit", victim: v.id, attacker: a?.id ?? -1, dmg: real, zone, x, y, z, killed, armor: armorHit, w });
     if (killed) this.kill(v, a, w, zone === "head", wall);
   }
   private kill(v: Player, a: Player | null, w: WeaponId | GrenadeId | "fall" | "boom", head: boolean, wall: boolean) {
     v.alive = false; v.hp = 0; v.deadAt = this.time; v.stats.deaths++; v.planting = 0; v.defusing = 0;
     if (!a && v.lastHurtBy >= 0 && w === "fall") a = this.byId(v.lastHurtBy);
     let assist = -1;
-    for (const [id, d] of v.hurtBy) if (d >= 40 && id !== a?.id) { const o = this.byId(id); if (o && o.squad !== v.squad) { o.stats.assists++; assist = id; } }
+    { let most = 40, by: Player | undefined; for (const [id, d] of v.hurtBy) if (d >= most && id !== a?.id) { const o = this.byId(id); if (o && o.squad !== v.squad) { most = d; by = o; } } if (by) { by.stats.assists++; assist = by.id; } } // one person: who hurt the most
     let how = 0;
     if (a && a !== v && this.enemies(a, v)) {
       if (w in WEAPONS && w !== "messer") { const c = this.world; if (!wall && c.los(a.x, a.eye, a.z, v.x, v.eye, v.z, false) && !c.los(a.x, a.eye, a.z, v.x, v.eye, v.z)) how |= HOW.smoke; if (a.flashEnd - this.time > 0.6) how |= HOW.blind; if (!a.onGround && !a.ladder) how |= HOW.air; if (WEAPONS[w as WeaponId].kind === "sniper" && !a.zoom) how |= HOW.noscope; }
@@ -1033,7 +1033,7 @@ export class Game {
         const power = Math.min(1, ang * (1 - d / GRENADES.blitz.radius) * 1.6);
         if (power < 0.05) continue;
         p.flashStart = this.time; p.flashEnd = this.time + 0.4 + GRENADES.blitz.duration * 1.6 * power; p.flashPower = power; p.flashBy = n.owner;
-        this.emit({ t: "flash", id: p.id, power });
+        this.emit({ t: "flash", id: p.id, power, by: n.owner });
       }
     } else if (n.kind === "koeder") {
       const w0 = owner?.primary?.id ?? owner?.secondary?.id ?? "krabbe";

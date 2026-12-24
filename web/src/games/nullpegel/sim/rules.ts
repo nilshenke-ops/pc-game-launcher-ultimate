@@ -13,7 +13,7 @@ export interface Rules {
 const BASE: Rules = { def: 5, att: 5, target: 13, half: 12, even: "overtime", start: 800, max: 16000, win: 3250, winGoal: 3500, loss: 1400, lossStep: 500, lossMax: 3400, reward: 1, buy: 15, round: 115, fuse: 40, takeover: true, armour: false, headOnly: false, ammo: false, friendly: false, flood: true, sites: "AB" };
 const FREE: Rules = { ...BASE, start: 16000, round: 600, target: 0, half: 0 };
 export const RULES: Record<Mode, Rules> = {
-  match: BASE, short: { ...BASE, target: 7, half: 6 },
+  match: BASE, premier: BASE, short: { ...BASE, target: 7, half: 6 },
   casual: { ...BASE, target: 8, half: 7, even: "last", start: 1000, max: 10000, win: 2700, winGoal: 2700, loss: 2400, lossStep: 0, lossMax: 2400, reward: 0.5, armour: true },
   duo: { ...BASE, def: 2, att: 2, target: 9, half: 8, max: 8000, buy: 10, round: 90, sites: "A" },
   retake: { ...BASE, def: 4, att: 3, target: 8, half: 0, even: "last", buy: 7, flood: false },
@@ -21,6 +21,8 @@ export const RULES: Record<Mode, Rules> = {
   storm: { ...BASE, def: 3, att: 3, target: 8, half: 0, even: "last", buy: 6, round: 40, flood: false, takeover: false },
   dm: FREE, heads: { ...FREE, headOnly: true }, team: FREE, ladder: FREE, train: { ...FREE, ammo: true }, custom: { ...BASE, target: 7, half: 6 },
 };
+/** Matches that change a rating. */
+export const RATED: Mode[] = ["match", "premier"];
 /** Limits of the custom game: smallest, largest, step. */
 export const RANGE = { def: [1, 5, 1], att: [1, 5, 1], target: [1, 16, 1], start: [0, 16000, 200], max: [800, 16000, 800], buy: [3, 45, 1], round: [30, 300, 5], fuse: [15, 90, 5] } as const;
 /** Rules from another device or from the memory of the browser: only what makes sense. */

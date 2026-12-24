@@ -8,7 +8,7 @@ import { GRENADES, BOT_LEVELS, TIMES, WEAPONS, cleanLoadout } from "./data";
 import type { GrenadeId, WeaponId } from "./data";
 import { Game, Player, emptyInput } from "./game";
 import { turn } from "./skeleton";
-import { RULES, cleanRules } from "./rules";
+import { RATED, RULES, cleanRules } from "./rules";
 import type { Rules } from "./rules";
 import type { Captive, Act, Vote, BuyItem, Cloud, Config, Drop, Ev, Gun, Input, Mode, Nade, Phase, Res, Seat, Stats } from "./game";
 import { BotDirector } from "./bots";
@@ -27,9 +27,9 @@ const isItem = (x: unknown): x is BuyItem => typeof x === "string" && (Object.ha
 interface SlowPlayer { /** step of the arms race, points, ready, sets for the retake */ ru?: number; pt?: number; rd?: 1; ca?: [number[], number]; /** wish */ wi?: BuyItem | null; i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; /** shock device: 0 none, 1 loaded, else the moment it is loaded again */ g3?: number; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
 const squadOf = (n: number): -1 | 0 | 1 => (n === 0 || n === 1 ? n : -1);
 export interface Slow { k: "w"; /** storm run: front, holder of the tower, who takes it, how far, both on it, fallen fortress */ tw?: number[]; /** warm-up, time-outs left, end of the running one, vote, bonus weapon, given up */ wa?: 1; to: [number, number]; pa: number; vt: Vote | null; bn: Game["bonus"]; gu: Game["gaveUp"]; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; /** rescue: the hostages */ ho?: Captive[]; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; /** movable parts that are not as they began, and where the light things lie */ mv?: number[]; ls?: number[][]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
-export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number; rules?: Partial<Rules>; warmup?: boolean }
+export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number; rules?: Partial<Rules>; warmup?: boolean; rate?: Config["rate"] }
 /** A start message from another device: known mode and map, sensible rules. */
-export function cleanCfg(c: unknown): NetCfg | null { const x = c as NetCfg; if (!x || typeof x !== "object" || !Object.hasOwn(RULES, x.mode) || x.mode === "train" || !Object.hasOwn(MAPS, x.map) || !fits(x.map, x.mode) || !Object.hasOwn(BOT_LEVELS, x.level)) return null; return { mode: x.mode, map: x.map, level: x.level, seed: num(x.seed, 0, 1e9), warmup: !!x.warmup, ...(x.mode === "custom" ? { rules: cleanRules(x.rules) } : {}) }; }
+export function cleanCfg(c: unknown): NetCfg | null { const x = c as NetCfg; if (!x || typeof x !== "object" || !Object.hasOwn(RULES, x.mode) || x.mode === "train" || !Object.hasOwn(MAPS, x.map) || !fits(x.map, x.mode) || !Object.hasOwn(BOT_LEVELS, x.level)) return null; return { mode: x.mode, map: x.map, level: x.level, seed: num(x.seed, 0, 1e9), warmup: !!x.warmup, ...(x.mode === "custom" ? { rules: cleanRules(x.rules) } : RATED.includes(x.mode) && x.rules?.flood === false ? { rules: { flood: false } } : {}), ...(Array.isArray(x.rate) && x.rate.length === 4 ? { rate: [num(x.rate[0], 0, 1e5), num(x.rate[1], 0, 1e5), num(x.rate[2], 0, 5), num(x.rate[3], 0, 5)] as [number, number, number, number] } : {}) }; }
 const ACTS: Act[] = ["ready", "bonus", "timeout", "giveUp", "kick", "yes", "no", "card", "takeover"];
 export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
 export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "wish"; item: BuyItem | null } | { k: "do"; a: Act; n: number } | { k: "ping"; x: number; y: number; z: number; foe: number };
@@ -64,7 +64,7 @@ export class NetHost {
   }
   private line(seat: number) { const l: Line = { q: [], ack: 0, last: emptyInput(), quiet: 0, v: 0 }; this.lines.set(seat, l); return l; }
   private bySeat(seat: number) { return this.g.players.find((p) => p.seat === seat) ?? null; }
-  get cfg(): NetCfg { const c = this.g.cfg; return { mode: c.mode, map: c.map, level: c.level, seed: c.seed, rules: c.rules, warmup: c.warmup }; }
+  get cfg(): NetCfg { const c = this.g.cfg; return { mode: c.mode, map: c.map, level: c.level, seed: c.seed, rules: c.rules, warmup: c.warmup, rate: c.rate }; }
   /** Everything a guest needs to get into the running match. */
   greet(seat: number) {
     const p = this.bySeat(seat); if (!p) return; this.send({ k: "go", cfg: this.cfg, id: p.id }, seat); this.send(this.slow(), seat);

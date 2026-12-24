@@ -31,6 +31,8 @@ import type { Settings } from "./settings";
 import { saveSettings } from "./settings";
 import { Pad } from "./pad";
 import { Track } from "./track";
+import { Recorder, addYear } from "./record";
+import { RATED } from "../sim/rules";
 import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
 import type { Profile } from "./skins";
 
@@ -56,6 +58,7 @@ export class Engine {
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause" | "settings") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); private lastAt = new Map<number, [number, number, number]>(); lastSpot = 0;
   pad = new Pad(this); padT = -99; touchT = -99; pings: { t: number; x: number; y: number; z: number; foe: boolean; name: string }[] = [];
+  recorder = new Recorder();
   track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; });
   /** Online match: this device runs it for everybody … */ host: NetHost | null = null; /** … or follows the one that does. */ guest: NetGuest | null = null;
   mapId: MapId = "siel"; private sky: THREE.Mesh | null = null;
@@ -158,7 +161,7 @@ export class Engine {
   startLoop() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now: number) => { this.raf = requestAnimationFrame(loop); this.frame(now); }; this.raf = requestAnimationFrame(loop); }
   /** Run an online match for everybody in the room. `seat` = own seat. */
   startHost(cfg: NetCfg, roster: Seat[], seat: number, fast: (m: HostMsg) => void, send: (m: HostMsg, to?: number) => void) {
-    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, rules: cfg.rules, warmup: cfg.warmup, humanSide: 1, roster }, cfg.level); const g = this.game!;
+    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, rules: cfg.rules, warmup: cfg.warmup, rate: cfg.rate, humanSide: 1, roster }, cfg.level); const g = this.game!;
     this.host = new NetHost(g, this.bots!, seat, fast, send); this.begin(g.players.find((p) => p.seat === seat) ?? null); this.background();
   }
   /** Follow a match that runs on another device. */
@@ -193,7 +196,7 @@ export class Engine {
   }
   private dress() { const me = this.me; if (!me || !this.game) return; this.yaw = me.yaw; this.pitch = 0; this.vm.setLook(this.game.side(me), this.profile.glove, this.profile.knife); }
   private begin(me: Player | null) {
-    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
+    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
   /** Buying goes through here: online the host decides. */
@@ -446,7 +449,7 @@ export class Engine {
   // ---------- events → sound, effects, HUD ----------
   private handleEvents(g: Game) {
     const me = this.me, a = this.audio, cam = this.camera.position;
-    for (const e of g.events) { if (me && g.cfg.mode !== "train") this.track.on(e, g, me); this.onEvent(e, g, me, a, cam); }
+    for (const e of g.events) { if (me && g.cfg.mode !== "train") { this.track.on(e, g, me); if (!this.autopilot || import.meta.env.DEV) this.recorder.on(e, g, me); } this.onEvent(e, g, me, a, cam); }
     g.events.length = 0;
   }
   private onEvent(e: Ev, g: Game, me: Player | null, a: Audio | null, cam: THREE.Vector3) {
@@ -555,14 +558,18 @@ export class Engine {
   }
   private blast: [number, number] = [0, 0];
   L(de: string, en: string) { return this.settings.lang === "en" ? en : de; }
-  commitXp() { if (this.xpGain > 0) { this.profile = loadProfile(); this.profile.xp += this.xpGain; saveProfile(this.profile); this.xpGain = 0; } }
+  /** The own player leaves a running match; a ranked one is lost then. */
+  abandon() { if (this.game && this.me) this.recorder.leave(this.game, this.me); }
+  losesByLeaving() { const g = this.game; return !!g && !g.warm && g.phase !== "over" && RATED.includes(g.cfg.mode) && this.recorder.s.rounds > 0; }
+  commitXp() { if (this.xpGain > 0) { addYear(this.xpGain); this.profile = loadProfile(); this.profile.xp += this.xpGain; saveProfile(this.profile); this.xpGain = 0; } }
   private markHit(x: number, y: number, z: number) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3030 })); m.position.set(x, y, z); this.scene.add(m); this.hitMarks.push(m); if (this.hitMarks.length > 80) this.scene.remove(this.hitMarks.shift()!); }
 
   // ---------- console ----------
   command(line: string): string {
     const [cmd, ...args] = line.trim().split(/\s+/); const g = this.game, me = this.me;
     if (!g || !me) return "Kein Spiel aktiv.";
-    if (this.online && !["show_hits", "show_nav"].includes(cmd)) return "Im Online-Spiel gesperrt.";
+    if (this.online && !["show_hits", "show_nav"].includes(cmd)) return this.L("Im Online-Spiel gesperrt.", "Locked in online matches.");
+    if (!["train", "custom"].includes(g.cfg.mode) && !["show_hits", "show_nav", "help"].includes(cmd)) return this.L("Diese Befehle gehen nur im Training und im eigenen Spiel.", "These commands only work in training and in custom games.");
     switch (cmd) {
       case "money": me.money = Math.min(16000, Number(args[0] ?? 16000)); return `Geld: ${me.money}`;
       case "noclip": this.noclip = !this.noclip; return `noclip ${this.noclip ? "an" : "aus"}`;

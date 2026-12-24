@@ -217,6 +217,12 @@ export type BotLevel = keyof typeof BOT_LEVELS;
 export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A", plattform: "B", leuchtfeuer: "B", zeche: "A", winterhafen: "A", seilerhof: "A", containerhof: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
 /** Storm run: seconds to take the tower, length of a round in a fortress, how many arenas are drawn. */
+/** Premier number and rank per map: how far apart the ratings of 10:1 favourites are, points per match, matches that count double, and what bots are worth. `mean` = average of bots on "normal" per round. */
+export const RATING = {
+  prem: { start: 4000, spread: 9000, step: 640, quick: 8, band: 4000, bots: { leicht: 3000, normal: 9000, schwer: 16000, experte: 24000 } },
+  comp: { start: 400, spread: 600, step: 90, quick: 4, show: 2, bots: { leicht: 250, normal: 750, schwer: 1250, experte: 1700 } },
+  mean: { kills: 0.74, dmg: 82, alive: 0.25, use: 0.7 }, weight: { kills: 0.35, dmg: 0.3, alive: 0.15, use: 0.2 },
+} as const;
 export const STORM = { take: 2.5, keep: 60, draw: 7 } as const;
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1, seilerhof: -0.12, containerhof: -0.06 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
 export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre" | "sturm", Record<BotLevel, number>> = {

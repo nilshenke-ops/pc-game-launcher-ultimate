@@ -51,6 +51,8 @@ const built = new Map<MapId, MapDef>(), once = (id: MapId, f: () => MapDef) => (
 /** Every map is built once; matches only read it. */
 export const MAPS: Record<MapId, () => MapDef> = { siel: once("siel", buildSiel), sturm: once("sturm", buildSturm), kurhaus: once("kurhaus", buildKurhaus), faehre: once("faehre", buildFaehre), werft: once("werft", buildWerft), speicher: once("speicher", buildSpeicher), plattform: once("plattform", buildPlattform), leuchtfeuer: once("leuchtfeuer", buildLeuchtfeuer), zeche: once("zeche", buildZeche), winterhafen: once("winterhafen", buildWinterhafen), seilerhof: once("seilerhof", buildSeilerhof), containerhof: once("containerhof", buildContainerhof), eismarkt: once("eismarkt", buildEismarkt), maschinenraum: once("maschinenraum", buildMaschinenraum), uebungsplatz: once("uebungsplatz", buildUebungsplatz) };
 /** Small maps with one site; they are offered only where they fit. */
+/** The seven maps of Premier. */
+export const RANKED: MapId[] = ["siel", "werft", "speicher", "plattform", "leuchtfeuer", "zeche", "winterhafen"];
 export const SMALL: MapId[] = ["seilerhof", "containerhof"];
 /** Round arenas without a site, made for the arms race. */
 export const ARENAS: MapId[] = ["eismarkt", "maschinenraum"];
