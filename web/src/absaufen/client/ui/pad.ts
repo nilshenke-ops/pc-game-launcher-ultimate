@@ -17,6 +17,13 @@ function targets(root: HTMLElement): HTMLElement[] {
 const main = (list: HTMLElement[]) => list.find((e) => e.classList.contains("ab-main")) ?? list[0];
 function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number): HTMLElement | null {
   const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  if (dy) { // nothing straight above or below: the next line comes first, even if its button stands far to the side
+    const ahead = list.filter((e) => e !== from).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => (r.top + r.height / 2 - ay) * dy >= 4 && (dy > 0 ? r.top - a.bottom : a.top - r.bottom) > -4);
+    if (ahead.length && !ahead.some(({ r }) => r.left < a.right && r.right > a.left)) {
+      const line = ahead.reduce((p, q) => ((q.r.top + q.r.bottom - p.r.top - p.r.bottom) * dy < 0 ? q : p)).r;
+      return ahead.filter(({ r }) => r.top < line.bottom && r.bottom > line.top).reduce((p, q) => (Math.abs(q.r.left + q.r.width / 2 - ax) < Math.abs(p.r.left + p.r.width / 2 - ax) ? q : p)).e;
+    }
+  }
   let best: HTMLElement | null = null, score = Infinity;
   for (const e of list) {
     if (e === from) continue;

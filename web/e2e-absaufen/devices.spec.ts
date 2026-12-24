@@ -177,9 +177,47 @@ test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem
   // a table: the panel opens, the stake is placed with A
   await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: w.__absaufen.ui().state.tables.find((t: { game: string }) => t.game !== "allin" && t.game !== "roulette").id }); });
   await expect(p.getByTestId("place")).toBeVisible();
+  if (await p.getByTestId("place").isDisabled()) { await to(p, "pick-0"); await press(p, A); } // whatever table the round dealt: some want a choice first
+  await expect(p.getByTestId("place")).toBeEnabled();
   await to(p, "place");
   await press(p, B);
   await expect(p.getByTestId("place")).toBeHidden();
   await press(p, X);
+  await p.context().close();
+});
+
+test("Controller: Laden, Pfandpresse, Umkleide, Mappe, Einstellungen, Zahltag und Finale", async ({ browser }) => {
+  test.setTimeout(200_000);
+  const p = await open(browser, "/spiele/absaufen", { viewport: { width: 1100, height: 640 } }, "Xbox 360 Controller (XInput STANDARD GAMEPAD)");
+  await ready(p); await p.getByTestId("name").fill("Mia"); await p.getByTestId("create").click();
+  await phase(p, "lobby"); const code = await codeOf(p);
+  await to(p, "start"); await press(p, A); await phase(p, "harbour"); await ctl("marks", code, { n: 40 });
+  const s = () => state(p), me0 = async () => (await s()).players[0];
+  await press(p, VIEW); await to(p, "tab-shop"); await press(p, A);
+  const offer = () => p.evaluate(() => document.activeElement?.closest("[data-testid^=offer-]")?.getAttribute("data-testid") ?? "");
+  for (let i = 0; i < 12 && !(await offer()); i++) await press(p, DOWN);
+  const id = await offer(); expect(id).not.toBe("");
+  await press(p, A); await expect(p.getByTestId(id)).toHaveAttribute("data-state", "cart");
+  await to(p, "checkout"); await press(p, A);
+  await expect.poll(async () => (await s()).marks).toBeLessThan(40);
+  // pawn a part and get it back; both ask before they act
+  await to(p, "tab-press"); await press(p, A); await to(p, "pawn-mouth"); await press(p, A); await press(p, A);
+  await expect.poll(async () => (await me0()).off).toEqual(["mouth"]);
+  await to(p, "redeem-mouth"); await press(p, A); if ((await me0()).off.length) await press(p, A);
+  await expect.poll(async () => (await me0()).off).toEqual([]);
+  await to(p, "tab-wardrobe"); await press(p, A); await expect(p.getByTestId("tab-wardrobe")).toHaveAttribute("aria-current", /./);
+  await press(p, B); await expect(p.getByTestId("tab-shop")).toBeHidden();
+  await press(p, VIEW); await to(p, "tab-plan"); await press(p, A); await to(p, "boat"); await press(p, A); await phase(p, "round", 40_000);
+  // the folder in the round: map, book, reference
+  await press(p, VIEW); await expect(p.getByTestId("folder-map")).toBeVisible();
+  for (const x of ["folder-book", "folder-help", "folder-map"]) { await to(p, x); await press(p, A); await expect(p.getByTestId(x)).toHaveAttribute("aria-current", /./); }
+  await press(p, B); await expect(p.getByTestId("folder-map")).toBeHidden();
+  await press(p, 9); await to(p, "set-aids"); await press(p, A); await to(p, "captions"); await press(p, B); await expect(p.getByTestId("set-aids")).toBeHidden();
+  const { bill } = await s(); await ctl("money", code, { to: bill + 700 }); await ctl("time", code, { left: 0.4 }); await phase(p, "payday");
+  await to(p, "lever"); await press(p, A); await phase(p, "harbour");
+  await ctl("deal", code, { n: 12 }); await ctl("finale", code); await phase(p, "finale");
+  await to(p, "finale-pay"); await press(p, A);
+  await expect(p.getByTestId("ending")).toBeVisible({ timeout: 25_000 });
+  await to(p, "again"); await press(p, A); await phase(p, "lobby");
   await p.context().close();
 });
