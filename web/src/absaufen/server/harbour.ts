@@ -1,7 +1,7 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
-import { CLOTHES, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
+import { CLOTHES, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { HARBOUR, inBoat } from "../shared/level";
+import { HARBOUR, inBoat, onSeat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
 import type { Offer } from "../shared/protocol";
 import type { Player } from "./base";
@@ -89,6 +89,15 @@ export abstract class RoomHarbour extends RoomItems {
     if (p.conn) this.opts.send(p.conn, { t: "unlock", kind, i });
     this.fx("buy", { pid: p.id });
   }
+  /** Sit down in the press, or put the person you carry into it. What happens there is decided by whoever sits in it. */
+  protected onSeat(p: Player) {
+    if (this.st.phase !== "harbour" || !this.near(p, HARBOUR.seat.x, 0, HARBOUR.seat.z, 3.2)) return;
+    const q = [...this.players.values()].find((x) => x.carriedBy.includes(p.id)) ?? p, at = HARBOUR.seat;
+    if (q === p && p.carriedBy.length) return;
+    if ([...this.players.values()].some((x) => x !== q && onSeat(x.body.x, x.body.y, x.body.z))) return this.tell(p, "err.seat");
+    if (q !== p) { this.release(q); q.ragdollUntil = 0; }
+    this.put(q, at.x, at.y, at.z); this.fx("seat", { pid: q.id });
+  }
   protected onPawn(p: Player, part: PartId) {
     const st = this.st;
     if (p.pub.off.includes(part)) return;
@@ -120,7 +129,7 @@ export abstract class RoomHarbour extends RoomItems {
     if (aboard.join() !== st.levers.join()) { st.levers = aboard; this.dirty = true; }
     if (this.riding()) { if (!this.cast) { this.cast = true; this.fx("depart"); this.dirty = true; } return this.now >= st.departAt!; }
     const all = this.everybody(aboard);
-    if (all && !st.departAt) { st.departAt = this.now + 5.5; this.dirty = true; }
+    if (all && !st.departAt) { st.departAt = this.now + TIMING.cast + TIMING.ride; this.dirty = true; }
     else if (!all && st.departAt) { delete st.departAt; this.dirty = true; }
     return !!this.phaseUntil && this.now >= this.phaseUntil;
   }

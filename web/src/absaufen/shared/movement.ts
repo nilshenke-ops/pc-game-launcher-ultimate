@@ -1,7 +1,7 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
-import { hallY, type Box, type Level, type Platform, type Ramp } from "./level";
+import { HARBOUR, hallY, type Box, type Level, type Platform, type Ramp } from "./level";
 
 export interface Body {
   x: number; y: number; z: number; vx: number; vy: number; vz: number;
@@ -13,7 +13,7 @@ export interface Input {
 }
 export interface MoveMods {
   water: number; boots: boolean; frozen: boolean; float: boolean;
-  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the band plays faster */ fast?: boolean;
+  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean;
 }
 
 export const newBody = (x: number, y: number, z: number): Body =>
@@ -130,6 +130,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   b.x += b.vx * dt;
   b.z += b.vz * dt;
   collide(level, b, height);
+  if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;
   b.y += b.vy * dt;
   const g = groundAt(level, b.x, b.z, b.y - Math.min(0, b.vy * dt));

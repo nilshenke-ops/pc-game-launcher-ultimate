@@ -39,7 +39,7 @@ describe("saved trips", () => {
       expect(back.state.money).toBeGreaterThanOrEqual(0);
     };
     g.toHarbour({ minutes: 3 }); check();
-    g.each({ t: "boat", on: true }); g.run(6); expect(g.room.state.phase).toBe("briefing"); check();
+    g.each({ t: "boat", on: true }); g.run(14); expect(g.room.state.phase).toBe("briefing"); check();
     g.run(9.4); expect(g.room.state.phase).toBe("round"); check();
     g.setMoney(g.room.state.bill * 3); g.each({ t: "interact", target: "bell" }); for (let i = 0; i < 60 && g.room.state.phase === "round"; i++) g.run(1);
     expect(g.room.state.phase).toBe("payday"); check(); g.each({ t: "lever" }); g.run(1.8);

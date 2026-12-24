@@ -37,7 +37,7 @@ export abstract class RoomTables extends RoomBase {
     }
     return best;
   }
-  private shielded(p: Player) { return this.st.auras.some((a) => { const s = this.players.get(a.pid); return a.kind === "figure" && a.until > this.now && !!s && (this.opts.noRange || this.dist(p, s) <= ITEMS.figureRange); }); }
+  private shielded(p: Player) { return this.st.auras.some((a) => { const s = a.at ?? this.players.get(a.pid)?.body; return a.kind === "figure" && a.until > this.now && !!s && (this.opts.noRange || (Math.hypot(p.body.x - s.x, p.body.z - s.z) <= ITEMS.figureRange && Math.abs(p.body.y - s.y) < 3)); }); }
 
   /** The line of a person in today's report. */
   protected dayOf(pid: string): DayRow {

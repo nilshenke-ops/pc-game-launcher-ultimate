@@ -1,7 +1,7 @@
 // The floating harbour. Everything here also stands on the pier as a real thing; these windows are for
 // touch, controller and anybody who does not want to walk.
 import { useEffect, useRef, useState } from "react";
-import { MARKS, PART_IDS, PARTS, REDEEM_EXTRA, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
+import { MARKS, PART_IDS, PARTS, REDEEM_EXTRA, TIMING, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
 import { questById } from "../../shared/quests";
 import type { GameState, PlayerState } from "../../shared/protocol";
 import { clock, fmt, money, questText, T, thing } from "../i18n";
@@ -106,7 +106,7 @@ export function HarbourWindow() {
   if (!p || s.phase !== "harbour" || !HARBOUR_WINDOWS.includes(w)) return null;
   const go = (o: Overlay) => { game.sound?.play("click"); setUi({ overlay: o }); };
   return (
-    <div className={`ab-shade ${w === "wardrobe" ? "ab-mirror" : ""}`}><Plate className="ab-harbour" label={T.harbour.title}>
+    <div className={`ab-shade ${w === "wardrobe" ? "ab-mirror" : w === "press" && u.seated ? "ab-sitting" : ""}`}><Plate className="ab-harbour" label={T.harbour.title}>
       <header><nav ref={tabs} aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" disabled={o === "wardrobe" && u.tour} title={o === "wardrobe" && u.tour ? T.tour.notHere : undefined} aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
         <span className="ab-marks" title={T.hud.marksLong}><Icon n="mark" size={24} /><b>{marks}</b></span><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="harbour-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
       <h2>{T.harbour[TITLE[w]!] as string}</h2>
@@ -118,7 +118,7 @@ export function HarbourWindow() {
 /** Small sign while walking around: where the trip goes, who is missing, and the plan. */
 export function HarbourBar() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && s.players.some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
-  const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - 4;
+  const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
   if (overlay !== "none" || watching) return null;
   const show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
@@ -126,7 +126,7 @@ export function HarbourBar() {
     <>
       {show ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><DayReport onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
       <div className="ab-boatline"><b>{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
-        {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - 4 - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
+        {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - TIMING.ride - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
         {left > 0 && <span role="timer">{fmt(T.harbour.timeLeft, { t: clock(left) })}</span>}
         {idle && <Btn data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn>}
         <Btn kind="brass" data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="map" size={20} />{T.harbour.all}</Btn></div>

@@ -33,6 +33,8 @@ const SOUNDS: Record<string, Synth> = {
   swim: (s, r) => s.noise("lowpass", 700 * r, 220, 1, 0, 0.5, 0.26, 0.15),
   /** the bubble language of the guests */
   blub: (s, r, v) => { for (let i = 0; i < 4 + v; i++) { const f = (190 + Math.random() * 170) * r, at = i * 0.13 + Math.random() * 0.03; s.tone("sine", f, f * (1.6 + Math.random()), at, 0.1, 0.34, 0.012); s.tone("triangle", f * 2, f * 2.6, at, 0.07, 0.09, 0.01); if (i % 2) s.noise("bandpass", 900 * r, 1700, 5, at + 0.05, 0.05, 0.12); } },
+  ratchet: (s, r) => { s.noise("bandpass", 2400 * r, 1500, 5, 0, 0.03, 0.5); s.tone("square", 210 * r, 150, 0, 0.03, 0.08); s.noise("bandpass", 1500 * r, 900, 4, 0.07, 0.03, 0.3); },
+  seat: (s) => { s.noise("lowpass", 500, 140, 1, 0, 0.18, 0.4); s.tone("sine", 420, 180, 0.03, 0.22, 0.2); s.noise("bandpass", 900, 2600, 4, 0.2, 0.3, 0.08); },
   hat_off: (s, r) => { s.tone("sine", 260 * r, 980, 0, 0.09, 0.3); s.noise("highpass", 2600, 1200, 1, 0.02, 0.05, 0.14); },
   bouncer: (s) => { for (let i = 0; i < 2; i++) { s.tone("square", 2050, 2350, i * 0.34, 0.26, 0.05, 0.02); s.tone("sine", 2100, 2400, i * 0.34, 0.26, 0.14, 0.02); } for (let i = 0; i < 9; i++) s.noise("lowpass", 900, 200, 1, 0.5 + i * 0.12, 0.05, 0.3); },
   /** the shrill telephone of a certain lady */

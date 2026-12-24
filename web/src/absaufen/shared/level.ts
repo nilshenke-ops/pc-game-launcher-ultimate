@@ -113,7 +113,7 @@ export const TABLE_SOLID: Record<GameId, [number, number, number]> = { // half w
 export const DESK = { half: 0.44, depth: 0.24, height: 1.02 };
 export const deskAt = (game: GameId): [x: number, z: number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [hx + 0.42, dz + hz - 0.1]; };
 /** Things with a flat top: you can stand on them. */
-export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4 };
+export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4, pawn_press: 0.92 };
 export const TABLE_TOP: Partial<Record<GameId, number>> = { blackjack: 0.94, baccarat: 0.94, roulette: 0.94, craps: 0.94, dice: 0.94, crabs: 0.94 };
 export function solids(level: { decor: Decor[]; tables: TableSpot[]; walls: Box[]; platforms: Platform[] }) {
   const box = (x0: number, x1: number, z0: number, z1: number, y: number, h: number, top?: number) => { level.walls.push({ x0, x1, z0, z1, y0: y, y1: y + (top ?? h) }); if (top) level.platforms.push({ x0, x1, z0, z1, y: y + top }); };
@@ -161,7 +161,7 @@ export function lobbyLevel(): Level {
 /** Everything you can walk up to in the harbour: where it stands and how close you have to be. */
 export const HARBOUR = {
   half: { x: 14, z: 9 },
-  office: { x: -10, z: -6.6, r: 2.6 }, till: { x: -0.6, z: -6.4, r: 1.9 }, wardrobe: { x: 4.6, z: -7.4, r: 2.2 }, press: { x: 9.8, z: -6.8, r: 2.4 }, board: { x: 13.3, z: -1.5, r: 2.4 },
+  office: { x: -10, z: -6.6, r: 2.6 }, till: { x: -0.6, z: -6.4, r: 1.9 }, wardrobe: { x: 4.6, z: -7.4, r: 2.2 }, press: { x: 9.8, z: -6.8, r: 2.4 }, /** whoever sits in here gets asked */ seat: { x: 9.8, y: 0.92, z: -7.6 }, crank: { x: -0.62, y: 1.14, z: -7.36 }, board: { x: 13.3, z: -1.5, r: 2.4 },
   shelf: [0, 1, 2, 3, 4].map((i) => ({ x: -6.2 + i * 0.9, y: 1.12, z: -7.5 })),
   hoop: { x: 3.4, y: 2.55, z: 7.6, r: 0.42 }, horn: { x: 5.4, z: 7.9 },
   trampoline: { x0: -4.6, x1: -2.4, z0: 4.6, z1: 6.8, y0: 0, y1: 0.9 },
@@ -169,6 +169,7 @@ export const HARBOUR = {
   boat: { x0: 8, x1: 12.4, z0: 9.2, z1: 11.6 },
   crate: { x: 0.9, z: -5.9 },
 } as const;
+export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.seat.x) < 0.7 && Math.abs(z - HARBOUR.seat.z) < 0.6 && y > 0.7 && y < 1.6;
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
 export function harbourLevel(section = 0): Level {

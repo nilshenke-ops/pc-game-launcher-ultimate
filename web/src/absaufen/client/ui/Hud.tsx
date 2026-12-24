@@ -169,11 +169,10 @@ function Items() {
   const p = useUi(me), { touch, pad, hand, state } = useUi(), cap = useCaps(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
   if (!p || !state) return null;
   const now = state.now, aura = state.auras.find((a) => a.pid === p.id && a.kind === "mic" && a.until > now), held = hand.startsWith("i_") ? (hand.slice(2) as OfferId) : null;
-  const armed = p.armed.map((a) => T.hud.armed[a]).filter(Boolean);
   return (
     <div className="ab-belt">
       {aura && <button type="button" className="ab-sing" style={{ animationDelay: `${-(SONG.beat / 2 + (game.world?.beatAge() ?? 0))}s` }} data-testid="sing" onClick={() => game.world?.sing()}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: cap("repeat") })}</span></button>}
-      {(armed.length > 0 || p.pets.length > 0) && <p className="ab-armed">{armed.map((a) => <span key={a}>{a}</span>)}{p.pets.map((id) => <span key={id}><ItemIcon id={id} size={18} />{T.hud.pets[id]}</span>)}</p>}
+      {(p.armed.some((a) => T.hud.armed[a]) || p.pets.length > 0) && <p className="ab-armed">{p.armed.filter((a) => T.hud.armed[a]).map((a) => <span key={a} role="img" aria-label={T.hud.armed[a]} title={T.hud.armed[a]}><ItemIcon id={a as OfferId} size={22} /></span>)}{p.pets.map((id) => <span key={id} role="img" aria-label={T.hud.pets[id]} title={T.hud.pets[id]}><ItemIcon id={id} size={22} /></span>)}</p>}
       {p.carriedBy?.length ? <p className="ab-armed"><span>{T.hud.carried}</span></p> : null}
       <div className="ab-items">
         {p.items.map((id, i) => (
@@ -211,6 +210,11 @@ function Plaster() {
   return <div className={`ab-plaster ${p.mild ? "ab-mild" : ""}`} aria-hidden="true"><i /><i /></div>;
 }
 const Grain = () => (useSettings((c) => c.grain) ? <div className="ab-grain" aria-hidden="true" /> : null);
+/** You look through the camera: a frame with corners that waits for a win. */
+function Finder() {
+  const on = useUi((u) => !!me(u)?.armed.includes("camera") && !u.table && u.overlay === "none");
+  return on ? <div className="ab-finder" aria-hidden="true"><i /><i /><i /><i /><b /></div> : null;
+}
 function Flash() { const at = useUi((u) => u.flash); return at ? <div className={`ab-flash ${settings().lessShake ? "ab-soft-flash" : ""}`} key={at} aria-hidden="true" /> : null; }
 
 /** A feat drops in at the top like a coin on a ribbon; several wait for their turn. */
@@ -234,6 +238,7 @@ export function Hud() {
       <Plaster />
       <Grain />
       <div className={`ab-vignette ${underwater ? "ab-under" : ""}`} />
+      <Finder />
       <Flash />
       {inGame && <Till />}
       <Side />

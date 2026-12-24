@@ -1,6 +1,6 @@
 import { GameRoomCore } from "../server/room";
 import { mulberry32 } from "../shared/level";
-import type { GameId } from "../shared/balance";
+import { TIMING, type GameId } from "../shared/balance";
 import type { ServerMessage } from "../shared/protocol";
 import type { Rng } from "../server/rng";
 
@@ -31,7 +31,7 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean; lev
     send(0, { t: "start" });
   };
   /** Everybody steps into the boat; ride and briefing pass. */
-  const sail = () => { each({ t: "boat", on: true }); run(6 + 9.4); };
+  const sail = () => { each({ t: "boat", on: true }); run(TIMING.cast + TIMING.ride + 0.5 + TIMING.briefing + 0.4); };
   const startRound = (rules?: object) => { toHarbour(rules); sail(); };
   const give = (amount: number) => room.ledger.applyTransaction({ id: `test${Math.random()}`, pid: "", reason: "test", amount });
   const setMoney = (v: number) => { if (v !== room.ledger.money) give(v - room.ledger.money); };

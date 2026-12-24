@@ -75,10 +75,10 @@ export abstract class RoomBase {
     return this.opts.noRange || (Math.hypot(p.body.x - x, p.body.z - z) <= r && Math.abs(p.body.y - y) < 2.2);
   }
   protected legless(p: Player): 0 | 1 | 2 { return p.pub.off.includes("legs") ? (p.pub.mild ? 2 : 1) : 0; }
-  protected riding() { return !!this.st.departAt && this.now > this.st.departAt - 4; }
+  protected riding() { return !!this.st.departAt && this.now > this.st.departAt - TIMING.ride; }
   protected mods(p: Player): MoveMods {
     return {
-      water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
+      water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0, boat: this.riding(), float: p.floatUntil > this.now,
       roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
     };
   }

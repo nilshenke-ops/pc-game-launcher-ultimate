@@ -1,9 +1,9 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { bonusPay, listing, TIMING, CROWD, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
+import { bonusPay, ITEMS, PART_IDS, listing, TIMING, CROWD, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId, type ItemId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
-import { CABIN, FINALE_Y, HALLS, hallOf, hallY, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
+import { CABIN, FINALE_Y, HALLS, hallOf, hallY, HARBOUR, harbourLevel, inBoat, onSeat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
 import { dampness, newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
@@ -27,6 +27,7 @@ import { Guests, type LooseGuest } from "./guests";
 import { haloTexture, PAL, solid, U, waterMaterial } from "./materials";
 import { CHORE_MODEL, deckOf, floorOf, Ship } from "./ship";
 import { HALL_U } from "./hall";
+import { Gadgets, type Who } from "./gadgets";
 import { LOOKS_OF } from "./paint";
 import { Stage, type StageKind } from "./stage";
 import { makeView, type TableView, type ViewCtx } from "./tables";
@@ -107,7 +108,7 @@ export class World {
     this.fx = new Fx(assets, this.mat);
     this.finish(); this.unwatch = useSettings.subscribe((a, b) => { if (WATCH.some((k) => a[k] !== b[k])) this.finish(); });
     this.stage = new Stage(assets, this.mat, this.fx);
-    this.moments = new Moments(scene);
+    this.moments = new Moments(scene); this.gadgets = new Gadgets(scene, assets, this.mat, this.fx);
     this.guests = new Guests(this.mat, (kind, p) => this.sound.play("blub", p, { rate: { fish: 1.3, crab: 0.95, gull: 1.7, salt: 0.6, seal: 0.75 }[kind] })); scene.add(this.guests.root);
     scene.add(this.water, this.fx.root, this.stage.root);
     camera.near = 0.05; camera.far = 120; camera.rotation.order = "YXZ";
@@ -341,10 +342,10 @@ export class World {
 
   /** Who you are carrying right now. */
   private load() { const you = ui().you; return ui().state?.players.find((p) => p.carriedBy?.includes(you)); }
-  private riding() { const s = ui().state; return s?.phase === "harbour" && !!s.departAt && this.serverNow() > s.departAt - 4; }
+  private riding() { const s = ui().state; return s?.phase === "harbour" && !!s.departAt && this.serverNow() > s.departAt - TIMING.ride; }
 
   private reconcile(q: PosRow, water: number) {
-    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0 || this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
+    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0; this.mods.boat = this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
     this.myFlags = q[6]; this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; this.mods.fast = (q[6] & FLAG.fast) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
     const down = (q[6] & FLAG.ragdoll) > 0; if (down !== this.tumbling) { this.tumbling = down; setUi({ down }); if (down) this.fallAt = this.time; } this.carried = (q[6] & FLAG.carried) > 0;
     // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
@@ -403,7 +404,7 @@ export class World {
     if (m.fx === "teleport") {
       if (!you) return;
       Object.assign(this.body, newBody(m.x!, m.y!, m.z!)); this.off.set(0, 0, 0); this.prevPos.set(m.x!, m.y!, m.z!); this.eyeY = PLAYER.eye;
-      this.input.yaw = this.kind === "harbour" && inBoat(this.body.x, this.body.z) ? Math.PI : 0; this.input.pitch = 0;
+      this.input.yaw = this.kind === "harbour" && (inBoat(this.body.x, this.body.z) || onSeat(m.x!, m.y!, m.z!)) ? Math.PI : 0; this.input.pitch = 0;
       for (const h of this.hist) h.seq = -1;
       return;
     }
@@ -423,6 +424,7 @@ export class World {
     }
     const tone = m.fx === "sing" && !m.n ? "sing_miss" : m.fx;
     if (this.sound.has(tone)) this.sound.play(tone, you && !m.table ? null : at);
+    if (m.fx.startsWith("use_") && m.pid) this.showItem(m.fx.slice(4) as ItemId, m, you, r);
     switch (m.fx) {
       case "guest_say": if (m.to) this.guests.say(m.to, m.n ?? 0, this.time); break;
       case "cash": { const who = ui().state?.players.find((p) => p.id === m.pid); if (who && m.n) pushCash(who.id, who.name, m.n); break; }
@@ -436,6 +438,7 @@ export class World {
       case "push": case "bonk": if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
       case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
       case "coin": if (at) this.fx.coins(at, 8); break;
+      case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;
       case "hush": this.hushUntil = this.time + MOMENTS.hushSeconds; this.sound.hush(MOMENTS.hushSeconds); break;
       case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); break;
@@ -447,8 +450,8 @@ export class World {
       case "event_seagull": this.releaseGulls(); break;
       case "allin_lose": if (at) this.fx.splash(at, 60); break;
       case "victory": for (let i = 0; i < 3; i++) this.fx.coins(this.v.set(this.body.x + i - 1, this.body.y + 2.6, this.body.z).clone(), 20); break;
-      case "photo": setUi({ flash: this.serverNow() }); if (you) this.takePhoto = m.n ?? 0; break;
-      case "part_off": if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
+      case "photo": setUi({ flash: this.serverNow() }); if (you) this.takePhoto = m.n ?? 0; if (m.pid) this.gadgets.photo(this.who(m.pid), this.time, this.colorOf(m.pid)); break;
+      case "part_off": if (this.kind === "harbour") this.stage.press = 1; if (at && m.n !== undefined) this.gadgets.part(PART_IDS[m.n], at.x, at.y - 1, at.z, this.time); if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
       case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
       case "hoop": if (at) this.fx.coins(at, 12); break;
       case "zap": if (at) this.fx.burst(at, 18, "#FFE27A", 3); break;
@@ -464,6 +467,14 @@ export class World {
       case "flood_warn": this.shake = Math.max(this.shake, 0.4); break;
       case "leak_at": this.shake = Math.max(this.shake, 0.6); break;
     }
+  }
+  /** Eyes of a person; your own ones are the camera, unless the picture shows you from outside. */
+  private who(pid: string): Who { return () => { if (pid === ui().you) return { x: this.body.x, y: this.body.y, z: this.body.z, yaw: this.input.yaw, eye: this.camera.position.y, cam: this.isMenuView() ? undefined : this.camera }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw, eye: r.y + PLAYER.eye } : null; }; }
+  private showItem(item: ItemId, m: { pid?: string; to?: string; table?: string; n?: number }, you: boolean, r?: Remote) {
+    const table = this.tableOf(m.table), to = m.to;
+    this.gadgets.use(item, this.who(m.pid!), { table, amp: m.n, to: to ? () => (to === ui().you ? this.body : this.remotes.get(to) ?? null) : undefined, hold: you ? (p) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(p)), true) : (p) => r?.avatar.reach(p) });
+    if (item === "eel" && table) this.gadgets.word(`+${Math.round(ITEMS.eelBonus * 100)} %`, table.setY(table.y + 0.9), this.time);
+    if (item === "lock") this.guests.react("laugh", null, 6, this.time, 1.6); else if (item === "hat" || item === "mic") this.guests.react("cheer", this.posOf(m.pid), 7, this.time, 2);
   }
   // ───────────────────────── big moments ─────────────────────────
   private sirens: { at: THREE.Vector3; until: number; lamp?: THREE.Mesh }[] = [];
@@ -570,7 +581,7 @@ export class World {
         this.sound.play("throw", null, { gain: 0.35, rate: 1.3 });
         return;
       case "stopWork": this.stopWork(); return;
-      case "useEnd": this.play.up(); if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
+      case "useEnd": this.play.up(); if (!settings().toggles && !settings().easyJobs) this.crank = 0; if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
       case "use": {
         if (this.holding && u.choreHold && settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); return; }
         if (u.watch) { this.watchNext(); return; }
@@ -592,7 +603,8 @@ export class World {
           case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "player": case "give": send({ t: "interact", target: `player:${f.id}` }); return;
           case "shelf": send({ t: "shelf", i: Number(f.id) }); return;
-          case "till": send({ t: "checkout" }); return;
+          case "press": send({ t: "interact", target: "press" }); return;
+          case "till": this.crank = 0.001; this.sound.play("ratchet", null, { gain: 0.6 }); return;
           case "eel": this.useItem(2); return;
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
@@ -721,12 +733,13 @@ export class World {
       const q = s.players.find((x) => x.id === id), f = r.snaps.at(-1)?.flags ?? 0;
       if (!q) continue;
       if (u.hand.startsWith("i_")) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.give, { item: thing(u.hand.slice(2))[0], name: q.name }) }));
+      else if (free && this.heldBy(id)?.startsWith("i_") && !(f & FLAG.ragdoll) && !q.asleep) test(r.x, r.y, r.z, 1.9, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.take, { item: thing(this.heldBy(id)!.slice(2))[0] }) }));
       else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
     }
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
     if (s.phase === "harbour") {
       const H = HARBOUR, win = (id: Overlay, x: number, z: number, hx: number, label: string) => test(x, 0, z, 1.8, hx, 0.5, 1.1, () => ({ kind: "window", id, label }));
-      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); win("press", H.press.x, H.press.z, 0.9, P.press); win("board", H.board.x, H.board.z, 0.2, P.board);
+      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); if (load ? Math.hypot(x - H.press.x, z - H.press.z) < 2.6 : !onSeat(x, y, z)) { if (load) best = { kind: "press", id: "put", label: fmt(P.pressPut, { name: load.name }) }; else test(H.press.x, 0, H.press.z, 1.9, 0.9, 0.5, 1.1, () => ({ kind: "press", id: "sit", label: P.press })); } win("board", H.board.x, H.board.z, 0.2, P.board);
       const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
@@ -785,7 +798,9 @@ export class World {
     this.updateMood(s, now, dt); this.updateParty(dt);
     this.updateCamera(dt, passenger);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
-    this.updateGulls(dt); this.updateSirens(dt);
+    this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);
+    this.gadgets.update(this.time, dt, this.camera); if (this.gadgets.thud) { if (!settings().lessShake) this.shake = Math.max(this.shake, this.gadgets.thud); this.gadgets.thud = 0; }
+    if (s?.auras.some((a) => a.kind === "mic" && a.until > now && this.near(a.pid))) HALL_U.uWin.value = Math.max(HALL_U.uWin.value, 0.95 * Math.max(0, 1 - this.beatAge() * 2.2)); // the hall sings along
     this.fx.update(dt, this.camera);
     if (this.guideAt && this.guideMark) this.guideMark.position.set(this.guideAt.x, this.guideAt.y + 2.1 + (settings().lessShake ? 0 : Math.sin(this.time * 3.5) * 0.12), this.guideAt.z);
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
@@ -803,6 +818,8 @@ export class World {
   }
   private spots: { x: number; y: number; z: number }[] = [];
   private people() { this.spots.length = 0; if (this.kind === "harbour") { this.spots.push(this.body); for (const r of this.remotes.values()) this.spots.push(r); } return this.spots; }
+  private heldBy(pid: string) { for (const p of this.props.values()) if (p.held === pid) return p.kind; }
+  private near(pid: string) { const f = this.feetOf(pid); return !!f && Math.abs(f.y - this.body.y) < 7; }
   private feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
   private takePhoto = -1; private voiceTick = 0;
   private focusTick = 0;
@@ -850,7 +867,7 @@ export class World {
       r.x = lerp(p0.x, p1.x, k); r.y = lerp(p0.y, p1.y, k); r.z = lerp(p0.z, p1.z, k); r.yaw = lerpAngle(p0.yaw, p1.yaw, Math.min(1, k));
       const speed = Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
-      else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y, r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
+      else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y + (ride ? this.stage.bob : 0), r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
       this.sceneSpot(a.root, id);
       const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
       a.updatePets(this.scene, dt, a.root.visible);
@@ -903,7 +920,7 @@ export class World {
   }
 
   // ───────────────────────── guests ─────────────────────────
-  private moments: Moments; private myFlags = 1; private handsOn = false;
+  private moments: Moments; private gadgets: Gadgets; private myFlags = 1; private handsOn = false;
   private guests: Guests; private loose = new Map<string, LooseGuest>(); private seats: { x: number; y: number; z: number }[] = [];
   private updateGuests(s: GameState | null, now: number, dt: number) {
     const on = this.kind === "run" && !!s && this.level.tables.length > 0, hall = deckOf(this.camera.position.y - 1.2);
@@ -913,7 +930,7 @@ export class World {
     this.seats.length = 0; this.seats.push(this.body); for (const r of this.remotes.values()) this.seats.push(r);
     const busy: Record<string, number> = {}; for (const t of s.tables) if (t.state === "running") busy[t.id] = 1;
     const left = this.timeLeft();
-    this.moments.update(this.time); NEWS.call = s.phase === "round" && left < 78 && left > 62 && s.money < s.bill; this.guests.update(this.level, Math.min(hall, this.level.halls - 1), s.seed, now, this.time, dt, { most: this.quality === "safe" ? 5 : this.slow > 2 ? 8 : 20, loose: this.loose, robbed: s.robbed, people: this.seats, panic: s.phase === "round" && left < 38, wet: s.phase === "round" ? this.waterNow - hallY(hall) : -1, camera: this.camera, busy, calm: settings().lessShake });
+    this.moments.update(this.time); NEWS.call = s.phase === "round" && left < 78 && left > 62 && s.money < s.bill; this.guests.update(this.level, Math.min(hall, this.level.halls - 1), s.seed, now + this.gadgets.shift, this.time, dt, { most: this.quality === "safe" ? 5 : this.slow > 2 ? 8 : 20, loose: this.loose, robbed: s.robbed, people: this.seats, panic: s.phase === "round" && left < 38, wet: s.phase === "round" ? this.waterNow - hallY(hall) : -1, camera: this.camera, busy, calm: settings().lessShake });
   }
 
   private updateProps(t: number, dt: number) {
@@ -929,13 +946,14 @@ export class World {
         if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
         else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
         p.mesh.visible = !this.isMenuView();
+        if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
         continue;
       }
       p.mesh.scale.setScalar(1);
       p.mesh.visible = !p.held; // the figure shows it in its gloves
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
-      p.mesh.position.set(x, y + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z);
+      p.mesh.position.set(x, y + (this.stage.ride && inBoat(x, z) ? this.stage.bob : 0) + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z + (this.stage.ride && inBoat(x, z) ? this.stage.ride : 0));
       if (p.kind === "ball") { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
       else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
       if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
@@ -1001,7 +1019,7 @@ export class World {
     const phase = s?.phase;
     const here = SECTION_THEME[this.level.section] ?? "main", rush = phase === "round" && !!s?.rules.minutes && left <= 60 || ev === "band";
     if (!s || phase === "lobby") this.sound.music("main", 2);
-    else if (phase === "harbour") this.sound.music("harbour", 3);
+    else if (phase === "harbour") this.sound.music(this.riding() ? "saved" : "harbour", 3, this.riding());
     else if (phase === "coin") this.sound.music("finale", -1); // silence before the result
     else if (phase === "sinking" || (phase === "result" && s.ending === "sunk")) this.sound.music("sunk", 3);
     else if (phase === "round") this.sound.music(here, rush ? 3 : share > 2 / 3 ? 1 : share > 1 / 3 ? 2 : 3, rush);
@@ -1077,14 +1095,14 @@ export class World {
     // floating at the surface: keep the eyes clearly above (or below) the water, never exactly in it
     const depth = this.waterNow - this.camY, wantLift = b.swimming && depth < 1.62 && depth > 1 ? Math.max(0, depth + 0.2 - this.eyeY) : 0;
     this.swimLift += (wantLift - this.swimLift) * Math.min(1, dt * 7);
-    c.position.set(px + Math.sin(this.time * 47) * 0.02 * sh, this.camY + this.swimLift + this.eyeY + Math.abs(Math.sin(this.bob * 0.5)) * 0.045 * amp - 0.02 * amp, pz + Math.cos(this.time * 41) * 0.02 * sh);
+    c.position.set(px + Math.sin(this.time * 47) * 0.02 * sh, this.camY + this.swimLift + this.eyeY + Math.abs(Math.sin(this.bob * 0.5)) * 0.045 * amp - 0.02 * amp + (this.gadgets.hiccup > 0 ? Math.sin((0.25 - this.gadgets.hiccup) * 25) * 0.05 * (calm ? 0.3 : 1) : 0), pz + Math.cos(this.time * 41) * 0.02 * sh);
     { // the view sinks to the side and swings out softly
       const ft = this.time - this.fallAt, want = this.tumbling ? (calm ? 0.25 : 0.95) * (1 + (calm ? 0 : 0.35 * Math.exp(-ft * 2.2) * Math.cos(ft * 8))) : 0;
       this.fallRoll += (want - this.fallRoll) * Math.min(1, dt * (this.tumbling ? 9 : 5));
     }
     const fizz = this.mods.fizz ? (calm ? 0.3 : 1) : 0;
     const tumble = this.fallRoll + Math.sin(this.time * 1.7) * 0.16 * fizz + (this.carried && !calm ? 0.12 + Math.sin(this.time * 5) * 0.03 : 0);
-    if (this.stage.ride && inBoat(b.x, b.z)) c.position.z += this.stage.ride;
+    if (this.stage.ride && inBoat(b.x, b.z)) { c.position.z += this.stage.ride; c.position.y += this.stage.bob; }
     if (u.table) { // the view turns to the table and leaves room for the panel
       const v = this.views.get(u.table);
       if (v) {
@@ -1103,6 +1121,18 @@ export class World {
   private camY = -99; private swimLift = 0;
   private lean = new THREE.Vector3(); private leanTo = new THREE.Vector3();
 
+  /** Turning the crank of the till; sitting down in the press. */
+  private crank = 0; private seated = false;
+  private updateHarbour(s: GameState | null, dt: number) {
+    if (this.kind !== "harbour" || !s) { this.crank = 0; this.seated = false; return; }
+    if (this.crank) {
+      if (ui().focus?.kind !== "till") this.crank = 0;
+      else { const was = this.crank; this.crank += dt / 1.1; if (Math.floor(was * 5) !== Math.floor(this.crank * 5)) this.sound.play("ratchet", null, { gain: 0.6, rate: 0.9 + this.crank * 0.4 }); this.hands?.reach(this.camera.worldToLocal(this.v2.copy(this.stage.crankAt)), true); if (this.crank >= 1) { this.crank = 0; this.net?.send({ t: "checkout" }); } }
+    }
+    this.stage.crank = this.crank;
+    const sits = onSeat(this.body.x, this.body.y, this.body.z);
+    if (sits !== this.seated) { this.seated = sits; setUi({ seated: sits }); if (sits && ui().overlay === "none") this.openWindow("press"); else if (!sits && ui().overlay === "press") { setUi({ overlay: "none" }); this.input.lock(); } }
+  }
   private updateGulls(dt: number) {
     for (const g of this.gulls.slice()) {
       g.t += dt;
@@ -1161,13 +1191,13 @@ export class World {
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
     for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
-    this.moments.reset(); NEWS.win = NEWS.loss = undefined; NEWS.call = false; setUi({ clips: [], cash: [] });
+    this.moments.reset(); this.gadgets.clear(); NEWS.win = NEWS.loss = undefined; NEWS.call = false; setUi({ clips: [], cash: [] });
     this.endParty(); this.hushUntil = this.gloomUntil = this.cheerUntil = 0; this.shotOf = null; this.takePhoto = -1;
     this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
     this.setLevel("attract", buildLevel(4, 3), "run");
   }
   dispose() {
-    this.guests.dispose(); this.moments.dispose();
+    this.guests.dispose(); this.moments.dispose(); this.gadgets.dispose();
     if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
     this.leave(); this.unwatch(); clearTimeout(this.roomTry);
     this.disposed = true;

@@ -120,7 +120,7 @@ export interface GameState {
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
   lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
   /** board jobs finished in this round: each one makes the next a little cheaper */ jobs: number;
-  advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number }[];
+  advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number; /** where the figure was put down */ at?: { x: number; y: number; z: number } }[];
   lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
   ask?: { to: string; from: string; part: PartId; until: number };
   /** ids of the tables the crew has found this round */ found: string[];

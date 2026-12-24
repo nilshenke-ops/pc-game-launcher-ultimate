@@ -2,6 +2,7 @@
 // you are in exists as a picture; the next one is put together while the lift is on its way.
 import * as THREE from "three";
 import { slanted } from "./slant";
+import { useAlbum } from "../album";
 import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, type Level, type Ramp } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { money, T } from "../i18n";
@@ -29,6 +30,7 @@ const SCREENS: [number, number, number, number, number][][] = [
 const NAME: [number, number, number, number][] = [[0, 8.9, -14.7, 2], [0, 9.4, -11.3, 1.9], [0.6, 9, -14.7, 1.9], [0, 7.4, -9.95, 1.7]];
 const ICON = ["palm", "gear", "star", "shell"] as const;
 
+const OUT = new THREE.Vector3();
 export const HALL_U = { uTime: { value: 0 }, uWin: { value: 0 }, uAlarm: { value: 0 } };
 /** Little bulbs that run along the edges; they race when somebody wins. */
 function bulbMaterial() {
@@ -70,6 +72,21 @@ export class Hall {
     this.root.position.set(0, 0, 0);
     this.collectLamps(y); this.surfaces(y); this.things(y, glass); this.moving(y);
     for (const [i, [x, h, z, r, w]] of SCREENS[deck].entries()) { const s = new Screen(i, w); s.mesh.position.set(x, y + h, z); s.mesh.rotation.y = r; this.root.add(s.mesh); this.screens.push(s); }
+  }
+  private frames = new Map<string, THREE.Mesh>();
+  /** Your own photos hang beside the first screen. They never leave this device. */
+  photos(list: string[]) {
+    const [x, h, z, r, w] = SCREENS[this.deck][0], show = list.slice(0, 3);
+    for (const [src, m] of this.frames) if (!show.includes(src)) { m.removeFromParent(); this.frames.delete(src); }
+    show.forEach((src, i) => {
+      let m = this.frames.get(src);
+      if (!m) {
+        const tex = this.own(new THREE.TextureLoader().load(src)); tex.colorSpace = THREE.SRGBColorSpace;
+        m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(2.3, 1.3)), this.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false })));
+        const back = new THREE.Mesh(this.own(new THREE.BoxGeometry(2.56, 1.56, 0.08)), this.own(new THREE.MeshBasicMaterial({ color: ["#FFF8E6", "#FF7FB0", "#7FE8C8"][i], fog: false }))); back.position.z = -0.05; m.add(back); this.frames.set(src, m); this.root.add(m);
+      }
+      const side = (i - 1) * 2.75, down = w * 0.29 + 1.05; m.position.set(x + Math.cos(r) * side, hallY(this.deck) + h - down, z - Math.sin(r) * side).add(OUT.set(Math.sin(r) * 0.06, 0, Math.cos(r) * 0.06)); m.rotation.set(0, r, [0.05, -0.03, 0.04][i]);
+    });
   }
   private own<X extends { dispose(): void }>(x: X): X { this.geos.push(x); return x; }
 
@@ -215,7 +232,9 @@ export class Hall {
     if (this.deck === 0) for (let i = 0; i < 3; i++) { const m = add((k) => k.ball(0.22, 0, 0, 0, "#FFFFFF", "matte", 0.8, 0.7, 1.5).ball(0.14, 0, 0.12, 0.34, "#FFFFFF").add(new THREE.ConeGeometry(0.05, 0.2, 6), "#FF9A2F", 0, 0.1, 0.52, "matte", Math.PI / 2).box(1.1, 0.03, 0.26, 0, 0.06, 0, "#E8EEF2").box(0.3, 0.035, 0.24, 0.62, 0.06, 0, "#5C7280").box(0.3, 0.035, 0.24, -0.62, 0.06, 0, "#5C7280").ball(0.05, 0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6).ball(0.05, -0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6)); this.movers.push((t) => { const a = t * (0.24 + i * 0.05) + i * 2.1; m.position.set(Math.cos(a) * (11 + i * 2), y + 9.4 + Math.sin(t * 0.7 + i) * 0.5, Math.sin(a) * 8); m.rotation.set(0, -a, Math.sin(t * 1.4 + i) * 0.3); }); } // gulls under the dome
   }
 
+  private album: unknown = null;
   update(time: number, dt: number, s: GameState | null) {
+    const list = useAlbum.getState().list; if (list !== this.album) { this.album = list; this.photos(list.map((p) => p.src)); }
     HALL_U.uTime.value = time; HALL_U.uWin.value = Math.max(0, HALL_U.uWin.value - dt * 0.5);
     for (const f of this.movers) f(time, dt);
     for (const x of this.screens) x.update(time, s);

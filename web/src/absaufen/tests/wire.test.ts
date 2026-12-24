@@ -63,7 +63,7 @@ describe("copies in the store", () => {
     wait(120); expect([puts, drops]).toEqual([0, 0]);
     c.message(JSON.stringify({ t: "start" })); wait(11); expect(host.room!.state.phase).toBe("harbour"); expect(puts).toBe(1);
     wait(300); expect(puts).toBeLessThanOrEqual(7);
-    c.message(JSON.stringify({ t: "boat", on: true })); wait(20); const n = puts; expect(host.room!.state.phase).toBe("round");
+    c.message(JSON.stringify({ t: "boat", on: true })); wait(28); const n = puts; expect(host.room!.state.phase).toBe("round");
     for (let i = 0; i < 100; i++) { host.room!.ledger.applyTransaction({ id: `t${i}`, pid: "", reason: "test", amount: 1 }); wait(1); }
     expect(puts - n).toBeLessThanOrEqual(11); expect(puts - n).toBeGreaterThanOrEqual(8); expect(drops).toBe(0);
     host.stop();

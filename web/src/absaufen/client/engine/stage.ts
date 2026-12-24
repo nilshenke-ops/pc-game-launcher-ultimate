@@ -12,17 +12,22 @@ import { clamp01, ease } from "./tableview";
 export type StageKind = "run" | "lobby" | "harbour";
 interface Spot { x: number; y: number; z: number }
 const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const glowing = (color: string) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 const COIN = { x: 0, y: FINALE_Y, z: -2 };
 
 export class Stage {
   root = new THREE.Group();
   /** How far the boat has left the harbour, in metres. Figures on board and the camera move with it. */
-  ride = 0; rock = 0;
+  ride = 0; rock = 0; /** up and down on the waves */ bob = 0;
+  /** The till: how far the crank is turned (0–1), and the spin after a sale. The press: 1 = the stamp has just come down. */
+  crank = 0; sold = 0; press = 0; crankAt = new THREE.Vector3(HARBOUR.crank.x, HARBOUR.crank.y, HARBOUR.crank.z);
+  private handle: THREE.Group | null = null; private stamp: THREE.Mesh | null = null; private fish: THREE.Mesh[] = [];
   private kind: StageKind = "lobby";
   private goods: THREE.Mesh[] = []; private boat: THREE.Mesh | null = null; private plank: THREE.Mesh | null = null; private steamer: THREE.Mesh | null = null;
   private coin: THREE.Mesh | null = null; private office: THREE.Group | null = null; private ending: THREE.Group | null = null; private endingKey = "";
   private own: { dispose(): void }[] = []; private auras = new Map<string, THREE.Mesh>();
-  private auraGeo = new THREE.RingGeometry(0.93, 1, 48).rotateX(-Math.PI / 2);
+  private auraGeo = new THREE.RingGeometry(0.93, 1, 48).rotateX(-Math.PI / 2); private poolGeo = new THREE.CircleGeometry(0.93, 48).rotateX(-Math.PI / 2); private wallGeo = new THREE.CylinderGeometry(0.99, 0.93, 1, 48, 1, true).translate(0, 0.5, 0);
+  private poolMat = { mic: glowing("#FF7AC8"), figure: glowing("#2FE3C8") };
   private auraMat = { mic: new THREE.MeshBasicMaterial({ color: "#FFD98A", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }), figure: new THREE.MeshBasicMaterial({ color: "#7FE3D8", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }) };
   constructor(private assets: Assets, private mat: SolidMaterial, private fx: Fx) {}
 
@@ -41,7 +46,7 @@ export class Stage {
     for (let i = 0; i < HARBOUR.shelf.length; i++) { const m = this.mesh("i_grate"); m.visible = false; this.goods.push(m); }
     const under = new THREE.Mesh(new THREE.PlaneGeometry(HARBOUR.half.x * 2, HARBOUR.half.z * 2), new THREE.MeshBasicMaterial({ color: "#2A1509" })); // dark between the planks
     under.rotation.x = -Math.PI / 2; under.position.y = -0.09; this.root.add(under); this.own.push(under.geometry, under.material);
-    this.sky(); this.buildSteamer();
+    this.sky(); this.buildSteamer(); this.buildToys();
   }
   /** Evening over the sea: a dome that is warm at the horizon and night blue above. */
   private sky() {
@@ -53,6 +58,23 @@ export class Stage {
     dome.renderOrder = -2; dome.frustumCulled = false; this.root.add(dome); this.own.push(g, m);
     const sun = new THREE.Mesh(new THREE.CircleGeometry(4.6, 32), new THREE.MeshBasicMaterial({ color: "#FFD49A", fog: false, depthWrite: false }));
     sun.position.set(-44, 3.4, 44); sun.lookAt(0, 3, 0); sun.renderOrder = -1; this.root.add(sun); this.own.push(sun.geometry, sun.material as THREE.Material);
+  }
+  private buildToys() {
+    const one = (parts: THREE.BufferGeometry[]) => { const m = new THREE.Mesh(merge(parts.map((geo) => ({ geo, matrix: ID }))), this.mat); m.castShadow = true; this.own.push(m.geometry); for (const g of parts) g.dispose(); return m; };
+    const h = (this.handle = new THREE.Group()); h.position.copy(this.crankAt); h.add(one([primitive(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12).rotateZ(Math.PI / 2), "#FFC53A", "brass"), primitive(new THREE.BoxGeometry(0.05, 0.36, 0.07).translate(0.08, 0.16, 0), "#FFC53A", "brass"), primitive(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 12).rotateZ(Math.PI / 2).translate(0.18, 0.32, 0), "#F2543D", "matte")])); this.root.add(h);
+    const st = (this.stamp = one([primitive(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 14).translate(0, 0.45, 0), "#CFD8DC", "brass"), primitive(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 26), "#F2543D", "matte"), primitive(new THREE.CylinderGeometry(0.42, 0.46, 0.1, 26).translate(0, -0.12, 0), "#FFF1D6", "matte")])); st.position.set(HARBOUR.seat.x, 2.98, HARBOUR.seat.z); this.root.add(st);
+    const body = new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.8, 1.9), tail = new THREE.ConeGeometry(0.18, 0.3, 8).rotateX(Math.PI / 2).translate(0, 0, -0.46), fin = new THREE.BoxGeometry(0.75, 0.03, 0.22).translate(0, 0.04, 0.05), geo = merge([body, tail, fin].map((g) => ({ geo: primitive(g, "#FF8FB3", "matte"), matrix: ID })));
+    this.own.push(geo); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(geo, this.mat); f.visible = false; this.fish.push(f); this.root.add(f); }
+  }
+  private updateToys(dt: number, t: number, time: number) {
+    this.sold = Math.max(0, this.sold - dt * 0.9); this.press = Math.max(0, this.press - dt * 1.1);
+    if (this.handle) this.handle.rotation.x = -(this.crank * 2 + ease(1 - this.sold) * 2) * Math.PI * 2;
+    if (this.stamp) { const k = this.press, down = k > 0.86 ? (1 - k) / 0.14 : k > 0.5 ? 1 : k / 0.5; this.stamp.position.y = 2.98 - down * 0.5; }
+    this.fish.forEach((f, i) => { // flying fish race with the boat
+      const p = (time * 0.62 + i * 0.27) % 1, side = i % 2 ? 1 : -1; f.visible = t > 0.8; if (!f.visible) return;
+      f.position.set(10.2 + side * (3.6 + (i >> 1) * 1.1), -0.5 + Math.sin(p * Math.PI) * 1.9, 9.5 + this.ride + p * 5 - (i >> 1) * 1.4); f.rotation.set(-(0.5 - p) * 1.7, 0, Math.sin(time * 9 + i) * 0.2);
+      if (p < dt * 0.7 || p > 1 - dt * 0.7) this.fx.splash(f.position.clone().setY(-0.1), 5);
+    });
   }
   /** The next ship, seen from the pier. */
   private buildSteamer() {
@@ -80,16 +102,16 @@ export class Stage {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
       this.shelf(s, time);
-      const start = s.departAt ? s.departAt - 4 : Infinity, t = Math.max(0, now - start);
-      this.ride = s.departAt ? 0.45 * t * t + t * 0.4 : 0;
-      if (this.boat) { this.boat.position.z = (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 + this.ride; this.boat.position.y = Math.sin(time * 1.3) * 0.03; this.boat.rotation.x = this.rock + Math.min(0.05, t * 0.03); if (t > 0 && Math.random() < dt * 24) this.fx.splash(V.set(this.boat.position.x + (Math.random() - 0.5) * 3, -0.1, this.boat.position.z - 1.4).clone(), 2); }
+      const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);
+      const w = Math.min(1, t / 2); this.ride = t > 0 ? 19.5 * ease(Math.min(1, t / (TIMING.ride + 1))) + t * 0.02 : 0; this.bob = w * (Math.sin(time * 1.9) * 0.16 + Math.sin(time * 3.1) * 0.06); this.updateToys(dt, t, time);
+      if (this.boat) { this.boat.position.z = (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 + this.ride; this.boat.position.y = Math.sin(time * 1.3) * 0.03 * (1 - w) + this.bob; this.boat.rotation.x = this.rock + w * Math.sin(time * 1.9 + 1) * 0.035; this.boat.rotation.z = w * Math.sin(time * 1.4) * 0.03; if (t > 0 && Math.random() < dt * 24) this.fx.splash(V.set(this.boat.position.x + (Math.random() - 0.5) * 3, -0.1, this.boat.position.z - 1.4).clone(), 2); }
       if (this.plank) {
         const w = HARBOUR.seesaw; let load = 0;
         for (const p of people) if (Math.abs(p.z - w.z) < 0.7 && Math.abs(p.x - w.x) < w.half + 0.2 && p.y < 1.4) load += p.x - w.x;
         this.plank.rotation.z += (Math.max(-0.19, Math.min(0.19, -load * 0.2)) - this.plank.rotation.z) * Math.min(1, dt * 7);
       }
       if (this.steamer && Math.random() < dt * 3) this.fx.puff(V.set(this.steamer.position.x + (Math.random() < 0.5 ? -3 : 2.4), 9.6, 36).clone(), 1.6, 2.4, "#8C98A0");
-    } else this.ride = 0;
+    } else this.ride = this.bob = 0;
     this.updateCoin(s, now, dt, time);
     this.updateSinking(s, now, dt, time);
     this.updateEnding(s, dt, time);
@@ -156,9 +178,10 @@ export class Stage {
     for (const [k, m] of this.auras) if (!list.some((a) => a.pid + a.kind === k)) { m.removeFromParent(); this.auras.delete(k); }
     for (const a of list) {
       let m = this.auras.get(a.pid + a.kind);
-      if (!m) { m = new THREE.Mesh(this.auraGeo, this.auraMat[a.kind]); m.renderOrder = 4; this.auras.set(a.pid + a.kind, m); this.root.add(m); }
-      const p = pos(a.pid); m.visible = !!p; if (!p) continue;
+      if (!m) { m = new THREE.Mesh(this.auraGeo, this.auraMat[a.kind]); m.renderOrder = 4; this.auras.set(a.pid + a.kind, m); this.root.add(m); const w = new THREE.Mesh(this.wallGeo, this.poolMat[a.kind]); w.scale.y = 0.16; m.add(new THREE.Mesh(this.poolGeo, this.poolMat[a.kind]), w); }
+      const p = a.at ?? pos(a.pid); m.visible = !!p; if (!p) continue;
       m.position.set(p.x, p.y + 0.06, p.z); m.scale.setScalar(a.kind === "mic" ? ITEMS.micRange - 0.2 + Math.sin(time * 10.47) * 0.2 : ITEMS.figureRange + Math.sin(time * 2) * 0.08); m.quaternion.setFromAxisAngle(UP, time * 0.4);
+      this.poolMat[a.kind].opacity = a.kind === "mic" ? 0.1 + 0.3 * Math.max(0, Math.sin(time * 10.47)) : 0.2 + 0.05 * Math.sin(time * 2); if (a.kind === "mic") this.poolMat.mic.color.setHSL((time * 0.12) % 1, 0.9, 0.6);
       if (a.kind === "mic" && Math.random() < 0.05) this.fx.burst(V.set(p.x, p.y + 1.9, p.z).clone(), 1, "#FFD98A", 1.6);
     }
   }
@@ -166,8 +189,8 @@ export class Stage {
   private clear() {
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();
-    this.root.clear(); this.goods = []; this.boat = this.plank = this.steamer = this.coin = null; this.office = this.ending = null; this.endingKey = ""; this.ride = 0;
+    this.root.clear(); this.goods = []; this.boat = this.plank = this.steamer = this.coin = null; this.office = this.ending = null; this.endingKey = ""; this.ride = this.bob = 0; this.handle = this.stamp = null; this.fish = [];
   }
-  dispose() { this.clear(); this.auraGeo.dispose(); this.auraMat.mic.dispose(); this.auraMat.figure.dispose(); this.root.removeFromParent(); }
+  dispose() { this.clear(); this.auraGeo.dispose(); this.poolGeo.dispose(); this.wallGeo.dispose(); this.poolMat.mic.dispose(); this.poolMat.figure.dispose(); this.auraMat.mic.dispose(); this.auraMat.figure.dispose(); this.root.removeFromParent(); }
 }
 const E = new THREE.Euler(), ID = new THREE.Matrix4();

@@ -49,3 +49,16 @@
 .absaufen .ab-table .ab-steps { gap: 6px; padding: 5px 6px 2px; } .absaufen .ab-table .ab-chip { border-width: 4px; outline-width: 2px; } .absaufen .ab-table .ab-chip-all b { font-size: 12px; }
 .absaufen .ab-table .ab-keno { grid-template-columns: repeat(6, 1fr); gap: 4px; } .absaufen .ab-table .ab-keno button { aspect-ratio: auto; min-width: 0; min-height: 44px; font-size: 16px; }
 .absaufen .ab-table .ab-chip { min-width: 0; } .absaufen .ab-table .ab-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* the finder of the underwater camera */
+.absaufen .ab-finder { position: absolute; inset: 9% 14%; z-index: 3; pointer-events: none; box-shadow: 0 0 0 100vmax rgba(6, 22, 30, .5); border-radius: 26px; animation: ab-finder .35s cubic-bezier(.2, .9, .3, 1.2); }
+.absaufen .ab-finder i { position: absolute; width: 54px; height: 54px; border: 5px solid #fff8e6; border-right: 0; border-bottom: 0; border-top-left-radius: 26px; }
+.absaufen .ab-finder i:nth-of-type(1) { left: 0; top: 0; } .absaufen .ab-finder i:nth-of-type(2) { right: 0; top: 0; rotate: 90deg; } .absaufen .ab-finder i:nth-of-type(3) { right: 0; bottom: 0; rotate: 180deg; } .absaufen .ab-finder i:nth-of-type(4) { left: 0; bottom: 0; rotate: 270deg; }
+.absaufen .ab-finder b { position: absolute; right: 26px; top: 26px; width: 16px; height: 16px; border-radius: 50%; background: #ff4b3a; animation: ab-rec 1s steps(2) infinite; }
+@keyframes ab-finder { from { scale: 1.5; opacity: 0; } } @keyframes ab-rec { 50% { opacity: .15; } }
+
+/* sitting in the pawn press: a slim sheet on the right, the friends stay in view */
+.absaufen .ab-sitting { place-items: center end; background: none; pointer-events: none; }
+.absaufen .ab-sitting .ab-harbour { pointer-events: auto; width: min(430px, 56%); height: auto; }
+.absaufen .ab-sitting nav { visibility: hidden; }
+.absaufen .ab-sitting .ab-parts li p { display: none; }

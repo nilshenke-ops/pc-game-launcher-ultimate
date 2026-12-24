@@ -19,10 +19,12 @@ export abstract class RoomDeck extends RoomCrowd {
   }
 
   // ───────────────────────── reaching for things ─────────────────────────
+  protected abstract onSeat(p: Player): void;
   protected onInteract(p: Player, target: string) {
     if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
     const [kind, id, way] = target.split(":");
+    if (kind === "press") return this.onSeat(p);
     if (kind === "lift") return this.onLift(p);
     if (kind === "secret") return this.onSecret(p, id);
     if (kind === "prop") {
@@ -54,18 +56,21 @@ export abstract class RoomDeck extends RoomCrowd {
 
   protected take(p: Player, o: Prop) { o.held = p.id; p.carrying = o.id; this.fx("pickup", { pid: p.id }); this.dirty = true; }
 
-  /** Hand something over, or pick a person up who cannot walk. */
+  private passItem(from: Player, to: Player, o: Prop) {
+    if (!BIG_ITEMS.includes(o.item!) && to.pub.items.length < ITEMS.slots) { to.pub.items.push(o.item!); this.props.splice(this.props.indexOf(o), 1); }
+    else if (!to.carrying) { o.held = to.id; to.carrying = o.id; }
+    else return this.tell(from, "err.handsFull");
+    from.carrying = ""; this.dirty = true; this.fx("pickup", { pid: to.id }); this.note("note.gave", { name: from.pub.name, other: to.pub.name, item: o.item! }, "info");
+  }
+  /** Hand something over, take what is held out, or pick a person up who cannot walk. */
   private onPerson(p: Player, id: string) {
     const q = this.players.get(id);
     if (!q || q === p || !this.near(p, q.body.x, q.body.y, q.body.z, 2)) return;
     const o = this.heldItem(p);
-    if (o?.item) {
-      if (!BIG_ITEMS.includes(o.item) && q.pub.items.length < ITEMS.slots) { q.pub.items.push(o.item); this.props.splice(this.props.indexOf(o), 1); }
-      else if (!q.carrying) { o.held = q.id; q.carrying = o.id; }
-      else return this.tell(p, "err.handsFull");
-      p.carrying = ""; this.fx("pickup", { pid: q.id }); this.note("note.gave", { name: p.pub.name, other: q.pub.name, item: o.item }, "info"); return;
-    }
+    if (o?.item) { this.passItem(p, q, o); return; }
     if (p.carrying) return;
+    const offered = this.heldItem(q); // held out: whoever wants it takes it
+    if (offered?.item && !this.weak(q)) { this.passItem(q, p, offered); return; }
     if (q.carriedBy.includes(p.id)) return this.drop(p);
     if (!this.weak(q) && !q.carriedBy.length && (!this.st.rules.grab || this.now < q.safeUntil)) return this.tell(p, "err.walks");
     if (q.carriedBy.length >= 2) return;
