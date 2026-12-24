@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "@playwright/test";
 
 const HASH = /ACCESS_HASH\s*=\s*"([^"]+)"/.exec(readFileSync(new URL("../src/lib/access.ts", import.meta.url), "utf8"))?.[1] ?? "";
 const SMALL = { viewport: { width: 640, height: 400 } };
@@ -16,6 +16,13 @@ export async function ctl(path: string, room: string, o: Record<string, string |
   return (await fetch(`http://127.0.0.1:2578/${path}?${q}`)).json();
 }
 
+/** Nothing outside this computer is asked: the surrounding app gets empty answers, whether there is a network or not. */
+export async function alone(c: BrowserContext) {
+  const here = (u: URL) => ["localhost", "127.0.0.1"].includes(u.hostname);
+  await c.route((u) => /^https?:$/.test(u.protocol) && !here(u), (r) => r.fulfill({ status: 200, body: "", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }));
+  await c.routeWebSocket((u) => !here(u), () => { /* open, and silent */ });
+}
+
 /** One person with an own browser context. With a code they arrive through the invite link, without the app's access code. */
 export async function person(browser: Browser, name: string, code = "", o: BrowserContextOptions & { line?: "bad"; /** play with the buttons in the room, not in the window at the edge */ hands?: boolean } = {}): Promise<Page> {
   const { line, hands, ...rest } = o;
@@ -26,6 +33,7 @@ export async function person(browser: Browser, name: string, code = "", o: Brows
     if (!invited) localStorage.setItem("pgl.access", h);
     if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ simple: hands ? "off" : "on" }));
   }, { h: HASH, invited: !!code, hands: !!hands });
+  await alone(c);
   if (line === "bad") await c.addInitScript(() => {
     const Real = window.WebSocket;
     window.WebSocket = new Proxy(Real, { construct: (T, [url, ...r]) => new T(String(url).replace(/^ws:\/\/[^/]+\/api\/absaufen/, "ws://127.0.0.1:2579/api/absaufen"), ...r) });

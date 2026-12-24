@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
-import { board, codeOf, ctl, errors, me, person, phase, state } from "./helpers";
+import { alone, board, codeOf, ctl, errors, me, person, phase, state } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -9,7 +9,7 @@ type Win = { __absaufen: { ui(): any; world: any; setUi(o: object): void }; __pa
 const HASH = /ACCESS_HASH\s*=\s*"([^"]+)"/.exec(readFileSync(new URL("../src/lib/access.ts", import.meta.url), "utf8"))?.[1] ?? "";
 
 async function open(browser: Browser, path: string, o: BrowserContextOptions = {}, pad = ""): Promise<Page> {
-  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 }, ...o });
+  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 }, ...o }); await alone(c);
   await c.addInitScript(({ h, id }) => {
     localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h);
     if (!id) return;
@@ -130,7 +130,7 @@ test("Controller: ein Job im Takt lässt sich mit A spielen und mit B beenden", 
     await ctl("deal", code, { n });
     await ctl("phase", code, { left: 0 });
     await p.waitForFunction((r) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.round === r && s.phase === "round"; }, n);
-    at = await p.evaluate(() => (window as unknown as Win).__absaufen.world.map().chores.find((c: { kind: string; z: number }) => ["coal", "crabfeed"].includes(c.kind) && Math.abs(c.z) < 7));
+    at = await p.evaluate(() => (window as unknown as Win).__absaufen.world.map().chores.find((c: { kind: string; z: number }) => ["coal", "crabfeed"].includes(c.kind)));
   }
   if (!at) throw new Error("no job by the beat in twelve levels");
   await ctl("tp", code, { name: "Mia", x: at.x, y: at.y, z: at.z - Math.sign(at.z) * 1.2 });

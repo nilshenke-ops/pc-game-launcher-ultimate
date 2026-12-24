@@ -173,16 +173,21 @@ export class Play {
   /** Arrow keys and the cross of a controller: on to the next thing in this direction (0 left, 1 up, 2 right, 3 down). */
   jump(dir: number): boolean {
     if (isSimple() || !this.near) return false;
-    const c = this.h.camera, base = this.turn ? A.set(-Math.sin(this.turn.yaw) * Math.cos(this.turn.pitch), Math.sin(this.turn.pitch), -Math.cos(this.turn.yaw) * Math.cos(this.turn.pitch)).clone() : new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-    const from = this.hot && !this.turn ? this.hot.at.clone().sub(c.position).normalize() : base, right = new THREE.Vector3().crossVectors(from, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, from);
-    let best: THREE.Vector3 | null = null, score = 1e9; const list = [...this.spots(this.near), PLATE_SPOT];
-    for (const s of list) {
-      const at = this.place(this.near, s), d = at.clone().sub(c.position); if (d.length() > REACH + 0.6) continue; d.normalize(); const z = d.dot(from); if (z < -0.2) continue;
+    const to = this.next(this.hot && !this.turn ? this.hot.at : null, dir); if (!to) return false;
+    this.gaze(this.place(this.near, to)); return true;
+  }
+  /** What lies next to a place of the table you stand at; without a place it goes on from where you look. */
+  next(at: THREE.Vector3 | null, dir: number): Spot | null {
+    if (!this.near) return null;
+    const c = this.h.camera, k = this.turn, from = at ? at.clone().sub(c.position).normalize() : k ? new THREE.Vector3(-Math.sin(k.yaw) * Math.cos(k.pitch), Math.sin(k.pitch), -Math.cos(k.yaw) * Math.cos(k.pitch)) : new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
+    const right = new THREE.Vector3().crossVectors(from, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, from);
+    let best: Spot | null = null, score = 1e9;
+    for (const s of [...this.spots(this.near), PLATE_SPOT]) {
+      const d = this.place(this.near, s, A).sub(c.position); if (d.length() > REACH + 0.6) continue; d.normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
       const x = Math.atan2(d.dot(right), z), y = Math.atan2(d.dot(up), z), along = [-x, y, x, -y][dir], side = Math.abs(dir % 2 ? x : y);
-      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2; if (v < score) { score = v; best = at; }
+      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2; if (v < score) { score = v; best = s; }
     }
-    if (!best) return false;
-    this.gaze(best); return true;
+    return best;
   }
   /** A finger on the picture: the nearest thing within the width of a fingertip. */
   touch(px: number, py: number, w: number, hgt: number): boolean {

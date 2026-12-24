@@ -96,9 +96,9 @@ test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", a
 test("alle vier Enden", async ({ browser }) => {
   test.setTimeout(400_000);
   const mia = await person(browser, "Mia"), code = await codeOf(mia), jonas = await person(browser, "Jonas", code), all = [mia, jonas];
-  const again = async (money: number) => {
+  const again = async (money: number | "rich") => {
     await mia.getByTestId("again").click(); await phase(jonas, "lobby"); await harbour(all);
-    await ctl("deal", code, { n: 12 }); await ctl("money", code, { to: money }); await ctl("finale", code);
+    await ctl("deal", code, { n: 12 }); await ctl("money", code, { to: money === "rich" ? Math.ceil((await ctl("state", code)).state.bill * RICH_RATIO) + 5000 : money }); await ctl("finale", code);
     await Promise.all(all.map((p) => phase(p, "finale")));
   };
   await start(all, code);
@@ -114,7 +114,7 @@ test("alle vier Enden", async ({ browser }) => {
   }
   await expect(mia.getByTestId("sinking")).toBeVisible();
   await expect(mia.getByTestId("ending")).toHaveAttribute("data-ending", "sunk");
-  await again(Math.ceil(800 * RICH_RATIO) + 5000);
+  await again("rich");
   await Promise.all(all.map((p) => p.getByTestId("finale-pay").click()));
   await expect(mia.getByTestId("ending")).toHaveAttribute("data-ending", "rich");
   // secret: everybody is for the coin and it shows the wheel; otherwise "saved" with an empty till

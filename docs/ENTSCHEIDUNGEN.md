@@ -28,6 +28,28 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Musik je Abschnitt** entsteht aus denselben Spuren mit anderem Tempo und anderer Mischung. Das hält den Download klein.
 - **Verpfändete Teile** sind Teile des Taucheranzugs. „Milde Nachteile“ ersetzt das verdeckte Bild und das Rollen.
 
+## Teil 2: Kasino zum Anfassen
+- **Hallen übereinander, 14 m Abstand.** So bleiben Wasserstand, Aufzug und Wegeprüfung eine einzige Höhenrechnung, und es wird immer nur eine Halle gezeichnet.
+- **Die Promenade sinkt zuerst.** Sie liegt unten und kostet am wenigsten Einsatz; die Crew startet in der neuesten Halle, damit jeder Abschnitt mit etwas Neuem beginnt.
+- **Einsatzgrenze je Halle** 100, 70, 50 und 40 % der höchsten, je weiter unten. Untere Hallen sind ruhiger, aber nicht der bessere Weg zur Rechnung. „Alle Mann!“ steht nur in der neuesten Halle, weil dort die Crew zusammenkommt.
+- **Eine Nachricht je Druck** (`tap`: Tisch, Knopf, Zähler). Der Server kennt für jeden Tisch dieselbe Liste von Knöpfen wie der Browser (`shared/spots.ts`), deshalb gibt es keine Bedienung, die nur im Bild existiert.
+- **Einsätze zählen erst beim Start.** Bis dahin darf jede Person sie ändern. Gebucht wird genau einmal, wenn das Spiel beginnt.
+- **Erster Vorschlag** am Bedienpult ist ein Zehntel der Rechnung, höchstens ein Viertel der Kasse. Danach gilt der letzte Betrag. „ALLES“ springt nach jedem Start zurück, damit niemand zweimal aus Versehen alles setzt.
+- **Ziffern am Tisch tippen den Einsatz.** Die Taschen liegen dort auf Umschalt+1 und Umschalt+2.
+- **Einfache Bedienung** steht auf „Automatisch“: an bei Touch, sonst aus.
+- **Bewegungseffekte** sind der vorhandene Schalter „Weniger Wackeln“. Zwei Schalter für dasselbe hätten verwirrt.
+- **Gäste kosten keine Leitung.** Wo ein unberührter Gast steht, rechnen alle Geräte aus Auslosung und Serveruhr aus. Erst wer angefasst wird, wird übertragen.
+- **Personal lässt sich nicht tragen.** Sonst fehlte der Kartengeber am Tisch. Sechs Streiche in 25 Sekunden rufen die Türsteher.
+- **Schlenkerkörper rechnet jedes Gerät selbst,** festgehalten an der Position vom Server. Das spart Datenverkehr und sieht überall ungefähr gleich aus.
+- **Tragen höchstens 5 Sekunden,** vier Sprünge befreien, danach 2 Sekunden Schutz. So bleibt es ein Spaß und niemand kommt vom Spielen ab.
+- **Musik wird weiter auf dem Gerät gerechnet,** jetzt in Stereo mit Flächenklang, größerem Hall und einer gemeinsamen Melodie für alle vier Hallen. Aufnahmen hätten mehrere MB Ladezeit gekostet.
+- **Blubberstimmen** haben eine Silbe je Silbe im Text und eine eigene Tonhöhe je Person. Eine gelesene Stimme hätte einen fremden Dienst gebraucht.
+- **Rückblick** sind kleine Bilder, die während der Runde nebenbei gezeichnet werden. Sie bleiben im Arbeitsspeicher der Seite und verschwinden mit ihr.
+- **Bordkameraden** sind echte Figuren auf dem Server, zählen aber bei Rechnung, Lohn, Abstimmungen und Spielständen nicht mit. Sie setzen höchstens 2 % der Rechnung und nur an Tischen, die von allein zu Ende laufen. Sobald eine zweite Person kommt, gehen sie.
+- **Spielwiese** ist eine Hausregel und kein eigener Spielmodus. So gibt es sie allein und für Crews, und alles darin ist derselbe Spielkern. Sie vergibt keine Erfolge, zählt keine Chips und speichert nichts.
+- **BigInt nur für die Kasse.** Rechnungen enden bei 10^15, Einsätze sind durch die Kasse begrenzt. Nur das Ersparte einer langen Endlosfahrt kann darüber hinauswachsen.
+- **Titelbild aus dem Spiel.** Der kurze Film in „Meine Spiele“ ist eine echte Szene, Bild für Bild aufgenommen. Er läuft nur, solange er zu sehen ist, und nicht bei „Weniger Bewegung“ oder Datensparmodus.
+
 ## App
 - **Zugangscode.** Nur Einladungslinks mit gültigem Raumcode öffnen das Spiel ohne den vierstelligen Code der App. Alles andere bleibt geschützt.
 - Das Spiel wird erst beim Öffnen geladen und gehört nicht zum Offline-Paket der App.

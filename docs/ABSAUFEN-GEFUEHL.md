@@ -3,6 +3,23 @@
 Auftrag: vom Menüspiel zum Kasino zum Anfassen. Ein Haken heißt: im laufenden Spiel gesehen, mit Bild oder Test.
 Ziel: Wer zehn Sekunden zuschaut, sieht ein lebendiges, albernes Kasino und will mitspielen. Kein Fenster steht zwischen Spieler und Tisch.
 
+## Was das Vorbild witzig, schnell und lesbar macht
+
+Grundlage: die Seite auf Steam, fünf Bilder aus dem Auftrag und drei Testberichte (Final Weapon 18.05.2026, Game8 13.05.2026, NoobFeed 05.06.2026). Das verlinkte Kurzvideo konnte ich nicht ansehen.
+
+| Beobachtung am Vorbild | Warum es wirkt | Eigene Lösung in ABSAUFEN! |
+| --- | --- | --- |
+| Zwei große, weiche Hände sind immer im Bild | Jeder Druck wird zur Geste | Taucherhandschuhe strecken sich zum Knopf, greifen, kurbeln, werfen |
+| Eine gemeinsame Kasse, ein Knopfdruck kann alles kosten | Freunde schreien durch den Raum | „ALLES“ unter einer Klappe mit Sirene, jede Person darf an jeden Knopf |
+| Ein Satz Regel am Gerät, kein Lehrgang | Hingehen, lesen, drücken | Schild mit Name, Regelsatz und Auszahlung, Messingschild mit echten Chancen |
+| Anzeige nur mit Zeit, Kasse, Rechnung | Der Blick bleibt im Raum | Kleine Kasse oben, höchstens drei kurze Zeilen, Beträge fliegen mit Namen vorbei |
+| Etagen mit klarem Thema | Man weiß sofort, wo man ist | Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor mit eigenem Muster, Licht und Klang |
+| Figuren mit riesigen Augen fallen übereinander | Scheitern ist komisch, nie schlimm | Schlenkerkörper, Tragen, Werfen, Sternchen, 5 Sekunden Grenze |
+| Tische wechseln jedes Mal | Neugier | Auswahl, Jobs, Dekoration und Wege werden jede Runde ausgelost |
+| Kritik: wenig Abwechslung zwischen Fahrten, Leerlauf | – | Aufträge, Ereignisse, Gäste, Spielzeug mitten im Raum, Spielwiese |
+
+Nicht übernommen: Namen, Figuren, Räume, Geräte, Schriftzüge und Musik des Vorbilds.
+
 ## Checkliste
 
 ### 5 Zuerst beheben

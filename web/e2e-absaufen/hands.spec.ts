@@ -31,21 +31,56 @@ const PLAY: Record<string, [number, string[], string[]]> = {
   plinko: [4, ["pump", "a1"], []], keno: [4, ["n7", "n12", "a1"], []], poker: [7, ["go"], ["draw"]], mines: [7, ["a1"], ["leave", "open"]], tower: [7, ["a1"], ["leave", "open"]], chests: [7, ["a1"], ["leave", "open"]], baccarat: [10, ["f0", "a1"], []],
 };
 const games = Object.keys(PLAY);
-for (let part = 0; part < 4; part++) test(`Mit den Händen: ${games.filter((_, i) => i % 4 === part).join(", ")}`, async ({ browser }) => {
-  const p = await person(browser, "Mia", "", { hands: true }), code = await codeOf(p), you = await me(p); await start([p], code);
-  for (const game of games.filter((_, i) => i % 4 === part)) {
+
+type Way = "eyes" | "keys" | "pad" | "touch";
+/** The way from what is lit now to a thing, from neighbour to neighbour. */
+const route = (p: Page, table: string, id: string): Promise<{ dir: number; id: string }[] | null> => p.evaluate(([t, goal]) => {
+  const w = (window as unknown as Win).__absaufen.world.play, now = w.hot?.table === t ? w.hot.spot : null; if (now?.id === goal) return [];
+  const key = (s: any) => s?.id ?? "", from = new Map<string, { back: string; dir: number }>(), at = new Map<string, any>([[key(now), now]]), q = [now];
+  while (q.length) { const s = q.shift(); for (let d = 0; d < 4; d++) { const n = w.next(s && w.place(t, s), d); if (n && !at.has(n.id)) { at.set(n.id, n); from.set(n.id, { back: key(s), dir: d }); q.push(n); } } }
+  if (!at.has(goal)) return null;
+  const steps = []; for (let i = goal; i !== key(now); i = from.get(i)!.back) steps.unshift({ dir: from.get(i)!.dir, id: i }); return steps;
+}, [table, id]);
+const push = async (p: Page, n: number) => { for (const on of [true, false]) { await p.evaluate(([i, on]) => { (window as any).pad[i as number] = { pressed: on, touched: on, value: Number(on) }; }, [n, on]); await p.waitForTimeout(140); } };
+/** Presses a button of a table with the arrow keys and E, with the cross of a controller and X, or with a finger. False when it is gone. */
+async function reach(p: Page, table: string, id: string, way: Way): Promise<boolean> {
+  if (way === "eyes") return press(p, table, id);
+  const gone = async () => !(await spots(p, table)).some((s) => s.id === id);
+  if (way === "touch") {
+    const on = () => p.evaluate(([t, i]) => {
+      const w = (window as unknown as Win).__absaufen.world, pl = w.play, s = pl.spots(t).find((x: any) => x.id === i); if (!s) return null; if (!pl.turn && (pl.hot?.spot.id !== i)) pl.gaze(pl.place(t, s));
+      const v = pl.place(t, s).project(w.camera), k = document.querySelector("canvas")!.getBoundingClientRect(); return { x: k.left + (v.x + 1) / 2 * k.width, y: k.top + (1 - v.y) / 2 * k.height };
+    }, [table, id]);
+    let a = await on(); for (let still = 0, n = 0; a && still < 2 && n < 30; n++) { await p.waitForTimeout(150); const b = await on(); still = b && Math.hypot(a.x - b.x, a.y - b.y) < 3 ? still + 1 : 0; a = b; }
+    if (!a) return false; await p.touchscreen.tap(a.x, a.y); return true;
+  }
+  for (let n = 0; n < 40; n++) { // a game that goes on changes the buttons: look for the way anew after every step
+    const steps = await route(p, table, id); if (!steps) { if (await gone()) return false; throw Error(`no way with the arrows to ${id}`); }
+    if (!steps.length) { if (way === "keys") { await p.keyboard.down("KeyE"); await p.waitForTimeout(60); await p.keyboard.up("KeyE"); } else await push(p, 2); return true; }
+    if (way === "keys") await p.keyboard.press(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"][steps[0].dir]); else await push(p, [14, 12, 15, 13][steps[0].dir]);
+    await p.waitForFunction((i) => { const w = (window as unknown as Win).__absaufen.world.play; return w.hot?.spot.id === i && !w.turn; }, steps[0].id, { timeout: 2000 }).catch(() => { /* gone meanwhile, or a neighbour lies closer */ });
+  }
+  throw Error(`${id} never lit up`);
+}
+const WAYS: [Way, string, number][] = [["eyes", "Hinschauen und E", 4], ["keys", "nur Pfeiltasten und E", 3], ["pad", "nur Controller", 3], ["touch", "nur Finger", 3]];
+for (const [way, title, parts] of WAYS) for (let part = 0; part < parts; part++) test(`Mit den Händen, ${title}: ${games.filter((_, i) => i % parts === part).join(", ")}`, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const p = await person(browser, "Mia", "", { hands: true, ...(way === "touch" ? { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true } : {}) }), code = await codeOf(p); await start([p], code);
+  if (way === "touch") await p.evaluate(() => (window as unknown as Win).__absaufen.world.input.unlock());
+  if (way === "pad") await p.evaluate(() => { const b = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })); (window as any).pad = b; navigator.getGamepads = () => [{ id: "Test Pad", index: 0, connected: true, mapping: "standard", buttons: b, axes: [0, 0, 0, 0], timestamp: 0 } as any, null, null, null]; });
+  for (const game of games.filter((_, i) => i % parts === part)) {
     const [round, first, then] = PLAY[game]; await ctl("deal", code, { n: round, game }); await ctl("time", code, { left: 280 }); await ctl("money", code, { to: 5000 });
     await p.waitForFunction((g) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.phase === "round" && s.tables.some((t: any) => t.game === g); }, game);
     const t = await walk(p, "Mia", code, game), before = (await state(p)).stats.wagered as number;
-    for (const id of first) expect(await press(p, t.id, id), `${game}: ${id}`).toBe(true);
+    for (const id of first) expect(await reach(p, t.id, id, way), `${game}: ${id}`).toBe(true);
     // the server has booked a stake and the game runs or is already over
     await expect.poll(async () => (await state(p)).stats.wagered > before, { message: `${game}: a stake was booked` }).toBe(true);
     await expect.poll(async () => {
       const now = await tableOf(p, t.id); if (now.state === "show" || now.state === "idle") return true;
-      const s = await spots(p, t.id), next = then.map((a) => s.find((x) => x.k === "act" && x.a === a)).find(Boolean); if (next) await press(p, t.id, next.id);
+      const s = await spots(p, t.id), next = then.map((a) => s.find((x) => x.k === "act" && x.a === a)).find(Boolean); if (next) await reach(p, t.id, next.id, way);
       return false;
     }, { message: `${game}: comes to an end`, timeout: 75_000, intervals: [400] }).toBe(true);
-    expect(await p.locator(".ab-table").count(), "no window").toBe(0); void you;
+    expect(await p.locator(".ab-table").count(), "no window").toBe(0);
   }
   await sameTill([p], code); expect(errors).toEqual([]); await leaveAll([p]);
 });
