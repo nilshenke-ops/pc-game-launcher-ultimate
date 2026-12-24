@@ -14,6 +14,8 @@ const at = (t: Tint, a: number): Tint => [t[0], t[1], t[2], a];
 
 export function buildYard(c: Site) { new Yard(c).run(); }
 export class Yard extends Village {
+  /** Colours of the sheet halls nobody can enter. */
+  protected sheets: Tint[] = [[0.11, 0.22, 0.24, SHEET], [0.29, 0.32, 0.32, SHEET], [0.33, 0.10, 0.06, SHEET]];
   // ---------- ground ----------
   protected override ground() {
     const { w, G } = this, W = w.w, D = w.d, used = new Uint8Array(W * D), roofed = w.m.zones.filter((q) => q.inside);
@@ -149,8 +151,8 @@ export class Yard extends Village {
   }
 
   // ---------- buildings nobody can enter ----------
-  private block(s: Solid, k: number, id: number) {
-    const { G } = this, S = G.steel, g = k === 1 ? G.brick : k === 0 ? S : G.concrete, tint: Tint = k === 1 ? [0.86, 0.72, 0.66, 0] : k === 0 ? ([[0.11, 0.22, 0.24, SHEET], [0.29, 0.32, 0.32, SHEET], [0.33, 0.10, 0.06, SHEET]] as Tint[])[Math.floor(rnd(id, 3) * 3)] : CONCRETE; g.box(F0, s.x0, s.x1, s.y0, s.y1, s.z0, s.z1, tint);
+  protected block(s: Solid, k: number, id: number) {
+    const { G } = this, S = G.steel, g = k === 1 ? G.brick : k === 0 ? S : G.concrete, tint: Tint = k === 1 ? [0.86, 0.72, 0.66, 0] : k === 0 ? this.sheets[Math.floor(rnd(id, 3) * 3)] : CONCRETE; g.box(F0, s.x0, s.x1, s.y0, s.y1, s.z0, s.z1, tint);
     if (k === 3) return; S.box(F0, s.x0 - 0.06, s.x1 + 0.06, s.y1 - 0.22, s.y1 + 0.08, s.z0 - 0.06, s.z1 + 0.06, GREY); if (k !== 1) G.concrete.box(F0, s.x0 - 0.04, s.x1 + 0.04, 0, 0.6, s.z0 - 0.04, s.z1 + 0.04, shade(CONCRETE, 0.9));
     for (const [x, v, d, a, b] of [[true, s.x1, 1, s.z0, s.z1], [true, s.x0, -1, s.z0, s.z1], [false, s.z1, 1, s.x0, s.x1], [false, s.z0, -1, s.x0, s.x1]] as const) {
       const f = wallFrame(x, v, d), flip = x ? d > 0 : d < 0, L = b - a, n = Math.floor(L / 3.4); if (!n) continue; for (let i = 0; i < n; i++) {
@@ -188,5 +190,5 @@ export class Yard extends Village {
     const y = h * 0.78 + 1, L = h * 0.95; for (const s of [-0.9, 0.9]) { B([s, y, 2], [s * 0.3, y + h * 0.42, L], 0.32); B([s, y + 1.8, 1.4], [s * 0.3, y + h * 0.42 + 0.3, L], 0.24); } for (let i = 0; i < 12; i++) { const a = i / 12, b = (i + 1) / 12, p = (u: number, s: number): V3 => [s * 0.9 * (1 - u * 0.66), y + h * 0.42 * u, 2 + (L - 2) * u]; B(p(a, -1), p(b, 1), 0.12); } B([0, y + 1.5, -2], [0, y + h * 0.3, -1], 0.4); this.G.iron.tube([F.p(0, y + h * 0.3, -1), F.p(0, y + h * 0.42, L)], 0.06, 5); this.G.iron.tube([F.p(0, y + h * 0.42, L), F.p(0, h * 0.35, L)], 0.05, 5); S.box(F, -0.4, 0.4, h * 0.35 - 0.9, h * 0.35, L - 0.3, L + 0.3, YELLOW, 0.03);
   }
   /** Brick chimney with white rings. */
-  private stack(x: number, z: number, h: number) { const G = this.G; G.brick.lathe(x, z, [[2, -0.3], [1.2, h]], 24, [0.86, 0.7, 0.62, 0]); for (const k of [0.8, 0.9]) G.concrete.lathe(x, z, [[2 - 0.8 * k + 0.03, h * k], [2 - 0.8 * (k + 0.04) + 0.03, h * (k + 0.04)]], 24, [1.4, 1.4, 1.35, 0]); G.iron.lathe(x, z, [[1.35, h], [1.35, h + 0.3], [0.9, h + 0.3]], 24); }
+  protected stack(x: number, z: number, h: number) { const G = this.G; G.brick.lathe(x, z, [[2, -0.3], [1.2, h]], 24, [0.86, 0.7, 0.62, 0]); for (const k of [0.8, 0.9]) G.concrete.lathe(x, z, [[2 - 0.8 * k + 0.03, h * k], [2 - 0.8 * (k + 0.04) + 0.03, h * (k + 0.04)]], 24, [1.4, 1.4, 1.35, 0]); G.iron.lathe(x, z, [[1.35, h], [1.35, h + 0.3], [0.9, h + 0.3]], 24); }
 }

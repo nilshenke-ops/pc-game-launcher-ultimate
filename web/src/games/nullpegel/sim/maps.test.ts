@@ -74,3 +74,15 @@ describe("nullpegel Leuchtfeuer", () => {
   });
   it("three bridges cross the creek", () => { let n = 0, was = false; for (let x = 0; x < w.w; x++) { const ok = w.nav.of(x, 45).some((i) => Math.abs(w.nav.y[i]) < 0.2); if (ok && !was) n++; was = ok; } expect(n).toBe(3); });
 });
+
+describe("nullpegel Zeche", () => {
+  const w = new World(MAPS.zeche()), a = w.m.sites.find((s) => s.id === "A")!, b = w.m.sites.find((s) => s.id === "B")!;
+  it("the conveyor bridge leads from the sieve floor over the tracks onto the gallery at A", () => {
+    for (const [x, z] of [[24.4, 55], [24.4, 50], [24.4, 45], [24.4, 40], [26, 36]]) expect(w.nav.of(Math.floor(x), Math.floor(z)).some((i) => Math.abs(w.nav.y[i] - 3.2) < 0.2), `${x}/${z}`).toBe(true);
+    const p = w.nav.path(24.4, 55, 3.2, a.center.x, a.center.z, 0) ?? []; expect(p.length).toBeGreaterThan(10); expect(p.some((q) => Math.abs(q.z - 45) < 1.5 && q.y > 3)).toBe(true);
+  });
+  it("people walk along the tracks below the bridge", () => { expect(w.nav.of(23, 42).some((i) => Math.abs(w.nav.y[i]) < 0.1)).toBe(true); });
+  it("both sites are reached from the spawn of the attack and nothing is ever flooded", () => {
+    const s = w.m.spawns[1][0]; for (const q of [a, b]) expect((w.nav.path(s.x, s.z, 0, q.center.x, q.center.z, 0) ?? []).length).toBeGreaterThan(20); expect(w.m.flood).toHaveLength(0);
+  });
+});
