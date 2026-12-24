@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { TIMES } from "./data";
+import { Game, emptyInput, rng } from "./game";
+import type { Input, Seat } from "./game";
+import { BotDirector } from "./bots";
+import { NetGuest, NetHost, packInput, readInput } from "./net";
+import type { GuestMsg, HostMsg } from "./net";
+
+/** A match on a line with delay, jitter and loss. Reliable messages arrive late but always and in order. */
+function line(opt: { mode?: "short" | "dm" | "team" | "ladder"; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
+  const { mode = "short", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5 } = opt, r = rng(seed);
+  const roster: Seat[] = Array.from({ length: seats }, (_, i) => ({ seat: i, name: `P${i}`, squad: (i % 2) as 0 | 1 }));
+  const g = new Game({ mode, map: "siel", level: "normal", seed, roster }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
+  const wire: { at: number; run: () => void }[] = [], guests = new Map<number, NetGuest>(), cut = new Set<number>(), last = new Map<string, number>();
+  const put = (key: string, fast: boolean, run: () => void) => { if (fast && r() < loss) return; let at = now + delay + r() * jitter; if (!fast) { at = Math.max(at, last.get(key) ?? 0); last.set(key, at); } wire.push({ at, run }); };
+  const toGuest = (s: number, text: string, fast: boolean) => { if (!cut.has(s)) put(`g${s}`, fast, () => {
+    const m = JSON.parse(text) as HostMsg; if (m.k === "go") { guests.set(s, new NetGuest(m.cfg, m.id, s, (x) => toHost(s, x, true), (x) => toHost(s, x, false))); return; } guests.get(s)?.message(m, now + s * 100); }); };
+  const toHost = (s: number, m: GuestMsg, fast: boolean) => { const text = JSON.stringify(m); if (!cut.has(s)) put(`h${s}`, fast, () => host.message(s, JSON.parse(text))); };
+  const all = () => roster.map((x) => x.seat).filter((s) => s);
+  const host: NetHost = new NetHost(g, bots, 0, (m) => { const t = JSON.stringify(m); big = Math.max(big, t.length); for (const s of all()) toGuest(s, t, true); }, (m, to) => { const t = JSON.stringify(m); firm = Math.max(firm, t.length); for (const s of to === undefined ? all() : [to]) toGuest(s, t, false); });
+  const run = (sec: number, input: (s: number, n: NetGuest) => Input, each?: () => void) => { for (let i = 0; i < sec * 64; i++) {
+    now += TIMES.tick; for (let k = 0; k < wire.length;) if (wire[k].at <= now) wire.splice(k, 1)[0].run(); else k++;
+    host.before(); bots.update(); g.step(); host.after(); g.events.length = 0;
+    for (const [s, n] of guests) if (!cut.has(s)) { n.tick(input(s, n), now + s * 100); n.g.events.length = 0; } each?.(); } };
+  return { g, bots, host, guests, cut, run, size: () => [big, firm] };
+}
+const walk = (seed: number) => { const r = rng(seed), st = new Map<number, { i: Input; t: number }>(); return (s: number) => { let o = st.get(s); if (!o || o.t-- <= 0) { o = { t: 20 + r() * 60, i: { ...emptyInput(), fwd: r() < 0.8 ? 1 : -1, right: Math.round(r() * 2 - 1), yaw: r() * 6.28, jump: r() < 0.2, crouch: r() < 0.15, walk: r() < 0.2 } }; st.set(s, o); } return { ...o.i }; }; };
+
+describe("nullpegel online", () => {
+  it("inputs survive the trip and rubbish is thrown away", () => {
+    const i: Input = { ...emptyInput(), fwd: 1, right: -1, yaw: 1.2345, pitch: -0.5, jump: true, fire: true, slot: 4, nade: "blitz" };
+    expect(readInput(packInput(7, i))).toEqual({ n: 7, i });
+    for (const bad of [null, {}, [1, 2], [1, NaN, 0, 0, 0, 0, 0, 0], ["a", 1, 1, 1, 1, 1, 1, 1]]) expect(readInput(bad)).toBeNull();
+    expect(readInput([1, 99, -99, 0, 9, 0, 77, 99])!.i).toMatchObject({ fwd: 1, right: -1, pitch: 1.5, slot: 5, nade: null });
+  });
+  it("own movement runs ahead without tearing, others are where the host has them", () => {
+    const L = line({ mode: "dm", seats: 3 }), w = walk(3); let far = 0, sum = 0, n = 0, bad = 0;
+    L.run(25, (s) => w(s), () => { for (const [s, q] of L.guests) { if (!q.me?.alive) continue; if (![q.me.x, q.me.y, q.me.z, q.off.x, q.g.time].every(Number.isFinite)) bad++; const o = Math.hypot(q.off.x, q.off.z); far = Math.max(far, o); sum += o; n++; expect(s).toBeGreaterThan(0); } });
+    expect(bad).toBe(0); expect(n).toBeGreaterThan(1000); expect(sum / n).toBeLessThan(0.05); expect(far).toBeLessThan(2.6);
+    const q = L.guests.get(1)!; let ok = 0, all = 0; for (const p of q.g.players) { const h = L.g.byId(p.id)!; if (p === q.me || !p.alive || !h.alive) continue; all++; if (Math.hypot(p.x - h.x, p.z - h.z) < 2.2) ok++; } expect(ok).toBe(all);
+    expect(q.g.players).toHaveLength(10); expect(L.size()[0]).toBeLessThan(7000); expect(L.size()[1]).toBeLessThan(7900);
+  });
+  it("rounds, score, money and purchases reach the guest", () => {
+    const L = line({ seats: 2 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 });
+    L.run(1.5, still); const q = L.guests.get(1)!, me = q.me!; expect(me.name).toBe("P1"); expect(q.g.phase).toBe("buy"); expect(q.g.canBuy(me)).toBe(true); const money = me.money, h = L.g.byId(me.id)!;
+    expect(q.g.buy(me, "vest")).toBe(true); L.run(0.6, still); expect(h.armor).toBe(100); expect(q.me!.armor).toBe(100); expect(q.me!.money).toBe(money - 650);
+    q.g.sell(q.me!, "vest"); L.run(0.6, still); expect(h.armor).toBe(0); expect(q.me!.money).toBe(money);
+    L.run(150, still); L.run(0.5, still); expect(q.g.round).toBe(L.g.round); expect(q.g.score).toEqual(L.g.score); expect(q.g.phase).toBe(L.g.phase); expect(L.g.score[0] + L.g.score[1]).toBeGreaterThan(0);
+    for (const p of q.g.players) expect(p.stats.kills).toBe(L.g.byId(p.id)!.stats.kills);
+  });
+  it("a guest hits what it sees, although the target has moved on since", () => {
+    const L = line({ seats: 2, delay: 0.09, loss: 0.05 }), g = L.g; L.bots.brains.clear();
+    L.run(16, (_, n) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 })); expect(g.phase).toBe("live");
+    const q = L.guests.get(1)!, me = g.byId(q.me!.id)!, foe = g.players.find((p) => g.enemies(me, p))!; for (const p of g.players) if (p !== me && p !== foe) { p.x = 2 + p.id; p.z = 2; }
+    // both on open ground, the target runs from side to side in front of the guest
+    let spot = { x: 0, z: 0, y: 0 }; const W = g.world; outer: for (let z = 10; z < W.d - 3; z++) for (let x = 5; x < W.w - 5; x++) { const y = W.top(x + 0.5, z + 0.5); if (y > 1 || y < -0.5) continue; let ok = true; for (let a = -5; a <= 5 && ok; a++) for (let b = 0; b <= 7 && ok; b++) if (Math.abs(W.top(x + a + 0.5, z - b + 0.5) - y) > 0.05) ok = false; if (ok) { spot = { x: x + 0.5, z: z + 0.5, y }; break outer; } }
+    expect(spot.x).toBeGreaterThan(0); me.x = spot.x; me.z = spot.z; me.y = spot.y; foe.x = spot.x; foe.z = spot.z - 6; foe.y = spot.y; foe.hp = 1e6;
+    let t = 0, hits = 0, shots = 0, hp = foe.hp;
+    L.run(8, (_, n) => { t++; const f = n.g.byId(foe.id)!, m = n.me!; if (me.secondary!.ammo < 12) shots++; m.secondary!.ammo = 12; me.secondary!.ammo = 12; return { ...emptyInput(), yaw: Math.atan2(-(f.x - m.x), -(f.z - m.z)), pitch: Math.atan2(f.y + 1.1 - m.eye, Math.hypot(f.x - m.x, f.z - m.z)), slot: 2, fire: t > 100 && t % 40 < 3 }; },
+      () => { foe.input = { ...emptyInput(), yaw: Math.PI, right: Math.floor(g.time * 0.9) % 2 ? 1 : -1 }; if (foe.hp < hp) { hits++; hp = foe.hp; } });
+    expect(shots).toBeGreaterThan(6); expect(hits / shots).toBeGreaterThan(0.6);
+  });
+  it("a bot takes over when somebody leaves and hands back", () => {
+    const L = line({ seats: 3 }), w = walk(9); L.run(2, (s) => w(s)); const p = L.g.players.find((x) => x.seat === 1)!; expect(p.bot).toBe(false);
+    L.cut.add(1); L.host.drop(1); L.run(2, (s) => w(s)); expect(p.bot).toBe(true); expect(L.guests.get(2)!.g.byId(p.id)!.bot).toBe(true);
+    L.cut.delete(1); expect(L.host.add({ seat: 1, name: "Neu", squad: 1 })).toBe(true); L.run(1.5, (s) => w(s)); expect(p.bot).toBe(false); expect(L.guests.get(1)!.me!.id).toBe(p.id); expect(L.guests.get(1)!.me!.name).toBe("Neu");
+  });
+  it("weapon ladder and pointing work for a guest", () => {
+    const L = line({ mode: "ladder", seats: 2 }), n = () => L.guests.get(1)!; L.run(2, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(n().me!.primary?.id).toBe("stint"); expect(n().g.dmLimit).toBe(L.g.dmLimit); expect(n().g.canBuy(n().me!)).toBe(false);
+    p.stats.kills = 18; p.hp = 0.1; p.primary = p.secondary = null; p.slot = 3; L.run(1.5, () => emptyInput()); expect(n().me!.primary).toBe(null); expect(n().g.stage(n().me!)).toBe(9);
+    const T = line({ mode: "team", seats: 3 }); T.run(2, () => emptyInput()); const g = T.guests.get(1)!, real = T.g.ping.bind(T.g); let got = 0; T.g.ping = (...x) => { const ok = real(...x); if (ok) got++; return ok; };
+    expect(g.g.ping(g.me!, 20, 1, 30)).toBe(true); expect(g.g.ping(g.me!, 20, 1, 30)).toBe(false); T.run(0.5, () => emptyInput()); expect(got).toBe(1);
+  });
+  it("the host leaves: the next device runs the same match on, the others notice nothing but a bot", () => {
+    const L = line({ seats: 3 }), w = walk(4); L.run(22, (s) => w(s)); const a = L.guests.get(1)!, b = L.guests.get(2)!, round = a.g.round, money = a.g.players.map((p) => p.money), hostId = L.g.players.find((p) => p.seat === 0)!.id, bId = b.me!.id, mine = a.me!;
+    const g = a.promote(), bots = new BotDirector(g, "normal"); let now = 1000; const out: string[] = [];
+    const h: NetHost = new NetHost(g, bots, 1, (m) => out.push(JSON.stringify(m)), (m, to) => { if (to === undefined || to === 2) out.push(JSON.stringify(m)); }, [1, 2]); bots.adopt();
+    expect(g.byId(hostId)!.bot).toBe(true); expect(bots.brains.has(hostId)).toBe(true); expect(h.seats()).toEqual([2]); expect(g.round).toBe(round); expect(g.players.map((p) => p.money)).toEqual(money);
+    (b as unknown as { fast: (m: GuestMsg) => void }).fast = (m) => h.message(2, m);
+    const x0 = g.time; for (let i = 0; i < 64 * 40; i++) { now += TIMES.tick; h.before(); mine.input = w(1); bots.update(); g.step(); h.after(); g.events.length = 0; for (const t of out.splice(0)) { const m = JSON.parse(t) as HostMsg; if (m.k !== "go") b.message(m, now); } b.tick(w(2), now); b.g.events.length = 0; }
+    expect(g.time).toBeGreaterThan(x0 + 39); expect(b.me!.id).toBe(bId); expect(Math.abs(b.g.time - g.time)).toBeLessThan(0.3); expect(b.g.round).toBe(g.round); expect(b.g.score).toEqual(g.score); expect(b.g.byId(hostId)!.bot).toBe(true);
+    if (b.me!.alive) expect(Math.hypot(b.me!.x - g.byId(bId)!.x, b.me!.z - g.byId(bId)!.z)).toBeLessThan(0.4);
+    expect(g.buy).toBe(Game.prototype.buy); expect(h.add({ seat: 0, name: "Zurück", squad: 0 })).toBe(true); expect(g.byId(hostId)!.name).toBe("Zurück"); // comes back to the old place
+    for (let i = 0; i < 64 * 200 && g.round < round + 2; i++) { h.before(); bots.update(); g.step(); h.after(); g.events.length = 0; } expect(g.round).toBeGreaterThanOrEqual(round + 2);
+  });
+  it("a guest whose line is dead stands still instead of running on", () => { const L = line({ seats: 2 }); L.run(17, () => ({ ...emptyInput(), fwd: 1 })); L.cut.add(1); L.run(1.5, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(p.alive ? p.speed() : 0).toBeLessThan(0.01); });
+});

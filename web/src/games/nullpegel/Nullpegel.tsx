@@ -2,12 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BOT_LEVELS, EQUIP, GRENADES, MAX_GRENADES, WEAPONS } from "./sim/data";
+import { BOT_LEVELS, GRENADES, MAX_GRENADES, WEAPONS } from "./sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "./sim/data";
-import { MAPS } from "./sim/map";
 import type { MapId } from "./sim/map";
 import { KIND_LABEL } from "./sim/game";
 import type { BuyItem, Mode, Player, Side } from "./sim/game";
@@ -21,29 +20,36 @@ import type { Profile } from "./client/skins";
 import { weaponModel } from "./client/models";
 import { loadAssets } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
+import { TaskList } from "./Tasks";
+import { MODE_NAME } from "./ui";
+import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
+import { Lobby, NetNote, useOnline } from "./Online";
+import { StoreBox } from "./Store";
+import { useAppIdentity } from "./client/store";
+import { normalizeRoom } from "../../lib/play-online";
 import "./nullpegel.css";
 
-type Screen = "menu" | "play" | "inventory" | "settings" | "game" | "over";
-const LEVELS: BotLevel[] = ["leicht", "normal", "schwer", "experte"];
-const LEVEL_LABEL: Record<BotLevel, [string, string]> = { leicht: ["Leicht", "Easy"], normal: ["Normal", "Normal"], schwer: ["Schwer", "Hard"], experte: ["Experte", "Expert"] };
+type Screen = "menu" | "online" | "play" | "inventory" | "settings" | "game" | "over";
 const REASON_EN: Record<string, string> = { "Kaufphase vorbei": "Buy time is over", "Andere Fraktion": "Other faction", "Immer dabei": "Always carried", "Nur Deichwacht": "Dyke Watch only", "Schon vorhanden": "Already owned", "Maximal 4 Bojen": "Max. 4 grenades", "Zu wenig Geld": "Not enough money" };
 const NADE_EN: Record<GrenadeId, string> = { nebel: "Smoke buoy", blitz: "Flash buoy", spreng: "Blast buoy", brand: "Fire oil", koeder: "Sound decoy" };
 const isCoarse = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
 const rank = (xp: number) => { const lvl = Math.floor(Math.sqrt(xp / 60)) + 1, lo = (lvl - 1) ** 2 * 60, hi = lvl ** 2 * 60; return { lvl, k: (xp - lo) / (hi - lo), next: hi - xp }; };
 const fmt = (s: number) => { const v = Math.max(0, Math.ceil(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; };
 
+const PAD_HELP: [string, string, string][] = [["RT / R2", "schießen", "shoot"], ["LT / L2", "zielen", "aim"], ["A / ✕", "springen", "jump"], ["B / ○", "ducken", "crouch"], ["X / □", "nachladen", "reload"], ["Y / △", "Waffe wechseln", "switch weapon"], ["RB / R1", "anbringen, abschalten, aufheben", "plant, defuse, pick up"], ["LB / L1", "Bojen", "grenades"], ["↑", "Kaufmenü", "buy menu"], ["↓", "Messer", "knife"], ["←", "zeigen", "point"], ["→", "Resonator", "resonator"], ["L3", "leise gehen", "walk"], ["Menü", "Pause", "pause"]];
+
 interface BuyCat { id: string; de: string; en: string; items: BuyItem[] }
 const BUY_CATS: BuyCat[] = [
-  { id: "pistol", de: "Pistolen", en: "Pistols", items: ["moewe", "krabbe", "anker"] },
-  { id: "smg", de: "Nahkampf", en: "Close range", items: ["stint", "kescher"] },
-  { id: "rifle", de: "Gewehre", en: "Rifles", items: ["lotse", "brecher", "dorn"] },
-  { id: "heavy", de: "Schwer", en: "Heavy", items: ["leuchtturm", "walross"] },
   { id: "gear", de: "Ausrüstung", en: "Equipment", items: ["vest", "vestHelmet", "kit"] },
+  { id: "pistol", de: "Pistolen", en: "Pistols", items: ["moewe", "krabbe", "anker"] },
+  { id: "mid", de: "Mittlere Klasse", en: "Mid-tier", items: ["stint", "kescher", "walross"] },
+  { id: "rifle", de: "Gewehre", en: "Rifles", items: ["lotse", "brecher", "dorn", "leuchtturm"] },
   { id: "nade", de: "Bojen", en: "Grenades", items: ["nebel", "blitz", "spreng", "brand", "koeder"] },
 ];
 
 export default function Nullpegel() {
-  const nav = useNavigate();
+  const nav = useNavigate(), loc = useLocation(); useAppIdentity();
+  const [invited] = useState(() => normalizeRoom(new URLSearchParams(loc.search).get("room") ?? ""));
   const canvas = useRef<HTMLCanvasElement>(null), overlay = useRef<HTMLCanvasElement>(null), eng = useRef<Engine | null>(null);
   const [settings, setSettingsState] = useState<Settings>(() => { const s = loadSettings(); if (!localStorage.getItem("nullpegel.settings.v1")) s.lang = getLanguage() === "en" ? "en" : "de"; return s; });
   const [screen, setScreen] = useState<Screen>("menu");
@@ -56,6 +62,13 @@ export default function Nullpegel() {
   const [touch] = useState(isCoarse);
   const [glFail, setGlFail] = useState(false);
   const L = useCallback((de: string, en: string) => (settings.lang === "en" ? en : de), [settings.lang]);
+  const net = useOnline({
+    eng, skins: () => eng.current?.skinMap() ?? {}, L,
+    prepare: () => { let e = eng.current; if (e && e.settings.quality !== settingsRef.current.quality) { build(); e = eng.current; } setXpBefore(loadProfile().xp); return e; },
+    onGame: () => { const e = eng.current; if (!e) return; setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setScoreOpen(false); setConsoleOpen(false); setHud(e.hud()); if (!touch) e.paused = true; else e.ensureAudio(); },
+    onLobby: () => { eng.current?.commitXp(); eng.current?.toMenu(); setPaused(false); setBuyOpen(false); setConsoleOpen(false); setScoreOpen(false); setProfile(loadProfile()); setScreen("online"); },
+  });
+  const settingsRef = useRef(settings); settingsRef.current = settings;
   const uiBlock = buyOpen || paused || consoleOpen || !started;
 
   const mapRef = useRef<MapId>(setup.map); mapRef.current = setup.map;
@@ -64,9 +77,9 @@ export default function Nullpegel() {
     if (!canvas.current || !overlay.current) return;
     eng.current?.destroy();
     try { eng.current = new Engine(canvas.current, overlay.current, loadSettings(), mapRef.current); } catch (e) { console.error(e); setGlFail(true); return; }
-    const e = eng.current; e.startLoop();
+    const e = eng.current; let debug = import.meta.env.DEV; try { debug ||= !!localStorage.getItem("nullpegel.debug"); } catch { /* blocked */ } if (debug) (window as unknown as { __np: Engine }).__np = e; e.startLoop();
     e.onLockChange = (locked) => { if (locked) { setStarted(true); setPaused(false); e.paused = false; } else if (e.game && !e.menuMode && !e.uiOpen && e.game.phase !== "over") { setPaused(true); e.paused = true; } };
-    e.onAction = (a) => { if (a === "buy") setBuyOpen((o) => !o); if (a === "score") setScoreOpen(true); if (a === "scoreUp") setScoreOpen(false); };
+    e.onAction = (a) => { if (a === "buy") setBuyOpen((o) => !o); if (a === "score") setScoreOpen(true); if (a === "scoreUp") setScoreOpen(false); if (a === "pause") { setPaused(true); e.paused = true; if (document.pointerLockElement) document.exitPointerLock(); } };
     e.onMatchEnd = () => { setScreen("over"); setBuyOpen(false); setScoreOpen(false); setProfile(loadProfile()); };
   }, []);
   const [load, setLoad] = useState<number | "error">(0), [tries, setTries] = useState(0); // models and textures; 1 = the engine runs
@@ -76,7 +89,9 @@ export default function Nullpegel() {
     return () => { off = true; eng.current?.destroy(); eng.current = null; };
   }, [build, tries]);
   useEffect(() => { if (load !== 1) return; const id = setTimeout(renderIcons, 900); return () => clearTimeout(id); }, [load]);
-  // browser autotest: #/nullpegel?autotest=1[&mode=dm&level=experte&speed=4] – a bot drives the local player, the match runs by itself
+  // an invitation opens the lobby at once
+  useEffect(() => { if (load === 1 && invited.length === 6) setScreen("online"); }, [load, invited]);
+  // browser autotest: #/spiele/nullpegel?autotest=1[&mode=dm&level=experte&speed=4] – a bot drives the local player, the match runs by itself
   useEffect(() => {
     const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest") || load !== 1) return;
     const id = setTimeout(() => {
@@ -92,13 +107,15 @@ export default function Nullpegel() {
   // global keys: console, Esc closes menus
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
-      if (screen !== "game") return;
+      if (screen !== "game") { if (ev.code === "Escape") { const all = document.querySelectorAll<HTMLElement>(".np-root [data-back]"); all[all.length - 1]?.click(); } return; }
+      if (ev.code === "Escape" && paused && performance.now() - pausedAt.current > 1400) { resume(); return; } // browsers refuse to catch the mouse again right after Esc
       if (ev.code === "Backquote" || ev.code === "F8") { ev.preventDefault(); setConsoleOpen((o) => !o); return; }
       if (ev.code === "Escape" && (buyOpen || consoleOpen)) { setBuyOpen(false); setConsoleOpen(false); return; }
       if (ev.code === "Escape" && touch && !paused) { setPaused(true); if (eng.current) eng.current.paused = true; }
     };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
-  }, [screen, buyOpen, consoleOpen, paused, touch]);
+  }, [screen, buyOpen, consoleOpen, paused, touch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pausedAt = useRef(0); useEffect(() => { if (paused) pausedAt.current = performance.now(); }, [paused]);
   // closing a menu returns to the game on desktop (re-lock; keyboard events count as a user gesture)
   const resume = useCallback(() => { const e = eng.current; if (!e) return; setPaused(false); setBuyOpen(false); setConsoleOpen(false); e.uiOpen = false; e.paused = false; setStarted(true); if (!touch) e.lock(); }, [touch]);
   useEffect(() => { if (eng.current) eng.current.covered = screen === "inventory"; }, [screen]);
@@ -114,18 +131,19 @@ export default function Nullpegel() {
     setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setHud(e.hud());
     if (touch) { e.paused = false; e.ensureAudio(); } else e.paused = true;
   };
-  const toMenu = () => { eng.current?.commitXp(); eng.current?.toMenu(); setScreen("menu"); setPaused(false); setBuyOpen(false); setConsoleOpen(false); setProfile(loadProfile()); };
-  const leave = () => { toMenu(); nav("/minispiele"); };
+  const toMenu = () => { net.leave(); eng.current?.commitXp(); eng.current?.toMenu(); setScreen("menu"); setPaused(false); setBuyOpen(false); setConsoleOpen(false); setProfile(loadProfile()); };
+  const leave = () => { toMenu(); nav(window.matchMedia("(display-mode: standalone)").matches ? "/spiele/nullpegel" : "/games"); };
 
   const root = (
     <div className={`np-root ${touch ? "np-touch" : ""} ${settings.colorblind ? "np-cb" : ""}`} onContextMenu={(e) => e.preventDefault()}>
       <canvas ref={canvas} className="np-canvas" />
       <canvas ref={overlay} className="np-overlay" />
-      {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" onClick={() => nav("/minispiele")}>{L("Zurück", "Back")}</button></div>}
+      {glFail && <div className="np-panel np-center"><h2>WebGL</h2><p>{L("Dein Browser kann hier kein 3D darstellen. Bitte Hardwarebeschleunigung aktivieren oder einen anderen Browser versuchen.", "Your browser cannot render 3D here. Please enable hardware acceleration or try another browser.")}</p><button className="np-btn" data-back onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></div>}
       {load !== 1 && !glFail && <div className="np-load"><div className="np-kicker">NULLPEGEL</div>{load === "error"
-        ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" onClick={() => nav("/minispiele")}>{L("Zurück", "Back")}</button></>
+        ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" data-back onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></>
         : <><p>{L("Stadt wird aufgebaut", "Building the town")} · {Math.round(load * 100)} %</p><div className="np-loadbar" role="progressbar" aria-valuenow={Math.round(load * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${load})` }} /></div></>}</div>}
-      {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onQuit={leave} />}
+      {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
+      {load === 1 && screen === "online" && <Lobby L={L} net={net} invited={invited} onBack={() => { net.leave(); setScreen("menu"); }} />}
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} />}
       {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
@@ -134,9 +152,10 @@ export default function Nullpegel() {
       {screen === "game" && buyOpen && hud && <BuyMenu L={L} eng={eng} h={hud} onClose={() => setBuyOpen(false)} lang={settings.lang} />}
       {screen === "game" && scoreOpen && <Scoreboard L={L} eng={eng} />}
       {screen === "game" && consoleOpen && <Console eng={eng} onClose={() => setConsoleOpen(false)} L={L} />}
-      {screen === "game" && !started && !paused && <div className="np-click" onClick={resume}><div className="np-panel np-center"><div className="np-kicker">{L("Bereit", "Ready")}</div><h2>{L("Klicken zum Spielen", "Click to play")}</h2><Keys L={L} s={settings} /></div></div>}
-      {screen === "game" && paused && <PauseMenu L={L} onResume={resume} onSettings={() => setScreen("settings")} onMenu={toMenu} s={settings} />}
-      {screen === "over" && <MatchOver L={L} eng={eng} xpBefore={xpBefore} onAgain={startMatch} onMenu={toMenu} lang={settings.lang} />}
+      {screen === "game" && !started && !paused && <div className="np-click" data-pad tabIndex={-1} onClick={resume}><div className="np-panel np-center"><div className="np-kicker">{L("Bereit", "Ready")}</div><h2>{L("Klicken zum Spielen", "Click to play")}</h2><Keys L={L} s={settings} /></div></div>}
+      {screen === "game" && paused && <PauseMenu L={L} onResume={resume} onSettings={() => setScreen("settings")} onMenu={toMenu} s={settings} online={net.playing} />}
+      {screen === "game" && net.playing && <NetNote L={L} eng={eng} net={net} />}
+      {screen === "over" && <MatchOver L={L} eng={eng} xpBefore={xpBefore} onAgain={net.playing ? net.again : startMatch} againLabel={net.playing ? net.isHost ? undefined : L("Zur Lobby", "To the lobby") : undefined} onMenu={toMenu} lang={settings.lang} />}
     </div>
   );
   return createPortal(root, document.body);
@@ -146,22 +165,27 @@ export default function Nullpegel() {
 function Brand({ small }: { small?: boolean }) {
   return <div className={`np-brand ${small ? "sm" : ""}`}><span className="np-gauge" aria-hidden="true"><i /><i /><i /><i /><i /></span><b>NULL<span>PEGEL</span></b></div>;
 }
-function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onQuit }: { L: (d: string, e: string) => string; profile: Profile; onPlay: () => void; onTrain: () => void; onInv: () => void; onSettings: () => void; onQuit: () => void }) {
+function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onOnline, onQuit, lang, openStore }: { L: (d: string, e: string) => string; profile: Profile; onPlay: () => void; onTrain: () => void; onInv: () => void; onSettings: () => void; onOnline: () => void; onQuit: () => void; lang: string; openStore: boolean }) {
   const r = rank(profile.xp);
   return (
     <div className="np-menu">
       <div className="np-menu-col">
         <Brand />
         <p className="np-tag">{L("Taktischer 5-gegen-5-Shooter an der Nordseeküste. Deichwacht gegen Brandung – in der Schleuse „Siel“ und in der „Werft“.", "Tactical 5v5 shooter on the North Sea coast. Dyke Watch versus Breakers – in the lock “Siel” and the shipyard “Werft”.")}</p>
+        {openStore && <StoreBox L={L} lang={lang} open />}
         <nav className="np-nav">
           <button className="np-btn big primary" onClick={onPlay}>{L("Spielen", "Play")}<small>{L("Match gegen Bots", "Match vs bots")}</small></button>
+          <button className="np-btn big" onClick={onOnline}>{L("Mit Freunden", "With friends")}<small>{L("Online, 2 bis 8 Leute, Bots füllen auf", "Online, 2 to 8 people, bots fill up")}</small></button>
           <button className="np-btn big" onClick={onTrain}>{L("Training", "Training")}<small>{L("Ziele, Rückstoß, Bojen", "Targets, recoil, grenades")}</small></button>
           <button className="np-btn big" onClick={onInv}>{L("Inventar", "Inventory")}<small>{L("Lackierungen, Messer, Handschuhe", "Finishes, knives, gloves")}</small></button>
           <button className="np-btn big" onClick={onSettings}>{L("Einstellungen", "Settings")}<small>{L("Steuerung, Grafik, Ton, Fadenkreuz", "Controls, graphics, audio, crosshair")}</small></button>
           <button className="np-btn big ghost" onClick={onQuit}>{L("Beenden", "Quit")}<small>{L("Zurück zu den Spielen", "Back to the games")}</small></button>
         </nav>
+        <div className="np-tasks-m"><TaskList L={L} /></div>
+        {!openStore && <StoreBox L={L} lang={lang} open={false} />}
       </div>
       <div className="np-menu-side">
+        <TaskList L={L} />
         <div className="np-card np-rank">
           <div className="np-kicker">{L("Dienstgrad", "Rank")}</div>
           <div className="np-rank-row"><b>{r.lvl}</b><div><div className="np-bar"><i style={{ width: `${Math.round(r.k * 100)}%` }} /></div><small>{profile.xp} XP · {L(`noch ${r.next} bis Stufe ${r.lvl + 1}`, `${r.next} to level ${r.lvl + 1}`)}</small></div></div>
@@ -174,25 +198,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onSettings, onQuit }: { 
     </div>
   );
 }
-function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string; sub?: string }[]; onChange: (v: T) => void }) {
-  return <div className="np-seg">{options.map((o) => <button key={String(o.v)} className={o.v === value ? "on" : ""} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.label}{o.sub && <small>{o.sub}</small>}</button>)}</div>;
-}
 interface Setup { mode: Mode; side: Side; level: BotLevel; map: MapId }
-/** Small plan of a map, drawn from the real layout. */
-function MapPlan({ id }: { id: MapId }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const m = MAPS[id](), c = ref.current; if (!c) return; const k = 3; c.width = m.d * k; c.height = m.w * k; const x = c.getContext("2d"); if (!x) return;
-    // turned by 90° so that the plan fits a wide card: defence right, attack left
-    for (let z = 0; z < m.d; z++) for (let i = 0; i < m.w; i++) { const e = m.cells[z * m.w + i]; if (e.ch === "#") continue; x.fillStyle = e.ch === "b" ? "#123a44" : e.ch === "~" ? "#2b7480" : e.ch === "A" || e.ch === "B" ? "#f2c230" : e.top > 1.05 ? "#3a4d54" : e.top > 0.3 ? "#63777e" : "#93a5aa"; x.fillRect((m.d - 1 - z) * k, i * k, k, k); }
-    x.fillStyle = "#10282d"; x.font = "bold 30px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; for (const s of m.sites) x.fillText(s.id, (m.d - s.center.z) * k, s.center.x * k);
-  }, [id]);
-  return <canvas ref={ref} className="np-plan" aria-hidden="true" />;
-}
-const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
-  { v: "siel", name: "Siel", de: "Alte Hafenstadt · enge Mitte, Spülkanal", en: "old harbour town · tight middle, flush channel" },
-  { v: "werft", name: "Werft", de: "Sandiges Werftviertel · Helling, Segelhaus", en: "sandy shipyard quarter · slipway, sail loft" },
-];
 function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: string) => string; setup: Setup; setSetup: (s: Setup) => void; onBack: () => void; onStart: () => void }) {
   return (
     <div className="np-screen">
@@ -203,24 +209,26 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
           { v: "short", label: L("Kurzes Match", "Short match"), sub: L("bis 7 Runden", "first to 7") },
           { v: "match", label: L("Match", "Match"), sub: L("bis 13, Verlängerung", "first to 13, overtime") },
           { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer, sofort wieder da", "30 kills, instant respawn") },
+          { v: "team", label: L("Teamkampf", "Team battle"), sub: L("5 gegen 5 ohne Runden, bis 60", "5 vs 5 without rounds, first to 60") },
+          { v: "ladder", label: L("Waffenleiter", "Weapon ladder"), sub: L("mit jeder Waffe treffen, am Ende das Messer", "score with every weapon, the knife last") },
           { v: "train", label: L("Training", "Training"), sub: L("Ziele, Bojenbahnen, unendlich Munition", "targets, grenade arcs, infinite ammo") },
         ]} />
         {setup.mode !== "train" && <>
           <label className="np-label">{L("Karte", "Map")}</label>
           <div className="np-maps">{MAP_LIST.map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
         </>}
-        {setup.mode !== "train" && setup.mode !== "dm" && <>
+        {setup.mode !== "train" && setup.mode !== "dm" && setup.mode !== "ladder" && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
-            { v: 1, label: "Brandung", sub: L("Angriff · Resonator anbringen", "attack · plant the resonator") },
-            { v: 0, label: "Deichwacht", sub: L("Verteidigung · Stationen halten", "defence · hold the stations") },
+            { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
+            { v: 0, label: "Deichwacht", sub: setup.mode === "team" ? L("Türkis", "teal") : L("Verteidigung · Stationen halten", "defence · hold the stations") },
           ]} />
         </>}
         {setup.mode !== "train" && <>
           <label className="np-label">{L("Bots", "Bots")}</label>
           <Seg value={setup.level} onChange={(level) => setSetup({ ...setup, level })} options={LEVELS.map((l) => { const r = BOT_LEVELS[l].react, ms = `${Math.round(r[0] * 1000)}–${Math.round(r[1] * 1000)} ms`; return { v: l, label: L(...LEVEL_LABEL[l]), sub: L(`Reaktion ${ms}`, `reaction ${ms}`) }; })} />
         </>}
-        <footer><button className="np-btn ghost" onClick={onBack}>{L("Zurück", "Back")}</button><button className="np-btn primary" onClick={onStart}>{L("Los geht's", "Start")}</button></footer>
+        <footer><button className="np-btn ghost" data-back onClick={onBack}>{L("Zurück", "Back")}</button><button className="np-btn primary" onClick={onStart}>{L("Los geht's", "Start")}</button></footer>
       </div>
     </div>
   );
@@ -229,13 +237,14 @@ function Keys({ L, s }: { L: (d: string, e: string) => string; s: Settings }) {
   const k = (a: Action) => <kbd>{keyName(s.keys[a])}</kbd>;
   return <div className="np-keys">
     <span>{k("fwd")}{k("left")}{k("back")}{k("right")} {L("laufen", "move")}</span><span>{k("walk")} {L("leise", "walk")}</span><span>{k("crouch")} {L("ducken", "crouch")}</span><span>{k("jump")} {L("springen", "jump")}</span>
-    <span>{k("buy")} {L("kaufen", "buy")}</span><span>{k("use")} {L("anbringen / abschalten", "plant / defuse")}</span><span>{k("reload")} {L("nachladen", "reload")}</span><span>{k("score")} {L("Punkte", "score")}</span><span><kbd>^</kbd> {L("Konsole", "console")}</span>
+    <span>{k("buy")} {L("kaufen", "buy")}</span><span>{k("use")} {L("anbringen / abschalten", "plant / defuse")}</span><span>{k("reload")} {L("nachladen", "reload")}</span><span>{k("score")} {L("Punkte", "score")}</span><span>{k("ping")} {L("zeigen", "point")}</span><span><kbd>^</kbd> {L("Konsole", "console")}</span>
   </div>;
 }
-function PauseMenu({ L, onResume, onSettings, onMenu, s }: { L: (d: string, e: string) => string; onResume: () => void; onSettings: () => void; onMenu: () => void; s: Settings }) {
+function PauseMenu({ L, onResume, onSettings, onMenu, s, online }: { L: (d: string, e: string) => string; onResume: () => void; onSettings: () => void; onMenu: () => void; s: Settings; online: boolean }) {
   return <div className="np-dim"><div className="np-panel np-center np-pause">
-    <div className="np-kicker">{L("Pause", "Paused")}</div><h2>{L("Spiel angehalten", "Game paused")}</h2>
-    <nav className="np-nav"><button className="np-btn primary" onClick={onResume}>{L("Weiter", "Resume")}</button><button className="np-btn" onClick={onSettings}>{L("Einstellungen", "Settings")}</button><button className="np-btn ghost" onClick={onMenu}>{L("Match verlassen", "Leave match")}</button></nav>
+    <div className="np-kicker">{L("Pause", "Paused")}</div><h2>{online ? L("Das Spiel läuft weiter", "The match goes on") : L("Spiel angehalten", "Game paused")}</h2>
+    <nav className="np-nav"><button className="np-btn primary" data-back onClick={onResume}>{L("Weiter", "Resume")}</button><button className="np-btn" onClick={onSettings}>{L("Einstellungen", "Settings")}</button><button className="np-btn ghost" onClick={onMenu}>{L("Match verlassen", "Leave match")}</button></nav>
+    <TaskList L={L} />
     <Keys L={L} s={s} />
   </div></div>;
 }
@@ -243,63 +252,65 @@ function PauseMenu({ L, onResume, onSettings, onMenu, s }: { L: (d: string, e: s
 // ---------------------------------------------------------------- HUD
 function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: Hud; s: Settings; touch: boolean }) {
   // on touch the buttons are labelled E and Kauf, so the hints name those instead of keyboard keys
-  const kn = (k: string) => touch ? (k === s.keys.buy ? "Kauf" : "E") : keyName(k);
+  const kn = (k: string) => h.pad ? (k === s.keys.buy ? L("Steuerkreuz ↑", "D-pad ↑") : "RB / R1") : touch ? (k === s.keys.buy ? "Kauf" : "E") : keyName(k);
   const mine = h.mySide === 0 ? "dw" : "br", theirs = h.mySide === 0 ? "br" : "dw";
-  const phase = h.phase === "buy" ? L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.mode === "dm" ? L("Jeder gegen jeden", "Free for all") : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
+  const phase = h.phase === "buy" ? L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.arena ? L(...MODE_NAME[h.mode]) : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
   const low = h.phase === "live" && h.left < 10 || h.phase === "planted" && h.left < 10;
   const lowHp = h.hp <= 25;
   let hint = "";
   if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
   else if (h.alive && h.resonator && h.phase === "live") hint = L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
-  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
+  else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
-  else if (h.canBuy && h.phase === "buy") hint = L(`[${kn(s.keys.buy)}] Kaufmenü`, `[${kn(s.keys.buy)}] buy menu`);
+  else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü · noch ${Math.ceil(h.buyLeft)} s`, `[${kn(s.keys.buy)}] buy menu · ${Math.ceil(h.buyLeft)} s left`);
   return (
-    <div className="np-hud">
+    <div className={`np-hud ${h.recap ? "down" : ""}`}>
       <div className="np-top">
-        {h.mode === "dm" || h.mode === "train" ? <div className="np-clock solo"><div className="np-clock-face"><b className={low ? "warn" : ""}>{h.mode === "train" ? "∞" : fmt(h.left)}</b><small>{phase}</small></div></div> :
+        {h.ffa || h.mode === "train" ? <div className="np-clock solo"><div className="np-clock-face"><b className={low ? "warn" : ""}>{h.mode === "train" ? "∞" : fmt(h.left)}</b><small>{phase}</small></div>{h.ffa && <div className="np-place"><b>{L(`Platz ${h.place}`, `#${h.place}`)}</b><small>{h.ladder ? L(`Stufe ${h.ladder.n} von ${h.ladder.of}`, `Step ${h.ladder.n} of ${h.ladder.of}`) : `${h.kills} / ${h.dmLimit}`}{h.ladder?.next && <> · {L("dann", "next")} {h.ladder.next}</>}</small></div>}</div> :
         <div className="np-clock">
-          <div className={`np-team ${mine}`}><b>{h.score[0]}</b><Pips n={h.aliveMine} side={mine} /></div>
+          <div className={`np-team ${mine}`}><b>{h.score[0]}</b>{!h.arena && <Pips n={h.aliveMine} side={mine} />}</div>
           <div className="np-clock-face"><b className={low ? "warn" : ""}>{fmt(h.left)}</b><small>{phase}</small>{h.res === "planted" && <i className="np-res-dot" />}</div>
-          <div className={`np-team ${theirs}`}><b>{h.score[1]}</b><Pips n={h.aliveEnemy} side={theirs} /></div>
+          <div className={`np-team ${theirs}`}><b>{h.score[1]}</b>{!h.arena && <Pips n={h.aliveEnemy} side={theirs} />}</div>
         </div>}
         {h.flood > 0 && <div className="np-flood"><span>{L("Flutpegel", "Flood level")}</span><div className="np-bar water"><i style={{ width: `${Math.round(h.flood * 100)}%` }} /></div></div>}
       </div>
-      <div className="np-zone">{h.zone}</div>
+      {h.zone && <div className="np-zone"><span>{h.zone}</span></div>}
       {s.showFps && <div className="np-fps">{h.fps} FPS</div>}
       <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}</span><em>{icon(k.w) ? <img className="np-ico" src={icon(k.w)} alt={WNAME(k.w)} /> : WNAME(k.w)}{k.head ? " ◎" : ""}{k.wall ? " ⟂" : ""}</em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
       <div className="np-radio">{h.radio.map((r, i) => <div key={`${r.t}-${i}`}>{r.who && <b>{r.who}:</b>} {r.text}</div>)}</div>
       {h.banner && <div className={`np-banner ${h.banner.tone}`} key={h.banner.t}><b>{h.banner.title}</b>{h.banner.sub && <small>{h.banner.sub}</small>}</div>}
-      {h.spectating && <div className="np-spec">{L("Zuschauen", "Spectating")}: <b>{h.name}</b> <small>{L("Klick: nächster Mitspieler", "Click: next teammate")}</small></div>}
-      {!h.alive && !h.spectating && h.mode !== "dm" && <div className="np-spec">{L("Ausgeschaltet – nächste Runde gehts weiter", "Eliminated – back next round")}</div>}
-      {!h.alive && h.mode === "dm" && <div className="np-spec">{L("Gleich wieder dabei …", "Respawning …")}</div>}
+      {h.medals.length > 0 && !h.recap && <div className="np-medals">{h.medals.map((m) => <div key={`${m.t}-${m.de}`}><b>{L(m.de, m.en)}</b><small>+{m.xp} XP</small></div>)}</div>}
+      {h.recap && <div className="np-recap">
+        <header>{h.recap.name ? <>{L("Ausgeschaltet von", "Taken out by")} <b className={h.recap.side === 0 ? "dw" : "br"}>{h.recap.name}</b></> : <b>{L("Ausgeschaltet", "Taken out")}</b>}{h.recap.hp > 0 && <span>{L(`noch ${h.recap.hp} Leben`, `${h.recap.hp} health left`)}</span>}</header>
+        <p>{icon(h.recap.w) && <img className="np-ico" src={icon(h.recap.w)} alt="" />}{WNAME(h.recap.w)}{h.recap.head && ` · ${L("Kopftreffer", "headshot")}`}{h.recap.name && ` · ${Math.round(h.recap.dist)} m`}</p>
+        {h.recap.name && <p className="np-muted">{L(`Bekommen: ${h.recap.got} in ${h.recap.gotN} Treffern · Ausgeteilt: ${h.recap.gave} in ${h.recap.gaveN}`, `Taken: ${h.recap.got} in ${h.recap.gotN} hits · Dealt: ${h.recap.gave} in ${h.recap.gaveN}`)}</p>}
+        {(h.arena || h.spectating) && <footer>{h.arena ? L("Gleich wieder dabei …", "Respawning …") : <>{L("Zuschauen", "Spectating")}: <b>{h.name}</b></>}</footer>}
+      </div>}
+      {h.spectating && !h.recap && !h.arena && <div className="np-spec">{L("Zuschauen", "Spectating")}: <b>{h.name}</b> <small>{h.pad ? L("A / ✕: nächster Mitspieler", "A / ✕: next teammate") : touch ? L("⤒: nächster Mitspieler", "⤒: next teammate") : L("Klick: nächster Mitspieler", "Click: next teammate")}</small></div>}
+      {!h.alive && !h.spectating && !h.recap && !h.arena && <div className="np-spec">{L("Ausgeschaltet – nächste Runde gehts weiter", "Eliminated – back next round")}</div>}
+      {!h.alive && !h.recap && h.arena && <div className="np-spec">{L("Gleich wieder dabei …", "Respawning …")}</div>}
       {(h.plant > 0 || h.defuse > 0) && <div className="np-progress"><span>{h.plant > 0 ? L("Resonator wird angebracht", "Planting resonator") : L("Resonator wird abgeschaltet", "Shutting down resonator")}</span><div className="np-bar"><i style={{ width: `${Math.round((h.plant || h.defuse) * 100)}%` }} /></div></div>}
       {hint && <div className="np-hint">{hint}</div>}
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
-        <div className="np-dial"><Dial k={h.hp / 100} color={lowHp ? "#ff5a4a" : "#5cf2a8"} /><b>{h.hp}</b><small>{L("Leben", "Health")}</small></div>
-        <div className="np-dial"><Dial k={h.armor / 100} color="#8fc7ff" /><b>{h.armor}</b><small>{L("Weste", "Vest")}</small>{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</div>
+        <div className="np-stat hp" aria-label={L(`${h.hp} Leben`, `${h.hp} health`)}><small>{L("Leben", "Health")}</small><b>{h.hp}</b><i><u style={{ transform: `scaleX(${h.hp / 100})` }} /></i></div>
+        <div className="np-stat ar" aria-label={L(`${h.armor} Weste`, `${h.armor} vest`)}><small>{L("Weste", "Vest")}{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</small><b>{h.armor}</b><i><u style={{ transform: `scaleX(${h.armor / 100})` }} /></i></div>
+        {!h.arena && h.mode !== "train" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
         {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
-        {h.mode !== "dm" && h.mode !== "train" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
       </div>
       <div className="np-arms">
-        <div className="np-ammo">{h.ammo >= 0 ? <><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>/ {h.reserve}</span></> : <b className="sm">{h.weapon}</b>}{h.reloading && <em>{L("lädt …", "reloading …")}</em>}</div>
-        <div className="np-wname">{h.ammo >= 0 && h.weapon}</div>
         <div className="np-slots">
-          {h.primary && <span className={h.slot === 1 ? "on" : ""}><kbd>1</kbd>{h.primary}</span>}
-          {h.secondary && <span className={h.slot === 2 ? "on" : ""}><kbd>2</kbd>{h.secondary}</span>}
-          <span className={h.slot === 3 ? "on" : ""}><kbd>3</kbd>{L("Messer", "Knife")}</span>
-          {h.nades.length > 0 && <span className={h.slot === 4 ? "on" : ""}><kbd>4</kbd>{h.nades.map((n, i) => <i key={i} className={`np-nade ${n}`} title={GRENADES[n].name} />)}</span>}
-          {h.resonator && <span className={`res ${h.slot === 5 ? "on" : ""}`}><kbd>5</kbd>Resonator</span>}
+          {h.resonator && <span className={`res ${h.slot === 5 ? "on" : ""}`}>Resonator<kbd>5</kbd></span>}
+          {h.nades.length > 0 && <span className={h.slot === 4 ? "on" : ""}>{h.nades.map((n, i) => <i key={i} className={`np-nade ${n}`} title={GRENADES[n].name} />)}<kbd>4</kbd></span>}
+          <span className={h.slot === 3 ? "on" : ""}>{L("Messer", "Knife")}<kbd>3</kbd></span>
+          {h.secondary && <span className={h.slot === 2 ? "on" : ""}>{h.secondary}<kbd>2</kbd></span>}
+          {h.primary && <span className={h.slot === 1 ? "on" : ""}>{h.primary}<kbd>1</kbd></span>}
         </div>
+        <div className="np-ammo"><small>{h.reloading ? (h.quiet ? L("lädt leise …", "quiet reload …") : L("lädt …", "reloading …")) : h.weapon}{!h.reloading && h.fn && <i>{h.fn}</i>}</small>{h.ammo >= 0 && <div><b className={h.ammo <= Math.ceil(h.mag * 0.2) ? "warn" : ""}>{h.ammo}</b><span>{h.perMag > 1 ? <><svg viewBox="0 0 10 14" aria-label={L("Magazine", "magazines")}><path d="M2 1h6l1 12H3z" fill="currentColor" /></svg>{Math.ceil(h.reserve / h.perMag)}</> : `/ ${h.reserve}`}</span></div>}{h.ammo >= 0 && <em className="np-fill"><i style={{ width: `${Math.min(100, (h.ammo / Math.max(1, h.mag)) * 100)}%` }} /></em>}</div>
       </div>
     </div>
   );
 }
 function Pips({ n, side }: { n: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
-function Dial({ k, color }: { k: number; color: string }) {
-  const r = 22, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, k));
-  return <svg viewBox="0 0 54 54" className="np-dial-svg" aria-hidden="true"><circle cx="27" cy="27" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="5" /><circle cx="27" cy="27" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * v * 0.75} ${c}`} transform="rotate(135 27 27)" />{Array.from({ length: 9 }, (_, i) => { const a = (135 + i * 33.75) * Math.PI / 180; return <line key={i} x1={27 + Math.cos(a) * 15} y1={27 + Math.sin(a) * 15} x2={27 + Math.cos(a) * 17.5} y2={27 + Math.sin(a) * 17.5} stroke="rgba(242,194,48,0.55)" strokeWidth="1" />; })}</svg>;
-}
 
 // ---------------------------------------------------------------- buy menu
 function itemName(it: BuyItem, lang: string) {
@@ -318,29 +329,32 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
   renderIcons();
   useEffect(() => { if (!h.canBuy) onClose(); }, [h.canBuy]); // eslint-disable-line react-hooks/exhaustive-deps
   const e = eng.current, g = e?.game, me = e?.me;
-  const mates = g && me ? g.players.filter((p) => p !== me && p.alive && p.squad === me.squad && !p.dummy && g.cfg.mode !== "dm") : [];
-  const act = useCallback((it: BuyItem, sell = false) => { const e2 = eng.current; if (!e2?.game || !e2.me) return; if (sell) e2.game.sell(e2.me, it); else e2.game.buy(e2.me, it, forId); force((x) => x + 1); }, [eng, forId]);
+  const mates = g && me ? g.players.filter((p) => p !== me && p.alive && p.squad === me.squad && !p.dummy && !g.arena) : [];
+  const act = useCallback((it: BuyItem, sell = false) => { const e2 = eng.current; if (!e2?.game || !e2.me) return; if (sell) e2.sell(it, forId); else e2.buy(it, forId); force((x) => x + 1); }, [eng, forId]);
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
       const n = /^Digit([1-9])$/.exec(ev.code)?.[1]; if (!n) { if (ev.code === "Backspace") setCat(null); return; }
-      ev.preventDefault(); ev.stopPropagation(); const i = Number(n) - 1;
+      ev.preventDefault(); ev.stopPropagation(); const i = Number(n) - 1; if (cat === null && i === 7) { eng.current?.again(); force((x) => x + 1); return; } if (cat === null && i === 8) { eng.current?.auto(); force((x) => x + 1); return; }
       if (cat === null) { if (i < BUY_CATS.length) setCat(i); } else { const it = BUY_CATS[cat].items[i]; if (it) act(it); setCat(null); }
     };
     window.addEventListener("keydown", key, true); return () => window.removeEventListener("keydown", key, true);
   }, [cat, act]);
   if (!g || !me) return null;
-  const owned = (it: BuyItem) => me.primary?.id === it || me.secondary?.id === it || (it === "vest" && me.armor >= 100) || (it === "vestHelmet" && me.helmet) || (it === "kit" && me.kit);
-  const refundable = (it: BuyItem) => g.phase === "buy" && me.bought.some((b) => b.item === it);
-  const free = g.cfg.mode === "dm" || g.cfg.mode === "train";
+  const to = mates.find((m) => m.id === forId) ?? me; // everything below is about this person: prices, what they have, what can be given back
+  const owned = (it: BuyItem) => to.primary?.id === it || to.secondary?.id === it || (it === "vest" && to.armor >= 100) || (it === "vestHelmet" && to.armor >= 100 && to.helmet) || (it === "kit" && to.kit);
+  const refundable = (it: BuyItem) => g.refundable(me, it, forId) >= 0;
+  const free = g.arena || g.cfg.mode === "train";
   return (
     <div className="np-dim" onMouseDown={(ev) => { if (ev.target === ev.currentTarget) onClose(); }}>
       <div className="np-panel np-buy">
         <header>
           <div><div className="np-kicker">{L("Kaufmenü", "Buy menu")} · {g.side(me) === 0 ? "Deichwacht" : "Brandung"}</div><h2>{free ? L("Alles frei", "Everything free") : <>{me.money.toLocaleString("de-DE")} <small>Taler</small></>}</h2></div>
           <div className="np-buy-meta">
-            {g.phase === "buy" && <span className="np-chip">{L(`Kaufzeit ${Math.ceil(g.phaseEnd - g.time)} s`, `Buy time ${Math.ceil(g.phaseEnd - g.time)} s`)}</span>}
+            {!free && g.minNext(me) > 0 && <span className="np-chip" title={L("Auch wenn ihr diese Runde verliert", "Even if you lose this round")}>{L(`Nächste Runde mindestens ${g.minNext(me).toLocaleString("de-DE")}`, `Next round at least ${g.minNext(me).toLocaleString("en-GB")}`)}</span>}
+            {h.buyLeft > 0 && <span className="np-chip">{L(`Kaufzeit ${Math.ceil(h.buyLeft)} s`, `Buy time ${Math.ceil(h.buyLeft)} s`)}</span>}
             {mates.length > 0 && <label className="np-for">{L("Kaufen für", "Buy for")} <select value={forId} onChange={(ev) => setForId(Number(ev.target.value))}><option value={-1}>{L("mich", "me")}</option>{mates.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.money})</option>)}</select></label>}
-            <button className="np-btn ghost sm" onClick={onClose}>{L("Schließen", "Close")} <kbd>B</kbd></button>
+            {!free && <><button className="np-btn ghost sm" disabled={!e?.lastBuy.length} onClick={() => { e?.again(); force((x) => x + 1); }}>{L("Wie letzte Runde", "Same as last round")} <kbd>8</kbd></button><button className="np-btn ghost sm" onClick={() => { e?.auto(); force((x) => x + 1); }}>{L("Automatisch", "Auto buy")} <kbd>9</kbd></button></>}
+            <button className="np-btn ghost sm" data-back onClick={onClose}>{L("Schließen", "Close")} <kbd>B</kbd></button>
           </div>
         </header>
         <div className="np-buy-grid">
@@ -348,13 +362,13 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
             <section key={c.id} className={cat === ci ? "on" : ""}>
               <h3><kbd>{ci + 1}</kbd>{L(c.de, c.en)}</h3>
               {c.items.map((it, ii) => {
-                const why = g.buyable(me, it), own = owned(it), ref = refundable(it);
-                const nadeCount = it in GRENADES ? me.nades.filter((n) => n === it).length : 0;
+                const why = g.buyable(me, it, forId), own = owned(it), ref = refundable(it);
+                const nadeCount = it in GRENADES ? to.nades.filter((n) => n === it).length : 0;
                 return (
-                  <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
+                  <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""} ${icon(it) ? "" : "plain"}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
                     <span className="k">{cat === ci ? ii + 1 : ""}</span>
                     {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang)}</small></span>
-                    <span className="p">{free ? "—" : it === "vestHelmet" && me.armor >= 100 && !me.helmet ? EQUIP.vestHelmet - EQUIP.vest : g.price(it)}</span>
+                    <span className="p">{free ? "—" : g.priceFor(to, it)}</span>
                     {ref && <span className="r" onClick={(ev) => { ev.stopPropagation(); act(it, true); }} title={L("Zurückgeben", "Refund")}>↺</span>}
                   </button>
                 );
@@ -362,7 +376,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
             </section>
           ))}
         </div>
-        <footer className="np-buy-foot">{L(`Ziffern: Gruppe, dann Gegenstand · Rechtsklick oder ↺: in der Kaufzeit zurückgeben · höchstens ${MAX_GRENADES} Bojen`, `Digits: group, then item · right-click or ↺: refund during buy time · max ${MAX_GRENADES} grenades`)}{h.phase !== "buy" && !free && <b> · {L("Kaufzeit vorbei", "Buy time over")}</b>}</footer>
+        <footer className="np-buy-foot">{L(`Ziffern: Gruppe, dann Gegenstand · Rechtsklick oder ↺: in der Kaufzeit zurückgeben · höchstens ${MAX_GRENADES} Bojen`, `Digits: group, then item · right-click or ↺: refund during buy time · max ${MAX_GRENADES} grenades`)}{!h.canBuy && !free && <b> · {L("Kaufzeit vorbei", "Buy time over")}</b>}</footer>
       </div>
     </div>
   );
@@ -376,11 +390,11 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
     <tr key={p.id} className={`${p === me ? "me" : ""} ${p.alive ? "" : "dead"}`}>
       <td className="nm">{p.name}{p.resonator && <i className="np-res-ico" title="Resonator" />}</td><td>{p.stats.kills}</td><td>{p.stats.assists}</td><td>{p.stats.deaths}</td>
       <td>{Math.round(p.stats.damage / Math.max(1, g.round - (g.phase === "buy" ? 1 : 0)))}</td><td>{p.stats.kills ? Math.round(p.stats.hs / p.stats.kills * 100) : 0}%</td><td>{p.stats.mvp ? `★${p.stats.mvp}` : ""}</td>
-      <td>{p.squad === me.squad || g.cfg.mode === "dm" ? p.money : ""}</td>
+      <td>{p.squad === me.squad || g.arena ? ""  : ""}</td>
     </tr>
   ));
   const head = <thead><tr><th>{L("Name", "Name")}</th><th>K</th><th>A</th><th>T</th><th title={L("Schaden pro Runde", "Damage per round")}>SpR</th><th>{L("Kopf", "HS")}</th><th>MVP</th><th>{L("Geld", "Money")}</th></tr></thead>;
-  if (g.cfg.mode === "dm" || g.cfg.mode === "train") return <div className="np-score np-panel"><h2>{g.cfg.mode === "dm" ? L(`Jeder gegen jeden · bis ${g.dmLimit}`, `Free for all · first to ${g.dmLimit}`) : L("Training", "Training")}</h2><table>{head}<tbody>{rows(g.players.filter((p) => !p.dummy))}</tbody></table></div>;
+  if (g.ffa || g.cfg.mode === "train") return <div className="np-score np-panel"><h2>{g.ffa ? g.cfg.mode === "ladder" ? L("Waffenleiter · 2 Treffer je Waffe", "Weapon ladder · 2 kills per weapon") : L(`Jeder gegen jeden · bis ${g.dmLimit}`, `Free for all · first to ${g.dmLimit}`) : L("Training", "Training")}</h2><table>{head}<tbody>{rows(g.players.filter((p) => !p.dummy))}</tbody></table></div>;
   const squads: (0 | 1)[] = [me.squad, (1 - me.squad) as 0 | 1];
   return (
     <div className="np-score np-panel">
@@ -392,24 +406,25 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
 }
 
 // ---------------------------------------------------------------- match over
-function MatchOver({ L, eng, xpBefore, onAgain, onMenu, lang }: { L: (d: string, e: string) => string; eng: React.MutableRefObject<Engine | null>; xpBefore: number; onAgain: () => void; onMenu: () => void; lang: string }) {
+function MatchOver({ L, eng, xpBefore, onAgain, againLabel, onMenu, lang }: { L: (d: string, e: string) => string; eng: React.MutableRefObject<Engine | null>; xpBefore: number; onAgain: () => void; againLabel?: string; onMenu: () => void; lang: string }) {
   const g = eng.current?.game, me = eng.current?.me, p = loadProfile();
   if (!g || !me) return null;
-  const dm = g.cfg.mode === "dm", won = dm ? [...g.players].sort((a, b) => b.stats.kills - a.stats.kills)[0] === me : g.score[me.squad] > g.score[1 - me.squad];
+  const dm = g.ffa, won = g.won(me), draw = !dm && g.score[0] === g.score[1], place = 1 + g.players.filter((x) => x.stats.kills > me.stats.kills).length;
   const unlocks = [...SKINS.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...KNIVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...GLOVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name)];
   const st = me.stats;
   return (
-    <div className="np-dim"><div className={`np-panel np-over ${won ? "win" : "loss"}`}>
+    <div className="np-dim"><div className={`np-panel np-over ${won ? "win" : draw || dm ? "draw" : "loss"}`}>
       <div className="np-kicker">{L("Match beendet", "Match over")}</div>
-      <h1>{won ? L("Sieg", "Victory") : L("Niederlage", "Defeat")}</h1>
+      <h1>{won ? L("Sieg", "Victory") : draw ? L("Unentschieden", "Draw") : dm ? L(`Platz ${place}`, `Place ${place}`) : L("Niederlage", "Defeat")}</h1>
       {!dm && <div className="np-final"><b>{g.score[me.squad]}</b><span>:</span><b>{g.score[1 - me.squad]}</b></div>}
       <div className="np-stats">
         <div><b>{st.kills}</b><small>{L("Ausgeschaltet", "Kills")}</small></div><div><b>{st.deaths}</b><small>{L("Tode", "Deaths")}</small></div><div><b>{st.assists}</b><small>{L("Vorlagen", "Assists")}</small></div>
-        <div><b>{st.kills ? Math.round(st.hs / st.kills * 100) : 0}%</b><small>{L("Kopftreffer", "Headshots")}</small></div><div><b>{Math.round(st.damage / Math.max(1, g.round))}</b><small>{L("Schaden/Runde", "Damage/round")}</small></div><div><b>{st.mvp}</b><small>MVP</small></div>
+        <div><b>{st.kills ? Math.round(st.hs / st.kills * 100) : 0}%</b><small>{L("Kopftreffer", "Headshots")}</small></div><div><b>{Math.round(st.damage / Math.max(1, g.round))}</b><small>{g.arena ? L("Schaden", "Damage") : L("Schaden/Runde", "Damage/round")}</small></div>{g.arena ? <div><b>{place}</b><small>{L("Platz", "Place")}</small></div> : <div><b>{st.mvp}</b><small>MVP</small></div>}
       </div>
       <div className="np-xp"><span>+{p.xp - xpBefore} XP</span><div className="np-bar"><i style={{ width: `${Math.round(rank(p.xp).k * 100)}%` }} /></div><small>{L(`Stufe ${rank(p.xp).lvl}`, `Level ${rank(p.xp).lvl}`)}</small></div>
+      <TaskList L={L} />
       {unlocks.length > 0 && <div className="np-unlocks"><div className="np-kicker">{L("Neu freigeschaltet", "Newly unlocked")}</div>{unlocks.map((u) => <span key={u} className="np-chip gold">{u}</span>)}</div>}
-      <footer><button className="np-btn ghost" onClick={onMenu}>{L("Hauptmenü", "Main menu")}</button><button className="np-btn primary" onClick={onAgain}>{L("Nochmal", "Play again")}</button></footer>
+      <footer><button className="np-btn ghost" data-back onClick={onMenu}>{L("Hauptmenü", "Main menu")}</button><button className="np-btn primary" onClick={onAgain}>{againLabel ?? L("Nochmal", "Play again")}</button></footer>
     </div></div>
   );
 }
@@ -447,8 +462,14 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
           {tab === "ctl" && <>
             <Slider label={L("Mausempfindlichkeit", "Mouse sensitivity")} value={s.sens} min={0.1} max={4} step={0.05} onChange={(v) => set({ ...s, sens: v })} fmt={(v) => v.toFixed(2)} />
             <Slider label={L("Sichtfeld (horizontal)", "Field of view (horizontal)")} value={s.fov} min={70} max={110} step={1} onChange={(v) => set({ ...s, fov: v })} fmt={(v) => `${v}°`} />
+            <Slider label={L("Empfindlichkeit im Zielfernrohr", "Telescope sensitivity")} value={s.scopeSens} min={0.2} max={2.5} step={0.05} onChange={(v) => set({ ...s, scopeSens: v })} fmt={(v) => v.toFixed(2)} />
+            <Toggle label={L("Leises Nachladen umschalten statt halten", "Toggle quiet reload instead of holding")} sub={L("Beim Nachladen noch einmal tippen: leise. Noch einmal: wieder schnell.", "Tap again while reloading: quiet. Once more: fast again.")} value={s.quietToggle} onChange={(v) => set({ ...s, quietToggle: v })} />
             <Toggle label={L("Maus-Y umkehren", "Invert mouse Y")} value={s.invertY} onChange={(v) => set({ ...s, invertY: v })} />
             <Slider label={L("Waffenschwanken", "Weapon bob")} value={s.bob} min={0} max={1.5} step={0.05} onChange={(v) => set({ ...s, bob: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Slider label={L("Controller-Geschwindigkeit", "Controller speed")} value={s.padSens} min={0.3} max={2.5} step={0.05} onChange={(v) => set({ ...s, padSens: v })} fmt={(v) => v.toFixed(2)} />
+            <Toggle label={L("Zielhilfe für Handy und Controller", "Aim help for phone and controller")} sub={L("Die Sicht wird auf sichtbaren Gegnern langsamer und folgt ein wenig. Mit der Maus wirkt sie nie.", "The view slows down on visible enemies and follows a little. Never active with the mouse.")} value={s.aimHelp} onChange={(v) => set({ ...s, aimHelp: v })} />
+            <Toggle label={L("Vibration", "Vibration")} value={s.rumble} onChange={(v) => set({ ...s, rumble: v })} />
+            <details className="np-padhelp"><summary>{L("Belegung des Controllers", "Controller layout")}</summary><ul>{PAD_HELP.map(([k, de, en]) => <li key={k}><kbd>{k}</kbd>{L(de, en)}</li>)}</ul></details>
             <div className="np-binds">{(Object.keys(ACTION_LABEL) as Action[]).map((a) => <div key={a} className="np-bind"><span>{L(...ACTION_LABEL[a])}</span><button className={bind === a ? "wait" : ""} onClick={() => setBind(a)}>{bind === a ? L("Taste drücken …", "Press a key …") : keyName(s.keys[a])}</button></div>)}</div>
             <button className="np-btn ghost sm" onClick={() => set({ ...s, keys: { ...DEFAULT_KEYS } })}>{L("Tasten zurücksetzen", "Reset keys")}</button>
           </>}
@@ -456,8 +477,14 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <label className="np-label">{L("Qualität", "Quality")}</label>
             <Seg value={s.quality} onChange={(q) => set({ ...s, quality: q })} options={[{ v: 0, label: L("Niedrig", "Low"), sub: L("ohne Schatten", "no shadows") }, { v: 1, label: L("Mittel", "Medium"), sub: L("Schatten", "shadows") }, { v: 2, label: L("Hoch", "High"), sub: L("4K-Schatten", "4K shadows") }, { v: 3, label: L("Extra hoch", "Ultra"), sub: L("+ Leuchteffekt, volle Auflösung", "+ bloom, full resolution") }]} />
             <p className="np-note">{L("Schattenauflösung und Lampenzahl gelten ab dem nächsten Match, der Rest sofort.", "Shadow resolution and lamp count apply from the next match, the rest right away.")}</p>
+            <label className="np-label">{L("Eigene Waffe im Bild", "Your weapon in the picture")}</label>
+            <Slider label={L("Blickwinkel", "Opening angle")} value={s.view.fov} min={46} max={68} step={1} onChange={(v) => set({ ...s, view: { ...s.view, fov: v } })} fmt={(v) => `${v}°`} />
+            <Slider label={L("Abstand", "Distance")} value={s.view.dist} min={-6} max={10} step={1} onChange={(v) => set({ ...s, view: { ...s.view, dist: v } })} />
+            <Slider label={L("Höhe", "Height")} value={s.view.height} min={-5} max={5} step={0.5} onChange={(v) => set({ ...s, view: { ...s.view, height: v } })} />
+            <Slider label={L("Seite", "Side")} value={s.view.side} min={-6} max={6} step={0.5} onChange={(v) => set({ ...s, view: { ...s.view, side: v } })} />
+            <Toggle label={L("Waffe in der linken Hand", "Weapon in the left hand")} value={s.view.left} onChange={(v) => set({ ...s, view: { ...s.view, left: v } })} />
             <Slider label={L("Renderauflösung", "Render scale")} value={s.scale} min={0.5} max={1} step={0.05} onChange={(v) => set({ ...s, scale: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
-            <Toggle label={L("Auflösung automatisch senken, wenn es ruckelt", "Lower resolution automatically when it stutters")} value={s.autoRes} onChange={(v) => set({ ...s, autoRes: v })} />
+            <Toggle label={L("Grafik automatisch anpassen, wenn es ruckelt", "Adjust graphics automatically when it stutters")} value={s.autoRes} onChange={(v) => set({ ...s, autoRes: v })} />
             <Toggle label={L("Schatten", "Shadows")} value={s.shadows} onChange={(v) => set({ ...s, shadows: v })} />
             <label className="np-label">{L("Bildrate begrenzen", "Frame rate limit")}</label>
             <Seg value={s.fpsCap} onChange={(v) => set({ ...s, fpsCap: v })} options={[{ v: 0, label: L("Bildschirm", "Display") }, { v: 30, label: "30" }, { v: 60, label: "60" }, { v: 120, label: "120" }]} />
@@ -468,6 +495,7 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <Slider label={L("Effekte", "Effects")} value={s.vol.sfx} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, sfx: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Slider label={L("Musik", "Music")} value={s.vol.music} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, music: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Slider label={L("Umgebung", "Ambience")} value={s.vol.amb} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, amb: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Slider label={L("Funkstimme", "Radio voice")} value={s.vol.voice} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, voice: v } })} fmt={(v) => v < 0.02 ? L("aus", "off") : `${Math.round(v * 100)} %`} />
             <p className="np-note">{L("Kopfhörer empfohlen: Schritte und Schüsse kommen räumlich aus ihrer Richtung, hinter Wänden gedämpft.", "Headphones recommended: steps and shots come from their direction, muffled behind walls.")}</p>
           </>}
           {tab === "xh" && <CrosshairEditor L={L} s={s} set={set} />}
@@ -478,7 +506,7 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <button className="np-btn ghost sm" onClick={() => set({ ...DEFAULTS, lang: s.lang })}>{L("Alles zurücksetzen", "Reset everything")}</button>
           </>}
         </div>
-        <footer><button className="np-btn primary" onClick={onBack}>{L("Fertig", "Done")}</button></footer>
+        <footer><button className="np-btn primary" data-back onClick={onBack}>{L("Fertig", "Done")}</button></footer>
       </div>
     </div>
   );
@@ -565,7 +593,7 @@ function Inventory({ L, profile, setProfile, onBack, lang }: { L: (d: string, e:
           <div><div className="np-kicker">{L("Messer", "Knife")}</div><div className="np-seg">{KNIVES.map((k) => <button key={k.id} className={profile.knife === k.id ? "on" : ""} disabled={profile.xp < k.xp} onClick={() => setProfile({ ...profile, knife: k.id })}>{lang === "en" ? k.en : k.name}<small>{profile.xp < k.xp ? `${k.xp} XP` : ""}</small></button>)}</div></div>
           <div><div className="np-kicker">{L("Handschuhe", "Gloves")}</div><div className="np-seg">{GLOVES.map((k) => <button key={k.id} className={profile.glove === k.id ? "on" : ""} disabled={profile.xp < k.xp} onClick={() => setProfile({ ...profile, glove: k.id })}>{lang === "en" ? k.en : k.name}<small>{profile.xp < k.xp ? `${k.xp} XP` : ""}</small></button>)}</div></div>
         </div>
-        <footer><span className="np-muted">{L("XP gibt es für jedes Match: Treffer, Runden, Siege. Alles bleibt auf diesem Gerät.", "XP comes from every match: kills, rounds, wins. Everything stays on this device.")}</span><button className="np-btn primary" onClick={onBack}>{L("Fertig", "Done")}</button></footer>
+        <footer><span className="np-muted">{L("XP gibt es für jedes Match: Treffer, Runden, Siege. Alles bleibt auf diesem Gerät.", "XP comes from every match: kills, rounds, wins. Everything stays on this device.")}</span><button className="np-btn primary" data-back onClick={onBack}>{L("Fertig", "Done")}</button></footer>
       </div>
     </div>
   );
@@ -576,7 +604,7 @@ function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.Muta
   const stick = useRef<{ id: number; x: number; y: number } | null>(null), look = useRef<{ id: number; x: number; y: number } | null>(null);
   const [knob, setKnob] = useState<{ x: number; y: number; bx: number; by: number } | null>(null);
   const T = () => eng.current?.touch;
-  const lookMove = (dx: number, dy: number) => { const e = eng.current; if (!e) return; const k = 0.0042 * s.sens * (e.isScoped() ? 0.4 : 1); e.yaw -= dx * k; e.pitch = Math.max(-1.5, Math.min(1.5, e.pitch - dy * k * (s.invertY ? -1 : 1))); e.mdx += dx * 0.6; e.mdy += dy * 0.6; };
+  const lookMove = (dx: number, dy: number) => { const e = eng.current; if (!e) return; e.touchT = e.frameT; const k = 0.0042 * s.sens * e.zoomSens() * e.slow(); e.yaw -= dx * k; e.pitch = Math.max(-1.5, Math.min(1.5, e.pitch - dy * k * (s.invertY ? -1 : 1))); e.mdx += dx * 0.6; e.mdy += dy * 0.6; };
   const btn = (label: ReactNode, cls: string, down: () => void, up?: () => void) => <button className={`np-tb ${cls}`} onPointerDown={(e) => { e.preventDefault(); (e.target as Element).setPointerCapture?.(e.pointerId); eng.current?.ensureAudio(); down(); }} onPointerUp={() => up?.()} onPointerCancel={() => up?.()}>{label}</button>;
   const hold = (k: "jump" | "crouch" | "reload" | "use" | "alt") => [() => { const t = T(); if (t) t[k] = true; }, () => { const t = T(); if (t) t[k] = false; }] as const;
   return (
@@ -591,10 +619,11 @@ function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.Muta
       <div className="np-tbtns">
         <FireButton eng={eng} lookMove={lookMove} />
         {btn("◎", "alt", ...hold("alt"))}
-        {btn("⤒", "jump", ...hold("jump"))}
+        {btn("⤒", "jump", () => { const e = eng.current; if (e?.me && !e.me.alive) e.nextSpectate(); hold("jump")[0](); }, hold("jump")[1])}
         {btn("⤓", "crouch", ...hold("crouch"))}
         {btn("R", "reload", ...hold("reload"))}
         {btn("E", "use", ...hold("use"))}
+        {!h.ffa && h.mode !== "train" && btn("◆", "ping", () => eng.current?.point())}
         {btn("⇄", "swap", () => { const e = eng.current, me = e?.me; if (!e || !me) return; const order = [1, 2, 3, 4, 5].filter((x) => x === 1 ? !!me.primary : x === 2 ? !!me.secondary : x === 4 ? me.nades.length > 0 : x === 5 ? me.resonator : true); e.pendingSlot = order[(order.indexOf(me.slot) + 1) % order.length]; if (e.pendingSlot === 4 && me.nades.length) me.input.nade = me.nades[0]; })}
       </div>
       <div className="np-tmenu">

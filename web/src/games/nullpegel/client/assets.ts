@@ -1,10 +1,11 @@
 // Loads the models and scanned surfaces from public/nullpegel once and keeps them for the whole session.
-// Sources and licences: docs/nullpegel/README.md (Poly Haven CC0, Microsoft Rocketbox MIT); built by tools/nullpegel.
+// Sources and licences: ../README.md (Poly Haven CC0, Microsoft Rocketbox MIT); built by tools/nullpegel.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 
-export const SURFACES = ["plaster", "plaster2", "stone", "rubble", "ashlar", "cobble", "gravel", "oldroad", "roof", "planks", "beams", "cloth", "metal"] as const;
+export const SURFACES = ["plaster", "plaster2", "stone", "rubble", "ashlar", "cobble", "gravel", "oldroad", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass"] as const;
 export type Surface = (typeof SURFACES)[number];
 export const PROPS = ["cask", "drum", "chest", "mil", "gate", "lantern", "pot", "bucket", "ship"] as const;
 export type Prop = (typeof PROPS)[number];
@@ -28,17 +29,26 @@ export function loadAssets(onProgress: (k: number) => void): Promise<void> {
   job ??= run().then(() => { done = true; }).catch((e) => { job = null; throw e; });
   return job.finally(() => listeners.delete(onProgress));
 }
+/** The files store normals and UVs as small integers. The game merges and dyes raw geometry, so everything becomes plain floats once. */
+function plain(g: THREE.BufferGeometry) {
+  for (const [n, a] of Object.entries(g.attributes)) {
+    if (n === "skinIndex" || (a.array instanceof Float32Array && !(a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute)) continue;
+    const o = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) o[i * a.itemSize + k] = a.getComponent(i, k);
+    g.setAttribute(n, new THREE.BufferAttribute(o, a.itemSize));
+  }
+}
 async function run() {
-  const base = `${import.meta.env.BASE_URL}nullpegel/`, manager = new THREE.LoadingManager(), gl = new GLTFLoader(manager), img = new THREE.ImageBitmapLoader(manager), half = small();
+  // phones and tablets have their own files with half the picture size: a quarter of the graphics memory and less than half the download
+  const phone = small(), base = `${import.meta.env.BASE_URL}nullpegel/${phone ? "s/" : ""}`, manager = new THREE.LoadingManager(), gl = new GLTFLoader(manager), img = new THREE.ImageBitmapLoader(manager);
+  gl.setMeshoptDecoder(MeshoptDecoder);
   let n = 0; const total = SURFACES.length * 2 + 3 + PROPS.length + PEOPLE.length + GUNS.length, tick = () => { n++; for (const f of listeners) f(n / total); };
-  const picture = async (name: string, srgb: boolean, size: number) => {
-    // phones and tablets get half the resolution: a quarter of the graphics memory
-    img.setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none", ...(half ? { resizeWidth: size / 2, resizeQuality: "high" } : {}) });
-    const t = new THREE.Texture(await img.loadAsync(`${base}${name}.webp`)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = half ? 4 : 8; t.needsUpdate = true; tex.set(name, t); tick();
+  const picture = async (name: string, srgb: boolean) => {
+    img.setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
+    const t = new THREE.Texture(await img.loadAsync(`${base}${name}.webp`)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = phone ? 4 : 8; t.needsUpdate = true; tex.set(name, t); tick();
   };
   await Promise.all([
-    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true, 1024), picture(`${s}_n`, false, 1024)]), picture("sky", true, 4096), picture("ivy", true, 512),
+    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), picture("sky", true), picture("ivy", true),
     new HDRLoader(manager).loadAsync(`${base}sky_env.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; env = t; tick(); }),
-    ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; g.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) for (const k of [(me.material as THREE.MeshStandardMaterial).map, (me.material as THREE.MeshStandardMaterial).normalMap]) if (k) k.anisotropy = half ? 2 : 8; }); glb.set(m, g); tick(); }),
+    ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; g.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { plain(me.geometry); for (const k of [(me.material as THREE.MeshStandardMaterial).map, (me.material as THREE.MeshStandardMaterial).normalMap]) if (k) k.anisotropy = phone ? 2 : 8; } }); glb.set(m, g); tick(); }),
   ]);
 }

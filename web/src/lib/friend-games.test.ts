@@ -14,7 +14,7 @@ describe("friend game invites", () => {
   it("knows its ids, labels and addresses", () => {
     expect(isInviteGame("chess")).toBe(true);
     expect(isInviteGame("ttt")).toBe(true);
-    expect(isInviteGame("poker")).toBe(false); // a single-player game
+    expect(isInviteGame("tetris")).toBe(false); // no such game
     expect(isInviteGame("<script>")).toBe(false);
     expect(isInviteGame(undefined)).toBe(false);
     expect(gameLabel("c4")).toBe("Vier gewinnt");

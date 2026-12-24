@@ -92,6 +92,12 @@ export class Geo {
     const g = new THREE.BufferGeometry(), id: number[] = []; g.setAttribute("position", new THREE.Float32BufferAttribute(P.flat(), 3)); for (let j = 0; j < rows + 5; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; id.push(a, b, a + 1, a + 1, b, b + 1); } g.setIndex(id); g.computeVertexNormals(); const N = g.attributes.normal;
     P.forEach((p, i) => this.vert(p, [N.getX(i), N.getY(i), N.getZ(i)], i % (n + 1) / n * per, Math.floor(i / (n + 1)) * 0.28, t)); for (const i of id) this.idx.push(first + i); g.dispose();
   }
+  /** One mesh per block of the town (side `size` metres), so that only what the camera sees is drawn. All blocks share the vertices. */
+  chunks(size: number) {
+    const all = this.build(), at = new Map<number, number[]>(), P = this.pos;
+    for (let i = 0; i < this.idx.length; i += 3) { const [a, b, c] = [this.idx[i] * 3, this.idx[i + 1] * 3, this.idx[i + 2] * 3], k = Math.floor((P[a] + P[b] + P[c]) / 3 / size) * 1000 + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / size); let l = at.get(k); if (!l) at.set(k, l = []); l.push(this.idx[i], this.idx[i + 1], this.idx[i + 2]); }
+    return [...at.values()].map((l) => { const g = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const n of ["position", "normal", "uv", "tint"]) g.setAttribute(n, all.getAttribute(n)); g.setIndex(l); for (const i of l) box.expandByPoint(v.fromArray(P, i * 3)); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return g; });
+  }
   build() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute("tint", new THREE.Float32BufferAttribute(this.tint, 4)); g.setIndex(this.idx); return g; }
 }
 export const shade = (t: V3 | Tint, k: number, a = 0): Tint => [t[0] * k, t[1] * k, t[2] * k, a];

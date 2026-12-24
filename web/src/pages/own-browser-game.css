@@ -3,3 +3,4 @@
 .obg-txt { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 22px 24px; color: #F6E7C8; } .obg-txt h2 { margin: 0; font-size: 28px; } .obg-txt p { margin: 0; } .obg-txt .muted { color: #D5D6C0; }
 .obg-go { display: flex; flex-wrap: wrap; gap: 10px; } .obg-go .btn { text-decoration: none; }
 @media (max-width: 760px) { .obg { grid-template-columns: 1fr; } .obg-pic { min-height: 0; aspect-ratio: 16 / 9; } .obg-txt { padding: 18px; } }
+.obg.nullpegel { background: rgba(9, 34, 39, .86); border-color: rgba(242, 194, 48, .45); }
