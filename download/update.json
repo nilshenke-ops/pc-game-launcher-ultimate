@@ -1,33 +1,34 @@
 {
-  "version": "3.223.0",
-  "date": "2026-12-23",
+  "version": "3.224.0",
+  "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion.exe",
-  "size": 133816418,
-  "sha256": "77757a07bd66fe8436c33cc5b8987ea5df888756b0655a1ab8933ad3e031e020",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.224.0/PCGameLauncherCompanion.exe",
+  "size": 144614339,
+  "sha256": "13613e099f10f067e5709dd304b662aac9af8163e8b68d870ac837b752b1d5e0",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.223.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.223.0/PCGameLauncherCompanion-3.223.0-win-x64.zip",
-    "size": 127964467,
-    "sha256": "92f3c7621ad7ec29ec3c389c1512952fe41825c1089780c5f17ed6e49aef98b6"
+    "fileName": "PCGameLauncherCompanion-3.224.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.224.0/PCGameLauncherCompanion-3.224.0-win-x64.zip",
+    "size": 138764530,
+    "sha256": "191a576b98cb1bd0946719627bf6314f6ad4f03d00d253d47edff08b5a37f09b"
   },
-  "notes": "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen. · **Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal. · Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont.",
+  "notes": "Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker · Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen · Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit",
   "changes": {
     "neu": [
-      "**Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen.",
-      "**Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal.",
-      "Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont."
+      "Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker",
+      "Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen",
+      "Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit",
+      "Eigene Schnellkauf-Taste für jeden Gegenstand (Einstellungen → Steuerung)"
     ],
     "verbessert": [
-      "Was du siehst, hält auch Kugeln auf: Wände, Treppen und Dächer sind im Bild und in der Berechnung dieselben Körper.",
-      "Rauch füllt Räume in alle Richtungen und fließt durch Türen und Treppen.",
-      "Verteidiger wechseln jede Runde ihre Posten, stehen hinter Deckung und erobern Stationen gemeinsam zurück.",
-      "Die Übersichtskarte zeigt Häuser, Wände, Treppen und Deckung."
+      "Kurze Beschreibung statt Zahlen im Kaufmenü, Werte auf Knopfdruck",
+      "Kaufmenü und Inventar auf Handy und iPad neu geordnet, Bilder verdecken keine Namen mehr",
+      "Bots benutzen die neuen Waffen, beide Karten sind neu ausgeglichen",
+      "Messer klingt am Körper und an der Wand unterschiedlich"
     ],
     "behoben": [
-      "Bots bleiben seltener an Kanten und Treppen hängen."
+      "Im Training stand „noch Infinity s“ beim Kaufhinweis"
     ]
   },
-  "signature": "atGvFAZ3cU65ONwP/d5AzDBJgAncMRMxjrbHlXkElFTnKKfrNBTxsePtV7qQnqkE+gjoLWhynCVcoG0UtTEASw=="
+  "signature": "Y0QCx7BDF9+v6hoWMi7ASXZrX4VtnEkn0yjWbneNrXwy2IPFQi9NJlxi235a2ZcacnRCYlTDCeTzlxUy8adJgw=="
 }
