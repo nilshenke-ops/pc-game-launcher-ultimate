@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.236.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion.exe",
+    "size": 144125595,
+    "sha256": "5aed465acb04e3648b3a8768eeefb1f48d9c92b75e8e83a86316257c715c6079",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.236.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion-3.236.0-win-x64.zip",
+      "size": 138396452,
+      "sha256": "c0564976f3706fccb60d67d2502004325523208bee0a6c543c9e852e858ff5fd"
+    },
+    "notes": "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern · **Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale · **Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
+    "changes": {
+      "neu": [
+        "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern",
+        "**Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale",
+        "**Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
+        "**Gezeitenwerk:** Kampagne, friedlicher Modus und freies Bauen, auf Deutsch und Englisch, mit Maus und Tastatur oder Touch-Knöpfen"
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "2bm/UvAXL4KwDdrgef4XiZHr3ntl9jp9SntudLPF1wDidqugLbIuGj9gIlm9J8BGOR6xmsaoMbpOLoU+enr/Xg=="
+  },
+  {
     "version": "3.235.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1392,30 +1419,5 @@
       "behoben": []
     },
     "signature": "Zt1ZAhRmwJ+5yjghBHsXlAXnCcDW02DITNzX0pwH1WgO7mxiRYkiRneSsgA7VPyZt5D2Uc4QdTKVULIo8WBW3A=="
-  },
-  {
-    "version": "3.191.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion.exe",
-    "size": 109590900,
-    "sha256": "9813ed2555d3062e9da2715d99941dbc2c3f822062332d693b921ee937920cd8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.191.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.191.0/PCGameLauncherCompanion-3.191.0-win-x64.zip",
-      "size": 103851761,
-      "sha256": "26849c6d9659158ec3528036653723977b2c80d977f1daccf0cdb0a506261488"
-    },
-    "notes": "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen. · KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten).",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS spricht natürlicher: Einheiten und Abkürzungen werden ausgesprochen („ca. 330 m“ → „circa 330 Meter“, „z. B.“, „bzw.“, „2,5 km“ → „2,5 Kilometer“, „16 GB“, „3–5“ → „3 bis 5“), Sternchen, Rauten und Aufzählungszeichen werden nicht mehr mitgelesen.",
-        "KI-Verwaltung: Unter „Sprache sprechen“ steht jetzt auch die JARVIS-Stimme (VoiceStudio) mit ihrem Zustand (läuft am PC / VoiceStudio am PC starten)."
-      ],
-      "behoben": []
-    },
-    "signature": "L5nId5CAgo2oE83li+Sl4NJLb1zgUMRUfHkd6ovNW1C7LFghR3lvEIf0XQlSjzY2lr1UcuNX9zjnXpvP4bSTuA=="
   }
 ]
