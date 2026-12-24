@@ -17,7 +17,7 @@ const text = (v: unknown, d = "") => (typeof v === "string" ? v : d), count = (v
 
 function loadTrips(): Trip[] {
   const l = read<Partial<Trip>[]>(LIST);
-  // trips from before 3.227 have no file and no name; they are continued where they wait
+  // trips from before 3.230 have no file and no name; they are continued where they wait
   return (Array.isArray(l) ? l : []).filter((t) => t && typeof t.code === "string" && typeof t.token === "string").slice(0, SLOTS).map((t) => ({
     code: t.code!, token: t.token!, solo: t.solo === true, round: count(t.round), money: count(t.money), marks: count(t.marks), bill: count(t.bill), endless: t.endless === true, finale: t.finale === true,
     names: Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string").slice(0, 8) : [], at: count(t.at), name: text(t.name).slice(0, 24), file: text(t.file),

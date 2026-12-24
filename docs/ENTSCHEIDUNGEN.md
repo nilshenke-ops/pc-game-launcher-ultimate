@@ -17,7 +17,7 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 - **Alle Mann!** zahlt im Schnitt 110 % zurück, geht aber nur einmal pro Runde und nur gemeinsam.
 - **Bedienfelder als Schilder über dem Bild** (Hebel, Laden, Finale), damit sie auf dem Handy gut zu treffen sind.
 
-## Ausbau zum Koop-Kasino (Version 3.227)
+## Ausbau zum Koop-Kasino (Version 3.230)
 Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Balance.** Alle Ziele und Messwerte stehen in `ABSAUFEN-BALANCE.md`, die Gründe unten unter „Balance“. Die drei Spielweisen sind Annahmen, echte Gruppen können abweichen.
 - **Kanonenrad:** Perle zahlt ×11,8, damit alle drei Farben über 95 % zurückzahlen.

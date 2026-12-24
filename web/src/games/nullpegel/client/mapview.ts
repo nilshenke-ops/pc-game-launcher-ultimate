@@ -6,6 +6,7 @@ import { model } from "./assets";
 import { LOOKS } from "./looks";
 import type { Look } from "./looks";
 import { occlusionTexture, surf } from "./surface";
+import { Moving } from "./moving";
 import { buildVillage } from "./village";
 import { buildYard } from "./yard";
 import { waterNormal } from "./textures";
@@ -23,6 +24,7 @@ function shadowOnly(parts: Geo[]) {
 }
 export class MapView {
   group = new THREE.Group(); floodMeshes: THREE.Mesh[] = []; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; look: Look; minimap: HTMLCanvasElement;
+  /** Doors, panes and light things. */ moving: Moving;
   private waterNorm: THREE.Texture; private occ: THREE.Texture; private floats: { o: THREE.Object3D; y: number; k: number }[] = []; private stamps = new Stamps(); private pictures: THREE.Mesh[] = []; private bulbs: V3[] = [];
   constructor(private w: World, private scene: THREE.Scene, quality: number) {
     const g = this.group, look = this.look = LOOKS[w.m.id], cx = w.w / 2, cz = w.d / 2, dim: [number, number] = [w.w, w.d]; scene.add(g);
@@ -45,7 +47,7 @@ export class MapView {
     // drawn in blocks, so that only what the camera sees costs anything
     const cast: Geo[] = []; for (const k of Object.keys(G) as Mats[]) if (!G[k].empty) { if (!["klinker", "floor", "glass", "trim", "tiles", "boards", "paint", "glow"].includes(k)) cast.push(G[k]); for (const part of G[k].chunks(24)) { const m = new THREE.Mesh(part, mats[k]); m.receiveShadow = true; g.add(m); } }
     g.add(shadowOnly(cast));
-    this.stamps.build(g, model); this.lights();
+    this.stamps.build(g, model); this.lights(); this.moving = new Moving(w, quality > 0); g.add(this.moving.group);
     for (const p of this.pictures) { p.receiveShadow = true; g.add(p); }
     // light: the sun stands where the sky picture shows it
     this.hemi = new THREE.HemisphereLight(...look.hemi); scene.add(this.hemi);

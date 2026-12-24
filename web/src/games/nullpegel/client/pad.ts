@@ -25,7 +25,7 @@ export class Pad {
       s.mx = lx; s.my = ly; s.fire = on(B.rt); s.alt = on(B.lt); s.jump = on(B.a); s.crouch = on(B.b); s.walk = on(B.l3); s.reload = on(B.x); s.use = on(B.rb);
       const l = Math.hypot(rx, ry); this.full = l > 0.97 ? this.full + dt : 0; const v = l ? Math.pow(l, 0.75) * 3.3 * e.settings.padSens * (this.full > 0.2 ? 1.4 : 1) * (e.isScoped() ? 0.36 : 1) * e.slow() : 0;
       if (l) e.turn(-rx * v * dt, -ry * v * 0.62 * dt * (e.settings.invertY ? -1 : 1));
-      if (me && !me.alive) { if (hit(B.a) || hit(B.rt)) e.nextSpectate(); }
+      if (me && !me.alive) { if (hit(B.a) || hit(B.rt)) e.nextSpectate(); if (hit(B.rb)) e.team("takeover", e.spectate); }
       else if (me) {
         if (hit(B.y)) e.pendingSlot = me.slot === 1 && me.secondary ? 2 : me.primary ? 1 : me.secondary ? 2 : 3;
         if (hit(B.lb)) e.nextNade(); if (hit(B.down)) e.pendingSlot = me.slot === 3 && me.shock ? 6 : 3; if (hit(B.right) && me.resonator) e.pendingSlot = 5; if (hit(B.left) || hit(B.r3)) e.point();

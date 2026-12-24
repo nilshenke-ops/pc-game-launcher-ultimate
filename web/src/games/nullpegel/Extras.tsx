@@ -1,5 +1,6 @@
 // Around the match: warm-up, time-outs, votes, sets for the retake, the list of all modes and the custom game.
 import { useState } from "react";
+import { DRILL_KEYS } from "./client/engine";
 import type { Engine, Hud } from "./client/engine";
 import { goods } from "./client/infos";
 import { icon } from "./client/icons";
@@ -37,13 +38,13 @@ const save = (l: Saved[]) => { try { localStorage.setItem(STORE, JSON.stringify(
 export function RulesForm({ L, value, onChange }: { L: Lang; value: Partial<Rules>; onChange: (r: Partial<Rules>) => void }) {
   const [saved, setSaved] = useState(loadSaved), [name, setName] = useState(""), r = { ...RULES.custom, ...value }, put = (x: Partial<Rules>) => onChange(cleanRules({ ...r, ...x }));
   const num = (k: keyof typeof RANGE, de: string, en: string, unit = "") => { const [lo, hi, st] = RANGE[k], id = `np-r-${k}`; return <label className="np-rule" htmlFor={id}><span>{L(de, en)}</span><input id={id} type="range" min={lo} max={hi} step={st} value={r[k]} onChange={(e) => put({ [k]: Number(e.target.value) })} /><b>{r[k].toLocaleString("de-DE")}{unit}</b></label>; };
-  const flag = (k: "armour" | "headOnly" | "ammo" | "friendly" | "flood", de: string, en: string) => <button type="button" className={`np-flag ${r[k] ? "on" : ""}`} aria-pressed={r[k]} onClick={() => put({ [k]: !r[k] })}><i />{L(de, en)}</button>;
+  const flag = (k: "armour" | "headOnly" | "ammo" | "friendly" | "flood" | "takeover", de: string, en: string) => <button type="button" className={`np-flag ${r[k] ? "on" : ""}`} aria-pressed={r[k]} onClick={() => put({ [k]: !r[k] })}><i />{L(de, en)}</button>;
   const keep = () => { const n = name.trim() || L(`Vorlage ${saved.length + 1}`, `Template ${saved.length + 1}`), l = [...saved.filter((s) => s.name !== n), { name: n, rules: cleanRules(r) }].slice(-8); setSaved(l); save(l); setName(""); };
   return <div className="np-rules">
     <div className="np-rule-cols">
       <div>{num("def", "Verteidiger", "Defenders")}{num("att", "Angreifer", "Attackers")}{num("target", "Runden zum Sieg", "Rounds to win")}{num("start", "Startgeld", "Starting money")}{num("max", "Höchstgeld", "Money limit")}</div>
       <div>{num("buy", "Kaufzeit", "Buy time", " s")}{num("round", "Rundenzeit", "Round time", " s")}{num("fuse", "Zünder", "Fuse", " s")}
-        <div className="np-flags">{flag("armour", "Weste gratis", "Free vest")}{flag("headOnly", "Nur Kopftreffer", "Headshots only")}{flag("ammo", "Unendlich Munition", "Infinite ammo")}{flag("friendly", "Team treffbar", "Friendly fire")}{flag("flood", "Flut", "Flood")}</div></div>
+        <div className="np-flags">{flag("armour", "Weste gratis", "Free vest")}{flag("headOnly", "Nur Kopftreffer", "Headshots only")}{flag("ammo", "Unendlich Munition", "Infinite ammo")}{flag("friendly", "Team treffbar", "Friendly fire")}{flag("flood", "Flut", "Flood")}{flag("takeover", "Bots übernehmen", "Take over bots")}</div></div>
     </div>
     <div className="np-rule-segs"><Seg value={r.sites} onChange={(sites) => put({ sites })} options={[{ v: "AB", label: L("Stationen A und B", "Stations A and B") }, { v: "A", label: L("Nur A", "Only A") }, { v: "B", label: L("Nur B", "Only B") }]} />
       <Seg value={r.even} onChange={(even) => put({ even })} options={[{ v: "overtime", label: L("Verlängerung", "Overtime") }, { v: "draw", label: L("Unentschieden", "Draw") }, { v: "last", label: L("Eine letzte Runde", "One last round") }]} /></div>
@@ -63,6 +64,7 @@ export function Asks({ L, h, s, eng, touch }: { L: Lang; h: Hud; s: Settings; en
   const k = (a: "ready" | "yes" | "no") => (touch ? null : <kbd>{keyName(s.keys[a])}</kbd>), en = s.lang === "en";
   return <div className="np-asks">
     {h.warm && <div className="np-ask"><b>{L("Einspielen", "Warm-up")}</b><span>{L(`${h.warm.ready} von ${h.warm.of} bereit · Start in ${Math.ceil(h.left)} s`, `${h.warm.ready} of ${h.warm.of} ready · starts in ${Math.ceil(h.left)} s`)}</span><button className={h.warm.me ? "on" : ""} onClick={() => eng?.team("ready")}>{k("ready")} {h.warm.me ? L("Bereit ✓", "Ready ✓") : L("Bereit", "Ready")}</button></div>}
+    {h.takeover && <div className="np-ask"><span>{L(`${h.takeover} lebt noch.`, `${h.takeover} is still alive.`)}</span><button onClick={() => eng?.team("takeover", eng.spectate)}>{!touch && <kbd>{h.pad ? "RB / R1" : keyName(s.keys.use)}</kbd>}{L("Weiterspielen", "Take over")}</button></div>}
     {h.pause > 0 && <div className="np-ask"><b>{L("Auszeit", "Time-out")}</b><span>{L(`weiter in ${Math.ceil(h.pause)} s`, `resumes in ${Math.ceil(h.pause)} s`)}</span></div>}
     {h.bonus && <div className="np-ask"><img src={icon(h.bonus.id)} alt="" /><b>{goods(h.bonus.id, en)}</b><span>{L(`anderthalbfache Punkte · ${Math.ceil(h.bonus.left)} s`, `half again as many points · ${Math.ceil(h.bonus.left)} s`)}</span>{!h.bonus.have && h.alive && <button onClick={() => eng?.team("bonus")}>{k("ready")} {L("Nehmen", "Take")}</button>}</div>}
     {h.vote && <div className="np-ask vote" role="alert"><b>{h.vote.kind === "giveUp" ? L("Aufgeben?", "Give up?") : L(`${h.vote.target} entfernen?`, `Remove ${h.vote.target}?`)}</b><span>{L(`von ${h.vote.by} · ${h.vote.yes} dafür, ${h.vote.no} dagegen · ${Math.ceil(h.vote.left)} s`, `by ${h.vote.by} · ${h.vote.yes} for, ${h.vote.no} against · ${Math.ceil(h.vote.left)} s`)}</span>{h.vote.can && <><button onClick={() => eng?.team("yes")}>{k("yes")} {L("Ja", "Yes")}</button><button onClick={() => eng?.team("no")}>{k("no")} {L("Nein", "No")}</button></>}</div>}
@@ -78,5 +80,17 @@ export function TeamActs({ L, h, eng, online, done }: { L: Lang; h: Hud | null; 
     <button className="np-btn sm" onClick={() => go(() => eng.team("giveUp"))}>{online ? L("Aufgeben (Abstimmung)", "Give up (vote)") : L("Aufgeben", "Give up")}</button>
     {online && people.length > 0 && <button className="np-btn sm" aria-expanded={out} onClick={() => setOut(!out)}>{L("Person entfernen", "Remove a person")}</button>}
     {out && people.map((p) => <button key={p.id} className="np-btn sm ghost" onClick={() => go(() => eng.team("kick", p.id))}>{p.name}</button>)}
+  </div>;
+}
+
+const POSE: Record<string, [string, string]> = { stand: ["stehend", "standing"], duck: ["geduckt", "crouching"], walk: ["vor und zurück", "back and forth"], strafe: ["seitlich", "sideways"] };
+/** Training aids: always listed with their keys, on touch screens behind one button. */
+export function DrillPanel({ L, h, eng, touch }: { L: Lang; h: Hud; eng: Engine | null; touch: boolean }) {
+  const [open, setOpen] = useState(!touch), d = h.drill; if (!d || !eng) return null; const r = d.react, ms = (v: number) => `${Math.round(v * 1000)} ms`, mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+  return <div className={`np-drill ${touch ? "touch" : ""}`}>
+    {touch && <button className="np-drill-open" aria-expanded={open} onClick={() => setOpen(!open)}>{L("Übungen", "Drills")}</button>}
+    {r && <div className="np-drill-react" role="status"><b>{r.state === "done" ? L("Reaktionstest fertig", "Reaction test done") : L(`Ziel ${Math.min(5, r.n + 1)} von 5`, `Target ${Math.min(5, r.n + 1)} of 5`)}</b>
+      {r.hits.length > 0 && <span>{L(`Schuss nach ${ms(mean(r.shots))}, Treffer nach ${ms(mean(r.hits))}`, `Shot after ${ms(mean(r.shots))}, hit after ${ms(mean(r.hits))}`)}</span>}{r.state === "done" && <span>{L(`Bester Treffer ${ms(Math.min(...r.hits))}`, `Best hit ${ms(Math.min(...r.hits))}`)}{r.early > 0 && L(` · ${r.early} zu früh`, ` · ${r.early} too early`)}</span>}{r.state === "wait" && !r.n && <span>{L("Schieß, sobald ein Ziel erscheint.", "Fire as soon as a target appears.")}</span>}</div>}
+    {open && <div className="np-drill-list">{DRILL_KEYS.map(([act, code, de, en]) => <button key={act} className={(act === "fly" && d.fly) || (act === "react" && r && r.state !== "done") ? "on" : ""} onClick={() => { eng.train(act); if (touch && act !== "pose") setOpen(false); }}>{!touch && <kbd>{keyName(code)}</kbd>}<span>{L(de, en)}{act === "pose" && <em>{L(...POSE[d.pose])}</em>}{act === "place" && d.own > 0 && <em>{d.own}</em>}</span></button>)}</div>}
   </div>;
 }

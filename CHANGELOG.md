@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.227.0 – 2026-12-24
+## 3.230.0 – 2026-12-24
 
 ### Neu
 - ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen.
@@ -18,6 +18,39 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Chips wachsen mit der Rechnung, und jeder Tisch zeigt genau den Betrag, der gebucht wurde.
 - Der Start lädt rund 6 MB, spätere Räume und Musik kommen im Hintergrund nach.
 - Der Laden bietet nur an, was zur Zahl der Personen passt.
+
+## 3.229.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar.
+- **NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand.
+### Behoben
+- **NULLPEGEL – Werft:** Metalltüren sehen jetzt wie Stahlblech aus, nicht mehr fleckig.
+
+## 3.228.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen.
+- **NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm.
+### Verbessert
+- **NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar.
+
+## 3.227.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe.
+- **NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf.
+- **NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).
+- **NULLPEGEL – Blitz:** Das letzte Bild brennt sich kurz ein, Geblendete halten die Hand vors Gesicht.
+- **NULLPEGEL – Killfeed:** Zeichen für Kopf, Wand, Rauch, blind, Sprung, ohne Zielfernrohr, Blitz-Mithilfe und Vergeltung.
+- **NULLPEGEL – Radar:** rund oder eckig, drehend oder fest, Zoom und Deckkraft. Zeigt Stockwerke, letzte bekannte Position, Rauch, Feuer und wie weit deine Schritte zu hören sind.
+- **NULLPEGEL – Fadenkreuz:** neun Formen, Vorschau auf drei Hintergründen, Code zum Weitergeben, folgt auf Wunsch dem Rückstoß.
+- **NULLPEGEL – Einstellungen:** Mausempfindlichkeit aus anderen Shootern übernehmen, Mausweg in Zentimetern, gedämpfter Blitz, kein Blut, weniger Wackeln.
+### Verbessert
+- NULLPEGEL: Beide Karten nach den neuen Türen mit je über 200 Bot-Matches gemessen und nachgestellt.
+- NULLPEGEL: Rauch und Funken decken auf jeder Bildschirmgröße gleich viel ab.
+### Behoben
+- NULLPEGEL: Bots wichen Feuer aus einem anderen Match aus. Türen an Schleusenhaus und Werfthalle waren halb zugemauert.
 
 ## 3.226.0 – 2026-12-24
 
