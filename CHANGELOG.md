@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.228.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen.
+- **NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm.
+### Verbessert
+- **NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar.
+
 ## 3.227.0 – 2026-12-24
 
 ### Neu

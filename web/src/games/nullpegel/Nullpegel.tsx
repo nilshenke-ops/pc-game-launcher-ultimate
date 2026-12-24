@@ -25,7 +25,7 @@ import { loadAssets, weaponReady } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
 import { TaskList } from "./Tasks";
 import { MODE_NAME, Tick } from "./ui";
-import { Asks, CAN_WARM, Crew, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
+import { Asks, CAN_WARM, Crew, DrillPanel, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
 import { cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
 import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
@@ -157,6 +157,7 @@ export default function Nullpegel() {
       {screen === "loadout" && <LoadoutView L={L} lang={settings.lang} onBack={() => setScreen("menu")} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
       {screen === "game" && hud && <HudView L={L} h={hud} s={settings} touch={touch} />}
+      {screen === "game" && hud?.drill && !paused && !buyOpen && <DrillPanel L={L} h={hud} eng={eng.current} touch={touch} />}
       {screen === "game" && hud && !paused && !buyOpen && <Asks L={L} h={hud} s={settings} eng={eng.current} touch={touch} />}
       {screen === "game" && hud && touch && !uiBlock && <TouchControls eng={eng} s={settings} onBuy={() => setBuyOpen((o) => !o)} onScore={(v) => setScoreOpen(v)} onPause={() => { setPaused(true); if (eng.current) eng.current.paused = true; }} h={hud} />}
       {screen === "game" && buyOpen && hud && <BuyMenu L={L} eng={eng} h={hud} onClose={() => setBuyOpen(false)} lang={settings.lang} />}

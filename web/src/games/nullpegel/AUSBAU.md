@@ -189,7 +189,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] 7. **Rückeroberung:** Resonator liegt schon, 3 verteidigen ihn, 4 greifen an, Ausrüstungskarten zur Wahl
 - [ ] 8. **Sturmlauf:** 3 gegen 3 über eine Reihe von 7 ausgelosten Arenen mit je einer Festung am Ende. Runden zu 40 Sekunden, in Festungen 60. Wer den Turm kontrolliert, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde. Die Front rückt eine Arena vor. Wer die gegnerische Festung einnimmt, gewinnt. Höchstens 15 Runden, bei 7 zu 7 entscheidet eine Sonderarena.
 - [ ] 9. **Geiselrettung:** Geiseln aufnehmen, tragen und in Sicherheit bringen, Zeitzuschlag beim Aufnehmen
-- [ ] 10. **Training:** Zielbahnen, Rückstoßwand mit Muster, Reaktionstest, Spiel gegen Bots mit Vorgaben, freies Üben mit Fliegen, Granaten wiederholen, Bots platzieren und Spielstand zurücksetzen
+- [x] 10. **Training:** Zielbahnen, Rückstoßwand mit Muster, Reaktionstest, Spiel gegen Bots mit Vorgaben, freies Üben mit Fliegen, Granaten wiederholen, Bots platzieren und Spielstand zurücksetzen
 - [x] 11. **Eigenes Spiel:** alle Regeln einstellbar, als Vorlage speicherbar
 
 ## 14. Anzeige und Menüs

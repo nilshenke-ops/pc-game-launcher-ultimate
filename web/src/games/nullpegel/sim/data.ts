@@ -168,6 +168,8 @@ export const GRENADES: Record<GrenadeId, GrenadeDef> = {
 export const OIL: { price: number; name: string; en: string }[] = [{ price: 500, name: "Brandboje", en: "Fire buoy" }, { price: 400, name: "Glutflasche", en: "Ember bottle" }];
 /** Throwing: speed = base + span × strength; left far, right short, both medium. A throw shortly after jumping always leaves the hand at the same point of the jump. */
 export const THROW = { base: 4, span: 13, up: 0.08, far: 1, mid: 0.62, short: 0.33, jumpFrom: 0.3, jumpAt: 0.1 };
+/** Training aids: own targets (at most, how far away), speed and beat of moving ones; reaction test: rounds, waiting time, angle and distance of the target, longest wait for a hit. */
+export const DRILL = { most: 12, reach: 45, speed: 4.2, beat: 1.3, rounds: 5, wait: [1.2, 3.4], fan: 0.7, near: 8, far: 20, patience: 3 } as const;
 export const MAX_GRENADES = 4;
 export const EQUIP = { vest: 650, vestHelmet: 1000, kit: 400 };
 

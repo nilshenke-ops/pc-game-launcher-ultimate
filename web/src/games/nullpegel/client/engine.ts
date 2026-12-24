@@ -21,6 +21,7 @@ import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { Actors, ready } from "./actors";
 import { drawCross } from "./xhair";
+import { Drill, POSES } from "../sim/drill";
 import { Fx, SCREEN } from "./fx";
 import { ViewModel } from "./viewmodel";
 import { Audio } from "./audio";
@@ -31,6 +32,9 @@ import { Track } from "./track";
 import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
 import type { Profile } from "./skins";
 
+export type DrillAct = "again" | "back" | "place" | "pose" | "react" | "fly" | "reset";
+/** Keys of the training aids; the own key settings go first. */
+export const DRILL_KEYS: [DrillAct, string, string, string][] = [["again", "KeyJ", "Letzten Wurf wiederholen", "Repeat last throw"], ["back", "KeyK", "Zurück zum Wurfplatz", "Back to the throwing spot"], ["place", "KeyL", "Ziel hier aufstellen", "Set up a target here"], ["pose", "KeyO", "Art des Ziels", "Kind of target"], ["react", "KeyP", "Reaktionstest", "Reaction test"], ["fly", "KeyM", "Fliegen", "Fly"], ["reset", "KeyU", "Alles zurücksetzen", "Reset everything"]];
 export interface KillEntry { t: number; killer: string; kTeam: 0 | 1 | -1; victim: string; vTeam: 0 | 1; w: string; head: boolean; wall: boolean; how: number; help: string; me: boolean }
 export interface Banner { t: number; title: string; sub: string; tone: "win" | "loss" | "info" }
 const rad = Math.PI / 180, NONE = { x: 0, y: 0, z: 0 };
@@ -177,7 +181,7 @@ export class Engine {
       this.handleEvents(g); return;
     }
     if (this.me && !this.autopilot) { this.me.input = this.buildInput(); if (this.noclip) this.noclipMove(this.me); }
-    const wasAlive = this.me?.alive; this.host?.before(); this.bots?.update(); g.step(); this.host?.after();
+    const wasAlive = this.me?.alive; this.host?.before(); this.bots?.update(); g.step(); this.host?.after(); this.drill?.step();
     if (this.me?.alive && !wasAlive) { this.yaw = this.me.yaw; this.pitch = 0; }
     if (this.autopilot && this.me) { this.yaw = this.me.yaw; this.pitch = this.me.pitch; } this.handleEvents(g);
   }
@@ -204,11 +208,20 @@ export class Engine {
     this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
     this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
-    this.begin(this.me);
+    this.noclip = false; this.drill = cfg.mode === "train" && this.me ? new Drill(this.game, this.me) : null; this.begin(this.me);
+  }
+  /** Training aids; only there in the training yard. */
+  drill: Drill | null = null;
+  train(what: DrillAct) {
+    const d = this.drill, g = this.game, me = this.me; if (!d || !g || !me) return; const say = (de: string, en: string) => { this.banner = { t: g.time, title: this.L(de, en), sub: "", tone: "info" }; }; this.audio?.play("ui", { vol: 0.4 });
+    if (what === "again") { if (d.again()) this.audio?.play("throw", { vol: 0.6 }); else say("Erst eine Boje werfen", "Throw a grenade first"); }
+    else if (what === "back") { const s = d.back(); if (s) { this.yaw = s.yaw; this.pitch = s.pitch; } else say("Erst eine Boje werfen", "Throw a grenade first"); }
+    else if (what === "place") { if (!d.place()) say("Hier ist kein Platz", "No room here"); } else if (what === "pose") d.pose = POSES[(POSES.indexOf(d.pose) + 1) % POSES.length];
+    else if (what === "react") { if (d.react && d.react.state !== "done") { d.clear(); } else d.startReact(); } else if (what === "fly") this.noclip = !this.noclip; else { d.reset(); say("Alles zurückgesetzt", "Everything reset"); }
   }
   /** Let a bot brain drive the local player (browser autotest and attract mode). */
   enableAutopilot() { if (!this.me || !this.bots) return; this.autopilot = true; this.me.bot = true; this.bots.addBrain(this.me); }
-  toMenu() { this.leaveNet(); this.audio?.hush(); this.game = null; this.bots = null; this.me = null; this.menuMode = true; this.actors.clear(); for (const s of this.showcase) s.visible = true; this.audio?.playMusic("menu"); if (document.pointerLockElement) document.exitPointerLock(); }
+  toMenu() { this.drill = null; this.noclip = false; this.leaveNet(); this.audio?.hush(); this.game = null; this.bots = null; this.me = null; this.menuMode = true; this.actors.clear(); for (const s of this.showcase) s.visible = true; this.audio?.playMusic("menu"); if (document.pointerLockElement) document.exitPointerLock(); }
   destroy() { cancelAnimationFrame(this.raf); this.running = false; this.leaveNet(); this.unbind(); this.audio?.close(); this.renderer.dispose(); this.composer?.dispose(); }
   skinMap() { const out: Partial<Record<WeaponId, number>> = {}; for (const [k, v] of Object.entries(this.profile.equipped)) out[k as WeaponId] = v; return out; }
   refreshProfile() { this.profile = loadProfile(); if (this.me && !this.guest) this.me.skins = this.skinMap(); }
@@ -246,6 +259,7 @@ export class Engine {
       if (g?.cfg.mode === "retake" && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
+      if (this.drill && !a) { const t = DRILL_KEYS.find(([, code]) => code === e.code); if (t) this.train(t[0]); }
       if (a === "last") this.pendingSlot = this.lastSlot;
       if (a === "jump" && !this.me.alive) this.nextSpectate();
     }) as EventListener);
@@ -596,7 +610,7 @@ export class Engine {
     if (g.res.state === "planted" && resKnown) { pv.set(g.res.x, g.res.y + 0.6, g.res.z).project(this.camera); if (pv.z < 1) { const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1) { c.strokeStyle = "#5fd6ff"; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9 + Math.sin(g.time * 8) * 2, 0, Math.PI * 2); c.stroke(); } } }
     // training: grenade trajectory preview
     if (g.cfg.mode === "train" && me.slot === 4 && me.alive) { const power = me.input.fire && me.input.alt ? THROW.mid : me.input.alt ? THROW.short : THROW.far; const pts = g.predictThrow(me, power); c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); let started = false; for (const [x, y, z] of pts) { pv.set(x, y, z).project(this.camera); if (pv.z > 1) { started = false; continue; } const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (!started) { c.moveTo(sx, sy); started = true; } else c.lineTo(sx, sy); } c.stroke(); c.setLineDash([]); }
-    this.drawMinimap(c, W, H, g, me);
+    this.drawMinimap(c, W, H, g, me); if (this.drill && this.drill.spray.length > 2 && me.alive && g.time - this.drill.lastShot < 8) this.drawSpray(c, W, H, this.drill.spray);
     if (this.nadeEye.on) { const [x, y, w, h] = this.nadeEye.box; c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
     // flash
     if (me.alive && g.time < me.flashEnd) { const k = (me.flashEnd - g.time) / Math.max(0.01, me.flashEnd - me.flashStart), a = Math.min(1, k * 1.6) * Math.min(1, me.flashPower * 1.3); c.fillStyle = this.settings.darkFlash ? `rgba(10,14,16,${a})` : `rgba(255,255,250,${a})`; c.fillRect(0, 0, W, H); if (this.burnt === 2 && k < 0.85) { c.globalAlpha = Math.min(1, (0.85 - k) * 4) * Math.min(1, k * 2.2) * 0.5 * Math.min(1, me.flashPower * 1.3); c.drawImage(this.ghost, 0, 0, W, H); c.globalAlpha = 1; } } else if (this.burnt === 2) this.burnt = 0;
@@ -605,6 +619,14 @@ export class Engine {
     const ch = this.settings.crosshair, g = me.gun(); if (!g) return; if (ch.recoil) { const k = this.overlay.clientHeight / 2 / Math.tan(this.camera.fov * rad / 2) * rad; cy -= me.punchP * k * 0.9; cx += me.punchY * k * 0.9; }
     drawCross(c, ch, cx, cy, ch.dynamic ? Math.min(40, this.game!.inaccuracy(me) * 3.2) : 0, WEAPONS[g.id].kind === "knife");
     if (this.settings.showSpread) { const r = Math.tan(this.game!.inaccuracy(me) * rad) / Math.tan(this.camera.fov * rad / 2) * (this.overlay.clientHeight / 2); c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); }
+  }
+  /** Recoil: pale = where the weapon went, gold = the way the mouse should have taken, green = the way it took. */
+  private drawSpray(c: CanvasRenderingContext2D, W: number, H: number, s: Drill["spray"]) {
+    const slim = W < 700 && H > W, h = slim ? 120 : Math.min(220, H * 0.3), w = h * 0.8, x = H < 520 ? 160 : 14, y = H < 520 ? 60 : slim ? 146 : 226; let top = 4; for (const q of s) top = Math.max(top, Math.abs(q.up) * 1.15, Math.abs(q.right) * 2.3, Math.abs(q.mouseUp) * 1.15, Math.abs(q.mouseRight) * 2.3); const k = h * 0.44 / top, cx = x + w / 2, cy = y + h / 2;
+    c.save(); c.fillStyle = "rgba(4,14,17,0.72)"; c.fillRect(x, y, w, h + 22); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = "rgba(255,255,255,0.12)"; c.lineWidth = 1; c.beginPath(); c.moveTo(cx, y); c.lineTo(cx, y + h); c.moveTo(x, cy); c.lineTo(x + w, cy); c.stroke();
+    const line = (f: (q: Drill["spray"][number]) => [number, number], col: string, dots: boolean) => { c.strokeStyle = c.fillStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); for (const q of s) { const [a, b] = f(q); c.lineTo(cx + a * k, cy - b * k); } c.stroke(); if (dots) for (const q of s) { const [a, b] = f(q); c.fillRect(cx + a * k - 2, cy - b * k - 2, 4, 4); } };
+    line((q) => [q.right, q.up], "rgba(244,241,228,0.55)", true); line((q) => [-q.right, -q.up], "#f2c230", false); line((q) => [q.mouseRight, q.mouseUp], "#5cf2a8", false); c.restore();
+    const l = s[s.length - 1], off = Math.hypot(l.right + l.mouseRight, l.up + l.mouseUp); c.font = "600 12px system-ui, sans-serif"; c.textAlign = "center"; c.fillStyle = "#f4f1e4"; c.fillText(this.L(`Abweichung ${off.toFixed(1).replace(".", ",")}°`, `Off by ${off.toFixed(1)}°`), cx, y + h + 16);
   }
   private drawMinimap(c: CanvasRenderingContext2D, W: number, H: number, g: Game, me: Player) {
     const o = this.settings.radar, size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, k = 2.6 / 3 * o.zoom, mm = this.mapView.minimap, half = size / 2, own = me.alive ? me : v, turn = o.fixed ? 0 : this.yaw;
@@ -657,6 +679,7 @@ export class Engine {
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
+      drill: this.drill ? { pose: this.drill.pose, own: this.drill.own.length, fly: this.noclip, react: this.drill.react ? { state: this.drill.react.state, n: this.drill.react.n, early: this.drill.react.early, shots: [...this.drill.react.shots], hits: [...this.drill.react.hits] } : null } : null,
       door: me.alive && g.phase !== "buy" ? ((i) => (i < 0 ? 0 : g.world.state[i] ? 2 : 1))(g.doorAt(me)) : 0, inSite: !!g.world.site(me.x, me.z, me.y), sites: g.world.m.sites.length, canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
       nearDrop: g.drops.some((dr) => dr.gun && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
