@@ -21,10 +21,13 @@ const scratch = new Float32Array(256);
 /** Loudness of the last few milliseconds, 0…1. */
 export function loudness(a: AnalyserNode): number { a.getFloatTimeDomainData(scratch); let n = 0; for (const x of scratch) n += x * x; return Math.min(1, Math.sqrt(n / scratch.length) * 4); }
 
-interface Chain { src: MediaStreamAudioSourceNode; meter: AnalyserNode; low: BiquadFilterNode; pan: StereoPannerNode; gain: GainNode }
+interface Chain { src: MediaStreamAudioSourceNode; meter: AnalyserNode; low: BiquadFilterNode; pan: StereoPannerNode; gain: GainNode; dry: GainNode; sends: { echo: GainNode; box: GainNode; wobble: GainNode } }
 /** `run` numbers the attempts: a new offer always starts with a fresh connection on both sides. */
 interface Peer { pc: RTCPeerConnection; run: number; since: number; tries: number; early: RTCIceCandidateInit[]; chain: Chain | null; el: HTMLAudioElement; level: number }
-export interface Heard { distance: number; /** −1 left … 1 right */ side: number; /** megaphone */ everywhere: boolean; /** water or a wall between you */ muffled: boolean }
+export interface Heard { distance: number; /** −1 left … 1 right */ side: number; /** megaphone */ everywhere: boolean; /** water or a wall between you */ muffled: boolean; /** what the place does to a voice */ room: Room }
+/** Big rooms echo, the lift is narrow, under water everything wobbles. */
+export type Room = "open" | "hall" | "lift" | "water";
+const ROOMS: Record<Room, { echo: number; box: number; wobble: number; dry: number }> = { open: { echo: 0, box: 0, wobble: 0, dry: 1 }, hall: { echo: 0.32, box: 0, wobble: 0, dry: 1 }, lift: { echo: 0, box: 0.75, wobble: 0, dry: 0.7 }, water: { echo: 0.12, box: 0, wobble: 1, dry: 0.12 } };
 export class Voice {
   private stream: MediaStream | null = null;
   /** a second copy of the microphone for the level meter: the real one is silent while you do not talk */
@@ -96,6 +99,18 @@ export class Voice {
     for (const id of voices) if (!this.peers.has(id)) { if (this.calls(id)) this.call(id, 0); else if (!ui().links[id]) this.mark(id, "wait"); }
     for (const id of [...this.peers.keys(), ...Object.keys(ui().links)]) if (!voices.includes(id)) this.drop(id);
   }
+  private rooms: { echo: AudioNode; box: AudioNode; wobble: AudioNode } | null = null;
+  /** The three places a voice can be sent through; shared by everybody, built when the first voice arrives. */
+  private places(c: AudioContext) {
+    if (this.rooms) return this.rooms;
+    const tail = (sec: number, fall: number, soft: number) => { const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate); for (const s of [0, 1]) { const d = b.getChannelData(s); let low = 0; for (let i = 0; i < n; i++) { low += (Math.random() * 2 - 1 - low) * soft; d[i] = low * Math.exp((-i / c.sampleRate) * fall); } } const v = c.createConvolver(); v.buffer = b; return v; };
+    const out = this.sound.voiceGain, echo = tail(1.9, 3.2, 0.4), box = tail(0.16, 26, 0.8), tin = c.createBiquadFilter(); tin.type = "peaking"; tin.frequency.value = 620; tin.Q.value = 1.6; tin.gain.value = 9;
+    echo.connect(out); box.connect(tin).connect(out);
+    // under water: the pitch sways and the loudness bubbles
+    const wobble = c.createDelay(0.05), pump = c.createGain(), sway = c.createOscillator(), blub = c.createOscillator(), a = c.createGain(), b = c.createGain();
+    wobble.delayTime.value = 0.012; sway.frequency.value = 5.2; a.gain.value = 0.0045; sway.connect(a).connect(wobble.delayTime); pump.gain.value = 0.9; blub.frequency.value = 9; b.gain.value = 0.5; blub.connect(b).connect(pump.gain); sway.start(); blub.start();
+    wobble.connect(pump).connect(out); return (this.rooms = { echo, box, wobble });
+  }
   private calls(id: string) { return ui().you < id; }
   private runs = Math.floor(Math.random() * 1e6);
   private call(id: string, tries: number) { this.unhook(id); const p = this.connect(id, ++this.runs, tries); void p.pc.setLocalDescription().then(() => this.post(id, p, { d: p.pc.localDescription }), () => undefined); }
@@ -113,8 +128,9 @@ export class Voice {
       this.unplug(peer);
       const src = c.createMediaStreamSource(s), meter = c.createAnalyser(), low = c.createBiquadFilter(), pan = c.createStereoPanner(), gain = c.createGain();
       meter.fftSize = 256; low.type = "lowpass"; low.frequency.value = 18000; low.Q.value = 0.5; gain.gain.value = 0;
-      src.connect(meter); src.connect(low).connect(pan).connect(gain).connect(this.sound.voiceGain);
-      peer.chain = { src, meter, low, pan, gain };
+      const dry = c.createGain(), rooms = this.places(c), send = (to: AudioNode) => { const g = c.createGain(); g.gain.value = 0; gain.connect(g).connect(to); return g; };
+      src.connect(meter); src.connect(low).connect(pan).connect(gain).connect(dry).connect(this.sound.voiceGain);
+      peer.chain = { src, meter, low, pan, gain, dry, sends: { echo: send(rooms.echo), box: send(rooms.box), wobble: send(rooms.wobble) } };
     };
     pc.onconnectionstatechange = () => {
       if (this.peers.get(id) !== peer) return;
@@ -158,16 +174,17 @@ export class Voice {
     if (!p || !c) return;
     const near = h.everywhere ? 1 : Math.max(0, 1 - h.distance / VOICE_RANGE), v = ui().muted.includes(id) ? 0 : near * (ui().volumes[id] ?? 1) * (h.muffled && !h.everywhere ? 0.75 : 1), t = c.currentTime;
     p.gain.gain.setTargetAtTime(v, t, 0.08); p.pan.pan.setTargetAtTime(h.everywhere ? 0 : Math.max(-0.85, Math.min(0.85, h.side)), t, 0.06);
-    p.low.frequency.setTargetAtTime(h.muffled && !h.everywhere ? 520 : 18000, t, 0.1);
+    p.low.frequency.setTargetAtTime(h.muffled && !h.everywhere ? (h.room === "water" ? 900 : 520) : 18000, t, 0.1);
+    const room = ROOMS[h.room]; p.dry.gain.setTargetAtTime(room.dry, t, 0.1); for (const k of ["echo", "box", "wobble"] as const) p.sends[k].gain.setTargetAtTime(room[k], t, 0.1);
   }
   /** For checks: what the crew currently sounds like. */
-  report() { return [...this.peers].map(([id, p]) => ({ id, link: p.pc.connectionState, level: p.level, gain: p.chain?.gain.gain.value ?? 0, pan: p.chain?.pan.pan.value ?? 0, low: p.chain?.low.frequency.value ?? 0 })); }
+  report() { return [...this.peers].map(([id, p]) => ({ id, link: p.pc.connectionState, level: p.level, gain: p.chain?.gain.gain.value ?? 0, pan: p.chain?.pan.pan.value ?? 0, low: p.chain?.low.frequency.value ?? 0, echo: p.chain?.sends.echo.gain.value ?? 0, box: p.chain?.sends.box.gain.value ?? 0, wobble: p.chain?.sends.wobble.gain.value ?? 0 })); }
   private mark(id: string, link: VoiceLink | null) {
     const { [id]: old, ...rest } = ui().links;
     if (old === (link ?? undefined)) return;
     setUi({ links: link ? { ...rest, [id]: link } : rest });
   }
-  private unplug(p: Peer) { const c = p.chain; if (!c) return; for (const n of [c.src, c.meter, c.low, c.pan, c.gain]) n.disconnect(); p.chain = null; p.level = 0; }
+  private unplug(p: Peer) { const c = p.chain; if (!c) return; for (const n of [c.src, c.meter, c.low, c.pan, c.gain, c.dry, c.sends.echo, c.sends.box, c.sends.wobble]) n.disconnect(); p.chain = null; p.level = 0; }
   private drop(id: string) { this.mark(id, null); this.unhook(id); }
   private unhook(id: string) { const p = this.peers.get(id); if (!p) return; p.pc.onconnectionstatechange = p.pc.onicecandidate = p.pc.ontrack = null; p.pc.close(); this.unplug(p); p.el.srcObject = null; this.peers.delete(id); }
   dispose() { for (const id of [...this.peers.keys()]) this.drop(id); this.deaf(); for (const t of this.stream?.getTracks() ?? []) t.stop(); this.stream = null; }

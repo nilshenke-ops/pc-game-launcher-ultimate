@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
-import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
+import { clock, featText, fmt, gameName, happyBonus, money, till, questText, short, T, taskText, thing } from "../i18n";
 import { useCaps, walkKeys } from "../keys";
 import { settings, useSettings } from "../settings";
 import { me, setUi, ui, useUi, walks } from "../store";
@@ -10,6 +10,7 @@ import { FLOOD } from "../../shared/balance";
 import { FINALE_Y, hallOf } from "../../shared/level";
 import { floodAt } from "../../shared/movement";
 import { Icon, ItemIcon } from "./icons";
+import { PlayBadge } from "./Tools";
 import { Job } from "./Job";
 import { Btn, Dot, useCount, useLeft } from "./parts";
 
@@ -50,7 +51,7 @@ function Till() {
   return (
     <div className="ab-till" data-testid="till" data-money={s.money} data-bill={s.bill} data-round={s.round} data-phase={s.phase} data-marks={s.marks}>
       {s.phase !== "harbour" && <ShipGauge />}
-      <div className={`ab-till-box ab-${dir || "still"}`}><span className="ab-vh">{T.hud.box}</span><strong>{money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
+      <div className={`ab-till-box ab-${dir || "still"}`}><span className="ab-vh">{T.hud.box}</span><strong>{s.bank ? till(s) : money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
       <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-vh">{T.hud.bill}</span><Icon n={enough ? "check" : "bill"} size={20} label={enough ? T.lobby.ready1 : T.hud.bill} /><strong>{money(s.bill)}</strong></div>
       {!round && <div className="ab-till-marks" title={T.hud.marksLong}><Icon n="mark" size={22} label={T.hud.marksLong} /><b>{marks}</b></div>}
       {!round && <div className={`ab-buoy ${s.lifebuoy ? "" : "ab-gone"}`} title={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}><Icon n="buoy" size={26} label={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone} /></div>}
@@ -250,6 +251,7 @@ export function Hud() {
       {moving && <Items />}
       {talking && <Talking />}
       {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}
+      {inGame && <PlayBadge />}
       {showFps && <p className="ab-fps">{fps}</p>}
     </>
   );

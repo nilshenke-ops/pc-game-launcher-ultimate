@@ -1,6 +1,6 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
 import * as THREE from "three";
-import { bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
+import { crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
 import { CABIN, HARBOUR, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
 import { FLAG, type ServerMessage } from "../../shared/protocol";
 import { fmt, gameName, T, thing } from "../i18n";
@@ -45,6 +45,7 @@ export abstract class WorldHands extends WorldMotion {
         else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: open, ...(a === "book" ? {} : { folder: a }) }); }
         return;
       }
+      case "tools": if (!s.rules.play || s.phase === "lobby") return; if (u.overlay === "tools") { setUi({ overlay: "none" }); this.input.lock(); } else if (u.overlay === "none") { this.input.unlock(); setUi({ overlay: "tools", table: null }); } return;
       case "throw": if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch }); return;
       case "push":
         if (this.time - this.lastPush < 0.6) return;
@@ -146,14 +147,14 @@ export abstract class WorldHands extends WorldMotion {
         if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
         else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, s.players.length);
+      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length);
       if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;
         const busy = !!st.by && st.by !== u.you;
         test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: T.chores[c.kind as ChoreId], hint: busy ? T.choreBusy : fmt(T.choreHint, { amount: id === "event_leak" ? bonus * 2 : id === "event_safe" ? bonus * EVENTS.safePay : wage }), hold: !busy && settings().easyJobs, blocked: busy }));
       }
-      const b = this.level.bell, awake = s.players.filter((p) => !p.asleep).length;
+      const b = this.level.bell, awake = crewOf(s.players).filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
     if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
@@ -167,7 +168,7 @@ export abstract class WorldHands extends WorldMotion {
       else if (free && this.heldBy(id)?.startsWith("i_") && !(f & FLAG.ragdoll) && !q.asleep) test(r.x, r.y, r.z, 1.9, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.take, { item: thing(this.heldBy(id)!.slice(2))[0] }) }));
       else if (q.pulledBy === u.you) test(r.x, r.y, r.z, 2.6, 0, 0, 0.9, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.letGo, { name: q.name }) }));
       else if (free && this.body.crouching && s.rules.grab && !q.asleep && !(f & (FLAG.ragdoll | FLAG.legless | FLAG.carried))) test(r.x, r.y, r.z, 1.7, 0, 0, 1.15, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.pull, { name: q.name }) }));
-      else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
+      else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, q.bot ? 1.25 : 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
     }
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
     if (s.phase === "harbour") {

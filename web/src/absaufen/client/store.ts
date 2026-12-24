@@ -1,13 +1,13 @@
 // UI state only. Movement and animation never go through here, so walking causes no React renders.
 import { create } from "zustand";
-import type { ChoreId } from "../shared/balance";
+import { crewOf, type ChoreId } from "../shared/balance";
 import type { GameState, JobStep } from "../shared/protocol";
 import type { Clip } from "./engine/moments";
 import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
-export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan";
+export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools";
 export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
@@ -55,7 +55,7 @@ export function pushCash(pid: string, name: string, n: number) {
 }
 export const HARBOUR_WINDOWS: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan"];
 /** Watching somebody else is for people who are waiting: in the boat, at the bell or after falling asleep. */
-export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && s.players.length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
+export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && crewOf(s.players).length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
 export const waiting = (u: Ui = ui()) => { const s = u.state, p = s?.players.find((x) => x.id === u.you); return !!s && !!p && canWatch(u) && (p.asleep || s.levers.includes(p.id)); };
 /** Phases in which the figure walks. */
 export const walks = (u: Ui = ui()) => { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); };

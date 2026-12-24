@@ -32,7 +32,7 @@ import { Voice } from "./voice";
 
 export const DT = 1 / TICK_HZ, HIST = 128;
 export interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; emote: string; vx: number; vz: number; vy: number }
-export interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string }
+export interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string; /** bubbles until then */ blubs: number }
 export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number }
 export interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;

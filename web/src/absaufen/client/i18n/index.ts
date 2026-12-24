@@ -56,13 +56,22 @@ export function fmt(text: string, p: Record<string, string | number> = {}): stri
 }
 const num = (n: number, max: number, min = 0) => n.toLocaleString(tag(), { maximumFractionDigits: max, minimumFractionDigits: min });
 /** Big amounts are cut (never rounded up), so "enough" on the screen is always enough. */
-export function money(n: number): string {
+export function money(n: number | bigint): string {
+  if (typeof n === "bigint") {
+    if (n <= 9_000_000_000_000_000n && n >= -9_000_000_000_000_000n) return money(Number(n));
+    // digits, not decimals: nothing is rounded, the rest is simply not shown
+    const d = String(n < 0n ? -n : n), sign = n < 0n ? "−" : "";
+    if (d.length <= 18) return `${sign}${num(Number(d.slice(0, -15)), 0)} ${T.units.quadrillion}`;
+    return `${sign}${num(Number(`${d[0]}.${d.slice(1, 3)}`), 2)} × 10${[...String(d.length - 1)].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join("")}`;
+  }
   const a = Math.abs(n);
   if (a < 1e6) return nf.format(n);
   const [d, u] = a < 1e9 ? [1e6, T.units.million] : a < 1e12 ? [1e9, T.units.billion] : a < 1e15 ? [1e12, T.units.trillion] : [1e15, T.units.quadrillion];
   const v = n / d, k = Math.abs(v) < 10 ? 100 : Math.abs(v) < 100 ? 10 : 1;
   return `${num(Math.trunc(v * k + (v < 0 ? -1e-9 : 1e-9)) / k, 2)} ${u}`;
 }
+/** What lies in the till, all of it. */
+export const till = (s: { money: number; bank?: string }) => money(s.bank ? BigInt(s.bank) : s.money);
 export const factor = (n: number) => num(n, 2, Number.isInteger(n) && n >= 10 ? 0 : 2);
 /** ×2,1 instead of ×2,10 for the fixed payouts. */
 export const short = (n: number) => num(n, 2);

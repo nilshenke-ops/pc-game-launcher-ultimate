@@ -48,7 +48,7 @@ export abstract class RoomDeck extends RoomThings {
 
   protected take(p: Player, o: Prop) { o.held = p.id; p.carrying = o.id; this.fx("pickup", { pid: p.id }); this.dirty = true; }
 
-  private passItem(from: Player, to: Player, o: Prop) {
+  protected passItem(from: Player, to: Player, o: Prop) {
     if (!BIG_ITEMS.includes(o.item!) && to.pub.items.length < ITEMS.slots) { to.pub.items.push(o.item!); this.props.splice(this.props.indexOf(o), 1); }
     else if (!to.carrying) { o.held = to.id; to.carrying = o.id; }
     else return this.tell(from, "err.handsFull");
@@ -79,7 +79,7 @@ export abstract class RoomDeck extends RoomThings {
     for (const q of [...this.players.values()].sort((a, b) => depth(a) - depth(b))) {
       if (!q.carriedBy.length) continue;
       if (this.now - q.carriedSince > PLAYER.carryMax && !this.weak(q)) { this.release(q); q.safeUntil = this.now + PLAYER.safe; continue; }
-      const list = q.carriedBy.filter((id) => { const c = this.players.get(id); return c && c.conn !== null && !c.idle && c.ragdollUntil <= this.now; });
+      const list = q.carriedBy.filter((id) => { const c = this.players.get(id); return c && (c.conn !== null || c.pub.bot) && !c.idle && c.ragdollUntil <= this.now; });
       if (!list.length) { this.release(q); continue; }
       const a = this.players.get(list[0])!, b = list[1] ? this.players.get(list[1])! : null;
       if (b && Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z) > 2.6) list.pop();

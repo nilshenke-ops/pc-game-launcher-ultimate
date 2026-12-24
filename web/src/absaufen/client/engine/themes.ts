@@ -15,10 +15,29 @@ export interface Theme {
   /** What comes on top in the last sixty seconds. */
   rush: { drums: Partial<Record<Drum, string>>; hits: string; tempo: number };
   mix?: { bass?: number; drums?: number; comp?: number; lead?: number };
+  /** a soft carpet of long chords under everything */ pad?: number;
+  /** begins with the tune of the ship, eight bars, the second voice joins in at once */ hook?: true;
+}
+
+// The tune of the ship: one cheeky hook that belongs to every hall, each time in other clothes. In steps of the scale:
+// 5 = fifth, 8 = octave, "4#"/"3b" = half a step beside it, "-7" = an octave lower, ^ = slides into the note.
+const HOOK = "5:.5 6:.5 8:1 r:.5 5:.5 3:1 | 4:.5 4#:.5 5:2 r:1 | 5:.5 6:.5 8:1 r:.5 6:.5 5:1 | 2:.5 3b:.5 3:2 r:1 | 5:.5 6:.5 8:1 r:.5 9:.5 ^10:1 | 8:.5 6:.5 4:1 ^6:2 | 5:1 3:.5 5:.5 4:1 2:1 | 1:.5 r:.5 1:.5 r:.5 ^8:2";
+const BELOW = "3:.5 4:.5 5:1 r:.5 3:.5 1:1 | r:1 2:2 r:1 | 3:.5 4:.5 5:1 r:.5 4:.5 3:1 | r:1 1:2 r:1 | 3:.5 4:.5 5:1 r:.5 5:.5 ^8:1 | 6:.5 4:.5 1:1 4:2 | 2:1 -7:.5 2:.5 2:1 -7:1 | -5:.5 r:.5 -5:.5 r:.5 3:2";
+const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 11];
+function sung(steps: string, tonic: number, minor: boolean): string {
+  return steps.replace(/(-?)(\d+)([#b]?):/g, (_, low: string, d: string, by: string) => {
+    const n = Number(d) - 1, scale = minor ? MINOR : MAJOR, m = tonic + scale[n % 7] + 12 * Math.floor(n / 7) - (low ? 12 : 0) + (by === "#" ? 1 : by === "b" ? -1 : 0);
+    return `${NAMES[m % 12]}${Math.floor(m / 12) - 1}:`;
+  });
+}
+/** Puts the hook in front of a theme of its own. */
+function withHook(t: Theme, tonic: number, minor: boolean, chords: string, second: Tune): Theme {
+  const rest = t.lead.notes.split("|").map(() => `r:${t.beats}`).join(" | ");
+  return { ...t, hook: true, chords: `${chords} ${t.chords}`, lead: { ...t.lead, notes: `${sung(HOOK, tonic, minor)} | ${t.lead.notes}` }, second: { inst: second, notes: `${sung(BELOW, tonic, minor)} | ${t.second?.notes ?? rest}` } };
 }
 
 export const THEMES: Record<ThemeId, Theme> = {
-  main: {
+  main: withHook({
     bpm: 112, beats: 4, swing: 1,
     chords: "Dm6 Dm6 A7 Dm6 Gm6 Dm6 E7 A7 Dm6 D7 Gm6 C7 F6 Bb7 A7 Dm6",
     bass: { inst: "pluck", style: "walk" },
@@ -28,7 +47,8 @@ export const THEMES: Record<ThemeId, Theme> = {
       ^D5:1.5 C5:.5 Bb4:1.5 G4:.5 | A4:2 F4:.5 D4:1.5 | G#4:.5 B4:.5 ^D5:1.5 B4:.5 G#4:1 | ^A4:3 C#4:.5 E4:.5 | ^A4:.5 G#4:.5 A4:1.5 D5:.5 ^F5:1 | r:.5 ^F#5:.5 D5:1.5 C5:.5 A4:1 |
       Bb4:.5 D5:.5 ^G5:2 E5:1 | r:.5 E5:.5 D5:.5 C5:.5 Bb4:.5 G4:1.5 | A4:2 C5:.5 ^F5:1.5 | D5:.5 C5:.5 ^G#4:3 | A4:.5 A4:.5 C#5:.5 ^E5:1.5 ^G5:1 | F5:.5 D5:.5 A4:.5 D4:1.5 ^D4:1` },
     rush: { drums: { ride: "xxxxxxxx", kick: "x.x.x.x.", snare: ".x.x.xXx" }, hits: ".x.xx..x", tempo: 1.18 },
-  },
+    pad: 0.5,
+  }, 65, false, "F6 C7 F6 F6 F7 Bb6 C7 F6", "clarinet"),
   harbour: {
     bpm: 156, beats: 3, swing: 0,
     chords: "G G C G Em Am D7 D7 G G C Cm G D7 G D7",
@@ -38,8 +58,9 @@ export const THEMES: Record<ThemeId, Theme> = {
     lead: { inst: "clarinet", notes: `B4:1.5 A4:.5 G4:1 | D5:2 B4:1 | C5:1.5 B4:.5 C5:1 | B4:2 r:1 | E5:1.5 D5:.5 B4:1 | C5:1 A4:1 E5:1 | D5:1 F#4:1 A4:1 | D5:3 |
       B4:1.5 A4:.5 G4:1 | D5:1 ^G5:2 | E5:1.5 F#5:.5 G5:1 | ^Eb5:2 C5:1 | D5:1 B4:1 G4:1 | A4:1 C5:1 F#4:1 | G4:3 | r:1 D4:.5 E4:.5 F#4:.5 A4:.5` },
     rush: { drums: { shaker: "xxxxxx" }, hits: "..xxxx", tempo: 1.1 },
+    pad: 0.5,
   },
-  engine: {
+  engine: withHook({
     bpm: 98, beats: 4, swing: 0.35,
     chords: "Em Em Em Em Am Am Em Em B7 Am Em B7",
     bass: { inst: "pluck", style: "riff", riff: "0:1 0:.5 3:.5 5:.5 6:.5 5:.5 3:.5" },
@@ -48,8 +69,9 @@ export const THEMES: Record<ThemeId, Theme> = {
     lead: { inst: "muted", notes: `E4:1.5 G4:.5 A4:.5 ^Bb4:.5 A4:1 | G4:.5 E4:1.5 r:2 | E4:.5 G4:.5 A4:.5 B4:1 D5:.5 B4:1 | r:4 | A4:1.5 C5:.5 D5:.5 ^Eb5:.5 D5:1 | C5:.5 A4:1.5 r:2 |
       B4:.5 G4:.5 E4:1 G4:.5 A4:.5 ^Bb4:1 | A4:.5 G4:.5 E4:2 r:1 | F#4:1 D#4:.5 F#4:.5 A4:1 B4:1 | C5:1 A4:.5 C5:.5 ^E5:1 D5:1 | B4:.5 G4:.5 E4:1 r:.5 D4:.5 E4:1 | D#4:1 F#4:1 ^B3:2` },
     rush: { drums: { kick: "x.x.x.x.", shaker: "xxxxxxxx", clank: "..x..xxx", timp: "x......x" }, hits: ".x.x.x.X", tempo: 1.22 }, mix: { bass: 1.2, comp: 0.8 },
-  },
-  ballroom: {
+    pad: 0.4,
+  }, 64, true, "Em B7 Em Em Em Am B7 Em", "brass"),
+  ballroom: withHook({
     bpm: 154, beats: 4, swing: 0.8,
     chords: "F6 Dm7 Gm7 C7 F6 D7 Gm7 C7 Cm7 F7 Bb6 Bbm6 F6 D7 G7 C7",
     bass: { inst: "pluck", style: "oom" },
@@ -60,8 +82,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       F#4:.5 A4:.5 C5:1 D5:2 | B4:.5 D5:.5 F5:1 D5:1 B4:1 | C5:.5 r:.5 C5:.5 D5:.5 ^E5:2` },
     second: { inst: "brass", notes: `r:4 | r:2 F4:.5 A4:.5 D5:1 | r:4 | r:2 E4:.5 G4:.5 C5:1 | r:4 | r:2 C5:.5 A4:.5 F#4:1 | r:4 | r:2 E5:.5 C5:.5 Bb4:1 | r:4 | r:2 F4:.5 A4:.5 C5:1 | r:4 | r:2 Bb4:.5 Db5:.5 G4:1 | r:4 | r:2 C5:.5 F#4:.5 A4:1 | r:4 | r:2 G4:.5 Bb4:.5 C5:1` },
     rush: { drums: { ride: "xxxxxxxx", kick: "x.x.x.x.", snare: "..xx..xX" }, hits: "x.x.x.x.", tempo: 1.12 },
-  },
-  deep: {
+    pad: 0.4,
+  }, 58, false, "Bb6 F7 Bb6 Bb6 Bb7 Eb6 F7 Bb6", "trumpet"),
+  deep: withHook({
     bpm: 74, beats: 4, swing: 0,
     chords: "Cm Cm Abmaj7 Abmaj7 Fm6 Fm6 Dbmaj7 G7 Cm Ebmaj7 Abmaj7 Bb6 Fm6 Dbmaj7 G7 Cm",
     bass: { inst: "drone", style: "hold" },
@@ -69,7 +92,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     comp: { inst: "celesta", hits: "arp" },
     lead: { inst: "glass", notes: `r:2 G4:2 | ^Eb5:3 D5:1 | C5:4 | r:2 G4:1 Ab4:1 | ^C5:3 Bb4:1 | Ab4:2 F4:2 | ^Ab4:3 F4:1 | D4:2 ^B4:2 | r:1 G4:1 C5:2 | D5:1 Eb5:3 | ^G5:3 Eb5:1 | F5:2 D5:2 | ^F5:3 C5:1 | Ab4:4 | B4:2 D5:2 | ^C5:3 r:1` },
     rush: { drums: { kick: "xx..xx..", timp: "x.....xx", shaker: "xxxxxxxx" }, hits: "arp2", tempo: 1.3 }, mix: { bass: 1.1 },
-  },
+    pad: 0.75,
+  }, 60, true, "Cm G7 Cm Cm Cm Fm6 G7 Cm", "musicbox"),
   finale: {
     bpm: 132, beats: 4, swing: 0,
     chords: "Dm Dm Gm A7 Dm Bb Gm A7 F C Gm Dm Bb Gm A7 A7",
@@ -79,6 +103,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     lead: { inst: "trumpet", notes: `D4:.5 r:.5 D4:.5 E4:.5 F4:1 A4:1 | ^D5:2 A4:1 F4:1 | G4:.5 r:.5 G4:.5 A4:.5 Bb4:1 D5:1 | ^C#5:2 A4:2 | D5:.5 r:.5 D5:.5 E5:.5 F5:1 D5:1 | Bb4:1 D5:1 ^F5:2 | E5:.5 D5:.5 Bb4:1 G4:1 E4:1 | A4:3 r:1 |
       A4:1.5 C5:.5 ^F5:2 | E5:1 C5:1 G4:2 | Bb4:1.5 D5:.5 ^G5:2 | F5:1 D5:1 A4:2 | D5:1 F5:1 ^Bb5:2 | A5:1 G5:1 D5:2 | E5:.5 r:.5 E5:.5 F5:.5 E5:1 C#5:1 | A4:.5 r:.5 A4:.5 r:.5 ^A4:2` },
     rush: { drums: { snare: "xxxxxxXx", cymbal: "x......." }, hits: "xxxxxxxx", tempo: 1.1 },
+    pad: 0.6,
   },
   saved: {
     bpm: 136, beats: 4, swing: 0.7,
@@ -90,6 +115,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       D5:1.5 C#5:.5 B4:2 | C#5:1.5 B4:.5 A#4:2 | B4:.5 C#5:.5 D5:1 ^F#5:2 | E5:1 D5:1 G#4:2 | B4:.5 D5:.5 ^G5:1 r:.5 G5:.5 F#5:1 | D5:.5 Bb4:.5 G4:1 Bb4:2 | A4:1 D5:1 F#5:1 D5:1 | E5:1 C#5:1 A4:2` },
     second: { inst: "clarinet", notes: `r:4 | r:2 F#5:.5 E5:.5 C5:1 | r:4 | r:2 D5:.5 E5:.5 B4:1 | r:4 | r:2 E5:.5 G5:.5 C#5:1 | r:4 | r:4 | r:2 F#5:.5 D5:.5 B4:1 | r:2 E5:.5 C#5:.5 A#4:1 | r:2 D5:.5 F#5:.5 B4:1 | r:2 E5:.5 D5:.5 B4:1 | r:4 | r:2 G5:.5 D5:.5 Bb4:1 | r:4 | r:2 A5:.5 G5:.5 E5:1` },
     rush: { drums: {}, hits: "x..x..x.", tempo: 1 },
+    pad: 0.5,
   },
   rich: {
     bpm: 102, beats: 4, swing: 1,
@@ -100,6 +126,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     lead: { inst: "muted", notes: `r:.5 F4:.5 Bb4:1 ^D5:.5 Bb4:1.5 | r:.5 F4:.5 B4:1 ^D5:.5 B4:1.5 | r:.5 G4:.5 C5:.5 ^E5:1 C5:.5 Bb4:1 | A4:2 F4:1 r:1 | r:.5 F4:.5 Bb4:1 D5:.5 ^F5:1.5 | ^Ab5:1.5 F5:.5 D5:2 | G5:1 Eb5:1 C5:.5 ^Eb5:1.5 | ^Gb5:1 Eb5:1 Bb4:2 |
       F5:.5 D5:.5 Bb4:1 F5:.5 D5:1.5 | B4:.5 D5:.5 ^F5:1 D5:2 | E5:.5 C5:.5 G4:1 Bb4:.5 C5:1.5 | A4:.5 C5:.5 ^Eb5:1 C5:1 A4:1 | Bb4:2 r:.5 Bb4:.5 C5:.5 D5:.5 | ^Eb5:1 C5:1 G4:2 | F4:.5 Bb4:.5 ^D5:1 C5:.5 Bb4:1.5 | r:2 C4:.5 Eb4:.5 F4:1` },
     rush: { drums: {}, hits: ".x..x...", tempo: 1 },
+    pad: 0.4,
   },
   sunk: {
     bpm: 100, beats: 3, swing: 0,
@@ -109,6 +136,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     comp: { inst: "strings", hits: "..x.x." },
     lead: { inst: "accordion", notes: `A4:2 F4:1 | D4:3 | ^Bb4:2 G4:1 | D4:3 | C#4:1 E4:1 G4:1 | ^Bb4:2 A4:1 | F4:2 E4:1 | D4:3 | ^D5:2 Bb4:1 | C5:2 A4:1 | Bb4:1 A4:1 G4:1 | A4:3 | G#4:1 B4:1 D5:1 | ^C#5:2 A4:1 | D5:3 | A4:1 G4:1 E4:1` },
     rush: { drums: {}, hits: "..x.x.", tempo: 1 },
+    pad: 0.5,
   },
   secret: {
     bpm: 108, beats: 3, swing: 0,
@@ -118,6 +146,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     comp: { inst: "vibes", hits: "arp" },
     lead: { inst: "musicbox", notes: `G#5:1 B5:1 E5:1 | C#5:2 E5:1 | A5:1 G#5:1 F#5:1 | D#5:3 | G#5:1 B5:1 E6:1 | D#6:2 B5:1 | C#6:1 B5:1 A5:1 | F#5:3 | E5:1 G#5:1 C#6:1 | B5:1 A5:2 | F#5:1 A5:1 C#6:1 | B5:1 A5:1 D#5:1 | E5:1 G#5:1 B5:1 | C#6:2 A5:1 | G#5:1 F#5:1 D#5:1 | E5:3` },
     rush: { drums: {}, hits: "arp", tempo: 1 },
+    pad: 0.6,
   },
 };
 

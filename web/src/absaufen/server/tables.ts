@@ -27,7 +27,7 @@ export abstract class RoomTables extends RoomBase {
     };
   }
 
-  private dist(a: Player, b: Player) { return Math.abs(a.body.y - b.body.y) > 2.2 ? 99 : Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z); }
+  protected dist(a: Player, b: Player) { return Math.abs(a.body.y - b.body.y) > 2.2 ? 99 : Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z); }
   /** How well somebody sings close by (0…1). */
   private song(p: Player): number {
     let best = 0;

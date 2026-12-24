@@ -62,3 +62,11 @@
 .absaufen .ab-sitting .ab-harbour { pointer-events: auto; width: min(430px, 56%); height: auto; }
 .absaufen .ab-sitting nav { visibility: hidden; }
 .absaufen .ab-sitting .ab-parts li p { display: none; }
+
+/* the playground */
+.absaufen .ab-playbadge { position: absolute; left: 14px; bottom: 14px; z-index: 12; display: grid; gap: 1px; padding: 8px 14px 9px; min-height: 44px; border: 3px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(-45deg, #FFD23F 0 14px, #FFB81F 14px 28px); color: var(--ink); text-align: left; cursor: pointer; }
+.absaufen .ab-playbadge b { font-family: AbsaufenDisplay, AbsaufenText, sans-serif; font-size: 19px; line-height: 1.1; } .absaufen .ab-playbadge span { font-size: 14px; font-weight: 700; }
+.absaufen .ab-plate.ab-toolbox { width: min(860px, 94vw); max-width: none; } .absaufen .ab-toolbox .ab-page { max-height: min(56vh, 520px); overflow: auto; }
+.absaufen .ab-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; } .absaufen .ab-tools:has(> .ab-tool) { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
+.absaufen .ab-tool { min-height: 84px; padding: 8px 6px; display: grid; justify-items: center; align-content: start; gap: 4px; border: 2px solid var(--ink); border-radius: 10px; background: var(--deep); color: var(--cream); font-size: 14px; font-weight: 700; line-height: 1.15; cursor: pointer; } .absaufen .ab-tool span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; } .absaufen .ab-tool:hover, .absaufen .ab-tool:focus-visible { background: var(--sea); }
+.absaufen.ab-is-touch .ab-playbadge { left: 50%; bottom: auto; top: 64px; transform: translateX(-50%); }

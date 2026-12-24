@@ -253,6 +253,7 @@ const clap = (s: Sfx, at: number, v: number) => { s.noise("bandpass", 1500 + Mat
 /** Voices without words: short glides through a throat-like filter. */
 const voice = (s: Sfx, f: number, g: number, at: number, d: number, v = 0.09) => { s.tone("sawtooth", f, g, at, d, v * 0.7, 0.02); s.tone("triangle", f * 2, g * 2, at, d, v, 0.02); };
 Object.assign(SOUNDS, {
+  announce: (s) => { [659, 523].forEach((f, i) => s.bell(f, i * 0.34, 1.1, 0.22)); s.noise("bandpass", 1800, 1500, 3, 0, 0.12, 0.06); s.noise("bandpass", 1500, 1800, 3, 0.95, 0.1, 0.05); },
   highfive: (s) => { clap(s, 0, 0.8); s.tone("sine", 190, 90, 0, 0.14, 0.4); [784, 1046].forEach((f, i) => s.bell(f, 0.07 + i * 0.07, 0.5, 0.1)); },
   hug: (s) => { s.noise("lowpass", 420, 180, 1, 0, 0.5, 0.35, 0.12); voice(s, 180, 240, 0.12, 0.45, 0.07); s.tone("sine", 392, 392, 0.3, 0.7, 0.08, 0.1); s.tone("sine", 494, 494, 0.3, 0.7, 0.07, 0.1); },
   rps: (s) => { for (let i = 0; i < 3; i++) s.tone("triangle", 330, 250, i * 0.16, 0.08, 0.3); s.bell(880, 0.5, 0.5, 0.14); },
@@ -269,6 +270,12 @@ export const SOUND_COUNT = Object.keys(SOUNDS).length;
 /** These arrive for every bet of everybody and would be noise if played for the whole ship at full volume. */
 const MIN_GAP: Record<string, number> = { sing: 0.1, chips: 0.05, coin: 0.08, lose: 0.3, clack: 0.05, wheel_tick: 0.03, count: 0.03 };
 
+/** Lengths of the blubs of a sentence, 1 = one syllable, 2 = the breath between two words. */
+export function syllables(text: string): number[] {
+  const out: number[] = [];
+  for (const w of text.trim().split(/\s+/)) { const n = Math.max(1, Math.min(4, (w.match(/[aeiouyäöüáàâéèêíîóôúûąęıаеёиоуыэюяіїє]+/gi) ?? w.match(/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/g) ?? [w]).length)); if (out.length) out.push(1.6); for (let i = 0; i < n; i++) out.push(1); }
+  return out.slice(0, 26);
+}
 export class Sound {
   ctx: AudioContext | null = null;
   private master!: GainNode; private low!: BiquadFilterNode; private fxGain!: GainNode; private musicGain!: GainNode; voiceGain!: GainNode;
@@ -352,6 +359,22 @@ export class Sound {
     tail.connect(this.fxGain);
     f(new Sfx(c, g, t + 0.002, this.noise), (o.rate ?? 1) * (0.94 + Math.random() * 0.12), Math.floor(Math.random() * 3));
     window.setTimeout(() => tail.disconnect(), 12000);
+  }
+  /** The bubble language of everybody who plays without a microphone: one blub per syllable, the pitch belongs to the person.
+   * A question rises at the end, an exclamation is louder and faster. Returns how long it takes. */
+  babble(text: string, who: string, at?: { x: number; y: number; z: number } | null, gain = 0.6): number {
+    const beats = syllables(text), hot = /[!！]/.test(text), ask = /[?？]/.test(text), long = beats.reduce((n, b) => n + b, 0) * (hot ? 0.105 : 0.13), c = this.ctx;
+    this.played.add("babble"); this.heard?.("babble", this.side(at));
+    if (!c || c.state !== "running") return long;
+    let h = 0; for (const x of who) h = (h * 31 + x.charCodeAt(0)) >>> 0; const base = 150 + (h % 7) * 26, g = c.createGain(); g.gain.value = gain * (hot ? 1.25 : 1);
+    let tail: AudioNode = g; if (at) { const p = c.createPanner(); p.panningModel = "equalpower"; p.distanceModel = "inverse"; p.refDistance = 2.4; p.maxDistance = 40; p.rolloffFactor = 1.2; p.positionX.value = at.x; p.positionY.value = at.y; p.positionZ.value = at.z; g.connect(p); tail = p; }
+    tail.connect(this.fxGain); const s = new Sfx(c, g, c.currentTime + 0.01, this.noise); let t = 0;
+    beats.forEach((b, i) => {
+      const d = b * (hot ? 0.105 : 0.13), k = beats.length > 1 ? i / (beats.length - 1) : 1, f = base * (1 + 0.28 * Math.sin(h + i * 2.4) + (ask ? 0.5 * k * k : -0.16 * k)), up = i % 3 ? 1.35 : 0.8;
+      if (b < 1.5) { s.tone("sine", f, f * up, t, d * 0.95, 0.34, 0.014); s.tone("triangle", f * 2, f * 2 * up, t, d * 0.7, 0.11, 0.012); s.noise("bandpass", f * 5, f * 3.2, 6, t, d * 0.6, 0.05, 0.01); s.tone("sine", f * 3.4, f * 6, t + d * 0.72, 0.05, 0.09, 0.006); }
+      t += d;
+    });
+    window.setTimeout(() => tail.disconnect(), (long + 1) * 1000); return long;
   }
   dispose() {
     this.off();

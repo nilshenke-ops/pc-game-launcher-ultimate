@@ -1,0 +1,119 @@
+// Two shipmates for people who sail alone. They are figures like everybody else, but the server moves them: they walk
+// along, cheer, carry things and people, and place small stakes when they are called with the "over here" key.
+import { MIN_BET, PLAYER, type EmoteId, type GameId } from "../shared/balance";
+import { hallOf, inBoat } from "../shared/level";
+import { newBody, stepBody, type Input } from "../shared/movement";
+import { lookOf, type PlayerState } from "../shared/protocol";
+import { DT, type Player } from "./base";
+
+import { RoomHarbour } from "./harbour";
+
+type Want = { k: "follow" } | { k: "bet"; table: string } | { k: "fetch"; prop: string } | { k: "lift"; x: number; z: number; has?: boolean } | { k: "go"; x: number; y: number; z: number };
+interface Mind { want: Want; until: number; /** where they were half a second ago */ x: number; z: number; look: number; stuck: number; side: number; sideUntil: number; jump: boolean; seq: number; moodAt: number; /** near the person the last time */ near: number }
+/** Names and clothes; they are not translated, like the names of people. */
+const CREW = [{ name: "Kalle", look: { color: 1, helmet: 4, back: 1, pattern: 2 } }, { name: "Jette", look: { color: 5, helmet: 5, back: 3, pattern: 4 } }];
+/** Games that run to the end by themselves: a mate never sits there and waits for a decision. */
+const EASY: GameId[] = ["roulette", "crabs", "dice", "helm", "slots", "baccarat", "plinko", "keno", "cannon"];
+/** Share of the bill they stake at most. */
+export const MATE_STAKE = 0.02;
+
+export abstract class RoomMates extends RoomHarbour {
+  private minds = new Map<string, Mind>();
+  protected abstract blankPlayer(id: string, token: string, order: number, device?: string): Omit<Player, "pub" | "body">;
+  /** Somebody asked for company, or wants to be alone. More than one real person: nobody needs them. */
+  protected onMates(on: boolean) {
+    const want = on && this.crew === 1 && !this.opts.tour;
+    if (want === this.minds.size > 0) return;
+    if (!want) { for (const id of this.minds.keys()) { const p = this.players.get(id); if (p) { this.release(p); this.drop(p); this.players.delete(id); } } this.minds.clear(); this.dirty = true; return; }
+    const lead = this.lead(); if (!lead) return;
+    CREW.forEach((m, i) => {
+      const id = `m${i + 1}`, pub: PlayerState = { id, name: m.name, host: false, ready: true, asleep: false, bot: true, items: [], voice: false, hat: true, ...lookOf(m.look), off: [], mild: false, pets: [], armed: [] };
+      const p: Player = { ...this.blankPlayer(id, `mate${i}`, 90 + i), pub, body: newBody(lead.body.x + (i ? 0.9 : -0.9), lead.body.y, lead.body.z + 0.4) };
+      this.players.set(id, p); this.minds.set(id, { want: { k: "follow" }, until: 0, x: p.body.x, z: p.body.z, look: 0, stuck: 0, side: i ? 1 : -1, sideUntil: 0, jump: false, seq: 0, moodAt: 0, near: this.now });
+    });
+    this.dirty = true;
+  }
+  private lead(): Player | undefined { return this.awakePlayers()[0]; }
+  private show(p: Player, e: EmoteId, sec = 2.2) { if (p.ragdollUntil > this.now || p.carriedBy.length) return; p.emote = e; p.emoteUntil = this.now + sec; }
+
+  /** The "over here" key: a table = stake there, a thing = bring it, elsewhere = come along. Without legs one is carried there. */
+  protected call(from: Player, x: number, y: number, z: number) {
+    if (!this.minds.size) return;
+    const mates = [...this.minds.keys()].map((id) => this.players.get(id)!), t = this.st.phase === "round" ? this.level.tables.filter((q) => Math.abs(q.y - y) < 3 && Math.hypot(q.x - x, q.z - z) < 2).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] : undefined;
+    const o = this.props.filter((q) => !q.held && q.kind !== "guest" && Math.hypot(q.x - x, q.y - y, q.z - z) < 0.9)[0], first = [...mates].sort((a, b) => this.dist(a, from) - this.dist(b, from))[0];
+    const set = (m: Player, want: Want, sec: number) => { Object.assign(this.minds.get(m.id)!, { want, until: this.now + sec, stuck: 0 }); this.show(m, "thumbs", 1.1); };
+    if (this.weak(from) && Math.hypot(from.body.x - x, from.body.z - z) > 2) return set(first, { k: "lift", x, z }, 25);
+    if (o) return set(first, { k: "fetch", prop: o.id }, 20);
+    if (t) { if (!EASY.includes(t.game)) { mates.forEach((m) => this.show(m, "shrug")); return this.tell(from, "note.mateNo", "info", { name: mates[0].pub.name }); } mates.forEach((m) => set(m, { k: "bet", table: t.id }, 18)); return; }
+    mates.forEach((m, i) => set(m, { k: "go", x: x + (i ? 0.7 : -0.7), y, z }, 14));
+  }
+  /** Waving calls them back. */
+  protected callBack() { for (const [id, m] of this.minds) { m.want = { k: "follow" }; const p = this.players.get(id)!; this.drop(p); this.show(p, "wave", 1.2); } }
+
+  protected override fx(fx: string, extra?: Parameters<RoomHarbour["fx"]>[1]) {
+    super.fx(fx, extra);
+    const mood: EmoteId | "" = !this.minds?.size ? "" : ["bigwin", "jackpot", "paid"].includes(fx) ? "cheer" : fx === "won" ? "clap" : fx === "bigloss" ? "facepalm" : fx === "tumble" && extra?.pid && !this.minds.has(extra.pid) ? "laugh" : "";
+    if (mood) for (const [id, m] of this.minds) if (this.now > m.moodAt) { m.moodAt = this.now + 4; this.show(this.players.get(id)!, mood); }
+  }
+
+  protected updateMates() {
+    if (!this.minds.size) return;
+    if (this.crew !== 1) return this.onMates(false);
+    const lead = this.lead();
+    let i = 0;
+    for (const [id, m] of this.minds) {
+      const p = this.players.get(id)!, b = p.body, n = i++;
+      p.lastMsgAt = this.now; p.lastInputAt = this.now;
+      if (p.carriedBy.length) { if (this.now - p.carriedSince > 3.2) { this.release(p); b.vy = 3; } continue; }
+      const input: Input = { seq: ++m.seq, mx: 0, mz: 0, yaw: p.yaw, run: false, jump: false, crouch: false };
+      const goal = lead && p.ragdollUntil <= this.now ? this.goal(p, m, lead, n) : null;
+      if (goal) {
+        const dx = goal.x - b.x, dz = goal.z - b.z, d = Math.hypot(dx, dz);
+        if (d > goal.r) {
+          let yaw = Math.atan2(-dx, -dz); if (this.now < m.sideUntil) yaw += m.side * 1.25;
+          let turn = yaw - p.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); p.yaw += Math.max(-0.35, Math.min(0.35, turn));
+          input.mz = Math.min(1, 0.45 + d * 0.3); input.run = d > 4; input.jump = m.jump; p.emote = ""; m.jump = false;
+          if (this.now > m.look) {
+            const moved = Math.hypot(b.x - m.x, b.z - m.z); m.look = this.now + 0.5; m.x = b.x; m.z = b.z;
+            if (moved < 0.35) { m.stuck++; m.jump = m.stuck % 2 === 1; m.side = m.stuck % 4 < 2 ? 1 : -1; m.sideUntil = this.now + 0.55; } else m.stuck = Math.max(0, m.stuck - 1);
+          }
+        } else { m.stuck = 0; const look = goal.look ?? lead!.body, turn = Math.atan2(-(look.x - b.x), -(look.z - b.z)) - p.yaw, t = Math.atan2(Math.sin(turn), Math.cos(turn)); if (Math.abs(t) > 0.25) p.yaw += Math.max(-0.12, Math.min(0.12, t)); this.arrive(p, m, lead!); }
+      }
+      input.yaw = p.yaw; p.input = input;
+      stepBody(this.level, b, input, this.mods(p), DT);
+      if (!lead || m.want.k !== "follow" || Math.hypot(b.x - lead.body.x, b.z - lead.body.z) < 5.5) m.near = this.now;
+      // stairs, lifts and walls: whoever cannot follow turns up beside the person, as shipmates do
+      if (lead && !lead.carriedBy.length && (m.stuck > 6 || this.now - m.near > 5 || hallOf(b.y) !== hallOf(lead.body.y) || (m.want.k === "follow" && Math.hypot(b.x - lead.body.x, b.z - lead.body.z) > 24) || (this.riding() && !inBoat(b.x, b.z)))) {
+        m.stuck = 0; m.near = this.now; if (m.want.k !== "follow") this.drop(p); m.want = { k: "follow" }; Object.assign(b, newBody(lead.body.x, lead.body.y + 0.05, lead.body.z));
+      }
+    }
+  }
+  private goal(p: Player, m: Mind, lead: Player, n: number): { x: number; z: number; r: number; look?: { x: number; z: number } } | null {
+    const w = m.want, back = () => { m.want = { k: "follow" }; return null; };
+    if (w.k !== "follow" && this.now > m.until) { this.drop(p); return back(); }
+    if (w.k === "bet") { const t = this.level.tables.find((x) => x.id === w.table), s = this.find(w.table); if (!t || !s || this.st.phase !== "round") return back(); const a = t.rot, side = n ? 1.7 : -1.7; return { x: t.x + Math.sin(a) * 1.8 + Math.cos(a) * side, z: t.z + Math.cos(a) * 1.8 - Math.sin(a) * side, r: 0.6, look: t }; }
+    if (w.k === "fetch") { const o = this.props.find((x) => x.id === w.prop); if (!o || (o.held && o.held !== p.id)) return back(); return o.held ? { x: lead.body.x, z: lead.body.z, r: 1.5 } : { x: o.x, z: o.z, r: 1.1 }; }
+    if (w.k === "lift") return w.has ? { x: w.x, z: w.z, r: 0.8 } : { x: lead.body.x, z: lead.body.z, r: 1.2 };
+    if (w.k === "go") return { x: w.x, z: w.z, r: 0.4, look: lead.body };
+    const a = lead.yaw + (n ? 2.4 : -2.4), d = Math.hypot(p.body.x - lead.body.x, p.body.z - lead.body.z);
+    return { x: lead.body.x - Math.sin(a) * 1.7, z: lead.body.z - Math.cos(a) * 1.7, r: d < 3.4 ? 1.5 : 0.7 }; // half behind, never in the picture
+  }
+  private arrive(p: Player, m: Mind, lead: Player) {
+    const w = m.want;
+    if (w.k === "bet") {
+      const t = this.find(w.table)!; if (t.s.state !== "idle" && t.s.state !== "betting") return; // wait until the wheel stands still
+      const wish = Math.max(MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); let ok = false;
+      for (let k = 0; k < 14 && !ok; k++) ok = this.onBet(p, w.table, wish, false, this.rng.int(t.s.game === "roulette" ? 6 : 4), t.s.game === "keno" ? this.shells() : undefined);
+      if (ok && t.s.state === "betting") t.s.until = Math.min(t.s.until, this.now + 3.5);
+      if (ok) this.show(p, "point", 1.4); m.want = { k: "follow" };
+    } else if (w.k === "fetch") {
+      const o = this.props.find((x) => x.id === w.prop); if (!o) return;
+      if (!o.held) { if (!p.carrying) { this.take(p, o); m.until = this.now + 20; } return; }
+      if (o.item) this.passItem(p, lead, o); if (p.carrying) { this.drop(p); this.show(p, "bow", 1.2); } m.want = { k: "follow" };
+    } else if (w.k === "lift") {
+      if (!w.has) { if (!lead.carriedBy.length) { lead.carriedSince = this.now; lead.wriggles = 0; lead.carriedBy.push(p.id); lead.pub.carriedBy = lead.carriedBy; this.fx("pickup", { pid: p.id }); this.dirty = true; } w.has = true; m.until = this.now + 25; }
+      else { this.release(lead); lead.safeUntil = this.now + PLAYER.safe; m.want = { k: "follow" }; }
+    } else if (w.k === "go") { const z = m.until - 4; if (this.now > z) m.want = { k: "follow" }; }
+  }
+  private shells() { const out: number[] = []; while (out.length < 5) { const x = 1 + this.rng.int(20); if (!out.includes(x)) out.push(x); } return out; }
+}

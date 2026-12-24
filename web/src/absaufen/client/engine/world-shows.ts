@@ -1,12 +1,13 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
 import * as THREE from "three";
-import { ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
+import { crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
 import { HALLS, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
 import { settings } from "../settings";
 import { fancy } from "../graphics";
-import { canWatch, pushCash, walks, setUi, ui } from "../store";
+import { fmt, T } from "../i18n";
+import { canWatch, pushCash, pushNote, walks, setUi, ui } from "../store";
 import { picture } from "../album";
 import { wallBetween } from "../ground";
 import { NEWS } from "./hall";
@@ -65,9 +66,9 @@ export abstract class WorldShows extends WorldHands {
       case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;
       case "hush": this.hushUntil = this.time + MOMENTS.hushSeconds; this.sound.hush(MOMENTS.hushSeconds); break;
-      case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); break;
-      case "jackpot": if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); break;
-      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); if (you) this.shake = 0.4; break;
+      case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
+      case "jackpot": if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
+      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); this.proclaim("loss", m.pid); if (you) this.shake = 0.4; break;
       case "broke": this.gloomUntil = this.time + 3.5; for (const r of this.remotes.values()) r.avatar.feel("sad", 6); break;
       case "flood1": case "flood2": this.shake = 1; break;
       case "paid": this.fx.coins(this.v.set(this.body.x, this.body.y + 2.4, this.body.z).clone(), 30); break;
@@ -124,6 +125,13 @@ export abstract class WorldShows extends WorldHands {
     const n = m.n ?? 0, old = NEWS[kind], name = this.nameOf(m.pid), hall = deckOf(this.camera.position.y - 1.2), p = this.whereIs(m.pid)(); if (kind === "win" || !old || n >= old.amount) NEWS[kind] = { name, amount: n, color: this.colorOf(m.pid) };
     if (film && p && deckOf(p.y) === hall) this.moments.film(kind, name, n, this.whereIs(m.pid), this.time);
   }
+  /** The ship's loudspeaker comments on the big sums, a moment after the cheering has begun. */
+  protected proclaimed = 0; protected speech: { at: number; run: () => void } | null = null;
+  protected proclaim(kind: "win" | "loss", pid?: string) {
+    if (this.time < this.proclaimed) return; this.proclaimed = this.time + 9;
+    const lines = T.loud[kind], text = fmt(lines[Math.floor(Math.random() * lines.length)], { name: this.nameOf(pid) });
+    this.speech = { at: this.time + 1.7, run: () => { this.sound.play("announce", null, { gain: 0.5 }); pushNote(text, kind === "win" ? "good" : "bad"); this.sound.babble(text.replace(/^[^:：]*[:：]/, ""), "speaker", null, 0.3); } };
+  }
   protected press(table: string | undefined, amount: number) { const old = ui().picture; if (table && !(old && (old.own || old.amount >= amount)) && this.views.has(table)) this.shotOf = { table, amount }; }
   protected pressPhoto() {
     const j = this.shotOf!, v = this.views.get(j.table); this.shotOf = null; if (!v) return;
@@ -168,7 +176,7 @@ export abstract class WorldShows extends WorldHands {
       } else c.mesh.rotation.z = 0;
     }
     if (this.finaleLever) {
-      const arm = this.finaleLever.getObjectByName("arm")!, n = Object.keys(s.votes).length, pulled = s.phase === "finale" && n ? n / Math.max(1, s.players.filter((p) => !p.asleep).length) : 0;
+      const arm = this.finaleLever.getObjectByName("arm")!, n = Object.keys(s.votes).length, pulled = s.phase === "finale" && n ? n / Math.max(1, crewOf(s.players).filter((p) => !p.asleep).length) : 0;
       arm.rotation.x += ((pulled ? 0.5 + pulled * 0.6 : -0.45) - arm.rotation.x) * Math.min(1, dt * 6);
     }
   }
@@ -205,6 +213,7 @@ export abstract class WorldShows extends WorldHands {
     this.key.position.copy(this.lamp); this.key.target.position.set(this.lamp.x, this.lamp.y - 3, this.lamp.z + 0.01);
     this.key.intensity = (fancy(this.quality) ? 30 : 34) * this.power;
     this.hemi.intensity = air.light * (fancy(this.quality) ? 1 : 1.3) * (0.3 + 0.7 * this.power);
+    if (this.speech && this.time > this.speech.at) { const say = this.speech.run; this.speech = null; say(); }
     // music follows the water
     const phase = s?.phase;
     const here = SECTION_THEME[this.level.section] ?? "main", rush = phase === "round" && !!s?.rules.minutes && left <= 60 || ev === "band";

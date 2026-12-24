@@ -24,7 +24,7 @@ export interface Player {
   carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; askedAt: number;
 }
 export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** ticks without moving */ still?: number }
-export interface Snap { at: number; money: number; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
+export interface Snap { at: number; money: bigint; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
 
 export interface RoomOptions {
   code: string;
@@ -69,6 +69,8 @@ export abstract class RoomBase {
 
   // ───────────────────────── people ─────────────────────────
   protected awakePlayers(): Player[] { return [...this.players.values()].filter((p) => p.conn !== null && !p.idle); }
+  /** real people aboard, asleep or not */
+  protected get crew() { let n = 0; for (const p of this.players.values()) if (!p.pub.bot) n++; return n; }
   protected awake(): string[] { return this.awakePlayers().map((p) => p.id); }
   protected everybody(list: string[]) { const a = this.awake(); return a.length > 0 && a.every((id) => list.includes(id)); }
   protected near(p: Player, x: number, y: number, z: number, r: number) {
@@ -126,9 +128,9 @@ export abstract class RoomBase {
   protected abstract loseHelmet(p: Player): void;
 
   // ───────────────────────── money ─────────────────────────
-  protected book(pid: string, reason: string, amount: number, id?: string): boolean {
+  protected book(pid: string, reason: string, amount: number | bigint, id?: string): boolean {
     const ok = this.ledger.applyTransaction({ id: id ?? this.ledger.nextId(reason), pid, reason, amount });
-    this.dirty = true; if (ok && this.st.phase === "round" && amount) this.flow.set(pid, (this.flow.get(pid) ?? 0) + amount);
+    this.dirty = true; if (ok && this.st.phase === "round" && amount) this.flow.set(pid, (this.flow.get(pid) ?? 0) + Number(amount));
     return ok;
   }
   /** What everybody has put in or taken out since the last tick: it flies through the picture with the name. */
@@ -137,7 +139,7 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.players.size, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {
@@ -159,7 +161,7 @@ export abstract class RoomBase {
   protected tell(p: Player, key: string, kind: "good" | "bad" | "info" = "bad", q?: Note["p"]) { if (p.conn) this.opts.send(p.conn, { t: "note", n: { key, p: q }, kind }); }
   protected fx(fx: string, extra?: { pid?: string; n?: number; table?: string; x?: number; y?: number; z?: number; to?: string; pair?: number[] }) { this.broadcast({ t: "fx", fx, ...extra }); }
   /** Medals live on the devices; the server only says when one is earned. */
-  protected feat(id: FeatId, pid?: string) { if (this.opts.tour) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
+  protected feat(id: FeatId, pid?: string) { if (this.opts.tour || this.st.rules.play) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
 
   /** Without a clock the round still has an inner length; stakes use it up instead of seconds. */
   protected roundLength() { return this.st.rules.minutes * 60 || TIDE.seconds; }

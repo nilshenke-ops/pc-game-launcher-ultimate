@@ -1,7 +1,7 @@
 // The floating harbour. Everything here also stands on the pier as a real thing; these windows are for
 // touch, controller and anybody who does not want to walk.
 import { useEffect, useRef, useState } from "react";
-import { MARKS, PART_IDS, PARTS, REDEEM_EXTRA, TIMING, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
+import { crewOf, MARKS, PART_IDS, PARTS, REDEEM_EXTRA, TIMING, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
 import { questById } from "../../shared/quests";
 import type { GameState, PlayerState } from "../../shared/protocol";
 import { clock, fmt, money, questText, T, thing } from "../i18n";
@@ -87,7 +87,7 @@ function Board({ s }: { s: GameState }) {
   );
 }
 function Boat({ s, p }: { s: GameState; p: PlayerState }) {
-  const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), on = s.levers.includes(p.id);
+  const awake = crewOf(s.players).filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), on = s.levers.includes(p.id);
   return (
     <div className="ab-boatbox"><Icon n="boat" size={72} />
       <p className="ab-big">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</p><p>{T.harbour.boatHint}</p>
@@ -117,8 +117,8 @@ export function HarbourWindow() {
 
 /** Small sign while walking around: where the trip goes, who is missing, and the plan. */
 export function HarbourBar() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && s.players.some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
-  const awake = s.players.filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && crewOf(s.players).some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
+  const awake = crewOf(s.players).filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
   if (overlay !== "none" || watching) return null;
   const show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;

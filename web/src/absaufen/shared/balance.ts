@@ -38,8 +38,10 @@ export const chorePay = (bill: number, round: number, difficulty = 1, players = 
 export const BONUS_PAY = [0.075, 0.06, 0.05, 0.045];
 export const bonusPay = (bill: number, round: number, difficulty = 1, players = 3) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty, players, "wage") * BONUS_PAY[sectionOf(round)]));
 /** What the next ordinary job brings right now. Server and prompt use the same line. */
-export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: unknown[]; jobs: number; money: number }) =>
-  chorePay(s.bill, s.round, s.rules.difficulty, s.players.length, s.jobs, s.money < s.bill * WAGES.broke);
+/** The real people; the two shipmates of a lonely captain change neither bills nor wages. */
+export const crewOf = <T extends { bot?: boolean }>(players: T[]): T[] => players.filter((p) => !p.bot);
+export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: { bot?: boolean }[]; jobs: number; money: number }) =>
+  chorePay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length, s.jobs, s.money < s.bill * WAGES.broke);
 export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
 export const MAX_MONEY = 9e15;              // everything stays a safe whole number
 export const BUOYS = 1;
@@ -59,8 +61,8 @@ export function nextBill(bill: number, surplus: number, round: number, difficult
 }
 export const advanceFor = (bill: number, money: number, difficulty = 1, players = 3) => Math.max(0, Math.round(easeOf(bill, difficulty, players, "advance") * ADVANCE_RATIO) - money);
 
-export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** people may be picked up and thrown */ grab?: boolean }
-export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true };
+export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** the playground: a toolbox instead of a goal, nothing of it counts */ play?: boolean; /** people may be picked up and thrown */ grab?: boolean }
+export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true, play: false };
 export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
 
 /** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */

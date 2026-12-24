@@ -24,6 +24,7 @@ import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
 import { Ask, Chat, EmoteWheel, NetNotice, PictureNotice } from "./ui/Overlays";
+import { Tools } from "./ui/Tools";
 import { SettingsMenu } from "./ui/Settings";
 import { Folder } from "./ui/Folder";
 import { Tour } from "./ui/Tour";
@@ -184,6 +185,7 @@ export default function Absaufen() {
           {touch && (phase === "round" || phase === "briefing" || phase === "harbour" || (phase === "lobby" && explore)) && <Touch />}
           {overlay === "emotes" && <EmoteWheel />}
           {overlay === "chat" && <Chat />}
+          {overlay === "tools" && state.rules.play && <Tools />}
           {tour && <Tour />}
           <Ask />
         </>

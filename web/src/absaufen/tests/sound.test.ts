@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, type GameId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { chord, melody, SECTION_THEME, THEMES, type ThemeId } from "../client/engine/themes";
-import { SOUND_NAMES } from "../client/engine/audio";
+import { SOUND_NAMES, syllables } from "../client/engine/audio";
 import { GALLERY, hallY, HALLS, setGates } from "../shared/level";
 import { groundAt, HALL_GROUND, wallBetween } from "../client/ground";
 import { headlines } from "../client/day";
@@ -82,4 +82,14 @@ describe("big moments", () => {
   });
   it("a small bet stays small", () => { const g = setup(1); g.startRound(); g.setMoney(900); g.inbox.get("c0")!.length = 0; g.send(0, { t: "bet", table: g.table("dice"), amount: 20, pick: 0 }); g.run(14); expect(fx(g).filter((f) => ["hush", "bigwin", "jackpot", "bigloss", "broke"].includes(f))).toEqual([]); });
   it("gestures for two have a sound", () => { for (const e of EMOTES.filter(isDuet)) expect(SOUND_NAMES).toContain(e); });
+});
+
+describe("bubble voices", () => {
+  it("one blub per syllable, a breath between words, never endless", () => {
+    expect(syllables("Hallo du!")).toEqual([1, 1, 1.6, 1]); expect(syllables("こんにちは").length).toBeGreaterThan(1); expect(syllables("?")).toEqual([1]); expect(syllables("blub ".repeat(60)).length).toBe(26);
+  });
+  it("the tune of the ship opens the music of all four halls, each time in another key or colour", () => {
+    const steps = SECTION_THEME.map((id) => { const m = melody(THEMES[id].lead.notes, 4).slice(0, 8).flat(); return { rhythm: m.map((n) => `${n.at}/${n.len}`).join(), first: m[0].m, inst: THEMES[id].lead.inst }; });
+    expect(new Set(steps.map((s) => s.rhythm)).size).toBe(1); expect(new Set(steps.map((s) => `${s.first}${s.inst}`)).size).toBe(4); for (const id of SECTION_THEME) expect(THEMES[id].hook).toBe(true);
+  });
 });

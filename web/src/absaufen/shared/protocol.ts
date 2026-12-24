@@ -20,7 +20,9 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional() }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional() }),
+  /** two shipmates for people who sail alone */ z.object({ t: z.literal("mates"), on: z.boolean() }),
+  /** the toolbox of the playground */ z.object({ t: z.literal("tool"), do: z.enum(["item", "money", "hall", "go", "clock", "event", "heal", "marks", "harbour"]), id: z.string().max(24).optional(), n: z.number().int().min(0).max(1e9).optional() }),
   z.object({ t: z.literal("start") }),
   z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
   z.object({ t: z.literal("act"), table, a: z.enum(["cashout", "auto", "hit", "stand", "double", "split", "open", "pass", "leave", "press", "step", "draw", "roll", "go", "hold"]), n: num.min(0).max(1000).optional(), nums: z.array(z.number().int().min(0).max(4)).max(5).optional() }),
@@ -71,7 +73,7 @@ export type Ending = "saved" | "rich" | "sunk" | "secret";
 export type Look = Record<ClothKind, number>;
 export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
-  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean;
+  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
   /** parts of the suit that are pawned right now */
   off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; /** led by the hand */ pulledBy?: string; /** without a helmet for a moment */ bare?: boolean; pets: ItemId[]; armed: string[];
 }
@@ -110,7 +112,7 @@ export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number; /** guests without their hats */ robbed: string[];
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
   phaseUntil: number;
-  rules: Rules; roundSeconds: number; /** nobody new comes aboard */ locked?: boolean;
+  rules: Rules; roundSeconds: number; /** all digits of a till bigger than a safe whole number */ bank?: string; /** nobody new comes aboard */ locked?: boolean; /** playground: the clock stands still */ frozen?: boolean;
   lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: string;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;

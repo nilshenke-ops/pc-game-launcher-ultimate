@@ -13,6 +13,12 @@ import { Stage } from "./stage";
 import { type TableView } from "./tables";
 import { lerp, lerpAngle } from "./world-base";
 import { WorldBase } from "./world-base";
+import { inCabin } from "../../shared/level";
+import { deckOf } from "./ship";
+import type { Room } from "./voice";
+
+/** The rhythm and the mood of a gesture in the bubble language: one vowel = one blub, ! = excited, ? = rising. */
+const EMOTE_WORDS: Partial<Record<string, string>> = { wave: "a-a!", cheer: "a a-a!", no: "a a.", shrug: "a a a?", beg: "a-a a-a a-a?", salute: "a-a!", point: "a a-a!", thumbs: "a-a!", highfive: "a a?", hug: "a a!", trumpet: "a-a-a!", bow: "a a-a." };
 
 export abstract class WorldFigures extends WorldBase {
   /** Puts the late clothes on everybody. */
@@ -35,7 +41,7 @@ export abstract class WorldFigures extends WorldBase {
       }
       let r = this.remotes.get(p.id);
       if (!r) {
-        r = { snaps: [], avatar: new Avatar(this.assets, this.quality, p, p.name), x: 0, y: -50, z: 0, yaw: 0, step: 0, grounded: true, bubbleUntil: 0, voiceAt: 0, emote: "" };
+        r = { snaps: [], avatar: new Avatar(this.assets, this.quality, p, p.name), x: 0, y: -50, z: 0, yaw: 0, step: 0, grounded: true, bubbleUntil: 0, voiceAt: 0, emote: "", blubs: 0 };
         r.avatar.root.visible = false;
         this.remotes.set(p.id, r); this.scene.add(r.avatar.root);
       }
@@ -64,7 +70,18 @@ export abstract class WorldFigures extends WorldBase {
       for (const id of [q.id, q.pulledBy]) if (id === you) this.hands?.reach(this.camera.worldToLocal(mid.clone()), true); else this.remotes.get(id)?.avatar.grip(mid);
     }
   }
-  protected emoteSound(e: string, at: { x: number; y: number; z: number } | null) { if (this.sound.has(`e_${e}`)) this.sound.play(`e_${e}`, at, { gain: 0.7 }); }
+  /** What the place where somebody speaks does to the voice: the wetter or narrower end of the line counts. */
+  protected roomOf(x: number, y: number, z: number): Room {
+    if (this.kind === "run" && this.waterNow - y > 1.5 || this.underwater) return "water";
+    if (this.kind !== "run") return "open";
+    const deck = deckOf(y), mine = this.body; return inCabin(x, y, z, deck) || inCabin(mine.x, mine.y, mine.z, deckOf(mine.y)) ? "lift" : "hall";
+  }
+  protected emoteSound(e: string, at: { x: number; y: number; z: number } | null, id = ui().you) {
+    if (this.sound.has(`e_${e}`)) this.sound.play(`e_${e}`, at, { gain: 0.7 });
+    if (EMOTE_WORDS[e] && !ui().state?.players.find((p) => p.id === id)?.voice) this.blubber(id, EMOTE_WORDS[e], at);
+  }
+  /** Somebody without a microphone says something in the bubble language; the mouth moves along. */
+  protected blubber(id: string, text: string, at: { x: number; y: number; z: number } | null) { const long = this.sound.babble(text, id, at, at ? 0.6 : 0.35), r = this.remotes.get(id); if (r) r.blubs = this.time + long; }
   protected duetOf(id: string) { return this.duets.find((d) => d.a === id || d.b === id); }
   protected updateDuets(dt: number) {
     if (!this.duets.length) return;
@@ -113,17 +130,17 @@ export abstract class WorldFigures extends WorldBase {
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
       else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y + (ride ? this.stage.bob : 0), r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
       this.sceneSpot(a.root, id);
-      const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
+      const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r, id); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
       a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
-      a.update(dt, { gaze: near < 14 ? this.gazeOf(id, r.x, r.y, r.z, r.yaw) : null, speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
+      a.update(dt, { gaze: near < 14 ? this.gazeOf(id, r.x, r.y, r.z, r.yaw) : null, speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.time < r.blubs ? 0.3 + 0.3 * Math.abs(Math.sin(this.time * 17)) : this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
       a.label.visible = near < 16 && near > 1.1;
       const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;
       this.footsteps(r, speed, p1.flags, dt);
       if (this.voice.on && this.time - r.voiceAt > 0.1) { r.voiceAt = this.time; 
         const c = this.camera, yaw = Math.atan2(c.matrixWorld.elements[8], c.matrixWorld.elements[10]), dx = r.x - c.position.x, dz = r.z - c.position.z, flat = Math.hypot(dx, dz) || 1;
-        this.voice.place(id, { distance: near, side: ((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / flat) * Math.min(1, flat / 1.5), everywhere: (p1.flags & FLAG.talking) > 0, muffled: this.waterNow - r.y > 1.5 || this.underwater || wallBetween(this.level, { x: c.position.x, y: c.position.y, z: c.position.z }, { x: r.x, y: r.y + 1.5, z: r.z }) });
+        this.voice.place(id, { distance: near, side: ((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / flat) * Math.min(1, flat / 1.5), everywhere: (p1.flags & FLAG.talking) > 0, room: this.roomOf(r.x, r.y, r.z), muffled: this.waterNow - r.y > 1.5 || this.underwater || wallBetween(this.level, { x: c.position.x, y: c.position.y, z: c.position.z }, { x: r.x, y: r.y + 1.5, z: r.z }) });
       }
     }
     const me = this.self;

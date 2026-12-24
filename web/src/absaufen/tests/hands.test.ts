@@ -15,7 +15,7 @@ const at = (game: GameId, players = 1, seed = 3, rules?: object) => {
 const spots = (g: G, id: string) => spotsOf(g.st(id), g.room.state.bill);
 const tap = (g: G, id: string, b: string, who = 0) => g.send(who, { t: "tap", table: id, b, i: ++n });
 /** The till must be what it was, minus what lies on the tables, plus what was paid. */
-const square = (g: G) => { let v = 0; for (const e of g.room.ledger.log) v += e.amount; expect(v).toBe(g.room.ledger.money); expect(g.room.ledger.money).toBeGreaterThanOrEqual(0); };
+const square = (g: G) => { let v = 0; for (const e of g.room.ledger.log) v += Number(e.amount); expect(v).toBe(g.room.ledger.money); expect(g.room.ledger.money).toBeGreaterThanOrEqual(0); };
 
 describe("every table with nothing but the hands", () => {
   for (const game of GAME_IDS) it(game, () => {

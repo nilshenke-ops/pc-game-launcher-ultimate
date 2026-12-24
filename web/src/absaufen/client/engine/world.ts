@@ -103,7 +103,7 @@ export class World extends WorldShows {
       case "note": this.onNote(m.n.key, m.n.p ?? {}, m.kind ?? "info"); break;
       case "chat": {
         pushNote(`${m.from}: ${m.text}`, "chat");
-        for (const p of ui().state?.players ?? []) if (p.name === m.from) { const r = this.remotes.get(p.id); if (r) { r.avatar.bubble.set(m.text.length > 34 ? m.text.slice(0, 33) + "…" : m.text); r.avatar.bubble.visible = true; r.bubbleUntil = this.time + 6; } }
+        for (const p of ui().state?.players ?? []) if (p.name === m.from) { const r = this.remotes.get(p.id); if (r) { r.avatar.bubble.set(m.text.length > 34 ? m.text.slice(0, 33) + "…" : m.text); r.avatar.bubble.visible = true; r.bubbleUntil = this.time + 6; } if (!p.voice) this.blubber(p.id, m.text, p.id === ui().you ? null : r ?? null); }
         break;
       }
       case "fx": this.onFx(m); break;
@@ -120,6 +120,7 @@ export class World extends WorldShows {
   }
   /** Adds what the crew has won since the last look to the total of this device and tells the server the total once. */
   protected countLife(won: number) {
+    if (ui().state?.rules.play) return;
     const token = savedSession()?.token ?? "", { life, lifeTrip: t } = settings();
     if (t.token !== token) settings().set({ lifeTrip: { token, won } }); // what was won before you came aboard is not yours
     else if (won !== t.won) settings().set({ life: Math.min(9e15, life + won - (won > t.won ? t.won : 0)), lifeTrip: { token, won } });
@@ -142,12 +143,12 @@ export class World extends WorldShows {
       if (s.phase === "lobby") patch.explore = false;
       if (HARBOUR_CLOSE.includes(ui().overlay)) patch.overlay = "none";
       if (!["round", "briefing", "harbour"].includes(s.phase)) this.input.unlock();
-      if (s.phase === "result" && s.rules.endless) { const list = [...settings().endless, { round: s.round, money: s.stats.earned, at: Date.now() }].sort((a, b) => b.round - a.round || b.money - a.money).slice(0, 5); settings().set({ endless: list }); }
+      if (s.phase === "result" && s.rules.endless && !s.rules.play) { const list = [...settings().endless, { round: s.round, money: s.stats.earned, at: Date.now() }].sort((a, b) => b.round - a.round || b.money - a.money).slice(0, 5); settings().set({ endless: list }); }
       if (s.phase === "result") this.sinkAt = this.time;
     }
     const t = ui().table && s.tables.find((x) => x.id === ui().table);
     if (t && t.flooded && t.state === "idle" && ui().table) patch.table = null;
-    if (s.bestHoops > settings().bestHoops) settings().set({ bestHoops: s.bestHoops });
+    if (!s.rules.play && s.bestHoops > settings().bestHoops) settings().set({ bestHoops: s.bestHoops });
     if (s.ask?.to === ui().you && !old?.ask) this.input.unlock();
     if (ui().watch && (!canWatch({ ...ui(), state: s }) || !s.players.some((p) => p.id === ui().watch && !p.asleep))) patch.watch = "";
     if (old && old.phase !== s.phase && s.phase === "round") patch.picture = null;
@@ -162,6 +163,7 @@ export class World extends WorldShows {
     setUi(patch);
     this.syncPlayers(s.players);
     if (old) for (const p of s.players) { const d = (s.sums[p.id] ?? 0) - (old.sums[p.id] ?? 0); if (d && old.phase === s.phase) (p.id === you ? this.self : this.remotes.get(p.id)?.avatar)?.feel(d > 0 ? "happy" : "sad", 4); }
+    if (ui().solo && !ui().tour && !old) this.net?.send({ t: "mates", on: settings().mates });
     this.voice.sync(s.players.filter((p) => p.voice && p.id !== ui().you && !p.asleep).map((p) => p.id));
     if (this.holding && !s.chores.some((c) => c.by === ui().you)) { if (this.time - this.focusAt > 0.6) { this.holding = ""; setUi({ choreHold: false, job: null }); } }
   }

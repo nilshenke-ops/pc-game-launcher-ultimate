@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BOILER, CHESTS, chipValues, COLORS, CROSSING, crossingFactor, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, towerFactor, type GameId } from "../../shared/balance";
+import { crewOf, BOILER, CHESTS, chipValues, COLORS, CROSSING, crossingFactor, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, towerFactor, type GameId } from "../../shared/balance";
 import type { ActionId, GameState, TableState } from "../../shared/protocol";
 import { canDouble, canSplit, handValue } from "../../server/games/blackjack";
 import { pokerHold, pokerRank } from "../../server/games/poker";
@@ -90,7 +90,7 @@ function Auto({ t, you }: Props) {
 
 function Running({ s, t, you }: Props) {
   const mine = t.bets.find((b) => b.pid === you), left = useSeconds(t.until), name = (id?: string) => s.players.find((p) => p.id === id)?.name ?? "";
-  const turn = t.turn === you, awake = s.players.filter((p) => !p.asleep).length, other = <p className="ab-say">{fmt(T.table.waitTurn, { name: name(t.turn) })}</p>;
+  const turn = t.turn === you, awake = crewOf(s.players).filter((p) => !p.asleep).length, other = <p className="ab-say">{fmt(T.table.waitTurn, { name: name(t.turn) })}</p>;
   const you2 = <p className="ab-say">{T.table.yourTurn}, {fmt(T.phases.secondsLeft, { n: left })}</p>;
   switch (t.game) {
     case "boiler":

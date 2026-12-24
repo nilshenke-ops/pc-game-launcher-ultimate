@@ -4,7 +4,7 @@ import { actOf, keyOf, padOf, type Act } from "../keys";
 import { settings } from "../settings";
 import { inPanel, setUi, ui, walks } from "../store";
 
-export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "map" | "help" | "talk" | "talkEnd" | "useEnd" | "stopWork";
+export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "map" | "help" | "tools" | "talk" | "talkEnd" | "useEnd" | "stopWork";
 /** 0 left, 1 up, 2 right, 3 down: the keys for walking and for looking around */
 const WORK_KEYS: Partial<Record<Act, number>> = { left: 0, lookLeft: 0, fwd: 1, lookUp: 1, right: 2, lookRight: 2, back: 3, lookDown: 3 };
 /** What a single press does. Everything that is held is read once per frame. */

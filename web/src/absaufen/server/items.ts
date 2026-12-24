@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
+import { BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -122,7 +122,7 @@ export abstract class RoomItems extends RoomDeck {
   protected remember() {
     const last = this.history.at(-1);
     if (last && this.elapsed - last.at < 1) return;
-    this.history.push({ at: this.elapsed, money: this.ledger.money + this.openStakes(), timeLeft: this.st.timeLeft, used: this.tables.filter((t) => t.s.used).map((t) => t.s.id), boosts: Object.fromEntries(this.tables.map((t) => [t.s.id, t.s.boosts])), chips: [] });
+    this.history.push({ at: this.elapsed, money: this.ledger.exact + BigInt(this.openStakes()), timeLeft: this.st.timeLeft, used: this.tables.filter((t) => t.s.used).map((t) => t.s.id), boosts: Object.fromEntries(this.tables.map((t) => [t.s.id, t.s.boosts])), chips: [] });
     if (this.history.length > 200) this.history.shift();
   }
   private rewind(p: Player): boolean {
@@ -131,7 +131,7 @@ export abstract class RoomItems extends RoomDeck {
     const target = this.elapsed - ITEMS.hourglassSeconds, s = this.history.reduce((a, b) => (Math.abs(b.at - target) < Math.abs(a.at - target) ? b : a), this.history[0]);
     if (!s) return false;
     // money that lies on the tables goes with them; the till then gets exactly the old amount
-    const now = this.ledger.money;
+    const now = this.ledger.exact;
     this.clearTables();
     if (s.money !== now) this.book("", "rewind", s.money - now);
     st.timeLeft = Math.max(st.timeLeft, s.timeLeft); this.tideTo = Math.max(this.tideTo, s.timeLeft);
@@ -139,7 +139,7 @@ export abstract class RoomItems extends RoomDeck {
     // nothing from the lost minute can be used a second time
     for (const q of this.players.values()) { q.lastLoss = q.lastWin = 0; }
     st.rewound = true; this.history = []; st.levers = []; this.closed = false;
-    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: s.money }, "info");
+    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: Number(s.money) }, "info");
     return true;
   }
 
@@ -162,7 +162,7 @@ export abstract class RoomItems extends RoomDeck {
   protected takePart(p: Player, part: PartId) {
     p.pub.off.push(part);
     if (part === "legs") this.drop(p);
-    if ([...this.players.values()].every((x) => x.pub.off.length === 3)) this.feat("pawnCrew");
+    if (crewOf([...this.players.values()].map((x) => x.pub)).every((x) => x.off.length === 3)) this.feat("pawnCrew");
     this.fx("part_off", { pid: p.id, n: PART_IDS.indexOf(part) }); this.dirty = true;
   }
   /** On payday a missing sum can be covered with parts of the suit. */
