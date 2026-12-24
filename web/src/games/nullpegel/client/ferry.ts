@@ -14,7 +14,7 @@ const RUBBER: Tint = [0.025, 0.026, 0.028, 0.14];
 const PAINTS: Tint[] = [[0.45, 0.03, 0.03, 0.14], [0.62, 0.63, 0.63, 0.14], [0.03, 0.10, 0.24, 0.14], [0.05, 0.055, 0.06, 0.14], [0.08, 0.22, 0.14, 0.14], [0.55, 0.34, 0.04, 0.14], [0.33, 0.36, 0.38, 0.14], [0.74, 0.74, 0.70, 0.14]];
 const SOFT = ["bar", "table", "sofa", "bed", "wardrobe"];
 export function buildFerry(c: Site) { new Ferry(c).run(); }
-class Ferry extends Yard {
+export class Ferry extends Yard {
   private room = new Resort(this.c);
   protected override drops() {
     const S = this.G.steel, C = this.G.concrete; // hull below the car deck, wall of the quay, pontoon

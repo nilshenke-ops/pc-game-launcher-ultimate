@@ -174,7 +174,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] 6. **Zeche**: Kokerei mit Förderbändern, Rost und Dampf
 - [x] 7. **Winterhafen**: vereister Fischereihafen mit Markthalle, Schnee
 - [x] **2 Geiselkarten**, **2 kleine Karten** für 2 gegen 2, **2 Karten** für das Wettrüsten → *Stand:* Seilerhof und Containerhof (2 gegen 2), Eismarkt und Maschinenraum (Wettrüsten) stehen; die Geiselkarten fehlen noch
-- [ ] **15 kleine Arenen** für den Modus „Sturmlauf“
+- [x] **15 kleine Arenen** für den Modus „Sturmlauf“
 - [x] **Trainingsgelände** und Übungsmodus auf jeder Karte
 - [ ] Jede Karte wird mit mindestens 200 Bot-Matches gemessen. Angriff gewinnt 46 bis 54 % der Runden, ohne versteckte Vor- oder Nachteile. Entferne `SIDE_EDGE`, sobald die Karten von selbst ausgeglichen sind. → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %; danach je Stufe nachgestellt (40 Matches: 48,4 und 47,8 %); `SIDE_EDGE` bleibt noch → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %, Speicher 51,8 % (ohne jeden Ausgleich 53 %), Plattform 50,9 % und Leuchtfeuer 52,5 % (beide ganz ohne Ausgleich); `SIDE_EDGE` gleicht nur noch die Schwierigkeitsstufen an und bleibt, bis alle Karten stehen → *Stand:* je 204 Matches: Zeche 51,1 % und Winterhafen 52,5 % (beide ohne Ausgleich; je Stufe 39 bis 64 %)
 
@@ -187,7 +187,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] 5. **Dauerfeuer:** alle gegen alle, Team oder nur Kopftreffer. Freie Waffenwahl, Startschutz, Bonuswaffe, 10 Minuten → *Stand:* alle drei Arten, Bonuswaffe und 10 Minuten; Teamkampf geht bis 60 Treffer
 - [ ] 6. **Wettrüsten:** jeder Treffer bringt die nächste Waffe, am Ende das Messer. Messerangriff wirft Gegner zurück → *Stand:* 26 Waffen, Messertreffer wirft eine Stufe zurück; läuft in Bot-Tests
 - [x] 7. **Rückeroberung:** Resonator liegt schon, 3 verteidigen ihn, 4 greifen an, Ausrüstungskarten zur Wahl
-- [ ] 8. **Sturmlauf:** 3 gegen 3 über eine Reihe von 7 ausgelosten Arenen mit je einer Festung am Ende. Runden zu 40 Sekunden, in Festungen 60. Wer den Turm kontrolliert, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde. Die Front rückt eine Arena vor. Wer die gegnerische Festung einnimmt, gewinnt. Höchstens 15 Runden, bei 7 zu 7 entscheidet eine Sonderarena.
+- [x] 8. **Sturmlauf:** 3 gegen 3 über eine Reihe von 7 ausgelosten Arenen mit je einer Festung am Ende. Runden zu 40 Sekunden, in Festungen 60. Wer den Turm kontrolliert, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde. Die Front rückt eine Arena vor. Wer die gegnerische Festung einnimmt, gewinnt. Höchstens 15 Runden, bei 7 zu 7 entscheidet eine Sonderarena.
 - [x] 9. **Geiselrettung:** Geiseln aufnehmen, tragen und in Sicherheit bringen, Zeitzuschlag beim Aufnehmen
 - [x] 10. **Training:** Zielbahnen, Rückstoßwand mit Muster, Reaktionstest, Spiel gegen Bots mit Vorgaben, freies Üben mit Fliegen, Granaten wiederholen, Bots platzieren und Spielstand zurücksetzen
 - [x] 11. **Eigenes Spiel:** alle Regeln einstellbar, als Vorlage speicherbar

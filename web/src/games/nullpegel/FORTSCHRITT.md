@@ -65,3 +65,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Zwei kleine Karten für 2 gegen 2 (Seilerhof, Containerhof) und zwei Arenen für das Wettrüsten (Eismarkt, Maschinenraum). Die Kartenwahl zeigt nur, was zum Modus passt, passende Karten zuerst. Behoben: Im Wettrüsten konnte ein Schuss mit einer noch nicht geladenen Waffe ein Bild verschlucken.
 - Übungsplatz als eigenes Trainingsgelände, Training auf jeder Karte wählbar, Ziele schauen zum Start. Behoben: Zwei Trainingsziele auf Siel steckten in einer Mauer.
 - Geiselrettung als neuer Modus mit zwei eigenen Karten (Kurhaus, Fähre). Bots retten, tragen, geben Deckung und schneiden den Rückweg ab.
+- Sturmlauf als neuer Modus mit 15 Arenen auf einer Karte. 300 Bot-Matches (3.560 Runden): 49,4 % für die Deichwacht, je Spielstärke 48,9 bis 49,9 %; 94 Matches endeten mit einer gefallenen Festung, 48 in der Sonderarena.

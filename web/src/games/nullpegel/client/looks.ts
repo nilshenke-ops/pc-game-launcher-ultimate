@@ -152,6 +152,12 @@ export const LOOKS: Record<MapId, Look> = {
     gauges: [], towers: [[-26, 110, 26, "bell"]], cranes: [[4, 100, 30, 2.6], [58, 98, 34, 2.2]], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [22.4, 1.7, 73.6], at: [28, 3, 60], a: [24.4, 69, 2.6], b: [27.2, 69.4, 3] },
   },
+  // fifteen small yards under one clear late morning sky
+  sturm: {
+    sun: [40, 74, 46], sunColor: 0xfff0d8, sunPower: 4.3, hemi: [0xbfd6ee, 0x9a968a, 0.72], ambient: 1, fog: [0xc6d6e0, 60, 420],
+    sand: 0.1, signs: [], lamps: [], marks: [], gauges: [], towers: [[-24, 20, 26, "bell"], [150, 70, 24, "dome"]], cranes: [[-20, 70, 30, 2.6]], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [13, 1.7, 24.6], at: [13, 2, 14], a: [11, 20, 2.8], b: [14.4, 20.4, 3.4] },
+  },
   // training ground on a quay yard, clear light from behind the start
   uebungsplatz: {
     sun: [26, 60, 60], sunColor: 0xfff1da, sunPower: 4.4, hemi: [0xbdd2ea, 0x8a8478, 0.7], ambient: 0.85, fog: [0xc6d2dc, 60, 420],

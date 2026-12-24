@@ -216,8 +216,11 @@ export type BotLevel = keyof typeof BOT_LEVELS;
 /** Two on two is played for one station only. */
 export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A", plattform: "B", leuchtfeuer: "B", zeche: "A", winterhafen: "A", seilerhof: "A", containerhof: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
+/** Storm run: seconds to take the tower, length of a round in a fortress, how many arenas are drawn. */
+export const STORM = { take: 2.5, keep: 60, draw: 7 } as const;
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1, seilerhof: -0.12, containerhof: -0.06 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
-export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre", Record<BotLevel, number>> = {
+export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre" | "sturm", Record<BotLevel, number>> = {
+  sturm: { leicht: -0.02, normal: -0.06, schwer: -0.08, experte: -0.08 },
   faehre: { leicht: 0.08, normal: 0.15, schwer: 0.17, experte: 0.16 },
   kurhaus: { leicht: 0.1, normal: 0.19, schwer: 0.16, experte: 0.05 },
   siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },

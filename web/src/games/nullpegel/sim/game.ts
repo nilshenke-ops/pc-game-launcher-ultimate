@@ -1,19 +1,19 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { RESCUE, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import { RESCUE, STORM, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { Pose } from "./drill";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
-import { CARDS, RULES } from "./rules";
+import { CARDS, RULES, STORM_CARDS } from "./rules";
 import type { Card, Rules } from "./rules";
 import { MAPS, World } from "./map";
 import { LOOSE, PARTS, middle } from "./parts";
 import type { Loose, LooseKind, PartDef } from "./parts";
-import type { MapDef, MapId, Pt } from "./map";
+import type { MapDef, MapId, Plot, Pt } from "./map";
 import type { Mat } from "./map";
 import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
-export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "custom";
+export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
 /** Things people do besides playing. */
 export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
@@ -98,6 +98,7 @@ export type Ev =
   | { t: "voted"; kind: Vote["kind"]; ok: boolean; target: number }
   | { t: "timeout"; id: number }
   | { t: "bonus"; w: WeaponId }
+  | { t: "tower"; squad: 0 | 1 }
   | { t: "kicked"; id: number }
   | { t: "ping"; id: number; x: number; y: number; z: number; foe: number }
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
@@ -111,6 +112,8 @@ export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: Grenad
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number; /** somebody of the defence has seen it lying there */ seen: boolean }
 /** Somebody to be rescued: waits at a place, is carried on a shoulder, lies where the carrier fell, or is home. `seen` = the rescuers know the place, `known` = the guards know where the dropped one lies. */
 export interface Captive { site: "A" | "B"; x: number; y: number; z: number; yaw: number; state: "wait" | "carried" | "dropped" | "home"; carrier: number; seen: boolean; known: boolean }
+/** Tower of the storm run: who holds it, who is taking it and how far, and whether both sides stand on it. */
+export interface Tower { owner: -1 | 0 | 1; by: -1 | 0 | 1; take: number; both: boolean }
 export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
@@ -131,6 +134,7 @@ export class Game {
   score: [number, number] = [0, 0]; swapped = false; loss: [number, number] = [0, 0]; overtime = 0; otRound = 0; needed: number = MATCH.long;
   res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
   /** Rescue mode */ captives: Captive[] = []; private saver = -1; private extended = false;
+  /** Storm run: arenas from the own fortress of squad 0 to that of squad 1, where the front stands, and the tower there. `take` runs from 0 to 1 for the squad `by`; `won` = whose fortress has not fallen. */ row: number[] = []; front = 0; tower: Tower = { owner: -1, by: -1, take: 0, both: false }; taken: 0 | 1 | -1 = -1;
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
   /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
@@ -148,6 +152,14 @@ export class Game {
   }
   /** No rounds: whoever falls is back after a moment. */
   get arena() { const m = this.cfg.mode; return this.warm || m === "dm" || m === "heads" || m === "team" || m === "ladder"; }
+  /** Seven to seven: the last round has an arena of its own. */
+  get final() { return this.storm && this.round > (this.needed - 1) * 2; }
+  get storm() { return this.cfg.mode === "storm"; }
+  /** The sets of the storm run or the retake instead of buying. */
+  get sets() { return this.storm || this.cfg.mode === "retake"; }
+  setsOf(p: Player): Card[] { return this.storm ? STORM_CARDS : CARDS[this.side(p)]; }
+  /** Arena the round is played in. */
+  get plot(): Plot | null { return this.storm ? this.world.m.plots![this.final ? 14 : this.row[this.front]] : null; }
   get rescue() { return this.cfg.mode === "rescue"; }
   /** The side that has to come: the one with the resonator, or the rescuers. */
   get goer(): Side { return this.rescue ? 0 : 1; }
@@ -187,7 +199,8 @@ export class Game {
       }
     }
     for (const p of this.players) p.money = this.rules.start;
-    if (this.cfg.warmup && !this.arena && this.cfg.mode !== "train" && this.cfg.mode !== "retake") this.warm = true;
+    if (this.cfg.warmup && !this.arena && this.cfg.mode !== "train" && !this.sets) this.warm = true;
+    if (this.storm) this.drawRow();
     if (this.arena) { for (const p of this.players) p.money = 16000; this.startDm(); } else if (this.cfg.mode === "train") this.startTrain(); else this.startRound();
   }
 
@@ -200,13 +213,13 @@ export class Game {
     this.res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
     const counters: [number, number] = [0, 0];
     for (const p of this.players) {
-      const s = this.side(p), spot = this.world.m.spawns[s][counters[s]++ % 5];
+      const s = this.side(p), spot = (this.plot ?? this.world.m).spawns[s][counters[s]++ % 5];
       if (!p.alive) { p.primary = null; p.armor = 0; p.helmet = false; p.kit = false; p.nades = []; }
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(p.load[s][0][0], p); if (p.shock) p.shock.ammo = 1;
       if (s === 0 && !p.alive) p.kit = false;
       for (const g of [p.primary, p.secondary]) if (g) { g.ammo = WEAPONS[g.id].mag; g.reserve = WEAPONS[g.id].reserve; g.part = 0; } // every round starts with full magazines
       p.resonator = false; p.carry = -1; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
-      p.vx = p.vy = p.vz = 0; p.yaw = s !== this.goer ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
+      p.vx = p.vy = p.vz = 0; p.yaw = this.plot ? (s === 0 ? Math.PI : 0) : s !== this.goer ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.wish = null; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false; if (this.rules.armour) { p.armor = 100; p.helmet = true; p.kit = s === 0; }
     }
@@ -214,6 +227,7 @@ export class Game {
     const att = this.players.filter((p) => this.side(p) === 1);
     this.captives = []; this.saver = -1; this.extended = false;
     if (this.rescue) for (const s of this.world.m.sites) { const l = this.world.m.captives?.[s.id] ?? [s.center], q = l[Math.floor(this.r() * l.length)]; this.captives.push({ site: s.id, x: q.x, z: q.z, y: this.world.top(q.x, q.z, (q.y ?? s.y ?? 0.6) + 0.3), yaw: this.r() * 6.28, state: "wait", carrier: -1, seen: false, known: true }); }
+    else if (this.storm) { const k = this.plot!.keep; this.tower = { owner: k ?? -1, by: -1, take: 0, both: false }; this.deal(); }
     else if (this.cfg.mode === "retake") this.retake(att); else if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
     this.emit({ t: "phase", phase: "buy" });
   }
@@ -228,11 +242,14 @@ export class Game {
     const both = this.r() < 0.25;
     const pool: Pt[] = [...w.m.holds.map((h): Pt => ({ x: h.x, z: h.z, y: h.y })), ...w.m.roam, ...w.m.spawns[0]].filter((q) => far(q) > 15 && far(q) < 48 && dark(q)), a = pool[Math.floor(this.r() * pool.length)] ?? w.m.spawns[0][0], other = [...pool].sort((p, q) => Math.hypot(q.x - a.x, q.z - a.z) - Math.hypot(p.x - a.x, p.z - a.z))[0] ?? a, took: Pt[] = [];
     for (const [i, p] of this.players.filter((q) => this.side(q) === 0).entries()) { const c = i % 2 && both ? other : a, near = [...pool].sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)), q = near.find((o) => took.every((t) => Math.hypot(t.x - o.x, t.z - o.z) > 0.9)) ?? w.m.spawns[0][took.length % 5]; took.push(q); put(p, q.x, q.z, q.y, Math.atan2(q.x - at.x, q.z - at.z)); }
-    for (const p of this.players) { const all = CARDS[this.side(p)].map((_, i) => i); p.cards = []; while (p.cards.length < 3) p.cards.push(all.splice(Math.floor(this.r() * all.length), 1)[0]); p.card = -1; if (p.bot) this.take(p, Math.floor(this.r() * 3)); }
+    this.deal();
+  }
+  private deal() {
+    for (const p of this.players) { const all = this.setsOf(p).map((_, i) => i); p.cards = []; while (p.cards.length < 3) p.cards.push(all.splice(Math.floor(this.r() * all.length), 1)[0]); p.card = -1; if (p.bot) this.take(p, Math.floor(this.r() * 3)); }
   }
   /** The chosen set, instead of buying. */
   private take(p: Player, n: number) {
-    const c: Card | undefined = CARDS[this.side(p)][p.cards[n]]; if (!c || p.card === n) return; p.card = n; p.primary = c.w ? this.newGun(c.w, p) : null; p.secondary = this.newGun(c.s ?? p.load[this.side(p)][0][0], p); p.nades = [...c.n]; p.kit = !!c.kit; p.armor = 100; p.helmet = true; p.slot = p.primary ? 1 : 2; this.emit({ t: "draw", id: p.id, w: p.gun()?.id });
+    const c: Card | undefined = this.setsOf(p)[p.cards[n]]; if (!c || p.card === n) return; p.card = n; p.primary = c.w ? this.newGun(c.w, p) : null; p.secondary = this.newGun(c.s ?? p.load[this.side(p)][0][0], p); p.nades = [...c.n]; p.kit = !!c.kit; p.armor = 100; p.helmet = true; p.slot = p.primary ? 1 : 2; this.emit({ t: "draw", id: p.id, w: p.gun()?.id });
   }
   private startDm() { this.phase = "live"; this.phaseEnd = this.time + (this.warm ? TIMES.warm : this.rules.round); this.round = 1; for (const p of this.players) this.respawnDm(p); this.emit({ t: "phase", phase: "live" }); }
   /** Targets of the training: what the map brings along, otherwise the places bots like, well spread and never right at the start. */
@@ -307,9 +324,10 @@ export class Game {
     let mvp = winners.find((p) => (reason === "boom" && p.id === this.res.plantedBy) || (reason === "home" && p.id === this.saver) || (reason === "defuse" && p.defusing < 0)) ?? null;
     if (!mvp) mvp = winners.sort((a, b) => b.roundKills - a.roundKills || b.roundDamage - a.roundDamage)[0] ?? null;
     if (mvp) mvp.stats.mvp++;
+    if (this.storm && !this.final && this.plot!.keep === loseSquad) this.taken = loseSquad;
     this.phase = "end"; this.phaseEnd = this.time + TIMES.end;
     const ev = { t: "round" as const, winner: winSquad, side: winSide, reason, mvp: mvp?.id ?? -1 }; this.lastRound = ev; this.emit(ev);
-    const radioWin = { elim: ["Alle ausgeschaltet.", "All down."], time: this.rescue ? ["Zeit abgelaufen – die Geiseln bleiben hier.", "Time's up – the hostages stay."] : ["Zeit abgelaufen – die Deichwacht hält.", "Time's up – the wardens hold."], home: ["Geisel in Sicherheit!", "Hostage is safe!"], boom: ["Resonator ausgelöst!", "Resonator triggered!"], defuse: ["Resonator abgeschaltet!", "Resonator shut down!"] }[reason];
+    const radioWin = { elim: ["Alle ausgeschaltet.", "All down."], time: this.storm ? ["Zeit abgelaufen – der Turm gehört uns.", "Time's up – the tower is ours."] : this.rescue ? ["Zeit abgelaufen – die Geiseln bleiben hier.", "Time's up – the hostages stay."] : ["Zeit abgelaufen – die Deichwacht hält.", "Time's up – the wardens hold."], home: ["Geisel in Sicherheit!", "Hostage is safe!"], boom: ["Resonator ausgelöst!", "Resonator triggered!"], defuse: ["Resonator abgeschaltet!", "Resonator shut down!"] }[reason];
     if (mvp) this.radio(mvp, radioWin[0], radioWin[1]);
   }
   private lossBonus(n: number) { const r = this.rules; return Math.min(r.loss + r.lossStep * Math.max(0, n - 1), r.lossMax); }
@@ -320,7 +338,8 @@ export class Game {
   }
   private nextRound() {
     const s0 = this.score[0], s1 = this.score[1], played = s0 + s1;
-    if (s0 >= this.needed || s1 >= this.needed) { this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); return; }
+    if (this.storm && !this.final) this.front += this.lastRound!.winner === 0 ? 1 : -1;
+    if (s0 >= this.needed || s1 >= this.needed || this.taken >= 0) { this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); return; }
     const reg = this.half * 2, target = this.rules.target;
     if (this.rules.even === "draw" && reg && played >= reg && s0 === s1) { this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); return; }
     let reset = false;
@@ -367,7 +386,7 @@ export class Game {
     if (a === "takeover") { if (!this.canTake(p, n)) return false; this.giveBack(p); const b = this.canTake(p, n); if (!b) return false; this.trade(p, b); p.took = b.id; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); this.emit({ t: "draw", id: p.id }); this.radio(p, `Ich mache für ${b.name} weiter.`, `I go on for ${b.name}.`); return true; }
     const people = this.players.filter((o) => !o.bot && !o.dummy), rounds = !this.arena && this.cfg.mode !== "train" && this.phase !== "over";
     if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
-    if (a === "card") { if (this.cfg.mode !== "retake" || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
+    if (a === "card") { if (!this.sets || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
     if (a === "bonus") { const b = this.bonus; if (!b || !p.alive || this.time > b.until) return false; const k = WEAPONS[b.id].slot === "primary" ? "primary" : "secondary"; if (p[k]?.id !== b.id) { p[k] = this.newGun(b.id, p); this.emit({ t: "draw", id: p.id, w: b.id }); } this.setSlot(p, k === "primary" ? 1 : 2); return true; }
     if (a === "timeout") { if (!rounds || this.timeouts[p.squad] < 1 || this.pauseEnd > this.time || this.wantBreak) return false; this.timeouts[p.squad]--; if (this.phase === "buy") { this.phaseEnd += TIMES.pause; this.pauseEnd = this.phaseEnd - this.rules.buy; } else this.wantBreak = true; this.emit({ t: "timeout", id: p.id }); return true; }
     if (a === "giveUp" || a === "kick") {
@@ -399,7 +418,7 @@ export class Game {
   }
   /** Ask the team for something („can somebody buy me …"); the same again takes it back. */
   wish(p: Player, item: BuyItem | null) { if (this.arena || this.cfg.mode === "train" || (this.phase !== "buy" && !this.lateBuy(p))) return; p.wish = item && p.wish !== item && !(item in GRENADES && p.nades.length >= MAX_GRENADES) ? item : null; if (p.wish) this.emit({ t: "wish", id: p.id, item: p.wish }); }
-  canBuy(p: Player) { if (this.cfg.mode === "ladder" || this.cfg.mode === "retake") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
+  canBuy(p: Player) { if (this.cfg.mode === "ladder" || this.sets) return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
   /** The first seconds of the round: buying goes on where the team started. */
   lateBuy(p: Player) { return this.phase === "live" && this.buyLeft() > 0 && this.world.m.spawns[this.side(p)].some((s) => Math.hypot(s.x - p.x, s.z - p.z) < TIMES.buyArea); }
   buyLeft() { return this.arena ? 0 : this.phase === "buy" ? this.phaseEnd - this.time + TIMES.buyLate : this.phase === "live" ? this.phaseEnd - this.time - this.rules.round + TIMES.buyLate : 0; }
@@ -486,15 +505,15 @@ export class Game {
     for (const [cell, end] of this.smokeHoles) if (end <= this.time) this.smokeHoles.delete(cell);
     // phase timers
     if (this.phase === "buy" && this.time >= this.phaseEnd && this.cfg.mode === "retake") { for (const p of this.players) if (p.card < 0) this.take(p, Math.floor(this.r() * 3)); this.phase = "planted"; this.res.fuseEnd = this.time + this.rules.fuse; this.emit({ t: "phase", phase: "planted" }); }
-    else if (this.phase === "buy" && this.time >= this.phaseEnd) { this.phase = "live"; this.phaseEnd = this.time + this.rules.round; this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
+    else if (this.phase === "buy" && this.time >= this.phaseEnd) { if (this.storm) for (const p of this.players) if (p.card < 0) this.take(p, Math.floor(this.r() * 3)); this.phase = "live"; this.phaseEnd = this.time + (this.plot?.keep !== undefined ? STORM.keep : this.rules.round); this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
     else if (this.phase === "end" && this.time >= this.phaseEnd) this.nextRound();
-    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.warm) this.endWarm(); else if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(this.rescue ? 1 : 0, "time"); }
+    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.warm) this.endWarm(); else if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else if (this.storm) this.endRound(this.holder(), "time"); else this.endRound(this.rescue ? 1 : 0, "time"); }
     else if (this.phase === "planted" && this.time >= this.res.fuseEnd) this.detonate();
     this.updateFlood(dt); this.updateBonus(); if (this.vote) this.count();
     for (const p of this.players) { p.px = p.x; p.py = p.y; p.pz = p.z; }
     for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.arena && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
     this.separate();
-    this.updateNades(dt); this.updateLoose(dt); this.updateClouds(); this.updateDrops(dt); this.updateCaptives(); this.updateResonator(); this.updateBlast();
+    this.updateNades(dt); this.updateLoose(dt); this.updateClouds(); this.updateDrops(dt); this.updateCaptives(); this.updateTower(dt); this.updateResonator(); this.updateBlast();
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
     if (this.arena && !this.warm && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => this.tally(p) >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
@@ -1132,6 +1151,22 @@ export class Game {
     p.defusing = 0; p.carry = this.captives.indexOf(c); c.state = "carried"; c.carrier = p.id; c.seen = true; p.money = Math.min(this.rules.max, p.money + RESCUE.pay);
     const more = this.extended ? 0 : RESCUE.bonus; this.extended = true; this.phaseEnd += more; this.emit({ t: "taken", id: p.id, more });
   }
+  /** Seven of the twelve open arenas by lot between the two fortresses; the front starts in the middle. */
+  private drawRow() { const r = rng(this.cfg.seed ^ 0x5707), open = this.world.m.plots!.map((_, i) => i).filter((i) => i < 12), row: number[] = []; while (row.length < STORM.draw) row.push(open.splice(Math.floor(r() * open.length), 1)[0]); this.row = [12, ...row, 13]; this.front = (this.row.length - 1) / 2; }
+  /** Who gets the round when the time is up: the holder of the tower, else those with more people, more health, less ground. */
+  private holder(): Side {
+    const o = this.tower.owner; if (o >= 0) return o as Side; const n = [0, 0], hp = [0, 0]; for (const p of this.players) if (p.alive) { n[p.squad]++; hp[p.squad] += p.hp; }
+    return (n[0] !== n[1] ? n[0] > n[1] ? 0 : 1 : hp[0] !== hp[1] ? hp[0] > hp[1] ? 0 : 1 : this.front <= (this.row.length - 1) / 2 ? 0 : 1) as Side;
+  }
+  onTower(p: { x: number; y: number; z: number }) { const t = this.plot?.tower; return !!t && p.x > t.rect.x0 && p.x < t.rect.x1 && p.z > t.rect.z0 && p.z < t.rect.z1 && Math.abs(p.y - t.y) < 1.1; }
+  /** On a guest's device the bar runs on between two messages. */
+  guestTower() { this.updateTower(TIMES.tick); }
+  private updateTower(dt: number) {
+    if (!this.storm || this.phase !== "live") return; const t = this.tower;
+    if (!this.puppet) { const on = [0, 0]; for (const p of this.players) if (p.alive && this.onTower(p)) on[p.squad]++; t.both = on[0] > 0 && on[1] > 0; const by = t.both ? t.by : on[0] ? 0 : on[1] ? 1 : -1; if (by >= 0 && by !== t.by) { if (by === t.owner) t.take = 0; else if (t.by >= 0) t.take = 0; } t.by = by === t.owner ? -1 : by; }
+    if (t.both) return; if (t.by < 0) { t.take = Math.max(0, t.take - dt / STORM.take); return; } t.take += dt / STORM.take; if (t.take < 1) return; if (this.puppet) { t.take = 0.99; return; }
+    t.owner = t.by as 0 | 1; t.by = -1; t.take = 0; for (const p of this.players) if (p.alive && p.squad === t.owner && this.onTower(p)) p.stats.plants++; this.emit({ t: "tower", squad: t.owner as 0 | 1 });
+  }
   private updateCaptives() {
     for (const [i, c] of this.captives.entries()) {
       if (c.state === "carried") {
@@ -1175,6 +1210,10 @@ export class Game {
   }
   private checkElimination() {
     if (this.arena || this.cfg.mode === "train") return;
+    if (this.storm) { // the tower decides: who has beaten the others still has to hold it
+      const up = ([0, 1] as const).map((s) => this.players.some((p) => p.alive && p.squad === s)), o = this.tower.owner;
+      if (!up[0] && !up[1]) this.endRound(this.holder(), "elim"); else if (o >= 0 && up[o] && !up[1 - o]) this.endRound(o as Side, "elim"); return;
+    }
     const aliveA = this.players.some((p) => p.alive && this.side(p) === 1), aliveD = this.players.some((p) => p.alive && this.side(p) === 0);
     if (!aliveD) this.endRound(1, "elim");
     else if (!aliveA && this.phase === "live") this.endRound(0, "elim");

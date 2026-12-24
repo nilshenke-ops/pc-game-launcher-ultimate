@@ -15,7 +15,7 @@ const FALU: Tint = [0.30, 0.060, 0.040, 0], OCHRE: Tint = [0.56, 0.33, 0.085, 0]
 const HOMES: Tint[] = [FALU, OCHRE, BLUE, SAGE, [0.52, 0.51, 0.47, 0]], BOXES: Tint[] = [[0.03, 0.13, 0.30, 0], [0.50, 0.17, 0.02, 0], [0.55, 0.56, 0.54, 0], [0.05, 0.24, 0.20, 0]];
 
 export function buildFrost(c: Site) { new Frost(c).run(); }
-class Frost extends Yard {
+export class Frost extends Yard {
   override run() { super.run(); this.garlands(); if (this.w.m.id === "winterhafen") this.fishline(); }
   // ---------- ground ----------
   protected override ground() {

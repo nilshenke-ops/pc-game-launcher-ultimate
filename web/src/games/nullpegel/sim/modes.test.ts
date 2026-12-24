@@ -31,6 +31,29 @@ describe("nullpegel modes", () => {
   for (const map of SMALL) it(`two on two on ${map}: one station, and the match ends at nine`, () => {
     const { g, bad } = play("duo", map, "normal", 3000); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThan(8);
   }, 60000);
+  const run = (seed = 5) => { const g = new Game({ mode: "storm", map: "sturm", level: "leicht", seed, humanSide: 0 }), me = g.human() as Player; step(g, null, 7); return { g, me }; };
+  const lay = (g: Game, p: Player, on: boolean) => { const s = on ? g.plot!.spots[0] : g.plot!.spawns[p.squad][0]; p.x = s.x; p.z = s.z; p.y = p.airTop = s.y ?? 0; p.vx = p.vy = p.vz = 0; };
+  it("storm run: seven arenas are drawn between the two fortresses, three on each side with sets instead of money", () => {
+    const { g } = run(), h = new Game({ mode: "storm", map: "sturm", level: "leicht", seed: 6, humanSide: 0 }); expect(g.row.length).toBe(9); expect(new Set(g.row).size).toBe(9); expect(g.row[0]).toBe(12); expect(g.row[8]).toBe(13); expect(g.front).toBe(4); expect(h.row).not.toEqual(g.row);
+    expect(g.players.filter((p) => p.squad === 0).length).toBe(3); expect(g.players.filter((p) => p.squad === 1).length).toBe(3); expect(g.phase).toBe("live"); expect(g.phaseEnd - g.roundStart).toBeLessThan(50); expect(g.players.every((p) => p.primary && p.cards.length === 3)).toBe(true); expect(g.canBuy(g.players[0])).toBe(false);
+  });
+  it("storm run: two and a half seconds alone on the tower take it, an enemy beside you stops that", () => {
+    const { g, me } = run(), foe = g.players.find((p) => p.squad === 1)!; for (const p of g.players) if (p !== me) lay(g, p, false); lay(g, me, true); foe.hp = me.hp = 9999;
+    step(g, null, 1); expect(g.tower.by).toBe(0); expect(g.tower.take).toBeGreaterThan(0.3); const s = g.plot!.spots[1]; foe.x = s.x; foe.z = s.z; foe.y = foe.airTop = s.y ?? 0; const at = g.tower.take; step(g, null, 0.1); expect(g.tower.both).toBe(true); step(g, null, 1); expect(g.tower.take).toBeLessThan(at + 0.05);
+    lay(g, foe, false); step(g, null, 2); expect(g.tower.owner).toBe(0); expect(g.phase).toBe("live"); for (const p of g.players) if (p.squad === 1) p.alive = false; step(g, null, 0.1); expect(g.phase).toBe("end"); expect(g.score).toEqual([1, 0]); step(g, null, TIMES.end + 0.5); expect(g.front).toBe(5); expect(g.round).toBe(2);
+  });
+  it("storm run: enemies out is not enough, the tower has to be yours; when the time is up its holder wins", () => {
+    const { g, me } = run(); lay(g, me, false); for (const p of g.players) if (p.squad === 1) p.alive = false; step(g, null, 2); expect(g.phase).toBe("live"); lay(g, me, true); step(g, null, 2.7); expect(g.phase).toBe("end"); expect(g.score).toEqual([1, 0]);
+    const b = run().g; b.tower.owner = 1; for (const p of b.players) lay(b, p, false); step(b, null, 41); expect(b.score).toEqual([0, 1]); expect(b.front === 3 || b.phase === "end").toBe(true);
+  });
+  it("storm run: a fallen fortress ends the match, seven all is decided in the arena of its own", () => {
+    const { g } = run(); g.front = 8; g.tower.owner = 0; for (const p of g.players) if (p.squad === 1) p.alive = false; step(g, null, 0.1); expect(g.taken).toBe(1); step(g, null, TIMES.end + 0.5); expect(g.phase).toBe("over");
+    const h = run().g; h.score = [7, 6]; h.round = 14; h.tower.owner = 1; for (const p of h.players) if (p.squad === 0) p.alive = false; step(h, null, 0.1); expect(h.score).toEqual([7, 7]); step(h, null, TIMES.end + 0.5); expect(h.round).toBe(15); expect(h.final).toBe(true); expect(h.plot!.name).toBe("Leuchtturmplatz"); while (h.phase !== "live") step(h, null, 0.2); h.tower.owner = 0; for (const p of h.players) if (p.squad === 1) p.alive = false; step(h, null, TIMES.end + 0.5); expect(h.phase).toBe("over"); expect(h.score).toEqual([8, 7]);
+  });
+  it("storm run: bots play it to the end, both sides win rounds, only on its own map", () => {
+    const { g, bad } = play("storm", "sturm", "normal", 900); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(g.round).toBeLessThan(16); expect(Math.min(...g.score)).toBeGreaterThan(0);
+    expect(fits("sturm", "storm")).toBe(true); expect(fits("sturm", "short")).toBe(false); expect(fits("siel", "storm")).toBe(false); expect(cleanCfg({ mode: "storm", map: "siel" })).toBeNull();
+  }, 60000);
   for (const map of RESCUES) it(`hostage rescue on ${map}: both sides win rounds and the match ends at eight`, () => {
     const { g, bad } = play("rescue", map, "normal", 4000); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(Math.max(...g.score)).toBeGreaterThan(6); expect(g.history.some((r) => r.side === 0)).toBe(true); expect(g.history.some((r) => r.side === 1)).toBe(true);
   }, 60000);

@@ -18,7 +18,7 @@ export class Nav {
     for (let i = 0; i < this.y.length; i++) this.link(i);
     for (const l of w.m.ladders) { const a = this.near(l.x + 0.5, l.z + 0.5, 0), v = w.ladderWall(l), b = this.pick(l.x + v.x, l.z + v.z, l.top, 0.4) ?? this.pick(l.x + v.x * 2, l.z + v.z * 2, l.top, 0.4); if (a >= 0 && b !== null) this.links[a].push(b, 6 + l.top * 1.6, 3); }
     // only what can be reached from a starting place counts
-    const ok = new Uint8Array(this.y.length), q: number[] = []; for (const s of w.m.spawns.flat()) { const i = this.near(s.x, s.z, s.y ?? w.ground(s.x, s.z)); if (i >= 0 && !ok[i]) { ok[i] = 1; q.push(i); } }
+    const ok = new Uint8Array(this.y.length), q: number[] = []; for (const s of [...w.m.spawns, ...(w.m.plots ?? []).flatMap((p) => p.spawns)].flat()) { const i = this.near(s.x, s.z, s.y ?? w.ground(s.x, s.z)); if (i >= 0 && !ok[i]) { ok[i] = 1; q.push(i); } }
     while (q.length) { const l = this.links[q.pop()!]; for (let k = 0; k < l.length; k += 3) if (!ok[l[k]]) { ok[l[k]] = 1; q.push(l[k]); } }
     for (const c of at) for (let k = c.length - 1; k >= 0; k--) if (!ok[c[k]]) c.splice(k, 1);
     const n = this.y.length; this.seen = new Uint32Array(n); this.cost = new Float32Array(n); this.from = new Int32Array(n); this.how = new Uint8Array(n);
