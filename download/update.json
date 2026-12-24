@@ -1,30 +1,28 @@
 {
-  "version": "3.225.0",
+  "version": "3.226.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion.exe",
-  "size": 144624436,
-  "sha256": "ca35685a1eec4c802b98996efcd0ec1e9d39ec5017737b168548e4650078b611",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.226.0/PCGameLauncherCompanion.exe",
+  "size": 141584698,
+  "sha256": "4651f94b8fe329903cc841992c1e601b815eff2f7b3a7b5c798b9d6a9669722f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.225.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion-3.225.0-win-x64.zip",
-    "size": 138775044,
-    "sha256": "a1c7e1989835ba4ab545fbbb780e4a9d5360e5ca2760db7f17ffd8e5f98af578"
+    "fileName": "PCGameLauncherCompanion-3.226.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.226.0/PCGameLauncherCompanion-3.226.0-win-x64.zip",
+    "size": 135735873,
+    "sha256": "411e69049e178200a6b67d8496f16745316f5eeefcaf64f64e73ffb2d985d754"
   },
-  "notes": "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen. · Vor einem Match könnt ihr euch einspielen, bis alle bereit sind. · Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
+  "notes": "Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst. · Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse. · Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.",
   "changes": {
     "neu": [
-      "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.",
-      "Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.",
-      "Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
-      "Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten."
+      "Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst."
     ],
     "verbessert": [
-      "Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.",
-      "Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe."
+      "Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse.",
+      "Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.",
+      "Das Spiel lädt weniger herunter, weil alte Bilder und Modelle entfernt sind."
     ],
     "behoben": []
   },
-  "signature": "yp32yJLmgRPQPOZDWbHMaq4JCv8q3AJyHiyyp26b0S2/EKq3EqZ5RMSDFIzQLD2uVZlqlLElLLCCSMtOpBlWBA=="
+  "signature": "h1/rMFe6iURtbNQNcvGI0DaFTQrbfHj8jF4qYsnOkfpI/k/10G4wIhKqp/DSkE2nxs0ZE4Ct2HlpBh6iIep6Zg=="
 }
