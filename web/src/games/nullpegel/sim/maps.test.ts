@@ -86,3 +86,14 @@ describe("nullpegel Zeche", () => {
     const s = w.m.spawns[1][0]; for (const q of [a, b]) expect((w.nav.path(s.x, s.z, 0, q.center.x, q.center.z, 0) ?? []).length).toBeGreaterThan(20); expect(w.m.flood).toHaveLength(0);
   });
 });
+
+describe("nullpegel Winterhafen", () => {
+  const w = new World(MAPS.winterhafen()), a = w.m.sites.find((s) => s.id === "A")!, b = w.m.sites.find((s) => s.id === "B")!;
+  it("the ice lies below the quays and is reached from all four sides", () => {
+    for (const [x, z] of [[42, 45], [40, 36], [44, 36], [38, 44], [46, 44]]) expect(w.nav.of(x, z).some((i) => Math.abs(w.nav.y[i] + 1.2) < 0.1), `${x}/${z}`).toBe(true);
+    for (const [x, z] of [[42, 28], [32, 44], [52, 44], [45, 52]]) expect((w.nav.path(42.5, 45.5, -1.2, x + 0.5, z + 0.5, 0) ?? []).length, `${x}/${z}`).toBeLessThan(30);
+  });
+  it("both sites are reached from the spawn of the attack and nothing is ever flooded", () => {
+    const s = w.m.spawns[1][0]; for (const q of [a, b]) expect((w.nav.path(s.x, s.z, 0, q.center.x, q.center.z, 0) ?? []).length).toBeGreaterThan(20); expect(w.m.flood).toHaveLength(0);
+  });
+});

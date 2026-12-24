@@ -9,6 +9,7 @@ export interface Look {
   /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; /** Haze over the whole sky, in display colours. */ smog?: [number, number, number]; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
+  /** Snowflakes in the air. */ snowing?: boolean;
   /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
   /** Text, x, z, direction it faces, height. */
   signs: [string, number, number, number, number?][]; lamps: [number, number, number][]; gauges: [number, number][];
@@ -82,5 +83,15 @@ export const LOOKS: Record<MapId, Look> = {
     marks: [["A", 29.85, 19.4, -E], ["A", 10.4, 37.85, S], ["A", 21, 14.15, 0], ["B", 54.45, 20, E], ["B", 64, 12.45, 0], ["B", 79.55, 28, -E]],
     gauges: [], towers: [[-8, 6, 34, "bell"], [46, -34, 30, "bell"], [88, 66, 23, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [17.6, 1.72, 34.2], at: [10.4, 1.35, 27.4], a: [13.4, 31.2, 2.1], b: [15.2, 29.6, 2.6] },
+  },
+  // frozen fishing harbour: low pale sun, blue shadows, painted houses with warm windows
+  winterhafen: {
+    seaLevel: -1.45, seaColor: 0x8fa9b5, sun: [-50, 44, 46], sunColor: 0xffe2bd, sunPower: 3.3, hemi: [0xb9d2ee, 0x8f9db0, 0.62], ambient: 0.85, fog: [0xc3d2de, 45, 320], smog: [0.80, 0.86, 0.92], snowing: true,
+    sand: 0,
+    signs: [["MARKTHALLE A", 10.5, 40, 0], ["MARKTHALLE A", 34, 19, E], ["KUTTERKAI B", 51, 17, -E], ["KUTTERKAI B", 67.5, 40, 0], ["KÜHLHAUS", 28, 45, 0], ["EISWERK", 56, 40, 0], ["RÄUCHEREI", 23, 50, S], ["RÄUCHEREI", 36, 72, E], ["GASTHAUS", 48, 60, -E], ["GASTHAUS", 70, 66, E]],
+    lamps: [[18.5, 40, 0], [63, 40, 0], [51, 20.4, -E], [34, 15, E], [36, 75, E], [48, 57.5, -E], [70, 60, E], [38, 50, S], [4, 60, E], [78, 70, -E]],
+    marks: [["A", 30.6, 21, -E], ["A", 19, 13.4, 0], ["A", 10.6, 37.6, S], ["B", 54, 17, E], ["B", 65, 13, 0], ["B", 80, 22, -E]],
+    gauges: [], towers: [[-26, 20, 22, "bell"], [112, 104, 24, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [38.4, 1.72, 29.6], at: [42.2, 1.5, 20], a: [39.6, 25.8, 2.9], b: [42, 26.5, 3.9] },
   },
 };

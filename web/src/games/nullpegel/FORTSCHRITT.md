@@ -61,3 +61,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Vierte Wettkampfkarte „Plattform“: Bohrinsel mit zwei Zielen übereinander, Wellen, Regen mit Dächern als Schutz, ziehende Sturmwolken, fernes Wetterleuchten, Regen- und Donnerklang, Radar mit eigenem Bild je Deck
 - Fünfte Wettkampfkarte „Leuchtfeuer“: Düneninsel mit gescannter Sandoberfläche, Strandhafer im Wind, Leuchtturm, Bunker mit eingestürztem Dach, altem Küstengeschütz und eigenem Abendhimmel
 - Sechste Wettkampfkarte „Zeche“: Kokerei mit glühenden Ofentüren, Förderturm mit drehenden Seilscheiben, Trichterwagen auf Gleisen, Gebläse mit laufenden Schwungrädern, begehbarer Bandbrücke, Waschkaue mit Kleiderkörben und Dampf über den Dächern
+- Siebte Wettkampfkarte „Winterhafen“: begehbares Eis im Hafenbecken, verschneite Holzhäuser mit Eiszapfen, Markthalle mit Fischständen, Uhrturm, Räucherei, Lichterketten und Schneefall. Damit stehen alle sieben Wettkampfkarten
