@@ -111,7 +111,7 @@ export class Sim {
   private genPower(e: Ent, d: BuildDef): number {
     if (!e.on) return 0;
     switch (d.id) {
-      case "handkurbel": return (e.crank ?? 0) > 0 ? 5 : 0;
+      case "handkurbel": return (e.crank ?? 0) > 0 ? BUILD.handkurbel.kw! : 0;
       case "windsegel": return e.wet ? 0 : 60 * Math.min(1, this.wind * Math.min(1.15, 0.8 + Math.max(0, e.y) / 260));
       case "tidenrad": return this.geo.ground[cellOf(e.x, e.z)] < 3 && this.tide.level > e.y + 0.5 ? 150 * Math.max(0.06, this.tide.flow) : 0;
       case "blitzfaenger": return 0;

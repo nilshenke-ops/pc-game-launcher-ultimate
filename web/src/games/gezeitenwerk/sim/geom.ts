@@ -5,7 +5,7 @@ import { DEG, type Ent } from "./types";
 export const turn = (x: number, z: number, rot: number): [number, number] => { const c = Math.cos(rot * DEG), s = Math.sin(rot * DEG); return [x * c + z * s, z * c - x * s]; };
 export const heading = (deg: number): [number, number] => [Math.sin(deg * DEG), Math.cos(deg * DEG)];
 export interface PortAt { x: number; y: number; z: number; a: number; def: PortDef }
-export function portsOf(e: Ent): PortDef[] { return BUILD[e.def].ports ?? LINE; }
+export function portsOf(e: Ent): PortDef[] { const d = BUILD[e.def]; return d.ports ?? (isLine(d) ? LINE : []); }
 const LINE: PortDef[] = [{ k: "b", io: "i", x: 0, y: 0, z: 0, a: 180 }, { k: "b", io: "o", x: 0, y: 0, z: 0, a: 0 }];
 export const isLine = (d: BuildDef) => d.kind === "belt" || d.kind === "lift" || d.kind === "pipe" || d.kind === "rail";
 export function portAt(e: Ent, i: number): PortAt {

@@ -71,7 +71,7 @@ const B: BuildDef[] = [
   b("tank", "tank", "fluessig", 6, 6, 8, { gehaeuse: 8, gruenkupfer: 40 }, { volume: 1200, rate: 300, ports: [side("p", "x", 180, 3), side("p", "x", 0, 3)], aquatic: true }),
   b("regenbecken", "rainpool", "fluessig", 8, 8, 2.5, { kalkmoertel: 40, gruenkupfer: 20 }, { volume: 800, rate: 60, ports: [po()], aquatic: true }),
   // energy
-  b("handkurbel", "generator", "energie", 2, 2, 2, { rosteisen: 6, draht: 6 }, { kw: 5, wires: 1 }),
+  b("handkurbel", "generator", "energie", 2, 2, 2, { rosteisen: 6, draht: 6 }, { kw: 10, wires: 3 }),
   b("torfkessel", "generator", "energie", 6, 7, 9, { blech: 20, stab: 20, kalkmoertel: 10 }, { kw: 40, fuel: [["schwarztorf", 10], ["torfkoks", 5], ["kelpholz", 20], ["schwammholz", 20], ["seegras", 60]], ports: [bi()], wires: 1 }),
   b("windsegel", "generator", "energie", 6, 6, 18, { gehaeuse: 6, seegras: 40, zahnrad: 10 }, { kw: 60, wires: 1 }),
   b("tidenrad", "generator", "energie", 10, 6, 11, { tidenmotor: 4, traeger: 20, kalkmoertel: 40 }, { kw: 150, wires: 1, aquatic: true }),
