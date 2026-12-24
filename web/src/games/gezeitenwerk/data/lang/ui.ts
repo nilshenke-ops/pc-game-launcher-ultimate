@@ -632,9 +632,9 @@ cut.intro3|Fünf Leuchttürme zeigten einst einer ganzen Flotte den Weg. Vier da
 cut.intro4|Und dann bist du gelandet. Mehr oder weniger.|And then you landed. More or less.
 cut.tower0a|Das kleine Licht wächst.|The little light grows.
 cut.tower0b|Zum ersten Mal seit neunzig Jahren reicht es bis zum Horizont.|For the first time in ninety years it reaches the horizon.
-cut.tower1a|Zwischen den Rippen erwacht der zweite Turm.|Among the ribs the second tower wakes.
+cut.tower1a|Das Licht fällt auf Salz und wirft tausend kleine zurück.|The light falls on salt, and a thousand small ones return.
 cut.tower1b|Im Nebel antwortet jemand.|In the fog, someone answers.
-cut.tower2a|Das Licht fällt auf Salz und wirft tausend kleine zurück.|The light falls on salt, and a thousand small ones return.
+cut.tower2a|Der dritte Turm wacht über das flache Wasser.|The third tower watches over the shallows.
 cut.tower2b|Jorun schweigt lange. Dann sagt Jorun die Wahrheit.|Jorun is silent for a long time. Then Jorun tells the truth.
 cut.tower3a|Tief unten im Graben wird es hell.|Deep down in the Trench it grows bright.
 cut.tower3b|Was dort lebt, dreht den Kopf.|What lives there turns its head.
@@ -642,7 +642,7 @@ cut.tower4a|Der letzte Turm steht über den Wolken.|The last tower stands above 
 cut.tower4b|Fünf Lichter. Jetzt fehlt nur noch das eine.|Five lights. Only one thing is missing now.
 cut.final1|Das neue Leuchtfeuer brennt.|The new beacon burns.
 cut.final2|Einen Moment lang geschieht nichts.|For a moment nothing happens.
-cut.final3|Dann ein Punkt am Horizont. Dann zwei. Dann vierzig.|Then a dot on the horizon. Then two. Then forty.
+cut.final3|Dann ein Punkt am Horizont. Dann zwei. Dann eine ganze Flotte.|Then a dot on the horizon. Then two. Then a whole fleet.
 cut.final4|Das Meer hebt sich, und der Alte zieht mit ihnen.|The sea rises, and the Old One travels with them.
 cut.final5|„Da seid ihr ja“, sagt Jorun.|“There you are,” says Jorun.
 cut.final6|Das Licht bleibt an.|The light stays on.

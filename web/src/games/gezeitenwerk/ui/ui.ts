@@ -48,8 +48,8 @@ export class UI {
   private gains = new Map<string, { n: number; e: HTMLElement; s: HTMLElement; to: number }>();
   gain(id: string, n: number) { const o = this.gains.get(id); const end = () => { const q = this.gains.get(id); q?.e.classList.add("out"); setTimeout(() => q?.e.remove(), 300); this.gains.delete(id); }; if (o) { o.n += n; o.s.textContent = `+${o.n} ${t(`item.${id}`)}`; clearTimeout(o.to); o.to = window.setTimeout(end, 1800); return; } const s = span("", `+${n} ${t(`item.${id}`)}`), e = div("gw-toast", this.g.icons.item(id, "ic s"), s); this.toasts.append(e); this.gains.set(id, { n, e, s, to: window.setTimeout(end, 1800) }); }
   subtitle(who: string | null, text = "") { if (!who || !this.g.settings.subtitles) { this.sub.replaceChildren(); return; } this.sub.replaceChildren(div("", h("b", { class: who }, t(`who.${who}`)), text)); }
-  banner(small: string, big: string, text = "") { this.ban.replaceChildren(span("", small), h("h2", null, big), text ? h("p", null, text) : ""); this.ban.classList.add("on"); this.banT = 4.5; }
-  cinema(on: boolean) { this.cine.classList.toggle("on", on); this.skipB.replaceChildren(t("ui.skip")); this.hud.style.visibility = on ? "hidden" : ""; this.touchEl.style.visibility = on ? "hidden" : ""; }
+  banner(small: string, big: string, text = "") { if (this.g.story?.cut) return; this.ban.replaceChildren(span("", small), h("h2", null, big), text ? h("p", null, text) : ""); this.ban.classList.add("on"); this.banT = 4.5; }
+  cinema(on: boolean) { if (on) this.ban.classList.remove("on"); this.cine.classList.toggle("on", on); this.skipB.replaceChildren(t("ui.skip")); this.hud.style.visibility = on ? "hidden" : ""; this.touchEl.style.visibility = on ? "hidden" : ""; }
   caption(s: string) { this.cap.textContent = s; }
   fade(on: boolean, text?: string) { if (text !== undefined) this.fadeEl.textContent = text; this.fadeEl.classList.toggle("on", on); }
   flash() { this.flashEl.classList.remove("on"); void this.flashEl.offsetWidth; this.flashEl.classList.add("on"); }

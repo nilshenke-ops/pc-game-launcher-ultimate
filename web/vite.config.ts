@@ -57,7 +57,7 @@ export default defineConfig({
       // The hosted demo is one script file (simpler to publish); the real app splits pages into chunks.
       output: demo ? { inlineDynamicImports: true, entryFileNames: "assets/app.js", assetFileNames: "assets/[name][extname]" } : {
         manualChunks: { react: ["react", "react-dom", "react-dom/client", "scheduler", "react-router-dom"] },
-        chunkFileNames: (c: { moduleIds: string[] }) => (c.moduleIds.some((id) => id.includes("/src/absaufen/")) ? "assets/absaufen-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/nullpegel/")) ? "assets/nullpegel-[hash].js" : "assets/[name]-[hash].js"),
+        chunkFileNames: (c: { moduleIds: string[] }) => (c.moduleIds.some((id) => id.includes("/src/absaufen/")) ? "assets/absaufen-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/nullpegel/")) ? "assets/nullpegel-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/gezeitenwerk/")) ? "assets/gezeitenwerk-[hash].js" : "assets/[name]-[hash].js"),
         assetFileNames: (a: { originalFileNames?: string[]; names?: string[] }) => ((a.originalFileNames ?? []).some((n) => n.includes("absaufen")) || (a.names ?? []).some((n) => n.includes("absaufen")) ? "assets/absaufen-[name]-[hash][extname]" : (a.originalFileNames ?? []).some((n) => n.includes("games/nullpegel/")) || (a.names ?? []).some((n) => n.startsWith("Nullpegel")) ? "assets/nullpegel-[name]-[hash][extname]" : "assets/[name]-[hash][extname]"),
       },
       // The small windows of the Windows companion (island, overlay, desktop widgets) start from their own slim page (widget.html).

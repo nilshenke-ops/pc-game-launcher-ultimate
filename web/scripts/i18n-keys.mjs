@@ -15,6 +15,7 @@ export function collectKeys(dir) {
   const walk = (d) => {
     for (const f of readdirSync(d)) {
       const p = join(d, f);
+      if (f === "gezeitenwerk") continue; // the factory game brings its own texts and its own check (tests/lang.test.ts)
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.(ts|tsx)$/.test(f) && !f.endsWith(".test.ts") && f !== "en.ts") {
         const src = readFileSync(p, "utf8");
