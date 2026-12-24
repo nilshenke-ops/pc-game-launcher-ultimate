@@ -62,6 +62,10 @@ export default function Poker() {
   useEffect(() => { if (opt) setRaise(opt.minTo); }, [s.turn, s.street]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setShown(-1); }, [s.turn]);
 
+  // the game begins: table and buttons into view (in the page, not only in full screen)
+  const table = useRef<HTMLDivElement>(null), running = started && !over;
+  useEffect(() => { const e = table.current; if (running && e && e.getBoundingClientRect().bottom > window.innerHeight) e.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [running]);
+
   // online: sounds for what the table reports
   const heard = useRef<Pk | null>(null);
   useEffect(() => {
@@ -114,7 +118,7 @@ export default function Poker() {
   const botCount = Math.max(0, Math.min(4, Number(bots) || 0)), begin = () => net.start(botCount, level), enough = live && room.peers.length > 1;
 
   return (
-    <div className="stack">
+    <div className={`stack ${started && !over ? `pk-on ${mode}` : ""}`}>
       <div className="mg-controls">
         <Seg label={t("Gegner")} value={mode} onChange={change} options={[{ id: "cpu", label: t("Computer"), icon: <Bot size={16} /> }, { id: "local", label: t("Zu zweit"), icon: <Users size={16} /> }, { id: "online", label: t("Online"), icon: <Globe2 size={16} /> }]} />
         {online ? <Seg small label={t("Computer am Tisch")} value={String(botCount)} disabled={started && !over} onChange={setBots} options={["0", "1", "2", "3", "4"].map((v) => ({ id: v, label: v === "0" ? t("Ohne Computer") : `+${v}` }))} />
@@ -126,6 +130,7 @@ export default function Poker() {
 
       {online && <OnlinePanel path="/poker" room={room} join={join} leave={quit} />}
 
+      <div className="pk-play" ref={table}>
       <div className="pk-table">
         <div className="pk-felt">
           <div className="pk-center">
@@ -157,7 +162,7 @@ export default function Poker() {
         </div>
       </div>
 
-      {started && !over && (
+      {started && !over && <div className="pk-side">
         <div className="pk-actions">
           {s.street === 4 && online ? null : s.street === 4 ? (
             <Button variant="primary" icon={<Play size={17} />} onClick={() => { setS(pkDeal(s)); sfx("flip"); }}>{t("Nächste Hand")}</Button>
@@ -184,8 +189,9 @@ export default function Poker() {
             )
           ) : null}
         </div>
-      )}
-      {started && !over && <div className="mg-status">{status}</div>}
+        <div className="mg-status">{status}</div>
+      </div>}
+      </div>
       {view && view.you < 0 && <p className="tiny muted center">{t("Du schaust zu – beim nächsten Spiel bist du dabei.")}</p>}
       {over && (
         <Result kind={online ? (me < 0 ? "info" : lead === me ? "win" : "lose") : mode === "local" || s.players[0].chips > 0 ? "win" : "lose"}

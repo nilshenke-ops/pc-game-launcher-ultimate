@@ -6,10 +6,13 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.232.0 – 2026-12-24
 
-### Neu
-- **NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots.
 ### Verbessert
-- **NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte.
+- **Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.
+- **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.
+
+### Behoben
+- **Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.
+- **Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld.
 
 ## 3.231.0 – 2026-12-24
 
