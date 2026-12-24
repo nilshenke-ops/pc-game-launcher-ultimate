@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.230.1",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion.exe",
+    "size": 142940850,
+    "sha256": "163c0dfca418d6a17b9d906a794f4dc4edb8d9effa1bb14eabcf74b99b54cb82",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.230.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion-3.230.1-win-x64.zip",
+      "size": 137211219,
+      "sha256": "178549026756de657055b81c39bbb5a097bf8b17ebb44abea405ab198f51381e"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "**ABSAUFEN!**: In niedrigen Fenstern und am Handy verdeckte der Hinweis oben links den Rand der ersten Meldung."
+      ]
+    },
+    "signature": "2+qtk4/8jyx6kqulkEEvpf8hua9uZdRdNM+hq2Xc7KTs3dl4or2qv+qOXsO9rOSH4vv8Z2TYIp/Hkwe23cAxJA=="
+  },
+  {
     "version": "3.230.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1373,31 +1397,5 @@
       "behoben": []
     },
     "signature": "OLTQcLxfA2vgMTYzE1CYnrpLwKMrrPPDrAoLWZOI0wgufQpMWZLjTrxvLTPdZxVBPL6/1n7lJA0ji+LxWDDnqw=="
-  },
-  {
-    "version": "3.185.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion.exe",
-    "size": 109588541,
-    "sha256": "cf925108fa92a020070da4652488988f6de0959f5f924a110d3614ce274a655b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.185.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.185.0/PCGameLauncherCompanion-3.185.0-win-x64.zip",
-      "size": 103849183,
-      "sha256": "32cbbd4b3bd2a657851417c0031241e3007da97696a275b6c556aabbcf18c992"
-    },
-    "notes": "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher).",
-    "changes": {
-      "neu": [
-        "Begrüßung, Dank, „Wie geht’s?“, „Wer bist du?“ und Verabschiedung beantwortet JARVIS sofort auf dem Gerät – ohne KI-Dienst und ohne Wartezeit („Hallo, starte Steam“ geht weiter wie bisher)."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "JARVIS ohne PC: Der kostenlose KI-Dienst (Pollinations) hat den schnellen Modellnamen „openai-fast“ zurückgezogen und lehnte jede Frage ab – deshalb hieß es dauernd „kostenlose KI-Dienste sind ausgelastet“. Die App fällt jetzt automatisch auf das Hauptmodell „openai“ zurück."
-      ]
-    },
-    "signature": "YQX94AQkWRSbMtvN1P+xCJ2sS4WjYAJEnyebtX4MrXm+1Zqm9V//Aflcd6kDsC+ksIahuxsI78EJ5PWOuzaICg=="
   }
 ]

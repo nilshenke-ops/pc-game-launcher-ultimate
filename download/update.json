@@ -1,33 +1,24 @@
 {
-  "version": "3.230.0",
+  "version": "3.230.1",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.0/PCGameLauncherCompanion.exe",
-  "size": 142942251,
-  "sha256": "31856e0c8b64cab5f6e345109e4e25c983ab1aeeea7e913994d1c65d096c27ac",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion.exe",
+  "size": 142940850,
+  "sha256": "163c0dfca418d6a17b9d906a794f4dc4edb8d9effa1bb14eabcf74b99b54cb82",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.230.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.0/PCGameLauncherCompanion-3.230.0-win-x64.zip",
-    "size": 137213111,
-    "sha256": "3a2b387a9e53aa5aff55688d2cb64a1100e769ffc371c68c336232c05b77bbf3"
+    "fileName": "PCGameLauncherCompanion-3.230.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion-3.230.1-win-x64.zip",
+    "size": 137211219,
+    "sha256": "178549026756de657055b81c39bbb5a097bf8b17ebb44abea405ab198f51381e"
   },
-  "notes": "ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen. · Zwölf Runden in vier Abschnitten vom Promenadendeck bis zum Tiefsee-Tresor, vier Enden und eine Endlosfahrt. Räume und Tische werden jede Runde neu gewürfelt. · Ein Hafen zwischen den Runden: Laden mit 25 Gegenständen und vier Verbesserungen, Kleiderkiste, Pfandpresse, Büro mit 42 Aufträgen und Beiboot.",
+  "notes": "",
   "changes": {
-    "neu": [
-      "ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen.",
-      "Zwölf Runden in vier Abschnitten vom Promenadendeck bis zum Tiefsee-Tresor, vier Enden und eine Endlosfahrt. Räume und Tische werden jede Runde neu gewürfelt.",
-      "Ein Hafen zwischen den Runden: Laden mit 25 Gegenständen und vier Verbesserungen, Kleiderkiste, Pfandpresse, Büro mit 42 Aufträgen und Beiboot.",
-      "56 Erfolge, 20 Gesten, über 100 Kleidungsstücke, 8 Jobs zum Anpacken, 10 Ereignisse, Aufzug und ein versteckter Raum je Abschnitt.",
-      "Drei Spielstände, auf Wunsch im Konto. Rundenzeit, Schwierigkeit und Startgeld sind einstellbar.",
-      "14 Sprachen, spielbare Einführung, Karte, Nachschlagewerk, frei belegbare Tasten für Tastatur und Controller, Schriftgröße, Untertitel und Farbhilfe."
-    ],
-    "verbessert": [
-      "Chips wachsen mit der Rechnung, und jeder Tisch zeigt genau den Betrag, der gebucht wurde.",
-      "Der Start lädt rund 6 MB, spätere Räume und Musik kommen im Hintergrund nach.",
-      "Der Laden bietet nur an, was zur Zahl der Personen passt."
-    ],
-    "behoben": []
+    "neu": [],
+    "verbessert": [],
+    "behoben": [
+      "**ABSAUFEN!**: In niedrigen Fenstern und am Handy verdeckte der Hinweis oben links den Rand der ersten Meldung."
+    ]
   },
-  "signature": "Jbx3lg3f3OGxURoUiHoIPuPqj7Bj521DjADEVuaEOegpvESOb29zwv2IVD6737B4ICh0IMn2Jm6GNSLEniVh6Q=="
+  "signature": "2+qtk4/8jyx6kqulkEEvpf8hua9uZdRdNM+hq2Xc7KTs3dl4or2qv+qOXsO9rOSH4vv8Z2TYIp/Hkwe23cAxJA=="
 }
