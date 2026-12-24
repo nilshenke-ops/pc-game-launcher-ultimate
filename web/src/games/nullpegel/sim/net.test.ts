@@ -8,10 +8,10 @@ import { NetGuest, NetHost, packInput, readInput } from "./net";
 import type { GuestMsg, HostMsg } from "./net";
 
 /** A match on a line with delay, jitter and loss. Reliable messages arrive late but always and in order. */
-function line(opt: { mode?: "short" | "dm" | "team" | "ladder" | "match"; warmup?: boolean; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
-  const { mode = "short", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5, warmup } = opt, r = rng(seed);
+function line(opt: { mode?: "short" | "dm" | "team" | "ladder" | "match" | "rescue"; map?: "siel" | "faehre"; warmup?: boolean; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
+  const { mode = "short", map = "siel", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5, warmup } = opt, r = rng(seed);
   const roster: Seat[] = Array.from({ length: seats }, (_, i) => ({ seat: i, name: `P${i}`, squad: (i % 2) as 0 | 1 }));
-  const g = new Game({ mode, map: "siel", level: "normal", seed, roster, warmup }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
+  const g = new Game({ mode, map, level: "normal", seed, roster, warmup }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
   const wire: { at: number; run: () => void }[] = [], guests = new Map<number, NetGuest>(), cut = new Set<number>(), last = new Map<string, number>();
   const put = (key: string, fast: boolean, run: () => void) => { if (fast && r() < loss) return; let at = now + delay + r() * jitter; if (!fast) { at = Math.max(at, last.get(key) ?? 0); last.set(key, at); } wire.push({ at, run }); };
   const toGuest = (s: number, text: string, fast: boolean) => { if (!cut.has(s)) put(`g${s}`, fast, () => {
@@ -40,6 +40,11 @@ describe("nullpegel online", { timeout: 30000 }, () => {
     expect(bad).toBe(0); expect(n).toBeGreaterThan(1000); expect(sum / n).toBeLessThan(0.05); expect(far).toBeLessThan(2.6);
     const q = L.guests.get(1)!; let ok = 0, all = 0; for (const p of q.g.players) { const h = L.g.byId(p.id)!; if (p === q.me || !p.alive || !h.alive) continue; all++; if (Math.hypot(p.x - h.x, p.z - h.z) < 2.2) ok++; } expect(ok).toBe(all);
     expect(q.g.players).toHaveLength(10); expect(L.size()[0]).toBeLessThan(7000); expect(L.size()[1]).toBeLessThan(7900);
+  });
+  it("guests see the hostages where the host has them, also on somebody's shoulder", () => {
+    const L = line({ mode: "rescue", map: "faehre", seats: 2, loss: 0.02 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 }); L.run(1, still); while (L.g.phase !== "live") L.run(0.2, still);
+    const q = L.guests.get(1)!; let carried = 0, n = 0; for (let i = 0; i < 400 && carried < 20; i++) { L.run(0.25, still); if (q.g.captives.length !== 2) continue; n++; for (const [k, c] of L.g.captives.entries()) { const o = q.g.captives[k]; if (c.state === "carried" && o.state === "carried") { carried++; expect(o.carrier).toBe(c.carrier); expect(q.g.byId(c.carrier)!.carry).toBe(k); expect(Math.hypot(o.x - c.x, o.z - c.z)).toBeLessThan(1.5); const v = q.g.byId(c.carrier)!; expect(Math.hypot(o.x - v.x, o.z - v.z)).toBeLessThan(0.3); } } }
+    expect(n).toBeGreaterThan(5); expect(carried).toBeGreaterThan(0);
   });
   it("a guest who is out goes on as a bot, in the right place and with the right weapon", () => {
     const L = line({ seats: 2, loss: 0.02 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 }); L.run(1, still); while (L.g.phase !== "live") L.run(0.2, still);

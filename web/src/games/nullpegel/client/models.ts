@@ -70,6 +70,21 @@ export function character(faction: 0 | 1, variant = 0): Rig {
   return { root, hips: j("hips"), torso: j("torso"), head: j("head"), armL: [j("armL0"), j("armL1")], armR: [j("armR0"), j("armR1")], legL: [j("legL0"), j("legL1")], legR: [j("legR0"), j("legR1")], hand: j("hand"), handL: j("handL") };
 }
 
+const civil = new Map<string, Std>();
+/** Somebody to be rescued: plain grey clothes, an orange life vest with a pale stripe, nothing of either side. */
+export function hostage(variant = 0): Rig {
+  const r = character(variant % 2 ? 1 : 0, variant >> 1);
+  each(r.root, (m) => { const src = m.material as Std; let n = civil.get(src.uuid); if (!n) {
+    n = src.clone(); n.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOp = position;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOp;").replace("#include <map_fragment>", `#include <map_fragment>
+{ float l = dot(diffuseColor.rgb, vec3(0.33)); float y = vOp.y, vest = step(0.98, y) * step(y, 1.44) * step(abs(vOp.x), 0.235), stripe = vest * step(1.17, y) * step(y, 1.225);
+  vec3 c = mix(vec3(0.34, 0.37, 0.42), vec3(0.95, 0.30, 0.04), vest); c = mix(c, vec3(0.85, 0.86, 0.80), stripe); diffuseColor.rgb = mix(c * (0.45 + l * 2.2), diffuseColor.rgb, step(1.47, y)); }`);
+    }; n.customProgramCacheKey = () => "np-civil"; civil.set(src.uuid, n);
+  } m.material = n; });
+  return r;
+}
+
 const GLOVE = [null, [0.62, 0.36, 0.17], [0.95, 0.66, 0.08]] as const;
 const gloveMats = new Map<string, Std>();
 /** Gloves of another colour: only the part near the hand is dyed, folds and seams of the picture stay. */

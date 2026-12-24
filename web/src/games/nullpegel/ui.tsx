@@ -1,7 +1,7 @@
 // Small building blocks shared by the menus.
 import { useEffect, useRef } from "react";
 import type { BotLevel } from "./sim/data";
-import { ARENAS, GROUND, MAPS, SMALL, fits } from "./sim/map";
+import { ARENAS, GROUND, MAPS, RESCUES, SMALL, fits } from "./sim/map";
 import type { MapId, Solid } from "./sim/map";
 import type { Mode } from "./sim/game";
 
@@ -37,6 +37,8 @@ export const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
   { v: "winterhafen", name: "Winterhafen", de: "Vereister Fischereihafen · Markthalle, Kutterkai, Weg übers Eis", en: "frozen fishing harbour · market hall, cutter quay, way across the ice" },
   { v: "seilerhof", name: "Seilerhof", de: "Klein · Hof hinterm Deich, Seilhalle, Trockenboden", en: "small · yard behind the dike, rope hall, drying loft" },
   { v: "containerhof", name: "Containerhof", de: "Klein · Umschlagplatz am Morgen, Zollschuppen, Containerstapel", en: "small · freight yard at dawn, customs shed, container stacks" },
+  { v: "kurhaus", name: "Kurhaus", de: "Geiselkarte · Seebad mit Ballsaal, Gästetrakt, Pavillon und Promenade", en: "hostage map · seaside spa with ballroom, guest wing, bandstand and promenade" },
+  { v: "faehre", name: "Fähre", de: "Geiselkarte · Autofähre am Kai: Autodeck unten, Salon oben", en: "hostage map · car ferry at the quay: car deck below, salon above" },
   { v: "eismarkt", name: "Eismarkt", de: "Arena · verschneiter Marktplatz, Wärmehalle mit begehbarem Dach", en: "arena · snowy market square, warming hall with a roof to stand on" },
   { v: "maschinenraum", name: "Maschinenraum", de: "Arena · Schiffsmaschinen auf zwei Ebenen, Galerien und Brücke", en: "arena · ship engines on two levels, galleries and a bridge" },
   { v: "uebungsplatz", name: "Übungsplatz", de: "Trainingsgelände · Schießbahn bis 38 m, Rückstoßwand, Granatenhaus, Parcours", en: "training ground · firing range up to 38 m, recoil wall, grenade house, course" },
@@ -45,6 +47,6 @@ const own = (m: MapId, mode: Mode) => Number(mode === "train" ? GROUND.includes(
 /** The maps a mode is played on, the small ones first where they belong. */
 export const mapsFor = (mode: Mode) => MAP_LIST.filter((m) => fits(m.v, mode)).sort((a, b) => own(b.v, mode) - own(a.v, mode));
 /** Keeps the chosen map if the mode allows it. */
-export const mapFor = (mode: Mode, map: MapId): MapId => mode === "train" ? GROUND[0] : mode === "duo" && !SMALL.includes(map) ? SMALL[0] : mode === "ladder" && !ARENAS.includes(map) ? ARENAS[0] : fits(map, mode) ? map : "siel";
-export const MODE_NAME: Record<Mode, [string, string]> = { casual: ["Locker", "Casual"], duo: ["Zu zweit", "Two on two"], retake: ["Rückeroberung", "Retake"], heads: ["Nur Kopftreffer", "Headshots only"], custom: ["Eigenes Spiel", "Custom game"], short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Wettrüsten", "Arms race"], train: ["Training", "Training"] };
+export const mapFor = (mode: Mode, map: MapId): MapId => mode === "rescue" && !RESCUES.includes(map) ? RESCUES[0] : mode === "train" ? GROUND[0] : mode === "duo" && !SMALL.includes(map) ? SMALL[0] : mode === "ladder" && !ARENAS.includes(map) ? ARENAS[0] : fits(map, mode) ? map : "siel";
+export const MODE_NAME: Record<Mode, [string, string]> = { rescue: ["Geiselrettung", "Hostage rescue"], casual: ["Locker", "Casual"], duo: ["Zu zweit", "Two on two"], retake: ["Rückeroberung", "Retake"], heads: ["Nur Kopftreffer", "Headshots only"], custom: ["Eigenes Spiel", "Custom game"], short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Wettrüsten", "Arms race"], train: ["Training", "Training"] };
 export function Tick({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) { return <button type="button" className={`np-flag ${value ? "on" : ""}`} aria-pressed={value} onClick={() => onChange(!value)}><i />{label}</button>; }

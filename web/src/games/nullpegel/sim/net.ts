@@ -10,7 +10,7 @@ import { Game, Player, emptyInput } from "./game";
 import { turn } from "./skeleton";
 import { RULES, cleanRules } from "./rules";
 import type { Rules } from "./rules";
-import type { Act, Vote, BuyItem, Cloud, Config, Drop, Ev, Gun, Input, Mode, Nade, Phase, Res, Seat, Stats } from "./game";
+import type { Captive, Act, Vote, BuyItem, Cloud, Config, Drop, Ev, Gun, Input, Mode, Nade, Phase, Res, Seat, Stats } from "./game";
 import { BotDirector } from "./bots";
 import { MAPS, fits } from "./map";
 import type { MapId } from "./map";
@@ -25,7 +25,7 @@ export type InRow = number[]; // tick number, forward, right, yaw, pitch, button
 export interface Snap { k: "s"; t: number; a: Record<number, number>; p: number[][]; o: number[][]; n: number[][]; e: Ev[]; /** light things on the move: number, place */ l?: number[][] }
 const isItem = (x: unknown): x is BuyItem => typeof x === "string" && (Object.hasOwn(WEAPONS, x) || (NADES as string[]).includes(x) || ["vest", "vestHelmet", "kit"].includes(x));
 interface SlowPlayer { /** step of the arms race, points, ready, sets for the retake */ ru?: number; pt?: number; rd?: 1; ca?: [number[], number]; /** wish */ wi?: BuyItem | null; i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; /** shock device: 0 none, 1 loaded, else the moment it is loaded again */ g3?: number; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
-export interface Slow { k: "w"; /** warm-up, time-outs left, end of the running one, vote, bonus weapon, given up */ wa?: 1; to: [number, number]; pa: number; vt: Vote | null; bn: Game["bonus"]; gu: Game["gaveUp"]; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; /** movable parts that are not as they began, and where the light things lie */ mv?: number[]; ls?: number[][]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
+export interface Slow { k: "w"; /** warm-up, time-outs left, end of the running one, vote, bonus weapon, given up */ wa?: 1; to: [number, number]; pa: number; vt: Vote | null; bn: Game["bonus"]; gu: Game["gaveUp"]; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; /** rescue: the hostages */ ho?: Captive[]; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; /** movable parts that are not as they began, and where the light things lie */ mv?: number[]; ls?: number[][]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number; rules?: Partial<Rules>; warmup?: boolean }
 /** A start message from another device: known mode and map, sensible rules. */
 export function cleanCfg(c: unknown): NetCfg | null { const x = c as NetCfg; if (!x || typeof x !== "object" || !Object.hasOwn(RULES, x.mode) || x.mode === "train" || !Object.hasOwn(MAPS, x.map) || !fits(x.map, x.mode) || !Object.hasOwn(BOT_LEVELS, x.level)) return null; return { mode: x.mode, map: x.map, level: x.level, seed: num(x.seed, 0, 1e9), warmup: !!x.warmup, ...(x.mode === "custom" ? { rules: cleanRules(x.rules) } : {}) }; }
@@ -112,7 +112,7 @@ export class NetHost {
     const g = this.g; if (!this.lines.size) { this.loose.length = this.firm.length = 0; return; }
     for (const e of g.events) if (LOOSE.has(e.t)) this.loose.push(cut(e)); else this.firm.push(cut(e));
     if (g.tick % this.every) return;
-    const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
+    const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.captives.map((c) => c.state + c.carrier + c.seen + c.known), g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
     const phase = this.firm.some((e) => e.t === "phase" || e.t === "half" || e.t === "overtime"); // the frame of the match goes first
     if (phase || this.force || (key !== this.key && now - this.slowAt > 0.15) || now - this.slowAt > 1) { this.key = key; this.slowAt = now; this.force = false; this.send(this.slow()); }
     for (const c of g.clouds) if (!this.clouds.has(c.id)) { this.clouds.add(c.id); if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }); }
@@ -121,7 +121,7 @@ export class NetHost {
   }
   private slow(): Slow {
     const g = this.g;
-    return { k: "w", wa: g.warm ? 1 : undefined, to: g.timeouts, pa: r3(g.pauseEnd), vt: g.vote, bn: g.bonus, gu: g.gaveUp, t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })), lo: g.loss, mv: g.world.state.flatMap((s, i) => (s ? [i] : [])), ls: g.loose.map((l) => [r2(l.x), r2(l.y), r2(l.z)]), or: g.otRound, rt: r3(g.roundStart),
+    return { k: "w", wa: g.warm ? 1 : undefined, to: g.timeouts, pa: r3(g.pauseEnd), vt: g.vote, bn: g.bonus, gu: g.gaveUp, t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, ho: g.captives.length ? g.captives.map((c) => ({ ...c, x: r2(c.x), y: r2(c.y), z: r2(c.z), yaw: r2(c.yaw) })) : undefined, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })), lo: g.loss, mv: g.world.state.flatMap((s, i) => (s ? [i] : [])), ls: g.loose.map((l) => [r2(l.x), r2(l.y), r2(l.z)]), or: g.otRound, rt: r3(g.roundStart),
       p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), wi: p.wish ?? undefined, ru: p.rung || undefined, pt: p.points || undefined, rd: p.ready ? 1 : undefined, ca: p.cards.length ? [p.cards, p.card] : undefined, g3: p.shock ? p.shock.ammo ? 1 : r3(p.shock.part ?? 2) : 0, m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought.map((b) => ({ item: b.item, price: b.price, forId: b.forId })) : [], nd: g.phase === "buy" || g.lateBuy(p) ? p.nades.map((n) => NADES.indexOf(n)) : null })),
       d: g.drops.slice(-24).map((d) => ({ ...d, x: r2(d.x), y: r2(d.y), z: r2(d.z), vy: r2(d.vy), t: r2(d.t) })), c: g.clouds.filter((c) => c.cells.length).map((c) => ({ id: c.id, kind: c.kind, x: r2(c.x), y: r2(c.y), z: r2(c.z), end: r3(c.end), owner: c.owner })) };
   }
@@ -174,7 +174,7 @@ export class NetGuest {
   quiet(now: number) { return this.heard ? now - this.heard : 0; }
 
   private slow(m: Slow) {
-    const g = this.g; g.phase = m.ph; g.phaseEnd = m.pe; g.round = m.rd; g.score = m.sc; g.swapped = m.sw; g.overtime = m.ot; g.needed = m.nd; g.res = m.rs; g.history = m.hi; g.loss = m.lo ?? g.loss; g.otRound = m.or ?? 0; g.roundStart = m.rt ?? 0; g.warm = !!m.wa; g.timeouts = m.to ?? [0, 0]; g.pauseEnd = m.pa ?? 0; g.vote = m.vt ?? null; g.bonus = m.bn && Object.hasOwn(WEAPONS, m.bn.id) ? m.bn : null; g.gaveUp = m.gu ?? -1;
+    const g = this.g; g.phase = m.ph; g.phaseEnd = m.pe; g.round = m.rd; g.score = m.sc; g.swapped = m.sw; g.overtime = m.ot; g.needed = m.nd; g.res = m.rs; g.captives = m.ho ?? []; g.history = m.hi; g.loss = m.lo ?? g.loss; g.otRound = m.or ?? 0; g.roundStart = m.rt ?? 0; g.warm = !!m.wa; g.timeouts = m.to ?? [0, 0]; g.pauseEnd = m.pa ?? 0; g.vote = m.vt ?? null; g.bonus = m.bn && Object.hasOwn(WEAPONS, m.bn.id) ? m.bn : null; g.gaveUp = m.gu ?? -1;
     if (Math.abs(g.floodLevel - m.fl) > 0.03) g.floodLevel = g.world.flood = m.fl;
     const gone = new Set(m.mv ?? []); g.world.state.forEach((_, i) => { if (g.time > (g.pushed.get(i) ?? -1)) g.world.setPart(i, gone.has(i) ? 1 : 0); });
     (m.ls ?? []).forEach((q, i) => { const l = g.loose[i]; if (l && q.every(Number.isFinite) && Math.hypot(l.x - q[0], l.z - q[2]) > 0.4) [l.x, l.y, l.z] = q; });
@@ -185,6 +185,7 @@ export class NetGuest {
       if (!s.g3) p.shock = null; else { p.shock ??= g.newGun("zitterrochen"); p.shock.ammo = s.g3 === 1 ? 1 : 0; if (s.g3 !== 1) p.shock.part = s.g3; }
       for (const [k, w] of [["primary", s.g1], ["secondary", s.g2]] as const) if (!w) p[k] = null; else if (w[0] in WEAPONS && p[k]?.id !== w[0]) { p[k] = { ...g.newGun(w[0]), skin: w[1] }; if (p.id === this.id) this.ownT = -9; } else if (p[k]) p[k]!.skin = w[1];
     }
+    for (const p of g.players) p.carry = g.captives.findIndex((c) => c.state === "carried" && c.carrier === p.id);
     g.players.sort((a, b) => a.id - b.id); this.me = g.byId(this.id);
     const old = new Map(g.drops.map((d) => [d.id, d])); g.drops = m.d.map((d) => { const o = old.get(d.id); return o ? { ...d, y: o.y, vy: o.vy } : d; });
     for (const c of g.clouds) if (!m.c.some((x) => x.id === c.id)) c.end = 0;
@@ -252,6 +253,7 @@ export class NetGuest {
     }
     for (const r of (b ?? a).l ?? []) { const l = g.loose[r[0]]; if (l && r.every(Number.isFinite)) { const e = Math.hypot(r[1] - l.x, r[3] - l.z) > 2 ? 1 : 0.35; l.x += (r[1] - l.x) * e; l.y += (r[2] - l.y) * e; l.z += (r[3] - l.z) * e; } }
     const near = b ?? a; g.nades = near.n.map((r): Nade => { const o = g.nades.find((x) => x.id === r[0]), e = 0.3; return { id: r[0], kind: NADES[r[1]] ?? "nebel", owner: r[6], x: o ? o.x + (r[2] - o.x) * e : r[2], y: o ? o.y + (r[3] - o.y) * e : r[3], z: o ? o.z + (r[4] - o.z) * e : r[4], vx: 0, vy: 0, vz: 0, t0: 0, rest: !!r[5], restT: 0, done: false }; });
+    for (const h of g.captives) if (h.state === "carried") { const c = g.byId(h.carrier); if (c) { h.x = c.x; h.y = c.y; h.z = c.z; h.yaw = c.yaw; } }
     if (g.res.state === "carried") { const c = g.byId(g.res.carrier); if (c) { g.res.x = c.x; g.res.y = c.y; g.res.z = c.z; } }
   }
 }

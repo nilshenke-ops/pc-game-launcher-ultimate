@@ -22,6 +22,8 @@ Arenen für das Wettrüsten (auch Jeder gegen jeden, Nur Kopftreffer und Teamkam
 
 Zum Üben:
 
+- **Kurhaus** – Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen (Geiselrettung).
+- **Fähre** – Autofähre am Kai: Autodeck unten, Salon, Kabinen und Restaurant darüber (Geiselrettung).
 - **Übungsplatz** – Schießbahn mit Marken bei 10, 20, 30 und 38 m, Rückstoßwand, Granatenhaus mit Türen, Fenstern und Dach, Parcours zum Springen, Kriechen und für Laufstege. Das Training läuft außerdem auf jeder anderen Karte.
 
 In den letzten 45 Sekunden einer Runde läuft der Kanal, die Rinne, das Fleet oder der Priel voll. Auf der Plattform, in der Zeche und im Winterhafen gibt es keine Flut.

@@ -27,7 +27,7 @@ float npF(vec2 p){ return npN(p)*0.55 + npN(p*2.13+7.1)*0.28 + npN(p*4.4+3.7)*0.
 // every fragment block fills npC (colour), npX (normal x,y + roughness) and npOcc (contact shadow)
 const PLAIN = `npC *= vTint.rgb * (0.82 + npF(vWp.xz * 0.9 + vWp.y) * 0.36); npOcc = exp(-max(vWp.y, 0.0) * 4.0) * (1.0 - step(0.5, vWn.y)) * 0.6 * step(-0.02, vWp.y);`;
 const GROUND = `
-{ vec2 q = vWp.xz; npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, q / uDim).r);
+{ vec2 q = vWp.xz; npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, q / uDim).r); if (abs(vWn.y) < 0.5) { q = abs(vWn.x) > 0.6 ? vWp.zy : vWp.xy; npOcc = 0.0; }
   float big = npF(q * 0.12), mid = npF(q * 0.55 + 9.0), fine = npF(q * 3.1);
   vec3 sand = texture2D(uMap2, q / 3.4).rgb; sand = mix(sand, texture2D(uMap2, q.yx / 9.7).rgb, 0.4); vec4 sn = texture2D(uNor2, q / 3.4);
   float lum = dot(npC, vec3(0.33)); float s = smoothstep(0.44, 0.62, vTint.a + (big - 0.5) * 0.85 + (mid - 0.5) * 0.45 + npOcc * 0.30 + (0.28 - lum) * 0.55);
@@ -59,6 +59,7 @@ const STEEL = `
   if (a >= 0.45 && a <= 0.75) { vec2 k = vec2(q.x / 2.4 + 0.5 * step(0.5, fract(q.y / 2.6)), q.y / 1.3), c = abs(fract(k) - 0.5), d = (0.5 - c) * vec2(2.4, 1.3); float w = fwidth(q.x) + 0.006; seam = 1.0 - smoothstep(0.0, w + 0.008, min(d.x, d.y)); npX.xy += (vec2(npH(floor(k)), npH(floor(k) + 7.0)) - 0.5) * 0.05; float r = length(vec2(min(d.x, d.y) - 0.05, fract((d.x < d.y ? q.y : q.x) / 0.16) * 0.16 - 0.08)); seam = max(seam, (1.0 - smoothstep(0.010, 0.018, r)) * 0.45 * (1.0 - smoothstep(0.004, 0.02, w))); }
   float foot = exp(-max(y, 0.0) * 2.2) * side, run = smoothstep(0.50, 0.85, npN(vec2(p.x * 4.1, p.y * 0.16))) * side;
   float rust = smoothstep(0.655, 0.80, big * 0.44 + mid * 0.38 + fine * 0.22 + foot * 0.15 + seam * 0.12 + run * 0.13) * (0.55 + 0.45 * fine);
+  float lacquer = step(0.08, a) * step(a, 0.2); rust *= 1.0 - lacquer; run *= 1.0 - lacquer; big = mix(big, 0.55, lacquer * 0.7); // fresh lacquer: a tint value of about 0.14
   vec3 paint = vTint.rgb * (0.80 + big * 0.36) * (0.86 + lum * 0.34) * (1.0 - edge * 0.34) * (1.0 - seam * 0.5); paint = mix(paint, vec3(0.16, 0.085, 0.045), run * 0.26 + foot * 0.20);
   vec3 ru = mix(vec3(0.085, 0.040, 0.024), vec3(0.20, 0.090, 0.042), fine) * (0.7 + mid * 0.7) * (1.0 - edge * 0.25);
   npC = mix(paint, ru, rust); npX.xy = mix(vec2(0.5), npX.xy, 0.4 + rust * 0.6); npX.x += wave * 0.34; npX.z = mix(0.42 + fine * 0.12, 0.92, rust); npC *= 1.0 - npOcc * 0.30; }
