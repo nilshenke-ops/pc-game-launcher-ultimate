@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.236.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern
+- **Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale
+- **Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze
+- **Gezeitenwerk:** Kampagne, friedlicher Modus und freies Bauen, auf Deutsch und Englisch, mit Maus und Tastatur oder Touch-Knöpfen
+
+### Hinweis
+- Gezeitenwerk braucht einen Browser mit WebGL 2. Auf schwächeren Geräten hilft die Qualität „Niedrig“ in den Einstellungen des Spiels
+
 ## 3.235.0 – 2026-12-24
 
 ### Neu
