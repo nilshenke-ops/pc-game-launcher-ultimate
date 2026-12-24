@@ -45,6 +45,7 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Ausbau Block 6, erster Teil: neue Werft aus echten Körpern mit Trapezblech, Rost, Pfützen, Kranen, Containern und Rumpf von innen; alter Ortsstil samt Bildern entfernt
 
 ## Letzte Messung
+- Speicher: 204 kurze Bot-Matches, alle beendet, 2326 Runden, Angriff 51,8 % (leicht 54, normal 56, schwer 47, Experte 50). Zu zweit 47,9 %, Rückeroberung 47,4 % (je 24 Matches).
 - 40 Bot-Matches je Karte (kurz, alle vier Stufen, alle Waffen), alle beendet: Siel 496 Runden, Angriff 50,2 %; neue Werft 441 Runden, Angriff 45,4 % (davor 449 Runden, 48,6 %). Zu zweit auf der Werft 54,5 %, Rückeroberung 50 % (je rund 100 Runden).
 - Trefferzonen gegen die sichtbare Figur in 11 Haltungen: 79 bis 87 % der Oberfläche liegen in den Zonen (2 cm Spielraum), der Rest ist vor allem Ausrüstung; weitester Punkt 7 cm.
 - Bewegung bei 30, 60, 144 und 240 Bildern pro Sekunde gleich (`sim/core.test.ts`).
@@ -56,3 +57,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Anzeige: Killfeed-Zeichen, Radar mit Stockwerken und letzter Position, neun Fadenkreuze mit Code, Maus-Umrechnung, gedämpfter Blitz
 - Training: Wurf wiederholen, Ziele aufstellen, Reaktionstest, Rückstoßbild, Fliegen, Zurücksetzen
 - Wer ausgeschaltet ist, spielt auf Wunsch als Bot des eigenen Teams weiter (abschaltbar); Waffenhand per Taste H wechseln
+- Dritte Wettkampfkarte „Speicher“: Backsteinspeicher mit Kupferdächern, Winden und Uhrturm, Fleet mit drei Brücken und Schuten, zwei begehbare Lagerböden mit Hochsteg, Wassertreppen, Hafenkran

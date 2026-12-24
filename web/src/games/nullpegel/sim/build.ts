@@ -51,3 +51,13 @@ export class Kit {
   /** Invisible barrier, only for people or only for grenades. */
   bar(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, only: "body" | "nade") { this.s.push({ x0, z0, x1, z1, y0, y1, mat: "rail", only, look: "none" }); return this; }
 }
+
+/** Covers every cell of the given kinds with rectangles, the largest first: what nobody can enter becomes buildings. */
+export function cover(grid: string[][], kinds: string, put: (x0: number, z0: number, x1: number, z1: number, n: number, small: boolean) => void, most = 22) {
+  const d = grid.length, w = grid[0].length, free = grid.map((r) => r.map((c) => kinds.includes(c)));
+  for (let n = 0; n < 120; n++) {
+    let best = 0, b = [0, 0, 0, 0]; const h = Array(w).fill(0); // largest rectangle under a histogram, row by row
+    for (let z = 0; z < d; z++) { for (let x = 0; x < w; x++) h[x] = free[z][x] ? Math.min(most, h[x] + 1) : 0; for (let x = 0; x < w; x++) { let m = h[x]; for (let e = x; e < Math.min(w, x + most) && m; e++) { m = Math.min(m, h[e]); const a = m * (e - x + 1); if (a > best) { best = a; b = [x, z - m + 1, e + 1, z + 1]; } } } }
+    if (!best) break; for (let z = b[1]; z < b[3]; z++) for (let x = b[0]; x < b[2]; x++) free[z][x] = false; put(b[0], b[1], b[2], b[3], n, Math.min(b[2] - b[0], b[3] - b[1]) < 3);
+  }
+}

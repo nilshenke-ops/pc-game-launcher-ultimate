@@ -27,6 +27,8 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Aufgeben** braucht alle Menschen des Teams, **Entfernen** mehr als die Hälfte. Bots stimmen nicht mit.
 - **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
 - **Werft:** Der Rumpf ist kein eigenes Schiff im Wasser, sondern liegt trocken im Dock und verbindet Kai und Kesselgasse. So bleibt er ein Weg und keine Falle.
+- **Speicher:** Das Fleet liegt quer statt längs und bei Ebbe trocken genug zum Laufen. So verbindet es beide Ziele, und die Flut macht genau diesen Weg am Rundenende laut und langsam.
+- **Zollmauer auf Speicher:** Ohne sie sahen rund 140 Felder des Angriffs in die Mitte und der Angriff gewann 70 % der Runden. Mit Mauer, Tor und versetztem Waaghaus sind es ohne jeden Ausgleich 53 %.
 - **Türen:** [Benutzen] öffnet leise, Hineinlaufen stößt sie laut auf. Ein offener Flügel hält niemanden auf, damit niemand hängen bleibt. Beim Rundenstart ist alles wieder heil.
 - **Glas** hält Körper auf, aber keine Blicke. Kugeln gehen ohne Verlust hindurch, Bojen brechen es und werden langsamer.
 - **Brandöl:** „Glutflasche“ (Angriff, 400) und „Brandboje“ (Verteidigung, 500), gleiche Wirkung.

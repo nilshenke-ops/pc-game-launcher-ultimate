@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import type { BotLevel } from "./sim/data";
 import { MAPS } from "./sim/map";
-import type { MapId } from "./sim/map";
+import type { MapId, Solid } from "./sim/map";
 import type { Mode } from "./sim/game";
 
 export type Lang = (de: string, en: string) => string;
@@ -17,14 +17,20 @@ export function MapPlan({ id }: { id: MapId }) {
   useEffect(() => {
     const m = MAPS[id](), c = ref.current; if (!c) return; const k = 3; c.width = m.d * k; c.height = m.w * k; const x = c.getContext("2d"); if (!x) return;
     // turned by 90° so that the plan fits a wide card: defence right, attack left
-    for (let z = 0; z < m.d; z++) for (let i = 0; i < m.w; i++) { const e = m.cells[z * m.w + i]; if (e.ch === "#") continue; x.fillStyle = e.ch === "b" ? "#123a44" : e.ch === "~" ? "#2b7480" : e.ch === "A" || e.ch === "B" ? "#f2c230" : e.top > 1.05 ? "#3a4d54" : e.top > 0.3 ? "#63777e" : "#93a5aa"; x.fillRect((m.d - 1 - z) * k, i * k, k, k); }
-    x.fillStyle = "#10282d"; x.font = "bold 30px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; for (const s of m.sites) x.fillText(s.id, (m.d - s.center.z) * k, s.center.x * k);
+    const box = (x0: number, z0: number, x1: number, z1: number, f: string) => { x.fillStyle = f; x.fillRect((m.d - z1) * k, x0 * k, (z1 - z0) * k, (x1 - x0) * k); }, solids = m.solids!.filter((s) => !s.only && s.look !== "none" && s.mat !== "rail"), HOUSE = "#0d2227";
+    for (let z = 0; z < m.d; z++) for (let i = 0; i < m.w; i++) { const e = m.cells[z * m.w + i]; box(i, z, i + 1, z + 1, e.ch === "b" ? "#174a58" : e.top < -2 ? "#2b7480" : e.top < 0 ? "#5f8d93" : e.top > 1.05 || e.ch === "x" ? HOUSE : e.ch === "A" || e.ch === "B" ? "#c9a637" : "#93a5aa"); }
+    // bridges and stairs over the ground, then cover, then everything one cannot walk through
+    const deep = (s: Solid) => m.cells[Math.floor((s.z0 + s.z1) / 2) * m.w + Math.floor((s.x0 + s.x1) / 2)]?.top < -0.6, thin = (s: Solid) => Math.min(s.x1 - s.x0, s.z1 - s.z0) < 0.5;
+    for (const s of solids) if (s.rise && s.y0 < 1 && s.y1 < 4) { const X = s.rise.ax === "x", n = Math.round(X ? s.x1 - s.x0 : s.z1 - s.z0); for (let i = 0; i < n; i++) box(X ? s.x0 + i : s.x0, X ? s.z0 : s.z0 + i, X ? s.x0 + i + 0.5 : s.x1, X ? s.z1 : s.z0 + i + 0.5, "#c4d0d1"); } else if (!s.rise && Math.abs(s.y1) < 0.05 && deep(s)) box(s.x0, s.z0, s.x1, s.z1, "#a9b9bc"); else if (!s.rise && s.y0 > 2.4 && s.y1 < 3.4 && s.mat === "grate" && !thin(s)) box(s.x0, s.z0, s.x1, s.z1, "#b9c6c7");
+    for (const s of solids) if (!s.rise && s.y0 < 0.3 && s.y1 > 0.4 && s.y1 <= 1.7) box(s.x0, s.z0, s.x1, s.z1, "#5b7076"); for (const s of solids) if (!s.rise && s.y0 < 0.3 && s.y1 > 1.7) { const e = thin(s) ? 0.2 : 0; box(s.x0 - e, s.z0 - e, s.x1 + e, s.z1 + e, s.mat === "wood" || (s.mat === "metal" && !thin(s) && s.y1 < 5) ? "#3f555c" : HOUSE); }
+    for (const s of m.sites) { const u = (m.d - s.center.z) * k, v = s.center.x * k; x.fillStyle = "#f2c230"; x.beginPath(); x.arc(u, v, 19, 0, 7); x.fill(); x.fillStyle = "#10282d"; x.font = "bold 28px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(s.id, u, v + 2); }
   }, [id]);
   return <canvas ref={ref} className="np-plan" aria-hidden="true" />;
 }
 export const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
   { v: "siel", name: "Siel", de: "Alte Hafenstadt · enge Mitte, Spülkanal", en: "old harbour town · tight middle, flush channel" },
   { v: "werft", name: "Werft", de: "Stahlwerft an der Küste · Kranbahn, Trockendock, begehbarer Rumpf", en: "steel shipyard on the coast · crane runway, dry dock, hull you can walk through" },
+  { v: "speicher", name: "Speicher", de: "Altes Lagerviertel bei Ebbe · drei Brücken über das Fleet, Lagerböden, Hochsteg", en: "old warehouse quarter at low tide · three bridges over the canal, storage floors, high footbridge" },
 ];
 export const MODE_NAME: Record<Mode, [string, string]> = { casual: ["Locker", "Casual"], duo: ["Zu zweit", "Two on two"], retake: ["Rückeroberung", "Retake"], heads: ["Nur Kopftreffer", "Headshots only"], custom: ["Eigenes Spiel", "Custom game"], short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Wettrüsten", "Arms race"], train: ["Training", "Training"] };
 export function Tick({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) { return <button type="button" className={`np-flag ${value ? "on" : ""}`} aria-pressed={value} onClick={() => onChange(!value)}><i />{label}</button>; }

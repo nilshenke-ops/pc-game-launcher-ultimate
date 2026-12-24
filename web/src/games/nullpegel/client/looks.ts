@@ -6,6 +6,7 @@ type V3 = [number, number, number];
 export interface Look {
   /** Direction to the sun (also where it stands in the sky picture), its colour and power, sky/ground light. */
   sun: V3; sunColor: number; sunPower: number; hemi: [number, number, number]; ambient: number; fog: [number, number, number];
+  /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
   /** Text, x, z, direction it faces. */
   signs: [string, number, number, number][]; lamps: [number, number, number][]; gauges: [number, number][];
@@ -39,5 +40,16 @@ export const LOOKS: Record<MapId, Look> = {
     gauges: [], towers: [[-34, 104, 21, "dome"], [104, 14, 30, "bell"], [112, 22, 26, "bell"]], cranes: [[-13, 30, 26, 0.6], [-15, 76, 24, 2.3], [46, -26, 27, -0.4], [101, 66, 25, -1.9]],
     bollards: { x: 4.7, z0: 52, z1: 86, step: 6 },
     menu: { cam: [7.4, 1.72, 53.4], at: [13.5, 1.3, 60.2], a: [9.1, 57.4, -0.45], b: [10.9, 58.3, 0.2] },
+  },
+  // warehouse quarter at low tide in the late afternoon: red brick, green copper, warm low sun
+  speicher: {
+    sun: [58, 62, 40], sunColor: 0xffe2b4, sunPower: 4.3, hemi: [0xb9cfe6, 0x8a6f5c, 0.7], ambient: 0.95, fog: [0xc4c6c6, 55, 380],
+    sand: 0.05, water: 0x2a3a30,
+    signs: [["KAFFEELAGER A", 14.3, 40.15, 0], ["KAFFEELAGER A", 34, 28, E], ["KRANPLATZ B", 51, 28, -E], ["KRANPLATZ B", 69, 40.15, 0], ["GEWÜRZSPEICHER", 38, 62, E], ["KONTORHAUS", 46, 66, -E], ["KONTORHAUS", 71, 66, E]],
+    lamps: [[6.5, 40.15, 0], [34, 20, E], [51, 20, -E], [54.15, 28, E], [21, 55.85, S], [38, 59, E], [46, 72, -E], [71, 70, E], [24, 88, 0], [56, 88, 0]],
+    marks: [["A", 29.85, 28, -E], ["A", 20, 12.15, 0], ["A", 13.6, 39.85, S], ["B", 54.15, 18, E], ["B", 63, 12.15, 0], ["B", 78, 39.85, S]],
+    gauges: [], towers: [[-26, 96, 26, "bell"], [106, 30, 30, "bell"], [40, -34, 28, "bell"]], cranes: [],
+    bollards: { x: 5.5, z0: 50.8, z1: 51, step: 6 },
+    menu: { cam: [36.6, 1.72, 50.8], at: [41.4, 1.3, 43.6], a: [39.9, 47.2, 2.7], b: [41.6, 46.4, 3.3] },
   },
 };

@@ -104,7 +104,7 @@ export default function Nullpegel() {
     const q = new URLSearchParams(location.hash.split("?")[1] ?? ""); if (!q.has("autotest") || load !== 1) return;
     const id = setTimeout(() => {
       const e = eng.current; if (!e) return; (window as unknown as { __np: Engine }).__np = e;
-      e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", map: q.get("map") === "werft" ? "werft" : "siel", humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
+      e.startMatch({ mode: (q.get("mode") as Mode) ?? "short", map: (MAP_LIST.find((m) => m.v === q.get("map"))?.v ?? "siel"), humanSide: q.get("side") === "0" ? 0 : 1, seed: Number(q.get("seed") ?? 7), humans: 1 }, (q.get("level") as BotLevel) ?? "normal");
       e.enableAutopilot(); e.timeScale = Number(q.get("speed") ?? 1); e.paused = false; setScreen("game"); setStarted(true); setHud(e.hud());
     }, 400);
     return () => clearTimeout(id);
