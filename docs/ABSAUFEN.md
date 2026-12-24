@@ -21,7 +21,8 @@ npm run dev                  # Fenster 2: http://localhost:5173/#/spiele/absaufe
 ## Testen
 ```bash
 npx vitest run src/absaufen  # Kasse, Ablauf, Chancen, Balance (simulierte Fahrten mit den echten Tischen)
-npm run test:absaufen        # Browser: 1, 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, schlechtes Netz, Handy, Controller
+npm run balance:absaufen     # rechnet docs/ABSAUFEN-BALANCE.md neu, etwa 2 Minuten
+npm run test:absaufen        # Browser: 1, 2 und 6 Personen, Abbruch, ganze Fahrt, vier Enden, Endlosfahrt, Kapitänswechsel, schlechtes Netz, Handy, Controller
 ```
 
 ## Online bringen
@@ -32,11 +33,13 @@ Der Worker der Website enthält auch den Spielserver, ein eigener Server ist nic
 
 Cloudflares kostenlose Stufe hat Tagesgrenzen für Durable Objects. Bei sehr vielen gleichzeitigen Räumen lohnt ein Blick in das Cloudflare-Dashboard.
 
+Spielstände versiegelt der Server mit einem Schlüssel. Ohne Einstellung legt er ihn beim ersten Start selbst an. Wer ihn selbst vergeben will, setzt am Worker das Geheimnis `ABSAUFEN_SAVE_KEY`. Wird es später geändert, lassen sich alte Spielstände nicht mehr öffnen.
+
 ## Eigener Server (nur falls gewünscht)
 ```bash
 cd web
 docker build -f Dockerfile.absaufen -t absaufen-server .
-docker run -p 2567:2567 absaufen-server
+docker run -p 2567:2567 -e ABSAUFEN_SAVE_KEY=langer-zufallstext absaufen-server
 ```
 Davor gehört ein https-Zugang. Die Website mit `VITE_GAME_SERVER_URL=https://spiel.example.de` bauen.
 
@@ -49,7 +52,7 @@ VITE_TURN_URL=turn:turn.example.de:3478 VITE_TURN_USER=name VITE_TURN_PASS=passw
 Die Werte stehen danach lesbar in der Website. Nur Zugänge verwenden, die auf dieses Spiel begrenzt sind.
 
 ## Zahlen und Texte ändern
-Alle Quoten, Preise und Zeiten stehen in `web/src/absaufen/shared/balance.ts`, die Texte in `web/src/absaufen/client/i18n/de.ts` und `en.ts`.
+Alle Quoten, Preise und Zeiten stehen in `web/src/absaufen/shared/balance.ts`, die Texte in `web/src/absaufen/client/i18n` (eine Datei je Sprache). Ein Test meldet fehlende Texte, Platzhalter und Zeichen, die in den Schriften fehlen.
 
 ## Modelle und Musik neu erzeugen
-`web/absaufen-assets/build.sh` (braucht Blender). Mit `ONLY="rooms"` nur eine Gruppe.
+`bash web/absaufen-assets/build.sh` (braucht Blender). Mit `ONLY=rooms` davor nur eine Gruppe. Die Modelle landen in `web/absaufen-assets/models`, `pack.mjs` packt sie nach `web/public/absaufen/models` und schreibt die Größen für den Ladebalken auf.

@@ -6,7 +6,7 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 - **Kein Colyseus.** Die Website läuft auf einem Cloudflare-Worker. Dort kann Colyseus nicht laufen, ein zweiter Server hätte Geld gekostet. Der Spielkern (`web/src/absaufen/server/room.ts`) kennt deshalb kein Netzwerk und läuft in einem Durable Object (Website) und in einem kleinen Node-Server (lokal, Docker).
 - **Verbindungsabbruch.** Statt `onDrop`/`allowReconnection` von Colyseus gibt es dasselbe selbst gebaut: 60 Sekunden Platz halten, Figur schläft, offene Einsätze werden normal abgerechnet.
 - **Zufall.** `crypto.randomInt` gibt es im Worker nicht. Verwendet wird Web Crypto mit Verwerfen ungleich verteilter Werte. Künftige Ergebnisse stehen nie im gesendeten Zustand.
-- **Neustart des Servers.** Jede Veröffentlichung startet die Spielräume neu. Der Raum sichert sich alle fünf Sekunden, danach geht die Fahrt weiter. Einsätze auf offenen Tischen werden dabei zurückgezahlt.
+- **Neustart des Servers.** Jede Veröffentlichung startet die Spielräume neu. Der Raum sichert sich höchstens alle zehn Sekunden (und nur einmal je Minute, solange sich an Kasse, Runde und Crew nichts ändert), danach geht die Fahrt weiter. In der Lobby schreibt er nichts. Das schont die kostenlose Stufe. Einsätze auf offenen Tischen werden dabei zurückgezahlt.
 - **Keine Physik-Bibliothek.** Laufen, Springen und Schwimmen rechnen Browser und Server mit demselben Code. Das spart Ladezeit und hält beide Seiten gleich.
 - **Keine Nachbearbeitung des Bildes.** Leuchten entsteht aus Lichtflecken, der dunkle Rand aus CSS. So bleiben schwache Geräte flüssig.
 - **Sprachchat** läuft direkt zwischen den Geräten. In strengen Netzen (manche Firmen, manche Mobilfunkanbieter) kommt ohne TURN-Server keine Sprachverbindung zustande. Ein eigener lässt sich über `VITE_TURN_URL`, `VITE_TURN_USER` und `VITE_TURN_PASS` eintragen.
@@ -17,11 +17,9 @@ Kleine Entscheidungen, die ohne Rückfrage getroffen wurden, jeweils mit Grund.
 - **Alle Mann!** zahlt im Schnitt 110 % zurück, geht aber nur einmal pro Runde und nur gemeinsam.
 - **Bedienfelder als Schilder über dem Bild** (Hebel, Laden, Finale), damit sie auf dem Handy gut zu treffen sind.
 
-## Ausbau zum Koop-Kasino (Version 3.216)
+## Ausbau zum Koop-Kasino (Version 3.227)
 Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
-- **Balance.** Simulierte Fahrten zu dritt mit den echten Tischen: Anfänger werden in 0,3 % gerettet, geübte Crews in 44 %, waghalsige in 10 %. Echte Gruppen können davon abweichen.
-- **Schwierigkeit** ändert Rechnungen nur leicht und vor allem den Lohn für Jobs. Reine Aufschläge auf die Rechnung wirkten kaum, weil die Kasse mitwächst.
-- **Jobs zahlen am Anfang mehr** (7,5 % der Rechnung, später 4,5 %), damit ein schlechter Start noch zu retten ist.
+- **Balance.** Alle Ziele und Messwerte stehen in `ABSAUFEN-BALANCE.md`, die Gründe unten unter „Balance“. Die drei Spielweisen sind Annahmen, echte Gruppen können abweichen.
 - **Kanonenrad:** Perle zahlt ×11,8, damit alle drei Farben über 95 % zurückzahlen.
 - **Münzwurf nur einstimmig.** Eine einzelne Person kann das Geld aller nicht verspielen. Wer die Münze verliert, ist trotzdem gerettet, nur mit leerer Kasse.
 - **Hafenfenster gehen von überall auf.** So bleibt der Hafen mit Handy, Controller und eingeschränkter Beweglichkeit bedienbar. In 3D geht alles auch direkt am Ort.
@@ -94,6 +92,7 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Doppelt belegte Tasten tauschen,** statt eine Aktion ohne Taste zu lassen.
 - **ABSAUFEN!, Schriften:** Lateinische Sonderbuchstaben und Kyrillisch lädt der Browser erst, wenn ein Text sie braucht; Japanisch, Koreanisch und Chinesisch nur in der gewählten Sprache, weil sich ihre Zeichen überschneiden. So bleibt das Startpaket klein. Seltene Zeichen in Namen zeigt die Schrift des Geräts.
 - **ABSAUFEN!, Sprache beim ersten Start:** Spricht der Browser eine der zwölf Sprachen, die nur das Spiel hat, startet das Spiel darin; sonst gilt die Sprache der Website. In den Einstellungen lässt sie sich immer ändern.
+
 ### Balance
 - **Der Joblohn sinkt mit jedem Job einer Runde um 27 %.** Vorher konnten drei Personen jede Rechnung allein mit Arbeit bezahlen, das wäre ein sicherer Sieg gewesen. Zu Beginn der nächsten Runde gilt wieder der volle Lohn, und das Schild am Job nennt immer den Betrag, der wirklich gebucht wird.
 - **Wer fast pleite ist, bekommt mindestens ein Fünftel des vollen Lohns,** damit in höchstens einer Minute wieder ein sinnvoller Einsatz in der Kasse liegt.
@@ -102,3 +101,9 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **„Rote Flut“ verlangt 12 statt 10 % der Rechnung je Gewinn,** weil der Auftrag sonst in über 80 % der Runden gelang. „Dicker Fisch IV“ (45 statt 40 % je Einsatz) und „Großzügig IV“ (185 statt 200 %) passen mit den neuen Löhnen wieder zu ihrer Stufe.
 - **Schwer und Extrem treffen vorsichtige Crews härter** als „halb so oft“ und „ein Viertel“, große Crews etwas weniger. Die Steigerung der Rechnungen gibt der Auftrag vor (×1,15 und ×1,3), und eigene Sonderwerte je Spielweise wären nicht ehrlich.
 - **Die Frage bei der Harpune nennt genau den Betrag, der danach gebucht wird.** Vorher rechneten Anzeige und Server getrennt.
+
+### Laden, Speichern, Schutz
+- **Modelle liegen gepackt vor** (`pack.mjs`, gzip), und die Räume der Abschnitte 2 bis 4 kommen nach dem Start im Hintergrund. So sinkt der Start von 10,5 auf 5,8 MB. Kommt ein Raum nicht an, ist das Schiff trotzdem begehbar und ergänzt sich beim nächsten Versuch.
+- **Unsichtbare Zeichen in Namen und Chat werden entfernt,** weil sich damit fremde Namen nachahmen oder Texte umdrehen ließen.
+- **Eine Rechnung, die nur der Rettungsring gedeckt hat, zählt nicht als geschafft.**
+- **Controller:** Steht in der nächsten Zeile nichts genau darunter, springt die Auswahl zum nächstgelegenen Knopf dieser Zeile. Vorher war der Laden so nicht zu bedienen.

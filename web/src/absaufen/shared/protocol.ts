@@ -39,7 +39,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("use"), slot: z.number().int().min(0).max(2), yaw: num, pitch: num, table: table.optional() }),
   z.object({ t: z.literal("hand"), slot: z.number().int().min(0).max(1) }),
   z.object({ t: z.literal("stow") }),
-  z.object({ t: z.literal("sing") }),
+  /** at = server time of the press, so that a slow line keeps the beat */ z.object({ t: z.literal("sing"), at: num.optional() }),
   z.object({ t: z.literal("interact"), target: z.string().max(40) }),
   z.object({ t: z.literal("release") }),
   // one move of a job: 0 left, 1 up, 2 right, 3 down, 4 press; `at` = server time the person saw

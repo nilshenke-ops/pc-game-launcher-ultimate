@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MARKS, ROUNDS, sectionOf, TIMING, type OfferId } from "../../shared/balance";
+import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
 import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
 import { useCaps, walkKeys } from "../keys";
@@ -160,7 +160,7 @@ function Items() {
   const armed = p.armed.map((a) => T.hud.armed[a]).filter(Boolean);
   return (
     <div className="ab-belt">
-      {aura && <button type="button" className="ab-sing" onClick={() => send({ t: "sing" })}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: cap("repeat") })}</span></button>}
+      {aura && <button type="button" className="ab-sing" style={{ animationDelay: `${-(SONG.beat / 2 + (game.world?.beatAge() ?? 0))}s` }} data-testid="sing" onClick={() => game.world?.sing()}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: cap("repeat") })}</span></button>}
       {(armed.length > 0 || p.pets.length > 0) && <p className="ab-armed">{armed.map((a) => <span key={a}>{a}</span>)}{p.pets.map((id) => <span key={id}><ItemIcon id={id} size={18} />{T.hud.pets[id]}</span>)}</p>}
       {p.carriedBy?.length ? <p className="ab-armed"><span>{T.hud.carried}</span></p> : null}
       <div className="ab-items">

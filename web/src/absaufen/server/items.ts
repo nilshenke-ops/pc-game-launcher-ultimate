@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, harpoonPay, ITEMS, KEEP_ITEMS, partBill, type ItemId, type PartId } from "../shared/balance";
+import { BIG_ITEMS, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, SONG, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -185,12 +185,12 @@ export abstract class RoomItems extends RoomDeck {
     p.pub.items.splice(slot, 1);
     this.take(p, this.itemProp(item, p.body.x, p.body.y + 1, p.body.z));
   }
-  /** One key in time with the beat (every 0.6 s since the song began). */
-  protected onSing(p: Player) {
+  /** One key in time with the beat. The screen plays and shows the same beat. */
+  protected onSing(p: Player, at = this.now) {
     const a = this.st.auras.find((x) => x.pid === p.id && x.kind === "mic");
     if (!a) return;
-    const beat = 0.6, off = Math.abs((((a.until - this.now) % beat) + beat) % beat), miss = Math.min(off, beat - off);
-    if (miss < 0.2) { p.singHit = this.now; this.fx("sing", { pid: p.id, n: 1 }); } else this.fx("sing", { pid: p.id, n: 0 });
+    const beat = SONG.beat, when = Math.max(this.now - JOB_TIME.grace, Math.min(this.now + 0.05, at)), off = (a.until - when) % beat, miss = Math.min(off, beat - off);
+    if (miss < SONG.miss) { p.singHit = this.now; this.fx("sing", { pid: p.id, n: 1 }); } else this.fx("sing", { pid: p.id, n: 0 });
   }
   protected updateItems() {
     const st = this.st, n = st.auras.length;

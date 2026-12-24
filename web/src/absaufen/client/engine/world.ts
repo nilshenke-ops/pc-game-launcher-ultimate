@@ -1,7 +1,7 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { bonusPay, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
+import { bonusPay, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
 import { buildLevel, CABIN, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
@@ -71,7 +71,7 @@ export class World {
   // clock
   private offset: number | null = null;
   private waterNow = -1; private eyeY: number = PLAYER.eye; private roll = 0; private shake = 0; private bob = 0; private stepAt = 0; private wasGround = true;
-  private power = 1; private focusAt = 0; private holding = ""; private underwater = false; private time = 0; private fpsN = 0; private fpsT = 0; private sinkAt = 0; private orbit = 0; private lamp = new THREE.Vector3(0, 3, 0);
+  private power = 1; private focusAt = 0; private holding = ""; private underwater = false; private beatN = -1; private time = 0; private fpsN = 0; private fpsT = 0; private sinkAt = 0; private orbit = 0; private lamp = new THREE.Vector3(0, 3, 0);
   private slow = 0; dpr: number;
   corrections = 0;
   private v = new THREE.Vector3(); private v2 = new THREE.Vector3();
@@ -500,8 +500,8 @@ export class World {
       case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
       case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
-      case "stow": if (this.singing()) send({ t: "sing" }); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
-      case "repeat": { if (this.singing()) { send({ t: "sing" }); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
+      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
+      case "repeat": { if (this.singing()) { this.sing(); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
         const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
         if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
@@ -556,7 +556,16 @@ export class World {
   /** One move: 0 left, 1 up, 2 right, 3 down, 4 press. The server decides whether it was right. */
   work(k: number) { if (ui().job && ui().overlay === "none") this.net?.send({ t: "work", k, at: Math.round(this.serverNow() * 1000) / 1000 }); }
   stopWork() { if (!ui().job) return; this.net?.send({ t: "release" }); this.holding = ""; setUi({ job: null }); }
-  singing() { const you = ui().you; return !!ui().state?.auras.some((a) => a.pid === you && a.kind === "mic" && a.until > this.serverNow()); }
+  private song() { const you = ui().you, now = this.serverNow(); return ui().state?.auras.find((a) => a.pid === you && a.kind === "mic" && a.until > now); }
+  singing() { return !!this.song(); }
+  sing() { this.net?.send({ t: "sing", at: Math.round(this.serverNow() * 1000) / 1000 }); }
+  /** Seconds since the last beat of the song. */
+  beatAge() { const a = this.song(); return a ? (SONG.beat - ((a.until - this.serverNow()) % SONG.beat)) % SONG.beat : 0; }
+  private playBeat() {
+    const a = this.song(), n = a ? Math.floor((a.until - this.serverNow()) / SONG.beat) : -1;
+    if (n >= 0 && n !== this.beatN) this.sound.play("beat");
+    this.beatN = n;
+  }
   /** 0 and 1 are the pockets, 2 is what you hold. The table in front of you goes along for the eel. */
   useItem(slot: 0 | 1 | 2) {
     const u = ui(), table = u.table ?? (u.focus?.kind === "table" || u.focus?.kind === "eel" ? u.focus.id : undefined);
@@ -694,7 +703,7 @@ export class World {
     if (s?.lift?.closeAt !== undefined && now > s.lift.closeAt && now < (s.lift.openAt ?? 0) && this.kind === "run" && [0, 1, 2].some((d) => inCabin(this.body.x, this.body.y, this.body.z, d))) this.shake = Math.max(this.shake, 0.16);
     let passenger: TableView["passenger"] = null;
     for (const v of this.views.values()) passenger ??= v.passenger;
-    this.updateDuets(dt);
+    this.updateDuets(dt); this.playBeat();
     if (playing) {
       if (u.watch && walks(u) && (this.input.mx || this.input.mz || this.input.jump)) this.watch("");
       this.simulate(Math.min(rawDt, 0.5), passenger?.pid === u.you || this.isMenuView() || !!u.watch);

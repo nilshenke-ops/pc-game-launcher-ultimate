@@ -242,6 +242,8 @@ export const JOBS: Record<ChoreId, { way: JobWay; /** good moves until it is don
   pipes: { way: "turn", n: 7 }, leak: { way: "crank", n: 26 }, safe: { way: "crank", n: 36 },
 };
 /** seconds: short rest after a good move and after a slip, tolerance for the way through the net, and after which silence a job is free again */
+/** the shanty microphone: seconds between two beats, how far off a press may be, how long a hit keeps the full bonus */
+export const SONG = { beat: 0.6, miss: 0.17, keep: 2.5 };
 export const JOB_TIME = { next: 0.22, slip: 0.7, grace: 0.35, idle: 15 };
 
 /** The passenger lift. All times in seconds. */

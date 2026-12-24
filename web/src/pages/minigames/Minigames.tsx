@@ -145,7 +145,7 @@ function AbsaufenTile() {
           <path d="M0 74q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V100H0z" fill="#2F7F79" /><path d="M0 84q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V100H0z" fill="#1F5F60" />
         </svg>
       </span>
-      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Online, 1 bis 6 Leute")}</small><b>ABSAUFEN!</b><span>{t("Ein Kasinodampfer sinkt, ihr teilt euch eine Kasse. 3D-Koop mit acht verrückten Tischen.")}</span></span>
+      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Online, 1 bis 6 Leute")}</small><b>ABSAUFEN!</b><span>{t("Ein Kasinodampfer sinkt, ihr teilt euch eine Kasse. 3D-Koop mit 19 verrückten Tischen.")}</span></span>
       <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
     </Link>
   );

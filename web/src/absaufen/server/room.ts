@@ -233,7 +233,7 @@ export class GameRoomCore extends RoomHarbour {
       case "use": this.onUse(p, m.slot, m.yaw, m.table); break;
       case "hand": this.onHand(p, m.slot); break;
       case "stow": this.onStow(p); break;
-      case "sing": this.onSing(p); return;
+      case "sing": this.onSing(p, m.at); return;
       case "interact": this.onInteract(p, m.target); break;
       case "release": this.onRelease(p); break;
       case "work": this.onWork(p, m.k, m.at); return;

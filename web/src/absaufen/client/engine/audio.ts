@@ -133,6 +133,7 @@ const SOUNDS: Record<string, Synth> = {
   part_off: (s, r) => { s.noise("bandpass", 900 * r, 2400, 3, 0, 0.18, 0.4, 0.01); s.tone("sine", 700 * r, 160, 0.12, 0.2, 0.32); s.bell(330 * r, 0.28, 0.6, 0.16); },
   part_on: (s, r) => { s.tone("sine", 180 * r, 720, 0, 0.16, 0.28); s.bell(880 * r, 0.15, 0.6, 0.16); s.noise("bandpass", 1800, 900, 3, 0.14, 0.07, 0.3); },
   sing: (s, r, v) => { const f = [392, 440, 523][v] * r; s.tone("triangle", f, f * 1.01, 0, 0.34, 0.2, 0.03); s.tone("sawtooth", f * 0.5, f * 0.5, 0, 0.3, 0.06, 0.03); },
+  beat: (s) => { s.tone("sine", 150, 70, 0, 0.09, 0.3); s.noise("highpass", 5200, 4200, 1, 0, 0.05, 0.1); },
   sing_miss: (s, r) => { s.tone("sawtooth", 233 * r, 150, 0, 0.26, 0.13, 0.02); },
   putdown: (s, r) => { s.tone("sine", 200 * r, 90, 0, 0.09, 0.28); s.noise("lowpass", 800, 250, 1, 0, 0.06, 0.18); },
   harbour: (s) => { s.bell(494, 0, 1.6, 0.16); s.bell(659, 0.45, 1.8, 0.16); s.noise("lowpass", 420, 170, 1, 0, 2.6, 0.24, 0.9); for (let i = 0; i < 2; i++) s.tone("sawtooth", 1150, 900, 0.9 + i * 0.3, 0.18, 0.04, 0.03); },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
-import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
+import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
 import { buildLevel, HARBOUR, harbourLevel, lobbyLevel, type Level } from "../shared/level";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
@@ -188,6 +188,13 @@ describe("items", () => {
   it("asks before the harpoon takes anything and never covers more than the bill", () => {
     const { g, other, slot } = prep("harpoon"); g.setMoney(g.room.state.bill - 100); g.send(0, { t: "use", slot, yaw: 0, pitch: 0 }); expect(other.pub.off).toEqual([]); expect(g.room.state.ask).toMatchObject({ to: other.id }); g.send(0, { t: "consent", yes: true }); expect(other.pub.off).toEqual([]);
     g.send(1, { t: "consent", yes: true }); expect(other.pub.off).toHaveLength(1); expect(g.room.state.money).toBe(g.room.state.bill);
+  });
+  it("counts the shanty key only in time with the beat, also over a slow line", () => {
+    const { g, me, slot } = prep("mic"); g.send(0, { t: "use", slot, yaw: 0, pitch: 0 }); const a = g.room.state.auras.find((x) => x.kind === "mic")!, hits = () => g.inbox.get("c0")!.flatMap((m) => (m.t === "fx" && m.fx === "sing" ? [m.n] : []));
+    expect(a.pid).toBe(me.id); g.run(3);
+    const age = () => SONG.beat - ((a.until - g.room.state.now) % SONG.beat); while (age() > 0.05) g.run(1 / 30); // shortly after a beat
+    const beat = g.room.state.now - age(); g.send(0, { t: "sing", at: beat }); g.send(0, { t: "sing", at: beat - 0.25 });
+    expect(hits()).toEqual([1, 0]);
   });
   it("raises a table limit at most twice", () => {
     const { g, me } = prep("eel"); const id = g.table("roulette"), was = g.st(id).limit;

@@ -1,5 +1,5 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
-import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, UPGRADES, type GameId, type TaskId } from "../shared/balance";
+import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, SONG, UPGRADES, type GameId, type TaskId } from "../shared/balance";
 import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
 import type { ActionId, BetInfo, DayRow, TableState } from "../shared/protocol";
 import { MODULES } from "./games";
@@ -32,7 +32,7 @@ export abstract class RoomTables extends RoomBase {
     let best = 0;
     for (const a of this.st.auras) if (a.kind === "mic" && a.until > this.now) {
       const s = this.players.get(a.pid);
-      if (s && (this.opts.noRange || this.dist(p, s) <= ITEMS.micRange)) best = Math.max(best, this.now - s.singHit < 2.5 ? 1 : 0.5);
+      if (s && (this.opts.noRange || this.dist(p, s) <= ITEMS.micRange)) best = Math.max(best, this.now - s.singHit < SONG.keep ? 1 : 0.5);
     }
     return best;
   }
