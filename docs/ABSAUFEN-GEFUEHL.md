@@ -89,7 +89,7 @@ Nicht übernommen: Namen, Figuren, Räume, Geräte, Schriftzüge und Musik des V
 - [x] ganze Fahrt allein, zu zweit, zu sechst · [x] Bilder jeder Halle, jedes Tisches, jedes Gegenstands in vier Größen (1920×1080, 1280×720, 1180×820, 844×390), keine Überlappung · [x] Zuschauertest je Halle
 
 ### 16 Abschluss
-- [x] alte Spielstände laden (vier mit 3.231 erzeugte Fahrten als Test), 14 Sprachen vollständig · [x] Konsole ohne Fehler · [x] absaufen.js, CHANGELOG, VERSION, CREDITS, ABSAUFEN.md, VERGLEICH, Kachelbilder aktuell · [ ] auf main, veröffentlicht, live mit zwei Fenstern geprüft
+- [x] alte Spielstände laden (vier mit 3.231 erzeugte Fahrten als Test), 14 Sprachen vollständig · [x] Konsole ohne Fehler · [x] absaufen.js, CHANGELOG, VERSION, CREDITS, ABSAUFEN.md, VERGLEICH, Kachelbilder aktuell · [x] auf main, veröffentlicht (3.245.0), live mit zwei Fenstern geprüft
 
 ## Messwerte
 
