@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.241.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.241.0/PCGameLauncherCompanion.exe",
+    "size": 144164265,
+    "sha256": "0f49eb877f206c2b2abe2545b8eeb290665f223474cf91a8542527a83757fd7c",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.241.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.241.0/PCGameLauncherCompanion-3.241.0-win-x64.zip",
+      "size": 138434872,
+      "sha256": "8ddea0c1ded8f8918d57e84dfe45f8a7daf2d87ad20df9b1817f0b44b20885a2"
+    },
+    "notes": "Nullpegel: zwei kleine Karten für „Zu zweit“ – Seilerhof (Hof hinterm Deich mit Seilhalle und Trockenboden) und Containerhof (Umschlagplatz mit Zollschuppen und Containerstapeln). · Nullpegel: zwei Arenen für das Wettrüsten – Eismarkt (verschneiter Marktplatz, Wärmehalle mit begehbarem Dach) und Maschinenraum (Schiffsmaschinen auf zwei Ebenen). Auch für Jeder gegen jeden, Nur Kopftreffer und Teamkampf. · Nullpegel: Die Kartenwahl zeigt nur Karten, die zum Modus passen, die passenden zuerst – allein und online.",
+    "changes": {
+      "neu": [
+        "Nullpegel: zwei kleine Karten für „Zu zweit“ – Seilerhof (Hof hinterm Deich mit Seilhalle und Trockenboden) und Containerhof (Umschlagplatz mit Zollschuppen und Containerstapeln).",
+        "Nullpegel: zwei Arenen für das Wettrüsten – Eismarkt (verschneiter Marktplatz, Wärmehalle mit begehbarem Dach) und Maschinenraum (Schiffsmaschinen auf zwei Ebenen). Auch für Jeder gegen jeden, Nur Kopftreffer und Teamkampf."
+      ],
+      "verbessert": [
+        "Nullpegel: Die Kartenwahl zeigt nur Karten, die zum Modus passen, die passenden zuerst – allein und online."
+      ],
+      "behoben": [
+        "Nullpegel: Im Wettrüsten konnte ein Schuss mit einer noch nicht geladenen Waffe das Bild kurz stocken lassen.",
+        "Nullpegel: Auf Karten mit einer Station spricht der Rundentext nicht mehr von A und B."
+      ]
+    },
+    "signature": "5bipMJkpEdGfBEuwE/dC0v3kekbSs+QecVoybHSPUkY4GixV38eKZTLtsL4mSitD5YgAdV7dpL/wgSGREA2LBA=="
+  },
+  {
     "version": "3.240.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1410,30 +1440,5 @@
       "behoben": []
     },
     "signature": "2hBbXPAYzWLO5xOO5wGE1+zXxpcvMtoLZlT12jKHHbFqAsERGq3jt8adpz7mHHW6qV0kp4iCx6I8b7t8Y0HmKQ=="
-  },
-  {
-    "version": "3.196.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion.exe",
-    "size": 109601108,
-    "sha256": "3fa0090622aba6a8355c364858ab8f5960b5c4ecec575c1a2bd17ff93c6b6912",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.196.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.196.0/PCGameLauncherCompanion-3.196.0-win-x64.zip",
-      "size": 103861841,
-      "sha256": "5f9ab9f1a5f6e0b76920301bb885fd178787be61cb8d0afb3d795bf610aff390"
-    },
-    "notes": "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch. · Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus).",
-    "changes": {
-      "neu": [
-        "Minigolf hat ein eigenes Blender-Titelbild mit richtig platziertem Putter, Fahne und Loch.",
-        "Online-Punkteduell für Wandsprung und Gravity Run (Solo-Modus)."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "BpJHJC0vHrF6Vuc4AhNDLxAvupexNMnNVR3EjeuO1+foU5tgWKpWk3yQk33Zd9Xtp3KXOr3En4BROZE7p/AWKw=="
   }
 ]

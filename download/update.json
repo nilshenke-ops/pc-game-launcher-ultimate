@@ -1,29 +1,30 @@
 {
-  "version": "3.240.0",
+  "version": "3.241.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.240.0/PCGameLauncherCompanion.exe",
-  "size": 144161080,
-  "sha256": "ba224317bce41994a5c71eec999403831c8f83168e197456c3d0384c49d9a670",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.241.0/PCGameLauncherCompanion.exe",
+  "size": 144164265,
+  "sha256": "0f49eb877f206c2b2abe2545b8eeb290665f223474cf91a8542527a83757fd7c",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.240.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.240.0/PCGameLauncherCompanion-3.240.0-win-x64.zip",
-    "size": 138431978,
-    "sha256": "236ed3792454d1a17efaa9e670ca9fb35bccbb227b201fa1289fa3b15e71316f"
+    "fileName": "PCGameLauncherCompanion-3.241.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.241.0/PCGameLauncherCompanion-3.241.0-win-x64.zip",
+    "size": 138434872,
+    "sha256": "8ddea0c1ded8f8918d57e84dfe45f8a7daf2d87ad20df9b1817f0b44b20885a2"
   },
-  "notes": "**Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen · **Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen · **Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm",
+  "notes": "Nullpegel: zwei kleine Karten für „Zu zweit“ – Seilerhof (Hof hinterm Deich mit Seilhalle und Trockenboden) und Containerhof (Umschlagplatz mit Zollschuppen und Containerstapeln). · Nullpegel: zwei Arenen für das Wettrüsten – Eismarkt (verschneiter Marktplatz, Wärmehalle mit begehbarem Dach) und Maschinenraum (Schiffsmaschinen auf zwei Ebenen). Auch für Jeder gegen jeden, Nur Kopftreffer und Teamkampf. · Nullpegel: Die Kartenwahl zeigt nur Karten, die zum Modus passen, die passenden zuerst – allein und online.",
   "changes": {
     "neu": [
-      "**Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen",
-      "**Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen",
-      "**Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm"
+      "Nullpegel: zwei kleine Karten für „Zu zweit“ – Seilerhof (Hof hinterm Deich mit Seilhalle und Trockenboden) und Containerhof (Umschlagplatz mit Zollschuppen und Containerstapeln).",
+      "Nullpegel: zwei Arenen für das Wettrüsten – Eismarkt (verschneiter Marktplatz, Wärmehalle mit begehbarem Dach) und Maschinenraum (Schiffsmaschinen auf zwei Ebenen). Auch für Jeder gegen jeden, Nur Kopftreffer und Teamkampf."
     ],
     "verbessert": [
-      "**Gezeitenwerk:** Dichteres, saftigeres Gras, belaubte Bäume und Büsche, blaugraue Felsen mit Moos, klarerer Himmel und hellere Nächte",
-      "**Gezeitenwerk:** Menüs und Fenster sind jetzt dunkelgrau und kantig mit orangen Akzenten, dazu eine besser lesbare Schrift"
+      "Nullpegel: Die Kartenwahl zeigt nur Karten, die zum Modus passen, die passenden zuerst – allein und online."
     ],
-    "behoben": []
+    "behoben": [
+      "Nullpegel: Im Wettrüsten konnte ein Schuss mit einer noch nicht geladenen Waffe das Bild kurz stocken lassen.",
+      "Nullpegel: Auf Karten mit einer Station spricht der Rundentext nicht mehr von A und B."
+    ]
   },
-  "signature": "ePPbv5oPQQmcUKOCcYjP/EjW9b4gehgypYyQSY20RYs5gfK+8XLygU3m1sF107+Tq0WP9F1ma5n2KylUadM24Q=="
+  "signature": "5bipMJkpEdGfBEuwE/dC0v3kekbSs+QecVoybHSPUkY4GixV38eKZTLtsL4mSitD5YgAdV7dpL/wgSGREA2LBA=="
 }
