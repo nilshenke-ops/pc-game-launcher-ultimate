@@ -55,7 +55,7 @@ export function phaseLeft(): number {
   const s = ui().state, w = game.world;
   if (!s) return 0;
   const now = w ? w.serverNow() : s.now;
-  return Math.max(0, s.phase === "round" ? (s.rules.minutes ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
+  return Math.max(0, s.phase === "round" ? (s.rules.minutes && !s.frozen ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
 }
 
 /** A practice round alone, about three minutes. */

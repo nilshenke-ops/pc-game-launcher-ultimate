@@ -137,7 +137,7 @@ export abstract class WorldBase {
     this.offset = this.offset === null || o < this.offset || o - this.offset > 1.5 ? o : this.offset + (o - this.offset) * 0.004;
   }
   serverNow() { return performance.now() / 1000 - (this.offset ?? performance.now() / 1000); }
-  protected timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.rules.minutes ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
+  protected timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.rules.minutes && !s.frozen ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
   /** Share of the round that is left; without a clock it is always early. */
   protected share() { const s = ui().state; return s?.roundSeconds ? this.timeLeft() / s.roundSeconds : 1; }
   protected lifeSent = false;

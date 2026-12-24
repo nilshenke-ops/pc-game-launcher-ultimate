@@ -187,7 +187,7 @@ export class World extends WorldShows {
 
   update(rawDt: number) {
     if (this.disposed) return;
-    const dt = Math.min(rawDt, 0.1);
+    const dt = Math.max(0, Math.min(rawDt, 0.1));
     this.time += dt;
     U.uTime.value = this.time;
     const u = ui(), s = u.state, playing = u.screen === "game" && s !== null;
