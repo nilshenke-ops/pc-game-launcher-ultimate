@@ -148,7 +148,7 @@ describe("coming back", () => {
     expect(next.state.players[1].items).toEqual(["hook"]); expect(next.state.players.filter((p) => p.host)).toHaveLength(1);
     next.message("n1", { t: "bet", table: id, amount: 20 });
     for (let i = 0; i < 300; i++) { if (i % 60 === 0) for (const c of ["n0", "n1"]) next.message(c, { t: "hb", at: 0 }); next.tick(); }
-    expect(next.state.stats.wagered).toBeGreaterThan(100); expect(next.state.timeLeft).toBeLessThan(left - 5);
+    expect(next.state.stats.wagered).toBe(20); /* the stake that was given back never counted */ expect(next.state.timeLeft).toBeLessThan(left - 5);
     expect(GameRoomCore.restore({ code: "ABCDE", send: () => {} }, { v: 99 } as never)).toBeNull();
   });
 

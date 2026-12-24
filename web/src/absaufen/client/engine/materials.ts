@@ -1,6 +1,7 @@
 // The shared look: one opaque material for everything solid (matte, brass, glow and tint live in the
 // vertex data), one for clear glass, one for water. Uniforms in `U` are shared by all of them.
 import * as THREE from "three";
+import { slanted } from "./slant";
 import { fancy, type Level } from "../graphics";
 
 export const PAL = { night: "#0E3B43", sea: "#2F7F79", coral: "#F2694B", brass: "#D9A441", cream: "#F6E7C8", ink: "#10202B" };
@@ -23,6 +24,9 @@ vCol = aCol.rgb * aCol.rgb; vMat = aMat; vLamp = aLamp.rgb * 2.0 * step(0.5, aLa
 { vec4 wp4 = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
 wp4 = instanceMatrix * wp4;
+#endif
+#ifdef USE_BATCHING
+wp4 = batchingMatrix * wp4;
 #endif
 vWP = (modelMatrix * wp4).xyz; vUp = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz).y; }`;
 const HEAD_F = /* glsl */ `
@@ -206,7 +210,7 @@ export class TextSprite extends THREE.Sprite {
   constructor(private o: { size: number; color?: string; back?: string; font?: string; border?: string; depthTest?: boolean }) {
     const canvas = document.createElement("canvas");
     const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    tex.colorSpace = THREE.SRGBColorSpace; slanted(tex);
     super(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: o.depthTest ?? true, toneMapped: false, fog: false }));
     this.canvas = canvas; this.tex = tex;
   }

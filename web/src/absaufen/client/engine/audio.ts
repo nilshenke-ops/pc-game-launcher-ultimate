@@ -31,6 +31,15 @@ const SOUNDS: Record<string, Synth> = {
   step: (s, r, v) => { s.noise("lowpass", 420 * r + v * 60, 120, 1, 0, 0.09, 0.32); s.tone("sine", 95 * r, 55, 0, 0.07, 0.2); s.tone("triangle", 1900 * r, 1500, 0.01, 0.02, 0.02); },
   wade: (s, r, v) => { s.noise("bandpass", 700 * r + v * 150, 300, 1.2, 0, 0.26, 0.3, 0.05); drop(s, r, v); },
   swim: (s, r) => s.noise("lowpass", 700 * r, 220, 1, 0, 0.5, 0.26, 0.15),
+  /** the bubble language of the guests */
+  blub: (s, r, v) => { for (let i = 0; i < 4 + v; i++) { const f = (190 + Math.random() * 170) * r, at = i * 0.13 + Math.random() * 0.03; s.tone("sine", f, f * (1.6 + Math.random()), at, 0.1, 0.34, 0.012); s.tone("triangle", f * 2, f * 2.6, at, 0.07, 0.09, 0.01); if (i % 2) s.noise("bandpass", 900 * r, 1700, 5, at + 0.05, 0.05, 0.12); } },
+  hat_off: (s, r) => { s.tone("sine", 260 * r, 980, 0, 0.09, 0.3); s.noise("highpass", 2600, 1200, 1, 0.02, 0.05, 0.14); },
+  bouncer: (s) => { for (let i = 0; i < 2; i++) { s.tone("square", 2050, 2350, i * 0.34, 0.26, 0.05, 0.02); s.tone("sine", 2100, 2400, i * 0.34, 0.26, 0.14, 0.02); } for (let i = 0; i < 9; i++) s.noise("lowpass", 900, 200, 1, 0.5 + i * 0.12, 0.05, 0.3); },
+  /** the shrill telephone of a certain lady */
+  phone: (s) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { s.bell(1480, k * 1.1 + i * 0.075, 0.09, 0.12); s.bell(1190, k * 1.1 + i * 0.075 + 0.037, 0.09, 0.12); } },
+  /** four sizes of luck: this is the smallest */
+  won: (s, r) => { [659, 784, 988].forEach((f, i) => s.bell(f * r, i * 0.07, 0.4, 0.13)); for (let i = 0; i < 4; i++) s.tone("triangle", 2300 + Math.random() * 900, 1900, 0.1 + i * 0.05, 0.05, 0.12); },
+  cash: (s, r) => { s.tone("triangle", 1900 * r, 2600 * r, 0, 0.05, 0.08); },
   jump: (s, r) => { s.tone("sine", 170 * r, 340, 0, 0.14, 0.2); s.noise("highpass", 1800, 900, 1, 0, 0.06, 0.06); },
   land: (s, r) => { s.tone("sine", 130 * r, 48, 0, 0.16, 0.42); s.noise("lowpass", 600, 140, 1, 0, 0.12, 0.3); s.bell(1500 * r, 0.01, 0.14, 0.02); },
   splash: (s, r) => { s.noise("bandpass", 1600 * r, 350, 0.8, 0, 0.6, 0.5, 0.01); for (let i = 0; i < 4; i++) s.tone("sine", 500 + Math.random() * 700, 1300, 0.15 + i * 0.07, 0.06, 0.1); },
@@ -42,6 +51,12 @@ const SOUNDS: Record<string, Synth> = {
   bell: (s) => { s.bell(660, 0, 1.6, 0.22); s.bell(660, 0.32, 2, 0.22); },
   round_start: (s) => { s.brass(196, 0, 0.18, 0.3); s.brass(261, 0.2, 0.18, 0.3); s.brass(392, 0.4, 0.6, 0.34); },
   payday: (s) => { for (let i = 0; i < 3; i++) s.bell(520, i * 0.42, 1.2, 0.22); s.noise("lowpass", 180, 60, 1, 0, 1.6, 0.5, 0.2); },
+  kettle: (s, r) => { s.tone("sine", 900 * r, 1250 * r, 0, 0.34, 0.12, 0.08); s.tone("sine", 906 * r, 1262 * r, 0, 0.34, 0.08, 0.08); s.noise("highpass", 3500 * r, 5000, 1, 0, 0.36, 0.12, 0.08); },
+  key: (s, r) => { s.tone("sine", 620 * r, 880 * r, 0, 0.05, 0.2); s.noise("highpass", 3200, 1600, 1, 0, 0.03, 0.12); },
+  push_big: (s, r) => { s.tone("sine", 240 * r, 120, 0, 0.09, 0.32); s.noise("lowpass", 1600, 500, 1, 0, 0.05, 0.2); s.tone("triangle", 660 * r, 990 * r, 0.05, 0.08, 0.12); },
+  flap: (s, r) => { s.noise("bandpass", 1500 * r, 2600, 3, 0, 0.06, 0.2); s.tone("square", 900 * r, 1300, 0.03, 0.03, 0.05); },
+  place: (s, r) => { s.tone("triangle", 2500 * r, 1800, 0, 0.05, 0.2); s.noise("highpass", 4000, 2500, 1, 0, 0.03, 0.1); },
+  siren: (s) => { for (let i = 0; i < 4; i++) { s.tone("sawtooth", 520, 940, i * 0.55, 0.28, 0.13, 0.03); s.tone("sawtooth", 940, 520, i * 0.55 + 0.28, 0.27, 0.13, 0.02); } },
   lever: (s, r) => { s.noise("bandpass", 500 * r, 1500, 4, 0, 0.28, 0.35, 0.03); s.tone("square", 110, 60, 0.26, 0.12, 0.22); s.bell(900, 0.28, 0.4, 0.09); },
   paid: (s) => { [392, 523, 659, 784].forEach((f, i) => s.brass(f, i * 0.13, i === 3 ? 0.7 : 0.13, 0.22)); s.bell(1568, 0.5, 1, 0.1); },
   lifebuoy: (s) => { [440, 415, 392, 370].forEach((f, i) => s.brass(f, i * 0.2, 0.22, 0.2)); s.noise("bandpass", 900, 300, 1, 0.7, 0.9, 0.35, 0.08); },

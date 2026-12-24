@@ -5,7 +5,7 @@ import { startServer } from "../server/node";
 import type { GameRoomCore } from "../server/room";
 import { newBody } from "../shared/movement";
 import type { ServerMessage } from "../shared/protocol";
-import type { ItemId, PartId } from "../shared/balance";
+import { firstBill, nextBill, type ItemId, type PartId } from "../shared/balance";
 
 interface Inside { knock(p: unknown, vx: number, vy: number, vz: number, tumble: boolean): void;
   players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string; items: ItemId[]; off: PartId[] } }>; now: number; phaseUntil: number; dirty: boolean;
@@ -31,7 +31,7 @@ createServer((req, res) => {
       case "/round": room.state.round = Number(q.get("n")); break;
       case "/marks": room.state.marks = Number(q.get("n")); break;
       // straight into a round of any section; with `game` (one or more, with commas) it deals until those tables are on board
-      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
+      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); /* no history: the bill of a crew that just manages */ { let b = firstBill(r.players.size); for (let k = 1; k < Number(q.get("n")); k++) b = nextBill(b, 0, k + 1); room.state.bill = b; } r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
       case "/harbour": r.toHarbour(Number(q.get("n"))); break;
       case "/give": for (const p of who) p.pub.items = (q.get("items") ?? "").split(",").filter(Boolean) as ItemId[]; break;
       case "/knock": for (const p of who) r.knock(p, Number(q.get("vx") ?? 0), 3, Number(q.get("vz") ?? 0), true); break;

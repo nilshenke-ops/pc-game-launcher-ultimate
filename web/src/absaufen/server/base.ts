@@ -16,7 +16,7 @@ export const DT = 1 / TICK_HZ;
 export interface Player {
   id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  lastMsgAt: number; idle: boolean; ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
   carrying: string; goneAt: number;
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
@@ -103,14 +103,15 @@ export abstract class RoomBase {
     const c = this.players.get(q.carriedBy[0]);
     q.carriedBy = []; delete q.pub.carriedBy;
     if (c) { q.body.x = c.body.x - Math.sin(c.yaw) * 0.75; q.body.z = c.body.z - Math.cos(c.yaw) * 0.75; q.body.y = c.body.y + 0.2; }
-    q.body.vx = -Math.sin(yaw) * throwIt; q.body.vz = -Math.cos(yaw) * throwIt; q.body.vy = throwIt ? 2.5 : 0; q.body.grounded = false;
+    q.body.vx = -Math.sin(yaw) * throwIt; q.body.vz = -Math.cos(yaw) * throwIt; q.body.vy = throwIt ? 2.5 + throwIt * 0.25 : 0; q.body.grounded = false;
     this.dirty = true;
   }
   /** Impulse on a player; a hard hit makes them tumble. The client is told so its prediction follows. */
   protected knock(p: Player, vx: number, vy: number, vz: number, tumble: boolean) {
     this.release(p);
     p.body.vx = vx; p.body.vy = vy; p.body.vz = vz; p.body.grounded = false;
-    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; this.drop(p); this.fx("tumble", { pid: p.id }); }
+    if (tumble && this.now < p.safeUntil && p.ragdollUntil <= this.now) { p.body.vx *= 0.5; p.body.vz *= 0.5; return; }
+    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; p.safeUntil = p.ragdollUntil + PLAYER.safe; this.drop(p); this.fx("tumble", { pid: p.id }); }
   }
   /** Lets go of everything: what was held stays in the room. */
   protected drop(p: Player) {
@@ -125,9 +126,12 @@ export abstract class RoomBase {
   // ───────────────────────── money ─────────────────────────
   protected book(pid: string, reason: string, amount: number, id?: string): boolean {
     const ok = this.ledger.applyTransaction({ id: id ?? this.ledger.nextId(reason), pid, reason, amount });
-    this.dirty = true;
+    this.dirty = true; if (ok && this.st.phase === "round" && amount) this.flow.set(pid, (this.flow.get(pid) ?? 0) + amount);
     return ok;
   }
+  /** What everybody has put in or taken out since the last tick: it flies through the picture with the name. */
+  private flow = new Map<string, number>();
+  protected sendFlow() { if (!this.flow.size) return; for (const [pid, n] of this.flow) if (n) this.fx("cash", { pid, n }); this.flow.clear(); }
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;

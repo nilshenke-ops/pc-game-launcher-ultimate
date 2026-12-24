@@ -6,6 +6,7 @@ import type * as THREE from "three";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CODE_RX } from "../shared/balance";
 import "./absaufen.css";
+import "./hud.css";
 import { Assets } from "./engine/assets";
 import { Sound } from "./engine/audio";
 import { World } from "./engine/world";

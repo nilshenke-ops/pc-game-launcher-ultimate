@@ -1,16 +1,16 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { bonusPay, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
+import { bonusPay, listing, TIMING, CROWD, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
 import { CABIN, FINALE_Y, HALLS, hallOf, hallY, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
 import { dampness, newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing, type Language } from "../i18n";
-import { settings, useSettings } from "../settings";
+import { isSimple, settings, useSettings } from "../settings";
 import { fancy, finish, type Level as Detail } from "../graphics";
-import { canWatch, me as myself, pushNote, walks, setUi, ui, type Focus, type Overlay } from "../store";
+import { canWatch, me as myself, pushCash, pushNote, walks, setUi, ui, type Focus, type Overlay } from "../store";
 import { repeatBet } from "../game";
 import { keep, picture } from "../album";
 import { groundAt, wallBetween } from "../ground";
@@ -20,6 +20,10 @@ import { Avatar, Hands } from "./avatar";
 import { Extras } from "./extras";
 import { Fx } from "./fx";
 import { InputManager, type Action } from "./input";
+import { Play } from "./play";
+import { Moments } from "./moments";
+import { NEWS } from "./hall";
+import { Guests, type LooseGuest } from "./guests";
 import { haloTexture, PAL, solid, U, waterMaterial } from "./materials";
 import { CHORE_MODEL, deckOf, floorOf, Ship } from "./ship";
 import { HALL_U } from "./hall";
@@ -44,6 +48,7 @@ const AIR: Record<"harbour" | "lobby" | "captain", Air> = { harbour: { fog: "#5F
 const AIR_OF: Air[] = LOOKS_OF.map((l) => ({ fog: l.fog, sky: l.sky[0], ground: l.ground, light: l.light, near: 30, far: 120 }));
 const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
 
+const RED = new THREE.Color("#FF3B24");
 const WATCH = ["sharp", "shadows", "particles", "bright"] as const;
 export class World {
   net: Net | null = null;
@@ -62,6 +67,7 @@ export class World {
   private remotes = new Map<string, Remote>();
   private props = new Map<string, PropView>();
   private views = new Map<string, TableView>();
+  play: Play;
   private chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   private extras: Extras | null = null;
   private gulls: { mesh: THREE.Mesh; t: number }[] = [];
@@ -76,7 +82,7 @@ export class World {
   private myEmote = ""; private myEmoteUntil = 0; private lookSent = 0; private lastYaw = 0; private lastPitch = 0;
   // clock
   private offset: number | null = null;
-  private waterNow = -1; private eyeY: number = PLAYER.eye; private roll = 0; private shake = 0; private bob = 0; private stepAt = 0; private wasGround = true;
+  private waterNow = -1; private eyeY: number = PLAYER.eye; private roll = 0; private sirenAt = 0; private shake = 0; private bob = 0; private stepAt = 0; private wasGround = true;
   private power = 1; private focusAt = 0; private holding = ""; private underwater = false; private beatN = -1; private time = 0; private fpsN = 0; private fpsT = 0; private sinkAt = 0; private orbit = 0; private lamp = new THREE.Vector3(0, 3, 0);
   private slow = 0; dpr = 1;
   corrections = 0;
@@ -101,9 +107,14 @@ export class World {
     this.fx = new Fx(assets, this.mat);
     this.finish(); this.unwatch = useSettings.subscribe((a, b) => { if (WATCH.some((k) => a[k] !== b[k])) this.finish(); });
     this.stage = new Stage(assets, this.mat, this.fx);
+    this.moments = new Moments(scene);
+    this.guests = new Guests(this.mat, (kind, p) => this.sound.play("blub", p, { rate: { fish: 1.3, crab: 0.95, gull: 1.7, salt: 0.6, seal: 0.75 }[kind] })); scene.add(this.guests.root);
     scene.add(this.water, this.fx.root, this.stage.root);
     camera.near = 0.05; camera.far = 120; camera.rotation.order = "YXZ";
     this.input = new InputManager(gl.domElement, (a) => this.action(a), (k) => this.work(k));
+    this.play = new Play({ camera, input: this.input, views: this.views, level: () => this.level, body: () => this.body, send: (m) => this.net?.send(m), sound: (n, a, o) => this.sound.play(n, a ?? null, o), now: () => this.serverNow(),
+      reach: (at, hold) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(at)), hold) }, scene);
+    this.input.table = this.play;
     this.voice = new Voice((m) => this.net?.send(m), sound);
     this.setLevel("attract", buildLevel(4, 3), "run");
     this.lateRooms();
@@ -175,6 +186,7 @@ export class World {
     const ctx: ViewCtx = { assets: this.assets, mat: this.mat, fx: this.fx, sound: (n, a, o) => this.sound.play(n, a, o), sheets: this.sheets,
       name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "", color: (id) => ui().state?.players.find((p) => p.id === id)?.color ?? 0 };
     for (const t of this.level.tables) { const v = makeView(ctx, t); this.views.set(t.id, v); this.scene.add(v.root); }
+    this.play.build(ctx);
   }
   private addChore(id: string, kind: string, x: number, y: number, z: number, rot?: number) {
     if (this.chores.has(id)) return;
@@ -262,6 +274,7 @@ export class World {
       const o = old.tables.find((x) => x.id === t.id); if (!o || o.state === t.state) continue;
       const at = this.tableOf(t.id), near = at && at.distanceTo(this.camera.position) < 18 ? at : null; if (!near) continue;
       if (t.state === "running") this.sound.play(`start_${t.game}`, near, { gain: 0.7 });
+      if (t.state === "show" && t.bets.length && at) { const net = t.bets.reduce((n, b) => n + (b.paid ?? 0) - b.amount, 0); if (net) this.guests.react(net > 0 ? "cheer" : "laugh", at, 5.5, this.time, 1.8); }
       if (t.state === "show" && t.bets.some((b) => (b.paid ?? 0) > b.amount)) this.sound.play(`win_${t.game}`, near, { gain: 0.8 });
     }
     setGates(this.level, s.lift, !!s.secret?.by, this.serverNow());
@@ -313,7 +326,7 @@ export class World {
       let p = this.props.get(o[0]);
       if (!p || p.kind !== o[1]) {
         if (p) p.mesh.removeFromParent();
-        const mesh = new THREE.Mesh(this.assets.geometry(o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
+        const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : this.assets.geometry(o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
         p = { mesh, snaps: [], held: "", kind: o[1], x: o[2], y: o[3], z: o[4] }; this.props.set(o[0], p);
       }
       p.held = o[5];
@@ -332,7 +345,7 @@ export class World {
 
   private reconcile(q: PosRow, water: number) {
     this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0 || this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
-    this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; this.mods.fast = (q[6] & FLAG.fast) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
+    this.myFlags = q[6]; this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; this.mods.fast = (q[6] & FLAG.fast) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
     const down = (q[6] & FLAG.ragdoll) > 0; if (down !== this.tumbling) { this.tumbling = down; setUi({ down }); if (down) this.fallAt = this.time; } this.carried = (q[6] & FLAG.carried) > 0;
     // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
     if (q[8] > this.seq) { this.seq = q[8]; this.outbox.length = 0; }
@@ -404,19 +417,30 @@ export class World {
       if (you || m.to === ui().you) { this.myEmote = m.fx.slice(5); this.myEmoteUntil = this.time + EMOTE_TIME.both; }
       return;
     }
+    if (m.fx === "tap") { // your own press was shown at once
+      if (!you && m.table && m.to) { const p = this.play.other(m.table, m.to); if (p && r) r.avatar.reach(p); }
+      return;
+    }
     const tone = m.fx === "sing" && !m.n ? "sing_miss" : m.fx;
     if (this.sound.has(tone)) this.sound.play(tone, you && !m.table ? null : at);
     switch (m.fx) {
+      case "guest_say": if (m.to) this.guests.say(m.to, m.n ?? 0, this.time); break;
+      case "cash": { const who = ui().state?.players.find((p) => p.id === m.pid); if (who && m.n) pushCash(who.id, who.name, m.n); break; }
+      case "won": if (at) this.fx.coins(at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 18 : 7); this.guests.react("cheer", at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 8 : 4.5, this.time, 1.6); this.great("win", m, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.small); break;
+      case "lose": this.great("loss", m, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.small); break;
+      case "bouncer": { const id = m.pid; this.guests.chase(() => (id === ui().you ? this.body : this.remotes.get(id ?? "") ?? null), this.time, CROWD.bouncerSeconds); break; }
+      case "hat_off": if (at) this.fx.burst(at, 8, PAL.cream, 1.6); if (you) this.hands?.trigger("grab"); break;
+      case "siren": { const v = m.table ? this.views.get(m.table) : undefined; if (v) this.sirens.push({ at: v.root.position, until: this.time + 2.6 }); break; }
       case "throw": r?.avatar.trigger("throw"); if (you) this.hands?.trigger("throw"); break;
       case "pickup": if (you) this.hands?.trigger("grab"); break;
       case "push": case "bonk": if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
-      case "tumble": if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
+      case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
       case "coin": if (at) this.fx.coins(at, 8); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;
       case "hush": this.hushUntil = this.time + MOMENTS.hushSeconds; this.sound.hush(MOMENTS.hushSeconds); break;
-      case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.press(m.table, m.n ?? 0); break;
-      case "jackpot": if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.press(m.table, m.n ?? 0); break;
-      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); if (you) this.shake = 0.4; break;
+      case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); break;
+      case "jackpot": if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); break;
+      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); if (you) this.shake = 0.4; break;
       case "broke": this.gloomUntil = this.time + 3.5; for (const r of this.remotes.values()) r.avatar.feel("sad", 6); break;
       case "flood1": case "flood2": this.shake = 1; break;
       case "paid": this.fx.coins(this.v.set(this.body.x, this.body.y + 2.4, this.body.z).clone(), 30); break;
@@ -442,6 +466,15 @@ export class World {
     }
   }
   // ───────────────────────── big moments ─────────────────────────
+  private sirens: { at: THREE.Vector3; until: number; lamp?: THREE.Mesh }[] = [];
+  /** Somebody bets everything: a red lamp turns above the table. */
+  private updateSirens(dt: number) {
+    this.sirens = this.sirens.filter((s) => {
+      if (!s.lamp) { const g = new THREE.ConeGeometry(0.7, 2.6, 18, 1, true); g.translate(0, -1.3, 0); g.rotateX(-Math.PI / 2); s.lamp = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#FF4A38", transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, fog: false })); s.lamp.position.copy(s.at).setY(s.at.y + 2.3); this.scene.add(s.lamp); }
+      s.lamp.rotation.y += dt * (settings().lessShake ? 1.6 : 5); if (s.until > this.time) return true;
+      s.lamp.removeFromParent(); s.lamp.geometry.dispose(); (s.lamp.material as THREE.Material).dispose(); return false;
+    });
+  }
   private hushUntil = 0; private gloomUntil = 0; private cheerUntil = 0; private beams: THREE.Mesh[] = [];
   private party: { at: THREE.Vector3; until: number; rain: number } | null = null;
   private cheer(seconds: number) { this.cheerUntil = this.time + seconds; for (const r of this.remotes.values()) r.avatar.feel("happy", seconds + 2); }
@@ -460,6 +493,13 @@ export class World {
   private endParty() { for (const b of this.beams) { b.removeFromParent(); b.geometry.dispose(); (b.material as THREE.Material).dispose(); } this.beams = []; this.party = null; }
   private shotOf: { table: string; amount: number } | null = null;
   /** The biggest win of the round gets a picture for the ship's paper. It stays in the memory of this page. */
+  private nameOf(pid?: string) { return ui().state?.players.find((p) => p.id === pid)?.name ?? "?"; }
+  private whereIs(pid?: string) { return () => (pid === ui().you ? this.body : this.remotes.get(pid ?? "") ?? null); }
+  /** The screens on the walls and the little film of the round. */
+  private great(kind: "win" | "loss", m: { pid?: string; n?: number }, film: boolean) {
+    const n = m.n ?? 0, old = NEWS[kind], name = this.nameOf(m.pid), hall = deckOf(this.camera.position.y - 1.2), p = this.whereIs(m.pid)(); if (kind === "win" || !old || n >= old.amount) NEWS[kind] = { name, amount: n, color: this.colorOf(m.pid) };
+    if (film && p && deckOf(p.y) === hall) this.moments.film(kind, name, n, this.whereIs(m.pid), this.time);
+  }
   private press(table: string | undefined, amount: number) { const old = ui().picture; if (table && !(old && (old.own || old.amount >= amount)) && this.views.has(table)) this.shotOf = { table, amount }; }
   private pressPhoto() {
     const j = this.shotOf!, v = this.views.get(j.table); this.shotOf = null; if (!v) return;
@@ -516,7 +556,7 @@ export class World {
       case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
       case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
-      case "repeat": { if (this.singing()) { this.sing(); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
+      case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
         const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
         if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
@@ -530,7 +570,7 @@ export class World {
         this.sound.play("throw", null, { gain: 0.35, rate: 1.3 });
         return;
       case "stopWork": this.stopWork(); return;
-      case "useEnd": if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
+      case "useEnd": this.play.up(); if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
       case "use": {
         if (this.holding && u.choreHold && settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); return; }
         if (u.watch) { this.watchNext(); return; }
@@ -540,15 +580,16 @@ export class World {
         if (s.phase === "payday") { send({ t: "lever" }); return; }
         const f = u.focus;
         if (u.job) return;
+        if (this.play.hot && f?.kind !== "eel") { this.play.down(); return; }
         if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
         if (f.kind !== "table" && f.kind !== "window") this.hands?.trigger("grab");
         switch (f.kind) {
-          case "table": this.openTable(f.id); return;
+          case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
           case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
           case "horn": send({ t: "interact", target: "horn" }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
-          case "prop": case "bell": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "player": case "give": send({ t: "interact", target: `player:${f.id}` }); return;
           case "shelf": send({ t: "shelf", i: Number(f.id) }); return;
           case "till": send({ t: "checkout" }); return;
@@ -583,7 +624,7 @@ export class World {
   }
   /** 0 and 1 are the pockets, 2 is what you hold. The table in front of you goes along for the eel. */
   useItem(slot: 0 | 1 | 2) {
-    const u = ui(), table = u.table ?? (u.focus?.kind === "table" || u.focus?.kind === "eel" ? u.focus.id : undefined);
+    const u = ui(), table = u.table ?? (u.focus?.kind === "table" || u.focus?.kind === "eel" ? u.focus.id : this.play.near || undefined);
     this.net?.send({ t: "use", slot, yaw: this.input.yaw, pitch: this.input.pitch, ...(table ? { table } : {}) });
   }
   openWindow(overlay: Overlay) { this.input.unlock(); setUi({ overlay, table: null }); }
@@ -652,6 +693,8 @@ export class World {
       const v = weight * (1.5 + dot) / (0.6 + d);
       if (v > score) { score = v; best = make(); }
     };
+    const hot = this.play.hot;
+    if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
     const P = T.prompts, free = !u.carrying, load = this.load();
     if (s.phase === "round" && this.timeLeft() > 0) {
       for (const t of this.level.tables) {
@@ -671,13 +714,14 @@ export class World {
       const b = this.level.bell, awake = s.players.filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
-    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind] ?? P.prop }));
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind] ?? P.prop }));
+    if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
     if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
     else for (const [id, r] of this.remotes) {
       const q = s.players.find((x) => x.id === id), f = r.snaps.at(-1)?.flags ?? 0;
       if (!q) continue;
       if (u.hand.startsWith("i_")) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.give, { item: thing(u.hand.slice(2))[0], name: q.name }) }));
-      else if (free && (q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
+      else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
     }
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
     if (s.phase === "harbour") {
@@ -730,16 +774,18 @@ export class World {
       v.tick(t, now, dt);
       // the sign helps to find a table; next to it the button already says the name
       if (ui().table === t.id) v.who.visible = false;
-const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z);
+      const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z);
       v.root.visible = this.kind === "run" && Math.abs(v.root.position.y - this.camera.position.y) < 7; // only the tables of this hall
       v.sign.visible = ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(2.6, far / 8))); // readable right across the hall
     }
+    this.updateGuests(s, now, dt);
     this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid));
     this.updateChores(s, now, dt);
-    this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2));
+    this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
     this.updateCamera(dt, passenger);
-    this.updateGulls(dt);
+    this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
+    this.updateGulls(dt); this.updateSirens(dt);
     this.fx.update(dt, this.camera);
     if (this.guideAt && this.guideMark) this.guideMark.position.set(this.guideAt.x, this.guideAt.y + 2.1 + (settings().lessShake ? 0 : Math.sin(this.time * 3.5) * 0.12), this.guideAt.z);
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
@@ -750,6 +796,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
       this.gl.render(this.scene, this.camera); const src = picture(this.gl.domElement); keep(src);
       if (src && !(old?.own && old.amount > amount)) setUi({ picture: { src, round: ui().state?.round ?? 0, amount, own: true } });
     } else if (this.shotOf) this.pressPhoto();
+    else if (!this.isMenuView() && this.slow < 3) this.moments.shoot(this.gl, this.time, (on) => { if (on) this.handsOn = !!this.hands?.root.visible; if (this.self) this.self.root.visible = on; if (this.hands) this.hands.root.visible = !on && this.handsOn; });
     if (this.time - this.voiceTick > 0.1) { this.voiceTick = this.time; this.voice.tick(this.time); }
     this.sound.listener(this.camera.position.x, this.camera.position.y, this.camera.position.z, this.camera.rotation.y);
     this.measure(rawDt);
@@ -793,6 +840,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
   private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds, hallOf(this.body.y), this.level.halls) : -1; }
 
   private updateRemotes(dt: number, t: number, passenger: TableView["passenger"]) {
+    const hoisting = new Set<string>(); for (const p of ui().state?.players ?? []) for (const c of p.carriedBy ?? []) hoisting.add(c);
     for (const [id, r] of this.remotes) {
       const q = r.snaps, a = r.avatar;
       if (!q.length) continue;
@@ -807,7 +855,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
       const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
       a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
-      a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
+      a.update(dt, { speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
       a.label.visible = near < 16 && near > 1.1;
       const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;
@@ -825,6 +873,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
       else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, this.mirror() ? this.input.yaw + Math.sin(this.time * 0.7) * 0.5 : (this.isMenuView() ? this.previewYaw : this.input.yaw) + Math.PI, 0); }
       if (this.isMenuView()) this.sceneSpot(me.root, ui().you);
       me.updatePets(this.scene, dt, true);
+      if (!me.root.visible && this.moments.filming) me.update(dt, { speed: Math.hypot(this.body.vx, this.body.vz), flags: this.myFlags, emote: this.time < this.myEmoteUntil ? this.myEmote : "", pitch: 0, vy: this.body.vy, vx: this.body.vx, vz: this.body.vz, level: this.level, water: this.waterNow });
       if (me.root.visible) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
     }
   }
@@ -853,13 +902,27 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
     if (wet > 0.05 && wet < 1.4) this.fx.splash(this.v.set(r.x, this.waterNow, r.z).clone(), 3);
   }
 
+  // ───────────────────────── guests ─────────────────────────
+  private moments: Moments; private myFlags = 1; private handsOn = false;
+  private guests: Guests; private loose = new Map<string, LooseGuest>(); private seats: { x: number; y: number; z: number }[] = [];
+  private updateGuests(s: GameState | null, now: number, dt: number) {
+    const on = this.kind === "run" && !!s && this.level.tables.length > 0, hall = deckOf(this.camera.position.y - 1.2);
+    this.guests.root.visible = on; if (!on || !s) return;
+    this.loose.clear(); for (const [id, p] of this.props) if (p.kind === "guest") this.loose.set(id, { x: p.x, y: p.y, z: p.z, held: p.held, mine: false });
+    for (const g of this.loose.values()) if (g.held === ui().you) { const f = this.v.set(0, 0, -1.05).applyQuaternion(this.camera.quaternion).add(this.camera.position); g.x = f.x; g.z = f.z; g.y = this.camera.position.y - 1.25; } else if (g.held) g.y -= 0.35;
+    this.seats.length = 0; this.seats.push(this.body); for (const r of this.remotes.values()) this.seats.push(r);
+    const busy: Record<string, number> = {}; for (const t of s.tables) if (t.state === "running") busy[t.id] = 1;
+    const left = this.timeLeft();
+    this.moments.update(this.time); NEWS.call = s.phase === "round" && left < 78 && left > 62 && s.money < s.bill; this.guests.update(this.level, Math.min(hall, this.level.halls - 1), s.seed, now, this.time, dt, { most: this.quality === "safe" ? 5 : this.slow > 2 ? 8 : 20, loose: this.loose, robbed: s.robbed, people: this.seats, panic: s.phase === "round" && left < 38, wet: s.phase === "round" ? this.waterNow - hallY(hall) : -1, camera: this.camera, busy, calm: settings().lessShake });
+  }
+
   private updateProps(t: number, dt: number) {
     for (const p of this.props.values()) {
       const q = p.snaps; if (!q.length) continue;
       while (q.length > 2 && q[1].t <= t) q.shift();
       const a = q[0], b = q[1] ?? a, k = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1;
       const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k), z = lerp(a.z, b.z, k), dx = x - p.x, dz = z - p.z;
-      p.x = x; p.y = y; p.z = z;
+      p.x = x; p.y = y; p.z = z; if (p.kind === "guest") { p.mesh.visible = false; continue; } // drawn with the others
       if (p.held === ui().you) { // carried in your own hands: no delay
         const f = this.v.set(0, -0.36, -0.75).applyQuaternion(this.camera.quaternion).add(this.camera.position);
         const item = p.kind.startsWith("i_");
@@ -908,8 +971,8 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
     const flicker = ev === "blackout" ? (Math.sin(this.time * 31) > 0.93 ? 0.35 : 0.03) : this.time < this.hushUntil ? 0.42 : this.time < this.gloomUntil ? 0.5 : 1;
     this.power += (flicker - this.power) * Math.min(1, dt * (ev === "blackout" ? 18 : 4));
     U.uLamp.value = this.power;
-    const left = this.timeLeft(), share = this.share(), flood2 = s?.phase === "round" && share < 1 / 3;
-    U.uAlarm.value += ((flood2 ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
+    const left = this.timeLeft(), share = this.share(), last = s?.phase === "round" && !!s.rules.minutes && left > 0 && left < TIMING.lastMinute;
+    U.uAlarm.value += ((last ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
     // water
     const hall = hallOf(this.body.y);
     let w = playingWater(s, left, hall, this.level.halls);
@@ -925,7 +988,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
     const fog = this.scene.fog as THREE.Fog;
     const deck = deckOf(this.camera.position.y - 1.2), air = this.kind !== "run" ? AIR[this.kind] : deck < HALLS ? AIR_OF[deck] : AIR.captain;
     fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air.fog); fog.near = under ? 1.5 : air.near; fog.far = under ? 17 : air.far; HALL_U.uAlarm.value = U.uAlarm.value;
-    this.hemi.color.set(air.sky); this.hemi.groundColor.set(air.ground);
+    this.hemi.color.set(air.sky); if (U.uAlarm.value > 0.02) this.hemi.color.lerp(RED, U.uAlarm.value * (settings().lessShake ? 0.35 : 0.4 + 0.3 * Math.sin(this.time * 3.2))); this.hemi.groundColor.set(air.ground);
     (this.scene.background as THREE.Color).copy(fog.color);
     if (under && Math.random() < dt * 5) this.fx.bubble(this.v.set(0, -0.1, -0.6).applyQuaternion(this.camera.quaternion).add(this.camera.position).clone());
     // one real light with shadows follows the lamp you stand under
@@ -948,7 +1011,8 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
     // sounds and coins at the happy hour table
     if (s?.happyGame && s.happyUntil > now) { const v = this.views.get(s.happyGame); if (v) { v.sign.position.x = Math.sin(this.time * 5) * 0.05; if (Math.random() < dt * 5) this.fx.burst(this.v.copy(v.root.position).setY(v.root.position.y + 2.8).clone(), 2, PAL.brass, 1.6); } }
     // tilt
-    const tilt = ev === "tilt" ? 0.085 : phase === "finale" ? 0.05 : 0;
+    if (phase === "round" && left < TIMING.lastMinute && left > 0 && s?.rules.minutes && this.time > this.sirenAt) { this.sirenAt = this.time + 13; this.sound.play("flood_warn", null, { gain: 0.5 }); }
+    const tilt = phase === "round" && s?.rules.minutes && left < TIMING.lastMinute && left > 0 ? listing(now) * 0.075 * Math.min(1, (TIMING.lastMinute - left) / 8) : ev === "tilt" ? 0.085 : phase === "finale" ? 0.05 : 0;
     const calm = settings().lessShake;
     this.roll += ((calm ? tilt * 0.35 : tilt) + (calm ? 0 : Math.sin(this.time * 0.5) * 0.004) - this.roll) * Math.min(1, dt * 1.5);
     this.shake = Math.max(0, this.shake - dt * 1.6);
@@ -990,7 +1054,7 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
       return;
     }
     if (passenger?.pid === u.you) { // you are the cannonball: watch yourself fly
-      const v = [...this.views.values()].find((x) => x.passenger === passenger)?.root.position ?? this.camera.position;
+      const v = [...this.views.values()].find((x) => x.passenger?.pid === u.you)?.root.position ?? this.camera.position;
       c.position.lerp(this.v.set(v.x + 0.6, v.y + 1.9, v.z + 3.9), Math.min(1, dt * 6)); c.rotation.set(-0.02, 0.12, 0);
       return;
     }
@@ -1031,9 +1095,9 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
         const l = Math.max(0.01, Math.hypot(dx, dz)); const back = v.back + (wide ? 0 : v.wide); this.leanTo.set((-dx / l) * back, v.lift + (wide ? 0 : v.wide * 0.28), (-dz / l) * back);
       }
     } else this.leanTo.set(0, 0, 0);
-    this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean);
+    this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean).add(this.play.lean);
     c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
-    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying, emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
+    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying && !this.load(), hoist: !!this.load(), emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
   }
   private tumbling = false; private carried = false; private fallAt = -9; private fallRoll = 0; private jumpWas = false;
   private camY = -99; private swimLift = 0;
@@ -1097,16 +1161,18 @@ const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.positi
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
     for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
+    this.moments.reset(); NEWS.win = NEWS.loss = undefined; NEWS.call = false; setUi({ clips: [], cash: [] });
     this.endParty(); this.hushUntil = this.gloomUntil = this.cheerUntil = 0; this.shotOf = null; this.takePhoto = -1;
     this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
     this.setLevel("attract", buildLevel(4, 3), "run");
   }
   dispose() {
+    this.guests.dispose(); this.moments.dispose();
     if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
     this.leave(); this.unwatch(); clearTimeout(this.roomTry);
     this.disposed = true;
     this.input.dispose(); this.fx.dispose(); this.ship?.dispose(); this.stage.dispose(); this.sheets.dispose();
-    for (const v of this.views.values()) v.dispose();
+    this.play.dispose(); for (const v of this.views.values()) v.dispose();
     this.water.geometry.dispose(); this.waterMat.dispose(); this.halo.dispose(); this.mat.dispose(); this.lampMat.dispose(); this.flashMat.dispose();
     this.scene.environment?.dispose(); this.scene.environment = null; this.key.dispose(); this.scene.clear();
     U.uNear.value = null;

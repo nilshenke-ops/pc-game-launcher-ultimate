@@ -46,7 +46,7 @@ export function toShow(t: Table, ctx: GameCtx, seconds = SHOW_SECONDS) {
 export const once = (t: Table, pid: string) => (t.s.bets.some((b) => b.pid === pid) ? "err.alreadyBet" : null);
 export function run(t: Table, ctx: GameCtx, seconds: number) { t.s.state = "running"; t.s.startedAt = ctx.now; t.s.until = ctx.now + seconds; }
 
-const KEEP = new Set(["id", "game", "flooded", "limit", "boosts", "chip", "used", "log"]);
+const KEEP = new Set(["id", "game", "flooded", "limit", "boosts", "chip", "used", "log", "desk"]);
 export function baseReset(t: Table) {
   const s = t.s as unknown as Record<string, unknown>;
   for (const k of Object.keys(s)) if (!KEEP.has(k)) delete s[k];

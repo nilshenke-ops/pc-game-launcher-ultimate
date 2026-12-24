@@ -3,7 +3,7 @@
 // ───────────────────────── campaign ─────────────────────────
 export const ROUNDS = 12;
 /** From which share of the bill a win, a loss or a stake of everything is a big moment for the whole crew. */
-export const MOMENTS = { win: 0.6, jackpot: 1.5, loss: 0.6, hush: 0.15, hushSeconds: 1.9 } as const;
+export const MOMENTS = { small: 0.08, good: 0.25, win: 0.6, jackpot: 1.5, loss: 0.6, hush: 0.15, hushSeconds: 1.9 } as const;
 export const ROUNDS_PER_SECTION = 3;
 /** Twelve rounds in four sections; an endless run stays in the last one. */
 export const sectionOf = (round: number) => Math.max(0, Math.min(3, Math.floor((round - 1) / ROUNDS_PER_SECTION)));
@@ -50,8 +50,8 @@ export function nextBill(bill: number, surplus: number, round: number, difficult
 }
 export const advanceFor = (bill: number, money: number, difficulty = 1) => Math.max(0, Math.round(easeOf(bill, difficulty) * ADVANCE_RATIO) - money);
 
-export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number }
-export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0 };
+export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** people may be picked up and thrown */ grab?: boolean }
+export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true };
 export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
 
 /** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */
@@ -64,7 +64,8 @@ export const MAP_SIGHT = 6.5;
 
 export const TIMING = {
   briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
-  flood1At: 2 / 3, // share of the round that is left when the first hall goes waist deep
+  callAt: 75, /** seconds that are left when the ship begins to list */ lastMinute: 60,
+  flood1At: 1 / 2, // share of the round that is left when the floor of the first hall goes under
   flood2At: 1 / 3, // … when it is full
   flood3At: 1 / 6, // … when the water reaches the second hall
   reconnect: 60,
@@ -87,7 +88,7 @@ export const PLAYER = {
   walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6, roll: 2.7, rollMild: 3.4,
   height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9, rollEye: 0.62,
   jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
-  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, carryOne: 2.6, carryTwo: 4.2, climb: 2.6, carryHeight: 1.05,
+  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, /** nobody can be knocked over again right away */ safe: 2, /** longest time a healthy friend can be carried */ carryMax: 5, wriggle: 4, throwFriend: 8.5, carryOne: 2.6, carryTwo: 4.2, climb: 2.6, carryHeight: 1.72,
 };
 export const TICK_HZ = 30;
 export const SNAPSHOT_HZ = 20;
@@ -292,3 +293,8 @@ export const CODE_RX = /^[A-HJKMNP-Z2-9]{5}$/;
 export const ampOf = (n: number | undefined) => 1 + UPGRADES.amp * (n ?? 0);
 /** What the pawn harpoon brings right now: the question shows exactly what the till then gets. */
 export const harpoonPay = (s: { bill: number; money: number; upgrades: Partial<Record<UpgradeId, number>> }) => Math.min(Math.round(s.bill * ITEMS.harpoonShare * ampOf(s.upgrades.amp)), s.bill - s.money);
+
+/** Guests: how long they put up with it. */
+/** How far the ship leans in the last minute, -1 … 1: the same for the picture and for everything that slides. */
+export const listing = (now: number) => Math.sin(now * 0.62);
+export const CROWD = { lines: 7, walkOn: 7, patience: 6, calmSeconds: 25, bouncerSeconds: 1.8 };

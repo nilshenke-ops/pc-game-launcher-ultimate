@@ -96,11 +96,13 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   // yaw 0 looks towards -z
   const tx = (c * mx - s * mz) * speed, tz = (-s * mx - c * mz) * speed;
   const slide = b.grounded ? slideAt(level, b) : undefined;
-  const accel = slide ? 1.2 : b.grounded || b.swimming ? 14 : 4;
+  const accel = slide ? 1.2 : mods.frozen ? (b.grounded ? 3.2 : 0.4) : b.grounded || b.swimming ? 14 : 4;
   const k = Math.min(1, accel * dt);
   b.vx += (tx - b.vx) * k;
   b.vz += (tz - b.vz) * k;
 
+  // a limp body slides down stairs
+  if (mods.frozen && b.grounded) for (const r of level.ramps) if (b.x > r.x0 && b.x < r.x1 && b.z > r.z0 && b.z < r.z1 && b.y > Math.min(r.y0, r.y1) + 0.15 && b.y < Math.max(r.y0, r.y1) + 0.2) { const down = Math.sign(r.y0 - r.y1) * 9 * dt; if (r.axis === "z") b.vz += down; else b.vx += down; }
   if (slide) { const down = Math.sign(slide.y0 - slide.y1) * 13 * dt; if (slide.axis === "z") b.vz += down; else b.vx += down; }
 
   b.coyote = b.grounded ? PLAYER.coyote : Math.max(0, b.coyote - dt);

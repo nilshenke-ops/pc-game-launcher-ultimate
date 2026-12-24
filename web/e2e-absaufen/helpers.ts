@@ -17,14 +17,15 @@ export async function ctl(path: string, room: string, o: Record<string, string |
 }
 
 /** One person with an own browser context. With a code they arrive through the invite link, without the app's access code. */
-export async function person(browser: Browser, name: string, code = "", o: BrowserContextOptions & { line?: "bad" } = {}): Promise<Page> {
-  const { line, ...rest } = o;
+export async function person(browser: Browser, name: string, code = "", o: BrowserContextOptions & { line?: "bad"; /** play with the buttons in the room, not in the window at the edge */ hands?: boolean } = {}): Promise<Page> {
+  const { line, hands, ...rest } = o;
   const c = await browser.newContext({ locale: "de-DE", ...SMALL, ...rest });
-  await c.addInitScript(({ h, invited }) => {
+  await c.addInitScript(({ h, invited, hands }) => {
     localStorage.setItem("pgl.absaufen.debug", "1");
     localStorage.setItem("pgl.offlineShell", "true");
     if (!invited) localStorage.setItem("pgl.access", h);
-  }, { h: HASH, invited: !!code });
+    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ simple: hands ? "off" : "on" }));
+  }, { h: HASH, invited: !!code, hands: !!hands });
   if (line === "bad") await c.addInitScript(() => {
     const Real = window.WebSocket;
     window.WebSocket = new Proxy(Real, { construct: (T, [url, ...r]) => new T(String(url).replace(/^ws:\/\/[^/]+\/api\/absaufen/, "ws://127.0.0.1:2579/api/absaufen"), ...r) });

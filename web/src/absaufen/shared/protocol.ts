@@ -6,7 +6,7 @@ import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
-export const PROTOCOL = 3;
+export const PROTOCOL = 4;
 /** Longest sealed trip a server accepts */
 export const SAVE_MAX = 80_000;
 
@@ -20,10 +20,12 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600) }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional() }),
   z.object({ t: z.literal("start") }),
   z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
-  z.object({ t: z.literal("act"), table, a: z.enum(["cashout", "auto", "hit", "stand", "double", "split", "open", "pass", "leave", "press", "step", "draw", "roll", "go"]), n: num.min(0).max(1000).optional(), nums: z.array(z.number().int().min(0).max(4)).max(5).optional() }),
+  z.object({ t: z.literal("act"), table, a: z.enum(["cashout", "auto", "hit", "stand", "double", "split", "open", "pass", "leave", "press", "step", "draw", "roll", "go", "hold"]), n: num.min(0).max(1000).optional(), nums: z.array(z.number().int().min(0).max(4)).max(5).optional() }),
+  // one press with the hand on something at a table (names: shared/spots.ts); `i` counts the presses of this person
+  z.object({ t: z.literal("tap"), table, b: z.string().max(8), i: z.number().int().min(0) }),
   z.object({ t: z.literal("lever") }),
   z.object({ t: z.literal("vote"), coin: z.boolean() }),
   z.object({ t: z.literal("shelf"), i: z.number().int().min(0).max(4) }),
@@ -71,7 +73,7 @@ export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS
 export interface PlayerState extends Look {
   id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean;
   /** parts of the suit that are pawned right now */
-  off: PartId[]; mild: boolean; carriedBy?: string[]; pets: ItemId[]; armed: string[];
+  off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; pets: ItemId[]; armed: string[];
 }
 export interface BetInfo {
   pid: string; amount: number; pick: number; nums?: number[];
@@ -80,13 +82,15 @@ export interface BetInfo {
   paid?: number; free?: boolean; all?: boolean;
 }
 export interface Hand { bet: number; cards: number[]; doubled?: boolean; done?: boolean; factor?: number }
+/** The console of a table. Everybody at the table shares it. */
+export interface Desk { n: number; /** digits follow each other */ typed?: true; all?: true; /** the flap over ALL is up */ flap?: true; pick: number; nums?: number[]; deep?: boolean; /** who touched it last, and when */ by?: string; /** the fields of the last game; without n: with what the console shows */ last?: { pid: string; pick: number; n?: number }[]; /** last counted press of every person */ seen?: Record<string, number>; /** cannon: who sits in the barrel before anybody has staked */ ball?: string }
 export interface TableState {
   id: string; game: GameId; state: "idle" | "betting" | "running" | "show";
   /** seconds: end of betting window / animation / turn (server clock, see `now`) */
   until: number; startedAt: number; flooded: boolean; bets: BetInfo[];
   /** highest stake per bet; 0 = no limit */
   limit: number; boosts: number; chip?: boolean;
-  turn?: string; used?: boolean; go?: string[];
+  turn?: string; used?: boolean; go?: string[]; desk?: Desk; /** blackjack: what the hand allows besides card and stand */ may?: "double" | "split";
   // revealed only once decided
   result?: number; reels?: number[]; dice?: number[]; multiplier?: number; hand?: number[]; dealer?: number[]; opened?: number; pressed?: string[];
   hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; target?: number; rolls?: number;
@@ -103,7 +107,7 @@ export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "
 export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
 export interface Day { round: number; rows: Record<string, DayRow>; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
 export interface GameState {
-  phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number;
+  phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number; /** guests without their hats */ robbed: string[];
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
   phaseUntil: number;
   rules: Rules; roundSeconds: number; /** nobody new comes aboard */ locked?: boolean;

@@ -1,6 +1,7 @@
 // Draws one hall: its painted surfaces, everything that stands in it, and the parts that move by themselves. Only the hall
 // you are in exists as a picture; the next one is put together while the lift is on its way.
 import * as THREE from "three";
+import { slanted } from "./slant";
 import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, type Level, type Ramp } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { money, T } from "../i18n";
@@ -233,7 +234,7 @@ class Screen {
   private g: CanvasRenderingContext2D; private tex: THREE.CanvasTexture; private key = "";
   constructor(private nr: number, width: number) {
     const c = document.createElement("canvas"); c.width = 768; c.height = 432; this.g = c.getContext("2d")!;
-    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; slanted(this.tex);
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, width * 0.5625), new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false, fog: false }));
     const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, width * 0.5625 + 0.3, 0.12), new THREE.MeshBasicMaterial({ color: "#FFC53A", toneMapped: false, fog: false })); frame.position.z = -0.08; this.mesh.add(frame);
   }

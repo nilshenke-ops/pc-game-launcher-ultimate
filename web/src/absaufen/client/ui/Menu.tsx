@@ -121,14 +121,14 @@ function RulesBox({ rules, host }: { rules: Rules; host: boolean }) {
     <div className="ab-rule-row"><span>{label}</span><div className={`ab-seg ab-seg-${RULE_CHOICES[key].length}`} role="radiogroup" aria-label={label}>{RULE_CHOICES[key].map((n, i) => <button key={n} type="button" role="radio" aria-checked={rules[key] === n} data-testid={`rule-${key}-${n}`} onClick={() => { game.sound?.play("click"); change({ [key]: n }); }}>{name(n, i)}</button>)}</div></div>
   );
   const level = R.levels[Math.max(0, RULE_CHOICES.difficulty.indexOf(rules.difficulty))];
-  const check = (key: "noLimit" | "endless") => <label className="ab-check"><input type="checkbox" data-testid={`rule-${key}`} checked={rules[key]} onChange={(e) => change({ [key]: e.target.checked })} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{R[key]}</span></label>;
+  const check = (key: "noLimit" | "endless" | "own" | "grab", hint?: string) => <label className="ab-check"><input type="checkbox" data-testid={`rule-${key}`} checked={!!rules[key]} onChange={(e) => change({ [key]: e.target.checked })} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{R[key]}{hint && <small>{hint}</small>}</span></label>;
   return (
     <div className="ab-rules"><p><b>{R.title}</b> <span data-testid="rules">{fmt(R.summary, { time: time(rules.minutes), level })}{rules.noLimit ? `, ${R.noLimit}` : ""}{rules.endless ? `, ${T.saves.endless}` : ""}</span></p>
       {host && <Btn kind="quiet" data-testid="rules-edit" aria-expanded={open} onClick={() => setOpen(true)}>{R.edit}</Btn>}
       {open && host && <div className="ab-shade" onClick={() => setOpen(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-rulesheet" label={R.title}><h2>{R.title}</h2><p>{R.fixed}</p>
         {row(R.minutes, "minutes", time)}{row(R.difficulty, "difficulty", (_, i) => R.levels[i])}{row(R.money, "money", (_, i) => R.moneys[i])}{row(R.marks, "marks", String)}{row(R.harbour, "harbour", (n) => (n ? fmt(R.seconds, { n }) : R.unlimited))}
         {!rules.minutes && <p className="ab-small">{R.tide}</p>}
-        {check("noLimit")}{check("endless")}
+        {check("noLimit")}{check("endless")}{check("own", R.ownHint)}{check("grab")}
         <Btn kind="main" data-back data-testid="rules-done" onClick={() => setOpen(false)}>{T.lobby.done}</Btn></Plate></div></div>}
     </div>
   );

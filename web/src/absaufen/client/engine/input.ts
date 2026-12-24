@@ -9,7 +9,11 @@ export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "me
 const WORK_KEYS: Partial<Record<Act, number>> = { left: 0, lookLeft: 0, fwd: 1, lookUp: 1, right: 2, lookRight: 2, back: 3, lookDown: 3 };
 /** What a single press does. Everything that is held is read once per frame. */
 const PRESS: Partial<Record<Act, Action>> = { push: "push", emotes: "emotes", ping: "ping", talk: "talk", stow: "stow", throw: "throw", hand: "useHand", item1: "item1", item2: "item2", book: "book", map: "map", help: "help", repeat: "repeat" };
+/** The table you stand at: keys, wheel, cross and fingers go there first. Each answers whether it had a use for it. */
+export interface AtTable { near: string; key(id: string): boolean; jump(dir: number): boolean; touch(x: number, y: number, w: number, h: number): boolean }
+const ARROWS: Partial<Record<Act, number>> = { lookLeft: 0, lookUp: 1, lookRight: 2, lookDown: 3 };
 export class InputManager {
+  table: AtTable | null = null;
   mx = 0; mz = 0; run = false; jump = false; crouch = false;
   yaw = 0; pitch = 0;
   stickX = 0; stickY = 0; // written by the touch joystick
@@ -50,10 +54,10 @@ export class InputManager {
       if (ui().job) { if (e.button === 0) this.work(4); else this.act("stopWork"); return; }
       if (e.button === 0) { if (ui().hand.startsWith("i_")) this.act("useHand"); else this.startUse(); } else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
     });
-    on(window, "pointerup", (e: PointerEvent) => { if (e.pointerType === "touch") this.touches.delete(e.pointerId); else if (e.button === 0) this.endUse(); });
+    on(window, "pointerup", (e: PointerEvent) => { if (e.pointerType === "touch") this.touchEnd(e); else if (e.button === 0) this.endUse(); });
     on(window, "pointercancel", (e: PointerEvent) => { this.touches.delete(e.pointerId); });
     on(canvas, "pointermove", (e: PointerEvent) => this.touchMove(e));
-    on(canvas, "wheel", (e: WheelEvent) => { if (document.pointerLockElement === canvas && Math.abs(e.deltaY) > 8 && performance.now() - this.wheeled > 500) { this.wheeled = performance.now(); this.act("emotes"); } }, { passive: true });
+    on(canvas, "wheel", (e: WheelEvent) => { if (this.wheel(e)) return; if (document.pointerLockElement === canvas && Math.abs(e.deltaY) > 8 && performance.now() - this.wheeled > 500) { this.wheeled = performance.now(); this.act("emotes"); } }, { passive: true });
     on(canvas, "contextmenu", (e: Event) => e.preventDefault());
   }
   /** the last wish: mouse caught or free */ private wanted = false; private releasing = false; private wheeled = 0;
@@ -84,6 +88,22 @@ export class InputManager {
     else return false;
     return true;
   }
+  private rolled = 0;
+  /** At a table the wheel changes the stake, a notch at a time. */
+  private wheel(e: WheelEvent): boolean {
+    if (!this.table?.near || !this.playing()) return false;
+    this.wheeled = performance.now(); this.rolled += (e.deltaMode ? e.deltaY * 30 : e.deltaY) * settings().wheel;
+    let used = false; while (Math.abs(this.rolled) >= 60) { used = this.table.key(this.rolled < 0 ? "dup" : "ddown") || used; this.rolled -= Math.sign(this.rolled) * 60; }
+    return used || !!this.table.near;
+  }
+  private atTable(k: string, act: Act | undefined, e: KeyboardEvent): boolean {
+    if (!this.table?.near || !this.playing() || ui().job) return false;
+    const digit = /^(?:Digit|Numpad)(\d)$/.exec(k)?.[1];
+    if (digit && !e.shiftKey) return this.table.key(`d${digit}`);
+    if (k === "Backspace" || k === "Delete") return this.table.key("dc");
+    if (k === "NumpadAdd" || k === "NumpadSubtract") return this.table.key(k === "NumpadAdd" ? "dup" : "ddown");
+    const dir = act && ARROWS[act]; return dir !== undefined && this.table.jump(dir);
+  }
   private lean = -1;
   /** Running and ducking can stay on after one press. */
   private stay = { run: false, crouch: false };
@@ -106,6 +126,7 @@ export class InputManager {
     if (walking && u.overlay === "none" && !u.table && act && k !== "Enter") e.preventDefault();
     if (e.ctrlKey && document.pointerLockElement) e.preventDefault();
     if (e.repeat) return;
+    if (this.atTable(k, act, e)) { e.preventDefault(); return; }
     this.keys.add(k);
     if (this.jobKey(k, act)) { e.preventDefault(); return; }
     if (walking && e.target !== document.body) (e.target as HTMLElement | null)?.blur?.();
@@ -124,13 +145,27 @@ export class InputManager {
   }
 
   // touch: the right part of the picture turns the view
-  private touches = new Map<number, { x: number; y: number }>();
-  private touchStart(e: PointerEvent) { this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
+  private touches = new Map<number, { x: number; y: number; way: number; at: number }>();
+  /** A short tap that did not turn the view is a press on whatever lies under the finger. */
+  private touchEnd(e: PointerEvent) {
+    const t = this.touches.get(e.pointerId); this.touches.delete(e.pointerId); if (!t || t.way > 14 || e.timeStamp - t.at > 450 || e.type !== "pointerup") return;
+    this.tapAt(e.clientX, e.clientY);
+  }
+  /** Also called for a tap in the corner where the stick appears. */
+  tapAt(x: number, y: number) {
+    if (!this.playing()) return;
+    const r = this.canvas.getBoundingClientRect(); this.table?.touch(x - r.left, y - r.top, r.width, r.height);
+  }
+  private touchStart(e: PointerEvent) {
+    // laptops with a touch screen: while the mouse is caught, the browser reports the same place for every finger
+    if (document.pointerLockElement) return this.unlock();
+    this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, way: 0, at: e.timeStamp }); // the finger's own clock: a slow page must not turn a tap into a long press
+  }
   private touchMove(e: PointerEvent) {
     const t = this.touches.get(e.pointerId);
     if (!t) return;
     this.turn(e.clientX - t.x, e.clientY - t.y, 0.0052 * settings().mouse);
-    t.x = e.clientX; t.y = e.clientY;
+    t.way += Math.hypot(e.clientX - t.x, e.clientY - t.y); t.x = e.clientX; t.y = e.clientY;
   }
 
   /** Once per frame. */
@@ -163,6 +198,7 @@ export class InputManager {
       x += dz(p.axes[0]); z -= dz(p.axes[1]);
       if (!blocked) this.turn(dz(p.axes[2]) * dt * 900, dz(p.axes[3]) * dt * 700, 0.003 * settings().mouse);
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], up = (i: number) => !b[i] && this.pad[i];
+      if (this.table?.near && !blocked) for (const [i, d] of [[14, 0], [12, 1], [15, 2], [13, 3]] as const) if (hit(i)) { this.table.jump(d); this.pad[i] = true; } // the cross belongs to the table
       const is = (a: Act) => !!b[padOf(a)!], press = (a: Act) => hit(padOf(a)!), let_ = (a: Act) => up(padOf(a)!);
       jump ||= is("jump");
       if (toggles) { for (const a of ["run", "crouch"] as const) if (press(a)) this.stay[a] = !this.stay[a]; } else { run ||= is("run"); crouch ||= is("crouch"); }

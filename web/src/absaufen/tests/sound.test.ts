@@ -32,7 +32,7 @@ describe("sounds", () => {
     expect(want.filter((w) => !have.has(w))).toEqual([]);
   });
   it("has a sound for everything the server reports", () => {
-    const dir = "src/absaufen/server", silent = new Set(["teleport"]), files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
+    const dir = "src/absaufen/server", silent = new Set(["teleport", "tap", "guest_say" /* the voice depends on the animal: blub */]) /* a press sounds like the thing that was pressed */, files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
     const sent = new Set(files.flatMap((f) => [...readFileSync(`${dir}/${f}`, "utf8").matchAll(/\bfx\("([a-z_0-9]+)"/g)].map((m) => m[1])));
     expect(sent.size).toBeGreaterThan(30); expect([...sent].filter((s) => !have.has(s) && !silent.has(s))).toEqual([]);
   });

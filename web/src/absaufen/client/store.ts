@@ -2,12 +2,13 @@
 import { create } from "zustand";
 import type { ChoreId } from "../shared/balance";
 import type { GameState, JobStep } from "../shared/protocol";
+import type { Clip } from "./engine/moments";
 import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
 export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "board" | "plan";
-export type FocusKind = "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret";
+export type FocusKind = "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
@@ -27,11 +28,13 @@ export interface Ui {
   /** Whom you are watching ("" = your own eyes) */ watch: string;
   /** voice: own loudness, the microphones of this device, loudness per person */ micLevel: number; mics: { id: string; name: string }[]; volumes: Record<string, number>;
   /** Picture of the round, only in the memory of this page: the own best photo, otherwise the biggest win */ picture: { src: string; round: number; amount: number; own: boolean } | null;
+  /** money that flies through the picture */ cash: { id: number; pid: string; name: string; n: number; at: number }[];
+  /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
   screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null,
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null, cash: [], clips: [],
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();
@@ -44,6 +47,10 @@ export function pushNote(text: string, kind: NoteItem["kind"]) {
   const list = ui().notes.filter((n) => at - n.at < 9000).slice(-5);
   if (list.at(-1)?.text === text) return;
   setUi({ notes: [...list, { id: ++serial, text, kind, at }] });
+}
+export function pushCash(pid: string, name: string, n: number) {
+  const at = Date.now(), list = ui().cash.filter((c) => at - c.at < 2600);
+  setUi({ cash: [...list, { id: ++serial, pid, name, n, at }].slice(-3) });
 }
 export const HARBOUR_WINDOWS: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan"];
 /** Watching somebody else is for people who are waiting: in the boat, at the bell or after falling asleep. */

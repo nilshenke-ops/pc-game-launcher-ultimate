@@ -65,6 +65,16 @@ function PawnForBill({ missing }: { missing: number }) {
   );
 }
 
+/** The best scenes of the round as small films. */
+function Replay() {
+  const round = useUi((u) => u.state!.round), all = useUi((u) => u.clips), clips = all.filter((c) => c.round === round), box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let id = 0; const step = (t: number) => { box.current?.querySelectorAll("canvas").forEach((c, i) => { const f = clips[i]?.frames; if (f?.length) c.getContext("2d")!.drawImage(f[Math.min(f.length - 1, Math.floor((t / 1000) * 7) % (f.length + 4))], 0, 0); }); id = requestAnimationFrame(step); };
+    id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, [clips.length]);
+  if (!clips.length) return null;
+  return <div className="ab-replay" data-testid="replay" ref={box} aria-label={T.replay.title}>{clips.map((c) => <figure key={c.kind}><canvas width={256} height={144} /><figcaption><b>{T.replay[c.kind]}</b> {c.name} {c.kind === "flight" ? fmt(T.replay.m, { n: Math.round(c.n) }) : `${c.kind === "win" ? "+" : "−"}${money(c.n)}`}</figcaption></figure>)}</div>;
+}
 export function Payday() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft();
   const awake = s.players.filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
@@ -72,7 +82,7 @@ export function Payday() {
   const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    <Plate className="ab-pay">
+    <><Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(s.money)}, ${T.hud.bill} ${money(s.bill)}`}>
         <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{money(s.money)}</b><b>{money(s.bill)}</b>
@@ -85,7 +95,7 @@ export function Payday() {
       <p>{done ? T.phases.leverDone : T.phases.paydayHint}</p>
       <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={s.levers.includes(p.id) ? "ab-on" : ""}><Dot color={p.color} />{p.name}</span>)}</div>
       <p className="ab-small" role="timer">{fmt(T.phases.pulled, { a: pulled, b: awake.length })}, {fmt(T.phases.secondsLeft, { n: Math.ceil(left) })}</p>
-    </Plate>
+    </Plate></>
   );
 }
 

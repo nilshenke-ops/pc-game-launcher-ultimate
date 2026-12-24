@@ -5,9 +5,9 @@ import { groundAt } from "../shared/movement";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
-import { RoomShip } from "./ship";
+import { RoomCrowd } from "./crowd";
 
-export abstract class RoomDeck extends RoomShip {
+export abstract class RoomDeck extends RoomCrowd {
   protected scorer = "";
   private hoopAt = new Map<string, number>();
   /** Loose things to throw, in the doorways where no furniture stands. */
@@ -20,7 +20,7 @@ export abstract class RoomDeck extends RoomShip {
 
   // ───────────────────────── reaching for things ─────────────────────────
   protected onInteract(p: Player, target: string) {
-    if (p.ragdollUntil > this.now || p.carriedBy.length) return;
+    if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
     const [kind, id, way] = target.split(":");
     if (kind === "lift") return this.onLift(p);
@@ -30,7 +30,8 @@ export abstract class RoomDeck extends RoomShip {
       const o = this.props.find((x) => x.id === id);
       if (!o || o.held || p.carrying || !this.near(p, o.x, o.y - 0.3, o.z, 2.2)) return;
       this.take(p, o);
-    } else if (kind === "player") this.onPerson(p, id);
+    } else if (kind === "guest") this.onGuest(p, id);
+    else if (kind === "player") this.onPerson(p, id);
     else if (kind === "bell" && this.st.phase === "round") {
       const b = this.level.bell;
       if (!this.near(p, b.x, b.y, b.z, 2.6) || this.closing) return;
@@ -66,23 +67,38 @@ export abstract class RoomDeck extends RoomShip {
     }
     if (p.carrying) return;
     if (q.carriedBy.includes(p.id)) return this.drop(p);
-    const weak = q.pub.off.includes("legs") || q.pub.asleep || q.ragdollUntil > this.now;
-    if (!weak && !q.carriedBy.length) return this.tell(p, "err.walks");
+    if (!this.weak(q) && !q.carriedBy.length && (!this.st.rules.grab || this.now < q.safeUntil)) return this.tell(p, "err.walks");
     if (q.carriedBy.length >= 2) return;
     for (const c of this.players.values()) if (c.carriedBy.includes(p.id)) return; // one person at a time
-    this.drop(q);
+    for (let c: Player | undefined = p; c; c = this.players.get(c.carriedBy[0] ?? "")) if (c === q) return; // nobody carries the one below
+    if (q.carrying) this.drop(q); if (!q.carriedBy.length) { q.carriedSince = this.now; q.wriggles = 0; }
     q.carriedBy.push(p.id); q.pub.carriedBy = q.carriedBy; this.fx("pickup", { pid: p.id });
   }
+  protected weak(q: Player) { return q.pub.off.includes("legs") || q.pub.asleep || q.ragdollUntil > this.now; }
   protected updateCarried() {
-    for (const q of this.players.values()) {
+    // from the bottom of a stack to the top
+    const depth = (q: Player, n = 0): number => (q.carriedBy.length && n < 7 ? depth(this.players.get(q.carriedBy[0]) ?? q, n + 1) : n);
+    for (const q of [...this.players.values()].sort((a, b) => depth(a) - depth(b))) {
       if (!q.carriedBy.length) continue;
-      const list = q.carriedBy.filter((id) => { const c = this.players.get(id); return c && c.conn !== null && !c.idle && c.ragdollUntil <= this.now && !c.carriedBy.length; });
+      if (this.now - q.carriedSince > PLAYER.carryMax && !this.weak(q)) { this.release(q); q.safeUntil = this.now + PLAYER.safe; continue; }
+      const list = q.carriedBy.filter((id) => { const c = this.players.get(id); return c && c.conn !== null && !c.idle && c.ragdollUntil <= this.now; });
       if (!list.length) { this.release(q); continue; }
       const a = this.players.get(list[0])!, b = list[1] ? this.players.get(list[1])! : null;
       if (b && Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z) > 2.6) list.pop();
       if (list.length !== q.carriedBy.length) { q.carriedBy = list; q.pub.carriedBy = list; this.dirty = true; }
       q.body.x = a.body.x - Math.sin(a.yaw) * 0.5; q.body.z = a.body.z - Math.cos(a.yaw) * 0.5; q.body.y = a.body.y + PLAYER.carryHeight;
       q.body.vx = q.body.vy = q.body.vz = 0; q.body.grounded = true;
+    }
+  }
+
+  /** Whoever flies into somebody takes them along. */
+  protected updateFlights() {
+    for (const a of this.players.values()) {
+      if (a.ragdollUntil <= this.now || a.carriedBy.length || Math.hypot(a.body.vx, a.body.vz) < 3.5) continue;
+      for (const b of this.players.values()) {
+        if (b === a || (b.id === a.thrownBy && a.ragdollUntil - this.now > PLAYER.ragdoll - 0.7) || b.ragdollUntil > this.now || b.carriedBy.length || this.now < b.safeUntil || Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z) > 0.75 || Math.abs(a.body.y - b.body.y) > 1.4) continue;
+        this.knock(b, a.body.vx * 0.6, 3, a.body.vz * 0.6, true); this.fx("bonk", { pid: b.id }); a.body.vx *= 0.4; a.body.vz *= 0.4; break;
+      }
     }
   }
 
@@ -154,13 +170,13 @@ export abstract class RoomDeck extends RoomShip {
 
   // ───────────────────────── throwing and pushing ─────────────────────────
   protected onThrow(p: Player, yaw: number, pitch: number, soft: boolean) {
-    for (const q of this.players.values()) if (q.carriedBy.includes(p.id)) { this.release(q, soft ? 0 : 3.5, yaw); this.fx("throw", { pid: p.id }); return; }
+    for (const q of this.players.values()) if (q.carriedBy.includes(p.id)) { this.release(q, soft ? 0 : PLAYER.throwFriend, yaw); if (!soft) { q.thrownBy = p.id; q.ragdollUntil = this.now + PLAYER.ragdoll; q.safeUntil = q.ragdollUntil + PLAYER.safe; this.scorer = p.id; this.fx("tumble", { pid: q.id }); } this.fx("throw", { pid: p.id }); return; }
     const o = this.heldItem(p);
     if (!o) return;
     const speed = soft ? 1 : 9;
     o.held = ""; p.carrying = "";
     o.vx = -Math.sin(yaw) * Math.cos(pitch) * speed; o.vz = -Math.cos(yaw) * Math.cos(pitch) * speed; o.vy = soft ? 0 : Math.sin(pitch) * speed + 2;
-    this.scorer = p.id;
+    this.scorer = p.id; if (o.kind === "guest") this.guestThrown(p, o);
     this.fx(soft ? "putdown" : "throw", { pid: p.id });
   }
 
@@ -176,6 +192,7 @@ export abstract class RoomDeck extends RoomShip {
       this.fx("push", { pid: q.id }); hit = true;
       if (force <= 7) return;
     }
+    if (!hit) hit = this.pushGuest(p, fx, fz, reach, force);
     if (force > 7) for (const o of this.props) if (!o.held && Math.hypot(o.x - p.body.x, o.z - p.body.z) < reach && Math.abs(o.y - p.body.y) < 1.6) { o.vx = fx * force; o.vz = fz * force; o.vy = 5; this.scorer = p.id; hit = true; }
     if (force > 7) this.fx(hit ? "bonk" : "throw", { pid: p.id });
   }

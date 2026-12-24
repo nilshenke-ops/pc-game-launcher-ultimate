@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
-import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
+import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, PLAYER, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { HARBOUR, hallY, harbourLevel, lobbyLevel, type Level } from "../shared/level";
+import { guestAt, guestsOf } from "../shared/guests";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
 
@@ -155,11 +156,27 @@ describe("harbour", () => {
     g.send(0, { t: "bet", table: g.table("roulette"), amount: 10, pick: 40 }); expect(g.st(g.table("roulette")).bets).toHaveLength(1);
   });
   it("lets people be carried, play from the shoulders and get free again", () => {
-    const lv = levelWith(buildLevel, 0, ["helm"]), g = setup(3, { level: lv }); g.toHarbour(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); expect(g.notes(0)).toContain("err.walks");
+    const lv = levelWith(buildLevel, 0, ["helm"]), g = setup(3, { level: lv }); g.toHarbour({ grab: false }); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); expect(g.notes(0)).toContain("err.walks");
     g.send(1, { t: "pawn", part: "legs" }); g.sail(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); g.run(0.1); const q = g.room.player(g.ids[1])!, c = g.room.player(g.ids[0])!;
     expect(q.pub.carriedBy).toEqual([g.ids[0]]); expect(q.body.y).toBeGreaterThan(c.body.y + 0.9); g.send(1, { t: "bet", table: g.table("helm"), amount: 10 }); expect(g.st(g.table("helm")).bets).toHaveLength(1);
     Object.assign(g.room.player(g.ids[2])!.body, { x: c.body.x + 0.8, y: c.body.y, z: c.body.z }); g.send(2, { t: "interact", target: `player:${g.ids[1]}` }); expect(q.pub.carriedBy).toHaveLength(2);
     g.send(1, { t: "in", seq: 9, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: true, crouch: false }); expect(q.pub.carriedBy).toBeUndefined();
+  });
+  it("lets healthy friends be grabbed, stacked and thrown, for five seconds at most, and nobody is knocked over twice in a row", () => {
+    const g = setup(3); g.toHarbour(); const [a, b, c] = g.ids.map((id) => g.room.player(id)!), put = () => [a, b, c].forEach((p, i) => { Object.assign(p.body, { x: i * 0.6, y: 0, z: 3, vx: 0, vy: 0, vz: 0 }); }), lift = (i: number, j: number) => g.send(i, { t: "interact", target: `player:${g.ids[j]}` });
+    const jump = (i: number, seq: number, on: boolean) => g.send(i, { t: "in", seq, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: on, crouch: false });
+    put(); lift(0, 1); expect(b.pub.carriedBy).toEqual([a.id]); lift(1, 2); g.run(0.1); expect(c.pub.carriedBy).toEqual([b.id]); expect(c.body.y).toBeGreaterThan(b.body.y + 0.9); lift(2, 0); expect(a.pub.carriedBy ?? []).toHaveLength(0);
+    for (let i = 0; i < PLAYER.wriggle; i++) { expect(b.pub.carriedBy).toEqual([a.id]); jump(1, 100 + i * 2, true); jump(1, 101 + i * 2, false); } expect(b.pub.carriedBy).toBeUndefined(); g.run(PLAYER.safe + 1);
+    put(); lift(0, 1); g.run(PLAYER.carryMax - 0.3); expect(b.pub.carriedBy).toEqual([a.id]); g.run(0.6); expect(b.pub.carriedBy).toBeUndefined(); put(); lift(0, 1); expect(b.pub.carriedBy).toBeUndefined(); g.run(PLAYER.safe + 0.1);
+    put(); Object.assign(c.body, { x: 9 }); lift(0, 1); g.send(0, { t: "throw", yaw: 0, pitch: 0 }); expect(b.ragdollUntil).toBeGreaterThan(0); const z = b.body.z; g.run(1); expect(z - b.body.z).toBeGreaterThan(3); g.run(PLAYER.ragdoll); expect(b.ragdollUntil).toBeLessThan((g.room as unknown as { now: number }).now);
+    const until = b.ragdollUntil; (g.room as unknown as { knock: (p: unknown, x: number, y: number, z: number, t: boolean) => void }).knock(b, 3, 2, 0, true); expect(b.ragdollUntil).toBe(until);
+  });
+  it("lets guests be robbed of their hats, lifted, thrown and pushed; the bouncers have the last word", () => {
+    const g = setup(1); g.toHarbour(); g.sail(); const p = g.room.player(g.ids[0])!, room = g.room as unknown as { level: Level; now: number; props: { id: string; kind: string; held: string }[] }, all = guestsOf(room.level, 0, g.room.state.seed), to = (id: string) => { const at = guestAt(all.find((x) => x.id === id)!, room.now); Object.assign(p.body, { x: at.x, y: at.y, z: at.z + 0.9, vx: 0, vz: 0 }); };
+    const one = all.find((x) => !x.staff && x.hat)!; to(one.id); g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(g.room.state.robbed).toEqual([one.id]); expect(p.pub.topper).toBe(one.hat); expect(room.props.some((o) => o.id === one.id)).toBe(false);
+    g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(p.carrying).toBe(one.id); g.send(0, { t: "throw", yaw: 0, pitch: 0.2 }); expect(p.carrying).toBe(""); expect(room.props.find((o) => o.id === one.id)?.held).toBe(""); g.run(14); expect(room.props.some((o) => o.id === one.id)).toBe(false);
+    const staff = all.find((x) => x.staff === "guard")!; to(staff.id); for (let i = 0; i < 8; i++) { g.run(0.4); to(staff.id); g.send(0, { t: "interact", target: `guest:${staff.id}` }); } expect(p.carrying).toBe(""); g.run(2.2); expect(p.ragdollUntil).toBeGreaterThan(room.now); expect(g.notes(0)).toContain("note.bouncer");
+    g.send(0, { t: "interact", target: "guest:g9n99" }); g.send(0, { t: "interact", target: "guest:__proto__" });
   });
   it("counts baskets", () => {
     const g = setup(1); g.toHarbour(); const H = HARBOUR.hoop, props = (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vy: number; vx: number; vz: number }[] }).props, b = props.find((o) => o.id === "ball")!;

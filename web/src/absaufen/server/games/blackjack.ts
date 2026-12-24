@@ -28,14 +28,17 @@ export function blackjackFactor(hand: number[], dealer: number[], split = false)
 export const canDouble = (cards: number[]) => cards.length === 2 && handValue(cards) >= BLACKJACK.doubleFrom && handValue(cards) <= BLACKJACK.doubleTo;
 export const canSplit = (cards: number[], split: boolean) => !split && cards.length === 2 && rankValue(cards[0]) === rankValue(cards[1]);
 
+/** What the big third button offers. */
+function may(t: Table) { const h = t.s.hands?.[t.s.active ?? 0]; delete t.s.may; if (t.s.turn && h) { if (canSplit(h.cards, isSplit(t, h.bet))) t.s.may = "split"; else if (canDouble(h.cards)) t.s.may = "double"; } }
 const draw = (t: Table) => (t.secret.deck as number[]).pop()!;
 const isSplit = (t: Table, bet: number) => t.s.hands!.filter((h) => t.s.bets[h.bet].pid === t.s.bets[bet].pid).length > 1;
 function next(t: Table, ctx: GameCtx) {
   const s = t.s;
   while (s.active! < s.hands!.length && s.hands![s.active!].done) s.active!++;
   if (s.active! >= s.hands!.length) return finish(t, ctx);
-  s.turn = s.bets[s.hands![s.active!].bet].pid;
-  s.until = ctx.now + BLACKJACK.turnSeconds;
+  const h = s.hands![s.active!];
+  s.turn = s.bets[h.bet].pid;
+  s.until = ctx.now + BLACKJACK.turnSeconds; may(t);
 }
 function finish(t: Table, ctx: GameCtx) {
   const dealer = t.secret.dealer as number[];
@@ -66,7 +69,7 @@ export const blackjack: GameModule = {
     const h = s.hands![s.active!], bet = s.bets[h.bet];
     if (action === "hit") {
       h.cards.push(draw(t)); s.until = ctx.now + BLACKJACK.turnSeconds; ctx.fx("splash_card");
-      if (handValue(h.cards) >= 21) { h.done = true; next(t, ctx); }
+      if (handValue(h.cards) >= 21) { h.done = true; next(t, ctx); } else may(t);
     } else if (action === "stand") { h.done = true; next(t, ctx); }
     else if (action === "double" && canDouble(h.cards)) {
       if (!ctx.raise(s, bet, bet.amount)) return;
@@ -91,7 +94,7 @@ export const blackjack: GameModule = {
       const tags = [...(h.doubled ? ["double"] : []), ...(handValue(h.cards) < 15 ? ["low"] : [])];
       ctx.settle(t.s, t.s.bets[h.bet], h.factor, tags);
     }
-    t.s.result = best; delete t.s.turn;
+    t.s.result = best; delete t.s.turn; delete t.s.may;
     ctx.fx(best > 1 ? "octopus_grumble" : "octopus_laugh");
     toShow(t, ctx, 4);
   },

@@ -6,6 +6,9 @@ import { FLAG } from "../../shared/protocol";
 import type { Level } from "../graphics";
 import { merge, primitive, at, type Assets, type Part } from "./assets";
 import { PAL, TextSprite, VoiceSign, solid, type SolidMaterial } from "./materials";
+import { stolenHat } from "./guests";
+import { Ragdoll } from "./ragdoll";
+import type { Level as Hall } from "../../shared/level";
 
 const BONES = ["root", "hips", "chest", "head", "armL", "handL", "armR", "handR", "legL", "footL", "legR", "footR"] as const;
 /** Bones of the face, all on the head: rest position in the standing figure. */
@@ -15,7 +18,7 @@ type BoneName = (typeof BONES)[number];
 const TRINKET_BONE: BoneName[] = ["head", "chest", "chest", "chest", "head", "hips"];
 export type Mood = "calm" | "happy" | "sad" | "scared";
 /** The parts of the suit that decide how the figure looks. */
-export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets">>;
+export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper">>;
 /** Stands for "nothing": without normals three would build a flat-shaded variant that our shader does not support. */
 const EMPTY = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Array(9).fill(0), 3)).setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
 const ALL_BONES: string[] = [...BONES, ...Object.keys(FACE)];
@@ -38,7 +41,7 @@ const face = (() => {
 const EMOTE_MOOD: Partial<Record<EmoteId, Mood>> = { wave: "happy", cheer: "happy", clap: "happy", thumbs: "happy", laugh: "happy", dance: "happy", highfive: "happy", hug: "happy", facepalm: "sad", beg: "sad", cry: "sad", pray: "scared", no: "sad" };
 
 /** `duet` runs from the moment both found each other; `talk` is the loudness of the voice, 0…1. */
-export interface Pose { speed: number; flags: number; emote: string; pitch: number; vy: number; duet?: number; talk?: number; drowned?: boolean }
+export interface Pose { speed: number; flags: number; emote: string; pitch: number; vy: number; duet?: number; talk?: number; drowned?: boolean; vx?: number; vz?: number; /** what the body falls onto */ level?: Hall; water?: number; /** holds somebody up in the air */ hoist?: boolean }
 
 export class Avatar {
   root = new THREE.Group();
@@ -54,10 +57,12 @@ export class Avatar {
   private key = "";
   private phase = Math.random() * 6;
   private t = Math.random() * 10;
-  private act = { push: 0, throw: 0, bonk: 0 };
+  private act = { push: 0, throw: 0, bonk: 0, reach: 0 }; private target = new THREE.Vector3();
   /** Falling over: a spring, so the body swings into its place, and the time since it began. */
   private tumble = 0; private tumbleV = 0; private fallT = 9; private fallSide = 1; private lying = 0;
   private mood: Mood = "calm"; private moodUntil = 0; private blink = 2; private smile = 0; private sad = 0; private open = 0; private wide = 0; private eyesShut = 0;
+  private stolen: THREE.Mesh | null = null; private topper = 0;
+  private hipsZ = 0; private doll: Ragdoll; private riseT = 0;
   hatOn = true; private hatLift = 0;
   private hatFly = 0;
 
@@ -69,7 +74,7 @@ export class Avatar {
       if (p) { this.bones[p].add(this.bones[n]); this.bones[n].position.copy(w).sub(assets.joints.get(p) ?? new THREE.Vector3()); }
     }
     for (const n of Object.keys(FACE) as FaceBone[]) { const b = this.face[n] = new THREE.Bone(), h = assets.joints.get("head")!; b.position.set(FACE[n][0] - h.x, FACE[n][1] - h.y, FACE[n][2] - h.z); this.bones.head.add(b); }
-    this.root.add(this.bones.root);
+    this.root.add(this.bones.root); this.doll = new Ragdoll(assets.joints);
     this.root.updateMatrixWorld(true);
     this.mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), this.mat);
     this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true;
@@ -99,6 +104,9 @@ export class Avatar {
     // tall helmets carry the hat higher up
     const neck = A.joints.get("head")!, dome = A.geometry(`helmet_${look.helmet}`); dome.boundingBox ?? dome.computeBoundingBox(); this.hatLift = Math.max(0, dome.boundingBox!.max.y - 1.57) * 0.4; if (this.hatOn) this.hatMesh.position.y = this.hatLift;
     if (top !== this.top) { this.top = top; this.hatMesh.geometry = top ? A.pivoted(top === 1 ? "hat" : `top_${top}`, neck.x, neck.y, neck.z) : EMPTY; }
+    // a hat taken from a guest sits on top of whatever is worn
+    const topper = look.topper ?? 0; if (topper !== this.topper || !this.stolen) { this.topper = topper; if (!this.stolen) { this.stolen = new THREE.Mesh(EMPTY, this.mat); this.stolen.castShadow = true; this.bones.head.add(this.stolen); } this.stolen.geometry = topper ? stolenHat(topper) : EMPTY; this.stolen.scale.setScalar(1.35); }
+    this.stolen.position.set(0, dome.boundingBox!.max.y - neck.y + (top ? 0.2 : 0.02), 0); this.stolen.visible = topper > 0; this.stolen.rotation.set(0, Math.PI, 0.08);
     this.keepPets(look.pets ?? []);
     this.mat.own.uTint.value.set(COLORS[look.color] ?? COLORS[0]);
     this.mat.own.uPattern.value = look.pattern;
@@ -126,7 +134,7 @@ export class Avatar {
   hold(kind: string) {
     if (kind === this.handKind) return;
     this.handKind = kind; this.inHand.visible = kind !== "";
-    if (kind) this.inHand.geometry = this.assets.geometry(kind);
+    if (kind) this.inHand.geometry = kind === "guest" ? EMPTY : this.assets.geometry(kind);
   }
   private keepPets(ids: ItemId[]) {
     if (ids.length === this.pets.length && ids.every((id, i) => this.pets[i].id === id)) return;
@@ -167,6 +175,8 @@ export class Avatar {
   }
   private lastEmote = ""; private emoteAt = 0;
   trigger(a: "push" | "throw" | "bonk") { this.act[a] = 1; }
+  /** The arm goes to a button that this person has just pressed. */
+  reach(at: THREE.Vector3) { this.target.copy(at); this.act.reach = 1; }
 
   update(dt: number, p: Pose) {
     this.t += dt;
@@ -176,14 +186,20 @@ export class Avatar {
     const swim = (f & FLAG.swimming) > 0, air = !(f & FLAG.grounded) && !swim, crouch = (f & FLAG.crouching) > 0, carry = (f & FLAG.carrying) > 0;
     const asleep = (f & FLAG.asleep) > 0, float = (f & FLAG.float) > 0, tumbling = (f & FLAG.ragdoll) > 0;
     const fizz = (f & FLAG.fizz) > 0, carried = (f & FLAG.carried) > 0, singing = (f & FLAG.singing) > 0;
-    for (const k of ["push", "throw", "bonk"] as const) this.act[k] = Math.max(0, this.act[k] - dt * 3);
+    for (const k of ["push", "throw", "bonk", "reach"] as const) this.act[k] = Math.max(0, this.act[k] - dt * 3);
     this.updateFace(dt, p, asleep, tumbling, fizz, singing);
+    if (tumbling && p.level) { // limp: the points move, the bones follow
+      const R = this.root.position; if (!this.doll.on) { this.fallT = 0; this.doll.start(this.root, p.vx ?? 0, p.vy, p.vz ?? 0, Math.random() < 0.5 ? -1 : 1); }
+      this.fallT += dt; this.doll.step(dt, R.x, R.y, R.z, p.level, p.water ?? -99); this.doll.apply(B, this.root); this.tumble = 0; this.riseT = 0.55; this.inHand.visible = false; return;
+    }
+    if (this.doll.on) { this.doll.on = false; this.inHand.visible = this.handKind !== ""; }
+    this.riseT = Math.max(0, this.riseT - dt);
     if (tumbling && this.tumble < 0.1 && this.fallT > 1) { this.fallT = 0; this.fallSide = Math.random() < 0.5 ? -1 : 1; }
     this.fallT += dt;
     // a soft spring on the way down, a calm push on the way up
     if (tumbling) { const h = Math.min(dt, 0.05); this.tumbleV += ((1 - this.tumble) * 95 - this.tumbleV * 9) * h; this.tumble += this.tumbleV * h; }
     else { this.tumbleV = 0; this.tumble += -this.tumble * Math.min(1, dt * 4.5); if (this.tumble < 0.004) this.tumble = 0; }
-    const limp = Math.exp(-this.fallT * 1.5), rising = tumbling ? 0 : Math.sin(Math.min(1, Math.max(0, this.tumble)) * Math.PI);
+    const limp = Math.exp(-this.fallT * 1.5), rising = this.riseT > 0 ? Math.sin((this.riseT / 0.55) * Math.PI) : tumbling ? 0 : Math.sin(Math.min(1, Math.max(0, this.tumble)) * Math.PI);
     this.phase += dt * (2.2 + p.speed * 2.1);
     const s = Math.min(1, p.speed / 4), run = Math.min(1, Math.max(0, p.speed - 4) / 2), ph = this.phase;
     // waddle: the whole body rocks from foot to foot
@@ -200,6 +216,7 @@ export class Avatar {
       lean = 0.5 + 0.55 * s; legL = Math.sin(t * 9) * 0.5 - lean * 0.3; legR = -Math.sin(t * 9) * 0.5 - lean * 0.3; armLx = -2.2 + st * 0.6; armRx = -2.2 + st * 0.6; armLz = 0.5 + st * 0.5; armRz = -armLz; headX -= lean * 0.8; roll *= 0.4;
     }
     if (carry) { armLx = armRx = -1.35; armLz = -0.12; armRz = 0.12; }
+    if (p.hoist) { armLx = armRx = -2.95 + Math.sin(t * 5) * 0.05; armLz = 0.12; armRz = -0.12; roll += Math.sin(t * 3) * 0.05; }
     if (float) { armLz = 1.4 + Math.sin(t * 4) * 0.4; armRz = -armLz; legL = Math.sin(t * 5) * 0.6; legR = -legL; roll = Math.sin(t * 2) * 0.35; }
     if (asleep) { lean = 0.35; headX = 0.55; headY = 0; armLx = armRx = 0.1; hipsY = Math.sin(t * 1.2) * 0.02; }
     if (this.legless && !swim) { hipsY = Math.sin(ph * 2) * 0.012 * s; roll *= 0.4; lean *= 0.6; if (!carry) { armLx = Math.sin(ph) * 1.1 * s + 0.2; armRx = -Math.sin(ph) * 1.1 * s + 0.2; } }
@@ -207,6 +224,7 @@ export class Avatar {
     if (carried) { lean = 0; legL = 0.5 + Math.sin(t * 6) * 0.25; legR = 0.5 - Math.sin(t * 6) * 0.25; armLz = 0.9 + Math.sin(t * 5) * 0.3; armRz = -armLz; armLx = armRx = 0; }
     if (singing) { const q = t * 5.2; roll = Math.sin(q) * 0.16; armRx = -2.1; armRz = 0.25; armLz = 1.6 + Math.sin(q) * 0.5; armLx = 0; headX = -0.25; hipsY += Math.abs(Math.sin(q)) * 0.06; }
     if (this.act.push > 0) { const k = Math.sin(this.act.push * Math.PI); armLx = armRx = -1.55 * k; lean += 0.3 * k; }
+    if (this.act.reach > 0) { const k = Math.sin(this.act.reach * Math.PI) ** 0.6, dy = this.target.y - this.root.position.y - 1.15, dx = this.target.x - this.root.position.x, dz = this.target.z - this.root.position.z, d = Math.hypot(dx, dz), side = Math.atan2(dx, dz) - this.root.rotation.y, a = Math.atan2(Math.sin(side), Math.cos(side)); armRx += (-(Math.PI / 2) - Math.atan2(dy, d) - armRx) * k; armRz += (Math.max(-0.9, Math.min(0.9, a)) - armRz) * k; lean += 0.12 * k; }
     if (this.act.throw > 0) { const k = this.act.throw; armRx = -2.9 * k + 0.3; }
     if (this.act.bonk > 0) { headX += Math.sin(t * 40) * 0.2 * this.act.bonk; }
     switch (p.emote as EmoteId | "") {
@@ -238,7 +256,7 @@ export class Avatar {
     B.root.rotation.set(q * -1.5, whole + q * this.fallSide * (0.35 + 0.5 * limp), q * this.fallSide * 0.22 * Math.cos(this.fallT * 6) * limp);
     const lie = carried ? 1 : 0; this.lying += (lie - this.lying) * Math.min(1, dt * 8);
     if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.24 + this.lying * 0.35; } else B.root.position.y = q * 0.24 + Math.abs(Math.sin(this.fallT * 7)) * 0.12 * limp * q;
-    B.hips.position.y = (this.legless ? 0.3 : 0.55) + hipsY;
+    { const y = (this.legless ? 0.3 : 0.55) + hipsY, up = this.riseT > 0 ? Math.min(1, dt * 12) : 1; B.hips.position.y += (y - B.hips.position.y) * up; B.hips.position.x -= B.hips.position.x * up; B.hips.position.z += (this.hipsZ - B.hips.position.z) * up; }
     rot(B.hips, lean * 0.35, 0, roll);
     rot(B.chest, lean * 0.65, chestY, -roll * 0.5);
     rot(B.head, headX, headY, headZ);
@@ -264,13 +282,13 @@ export class Hands {
   root = new THREE.Group();
   mat: SolidMaterial;
   private L = new THREE.Group(); private R = new THREE.Group();
-  private t = 0; private phase = 0; private grab = 0; private push = 0; private throwing = 0; private gear = -1; private gloves: [THREE.Mesh, string, number, number, number][] = [];
+  private t = 0; private phase = 0; private grab = 0; private push = 0; private throwing = 0; private gear = -1; private sleeve!: THREE.Mesh; private wrist = 0.3; private gloves: [THREE.Mesh, string, number, number, number][] = [];
   constructor(private assets: Assets, quality: Level, look: Look) {
     this.mat = solid(quality);
     const joint = (n: string) => assets.joints.get(n)!;
     for (const [g, arm, sleeve, glove] of [[this.L, "armL", "sleeveL", "gloveL"], [this.R, "armR", "sleeveR", "gloveR"]] as const) {
       const a = joint(arm);
-      for (const n of [sleeve, glove]) { const m = new THREE.Mesh(assets.pivoted(n, a.x, a.y, a.z), this.mat); m.frustumCulled = false; g.add(m); if (n === glove) this.gloves.push([m, n, a.x, a.y, a.z]); }
+      for (const n of [sleeve, glove]) { const m = new THREE.Mesh(assets.pivoted(n, a.x, a.y, a.z), this.mat); m.frustumCulled = false; g.add(m); if (n === glove) this.gloves.push([m, n, a.x, a.y, a.z]); else if (g === this.R) { this.sleeve = m; this.wrist = a.y - joint("handR").y; } }
       g.rotation.order = "YXZ"; g.scale.setScalar(0.5);
       this.root.add(g);
     }
@@ -283,8 +301,11 @@ export class Hands {
     const gear = l.gear && this.assets.has(`glove_${l.gear}L`) ? l.gear : 0;
     if (gear !== this.gear) { this.gear = gear; for (const [m, n, x, y, z] of this.gloves) m.geometry = this.assets.pivoted(gear ? n.replace("glove", `glove_${gear}`) : n, x, y, z); }
   }
+  private goal = new THREE.Vector3(); private reaching = 0; private holding = false;
+  /** Stretches the right hand out to a point, seen from the camera. With `hold` it stays there as long as this is called. */
+  reach(at: THREE.Vector3, hold: boolean) { this.goal.copy(at); if (hold) { this.reaching = Math.min(0.5, Math.max(this.reaching, 0.2)); this.holding = true; } else this.reaching = 1; }
   trigger(a: "grab" | "push" | "throw") { if (a === "grab") this.grab = 1; else if (a === "push") this.push = 1; else this.throwing = 1; }
-  update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean; item?: boolean; sing?: boolean; duet?: number }) {
+  update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean; item?: boolean; sing?: boolean; hoist?: boolean; duet?: number }) {
     this.t += dt; this.phase += dt * (1.6 + p.speed * 2.0);
     this.grab = Math.max(0, this.grab - dt * 3.5); this.push = Math.max(0, this.push - dt * 3.5); this.throwing = Math.max(0, this.throwing - dt * 3);
     const s = p.calm ? 0.25 : 1, m = Math.min(1, p.speed / 4) * s, t = this.t;
@@ -294,6 +315,7 @@ export class Hands {
     if (p.swimming) { const k = Math.sin(t * 4.6); lp = rp = 1.35; ly2 = 0.1 + k * 0.55; ry2 = -ly2; lz = rz = -0.16 - k * 0.05; ly = ry = -0.17; }
     if (p.item) { rp = 1.36; rx = 0.17; ry = -0.2; rz = -0.17; }
     else if (p.carrying) { lp = rp = 1.3; lx = -0.17; rx = 0.17; ly2 = -0.12; ry2 = 0.12; ly = ry = -0.15; }
+    if (p.hoist) { lp = rp = 2.75 + Math.sin(t * 5) * 0.03; lx = -0.34; rx = 0.34; ly = ry = -0.1; lz = rz = -0.3; }
     if (p.table) { ly -= 0.1; ry -= 0.1; lp -= 0.25; rp -= 0.25; }
     if (p.busy) { rp = 1.4 + Math.sin(t * 9) * 0.18; ry2 = 0.1 + Math.cos(t * 9) * 0.22; ry = -0.16; }
     if (p.sing) { rp = 2.05; rx = 0.1; ry = -0.2; rz = -0.12; lp = 1.8 + Math.sin(t * 10.47) * 0.2; }
@@ -319,7 +341,14 @@ export class Hands {
       case "hug": { const c = p.duet === undefined ? 0 : Math.min(1, p.duet * 2.5); lp = rp = 1.62; ly2 = 0.5 - c * 0.95; ry2 = -ly2; lz = rz = -0.2; ly = ry = -0.17; break; }
       case "rps": { const d = p.duet, c = d === undefined ? Math.max(0, Math.sin(t * 5)) * 0.4 : d < 1.35 ? Math.abs(Math.sin((d / 1.35) * Math.PI * 3)) : 0; lp = 1.4; lx = -0.1; ly2 = -0.5; rp = 1.55 + c * 0.7; rx = 0.08; rz = -0.22; ry = -0.15; break; }
     }
-    const k = Math.min(1, dt * 16);
+    let k = Math.min(1, dt * 16), stretch = 1;
+    if (this.reaching > 0) { // the fingertip goes to the point on the line of sight, so that it meets the button in the picture
+      if (this.holding) this.reaching = Math.min(0.5, this.reaching + dt * 3); else this.reaching = Math.max(0, this.reaching - dt * 3.6);
+      const go = Math.sin(this.reaching * Math.PI) ** 0.7, l = this.goal.length() || 1, f = Math.min(1, 0.92 / l), tx = this.goal.x * f, ty = this.goal.y * f, tz = this.goal.z * f, sx = 0.24, sy = -0.3, sz = -0.06, dx = tx - sx, dy = ty - sy, dz = tz - sz, d = Math.hypot(dx, dy, dz) || 1;
+      rx += (sx - rx) * go; ry += (sy - ry) * go; rz += (sz - rz) * go; stretch = Math.max(1, (d / 0.5 - 0.2) / this.wrist) * go + 1 - go; // the arm is made of rubber
+      rp += (Math.atan2(Math.hypot(dx, dz), -dy) - rp) * go; ry2 += (Math.atan2(-dx, -dz) - ry2) * go; k = Math.min(1, dt * 30); this.holding = false;
+    }
+    this.sleeve.scale.y += (stretch - this.sleeve.scale.y) * k; this.gloves[1][0].position.y = -(this.sleeve.scale.y - 1) * this.wrist;
     this.L.position.x += (lx - this.L.position.x) * k; this.L.position.y += (ly - this.L.position.y) * k; this.L.position.z += (lz - this.L.position.z) * k;
     this.R.position.x += (rx - this.R.position.x) * k; this.R.position.y += (ry - this.R.position.y) * k; this.R.position.z += (rz - this.R.position.z) * k;
     this.L.rotation.x += (lp - this.L.rotation.x) * k; this.R.rotation.x += (rp - this.R.rotation.x) * k;

@@ -4,9 +4,9 @@ import { CABIN, hallOf, hallY, inCabin, setGates, type LiftState } from "../shar
 import { newBody, stepBody, type Body } from "../shared/movement";
 import { jellies } from "../shared/jobs";
 import { DT, type Player } from "./base";
-import { RoomTables } from "./tables";
+import { RoomHands } from "./hands";
 
-export abstract class RoomShip extends RoomTables {
+export abstract class RoomShip extends RoomHands {
   // ───────────────────────── lift ─────────────────────────
   protected gates() { setGates(this.level, this.st.lift, !!this.st.secret?.by, this.now); }
   private depart(l: LiftState, to: number) {

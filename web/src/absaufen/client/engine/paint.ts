@@ -1,6 +1,7 @@
 // Everything flat in the halls is painted here with the canvas: carpets, wallpaper, skies, neon signs. No image files, so
 // a hall costs nothing to download. Every hall has its own palette of clear colours.
 import * as THREE from "three";
+import { slanted } from "./slant";
 
 export interface HallLook {
   carpet: [string, string, string, string]; wall: [string, string, string]; trim: string; post: string; rail: string;
@@ -17,7 +18,7 @@ type G = CanvasRenderingContext2D;
 /** A painted picture; `repeat` in tiles. */
 export function paint(w: number, h: number, draw: (g: G) => void, repeat?: [number, number]): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; slanted(t);
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
   return t;
 }

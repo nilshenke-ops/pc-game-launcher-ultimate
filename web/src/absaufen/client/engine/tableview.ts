@@ -1,7 +1,8 @@
 // What every table shares: sign, big number, betting console with what lies on the table, canvas felts and cards.
 import * as THREE from "three";
+import { slanted } from "./slant";
 import { COLORS } from "../../shared/balance";
-import { TABLE_SOLID, type TableSpot } from "../../shared/level";
+import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
 import { fmt, gameName, money, T } from "../i18n";
 import { primitive, type Assets } from "./assets";
@@ -33,13 +34,17 @@ export class Sheets {
     return m;
   }
   chipMaterial(color: number) { return (this.chipMats[color] ??= new THREE.MeshLambertMaterial({ color: COLORS[color], emissive: COLORS[color], emissiveIntensity: 0.35 })); }
+  private once = new Map<string, THREE.BufferGeometry>(); private pane?: THREE.Material;
+  /** A shape that all tables use together, made the first time it is needed. */
+  shared(key: string, make: () => THREE.BufferGeometry) { let g = this.once.get(key); if (!g) { g = this.geometry(make()); this.once.set(key, g); } return g; }
+  glass() { return (this.pane ??= new THREE.MeshBasicMaterial({ color: "#FFD6CC", transparent: true, opacity: 0.38, depthWrite: false })); }
   geometry(g: THREE.BufferGeometry) { this.geos.push(g); return g; }
-  dispose() { for (const t of this.tex.values()) t.dispose(); for (const m of this.mats.values()) m.dispose(); for (const m of this.chipMats) m?.dispose(); for (const g of this.geos) g.dispose(); this.chip.dispose(); this.tex.clear(); this.mats.clear(); }
+  dispose() { for (const t of this.tex.values()) t.dispose(); for (const m of this.mats.values()) m.dispose(); for (const m of this.chipMats) m?.dispose(); for (const g of this.geos) g.dispose(); this.chip.dispose(); this.pane?.dispose(); this.once.clear(); this.tex.clear(); this.mats.clear(); }
 }
 function canvasTexture(w: number, h: number, draw: Draw) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   draw(c.getContext("2d")!, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; slanted(t);
   return t;
 }
 export const TEXT = (px: number) => `700 ${px}px AbsaufenText, sans-serif`;
@@ -53,7 +58,7 @@ export class Board {
   mesh: THREE.Mesh; private key = ""; private tex: THREE.CanvasTexture; private g: CanvasRenderingContext2D;
   constructor(w: number, h: number, private px: number, private py: number) {
     const c = document.createElement("canvas"); c.width = px; c.height = py; this.g = c.getContext("2d")!;
-    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; slanted(this.tex);
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false, transparent: true }));
   }
   show(key: string, draw: Draw) { if (key === this.key) return; this.key = key; this.g.clearRect(0, 0, this.px, this.py); draw(this.g, this.px, this.py); this.tex.needsUpdate = true; }
@@ -72,7 +77,6 @@ export abstract class TableView {
   back = 0.55; lift = 0.14; /** Extra distance on narrow portrait screens */ wide = 0.5;
   protected parts: THREE.Mesh[] = [];
   protected prev = "idle";
-  private screen = new Board(0.21, 0.2, 168, 160);
   private boards: { dispose(): void }[] = [];
   constructor(protected c: ViewCtx, public spot: TableSpot, signY: number, bigY: number) {
     this.root.position.set(spot.x, spot.y, spot.z);
@@ -82,12 +86,6 @@ export abstract class TableView {
     this.big.position.y = Math.min(2.15, bigY); this.big.visible = false;
     this.who = new TextSprite({ size: 0.17 }); this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
     this.root.add(this.sign, this.big, this.who);
-    if (spot.game !== "allin") {
-      const [hx, hz, dz] = TABLE_SOLID[spot.game], k = new THREE.Group(), body = new THREE.Mesh(c.assets.geometry("bet_console"), c.mat);
-      this.screen.mesh.position.set(-0.1, 1.026, 0.012); this.screen.mesh.rotation.x = -Math.PI / 2 + 0.5;
-      k.add(body, this.screen.mesh); k.position.set(hx + 0.1, 0, dz + hz + 0.1); k.rotation.y = -0.35; this.root.add(k);
-    }
-    this.boards.push(this.screen);
   }
   protected add(name: string, pivot?: [number, number, number], mat: THREE.Material = this.c.mat): THREE.Mesh {
     const m = new THREE.Mesh(pivot ? this.c.assets.pivoted(name, ...pivot) : this.c.assets.geometry(name), mat);
@@ -116,28 +114,23 @@ export abstract class TableView {
   }
   protected countdown(t: TableState, now: number) { this.big.visible = true; this.big.set(String(Math.max(1, Math.ceil(t.until - now)))); }
   protected world(x: number, y: number, z: number) { return V.set(x, y, z).add(this.root.position).clone(); }
+  /** What a hand holds right now, and what was pressed a moment ago (1 … 0). */
+  grip: { id: string; k: number } | null = null;
+  private pulse = new Map<string, number>();
+  touched(id: string) { this.pulse.set(id, 1); }
+  protected moved(id: string) { return Math.max(this.grip?.id === id ? this.grip.k : 0, Math.sin((this.pulse.get(id) ?? 0) * Math.PI)); }
   tick(t: TableState, now: number, dt: number) {
+    for (const [k, v] of this.pulse) if (v <= dt * 3) this.pulse.delete(k); else this.pulse.set(k, v - dt * 3);
     const entered = t.state !== this.prev;
     this.update(t, now, dt, entered);
     this.prev = t.state;
     this.console(t);
   }
-  /** The console and the line above the table repeat what the server booked, nothing else. */
+  /** The line above the table repeats what the server booked, nothing else. */
   private console(t: TableState) {
     const byPid = new Map<string, { bet: number; paid: number; done: boolean }>();
     for (const b of t.bets) { const e = byPid.get(b.pid) ?? { bet: 0, paid: 0, done: true }; e.bet += b.amount; e.paid += b.paid ?? 0; e.done &&= b.paid !== undefined; byPid.set(b.pid, e); }
     const rows = [...byPid].map(([pid, e]) => ({ name: this.c.name(pid), pid, ...e }));
-    const key = rows.map((r) => `${r.pid}${r.bet}/${r.paid}${r.done}`).join() + `|${t.limit}|${t.boosts}|${t.used}`;
-    this.screen.show(key, (g, w, h) => {
-      g.fillStyle = "#0B2C33"; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
-      if (!rows.length) { label(g, T.table.limit.replace(" {amount}", "").replace("{amount}", ""), w / 2, 40, 24, "#9CC9C4", w - 16); label(g, t.limit ? money(t.limit) : "∞", w / 2, 88, 40, t.boosts ? "#FFE27A" : PAL.cream, w - 16); if (t.boosts) label(g, "⚡".repeat(t.boosts), w / 2, 132, 26, "#FFE27A"); return; }
-      rows.slice(0, 4).forEach((r, i) => {
-        const y = 22 + i * 38;
-        g.fillStyle = COLORS[this.c.color(r.pid)]; g.beginPath(); g.arc(18, y, 9, 0, 7); g.fill();
-        g.font = TEXT(27); g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = r.done ? (r.paid > r.bet ? GOLD : r.paid ? PAL.cream : "#FF9C85") : PAL.cream;
-        g.fillText(money(r.done ? r.paid : r.bet), w - 10, y + 2, w - 46);
-      });
-    });
     const line = t.state === "idle" ? "" : rows.slice(0, 2).map((r) => `${r.name} ${r.done ? (r.paid > r.bet ? fmt(T.table.won, { amount: r.paid }) : r.paid ? fmt(T.table.back, { amount: r.paid }) : fmt(T.table.lost, { amount: r.bet })) : money(r.bet)}`).join("   ") + (rows.length > 2 ? "  …" : "");
     if (line !== this.whoText) { this.whoText = line; this.who.set(line); }
   }
