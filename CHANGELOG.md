@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.235.0 – 2026-12-24
+
+### Neu
+- **Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg
+- **Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus
+- **Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“
+
+### Verbessert
+- **Nullpegel:** Die Kartenauswahl zeigt auf breiten Bildschirmen drei Karten nebeneinander
+
 ## 3.234.0 – 2026-12-24
 
 ### Neu
