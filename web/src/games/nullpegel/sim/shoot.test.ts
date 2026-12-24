@@ -60,7 +60,7 @@ describe("nullpegel shooting", () => {
 describe("nullpegel walls", () => {
   const dmg = (id: WeaponId, ox: number, oz: number, dx: number, dz: number, tx: number, tz: number) => { const { g, p, o } = range(id, "werft"), l = Math.hypot(dx, dz); o.x = tx; o.z = tz; o.y = g.world.top(tx, tz); o.hp = 1e4; g.bullet(p, id, ox, 1.25, oz, dx / l, 0, dz / l, true); return 1e4 - o.hp; };
   it("thickness and strength count: a corner of a house lets a rifle through, its middle never", () => {
-    const g = new Game({ mode: "dm", map: "werft", seed: 3, humans: 0 }), w = g.world, solid = (x: number, z: number) => w.m.cells[z * w.w + x]?.mat === "concrete" && w.top(x + 0.5, z + 0.5) > 3, open = (x: number, z: number) => Math.abs(w.top(x + 0.5, z + 0.5)) < 0.05; let seen = 0;
+    const g = new Game({ mode: "dm", map: "werft", seed: 3, humans: 0 }), w = g.world, solid = (x: number, z: number) => w.m.solids!.some((s) => s.mat === "concrete" && s.look?.startsWith("block") && x === s.x0 && z === s.z0), open = (x: number, z: number) => Math.abs(w.top(x + 0.5, z + 0.5)) < 0.05; let seen = 0;
     for (let z = 4; z < w.d - 4 && seen < 5; z++) for (let x = 4; x < w.w - 4 && seen < 5; x++) {
       if (!solid(x, z) || ![[-1, 0], [-2, 0], [-1, -1], [0, -1], [0, -2], [-2, 1], [1, -2], [-1, 1], [1, -1], [-2, 2], [2, -2]].every(([a, b]) => open(x + a, z + b))) continue; seen++;
       const cut = (k: number) => dmg("lotse", x + k + 1.5, z - 1.5, -1, 1, x + k - 1, z + 1); // 45° across the corner: thickness = k·√2
