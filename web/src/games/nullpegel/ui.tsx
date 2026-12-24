@@ -26,4 +26,5 @@ export const MAP_LIST: { v: MapId; name: string; de: string; en: string }[] = [
   { v: "siel", name: "Siel", de: "Alte Hafenstadt · enge Mitte, Spülkanal", en: "old harbour town · tight middle, flush channel" },
   { v: "werft", name: "Werft", de: "Sandiges Werftviertel · Helling, Segelhaus", en: "sandy shipyard quarter · slipway, sail loft" },
 ];
-export const MODE_NAME: Record<Mode, [string, string]> = { short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Waffenleiter", "Weapon ladder"], train: ["Training", "Training"] };
+export const MODE_NAME: Record<Mode, [string, string]> = { casual: ["Locker", "Casual"], duo: ["Zu zweit", "Two on two"], retake: ["Rückeroberung", "Retake"], heads: ["Nur Kopftreffer", "Headshots only"], custom: ["Eigenes Spiel", "Custom game"], short: ["Kurzes Match", "Short match"], match: ["Match", "Match"], dm: ["Jeder gegen jeden", "Free for all"], team: ["Teamkampf", "Team battle"], ladder: ["Wettrüsten", "Arms race"], train: ["Training", "Training"] };
+export function Tick({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) { return <button type="button" className={`np-flag ${value ? "on" : ""}`} aria-pressed={value} onClick={() => onChange(!value)}><i />{label}</button>; }

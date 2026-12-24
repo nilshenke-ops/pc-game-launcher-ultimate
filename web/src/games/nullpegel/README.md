@@ -25,7 +25,7 @@ Beim Nachladen geht der Rest des Magazins verloren; die kleine Zahl zeigt volle 
 
 **36 Waffen:** 10 Pistolen, 7 Maschinenpistolen, 4 Schrotflinten, 2 Maschinengewehre, 7 Sturm- und 4 Weitschussgewehre, Messer und der Elektroschocker Zitterrochen. Unter **Waffenauswahl** legst du fest, welche 15 davon je Seite im Kaufmenü stehen. Dort siehst du auch, was das Team hat und sich wünscht, kannst für andere kaufen und selbst etwas wünschen. Eigene Tasten je Gegenstand: Einstellungen → Steuerung → Schnellkauf.
 
-Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Teamkampf, Waffenleiter, Training. Vier Bot-Stufen.
+Alle Tasten lassen sich in den Einstellungen ändern. Modi: Kurzes Match (bis 7), Match (bis 13), Locker (bis 8, Weste gratis), Zu zweit (2 gegen 2, eine Station), Rückeroberung (4 gegen 3, der Resonator läuft schon), Jeder gegen jeden, Nur Kopftreffer, Teamkampf, Wettrüsten (26 Waffen), Eigenes Spiel (alle Regeln, mit Vorlagen), Training. Die Regeln je Modus stehen in `sim/rules.ts`. Vier Bot-Stufen.
 
 **Mit Freunden:** Raum öffnen, Link oder Code verschicken, 2 bis 8 Leute, Bots füllen auf. Eingeladene brauchen keinen Zugangscode der App.
 **Herunterladen:** freiwillig (PC rund 13 MB, Handy/iPad rund 6 MB); danach läuft das Spiel gegen Bots ohne Internet.

@@ -48,3 +48,6 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Trefferzonen gegen die sichtbare Figur in 11 Haltungen: 79 bis 87 % der Oberfläche liegen in den Zonen (2 cm Spielraum), der Rest ist vor allem Ausrüstung; weitester Punkt 7 cm.
 - Bewegung bei 30, 60, 144 und 240 Bildern pro Sekunde gleich (`sim/core.test.ts`).
 - Online mit zwei Browsern über die echte Raum-Klasse des Servers geprüft, mit und ohne Direktverbindung.
+
+## Modi und Spielregeln (24.12.)
+`sim/rules.ts` hält die Regeln je Modus. Neu: Locker, Zu zweit, Rückeroberung, Nur Kopftreffer, Eigenes Spiel, Einspielen, Auszeiten, Abstimmungen, Porträts neben der Uhr. Gemessen mit Bots, Handy hoch/quer und PC im Browser angesehen, Abstimmungen über die nachgestellte Leitung getestet.

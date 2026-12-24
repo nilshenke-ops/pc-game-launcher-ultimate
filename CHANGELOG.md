@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.225.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.
+- Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.
+- Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.
+- Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten.
+
+### Verbessert
+- Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.
+- Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe.
+
 ## 3.224.0 – 2026-12-24
 
 ### Neu

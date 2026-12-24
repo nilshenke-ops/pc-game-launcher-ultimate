@@ -186,13 +186,13 @@ export const ECON = {
 };
 export const TIMES = {
   buy: 15, /** still buying in the own start area after the start of the round */ buyLate: 5, buyArea: 9, round: 115, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 7, flood: 45, freezeHalf: 0,
-  dmRespawn: 2, tick: 1 / 64,
+  dmRespawn: 2, /** time-out, longest warm-up */ pause: 30, warm: 90, tick: 1 / 64,
 };
 /** Blast of the resonator: spreads over open ground from its middle, walls make it take the long way round. */
 export const BLAST = { reach: 24, full: 8, damage: 500, speed: 45, behind: 0.6 };
 export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000, team: 60 };
 /** Weapon ladder: from easy to hard, the knife decides. */
-export const LADDER: WeaponId[] = ["stint", "kescher", "lotse", "brecher", "walross", "dorn", "leuchtturm", "anker", "moewe", "messer"];
+export const LADDER: WeaponId[] = ["stint", "barsch", "seeschwalbe", "schwarm", "dorsch", "kescher", "schott", "brandungsbrecher", "kutter", "barkasse", "brecher", "lotse", "harpune", "sextant", "leuchtturm", "dorn", "nebelhorn", "walross", "anker", "aal", "flunder", "lachs", "zwilling", "poller", "moewe", "messer"];
 
 export const ZONES = { head: 4, neck: 1, chest: 1, pelvis: 1.25, stomach: 1.25, arm: 1, legs: 0.75 } as const;
 export type Zone = keyof typeof ZONES;
@@ -205,6 +205,10 @@ export const BOT_LEVELS = {
 } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
+/** Two on two is played for one station only. */
+export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A" };
+/** The same for modes with other team sizes: measured apart from the full match. */
+export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0 }, retake: { siel: -0.12, werft: -0.5 } };
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
   siel: { leicht: 0.1, normal: 0.01, schwer: -0.16, experte: -0.24 },
   werft: { leicht: 0.05, normal: 0.12, schwer: -0.08, experte: -0.07 },

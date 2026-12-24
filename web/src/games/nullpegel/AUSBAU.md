@@ -112,15 +112,15 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ### Ablauf
 
-- [ ] Einspielen mit freiem Kauf, dann Start, sobald alle bereit sind
+- [x] Einspielen mit freiem Kauf, dann Start, sobald alle bereit sind
 - [x] Kaufzeit 15 Sekunden eingefroren, danach noch bis Sekunde 20 im Startbereich kaufen
 - [x] Runde 1:55, Anbringen 3,2 s, Zünder 40 s, Abschalten 10 s oder 5 s mit Werkzeug
 - [x] Werkzeug und Resonator müssen angesehen werden. Vortäuschen von Anbringen und Abschalten ist möglich.
 - [x] **Explosion** breitet sich als Druckwelle vom Mittelpunkt aus. Wände und Entfernung schwächen den Schaden, berechnet aus der Karte.
 - [ ] Nach dem Rundenende bleibt Zeit zum Weiterkämpfen und Waffensammeln → *Stand:* 7 Sekunden, Schießen und Sammeln möglich, im Spiel noch nicht eigens geprüft.
-- [ ] Auszeiten: 3 je Team zu 30 Sekunden, dazu technische Pause
-- [ ] Bis 13 bei höchstens 24 Runden, Verlängerung mit je 3 Runden pro Seite, Unentschieden wählbar
-- [ ] Aufgeben per Abstimmung, Person entfernen per Abstimmung
+- [ ] Auszeiten: 3 je Team zu 30 Sekunden, dazu technische Pause → *Stand:* Auszeiten fertig (3 zu 30 Sekunden), technische Pause fehlt
+- [ ] Bis 13 bei höchstens 24 Runden, Verlängerung mit je 3 Runden pro Seite, Unentschieden wählbar → *Stand:* eingebaut, Unentschieden im eigenen Spiel wählbar
+- [x] Aufgeben per Abstimmung, Person entfernen per Abstimmung
 
 ### Geld
 
@@ -182,15 +182,15 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 - [ ] 1. **Premier:** gewertet, 7 Karten. Auswahl: Team 1 wählt eine, Team 2 zwei, Team 1 noch eine, dann entscheidet das Los unter diesen vier. Seitenwahl für das andere Team.
 - [ ] 2. **Wettkampf:** eine Karte, eigener Rang je Karte
-- [ ] 3. **Zu zweit:** 2 gegen 2, ein Ziel, bis 9
-- [ ] 4. **Locker:** bis zu 5 gegen 5, Weste gratis, vereinfachtes Geld, kurze Matches
-- [ ] 5. **Dauerfeuer:** alle gegen alle, Team oder nur Kopftreffer. Freie Waffenwahl, Startschutz, Bonuswaffe, 10 Minuten
-- [ ] 6. **Wettrüsten:** jeder Treffer bringt die nächste Waffe, am Ende das Messer. Messerangriff wirft Gegner zurück
-- [ ] 7. **Rückeroberung:** Resonator liegt schon, 3 verteidigen ihn, 4 greifen an, Ausrüstungskarten zur Wahl
+- [x] 3. **Zu zweit:** 2 gegen 2, ein Ziel, bis 9
+- [x] 4. **Locker:** bis zu 5 gegen 5, Weste gratis, vereinfachtes Geld, kurze Matches
+- [ ] 5. **Dauerfeuer:** alle gegen alle, Team oder nur Kopftreffer. Freie Waffenwahl, Startschutz, Bonuswaffe, 10 Minuten → *Stand:* alle drei Arten, Bonuswaffe und 10 Minuten; Teamkampf geht bis 60 Treffer
+- [ ] 6. **Wettrüsten:** jeder Treffer bringt die nächste Waffe, am Ende das Messer. Messerangriff wirft Gegner zurück → *Stand:* 26 Waffen, Messertreffer wirft eine Stufe zurück; läuft in Bot-Tests
+- [x] 7. **Rückeroberung:** Resonator liegt schon, 3 verteidigen ihn, 4 greifen an, Ausrüstungskarten zur Wahl
 - [ ] 8. **Sturmlauf:** 3 gegen 3 über eine Reihe von 7 ausgelosten Arenen mit je einer Festung am Ende. Runden zu 40 Sekunden, in Festungen 60. Wer den Turm kontrolliert, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde. Die Front rückt eine Arena vor. Wer die gegnerische Festung einnimmt, gewinnt. Höchstens 15 Runden, bei 7 zu 7 entscheidet eine Sonderarena.
 - [ ] 9. **Geiselrettung:** Geiseln aufnehmen, tragen und in Sicherheit bringen, Zeitzuschlag beim Aufnehmen
 - [ ] 10. **Training:** Zielbahnen, Rückstoßwand mit Muster, Reaktionstest, Spiel gegen Bots mit Vorgaben, freies Üben mit Fliegen, Granaten wiederholen, Bots platzieren und Spielstand zurücksetzen
-- [ ] 11. **Eigenes Spiel:** alle Regeln einstellbar, als Vorlage speicherbar
+- [x] 11. **Eigenes Spiel:** alle Regeln einstellbar, als Vorlage speicherbar
 
 ## 14. Anzeige und Menüs
 

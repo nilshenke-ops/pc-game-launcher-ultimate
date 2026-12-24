@@ -1,6 +1,8 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, LADDER, kickOf } from "./data";
+import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
+import { CARDS, RULES } from "./rules";
+import type { Card, Rules } from "./rules";
 import { MAPS, World } from "./map";
 import type { MapId, Pt } from "./map";
 import type { Mat } from "./map";
@@ -8,7 +10,10 @@ import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
-export type Mode = "match" | "short" | "dm" | "team" | "ladder" | "train";
+export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "custom";
+/** Things people do besides playing. */
+export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card";
+export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
 export type Phase = "warmup" | "buy" | "live" | "planted" | "end" | "over";
 export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
 
@@ -30,7 +35,7 @@ export interface Stats { kills: number; deaths: number; assists: number; damage:
 
 export class Player {
   id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false;
-  alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start;
+  alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start; /** weapon ladder: own step */ rung = 0; /** free for all: points */ points = 0; /** retake: three sets to choose from, the chosen one */ cards: number[] = []; card = -1; ready = false;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false;
   primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
@@ -79,6 +84,11 @@ export type Ev =
   | { t: "stab"; id: number; mat: Mat | "body"; x: number; y: number; z: number; nx: number; ny: number; nz: number; back: boolean }
   | { t: "buy"; id: number; item: BuyItem; /** bought for somebody else */ to?: number }
   | { t: "wish"; id: number; item: BuyItem }
+  | { t: "vote"; kind: Vote["kind"]; id: number; target: number }
+  | { t: "voted"; kind: Vote["kind"]; ok: boolean; target: number }
+  | { t: "timeout"; id: number }
+  | { t: "bonus"; w: WeaponId }
+  | { t: "kicked"; id: number }
   | { t: "ping"; id: number; x: number; y: number; z: number; foe: number }
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
   | { t: "spawn"; id: number; yaw: number };
@@ -88,7 +98,7 @@ export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: GrenadeId; kit?: boolean; x: number; y: number; z: number; vy: number; t: number }
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number; /** somebody of the defence has seen it lying there */ seen: boolean }
-export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
+export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
 
@@ -110,21 +120,29 @@ export class Game {
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
   /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
+  rules: Rules = RULES.match; /** warm-up: everybody comes back at once and buys for free */ warm = false; /** time-outs left */ timeouts: [number, number] = [3, 3]; /** taken outside the buy phase: counts from the next one */ private wantBreak = false; pauseEnd = 0; vote: Vote | null = null; gaveUp: 0 | 1 | -1 = -1;
+  /** Free for all: a weapon that gives extra points for a while. */ bonus: { id: WeaponId; until: number } | null = null; private bonusAt = 45;
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
   constructor(cfg: Partial<Config> = {}) {
     this.cfg = { mode: "match", map: "siel", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
     this.r = rng(this.cfg.seed); if (this.cfg.mode === "train") this.cfg.map = "siel"; this.world = new World(MAPS[this.cfg.map]());
-    if (this.cfg.mode === "short") this.needed = MATCH.short; if (this.cfg.mode === "ladder") this.dmLimit = (LADDER.length - 1) * 2 + 1; if (this.cfg.mode === "team") this.dmLimit = MATCH.team;
+    this.rules = { ...RULES[this.cfg.mode], ...this.cfg.rules }; this.needed = this.rules.target; if (this.rules.ammo) this.cfg.infiniteAmmo = true; if (this.rules.friendly) this.cfg.friendlyFire = true;
+    if (this.cfg.mode === "duo") this.rules.sites = DUO_SITE[this.cfg.map];
+    if (this.rules.sites !== "AB") this.world.m = { ...this.world.m, sites: this.world.m.sites.filter((s) => s.id === this.rules.sites) };
+    if (this.cfg.mode === "ladder") this.dmLimit = LADDER.length; if (this.cfg.mode === "team") this.dmLimit = MATCH.team; if (this.cfg.mode === "dm" || this.cfg.mode === "heads") this.dmLimit = Infinity;
     this.setup();
   }
   /** No rounds: whoever falls is back after a moment. */
-  get arena() { const m = this.cfg.mode; return m === "dm" || m === "team" || m === "ladder"; }
+  get arena() { const m = this.cfg.mode; return this.warm || m === "dm" || m === "heads" || m === "team" || m === "ladder"; }
   /** Everybody against everybody. */
-  get ffa() { const m = this.cfg.mode; return m === "dm" || m === "ladder"; }
-  /** Step on the weapon ladder: two hits per weapon, the knife last. */
-  stage(p: Player) { return Math.min(LADDER.length - 1, Math.floor(p.stats.kills / 2)); }
-  won(p: Player) { return this.ffa ? !this.players.some((o) => o !== p && o.stats.kills > p.stats.kills) && p.stats.kills > 0 : this.score[p.squad] > this.score[1 - p.squad]; }
-  get half() { return this.cfg.mode === "short" ? MATCH.halfShort : MATCH.halfLong; }
+  get ffa() { const m = this.cfg.mode; return m === "dm" || m === "heads" || m === "ladder"; }
+  /** Step on the weapon ladder: one hit per weapon, the knife last. */
+  stage(p: Player) { return Math.min(LADDER.length - 1, p.rung); }
+  /** What counts for the place in a free for all. */
+  tally(p: Player) { const m = this.cfg.mode; return m === "ladder" ? p.rung : m === "dm" || m === "heads" ? p.points : p.stats.kills; }
+  place(p: Player) { return 1 + this.players.filter((o) => !o.dummy && this.tally(o) > this.tally(p)).length; }
+  won(p: Player) { return this.gaveUp >= 0 ? p.squad !== this.gaveUp : this.ffa ? this.place(p) === 1 && this.tally(p) > 0 : this.score[p.squad] > this.score[1 - p.squad]; }
+  get half() { return this.rules.half; }
   side(p: Player): Side { return (p.squad ^ (this.swapped ? 1 : 0)) as Side; }
   enemies(a: Player, b: Player) { return a !== b && (this.ffa || a.squad !== b.squad); }
   human() { return this.players.find((p) => !p.bot && !p.dummy) ?? null; }
@@ -142,22 +160,24 @@ export class Game {
       for (const [x, z] of spots) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = true; d.x = x + 0.5; d.z = z + 0.5; this.players.push(d); }
       this.cfg.infiniteAmmo = true;
     } else {
-      const total = 10, humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
+      const size = [this.rules.def, this.rules.att], first = size[humanSquad], total = size[0] + size[1], humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
       if (seats) for (const squad of [0, 1] as const) {
         const own = (this.ffa ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
-        for (let i = 0; i < 5; i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; if (o.load) p.load = cleanLoadout(o.load); } this.players.push(p); }
+        for (let i = 0; i < Math.max(size[squad], own.length); i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; if (o.load) p.load = cleanLoadout(o.load); } this.players.push(p); }
       } else      for (let i = 0; i < total; i++) {
-        const squad: 0 | 1 = this.ffa ? ((i % 2) as 0 | 1) : i < 5 ? humanSquad : ((1 - humanSquad) as 0 | 1);
+        const squad: 0 | 1 = this.ffa ? ((i % 2) as 0 | 1) : i < first ? humanSquad : ((1 - humanSquad) as 0 | 1);
         const human = i < humans;
         this.players.push(new Player(this.nextId++, human ? "Du" : names[n++ % names.length], squad, !human));
       }
     }
+    for (const p of this.players) p.money = this.rules.start;
+    if (this.cfg.warmup && !this.arena && this.cfg.mode !== "train" && this.cfg.mode !== "retake") this.warm = true;
     if (this.arena) { for (const p of this.players) p.money = 16000; this.startDm(); } else if (this.cfg.mode === "train") this.startTrain(); else this.startRound();
   }
 
   // ---------- rounds ----------
   private startRound() {
-    this.round++; this.phase = "buy"; this.phaseEnd = this.time + TIMES.buy; this.roundStart = this.time;
+    this.round++; this.phase = "buy"; this.phaseEnd = this.time + this.rules.buy; this.pauseEnd = 0; if (this.wantBreak) { this.wantBreak = false; this.phaseEnd += TIMES.pause; this.pauseEnd = this.phaseEnd - this.rules.buy; } this.roundStart = this.time;
     this.nades = []; for (const c of this.clouds) this.world.clearSmoke(c.cells, c.id); this.clouds = []; this.world.fire.fill(0); this.drops = []; this.smokeHoles.clear();
     this.floodLevel = -9; this.world.flood = -9; this.planTag++;
     this.res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
@@ -171,14 +191,31 @@ export class Game {
       p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
       p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.wish = null; p.shots = 0; p.punchP = p.punchY = 0;
-      if (s !== 0) p.kit = false;
+      if (s !== 0) p.kit = false; if (this.rules.armour) { p.armor = 100; p.helmet = true; p.kit = s === 0; }
     }
     for (const p of this.players) this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
     const att = this.players.filter((p) => this.side(p) === 1);
-    if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
+    if (this.cfg.mode === "retake") this.retake(att); else if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
     this.emit({ t: "phase", phase: "buy" });
   }
-  private startDm() { this.phase = "live"; this.phaseEnd = this.time + 600; this.round = 1; for (const p of this.players) this.respawnDm(p); this.emit({ t: "phase", phase: "live" }); }
+  /** Retake: the resonator already runs, a few hold it, the others come from outside. */
+  private retake(att: Player[]) {
+    const w = this.world, id = w.m.sites[Math.floor(this.r() * w.m.sites.length)].id, site = w.m.sites.find((s) => s.id === id)!, posts = w.m.postplant[id], turn = Math.floor(this.r() * 8), put = (p: Player, x: number, z: number, y: number | undefined, yaw: number) => { p.x = p.px = x; p.z = p.pz = z; p.y = p.py = w.top(x, z, (y ?? 0.6) + 0.3); p.yaw = p.input.yaw = yaw; };
+    att.forEach((p, i) => { const o = posts[(i + turn) % posts.length]; put(p, o.x, o.z, o.y, Math.atan2(o.x - o.look.x, o.z - o.look.z)); });
+    const at = w.m.siteSpots[id][turn % w.m.siteSpots[id].length], y = w.top(at.x, at.z, (at.y ?? site.y ?? 0.6) + 0.3);
+    this.res = { state: "planted", carrier: -1, x: at.x, y, z: at.z, site: id, fuseEnd: this.phaseEnd + this.rules.fuse, beep: this.phaseEnd, plantedBy: -2, seen: true };
+    const far = (q: Pt) => Math.hypot(q.x - at.x, q.z - at.z), dark = (q: Pt) => att.every((p) => !w.los(p.x, p.y + 1.6, p.z, q.x, w.top(q.x, q.z, (q.y ?? 0.6) + 0.3) + 1.5, q.z, false));
+    // all from one direction, now and then two pairs from two
+    const both = this.r() < 0.25;
+    const pool: Pt[] = [...w.m.holds.map((h): Pt => ({ x: h.x, z: h.z, y: h.y })), ...w.m.roam, ...w.m.spawns[0]].filter((q) => far(q) > 15 && far(q) < 48 && dark(q)), a = pool[Math.floor(this.r() * pool.length)] ?? w.m.spawns[0][0], other = [...pool].sort((p, q) => Math.hypot(q.x - a.x, q.z - a.z) - Math.hypot(p.x - a.x, p.z - a.z))[0] ?? a, took: Pt[] = [];
+    for (const [i, p] of this.players.filter((q) => this.side(q) === 0).entries()) { const c = i % 2 && both ? other : a, near = [...pool].sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)), q = near.find((o) => took.every((t) => Math.hypot(t.x - o.x, t.z - o.z) > 0.9)) ?? w.m.spawns[0][took.length % 5]; took.push(q); put(p, q.x, q.z, q.y, Math.atan2(q.x - at.x, q.z - at.z)); }
+    for (const p of this.players) { const all = CARDS[this.side(p)].map((_, i) => i); p.cards = []; while (p.cards.length < 3) p.cards.push(all.splice(Math.floor(this.r() * all.length), 1)[0]); p.card = -1; if (p.bot) this.take(p, Math.floor(this.r() * 3)); }
+  }
+  /** The chosen set, instead of buying. */
+  private take(p: Player, n: number) {
+    const c: Card | undefined = CARDS[this.side(p)][p.cards[n]]; if (!c || p.card === n) return; p.card = n; p.primary = c.w ? this.newGun(c.w, p) : null; p.secondary = this.newGun(c.s ?? p.load[this.side(p)][0][0], p); p.nades = [...c.n]; p.kit = !!c.kit; p.armor = 100; p.helmet = true; p.slot = p.primary ? 1 : 2; this.emit({ t: "draw", id: p.id, w: p.gun()?.id });
+  }
+  private startDm() { this.phase = "live"; this.phaseEnd = this.time + (this.warm ? TIMES.warm : this.rules.round); this.round = 1; for (const p of this.players) this.respawnDm(p); this.emit({ t: "phase", phase: "live" }); }
   private startTrain() {
     this.phase = "live"; this.phaseEnd = Infinity; this.round = 1;
     for (const p of this.players) {
@@ -201,6 +238,7 @@ export class Game {
     for (let i = 0; i < 6; i++) { const c = pts[Math.floor(this.r() * pts.length)]; let d = 1e9; for (const o of this.players) if (o.alive && this.enemies(p, o)) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); if (d > bd) { bd = d; best = c; } }
     p.alive = true; p.hp = 100; p.armor = 100; p.helmet = true; p.x = p.px = best.x; p.z = p.pz = best.z; p.y = p.py = this.world.top(best.x, best.z, (best.y ?? 0.6) + 0.3); p.vx = p.vy = p.vz = 0;
     p.spawnProt = this.time + 1.5; p.yaw = this.openYaw(best.x, best.z, best.y); p.input.yaw = p.yaw;
+    if (this.bonus && p.bot && this.r() < 0.3) { const k = WEAPONS[this.bonus.id].slot === "primary" ? "primary" : "secondary"; p[k] = this.newGun(this.bonus.id, p); }
     if (this.cfg.mode === "ladder") { this.arm(p); p.reloading = false; p.flashEnd = 0; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); return; }
     if (!p.secondary) p.secondary = this.newGun(p.load[p.squad][0][0], p);
     if (!p.primary) { const pool: WeaponId[] = p.bot ? ["lotse", "brecher", "stint", "dorn", "kescher", "lotse", "brecher", "seeschwalbe", "barsch", "schwarm", "kutter", "barkasse", "lotse_s", "harpune", "sextant", "schott", "dorsch"] : ["lotse"]; p.primary = this.newGun(pool[Math.floor(this.r() * pool.length)], p); }
@@ -220,16 +258,16 @@ export class Game {
     const loseSquad = (1 - winSquad) as 0 | 1;
     this.score[winSquad]++; this.history.push({ winner: winSquad, reason, side: winSide });
     this.loss[winSquad] = Math.max(0, this.loss[winSquad] - 1); this.loss[loseSquad] = Math.min(this.loss[loseSquad] + 1, 5);
-    const winMoney = reason === "boom" || reason === "defuse" ? ECON.winObjective : ECON.win;
+    const winMoney = reason === "boom" || reason === "defuse" ? this.rules.winGoal : this.rules.win;
     const lossMoney = this.lossBonus(this.loss[loseSquad]);
     for (const p of this.players) {
       if (p.squad === winSquad) p.money += winMoney;
       else {
         // attackers that survive a lost round on time get no loss bonus
         if (reason === "time" && this.side(p) === 1 && p.alive) continue;
-        p.money += lossMoney + (this.side(p) === 1 && this.res.plantedBy >= 0 ? ECON.plantLossBonus : 0);
+        p.money += lossMoney + (this.side(p) === 1 && this.res.plantedBy >= 0 && !this.rules.armour ? ECON.plantLossBonus : 0);
       }
-      p.money = Math.min(p.money, ECON.max);
+      p.money = Math.min(p.money, this.rules.max);
     }
     // MVP: objective player of the winning side, else most kills / damage
     const winners = this.players.filter((p) => p.squad === winSquad);
@@ -241,39 +279,67 @@ export class Game {
     const radioWin = { elim: ["Alle ausgeschaltet.", "All down."], time: ["Zeit abgelaufen – die Deichwacht hält.", "Time's up – the wardens hold."], boom: ["Resonator ausgelöst!", "Resonator triggered!"], defuse: ["Resonator abgeschaltet!", "Resonator shut down!"] }[reason];
     if (mvp) this.radio(mvp, radioWin[0], radioWin[1]);
   }
-  private lossBonus(n: number) { return Math.min(ECON.lossBase + ECON.lossStep * Math.max(0, n - 1), ECON.lossMax); }
+  private lossBonus(n: number) { const r = this.rules; return Math.min(r.loss + r.lossStep * Math.max(0, n - 1), r.lossMax); }
   /** What this person has at least in the next round, even if this one is lost. 0 = nothing carried over (half time, end). */
   minNext(p: Player) {
     const n = this.score[0] + this.score[1] + 1; if (this.arena || (this.overtime === 0 && (n === this.half || n >= this.half * 2)) || this.overtime > 0) return 0;
-    return Math.min(ECON.max, p.money + this.lossBonus(Math.min(this.loss[p.squad] + 1, 5)));
+    return Math.min(this.rules.max, p.money + this.lossBonus(Math.min(this.loss[p.squad] + 1, 5)));
   }
   private nextRound() {
     const s0 = this.score[0], s1 = this.score[1], played = s0 + s1;
     if (s0 >= this.needed || s1 >= this.needed) { this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); return; }
-    const reg = this.half * 2, target = this.cfg.mode === "short" ? MATCH.short : MATCH.long;
+    const reg = this.half * 2, target = this.rules.target;
+    if (this.rules.even === "draw" && reg && played >= reg && s0 === s1) { this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); return; }
     let reset = false;
-    if (this.overtime === 0 && played === this.half) { this.swapped = !this.swapped; reset = true; this.emit({ t: "half" }); }
-    else if (this.overtime === 0 && played === reg && s0 === target - 1 && s1 === target - 1) { this.overtime = 1; this.otRound = 0; this.needed = target - 1 + MATCH.overtimeRounds / 2 + 1; this.swapped = !this.swapped; reset = true; this.emit({ t: "overtime" }); }
+    if (this.overtime === 0 && this.half && played === this.half) { this.swapped = !this.swapped; reset = true; this.emit({ t: "half" }); }
+    else if (this.rules.even === "overtime" && this.overtime === 0 && reg && played === reg && s0 === target - 1 && s1 === target - 1) { this.overtime = 1; this.otRound = 0; this.needed = target - 1 + MATCH.overtimeRounds / 2 + 1; this.swapped = !this.swapped; reset = true; this.emit({ t: "overtime" }); }
     else if (this.overtime > 0) {
       this.otRound++;
       if (this.otRound === MATCH.overtimeRounds / 2) { this.swapped = !this.swapped; this.emit({ t: "half" }); for (const p of this.players) this.strip(p, true); }
       if (this.otRound === MATCH.overtimeRounds) { this.overtime++; this.otRound = 0; this.needed += MATCH.overtimeRounds / 2; reset = true; this.emit({ t: "overtime" }); }
     }
-    if (reset) for (const p of this.players) { this.strip(p, false); p.money = this.overtime ? MATCH.overtimeMoney : ECON.start; this.loss = [0, 0]; }
+    if (reset) for (const p of this.players) { this.strip(p, false); p.money = this.overtime ? MATCH.overtimeMoney : this.rules.start; this.loss = [0, 0]; }
     this.startRound();
   }
-  private strip(p: Player, keepMoney: boolean) { p.primary = null; p.secondary = null; p.shock = null; p.nades = []; p.armor = 0; p.helmet = false; p.kit = false; p.alive = false; if (!keepMoney) p.money = ECON.start; }
+  private strip(p: Player, keepMoney: boolean) { p.primary = null; p.secondary = null; p.shock = null; p.nades = []; p.armor = 0; p.helmet = false; p.kit = false; p.alive = false; p.wish = null; if (!keepMoney) p.money = this.rules.start; }
 
   // ---------- console helpers ----------
   addBot(squad: 0 | 1): Player | null {
     if (this.cfg.mode === "train" || this.players.filter((p) => !p.dummy).length >= 16) return null;
     const used = new Set(this.players.map((p) => p.name)), name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.nextId}`;
-    const p = new Player(this.nextId++, name, squad, true); p.money = this.arena ? 16000 : ECON.start; p.alive = false; this.players.push(p);
+    const p = new Player(this.nextId++, name, squad, true); p.money = this.arena ? 16000 : this.rules.start; p.alive = false; this.players.push(p);
     if (this.arena) this.respawnDm(p);
     return p;
   }
   kickBot(): Player | null { const i = this.players.map((p) => p.bot).lastIndexOf(true); if (i < 0) return null; const [p] = this.players.splice(i, 1); if (this.res.carrier === p.id) this.res.carrier = -1; return p; }
   restartRound() { if (this.arena || this.cfg.mode === "train") { for (const p of this.players) if (!p.dummy) this.respawnDm(p); return; } this.round--; for (const p of this.players) p.alive = true; this.startRound(); }
+
+  // ---------- around the match ----------
+  /** Ready, time-out, giving up, throwing somebody out, bonus weapon, choice of set. False = not possible now. */
+  act(p: Player, a: Act, n = 0): boolean {
+    const people = this.players.filter((o) => !o.bot && !o.dummy), rounds = !this.arena && this.cfg.mode !== "train" && this.phase !== "over";
+    if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
+    if (a === "card") { if (this.cfg.mode !== "retake" || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
+    if (a === "bonus") { const b = this.bonus; if (!b || !p.alive || this.time > b.until) return false; const k = WEAPONS[b.id].slot === "primary" ? "primary" : "secondary"; if (p[k]?.id !== b.id) { p[k] = this.newGun(b.id, p); this.emit({ t: "draw", id: p.id, w: b.id }); } this.setSlot(p, k === "primary" ? 1 : 2); return true; }
+    if (a === "timeout") { if (!rounds || this.timeouts[p.squad] < 1 || this.pauseEnd > this.time || this.wantBreak) return false; this.timeouts[p.squad]--; if (this.phase === "buy") { this.phaseEnd += TIMES.pause; this.pauseEnd = this.phaseEnd - this.rules.buy; } else this.wantBreak = true; this.emit({ t: "timeout", id: p.id }); return true; }
+    if (a === "giveUp" || a === "kick") {
+      if (this.vote || (a === "giveUp" && !rounds)) return false; const o = a === "kick" ? this.byId(n) : null; if (a === "kick" && (!o || o === p || o.bot || o.seat < 0 || o.squad !== p.squad)) return false;
+      this.vote = { kind: a, squad: p.squad, by: p.id, target: o?.id ?? -1, yes: [p.id], no: [], end: this.time + 20 }; this.emit({ t: "vote", kind: a, id: p.id, target: this.vote.target }); this.count(); return true;
+    }
+    if (a === "yes" || a === "no") { const v = this.vote; if (!v || v.squad !== p.squad || p.bot || v.yes.includes(p.id) || v.no.includes(p.id) || v.target === p.id) return false; v[a].push(p.id); this.count(); return true; }
+    return false;
+  }
+  /** Only people vote; giving up needs everybody, throwing out more than half. */
+  private count() {
+    const v = this.vote; if (!v) return; const who = this.players.filter((o) => !o.bot && !o.dummy && o.squad === v.squad && o.id !== v.target), need = v.kind === "giveUp" ? who.length : Math.floor(who.length / 2) + 1, ok = v.yes.length >= need;
+    if (!ok && this.time < v.end && v.no.length <= who.length - need) return; this.vote = null; this.emit({ t: "voted", kind: v.kind, ok, target: v.target }); if (!ok) return;
+    if (v.kind === "giveUp") { this.gaveUp = v.squad; this.phase = "over"; this.emit({ t: "matchEnd" }); this.emit({ t: "phase", phase: "over" }); } else this.emit({ t: "kicked", id: v.target });
+  }
+  private endWarm() { this.warm = false; for (const p of this.players) { this.strip(p, false); p.ready = false; p.stats = { kills: 0, deaths: 0, assists: 0, damage: 0, mvp: 0, hs: 0, plants: 0, defuses: 0 }; } this.round = 0; this.startRound(); }
+  private updateBonus() {
+    if (this.cfg.mode !== "dm" && this.cfg.mode !== "heads") return; if (this.bonus) { if (this.time > this.bonus.until) this.bonus = null; return; } if (this.time < this.bonusAt || this.phase !== "live") return;
+    const all = (Object.keys(WEAPONS) as WeaponId[]).filter((w) => WEAPONS[w].slot === "primary" || WEAPONS[w].slot === "secondary"); this.bonus = { id: all[Math.floor(this.r() * all.length)], until: this.time + 30 }; this.bonusAt = this.time + 90; this.emit({ t: "bonus", w: this.bonus.id });
+  }
 
   // ---------- buying ----------
   /** Point at a place or an enemy for the own team. Bots of the team listen. */
@@ -285,10 +351,10 @@ export class Game {
   }
   /** Ask the team for something („can somebody buy me …"); the same again takes it back. */
   wish(p: Player, item: BuyItem | null) { if (this.arena || this.cfg.mode === "train" || (this.phase !== "buy" && !this.lateBuy(p))) return; p.wish = item && p.wish !== item && !(item in GRENADES && p.nades.length >= MAX_GRENADES) ? item : null; if (p.wish) this.emit({ t: "wish", id: p.id, item: p.wish }); }
-  canBuy(p: Player) { if (this.cfg.mode === "ladder") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
+  canBuy(p: Player) { if (this.cfg.mode === "ladder" || this.cfg.mode === "retake") return false; if (this.arena || this.cfg.mode === "train") return p.alive; return p.alive && (this.phase === "buy" || this.lateBuy(p)); }
   /** The first seconds of the round: buying goes on where the team started. */
   lateBuy(p: Player) { return this.phase === "live" && this.buyLeft() > 0 && this.world.m.spawns[this.side(p)].some((s) => Math.hypot(s.x - p.x, s.z - p.z) < TIMES.buyArea); }
-  buyLeft() { return this.arena ? 0 : this.phase === "buy" ? this.phaseEnd - this.time + TIMES.buyLate : this.phase === "live" ? this.phaseEnd - this.time - TIMES.round + TIMES.buyLate : 0; }
+  buyLeft() { return this.arena ? 0 : this.phase === "buy" ? this.phaseEnd - this.time + TIMES.buyLate : this.phase === "live" ? this.phaseEnd - this.time - this.rules.round + TIMES.buyLate : 0; }
   price(item: BuyItem) { return item in WEAPONS ? WEAPONS[item as WeaponId].price : item in GRENADES ? GRENADES[item as GrenadeId].price : EQUIP[item as "vest" | "vestHelmet" | "kit"]; }
   /** Who gets the goods: a living team mate, else the buyer. */
   private buyFor(p: Player, forId: number) { return forId >= 0 && !this.arena && this.cfg.mode !== "train" ? this.players.find((o) => o.id === forId && o.alive && o.squad === p.squad && !o.dummy) ?? p : p; }
@@ -371,17 +437,18 @@ export class Game {
     this.sounds = this.sounds.filter((s) => this.time - s.t < 3);
     for (const [cell, end] of this.smokeHoles) if (end <= this.time) this.smokeHoles.delete(cell);
     // phase timers
-    if (this.phase === "buy" && this.time >= this.phaseEnd) { this.phase = "live"; this.phaseEnd = this.time + TIMES.round; this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
+    if (this.phase === "buy" && this.time >= this.phaseEnd && this.cfg.mode === "retake") { for (const p of this.players) if (p.card < 0) this.take(p, Math.floor(this.r() * 3)); this.phase = "planted"; this.res.fuseEnd = this.time + this.rules.fuse; this.emit({ t: "phase", phase: "planted" }); }
+    else if (this.phase === "buy" && this.time >= this.phaseEnd) { this.phase = "live"; this.phaseEnd = this.time + this.rules.round; this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
     else if (this.phase === "end" && this.time >= this.phaseEnd) this.nextRound();
-    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(0, "time"); }
+    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.warm) this.endWarm(); else if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(0, "time"); }
     else if (this.phase === "planted" && this.time >= this.res.fuseEnd) this.detonate();
-    this.updateFlood(dt);
+    this.updateFlood(dt); this.updateBonus(); if (this.vote) this.count();
     for (const p of this.players) { p.px = p.x; p.py = p.y; p.pz = p.z; }
     for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.arena && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
     this.separate();
     this.updateNades(dt); this.updateClouds(); this.updateDrops(dt); this.updateResonator(); this.updateBlast();
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
-    if (this.arena && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => p.stats.kills >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
+    if (this.arena && !this.warm && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => this.tally(p) >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
     if (this.cfg.roster) { this.past.push({ t: this.time, p: new Map(this.players.map((p) => [p.id, stanceOf(p, this.time)])) }); if (this.past.length > 32) this.past.shift(); }
   }
@@ -402,7 +469,7 @@ export class Game {
   /** Repeat only the movement of an input the host has not counted yet. */
   replay(p: Player, input: Input, before: Input) { const i = p.input, q = p.prevInput; p.input = input; p.prevInput = before; this.mute = true; this.move(p, TIMES.tick); this.mute = false; p.input = i; p.prevInput = q; }
   private updateFlood(dt: number) {
-    if (this.cfg.mode === "train") return;
+    if (this.cfg.mode === "train" || !this.rules.flood) return;
     const left = this.phase === "live" ? this.phaseEnd - this.time : this.phase === "planted" ? 0 : Infinity;
     const rising = this.arena ? (this.time % 180) > 135 : left <= TIMES.flood;
     const top = this.world.m.floodTop, floor = top - 0.45 - 0.05;
@@ -410,6 +477,8 @@ export class Game {
     else if (this.arena) this.floodLevel = this.floodLevel < floor ? -9 : this.floodLevel - dt * 0.05;
     this.world.flood = this.floodLevel;
   }
+  /** Seconds of a time-out that are left. */
+  breakLeft() { return this.phase === "buy" ? Math.max(0, this.phaseEnd - this.rules.buy - this.time) : 0; }
   frozen() { return this.phase === "buy" || this.phase === "over" || this.phase === "warmup"; }
 
   private move(p: Player, dt: number) {
@@ -714,6 +783,7 @@ export class Game {
   damage(v: Player, a: Player | null, raw: number, zone: Zone, w: WeaponId | GrenadeId | "fall" | "boom", wall: boolean, x: number, y: number, z: number) {
     if (this.puppet || !v.alive || this.phase === "over") return;
     if (this.time < v.spawnProt) return;
+    if (this.rules.headOnly && a && a !== v && (w in WEAPONS ? zone !== "head" && w !== "messer" : w !== "fall" && w !== "boom")) return;
     let dmg = raw * (w in WEAPONS ? ZONES[zone] : 1), armorHit = false;
     const wd = w in WEAPONS ? WEAPONS[w as WeaponId] : null;
     const armored = zone === "head" ? v.helmet : zone !== "legs" && v.armor > 0;
@@ -737,7 +807,7 @@ export class Game {
     let assist = -1;
     for (const [id, d] of v.hurtBy) if (d >= 40 && id !== a?.id) { const o = this.byId(id); if (o && o.squad !== v.squad) { o.stats.assists++; assist = id; } }
     if (a && a !== v) {
-      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; if (this.cfg.mode === "ladder" && a.alive && a.stats.kills < this.dmLimit && LADDER[this.stage(a)] !== a.gun()?.id) this.arm(a); if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(ECON.max, a.money + rew); if (!this.arena && this.side(v) === 1) for (const o of this.players) if (this.side(o) === 0) o.money = Math.min(ECON.max, o.money + ECON.defenceKill); }
+      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; a.points += this.bonus?.id === w ? 15 : 10; if (this.cfg.mode === "ladder") { if (w === "messer") v.rung = Math.max(0, v.rung - 1); a.rung++; if (a.alive && a.rung < LADDER.length) this.arm(a); } if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(this.rules.max, a.money + Math.round(rew * this.rules.reward)); if (!this.arena && this.side(v) === 1 && this.rules.reward === 1) for (const o of this.players) if (this.side(o) === 0) o.money = Math.min(this.rules.max, o.money + ECON.defenceKill); }
       else if (!this.arena) { a.stats.kills--; a.money = Math.max(0, a.money - 300); }
     }
     this.emit({ t: "kill", killer: a?.id ?? -1, victim: v.id, w, head, wall, assist });
@@ -910,8 +980,8 @@ export class Game {
         if (!p.planting) { p.planting = t; this.emit({ t: "plantStart", id: p.id, site }); this.sound(p, p.x, p.z, 14, "res"); }
         p.vx = p.vz = 0;
         if (t - p.planting >= TIMES.plant) {
-          p.planting = 0; p.resonator = false; p.stats.plants++; p.money = Math.min(ECON.max, p.money + ECON.plantDefuse);
-          this.res = { state: "planted", carrier: -1, x: p.x, y: p.y, z: p.z, site, fuseEnd: t + TIMES.fuse, beep: t, plantedBy: p.id, seen: false };
+          p.planting = 0; p.resonator = false; p.stats.plants++; p.money = Math.min(this.rules.max, p.money + ECON.plantDefuse);
+          this.res = { state: "planted", carrier: -1, x: p.x, y: p.y, z: p.z, site, fuseEnd: t + this.rules.fuse, beep: t, plantedBy: p.id, seen: false };
           this.phase = "planted"; this.emit({ t: "plant", id: p.id, site }); this.emit({ t: "phase", phase: "planted" });
           this.radio(p, `Resonator sitzt an ${site}!`, `Resonator planted at ${site}!`);
           if (p.slot === 5) this.setSlot(p, p.primary ? 1 : 2);
@@ -927,7 +997,7 @@ export class Game {
         if (!p.defusing) { p.defusing = t; this.emit({ t: "defuseStart", id: p.id }); this.sound(p, p.x, p.z, 14, "res"); if (p.bot) this.radio(p, "Ich schalte ab – deckt mich!", "Shutting it down – cover me!"); }
         p.vx = p.vz = 0;
         if (t - p.defusing >= (p.kit ? TIMES.defuseKit : TIMES.defuse) && t < this.res.fuseEnd) {
-          p.defusing = -1; p.stats.defuses++; p.money = Math.min(ECON.max, p.money + ECON.plantDefuse);
+          p.defusing = -1; p.stats.defuses++; p.money = Math.min(this.rules.max, p.money + ECON.plantDefuse);
           this.res.state = "defused"; this.emit({ t: "defused", id: p.id }); this.endRound(0, "defuse"); p.defusing = -1; return;
         }
         return;
