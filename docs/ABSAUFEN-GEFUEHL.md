@@ -103,3 +103,7 @@ Sechs Personen, 12 bis 20 Gäste, 1280 × 720, veröffentlichter Bau, Rechner oh
 | Tiefsee-Tresor | 123 | 352.000 | 5,2 ms | 18 ms | 20 KB/s |
 
 Für 60 Bilder/s stehen 16,7 ms bereit, für 30 Bilder/s 33 ms. Die Promenade liegt auf einem vierfach gebremsten Prozessor knapp unter der Grenze. **Die echte Bildrate auf Laptop, iPad und Handy ist damit nicht bewiesen und noch auf Geräten zu prüfen.**
+
+## Probe auf der echten Seite (3.245.0)
+
+Zwei Browserfenster, Computer 1280 × 720 und Handy quer 844 × 390: Karte in „Meine Spiele“, Einladungslink, Hafen, Beiboot, Runde 1 in der Promenade, Automat mit den Händen gespielt, Kasse bei beiden gleich, nach dem Neuladen wieder in derselben Runde, Konsole ohne Fehler. Die drei höheren Hallen sind live nicht angesteuert worden, nur im gleichen Bau auf dem Testserver.
