@@ -42,9 +42,10 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Ausbau Block 4, erster Teil: neue Geldregeln, Kaufen bis 5 s nach Rundenstart, Automatikkauf, Abschalten mit Blickpflicht, Druckwelle nach Weg, Fallenlassen von Boje und Werkzeug
 - Ausbau Block 3, erster Teil: Karten aus echten Körpern mit Stockwerken, Dächern, Rampen und Tunnel, neues Siel, Rauch in drei Richtungen, Verteidiger mit wechselnden Posten und gemeinsamer Rückeroberung
 - Ausbau Block 5: 25 neue Waffen mit eigenen Modellen, Mustern, Klängen und Kaufbildern, eigene Waffenauswahl, Team im Kaufmenü mit Wünschen, Tasten je Gegenstand
+- Ausbau Block 6, erster Teil: neue Werft aus echten Körpern mit Trapezblech, Rost, Pfützen, Kranen, Containern und Rumpf von innen; alter Ortsstil samt Bildern entfernt
 
 ## Letzte Messung
-- 40 Bot-Matches je Karte (kurz, alle vier Stufen, alle Waffen), alle beendet: Siel 496 Runden, Angriff 50,2 %; Werft 459 Runden, Angriff 52,9 %. Einzelwerte in `autotest.json`.
+- 40 Bot-Matches je Karte (kurz, alle vier Stufen, alle Waffen), alle beendet: Siel 496 Runden, Angriff 50,2 %; neue Werft 441 Runden, Angriff 45,4 % (davor 449 Runden, 48,6 %). Zu zweit auf der Werft 54,5 %, Rückeroberung 50 % (je rund 100 Runden).
 - Trefferzonen gegen die sichtbare Figur in 11 Haltungen: 79 bis 87 % der Oberfläche liegen in den Zonen (2 cm Spielraum), der Rest ist vor allem Ausrüstung; weitester Punkt 7 cm.
 - Bewegung bei 30, 60, 144 und 240 Bildern pro Sekunde gleich (`sim/core.test.ts`).
 - Online mit zwei Browsern über die echte Raum-Klasse des Servers geprüft, mit und ohne Direktverbindung.

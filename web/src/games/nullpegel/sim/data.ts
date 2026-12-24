@@ -208,10 +208,10 @@ export type BotLevel = keyof typeof BOT_LEVELS;
 /** Two on two is played for one station only. */
 export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
-export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0 }, retake: { siel: -0.12, werft: -0.5 } };
+export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22 }, retake: { siel: -0.12, werft: -0.5 } };
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
   siel: { leicht: 0.1, normal: 0.01, schwer: -0.16, experte: -0.24 },
-  werft: { leicht: 0.05, normal: 0.12, schwer: -0.08, experte: -0.07 },
+  werft: { leicht: 0.14, normal: 0.17, schwer: 0.05, experte: -0.03 },
 };
 
 export const FACTION = [

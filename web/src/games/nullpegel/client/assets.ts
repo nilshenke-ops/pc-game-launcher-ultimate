@@ -5,9 +5,9 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 
-export const SURFACES = ["plaster", "plaster2", "stone", "rubble", "ashlar", "cobble", "gravel", "oldroad", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass"] as const;
+export const SURFACES = ["stone", "gravel", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass"] as const;
 export type Surface = (typeof SURFACES)[number];
-export const PROPS = ["cask", "drum", "chest", "mil", "gate", "lantern", "pot", "bucket", "ship"] as const;
+export const PROPS = ["cask", "drum", "lantern", "ship"] as const;
 export type Prop = (typeof PROPS)[number];
 export const PEOPLE = ["d0", "d1", "b0", "b1", "arms_d", "arms_b"] as const;
 export const GUNS = ["moewe", "krabbe", "anker", "stint", "kescher", "lotse", "brecher", "dorn", "leuchtturm", "walross", "messer", "nades"] as const;
@@ -16,7 +16,7 @@ export const LATER = ["sprotte", "zwilling", "lachs", "aal", "flunder", "hering"
 
 const tex = new Map<string, THREE.Texture>(), glb = new Map<string, THREE.Group>(); let env: THREE.DataTexture | null = null;
 export const surface = (n: Surface, k: "c" | "n") => tex.get(`${n}_${k}`)!;
-export const picture = (n: "sky" | "ivy") => tex.get(n)!;
+export const picture = (n: "sky") => tex.get(n)!;
 export const skyEnv = () => env!;
 /** The loaded scene of a model. Shared: clone it before changing anything. */
 export const model = (n: string) => { const g = glb.get(n); if (!g) throw new Error(`Nullpegel: Modell „${n}“ fehlt`); return g; };
@@ -54,13 +54,13 @@ async function run() {
   // phones and tablets have their own files with half the picture size: a quarter of the graphics memory and less than half the download
   const phone = small(), base = `${import.meta.env.BASE_URL}nullpegel/${phone ? "s/" : ""}`, manager = new THREE.LoadingManager(), gl = new GLTFLoader(manager), img = new THREE.ImageBitmapLoader(manager);
   gl.setMeshoptDecoder(MeshoptDecoder);
-  let n = 0; const total = SURFACES.length * 2 + 3 + PROPS.length + PEOPLE.length + GUNS.length, tick = () => { n++; for (const f of listeners) f(n / total); };
+  let n = 0; const total = SURFACES.length * 2 + 2 + PROPS.length + PEOPLE.length + GUNS.length, tick = () => { n++; for (const f of listeners) f(n / total); };
   const picture = async (name: string, srgb: boolean) => {
     img.setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
     const t = new THREE.Texture(await img.loadAsync(`${base}${name}.webp`)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = phone ? 4 : 8; t.needsUpdate = true; tex.set(name, t); tick();
   };
   await Promise.all([
-    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), picture("sky", true), picture("ivy", true),
+    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), picture("sky", true),
     new HDRLoader(manager).loadAsync(`${base}sky_env.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; env = t; tick(); }),
     ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; tidy(g, phone); glb.set(m, g); tick(); }),
   ]);

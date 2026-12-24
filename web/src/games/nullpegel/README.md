@@ -3,7 +3,7 @@
 Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Meine Spiele → Nullpegel** (Route `#/spiele/nullpegel`, füllt das ganze Fenster).
 Deichwacht (Verteidigung) gegen Brandung (Angriff) auf zwei Karten:
 - **Siel** – Dorf hinterm Deich mit Ziegelhäusern: Pumpenhalle A mit Galerie, Bootshof B, Schleusenhaus mit zwei Stockwerken, Tunnel und Kanal.
-- **Werft** – sandiges Werftviertel: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
+- **Werft** – Stahlwerft an der Küste: Schiffbauhalle A mit Kranbahn und Galerie, Kranhof B unter dem Portalkran, Trockendock mit begehbarem Schiffsrumpf, Rohrwerkstatt, Helling und Flutrinne.
 
 In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 
