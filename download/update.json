@@ -1,34 +1,30 @@
 {
-  "version": "3.224.0",
+  "version": "3.225.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.224.0/PCGameLauncherCompanion.exe",
-  "size": 144614339,
-  "sha256": "13613e099f10f067e5709dd304b662aac9af8163e8b68d870ac837b752b1d5e0",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion.exe",
+  "size": 144624436,
+  "sha256": "ca35685a1eec4c802b98996efcd0ec1e9d39ec5017737b168548e4650078b611",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.224.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.224.0/PCGameLauncherCompanion-3.224.0-win-x64.zip",
-    "size": 138764530,
-    "sha256": "191a576b98cb1bd0946719627bf6314f6ad4f03d00d253d47edff08b5a37f09b"
+    "fileName": "PCGameLauncherCompanion-3.225.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion-3.225.0-win-x64.zip",
+    "size": 138775044,
+    "sha256": "a1c7e1989835ba4ab545fbbb780e4a9d5360e5ca2760db7f17ffd8e5f98af578"
   },
-  "notes": "Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker · Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen · Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit",
+  "notes": "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen. · Vor einem Match könnt ihr euch einspielen, bis alle bereit sind. · Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
   "changes": {
     "neu": [
-      "Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker",
-      "Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen",
-      "Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit",
-      "Eigene Schnellkauf-Taste für jeden Gegenstand (Einstellungen → Steuerung)"
+      "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.",
+      "Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.",
+      "Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
+      "Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten."
     ],
     "verbessert": [
-      "Kurze Beschreibung statt Zahlen im Kaufmenü, Werte auf Knopfdruck",
-      "Kaufmenü und Inventar auf Handy und iPad neu geordnet, Bilder verdecken keine Namen mehr",
-      "Bots benutzen die neuen Waffen, beide Karten sind neu ausgeglichen",
-      "Messer klingt am Körper und an der Wand unterschiedlich"
+      "Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.",
+      "Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe."
     ],
-    "behoben": [
-      "Im Training stand „noch Infinity s“ beim Kaufhinweis"
-    ]
+    "behoben": []
   },
-  "signature": "Y0QCx7BDF9+v6hoWMi7ASXZrX4VtnEkn0yjWbneNrXwy2IPFQi9NJlxi235a2ZcacnRCYlTDCeTzlxUy8adJgw=="
+  "signature": "yp32yJLmgRPQPOZDWbHMaq4JCv8q3AJyHiyyp26b0S2/EKq3EqZ5RMSDFIzQLD2uVZlqlLElLLCCSMtOpBlWBA=="
 }

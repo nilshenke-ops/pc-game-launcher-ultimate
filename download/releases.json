@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.225.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion.exe",
+    "size": 144624436,
+    "sha256": "ca35685a1eec4c802b98996efcd0ec1e9d39ec5017737b168548e4650078b611",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.225.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.225.0/PCGameLauncherCompanion-3.225.0-win-x64.zip",
+      "size": 138775044,
+      "sha256": "a1c7e1989835ba4ab545fbbb780e4a9d5360e5ca2760db7f17ffd8e5f98af578"
+    },
+    "notes": "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen. · Vor einem Match könnt ihr euch einspielen, bis alle bereit sind. · Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
+    "changes": {
+      "neu": [
+        "Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.",
+        "Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.",
+        "Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.",
+        "Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten."
+      ],
+      "verbessert": [
+        "Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.",
+        "Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe."
+      ],
+      "behoben": []
+    },
+    "signature": "yp32yJLmgRPQPOZDWbHMaq4JCv8q3AJyHiyyp26b0S2/EKq3EqZ5RMSDFIzQLD2uVZlqlLElLLCCSMtOpBlWBA=="
+  },
+  {
     "version": "3.224.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1340,29 +1370,5 @@
       "behoben": []
     },
     "signature": "O4EaVihN5OMXSh5K6e4MtoE/KvN8Ai1YQLh4P2Ul2erXwRfkeoaWXba2jo+Pb1E9w2l8dOrkR41wobVHFoWXag=="
-  },
-  {
-    "version": "3.183.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion.exe",
-    "size": 109584678,
-    "sha256": "73277d77716549cd226ccc967b72c38d1e0c5a3eed60eeb06de900e7ebc6d952",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.183.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.0/PCGameLauncherCompanion-3.183.0-win-x64.zip",
-      "size": 103845573,
-      "sha256": "1037fc1198942e07d8871c57af2d417f8bd4dba97e81629131133ccf277c3562"
-    },
-    "notes": "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Minigolf: Der Punkt zählt sofort, wenn der Ball ins Loch fällt, und springt in der Punkte-Karte animiert hoch; dazu ein kurzes Vibrieren."
-      ],
-      "behoben": []
-    },
-    "signature": "8HDhIm47byFefGw8uOwYqPSekMMKAIoCEVYU27kX3cbaQDcdsnMstK9vmeoRb3QqMyy4UCNNj9OsBmKIOl/B9Q=="
   }
 ]
