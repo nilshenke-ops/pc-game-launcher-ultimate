@@ -105,8 +105,10 @@ export class Actors {
     r.torso.rotation.set(q.torso[0] - a.hit * 0.5, q.torso[1], 0); r.head.rotation.set(q.head, 0, 0);
     // hand targets in torso space; both arms are solved with IK so they really hold the weapon
     const { hr } = q; let hl: [number, number, number] = q.hl;
+    // blinded people hold the free hand in front of their eyes (picture only: the arm does not shield the head from hits)
+    const dazed = game.time < p.flashEnd - 0.5 && p.flashPower > 0.25 && !st.work && !p.ladder; if (dazed) hl = [0.02, 0.675, -0.23];
     // long weapons and pistols: the left hand closes around the real grip point of the weapon and slides back until the arm reaches it
-    const gun = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 6 ? p.shock : null, pair = gun?.id === "zwilling", two = !!gun && !!a.gun && gun.id !== "messer" && !p.reloading && !st.work && !p.ladder;
+    const gun = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 6 ? p.shock : null, pair = gun?.id === "zwilling", two = !!gun && !!a.gun && gun.id !== "messer" && !p.reloading && !st.work && !p.ladder && !dazed;
     if (two) {
       const o = r.armL[0].position, far = BODY.upper + BODY.fore - 0.012; let h = V3.set(-0.004, 0, 0).add(spot(gun!.id, "hold")); if (kind === "pistol" && !pair) h = V3.set(-0.026, -0.022, 0);
       V2.set(0.03, 0, -0.085); if (!pair) V2.applyQuaternion(kind === "pistol" ? LEFT_P : LEFT); hl = [hr[0] - 0.03 + h.x - V2.x, hr[1] + h.y - V2.y, hr[2] - 0.085 + h.z - V2.z];

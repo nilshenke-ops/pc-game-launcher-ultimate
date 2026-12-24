@@ -164,6 +164,10 @@ export const GRENADES: Record<GrenadeId, GrenadeDef> = {
   brand: { id: "brand", name: "Brandöl", price: 500, fuse: 1.8, radius: 3.4, duration: 7 },
   koeder: { id: "koeder", name: "Klangköder", price: 50, fuse: 1.0, radius: 0, duration: 6 },
 };
+/** The burning oil of each side: same effect, own bottle and price (wardens, surf). */
+export const OIL: { price: number; name: string; en: string }[] = [{ price: 500, name: "Brandboje", en: "Fire buoy" }, { price: 400, name: "Glutflasche", en: "Ember bottle" }];
+/** Throwing: speed = base + span × strength; left far, right short, both medium. A throw shortly after jumping always leaves the hand at the same point of the jump. */
+export const THROW = { base: 4, span: 13, up: 0.08, far: 1, mid: 0.62, short: 0.33, jumpFrom: 0.3, jumpAt: 0.1 };
 export const MAX_GRENADES = 4;
 export const EQUIP = { vest: 650, vestHelmet: 1000, kit: 400 };
 
@@ -210,8 +214,8 @@ export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22 }, retake: { siel: -0.12, werft: -0.5 } };
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
-  siel: { leicht: 0.1, normal: 0.01, schwer: -0.16, experte: -0.24 },
-  werft: { leicht: 0.14, normal: 0.17, schwer: 0.05, experte: -0.03 },
+  siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
+  werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
 };
 
 export const FACTION = [

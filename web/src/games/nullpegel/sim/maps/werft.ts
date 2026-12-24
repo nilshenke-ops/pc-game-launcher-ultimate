@@ -82,8 +82,12 @@ export function buildWerft(): MapDef {
   }
   const cells = grid.flatMap((row) => row.map((ch) => GROUND[ch]));
   const pts = (x0: number, z0: number, n: number, dx: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * dx + 0.5, z: z0 + 0.5 })), B = (l: number[][]) => l.map(([x, z, y]) => (y === undefined ? { x, z } : { x, z, y }));
+  // ---------- movable world ----------
+  k.hang("door", 26, 12, 1, 1, "metal", "sheet").hang("door", 19, 60, 1, 1, "metal", "sheet").hang("door", 23, 72, 1, -1, "metal", "sheet").hang("vent", 19, 65, 1.6, 1, "grate", "vent").hang("vent", 27, 61, 1.6, 1, "grate", "vent").glaze();
+  k.put("bucket", [15, 30], [55.6, 58], [66, 34.6], [42.6, 60], [9.6, 60], [24, 46.4]).put("cone", [12.4, 44], [36, 46.4], [58, 46], [74, 44], [56.6, 13.6], [41.4, 10.6], [9, 26]).put("carton", [60.6, 70.6], [52, 70.4], [28.6, 20.6], [6, 34]).put("can", [21, 47], [44, 53], [62.6, 57], [70, 20], [11, 88]);
+
   return {
-    id: "werft", name: "Werft", style: "solids", w, d, cells, solids: k.s, openings: k.open, aim: { x: 42, z: 84 },
+    id: "werft", name: "Werft", style: "solids", w, d, cells, solids: k.s, openings: k.open, parts: k.parts, loose: k.loose, aim: { x: 42, z: 84 },
     spawns: [pts(36, 7, 5, 3), pts(34, 96, 5, 4)],
     sites: [{ id: "A", rect: { x0: 10, z0: 17, x1: 23, z1: 29 }, center: { x: 16.5, z: 24.5 }, y: 0 }, { id: "B", rect: { x0: 60, z0: 17, x1: 74, z1: 29 }, center: { x: 67, z: 23 }, y: 0 }],
     zones: [

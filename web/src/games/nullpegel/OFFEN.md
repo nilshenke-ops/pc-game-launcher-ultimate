@@ -26,6 +26,12 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Aufgeben** braucht alle Menschen des Teams, **Entfernen** mehr als die Hälfte. Bots stimmen nicht mit.
 - **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
 - **Werft:** Der Rumpf ist kein eigenes Schiff im Wasser, sondern liegt trocken im Dock und verbindet Kai und Kesselgasse. So bleibt er ein Weg und keine Falle.
+- **Türen:** [Benutzen] öffnet leise, Hineinlaufen stößt sie laut auf. Ein offener Flügel hält niemanden auf, damit niemand hängen bleibt. Beim Rundenstart ist alles wieder heil.
+- **Glas** hält Körper auf, aber keine Blicke. Kugeln gehen ohne Verlust hindurch, Bojen brechen es und werden langsamer.
+- **Brandöl:** „Glutflasche“ (Angriff, 400) und „Brandboje“ (Verteidigung, 500), gleiche Wirkung.
+- **Sprungwurf:** Wer bis 0,3 s nach dem Absprung loslässt, wirft immer vom selben Punkt des Sprungs.
+- **Geblendete Figuren** halten die Hand vors Gesicht. Der Arm schützt den Kopf aber nicht vor Treffern.
+- **Bild der eigenen Boje** ist ab Werk nur im Training an, weil es im Match ablenkt und ein zweites Mal zeichnet.
 - **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
 
 ## Hier nicht prüfbar

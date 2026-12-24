@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BLAST, ECON, TIMES } from "./data";
-import { Game, blastDamage, emptyInput } from "./game";
+import { Game, HOW, blastDamage, emptyInput } from "./game";
 import type { Player } from "./game";
 
 const run = (g: Game, s: number) => { for (let i = 0; i < Math.round(s / TIMES.tick); i++) g.step(); };
@@ -38,5 +38,13 @@ describe("nullpegel rounds and money", () => {
   });
   it("auto buy: a full set with much money, protection only with little, never more than allowed", () => {
     const { g, def } = start(), [a, b] = def; a.money = 16000; b.money = 1000; g.autoBuy(a); g.autoBuy(b); expect(a.primary?.id).toBe("lotse"); expect(a.helmet && a.kit).toBe(true); expect(a.nades.length).toBe(4); expect(b.primary).toBeNull(); expect(b.armor).toBe(100); expect(b.money).toBeGreaterThanOrEqual(0);
+  });
+});
+describe("nullpegel how it happened", () => {
+  it("smoke, blindness, jump, missing telescope, flash help and payback are noted with the kill", () => {
+    const g = new Game({ mode: "match", seed: 5, humans: 0 }); const a = g.players.find((p) => g.side(p) === 0)!, m = g.players.find((p) => g.side(p) === 0 && p !== a)!, v = g.players.find((p) => g.side(p) === 1)!; g.phase = "live"; g.events.length = 0;
+  a.primary = (g as unknown as { newGun(id: string, p: Player): Player["primary"] }).newGun("leuchtturm", a); a.zoom = 0; a.onGround = false; a.flashEnd = g.time + 2; v.flashEnd = g.time + 2; v.flashBy = m.id; a.nemesis = v.id; const before = m.stats.assists;
+    g.damage(v, a, 500, "chest", "leuchtturm", false, v.x, v.y + 1, v.z); const k = g.events.find((e) => e.t === "kill"); expect(k?.t === "kill" && k.how & (HOW.air | HOW.blind | HOW.noscope | HOW.flash | HOW.payback)).toBe(HOW.air | HOW.blind | HOW.noscope | HOW.flash | HOW.payback);
+    expect(m.stats.assists).toBe(before + 1); expect(a.nemesis).toBe(-1); expect(v.nemesis).toBe(a.id);
   });
 });

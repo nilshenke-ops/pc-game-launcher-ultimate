@@ -14,6 +14,7 @@ import { Engine, WNAME } from "./client/engine";
 import type { Hud } from "./client/engine";
 import { icon } from "./client/icons";
 import { ABOUT, goods } from "./client/infos";
+import { drawCross, fromCode, SHAPES, toCode } from "./client/xhair";
 import { LoadoutView } from "./Loadout";
 import { ACTION_LABEL, DEFAULTS, DEFAULT_KEYS, keyName, loadSettings, saveSettings } from "./client/settings";
 import type { Action, Settings } from "./client/settings";
@@ -265,9 +266,10 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   const lowHp = h.hp <= 25;
   let hint = "";
   if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
-  else if (h.alive && h.resonator && h.phase === "live") hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
+  else if (h.alive && h.resonator && h.phase === "live" && !h.door) hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
   else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
+  else if (h.door) hint = h.door === 1 ? L(`[${kn(s.keys.use)}] Tür leise öffnen`, `[${kn(s.keys.use)}] open door quietly`) : L(`[${kn(s.keys.use)}] Tür schließen`, `[${kn(s.keys.use)}] close door`);
   else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü${h.buyLeft < 999 ? ` · noch ${Math.ceil(h.buyLeft)} s` : ""}`, `[${kn(s.keys.buy)}] buy menu${h.buyLeft < 999 ? ` · ${Math.ceil(h.buyLeft)} s left` : ""}`);
   return (
     <div className={`np-hud ${h.recap ? "down" : ""}`}>
@@ -282,7 +284,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       </div>
       {h.zone && <div className="np-zone"><span>{h.zone}</span></div>}
       {s.showFps && <div className="np-fps">{h.fps} FPS</div>}
-      <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}</span><em>{icon(k.w) ? <img className="np-ico" src={icon(k.w)} alt={WNAME(k.w)} /> : WNAME(k.w)}{k.head ? " ◎" : ""}{k.wall ? " ⟂" : ""}</em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
+      <div className="np-feed">{h.killfeed.map((k, i) => <div key={`${k.t}-${i}`} className={`np-kill ${k.me ? "me" : ""}`}><span className={k.kTeam === 0 ? "dw" : k.kTeam === 1 ? "br" : ""}>{k.killer}{k.help && <small> + {k.help}</small>}</span><em>{icon(k.w) ? <img className="np-ico" src={icon(k.w)} alt={WNAME(k.w)} /> : WNAME(k.w)}<KillMarks k={k} L={L} /></em><span className={k.vTeam === 0 ? "dw" : "br"}>{k.victim}</span></div>)}</div>
       <div className="np-radio">{h.radio.map((r, i) => <div key={`${r.t}-${i}`}>{r.who && <b>{r.who}:</b>} {r.text}</div>)}</div>
       {h.banner && <div className={`np-banner ${h.banner.tone}`} key={h.banner.t}><b>{h.banner.title}</b>{h.banner.sub && <small>{h.banner.sub}</small>}</div>}
       {h.medals.length > 0 && !h.recap && <div className="np-medals">{h.medals.map((m) => <div key={`${m.t}-${m.de}`}><b>{L(m.de, m.en)}</b><small>+{m.xp} XP</small></div>)}</div>}
@@ -320,7 +322,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
 function Pips({ n, side }: { n: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
 
 // ---------------------------------------------------------------- buy menu
-const itemName = (it: BuyItem, lang: string) => goods(it, lang === "en");
+const itemName = (it: BuyItem, lang: string, side?: number) => goods(it, lang === "en", side);
 function itemSub(it: BuyItem, lang: string, values = false) {
   const en = lang === "en";
   if (it in WEAPONS && !values) return ABOUT[it as WeaponId][en ? 1 : 0];
@@ -378,7 +380,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
                 return (
                   <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""} ${icon(it) ? "" : "plain"} ${me.wish === it ? "wished" : ""}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
                     <span className="k">{cat === ci ? ii + 1 : ""}</span>
-                    {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang, values)}</small></span>
+                    {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang, g.side(to))}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang, values)}</small></span>
                     <span className="p">{free ? "—" : g.priceFor(to, it)}</span>
                     {ref && <span className="r" onClick={(ev) => { ev.stopPropagation(); act(it, true); }} title={L("Zurückgeben", "Refund")}>↺</span>}
                   </button>
@@ -474,6 +476,9 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
         <div className="np-settings-body">
           {tab === "ctl" && <>
             <Slider label={L("Mausempfindlichkeit", "Mouse sensitivity")} value={s.sens} min={0.1} max={4} step={0.05} onChange={(v) => set({ ...s, sens: v })} fmt={(v) => v.toFixed(2)} />
+            <Slider label={L("Dasselbe in der Zählung anderer Taktik-Shooter (0,022° je Schritt)", "The same as other tactical shooters count it (0.022° per step)")} value={Math.round(s.sens * STEP / OTHER * 100) / 100} min={0.3} max={11} step={0.05} onChange={(v) => set({ ...s, sens: v * OTHER / STEP })} fmt={(v) => v.toFixed(2)} />
+            <Slider label={L("Auflösung deiner Maus", "Resolution of your mouse")} value={s.dpi} min={400} max={3200} step={50} onChange={(v) => set({ ...s, dpi: v })} fmt={(v) => `${v} dpi`} />
+            <p className="np-note">{L(`Eine ganze Drehung braucht ${(2 * Math.PI / (s.sens * STEP) / s.dpi * 2.54).toFixed(1).replace(".", ",")} cm Mausweg.`, `A full turn takes ${(2 * Math.PI / (s.sens * STEP) / s.dpi * 2.54).toFixed(1)} cm of mouse travel.`)}</p>
             <Slider label={L("Sichtfeld (horizontal)", "Field of view (horizontal)")} value={s.fov} min={70} max={110} step={1} onChange={(v) => set({ ...s, fov: v })} fmt={(v) => `${v}°`} />
             <Slider label={L("Empfindlichkeit im Zielfernrohr", "Telescope sensitivity")} value={s.scopeSens} min={0.2} max={2.5} step={0.05} onChange={(v) => set({ ...s, scopeSens: v })} fmt={(v) => v.toFixed(2)} />
             <Toggle label={L("Leises Nachladen umschalten statt halten", "Toggle quiet reload instead of holding")} sub={L("Beim Nachladen noch einmal tippen: leise. Noch einmal: wieder schnell.", "Tap again while reloading: quiet. Once more: fast again.")} value={s.quietToggle} onChange={(v) => set({ ...s, quietToggle: v })} />
@@ -503,6 +508,8 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <Toggle label={L("Schatten", "Shadows")} value={s.shadows} onChange={(v) => set({ ...s, shadows: v })} />
             <label className="np-label">{L("Bildrate begrenzen", "Frame rate limit")}</label>
             <Seg value={s.fpsCap} onChange={(v) => set({ ...s, fpsCap: v })} options={[{ v: 0, label: L("Bildschirm", "Display") }, { v: 30, label: "30" }, { v: 60, label: "60" }, { v: 120, label: "120" }]} />
+            <label className="np-label">{L("Kleines Bild der eigenen Boje nach dem Wurf", "Small picture of your grenade after the throw")}</label>
+            <Seg value={s.nadeCam} onChange={(v) => set({ ...s, nadeCam: v })} options={[{ v: 0, label: L("Aus", "Off") }, { v: 1, label: L("Im Training", "In training") }, { v: 2, label: L("Immer", "Always") }]} />
             <Toggle label={L("Bildrate anzeigen", "Show frame rate")} value={s.showFps} onChange={(v) => set({ ...s, showFps: v })} />
           </>}
           {tab === "snd" && <>
@@ -517,6 +524,14 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
           {tab === "misc" && <>
             <label className="np-label">{L("Sprache", "Language")}</label>
             <Seg value={s.lang} onChange={(v) => set({ ...s, lang: v })} options={[{ v: "de", label: "Deutsch" }, { v: "en", label: "English" }]} />
+            <label className="np-label">{L("Radar", "Radar")}</label>
+            <Seg value={s.radar.square ? 1 : 0} onChange={(v) => set({ ...s, radar: { ...s.radar, square: !!v } })} options={[{ v: 0, label: L("Rund", "Round") }, { v: 1, label: L("Eckig", "Square") }]} />
+            <Toggle label={L("Radar steht fest", "Radar does not turn")} sub={L("Norden bleibt oben, dein Pfeil dreht sich.", "North stays up, your arrow turns.")} value={s.radar.fixed} onChange={(v) => set({ ...s, radar: { ...s.radar, fixed: v } })} />
+            <Slider label={L("Vergrößerung des Radars", "Radar magnification")} value={s.radar.zoom} min={0.5} max={1.6} step={0.05} onChange={(v) => set({ ...s, radar: { ...s.radar, zoom: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Slider label={L("Deckkraft des Radars", "Radar opacity")} value={s.radar.back} min={0.2} max={1} step={0.05} onChange={(v) => set({ ...s, radar: { ...s.radar, back: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Toggle label={L("Gedämpfter Blitz", "Muted flash")} sub={L("dunkel statt weiß, blendet genauso lange", "dark instead of white, blinds just as long")} value={s.darkFlash} onChange={(v) => set({ ...s, darkFlash: v })} />
+            <Toggle label={L("Kein Blut", "No blood")} sub={L("heller Staub zeigt Treffer", "pale dust shows hits")} value={s.noBlood} onChange={(v) => set({ ...s, noBlood: v })} />
+            <Slider label={L("Wackeln des Bildes", "Picture shake")} value={s.shake} min={0} max={1} step={0.1} onChange={(v) => set({ ...s, shake: v })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Toggle label={L("Farbenblind-Modus", "Colour-blind mode")} sub={L("Gegner weiß markiert, Teams mit Formen statt nur Farben", "enemies marked white, teams with shapes, not only colours")} value={s.colorblind} onChange={(v) => set({ ...s, colorblind: v })} />
             <button className="np-btn ghost sm" onClick={() => set({ ...DEFAULTS, lang: s.lang })}>{L("Alles zurücksetzen", "Reset everything")}</button>
           </>}
@@ -526,6 +541,33 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
     </div>
   );
 }
+/** Small signs in the kill feed; every one has a name for screen readers and on hover. */
+const MARKS: [string, string, string][] = [
+  ["M8 2a5 5 0 0 0-5 5c0 2 1 3 2 4v3h6v-3c1-1 2-2 2-4a5 5 0 0 0-5-5zM6 8h1M9 8h1", "Kopftreffer", "Headshot"],
+  ["M3 2v12M3 8h10M10 5l3 3-3 3M6 2v3M6 11v3", "Durch die Wand", "Through the wall"],
+  ["M4 12a3 3 0 0 1 0-6 4 4 0 0 1 7-1 3 3 0 0 1 1 7z", "Durch den Rauch", "Through smoke"],
+  ["M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5zM2 14L14 2", "Geblendet geschossen", "Fired while blinded"],
+  ["M8 13V3M4 7l4-4 4 4M3 15h10", "In der Luft", "In the air"],
+  ["M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3zM2 2l12 12", "Ohne Zielfernrohr", "Without telescope"],
+  ["M8 1v3M8 12v3M1 8h3M12 8h3M3 3l2 2M11 11l2 2M13 3l-2 2M5 11l-2 2", "Mithilfe durch Blitz", "Flash assist"],
+  ["M3 8a5 5 0 1 1 2 4M3 13V9h4", "Vergeltung", "Payback"],
+];
+function KillMarks({ k, L }: { k: { head: boolean; wall: boolean; how: number }; L: (d: string, e: string) => string }) {
+  const on = [k.head, k.wall, ...[0, 1, 2, 3, 4, 5].map((i) => !!(k.how & (1 << i)))];
+  return <>{MARKS.map(([d, de, en], i) => on[i] && <svg key={de} className="np-mark" viewBox="0 0 16 16" role="img" aria-label={L(de, en)}><title>{L(de, en)}</title><path d={d} /></svg>)}</>;
+}
+/** One step of the mouse turns by this many radians at sensitivity 1; the other scale is the 0.022° per step of common shooters. */
+const STEP = 0.0011, OTHER = 0.022 * Math.PI / 180;
+function CrossCode({ L, ch, take }: { L: (d: string, e: string) => string; ch: Settings["crosshair"]; take: (c: Settings["crosshair"]) => void }) {
+  const [text, setText] = useState(""), [note, setNote] = useState(""), code = toCode(ch);
+  return <div className="np-code">
+    <label>{L("Dein Code", "Your code")}<input readOnly value={code} onFocus={(e) => e.target.select()} /></label>
+    <button className="np-btn" onClick={() => { navigator.clipboard?.writeText(code).then(() => setNote(L("Kopiert.", "Copied.")), () => setNote(L("Bitte von Hand markieren und kopieren.", "Please select and copy by hand."))) ?? setNote(L("Bitte von Hand markieren und kopieren.", "Please select and copy by hand.")); }}>{L("Kopieren", "Copy")}</button>
+    <label>{L("Anderen Code", "Another code")}<input value={text} placeholder="NP-…" onChange={(e) => setText(e.target.value)} /></label>
+    <button className="np-btn" disabled={!text.trim()} onClick={() => { const c = fromCode(text); if (c) { take(c); setText(""); } setNote(c ? L("Übernommen.", "Applied.") : L("Diesen Code gibt es nicht.", "There is no such code.")); }}>{L("Übernehmen", "Apply")}</button>
+    <p className="np-note" role="status">{note}</p>
+  </div>;
+}
 function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s: Settings; set: (s: Settings) => void }) {
   const ref = useRef<HTMLCanvasElement>(null), ch = s.crosshair, upd = (p: Partial<Settings["crosshair"]>) => set({ ...s, crosshair: { ...ch, ...p } });
   useEffect(() => {
@@ -533,13 +575,10 @@ function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
       const x = c.getContext("2d")!, W = c.width = c.clientWidth * 2, H = c.height = c.clientHeight * 2; x.scale(2, 2);
-      const gr = x.createLinearGradient(0, 0, 0, H / 2); gr.addColorStop(0, "#5d7180"); gr.addColorStop(1, "#2b3439"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-      x.fillStyle = "#8a979c"; x.fillRect(0, H / 4, W / 2, H / 4);
-      const cx = W / 4, cy = H / 4, sp = ch.dynamic ? (Math.sin(t / 500) * 0.5 + 0.5) * 12 : 0, gap = ch.gap + sp, len = ch.size, th = ch.thick;
-      x.globalAlpha = ch.alpha;
-      const bar = (bx: number, by: number, w: number, h: number) => { if (ch.outline) { x.fillStyle = "rgba(0,0,0,0.85)"; x.fillRect(bx - 1, by - 1, w + 2, h + 2); } x.fillStyle = ch.color; x.fillRect(bx, by, w, h); };
-      bar(cx - gap - len, cy - th / 2, len, th); bar(cx + gap, cy - th / 2, len, th); bar(cx - th / 2, cy - gap - len, th, len); bar(cx - th / 2, cy + gap, th, len); if (ch.dot) bar(cx - th / 2, cy - th / 2, th, th);
-      x.globalAlpha = 1;
+      // the same crosshair on bright sky, brick and in a dark room
+      const w = W / 2, h = H / 2, spread = ch.dynamic ? (Math.sin(t / 500) * 0.5 + 0.5) * 12 : 0;
+      [["#a9c4dc", "#dfe8ec"], ["#a0563f", "#8b4836"], ["#23292c", "#14181a"]].forEach(([a, b], i) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); x.fillStyle = gr; x.fillRect(w / 3 * i, 0, w / 3 + 1, h); });
+      for (const i of [0, 1, 2]) { x.save(); x.beginPath(); x.rect(w / 3 * i, 0, w / 3, h); x.clip(); drawCross(x, ch, w / 3 * (i + 0.5), h / 2, spread); x.restore(); }
     };
     raf = requestAnimationFrame(draw); return () => cancelAnimationFrame(raf);
   }, [ch]);
@@ -547,6 +586,7 @@ function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s
   return <div className="np-xh">
     <canvas ref={ref} className="np-xh-prev" />
     <div>
+      <div className="np-shapes">{SHAPES.map(([de, en], i) => <button key={de} className={ch.shape === i ? "on" : ""} aria-pressed={ch.shape === i} onClick={() => upd({ shape: i })}>{L(de, en)}</button>)}</div>
       <Slider label={L("Länge", "Length")} value={ch.size} min={1} max={20} step={1} onChange={(v) => upd({ size: v })} />
       <Slider label={L("Dicke", "Thickness")} value={ch.thick} min={1} max={6} step={0.5} onChange={(v) => upd({ thick: v })} />
       <Slider label={L("Abstand", "Gap")} value={ch.gap} min={0} max={14} step={1} onChange={(v) => upd({ gap: v })} />
@@ -555,6 +595,8 @@ function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s
       <Toggle label={L("Punkt in der Mitte", "Centre dot")} value={ch.dot} onChange={(v) => upd({ dot: v })} />
       <Toggle label={L("Umriss", "Outline")} value={ch.outline} onChange={(v) => upd({ outline: v })} />
       <Toggle label={L("Dynamisch (zeigt Streuung)", "Dynamic (shows spread)")} value={ch.dynamic} onChange={(v) => upd({ dynamic: v })} />
+      <Toggle label={L("Rückstoß folgen", "Follow the recoil")} value={ch.recoil} onChange={(v) => upd({ recoil: v })} />
+      <CrossCode L={L} ch={ch} take={(c) => set({ ...s, crosshair: c })} />
       <Toggle label={L("Streukreis einblenden", "Show spread circle")} value={s.showSpread} onChange={(v) => set({ ...s, showSpread: v })} />
     </div>
   </div>;

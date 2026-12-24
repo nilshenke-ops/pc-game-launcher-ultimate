@@ -5,6 +5,7 @@ export type { Mat, Solid, TraceHit } from "./world";
 import type { World } from "./world";
 import type { Way } from "./nav";
 import type { Opening } from "./build";
+import type { LooseDef, PartDef } from "./parts";
 import { buildSiel } from "./maps/siel";
 import { buildWerft } from "./maps/werft";
 export interface Cell { top: number; mat: Mat; ch: string }
@@ -13,7 +14,7 @@ export type MapId = "siel" | "werft";
 /** A place; y only where several storeys lie above each other. */
 export interface Pt { x: number; z: number; y?: number }
 export interface MapDef {
-  id: MapId; name: string; /** How the picture is built: from the ground raster (town) or from the solids. */ style?: "solids"; w: number; d: number; cells: Cell[]; /** Everything above the ground: walls, floors, roofs, bridges, stairs. */ solids?: Solid[]; openings?: Opening[];
+  id: MapId; name: string; /** How the picture is built: from the ground raster (town) or from the solids. */ style?: "solids"; w: number; d: number; cells: Cell[]; /** Everything above the ground: walls, floors, roofs, bridges, stairs. */ solids?: Solid[]; openings?: Opening[]; /** Doors, panes, vent covers, and light things lying about. */ parts?: PartDef[]; loose?: LooseDef[];
   spawns: [Pt[], Pt[]]; // [defence, attack]
   sites: { id: "A" | "B"; rect: Rect; center: Pt; y?: number }[];
   zones: { name: string; en: string; rect: Rect; /** Only between these heights. */ y0?: number; y1?: number; /** Under a roof. */ inside?: boolean }[];

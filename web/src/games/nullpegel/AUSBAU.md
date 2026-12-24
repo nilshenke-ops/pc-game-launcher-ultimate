@@ -96,16 +96,16 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 10. Granaten und Gelände
 
-- [ ] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich. → *Stand:* füllt Räume in drei Richtungen und fließt durch Türen und Treppen, Darstellung mit Licht folgt
-- [ ] **Licht im Rauch:** Sonne, Schatten, Mündungsfeuer und Brände färben ihn.
-- [ ] **Blitzboje:** Stärke nach Winkel, Abstand und Hindernissen, Nachbild, Pfeifen im Ohr, Figur hält die Hand vors Gesicht.
+- [x] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich. → *Stand:* füllt Räume in drei Richtungen und fließt durch Türen und Treppen, Darstellung mit Licht folgt
+- [x] **Licht im Rauch:** Sonne, Schatten, Mündungsfeuer und Brände färben ihn.
+- [x] **Blitzboje:** Stärke nach Winkel, Abstand und Hindernissen, Nachbild, Pfeifen im Ohr, Figur hält die Hand vors Gesicht.
 - [ ] **Sprengboje:** Schaden mit Panzerung und Deckung, Druckwelle bewegt lose Gegenstände.
-- [ ] **Brandöl:** zwei Varianten je Seite mit gleicher Wirkung und eigenem Preis (Angriff 400, Verteidigung 500), breitet sich über Boden und Stufen aus, wird vom Rauch gelöscht.
+- [x] **Brandöl:** zwei Varianten je Seite mit gleicher Wirkung und eigenem Preis (Angriff 400, Verteidigung 500), breitet sich über Boden und Stufen aus, wird vom Rauch gelöscht.
 - [ ] **Klangköder:** täuscht deine Waffe vor, erscheint auf dem Radar.
-- [ ] **Werfen:** weit, kurz, mittel, Sprungwurf mit immer gleichem Ergebnis, sichtbare Flugbahn beim Zielen nur im Training. Übergeben durch Fallenlassen.
-- [ ] **Tragegrenze:** 4 insgesamt, 2 Blitzbojen, sonst je 1.
-- [ ] **Bild-im-Bild:** kleine Ansicht der Granate nach dem Wurf, einstellbar.
-- [ ] **Bewegliche Welt:** Türen zum Öffnen und Aufstoßen, zerbrechendes Glas, Lüftungsgitter, leichte Gegenstände mit Physik. Alles ist für alle gleich.
+- [x] **Werfen:** weit, kurz, mittel, Sprungwurf mit immer gleichem Ergebnis, sichtbare Flugbahn beim Zielen nur im Training. Übergeben durch Fallenlassen.
+- [x] **Tragegrenze:** 4 insgesamt, 2 Blitzbojen, sonst je 1.
+- [x] **Bild-im-Bild:** kleine Ansicht der Granate nach dem Wurf, einstellbar.
+- [x] **Bewegliche Welt:** Türen zum Öffnen und Aufstoßen, zerbrechendes Glas, Lüftungsgitter, leichte Gegenstände mit Physik. Alles ist für alle gleich.
 - [ ] **Flut:** bleibt das Markenzeichen. Wasser verändert Wege, macht laut und bremst. Nur auf Karten, die dafür gebaut sind, und im gewerteten Spiel abschaltbar.
 
 ## 11. Runden, Geld und Kaufen
@@ -176,7 +176,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] **2 Geiselkarten**, **2 kleine Karten** für 2 gegen 2, **2 Karten** für das Wettrüsten
 - [ ] **15 kleine Arenen** für den Modus „Sturmlauf“
 - [ ] **Trainingsgelände** und Übungsmodus auf jeder Karte
-- [ ] Jede Karte wird mit mindestens 200 Bot-Matches gemessen. Angriff gewinnt 46 bis 54 % der Runden, ohne versteckte Vor- oder Nachteile. Entferne `SIDE_EDGE`, sobald die Karten von selbst ausgeglichen sind.
+- [ ] Jede Karte wird mit mindestens 200 Bot-Matches gemessen. Angriff gewinnt 46 bis 54 % der Runden, ohne versteckte Vor- oder Nachteile. Entferne `SIDE_EDGE`, sobald die Karten von selbst ausgeglichen sind. → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %; danach je Stufe nachgestellt (40 Matches: 48,4 und 47,8 %); `SIDE_EDGE` bleibt noch
 
 ## 13. Spielmodi
 
@@ -198,8 +198,8 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 - [ ] Ruhige, klare Anzeige: unten Leben und Weste mit Helm, rechts Munition und Magazine, darüber Waffen als Umrisse, oben Spielstand, Zeit und Porträts aller zehn mit Leben und Zustand des eigenen Teams
 - [ ] Mindestens 14 Pixel Schrift bei 1080p, ausreichender Kontrast auf jedem Hintergrund, Größe, Farbe und Deckkraft einstellbar
-- [ ] **Radar:** rund oder eckig, drehend oder fest, Zoom, ganze Karte, Ebenen, Schusswarnung, letzte bekannte Position, Kreis für die Hörweite der eigenen Schritte, Bojen und Resonatorträger
-- [ ] **Killfeed:** Symbole für Kopf, Wand, Rauch, blind, in der Luft, ohne Zielfernrohr, Mithilfe durch Blitz, Vergeltung
+- [ ] **Radar:** rund oder eckig, drehend oder fest, Zoom, ganze Karte, Ebenen, Schusswarnung, letzte bekannte Position, Kreis für die Hörweite der eigenen Schritte, Bojen und Resonatorträger → *Stand:* rund/eckig, drehend/fest, Zoom, Stockwerke, letzte bekannte Position, Hörweite, Bojen und Träger laufen; ganze Karte und Schusswarnung fehlen
+- [x] **Killfeed:** Symbole für Kopf, Wand, Rauch, blind, in der Luft, ohne Zielfernrohr, Mithilfe durch Blitz, Vergeltung
 - [ ] **Rundenende:** Sieger, Grund, wichtigste Person mit Leistung und Musik, danach dein Schadensbericht mit gegebenem und erhaltenem Schaden je Gegner
 - [ ] **Tod:** Blick auf den Gegner mit Waffe, Leben und Entfernung, dann Zuschauen
 - [ ] **Punktetabelle:** Abschüsse, Tode, Mithilfe, Kopfquote, Schaden je Runde, Geld, Ausrüstung, Ping, Stummschalten, Profil, Rundenverlauf mit Grund
@@ -207,8 +207,8 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ### Fadenkreuz und Sicht
 
-- [ ] 9 Formen, Maße in Pixeln, negativer Innenabstand ausgeschlossen, Farbe, Umriss, Punkt, T-Form, Rückstoß folgen
-- [ ] Eigene Einstellung für Zielfernrohr, Live-Vorschau auf mehreren Hintergründen, Teilen als Code, Fadenkreuz eines anderen übernehmen
+- [x] 9 Formen, Maße in Pixeln, negativer Innenabstand ausgeschlossen, Farbe, Umriss, Punkt, T-Form, Rückstoß folgen
+- [ ] Eigene Einstellung für Zielfernrohr, Live-Vorschau auf mehreren Hintergründen, Teilen als Code, Fadenkreuz eines anderen übernehmen → *Stand:* Vorschau auf drei Hintergründen und Code laufen; Zielfernrohr und Übernehmen im Match fehlen
 - [ ] **Waffenansicht:** Sichtfeld, Abstand, Höhe, links oder rechts, Tastendruck zum Wechseln der Hand
 
 ### Menüs
@@ -227,7 +227,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] **Figuren:** je Seite mindestens 5 unterscheidbare, klar erkennbare Trupps. Weiche Übergänge zwischen Laufen, Ducken, Springen, Nachladen, Werfen, Zucken und Sterben, passende Füße auf Stufen
 - [ ] **Waffen in der Hand:** Hände greifen genau, Magazin, Verschluss und Abzug bewegen sich, Nachladen mit vollem und leerem Magazin unterscheidet sich, mehrere Betrachten-Bewegungen
 - [ ] **Wirkung:** Einschüsse je Material, Splitter, Staub, Funken, Hülsen mit Physik, Rauch an der Mündung, gut sichtbare Trefferspuren
-- [ ] **Blut** dezent, abschaltbar, durch hellen Staub ersetzbar
+- [x] **Blut** dezent, abschaltbar, durch hellen Staub ersetzbar
 - [ ] **Stufen:** Niedrig bis Extra hoch mit Kantenglättung, Schärfung, Bildskalierung. Niedrige Stufen zeigen Rauch, Figuren und Deckung genauso wie hohe.
 - [ ] **Bildschirm:** 16:9, 21:9, 4:3 gestreckt, Vollbild, bis 240 Bilder pro Sekunde
 - [ ] **Leistung:** 144 Bilder pro Sekunde auf einem üblichen Spiele-PC, 60 auf einem Laptop mit eingebauter Grafik bei mittlerer Stufe, 60 auf aktuellen iPads, 30 auf Mittelklasse-Handys. Nutze WebGPU, wenn vorhanden, sonst WebGL 2.
@@ -294,10 +294,10 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 22. Barrierefreiheit und Geräte
 
-- [ ] Farbhilfen, Untertitel mit Richtung, Geräuschanzeige, Größe der Anzeige, weniger Wackeln, gedämpfter Blitz (dunkel statt weiß), Halten oder Umschalten
+- [ ] Farbhilfen, Untertitel mit Richtung, Geräuschanzeige, Größe der Anzeige, weniger Wackeln, gedämpfter Blitz (dunkel statt weiß), Halten oder Umschalten → *Stand:* gedämpfter Blitz und weniger Wackeln laufen
 - [ ] Touch mit frei verschiebbaren Knöpfen, Zielen durch Neigen, einstellbare Zielhilfe nur in Matches mit Touch-Geräten oder Bots
 - [ ] Controller mit Kurven, Totzone, Vibration und Zielhilfe
-- [ ] Maus: Rohdaten, Umrechnung aus CS2-Empfindlichkeit, sodass dieselbe Zahl dieselbe Drehung ergibt, Drehung in cm anzeigen
+- [x] Maus: Rohdaten, Umrechnung aus CS2-Empfindlichkeit, sodass dieselbe Zahl dieselbe Drehung ergibt, Drehung in cm anzeigen
 - [ ] Alle neuen Texte auf Deutsch und Englisch
 
 ## 23. Reihenfolge

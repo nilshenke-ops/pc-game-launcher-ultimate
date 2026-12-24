@@ -10,7 +10,9 @@ const N8: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1
 export class Nav {
   /** Per node: cell, height, needs ducking, next to a wall. */ cell: number[] = []; y: number[] = []; low: boolean[] = []; wall: boolean[] = [];
   /** Per node: target, price, kind – three numbers a link. */ links: number[][] = []; private at: number[][]; private seen: Uint32Array; private cost: Float32Array; private from: Int32Array; private how: Uint8Array; private run = 0; private open = new Heap();
+  /** The match that asks: its fires make ways dearer. */ live: World;
   constructor(private w: World) {
+    this.live = w;
     const W = w.w, D = w.d, at: number[][] = this.at = Array.from({ length: W * D }, () => []);
     for (let z = 1; z < D - 1; z++) for (let x = 1; x < W - 1; x++) for (const y of this.floors(x, z)) { const cx = x + 0.5, cz = z + 0.5; if (!this.fits(cx, cz, R, y, 0.5, DUCK)) continue; at[z * W + x].push(this.y.length); this.cell.push(z * W + x); this.y.push(y); this.low.push(!this.fits(cx, cz, R, y, 0.5, TALL)); this.wall.push(false); this.links.push([]); }
     for (let i = 0; i < this.y.length; i++) this.link(i);
@@ -63,7 +65,7 @@ export class Nav {
     while (open.size && it++ < 40000) {
       const c = open.pop(); if (closed.has(c)) continue; closed.add(c);
       if (c === t) { const p: Way[] = []; for (let n = t; n !== s; n = from[n]) p.push({ ...this.point(n), how: HOW[how[n]], low: this.low[n] }); return p.reverse(); }
-      const l = this.links[c]; for (let k = 0; k < l.length; k += 3) { const n = l[k]; let g = cost[c] + l[k + 1] + (this.wall[n] ? 0.6 : 0); if (seen[n] === run && cost[n] <= g) continue; const f = w.vox(this.cell[n] % W, this.y[n] + 0.3, (this.cell[n] / W) | 0); if (f >= 0 && w.fire[f] > 0) { g += 30; if (seen[n] === run && cost[n] <= g) continue; } seen[n] = run; cost[n] = g; from[n] = c; how[n] = l[k + 2]; open.push(n, g + h(n)); }
+      const l = this.links[c]; for (let k = 0; k < l.length; k += 3) { const n = l[k]; let g = cost[c] + l[k + 1] + (this.wall[n] ? 0.6 : 0); if (seen[n] === run && cost[n] <= g) continue; const f = w.vox(this.cell[n] % W, this.y[n] + 0.3, (this.cell[n] / W) | 0); if (f >= 0 && this.live.fire[f] > 0) { g += 30; if (seen[n] === run && cost[n] <= g) continue; } seen[n] = run; cost[n] = g; from[n] = c; how[n] = l[k + 2]; open.push(n, g + h(n)); }
     }
     return null;
   }
