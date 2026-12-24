@@ -1,5 +1,38 @@
 [
   {
+    "version": "3.230.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.0/PCGameLauncherCompanion.exe",
+    "size": 142942251,
+    "sha256": "31856e0c8b64cab5f6e345109e4e25c983ab1aeeea7e913994d1c65d096c27ac",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.230.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.0/PCGameLauncherCompanion-3.230.0-win-x64.zip",
+      "size": 137213111,
+      "sha256": "3a2b387a9e53aa5aff55688d2cb64a1100e769ffc371c68c336232c05b77bbf3"
+    },
+    "notes": "ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen. · Zwölf Runden in vier Abschnitten vom Promenadendeck bis zum Tiefsee-Tresor, vier Enden und eine Endlosfahrt. Räume und Tische werden jede Runde neu gewürfelt. · Ein Hafen zwischen den Runden: Laden mit 25 Gegenständen und vier Verbesserungen, Kleiderkiste, Pfandpresse, Büro mit 42 Aufträgen und Beiboot.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen.",
+        "Zwölf Runden in vier Abschnitten vom Promenadendeck bis zum Tiefsee-Tresor, vier Enden und eine Endlosfahrt. Räume und Tische werden jede Runde neu gewürfelt.",
+        "Ein Hafen zwischen den Runden: Laden mit 25 Gegenständen und vier Verbesserungen, Kleiderkiste, Pfandpresse, Büro mit 42 Aufträgen und Beiboot.",
+        "56 Erfolge, 20 Gesten, über 100 Kleidungsstücke, 8 Jobs zum Anpacken, 10 Ereignisse, Aufzug und ein versteckter Raum je Abschnitt.",
+        "Drei Spielstände, auf Wunsch im Konto. Rundenzeit, Schwierigkeit und Startgeld sind einstellbar.",
+        "14 Sprachen, spielbare Einführung, Karte, Nachschlagewerk, frei belegbare Tasten für Tastatur und Controller, Schriftgröße, Untertitel und Farbhilfe."
+      ],
+      "verbessert": [
+        "Chips wachsen mit der Rechnung, und jeder Tisch zeigt genau den Betrag, der gebucht wurde.",
+        "Der Start lädt rund 6 MB, spätere Räume und Musik kommen im Hintergrund nach.",
+        "Der Laden bietet nur an, was zur Zahl der Personen passt."
+      ],
+      "behoben": []
+    },
+    "signature": "Jbx3lg3f3OGxURoUiHoIPuPqj7Bj521DjADEVuaEOegpvESOb29zwv2IVD6737B4ICh0IMn2Jm6GNSLEniVh6Q=="
+  },
+  {
     "version": "3.229.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1366,29 +1399,5 @@
       ]
     },
     "signature": "YQX94AQkWRSbMtvN1P+xCJ2sS4WjYAJEnyebtX4MrXm+1Zqm9V//Aflcd6kDsC+ksIahuxsI78EJ5PWOuzaICg=="
-  },
-  {
-    "version": "3.184.1",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion.exe",
-    "size": 109586288,
-    "sha256": "ece499bd300a99e59cc90f5dccdfa25999e8c883783c7eb6bca3f1f5165775cc",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.184.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.1/PCGameLauncherCompanion-3.184.1-win-x64.zip",
-      "size": 103846768,
-      "sha256": "b8c277b9483bfc527e42b099a79acb84cac01fed1c0cd7d4b61b0f88e0a98934"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Ein abgelehnter ElevenLabs-Schlüssel zeigt keinen Fehler mehr: Stimme und Spracherkennung wechseln von selbst auf „Automatisch“ (VoiceStudio am PC, sonst lokal)."
-      ]
-    },
-    "signature": "qze8H2B4V+FsITxKrsLhl8+Tre2V0eSJMicqn2xOT1yKKhKh83RIRStmNllAWZ/peVbKQV2am5DjL1r+OdRhYg=="
   }
 ]
