@@ -41,7 +41,7 @@ export const en: Texts = {
   turn: { title: "Turn your device", text: "This ship only sails sideways. In landscape you see enough of the deck.", go: "Play in landscape", lock: "Nothing happens? Turn off the rotation lock in the control centre." },
   download: {
     title: "Download it if you like", free: "You don't have to: the game runs entirely in the browser.",
-    store: "Save on this device", size: "About 9 MB. It then starts faster, and you can play alone without internet. With friends you still need a connection.",
+    store: "Save on this device", size: "About 6 MB. It then starts faster, and you can play alone without internet. With friends you still need a connection.",
     busy: "Saving … {n} %", stored: "Saved. Playing alone now works without internet.", remove: "Delete again", failed: "That did not work. Check the connection and the free space.",
     never: "This browser cannot save the game. You can still play.",
     app: "As its own icon", install: "Add as an app", installed: "Already running as an app.",

@@ -43,7 +43,7 @@ export const ptBR: Texts = {
   turn: { title: "Vire o aparelho", text: "Este navio só anda deitado. Assim você vê bastante convés.", go: "Jogar deitado", lock: "Nada acontece? Desligue a trava de rotação na central de controle." },
   download: {
     title: "Baixe se quiser", free: "Não precisa: o jogo roda inteiro no navegador.",
-    store: "Salvar neste aparelho", size: "Cerca de 9 MB. Depois ele abre mais rápido e dá para jogar sozinho sem internet. Com amigos ainda precisa de conexão.",
+    store: "Salvar neste aparelho", size: "Cerca de 6 MB. Depois ele abre mais rápido e dá para jogar sozinho sem internet. Com amigos ainda precisa de conexão.",
     busy: "Salvando … {n} %", stored: "Salvo. Agora dá para jogar sozinho sem internet.", remove: "Apagar de novo", failed: "Não deu certo. Confira a conexão e o espaço livre.",
     never: "Este navegador não consegue salvar o jogo. Você pode jogar mesmo assim.",
     app: "Com ícone próprio", install: "Adicionar como aplicativo", installed: "Já roda como aplicativo.",

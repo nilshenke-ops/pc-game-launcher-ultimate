@@ -43,7 +43,7 @@ export const it: Texts = {
   turn: { title: "Gira il dispositivo", text: "Questa nave viaggia solo in orizzontale. Così vedi abbastanza ponte.", go: "Gioca in orizzontale", lock: "Non succede niente? Disattiva il blocco della rotazione nel centro di controllo." },
   download: {
     title: "Scaricalo, se ti va", free: "Non è obbligatorio: il gioco funziona tutto nel browser.",
-    store: "Salva su questo dispositivo", size: "Circa 9 MB. Poi parte più in fretta e puoi giocare da solo senza internet. Con gli amici serve comunque la connessione.",
+    store: "Salva su questo dispositivo", size: "Circa 6 MB. Poi parte più in fretta e puoi giocare da solo senza internet. Con gli amici serve comunque la connessione.",
     busy: "Salvataggio … {n} %", stored: "Salvato. Ora da solo giochi anche senza internet.", remove: "Elimina di nuovo", failed: "Non ha funzionato. Controlla la connessione e lo spazio libero.",
     never: "Questo browser non può salvare il gioco. Puoi giocare lo stesso.",
     app: "Con una sua icona", install: "Aggiungi come app", installed: "Funziona già come app.",

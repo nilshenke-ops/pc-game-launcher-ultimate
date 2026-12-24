@@ -18,7 +18,7 @@ describe("clothes", () => {
     }
   });
   it("has a model for every piece", () => {
-    const names = (f: string) => { const b = readFileSync(`public/absaufen/models/${f}.glb`); return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name: string; extras?: { name?: string } }[] }).nodes.map((x) => x.extras?.name ?? x.name); };
+    const names = (f: string) => { const b = readFileSync(`absaufen-assets/models/${f}.glb`); return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name: string; extras?: { name?: string } }[] }).nodes.map((x) => x.extras?.name ?? x.name); };
     const have = new Set([...names("character"), ...names("clothes")]), want: string[] = [];
     CLOTHES.top.forEach((_, i) => i && want.push(i === 1 ? "hat" : `top_${i}`)); for (const k of ["face", "wear", "trinket"] as const) CLOTHES[k].forEach((_, i) => i && want.push(`${k}_${i}`));
     CLOTHES.helmet.forEach((_, i) => want.push(`helmet_${i}`)); CLOTHES.back.forEach((_, i) => want.push(`back_${i}`)); CLOTHES.gear.forEach((_, i) => i && want.push(`glove_${i}L`, `glove_${i}R`, `boot_${i}L`, `boot_${i}R`));

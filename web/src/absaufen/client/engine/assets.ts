@@ -1,13 +1,22 @@
 // Loads the model files and turns every named model into one merged geometry with a small
 // per-vertex material code, so a whole room or figure needs a single draw call.
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { gunzipSync } from "three/addons/libs/fflate.module.js";
+import SIZES from "./sizes.json";
 
 /** aMat channels: x = shiny brass, y = glowing, z = tinted by the player's colour, w = glass */
 const CODE: Record<string, [number, number, number, number]> = { matte: [0, 0, 0, 0], brass: [255, 0, 0, 0], glow: [0, 255, 0, 0], tint: [0, 0, 255, 0], glass: [0, 0, 0, 255] };
 
 export interface Part { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }
 export const FILES = ["character", "props", "tables", "tables2", "rooms", "harbour", "items", "ship"] as const;
+
+/** The files are gzip inside (absaufen-assets/pack.mjs); a host that already unpacked one on the way is fine too. */
+async function fetchModels(base: string, file: string, progress?: (bytes: number) => void): Promise<GLTF> {
+  const raw = new Uint8Array((await new THREE.FileLoader().setResponseType("arraybuffer").loadAsync(`${base}absaufen/models/${file}.bin`, (e) => progress?.(e.loaded))) as ArrayBuffer);
+  const glb = raw[0] === 0x1f && raw[1] === 0x8b ? gunzipSync(raw) : raw;
+  return new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength) as ArrayBuffer, "");
+}
 
 export class Assets {
   private nodes = new Map<string, THREE.Object3D>();
@@ -20,7 +29,7 @@ export class Assets {
   extra(base: string, file: string): Promise<void> {
     let p = this.late.get(file);
     if (!p) {
-      p = new GLTFLoader().loadAsync(`${base}absaufen/models/${file}.glb`).then((g) => {
+      p = fetchModels(base, file).then((g) => {
         g.scene.updateMatrixWorld(true);
         g.scene.traverse((o) => { const name = o.userData.name as string | undefined; if (name && !this.nodes.has(name)) this.nodes.set(name, o); });
       });
@@ -32,12 +41,10 @@ export class Assets {
 
   static async load(base: string, progress: (f: number) => void): Promise<Assets> {
     const a = new Assets();
-    const loader = new GLTFLoader();
-    const loaded = new Map<string, number>(), total = new Map<string, number>([["character", 271e3], ["props", 1672e3], ["tables", 543e3], ["tables2", 812e3], ["rooms", 2074e3], ["harbour", 900e3], ["items", 427e3], ["ship", 417e3]]);
-    const sum = [...total.values()].reduce((x, y) => x + y, 0);
+    const loaded = new Map<string, number>(), sum = FILES.reduce((x, f) => x + SIZES[f], 0);
     await Promise.all(FILES.map(async (f) => {
-      const g = await loader.loadAsync(`${base}absaufen/models/${f}.glb`, (e) => {
-        loaded.set(f, Math.min(e.loaded, total.get(f)!));
+      const g = await fetchModels(base, f, (n) => {
+        loaded.set(f, Math.min(n, SIZES[f]));
         progress([...loaded.values()].reduce((x, y) => x + y, 0) / sum);
       });
       g.scene.updateMatrixWorld(true);

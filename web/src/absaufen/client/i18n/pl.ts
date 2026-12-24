@@ -44,7 +44,7 @@ export const pl: Texts = {
   turn: { title: "Obróć urządzenie", text: "Ten statek pływa tylko w poziomie. Wtedy widać dość pokładu.", go: "Graj w poziomie", lock: "Nic się nie dzieje? Wyłącz blokadę obrotu w centrum sterowania." },
   download: {
     title: "Pobierz, jeśli chcesz", free: "Nie musisz: gra w całości działa w przeglądarce.",
-    store: "Zapisz na tym urządzeniu", size: "Około 9 MB. Potem gra startuje szybciej, a solo zagrasz bez internetu. Z przyjaciółmi nadal potrzebne jest połączenie.",
+    store: "Zapisz na tym urządzeniu", size: "Około 6 MB. Potem gra startuje szybciej, a solo zagrasz bez internetu. Z przyjaciółmi nadal potrzebne jest połączenie.",
     busy: "Zapisywanie … {n} %", stored: "Zapisane. Solo działa już bez internetu.", remove: "Usuń z urządzenia", failed: "Nie udało się. Sprawdź połączenie i wolne miejsce.",
     never: "Ta przeglądarka nie potrafi zapisać gry. I tak możesz grać.",
     app: "Z własną ikoną", install: "Dodaj jako aplikację", installed: "Działa już jako aplikacja.",

@@ -24,6 +24,9 @@ export class Ship {
   private halo: THREE.InstancedMesh | null = null;
   private haloMat: THREE.MeshBasicMaterial;
 
+  /** Some models were not there yet: build again once they are. */
+  incomplete = false;
+
   /** "run" = the ship, the others are single places on one floor */
   constructor(private assets: Assets, public level: Level, private kind: "run" | "lobby" | "harbour", private mat: SolidMaterial, haloTex: THREE.Texture) {
     this.near = nearMap(level);
@@ -56,6 +59,7 @@ export class Ship {
   private chunk(deck: number, gallery: boolean, parts: { name: string; m: THREE.Matrix4 }[]) {
     const solids: Part[] = [], clear: Part[] = [];
     for (const { name, m } of parts) {
+      if (!this.assets.has(name)) { this.incomplete = true; continue; } // comes with the rooms of the later sections
       const g = this.assets.geometry(name, "without");
       if (g.index) solids.push({ geo: g, matrix: m });
       const c = this.assets.geometry(name, "only");

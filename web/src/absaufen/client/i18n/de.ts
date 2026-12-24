@@ -45,7 +45,7 @@ export const de = {
   turn: { title: "Dreh dein Gerät", text: "Dieses Schiff fährt nur quer. Im Querformat siehst du genug vom Deck.", go: "Quer spielen", lock: "Tut sich nichts? Dann schalte die Drehsperre im Kontrollzentrum aus." },
   download: {
     title: "Herunterladen, wenn du magst", free: "Musst du nicht: Das Spiel läuft komplett im Browser.",
-    store: "Auf dem Gerät speichern", size: "Etwa 9 MB. Danach startet es schneller, und allein spielst du auch ohne Internet. Mit Freunden brauchst du weiterhin eine Verbindung.",
+    store: "Auf dem Gerät speichern", size: "Etwa 6 MB. Danach startet es schneller, und allein spielst du auch ohne Internet. Mit Freunden brauchst du weiterhin eine Verbindung.",
     busy: "Wird gespeichert … {n} %", stored: "Gespeichert. Allein spielen geht jetzt auch ohne Internet.", remove: "Wieder löschen", failed: "Das hat nicht geklappt. Prüfe die Verbindung und den freien Speicher.",
     never: "Dieser Browser kann das Spiel nicht speichern. Spielen geht trotzdem.",
     app: "Als eigenes Symbol", install: "Als App hinzufügen", installed: "Läuft schon als App.",

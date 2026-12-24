@@ -43,7 +43,7 @@ export const fr: Texts = {
   turn: { title: "Tourne ton appareil", text: "Ce navire ne navigue qu'à l'horizontale. En mode paysage, tu vois assez de pont.", go: "Jouer en paysage", lock: "Rien ne se passe ? Désactive le verrouillage de la rotation dans le centre de contrôle." },
   download: {
     title: "À télécharger si tu veux", free: "Ce n'est pas obligatoire : le jeu tourne entièrement dans le navigateur.",
-    store: "Garder sur cet appareil", size: "Environ 9 Mo. Le jeu démarre alors plus vite, et tu peux jouer en solo sans internet. À plusieurs, il faut toujours une connexion.",
+    store: "Garder sur cet appareil", size: "Environ 6 Mo. Le jeu démarre alors plus vite, et tu peux jouer en solo sans internet. À plusieurs, il faut toujours une connexion.",
     busy: "Enregistrement … {n} %", stored: "Enregistré. Le solo fonctionne maintenant sans internet.", remove: "Effacer", failed: "Ça n'a pas marché. Vérifie la connexion et l'espace libre.",
     never: "Ce navigateur ne peut pas garder le jeu. Tu peux jouer quand même.",
     app: "Avec sa propre icône", install: "Ajouter comme appli", installed: "Tourne déjà comme appli.",

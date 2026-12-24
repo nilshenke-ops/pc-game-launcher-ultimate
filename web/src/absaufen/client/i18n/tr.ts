@@ -44,7 +44,7 @@ export const tr: Texts = {
   turn: { title: "Cihazını çevir", text: "Bu gemi yalnızca yatay gider. Böylece güverteyi yeterince görürsün.", go: "Yatay oyna", lock: "Bir şey olmuyor mu? Denetim merkezinden döndürme kilidini kapat." },
   download: {
     title: "İstersen indir", free: "Şart değil: oyun tamamen tarayıcıda çalışır.",
-    store: "Bu cihaza kaydet", size: "Yaklaşık 9 MB. Sonrasında daha hızlı açılır ve internetsiz tek başına oynayabilirsin. Arkadaşlarla oynamak için bağlantı yine gerekir.",
+    store: "Bu cihaza kaydet", size: "Yaklaşık 6 MB. Sonrasında daha hızlı açılır ve internetsiz tek başına oynayabilirsin. Arkadaşlarla oynamak için bağlantı yine gerekir.",
     busy: "Kaydediliyor … %{n}", stored: "Kaydedildi. Tek başına oyun artık internetsiz çalışıyor.", remove: "Cihazdan sil", failed: "Olmadı. Bağlantını ve boş alanı kontrol et.",
     never: "Bu tarayıcı oyunu kaydedemiyor. Yine de oynayabilirsin.",
     app: "Kendi simgesiyle", install: "Uygulama olarak ekle", installed: "Zaten uygulama olarak çalışıyor.",

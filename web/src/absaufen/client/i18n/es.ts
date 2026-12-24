@@ -43,7 +43,7 @@ export const es: Texts = {
   turn: { title: "Gira tu dispositivo", text: "Este barco solo navega en horizontal. Así ves suficiente cubierta.", go: "Jugar en horizontal", lock: "¿No pasa nada? Quita el bloqueo de giro en el centro de control." },
   download: {
     title: "Descárgalo si quieres", free: "No hace falta: el juego funciona entero en el navegador.",
-    store: "Guardar en este dispositivo", size: "Unos 9 MB. Después arranca más rápido y puedes jugar a solas sin internet. Con amigos sigue haciendo falta conexión.",
+    store: "Guardar en este dispositivo", size: "Unos 6 MB. Después arranca más rápido y puedes jugar a solas sin internet. Con amigos sigue haciendo falta conexión.",
     busy: "Guardando … {n} %", stored: "Guardado. A solas ya funciona sin internet.", remove: "Borrar otra vez", failed: "No ha funcionado. Revisa la conexión y el espacio libre.",
     never: "Este navegador no puede guardar el juego. Puedes jugar igualmente.",
     app: "Con su propio icono", install: "Añadir como aplicación", installed: "Ya funciona como aplicación.",

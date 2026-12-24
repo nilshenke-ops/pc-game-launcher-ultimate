@@ -102,10 +102,19 @@ export class World {
     this.input = new InputManager(gl.domElement, (a) => this.action(a), (k) => this.work(k));
     this.voice = new Voice((m) => this.net?.send(m), sound);
     this.setLevel("attract", buildLevel(4, 0), "run");
+    this.lateRooms();
     void assets.extra(import.meta.env.BASE_URL, "clothes").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
     if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi, setLang: (lang: Language) => useSettings.getState().set({ lang }) };
   }
 
+  private roomTry = 0;
+  /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
+  private lateRooms() {
+    this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
+      if (this.disposed || !this.ship?.incomplete || !this.level) return;
+      const key = this.levelKey; this.levelKey = ""; this.setLevel(key, this.level, this.kind);
+    }, () => { if (!this.disposed) this.roomTry = window.setTimeout(() => this.lateRooms(), 3000); });
+  }
   /** Puts the late clothes on everybody. */
   private redress() { const s = ui().state; if (s) this.syncPlayers(s.players); }
   private trying: Partial<Look> | null = null;
@@ -1065,7 +1074,7 @@ export class World {
   }
   dispose() {
     if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
-    this.leave();
+    this.leave(); clearTimeout(this.roomTry);
     this.disposed = true;
     this.input.dispose(); this.fx.dispose(); this.ship?.dispose(); this.stage.dispose(); this.sheets.dispose();
     for (const v of this.views.values()) v.dispose();
