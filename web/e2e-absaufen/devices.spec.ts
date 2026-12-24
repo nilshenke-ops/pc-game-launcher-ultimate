@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
-import { board, errors, me, phase, state } from "./helpers";
+import { board, codeOf, ctl, errors, me, person, phase, state } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -86,6 +86,67 @@ test("Handy: Hochformat zeigt das Dreh-Schild, quer verschwindet es; am Computer
   await ready(pc);
   await expect(pc.getByTestId("turn")).toBeHidden();
   await pc.context().close();
+});
+
+test("Handy: der Daumen, der einen Tisch öffnet, setzt nicht aus Versehen", async ({ browser }) => {
+  const p = await person(browser, "Mia", "", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), code = await codeOf(p), line = await p.context().newCDPSession(p);
+  await ctl("deal", code, { n: 1, game: "slots" });
+  await ctl("phase", code, { left: 0 });
+  await phase(p, "round");
+  await ctl("money", code, { to: 3000 });
+  const { tables } = await ctl("state", code);
+  await p.touchscreen.tap(420, 60);
+  await ctl("tp", code, { table: tables.find((t: { game: string }) => t.game === "slots").id });
+  await p.evaluate(() => (window as unknown as Win).__absaufen.world.look(0, -0.05));
+  await p.waitForFunction(() => (window as unknown as Win).__absaufen.ui().focus?.kind === "table");
+  // a real finger: down, a short moment, up again at the same place
+  const finger = async (x: number, y: number) => {
+    await line.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await p.waitForTimeout(150);
+    await line.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const middle = (sel: string) => p.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] as const; });
+  await finger(...await middle(".ab-t-use"));
+  await expect(p.getByTestId("place")).toBeVisible();
+  await p.waitForTimeout(1500);
+  expect((await state(p)).money).toBe(3000);
+  // the next tap is meant and counts
+  await finger(...await middle('[data-testid="place"]'));
+  await expect.poll(async () => (await state(p)).book.length, { timeout: 15_000 }).toBeGreaterThan(0);
+  await p.context().close();
+});
+
+test("Controller: ein Job im Takt lässt sich mit A spielen und mit B beenden", async ({ browser }) => {
+  const p = await open(browser, "/spiele/absaufen", {}, "Xbox 360 Controller (STANDARD GAMEPAD)");
+  await ready(p);
+  await p.getByTestId("name").fill("Mia");
+  await p.getByTestId("create").click();
+  const code = await codeOf(p);
+  await press(p, DOWN);
+  // coal and crab feeding go by the beat; the rooms are drawn, so deal until one of them is aboard
+  type Spot = { id: string; x: number; y: number; z: number };
+  let at: Spot | undefined;
+  for (let n = 1; n <= 12 && !at; n++) {
+    await ctl("deal", code, { n });
+    await ctl("phase", code, { left: 0 });
+    await p.waitForFunction((r) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.round === r && s.phase === "round"; }, n);
+    at = await p.evaluate(() => (window as unknown as Win).__absaufen.world.map().chores.find((c: { kind: string; z: number }) => ["coal", "crabfeed"].includes(c.kind) && Math.abs(c.z) < 7));
+  }
+  if (!at) throw new Error("no job by the beat in twelve levels");
+  await ctl("tp", code, { name: "Mia", x: at.x, y: at.y, z: at.z - Math.sign(at.z) * 1.2 });
+  await p.waitForFunction((x) => Math.abs((window as unknown as Win).__absaufen.world.position().x - x) < 0.5, at.x);
+  await p.evaluate((yaw) => (window as unknown as Win).__absaufen.world.look(yaw, -0.2), at.z < 0 ? 0 : Math.PI);
+  await p.waitForFunction((id) => (window as unknown as Win).__absaufen.ui().focus?.id === id, at.id);
+  await press(p, X);
+  await expect(p.getByTestId("job")).toBeVisible();
+  // hit or miss: every press on A is a try, and a try moves the needle on
+  const from = await p.getByTestId("job").getAttribute("data-from");
+  await p.waitForTimeout(400);
+  await press(p, A);
+  await expect.poll(() => p.getByTestId("job").getAttribute("data-from")).not.toBe(from);
+  await press(p, B);
+  await expect(p.getByTestId("job")).toBeHidden();
+  await p.context().close();
 });
 
 test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem Handy", async ({ browser }) => {

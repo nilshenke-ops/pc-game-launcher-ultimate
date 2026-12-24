@@ -332,3 +332,6 @@
 /* at the end of a trip the plate stands on the right: feats appear beside it */
 .absaufen[data-phase="result"] .ab-feat { left: max(16px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top, 0px) + 16px); transform: none; max-width: min(400px, calc(46vw / var(--z))); animation: none; }
 @media (max-width: 900px), (max-height: 560px) { .absaufen[data-phase="result"] .ab-feat { max-width: calc(28vw / var(--z)); padding: 8px 12px; gap: 8px; } .absaufen[data-phase="result"] .ab-feat p { display: none; } }
+/* the guide on a phone: both buttons in one line, so that the card stays clear of the hint in the middle */
+.absaufen.ab-is-touch .ab-tour .ab-row { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+.absaufen.ab-is-touch .ab-tour .ab-row button { font-size: 14px; padding-inline: 4px; white-space: nowrap; min-width: 0; }

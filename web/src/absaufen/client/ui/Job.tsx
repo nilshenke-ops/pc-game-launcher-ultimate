@@ -58,11 +58,11 @@ function Beat({ kind, s }: { kind: ChoreId; s: JobStep }) {
 }
 
 export function Job() {
-  const { job, touch, pad } = useUi();
+  const { job, touch, pad } = useUi(), cap = useCaps();
   if (!job) return null;
   const { kind, step: s } = job, way = JOBS[kind].way, work = (k: number) => game.world?.work(k), slip = !!s.slip;
   const keys = way === "beat" ? [4] : way === "crank" || way === "turn" ? [0, 2] : KEYS_OF[JOBS[kind].keys!];
-  const cap = useCaps(), keyOn = (["left", "fwd", "right", "back", "use"] as const).map((a) => cap(a));
+  const keyOn = (["left", "fwd", "right", "back", "use"] as const).map((a) => cap(a));
   return (
     <section className={`ab-job ${slip ? "ab-slip" : ""}`} data-testid="job" data-kind={kind} data-n={s.n} data-want={s.want} data-from={s.from} aria-label={T.chores[kind]}>
       <header><b>{T.chores[kind]}</b><span aria-label={`${s.n} / ${s.of}`}>{s.of <= 10 ? Array.from({ length: s.of }, (_, i) => <i key={i} className={i < s.n ? "ab-on" : ""} />) : `${s.n} / ${s.of}`}</span></header>

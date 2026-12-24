@@ -24,6 +24,10 @@ export class InputManager {
     on(window, "keydown", (e: KeyboardEvent) => this.key(e, true));
     on(window, "keyup", (e: KeyboardEvent) => this.key(e, false));
     on(window, "blur", () => { this.keys.clear(); this.endUse(); this.act("talkEnd"); });
+    // A thumb that opens a table is still down when the window appears. Without this the browser would report the release as a click on the button below it.
+    let pressed: Element | null = null;
+    on(window, "pointerdown", (e: PointerEvent) => { const t = e.target as Element | null; pressed = t?.closest?.("button, a, label, input") ?? t; }, { capture: true });
+    on(window, "click", (e: MouseEvent) => { if (e.detail > 0 && pressed && !pressed.isConnected) { e.preventDefault(); e.stopImmediatePropagation(); } pressed = null; }, { capture: true });
     on(document, "pointerlockchange", () => {
       const locked = document.pointerLockElement === this.canvas;
       // the browser grants the lock a moment later: whoever opened a window in the meantime needs the mouse there
@@ -150,8 +154,9 @@ export class InputManager {
         const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !this.pad[i], [ax, ay] = p.axes;
         const lean = Math.max(Math.abs(ax), Math.abs(ay)) < 0.55 ? -1 : Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 0 : 2) : ay < 0 ? 1 : 3;
         const dir = hit(14) ? 0 : hit(12) ? 1 : hit(15) ? 2 : hit(13) ? 3 : lean !== this.lean ? lean : -1;
+        const beat = hit(0) || hit(2), stop = hit(1), menu = hit(9); // read before the state of the buttons moves on
         this.endUse(); this.lean = lean; this.pad = b; this.padWait = true;
-        if (dir >= 0) this.work(dir); else if (hit(0) || hit(2)) this.work(4); else if (hit(1)) this.act("stopWork"); else if (hit(9)) this.act("menu");
+        if (dir >= 0) this.work(dir); else if (beat) this.work(4); else if (stop) this.act("stopWork"); else if (menu) this.act("menu");
         break;
       }
       if (this.padWait) { if (p.buttons.some((q) => q.pressed)) { this.pad = p.buttons.map((q) => q.pressed); break; } this.padWait = false; }
