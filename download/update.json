@@ -1,27 +1,28 @@
 {
-  "version": "3.242.0",
+  "version": "3.243.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.242.0/PCGameLauncherCompanion.exe",
-  "size": 144167694,
-  "sha256": "d6d8e78d9eddf5784906f20b49928e380cade17810cba44b360bf73b694956c8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion.exe",
+  "size": 144166375,
+  "sha256": "e95035d9a3678056841ae5ce9e6fcf7d8c5dc4e89dccc2be99ddadb733da636f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.242.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.242.0/PCGameLauncherCompanion-3.242.0-win-x64.zip",
-    "size": 138438391,
-    "sha256": "8d856a39e15f4093004bbca0e185f35569041745ed30439dc7a14cdd1ca595a7"
+    "fileName": "PCGameLauncherCompanion-3.243.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion-3.243.0-win-x64.zip",
+    "size": 138436844,
+    "sha256": "77eea0470b9c7112face678da7d335fb7204f6397b4ed6d172ba7da92a584800"
   },
-  "notes": "Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours. · Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten.",
+  "notes": "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden · **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben",
   "changes": {
-    "neu": [
-      "Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours.",
-      "Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten."
+    "neu": [],
+    "verbessert": [
+      "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden",
+      "**Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben"
     ],
-    "verbessert": [],
     "behoben": [
-      "Nullpegel: Im Training auf Siel steckten zwei Ziele in einer Mauer."
+      "**Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms",
+      "**Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr"
     ]
   },
-  "signature": "6927o7SvUeDK90HFJdPogXuoi9VPl1qFSlJMVwaqM6q1KGZ1ipo8B50/qEnWVloS3fwM9nvDedo9YCSJ7t5QxA=="
+  "signature": "i0UFhagMgiT/VFRtGSpqsnqB52SS8R4swXlj+eYfKxDwZIp7tKKFTCBksBkWuCQFjoTY2lbqLuQKc34/3VsUjg=="
 }

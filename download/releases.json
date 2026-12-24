@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.243.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion.exe",
+    "size": 144166375,
+    "sha256": "e95035d9a3678056841ae5ce9e6fcf7d8c5dc4e89dccc2be99ddadb733da636f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.243.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion-3.243.0-win-x64.zip",
+      "size": 138436844,
+      "sha256": "77eea0470b9c7112face678da7d335fb7204f6397b4ed6d172ba7da92a584800"
+    },
+    "notes": "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden · **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden",
+        "**Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben"
+      ],
+      "behoben": [
+        "**Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms",
+        "**Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr"
+      ]
+    },
+    "signature": "i0UFhagMgiT/VFRtGSpqsnqB52SS8R4swXlj+eYfKxDwZIp7tKKFTCBksBkWuCQFjoTY2lbqLuQKc34/3VsUjg=="
+  },
+  {
     "version": "3.242.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1418,30 +1446,5 @@
       "behoben": []
     },
     "signature": "b6B1IcHNwFNazY5BgQoSUKXzT8vFO6alN73M/uxXvtMp6N6TJJAPLMO56WPrVqZQw8rADucnjSh9ZZuFJEcQyg=="
-  },
-  {
-    "version": "3.198.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion.exe",
-    "size": 109616617,
-    "sha256": "96138e79012f8b99c962dfceeed010602f52c7d576216d8505028af9a9ce92a2",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.198.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.198.0/PCGameLauncherCompanion-3.198.0-win-x64.zip",
-      "size": 103877656,
-      "sha256": "6d4bf0c2190e7a2949e4e925b5761b02a4ad90591097daf43f86c77d9555e0db"
-    },
-    "notes": "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner. · Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie.",
-    "changes": {
-      "neu": [
-        "Neue Seite „Helfer“ (/helfer) mit 39 Werkzeugen, Suche, Kategorien und Favoriten: Prozentrechner, Tage zwischen Daten, Countdown, Alter, BMI, Rechnung teilen, Mehrwertsteuer, Spritkosten, Zinseszins, Sparziel, Notendurchschnitt, Strecke/Zeit/Tempo, Celsius/Fahrenheit, FPS/Frametime, Bildschirm-PPI und Seitenverhältnis, Maus-Empfindlichkeit zwischen Spielen umrechnen (mit cm/360° und eDPI), Klick-Test (CPS), Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufallszahl, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertag-Generator, Textstatistik, Groß-/Kleinschreibung, Morsecode, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON-Formatierer, Passwort-Stärke und Rezept-Umrechner.",
-        "Online-Duell jetzt auch in Sudoku, Solitär, Schrauben, Wörtle, Lichter aus, Schiebepuzzle, Reaktion, Blackjack und Geografie."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "hth4vNYWDfM+foxX4DKu+MHmoiega7wja2SGUiY/iZ7v1WuDv2vSmIUbKWM4uhoPL4RXt/jL76c4EayX0Qhtig=="
   }
 ]
