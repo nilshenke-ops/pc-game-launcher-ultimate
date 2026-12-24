@@ -1,43 +1,28 @@
 {
-  "version": "3.245.0",
+  "version": "3.246.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.245.0/PCGameLauncherCompanion.exe",
-  "size": 145023925,
-  "sha256": "4a39e37e11a8eae4f1f02df20b88704bf9f338ed496c15367e1c44677cb07a20",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.246.0/PCGameLauncherCompanion.exe",
+  "size": 145031860,
+  "sha256": "d8a88da486528021f93d52da3cb36fa54586cc4a1a42797020bb762e495896a9",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.245.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.245.0/PCGameLauncherCompanion-3.245.0-win-x64.zip",
-    "size": 139295429,
-    "sha256": "3006ac03632ec00b7c9fcd1d6f8680c7da7e03ba640eb70bd291d262c0de4602"
+    "fileName": "PCGameLauncherCompanion-3.246.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.246.0/PCGameLauncherCompanion-3.246.0-win-x64.zip",
+    "size": 139303000,
+    "sha256": "6264a5a77604672ebbb7fffecf3b8a2593f53da25de9df6bd9e94362600b791d"
   },
-  "notes": "**ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an. · **ABSAUFEN! – vier große Hallen:** Promenade mit Glaskuppel, Maschinenhalle mit Laufstegen, Ballsaal mit Kronleuchter und Tiefsee-Tresor am Meeresgrund. Alle drei Runden öffnet eine neue, der Aufzug verbindet sie. · **ABSAUFEN! – Gäste und Personal:** Fische, Krabben, Möwen und Seebären spielen, tanzen, jubeln und fliehen vor dem Wasser. Man kann sie tragen, ihnen den Hut klauen und bekommt dafür Ärger mit den Türstehern.",
+  "notes": "**Nullpegel – neuer Modus „Sturmlauf“:** 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Bei 7 zu 7 entscheidet eine Sonderarena. · **Nullpegel – 15 neue Arenen:** Marktplatz, Kuhstall, Seebrücke, Containerhafen, Schmiede, Rohrwerk, Eislager, Hüttendorf, Kohlebunker, Dünenwacht, Speicherhof, Autodeck, Deichfeste, Brandungswerk und Leuchtturmplatz. · **Nullpegel – Frontanzeige:** Unter der Uhr stehen die Reihe der Arenen und der Stand am Turm; Radar und Spielwelt zeigen ihn ebenfalls. Der Modus läuft gegen Bots und online.",
   "changes": {
     "neu": [
-      "**ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an.",
-      "**ABSAUFEN! – vier große Hallen:** Promenade mit Glaskuppel, Maschinenhalle mit Laufstegen, Ballsaal mit Kronleuchter und Tiefsee-Tresor am Meeresgrund. Alle drei Runden öffnet eine neue, der Aufzug verbindet sie.",
-      "**ABSAUFEN! – Gäste und Personal:** Fische, Krabben, Möwen und Seebären spielen, tanzen, jubeln und fliehen vor dem Wasser. Man kann sie tragen, ihnen den Hut klauen und bekommt dafür Ärger mit den Türstehern.",
-      "**ABSAUFEN! – Schlenkerkörper:** Freunde hochheben, werfen, stapeln und an die Hand nehmen. Wer umfällt, purzelt mit allen Gelenken. Eine Hausregel schaltet das Greifen ab.",
-      "**ABSAUFEN! – Dinge zum Anfassen:** Popcorn, Hüte, Bälle, Stühle und Tabletts lassen sich greifen, werfen und stapeln. Alle 25 Gegenstände wirken sichtbar in der Welt, der Laden hat Regal, Kiste und Kurbel.",
-      "**ABSAUFEN! – große Momente:** Vier Gewinnstufen, Scheinwerfer auf den größten Verlust, eine schräge letzte Minute mit Sirene und am Rundenende ein Rückblick in drei Bildern.",
-      "**ABSAUFEN! – Bordkameraden:** Wer allein spielt, bekommt Kalle und Jette dazu. Sie tragen, jubeln und setzen auf Zuruf kleine Beträge. Abschaltbar.",
-      "**ABSAUFEN! – Spielwiese:** Alles ausprobieren mit Werkzeugkasten: Geld, Gegenstände, Ereignisse, Hallen und angehaltene Uhr.",
-      "**ABSAUFEN! – Hausregeln** „Nur eigene Einsätze“ und „Greifen“."
+      "**Nullpegel – neuer Modus „Sturmlauf“:** 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Bei 7 zu 7 entscheidet eine Sonderarena.",
+      "**Nullpegel – 15 neue Arenen:** Marktplatz, Kuhstall, Seebrücke, Containerhafen, Schmiede, Rohrwerk, Eislager, Hüttendorf, Kohlebunker, Dünenwacht, Speicherhof, Autodeck, Deichfeste, Brandungswerk und Leuchtturmplatz.",
+      "**Nullpegel – Frontanzeige:** Unter der Uhr stehen die Reihe der Arenen und der Stand am Turm; Radar und Spielwelt zeigen ihn ebenfalls. Der Modus läuft gegen Bots und online."
     ],
     "verbessert": [
-      "**ABSAUFEN! – weniger Text:** Kasse, Rechnung und Zeit sind kleiner, höchstens drei kurze Zeilen stehen im Bild. Jede Buchung fliegt mit Namen vorbei.",
-      "**ABSAUFEN! – Schwer und Extrem** sind jetzt für jede Crewgröße schaffbar abgestimmt, auch allein.",
-      "**ABSAUFEN! – Klang:** eine gemeinsame Melodie in vier Fassungen, Blubberstimmen zum Textchat und Sprachchat mit Raumklang.",
-      "**ABSAUFEN! – Einstellungen:** Sichtfeld bis 110, Mausempfindlichkeit als Zahl, Tempo des Mausrads, Schärfe schräger Flächen und Filmkorn.",
-      "**ABSAUFEN! – Endlosfahrt:** Beliebig große Kassen werden gekürzt angezeigt und auf den Chip genau gerechnet.",
-      "**Meine Spiele:** Das Titelbild von ABSAUFEN! ist jetzt eine kurze, echte Szene aus dem Spiel."
+      "Nullpegel: Die Punkte neben der Uhr zeigen die wirkliche Teamgröße."
     ],
-    "behoben": [
-      "**ABSAUFEN! – abgeschnittene Zeilen** im Tischfenster und Überlappungen mit der Anzeige.",
-      "**ABSAUFEN! – Wasser** liegt nicht mehr schon nach Sekunden auf dem ganzen Boden, Schilder werden nicht mehr verdeckt, und der Startplatz ist frei.",
-      "**ABSAUFEN! – Hände am richtigen Tisch:** Stehen zwei Tische dicht hintereinander, gilt immer der, vor dem man steht."
-    ]
+    "behoben": []
   },
-  "signature": "vVUm+VYjNilpt0duklVpk3BK6f+lNCEnRP9Yovux1eXDRwJYItVR2b6Vxs6VO0PbQOSo4NFZ7nJA6LAtZkA5aw=="
+  "signature": "k5zGzEE9qwQ4ZAeMhoWhyQh4ebTQE1BndR7HWK8YPJM0J0fvk38U+fdcnm0zGZkg7UHGSm3RWneW97pnaGB8GQ=="
 }
