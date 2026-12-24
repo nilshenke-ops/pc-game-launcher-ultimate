@@ -36,7 +36,7 @@ export class BotDirector {
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
   /** Handicap of one bot: 1 = none. */
-  private edge(p: Player) { const g = this.g; if (g.arena || g.cfg.mode === "train") return 1; const k = MODE_EDGE[g.cfg.mode]?.[g.cfg.map] ?? SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
+  private edge(p: Player) { const g = this.g; if (g.arena || g.cfg.mode === "train") return 1; const k = MODE_EDGE[g.cfg.mode]?.[g.cfg.map] ?? SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === g.goer ? 1 + k : 1 - k; }
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   /** Into a round that is already running (online, the host left): everybody gets a plan and a place, nobody buys again. */
   adopt() { const g = this.g; if (g.arena) return; this.roundSeen = g.round; this.newRound(); if (g.phase !== "buy") this.bought = g.round; }
@@ -85,7 +85,7 @@ export class BotDirector {
     this.assign();
   }
   private assign() {
-    const g = this.g, atk = [...this.brains.values()].filter((b) => g.side(b.p) === 1), def = [...this.brains.values()].filter((b) => g.side(b.p) === 0);
+    const g = this.g, atk = [...this.brains.values()].filter((b) => g.side(b.p) === g.goer), def = [...this.brains.values()].filter((b) => g.side(b.p) !== g.goer);
     const site = this.plans.site, other = site === "A" ? "B" : "A", plan = this.plans.atk;
     const lanesFor = (s: "A" | "B") => g.world.m.lanes[s];
     atk.forEach((b, i) => {
@@ -113,12 +113,12 @@ export class BotDirector {
     if (o.foe >= 0) { for (const b of team) if (far(b) < 45) b.mem.set(o.foe, { x: o.x, z: o.z, y: o.y, t, seen: false }); return; }
     const goal = this.free(o.x, o.z, o.y), zn = g.world.zoneName(o.x, o.z, false, o.y), en = g.world.zoneName(o.x, o.z, true, o.y), say = (b: Brain) => g.radio(b.p, zn ? `Verstanden, unterwegs: ${zn}.` : "Verstanden, bin unterwegs.", `Copy, moving ${en ? "to " + en : "there"}.`);
     const site = g.arena ? undefined : g.world.m.sites.filter((s) => Math.hypot(s.center.x - o.x, s.center.z - o.z) < 9 && Math.abs((s.y ?? o.y) - o.y) < 2).sort((a, b) => Math.hypot(a.center.x - o.x, a.center.z - o.z) - Math.hypot(b.center.x - o.x, b.center.z - o.z))[0];
-    if (site && g.side(team[0].p) === 1 && g.phase !== "planted") { // the attack goes to the other station
+    if (site && g.side(team[0].p) === g.goer && g.phase !== "planted") { // the attack goes to the other station
       this.plans.site = site.id; this.plans.atk = `rush${site.id}` as AttackPlan;
       team.forEach((b, i) => { b.waitUntil = 0; b.nadePlan = null; b.order = null; b.laneI = 0; b.lane = g.phase === "buy" ? g.world.m.lanes[site.id][i % g.world.m.lanes[site.id].length].map(mid) : []; });
       say(team[0]); return;
     }
-    const go = team.filter((b) => !b.p.resonator && !b.p.defusing).sort((a, b) => far(a) - far(b)).slice(0, 2); for (const b of go) b.order = { ...goal, until: Math.max(t, g.phase === "buy" ? g.phaseEnd : 0) + 18 }; if (go.length) say(go[0]);
+    const go = team.filter((b) => !b.p.resonator && b.p.carry < 0 && !b.p.defusing).sort((a, b) => far(a) - far(b)).slice(0, 2); for (const b of go) b.order = { ...goal, until: Math.max(t, g.phase === "buy" ? g.phaseEnd : 0) + 18 }; if (go.length) say(go[0]);
   }
 
   // ---------- economy ----------
@@ -188,9 +188,30 @@ export class BotDirector {
     const recent = [...b.mem.entries()].filter(([, m]) => t - m.t < 5).sort((a, b2) => b2[1].t - a[1].t)[0];
     // objectives
     const side = g.side(p), res = g.res;
-    if (b.order && t < b.order.until && g.phase === "live" && !p.resonator) {
+    if (b.order && t < b.order.until && g.phase === "live" && !p.resonator && p.carry < 0) {
       moveTo = b.order; if (away(p, b.order) < 1.6) { stop = true; look = this.sweep(b, { x: g.world.w / 2, z: g.world.d / 2 }); }
     } else if (g.arena) { moveTo = this.dmRoam(b); }
+    else if (g.rescue) {
+      const m = g.world.m, home = m.safe![0], safe = { x: (home.x0 + home.x1) / 2, z: (home.z0 + home.z1) / 2 }, carried = g.captives.find((c) => c.state === "carried"), lying = g.captives.find((c) => c.state === "dropped"), far = (q: { x: number; z: number }) => (o: { x: number; z: number }) => Math.hypot(o.x - q.x, o.z - q.z);
+      if (side === 0) {
+        const site = this.plans.site, c = lying ?? g.captives.find((q) => q.state === "wait" && q.seen && (q.site === site || away(p, q) < 9)), lane = c && c.state === "dropped" ? null : this.laneGoal(b);
+        if (p.carry >= 0) { const l = m.safe!.map((r) => this.free((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2)).sort((u, v) => away(p, u) - away(p, v))[0]; moveTo = l; }
+        else if (carried) { const q = g.byId(carried.carrier); moveTo = q && away(p, q) > 5 ? { x: q.x, z: q.z, y: q.y } : this.free(safe.x, safe.z); }
+        else if (c && (!lane || away(p, c) < 9)) {
+          const first = !g.players.some((o) => o !== p && o.alive && g.side(o) === 0 && o.bot && far(c)(o) < far(c)(p) - 0.2), d = away(p, c);
+          if (first && d < 1.15 && (p.defusing > 0 || this.siteSafe(b))) { inp.use = true; stop = true; look = { x: c.x, z: c.z }; down = Math.atan2(c.y + 0.5 - p.eye, Math.max(0.3, d)); }
+          else if (first) moveTo = { x: c.x, z: c.z, y: c.y };
+          else { const spot = m.siteSpots[c.site][p.id % m.siteSpots[c.site].length]; moveTo = spot; if (away(p, spot) < 0.9) { stop = true; look = this.sweep(b, m.sites.find((s) => s.id === c.site)!.center); } }
+        } else if (t < b.waitUntil && b.laneI >= 1 && lane) { stop = true; look = lane; }
+        else { const l = m.captives![site], spot = l[(p.id + Math.floor(t / 6)) % l.length]; moveTo = lane ?? spot; if (moveTo === spot && away(p, spot) < 1.6) { stop = true; look = this.sweep(b, m.sites.find((s) => s.id === site)!.center); } }
+      } else if (lying?.known) { const q = this.free(lying.x, lying.z, lying.y); moveTo = q; if (away(p, q) < 2.5 + p.id % 3) { stop = true; look = this.sweep(b, safe); } }
+      else if ((carried || lying) && p.id % 3) { // everybody hears that somebody was picked up: off to the way home
+        const l = m.cut ?? [], q = l[p.id % l.length]; if (q) { moveTo = q; if (away(p, q) < 1.2) { stop = true; look = this.sweep(b, q.look); inp.crouch = p.id % 2 === 0; } }
+      } else if (b.lane.length && b.laneI < b.lane.length && t - g.roundStart < 40) moveTo = this.laneGoal(b);
+      else if (b.hold) { // somebody of the own side fell next to the other room: help there
+        const fell = g.players.filter((o) => g.side(o) === 1 && !o.alive && o.deadAt > g.roundStart).sort((u, v) => v.deadAt - u.deadAt)[0], near = (q: { x: number; z: number; y?: number }) => (o: { x: number; z: number; y: number }) => Math.hypot(o.x - q.x, o.z - q.z) + Math.abs(o.y - (q.y ?? o.y)) * 5;
+        const hot = fell && [...m.sites].sort((u, v) => near(u.center)(fell) - near(v.center)(fell))[0], own = [...m.sites].sort((u, v) => near(u.center)({ ...b.hold!, y: b.hold!.y ?? p.y }) - near(v.center)({ ...b.hold!, y: b.hold!.y ?? p.y }))[0], l = hot && hot !== own && p.id % 2 && t - fell.deadAt > 2.5 ? m.postplant[hot.id] : null, h = l ? l[p.id % l.length] : b.hold; moveTo = { x: h.x, z: h.z, y: h.y }; if (away(p, h) < 0.9) { stop = true; look = this.sweep(b, h.look); inp.crouch = b.holdCrouch; inp.walk = true; } }
+    }
     else if (side === 1) {
       if (p.resonator && g.phase === "live") {
         const site = this.plans.site, here = g.world.site(p.x, p.z, p.y);
@@ -228,7 +249,7 @@ export class BotDirector {
       }
     }
     // low health: back off towards teammates (unless we're the one planting/defusing)
-    if (b.lvl.tactics >= 1 && p.hp < 30 && recent && !inp.use && g.phase !== "planted") {
+    if (b.lvl.tactics >= 1 && p.hp < 30 && recent && !inp.use && p.carry < 0 && g.phase !== "planted") {
       const mate = g.players.filter((o) => o.alive && o !== p && !g.enemies(p, o) && !o.dummy).sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z))[0];
       if (mate && Math.hypot(mate.x - p.x, mate.z - p.z) > 4) moveTo = { x: mate.x, z: mate.z, y: mate.y };
     }
@@ -236,7 +257,7 @@ export class BotDirector {
     if (recent && !stop && !inp.use) {
       const m = recent[1], d = Math.hypot(m.x - p.x, m.z - p.z);
       look = { x: m.x, z: m.z, y: m.y };
-      if ((b.role === "entry" || b.role === "flank" || g.arena) && d < 25 && !p.resonator && g.phase !== "planted") moveTo = { x: m.x, z: m.z, y: m.y };
+      if ((b.role === "entry" || b.role === "flank" || g.arena) && d < 25 && !p.resonator && p.carry < 0 && g.phase !== "planted") moveTo = { x: m.x, z: m.z, y: m.y };
       if (d < 18 && b.lvl.nades > 0.5 && p.nades.includes("spreng") && g.r() < 0.004 && !g.world.los(p.x, p.eye, p.z, m.x, (m.y ?? 0) + 1, m.z)) this.startNade(b, "spreng", m);
     }
     if (b.nadePlan && !b.nadeStage && away(p, b.nadePlan.from) < 2.2 && p.nades.includes(b.nadePlan.kind) && g.phase === "live") { this.startNade(b, b.nadePlan.kind, b.nadePlan.to); b.nadePlan = null; }

@@ -194,6 +194,8 @@ export const TIMES = {
   buy: 15, /** still buying in the own start area after the start of the round */ buyLate: 5, buyArea: 9, round: 115, plant: 3.2, fuse: 40, defuse: 10, defuseKit: 5, end: 7, flood: 45, freezeHalf: 0,
   dmRespawn: 2, /** time-out, longest warm-up */ pause: 30, warm: 90, tick: 1 / 64,
 };
+/** Rescue: seconds to pick somebody up (with the tool), time added once per round, share of the speed while carrying, reach, money for picking up and for bringing home. */
+export const RESCUE = { take: 4, takeKit: 1.5, bonus: 60, slow: 0.82, reach: 1.5, pay: 300, home: 1000 };
 /** Blast of the resonator: spreads over open ground from its middle, walls make it take the long way round. */
 export const BLAST = { reach: 24, full: 8, damage: 500, speed: 45, behind: 0.6 };
 export const MATCH = { long: 13, short: 7, halfLong: 12, halfShort: 6, overtimeRounds: 6, overtimeMoney: 10000, team: 60 };
@@ -215,7 +217,9 @@ export type BotLevel = keyof typeof BOT_LEVELS;
 export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A", plattform: "B", leuchtfeuer: "B", zeche: "A", winterhafen: "A", seilerhof: "A", containerhof: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1, seilerhof: -0.12, containerhof: -0.06 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
-export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz", Record<BotLevel, number>> = {
+export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre", Record<BotLevel, number>> = {
+  faehre: { leicht: 0.08, normal: 0.15, schwer: 0.17, experte: 0.16 },
+  kurhaus: { leicht: 0.1, normal: 0.19, schwer: 0.16, experte: 0.05 },
   siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
   werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
   speicher: { leicht: 0.14, normal: 0.08, schwer: 0, experte: -0.1 },

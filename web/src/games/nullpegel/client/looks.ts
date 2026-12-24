@@ -133,6 +133,25 @@ export const LOOKS: Record<MapId, Look> = {
     marks: [], gauges: [], towers: [[80, 60, 30, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [18.6, 1.72, 30.6], at: [23, 1.9, 21], a: [19.4, 27.6, 2.5], b: [21, 27.4, 2.9] },
   },
+  // spa hotel by the sea at noon: white walls, green hedges, striped beach baskets
+  kurhaus: {
+    seaLevel: -2.8, sun: [44, 70, 50], sunColor: 0xfff2dc, sunPower: 4.4, hemi: [0xbfd8f2, 0xa8a084, 0.62], ambient: 0.95, fog: [0xc6d8e4, 70, 460],
+    sand: 0.35,
+    signs: [["KURHAUS", 30, 42.15, 0, 3.2], ["BALLSAAL A", 10.85, 24.4, -E, 3.2], ["GÄSTETRAKT B", 49.15, 28.8, E, 3.1], ["CAFÉ", 19.8, 42.15, 0, 3.05], ["LESESAAL", 41.4, 42.15, 0, 3.05], ["BALLSAAL A", 20, 10.85, S], ["GÄSTETRAKT B", 38, 10.85, S]],
+    lamps: [[14, 42.15, 0], [46.8, 42.15, 0], [27, 42.15, 0], [33, 42.15, 0], [49.15, 23, E], [10.85, 19, -E]],
+    marks: [["A", 24.85, 22, -E], ["B", 48.85, 22.6, -E]],
+    gauges: [], towers: [[-24, 30, 24, "bell"], [84, 10, 26, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [25.4, 1.72, 66.4], at: [30, 2.2, 56], a: [27.6, 61.6, 2.5], b: [30.4, 62, 2.9] },
+  },
+  // ferry at the quay on a bright, slightly hazy morning: white superstructure, red funnel, open water
+  faehre: {
+    seaLevel: -2.3, seaColor: 0x2c5a6c, sun: [60, 58, 40], sunColor: 0xfff0d8, sunPower: 4.1, hemi: [0xbdd6ec, 0x8a9490, 0.7], ambient: 1, fog: [0xc3d3dc, 80, 480],
+    sand: 0,
+    signs: [["AUTODECK A", 17.4, 56.15, 0, 2.7], ["AUTODECK A", 7.85, 31.8, -E, 2.75], ["SALON B", 40.4, 50.15, 0, 6], ["SALON B", 42.15, 28.4, E, 6], ["RESTAURANT", 42.15, 41.4, E, 6], ["AUTODECK A", 17.6, 13.85, S, 2.75]],
+    lamps: [], marks: [["A", 7.85 + 0.3, 24.4, E], ["B", 41.85, 23, -E, 3.4], ["A", 23.99, 27, -E]],
+    gauges: [], towers: [[-26, 110, 26, "bell"]], cranes: [[4, 100, 30, 2.6], [58, 98, 34, 2.2]], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [22.4, 1.7, 73.6], at: [28, 3, 60], a: [24.4, 69, 2.6], b: [27.2, 69.4, 3] },
+  },
   // training ground on a quay yard, clear light from behind the start
   uebungsplatz: {
     sun: [26, 60, 60], sunColor: 0xfff1da, sunPower: 4.4, hemi: [0xbdd2ea, 0x8a8478, 0.7], ambient: 0.85, fog: [0xc6d2dc, 60, 420],

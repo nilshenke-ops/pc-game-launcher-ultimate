@@ -17,6 +17,7 @@ export const RULES: Record<Mode, Rules> = {
   casual: { ...BASE, target: 8, half: 7, even: "last", start: 1000, max: 10000, win: 2700, winGoal: 2700, loss: 2400, lossStep: 0, lossMax: 2400, reward: 0.5, armour: true },
   duo: { ...BASE, def: 2, att: 2, target: 9, half: 8, max: 8000, buy: 10, round: 90, sites: "A" },
   retake: { ...BASE, def: 4, att: 3, target: 8, half: 0, even: "last", buy: 7, flood: false },
+  rescue: { ...BASE, target: 8, half: 7, even: "last", flood: false },
   dm: FREE, heads: { ...FREE, headOnly: true }, team: FREE, ladder: FREE, train: { ...FREE, ammo: true }, custom: { ...BASE, target: 7, half: 6 },
 };
 /** Limits of the custom game: smallest, largest, step. */

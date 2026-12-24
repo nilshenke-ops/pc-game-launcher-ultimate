@@ -64,3 +64,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Siebte Wettkampfkarte „Winterhafen“: begehbares Eis im Hafenbecken, verschneite Holzhäuser mit Eiszapfen, Markthalle mit Fischständen, Uhrturm, Räucherei, Lichterketten und Schneefall. Damit stehen alle sieben Wettkampfkarten
 - Zwei kleine Karten für 2 gegen 2 (Seilerhof, Containerhof) und zwei Arenen für das Wettrüsten (Eismarkt, Maschinenraum). Die Kartenwahl zeigt nur, was zum Modus passt, passende Karten zuerst. Behoben: Im Wettrüsten konnte ein Schuss mit einer noch nicht geladenen Waffe ein Bild verschlucken.
 - Übungsplatz als eigenes Trainingsgelände, Training auf jeder Karte wählbar, Ziele schauen zum Start. Behoben: Zwei Trainingsziele auf Siel steckten in einer Mauer.
+- Geiselrettung als neuer Modus mit zwei eigenen Karten (Kurhaus, Fähre). Bots retten, tragen, geben Deckung und schneiden den Rückweg ab.

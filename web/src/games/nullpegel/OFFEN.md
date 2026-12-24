@@ -39,6 +39,9 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Training auf jeder Karte:** Man startet am Startplatz des Angriffs, bis zu 14 Ziele stehen dort, wo Bots gern stehen, und schauen zum Start. So übt man echte Winkel. Sprungabstände im Parcours sind gebaut, aber nicht von Hand mit Tastatur durchgespielt.
 - **Kleine Karten nur im passenden Modus:** Seilerhof und Containerhof stehen nur bei „Zu zweit“ zur Wahl, Eismarkt und Maschinenraum nur in den Modi ohne Resonator. Fünf gegen fünf wäre dort zu eng.
 - **Balance der kleinen Karten:** Je 208 Matches „Zu zweit“: Seilerhof 48,5 %, Containerhof 48,1 % für den Angriff, mit einem kleinen Ausgleich (`MODE_EDGE`). Je Stufe schwankt es noch stark (Seilerhof 36 bis 68 %, Containerhof 38 bis 60 %).
+- **Geiselrettung:** Die Brandung bewacht je eine Geisel in zwei Räumen, die Deichwacht holt eine heraus. Es geht bis 8 Runden wie bei „Locker“. Geiseln nehmen keinen Schaden, damit niemand für einen Querschläger bestraft wird. Eine gerettete Geisel genügt, und die Zeit arbeitet für die Brandung.
+- **Geiselkarten:** Kurhaus und Fähre stehen nur bei Geiselrettung und in den Modi ohne Runden zur Wahl.
+- **Geiselkarten, Ausgewogenheit:** Je 96 Bot-Matches (rund 1200 Runden): Die Retter gewannen auf Kurhaus 53 %, auf Fähre 54 %. Dafür brauchen beide Karten noch einen kleinen Ausgleich bei der Reaktionszeit der Bots.
 - **Arenen:** Im Teamkampf gewann jede Seite etwa gleich oft (Eismarkt 8:8, Maschinenraum 9:7 bei je 16 Bot-Matches, vor kleinen Umstellungen der Deckung).
 - **Zollmauer auf Speicher:** Ohne sie sahen rund 140 Felder des Angriffs in die Mitte und der Angriff gewann 70 % der Runden. Mit Mauer, Tor und versetztem Waaghaus sind es ohne jeden Ausgleich 53 %.
 - **Türen:** [Benutzen] öffnet leise, Hineinlaufen stößt sie laut auf. Ein offener Flügel hält niemanden auf, damit niemand hängen bleibt. Beim Rundenstart ist alles wieder heil.

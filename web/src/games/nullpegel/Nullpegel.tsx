@@ -205,6 +205,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onLoadout, onSettings, o
         <div className="np-card np-lore">
           <div className="np-kicker">{L("Lage", "Briefing")}</div>
           <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Station A und B – im Dorf „Siel“, in der „Werft“, im „Speicher“ oder auf der „Plattform“. In den letzten 45 Sekunden steigt das Wasser im Kanal; nur auf der Plattform bleibt es unten.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds stations A and B – in the village “Siel”, the shipyard “Werft”, the warehouses “Speicher” or on the oil rig “Plattform”. In the last 45 seconds the water in the channel rises; only on the rig it stays below.")}</p>
+          <p>{L("Geiselrettung („Kurhaus“, „Fähre“): Die Deichwacht hält bei einer Geisel die Benutzen-Taste, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt 60 Sekunden mehr Zeit. Wer trägt, ist langsamer; fällt er, bleibt die Geisel liegen. Läuft die Zeit ab, gewinnt die Brandung.", "Hostage rescue (“Kurhaus”, “Fähre”): the Dyke Watch holds the use key next to a hostage, carries them on the shoulder and takes them to the green zone. The first pick-up adds 60 seconds. Carrying slows you down; if the carrier falls, the hostage stays there. When time runs out the Breakers win.")}</p>
         </div>
       </div>
     </div>
@@ -225,8 +226,8 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
         {setup.mode !== "train" && !FFA.includes(setup.mode) && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
-            { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
-            { v: 0, label: "Deichwacht", sub: setup.mode === "team" ? L("Türkis", "teal") : L("Verteidigung · Stationen halten", "defence · hold the stations") },
+            { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : setup.mode === "rescue" ? L("Geiseln bewachen", "guard the hostages") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
+            { v: 0, label: "Deichwacht", sub: setup.mode === "team" ? L("Türkis", "teal") : setup.mode === "rescue" ? L("Geiseln befreien", "free the hostages") : L("Verteidigung · Stationen halten", "defence · hold the stations") },
           ]} />
         </>}
         {setup.mode !== "train" && <>
@@ -264,7 +265,9 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   const low = h.phase === "live" && h.left < 10 || h.phase === "planted" && h.left < 10;
   const lowHp = h.hp <= 25;
   let hint = "";
-  if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
+  if (h.alive && h.captiveHere && h.defuse === 0) hint = L(`[${kn(s.keys.use)}] halten: Geisel aufnehmen`, `Hold [${kn(s.keys.use)}] to pick up the hostage`);
+  else if (h.alive && h.carry && !h.door) hint = L("Du trägst eine Geisel – bring sie in die grüne Zone", "You carry a hostage – take them to the green zone");
+  else if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
   else if (h.alive && h.resonator && h.phase === "live" && !h.door) hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
   else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
@@ -296,13 +299,13 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       {h.spectating && !h.recap && !h.arena && <div className="np-spec">{L("Zuschauen", "Spectating")}: <b>{h.name}</b> <small>{h.pad ? L("A / ✕: nächster Mitspieler", "A / ✕: next teammate") : touch ? L("⤒: nächster Mitspieler", "⤒: next teammate") : L("Klick: nächster Mitspieler", "Click: next teammate")}</small></div>}
       {!h.alive && !h.spectating && !h.recap && !h.arena && <div className="np-spec">{L("Ausgeschaltet – nächste Runde gehts weiter", "Eliminated – back next round")}</div>}
       {!h.alive && !h.recap && h.arena && <div className="np-spec">{L("Gleich wieder dabei …", "Respawning …")}</div>}
-      {(h.plant > 0 || h.defuse > 0) && <div className="np-progress"><span>{h.plant > 0 ? L("Resonator wird angebracht", "Planting resonator") : L("Resonator wird abgeschaltet", "Shutting down resonator")}</span><div className="np-bar"><i style={{ width: `${Math.round((h.plant || h.defuse) * 100)}%` }} /></div></div>}
+      {(h.plant > 0 || h.defuse > 0) && <div className="np-progress"><span>{h.plant > 0 ? L("Resonator wird angebracht", "Planting resonator") : h.mode === "rescue" ? L("Geisel wird aufgenommen", "Picking up hostage") : L("Resonator wird abgeschaltet", "Shutting down resonator")}</span><div className="np-bar"><i style={{ width: `${Math.round((h.plant || h.defuse) * 100)}%` }} /></div></div>}
       {hint && <div className="np-hint">{hint}</div>}
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
         <div className="np-stat hp" aria-label={L(`${h.hp} Leben`, `${h.hp} health`)}><small>{L("Leben", "Health")}</small><b>{h.hp}</b><i><u style={{ transform: `scaleX(${h.hp / 100})` }} /></i></div>
         <div className="np-stat ar" aria-label={L(`${h.armor} Weste`, `${h.armor} vest`)}><small>{L("Weste", "Vest")}{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</small><b>{h.armor}</b><i><u style={{ transform: `scaleX(${h.armor / 100})` }} /></i></div>
         {!h.arena && h.mode !== "train" && h.mode !== "retake" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
-        {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
+        {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}{h.carry && <div className="np-chip">{L("Geisel", "Hostage")}</div>}
       </div>
       <div className="np-arms">
         <div className="np-slots">
@@ -411,7 +414,7 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
   return (
     <div className="np-score np-panel">
       <div className="np-score-head">{squads.map((s, i) => <div key={s} className={g.side({ squad: s } as Player) === 0 ? "dw" : "br"}><b>{g.score[s]}</b><span>{g.side({ squad: s } as Player) === 0 ? "Deichwacht" : "Brandung"}{i === 0 ? L(" · dein Team", " · your team") : ""}</span></div>)}</div>
-      <div className="np-history">{g.history.map((r, i) => <i key={i} className={`${r.winner === me.squad ? "win" : "loss"} ${r.side === 0 ? "dw" : "br"}`} title={r.reason}>{({ elim: "✕", time: "⏱", boom: "✹", defuse: "✓" } as Record<string, string>)[r.reason] ?? "·"}</i>)}</div>
+      <div className="np-history">{g.history.map((r, i) => <i key={i} className={`${r.winner === me.squad ? "win" : "loss"} ${r.side === 0 ? "dw" : "br"}`} title={r.reason}>{({ elim: "✕", time: "⏱", boom: "✹", defuse: "✓", home: "⌂" } as Record<string, string>)[r.reason] ?? "·"}</i>)}</div>
       {squads.map((s) => <table key={s} className={g.side({ squad: s } as Player) === 0 ? "dw" : "br"}>{head}<tbody>{rows(g.players.filter((p) => p.squad === s))}</tbody></table>)}
     </div>
   );
