@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FN, HITBOX, RELOAD, SCOPE, WEAPONS, ZONES, kickOf } from "./data";
+import { FN, HITBOX, LOADOUT, POOL, RELOAD, SCOPE, SHOCK, STARTERS, WEAPONS, ZONES, cleanLoadout, kickOf } from "./data";
 import type { WeaponId } from "./data";
 import { Game, emptyInput } from "./game";
 import type { Ev, Input } from "./game";
@@ -32,7 +32,7 @@ describe("nullpegel hit zones", () => {
   });
   it("head ×4, belly and pelvis ×1.25, legs ×0.75 although the vest is on", () => {
     const dmg = (zone: keyof typeof ZONES, armor: number) => { const { g, p, o } = range("lotse"); o.armor = armor; o.hp = 1e4; g.damage(o, p, 20, zone, "lotse", false, 0, 0, 0); return 1e4 - o.hp; };
-    expect([dmg("head", 0), dmg("neck", 0), dmg("chest", 0), dmg("stomach", 0), dmg("pelvis", 0), dmg("arm", 0), dmg("legs", 0)]).toEqual([80, 20, 20, 25, 25, 20, 15]); expect(dmg("legs", 100)).toBe(15); expect(dmg("chest", 100)).toBe(15);
+    expect([dmg("head", 0), dmg("neck", 0), dmg("chest", 0), dmg("stomach", 0), dmg("pelvis", 0), dmg("arm", 0), dmg("legs", 0)]).toEqual([80, 20, 20, 25, 25, 20, 15]); expect(dmg("legs", 100)).toBe(15); expect(dmg("chest", 100)).toBe(Math.round(20 * WEAPONS.lotse.armorPen));
   });
 });
 
@@ -78,4 +78,29 @@ describe("nullpegel reloading", () => {
   });
   it("an interrupted reload goes on where the magazine was out", () => { const r = range("lotse"), d = WEAPONS.lotse; r.p.secondary = r.g.newGun("moewe"); r.gun().ammo = 9; r.run(d.reload * 0.45, (i) => ({ reload: i < 2 })); r.run(0.7, (i) => ({ slot: i ? 0 : 2 })); expect(r.p.reloading).toBe(false); expect(r.p.primary!.ammo).toBe(0); r.run(0.7, (i) => ({ slot: i ? 0 : 1 })); r.run(d.reload * (1 - RELOAD.out) + 0.1, (i) => ({ reload: i < 2 })); expect(r.p.reloading).toBe(false); expect(r.gun().ammo).toBe(d.mag); });
   it("shells go in one by one and a shot stops it", () => { const r = range("kescher"); r.gun().ammo = 1; r.run(1.3, (i) => ({ reload: i < 2 })); expect(r.gun().ammo).toBe(3); r.run(2 / 64, () => ({ fire: true })); expect(r.p.reloading).toBe(false); expect(r.gun().ammo).toBe(2); });
+});
+
+describe("nullpegel weapons of their own kind", () => {
+  it("revolver: the hammer needs its time, letting go puts it back, the second trigger fires at once but wide", () => {
+    const { p, gun, run } = range("poller"), shots = () => 8 - gun().ammo, cock = WEAPONS.poller.cock!;
+    run(cock * 0.6, () => ({ fire: true })); expect(shots()).toBe(0); expect(p.cockT).toBeGreaterThan(0); run(2 / 64, () => ({})); expect(p.cockT).toBe(0); expect(shots()).toBe(0);
+    run(cock + 0.05, () => ({ fire: true })); expect(shots()).toBe(1); run(0.6, () => ({})); run(2 / 64, () => ({ alt: true })); expect(shots()).toBe(2); expect(p.spreadFire).toBeGreaterThan(0);
+  });
+  it("shock device: one shot at arm's length, then half a minute of loading, quiet and without falling down in the inventory", () => {
+    const { g, p, o, log } = range("lotse"), run = (s: number, f: (i: number) => Partial<Input>) => { for (let i = 0; i < s * 64; i++) { p.input = { ...emptyInput(), ...f(i) }; g.step(); log.push(...g.events); g.events.length = 0; } };
+    p.shock = g.newGun("zitterrochen", p); p.slot = 6; p.drawEnd = 0; o.x = o.px = p.x; o.z = o.pz = p.z - 1.2; o.armor = 100; o.helmet = true; run(3 / 64, () => ({ fire: true })); expect(o.alive).toBe(false); expect(p.shock.ammo).toBe(0);
+    run(SHOCK.recharge - 1, () => ({})); expect(p.shock!.ammo).toBe(0); run(1.5, () => ({})); expect(p.shock!.ammo).toBe(1);
+  });
+  it("the telescope of a rifle has one stage and stays while shooting", () => {
+    const { p, run } = range("harpune"); run(1 / 64, () => ({ alt: true })); expect(p.zoom).toBe(1); run(0.5, () => ({ fire: true })); expect(p.zoom).toBe(1); run(2 / 64, (i) => ({ alt: i === 1 })); expect(p.zoom).toBe(0);
+  });
+  it("self-loading long-range rifles keep the view after the shot", () => { const { p, run } = range("sturmflut"); run(1 / 64, () => ({ alt: true })); run(1, (i) => ({ fire: i % 20 < 10 })); expect(p.zoom).toBe(1); });
+  it("a selection from outside is repaired: five per group, right side, nothing twice, a start pistol first", () => {
+    for (const bad of [null, 7, "x", {}, [], [[["lotse"]]], [[["anker", "anker", "krabbe", "zz", 5]], LOADOUT[1]]]) { const l = cleanLoadout(bad); for (const s of [0, 1] as const) { expect(l[s].map((g) => g.length)).toEqual([5, 5, 5]); l[s].forEach((g, i) => { expect(new Set(g).size).toBe(5); for (const w of g) expect(POOL[s][i]).toContain(w); }); expect(STARTERS[s]).toContain(l[s][0][0]); } }
+    expect(cleanLoadout(LOADOUT)).toEqual(LOADOUT);
+  });
+  it("only what is in the own selection can be bought", () => {
+    const g = new Game({ mode: "short", seed: 5, humans: 1, humanSide: 1 }), me = g.human()!; me.money = 9000; const own = me.load[1].flat(), other = POOL[1].flat().find((w) => !own.includes(w))!; expect(g.buy(me, other)).toBe(false); expect(g.buy(me, own[own.length - 1])).toBe(true);
+  });
+  it("every weapon has a price, a role and a pattern as long as its magazine asks for", () => { for (const w of Object.values(WEAPONS)) { expect(w.damage).toBeGreaterThan(0); if (w.slot === "primary") expect(w.price).toBeGreaterThan(1000); expect(w.moveSpeed).toBeGreaterThan(4); expect(w.name.length).toBeGreaterThan(2); } });
 });

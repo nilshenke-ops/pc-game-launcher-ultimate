@@ -1,4 +1,6 @@
 // Weapon finishes: generated patterns with wear (0..1) and a per-item random offset, so every piece looks slightly different.
+import { cleanLoadout } from "../sim/data";
+import type { Loadout } from "../sim/data";
 import * as THREE from "three";
 import { surface } from "./assets";
 import { fbm } from "./textures";
@@ -99,3 +101,8 @@ const KEY = "nullpegel.profile.v1";
 export function loadProfile(): Profile { try { const p = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return { xp: p.xp ?? 0, equipped: p.equipped ?? {}, knife: p.knife ?? 0, glove: p.glove ?? 0, seeds: p.seeds ?? {} }; } catch { return { xp: 0, equipped: {}, knife: 0, glove: 0, seeds: {} }; } }
 export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ } }
 export const unlocked = (p: Profile, xp: number) => p.xp >= xp;
+
+const LOAD_KEY = "nullpegel.loadout.v1";
+/** Own selection of weapons for the buy menu, kept on this device. */
+export function loadLoadout(): Loadout { try { return cleanLoadout(JSON.parse(localStorage.getItem(LOAD_KEY) ?? "null")); } catch { return cleanLoadout(null); } }
+export function saveLoadout(l: Loadout) { try { localStorage.setItem(LOAD_KEY, JSON.stringify(l)); } catch { /* storage blocked */ } }

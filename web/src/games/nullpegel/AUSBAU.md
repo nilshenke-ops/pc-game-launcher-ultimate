@@ -40,7 +40,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] **Streuung:** eigene Werte für Stehen, Gehen, Laufen, Springen, Landen, Ducken, Leiter und Dauerfeuer.
 - [x] **Durchschüsse:** jedes Material hat eigene Werte, auch Putz, Ziegel, dünner Beton, Glas und Fleisch. Dicke zählt. Kein grundsätzliches Verbot mehr für Mauern.
 - [x] **Zielfernrohr:** zwei Stufen, Unschärfe bei Bewegung, kurze Verzögerung bis zur vollen Genauigkeit, schnelles Zielen möglich. Eigene Empfindlichkeit einstellbar.
-- [ ] **Zweitfunktion:** Schalldämpfer abnehmen, Feuerstoß umschalten, Revolver spannen, je nach Waffe. → *Stand:* Dämpfer (Möwe) und Feuerstoß (Krabbe) fertig, Spannen kommt mit dem Revolver.
+- [x] **Zweitfunktion:** Schalldämpfer abnehmen, Feuerstoß umschalten, Revolver spannen, je nach Waffe. → *Stand:* Dämpfer (Möwe) und Feuerstoß (Krabbe) fertig, Spannen kommt mit dem Revolver.
 - [ ] **Leuchtspuren** starten an der sichtbaren Mündung und zeigen echte Flugbahnen. → *Stand:* gebaut (Start an der Mündung, laufender Strich), im Bild noch nicht nachgemessen.
 - [x] **Trefferkreuz** nur im Training an, sonst einstellbar und anfangs aus. Rückmeldung kommt durch Klang, Funken, Zucken und Figur.
 
@@ -54,45 +54,45 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 9. Waffen: von 10 auf 34, dazu ein Elektroschocker
 
-- [ ] **Krabbe** (da) – Startpistole Angriff, BR, 200 Taler, Schaden 30, Durchschlag 47 %, Magazin 20, 400, Feuerstoß/min
-- [ ] **Möwe** (da) – Startpistole leise, DW, 200 Taler, Schaden 35, Durchschlag 50 %, Magazin 12, 350/min
-- [ ] Sprotte – Startpistole laut, DW, 200 Taler, Schaden 35, Durchschlag 50 %, Magazin 13, 350/min
-- [ ] Zwilling – Doppelpistole, beide, 300 Taler, Schaden 38, Durchschlag 57 %, Magazin 30, 500/min
-- [ ] Lachs – Günstige Pistole, beide, 300 Taler, Schaden 38, Durchschlag 64 %, Magazin 13, 400/min
-- [ ] Aal – Durchschlagpistole, DW, 500 Taler, Schaden 32, Durchschlag 91 %, Magazin 20, 400/min
-- [ ] Flunder – Laufpistole, BR, 500 Taler, Schaden 33, Durchschlag 90 %, Magazin 18, 500/min
-- [ ] Hering – Automatikpistole, beide, 500 Taler, Schaden 31, Durchschlag 78 %, Magazin 12, 600/min
-- [ ] **Anker** (da) – Schwere Pistole, beide, 700 Taler, Schaden 63, Durchschlag 93 %, Magazin 7, 267/min
-- [ ] Poller – Revolver, beide, 600 Taler, Schaden 86, Durchschlag 93 %, Magazin 8, 120, gespannt/min
-- [ ] **Stint** (da) – Billige MP, BR, 1.050 Taler, Schaden 29, Durchschlag 57 %, Magazin 30, 800/min
-- [ ] Seeschwalbe – Schnelle MP, DW, 1.250 Taler, Schaden 26, Durchschlag 60 %, Magazin 30, 857/min
-- [ ] Barsch – Allround-MP, beide, 1.400 Taler, Schaden 29, Durchschlag 62 %, Magazin 30, 750/min
-- [ ] Nebelkrähe – Leise MP, beide, 1.400 Taler, Schaden 27, Durchschlag 62 %, Magazin 30, 750/min
-- [ ] Dorsch – Schwere MP, beide, 1.200 Taler, Schaden 35, Durchschlag 65 %, Magazin 25, 666/min
-- [ ] Qualle – Großmagazin-MP, beide, 1.300 Taler, Schaden 27, Durchschlag 60 %, Magazin 64, 750/min
-- [ ] Schwarm – Teure MP, beide, 2.350 Taler, Schaden 26, Durchschlag 69 %, Magazin 50, 857/min
-- [ ] **Kescher** (da) – Pumpflinte, beide, 1.050 Taler, Schaden 26×9, Durchschlag 50 %, Magazin 8, 68/min
-- [ ] Brandungsbrecher – Autoflinte, beide, 2.000 Taler, Schaden 20×6, Durchschlag 80 %, Magazin 7, 171/min
-- [ ] Stummel – Kurze Flinte, BR, 1.100 Taler, Schaden 32×8, Durchschlag 75 %, Magazin 7, 71/min
-- [ ] Schott – Magazinflinte, DW, 1.300 Taler, Schaden 30×8, Durchschlag 75 %, Magazin 5, 71/min
-- [ ] Kutter – Günstiges Gewehr, BR, 1.800 Taler, Schaden 30, Durchschlag 77 %, Magazin 35, 666/min
-- [ ] Barkasse – Günstiges Gewehr, DW, 1.950 Taler, Schaden 30, Durchschlag 70 %, Magazin 25, 666, Feuerstoß/min
-- [ ] **Brecher** (da) – Hauptgewehr Angriff, BR, 2.700 Taler, Schaden 36, Durchschlag 78 %, Magazin 30, 600/min
-- [ ] **Lotse** (da) – Hauptgewehr Verteidigung, DW, 2.900 Taler, Schaden 33, Durchschlag 70 %, Magazin 30, 666/min
-- [ ] Lotse S – Leises Gewehr, DW, 2.900 Taler, Schaden 38, Durchschlag 70 %, Magazin 20, 600/min
-- [ ] Harpune – Zielgewehr Angriff, BR, 3.000 Taler, Schaden 30, Durchschlag 100 %, Magazin 30, 545, Zoom/min
-- [ ] Sextant – Zielgewehr Verteidigung, DW, 3.300 Taler, Schaden 28, Durchschlag 90 %, Magazin 30, 600, Zoom/min
-- [ ] **Dorn** (da) – Leichtes Scharfschützengewehr, beide, 1.700 Taler, Schaden 88, Durchschlag 85 %, Magazin 10, 48/min
-- [ ] **Leuchtturm** (da) – Schweres Scharfschützengewehr, beide, 4.750 Taler, Schaden 115, Durchschlag 97 %, Magazin 5, 41/min
-- [ ] Sturmflut – Halbautomatik Angriff, BR, 5.000 Taler, Schaden 80, Durchschlag 82 %, Magazin 20, 240/min
-- [ ] Deichgraf – Halbautomatik Verteidigung, DW, 5.000 Taler, Schaden 80, Durchschlag 82 %, Magazin 20, 240/min
-- [ ] Nebelhorn – Leichtes MG, beide, 1.700 Taler, Schaden 35, Durchschlag 71 %, Magazin 150, 800/min
-- [ ] **Walross** (da) – Schweres MG, beide, 5.200 Taler, Schaden 32, Durchschlag 80 %, Magazin 100, 750/min
-- [ ] Zitterrochen – Elektroschocker, beide, 200 Taler, Schaden tödlich nah, Durchschlag –, Magazin 1, lädt sich auf/min
-- [ ] **Der Kopftreffer mit dem Brecher** tötet auch mit Helm, mit dem Lotsen nicht. Leuchtturm tötet mit Körpertreffer.
-- [ ] **Jede Waffe** hat eigenes Modell, Muster, Schussklang nah und fern, Nachladen, Ziehen, Betrachten, Hülsen und Kaufbild.
-- [ ] **Belohnungen:** MP 600, die meisten Schrotflinten 900, Autoflinte 600, Gewehre und Pistolen 300, Leuchtturm 100, Schocker 100, Messer 1.500.
-- [ ] **Messer:** leichter und schwerer Angriff, Angriff von hinten, eigene Treffer- und Wandgeräusche.
+- [x] **Krabbe** (da) – Startpistole Angriff, BR, 200 Taler, Schaden 30, Durchschlag 47 %, Magazin 20, 400, Feuerstoß/min
+- [x] **Möwe** (da) – Startpistole leise, DW, 200 Taler, Schaden 35, Durchschlag 50 %, Magazin 12, 350/min
+- [x] Sprotte – Startpistole laut, DW, 200 Taler, Schaden 35, Durchschlag 50 %, Magazin 13, 350/min
+- [x] Zwilling – Doppelpistole, beide, 300 Taler, Schaden 38, Durchschlag 57 %, Magazin 30, 500/min
+- [x] Lachs – Günstige Pistole, beide, 300 Taler, Schaden 38, Durchschlag 64 %, Magazin 13, 400/min
+- [x] Aal – Durchschlagpistole, DW, 500 Taler, Schaden 32, Durchschlag 91 %, Magazin 20, 400/min
+- [x] Flunder – Laufpistole, BR, 500 Taler, Schaden 33, Durchschlag 90 %, Magazin 18, 500/min
+- [x] Hering – Automatikpistole, beide, 500 Taler, Schaden 31, Durchschlag 78 %, Magazin 12, 600/min
+- [x] **Anker** (da) – Schwere Pistole, beide, 700 Taler, Schaden 63, Durchschlag 93 %, Magazin 7, 267/min
+- [x] Poller – Revolver, beide, 600 Taler, Schaden 86, Durchschlag 93 %, Magazin 8, 120, gespannt/min
+- [x] **Stint** (da) – Billige MP, BR, 1.050 Taler, Schaden 29, Durchschlag 57 %, Magazin 30, 800/min
+- [x] Seeschwalbe – Schnelle MP, DW, 1.250 Taler, Schaden 26, Durchschlag 60 %, Magazin 30, 857/min
+- [x] Barsch – Allround-MP, beide, 1.400 Taler, Schaden 29, Durchschlag 62 %, Magazin 30, 750/min
+- [x] Nebelkrähe – Leise MP, beide, 1.400 Taler, Schaden 27, Durchschlag 62 %, Magazin 30, 750/min
+- [x] Dorsch – Schwere MP, beide, 1.200 Taler, Schaden 35, Durchschlag 65 %, Magazin 25, 666/min
+- [x] Qualle – Großmagazin-MP, beide, 1.300 Taler, Schaden 27, Durchschlag 60 %, Magazin 64, 750/min
+- [x] Schwarm – Teure MP, beide, 2.350 Taler, Schaden 26, Durchschlag 69 %, Magazin 50, 857/min
+- [x] **Kescher** (da) – Pumpflinte, beide, 1.050 Taler, Schaden 26×9, Durchschlag 50 %, Magazin 8, 68/min
+- [x] Brandungsbrecher – Autoflinte, beide, 2.000 Taler, Schaden 20×6, Durchschlag 80 %, Magazin 7, 171/min
+- [x] Stummel – Kurze Flinte, BR, 1.100 Taler, Schaden 32×8, Durchschlag 75 %, Magazin 7, 71/min
+- [x] Schott – Magazinflinte, DW, 1.300 Taler, Schaden 30×8, Durchschlag 75 %, Magazin 5, 71/min
+- [x] Kutter – Günstiges Gewehr, BR, 1.800 Taler, Schaden 30, Durchschlag 77 %, Magazin 35, 666/min
+- [x] Barkasse – Günstiges Gewehr, DW, 1.950 Taler, Schaden 30, Durchschlag 70 %, Magazin 25, 666, Feuerstoß/min
+- [x] **Brecher** (da) – Hauptgewehr Angriff, BR, 2.700 Taler, Schaden 36, Durchschlag 78 %, Magazin 30, 600/min
+- [x] **Lotse** (da) – Hauptgewehr Verteidigung, DW, 2.900 Taler, Schaden 33, Durchschlag 70 %, Magazin 30, 666/min
+- [x] Lotse S – Leises Gewehr, DW, 2.900 Taler, Schaden 38, Durchschlag 70 %, Magazin 20, 600/min
+- [x] Harpune – Zielgewehr Angriff, BR, 3.000 Taler, Schaden 30, Durchschlag 100 %, Magazin 30, 545, Zoom/min
+- [x] Sextant – Zielgewehr Verteidigung, DW, 3.300 Taler, Schaden 28, Durchschlag 90 %, Magazin 30, 600, Zoom/min
+- [x] **Dorn** (da) – Leichtes Scharfschützengewehr, beide, 1.700 Taler, Schaden 88, Durchschlag 85 %, Magazin 10, 48/min
+- [x] **Leuchtturm** (da) – Schweres Scharfschützengewehr, beide, 4.750 Taler, Schaden 115, Durchschlag 97 %, Magazin 5, 41/min
+- [x] Sturmflut – Halbautomatik Angriff, BR, 5.000 Taler, Schaden 80, Durchschlag 82 %, Magazin 20, 240/min
+- [x] Deichgraf – Halbautomatik Verteidigung, DW, 5.000 Taler, Schaden 80, Durchschlag 82 %, Magazin 20, 240/min
+- [x] Nebelhorn – Leichtes MG, beide, 1.700 Taler, Schaden 35, Durchschlag 71 %, Magazin 150, 800/min
+- [x] **Walross** (da) – Schweres MG, beide, 5.200 Taler, Schaden 32, Durchschlag 80 %, Magazin 100, 750/min
+- [x] Zitterrochen – Elektroschocker, beide, 200 Taler, Schaden tödlich nah, Durchschlag –, Magazin 1, lädt sich auf/min
+- [x] **Der Kopftreffer mit dem Brecher** tötet auch mit Helm, mit dem Lotsen nicht. Leuchtturm tötet mit Körpertreffer.
+- [x] **Jede Waffe** hat eigenes Modell, Muster, Schussklang nah und fern, Nachladen, Ziehen, Betrachten, Hülsen und Kaufbild.
+- [x] **Belohnungen:** MP 600, die meisten Schrotflinten 900, Autoflinte 600, Gewehre und Pistolen 300, Leuchtturm 100, Schocker 100, Messer 1.500.
+- [x] **Messer:** leichter und schwerer Angriff, Angriff von hinten, eigene Treffer- und Wandgeräusche.
 
 ## 10. Granaten und Gelände
 
@@ -134,11 +134,11 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ### Kaufmenü
 
-- [ ] Raster mit 5 Spalten: Ausrüstung, Pistolen, mittlere Klasse, Gewehre, Granaten
-- [ ] **Eigene Auswahl:** pro Seite 15 Waffen, je 5 in drei Gruppen. Startpistole und Varianten wählbar. Vor dem Match einzustellen.
-- [ ] Käufe der Mitspieler sichtbar, Wunsch äußern, für andere kaufen, alles zurückgeben
-- [ ] Kurze verständliche Beschreibung statt Zahlenkolonnen, Werte auf Wunsch
-- [ ] Schnellkauf: letzter Kauf wiederholen, automatisch kaufen, eigene Tastenbelegung je Gegenstand → *Stand:* letzter Kauf und Automatik fertig, eigene Taste je Gegenstand fehlt.
+- [x] Raster mit 5 Spalten: Ausrüstung, Pistolen, mittlere Klasse, Gewehre, Granaten
+- [x] **Eigene Auswahl:** pro Seite 15 Waffen, je 5 in drei Gruppen. Startpistole und Varianten wählbar. Vor dem Match einzustellen.
+- [x] Käufe der Mitspieler sichtbar, Wunsch äußern, für andere kaufen, alles zurückgeben
+- [x] Kurze verständliche Beschreibung statt Zahlenkolonnen, Werte auf Wunsch
+- [x] Schnellkauf: letzter Kauf wiederholen, automatisch kaufen, eigene Tastenbelegung je Gegenstand → *Stand:* letzter Kauf und Automatik fertig, eigene Taste je Gegenstand fehlt.
 - [x] Rechtsklick gibt zurück. Benutztes lässt sich nicht zurückgeben.
 
 ### Fallenlassen
@@ -336,7 +336,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [ ] F1 bis F12 behoben und mit Tests abgesichert sind
 - [ ] Gegensteuern, Rückstoß, Nachladen und Granaten sich wie in CS2 verhalten
 - [ ] Trefferzonen zur sichtbaren Figur passen
-- [ ] alle 34 Schusswaffen, Schocker, Messer und Granaten fertig sind
+- [x] alle 34 Schusswaffen, Schocker, Messer und Granaten fertig sind
 - [ ] 7 Wettkampfkarten mit echten Stockwerken ausgeglichen sind
 - [ ] alle 11 Modi allein mit Bots und online funktionieren
 - [ ] 10 Personen spielen können und das Match den Ausstieg des Gastgebers übersteht

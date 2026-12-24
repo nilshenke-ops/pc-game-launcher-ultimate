@@ -2,7 +2,7 @@
 
 Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Meine Spiele → Nullpegel** (Route `#/spiele/nullpegel`, füllt das ganze Fenster).
 Deichwacht (Verteidigung) gegen Brandung (Angriff) auf zwei Karten:
-- **Siel** – alte Hafenstadt mit Kopfsteinpflaster: Pumpenhalle A, Trockendock B, dazwischen der Spülkanal.
+- **Siel** – Dorf hinterm Deich mit Ziegelhäusern: Pumpenhalle A mit Galerie, Bootshof B, Schleusenhaus mit zwei Stockwerken, Tunnel und Kanal.
 - **Werft** – sandiges Werftviertel: Schiffbauhalle A, Kranhof B, Helling, Segelhaus und Flutrinne.
 
 In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
@@ -15,13 +15,15 @@ In den letzten 45 Sekunden einer Runde läuft der Kanal bzw. die Rinne voll.
 | Springen, Ducken, leise gehen | Leertaste, C, Umschalt | ⤒, ⤓, – |
 | Nachladen (halten = leise, aber langsamer), Benutzen/Anbringen | R, E | R, E |
 | Kaufmenü, Punktetabelle, Pause | B, Tab, Esc | Kauf, Tab, ❚❚ |
-| Waffen | 1–5, Q | ⇄ |
+| Waffen | 1–5, Q (3 zweimal: Zitterrochen) | ⇄ |
 | Stelle oder Gegner zeigen | T, Mausrad-Klick | gelbe Raute |
 
 Controller: Zuordnung unter Einstellungen → Steuerung.
 Loslassen bremst weich, Gegensteuern stoppt sofort. Unter einem Drittel des Höchsttempos ist der erste Schuss genau.
 
-Beim Nachladen geht der Rest des Magazins verloren; die kleine Zahl zeigt volle Magazine. Zielen schaltet das Fernrohr in zwei Stufen, bei der Krabbe den Feuerstoß, bei der Möwe den Dämpfer.
+Beim Nachladen geht der Rest des Magazins verloren; die kleine Zahl zeigt volle Magazine. Zielen schaltet das Fernrohr in zwei Stufen, bei der Krabbe den Feuerstoß, bei der Möwe den Dämpfer. Der Poller (Revolver) spannt erst den Hahn, die zweite Taste schießt sofort, aber ungenau.
+
+**36 Waffen:** 10 Pistolen, 7 Maschinenpistolen, 4 Schrotflinten, 2 Maschinengewehre, 7 Sturm- und 4 Weitschussgewehre, Messer und der Elektroschocker Zitterrochen. Unter **Waffenauswahl** legst du fest, welche 15 davon je Seite im Kaufmenü stehen. Dort siehst du auch, was das Team hat und sich wünscht, kannst für andere kaufen und selbst etwas wünschen. Eigene Tasten je Gegenstand: Einstellungen → Steuerung → Schnellkauf.
 
 Alle Tasten lassen sich in den Einstellungen ändern. Modi: Match (bis 13), kurzes Match (bis 7), Jeder gegen jeden, Teamkampf, Waffenleiter, Training. Vier Bot-Stufen.
 

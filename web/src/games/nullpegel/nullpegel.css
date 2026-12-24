@@ -429,3 +429,49 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 @media (max-width: 520px) { .np-buy .np-item { min-height: 50px; margin-bottom: 4px; padding: 4px 8px; } .np-buy-grid section { padding: 6px; } .np-buy-grid h3 { margin-bottom: 4px; letter-spacing: 0.08em; } .np-buy-grid section:nth-child(5) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; } .np-buy-grid section:nth-child(5) h3 { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .np-vitals { max-width: 236px; flex-wrap: wrap; } .np-vitals .np-money, .np-vitals .np-chip { order: -1; } .np-vitals .np-money { margin-right: 110px; } .np-vitals .np-chip { margin-left: -106px; }
   .np-buy-grid section:nth-child(5) .np-item { grid-template-columns: minmax(0, 1fr); } .np-buy-grid section:nth-child(5) .np-item .k { display: none; } .np-buy-grid section:nth-child(5) .np-item .p { position: absolute; right: 7px; bottom: 4px; } .np-buy-grid section:nth-child(5) .np-item .r { position: absolute; right: 4px; top: 2px; } .np-buy-foot { display: none; } }
+
+/* ---------- weapon selection ---------- */
+.np-loadout { width: min(1240px, 100%); max-height: 98vh; overflow: auto; }
+.np-loadout header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.np-loadout h2 { margin: 2px 0 0; } .np-loadout h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--np-brass); }
+.np-lo-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin: 14px 0; }
+.np-lo-mine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.np-lo-w { appearance: none; position: relative; display: flex; align-items: flex-start; gap: 6px; width: 100%; height: 78px; margin-bottom: 7px; padding: 7px 9px; text-align: left; color: inherit; font: inherit; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; cursor: pointer; overflow: hidden; }
+.np-lo-w b { font-size: 13.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .np-lo-w i { margin-left: auto; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--np-green); }
+.np-lo-w img { position: absolute; right: 6px; bottom: 4px; width: 118px; height: 44px; object-fit: contain; object-position: right bottom; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); pointer-events: none; }
+.np-lo-w:hover { border-color: var(--np-brass); } .np-lo-w.on { border-color: var(--np-yellow); background: rgba(242, 194, 48, 0.12); } .np-lo-w.used { opacity: 0.55; }
+.np-lo-w:focus-visible { outline: 2px solid var(--np-yellow); outline-offset: 2px; }
+.np-lo-offer { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 0 8px; }
+.np-lo-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; margin-top: 8px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(0, 0, 0, 0.22); }
+.np-lo-info b { font-size: 19px; } .np-lo-info span { display: block; font-size: 12.5px; color: var(--np-dim); } .np-lo-info p { margin: 8px 0 0; font-size: 14px; }
+.np-lo-info ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; } .np-lo-info li { display: grid; grid-template-columns: 118px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 12px; } .np-lo-info em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.np-buy.all .np-item { min-height: 50px; } .np-buy.all .np-item .n small { display: none; }
+@media (max-width: 900px) { .np-lo-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .np-lo-mine { gap: 6px; } .np-lo-w { height: 64px; padding: 5px 6px; } .np-lo-w b { font-size: 11.5px; } .np-lo-w i { font-size: 11px; } .np-lo-mine kbd { display: none; } .np-lo-w img { width: 84px; height: 30px; } .np-lo-info { grid-template-columns: minmax(0, 1fr); } .np-lo-offer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; } .np-loadout h3 { letter-spacing: 0.04em; } }
+@media (max-height: 520px) { .np-lo-w { height: 50px; margin-bottom: 4px; } .np-lo-w img { width: 84px; height: 28px; } }
+
+/* ---------- who has what: the team in the buy menu ---------- */
+.np-crew { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.np-crew button { appearance: none; font: inherit; color: inherit; text-align: left; padding: 6px 9px; min-width: 0; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 9px; background: rgba(255, 255, 255, 0.04); cursor: pointer; }
+.np-crew button.on { border-color: var(--np-yellow); background: rgba(242, 194, 48, 0.1); } .np-crew button.wish { box-shadow: inset 0 -2px 0 var(--np-yellow); } .np-crew button:focus-visible { outline: 2px solid var(--np-yellow); }
+.np-crew span { display: flex; justify-content: space-between; align-items: center; gap: 6px; } .np-crew b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .np-crew i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--np-green); }
+.np-crew .g img { height: 20px; width: 68px; object-fit: contain; object-position: left; } .np-crew em { font-style: normal; font-size: 11px; letter-spacing: 1px; color: var(--np-dim); }
+.np-crew small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--np-yellow); } .np-crew u { margin-left: 6px; padding: 1px 6px; text-decoration: none; border-radius: 5px; background: var(--np-yellow); color: #14191b; font-weight: 700; }
+.np-item.wished { border-color: var(--np-yellow); } .np-btn.sm.on { border-color: var(--np-yellow); color: var(--np-yellow); }
+@media (max-width: 520px) { .np-crew { gap: 5px; margin-bottom: 6px; } .np-crew button { padding: 4px 5px; } .np-crew .g { display: none; } .np-crew span { display: block; } .np-crew b, .np-crew i { display: block; font-size: 11px; } .np-crew small { font-size: 10px; } }
+@media (max-height: 520px) { .np-crew { margin-bottom: 5px; gap: 6px; } .np-crew button { padding: 3px 7px; } .np-crew .g { display: none; } .np-crew b, .np-crew i { font-size: 11.5px; } }
+
+.np-lo-side { display: flex !important; gap: 8px; } .np-lo-side button { min-width: 130px; min-height: 40px; }
+@media (max-width: 520px) { .np-lo-side { width: 100%; } .np-lo-side button { min-width: 0; flex: 1; } }
+/* phones: name and price in the first line, the picture below them, nothing on top of each other */
+@media (max-width: 520px), (max-height: 520px) {
+  .np-buy .np-item:not(.plain) { min-height: 50px; } .np-buy .np-item .np-ico { left: auto; right: 7px; bottom: 4px; width: 84px; height: 23px; object-position: right bottom; }
+  .np-buy .np-item .p { font-size: 13px; } .np-buy .np-item .n { white-space: nowrap; overflow: hidden; } .np-buy .np-btn.sm { padding: 5px 9px; min-height: 34px; font-size: 12.5px; } .np-buy-meta { gap: 6px; } .np-buy .np-chip { white-space: nowrap; font-size: 11px; padding: 4px 8px; }
+  .np-crew u { display: inline-block; margin: 2px 0 0; } .np-loadout { padding: 12px; } .np-loadout h2 { font-size: 20px; }
+}
+@media (max-height: 520px) { .np-buy header { margin-bottom: 6px; flex-wrap: nowrap; } .np-buy .np-item:not(.plain) { min-height: 42px; margin-bottom: 3px; padding: 3px 7px; } .np-buy .np-item .np-ico { height: 19px; bottom: 2px; } .np-buy .np-item.plain { min-height: 30px; } .np-crew button { min-height: 0; padding: 2px 7px; } .np-crew small { display: flex; gap: 4px; margin: 0; white-space: nowrap; overflow: hidden; font-size: 10px; } .np-crew u { margin: 0; } .np-buy-foot { display: none; } .np-lo-w img { right: 60px; } }
+@media (orientation: portrait) and (min-width: 521px) {
+  .np-buy-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .np-buy-grid section { grid-column: span 2; } .np-buy-grid section:first-child, .np-buy-grid section:last-child { grid-column: span 3; } .np-buy-grid section:last-child { order: -1; } .np-buy-grid section:first-child { order: -2; }
+  .np-buy .np-item { min-height: 84px; } .np-buy .np-item.plain { min-height: 52px; }
+}
+@media (orientation: portrait) and (min-width: 521px) { .np-buy .np-item .n small { max-width: none; padding-right: 74px; } .np-buy .np-item { min-height: 74px; } .np-buy .np-item.plain .n small { padding: 0; } .np-buy-meta { gap: 7px; } .np-buy .np-btn.sm { padding: 8px 11px; min-height: 40px; } }

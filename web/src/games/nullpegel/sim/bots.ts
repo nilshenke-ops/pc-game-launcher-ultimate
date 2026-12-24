@@ -40,7 +40,16 @@ export class BotDirector {
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   /** Into a round that is already running (online, the host left): everybody gets a plan and a place, nobody buys again. */
   adopt() { const g = this.g; if (g.arena) return; this.roundSeen = g.round; this.newRound(); if (g.phase !== "buy") this.bought = g.round; }
+  /** Bots with money to spare buy what a person of their team asks for. */
+  private gifts() {
+    const g = this.g; if (g.phase !== "buy" || g.tick % 32) return;
+    for (const p of g.players) {
+      if (p.bot || !p.wish || !p.alive) continue; const w = p.wish, c = g.priceFor(p, w), rich = [...this.brains.values()].map((b) => b.p).filter((q) => q.alive && q.squad === p.squad && q.money >= c + (q.primary ? 1000 : 4000)).sort((a, b) => b.money - a.money)[0];
+      if (rich) { g.buy(rich, w, p.id); p.wish = null; }
+    }
+  }
   update() {
+    this.gifts();
     const g = this.g;
     if (!g.arena && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }
     if (g.phase === "buy" && this.bought !== g.round && g.time - (g.phaseEnd - 15) > 1.2) { this.bought = g.round; this.buyAll(); }
@@ -126,17 +135,20 @@ export class BotDirector {
     }
   }
   private buy(b: Brain, side: Side, pistol: boolean, eco: boolean, force: boolean) {
-    const g = this.g, p = b.p, rifle: WeaponId = side === 0 ? "lotse" : "brecher";
+    const g = this.g, p = b.p, one = <T,>(l: T[]) => l[Math.floor(g.r() * l.length)];
+    const rifle: WeaponId = side === 0 ? one<WeaponId>(["lotse", "lotse", "lotse", "lotse_s", "lotse_s", "sextant"]) : one<WeaponId>(["brecher", "brecher", "brecher", "brecher", "harpune"]);
+    const cheap: WeaponId[] = side === 0 ? ["seeschwalbe", "seeschwalbe", "dorsch", "kescher", "schott", "barsch"] : ["stint", "stint", "dorsch", "kescher", "stummel", "barsch"], middle: WeaponId[] = side === 0 ? ["barkasse", "barkasse", "seeschwalbe", "barsch", "nebelkraehe", "schott", "qualle"] : ["kutter", "kutter", "stint", "barsch", "nebelkraehe", "brandungsbrecher", "qualle"];
     const nades = () => { for (const n of (["blitz", "nebel", "spreng", "brand"] as GrenadeId[])) if (g.r() < 0.25 + b.lvl.nades * 0.6 && p.money > 300) g.buy(p, n); };
     if (pistol) { if (g.r() < 0.55) g.buy(p, "vest"); else { g.buy(p, "blitz"); g.buy(p, "nebel"); } return; }
-    if (eco) { if (p.money > 1700 && g.r() < 0.35) g.buy(p, "anker"); return; }
+    if (eco) { if (p.money > 1700 && g.r() < 0.45) g.buy(p, one(side ? ["anker", "flunder", "lachs", "hering", "zwilling", "poller"] : ["anker", "aal", "lachs", "hering", "zwilling", "poller"])); return; }
     if (!p.primary) {
-      if (force) { g.buy(p, g.r() < 0.5 ? "stint" : "kescher"); g.buy(p, "vest"); return; }
-      if (b.role === "awp" && p.money >= 6200) g.buy(p, "leuchtturm");
+      if (force) { g.buy(p, one(cheap)); g.buy(p, "vest"); return; }
+      if (b.role === "awp" && p.money >= 6200) g.buy(p, g.r() < 0.12 ? (side ? "sturmflut" : "deichgraf") : "leuchtturm");
       else if (b.role === "awp" && p.money >= 3300 && g.r() < 0.5) g.buy(p, "dorn");
-      else if (p.money >= 3700) g.buy(p, g.r() < 0.06 && p.money > 6000 ? "walross" : rifle);
-      else if (p.money >= 2400) g.buy(p, g.r() < 0.6 ? "stint" : "kescher");
+      else if (p.money >= 3700) { if (!g.buy(p, g.r() < 0.06 && p.money > 6000 ? "walross" : g.r() < 0.06 ? "schwarm" : rifle)) g.buy(p, side ? "brecher" : "lotse"); }
+      else if (p.money >= 2400) g.buy(p, g.r() < 0.05 ? "nebelhorn" : one(middle));
     }
+    if (!p.primary && p.money < 2400 && g.r() < 0.5) g.wish(p, side ? "brecher" : "lotse"); // somebody with money may help
     if (p.money >= 1000) g.buy(p, "vestHelmet"); else if (p.money >= 650) g.buy(p, "vest");
     if (side === 0 && p.money >= 900 && g.r() < 0.7) g.buy(p, "kit");
     nades();
@@ -323,18 +335,19 @@ export class BotDirector {
     // stop before shooting at range (steer against the own movement)
     if (dist > 8 && d.kind !== "smg" && d.kind !== "shotgun") this.brake(b, inp);
     else if (d.kind === "shotgun" && dist > 5) { inp.fwd = 1; }
-    if (d.scope && !p.zoom && !p.zoomNext && !p.prevInput.alt) inp.alt = true;
+    if (d.scope && !p.prevInput.alt) { if (d.kind === "sniper" ? !p.zoom && !p.zoomNext : dist > 18 ? !p.zoom : dist < 11 && !!p.zoom) inp.alt = true; } // the small telescope of a rifle only for far targets
     const ey = angDiff(p.input.yaw, yaw), ep = p.input.pitch - pitch;
     const tol = Math.max(0.8 * Math.PI / 180, Math.atan2(0.22, dist)) * (dist < 6 ? 2.2 : 1);
     if (Math.abs(ey) > tol * 2.4 || Math.abs(ep) > tol * 2.4) return;
-    if (d.scope && (p.speed() > 1.2 || !p.zoom || t - p.zoomT < 0.16)) return;
+    if (d.scope && d.kind === "sniper" && (p.speed() > 1.2 || !p.zoom || t - p.zoomT < 0.16)) return;
     if (gun.ammo === 0) { inp.reload = true; return; }
     if (t < b.pauseUntil) return;
     const maxBurst = dist > 22 ? Math.max(2, b.lvl.burst - 2) : dist > 12 ? b.lvl.burst : 30;
     if (d.auto) {
       inp.fire = true; b.burst++;
       if (b.burst >= maxBurst * 2.2) { b.burst = 0; b.pauseUntil = t + 0.22 + g.r() * 0.18; }
-    } else {
+    } else if (d.cock) inp.fire = true; // the hammer needs its time
+    else {
       inp.fire = !p.prevInput.fire; // tap
       if (d.kind === "pistol" && dist > 15 && t - p.lastFire < 0.32) inp.fire = false;
     }

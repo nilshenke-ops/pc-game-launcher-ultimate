@@ -15,7 +15,8 @@ import { AoPass } from "./ao";
 import { BotDirector } from "../sim/bots";
 import { MAPS, World, findPath } from "../sim/map";
 import type { MapId } from "../sim/map";
-import { picture, skyEnv } from "./assets";
+import { picture, skyEnv, weaponReady } from "./assets";
+import { goods } from "./infos";
 import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { Actors, ready } from "./actors";
@@ -26,7 +27,7 @@ import { character } from "./models";
 import type { Settings } from "./settings";
 import { Pad } from "./pad";
 import { Track } from "./track";
-import { loadProfile, saveProfile, tickSkins } from "./skins";
+import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
 import type { Profile } from "./skins";
 
 export interface KillEntry { t: number; killer: string; kTeam: 0 | 1 | -1; victim: string; vTeam: 0 | 1; w: string; head: boolean; wall: boolean; me: boolean }
@@ -137,6 +138,12 @@ export class Engine {
   ensureAudio() { if (!this.audio) { this.audio = new Audio(this.settings.vol); this.audio.occlude = (x, y, z) => { const c = this.camera.position; return !this.world.los(c.x, c.y, c.z, x, y, z, false); }; this.audio.startAmbience(); } this.audio.resume(); }
 
   // ---------- lifecycle ----------
+  private warmN = 0;
+  /** Unpacks early what the own hands will need: first what is carried, then the own selection, one weapon at a time. */
+  private unpack(me: Player) {
+    for (const g of [me.primary, me.secondary, me.shock]) if (g && !weaponReady(g.id)) return;
+    if (this.game && this.game.cfg.mode !== "ladder") { for (const id of me.load[this.game.side(me)].flat()) if (!weaponReady(id)) return; } else for (const id of LADDER) if (!weaponReady(id)) return;
+  }
   startLoop() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now: number) => { this.raf = requestAnimationFrame(loop); this.frame(now); }; this.raf = requestAnimationFrame(loop); }
   /** Run an online match for everybody in the room. `seat` = own seat. */
   startHost(cfg: NetCfg, roster: Seat[], seat: number, fast: (m: HostMsg) => void, send: (m: HostMsg, to?: number) => void) {
@@ -185,12 +192,14 @@ export class Engine {
   private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
   again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
   auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
+  wish(it: BuyItem | null) { if (this.game && this.me) this.game.wish(this.me, it); }
+  private say(who: string, text: string) { this.radio.unshift({ t: this.game!.time, who, text, team: true }); this.radio = this.radio.slice(0, 5); }
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
     this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
-    this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
+    this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
     this.begin(this.me);
   }
   /** Let a bot brain drive the local player (browser autotest and attract mode). */
@@ -219,12 +228,13 @@ export class Engine {
     this.on(this.canvas, "mousedown", ((e: MouseEvent) => { this.ensureAudio(); if (!this.locked()) { this.lock(); return; } if (e.button === 0) { this.mouse[0] = true; this.click = { yaw: this.yaw, pitch: this.pitch, at: this.when(e) }; } if (e.button === 2) { this.mouse[1] = true; this.altClick = this.when(e); } if (e.button === 1) { e.preventDefault(); this.point(); } if (this.me && !this.me.alive && e.button === 0) this.nextSpectate(); }) as EventListener);
     this.on(window, "mouseup", ((e: MouseEvent) => { if (e.button === 0) this.mouse[0] = false; if (e.button === 2) this.mouse[1] = false; }) as EventListener);
     this.on(this.canvas, "contextmenu", (e) => e.preventDefault());
-    this.on(this.canvas, "wheel", ((e: WheelEvent) => { if (!this.locked() || !this.me) return; const order = [1, 2, 3, 4].filter((s) => (s === 1 ? !!this.me!.primary : s === 2 ? !!this.me!.secondary : s === 4 ? this.me!.nades.length > 0 : true)); const i = order.indexOf(this.me.slot); this.pendingSlot = order[(i + (e.deltaY > 0 ? 1 : order.length - 1)) % order.length] ?? 2; }) as EventListener, { passive: true });
+    this.on(this.canvas, "wheel", ((e: WheelEvent) => { if (!this.locked() || !this.me) return; const order = [1, 2, 3, 6, 4].filter((s) => (s === 6 ? !!this.me!.shock : s === 1 ? !!this.me!.primary : s === 2 ? !!this.me!.secondary : s === 4 ? this.me!.nades.length > 0 : true)); const i = order.indexOf(this.me.slot); this.pendingSlot = order[(i + (e.deltaY > 0 ? 1 : order.length - 1)) % order.length] ?? 2; }) as EventListener, { passive: true });
     this.on(window, "keydown", ((e: KeyboardEvent) => {
       if (this.menuMode) return; const a = this.act(e.code);
       if (e.code === "Tab" || e.code === "Space" || (this.locked() && a)) e.preventDefault();
       if (e.repeat) return;
       if (a === "buy") { this.onAction("buy"); return; } if (a === "score") { this.onAction("score"); return; }
+      const quick = Object.keys(this.settings.buyKeys).find((k) => this.settings.buyKeys[k] === e.code); if (quick && this.game && this.me && this.game.canBuy(this.me)) { this.buy(quick as BuyItem); return; }
       if (this.uiOpen) return;
       this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
       if (!this.me) return;
@@ -295,6 +305,8 @@ export class Engine {
   // ---------- frame ----------
   private padClock = 0;
   private frame(now: number) {
+    if (++this.warmN % 24 === 0) this.audio?.warm(); // missing gunshots, one at a time
+    if (this.me && this.warmN % 12 === 5) this.unpack(this.me);
     { const t = Math.min(0.1, Math.max(0, now - this.padClock) / 1000); this.padClock = now; this.pad.update(t); if (Object.values(this.touch).some(Boolean)) this.touchT = this.frameT; this.follow(t); }
     if (this.covered && this.menuMode && now - this.last < 1000) return;
     let dt = Math.min(0.1, (now - this.last) / 1000);
@@ -393,7 +405,7 @@ export class Engine {
         const p = g.byId(e.id); if (!p) break;
         const fpv = mine(e.id) && me!.alive && this.viewer() === me;
         let mx: number, my: number, mz: number;
-        if (fpv) { const m = this.vm.muzzle(this.camera, this.isScoped()); mx = m.x; my = m.y; mz = m.z; if (WEAPONS[e.w].pellets === 1 || Math.random() < 0.5) this.vm.onFire(p, e.w, e.silent); a?.shot(e.w, e.x, e.y, e.z, true, e.silent); const s = new THREE.Vector3(0.18, -0.12, -0.35).applyEuler(this.camera.rotation), r = new THREE.Vector3(1, 0, 0).applyEuler(this.camera.rotation); if (WEAPONS[e.w].kind !== "shotgun" && WEAPONS[e.w].kind !== "knife") this.fx.shell(cam.x + s.x, cam.y + s.y, cam.z + s.z, r.x, r.z); }
+        if (fpv) { const m = this.vm.muzzle(this.camera, this.isScoped()); mx = m.x; my = m.y; mz = m.z; if (WEAPONS[e.w].pellets === 1 || Math.random() < 0.5) this.vm.onFire(p, e.w, e.silent); a?.shot(e.w, e.x, e.y, e.z, true, e.silent); const s = new THREE.Vector3(0.18, -0.12, -0.35).applyEuler(this.camera.rotation), r = new THREE.Vector3(1, 0, 0).applyEuler(this.camera.rotation); if (WEAPONS[e.w].kind !== "shotgun" && WEAPONS[e.w].kind !== "knife" && WEAPONS[e.w].kind !== "shock" && e.w !== "poller") this.fx.shell(cam.x + s.x, cam.y + s.y, cam.z + s.z, r.x, r.z); }
         else { const m = this.actors.muzzle(p); mx = m.x; my = m.y; mz = m.z; if (!e.silent) this.fx.muzzle(mx, my, mz, WEAPONS[e.w].kind === "sniper" ? 1.6 : 1); a?.shot(e.w, e.x, e.y, e.z, false, e.silent); }
         if (WEAPONS[e.w].kind !== "knife" && (Math.random() < 0.55 || !fpv)) this.fx.tracer(mx, my, mz, e.ex, e.ey, e.ez);
         if (e.mat) { this.fx.impact(e.ex, e.ey, e.ez, e.nx, e.ny, e.nz, e.mat); if (Math.random() < 0.6) a?.play(`imp:${e.mat}`, { x: e.ex, y: e.ey, z: e.ez, vol: 0.7, range: 25 }); }
@@ -429,6 +441,11 @@ export class Engine {
         break;
       }
       case "draw": if (mine(e.id)) a?.play("draw", { vol: 0.5 }); break;
+      case "cock": { const p = g.byId(e.id); if (mine(e.id)) a?.play("cock", { vol: 0.6 }); else if (p) a?.play("cock", { x: p.x, y: p.eye, z: p.z, vol: 0.9, range: 12 }); break; }
+      case "stab": {
+        const at = { x: e.x, y: e.y, z: e.z, range: 16 }; if (e.mat === "body") { a?.play("stab", { ...at, vol: e.back ? 1.6 : 1.1 }); break; }
+        this.fx.impact(e.x, e.y, e.z, e.nx, e.ny, e.nz, e.mat); a?.play("scrape", { ...at, vol: 0.7 }); a?.play(`imp:${e.mat}`, { ...at, vol: 0.6 }); break;
+      }
       case "empty": if (mine(e.id)) a?.play("empty", { vol: 0.7 }); break;
       case "knife": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onKnife(!!e.hard); a?.play("swish", { vol: 0.6 }); } else if (p) a?.play("swish", { x: p.x, y: p.eye, z: p.z, range: 12 }); break; }
       case "throw": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onThrow(); a?.play("throw", { vol: 0.6 }); } else if (p) a?.play("throw", { x: p.x, y: p.eye, z: p.z, range: 15 }); break; }
@@ -458,7 +475,8 @@ export class Engine {
       case "overtime": this.radio.unshift({ t: g.time, who: "", text: this.L("Verlängerung! Jeder startet mit 10 000.", "Overtime! Everyone starts with 10,000."), team: false }); break;
       case "matchEnd": { this.xpGain += 150; if (me && g.won(me)) this.xpGain += 150; this.commitXp(); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
       case "radio": { const p = g.byId(e.id); if (!p) break; if (me && (g.ffa || p.squad !== me.squad) && e.text.indexOf("Gegner") < 0 && !/ausgeschaltet|abgeschaltet|ausgelöst|hält/.test(e.text)) break; this.radio.unshift({ t: g.time, who: p.name, text: this.L(e.text, e.en), team: true }); this.radio = this.radio.slice(0, 5); if (!g.ffa) a?.say(this.L(e.text, e.en), this.settings.lang, p.id); break; }
-      case "buy": if (mine(e.id)) a?.play("buy", { vol: 0.5 }); break;
+      case "buy": if (mine(e.id) || (e.to !== undefined && mine(e.to))) a?.play("buy", { vol: 0.5 }); if (e.to !== undefined && me) { const p = g.byId(e.id), q = g.byId(e.to); if (p && q && p.squad === me.squad) { const n = (en: boolean) => goods(e.item, en); this.say(p.name, mine(e.to) ? this.L(`${n(false)} für dich!`, `${n(true)} for you!`) : this.L(`${n(false)} für ${q.name}`, `${n(true)} for ${q.name}`)); } } break;
+      case "wish": { const p = g.byId(e.id); if (p && me && p.squad === me.squad) { this.say(p.name, this.L(`Kann mir jemand kaufen: ${goods(e.item, false)}?`, `Can somebody buy me: ${goods(e.item, true)}?`)); if (!mine(e.id)) a?.play("ui", { vol: 0.5 }); } break; }
       case "ping": {
         const p = g.byId(e.id); if (!p || !me || g.enemies(me, p)) break; const zn = g.world.zoneName(e.x, e.z, false, e.y), en = g.world.zoneName(e.x, e.z, true, e.y), foe = e.foe >= 0;
         this.pings = this.pings.filter((q) => q.name !== p.name || q.foe !== foe); this.pings.push({ t: g.time, x: e.x, y: e.y, z: e.z, foe, name: p.name }); a?.play("beep", { vol: 0.35, rate: foe ? 0.8 : 1.3 });
@@ -590,6 +608,7 @@ export class Engine {
     const mySide = g.side(me);
     return {
       arena: g.arena, ffa: g.ffa, pad: this.frameT - this.padT < 8, place: 1 + g.players.filter((p) => p.stats.kills > me.stats.kills).length, kills: me.stats.kills, top: Math.max(0, ...g.players.filter((p) => p !== me).map((p) => p.stats.kills)),
+      charge: gun?.id === "zitterrochen" && !gun.ammo ? Math.max(0, Math.ceil((gun.part ?? 0) - g.time)) : 0, shock: !!v.shock,
       ladder: g.cfg.mode === "ladder" ? { n: g.stage(me) + 1, of: LADDER.length, next: LADDER[g.stage(me) + 1] ? WEAPONS[LADDER[g.stage(me) + 1]].name : "", hit: me.stats.kills % 2 } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,

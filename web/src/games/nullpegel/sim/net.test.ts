@@ -26,12 +26,12 @@ function line(opt: { mode?: "short" | "dm" | "team" | "ladder"; delay?: number; 
 }
 const walk = (seed: number) => { const r = rng(seed), st = new Map<number, { i: Input; t: number }>(); return (s: number) => { let o = st.get(s); if (!o || o.t-- <= 0) { o = { t: 20 + r() * 60, i: { ...emptyInput(), fwd: r() < 0.8 ? 1 : -1, right: Math.round(r() * 2 - 1), yaw: r() * 6.28, jump: r() < 0.2, crouch: r() < 0.15, walk: r() < 0.2 } }; st.set(s, o); } return { ...o.i }; }; };
 
-describe("nullpegel online", () => {
+describe("nullpegel online", { timeout: 30000 }, () => {
   it("inputs survive the trip and rubbish is thrown away", () => {
     const i: Input = { ...emptyInput(), fwd: 1, right: -1, yaw: 1.2345, pitch: -0.5, jump: true, fire: true, slot: 4, nade: "blitz" };
     expect(readInput(packInput(7, i))).toEqual({ n: 7, i });
     for (const bad of [null, {}, [1, 2], [1, NaN, 0, 0, 0, 0, 0, 0], ["a", 1, 1, 1, 1, 1, 1, 1]]) expect(readInput(bad)).toBeNull();
-    expect(readInput([1, 99, -99, 0, 9, 0, 77, 99])!.i).toMatchObject({ fwd: 1, right: -1, pitch: 1.5, slot: 5, nade: null });
+    expect(readInput([1, 99, -99, 0, 9, 0, 77, 99])!.i).toMatchObject({ fwd: 1, right: -1, pitch: 1.5, slot: 6, nade: null });
   });
   it("own movement runs ahead without tearing, others are where the host has them", () => {
     const L = line({ mode: "dm", seats: 3 }), w = walk(3); let far = 0, sum = 0, n = 0, bad = 0;

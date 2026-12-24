@@ -11,6 +11,8 @@ export const PROPS = ["cask", "drum", "chest", "mil", "gate", "lantern", "pot", 
 export type Prop = (typeof PROPS)[number];
 export const PEOPLE = ["d0", "d1", "b0", "b1", "arms_d", "arms_b"] as const;
 export const GUNS = ["moewe", "krabbe", "anker", "stint", "kescher", "lotse", "brecher", "dorn", "leuchtturm", "walross", "messer", "nades"] as const;
+/** Weapons that come later: the files are fetched quietly once the game runs, and unpacked when somebody really holds one. */
+export const LATER = ["sprotte", "zwilling", "lachs", "aal", "flunder", "hering", "poller", "zitterrochen", "seeschwalbe", "barsch", "nebelkraehe", "dorsch", "qualle", "schwarm", "brandungsbrecher", "stummel", "schott", "kutter", "barkasse", "lotse_s", "harpune", "sextant", "sturmflut", "deichgraf", "nebelhorn"] as const;
 
 const tex = new Map<string, THREE.Texture>(), glb = new Map<string, THREE.Group>(); let env: THREE.DataTexture | null = null;
 export const surface = (n: Surface, k: "c" | "n") => tex.get(`${n}_${k}`)!;
@@ -26,7 +28,7 @@ const small = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: c
 /** Fetch everything (once); `onProgress` gets 0…1. After an error the next call starts again. */
 export function loadAssets(onProgress: (k: number) => void): Promise<void> {
   listeners.add(onProgress); if (done) onProgress(1);
-  job ??= run().then(() => { done = true; }).catch((e) => { job = null; throw e; });
+  job ??= run().then(() => { done = true; setTimeout(() => void fetchLater(), 3000); }).catch((e) => { job = null; throw e; });
   return job.finally(() => listeners.delete(onProgress));
 }
 /** The files store normals and UVs as small integers. The game merges and dyes raw geometry, so everything becomes plain floats once. */
@@ -37,6 +39,17 @@ function plain(g: THREE.BufferGeometry) {
     g.setAttribute(n, new THREE.BufferAttribute(o, a.itemSize));
   }
 }
+const files = new Map<string, Promise<ArrayBuffer>>(), opening = new Set<string>();
+const file = (n: string) => { let f = files.get(n); if (!f) { f = fetch(`${import.meta.env.BASE_URL}nullpegel/${small() ? "s/" : ""}${n}.glb`).then((r) => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }); files.set(n, f); f.catch(() => files.delete(n)); } return f; };
+/** Is this weapon ready to be shown? If not, it is being unpacked now: ask again a moment later. */
+export function weaponReady(n: string): boolean {
+  if (glb.has(n)) return true; if (opening.has(n)) return false; opening.add(n);
+  void file(n).then((b) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b, "")).then((g) => { tidy(g.scene, small()); glb.set(n, g.scene); files.delete(n); opening.delete(n); }).catch((e) => { console.warn("Nullpegel:", e); setTimeout(() => opening.delete(n), 4000); }); // no connection: try again soon
+  return false;
+}
+const tidy = (g: THREE.Group, phone: boolean) => g.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { plain(me.geometry); for (const k of [(me.material as THREE.MeshStandardMaterial).map, (me.material as THREE.MeshStandardMaterial).normalMap]) if (k) k.anisotropy = phone ? 2 : 8; } });
+/** One file after the other, so that nothing else has to wait. */
+async function fetchLater() { for (const n of LATER) if (!glb.has(n)) await file(n).catch(() => undefined); }
 async function run() {
   // phones and tablets have their own files with half the picture size: a quarter of the graphics memory and less than half the download
   const phone = small(), base = `${import.meta.env.BASE_URL}nullpegel/${phone ? "s/" : ""}`, manager = new THREE.LoadingManager(), gl = new GLTFLoader(manager), img = new THREE.ImageBitmapLoader(manager);
@@ -49,6 +62,6 @@ async function run() {
   await Promise.all([
     ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), picture("sky", true), picture("ivy", true),
     new HDRLoader(manager).loadAsync(`${base}sky_env.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; env = t; tick(); }),
-    ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; g.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { plain(me.geometry); for (const k of [(me.material as THREE.MeshStandardMaterial).map, (me.material as THREE.MeshStandardMaterial).normalMap]) if (k) k.anisotropy = phone ? 2 : 8; } }); glb.set(m, g); tick(); }),
+    ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; tidy(g, phone); glb.set(m, g); tick(); }),
   ]);
 }
