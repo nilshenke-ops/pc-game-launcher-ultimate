@@ -8,14 +8,15 @@ export interface Look {
   sun: V3; sunColor: number; sunPower: number; hemi: [number, number, number]; ambient: number; fog: [number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
-  /** Text, x, z, direction it faces. */
-  signs: [string, number, number, number][]; lamps: [number, number, number][]; gauges: [number, number][];
-  /** Sprayed site letters on walls: site, x, z, direction. */ marks?: ["A" | "B", number, number, number][];
+  /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
+  /** Text, x, z, direction it faces, height. */
+  signs: [string, number, number, number, number?][]; lamps: [number, number, number][]; gauges: [number, number][];
+  /** Sprayed site letters on walls: site, x, z, direction. */ marks?: ["A" | "B", number, number, number, number?][];
   /** Skyline: x, z, height, kind. */
   towers: [number, number, number, "dome" | "bell"][]; cranes: [number, number, number, number][];
   bollards: { x: number; z0: number; z1: number; step: number };
   /** Menu camera: position, target and where the two figures stand. */
-  menu: { cam: V3; at: V3; a: [number, number, number]; b: [number, number, number] };
+  menu: { cam: V3; at: V3; a: [number, number, number]; b: [number, number, number]; /** Floor under the figures. */ y?: number };
 }
 const E = Math.PI / 2, S = Math.PI;
 export const LOOKS: Record<MapId, Look> = {
@@ -51,5 +52,15 @@ export const LOOKS: Record<MapId, Look> = {
     gauges: [], towers: [[-26, 96, 26, "bell"], [106, 30, 30, "bell"], [40, -34, 28, "bell"]], cranes: [],
     bollards: { x: 5.5, z0: 50.8, z1: 51, step: 6 },
     menu: { cam: [36.6, 1.72, 50.8], at: [41.4, 1.3, 43.6], a: [39.9, 47.2, 2.7], b: [41.6, 46.4, 3.3] },
+  },
+  // drilling rig in a storm: grey light from everywhere, wet steel, lamps that are on by day
+  plattform: {
+    sun: [-40, 82, 34], sunColor: 0xdfe8ee, sunPower: 2.3, hemi: [0xb4c6d2, 0x4a5350, 0.8], ambient: 0.8, fog: [0x7d8b91, 60, 330],
+    sand: 0, storm: { light: [0.47, 0.54, 0.57], dark: [0.115, 0.145, 0.16], sea: -12, flame: [-24, 21.4, 52] },
+    signs: [["PUMPENRAUM B", 28.15, 19, E, 2.96], ["PUMPENRAUM B", 41, 36.15, 0, 2.96], ["GENERATOREN", 58, 36.15, 0, 2.96], ["ROHRKELLER", 18.6, 36.15, 0, 2.96], ["BOHRDECK A", 40, 35.15, 0, 6.2], ["BOHRDECK A", 54.15, 22, E, 6.2], ["BOHRDECK A", 27.85, 25.4, -E, 6.2], ["KOMBÜSE", 32.15, 74, E, 2.96], ["WERKSTATT", 45.85, 75.6, -E, 2.96]],
+    lamps: [],
+    marks: [["B", 28.15, 28.6, E], ["B", 51.85, 22, -E], ["B", 34, 14.15, 0], ["A", 40, 34.85, S, 3.6], ["A", 53.85, 21.4, -E, 3.6], ["A", 40.5, 14.15, 0, 3.6]],
+    gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [40.4, 5.35, 63.4], at: [40.0, 4.9, 55], a: [38.7, 58.4, 2.84], b: [41.2, 57.6, 3.49], y: 3.6 },
   },
 };

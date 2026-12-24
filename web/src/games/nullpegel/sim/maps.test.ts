@@ -6,11 +6,11 @@ import { MAPS, World, findPath } from "./map";
 import type { MapId } from "./map";
 
 describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
-  const w = new World(MAPS[id]()), m = w.m, free = (p: { x: number; z: number }) => w.walkable(Math.floor(p.x), Math.floor(p.z));
+  const w = new World(MAPS[id]()), m = w.m, free = (p: { x: number; z: number; y?: number }) => p.y === undefined ? w.walkable(Math.floor(p.x), Math.floor(p.z)) : w.nav.of(Math.floor(p.x), Math.floor(p.z)).some((n) => Math.abs(w.nav.y[n] - p.y!) < 0.5);
   it("all places the bots use can be stood on", () => {
-    const bad: string[] = [], chk = (what: string, l: { x: number; z: number }[]) => l.forEach((p, i) => { if (!free(p)) bad.push(`${what}[${i}] ${p.x}/${p.z}`); });
+    const bad: string[] = [], chk = (what: string, l: { x: number; z: number; y?: number }[]) => l.forEach((p, i) => { if (!free(p)) bad.push(`${what}[${i}] ${p.x}/${p.z}`); });
     chk("spawn0", m.spawns[0]); chk("spawn1", m.spawns[1]); chk("holds", m.holds); chk("roam", m.roam); chk("push", m.push); chk("nades", m.nadeSpots.map((n) => n.from));
-    for (const s of ["A", "B"] as const) { chk("site" + s, m.siteSpots[s]); chk("post" + s, m.postplant[s]); m.lanes[s].forEach((l, i) => chk(`lane${s}${i}`, l.map((p) => ({ x: p.x + 0.5, z: p.z + 0.5 })))); }
+    for (const s of ["A", "B"] as const) { chk("site" + s, m.siteSpots[s]); chk("post" + s, m.postplant[s]); m.lanes[s].forEach((l, i) => chk(`lane${s}${i}`, l.map((p) => ({ x: p.x + 0.5, z: p.z + 0.5, y: p.y })))); }
     expect(bad).toEqual([]);
   });
   it.runIf(m.style === "solids")("everything open is reachable or sealed: no pits, no gaps to the outside", () => {
@@ -19,19 +19,19 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(bad).toEqual([]);
   });
   it.runIf(m.style === "solids")("the defence reaches both sites 3 to 6 s before the attack, first contact after 8 to 14 s", () => {
-    const len = (a: { x: number; z: number }, b: { x: number; z: number }) => { let q = a, t = 0; for (const v of w.nav.path(a.x, a.z, undefined, b.x, b.z, 0)!) { t += Math.hypot(v.x - q.x, v.z - q.z); q = v; } return t; }, v = 5.1;
+    const len = (a: { x: number; z: number }, b: { x: number; z: number; y?: number }) => { let q = a, t = 0; for (const v of w.nav.path(a.x, a.z, undefined, b.x, b.z, b.y ?? 0)!) { t += Math.hypot(v.x - q.x, v.z - q.z); q = v; } return t; }, v = 5.1;
     for (const s of m.sites) { const d = len(m.spawns[0][2], s.center) / v, a = len(m.spawns[1][2], s.center) / v; expect(a - d).toBeGreaterThan(3); expect((a + d) / 2).toBeGreaterThan(8); expect((a + d) / 2).toBeLessThan(14); }
   });
   it("both sides reach both stations, and the stations are marked where they are", () => {
-    for (const s of m.sites) { expect(w.site(m.siteSpots[s.id][0].x, m.siteSpots[s.id][0].z)).toBe(s.id); for (const side of [0, 1] as const) expect(findPath(w, m.spawns[side][0].x, m.spawns[side][0].z, m.siteSpots[s.id][0].x, m.siteSpots[s.id][0].z)?.length ?? 0).toBeGreaterThan(3); }
+    for (const s of m.sites) { const q = m.siteSpots[s.id][0]; expect(w.site(q.x, q.z, q.y)).toBe(s.id); for (const side of [0, 1] as const) expect(findPath(w, m.spawns[side][0].x, m.spawns[side][0].z, q.x, q.z, q.y)?.length ?? 0).toBeGreaterThan(3); }
   });
   it("nobody can see from one spawn into the other", () => {
     for (const a of m.spawns[0]) for (const b of m.spawns[1]) expect(w.los(a.x, 1.6, a.z, b.x, 1.6, b.z)).toBe(false);
   });
   it("signs, lamps and gauges hang on a wall and face the open side", () => {
     const bad: string[] = [];
-    for (const [t, x, z, ry] of [...LOOKS[id].signs, ...LOOKS[id].lamps.map(([x, z, r]) => ["Lampe", x, z, r] as const), ...LOOKS[id].gauges.map(([x, z]) => ["Pegel", x, z, Math.PI / 2] as const)]) {
-      const nx = Math.sin(ry), nz = Math.cos(ry); if (w.inside(x + nx * 0.4, 3, z + nz * 0.4) || !w.inside(x - nx * 0.1, 3, z - nz * 0.1)) bad.push(`${t} ${x}/${z}`);
+    for (const [t, x, z, ry, y = 3] of [...LOOKS[id].signs, ...LOOKS[id].lamps.map(([x, z, r]) => ["Lampe", x, z, r] as const), ...LOOKS[id].gauges.map(([x, z]) => ["Pegel", x, z, Math.PI / 2] as const)]) {
+      const nx = Math.sin(ry), nz = Math.cos(ry); if (w.inside(x + nx * 0.4, y, z + nz * 0.4) || !w.inside(x - nx * 0.1, y, z - nz * 0.1)) bad.push(`${t} ${x}/${z}`);
     }
     expect(bad).toEqual([]);
   });
@@ -55,4 +55,15 @@ describe("nullpegel Speicher", () => {
   it("the mid is calm for the defence: few places of the attack see the posts there", () => {
     for (const h of w.m.holds.filter((q) => q.site === "mid")) { let n = 0; for (let z = 50; z < 95; z++) for (let x = 4; x < 80; x++) if (w.nav.of(x, z).some((i) => w.nav.y[i] === 0) && w.los(h.x, 1.5, h.z, x + 0.5, 1.6, z + 0.5)) n++; expect(n).toBeGreaterThan(5); expect(n).toBeLessThan(110); }
   });
+});
+describe("nullpegel Plattform", () => {
+  const w = new World(MAPS.plattform()), a = w.m.sites.find((s) => s.id === "A")!, b = w.m.sites.find((s) => s.id === "B")!, way = (p: [number, number, number], q: [number, number, number]) => w.nav.path(...p, ...q) ?? [];
+  it("the drill floor lies above the pump room, and each has its own floor", () => {
+    expect(a.y).toBe(w.m.deck); expect(b.y ?? 0).toBe(0); expect(Math.min(a.rect.x1, b.rect.x1) - Math.max(a.rect.x0, b.rect.x0)).toBeGreaterThan(3); expect(Math.min(a.rect.z1, b.rect.z1) - Math.max(a.rect.z0, b.rect.z0)).toBeGreaterThan(3);
+    const p = way([a.center.x, a.center.z, a.y!], [b.center.x, b.center.z, 0]); expect(p.length).toBeGreaterThan(12); expect(p[0].y).toBeGreaterThan(3); expect(p[p.length - 1].y).toBeLessThan(0.2);
+  });
+  it("four bridges cross the sea, two on each deck", () => {
+    const on = (y: number) => { let n = 0, was = false; for (let x = 0; x < w.w; x++) { const ok = w.nav.of(x, 50).some((i) => Math.abs(w.nav.y[i] - y) < 0.2); if (ok && !was) n++; was = ok; } return n; }; expect(on(0)).toBe(2); expect(on(w.m.deck!)).toBe(2);
+  });
+  it("nobody can stand in the sea", () => { for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) if (w.m.cells[z * w.w + x].ch === "b") for (const i of w.nav.of(x, z)) expect(w.nav.y[i]).toBeGreaterThan(-1); });
 });
