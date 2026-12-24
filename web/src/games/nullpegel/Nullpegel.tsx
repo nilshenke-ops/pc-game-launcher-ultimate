@@ -25,7 +25,7 @@ import { loadAssets, weaponReady } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
 import { TaskList } from "./Tasks";
 import { MODE_NAME, Tick } from "./ui";
-import { Asks, CAN_WARM, Crew, DrillPanel, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
+import { Asks, CAN_WARM, Row, Crew, DrillPanel, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
 import { cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
 import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, mapFor, mapsFor, Seg } from "./ui";
@@ -205,6 +205,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onLoadout, onSettings, o
         <div className="np-card np-lore">
           <div className="np-kicker">{L("Lage", "Briefing")}</div>
           <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Station A und B – im Dorf „Siel“, in der „Werft“, im „Speicher“ oder auf der „Plattform“. In den letzten 45 Sekunden steigt das Wasser im Kanal; nur auf der Plattform bleibt es unten.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds stations A and B – in the village “Siel”, the shipyard “Werft”, the warehouses “Speicher” or on the oil rig “Plattform”. In the last 45 seconds the water in the channel rises; only on the rig it stays below.")}</p>
+          <p>{L("Sturmlauf: 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Steht es 7 zu 7, entscheidet eine Sonderarena.", "Storm run: 3 vs 3 over seven arenas drawn by lot, with a fortress at each end. Whoever holds the tower when the enemies are out or the time is up wins the round, and the front moves one arena. Take the enemy fortress and the match is won. At seven all a special arena decides.")}</p>
           <p>{L("Geiselrettung („Kurhaus“, „Fähre“): Die Deichwacht hält bei einer Geisel die Benutzen-Taste, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt 60 Sekunden mehr Zeit. Wer trägt, ist langsamer; fällt er, bleibt die Geisel liegen. Läuft die Zeit ab, gewinnt die Brandung.", "Hostage rescue (“Kurhaus”, “Fähre”): the Dyke Watch holds the use key next to a hostage, carries them on the shoulder and takes them to the green zone. The first pick-up adds 60 seconds. Carrying slows you down; if the carrier falls, the hostage stays there. When time runs out the Breakers win.")}</p>
         </div>
       </div>
@@ -226,8 +227,8 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
         {setup.mode !== "train" && !FFA.includes(setup.mode) && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
-            { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : setup.mode === "rescue" ? L("Geiseln bewachen", "guard the hostages") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
-            { v: 0, label: "Deichwacht", sub: setup.mode === "team" ? L("Türkis", "teal") : setup.mode === "rescue" ? L("Geiseln befreien", "free the hostages") : L("Verteidigung · Stationen halten", "defence · hold the stations") },
+            { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : setup.mode === "storm" ? L("Festung im Süden", "fortress in the south") : setup.mode === "rescue" ? L("Geiseln bewachen", "guard the hostages") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
+            { v: 0, label: "Deichwacht", sub: setup.mode === "team" ? L("Türkis", "teal") : setup.mode === "storm" ? L("Festung im Norden", "fortress in the north") : setup.mode === "rescue" ? L("Geiseln befreien", "free the hostages") : L("Verteidigung · Stationen halten", "defence · hold the stations") },
           ]} />
         </>}
         {setup.mode !== "train" && <>
@@ -261,12 +262,13 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   // on touch the buttons are labelled E and Kauf, so the hints name those instead of keyboard keys
   const kn = (k: string) => h.pad ? (k === s.keys.buy ? L("Steuerkreuz ↑", "D-pad ↑") : "RB / R1") : touch ? (k === s.keys.buy ? "Kauf" : "E") : keyName(k);
   const mine = h.mySide === 0 ? "dw" : "br", theirs = h.mySide === 0 ? "br" : "dw";
-  const phase = h.phase === "buy" ? h.mode === "retake" ? L("Ausrüstung", "Equipment") : L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.arena ? L(...MODE_NAME[h.mode]) : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
+  const phase = h.phase === "buy" ? h.mode === "retake" || h.storm ? L("Ausrüstung", "Equipment") : L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.arena ? L(...MODE_NAME[h.mode]) : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
   const low = h.phase === "live" && h.left < 10 || h.phase === "planted" && h.left < 10;
   const lowHp = h.hp <= 25;
   let hint = "";
   if (h.alive && h.captiveHere && h.defuse === 0) hint = L(`[${kn(s.keys.use)}] halten: Geisel aufnehmen`, `Hold [${kn(s.keys.use)}] to pick up the hostage`);
   else if (h.alive && h.carry && !h.door) hint = L("Du trägst eine Geisel – bring sie in die grüne Zone", "You carry a hostage – take them to the green zone");
+  else if (h.alive && h.storm?.on && h.phase === "live" && h.storm.owner !== h.storm.mine) hint = h.storm.both ? L("Gegner auf dem Turm – räumt ihn", "Enemy on the tower – clear it") : L("Bleib auf dem Turm, bis er euch gehört", "Stay on the tower until it is yours");
   else if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
   else if (h.alive && h.resonator && h.phase === "live" && !h.door) hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
   else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
@@ -274,14 +276,15 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   else if (h.door) hint = h.door === 1 ? L(`[${kn(s.keys.use)}] Tür leise öffnen`, `[${kn(s.keys.use)}] open door quietly`) : L(`[${kn(s.keys.use)}] Tür schließen`, `[${kn(s.keys.use)}] close door`);
   else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü${h.buyLeft < 999 ? ` · noch ${Math.ceil(h.buyLeft)} s` : ""}`, `[${kn(s.keys.buy)}] buy menu${h.buyLeft < 999 ? ` · ${Math.ceil(h.buyLeft)} s left` : ""}`);
   return (
-    <div className={`np-hud ${h.recap ? "down" : ""}`}>
+    <div className={`np-hud ${h.recap ? "down" : ""} ${h.storm ? "storm" : ""}`}>
       <div className="np-top">
         {h.ffa || h.mode === "train" ? <div className="np-clock solo"><div className="np-clock-face"><b className={low ? "warn" : ""}>{h.mode === "train" ? "∞" : fmt(h.left)}</b><small>{phase}</small></div>{h.ffa && <div className="np-place"><b>{L(`Platz ${h.place}`, `#${h.place}`)}</b><small>{h.ladder ? L(`Stufe ${h.ladder.n} von ${h.ladder.of}`, `Step ${h.ladder.n} of ${h.ladder.of}`) : L(`${h.points} Punkte`, `${h.points} points`)}{h.ladder?.next && <> · {L("dann", "next")} {h.ladder.next}</>}</small></div>}</div> :
         <div className="np-clock-row">{!h.arena && <Crew h={h} />}<div className="np-clock">
-          <div className={`np-team ${mine}`}><b>{h.score[0]}</b>{!h.arena && <Pips n={h.aliveMine} side={mine} />}</div>
+          <div className={`np-team ${mine}`}><b>{h.score[0]}</b>{!h.arena && <Pips n={h.aliveMine} of={h.crew.filter((p) => p.mine).length} side={mine} />}</div>
           <div className="np-clock-face"><b className={low ? "warn" : ""}>{fmt(h.left)}</b><small>{phase}</small>{h.res === "planted" && <i className="np-res-dot" />}</div>
-          <div className={`np-team ${theirs}`}><b>{h.score[1]}</b>{!h.arena && <Pips n={h.aliveEnemy} side={theirs} />}</div>
+          <div className={`np-team ${theirs}`}><b>{h.score[1]}</b>{!h.arena && <Pips n={h.aliveEnemy} of={h.crew.filter((p) => !p.mine).length} side={theirs} />}</div>
         </div>{!h.arena && <Crew h={h} enemy />}</div>}
+        {h.storm && <Row L={L} h={h} />}
         {h.flood > 0 && <div className="np-flood"><span>{L("Flutpegel", "Flood level")}</span><div className="np-bar water"><i style={{ width: `${Math.round(h.flood * 100)}%` }} /></div></div>}
       </div>
       {h.zone && <div className="np-zone"><span>{h.zone}</span></div>}
@@ -304,7 +307,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
         <div className="np-stat hp" aria-label={L(`${h.hp} Leben`, `${h.hp} health`)}><small>{L("Leben", "Health")}</small><b>{h.hp}</b><i><u style={{ transform: `scaleX(${h.hp / 100})` }} /></i></div>
         <div className="np-stat ar" aria-label={L(`${h.armor} Weste`, `${h.armor} vest`)}><small>{L("Weste", "Vest")}{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</small><b>{h.armor}</b><i><u style={{ transform: `scaleX(${h.armor / 100})` }} /></i></div>
-        {!h.arena && h.mode !== "train" && h.mode !== "retake" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
+        {!h.arena && h.mode !== "train" && h.mode !== "retake" && !h.storm && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
         {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}{h.carry && <div className="np-chip">{L("Geisel", "Hostage")}</div>}
       </div>
       <div className="np-arms">
@@ -321,7 +324,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
     </div>
   );
 }
-function Pips({ n, side }: { n: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
+function Pips({ n, of, side }: { n: number; /** size of the team */ of: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
 
 // ---------------------------------------------------------------- buy menu
 const itemName = (it: BuyItem, lang: string, side?: number) => goods(it, lang === "en", side);

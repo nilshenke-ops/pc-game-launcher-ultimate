@@ -18,7 +18,7 @@ const with4 = (t: Tint, a: number): Tint => [t[0], t[1], t[2], a];
 const TRACKS: [number, number, number][] = [[4, 57.4, 42], [57.9, 80, 42], [4, 26, 45.6], [46, 80, 45.6]];
 
 export function buildCoke(c: Site) { new Coke(c).run(); }
-class Coke extends Yard {
+export class Coke extends Yard {
   protected override sheets: Tint[] = [[0.10, 0.11, 0.11, SHEET], [0.13, 0.055, 0.035, SHEET], [0.17, 0.15, 0.115, SHEET]];
   override run() { super.run(); this.headframe(); this.steam([[5, 7.4, 17, 1.0, 0], [5, 7.4, 27, 1.1, 0], [5, 7.4, 36, 0.9, 0], [-14, 15, 40, 2.6, 1], [-34, 30, 6, 3.4, 1], [100, 34, 20, 3.0, 1], [46, 31, -34, 1.6, 0], [88, 24, 66, 1.5, 0]]); }
   // ---------- ground ----------

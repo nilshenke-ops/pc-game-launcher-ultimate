@@ -3,7 +3,7 @@ import { LOOKS } from "../client/looks";
 import { BotDirector } from "./bots";
 import { Game } from "./game";
 import { ARENAS, GROUND, MAPS, RESCUES, SMALL, World, findPath } from "./map";
-import type { MapId } from "./map";
+import type { MapId, Pt } from "./map";
 
 describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
   const w = new World(MAPS[id]()), m = w.m, free = (p: { x: number; z: number; y?: number }) => p.y === undefined ? w.walkable(Math.floor(p.x), Math.floor(p.z)) : w.nav.of(Math.floor(p.x), Math.floor(p.z)).some((n) => Math.abs(w.nav.y[n] - p.y!) < 0.5);
@@ -14,8 +14,8 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(bad).toEqual([]);
   });
   it.runIf(m.style === "solids")("everything open is reachable or sealed: no pits, no gaps to the outside", () => {
-    const bad: string[] = []; for (let z = 1; z < w.d - 1; z++) for (let x = 1; x < w.w - 1; x++) for (const n of w.nav.of(x, z)) { const y = w.nav.y[n]; if (x < 1 || z < 1 || x > w.w - 2 || z > w.d - 2) bad.push(`${x}/${z}/${y}`); // every place has a way back to the attackers' spawn
-      if ((x + z * 3) % 11 === 0 && !w.nav.path(x + 0.5, z + 0.5, y, m.spawns[1][0].x, m.spawns[1][0].z, 0)) bad.push(`kein Rückweg ${x}/${z}/${y}`); }
+    const bad: string[] = []; for (let z = 1; z < w.d - 1; z++) for (let x = 1; x < w.w - 1; x++) for (const n of w.nav.of(x, z)) { const y = w.nav.y[n]; const home = (m.plots?.find((p) => x >= p.rect.x0 && x < p.rect.x1 && z >= p.rect.z0 && z < p.rect.z1)?.spawns ?? m.spawns)[1][0]; if (x < 1 || z < 1 || x > w.w - 2 || z > w.d - 2) bad.push(`${x}/${z}/${y}`); // every place has a way back to the attackers' spawn
+      if ((x + z * 3) % 11 === 0 && !w.nav.path(x + 0.5, z + 0.5, y, home.x, home.z, 0)) bad.push(`kein Rückweg ${x}/${z}/${y}`); }
     expect(bad).toEqual([]);
   });
   it.runIf(m.style === "solids")("whoever holds the sites reaches them 3 to 6 s before the others, first contact after 8 to 14 s", () => {
@@ -28,6 +28,16 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
   it("nobody can see from one spawn into the other", () => {
     for (const a of m.spawns[0]) for (const b of m.spawns[1]) expect(w.los(a.x, 1.6, a.z, b.x, 1.6, b.z)).toBe(false);
   });
+  it.runIf(!!m.plots)("every arena: all places reachable, no view from start to start, the tower as far for both", () => {
+    const bad: string[] = [], len = (a: Pt, b: Pt) => { let q: Pt = a, t = 0; for (const v of w.nav.path(a.x, a.z, undefined, b.x, b.z, b.y ?? 0) ?? [{ x: 999, z: 0 }]) { t += Math.hypot(v.x - q.x, v.z - q.z); q = v; } return t; };
+    for (const p of m.plots!) {
+      for (const [what, l] of Object.entries({ start: p.spawns.flat(), way: p.lanes.flat(2), spot: p.spots, post: p.posts as Pt[] })) for (const q of l) if (!free({ ...q, y: q.y ?? 0 })) bad.push(`${p.name} ${what} ${q.x - p.rect.x0}/${q.z - p.rect.z0}`);
+      for (const a of p.spawns[0]) for (const b of p.spawns[1]) if (w.los(a.x, 1.6, a.z, b.x, 1.6, b.z)) bad.push(`${p.name} Blick`);
+      const t = [0, 1].map((s) => len(p.spawns[s][0], p.spots[0]) / 5.1); if (Math.max(...t) > 8) bad.push(`${p.name} Weg ${t}`); if (p.keep === undefined ? Math.abs(t[0] - t[1]) > 1.6 : t[1 - p.keep] - t[p.keep] < 3) bad.push(`${p.name} Abstand ${t}`);
+      for (const s of p.spots) if (s.x < p.tower.rect.x0 || s.x > p.tower.rect.x1 || s.z < p.tower.rect.z0 || s.z > p.tower.rect.z1) bad.push(`${p.name} neben dem Turm`);
+    }
+    expect(m.plots!.length).toBe(15); expect(bad).toEqual([]);
+  });
   it("signs, lamps and gauges hang on a wall and face the open side", () => {
     const bad: string[] = [];
     for (const [t, x, z, ry, y = 3] of [...LOOKS[id].signs, ...LOOKS[id].lamps.map(([x, z, r]) => ["Lampe", x, z, r] as const), ...LOOKS[id].gauges.map(([x, z]) => ["Pegel", x, z, Math.PI / 2] as const)]) {
@@ -36,7 +46,7 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(bad).toEqual([]);
   });
   it("bots do not get stuck", () => {
-    const g = new Game({ mode: RESCUES.includes(id) ? "rescue" : SMALL.includes(id) ? "duo" : ARENAS.includes(id) || GROUND.includes(id) ? "ladder" : "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; if (ARENAS.includes(id) || GROUND.includes(id)) { while (n++ < 64 * 150) { d.update(); g.step(); } expect(d.stats.stuck).toBeLessThan(8); return; } while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
+    const g = new Game({ mode: id === "sturm" ? "storm" : RESCUES.includes(id) ? "rescue" : SMALL.includes(id) ? "duo" : ARENAS.includes(id) || GROUND.includes(id) ? "ladder" : "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; if (ARENAS.includes(id) || GROUND.includes(id)) { while (n++ < 64 * 150) { d.update(); g.step(); } expect(d.stats.stuck).toBeLessThan(8); return; } while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
     expect(g.round).toBe(5); expect(d.stats.stuck).toBeLessThan(8);
   }, 60000);
 });

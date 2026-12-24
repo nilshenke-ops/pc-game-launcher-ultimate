@@ -12,7 +12,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k, soft = (a: num
 const noise = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return mix(mix(rnd(i, j), rnd(i + 1, j), a), mix(rnd(i, j + 1), rnd(i + 1, j + 1), a), b); };
 
 export function buildIsland(c: Site) { new Island(c).run(); }
-class Island extends Village {
+export class Island extends Village {
   private shut(x: number, z: number) { const { w } = this; if (x < 0 || z < 0 || x >= w.w || z >= w.d) return true; const c = w.m.cells[Math.floor(z) * w.w + Math.floor(x)].ch; return c === "x" || c === "%"; }
 
   // ---------- ground ----------

@@ -6,7 +6,7 @@ import { goods } from "./client/infos";
 import { icon } from "./client/icons";
 import { keyName } from "./client/settings";
 import type { Settings } from "./client/settings";
-import { CARDS, RANGE, RULES, cleanRules } from "./sim/rules";
+import { CARDS, RANGE, RULES, STORM_CARDS, cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
 import type { Mode } from "./sim/game";
 import { MODE_NAME, Seg } from "./ui";
@@ -18,6 +18,7 @@ export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "casual", de: "bis 8, Weste gratis, mehr Geld", en: "first to 8, free vest, more money" },
   { v: "duo", de: "2 gegen 2 um eine Station, bis 9", en: "2 vs 2 for one station, first to 9" },
   { v: "rescue", de: "Geisel herausholen und in Sicherheit bringen, bis 8", en: "bring a hostage out and to safety, first to 8" },
+  { v: "storm", de: "3 gegen 3 um den Turm, Arena für Arena bis zur Festung", en: "3 vs 3 for the tower, arena by arena to the fortress" },
   { v: "retake", de: "Der Resonator läuft schon: 4 holen ihn zurück", en: "The resonator is running: 4 take it back" },
   { v: "dm", de: "10 Minuten, freie Waffen, Bonuswaffe", en: "10 minutes, free weapons, bonus weapon" },
   { v: "heads", de: "alle gegen alle, nur der Kopf zählt", en: "free for all, only heads count" },
@@ -60,16 +61,24 @@ export function Crew({ h, enemy }: { h: Hud; enemy?: boolean }) {
   return <div className={`np-heads ${side === 0 ? "dw" : "br"} ${enemy ? "foe" : ""}`} aria-hidden="true">{l.map((p) => <span key={p.id} className={`${p.alive ? "" : "out"} ${p.me ? "me" : ""}`}>
     <i>{p.name.slice(0, 2)}{p.res && <u />}</i>{!enemy && <><em><b style={{ width: `${p.hp}%` }} className={p.hp <= 30 ? "low" : ""} /></em>{p.w && icon(p.w) ? <img src={icon(p.w)} alt="" /> : null}</>}</span>)}</div>;
 }
+/** Storm run: the row of arenas, where the front stands, and the tower of this round. */
+export function Row({ L, h }: { L: Lang; h: Hud }) {
+  const r = h.storm!, col = (q: number) => (q === 0 ? "dw" : q === 1 ? "br" : "");
+  return <div className="np-row">
+    <div className="np-row-line" role="img" aria-label={r.final ? L("Letzte Runde in der Sonderarena", "Last round in the special arena") : L(`Arena ${r.front + 1} von ${r.of}`, `Arena ${r.front + 1} of ${r.of}`)}>{Array.from({ length: r.of }, (_, i) => <i key={i} className={`${i === 0 || i === r.of - 1 ? "keep" : ""} ${!r.final && i === r.front ? "on" : i < r.front ? "dw" : i > r.front ? "br" : ""}`} />)}</div>
+    <div className={`np-row-tower ${col(r.owner)}`}><b>{r.name}</b><span className={r.both ? "both" : col(r.by)}><i style={{ width: `${Math.round((r.both || r.by < 0 ? r.take : r.take) * 100)}%` }} /></span><small>{r.both ? L("umkämpft", "contested") : r.owner < 0 ? L("Turm frei", "tower free") : r.owner === r.mine ? L("Turm gehört euch", "tower is yours") : L("Turm beim Gegner", "tower is theirs")}</small></div>
+  </div>;
+}
 /** Bars and questions above the game that ask for something. */
 export function Asks({ L, h, s, eng, touch }: { L: Lang; h: Hud; s: Settings; eng: Engine | null; touch: boolean }) {
   const k = (a: "ready" | "yes" | "no") => (touch ? null : <kbd>{keyName(s.keys[a])}</kbd>), en = s.lang === "en";
-  return <div className="np-asks">
+  return <div className={`np-asks ${h.storm ? "storm" : ""}`}>
     {h.warm && <div className="np-ask"><b>{L("Einspielen", "Warm-up")}</b><span>{L(`${h.warm.ready} von ${h.warm.of} bereit · Start in ${Math.ceil(h.left)} s`, `${h.warm.ready} of ${h.warm.of} ready · starts in ${Math.ceil(h.left)} s`)}</span><button className={h.warm.me ? "on" : ""} onClick={() => eng?.team("ready")}>{k("ready")} {h.warm.me ? L("Bereit ✓", "Ready ✓") : L("Bereit", "Ready")}</button></div>}
     {h.takeover && <div className="np-ask"><span>{L(`${h.takeover} lebt noch.`, `${h.takeover} is still alive.`)}</span><button onClick={() => eng?.team("takeover", eng.spectate)}>{!touch && <kbd>{h.pad ? "RB / R1" : keyName(s.keys.use)}</kbd>}{L("Weiterspielen", "Take over")}</button></div>}
     {h.pause > 0 && <div className="np-ask"><b>{L("Auszeit", "Time-out")}</b><span>{L(`weiter in ${Math.ceil(h.pause)} s`, `resumes in ${Math.ceil(h.pause)} s`)}</span></div>}
     {h.bonus && <div className="np-ask"><img src={icon(h.bonus.id)} alt="" /><b>{goods(h.bonus.id, en)}</b><span>{L(`anderthalbfache Punkte · ${Math.ceil(h.bonus.left)} s`, `half again as many points · ${Math.ceil(h.bonus.left)} s`)}</span>{!h.bonus.have && h.alive && <button onClick={() => eng?.team("bonus")}>{k("ready")} {L("Nehmen", "Take")}</button>}</div>}
     {h.vote && <div className="np-ask vote" role="alert"><b>{h.vote.kind === "giveUp" ? L("Aufgeben?", "Give up?") : L(`${h.vote.target} entfernen?`, `Remove ${h.vote.target}?`)}</b><span>{L(`von ${h.vote.by} · ${h.vote.yes} dafür, ${h.vote.no} dagegen · ${Math.ceil(h.vote.left)} s`, `by ${h.vote.by} · ${h.vote.yes} for, ${h.vote.no} against · ${Math.ceil(h.vote.left)} s`)}</span>{h.vote.can && <><button onClick={() => eng?.team("yes")}>{k("yes")} {L("Ja", "Yes")}</button><button onClick={() => eng?.team("no")}>{k("no")} {L("Nein", "No")}</button></>}</div>}
-    {h.cards && <div className="np-cards">{h.cards.of.map((i, n) => { const c = CARDS[h.mySide][i]; return c && <button key={n} className={h.cards!.on === n ? "on" : ""} aria-pressed={h.cards!.on === n} onClick={() => eng?.team("card", n)}>
+    {h.cards && <div className="np-cards">{h.cards.of.map((i, n) => { const c = (h.mode === "storm" ? STORM_CARDS : CARDS[h.mySide])[i]; return c && <button key={n} className={h.cards!.on === n ? "on" : ""} aria-pressed={h.cards!.on === n} onClick={() => eng?.team("card", n)}>
       <b>{!touch && <kbd>{n + 1}</kbd>}{L(c.de, c.en)}</b><img src={icon((c.w ?? c.s)!)} alt="" /><span>{goods((c.w ?? c.s)!, en)}</span><small>{[...c.n.map((x) => goods(x, en)), ...(c.kit ? [L("Werkzeug", "Tool kit")] : [])].join(" · ") || L("keine Bojen", "no buoys")}</small></button>; })}</div>}
   </div>;
 }

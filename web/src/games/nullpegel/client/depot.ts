@@ -7,7 +7,7 @@ import { Yard } from "./yard";
 
 const YELLOW: Tint = [0.62, 0.36, 0.02, 0], WHITE: Tint = [0.6, 0.6, 0.56, 0], SHELL: Tint = [0.30, 0.10, 0.055, 0.3], GREY: Tint = [0.20, 0.23, 0.24, 0];
 export function buildDepot(c: Site) { new Depot(c).run(); }
-class Depot extends Yard {
+export class Depot extends Yard {
   protected override paint() {
     if (this.w.m.id !== "containerhof") return;
     const { G } = this, q = (x0: number, z0: number, x1: number, z1: number, t: Tint, g: Geo = G.steel, y = 0.008) => g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [0, 1, 0], [x0, z1, x1, z1, x1, z0, x0, z0], t);

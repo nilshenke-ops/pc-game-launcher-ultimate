@@ -524,3 +524,21 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 .np-drill.touch .np-drill-list { grid-template-columns: 1fr 1fr; width: min(460px, 60vw); }
 .np-drill.touch .np-drill-list button { min-height: 44px; background: rgba(4, 14, 17, 0.9); }
 @media (orientation: portrait) { .np-drill.touch { top: calc(200px + env(safe-area-inset-top)); } .np-drill.touch .np-drill-open { position: static; } .np-drill.touch .np-drill-list { width: min(460px, 92vw); } }
+
+/* storm run: row of arenas and the tower */
+.np-row { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.np-row-line { display: flex; align-items: center; gap: 5px; }
+.np-row-line i { width: 16px; height: 7px; border-radius: 2px; background: rgba(244, 241, 228, 0.3); box-shadow: 0 0 0 1px rgba(4, 14, 17, 0.5); }
+.np-row-line i.dw { background: var(--np-dw); opacity: 0.55; } .np-row-line i.br { background: var(--np-br); opacity: 0.55; }
+.np-row-line i.keep { height: 13px; width: 13px; border-radius: 3px; opacity: 0.95; }
+.np-row-line i.on { background: var(--np-yellow); opacity: 1; box-shadow: 0 0 0 2px rgba(242, 194, 48, 0.35); }
+.np-row-tower { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; background: rgba(6, 24, 28, 0.72); font-size: 12px; color: var(--np-ink); white-space: nowrap; }
+.np-row-tower.dw b { color: var(--np-dw); } .np-row-tower.br b { color: var(--np-br); }
+.np-row-tower span { width: 74px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.np-row-tower span i { display: block; height: 100%; background: var(--np-yellow); } .np-row-tower span.dw i { background: var(--np-dw); } .np-row-tower span.br i { background: var(--np-br); }
+.np-row-tower small { color: var(--np-dim); }
+.np-asks.storm:has(.np-cards) { top: 158px; }
+@media (max-width: 620px) { .np-asks.storm:has(.np-cards) { top: 176px; } }
+@media (max-height: 520px) { .np-hud:has(.np-banner) .np-row { display: none; } .np-row { gap: 3px; } .np-row-tower { font-size: 11px; padding: 2px 8px; } .np-asks.storm:has(.np-cards) { top: 128px; } .np-asks.storm .np-cards img { display: none; } }
+@media (max-width: 1024px) and (min-height: 521px) { .np-hud.storm .np-top { max-width: 60vw; } }
+@media (max-width: 620px) { .np-row-tower small { display: none; } .np-row-tower { padding: 3px 8px; font-size: 11px; } .np-row-tower span { width: 54px; } }

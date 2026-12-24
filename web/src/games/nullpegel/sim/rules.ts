@@ -18,6 +18,7 @@ export const RULES: Record<Mode, Rules> = {
   duo: { ...BASE, def: 2, att: 2, target: 9, half: 8, max: 8000, buy: 10, round: 90, sites: "A" },
   retake: { ...BASE, def: 4, att: 3, target: 8, half: 0, even: "last", buy: 7, flood: false },
   rescue: { ...BASE, target: 8, half: 7, even: "last", flood: false },
+  storm: { ...BASE, def: 3, att: 3, target: 8, half: 0, even: "last", buy: 6, round: 40, flood: false, takeover: false },
   dm: FREE, heads: { ...FREE, headOnly: true }, team: FREE, ladder: FREE, train: { ...FREE, ammo: true }, custom: { ...BASE, target: 7, half: 6 },
 };
 /** Limits of the custom game: smallest, largest, step. */
@@ -37,3 +38,5 @@ export const CARDS: Record<Side, Card[]> = {
   0: [{ de: "Gewehr", en: "Rifle", w: "lotse", n: ["blitz"] }, { de: "Leise", en: "Quiet", w: "lotse_s", n: ["nebel"] }, { de: "Werkzeug", en: "Tool", w: "seeschwalbe", n: ["nebel", "blitz"], kit: true }, { de: "Weitschuss", en: "Long range", w: "leuchtturm", n: [] }, { de: "Nahkampf", en: "Close quarters", w: "schott", n: ["blitz", "blitz"] }, { de: "Bojen", en: "Buoys", w: "barkasse", n: ["nebel", "blitz", "spreng", "brand"] }, { de: "Pistole", en: "Pistol", s: "anker", n: ["nebel", "blitz", "blitz"], kit: true }],
   1: [{ de: "Gewehr", en: "Rifle", w: "brecher", n: ["brand"] }, { de: "Zielrohr", en: "Telescope", w: "harpune", n: ["blitz"] }, { de: "Weitschuss", en: "Long range", w: "leuchtturm", n: [] }, { de: "Bojen", en: "Buoys", w: "stint", n: ["brand", "spreng", "nebel", "blitz"] }, { de: "Nahkampf", en: "Close quarters", w: "kescher", n: ["blitz", "brand"] }, { de: "Dauerfeuer", en: "Machine gun", w: "nebelhorn", n: [] }, { de: "Hinterhalt", en: "Ambush", w: "schwarm", n: ["brand", "spreng"] }],
 };
+/** Storm run: the same sets for both sides, so nobody has an advantage. */
+export const STORM_CARDS: Card[] = [{ de: "Brecher", en: "Brecher", w: "brecher", n: ["blitz"] }, { de: "Lotse", en: "Lotse", w: "lotse", n: ["nebel"] }, { de: "Zielrohr", en: "Telescope", w: "harpune", n: ["blitz"] }, { de: "Weitschuss", en: "Long range", w: "leuchtturm", n: ["nebel"] }, { de: "Schrot", en: "Shotgun", w: "schott", n: ["blitz", "blitz"] }, { de: "Schnellfeuer", en: "Rapid fire", w: "barkasse", n: ["nebel", "blitz", "spreng"] }, { de: "Feuer", en: "Fire", w: "kescher", n: ["brand", "spreng"] }];
