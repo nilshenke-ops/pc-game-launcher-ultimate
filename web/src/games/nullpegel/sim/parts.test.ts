@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { Game, emptyInput } from "./game";
 import { MAPS, World } from "./map";
+import type { MapId } from "./map";
 import { LOOSE, bodyOf, leaves, middle } from "./parts";
 import { BotDirector } from "./bots";
 
-const live = (map: "siel" | "werft") => { const g = new Game({ map, mode: "train", humans: 1, seed: 3 } as never); g.phase = "live"; Object.assign(g, { world: new World(MAPS[map]()) }); (g as unknown as { setLoose(): void }).setLoose(); /* training always takes place on Siel */ for (const p of g.players.slice(1)) { p.alive = false; } return g; };
+const live = (map: MapId) => { const g = new Game({ map, mode: "train", humans: 1, seed: 3 } as never); g.phase = "live"; Object.assign(g, { world: new World(MAPS[map]()) }); (g as unknown as { setLoose(): void }).setLoose(); /* training always takes place on Siel */ for (const p of g.players.slice(1)) { p.alive = false; } return g; };
 const put = (g: Game, x: number, z: number, y: number, yaw: number) => { const p = g.players[0]; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = g.world.top(x, z, y + 0.3); p.vx = p.vy = p.vz = 0; p.yaw = p.input.yaw = yaw; p.pitch = p.input.pitch = 0; p.onGround = true; return p; };
 
-for (const id of ["siel", "werft"] as const) describe(`movable world of ${id}`, () => {
+for (const id of Object.keys(MAPS) as MapId[]) describe(`movable world of ${id}`, () => {
   const m = MAPS[id](), doors = m.parts!.map((d, i) => [d, i] as const).filter(([d]) => d.k === "door"), panes = m.parts!.map((d, i) => [d, i] as const).filter(([d]) => d.k !== "door");
   it("shut doors stop sight and bodies, open ones leave the whole way free", () => {
     const w = new World(m); expect(doors.length).toBeGreaterThan(2);

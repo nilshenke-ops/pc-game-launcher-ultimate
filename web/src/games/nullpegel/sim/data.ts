@@ -212,12 +212,13 @@ export const BOT_LEVELS = {
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
 /** Two on two is played for one station only. */
-export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A" };
+export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
-export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22 }, retake: { siel: -0.12, werft: -0.5 } };
-export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
+export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35 } };
+export const SIDE_EDGE: Record<"siel" | "werft" | "speicher", Record<BotLevel, number>> = {
   siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
   werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
+  speicher: { leicht: 0.14, normal: 0.08, schwer: 0, experte: -0.1 },
 };
 
 export const FACTION = [

@@ -121,7 +121,7 @@ export function buildSiel(): MapDef {
       { name: "Wachhof", en: "Guard yard", rect: { x0: 12, z0: 2, x1: 68, z1: 12 } },
       { name: "Deichwiese", en: "Dike meadow", rect: { x0: 0, z0: 88, x1: 80, z1: 104 } },
     ],
-    flood: [{ x0: 66, z0: 34, x1: 72, z1: 89 }, { x0: 43, z0: 45, x1: 66, z1: 49 }], floodTop: -1.95,
+    flood: [{ x0: 66, z0: 34, x1: 72, z1: 89 }, { x0: 43, z0: 45, x1: 66, z1: 49 }], floodTop: -1.95, pools: [{ x0: 11, z0: 40, x1: 27, z1: 84, y: -1.15 }],
     nadeSpots: [
       { site: "A", from: { x: 8, z: 40 }, to: { x: 8, z: 32 }, kind: "nebel" }, { site: "A", from: { x: 31, z: 27 }, to: { x: 26, z: 23 }, kind: "nebel" },
       { site: "A", from: { x: 7, z: 38 }, to: { x: 12, z: 26 }, kind: "blitz" },

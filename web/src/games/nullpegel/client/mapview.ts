@@ -8,6 +8,7 @@ import type { Look } from "./looks";
 import { occlusionTexture, surf } from "./surface";
 import { Moving } from "./moving";
 import { buildVillage } from "./village";
+import { buildQuarter } from "./quarter";
 import { buildYard } from "./yard";
 import { waterNormal } from "./textures";
 import { Geo, Stamps } from "./town";
@@ -29,13 +30,14 @@ export class MapView {
   constructor(private w: World, private scene: THREE.Scene, quality: number) {
     const g = this.group, look = this.look = LOOKS[w.m.id], cx = w.w / 2, cz = w.d / 2, dim: [number, number] = [w.w, w.d]; scene.add(g);
     const occ = this.occ = occlusionTexture(w), trim = new Geo(2.2), G: Record<Mats, Geo> = { trim, tiles: new Geo(4.2), boards: new Geo(1.8), stone: new Geo(2.2, trim), roof: new Geo(4.2), planks: new Geo(1.8), beams: new Geo(1.6), cloth: new Geo(1.1), metal: new Geo(1.4), iron: new Geo(1), glass: new Geo(1), brick: new Geo(2.6), brick2: new Geo(1.5), thatch: new Geo(2.6), concrete: new Geo(3), klinker: new Geo(2), grass: new Geo(4), floor: new Geo(3.4), paint: new Geo(1.8), steel: new Geo(1), glow: new Geo(1) };
-    (w.m.id === "werft" ? buildYard : buildVillage)({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs });
+    ({ siel: buildVillage, werft: buildYard, speicher: buildQuarter })[w.m.id]({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs });
     // water: harbour basin + flood channels (rise during the flood)
     this.waterNorm = waterNormal(); this.waterNorm.repeat.set(6, 6);
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x1d4a4c, roughness: 0.05, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
-    if (w.m.id === "siel") { const basin = new THREE.Mesh(new THREE.PlaneGeometry(16, 44), waterMat); basin.rotation.x = -Math.PI / 2; basin.position.set(19, -1.15, 62); basin.receiveShadow = true; g.add(basin); const s = model("ship").clone(); s.traverse((o) => { o.castShadow = o.receiveShadow = true; o.userData.shared = true; }); g.add(s); s.position.set(19, -2.5, 61); s.rotation.y = Math.PI / 2; this.floats.push({ o: s, y: -2.5, k: 1 }); }
+    const waterMat = new THREE.MeshStandardMaterial({ color: look.water ?? 0x1d4a4c, roughness: 0.05, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: look.water ? 0.8 : 0.86, envMapIntensity: look.water ? 0.8 : 1.5 });
+    for (const r of w.m.pools ?? []) { const X = r.x1 - r.x0, Z = r.z1 - r.z0, p = new THREE.Mesh(new THREE.PlaneGeometry(X, Z), waterMat), uv = p.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * X / 24, uv.getY(i) * Z / 24); p.rotation.x = -Math.PI / 2; p.position.set((r.x0 + r.x1) / 2, r.y, (r.z0 + r.z1) / 2); p.receiveShadow = true; g.add(p); }
+    if (w.m.id === "siel") { const s = model("ship").clone(); s.traverse((o) => { o.castShadow = o.receiveShadow = true; o.userData.shared = true; }); g.add(s); s.position.set(19, -2.5, 61); s.rotation.y = Math.PI / 2; this.floats.push({ o: s, y: -2.5, k: 1 }); }
     for (const r of w.m.flood) { const f = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), waterMat.clone()); f.rotation.x = -Math.PI / 2; f.position.set((r.x0 + r.x1) / 2, -9, (r.z0 + r.z1) / 2); f.visible = false; g.add(f); this.floodMeshes.push(f); }
-    const sea = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.MeshStandardMaterial({ color: 0x2f5f72, roughness: 0.2, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.3, 0.3) })); sea.rotation.x = -Math.PI / 2; sea.position.set(cx, w.m.id === "werft" ? -3.2 : -2.8, cz); g.add(sea);
+    const sea = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.MeshStandardMaterial({ color: 0x2f5f72, roughness: 0.2, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.3, 0.3) })); sea.rotation.x = -Math.PI / 2; sea.position.set(cx, w.m.id === "siel" ? -2.8 : -3.2, cz); g.add(sea);
     // one mesh per material
     const stone = surf("stone", { occ, dim }), roof = surf("roof", { side: THREE.DoubleSide }), planks = surf("planks");
     const mats: Record<Mats, THREE.Material> = { trim: stone, tiles: roof, boards: planks,

@@ -40,3 +40,19 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(g.round).toBe(5); expect(d.stats.stuck).toBeLessThan(8);
   }, 60000);
 });
+
+describe("nullpegel Speicher", () => {
+  const w = new World(MAPS.speicher()), way = (a: [number, number, number], b: [number, number, number]) => w.nav.path(a[0], a[1], a[2], b[0], b[1], b[2]) ?? [];
+  it("the canal bed leads up into both sites by the water stairs", () => {
+    for (const [x, z] of [[26, 32], [60, 32]]) { const p = way([42.5, 48.5, -2.4], [x + 0.5, z + 0.5, 0]); expect(p.length).toBeGreaterThan(5); expect(p.some((q) => Math.abs(q.x - x) <= 2 && q.z > 34 && q.z < 40 && q.y < -0.4)).toBe(true); expect(p.every((q) => q.how === "walk")).toBe(true); }
+  });
+  it("the high footbridge joins the storage floors, people pass below it", () => {
+    const p = way([19.5, 60.5, 3.2], [10.5, 37.5, 3.2]); expect(p.filter((q) => q.z > 40 && q.z < 56).every((q) => q.x > 18 && q.x < 20 && q.y > 3)).toBe(true); expect(p.length).toBeGreaterThan(20); expect(w.nav.of(19, 53).length).toBe(2); expect(w.room(19.5, 53.5, 0.3, 0, 1.8)).toBe(true);
+  });
+  it("under every bridge there is room to stand, and the basins at the sides are shut", () => {
+    expect(w.nav.of(42, 45).map((n) => w.nav.y[n])).toEqual([-2.4, 0]); for (const x of [4, 10, 73, 80]) expect(w.nav.of(x, 45).every((n) => w.nav.y[n] > -0.5)).toBe(true);
+  });
+  it("the mid is calm for the defence: few places of the attack see the posts there", () => {
+    for (const h of w.m.holds.filter((q) => q.site === "mid")) { let n = 0; for (let z = 50; z < 95; z++) for (let x = 4; x < 80; x++) if (w.nav.of(x, z).some((i) => w.nav.y[i] === 0) && w.los(h.x, 1.5, h.z, x + 0.5, 1.6, z + 0.5)) n++; expect(n).toBeGreaterThan(5); expect(n).toBeLessThan(110); }
+  });
+});

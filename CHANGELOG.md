@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.233.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots.
+### Verbessert
+- **NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte.
+
 ## 3.232.0 – 2026-12-24
 
 ### Verbessert

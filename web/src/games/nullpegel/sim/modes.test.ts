@@ -4,8 +4,9 @@ import { Game } from "./game";
 import type { Mode, Player } from "./game";
 import { BotDirector } from "./bots";
 import type { BotLevel } from "./data";
+import type { MapId } from "./map";
 
-function play(mode: Mode, map: "siel" | "werft", level: BotLevel, max: number, seed = 3) {
+function play(mode: Mode, map: MapId, level: BotLevel, max: number, seed = 3) {
   const g = new Game({ mode, map, level, seed, humans: 0 }), bots = new BotDirector(g, level), used = new Set<string>(); let bad = 0;
   while (g.phase !== "over" && g.time < max) { bots.update(); g.step(); for (const e of g.events) if (e.t === "kill") used.add(e.w); g.events.length = 0; for (const p of g.players) if (p.alive && !Number.isFinite(p.x + p.y + p.z + p.yaw)) bad++; if (mode === "ladder") for (const p of g.players) if (p.alive && (p.slot === 1 ? p.primary?.id : p.slot === 2 ? p.secondary?.id : "messer") !== LADDER[g.stage(p)]) bad++; }
   return { g, bots, used, bad };
@@ -40,7 +41,7 @@ describe("nullpegel modes", () => {
   });
 });
 describe("nullpegel new modes", () => {
-  for (const [mode, map] of [["duo", "siel"], ["retake", "werft"], ["casual", "werft"], ["heads", "siel"]] as const) it(`${mode} runs to the end`, () => {
+  for (const [mode, map] of [["duo", "siel"], ["retake", "werft"], ["casual", "speicher"], ["heads", "siel"], ["retake", "speicher"], ["duo", "speicher"]] as const) it(`${mode} on ${map} runs to the end`, () => {
     const { g, bad, used } = play(mode, map, "schwer", 2600, 5); expect(g.phase).toBe("over"); expect(bad).toBe(0); expect(used.size).toBeGreaterThan(2);
     if (mode === "duo") { expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThanOrEqual(9); expect(g.history.every((h) => h.reason !== "boom" || true)).toBe(true); }
     if (mode === "retake") { expect(g.players.filter((p) => g.side(p) === 0).length).toBe(4); expect(g.score[0] + g.score[1]).toBeGreaterThanOrEqual(8); expect(g.score[0]).toBeGreaterThan(0); expect(g.score[1]).toBeGreaterThan(0); }

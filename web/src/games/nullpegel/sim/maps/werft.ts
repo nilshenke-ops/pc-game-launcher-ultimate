@@ -1,6 +1,6 @@
 // „Werft": a steel shipyard on the North Sea coast. West: quay → building hall (A) with crane runway and gallery. Middle: cross street,
 // the dry dock with a hull you can walk through, boiler alley → slipway. East: flood channel → crane yard (B) under the big gantry.
-import { Kit } from "../build";
+import { Kit, cover } from "../build";
 import type { Cell, MapDef } from "../map";
 
 const GROUND: Record<string, Cell> = {
@@ -73,13 +73,7 @@ export function buildWerft(): MapDef {
   k.cask(75, 56, -0.5).crate(71, 74, 72.4, 75.4, 1.2, -0.5); k.crate(24, 90, 26, 92).crate(58, 90, 60, 92); box(34, 97.4, 40, 100, 2.6); box(46, 97.4, 52, 100, 2.6);
 
   // ---------- everything else is built over: the largest block that fits comes first ----------
-  const free = grid.map((r) => r.map((c) => c === "#" || c === "%"));
-  for (let n = 0; n < 90; n++) {
-    let best = 0, b = [0, 0, 0, 0]; const h = Array(w).fill(0); // largest rectangle under a histogram, row by row
-    for (let z = 0; z < d; z++) { for (let x = 0; x < w; x++) h[x] = free[z][x] ? Math.min(22, h[x] + 1) : 0; for (let x = 0; x < w; x++) { let m = h[x]; for (let e = x; e < Math.min(w, x + 22) && m; e++) { m = Math.min(m, h[e]); const a = m * (e - x + 1); if (a > best) { best = a; b = [x, z - m + 1, e + 1, z + 1]; } } } }
-    if (!best) break; for (let z = b[1]; z < b[3]; z++) for (let x = b[0]; x < b[2]; x++) free[z][x] = false; const small = Math.min(b[2] - b[0], b[3] - b[1]) < 3;
-    k.box(b[0], b[1], b[2], b[3], -0.3, small ? 3.6 : [4.6, 5.6, 6.6][n % 3], n % 3 === 1 && !small ? "brick" : "concrete", small ? "block3" : `block${n % 3}`);
-  }
+  cover(grid, "#%", (x0, z0, x1, z1, n, small) => k.box(x0, z0, x1, z1, -0.3, small ? 3.6 : [4.6, 5.6, 6.6][n % 3], n % 3 === 1 && !small ? "brick" : "concrete", small ? "block3" : `block${n % 3}`));
   const cells = grid.flatMap((row) => row.map((ch) => GROUND[ch]));
   const pts = (x0: number, z0: number, n: number, dx: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * dx + 0.5, z: z0 + 0.5 })), B = (l: number[][]) => l.map(([x, z, y]) => (y === undefined ? { x, z } : { x, z, y }));
   // ---------- movable world ----------
