@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.246.0 – 2026-12-24
+
+### Neu
+- **Nullpegel – neuer Modus „Sturmlauf“:** 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Bei 7 zu 7 entscheidet eine Sonderarena.
+- **Nullpegel – 15 neue Arenen:** Marktplatz, Kuhstall, Seebrücke, Containerhafen, Schmiede, Rohrwerk, Eislager, Hüttendorf, Kohlebunker, Dünenwacht, Speicherhof, Autodeck, Deichfeste, Brandungswerk und Leuchtturmplatz.
+- **Nullpegel – Frontanzeige:** Unter der Uhr stehen die Reihe der Arenen und der Stand am Turm; Radar und Spielwelt zeigen ihn ebenfalls. Der Modus läuft gegen Bots und online.
+
+### Verbessert
+- Nullpegel: Die Punkte neben der Uhr zeigen die wirkliche Teamgröße.
+
 ## 3.245.0 – 2026-12-24
 
 ### Neu
