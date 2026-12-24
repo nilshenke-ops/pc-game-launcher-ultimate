@@ -1,5 +1,6 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import type { Pose } from "./drill";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
 import { CARDS, RULES } from "./rules";
 import type { Card, Rules } from "./rules";
@@ -36,7 +37,7 @@ export interface Bought { item: BuyItem; price: number; forId: number; armor?: n
 export interface Stats { kills: number; deaths: number; assists: number; damage: number; mvp: number; hs: number; plants: number; defuses: number }
 
 export class Player {
-  id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false;
+  id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false; /** target set up by the training person, and how it behaves */ drill: Pose | "react" | null = null;
   alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start; /** weapon ladder: own step */ rung = 0; /** free for all: points */ points = 0; /** retake: three sets to choose from, the chosen one */ cards: number[] = []; card = -1; ready = false;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false; /** last jump off the ground: when and from what height */ jumpT = -9; jumpY = 0;
@@ -232,6 +233,12 @@ export class Game {
       p.y = p.py = this.world.top(p.x, p.z, p.y + 0.3);
     }
   }
+  /** Training: one more target / take it away / doors, glass and light things as at the start / the last own grenade once more. */
+  addTarget(x: number, y: number, z: number, yaw: number, drill: Pose | "react") { const p = new Player(this.nextId++, "Ziel", 1, false); p.dummy = true; p.drill = drill; p.x = p.px = x; p.y = p.py = y; p.z = p.pz = z; p.yaw = p.input.yaw = yaw; p.hp = 100; p.alive = true; this.players.push(p); return p; }
+  remove(p: Player) { if (p.dummy) this.players = this.players.filter((o) => o !== p); }
+  mend() { this.world.resetParts(); this.setLoose(); }
+  private lastNade: Nade | null = null;
+  rethrow(): Nade | null { const l = this.lastNade; if (!l || this.cfg.mode !== "train" || this.nades.length > 8) return null; const n = { ...l, id: this.nextId++, t0: this.time }; this.nades.push(n); return n; }
   /** Direction with the longest free view, so nobody spawns facing a wall. */
   private openYaw(x: number, z: number, h = 0.9) {
     let yaw = 0, far = -1; const off = this.r() * Math.PI, y = this.world.top(x, z, h + 0.3) + 1.6;
@@ -491,7 +498,11 @@ export class Game {
   private move(p: Player, dt: number) {
     const inp = p.input, w = this.world;
     p.yaw = inp.yaw; p.pitch = clamp(inp.pitch, -1.5, 1.5);
-    if (p.dummy) { p.input.fwd = 0; return this.physics(p, dt, 0, 0, false); }
+    if (p.dummy) {
+      p.input.fwd = 0; p.crouch = p.drill === "duck" ? 1 : 0; if (p.drill !== "walk" && p.drill !== "strafe") return this.physics(p, dt, 0, 0, false);
+      const s = (Math.floor((this.time + p.id * 0.37) / DRILL.beat) % 2 ? 1 : -1) * DRILL.speed, c = Math.cos(p.yaw), n = Math.sin(p.yaw), x = p.x, z = p.z; this.physics(p, dt, (p.drill === "strafe" ? c : -n) * s, (p.drill === "strafe" ? -n : -c) * s, false);
+      if (p.y < this.world.top(x, z, p.y + 0.1) - 1) { p.x = x; p.z = z; } return;
+    }
     const frozen = this.frozen() || p.planting > 0 || p.defusing > 0;
     // crouch
     const wantC = inp.crouch ? 1 : 0; if (inp.crouch && !p.prevInput.crouch) p.duckTired = Math.min(1, p.duckTired + MOVE.duckCost); else p.duckTired = Math.max(0, p.duckTired - dt * MOVE.duckRest);
@@ -893,6 +904,7 @@ export class Game {
     const dx = -Math.sin(p.yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(p.yaw) * cp;
     let y = p.eye, vy = p.vy; if (!p.onGround && this.time - p.jumpT < THROW.jumpFrom) { const t = THROW.jumpAt; y += p.jumpY + MOVE.jumpVel * t - MOVE.gravity * t * t / 2 - p.y; vy = MOVE.jumpVel - MOVE.gravity * t; } // jump throw: the same every time
     if (!this.puppet) this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: y - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
+    if (this.cfg.mode === "train" && this.nades.length) this.lastNade = { ...this.nades[this.nades.length - 1] };
     this.emit({ t: "throw", id: p.id, kind }); p.nextFire = this.time + 0.4;
     const names: Record<GrenadeId, [string, string]> = { nebel: ["Nebel raus!", "Smoke out!"], blitz: ["Blitz!", "Flash out!"], spreng: ["Sprengboje!", "Frag out!"], brand: ["Brandöl!", "Fire out!"], koeder: ["Köder liegt.", "Decoy out."] };
     if (p.bot && this.r() < 0.5) this.radio(p, names[kind][0], names[kind][1]);

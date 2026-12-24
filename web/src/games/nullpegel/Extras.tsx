@@ -1,5 +1,6 @@
 // Around the match: warm-up, time-outs, votes, sets for the retake, the list of all modes and the custom game.
 import { useState } from "react";
+import { DRILL_KEYS } from "./client/engine";
 import type { Engine, Hud } from "./client/engine";
 import { goods } from "./client/infos";
 import { icon } from "./client/icons";
@@ -78,5 +79,17 @@ export function TeamActs({ L, h, eng, online, done }: { L: Lang; h: Hud | null; 
     <button className="np-btn sm" onClick={() => go(() => eng.team("giveUp"))}>{online ? L("Aufgeben (Abstimmung)", "Give up (vote)") : L("Aufgeben", "Give up")}</button>
     {online && people.length > 0 && <button className="np-btn sm" aria-expanded={out} onClick={() => setOut(!out)}>{L("Person entfernen", "Remove a person")}</button>}
     {out && people.map((p) => <button key={p.id} className="np-btn sm ghost" onClick={() => go(() => eng.team("kick", p.id))}>{p.name}</button>)}
+  </div>;
+}
+
+const POSE: Record<string, [string, string]> = { stand: ["stehend", "standing"], duck: ["geduckt", "crouching"], walk: ["vor und zurück", "back and forth"], strafe: ["seitlich", "sideways"] };
+/** Training aids: always listed with their keys, on touch screens behind one button. */
+export function DrillPanel({ L, h, eng, touch }: { L: Lang; h: Hud; eng: Engine | null; touch: boolean }) {
+  const [open, setOpen] = useState(!touch), d = h.drill; if (!d || !eng) return null; const r = d.react, ms = (v: number) => `${Math.round(v * 1000)} ms`, mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+  return <div className={`np-drill ${touch ? "touch" : ""}`}>
+    {touch && <button className="np-drill-open" aria-expanded={open} onClick={() => setOpen(!open)}>{L("Übungen", "Drills")}</button>}
+    {r && <div className="np-drill-react" role="status"><b>{r.state === "done" ? L("Reaktionstest fertig", "Reaction test done") : L(`Ziel ${Math.min(5, r.n + 1)} von 5`, `Target ${Math.min(5, r.n + 1)} of 5`)}</b>
+      {r.hits.length > 0 && <span>{L(`Schuss nach ${ms(mean(r.shots))}, Treffer nach ${ms(mean(r.hits))}`, `Shot after ${ms(mean(r.shots))}, hit after ${ms(mean(r.hits))}`)}</span>}{r.state === "done" && <span>{L(`Bester Treffer ${ms(Math.min(...r.hits))}`, `Best hit ${ms(Math.min(...r.hits))}`)}{r.early > 0 && L(` · ${r.early} zu früh`, ` · ${r.early} too early`)}</span>}{r.state === "wait" && !r.n && <span>{L("Schieß, sobald ein Ziel erscheint.", "Fire as soon as a target appears.")}</span>}</div>}
+    {open && <div className="np-drill-list">{DRILL_KEYS.map(([act, code, de, en]) => <button key={act} className={(act === "fly" && d.fly) || (act === "react" && r && r.state !== "done") ? "on" : ""} onClick={() => { eng.train(act); if (touch && act !== "pose") setOpen(false); }}>{!touch && <kbd>{keyName(code)}</kbd>}<span>{L(de, en)}{act === "pose" && <em>{L(...POSE[d.pose])}</em>}{act === "place" && d.own > 0 && <em>{d.own}</em>}</span></button>)}</div>}
   </div>;
 }

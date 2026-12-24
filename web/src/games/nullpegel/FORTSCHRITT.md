@@ -54,3 +54,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 `sim/rules.ts` hält die Regeln je Modus. Neu: Locker, Zu zweit, Rückeroberung, Nur Kopftreffer, Eigenes Spiel, Einspielen, Auszeiten, Abstimmungen, Porträts neben der Uhr. Gemessen mit Bots, Handy hoch/quer und PC im Browser angesehen, Abstimmungen über die nachgestellte Leitung getestet.
 - Bewegliche Welt (Türen, Glas, Gitter, lose Dinge), Rauch mit Licht und Löchern, zwei Brandöle, Sprungwurf, Bojenbild, Nachbild nach dem Blitz
 - Anzeige: Killfeed-Zeichen, Radar mit Stockwerken und letzter Position, neun Fadenkreuze mit Code, Maus-Umrechnung, gedämpfter Blitz
+- Training: Wurf wiederholen, Ziele aufstellen, Reaktionstest, Rückstoßbild, Fliegen, Zurücksetzen
