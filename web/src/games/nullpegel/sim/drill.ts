@@ -12,7 +12,7 @@ export class Drill {
   react: React | null = null; /** shots of the running burst: what the weapon did and what the mouse did against it, in degrees */ spray: Spray[] = [];
   private spot: { x: number; y: number; z: number; yaw: number; pitch: number } | null = null; private aim: [number, number] = [0, 0]; lastShot = -9;
   constructor(private g: Game, private me: Player) {}
-  get own() { return this.g.players.filter((p) => p.drill); }
+  get own() { return this.g.players.filter((p) => p.drill && !p.fixed); }
   /** A target where the person looks, facing them. Not inside walls and not on top of somebody. */
   place(): boolean {
     const { g, me } = this, w = g.world, dx = -Math.sin(me.yaw) * Math.cos(me.pitch), dy = Math.sin(me.pitch), dz = -Math.cos(me.yaw) * Math.cos(me.pitch), far = Math.min(DRILL.reach, w.trace(me.x, me.eye, me.z, dx, dy, dz, DRILL.reach).dist);

@@ -4,7 +4,9 @@ import { Game } from "./game";
 import type { Mode, Player } from "./game";
 import { BotDirector } from "./bots";
 import type { BotLevel } from "./data";
+import { ARENAS, SMALL, fits } from "./map";
 import type { MapId } from "./map";
+import { cleanCfg } from "./net";
 
 function play(mode: Mode, map: MapId, level: BotLevel, max: number, seed = 3) {
   const g = new Game({ mode, map, level, seed, humans: 0 }), bots = new BotDirector(g, level), used = new Set<string>(); let bad = 0;
@@ -23,6 +25,16 @@ describe("nullpegel modes", () => {
     const { g, used, bad } = play("ladder", "werft", "schwer", 620); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(used.size).toBeGreaterThan(6);
     const best = [...g.players].sort((a, b) => b.stats.kills - a.stats.kills)[0]; expect(best.stats.kills).toBeGreaterThan(12); expect(g.drops.length).toBe(0); expect(g.canBuy(best)).toBe(false);
   }, 60000);
+  for (const map of ARENAS) it(`the arms race runs to its end on ${map}, and both sides find each other`, () => {
+    const { g, used, bad } = play("ladder", map, "normal", 620); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(used.size).toBeGreaterThan(6);
+  }, 60000);
+  for (const map of SMALL) it(`two on two on ${map}: one station, and the match ends at nine`, () => {
+    const { g, bad } = play("duo", map, "normal", 3000); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThan(8);
+  }, 60000);
+  it("small maps and arenas are offered only where they fit", () => {
+    expect(fits("seilerhof", "duo")).toBe(true); expect(fits("seilerhof", "match")).toBe(false); expect(fits("eismarkt", "ladder")).toBe(true); expect(fits("eismarkt", "short")).toBe(false); expect(fits("siel", "duo")).toBe(true);
+    const c = { mode: "short", map: "eismarkt", level: "normal", seed: 1, warmup: false }; expect(cleanCfg(c)).toBeNull(); expect(cleanCfg({ ...c, mode: "ladder" })?.map).toBe("eismarkt");
+  });
   it("bots with only a knife go and use it", () => {
     const g = new Game({ mode: "team", map: "siel", level: "schwer", seed: 4, humans: 0 }), b = new BotDirector(g, "schwer"); let n = 0;
     for (let i = 0; i < 120 * 64; i++) { for (const p of g.players) { p.primary = p.secondary = null; p.nades = []; } b.update(); g.step(); for (const e of g.events) if (e.t === "kill" && e.w === "messer") n++; g.events.length = 0; } expect(n).toBeGreaterThan(5);

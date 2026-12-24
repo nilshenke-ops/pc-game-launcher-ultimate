@@ -28,7 +28,7 @@ import { MODE_NAME, Tick } from "./ui";
 import { Asks, CAN_WARM, Crew, DrillPanel, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
 import { cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
-import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
+import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, mapFor, mapsFor, Seg } from "./ui";
 import { Lobby, NetNote, useOnline } from "./Online";
 import { StoreBox } from "./Store";
 import { useAppIdentity } from "./client/store";
@@ -150,7 +150,7 @@ export default function Nullpegel() {
       {load !== 1 && !glFail && <div className="np-load"><div className="np-kicker">NULLPEGEL</div>{load === "error"
         ? <><p>{L("Die Spielwelt konnte nicht geladen werden. Prüfe deine Verbindung.", "The game world could not be loaded. Check your connection.")}</p><button className="np-btn primary" onClick={() => setTries((n) => n + 1)}>{L("Nochmal versuchen", "Try again")}</button><button className="np-btn" data-back onClick={() => nav("/games")}>{L("Zurück", "Back")}</button></>
         : <><p>{L("Stadt wird aufgebaut", "Building the town")} · {Math.round(load * 100)} %</p><div className="np-loadbar" role="progressbar" aria-valuenow={Math.round(load * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${load})` }} /></div></>}</div>}
-      {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train" }); setScreen("play"); }} onInv={() => setScreen("inventory")} onLoadout={() => setScreen("loadout")} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
+      {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train", map: mapFor("train", setup.map) }); setScreen("play"); }} onInv={() => setScreen("inventory")} onLoadout={() => setScreen("loadout")} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
       {load === 1 && screen === "online" && <Lobby L={L} net={net} invited={invited} onBack={() => { net.leave(); setScreen("menu"); }} />}
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} />}
       {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
@@ -217,13 +217,11 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
       <div className="np-panel np-setup">
         <header><Brand small /><h2>{L("Spiel einrichten", "Set up a game")}</h2></header>
         <label className="np-label">{L("Modus", "Mode")}</label>
-        <ModePick L={L} train value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode })} />
+        <ModePick L={L} train value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode, map: mapFor(mode, setup.map) })} />
         {setup.mode === "custom" && <RulesForm L={L} value={setup.rules ?? {}} onChange={(rules) => setSetup({ ...setup, rules })} />}
         {CAN_WARM.includes(setup.mode) && <Tick label={L("Vorher einspielen", "Warm up first")} value={!!setup.warm} onChange={(warm) => setSetup({ ...setup, warm })} />}
-        {setup.mode !== "train" && <>
-          <label className="np-label">{L("Karte", "Map")}</label>
-          <div className="np-maps">{MAP_LIST.map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
-        </>}
+        <label className="np-label">{L("Karte", "Map")}</label>
+        <div className="np-maps">{mapsFor(setup.mode).map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
         {setup.mode !== "train" && !FFA.includes(setup.mode) && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
