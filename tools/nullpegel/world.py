@@ -29,12 +29,15 @@ if not what or "north" in what: # the lock village: brick, thatch, clinker, gras
     surface("brick", "medieval_red_brick", gain=(1.12, 1.1, 1.08), sat=.95, flat=.45); surface("brick2", "red_brick_03", gain=(1.15, 1.15, 1.15), sat=.85, flat=.3)
     surface("thatch", "thatch_roof_angled", gain=(1.9, 1.7, 1.42), flat=.4); surface("concrete", "concrete_wall_007", gain=(1.15, 1.15, 1.18), sat=.7, flat=.5)
     surface("klinker", "floor_klinkers_01", gain=(1., .98, 1.), sat=.62, flat=.45); surface("grass", "leafy_grass", gain=(.95, 1.12, .85), flat=.5)
+if not what or "coast" in what: surface("sand", "coast_sand_01", gain=(1.5, 1.42, 1.3), sat=.8, flat=.75) # the dune island
 if not what or "sky" in what:
     import cv2 # OpenCV reads .hdr
-    for n, src in (("sky", "kloofendal_48d_partly_cloudy_puresky"),):
+    for n, src in (("sky", "kloofendal_48d_partly_cloudy_puresky"), ("dusk", "kloppenheim_06_puresky")):
         h = cv2.imread(f"{C}/hdr/{src}.hdr", cv2.IMREAD_UNCHANGED)[..., ::-1].astype(np.float32); H, W = h.shape[:2]; L = h.sum(-1); y, x = np.unravel_index(np.argmax(cv2.GaussianBlur(L, (0, 0), 6)), L.shape)
         top = h[: int(H * .54)]; k = .5 / np.median(top.sum(-1) / 3); print(n, "sun u", x / W, "elevation", 90 - y / H * 180, "median", 1 / k)
-        s = cv2.resize(top, (4096, int(4096 / W * top.shape[0])), interpolation=cv2.INTER_AREA) * k * .8; s = np.clip(s, 0, 1) ** (1 / 2.2); u8(s).save(f"{OUT}/{n}.webp", quality=82, method=6); print(os.path.getsize(f"{OUT}/{n}.webp") // 1024, "KB", s.shape)
+        s = cv2.resize(top, (4096, int(4096 / W * top.shape[0])), interpolation=cv2.INTER_AREA) * k * .8
+        if n == "dusk": l = s.mean(-1, keepdims=True); s = (1 - np.exp(-.72 * (l + (s - l) * 1.25))) * [1.12, .95, .80] # soft shoulder around the low sun, warmer
+        s = np.clip(s, 0, 1) ** (1 / 2.2); u8(s).save(f"{OUT}/{n}.webp", quality=82, method=6); print(os.path.getsize(f"{OUT}/{n}.webp") // 1024, "KB", s.shape)
         e = cv2.resize(h, (256, 128), interpolation=cv2.INTER_AREA) * k; e[int(128 * .52):] = [.42, .34, .25]; m = e.max(-1, keepdims=True); e *= np.minimum(1, 6 / np.maximum(m, 1e-4)) # the sun itself is a light in the game
         cv2.imwrite(f"{OUT}/{n}_env.hdr", e[..., ::-1])
 G = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)

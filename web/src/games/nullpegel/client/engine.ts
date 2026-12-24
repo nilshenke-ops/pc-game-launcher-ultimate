@@ -85,20 +85,20 @@ export class Engine {
   private envRT: THREE.WebGLRenderTarget | null = null;
   /** Sky picture and matching light for reflections, turned so that the sun in the picture is the sun of the map. */
   private buildSky() {
-    const look = LOOKS[this.mapId], turn = 0.595 - (Math.atan2(look.sun[2], look.sun[0]) / (Math.PI * 2) + 0.5);
+    const look = LOOKS[this.mapId], dusk = look.sky === "dusk", turn = (dusk ? 0.607 : 0.595) - (Math.atan2(look.sun[2], look.sun[0]) / (Math.PI * 2) + 0.5);
     if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); (this.sky.material as THREE.Material).dispose(); this.envRT?.dispose(); }
     if (look.storm) { // own sky and the light that comes from it
       const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), stormSky(look, false)); sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.scene.fog = new THREE.Fog(...look.fog);
       const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), stormSky(look, true)), room = new THREE.Scene(); room.add(dome); const pm = new THREE.PMREMGenerator(this.renderer); this.envRT = pm.fromScene(room, 0.02); this.envMap = this.envRT.texture; this.scene.environment = this.envMap; this.scene.environmentIntensity = look.ambient; pm.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); return;
     }
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, map: { value: picture("sky") }, turn: { value: turn } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, map: { value: picture(look.sky ?? "sky") }, turn: { value: turn }, haze: { value: dusk ? new THREE.Vector4(0.86, 0.66, 0.47, 0.42) : new THREE.Vector4(0.80, 0.87, 0.93, 0.75) } },
       vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
-      fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float turn; varying vec3 vD; void main(){ vec3 d = normalize(vD); float u = atan(d.z, d.x) * 0.15915494 + 0.5 + turn, v = acos(clamp(d.y, -1.0, 1.0)) * 0.31830989 / 0.54;
-        vec3 c = pow(textureGrad(map, vec2(u, 1.0 - min(v, 0.995)), vec2(0.0002, 0.0), vec2(0.0, 0.0008)).rgb, vec3(1.0 / 2.2)); c = mix(c, vec3(0.80, 0.87, 0.93), smoothstep(0.16, -0.02, d.y) * 0.75); c = mix(c, c * vec3(0.86, 1.05, 1.08), smoothstep(0.02, 0.25, c.b - c.r)); gl_FragColor = vec4(npDisplay(c, 0.93), 1.0); }`,
+      fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float turn; uniform vec4 haze; varying vec3 vD; void main(){ vec3 d = normalize(vD); float u = atan(d.z, d.x) * 0.15915494 + 0.5 + turn, v = acos(clamp(d.y, -1.0, 1.0)) * 0.31830989 / 0.54;
+        vec3 c = pow(textureGrad(map, vec2(u, 1.0 - min(v, 0.995)), vec2(0.0002, 0.0), vec2(0.0, 0.0008)).rgb, vec3(1.0 / 2.2)); c = mix(c, haze.rgb, smoothstep(0.16, -0.02, d.y) * haze.a); c = mix(c, c * vec3(0.86, 1.05, 1.08), smoothstep(0.02, 0.25, c.b - c.r)); gl_FragColor = vec4(npDisplay(c, 0.93), 1.0); }`,
     }));
     sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.sky = sky; this.scene.fog = new THREE.Fog(...look.fog);
-    const src = skyEnv(), W = src.image.width, H = src.image.height, from = src.image.data as unknown as Uint16Array, to = new Uint16Array(from.length), off = Math.round((((turn % 1) + 1) % 1) * W);
+    const src = skyEnv(look.sky ?? "sky"), W = src.image.width, H = src.image.height, from = src.image.data as unknown as Uint16Array, to = new Uint16Array(from.length), off = Math.round((((turn % 1) + 1) % 1) * W);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, k = (y * W + (x + off) % W) * 4; for (let c = 0; c < 4; c++) to[i + c] = from[k + c]; }
     const t = new THREE.DataTexture(to, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.flipY = src.flipY; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     const pm = new THREE.PMREMGenerator(this.renderer); this.envRT = pm.fromEquirectangular(t); this.envMap = this.envRT.texture; this.scene.environment = this.envMap; this.scene.environmentIntensity = look.ambient; pm.dispose(); t.dispose();

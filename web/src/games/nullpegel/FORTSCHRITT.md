@@ -59,3 +59,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Wer ausgeschaltet ist, spielt auf Wunsch als Bot des eigenen Teams weiter (abschaltbar); Waffenhand per Taste H wechseln
 - Dritte Wettkampfkarte „Speicher“: Backsteinspeicher mit Kupferdächern, Winden und Uhrturm, Fleet mit drei Brücken und Schuten, zwei begehbare Lagerböden mit Hochsteg, Wassertreppen, Hafenkran
 - Vierte Wettkampfkarte „Plattform“: Bohrinsel mit zwei Zielen übereinander, Wellen, Regen mit Dächern als Schutz, ziehende Sturmwolken, fernes Wetterleuchten, Regen- und Donnerklang, Radar mit eigenem Bild je Deck
+- Fünfte Wettkampfkarte „Leuchtfeuer“: Düneninsel mit gescannter Sandoberfläche, Strandhafer im Wind, Leuchtturm, Bunker mit eingestürztem Dach, altem Küstengeschütz und eigenem Abendhimmel
