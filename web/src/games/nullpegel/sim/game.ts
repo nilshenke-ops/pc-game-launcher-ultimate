@@ -43,7 +43,7 @@ export class Player {
   primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
   slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloading = false; /** progress 0 … 1, held back = quiet, moment it began */ rel = 0; relQuiet = false; relT = 0; relEmpty = false; /** telescope: 0 off, 1, 2, and since when */ zoom: 0 | 1 | 2 = 0; zoomT = -9; zoomNext: 0 | 1 | 2 = 0; /** shots left in a burst, changing the silencer until */ burst = 0; fnEnd = 0; /** phase of the steps, drives legs and hit zones */ gait = 0; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
   shots = 0; punchP = 0; punchY = 0; spreadFire = 0; inspectEnd = 0; knifeSwing = 0;
-  tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; stepDist = 0; deadAt = 0; spawnProt = 0;
+  tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; /** who blinded this person last / who took them out last */ flashBy = -1; nemesis = -1; stepDist = 0; deadAt = 0; spawnProt = 0;
   planting = 0; defusing = 0; useHeld = false; lastHurtBy = -1; hurtBy = new Map<number, number>();
   stats: Stats = { kills: 0, deaths: 0, assists: 0, damage: 0, mvp: 0, hs: 0, plants: 0, defuses: 0 };
   roundKills = 0; roundDamage = 0; bought: Bought[] = [];
@@ -64,7 +64,7 @@ const KNIFE: Gun = { id: "messer", ammo: 0, reserve: 0, skin: 0 };
 export type Ev =
   | { t: "shot"; id: number; w: WeaponId; x: number; y: number; z: number; ex: number; ey: number; ez: number; mat: Mat | "smoke" | "body" | null; nx: number; ny: number; nz: number; silent: boolean }
   | { t: "hit"; victim: number; attacker: number; dmg: number; zone: Zone; x: number; y: number; z: number; killed: boolean; armor: boolean }
-  | { t: "kill"; killer: number; victim: number; w: WeaponId | GrenadeId | "fall" | "boom"; head: boolean; wall: boolean; assist: number }
+  | { t: "kill"; killer: number; victim: number; w: WeaponId | GrenadeId | "fall" | "boom"; head: boolean; wall: boolean; /** HOW bits: smoke, blind, in the air, no scope, helped by a flash, payback */ how: number; assist: number }
   | { t: "step"; id: number; x: number; y: number; z: number; mat: Mat | "water" }
   | { t: "jump" | "land" | "reload" | "draw" | "empty" | "knife" | "inspect" | "pickup"; id: number; w?: WeaponId; hard?: number }
   | { t: "mag"; id: number; step: 0 | 1 | 2; quiet: 0 | 1 }
@@ -100,6 +100,7 @@ export type Ev =
   | { t: "spawn"; id: number; yaw: number };
 
 export interface Sound { x: number; z: number; t: number; side: Side; id: number; r: number; kind: "step" | "shot" | "reload" | "res" | "nade" | "land" | "door" | "glass" | "kick" }
+export const HOW = { smoke: 1, blind: 2, air: 4, noscope: 8, flash: 16, payback: 32 } as const;
 export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t0: number; rest: boolean; restT: number; done: boolean }
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: GrenadeId; kit?: boolean; x: number; y: number; z: number; vy: number; t: number }
@@ -816,11 +817,17 @@ export class Game {
     if (!a && v.lastHurtBy >= 0 && w === "fall") a = this.byId(v.lastHurtBy);
     let assist = -1;
     for (const [id, d] of v.hurtBy) if (d >= 40 && id !== a?.id) { const o = this.byId(id); if (o && o.squad !== v.squad) { o.stats.assists++; assist = id; } }
+    let how = 0;
+    if (a && a !== v && this.enemies(a, v)) {
+      if (w in WEAPONS && w !== "messer") { const c = this.world; if (!wall && c.los(a.x, a.eye, a.z, v.x, v.eye, v.z, false) && !c.los(a.x, a.eye, a.z, v.x, v.eye, v.z)) how |= HOW.smoke; if (a.flashEnd - this.time > 0.6) how |= HOW.blind; if (!a.onGround && !a.ladder) how |= HOW.air; if (WEAPONS[w as WeaponId].kind === "sniper" && !a.zoom) how |= HOW.noscope; }
+      const f = v.flashEnd - this.time > 0.2 ? this.byId(v.flashBy) : undefined; if (f && f !== a && f.squad !== v.squad && this.enemies(f, v)) { how |= HOW.flash; if (assist < 0) { assist = f.id; f.stats.assists++; } }
+      if (a.nemesis === v.id) { how |= HOW.payback; a.nemesis = -1; } v.nemesis = a.id;
+    }
     if (a && a !== v) {
       if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; a.points += this.bonus?.id === w ? 15 : 10; if (this.cfg.mode === "ladder") { if (w === "messer") v.rung = Math.max(0, v.rung - 1); a.rung++; if (a.alive && a.rung < LADDER.length) this.arm(a); } if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(this.rules.max, a.money + Math.round(rew * this.rules.reward)); if (!this.arena && this.side(v) === 1 && this.rules.reward === 1) for (const o of this.players) if (this.side(o) === 0) o.money = Math.min(this.rules.max, o.money + ECON.defenceKill); }
       else if (!this.arena) { a.stats.kills--; a.money = Math.max(0, a.money - 300); }
     }
-    this.emit({ t: "kill", killer: a?.id ?? -1, victim: v.id, w, head, wall, assist });
+    this.emit({ t: "kill", killer: a?.id ?? -1, victim: v.id, w, head, wall, how, assist });
     if (this.cfg.mode === "train") return;
     // drop the best weapon and the resonator
     if (this.cfg.mode === "ladder") { v.primary = v.secondary = null; v.nades = []; return; }
@@ -960,7 +967,7 @@ export class Game {
         const ang = dot > 0.5 ? 1 : dot > 0 ? 0.55 : dot > -0.4 ? 0.18 : 0.06;
         const power = Math.min(1, ang * (1 - d / GRENADES.blitz.radius) * 1.6);
         if (power < 0.05) continue;
-        p.flashStart = this.time; p.flashEnd = this.time + 0.4 + GRENADES.blitz.duration * 1.6 * power; p.flashPower = power;
+        p.flashStart = this.time; p.flashEnd = this.time + 0.4 + GRENADES.blitz.duration * 1.6 * power; p.flashPower = power; p.flashBy = n.owner;
         this.emit({ t: "flash", id: p.id, power });
       }
     } else if (n.kind === "koeder") {

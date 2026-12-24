@@ -5,7 +5,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { DISPLAY, POST } from "./surface";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { FN, GRENADES, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
+import { FN, GRENADES, MOVE, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
 import type { Act, BuyItem, Config, Ev, Player, Seat } from "../sim/game";
@@ -20,6 +20,7 @@ import { goods } from "./infos";
 import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { Actors, ready } from "./actors";
+import { drawCross } from "./xhair";
 import { Fx, SCREEN } from "./fx";
 import { ViewModel } from "./viewmodel";
 import { Audio } from "./audio";
@@ -30,7 +31,7 @@ import { Track } from "./track";
 import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
 import type { Profile } from "./skins";
 
-export interface KillEntry { t: number; killer: string; kTeam: 0 | 1 | -1; victim: string; vTeam: 0 | 1; w: string; head: boolean; wall: boolean; me: boolean }
+export interface KillEntry { t: number; killer: string; kTeam: 0 | 1 | -1; victim: string; vTeam: 0 | 1; w: string; head: boolean; wall: boolean; how: number; help: string; me: boolean }
 export interface Banner { t: number; title: string; sub: string; tone: "win" | "loss" | "info" }
 const rad = Math.PI / 180, NONE = { x: 0, y: 0, z: 0 };
 const WNAME = (w: string) => (w in WEAPONS ? WEAPONS[w as WeaponId].name : w in GRENADES ? GRENADES[w as GrenadeId].name : w === "fall" ? "Sturz" : w === "boom" ? "Resonator" : w);
@@ -47,7 +48,7 @@ export class Engine {
   hitT = -9; hitHead = false; hitKill = false; hitShow = false; dmgDirs: { a: number; t: number }[] = []; shake = 0; spectate = -1; xpGain = 0; sounds: { at: number; key: string }[] = [];
   autopilot = false; noclip = false; showNav = false; showHits = false; navMesh: THREE.Object3D | null = null; hitMarks: THREE.Mesh[] = [];
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause") => void = () => {}; onMatchEnd: () => void = () => {};
-  envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); lastSpot = 0;
+  envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); private lastAt = new Map<number, [number, number, number]>(); lastSpot = 0;
   pad = new Pad(this); padT = -99; touchT = -99; pings: { t: number; x: number; y: number; z: number; foe: boolean; name: string }[] = [];
   track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; });
   /** Online match: this device runs it for everybody … */ host: NetHost | null = null; /** … or follows the one that does. */ guest: NetGuest | null = null;
@@ -62,7 +63,7 @@ export class Engine {
     this.buildSky();
     this.mapView = new MapView(this.world, this.scene, settings.quality);
     this.actors = new Actors(this.scene); this.fx = new Fx(this.scene, this.world); this.fx.sky(this.mapView.look, this.scene, settings.quality > 0);
-    this.fx.onShellBounce = (x, y, z) => this.audio?.play("shell", { x, y, z, vol: 0.5, range: 10, noOcclude: true });
+    this.fx.noBlood = settings.noBlood; this.fx.onShellBounce = (x, y, z) => this.audio?.play("shell", { x, y, z, vol: 0.5, range: 10, noOcclude: true });
     this.vm.setEnv(this.envMap);
     this.setupPost(); this.applySettings(settings); this.buildShowcase();
     this.bindInput(); this.resize();
@@ -125,7 +126,7 @@ export class Engine {
   applySettings(s: Settings) { this.vm.setView(s.view);
     const qChanged = this.settings.quality !== s.quality || this.stage >= 4; this.settings = s;
     this.stage = this.dynLow = this.dynBefore = this.dynVain = 0; this.dynOff = false; if (this.ao) this.ao.enabled = true; this.applyRes(); this.renderer.shadowMap.enabled = s.quality > 0 && s.shadows; this.mapView.sun.castShadow = s.quality > 0 && s.shadows;
-    this.audio?.setVolumes(s.vol); this.actors.colorblind = s.colorblind;
+    this.audio?.setVolumes(s.vol); this.fx.noBlood = s.noBlood; this.actors.colorblind = s.colorblind;
     if (qChanged) this.setupPost();
     this.resize();
   }
@@ -363,7 +364,7 @@ export class Engine {
     }
     const v = this.viewer()!, lerp = (a: number, b: number) => a + (b - a) * alpha;
     const x = lerp(v.px, v.x), y = lerp(v.py, v.y), z = lerp(v.pz, v.z), eye = y + (v.eye - v.y), off = this.guest && v === this.me ? this.guest.off : NONE;
-    this.shake = Math.max(0, this.shake - dt * 2.2); const sh = this.shake * this.shake * 0.06;
+    this.shake = Math.max(0, this.shake - dt * 2.2); const sh = this.shake * this.shake * 0.06 * this.settings.shake;
     if (v === this.me && this.me.alive) {
       // half a millimetre off the grid: standing exactly in the plane of a tile edge makes some renderers draw that tile without texture
       cam.position.set(x + off.x + 0.0005 + (Math.random() - 0.5) * sh, eye + off.y + (Math.random() - 0.5) * sh, z + off.z + 0.0005 + (Math.random() - 0.5) * sh);
@@ -442,7 +443,7 @@ export class Engine {
       }
       case "kill": {
         const k = g.byId(e.killer), v = g.byId(e.victim)!;
-        this.killfeed.unshift({ t: g.time, killer: k ? k.name : "", kTeam: k ? g.side(k) : -1, victim: v.name, vTeam: g.side(v), w: e.w, head: e.head, wall: e.wall, me: mine(e.killer) || mine(e.victim) }); this.killfeed = this.killfeed.slice(0, 6);
+        this.killfeed.unshift({ t: g.time, killer: k ? k.name : "", kTeam: k ? g.side(k) : -1, victim: v.name, vTeam: g.side(v), w: e.w, head: e.head, wall: e.wall, how: e.how ?? 0, help: e.assist >= 0 ? g.byId(e.assist)?.name ?? "" : "", me: mine(e.killer) || mine(e.victim) }); this.killfeed = this.killfeed.slice(0, 6);
         if (mine(e.killer) && e.killer !== e.victim) { a?.play("kill", { vol: 0.5 }); this.buzz(22, 0.2, 0.7); this.xpGain += 20; }
         { const blast = e.w === "spreng" || e.w === "boom", kind = e.w in WEAPONS ? WEAPONS[e.w as WeaponId].kind : null, at = blast ? this.blast : k ? [k.x, k.z] : null; this.actors.onKill(e.victim, at?.[0] ?? v.x + Math.random() - 0.5, at?.[1] ?? v.z + Math.random() - 0.5, blast ? 5 : kind === "shotgun" || kind === "sniper" ? 3 : kind === "knife" ? 1 : kind ? 1.9 : 0.5, e.head); }
         if (mine(e.victim)) { this.spectate = -1; setTimeout(() => this.nextSpectate(), 2200); }
@@ -598,38 +599,40 @@ export class Engine {
     this.drawMinimap(c, W, H, g, me);
     if (this.nadeEye.on) { const [x, y, w, h] = this.nadeEye.box; c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
     // flash
-    if (me.alive && g.time < me.flashEnd) { const k = (me.flashEnd - g.time) / Math.max(0.01, me.flashEnd - me.flashStart), a = Math.min(1, k * 1.6) * Math.min(1, me.flashPower * 1.3); c.fillStyle = `rgba(255,255,250,${a})`; c.fillRect(0, 0, W, H); if (this.burnt === 2 && k < 0.85) { c.globalAlpha = Math.min(1, (0.85 - k) * 4) * Math.min(1, k * 2.2) * 0.5 * Math.min(1, me.flashPower * 1.3); c.drawImage(this.ghost, 0, 0, W, H); c.globalAlpha = 1; } } else if (this.burnt === 2) this.burnt = 0;
+    if (me.alive && g.time < me.flashEnd) { const k = (me.flashEnd - g.time) / Math.max(0.01, me.flashEnd - me.flashStart), a = Math.min(1, k * 1.6) * Math.min(1, me.flashPower * 1.3); c.fillStyle = this.settings.darkFlash ? `rgba(10,14,16,${a})` : `rgba(255,255,250,${a})`; c.fillRect(0, 0, W, H); if (this.burnt === 2 && k < 0.85) { c.globalAlpha = Math.min(1, (0.85 - k) * 4) * Math.min(1, k * 2.2) * 0.5 * Math.min(1, me.flashPower * 1.3); c.drawImage(this.ghost, 0, 0, W, H); c.globalAlpha = 1; } } else if (this.burnt === 2) this.burnt = 0;
   }
   private drawCrosshair(c: CanvasRenderingContext2D, cx: number, cy: number, me: Player) {
-    const ch = this.settings.crosshair, g = me.gun(); if (!g) return;
-    const spread = this.settings.crosshair.dynamic ? Math.min(40, this.game!.inaccuracy(me) * 3.2) : 0;
-    const gap = ch.gap + spread, len = ch.size, th = ch.thick;
-    c.globalAlpha = ch.alpha;
-    const bar = (x: number, y: number, w: number, h: number) => { if (ch.outline) { c.fillStyle = "rgba(0,0,0,0.85)"; c.fillRect(x - 1, y - 1, w + 2, h + 2); } c.fillStyle = ch.color; c.fillRect(x, y, w, h); };
-    if (WEAPONS[g.id].kind !== "knife") { bar(cx - gap - len, cy - th / 2, len, th); bar(cx + gap, cy - th / 2, len, th); bar(cx - th / 2, cy - gap - len, th, len); bar(cx - th / 2, cy + gap, th, len); }
-    if (ch.dot || WEAPONS[g.id].kind === "knife") bar(cx - th / 2, cy - th / 2, th, th);
+    const ch = this.settings.crosshair, g = me.gun(); if (!g) return; if (ch.recoil) { const k = this.overlay.clientHeight / 2 / Math.tan(this.camera.fov * rad / 2) * rad; cy -= me.punchP * k * 0.9; cx += me.punchY * k * 0.9; }
+    drawCross(c, ch, cx, cy, ch.dynamic ? Math.min(40, this.game!.inaccuracy(me) * 3.2) : 0, WEAPONS[g.id].kind === "knife");
     if (this.settings.showSpread) { const r = Math.tan(this.game!.inaccuracy(me) * rad) / Math.tan(this.camera.fov * rad / 2) * (this.overlay.clientHeight / 2); c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); }
-    c.globalAlpha = 1;
   }
   private drawMinimap(c: CanvasRenderingContext2D, W: number, H: number, g: Game, me: Player) {
-    const size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, scale = 2.6, mm = this.mapView.minimap;
-    c.save(); c.beginPath(); c.arc(x0 + size / 2, y0 + size / 2, size / 2, 0, Math.PI * 2); c.fillStyle = "rgba(6,22,26,0.78)"; c.fill(); c.clip();
-    c.translate(x0 + size / 2, y0 + size / 2); c.rotate(this.yaw); c.scale(scale / 3 * 1, scale / 3 * 1);
-    const px = (me.alive ? me.x : v.x) * 3, pz = (me.alive ? me.z : v.z) * 3; c.drawImage(mm, -px, -pz);
-    const dot = (x: number, z: number, col: string, r: number, ring = false) => { c.beginPath(); c.arc(x * 3 - px, z * 3 - pz, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (ring) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); } };
+    const o = this.settings.radar, size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, k = 2.6 / 3 * o.zoom, mm = this.mapView.minimap, half = size / 2, own = me.alive ? me : v, turn = o.fixed ? 0 : this.yaw;
+    const shape = () => { c.beginPath(); if (o.square) c.rect(x0, y0, size, size); else c.arc(x0 + half, y0 + half, half, 0, Math.PI * 2); };
+    c.save(); shape(); c.fillStyle = `rgba(6,22,26,${o.back})`; c.fill(); c.clip();
+    c.translate(x0 + half, y0 + half); c.rotate(turn); c.scale(k, k);
+    const px = own.x * 3, pz = own.z * 3; c.globalAlpha = Math.min(1, 0.35 + o.back * 0.85); c.drawImage(mm, -px, -pz); c.globalAlpha = 1;
+    // how far the own steps carry right now: only while they can be heard at all
+    if (me.alive && me.onGround && !me.input.walk && me.crouch < 0.5 && me.speed() > 2) { c.beginPath(); c.arc(0, 0, MOVE.stepHear * 3, 0, Math.PI * 2); c.strokeStyle = "rgba(244,241,228,0.4)"; c.lineWidth = 1.5 / k; c.setLineDash([5 / k, 5 / k]); c.stroke(); c.setLineDash([]); }
+    // a round dot on the same storey, a triangle up or down on another
+    const R = 6 / Math.sqrt(o.zoom), dot = (x: number, z: number, col: string, r: number, ring = false, dy = 0) => {
+      c.save(); c.translate(x * 3 - px, z * 3 - pz); c.rotate(-turn); c.beginPath(); if (Math.abs(dy) > 2) { const s = dy > 0 ? -1 : 1; c.moveTo(0, s * r * 1.3); c.lineTo(r * 1.15, -s * r * 0.8); c.lineTo(-r * 1.15, -s * r * 0.8); c.closePath(); } else c.arc(0, 0, r, 0, Math.PI * 2);
+      c.fillStyle = col; c.fill(); if (ring) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); } c.restore(); };
+    for (const q of g.clouds) if (q.kind === "nebel" && q.cells.length) dot(q.x, q.z, "rgba(210,218,222,0.5)", GRENADES.nebel.radius * 2.4); else if (q.kind === "brand") dot(q.x, q.z, "rgba(255,130,40,0.55)", GRENADES.brand.radius * 3);
     for (const p of g.players) {
-      if (!p.alive || p.dummy && g.cfg.mode !== "train") continue;
-      const friend = !g.enemies(me, p), seen = (this.spotted.get(p.id) ?? -9) > g.time - 0.6;
-      if (p === me) continue; if (!friend && !seen) continue;
-      dot(p.x, p.z, friend ? (g.side(p) === 0 ? "#3fd0dc" : "#ff8a5c") : this.settings.colorblind ? "#ffffff" : "#ff3b30", 6, !friend);
+      if (!p.alive || p === me || p.dummy && g.cfg.mode !== "train") continue; const friend = !g.enemies(me, p), age = g.time - (this.spotted.get(p.id) ?? -99);
+      if (!friend && age > 5) continue; const red = this.settings.colorblind ? "#ffffff" : "#ff3b30";
+      if (friend) { dot(p.x, p.z, g.side(p) === 0 ? "#3fd0dc" : "#ff8a5c", R, false, p.y - own.y); if (p.resonator) dot(p.x, p.z, "#5fd6ff", R * 0.5); const sx = p.x * 3 - px - Math.sin(p.yaw) * R * 1.9, sz = p.z * 3 - pz - Math.cos(p.yaw) * R * 1.9; c.beginPath(); c.arc(sx, sz, R * 0.38, 0, Math.PI * 2); c.fill(); continue; }
+      if (age < 0.6) { this.lastAt.set(p.id, [p.x, p.z, p.y]); dot(p.x, p.z, red, R, true, p.y - own.y); continue; }
+      const l = this.lastAt.get(p.id); if (!l) continue; c.save(); c.globalAlpha = (5 - age) / 5; c.translate(l[0] * 3 - px, l[1] * 3 - pz); c.rotate(-turn); c.fillStyle = red; c.font = `800 ${Math.round(R * 2.6)}px system-ui, sans-serif`; c.textAlign = "center"; c.fillText("?", 0, R); c.restore(); // last known place
     }
-    for (const q of this.pings) dot(q.x, q.z, q.foe ? "#ff4a3d" : "#f2c230", 6 + Math.sin(g.time * 7) * 2, true);
+    for (const q of this.pings) dot(q.x, q.z, q.foe ? "#ff4a3d" : "#f2c230", R + Math.sin(g.time * 7) * 2, true);
     if (g.side(me) === 1 ? g.res.state === "planted" || g.res.state === "dropped" || g.res.state === "carried" : g.res.seen && (g.res.state === "planted" || g.res.state === "dropped")) dot(g.res.x, g.res.z, "#5fd6ff", 5, true);
     c.restore();
-    // own arrow in the centre, ring and compass
-    c.save(); c.translate(x0 + size / 2, y0 + size / 2); c.fillStyle = "#f2c230"; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fill(); c.restore();
-    c.strokeStyle = "rgba(242,194,48,0.55)"; c.lineWidth = 2; c.beginPath(); c.arc(x0 + size / 2, y0 + size / 2, size / 2, 0, Math.PI * 2); c.stroke();
-    c.strokeStyle = "rgba(242,194,48,0.35)"; c.lineWidth = 1; for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18 + this.yaw, r1 = size / 2 - (i % 9 === 0 ? 9 : 4); c.beginPath(); c.moveTo(x0 + size / 2 + Math.sin(a) * r1, y0 + size / 2 - Math.cos(a) * r1); c.lineTo(x0 + size / 2 + Math.sin(a) * (size / 2), y0 + size / 2 - Math.cos(a) * (size / 2)); c.stroke(); }
+    // own arrow in the centre, frame and compass
+    c.save(); c.translate(x0 + half, y0 + half); if (o.fixed) c.rotate(-this.yaw); c.fillStyle = "#f2c230"; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fill(); c.restore();
+    shape(); c.strokeStyle = "rgba(242,194,48,0.55)"; c.lineWidth = 2; c.stroke();
+    if (!o.square) { c.strokeStyle = "rgba(242,194,48,0.35)"; c.lineWidth = 1; for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18 + turn, r1 = half - (i % 9 === 0 ? 9 : 4); c.beginPath(); c.moveTo(x0 + half + Math.sin(a) * r1, y0 + half - Math.cos(a) * r1); c.lineTo(x0 + half + Math.sin(a) * half, y0 + half - Math.cos(a) * half); c.stroke(); } }
   }
   /** Snapshot for the React HUD (polled ~15×/s). */
   hud() {

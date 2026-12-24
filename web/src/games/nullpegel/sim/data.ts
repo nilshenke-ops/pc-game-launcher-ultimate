@@ -214,7 +214,7 @@ export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22 }, retake: { siel: -0.12, werft: -0.5 } };
 export const SIDE_EDGE: Record<"siel" | "werft", Record<BotLevel, number>> = {
-  siel: { leicht: 0.17, normal: -0.02, schwer: -0.05, experte: -0.12 },
+  siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
   werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
 };
 

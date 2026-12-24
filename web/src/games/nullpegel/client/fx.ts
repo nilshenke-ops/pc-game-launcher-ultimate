@@ -24,6 +24,7 @@ export class Fx {
   private flashLight: THREE.PointLight; private flashT = 0; private boomLight: THREE.PointLight; private boomT = 0;
   private muzzleSprites: { s: THREE.Sprite; life: number }[] = []; private mi = 0;
   // smoke / fire
+  /** pale dust instead of blood */ noBlood = false;
   private cloud: SmokeView | null = null; private fire: THREE.Points; private fireGeo: THREE.BufferGeometry; fireLights: THREE.PointLight[] = [];
   onShellBounce: (x: number, y: number, z: number) => void = () => {};
   constructor(scene: THREE.Scene, world: World) {
@@ -75,6 +76,7 @@ t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L =
   }
   impact(x: number, y: number, z: number, nx: number, ny: number, nz: number, mat: string) {
     if (mat === "water") { this.burst(x, y + 0.05, z, 8, "water", 1.2, 0.3, 0.6, 2.2); return; }
+    if (mat === "body" && this.noBlood) { this.burst(x, y, z, 5, "concrete", 0.9, 0.18, 0.4, 0.4); return; }
     if (mat === "body") { this.burst(x, y, z, 5, "body", 0.9, 0.18, 0.4, 0.4); return; }
     if (mat === "smoke") return;
     this.burst(x + nx * 0.05, y + ny * 0.05, z + nz * 0.05, mat === "wood" ? 6 : 4, mat, 1.0, 0.22, 0.6, 0.5);
