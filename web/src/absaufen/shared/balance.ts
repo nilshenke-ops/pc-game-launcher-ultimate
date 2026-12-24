@@ -58,14 +58,15 @@ export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1
 export const TIDE = { seconds: 300, base: 14, stakes: 9, flow: 4 };
 
 /** The practice trip for new people: one short round alone, then the harbour. Nothing of it is kept. */
-export const TOUR = { seed: 6, bill: 120, money: 300, marks: 12 };
+export const TOUR = { seed: 327, bill: 120, money: 300, marks: 12 };
 /** The map shows a table once somebody of the crew has been this close to it (metres). */
 export const MAP_SIGHT = 6.5;
 
 export const TIMING = {
   briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
-  flood1At: 2 / 3, // share of the round that is left when the lowest deck goes waist deep
-  flood2At: 1 / 3, // … when the lowest deck is full
+  flood1At: 2 / 3, // share of the round that is left when the first hall goes waist deep
+  flood2At: 1 / 3, // … when it is full
+  flood3At: 1 / 6, // … when the water reaches the second hall
   reconnect: 60,
   betWindow: 6,    // shared tables collect bets for this long
   allInWindow: 1,  // "Alle Mann!": everyone presses within this window
@@ -86,7 +87,7 @@ export const PLAYER = {
   walk: 4, run: 6, swim: 2.5, crouch: 2, wade: 2.6, roll: 2.7, rollMild: 3.4,
   height: 1.6, crouchHeight: 1.0, radius: 0.35, eye: 1.45, crouchEye: 0.9, rollEye: 0.62,
   jumpSpeed: 5.2, gravity: 14, coyote: 0.1, jumpBuffer: 0.12, step: 0.45,
-  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, carryOne: 2.6, carryTwo: 4.2, carryHeight: 1.05,
+  ragdoll: 3.5, /** getting up by hand is possible after this */ ragdollMin: 0.7, carryOne: 2.6, carryTwo: 4.2, climb: 2.6, carryHeight: 1.05,
 };
 export const TICK_HZ = 30;
 export const SNAPSHOT_HZ = 20;
@@ -138,7 +139,7 @@ export const SECTION_GAMES: GameId[][] = [
   ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests"],
   ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
 ];
-export const TABLES_PER_ROUND = 14, MAX_COPIES = 3;
+export const MAX_COPIES = 3;
 export const tableLimit = (bill: number, game: GameId, difficulty = 1) => Math.max(MIN_BET, nice(easeOf(bill, difficulty) * LIMIT_SHARE * GAME_INFO[game].limit));
 
 // Payout factors include the stake.

@@ -3,7 +3,7 @@
 import {
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
-import { lobbyLevel, type Level } from "../shared/level";
+import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
 import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
@@ -78,17 +78,17 @@ export abstract class RoomBase {
   protected riding() { return !!this.st.departAt && this.now > this.st.departAt - 4; }
   protected mods(p: Player): MoveMods {
     return {
-      water: this.water(), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
+      water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
       roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
     };
   }
   /** One person carries slowly; two are as quick as without a load. */
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 
-  water(): number {
-    if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds);
-    if (this.st.phase === "payday") return 0.9;
-    return -1;
+  /** Water surface in one hall (world height). */
+  water(hall = 0): number {
+    if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);
+    return hallY(hall) + (this.st.phase === "payday" ? 0.6 : -1);
   }
   protected place(p: Player, at: { x: number; y: number; z: number }) {
     const i = (p.order - 1) % 6;
@@ -165,4 +165,5 @@ export abstract class RoomBase {
   /** One stake was placed: without a clock the water comes closer. */
   protected raiseTide() { if (this.tide) this.tideTo = Math.max(1, this.tideTo - this.st.roundSeconds / (TIDE.base + TIDE.stakes * Math.max(1, this.awake().length))); }
   protected get floodMarks() { return [this.st.roundSeconds * TIMING.flood1At, this.st.roundSeconds * TIMING.flood2At]; }
+  protected get lateFlood() { return this.st.roundSeconds * TIMING.flood3At; }
 }

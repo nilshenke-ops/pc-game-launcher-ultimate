@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Ledger } from "../server/economy";
 import { BILLS, PARTS, advanceFor, chipValues, firstBill, nextBill, nice, surplusMarks, tableLimit } from "../shared/balance";
-import { buildLevel } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+
 import { GameRoomCore } from "../server/room";
 import { RoomHost } from "../server/host";
 import { PROTOCOL } from "../shared/protocol";

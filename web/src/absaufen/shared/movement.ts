@@ -1,7 +1,7 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
-import type { Level } from "./level";
+import { hallY, type Box, type Level, type Platform, type Ramp } from "./level";
 
 export interface Body {
   x: number; y: number; z: number; vx: number; vy: number; vz: number;
@@ -19,13 +19,38 @@ export interface MoveMods {
 export const newBody = (x: number, y: number, z: number): Body =>
   ({ x, y, z, vx: 0, vy: 0, vz: 0, grounded: true, coyote: 0, jumpBuffer: 0, swimming: false, crouching: false });
 
+interface Near { walls: Box[]; platforms: Platform[]; ramps: Ramp[] }
+const CELL = 4, MARGIN = PLAYER.radius + 0.7, NOTHING: Near = { walls: [], platforms: [], ramps: [] };
+const maps = new WeakMap<Level, { n: number; cells: Map<number, Near> }>();
+const cellKey = (x: number, y: number, z: number) => (Math.floor(y / 7) + 8) * 65536 + (Math.floor(x / CELL) + 100) * 256 + Math.floor(z / CELL) + 100;
+/** What stands around a point. A hall has hundreds of boxes; a step only ever touches a handful. */
+export function around(level: Level, x: number, y: number, z: number): Near {
+  let m = maps.get(level); const n = level.walls.length * 1e6 + level.platforms.length * 1e3 + level.ramps.length;
+  if (!m || m.n !== n) {
+    maps.set(level, m = { n, cells: new Map() });
+    const put = (k: keyof Near, b: { x0: number; x1: number; z0: number; z1: number }, y0: number, y1: number) => {
+      for (let i = Math.floor((b.x0 - MARGIN) / CELL); i <= Math.floor((b.x1 + MARGIN) / CELL); i++) for (let j = Math.floor((b.z0 - MARGIN) / CELL); j <= Math.floor((b.z1 + MARGIN) / CELL); j++) for (let h = Math.floor(Math.max(-40, y0) / 7); h <= Math.floor(Math.min(140, y1) / 7); h++) {
+        const key = cellKey(i * CELL, h * 7, j * CELL); let c = m!.cells.get(key); if (!c) m!.cells.set(key, c = { walls: [], platforms: [], ramps: [] }); (c[k] as unknown[]).push(b);
+      }
+    };
+    for (const w of level.walls) put("walls", w, w.y0 - PLAYER.height - 0.5, w.y1 + 0.5);
+    for (const p of level.platforms) put("platforms", p, p.y - 1, 140); // the floor far below is still the floor
+    for (const r of level.ramps) put("ramps", r, Math.min(r.y0, r.y1) - 1, 140);
+  }
+  return m.cells.get(cellKey(x, y, z)) ?? NOTHING;
+}
+const rampHeight = (r: Ramp, x: number, z: number) => r.y0 + (r.axis === "z" ? (z - r.z0) / (r.z1 - r.z0) : (x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0);
+/** The slide somebody stands on. */
+export function slideAt(level: Level, b: { x: number; y: number; z: number }): Ramp | undefined {
+  return around(level, b.x, b.y, b.z).ramps.find((r) => r.slide && b.x >= r.x0 && b.x <= r.x1 && b.z >= r.z0 && b.z <= r.z1 && Math.abs(rampHeight(r, b.x, b.z) - b.y) < 0.12);
+}
 export function groundAt(level: Level, x: number, z: number, y: number): number {
-  let best = -100;
-  for (const p of level.platforms)
+  let best = -100; const at = around(level, x, y, z);
+  for (const p of at.platforms)
     if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && p.y <= y + PLAYER.step && p.y > best) best = p.y;
-  for (const r of level.ramps)
+  for (const r of at.ramps)
     if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) {
-      const h = r.y0 + ((x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0);
+      const h = rampHeight(r, x, z);
       if (h <= y + PLAYER.step && h > best) best = h;
     }
   return best;
@@ -33,7 +58,7 @@ export function groundAt(level: Level, x: number, z: number, y: number): number 
 
 function collide(level: Level, b: Body, height: number) {
   const r = PLAYER.radius;
-  for (const w of level.walls) {
+  for (const w of around(level, b.x, b.y, b.z).walls) {
     if (w.off) continue;
     if (b.y + height <= w.y0 || b.y + PLAYER.step >= w.y1) continue;
     const cx = b.x < w.x0 ? w.x0 : b.x > w.x1 ? w.x1 : b.x;
@@ -67,13 +92,16 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
     else if (depth > 0.5) speed = Math.min(speed, PLAYER.wade);
   }
   const yaw = mods.fizz ? inp.yaw + Math.sin(inp.seq * 0.045) * 0.55 : inp.yaw;
-  const s = Math.sin(yaw), c = Math.cos(yaw);
+  const s = Math.sin(yaw), c = Math.cos(yaw), cos = c;
   // yaw 0 looks towards -z
   const tx = (c * mx - s * mz) * speed, tz = (-s * mx - c * mz) * speed;
-  const accel = b.grounded || b.swimming ? 14 : 4;
+  const slide = b.grounded ? slideAt(level, b) : undefined;
+  const accel = slide ? 1.2 : b.grounded || b.swimming ? 14 : 4;
   const k = Math.min(1, accel * dt);
   b.vx += (tx - b.vx) * k;
   b.vz += (tz - b.vz) * k;
+
+  if (slide) { const down = Math.sign(slide.y0 - slide.y1) * 13 * dt; if (slide.axis === "z") b.vz += down; else b.vx += down; }
 
   b.coyote = b.grounded ? PLAYER.coyote : Math.max(0, b.coyote - dt);
   b.jumpBuffer = inp.jump && !mods.frozen ? PLAYER.jumpBuffer : Math.max(0, b.jumpBuffer - dt);
@@ -89,6 +117,12 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   } else {
     if (b.jumpBuffer > 0 && b.coyote > 0) { b.vy = PLAYER.jumpSpeed * (mods.roll === 1 ? 0.6 : 1); b.coyote = 0; b.jumpBuffer = 0; b.grounded = false; }
     b.vy -= PLAYER.gravity * dt;
+    // walking into a trunk or a statue takes you up; letting go or jumping ends it
+    if (!mods.frozen && !mods.roll && mz > 0.3 && !inp.jump && level.climb) for (const c of level.climb) {
+      if (b.x < c.x0 - 0.3 || b.x > c.x1 + 0.3 || b.z < c.z0 - 0.3 || b.z > c.z1 + 0.3 || b.y < c.y0 - 0.2 || b.y > c.y1) continue;
+      const mx2 = (c.x0 + c.x1) / 2 - b.x, mz2 = (c.z0 + c.z1) / 2 - b.z, l = Math.hypot(mx2, mz2) || 1;
+      if ((-s * mx2 - cos * mz2) / l > 0.5) { b.vy = b.y > c.y1 - 0.35 ? 3.4 : PLAYER.climb; b.grounded = false; }
+    }
   }
 
   b.x += b.vx * dt;
@@ -101,20 +135,32 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { 
     b.y = g; b.vy = 0; b.grounded = true;
     // a trampoline throws everybody up again; crouching stops it
-    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = inp.jump ? 9.2 : 6.4; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
+    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
   } else b.grounded = false;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }
 
-/** Water surface height (world y). `total` is the length of the round; 0 = no clock, the water waits. */
-export function waterLevel(timeLeft: number, total: number): number {
-  if (!total) return -0.05;
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t)), one = total * TIMING.flood1At, two = total * TIMING.flood2At;
-  if (timeLeft > one) return lerp(0.12, -0.05, (timeLeft - one) / (total - one));
-  if (timeLeft > two) return lerp(0.95, 0.12, (timeLeft - (one - 15)) / 15);
-  return lerp(2.7, 0.95, (timeLeft - (two - 15)) / 15);
+/** How far below the floor the water waits before it comes. */
+export const DRY = -0.3;
+/**
+ * Water surface in one hall (world y). It comes from below: the first hall fills in three steps, the second follows late in
+ * the round, the others stay dry. `total` is the length of the round; 0 = no clock, the water waits.
+ */
+export function waterLevel(timeLeft: number, total: number, hall = 0, halls = 1): number {
+  const y = hallY(hall);
+  if (!total) return y + DRY;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t)), one = total * TIMING.flood1At, two = total * TIMING.flood2At, last = total * TIMING.flood3At;
+  if (hall === 0) return y + (timeLeft > one ? lerp(0.12, DRY, (timeLeft - one) / 12) : timeLeft > two ? lerp(0.95, 0.12, (timeLeft - (one - 15)) / 15) : lerp(2.7, 0.95, (timeLeft - (two - 15)) / 15));
+  if (hall === 1) return y + (timeLeft > last ? lerp(0.12, DRY, (timeLeft - last) / 12) : lerp(halls > 2 ? 2.7 : 0.5, 0.12, (timeLeft - (last - 15)) / 15));
+  return y + DRY;
 }
-/** At which time left the lowest deck closes its tables. */
+/** 0 = dry, 1 = the floor of the first hall is about to go under: drops first, then puddles along the walls. */
+export const dampness = (timeLeft: number, total: number, hall = 0) => {
+  if (!total || hall > 1) return 0;
+  const to = total * (hall ? TIMING.flood3At : TIMING.flood1At), from = to + total * 0.2;
+  return Math.max(0, Math.min(1, (from - timeLeft) / (from - to)));
+};
+/** At which time left the floor of the first hall closes its tables. */
 export function floodAt(total: number): number {
   const two = total * TIMING.flood2At;
   return two - 15 + (15 * (2.7 - FLOOD.depth)) / (2.7 - 0.95);

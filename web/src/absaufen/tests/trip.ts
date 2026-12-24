@@ -6,6 +6,7 @@ import {
   sectionOf, surplusMarks, tableLimit, type GameId, type ItemId, type OfferId, type PartId, type UpgradeId,
 } from "../shared/balance";
 import { drawTables } from "../shared/level";
+import { HALL_TABLES } from "../shared/halls";
 import { QUESTS, questBet, questResult, type Quest, type QuestState } from "../shared/quests";
 import { payout, type Boost } from "../server/payout";
 import type { Rng } from "../server/rng";
@@ -55,7 +56,7 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
   let money = 0, marks = 4, buoy = true, bill = firstBill(players), carried: ItemId[] = [], given: PartId[] = [];
   const out: Trip = { end: 99, rounds: [] };
   for (let round = 1; round <= ROUNDS; round++) {
-    const sec = sectionOf(round), bag = carried, up: Partial<Record<UpgradeId, number>> = {}, deck = s.only ? Array.from({ length: 14 }, (_, i) => s.taste[i % s.taste.length][0]) : drawTables(() => rng.float(), sec);
+    const sec = sectionOf(round), bag = carried, up: Partial<Record<UpgradeId, number>> = {}, deck = s.only ? Array.from({ length: 14 }, (_, i) => s.taste[i % s.taste.length][0]) : Array.from({ length: sec + 1 }, (_, h) => drawTables(() => rng.float(), h, HALL_TABLES[sec][0], h === sec)).flat();
     let quest: { d: Quest; s: QuestState } | null = null;
     if (round > 1 || s.items) {
       const fits = QUESTS.filter((q) => q.section === sec && (!q.games || q.games.some((g) => deck.includes(g)))), d = fits[rng.int(fits.length)];

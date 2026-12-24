@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { setup } from "./helpers";
 import { CHORE_IDS, CHORE_SECONDS, EVENT_IDS, EVENTS, FLOOD, JOBS, LIFT, bonusPay, wageNow, type ChoreId, type EventId } from "../shared/balance";
 import { dealStep, jellies, judge, KEYS_OF, needle, pipeFits, tooLate } from "../shared/jobs";
-import { buildLevel, CABIN, DECK_HEIGHT, inCabin, setGates, type LiftState } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+import { CABIN, GALLERY, HALL_X, HALL_Z, HALL_STEP, hallY, inCabin, setGates, type LiftState } from "../shared/level";
 import { floodAt, newBody, stepBody, waterLevel, type Body } from "../shared/movement";
 import type { JobStep, ServerMessage } from "../shared/protocol";
 import type { GameRoomCore } from "../server/room";
@@ -103,13 +104,13 @@ describe("events", () => {
     g.send(1, { t: "interact", target: "chore:event_safe" }); g.run(1); expect(g.room.state.money - money).toBe(EVENTS.safePay * bonusPay(s.bill, s.round, s.rules.difficulty));
   });
   it("leak and safe never stand in front of the lift or inside the hidden room", () => {
-    for (let level = 1; level < 40; level++) for (const id of ["leak", "safe"] as const) { const g = start(id, 1, level), c = g.room.state.chores.find((x) => x.id === `event_${id}`)!, l = inner(g.room).level; expect(Math.abs(c.at![0])).toBe(15); if (Math.round(c.at![1] / DECK_HEIGHT) === l.secret!.deck) expect(Math.sign(c.at![0])).toBe(-l.secret!.side); }
+    for (let level = 1; level < 40; level++) for (const id of ["leak", "safe"] as const) { const g = start(id, 1, level), c = g.room.state.chores.find((x) => x.id === `event_${id}`)!, l = inner(g.room).level; expect(l.spots!.some((q) => q.x === c.at![0] && q.z === c.at![2])).toBe(true); expect(l.walls.some((w) => c.at![0] > w.x0 && c.at![0] < w.x1 && w.z0 < c.at![2] + 0.6 && w.z1 > c.at![2] + 0.6 && w.y0 < c.at![1] + 1 && w.y1 > c.at![1])).toBe(false); }
   }, 30_000);
   it("moray: a good win at her table earns one mark, a small one none", () => {
     let good = 0, small = 0;
     for (let seed = 1; seed < 40 && !(good && small); seed++) for (const amount of [100, 10]) {
       const g = setup(1, { seed, level: seed }); g.startRound({ minutes: 8 }); g.setMoney(g.room.state.bill * 3);
-      inner(g.room).startEvent("moray"); const ev = g.room.state.event!, home = inner(g.room).level.tables.find((x) => x.id === ev.table)!; expect(home.deck).toBeGreaterThan(0); expect(home.game).not.toBe("allin");
+      inner(g.room).startEvent("moray"); const ev = g.room.state.event!, home = inner(g.room).level.tables.find((x) => x.id === ev.table)!; expect(g.st(home.id).flooded).toBe(false); expect(home.y).toBeGreaterThan(1); expect(home.game).not.toBe("allin");
       const id = g.table("dice")!, marks = g.room.state.marks; ev.table = id; g.send(0, { t: "bet", table: id, amount, pick: 0 }); g.run(14);
       if (g.room.state.money <= g.room.state.bill * 3) continue;
       if (amount === 100) { good++; expect(g.room.state.marks).toBe(marks + 1); expect(g.room.state.event).toBeUndefined(); } else { small++; expect(g.room.state.marks).toBe(marks); }
@@ -118,18 +119,18 @@ describe("events", () => {
   }, 40_000);
   it("jellyfish lift whoever touches them, then leave them alone for a while", () => {
     const g = start("jellies", 1), r = inner(g.room), p = r.players.get(g.ids[0])!, ev = g.room.state.event!;
-    const j = jellies(ev.from, ev.deck!, EVENTS.jellyCount, r.now)[4]; put(g, 0, j.x, ev.deck! * DECK_HEIGHT, j.z); g.run(0.1);
+    const j = jellies(ev.from, ev.deck!, EVENTS.jellyCount, r.now)[4]; put(g, 0, j.x, hallY(ev.deck!), j.z); g.run(0.1);
     expect(p.floatUntil).toBeGreaterThan(r.now); const until = p.floatUntil; g.run(0.5); expect(p.floatUntil).toBe(until);
-    for (let t = 0; t < 30; t += 0.5) for (const q of jellies(ev.from, 2, EVENTS.jellyCount, ev.from + t)) { expect(Math.abs(q.x)).toBeLessThan(17.5); expect(Math.abs(q.z)).toBeLessThan(7); }
+    for (let t = 0; t < 30; t += 0.5) for (const q of jellies(ev.from, 2, EVENTS.jellyCount, ev.from + t)) { expect(Math.abs(q.x)).toBeLessThan(HALL_X - 0.5); expect(Math.abs(q.z)).toBeLessThan(11); }
   });
   it("band: everybody walks faster, and only while it plays", () => {
-    const g = start("band", 1), b = put(g, 0, -15, DECK_HEIGHT, 0), l = inner(g.room).level, run = (fast: boolean) => { const c = newBody(b.x, b.y, 0); for (let i = 0; i < 15; i++) stepBody(l, c, { seq: i, mx: 1, mz: 0, yaw: 0, run: false, jump: false, crouch: false }, { ...inboat, fast }, 1 / 30); return Math.hypot(c.vx, c.vz); };
+    const g = start("band", 1), b = put(g, 0, -3, 0, 1), l = inner(g.room).level, run = (fast: boolean) => { const c = newBody(b.x, b.y, 0); for (let i = 0; i < 15; i++) stepBody(l, c, { seq: i, mx: 1, mz: 0, yaw: 0, run: false, jump: false, crouch: false }, { ...inboat, fast }, 1 / 30); return Math.hypot(c.vx, c.vz); };
     expect(run(true) / run(false)).toBeCloseTo(EVENTS.bandSpeed, 1);
   });
   it("stowaway: runs about on the ship, can be caught once and pays its fare", () => {
     for (let level = 1; level < 12; level++) {
       const g = start("stowaway", 1, level), r = inner(g.room), at = { ...r.stow! }; let far = 0;
-      for (let i = 0; i < 20; i++) { g.run(1); const s = r.stow!; far = Math.max(far, Math.hypot(s.x - at.x, s.z - at.z)); expect(Math.abs(s.x) < 18 && Math.abs(s.z) < 11 && s.y > -0.5 && s.y < 10, `${level}: ${s.x}/${s.y}/${s.z}`).toBe(true); }
+      for (let i = 0; i < 20; i++) { g.run(1); const s = r.stow!; far = Math.max(far, Math.hypot(s.x - at.x, s.z - at.z)); expect(Math.abs(s.x) < HALL_X && Math.abs(s.z) < HALL_Z && s.y > -0.5 && s.y < hallY(3) + 10, `${level}: ${s.x}/${s.y}/${s.z}`).toBe(true); }
       expect(far).toBeGreaterThan(1.5);
       const s = g.room.state, money = s.money; g.send(0, { t: "interact", target: "prop:stow" }); g.send(0, { t: "interact", target: "prop:stow" });
       expect(g.room.state.money - money).toBe(EVENTS.stowPay * bonusPay(s.bill, s.round, s.rules.difficulty)); expect(g.room.state.event).toBeUndefined();
@@ -146,41 +147,50 @@ describe("water", () => {
       expect(warned - closed).toBeGreaterThan(FLOOD.warn - 3); expect(warned - closed).toBeLessThan(FLOOD.warn + 3); expect(g.notes(0).filter((n) => n === "note.floodSoon")).toHaveLength(1);
       expect(g.room.state.tables.filter((t) => !t.flooded).length).toBeGreaterThanOrEqual(4);
     }
-    for (let s = 0; s < 4; s++) for (let i = 1; i <= 1000; i++) expect(buildLevel(i, s).tables.filter((t) => t.deck > 0).length).toBeGreaterThanOrEqual(4);
   }, 60_000);
 });
 
 describe("lift", () => {
-  const mid = (CABIN.z0 + CABIN.z1) / 2 + 0.2;
-  const ready = (players = 1, level = 7) => { const g = setup(players, { level, noRange: false }); g.startRound({ minutes: 8 }); return g; };
+  const mid = (CABIN.z0 + CABIN.z1) / 2 + 0.2, H = hallY(2), front = CABIN.z0 - 0.8;
+  const ready = (players = 1, level = 7, round = 7) => { const g = setup(players, { level, noRange: false }); g.toHarbour({ minutes: 8 }); g.room.state.round = round; g.sail(); return g; };
   const lift = (g: Game) => g.room.state.lift!;
   const press = (g: Game, i = 0) => g.send(i, { t: "interact", target: "lift" });
-  it("takes people and things along, one deck further all round", () => {
-    const g = ready(2), r = inner(g.room); put(g, 0, 0.5, DECK_HEIGHT, mid); put(g, 1, -0.6, DECK_HEIGHT, mid); const o = r.itemProp("crate", 0, DECK_HEIGHT + 0.4, mid + 0.6);
-    for (const to of [2, 0, 1]) { press(g); g.run(LIFT.close + LIFT.start + 2 * LIFT.perDeck + LIFT.stop + 0.3); expect(lift(g)).toMatchObject({ deck: to }); expect(lift(g).to).toBeUndefined();
+  const way = LIFT.close + LIFT.start + 2 * LIFT.perDeck + LIFT.stop + 0.3;
+  it("opens one more hall in every section and starts in the newest", () => {
+    for (const [round, n] of [[1, 1], [4, 2], [7, 3], [10, 4]]) { const g = ready(1, 7, round); expect(inner(g.room).level.halls).toBe(n); expect(lift(g).deck).toBe(n - 1); }
+  }, 30_000);
+  it("with one hall it closes, plays its tune and opens again", () => {
+    const g = ready(1, 7, 1); put(g, 0, 0, 0, mid); press(g); g.run(1); expect(lift(g).to).toBe(0); g.run(way); expect(lift(g)).toMatchObject({ deck: 0 }); expect(lift(g).to).toBeUndefined();
+  });
+  it("takes people and things along, one hall further all round", () => {
+    const g = ready(2), r = inner(g.room); put(g, 0, 0.5, H, mid); put(g, 1, -0.6, H, mid); const o = r.itemProp("crate", 0, H + 0.4, mid + 0.6);
+    for (const to of [0, 1, 2]) { press(g); g.run(way); expect(lift(g)).toMatchObject({ deck: to }); expect(lift(g).to).toBeUndefined();
       for (const id of g.ids) { const b = r.players.get(id)!.body; expect(inCabin(b.x, b.y, b.z, to), `${id} ${b.x}/${b.y}/${b.z}`).toBe(true); } expect(inCabin(o.x, o.y, o.z, to), `${o.x}/${o.y}/${o.z}`).toBe(true); g.run(0.2); }
   });
-  it("skips a floor when pressed again, and comes when it is called", () => {
-    const g = ready(), l = () => lift(g); put(g, 0, 0, DECK_HEIGHT, mid); press(g); expect(l().to).toBe(2); press(g); expect(l().to).toBe(0); press(g); expect(l().to).toBe(2);
-    g.run(6); expect(l().deck).toBe(2); put(g, 0, 1.6, 0, 7.6); g.run(LIFT.stay); press(g); g.run(8); expect(l()).toMatchObject({ deck: 0 });
-    put(g, 0, -12, DECK_HEIGHT, 0); press(g); g.run(1); expect(l().to).toBeUndefined(); // too far away
+  it("skips a hall when pressed again, and comes when it is called", () => {
+    const g = ready(), l = () => lift(g); put(g, 0, 0, H, mid); press(g); expect(l().to).toBe(0); press(g); expect(l().to).toBe(1); press(g); expect(l().to).toBe(0);
+    g.run(way); expect(l().deck).toBe(0); put(g, 0, 1.6, H, front); g.run(LIFT.stay); press(g); g.run(way + 1); expect(l()).toMatchObject({ deck: 2 });
+    put(g, 0, -12, hallY(1), 0); press(g); g.run(1); expect(l().to).toBeUndefined(); // too far away
   });
   it("pushes nobody through a wall when the doors close on them, and takes a carried person along", () => {
     for (const z of [CABIN.z0 - 0.2, CABIN.z0, CABIN.z0 + 0.1, CABIN.z0 + 0.3]) {
-      const g = ready(2), r = inner(g.room); put(g, 0, 0, DECK_HEIGHT, mid); put(g, 1, 0.2, DECK_HEIGHT, z); press(g); g.run(6);
-      const b = r.players.get(g.ids[1])!.body, inside = inCabin(b.x, b.y, b.z, 2), outside = Math.abs(b.y - DECK_HEIGHT) < 0.3 && b.z < CABIN.z0 + 0.05; expect(inside || outside, `${z}: ${b.x}/${b.y}/${b.z}`).toBe(true);
+      const g = ready(2), r = inner(g.room); put(g, 0, 0, H, mid); put(g, 1, 0.2, H, z); press(g); g.run(way);
+      const b = r.players.get(g.ids[1])!.body, inside = inCabin(b.x, b.y, b.z, 0), outside = Math.abs(b.y - H) < 0.3 && b.z < CABIN.z0 + 0.05; expect(inside || outside, `${z}: ${b.x}/${b.y}/${b.z}`).toBe(true);
     }
-    const g = ready(2), r = inner(g.room); put(g, 0, 0, DECK_HEIGHT, mid); put(g, 1, 0.3, DECK_HEIGHT, mid); g.room.leave(g.conns[1]); g.run(0.2); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); press(g); g.run(6);
-    for (const id of g.ids) { const b = r.players.get(id)!.body; expect(b.y, id).toBeGreaterThan(2 * DECK_HEIGHT - 0.4); }
-  });
-  it("never sticks: after wild pressing from every floor it stands open again", () => {
+    const g = ready(2), r = inner(g.room); put(g, 0, 0, H, mid); put(g, 1, 0.3, H, mid); g.room.leave(g.conns[1]); g.run(0.2); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); press(g); g.run(way);
+    for (const id of g.ids) { const b = r.players.get(id)!.body; expect(b.y, id).toBeLessThan(HALL_STEP / 2); expect(b.y, id).toBeGreaterThan(-0.4); }
+  }, 30_000);
+  it("never sticks: after wild pressing from every hall it stands open again", () => {
     const g = ready(3), r = inner(g.room); let x = 3; const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 400; i++) { const k = Math.floor(rnd() * 3), deck = Math.floor(rnd() * 3); if (rnd() < 0.3) put(g, k, rnd() < 0.5 ? 0 : 1.6, deck * DECK_HEIGHT, rnd() < 0.5 && lift(g).deck === deck && lift(g).to === undefined ? mid : 7.5); press(g, k); g.run(rnd() * 0.6); }
+    for (let i = 0; i < 400; i++) { const k = Math.floor(rnd() * 3), deck = Math.floor(rnd() * 3); if (rnd() < 0.3) put(g, k, rnd() < 0.5 ? 0 : 1.6, hallY(deck), rnd() < 0.5 && lift(g).deck === deck && lift(g).to === undefined ? mid : front); press(g, k); g.run(rnd() * 0.6); }
     g.run(20); const l: LiftState = lift(g); expect(l.to).toBeUndefined(); expect(l.next).toBeUndefined(); expect(r.level.doors!.map((d) => !!d.off)).toEqual([0, 1, 2].map((d) => d === l.deck));
   }, 30_000);
-  it("keeps the doors of the other floors shut", () => {
-    const l = buildLevel(7, 0); setGates(l, { deck: 1 }, false, 0);
-    for (let d = 0; d < 3; d++) { const b = newBody(0, d * DECK_HEIGHT, 7.4); for (let i = 0; i < 60; i++) stepBody(l, b, { seq: i, mx: 0, mz: -1, yaw: 0, run: true, jump: false, crouch: false }, inboat, 1 / 30); expect(b.z > CABIN.z0 + 0.4, `deck ${d}`).toBe(d === 1); }
+  it("keeps the doors of the other halls shut", () => {
+    const l = buildLevel(7, 3); setGates(l, { deck: 1 }, false, 0);
+    for (let d = 0; d < 4; d++) { const b = newBody(0, hallY(d), front); for (let i = 0; i < 60; i++) stepBody(l, b, { seq: i, mx: 0, mz: -1, yaw: 0, run: true, jump: false, crouch: false }, inboat, 1 / 30); expect(b.z > CABIN.z0 + 0.4, `hall ${d}`).toBe(d === 1); }
+  });
+  it("floods from below: the promenade first, its gallery never, the engine hall at the very end", () => {
+    for (const halls of [1, 2, 3, 4]) { let wet = 0; for (let left = 300; left >= 0; left--) { expect(waterLevel(left, 300, 0, halls)).toBeLessThan(GALLERY - 0.4); wet = Math.max(wet, waterLevel(left, 300, 1, halls) - hallY(1)); expect(waterLevel(left, 300, 2, halls)).toBeLessThan(hallY(2)); } expect(wet).toBeGreaterThan(0.4); }
   });
 });
 
@@ -188,7 +198,7 @@ describe("hidden room", () => {
   it("exists once in every section, is closed until somebody pushes the wall, then open for good", () => {
     for (let section = 0; section < 4; section++) for (let seed = 1; seed <= 30; seed++) {
       const l = buildLevel(seed * 31, section), s = l.secret!;
-      for (const open of [false, true]) { setGates(l, { deck: 1 }, open, 0); const b = newBody(s.clue.x, s.clue.y, 7.3); for (let i = 0; i < 40; i++) stepBody(l, b, { seq: i, mx: 0, mz: -1, yaw: 0, run: false, jump: false, crouch: false }, inboat, 1 / 30); expect(b.z > 8.6, `${section}/${seed}/${open} ${b.z}`).toBe(open); if (open) expect(Math.hypot(b.x - s.chest.x, b.z - s.chest.z)).toBeLessThan(1.9); }
+      for (const open of [false, true]) { setGates(l, { deck: 1 }, open, 0); const b = newBody(s.clue.x, s.clue.y, -9.4); for (let i = 0; i < 40; i++) stepBody(l, b, { seq: i, mx: 0, mz: 1, yaw: 0, run: false, jump: false, crouch: false }, inboat, 1 / 30); expect(b.z < -11.6, `${section}/${seed}/${open} ${b.z}`).toBe(open); if (open) expect(Math.hypot(b.x - s.chest.x, b.z - s.chest.z)).toBeLessThan(1.9); }
     }
   });
   it("gives its treasure once per round and says nothing about it before", () => {

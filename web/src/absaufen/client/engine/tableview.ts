@@ -145,6 +145,9 @@ export abstract class TableView {
   abstract update(t: TableState, now: number, dt: number, entered: boolean): void;
   /** Where the cannonball player is right now (only the cannon uses this). */
   passenger: { pid: string; pos: THREE.Vector3; spin: number } | null = null;
+  private signBase?: THREE.Vector3; private signY = 0;
+  /** Far away the sign grows, so that every table can be found from across the hall. */
+  signSize(k: number) { if (!this.signBase) { this.signBase = this.sign.scale.clone(); this.signY = this.sign.position.y; } this.sign.scale.copy(this.signBase).multiplyScalar(k); this.sign.position.y = this.signY + (k - 1) * 0.16; }
   dispose() { this.sign.dispose(); this.big.dispose(); this.who.dispose(); for (const b of this.boards) b.dispose(); this.root.removeFromParent(); }
 }
 

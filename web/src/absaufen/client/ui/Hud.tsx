@@ -7,6 +7,7 @@ import { settings, useSettings } from "../settings";
 import { me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
 import { FLOOD } from "../../shared/balance";
+import { FINALE_Y, hallOf } from "../../shared/level";
 import { floodAt } from "../../shared/movement";
 import { Icon, ItemIcon } from "./icons";
 import { Job } from "./Job";
@@ -19,7 +20,7 @@ function ShipGauge() {
   const s = useUi((u) => u.state)!, phase = s.phase, show = useSettings((x) => x.showTime);
   const left = useLeft(400), share = s.roundSeconds ? left / s.roundSeconds : 1, y = 58 - fill(share, phase) * 17;
   const [deck, setDeck] = useState(0);
-  useEffect(() => { const id = window.setInterval(() => { const p = game.world?.position().y ?? 0; setDeck(p > 12 ? 3 : p > 6 ? 2 : p > 2.6 ? 1 : 0); }, 400); return () => clearInterval(id); }, []);
+  useEffect(() => { const id = window.setInterval(() => { const p = game.world?.position().y ?? 0; setDeck(p > FINALE_Y - 2 ? 4 : hallOf(p)); }, 400); return () => clearInterval(id); }, []);
   const danger = phase === "round" && share < TIMING.flood2At, text = s.rules.minutes ? clock(left) : T.hud.noClock, dry = left - floodAt(s.roundSeconds), soon = phase === "round" && s.rules.minutes > 0 && dry > 0 && dry <= FLOOD.warn;
   return (
     <div className={`ab-ship ${danger ? "ab-danger" : ""}`} role="img" aria-label={`${T.hud.water}. ${phase === "round" ? fmt(T.hud.timeText, { t: text }) : ""}`}>
@@ -30,9 +31,9 @@ function ShipGauge() {
           <rect width="120" height="66" fill="#F6E7C8" />
           <g style={{ transform: `translateY(${y}px)`, transition: "transform .5s linear" }}><path className="ab-wave" d="M-20 2q5-4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V66H-20z" fill={danger ? "#F2694B" : "#2F7F79"} /></g>
         </g>
-        <path d="M8 41h104" stroke="#10202B" strokeWidth="2" />
+        <path d="M7 36.500h106M10 47.500h100" stroke="#10202B" strokeWidth="1.600" />
         <path d="M4 26h112l-9 27c-1.500 4-4 6-8 6H22c-4 0-7-2-9-6z" fill="none" stroke="#10202B" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="60" cy={[50, 33.5, 17.5, 5][deck]} r="4.500" fill="#10202B" stroke="#F6E7C8" strokeWidth="2" style={{ transition: "cy .3s" }} />
+        <circle cx="60" cy={[53, 42, 31, 18, 5][deck]} r="4.500" fill="#10202B" stroke="#F6E7C8" strokeWidth="2" style={{ transition: "cy .3s" }} />
       </svg>
       {show && phase === "round" && <b data-testid="clock">{text}</b>}
       {soon && <em className="ab-soon" data-testid="flood-soon">{fmt(T.hud.floodSoon, { n: Math.ceil(dry) })}</em>}

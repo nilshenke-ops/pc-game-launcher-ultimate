@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, type GameId } from "../shared/balance";
-import { buildLevel, harbourLevel, lobbyLevel } from "../shared/level";
+import { buildLevel } from "../shared/halls";
 import { chord, melody, SECTION_THEME, THEMES, type ThemeId } from "../client/engine/themes";
 import { SOUND_NAMES } from "../client/engine/audio";
-import { FLOOR_GROUND, groundAt, wallBetween } from "../client/ground";
+import { GALLERY, hallY, HALLS, setGates } from "../shared/level";
+import { groundAt, HALL_GROUND, wallBetween } from "../client/ground";
 import { headlines } from "../client/day";
 import type { DayRow } from "../shared/protocol";
 import { setup } from "./helpers";
@@ -27,9 +28,8 @@ describe("music", () => {
 describe("sounds", () => {
   const have = new Set(SOUND_NAMES);
   it("has its own sound for every table, item and kind of floor", () => {
-    const want = [...(Object.keys(GAME_INFO) as GameId[]).flatMap((g) => [`start_${g}`, `win_${g}`]), ...ITEM_IDS.map((i) => `use_${i}`), ...new Set(Object.values(FLOOR_GROUND).map((g) => `step_${g}`))];
+    const want = [...(Object.keys(GAME_INFO) as GameId[]).flatMap((g) => [`start_${g}`, `win_${g}`]), ...ITEM_IDS.map((i) => `use_${i}`), ...new Set(["planks", "tile", "wood", "sand", ...HALL_GROUND.flat()].map((g) => `step_${g}`))];
     expect(want.filter((w) => !have.has(w))).toEqual([]);
-    for (let section = 0; section < 4; section++) for (let seed = 1; seed < 40; seed++) for (const m of buildLevel(seed, section).modules) expect(FLOOR_GROUND[m.floor.replace("floor_", "")], m.floor).toBeTruthy();
   });
   it("has a sound for everything the server reports", () => {
     const dir = "src/absaufen/server", silent = new Set(["teleport"]), files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
@@ -37,13 +37,15 @@ describe("sounds", () => {
     expect(sent.size).toBeGreaterThan(30); expect([...sent].filter((s) => !have.has(s) && !silent.has(s))).toEqual([]);
   });
   it("knows the floor under every step", () => {
-    const l = buildLevel(7, 0); expect(groundAt(l, "run", 0, 3.4, 9.5)).toBe("metal"); expect(groundAt(l, "run", 0, 14, 0)).toBe("marble");
-    for (const m of l.modules) expect(groundAt(l, "run", m.x + 1, m.y, 0)).toBe(FLOOR_GROUND[m.floor.replace("floor_", "")]);
-    expect(groundAt(harbourLevel(0), "harbour", 0, 0, 0)).toBe("planks"); expect(groundAt(lobbyLevel(), "lobby", 0, 0, 0)).toBe("tile");
+    for (let h = 0; h < HALLS; h++) { expect(groundAt("run", 0, hallY(h))).toBe(HALL_GROUND[h][0]); expect(groundAt("run", 17, hallY(h) + GALLERY)).toBe(HALL_GROUND[h][1]); }
+    expect(groundAt("run", 0, 60)).toBe("marble"); expect(groundAt("run", -9, hallY(2) + 0.8)).toBe("wood"); expect(groundAt("run", 17, hallY(3) + 1.7)).toBe("sand");
+    expect(groundAt("harbour", 0, 0)).toBe("planks"); expect(groundAt("harbour", 0, 0, true)).toBe("wood"); expect(groundAt("lobby", 0, 0)).toBe("tile");
   });
-  it("muffles voices behind walls and on other decks, not through the open doorway", () => {
-    const l = buildLevel(7, 0), at = (x: number, z: number, y = 1.6) => ({ x, y, z });
-    expect(wallBetween(l, at(-8, -6), at(-4, -6))).toBe(true); expect(wallBetween(l, at(-8, 0), at(-4, 0))).toBe(false); expect(wallBetween(l, at(-1, 0), at(-1, 0, 5))).toBe(true); expect(wallBetween(l, at(0, 1), at(3, 2))).toBe(false);
+  it("muffles voices behind walls and on other decks, not over a railing or across the hall", () => {
+    const l = buildLevel(7, 0); setGates(l, { deck: 0 }, false, 0); const at = (x: number, z: number, y = 1.6) => ({ x, y, z });
+    expect(wallBetween(l, at(0, 11), at(0, 14))).toBe(false); // the lift stands open
+    const s = l.secret!, inside = at(s.chest.x, s.chest.z + 0.3, s.chest.y + 1.4); expect(wallBetween(l, inside, at(s.clue.x, s.clue.z + 1.5, s.clue.y + 1.4))).toBe(true);
+    expect(wallBetween(l, at(-8, 9.5), at(8, 9.5))).toBe(false); expect(wallBetween(l, at(-1, 0), at(-1, 0, 6))).toBe(true); expect(wallBetween(l, at(14.8, 3, GALLERY + 1.6), at(13.8, 3, GALLERY + 1.6))).toBe(false);
   });
 });
 

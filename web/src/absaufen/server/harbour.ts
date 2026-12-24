@@ -1,6 +1,7 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
 import { CLOTHES, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
-import { buildLevel, HARBOUR, inBoat } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+import { HARBOUR, inBoat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
 import type { Offer } from "../shared/protocol";
 import type { Player } from "./base";

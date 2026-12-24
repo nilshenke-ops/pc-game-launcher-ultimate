@@ -3,7 +3,8 @@
 import {
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, TIMING, advanceFor, firstBill, nextBill, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS } from "../shared/balance";
-import { buildLevel, harbourLevel, HARBOUR, lobbyLevel } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+import { harbourLevel, HARBOUR, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type PropRow, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
@@ -372,7 +373,7 @@ export class GameRoomCore extends RoomHarbour {
     st.advance = advanceFor(st.bill, this.ledger.money, st.rules.difficulty);
     if (st.advance) this.book("", "advance", st.advance);
     this.level = buildLevel(st.seed, section); st.found = [];
-    st.lift = { deck: 1 }; st.secret = {}; this.gates(); this.clearVisitors(); this.resetWarning();
+    st.lift = { deck: section }; st.secret = {}; this.gates(); this.clearVisitors(); this.resetWarning();
     this.tables = this.newTables();
     st.chores = this.level.chores.map((c) => ({ id: c.id, kind: c.kind, readyAt: 0 }));
     const pool: TaskId[] = ["tables3", "meet", "chores3", "allinbet", "bigwin", "items"];
@@ -380,7 +381,7 @@ export class GameRoomCore extends RoomHarbour {
     st.tasks = [0, 1].map(() => {
       const id = pool.splice(this.rng.int(pool.length), 1)[0];
       const task: GameState["tasks"][number] = { id, done: false, progress: 0, goal: id === "tables3" || id === "chores3" ? 3 : id === "items" ? Math.min(2, st.orders.length + [...this.players.values()].reduce((n, p) => n + p.pub.items.length, 0)) : 1 };
-      if (id === "meet") { const rooms = this.level.modules.filter((m) => m.deck > 0 && !(m.deck === 1 && m.x === 0)); const r = rooms[this.rng.int(rooms.length)]; task.at = `${r.deck}:${r.x}:${r.id}`; }
+      if (id === "meet") { const z = this.level.zones, r = z[this.rng.int(z.length)]; task.at = `${r.deck}:${r.x}:${r.id}`; }
       return task;
     });
     const ids = [...EVENT_IDS], span = st.roundSeconds;
@@ -549,6 +550,7 @@ export class GameRoomCore extends RoomHarbour {
         const before = st.timeLeft, [one, two] = this.floodMarks;
         st.timeLeft = this.tide ? Math.max(Math.min(before, this.tideTo), before - dt * TIDE.flow) : Math.max(0, before - dt);
         this.warnFlood(st.timeLeft, floodAt(st.roundSeconds));
+        if (this.level.halls > 1 && before > this.lateFlood && st.timeLeft <= this.lateFlood) { this.fx("flood1", { n: 1 }); this.note("note.flood3", {}, "bad"); }
         for (const mark of [one, two]) if (before > mark && st.timeLeft <= mark) { this.fx(mark === one ? "flood1" : "flood2"); this.note(mark === one ? "note.flood1" : "note.flood2", {}, "bad"); }
         if (!this.tide && before > 10 && st.timeLeft <= 10) this.fx("countdown");
         if (st.timeLeft === 0) { this.closed = true; this.overtimeUntil = this.now + 40; this.note("note.lastGames", {}, "info"); }
@@ -573,8 +575,8 @@ export class GameRoomCore extends RoomHarbour {
     this.lookAround();
     const meet = st.tasks.find((t) => t.id === "meet" && !t.done);
     if (meet?.at) {
-      const [deck, x] = meet.at.split(":").map(Number), y = this.level.modules.find((m) => m.deck === deck)!.y;
-      if (this.awakePlayers().every((p) => Math.abs(p.body.y - y) < 1 && Math.abs(p.body.x - x) < 5.8 && Math.abs(p.body.z) < 8)) { this.taskTimer += dt; if (this.taskTimer > 3) this.task("meet", 1); } else this.taskTimer = 0;
+      const [deck, , id] = meet.at.split(":"), z = this.level.zones.find((m) => m.deck === Number(deck) && m.id === id);
+      if (z && this.awakePlayers().every((p) => Math.abs(p.body.y - z.y) < 1 && Math.hypot(p.body.x - z.x, p.body.z - z.z) < z.r)) { this.taskTimer += dt; if (this.taskTimer > 3) this.task("meet", 1); } else this.taskTimer = 0;
     }
     if (this.closed && (this.tables.every((t) => t.s.state === "idle") || this.now > this.overtimeUntil)) {
       for (const t of this.tables) if (t.s.state === "betting" || t.s.state === "running") { for (const b of t.s.bets) if (b.paid === undefined && !b.free) this.book(b.pid, "refund", b.amount); baseReset(t); }

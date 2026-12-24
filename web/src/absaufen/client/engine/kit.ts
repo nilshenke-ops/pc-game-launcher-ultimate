@@ -1,0 +1,91 @@
+// Models that are put together in code: a small box of building blocks and the things in the halls that no model file has.
+import * as THREE from "three";
+import { merge, primitive, type Part } from "./assets";
+
+type Kind = "matte" | "brass" | "glow" | "tint" | "glass";
+/** Collects coloured shapes and joins them into one geometry (one draw call). */
+export class Kit {
+  private parts: Part[] = [];
+  private base = new THREE.Matrix4();
+  /** Everything added from here on stands there. */
+  to(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.base.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(s, s, s)); return this; }
+  add(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, kind: Kind = "matte", rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(sx, sy, sz));
+    this.parts.push({ geo: primitive(geo, color, kind), matrix: m.premultiply(this.base) }); return this;
+  }
+  box(w: number, h: number, d: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(new THREE.BoxGeometry(w, h, d), color, x, y, z, kind, rx, ry, rz); }
+  /** a box with soft edges */
+  soft(w: number, h: number, d: number, x: number, y: number, z: number, color: string, r = 0.03, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(softBox(w, h, d, r), color, x, y, z, kind, rx, ry, rz); }
+  cyl(rt: number, rb: number, h: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", n = 14, rx = 0, ry = 0, rz = 0) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n), color, x, y, z, kind, rx, ry, rz); }
+  ball(r: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", sx = 1, sy = 1, sz = 1, n = 14) { return this.add(new THREE.SphereGeometry(r, n, Math.max(6, Math.round(n * 0.7))), color, x, y, z, kind, 0, 0, 0, sx, sy, sz); }
+  ring(r: number, t: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = Math.PI / 2, ry = 0, rz = 0, arc = Math.PI * 2) { return this.add(new THREE.TorusGeometry(r, t, 6, 20, arc), color, x, y, z, kind, rx, ry, rz); }
+  /** any model geometry in the common vertex format */
+  model(geo: THREE.BufferGeometry, x = 0, y = 0, z = 0, ry = 0, s = 1) { if (geo.index) this.parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)).premultiply(this.base) }); return this; }
+  get empty() { return !this.parts.length; }
+  done() { return merge(this.parts); }
+}
+export function softBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
+  const k = Math.min(r, w / 2.01, d / 2.01), s = new THREE.Shape(), x = w / 2 - k, z = d / 2 - k;
+  s.absarc(x, z, k, 0, Math.PI / 2, false); s.absarc(-x, z, k, Math.PI / 2, Math.PI, false); s.absarc(-x, -z, k, Math.PI, Math.PI * 1.5, false); s.absarc(x, -z, k, Math.PI * 1.5, Math.PI * 2, false);
+  const b = Math.min(k, h / 2.01), g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelSize: b * 0.999, bevelThickness: b, bevelOffset: -b * 0.999, bevelSegments: 2, curveSegments: 3 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -h / 2 + b, 0); return indexed(g);
+}
+const indexed = (g: THREE.BufferGeometry) => { if (!g.index) g.setIndex([...Array(g.getAttribute("position").count).keys()]); return g; };
+
+const W = "#FFF8EA", CORAL = "#FF6B57", SEA = "#18A999", GOLD = "#FFC53A", INK = "#17303C";
+/** Things without a model file. Same origin rule as the files: middle of the foot, front towards +z. */
+export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
+  x_statue(k, hall) { // a stone diver who has won too much: easy to climb
+    const s = ["#F4EBDD", "#D9A441", "#FFE9C4", "#FFC53A"][hall], shine: Kind = hall % 2 ? "brass" : "matte";
+    k.soft(1.2, 0.5, 1.2, 0, 0.25, 0, [CORAL, "#2C5F8E", "#7B2D8E", "#0F6A7E"][hall], 0.06).soft(1.0, 0.14, 1.0, 0, 0.56, 0, GOLD, 0.04, "brass");
+    k.cyl(0.13, 0.17, 0.5, -0.17, 0.86, 0, s, shine).cyl(0.13, 0.17, 0.5, 0.17, 0.86, 0, s, shine).ball(0.38, 0, 1.36, 0, s, shine, 1, 1.05, 0.85).ball(0.33, 0, 1.98, 0, s, shine).ring(0.21, 0.05, 0, 1.98, 0.24, GOLD, "brass", 0).ball(0.18, 0, 1.98, 0.17, "#7FD8E0", "glass", 1, 1, 0.8);
+    k.cyl(0.08, 0.1, 0.62, -0.46, 1.7, 0, s, shine, 10, 0, 0, 0.7).cyl(0.08, 0.1, 0.62, 0.46, 1.7, 0, s, shine, 10, 0, 0, -0.7).ball(0.14, -0.68, 1.95, 0, s, shine).ball(0.14, 0.68, 1.95, 0, s, shine).cyl(0.2, 0.2, 0.07, 0.68, 2.14, 0, GOLD, "brass", 16).ball(0.16, -0.68, 2.16, 0, GOLD, "brass");
+  },
+  x_popcorn(k) { // the cart of the fun fair, popcorn spilling over
+    k.soft(1.4, 0.62, 0.8, 0, 0.62, 0, CORAL, 0.05); for (const x of [-0.5, 0, 0.5]) k.box(0.22, 0.6, 0.82, x, 0.62, 0, W);
+    for (const x of [-0.72, 0.72]) { k.ring(0.3, 0.05, x, 0.32, 0, GOLD, "brass", 0, Math.PI / 2); for (let i = 0; i < 4; i++) k.box(0.03, 0.56, 0.03, x, 0.32, 0, GOLD, "brass", (i * Math.PI) / 4); }
+    for (const x of [-0.6, 0.6]) for (const z of [-0.32, 0.32]) k.cyl(0.03, 0.03, 1.1, x, 1.46, z, GOLD, "brass", 8);
+    k.add(new THREE.CylinderGeometry(0.02, 1.02, 0.42, 4), CORAL, 0, 2.2, 0, "matte", 0, Math.PI / 4, 0, 1, 1, 0.66).ball(0.1, 0, 2.46, 0, GOLD, "glow");
+    for (let i = 0; i < 60; i++) { const a = i * 2.4, r = 0.52 * Math.sqrt((i % 30) / 30); k.ball(0.07 + (i % 3) * 0.015, Math.cos(a) * r, 1.0 + (1 - r) * 0.42 + (i % 4) * 0.02, Math.sin(a) * r * 0.55, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 1, 1, 6); }
+    for (const x of [-0.4, 0, 0.4]) k.cyl(0.09, 0.07, 0.2, x, 1.03, 0.47, x ? W : CORAL, "matte", 8);
+  },
+  x_cork(k, hall) { // basket chair with a cushion
+    const c = "#E3B36B"; k.cyl(0.36, 0.3, 0.36, 0, 0.18, 0, c).cyl(0.4, 0.4, 0.09, 0, 0.42, 0.02, hall ? SEA : CORAL);
+    k.add(new THREE.CylinderGeometry(0.46, 0.4, 0.78, 16, 1, true, Math.PI * 0.62, Math.PI * 1.26), c, 0, 0.72, 0).add(new THREE.CylinderGeometry(0.42, 0.36, 0.78, 16, 1, true, Math.PI * 0.62, Math.PI * 1.26), "#C98F45", 0, 0.72, 0, "matte", 0, 0, 0, -1, 1, 1);
+    k.ring(0.46, 0.035, 0, 1.11, 0, "#F2CC8B", "matte", -Math.PI / 2, 0, -Math.PI * 0.12, Math.PI * 1.24);
+  },
+  x_shelf(k) { // bottles behind the bar, all of them fizzy lemonade
+    k.box(3.4, 0.08, 0.4, 0, 1.25, 0, "#B26A3A").box(3.4, 0.08, 0.4, 0, 1.85, 0, "#B26A3A").box(3.5, 0.08, 0.42, 0, 2.45, 0, GOLD, "brass"); for (const x of [-1.7, 1.7]) k.box(0.09, 2.5, 0.42, x, 1.25, 0, "#B26A3A");
+    for (let i = 0; i < 26; i++) { const c = [CORAL, SEA, GOLD, "#E0407B", "#7FD36B", "#5BA8F0"][(i * 5) % 6], x = -1.5 + (i % 13) * 0.25, y = i < 13 ? 1.29 : 1.89; k.cyl(0.075, 0.075, 0.26, x, y + 0.13, 0.02, c, i % 3 ? "matte" : "glow", 8).cyl(0.025, 0.06, 0.12, x, y + 0.32, 0.02, c, "matte", 8); }
+  },
+  x_wc(k) { // a door that is always open and a very lonely toilet
+    const c = "#6BD0C4"; k.box(2.4, 2.4, 0.1, 0, 1.2, -1.15, c).box(0.1, 2.4, 2.4, -1.15, 1.2, 0, c).box(0.1, 2.4, 2.4, 1.15, 1.2, 0, c).box(0.7, 2.4, 0.1, -0.85, 1.2, 1.15, W).box(0.7, 2.4, 0.1, 0.85, 1.2, 1.15, W).box(1.0, 0.3, 0.1, 0, 2.25, 1.15, W).box(2.5, 0.1, 2.5, 0, 2.45, 0, CORAL);
+    k.box(0.96, 2.05, 0.06, 0.92, 1.05, 1.62, "#FF9E7A", "matte", 0, 1.2).ball(0.05, 0.8, 1.05, 2.0, GOLD, "brass");
+    k.cyl(0.2, 0.14, 0.4, 0, 0.2, -0.45, "#FFFFFF").cyl(0.27, 0.22, 0.1, 0, 0.44, -0.4, "#FFFFFF").ring(0.2, 0.05, 0, 0.5, -0.4, "#F4A0B8").soft(0.5, 0.5, 0.2, 0, 0.78, -0.75, "#FFFFFF").box(0.04, 0.2, 0.04, 0.2, 1.1, -0.72, GOLD, "brass").cyl(0.08, 0.08, 0.12, -0.9, 0.8, -0.2, "#fff", "matte", 10, 0, 0, Math.PI / 2);
+    k.cyl(0.1, 0.1, 0.05, -0.12, 2.25, 1.22, INK, "matte", 12, Math.PI / 2).box(0.16, 0.2, 0.05, -0.12, 2.1, 1.22, INK).cyl(0.1, 0.1, 0.05, 0.14, 2.25, 1.22, CORAL, "matte", 12, Math.PI / 2).box(0.2, 0.2, 0.05, 0.14, 2.1, 1.22, CORAL);
+  },
+  x_exit(k) { // the emergency exit: behind it there is a brick wall
+    k.box(1.5, 2.5, 0.12, 0, 1.25, 0, "#2FAF5A"); for (let y = 0; y < 9; y++) for (let x = 0; x < 4; x++) k.box(0.27, 0.2, 0.06, -0.44 + x * 0.29 + (y % 2 ? 0.07 : -0.05), 0.14 + y * 0.24, 0.06, y % 3 === x % 3 ? "#C4583A" : "#D96A48");
+    k.box(1.18, 2.15, 0.06, 0.98, 1.1, 0.52, W, "matte", 0, 1.0).box(0.5, 0.06, 0.08, 0.86, 1.05, 0.62, CORAL, "matte", 0, 1.0).box(1.1, 0.34, 0.1, 0, 2.72, 0.04, "#37D06A", "glow"); k.box(0.34, 0.06, 0.04, -0.2, 2.72, 0.11, "#fff", "glow").box(0.2, 0.05, 0.04, 0.03, 2.77, 0.11, "#fff", "glow", 0, 0, -0.7).box(0.2, 0.05, 0.04, 0.03, 2.67, 0.11, "#fff", "glow", 0, 0, 0.7);
+  },
+  x_vent(k) { // a duct along the wall, just big enough to crawl through (drawn for the right wall)
+    const c = "#B9C9D3"; k.box(0.08, 1.16, 4, -0.7, 0.58, 0, c).box(1.6, 0.1, 4.1, 0.05, 1.2, 0, "#D5E1E8"); for (const z of [-1.95, -0.65, 0.65, 1.95]) k.box(0.12, 1.3, 0.1, -0.72, 0.65, z, "#8FA4B0").box(1.6, 0.14, 0.12, 0.05, 1.24, z, "#8FA4B0");
+    for (let i = 0; i < 5; i++) k.box(0.05, 0.05, 0.9, -0.76, 0.3 + i * 0.14, 0, "#5C7280"); k.box(0.9, 0.9, 0.05, -0.25, 0.46, 2.6, "#8FA4B0", "matte", -0.5, 0.5, 0.2);
+  },
+  x_pistons(k) { // the engine: the block, the cylinders move on their own
+    k.box(19.2, 2.2, 3.3, 0, 1.1, -0.15, "#24507A").box(19.2, 0.3, 3.4, 0, 2.3, -0.12, GOLD, "brass").box(19.2, 0.5, 3.3, 0, 8.4, -0.15, "#24507A"); for (let i = 0; i < 7; i++) { const x = -8.4 + i * 2.8; k.cyl(0.34, 0.34, 6, x, 5.3, -1.1, i % 2 ? "#FF7A2F" : "#D94F2B").box(0.5, 6.2, 0.5, x + 1.3, 5.4, -1.3, "#2C5F8E"); for (const y of [3, 5, 7]) k.ring(0.38, 0.08, x, y, -1.1, GOLD, "brass"); }
+    for (let i = 0; i < 4; i++) { const x = -7 + i * 4.67; k.cyl(0.75, 0.75, 0.3, x, 1.15, 1.45, "#3A1410", "matte", 20, Math.PI / 2).cyl(0.62, 0.62, 0.32, x, 1.15, 1.47, "#FF7A2F", "glow", 20, Math.PI / 2); for (let b = -2; b < 3; b++) k.box(0.07, 1.3 - Math.abs(b) * 0.18, 0.08, x + b * 0.24, 1.15, 1.66, "#27323C"); k.ring(0.74, 0.1, x, 1.15, 1.6, GOLD, "brass", 0); }
+  },
+  x_dancefloor(k) { const c = ["#FF4FA3", "#FFE066", "#5BD0FF", "#B07CFF"]; for (let x = 0; x < 6; x++) for (let z = 0; z < 5; z++) k.box(0.86, 0.03, 0.86, (x - 2.5) * 0.9, 0.015, (z - 2) * 0.9, c[(x + z * 3) % 4], "glow"); },
+  x_post(k, hall) { // carries the gallery
+    const c = ["#FFF8EA", "#D94F2B", "#FFF0D0", "#FFC53A"][hall], b = [CORAL, GOLD, "#A13C9E", "#25D0D0"][hall];
+    k.cyl(0.19, 0.22, 3.7, 0, 1.95, 0, c, hall === 3 ? "brass" : "matte", 16).cyl(0.3, 0.32, 0.22, 0, 0.11, 0, b).cyl(0.26, 0.26, 0.1, 0, 0.3, 0, GOLD, "brass").cyl(0.38, 0.22, 0.34, 0, 3.78, 0, b).ring(0.23, 0.04, 0, 3.55, 0, GOLD, "brass"); for (let i = 0; i < 3; i++) k.ring(0.215, 0.025, 0, 1.0 + i * 0.12, 0, b);
+  },
+};
+export const hasProc = (name: string) => name in PROCS;
+const cache = new Map<string, THREE.BufferGeometry>();
+export function proc(name: string, hall: number): THREE.BufferGeometry {
+  const key = `${name}${hall}`; let g = cache.get(key);
+  if (!g) { const k = new Kit(); PROCS[name](k, hall); g = k.done(); cache.set(key, g); }
+  return g;
+}

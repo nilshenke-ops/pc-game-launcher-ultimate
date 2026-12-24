@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
 import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
-import { buildLevel, HARBOUR, harbourLevel, lobbyLevel, type Level } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+import { HARBOUR, hallY, harbourLevel, lobbyLevel, type Level } from "../shared/level";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
 
 describe("levels", () => {
-  /** Flood fill on a 25 cm grid with the real movement rules. */
+  /** Flood fill with the real movement rules, starting where the lift stops in every hall. */
   const reach = (l: Level) => {
-    const seen = new Set<string>(), q: [number, number, number][] = [[l.spawn.x, l.spawn.y, l.spawn.z]], S = 0.5, key = (x: number, y: number, z: number) => `${Math.round(x / S)}|${Math.round(y / 1.2)}|${Math.round(z / S)}`;
+    const seen = new Set<string>(), q: [number, number, number][] = l.halls ? Array.from({ length: l.halls }, (_, h) => [0, hallY(h), l.spawn.z]) : [[l.spawn.x, l.spawn.y, l.spawn.z]], S = 0.5, key = (x: number, y: number, z: number) => `${Math.round(x / S)}|${Math.round(y / 1.2)}|${Math.round(z / S)}`;
     const at: [number, number, number][] = [];
     while (q.length) {
       const [x, y, z] = q.pop()!; const k = key(x, y, z); if (seen.has(k)) continue; seen.add(k); at.push([x, y, z]);
@@ -24,9 +25,10 @@ describe("levels", () => {
       const l = buildLevel(seed * 7919, section), games = l.tables.map((t) => t.game), kinds = new Set(games);
       expect(l.tables.length).toBeGreaterThanOrEqual(8); expect(new Set(l.tables.map((t) => t.id)).size).toBe(l.tables.length);
       for (const c of ["simple", "shared", "risky"] as GameClass[]) expect([...kinds].filter((g) => GAME_INFO[g].is.includes(c)).length, `${section}/${seed}/${c}`).toBeGreaterThanOrEqual(2);
-      for (const g of kinds) { expect(games.filter((x) => x === g).length).toBeLessThanOrEqual(3); expect([...SECTION_GAMES[section], "dice", "allin"]).toContain(g); }
+      for (const g of kinds) { expect(games.filter((x) => x === g).length).toBeLessThanOrEqual(3 * (section + 1)); expect([...SECTION_GAMES.slice(0, section + 1).flat(), "dice", "allin"]).toContain(g); }
+      for (let hall = 0; hall <= section; hall++) for (const t of l.tables.filter((x) => x.deck === hall)) expect([...SECTION_GAMES[hall], "dice", ...(hall === section ? ["allin"] : [])]).toContain(t.game);
       expect(games.filter((g) => g === "allin").length).toBeLessThanOrEqual(1);
-      if (seed > 6) continue;
+      if (seed > 3) continue; // a thousand more ships of every section are walked through in level.test.ts
       const at = reach(l);
       for (const t of [...l.tables, ...l.chores, { id: "lift", ...l.lift }, { id: "bell", ...l.bell }]) expect(at.some(([x, y, z]) => Math.hypot(x - t.x, z - t.z) < 2.3 && Math.abs(y - t.y) < 1), `${section}/${seed}/${t.id}`).toBe(true);
     }
@@ -90,9 +92,9 @@ describe("whole trip", () => {
     expect(g.room.state.rules).toMatchObject({ minutes: 5, difficulty: 1, money: 0, noLimit: true, marks: 4, harbour: 0 });
     g.send(1, { t: "rules", minutes: 3, difficulty: 1, money: 0, noLimit: false, endless: true, marks: 0, harbour: 0 }); expect(g.room.state.rules.endless).toBe(false);
   });
-  it("locks tables on the flooded deck until the diving bell is used", () => {
-    const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.deck === 0 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);
-    const t = g.room.level.tables.find((x) => x.deck === 0 && x.game === "helm")!; expect(g.st(t.id).flooded).toBe(true);
+  it("locks tables on the flooded floor until the diving bell is used", () => {
+    const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.y < 1 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);
+    const t = g.room.level.tables.find((x) => x.y < 1 && x.game === "helm")!; expect(g.st(t.id).flooded).toBe(true);
     g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(0);
     const p = g.room.player(g.ids[0])!; Object.assign(p.body, { x: t.x, y: 0, z: t.z + 1 }); p.pub.items = ["bell"]; g.send(0, { t: "use", slot: 0, yaw: 0, pitch: 0 }); g.run(0.1);
     expect(g.st(t.id).flooded).toBe(false); g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(1);
@@ -102,14 +104,14 @@ describe("whole trip", () => {
     g.send(0, { t: "bet", table: t.id, amount: 10, ...wishes[t.game] }); expect(g.st(t.id).bets).toHaveLength(0); expect(g.notes(0)).toContain("err.tooFar");
   });
   it("never lets the happy hour hit a table that cannot be used", () => {
-    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed }); g.startRound(); (g.room as unknown as { startEvent(e: string): void }).startEvent("happy"); const t = g.room.level.tables.find((x) => x.id === g.room.state.happyGame)!; expect(t.deck).toBeGreaterThan(0); expect(t.game).not.toBe("allin"); }
+    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed }); g.startRound(); (g.room as unknown as { startEvent(e: string): void }).startEvent("happy"); const t = g.room.level.tables.find((x) => x.id === g.room.state.happyGame)!; expect(t.y).toBeGreaterThan(1); expect(t.game).not.toBe("allin"); }
   });
   it("sends the crew to a meeting point that is not the start", () => {
     let seen = 0;
     for (let seed = 0; seed < 60 && seen < 5; seed++) {
       const g = setup(1, { seed }); g.startRound(); const t = g.room.state.tasks.find((x) => x.id === "meet"); if (!t) continue; seen++;
       g.run(20); expect(g.room.state.tasks.find((x) => x.id === "meet")!.done).toBe(false);
-      const [deck, x] = t.at!.split(":").map(Number); Object.assign(g.room.player(g.ids[0])!.body, { x, y: deck * 3.4, z: 5 }); g.run(4); expect(g.room.state.tasks.find((q) => q.id === "meet")!.done).toBe(true);
+      const [deck, , id] = t.at!.split(":"), at = g.room.level.zones.find((z) => z.deck === Number(deck) && z.id === id)!; Object.assign(g.room.player(g.ids[0])!.body, { x: at.x, y: at.y, z: at.z }); g.run(4); expect(g.room.state.tasks.find((q) => q.id === "meet")!.done).toBe(true);
     }
     expect(seen).toBeGreaterThan(2);
   });

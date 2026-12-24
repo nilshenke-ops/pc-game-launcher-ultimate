@@ -1,6 +1,7 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
 import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, SONG, UPGRADES, type GameId, type TaskId } from "../shared/balance";
 import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
+import { hallY, type TableSpot } from "../shared/level";
 import type { ActionId, BetInfo, DayRow, TableState } from "../shared/protocol";
 import { MODULES } from "./games";
 import { baseReset, type ActionData, type GameCtx } from "./games/types";
@@ -134,7 +135,9 @@ export abstract class RoomTables extends RoomBase {
   protected taskMarks = 0;
 
   // ───────────────────────── bets ─────────────────────────
-  protected isFlooded(id: string) { return this.level.tables.find((t) => t.id === id)?.deck === 0 && this.water() > FLOOD.depth && !((this.bellUntil.get(id) ?? 0) > this.now); }
+  /** Tables the water never reaches. */
+  protected dry(t: TableSpot) { return t.y > hallY(t.deck) + 1 || t.deck > 1 || (t.deck === 1 && this.level.halls < 3); }
+  protected isFlooded(id: string) { const t = this.level.tables.find((x) => x.id === id); return !!t && this.water(t.deck) - t.y > FLOOD.depth && !((this.bellUntil.get(id) ?? 0) > this.now); }
 
   protected onBet(p: Player, tableId: string, wish: number, all: boolean, pick: number, nums?: number[]) {
     const st = this.st, t = this.tables.find((x) => x.s.id === tableId), spot = this.level.tables.find((x) => x.id === tableId);

@@ -1,6 +1,7 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
 import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
-import { DECK_HEIGHT, HARBOUR, HULL_Z } from "../shared/level";
+import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY } from "../shared/level";
+import { groundAt } from "../shared/movement";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
@@ -11,8 +12,10 @@ export abstract class RoomDeck extends RoomShip {
   private hoopAt = new Map<string, number>();
   /** Loose things to throw, in the doorways where no furniture stands. */
   protected roundProps(): Prop[] {
-    return [this.prop("bottle", -6.2, 0.3, -2, "b1"), this.prop("bottle", 6.3, 0.3, -1.8, "b2"), this.prop("crate", 6, 0.4, 1.5, "c1"),
-      this.prop("crate", -6, 0.4, 1, "c2"), this.prop("ball", 5.8, 3.9, 0, "ball"), this.prop("bottle", -6, 3.7, 1, "b3")];
+    const out: Prop[] = [];
+    for (let h = 0; h < this.level.halls; h++) for (const [i, kind] of (["bottle", "crate", "ball", "bottle", "crate"] as const).entries())
+      out.push(this.prop(kind, (i % 2 ? 1 : -1) * (1.6 + this.rng.float()), hallY(h) + 0.4, 6 - i * 3, `${kind}${h}${i}`));
+    return out;
   }
 
   // ───────────────────────── reaching for things ─────────────────────────
@@ -124,7 +127,7 @@ export abstract class RoomDeck extends RoomShip {
   }
   /** A workplace that is only there during an event. It never stands in the hidden room. */
   private eventChore(id: string, kind: ChoreId, deck: number) {
-    const hide = this.level.secret, x = (hide?.deck === deck ? -hide.side : this.rng.int(2) ? 1 : -1) * 15, spot = { id, kind, x, y: deck * DECK_HEIGHT, z: HULL_Z, deck };
+    const free = this.level.spots!.filter((s) => s.deck === deck), at = free[this.rng.int(free.length)], spot = { id, kind, x: at.x, y: at.y, z: at.z, deck };
     this.dropEventChore(id);
     this.level.chores.push(spot);
     this.st.chores.push({ id, kind, readyAt: 0, at: [spot.x, spot.y, spot.z] });
@@ -136,7 +139,7 @@ export abstract class RoomDeck extends RoomShip {
   }
   /** After a restart: nobody is at work, and places of events are where they were. */
   protected settleChores() {
-    for (const c of this.st.chores) { delete c.by; delete c.until; if (c.at) this.level.chores.push({ id: c.id, kind: c.kind, x: c.at[0], y: c.at[1], z: c.at[2], deck: Math.round(c.at[1] / DECK_HEIGHT) }); }
+    for (const c of this.st.chores) { delete c.by; delete c.until; if (c.at) this.level.chores.push({ id: c.id, kind: c.kind, x: c.at[0], y: c.at[1], z: c.at[2], deck: hallOf(c.at[1]) }); }
   }
 
   protected updateChores() {
@@ -194,12 +197,12 @@ export abstract class RoomDeck extends RoomShip {
   protected startEvent(id: EventId) {
     const st = this.st;
     st.event = { id, until: this.now + EVENTS[id], from: this.now };
-    const wet = this.water() > 1;
+    const wet = this.water() > 1, halls = this.level.halls, hall = wet && halls > 1 ? 1 + this.rng.int(halls - 1) : this.rng.int(halls);
     if (id === "leak" || id === "safe") {
-      const at = this.eventChore(`event_${id}`, id, wet ? 1 : this.rng.int(2)); st.event.deck = at.deck;
+      const at = this.eventChore(`event_${id}`, id, hall); st.event.deck = at.deck;
       this.fx(`${id}_at`, { x: at.x, y: at.y, z: at.z });
     }
-    if (id === "jellies") st.event.deck = wet ? 1 + this.rng.int(2) : this.rng.int(3);
+    if (id === "jellies") st.event.deck = hall;
     if (id === "stowaway") this.hideStow();
     if (id === "seagull") {
       for (const p of this.players.values()) if (p.pub.hat) { p.pub.hat = false; if (++p.robbed === 2) this.feat("gull2", p.id); }
@@ -208,12 +211,12 @@ export abstract class RoomDeck extends RoomShip {
     let game = "";
     if (id === "happy") {
       // only tables that can really be used until the hour is over
-      const t = this.level.tables.filter((x) => x.deck > 0 && x.game !== "allin");
+      const t = this.level.tables.filter((x) => this.dry(x) && x.game !== "allin");
       const pick = t[this.rng.int(t.length)]; game = pick.game;
       st.happyGame = pick.id; st.happyUntil = st.event.until;
     }
     if (id === "moray") {
-      const t = this.level.tables.filter((x) => x.deck > 0 && x.game !== "allin" && x.id !== st.happyGame), pick = t[this.rng.int(t.length)]; game = pick.game;
+      const t = this.level.tables.filter((x) => this.dry(x) && x.game !== "allin" && x.id !== st.happyGame), pick = t[this.rng.int(t.length)]; game = pick.game;
       st.event.table = pick.id; st.event.deck = pick.deck;
     }
     this.note(`event.${id}`, { ...(game ? { game } : {}), ...(st.event.deck !== undefined ? { deck: st.event.deck + 1 } : {}) }, "info");
@@ -224,7 +227,7 @@ export abstract class RoomDeck extends RoomShip {
 
   // ───────────────────────── loose things ─────────────────────────
   protected updateProps() {
-    const water = this.water(), harbour = this.st.phase === "harbour";
+    const harbour = this.st.phase === "harbour";
     for (const o of this.props) {
       if (o.held) {
         const p = this.players.get(o.held);
@@ -233,7 +236,7 @@ export abstract class RoomDeck extends RoomShip {
         o.vx = o.vy = o.vz = 0;
         continue;
       }
-      const floating = water > o.y - 0.1;
+      const water = this.water(hallOf(o.y)), floating = water > o.y - 0.1;
       if (floating) { o.vy += (water - o.y) * 12 * DT; o.vy *= 0.92; o.vx *= 0.98; o.vz *= 0.98; }
       o.vy -= (floating ? 2 : 14) * DT;
       const speed = Math.hypot(o.vx, o.vz);
@@ -248,13 +251,12 @@ export abstract class RoomDeck extends RoomShip {
       const prevY = o.y;
       o.y += o.vy * DT;
       if (harbour) this.hoop(o, prevY);
-      let floor = -0.2;
-      for (const pl of this.level.platforms) if (o.x >= pl.x0 && o.x <= pl.x1 && o.z >= pl.z0 && o.z <= pl.z1 && pl.y <= prevY && pl.y > floor) floor = pl.y;
+      const floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
       if (o.y < floor + 0.2) { o.y = floor + 0.2; o.vy = Math.abs(o.vy) > 2 ? -o.vy * (o.kind === "ball" ? 0.62 : 0.4) : 0; o.vx *= 0.9; o.vz *= 0.9; }
       // nothing ever gets lost outside the walls
       const half = harbour ? HARBOUR.half : null;
       if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
-      if (o.y < -2 || Math.abs(o.x) > 18 || Math.abs(o.z) > 11.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
+      if (o.y < -2 || Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
       // walking into the ball kicks it
       if (o.kind === "ball") for (const q of this.players.values()) {
         const dx = o.x - q.body.x, dz = o.z - q.body.z, d = Math.hypot(dx, dz);

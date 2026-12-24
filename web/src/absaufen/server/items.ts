@@ -42,7 +42,7 @@ export abstract class RoomItems extends RoomDeck {
       }
       case "boots": p.bootsUntil = this.now + ITEMS.bootsSeconds * amp; break;
       case "bell": {
-        const spot = this.level.tables.filter((t) => t.deck === 0 && this.near(p, t.x, t.y, t.z, 6)).sort((a, b) => Math.hypot(a.x - p.body.x, a.z - p.body.z) - Math.hypot(b.x - p.body.x, b.z - p.body.z))[0];
+        const spot = this.level.tables.filter((t) => !this.dry(t) && this.near(p, t.x, t.y, t.z, 6)).sort((a, b) => Math.hypot(a.x - p.body.x, a.z - p.body.z) - Math.hypot(b.x - p.body.x, b.z - p.body.z))[0];
         if (!spot) return this.tell(p, "err.noTable");
         this.bellUntil.set(spot.id, this.now + ITEMS.bellSeconds * amp);
         break;

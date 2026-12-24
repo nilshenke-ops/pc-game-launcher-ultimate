@@ -2,8 +2,9 @@
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
 import { bonusPay, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, SONG, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
-import { buildLevel, CABIN, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
-import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
+import { buildLevel } from "../../shared/halls";
+import { CABIN, FINALE_Y, HALLS, hallOf, hallY, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
+import { dampness, newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing, type Language } from "../i18n";
@@ -20,7 +21,9 @@ import { Extras } from "./extras";
 import { Fx } from "./fx";
 import { InputManager, type Action } from "./input";
 import { haloTexture, PAL, solid, U, waterMaterial } from "./materials";
-import { CHORE_MODEL, deckOf, Ship } from "./ship";
+import { CHORE_MODEL, deckOf, floorOf, Ship } from "./ship";
+import { HALL_U } from "./hall";
+import { LOOKS_OF } from "./paint";
 import { Stage, type StageKind } from "./stage";
 import { makeView, type TableView, type ViewCtx } from "./tables";
 import { Sheets } from "./tableview";
@@ -36,7 +39,9 @@ interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 /** Colours of the air: harbour in the evening, promenade, engine world, ballroom, vault under the sea */
-const AIR = { harbour: ["#5F6F86", "#E8C6B8", "#5C4A48"], lobby: ["#12424B", "#A5D8D8", "#6B5340"], run: [["#12424B", "#A5D8D8", "#6B5340"], ["#3A1F1C", "#F2B596", "#5A3A30"], ["#2C1A36", "#E2C2E0", "#6A4038"], ["#07304A", "#8FD8F2", "#2F4A5C"]] };
+interface Air { fog: string; sky: string; ground: string; light: number; near: number; far: number }
+const AIR: Record<"harbour" | "lobby" | "captain", Air> = { harbour: { fog: "#5F6F86", sky: "#E8C6B8", ground: "#5C4A48", light: 1.5, near: 26, far: 110 }, lobby: { fog: "#12424B", sky: "#BFE6E6", ground: "#8A6B50", light: 1.9, near: 14, far: 50 }, captain: { fog: "#12424B", sky: "#FFE2C0", ground: "#6B5340", light: 1.9, near: 20, far: 60 } };
+const AIR_OF: Air[] = LOOKS_OF.map((l) => ({ fog: l.fog, sky: l.sky[0], ground: l.ground, light: l.light, near: 30, far: 120 }));
 const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
 
 const WATCH = ["sharp", "shadows", "particles", "bright"] as const;
@@ -91,16 +96,16 @@ export class World {
     this.key.shadow.bias = -0.002; this.key.shadow.normalBias = 0.03; this.key.shadow.camera.near = 0.4; this.key.shadow.camera.far = 14;
     scene.add(this.hemi, this.key, this.key.target);
     this.waterMat = waterMaterial();
-    const geo = new THREE.PlaneGeometry(36, 22, fancy(quality) ? 60 : 24, fancy(quality) ? 36 : 16); geo.rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(40, 30, fancy(quality) ? 60 : 24, fancy(quality) ? 44 : 18); geo.rotateX(-Math.PI / 2);
     this.water = new THREE.Mesh(geo, this.waterMat); this.water.renderOrder = 2; this.water.visible = false;
     this.fx = new Fx(assets, this.mat);
     this.finish(); this.unwatch = useSettings.subscribe((a, b) => { if (WATCH.some((k) => a[k] !== b[k])) this.finish(); });
     this.stage = new Stage(assets, this.mat, this.fx);
     scene.add(this.water, this.fx.root, this.stage.root);
-    camera.near = 0.05; camera.far = 90; camera.rotation.order = "YXZ";
+    camera.near = 0.05; camera.far = 120; camera.rotation.order = "YXZ";
     this.input = new InputManager(gl.domElement, (a) => this.action(a), (k) => this.work(k));
     this.voice = new Voice((m) => this.net?.send(m), sound);
-    this.setLevel("attract", buildLevel(4, 0), "run");
+    this.setLevel("attract", buildLevel(4, 3), "run");
     this.lateRooms();
     void assets.extra(import.meta.env.BASE_URL, "clothes").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
     if (localStorage.getItem("pgl.absaufen.debug") === "1") (window as unknown as { __absaufen: unknown }).__absaufen = { world: this, ui, setUi, setLang: (lang: Language) => useSettings.getState().set({ lang }) };
@@ -151,11 +156,11 @@ export class World {
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
     this.stage.setLevel(kind);
-    this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo);
+    this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo, fancy(this.quality), key === "attract" ? 0 : level.section);
     this.scene.add(this.ship.root);
     if (kind === "run") { this.extras = new Extras(this.assets, level, this.mat, this.flashMat); this.scene.add(this.extras.root); }
     this.placeTables();
-    for (const c of level.chores) this.addChore(c.id, c.kind, c.x, c.y, c.z);
+    for (const c of level.chores) this.addChore(c.id, c.kind, c.x, c.y, c.z, c.rot);
     if (kind === "run") {
       const g = new THREE.Group(), base = new THREE.Mesh(this.assets.geometry("lever_big"), this.mat), arm = new THREE.Mesh(this.assets.geometry("lever_arm"), this.flashMat);
       arm.position.y = 0.45; arm.name = "arm"; g.add(base, arm); g.position.set(level.lever.x, level.lever.y, level.lever.z); g.scale.setScalar(1.3);
@@ -171,12 +176,11 @@ export class World {
       name: (id) => ui().state?.players.find((p) => p.id === id)?.name ?? "", color: (id) => ui().state?.players.find((p) => p.id === id)?.color ?? 0 };
     for (const t of this.level.tables) { const v = makeView(ctx, t); this.views.set(t.id, v); this.scene.add(v.root); }
   }
-  private addChore(id: string, kind: string, x: number, y: number, z: number) {
+  private addChore(id: string, kind: string, x: number, y: number, z: number, rot?: number) {
     if (this.chores.has(id)) return;
     const mesh = new THREE.Mesh(this.assets.geometry(CHORE_MODEL[kind as keyof typeof CHORE_MODEL]), this.flashMat);
-    const hull = Math.abs(z) > 9;
-    mesh.position.set(x, y + (kind === "porthole" ? 0.38 : 0), hull ? Math.sign(z) * (kind === "porthole" ? 10.78 : 10.65) : z);
-    mesh.rotation.y = z > 9 || ["coal", "glasses", "pipes", "freight"].includes(kind) ? Math.PI : 0; mesh.castShadow = true; // the front looks into the room
+    mesh.position.set(x, y + (kind === "porthole" ? 0.38 : 0), z);
+    mesh.rotation.y = (rot ?? 0) + (["coal", "glasses", "pipes", "freight"].includes(kind) ? Math.PI : 0); mesh.castShadow = true; // the front looks into the room
     this.scene.add(mesh);
     this.chores.set(id, { mesh, pos: new THREE.Vector3(x, y, z), kind, spray: 0 });
   }
@@ -358,6 +362,7 @@ export class World {
     let text = T.notes[key] ?? "";
     const q: Record<string, string | number> = { ...p };
     if (p.game) q.game = gameName(String(p.game));
+    if (p.deck) q.hall = T.decks[Number(p.deck) - 1] ?? "";
     if (p.item) q.item = thing(String(p.item))[0];
     if (p.chore) q.chore = T.chores[p.chore as ChoreId] ?? "";
     if (p.task) { const t = ui().state?.tasks.find((x) => x.id === p.task); q.task = taskText(t ?? { id: p.task as never }); }
@@ -624,7 +629,7 @@ export class World {
   }
 
   private aimPoint(): THREE.Vector3 {
-    const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = this.kind !== "run" ? 0 : deckOf(this.body.y) === 3 ? FINALE_Y : deckOf(this.body.y) * DECK_HEIGHT;
+    const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = this.kind !== "run" ? 0 : floorOf(deckOf(this.body.y));
     let t = 12;
     if (d.y < -0.02) t = Math.min(t, (floor + 0.1 - c.position.y) / d.y);
     if (d.y > 0.02) t = Math.min(t, (floor + 3 - c.position.y) / d.y);
@@ -687,8 +692,8 @@ export class World {
     }
     if (this.kind === "run" && s.lift && this.level.doors) {
       const l = s.lift, deck = deckOf(y), now = this.serverNow(), moving = l.closeAt !== undefined && now >= l.closeAt;
-      if (inCabin(x, y, z, deck)) { if (!moving) { const to = l.to === undefined || l.closeAt === undefined ? (l.deck + 1) % 3 : [1, 2].map((i) => (l.to! + i) % 3).find((d) => d !== l.deck)!; best = { kind: "lift", id: "in", label: fmt(P.lift, { n: to + 1 }) }; } }
-      else if (deck < 3 && (moving || l.closeAt !== undefined || l.deck !== deck) && l.to !== deck && l.next !== deck) test(1.55, y, CABIN.z0 - 0.02, 1.8, 0.1, 0, 1, () => ({ kind: "lift", id: "call", label: P.liftCall }));
+      if (inCabin(x, y, z, deck)) { if (!moving) { const n = this.level.halls, to = n < 2 ? 0 : l.to === undefined || l.closeAt === undefined ? (l.deck + 1) % n : [1, 2].map((i) => (l.to! + i) % n).find((d) => d !== l.deck) ?? l.deck; best = { kind: "lift", id: "in", label: fmt(P.lift, { hall: T.decks[to] }) }; } }
+      else if (deck < this.level.halls && (moving || l.closeAt !== undefined || l.deck !== deck) && l.to !== deck && l.next !== deck) test(1.55, y, CABIN.z0 - 0.02, 1.8, 0.1, 0, 1, () => ({ kind: "lift", id: "call", label: P.liftCall }));
       const c = this.level.secret;
       if (c && s.secret && free && c.deck === deck) {
         if (!s.secret.by) test(c.clue.x, c.clue.y, c.clue.z, 1.7, 0.4, 0, 1, () => ({ kind: "secret", id: "wall", label: P.secretWall, hint: P.secretHint }));
@@ -708,9 +713,9 @@ export class World {
     const u = ui(), s = u.state, playing = u.screen === "game" && s !== null;
     this.input.poll(dt);
     const now = this.serverNow();
-    if (this.kind === "run") setGates(this.level, s?.lift ?? { deck: 1 }, !!s?.secret?.by, now);
+    if (this.kind === "run") setGates(this.level, s?.lift ?? { deck: this.level.section }, !!s?.secret?.by, now);
     if (u.job && u.overlay !== "none") this.stopWork();
-    if (s?.lift?.closeAt !== undefined && now > s.lift.closeAt && now < (s.lift.openAt ?? 0) && this.kind === "run" && [0, 1, 2].some((d) => inCabin(this.body.x, this.body.y, this.body.z, d))) this.shake = Math.max(this.shake, 0.16);
+    if (s?.lift?.closeAt !== undefined && now > s.lift.closeAt && now < (s.lift.openAt ?? 0) && this.kind === "run" && [0, 1, 2, 3].some((d) => inCabin(this.body.x, this.body.y, this.body.z, d))) this.shake = Math.max(this.shake, 0.16);
     let passenger: TableView["passenger"] = null;
     for (const v of this.views.values()) passenger ??= v.passenger;
     this.updateDuets(dt); this.playBeat();
@@ -725,18 +730,21 @@ export class World {
       v.tick(t, now, dt);
       // the sign helps to find a table; next to it the button already says the name
       if (ui().table === t.id) v.who.visible = false;
-      v.sign.visible = ui().table !== t.id && Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z) > 4.2 && Math.abs(v.root.position.y - this.camera.position.y + 1.4) < 2.4;
+const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z);
+      v.root.visible = this.kind === "run" && Math.abs(v.root.position.y - this.camera.position.y) < 7; // only the tables of this hall
+      v.sign.visible = ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(2.6, far / 8))); // readable right across the hall
     }
     this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid));
     this.updateChores(s, now, dt);
-    this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), Math.abs(this.camera.position.z) > 5.4);
+    this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2));
     this.updateMood(s, now, dt); this.updateParty(dt);
     this.updateCamera(dt, passenger);
     this.updateGulls(dt);
     this.fx.update(dt, this.camera);
     if (this.guideAt && this.guideMark) this.guideMark.position.set(this.guideAt.x, this.guideAt.y + 2.1 + (settings().lessShake ? 0 : Math.sin(this.time * 3.5) * 0.12), this.guideAt.z);
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
-    this.ship?.update(this.camera, 1);
+    if (s?.lift?.to !== undefined && this.kind === "run" && s.lift.deck === deckOf(this.body.y)) this.ship?.prepare(s.lift.to); // the next hall is ready when the doors open
+    this.ship?.update(this.camera, this.time, dt, s);
     if (this.takePhoto >= 0) {
       const amount = this.takePhoto, old = ui().picture; this.takePhoto = -1; this.shotOf = null; /* the own photo beats the automatic one of the same win */ if (this.hands) this.hands.root.visible = false;
       this.gl.render(this.scene, this.camera); const src = picture(this.gl.domElement); keep(src);
@@ -782,7 +790,7 @@ export class World {
     this.off.multiplyScalar(Math.exp(-dt * 11));
   }
   private flush() { while (this.outbox.length) this.net?.send({ t: "q", q: this.outbox.splice(0, 4) }); }
-  private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds) : s?.phase === "payday" ? 0.9 : -1; }
+  private waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds, hallOf(this.body.y), this.level.halls) : -1; }
 
   private updateRemotes(dt: number, t: number, passenger: TableView["passenger"]) {
     for (const [id, r] of this.remotes) {
@@ -831,7 +839,7 @@ export class World {
   previewYaw = 0.12;
   preview(e: EmoteId | null) { this.myEmote = e ?? EMOTES[Math.floor(Math.random() * EMOTES.length)]; this.myEmoteUntil = this.time + 1.6; }
 
-  private ground(x: number, y: number, z: number) { return groundAt(this.level, this.kind, x, y, z, inBoat(x, z)); }
+  private ground(x: number, y: number, z: number) { return groundAt(this.kind, x, y, inBoat(x, z)); }
   private footsteps(r: { step: number; grounded: boolean; x: number; y: number; z: number }, speed: number, flags: number, dt: number) {
     const g = (flags & FLAG.grounded) > 0, at = { x: r.x, y: r.y, z: r.z };
     if (g && !r.grounded) this.sound.play("land", at, { gain: 0.6 });
@@ -903,28 +911,29 @@ export class World {
     const left = this.timeLeft(), share = this.share(), flood2 = s?.phase === "round" && share < 1 / 3;
     U.uAlarm.value += ((flood2 ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
     // water
-    let w = playingWater(s, left);
+    const hall = hallOf(this.body.y);
+    let w = playingWater(s, left, hall, this.level.halls);
     if (s?.phase === "result" && s.ending === "sunk") w = Math.min(this.body.y + 2.6, this.body.y - 1.5 + (this.time - this.sinkAt) * 0.5);
-    if (!s) w = 0.35;
     w = Stage.flood(s, now) ?? w;
     this.waterNow = w; U.uWater.value = w;
+    const damp = s?.phase === "round" && this.kind === "run" ? dampness(left, s.roundSeconds, hall) : w > hallY(hall) - 0.02 ? 1 : 0; U.uDamp.value = damp;
     const sea = this.kind === "harbour"; // here the water is the open sea around the pontoons
-    this.water.visible = sea || w > -0.02; this.water.position.y = sea ? -0.42 : w; this.water.scale.setScalar(sea ? 4 : 1);
+    this.water.visible = sea || damp > 0; this.water.position.y = sea ? -0.42 : damp < 1 ? hallY(hall) + 0.02 : w; this.waterMat.uniforms.uWaves.value = damp < 1 && !sea ? 0 : 1; this.water.scale.setScalar(sea ? 4 : 1);
     const under = this.camera.position.y < w - 0.02 && !sea && this.water.visible;
     this.waterMat.uniforms.uEye.value = under ? 1 : 0; this.waterMat.uniforms.uSea.value = sea ? 1 : 0;
     if (under !== this.underwater) { this.underwater = under; this.sound.underwater(under); setUi({ underwater: under }); if (under) this.fx.splash(this.v.copy(this.camera.position).setY(w).clone(), 10); }
     const fog = this.scene.fog as THREE.Fog;
-    const air = this.kind === "run" ? AIR.run[this.level.section] : AIR[this.kind];
-    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air[0]); fog.near = under ? 1.5 : sea ? 26 : 14; fog.far = under ? 17 : sea ? 110 : 50;
-    this.hemi.color.set(air[1]); this.hemi.groundColor.set(air[2]);
+    const deck = deckOf(this.camera.position.y - 1.2), air = this.kind !== "run" ? AIR[this.kind] : deck < HALLS ? AIR_OF[deck] : AIR.captain;
+    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air.fog); fog.near = under ? 1.5 : air.near; fog.far = under ? 17 : air.far; HALL_U.uAlarm.value = U.uAlarm.value;
+    this.hemi.color.set(air.sky); this.hemi.groundColor.set(air.ground);
     (this.scene.background as THREE.Color).copy(fog.color);
     if (under && Math.random() < dt * 5) this.fx.bubble(this.v.set(0, -0.1, -0.6).applyQuaternion(this.camera.quaternion).add(this.camera.position).clone());
     // one real light with shadows follows the lamp you stand under
-    const near = this.ship?.nearestLamp(this.camera.position.x, this.camera.position.y - 1.2, this.camera.position.z);
+    const near = this.ship?.nearestLamp(this.camera.position.x, this.camera.position.z);
     if (near) { this.lamp.lerp(this.v.set(near.x, near.y + 0.35, near.z), Math.min(1, dt * 3)); this.key.color.lerp(near.color, Math.min(1, dt * 3)); }
     this.key.position.copy(this.lamp); this.key.target.position.set(this.lamp.x, this.lamp.y - 3, this.lamp.z + 0.01);
     this.key.intensity = (fancy(this.quality) ? 30 : 34) * this.power;
-    this.hemi.intensity = (fancy(this.quality) ? 1.5 : 1.95) * (0.3 + 0.7 * this.power);
+    this.hemi.intensity = air.light * (fancy(this.quality) ? 1 : 1.3) * (0.3 + 0.7 * this.power);
     // music follows the water
     const phase = s?.phase;
     const here = SECTION_THEME[this.level.section] ?? "main", rush = phase === "round" && !!s?.rules.minutes && left <= 60 || ev === "band";
@@ -952,9 +961,9 @@ export class World {
     if (Math.abs(c.fov - portrait) > 0.1) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you;
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
-      const t = this.time * 0.05, table = this.level.tables.find((x) => x.game === "helm" || x.game === "crabs") ?? this.level.tables[0];
-      c.position.set(table.x + Math.sin(t) * 1.6 + 1.2, 1.75 + Math.sin(this.time * 0.6) * 0.05, table.z + 4.6);
-      c.rotation.set(-0.1, 0.2 + Math.sin(t) * 0.18, Math.sin(this.time * 0.6) * 0.012);
+      const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
+      c.position.set(Math.sin(t) * 3, hallY(hall) + 2.6 + Math.sin(this.time * 0.6) * 0.05, 11.2);
+      c.rotation.set(0.02, Math.sin(t * 1.3) * 0.22, Math.sin(this.time * 0.6) * 0.012);
       return;
     }
     const shot = this.stage.shot(s, this.serverNow(), this.time);
@@ -1090,7 +1099,7 @@ export class World {
     for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
     this.endParty(); this.hushUntil = this.gloomUntil = this.cheerUntil = 0; this.shotOf = null; this.takePhoto = -1;
     this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
-    this.setLevel("attract", buildLevel(4, 0), "run");
+    this.setLevel("attract", buildLevel(4, 3), "run");
   }
   dispose() {
     if (this.voice.on) { this.voice.disable(); pushNote(T.gfx.voice, "info"); }
@@ -1105,4 +1114,4 @@ export class World {
   }
 }
 const HARBOUR_CLOSE: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan", "book"];
-function playingWater(s: GameState | null, left: number) { return s?.phase === "round" ? waterLevel(left, s.roundSeconds) : s?.phase === "payday" ? 0.9 : s?.phase === "briefing" ? -0.05 : -1; }
+function playingWater(s: GameState | null, left: number, hall: number, halls: number) { return s?.phase === "round" ? waterLevel(left, s.roundSeconds, hall, halls) : hallY(hall) - 1; }
