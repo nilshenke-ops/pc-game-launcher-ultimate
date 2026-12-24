@@ -1,28 +1,26 @@
 {
-  "version": "3.232.0",
+  "version": "3.233.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion.exe",
-  "size": 142947687,
-  "sha256": "cafaa4c768412f4bff1934296d84288050eb9669ca64fb46e79d6bd6fe9820f6",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion.exe",
+  "size": 142963101,
+  "sha256": "5678107cf6cc77458cf71cf77846e03b4667bac77d6fd5ef838cdaf0694af68b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.232.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion-3.232.0-win-x64.zip",
-    "size": 137218406,
-    "sha256": "e843d5fba851a89550651f27d9e9ab1f5ebb04d290f28fafb5869ff09b6a954f"
+    "fileName": "PCGameLauncherCompanion-3.233.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion-3.233.0-win-x64.zip",
+    "size": 137233730,
+    "sha256": "17de099265f124defd45d3b80eb66c0443c0d96a4c0df451caa1593d87c6893f"
   },
-  "notes": "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr. · **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.",
+  "notes": "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots. · **NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.",
-      "**Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel."
+    "neu": [
+      "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots."
     ],
-    "behoben": [
-      "**Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.",
-      "**Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld."
-    ]
+    "verbessert": [
+      "**NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte."
+    ],
+    "behoben": []
   },
-  "signature": "Dvbp2cfeYexIFfT3OJg9irwfuQw/A2GPc7si+kND8bz5/uHZxDgNtCgnoRHIE/duigU1sDzf5j33fP4jt6FM9w=="
+  "signature": "zU/jmuFGNopkV6Su4oE/ypDjPa/3wKvM4AI6SKOPy4xWsx5vPX16L3EJfITMt4yE5Xq09U1/isAQ5lb0NTsiyQ=="
 }

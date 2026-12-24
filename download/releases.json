@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.233.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion.exe",
+    "size": 142963101,
+    "sha256": "5678107cf6cc77458cf71cf77846e03b4667bac77d6fd5ef838cdaf0694af68b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.233.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion-3.233.0-win-x64.zip",
+      "size": 137233730,
+      "sha256": "17de099265f124defd45d3b80eb66c0443c0d96a4c0df451caa1593d87c6893f"
+    },
+    "notes": "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots. · **NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte.",
+    "changes": {
+      "neu": [
+        "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots."
+      ],
+      "verbessert": [
+        "**NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte."
+      ],
+      "behoben": []
+    },
+    "signature": "zU/jmuFGNopkV6Su4oE/ypDjPa/3wKvM4AI6SKOPy4xWsx5vPX16L3EJfITMt4yE5Xq09U1/isAQ5lb0NTsiyQ=="
+  },
+  {
     "version": "3.232.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1378,29 +1404,5 @@
       "behoben": []
     },
     "signature": "5pGhKnJ1dB5QLDN2404T3tgB3Thb2IjnoP6gEhza2xunQHiKmDGeYHErb2UJm/aKPX/jlQaXhw7KnyxKlmpHQA=="
-  },
-  {
-    "version": "3.188.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion.exe",
-    "size": 109590767,
-    "sha256": "5004989e31c19007ba8100891536b8600711a8cdbc91d2d301501879409107b3",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.188.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.188.0/PCGameLauncherCompanion-3.188.0-win-x64.zip",
-      "size": 103851668,
-      "sha256": "2606be98ac5e77fa2217edcb733d7e3bd65066701d9ea9ef5b225a52910b3926"
-    },
-    "notes": "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“.",
-    "changes": {
-      "neu": [
-        "JARVIS beantwortet Fragen zum eigenen Spielverlauf sofort: „Was habe ich zuletzt gespielt?“, „Was ist mein meistgespieltes Spiel?“, „Wie lange habe ich Minecraft gespielt?“, „Wie viel Spielzeit habe ich insgesamt?“. Das geht auch bei ausgeschaltetem PC aus der Cloud-Kopie auf dem Gerät – ohne KI-Dienst und ohne Wartezeit. Vorher hieß es bei „Spielzeit“ nur „Das misst der PC“."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "r/cZbeKpjF88gWrYu1HiUZyT5FWjlozHPEa9GaGQFuCIWuGwwqRWpURR3ug50FLfPsNGEnlsmFYaBL+xUJCctg=="
   }
 ]
