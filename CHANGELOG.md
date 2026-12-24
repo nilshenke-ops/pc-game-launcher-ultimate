@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.239.0 – 2026-12-24
+
+### Neu
+- **Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken
+- **Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht
+- **Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi
+
 ## 3.238.0 – 2026-12-24
 
 ### Neu
