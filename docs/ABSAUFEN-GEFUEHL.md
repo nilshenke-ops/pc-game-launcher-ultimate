@@ -86,10 +86,10 @@ Nicht übernommen: Namen, Figuren, Räume, Geräte, Schriftzüge und Musik des V
 ### 15 Prüfung
 - [x] 243 Regeltests grün · [x] jeder Tisch nur über 3D-Knöpfe, nur Tastatur, Controller, Touch · [x] zwei gleichzeitig: Kasse stimmt
 - [x] 1.000 Auslosungen je Abschnitt · [x] Umfallen/Tragen/Werfen an 200 Stellen je Halle · [x] Balance 10.000 Fahrten je Zeile
-- [x] ganze Fahrt allein, zu zweit, zu sechst · [ ] Bilder jeder Halle, jedes Tisches, jedes Gegenstands in vier Größen · [x] Zuschauertest je Halle
+- [x] ganze Fahrt allein, zu zweit, zu sechst · [x] Bilder jeder Halle, jedes Tisches, jedes Gegenstands in vier Größen (1920×1080, 1280×720, 1180×820, 844×390), keine Überlappung · [x] Zuschauertest je Halle
 
 ### 16 Abschluss
-- [ ] alte Spielstände laden, 14 Sprachen vollständig · [ ] Konsole ohne Fehler · [ ] absaufen.js, CHANGELOG, VERSION, CREDITS, ABSAUFEN.md, VERGLEICH, Kachelbilder aktuell · [ ] auf main, veröffentlicht, live mit zwei Fenstern geprüft
+- [x] alte Spielstände laden (vier mit 3.231 erzeugte Fahrten als Test), 14 Sprachen vollständig · [x] Konsole ohne Fehler · [x] absaufen.js, CHANGELOG, VERSION, CREDITS, ABSAUFEN.md, VERGLEICH, Kachelbilder aktuell · [ ] auf main, veröffentlicht, live mit zwei Fenstern geprüft
 
 ## Messwerte
 
