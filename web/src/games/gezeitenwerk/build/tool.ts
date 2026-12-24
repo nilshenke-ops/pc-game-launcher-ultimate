@@ -14,7 +14,7 @@ import { floorAt, ray, type Hit } from "../player/space";
 import type { History } from "./history";
 export type Mode = "none" | "place" | "line" | "wire" | "remove" | "select" | "paste" | "move" | "paint";
 export interface Aim { x: number; y: number; z: number; dx: number; dy: number; dz: number; yaw: number }
-const GOOD = "#7be0c3", BAD = "#f2745f", WARN = "#e0b45e", norm = (a: number) => ((a % 360) + 360) % 360, DEG = Math.PI / 180;
+const GOOD = "#4db4ff", BAD = "#ff5a3c", WARN = "#ffc23c", norm = (a: number) => ((a % 360) + 360) % 360, DEG = Math.PI / 180;
 interface Spot { x: number; y: number; z: number; rot: number; node?: number }
 export class BuildTool {
   mode: Mode = "none"; def: BuildDef | null = null; rot = 0; mat = 0; col?: number; snap = true; lift = 0; like?: Partial<Ent>; hit: Hit | null = null; why: string | null = null; cost: [string, number][] = []; spots: Spot[] = []; note = ""; marks = new Set<number>(); area = false; bp: Blueprint | null = null; range = 26; endRot = 0; from: End | null = null; wireFrom: { id: number; p: number } | null = null; private drag: Spot | null = null; private corner: { x: number; y: number; z: number } | null = null; moving: Ent | null = null; len = 0; paintCol = 0;

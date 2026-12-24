@@ -16,3 +16,6 @@
 - **Eingedeichtes Wasser:** hinter einem neuen Deich bleibt höchstens der Stand einer normalen Flut stehen, das Schöpfwerk senkt ihn bis unter den Boden. Die Meeresfläche wird dort nicht gezeichnet, solange der Pegel unter der Deichkrone liegt.
 - **Gamepad in Fenstern:** der Fokus springt zum nächsten Element in Richtung des Sticks. Die Sterne für Favoriten auf den Kacheln lässt er aus, sonst wäre jeder zweite Schritt ein Stern.
 - **Salzterrassen:** die Stufen haben sanftere Kanten, damit sie auf dem 4-m-Gitter nicht zacken.
+- **Grafikstil (3.240.0):** nah an Satisfactory als Vorbild: orange lackiertes Blech auf dunklem Stahl, Warnstreifen, achteckige Bandöffnungen, blaues Bauhologramm, dunkelgraue eckige Fenster. Offizielle Bilder dienten nur als Stilvorlage. Modelle, Texturen, Namen und Klänge sind selbst gemacht, es liegen keine fremden Bilder im Projekt.
+- **Schrift:** Atkinson Hyperlegible (SIL Open Font License) statt Overlock, gut lesbar und schon Teil der Webseite.
+- **Rauch und Dampf** gibt es nur an laufenden Maschinen in der Nähe, damit er zugleich zeigt, was arbeitet.

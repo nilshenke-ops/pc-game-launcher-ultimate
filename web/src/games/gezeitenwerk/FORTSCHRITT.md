@@ -39,6 +39,8 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
 - [x] Speichern und Laden im Browser: derselbe Stand
 - [x] 500 Maschinen, 500 Bänder, 2.000 Waren auf Bändern: 0,5 bis 1,7 ms je Simulationsschritt (erlaubt sind 50 ms), 6 bis 19 ms Rechenzeit je Bild
 - [x] 500 Maschinen und 6.000 Waren auf Bändern: 0,6 ms je Simulationsschritt, 5 bis 6 ms Rechenzeit je Bild (das erste Bild 32 ms)
+- [x] Neuer Grafikstil (3.240.0): Gebäude, Bänder, Rohre, Pflanzen, Himmel bei Tag und Nacht, Bauhologramm, Hand und ein Teil der Fenster auf Bildern angesehen
+- [x] Neuer Grafikstil im Vergleich: der Prüfrechner (ohne Grafikkarte) braucht rund 20 % länger je Bild, fast nur wegen des dichteren Grases. 500 Maschinen und 2.000 Waren: 536 Zeichenaufrufe, 1,9 Mio. Dreiecke, 0,5 ms je Simulationsschritt, 4 bis 19 ms Rechenzeit je Bild
 - [ ] Bildrate auf echter Grafikkarte (der Prüfrechner zeichnet ohne Grafikkarte)
 - [x] 30 Spielminuten im Zeitraffer: 0 Fehler, Speicher 13,9 → 15,4 MB
 - [x] Einzeldatei startet per `file://` ohne einen einzigen Netzzugriff

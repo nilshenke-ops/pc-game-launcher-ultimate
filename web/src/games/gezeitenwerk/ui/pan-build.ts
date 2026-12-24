@@ -11,7 +11,7 @@ import { btn, div, h, put, span, sym } from "./dom";
 import { num, t } from "./i18n";
 import { bag, head, list, needs, rates, recipeName, slot, tabs, type PanelCtx, type PanelDef, type PanelFn } from "./panels";
 const CATS: Cat[] = ["produktion", "logistik", "energie", "fluessig", "transport", "architektur", "wasser", "speziell", "zier"];
-const stColor: Record<string, string> = { run: "#7be0c3", wait: "#e0b45e", full: "#f2745f", nopower: "#5b6b6e", flood: "#58a5d6", off: "#5b6b6e", norecipe: "#e0b45e", nofuel: "#e0b45e", idle: "#8fa39f" };
+const stColor: Record<string, string> = { run: "#6fd68a", wait: "#ffa63d", full: "#ff6a3c", nopower: "#6b7278", flood: "#58a5d6", off: "#6b7278", norecipe: "#ffa63d", nofuel: "#ffa63d", idle: "#9aa1a6" };
 const state = (c: PanelCtx, e: Ent) => { const s = span("state", c.live.text(() => t(`st.${e.st}`))); c.live.run(() => s.style.setProperty("--sc", stColor[e.st])); return s; };
 
 function inv(c: PanelCtx): PanelDef {

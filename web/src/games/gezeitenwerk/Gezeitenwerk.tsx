@@ -12,5 +12,5 @@ export default function Gezeitenwerk() {
     const g = new Game(root); let gone = false; g.onExit = () => go.current("/minispiele"); void g.boot();
     return () => { if (gone) return; gone = true; document.title = title; void Promise.resolve(g.leave()).catch(() => 0).finally(() => { g.dispose(); root.remove(); }); };
   }, []);
-  return <div ref={el} style={{ position: "absolute", inset: 0, background: "#0a3038" }} />;
+  return <div ref={el} style={{ position: "absolute", inset: 0, background: "#202427" }} />;
 }
