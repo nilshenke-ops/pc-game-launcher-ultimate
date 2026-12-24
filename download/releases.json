@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.229.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion.exe",
+    "size": 141605567,
+    "sha256": "4ab3a674e8fcf9ade9eb31ec50ffc2e5045ddab4a516a2d6ec548b0186a247cd",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.229.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion-3.229.0-win-x64.zip",
+      "size": 135755744,
+      "sha256": "0a7f3db1f3cda13ba3b8393443c29c0ec32ea5560175d97513b708085373541b"
+    },
+    "notes": "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar. · **NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand.",
+    "changes": {
+      "neu": [
+        "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar.",
+        "**NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "**NULLPEGEL – Werft:** Metalltüren sehen jetzt wie Stahlblech aus, nicht mehr fleckig."
+      ]
+    },
+    "signature": "zurOmJzM0WDejWwwsCbNOqC8u/N+poXGd7ZGKWB8ahqsOkNZPUsGg5eJuWKsVX0yQmajirFEHDCHstBzi/Xz6w=="
+  },
+  {
     "version": "3.228.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1363,30 +1390,5 @@
       ]
     },
     "signature": "qze8H2B4V+FsITxKrsLhl8+Tre2V0eSJMicqn2xOT1yKKhKh83RIRStmNllAWZ/peVbKQV2am5DjL1r+OdRhYg=="
-  },
-  {
-    "version": "3.184.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion.exe",
-    "size": 109586633,
-    "sha256": "88d01884f1e9aabc04bd0b4d844b9c5337311fc46caf41757be5e2676ca18690",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.184.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.184.0/PCGameLauncherCompanion-3.184.0-win-x64.zip",
-      "size": 103847174,
-      "sha256": "5af367c4e6697d64aed12f186d9a0e77e1fa8f8b92608a50f67c239c063bcdd4"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Anmelden mit falschem Passwort: Der Dialog sagt jetzt ehrlich „nicht gefunden – oder Passwort falsch“ (die Cloud verrät aus Sicherheitsgründen nicht, ob ein Name existiert), statt „gibt es noch nicht“ zu behaupten.",
-        "Spielebibliothek und „Zuletzt gespielt“ fehlten in der Cloud, weil sich der PC nur mit einem Gerät mit Admin-Recht mit dem Konto verbinden ließ – ein normal gekoppeltes iPad hat dieses Recht nicht. Jetzt reicht das Standard-Recht „Verwalten“, um einen noch nicht verbundenen PC mit dem eigenen Konto zu verbinden; der PC zeigt dazu einen Hinweis. Ein PC, der schon mit einem anderen Konto verbunden ist, lässt sich weiterhin nur mit Admin-Recht umstellen."
-      ]
-    },
-    "signature": "5HvoIyUnMOK9ltXWzAt0ZVCiVDlQJ/zc12+UC01xg8DnjUYsQt6PJV1HsCwDYImWJyzswFYh054QgfOmYBFHTg=="
   }
 ]

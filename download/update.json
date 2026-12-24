@@ -1,27 +1,27 @@
 {
-  "version": "3.228.0",
+  "version": "3.229.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion.exe",
-  "size": 141605480,
-  "sha256": "7c3e30c9662d5c9f9267a1ca624d6c33e6ea1a81f9a3182727c0c87f4c73e5de",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion.exe",
+  "size": 141605567,
+  "sha256": "4ab3a674e8fcf9ade9eb31ec50ffc2e5045ddab4a516a2d6ec548b0186a247cd",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.228.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion-3.228.0-win-x64.zip",
-    "size": 135755492,
-    "sha256": "fb9b59c2031409cd8e968442a844386014ec1cb2b10adc264a5c7c1b19520b7d"
+    "fileName": "PCGameLauncherCompanion-3.229.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion-3.229.0-win-x64.zip",
+    "size": 135755744,
+    "sha256": "0a7f3db1f3cda13ba3b8393443c29c0ec32ea5560175d97513b708085373541b"
   },
-  "notes": "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen. · **NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm. · **NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar.",
+  "notes": "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar. · **NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand.",
   "changes": {
     "neu": [
-      "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen.",
-      "**NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm."
+      "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar.",
+      "**NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand."
     ],
-    "verbessert": [
-      "**NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "**NULLPEGEL – Werft:** Metalltüren sehen jetzt wie Stahlblech aus, nicht mehr fleckig."
+    ]
   },
-  "signature": "btq67aSD0tauzBHjKgrAgt25fFXJ9KTxKC/f+KPulWh6vgIsK7SSu2RUadj44QbOKQqAwNPu7w2BjV9cufFK1A=="
+  "signature": "zurOmJzM0WDejWwwsCbNOqC8u/N+poXGd7ZGKWB8ahqsOkNZPUsGg5eJuWKsVX0yQmajirFEHDCHstBzi/Xz6w=="
 }
