@@ -1,24 +1,26 @@
 {
-  "version": "3.230.1",
+  "version": "3.231.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion.exe",
-  "size": 142940850,
-  "sha256": "163c0dfca418d6a17b9d906a794f4dc4edb8d9effa1bb14eabcf74b99b54cb82",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion.exe",
+  "size": 142947471,
+  "sha256": "1ec119628509dc1fd83fa1945746067276c68924472aca458c1bafcd6d794bdc",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.230.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion-3.230.1-win-x64.zip",
-    "size": 137211219,
-    "sha256": "178549026756de657055b81c39bbb5a097bf8b17ebb44abea405ab198f51381e"
+    "fileName": "PCGameLauncherCompanion-3.231.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion-3.231.0-win-x64.zip",
+    "size": 137218029,
+    "sha256": "66a2580250563975b3454cb7f2f353fa042157f41f401f4cdc55c9cff81356a1"
   },
-  "notes": "",
+  "notes": "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert. · **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen. · **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.",
+      "**ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.",
+      "**ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“."
+    ],
     "verbessert": [],
-    "behoben": [
-      "**ABSAUFEN!**: In niedrigen Fenstern und am Handy verdeckte der Hinweis oben links den Rand der ersten Meldung."
-    ]
+    "behoben": []
   },
-  "signature": "2+qtk4/8jyx6kqulkEEvpf8hua9uZdRdNM+hq2Xc7KTs3dl4or2qv+qOXsO9rOSH4vv8Z2TYIp/Hkwe23cAxJA=="
+  "signature": "5qn8321EGa5AbZze5xEe3ka9gGIycqiY3qaMSuv+u6WlFwpegJMRELlfa9ocGGC/GCB7Q9tbtC9u+kEecvuGzQ=="
 }

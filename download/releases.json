@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.231.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion.exe",
+    "size": 142947471,
+    "sha256": "1ec119628509dc1fd83fa1945746067276c68924472aca458c1bafcd6d794bdc",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.231.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion-3.231.0-win-x64.zip",
+      "size": 137218029,
+      "sha256": "66a2580250563975b3454cb7f2f353fa042157f41f401f4cdc55c9cff81356a1"
+    },
+    "notes": "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert. · **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen. · **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.",
+    "changes": {
+      "neu": [
+        "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.",
+        "**ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.",
+        "**ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "5qn8321EGa5AbZze5xEe3ka9gGIycqiY3qaMSuv+u6WlFwpegJMRELlfa9ocGGC/GCB7Q9tbtC9u+kEecvuGzQ=="
+  },
+  {
     "version": "3.230.1",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1372,30 +1398,5 @@
       "behoben": []
     },
     "signature": "uD2EdDIwIBZf90/Ylq8y6WdQrLzBaXmGQB957CWewczNPAo1C+fEO/NDL1lrw1usDLroT54OTPP0CczHFOPoKA=="
-  },
-  {
-    "version": "3.186.0",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion.exe",
-    "size": 109588778,
-    "sha256": "90d68142c186839585c52e6deafac8e5ffda0f19075ff471f1ea9d1ececcd6fe",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.186.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.186.0/PCGameLauncherCompanion-3.186.0-win-x64.zip",
-      "size": 103849512,
-      "sha256": "cb796addeaeb2d68f1536c03dd3439d3a024b9bc669eb29b8457152eed8f4cdf"
-    },
-    "notes": "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren. · Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "JARVIS ohne PC antwortet zuverlässiger: Fragen an den freien KI-Dienst laufen nacheinander (er erlaubt nur eine gleichzeitig pro Netzwerk), und ist er gerade ausgelastet, antwortet sofort der zweite freie Dienst, ohne Zeit mit einer aussichtslosen Anfrage zu verlieren.",
-        "Sofortantworten auf dem Gerät erweitert: „Was kannst du?“ / „Hilfe“ nennt, was JARVIS kann, und „Mir ist langweilig“ macht konkrete Vorschläge."
-      ],
-      "behoben": []
-    },
-    "signature": "OLTQcLxfA2vgMTYzE1CYnrpLwKMrrPPDrAoLWZOI0wgufQpMWZLjTrxvLTPdZxVBPL6/1n7lJA0ji+LxWDDnqw=="
   }
 ]
