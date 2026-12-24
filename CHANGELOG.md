@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.247.0 – 2026-12-24
+
+### Neu
+- **Nullpegel – Modus „Premier“:** Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon, und das Team, dessen Karte nicht gezogen wurde, wählt die Seite. Das Ergebnis ändert deine Premier-Wertung mit sieben Farbstufen.
+- **Nullpegel – Rang je Karte:** „Wettkampf“ hat jetzt 18 Ränge, für jede der sieben Karten einen eigenen. Matches gegen Bots und gegen Menschen zählen getrennt.
+- **Nullpegel – Karriere:** Eine neue Seite zeigt Rang, Statistik, Werte je Waffe, die letzten 50 Matches und 66 Erfolge. Die Formel der Wertungszahl steht dabei.
+- **Nullpegel – Wochenaufträge** und eine Auszeichnung für jedes Jahr. Die Profilstufe geht bis 40.
+
+### Verbessert
+- Nullpegel: Mit Konto reisen XP, Rang, Statistik und Waffenauswahl auf andere Geräte mit.
+- Nullpegel: Wer ein gewertetes Match verlässt, bekommt vorher einen Hinweis; es zählt als Niederlage.
+- Nullpegel: Auf flachen Bildschirmen passt das Hauptmenü ohne Scrollen besser ins Bild.
+
+### Behoben
+- Nullpegel: Bei einem Abschuss bekommt nur noch die Person eine Vorlage, die am meisten Schaden gemacht hat.
+
 ## 3.246.0 – 2026-12-24
 
 ### Neu
