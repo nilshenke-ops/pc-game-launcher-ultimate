@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.232.0 – 2026-12-24
+
+### Verbessert
+- **Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.
+- **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.
+
+### Behoben
+- **Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.
+- **Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld.
+
 ## 3.231.0 – 2026-12-24
 
 ### Neu

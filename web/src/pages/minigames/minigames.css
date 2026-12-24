@@ -53,6 +53,23 @@
 .mg-peer { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .6); color: var(--text); font-size: .88rem; font-weight: 600; }
 .mg-peer.me { border-color: var(--app-c); background: var(--app-soft); }
 .mg-wait { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); }
+/* everybody is in the room: code, names and buttons in one line */
+.mg-online.slim { flex-flow: row wrap; align-items: center; gap: 6px 12px; padding: 6px 12px; border-radius: 14px; }
+.mg-online.slim .mg-room { display: contents; }
+.mg-online.slim .mg-room small { display: none; }
+.mg-online.slim .mg-room-code { font-size: 1.05rem; letter-spacing: .14em; gap: 6px; }
+.mg-online.slim .mg-peers { flex: 1 1 0; min-width: 0; order: 1; gap: 6px; }
+.mg-online.slim .mg-peers > svg { display: none; }
+.mg-online.slim .mg-peer { padding: 3px 10px; font-size: .82rem; }
+.mg-online.slim .mg-room > .mg-online-row { order: 2; gap: 6px; }
+.mg-online.slim > :not(.mg-room, .mg-peers) { order: 3; flex-basis: 100%; }
+.mg-online .btn { max-width: 100%; } .mg-online.live > .btn { white-space: normal; height: auto; text-align: center; }
+@media (max-width: 760px) {
+  .mg-online.slim { padding: 4px 10px; gap: 4px 10px; }
+  .mg-online.slim .mg-peers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mg-online.slim .mg-peer { flex: none; }
+  .mg-online.slim .mg-room > .mg-online-row .btn { padding-inline: 12px; min-width: 44px; }
+  .mg-online.slim .mg-room > .mg-online-row .btn span:not(:has(svg)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* --------------------------------------------------------- tic-tac-toe */
 .ttt-player, .c4-player { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), .55); transition: border-color .25s, background .25s, box-shadow .25s; }
@@ -862,6 +879,35 @@
 .pk-raise input { width: 100%; accent-color: #f59e0b; }
 .pk-raise .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .pk-quick { padding: 6px 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: inherit; cursor: pointer; font-size: .8rem; }
+
+/* sideways on a phone the sound and full screen buttons float at the top right */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) { .mg-full .mg-online.slim, .mg-stage:fullscreen .mg-online.slim { margin-right: 104px; } }
+/* a hand is running: table, own cards and buttons fit on one screen */
+.pk-play { display: flex; flex-direction: column; gap: 10px; scroll-margin-bottom: 120px; }
+.pk-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.pk-on .mg-rule, .pk-on > .center, .pk-on.online .mg-controls { display: none; }
+.stack.pk-on .pk-felt { aspect-ratio: auto; height: clamp(300px, calc(100svh - 390px), 560px); margin: 30px 0 38px; }
+.stack.pk-on.online .pk-felt { height: clamp(300px, calc(100svh - 385px), 560px); }
+@media (max-width: 760px), (max-height: 520px) {
+  .pk-on .pk-seat { gap: 0; }
+  .pk-on .pk-plate { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 8px; margin-top: -4px; line-height: 1.3; }
+  .pk-on .pk-plate b { display: inline-flex; max-width: 62px; overflow: hidden; white-space: nowrap; font-size: .7rem; } .pk-on .pk-plate small { font-size: .7rem; }
+  .pk-on .pc-card.small { --cw: 29px; } .pk-on .pk-bet { top: -20px; } .pk-on .pk-say { bottom: -20px; z-index: 3; }
+  .pk-on .pk-actions .btn { min-height: 44px; } .pk-on .mg-status { min-height: 24px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .stack.pk-on .pk-felt { height: clamp(270px, calc(100svh - 440px), 520px); margin: 24px 0 24px; border-radius: 130px; }
+  .stack.pk-on.online .pk-felt { height: clamp(270px, calc(100svh - 372px), 520px); }
+  .pk-on .pc-card { --cw: 48px; } .pk-on .pk-board .pc-card, .pk-on .pk-board .pc-slot { --cw: clamp(32px, 10.4vw, 44px); }
+  .pk-on .pk-side { gap: 0; } .pk-on .pk-raise { gap: 2px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .pk-on .pk-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 32%); gap: 18px; align-items: center; }
+  .stack.pk-on .pk-felt, .stack.pk-on.online .pk-felt { height: max(214px, calc(100svh - 118px)); margin: 20px 0 16px; }
+  .pk-on .pc-card { --cw: 40px; } .pk-on .pc-card.small { --cw: 27px; } .pk-on .pk-board .pc-card, .pk-on .pk-board .pc-slot { --cw: 36px; }
+  .pk-on .pk-center { top: 47%; gap: 2px; } .pk-on .pk-pot { position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%; padding: 3px 8px; } .pk-on .pk-pot small { display: none; }
+  .pk-on .pk-raise { min-width: 100%; }
+}
 
 /* Blackjack */
 .bj-table { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 14px 26px; border-radius: 0 0 50% 50% / 0 0 22% 22%; background: radial-gradient(ellipse at 50% 0%, #1f8a4c, #0d5a30 65%, #073d20); border: 12px solid #5b3519; border-top-width: 8px; box-shadow: inset 0 0 40px rgba(0, 0, 0, .5), 0 30px 70px -30px rgba(0, 0, 0, .9); min-height: 360px; }

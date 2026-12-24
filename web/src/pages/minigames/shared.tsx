@@ -70,8 +70,9 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
     </div>
   );
   const waiting = room.status === "open" && room.peers.length < need;
+  const slim = room.status === "open" && !waiting; // everybody is here: one narrow line, the screen belongs to the game
   return (
-    <div className={`mg-online live ${room.status}`}>
+    <div className={`mg-online live ${room.status} ${slim ? "slim" : ""}`}>
       <div className="mg-room">
         <div>
           <small>{t("Raumcode")}</small>
@@ -79,10 +80,10 @@ export function OnlinePanel({ path, room, join, leave, need = 2, children }: { p
         </div>
         <div className="mg-online-row">
           {canShare
-            ? <Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void share(inviteLink(path, room.code))}>{t("Einladen")}</Button>
-            : <Button size="sm" icon={<Copy size={15} />} onClick={() => void copy(inviteLink(path, room.code), t("Einladungslink kopiert"))}>{t("Link kopieren")}</Button>}
+            ? <Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void share(inviteLink(path, room.code))}><span>{t("Einladen")}</span></Button>
+            : <Button size="sm" icon={<Copy size={15} />} onClick={() => void copy(inviteLink(path, room.code), t("Einladungslink kopiert"))}><span>{t("Link kopieren")}</span></Button>}
           {room.status === "closed" && <Button size="sm" variant="primary" icon={<Wifi size={15} />} onClick={() => go(room.code)}>{t("Neu verbinden")}</Button>}
-          <Button size="sm" variant="ghost" icon={<LogOut size={15} />} onClick={leave}>{t("Verlassen")}</Button>
+          <Button size="sm" variant="ghost" icon={<LogOut size={15} />} onClick={leave}><span>{t("Verlassen")}</span></Button>
         </div>
       </div>
       <div className="mg-peers"><Users size={16} />

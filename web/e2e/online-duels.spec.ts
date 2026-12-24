@@ -156,6 +156,11 @@ test("Poker: jeder sieht nur seine Karten, Züge kommen an, Neuladen behält den
   await together(a, b, "/poker");
   await b.getByRole("button", { name: "Spiel starten" }).click(); // not only the one who made the room can start
   for (const p of both) { await expect(p.locator(".pk-seat")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-face")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(2); }
+  // own cards and buttons are on the screen without scrolling, on phones too
+  await expect(a.locator(".mg-online.slim")).toBeVisible();
+  const size = b.viewportSize()!; await b.setViewportSize({ width: 390, height: 664 }); if (!(await b.locator(".mg-stage.mg-full").count())) await b.getByRole("button", { name: /Vollbild/ }).click();
+  await expect.poll(() => b.locator(".pk-side").evaluate((e) => Math.round(e.getBoundingClientRect().bottom))).toBeLessThanOrEqual(676);
+  await b.getByRole("button", { name: /Vollbild/ }).click(); await b.setViewportSize(size);
   const cards = (p: Page) => p.locator(".pk-seat .pc-card:not(.down)").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
   const mine = await cards(b); expect(mine).not.toEqual(await cards(a));
   await b.reload(); await b.getByRole("button", { name: "Beitreten" }).waitFor(); // same tab, same player
