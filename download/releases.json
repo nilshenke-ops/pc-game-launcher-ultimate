@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.235.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.235.0/PCGameLauncherCompanion.exe",
+    "size": 143759637,
+    "sha256": "e6a62284ff58f246277185f1c7281d50c0ac5d82cca43e6dbdb1e02f60f4153f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.235.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.235.0/PCGameLauncherCompanion-3.235.0-win-x64.zip",
+      "size": 138030190,
+      "sha256": "87e0db97893261588a295c14dfc4a3ca0417a82063adac2d4d86a22b37e57d79"
+    },
+    "notes": "**Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg · **Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus · **Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“",
+    "changes": {
+      "neu": [
+        "**Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg",
+        "**Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus",
+        "**Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“"
+      ],
+      "verbessert": [
+        "**Nullpegel:** Die Kartenauswahl zeigt auf breiten Bildschirmen drei Karten nebeneinander"
+      ],
+      "behoben": []
+    },
+    "signature": "nQavq5apUG8KuIkisZw3kYIEm9PFz7CW7kO7dODCqPJ/n4GnsfKLldmHlzoWcsfyYkpX1LHpjf5ItGQJq72iwA=="
+  },
+  {
     "version": "3.234.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1389,29 +1417,5 @@
       "behoben": []
     },
     "signature": "L5nId5CAgo2oE83li+Sl4NJLb1zgUMRUfHkd6ovNW1C7LFghR3lvEIf0XQlSjzY2lr1UcuNX9zjnXpvP4bSTuA=="
-  },
-  {
-    "version": "3.190.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.190.0/PCGameLauncherCompanion.exe",
-    "size": 109590752,
-    "sha256": "7a3c1d4f5adce5438c19bcfc6c18e56f51096a3e1038fceebf3adc3238237eb5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.190.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.190.0/PCGameLauncherCompanion-3.190.0-win-x64.zip",
-      "size": 103851601,
-      "sha256": "084819408a306985f0d6fdbd43d57d496a0c1f3ae24867711156135e67ec64fc"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "JARVIS ohne PC: Die freie KI (Pollinations) antwortet wieder sofort. JARVIS fragte sie im Streaming-Modus, der beim Dienst seit Kurzem hängt (über 30 Sekunden keine Antwort) – jetzt fragt er normal und bekommt die Antwort in unter einer Sekunde."
-      ]
-    },
-    "signature": "4ylnx96IpIfetrfeg4IbLNHBRdg+z4+fZPp+C0xwN8u6l+WesS8YOvs+gmzUhhlJGH2hmTCrRw0IZoSGahsIEA=="
   }
 ]
