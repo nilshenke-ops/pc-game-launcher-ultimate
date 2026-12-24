@@ -599,7 +599,7 @@ set.press|Taste drücken …|Press a key …
 set.swapped|Getauscht mit: {0}|Swapped with: {0}
 set.sens|Mausgeschwindigkeit|Mouse speed
 set.invert|Hoch und runter tauschen|Invert up and down
-set.pad|Ein angeschlossenes Gamepad geht sofort: linker Stick laufen, rechter Stick schauen, A springen, X benutzen, Y Baumenü, B zurück.|A connected gamepad works right away: left stick moves, right stick looks, A jumps, X uses, Y opens the build menu, B goes back.
+set.pad|Ein angeschlossenes Gamepad geht sofort: linker Stick laufen, rechter Stick schauen, A springen, X benutzen, Y Baumenü, B zurück. In Fenstern: Stick oder Steuerkreuz wählen, A drücken, LB und RB wechseln den Reiter, rechter Stick blättert.|A connected gamepad works right away: left stick moves, right stick looks, A jumps, X uses, Y opens the build menu, B goes back. In windows: stick or d-pad picks, A presses, LB and RB switch tabs, the right stick scrolls.
 set.defaults|Tasten zurücksetzen|Reset keys
 set.reset|Alles zurücksetzen|Reset everything
 about.text|Gezeitenwerk ist ein ruhiges Fabrikspiel über Ebbe, Flut und ein Licht, das jemand anlassen wollte.|Gezeitenwerk is a calm factory game about low tide, high tide and a light someone wanted to leave on.

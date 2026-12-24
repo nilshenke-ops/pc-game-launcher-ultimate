@@ -10,6 +10,7 @@ import { item } from "./data/items";
 import { Body, type BodyEvent } from "./player/body";
 import { findFocus, forgetPlants, nearPlants, stoneItem, type Eye, type Focus } from "./player/focus";
 import { Input } from "./player/input";
+import { PadNav } from "./player/padnav";
 import { ray } from "./player/space";
 import { Kit } from "./render/kit";
 import { figure, tool as toolModel } from "./render/models";
@@ -38,7 +39,7 @@ export class Game {
   private acc = 0; private last = 0; private raf = 0; private useT = 0; private mineAcc = 0; private stageBob = 0; private shake = 0; private handId = ""; private handMesh: THREE.Mesh | null = null; private handG = new THREE.Group(); private swing = 0; private meMesh: THREE.Mesh | null = null; private lampLight = new THREE.SpotLight("#ffd9a0", 0, 55, 0.62, 0.6, 1.4); private lampGlow = new THREE.PointLight("#ffcf90", 0, 14, 1.5); private slow = 0; private autoT = 0; private lost = false; private listeners: (() => void)[] = []; private vitalsT = 0; private downAt = 0; private gate = 0; timeScale = 1; private errs = 0;
   constructor(public root: HTMLElement) {
     registerPanels(); this.settings = loadSettings(); setLang(this.settings.lang); this.stage = document.createElement("div"); this.stage.className = "gw-stage"; this.stage.tabIndex = -1; root.append(this.stage); this.input = new Input(this.stage); this.audio = new Audio(this); this.hist = new History(() => this.sim); this.story = new Director(this); this.ui = new UI(this); this.applySettings();
-    this.input.onLock = (on) => { if (on) { this.caught = true; return; } const was = this.caught; this.caught = false; if (was && this.state === "play" && this.input.playing && !this.story.cut && !this.ui.panel && !this.photo && !this.input.touch && !this.input.padOn && performance.now() - this.gate > 400) this.ui.open("pause"); }; this.input.onMenu = () => this.escape(); this.input.onKey = (c, e) => { if (c === "Escape") { if (!this.input.locked) this.escape(); } else this.ui.key(c, e); };
+    this.input.onLock = (on) => { if (on) { this.caught = true; return; } const was = this.caught; this.caught = false; if (was && this.state === "play" && this.input.playing && !this.story.cut && !this.ui.panel && !this.photo && !this.input.touch && !this.input.padOn && performance.now() - this.gate > 400) this.ui.open("pause"); }; this.input.onMenu = () => this.escape(); this.input.nav = new PadNav(() => this.ui.scope); this.input.onKey = (c, e) => { if (c === "Escape") { if (!this.input.locked) this.escape(); } else this.ui.key(c, e); };
     const on = (tg: EventTarget, n: string, f: () => void) => { tg.addEventListener(n, f); this.listeners.push(() => tg.removeEventListener(n, f)); }; on(window, "resize", () => this.resize()); on(document, "visibilitychange", () => { if (document.hidden && this.state === "play" && !this.ui.panel) this.ui.open("pause"); }); on(root, "pointerdown", () => this.audio.wake()); on(window, "keydown", () => this.audio.wake());
   }
   async boot() {

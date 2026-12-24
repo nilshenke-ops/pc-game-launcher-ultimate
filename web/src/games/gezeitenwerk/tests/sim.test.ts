@@ -8,7 +8,10 @@ import { Sim } from "../sim/sim";
 import { tideAt } from "../sim/env";
 import { count } from "../sim/inventory";
 import { DT } from "../sim/types";
+import { Basins, Geo } from "../world/geo";
+import { CN } from "../world/terrain";
 import { decode, encode } from "../save/codec";
+import { neighbour } from "../player/padnav";
 import { line, must, plug, put, rich, run, totalItems, world } from "./kit";
 
 const stock = (s: Sim, x: number, z: number, item: string, n = 2400) => { const k = put(s, "kiste", x, z); k.inv = { [item]: n }; return k; };
@@ -132,5 +135,17 @@ describe("Kampagne", () => {
     const s = world("kampagne", false), p = s.g.prog; for (let guard = 0; guard < 60 && p.stage < STAGES.length; guard++) { const st = STAGES[p.stage]; for (const o of st.orders) for (const [k, n] of o.items) { expect(isFluid(k)).toBe(false); s.g.player.inv = Array(60).fill(null); s.give(k, n); exec(s, { t: "deliver" }); } run(s, 2); if (st.tower && p.stage < STAGES.length) { s.g.player.inv = Array(60).fill(null); for (const [k, n] of st.tower.items) s.give(k, n); must(s, { t: "tower", i: st.tower.index }); } run(s, 2); }
     expect(p.stage).toBe(STAGES.length); expect(p.towers.every(Boolean)).toBe(true); must(s, { t: "finale", sound: 1, color: "#7be0c3" }); expect(p.endless!.items.length).toBe(3); for (const b of BUILDINGS) if (b.cat !== "zier") expect(s.has(b.id), b.id).toBe(true); run(s, 200); expect(p.achieved).toContain("a40"); expect(p.radio).toContain("r01"); void BUILD;
     for (let i = 0; i < 6; i++) must(s, { t: "find", kind: "bottles", id: i }); expect(p.altChoice!.length).toBe(3); must(s, { t: "alt", id: p.altChoice![0] }); expect(p.altChoice!.length).toBe(3);
+  });
+  it("hält ein Deich das Meer ab, und das Schöpfwerk legt das Becken trocken", () => {
+    const b = new Basins(new Geo(world().geo.terrain, new Float32Array(CN * CN).fill(-4), new Float32Array(CN * CN).fill(-4))), i0 = 200 * CN + 200; const walls = new Map<number, number>(); for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i % 6 === 0 || j % 6 === 0) walls.set(i0 + j * CN + i, 5); b.rebuild(walls);
+    const k = i0 + 3 * CN + 3, out = i0 - 5; expect(b.enclosed(k)).toBe(true); expect(b.enclosed(out)).toBe(false); expect(b.level(k)).toBe(2); expect(b.level(k, 1)).toBe(-5.5);
+    walls.delete(i0 + 3); b.rebuild(walls); expect(b.enclosed(k)).toBe(false);
+  });
+});
+
+describe("Gamepad in Fenstern", () => {
+  it("findet den Nachbarn in jeder Richtung", () => {
+    const b = (x: number, y: number, w = 40) => ({ left: x, right: x + w, top: y, bottom: y + 20 }), l = [b(0, 0), b(60, 0), b(0, 30), b(60, 30), b(0, 200, 300)];
+    expect(neighbour(l[0], l, "right")).toBe(1); expect(neighbour(l[0], l, "down")).toBe(2); expect(neighbour(l[3], l, "left")).toBe(2); expect(neighbour(l[3], l, "up")).toBe(1); expect(neighbour(l[3], l, "down")).toBe(4); expect(neighbour(l[0], l, "up")).toBe(-1);
   });
 });

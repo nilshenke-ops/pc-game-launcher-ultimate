@@ -21,6 +21,8 @@ export class UI {
     this.hud = div("gw-hud"); this.toasts = div("gw-toasts"); this.toasts.setAttribute("role", "status"); this.sub = div("gw-sub"); this.ban = div("gw-ban"); this.cap = h("p", null); this.skipB = btn("", () => g.story.skip(), "»"); this.cine = div("gw-cine", this.cap, this.skipB); this.fadeEl = div("gw-fade"); this.flashEl = div("gw-flash"); this.veil = div("gw-veil"); this.veil.style.display = "none"; this.veil.addEventListener("pointerdown", (e) => { if (e.target === this.veil && this.panel && !["dead"].includes(this.panel.name) && g.state === "play") this.back(); }); this.start = div("gw-start"); this.start.style.display = "none"; this.bootEl = div("gw-boot", h("h1", null, "Gezeitenwerk"), span("", t("ui.loading")), (this.bootBar = div("bar", h("i", null)))); this.touchEl = this.touchPad(); this.root.append(this.hud, this.touchEl, this.ban, this.sub, this.cine, this.start, this.veil, this.toasts, this.flashEl, this.fadeEl, this.bootEl); this.hud.style.display = "none";
   }
   get panel() { return this.stack[this.stack.length - 1] ?? null; }
+  /** what a gamepad can reach: the window on top or the start menu */
+  get scope(): HTMLElement | null { return this.panel?.el ?? (this.g.state === "menu" ? this.start : null); }
   get pausing() { return this.stack.some((p) => p.pause); }
   keyOf(a: Action) { return keyName(this.g.settings.keys[a], KEYW()); }
   kbd(a: Action) { return h("kbd", null, this.keyOf(a)); }

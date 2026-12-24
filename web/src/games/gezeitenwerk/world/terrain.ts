@@ -59,7 +59,7 @@ const terrace = (v: number, step: number, edge: number) => { const k = Math.floo
 const SHAPE: ((x: number, z: number) => number)[] = [
   (x, z) => -7.5 + 15 * smooth(-0.32, 0.3, fbm(x / 230, z / 230, 3, 21)) + 1.1 * fbm(x / 32, z / 32, 3, 22),
   (x, z) => -4 + 15 * smooth(-0.35, 0.4, fbm(x / 150, z / 150, 4, 31)) + 1.6 * fbm(x / 24, z / 24, 3, 32) - 5 * smooth(0.78, 0.95, ridged(x / 200, z / 200, 2, 33)),
-  (x, z) => { const v = 2 + 30 * smooth(-0.6, 0.6, fbm(x / 330, z / 330, 3, 41)); return terrace(v, 4, 0.16) + 0.25 * fbm(x / 20, z / 20, 2, 42); },
+  (x, z) => { const v = 2 + 30 * smooth(-0.6, 0.6, fbm(x / 330, z / 330, 3, 41)); return terrace(v, 4, 0.42) + 0.25 * fbm(x / 20, z / 20, 2, 42); },
   (x, z) => -5 + 13 * smooth(-0.35, 0.3, fbm(x / 180, z / 180, 4, 51)) + 2.4 * ridged(x / 46, z / 46, 3, 52),
   (x, z) => 4 + 74 * smooth(560, 1380, x + 60 * fbm(x / 200, z / 200, 2, 61)) + 20 * (ridged(x / 130, z / 130, 4, 62) - 0.45) + 1.5 * fbm(x / 18, z / 18, 2, 63),
   (x, z) => { const [d] = polyDist([[-1420, -760], [-1120, -640], [-900, -640], [-780, -700], [-640, -860], [-600, -1100]], x + 40 * fbm(x / 120, z / 120, 3, 71), z + 40 * fbm(x / 120, z / 120, 3, 72)); return mix(-74, -9 + 12 * fbm(x / 170, z / 170, 3, 73), smooth(70, 230, d)) + 4 * (ridged(x / 60, z / 60, 3, 74) - 0.5); },

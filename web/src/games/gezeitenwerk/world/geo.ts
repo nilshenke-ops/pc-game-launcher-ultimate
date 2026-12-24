@@ -1,3 +1,4 @@
+import { FLOOD } from "../sim/env";
 import { CELL, CN, HALF, Terrain, cellHeights, cellOf, spillLevels } from "./terrain";
 import { sites, type Sites } from "./sites";
 /** Everything that is known about the untouched map. Shared by all saves. */
@@ -9,6 +10,10 @@ export class Geo {
 export class Basins {
   ground: Float32Array; spill: Float32Array; version = 0;
   constructor(readonly geo: Geo) { this.ground = geo.ground.slice(); this.spill = geo.spill.slice(); }
+  /** a closed hollow: the sea gets in only over the rim. Natural craters with a very high rim count as open. */
+  enclosed(k: number): boolean { return this.spill[k] - this.ground[k] >= 0.25 && this.geo.spill[k] <= 7.5; }
+  /** water level in a closed hollow; dikes trap no more than an ordinary flood. drained: 0 full … 1 dry */
+  level(k: number, drained = 0): number { const own = this.geo.spill[k], sp = this.spill[k], rest = sp > own + 0.01 ? Math.max(own, Math.min(sp, FLOOD)) : sp; return rest + (Math.min(rest, this.ground[k] - 1.5) - rest) * drained; }
   /** walls: cells with the height of their crown */
   rebuild(walls: Map<number, number>) {
     this.ground.set(this.geo.ground); this.spill.set(this.geo.spill); this.version++;
