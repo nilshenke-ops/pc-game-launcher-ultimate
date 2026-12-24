@@ -1,26 +1,33 @@
 {
-  "version": "3.233.0",
+  "version": "3.234.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion.exe",
-  "size": 142963101,
-  "sha256": "5678107cf6cc77458cf71cf77846e03b4667bac77d6fd5ef838cdaf0694af68b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.234.0/PCGameLauncherCompanion.exe",
+  "size": 142975281,
+  "sha256": "9e2ed3c66ac4db791433fad954879cb73b9c332647ededc63c028ec27eb3190d",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.233.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.233.0/PCGameLauncherCompanion-3.233.0-win-x64.zip",
-    "size": 137233730,
-    "sha256": "17de099265f124defd45d3b80eb66c0443c0d96a4c0df451caa1593d87c6893f"
+    "fileName": "PCGameLauncherCompanion-3.234.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.234.0/PCGameLauncherCompanion-3.234.0-win-x64.zip",
+    "size": 137246035,
+    "sha256": "65eb41b69634e422b54ed9da874b5ea10e2e70e6f9240a52dc6696c72d6ad7c2"
   },
-  "notes": "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots. · **NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte.",
+  "notes": "**NULLPEGEL: vierte Karte „Plattform“** – eine Bohrinsel im Sturm. Station A auf dem Bohrdeck liegt genau über Station B im Pumpenraum. Vier Stege führen über die offene See, vier Treppen verbinden die Decks. · Eigenes Wetter: ziehende Sturmwolken, hoher Seegang mit Schaum, Regen, der unter Dächern und Decks aufhört, dazu Regenklang, fernes Wetterleuchten und Donner. Bei „weniger Bewegung“ blitzt es nicht. · Das Radar zeigt auf der Plattform immer das Deck, auf dem du stehst.",
   "changes": {
     "neu": [
-      "**NULLPEGEL – dritte Wettkampfkarte „Speicher“:** Backsteinspeicher mit Kupferdächern, Winden und Uhrturm. In der Mitte liegt das Fleet mit drei Brücken, das am Rundenende vollläuft. Das Kaffeelager (A) hat einen Lagerboden, zu dem ein Hochsteg vom Gewürzspeicher führt. Der Kranplatz (B) liegt unter dem Hafenkran, und Wassertreppen führen vom Fleet zu beiden Zielen. Spielbar in allen Modi, online und mit Bots."
+      "**NULLPEGEL: vierte Karte „Plattform“** – eine Bohrinsel im Sturm. Station A auf dem Bohrdeck liegt genau über Station B im Pumpenraum. Vier Stege führen über die offene See, vier Treppen verbinden die Decks.",
+      "Eigenes Wetter: ziehende Sturmwolken, hoher Seegang mit Schaum, Regen, der unter Dächern und Decks aufhört, dazu Regenklang, fernes Wetterleuchten und Donner. Bei „weniger Bewegung“ blitzt es nicht.",
+      "Das Radar zeigt auf der Plattform immer das Deck, auf dem du stehst.",
+      "Alle Modi laufen auch auf der Plattform."
     ],
     "verbessert": [
-      "**NULLPEGEL – Kartenauswahl:** Die kleinen Pläne zeigen jetzt die echten Wege, Häuser, Brücken und Deckungen jeder Karte."
+      "Bots unterscheiden jetzt bei Ansagen und Geräuschen zwischen oberem und unterem Stockwerk.",
+      "Die Kartenwahl steht als 2 × 2 und passt auf Handy, iPad und PC."
     ],
-    "behoben": []
+    "behoben": [
+      "Bots liefen neben Kisten auf einem Oberdeck manchmal zum Boden darunter statt um die Kiste herum.",
+      "„Zu zweit“ nannte immer Station A, obwohl je nach Karte um A oder B gespielt wird."
+    ]
   },
-  "signature": "zU/jmuFGNopkV6Su4oE/ypDjPa/3wKvM4AI6SKOPy4xWsx5vPX16L3EJfITMt4yE5Xq09U1/isAQ5lb0NTsiyQ=="
+  "signature": "3iTrP3TpS69yDf8I3I1g7lC+92Qygmu2FOWJgdTqfp897iJUHsZ6nCCQe7wo0oA9mchkaO+MmXlOd5HHGN0Fuw=="
 }
