@@ -22,8 +22,9 @@ export class View {
     this.far = FAR[q]; const an = Math.min(r.capabilities.getMaxAnisotropy(), [1, 4, 8, 16][q]); this.terrain = new TerrainView(world.geo.terrain, groundMaterial(world, an, { high: q > 1 }), this.far * 1.6); const roof = groundMaterial(world, an, { high: q > 1, rockOnly: true }); roof.side = THREE.DoubleSide; this.props = new Props(world.geo, roof); this.sky = new Sky(r, this.scene, [0, 1536, 2048, 4096][q]); this.water = new Water(); this.flora = new Flora(world.geo, q); this.scene.add(this.terrain.group, this.props.pools.group, this.props.caves, this.water.group, this.flora.group); this.factory = new Factory(this.scene); this.fx = new Particles(this.scene); this.fx.scale = [0.4, 0.7, 1, 1][q]; this.post = new Post(r, q > 1 ? 4 : q ? 2 : 0); this.post.bloom = q > 0;
     const hl = new THREE.HemisphereLight(0xffffff, 0x8a7a66, 1.6), hd = new THREE.DirectionalLight(0xffffff, 1.8); hd.position.set(1, 2, 1.5); this.hand.add(hl, hd);
   }
-  resize(w: number, h: number) { const pr = Math.min(window.devicePixelRatio || 1, [1, 1.25, 1.5, 2][this.q]) * this.scaleOpt; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.post.size(Math.max(2, Math.round(w * pr)), Math.max(2, Math.round(h * pr))); this.cam.aspect = this.handCam.aspect = w / Math.max(1, h); this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); }
-  jump = true;
+  resize(w: number, h: number) { this.W = w; this.H = h; const pr = Math.min(window.devicePixelRatio || 1, [1, 1.25, 1.5, 2][this.q]) * this.scaleOpt; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.post.size(Math.max(2, Math.round(w * pr)), Math.max(2, Math.round(h * pr))); this.cam.aspect = this.handCam.aspect = w / Math.max(1, h); this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); }
+  jump = true; private W = 2; private H = 2; get scale() { return this.scaleOpt; }
+  setScale(s: number) { this.scaleOpt = s; this.resize(this.W, this.H); }
   /** alpha: share of the way to the next simulation step */
   render(sim: Sim, dt: number, alpha: number, paused = false) {
     this.time += dt; const c = this.cam; c.updateMatrixWorld(); const under = sim.waterAt(c.position.x, c.position.z) > c.position.y + 0.02;

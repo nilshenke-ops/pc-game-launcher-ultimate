@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Geo } from "../world/geo";
 import { CAVES } from "../world/terrain";
 import { hash2, noise2 } from "../world/noise";
+import { LINES, onLine, roofY } from "../world/roof";
 import { item } from "../data/items";
 import type { Sim } from "../sim/sim";
 import { C, Kit } from "./kit";
@@ -43,8 +44,7 @@ export class Props {
   }
   /** a cave is a gorge with a stone roof on top */
   private roof(geo: Geo, c: (typeof CAVES)[number], mat: THREE.Material) {
-    const t = geo.terrain, acc = [0]; for (let i = 1; i < c.pts.length; i++) acc.push(acc[i - 1] + Math.hypot(c.pts[i][0] - c.pts[i - 1][0], c.pts[i][1] - c.pts[i - 1][1])); const L = acc[acc.length - 1], at = (s: number): [number, number, number, number] => { let i = 1; while (i < acc.length - 1 && acc[i] < s) i++; const a = c.pts[i - 1], b = c.pts[i], f = (s - acc[i - 1]) / (acc[i] - acc[i - 1]), l = acc[i] - acc[i - 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-    const n = Math.ceil(L / 3), W = c.w + 9, m = 12, P: number[] = [], I: number[] = []; const s0 = 7, s1 = L - 7; for (const top of [0, 1]) for (let i = 0; i <= n; i++) { const [x, z, dx, dz] = at(s0 + (i / n) * (s1 - s0)); for (let j = 0; j <= m; j++) { const u = (j / m) * 2 - 1, px = x + dz * u * W, pz = z - dx * u * W, arc = Math.sqrt(Math.max(0, 1 - u * u)), side = t.at(x + dz * W * 1.1, z - dx * W * 1.1), side2 = t.at(x - dz * W * 1.1, z + dx * W * 1.1), rim = Math.min(side, side2), base = side2 + ((side - side2) * (u + 1)) / 2, nn = noise2(px / 5, pz / 5, 71); P.push(px, top ? Math.max(rim - 1, base - 1.5) + arc * 3.2 + nn * 1.6 : Math.max(c.y + 4.5, Math.min(rim, base) - 3.4 + arc * 1.6) - nn * 2.2, pz); } }
+    const l = LINES.find((q) => q.c === c)!, n = Math.ceil(l.len / 3), m = 12, P: number[] = [], I: number[] = []; for (const top of [0, 1]) for (let i = 0; i <= n; i++) { const s = 7 + (i / n) * (l.len - 14), [x, z, dx, dz] = onLine(l, s); for (let j = 0; j <= m; j++) { const u = (j / m) * 2 - 1, px = x + dz * u * l.W, pz = z - dx * u * l.W; P.push(px, roofY(geo, l, s, u, px, pz)[top], pz); } }
     const w = m + 1, off = (n + 1) * w; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * w + j; I.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); const b = a + off; I.push(b, b + w, b + 1, b + 1, b + w, b + w + 1); } for (const i of [0, n]) for (let j = 0; j < m; j++) { const a = i * w + j, b = a + off; if (i) I.push(a, a + 1, b, a + 1, b + 1, b); else I.push(a, b, a + 1, a + 1, b, b + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const q = new THREE.Mesh(g, mat); q.castShadow = q.receiveShadow = true; this.caves.add(q);
   }
