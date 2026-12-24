@@ -196,7 +196,7 @@ export class Engine {
   }
   private dress() { const me = this.me; if (!me || !this.game) return; this.yaw = me.yaw; this.pitch = 0; this.vm.setLook(this.game.side(me), this.profile.glove, this.profile.knife); }
   private begin(me: Player | null) {
-    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
+    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.ordersUntil = -1; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
   /** Buying goes through here: online the host decides. */
@@ -206,6 +206,12 @@ export class Engine {
   private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
   again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
   auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
+  /** Orders for the bots of the team: the list is open until then (time of the match). */ ordersUntil = -1; orderOn = 0;
+  get canOrder() { const g = this.game, me = this.me; return !!g && !!me && !g.arena && !g.storm && g.cfg.mode !== "train" && g.phase !== "over" && g.players.some((p) => p.bot && p.squad === me.squad); }
+  /** What can be said here: a map with one station needs no choice. */
+  orderList() { return this.world.m.sites.length < 2 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4]; }
+  toggleOrders() { const g = this.game; if (g && this.canOrder) { this.ordersUntil = this.ordersUntil > g.time ? -1 : g.time + 6; this.orderOn = 0; } }
+  giveOrder(i: number) { const n = this.orderList()[i]; if (n === undefined) return; this.team("order", n); this.ordersUntil = -1; }
   /** Ready, time-out, votes, sets. */
   team(a: Act, n = 0) { if (this.game && this.me && this.game.act(this.me, a, n)) this.audio?.play("ui", { vol: 0.5 }); }
   onKick: (seat: number) => void = () => {};
@@ -265,6 +271,8 @@ export class Engine {
       this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
       if (!this.me) return; const g = this.game;
       if (a === "ready") this.team(g?.warm ? "ready" : "bonus"); if (a === "yes" || a === "no") this.team(a);
+      if (a === "orders") { this.toggleOrders(); return; }
+      if (g && this.ordersUntil > g.time) { const n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code); if (n) { this.giveOrder(Number(n[1]) - 1); return; } }
       if (g?.sets && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
@@ -710,6 +718,7 @@ export class Engine {
       vote: g.vote && g.vote.squad === me.squad ? { kind: g.vote.kind, by: g.byId(g.vote.by)?.name ?? "", target: g.byId(g.vote.target)?.name ?? "", yes: g.vote.yes.length, no: g.vote.no.length, left: Math.max(0, g.vote.end - g.time), can: !g.vote.yes.includes(me.id) && !g.vote.no.includes(me.id) && g.vote.target !== me.id } : null,
       bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.sets && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
+      orders: this.canOrder ? { open: this.ordersUntil > g.time, list: this.orderList(), on: this.orderOn } : null,
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,

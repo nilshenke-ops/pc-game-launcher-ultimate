@@ -30,7 +30,7 @@ export interface Slow { k: "w"; /** storm run: front, holder of the tower, who t
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number; rules?: Partial<Rules>; warmup?: boolean; rate?: Config["rate"] }
 /** A start message from another device: known mode and map, sensible rules. */
 export function cleanCfg(c: unknown): NetCfg | null { const x = c as NetCfg; if (!x || typeof x !== "object" || !Object.hasOwn(RULES, x.mode) || x.mode === "train" || !Object.hasOwn(MAPS, x.map) || !fits(x.map, x.mode) || !Object.hasOwn(BOT_LEVELS, x.level)) return null; return { mode: x.mode, map: x.map, level: x.level, seed: num(x.seed, 0, 1e9), warmup: !!x.warmup, ...(x.mode === "custom" ? { rules: cleanRules(x.rules) } : RATED.includes(x.mode) && x.rules?.flood === false ? { rules: { flood: false } } : {}), ...(Array.isArray(x.rate) && x.rate.length === 4 ? { rate: [num(x.rate[0], 0, 1e5), num(x.rate[1], 0, 1e5), num(x.rate[2], 0, 5), num(x.rate[3], 0, 5)] as [number, number, number, number] } : {}) }; }
-const ACTS: Act[] = ["ready", "bonus", "timeout", "giveUp", "kick", "yes", "no", "card", "takeover"];
+const ACTS: Act[] = ["ready", "bonus", "timeout", "giveUp", "kick", "yes", "no", "card", "takeover", "order"];
 export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
 export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "wish"; item: BuyItem | null } | { k: "do"; a: Act; n: number } | { k: "ping"; x: number; y: number; z: number; foe: number };
 

@@ -577,3 +577,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 @media (max-width: 640px), (max-height: 520px) { .np-draft .np-maps { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .np-draft .np-maps small { display: none; } .np-draft .np-maps .on small, .np-draft .np-maps .foe small { display: block; } .np-draft .np-maps button { padding: 6px; gap: 8px; } .np-draft .np-maps .np-plan { width: 56px; height: auto; } }
 @media (max-width: 420px) { .np-tabs2 { gap: 0; justify-content: space-between; } .np-tabs2 button { padding: 9px 7px; font-size: 14px; } .np-table table { font-size: 13px; } .np-table th, .np-table td { padding-inline: 4px; } .np-table th { font-size: 11px; } }
 .np-draft footer { box-shadow: none !important; } @media (max-width: 420px) { .np-guns th:nth-child(4), .np-guns td:nth-child(4) { display: none; } }
+.np-orders { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; border-radius: 10px; background: var(--np-glass); border: 1px solid var(--np-line); } .np-orders button { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.np-tb.orders { right: 128px; bottom: 184px; width: 46px; height: 46px; font-size: 16px; }
+.np-hud:has(.np-orders) .np-banner, .np-root:has(.np-orders) .np-banner { visibility: hidden; }
+@media (max-height: 520px) { .np-asks:has(.np-orders) { top: 84px; } } @media (max-width: 620px) { .np-asks:has(.np-orders) { top: 146px; left: 10px; transform: none; width: calc(100vw - 76px); } }

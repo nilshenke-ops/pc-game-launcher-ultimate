@@ -15,7 +15,9 @@ import type { Stance } from "./skeleton";
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
 export type Mode = "match" | "premier" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
 /** Things people do besides playing. */
-export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
+export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover" | "order";
+/** What somebody can tell the bots of the team. */
+export const ORDERS = ["follow", "holdA", "holdB", "smoke", "free"] as const; export type Order = (typeof ORDERS)[number];
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
 export type Phase = "warmup" | "buy" | "live" | "planted" | "end" | "over";
 export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
@@ -137,7 +139,7 @@ export class Game {
   /** Storm run: arenas from the own fortress of squad 0 to that of squad 1, where the front stands, and the tower there. `take` runs from 0 to 1 for the squad `by`; `won` = whose fortress has not fallen. */ row: number[] = []; front = 0; tower: Tower = { owner: -1, by: -1, take: 0, both: false }; taken: 0 | 1 | -1 = -1;
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
-  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
+  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number; say?: Order }[] = [];
   rules: Rules = RULES.match; /** warm-up: everybody comes back at once and buys for free */ warm = false; /** time-outs left */ timeouts: [number, number] = [3, 3]; /** taken outside the buy phase: counts from the next one */ private wantBreak = false; pauseEnd = 0; vote: Vote | null = null; gaveUp: 0 | 1 | -1 = -1;
   /** Free for all: a weapon that gives extra points for a while. */ bonus: { id: WeaponId; until: number } | null = null; private bonusAt = 45;
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
@@ -385,6 +387,12 @@ export class Game {
   act(p: Player, a: Act, n = 0): boolean {
     if (a === "takeover") { if (!this.canTake(p, n)) return false; this.giveBack(p); const b = this.canTake(p, n); if (!b) return false; this.trade(p, b); p.took = b.id; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); this.emit({ t: "draw", id: p.id }); this.radio(p, `Ich mache für ${b.name} weiter.`, `I go on for ${b.name}.`); return true; }
     const people = this.players.filter((o) => !o.bot && !o.dummy), rounds = !this.arena && this.cfg.mode !== "train" && this.phase !== "over";
+    if (a === "order") {
+      const say = ORDERS[n]; if (!say || this.arena || this.storm || this.cfg.mode === "train" || this.time < p.pingAt || (!p.alive && say !== "holdA" && say !== "holdB")) return false; p.pingAt = this.time + 0.7;
+      if (say === "holdB" && this.world.m.sites.length < 2) return false; const c = Math.cos(p.pitch), h = this.world.trace(p.x, p.eye, p.z, -Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c, 60), k = Math.max(0, h.dist - 0.3);
+      const at = say === "smoke" ? { x: p.x - Math.sin(p.yaw) * c * k, y: p.eye + Math.sin(p.pitch) * k, z: p.z - Math.cos(p.yaw) * c * k } : { x: p.x, y: p.y, z: p.z }, text: Record<Order, [string, string]> = { follow: ["Folgt mir!", "Follow me!"], holdA: this.world.m.sites.length < 2 ? ["Haltet die Station!", "Hold the station!"] : ["Haltet A!", "Hold A!"], holdB: ["Haltet B!", "Hold B!"], smoke: ["Werft Nebel!", "Throw a smoke!"], free: ["Macht euer Ding.", "Do your own thing."] };
+      this.radio(p, text[say][0], text[say][1]); this.orders.push({ by: p.id, squad: p.squad, ...at, foe: -1, say }); return true;
+    }
     if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
     if (a === "card") { if (!this.sets || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
     if (a === "bonus") { const b = this.bonus; if (!b || !p.alive || this.time > b.until) return false; const k = WEAPONS[b.id].slot === "primary" ? "primary" : "secondary"; if (p[k]?.id !== b.id) { p[k] = this.newGun(b.id, p); this.emit({ t: "draw", id: p.id, w: b.id }); } this.setSlot(p, k === "primary" ? 1 : 2); return true; }
@@ -970,6 +978,13 @@ export class Game {
     const n: Nade = { id: 0, kind: "spreng", owner: p.id, x: p.x - Math.sin(p.yaw) * cp * 0.4, y: p.eye - 0.1, z: p.z - Math.cos(p.yaw) * cp * 0.4, vx: -Math.sin(p.yaw) * cp * sp, vy: Math.sin(pitch) * sp, vz: -Math.cos(p.yaw) * cp * sp, t0: 0, rest: false, restT: 0, done: false };
     for (let i = 0; i < 64 * 3 && !n.rest; i++) { this.moveNade(n, TIMES.tick, false); if (i % 3 === 0) pts.push([n.x, n.y, n.z]); }
     return pts;
+  }
+  /** Where a grenade thrown like this would do its work: the same flight as the real one, for bots that know their throws. */
+  lob(p: { x: number; z: number; eye: number }, kind: GrenadeId, power: number, yaw: number, pitch: number) {
+    const sp = THROW.base + THROW.span * power, up = pitch + THROW.up, cp = Math.cos(up), dx = -Math.sin(yaw) * cp, dz = -Math.cos(yaw) * cp, w = this.world;
+    const n: Nade = { id: 0, kind, owner: -1, x: p.x + dx * 0.4, y: p.eye - 0.1, z: p.z + dz * 0.4, vx: dx * sp, vy: Math.sin(up) * sp, vz: dz * sp, t0: 0, rest: false, restT: 0, done: false };
+    for (let i = 1; i < 64 * 4; i++) { this.moveNade(n, TIMES.tick, false); const age = i * TIMES.tick; if (kind === "nebel" ? n.rest : kind === "brand" ? (n.rest || n.vy < 0 && n.y < w.top(n.x, n.z, n.y + 0.1) + 0.15) && age > 0.3 || age > GRENADES.brand.fuse : age > GRENADES[kind].fuse) return { x: n.x, y: n.y, z: n.z, t: age }; }
+    return { x: n.x, y: n.y, z: n.z, t: 4 };
   }
   private moveNade(n: Nade, dt: number, emit: boolean) {
     if (n.rest) return; const w = this.world;

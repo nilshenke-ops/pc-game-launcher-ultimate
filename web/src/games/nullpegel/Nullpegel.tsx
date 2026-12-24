@@ -708,6 +708,7 @@ function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.Muta
         {btn("R", "reload", ...hold("reload"))}
         {btn("E", "use", ...hold("use"))}
         {!h.ffa && h.mode !== "train" && btn("◆", "ping", () => eng.current?.point())}
+        {h.orders && btn("☰", "orders", () => eng.current?.toggleOrders())}
         {btn("⇄", "swap", () => { const e = eng.current, me = e?.me; if (!e || !me) return; const order = [1, 2, 3, 6, 4, 5].filter((x) => x === 6 ? !!me.shock : x === 1 ? !!me.primary : x === 2 ? !!me.secondary : x === 4 ? me.nades.length > 0 : x === 5 ? me.resonator : true); e.pendingSlot = order[(order.indexOf(me.slot) + 1) % order.length]; if (e.pendingSlot === 4 && me.nades.length) me.input.nade = me.nades[0]; })}
       </div>
       <div className="np-tmenu">
