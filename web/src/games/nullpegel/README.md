@@ -10,6 +10,16 @@ Deichwacht (Verteidigung) gegen Brandung (Angriff) auf sieben Karten:
 - **Zeche** – Kokerei unter Dampf: Ofenhof A vor der glühenden Koksbatterie, Gebläsehalle B mit laufenden Schwungrädern, Schachtplatz unter dem Förderturm, Gleisfeld, Sieberei und eine begehbare Bandbrücke über den Gleisen.
 - **Winterhafen** – vereister Fischereihafen: Markthalle A mit Fischständen, Kutterkai B, Uhrturm, Räucherei, Gasthaus und Eiswerk. Die Mitte führt über das zugefrorene Hafenbecken zwischen eingefrorenen Booten hindurch.
 
+Kleine Karten für „Zu zweit“ (eine Station):
+
+- **Seilerhof** – Hof hinterm Deich mit aufgebocktem Kutter, Seilhalle in der Mitte und Trockenboden mit Außentreppe.
+- **Containerhof** – Umschlagplatz mit Zollschuppen, Containerstapeln, Gleisgasse und Lkw-Gasse.
+
+Arenen für das Wettrüsten (auch Jeder gegen jeden, Nur Kopftreffer und Teamkampf), jede Hälfte ist das gedrehte Spiegelbild der anderen:
+
+- **Eismarkt** – verschneiter Marktplatz mit Lichterketten, in der Mitte die Wärmehalle mit begehbarem Dach.
+- **Maschinenraum** – Schiffsmaschinen unter Dach auf zwei Ebenen, Galerien und Brücke.
+
 In den letzten 45 Sekunden einer Runde läuft der Kanal, die Rinne, das Fleet oder der Priel voll. Auf der Plattform, in der Zeche und im Winterhafen gibt es keine Flut.
 
 ## Spielen

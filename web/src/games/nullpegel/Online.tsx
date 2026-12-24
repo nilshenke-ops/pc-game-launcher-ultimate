@@ -12,7 +12,7 @@ import type { Seat } from "./sim/game";
 import { loadLoadout } from "./client/skins";
 import { WEAPONS, cleanLoadout } from "./sim/data";
 import type { BotLevel, Loadout, WeaponId } from "./sim/data";
-import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg, Tick } from "./ui";
+import { LEVELS, LEVEL_LABEL, MapPlan, mapFor, mapsFor, Seg, Tick } from "./ui";
 import type { Lang } from "./ui";
 
 export const GAME_PATH = "/spiele/nullpegel";
@@ -147,11 +147,11 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
         {!FFA.includes(net.cfg.mode) ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
         <fieldset disabled={!net.isHost}>
           <label className="np-label">{L("Modus", "Mode")}</label>
-          <ModePick L={L} value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode })} />
+          <ModePick L={L} value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode, map: mapFor(mode, net.cfg.map) })} />
           {net.cfg.mode === "custom" && <RulesForm L={L} value={net.cfg.rules ?? {}} onChange={(rules) => set({ ...net.cfg, rules })} />}
           {CAN_WARM.includes(net.cfg.mode) && <Tick label={L("Vorher einspielen, bis alle bereit sind", "Warm up until everybody is ready")} value={!!net.cfg.warmup} onChange={(warmup) => set({ ...net.cfg, warmup })} />}
           <label className="np-label">{L("Karte", "Map")}</label>
-          <div className="np-maps">{MAP_LIST.map((m) => <button type="button" key={m.v} className={m.v === net.cfg.map ? "on" : ""} aria-pressed={m.v === net.cfg.map} onClick={() => set({ ...net.cfg, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
+          <div className="np-maps">{mapsFor(net.cfg.mode).map((m) => <button type="button" key={m.v} className={m.v === net.cfg.map ? "on" : ""} aria-pressed={m.v === net.cfg.map} onClick={() => set({ ...net.cfg, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
           <label className="np-label">{L("Bots", "Bots")}</label>
           <Seg value={net.cfg.level} onChange={(level: BotLevel) => set({ ...net.cfg, level })} options={LEVELS.map((l) => ({ v: l, label: L(...LEVEL_LABEL[l]) }))} />
         </fieldset>

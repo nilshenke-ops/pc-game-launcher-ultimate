@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LOOKS } from "../client/looks";
 import { BotDirector } from "./bots";
 import { Game } from "./game";
-import { MAPS, World, findPath } from "./map";
+import { ARENAS, MAPS, SMALL, World, findPath } from "./map";
 import type { MapId } from "./map";
 
 describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
@@ -20,7 +20,7 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
   });
   it.runIf(m.style === "solids")("the defence reaches both sites 3 to 6 s before the attack, first contact after 8 to 14 s", () => {
     const len = (a: { x: number; z: number }, b: { x: number; z: number; y?: number }) => { let q = a, t = 0; for (const v of w.nav.path(a.x, a.z, undefined, b.x, b.z, b.y ?? 0)!) { t += Math.hypot(v.x - q.x, v.z - q.z); q = v; } return t; }, v = 5.1;
-    for (const s of m.sites) { const d = len(m.spawns[0][2], s.center) / v, a = len(m.spawns[1][2], s.center) / v; expect(a - d).toBeGreaterThan(3); expect((a + d) / 2).toBeGreaterThan(8); expect((a + d) / 2).toBeLessThan(14); }
+    for (const s of m.sites) { const d = len(m.spawns[0][2], s.center) / v, a = len(m.spawns[1][2], s.center) / v; expect(a - d).toBeGreaterThan(3); expect((a + d) / 2).toBeGreaterThan(SMALL.includes(id) ? 6 : 8); expect((a + d) / 2).toBeLessThan(14); }
   });
   it("both sides reach both stations, and the stations are marked where they are", () => {
     for (const s of m.sites) { const q = m.siteSpots[s.id][0]; expect(w.site(q.x, q.z, q.y)).toBe(s.id); for (const side of [0, 1] as const) expect(findPath(w, m.spawns[side][0].x, m.spawns[side][0].z, q.x, q.z, q.y)?.length ?? 0).toBeGreaterThan(3); }
@@ -36,7 +36,7 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(bad).toEqual([]);
   });
   it("bots do not get stuck", () => {
-    const g = new Game({ mode: "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
+    const g = new Game({ mode: SMALL.includes(id) ? "duo" : ARENAS.includes(id) ? "ladder" : "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; if (ARENAS.includes(id)) { while (n++ < 64 * 150) { d.update(); g.step(); } expect(d.stats.stuck).toBeLessThan(8); return; } while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
     expect(g.round).toBe(5); expect(d.stats.stuck).toBeLessThan(8);
   }, 60000);
 });

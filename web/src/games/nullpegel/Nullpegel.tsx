@@ -28,7 +28,7 @@ import { MODE_NAME, Tick } from "./ui";
 import { Asks, CAN_WARM, Crew, DrillPanel, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
 import { cleanRules } from "./sim/rules";
 import type { Rules } from "./sim/rules";
-import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
+import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, mapFor, mapsFor, Seg } from "./ui";
 import { Lobby, NetNote, useOnline } from "./Online";
 import { StoreBox } from "./Store";
 import { useAppIdentity } from "./client/store";
@@ -217,12 +217,12 @@ function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: 
       <div className="np-panel np-setup">
         <header><Brand small /><h2>{L("Spiel einrichten", "Set up a game")}</h2></header>
         <label className="np-label">{L("Modus", "Mode")}</label>
-        <ModePick L={L} train value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode })} />
+        <ModePick L={L} train value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode, map: mapFor(mode, setup.map) })} />
         {setup.mode === "custom" && <RulesForm L={L} value={setup.rules ?? {}} onChange={(rules) => setSetup({ ...setup, rules })} />}
         {CAN_WARM.includes(setup.mode) && <Tick label={L("Vorher einspielen", "Warm up first")} value={!!setup.warm} onChange={(warm) => setSetup({ ...setup, warm })} />}
         {setup.mode !== "train" && <>
           <label className="np-label">{L("Karte", "Map")}</label>
-          <div className="np-maps">{MAP_LIST.map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
+          <div className="np-maps">{mapsFor(setup.mode).map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
         </>}
         {setup.mode !== "train" && !FFA.includes(setup.mode) && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
