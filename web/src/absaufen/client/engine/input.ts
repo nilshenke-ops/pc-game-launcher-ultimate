@@ -26,6 +26,8 @@ export class InputManager {
     on(window, "blur", () => { this.keys.clear(); this.endUse(); this.act("talkEnd"); });
     on(document, "pointerlockchange", () => {
       const locked = document.pointerLockElement === this.canvas;
+      // the browser grants the lock a moment later: whoever opened a window in the meantime needs the mouse there
+      if (locked && !this.wanted) { this.unlock(); return; }
       const lost = ui().locked && !locked;
       setUi({ locked });
       // Esc leaves the lock; the browser swallows that key, so losing the lock opens the menu
@@ -50,15 +52,16 @@ export class InputManager {
     on(canvas, "wheel", (e: WheelEvent) => { if (document.pointerLockElement === canvas && Math.abs(e.deltaY) > 8 && performance.now() - this.wheeled > 500) { this.wheeled = performance.now(); this.act("emotes"); } }, { passive: true });
     on(canvas, "contextmenu", (e: Event) => e.preventDefault());
   }
-  private releasing = false; private wheeled = 0;
+  /** the last wish: mouse caught or free */ private wanted = false; private releasing = false; private wheeled = 0;
   private walking(u = ui()) { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); }
   private playing() { const u = ui(); return u.screen === "game" && u.overlay === "none" && !u.table && u.net === "ok"; }
   lock() {
     (document.activeElement as HTMLElement | null)?.blur?.(); // or Enter and Space would press the last button again
     if (ui().touch || ui().pad || !walks() || document.pointerLockElement === this.canvas) return; // in the lobby and at the lever the mouse belongs to the buttons
+    this.wanted = true;
     try { const r = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined; r?.catch?.(() => undefined); } catch { /* not available */ }
   }
-  unlock() { this.keys.clear(); if (document.pointerLockElement === this.canvas) { this.releasing = true; document.exitPointerLock(); } }
+  unlock() { this.keys.clear(); this.wanted = false; if (document.pointerLockElement === this.canvas) { this.releasing = true; document.exitPointerLock(); } }
   private turn(dx: number, dy: number, k: number) {
     this.yaw -= dx * k;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch - dy * k * (settings().invert ? -1 : 1)));

@@ -94,3 +94,11 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Doppelt belegte Tasten tauschen,** statt eine Aktion ohne Taste zu lassen.
 - **ABSAUFEN!, Schriften:** Lateinische Sonderbuchstaben und Kyrillisch lädt der Browser erst, wenn ein Text sie braucht; Japanisch, Koreanisch und Chinesisch nur in der gewählten Sprache, weil sich ihre Zeichen überschneiden. So bleibt das Startpaket klein. Seltene Zeichen in Namen zeigt die Schrift des Geräts.
 - **ABSAUFEN!, Sprache beim ersten Start:** Spricht der Browser eine der zwölf Sprachen, die nur das Spiel hat, startet das Spiel darin; sonst gilt die Sprache der Website. In den Einstellungen lässt sie sich immer ändern.
+### Balance
+- **Der Joblohn sinkt mit jedem Job einer Runde um 27 %.** Vorher konnten drei Personen jede Rechnung allein mit Arbeit bezahlen, das wäre ein sicherer Sieg gewesen. Zu Beginn der nächsten Runde gilt wieder der volle Lohn, und das Schild am Job nennt immer den Betrag, der wirklich gebucht wird.
+- **Wer fast pleite ist, bekommt mindestens ein Fünftel des vollen Lohns,** damit in höchstens einer Minute wieder ein sinnvoller Einsatz in der Kasse liegt.
+- **Belohnungen aus Ereignissen und dem Geheimraum** haben einen eigenen festen Satz und ermüden nicht, sonst wären sie am Ende einer Runde wertlos.
+- **Anzugteile decken je nach Größe der Crew unterschiedlich viel.** Sechs Personen haben achtzehn Teile; mit festen Werten hätten sie damit mehrere Rechnungen geschenkt bekommen.
+- **„Rote Flut“ verlangt 12 statt 10 % der Rechnung je Gewinn,** weil der Auftrag sonst in über 80 % der Runden gelang. „Dicker Fisch IV“ (45 statt 40 % je Einsatz) und „Großzügig IV“ (185 statt 200 %) passen mit den neuen Löhnen wieder zu ihrer Stufe.
+- **Schwer und Extrem treffen vorsichtige Crews härter** als „halb so oft“ und „ein Viertel“, große Crews etwas weniger. Die Steigerung der Rechnungen gibt der Auftrag vor (×1,15 und ×1,3), und eigene Sonderwerte je Spielweise wären nicht ehrlich.
+- **Die Frage bei der Harpune nennt genau den Betrag, der danach gebucht wird.** Vorher rechneten Anzeige und Server getrennt.

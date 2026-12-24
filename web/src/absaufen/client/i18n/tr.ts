@@ -319,7 +319,7 @@ export const tr: Texts = {
       ["Fatura", "Her turun sonunda Bayan Müren tahsilat yapar. On iki faturadan sonra can filikası sizindir. Çok para artarsa sonraki fatura yükselir ama fazladan mark alırsınız."],
       ["Su", "Tur boyunca yükselir. Önce alt güvertedeki masalar kapanır, en sonda o güverte tamamen dolar. Yukarıda kuru kalırsınız."],
       ["Can simidi", "Bir fatura ters gidebilir. Ondan sonra para yetmezse gemi batar."],
-      ["Beş parasız mı?", "Mercan kırmızısı noktalarda ufak işler var. Kasa boşken bile hep para verirler."],
+      ["Beş parasız mı?", "Mercan kırmızısı noktalarda ufak işler var. Kasa boşken bile hep para verirler. Her işte ücret, sonraki tura kadar biraz düşer."],
       ["Pirinç mark", "Ödenen faturalar, yan işler ve görevler için alırsınız. Limanda onlarla eşya, geliştirme ve kıyafet alınır."],
       ["Liman", "Her turdan önce: görev seç, alışveriş yap, öde, bota bin. Teslimat tur başında kapakta bekler."],
       ["Rehin", "Para ya da mark mı eksik? Giysi parçalarını rehin verebilirsiniz. Biri geri alana kadar bunun sıkıntıları olur."],

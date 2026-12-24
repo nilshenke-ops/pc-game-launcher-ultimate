@@ -21,11 +21,11 @@ function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number)
   for (const e of list) {
     if (e === from) continue;
     const r = e.getBoundingClientRect();
-    // distance between the edges in the wanted direction, plus a penalty for being off to the side
-    const x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, ahead = x * dx + y * dy;
-    if (ahead < 4) continue;
-    const side = dx ? Math.max(0, r.top - a.bottom, a.top - r.bottom) + Math.abs(y) * 0.3 : Math.max(0, r.left - a.right, a.left - r.right) + Math.abs(x) * 0.3;
-    const s = ahead + side * 2.5;
+    const x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay;
+    if (x * dx + y * dy < 4) continue;
+    // the gap in the wanted direction, plus a penalty for being off to the side: so the next row comes before the one behind it
+    const gx = Math.max(0, r.left - a.right, a.left - r.right), gy = Math.max(0, r.top - a.bottom, a.top - r.bottom);
+    const s = dx ? gx + gy * 2.5 + Math.abs(y) * 0.25 : gy + gx * 2.5 + Math.abs(x) * 0.25;
     if (s < score) { score = s; best = e; }
   }
   return best;

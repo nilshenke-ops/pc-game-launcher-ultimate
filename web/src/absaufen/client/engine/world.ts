@@ -1,7 +1,7 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import * as THREE from "three";
-import { chorePay, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
+import { bonusPay, wageNow, EMOTE_TIME, EMOTES, EVENTS, isDuet, INTERP_MS, MOMENTS, PLAYER, sectionOf, TICK_HZ, type ChoreId, type DuetId, type EmoteId } from "../../shared/balance";
 import { buildLevel, CABIN, DECK_HEIGHT, FINALE_Y, HARBOUR, harbourLevel, inBoat, inCabin, lobbyLevel, setGates, TABLE_SOLID, type Level } from "../../shared/level";
 import { newBody, stepBody, waterLevel, type Body, type Input, type MoveMods } from "../../shared/movement";
 import { FLAG, lookOf, type ChoreState, type GameState, type Look, type PlayerState, type PosRow, type PropRow, type ServerMessage } from "../../shared/protocol";
@@ -628,12 +628,12 @@ export class World {
         if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
         else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const pay = chorePay(s.bill, s.round, s.rules.difficulty);
+      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty);
       if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;
         const busy = !!st.by && st.by !== u.you;
-        test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: T.chores[c.kind as ChoreId], hint: busy ? T.choreBusy : fmt(T.choreHint, { amount: pay * (id === "event_leak" ? 2 : id === "event_safe" ? EVENTS.safePay : 1) }), hold: !busy && settings().easyJobs, blocked: busy }));
+        test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: T.chores[c.kind as ChoreId], hint: busy ? T.choreBusy : fmt(T.choreHint, { amount: id === "event_leak" ? bonus * 2 : id === "event_safe" ? bonus * EVENTS.safePay : wage }), hold: !busy && settings().easyJobs, blocked: busy }));
       }
       const b = this.level.bell, awake = s.players.filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));

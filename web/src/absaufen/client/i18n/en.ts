@@ -314,7 +314,7 @@ export const en: Texts = {
       ["The bill", "At the end of each round Mrs Moray collects. Twelve bills and the lifeboat is yours. If a lot is left over, the next bill gets higher, but you earn extra marks."],
       ["The water", "It rises all round long. The tables on the lower deck close first, and at the very end that deck is full. Upstairs you stay dry."],
       ["The lifebuoy", "One bill may go wrong. After that the ship sinks if the money is not enough."],
-      ["Broke?", "There are jobs at the coral red spots. They always pay, even when the till is empty."],
+      ["Broke?", "There are jobs at the coral red spots. They always pay, even when the till is empty. Each job lowers the wage a little until the next round."],
       ["Brass marks", "You get them for paid bills, side tasks and orders. In the harbour they buy items, upgrades and clothes."],
       ["The harbour", "Before every round: choose an order, go shopping, pay, get into the dinghy. Your delivery waits at the hatch when the round begins."],
       ["Pawning", "Short of money or marks? You can pawn parts of the diving suit. That has drawbacks until somebody redeems them."],

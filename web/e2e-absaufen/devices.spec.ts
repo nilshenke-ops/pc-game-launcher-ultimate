@@ -27,9 +27,19 @@ async function open(browser: Browser, path: string, o: BrowserContextOptions = {
 const ready = (p: Page) => p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
 const press = (p: Page, i: number) => p.evaluate((n) => (window as unknown as Win).__pad.press(n), i);
 const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "");
-const A = 0, B = 1, X = 2, VIEW = 8, UP = 12, DOWN = 13;
-/** Moves with the cross until the wanted button has the focus. */
-async function to(p: Page, id: string) { for (const d of [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, UP, UP, UP, UP, UP, UP, UP, UP]) { if (await focused(p) === id) return; await press(p, d); } expect(await focused(p)).toBe(id); }
+const A = 0, B = 1, X = 2, VIEW = 8, DOWN = 13;
+/** Moves with the cross until the wanted button has the focus: towards it like a person who looks at the screen. */
+async function to(p: Page, id: string) {
+  for (let i = 0; i < 30; i++) {
+    if (await focused(p) === id) return;
+    await press(p, await p.evaluate(([want, n]) => {
+      const a = document.activeElement!.getBoundingClientRect(), b = document.querySelector(`[data-testid="${want}"]`)!.getBoundingClientRect();
+      const x = b.x + b.width / 2 - a.x - a.width / 2, y = b.y + b.height / 2 - a.y - a.height / 2, down = y > 0 ? 13 : 12, side = x > 0 ? 15 : 14;
+      return Math.abs(y) > 12 && n % 4 !== 3 ? down : Math.abs(x) > 12 ? side : down;
+    }, [id, i] as const));
+  }
+  expect(await focused(p)).toBe(id);
+}
 
 test("„Meine Spiele“ zeigt das Spiel ohne PC, ein Klick startet es, allein spielen überlebt ein Neuladen", async ({ browser }) => {
   const p = await open(browser, "/games?filter=own", { viewport: { width: 1100, height: 700 } });
@@ -100,11 +110,11 @@ test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem
   await p.evaluate(() => (window as unknown as Win).__pad.axis(1, 0));
   // Options opens the settings, B closes them, the figure does not get pushed by that
   await press(p, 9);
-  await expect(p.getByRole("heading", { name: "Controller" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Einstellungen" })).toBeVisible();
   await press(p, B);
-  await expect(p.getByRole("heading", { name: "Controller" })).toBeHidden();
+  await expect(p.getByRole("heading", { name: "Einstellungen" })).toBeHidden();
   // a table: the panel opens, the stake is placed with A
-  await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: w.__absaufen.ui().state.tables.find((t: { game: string }) => t.game === "dice").id }); });
+  await p.evaluate(() => { const w = window as unknown as Win; w.__absaufen.setUi({ table: w.__absaufen.ui().state.tables.find((t: { game: string }) => t.game !== "allin" && t.game !== "roulette").id }); });
   await expect(p.getByTestId("place")).toBeVisible();
   await to(p, "place");
   await press(p, B);

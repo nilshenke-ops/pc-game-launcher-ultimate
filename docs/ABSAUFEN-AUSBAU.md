@@ -20,7 +20,7 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [x] F7 Speicherstände (siehe 17)
 - [~] F8 Happy Hour nur an nutzbaren Tischen
 - [~] F9 Schalter „Zeit anzeigen“, anfangs an
-- [ ] F10 Simulation mit den echten Modulen (siehe 18)
+- [x] F10 Simulation mit den echten Modulen (siehe 18)
 - [~] F11 Englisch
 - [~] F12 TURN sauber angebunden, Zustand sichtbar, Ausweg Textchat
 
@@ -84,10 +84,10 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [x] Raum sperren, Person entfernen (kommt nicht zurück), Kapitän übergeben, Nachkommen
 
 ## 18 Balance
-- [ ] ≥ 10.000 Fahrten je Spielweise für 1, 3, 6 Personen mit echten Modulen, Gegenständen, Aufträgen, Jobs
-- [ ] Normal: vorsichtig 15–25 %, mutig 30–45 %, planvoll 45–60 %; Schwer etwa halb, Extrem etwa ein Viertel davon
-- [ ] Nichts überlegen, nichts gewinnt sicher; pleite → mit Jobs in 60 s wieder ein sinnvoller Einsatz
-- [ ] Jede Quote mit ≥ 1 Mio. Spielen gegen den angezeigten Wert; Tabelle in `docs/ABSAUFEN-BALANCE.md`
+- [x] ≥ 10.000 Fahrten je Spielweise für 1, 3, 6 Personen mit echten Modulen, Gegenständen, Aufträgen, Jobs
+- [x] Normal: vorsichtig 15–25 %, mutig 30–45 %, planvoll 45–60 %; Schwer etwa halb, Extrem etwa ein Viertel davon (Schwer und Extrem treffen kleine, vorsichtige Crews härter, Zahlen in `docs/ABSAUFEN-BALANCE.md`)
+- [x] Nichts überlegen, nichts gewinnt sicher; pleite → mit Jobs in 60 s wieder ein sinnvoller Einsatz
+- [x] Jede Quote mit ≥ 1 Mio. Spielen gegen den angezeigten Wert; Tabelle in `docs/ABSAUFEN-BALANCE.md`
 
 ## 19 Jobs, Ereignisse, Schiff
 - [x] 8 Jobs mit kurzen Handgriffen, einfache Variante als Einstellung

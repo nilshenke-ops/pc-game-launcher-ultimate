@@ -318,7 +318,7 @@ export const fr: Texts = {
       ["La facture", "À la fin de chaque manche, Madame Murène encaisse. Après douze factures, le canot de sauvetage est à vous. S'il reste beaucoup, la suivante augmente, mais vous gagnez du laiton en plus."],
       ["L'eau", "Elle monte pendant toute la manche. Les tables du pont inférieur ferment en premier, et tout à la fin ce pont est plein. En haut, vous restez au sec."],
       ["La bouée", "Une facture peut mal tourner. Ensuite, le navire coule si l'argent ne suffit pas."],
-      ["À sec ?", "Aux endroits rouge corail, il y a des petits boulots. Ils paient toujours, même quand la caisse est vide."],
+      ["À sec ?", "Aux endroits rouge corail, il y a des petits boulots. Ils paient toujours, même quand la caisse est vide. Chaque boulot fait un peu baisser la paie jusqu’à la manche suivante."],
       ["Jetons de laiton", "Vous en recevez pour les factures payées, les petites tâches et les missions. Au port, ils achètent objets, améliorations et vêtements."],
       ["Le port", "Avant chaque manche : choisir une mission, faire les courses, payer, monter dans la chaloupe. Votre livraison attend à la trappe au début de la manche."],
       ["Mettre en gage", "Il manque de l'argent ou du laiton ? Vous pouvez mettre en gage des pièces du scaphandre. Cela a des inconvénients jusqu'à ce que quelqu'un les rachète."],

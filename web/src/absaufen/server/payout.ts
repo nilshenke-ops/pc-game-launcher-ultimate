@@ -1,5 +1,5 @@
 // One place, one order: basic win, personal bonuses, bonuses of the surroundings, event, refund.
-import { EVENTS, ITEMS, MAX_BONUS, UPGRADES } from "../shared/balance";
+import { EVENTS, ITEMS, MAX_BONUS, UPGRADES, ampOf } from "../shared/balance";
 
 export interface Boost {
   hook?: boolean; fizz?: boolean; camera?: boolean; hubris?: number; // personal
@@ -13,7 +13,6 @@ export interface Payout {
   /** change of the till compared to before the bet */ net: number;
   /** share added to the win */ bonus: number; usedHook: boolean; usedCamera: boolean; usedPolice: boolean; saved: number;
 }
-export const ampOf = (n: number | undefined) => 1 + UPGRADES.amp * (n ?? 0);
 export const insuredShare = (n: number) => 1 - (1 - UPGRADES.insure) ** n;
 
 export function payout(stake: number, factor: number, b: Boost): Payout {

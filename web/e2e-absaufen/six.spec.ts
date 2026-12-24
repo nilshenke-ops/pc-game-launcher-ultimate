@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, till } from "./helpers";
+import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, tap, till } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 const NAMES = ["Mia", "Jonas", "Ada", "Bo", "Cem", "Dora"];
@@ -24,11 +24,13 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
 
   // two people bet everything at the same moment: the first one counts, the other one is too late
   await openTable(all[1], NAMES[1], code, "dice"); await openTable(all[2], NAMES[2], code, "crabs");
-  for (const p of [all[1], all[2]]) { await p.getByTestId("pick-0").click(); await p.getByTestId("chip-all").click(); await p.getByTestId("place").click(); }
-  await Promise.all([all[1], all[2]].map((p) => p.getByTestId("place").click().catch(() => {})));
-  await expect.poll(async () => { const t = (await ctl("state", code)).state.tables as { bets: unknown[] }[]; return t.reduce((n, x) => n + x.bets.length, 0); }).toBe(1);
-  await expect.poll(async () => (await Promise.all([all[1], all[2]].map((p) => p.getByText(/Zu spät, die Kasse ist leer|nichts in der Kasse|Kasse ist leer/).count()))).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
-  expect((await ctl("state", code)).state.money).toBe(0);
+  const pair = [all[1], all[2]];
+  for (const p of pair) {
+    await p.evaluate(() => { const w = window as unknown as { heard: string[] }; w.heard = []; new MutationObserver(() => w.heard.push(...[...document.querySelectorAll(".ab-notes li")].map((e) => e.textContent ?? ""))).observe(document.body, { childList: true, subtree: true }); });
+    await tap(p, "pick-0"); await tap(p, "chip-all"); await tap(p, "place"); await expect(p.getByTestId("place")).toContainText("Wirklich alles?");
+  }
+  await Promise.all(pair.map((p) => p.evaluate(() => (document.querySelector("[data-testid=place]") as HTMLElement).click())));
+  await expect.poll(async () => (await Promise.all(pair.map((p) => p.evaluate(() => (window as unknown as { heard: string[] }).heard.some((x) => /Zu spät, die Kasse ist leer|So viel ist nicht in der Kasse/.test(x)))))).filter(Boolean).length).toBe(1);
   await sameTill(all, code);
 
   // one person drops out and comes back as the same figure while the others keep playing

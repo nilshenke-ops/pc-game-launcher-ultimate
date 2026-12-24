@@ -3,7 +3,7 @@
 // what it likes and does jobs.
 import { writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { chorePay, MARKS, tableLimit, type GameId } from "../shared/balance";
+import { chorePay, MARKS, WAGES, tableLimit, type GameId } from "../shared/balance";
 import { questBet, QUESTS, questResult, type Quest, type QuestState } from "../shared/quests";
 import type { Rng } from "../server/rng";
 import { playFull, type Wish } from "./play";
@@ -31,12 +31,12 @@ function plan(d: Quest): Wish {
 }
 export function round(rng: Rng, d: Quest): boolean {
   const bill = 1000, s: QuestState = { id: d.id, progress: 0, done: false }, free = [20 + rng.int(25), 20 + rng.int(25), 20 + rng.int(25)];
-  let money = 300;
+  let money = 300, jobs = 0;
   while (s.progress < d.goal - 1e-9) {
     const who = free.indexOf(Math.min(...free)), hunter = who === 0 && rng.float() < 0.5;
     if (free[who] >= 300) return false;
     const wants = hunter && d.share ? d.share : 0.05 + rng.float() * 0.1, chore = money < bill * wants || rng.float() < (hunter ? 0.12 : 0.35);
-    if (chore) { free[who] += 24; money += chorePay(bill, d.section * 3 + 1); continue; }
+    if (chore) { free[who] += 24; money += chorePay(bill, d.section * 3 + 1, 1, 3, jobs++, money < bill * WAGES.broke); continue; }
     // the bill is covered: only the order is still worth a risk, and only with what is left over
     if (money > bill * 1.05 && !hunter) { free[who] += 15; continue; }
     const [game, wish] = d.games && hunter ? [d.games[0], plan(d)] as const : LIKED[rng.int(LIKED.length)];

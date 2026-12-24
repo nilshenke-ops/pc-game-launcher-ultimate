@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, ITEMS, KEEP_ITEMS, PARTS, type ItemId, type PartId } from "../shared/balance";
+import { BIG_ITEMS, harpoonPay, ITEMS, KEEP_ITEMS, partBill, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -149,7 +149,7 @@ export abstract class RoomItems extends RoomDeck {
     if (!yes || !from || p.pub.off.includes(a.part)) { this.note("note.askNo", { name: p.pub.name }, "info"); return; }
     const slot = this.heldItem(from)?.item === "harpoon" ? 2 : from.pub.items.indexOf("harpoon");
     if (slot < 0 || (st.phase !== "round" && st.phase !== "payday")) return;
-    const pay = Math.min(Math.round(st.bill * ITEMS.harpoonShare * this.amp), st.bill - this.ledger.money);
+    const pay = harpoonPay({ ...st, money: this.ledger.money });
     if (pay <= 0) return this.tell(from, "err.billPaid");
     this.takePart(p, a.part);
     this.book(p.id, "harpoon", pay);
@@ -167,7 +167,7 @@ export abstract class RoomItems extends RoomDeck {
     const st = this.st, missing = st.bill - this.ledger.money;
     if (missing <= 0) return this.tell(p, "err.billPaid");
     this.takePart(p, part);
-    const pay = Math.min(missing, Math.round(st.bill * PARTS[part].bill));
+    const pay = Math.min(missing, Math.round(st.bill * partBill(part, st.players.length)));
     this.book(p.id, "pawn", pay); this.note("note.pawnBill", { name: p.pub.name, amount: pay }, "good");
   }
 

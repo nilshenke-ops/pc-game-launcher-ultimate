@@ -318,7 +318,7 @@ export const es: Texts = {
       ["La factura", "Al final de cada ronda cobra la señora Morena. Tras doce facturas, el bote salvavidas es vuestro. Si sobra mucho, la siguiente factura sube, pero ganáis marcos extra."],
       ["El agua", "Sube durante toda la ronda. Las mesas de la cubierta inferior cierran primero, y justo al final esa cubierta está llena. Arriba seguís en seco."],
       ["El salvavidas", "Una factura puede salir mal. Después, si el dinero no alcanza, el barco se hunde."],
-      ["¿Sin blanca?", "En los puntos rojo coral hay trabajillos. Siempre pagan, incluso con la caja vacía."],
+      ["¿Sin blanca?", "En los puntos rojo coral hay trabajillos. Siempre pagan, incluso con la caja vacía. Con cada trabajillo la paga baja un poco hasta la ronda siguiente."],
       ["Marcos de latón", "Se ganan con facturas pagadas, tareas de paso y encargos. En el puerto compran objetos, mejoras y ropa."],
       ["El puerto", "Antes de cada ronda: elegir un encargo, comprar, pagar y subir al bote. La entrega os espera en la trampilla al empezar la ronda."],
       ["Empeñar", "¿Falta dinero o marcos? Podéis empeñar piezas de la escafandra. Eso trae desventajas hasta que alguien las recupere."],

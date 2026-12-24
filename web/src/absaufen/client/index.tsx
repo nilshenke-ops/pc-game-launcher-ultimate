@@ -30,6 +30,7 @@ import { Briefing, Finale, Payday, Result, Scene, Watch } from "./ui/Phases";
 import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
 import { Touch } from "./ui/Touch";
+import { useFocus } from "./ui/focus";
 import { usePad } from "./ui/pad";
 import { Turn } from "./ui/Turn";
 import { useAppIdentity } from "./download";
@@ -107,7 +108,7 @@ function usePicture(quality: string) {
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
   const { screen, state, overlay, error, touch, pad, net, explore, tour } = useUi();
-  usePad(root); useAppIdentity(); useTextSize(root);
+  usePad(root); useFocus(root); useAppIdentity(); useTextSize(root);
   useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
   useLanguageVersion(); useSettings((s) => s.lang);

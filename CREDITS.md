@@ -7,7 +7,10 @@ die Geräusche rechnet der Browser beim Laden aus. Fremd sind nur diese Teile:
 | Teil | Wofür | Lizenz |
 |---|---|---|
 | Limelight | Überschriften | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
-| Atkinson Hyperlegible | alle anderen Texte | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
+| Atkinson Hyperlegible | alle anderen Texte in lateinischer Schrift | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
+| Noto Sans | seltene lateinische Zeichen und Kyrillisch | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
+| Noto Sans JP, KR, SC | Japanisch, Koreanisch, Chinesisch | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
+| Yeseva One, Kaisei Decol, Black Han Sans, ZCOOL XiaoWei | Überschriften in Kyrillisch, Japanisch, Koreanisch, Chinesisch | SIL Open Font License 1.1 (Text liegt bei den Schriften) |
 | three.js, @react-three/fiber | 3D-Darstellung | MIT |
 | zustand, zod, nipplejs, qrcode, ws | Zustand, Prüfung der Nachrichten, Touch-Stick, QR-Code, Node-Server | MIT |
 

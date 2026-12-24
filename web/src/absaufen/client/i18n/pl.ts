@@ -319,7 +319,7 @@ export const pl: Texts = {
       ["Rachunek", "Na koniec każdej rundy pani Murena pobiera zapłatę. Po dwunastu rachunkach szalupa jest wasza. Gdy dużo zostaje, następny rachunek rośnie, ale dostajecie za to dodatkowe marki."],
       ["Woda", "Podnosi się przez całą rundę. Stoły na dolnym pokładzie zamykają się pierwsze, a pod sam koniec ten pokład jest pełny. Na górze zostajecie susi."],
       ["Koło ratunkowe", "Jeden rachunek może się nie udać. Potem statek tonie, gdy zabraknie pieniędzy."],
-      ["Bez grosza?", "Przy koralowych punktach czekają drobne prace. Płacą zawsze, nawet przy pustej kasie."],
+      ["Bez grosza?", "Przy koralowych punktach czekają drobne prace. Płacą zawsze, nawet przy pustej kasie. Z każdą pracą stawka trochę spada, aż do następnej rundy."],
       ["Mosiężne marki", "Dostajecie je za zapłacone rachunki, zadania przy okazji i zlecenia. W porcie kupicie za nie przedmioty, ulepszenia i ubrania."],
       ["Port", "Przed każdą rundą: wybrać zlecenie, zrobić zakupy, zapłacić, wsiąść do łodzi. Dostawa czeka przy klapie na początku rundy."],
       ["Zastaw", "Brakuje pieniędzy lub marek? Możecie zastawić części skafandra. Ma to swoje wady, dopóki ktoś ich nie wykupi."],

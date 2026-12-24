@@ -206,7 +206,7 @@ describe("orders", () => {
     for (const d of QUESTS) if (d.games) expect(d.games.some((x) => SECTION_GAMES[d.section].includes(x)), d.id).toBe(true);
   });
   it("counts wins, streaks, losses and stakes", () => {
-    expect(questResult({ id: "redtide", progress: 0, done: false }, r({}))).toBe(1); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ share: 0.05 }))).toBe(0); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ pick: 38 }))).toBe(0);
+    expect(questResult({ id: "redtide", progress: 0, done: false }, r({ share: 0.12 }))).toBe(1); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ share: 0.11 }))).toBe(0); expect(questResult({ id: "redtide", progress: 0, done: false }, r({ pick: 38, share: 0.12 }))).toBe(0);
     expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 0 }))).toBe(0); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({ factor: 1 }))).toBe(2); expect(questResult({ id: "tailwind", progress: 2, done: false }, r({}))).toBe(3);
     expect(questResult({ id: "tailwind4", progress: 2, done: false }, r({ share: 0.01 }))).toBe(2); expect(questResult({ id: "tailwind4", progress: 2, done: false }, r({ factor: 0, share: 0.01 }))).toBe(2); // tiny stakes neither help nor hurt
     expect(questResult({ id: "armwrestling", progress: 1, done: false }, r({ game: "tower", factor: 0 }))).toBe(2); expect(questResult({ id: "newcards", progress: 0, done: false }, r({ game: "poker", factor: 2, tags: ["nohold"] }))).toBe(1); expect(questResult({ id: "newcards", progress: 0, done: false }, r({ game: "poker", factor: 1, tags: ["nohold"] }))).toBe(0);

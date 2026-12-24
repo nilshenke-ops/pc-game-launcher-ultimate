@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { setup } from "./helpers";
-import { CHORE_IDS, CHORE_SECONDS, EVENT_IDS, EVENTS, FLOOD, JOBS, LIFT, chorePay, type ChoreId, type EventId } from "../shared/balance";
+import { CHORE_IDS, CHORE_SECONDS, EVENT_IDS, EVENTS, FLOOD, JOBS, LIFT, bonusPay, wageNow, type ChoreId, type EventId } from "../shared/balance";
 import { dealStep, jellies, judge, KEYS_OF, needle, pipeFits, tooLate } from "../shared/jobs";
 import { buildLevel, CABIN, DECK_HEIGHT, inCabin, setGates, type LiftState } from "../shared/level";
 import { floodAt, newBody, stepBody, waterLevel, type Body } from "../shared/movement";
@@ -57,7 +57,7 @@ describe("jobs", () => {
     }
   });
   it.each(CHORE_IDS)("pays %s once after all its moves, without waiting for a held button", (kind) => {
-    const { g, c } = withJob(kind), s = g.room.state, money = s.money, pay = chorePay(s.bill, s.round, s.rules.difficulty);
+    const { g, c } = withJob(kind), s = g.room.state, money = s.money, pay = wageNow(s);
     g.send(0, { t: "interact", target: `chore:${c.id}` }); expect(step(g)).toMatchObject({ n: 0, of: JOBS[kind].n });
     g.run(0.45); expect(g.room.state.chores.find((x) => x.id === c.id)!.until).toBeUndefined();
     const t = workOn(g, 0, kind); expect(t).toBeLessThan(22);
@@ -99,8 +99,8 @@ describe("events", () => {
   }, 30_000);
   it("safe: pays three jobs for hauling it in, only once", () => {
     const g = start("safe"), s = g.room.state, money = s.money; g.send(0, { t: "interact", target: "chore:event_safe" }); g.run(0.45); workOn(g, 0, "safe");
-    expect(g.room.state.money - money).toBe(EVENTS.safePay * chorePay(s.bill, s.round, s.rules.difficulty)); expect(g.room.state.event).toBeUndefined();
-    g.send(1, { t: "interact", target: "chore:event_safe" }); g.run(1); expect(g.room.state.money - money).toBe(EVENTS.safePay * chorePay(s.bill, s.round, s.rules.difficulty));
+    expect(g.room.state.money - money).toBe(EVENTS.safePay * bonusPay(s.bill, s.round, s.rules.difficulty)); expect(g.room.state.event).toBeUndefined();
+    g.send(1, { t: "interact", target: "chore:event_safe" }); g.run(1); expect(g.room.state.money - money).toBe(EVENTS.safePay * bonusPay(s.bill, s.round, s.rules.difficulty));
   });
   it("leak and safe never stand in front of the lift or inside the hidden room", () => {
     for (let level = 1; level < 40; level++) for (const id of ["leak", "safe"] as const) { const g = start(id, 1, level), c = g.room.state.chores.find((x) => x.id === `event_${id}`)!, l = inner(g.room).level; expect(Math.abs(c.at![0])).toBe(15); if (Math.round(c.at![1] / DECK_HEIGHT) === l.secret!.deck) expect(Math.sign(c.at![0])).toBe(-l.secret!.side); }
@@ -132,7 +132,7 @@ describe("events", () => {
       for (let i = 0; i < 20; i++) { g.run(1); const s = r.stow!; far = Math.max(far, Math.hypot(s.x - at.x, s.z - at.z)); expect(Math.abs(s.x) < 18 && Math.abs(s.z) < 11 && s.y > -0.5 && s.y < 10, `${level}: ${s.x}/${s.y}/${s.z}`).toBe(true); }
       expect(far).toBeGreaterThan(1.5);
       const s = g.room.state, money = s.money; g.send(0, { t: "interact", target: "prop:stow" }); g.send(0, { t: "interact", target: "prop:stow" });
-      expect(g.room.state.money - money).toBe(EVENTS.stowPay * chorePay(s.bill, s.round, s.rules.difficulty)); expect(g.room.state.event).toBeUndefined();
+      expect(g.room.state.money - money).toBe(EVENTS.stowPay * bonusPay(s.bill, s.round, s.rules.difficulty)); expect(g.room.state.event).toBeUndefined();
     }
   }, 30_000);
 });
@@ -199,7 +199,7 @@ describe("hidden room", () => {
       g.send(0, { t: "interact", target: "secret:wall" }); expect(s0()).toEqual({ by: g.ids[0] });
       const before = { money: g.room.state.money, marks: g.room.state.marks, items: g.room.state.players[1].items.length }; g.send(1, { t: "interact", target: "secret:chest" }); const w = s0().what!; got.add(w);
       const s = g.room.state, d = { money: s.money - before.money, marks: s.marks - before.marks, items: s.players[1].items.length - before.items };
-      expect(d).toEqual({ money: w === "chips" ? 2 * chorePay(s.bill, s.round, s.rules.difficulty) : 0, marks: w === "mark" ? 1 : 0, items: w === "item" ? 1 : 0 });
+      expect(d).toEqual({ money: w === "chips" ? 2 * bonusPay(s.bill, s.round, s.rules.difficulty) : 0, marks: w === "mark" ? 1 : 0, items: w === "item" ? 1 : 0 });
       g.send(0, { t: "interact", target: "secret:chest" }); expect({ money: g.room.state.money, marks: g.room.state.marks }).toEqual({ money: s.money, marks: s.marks });
     }
     expect(got.size).toBe(3);

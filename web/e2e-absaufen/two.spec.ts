@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADVANCE_RATIO, nextBill, RICH_RATIO } from "../src/absaufen/shared/balance";
-import { bet, codeOf, ctl, cutLine, errors, harbour, leaveAll, me, openTable, person, phase, sail, sameTill, start, state, till } from "./helpers";
+import { bet, codeOf, ctl, cutLine, errors, harbour, leaveAll, me, openTable, person, phase, sail, sameTill, start, state, tap, till } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -67,15 +67,16 @@ test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", a
     expect(s.lastBill).toMatchObject({ paid: true, buoy: false, amount: bill, surplus: 500 });
     expect(s.bill).toBe(nextBill(bill, 500, round + 1));
     await expect(mia.getByTestId("marks-from")).toBeVisible();
+    await tap(mia, "marks-close"); // the ship's paper
     if (round === 1) { // shelf, crate, till; the goods arrive with the next round
       await ctl("marks", code, { n: 40 });
-      await mia.getByTestId("plan").click(); await mia.getByTestId("tab-shop").click();
+      await mia.keyboard.press("m"); await tap(mia, "tab-shop");
       await mia.getByTestId("offer-0").getByRole("button").click();
       await expect(mia.getByTestId("offer-0")).toHaveAttribute("data-state", "cart");
       const price = Number(await mia.getByTestId("offer-0").getAttribute("data-price"));
-      await mia.getByTestId("checkout").click();
+      await tap(mia, "checkout");
       await expect.poll(async () => (await state(jonas)).marks).toBe(40 - price);
-      await mia.getByTestId("harbour-close").click();
+      await tap(mia, "harbour-close");
     }
     await sail(all, code);
     await sameTill(all, code);

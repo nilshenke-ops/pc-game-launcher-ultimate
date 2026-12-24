@@ -325,7 +325,7 @@ export const de = {
       ["Die Rechnung", "Am Ende jeder Runde kassiert Frau Muräne. Zwölf Rechnungen, dann gehört euch das Rettungsboot. Bleibt viel übrig, wird die nächste Rechnung höher, dafür gibt es extra Marken."],
       ["Das Wasser", "Es steigt die ganze Runde. Zuerst schließen die Tische im Unterdeck, ganz am Ende ist es dort voll. Oben bleibt ihr trocken."],
       ["Der Rettungsring", "Einmal darf eine Rechnung danebengehen. Danach sinkt das Schiff, wenn das Geld nicht reicht."],
-      ["Pleite?", "An den korallenroten Stellen gibt es Jobs. Sie bringen immer Geld, auch bei leerer Kasse."],
+      ["Pleite?", "An den korallenroten Stellen gibt es Jobs. Sie bringen immer Geld, auch bei leerer Kasse. Mit jedem Job sinkt der Lohn bis zur nächsten Runde ein Stück."],
       ["Messingmarken", "Die gibt es für bezahlte Rechnungen, Nebenaufgaben und Aufträge. Im Hafen kauft ihr dafür Gegenstände, Verbesserungen und Kleidung."],
       ["Der Hafen", "Vor jeder Runde: Auftrag aussuchen, einkaufen, bezahlen, ins Beiboot. Die Bestellung wartet zu Rundenbeginn an der Lieferluke."],
       ["Pfand", "Fehlt Geld oder fehlen Marken, könnt ihr Teile vom Taucheranzug verpfänden. Das hat Nachteile, bis jemand sie auslöst."],

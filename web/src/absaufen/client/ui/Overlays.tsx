@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EMOTES, isDuet } from "../../shared/balance";
 import { fmt, gameName, money, T } from "../i18n";
-import { PARTS } from "../../shared/balance";
+import { harpoonPay } from "../../shared/balance";
 import { canWatch, setUi, useUi } from "../store";
 import { game, join, leave, send } from "../game";
 import { savedSession } from "../net";
@@ -62,7 +62,7 @@ export function Ask() {
   const say = (yes: boolean) => { send({ t: "consent", yes }); game.world?.input.lock(); };
   return (
     <div className="ab-shade"><Plate className="ab-net ab-ask" label={T.parts[a.part][0]}><h2>{fmt(T.ask.title, { name: s.players.find((p) => p.id === a.from)?.name ?? "" })}</h2>
-      <p>{fmt(T.ask.text, { part: T.parts[a.part][0], amount: money(Math.round(s.bill * PARTS[a.part].bill)) })}</p><p className="ab-small" role="timer">{fmt(T.ask.left, { n: left })}</p>
+      <p>{fmt(T.ask.text, { part: T.parts[a.part][0], amount: money(Math.max(0, harpoonPay(s))) })}</p><p className="ab-small" role="timer">{fmt(T.ask.left, { n: left })}</p>
       <div className="ab-row"><Btn kind="main" data-back data-testid="ask-no" onClick={() => say(false)}>{T.ask.no}</Btn><Btn data-testid="ask-yes" onClick={() => say(true)}>{T.ask.yes}</Btn></div></Plate></div>
   );
 }

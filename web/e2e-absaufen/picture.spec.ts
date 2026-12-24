@@ -46,7 +46,8 @@ test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spi
   }
   // choosing a quality by hand rebuilds the picture without leaving the room
   await p.keyboard.press("Escape");
-  await p.getByRole("radio", { name: "Einfach" }).click();
+  await p.getByTestId("set-view").click();
+  await p.getByTestId("quality-low").click();
   await expect.poll(() => world(p, "w.quality"), { timeout: 15_000 }).toBe("low");
   await p.waitForTimeout(1500);
   expect(await me(p)).toBe(id);

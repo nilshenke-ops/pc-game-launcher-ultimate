@@ -47,6 +47,21 @@ export const phase = (p: Page, name: string, timeout = 15_000) => p.waitForFunct
 export const cutLine = (p: Page) => p.evaluate(() => (window as unknown as Win).__absaufen.world.net.drop());
 export const look = (p: Page, yaw: number) => p.evaluate((y) => (window as unknown as Win).__absaufen.world.look(y, 0), yaw);
 
+/** Clicks the real middle of a button. The game enlarges its interface with CSS zoom, which Playwright's own click does not take into account. */
+export async function tap(p: Page, id: string) {
+  await expect(p.getByTestId(id)).toBeEnabled();
+  const at = await p.getByTestId(id).evaluate(async (e) => {
+    e.scrollIntoView({ block: "center" });
+    let r = e.getBoundingClientRect();
+    for (let still = 0, n = 0; still < 3 && n < 120; n++) { // windows slide in: wait until the button rests, as Playwright does
+      await new Promise((go) => requestAnimationFrame(go));
+      const next = e.getBoundingClientRect(); still = Math.abs(next.x - r.x) + Math.abs(next.y - r.y) < 0.5 ? still + 1 : 0; r = next;
+    }
+    const x = r.x + r.width / 2, y = r.y + r.height / 2, hit = document.elementFromPoint(x, y); return { x, y, free: !!hit && (e === hit || e.contains(hit)) };
+  });
+  expect(at.free, `${id} is covered`).toBe(true);
+  await p.mouse.click(at.x, at.y);
+}
 /** Everybody ready, the captain casts off, the crew stands in the harbour. */
 export async function harbour(all: Page[]) {
   await Promise.all(all.slice(1).map((p) => p.getByTestId("ready").click()));
@@ -55,9 +70,9 @@ export async function harbour(all: Page[]) {
   await Promise.all(all.map((p) => phase(p, "harbour")));
 }
 export async function board(p: Page) {
-  await p.getByTestId("plan").click();
-  await p.getByTestId("tab-plan").click();
-  await p.getByTestId("boat").click();
+  await p.keyboard.press("m"); // while walking the mouse belongs to the view
+  await tap(p, "tab-plan");
+  await tap(p, "boat");
 }
 /** Everybody gets into the boat, it takes the crew to the ship, the round begins. */
 export async function sail(all: Page[], code: string) {
@@ -82,9 +97,9 @@ export async function openTable(p: Page, name: string, code: string, game: strin
 }
 /** Chips count from 0: 1, 5, 10 and 25 % of the bill. */
 export async function bet(p: Page, chip: number, pick?: number) {
-  if (pick !== undefined) await p.getByTestId(`pick-${pick}`).click();
-  await p.getByTestId(`chip-${chip}`).click();
-  await p.getByTestId("place").click();
+  if (pick !== undefined) await tap(p, `pick-${pick}`);
+  await tap(p, `chip-${chip}`);
+  await tap(p, "place");
 }
 /** The same amount in every till and in the server's ledger. */
 export async function sameTill(all: Page[], code: string) {

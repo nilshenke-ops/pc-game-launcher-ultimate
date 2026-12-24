@@ -318,7 +318,7 @@ export const ptBR: Texts = {
       ["A conta", "No fim de cada rodada a dona Moreia cobra. Depois de doze contas o bote salva-vidas é de vocês. Se sobrar muito, a próxima conta sobe, mas vocês ganham marcos extras."],
       ["A água", "Ela sobe durante toda a rodada. As mesas do convés inferior fecham primeiro, e bem no fim esse convés está cheio. Lá em cima vocês ficam no seco."],
       ["A boia", "Uma conta pode dar errado. Depois disso o navio afunda se o dinheiro não bastar."],
-      ["Sem grana?", "Nos pontos vermelho-coral há bicos. Eles sempre pagam, mesmo com o caixa vazio."],
+      ["Sem grana?", "Nos pontos vermelho-coral há bicos. Eles sempre pagam, mesmo com o caixa vazio. A cada bico, o pagamento cai um pouco até a próxima rodada."],
       ["Marcos de latão", "Vocês ganham por contas pagas, tarefas extras e encomendas. No porto eles compram itens, melhorias e roupas."],
       ["O porto", "Antes de cada rodada: escolher uma encomenda, comprar, pagar, entrar no bote. A entrega espera na portinhola no início da rodada."],
       ["Penhorar", "Falta dinheiro ou marcos? Vocês podem penhorar peças do escafandro. Isso traz desvantagens até alguém resgatá-las."],

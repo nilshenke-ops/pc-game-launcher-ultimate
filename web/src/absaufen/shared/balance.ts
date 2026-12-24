@@ -12,11 +12,25 @@ export const BILLS = [800, 1100, 1600, 2700, 4900, 9300, 20000, 46000, 120000, 3
 export const ENDLESS_GROWTH = 3.1, ENDLESS_STEP = 0.1; // growth after round 12 and how much it rises each round
 export const SURPLUS_SHARE = 0.75;          // this share of what is left over makes the next bill bigger
 export const ADVANCE_RATIO = 0.3;           // the advance fills the box up to this share of the bill
-export const CHORE_PAY = [0.075, 0.06, 0.05, 0.045]; // one board job pays this share of the bill, by section: the start forgives more
 export const CHORE_MIN_PAY = 20;
 /** Wages, table limits and the advance follow the bill as it would be without the difficulty. If they grew along with it, a steeper bill would change nothing. */
 export const easeOf = (bill: number, difficulty = 1) => bill / difficulty;
-export const chorePay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * CHORE_PAY[sectionOf(round)]));
+/**
+ * Wages of the board jobs. `pay` = share of the bill per job, by section: the start forgives more. `crew` = factor for 1 … 6 people,
+ * because fewer hands get less done in the same time. `tired`: every finished job makes the next one of this round cheaper, so
+ * that work alone never pays a bill. Whoever has less than `broke` of the bill left still gets at least `floor` of the wage.
+ */
+export const WAGES = { pay: [0.155, 0.15, 0.15, 0.15], crew: [1.12, 1.12, 1.085, 1.08, 1.06, 1.03], tired: 0.73, broke: 0.05, floor: 0.2 };
+const byCrew = (list: number[], players: number) => list[Math.max(1, Math.min(MAX_PLAYERS, players)) - 1];
+/** `done` = board jobs the crew has finished in this round. */
+export const chorePay = (bill: number, round: number, difficulty = 1, players = 3, done = 0, broke = false) =>
+  Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * WAGES.pay[sectionOf(round)] * byCrew(WAGES.crew, players) * Math.max(broke ? WAGES.floor : 0, WAGES.tired ** done)));
+/** Rewards beside the ordinary work (events, stowaway, the hidden chest): one share of the bill by section, it never tires. */
+export const BONUS_PAY = [0.075, 0.06, 0.05, 0.045];
+export const bonusPay = (bill: number, round: number, difficulty = 1) => Math.max(CHORE_MIN_PAY, Math.round(easeOf(bill, difficulty) * BONUS_PAY[sectionOf(round)]));
+/** What the next ordinary job brings right now. Server and prompt use the same line. */
+export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: unknown[]; jobs: number; money: number }) =>
+  chorePay(s.bill, s.round, s.rules.difficulty, s.players.length, s.jobs, s.money < s.bill * WAGES.broke);
 export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
 export const MAX_MONEY = 9e15;              // everything stays a safe whole number
 export const BUOYS = 1;
@@ -83,6 +97,9 @@ export type PartId = "eye" | "mouth" | "legs";
 export const PART_IDS: PartId[] = ["eye", "mouth", "legs"];
 /** marks: what the press pays; bill: share of the bill it is worth on payday */
 export const PARTS: Record<PartId, { marks: number; bill: number }> = { eye: { marks: 7, bill: 0.12 }, mouth: { marks: 5, bill: 0.08 }, legs: { marks: 10, bill: 0.18 } };
+/** The parts of a small crew are worth more, those of a big one less: otherwise eighteen parts would carry six people through half a trip. */
+export const PART_CREW = [0.7, 0.5, 0.4, 0.3, 0.25, 0.2];
+export const partBill = (part: PartId, players: number) => PARTS[part].bill * byCrew(PART_CREW, players);
 export const REDEEM_EXTRA = 2;
 
 // ───────────────────────── bets ─────────────────────────
@@ -139,14 +156,14 @@ export const ROULETTE_OUTSIDE = ["red", "black", "even", "odd", "low", "high", "
 export const ROULETTE_RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
 export const ROULETTE_WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export const HELM = { fields: [5, 0.2, 1.5, 0.2, 0.5, 0.2, 2, 0.2, 0.5, 0.2, 1.5, 0.5, 3, 0.2, 0.5, 1.5, 0.2, 0.5, 2, 0.2, 0.5, 1.5, 0.2, 0.2], spinSeconds: 6 };
-export const BACCARAT = { crew: 2, kraken: 1.95, tie: 10, decks: 8, dealSeconds: 6 };
+export const BACCARAT = { crew: 2, kraken: 1.95, tie: 10, decks: 8, dealSeconds: 6, /** crew, kraken, tie: known for eight decks, checked by docs/ABSAUFEN-BALANCE.md */ chances: [0.4462, 0.4586, 0.0952] };
 export const POKER = { pays: [0, 1, 2, 3, 4, 6, 9, 25, 50, 250], turnSeconds: 40, /** with sensible holding, measured over 2.5 million hands */ measured: 0.977 }; // nothing, jacks, two pair, three, straight, flush, full house, four, straight flush, royal
 export const CROSSING = { lanes: 10, chance: 0.85, edge: 0.97, turnSeconds: 15 };
 export const KENO = { fields: 40, choose: 5, open: 10, pays: [0, 0, 1.7, 4, 15, 100], drawSeconds: 7 };
 export const TOWER = { levels: 8, doors: 3, edge: 0.97, turnSeconds: 20 };
 export const PLINKO = { rows: 12, pays: [24, 8, 3.5, 1.6, 1.1, 0.7, 0.4, 0.7, 1.1, 1.6, 3.5, 8, 24], dropSeconds: 5.5, maxBalls: 5 };
 export const DEPTH = { edge: 0.97, min: 5, max: 92, dropSeconds: 3.5 }; // chance in percent: ×19.4 … ×1.05
-export const CRAPS = { factor: 2, turnSeconds: 12, rollSeconds: 2.4 };
+export const CRAPS = { factor: 2, chance: 244 / 495, turnSeconds: 12, rollSeconds: 2.4 };
 export const MINES = { fields: 25, min: 1, max: 15, edge: 0.97, cap: 100, turnSeconds: 25 };
 
 export const floor2 = (v: number) => Math.floor(v * 100 + 1e-7) / 100;
@@ -268,3 +285,7 @@ export const EMOTE_TIME = { one: 2.5, sit: 600, wait: 8, near: 2.2, both: 2.6 };
 
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 export const CODE_RX = /^[A-HJKMNP-Z2-9]{5}$/;
+/** The amplifier makes things work stronger or longer. */
+export const ampOf = (n: number | undefined) => 1 + UPGRADES.amp * (n ?? 0);
+/** What the pawn harpoon brings right now: the question shows exactly what the till then gets. */
+export const harpoonPay = (s: { bill: number; money: number; upgrades: Partial<Record<UpgradeId, number>> }) => Math.min(Math.round(s.bill * ITEMS.harpoonShare * ampOf(s.upgrades.amp)), s.bill - s.money);

@@ -318,7 +318,7 @@ export const it: Texts = {
       ["Il conto", "Alla fine di ogni turno la signora Murena incassa. Dopo dodici conti la scialuppa è vostra. Se avanza molto, il prossimo conto sale, ma guadagnate marchi in più."],
       ["L'acqua", "Sale per tutto il turno. I tavoli del ponte inferiore chiudono per primi, e proprio alla fine quel ponte è pieno. Di sopra restate all'asciutto."],
       ["Il salvagente", "Un conto può andare storto. Dopo, se i soldi non bastano, la nave affonda."],
-      ["Al verde?", "Nei punti rosso corallo ci sono lavoretti. Pagano sempre, anche con la cassa vuota."],
+      ["Al verde?", "Nei punti rosso corallo ci sono lavoretti. Pagano sempre, anche con la cassa vuota. A ogni lavoretto la paga scende un po’, fino al turno successivo."],
       ["Marchi d'ottone", "Li ricevete per conti pagati, compiti extra e incarichi. In porto comprano oggetti, migliorie e vestiti."],
       ["Il porto", "Prima di ogni turno: scegliere un incarico, fare spesa, pagare, salire in barca. La consegna vi aspetta allo sportello all'inizio del turno."],
       ["Impegnare", "Mancano soldi o marchi? Potete impegnare pezzi dello scafandro. Ha degli svantaggi finché qualcuno non li riscatta."],

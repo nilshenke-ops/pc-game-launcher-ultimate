@@ -1,7 +1,7 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
 import {
-  GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, tableLimit, type EventId, type GameId, type ItemId,
+  GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { lobbyLevel, type Level } from "../shared/level";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
@@ -10,7 +10,6 @@ import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../s
 import { Ledger } from "./economy";
 import { cryptoRng, type Rng } from "./rng";
 import type { Table } from "./games/types";
-import { ampOf } from "./payout";
 
 export const DT = 1 / TICK_HZ;
 

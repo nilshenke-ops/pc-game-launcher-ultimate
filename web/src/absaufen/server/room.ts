@@ -278,7 +278,7 @@ export class GameRoomCore extends RoomHarbour {
   private blankState(): GameState {
     return {
       found: [], phase: "lobby", round: 0, money: 0, bill: 0, marks: 0, timeLeft: 0, now: this.now, seed: 0, rules: this.st?.rules ?? { ...RULES }, roundSeconds: 0, lifebuoy: true, lockUntil: 0, happyUntil: 0,
-      phaseUntil: 0, players: [], tables: [], chores: [], tasks: [], offers: [], rerolls: 0, line: 0, questRerolls: 0, orders: [], upgrades: {}, luckyMarks: 0, levers: [], votes: {}, advance: 0, pumpUsed: false, rewound: false, auras: [],
+      phaseUntil: 0, players: [], tables: [], chores: [], tasks: [], offers: [], rerolls: 0, line: 0, questRerolls: 0, orders: [], upgrades: {}, luckyMarks: 0, levers: [], votes: {}, jobs: 0, advance: 0, pumpUsed: false, rewound: false, auras: [],
       hoops: 0, bestHoops: 0, book: [], sums: {}, stats: { wagered: 0, won: 0, lost: 0, chores: 0, best: 0, bestName: "", bestGame: "", quests: 0, paid: 0, earned: 0 },
     };
   }
@@ -365,7 +365,7 @@ export class GameRoomCore extends RoomHarbour {
     this.phaseUntil = this.now + TIMING.briefing;
     st.levers = []; delete st.departAt; delete st.lastBill; delete st.happyGame; st.happyUntil = st.lockUntil = 0;
     if (st.quest && !st.quest.taken) delete st.quest;
-    st.luckyMarks = 0; this.taskMarks = 0; st.pumpUsed = st.rewound = false; this.itemsUsed = 0; this.taskTimer = 0; this.elapsed = 0; this.closed = false; this.history = []; st.book = [];
+    st.luckyMarks = 0; st.jobs = 0; this.taskMarks = 0; st.pumpUsed = st.rewound = false; this.itemsUsed = 0; this.taskTimer = 0; this.elapsed = 0; this.closed = false; this.history = []; st.book = [];
     this.bellUntil.clear(); this.hatsBackAt = 0;
     st.advance = advanceFor(st.bill, this.ledger.money, st.rules.difficulty);
     if (st.advance) this.book("", "advance", st.advance);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MARKS, nextBill, PART_IDS, PARTS, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import { MARKS, nextBill, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
 import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
 import { me, setUi, useUi, waiting } from "../store";
@@ -61,7 +61,7 @@ function PawnForBill({ missing }: { missing: number }) {
   const left = PART_IDS.filter((x) => !p.off.includes(x));
   if (!left.length || missing > s.bill * 0.6) return null;
   return (
-    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(s.bill * PARTS[x].bill)) })}</Btn>)}</div></div>
+    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(s.bill * partBill(x, s.players.length))) })}</Btn>)}</div></div>
   );
 }
 
