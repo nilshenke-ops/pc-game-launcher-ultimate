@@ -120,7 +120,8 @@ public class AssistantTests
         s.History.SessionEnded(rl.Id, DateTime.UtcNow.AddMinutes(-5));
 
         var r = await local.AnswerAsync("Wie lange habe ich heute Rocket League gespielt?");
-        Assert.Contains("1 Std. 30 Min.", r.Text);
+        // Shortly after midnight only the part since then counts as today.
+        Assert.Contains(start.ToLocalTime().Date == DateTime.Now.Date ? "1 Std. 30 Min." : "Rocket League heute", r.Text);
         Assert.Contains("Gaming-Verlauf", r.Sources);
         r = await local.AnswerAsync("wie viel habe ich insgesamt gespielt");
         Assert.Contains("1 Std. 30 Min.", r.Text);

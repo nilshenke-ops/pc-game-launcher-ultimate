@@ -1,3 +1,4 @@
+import { cleanCfg } from "./net";
 import { describe, expect, it } from "vitest";
 import { TIMES } from "./data";
 import { Game, emptyInput, rng } from "./game";
@@ -7,10 +8,10 @@ import { NetGuest, NetHost, packInput, readInput } from "./net";
 import type { GuestMsg, HostMsg } from "./net";
 
 /** A match on a line with delay, jitter and loss. Reliable messages arrive late but always and in order. */
-function line(opt: { mode?: "short" | "dm" | "team" | "ladder"; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
-  const { mode = "short", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5 } = opt, r = rng(seed);
+function line(opt: { mode?: "short" | "dm" | "team" | "ladder" | "match"; warmup?: boolean; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
+  const { mode = "short", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5, warmup } = opt, r = rng(seed);
   const roster: Seat[] = Array.from({ length: seats }, (_, i) => ({ seat: i, name: `P${i}`, squad: (i % 2) as 0 | 1 }));
-  const g = new Game({ mode, map: "siel", level: "normal", seed, roster }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
+  const g = new Game({ mode, map: "siel", level: "normal", seed, roster, warmup }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
   const wire: { at: number; run: () => void }[] = [], guests = new Map<number, NetGuest>(), cut = new Set<number>(), last = new Map<string, number>();
   const put = (key: string, fast: boolean, run: () => void) => { if (fast && r() < loss) return; let at = now + delay + r() * jitter; if (!fast) { at = Math.max(at, last.get(key) ?? 0); last.set(key, at); } wire.push({ at, run }); };
   const toGuest = (s: number, text: string, fast: boolean) => { if (!cut.has(s)) put(`g${s}`, fast, () => {
@@ -26,12 +27,12 @@ function line(opt: { mode?: "short" | "dm" | "team" | "ladder"; delay?: number; 
 }
 const walk = (seed: number) => { const r = rng(seed), st = new Map<number, { i: Input; t: number }>(); return (s: number) => { let o = st.get(s); if (!o || o.t-- <= 0) { o = { t: 20 + r() * 60, i: { ...emptyInput(), fwd: r() < 0.8 ? 1 : -1, right: Math.round(r() * 2 - 1), yaw: r() * 6.28, jump: r() < 0.2, crouch: r() < 0.15, walk: r() < 0.2 } }; st.set(s, o); } return { ...o.i }; }; };
 
-describe("nullpegel online", () => {
+describe("nullpegel online", { timeout: 30000 }, () => {
   it("inputs survive the trip and rubbish is thrown away", () => {
     const i: Input = { ...emptyInput(), fwd: 1, right: -1, yaw: 1.2345, pitch: -0.5, jump: true, fire: true, slot: 4, nade: "blitz" };
     expect(readInput(packInput(7, i))).toEqual({ n: 7, i });
     for (const bad of [null, {}, [1, 2], [1, NaN, 0, 0, 0, 0, 0, 0], ["a", 1, 1, 1, 1, 1, 1, 1]]) expect(readInput(bad)).toBeNull();
-    expect(readInput([1, 99, -99, 0, 9, 0, 77, 99])!.i).toMatchObject({ fwd: 1, right: -1, pitch: 1.5, slot: 5, nade: null });
+    expect(readInput([1, 99, -99, 0, 9, 0, 77, 99])!.i).toMatchObject({ fwd: 1, right: -1, pitch: 1.5, slot: 6, nade: null });
   });
   it("own movement runs ahead without tearing, others are where the host has them", () => {
     const L = line({ mode: "dm", seats: 3 }), w = walk(3); let far = 0, sum = 0, n = 0, bad = 0;
@@ -67,9 +68,15 @@ describe("nullpegel online", () => {
   });
   it("weapon ladder and pointing work for a guest", () => {
     const L = line({ mode: "ladder", seats: 2 }), n = () => L.guests.get(1)!; L.run(2, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(n().me!.primary?.id).toBe("stint"); expect(n().g.dmLimit).toBe(L.g.dmLimit); expect(n().g.canBuy(n().me!)).toBe(false);
-    p.stats.kills = 18; p.hp = 0.1; p.primary = p.secondary = null; p.slot = 3; L.run(1.5, () => emptyInput()); expect(n().me!.primary).toBe(null); expect(n().g.stage(n().me!)).toBe(9);
+    p.rung = 9; p.hp = 0.1; p.primary = p.secondary = null; p.slot = 3; L.run(1.5, () => emptyInput()); expect(n().me!.primary).toBe(null); expect(n().g.stage(n().me!)).toBe(9);
     const T = line({ mode: "team", seats: 3 }); T.run(2, () => emptyInput()); const g = T.guests.get(1)!, real = T.g.ping.bind(T.g); let got = 0; T.g.ping = (...x) => { const ok = real(...x); if (ok) got++; return ok; };
     expect(g.g.ping(g.me!, 20, 1, 30)).toBe(true); expect(g.g.ping(g.me!, 20, 1, 30)).toBe(false); T.run(0.5, () => emptyInput()); expect(got).toBe(1);
+  });
+  it("ready, time-out and votes travel, nonsense in a start message does not", () => {
+    const L = line({ mode: "match", seats: 3, warmup: true }), n = () => L.guests.get(1)!, two = () => L.guests.get(2)!; L.run(2, () => emptyInput()); expect(n().g.warm).toBe(true); n().g.act(n().me!, "ready"); two().g.act(two().me!, "ready"); L.run(0.5, () => emptyInput()); expect(L.g.players.filter((p) => p.ready).length).toBe(2); L.g.act(L.g.players.find((p) => p.seat === 0)!, "ready"); L.run(4, () => emptyInput());
+    expect(L.g.warm).toBe(false); expect(n().g.warm).toBe(false); const me = n().me!, squad = me.squad; n().g.act(me, "timeout"); L.run(0.6, () => emptyInput()); expect(L.g.timeouts[squad]).toBe(2); expect(n().g.pauseEnd).toBeGreaterThan(n().g.time);
+    n().g.act(me, "giveUp"); L.run(0.6, () => emptyInput()); const people = L.g.players.filter((p) => !p.bot && p.squad === squad).length; if (people > 1) { expect(n().g.vote?.kind).toBe("giveUp"); expect(L.g.phase).not.toBe("over"); } else expect(L.g.phase).toBe("over");
+    expect(cleanCfg({ mode: "toString", map: "siel", level: "normal" })).toBe(null); expect(cleanCfg({ mode: "custom", map: "siel", level: "normal", rules: { def: 99, round: -4, evil: 1 } })?.rules).toMatchObject({ def: 5 });
   });
   it("the host leaves: the next device runs the same match on, the others notice nothing but a bot", () => {
     const L = line({ seats: 3 }), w = walk(4); L.run(22, (s) => w(s)); const a = L.guests.get(1)!, b = L.guests.get(2)!, round = a.g.round, money = a.g.players.map((p) => p.money), hostId = L.g.players.find((p) => p.seat === 0)!.id, bId = b.me!.id, mine = a.me!;

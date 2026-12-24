@@ -14,7 +14,7 @@ export interface Stance {
 }
 export function stanceOf(p: Player, time: number): Stance {
   const g = p.gun(), k = (time - p.knifeSwing) / 0.3;
-  return { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, crouch: p.crouch, vx: p.vx, vz: p.vz, gait: p.gait, ground: p.onGround, ladder: p.ladder, hold: g ? WEAPONS[g.id].kind : p.slot === 4 ? "nade" : p.slot === 5 ? "res" : "knife", max: Math.max(1, p.maxSpeed()),
+  return { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, crouch: p.crouch, vx: p.vx, vz: p.vz, gait: p.gait, ground: p.onGround, ladder: p.ladder, hold: g ? WEAPONS[g.id].kind === "shock" ? "pistol" : WEAPONS[g.id].kind : p.slot === 4 ? "nade" : p.slot === 5 ? "res" : "knife", max: Math.max(1, p.maxSpeed()),
     load: p.reloading ? p.rel : -1, work: p.planting > 0 || p.defusing > 0, wind: p.slot === 4 && (p.input.fire || p.input.alt), swing: k >= 0 && k < 1 ? k : 0, kick: Math.max(0, 1 - (time - p.lastFire) / 0.1), t: time };
 }
 const TAU = Math.PI * 2, mix = (a: number, b: number, k: number) => a + (b - a) * k;

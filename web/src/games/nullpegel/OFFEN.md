@@ -10,7 +10,9 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Bewegung in Metern statt in fremden Einheiten:** Reibung 5,2/s, Schub 35 m/s², Schwerkraft 20,3 m/s², Sprung 1,45 m (geduckt 1,75 m). Das Verhältnis von Loslassen zu Gegensteuern entspricht dem Vorbild.
 - **Nachladen:** Der Rest des Magazins ist weg, sobald es heraus ist. Wer dann abbricht, macht beim nächsten Mal dort weiter. Loslassen oder Antippen schaltet von leise auf schnell, ohne von vorn zu beginnen.
 - **Durchschüsse:** Jede Mauer hat ein Material mit einer Tiefe je Meter. Durch ganze Häuser kommt keine Kugel, Kanten, Bretter, Blech und dünne Wände lassen je nach Waffe etwas durch.
-- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen. Das Spannen kommt mit dem Revolver.
+- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen.
+- **Neue Waffen laden nach:** Zum Start kommen die 11 bisherigen, die übrigen 25 im Hintergrund. So bleibt der Einstieg schnell.
+- **Eigene Auswahl** gilt nur für Menschen. Geschenkte und aufgehobene Waffen dürfen außerhalb liegen. Bots erfüllen Wünsche, wenn sie genug Geld übrig haben.
 - **Trefferzonen:** 16 Kapseln aus denselben Gelenkwinkeln, die auch die Figur bewegen. Ausrüstung und Waffe zählen nicht als Körper.
 - **Zurückgeben** geht, solange man kaufen darf und mit der Waffe noch nicht geschossen hat.
 - **Druckwelle:** Sie nimmt den Weg durchs Freie. Wer hinter einer Mauer steht, wird später und schwächer getroffen, ab 24 m Weg gar nicht.
@@ -19,6 +21,10 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.
 - **Karten aus Körpern:** Wand, Boden, Treppe und Dach sind dieselben Körper, die Spieler, Kugeln, Rauch und Bots aufhalten. Das Bild wird daraus gezeichnet. Nur Rahmen, Rinnen und Simse kommen als Zierde dazu.
 - **Rückeroberung:** Verteidiger sammeln sich an einem verdeckten Platz und gehen zusammen hinein, solange die Zeit reicht. Einzeln starben sie im Test 28-mal so oft wie die Angreifer.
+- **Zu zweit:** Auf Siel wird um Station B gespielt, in der Werft um A. Um A auf Siel gewann der Angriff nur jede vierte Runde.
+- **Modus Rückeroberung:** Die vier kommen meist aus einer Richtung, jedes vierte Mal aus zweien. Immer aus zweien ließ den Haltenden in der Werft nur 11 % der Runden, jetzt 45 % (Siel 48 %, je rund 95 Runden).
+- **Aufgeben** braucht alle Menschen des Teams, **Entfernen** mehr als die Hälfte. Bots stimmen nicht mit.
+- **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
 - **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
 
 ## Hier nicht prüfbar

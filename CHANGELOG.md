@@ -4,6 +4,33 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.225.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.
+- Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.
+- Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.
+- Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten.
+
+### Verbessert
+- Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.
+- Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe.
+
+## 3.224.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker
+- Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen
+- Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit
+- Eigene Schnellkauf-Taste für jeden Gegenstand (Einstellungen → Steuerung)
+### Verbessert
+- Kurze Beschreibung statt Zahlen im Kaufmenü, Werte auf Knopfdruck
+- Kaufmenü und Inventar auf Handy und iPad neu geordnet, Bilder verdecken keine Namen mehr
+- Bots benutzen die neuen Waffen, beide Karten sind neu ausgeglichen
+- Messer klingt am Körper und an der Wand unterschiedlich
+### Behoben
+- Im Training stand „noch Infinity s“ beim Kaufhinweis
+
 ## 3.223.0 – 2026-12-23
 
 ### Neu

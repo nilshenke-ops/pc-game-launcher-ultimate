@@ -5,17 +5,20 @@ import { Check, Copy, Crown, Share2 } from "lucide-react";
 import { inviteLink, newRoomCode, normalizeRoom, playerName, roomsAvailable, setPlayerName, useRoom } from "../../lib/play-online";
 import type { Peer } from "../../lib/play-online";
 import type { Engine } from "./client/engine";
+import { cleanCfg } from "./sim/net";
 import type { GuestMsg, HostMsg, NetCfg } from "./sim/net";
+import { CAN_WARM, FFA, ModePick, RulesForm } from "./Extras";
 import type { Seat } from "./sim/game";
-import { BOT_LEVELS, WEAPONS } from "./sim/data";
-import type { BotLevel, WeaponId } from "./sim/data";
-import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
+import { loadLoadout } from "./client/skins";
+import { WEAPONS, cleanLoadout } from "./sim/data";
+import type { BotLevel, Loadout, WeaponId } from "./sim/data";
+import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg, Tick } from "./ui";
 import type { Lang } from "./ui";
 
 export const GAME_PATH = "/spiele/nullpegel";
 type Skins = Partial<Record<WeaponId, number>>;
-type LobbyCfg = Pick<NetCfg, "mode" | "map" | "level">;
-type Msg = HostMsg | GuestMsg | { k: "hi"; skins: Skins } | { k: "team"; squad: 0 | 1 } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, 0 | 1>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" };
+type LobbyCfg = Pick<NetCfg, "mode" | "map" | "level" | "rules" | "warmup">;
+type Msg = HostMsg | GuestMsg | { k: "hi"; skins: Skins; load?: unknown } | { k: "team"; squad: 0 | 1 } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, 0 | 1>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" } | { k: "out" };
 const cleanSkins = (v: unknown): Skins => { const o: Skins = {}; if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) if (k in WEAPONS && Number.isInteger(n) && (n as number) >= 0 && (n as number) < 500) o[k as WeaponId] = n as number; return o; };
 /** Everybody gets a side: old choices stay, newcomers go where fewer people are, never more than five. */
 export function teamsFor(seats: number[], old: Record<number, 0 | 1>): Record<number, 0 | 1> {
@@ -28,31 +31,36 @@ export interface Net { room: ReturnType<typeof useRoom<Msg>>["room"]; cfg: Lobby
 export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: MutableRefObject<Engine | null>; skins: () => Skins; prepare: () => Engine | null; onGame: () => void; onLobby: () => void; L: Lang }): Net {
   const [cfg, setCfgS] = useState<LobbyCfg>({ mode: "short", map: "siel", level: "normal" }), [teams, setTeamsS] = useState<Record<number, 0 | 1>>({}), [playing, setPlayingS] = useState(false), [running, setRunning] = useState(false), [note, setNote] = useState("");
   // the socket callbacks need the newest values at once
-  const st = useRef({ cfg, teams, playing: false, host: 99, seat: -1, peers: [] as Peer[], skins: new Map<number, Skins>(), seed: 0, gone: 0, term: 0, fresh: 0 }), s = st.current;
+  const st = useRef({ cfg, teams, playing: false, host: 99, seat: -1, peers: [] as Peer[], skins: new Map<number, Skins>(), loads: new Map<number, Loadout>(), seed: 0, gone: 0, term: 0, fresh: 0 }), s = st.current;
   const setTeams = (t: Record<number, 0 | 1>) => { s.teams = t; setTeamsS(t); }, setPlaying = (v: boolean) => { s.playing = v; setPlayingS(v); };
   const api = useRef<ReturnType<typeof useRoom<Msg>> | null>(null), cb = useRef({ prepare, onGame, onLobby, skins, L }); cb.current = { prepare, onGame, onLobby, skins, L };
   const tell = (to?: number) => { api.current?.send({ k: "lobby", cfg: s.cfg, teams: s.teams, run: !!eng.current?.host, term: s.term }, to); };
+  const banned = useRef(new Set<number>());
+  /** Thrown out by a vote of the own team: the seat goes to a bot, the device leaves the room by itself. */
+  const kick = (n: number) => { banned.current.add(n); api.current?.send({ k: "out" }, n); const h = eng.current?.host; if (h?.seats().includes(n)) h.drop(n); };
   const hosting = () => s.seat >= 0 && s.seat === s.host;
-  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] ?? 0, skins: n === s.seat ? cb.current.skins() : s.skins.get(n) });
+  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] ?? 0, skins: n === s.seat ? cb.current.skins() : s.skins.get(n), load: n === s.seat ? loadLoadout() : s.loads.get(n) });
   const closeMatch = (why: string) => { window.clearTimeout(s.gone); s.gone = 0; if (!s.playing) return; setPlaying(false); setNote(why); cb.current.onLobby(); };
 
   const onMessage = (m: Msg, from: number) => {
     if (!m || typeof m !== "object") return; const e = eng.current;
     // two devices think they lead (one was away for a while): the later one, else the lower seat
-    if (m.k === "lobby" && from !== s.host && ((m.term ?? 0) > s.term || ((m.term ?? 0) === s.term && hosting() && from < s.seat))) { s.host = from; if (e?.host) e.leaveNet(); api.current?.send({ k: "hi", skins: cb.current.skins() }, from); }
+    if (m.k === "lobby" && from !== s.host && ((m.term ?? 0) > s.term || ((m.term ?? 0) === s.term && hosting() && from < s.seat))) { s.host = from; if (e?.host) e.leaveNet(); api.current?.send({ k: "hi", skins: cb.current.skins(), load: loadLoadout() }, from); }
     if (hosting()) {
-      if (m.k === "hi") { s.skins.set(from, cleanSkins(m.skins)); if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.skins = s.skins.get(from)!; else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
+      if (banned.current.has(from)) { api.current?.send({ k: "out" }, from); return; }
+      if (m.k === "hi") { s.skins.set(from, cleanSkins(m.skins)); s.loads.set(from, cleanLoadout(m.load)); if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.skins = s.skins.get(from)!; else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
       else if (m.k === "team" && !e?.host) { const q = m.squad === 1 ? 1 : 0; if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== from).length < 5) { setTeams({ ...s.teams, [from]: q }); tell(); } }
-      else if (m.k === "i" || m.k === "buy" || m.k === "ping") e?.host?.message(from, m);
+      else if (m.k === "i" || m.k === "buy" || m.k === "wish" || m.k === "do" || m.k === "ping") e?.host?.message(from, m);
       return;
     }
     if (from !== s.host) return;
+    if (m.k === "out") { const why = cb.current.L("Dein Team hat dich per Abstimmung entfernt.", "Your team voted you out."); closeMatch(why); s.seat = -1; s.host = 99; s.peers = []; net.leave(); setNote(why); return; }
     if (m.k === "lobby") { s.term = m.term ?? 0; s.cfg = m.cfg; setCfgS(m.cfg); setTeams(m.teams); setRunning(m.run); }
     else if (m.k === "end") { setRunning(false); if (s.playing) nextHost(); }
     else if (m.k === "go") {
-      if (!(m.cfg?.map === "siel" || m.cfg?.map === "werft") || !(m.cfg.level in BOT_LEVELS)) return;
+      const cfg = cleanCfg(m.cfg); if (!cfg) return;
       if (e?.guest && s.playing && s.seed === m.cfg.seed && e.me?.id === m.id && e.game?.phase !== "over") return; // only the line was gone, the match is the same
-      const x = cb.current.prepare(); if (!x) return; s.seed = m.cfg.seed; setNote(""); x.startGuest(m.cfg, m.id, s.seat, (d) => api.current?.fast(d), (d) => api.current?.send(d, s.host)); setPlaying(true); cb.current.onGame();
+      const x = cb.current.prepare(); if (!x) return; s.seed = m.cfg.seed; setNote(""); x.startGuest(cfg, m.id, s.seat, (d) => api.current?.fast(d), (d) => api.current?.send(d, s.host)); setPlaying(true); cb.current.onGame();
     } else if (m.k === "s" || m.k === "w" || m.k === "e" || m.k === "c") e?.guest?.message(m, performance.now() / 1000);
   };
   const onPeers = (peers: Peer[], seat: number) => {
@@ -60,7 +68,7 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
     if (e?.host) { // the match runs here
       for (const n of e.host.seats()) if (!seats.includes(n)) { const p = e.host.g.players.find((x) => x.seat === n); if (p) e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} ist weg, ein Bot übernimmt.`, `${p.name} left, a bot takes over.`), team: false }); e.host.drop(n); }
       setTeams(teamsFor(seats, s.teams));
-      for (const p of peers) if (p.seat !== seat && before.find((x) => x.seat === p.seat)?.j !== p.j) { tell(p.seat); if (!e.host.add(seatOf(p.seat))) continue; e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} spielt mit.`, `${p.name} joined.`), team: false }); }
+      for (const p of peers) if (p.seat !== seat && before.find((x) => x.seat === p.seat)?.j !== p.j) { banned.current.delete(p.seat); tell(p.seat); if (!e.host.add(seatOf(p.seat))) continue; e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} spielt mit.`, `${p.name} joined.`), team: false }); }
       return;
     }
     if (s.playing) { // guest: give the host a moment to come back
@@ -72,7 +80,7 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
   /** Who leads the room, and does everybody have a side? */
   const settle = () => {
     if (!s.peers.some((p) => p.seat === s.host)) { const first = s.host > 7; s.host = lowest(s.peers); if (!first && hosting()) s.term++; } if (s.host > 7) return; setRunning(false);
-    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } else api.current?.send({ k: "hi", skins: cb.current.skins() }, s.host);
+    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } else api.current?.send({ k: "hi", skins: cb.current.skins(), load: loadLoadout() }, s.host);
   };
   /** The host is gone (or silent) in the middle of a match: the next one in the room runs it on, the others just keep playing. */
   const nextHost = () => {
@@ -80,7 +88,7 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
     if (!e?.guest || e.game?.phase === "over") { s.host = lowest(rest); if (hosting()) { s.term++; setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } return; } // only the result is on the screen
     s.host = lowest(rest); s.fresh = performance.now(); if (!hosting()) return;
     if (!e.takeOver(s.seat, rest.map((p) => p.seat), (m) => api.current?.fast(m), (m, to) => { api.current?.send(m, to); })) { closeMatch(cb.current.L("Der Gastgeber ist weg. Startet das Match einfach neu.", "The host is gone. Just start the match again.")); return; }
-    s.term++; setRunning(true); setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell();
+    e.onKick = kick; s.term++; setRunning(true); setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell();
     e.radio.unshift({ t: e.game!.time, who: "", text: cb.current.L(`${name ?? "Der Gastgeber"} ist weg, das Match läuft bei dir weiter.`, `${name ?? "The host"} left, the match goes on from your device.`), team: false });
   };
   const net = useRoom<Msg>("nullpegel", onMessage, onPeers); api.current = net;
@@ -92,8 +100,8 @@ export function useOnline({ eng, skins, prepare, onGame, onLobby, L }: { eng: Mu
   useEffect(() => () => window.clearTimeout(st.current.gone), []);
 
   const start = () => {
-    if (!hosting()) return; const e = cb.current.prepare(); if (!e) return; const roster = s.peers.map((p) => seatOf(p.seat)); setNote("");
-    e.startHost({ ...s.cfg, seed: (Math.random() * 1e9) | 0 }, roster, s.seat, (m) => net.fast(m), (m, to) => { net.send(m, to); }); setPlaying(true); setRunning(true); tell(); cb.current.onGame();
+    if (!hosting()) return; banned.current.clear(); const e = cb.current.prepare(); if (!e) return; const roster = s.peers.map((p) => seatOf(p.seat)); setNote("");
+    e.startHost({ ...s.cfg, seed: (Math.random() * 1e9) | 0 }, roster, s.seat, (m) => net.fast(m), (m, to) => { net.send(m, to); }); e.onKick = kick; setPlaying(true); setRunning(true); tell(); cb.current.onGame();
   };
   return {
     room: net.room, cfg, teams, isHost: net.room.seat >= 0 && net.room.seat === s.host, hostSeat: s.host, playing, running, note, isDirect: net.isDirect,
@@ -136,10 +144,12 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
         <footer><button className="np-btn ghost" data-back onClick={onBack}>{L("Zurück", "Back")}</button></footer>
       </> : <>
         <div className="np-invite"><div><small>{L("Raumcode", "Room code")}</small><b>{room.code}</b></div><button className="np-btn sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? L("Kopiert", "Copied") : L("Link kopieren", "Copy link")}</button>{share && <button className="np-btn sm" onClick={() => { void navigator.share({ title: "Nullpegel", url: link }).catch(() => undefined); }}><Share2 size={16} />{L("Teilen", "Share")}</button>}</div>
-        {net.cfg.mode !== "dm" && net.cfg.mode !== "ladder" ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
+        {!FFA.includes(net.cfg.mode) ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
         <fieldset disabled={!net.isHost}>
           <label className="np-label">{L("Modus", "Mode")}</label>
-          <Seg value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode })} options={[{ v: "short", label: L("Kurzes Match", "Short match"), sub: L("bis 7 Runden", "first to 7") }, { v: "match", label: L("Match", "Match"), sub: L("bis 13", "first to 13") }, { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer", "30 kills") }, { v: "team", label: L("Teamkampf", "Team battle"), sub: L("5 gegen 5, bis 60", "5 vs 5, first to 60") }, { v: "ladder", label: L("Waffenleiter", "Weapon ladder"), sub: L("mit jeder Waffe treffen", "score with every weapon") }]} />
+          <ModePick L={L} value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode })} />
+          {net.cfg.mode === "custom" && <RulesForm L={L} value={net.cfg.rules ?? {}} onChange={(rules) => set({ ...net.cfg, rules })} />}
+          {CAN_WARM.includes(net.cfg.mode) && <Tick label={L("Vorher einspielen, bis alle bereit sind", "Warm up until everybody is ready")} value={!!net.cfg.warmup} onChange={(warmup) => set({ ...net.cfg, warmup })} />}
           <label className="np-label">{L("Karte", "Map")}</label>
           <div className="np-maps">{MAP_LIST.map((m) => <button type="button" key={m.v} className={m.v === net.cfg.map ? "on" : ""} aria-pressed={m.v === net.cfg.map} onClick={() => set({ ...net.cfg, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
           <label className="np-label">{L("Bots", "Bots")}</label>
