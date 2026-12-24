@@ -2,7 +2,8 @@
 // The WebSocket goes directly to kahoot.it; the worker only reserves the session and releases an old controller.
 // If the connection drops during the game, the bot automatically reconnects (relogin with the same cid) with backoff.
 import { combineSessionToken } from "./kahoot-challenge";
-import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices, pickSliderValue, type AnswerSettings, type BotAnswer, type KahootQuestion } from "./kahoot-question";
+import { DEFAULT_ANSWER, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices, pickPinPoint, pickScaleValue, pickSliderValue, pickTextAnswer, type AnswerSettings, type BotAnswer, type KahootQuestion } from "./kahoot-question";
+import { pickQuizAnswer, type KahootQuiz } from "./kahoot-quiz";
 import { BotError, disconnectKahootSession, fetchKahootSession, kahootSocketUrl, type KahootSession, type SessionErrorCode } from "./kahoot-session";
 
 export type BotErrorCode = SessionErrorCode | "timeout" | "websocket" | "duplicate-name" | "join-rejected" | "locked" | "two-step" | "unknown";
@@ -32,6 +33,10 @@ export interface BotDeps {
   joinTimeoutMs: number;
   /** Supplies the current answer setting (auto/random or a fixed color); read at every question. Default: auto. */
   answer?: () => AnswerSettings;
+  /** Supplies the loaded quiz of the running game; read at every question. Without it the bots only guess. */
+  quiz?: () => KahootQuiz | null;
+  /** Called with the game id Kahoot sends on joining (packet 17) and on quiz start (packet 9); may fire more than once. */
+  onGameId?: (gameId: string) => void;
   /** Random number in [0, 1); defaults to Math.random. */
   random?: () => number;
   /** Base delay after QuestionStart before the answer goes out (0–250 ms jitter is added). Default: 250 ms. */
@@ -454,6 +459,12 @@ export class KahootBot {
 
     if (packet.channel === "/service/player" && packet.data) {
       const d = packet.data;
+      if (d.id === 17) {
+        // Join info of the lobby: carries the id of the live game, which the worker resolves to the quiz.
+        const content = this.parseContent(d.content);
+        if (typeof content?.gameApiId === "string" && content.gameApiId) this.deps.onGameId?.(content.gameApiId);
+        return;
+      }
       if (d.id === 10) {
         let kicked = false;
         try { kicked = !!JSON.parse(String(d.content ?? "{}")).kickCode; } catch { /* no content */ }
@@ -466,6 +477,7 @@ export class KahootBot {
         // Quiz start: remember how many choices each question has (fallback when a question packet omits it).
         const content = this.parseContent(d.content);
         if (Array.isArray(content?.quizQuestionAnswers)) this.choiceCounts = content.quizQuestionAnswers.filter((n): n is number => typeof n === "number");
+        if (typeof content?.gameId === "string" && content.gameId) this.deps.onGameId?.(content.gameId);
         this.lastQuestionIndex = null;
         this.pendingReady = null;
         return;
@@ -515,14 +527,23 @@ export class KahootBot {
     this.answerTimer = this.deps.setTimeout(() => {
       this.answerTimer = null;
       if (this.stopped || this.phase !== "joined") return;
-      // Read the setting when the answer goes out, so a colour change applies to this question if it is still waiting.
+      // Read the setting and quiz when the answer goes out, so a change applies to this question if it is still waiting.
       const settings = this.deps.answer?.() ?? DEFAULT_ANSWER;
+      const known = pickQuizAnswer(q, this.deps.quiz?.() ?? null, settings, rand);
       let answer: BotAnswer;
-      switch (q.kind) {
+      if (known) answer = known;
+      else switch (q.kind) {
         case "choice": answer = { kind: "choice", color: pickBotChoice(settings, q.choices, rand) }; break;
         case "multi": answer = { kind: "multi", choices: pickMultiChoices(q.choices, rand) }; break;
         case "jumble": answer = { kind: "jumble", order: pickJumbleOrder(q.tiles, rand) }; break;
         case "slider": answer = { kind: "slider", value: pickSliderValue(q.min, q.max, q.step, rand) }; break;
+        case "text": answer = { kind: "text", type: q.type, text: pickTextAnswer(q.maxLength, rand) }; break;
+        case "scale": answer = { kind: "scale", type: q.type, value: pickScaleValue(q.min, q.max, rand) }; break;
+        case "pin": {
+          const p = pickPinPoint(rand);
+          answer = { kind: "pin", type: q.type, x: p.x, y: p.y };
+          break;
+        }
       }
       this.sendAnswer(q, answer);
     }, delay);
@@ -531,12 +552,16 @@ export class KahootBot {
   private sendAnswer(q: KahootQuestion, answer: BotAnswer) {
     const ws = this.ws;
     if (!ws || ws.readyState !== WS_OPEN) return;
-    // Same answer packets as the current kahoot.it controller: type, choice (color, list of indexes, tile order or
-    // number) and the question's gameBlockIndex. Verified live against kahoot.it for quiz, jumble and slider.
+    // Same answer packets as the current kahoot.it controller: type plus the answer field (color, list of indexes,
+    // tile order, number, text or pin) and the question's gameBlockIndex. Verified live against kahoot.it.
     const content = answer.kind === "choice" ? { type: q.type, choice: answer.color, questionIndex: q.index }
       : answer.kind === "multi" ? { type: q.type, choice: answer.choices, questionIndex: q.index }
       : answer.kind === "jumble" ? { type: "jumble", choice: answer.order, questionIndex: q.index }
-      : { type: "slider", choice: answer.value, questionIndex: q.index };
+      : answer.kind === "slider" ? { type: "slider", choice: answer.value, questionIndex: q.index }
+      : answer.kind === "text" ? { type: answer.type, text: answer.text, questionIndex: q.index }
+      : answer.kind === "scale" ? { type: answer.type, choice: answer.value, questionIndex: q.index }
+      : answer.type === "pin_it" ? { type: "pin_it", pin: { x: answer.x, y: answer.y }, choice: [answer.x, answer.y], questionIndex: q.index }
+      : { type: "drop_pin", pin: { x: answer.x, y: answer.y }, questionIndex: q.index };
     this.send([{
       channel: "/service/controller",
       data: {

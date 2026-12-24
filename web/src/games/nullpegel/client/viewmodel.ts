@@ -1,34 +1,45 @@
 // First-person view model: arms + weapon in their own scene, animated procedurally with springs (anticipation, overshoot).
 import * as THREE from "three";
-import { WEAPONS } from "../sim/data";
+import { FN, WEAPONS } from "../sim/data";
 import type { Kind, WeaponId } from "../sim/data";
-import type { Game, Player } from "../sim/game";
-import { bake, fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
-import { softSprite } from "./textures";
+import type { Gun, Game, Player } from "../sim/game";
+import { weaponReady } from "./assets";
+import { fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
+import { flashSprite, smokeSprite } from "./textures";
 
-const POSE: Record<Kind | "nade" | "res", { pos: [number, number, number]; support: number; supportY: number }> = {
-  pistol: { pos: [0.125, -0.135, -0.43], support: 0.0, supportY: -0.06 }, smg: { pos: [0.14, -0.165, -0.38], support: -0.24, supportY: 0.03 },
-  rifle: { pos: [0.14, -0.17, -0.4], support: -0.34, supportY: 0.03 }, shotgun: { pos: [0.14, -0.17, -0.41], support: -0.33, supportY: 0.02 },
-  sniper: { pos: [0.14, -0.165, -0.38], support: -0.36, supportY: 0.01 }, mg: { pos: [0.16, -0.19, -0.43], support: -0.32, supportY: 0.0 },
+const POSE: Record<Exclude<Kind, "shock"> | "nade" | "res", { pos: [number, number, number]; support: number; supportY: number }> = {
+  pistol: { pos: [0.105, -0.145, -0.47], support: 0.0, supportY: -0.06 }, smg: { pos: [0.12, -0.165, -0.32], support: -0.24, supportY: 0.03 },
+  rifle: { pos: [0.12, -0.172, -0.29], support: -0.34, supportY: 0.03 }, shotgun: { pos: [0.12, -0.165, -0.29], support: -0.33, supportY: 0.02 },
+  sniper: { pos: [0.12, -0.17, -0.28], support: -0.36, supportY: 0.01 }, mg: { pos: [0.13, -0.18, -0.30], support: -0.32, supportY: 0.0 },
   knife: { pos: [0.16, -0.15, -0.3], support: 0, supportY: 0 }, nade: { pos: [0.15, -0.16, -0.3], support: 0, supportY: 0 }, res: { pos: [0.02, -0.2, -0.36], support: 0.1, supportY: 0 },
 };
+/** Turns of the arms (radians): on the grip, under the barrel, second hand of a pistol. */
+const ARM_R: [number, number, number] = [0.52, 0.08, 0], ARM_L: [number, number, number] = [0.80, -0.34, -1.25], ARM_P: [number, number, number] = [0.6, -0.4, -0.25];
 class Spring { v = 0; x = 0; constructor(public k = 120, public d = 14) {} /** fixed sub-steps: stays stable when the frame rate drops */
   step(target: number, dt: number) { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.d) * h; this.x += this.v * h; } return this.x; } kickBy(a: number) { this.v += a; } }
 
 export class ViewModel {
   scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; root = new THREE.Group(); holder = new THREE.Group(); model: THREE.Object3D | null = null; key = "";
   armL: THREE.Group; armR: THREE.Group; faction: 0 | 1 = 0; glove = 0; knife = 0;
+  private hemi = new THREE.HemisphereLight(0xcfe0f2, 0x9a8060, 0.7); private sun = new THREE.DirectionalLight(0xfff0d8, 3); private lit = 1; private puffs: { s: THREE.Sprite; t: number; v: THREE.Vector3 }[] = []; private pi = 0; private heat = 0;
   flash: THREE.Sprite; flashLight: THREE.PointLight; flashT = 0;
   private sx = new Spring(90, 12); private sy = new Spring(90, 12); private kz = new Spring(260, 18); private kp = new Spring(240, 17); private land = new Spring(150, 13); private drawS = new Spring(70, 11);
   private bobPhase = 0; private throwT = -9; private swingT = -9; private swingHeavy = false; private lastDraw = -9; private magOut = false;
   constructor() {
     this.camera = new THREE.PerspectiveCamera(56, 1, 0.01, 10);
-    this.scene.add(new THREE.HemisphereLight(0xbcd0dc, 0x30383c, 1.6)); const key = new THREE.DirectionalLight(0xffc89a, 2.4); key.position.set(-1, 1.2, 0.6); this.scene.add(key); const rim = new THREE.DirectionalLight(0x8fb8ff, 1.0); rim.position.set(1, 0.4, -1); this.scene.add(rim);
+    this.scene.add(this.hemi, this.sun);
     this.scene.add(this.root); this.root.add(this.holder);
     const arms = fpArms(0, 0); this.armL = arms.left; this.armR = arms.right; this.holder.add(this.armL); this.holder.add(this.armR);
-    this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite("rgba(255,240,190,1)", "rgba(255,150,40,0)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); this.flash.visible = false; this.scene.add(this.flash);
+    this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashSprite(), color: new THREE.Color(2.2, 1.9, 1.6), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); this.flash.visible = false; this.scene.add(this.flash);
     this.flashLight = new THREE.PointLight(0xffb060, 0, 2, 2); this.scene.add(this.flashLight);
+    const sm = smokeSprite(); for (let i = 0; i < 14; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: sm, transparent: true, depthWrite: false, opacity: 0, color: 0xd8d2c8 })); p.visible = false; this.scene.add(p); this.puffs.push({ s: p, t: 9, v: new THREE.Vector3() }); }
   }
+  private inv = new THREE.Quaternion();
+  /** Light the weapon like the place the player stands in: sun direction, shade and sky turn with the view. */
+  light(view: THREE.Quaternion, sun: THREE.Vector3, color: THREE.Color, power: number, sunny: boolean, dt: number) {
+    this.inv.copy(view).invert(); this.sun.position.copy(sun).applyQuaternion(this.inv); this.sun.color.copy(color); this.lit += ((sunny ? 1 : 0) - this.lit) * Math.min(1, dt * 7); this.sun.intensity = power * 0.8 * this.lit; this.hemi.intensity = 0.5 + this.lit * 0.35; this.scene.environmentRotation.setFromQuaternion(this.inv); this.scene.environmentIntensity = 0.75 + this.lit * 0.35;
+  }
+  private puff(at: THREE.Vector3, k: number) { const p = this.puffs[this.pi = (this.pi + 1) % this.puffs.length]; p.s.position.copy(at); p.s.scale.setScalar(0.04); p.s.material.rotation = Math.random() * 6; p.t = 0; p.v.set((Math.random() - 0.5) * 0.1, 0.10 + Math.random() * 0.1, -0.35 * k); p.s.visible = true; }
   setEnv(env: THREE.Texture | null) { this.scene.environment = env; }
   setLook(faction: 0 | 1, glove: number, knife: number) {
     if (faction === this.faction && glove === this.glove && knife === this.knife && this.armL) return;
@@ -36,14 +47,40 @@ export class ViewModel {
     const a = fpArms(faction, glove); this.armL = a.left; this.armR = a.right; this.holder.add(this.armL); this.holder.add(this.armR); this.key = "";
   }
   /** Portrait screens: widen the view and pull the weapon toward the centre so it stays fully visible. */
-  resize(aspect: number) { const n = Math.max(0, 1 - aspect); this.camera.aspect = aspect; this.camera.fov = 56 + n * 30; this.camera.updateProjectionMatrix(); this.root.position.x = -n * 0.11; this.root.position.z = -n * 0.16; }
-  onFire(p: Player, w: WeaponId) {
+  resize(aspect: number) {
+    const n = Math.max(0, 1 - aspect), v = this.view; this.camera.aspect = aspect; this.camera.fov = v.fov + n * 30; this.camera.updateProjectionMatrix();
+    this.root.scale.x = v.left ? -1 : 1; this.root.position.set((0.03 + v.side * 0.01 - n * 0.14) * this.root.scale.x, v.height * 0.01 - 0.058, -0.215 - v.dist * 0.01 - n * 0.3);
+  }
+  private view = { fov: 54, dist: 0, height: 0, side: 0, left: false };
+  setView(v: { fov: number; dist: number; height: number; side: number; left: boolean }) { this.view = v; this.resize(this.camera.aspect); }
+  /** Muzzle flash: small, and never reaching the middle of the picture where the crosshair is. */
+  private flashAt(m: THREE.Object3D, size: number) {
+    const f = this.flash; m.getWorldPosition(f.position); this.inv3.copy(f.position).project(this.camera); const free = Math.hypot(this.inv3.x * this.camera.aspect, this.inv3.y) * Math.tan((this.camera.fov * Math.PI) / 360) * -f.position.z;
+    f.scale.setScalar(Math.min(size * (0.8 + Math.random() * 0.4), Math.max(0.03, free * 1.5))); f.material.rotation = Math.random() * 6; f.visible = true;
+  }
+  private inv3 = new THREE.Vector3();
+  /** Where the barrel ends in the picture, as a point of the world: tracers start exactly there. Through the telescope: just below the view. */
+  muzzle(cam: THREE.PerspectiveCamera, scoped: boolean): THREE.Vector3 {
+    const m = scoped ? null : this.end(); if (!m) return new THREE.Vector3(0, -0.12, -0.6).applyEuler(cam.rotation).add(cam.position);
+    this.camera.updateMatrixWorld(); const v = m.getWorldPosition(new THREE.Vector3()).project(this.camera), t = Math.tan((cam.fov * Math.PI) / 360) * 0.75; return new THREE.Vector3(v.x * t * cam.aspect, v.y * t, -0.75).applyEuler(cam.rotation).add(cam.position);
+  }
+  /** The barrel the shot comes from; the pair of pistols takes turns. */
+  private end() { return (this.left ? this.model?.getObjectByName("muzzle2") : null) ?? this.model?.getObjectByName("muzzle") ?? null; }
+  private left = false; private drum = 0; private drumAt = 0;
+  /** Turns a part around its own middle (all parts share the origin in the right hand). */
+  private spin(o: THREE.Object3D, axis: "x" | "z", a: number) {
+    if (!o.userData.mid) { const b = new THREE.Box3(); o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(); o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox!.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } }); o.userData.mid = b.getCenter(new THREE.Vector3()); if (axis === "x") (o.userData.mid as THREE.Vector3).y = b.min.y; o.userData.p0 = o.position.clone(); }
+    const c = o.userData.mid as THREE.Vector3; o.rotation[axis] = a; o.position.copy(o.userData.p0 as THREE.Vector3).add(c).sub(c.clone().applyEuler(o.rotation));
+  }
+  onFire(p: Player, w: WeaponId, silent = false) {
     const d = WEAPONS[w]; this.kz.kickBy(d.kind === "sniper" ? 5 : d.kind === "shotgun" ? 4.5 : d.kind === "pistol" ? 2.6 : 2.2); this.kp.kickBy(d.kind === "sniper" || d.kind === "shotgun" ? 9 : d.kind === "pistol" ? 7 : 3.5 + Math.random());
     this.sx.kickBy((Math.random() - 0.5) * 0.6);
-    const m = this.model?.getObjectByName("muzzle");
-    if (m && !d.silent) { m.getWorldPosition(this.flash.position); this.flash.scale.setScalar(d.kind === "smg" || d.kind === "pistol" ? 0.12 : 0.2); this.flash.material.rotation = Math.random() * 6; this.flash.visible = true; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 3; this.flashT = 0.04; }
-    else if (m && d.silent) { m.getWorldPosition(this.flash.position); this.flash.scale.setScalar(0.05); this.flash.visible = true; this.flashT = 0.03; }
-    const bolt = this.model?.getObjectByName("bolt"); if (bolt) bolt.userData.kick = 1; void p;
+    if (w === "zwilling") this.left = (p.secondary?.ammo ?? 0) % 2 === 1; else this.left = false; if (w === "poller") this.drum++;
+    const m = this.end();
+    if (m && d.kind === "shock") { this.flashAt(m, 0.1); this.flashT = 0.06; }
+    else if (m && !silent) { this.flashAt(m, d.kind === "smg" || d.kind === "pistol" ? 0.12 : d.kind === "rifle" || d.kind === "mg" ? 0.17 : 0.24); this.puff(this.flash.position, 1); if (d.kind !== "smg" && d.kind !== "pistol") this.puff(this.flash.position, 1.8); this.heat = 1; this.flashLight.position.copy(this.flash.position); this.flashLight.intensity = 5; this.flashT = 0.045; }
+    else if (m) { this.flashAt(m, 0.05); this.puff(this.flash.position, 0.6); this.flashT = 0.03; }
+    const bolt = this.model?.getObjectByName(this.left ? "bolt2" : "bolt"); if (bolt) bolt.userData.kick = 1;
   }
   onThrow() { this.throwT = performance.now() / 1000; }
   onKnife(heavy: boolean) { this.swingT = performance.now() / 1000; this.swingHeavy = heavy; }
@@ -51,17 +88,20 @@ export class ViewModel {
   /** Update the held item and pose. mdx/mdy = mouse movement this frame (for sway). */
   update(p: Player, game: Game, dt: number, mdx: number, mdy: number, bob: number, hidden: boolean) {
     const now = performance.now() / 1000, t = game.time;
-    this.root.visible = !hidden && p.alive;
+    for (const q of this.puffs) if (q.t < 0.7) { q.t += dt; const k = q.t / 0.7; q.s.position.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - dt * 3); q.s.scale.setScalar(0.05 + k * 0.32); q.s.material.opacity = Math.max(0, (1 - k) * 0.24); if (k >= 1) q.s.visible = false; }
+    this.root.visible = !hidden && p.alive; this.heat = Math.max(0, this.heat - dt * 0.8);
     if (!this.root.visible) return;
-    const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: [0, 10, 12][this.knife] ?? 0 } : null;
-    const key = g ? `${g.id}:${g.skin}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
-    const kind: Kind | "nade" | "res" = g ? WEAPONS[g.id].kind : p.slot === 4 ? "nade" : "res";
+    const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: [0, 10, 12][this.knife] ?? 0 } : p.slot === 6 ? p.shock : null;
+    const have = !g || weaponReady(g.id), key = !have ? "wait" : g ? `${g.id}:${g.skin}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
+    const own = g ? WEAPONS[g.id].kind : null, kind: Exclude<Kind, "shock"> | "nade" | "res" = own === "shock" ? "pistol" : own ? own : p.slot === 4 ? "nade" : "res";
     if (key !== this.key) {
-      if (this.model) { this.holder.remove(this.model); this.model.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); } this.key = key; this.model = null;
-      if (g) { this.model = bake(weaponModel(g.id, g.skin, p.id * 0.13 + 0.2)); for (const c of this.model.children) if (c.name && c.type === "Group" && c.children.length) bake(c as THREE.Group); } else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); this.model.scale.setScalar(1.3); } else if (p.slot === 5) { this.model = resonatorModel(); this.model.scale.setScalar(0.62); }
+      if (this.model) { this.holder.remove(this.model); } this.key = key; this.model = null;
+      this.left = false; this.drum = this.drumAt = 0;
+      if (!have) this.model = null; else if (g) { this.model = weaponModel(g.id, g.skin, p.id * 0.13 + 0.2); } else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); } else if (p.slot === 5) { this.model = resonatorModel(); this.model.scale.setScalar(0.62); }
       if (this.model) { this.model.traverse((o) => { o.castShadow = false; o.frustumCulled = false; }); this.holder.add(this.model); }
       this.drawS.x = 1; this.drawS.v = 0; this.lastDraw = t;
     }
+    if (!have) { this.root.visible = false; return; } // being unpacked: a moment later it is drawn as usual
     const pose = POSE[kind];
     // springs: sway (mouse lag), bob (walking), kick (shots), landing, draw
     const sway = this.sx.step(-mdx * 0.0016, dt), swayY = this.sy.step(mdy * 0.0016, dt);
@@ -74,9 +114,9 @@ export class ViewModel {
     // reload choreography: tilt in, magazine out, new magazine, bolt if it was empty, settle
     let supportZ = pose.support, supportY = pose.supportY, magDrop = 0;
     if (p.reloading && d && d.mag > 0) {
-      if (d.shellReload) { const ph = ((p.reloadAdd - t) / d.reload); rz += 0.35; rx += 0.1; supportZ = -0.05 - Math.max(0, Math.sin(ph * Math.PI)) * 0.08; supportY = -0.06; }
+      if (d.shellReload) { const ph = 1 - p.rel; rz += 0.35; rx += 0.1; supportZ = -0.05 - Math.max(0, Math.sin(ph * Math.PI)) * 0.08; supportY = -0.06; }
       else {
-        const k = 1 - Math.max(0, p.reloadEnd - t) / d.reload, tilt = Math.sin(Math.min(1, k * 1.25) * Math.PI);
+        const k = p.rel, tilt = Math.sin(Math.min(1, k * 1.25) * Math.PI);
         rz += tilt * 0.55; rx += tilt * 0.18; py -= tilt * 0.02;
         if (k > 0.15 && k < d.reloadAt) { magDrop = Math.min(1, (k - 0.15) / 0.15); supportZ = pose.support * 0.3; supportY = -0.12 - magDrop * 0.05; }
         if (k >= d.reloadAt - 0.05) { magDrop = Math.max(0, 1 - (k - d.reloadAt + 0.05) / 0.08); supportZ = pose.support * 0.5; supportY = -0.07; }
@@ -85,24 +125,37 @@ export class ViewModel {
         if (!this.magOut && k > 0.15) this.magOut = true; if (k > d.reloadAt) this.magOut = false;
       }
     } else this.magOut = false;
-    const mag = this.model?.getObjectByName("mag"); if (mag) { if (mag.userData.y === undefined) mag.userData.y = mag.position.y; mag.position.y = mag.userData.y - magDrop * 0.25; mag.visible = magDrop < 0.95; }
-    const bolt = this.model?.getObjectByName("bolt"); if (bolt) { if (bolt.userData.z === undefined) bolt.userData.z = bolt.position.z; bolt.userData.kick = Math.max(0, (bolt.userData.kick ?? 0) - dt * 14); bolt.position.z = bolt.userData.z + bolt.userData.kick * (kind === "shotgun" ? 0.08 : 0.03); }
+    const mag = this.model?.getObjectByName("mag"); if (mag) { if (mag.userData.y === undefined) mag.userData.y = mag.position.y; const swing = g?.id === "poller"; mag.position.y = mag.userData.y - magDrop * (swing ? 0.018 : 0.25); if (swing) mag.position.x = -magDrop * 0.042; mag.visible = swing || magDrop < 0.95; } // the drum swings out to the left
+    const pump = kind === "shotgun" && g?.id !== "brandungsbrecher", revolver = g?.id === "poller";
+    for (const nm of ["bolt", "bolt2"]) { const bolt = this.model?.getObjectByName(nm); if (!bolt || revolver) continue; if (bolt.userData.z === undefined) bolt.userData.z = bolt.position.z; bolt.userData.kick = Math.max(0, (bolt.userData.kick ?? 0) - dt * 14); bolt.position.z = bolt.userData.z + bolt.userData.kick * (pump ? 0.08 : 0.03); }
+    // revolver: hammer back, drum one chamber on
+    if (revolver && this.model) { const h = this.model.getObjectByName("bolt"), k = p.cockT ? Math.min(1, (t - p.cockT) / (d?.cock ?? 0.2)) : 0; if (h) this.spin(h, "x", k * 0.75); this.drumAt += (this.drum + k * 0.6 - this.drumAt) * Math.min(1, dt * 22); if (mag && !magDrop) this.spin(mag, "z", this.drumAt * Math.PI / 4); }
+    // silencer: the left hand takes hold of it, turns it and it goes on or off
+    const sil = this.model?.getObjectByName("sil");
+    if (sil && g) {
+      const off = !!(g as Gun).fn, busy = p.fnEnd > t, k = busy ? 1 - (p.fnEnd - t) / FN.silencer.time : 1, e = Math.sin(Math.min(1, k * 1.15) * Math.PI); if (sil.userData.z === undefined) { sil.userData.z = sil.position.z; sil.userData.y = sil.position.y; }
+      const away = busy ? Math.min(1, Math.max(0, off ? 1 - (k - 0.15) / 0.3 : (k - 0.55) / 0.35)) : off ? 1 : 0; // 1 = gone
+      sil.visible = away < 0.98; sil.position.z = sil.userData.z - away * 0.09; sil.position.y = sil.userData.y - away * away * 0.16; const m = this.model!.getObjectByName("muzzle"); if (m) { m.userData.z ??= m.position.z; m.position.z = off && !busy ? (g.id === "lotse_s" ? -0.44 : -0.145) : m.userData.z; }
+      if (busy) { rz += e * 0.35; ry += e * 0.5; pz += e * 0.05; px -= e * 0.03; supportZ = g.id === "lotse_s" ? pose.support - 0.12 - away * 0.06 : -0.2 - away * 0.08; supportY = 0.03 - away * 0.1; }
+    }
     // inspect: turn the weapon to show it off
     if (p.inspectEnd > t && g) { const k = 1 - (p.inspectEnd - t) / 2.4, e = Math.sin(k * Math.PI); ry += e * 1.1 * (k < 0.5 ? 1 : 1); rz += e * 0.5 + Math.sin(k * Math.PI * 2) * 0.25; px -= e * 0.06; py += e * 0.03; }
     // knife swings
-    if (kind === "knife") { const k = (now - this.swingT) / (this.swingHeavy ? 0.6 : 0.32); if (k < 1) { const e = Math.sin(k * Math.PI); if (this.swingHeavy) { pz -= e * 0.16; rx -= e * 0.4; } else { px -= e * 0.2; ry += e * 1.1; rz -= e * 0.6; } } }
+    if (kind === "knife") { px -= 0.03; rx -= 0.62; rz += 0.42; const k = (now - this.swingT) / (this.swingHeavy ? 0.6 : 0.32); if (k < 1) { const e = Math.sin(k * Math.PI); if (this.swingHeavy) { pz -= e * 0.16; rx -= e * 0.4; } else { px -= e * 0.2; ry += e * 1.1; rz -= e * 0.6; } } }
     // grenade: wind up while held, throw arc after release
     if (kind === "nade") { const held = p.input.fire || p.input.alt; if (held) { py += 0.05; pz += 0.06; rx -= 0.5; } const k = (now - this.throwT) / 0.5; if (k < 1) { const e = Math.sin(k * Math.PI); pz -= e * 0.25; py += e * 0.1; rx -= e * 0.9; } }
     if (kind === "res" && (p.planting > 0)) { const k = Math.min(1, (t - p.planting) / 0.4); py -= k * 0.1; pz -= k * 0.06; rx += k * 0.5; }
     if (game.time - this.lastDraw < 0.05) { /* fresh draw – spring already set */ }
     this.holder.position.set(px, py, pz); this.holder.rotation.set(rx, ry, rz);
     if (this.model) { this.model.position.set(0, 0, 0); this.model.rotation.set(0, 0, 0); }
-    // arms: right hand on the grip, left hand on the support position
-    this.armR.position.set(0.0, -0.02, 0.03); this.armR.rotation.set(0.25, 0.25, 0.1);
-    if (kind === "knife" || kind === "nade") { this.armL.position.set(-0.32, -0.12, 0.05); this.armL.rotation.set(0.4, -0.4, -0.2); }
-    else if (kind === "pistol") { this.armL.position.set(-0.02, -0.04, 0.05); this.armL.rotation.set(0.3, -0.45, -0.3); }
-    else if (kind === "res") { this.armL.position.set(-0.16, -0.0, 0.04); this.armL.rotation.set(0.2, -0.3, -0.1); this.armR.position.set(0.16, -0.0, 0.04); }
-    else { this.armL.position.set(-0.03, supportY - 0.01, supportZ + 0.02); this.armL.rotation.set(0.35, -0.55, -0.35); }
-    if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) { this.flash.visible = false; this.flashLight.intensity = 0; } }
+    // arms: right hand on the grip, left hand where the weapon wants it („hold“)
+    const hold = this.model?.getObjectByName("hold")?.position; this.armR.position.set(0, 0, 0); this.armR.rotation.set(...ARM_R);
+    if (kind === "knife" || kind === "nade") { this.armL.position.set(-0.32, -0.16, 0.05); this.armL.rotation.set(0.4, -0.4, -0.2); }
+    else if (kind === "res") { this.armL.position.set(-0.13, 0.06, 0.02); this.armL.rotation.set(0.35, -0.3, 0); this.armR.position.set(0.13, 0.06, 0.02); }
+    else if (g?.id === "zwilling" && hold) { this.armL.position.copy(hold); this.armL.rotation.set(ARM_R[0], -ARM_R[1], 0); }
+    else if (kind === "pistol") { this.armL.position.set(-0.026, -0.022, 0.0); this.armL.rotation.set(...ARM_P); }
+    else { const b = this.model?.getObjectByName("bolt"), slideBy = pump && b ? b.position.z : 0, off = Math.min(1, Math.hypot(supportZ - pose.support, supportY - pose.supportY) * 6); this.armL.position.set(-0.004, (hold?.y ?? 0.04) + supportY - pose.supportY, (hold?.z ?? -0.3) + supportZ - pose.support + slideBy); this.armL.rotation.set(ARM_L[0], ARM_L[1], ARM_L[2] * (1 - off * 0.5)); }
+    if (this.heat > 0.15 && t - p.lastFire > 0.12 && Math.random() < dt * 9) { const m = this.end(); if (m) this.puff(m.getWorldPosition(new THREE.Vector3()), 0.05); } // barrel still smokes after a burst
+    if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) { this.flash.visible = false; this.flashLight.intensity = 0; } else this.end()?.getWorldPosition(this.flash.position); } // stays at the muzzle while the gun kicks
   }
 }

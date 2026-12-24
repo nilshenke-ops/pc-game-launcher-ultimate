@@ -150,3 +150,53 @@ test("Tauziehen und Air-Hockey: auch der Zweite kann starten, gleicher Stand, Re
   await b.mouse.up(); await a.waitForTimeout(600); await expect.poll(async () => (await score(a)) === (await score(b)) && /^\d+:\d+$/.test(await score(a))).toBe(true);
   await expect(a.locator(".net-wait")).toHaveCount(0); expect(errors).toEqual([]);
 });
+
+test("Poker: jeder sieht nur seine Karten, Züge kommen an, Neuladen behält den Platz", async ({ browser }) => {
+  const mode = { "pgl.mg.pk.mode": "online" }, a = await person(browser, "Anna", mode), b = await person(browser, "Ben", mode), both = [a, b];
+  await together(a, b, "/poker");
+  await b.getByRole("button", { name: "Spiel starten" }).click(); // not only the one who made the room can start
+  for (const p of both) { await expect(p.locator(".pk-seat")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-face")).toHaveCount(2); await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(2); }
+  const cards = (p: Page) => p.locator(".pk-seat .pc-card:not(.down)").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
+  const mine = await cards(b); expect(mine).not.toEqual(await cards(a));
+  await b.reload(); await b.getByRole("button", { name: "Beitreten" }).waitFor(); // same tab, same player
+  const code = (await a.locator(".mg-room-code").innerText()).trim();
+  await b.getByLabel("Raumcode").fill(code); await b.getByRole("button", { name: "Beitreten" }).click();
+  await expect.poll(() => cards(b)).toEqual(mine);
+  // both pay until all five cards are open and the hands are compared
+  for (let i = 0; i < 12 && await a.locator(".pk-say.win").count() === 0; i++) for (const p of both) { const k = p.locator(".pk-actions button").nth(1); if (await k.isVisible()) await k.click({ timeout: 1500 }).catch(() => undefined); await p.waitForTimeout(150); }
+  for (const p of both) { await expect(p.locator(".pk-say.win").first()).toBeVisible(); await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(0); await expect(p.locator(".pk-board .pc-card")).toHaveCount(5); }
+  expect(await a.locator(".mg-status").innerText()).toBe(await b.locator(".mg-status").innerText());
+  for (const p of both) await expect(p.locator(".pk-seat .pc-card.down")).toHaveCount(2, { timeout: 15_000 }); // the next hand comes by itself
+  expect(errors).toEqual([]);
+});
+
+test("Nullpegel: ein Match, der Gastgeber geht, es läuft weiter, und er kommt an seinen Platz zurück", async ({ browser }) => {
+  type Np = { host: unknown; guest: unknown; me: { id: number; name: string; money: number; x: number; z: number } | null; game: { time: number; round: number; players: { id: number; name: string; bot: boolean; x: number; z: number }[] } | null; render: () => void; touch: { my: number }; buy: (i: string) => void };
+  const st = { "nullpegel.debug": 1, "nullpegel.settings.v1": { quality: 0, scale: 0.5, shadows: false } }, a = await person(browser, "Anna", st), b = await person(browser, "Ben", st), c = await person(browser, "Cem", st);
+  // no graphics card here: the pictures are not drawn, everything else runs
+  const calm = async (p: Page) => { await p.waitForFunction(() => (window as unknown as { __np?: Np }).__np, null, { timeout: 60_000 }); await p.evaluate(() => { (window as unknown as { __np: Np }).__np.render = () => undefined; }); };
+  const look = (p: Page) => p.evaluate(() => { const e = (window as unknown as { __np: Np }).__np; return { host: !!e.host, guest: !!e.guest, id: e.me?.id ?? -1, name: e.me?.name ?? "", money: e.me?.money ?? -1, t: e.game?.time ?? -1, round: e.game?.round ?? -1, people: (e.game?.players ?? []).filter((q) => !q.bot).map((q) => q.name).sort(), at: Object.fromEntries((e.game?.players ?? []).map((q) => [q.id, [q.x, q.z]])) }; });
+  await a.goto(`${HOSTED_SITE}/#/spiele/nullpegel`); await calm(a); await a.getByRole("button", { name: /Mit Freunden/ }).click(); await a.getByRole("button", { name: "Neuen Raum öffnen" }).click();
+  const code = (await a.locator(".np-invite b").innerText()).trim();
+  for (const p of [b, c]) { await p.goto(`${HOSTED_SITE}/#/spiele/nullpegel?room=${code}&auto=1`); await calm(p); }
+  for (const p of [a, b, c]) await expect(p.locator(".np-lobby .np-chip")).toHaveText("3 / 8", { timeout: 20_000 });
+  await a.getByRole("button", { name: "Match starten" }).click();
+  for (const p of [a, b, c]) await expect.poll(async () => (await look(p)).people, { timeout: 20_000 }).toEqual(["Anna", "Ben", "Cem"]);
+  for (const p of [a, b, c]) await expect.poll(async () => (await look(p)).id, { timeout: 10_000 }).toBeGreaterThan(0); // everybody has a figure
+  const [A, B, C] = await Promise.all([a, b, c].map(look)); expect(A.host).toBe(true); expect(B.guest && C.guest).toBe(true); expect(B.name).toBe("Ben");
+  await b.evaluate(() => (window as unknown as { __np: Np }).__np.buy("vest")); await expect.poll(async () => (await look(b)).money).toBe(150);
+  await a.reload(); // the host is gone for a while …
+  await expect.poll(async () => (await look(b)).host, { timeout: 15_000 }).toBe(true); expect((await look(b)).id).toBe(B.id); expect((await look(b)).money).toBe(150);
+  const before = await look(c); expect(before.guest).toBe(true); expect(before.id).toBe(C.id); await expect.poll(async () => (await look(c)).t, { timeout: 10_000 }).toBeGreaterThan(before.t + 2);
+  await expect.poll(async () => (await look(c)).people).toEqual(["Ben", "Cem"]);
+  await calm(a); await a.getByRole("button", { name: /Mit Freunden/ }).click().catch(() => undefined); await a.getByLabel("Raumcode").fill(code); await a.getByRole("button", { name: "Beitreten" }).click(); // … and comes back as a guest
+  for (const p of [a, b, c]) await expect.poll(async () => (await look(p)).people, { timeout: 20_000 }).toEqual(["Anna", "Ben", "Cem"]);
+  const back = await look(a); expect(back.guest).toBe(true); expect(back.host).toBe(false); expect((await look(b)).host).toBe(true);
+  // the host's device falls asleep but stays in the room: after a few seconds somebody else goes on, and it joins again when it wakes up
+  await b.evaluate(() => { const e = (window as unknown as { __np: { tick: unknown } }).__np; e.tick = () => undefined; });
+  await expect.poll(async () => (await look(a)).host || (await look(c)).host, { timeout: 20_000 }).toBe(true);
+  await b.evaluate(() => { delete (window as unknown as { __np: { tick?: unknown } }).__np.tick; });
+  for (const p of [a, b, c]) await expect.poll(async () => (await look(p)).people, { timeout: 20_000 }).toEqual(["Anna", "Ben", "Cem"]);
+  expect((await Promise.all([a, b, c].map(look))).filter((x) => x.host)).toHaveLength(1);
+  expect(errors).toEqual([]);
+});

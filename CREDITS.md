@@ -14,4 +14,14 @@ die Geräusche rechnet der Browser beim Laden aus. Fremd sind nur diese Teile:
 | three.js, @react-three/fiber | 3D-Darstellung | MIT |
 | zustand, zod, nipplejs, qrcode, ws | Zustand, Prüfung der Nachrichten, Touch-Stick, QR-Code, Node-Server | MIT |
 
+# Quellen und Lizenzen von „Nullpegel“
+
+| Teil | Wofür | Lizenz |
+|---|---|---|
+| Poly Haven | gescannte Oberflächen, Himmel, einige Gegenstände | CC0 1.0 |
+| Microsoft Rocketbox | Körper und Skelette der Figuren, Arme | MIT |
+| three.js mit Meshopt-Entpacker | 3D-Darstellung, gepackte Modelle | MIT |
+
+Der volle Text liegt in `web/public/nullpegel/LICENSE.txt`. Karten, Häuser, die meisten Waffen, Lackierungen, Klänge und Namen sind selbst gemacht.
+
 Die Lizenzen der übrigen App stehen in `docs/LIZENZEN.md`.

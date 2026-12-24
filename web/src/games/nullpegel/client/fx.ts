@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { DISPLAY, POST } from "./surface";
 import type { World } from "../sim/map";
 import type { Game } from "../sim/game";
-import { holeTex, smokeSprite, softSprite } from "./textures";
+import { flashSprite, holeTex, smokeSprite, softSprite } from "./textures";
 
 const MAT_DUST: Record<string, [number, number, number]> = { concrete: [0.62, 0.62, 0.6], wood: [0.55, 0.4, 0.25], metal: [1, 0.75, 0.35], grate: [1, 0.7, 0.3], water: [0.8, 0.9, 0.95], body: [0.45, 0.06, 0.05], rail: [1, 0.7, 0.3], smoke: [0.8, 0.8, 0.8] };
 
@@ -13,7 +13,7 @@ export class Fx {
   private N = 1400; private pPos: Float32Array; private pVel: Float32Array; private pCol: Float32Array; private pLife: Float32Array; private pMax: Float32Array; private pSize: Float32Array; private pi = 0; private points: THREE.Points;
   private sparks: THREE.Points; private sPos: Float32Array; private sVel: Float32Array; private sLife: Float32Array; private si = 0; private SN = 400;
   // tracers
-  private tracers: { m: THREE.Mesh; life: number }[] = []; private ti = 0;
+  private tracers: { m: THREE.Mesh; life: number; o: THREE.Vector3; d: THREE.Vector3; at: number; L: number }[] = []; private ti = 0;
   // decals
   private decals: THREE.Mesh[] = []; private di = 0;
   // shells
@@ -34,14 +34,14 @@ export class Fx {
     this.sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffc070, size: 0.045, map: softSprite(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); this.sparks.frustumCulled = false; scene.add(this.sparks);
     const tg = new THREE.CylinderGeometry(0.008, 0.008, 1, 5, 1, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -0.5);
     const tm = new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-    for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tg, tm.clone()); m.visible = false; scene.add(m); this.tracers.push({ m, life: 0 }); }
+    for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tg, tm.clone()); m.visible = false; scene.add(m); this.tracers.push({ m, life: 0, o: new THREE.Vector3(), d: new THREE.Vector3(), at: 0, L: 0 }); }
     const dg = new THREE.PlaneGeometry(0.11, 0.11), dm = new THREE.MeshBasicMaterial({ map: holeTex(false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), dmm = new THREE.MeshBasicMaterial({ map: holeTex(true), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
     for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(dg, i % 2 ? dm : dmm); m.visible = false; m.userData.mats = [dm, dmm]; scene.add(m); this.decals.push(m); }
     const shg = new THREE.CylinderGeometry(0.006, 0.006, 0.03, 6), shm = new THREE.MeshStandardMaterial({ color: 0xc99a3a, metalness: 1, roughness: 0.3 });
     for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(shg, shm); m.visible = false; scene.add(m); this.shells.push({ m, vx: 0, vy: 0, vz: 0, life: 0, bounced: false }); }
     this.flashLight = new THREE.PointLight(0xffb060, 0, 9, 2); scene.add(this.flashLight);
     this.boomLight = new THREE.PointLight(0xff9a40, 0, 30, 1.6); scene.add(this.boomLight);
-    const ms = new THREE.SpriteMaterial({ map: softSprite("rgba(255,236,170,1)", "rgba(255,140,30,0)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    const ms = new THREE.SpriteMaterial({ map: flashSprite(), color: new THREE.Color(2.4, 2, 1.6), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
     for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(ms); s.visible = false; scene.add(s); this.muzzleSprites.push({ s, life: 0 }); }
     this.smokeGeo = new THREE.BufferGeometry(); this.smoke = new THREE.Points(this.smokeGeo, sizedPointsMaterial(smokeSprite(), THREE.NormalBlending, 0.92)); this.smoke.frustumCulled = false; scene.add(this.smoke);
     this.fireGeo = new THREE.BufferGeometry(); this.fire = new THREE.Points(this.fireGeo, sizedPointsMaterial(softSprite("rgba(255,200,90,1)", "rgba(255,60,10,0)"), THREE.AdditiveBlending, 1)); this.fire.frustumCulled = false; scene.add(this.fire);
@@ -59,7 +59,12 @@ export class Fx {
   tracer(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
     const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0); if (L < 1.5) return;
     const t = this.tracers[this.ti = (this.ti + 1) % this.tracers.length];
-    t.m.position.set(x0, y0, z0); t.m.lookAt(x1, y1, z1); t.m.rotateY(Math.PI); t.m.scale.set(1, 1, L); t.m.visible = true; t.life = 0.07; (t.m.material as THREE.MeshBasicMaterial).opacity = 0.85;
+t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L = L; t.at = 0; t.life = 1; t.m.position.copy(t.o); t.m.lookAt(x1, y1, z1); t.m.rotateY(Math.PI); t.m.visible = true; this.fly(t, 0.012);
+  }
+  /** A short streak races along the real path from the barrel to the hit. */
+  private fly(t: (typeof this.tracers)[number], dt: number) {
+    t.at += dt * 260; const tail = Math.max(0, t.at - 7), head = Math.min(t.L, t.at); if (tail >= t.L) { t.life = 0; t.m.visible = false; return; }
+    t.m.position.copy(t.o).addScaledVector(t.d, tail); t.m.scale.set(1, 1, Math.max(0.05, head - tail)); (t.m.material as THREE.MeshBasicMaterial).opacity = 0.8;
   }
   decal(x: number, y: number, z: number, nx: number, ny: number, nz: number, metal: boolean) {
     const m = this.decals[this.di = (this.di + 1) % this.decals.length]; m.material = m.userData.mats[metal ? 1 : 0];
@@ -74,7 +79,7 @@ export class Fx {
     this.decal(x, y, z, nx, ny, nz, mat === "metal" || mat === "grate");
   }
   muzzle(x: number, y: number, z: number, scale = 1) {
-    const m = this.muzzleSprites[this.mi = (this.mi + 1) % this.muzzleSprites.length]; m.s.position.set(x, y, z); m.s.scale.setScalar(0.45 * scale * (0.8 + Math.random() * 0.4)); m.s.material.rotation = Math.random() * 6; m.s.visible = true; m.life = 0.045;
+    const m = this.muzzleSprites[this.mi = (this.mi + 1) % this.muzzleSprites.length]; m.s.position.set(x, y, z); m.s.scale.setScalar(0.7 * scale * (0.8 + Math.random() * 0.4)); m.s.material.rotation = Math.random() * 6; m.s.visible = true; m.life = 0.045;
     this.flashLight.position.set(x, y, z); this.flashLight.intensity = 6 * scale; this.flashT = 0.05;
   }
   shell(x: number, y: number, z: number, rx: number, rz: number) {
@@ -95,13 +100,13 @@ export class Fx {
     const g = this.points.geometry; g.attributes.position.needsUpdate = true; g.attributes.size.needsUpdate = true; g.attributes.color.needsUpdate = true;
     for (let i = 0; i < this.SN; i++) { if (this.sLife[i] <= 0) { this.sPos[i * 3 + 1] = -99; continue; } this.sLife[i] -= dt; const k = i * 3; this.sVel[k + 1] -= 9.8 * dt; this.sPos[k] += this.sVel[k] * dt; this.sPos[k + 1] += this.sVel[k + 1] * dt; this.sPos[k + 2] += this.sVel[k + 2] * dt; }
     this.sparks.geometry.attributes.position.needsUpdate = true;
-    for (const tr of this.tracers) if (tr.life > 0) { tr.life -= dt; (tr.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, tr.life / 0.07) * 0.85; if (tr.life <= 0) tr.m.visible = false; }
+    for (const tr of this.tracers) if (tr.life > 0) this.fly(tr, dt);
     for (const m of this.muzzleSprites) if (m.life > 0) { m.life -= dt; if (m.life <= 0) m.s.visible = false; }
     if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) this.flashLight.intensity = 0; }
     if (this.boomT > 0) { this.boomT -= dt; this.boomLight.intensity *= 0.9; if (this.boomT <= 0) this.boomLight.intensity = 0; }
     for (const s of this.shells) if (s.life > 0) {
       s.life -= dt; s.vy -= 9.8 * dt; const p = s.m.position; p.x += s.vx * dt; p.y += s.vy * dt; p.z += s.vz * dt; s.m.rotation.x += dt * 20; s.m.rotation.z += dt * 13;
-      const gr = this.world.top(p.x, p.z) + 0.01; if (p.y < gr) { p.y = gr; s.vy = -s.vy * 0.35; s.vx *= 0.5; s.vz *= 0.5; if (!s.bounced) { s.bounced = true; this.onShellBounce(p.x, p.y, p.z); } }
+      const gr = this.world.top(p.x, p.z, p.y + 0.1) + 0.01; if (p.y < gr) { p.y = gr; s.vy = -s.vy * 0.35; s.vx *= 0.5; s.vz *= 0.5; if (!s.bounced) { s.bounced = true; this.onShellBounce(p.x, p.y, p.z); } }
       if (s.life <= 0) s.m.visible = false;
     }
     // smoke clouds: 2 puffs per cell, fade in/out, holes where bullets tore through
@@ -112,16 +117,15 @@ export class Fx {
     for (const c of game.clouds) if (c.kind === "nebel") {
       const age = t - (c.end - 16), left = c.end - t, a = Math.min(1, age / 1.2) * Math.min(1, left / 2.5);
       for (const cell of c.cells) {
-        const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top, hole = game.smokeHoles.has(cell);
-        const s = (hole ? 0.6 : 3.4) * a, h = (cell * 9301 + 49297) % 233280 / 233280;
-        for (let k = 0; k < 2; k++) { pos.push(cx + Math.sin(t * 0.3 + h * 6 + k) * 0.25, base + 0.9 + k * 1.4 + Math.sin(t * 0.4 + h * 3) * 0.1, cz + Math.cos(t * 0.27 + h * 5 + k) * 0.25); size.push(s * (0.9 + h * 0.3)); const v = 0.78 + h * 0.12 - k * 0.06; col.push(v, v * 1.01, v * 1.03); }
+        const [cx, cy, cz] = w.mid(cell), hole = game.smokeHoles.has(cell), s = (hole ? 0.45 : 2.3) * a, h = (cell * 9301 + 49297) % 233280 / 233280, v = 0.74 + h * 0.1 + (cy - c.y) * 0.02;
+        pos.push(cx + Math.sin(t * 0.3 + h * 6) * 0.2, cy + Math.sin(t * 0.4 + h * 3) * 0.1, cz + Math.cos(t * 0.27 + h * 5) * 0.2); size.push(s * (0.9 + h * 0.3)); col.push(v, v * 1.01, v * 1.03);
       }
     }
     setPts(this.smokeGeo, pos, size, col);
     // fire
     const fp: number[] = [], fs: number[] = [], fc: number[] = []; let li = 0;
     for (const c of game.clouds) if (c.kind === "brand" && c.cells.length) {
-      for (const cell of c.cells) { const cx = cell % w.w + 0.5, cz = Math.floor(cell / w.w) + 0.5, base = w.m.cells[cell].top; for (let k = 0; k < 2; k++) { const f = Math.sin(t * 17 + cell * 1.3 + k * 2); fp.push(cx + (k - 0.5) * 0.4, base + 0.25 + k * 0.35 + f * 0.05, cz + Math.sin(cell + k) * 0.3); fs.push(0.9 + f * 0.25 - k * 0.2); fc.push(1, 0.75 - k * 0.2, 0.35); } }
+      for (const cell of c.cells) { const [cx, , cz] = w.mid(cell), base = w.voxFloor(cell); for (let k = 0; k < 2; k++) { const f = Math.sin(t * 17 + cell * 1.3 + k * 2); fp.push(cx + (k - 0.5) * 0.4, base + 0.25 + k * 0.35 + f * 0.05, cz + Math.sin(cell + k) * 0.3); fs.push(0.9 + f * 0.25 - k * 0.2); fc.push(1, 0.75 - k * 0.2, 0.35); } }
       if (li < this.fireLights.length) { const l = this.fireLights[li++]; l.position.set(c.x, c.y + 0.8, c.z); l.intensity = 14 + Math.sin(t * 23) * 4; }
     }
     for (; li < this.fireLights.length; li++) this.fireLights[li].intensity = 0;
@@ -129,7 +133,7 @@ export class Fx {
     void cam;
   }
   /** 0..1 how deep the camera is inside smoke (for a full-screen veil). */
-  smokeAt(game: Game, x: number, y: number, z: number) { const w = this.world, i = Math.floor(z) * w.w + Math.floor(x); if (w.smoke[i] > 0 && !game.smokeHoles.has(i) && y < w.m.cells[i]?.top + 3.4) { const c = game.clouds.find((k) => k.kind === "nebel" && k.cells.includes(i)); if (!c) return 0; return Math.min(1, (game.time - (c.end - 16)) / 1.2) * Math.min(1, (c.end - game.time) / 2.5); } return 0; }
+  smokeAt(game: Game, x: number, y: number, z: number) { const w = this.world, i = w.vox(x, y, z); if (i >= 0 && w.smoke[i] > 0 && !game.smokeHoles.has(i)) { const c = game.clouds.find((k) => k.kind === "nebel" && k.cells.includes(i)); if (!c) return 0; return Math.min(1, (game.time - (c.end - 16)) / 1.2) * Math.min(1, (c.end - game.time) / 2.5); } return 0; }
 }
 function setPts(g: THREE.BufferGeometry, pos: number[], size: number[], col: number[]) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("size", new THREE.Float32BufferAttribute(size, 1)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();

@@ -3,15 +3,18 @@
 // Live data always goes over the WebSocket and is never cached. Works only over https (e.g. a tunnel) or localhost.
 const CACHE = "pgl-shell-v6";
 const NAV_TIMEOUT_MS = 9000;
-// The game ABSAUFEN!, only when the player stored it on purpose (src/absaufen/client/download.ts).
-const GAME = "pgl-absaufen";
-async function updateGame() {
-  if (!(await caches.has(GAME))) return;
-  const c = await caches.open(GAME);
-  const files = (await (await fetch("./absaufen-files.json", { cache: "no-store" })).json()).map((f) => new URL("./" + f, self.registration.scope).href);
+// The 3D games, only when the player stored them on purpose (src/absaufen/client/download.ts, src/games/nullpegel/client/store.ts).
+const GAMES = { "pgl-absaufen": "./absaufen-files.json", "pgl-nullpegel": "./nullpegel-files.json" };
+async function updateGame(name) {
+  if (!(await caches.has(name))) return;
+  const c = await caches.open(name), have = (await c.keys()).map((r) => r.url), at = (f) => new URL("./" + f, self.registration.scope).href;
+  let list = await (await fetch(GAMES[name], { cache: "no-store" })).json();
+  // Nullpegel has a small set for phones (nullpegel/s/) and a large one: only the set this device stored is refreshed
+  if (name === "pgl-nullpegel") { const small = have.some((u) => u.includes("/nullpegel/s/")); list = list.filter((f) => !f.startsWith("nullpegel/") || f.startsWith("nullpegel/icon") || f.startsWith("nullpegel/s/") === small); }
+  const files = list.map(at);
   // files with a build number in the name never change; models, sounds and fonts are asked again
-  for (const f of files) if (!f.includes("/assets/") || !(await c.match(f))) await c.add(new Request(f, { cache: "no-cache" }));
-  for (const r of await c.keys()) if (r.url.includes("/assets/") && !files.includes(r.url)) await c.delete(r);
+  for (const f of files) if (!f.includes("/assets/") || !have.includes(f)) await c.add(new Request(f, { cache: "no-cache" }));
+  for (const u of have) if (u.includes("/assets/") && !files.includes(u)) await c.delete(u);
 }
 
 self.addEventListener("install", (e) => {
@@ -21,16 +24,18 @@ self.addEventListener("install", (e) => {
     await c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/favicon-64.png"]);
     try {
       const files = await (await fetch("./offline-files.json", { cache: "no-store" })).json();
-      await c.addAll(files.map((f) => "./" + f));
+      // one by one in small groups: a single missing file must not cost the whole offline app
+      const queue = files.map((f) => "./" + f);
+      await Promise.all(Array.from({ length: 6 }, async () => { for (let f = queue.pop(); f; f = queue.pop()) try { await c.add(f); } catch { /* fetched again when it is needed */ } }));
     } catch { /* partial cache still works for visited pages */ }
-    try { await updateGame(); } catch { /* the stored game is refreshed with the next update */ }
+    for (const g of Object.keys(GAMES)) try { await updateGame(g); } catch { /* the stored game is refreshed with the next update */ }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    await Promise.all((await caches.keys()).filter((k) => k !== CACHE && k !== GAME).map((k) => caches.delete(k)));
+    await Promise.all((await caches.keys()).filter((k) => k !== CACHE && !(k in GAMES)).map((k) => caches.delete(k)));
     // Files of older builds are removed – otherwise every update would leave a few hundred KB behind on the device.
     try {
       const files = new Set((await (await fetch("./offline-files.json", { cache: "no-store" })).json()).map((f) => new URL("./" + f, self.registration.scope).href));

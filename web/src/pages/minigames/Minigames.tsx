@@ -126,6 +126,15 @@ export function GameTiles({ filter = "all", query = "" }: { filter?: GameKind | 
 }
 
 /** The big 3D co-op game has its own page outside the app frame, so it gets its own banner instead of a tile. */
+function NullpegelTile() {
+  return (
+    <Link to="/spiele/nullpegel" className="mg-daily" style={{ "--c": "#f2c230" } as CSSProperties}>
+      <span className="mg-daily-art" aria-hidden="true"><Cover id="nullpegel" /></span>
+      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Allein oder online, bis 8 Leute")}</small><b>Nullpegel</b><span>{t("Taktischer 5-gegen-5-Shooter mit Bots auf vier Stufen.")}</span></span>
+      <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
+    </Link>
+  );
+}
 function AbsaufenTile() {
   return (
     <Link to="/spiele/absaufen" className="mg-daily" style={{ "--c": "#F2694B" } as CSSProperties}>
@@ -262,6 +271,7 @@ function Overview() {
         <label className="mg-search"><Search size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Spiel suchen …")} aria-label={t("Spiel suchen …")} /></label>
         <button type="button" className="mg-hub-btn" onClick={() => { const id = randomGame([...GAME_ORDER], plays.recent[0]) as GameId | undefined; if (id) nav(GAMES[id].path); }}><Shuffle size={16} />{t("Zufälliges Spiel")}</button>
       </div>
+      {(filter === "all" || filter === "online" || filter === "solo") && !q && <NullpegelTile />}
       {(filter === "all" || filter === "online" || filter === "solo") && matchGame(q, ["ABSAUFEN!", "absaufen koop coop 3d kasino casino dampfer taucher schiff"]) && <AbsaufenTile />}
       {daily && !q && (
         <Link to={GAMES[daily].path} className="mg-daily" style={{ "--c": GAMES[daily].color } as CSSProperties}>

@@ -847,6 +847,10 @@
 .pk-plate small { color: #fcd34d; font-weight: 700; font-size: .78rem; }
 .pk-seat.turn .pk-plate { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, .45), 0 0 18px rgba(250, 204, 21, .4); }
 .pk-seat.won .pk-plate { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, .6); }
+.pk-seat.away .pk-plate { opacity: .5; }
+.pk-plate { position: relative; overflow: hidden; }
+.pk-time { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #facc15; transform-origin: 0 50%; animation: pk-time linear both; }
+@keyframes pk-time { to { transform: scaleX(0); } }
 .pk-dealer { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: #111; font-size: .62rem; font-weight: 900; }
 .pk-bet { position: absolute; top: -26px; }
 .pk-say { position: absolute; bottom: -24px; white-space: nowrap; padding: 2px 8px; border-radius: 99px; background: #f8fafc; color: #0f172a; font-size: .72rem; font-weight: 700; animation: mg-in .25s ease; }

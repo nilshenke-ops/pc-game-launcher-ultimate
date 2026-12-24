@@ -1,0 +1,36 @@
+Free source material used for the models, textures and the sky of the game "Nullpegel"
+=====================================================================================
+
+1) Poly Haven – https://polyhaven.com – licence: CC0 1.0 (public domain dedication)
+   Scanned surfaces (masonry, gravel, roof tiles, wood, metal, cloth, brick, thatch,
+   concrete, clinker, grass), several props (barrels, crates,
+   lamp, sailing ship, bolt action rifle, pistol, knife, stick grenade …) and the sky.
+   The exact list is in tools/nullpegel/fetch.py. Everything was reduced, repainted, recombined or rebuilt.
+
+2) Microsoft Rocketbox avatars – https://github.com/microsoft/Microsoft-Rocketbox – licence: MIT (text below)
+   Bodies and skeletons of the characters and the first-person arms. Clothing colours and equipment were changed.
+
+All other models (most weapons, gadgets, houses) and all paint patterns were made for this project.
+
+-------------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

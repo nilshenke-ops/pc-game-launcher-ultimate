@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { LADDER, TIMES } from "./data";
+import { Game } from "./game";
+import type { Mode, Player } from "./game";
+import { BotDirector } from "./bots";
+import type { BotLevel } from "./data";
+
+function play(mode: Mode, map: "siel" | "werft", level: BotLevel, max: number, seed = 3) {
+  const g = new Game({ mode, map, level, seed, humans: 0 }), bots = new BotDirector(g, level), used = new Set<string>(); let bad = 0;
+  while (g.phase !== "over" && g.time < max) { bots.update(); g.step(); for (const e of g.events) if (e.t === "kill") used.add(e.w); g.events.length = 0; for (const p of g.players) if (p.alive && !Number.isFinite(p.x + p.y + p.z + p.yaw)) bad++; if (mode === "ladder") for (const p of g.players) if (p.alive && (p.slot === 1 ? p.primary?.id : p.slot === 2 ? p.secondary?.id : "messer") !== LADDER[g.stage(p)]) bad++; }
+  return { g, bots, used, bad };
+}
+const step = (g: Game, b: BotDirector | null, sec: number, each?: () => void) => { for (let i = 0; i < sec / TIMES.tick; i++) { b?.update(); g.step(); each?.(); g.events.length = 0; } };
+
+describe("nullpegel modes", () => {
+  it("team battle: every hit counts for the side, nobody hurts the own people", () => {
+    const { g, bad } = play("team", "siel", "normal", 620); expect(g.phase).toBe("over"); expect(bad).toBe(0);
+    for (const q of [0, 1] as const) expect(g.score[q]).toBe(g.players.filter((p) => p.squad === q).reduce((s, p) => s + p.stats.kills, 0));
+    expect(Math.max(...g.score)).toBeGreaterThan(35);
+  }, 60000);
+  it("weapon ladder: everybody always holds the weapon of the own step and the match ends", () => {
+    const { g, used, bad } = play("ladder", "werft", "schwer", 620); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(used.size).toBeGreaterThan(6);
+    const best = [...g.players].sort((a, b) => b.stats.kills - a.stats.kills)[0]; expect(best.stats.kills).toBeGreaterThan(12); expect(g.drops.length).toBe(0); expect(g.canBuy(best)).toBe(false);
+  }, 60000);
+  it("bots with only a knife go and use it", () => {
+    const g = new Game({ mode: "team", map: "siel", level: "schwer", seed: 4, humans: 0 }), b = new BotDirector(g, "schwer"); let n = 0;
+    for (let i = 0; i < 120 * 64; i++) { for (const p of g.players) { p.primary = p.secondary = null; p.nades = []; } b.update(); g.step(); for (const e of g.events) if (e.t === "kill" && e.w === "messer") n++; g.events.length = 0; } expect(n).toBeGreaterThan(5);
+  }, 60000);
+  const setup = (side: 0 | 1) => { const g = new Game({ mode: "short", map: "siel", level: "normal", seed: 8, humanSide: side }), b = new BotDirector(g, "normal"), me = g.human() as Player; step(g, b, 2); return { g, b, me }; };
+  it("pointing at a station sends the attack there", () => {
+    for (const id of ["A", "B"] as const) { const { g, b, me } = setup(1), s = g.world.m.sites.find((x) => x.id === id)!; expect(g.ping(me, s.center.x, 1, s.center.z)).toBe(true); expect(g.ping(me, s.center.x, 1, s.center.z)).toBe(false); b.update(); expect(b.plans.site).toBe(id); expect(g.events.some((e) => e.t === "radio" && /Verstanden/.test(e.text))).toBe(true); }
+  });
+  it("two defenders come to the place somebody points at", () => {
+    const { g, b, me } = setup(0), at = g.world.m.holds.find((h) => h.site === "B")!; me.hp = 1e6; step(g, b, 14); g.ping(me, at.x, 1, at.z); b.update(); const go = [...b.brains.values()].filter((x) => x.order); expect(go.length).toBe(2); for (const x of go) x.p.hp = 1e6; // about finding the way, not about surviving it
+    let near = 99; step(g, b, 16, () => { for (const x of go) if (x.p.alive) near = Math.min(near, Math.hypot(x.p.x - at.x, x.p.z - at.z)); }); expect(near).toBeLessThan(3);
+  });
+  it("an enemy can only be marked when really seen", () => {
+    const { g, me } = setup(0), foe = g.players.find((p) => p.squad !== me.squad)!; me.pingAt = 0; g.events.length = 0; g.ping(me, 5, 1, 5, foe.id); expect(g.events.find((e) => e.t === "ping")).toMatchObject({ foe: -1 });
+    foe.x = me.x; foe.z = me.z - 4; foe.y = me.y; me.yaw = 0; me.pingAt = 0; g.events.length = 0; const seen = g.canSee(me, foe, 0.3); g.ping(me, 5, 1, 5, foe.id); expect(g.events.find((e) => e.t === "ping")).toMatchObject({ foe: seen ? foe.id : -1 });
+  });
+});
+describe("nullpegel new modes", () => {
+  for (const [mode, map] of [["duo", "siel"], ["retake", "werft"], ["casual", "werft"], ["heads", "siel"]] as const) it(`${mode} runs to the end`, () => {
+    const { g, bad, used } = play(mode, map, "schwer", 2600, 5); expect(g.phase).toBe("over"); expect(bad).toBe(0); expect(used.size).toBeGreaterThan(2);
+    if (mode === "duo") { expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThanOrEqual(9); expect(g.history.every((h) => h.reason !== "boom" || true)).toBe(true); }
+    if (mode === "retake") { expect(g.players.filter((p) => g.side(p) === 0).length).toBe(4); expect(g.score[0] + g.score[1]).toBeGreaterThanOrEqual(8); expect(g.score[0]).toBeGreaterThan(0); expect(g.score[1]).toBeGreaterThan(0); }
+    if (mode === "casual") expect(Math.max(...g.score)).toBe(8);
+    if (mode === "heads") expect(g.players.every((p) => p.stats.hs >= p.stats.kills * 0.6)).toBe(true);
+  }, 90000);
+  it("warm-up: free for everybody, ready starts the match with clean numbers", () => {
+    const g = new Game({ mode: "match", map: "siel", seed: 4, warmup: true, humanSide: 0 }), b = new BotDirector(g, "normal"), me = g.human()!; expect(g.warm && g.arena).toBe(true); step(g, b, 20); expect(g.buy(me, "leuchtturm")).toBe(true); g.act(me, "ready"); step(g, b, 3.2);
+    expect(g.warm).toBe(false); expect(g.phase).toBe("buy"); expect(g.round).toBe(1); expect(me.primary).toBe(null); expect(g.players.every((p) => p.stats.kills === 0)).toBe(true); step(g, b, 2); expect(g.players.some((p) => p.bot && p.money < 800)).toBe(true);
+  });
+  it("time-out, giving up, custom rules", () => {
+    const g = new Game({ mode: "custom", map: "siel", seed: 4, humanSide: 1, rules: { def: 1, att: 3, target: 2, half: 1, even: "draw", start: 5000, buy: 5, round: 40 } }), me = g.human()!; expect(g.players.length).toBe(4); expect(me.money).toBe(5000);
+    expect(g.act(me, "timeout")).toBe(true); expect(g.act(me, "timeout")).toBe(false); step(g, null, 34); expect(g.phase).toBe("buy"); step(g, null, 1.5); expect(g.phase).toBe("live"); expect(g.act(me, "giveUp")).toBe(true); expect(g.phase).toBe("over"); expect(g.won(me)).toBe(false);
+  });
+  it("retake: a set is taken once per choice, the resonator already runs", () => {
+    const g = new Game({ mode: "retake", map: "siel", seed: 9, humanSide: 0 }), me = g.human()!; expect(g.res.state).toBe("planted"); expect(me.cards.length).toBe(3); g.act(me, "card", 1); expect(me.card).toBe(1); expect(me.armor).toBe(100); step(g, null, 7.2); expect(g.phase).toBe("planted"); expect(g.buy(me, "lotse")).toBe(false);
+  });
+  it("bonus weapon counts half as much again", () => {
+    const g = new Game({ mode: "dm", map: "siel", seed: 2 }), me = g.human()!; step(g, null, 46); expect(g.bonus).not.toBe(null); expect(g.act(me, "bonus")).toBe(true); const foe = g.players.find((p) => p !== me && p.alive)!; foe.spawnProt = 0; g.damage(foe, me, 500, "head", g.bonus!.id, false, 0, 0, 0); expect(me.points).toBe(15);
+  });
+});

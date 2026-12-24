@@ -1,22 +1,37 @@
 # Offen
 
-## Nicht gebaut
-- **Mehrspieler im Netz/LAN:** gibt es nicht, gespielt wird gegen Bots. (Im Auftrag als Erstes zum Streichen vorgesehen.)
-- **Godot-Projekt:** Godot ist hier nicht verfügbar und die Vorgabe war ein Browser-Spiel, deshalb Three.js + TypeScript.
-- **Spielmodelle aus Blender:** Waffen, Figuren und Karte entstehen im Code; nur das Kachelbild ist mit Blender gerendert.
+Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier stehen Entscheidungen und Dinge, die nur echte Geräte zeigen können.
 
-## Vereinfacht
-- Getroffene Figuren fallen mit einer einfachen Animation, keine volle Gelenkphysik.
-- Schatten in Ecken sind vorberechnet (kein SSAO).
-- Wandvorsprünge, Rohre und Kästen sind nur Optik: keine Deckung, keine Kollision.
-- Ton ist vollständig synthetisch, Funksprüche erscheinen als Text.
+## So entschieden
+- **Three.js statt Godot:** Die Vorgabe war ein Browser-Spiel.
+- **Wandvorsprünge, Rohre und Kästen** sind nur Optik: keine Deckung, keine Kollision. So bleibt man nirgends hängen.
+- **Online rechnet das Gerät des Gastgebers.** Es gibt keinen eigenen Spielserver. Verlässt der Gastgeber den Raum (nach 2,5 s) oder verstummt sein Gerät (nach 7 s), rechnet das nächste Gerät vom letzten empfangenen Stand weiter. Was in diesem Augenblick in der Luft war (Anbringen, Entschärfen, Granaten der Bots), geht dabei verloren.
+- **Ton ist synthetisch**, gesprochen wird mit einer Stimme, die auf dem Gerät schon vorhanden ist. Ohne passende Stimme bleibt der Text.
+- **Bewegung in Metern statt in fremden Einheiten:** Reibung 5,2/s, Schub 35 m/s², Schwerkraft 20,3 m/s², Sprung 1,45 m (geduckt 1,75 m). Das Verhältnis von Loslassen zu Gegensteuern entspricht dem Vorbild.
+- **Nachladen:** Der Rest des Magazins ist weg, sobald es heraus ist. Wer dann abbricht, macht beim nächsten Mal dort weiter. Loslassen oder Antippen schaltet von leise auf schnell, ohne von vorn zu beginnen.
+- **Durchschüsse:** Jede Mauer hat ein Material mit einer Tiefe je Meter. Durch ganze Häuser kommt keine Kugel, Kanten, Bretter, Blech und dünne Wände lassen je nach Waffe etwas durch.
+- **Krabbe mit Feuerstoß, Möwe mit abnehmbarem Dämpfer:** Das sind die Zweitfunktionen der vorhandenen Waffen.
+- **Neue Waffen laden nach:** Zum Start kommen die 11 bisherigen, die übrigen 25 im Hintergrund. So bleibt der Einstieg schnell.
+- **Eigene Auswahl** gilt nur für Menschen. Geschenkte und aufgehobene Waffen dürfen außerhalb liegen. Bots erfüllen Wünsche, wenn sie genug Geld übrig haben.
+- **Trefferzonen:** 16 Kapseln aus denselben Gelenkwinkeln, die auch die Figur bewegen. Ausrüstung und Waffe zählen nicht als Körper.
+- **Zurückgeben** geht, solange man kaufen darf und mit der Waffe noch nicht geschossen hat.
+- **Druckwelle:** Sie nimmt den Weg durchs Freie. Wer hinter einer Mauer steht, wird später und schwächer getroffen, ab 24 m Weg gar nicht.
+- **Resonator:** Die Verteidigung erfährt den Ort durch Sehen. Bots dürfen ihn auch am Piepen erkennen (unter 26 m) und sagen ihn dann an. Sonst laufen sie erst zur näheren Station.
+- **Kaufen für andere:** Alles ist übertragbar, bezahlt wird vom eigenen Geld. Eine abgegebene Waffe kommt bei der Rückgabe nicht zurück, wenn sie inzwischen jemand aufgehoben hat.
+- **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.
+- **Karten aus Körpern:** Wand, Boden, Treppe und Dach sind dieselben Körper, die Spieler, Kugeln, Rauch und Bots aufhalten. Das Bild wird daraus gezeichnet. Nur Rahmen, Rinnen und Simse kommen als Zierde dazu.
+- **Rückeroberung:** Verteidiger sammeln sich an einem verdeckten Platz und gehen zusammen hinein, solange die Zeit reicht. Einzeln starben sie im Test 28-mal so oft wie die Angreifer.
+- **Zu zweit:** Auf Siel wird um Station B gespielt, in der Werft um A. Um A auf Siel gewann der Angriff nur jede vierte Runde.
+- **Modus Rückeroberung:** Die vier kommen meist aus einer Richtung, jedes vierte Mal aus zweien. Immer aus zweien ließ den Haltenden in der Werft nur 11 % der Runden, jetzt 45 % (Siel 48 %, je rund 95 Runden).
+- **Aufgeben** braucht alle Menschen des Teams, **Entfernen** mehr als die Hälfte. Bots stimmen nicht mit.
+- **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
+- **Werft:** Der Rumpf ist kein eigenes Schiff im Wasser, sondern liegt trocken im Dock und verbindet Kai und Kesselgasse. So bleibt er ein Weg und keine Falle.
+- **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
 
-## Nicht geprüft
-- **Bildrate auf echter Grafikkarte:** hier läuft nur eine Software-Grafik. Auf der Werft rund 980 Zeichenaufrufe und 610.000 Dreiecke pro Bild
-  bei „Extra hoch“ (Schatten und Nachbearbeitung mitgezählt). Ob 60 Bilder/s erreicht werden, muss auf echten Geräten gemessen werden
-  (Einstellungen → Grafik → Bildrate anzeigen). Die Auflösung sinkt automatisch, wenn es ruckelt.
-- **Echte Handys und iPads:** nur im Browser mit nachgestellten Bildschirmgrößen geprüft.
-- **Klang:** läuft ohne Fehler, wurde aber nicht angehört.
-- **Balance je Bot-Stufe:** über alle Stufen zusammen liegen beide Karten bei rund 50 %. Einzeln gewinnt bei „Leicht“ eher der Angriff,
-  bei „Experte“ eher die Verteidigung (Stichprobe rund 60–100 Runden je Stufe, vor der letzten Feinabstimmung).
-- **Spielgefühl mit Mensch:** Waffenwerte sind über Bot-Matches abgestimmt.
+## Hier nicht prüfbar
+- **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es je Bild mit Schatten 460 bis 490 Zeichenaufrufe,
+  auf Siel 0,4 und in der Werft 1,6 Millionen Dreiecke (je ein Standort gemessen). Ruckelt es, senkt das Spiel die Grafik in sechs Stufen von selbst.
+- **Echte Handys und iPads:** nur mit nachgestellten Bildschirmgrößen geprüft.
+- **Klang:** Pegel, Übersteuerung und Knacken sind gemessen, angehört hat ihn niemand.
+- **Online über weite Strecken:** mit zwei Browsern auf einem Rechner geprüft, nicht zwischen echten Anschlüssen.
+- **Spielgefühl mit Menschen:** Waffenwerte sind über Bot-Matches abgestimmt.

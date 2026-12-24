@@ -4,6 +4,161 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.226.0 – 2026-12-24
+
+### Neu
+- Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst.
+
+### Verbessert
+- Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse.
+- Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.
+- Das Spiel lädt weniger herunter, weil alte Bilder und Modelle entfernt sind.
+
+## 3.225.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat fünf neue Modi: Locker, Zu zweit (2 gegen 2), Rückeroberung (der Resonator läuft schon), Nur Kopftreffer und Eigenes Spiel. Im eigenen Spiel stellst du Teamgröße, Geld, Zeiten und mehr selbst ein und speicherst Vorlagen.
+- Vor einem Match könnt ihr euch einspielen, bis alle bereit sind.
+- Jedes Team hat drei Auszeiten zu 30 Sekunden. Aufgeben und das Entfernen einer Person laufen über eine Abstimmung im Team.
+- Bei Jeder gegen jeden gibt es eine Bonuswaffe mit mehr Punkten.
+
+### Verbessert
+- Das Wettrüsten führt jetzt durch 26 Waffen mit je einem Treffer. Ein Treffer mit dem Messer wirft den Gegner eine Waffe zurück.
+- Am PC stehen alle Spieler neben der Uhr, beim eigenen Team mit Leben und Waffe.
+
+## 3.224.0 – 2026-12-24
+
+### Neu
+- Nullpegel hat jetzt 36 Waffen: 25 neue mit eigenem Modell, Rückstoßmuster, Schussklang und Kaufbild, darunter eine Doppelpistole, ein Revolver zum Spannen, Gewehre mit Zielfernrohr und ein Elektroschocker
+- Waffenauswahl: für jede Seite selbst festlegen, welche 15 Waffen im Kaufmenü stehen
+- Kaufmenü zeigt Geld, Waffen und Wünsche des ganzen Teams. Man kann für andere kaufen und selbst etwas wünschen, Bots helfen mit
+- Eigene Schnellkauf-Taste für jeden Gegenstand (Einstellungen → Steuerung)
+### Verbessert
+- Kurze Beschreibung statt Zahlen im Kaufmenü, Werte auf Knopfdruck
+- Kaufmenü und Inventar auf Handy und iPad neu geordnet, Bilder verdecken keine Namen mehr
+- Bots benutzen die neuen Waffen, beide Karten sind neu ausgeglichen
+- Messer klingt am Körper und an der Wand unterschiedlich
+### Behoben
+- Im Training stand „noch Infinity s“ beim Kaufhinweis
+
+## 3.223.0 – 2026-12-23
+
+### Neu
+- **Nullpegel: Die Karte „Siel“ ist komplett neu gebaut.** Statt einer Mittelmeerstadt ist sie jetzt ein nordfriesisches Schleusendorf mit Backstein, Reetdächern, weißen Fenstern und bunten Türen.
+- **Zum ersten Mal mehrere Stockwerke:** Pumpenhalle mit Galerie und Glasdach, Schleusenhaus mit Dachboden, Netzboden im Bootshof und ein Tunnel vom Keller in den Kanal.
+- Bootshof mit Fischerboot auf Böcken, Kai mit Segelschiff, Seedeich, Kirche und Leuchtturm am Horizont.
+
+### Verbessert
+- Was du siehst, hält auch Kugeln auf: Wände, Treppen und Dächer sind im Bild und in der Berechnung dieselben Körper.
+- Rauch füllt Räume in alle Richtungen und fließt durch Türen und Treppen.
+- Verteidiger wechseln jede Runde ihre Posten, stehen hinter Deckung und erobern Stationen gemeinsam zurück.
+- Die Übersichtskarte zeigt Häuser, Wände, Treppen und Deckung.
+
+### Behoben
+- Bots bleiben seltener an Kanten und Treppen hängen.
+
+## 3.222.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast.
+- **Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen.
+- **Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben.
+### Verbessert
+- **Nullpegel, Geld:** Ein Sieg senkt die Verlustprämie nur um eine Stufe, die Verteidigung bekommt 50 Taler je ausgeschaltetem Gegner.
+- **Nullpegel, Resonator:** Zum Abschalten musst du ihn ansehen. Die Druckwelle läuft um Mauern herum und wird dabei schwächer.
+- **Nullpegel, Handy:** Das Kaufmenü passt quer und hochkant auf den Bildschirm.
+### Behoben
+- **Nullpegel, Hochformat:** Die Munition verdeckt das Geld nicht mehr.
+
+## 3.221.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, Trefferzonen:** Kopf, Hals, Brust, Bauch, Becken, Arme und Beine folgen jetzt jeder Bewegung der Figur, auch online.
+- **Nullpegel, Nachladen:** Der Rest des Magazins geht verloren, die Anzeige zählt volle Magazine. R halten lädt leise und langsamer.
+- **Nullpegel, Zielfernrohr:** zwei Zoomstufen, unscharf beim Laufen, eigene Empfindlichkeit einstellbar.
+- **Nullpegel, Zweitfunktion:** Feuerstoß bei der Krabbe, abnehmbarer Schalldämpfer bei der Möwe.
+### Verbessert
+- **Nullpegel, Durchschüsse:** Material und Dicke entscheiden, dünne Wände und Hausecken schützen nicht mehr sicher.
+- **Nullpegel, Schießen:** Es zählt der genaue Augenblick des Klicks. Leuchtspuren starten an der Mündung.
+- **Nullpegel, Trefferkreuz:** nur noch im Training an, sonst in den Einstellungen wählbar.
+### Behoben
+- **Nullpegel, online:** Schüsse von Gästen wurden manchmal gegen einen etwas falschen Zeitpunkt geprüft.
+
+## 3.220.0 – 2026-12-23
+
+### Neu
+- **Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer).
+- **Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner.
+- **Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.
+- **Nullpegel, eigene Waffe im Bild:** Blickwinkel, Abstand, Höhe, Seite und linke Hand sind einstellbar.
+
+### Verbessert
+- **Nullpegel, Bewegung:** Loslassen bremst weich, Gegensteuern stoppt sofort und macht den ersten Schuss genau. Sprünge lassen sich in der Luft lenken, Leitern klettern sich sauber, Mitspieler können aufeinander stehen. Treffer bremsen je nach Waffe.
+- **Nullpegel, Anzeige:** Leben, Weste, Munition, Ort und Namen sind klar lesbar und überlappen nicht mehr. Waffe und Mündungsfeuer lassen das Ziel frei.
+- **Nullpegel, Kaufmenü:** fünf Spalten, ab 1280×720 passt alles ohne Scrollen.
+- **Nullpegel, Resonator:** Die Verteidigung sieht ihn erst, wenn ihn jemand aus dem Team gesehen hat. Vorher hilft nur das Piepen, das gilt auch für Bots.
+
+### Behoben
+- Nullpegel: Westen, Werkzeug und Bojen gehen beim Kaufen für andere jetzt wirklich an die gewählte Person.
+- Nullpegel: Zurückgeben stellt genau den Zustand vor dem Kauf wieder her.
+- Nullpegel: Jedes Menüfenster lässt sich mit Zurück-Knopf und Esc schließen.
+
+## 3.219.0 – 2026-12-23
+
+### Neu
+- **Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen.
+
+### Verbessert
+- **Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder.
+
+### Behoben
+- **Nullpegel online:** Nach dem Einsteigen konnten die eigenen Eingaben beim Gastgeber dauerhaft etwas zu spät ankommen.
+
+## 3.218.0 – 2026-12-23
+
+### Neu
+- **Nullpegel online mit Freunden:** Raum öffnen, Link oder Code verschicken und zu 2 bis 8 Leuten spielen; Bots füllen auf 5 gegen 5 auf. Eingeladene brauchen nur den Link. Wer die Verbindung verliert, kommt zurück ins laufende Match.
+- **Nullpegel unter „Meine Spiele“:** eigener Eintrag mit Bild, eigener Menüpunkt, eigene Seite im ganzen Fenster. Auf Wunsch herunterladen (gegen Bots auch ohne Internet spielbar) und als eigene App auf den Startbildschirm legen.
+- **Nullpegel:** getroffene Figuren fallen je nach Treffer anders, Funksprüche werden gesprochen, weiche Schatten in Ecken.
+
+### Verbessert
+- **Nullpegel lädt schneller:** 12,5 statt 19 MB, auf Handy und iPad 5,7 MB.
+- **Nullpegel läuft leichter:** weniger Arbeit pro Bild; wenn es ruckelt, wird die Grafik in sechs Stufen angepasst.
+- **Nullpegel ist fairer:** Angriff und Verteidigung gewinnen auf allen vier Bot-Stufen etwa gleich oft. Menü für kleine Bildschirme neu geordnet.
+
+### Behoben
+- **Die Website startet wieder ohne Internet:** Das Speichern der App für unterwegs schlug bisher unbemerkt fehl.
+
+## 3.217.0 – 2026-12-23
+
+### Neu
+- **Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen.
+- **Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken.
+- **Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol.
+
+### Verbessert
+- **Poker online:** 40 Sekunden pro Zug, die nächste Hand kommt von selbst. Nach dem Neuladen behältst du deinen Platz, und fällt das austeilende Gerät aus, macht ein anderes weiter.
+- Poker: Namensschilder am Rand sind auf dem Handy nicht mehr angeschnitten.
+
+### Hinweis
+- Nullpegel hat noch keinen Online-Modus.
+
+## 3.216.1 – 2026-12-23
+### Verbessert
+- Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen
+
+## 3.216.0 – 2026-12-23
+
+### Neu
+- **Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel.
+- **Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt.
+- **Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz.
+
+### Verbessert
+- **Nullpegel:** neues Mündungsfeuer mit Rauch, helleres Tageslicht, neue Waffenbilder im Kaufmenü, neues Inventar und Kachelbild.
+- **Nullpegel:** deutlich weniger Zeichenaufrufe pro Bild. Beim ersten Start werden rund 19 MB geladen.
+- Vorlagen: Poly Haven (CC0) und Microsoft Rocketbox (MIT), Lizenztext liegt bei.
+
 ## 3.215.1 – 2026-12-22
 
 ### Behoben

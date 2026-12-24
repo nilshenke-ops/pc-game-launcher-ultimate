@@ -11,6 +11,7 @@
 //   GET  /api/kahoot/session?pin=<PIN>     -> Kahoot session token + challenge for the bots (see kahoot.js)
 //   GET  /api/kahoot/ws?pin=<PIN>&token=…  -> WebSocket relay to kahoot.it for the bots (see kahoot.js)
 //   POST /api/kahoot/disconnect           -> release an old bot controller after a lost connection (see kahoot.js)
+//   GET  /api/kahoot/quiz?gameId=<UUID>    -> quiz of the live game with questions and answers (see kahoot.js)
 //
 // Everything outside /api is the built hosted app (env.ASSETS, see wrangler.json). The browser sends only a derived
 // login key (never the password) and an AES-GCM ciphertext it alone can open; the server keeps a PBKDF2 hash of
@@ -19,7 +20,7 @@
 import { deleteSyncData, handleSync } from "./sync.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
-import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "./kahoot.js";
+import { handleKahoot, handleKahootDisconnect, handleKahootQuiz, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
 import { AbsaufenRoom, handleAbsaufen } from "./absaufen.js";
 import { corsHeaders, fail, json } from "./http.js";
@@ -57,6 +58,7 @@ export default {
     if (url.pathname.startsWith("/api/absaufen/")) return handleAbsaufen(request, env, url);
     if (url.pathname === "/api/kahoot/ws") return handleKahootSocket(request, env, url);
     if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
+    if (url.pathname === "/api/kahoot/quiz") return handleKahootQuiz(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
