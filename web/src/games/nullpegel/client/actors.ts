@@ -38,7 +38,7 @@ export class Actors {
   onKill(id: number, fromX: number, fromZ: number, push = 1.8, head = false) { const a = this.actors.get(id); if (a) { a.from = [fromX, fromZ, push]; a.headShot = head; } }
   /** End of the barrel of somebody else, in the world. */
   muzzle(p: Player): THREE.Vector3 {
-    const a = this.actors.get(p.id), g = p.gun(); if (a?.gun && g && a.rig.root.visible) { a.gun.updateWorldMatrix(true, false); return a.gun.localToWorld(spot(g.id, g.id === "zwilling" && g.ammo % 2 ? "muzzle2" : "muzzle", !!g.fn && WEAPONS[g.id].fn === "silencer")); }
+    const a = this.actors.get(p.id), g = p.gun(); if (a?.gun && g && weaponReady(g.id) && a.rig.root.visible) { a.gun.updateWorldMatrix(true, false); return a.gun.localToWorld(spot(g.id, g.id === "zwilling" && g.ammo % 2 ? "muzzle2" : "muzzle", !!g.fn && WEAPONS[g.id].fn === "silencer")); }
     return new THREE.Vector3(p.x - Math.sin(p.yaw) * 0.75 + Math.cos(p.yaw) * 0.18, p.eye - 0.18, p.z - Math.cos(p.yaw) * 0.75 - Math.sin(p.yaw) * 0.18);
   }
   beep() { this.resPulse = 1; }

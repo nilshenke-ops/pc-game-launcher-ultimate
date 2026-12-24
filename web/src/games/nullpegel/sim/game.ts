@@ -7,7 +7,7 @@ import type { Card, Rules } from "./rules";
 import { MAPS, World } from "./map";
 import { LOOSE, PARTS, middle } from "./parts";
 import type { Loose, LooseKind, PartDef } from "./parts";
-import type { MapId, Pt } from "./map";
+import type { MapDef, MapId, Pt } from "./map";
 import type { Mat } from "./map";
 import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
@@ -37,7 +37,7 @@ export interface Bought { item: BuyItem; price: number; forId: number; armor?: n
 export interface Stats { kills: number; deaths: number; assists: number; damage: number; mvp: number; hs: number; plants: number; defuses: number }
 
 export class Player {
-  id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false; /** target set up by the training person, and how it behaves */ drill: Pose | "react" | null = null;
+  id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false; /** came with the map */ fixed = false; /** target set up by the training person, and how it behaves */ drill: Pose | "react" | null = null;
   alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start; /** weapon ladder: own step */ rung = 0; /** free for all: points */ points = 0; /** retake: three sets to choose from, the chosen one */ cards: number[] = []; card = -1; ready = false;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false; /** last jump off the ground: when and from what height */ jumpT = -9; jumpY = 0;
@@ -135,7 +135,7 @@ export class Game {
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
   constructor(cfg: Partial<Config> = {}) {
     this.cfg = { mode: "match", map: "siel", level: "normal", seed: (Math.random() * 1e9) | 0, humanSide: 0, humans: 1, bots: true, friendlyFire: false, infiniteAmmo: false, ...cfg };
-    this.r = rng(this.cfg.seed); if (this.cfg.mode === "train") this.cfg.map = "siel"; this.world = new World(MAPS[this.cfg.map]());
+    this.r = rng(this.cfg.seed); this.world = new World(MAPS[this.cfg.map]());
     this.rules = { ...RULES[this.cfg.mode], ...this.cfg.rules }; this.needed = this.rules.target; if (this.rules.ammo) this.cfg.infiniteAmmo = true; if (this.rules.friendly) this.cfg.friendlyFire = true;
     if (this.cfg.mode === "duo") this.rules.sites = DUO_SITE[this.cfg.map];
     if (this.rules.sites !== "AB") this.world.m = { ...this.world.m, sites: this.world.m.sites.filter((s) => s.id === this.rules.sites) }; this.setLoose();
@@ -166,8 +166,7 @@ export class Game {
     const names = [...BOT_NAMES].sort(() => this.r() - 0.5);
     if (this.cfg.mode === "train") {
       const me = new Player(this.nextId++, "Du", 0, false); this.players.push(me);
-      const spots = [[40, 72], [43, 60], [37, 58], [40, 46], [44, 34], [36, 34], [9, 70], [5, 50], [19, 37], [40, 24]];
-      for (const [x, z] of spots) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = true; d.x = x + 0.5; d.z = z + 0.5; this.players.push(d); }
+      for (const s of this.practice()) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = d.fixed = true; d.x = s.x; d.z = s.z; d.y = s.y ?? 0; d.drill = s.drill ?? null; this.players.push(d); }
       this.cfg.infiniteAmmo = true;
     } else {
       const size = [this.rules.def, this.rules.att], first = size[humanSquad], total = size[0] + size[1], humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
@@ -227,12 +226,20 @@ export class Game {
     const c: Card | undefined = CARDS[this.side(p)][p.cards[n]]; if (!c || p.card === n) return; p.card = n; p.primary = c.w ? this.newGun(c.w, p) : null; p.secondary = this.newGun(c.s ?? p.load[this.side(p)][0][0], p); p.nades = [...c.n]; p.kit = !!c.kit; p.armor = 100; p.helmet = true; p.slot = p.primary ? 1 : 2; this.emit({ t: "draw", id: p.id, w: p.gun()?.id });
   }
   private startDm() { this.phase = "live"; this.phaseEnd = this.time + (this.warm ? TIMES.warm : this.rules.round); this.round = 1; for (const p of this.players) this.respawnDm(p); this.emit({ t: "phase", phase: "live" }); }
+  /** Targets of the training: what the map brings along, otherwise the places bots like, well spread and never right at the start. */
+  private practice() {
+    const m = this.world.m, s = this.start(), out: NonNullable<MapDef["targets"]> = []; if (m.targets) return m.targets;
+    for (const q of [...m.holds, ...m.roam]) { if (out.length > 13) break; const y = q.y ?? this.world.top(q.x, q.z, 0.6); if (Math.hypot(q.x - s.x, q.z - s.z) < 9 || out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 7) || !this.world.room(q.x, q.z, 0.36, y, 1.85)) continue; out.push({ x: q.x, z: q.z, y, drill: out.length % 5 === 4 ? "duck" : undefined }); }
+    return out;
+  }
+  private start() { return this.world.m.start ?? this.world.m.spawns[1][0]; }
   private startTrain() {
+    const s = this.start(), aim = this.world.m.aim;
     this.phase = "live"; this.phaseEnd = Infinity; this.round = 1;
     for (const p of this.players) {
       p.alive = true; p.hp = 100; p.px = p.x; p.pz = p.z;
-      if (!p.dummy) { p.x = p.px = 40.5; p.z = p.pz = 92.5; p.money = 16000; p.secondary = this.newGun("moewe", p); p.primary = this.newGun("lotse", p); p.slot = 1; p.nades = ["nebel", "blitz", "spreng", "brand"]; p.armor = 100; p.helmet = true; }
-      else { p.yaw = Math.PI * 0; p.armor = p.id % 2 ? 100 : 0; p.helmet = p.id % 3 === 0; }
+      if (!p.dummy) { p.x = p.px = s.x; p.z = p.pz = s.z; p.y = s.y ?? 0; p.yaw = Math.atan2(s.x - aim.x, s.z - aim.z); p.money = 16000; p.secondary = this.newGun("moewe", p); p.primary = this.newGun("lotse", p); p.slot = 1; p.nades = ["nebel", "blitz", "spreng", "brand"]; p.armor = 100; p.helmet = true; }
+      else { p.yaw = p.input.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.armor = p.id % 2 ? 100 : 0; p.helmet = p.id % 3 === 0; }
       p.y = p.py = this.world.top(p.x, p.z, p.y + 0.3);
     }
   }

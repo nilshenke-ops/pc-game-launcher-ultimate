@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.241.0 – 2026-12-24
+## 3.244.0 – 2026-12-24
 
 ### Neu
 - **ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an.
@@ -26,6 +26,35 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Behoben
 - **ABSAUFEN! – abgeschnittene Zeilen** im Tischfenster und Überlappungen mit der Anzeige.
 - **ABSAUFEN! – Wasser** liegt nicht mehr schon nach Sekunden auf dem ganzen Boden, Schilder werden nicht mehr verdeckt, und der Startplatz ist frei.
+
+## 3.243.0 – 2026-12-24
+
+### Verbessert
+- **Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden
+- **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben
+
+### Behoben
+- **Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms
+- **Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr
+
+## 3.242.0 – 2026-12-24
+
+### Neu
+- Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours.
+- Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten.
+### Behoben
+- Nullpegel: Im Training auf Siel steckten zwei Ziele in einer Mauer.
+
+## 3.241.0 – 2026-12-24
+
+### Neu
+- Nullpegel: zwei kleine Karten für „Zu zweit“ – Seilerhof (Hof hinterm Deich mit Seilhalle und Trockenboden) und Containerhof (Umschlagplatz mit Zollschuppen und Containerstapeln).
+- Nullpegel: zwei Arenen für das Wettrüsten – Eismarkt (verschneiter Marktplatz, Wärmehalle mit begehbarem Dach) und Maschinenraum (Schiffsmaschinen auf zwei Ebenen). Auch für Jeder gegen jeden, Nur Kopftreffer und Teamkampf.
+### Verbessert
+- Nullpegel: Die Kartenwahl zeigt nur Karten, die zum Modus passen, die passenden zuerst – allein und online.
+### Behoben
+- Nullpegel: Im Wettrüsten konnte ein Schuss mit einer noch nicht geladenen Waffe das Bild kurz stocken lassen.
+- Nullpegel: Auf Karten mit einer Station spricht der Rundentext nicht mehr von A und B.
 
 ## 3.240.0 – 2026-12-24
 

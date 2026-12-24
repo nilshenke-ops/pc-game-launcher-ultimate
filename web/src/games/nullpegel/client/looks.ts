@@ -9,6 +9,7 @@ export interface Look {
   /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; /** Haze over the whole sky, in display colours. */ smog?: [number, number, number]; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
+  /** Strings of small lamps, from – to. */ strings?: [V3, V3][];
   /** Snowflakes in the air. */ snowing?: boolean;
   /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
   /** Text, x, z, direction it faces, height. */
@@ -86,12 +87,58 @@ export const LOOKS: Record<MapId, Look> = {
   },
   // frozen fishing harbour: low pale sun, blue shadows, painted houses with warm windows
   winterhafen: {
-    seaLevel: -1.45, seaColor: 0x8fa9b5, sun: [-50, 44, 46], sunColor: 0xffe2bd, sunPower: 3.3, hemi: [0xb9d2ee, 0x8f9db0, 0.62], ambient: 0.85, fog: [0xc3d2de, 45, 320], smog: [0.80, 0.86, 0.92], snowing: true,
+    seaLevel: -1.45, seaColor: 0x8fa9b5, sun: [-50, 44, 46], sunColor: 0xffe2bd, sunPower: 3.3, hemi: [0xb9d2ee, 0x8f9db0, 0.62], ambient: 0.85, fog: [0xc3d2de, 45, 320], smog: [0.80, 0.86, 0.92], snowing: true, strings: [[[36, 4.4, 71], [43, 4.4, 74]], [[43, 4.4, 54], [48, 4.4, 58]], [[34, 4.4, 15], [39.4, 5.4, 20]], [[45, 5.4, 20], [51, 4.4, 16]], [[45, 5.4, 23], [51, 4.4, 28]], [[39.4, 5.4, 23], [34, 4.4, 29]], [[70, 4.4, 52], [78, 4.4, 57]], [[70, 4.4, 66], [78, 4.4, 62]]],
     sand: 0,
     signs: [["MARKTHALLE A", 10.5, 40, 0], ["MARKTHALLE A", 34, 19, E], ["KUTTERKAI B", 51, 17, -E], ["KUTTERKAI B", 67.5, 40, 0], ["KÜHLHAUS", 28, 45, 0], ["EISWERK", 56, 40, 0], ["RÄUCHEREI", 23, 50, S], ["RÄUCHEREI", 36, 72, E], ["GASTHAUS", 48, 60, -E], ["GASTHAUS", 70, 66, E]],
     lamps: [[18.5, 40, 0], [63, 40, 0], [51, 20.4, -E], [34, 15, E], [36, 75, E], [48, 57.5, -E], [70, 60, E], [38, 50, S], [4, 60, E], [78, 70, -E]],
     marks: [["A", 30.6, 21, -E], ["A", 19, 13.4, 0], ["A", 10.6, 37.6, S], ["B", 54, 17, E], ["B", 65, 13, 0], ["B", 80, 22, -E]],
     gauges: [], towers: [[-26, 20, 22, "bell"], [112, 104, 24, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [38.4, 1.72, 29.6], at: [42.2, 1.5, 20], a: [39.6, 25.8, 2.9], b: [42, 26.5, 3.9] },
+  },
+  // small yard behind the dike in the evening: warm low light on red brick
+  seilerhof: {
+    seaLevel: -2.8, sun: [-58, 40, 34], sunColor: 0xffd6a2, sunPower: 4.2, hemi: [0xc0cbe6, 0xa07a56, 0.55], ambient: 0.8, fog: [0xd2c4b4, 55, 380], sky: "dusk",
+    sand: 0.25,
+    signs: [["SEILERHOF A", 25.3, 47.15, 0], ["SEILHALLE", 25.3, 28.85, S], ["SEILERHOF A", 31, 32, E]],
+    lamps: [[18.6, 47.15, 0], [18.6, 28.85, S], [31, 46, E]],
+    marks: [["A", 19, 11, 0], ["A", 38, 21, -E]],
+    gauges: [], towers: [[-16, 20, 20, "bell"], [70, -30, 24, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [30, 1.72, 26.6], at: [22, 1.4, 19], a: [27.2, 24.6, 2.4], b: [25.4, 25.4, 2.9] },
+  },
+  // freight yard at first light: cool blue shade, pink low sun, bright container colours
+  containerhof: {
+    sun: [60, 36, 30], sunColor: 0xffcfae, sunPower: 3.9, hemi: [0xaec4ea, 0x6d7078, 0.62], ambient: 0.85, fog: [0xc2c4d2, 50, 360], sky: "dusk",
+    sand: 0,
+    signs: [["UMSCHLAG A", 28.4, 29.85, S], ["ZOLLSCHUPPEN", 28, 49, -E], ["UMSCHLAG A", 12, 33, -E], ["UMSCHLAG A", 35, 33, E]],
+    lamps: [[20, 46.15, 0], [20, 29.85, S], [35, 41, E], [12, 44, -E]],
+    marks: [["A", 22, 11, 0], ["A", 42, 17, -E]],
+    gauges: [], towers: [[74, 66, 30, "bell"], [66, -20, 26, "bell"]], cranes: [[-14, 20, 26, 0.6], [-15, 58, 24, 2.3], [24, -28, 27, -0.4]], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [33.6, 1.72, 28.4], at: [26, 1.4, 19], a: [31, 24, 2.4], b: [28.6, 24.2, 2.9] },
+  },
+  // snowed-in market square under strings of lamps
+  eismarkt: {
+    seaLevel: -1.45, seaColor: 0x8fa9b5, sun: [-54, 34, 40], sunColor: 0xffc79a, sunPower: 3.4, hemi: [0xa9bfe8, 0x8f93b0, 0.66], ambient: 0.85, fog: [0xc4c6d6, 45, 320], smog: [0.82, 0.82, 0.9], snowing: true,
+    sand: 0,
+    signs: [["WÄRMEHALLE", 26.4, 15.85, S], ["WÄRMEHALLE", 17.6, 28.15, 0]],
+    lamps: [[18, 15.85, S], [26, 28.15, 0], [15.85, 18, -E], [28.15, 26, E]],
+    marks: [], strings: [[[16, 4.6, 16], [7, 4.4, 7]], [[28, 4.6, 16], [37, 4.4, 7]], [[16, 4.6, 28], [7, 4.4, 37]], [[28, 4.6, 28], [37, 4.4, 37]], [[10, 4.4, 5], [22, 5, 16]], [[34, 4.4, 39], [22, 5, 28]]],
+    gauges: [], towers: [[-26, 10, 22, "bell"], [70, 60, 24, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [31, 1.72, 34], at: [23, 1.7, 26], a: [27.6, 31.6, 2.4], b: [25.2, 32.4, 2.9] },
+  },
+  // engine hall of a laid-up ship: rust red walls, light from the roof
+  maschinenraum: {
+    sun: [30, 90, 24], sunColor: 0xfff0d8, sunPower: 4, hemi: [0xc4cede, 0x7a7068, 0.95], ambient: 1.15, fog: [0xb2b8c0, 60, 360],
+    sand: 0, signs: [["MASCHINENRAUM", 21, 3.15, 0], ["MASCHINENRAUM", 21, 38.85, S]],
+    lamps: [[15, 3.15, 0], [27, 38.85, S], [3.15, 6, E], [38.85, 36, -E]],
+    marks: [], gauges: [], towers: [[80, 60, 30, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [18.6, 1.72, 30.6], at: [23, 1.9, 21], a: [19.4, 27.6, 2.5], b: [21, 27.4, 2.9] },
+  },
+  // training ground on a quay yard, clear light from behind the start
+  uebungsplatz: {
+    sun: [26, 60, 60], sunColor: 0xfff1da, sunPower: 4.4, hemi: [0xbdd2ea, 0x8a8478, 0.7], ambient: 0.85, fog: [0xc6d2dc, 60, 420],
+    sand: 0, signs: [["10 M", 19.8, 35, -E, 2.4], ["20 M", 19.8, 25, -E, 2.4], ["30 M", 19.8, 15, -E, 2.4], ["38 M", 19.8, 7, -E, 2.4], ["SCHIESSBAHN", 20, 46.2, 0, 2.6], ["PARCOURS", 38, 44.2, 0, 2.6]],
+    lamps: [[37.8, 36, -E], [37.8, 16, -E]],
+    marks: [], gauges: [], towers: [[-24, 20, 26, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [33, 1.72, 47], at: [27, 1.8, 36], a: [29, 43.4, 2.5], b: [30.6, 43, 2.9] },
   },
 };

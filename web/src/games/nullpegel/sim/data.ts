@@ -212,10 +212,10 @@ export const BOT_LEVELS = {
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
 /** Two on two is played for one station only. */
-export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A", plattform: "B", leuchtfeuer: "B", zeche: "A", winterhafen: "A" };
+export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", speicher: "A", plattform: "B", leuchtfeuer: "B", zeche: "A", winterhafen: "A", seilerhof: "A", containerhof: "A" };
 /** The same for modes with other team sizes: measured apart from the full match. */
-export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
-export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen", Record<BotLevel, number>> = {
+export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1, seilerhof: -0.12, containerhof: -0.06 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
+export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz", Record<BotLevel, number>> = {
   siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
   werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
   speicher: { leicht: 0.14, normal: 0.08, schwer: 0, experte: -0.1 },
@@ -223,6 +223,8 @@ export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "le
   leuchtfeuer: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
   zeche: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
   winterhafen: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
+  seilerhof: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
+  containerhof: { leicht: 0, normal: 0, schwer: 0, experte: 0 }, eismarkt: { leicht: 0, normal: 0, schwer: 0, experte: 0 }, maschinenraum: { leicht: 0, normal: 0, schwer: 0, experte: 0 }, uebungsplatz: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
 };
 
 export const FACTION = [

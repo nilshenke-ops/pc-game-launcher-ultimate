@@ -173,10 +173,10 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] 5. **Leuchtfeuer**: Insel mit Leuchtturm, Bunker und Dünen, Abendlicht
 - [x] 6. **Zeche**: Kokerei mit Förderbändern, Rost und Dampf
 - [x] 7. **Winterhafen**: vereister Fischereihafen mit Markthalle, Schnee
-- [ ] **2 Geiselkarten**, **2 kleine Karten** für 2 gegen 2, **2 Karten** für das Wettrüsten
+- [ ] **2 Geiselkarten**, **2 kleine Karten** für 2 gegen 2, **2 Karten** für das Wettrüsten → *Stand:* Seilerhof und Containerhof (2 gegen 2), Eismarkt und Maschinenraum (Wettrüsten) stehen; die Geiselkarten fehlen noch
 - [ ] **15 kleine Arenen** für den Modus „Sturmlauf“
-- [ ] **Trainingsgelände** und Übungsmodus auf jeder Karte
-- [ ] Jede Karte wird mit mindestens 200 Bot-Matches gemessen. Angriff gewinnt 46 bis 54 % der Runden, ohne versteckte Vor- oder Nachteile. Entferne `SIDE_EDGE`, sobald die Karten von selbst ausgeglichen sind. → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %; danach je Stufe nachgestellt (40 Matches: 48,4 und 47,8 %); `SIDE_EDGE` bleibt noch → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %, Speicher 51,8 % (ohne jeden Ausgleich 53 %), Plattform 50,9 % und Leuchtfeuer 52,5 % (beide ganz ohne Ausgleich); `SIDE_EDGE` gleicht nur noch die Schwierigkeitsstufen an und bleibt, bis alle Karten stehen → *Stand:* je 204 Matches: Zeche 51,1 % (ohne Ausgleich; je Stufe 39 bis 64 %)
+- [x] **Trainingsgelände** und Übungsmodus auf jeder Karte
+- [ ] Jede Karte wird mit mindestens 200 Bot-Matches gemessen. Angriff gewinnt 46 bis 54 % der Runden, ohne versteckte Vor- oder Nachteile. Entferne `SIDE_EDGE`, sobald die Karten von selbst ausgeglichen sind. → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %; danach je Stufe nachgestellt (40 Matches: 48,4 und 47,8 %); `SIDE_EDGE` bleibt noch → *Stand:* je 204 Matches: Siel 47,5 %, Werft 46,2 %, Speicher 51,8 % (ohne jeden Ausgleich 53 %), Plattform 50,9 % und Leuchtfeuer 52,5 % (beide ganz ohne Ausgleich); `SIDE_EDGE` gleicht nur noch die Schwierigkeitsstufen an und bleibt, bis alle Karten stehen → *Stand:* je 204 Matches: Zeche 51,1 % und Winterhafen 52,5 % (beide ohne Ausgleich; je Stufe 39 bis 64 %)
 
 ## 13. Spielmodi
 

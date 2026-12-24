@@ -211,7 +211,7 @@ export class Engine {
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
-    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.mode === "train" ? "siel" : cfg.map ?? "siel");
+    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
     this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
     this.noclip = false; this.drill = cfg.mode === "train" && this.me ? new Drill(this.game, this.me) : null; this.begin(this.me);
@@ -526,7 +526,7 @@ export class Engine {
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
         a?.sting(won ? "win" : "loss"); if (won) this.xpGain += 30; break;
       }
-      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy" && g.cfg.mode !== "retake") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
+      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy" && g.cfg.mode !== "retake") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : g.world.m.sites.length === 1 ? this.L("Brandung · Bringt den Resonator an der Station an", "Breakers · Plant the resonator at the station") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
       case "timeout": { const p = g.byId(e.id); if (p) this.radio.unshift({ t: g.time, who: "", text: this.L(`${p.name} nimmt eine Auszeit${g.pauseEnd > g.time ? "." : " vor der nächsten Runde."}`, `${p.name} calls a time-out${g.pauseEnd > g.time ? "." : " before the next round."}`), team: false }); break; }
       case "bonus": if (me) { this.banner = { t: g.time, title: this.L("Bonuswaffe", "Bonus weapon"), sub: WEAPONS[e.w].name, tone: "info" }; a?.play("ui", { vol: 0.7 }); } break;
       case "vote": if (me && g.byId(e.id)?.squad === me.squad) a?.play("ui", { vol: 0.8 }); break;

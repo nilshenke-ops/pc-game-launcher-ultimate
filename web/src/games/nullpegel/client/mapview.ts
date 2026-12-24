@@ -12,6 +12,7 @@ import { buildQuarter } from "./quarter";
 import { buildYard } from "./yard";
 import { buildCoke } from "./coke";
 import { buildFrost } from "./frost";
+import { buildDepot } from "./depot";
 import { buildIsland } from "./island";
 import { buildRig } from "./rig";
 import { Rain, flame, stormSea } from "./storm";
@@ -36,7 +37,7 @@ export class MapView {
   constructor(private w: World, private scene: THREE.Scene, quality: number) {
     const g = this.group, look = this.look = LOOKS[w.m.id], cx = w.w / 2, cz = w.d / 2, dim: [number, number] = [w.w, w.d]; scene.add(g);
     const occ = this.occ = occlusionTexture(w), trim = new Geo(2.2), G: Record<Mats, Geo> = { trim, tiles: new Geo(4.2), boards: new Geo(1.8), stone: new Geo(2.2, trim), roof: new Geo(4.2), planks: new Geo(1.8), beams: new Geo(1.6), cloth: new Geo(1.1), metal: new Geo(1.4), iron: new Geo(1), glass: new Geo(1), brick: new Geo(2.6), brick2: new Geo(1.5), thatch: new Geo(2.6), concrete: new Geo(3), klinker: new Geo(2), grass: new Geo(4), floor: new Geo(3.4), paint: new Geo(1.8), steel: new Geo(1), glow: new Geo(1), sand: new Geo(3), snow: new Geo(2.6) };
-    ({ siel: buildVillage, werft: buildYard, speicher: buildQuarter, plattform: buildRig, leuchtfeuer: buildIsland, zeche: buildCoke, winterhafen: buildFrost })[w.m.id]({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs, ticks: this.ticks });
+    ({ siel: buildVillage, werft: buildYard, speicher: buildQuarter, plattform: buildRig, leuchtfeuer: buildIsland, zeche: buildCoke, winterhafen: buildFrost, seilerhof: buildVillage, containerhof: buildDepot, eismarkt: buildFrost, maschinenraum: buildDepot, uebungsplatz: buildDepot })[w.m.id]({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs, ticks: this.ticks });
     // water: harbour basin + flood channels (rise during the flood)
     this.waterNorm = waterNormal(); this.waterNorm.repeat.set(6, 6);
     const waterMat = new THREE.MeshStandardMaterial({ color: look.water ?? 0x1d4a4c, roughness: 0.05, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: look.water ? 0.8 : 0.86, envMapIntensity: look.water ? 0.8 : 1.5 });
@@ -52,7 +53,7 @@ export class MapView {
     const mats: Record<Mats, THREE.Material> = { trim: stone, tiles: roof, boards: planks,
       stone, roof, planks, beams: surf("beams"), cloth: surf("cloth", { side: THREE.DoubleSide, bump: 0.7 }), metal: surf("metal", { metalness: 0.35 }),
       iron: new THREE.MeshStandardMaterial({ color: 0x24211f, roughness: 0.55, metalness: 0.7 }), glass: new THREE.MeshStandardMaterial({ color: 0x17222a, roughness: 0.08, metalness: 0.25, envMapIntensity: 1.1 }),
-      paint: surf("planks", { kind: "paint", bump: 0.6 }), brick: surf("brick", { kind: "brick", occ, dim, bump: 1.2 }), brick2: surf("brick2", { kind: "brick", occ, dim, bump: 1.1 }), thatch: surf("thatch", { bump: 1.4 }), concrete: surf("concrete", { occ, dim }), klinker: surf("klinker", { kind: "ground", second: "gravel", occ, dim }), sand: surf("sand", { kind: "dune", second: "grass", occ, dim }), snow: surf("sand", { kind: "snow", occ, dim }), grass: surf("grass", { kind: "ground", second: "gravel", occ, dim }), floor: surf("concrete", w.m.id === "werft" ? { kind: "wet", occ, dim } : { kind: "ground", second: "gravel", occ, dim }),
+      paint: surf("planks", { kind: "paint", bump: 0.6 }), brick: surf("brick", { kind: "brick", occ, dim, bump: 1.2 }), brick2: surf("brick2", { kind: "brick", occ, dim, bump: 1.1 }), thatch: surf("thatch", { bump: 1.4 }), concrete: surf("concrete", { occ, dim }), klinker: surf("klinker", { kind: "ground", second: "gravel", occ, dim }), sand: surf("sand", { kind: "dune", second: "grass", occ, dim }), snow: surf("sand", { kind: "snow", occ, dim }), grass: surf("grass", { kind: "ground", second: "gravel", occ, dim }), floor: surf("concrete", w.m.id === "werft" || w.m.id === "containerhof" || w.m.id === "maschinenraum" ? { kind: "wet", occ, dim } : { kind: "ground", second: "gravel", occ, dim }),
       steel: surf("metal", { kind: "steel", occ, dim, metalness: 0.18, side: THREE.DoubleSide }), glow: new THREE.MeshStandardMaterial({ color: 0x9fb2ba, emissive: 0xdcebf2, emissiveIntensity: 0.85, roughness: 0.4 }),
     };
     (mats.glow as THREE.MeshStandardMaterial).onBeforeCompile = (s) => { // lamps in the colour of their tint

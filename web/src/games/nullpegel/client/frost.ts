@@ -16,7 +16,7 @@ const HOMES: Tint[] = [FALU, OCHRE, BLUE, SAGE, [0.52, 0.51, 0.47, 0]], BOXES: T
 
 export function buildFrost(c: Site) { new Frost(c).run(); }
 class Frost extends Yard {
-  override run() { super.run(); this.garlands(); this.fishline(); }
+  override run() { super.run(); this.garlands(); if (this.w.m.id === "winterhafen") this.fishline(); }
   // ---------- ground ----------
   protected override ground() {
     const { w, G } = this, W = w.w, D = w.d, used = new Uint8Array(W * D), kind = (x: number, z: number) => { const k = w.m.cells[z * W + x].ch; return k === "x" || k === "%" ? "" : k === "A" ? "=" : k === "B" ? "," : k; };
@@ -143,7 +143,7 @@ class Frost extends Yard {
   }
   protected override lamp(x: number, z: number, ry: number) { this.c.stamps.add("lantern", x + Math.sin(ry) * 0.42, 3.4, z + Math.cos(ry) * 0.42, ry, 0.72); this.c.bulbs.push([x + Math.sin(ry) * 0.42, 3.32, z + Math.cos(ry) * 0.42]); }
   /** Strings of small lamps across the lanes, far above everybody. */
-  private garlands() { const I = this.G.iron; for (const [a, b] of [[[36, 4.4, 71], [43, 4.4, 74]], [[43, 4.4, 54], [48, 4.4, 58]], [[34, 4.4, 15], [39.4, 5.4, 20]], [[45, 5.4, 20], [51, 4.4, 16]], [[45, 5.4, 23], [51, 4.4, 28]], [[39.4, 5.4, 23], [34, 4.4, 29]], [[70, 4.4, 52], [78, 4.4, 57]], [[70, 4.4, 66], [78, 4.4, 62]]] as [V3, V3][]) { const n = 14, p = (i: number): V3 => { const k = i / n; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * 0.7, a[2] + (b[2] - a[2]) * k]; }; I.tube(Array.from({ length: n + 1 }, (_, i) => p(i)), 0.012, 4); for (let i = 1; i < n; i++) this.c.bulbs.push(p(i)); } }
+  private garlands() { const I = this.G.iron; for (const [a, b] of this.c.look.strings ?? []) { const n = 14, p = (i: number): V3 => { const k = i / n; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * 0.7, a[2] + (b[2] - a[2]) * k]; }; I.tube(Array.from({ length: n + 1 }, (_, i) => p(i)), 0.012, 4); for (let i = 1; i < n; i++) this.c.bulbs.push(p(i)); } }
   /** Fish on rods under the roof of the smokehouse. */
   private fishline() { const { G } = this; for (let z = 56; z < 72.5; z += 1.5) { G.beams.box(F0, 20.4, 33.6, 3.9, 3.96, z - 0.03, z + 0.03, TIMBER); for (let x = 23.2; x < 33.4; x += 0.42) { const r = rnd(x, z), t = shade([0.42, 0.19, 0.055, 0], 0.7 + r * 0.6); G.steel.lathe(x, z, [[0, 3.42 - r * 0.1], [0.035, 3.52], [0.045, 3.7], [0.012, 3.9]], 5, t); } } }
 
