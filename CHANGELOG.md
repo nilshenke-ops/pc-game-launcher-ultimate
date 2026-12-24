@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.240.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen
+- **Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen
+- **Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm
+
+### Verbessert
+- **Gezeitenwerk:** Dichteres, saftigeres Gras, belaubte Bäume und Büsche, blaugraue Felsen mit Moos, klarerer Himmel und hellere Nächte
+- **Gezeitenwerk:** Menüs und Fenster sind jetzt dunkelgrau und kantig mit orangen Akzenten, dazu eine besser lesbare Schrift
+
+### Hinweis
+- **Gezeitenwerk:** Modelle, Texturen und Namen sind selbst gemacht, aus Satisfactory wurde nichts übernommen. Das dichtere Gras kostet etwas Leistung; ruckelt es, hilft eine niedrigere Qualität in den Spieleinstellungen
+
 ## 3.239.0 – 2026-12-24
 
 ### Neu

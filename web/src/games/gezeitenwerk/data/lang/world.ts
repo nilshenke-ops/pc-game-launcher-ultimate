@@ -345,9 +345,9 @@ cat.architektur|Architektur|Architecture
 cat.wasser|Wasserbau|Waterworks
 cat.speziell|Besonderes|Special
 cat.zier|Zier|Ornaments
-mat.keramik|Keramik|Ceramic
+mat.keramik|Beton|Concrete
 mat.holz|Holz|Wood
-mat.messing|Messing|Brass
+mat.messing|Stahlblech|Sheet steel
 mat.glas|Glas|Glass
 plant.seegras|Seegras|Seagrass
 plant.laternenfarn|Laternenfarn|Lantern fern

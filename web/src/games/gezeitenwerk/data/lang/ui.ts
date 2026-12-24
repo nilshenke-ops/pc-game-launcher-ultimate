@@ -603,7 +603,7 @@ set.pad|Ein angeschlossenes Gamepad geht sofort: linker Stick laufen, rechter St
 set.defaults|Tasten zurücksetzen|Reset keys
 set.reset|Alles zurücksetzen|Reset everything
 about.text|Gezeitenwerk ist ein ruhiges Fabrikspiel über Ebbe, Flut und ein Licht, das jemand anlassen wollte.|Gezeitenwerk is a calm factory game about low tide, high tide and a light someone wanted to leave on.
-about.tech|Alle Modelle, Bilder, Klänge und Melodien entstehen beim Spielen aus Programmcode. 3D mit Three.js, Schrift Overlock (SIL Open Font License).|All models, pictures, sounds and melodies are made by code while you play. 3D with Three.js, typeface Overlock (SIL Open Font License).
+about.tech|Alle Modelle, Bilder, Klänge und Melodien entstehen beim Spielen aus Programmcode. 3D mit Three.js, Schrift Atkinson Hyperlegible (SIL Open Font License).|All models, pictures, sounds and melodies are made by code while you play. 3D with Three.js, typeface Atkinson Hyperlegible (SIL Open Font License).
 tut.walk|Sieh dich um|Look around
 tut.walk.d|Lauf ein Stück über das Plateau.|Walk a little across the plateau.
 tut.mine|Rosterz abbauen|Mine rust ore

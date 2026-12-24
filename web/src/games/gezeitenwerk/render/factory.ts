@@ -8,7 +8,7 @@ import { trainPoint } from "../sim/transport";
 import { DEG, DT, type Ent, type Status, type Vehicle } from "../sim/types";
 import { C } from "./kit";
 import { Lines } from "./lines";
-import { buildingModel, itemModel, vehicleModel } from "./models";
+import { buildingModel, itemModel, SMOKE, vehicleModel } from "./models";
 import { Pools, type Model } from "./pool";
 interface View { e: Ent; m: Float32Array; model: Model; paint: number[] | null; r: number; cx: number; cy: number; cz: number; phase: number; run: number; col: number; scale: number }
 const rgb = (h: string) => { const c = new THREE.Color(h); return [(parseInt(h.slice(1, 3), 16)) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, c.r * 0]; };
@@ -17,7 +17,7 @@ export const STATE_COLOR: Record<Status, string> = { run: C.algae, wait: C.gold,
 const states = Object.fromEntries(Object.entries(STATE_COLOR).map(([k, v]) => [k, [...rgb(v).slice(0, 3), k === "full" ? 2 : k === "wait" || k === "nofuel" ? 1 : 0]])) as Record<Status, number[]>;
 const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, "YXZ"), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sph = new THREE.Sphere(), out = { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
 export class Factory {
-  pools = new Pools(); lines = new Lines(); views = new Map<number, View>(); hidden = new Set<number>(); drawn = 0; itemsDrawn = 0; private items: Model[] = []; private stamp = 0; private vphase = new Map<number, { d: number; x: number; y: number; z: number; r: number; tx: number; ty: number; tz: number; tr: number }>();
+  pools = new Pools(); lines = new Lines(); views = new Map<number, View>(); hidden = new Set<number>(); drawn = 0; itemsDrawn = 0; /** set by the view */ fume?: (k: "smoke" | "steam", x: number, y: number, z: number, n: number) => void; private items: Model[] = []; private stamp = 0; private vphase = new Map<number, { d: number; x: number; y: number; z: number; r: number; tx: number; ty: number; tz: number; tr: number }>();
   constructor(scene: THREE.Scene) { scene.add(this.pools.group, this.lines.group); }
   model(def: string, mat = 0): Model { return this.pools.get(BUILD[def].materials ? `${def}/${mat}` : def, (hi) => buildingModel(def, mat, hi)); }
   itemModel(i: number): Model { return (this.items[i] ??= this.pools.get(`i:${ITEMS[i].id}`, (hi) => itemModel(ITEMS[i].id, hi), true, true)); }
@@ -37,6 +37,7 @@ export class Factory {
       let lvl = 0; if (k === "gate" || e.def === "schleusentor") { v.run += ((e.open ? 1 : 0) - v.run) * Math.min(1, dt * 3); lvl = v.run * (k === "gate" ? 0.41 : 1); }
       const st = k === "switch" ? (e.shed ? states.full : e.closed ? states.run : states.off) : k === "battery" ? ((e.ch ?? 0) > 100 ? states.run : states.nofuel) : e.fuse ? states.full : k === "tank" ? states.run : states[e.st]; p.push(v.model, d > 48 + v.r * 4, mat, v.paint, st, v.phase, v.run, e.id % 7, lvl); this.drawn++;
       if (k === "machine" && d < 40 && e.on && def.w < 9) { /* the next product turns above the exit */ }
+      const sm = SMOKE[e.def]; if (sm && dt && d < 190 && v.run > 0.3 && this.fume) for (const [ox, oy, oz, kind] of sm) this.fume(kind, e.x + v.m[0] * ox + v.m[8] * oz, e.y + oy, e.z + v.m[2] * ox + v.m[10] * oz, dt * (d < 80 ? 7 : 3.5));
     }
     // goods on belts
     for (const e of sim.lists.belts) {

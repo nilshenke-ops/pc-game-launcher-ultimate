@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { PARS, U } from "./gl";
 export type Fx = "steam" | "smoke" | "spark" | "spray" | "bubble" | "dust" | "spore" | "leaf" | "gas" | "glow";
 const KIND: Record<Fx, { c: string; s: number; grow: number; life: number; g: number; drag: number; a: number; add?: boolean }> = {
-  steam: { c: "#f4f1e8", s: 0.7, grow: 1.5, life: 3.2, g: 0.9, drag: 0.6, a: 0.34 }, smoke: { c: "#6b625c", s: 0.8, grow: 2.1, life: 5, g: 1.0, drag: 0.45, a: 0.42 }, spark: { c: "#ffb45c", s: 0.09, grow: 0, life: 0.7, g: -9, drag: 0.3, a: 1, add: true }, spray: { c: "#eefaf8", s: 0.28, grow: 0.9, life: 1.1, g: -7, drag: 0.4, a: 0.6 }, bubble: { c: "#d6fbff", s: 0.11, grow: 0.05, life: 3, g: 1.3, drag: 1.5, a: 0.65 },
+  steam: { c: "#f4f1e8", s: 0.7, grow: 1.5, life: 3.2, g: 0.9, drag: 0.6, a: 0.34 }, smoke: { c: "#3b3a3a", s: 0.95, grow: 1.9, life: 5, g: 1.0, drag: 0.45, a: 0.5 }, spark: { c: "#ffb45c", s: 0.09, grow: 0, life: 0.7, g: -9, drag: 0.3, a: 1, add: true }, spray: { c: "#eefaf8", s: 0.28, grow: 0.9, life: 1.1, g: -7, drag: 0.4, a: 0.6 }, bubble: { c: "#d6fbff", s: 0.11, grow: 0.05, life: 3, g: 1.3, drag: 1.5, a: 0.65 },
   dust: { c: "#d8c29c", s: 0.35, grow: 1.1, life: 1.2, g: 0.15, drag: 2, a: 0.36 }, spore: { c: "#8ff5d2", s: 0.13, grow: 0, life: 7, g: -0.16, drag: 0.5, a: 0.9, add: true }, leaf: { c: "#9ccf7c", s: 0.14, grow: 0, life: 1.4, g: -4, drag: 1.4, a: 1 }, gas: { c: "#ff9a76", s: 0.7, grow: 1.4, life: 2.6, g: 1.4, drag: 0.5, a: 0.3, add: true }, glow: { c: "#ffe6a8", s: 0.4, grow: -0.1, life: 1.1, g: 0.5, drag: 1.4, a: 0.9, add: true },
 };
 const N = 2600;

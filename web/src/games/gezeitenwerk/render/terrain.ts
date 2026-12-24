@@ -21,7 +21,7 @@ export function groundMaterial(w: World, aniso: number, opt: { rockOnly?: boolea
       float wet = smoothstep(3.6, 1.0, yy), dry = smoothstep(3.0, 6.0, yy), patchy = smoothstep(0.44, 0.60, nz.g + (nz2.r - 0.5) * 0.4);
       float w0=0.0,w1=0.0,w2=0.0,w4=0.0,w5=0.0,w6=0.0,w7=0.0;
       ${opt.rockOnly ? "steep = max(steep, 0.86 - 0.8 * smoothstep(0.7, 0.95, wn.y)); mid = 0.0;" : ""}
-      w2 += a.r * dry * (0.55 + 0.45 * patchy); w0 += a.r * (1.0 - dry * (0.55 + 0.45 * patchy)) * (1.0 - 0.75 * smoothstep(-1.0, -5.0, yy)); w1 += a.r * 0.75 * smoothstep(-1.0, -5.0, yy) * (1.0 - dry);
+      w2 += a.r * dry * (0.78 + 0.22 * patchy); w0 += a.r * (1.0 - dry * (0.78 + 0.22 * patchy)) * (1.0 - 0.75 * smoothstep(-1.0, -5.0, yy)); w1 += a.r * 0.75 * smoothstep(-1.0, -5.0, yy) * (1.0 - dry);
       w7 += a.g * (0.35 + 0.65 * wet) * (1.0 - 0.6 * dry * patchy); w2 += a.g * (0.65 * (1.0 - wet) + (0.35 + 0.65 * wet) * 0.6 * dry * patchy);
       w4 += a.b * (0.35 + 0.65 * (1.0 - patchy)); w0 += a.b * 0.65 * patchy;
       w5 += a.a * (0.45 + 0.4 * wet); float ga = a.a * (0.55 - 0.4 * wet); w2 += ga * dry * patchy; w0 += ga * (1.0 - dry * patchy);
@@ -32,8 +32,8 @@ export function groundMaterial(w: World, aniso: number, opt: { rockOnly?: boolea
       if (flatw > 0.02) { float s = max(w0+w1+w2+w4+w5+w6+w7, 0.01); float k = flatw / s; w0*=k; w1*=k; w2*=k; w4*=k; w5*=k; w6*=k; w7*=k; lay(uv, 0.0, w0, c, d); lay(uv, 1.0, w1, c, d); lay(uv * 0.9, 2.0, w2, c, d); lay(uv * 0.8, 4.0, w4, c, d); lay(uv, 5.0, w5, c, d); lay(uv * 0.7, 6.0, w6, c, d); lay(uv, 7.0, w7, c, d); }
       vec3 nb = vec3((d.r - 0.5 * flatw) * 2.0, 0.0, (d.g - 0.5 * flatw) * 2.0);
       if (steep > 0.02) { float L = mix(3.0, 6.0, step(0.5, dark)); vec2 ax = abs(wn.xz); float k = ax.x / (ax.x + ax.y + 1e-4); k = smoothstep(0.35, 0.65, k); vec4 c1 = vec4(0.0), d1 = vec4(0.0), d2 = vec4(0.0); vec2 u1 = vW.zy * 0.115, u2 = vW.xy * 0.115; c1 = texture(tA, vec3(u1, L)) * k + texture(tA, vec3(u2, L)) * (1.0 - k); d1 = texture(tD, vec3(u1, L)) * k; d2 = texture(tD, vec3(u2, L)) * (1.0 - k);
-        vec4 far = texture(tA, vec3(vW.x * 0.021 + vW.z * 0.021, vW.y * 0.03, L)); c1.rgb *= 0.55 + 0.9 * far.a; c1.rgb = mix(c1.rgb, c1.rgb * vec3(0.72, 0.92, 0.74), smoothstep(0.35, 0.75, wn.y) * 0.8); c += c1 * steep; d += (d1 + d2) * steep; nb += steep * vec3((d2.r - 0.5 * (1.0 - k)) * 2.0, -(d1.g + d2.g - 0.5) * 2.0, (d1.r - 0.5 * k) * 2.0) * 1.3; }
-      c.rgb *= 0.80 + 0.42 * nz.r + 0.1 * (nz2.g - 0.5); c.rgb = mix(c.rgb, c.rgb * vec3(1.08, 0.98, 0.88), nz.g * 0.5);
+        vec4 far = texture(tA, vec3(vW.x * 0.021 + vW.z * 0.021, vW.y * 0.03, L)); c1.rgb *= 0.42 + 1.05 * far.a; float st1 = texture2D(uNoise, vec2((vW.x + vW.z) * 0.055, vW.y * 0.006)).r; c1.rgb *= mix(vec3(0.66, 0.70, 0.74), vec3(1.08), smoothstep(0.36, 0.60, st1)); float moss = smoothstep(0.34, 0.72, wn.y + (nz2.r - 0.5) * 0.5 + (nz.r - 0.5) * 0.4) * (1.0 - 0.75 * dark) * dry; c1.rgb = mix(c1.rgb, vec3(0.085, 0.150, 0.040) * (0.55 + 0.9 * d1.b * 0.0 + 0.9 * nz2.g), moss * 0.85); c += c1 * steep; d += (d1 + d2) * steep; nb += steep * vec3((d2.r - 0.5 * (1.0 - k)) * 2.0, -(d1.g + d2.g - 0.5) * 2.0, (d1.r - 0.5 * k) * 2.0) * 1.3; }
+      c.rgb *= 0.80 + 0.42 * nz.r + 0.1 * (nz2.g - 0.5); c.rgb = mix(c.rgb, c.rgb * vec3(1.05, 1.0, 0.92), nz.g * 0.4);
       float we = gwWet(y, uSea) * (1.0 - 0.6 * steep); c.rgb *= 1.0 - 0.38 * we; gwR = mix(d.b, 0.28, we * 0.8); gwAO = d.a; diffuseColor.rgb = c.rgb * mix(1.0, d.a, 0.8); gwN = normalize(wn + nb * 0.75 * (1.0 - 0.4 * we)); }`,
     fRough: "roughnessFactor = gwR;", fNormal: "normal = normalize((viewMatrix * vec4(gwN, 0.0)).xyz);",
   }, `ground${opt.rockOnly ? 1 : 0}`);

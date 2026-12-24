@@ -129,7 +129,7 @@ export function GameTiles({ filter = "all", query = "" }: { filter?: GameKind | 
 /** The big 3D co-op game has its own page outside the app frame, so it gets its own banner instead of a tile. */
 function GezeitenwerkTile() {
   return (
-    <Link to="/spiele/gezeitenwerk" className="mg-daily" style={{ "--c": "#7be0c3" } as CSSProperties}>
+    <Link to="/spiele/gezeitenwerk" className="mg-daily" style={{ "--c": "#f28a1e" } as CSSProperties}>
       <span className="mg-daily-art" aria-hidden="true"><Cover id="gezeitenwerk" /></span>
       <span className="mg-daily-txt"><small><Factory size={13} /> {t("Neu: Fabrikspiel in 3D")}</small><b>Gezeitenwerk</b><span>{t("Baue eine Fabrik, die mit Ebbe und Flut lebt.")}</span></span>
       <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
