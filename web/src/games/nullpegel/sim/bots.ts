@@ -112,7 +112,7 @@ export class BotDirector {
     const g = this.g, t = g.time, team = [...this.brains.values()].filter((b) => b.p.alive && b.p.squad === o.squad), far = (b: Brain) => Math.hypot(b.p.x - o.x, b.p.z - o.z); if (!team.length || g.phase === "end" || g.phase === "over") return;
     if (o.foe >= 0) { for (const b of team) if (far(b) < 45) b.mem.set(o.foe, { x: o.x, z: o.z, y: o.y, t, seen: false }); return; }
     const goal = this.free(o.x, o.z, o.y), zn = g.world.zoneName(o.x, o.z, false, o.y), en = g.world.zoneName(o.x, o.z, true, o.y), say = (b: Brain) => g.radio(b.p, zn ? `Verstanden, unterwegs: ${zn}.` : "Verstanden, bin unterwegs.", `Copy, moving ${en ? "to " + en : "there"}.`);
-    const site = g.arena ? undefined : g.world.m.sites.find((s) => Math.hypot(s.center.x - o.x, s.center.z - o.z) < 9);
+    const site = g.arena ? undefined : g.world.m.sites.filter((s) => Math.hypot(s.center.x - o.x, s.center.z - o.z) < 9 && Math.abs((s.y ?? o.y) - o.y) < 2).sort((a, b) => Math.hypot(a.center.x - o.x, a.center.z - o.z) - Math.hypot(b.center.x - o.x, b.center.z - o.z))[0];
     if (site && g.side(team[0].p) === 1 && g.phase !== "planted") { // the attack goes to the other station
       this.plans.site = site.id; this.plans.atk = `rush${site.id}` as AttackPlan;
       team.forEach((b, i) => { b.waitUntil = 0; b.nadePlan = null; b.order = null; b.laneI = 0; b.lane = g.phase === "buy" ? g.world.m.lanes[site.id][i % g.world.m.lanes[site.id].length].map(mid) : []; });
@@ -208,7 +208,7 @@ export class BotDirector {
       }
     } else {
       if (g.phase === "planted" && !this.resAt) { // only the beeping helps: go and listen, the nearer site first
-        const s = g.world.m.sites.length > 1 ? g.world.m.sites : [g.world.m.sites[0], g.world.m.sites[0]], far = (k: number) => Math.hypot(s[k].center.x - p.x, s[k].center.z - p.z); if (!b.listen) b.listen = far(0) < far(1) ? 1 : 2; if (far(b.listen - 1) < 20) b.listen = 3 - b.listen; moveTo = this.free(s[b.listen - 1].center.x, s[b.listen - 1].center.z, s[b.listen - 1].y);
+        const s = g.world.m.sites.length > 1 ? g.world.m.sites : [g.world.m.sites[0], g.world.m.sites[0]], far = (k: number) => Math.hypot(s[k].center.x - p.x, s[k].center.z - p.z) + (Math.abs((s[k].y ?? p.y) - p.y) > 1.8 ? 22 : 0); if (!b.listen) b.listen = far(0) < far(1) ? 1 : 2; if (far(b.listen - 1) < 20) b.listen = 3 - b.listen; moveTo = this.free(s[b.listen - 1].center.x, s[b.listen - 1].center.z, s[b.listen - 1].y);
       } else if (g.phase === "planted" && res.site) {
         const d = away(p, res);
         const threat = [...b.mem.values()].some((m) => t - m.t < 2.5 && Math.hypot(m.x - res.x, m.z - res.z) < 14);
@@ -216,7 +216,7 @@ export class BotDirector {
         // retake together: gather out of sight and go in as a group, as long as the time allows it
         const left = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p), close = left.filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < 10).length, meet = g.world.m.rally?.[res.site];
         if (meet && !b.gathered) { const m = away(p, meet); if (b.lvl.tactics < 1 || !left.length || d < 15 || res.fuseEnd - t < 21 || (m < 7 && close >= Math.min(2, left.length))) b.gathered = true; }
-        if (meet && !b.gathered) { moveTo = { x: meet.x, z: meet.z }; if (away(p, meet) < 2) { stop = true; look = { x: res.x, z: res.z }; } }
+        if (meet && !b.gathered) { moveTo = { x: meet.x, z: meet.z, y: meet.y }; if (away(p, meet) < 2) { stop = true; look = { x: res.x, z: res.z }; } }
         else if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; look = { x: res.x, z: res.z }; down = Math.atan2(res.y + 0.15 - p.eye, Math.max(0.05, d)); }
         else if (!threat || mates >= 1 || res.fuseEnd - t < 15) moveTo = { x: res.x, z: res.z, y: res.y };
         else moveTo = this.free(res.x + (res.site === "A" ? 10 : -6), res.z + 8, res.y);
@@ -413,7 +413,7 @@ export class BotDirector {
     inp.fwd = Math.cos(rel); inp.right = -Math.sin(rel);
     if (t < b.unstickUntil) { inp.right = b.unstickDir; inp.fwd = 0.3; }
     // walk quietly when close to the enemy's area as an attacker on a slow plan
-    if (this.plans.atk.startsWith("slow") && g.side(p) === 1 && g.world.site(p.x, p.z) === null && t - g.roundStart < 55 && b.lvl.tactics >= 2) inp.walk = true;
+    if (this.plans.atk.startsWith("slow") && g.side(p) === 1 && g.world.site(p.x, p.z, p.y) === null && t - g.roundStart < 55 && b.lvl.tactics >= 2) inp.walk = true;
   }
   /** Nearest standing place to a wished position. */
   private free(x: number, z: number, y?: number): V { const n = this.g.world.nav, k = n.near(x, z, y); return k < 0 ? { x, z, y } : n.point(k); }

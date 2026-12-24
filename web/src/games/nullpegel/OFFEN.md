@@ -28,6 +28,8 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
 - **Werft:** Der Rumpf ist kein eigenes Schiff im Wasser, sondern liegt trocken im Dock und verbindet Kai und Kesselgasse. So bleibt er ein Weg und keine Falle.
 - **Speicher:** Das Fleet liegt quer statt längs und bei Ebbe trocken genug zum Laufen. So verbindet es beide Ziele, und die Flut macht genau diesen Weg am Rundenende laut und langsam.
+- **Plattform:** keine Flut, das Meer bleibt unten. Der Druck kommt vom Wechsel zwischen den Decks. Regen und Blitze sind reine Zierde: Sie verdecken nichts, und bei „weniger Bewegung“ blitzt es nicht.
+- **Plattform ohne Ausgleich:** Über alle Stufen gewinnt der Angriff 50,9 % (204 Matches, 2332 Runden). Je Stufe schwankt es noch zwischen 42 % (leicht) und 59 % (normal). Das bleibt sichtbar statt versteckt nachgeholfen, bis die Bots überarbeitet werden.
 - **Zollmauer auf Speicher:** Ohne sie sahen rund 140 Felder des Angriffs in die Mitte und der Angriff gewann 70 % der Runden. Mit Mauer, Tor und versetztem Waaghaus sind es ohne jeden Ausgleich 53 %.
 - **Türen:** [Benutzen] öffnet leise, Hineinlaufen stößt sie laut auf. Ein offener Flügel hält niemanden auf, damit niemand hängen bleibt. Beim Rundenstart ist alles wieder heil.
 - **Glas** hält Körper auf, aber keine Blicke. Kugeln gehen ohne Verlust hindurch, Bojen brechen es und werden langsamer.

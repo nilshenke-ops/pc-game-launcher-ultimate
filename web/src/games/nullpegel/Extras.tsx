@@ -16,7 +16,7 @@ export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "short", de: "bis 7 Runden, das schnelle Spiel", en: "first to 7, the quick game" },
   { v: "match", de: "bis 13, mit Verlängerung", en: "first to 13, with overtime" },
   { v: "casual", de: "bis 8, Weste gratis, mehr Geld", en: "first to 8, free vest, more money" },
-  { v: "duo", de: "2 gegen 2 um Station A, bis 9", en: "2 vs 2 for station A, first to 9" },
+  { v: "duo", de: "2 gegen 2 um eine Station, bis 9", en: "2 vs 2 for one station, first to 9" },
   { v: "retake", de: "Der Resonator läuft schon: 4 holen ihn zurück", en: "The resonator is running: 4 take it back" },
   { v: "dm", de: "10 Minuten, freie Waffen, Bonuswaffe", en: "10 minutes, free weapons, bonus weapon" },
   { v: "heads", de: "alle gegen alle, nur der Kopf zählt", en: "free for all, only heads count" },
