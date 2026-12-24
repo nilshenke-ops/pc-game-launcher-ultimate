@@ -114,4 +114,4 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 ## 23 Abschluss
 - [x] Keine Fehler in der Konsole, Serverdatei neu gebaut und eingecheckt
 - [x] `CHANGELOG.md`, `VERSION`, `CREDITS.md`, `docs/ABSAUFEN.md`, `docs/ENTSCHEIDUNGEN.md`, Texte in „Meine Spiele“ aktuell
-- [ ] Nach `main`, veröffentlicht, auf der echten Seite mit zwei Fenstern geprüft; Bericht höchstens eine Seite
+- [x] Nach `main` übernommen, veröffentlicht (3.230.0) und auf der echten Seite mit zwei Fenstern geprüft: Karte in „Meine Spiele“, Raum, Beitritt per Link, Hafen, Beiboot, Runde, Einsatz am Roulette, gleiche Kasse, Neuladen auf beiden Seiten, keine Fehler in der Konsole. Bericht im Chat
