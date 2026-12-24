@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.228.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion.exe",
+    "size": 141605480,
+    "sha256": "7c3e30c9662d5c9f9267a1ca624d6c33e6ea1a81f9a3182727c0c87f4c73e5de",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.228.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion-3.228.0-win-x64.zip",
+      "size": 135755492,
+      "sha256": "fb9b59c2031409cd8e968442a844386014ec1cb2b10adc264a5c7c1b19520b7d"
+    },
+    "notes": "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen. · **NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm. · **NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar.",
+    "changes": {
+      "neu": [
+        "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen.",
+        "**NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm."
+      ],
+      "verbessert": [
+        "**NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar."
+      ],
+      "behoben": []
+    },
+    "signature": "btq67aSD0tauzBHjKgrAgt25fFXJ9KTxKC/f+KPulWh6vgIsK7SSu2RUadj44QbOKQqAwNPu7w2BjV9cufFK1A=="
+  },
+  {
     "version": "3.227.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1361,29 +1388,5 @@
       ]
     },
     "signature": "5HvoIyUnMOK9ltXWzAt0ZVCiVDlQJ/zc12+UC01xg8DnjUYsQt6PJV1HsCwDYImWJyzswFYh054QgfOmYBFHTg=="
-  },
-  {
-    "version": "3.183.3",
-    "date": "2026-12-19",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion.exe",
-    "size": 109585534,
-    "sha256": "659a31d086100878946c21aa989fabd38a47330a5434bbed8513fa5bb9690c97",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.183.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.183.3/PCGameLauncherCompanion-3.183.3-win-x64.zip",
-      "size": 103846129,
-      "sha256": "91847fe6fc7d4b779af2eaaebaae15f6966ae22b310578f0de4a66f213e33f14"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Anmelden ohne PC: gibt es das Konto in der Cloud schon mit anderem Passwort, sagt die Meldung das jetzt klar statt „gibt es noch nicht“ und „gibt es schon“."
-      ]
-    },
-    "signature": "JTQF4L9JmNp8m0NVRywpBmFES6eA6oxGYvVSB5m8xtLlJE+x3jxwkwG5u2STtjX7AVk93sO/fM4QyN3ht3CuzQ=="
   }
 ]

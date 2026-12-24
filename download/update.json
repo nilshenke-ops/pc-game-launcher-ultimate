@@ -1,36 +1,27 @@
 {
-  "version": "3.227.0",
+  "version": "3.228.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.227.0/PCGameLauncherCompanion.exe",
-  "size": 141599954,
-  "sha256": "e015126c2be36201726223694e41d95bcad1fda76857233b09124ba07cfee58f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion.exe",
+  "size": 141605480,
+  "sha256": "7c3e30c9662d5c9f9267a1ca624d6c33e6ea1a81f9a3182727c0c87f4c73e5de",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.227.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.227.0/PCGameLauncherCompanion-3.227.0-win-x64.zip",
-    "size": 135750674,
-    "sha256": "f15cd573b1e6cff83afa54884bd588c037c902caebd5704e1dc6d4c491863d0f"
+    "fileName": "PCGameLauncherCompanion-3.228.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.228.0/PCGameLauncherCompanion-3.228.0-win-x64.zip",
+    "size": 135755492,
+    "sha256": "fb9b59c2031409cd8e968442a844386014ec1cb2b10adc264a5c7c1b19520b7d"
   },
-  "notes": "**NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe. · **NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf. · **NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).",
+  "notes": "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen. · **NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm. · **NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar.",
   "changes": {
     "neu": [
-      "**NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe.",
-      "**NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf.",
-      "**NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).",
-      "**NULLPEGEL – Blitz:** Das letzte Bild brennt sich kurz ein, Geblendete halten die Hand vors Gesicht.",
-      "**NULLPEGEL – Killfeed:** Zeichen für Kopf, Wand, Rauch, blind, Sprung, ohne Zielfernrohr, Blitz-Mithilfe und Vergeltung.",
-      "**NULLPEGEL – Radar:** rund oder eckig, drehend oder fest, Zoom und Deckkraft. Zeigt Stockwerke, letzte bekannte Position, Rauch, Feuer und wie weit deine Schritte zu hören sind.",
-      "**NULLPEGEL – Fadenkreuz:** neun Formen, Vorschau auf drei Hintergründen, Code zum Weitergeben, folgt auf Wunsch dem Rückstoß.",
-      "**NULLPEGEL – Einstellungen:** Mausempfindlichkeit aus anderen Shootern übernehmen, Mausweg in Zentimetern, gedämpfter Blitz, kein Blut, weniger Wackeln."
+      "**NULLPEGEL – Training:** Letzten Wurf genau wiederholen, zurück zum Wurfplatz, eigene Ziele aufstellen (stehend, geduckt, vor und zurück, seitlich), Reaktionstest mit fünf Zielen, Fliegen und alles zurücksetzen.",
+      "**NULLPEGEL – Rückstoß üben:** Nach jedem Feuerstoß zeigt ein Bild, wohin die Waffe zog, welchen Weg die Maus gebraucht hätte und welchen sie nahm."
     ],
     "verbessert": [
-      "NULLPEGEL: Beide Karten nach den neuen Türen mit je über 200 Bot-Matches gemessen und nachgestellt.",
-      "NULLPEGEL: Rauch und Funken decken auf jeder Bildschirmgröße gleich viel ab."
+      "**NULLPEGEL – Handy und iPad:** Alle Übungen liegen hinter einem Knopf und sind auch ohne Tastatur nutzbar."
     ],
-    "behoben": [
-      "NULLPEGEL: Bots wichen Feuer aus einem anderen Match aus. Türen an Schleusenhaus und Werfthalle waren halb zugemauert."
-    ]
+    "behoben": []
   },
-  "signature": "HZbdfbH5OdUMm4pg9ts+hygrFcN8apgOB4U/VymNDS8Zd73wiN5UvVDjZZCErztI1miTPUe4b7QAIbgr3VWYng=="
+  "signature": "btq67aSD0tauzBHjKgrAgt25fFXJ9KTxKC/f+KPulWh6vgIsK7SSu2RUadj44QbOKQqAwNPu7w2BjV9cufFK1A=="
 }
