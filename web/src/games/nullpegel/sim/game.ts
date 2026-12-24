@@ -1,9 +1,11 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
 import { CARDS, RULES } from "./rules";
 import type { Card, Rules } from "./rules";
 import { MAPS, World } from "./map";
+import { LOOSE, PARTS, middle } from "./parts";
+import type { Loose, LooseKind, PartDef } from "./parts";
 import type { MapId, Pt } from "./map";
 import type { Mat } from "./map";
 import { between, hitBody, stanceOf } from "./skeleton";
@@ -37,7 +39,7 @@ export class Player {
   id: number; name: string; squad: 0 | 1; bot: boolean; dummy = false;
   alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start; /** weapon ladder: own step */ rung = 0; /** free for all: points */ points = 0; /** retake: three sets to choose from, the chosen one */ cards: number[] = []; card = -1; ready = false;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
-  yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false;
+  yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false; /** last jump off the ground: when and from what height */ jumpT = -9; jumpY = 0;
   primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
   slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloading = false; /** progress 0 … 1, held back = quiet, moment it began */ rel = 0; relQuiet = false; relT = 0; relEmpty = false; /** telescope: 0 off, 1, 2, and since when */ zoom: 0 | 1 | 2 = 0; zoomT = -9; zoomNext: 0 | 1 | 2 = 0; /** shots left in a burst, changing the silencer until */ burst = 0; fnEnd = 0; /** phase of the steps, drives legs and hit zones */ gait = 0; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
   shots = 0; punchP = 0; punchY = 0; spreadFire = 0; inspectEnd = 0; knifeSwing = 0;
@@ -69,6 +71,10 @@ export type Ev =
   | { t: "zoom"; id: number; z: 0 | 1 | 2 }
   | { t: "fn"; id: number; w: WeaponId; on: 0 | 1 }
   | { t: "throw"; id: number; kind: GrenadeId }
+  /** Something of the movable world: a door moves, a pane or cover breaks, a light thing is hit. */
+  | { t: "door"; i: number; open: 0 | 1; loud: 0 | 1; x: number; y: number; z: number }
+  | { t: "break"; i: number; k: PartDef["k"]; x: number; y: number; z: number; dx: number; dz: number }
+  | { t: "kick"; k: LooseKind; x: number; y: number; z: number; v: number }
   | { t: "bounce"; x: number; y: number; z: number; kind: GrenadeId }
   | { t: "pop"; kind: GrenadeId; x: number; y: number; z: number; id: number }
   | { t: "flash"; id: number; power: number }
@@ -93,7 +99,7 @@ export type Ev =
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
   | { t: "spawn"; id: number; yaw: number };
 
-export interface Sound { x: number; z: number; t: number; side: Side; id: number; r: number; kind: "step" | "shot" | "reload" | "res" | "nade" | "land" }
+export interface Sound { x: number; z: number; t: number; side: Side; id: number; r: number; kind: "step" | "shot" | "reload" | "res" | "nade" | "land" | "door" | "glass" | "kick" }
 export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t0: number; rest: boolean; restT: number; done: boolean }
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: GrenadeId; kit?: boolean; x: number; y: number; z: number; vy: number; t: number }
@@ -128,7 +134,7 @@ export class Game {
     this.r = rng(this.cfg.seed); if (this.cfg.mode === "train") this.cfg.map = "siel"; this.world = new World(MAPS[this.cfg.map]());
     this.rules = { ...RULES[this.cfg.mode], ...this.cfg.rules }; this.needed = this.rules.target; if (this.rules.ammo) this.cfg.infiniteAmmo = true; if (this.rules.friendly) this.cfg.friendlyFire = true;
     if (this.cfg.mode === "duo") this.rules.sites = DUO_SITE[this.cfg.map];
-    if (this.rules.sites !== "AB") this.world.m = { ...this.world.m, sites: this.world.m.sites.filter((s) => s.id === this.rules.sites) };
+    if (this.rules.sites !== "AB") this.world.m = { ...this.world.m, sites: this.world.m.sites.filter((s) => s.id === this.rules.sites) }; this.setLoose();
     if (this.cfg.mode === "ladder") this.dmLimit = LADDER.length; if (this.cfg.mode === "team") this.dmLimit = MATCH.team; if (this.cfg.mode === "dm" || this.cfg.mode === "heads") this.dmLimit = Infinity;
     this.setup();
   }
@@ -178,7 +184,7 @@ export class Game {
   // ---------- rounds ----------
   private startRound() {
     this.round++; this.phase = "buy"; this.phaseEnd = this.time + this.rules.buy; this.pauseEnd = 0; if (this.wantBreak) { this.wantBreak = false; this.phaseEnd += TIMES.pause; this.pauseEnd = this.phaseEnd - this.rules.buy; } this.roundStart = this.time;
-    this.nades = []; for (const c of this.clouds) this.world.clearSmoke(c.cells, c.id); this.clouds = []; this.world.fire.fill(0); this.drops = []; this.smokeHoles.clear();
+    this.nades = []; for (const c of this.clouds) this.world.clearSmoke(c.cells, c.id); this.clouds = []; this.world.fire.fill(0); this.drops = []; this.smokeHoles.clear(); this.world.resetParts(); this.setLoose();
     this.floodLevel = -9; this.world.flood = -9; this.planTag++;
     this.res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
     const counters: [number, number] = [0, 0];
@@ -359,7 +365,7 @@ export class Game {
   /** Who gets the goods: a living team mate, else the buyer. */
   private buyFor(p: Player, forId: number) { return forId >= 0 && !this.arena && this.cfg.mode !== "train" ? this.players.find((o) => o.id === forId && o.alive && o.squad === p.squad && !o.dummy) ?? p : p; }
   /** Price for this person: whoever has a full vest only pays for the helmet. */
-  priceFor(t: Player, item: BuyItem) { return item === "vestHelmet" && t.armor >= 100 ? EQUIP.vestHelmet - EQUIP.vest : this.price(item); }
+  priceFor(t: Player, item: BuyItem) { return item === "vestHelmet" && t.armor >= 100 ? EQUIP.vestHelmet - EQUIP.vest : item === "brand" ? OIL[this.side(t)].price : this.price(item); }
   buyable(p: Player, item: BuyItem, forId = -1): string | null {
     if (!this.canBuy(p)) return "Kaufphase vorbei";
     const t = this.buyFor(p, forId), s = this.side(t), free = this.arena || this.cfg.mode === "train";
@@ -446,7 +452,7 @@ export class Game {
     for (const p of this.players) { p.px = p.x; p.py = p.y; p.pz = p.z; }
     for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.arena && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
     this.separate();
-    this.updateNades(dt); this.updateClouds(); this.updateDrops(dt); this.updateResonator(); this.updateBlast();
+    this.updateNades(dt); this.updateLoose(dt); this.updateClouds(); this.updateDrops(dt); this.updateResonator(); this.updateBlast();
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
     if (this.arena && !this.warm && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => this.tally(p) >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
@@ -464,7 +470,7 @@ export class Game {
   predict(p: Player) {
     const dt = TIMES.tick; this.tick++; this.sounds.length = 0; p.px = p.x; p.py = p.y; p.pz = p.z; for (const [cell, end] of this.smokeHoles) if (end <= this.time) this.smokeHoles.delete(cell);
     if (p.alive) this.updatePlayer(p, dt); p.prevInput = { ...p.input };
-    this.updateFlood(dt); this.updateClouds(); for (const d of this.drops) { const g = this.world.top(d.x, d.z, d.y + 0.05); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); } }
+    this.updateFlood(dt); this.updateLoose(dt); this.updateClouds(); for (const d of this.drops) { const g = this.world.top(d.x, d.z, d.y + 0.05); if (d.y > g) { d.vy -= 9.81 * dt; d.y = Math.max(g, d.y + d.vy * dt); } }
   }
   /** Repeat only the movement of an input the host has not counted yet. */
   replay(p: Player, input: Input, before: Input) { const i = p.input, q = p.prevInput; p.input = input; p.prevInput = before; this.mute = true; this.move(p, TIMES.tick); this.mute = false; p.input = i; p.prevInput = q; }
@@ -554,7 +560,7 @@ export class Game {
     if (p.onGround && jump) {
       // nobody jumps faster than running: rows of jumps bring no lasting gain
       const sp = Math.hypot(p.vx, p.vz), lim = p.maxSpeed() * MOVE.jumpCap; if (sp > lim) { p.vx *= lim / sp; p.vz *= lim / sp; }
-      p.vy = MOVE.jumpVel * (1 - p.stamina / 100); p.stamina = Math.min(80, p.stamina + MOVE.jumpCost); p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, 12, "step");
+      p.jumpT = this.time; p.jumpY = p.y; p.vy = MOVE.jumpVel * (1 - p.stamina / 100); p.stamina = Math.min(80, p.stamina + MOVE.jumpCost); p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, 12, "step");
     }
     if (p.onGround) {
       const sp = Math.hypot(p.vx, p.vz);
@@ -594,7 +600,7 @@ export class Game {
     if ((top <= p.y + climb && (top <= p.y + 0.002 || this.world.room(nx, nz, MOVE.radius, top, p.height))) || force) {
       p.x = nx; p.z = nz;
       if (top > p.y && (p.onGround || p.vy <= 0.5)) { p.y = top; if (!p.onGround) { p.onGround = true; p.vy = 0; } }
-    } else { if (dx) p.vx = 0; if (dz) p.vz = 0; }
+    } else if (this.shove(p, nx, nz)) return; else { if (dx) p.vx = 0; if (dz) p.vz = 0; }
   }
   private separate() {
     const ps = this.players.filter((p) => p.alive);
@@ -725,10 +731,10 @@ export class Game {
   bullet(p: Player, w: WeaponId, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, emitShot: boolean) {
     const d = WEAPONS[w], gun = p.gun(), silent = gun?.id === w ? this.quietGun(gun) : !!d.silent; let force = d.penetration, mult = 1, sx = ox, sy = oy, sz = oz, travelled = 0, wall = false;
     const hitDone = new Set<number>();
-    for (let seg = 0; seg < 6; seg++) {
+    for (let seg = 0; seg < 9; seg++) {
       const hit = this.world.trace(sx, sy, sz, dx, dy, dz, (d.reach ?? 140) - travelled);
       // smoke holes along the ray
-      if (seg === 0) this.tearSmoke(sx, sy, sz, dx, dy, dz, Math.min(hit.dist, 40));
+      if (seg === 0) this.tearSmoke(sx, sy, sz, dx, dy, dz, Math.min(hit.dist, 40)); this.knock(sx, sy, sz, dx, dy, dz, hit.dist);
       // players in front of the wall
       let best: { p: Player; t: number; zone: Zone } | null = null;
       for (const o of this.players) {
@@ -748,6 +754,7 @@ export class Game {
       if (emitShot) { this.emit({ t: "shot", id: p.id, w, x: ox, y: oy, z: oz, ex, ey, ez, mat: hit.mat, nx: n[0], ny: n[1], nz: n[2], silent }); emitShot = false; }
       else if (hit.mat) this.emit({ t: "shot", id: -1, w, x: ex, y: ey, z: ez, ex, ey, ez, mat: hit.mat, nx: n[0], ny: n[1], nz: n[2], silent: true });
       if (!hit.mat || hit.cell < 0 || hit.mat === "smoke") return;
+      const part = hit.solid?.part; if (part !== undefined && this.world.m.parts![part].k !== "door") { this.shatter(part, dx * 4, dz * 4, null); const t = hit.dist + 0.06; travelled += t; sx += dx * t; sy += dy * t; sz += dz * t; continue; } // glass and thin covers give way and cost nothing
       const depth = SOLID[hit.mat], th = this.through(ex, ey, ez, dx, dy, dz, depth * force); if (th === null) return;
       const share = th / (depth * d.penetration); force -= d.penetration * Math.max(PIERCE.cost, share); mult *= 1 - PIERCE.entry - PIERCE.depth * Math.min(1, share); wall = true;
       const t = hit.dist + th; travelled += t; sx += dx * t; sy += dy * t; sz += dz * t;
@@ -755,10 +762,13 @@ export class Game {
       if (force <= 0.02) return;
     }
   }
-  private tearSmoke(x: number, y: number, z: number, dx: number, dy: number, dz: number, L: number) {
+  /** Holes that a bullet drills into smoke along its way (also for guests, who only see the shot). */
+  tearSmoke(x: number, y: number, z: number, dx: number, dy: number, dz: number, L: number) {
     const w = this.world; if (!this.clouds.length) return;
     for (let s = 0.5; s < L; s += 0.7) { const c = w.vox(x + dx * s, y + dy * s, z + dz * s); if (c >= 0 && w.smoke[c] > 0) this.smokeHoles.set(c, this.time + 0.5); }
   }
+  /** An explosion tears smoke open; after about two seconds it has closed again. */
+  ripSmoke(x: number, y: number, z: number) { for (const c of this.clouds) if (c.kind === "nebel") for (const cell of c.cells) { const [cx, cy, cz] = this.world.mid(cell); if (Math.hypot(cx - x, cy - y, cz - z) < 3.4) this.smokeHoles.set(cell, this.time + 1.8); } }
   smokeBlocks(ax: number, ay: number, az: number, bx: number, by: number, bz: number) {
     const w = this.world, L = Math.hypot(bx - ax, by - ay, bz - az); let thick = 0; if (!this.clouds.length) return false;
     for (let s = 0.4; s < L; s += 0.5) { const f = s / L, x = ax + (bx - ax) * f, z = az + (bz - az) * f, y = ay + (by - ay) * f; const c = w.vox(x, y, z); if (c >= 0 && w.smoke[c] > 0 && !this.smokeHoles.has(c)) { thick += 0.5; if (thick > 0.9) return true; } }
@@ -771,10 +781,10 @@ export class Game {
       if (!o.alive || o === p || !this.enemies(p, o)) continue;
       const at = this.seen(o, p), dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz); if (d > bd || Math.abs(at.y - p.y) > 1.2) continue;
       if ((dx * fx + dz * fz) / (d || 1) < 0.55) continue;
-      if (!this.world.los(p.x, p.eye, p.z, at.x, at.y + 1.1, at.z, false)) continue;
+      if (!this.world.los(p.x, p.eye, p.z, at.x, at.y + 1.1, at.z, false, false)) continue;
       best = o; bd = d;
     }
-    if (!best) { const cp = Math.cos(p.pitch), h = this.world.trace(p.x, p.eye, p.z, fx * cp, Math.sin(p.pitch), fz * cp, 1.5); if (h.mat && h.mat !== "smoke" && h.dist < 1.5) this.emit({ t: "stab", id: p.id, mat: h.mat, x: p.x + fx * cp * h.dist, y: p.eye + Math.sin(p.pitch) * h.dist, z: p.z + fz * cp * h.dist, nx: h.normal[0], ny: h.normal[1], nz: h.normal[2], back: false }); return; }
+    if (!best) { const cp = Math.cos(p.pitch), h = this.world.trace(p.x, p.eye, p.z, fx * cp, Math.sin(p.pitch), fz * cp, 1.5); if (h.solid?.part !== undefined) this.shatter(h.solid.part, fx * 3, fz * 3, p); if (h.mat && h.mat !== "smoke" && h.dist < 1.5) this.emit({ t: "stab", id: p.id, mat: h.mat, x: p.x + fx * cp * h.dist, y: p.eye + Math.sin(p.pitch) * h.dist, z: p.z + fz * cp * h.dist, nx: h.normal[0], ny: h.normal[1], nz: h.normal[2], back: false }); return; }
     const back = (-Math.sin(best.yaw) * fx + -Math.cos(best.yaw) * fz) > 0.45; // victim looks the same way → hit from behind
     const dmg = heavy ? (back ? 180 : 65) : back ? 90 : 35;
     this.emit({ t: "stab", id: p.id, mat: "body", x: best.x, y: best.y + 1.2, z: best.z, nx: 0, ny: 1, nz: 0, back });
@@ -865,16 +875,17 @@ export class Game {
     const was = p.prevInput.fire || p.prevInput.alt, now = inp.fire || inp.alt;
     if (now) { p.triggerHeld = p.triggerHeld || inp.fire; p.altHeld = p.altHeld || inp.alt; return; }
     if (was && !now) {
-      const power = p.triggerHeld && p.altHeld ? 0.62 : p.triggerHeld ? 1 : 0.33;
+      const power = p.triggerHeld && p.altHeld ? THROW.mid : p.triggerHeld ? THROW.far : THROW.short;
       p.triggerHeld = p.altHeld = false;
       this.throwNade(p, p.nade, power);
     }
   }
   throwNade(p: Player, kind: GrenadeId, power: number) {
     const i = p.nades.indexOf(kind); if (i < 0) return; p.nades.splice(i, 1);
-    const sp = 4 + 13 * power, pitch = p.pitch + 0.08, cp = Math.cos(pitch);
+    const sp = THROW.base + THROW.span * power, pitch = p.pitch + THROW.up, cp = Math.cos(pitch);
     const dx = -Math.sin(p.yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(p.yaw) * cp;
-    if (!this.puppet) this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: p.eye - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + p.vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
+    let y = p.eye, vy = p.vy; if (!p.onGround && this.time - p.jumpT < THROW.jumpFrom) { const t = THROW.jumpAt; y += p.jumpY + MOVE.jumpVel * t - MOVE.gravity * t * t / 2 - p.y; vy = MOVE.jumpVel - MOVE.gravity * t; } // jump throw: the same every time
+    if (!this.puppet) this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: y - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
     this.emit({ t: "throw", id: p.id, kind }); p.nextFire = this.time + 0.4;
     const names: Record<GrenadeId, [string, string]> = { nebel: ["Nebel raus!", "Smoke out!"], blitz: ["Blitz!", "Flash out!"], spreng: ["Sprengboje!", "Frag out!"], brand: ["Brandöl!", "Fire out!"], koeder: ["Köder liegt.", "Decoy out."] };
     if (p.bot && this.r() < 0.5) this.radio(p, names[kind][0], names[kind][1]);
@@ -883,7 +894,7 @@ export class Game {
   }
   /** Ballistic simulation of a throw (used for the training trajectory preview). */
   predictThrow(p: Player, power: number) {
-    const pts: [number, number, number][] = []; const sp = 4 + 13 * power, pitch = p.pitch + 0.08, cp = Math.cos(pitch);
+    const pts: [number, number, number][] = []; const sp = THROW.base + THROW.span * power, pitch = p.pitch + THROW.up, cp = Math.cos(pitch);
     const n: Nade = { id: 0, kind: "spreng", owner: p.id, x: p.x - Math.sin(p.yaw) * cp * 0.4, y: p.eye - 0.1, z: p.z - Math.cos(p.yaw) * cp * 0.4, vx: -Math.sin(p.yaw) * cp * sp, vy: Math.sin(pitch) * sp, vz: -Math.cos(p.yaw) * cp * sp, t0: 0, rest: false, restT: 0, done: false };
     for (let i = 0; i < 64 * 3 && !n.rest; i++) { this.moveNade(n, TIMES.tick, false); if (i % 3 === 0) pts.push([n.x, n.y, n.z]); }
     return pts;
@@ -893,6 +904,7 @@ export class Game {
     n.vy -= 9.81 * dt; const sub = 3;
     for (let s = 0; s < sub; s++) {
       const h = dt / sub, nx = n.x + n.vx * h, ny = n.y + n.vy * h, nz = n.z + n.vz * h;
+      const g = w.state.length ? w.partAt(nx, ny, nz, 0.06, "glass") : -1; if (g >= 0) { if (emit) { this.shatter(g, n.vx, n.vz, this.byId(n.owner)); if (!this.puppet) { n.vx *= PARTS.nade; n.vz *= PARTS.nade; } } else { n.x = nx; n.y = ny; n.z = nz; continue; } }
       if (w.touches(nx, ny, nz)) {
         // which way is it blocked? floors and ceilings first, then the walls
         const py = w.touches(n.x, ny, n.z), px = w.touches(nx, n.y, n.z), pz = w.touches(n.x, n.y, nz);
@@ -929,6 +941,7 @@ export class Game {
       for (const c of cells) w.fire[c] = this.time + GRENADES.brand.duration;
       this.clouds.push({ id: n.id, kind: "brand", x: n.x, y: n.y, z: n.z, cells, end: this.time + GRENADES.brand.duration, owner: n.owner });
     } else if (n.kind === "spreng") {
+      this.gust(n.x, n.y, n.z, PARTS.blast, owner);
       for (const p of this.players) {
         if (!p.alive) continue; const d = Math.hypot(p.x - n.x, p.y + 1 - n.y, p.z - n.z); if (d > GRENADES.spreng.radius) continue;
         if (!w.los(n.x, n.y + 0.3, n.z, p.x, p.y + 1.0, p.z, false) && !w.los(n.x, n.y + 0.3, n.z, p.x, p.eye, p.z, false)) continue;
@@ -937,7 +950,7 @@ export class Game {
         this.damage(p, owner, p.armor > 0 ? dmg * 0.6 : dmg, "chest", "spreng", false, p.x, p.y + 1, p.z);
       }
       // blast pushes smoke apart for a moment
-      for (const c of this.clouds) if (c.kind === "nebel") for (const cell of c.cells) { const [cx, cy, cz] = w.mid(cell); if (Math.hypot(cx - n.x, cy - n.y, cz - n.z) < 3.4) this.smokeHoles.set(cell, this.time + 1.8); }
+      this.ripSmoke(n.x, n.y, n.z);
     } else if (n.kind === "blitz") {
       for (const p of this.players) {
         if (!p.alive) continue; const dx = n.x - p.x, dy = n.y + 0.1 - p.eye, dz = n.z - p.z, d = Math.hypot(dx, dy, dz);
@@ -957,6 +970,52 @@ export class Game {
       this.decoys.push(decoy);
     }
   }
+  // ---------- movable world ----------
+  loose: Loose[] = []; /** Guest: doors pushed open here before the host knew; until then its older word does not shut them again. */ pushed = new Map<number, number>();
+  private setLoose() { this.loose = (this.world.m.loose ?? []).map((l) => ({ ...l, y: this.world.top(l.x, l.z, l.y + 0.3) + LOOSE[l.k].r, vx: 0, vy: 0, vz: 0, moving: false })); }
+  /** Open or shut a door. Nobody gets squeezed: it stays open while somebody stands in it. */
+  swing(i: number, open: 0 | 1, loud: 0 | 1, by: Player | null) {
+    const w = this.world, d = w.m.parts?.[i]; if (!d || d.k !== "door" || w.state[i] === open) return false;
+    if (!open) { const near = (p: Player) => { const u = d.x ? p.z : p.x, v = (d.x ? p.x : p.z) - d.at; return p.alive && u > d.from - 0.4 && u < d.to + 0.4 && Math.abs(v) < 0.65 && p.y < d.y1 && p.y + p.height > d.y0; }; if (this.players.some(near)) return false; }
+    if (this.puppet) this.pushed.set(i, this.time + 0.6); w.setPart(i, open); const [x, y, z] = middle(d); this.emit({ t: "door", i, open, loud, x, y, z }); if (by) this.sound(by, x, z, loud ? PARTS.loud : PARTS.quiet, "door"); return true;
+  }
+  /** A pane or a cover goes; the push says where the pieces fly. */
+  shatter(i: number, dx: number, dz: number, by: Player | null) {
+    const w = this.world, d = w.m.parts?.[i]; if (!d || d.k === "door" || this.puppet || !w.setPart(i, 1)) return; const [x, y, z] = middle(d); this.emit({ t: "break", i, k: d.k, x, y, z, dx, dz }); if (by) this.sound(by, x, z, PARTS.glass, "glass");
+  }
+  /** A body runs into a part: quick ones push a door open and go through glass, slow ones stop. */
+  private shove(p: Player, x: number, z: number) {
+    const w = this.world; if (!w.state.length) return false; let i = -1; for (const h of [0.5, 1.3]) if (i < 0) i = w.partAt(x, p.y + h * p.height / 1.8, z, MOVE.radius + 0.02);
+    if (i < 0) return false; const v = Math.hypot(p.vx, p.vz), door = w.m.parts![i].k === "door"; if (v < PARTS.shove && !p.bot) return false;
+    if (door) return this.swing(i, 1, v < PARTS.shove ? 0 : 1, p); this.shatter(i, p.vx, p.vz, p); return !this.puppet;
+  }
+  /** Door the hand reaches: the one in the middle of the view. */
+  doorAt(p: Player) {
+    const w = this.world; let best = -1, bd: number = PARTS.reach; (w.m.parts ?? []).forEach((d, i) => {
+      if (d.k !== "door" || p.y > d.y1 || p.y + 1 < d.y0) return; const u = Math.max(d.from, Math.min(d.to, d.x ? p.z : p.x)), v = Math.abs((d.x ? p.x : p.z) - d.at), q = Math.hypot(u - (d.x ? p.z : p.x), v); if (q >= bd) return;
+      const s = w.state[i] ? d.t / 2 * d.side : 0; for (let k = d.from - (w.state[i] ? 0.8 : 0); k <= d.to + (w.state[i] ? 0.8 : 0); k += 0.4) if (this.looksAt(p, d.x ? d.at + s : k, p.eye, d.x ? k : d.at + s, 0.75)) { best = i; bd = q; return; }
+    }); return best;
+  }
+  private updateLoose(dt: number) {
+    if (this.puppet) return; const w = this.world; for (const l of this.loose) {
+      const c = LOOSE[l.k]; for (const p of this.players) if (p.alive) { const dx = l.x - p.x, dz = l.z - p.z, q = Math.hypot(dx, dz), min = MOVE.radius * 0.8 + c.r, v = Math.hypot(p.vx, p.vz); if (q < min && v > 0.4 && l.y > p.y - 0.1 && l.y < p.y + 1) { const f = v * 1.15 * c.light, ux = (dx / (q || 1)) * 0.6 + (p.vx / v) * 0.6, uz = (dz / (q || 1)) * 0.6 + (p.vz / v) * 0.6; if (Math.hypot(l.vx, l.vz) < v * 0.8) { l.vx = ux * f; l.vz = uz * f; l.vy = Math.max(l.vy, v * 0.22); l.moving = true; if (v > MOVE.radius + 1.5) this.clatter(l, v, p); } } }
+      if (!l.moving) continue; l.vy -= 9.81 * dt; const hit = (x: number, y: number, z: number) => w.touches(x, y - c.r + 0.02, z, c.r * 0.7) || w.touches(x, y, z, c.r * 0.7);
+      const nx = l.x + l.vx * dt, nz = l.z + l.vz * dt; if (hit(nx, l.y + 0.03, l.z)) { if (Math.abs(l.vx) > 2) this.clatter(l, Math.abs(l.vx), null); l.vx *= -c.bounce; } else l.x = nx; if (hit(l.x, l.y + 0.03, nz)) { if (Math.abs(l.vz) > 2) this.clatter(l, Math.abs(l.vz), null); l.vz *= -c.bounce; } else l.z = nz;
+      l.y += l.vy * dt; const g = w.top(l.x, l.z, l.y + 0.1) + c.r; if (l.y <= g) { l.y = g; if (l.vy < -1.6) { this.clatter(l, -l.vy, null); l.vy *= -c.bounce; } else l.vy = 0; const k = Math.pow(c.roll, dt); l.vx *= k; l.vz *= k; if (l.vy === 0 && Math.hypot(l.vx, l.vz) < 0.12) { l.vx = l.vz = 0; l.moving = false; } }
+      if (l.y < -8) l.moving = false;
+    }
+  }
+  private clatterAt = 0;
+  private clatter(l: Loose, v: number, by: Player | null) { if (this.time < this.clatterAt) return; this.clatterAt = this.time + 0.08; this.emit({ t: "kick", k: l.k, x: l.x, y: l.y, z: l.z, v: Math.min(9, v) }); if (by && v > PARTS.shove) this.sound(by, l.x, l.z, PARTS.kick, "kick"); }
+  /** A bullet on its way knocks light things about without losing force. */
+  private knock(x: number, y: number, z: number, dx: number, dy: number, dz: number, L: number) {
+    if (!this.puppet) for (const l of this.loose) { const r = LOOSE[l.k].r, t = (l.x - x) * dx + (l.y - y) * dy + (l.z - z) * dz; if (t < 0 || t > L || (x + dx * t - l.x) ** 2 + (y + dy * t - l.y) ** 2 + (z + dz * t - l.z) ** 2 > r * r) continue; const f = 4.5 * LOOSE[l.k].light; l.vx += dx * f; l.vz += dz * f; l.vy += 2 + dy * f * 0.3; l.moving = true; this.clatter(l, 5, null); }
+  }
+  /** An explosion throws doors open, breaks panes and sends light things flying. */
+  private gust(x: number, y: number, z: number, r: number, by: Player | null) {
+    (this.world.m.parts ?? []).forEach((d, i) => { const [a, b, c] = middle(d), q = Math.hypot(a - x, b - y, c - z); if (q > r) return; if (d.k === "door") this.swing(i, 1, 1, by); else this.shatter(i, (a - x) / (q || 1) * 6, (c - z) / (q || 1) * 6, by); });
+    for (const l of this.loose) { const dx = l.x - x, dy = l.y - y, dz = l.z - z, q = Math.hypot(dx, dy, dz); if (q > r) continue; const f = 9 * (1 - q / r) * LOOSE[l.k].light / (q || 1); l.vx += dx * f; l.vz += dz * f; l.vy += 2 + 5 * (1 - q / r); l.moving = true; }
+  }
   decoys: { x: number; y: number; z: number; w: WeaponId; until: number; next: number }[] = [];
   private updateClouds() {
     const w = this.world;
@@ -971,6 +1030,7 @@ export class Game {
   // ---------- resonator ----------
   private useAction(p: Player) {
     const inp = p.input, s = this.side(p), t = this.time;
+    const door = inp.use && !p.prevInput.use && this.phase !== "buy" && !this.puppet ? this.doorAt(p) : -1; if (door >= 0 && !p.planting && !(p.defusing > 0) && !(this.res.state === "planted" && s === 0 && Math.hypot(p.x - this.res.x, p.z - this.res.z) < 1.4)) this.swing(door, this.world.state[door] ? 0 : 1, 0, p);
     if (this.arena || this.cfg.mode === "train") return;
     const want = inp.use || (p.slot === 5 && inp.fire);
     // plant
@@ -1020,7 +1080,7 @@ export class Game {
   }
   private detonate() {
     const r = this.res; r.state = "exploded"; this.emit({ t: "boom", x: r.x, y: r.y, z: r.z });
-    this.blast = { t: this.time, x: r.x, z: r.z, way: this.world.flow(r.x, r.y + 0.5, r.z, BLAST.reach), hit: new Set() };
+    this.gust(r.x, r.y, r.z, PARTS.blast * 5, null); this.blast = { t: this.time, x: r.x, z: r.z, way: this.world.flow(r.x, r.y + 0.5, r.z, BLAST.reach), hit: new Set() };
     this.endRound(1, "boom");
   }
   /** The pressure wave runs outwards; what counts is the way through the open, not the straight line. */

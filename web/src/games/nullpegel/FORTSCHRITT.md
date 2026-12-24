@@ -52,3 +52,4 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 
 ## Modi und Spielregeln (24.12.)
 `sim/rules.ts` hält die Regeln je Modus. Neu: Locker, Zu zweit, Rückeroberung, Nur Kopftreffer, Eigenes Spiel, Einspielen, Auszeiten, Abstimmungen, Porträts neben der Uhr. Gemessen mit Bots, Handy hoch/quer und PC im Browser angesehen, Abstimmungen über die nachgestellte Leitung getestet.
+- Bewegliche Welt (Türen, Glas, Gitter, lose Dinge), Rauch mit Licht und Löchern, zwei Brandöle, Sprungwurf, Bojenbild, Nachbild nach dem Blitz

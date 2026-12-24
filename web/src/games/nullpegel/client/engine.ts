@@ -5,7 +5,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { DISPLAY, POST } from "./surface";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { FN, GRENADES, TIMES, WEAPONS, LADDER } from "../sim/data";
+import { FN, GRENADES, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
 import type { Act, BuyItem, Config, Ev, Player, Seat } from "../sim/game";
@@ -20,7 +20,7 @@ import { goods } from "./infos";
 import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { Actors, ready } from "./actors";
-import { Fx } from "./fx";
+import { Fx, SCREEN } from "./fx";
 import { ViewModel } from "./viewmodel";
 import { Audio } from "./audio";
 import { character } from "./models";
@@ -61,7 +61,7 @@ export class Engine {
     this.world = new World(MAPS[map]()); this.mapId = map;
     this.buildSky();
     this.mapView = new MapView(this.world, this.scene, settings.quality);
-    this.actors = new Actors(this.scene); this.fx = new Fx(this.scene, this.world);
+    this.actors = new Actors(this.scene); this.fx = new Fx(this.scene, this.world); this.fx.sky(this.mapView.look, this.scene, settings.quality > 0);
     this.fx.onShellBounce = (x, y, z) => this.audio?.play("shell", { x, y, z, vol: 0.5, range: 10, noOcclude: true });
     this.vm.setEnv(this.envMap);
     this.setupPost(); this.applySettings(settings); this.buildShowcase();
@@ -71,7 +71,7 @@ export class Engine {
   setMap(id: MapId) {
     if (id === this.mapId) return; this.mapId = id;
     this.mapView.dispose(); this.world = new World(MAPS[id]()); this.fx.world = this.world; this.buildSky();
-    this.mapView = new MapView(this.world, this.scene, this.settings.quality); this.mapView.sun.castShadow = this.settings.quality > 0 && this.settings.shadows;
+    this.mapView = new MapView(this.world, this.scene, this.settings.quality); this.fx.sky(this.mapView.look, this.scene, this.settings.quality > 0); this.mapView.sun.castShadow = this.settings.quality > 0 && this.settings.shadows;
     if (this.navMesh) { this.scene.remove(this.navMesh); this.navMesh = null; this.showNav = false; } for (const m of this.hitMarks.splice(0)) this.scene.remove(m);
     this.vm.setEnv(this.envMap); this.placeShowcase(); POST.value = this.composer ? 1 : 0;
   }
@@ -131,7 +131,7 @@ export class Engine {
   }
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.vm.resize(w / h);
+    this.renderer.setSize(w, h, false); SCREEN.value = h * this.renderer.getPixelRatio() / 2; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.vm.resize(w / h);
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.overlay.width = w * dpr; this.overlay.height = h * dpr; this.octx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (this.composer) { const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); this.bloom?.setSize(s.x, s.y); this.ao?.setSize(s.x, s.y); }
   }
@@ -326,13 +326,13 @@ export class Engine {
     const alpha = g ? Math.min(1, this.acc / TIMES.tick) : 0;
     this.updateCamera(dt, alpha);
     if (g) { this.actors.update(g, alpha, dt, this.viewer()?.id === this.me?.id && this.me?.alive ? this.me!.id : -1); this.updateSpotted(g); }
-    this.mapView.update(this.frameT, g ? g.floodLevel : -9);
+    this.mapView.update(this.frameT, g ? g.floodLevel : -9); this.mapView.moving.update(dt, this.world, g?.loose ?? []);
     this.fx.update(dt, g, g ? g.time : this.frameT, this.camera.position);
     tickSkins(this.frameT);
     if (this.me && g) { const scoped = this.isScoped(); this.vm.update(this.me, g, dt, this.mdx, this.mdy, this.settings.bob, scoped || this.spectating()); }
     else this.vm.root.visible = false;
-    this.mdx = 0; this.mdy = 0; this.lightWeapon(dt);
-    this.render(); this.drawOverlay();
+    this.mdx = 0; this.mdy = 0; this.lightWeapon(dt); if (g && this.me) this.followNade(g, this.me, dt); else this.nadeEye.on = false;
+    this.render(); if (this.burnt === 1) this.burnIn(); this.drawOverlay();
     if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z, false, c.y - 1); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
     for (const s of this.sounds) if (g && g.time >= s.at) { this.audio?.play(s.key, { vol: 0.8 }); s.at = Infinity; } this.sounds = this.sounds.filter((s) => s.at !== Infinity);
   }
@@ -389,6 +389,24 @@ export class Engine {
     const r = this.renderer; r.autoClear = true; if (this.shadowTurn++ % (this.stage >= 2 ? 4 : 2) === 0) r.shadowMap.needsUpdate = true; // the town stands still: every second picture is enough
     if (this.composer) this.composer.render(); else r.render(this.scene, this.camera);
     if (this.vm.root.visible) { r.autoClear = false; r.clearDepth(); r.render(this.vm.scene, this.vm.camera); r.autoClear = true; }
+    this.drawNadeEye();
+  }
+  private nadeEye = { cam: new THREE.PerspectiveCamera(62, 4 / 3, 0.05, 400), id: -1, until: 0, on: false, at: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), box: [0, 0, 0, 0] };
+  /** Small picture that follows the own grenade after the throw and stays a moment where it went off. */
+  private followNade(g: Game, me: Player, dt: number) {
+    const e = this.nadeEye, want = this.settings.nadeCam === 2 || (this.settings.nadeCam === 1 && g.cfg.mode === "train"); e.on = false; if (!want || !me.alive || this.spectating()) { e.id = -1; return; }
+    let n: Game["nades"][number] | undefined; for (const k of g.nades) if (k.owner === me.id && (!n || k.id > n.id)) n = k;
+    if (n && !n.done) { const fresh = n.id !== e.id; if (fresh) { e.id = n.id; e.dir.set(-Math.sin(me.yaw), 0, -Math.cos(me.yaw)); } e.until = g.time + 1.8; const mx = n.x - e.at.x, mz = n.z - e.at.z, h = Math.hypot(mx, mz); e.at.set(n.x, n.y, n.z); if (!fresh && h > dt * 1.5) { const k = Math.min(1, dt * 4); e.dir.x += (mx / h - e.dir.x) * k; e.dir.z += (mz / h - e.dir.z) * k; e.dir.normalize(); } }
+    if (e.id < 0 || g.time > e.until) { e.id = -1; return; }
+    const L = Math.hypot(2.6, 1.1), bx = -e.dir.x * 2.6 / L, by = 1.1 / L, bz = -e.dir.z * 2.6 / L, d = Math.max(0.35, Math.min(L, this.world.trace(e.at.x, e.at.y + 0.08, e.at.z, bx, by, bz, L).dist - 0.15));
+    e.cam.position.set(e.at.x + bx * d, e.at.y + 0.08 + by * d, e.at.z + bz * d); e.cam.lookAt(e.at.x + e.dir.x * 1.5, e.at.y + 0.1, e.at.z + e.dir.z * 1.5); e.on = true;
+  }
+  /** 1 = the next picture burns itself into the eye, 2 = it is there. */
+  private burnt = 0; private ghost = document.createElement("canvas");
+  private burnIn() { const s = this.canvas, g = this.ghost; g.width = 480; g.height = Math.max(1, Math.round(480 * s.height / Math.max(1, s.width))); const x = g.getContext("2d")!; x.filter = "contrast(1.5) saturate(0.4)"; x.drawImage(s, 0, 0, g.width, g.height); this.burnt = 2; }
+  private drawNadeEye() {
+    const e = this.nadeEye; if (!e.on) return; const r = this.renderer, W = this.canvas.clientWidth, H = this.canvas.clientHeight, w = Math.round(Math.max(120, Math.min(280, Math.min(W, H * 1.6) * 0.2))), h = Math.round(w * 0.75), x = 16, y = Math.round(H * 0.4); e.box = [x, y, w, h];
+    const post = POST.value; POST.value = 0; r.setScissorTest(true); r.setViewport(x, H - y - h, w, h); r.setScissor(x, H - y - h, w, h); r.render(this.scene, e.cam); r.setScissorTest(false); r.setViewport(0, 0, W, H); POST.value = post;
   }
   private updateSpotted(g: Game) {
     if (!this.me || g.time - this.lastSpot < 0.15) return; this.lastSpot = g.time;
@@ -454,6 +472,9 @@ export class Engine {
       case "empty": if (mine(e.id)) a?.play("empty", { vol: 0.7 }); break;
       case "knife": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onKnife(!!e.hard); a?.play("swish", { vol: 0.6 }); } else if (p) a?.play("swish", { x: p.x, y: p.eye, z: p.z, range: 12 }); break; }
       case "throw": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onThrow(); a?.play("throw", { vol: 0.6 }); } else if (p) a?.play("throw", { x: p.x, y: p.eye, z: p.z, range: 15 }); break; }
+      case "door": { const d = this.world.m.parts![e.i]; a?.play(d.mat === "metal" ? "door:metal" : "door:wood", { x: e.x, y: e.y, z: e.z, vol: e.loud ? 1.5 : 0.55, rate: (e.loud ? 1.25 : 0.95) * (e.open ? 1 : 1.08), range: e.loud ? 40 : 16, noOcclude: true }); break; }
+      case "break": this.mapView.moving.burst(e.i, e.dx, e.dz); a?.play(e.k === "pane" ? "glass" : "cover", { x: e.x, y: e.y, z: e.z, vol: 1.3, rate: 0.92 + Math.random() * 0.16, range: 45, noOcclude: true }); break;
+      case "kick": a?.play(`kick:${e.k}`, { x: e.x, y: e.y, z: e.z, vol: Math.min(1, e.v / 6), rate: 0.9 + Math.random() * 0.2, range: 20 }); break;
       case "bounce": a?.play("bounce", { x: e.x, y: e.y, z: e.z, vol: 0.8, range: 22 }); break;
       case "pop": { if (e.kind === "spreng") this.blast = [e.x, e.z];
         a?.nade(e.kind, e.x, e.y, e.z);
@@ -463,7 +484,7 @@ export class Engine {
         else if (e.kind === "brand") { this.fx.burst(e.x, e.y + 0.3, e.z, 14, "metal", 2.5, 0.5, 0.6, 0.8); a?.play("fire", { x: e.x, y: e.y, z: e.z, vol: 1.2, range: 25 }); }
         break;
       }
-      case "flash": if (mine(e.id)) a?.play("ring", { vol: 0.5 * e.power }); break;
+      case "flash": if (mine(e.id)) { a?.play("ring", { vol: 0.5 * e.power }); this.burnt = 1; } break;
       case "plantStart": if (enemy(e.id) === false || !me) break; break;
       case "plant": { a?.play("beep", { vol: 0.8 }); this.banner = { t: g.time, title: this.L(`Resonator angebracht – ${e.site}`, `Resonator planted – ${e.site}`), sub: this.L("40 Sekunden bis zur Überlastung", "40 seconds until overload"), tone: "info" }; if (me && !mine(e.id)) this.xpGain += 0; if (mine(e.id)) this.xpGain += 25; break; }
       case "defused": { a?.play("defuse", { vol: 0.8 }); if (mine(e.id)) this.xpGain += 25; break; }
@@ -573,10 +594,11 @@ export class Engine {
     const resKnown = g.side(me) === 1 || g.res.seen;
     if (g.res.state === "planted" && resKnown) { pv.set(g.res.x, g.res.y + 0.6, g.res.z).project(this.camera); if (pv.z < 1) { const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1) { c.strokeStyle = "#5fd6ff"; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9 + Math.sin(g.time * 8) * 2, 0, Math.PI * 2); c.stroke(); } } }
     // training: grenade trajectory preview
-    if (g.cfg.mode === "train" && me.slot === 4 && me.alive) { const power = me.input.fire && me.input.alt ? 0.62 : me.input.alt ? 0.33 : 1; const pts = g.predictThrow(me, power); c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); let started = false; for (const [x, y, z] of pts) { pv.set(x, y, z).project(this.camera); if (pv.z > 1) { started = false; continue; } const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (!started) { c.moveTo(sx, sy); started = true; } else c.lineTo(sx, sy); } c.stroke(); c.setLineDash([]); }
+    if (g.cfg.mode === "train" && me.slot === 4 && me.alive) { const power = me.input.fire && me.input.alt ? THROW.mid : me.input.alt ? THROW.short : THROW.far; const pts = g.predictThrow(me, power); c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); let started = false; for (const [x, y, z] of pts) { pv.set(x, y, z).project(this.camera); if (pv.z > 1) { started = false; continue; } const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (!started) { c.moveTo(sx, sy); started = true; } else c.lineTo(sx, sy); } c.stroke(); c.setLineDash([]); }
     this.drawMinimap(c, W, H, g, me);
+    if (this.nadeEye.on) { const [x, y, w, h] = this.nadeEye.box; c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
     // flash
-    if (me.alive && g.time < me.flashEnd) { const k = (me.flashEnd - g.time) / Math.max(0.01, me.flashEnd - me.flashStart), a = Math.min(1, k * 1.6) * Math.min(1, me.flashPower * 1.3); c.fillStyle = `rgba(255,255,250,${a})`; c.fillRect(0, 0, W, H); }
+    if (me.alive && g.time < me.flashEnd) { const k = (me.flashEnd - g.time) / Math.max(0.01, me.flashEnd - me.flashStart), a = Math.min(1, k * 1.6) * Math.min(1, me.flashPower * 1.3); c.fillStyle = `rgba(255,255,250,${a})`; c.fillRect(0, 0, W, H); if (this.burnt === 2 && k < 0.85) { c.globalAlpha = Math.min(1, (0.85 - k) * 4) * Math.min(1, k * 2.2) * 0.5 * Math.min(1, me.flashPower * 1.3); c.drawImage(this.ghost, 0, 0, W, H); c.globalAlpha = 1; } } else if (this.burnt === 2) this.burnt = 0;
   }
   private drawCrosshair(c: CanvasRenderingContext2D, cx: number, cy: number, me: Player) {
     const ch = this.settings.crosshair, g = me.gun(); if (!g) return;
@@ -632,7 +654,7 @@ export class Engine {
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
-      inSite: !!g.world.site(me.x, me.z, me.y), sites: g.world.m.sites.length, canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
+      door: me.alive && g.phase !== "buy" ? ((i) => (i < 0 ? 0 : g.world.state[i] ? 2 : 1))(g.doorAt(me)) : 0, inSite: !!g.world.site(me.x, me.z, me.y), sites: g.world.m.sites.length, canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
       nearDrop: g.drops.some((dr) => dr.gun && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
     };

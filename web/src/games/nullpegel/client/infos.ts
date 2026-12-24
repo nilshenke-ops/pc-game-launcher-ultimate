@@ -1,5 +1,5 @@
 // One plain sentence for everything that can be bought. The numbers are only shown on request.
-import { GRENADES, WEAPONS } from "../sim/data";
+import { GRENADES, OIL, WEAPONS } from "../sim/data";
 import type { GrenadeId, WeaponId } from "../sim/data";
 import type { BuyItem } from "../sim/game";
 
@@ -20,7 +20,8 @@ export const ABOUT: Record<WeaponId, [string, string]> = {
 
 export const NADE_EN: Record<GrenadeId, string> = { nebel: "Smoke buoy", blitz: "Flash buoy", spreng: "Blast buoy", brand: "Fire oil", koeder: "Sound decoy" };
 /** Name of anything that can be bought. */
-export function goods(it: BuyItem, en: boolean): string {
+export function goods(it: BuyItem, en: boolean, side?: number): string {
+  if (it === "brand" && side !== undefined) return en ? OIL[side].en : OIL[side].name;
   if (it in WEAPONS) return WEAPONS[it as WeaponId].name; if (it in GRENADES) return en ? NADE_EN[it as GrenadeId] : GRENADES[it as GrenadeId].name;
   return ({ vest: ["Schutzweste", "Vest"], vestHelmet: ["Weste + Helm", "Vest + helmet"], kit: ["Werkzeugrolle", "Defuse kit"] } as Record<string, [string, string]>)[it]?.[en ? 1 : 0] ?? String(it);
 }

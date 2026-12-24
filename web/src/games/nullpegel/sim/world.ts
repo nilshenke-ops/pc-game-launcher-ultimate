@@ -2,6 +2,7 @@
 // Bullets, movement, grenades, smoke, fire, pressure waves, sound and the bots all ask this one model. No browser needed.
 import type { MapDef, Cell } from "./map";
 import { Nav } from "./nav";
+import { bodyOf } from "./parts";
 
 export type Mat = "concrete" | "brick" | "plaster" | "wood" | "metal" | "grate" | "glass" | "water" | "rail";
 /** A box from (x0,y0,z0) to (x1,y1,z1). With `rise` its top is a slope along x or z: height `a` at the low coordinate, `b` at the high one. */
@@ -10,6 +11,7 @@ export interface Solid {
   rise?: { ax: "x" | "z"; a: number; b: number };
   /** Invisible barrier only for bodies or only for grenades. */ only?: "body" | "nade";
   /** What the picture shows (see client); without it the material decides. */ look?: string;
+  /** Stops bullets and sight, but nobody bumps into it (open door leaf at a wall). */ soft?: boolean; /** Number of the movable part it belongs to. */ part?: number;
 }
 export interface TraceHit { dist: number; mat: Mat | "smoke" | null; cell: number; normal: [number, number, number]; top: number; solid?: Solid }
 export const topOf = (s: Solid, x: number, z: number) => { const r = s.rise; if (!r) return s.y1; const lo = r.ax === "x" ? s.x0 : s.z0, hi = r.ax === "x" ? s.x1 : s.z1, v = Math.max(lo, Math.min(hi, r.ax === "x" ? x : z)); return r.a + (r.b - r.a) * (v - lo) / (hi - lo); };
@@ -22,30 +24,42 @@ const NONE: Solid[] = [];
 export const LOW = -4, LAYERS = 20;
 
 /** Everything about a map that never changes, built once and shared by all matches on it. */
-interface Fixed { at: Solid[][]; nav: Nav | null; open: Uint8Array }
+interface Fixed { at: Solid[][]; nav: Nav | null; open: Uint8Array; /** The same map without its movable parts: what the ways of the bots and the air are worked out on. */ bare: World | null; /** Columns next to a movable part. */ near: Uint8Array }
 const fixed = new WeakMap<MapDef, Fixed>();
 
 export class World {
-  m: MapDef; w: number; d: number; flood = -9; smoke: Uint16Array; fire: Float32Array; private f: Fixed;
+  m: MapDef; w: number; d: number; flood = -9; smoke: Uint16Array; fire: Float32Array; private f: Fixed; private at: Solid[][]; /** State of the movable parts, see parts.ts. */ state: number[];
   constructor(m: MapDef) {
     this.m = m; this.w = m.w; this.d = m.d; const n = m.w * m.d * LAYERS; this.smoke = new Uint16Array(n); this.fire = new Float32Array(n);
     let f = fixed.get(m);
     if (!f) {
       const at: Solid[][] = Array(m.w * m.d).fill(NONE);
       for (const s of m.solids ?? []) for (let z = Math.max(0, Math.floor(s.z0)); z < Math.min(m.d, Math.ceil(s.z1)); z++) for (let x = Math.max(0, Math.floor(s.x0)); x < Math.min(m.w, Math.ceil(s.x1)); x++) { const i = z * m.w + x; if (at[i] === NONE) at[i] = []; at[i].push(s); }
-      f = { at, nav: null, open: new Uint8Array(n * 3) }; fixed.set(m, f);
+      f = { at, nav: null, open: new Uint8Array(n * 3), bare: null, near: new Uint8Array(m.w * m.d) }; fixed.set(m, f);
+      if (m.parts?.length) { f.bare = new World({ ...m, parts: undefined }); f.at = f.bare.at; for (const d of m.parts) for (const s of [...bodyOf(d, 0), ...bodyOf(d, 1)]) for (let z = Math.floor(s.z0) - 1; z <= Math.floor(s.z1) + 1; z++) for (let x = Math.floor(s.x0) - 1; x <= Math.floor(s.x1) + 1; x++) if (x >= 0 && z >= 0 && x < m.w && z < m.d) f.near[z * m.w + x] = 1; }
     }
-    this.f = f;
+    this.f = f; this.at = f.bare ? f.at.slice() : f.at; this.state = (m.parts ?? []).map(() => 0); this.state.forEach((_, i) => this.lay(i, 0));
   }
-  get nav(): Nav { return (this.f.nav ??= new Nav(this)); }
+  get nav(): Nav { const n = this.f.nav ??= new Nav(this.f.bare ?? this); n.live = this; return n; }
+  // ---------- movable parts ----------
+  private lay(i: number, s: number) {
+    const d = this.m.parts![i], cells = (b: Solid, f: (c: number) => void) => { for (let z = Math.floor(b.z0); z < Math.ceil(b.z1); z++) for (let x = Math.floor(b.x0); x < Math.ceil(b.x1); x++) if (x >= 0 && z >= 0 && x < this.w && z < this.d) f(z * this.w + x); };
+    for (const b of bodyOf(d, this.state[i])) cells(b, (c) => { this.at[c] = this.at[c].filter((q) => q.part !== i); });
+    for (const b of bodyOf(d, s)) { b.part = i; cells(b, (c) => { this.at[c] = [...this.at[c].filter((q) => q !== b), b]; }); } this.state[i] = s;
+  }
+  /** Open, shut, break or mend a part. True when something changed. */
+  setPart(i: number, s: number) { if (!this.m.parts?.[i] || this.state[i] === s) return false; this.lay(i, s); return true; }
+  resetParts() { this.state.forEach((s, i) => { if (s) this.lay(i, 0); }); }
+  /** Movable part whose body a small ball touches, or -1. */
+  partAt(x: number, y: number, z: number, r: number, kind?: string) { for (let iz = Math.floor(z - r); iz <= Math.floor(z + r); iz++) for (let ix = Math.floor(x - r); ix <= Math.floor(x + r); ix++) for (const s of this.bodies(ix, iz)) if (s.part !== undefined && !s.soft && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r && y > s.y0 - r && y < s.y1 + r && (!kind || (kind === "door") === (this.m.parts![s.part].k === "door"))) return s.part; return -1; }
   /** Bodies that reach into a cell. */
-  bodies(ix: number, iz: number): Solid[] { return ix < 0 || iz < 0 || ix >= this.w || iz >= this.d ? NONE : this.f.at[iz * this.w + ix]; }
+  bodies(ix: number, iz: number): Solid[] { return ix < 0 || iz < 0 || ix >= this.w || iz >= this.d ? NONE : this.at[iz * this.w + ix]; }
   cell(x: number, z: number): Cell { const ix = Math.floor(x), iz = Math.floor(z); if (ix < 0 || iz < 0 || ix >= this.w || iz >= this.d) return OUT; return this.m.cells[iz * this.w + ix]; }
   /** Height of the ground raster alone. */
   ground(x: number, z: number) { return this.cell(x, z).top; }
   /** Highest surface at a point that is not above `y`; the ground itself always counts. */
   top(x: number, z: number, y = Infinity) {
-    let g = this.cell(x, z).top; for (const s of this.bodies(Math.floor(x), Math.floor(z))) if (!s.only && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) { const t = topOf(s, x, z); if (t <= y && t > g) g = t; } return g;
+    let g = this.cell(x, z).top; for (const s of this.bodies(Math.floor(x), Math.floor(z))) if (!s.only && !s.soft && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) { const t = topOf(s, x, z); if (t <= y && t > g) g = t; } return g;
   }
   /** Material of the surface somebody at height y stands on. */
   matAt(x: number, z: number, y: number): Mat {
@@ -60,7 +74,7 @@ export class World {
   // ---------- bodies ----------
   private each(x: number, z: number, r: number, f: (s: Solid, t: number) => void, kind: "body" | "nade" = "body") {
     for (let iz = Math.floor(z - r); iz <= Math.floor(z + r); iz++) for (let ix = Math.floor(x - r); ix <= Math.floor(x + r); ix++) for (const s of this.bodies(ix, iz)) {
-      if (s.only && s.only !== kind) continue; const cx = Math.max(s.x0, Math.min(s.x1, x)), cz = Math.max(s.z0, Math.min(s.z1, z)); if ((cx - x) ** 2 + (cz - z) ** 2 < r * r) f(s, topOf(s, cx, cz));
+      if ((s.only && s.only !== kind) || (s.soft && kind === "body")) continue; const cx = Math.max(s.x0, Math.min(s.x1, x)), cz = Math.max(s.z0, Math.min(s.z1, z)); if ((cx - x) ** 2 + (cz - z) ** 2 < r * r) f(s, topOf(s, cx, cz));
     }
   }
   /** Highest surface under a disc of radius r (the ground somebody stands on). */
@@ -89,7 +103,7 @@ export class World {
 
   // ---------- rays ----------
   /** First thing a ray hits: walks through the cells it crosses and tests the ground and the bodies in each of them. */
-  trace(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number): TraceHit {
+  trace(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number, sight = false): TraceHit {
     let ix = Math.floor(ox), iz = Math.floor(oz); const stepX = dx > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
     const tDX = dx !== 0 ? Math.abs(1 / dx) : Infinity, tDZ = dz !== 0 ? Math.abs(1 / dz) : Infinity;
     let tMaxX = dx !== 0 ? ((dx > 0 ? ix + 1 - ox : ox - ix) * tDX) : Infinity, tMaxZ = dz !== 0 ? ((dz > 0 ? iz + 1 - oz : oz - iz) * tDZ) : Infinity;
@@ -101,7 +115,7 @@ export class World {
         let th = t; if (y0 >= c.top && dy < 0) { th = (c.top - oy) / dy; normal = [0, 1, 0]; }
         if (th < best.dist) { best.dist = Math.max(0, th); best.mat = c.mat; best.cell = i; best.normal = normal; best.top = c.top; best.solid = undefined; }
       }
-      if (!out) for (const s of this.f.at[i]) if (!s.only && s.mat !== "rail") this.rayBox(s, ox, oy, oz, dx, dy, dz, best, i);
+      if (!out) for (const s of this.at[i]) if (!s.only && s.mat !== "rail" && !(sight && s.mat === "glass")) this.rayBox(s, ox, oy, oz, dx, dy, dz, best, i);
       if (best.mat && best.dist <= tNext + 1e-9) return best;
       if (tMaxX < tMaxZ) { t = tMaxX; tMaxX += tDX; ix += stepX; normal = [-stepX, 0, 0]; } else { t = tMaxZ; tMaxZ += tDZ; iz += stepZ; normal = [0, 0, -stepZ]; }
     }
@@ -120,10 +134,10 @@ export class World {
     }
     if (a < best.dist) { best.dist = a; best.mat = s.mat; best.cell = cell; best.normal = nr; best.top = s.y1; best.solid = s; }
   }
-  /** Clear line between two points; smoke optionally blocks. */
-  los(ax: number, ay: number, az: number, bx: number, by: number, bz: number, smoke = true) {
+  /** Clear line between two points; smoke optionally blocks. One sees through glass. */
+  los(ax: number, ay: number, az: number, bx: number, by: number, bz: number, smoke = true, sight = true) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz); if (L < 1e-4) return true;
-    if (this.trace(ax, ay, az, dx / L, dy / L, dz / L, L).dist < L - 0.05) return false;
+    if (this.trace(ax, ay, az, dx / L, dy / L, dz / L, L, sight).dist < L - 0.05) return false;
     if (smoke) for (let s = 0.25; s < L; s += 0.5) if (this.smokeAt(ax + dx * s / L, ay + dy * s / L, az + dz * s / L)) return false;
     return true;
   }
@@ -137,8 +151,8 @@ export class World {
   smokeAt(x: number, y: number, z: number) { const i = this.vox(x, y, z); return i >= 0 && this.smoke[i] > 0; }
   fireAt(x: number, y: number, z: number) { const f = this.top(x, z, y + 0.1), i = y < f + 0.6 ? this.vox(x, f + 0.3, z) : -1; return i < 0 ? 0 : this.fire[i]; }
   /** Can air pass from a cube to its neighbour in direction +x (0), +y (1) or +z (2)? Worked out once per place. */
-  private pass(i: number, ax: 0 | 1 | 2) {
-    const o = this.f.open, k = i * 3 + ax; if (o[k]) return o[k] === 1; const [x, y, z] = this.mid(i), X = x + (ax === 0 ? 1 : 0), Y = y + (ax === 1 ? 1 : 0), Z = z + (ax === 2 ? 1 : 0);
+  private pass(i: number, ax: 0 | 1 | 2): boolean {
+    const o = this.f.open, k = i * 3 + ax, n = this.f.near, a = this.w * this.d; if (n[i % a] && ax !== 1 && this.f.bare) { const [x, y, z] = this.mid(i); if (this.trace(x, y, z, ax === 0 ? 1 : 0, 0, ax === 2 ? 1 : 0, 1).solid?.part !== undefined) return false; } if (o[k]) return o[k] === 1; if (this.f.bare) { const ok = this.f.bare.pass(i, ax); o[k] = ok ? 1 : 2; return ok; } const [x, y, z] = this.mid(i), X = x + (ax === 0 ? 1 : 0), Y = y + (ax === 1 ? 1 : 0), Z = z + (ax === 2 ? 1 : 0);
     const ok = this.vox(X, Y, Z) >= 0 && !this.inside(x, y, z) && !this.inside(X, Y, Z) && this.trace(x, y, z, X - x, Y - y, Z - z, 1).mat === null; o[k] = ok ? 1 : 2; return ok;
   }
   private step(i: number, d: number) { const a = this.w * this.d; return d === 0 ? (this.pass(i, 0) ? i + 1 : -1) : d === 1 ? (i % this.w && this.pass(i - 1, 0) ? i - 1 : -1) : d === 2 ? (this.pass(i, 2) ? i + this.w : -1) : d === 3 ? (i % a >= this.w && this.pass(i - this.w, 2) ? i - this.w : -1) : d === 4 ? (this.pass(i, 1) ? i + a : -1) : i >= a && this.pass(i - a, 1) ? i - a : -1; }

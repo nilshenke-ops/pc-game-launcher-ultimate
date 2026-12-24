@@ -45,7 +45,7 @@ describe("nullpegel new modes", () => {
     if (mode === "duo") { expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThanOrEqual(9); expect(g.history.every((h) => h.reason !== "boom" || true)).toBe(true); }
     if (mode === "retake") { expect(g.players.filter((p) => g.side(p) === 0).length).toBe(4); expect(g.score[0] + g.score[1]).toBeGreaterThanOrEqual(8); expect(g.score[0]).toBeGreaterThan(0); expect(g.score[1]).toBeGreaterThan(0); }
     if (mode === "casual") expect(Math.max(...g.score)).toBe(8);
-    if (mode === "heads") expect(g.players.every((p) => p.stats.hs >= p.stats.kills * 0.6)).toBe(true);
+    if (mode === "heads") { const sum = (k: "hs" | "kills") => g.players.reduce((a, p) => a + p.stats[k], 0); expect(sum("kills")).toBeGreaterThan(20); expect(sum("hs") / sum("kills"), g.players.map((p) => `${p.stats.hs}/${p.stats.kills}`).join(" ")).toBeGreaterThan(0.85); }
   }, 90000);
   it("warm-up: free for everybody, ready starts the match with clean numbers", () => {
     const g = new Game({ mode: "match", map: "siel", seed: 4, warmup: true, humanSide: 0 }), b = new BotDirector(g, "normal"), me = g.human()!; expect(g.warm && g.arena).toBe(true); step(g, b, 20); expect(g.buy(me, "leuchtturm")).toBe(true); g.act(me, "ready"); step(g, b, 3.2);

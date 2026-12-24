@@ -8,7 +8,7 @@ import type { Cell, MapDef } from "./map";
 /** Test house on a flat field: 10 × 10 m, two storeys, door to the south, window to the east, stairs inside, thatched roof. */
 function field(kit: Kit, deep: [number, number, number, number] | null = null): MapDef {
   const base = MAPS.siel(), w = 40, d = 40, cells: Cell[] = Array.from({ length: w * d }, (_, i) => { const x = i % w, z = Math.floor(i / w); return x < 1 || z < 1 || x > 38 || z > 38 ? { top: 6, mat: "concrete", ch: "#" } : deep && x >= deep[0] && z >= deep[1] && x < deep[2] && z < deep[3] ? { top: -2.4, mat: "concrete", ch: "~" } : { top: 0, mat: "concrete", ch: "." }; });
-  return { ...base, w, d, cells, solids: kit.s, ladders: [], flood: [], spawns: [base.spawns[0].map((_, i) => ({ x: 4.5 + i * 2, z: 3.5 })), base.spawns[1].map((_, i) => ({ x: 4.5 + i * 2, z: 36.5 }))] };
+  return { ...base, w, d, cells, solids: kit.s, ladders: [], flood: [], parts: undefined, loose: [], spawns: [base.spawns[0].map((_, i) => ({ x: 4.5 + i * 2, z: 3.5 })), base.spawns[1].map((_, i) => ({ x: 4.5 + i * 2, z: 36.5 }))] };
 }
 const houseKit = () => new Kit()
   .wall(10, 10, 20, 10, 0, 6, "brick", "brick").wall(10, 20, 20, 20, 0, 6, "brick", "brick", [[14, 16, 0, 2.2]]).wall(10, 10, 10, 20, 0, 6, "brick", "brick").wall(20, 10, 20, 20, 0, 6, "brick", "brick", [[14, 16, 4, 5.2]])

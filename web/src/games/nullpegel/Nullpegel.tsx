@@ -265,9 +265,10 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   const lowHp = h.hp <= 25;
   let hint = "";
   if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
-  else if (h.alive && h.resonator && h.phase === "live") hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
+  else if (h.alive && h.resonator && h.phase === "live" && !h.door) hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
   else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
+  else if (h.door) hint = h.door === 1 ? L(`[${kn(s.keys.use)}] Tür leise öffnen`, `[${kn(s.keys.use)}] open door quietly`) : L(`[${kn(s.keys.use)}] Tür schließen`, `[${kn(s.keys.use)}] close door`);
   else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü${h.buyLeft < 999 ? ` · noch ${Math.ceil(h.buyLeft)} s` : ""}`, `[${kn(s.keys.buy)}] buy menu${h.buyLeft < 999 ? ` · ${Math.ceil(h.buyLeft)} s left` : ""}`);
   return (
     <div className={`np-hud ${h.recap ? "down" : ""}`}>
@@ -320,7 +321,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
 function Pips({ n, side }: { n: number; side: string }) { return <span className={`np-pips ${side}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</span>; }
 
 // ---------------------------------------------------------------- buy menu
-const itemName = (it: BuyItem, lang: string) => goods(it, lang === "en");
+const itemName = (it: BuyItem, lang: string, side?: number) => goods(it, lang === "en", side);
 function itemSub(it: BuyItem, lang: string, values = false) {
   const en = lang === "en";
   if (it in WEAPONS && !values) return ABOUT[it as WeaponId][en ? 1 : 0];
@@ -378,7 +379,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
                 return (
                   <button key={it} className={`np-item ${why ? "off" : ""} ${own ? "own" : ""} ${icon(it) ? "" : "plain"} ${me.wish === it ? "wished" : ""}`} onClick={() => act(it)} onContextMenu={(ev) => { ev.preventDefault(); if (ref) act(it, true); }} title={why ? (lang === "en" ? REASON_EN[why] ?? why : why) : ""}>
                     <span className="k">{cat === ci ? ii + 1 : ""}</span>
-                    {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang)}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang, values)}</small></span>
+                    {icon(it) && <img className="np-ico" src={icon(it)} alt="" />}<span className="n">{itemName(it, lang, g.side(to))}{nadeCount > 0 && <em> ×{nadeCount}</em>}<small>{itemSub(it, lang, values)}</small></span>
                     <span className="p">{free ? "—" : g.priceFor(to, it)}</span>
                     {ref && <span className="r" onClick={(ev) => { ev.stopPropagation(); act(it, true); }} title={L("Zurückgeben", "Refund")}>↺</span>}
                   </button>
@@ -503,6 +504,8 @@ function SettingsView({ L, s, set, onBack }: { L: (d: string, e: string) => stri
             <Toggle label={L("Schatten", "Shadows")} value={s.shadows} onChange={(v) => set({ ...s, shadows: v })} />
             <label className="np-label">{L("Bildrate begrenzen", "Frame rate limit")}</label>
             <Seg value={s.fpsCap} onChange={(v) => set({ ...s, fpsCap: v })} options={[{ v: 0, label: L("Bildschirm", "Display") }, { v: 30, label: "30" }, { v: 60, label: "60" }, { v: 120, label: "120" }]} />
+            <label className="np-label">{L("Kleines Bild der eigenen Boje nach dem Wurf", "Small picture of your grenade after the throw")}</label>
+            <Seg value={s.nadeCam} onChange={(v) => set({ ...s, nadeCam: v })} options={[{ v: 0, label: L("Aus", "Off") }, { v: 1, label: L("Im Training", "In training") }, { v: 2, label: L("Immer", "Always") }]} />
             <Toggle label={L("Bildrate anzeigen", "Show frame rate")} value={s.showFps} onChange={(v) => set({ ...s, showFps: v })} />
           </>}
           {tab === "snd" && <>

@@ -96,16 +96,16 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 10. Granaten und Gelände
 
-- [ ] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich. → *Stand:* füllt Räume in drei Richtungen und fließt durch Türen und Treppen, Darstellung mit Licht folgt
-- [ ] **Licht im Rauch:** Sonne, Schatten, Mündungsfeuer und Brände färben ihn.
-- [ ] **Blitzboje:** Stärke nach Winkel, Abstand und Hindernissen, Nachbild, Pfeifen im Ohr, Figur hält die Hand vors Gesicht.
+- [x] **Rauch als echtes Volumen:** füllt Räume in allen drei Richtungen, fließt durch Türen, Fenster und Treppen, endet an Decken. Alle sehen ihn gleich. Kugeln bohren sichtbare Löcher, eine Sprengboje reißt ihn rund zwei Sekunden auf, danach schließt er sich. → *Stand:* füllt Räume in drei Richtungen und fließt durch Türen und Treppen, Darstellung mit Licht folgt
+- [x] **Licht im Rauch:** Sonne, Schatten, Mündungsfeuer und Brände färben ihn.
+- [x] **Blitzboje:** Stärke nach Winkel, Abstand und Hindernissen, Nachbild, Pfeifen im Ohr, Figur hält die Hand vors Gesicht.
 - [ ] **Sprengboje:** Schaden mit Panzerung und Deckung, Druckwelle bewegt lose Gegenstände.
-- [ ] **Brandöl:** zwei Varianten je Seite mit gleicher Wirkung und eigenem Preis (Angriff 400, Verteidigung 500), breitet sich über Boden und Stufen aus, wird vom Rauch gelöscht.
+- [x] **Brandöl:** zwei Varianten je Seite mit gleicher Wirkung und eigenem Preis (Angriff 400, Verteidigung 500), breitet sich über Boden und Stufen aus, wird vom Rauch gelöscht.
 - [ ] **Klangköder:** täuscht deine Waffe vor, erscheint auf dem Radar.
-- [ ] **Werfen:** weit, kurz, mittel, Sprungwurf mit immer gleichem Ergebnis, sichtbare Flugbahn beim Zielen nur im Training. Übergeben durch Fallenlassen.
-- [ ] **Tragegrenze:** 4 insgesamt, 2 Blitzbojen, sonst je 1.
-- [ ] **Bild-im-Bild:** kleine Ansicht der Granate nach dem Wurf, einstellbar.
-- [ ] **Bewegliche Welt:** Türen zum Öffnen und Aufstoßen, zerbrechendes Glas, Lüftungsgitter, leichte Gegenstände mit Physik. Alles ist für alle gleich.
+- [x] **Werfen:** weit, kurz, mittel, Sprungwurf mit immer gleichem Ergebnis, sichtbare Flugbahn beim Zielen nur im Training. Übergeben durch Fallenlassen.
+- [x] **Tragegrenze:** 4 insgesamt, 2 Blitzbojen, sonst je 1.
+- [x] **Bild-im-Bild:** kleine Ansicht der Granate nach dem Wurf, einstellbar.
+- [x] **Bewegliche Welt:** Türen zum Öffnen und Aufstoßen, zerbrechendes Glas, Lüftungsgitter, leichte Gegenstände mit Physik. Alles ist für alle gleich.
 - [ ] **Flut:** bleibt das Markenzeichen. Wasser verändert Wege, macht laut und bremst. Nur auf Karten, die dafür gebaut sind, und im gewerteten Spiel abschaltbar.
 
 ## 11. Runden, Geld und Kaufen

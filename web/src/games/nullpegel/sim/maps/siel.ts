@@ -49,7 +49,7 @@ export function buildSiel(): MapDef {
   k.wall(32, 30, 48, 30, 0, T, "brick", "lockhouse", [[33.5, 35.5, 1.1, 2.3], [34, 36, 4, 5.4], [38, 42, 0, 2.5], [39, 41, 4, 5.4], [44, 46, 4, 5.4]]).wall(32, 52, 48, 52, 0, T, "brick", "lockhouse", [[34, 36, 4, 5.4], [38, 42, 0, 2.5], [39, 41, 4, 5.4], [44, 46, 4, 5.4]])
     .wall(32, 30, 32, 52, 0, T, "brick", "lockhouse", [[35, 38, 0, 2.4], [36, 38, 4, 5.4], [44, 46, 4, 5.4]]).wall(48, 30, 48, 52, -0.3, T, "brick", "lockhouse", [[42, 44, 0, 2.4], [43, 45, 4, 5.4]]).gable(32, 30, 48, 52, T, 5.4, "z", "wood", "thatch", 0.6);
   k.box(32, 30, 46, 52, U - 0.22, U, "wood", "planks").box(46, 30, 48, 32, U - 0.22, U, "wood", "planks").box(46, 38, 48, 52, U - 0.22, U, "wood", "planks").ramp(46, 32, 48, 38, "z", 0, U, "wood", "woodstairs", 0).rail(46, 32, 46, 38, U).rail(46, 32, 48, 32, U).slopeRail("z", 46, 32, 38, 0, U);
-  k.wall(32, 40, 38, 40, 0, U - 0.22, "brick", "whitewash", [[34, 36, 0, 2.2]], 0.2).wall(38, 40, 48, 40, 0, U - 0.22, "wood", "boards", [[42, 44, 0, 2.2]], 0.12);
+  k.wall(32, 40, 38, 40, 0, U - 0.22, "brick", "whitewash", [[34, 36, 0, 2.2], [36.9, 37.7, 1.3, 1.9]], 0.2).wall(38, 40, 48, 40, 0, U - 0.22, "wood", "boards", [[42, 44, 0, 2.2]], 0.12);
   k.ramp(43, 46, 48, 48, "x", 0, -2.4, "concrete", "stonestairs", -2.6).rail(43, 46, 48, 46, 0).rail(43, 48, 48, 48, 0);
   k.crate(33, 33, 34.4, 34.4, 1.2).cask(45, 41).crate(36, 48, 38, 50).crate(33, 44, 34, 47, 1).crate(36, 42, 38, 43, 1.1, U).crate(41, 33, 43, 34, 1.1, U).crate(33, 49, 35, 50.5, 1.1, U).box(39.8, 45, 40.2, 45.4, U, T, "wood", "post").box(39.8, 36, 40.2, 36.4, U, T, "wood", "post");
 
@@ -84,8 +84,12 @@ export function buildSiel(): MapDef {
   const cells = grid.flatMap((row) => row.map((ch) => GROUND[ch]));
   const pts = (x0: number, z0: number, n: number, dx: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * dx + 0.5, z: z0 + 0.5 }));
   const B = (l: number[][]) => l.map(([x, z, y]) => (y === undefined ? { x, z } : { x, z, y }));
+  // ---------- movable world ----------
+  k.hang("door", 32, 36.5, 1, 1, "wood", "planks").hang("door", 35, 40, 1, 1, "wood", "planks").hang("door", 43, 40, 1, 1, "wood", "planks").hang("door", 48, 43, 1, -1, "wood", "planks").hang("vent", 37.3, 40, 1.6, 1, "grate", "vent").glaze();
+  k.put("bucket", [33.2, 24.4], [44.2, 22.4], [7.4, 53], [57, 32.6], [21.6, 28.4], [40.6, 50.8]).put("carton", [46.6, 13.4], [23.4, 31.6], [9.4, 57.4], [66.8, 26.4], [36.6, 69], [35, 47.4]).put("can", [30.6, 22], [44, 30.8], [60.4, 46.6], [39.4, 60], [5.6, 72], [16.4, 23]);
+
   return {
-    id: "siel", name: "Siel", style: "solids", w, d, cells, solids: k.s, openings: k.open, aim: { x: 40, z: 84 },
+    id: "siel", name: "Siel", style: "solids", w, d, cells, solids: k.s, openings: k.open, parts: k.parts, loose: k.loose, aim: { x: 40, z: 84 },
     lanes: {
       A: [B([[6, 80], [6, 50], [8, 37]]), B([[40, 82], [40, 54], [35, 44], [33, 36], [14, 37], [8, 36]]), B([[40, 82], [40, 50], [41, 32], [34, 23], [29, 22]])],
       B: [B([[63, 84], [64, 66], [62, 45], [61, 39]]), B([[40, 82], [40, 54], [42, 47], [50, 47, -2.4], [68, 47, -2.4], [69, 36]]), B([[69, 86], [69, 60, -2.4], [69, 44, -2.4], [69, 35]]), B([[40, 82], [40, 50], [41, 32], [46, 24], [51, 24]])],
