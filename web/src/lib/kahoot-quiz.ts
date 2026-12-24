@@ -177,10 +177,10 @@ export function pickQuizAnswer(
       const ok = item.choices.map((c, i) => (c.correct ? i : -1)).filter((i) => i >= 0 && i < max);
       if (!ok.length) return null;
       const idx = ok[Math.min(ok.length - 1, Math.floor(r * ok.length))];
-      // True/false uses only two shapes: choice 0 (True) is the blue diamond, choice 1 (False) the red triangle.
-      const color = q.layout === "TRUE_FALSE" ? (idx + 1) % 2 : idx;
-      if (color < 0 || color >= max) return null;
-      return { kind: "choice", color: color as BotColor };
+      // True/false shows choice 0 (True) as the blue diamond and choice 1 (False) as the red triangle, but Kahoot still
+      // expects the plain choice index as answer (0 = True, 1 = False) – checked live against the host's answer counts.
+      if (idx < 0 || idx >= max) return null;
+      return { kind: "choice", color: idx as BotColor };
     }
     case "multi": {
       if (q.type !== "multiple_select_quiz") return null;
