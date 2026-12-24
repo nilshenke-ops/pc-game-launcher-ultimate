@@ -53,6 +53,8 @@ export class Nav {
   /** Nearest standing place to a point: the same cell and storey first, then around it. */
   near(x: number, z: number, y?: number): number {
     const cx = Math.floor(x), cz = Math.floor(z); let b = -1, bd = 1e9;
+    // first the own storey: next to a box on the upper deck the free floor right below must not win
+    if (y !== undefined) { for (let r = 0; r < 3 && b < 0; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dz)) !== r || cx + dx < 0 || cx + dx >= this.w.w) continue; for (const n of this.at[(cz + dz) * this.w.w + cx + dx] ?? []) { const h = Math.abs(this.y[n] - y), d = Math.hypot(cx + dx + 0.5 - x, cz + dz + 0.5 - z) + h * (this.y[n] > y + 0.6 ? 3 : 1); if (h < 1.7 && d < bd) { bd = d; b = n; } } } if (b >= 0) return b; }
     for (let r = 0; r < 7 && b < 0; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dz)) !== r || cx + dx < 0 || cx + dx >= this.w.w) continue; for (const n of this.at[(cz + dz) * this.w.w + cx + dx] ?? []) { const h = y === undefined ? this.y[n] * 0.5 : Math.abs(this.y[n] - y) * (this.y[n] > y + 0.6 ? 3 : 1), d = Math.hypot(dx, dz) + h; if ((y === undefined || h < 4 || r > 2) && d < bd) { bd = d; b = n; } } }
     return b;
   }

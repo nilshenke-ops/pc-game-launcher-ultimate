@@ -13,7 +13,9 @@ const CARGO: Tint[] = [[0.30, 0.055, 0.03, BOX], [0.03, 0.10, 0.22, BOX], [0.035
 const at = (t: Tint, a: number): Tint => [t[0], t[1], t[2], a];
 
 export function buildYard(c: Site) { new Yard(c).run(); }
-class Yard extends Village {
+export class Yard extends Village {
+  /** Colours of the sheet halls nobody can enter. */
+  protected sheets: Tint[] = [[0.11, 0.22, 0.24, SHEET], [0.29, 0.32, 0.32, SHEET], [0.33, 0.10, 0.06, SHEET]];
   // ---------- ground ----------
   protected override ground() {
     const { w, G } = this, W = w.w, D = w.d, used = new Uint8Array(W * D), roofed = w.m.zones.filter((q) => q.inside);
@@ -27,7 +29,7 @@ class Yard extends Village {
   }
   protected override bank(): [Geo, Tint] { return [this.G.concrete, [0.72, 0.75, 0.70, 0]]; }
   /** Lines on the floor: site frames, edge of the dock, crane rails, zebra at the gates. */
-  private paint() {
+  protected paint() {
     const { G } = this, q = (x0: number, z0: number, x1: number, z1: number, t: Tint, g: Geo = G.steel, y = 0.008) => g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [0, 1, 0], [x0, z1, x1, z1, x1, z0, x0, z0], t);
     for (const s of this.w.m.sites) { const { x0, z0, x1, z1 } = s.rect, b = 0.14; for (const r of [[x0, z0, x1, z0 + b], [x0, z1 - b, x1, z1], [x0, z0, x0 + b, z1], [x1 - b, z0, x1, z1]]) q(r[0], r[1], r[2], r[3], YELLOW); }
     q(12.2, 49, 12.36, 88, YELLOW); q(12.2, 76.4, 34, 76.56, YELLOW); for (const x of [55.9, 78.1]) for (const o of [-0.09, 0.05]) q(x + o, 13, x + o + 0.05, 37.5, [0.4, 0.4, 0.4, 0], G.metal);
@@ -76,11 +78,11 @@ class Yard extends Village {
     if (!hull) { const g = wallFrame(isX, isX ? (dir > 0 ? s.x0 : s.x1) : dir > 0 ? s.z0 : s.z1, -dir), i = !flip ? -b : a, j = !flip ? -a : b; if (s.y0 < 0.1) this.G.concrete.box(g, i, j, 0, Math.min(0.5, s.y1), 0, 0.05, CONCRETE); if (s.y1 > 8.9) S.box(g, i, j, s.y1 - 0.3, s.y1 + 0.05, 0, 0.12, at(HALL, 0)); }
   }
   /** Rolled steel section: two flanges and a web. */
-  private beam(s: Solid, t: Tint) {
+  protected beam(s: Solid, t: Tint) {
     const S = this.G.steel, W = s.x1 - s.x0, D = s.z1 - s.z0, H = s.y1 - s.y0, k = 0.05; if (H > W && H > D) { const m = (s.x0 + s.x1) / 2; S.box(F0, s.x0, s.x1, s.y0, s.y1, s.z0, s.z0 + k, t); S.box(F0, s.x0, s.x1, s.y0, s.y1, s.z1 - k, s.z1, t); S.box(F0, m - k / 2, m + k / 2, s.y0, s.y1, s.z0, s.z1, shade(t, 0.8)); for (const y of [s.y0, s.y1 - 0.06]) S.box(F0, s.x0 - 0.1, s.x1 + 0.1, y, y + 0.06, s.z0 - 0.1, s.z1 + 0.1, t); if (s.y0 < 0.1) for (let i = 0; i < 6; i++) for (const z of [s.z0 - 0.004, s.z1 + 0.004 - 0.012]) S.box(F0, s.x0 - 0.004, s.x1 + 0.004, 0.2 + i * 0.2, 0.4 + i * 0.2, z, z + 0.012, i % 2 ? DARK : YELLOW); return; }
     S.box(F0, s.x0, s.x1, s.y1 - k, s.y1, s.z0, s.z1, t); S.box(F0, s.x0, s.x1, s.y0, s.y0 + k, s.z0, s.z1, t); if (W > D) { const m = (s.z0 + s.z1) / 2; S.box(F0, s.x0, s.x1, s.y0, s.y1, m - 0.03, m + 0.03, shade(t, 0.8)); for (let x = s.x0; x <= s.x1; x += 1.5) S.box(F0, x - 0.015, x + 0.015, s.y0, s.y1, s.z0, s.z1, shade(t, 0.9)); } else { const m = (s.x0 + s.x1) / 2; S.box(F0, m - 0.03, m + 0.03, s.y0, s.y1, s.z0, s.z1, shade(t, 0.8)); for (let z = s.z0; z <= s.z1; z += 1.5) S.box(F0, s.x0, s.x1, s.y0, s.y1, z - 0.015, z + 0.015, shade(t, 0.9)); this.G.metal.box(F0, m - 0.04, m + 0.04, s.y1, s.y1 + 0.08, s.z0, s.z1, [0.8, 0.8, 0.8, 0]); }
   }
-  private container(s: Solid, id: number) {
+  protected container(s: Solid, id: number) {
     const S = this.G.steel, W = s.x1 - s.x0, D = s.z1 - s.z0, X = W > D, t = CARGO[Math.floor(rnd(id, 4) * CARGO.length)], c = at(t, 0), k = 0.09, i = 0.035; S.box(F0, s.x0 + i, s.x1 - i, s.y0 + 0.06, s.y1 - i, s.z0 + i, s.z1 - i, t, 0, false, id);
     for (const x of [s.x0, s.x1 - k]) for (const z of [s.z0, s.z1 - k]) S.box(F0, x, x + k, s.y0, s.y1, z, z + k, c, 0.01); for (const y of [s.y0, s.y1 - k]) { for (const z of [s.z0, s.z1 - k]) S.box(F0, s.x0, s.x1, y, y + k, z, z + k, c, 0.01); for (const x of [s.x0, s.x1 - k]) S.box(F0, x, x + k, y, y + k, s.z0, s.z1, c, 0.01); }
     const door = rnd(id, 7) < 0.5 ? 1 : -1, f = X ? wallFrame(true, door > 0 ? s.x1 : s.x0, door) : wallFrame(false, door > 0 ? s.z1 : s.z0, door), flip = X ? door > 0 : door < 0, a0 = X ? s.z0 : s.x0, a1 = X ? s.z1 : s.x1, a = flip ? -a1 : a0, b = flip ? -a0 : a1, m = (a + b) / 2;
@@ -92,13 +94,13 @@ class Yard extends Village {
     for (const [l, d] of [[a, -1], [b, 1]] as const) for (const [r0, r1, k] of [[r * 0.32, r * 0.62, 0.9], [r * 0.62, r * 0.98, 1.1]] as const) for (let i = 0; i < n; i++) { const e = i / n * 6.2832, g = (i + 1) / n * 6.2832, q = [[r0, e], [r1, e], [r1, g], [r0, g]].map(([R, w]) => P(Math.cos(w) * R, r + Math.sin(w) * R, l)); G.steel.quad(q[0], q[1], q[2], q[3], X ? [0, 0, d] : [d, 0, 0], [0, r0, 0, r1, 0.1, r1, 0.1, r0], shade(t, k)); }
     for (const l of [a + (b - a) * 0.25, a + (b - a) * 0.75]) { const p: V3[] = []; for (let i = 0; i <= 20; i++) { const e = i / 20 * 6.2832; p.push(P(Math.cos(e) * (r + 0.004), r + Math.sin(e) * (r + 0.004), l)); } G.iron.tube(p, 0.012, 4); }
   }
-  private tubes(s: Solid, X: boolean, r: number, id: number) {
+  protected tubes(s: Solid, X: boolean, r: number, id: number) {
     const G = this.G, a0 = X ? s.z0 : s.x0, a1 = X ? s.z1 : s.x1, H = s.y1 - s.y0, n = Math.max(1, Math.floor((a1 - a0) / (2 * r))), m = Math.max(1, Math.floor(H / (2 * r))), da = (a1 - a0) / n, dy = H / m;
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = a0 + (i + 0.5) * da, y = s.y0 + (j + 0.5) * dy, t: Tint = [[0.24, 0.13, 0.08, 0], [0.09, 0.24, 0.25, 0], [0.34, 0.33, 0.30, 0]][Math.floor(rnd(i, j, id) * 3)] as Tint, R = Math.min(da, dy) / 2 * 0.97, o = rnd(i, j, id + 2) * 0.12, p: V3 = X ? [s.x0 + o, y, a] : [a, y, s.z0 + o], q: V3 = X ? [s.x1 - o, y, a] : [a, y, s.z1 - o]; G.steel.tube([p, q], R, 14, t); G.iron.tube([X ? [p[0] + 0.01, y, a] : [a, y, p[2] + 0.01], X ? [q[0] - 0.01, y, a] : [a, y, q[2] - 0.01]], R * 0.86, 12); for (const e of [p, q]) this.cap(e, R * 0.86, X, e === p ? -1 : 1); }
     if (s.y0 > 2) { const L = X ? s.x1 - s.x0 : s.z1 - s.z0; for (const k of [0.3, 0.7]) { const v = (X ? s.x0 : s.z0) + L * k; if (X) G.iron.box(F0, v - 0.05, v + 0.05, s.y0 - 0.1, s.y1 + 0.02, s.z0, s.z1); else G.iron.box(F0, s.x0, s.x1, s.y0 - 0.1, s.y1 + 0.02, v - 0.05, v + 0.05); } }
   }
   /** Dark round end of a pipe. */
-  private cap(p: V3, r: number, X: boolean, d: number) { const g = this.G.iron, n: V3 = X ? [d, 0, 0] : [0, 0, d], q = (a: number): V3 => X ? [p[0] + d * 0.002, p[1] + Math.sin(a) * r, p[2] + Math.cos(a) * r] : [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, p[2] + d * 0.002], c = g.vert(X ? [p[0] + d * 0.002, p[1], p[2]] : [p[0], p[1], p[2] + d * 0.002], n, 0, 0, [1, 1, 1, 0]), l: number[] = []; for (let i = 0; i <= 12; i++) l.push(g.vert(q(i / 12 * 6.2832), n, 0, 0, [1, 1, 1, 0])); const f = (d > 0) !== X; for (let i = 0; i < 12; i++) g.idx.push(...(f ? [c, l[i], l[i + 1]] : [c, l[i + 1], l[i]])); }
+  protected cap(p: V3, r: number, X: boolean, d: number) { const g = this.G.iron, n: V3 = X ? [d, 0, 0] : [0, 0, d], q = (a: number): V3 => X ? [p[0] + d * 0.002, p[1] + Math.sin(a) * r, p[2] + Math.cos(a) * r] : [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, p[2] + d * 0.002], c = g.vert(X ? [p[0] + d * 0.002, p[1], p[2]] : [p[0], p[1], p[2] + d * 0.002], n, 0, 0, [1, 1, 1, 0]), l: number[] = []; for (let i = 0; i <= 12; i++) l.push(g.vert(q(i / 12 * 6.2832), n, 0, 0, [1, 1, 1, 0])); const f = (d > 0) !== X; for (let i = 0; i < 12; i++) g.idx.push(...(f ? [c, l[i], l[i + 1]] : [c, l[i + 1], l[i]])); }
 
   // ---------- roofs ----------
   /** Saw-tooth roof: sheet on the slope, glazing on the steep side, trusses below. */
@@ -113,7 +115,7 @@ class Yard extends Village {
   }
 
   // ---------- cranes ----------
-  private hook(x: number, y0: number, y1: number, z: number) { const { G } = this; for (const o of [-0.12, 0.12]) G.iron.tube([[x + o, y0, z], [x + o * 0.5, y1 + 0.5, z]], 0.02, 5); G.steel.box(F0, x - 0.2, x + 0.2, y1 + 0.1, y1 + 0.6, z - 0.12, z + 0.12, YELLOW, 0.03); const p: V3[] = []; for (let i = 0; i <= 14; i++) { const a = -0.6 + i / 14 * 4.6; p.push([x + Math.sin(a) * 0.2, y1 - 0.12 + Math.cos(a) * 0.2, z]); } G.iron.tube(p, 0.045, 8); }
+  protected hook(x: number, y0: number, y1: number, z: number) { const { G } = this; for (const o of [-0.12, 0.12]) G.iron.tube([[x + o, y0, z], [x + o * 0.5, y1 + 0.5, z]], 0.02, 5); G.steel.box(F0, x - 0.2, x + 0.2, y1 + 0.1, y1 + 0.6, z - 0.12, z + 0.12, YELLOW, 0.03); const p: V3[] = []; for (let i = 0; i <= 14; i++) { const a = -0.6 + i / 14 * 4.6; p.push([x + Math.sin(a) * 0.2, y1 - 0.12 + Math.cos(a) * 0.2, z]); } G.iron.tube(p, 0.045, 8); }
   private bridge(s: Solid) {
     const { G } = this, S = G.steel; for (const z of [s.z0, s.z1 - 0.32]) { S.box(F0, s.x0, s.x1, s.y0 + 0.15, s.y1 - 0.15, z, z + 0.32, YELLOW, 0.02); for (let x = s.x0 + 1; x < s.x1; x += 2) S.box(F0, x - 0.02, x + 0.02, s.y0 + 0.15, s.y1 - 0.15, z - 0.03, z + 0.35, shade(YELLOW, 0.85)); }
     for (const x of [s.x0, s.x1 - 0.5]) S.box(F0, x, x + 0.5, s.y0, s.y0 + 0.4, s.z0 - 0.5, s.z1 + 0.5, DARK, 0.03); const x = 20.5; S.box(F0, x - 0.7, x + 0.7, s.y1 - 0.15, s.y1 + 0.45, s.z0 + 0.1, s.z1 - 0.1, [0.05, 0.16, 0.17, 0], 0.03); this.hook(x, s.y1 - 0.2, 5.2, (s.z0 + s.z1) / 2);
@@ -149,8 +151,8 @@ class Yard extends Village {
   }
 
   // ---------- buildings nobody can enter ----------
-  private block(s: Solid, k: number, id: number) {
-    const { G } = this, S = G.steel, g = k === 1 ? G.brick : k === 0 ? S : G.concrete, tint: Tint = k === 1 ? [0.86, 0.72, 0.66, 0] : k === 0 ? ([[0.11, 0.22, 0.24, SHEET], [0.29, 0.32, 0.32, SHEET], [0.33, 0.10, 0.06, SHEET]] as Tint[])[Math.floor(rnd(id, 3) * 3)] : CONCRETE; g.box(F0, s.x0, s.x1, s.y0, s.y1, s.z0, s.z1, tint);
+  protected block(s: Solid, k: number, id: number) {
+    const { G } = this, S = G.steel, g = k === 1 ? G.brick : k === 0 ? S : G.concrete, tint: Tint = k === 1 ? [0.86, 0.72, 0.66, 0] : k === 0 ? this.sheets[Math.floor(rnd(id, 3) * 3)] : CONCRETE; g.box(F0, s.x0, s.x1, s.y0, s.y1, s.z0, s.z1, tint);
     if (k === 3) return; S.box(F0, s.x0 - 0.06, s.x1 + 0.06, s.y1 - 0.22, s.y1 + 0.08, s.z0 - 0.06, s.z1 + 0.06, GREY); if (k !== 1) G.concrete.box(F0, s.x0 - 0.04, s.x1 + 0.04, 0, 0.6, s.z0 - 0.04, s.z1 + 0.04, shade(CONCRETE, 0.9));
     for (const [x, v, d, a, b] of [[true, s.x1, 1, s.z0, s.z1], [true, s.x0, -1, s.z0, s.z1], [false, s.z1, 1, s.x0, s.x1], [false, s.z0, -1, s.x0, s.x1]] as const) {
       const f = wallFrame(x, v, d), flip = x ? d > 0 : d < 0, L = b - a, n = Math.floor(L / 3.4); if (!n) continue; for (let i = 0; i < n; i++) {
@@ -161,7 +163,7 @@ class Yard extends Village {
     }
   }
   /** Steel-framed factory window. */
-  private lights(f: Frame, c: number, hw: number, y0: number, y1: number) { const { G } = this; if (y1 - y0 < 0.8) return; G.glass.face(f, c - hw, c + hw, y0, y1, 0.012); const n = 4, m = Math.max(2, Math.round((y1 - y0) / 0.55)); for (let i = 0; i <= n; i++) { const s = c - hw + 2 * hw * i / n; G.iron.thin(f, s - 0.018, s + 0.018, y0, y1, 0, 0.04); } for (let i = 0; i <= m; i++) { const y = y0 + (y1 - y0) * i / m; G.iron.thin(f, c - hw, c + hw, y - 0.018, y + 0.018, 0, 0.04); } G.concrete.box(f, c - hw - 0.1, c + hw + 0.1, y0 - 0.1, y0, 0, 0.1, CONCRETE, 0.01); }
+  protected lights(f: Frame, c: number, hw: number, y0: number, y1: number) { const { G } = this; if (y1 - y0 < 0.8) return; G.glass.face(f, c - hw, c + hw, y0, y1, 0.012); const n = 4, m = Math.max(2, Math.round((y1 - y0) / 0.55)); for (let i = 0; i <= n; i++) { const s = c - hw + 2 * hw * i / n; G.iron.thin(f, s - 0.018, s + 0.018, y0, y1, 0, 0.04); } for (let i = 0; i <= m; i++) { const y = y0 + (y1 - y0) * i / m; G.iron.thin(f, c - hw, c + hw, y - 0.018, y + 0.018, 0, 0.04); } G.concrete.box(f, c - hw - 0.1, c + hw + 0.1, y0 - 0.1, y0, 0, 0.1, CONCRETE, 0.01); }
   /** Closed roller gate with hazard edge. */
   private gate(f: Frame, c: number, hw: number, h: number, r: number) { const S = this.G.steel, t: Tint = r < 0.1 ? [0.36, 0.37, 0.35, 0] : [0.05, 0.17, 0.17, 0]; for (let y = 0.05; y < h - 0.01; y += 0.2) S.box(f, c - hw, c + hw, y, y + 0.185, 0, 0.03, shade(t, 0.92 + rnd(y, c) * 0.12)); for (const e of [-1, 1]) for (let i = 0; i < 9; i++) S.box(f, c + e * (hw + 0.08) - 0.08, c + e * (hw + 0.08) + 0.08, i * h / 9, (i + 1) * h / 9, 0, 0.07, i % 2 ? DARK : YELLOW); S.box(f, c - hw - 0.16, c + hw + 0.16, h, h + 0.32, 0, 0.26, GREY, 0.02); }
   /** Enamelled yard lamp on a bent arm. */
@@ -188,5 +190,5 @@ class Yard extends Village {
     const y = h * 0.78 + 1, L = h * 0.95; for (const s of [-0.9, 0.9]) { B([s, y, 2], [s * 0.3, y + h * 0.42, L], 0.32); B([s, y + 1.8, 1.4], [s * 0.3, y + h * 0.42 + 0.3, L], 0.24); } for (let i = 0; i < 12; i++) { const a = i / 12, b = (i + 1) / 12, p = (u: number, s: number): V3 => [s * 0.9 * (1 - u * 0.66), y + h * 0.42 * u, 2 + (L - 2) * u]; B(p(a, -1), p(b, 1), 0.12); } B([0, y + 1.5, -2], [0, y + h * 0.3, -1], 0.4); this.G.iron.tube([F.p(0, y + h * 0.3, -1), F.p(0, y + h * 0.42, L)], 0.06, 5); this.G.iron.tube([F.p(0, y + h * 0.42, L), F.p(0, h * 0.35, L)], 0.05, 5); S.box(F, -0.4, 0.4, h * 0.35 - 0.9, h * 0.35, L - 0.3, L + 0.3, YELLOW, 0.03);
   }
   /** Brick chimney with white rings. */
-  private stack(x: number, z: number, h: number) { const G = this.G; G.brick.lathe(x, z, [[2, -0.3], [1.2, h]], 24, [0.86, 0.7, 0.62, 0]); for (const k of [0.8, 0.9]) G.concrete.lathe(x, z, [[2 - 0.8 * k + 0.03, h * k], [2 - 0.8 * (k + 0.04) + 0.03, h * (k + 0.04)]], 24, [1.4, 1.4, 1.35, 0]); G.iron.lathe(x, z, [[1.35, h], [1.35, h + 0.3], [0.9, h + 0.3]], 24); }
+  protected stack(x: number, z: number, h: number) { const G = this.G; G.brick.lathe(x, z, [[2, -0.3], [1.2, h]], 24, [0.86, 0.7, 0.62, 0]); for (const k of [0.8, 0.9]) G.concrete.lathe(x, z, [[2 - 0.8 * k + 0.03, h * k], [2 - 0.8 * (k + 0.04) + 0.03, h * (k + 0.04)]], 24, [1.4, 1.4, 1.35, 0]); G.iron.lathe(x, z, [[1.35, h], [1.35, h + 0.3], [0.9, h + 0.3]], 24); }
 }

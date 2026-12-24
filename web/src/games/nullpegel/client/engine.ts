@@ -19,6 +19,7 @@ import { picture, skyEnv, weaponReady } from "./assets";
 import { goods } from "./infos";
 import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
+import { stormSky } from "./storm";
 import { Actors, ready } from "./actors";
 import { drawCross } from "./xhair";
 import { Drill, POSES } from "../sim/drill";
@@ -84,16 +85,20 @@ export class Engine {
   private envRT: THREE.WebGLRenderTarget | null = null;
   /** Sky picture and matching light for reflections, turned so that the sun in the picture is the sun of the map. */
   private buildSky() {
-    const look = LOOKS[this.mapId], turn = 0.595 - (Math.atan2(look.sun[2], look.sun[0]) / (Math.PI * 2) + 0.5);
+    const look = LOOKS[this.mapId], dusk = look.sky === "dusk", turn = (dusk ? 0.607 : 0.595) - (Math.atan2(look.sun[2], look.sun[0]) / (Math.PI * 2) + 0.5);
     if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); (this.sky.material as THREE.Material).dispose(); this.envRT?.dispose(); }
+    if (look.storm) { // own sky and the light that comes from it
+      const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), stormSky(look, false)); sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.scene.fog = new THREE.Fog(...look.fog);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), stormSky(look, true)), room = new THREE.Scene(); room.add(dome); const pm = new THREE.PMREMGenerator(this.renderer); this.envRT = pm.fromScene(room, 0.02); this.envMap = this.envRT.texture; this.scene.environment = this.envMap; this.scene.environmentIntensity = look.ambient; pm.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); return;
+    }
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, map: { value: picture("sky") }, turn: { value: turn } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { uPost: POST, map: { value: picture(look.sky ?? "sky") }, turn: { value: turn }, veil: { value: look.smog ? 0.42 : 0 }, haze: { value: look.smog ? new THREE.Vector4(...look.smog, 0.95) : dusk ? new THREE.Vector4(0.86, 0.66, 0.47, 0.42) : new THREE.Vector4(0.80, 0.87, 0.93, 0.75) } },
       vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
-      fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float turn; varying vec3 vD; void main(){ vec3 d = normalize(vD); float u = atan(d.z, d.x) * 0.15915494 + 0.5 + turn, v = acos(clamp(d.y, -1.0, 1.0)) * 0.31830989 / 0.54;
-        vec3 c = pow(textureGrad(map, vec2(u, 1.0 - min(v, 0.995)), vec2(0.0002, 0.0), vec2(0.0, 0.0008)).rgb, vec3(1.0 / 2.2)); c = mix(c, vec3(0.80, 0.87, 0.93), smoothstep(0.16, -0.02, d.y) * 0.75); c = mix(c, c * vec3(0.86, 1.05, 1.08), smoothstep(0.02, 0.25, c.b - c.r)); gl_FragColor = vec4(npDisplay(c, 0.93), 1.0); }`,
+      fragmentShader: `${DISPLAY} uniform sampler2D map; uniform float turn; uniform vec4 haze; uniform float veil; varying vec3 vD; void main(){ vec3 d = normalize(vD); float u = atan(d.z, d.x) * 0.15915494 + 0.5 + turn, v = acos(clamp(d.y, -1.0, 1.0)) * 0.31830989 / 0.54;
+        vec3 c = pow(textureGrad(map, vec2(u, 1.0 - min(v, 0.995)), vec2(0.0002, 0.0), vec2(0.0, 0.0008)).rgb, vec3(1.0 / 2.2)); c = mix(c, haze.rgb, max(smoothstep(mix(0.16, 0.5, step(0.01, veil)), -0.02, d.y) * haze.a, veil)); c = mix(c, c * vec3(0.86, 1.05, 1.08), smoothstep(0.02, 0.25, c.b - c.r)); gl_FragColor = vec4(npDisplay(c, 0.93), 1.0); }`,
     }));
     sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.sky = sky; this.scene.fog = new THREE.Fog(...look.fog);
-    const src = skyEnv(), W = src.image.width, H = src.image.height, from = src.image.data as unknown as Uint16Array, to = new Uint16Array(from.length), off = Math.round((((turn % 1) + 1) % 1) * W);
+    const src = skyEnv(look.sky ?? "sky"), W = src.image.width, H = src.image.height, from = src.image.data as unknown as Uint16Array, to = new Uint16Array(from.length), off = Math.round((((turn % 1) + 1) % 1) * W);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, k = (y * W + (x + off) % W) * 4; for (let c = 0; c < 4; c++) to[i + c] = from[k + c]; }
     const t = new THREE.DataTexture(to, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.flipY = src.flipY; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     const pm = new THREE.PMREMGenerator(this.renderer); this.envRT = pm.fromEquirectangular(t); this.envMap = this.envRT.texture; this.scene.environment = this.envMap; this.scene.environmentIntensity = look.ambient; pm.dispose(); t.dispose();
@@ -112,7 +117,7 @@ export class Engine {
     for (const r of [a, b]) { this.scene.add(r.root); this.showcase.push(r.root); }
     this.placeShowcase();
   }
-  private placeShowcase() { const m = LOOKS[this.mapId].menu; [m.a, m.b].forEach(([x, z, ry], i) => { const o = this.showcase[i]; if (o) { o.position.set(x, 0, z); o.rotation.y = ry; } }); }
+  private placeShowcase() { const m = LOOKS[this.mapId].menu; [m.a, m.b].forEach(([x, z, ry], i) => { const o = this.showcase[i]; if (o) { o.position.set(x, m.y ?? 0, z); o.rotation.y = ry; } }); }
   ao: AoPass | null = null;
   /** Automatic adjustment while the frame rate stays low, one step at a time, dearest and least visible first:
    *  1 no corner shadows · 2 sun shadows drawn less often · 3 lower resolution · 4 no post chain (glow, 4× smoothing) · 5–6 still lower resolution.
@@ -343,14 +348,14 @@ export class Engine {
     const alpha = g ? Math.min(1, this.acc / TIMES.tick) : 0;
     this.updateCamera(dt, alpha);
     if (g) { this.actors.update(g, alpha, dt, this.viewer()?.id === this.me?.id && this.me?.alive ? this.me!.id : -1); this.updateSpotted(g); }
-    this.mapView.update(this.frameT, g ? g.floodLevel : -9); this.mapView.moving.update(dt, this.world, g?.loose ?? []);
+    this.weather(dt); this.mapView.update(this.frameT, g ? g.floodLevel : -9, this.camera.position, this.flashNow); this.mapView.moving.update(dt, this.world, g?.loose ?? []);
     this.fx.update(dt, g, g ? g.time : this.frameT, this.camera.position);
     tickSkins(this.frameT);
     if (this.me && g) { const scoped = this.isScoped(); this.vm.update(this.me, g, dt, this.mdx, this.mdy, this.settings.bob, scoped || this.spectating()); }
     else this.vm.root.visible = false;
     this.mdx = 0; this.mdy = 0; this.lightWeapon(dt); if (g && this.me) this.followNade(g, this.me, dt); else this.nadeEye.on = false;
     this.render(); if (this.burnt === 1) this.burnIn(); this.drawOverlay();
-    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z, false, c.y - 1); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) ? 0.7 : 0.25; this.ambientSounds(g); }
+    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z, false, c.y - 1); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) || this.world.m.zones.some((q) => q.inside && q.name === z) ? 0.7 : 0.25; this.ambientSounds(g); }
     for (const s of this.sounds) if (g && g.time >= s.at) { this.audio?.play(s.key, { vol: 0.8 }); s.at = Infinity; } this.sounds = this.sounds.filter((s) => s.at !== Infinity);
   }
   private sunDir = new THREE.Vector3(); private sunT = 0; private sunny = true;
@@ -359,10 +364,18 @@ export class Engine {
     if (!this.vm.root.visible) return; const l = this.mapView.sun, c = this.camera.position, d = this.sunDir.copy(l.position).sub(l.target.position).normalize();
     if (this.frameT > this.sunT) { this.sunT = this.frameT + 0.1; this.sunny = this.world.los(c.x, c.y - 0.2, c.z, c.x + d.x * 40, c.y + d.y * 40, c.z + d.z * 40, false); } this.vm.light(this.camera.quaternion, d, l.color, l.intensity, this.sunny, dt);
   }
+  private flashNow = 0; private boltT = 14; private thunderT = Infinity;
+  /** Far lightning now and then, the thunder a few seconds later. A soft glow in the clouds, no flicker. */
+  private weather(dt: number) {
+    const storm = LOOKS[this.mapId].storm; if (!storm) { this.flashNow = 0; this.audio?.rain(0); return; } const u = (this.sky!.material as THREE.ShaderMaterial).uniforms; u.uTime.value = this.frameT;
+    if (this.frameT > this.boltT) { this.boltT = this.frameT + 24 + Math.random() * 30; this.flashNow = 0.75; this.thunderT = this.frameT + 1.6 + Math.random() * 2.4; } this.flashNow = Math.max(0, this.flashNow - dt * 1.5); u.uFlash.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : this.flashNow; if (!u.uFlash.value) this.flashNow = Math.min(this.flashNow, 0);
+    if (this.frameT > this.thunderT) { this.thunderT = Infinity; this.audio?.play("thunder", { vol: 0.5, rate: 0.85 + Math.random() * 0.3, verb: 0.4 }); }
+    this.audio?.rain(1 - (this.audio.indoor > 0.5 ? 0.6 : 0));
+  }
   private gullT = 0; private dripT = 0;
   private ambientSounds(g: Game) {
     if (!this.audio) return; const c = this.camera.position;
-    if (this.frameT > this.gullT) { this.gullT = this.frameT + 6 + Math.random() * 10; this.audio.play("gull", { x: c.x + (Math.random() - 0.5) * 40, y: 12, z: c.z + (Math.random() - 0.5) * 40, vol: 0.6, range: 90, noOcclude: true, verb: 0.2 }); }
+    if (this.frameT > this.gullT && !LOOKS[this.mapId].storm) { this.gullT = this.frameT + 6 + Math.random() * 10; this.audio.play("gull", { x: c.x + (Math.random() - 0.5) * 40, y: 12, z: c.z + (Math.random() - 0.5) * 40, vol: 0.6, range: 90, noOcclude: true, verb: 0.2 }); }
     if (this.frameT > this.dripT) { this.dripT = this.frameT + 0.6 + Math.random() * 2; if (this.audio.indoor > 0.5) this.audio.play("drip", { x: c.x + (Math.random() - 0.5) * 8, y: 3, z: c.z + (Math.random() - 0.5) * 8, vol: 0.5, range: 15, verb: 0.6 }); }
     // music: tension in the last 10 seconds / planted under 10 s
     const left = g.phase === "live" ? g.phaseEnd - g.time : g.phase === "planted" ? g.res.fuseEnd - g.time : 99;
@@ -631,7 +644,7 @@ export class Engine {
     const l = s[s.length - 1], off = Math.hypot(l.right + l.mouseRight, l.up + l.mouseUp); c.font = "600 12px system-ui, sans-serif"; c.textAlign = "center"; c.fillStyle = "#f4f1e4"; c.fillText(this.L(`Abweichung ${off.toFixed(1).replace(".", ",")}°`, `Off by ${off.toFixed(1)}°`), cx, y + h + 16);
   }
   private drawMinimap(c: CanvasRenderingContext2D, W: number, H: number, g: Game, me: Player) {
-    const o = this.settings.radar, size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, k = 2.6 / 3 * o.zoom, mm = this.mapView.minimap, half = size / 2, own = me.alive ? me : v, turn = o.fixed ? 0 : this.yaw;
+    const o = this.settings.radar, size = W < 600 ? 96 : Math.min(210, Math.max(120, Math.min(W, H) * 0.24)), x0 = 14, y0 = 14, v = this.viewer()!, k = 2.6 / 3 * o.zoom, mm = this.mapView.minimapUp && v.y > this.world.m.deck! * 0.62 ? this.mapView.minimapUp : this.mapView.minimap, half = size / 2, own = me.alive ? me : v, turn = o.fixed ? 0 : this.yaw;
     const shape = () => { c.beginPath(); if (o.square) c.rect(x0, y0, size, size); else c.arc(x0 + half, y0 + half, half, 0, Math.PI * 2); };
     c.save(); shape(); c.fillStyle = `rgba(6,22,26,${o.back})`; c.fill(); c.clip();
     c.translate(x0 + half, y0 + half); c.rotate(turn); c.scale(k, k);

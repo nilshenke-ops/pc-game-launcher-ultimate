@@ -1,0 +1,12 @@
+// Ten places, three rotating automatic ones, in the browser's own database.
+export interface SlotInfo { id: string; name: string; time: number; sec: number; mode: string; stage: number; machines: number; img?: string; size: number }
+const DB = "gezeitenwerk", V = 1; let db: Promise<IDBDatabase> | null = null; const mem = new Map<string, { info: SlotInfo; data: string }>(); export let volatileStore = false;
+const open = () => (db ??= new Promise<IDBDatabase>((ok, bad) => { const r = indexedDB.open(DB, V); r.onupgradeneeded = () => { r.result.createObjectStore("info", { keyPath: "id" }); r.result.createObjectStore("data"); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); db = null; }; ok(r.result); }; r.onerror = () => bad(r.error); r.onblocked = () => bad(new Error("blocked")); }));
+const run = async <T>(mode: IDBTransactionMode, f: (i: IDBObjectStore, d: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> => { const c = await open(); return new Promise((ok, bad) => { const tx = c.transaction(["info", "data"], mode), q = f(tx.objectStore("info"), tx.objectStore("data")); tx.oncomplete = () => ok(q ? q.result : undefined); tx.onerror = tx.onabort = () => bad(tx.error ?? new Error("abort")); }); };
+const guard = async <T>(f: () => Promise<T>, alt: () => T): Promise<T> => { try { return await f(); } catch (e) { if ((e as Error)?.name === "QuotaExceededError") throw e; volatileStore = true; return alt(); } };
+export const SLOTS = 10, AUTOS = 3;
+export const listSaves = () => guard(async () => ((await run("readonly", (i) => i.getAll() as IDBRequest<SlotInfo[]>)) ?? []).sort((a, b) => b.time - a.time), () => [...mem.values()].map((x) => x.info));
+export const writeSave = (info: SlotInfo, data: string) => guard(async () => { await run("readwrite", (i, d) => { i.put(info); d.put(data, info.id); }); }, () => { mem.set(info.id, { info, data }); });
+export const readSave = (id: string) => guard(async () => run("readonly", (_, d) => d.get(id) as IDBRequest<string>), () => mem.get(id)?.data);
+export const dropSave = (id: string) => guard(async () => { await run("readwrite", (i, d) => { i.delete(id); d.delete(id); }); }, () => { mem.delete(id); });
+export const nextAuto = (l: SlotInfo[]) => { const a = l.filter((s) => s.id.startsWith("auto")); for (let i = 0; i < AUTOS; i++) if (!a.some((s) => s.id === `auto${i}`)) return `auto${i}`; return a.sort((x, y) => x.time - y.time)[0].id; };

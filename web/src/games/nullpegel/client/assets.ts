@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 
-export const SURFACES = ["stone", "gravel", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass"] as const;
+export const SURFACES = ["stone", "gravel", "roof", "planks", "beams", "cloth", "metal", "brick", "brick2", "thatch", "concrete", "klinker", "grass", "sand"] as const;
 export type Surface = (typeof SURFACES)[number];
 export const PROPS = ["cask", "drum", "lantern", "ship"] as const;
 export type Prop = (typeof PROPS)[number];
@@ -14,10 +14,11 @@ export const GUNS = ["moewe", "krabbe", "anker", "stint", "kescher", "lotse", "b
 /** Weapons that come later: the files are fetched quietly once the game runs, and unpacked when somebody really holds one. */
 export const LATER = ["sprotte", "zwilling", "lachs", "aal", "flunder", "hering", "poller", "zitterrochen", "seeschwalbe", "barsch", "nebelkraehe", "dorsch", "qualle", "schwarm", "brandungsbrecher", "stummel", "schott", "kutter", "barkasse", "lotse_s", "harpune", "sextant", "sturmflut", "deichgraf", "nebelhorn"] as const;
 
-const tex = new Map<string, THREE.Texture>(), glb = new Map<string, THREE.Group>(); let env: THREE.DataTexture | null = null;
+const tex = new Map<string, THREE.Texture>(), glb = new Map<string, THREE.Group>(); const env = new Map<string, THREE.DataTexture>();
+/** Skies: midday and evening. */ export type Sky = "sky" | "dusk"; const SKIES: Sky[] = ["sky", "dusk"];
 export const surface = (n: Surface, k: "c" | "n") => tex.get(`${n}_${k}`)!;
-export const picture = (n: "sky") => tex.get(n)!;
-export const skyEnv = () => env!;
+export const picture = (n: Sky) => tex.get(n)!;
+export const skyEnv = (n: Sky) => env.get(n)!;
 /** The loaded scene of a model. Shared: clone it before changing anything. */
 export const model = (n: string) => { const g = glb.get(n); if (!g) throw new Error(`Nullpegel: Modell „${n}“ fehlt`); return g; };
 export const ready = () => job !== null && done;
@@ -54,14 +55,14 @@ async function run() {
   // phones and tablets have their own files with half the picture size: a quarter of the graphics memory and less than half the download
   const phone = small(), base = `${import.meta.env.BASE_URL}nullpegel/${phone ? "s/" : ""}`, manager = new THREE.LoadingManager(), gl = new GLTFLoader(manager), img = new THREE.ImageBitmapLoader(manager);
   gl.setMeshoptDecoder(MeshoptDecoder);
-  let n = 0; const total = SURFACES.length * 2 + 2 + PROPS.length + PEOPLE.length + GUNS.length, tick = () => { n++; for (const f of listeners) f(n / total); };
+  let n = 0; const total = SURFACES.length * 2 + SKIES.length * 2 + PROPS.length + PEOPLE.length + GUNS.length, tick = () => { n++; for (const f of listeners) f(n / total); };
   const picture = async (name: string, srgb: boolean) => {
     img.setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
     const t = new THREE.Texture(await img.loadAsync(`${base}${name}.webp`)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = phone ? 4 : 8; t.needsUpdate = true; tex.set(name, t); tick();
   };
   await Promise.all([
-    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), picture("sky", true),
-    new HDRLoader(manager).loadAsync(`${base}sky_env.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; env = t; tick(); }),
+    ...SURFACES.flatMap((s) => [picture(`${s}_c`, true), picture(`${s}_n`, false)]), ...SKIES.map((n) => picture(n, true)),
+    ...SKIES.map((n) => new HDRLoader(manager).loadAsync(`${base}${n}_env.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; env.set(n, t); tick(); })),
     ...[...PROPS, ...PEOPLE, ...GUNS].map(async (m) => { const g = (await gl.loadAsync(`${base}${m}.glb`)).scene; tidy(g, phone); glb.set(m, g); tick(); }),
   ]);
 }

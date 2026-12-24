@@ -6,22 +6,25 @@ type V3 = [number, number, number];
 export interface Look {
   /** Direction to the sun (also where it stands in the sky picture), its colour and power, sky/ground light. */
   sun: V3; sunColor: number; sunPower: number; hemi: [number, number, number]; ambient: number; fog: [number, number, number];
+  /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; /** Haze over the whole sky, in display colours. */ smog?: [number, number, number]; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
-  /** Text, x, z, direction it faces. */
-  signs: [string, number, number, number][]; lamps: [number, number, number][]; gauges: [number, number][];
-  /** Sprayed site letters on walls: site, x, z, direction. */ marks?: ["A" | "B", number, number, number][];
+  /** Snowflakes in the air. */ snowing?: boolean;
+  /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
+  /** Text, x, z, direction it faces, height. */
+  signs: [string, number, number, number, number?][]; lamps: [number, number, number][]; gauges: [number, number][];
+  /** Sprayed site letters on walls: site, x, z, direction. */ marks?: ["A" | "B", number, number, number, number?][];
   /** Skyline: x, z, height, kind. */
   towers: [number, number, number, "dome" | "bell"][]; cranes: [number, number, number, number][];
   bollards: { x: number; z0: number; z1: number; step: number };
   /** Menu camera: position, target and where the two figures stand. */
-  menu: { cam: V3; at: V3; a: [number, number, number]; b: [number, number, number] };
+  menu: { cam: V3; at: V3; a: [number, number, number]; b: [number, number, number]; /** Floor under the figures. */ y?: number };
 }
 const E = Math.PI / 2, S = Math.PI;
 export const LOOKS: Record<MapId, Look> = {
   // narrow old town around the lock, late morning
   siel: {
-    sun: [-52, 74, -36], sunColor: 0xfff0d6, sunPower: 4.2, hemi: [0xbfd6f2, 0x9c8262, 0.55], ambient: 0.85, fog: [0xb9cbdc, 60, 420],
+    seaLevel: -2.8, sun: [-52, 74, -36], sunColor: 0xfff0d6, sunPower: 4.2, hemi: [0xbfd6f2, 0x9c8262, 0.55], ambient: 0.85, fog: [0xb9cbdc, 60, 420],
     sand: 0.2,
     signs: [["PUMPENHALLE A", 8, 34.15, 0], ["PUMPENHALLE A", 28.15, 22, E], ["BOOTSHOF B", 61.5, 38.15, 0], ["BOOTSHOF B", 51.85, 24, -E], ["SCHLEUSENHAUS", 40, 29.85, S], ["SCHLEUSENHAUS", 40, 52.15, 0], ["KANAL", 69, 41, 0]],
     lamps: [[12, 34.15, 0], [36, 12.15, 0], [44, 12.15, 0], [28.15, 18, E], [51.85, 20, -E], [58, 38.15, 0], [36.8, 29.85, S], [35, 11.85, S]],
@@ -51,5 +54,44 @@ export const LOOKS: Record<MapId, Look> = {
     gauges: [], towers: [[-26, 96, 26, "bell"], [106, 30, 30, "bell"], [40, -34, 28, "bell"]], cranes: [],
     bollards: { x: 5.5, z0: 50.8, z1: 51, step: 6 },
     menu: { cam: [36.6, 1.72, 50.8], at: [41.4, 1.3, 43.6], a: [39.9, 47.2, 2.7], b: [41.6, 46.4, 3.3] },
+  },
+  // drilling rig in a storm: grey light from everywhere, wet steel, lamps that are on by day
+  plattform: {
+    sun: [-40, 82, 34], sunColor: 0xdfe8ee, sunPower: 2.3, hemi: [0xb4c6d2, 0x4a5350, 0.8], ambient: 0.8, fog: [0x7d8b91, 60, 330],
+    sand: 0, storm: { light: [0.47, 0.54, 0.57], dark: [0.115, 0.145, 0.16], sea: -12, flame: [-24, 21.4, 52] },
+    signs: [["PUMPENRAUM B", 28.15, 19, E, 2.96], ["PUMPENRAUM B", 41, 36.15, 0, 2.96], ["GENERATOREN", 58, 36.15, 0, 2.96], ["ROHRKELLER", 18.6, 36.15, 0, 2.96], ["BOHRDECK A", 40, 35.15, 0, 6.2], ["BOHRDECK A", 54.15, 22, E, 6.2], ["BOHRDECK A", 27.85, 25.4, -E, 6.2], ["KOMBÜSE", 32.15, 74, E, 2.96], ["WERKSTATT", 45.85, 75.6, -E, 2.96]],
+    lamps: [],
+    marks: [["B", 28.15, 28.6, E], ["B", 51.85, 22, -E], ["B", 34, 14.15, 0], ["A", 40, 34.85, S, 3.6], ["A", 53.85, 21.4, -E, 3.6], ["A", 40.5, 14.15, 0, 3.6]],
+    gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [40.4, 5.35, 63.4], at: [40.0, 4.9, 55], a: [38.7, 58.4, 2.84], b: [41.2, 57.6, 3.49], y: 3.6 },
+  },
+  // dune island in the evening: low golden sun over the sea, pale sand, a red and white tower
+  leuchtfeuer: {
+    sun: [-50, 34, 44], sunColor: 0xffc98a, sunPower: 4.6, hemi: [0xa9bddb, 0xa88a66, 0.62], ambient: 0.85, fog: [0xcdb7a4, 70, 460],
+    sand: 0.3, sky: "dusk", seaLevel: -1.02, seaColor: 0x35606c, dry: [13.6, 38, 66.4, 53], water: 0x355a5e,
+    signs: [["BUNKER B", 53.99, 24, -E, 2.85], ["BUNKER B", 66, 38.01, 0, 2.75], ["BUNKER B", 63, 13.99, S, 2.75], ["GESCHÜTZ", 49.99, 63.2, -E, 2.35], ["WÄRTERHAUS", 28.8, 57.84, S, 2.7]],
+    lamps: [], marks: [["B", 58, 14.81, 0], ["B", 73.9, 24, -E], ["B", 54.81, 19, E], ["A", 23.99, 17.6, -E, 2.9], ["A", 7.41, 29.5, E, 2.9]],
+    gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [21.8, 3.2, 33.2], at: [16.6, 3.1, 24.8], a: [18.6, 28.9, 2.6], b: [20.7, 28.6, 3.3], y: 1.5 },
+  },
+  // coking plant in the haze of the late morning: rust, soot and red brick, the only bright colour is the glow of the ovens
+  zeche: {
+    sun: [44, 60, 46], sunColor: 0xffe6c4, sunPower: 3.9, hemi: [0xc3c9cc, 0x6e5a4c, 0.72], ambient: 0.95, fog: [0xb9b2a6, 40, 290], smog: [0.80, 0.775, 0.735],
+    sand: 0,
+    signs: [["KOKEREI A", 10.2, 40, 0], ["KOKEREI A", 33, 21, E], ["GEBLÄSEHALLE B", 67.4, 40, 0], ["GEBLÄSEHALLE B", 51, 27.8, -E], ["SIEBEREI", 32.8, 48, S], ["SIEBEREI", 40, 64.6, E], ["WASCHKAUE", 46, 64.6, -E], ["WASCHKAUE", 71, 61.4, E], ["SCHACHT 2", 42, 27.02, 0, 3.6]],
+    lamps: [[19.4, 40, 0], [62, 40, 0], [51, 20.4, -E], [33, 27.6, E], [36.4, 48, S], [40, 70.6, E], [48, 58.4, -E], [71, 67.6, E], [45, 21, E], [39, 25, -E]],
+    marks: [["A", 29.85, 19.4, -E], ["A", 10.4, 37.85, S], ["A", 21, 14.15, 0], ["B", 54.45, 20, E], ["B", 64, 12.45, 0], ["B", 79.55, 28, -E]],
+    gauges: [], towers: [[-8, 6, 34, "bell"], [46, -34, 30, "bell"], [88, 66, 23, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [17.6, 1.72, 34.2], at: [10.4, 1.35, 27.4], a: [13.4, 31.2, 2.1], b: [15.2, 29.6, 2.6] },
+  },
+  // frozen fishing harbour: low pale sun, blue shadows, painted houses with warm windows
+  winterhafen: {
+    seaLevel: -1.45, seaColor: 0x8fa9b5, sun: [-50, 44, 46], sunColor: 0xffe2bd, sunPower: 3.3, hemi: [0xb9d2ee, 0x8f9db0, 0.62], ambient: 0.85, fog: [0xc3d2de, 45, 320], smog: [0.80, 0.86, 0.92], snowing: true,
+    sand: 0,
+    signs: [["MARKTHALLE A", 10.5, 40, 0], ["MARKTHALLE A", 34, 19, E], ["KUTTERKAI B", 51, 17, -E], ["KUTTERKAI B", 67.5, 40, 0], ["KÜHLHAUS", 28, 45, 0], ["EISWERK", 56, 40, 0], ["RÄUCHEREI", 23, 50, S], ["RÄUCHEREI", 36, 72, E], ["GASTHAUS", 48, 60, -E], ["GASTHAUS", 70, 66, E]],
+    lamps: [[18.5, 40, 0], [63, 40, 0], [51, 20.4, -E], [34, 15, E], [36, 75, E], [48, 57.5, -E], [70, 60, E], [38, 50, S], [4, 60, E], [78, 70, -E]],
+    marks: [["A", 30.6, 21, -E], ["A", 19, 13.4, 0], ["A", 10.6, 37.6, S], ["B", 54, 17, E], ["B", 65, 13, 0], ["B", 80, 22, -E]],
+    gauges: [], towers: [[-26, 20, 22, "bell"], [112, 104, 24, "dome"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [38.4, 1.72, 29.6], at: [42.2, 1.5, 20], a: [39.6, 25.8, 2.9], b: [42, 26.5, 3.9] },
   },
 };

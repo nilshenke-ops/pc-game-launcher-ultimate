@@ -87,6 +87,7 @@ const Mail = lazyRetry(() => import("./pages/Mail"));
 const Apps = lazyRetry(() => import("./pages/Apps"));
 const Minigames = lazyRetry(() => import("./pages/minigames/Minigames"));
 const Absaufen = lazyRetry(() => import("./absaufen/client"));
+const Gezeitenwerk = lazyRetry(() => import("./games/gezeitenwerk/Gezeitenwerk"));
 const Nullpegel = lazyRetry(() => import("./games/nullpegel/Nullpegel"));
 const WishlistShared = lazyRetry(() => import("./pages/WishlistShared"));
 const Connect = lazyRetry(() => import("./pages/Connect"));
@@ -150,6 +151,7 @@ function Gate() {
   if (loc.pathname.startsWith("/x/")) return <Suspense fallback={null}><ShareTransfer token={decodeURIComponent(loc.pathname.slice(3))} /></Suspense>;
   // The 3D co-op game fills the whole window; it needs neither the PC nor an account, and invited friends come in through their link.
   if (loc.pathname === "/spiele/absaufen") return <PageErrorBoundary><Suspense fallback={<div className="center-screen" style={{ background: "#0A2A31" }} />}><Absaufen /></Suspense></PageErrorBoundary>;
+  if (loc.pathname === "/spiele/gezeitenwerk" || loc.pathname === "/gezeitenwerk") return <PageErrorBoundary><Suspense fallback={<div className="center-screen" style={{ background: "#0a3038" }} />}><div style={{ position: "fixed", inset: 0 }}><Gezeitenwerk /></div></Suspense></PageErrorBoundary>;
   if (loc.pathname === "/spiele/nullpegel" || loc.pathname === "/nullpegel") return <PageErrorBoundary><Suspense fallback={<div className="center-screen" style={{ background: "#06181c" }} />}><div style={{ position: "fixed", inset: 0 }}><Nullpegel /></div></Suspense></PageErrorBoundary>;
   if (!client.demo && conn.phase === "online" && conn.auth === "checking" && !conn.me)
     return <div className="center-screen"><div className="center-card"><Loading /></div></div>;

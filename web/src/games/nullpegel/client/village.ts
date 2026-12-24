@@ -9,8 +9,8 @@ import { plate, spray } from "./textures";
 import { crate, frameAt, rnd, shade, wallFrame } from "./town";
 import type { Frame, Geo, Stamps, Tint, V3 } from "./town";
 
-export type VillageGeo = Record<"brick" | "brick2" | "thatch" | "concrete" | "klinker" | "grass" | "floor" | "roof" | "planks" | "boards" | "paint" | "beams" | "cloth" | "metal" | "iron" | "glass" | "stone" | "steel" | "glow", Geo>;
-export interface Site { w: World; geo: VillageGeo; look: Look; stamps: Stamps; pictures: THREE.Mesh[]; group: THREE.Group; bulbs: V3[] }
+export type VillageGeo = Record<"brick" | "brick2" | "thatch" | "concrete" | "klinker" | "grass" | "floor" | "roof" | "planks" | "boards" | "paint" | "beams" | "cloth" | "metal" | "iron" | "glass" | "stone" | "steel" | "glow" | "sand" | "snow", Geo>;
+export interface Site { w: World; geo: VillageGeo; look: Look; stamps: Stamps; pictures: THREE.Mesh[]; group: THREE.Group; bulbs: V3[]; /** Called with the time for every picture. */ ticks?: ((t: number) => void)[] }
 export const F0 = frameAt(0, 0, 0);
 const PAINT: Tint = [0.80, 0.79, 0.74, 0], GREEN: Tint = [0.045, 0.17, 0.10, 0], BLUE: Tint = [0.06, 0.16, 0.30, 0], TAR: Tint = [0.5, 0.42, 0.36, 0], STEEL: Tint = [0.9, 1.0, 1.05, 0];
 /** Four house colours: masonry, tint, limewash, colour of the doors. */
@@ -176,9 +176,9 @@ export class Village {
   protected lamp(x: number, z: number, ry: number) { this.c.stamps.add("lantern", x + Math.sin(ry) * 0.42, 3.4, z + Math.cos(ry) * 0.42, ry, 0.72); }
   protected signs() {
     const { look, pictures } = this.c, { G } = this;
-    for (const [t, x, z, ry] of look.signs) { const y = 3.06, m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.575), new THREE.MeshStandardMaterial({ map: plate(t), roughness: 0.35 })); m.position.set(x + Math.sin(ry) * 0.05, y, z + Math.cos(ry) * 0.05); m.rotation.y = ry; pictures.push(m); G.metal.box(frameAt(x, y, z, ry), -1.17, 1.17, -0.31, 0.31, 0, 0.045, [1.2, 1.1, 1, 0]); }
+    for (const [t, x, z, ry, y = 3.06] of look.signs) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.575), new THREE.MeshStandardMaterial({ map: plate(t), roughness: 0.35 })); m.position.set(x + Math.sin(ry) * 0.05, y, z + Math.cos(ry) * 0.05); m.rotation.y = ry; pictures.push(m); G.metal.box(frameAt(x, y, z, ry), -1.17, 1.17, -0.31, 0.31, 0, 0.045, [1.2, 1.1, 1, 0]); }
     for (const [x, z, ry] of look.lamps) this.lamp(x, z, ry);
-    for (const s of this.w.m.sites) { const mat = new THREE.MeshStandardMaterial({ map: spray(s.id), transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3 }), floor = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), mat); floor.rotation.x = -Math.PI / 2; floor.rotation.z = Math.PI; floor.position.set(s.center.x, 0.012, s.center.z); pictures.push(floor); for (const [id, x, z, ry] of look.marks ?? []) if (id === s.id) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), mat); m.position.set(x + Math.sin(ry) * 0.02, 2.1, z + Math.cos(ry) * 0.02); m.rotation.y = ry; pictures.push(m); } }
+    for (const s of this.w.m.sites) { const mat = new THREE.MeshStandardMaterial({ map: spray(s.id), transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3 }), floor = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), mat); floor.rotation.x = -Math.PI / 2; floor.rotation.z = Math.PI; floor.position.set(s.center.x, (s.y ?? 0) + 0.012, s.center.z); pictures.push(floor); for (const [id, x, z, ry, y = 0] of look.marks ?? []) if (id === s.id) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), mat); m.position.set(x + Math.sin(ry) * 0.02, y + 2.1, z + Math.cos(ry) * 0.02); m.rotation.y = ry; pictures.push(m); } }
   }
   /** Beyond the playground: marsh, more farmhouses, church, mill and lighthouse. */
   protected around() {

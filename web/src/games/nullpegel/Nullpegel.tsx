@@ -204,7 +204,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onLoadout, onSettings, o
         </div>
         <div className="np-card np-lore">
           <div className="np-kicker">{L("Lage", "Briefing")}</div>
-          <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Station A und B, in der alten Schleuse „Siel“ oder in der „Werft“. In den letzten 45 Sekunden steigt das Wasser im Kanal.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds stations A and B, in the old lock “Siel” or in the shipyard “Werft”. In the last 45 seconds the water in the channel rises.")}</p>
+          <p>{L("Die Brandung will den Resonator an einer der beiden Pumpstationen anbringen. Die Deichwacht hält Station A und B – im Dorf „Siel“, in der „Werft“, im „Speicher“ oder auf der „Plattform“. In den letzten 45 Sekunden steigt das Wasser im Kanal; nur auf der Plattform bleibt es unten.", "The Breakers want to plant the resonator at one of the two pump stations. The Dyke Watch holds stations A and B – in the village “Siel”, the shipyard “Werft”, the warehouses “Speicher” or on the oil rig “Plattform”. In the last 45 seconds the water in the channel rises; only on the rig it stays below.")}</p>
         </div>
       </div>
     </div>

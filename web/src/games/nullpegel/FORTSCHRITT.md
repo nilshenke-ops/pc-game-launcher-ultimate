@@ -58,3 +58,7 @@ Start: siehe `/.startzeit` (Unix-Zeit). Zeitbudget 4 h.
 - Training: Wurf wiederholen, Ziele aufstellen, Reaktionstest, Rückstoßbild, Fliegen, Zurücksetzen
 - Wer ausgeschaltet ist, spielt auf Wunsch als Bot des eigenen Teams weiter (abschaltbar); Waffenhand per Taste H wechseln
 - Dritte Wettkampfkarte „Speicher“: Backsteinspeicher mit Kupferdächern, Winden und Uhrturm, Fleet mit drei Brücken und Schuten, zwei begehbare Lagerböden mit Hochsteg, Wassertreppen, Hafenkran
+- Vierte Wettkampfkarte „Plattform“: Bohrinsel mit zwei Zielen übereinander, Wellen, Regen mit Dächern als Schutz, ziehende Sturmwolken, fernes Wetterleuchten, Regen- und Donnerklang, Radar mit eigenem Bild je Deck
+- Fünfte Wettkampfkarte „Leuchtfeuer“: Düneninsel mit gescannter Sandoberfläche, Strandhafer im Wind, Leuchtturm, Bunker mit eingestürztem Dach, altem Küstengeschütz und eigenem Abendhimmel
+- Sechste Wettkampfkarte „Zeche“: Kokerei mit glühenden Ofentüren, Förderturm mit drehenden Seilscheiben, Trichterwagen auf Gleisen, Gebläse mit laufenden Schwungrädern, begehbarer Bandbrücke, Waschkaue mit Kleiderkörben und Dampf über den Dächern
+- Siebte Wettkampfkarte „Winterhafen“: begehbares Eis im Hafenbecken, verschneite Holzhäuser mit Eiszapfen, Markthalle mit Fischständen, Uhrturm, Räucherei, Lichterketten und Schneefall. Damit stehen alle sieben Wettkampfkarten

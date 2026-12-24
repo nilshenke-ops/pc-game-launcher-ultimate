@@ -4,6 +4,89 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.240.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Komplett neuer Grafikstil, eng an Satisfactory angelehnt: alle Maschinen, Fahrzeuge, Bänder, Rohre und Werkzeuge sind neu gebaut, mit orange lackiertem Blech, dunklem Stahl, Warnstreifen und Leuchtanzeigen
+- **Gezeitenwerk:** Laufende Öfen und Kraftwerke rauchen, andere Maschinen dampfen
+- **Gezeitenwerk:** Beim Bauen hältst du ein eigenes Bauwerkzeug mit Bildschirm in der Hand, das Gebäude erscheint als blaues Hologramm
+
+### Verbessert
+- **Gezeitenwerk:** Dichteres, saftigeres Gras, belaubte Bäume und Büsche, blaugraue Felsen mit Moos, klarerer Himmel und hellere Nächte
+- **Gezeitenwerk:** Menüs und Fenster sind jetzt dunkelgrau und kantig mit orangen Akzenten, dazu eine besser lesbare Schrift
+
+### Hinweis
+- **Gezeitenwerk:** Modelle, Texturen und Namen sind selbst gemacht, aus Satisfactory wurde nichts übernommen. Das dichtere Gras kostet etwas Leistung; ruckelt es, hilft eine niedrigere Qualität in den Spieleinstellungen
+
+## 3.239.0 – 2026-12-24
+
+### Neu
+- **Nullpegel:** Siebte Wettkampfkarte „Winterhafen“: ein vereister Fischereihafen mit Markthalle, Kutterkai, Uhrturm, Räucherei und Gasthaus. Die Mitte führt über das zugefrorene Hafenbecken
+- **Nullpegel:** Schneefall, Eiszapfen, Lichterketten und verschneite Dächer. Unter Dächern schneit es nicht
+- **Nullpegel:** Damit sind alle sieben Wettkampfkarten spielbar, in allen Modi
+
+## 3.238.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert
+
+### Verbessert
+- **Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr
+
+### Behoben
+- **Gezeitenwerk:** Hinter einem Deich mit Schöpfwerk ist der Meeresboden jetzt auch zu sehen und trocken, wenn draußen Flut ist. Vorher lag dort weiter die Meeresoberfläche
+- **Gezeitenwerk:** Ein frisch eingedeichtes Becken ist nur noch bis zur normalen Fluthöhe gefüllt, nicht bis zur Deichkrone
+- **Gezeitenwerk:** Ein Gamepad wird auch erkannt, wenn es nicht als erstes Gerät angemeldet ist
+
+### Hinweis
+- Wer in Gezeitenwerk schon in den Salzterrassen gebaut hat: Der Boden an den Stufen liegt dort jetzt leicht anders, Gebäude bleiben auf ihrer alten Höhe stehen
+
+## 3.237.0 – 2026-12-24
+
+### Neu
+- **Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke
+- **Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“
+
+### Verbessert
+- **Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche
+
+## 3.236.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern
+- **Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale
+- **Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze
+- **Gezeitenwerk:** Kampagne, friedlicher Modus und freies Bauen, auf Deutsch und Englisch, mit Maus und Tastatur oder Touch-Knöpfen
+
+### Hinweis
+- Gezeitenwerk braucht einen Browser mit WebGL 2. Auf schwächeren Geräten hilft die Qualität „Niedrig“ in den Einstellungen des Spiels
+
+## 3.235.0 – 2026-12-24
+
+### Neu
+- **Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg
+- **Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus
+- **Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“
+
+### Verbessert
+- **Nullpegel:** Die Kartenauswahl zeigt auf breiten Bildschirmen drei Karten nebeneinander
+
+## 3.234.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL: vierte Karte „Plattform“** – eine Bohrinsel im Sturm. Station A auf dem Bohrdeck liegt genau über Station B im Pumpenraum. Vier Stege führen über die offene See, vier Treppen verbinden die Decks.
+- Eigenes Wetter: ziehende Sturmwolken, hoher Seegang mit Schaum, Regen, der unter Dächern und Decks aufhört, dazu Regenklang, fernes Wetterleuchten und Donner. Bei „weniger Bewegung“ blitzt es nicht.
+- Das Radar zeigt auf der Plattform immer das Deck, auf dem du stehst.
+- Alle Modi laufen auch auf der Plattform.
+
+### Verbessert
+- Bots unterscheiden jetzt bei Ansagen und Geräuschen zwischen oberem und unterem Stockwerk.
+- Die Kartenwahl steht als 2 × 2 und passt auf Handy, iPad und PC.
+
+### Behoben
+- Bots liefen neben Kisten auf einem Oberdeck manchmal zum Boden darunter statt um die Kiste herum.
+- „Zu zweit“ nannte immer Station A, obwohl je nach Karte um A oder B gespielt wird.
+
 ## 3.233.0 – 2026-12-24
 
 ### Neu
