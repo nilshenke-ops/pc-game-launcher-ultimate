@@ -5,12 +5,12 @@ import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
 import { aimed, angles, stanceOf } from "../sim/skeleton";
 import { weaponReady } from "./assets";
-import { BODY, character, kitModel, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
+import { BODY, character, hostage, kitModel, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
 import type { Rig } from "./models";
 import { Ragdoll } from "./ragdoll";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const DOWN = new THREE.Vector3(0, -1, 0), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), POLE = new THREE.Vector3();
+const DOWN = new THREE.Vector3(0, -1, 0), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), POLE = new THREE.Vector3(), V3X = new THREE.Vector3();
 /** Two-bone IK in torso space: puts the hand of an arm  on `to`, elbow toward `pole`. */
 function reach(arm: [THREE.Object3D, THREE.Object3D], to: THREE.Vector3, pole: THREE.Vector3) {
   const A = BODY.upper, B = BODY.fore, sh = arm[0].position, d = Math.min(A + B - 0.004, Math.max(0.12, V1.subVectors(to, sh).length())); V1.normalize();
@@ -30,9 +30,9 @@ class Actor {
 
 export class Actors {
   actors = new Map<number, Actor>(); drops = new Map<number, THREE.Object3D>(); nades = new Map<number, THREE.Object3D>(); res: THREE.Group; resLight: THREE.PointLight; resPulse = 0;
-  colorblind = false;
+  colorblind = false; private held: Rig[] = [];
   constructor(private scene: THREE.Scene) { this.res = resonatorModel(); this.res.visible = false; scene.add(this.res); this.resLight = new THREE.PointLight(0x5fd6ff, 0, 6, 2); scene.add(this.resLight); }
-  clear() { for (const a of this.actors.values()) this.scene.remove(a.rig.root); this.actors.clear(); for (const d of this.drops.values()) this.scene.remove(d); this.drops.clear(); for (const n of this.nades.values()) this.scene.remove(n); this.nades.clear(); this.res.visible = false; }
+  clear() { for (const a of this.actors.values()) this.scene.remove(a.rig.root); this.actors.clear(); for (const d of this.drops.values()) this.scene.remove(d); this.drops.clear(); for (const n of this.nades.values()) this.scene.remove(n); this.nades.clear(); this.res.visible = false; for (const r of this.held) this.scene.remove(r.root); this.held = []; }
   onHit(id: number) { const a = this.actors.get(id); if (a) a.hit = 0.18; }
   /** `push`: how hard the hit throws the body, m/s. */
   onKill(id: number, fromX: number, fromZ: number, push = 1.8, head = false) { const a = this.actors.get(id); if (a) { a.from = [fromX, fromZ, push]; a.headShot = head; } }
@@ -66,6 +66,7 @@ export class Actors {
       this.animate(a, game, dt, alpha);
     }
     for (const [id, a] of this.actors) if (!seen.has(id)) { this.scene.remove(a.rig.root); this.actors.delete(id); }
+    this.hostages(game, hideId);
     // dropped weapons and the dropped resonator
     const dseen = new Set<number>();
     for (const d of game.drops) {
@@ -87,6 +88,20 @@ export class Actors {
       if (core) { const m = core.material as THREE.MeshStandardMaterial; m.emissiveIntensity = on ? 1.5 + this.resPulse * 6 : 0.2; }
       this.resLight.position.set(rs.x, rs.y + 0.4, rs.z); this.resLight.intensity = on ? 1.5 + this.resPulse * 10 : 0;
     } else this.resLight.intensity = 0;
+  }
+  /** Hostages: kneeling with the hands behind the back, bent over where they were dropped, or across the shoulder of the carrier. */
+  private hostages(game: Game, hideId: number) {
+    while (this.held.length > game.captives.length) this.scene.remove(this.held.pop()!.root);
+    for (const [i, c] of game.captives.entries()) {
+      let r = this.held[i]; if (!r) { r = hostage(i + (game.world.w % 2) * 2); this.held[i] = r; this.scene.add(r.root); }
+      const by = c.state === "carried" ? this.actors.get(c.carrier) : undefined; r.root.visible = c.state !== "home" && !(c.state === "carried" && (c.carrier === hideId || !by)); if (!r.root.visible) continue;
+      const breath = Math.sin(game.time * 1.7 + i * 2) * 0.012, up = !!by, low = c.state === "dropped";
+      if (by) { const b = by.rig.root, cr = by.p.crouch, sn = Math.sin(by.p.yaw), cs = Math.cos(by.p.yaw), sway = Math.sin(by.p.gait * 2) * 0.02 * Math.min(1, by.p.speed() / 4); r.root.position.set(b.position.x + cs * 0.2 - sn * 0.02, b.position.y + sway - cr * 0.42, b.position.z - sn * 0.2 - cs * 0.02); r.root.rotation.set(0, by.p.yaw + Math.PI, 0); }
+      else { r.root.position.set(c.x, c.y, c.z); r.root.rotation.set(0, c.yaw, 0); }
+      r.hips.position.y = up ? 1.55 : 0.5; r.hips.rotation.set(up ? -1.0 : 0, 0, 0); r.torso.rotation.set(up ? -1.0 : low ? -0.62 + breath : -0.12 + breath, 0, 0); r.head.rotation.set(up ? -0.2 : low ? -0.4 : -0.3 + breath * 2, 0, 0);
+      for (const [l, s] of [[r.legL, -1], [r.legR, 1]] as const) { l[0].rotation.set(up ? 1.15 + s * 0.08 : low ? 0.5 : 0.1, 0, up ? 0 : s * 0.1); l[1].rotation.x = up ? -0.55 : low ? -2.0 : -1.62; }
+      const h = up ? 0.72 : 0.02, z = up ? -0.2 : 0.17; reach(r.armR, V3X.set(up ? 0.2 : 0.05, h, z), POLE.set(0.8, -0.3, 0.7)); reach(r.armL, V3X.set(up ? -0.2 : -0.05, h, z), POLE.set(-0.8, -0.3, 0.7));
+    }
   }
   private animate(a: Actor, game: Game, dt: number, alpha: number) {
     const p = a.p, r = a.rig;

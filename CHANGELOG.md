@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.244.0 – 2026-12-24
+## 3.245.0 – 2026-12-24
 
 ### Neu
 - **ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an.
@@ -26,6 +26,18 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Behoben
 - **ABSAUFEN! – abgeschnittene Zeilen** im Tischfenster und Überlappungen mit der Anzeige.
 - **ABSAUFEN! – Wasser** liegt nicht mehr schon nach Sekunden auf dem ganzen Boden, Schilder werden nicht mehr verdeckt, und der Startplatz ist frei.
+- **ABSAUFEN! – Hände am richtigen Tisch:** Stehen zwei Tische dicht hintereinander, gilt immer der, vor dem man steht.
+
+## 3.244.0 – 2026-12-24
+
+### Neu
+- **Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung.
+- **Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen.
+- **Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.
+- **Nullpegel – Bots können retten:** Sie holen Geiseln heraus, geben dem Träger Deckung, schneiden ihm den Rückweg ab und kommen dem anderen Raum zu Hilfe.
+
+### Verbessert
+- Radar, Hinweise und Hilfe zeigen Geiseln und die sichere Zone.
 
 ## 3.243.0 – 2026-12-24
 

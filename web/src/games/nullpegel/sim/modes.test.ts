@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { LADDER, TIMES } from "./data";
+import { LADDER, RESCUE, TIMES } from "./data";
 import { Game } from "./game";
 import type { Mode, Player } from "./game";
 import { BotDirector } from "./bots";
 import type { BotLevel } from "./data";
-import { ARENAS, SMALL, fits } from "./map";
+import { ARENAS, RESCUES, SMALL, fits } from "./map";
 import type { MapId } from "./map";
 import { cleanCfg } from "./net";
 
@@ -31,6 +31,26 @@ describe("nullpegel modes", () => {
   for (const map of SMALL) it(`two on two on ${map}: one station, and the match ends at nine`, () => {
     const { g, bad } = play("duo", map, "normal", 3000); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(g.players.length).toBe(4); expect(Math.max(...g.score)).toBeGreaterThan(8);
   }, 60000);
+  for (const map of RESCUES) it(`hostage rescue on ${map}: both sides win rounds and the match ends at eight`, () => {
+    const { g, bad } = play("rescue", map, "normal", 4000); expect(bad).toBe(0); expect(g.phase).toBe("over"); expect(Math.max(...g.score)).toBeGreaterThan(6); expect(g.history.some((r) => r.side === 0)).toBe(true); expect(g.history.some((r) => r.side === 1)).toBe(true);
+  }, 60000);
+  const quiet = (seed = 5) => { const g = new Game({ mode: "rescue", map: "kurhaus", level: "leicht", seed, humanSide: 0 }), me = g.human() as Player; for (let i = 0; i < 64 * 40 && g.phase !== "live"; i++) g.step(); expect(g.phase).toBe("live"); g.events.length = 0; return { g, me }; };
+  const goTo = (g: Game, p: Player, i: number) => { const c = g.captives[i]; for (let a = 0; a < 6.28; a += 0.3) { const x = c.x + Math.sin(a) * 0.95, z = c.z + Math.cos(a) * 0.95; if (Math.abs(g.world.top(x, z, c.y + 0.4) - c.y) > 0.1 || g.world.inside(x, c.y + 0.3, z) || g.world.inside(x, c.y + 1.4, z)) continue; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = c.y; p.vx = p.vy = p.vz = 0; p.input.yaw = p.yaw = a; p.input.pitch = p.pitch = -0.75; g.step(); if (g.captiveAt(p)) return true; } return false; };
+  it("picking up takes its time, slows down and adds a minute only once", () => {
+    const { g, me } = quiet(); expect(g.captives.map((c) => c.site)).toEqual(["A", "B"]); expect(goTo(g, me, 0)).toBe(true); const end = g.phaseEnd, free = me.maxSpeed();
+    me.input.use = true; step(g, null, RESCUE.take - 0.4); expect(me.carry).toBe(-1); step(g, null, 0.6); expect(me.carry).toBe(0); expect(g.phaseEnd).toBeCloseTo(end + RESCUE.bonus, 3); expect(me.maxSpeed()).toBeCloseTo(free * RESCUE.slow, 3);
+    me.input.use = false; g.step(); const other = g.players.find((p) => p !== me && g.side(p) === 0)!; expect(goTo(g, other, 1)).toBe(true); other.input.use = true; step(g, null, RESCUE.take + 0.2); expect(other.carry).toBe(1); expect(g.phaseEnd).toBeCloseTo(end + RESCUE.bonus, 3);
+  });
+  it("a fallen carrier drops the hostage, the green zone wins the round, and time is on the side of the guards", () => {
+    const { g, me } = quiet(6); expect(goTo(g, me, 0)).toBe(true); me.input.use = true; step(g, null, RESCUE.take + 0.2); expect(g.captives[0].state).toBe("carried"); me.input.use = false;
+    const foe = g.players.find((p) => g.side(p) === 1)!; foe.x = foe.px = 5; foe.z = foe.pz = 5; me.hp = 1; g.damage(me, foe, 200, "chest", "krabbe", false, me.x, me.y + 1, me.z); g.step(); expect(me.alive).toBe(false); expect(g.captives[0].state).toBe("dropped"); expect(me.carry).toBe(-1);
+    const mate = g.players.find((p) => p.alive && g.side(p) === 0)!; expect(goTo(g, mate, 0)).toBe(true); mate.input.use = true; step(g, null, RESCUE.take + 0.2); expect(mate.carry).toBe(0); mate.input.use = false; const s = g.world.m.safe![0]; mate.x = mate.px = (s.x0 + s.x1) / 2; mate.z = mate.pz = (s.z0 + s.z1) / 2; mate.y = mate.py = 0; g.step(); expect(g.phase).toBe("end"); expect(g.history.at(-1)).toMatchObject({ reason: "home", side: 0 });
+    const q = quiet(7).g; q.phaseEnd = q.time + 0.1; step(q, null, 0.3); expect(q.history.at(-1)).toMatchObject({ reason: "time", side: 1 });
+  });
+  it("guards cannot take a hostage, and the mode belongs to its own maps", () => {
+    const { g } = quiet(8), foe = g.players.find((p) => g.side(p) === 1)!; expect(goTo(g, foe, 0)).toBe(false);
+    expect(fits("kurhaus", "rescue")).toBe(true); expect(fits("kurhaus", "short")).toBe(false); expect(fits("siel", "rescue")).toBe(false); expect(cleanCfg({ mode: "rescue", map: "siel", level: "normal", seed: 1, warmup: false })).toBeNull();
+  });
   it("small maps and arenas are offered only where they fit", () => {
     expect(fits("seilerhof", "duo")).toBe(true); expect(fits("seilerhof", "match")).toBe(false); expect(fits("eismarkt", "ladder")).toBe(true); expect(fits("eismarkt", "short")).toBe(false); expect(fits("siel", "duo")).toBe(true);
     const c = { mode: "short", map: "eismarkt", level: "normal", seed: 1, warmup: false }; expect(cleanCfg(c)).toBeNull(); expect(cleanCfg({ ...c, mode: "ladder" })?.map).toBe("eismarkt");

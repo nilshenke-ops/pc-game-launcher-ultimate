@@ -17,6 +17,7 @@ export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "match", de: "bis 13, mit Verlängerung", en: "first to 13, with overtime" },
   { v: "casual", de: "bis 8, Weste gratis, mehr Geld", en: "first to 8, free vest, more money" },
   { v: "duo", de: "2 gegen 2 um eine Station, bis 9", en: "2 vs 2 for one station, first to 9" },
+  { v: "rescue", de: "Geisel herausholen und in Sicherheit bringen, bis 8", en: "bring a hostage out and to safety, first to 8" },
   { v: "retake", de: "Der Resonator läuft schon: 4 holen ihn zurück", en: "The resonator is running: 4 take it back" },
   { v: "dm", de: "10 Minuten, freie Waffen, Bonuswaffe", en: "10 minutes, free weapons, bonus weapon" },
   { v: "heads", de: "alle gegen alle, nur der Kopf zählt", en: "free for all, only heads count" },
@@ -25,7 +26,7 @@ export const MODES: { v: Mode; de: string; en: string }[] = [
   { v: "custom", de: "alle Regeln selbst einstellen", en: "set every rule yourself" },
 ];
 export const FFA: Mode[] = ["dm", "heads", "ladder"];
-export const CAN_WARM: Mode[] = ["match", "casual", "duo", "custom"];
+export const CAN_WARM: Mode[] = ["match", "casual", "duo", "rescue", "custom"];
 export function ModePick({ L, value, onChange, train }: { L: Lang; value: Mode; onChange: (m: Mode) => void; train?: boolean }) {
   return <Seg value={value} onChange={onChange} options={[...MODES.map((m) => ({ v: m.v, label: L(...MODE_NAME[m.v]), sub: L(m.de, m.en) })), ...(train ? [{ v: "train" as Mode, label: L(...MODE_NAME.train), sub: L("Ziele, Bojenbahnen, unendlich Munition", "targets, grenade arcs, infinite ammo") }] : [])]} />;
 }

@@ -1,5 +1,5 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
-import { BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import { RESCUE, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { Pose } from "./drill";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
 import { CARDS, RULES } from "./rules";
@@ -13,7 +13,7 @@ import { between, hitBody, stanceOf } from "./skeleton";
 import type { Stance } from "./skeleton";
 
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
-export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "custom";
+export type Mode = "match" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "custom";
 /** Things people do besides playing. */
 export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
@@ -41,7 +41,7 @@ export class Player {
   alive = false; hp = 100; armor = 0; helmet = false; kit = false; money: number = ECON.start; /** weapon ladder: own step */ rung = 0; /** free for all: points */ points = 0; /** retake: three sets to choose from, the chosen one */ cards: number[] = []; card = -1; ready = false;
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; px = 0; py = 0; pz = 0; // p* = previous tick (render interpolation)
   yaw = 0; pitch = 0; crouch = 0; onGround = true; airTop = 0; ladder = false; /** last jump off the ground: when and from what height */ jumpT = -9; jumpY = 0;
-  primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
+  primary: Gun | null = null; secondary: Gun | null = null; /** what this person asks the team for */ wish: BuyItem | null = null; /** shock device; `part` = moment it is loaded again */ shock: Gun | null = null; nades: GrenadeId[] = []; resonator = false; /** rescue: number of the hostage on the shoulder */ carry = -1; /** own selection for the buy menu, per side */ load: Loadout = LOADOUT; /** hammer goes back since (0 = at rest) */ cockT = 0;
   slot = 2; nade: GrenadeId | null = null; drawEnd = 0; reloading = false; /** progress 0 … 1, held back = quiet, moment it began */ rel = 0; relQuiet = false; relT = 0; relEmpty = false; /** telescope: 0 off, 1, 2, and since when */ zoom: 0 | 1 | 2 = 0; zoomT = -9; zoomNext: 0 | 1 | 2 = 0; /** shots left in a burst, changing the silencer until */ burst = 0; fnEnd = 0; /** phase of the steps, drives legs and hit zones */ gait = 0; nextFire = 0; lastFire = -9; triggerHeld = false; altHeld = false;
   shots = 0; punchP = 0; punchY = 0; spreadFire = 0; inspectEnd = 0; knifeSwing = 0;
   tagEnd = 0; flashEnd = 0; flashStart = 0; flashPower = 0; /** who blinded this person last / who took them out last */ flashBy = -1; nemesis = -1; stepDist = 0; deadAt = 0; spawnProt = 0;
@@ -58,10 +58,10 @@ export class Player {
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
   get height() { return MOVE.height - (MOVE.height - MOVE.heightCrouch) * this.crouch; }
   speed() { return Math.hypot(this.vx, this.vz); }
-  maxSpeed() { const g = this.gun(); return g ? WEAPONS[g.id].moveSpeed : 6.0; }
+  maxSpeed() { const g = this.gun(); return (g ? WEAPONS[g.id].moveSpeed : 6.0) * (this.carry >= 0 ? RESCUE.slow : 1); }
 }
 /** Everything that belongs to the body and not to the person in it. */
-const BODY_KEYS: (keyof Player)[] = ["alive", "hp", "armor", "helmet", "kit", "x", "y", "z", "vx", "vy", "vz", "px", "py", "pz", "yaw", "pitch", "crouch", "onGround", "airTop", "ladder", "jumpT", "jumpY", "primary", "secondary", "shock", "nades", "resonator", "cockT", "slot", "nade", "drawEnd", "reloading", "rel", "relQuiet", "relT", "relEmpty", "zoom", "zoomT", "zoomNext", "burst", "fnEnd", "shots", "punchP", "punchY", "spreadFire", "inspectEnd", "knifeSwing", "tagEnd", "tagK", "flashEnd", "flashStart", "flashPower", "flashBy", "deadAt", "lastHurtBy", "hurtBy", "stamina", "duckTired", "landT", "ladT", "stepDist"];
+const BODY_KEYS: (keyof Player)[] = ["alive", "hp", "armor", "helmet", "kit", "x", "y", "z", "vx", "vy", "vz", "px", "py", "pz", "yaw", "pitch", "crouch", "onGround", "airTop", "ladder", "jumpT", "jumpY", "primary", "secondary", "shock", "nades", "resonator", "carry", "cockT", "slot", "nade", "drawEnd", "reloading", "rel", "relQuiet", "relT", "relEmpty", "zoom", "zoomT", "zoomNext", "burst", "fnEnd", "shots", "punchP", "punchY", "spreadFire", "inspectEnd", "knifeSwing", "tagEnd", "tagK", "flashEnd", "flashStart", "flashPower", "flashBy", "deadAt", "lastHurtBy", "hurtBy", "stamina", "duckTired", "landT", "ladT", "stepDist"];
 const KNIFE: Gun = { id: "messer", ammo: 0, reserve: 0, skin: 0 };
 
 export type Ev =
@@ -82,9 +82,10 @@ export type Ev =
   | { t: "pop"; kind: GrenadeId; x: number; y: number; z: number; id: number }
   | { t: "flash"; id: number; power: number }
   | { t: "plant" | "defused" | "plantStart" | "defuseStart"; id: number; site?: "A" | "B" }
+  | { t: "taken" | "home"; id: number; /** seconds added to the clock */ more?: number }
   | { t: "boom"; x: number; y: number; z: number }
   | { t: "beep"; x: number; y: number; z: number; rate: number }
-  | { t: "round"; winner: 0 | 1; side: Side; reason: "elim" | "time" | "boom" | "defuse"; mvp: number }
+  | { t: "round"; winner: 0 | 1; side: Side; reason: "elim" | "time" | "boom" | "defuse" | "home"; mvp: number }
   | { t: "phase"; phase: Phase }
   | { t: "half" | "overtime" | "matchEnd" }
   | { t: "radio"; id: number; text: string; en: string }
@@ -108,6 +109,8 @@ export interface Nade { id: number; kind: GrenadeId; owner: number; x: number; y
 export interface Cloud { id: number; kind: "nebel" | "brand"; x: number; z: number; y: number; cells: number[]; end: number; owner: number }
 export interface Drop { id: number; gun: Gun | null; res: boolean; nade?: GrenadeId; kit?: boolean; x: number; y: number; z: number; vy: number; t: number }
 export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defused" | "exploded"; carrier: number; x: number; y: number; z: number; site: "A" | "B" | null; fuseEnd: number; beep: number; plantedBy: number; /** somebody of the defence has seen it lying there */ seen: boolean }
+/** Somebody to be rescued: waits at a place, is carried on a shoulder, lies where the carrier fell, or is home. `seen` = the rescuers know the place, `known` = the guards know where the dropped one lies. */
+export interface Captive { site: "A" | "B"; x: number; y: number; z: number; yaw: number; state: "wait" | "carried" | "dropped" | "home"; carrier: number; seen: boolean; known: boolean }
 export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
@@ -127,6 +130,7 @@ export class Game {
   players: Player[] = []; time = 0; tick = 0; phase: Phase = "warmup"; phaseEnd = 0; round = 0;
   score: [number, number] = [0, 0]; swapped = false; loss: [number, number] = [0, 0]; overtime = 0; otRound = 0; needed: number = MATCH.long;
   res: Res = { state: "none", carrier: -1, x: 0, y: 0, z: 0, site: null, fuseEnd: 0, beep: 0, plantedBy: -1, seen: false };
+  /** Rescue mode */ captives: Captive[] = []; private saver = -1; private extended = false;
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
   /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
@@ -144,6 +148,9 @@ export class Game {
   }
   /** No rounds: whoever falls is back after a moment. */
   get arena() { const m = this.cfg.mode; return this.warm || m === "dm" || m === "heads" || m === "team" || m === "ladder"; }
+  get rescue() { return this.cfg.mode === "rescue"; }
+  /** The side that has to come: the one with the resonator, or the rescuers. */
+  get goer(): Side { return this.rescue ? 0 : 1; }
   /** Everybody against everybody. */
   get ffa() { const m = this.cfg.mode; return m === "dm" || m === "heads" || m === "ladder"; }
   /** Step on the weapon ladder: one hit per weapon, the knife last. */
@@ -198,14 +205,16 @@ export class Game {
       if (!p.secondary || WEAPONS[p.secondary.id].team !== undefined && WEAPONS[p.secondary.id].team !== s) p.secondary = this.newGun(p.load[s][0][0], p); if (p.shock) p.shock.ammo = 1;
       if (s === 0 && !p.alive) p.kit = false;
       for (const g of [p.primary, p.secondary]) if (g) { g.ammo = WEAPONS[g.id].mag; g.reserve = WEAPONS[g.id].reserve; g.part = 0; } // every round starts with full magazines
-      p.resonator = false; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
-      p.vx = p.vy = p.vz = 0; p.yaw = s === 0 ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
+      p.resonator = false; p.carry = -1; p.alive = true; p.hp = 100; p.x = p.px = spot.x; p.z = p.pz = spot.z; p.y = p.py = this.world.top(spot.x, spot.z, (spot.y ?? 0.6) + 0.3);
+      p.vx = p.vy = p.vz = 0; p.yaw = s !== this.goer ? Math.PI + (spot.x - this.world.w / 2) * -0.03 : Math.atan2(spot.x - this.world.m.aim.x, spot.z - this.world.m.aim.z); p.pitch = 0; p.input.yaw = p.yaw; p.input.pitch = 0; p.crouch = 0;
       p.slot = p.primary ? 1 : 2; p.reloading = false; p.zoom = p.zoomNext = 0; p.burst = 0; p.fnEnd = 0; p.planting = p.defusing = 0; p.flashEnd = 0; p.hurtBy.clear(); p.roundKills = 0; p.roundDamage = 0; p.bought = []; p.wish = null; p.shots = 0; p.punchP = p.punchY = 0;
       if (s !== 0) p.kit = false; if (this.rules.armour) { p.armor = 100; p.helmet = true; p.kit = s === 0; }
     }
     for (const p of this.players) this.emit({ t: "spawn", id: p.id, yaw: p.yaw });
     const att = this.players.filter((p) => this.side(p) === 1);
-    if (this.cfg.mode === "retake") this.retake(att); else if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
+    this.captives = []; this.saver = -1; this.extended = false;
+    if (this.rescue) for (const s of this.world.m.sites) { const l = this.world.m.captives?.[s.id] ?? [s.center], q = l[Math.floor(this.r() * l.length)]; this.captives.push({ site: s.id, x: q.x, z: q.z, y: this.world.top(q.x, q.z, (q.y ?? s.y ?? 0.6) + 0.3), yaw: this.r() * 6.28, state: "wait", carrier: -1, seen: false, known: true }); }
+    else if (this.cfg.mode === "retake") this.retake(att); else if (att.length) { const c = att[Math.floor(this.r() * att.length)]; c.resonator = true; this.res.state = "carried"; this.res.carrier = c.id; }
     this.emit({ t: "phase", phase: "buy" });
   }
   /** Retake: the resonator already runs, a few hold it, the others come from outside. */
@@ -276,31 +285,31 @@ export class Game {
   }
   newGun(id: WeaponId, owner?: Player): Gun { const d = WEAPONS[id]; return { id, ammo: d.mag, reserve: d.reserve, skin: owner?.skins[id] ?? 0 }; }
 
-  private endRound(winSide: Side, reason: "elim" | "time" | "boom" | "defuse") {
+  private endRound(winSide: Side, reason: "elim" | "time" | "boom" | "defuse" | "home") {
     if (this.phase === "end" || this.phase === "over") return;
     const winSquad = this.players.find((p) => this.side(p) === winSide)?.squad ?? (winSide as 0 | 1);
     const loseSquad = (1 - winSquad) as 0 | 1;
     this.score[winSquad]++; this.history.push({ winner: winSquad, reason, side: winSide });
     this.loss[winSquad] = Math.max(0, this.loss[winSquad] - 1); this.loss[loseSquad] = Math.min(this.loss[loseSquad] + 1, 5);
-    const winMoney = reason === "boom" || reason === "defuse" ? this.rules.winGoal : this.rules.win;
+    const winMoney = reason === "boom" || reason === "defuse" || reason === "home" ? this.rules.winGoal : this.rules.win;
     const lossMoney = this.lossBonus(this.loss[loseSquad]);
     for (const p of this.players) {
       if (p.squad === winSquad) p.money += winMoney;
       else {
         // attackers that survive a lost round on time get no loss bonus
-        if (reason === "time" && this.side(p) === 1 && p.alive) continue;
+        if (reason === "time" && !this.rescue && this.side(p) === 1 && p.alive) continue;
         p.money += lossMoney + (this.side(p) === 1 && this.res.plantedBy >= 0 && !this.rules.armour ? ECON.plantLossBonus : 0);
       }
       p.money = Math.min(p.money, this.rules.max);
     }
     // MVP: objective player of the winning side, else most kills / damage
     const winners = this.players.filter((p) => p.squad === winSquad);
-    let mvp = winners.find((p) => (reason === "boom" && p.id === this.res.plantedBy) || (reason === "defuse" && p.defusing < 0)) ?? null;
+    let mvp = winners.find((p) => (reason === "boom" && p.id === this.res.plantedBy) || (reason === "home" && p.id === this.saver) || (reason === "defuse" && p.defusing < 0)) ?? null;
     if (!mvp) mvp = winners.sort((a, b) => b.roundKills - a.roundKills || b.roundDamage - a.roundDamage)[0] ?? null;
     if (mvp) mvp.stats.mvp++;
     this.phase = "end"; this.phaseEnd = this.time + TIMES.end;
     const ev = { t: "round" as const, winner: winSquad, side: winSide, reason, mvp: mvp?.id ?? -1 }; this.lastRound = ev; this.emit(ev);
-    const radioWin = { elim: ["Alle ausgeschaltet.", "All down."], time: ["Zeit abgelaufen – die Deichwacht hält.", "Time's up – the wardens hold."], boom: ["Resonator ausgelöst!", "Resonator triggered!"], defuse: ["Resonator abgeschaltet!", "Resonator shut down!"] }[reason];
+    const radioWin = { elim: ["Alle ausgeschaltet.", "All down."], time: this.rescue ? ["Zeit abgelaufen – die Geiseln bleiben hier.", "Time's up – the hostages stay."] : ["Zeit abgelaufen – die Deichwacht hält.", "Time's up – the wardens hold."], home: ["Geisel in Sicherheit!", "Hostage is safe!"], boom: ["Resonator ausgelöst!", "Resonator triggered!"], defuse: ["Resonator abgeschaltet!", "Resonator shut down!"] }[reason];
     if (mvp) this.radio(mvp, radioWin[0], radioWin[1]);
   }
   private lossBonus(n: number) { const r = this.rules; return Math.min(r.loss + r.lossStep * Math.max(0, n - 1), r.lossMax); }
@@ -349,6 +358,7 @@ export class Game {
   private trade(a: Player, b: Player) {
     const x = a as unknown as Record<string, unknown>, y = b as unknown as Record<string, unknown>; for (const k of BODY_KEYS) { const v = x[k]; x[k] = y[k]; y[k] = v; }
     if (this.res.carrier === a.id) this.res.carrier = b.id; else if (this.res.carrier === b.id) this.res.carrier = a.id;
+    for (const c of this.captives) if (c.state === "carried") c.carrier = c.carrier === a.id ? b.id : c.carrier === b.id ? a.id : c.carrier;
     for (const p of [a, b]) { p.planting = p.defusing = 0; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; p.prevInput = { ...p.input }; }
   }
   /** Bodies go back to their owners, so a bot keeps the weapon somebody saved for it. */
@@ -478,13 +488,13 @@ export class Game {
     if (this.phase === "buy" && this.time >= this.phaseEnd && this.cfg.mode === "retake") { for (const p of this.players) if (p.card < 0) this.take(p, Math.floor(this.r() * 3)); this.phase = "planted"; this.res.fuseEnd = this.time + this.rules.fuse; this.emit({ t: "phase", phase: "planted" }); }
     else if (this.phase === "buy" && this.time >= this.phaseEnd) { this.phase = "live"; this.phaseEnd = this.time + this.rules.round; this.emit({ t: "phase", phase: "live" }); for (const p of this.players) if (p.bot && this.side(p) === 1 && p.resonator) this.radio(p, "Ich habe den Resonator.", "I've got the resonator."); }
     else if (this.phase === "end" && this.time >= this.phaseEnd) this.nextRound();
-    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.warm) this.endWarm(); else if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(0, "time"); }
+    else if (this.phase === "live" && this.time >= this.phaseEnd) { if (this.warm) this.endWarm(); else if (this.arena) { this.phase = "over"; this.emit({ t: "matchEnd" }); } else this.endRound(this.rescue ? 1 : 0, "time"); }
     else if (this.phase === "planted" && this.time >= this.res.fuseEnd) this.detonate();
     this.updateFlood(dt); this.updateBonus(); if (this.vote) this.count();
     for (const p of this.players) { p.px = p.x; p.py = p.y; p.pz = p.z; }
     for (const p of this.players) if (p.alive) this.updatePlayer(p, dt); else if (this.arena && this.phase === "live" && this.time - p.deadAt > TIMES.dmRespawn) this.respawnDm(p); else if (this.cfg.mode === "train" && p.dummy && this.time - p.deadAt > 1.5) { p.alive = true; p.hp = 100; p.armor = p.id % 2 ? 100 : 0; }
     this.separate();
-    this.updateNades(dt); this.updateLoose(dt); this.updateClouds(); this.updateDrops(dt); this.updateResonator(); this.updateBlast();
+    this.updateNades(dt); this.updateLoose(dt); this.updateClouds(); this.updateDrops(dt); this.updateCaptives(); this.updateResonator(); this.updateBlast();
     if (this.phase === "live" || this.phase === "planted") this.checkElimination();
     if (this.arena && !this.warm && this.phase === "live" && (this.cfg.mode === "team" ? Math.max(...this.score) >= this.dmLimit : this.players.some((p) => this.tally(p) >= this.dmLimit))) { this.phase = "over"; this.emit({ t: "matchEnd" }); }
     for (const p of this.players) p.prevInput = { ...p.input };
@@ -859,7 +869,7 @@ export class Game {
       if (a.nemesis === v.id) { how |= HOW.payback; a.nemesis = -1; } v.nemesis = a.id;
     }
     if (a && a !== v) {
-      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; a.points += this.bonus?.id === w ? 15 : 10; if (this.cfg.mode === "ladder") { if (w === "messer") v.rung = Math.max(0, v.rung - 1); a.rung++; if (a.alive && a.rung < LADDER.length) this.arm(a); } if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(this.rules.max, a.money + Math.round(rew * this.rules.reward)); if (!this.arena && this.side(v) === 1 && this.rules.reward === 1) for (const o of this.players) if (this.side(o) === 0) o.money = Math.min(this.rules.max, o.money + ECON.defenceKill); }
+      if (this.enemies(a, v)) { a.stats.kills++; a.roundKills++; if (this.cfg.mode === "team") this.score[a.squad]++; a.points += this.bonus?.id === w ? 15 : 10; if (this.cfg.mode === "ladder") { if (w === "messer") v.rung = Math.max(0, v.rung - 1); a.rung++; if (a.alive && a.rung < LADDER.length) this.arm(a); } if (head) a.stats.hs++; const rew = w in WEAPONS ? WEAPONS[w as WeaponId].killReward : 300; if (!this.arena) a.money = Math.min(this.rules.max, a.money + Math.round(rew * this.rules.reward)); if (!this.arena && !this.rescue && this.side(v) === 1 && this.rules.reward === 1) for (const o of this.players) if (this.side(o) === 0) o.money = Math.min(this.rules.max, o.money + ECON.defenceKill); }
       else if (!this.arena) { a.stats.kills--; a.money = Math.max(0, a.money - 300); }
     }
     this.emit({ t: "kill", killer: a?.id ?? -1, victim: v.id, w, head, wall, how, assist });
@@ -1073,8 +1083,9 @@ export class Game {
   // ---------- resonator ----------
   private useAction(p: Player) {
     const inp = p.input, s = this.side(p), t = this.time;
-    const door = inp.use && !p.prevInput.use && this.phase !== "buy" && !this.puppet ? this.doorAt(p) : -1; if (door >= 0 && !p.planting && !(p.defusing > 0) && !(this.res.state === "planted" && s === 0 && Math.hypot(p.x - this.res.x, p.z - this.res.z) < 1.4)) this.swing(door, this.world.state[door] ? 0 : 1, 0, p);
+    const door = inp.use && !p.prevInput.use && this.phase !== "buy" && !this.puppet ? this.doorAt(p) : -1; if (door >= 0 && !p.planting && !(p.defusing > 0) && !(this.res.state === "planted" && s === 0 && Math.hypot(p.x - this.res.x, p.z - this.res.z) < 1.4) && !this.captiveAt(p)) this.swing(door, this.world.state[door] ? 0 : 1, 0, p);
     if (this.arena || this.cfg.mode === "train") return;
+    if (this.rescue) { this.pickUp(p); return; }
     const want = inp.use || (p.slot === 5 && inp.fire);
     // plant
     if (s === 1 && p.resonator && this.phase === "live") {
@@ -1107,6 +1118,33 @@ export class Game {
       }
     }
     if (p.defusing > 0) p.defusing = 0;
+  }
+  // ---------- rescue ----------
+  /** The hostage this person could pick up now. */
+  captiveAt(p: Player): Captive | null {
+    if (!this.rescue || this.side(p) !== 0 || this.phase !== "live" || !p.alive || p.carry >= 0) return null;
+    return this.captives.find((c) => (c.state === "wait" || c.state === "dropped") && Math.hypot(p.x - c.x, p.z - c.z) < RESCUE.reach && Math.abs(p.y - c.y) < 1.2 && this.looksAt(p, c.x, c.y + 0.5, c.z, 0.7)) ?? null;
+  }
+  private pickUp(p: Player) {
+    const c = p.input.use && p.onGround ? this.captiveAt(p) : null, t = this.time; if (!c) { p.defusing = 0; return; }
+    if (!p.defusing) { p.defusing = t; this.sound(p, p.x, p.z, 14, "res"); if (p.bot) this.radio(p, "Ich nehme die Geisel auf – deckt mich!", "Picking up the hostage – cover me!"); }
+    p.vx = p.vz = 0; if (t - p.defusing < (p.kit ? RESCUE.takeKit : RESCUE.take)) return;
+    p.defusing = 0; p.carry = this.captives.indexOf(c); c.state = "carried"; c.carrier = p.id; c.seen = true; p.money = Math.min(this.rules.max, p.money + RESCUE.pay);
+    const more = this.extended ? 0 : RESCUE.bonus; this.extended = true; this.phaseEnd += more; this.emit({ t: "taken", id: p.id, more });
+  }
+  private updateCaptives() {
+    for (const [i, c] of this.captives.entries()) {
+      if (c.state === "carried") {
+        const p = this.byId(c.carrier);
+        if (p?.alive) {
+          c.x = p.x; c.y = p.y; c.z = p.z; c.yaw = p.yaw; if (this.puppet || this.phase !== "live" || !this.world.m.safe?.some((r) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1)) continue;
+          c.state = "home"; c.carrier = -1; p.carry = -1; this.saver = p.id; p.money = Math.min(this.rules.max, p.money + RESCUE.home); this.emit({ t: "home", id: p.id }); this.endRound(0, "home"); return;
+        }
+        if (this.puppet) continue; if (p) p.carry = -1; c.state = "dropped"; c.carrier = -1; c.known = false; c.y = this.world.groundUnder(c.x, c.z, 0.3, c.y + 0.33);
+      }
+      if (this.puppet || this.tick % 8 !== i || c.state === "home") continue;
+      for (const s of [0, 1] as const) if (!(s ? c.known : c.seen) && this.players.some((p) => p.alive && this.side(p) === s && this.canSeeAt(p, c.x, c.y + 0.6, c.z))) if (s) c.known = true; else c.seen = true;
+    }
   }
   /** Is this point near the middle of the view? */
   looksAt(p: Player, x: number, y: number, z: number, cos = 0.8) { const dx = x - p.x, dy = y - p.eye, dz = z - p.z, l = Math.hypot(dx, dy, dz) || 1, c = Math.cos(p.pitch); return (-Math.sin(p.yaw) * c * dx + Math.sin(p.pitch) * dy - Math.cos(p.yaw) * c * dz) / l > cos; }
