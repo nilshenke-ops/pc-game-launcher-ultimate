@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, till } from "./helpers";
+import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, tap, till } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 const NAMES = ["Mia", "Jonas", "Ada", "Bo", "Cem", "Dora"];
@@ -16,26 +16,27 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   await expect(seventh.getByText("schon zu sechst")).toBeVisible();
   await extra.close();
 
-  await start(all, code);
+  await start(all, code, "slots,crabs,dice");
   const s = await state(all[5]);
   expect(s.players).toHaveLength(6);
   expect(s.bill).toBe(920); // 800 × 1.15 for a crew of 4 to 6
   await sameTill(all, code);
 
   // two people bet everything at the same moment: the first one counts, the other one is too late
-  await openTable(all[1], NAMES[1], code, "boiler"); await openTable(all[2], NAMES[2], code, "crabs");
-  await all[2].locator(".ab-pick").first().click();
-  for (const p of [all[1], all[2]]) { await p.locator(".ab-chip-all").click(); await p.getByTestId("place").click(); }
-  await Promise.all([all[1], all[2]].map((p) => p.getByTestId("place").click().catch(() => {})));
-  await expect.poll(async () => { const t = (await ctl("state", code)).state.tables as { bets: unknown[] }[]; return t.reduce((n, x) => n + x.bets.length, 0); }).toBe(1);
-  await expect.poll(async () => (await Promise.all([all[1], all[2]].map((p) => p.getByText(/Zu spät, die Kasse ist leer|nichts in der Kasse|Kasse ist leer/).count()))).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
-  expect((await ctl("state", code)).state.money).toBe(0);
+  await openTable(all[1], NAMES[1], code, "dice"); await openTable(all[2], NAMES[2], code, "crabs");
+  const pair = [all[1], all[2]];
+  for (const p of pair) {
+    await p.evaluate(() => { const w = window as unknown as { heard: string[] }; w.heard = []; new MutationObserver(() => w.heard.push(...[...document.querySelectorAll(".ab-notes li")].map((e) => e.textContent ?? ""))).observe(document.body, { childList: true, subtree: true }); });
+    await tap(p, "pick-0"); await tap(p, "chip-all"); await tap(p, "place"); await expect(p.getByTestId("place")).toContainText("Wirklich alles?");
+  }
+  await Promise.all(pair.map((p) => p.evaluate(() => (document.querySelector("[data-testid=place]") as HTMLElement).click())));
+  await expect.poll(async () => (await Promise.all(pair.map((p) => p.evaluate(() => (window as unknown as { heard: string[] }).heard.some((x) => /Zu spät, die Kasse ist leer|So viel ist nicht in der Kasse/.test(x)))))).filter(Boolean).length).toBe(1);
   await sameTill(all, code);
 
   // one person drops out and comes back as the same figure while the others keep playing
   await ctl("money", code, { to: 3000 });
   const id = await me(all[4]);
-  await openTable(all[0], NAMES[0], code, "slots"); await bet(all[0], "100");
+  await openTable(all[0], NAMES[0], code, "slots"); await bet(all[0], 2);
   // the result stays for a few seconds only, so watch for it while the others drop out and reload
   const outcome = expect(all[0].getByTestId("outcome")).toBeVisible({ timeout: 40_000 });
   await cutLine(all[4]);
@@ -48,7 +49,7 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   await ctl("money", code, { to: 5000 }); await ctl("time", code, { left: 0.5 });
   await Promise.all(all.map((p) => phase(p, "payday", 40_000)));
   await Promise.all(all.map((p) => p.getByTestId("lever").click()));
-  await Promise.all(all.map((p) => phase(p, "shop")));
+  await Promise.all(all.map((p) => phase(p, "harbour", 40_000)));
   await sameTill(all, code);
   expect(await till(all[0])).toBe(5000 - 920);
   await leaveAll(all);

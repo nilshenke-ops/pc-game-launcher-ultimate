@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { COLORS } from "../../shared/balance";
 import { click, phaseLeft } from "../game";
+import { useCaps, type Act } from "../keys";
 import { useSettings } from "../settings";
+import { useUi } from "../store";
 import { Shape } from "./icons";
 
+/** Readable drawing colour on a suit colour. */
+export const inkOn = (color: number) => ([0, 1, 3, 4, 6, 9, 11].includes(color) ? "#10202B" : "#F6E7C8");
 export function Btn({ kind = "plain", className = "", onClick, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "main" | "plain" | "brass" | "quiet" }) {
   return <button type="button" className={`ab-btn ab-${kind} ${className}`} onClick={(e) => { click(); onClick?.(e); }} {...p} />;
 }
@@ -36,5 +40,7 @@ export function useCount(value: number, ms = 600): number {
 }
 export function Dot({ color, size = 16 }: { color: number; size?: number }) {
   const aid = useSettings((s) => s.colorAid);
-  return <span className="ab-dot" style={{ background: COLORS[color], width: size, height: size, color: [0, 1, 3, 4, 6].includes(color) ? "#10202B" : "#F6E7C8" }}>{aid && <Shape n={color} size={size * 0.72} />}</span>;
+  return <span className="ab-dot" style={{ background: COLORS[color], width: size, height: size, color: inkOn(color) }}>{aid && <Shape n={color} size={size * 0.72} />}</span>;
 }
+/** The key or controller button of an action; nothing on a touch screen. */
+export function KeyCap({ act }: { act: Act }) { const cap = useCaps(), hide = useUi((u) => u.touch && !u.pad); useUi((u) => u.pad); return hide ? null : <kbd>{cap(act)}</kbd>; }

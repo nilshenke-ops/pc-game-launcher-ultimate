@@ -5,13 +5,15 @@ import { startServer } from "../server/node";
 import type { GameRoomCore } from "../server/room";
 import { newBody } from "../shared/movement";
 import type { ServerMessage } from "../shared/protocol";
+import type { ItemId, PartId } from "../shared/balance";
 
-interface Inside {
-  players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string } }>; now: number; phaseUntil: number; dirty: boolean;
-  ledger: { money: number }; book(pid: string, reason: string, amount: number): void; startEvent(id: string): void; endRound(): void; startFinale(): void; broadcast(m: ServerMessage): void;
+interface Inside { knock(p: unknown, vx: number, vy: number, vz: number, tumble: boolean): void;
+  players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string; items: ItemId[]; off: PartId[] } }>; now: number; phaseUntil: number; dirty: boolean;
+  ledger: { money: number }; book(pid: string, reason: string, amount: number): void; startEvent(id: string): void; endRound(): void; startFinale(): void; fx(name: string, extra?: { pid?: string; table?: string; n?: number }): void; broadcast(m: ServerMessage): void;
+  toHarbour(round: number): void; briefing(): void; startRound(): void;
 }
 const port = Number(process.env.PORT ?? 2567);
-const server = startServer(port);
+const server = startServer(port, "the same key for every test run");
 createServer((req, res) => {
   const u = new URL(req.url ?? "/", "http://x"), q = u.searchParams, host = server.rooms.get(q.get("room") ?? "");
   const room = host?.room as GameRoomCore | undefined, r = room as unknown as Inside | undefined;
@@ -19,7 +21,7 @@ createServer((req, res) => {
   if (room && r) {
     const who = [...r.players.values()].filter((p) => !q.get("name") || p.pub.name === q.get("name"));
     switch (u.pathname) {
-      case "/tp": { const table = room.level.tables.find((t) => t.game === q.get("table")); who.forEach((p, i) => {
+      case "/tp": { const table = room.level.tables.find((t) => t.id === q.get("table") || t.game === q.get("table")); who.forEach((p, i) => {
         const x = table ? table.x + (i % 3 - (who.length > 1 ? 1 : 0)) * 0.9 : Number(q.get("x")), y = table ? table.y : Number(q.get("y")), z = table ? table.z + 2.1 + Math.floor(i / 3) * 0.8 : Number(q.get("z"));
         Object.assign(p.body, newBody(x, y, z)); r.broadcast({ t: "fx", fx: "teleport", x, y, z, pid: p.id }); }); break; }
       case "/time": room.state.timeLeft = Number(q.get("left")); break;
@@ -28,11 +30,18 @@ createServer((req, res) => {
       case "/event": r.startEvent(q.get("id")!); break;
       case "/round": room.state.round = Number(q.get("n")); break;
       case "/marks": room.state.marks = Number(q.get("n")); break;
+      // straight into a round of any section; with `game` (one or more, with commas) it deals until those tables are on board
+      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
+      case "/harbour": r.toHarbour(Number(q.get("n"))); break;
+      case "/give": for (const p of who) p.pub.items = (q.get("items") ?? "").split(",").filter(Boolean) as ItemId[]; break;
+      case "/knock": for (const p of who) r.knock(p, Number(q.get("vx") ?? 0), 3, Number(q.get("vz") ?? 0), true); break;
+      case "/pawn": for (const p of who) p.pub.off = (q.get("parts") ?? "").split(",").filter(Boolean) as PartId[]; break;
+      case "/fx": r.fx(q.get("fx")!, { pid: who[0]?.id, ...(q.get("table") ? { table: q.get("table")! } : {}), n: Number(q.get("n") ?? 0) }); break;
       case "/end": r.endRound(); break;
       case "/finale": r.startFinale(); break;
     }
     r.dirty = true;
-    out.state = room.state; out.now = r.now;
+    out.state = room.state; out.now = r.now; out.tables = room.level.tables.map((t) => ({ id: t.id, game: t.game, x: t.x, y: t.y, z: t.z }));
     out.players = [...r.players.values()].map((p) => ({ name: p.pub.name, x: p.body.x, y: p.body.y, z: p.body.z }));
   }
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });

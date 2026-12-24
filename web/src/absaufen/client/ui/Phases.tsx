@@ -1,27 +1,35 @@
-import { useRef, useState } from "react";
-import { ITEM_PRICES, ITEMS, ROUNDS } from "../../shared/balance";
-import { de, fmt, money } from "../i18n/de";
-import { me, setUi, useUi } from "../store";
-import { leave, send } from "../game";
-import { Icon, ItemIcon } from "./icons";
-import { Btn, Dot, Plate, useCount, useLeft } from "./parts";
+import { useEffect, useRef, useState } from "react";
+import { MARKS, nextBill, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import type { Offer } from "../../shared/protocol";
+import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
+import { me, setUi, useUi, waiting } from "../store";
+import { game, leave, send } from "../game";
+import { useCaps } from "../keys";
+import { useSettings } from "../settings";
+import { headlines } from "../day";
+import { Icon } from "./icons";
+import { Btn, Dot, Plate, useLeft } from "./parts";
+import { QuestLine, sectionText } from "./Hud";
+import { Album } from "./Album";
 
 export function Briefing() {
   const s = useUi((u) => u.state)!, left = useLeft();
   return (
     <Plate className="ab-brief">
-      <h1>{fmt(de.phases.briefingTitle, { n: s.round })}</h1>
-      <p className="ab-big">{fmt(de.phases.briefingBill, { bill: s.bill })}</p>
-      <p>{fmt(de.phases.advance, { money: s.money })}</p>
+      <h1>{fmt(T.phases.briefingTitle, { n: s.round })}</h1>
+      <p className="ab-place-name"><b>{sectionText(s.round)[0]}</b> {sectionText(s.round)[1]}</p>
+      <p className="ab-big">{fmt(T.phases.briefingBill, { bill: s.bill })}</p>
+      <p>{fmt(T.phases.till, { money: s.money })}<br />{s.advance > 0 ? fmt(T.phases.advance, { amount: s.advance }) : T.phases.advanceNone}</p>
+      <QuestLine full />
       <Tasks />
-      <div className="ab-bar"><i style={{ transform: `scaleX(${Math.min(1, left / 10)})` }} /></div>
+      <div className="ab-bar"><i style={{ transform: `scaleX(${Math.min(1, left / 9)})` }} /></div>
     </Plate>
   );
 }
 export function Tasks() {
   const s = useUi((u) => u.state)!;
   if (!s.tasks.length) return null;
-  return <div className="ab-tasks"><h3>{de.phases.tasks} <small>{de.phases.taskReward}</small></h3><ul>{s.tasks.map((t) => <li key={t.id} className={t.done ? "ab-done" : ""}><Icon n={t.done ? "check" : "mark"} size={20} /><span>{de.tasks[t.id]}</span>{t.goal > 1 && !t.done && <b>{t.progress}/{t.goal}</b>}</li>)}</ul></div>;
+  return <div className="ab-tasks"><h3>{T.phases.tasks} <small>{taskReward()}</small></h3><ul>{s.tasks.map((t) => <li key={t.id} className={t.done ? "ab-done" : ""}><Icon n={t.done ? "check" : "mark"} size={20} /><span>{taskText(t)}</span>{t.goal > 1 && !t.done && <b>{t.progress}/{t.goal}</b>}</li>)}</ul></div>;
 }
 
 /** The big payday lever. It can be dragged, tapped or used with the keyboard. */
@@ -29,7 +37,7 @@ function Lever({ done, onPull }: { done: boolean; onPull: () => void }) {
   const [k, set] = useState(0), start = useRef<number | null>(null), moved = useRef(false);
   const pull = () => { set(1); onPull(); };
   return (
-    <button type="button" className={`ab-lever ${done ? "ab-pulled" : ""}`} disabled={done} aria-label={de.phases.lever} data-testid="lever"
+    <button type="button" className={`ab-lever ${done ? "ab-pulled" : ""}`} disabled={done} aria-label={T.phases.lever} data-testid="lever"
       onPointerDown={(e) => { start.current = e.clientY; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={(e) => { if (start.current === null || done) return; const d = Math.max(0, Math.min(1, (e.clientY - start.current) / 130)); if (d > 0.08) moved.current = true; set(d); if (d >= 1) { start.current = null; pull(); } }}
       onPointerUp={() => { if (start.current !== null && moved.current) { if (k > 0.55) pull(); else set(0); } start.current = null; }}
@@ -47,68 +55,129 @@ function Lever({ done, onPull }: { done: boolean; onPull: () => void }) {
   );
 }
 
+/** Two taps give a part of the own suit away; nobody else can do that for you. */
+function PawnForBill({ missing }: { missing: number }) {
+  const s = useUi((u) => u.state)!, p = useUi(me)!, [sure, setSure] = useState<PartId | "">("");
+  const left = PART_IDS.filter((x) => !p.off.includes(x));
+  if (!left.length || missing > s.bill * 0.6) return null;
+  return (
+    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(s.bill * partBill(x, s.players.length))) })}</Btn>)}</div></div>
+  );
+}
+
 export function Payday() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft();
   const awake = s.players.filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
-  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill;
+  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), bonus = surplusMarks(s.money, s.bill, section);
+  const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
+  const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
     <Plate className="ab-pay">
-      <h1>{de.phases.paydayTitle}</h1>
-      <div className="ab-tube" role="img" aria-label={`${de.hud.box} ${money(s.money)}, ${de.hud.bill} ${money(s.bill)}`}>
+      <h1>{T.phases.paydayTitle}</h1>
+      <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(s.money)}, ${T.hud.bill} ${money(s.bill)}`}>
         <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{money(s.money)}</b><b>{money(s.bill)}</b>
       </div>
-      <p className={`ab-big ${ok ? "ab-good" : "ab-bad"}`}>{ok ? fmt(de.phases.enough, { rest: s.money - s.bill }) : fmt(de.phases.missing, { missing: s.bill - s.money })}</p>
-      {!ok && <p>{s.lifebuoy ? de.phases.buoyLeft : de.phases.buoyGone}</p>}
+      <p className={`ab-big ${ok ? "ab-good" : "ab-bad"}`}>{ok ? fmt(T.phases.enough, { rest }) : fmt(T.phases.missing, { missing: -rest })}</p>
+      {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: more[1][section] }) : ""}</span></p>}
+      {!ok && <p>{s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}</p>}
+      {!ok && !done && <PawnForBill missing={-rest} />}
       <Lever done={done} onPull={() => send({ t: "lever" })} />
-      <p>{done ? de.phases.leverDone : de.phases.paydayHint}</p>
+      <p>{done ? T.phases.leverDone : T.phases.paydayHint}</p>
       <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={s.levers.includes(p.id) ? "ab-on" : ""}><Dot color={p.color} />{p.name}</span>)}</div>
-      <p className="ab-small" role="timer">{fmt(de.phases.pulled, { a: pulled, b: awake.length })}, {Math.ceil(left)} s</p>
+      <p className="ab-small" role="timer">{fmt(T.phases.pulled, { a: pulled, b: awake.length })}, {fmt(T.phases.secondsLeft, { n: Math.ceil(left) })}</p>
     </Plate>
   );
 }
 
-export function Shop() {
-  const s = useUi((u) => u.state)!, p = useUi(me), left = useLeft(), marks = useCount(s.marks, 400), done = !!p && s.levers.includes(p.id), full = (p?.items.length ?? 0) >= ITEMS.slots;
+/** What the last bill brought: every source of marks on its own line. */
+export function MarksFrom({ onClose }: { onClose?: () => void }) {
+  const s = useUi((u) => u.state)!, b = s.lastBill;
+  if (!b) return null;
+  const m = b.marks, rows = [["base", m.base], ["surplus", m.surplus], ["quest", m.quest], ["tasks", m.tasks], ["lucky", m.lucky], ["press", m.press]] as [keyof typeof T.marksFrom, number][], sum = rows.reduce((n, [, v]) => n + v, 0);
   return (
-    <Plate className="ab-shop">
-      <header><h1>{de.phases.shopTitle}</h1><span className="ab-marks"><Icon n="mark" size={24} /><b>{marks}</b><small>{de.hud.marks}</small></span></header>
-      <p>{s.lastBill?.buoy ? de.phases.shopBuoy : fmt(de.phases.shopPaid, { marks: s.marks })}</p>
-      <ul className="ab-goods">{s.offers.map((id) => { const price = ITEM_PRICES[id], can = s.marks >= price && !full && !done; return (
-        <li key={id}><span className="ab-good-icon"><ItemIcon id={id} size={44} /></span><div><b>{de.items[id][0]}</b><p>{de.items[id][1]}</p></div>
-          <Btn kind={can ? "main" : "plain"} disabled={!can} data-testid={`buy-${id}`} onClick={() => send({ t: "buy", item: id })} aria-label={`${de.items[id][0]} ${de.phases.buy}, ${price} ${de.hud.marks}`}>{full ? de.phases.pocketFull : s.marks < price ? de.phases.tooExpensive : de.phases.buy}<span className="ab-price"><Icon n="mark" size={16} />{price}</span></Btn></li>); })}
-      </ul>
-      <footer><div className="ab-pockets"><small>{de.phases.yours}</small>{[0, 1].map((i) => <span key={i} className={p?.items[i] ? "" : "ab-empty"} title={p?.items[i] ? de.items[p.items[i]][0] : ""}>{p?.items[i] ? <ItemIcon id={p.items[i]} size={28} /> : null}</span>)}</div>
-        <p className="ab-small" role="timer">{fmt(de.phases.nextIn, { n: Math.ceil(left) })}</p>
-        <Btn kind="brass" disabled={done} data-testid="shop-done" onClick={() => send({ t: "shopDone" })}>{done ? de.phases.shopWait : de.phases.shopDone}</Btn></footer>
-    </Plate>
+    <div className="ab-from" data-testid="marks-from">
+      <p>{b.buoy ? T.marksFrom.buoy : T.marksFrom.title}</p>
+      <dl>{rows.filter(([k, v]) => v || k === "base").map(([k, v]) => <div key={k}><dt>{T.marksFrom[k]}</dt><dd>{v}</dd></div>)}<div className="ab-sum"><dt>{T.marksFrom.sum}</dt><dd><Icon n="mark" size={16} />{sum}</dd></div>{b.paid && <div><dt>{T.marksFrom.kept}</dt><dd>{money(b.surplus)}</dd></div>}</dl>
+      {onClose && <Btn kind="brass" data-back data-testid="marks-close" onClick={onClose}>{T.table.next}</Btn>}
+    </div>
   );
 }
+/** The ship's paper: five headlines about the round, the picture of the day and what the bill brought. */
+export function DayReport({ onClose }: { onClose?: () => void }) {
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), pic = useUi((u) => u.picture), d = s.day; if (!d) return <MarksFrom onClose={onClose} />;
+  const h = headlines(d, s.players.map((p) => p.id)), who = (id: string) => s.players.find((p) => p.id === id), t = T.day, mine = h.photo?.pid === you, show = pic && pic.round === d.round && (pic.own ? mine : !h.photo || !mine) ? pic : null;
+  const lines: [string, string, string | undefined, string][] = [
+    ["win", t.win, h.win?.pid, h.win ? fmt(t.winText, { name: who(h.win.pid)!.name, amount: h.win.amount, game: gameName(h.win.game) }) : t.nobodyWin],
+    ["loss", t.loss, h.loss?.pid, h.loss ? fmt(t.lossText, { name: who(h.loss.pid)!.name, amount: h.loss.amount, game: gameName(h.loss.game) }) : t.nobodyLoss],
+    ["busy", t.busy, h.busy?.pid, h.busy ? fmt(h.busy.chores ? t.busyJobs : t.busyBets, { name: who(h.busy.pid)!.name, n: h.busy.chores || h.busy.bets }) : t.nobodyBusy],
+    ["unlucky", t.unlucky, h.unlucky?.pid, h.unlucky ? fmt(t.unluckyText, { name: who(h.unlucky.pid)!.name, amount: h.unlucky.net }) : t.nobodyUnlucky],
+  ];
+  const name = h.photo ? who(h.photo.pid)!.name : "", caption = h.photo ? (mine && show ? fmt(t.photoBy, { name, amount: h.photo.amount }) : fmt(t.photoFar, { name })) : show ? t.photoAuto : t.photoNone;
+  return (
+    <div className="ab-daily" data-testid="day">
+      <header><h2>{t.title}</h2><span>{fmt(t.issue, { n: d.round })}</span></header>
+      <figure>{show ? <img src={show.src} alt="" width={640} height={360} /> : <div aria-hidden="true"><Icon n="medal" size={56} /></div>}<figcaption><b>{t.photo}</b> {caption}</figcaption></figure>
+      <dl>{lines.map(([k, title, id, text]) => <div key={k} data-testid={`day-${k}`} data-pid={id}><dt>{title}</dt><dd>{id && <Dot color={who(id)!.color} size={16} />}{text}</dd></div>)}</dl>
+      <MarksFrom onClose={onClose} />
+    </div>
+  );
+}
+/** For everybody who waits: look over somebody's shoulder. */
+export function Watch() {
+  const u = useUi(), cap = useCaps(), s = u.state, p = s?.players.find((x) => x.id === u.watch);
+  if (!s || (u.overlay !== "none" && u.overlay !== "chat") || u.table) return null;
+  if (p) return <div className="ab-watch" role="status" data-testid="watch"><Dot color={p.color} /><b>{fmt(T.watch.who, { name: p.name })}</b>{!u.touch && !u.pad && <small>{fmt(T.watch.hint, { key: cap("use") })}</small>}<Btn onClick={() => game.world?.watchNext()} data-testid="watch-next">{T.watch.next}</Btn><Btn kind="main" data-testid="watch-stop" onClick={() => game.world?.watch("")}>{T.watch.stop}</Btn></div>;
+  return waiting(u) && s.phase !== "harbour" && s.players.some((x) => x.id !== u.you && !x.asleep) ? <div className="ab-watch ab-quietly"><Btn kind="brass" data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn></div> : null;
+}
+export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
 
 export function Finale() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = s.players.filter((p) => !p.asleep), open = awake.filter((p) => !s.levers.includes(p.id)).length, done = s.levers.includes(you);
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = s.players.filter((p) => !p.asleep), mine = s.votes[you];
   return (
     <Plate className="ab-finale">
-      <h1>{de.phases.finaleTitle}</h1>
-      <p className="ab-big">{fmt(de.phases.finaleText, { money: s.money })}</p>
-      <Btn kind="main" className="ab-huge" disabled={done} data-testid="finale-all" onClick={() => send({ t: "lever" })}>{done ? (open ? fmt(de.phases.finaleYou, { n: open }) : de.table.running) : de.phases.finaleAll}</Btn>
-      <p>{de.phases.finaleHint}</p>
-      <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={s.levers.includes(p.id) ? "ab-on" : ""}><Dot color={p.color} />{p.name}</span>)}</div>
-      {open > 0 && <p className="ab-small" role="timer">{fmt(de.phases.finaleWait, { n: Math.ceil(left) })}</p>}
+      <h1>{T.phases.finaleTitle}</h1>
+      <p className="ab-big">{fmt(T.phases.finaleText, { money: s.money })}</p>
+      <div className="ab-choice">
+        <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
+        <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
+      </div>
+      <p>{T.phases.finaleAll}</p>
+      <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={p.id in s.votes ? "ab-on" : ""}><Dot color={p.color} />{p.name}{p.id in s.votes && <small>{s.votes[p.id] ? T.phases.coinFor : T.phases.coinAgainst}</small>}</span>)}</div>
+      <p className="ab-small" role="timer">{fmt(T.phases.finaleWait, { n: Math.ceil(left) })}</p>
     </Plate>
   );
+}
+
+/** The coin and the sinking ship are played by the 3D stage; here is only what is said about it. */
+export function Scene() {
+  const s = useUi((u) => u.state)!, r = s.coin?.result, [shown, show] = useState(false);
+  useEffect(() => { if (r === undefined) { show(false); return; } const id = window.setTimeout(() => show(true), 650); return () => clearTimeout(id); }, [r]);
+  if (s.phase === "sinking") return <div className="ab-caption" data-testid="sinking"><h1>{T.phases.sinking}</h1><p>{T.phases.sinkingText}</p></div>;
+  return <div className={`ab-caption ${shown ? (r ? "ab-good" : "ab-bad") : ""}`} data-testid="coin" data-result={r === undefined ? "" : String(r)}><h1 key={String(shown)}>{shown ? (r ? T.phases.coinWon : T.phases.coinLost) : T.phases.coinUp}</h1><p>{shown ? money(s.money) : ""}</p></div>;
 }
 
 export function Result() {
-  const s = useUi((u) => u.state)!, p = useUi(me), e = de.endings[s.ending ?? "saved"], host = s.players.find((x) => x.host);
-  const paid = s.ending === "sunk" ? s.round - 1 : ROUNDS;
-  const rows: [string, string][] = [[de.result.rounds, `${paid}/${ROUNDS}`], [de.result.left, money(s.money)], [de.result.wagered, money(s.stats.wagered)], [de.result.won, money(s.stats.won)], [de.result.chores, money(s.stats.chores)]];
+  const s = useUi((u) => u.state)!, p = useUi(me), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
+  const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
+  const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
+  const rows: [string, string][] = [
+    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, money(s.money)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
+    ...(st.best > 0 ? [[T.result.best, fmt(T.result.bestBy, { amount: st.best, name: st.bestName, game: gameName(st.bestGame) })] as [string, string]] : []),
+    ...(top && top[1] > 0 && s.players.length > 1 ? [[T.result.topWin, fmt(T.result.topBy, { name: name(top[0]), amount: top[1] })] as [string, string]] : []),
+    ...(low && low[1] < 0 && s.players.length > 1 ? [[T.result.topLose, fmt(T.result.topBy, { name: name(low[0]), amount: low[1] })] as [string, string]] : []),
+  ];
   return (
-    <Plate className={`ab-result ab-end-${s.ending}`}>
-      <h1 data-testid="ending" data-ending={s.ending}>{e[0]}</h1>
-      <p className="ab-big">{e[1]}</p>
+    <Plate className={`ab-result ab-end-${e}`}>
+      <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
+      <p className="ab-big">{T.endings[e][1]}</p>
+      <p className="ab-quote">{T.creditorEnd[e]}</p>
       <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <div className="ab-row">{p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{de.result.again}</Btn> : <p>{fmt(de.result.waitHost, { name: host?.name ?? "" })}</p>}
-        <Btn onClick={() => { leave(); setUi({ screen: "menu" }); }}>{de.result.leave}</Btn></div>
+      {s.rules.endless && endless.length > 0 && <><h3>{T.result.list}</h3><ol className="ab-toplist">{endless.map((x) => <li key={x.at}>{fmt(T.result.listRow, { n: x.round, money: x.money })}</li>)}</ol></>}
+      <h3>{T.result.credits}</h3>
+      <div className="ab-crewline">{s.players.map((x) => <span key={x.id} className="ab-on"><Dot color={x.color} />{x.name}</span>)}</div>
+      <Album />
+      <div className="ab-row">{p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{T.result.again}</Btn> : <p>{fmt(T.result.waitHost, { name: host?.name ?? "" })}</p>}
+        <Btn onClick={() => { leave(); setUi({ screen: "menu" }); game.world?.input.unlock(); }}>{T.result.leave}</Btn></div>
     </Plate>
   );
 }

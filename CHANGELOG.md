@@ -4,6 +4,33 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.231.0 – 2026-12-24
+
+### Neu
+- **ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.
+- **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.
+- **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.
+
+## 3.230.1 – 2026-12-24
+
+### Behoben
+- **ABSAUFEN!**: In niedrigen Fenstern und am Handy verdeckte der Hinweis oben links den Rand der ersten Meldung.
+
+## 3.230.0 – 2026-12-24
+
+### Neu
+- ABSAUFEN! ist jetzt ein ganzes Koop-Kasino: 19 Tische statt acht, darunter Strudel-Roulette, Steuerrad des Glücks, Kapitänspoker, Muschel-Baccarat, Hafenquerung, Krakenturm, Seeminen und Hafenwürfel. Jeder Tisch zeigt seine echten Chancen.
+- Zwölf Runden in vier Abschnitten vom Promenadendeck bis zum Tiefsee-Tresor, vier Enden und eine Endlosfahrt. Räume und Tische werden jede Runde neu gewürfelt.
+- Ein Hafen zwischen den Runden: Laden mit 25 Gegenständen und vier Verbesserungen, Kleiderkiste, Pfandpresse, Büro mit 42 Aufträgen und Beiboot.
+- 56 Erfolge, 20 Gesten, über 100 Kleidungsstücke, 8 Jobs zum Anpacken, 10 Ereignisse, Aufzug und ein versteckter Raum je Abschnitt.
+- Drei Spielstände, auf Wunsch im Konto. Rundenzeit, Schwierigkeit und Startgeld sind einstellbar.
+- 14 Sprachen, spielbare Einführung, Karte, Nachschlagewerk, frei belegbare Tasten für Tastatur und Controller, Schriftgröße, Untertitel und Farbhilfe.
+
+### Verbessert
+- Chips wachsen mit der Rechnung, und jeder Tisch zeigt genau den Betrag, der gebucht wurde.
+- Der Start lädt rund 6 MB, spätere Räume und Musik kommen im Hintergrund nach.
+- Der Laden bietet nur an, was zur Zahl der Personen passt.
+
 ## 3.229.0 – 2026-12-24
 
 ### Neu

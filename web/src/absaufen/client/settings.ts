@@ -1,26 +1,89 @@
 import { create } from "zustand";
+import { getLanguage } from "../../lib/i18n";
+import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind } from "../shared/balance";
+import { lookOf, type Look } from "../shared/protocol";
+import type { FeatId } from "../shared/quests";
+import type { Language } from "./i18n";
+import type { Act } from "./keys";
 
 export type Quality = "low" | "medium" | "high";
+export type Auto<T extends string> = "auto" | T;
+export type Shadows = "off" | "simple" | "fine";
+export type Particles = "few" | "normal" | "many";
+export type Sharp = 0 | 0.5 | 0.75 | 1 | 1.5;
+/** These follow the quality; choosing a quality sets them back to it. */
+export const FOLLOW = { sharp: 0, shadows: "auto", particles: "auto", smooth: "auto" } as const;
 export interface Settings {
   music: number; effects: number; voices: number; mouse: number; fov: number; invert: boolean;
-  quality: Quality | "auto"; lessShake: boolean; colorAid: boolean; fps: boolean;
-  look: { color: number; helmet: number; back: number; pattern: number } | null;
-  hintsSeen: string[];
+  quality: Quality | "auto"; /** share of the screen's own resolution, 0 = what the quality asks for */ sharp: Sharp;
+  shadows: Auto<Shadows>; particles: Auto<Particles>; smooth: Auto<"off" | "on">; bright: number; /** pictures per second, 0 = as many as the screen shows */ limit: 0 | 30 | 60;
+  lessShake: boolean; colorAid: boolean; fps: boolean;
+  look: Look | null; /** saved looks, null = empty place */ looks: (Look | null)[]; hintsSeen: string[];
+  /** Clock in the picture; the water always shows roughly how late it is. */
+  showTime: boolean;
+  /** Softer drawbacks for pawned parts of the suit */
+  mild: boolean;
+  /** Jobs: hold one button instead of the handiwork */ easyJobs: boolean;
+  /** voice: chosen microphone ("" = the usual one), open instead of a talk key, talk key switches instead of holding */ mic: string; openMic: boolean; talkToggle: boolean;
+  /** Size of all texts and buttons */ textSize: 1 | 1.2 | 1.4;
+  /** Written words for sounds that matter */ captions: boolean;
+  /** the practice trip was done or skipped */ tourDone: boolean;
+  /** One press starts, another one ends: running, ducking, holding a job */ toggles: boolean;
+  /** Only what differs from the usual keys and buttons */ keys: Partial<Record<Act, string>>; pads: Partial<Record<Act, number>>;
+  /** "" = the language of the browser if only the game has it, or else the language of the website */
+  lang: "" | Language;
+  /** Bought clothes stay on this device, e.g. "top:5" */
+  clothes: string[]; /** feat → when it was earned */ feats: Record<FeatId, number>;
+  /** Chips won over all trips, and how much of the running trip is already in it */
+  life: number; lifeTrip: { token: string; won: number };
+  endless: { round: number; money: number; at: number }[]; bestHoops: number;
+}
+/** The browser asks for a language the website does not have, but the game does. */
+export function browserLanguage(tag = typeof navigator === "undefined" ? "" : navigator.language ?? ""): Language | "" {
+  const [first, ...rest] = tag.toLowerCase().split("-"), where = rest.at(-1);
+  if (first === "es") return !where || where === "es" ? "es" : "es-419";
+  if (first === "pt") return "pt-BR";
+  if (first === "zh") return rest.some((r) => ["hant", "tw", "hk", "mo"].includes(r)) ? "" : "zh-Hans";
+  return (["fr", "it", "pl", "tr", "uk", "ru", "ja", "ko"] as const).find((l) => l === first) ?? "";
+}
+export const language = (s: Pick<Settings, "lang"> = settings()): Language => s.lang || browserLanguage() || getLanguage();
+export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
+/** Everything of a look that is not owned (any more) falls back to the free standard. */
+export const wearable = (l: Partial<Look>, s: Pick<Settings, "clothes"> = settings()): Look => { const f = lookOf(l); for (const k of CLOTH_KINDS) if (!owns(s, k, f[k])) f[k] = 0; return f; };
+export function randomLook(s: Pick<Settings, "clothes"> = settings()): Look {
+  const pick = (k: ClothKind) => { const mine = CLOTHES[k].map((_, i) => i).filter((i) => owns(s, k, i)), bare = CLOTHES[k][0][0] === "none" && Math.random() < 0.3; return bare ? 0 : mine[Math.floor(Math.random() * mine.length)]; };
+  return Object.fromEntries(CLOTH_KINDS.map((k) => [k, pick(k)])) as Look;
 }
 const KEY = "pgl.absaufen.settings";
+/** Clothes, feats and records belong to the person and travel with the account of the website; the rest belongs to the device. */
+export const PROFILE = "pgl.absaufen.profile";
+const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
-  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto",
-  lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, hintsSeen: [],
+  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
+  lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
+  showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
+const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {
-  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings> }; } catch { return defaults; }
+  const read = (k: string) => { try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? "{}"); return v && typeof v === "object" ? v as Partial<Settings> : {}; } catch { return {}; } };
+  const device = read(KEY), own = localStorageHas(PROFILE) ? read(PROFILE) : device, s = { ...defaults, ...device };
+  for (const k of PERSONAL) Object.assign(s, { [k]: own[k] ?? defaults[k] });
+  return s;
 }
 export const useSettings = create<Settings & { set: (p: Partial<Settings>) => void }>()((set, get) => ({
   ...load(),
   set: (p) => {
     set(p);
     const { set: _omit, ...data } = get();
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode */ }
+    const own = Object.fromEntries(PERSONAL.map((k) => [k, data[k]])), device = Object.fromEntries(Object.entries(data).filter(([k]) => !(k in own)));
+    try {
+      if (PERSONAL.some((k) => k in p) || !localStorageHas(PROFILE)) localStorage.setItem(PROFILE, JSON.stringify(own));
+      localStorage.setItem(KEY, JSON.stringify(device));
+    } catch { /* private mode */ }
+    // the running count of chips changes all the time and is saved along with the rest
+    if (typeof window !== "undefined" && PERSONAL.some((k) => k in p && k !== "life" && k !== "lifeTrip")) window.dispatchEvent(new Event("pgl-keys"));
   },
 }));
+/** After signing in, the profile of the account lies here. */
+export const reloadProfile = () => useSettings.setState(load());
 export const settings = () => useSettings.getState();

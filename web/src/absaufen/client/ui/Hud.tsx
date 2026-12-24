@@ -1,23 +1,28 @@
 import { useEffect, useRef, useState } from "react";
-import { TIMING } from "../../shared/balance";
-import { clock, de, fmt, money } from "../i18n/de";
-import { useSettings } from "../settings";
-import { me, setUi, useUi } from "../store";
+import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
+import { questById, questInPercent } from "../../shared/quests";
+import { clock, featText, fmt, gameName, happyBonus, money, questText, short, T, taskText, thing } from "../i18n";
+import { useCaps, walkKeys } from "../keys";
+import { settings, useSettings } from "../settings";
+import { me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
+import { FLOOD } from "../../shared/balance";
+import { floodAt } from "../../shared/movement";
 import { Icon, ItemIcon } from "./icons";
+import { Job } from "./Job";
 import { Btn, useCount, useLeft } from "./parts";
 
-/** Water height inside the drawing: 0 = dry, 1 = lowest deck full. */
-const fill = (left: number, phase: string) => (phase !== "round" ? (phase === "payday" ? 1 : 0) : left > TIMING.flood1At ? 0.12 * (1 - (left - 240) / 120) : left > TIMING.flood2At ? 0.12 + 0.4 * (1 - (left - 120) / 120) : 0.52 + 0.48 * Math.min(1, (120 - left) / 60));
+/** Water height inside the drawing: 0 = dry, 1 = lowest deck full. `share` = part of the round that is left. */
+const fill = (share: number, phase: string) => (phase === "payday" || phase === "sinking" ? 1 : phase !== "round" ? 0 : share > TIMING.flood1At ? 0.12 * (1 - share) * 3 : share > TIMING.flood2At ? 0.12 + 0.4 * (2 - share * 3) : 0.52 + 0.48 * Math.min(1, (1 / 3 - share) * 6));
 
 function ShipGauge() {
-  const phase = useUi((s) => s.state?.phase ?? "lobby"), aid = useSettings((s) => s.colorAid);
-  const left = useLeft(400), f = fill(left, phase), y = 58 - f * 17;
+  const s = useUi((u) => u.state)!, phase = s.phase, show = useSettings((x) => x.showTime);
+  const left = useLeft(400), share = s.roundSeconds ? left / s.roundSeconds : 1, y = 58 - fill(share, phase) * 17;
   const [deck, setDeck] = useState(0);
   useEffect(() => { const id = window.setInterval(() => { const p = game.world?.position().y ?? 0; setDeck(p > 12 ? 3 : p > 6 ? 2 : p > 2.6 ? 1 : 0); }, 400); return () => clearInterval(id); }, []);
-  const danger = phase === "round" && left < 120;
+  const danger = phase === "round" && share < TIMING.flood2At, text = s.rules.minutes ? clock(left) : T.hud.noClock, dry = left - floodAt(s.roundSeconds), soon = phase === "round" && s.rules.minutes > 0 && dry > 0 && dry <= FLOOD.warn;
   return (
-    <div className={`ab-ship ${danger ? "ab-danger" : ""}`} role="img" aria-label={`${de.hud.water}. ${phase === "round" ? fmt(de.hud.timeText, { t: clock(left) }) : ""}`}>
+    <div className={`ab-ship ${danger ? "ab-danger" : ""}`} role="img" aria-label={`${T.hud.water}. ${phase === "round" ? fmt(T.hud.timeText, { t: text }) : ""}`}>
       <svg viewBox="0 0 120 66">
         <defs><clipPath id="ab-hull"><path d="M4 26h112l-9 27c-1.500 4-4 6-8 6H22c-4 0-7-2-9-6z" /></clipPath></defs>
         <path d="M30 26V9h60v17M42 9V2h9v7M66 9V2h9v7" fill="#D9A441" stroke="#10202B" strokeWidth="2.500" strokeLinejoin="round" />
@@ -29,26 +34,61 @@ function ShipGauge() {
         <path d="M4 26h112l-9 27c-1.500 4-4 6-8 6H22c-4 0-7-2-9-6z" fill="none" stroke="#10202B" strokeWidth="3" strokeLinejoin="round" />
         <circle cx="60" cy={[50, 33.5, 17.5, 5][deck]} r="4.500" fill="#10202B" stroke="#F6E7C8" strokeWidth="2" style={{ transition: "cy .3s" }} />
       </svg>
-      {aid && phase === "round" && <b>{clock(left)}</b>}
+      {show && phase === "round" && <b data-testid="clock">{text}</b>}
+      {soon && <em className="ab-soon" data-testid="flood-soon">{fmt(T.hud.floodSoon, { n: Math.ceil(dry) })}</em>}
     </div>
   );
 }
 
 function Till() {
   const s = useUi((u) => u.state)!;
-  const shown = useCount(s.money), [dir, setDir] = useState("");
+  const shown = useCount(s.money), marks = useCount(s.marks, 400), [dir, setDir] = useState("");
   const last = useRef(s.money);
   useEffect(() => { if (s.money === last.current) return; setDir(s.money > last.current ? "up" : "down"); last.current = s.money; const id = window.setTimeout(() => setDir(""), 900); return () => clearTimeout(id); }, [s.money]);
-  const enough = s.money >= s.bill, locked = s.lockUntil > s.now;
+  const enough = s.money >= s.bill, locked = s.lockUntil > s.now, endless = s.rules.endless;
   return (
-    <div className="ab-till" data-testid="till" data-money={s.money} data-bill={s.bill} data-round={s.round} data-phase={s.phase}>
-      <ShipGauge />
+    <div className="ab-till" data-testid="till" data-money={s.money} data-bill={s.bill} data-round={s.round} data-phase={s.phase} data-marks={s.marks}>
+      {s.phase !== "harbour" && <ShipGauge />}
       <div className="ab-till-main">
-        <div className={`ab-till-box ab-${dir || "still"}`}><span>{de.hud.box}</span><strong>{money(shown)}</strong>{locked && <Icon n="crown" size={16} label={de.hud.locked} />}</div>
-        <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-if-wide">{fmt(de.hud.round, { n: s.round })}</span><span className="ab-if-narrow">{fmt(de.hud.roundShort, { n: s.round })}</span><span>{de.hud.bill}</span><strong>{money(s.bill)}</strong>{enough && <Icon n="check" size={18} label={de.lobby.ready1} />}</div>
+        <div className={`ab-till-box ab-${dir || "still"}`}><span>{T.hud.box}</span><strong>{money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
+        {(s.phase === "round" || s.phase === "briefing") && <p className="ab-till-place" data-testid="place-name">{sectionText(s.round)[0]}</p>}
+        <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-if-wide">{fmt(endless ? T.hud.roundEndless : T.hud.round, { n: s.round, m: ROUNDS })}</span><span className="ab-if-narrow">{endless ? s.round : fmt(T.hud.roundShort, { n: s.round, m: ROUNDS })}</span><span>{T.hud.bill}</span><strong>{money(s.bill)}</strong>{enough && <Icon n="check" size={18} label={T.lobby.ready1} />}</div>
       </div>
-      <div className={`ab-buoy ${s.lifebuoy ? "" : "ab-gone"}`} title={s.lifebuoy ? de.phases.buoyLeft : de.phases.buoyGone}><Icon n="buoy" size={30} label={s.lifebuoy ? de.phases.buoyLeft : de.phases.buoyGone} /></div>
+      <div className="ab-till-marks" title={T.hud.marksLong}><Icon n="mark" size={22} label={T.hud.marksLong} /><b>{marks}</b></div>
+      <div className={`ab-buoy ${s.lifebuoy ? "" : "ab-gone"}`} title={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}><Icon n="buoy" size={30} label={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone} /></div>
     </div>
+  );
+}
+
+export function QuestLine({ full }: { full?: boolean }) {
+  const q = useUi((u) => u.state?.quest);
+  if (!q?.taken) return null;
+  const d = questById(q.id)!, [name, text] = questText(q.id), k = Math.min(1, q.progress / d.goal), share = questInPercent(d);
+  return (
+    <div className={`ab-quest ${q.done ? "ab-done" : ""}`} data-testid="quest" data-progress={q.progress}>
+      <p><Icon n={q.done ? "check" : "mark"} size={18} /><b>{name}</b><span>{q.reward}</span></p>
+      {(full || !q.done) && <small>{text}</small>}
+      <div className="ab-bar"><i style={{ transform: `scaleX(${k})` }} /></div>
+      <small className="ab-quest-n">{share ? `${Math.floor(q.progress)} / ${d.goal} %` : `${short(Math.floor(q.progress))} / ${short(d.goal)}`}</small>
+    </div>
+  );
+}
+/** Right edge: the order, side jobs and what works for the whole round. */
+function Side() {
+  const s = useUi((u) => u.state)!, table = useUi((u) => u.table);
+  if (table || s.phase !== "round") return null;
+  const auras = s.auras.filter((a) => a.until > s.now), event = s.event && s.event.until > s.now ? s.event : null;
+  const ups = Object.entries(s.upgrades).filter(([, n]) => n) as [OfferId, number][], happy = s.happyGame && s.happyUntil > s.now ? s.tables.find((t) => t.id === s.happyGame) : null;
+  return (
+    <aside className="ab-side">
+      {s.quest?.taken && <QuestLine />}
+      {s.tasks.length > 0 && <ul className="ab-side-tasks">{s.tasks.map((t) => <li key={t.id} className={t.done ? "ab-done" : ""}><Icon n={t.done ? "check" : "mark"} size={15} /><span>{taskText(t)}</span>{t.goal > 1 && !t.done && <b>{t.progress}/{t.goal}</b>}</li>)}</ul>}
+      {ups.length > 0 && <p className="ab-ups" aria-label={T.hud.upgrades}>{ups.map(([id, n]) => <span key={id} title={`${thing(id)[0]}: ${thing(id)[1]}`}><ItemIcon id={id} size={22} />{n > 1 && <b>{n}</b>}</span>)}</p>}
+      {event && <p className="ab-now-on" data-testid="now-event"><span>{T.events[event.id]}</span><b>{Math.ceil(event.until - s.now)} s</b></p>}
+      {s.lockUntil > s.now && <p className="ab-now-on"><ItemIcon id="lock" size={20} /><span>{thing("lock")[0]}</span><b>{Math.ceil(s.lockUntil - s.now)} s</b></p>}
+      {auras.map((a) => <p key={a.kind + a.pid} className="ab-now-on"><ItemIcon id={a.kind as OfferId} size={20} /><span>{thing(a.kind as OfferId)[0]}</span><b>{Math.ceil(a.until - s.now)} s</b></p>)}
+      {happy && <p className="ab-happy">{fmt(T.hud.happy, { game: gameName(happy.game) })} +{happyBonus()}</p>}
+    </aside>
   );
 }
 
@@ -60,17 +100,39 @@ function Notes() {
   return <ul className="ab-notes" aria-live="polite">{notes.filter((n) => now - n.at < 7000).map((n) => <li key={n.id} className={`ab-note-${n.kind}`}>{n.text}</li>)}</ul>;
 }
 
+/** Important sounds as words, with the side they come from. */
+function Captions() {
+  const on = useSettings((s) => s.captions), list = useUi((u) => u.captions), [, tick] = useState(0);
+  useEffect(() => {
+    const sound = game.sound; if (!sound || !on) return;
+    let n = 0;
+    sound.heard = (name, side) => {
+      const text = T.captions[name], now = Date.now(), old = ui().captions.filter((c) => now - c.at < 3200);
+      if (!text) return;
+      const same = old.find((c) => c.text === text);
+      setUi({ captions: same ? old.map((c) => (c === same ? { ...c, side, at: now } : c)) : [...old, { id: ++n, text, side, at: now }].slice(-3) });
+    };
+    const id = window.setInterval(() => tick((x) => x + 1), 500);
+    return () => { sound.heard = null; clearInterval(id); setUi({ captions: [] }); };
+  }, [on]);
+  const now = Date.now(), live = list.filter((c) => now - c.at < 3200);
+  if (!on || !live.length) return null;
+  return <ul className="ab-captions" data-testid="captions" aria-live="polite">{live.map((c) => <li key={c.id}>{c.side === -1 && <i>◄</i>}{c.side === 2 && <i>▼</i>}{c.text}{c.side === 1 && <i>►</i>}</li>)}</ul>;
+}
+
 function Prompt() {
-  const { focus, table, choreHold, carrying, overlay, touch, pad, locked, state, explore } = useUi(), key = pad === "ps" ? "□" : pad ? "X" : de.prompts.key;
-  if (!state || table || overlay !== "none") return null;
+  const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, cap = useCaps(), key = cap("use");
+  if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
+  if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{cap("jump")}</kbd>}<b>{T.prompts.getup}</b></p>;
+  if (u.job) return <Job />;
   if (choreHold) return <ChoreBar />;
-  const seen = !locked && !touch && !pad && (state.phase === "round" || state.phase === "briefing" || (state.phase === "lobby" && explore));
-  if (seen && !focus) return <p className="ab-prompt ab-soft">{de.prompts.click}</p>;
-  if (carrying) return touch ? null : <p className="ab-prompt"><kbd>{pad === "ps" ? "L2" : pad ? "LT" : de.prompts.key}</kbd>{de.prompts.throw}</p>;
+  if (u.watch) return null;
+  if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
+  if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
   return (
-    <p className={`ab-prompt ${focus.kind === "chore" && focus.blocked ? "ab-soft" : ""}`}>
-      {!touch && <kbd>{key}</kbd>}<b>{focus.label}</b>{focus.kind === "chore" && <span>{focus.blocked ? focus.hint : `${touch ? "" : `${de.choreHold}, `}${focus.hint}`}</span>}
+    <p className={`ab-prompt ${focus.blocked ? "ab-soft" : ""}`} data-testid="prompt" data-kind={focus.kind} data-id={focus.id}>
+      {!touch && <kbd>{key}</kbd>}<b>{focus.label}</b>{focus.hint && <span>{focus.hold ? `${T.choreHold}, ` : ""}{focus.hint}</span>}
     </p>
   );
 }
@@ -82,57 +144,97 @@ function ChoreBar() {
     const step = () => { const now = game.world?.serverNow() ?? 0; if (c?.until) { start ||= now; set(Math.max(0, Math.min(1, (now - start) / Math.max(0.1, c.until - start)))); } id = requestAnimationFrame(step); };
     step(); return () => cancelAnimationFrame(id);
   }, [c?.id, c?.until]);
-  return <div className="ab-prompt ab-chore"><b>{c ? de.chores[c.kind] : de.choreHold}</b><div className="ab-bar"><i style={{ transform: `scaleX(${k})` }} /></div></div>;
+  return <div className="ab-prompt ab-chore"><b>{c ? T.chores[c.kind] : T.choreHold}</b><div className="ab-bar"><i style={{ transform: `scaleX(${k})` }} /></div></div>;
 }
 
 function Countdown() {
-  const left = useLeft(100), phase = useUi((s) => s.state?.phase);
-  if (phase !== "round" || left > 10 || left <= 0) return null;
-  return <div className="ab-count" key={Math.ceil(left)} role="timer">{Math.ceil(left)}</div>;
+  const left = useLeft(100), s = useUi((u) => u.state);
+  if (s?.phase !== "round" || !s.rules.minutes || left > 10 || left <= 0) return null;
+  return <div className="ab-count" key={Math.ceil(left)} role="timer" aria-label={fmt(T.hud.lastSeconds, { n: Math.ceil(left) })}>{Math.ceil(left)}</div>;
 }
 
 function Items() {
-  const p = useUi(me), touch = useUi((s) => s.touch), pad = useUi((s) => s.pad);
-  if (!p?.items.length) return null;
+  const p = useUi(me), { touch, pad, hand, state } = useUi(), cap = useCaps(), use = (slot: 0 | 1 | 2) => game.world?.useItem(slot);
+  if (!p || !state) return null;
+  const now = state.now, aura = state.auras.find((a) => a.pid === p.id && a.kind === "mic" && a.until > now), held = hand.startsWith("i_") ? (hand.slice(2) as OfferId) : null;
+  const armed = p.armed.map((a) => T.hud.armed[a]).filter(Boolean);
   return (
-    <div className="ab-items">{p.items.map((id, i) => (
-      <button key={i} type="button" className="ab-item" title={de.items[id][1]} onClick={() => { const w = game.world; if (w) send({ t: "use", slot: i, yaw: w.input.yaw, pitch: w.input.pitch }); }}>
-        <ItemIcon id={id} size={30} />{!touch && <kbd>{pad ? ["◂", "▸"][i] : i + 1}</kbd>}<span>{de.items[id][0]}</span>
-      </button>))}
+    <div className="ab-belt">
+      {aura && <button type="button" className="ab-sing" style={{ animationDelay: `${-(SONG.beat / 2 + (game.world?.beatAge() ?? 0))}s` }} data-testid="sing" onClick={() => game.world?.sing()}><Icon n="note" size={24} /><span>{pad || touch ? T.hud.singPad : fmt(T.hud.sing, { key: cap("repeat") })}</span></button>}
+      {(armed.length > 0 || p.pets.length > 0) && <p className="ab-armed">{armed.map((a) => <span key={a}>{a}</span>)}{p.pets.map((id) => <span key={id}><ItemIcon id={id} size={18} />{T.hud.pets[id]}</span>)}</p>}
+      {p.carriedBy?.length ? <p className="ab-armed"><span>{T.hud.carried}</span></p> : null}
+      <div className="ab-items">
+        {p.items.map((id, i) => (
+          <div key={i} className="ab-slot">
+            <button type="button" className="ab-item" data-testid={`item-${i}`} title={thing(id)[1]} onClick={() => use(i as 0 | 1)}><ItemIcon id={id} size={30} />{!touch && <kbd>{cap(i ? "item2" : "item1")}</kbd>}<span>{thing(id)[0]}</span></button>
+            {touch && !hand && <button type="button" className="ab-tohand" aria-label={`${thing(id)[0]}: ${T.hud.hand}`} onClick={() => send({ t: "hand", slot: i })}><Icon n="hand" size={18} /></button>}
+          </div>))}
+        {held && <div className="ab-slot"><button type="button" className="ab-item ab-held" data-testid="held" title={thing(held)[1]} onClick={() => use(2)}><ItemIcon id={held} size={30} />{!touch && <kbd>{pad ? cap("hand") : "◑"}</kbd>}<span>{thing(held)[0]}</span></button>
+          {touch && <button type="button" className="ab-tohand" aria-label={T.prompts.stow} onClick={() => send({ t: "stow" })}><Icon n="stow" size={18} /></button>}</div>}
+      </div>
+      {held && <p className="ab-held-text">{thing(held)[1]}</p>}
     </div>
   );
 }
 
 function Hint() {
-  const { state, touch, pad, table, overlay } = useUi();
-  const seen = useSettings((s) => s.hintsSeen), left = useLeft(1000);
-  if (!state || state.phase !== "round" || table || overlay !== "none") return null;
-  const gone = TIMING.round - left;
-  const text = !seen.includes("walk") && gone < 9 ? (pad ? de.hints.walkPad : touch ? de.hints.walkTouch : de.hints.walk)
-    : !seen.includes("table") && gone < 60 ? (pad ? fmt(de.hints.tablePad, { key: pad === "ps" ? "□" : "X" }) : touch ? de.hints.tableTouch : de.hints.table)
-    : state.money < 10 ? de.hints.chore
-    : !seen.includes("water") && left < 262 && left > 244 ? de.hints.water : "";
+  const { state, touch, pad, table, overlay, watch, tour } = useUi(), cap = useCaps();
+  const seen = useSettings((s) => s.hintsSeen), left = useLeft(1000), t0 = useRef({ round: "", at: 0 });
+  if (!state || watch || tour || (state.phase !== "round" && state.phase !== "harbour") || table || overlay !== "none") return null;
+  const key = `${state.phase}${state.round}`; if (t0.current.round !== key) t0.current = { round: key, at: state.now };
+  const gone = state.now - t0.current.at, first = state.round === 1;
+  const walk = pad ? T.hints.walkPad : touch ? T.hints.walkTouch : fmt(T.hints.walk, { keys: walkKeys() });
+  const text = state.phase === "harbour" ? (!first || state.departAt ? "" : gone < 8 ? walk : gone < 24 ? T.hints.harbour : "")
+    : !seen.includes("table") && first && gone < 60 ? (touch && !pad ? T.hints.tableTouch : fmt(T.hints.table, { key: cap("use") }))
+    : state.money < 10 ? T.hints.chore
+    : state.orders.length > 0 && gone < 14 ? T.hints.delivery
+    : !seen.includes("water") && state.roundSeconds && left < state.roundSeconds * 0.73 && left > state.roundSeconds * 0.66 ? T.hints.water : "";
   return text ? <p className="ab-hint">{text}</p> : null;
 }
+
+/** A pawned window in the helmet: a plaster over the left half, or only a narrow edge with the mild setting. */
+function Plaster() {
+  const p = useUi(me), s = useUi((u) => u.state);
+  if (!p?.off.includes("eye") || !s || !["round", "briefing", "harbour"].includes(s.phase)) return null;
+  return <div className={`ab-plaster ${p.mild ? "ab-mild" : ""}`} aria-hidden="true"><i /><i /></div>;
+}
+function Flash() { const at = useUi((u) => u.flash); return at ? <div className={`ab-flash ${settings().lessShake ? "ab-soft-flash" : ""}`} key={at} aria-hidden="true" /> : null; }
+
+/** A feat drops in at the top like a coin on a ribbon; several wait for their turn. */
+export function FeatCard() {
+  const id = useUi((u) => u.feats[0]);
+  useEffect(() => { if (!id) return; const t = setTimeout(() => setUi({ feats: ui().feats.slice(1) }), 5200); return () => clearTimeout(t); }, [id]);
+  if (!id) return null;
+  const [name, text] = featText(id);
+  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p></div></div>;
+}
+
+function Talking() { const l = useUi((u) => u.micLevel); return <p className="ab-talk" data-testid="talking"><Icon n="mic" size={22} />{T.hud.talk}<i style={{ transform: `scaleX(${0.08 + Math.min(1, l * 1.6) * 0.92})` }} /></p>; }
 
 export function Hud() {
   const { state, overlay, fps, underwater, talking, touch } = useUi();
   const showFps = useSettings((s) => s.fps);
   if (!state) return null;
-  const inGame = state.phase !== "lobby" && state.phase !== "result";
+  const scene = state.phase === "coin" || state.phase === "sinking", inGame = state.phase !== "lobby" && state.phase !== "result" && !scene, moving = state.phase === "round" || state.phase === "briefing" || state.phase === "harbour";
   return (
     <>
+      <Plaster />
       <div className={`ab-vignette ${underwater ? "ab-under" : ""}`} />
+      <Flash />
       {inGame && <Till />}
       {inGame && <Hint />}
+      <Side />
       <Countdown />
-      <Notes />
-      {inGame && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
+      {!scene && <Notes />}
+      {moving && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
+      <Captions />
       <Prompt />
-      {(state.phase === "round" || state.phase === "briefing") && <Items />}
-      {talking && <p className="ab-talk"><Icon n="mic" size={22} />{de.hud.talk}</p>}
-      {inGame && <Btn kind="quiet" className="ab-gear" aria-label={de.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}
+      {moving && <Items />}
+      {talking && <Talking />}
+      {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}
       {showFps && <p className="ab-fps">{fps}</p>}
     </>
   );
 }
+export const sectionText = (round: number) => T.sections[sectionOf(round)];
+export const taskPay = MARKS.task;

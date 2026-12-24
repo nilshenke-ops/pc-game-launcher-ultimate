@@ -1,5 +1,6 @@
 """Diver figure: round helmet, short body, thick gloves, big boots. A rig of 12 joints as object
-hierarchy (animated in code), 8 helmets, 8 back pieces and a little hat (the seagull can steal it)."""
+hierarchy (animated in code), 8 helmets, 8 back pieces and a little hat (the seagull can steal it).
+Everything from the wardrobe is in clothes.py."""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -58,9 +59,7 @@ for s, sx in (("L", 1), ("R", -1)):
 H = 1.32  # helmet centre
 def port(r=0.14, frame="brass"):
     return [torus(r, 0.032, (0, -0.215, H), frame, "brass" if frame == "brass" else "matte", seg=18, sides=6, rot=(math.pi / 2, 0, 0)),
-            ball(r, (0, -0.19, H), "glass", "glass", scale=(1, 0.45, 1)),
-            ball(0.028, (-0.05, -0.18, H + 0.02), "white"), ball(0.028, (0.05, -0.18, H + 0.02), "white"),
-            ball(0.014, (-0.05, -0.208, H + 0.02), "ink", sub=1), ball(0.014, (0.05, -0.208, H + 0.02), "ink", sub=1)]
+            ball(r, (0, -0.19, H), "glass", "glass", scale=(1, 0.45, 1))]  # eyes and mouth come from the client
 
 def bolts(n, r, z, color="brass"):
     return [ball(0.022, (r * math.cos(a), r * math.sin(a), z), color, "brass", sub=1) for a in (2 * math.pi * i / n for i in range(n))]
@@ -69,7 +68,7 @@ helmets = [
     lambda: [ball(0.235, (0, 0, H), "brass", "brass", sub=3)] + port() + bolts(8, 0.2, H - 0.11),
     lambda: [ball(0.235, (0, 0, H), W, "tint", sub=3)] + port(0.15) + [torus(0.24, 0.022, (0, 0, H), "brass", "brass", rot=(math.pi / 2, 0, math.pi / 2))],
     lambda: [box((0.44, 0.4, 0.4), (0, 0, H), "brass", "brass", bevel=0.09)] + port(0.12) + [cyl(0.05, 0.08, (0, 0, H + 0.23), "coral")],
-    lambda: [ball(0.235, (0, 0, H), "glass", "glass", sub=3), ball(0.13, (0, 0.02, H - 0.02), "cream", sub=2), ball(0.022, (-0.045, -0.105, H), "ink", sub=1), ball(0.022, (0.045, -0.105, H), "ink", sub=1), torus(0.17, 0.035, (0, 0, H - 0.17), "brass", "brass")],
+    lambda: [ball(0.235, (0, 0, H), "glass", "glass", sub=3), ball(0.13, (0, 0.02, H - 0.02), "cream", sub=2), torus(0.17, 0.035, (0, 0, H - 0.17), "brass", "brass")],
     lambda: [ball(0.23, (0, 0, H), "coral", sub=3)] + port(0.13) + [ball(0.07, (sx * 0.14, -0.02, H + 0.19), "coral") for sx in (1, -1)] + [ball(0.03, (sx * 0.14, -0.08, H + 0.21), "ink", sub=1) for sx in (1, -1)],
     lambda: [lathe([(0.2, H - 0.17), (0.25, H), (0.21, H + 0.15), (0.09, H + 0.24), (0.03, H + 0.3)], color="sea", sides=16)] + port() + [ball(0.05, (0, 0, H + 0.32), "glow", "glow")],
     lambda: [ball(0.235, (0, 0, H), "night", sub=3)] + port(0.16, "brass") + [lathe([(0.0, 0), (0.06, 0.02), (0.0, 0.2)], (0, 0.02, H + 0.2), "brass", "brass", sides=10)] + bolts(10, 0.22, H - 0.06),
@@ -93,11 +92,16 @@ for i, f in enumerate(backs):
 
 part("hat", "head", [cyl(0.12, 0.09, (0, 0, H + 0.27), "cream", sides=14), cyl(0.165, 0.028, (0, -0.02, H + 0.225), "ink", sides=16), torus(0.122, 0.018, (0, 0, H + 0.25), "coral"), ball(0.03, (0, -0.12, H + 0.29), "brass", "brass", sub=1)])
 
+# what is left when a part of the suit is pawned
+F, P90 = -0.24, math.pi / 2
+part("plaster", "head", [box((0.17, 0.02, 0.05), (0.06, F - 0.035, H + 0.02), "sand", bevel=0.008, rot=(0, a, 0)) for a in (0.7, -0.7)])
+part("roller", "hips", [box((0.42, 0.36, 0.12), (0, 0, 0.5), "wood3", bevel=0.04)] + [cyl(0.07, 0.05, (sx * 0.19, sy * 0.13, 0.43), "ink", rot=(0, P90, 0), sides=14) for sx in (1, -1) for sy in (1, -1)])
+
 export("character.glb", shade_kw={"ground": False, "strength": 0.45})
 d = preview_dir()
 if d:
     for o in list(bpy.context.scene.collection.objects):
-        if o.name.startswith(("helmet_", "back_")) and not o.name.endswith("_0"): o.hide_render = True
+        if o.name.startswith(("helmet_", "back_", "hat", "plaster", "roller")) and not o.name.endswith("_0"): o.hide_render = True
     for o in list(bpy.context.scene.collection.objects):
-        if o.name.startswith(("helmet_", "back_")) and not o.name.endswith("_0"): bpy.data.objects.remove(o)
+        if o.name.startswith(("helmet_", "back_", "hat", "plaster", "roller")) and not o.name.endswith("_0"): bpy.data.objects.remove(o)
     preview("character.png", d)

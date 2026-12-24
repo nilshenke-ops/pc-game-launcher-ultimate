@@ -1,71 +1,134 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
 import { z } from "zod";
-import { BET_STEPS, EMOTES, ITEM_IDS, type BetStep, type ChoreId, type EmoteId, type EventId, type GameId, type ItemId, type TaskId } from "./balance";
+import { CLOTH_KINDS, CLOTHES, EMOTES, PART_IDS, PRICES, type ChoreId, type ClothKind, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
+import type { LiftState } from "./level";
+import type { FeatId, QuestState } from "./quests";
+
+/** Goes up with every change that old and new pages could not play together. */
+export const PROTOCOL = 3;
+/** Longest sealed trip a server accepts */
+export const SAVE_MAX = 80_000;
 
 const num = z.number().finite();
+const table = z.string().max(16);
+const cloth = (kind: ClothKind) => z.number().int().min(0).max(CLOTHES[kind].length - 1).default(0);
 export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("in"), seq: z.number().int().min(0), mx: num.min(-1).max(1), mz: num.min(-1).max(1), yaw: num, pitch: num.min(-1.6).max(1.6), run: z.boolean(), jump: z.boolean(), crouch: z.boolean() }),
   // several input steps in one message: [seq, strafe, forward, yaw, pitch, buttons (1 run, 2 jump, 4 crouch)]
   z.object({ t: z.literal("q"), q: z.array(z.tuple([z.number().int().min(0), num.min(-1).max(1), num.min(-1).max(1), num, num.min(-1.6).max(1.6), z.number().int().min(0).max(7)])).min(1).max(4) }),
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
-  z.object({ t: z.literal("look"), color: z.number().int().min(0).max(7), helmet: z.number().int().min(0).max(7), back: z.number().int().min(0).max(7), pattern: z.number().int().min(0).max(5) }),
+  z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600) }),
   z.object({ t: z.literal("start") }),
-  z.object({ t: z.literal("bet"), table: z.string().max(12), step: z.enum(BET_STEPS as [BetStep, ...BetStep[]]), pick: z.number().int().min(0).max(5).optional() }),
-  z.object({ t: z.literal("act"), table: z.string().max(12), a: z.enum(["cashout", "hit", "stand", "open", "pass", "leave", "press"]) }),
+  z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
+  z.object({ t: z.literal("act"), table, a: z.enum(["cashout", "auto", "hit", "stand", "double", "split", "open", "pass", "leave", "press", "step", "draw", "roll", "go"]), n: num.min(0).max(1000).optional(), nums: z.array(z.number().int().min(0).max(4)).max(5).optional() }),
   z.object({ t: z.literal("lever") }),
-  z.object({ t: z.literal("buy"), item: z.enum(ITEM_IDS as [ItemId, ...ItemId[]]) }),
-  z.object({ t: z.literal("shopDone") }),
-  z.object({ t: z.literal("use"), slot: z.number().int().min(0).max(1), yaw: num, pitch: num }),
+  z.object({ t: z.literal("vote"), coin: z.boolean() }),
+  z.object({ t: z.literal("shelf"), i: z.number().int().min(0).max(4) }),
+  z.object({ t: z.literal("checkout") }),
+  z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
+  z.object({ t: z.literal("quest"), take: z.boolean() }),
+  z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
+  z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
+  z.object({ t: z.literal("redeem"), pid: z.string().max(24), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
+  z.object({ t: z.literal("consent"), yes: z.boolean() }),
+  z.object({ t: z.literal("boat"), on: z.boolean() }),
+  z.object({ t: z.literal("mild"), on: z.boolean() }),
+  z.object({ t: z.literal("use"), slot: z.number().int().min(0).max(2), yaw: num, pitch: num, table: table.optional() }),
+  z.object({ t: z.literal("hand"), slot: z.number().int().min(0).max(1) }),
+  z.object({ t: z.literal("stow") }),
+  /** at = server time of the press, so that a slow line keeps the beat */ z.object({ t: z.literal("sing"), at: num.optional() }),
   z.object({ t: z.literal("interact"), target: z.string().max(40) }),
   z.object({ t: z.literal("release") }),
-  z.object({ t: z.literal("throw"), yaw: num, pitch: num }),
+  // one move of a job: 0 left, 1 up, 2 right, 3 down, 4 press; `at` = server time the person saw
+  z.object({ t: z.literal("work"), k: z.number().int().min(0).max(4), at: num }),
+  z.object({ t: z.literal("throw"), yaw: num, pitch: num, soft: z.boolean().optional() }),
   z.object({ t: z.literal("push"), yaw: num }),
-  z.object({ t: z.literal("emote"), emote: z.enum(EMOTES as [EmoteId, ...EmoteId[]]) }),
+  z.object({ t: z.literal("emote"), emote: z.enum(EMOTES) }),
+  z.object({ t: z.literal("getup") }),
   z.object({ t: z.literal("ping"), x: num, y: num, z: num }),
   z.object({ t: z.literal("chat"), text: z.string().max(400) }),
   z.object({ t: z.literal("rtc"), to: z.string().max(24), data: z.string().max(12000) }),
   z.object({ t: z.literal("voice"), on: z.boolean() }),
   z.object({ t: z.literal("again") }),
+  z.object({ t: z.literal("lock"), on: z.boolean() }),
+  z.object({ t: z.literal("kick"), pid: z.string().max(24) }),
+  z.object({ t: z.literal("captain"), pid: z.string().max(24) }),
+  z.object({ t: z.literal("life"), won: num.min(0).max(9e15) }),
   z.object({ t: z.literal("hb"), at: num, away: z.boolean().optional() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
+export type ActionId = Extract<ClientMessage, { t: "act" }>["a"];
 
-export type Phase = "lobby" | "briefing" | "round" | "payday" | "shop" | "finale" | "result";
+/** "harbour" = the floating harbour before every round, "coin" = the last throw, "sinking" = the end of a lost run */
+export type Phase = "lobby" | "harbour" | "briefing" | "round" | "payday" | "finale" | "coin" | "sinking" | "result";
 export type Ending = "saved" | "rich" | "sunk" | "secret";
 
-export interface Look { color: number; helmet: number; back: number; pattern: number }
+export type Look = Record<ClothKind, number>;
+export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
   id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean;
+  /** parts of the suit that are pawned right now */
+  off: PartId[]; mild: boolean; carriedBy?: string[]; pets: ItemId[]; armed: string[];
 }
-export interface BetInfo { pid: string; amount: number; pick: number; out?: number }
+export interface BetInfo {
+  pid: string; amount: number; pick: number; nums?: number[];
+  /** boiler: left at this value */ out?: number; auto?: number;
+  /** what was really booked for this stake, including every bonus */
+  paid?: number; free?: boolean; all?: boolean;
+}
+export interface Hand { bet: number; cards: number[]; doubled?: boolean; done?: boolean; factor?: number }
 export interface TableState {
   id: string; game: GameId; state: "idle" | "betting" | "running" | "show";
   /** seconds: end of betting window / animation / turn (server clock, see `now`) */
   until: number; startedAt: number; flooded: boolean; bets: BetInfo[];
-  turn?: string; used?: boolean;
+  /** highest stake per bet; 0 = no limit */
+  limit: number; boosts: number; chip?: boolean;
+  turn?: string; used?: boolean; go?: string[];
   // revealed only once decided
   result?: number; reels?: number[]; dice?: number[]; multiplier?: number; hand?: number[]; dealer?: number[]; opened?: number; pressed?: string[];
+  hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; target?: number; rolls?: number;
+  /** boiler: the last ten values */ log?: number[];
 }
-export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number }
-export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; until?: number; at?: [number, number, number] }
+export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number; at?: string }
+export interface ChoreState { id: string; kind: ChoreId; readyAt: number; by?: string; /** only when somebody does it the easy way */ until?: number; at?: [number, number, number] }
+/** What the person at a job has to do right now; only this person gets it. */
+export interface JobStep { n: number; of: number; /** counts from here on */ from: number; /** direction shown, or the shape of the pipe */ want?: number; /** turn of the pipe, 0 fits */ turn?: number; /** middle of the field for the needle */ mid?: number; /** last slip */ slip?: number }
 export interface Note { key: string; p?: Record<string, string | number> }
+export interface BookRow { n: number; name: string; game: GameId | ""; net: number; at: number }
+export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
+/** What one person did in one round. */
+export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
+export interface Day { round: number; rows: Record<string, DayRow>; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number;
-  /** server time at which briefing, payday, shop or finale end */
+  /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
   phaseUntil: number;
-  lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: GameId;
+  rules: Rules; roundSeconds: number; /** nobody new comes aboard */ locked?: boolean;
+  lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: string;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
-  offers: ItemId[]; levers: string[]; event?: { id: EventId; until: number }; ending?: Ending;
-  lastBill?: { paid: boolean; buoy: boolean; amount: number };
-  stats: { wagered: number; won: number; chores: number };
+  offers: Offer[]; rerolls: number; line: number;
+  quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number;
+  orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
+  levers: string[]; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
+  event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
+  lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
+  /** board jobs finished in this round: each one makes the next a little cheaper */ jobs: number;
+  advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number }[];
+  lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
+  ask?: { to: string; from: string; part: PartId; until: number };
+  /** ids of the tables the crew has found this round */ found: string[];
+  hoops: number; bestHoops: number; book: BookRow[]; sums: Record<string, number>;
+  /** the running round, until the next one starts */ day?: Day;
+  stats: { wagered: number; won: number; lost: number; chores: number; best: number; bestName: string; bestGame: string; quests: number; paid: number; earned: number };
 }
 
 /** Compact position record: [id, x, y, z, yaw, pitch, flags, emote, lastInputSeq, vx, vy, vz] */
 export type PosRow = [string, number, number, number, number, number, number, string, number, number, number, number];
-export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256 };
-/** [id, kind, x, y, z, heldBy] */
+export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256, legless: 512, fizz: 1024, carried: 2048, singing: 4096, slow: 8192, shield: 16384, fast: 32768 };
+/** [id, kind, x, y, z, heldBy]; items are called "i_<item>" */
 export type PropRow = [string, string, number, number, number, string];
 
 export type ServerMessage =
@@ -74,7 +137,15 @@ export type ServerMessage =
   | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[] }
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
-  | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number }
+  | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
+  | { t: "job"; id: string; step: JobStep | null; ok?: boolean }
+  | { t: "feat"; id: FeatId }
+  | { t: "unlock"; kind: ClothKind; i: number }
   | { t: "rtc"; from: string; data: string }
+  /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
+  | { t: "save"; file: string; info?: SaveInfo }
   | { t: "hb"; at: number; now: number }
-  | { t: "error"; code: "full" | "notfound" | "exists" | "flood" | "bad" };
+  | { t: "error"; code: ErrorCode };
+export type ErrorCode = "full" | "notfound" | "exists" | "flood" | "bad" | "version" | "badsave" | "locked" | "kicked";
+export interface SaveInfo { round: number; money: number; marks: number; bill: number; endless: boolean; finale: boolean; names: string[] }
+export { PRICES };

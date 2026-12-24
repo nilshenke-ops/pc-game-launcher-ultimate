@@ -17,20 +17,27 @@ function targets(root: HTMLElement): HTMLElement[] {
 const main = (list: HTMLElement[]) => list.find((e) => e.classList.contains("ab-main")) ?? list[0];
 function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number): HTMLElement | null {
   const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  if (dy) { // nothing straight above or below: the next line comes first, even if its button stands far to the side
+    const ahead = list.filter((e) => e !== from).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => (r.top + r.height / 2 - ay) * dy >= 4 && (dy > 0 ? r.top - a.bottom : a.top - r.bottom) > -4);
+    if (ahead.length && !ahead.some(({ r }) => r.left < a.right && r.right > a.left)) {
+      const line = ahead.reduce((p, q) => ((q.r.top + q.r.bottom - p.r.top - p.r.bottom) * dy < 0 ? q : p)).r;
+      return ahead.filter(({ r }) => r.top < line.bottom && r.bottom > line.top).reduce((p, q) => (Math.abs(q.r.left + q.r.width / 2 - ax) < Math.abs(p.r.left + p.r.width / 2 - ax) ? q : p)).e;
+    }
+  }
   let best: HTMLElement | null = null, score = Infinity;
   for (const e of list) {
     if (e === from) continue;
     const r = e.getBoundingClientRect();
-    // distance between the edges in the wanted direction, plus a penalty for being off to the side
-    const x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, ahead = x * dx + y * dy;
-    if (ahead < 4) continue;
-    const side = dx ? Math.max(0, r.top - a.bottom, a.top - r.bottom) + Math.abs(y) * 0.3 : Math.max(0, r.left - a.right, a.left - r.right) + Math.abs(x) * 0.3;
-    const s = ahead + side * 2.5;
+    const x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay;
+    if (x * dx + y * dy < 4) continue;
+    // the gap in the wanted direction, plus a penalty for being off to the side: so the next row comes before the one behind it
+    const gx = Math.max(0, r.left - a.right, a.left - r.right), gy = Math.max(0, r.top - a.bottom, a.top - r.bottom);
+    const s = dx ? gx + gy * 2.5 + Math.abs(y) * 0.25 : gy + gx * 2.5 + Math.abs(x) * 0.25;
     if (s < score) { score = s; best = e; }
   }
   return best;
 }
-function move(root: HTMLElement, dx: number, dy: number) {
+export function moveFocus(root: HTMLElement, dx: number, dy: number) {
   const list = targets(root), now = document.activeElement as HTMLElement | null;
   if (!list.length) return;
   if (!now || !list.includes(now)) { main(list).focus(); return; }
@@ -46,6 +53,7 @@ export function usePad(root: RefObject<HTMLElement | null>) {
       const p = firstPad(), el = root.current;
       if (!p || !el) { if (seen) { seen = false; was = []; if (ui().pad) setUi({ pad: "", touch: matchMedia("(pointer: coarse)").matches }); } return; }
       seen = true;
+      if (ui().catching) { was = p.buttons.map((q) => q.pressed); return; } // the settings wait for a new button
       const b = p.buttons.map((q) => q.pressed), hit = (i: number) => b[i] && !was[i];
       if (!ui().pad && (b.some((x, i) => x && !was[i]) || p.axes.some((x) => Math.abs(x) > 0.6))) { setUi({ pad: PS.test(p.id) ? "ps" : "xbox", touch: false }); game.world?.input.unlock(); }
       if (ui().pad && inPanel()) {
@@ -53,10 +61,12 @@ export function usePad(root: RefObject<HTMLElement | null>) {
         // a new panel opened or the pressed button vanished: continue at its main button
         if (list.length && !list.includes(document.activeElement as HTMLElement)) main(list).focus({ preventScroll: true });
         const d = b[12] || p.axes[1] < -0.6 ? "0,-1" : b[13] || p.axes[1] > 0.6 ? "0,1" : b[14] || p.axes[0] < -0.6 ? "-1,0" : b[15] || p.axes[0] > 0.6 ? "1,0" : "";
-        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); move(el, x, y); next = t + (d === dir ? 110 : 380); }
+        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); moveFocus(el, x, y); next = t + (d === dir ? 110 : 380); }
         dir = d;
+        const y = p.axes[3] ?? 0;
+        if (Math.abs(y) > 0.25) [...el.querySelectorAll<HTMLElement>(".ab-ref-page, .ab-page, .ab-body, .ab-shade, .ab-shade > .ab-plate")].filter((e) => e.scrollHeight > e.clientHeight + 4).at(-1)?.scrollBy(0, y * 14);
         if (hit(0)) (document.activeElement as HTMLElement | null)?.click?.();
-        if (hit(1)) { if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
+        if (hit(1)) { if (ui().screen !== "game" && ui().overlay !== "none") setUi({ overlay: "none" }); else if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
       } else dir = "";
       was = b;
     };

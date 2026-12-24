@@ -15,6 +15,7 @@
     "build:absaufen-server": "esbuild src/absaufen/server/worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --minify --legal-comments=none --outfile=../cloud-account-worker/src/absaufen.js",
     "build:absaufen-node": "esbuild src/absaufen/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/absaufen-server.mjs",
     "absaufen:server": "npm run build:absaufen-node && node dist-server/absaufen-server.mjs",
+    "balance:absaufen": "esbuild src/absaufen/tests/report.ts --bundle --format=esm --platform=node --packages=external --external:vitest --outfile=dist-server/absaufen-balance.mjs && node dist-server/absaufen-balance.mjs",
     "test:absaufen": "playwright test -c playwright.absaufen.config.ts"
   },
   "dependencies": {

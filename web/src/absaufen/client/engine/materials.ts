@@ -59,7 +59,15 @@ float pattern(vec3 p, float id) {
   if (id < 2.5) { vec2 q = vec2(atan(p.x, p.z) * 1.6, p.y * 7.0); q.x += 0.5 * mod(floor(q.y), 2.0); return 1.0 - step(0.3, length(fract(q) - 0.5)); }
   if (id < 3.5) { vec2 q = vec2(atan(p.x, p.z) * 1.9, p.y * 7.0); return mod(floor(q.x) + floor(q.y), 2.0); }
   if (id < 4.5) return step(0.5, fract(p.y * 7.0 + 0.16 * sin(atan(p.x, p.z) * 6.0)));
-  return step(0.5, fract(atan(p.x, p.z) * 1.9));
+  float a = atan(p.x, p.z);
+  if (id < 5.5) return step(0.5, fract(a * 1.9099));
+  if (id < 6.5) return step(0.5, fract(p.y * 6.0 + a * 0.9549));
+  if (id < 7.5) { vec2 q = vec2(a * 1.5915, p.y * 9.0); q.x += 0.5 * mod(floor(q.y), 2.0); float d = length((fract(q) - vec2(0.5, 1.0)) * vec2(1.0, 0.9)); return step(0.36, d) * step(d, 0.56); }
+  if (id < 8.5) return step(0.25, sin(a * 5.0 + sin(p.y * 24.0) * 1.7) + sin(p.y * 31.0 + a * 4.0) * 0.8);
+  if (id < 9.5) { vec2 q = vec2(a * 1.5915, p.y * 6.0); q.x += 0.5 * mod(floor(q.y), 2.0); q = fract(q) - 0.5; return step(length(q), 0.22 + 0.1 * cos(5.0 * atan(q.x, q.y))); }
+  if (id < 10.5) { vec2 q = vec2(a * 1.5915, p.y * 6.0); q.x += 0.5 * mod(floor(q.y), 2.0); q = (fract(q) - 0.5) * 1.25; q.y = q.y + 0.08 - sqrt(abs(q.x)) * 0.62; return step(length(q), 0.34); }
+  vec2 q = vec2(a * 1.4324, p.y * 7.0); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 c = floor(q); q = fract(q) - 0.5 - 0.16 * (vec2(hash21(c), hash21(c + 7.0)) - 0.5);
+  float d = length(q * vec2(1.0, 1.25)); return step(0.17, d) * step(d, 0.38) * step(-0.55, sin(atan(q.x, q.y) * 2.0 + hash21(c + 3.0) * 6.28));
 }`;
 
 function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern: { value: number }; uFlash: { value: number } }, standard: boolean, lamps: boolean, safe: boolean) {
@@ -124,15 +132,16 @@ export function glass(): THREE.Material {
 export function waterMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { ...U, uEye: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
+    uniforms: { ...U, uEye: { value: 0 }, uSea: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
     vertexShader: /* glsl */ `
       uniform float uTime, uWaves; varying vec3 vP; varying float vH;
       float wave(vec2 p) { return sin(p.x * 0.9 + uTime * 1.3) * 0.035 + sin(p.y * 1.3 - uTime * 1.1) * 0.03 + sin((p.x + p.y) * 2.1 + uTime * 2.0) * 0.014; }
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vH = wave(w.xz) * uWaves; w.y += vH; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uEye, uAlarm, uLamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
+      uniform float uTime, uEye, uSea, uAlarm, uLamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
       float n(vec2 p) { return sin(p.x * 3.1 + uTime * 0.9 + sin(p.y * 2.3 + uTime * 0.6)) * sin(p.y * 2.7 - uTime * 0.7 + sin(p.x * 1.9)); }
       void main() {
+        if (uSea > 0.5 && abs(vP.x) < 13.9 && abs(vP.z) < 9.0) discard; // no sea under the pontoons
         vec2 uv = vP.xz / vec2(38.0, 24.0) + 0.5;
         vec3 view = normalize(cameraPosition - vP); float dist = length(cameraPosition - vP);
         vec3 nor = normalize(vec3(-0.12 * n(vP.xz * 1.6) , 1.0, -0.12 * n(vP.zx * 1.7 + 3.0)));
@@ -168,6 +177,18 @@ export function haloTexture(): THREE.Texture {
 }
 
 /** Text drawn into a texture, on a sprite that always faces the camera. */
+/** The sign over somebody who is speaking: a round speech mark that swells with the voice. */
+export class VoiceSign extends THREE.Sprite {
+  constructor() {
+    const c = document.createElement("canvas"); c.width = c.height = 96;
+    const g = c.getContext("2d")!; g.lineCap = "round";
+    g.fillStyle = PAL.cream; g.strokeStyle = PAL.ink; g.lineWidth = 7; g.beginPath(); g.arc(48, 44, 36, 0, 7); g.moveTo(30, 72); g.lineTo(26, 92); g.lineTo(50, 78); g.fill(); g.stroke(); g.beginPath(); g.arc(48, 44, 33, 0, 7); g.fill();
+    g.lineWidth = 8; for (const [x, h] of [[26, 8], [41, 20], [56, 13], [71, 5]]) { g.beginPath(); g.moveTo(x, 44 - h); g.lineTo(x, 44 + h); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    super(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false })); this.visible = false;
+  }
+  dispose() { this.material.map?.dispose(); this.material.dispose(); }
+}
 export class TextSprite extends THREE.Sprite {
   private canvas: HTMLCanvasElement;
   private last = "";

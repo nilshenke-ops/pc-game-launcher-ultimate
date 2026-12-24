@@ -1,13 +1,13 @@
 // WebSocket connection to the game server with automatic reconnect. After a reload the token in
 // sessionStorage brings the same figure back.
-import type { ClientMessage, ServerMessage } from "../shared/protocol";
+import { PROTOCOL, type ClientMessage, type ServerMessage } from "../shared/protocol";
 import { cloudApi } from "../../lib/cloud-account";
 import { CODE_ALPHABET } from "../shared/balance";
 
 const TOKEN = "pgl.absaufen.session";
 export interface Session { code: string; token: string; solo?: boolean }
 export const savedSession = (): Session | null => { try { return JSON.parse(sessionStorage.getItem(TOKEN) ?? "null") as Session | null; } catch { return null; } };
-const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
+export const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
 export const forgetSession = () => saveSession(null);
 
 /** VITE_GAME_SERVER_URL points to a separate server; otherwise the website's own service is used. */
@@ -20,6 +20,12 @@ export function newCode(): string {
   const a = new Uint32Array(5);
   crypto.getRandomValues(a);
   return Array.from(a, (v) => CODE_ALPHABET[v % CODE_ALPHABET.length]).join("");
+}
+
+/** A random name for this browser. It only keeps people out of a room they were sent off from. */
+function deviceId(): string {
+  const KEY = "pgl.absaufen.device";
+  try { let id = localStorage.getItem(KEY); if (!id) { id = crypto.randomUUID(); localStorage.setItem(KEY, id); } return id; } catch { return ""; }
 }
 
 export interface NetHandlers {
@@ -40,7 +46,7 @@ export class Net {
   rtt = 0;
   bytes = 0;
 
-  constructor(private code: string, private name: string, private create: boolean, private h: NetHandlers, private solo?: (q: URLSearchParams) => WebSocket) {
+  constructor(private code: string, private name: string, private create: boolean, /** sealed trip, in case the server no longer has it */ private file: string, private h: NetHandlers, private solo?: (q: URLSearchParams) => WebSocket) {
     const s = savedSession();
     if (s?.code === code) this.token = s.token;
     this.open();
@@ -56,7 +62,9 @@ export class Net {
 
   private open() {
     if (this.closed) return;
-    const q = new URLSearchParams({ room: this.code, name: this.name });
+    const q = new URLSearchParams({ room: this.code, name: this.name, v: String(PROTOCOL), device: deviceId() });
+    const file = this.token ? this.file : "";
+    if (file) q.set("load", "1");
     if (this.token) q.set("token", this.token);
     else if (this.create) q.set("create", "1");
     let ws: WebSocket;
@@ -64,16 +72,17 @@ export class Net {
     this.ws = ws;
     this.lastSeen = performance.now();
     let opened = false;
+    if (file) ws.onopen = () => ws.send(JSON.stringify({ t: "load", file }));
     ws.onmessage = (e) => {
       if (ws !== this.ws) return;
       this.lastSeen = performance.now();
       this.bytes += (e.data as string).length;
       let m: ServerMessage;
       try { m = JSON.parse(e.data as string) as ServerMessage; } catch { return; }
-      if (m.t === "error") { this.stop(); if (m.code === "notfound") saveSession(null); this.h.refused(m.code); return; }
+      if (m.t === "error") { this.stop(); this.h.refused(m.code); return; }
       if (m.t === "hb") { const r = performance.now() - m.at; this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r; return; }
       if (m.t === "welcome") {
-        opened = true; this.token = m.token; this.tries = 0; this.lostAt = 0; this.create = false;
+        opened = true; this.file = ""; this.token = m.token; this.tries = 0; this.lostAt = 0; this.create = false;
         saveSession({ code: m.code, token: m.token, ...(this.solo ? { solo: true } : {}) });
         this.h.status("open", 0);
       }
@@ -99,6 +108,6 @@ export class Net {
     clearTimeout(this.timer); clearInterval(this.beat);
     window.removeEventListener("online", this.retryNow);
     const ws = this.ws; this.ws = null;
-    if (ws) { ws.onmessage = ws.onclose = null; ws.close(); }
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; ws.close(); }
   }
 }

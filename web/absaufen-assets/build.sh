@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Rebuilds every model: Blender scripts → GLB → quantised GLB in web/public/absaufen/models.
+# Rebuilds every model: Blender scripts → GLB → quantised GLB in absaufen-assets/models → packed files in public/absaufen/models.
 # ONLY="rooms" rebuilds a single group. Optional argument: a folder for contact-sheet renders (three angles per model).
 set -euo pipefail
 cd "$(dirname "$0")/blender"
-OUT="$(cd ../../public/absaufen && pwd)/models"
-for f in ${ONLY:-character props tables rooms}; do
+OUT="$(cd .. && pwd)/models"
+for f in ${ONLY:-character clothes props tables rooms tables2 harbour items ship}; do
   blender -b -noaudio -P "$f.py" -- ${1:+"$1"} 2>&1 | grep -E "EXPORT|OVER|Error|Traceback" || true
   npx --yes @gltf-transform/cli@4.5.1 weld "$OUT/$f.glb" "$OUT/$f.glb" >/dev/null
   npx --yes @gltf-transform/cli@4.5.1 quantize "$OUT/$f.glb" "$OUT/$f.glb" --quantize-color 8 --quantize-normal 8 --quantize-position 12 >/dev/null
 done
-ls -la "$OUT"
+node ../pack.mjs

@@ -1,0 +1,168 @@
+// Ground floor of the game: players, till, messages out, positions. The other layers build on it:
+// base → tables → deck (jobs, loose things, events) → items → harbour → room.
+import {
+  GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
+} from "../shared/balance";
+import { lobbyLevel, type Level } from "../shared/level";
+import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
+import type { FeatId } from "../shared/quests";
+import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
+import { Ledger } from "./economy";
+import { cryptoRng, type Rng } from "./rng";
+import type { Table } from "./games/types";
+
+export const DT = 1 / TICK_HZ;
+
+export interface Player {
+  id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
+  body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  carrying: string; goneAt: number;
+  /** last loss (fishbone) and last win (shark tooth); used up after one use */
+  lastLoss: number; lastWin: number;
+  police: boolean; hook: boolean; free: boolean; fizzUntil: number; cameraUntil: number; singHit: number; ratAt: number;
+  carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; askedAt: number;
+}
+export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string }
+export interface Snap { at: number; money: number; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
+
+export interface RoomOptions {
+  code: string;
+  send(conn: string, msg: ServerMessage): void;
+  rng?: Rng;
+  /** tests: skip the "stand close enough" checks */
+  noRange?: boolean;
+  seed?: number;
+  /** the practice trip: no feats, no clothes, no events, ends in the first harbour */
+  tour?: boolean;
+  /** ends one connection for good */
+  hangUp?(conn: string): void;
+  /** gives the founder of the trip a copy to keep (null = over) */
+  keepsake?(conn: string, run: unknown, info: SaveInfo | null): void;
+}
+
+/** No tags, no control characters, nothing invisible that turns the writing around; an emoji is never cut in half. */
+export const clean = (s: string, max: number) => s.replace(/[\p{Cc}<>]/gu, " ").replace(/[\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "").replace(/\s+/g, " ").trim().slice(0, max).replace(/[\ud800-\udbff]$/, "").trim();
+
+export abstract class RoomBase {
+  readonly code: string;
+  now = 0;
+  protected opts: RoomOptions;
+  protected rng: Rng;
+  protected players = new Map<string, Player>();
+  protected order = 0;
+  protected dirty = true;
+  readonly ledger = new Ledger();
+  level: Level = lobbyLevel();
+  protected tables: Table[] = [];
+  protected props: Prop[] = [];
+  protected st!: GameState;
+  protected phaseUntil = 0;
+  protected elapsed = 0;                       // seconds since the round began
+  protected events: { at: number; id: EventId }[] = [];
+  protected bellUntil = new Map<string, number>();
+  protected itemsUsed = 0;
+  protected history: Snap[] = [];
+  protected serial = 0;
+
+  constructor(opts: RoomOptions) { this.opts = opts; this.code = opts.code; this.rng = opts.rng ?? cryptoRng; }
+
+  // ───────────────────────── people ─────────────────────────
+  protected awakePlayers(): Player[] { return [...this.players.values()].filter((p) => p.conn !== null && !p.idle); }
+  protected awake(): string[] { return this.awakePlayers().map((p) => p.id); }
+  protected everybody(list: string[]) { const a = this.awake(); return a.length > 0 && a.every((id) => list.includes(id)); }
+  protected near(p: Player, x: number, y: number, z: number, r: number) {
+    return this.opts.noRange || (Math.hypot(p.body.x - x, p.body.z - z) <= r && Math.abs(p.body.y - y) < 2.2);
+  }
+  protected legless(p: Player): 0 | 1 | 2 { return p.pub.off.includes("legs") ? (p.pub.mild ? 2 : 1) : 0; }
+  protected riding() { return !!this.st.departAt && this.now > this.st.departAt - 4; }
+  protected mods(p: Player): MoveMods {
+    return {
+      water: this.water(), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
+      roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
+    };
+  }
+  /** One person carries slowly; two are as quick as without a load. */
+  protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
+
+  water(): number {
+    if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds);
+    if (this.st.phase === "payday") return 0.9;
+    return -1;
+  }
+  protected place(p: Player, at: { x: number; y: number; z: number }) {
+    const i = (p.order - 1) % 6;
+    this.put(p, at.x + (i - 2.5) * 0.8, at.y, at.z);
+  }
+  protected put(p: Player, x: number, y: number, z: number) {
+    Object.assign(p.body, newBody(x, y, z));
+    this.opts.send(p.conn ?? "", { t: "fx", fx: "teleport", x, y, z, pid: p.id });
+  }
+  protected release(q: Player, throwIt = 0, yaw = 0) {
+    if (!q.carriedBy.length) return;
+    const c = this.players.get(q.carriedBy[0]);
+    q.carriedBy = []; delete q.pub.carriedBy;
+    if (c) { q.body.x = c.body.x - Math.sin(c.yaw) * 0.75; q.body.z = c.body.z - Math.cos(c.yaw) * 0.75; q.body.y = c.body.y + 0.2; }
+    q.body.vx = -Math.sin(yaw) * throwIt; q.body.vz = -Math.cos(yaw) * throwIt; q.body.vy = throwIt ? 2.5 : 0; q.body.grounded = false;
+    this.dirty = true;
+  }
+  /** Impulse on a player; a hard hit makes them tumble. The client is told so its prediction follows. */
+  protected knock(p: Player, vx: number, vy: number, vz: number, tumble: boolean) {
+    this.release(p);
+    p.body.vx = vx; p.body.vy = vy; p.body.vz = vz; p.body.grounded = false;
+    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; this.drop(p); this.fx("tumble", { pid: p.id }); }
+  }
+  /** Lets go of everything: what was held stays in the room. */
+  protected drop(p: Player) {
+    const o = this.props.find((x) => x.id === p.carrying);
+    if (o) o.held = "";
+    p.carrying = "";
+    for (const q of this.players.values()) if (q.carriedBy.includes(p.id)) { if (q.carriedBy.length > 1) { q.carriedBy = q.carriedBy.filter((x) => x !== p.id); q.pub.carriedBy = q.carriedBy; } else this.release(q); }
+    for (const c of this.st?.chores ?? []) if (c.by === p.id) this.onRelease(p);
+  }
+  protected abstract onRelease(p: Player): void;
+
+  // ───────────────────────── money ─────────────────────────
+  protected book(pid: string, reason: string, amount: number, id?: string): boolean {
+    const ok = this.ledger.applyTransaction({ id: id ?? this.ledger.nextId(reason), pid, reason, amount });
+    this.dirty = true;
+    return ok;
+  }
+  protected get amp() { return ampOf(this.st.upgrades.amp); }
+  protected limitOf(t: Table) {
+    if (this.st.rules.noLimit) return 0;
+    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+  }
+  protected newTables(): Table[] {
+    return this.level.tables.map((t) => {
+      const table: Table = { s: { id: t.id, game: t.game, state: "idle", until: 0, startedAt: 0, flooded: false, bets: [], limit: 0, boosts: 0 }, secret: {} };
+      table.s.limit = this.limitOf(table);
+      return table;
+    });
+  }
+  protected isHigh(game: GameId) { return !!GAME_INFO[game].high; }
+
+  // ───────────────────────── loose things ─────────────────────────
+  protected prop(kind: string, x: number, y: number, z: number, id = `o${++this.serial}`): Prop { return { id, kind, x, y, z, vx: 0, vy: 0, vz: 0, held: "" }; }
+  protected itemProp(item: ItemId, x: number, y: number, z: number): Prop { const o = this.prop(`i_${item}`, x, y, z); o.item = item; this.props.push(o); return o; }
+  protected heldItem(p: Player): Prop | undefined { return this.props.find((o) => o.id === p.carrying); }
+
+  // ───────────────────────── output ─────────────────────────
+  protected broadcast(msg: ServerMessage) { for (const p of this.players.values()) if (p.conn !== null) this.opts.send(p.conn, msg); }
+  protected note(key: string, p?: Note["p"], kind: "good" | "bad" | "info" = "info") { this.broadcast({ t: "note", n: { key, p }, kind }); }
+  protected tell(p: Player, key: string, kind: "good" | "bad" | "info" = "bad", q?: Note["p"]) { if (p.conn) this.opts.send(p.conn, { t: "note", n: { key, p: q }, kind }); }
+  protected fx(fx: string, extra?: { pid?: string; n?: number; table?: string; x?: number; y?: number; z?: number; to?: string; pair?: number[] }) { this.broadcast({ t: "fx", fx, ...extra }); }
+  /** Medals live on the devices; the server only says when one is earned. */
+  protected feat(id: FeatId, pid?: string) { if (this.opts.tour) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
+
+  /** Without a clock the round still has an inner length; stakes use it up instead of seconds. */
+  protected roundLength() { return this.st.rules.minutes * 60 || TIDE.seconds; }
+  protected get tide() { return this.st.rules.minutes === 0; }
+  /** When the founder gets the next copy of the trip (0 = nothing planned) */
+  protected keepAt = 0;
+  protected keepSoon(wait = 1.5) { this.keepAt = this.keepAt ? Math.min(this.keepAt, this.now + wait) : this.now + wait; }
+  protected tideTo = 0;
+  /** One stake was placed: without a clock the water comes closer. */
+  protected raiseTide() { if (this.tide) this.tideTo = Math.max(1, this.tideTo - this.st.roundSeconds / (TIDE.base + TIDE.stakes * Math.max(1, this.awake().length))); }
+  protected get floodMarks() { return [this.st.roundSeconds * TIMING.flood1At, this.st.roundSeconds * TIMING.flood2At]; }
+}

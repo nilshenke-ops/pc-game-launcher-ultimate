@@ -1,10 +1,22 @@
 // Decides how much the 3D picture may cost on this device, and steps down when the browser drops the picture.
 // Phones do that when the graphics driver crashes or takes too long; without help the page would stay white.
-import { settings, type Quality } from "./settings";
+import { settings, type Quality, type Settings, type Shadows } from "./settings";
 
 /** What the engine draws with. "safe" is never offered in the settings: it is the last step after two breakdowns. */
 export type Level = Quality | "safe";
 export const fancy = (l: Level) => l === "medium" || l === "high";
+
+/** What the finer settings mean at this level. The safe picture stays as cheap as it can be, whatever was chosen. */
+export function finish(l: Level, s: Pick<Settings, "sharp" | "shadows" | "particles" | "smooth">, screen: number): { dpr: number; shadows: Shadows; density: number; pool: number; smooth: boolean } {
+  const rich = fancy(l), usual = l === "high" ? 2 : l === "medium" ? 1.5 : 1;
+  if (l === "safe") return { dpr: 0.75, shadows: "off", density: 1, pool: 110, smooth: false };
+  const [density, pool] = s.particles === "few" ? [0.4, 110] : s.particles === "many" ? [1.8, 420] : [1, s.particles === "normal" || rich ? 240 : 110];
+  return {
+    dpr: s.sharp ? Math.min(2, screen) * s.sharp : Math.min(usual, screen), density, pool,
+    shadows: s.shadows !== "auto" ? s.shadows : l === "high" ? "fine" : rich ? "simple" : "off",
+    smooth: s.smooth === "auto" ? rich : s.smooth === "on",
+  };
+}
 
 const KEY = "pgl.absaufen.graphics", KEEP = 7 * 24 * 3600_000;
 interface Trouble { steps: number; at: number }

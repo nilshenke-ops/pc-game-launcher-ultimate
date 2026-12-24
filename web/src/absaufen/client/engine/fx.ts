@@ -7,20 +7,22 @@ import { primitive } from "./assets";
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; life: number; max: number; size: number; grow: number; spin: number }
 const blank = (): P => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: 0, max: 1, size: 0, grow: 0, spin: 0 });
 
+/** Most blobs there can ever be, and coins for each blob */ const POOL = 420, COINS = 0.46;
 class Pool {
   mesh: THREE.InstancedMesh;
   list: P[];
   private next = 0;
+  /** how many of them are in use */ cap: number;
   constructor(geo: THREE.BufferGeometry, mat: THREE.Material, n: number) {
     this.mesh = new THREE.InstancedMesh(geo, mat, n);
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.list = Array.from({ length: n }, blank);
+    this.list = Array.from({ length: n }, blank); this.cap = n;
     const c = new THREE.Color("#fff");
     for (let i = 0; i < n; i++) this.mesh.setColorAt(i, c);
   }
   take(color?: THREE.Color): P {
-    const i = this.next; this.next = (this.next + 1) % this.list.length;
+    const i = this.next; this.next = (this.next + 1) % this.cap;
     if (color) { this.mesh.setColorAt(i, color); this.mesh.instanceColor!.needsUpdate = true; }
     return this.list[i];
   }
@@ -36,21 +38,33 @@ export class Fx {
   private coinGeo: THREE.BufferGeometry;
   rings: { mesh: THREE.Mesh; life: number }[] = [];
   private ringGeo = new THREE.TorusGeometry(0.4, 0.05, 6, 24);
-  constructor(_a: Assets, mat: SolidMaterial, low: boolean) {
+  constructor(_a: Assets, mat: SolidMaterial) {
     this.coinGeo = primitive(new THREE.CylinderGeometry(0.07, 0.07, 0.022, 10), "#F1C155", "brass");
-    this.blobs = new Pool(this.blobGeo, this.blobMat, low ? 110 : 240);
-    this.coinPool = new Pool(this.coinGeo, mat, low ? 50 : 110);
+    this.blobs = new Pool(this.blobGeo, this.blobMat, POOL);
+    this.coinPool = new Pool(this.coinGeo, mat, Math.ceil(POOL * COINS));
     this.blobs.mesh.renderOrder = 4;
     this.root.add(this.blobs.mesh, this.coinPool.mesh);
   }
+  private density = 1;
+  /** More or fewer drops, steam and coins; only for the eye. */
+  amount(density: number, pool: number) {
+    this.density = density;
+    this.blobs.cap = Math.min(POOL, pool); this.coinPool.cap = Math.ceil(this.blobs.cap * COINS);
+    for (const p of [this.blobs, this.coinPool]) p.mesh.count = p.cap;
+  }
+  get inUse() { return this.blobs.cap; }
+  private times(n = 1) { const k = n * this.density; return Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); }
   private put(p: P, at: THREE.Vector3, vx: number, vy: number, vz: number, g: number, life: number, size: number, grow: number) {
     p.x = at.x; p.y = at.y; p.z = at.z; p.vx = vx; p.vy = vy; p.vz = vz; p.g = g; p.life = p.max = life; p.size = size; p.grow = grow; p.spin = Math.random() * 6;
   }
-  puff(at: THREE.Vector3, size: number, up: number, color: string) { this.put(this.blobs.take(C.set(color)), at, R(0.8), up * (0.6 + Math.random() * 0.5), R(0.8), -0.4, 0.9 + Math.random() * 0.5, size * 0.5, size * 0.9); }
-  drop(at: THREE.Vector3, up: number) { this.put(this.blobs.take(C.set(Math.random() < 0.3 ? "#E6F3EA" : "#4FB3AC")), at, R(2.4), up * (0.5 + Math.random() * 0.6), R(2.4), 11, 0.8 + Math.random() * 0.4, 0.09 + Math.random() * 0.07, 0); }
-  bubble(at: THREE.Vector3) { this.put(this.blobs.take(C.set("#BFE9E2")), at, R(0.3), 0.8 + Math.random() * 0.5, R(0.3), -0.3, 1.4, 0.04 + Math.random() * 0.06, 0.02); }
-  burst(at: THREE.Vector3, n: number, color: string, power: number) { for (let i = 0; i < n; i++) this.put(this.blobs.take(C.set(color)), at, R(power * 1.6), Math.random() * power, R(power * 1.6), 9, 0.7 + Math.random() * 0.5, 0.07 + Math.random() * 0.06, 0); }
-  coins(at: THREE.Vector3, n: number) { for (let i = 0; i < n; i++) this.put(this.coinPool.take(), at, R(2.6), 2 + Math.random() * 2.6, R(2.6), 10, 1.2 + Math.random() * 0.8, 1, 0); }
+  puff(at: THREE.Vector3, size: number, up: number, color: string) { for (let i = this.times(); i > 0; i--) this.put(this.blobs.take(C.set(color)), at, R(0.8), up * (0.6 + Math.random() * 0.5), R(0.8), -0.4, 0.9 + Math.random() * 0.5, size * 0.5, size * 0.9); }
+  drop(at: THREE.Vector3, up: number) { for (let i = this.times(); i > 0; i--) this.put(this.blobs.take(C.set(Math.random() < 0.3 ? "#E6F3EA" : "#4FB3AC")), at, R(2.4), up * (0.5 + Math.random() * 0.6), R(2.4), 11, 0.8 + Math.random() * 0.4, 0.09 + Math.random() * 0.07, 0); }
+  bubble(at: THREE.Vector3) { for (let i = this.times(); i > 0; i--) this.put(this.blobs.take(C.set("#BFE9E2")), at, R(0.3), 0.8 + Math.random() * 0.5, R(0.3), -0.3, 1.4, 0.04 + Math.random() * 0.06, 0.02); }
+  burst(at: THREE.Vector3, n: number, color: string, power: number) { for (let i = this.times(n); i > 0; i--) this.put(this.blobs.take(C.set(color)), at, R(power * 1.6), Math.random() * power, R(power * 1.6), 9, 0.7 + Math.random() * 0.5, 0.07 + Math.random() * 0.06, 0); }
+  coins(at: THREE.Vector3, n: number) { for (let i = this.times(n); i > 0; i--) this.put(this.coinPool.take(), at, R(2.6), 2 + Math.random() * 2.6, R(2.6), 10, 1.2 + Math.random() * 0.8, 1, 0); }
+  /** Chips from the ceiling, `n` per call. */
+  rain(at: THREE.Vector3, n: number, wide = 3.4) { for (let i = this.times(n); i > 0; i--) { this.v.set(at.x + R(wide * 2), at.y + 1.6 + Math.random() * 0.5, at.z + R(wide * 2)); this.put(this.coinPool.take(), this.v, R(0.4), -0.5, R(0.4), 5, 1.1 + Math.random() * 0.4, 1.5, 0); } }
+  private v = new THREE.Vector3();
   splash(at: THREE.Vector3, n = 14) { for (let i = 0; i < n; i++) this.drop(at, 3); }
   ring(at: THREE.Vector3, color: string) {
     const mesh = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, toneMapped: false }));
@@ -58,7 +72,7 @@ export class Fx {
   }
   update(dt: number, cam: THREE.Camera) {
     for (const pool of [this.blobs, this.coinPool]) {
-      for (let i = 0; i < pool.list.length; i++) {
+      for (let i = 0; i < pool.cap; i++) {
         const p = pool.list[i];
         let s = 0;
         if (p.life > 0) {

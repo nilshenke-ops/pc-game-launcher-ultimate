@@ -1,4 +1,4 @@
-import { DICE } from "../../shared/balance";
+import { DICE, TIMING } from "../../shared/balance";
 import { baseReset, toShow, type GameModule } from "./types";
 
 export const diceFactor = (pick: number, sum: number) =>
@@ -7,10 +7,10 @@ export const diceFactor = (pick: number, sum: number) =>
   : sum === DICE.middle ? DICE.exactFactor : 0;
 
 export const dice: GameModule = {
-  id: "dice", window: 4,
-  placeBet(t, pid, pick) {
-    if (pick < 0 || pick > 2) return "err.pick";
-    return t.s.bets.some((b) => b.pid === pid) ? "err.alreadyBet" : null;
+  id: "dice", window: TIMING.betWindow,
+  placeBet(t, bet) {
+    if (bet.pick > 2) return "err.pick";
+    return t.s.bets.some((b) => b.pid === bet.pid && b.pick === bet.pick) ? "err.alreadyBet" : null;
   },
   start(t, ctx) {
     t.s.state = "running"; t.s.startedAt = ctx.now; t.s.until = ctx.now + DICE.rollSeconds;

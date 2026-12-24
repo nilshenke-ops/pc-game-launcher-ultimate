@@ -10,18 +10,27 @@ import { Assets } from "./engine/assets";
 import { Sound } from "./engine/audio";
 import { World } from "./engine/world";
 import { attach, detach, game, join } from "./game";
-import { chooseLevel, fancy, noteTrouble, probe, type Level } from "./graphics";
-import { de } from "./i18n/de";
+import { chooseLevel, finish, noteTrouble, probe, type Level } from "./graphics";
+import { T, useTexts } from "./i18n";
+import { readKeyboard } from "./keys";
+import { useLanguageVersion } from "../../lib/i18n";
 import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
-import { useSettings } from "./settings";
+import { language, reloadProfile, settings, useSettings } from "./settings";
+import { useTextSize } from "./textsize";
+import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
-import { Hud } from "./ui/Hud";
+import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
-import { Chat, EmoteWheel, NetNotice, PictureNotice, SettingsMenu } from "./ui/Overlays";
-import { Briefing, Finale, Payday, Result, Shop } from "./ui/Phases";
+import { Ask, Chat, EmoteWheel, NetNotice, PictureNotice } from "./ui/Overlays";
+import { SettingsMenu } from "./ui/Settings";
+import { Folder } from "./ui/Folder";
+import { Tour } from "./ui/Tour";
+import { Briefing, Finale, Payday, Result, Scene, Watch } from "./ui/Phases";
+import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
 import { Touch } from "./ui/Touch";
+import { useFocus } from "./ui/focus";
 import { usePad } from "./ui/pad";
 import { Turn } from "./ui/Turn";
 import { useAppIdentity } from "./download";
@@ -43,10 +52,22 @@ function Engine({ assets, sound, level, setDpr, onLost }: { assets: Assets; soun
     attach(w);
     setUi({ ready3d: true });
     const s = savedSession();
-    if (s && !game.net) join(s.code, playerName() || "Gast", false, s.solo); // reload in the middle of a run
+    if (s && !game.net) join(s.code, playerName() || T.menu.guest, false, s.solo); // reload in the middle of a run
     return () => { canvas.removeEventListener("webglcontextlost", onLost); view = [w.input.yaw, w.input.pitch]; world.current = null; game.world = null; w.dispose(); };
   }, [gl, scene, camera, assets, sound, level, setDpr, onLost]);
   useFrame((_, dt) => world.current?.update(dt));
+  return null;
+}
+
+/** Draws at most `limit` pictures per second: calmer fans and a longer battery. */
+function Pace({ limit }: { limit: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const step = 1000 / limit; let id = 0, next = 0;
+    const tick = (t: number) => { id = requestAnimationFrame(tick); if (t < next - 1) return; next = Math.max(next + step, t + step / 2); invalidate(); };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [limit, invalidate]);
   return null;
 }
 
@@ -61,7 +82,7 @@ class Guard extends Component<{ onError: () => void; children: ReactNode }, { br
 type Picture = { state: "on"; run: number; level: Level } | { state: "restart" | "failed"; run: number };
 const RETRY = [500, 1000, 2000, 4000];
 /** Runs the 3D picture and brings it back with a simpler look when the browser drops it. */
-function usePicture(quality: string) {
+function usePicture(quality: string, smooth: string) {
   const [pic, setPic] = useState<Picture>({ state: "restart", run: 0 }), [dpr, setDpr] = useState(1);
   const chip = useRef(""), timer = useRef(0), falls = useRef<number[]>([]), seen = useRef(0);
   const start = useCallback((tries: number) => {
@@ -79,7 +100,7 @@ function usePicture(quality: string) {
     falls.current = [...falls.current.filter((t) => now - t < 60_000), now];
     // the system takes the picture away from pages in the background; that says nothing about the device
     const background = document.hidden || now - seen.current < 3000;
-    if (!background) { noteTrouble(); pushNote(de.gfx.simpler, "info"); }
+    if (!background) { noteTrouble(); pushNote(T.gfx.simpler, "info"); }
     clearTimeout(timer.current);
     if (falls.current.length > 4) { setPic((p) => ({ state: "failed", run: p.run })); return; }
     setPic((p) => ({ state: "restart", run: p.run }));
@@ -91,26 +112,32 @@ function usePicture(quality: string) {
     document.addEventListener("visibilitychange", back);
     return () => { document.removeEventListener("visibilitychange", back); clearTimeout(timer.current); };
   }, []);
-  // the first start, and again after another quality was chosen: materials and shadows are built anew
-  useEffect(() => { start(RETRY.length); }, [quality, start]);
+  // the first start, and again after another quality or edge smoothing was chosen: the materials or the whole canvas are built anew
+  useEffect(() => { start(RETRY.length); }, [quality, smooth, start]);
   return { pic, dpr, setDpr, lost, retry, chip };
 }
 
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
-  const { screen, state, overlay, error, touch, pad, net, explore } = useUi();
-  usePad(root); useAppIdentity();
-  const quality = useSettings((s) => s.quality), aid = useSettings((s) => s.colorAid);
-  const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality);
+  const { screen, state, overlay, error, touch, pad, net, explore, tour } = useUi();
+  usePad(root); useFocus(root); useAppIdentity(); useTextSize(root);
+  useEffect(() => { void readKeyboard(); }, []);
+  // texts follow the game's own setting, or else the language of the website
+  useLanguageVersion(); useSettings((s) => s.lang);
+  const lang = language(), [spoken, setSpoken] = useState("");
+  useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) { setSpoken(lang); game.world?.placeTables(); } }); return () => { on = false; }; }, [lang]);
+  const quality = useSettings((s) => s.quality), smooth = useSettings((s) => s.smooth), limit = useSettings((s) => s.limit), aid = useSettings((s) => s.colorAid);
+  const { pic, dpr, setDpr, lost, retry, chip } = usePicture(quality, smooth);
   const [kit, setKit] = useState<{ assets: Assets; sound: Sound } | null>(null);
   const param = (new URLSearchParams(loc.search).get("raum") ?? "").toUpperCase(), invited = CODE_RX.test(param) && savedSession()?.code !== param ? param : "";
 
   useEffect(() => {
     let dead = false, assets: Assets | null = null;
-    const sound = new Sound(BASE);
+    reloadProfile(); reloadTrips();
+    const sound = new Sound();
     game.sound = sound;
     setUi({ touch: matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches });
-    const title = document.title; document.title = de.title;
+    const title = document.title; document.title = T.title;
     {
       const fonts = Promise.all(["400 20px AbsaufenText", "700 20px AbsaufenText", "400 20px AbsaufenDisplay"].map((f) => document.fonts.load(f))).catch(() => undefined);
       Promise.all([Assets.load(BASE, (loaded) => setUi({ loaded })), fonts]).then(([a]) => { if (dead) { a.dispose(); return; } assets = a; setKit({ assets: a, sound }); }, () => { if (!dead) setUi({ error: "assets" }); });
@@ -131,32 +158,37 @@ export default function Absaufen() {
   const phase = state?.phase, menuLike = screen !== "game" || phase === "lobby";
 
   return (
-    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang="de">
+    <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang={spoken || "de"}>
       {kit && pic.state === "on" && (
         <Guard key={pic.run} onError={lost}>
-          <Canvas className="ab-canvas" gl={{ antialias: fancy(pic.level), powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
+          <Canvas className="ab-canvas" frameloop={limit ? "demand" : "always"} gl={{ antialias: finish(pic.level, settings(), devicePixelRatio).smooth, powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
             <Engine assets={kit.assets} sound={kit.sound} level={pic.level} setDpr={setDpr} onLost={lost} />
+            {limit > 0 && <Pace limit={limit} />}
           </Canvas>
         </Guard>
       )}
-      {error === "assets" ? <div className="ab-shade"><section className="ab-plate ab-net"><p>{de.errors.assets}</p><button type="button" className="ab-btn ab-main" onClick={() => location.reload()}>{de.errors.reload}</button><button type="button" className="ab-btn ab-quiet" onClick={exit}>{de.menu.back}</button></section></div>
+      {error === "assets" ? <div className="ab-shade"><section className="ab-plate ab-net"><p>{T.errors.assets}</p><button type="button" className="ab-btn ab-main" onClick={() => location.reload()}>{T.errors.reload}</button><button type="button" className="ab-btn ab-quiet" onClick={exit}>{T.menu.back}</button></section></div>
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
-          <Hud />
+          <Hud /><FeatCard /><Watch />
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}
-          {phase === "shop" && <Shop />}
+          {(phase === "coin" || phase === "sinking") && <Scene />}
+          {phase === "harbour" && <><HarbourBar /><HarbourWindow /></>}
           {phase === "finale" && <Finale />}
           {phase === "result" && <Result />}
           <TablePanel />
-          {touch && (phase === "round" || phase === "briefing" || (phase === "lobby" && explore)) && <Touch />}
+          {touch && (phase === "round" || phase === "briefing" || phase === "harbour" || (phase === "lobby" && explore)) && <Touch />}
           {overlay === "emotes" && <EmoteWheel />}
           {overlay === "chat" && <Chat />}
-          {overlay === "menu" && <SettingsMenu />}
+          {tour && <Tour />}
+          <Ask />
         </>
       )}
+      {overlay === "book" && <Folder />}
+      {overlay === "menu" && <SettingsMenu />}
       {net !== "ok" && <NetNotice />}
       {pic.state === "failed" && !(pic.run === 0 && error) || pic.state === "restart" && pic.run > 0 ? <PictureNotice failed={pic.state === "failed"} never={pic.run === 0} chip={chip.current} onRetry={retry} /> : null}
       <Turn />

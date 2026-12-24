@@ -13,7 +13,7 @@ export function OwnBrowserGame({ search }: { search: string }) {
       text: t("Taktischer 5-gegen-5-Shooter an der Küste: Resonator anbringen oder abschalten. Allein gegen Bots oder online mit bis zu 8 Leuten."),
       hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus, auf Handy und iPad mit Touch-Knöpfen.") },
     { id: "absaufen", name: "ABSAUFEN!", cover: absaufen, words: "absaufen koop coop 3d kasino casino dampfer taucher schiff browser",
-      text: t("Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit acht verrückten Tischen."),
+      text: t("Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit 19 verrückten Tischen."),
       hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus. Auf Handy und iPad im Querformat, mit den Fingern oder einem Controller.") },
   ].filter((g) => matchGame(search, [g.name, g.words]));
   return <>{games.map((g) => (

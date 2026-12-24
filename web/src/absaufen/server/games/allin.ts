@@ -29,7 +29,6 @@ export const allin: GameModule = {
     if (!everyone) {
       for (const b of t.s.bets) ctx.refund(t.s, b);
       ctx.note("note.allinMissed", {}, "info");
-      t.s.bets = [];
       return toShow(t, ctx);
     }
     t.s.used = true;
@@ -42,5 +41,5 @@ export const allin: GameModule = {
     ctx.fx(t.s.result === 1 ? "jackpot" : "allin_lose");
     toShow(t, ctx);
   },
-  reset(t) { const used = t.s.used; baseReset(t); t.s.used = used; },
+  reset: baseReset,
 };
