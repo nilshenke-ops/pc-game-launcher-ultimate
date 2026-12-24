@@ -4,7 +4,7 @@ Erzeugt mit `npm run balance:absaufen` (Ordner `web`). Nicht von Hand ändern.
 
 ## Was gerechnet wird
 
-10.000 Fahrten je Zeile, mit den echten Tischmodulen des Servers, den echten Preisen, Gegenständen, Aufträgen, Löhnen und Rechnungen aus `web/src/absaufen/shared/balance.ts`. Jede Person hat 300 Sekunden je Runde, läuft zwischen den Tischen, arbeitet und spielt an den Tischen, die auf dem Deck wirklich stehen. Nicht enthalten: Reden, Umfallen, Ereignisse, geheime Räume und Nebenaufgaben. Echte Crews liegen deshalb je nach Absprache darüber oder darunter.
+10.000 Fahrten je Zeile, mit den echten Tischmodulen des Servers, den echten Preisen, Gegenständen, Aufträgen, Löhnen und Rechnungen aus `web/src/absaufen/shared/balance.ts`. Jede Person hat 300 Sekunden je Runde, läuft zwischen den Tischen, arbeitet und spielt an den Tischen, die in den offenen Hallen wirklich stehen (mit den Einsatzgrenzen der Hallen). Nicht enthalten: Reden, Umfallen, Ereignisse, geheime Räume und Nebenaufgaben. Echte Crews liegen deshalb je nach Absprache darüber oder darunter.
 
 - **vorsichtig:** erst arbeiten, dann eine Person mit kleinen Einsätzen an ruhigen Tischen, keine Gegenstände
 - **mutig:** arbeiten, dann ein großer Einsatz nach dem anderen an riskanten Tischen, keine Gegenstände
@@ -16,31 +16,33 @@ Die drei Spielweisen sind Annahmen über Menschen, keine Messung an echten Crews
 
 | Spielweise | Personen | Ziel Normal | Normal | Schwer | Extrem | Verloren in Abschnitt 1 (Normal) |
 |---|---|---|---|---|---|---|
-| vorsichtig | 1 | 15 bis 25 % | 17,5 % | 0,9 % | 0,0 % | 0,5 % |
-| vorsichtig | 3 | 15 bis 25 % | 24,8 % | 5,1 % | 1,1 % | 0,6 % |
-| vorsichtig | 6 | 15 bis 25 % | 15,7 % | 3,1 % | 0,6 % | 5,5 % |
-| mutig | 1 | 30 bis 45 % | 32,3 % | 9,2 % | 2,5 % | 4,0 % |
-| mutig | 3 | 30 bis 45 % | 41,6 % | 19,5 % | 9,1 % | 2,7 % |
-| mutig | 6 | 30 bis 45 % | 42,4 % | 27,5 % | 17,8 % | 6,8 % |
-| planvoll mit Gegenständen | 1 | 45 bis 60 % | 57,9 % | 30,0 % | 12,4 % | 3,6 % |
-| planvoll mit Gegenständen | 3 | 45 bis 60 % | 48,3 % | 27,6 % | 16,7 % | 3,4 % |
-| planvoll mit Gegenständen | 6 | 45 bis 60 % | 59,2 % | 42,9 % | 25,9 % | 5,7 % |
+| vorsichtig | 1 | 15 bis 25 % | 19,4 % | 9,1 % | 4,5 % | 0,3 % |
+| vorsichtig | 3 | 15 bis 25 % | 25,7 % | 13,4 % | 6,9 % | 0,7 % |
+| vorsichtig | 6 | 15 bis 25 % | 16,0 % | 6,7 % | 4,5 % | 5,6 % |
+| mutig | 1 | 30 bis 45 % | 32,1 % | 16,6 % | 10,0 % | 3,8 % |
+| mutig | 3 | 30 bis 45 % | 42,5 % | 19,3 % | 10,7 % | 2,4 % |
+| mutig | 6 | 30 bis 45 % | 44,1 % | 17,1 % | 13,1 % | 6,3 % |
+| planvoll mit Gegenständen | 1 | 45 bis 60 % | 60,1 % | 29,1 % | 17,8 % | 2,4 % |
+| planvoll mit Gegenständen | 3 | 45 bis 60 % | 50,6 % | 24,4 % | 11,7 % | 3,7 % |
+| planvoll mit Gegenständen | 6 | 45 bis 60 % | 61,7 % | 24,3 % | 16,5 % | 4,8 % |
+
+Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (`HARD` in `balance.ts`). Im Mittel über die drei Spielweisen bleiben Schwer 49 % (1 P.), 49 % (3 P.), 40 % (6 P.), Extrem 28 % (1 P.), 25 % (3 P.), 28 % (6 P.) von Normal.
 
 ### Bezahlte Rechnungen je Runde (Normal, 3 Personen)
 
 | Spielweise | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| vorsichtig | 100 % | 98 % | 78 % | 77 % | 76 % | 76 % | 73 % | 73 % | 72 % | 75 % | 77 % | 76 % |
-| mutig | 100 % | 85 % | 84 % | 81 % | 81 % | 81 % | 85 % | 84 % | 85 % | 82 % | 83 % | 82 % |
-| planvoll mit Gegenständen | 97 % | 88 % | 88 % | 85 % | 85 % | 86 % | 83 % | 84 % | 85 % | 83 % | 85 % | 85 % |
+| vorsichtig | 100 % | 97 % | 77 % | 76 % | 77 % | 76 % | 76 % | 75 % | 75 % | 75 % | 75 % | 76 % |
+| mutig | 100 % | 84 % | 85 % | 81 % | 81 % | 82 % | 85 % | 85 % | 85 % | 82 % | 83 % | 83 % |
+| planvoll mit Gegenständen | 96 % | 88 % | 88 % | 86 % | 86 % | 86 % | 84 % | 85 % | 86 % | 85 % | 85 % | 86 % |
 
 ## Keine sichere Strategie
 
 | Versuch | 1 Person | 3 Personen | 6 Personen |
 |---|---|---|---|
 | nur Jobs, kein Einsatz | 0,0 % | 0,0 % | 0,0 % |
-| alle Jobs, dann große Einsätze, ohne Gegenstände | 44,8 % | 22,3 % | 42,4 % |
-| alles ausgereizt: Jobs, große Einsätze, Gegenstände | 69,3 % | 63,1 % | 77,1 % |
+| alle Jobs, dann große Einsätze, ohne Gegenstände | 45,4 % | 25,6 % | 45,6 % |
+| alles ausgereizt: Jobs, große Einsätze, Gegenstände | 68,8 % | 65,5 % | 79,2 % |
 
 Warum Jobs allein nie reichen: Jeder Job senkt den Lohn des nächsten in dieser Runde um 27 %. Unendlich viele Jobs brächten 64 % (1 P.), 62 % (3 P.), 59 % (6 P.) der Rechnung, dazu 30 % Vorschuss. Alle Anzugteile einer Crew zusammen decken einmalig 27 % (1 P.), 46 % (3 P.), 46 % (6 P.) einer Rechnung.
 
@@ -52,24 +54,24 @@ Wer pleite ist, bekommt je Job mindestens 20 % des vollen Lohns, bis wieder 5 % 
 
 | Tisch | geschaffte Fahrten |
 |---|---|
-| Tiefenlot | 29,5 % |
-| Muschel-Baccarat | 29,4 % |
-| Truhenkette | 27,6 % |
-| Angel-Blackjack | 27,5 % |
-| Hafenwürfel | 24,5 % |
-| Hafenquerung | 23,8 % |
-| Druckkessel | 23,6 % |
-| Strudel-Roulette | 22,1 % |
-| Achtarm-Würfeln | 21,3 % |
-| Krakenturm | 20,4 % |
-| Kanonenrad | 19,2 % |
-| Seeminen | 18,3 % |
-| Krabbenrennen | 13,1 % |
-| Kapitänspoker | 7,9 % |
-| Steuerrad des Glücks | 5,7 % |
-| Perlen-Keno | 3,6 % |
-| Blasenbrett | 1,5 % |
-| Muschel-Automat | 1,1 % |
+| Muschel-Baccarat | 32,2 % |
+| Tiefenlot | 31,9 % |
+| Angel-Blackjack | 31,0 % |
+| Truhenkette | 30,3 % |
+| Druckkessel | 26,9 % |
+| Hafenwürfel | 26,6 % |
+| Hafenquerung | 26,5 % |
+| Krakenturm | 23,7 % |
+| Achtarm-Würfeln | 23,4 % |
+| Strudel-Roulette | 22,6 % |
+| Kanonenrad | 21,1 % |
+| Seeminen | 20,1 % |
+| Krabbenrennen | 14,6 % |
+| Kapitänspoker | 9,3 % |
+| Steuerrad des Glücks | 6,5 % |
+| Perlen-Keno | 4,0 % |
+| Blasenbrett | 2,2 % |
+| Muschel-Automat | 1,2 % |
 
 „Alle Mann!“ zahlt als einziger Tisch mehr aus, als er einnimmt (110 %). Er geht nur einmal je Runde und nur, wenn alle gemeinsam drücken.
 
