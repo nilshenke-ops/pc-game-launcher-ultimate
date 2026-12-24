@@ -1,27 +1,27 @@
 {
-  "version": "3.236.0",
+  "version": "3.237.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion.exe",
-  "size": 144125595,
-  "sha256": "5aed465acb04e3648b3a8768eeefb1f48d9c92b75e8e83a86316257c715c6079",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion.exe",
+  "size": 144136924,
+  "sha256": "e305c4d69ec54abfd72a6899b8ddda7185303c18c68573b7f70fc80fe7e09bd6",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.236.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion-3.236.0-win-x64.zip",
-    "size": 138396452,
-    "sha256": "c0564976f3706fccb60d67d2502004325523208bee0a6c543c9e852e858ff5fd"
+    "fileName": "PCGameLauncherCompanion-3.237.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion-3.237.0-win-x64.zip",
+    "size": 138407416,
+    "sha256": "9252a2e4f10895340531f83a4b4fe12a49fb60229981622c445318da6ae6bc79"
   },
-  "notes": "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern · **Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale · **Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
+  "notes": "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke · **Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“ · **Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche",
   "changes": {
     "neu": [
-      "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern",
-      "**Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale",
-      "**Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
-      "**Gezeitenwerk:** Kampagne, friedlicher Modus und freies Bauen, auf Deutsch und Englisch, mit Maus und Tastatur oder Touch-Knöpfen"
+      "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke",
+      "**Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“"
     ],
-    "verbessert": [],
+    "verbessert": [
+      "**Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche"
+    ],
     "behoben": []
   },
-  "signature": "2bm/UvAXL4KwDdrgef4XiZHr3ntl9jp9SntudLPF1wDidqugLbIuGj9gIlm9J8BGOR6xmsaoMbpOLoU+enr/Xg=="
+  "signature": "aGSDS1Uc4MdRqT3lx/OoNxBbmeuObpgzuYw4oZQ7NYZQPp0X1455KFZ6s319yrurcJOe/jgcAojNpkRQzDAflA=="
 }

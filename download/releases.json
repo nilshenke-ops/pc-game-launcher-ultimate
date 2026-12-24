@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.237.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion.exe",
+    "size": 144136924,
+    "sha256": "e305c4d69ec54abfd72a6899b8ddda7185303c18c68573b7f70fc80fe7e09bd6",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.237.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion-3.237.0-win-x64.zip",
+      "size": 138407416,
+      "sha256": "9252a2e4f10895340531f83a4b4fe12a49fb60229981622c445318da6ae6bc79"
+    },
+    "notes": "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke · **Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“ · **Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche",
+    "changes": {
+      "neu": [
+        "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke",
+        "**Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“"
+      ],
+      "verbessert": [
+        "**Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche"
+      ],
+      "behoben": []
+    },
+    "signature": "aGSDS1Uc4MdRqT3lx/OoNxBbmeuObpgzuYw4oZQ7NYZQPp0X1455KFZ6s319yrurcJOe/jgcAojNpkRQzDAflA=="
+  },
+  {
     "version": "3.236.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1395,29 +1422,5 @@
       "behoben": []
     },
     "signature": "asUF9Co2WLt9RzwHaclJnAQxIHavPt3JLYVWcARv6pAmvo5OYm7lqHEQnQMX05LKfp59sIqiXqUPDGQz2Pv6Zw=="
-  },
-  {
-    "version": "3.192.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion.exe",
-    "size": 109591568,
-    "sha256": "25a434dff1fef10318c73e270849f9b19c072f61a5fba4b35eff21b1a21d4f93",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.192.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.192.0/PCGameLauncherCompanion-3.192.0-win-x64.zip",
-      "size": 103852739,
-      "sha256": "6be1998b97d018a15807f0bf6ee1c57a5ccfe359ba115d443f868c95b56fabea"
-    },
-    "notes": "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“.",
-    "changes": {
-      "neu": [
-        "Weitere Sofortantworten von JARVIS – ohne KI-Dienst, ohne Wartezeit, auch bei ausgeschaltetem PC aus der Cloud-Kopie: „Ist mein PC an?“ (mit Alter der Cloud-Daten), „Wie viele Spiele habe ich?“, „Was sind meine Favoriten?“, „Welche Spiele habe ich auf Steam/Epic?“, „Was habe ich noch nie gespielt?“ und „Was sind meine bestbewerteten Spiele?“."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "Zt1ZAhRmwJ+5yjghBHsXlAXnCcDW02DITNzX0pwH1WgO7mxiRYkiRneSsgA7VPyZt5D2Uc4QdTKVULIo8WBW3A=="
   }
 ]
