@@ -859,7 +859,7 @@ Spiele → „Meine Spiele“ → ABSAUFEN! → „Jetzt spielen“ (auch im Men
 ## Gezeitenwerk
 Seite: /spiele/gezeitenwerk
 Stichworte: gezeitenwerk fabrik fabrikspiel factory bauen förderband strom ebbe flut leuchtturm nereth mond satisfactory kampagne freies bauen
-Minispiele → Gezeitenwerk → „Jetzt spielen“. 3D-Fabrikspiel direkt im Browser, allein gespielt: Erz bohren, Maschinen mit Bändern und Kabeln verbinden, Aufträge am gestrandeten Schiff abgeben und fünf Leuchttürme reparieren. Bei Flut stehen Maschinen ohne Druckgehäuse unter Wasser still, kaputt geht nichts. Modi: Kampagne, Friedlich, Freies Bauen. Tasten: B bauen, X abreißen, R drehen, E benutzen, Tab Rucksack, M Karte, L Logbuch, Esc Pause. Speicherstände liegen im Browser des Geräts und lassen sich als Datei sichern. Ruckelt es, in den Einstellungen des Spiels die Qualität senken.
+Minispiele → Gezeitenwerk → „Jetzt spielen“. 3D-Fabrikspiel direkt im Browser, allein gespielt: Erz bohren, Maschinen mit Bändern und Kabeln verbinden, Aufträge am gestrandeten Schiff abgeben und fünf Leuchttürme reparieren. Bei Flut stehen Maschinen ohne Druckgehäuse unter Wasser still, kaputt geht nichts. Modi: Kampagne, Friedlich, Freies Bauen. Tasten: B bauen, X abreißen, R drehen, E benutzen, Tab Rucksack, M Karte, L Logbuch, Esc Pause. Mit Gamepad: linker Stick laufen, rechter Stick schauen, A springen, X benutzen, Y Baumenü; in Fenstern wählt der Stick, A drückt, B geht zurück. Speicherstände liegen im Browser des Geräts und lassen sich als Datei sichern. Ruckelt es, in den Einstellungen des Spiels die Qualität senken.
 
 ## Nullpegel
 Seite: /spiele/nullpegel

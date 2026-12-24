@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.238.0 – 2026-12-24
+
+### Neu
+- **Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert
+
+### Verbessert
+- **Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr
+
+### Behoben
+- **Gezeitenwerk:** Hinter einem Deich mit Schöpfwerk ist der Meeresboden jetzt auch zu sehen und trocken, wenn draußen Flut ist. Vorher lag dort weiter die Meeresoberfläche
+- **Gezeitenwerk:** Ein frisch eingedeichtes Becken ist nur noch bis zur normalen Fluthöhe gefüllt, nicht bis zur Deichkrone
+- **Gezeitenwerk:** Ein Gamepad wird auch erkannt, wenn es nicht als erstes Gerät angemeldet ist
+
+### Hinweis
+- Wer in Gezeitenwerk schon in den Salzterrassen gebaut hat: Der Boden an den Stufen liegt dort jetzt leicht anders, Gebäude bleiben auf ihrer alten Höhe stehen
+
 ## 3.237.0 – 2026-12-24
 
 ### Neu

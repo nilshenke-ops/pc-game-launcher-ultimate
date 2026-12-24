@@ -63,9 +63,8 @@ export class Sim {
   near(x: number, z: number, r: number): Set<Ent> { const s = new Set<Ent>(); for (let a = Math.floor((x - r) / GRID); a <= Math.floor((x + r) / GRID); a++) for (let b = Math.floor((z - r) / GRID); b <= Math.floor((z + r) / GRID); b++) { const l = this.grid.get(a * 4096 + b); if (l) for (const e of l) s.add(e); } return s; }
   /** height of the water surface at a place, or a very low number where it is dry */
   waterAt(x: number, z: number): number {
-    const k = cellOf(x, z), sp = this.basins.spill[k], gr = this.basins.ground[k], sea = this.tide.level;
-    if (sea >= sp || sp - gr < 0.25 || sp > 7.5) return sea;
-    const d = this.drained.get(k); return d ? sp + (gr - 1.5 - sp) * (d.lvl ?? 0) : sp;
+    const k = cellOf(x, z), sea = this.tide.level;
+    return sea >= this.basins.spill[k] || !this.basins.enclosed(k) ? sea : this.basins.level(k, this.drained.get(k)?.lvl ?? 0);
   }
   groundAt(x: number, z: number) { return this.geo.terrain.at(x, z); }
 
