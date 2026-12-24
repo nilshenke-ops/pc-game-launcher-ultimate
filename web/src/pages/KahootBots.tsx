@@ -188,14 +188,16 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
   }, []);
 
   // Loads the quiz of the running game. Kahoot names the quiz only after the first answer (or timeout) of the game,
-  // so the page asks again every moment until the bots' first answer has arrived.
+  // so the page asks again until the quiz is there: quickly at first, then slower so the worker's rate limit lasts.
+  // Temporary errors (network, rate limit) do not stop the tries; the quiz can still arrive later.
   const loadQuiz = async (run: number, gameId: string) => {
     if (runRef.current !== run || quizGameRef.current === gameId) return;
     quizGameRef.current = gameId;
     const gen = ++quizGenRef.current;
     setQuizView({ phase: "loading" });
+    let pending = 0;
     let errors = 0;
-    for (let attempt = 0; attempt < 40; attempt++) {
+    for (;;) {
       const res = await fetchKahootQuiz(gameId);
       if (gen !== quizGenRef.current || runRef.current !== run) return;
       if (res.status === "ready") {
@@ -205,15 +207,20 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
       }
       if (res.status === "error") {
         errors++;
-        if (res.code === "not-found" || errors >= 3) break;
-        await pause(1500);
-      } else {
-        await pause(700);
+        if (res.code === "rate-limited") {
+          setQuizView({ phase: "error", message: t("Das Quiz konnte nicht geladen werden – die Bots raten weiter.") });
+          await pause(15_000);
+        } else {
+          if (errors >= 3) setQuizView({ phase: "error", message: t("Das Quiz konnte nicht geladen werden – die Bots raten weiter.") });
+          await pause(errors >= 3 ? 4_000 : 1_500);
+        }
+        continue;
       }
-    }
-    if (gen === quizGenRef.current && runRef.current === run) {
-      quizGameRef.current = "";
-      setQuizView({ phase: "error", message: t("Das Quiz konnte nicht geladen werden – die Bots raten weiter.") });
+      // Pending: the host has not started the game yet or nobody has answered yet.
+      pending++;
+      errors = 0;
+      if (pending === 16) setQuizView({ phase: "waiting" });
+      await pause(pending <= 15 ? 700 : pending <= 40 ? 1_500 : 2_500);
     }
   };
 
