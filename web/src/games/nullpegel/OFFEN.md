@@ -21,6 +21,10 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Namen von Mitspielern** stehen nur nahe am Fadenkreuz oder unter 6 m, das Dreieck darüber bleibt immer.
 - **Karten aus Körpern:** Wand, Boden, Treppe und Dach sind dieselben Körper, die Spieler, Kugeln, Rauch und Bots aufhalten. Das Bild wird daraus gezeichnet. Nur Rahmen, Rinnen und Simse kommen als Zierde dazu.
 - **Rückeroberung:** Verteidiger sammeln sich an einem verdeckten Platz und gehen zusammen hinein, solange die Zeit reicht. Einzeln starben sie im Test 28-mal so oft wie die Angreifer.
+- **Zu zweit:** Auf Siel wird um Station B gespielt, in der Werft um A. Um A auf Siel gewann der Angriff nur jede vierte Runde.
+- **Modus Rückeroberung:** Die vier kommen meist aus einer Richtung, jedes vierte Mal aus zweien. Immer aus zweien ließ den Haltenden in der Werft nur 11 % der Runden, jetzt 45 % (Siel 48 %, je rund 95 Runden).
+- **Aufgeben** braucht alle Menschen des Teams, **Entfernen** mehr als die Hälfte. Bots stimmen nicht mit.
+- **Einspielen** ist abschaltbar und zu Beginn aus, damit das schnelle Spiel schnell bleibt.
 - **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
 
 ## Hier nicht prüfbar

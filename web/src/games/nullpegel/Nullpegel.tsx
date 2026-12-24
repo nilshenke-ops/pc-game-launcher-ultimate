@@ -23,7 +23,10 @@ import { weaponModel } from "./client/models";
 import { loadAssets, weaponReady } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
 import { TaskList } from "./Tasks";
-import { MODE_NAME } from "./ui";
+import { MODE_NAME, Tick } from "./ui";
+import { Asks, CAN_WARM, Crew, FFA, ModePick, RulesForm, TeamActs } from "./Extras";
+import { cleanRules } from "./sim/rules";
+import type { Rules } from "./sim/rules";
 import { LEVELS, LEVEL_LABEL, MAP_LIST, MapPlan, Seg } from "./ui";
 import { Lobby, NetNote, useOnline } from "./Online";
 import { StoreBox } from "./Store";
@@ -131,7 +134,7 @@ export default function Nullpegel() {
     let e = eng.current; if (!e) return;
     if (e.settings.quality !== settings.quality) { build(); e = eng.current; if (!e) return; }
     setXpBefore(loadProfile().xp);
-    e.startMatch({ mode: setup.mode, map: setup.map, humanSide: setup.side, seed: (Math.random() * 1e9) | 0, humans: 1 }, setup.mode === "train" ? "normal" : setup.level);
+    e.startMatch({ mode: setup.mode, map: setup.map, humanSide: setup.side, seed: (Math.random() * 1e9) | 0, humans: 1, warmup: CAN_WARM.includes(setup.mode) && !!setup.warm, ...(setup.mode === "custom" ? { rules: cleanRules(setup.rules) } : {}) }, setup.mode === "train" ? "normal" : setup.level);
     setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setHud(e.hud());
     if (touch) { e.paused = false; e.ensureAudio(); } else e.paused = true;
   };
@@ -153,12 +156,13 @@ export default function Nullpegel() {
       {screen === "loadout" && <LoadoutView L={L} lang={settings.lang} onBack={() => setScreen("menu")} />}
       {screen === "settings" && <SettingsView L={L} s={settings} set={setSettings} onBack={() => setScreen(eng.current?.game ? "game" : "menu")} />}
       {screen === "game" && hud && <HudView L={L} h={hud} s={settings} touch={touch} />}
+      {screen === "game" && hud && !paused && !buyOpen && <Asks L={L} h={hud} s={settings} eng={eng.current} touch={touch} />}
       {screen === "game" && hud && touch && !uiBlock && <TouchControls eng={eng} s={settings} onBuy={() => setBuyOpen((o) => !o)} onScore={(v) => setScoreOpen(v)} onPause={() => { setPaused(true); if (eng.current) eng.current.paused = true; }} h={hud} />}
       {screen === "game" && buyOpen && hud && <BuyMenu L={L} eng={eng} h={hud} onClose={() => setBuyOpen(false)} lang={settings.lang} />}
       {screen === "game" && scoreOpen && <Scoreboard L={L} eng={eng} />}
       {screen === "game" && consoleOpen && <Console eng={eng} onClose={() => setConsoleOpen(false)} L={L} />}
       {screen === "game" && !started && !paused && <div className="np-click" data-pad tabIndex={-1} onClick={resume}><div className="np-panel np-center"><div className="np-kicker">{L("Bereit", "Ready")}</div><h2>{L("Klicken zum Spielen", "Click to play")}</h2><Keys L={L} s={settings} /></div></div>}
-      {screen === "game" && paused && <PauseMenu L={L} onResume={resume} onSettings={() => setScreen("settings")} onMenu={toMenu} s={settings} online={net.playing} />}
+      {screen === "game" && paused && <PauseMenu L={L} onResume={resume} onSettings={() => setScreen("settings")} onMenu={toMenu} s={settings} online={net.playing} extra={<TeamActs L={L} h={hud} eng={eng.current} online={net.playing} done={resume} />} />}
       {screen === "game" && net.playing && <NetNote L={L} eng={eng} net={net} />}
       {screen === "over" && <MatchOver L={L} eng={eng} xpBefore={xpBefore} onAgain={net.playing ? net.again : startMatch} againLabel={net.playing ? net.isHost ? undefined : L("Zur Lobby", "To the lobby") : undefined} onMenu={toMenu} lang={settings.lang} />}
     </div>
@@ -204,26 +208,21 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onLoadout, onSettings, o
     </div>
   );
 }
-interface Setup { mode: Mode; side: Side; level: BotLevel; map: MapId }
+interface Setup { mode: Mode; side: Side; level: BotLevel; map: MapId; rules?: Partial<Rules>; warm?: boolean }
 function PlaySetup({ L, setup, setSetup, onBack, onStart }: { L: (d: string, e: string) => string; setup: Setup; setSetup: (s: Setup) => void; onBack: () => void; onStart: () => void }) {
   return (
     <div className="np-screen">
       <div className="np-panel np-setup">
         <header><Brand small /><h2>{L("Spiel einrichten", "Set up a game")}</h2></header>
         <label className="np-label">{L("Modus", "Mode")}</label>
-        <Seg value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode })} options={[
-          { v: "short", label: L("Kurzes Match", "Short match"), sub: L("bis 7 Runden", "first to 7") },
-          { v: "match", label: L("Match", "Match"), sub: L("bis 13, Verlängerung", "first to 13, overtime") },
-          { v: "dm", label: L("Jeder gegen jeden", "Free for all"), sub: L("30 Treffer, sofort wieder da", "30 kills, instant respawn") },
-          { v: "team", label: L("Teamkampf", "Team battle"), sub: L("5 gegen 5 ohne Runden, bis 60", "5 vs 5 without rounds, first to 60") },
-          { v: "ladder", label: L("Waffenleiter", "Weapon ladder"), sub: L("mit jeder Waffe treffen, am Ende das Messer", "score with every weapon, the knife last") },
-          { v: "train", label: L("Training", "Training"), sub: L("Ziele, Bojenbahnen, unendlich Munition", "targets, grenade arcs, infinite ammo") },
-        ]} />
+        <ModePick L={L} train value={setup.mode} onChange={(mode) => setSetup({ ...setup, mode })} />
+        {setup.mode === "custom" && <RulesForm L={L} value={setup.rules ?? {}} onChange={(rules) => setSetup({ ...setup, rules })} />}
+        {CAN_WARM.includes(setup.mode) && <Tick label={L("Vorher einspielen", "Warm up first")} value={!!setup.warm} onChange={(warm) => setSetup({ ...setup, warm })} />}
         {setup.mode !== "train" && <>
           <label className="np-label">{L("Karte", "Map")}</label>
           <div className="np-maps">{MAP_LIST.map((m) => <button key={m.v} className={m.v === setup.map ? "on" : ""} aria-pressed={m.v === setup.map} onClick={() => setSetup({ ...setup, map: m.v })}><MapPlan id={m.v} /><span><b>{m.name}</b><small>{L(m.de, m.en)}</small></span></button>)}</div>
         </>}
-        {setup.mode !== "train" && setup.mode !== "dm" && setup.mode !== "ladder" && <>
+        {setup.mode !== "train" && !FFA.includes(setup.mode) && <>
           <label className="np-label">{L("Deine Seite zum Start", "Your starting side")}</label>
           <Seg value={setup.side} onChange={(side) => setSetup({ ...setup, side })} options={[
             { v: 1, label: "Brandung", sub: setup.mode === "team" ? L("Rot", "red") : L("Angriff · Resonator anbringen", "attack · plant the resonator") },
@@ -246,10 +245,11 @@ function Keys({ L, s }: { L: (d: string, e: string) => string; s: Settings }) {
     <span>{k("buy")} {L("kaufen", "buy")}</span><span>{k("use")} {L("anbringen / abschalten", "plant / defuse")}</span><span>{k("reload")} {L("nachladen", "reload")}</span><span>{k("score")} {L("Punkte", "score")}</span><span>{k("ping")} {L("zeigen", "point")}</span><span><kbd>^</kbd> {L("Konsole", "console")}</span>
   </div>;
 }
-function PauseMenu({ L, onResume, onSettings, onMenu, s, online }: { L: (d: string, e: string) => string; onResume: () => void; onSettings: () => void; onMenu: () => void; s: Settings; online: boolean }) {
+function PauseMenu({ L, onResume, onSettings, onMenu, s, online, extra }: { L: (d: string, e: string) => string; onResume: () => void; onSettings: () => void; onMenu: () => void; s: Settings; online: boolean; extra: React.ReactNode }) {
   return <div className="np-dim"><div className="np-panel np-center np-pause">
     <div className="np-kicker">{L("Pause", "Paused")}</div><h2>{online ? L("Das Spiel läuft weiter", "The match goes on") : L("Spiel angehalten", "Game paused")}</h2>
     <nav className="np-nav"><button className="np-btn primary" data-back onClick={onResume}>{L("Weiter", "Resume")}</button><button className="np-btn" onClick={onSettings}>{L("Einstellungen", "Settings")}</button><button className="np-btn ghost" onClick={onMenu}>{L("Match verlassen", "Leave match")}</button></nav>
+    {extra}
     <TaskList L={L} />
     <Keys L={L} s={s} />
   </div></div>;
@@ -260,24 +260,24 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
   // on touch the buttons are labelled E and Kauf, so the hints name those instead of keyboard keys
   const kn = (k: string) => h.pad ? (k === s.keys.buy ? L("Steuerkreuz ↑", "D-pad ↑") : "RB / R1") : touch ? (k === s.keys.buy ? "Kauf" : "E") : keyName(k);
   const mine = h.mySide === 0 ? "dw" : "br", theirs = h.mySide === 0 ? "br" : "dw";
-  const phase = h.phase === "buy" ? L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.arena ? L(...MODE_NAME[h.mode]) : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
+  const phase = h.phase === "buy" ? h.mode === "retake" ? L("Ausrüstung", "Equipment") : L("Kaufphase", "Buy phase") : h.phase === "planted" ? L("Resonator aktiv", "Resonator active") : h.phase === "end" ? L("Rundenende", "Round over") : h.arena ? L(...MODE_NAME[h.mode]) : h.mode === "train" ? L("Training", "Training") : L(`Runde ${h.round}`, `Round ${h.round}`);
   const low = h.phase === "live" && h.left < 10 || h.phase === "planted" && h.left < 10;
   const lowHp = h.hp <= 25;
   let hint = "";
   if (h.alive && h.resonator && h.inSite && h.phase === "live") hint = L(`[${kn(s.keys.use)}] halten: Resonator anbringen`, `Hold [${kn(s.keys.use)}] to plant the resonator`);
-  else if (h.alive && h.resonator && h.phase === "live") hint = L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
+  else if (h.alive && h.resonator && h.phase === "live") hint = h.sites === 1 ? L("Du trägst den Resonator – bring ihn zur Station", "You carry the resonator – take it to the station") : L("Du trägst den Resonator – bring ihn zu A oder B", "You carry the resonator – take it to A or B");
   else if (h.alive && h.res === "planted" && h.mySide === 0 && h.defuse === 0) hint = h.resHere ? L(`Resonator ansehen und [${kn(s.keys.use)}] halten`, `Look at the resonator and hold [${kn(s.keys.use)}]`) : L(`Resonator finden und [${kn(s.keys.use)}] halten zum Abschalten`, `Find the resonator and hold [${kn(s.keys.use)}] to shut it down`);
   else if (h.alive && h.nearDrop) hint = L(`[${kn(s.keys.use)}] Waffe aufheben`, `[${kn(s.keys.use)}] pick up weapon`);
   else if (h.canBuy && h.buyLeft > 0 && (h.phase === "buy" || h.money >= 200)) hint = L(`[${kn(s.keys.buy)}] Kaufmenü${h.buyLeft < 999 ? ` · noch ${Math.ceil(h.buyLeft)} s` : ""}`, `[${kn(s.keys.buy)}] buy menu${h.buyLeft < 999 ? ` · ${Math.ceil(h.buyLeft)} s left` : ""}`);
   return (
     <div className={`np-hud ${h.recap ? "down" : ""}`}>
       <div className="np-top">
-        {h.ffa || h.mode === "train" ? <div className="np-clock solo"><div className="np-clock-face"><b className={low ? "warn" : ""}>{h.mode === "train" ? "∞" : fmt(h.left)}</b><small>{phase}</small></div>{h.ffa && <div className="np-place"><b>{L(`Platz ${h.place}`, `#${h.place}`)}</b><small>{h.ladder ? L(`Stufe ${h.ladder.n} von ${h.ladder.of}`, `Step ${h.ladder.n} of ${h.ladder.of}`) : `${h.kills} / ${h.dmLimit}`}{h.ladder?.next && <> · {L("dann", "next")} {h.ladder.next}</>}</small></div>}</div> :
-        <div className="np-clock">
+        {h.ffa || h.mode === "train" ? <div className="np-clock solo"><div className="np-clock-face"><b className={low ? "warn" : ""}>{h.mode === "train" ? "∞" : fmt(h.left)}</b><small>{phase}</small></div>{h.ffa && <div className="np-place"><b>{L(`Platz ${h.place}`, `#${h.place}`)}</b><small>{h.ladder ? L(`Stufe ${h.ladder.n} von ${h.ladder.of}`, `Step ${h.ladder.n} of ${h.ladder.of}`) : L(`${h.points} Punkte`, `${h.points} points`)}{h.ladder?.next && <> · {L("dann", "next")} {h.ladder.next}</>}</small></div>}</div> :
+        <div className="np-clock-row">{!h.arena && <Crew h={h} />}<div className="np-clock">
           <div className={`np-team ${mine}`}><b>{h.score[0]}</b>{!h.arena && <Pips n={h.aliveMine} side={mine} />}</div>
           <div className="np-clock-face"><b className={low ? "warn" : ""}>{fmt(h.left)}</b><small>{phase}</small>{h.res === "planted" && <i className="np-res-dot" />}</div>
           <div className={`np-team ${theirs}`}><b>{h.score[1]}</b>{!h.arena && <Pips n={h.aliveEnemy} side={theirs} />}</div>
-        </div>}
+        </div>{!h.arena && <Crew h={h} enemy />}</div>}
         {h.flood > 0 && <div className="np-flood"><span>{L("Flutpegel", "Flood level")}</span><div className="np-bar water"><i style={{ width: `${Math.round(h.flood * 100)}%` }} /></div></div>}
       </div>
       {h.zone && <div className="np-zone"><span>{h.zone}</span></div>}
@@ -300,7 +300,7 @@ function HudView({ L, h, s, touch }: { L: (d: string, e: string) => string; h: H
       <div className={`np-vitals ${lowHp ? "low" : ""}`}>
         <div className="np-stat hp" aria-label={L(`${h.hp} Leben`, `${h.hp} health`)}><small>{L("Leben", "Health")}</small><b>{h.hp}</b><i><u style={{ transform: `scaleX(${h.hp / 100})` }} /></i></div>
         <div className="np-stat ar" aria-label={L(`${h.armor} Weste`, `${h.armor} vest`)}><small>{L("Weste", "Vest")}{h.helmet && <svg className="np-helm" viewBox="0 0 20 16" role="img" aria-label={L("mit Helm", "with helmet")}><path d="M1 12a9 9 0 0 1 18 0v1.5H1z M12.5 13.5h6.5V16h-4.5z" fill="currentColor" /></svg>}</small><b>{h.armor}</b><i><u style={{ transform: `scaleX(${h.armor / 100})` }} /></i></div>
-        {!h.arena && h.mode !== "train" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
+        {!h.arena && h.mode !== "train" && h.mode !== "retake" && <div className={`np-money ${h.canBuy ? "on" : ""}`}>{h.money.toLocaleString("de-DE")} <small>Taler</small></div>}
         {h.kit && <div className="np-chip">{L("Werkzeug", "Kit")}</div>}
       </div>
       <div className="np-arms">
@@ -397,7 +397,7 @@ function BuyMenu({ L, eng, h, onClose, lang }: { L: (d: string, e: string) => st
 function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: React.MutableRefObject<Engine | null> }) {
   const [, tick] = useState(0); useEffect(() => { const id = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(id); }, []);
   const g = eng.current?.game, me = eng.current?.me; if (!g || !me) return null;
-  const rows = (ps: Player[]) => ps.sort((a, b) => b.stats.kills - a.stats.kills || a.stats.deaths - b.stats.deaths).map((p) => (
+  const rows = (ps: Player[]) => ps.sort((a, b) => g.tally(b) - g.tally(a) || a.stats.deaths - b.stats.deaths).map((p) => (
     <tr key={p.id} className={`${p === me ? "me" : ""} ${p.alive ? "" : "dead"}`}>
       <td className="nm">{p.name}{p.resonator && <i className="np-res-ico" title="Resonator" />}</td><td>{p.stats.kills}</td><td>{p.stats.assists}</td><td>{p.stats.deaths}</td>
       <td>{Math.round(p.stats.damage / Math.max(1, g.round - (g.phase === "buy" ? 1 : 0)))}</td><td>{p.stats.kills ? Math.round(p.stats.hs / p.stats.kills * 100) : 0}%</td><td>{p.stats.mvp ? `★${p.stats.mvp}` : ""}</td>
@@ -405,7 +405,7 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
     </tr>
   ));
   const head = <thead><tr><th>{L("Name", "Name")}</th><th>K</th><th>A</th><th>T</th><th title={L("Schaden pro Runde", "Damage per round")}>SpR</th><th>{L("Kopf", "HS")}</th><th>MVP</th><th>{L("Geld", "Money")}</th></tr></thead>;
-  if (g.ffa || g.cfg.mode === "train") return <div className="np-score np-panel"><h2>{g.ffa ? g.cfg.mode === "ladder" ? L("Waffenleiter · 2 Treffer je Waffe", "Weapon ladder · 2 kills per weapon") : L(`Jeder gegen jeden · bis ${g.dmLimit}`, `Free for all · first to ${g.dmLimit}`) : L("Training", "Training")}</h2><table>{head}<tbody>{rows(g.players.filter((p) => !p.dummy))}</tbody></table></div>;
+  if (g.ffa || g.cfg.mode === "train") return <div className="np-score np-panel"><h2>{g.ffa ? L(...MODE_NAME[g.cfg.mode]) : L("Training", "Training")}</h2><table>{head}<tbody>{rows(g.players.filter((p) => !p.dummy))}</tbody></table></div>;
   const squads: (0 | 1)[] = [me.squad, (1 - me.squad) as 0 | 1];
   return (
     <div className="np-score np-panel">
@@ -420,7 +420,7 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
 function MatchOver({ L, eng, xpBefore, onAgain, againLabel, onMenu, lang }: { L: (d: string, e: string) => string; eng: React.MutableRefObject<Engine | null>; xpBefore: number; onAgain: () => void; againLabel?: string; onMenu: () => void; lang: string }) {
   const g = eng.current?.game, me = eng.current?.me, p = loadProfile();
   if (!g || !me) return null;
-  const dm = g.ffa, won = g.won(me), draw = !dm && g.score[0] === g.score[1], place = 1 + g.players.filter((x) => x.stats.kills > me.stats.kills).length;
+  const dm = g.ffa, won = g.won(me), draw = !dm && g.gaveUp < 0 && g.score[0] === g.score[1], place = g.place(me);
   const unlocks = [...SKINS.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...KNIVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...GLOVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name)];
   const st = me.stats;
   return (

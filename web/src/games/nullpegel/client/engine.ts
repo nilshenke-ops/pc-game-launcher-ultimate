@@ -8,7 +8,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { FN, GRENADES, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
-import type { BuyItem, Config, Ev, Player, Seat } from "../sim/game";
+import type { Act, BuyItem, Config, Ev, Player, Seat } from "../sim/game";
 import { NetGuest, NetHost } from "../sim/net";
 import type { GuestMsg, HostMsg, NetCfg } from "../sim/net";
 import { AoPass } from "./ao";
@@ -147,7 +147,7 @@ export class Engine {
   startLoop() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now: number) => { this.raf = requestAnimationFrame(loop); this.frame(now); }; this.raf = requestAnimationFrame(loop); }
   /** Run an online match for everybody in the room. `seat` = own seat. */
   startHost(cfg: NetCfg, roster: Seat[], seat: number, fast: (m: HostMsg) => void, send: (m: HostMsg, to?: number) => void) {
-    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, humanSide: 1, roster }, cfg.level); const g = this.game!;
+    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, rules: cfg.rules, warmup: cfg.warmup, humanSide: 1, roster }, cfg.level); const g = this.game!;
     this.host = new NetHost(g, this.bots!, seat, fast, send); this.begin(g.players.find((p) => p.seat === seat) ?? null); this.background();
   }
   /** Follow a match that runs on another device. */
@@ -192,6 +192,9 @@ export class Engine {
   private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
   again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
   auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
+  /** Ready, time-out, votes, sets. */
+  team(a: Act, n = 0) { if (this.game && this.me && this.game.act(this.me, a, n)) this.audio?.play("ui", { vol: 0.5 }); }
+  onKick: (seat: number) => void = () => {};
   wish(it: BuyItem | null) { if (this.game && this.me) this.game.wish(this.me, it); }
   private say(who: string, text: string) { this.radio.unshift({ t: this.game!.time, who, text, team: true }); this.radio = this.radio.slice(0, 5); }
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
@@ -237,7 +240,9 @@ export class Engine {
       const quick = Object.keys(this.settings.buyKeys).find((k) => this.settings.buyKeys[k] === e.code); if (quick && this.game && this.me && this.game.canBuy(this.me)) { this.buy(quick as BuyItem); return; }
       if (this.uiOpen) return;
       this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
-      if (!this.me) return;
+      if (!this.me) return; const g = this.game;
+      if (a === "ready") this.team(g?.warm ? "ready" : "bonus"); if (a === "yes" || a === "no") this.team(a);
+      if (g?.cfg.mode === "retake" && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
       if (a === "last") this.pendingSlot = this.lastSlot;
@@ -470,7 +475,12 @@ export class Engine {
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
         a?.sting(won ? "win" : "loss"); if (won) this.xpGain += 30; break;
       }
-      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
+      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy" && g.cfg.mode !== "retake") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
+      case "timeout": { const p = g.byId(e.id); if (p) this.radio.unshift({ t: g.time, who: "", text: this.L(`${p.name} nimmt eine Auszeit${g.pauseEnd > g.time ? "." : " vor der nächsten Runde."}`, `${p.name} calls a time-out${g.pauseEnd > g.time ? "." : " before the next round."}`), team: false }); break; }
+      case "bonus": if (me) { this.banner = { t: g.time, title: this.L("Bonuswaffe", "Bonus weapon"), sub: WEAPONS[e.w].name, tone: "info" }; a?.play("ui", { vol: 0.7 }); } break;
+      case "vote": if (me && g.byId(e.id)?.squad === me.squad) a?.play("ui", { vol: 0.8 }); break;
+      case "voted": this.radio.unshift({ t: g.time, who: "", text: e.ok ? this.L("Abstimmung angenommen.", "Vote passed.") : this.L("Abstimmung abgelehnt.", "Vote failed."), team: false }); break;
+      case "kicked": { const p = g.byId(e.id); if (this.host && p && p.seat >= 0) this.onKick(p.seat); break; }
       case "half": this.radio.unshift({ t: g.time, who: "", text: this.L("Seitenwechsel!", "Switching sides!"), team: false }); if (me) this.vm.setLook(g.side(me), this.profile.glove, this.profile.knife); break;
       case "overtime": this.radio.unshift({ t: g.time, who: "", text: this.L("Verlängerung! Jeder startet mit 10 000.", "Overtime! Everyone starts with 10,000."), team: false }); break;
       case "matchEnd": { this.xpGain += 150; if (me && g.won(me)) this.xpGain += 150; this.commitXp(); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
@@ -607,9 +617,13 @@ export class Engine {
     const top = g.world.m.floodTop, flood = g.floodLevel < -2 ? 0 : Math.max(0, Math.min(1, (g.floodLevel - (top - 0.5)) / 0.5));
     const mySide = g.side(me);
     return {
-      arena: g.arena, ffa: g.ffa, pad: this.frameT - this.padT < 8, place: 1 + g.players.filter((p) => p.stats.kills > me.stats.kills).length, kills: me.stats.kills, top: Math.max(0, ...g.players.filter((p) => p !== me).map((p) => p.stats.kills)),
+      arena: g.arena, ffa: g.ffa, pad: this.frameT - this.padT < 8, place: g.place(me), points: g.tally(me), kills: me.stats.kills, top: Math.max(0, ...g.players.filter((p) => p !== me).map((p) => p.stats.kills)),
       charge: gun?.id === "zitterrochen" && !gun.ammo ? Math.max(0, Math.ceil((gun.part ?? 0) - g.time)) : 0, shock: !!v.shock,
-      ladder: g.cfg.mode === "ladder" ? { n: g.stage(me) + 1, of: LADDER.length, next: LADDER[g.stage(me) + 1] ? WEAPONS[LADDER[g.stage(me) + 1]].name : "", hit: me.stats.kills % 2 } : null,
+      ladder: g.cfg.mode === "ladder" ? { n: g.stage(me) + 1, of: LADDER.length, next: LADDER[g.stage(me) + 1] ? WEAPONS[LADDER[g.stage(me) + 1]].name : "" } : null,
+      crew: g.arena ? [] : [...g.players].filter((p) => !p.dummy).map((p) => ({ id: p.id, name: p.name, alive: p.alive, hp: Math.max(0, Math.round(p.hp)), mine: p.squad === me.squad, me: p === me, person: !p.bot, res: p.squad === me.squad && p.resonator, w: p.squad === me.squad && p.alive ? (p.primary ?? p.secondary)?.id ?? "" : "" })),
+      warm: g.warm ? { ready: g.players.filter((p) => !p.bot && p.ready).length, of: g.players.filter((p) => !p.bot && !p.dummy).length, me: me.ready } : null, pause: g.pauseEnd > g.time ? g.pauseEnd - g.time : 0, breaks: g.timeouts[me.squad],
+      vote: g.vote && g.vote.squad === me.squad ? { kind: g.vote.kind, by: g.byId(g.vote.by)?.name ?? "", target: g.byId(g.vote.target)?.name ?? "", yes: g.vote.yes.length, no: g.vote.no.length, left: Math.max(0, g.vote.end - g.time), can: !g.vote.yes.includes(me.id) && !g.vote.no.includes(me.id) && g.vote.target !== me.id } : null,
+      bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.cfg.mode === "retake" && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
@@ -618,7 +632,7 @@ export class Engine {
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
-      inSite: !!g.world.site(me.x, me.z, me.y), canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
+      inSite: !!g.world.site(me.x, me.z, me.y), sites: g.world.m.sites.length, canBuy: g.canBuy(me), buyLeft: Math.max(0, g.buyLeft()), resHere: g.res.state === "planted" && Math.hypot(me.x - g.res.x, me.z - g.res.z) < 1.4, killfeed: this.killfeed.filter((k) => g.time - k.t < 7), radio: this.radio.filter((r) => g.time - r.t < 6),
       banner: this.banner && g.time - this.banner.t < (g.phase === "end" || g.phase === "buy" ? 6 : 3.5) ? this.banner : null, fps: this.fps, time: g.time, xp: this.profile.xp + this.xpGain, dmLimit: g.dmLimit,
       nearDrop: g.drops.some((dr) => dr.gun && Math.hypot(dr.x - me.x, dr.z - me.z) < 1.2),
     };

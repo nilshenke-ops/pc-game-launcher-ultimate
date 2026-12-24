@@ -1,5 +1,5 @@
 // NULLPEGEL – bots. They only ever write the same Input a human produces, and they only know what they saw or heard.
-import { BOT_LEVELS, SIDE_EDGE, WEAPONS } from "./data";
+import { BOT_LEVELS, MODE_EDGE, SIDE_EDGE, WEAPONS } from "./data";
 import type { BotLevel, GrenadeId, WeaponId } from "./data";
 import { findPath } from "./map";
 import type { Way } from "./nav";
@@ -36,7 +36,7 @@ export class BotDirector {
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
   /** Handicap of one bot: 1 = none. */
-  private edge(p: Player) { const g = this.g; if (g.arena || g.cfg.mode === "train") return 1; const k = SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
+  private edge(p: Player) { const g = this.g; if (g.arena || g.cfg.mode === "train") return 1; const k = MODE_EDGE[g.cfg.mode]?.[g.cfg.map] ?? SIDE_EDGE[g.cfg.map][this.level]; return g.side(p) === 1 ? 1 + k : 1 - k; }
   addBrain(p: Player) { this.brains.set(p.id, new Brain(p, this.level)); }
   /** Into a round that is already running (online, the host left): everybody gets a plan and a place, nobody buys again. */
   adopt() { const g = this.g; if (g.arena) return; this.roundSeen = g.round; this.newRound(); if (g.phase !== "buy") this.bought = g.round; }
@@ -52,7 +52,7 @@ export class BotDirector {
     this.gifts();
     const g = this.g;
     if (!g.arena && g.round !== this.roundSeen && g.phase === "buy") { this.roundSeen = g.round; this.newRound(); }
-    if (g.phase === "buy" && this.bought !== g.round && g.time - (g.phaseEnd - 15) > 1.2) { this.bought = g.round; this.buyAll(); }
+    if (g.phase === "buy" && this.bought !== g.round && g.time - g.roundStart > 1.2) { this.bought = g.round; this.buyAll(); }
     if (g.arena && this.bought !== 1) { this.bought = 1; for (const b of this.brains.values()) b.role = "entry"; }
     if (g.phase !== "planted") { this.resAt = false; this.resCall = 0; }
     else if (!this.resAt) {
@@ -74,7 +74,8 @@ export class BotDirector {
     const atkPlans: AttackPlan[] = tactics >= 2 ? ["rushA", "rushB", "splitA", "splitB", "slowA", "slowB", "fakeA", "fakeB"] : tactics === 1 ? ["rushA", "rushB", "slowA", "slowB", "splitA", "splitB"] : ["rushA", "rushB"];
     const defPlans: DefPlan[] = tactics >= 2 ? ["212", "212", "stackA", "stackB", "push"] : ["212"];
     this.plans.atk = atkPlans[Math.floor(r() * atkPlans.length)]; this.plans.def = defPlans[Math.floor(r() * defPlans.length)];
-    this.plans.site = this.plans.atk.endsWith("A") ? "A" : "B";
+    const only = g.world.m.sites.length === 1 ? g.world.m.sites[0].id : null; if (only) { this.plans.atk = this.plans.atk.replace(/[AB]$/, only).replace("fake", "split") as AttackPlan; this.plans.def = `stack${only}`; }
+    this.plans.site = this.plans.atk.endsWith("A") ? "A" : "B"; this.bought = 0;
     const roles: Role[] = ["entry", "support", "awp", "flank", "anchor"];
     let i = 0;
     for (const b of this.brains.values()) {
@@ -207,7 +208,7 @@ export class BotDirector {
       }
     } else {
       if (g.phase === "planted" && !this.resAt) { // only the beeping helps: go and listen, the nearer site first
-        const s = g.world.m.sites, far = (k: number) => Math.hypot(s[k].center.x - p.x, s[k].center.z - p.z); if (!b.listen) b.listen = far(0) < far(1) ? 1 : 2; if (far(b.listen - 1) < 20) b.listen = 3 - b.listen; moveTo = this.free(s[b.listen - 1].center.x, s[b.listen - 1].center.z, s[b.listen - 1].y);
+        const s = g.world.m.sites.length > 1 ? g.world.m.sites : [g.world.m.sites[0], g.world.m.sites[0]], far = (k: number) => Math.hypot(s[k].center.x - p.x, s[k].center.z - p.z); if (!b.listen) b.listen = far(0) < far(1) ? 1 : 2; if (far(b.listen - 1) < 20) b.listen = 3 - b.listen; moveTo = this.free(s[b.listen - 1].center.x, s[b.listen - 1].center.z, s[b.listen - 1].y);
       } else if (g.phase === "planted" && res.site) {
         const d = away(p, res);
         const threat = [...b.mem.values()].some((m) => t - m.t < 2.5 && Math.hypot(m.x - res.x, m.z - res.z) < 14);

@@ -1,9 +1,9 @@
 // Player settings, persisted in localStorage.
-export type Action = "fwd" | "back" | "left" | "right" | "jump" | "crouch" | "walk" | "reload" | "use" | "drop" | "inspect" | "buy" | "score" | "s1" | "s2" | "s3" | "s4" | "s5" | "last" | "ping";
+export type Action = "fwd" | "back" | "left" | "right" | "jump" | "crouch" | "walk" | "reload" | "use" | "drop" | "inspect" | "buy" | "score" | "s1" | "s2" | "s3" | "s4" | "s5" | "last" | "ping" | "ready" | "yes" | "no";
 export const ACTION_LABEL: Record<Action, [string, string]> = {
   fwd: ["Vorwärts", "Forward"], back: ["Rückwärts", "Back"], left: ["Links", "Left"], right: ["Rechts", "Right"], jump: ["Springen", "Jump"], crouch: ["Ducken", "Crouch"], walk: ["Leise gehen", "Walk"],
   reload: ["Nachladen", "Reload"], use: ["Benutzen / Anbringen", "Use / plant"], drop: ["Waffe fallen lassen", "Drop weapon"], inspect: ["Betrachten", "Inspect"], buy: ["Kaufmenü", "Buy menu"], score: ["Punktetabelle", "Scoreboard"],
-  s1: ["Hauptwaffe", "Primary"], s2: ["Pistole", "Pistol"], s3: ["Messer", "Knife"], s4: ["Bojen", "Grenades"], s5: ["Resonator", "Resonator"], last: ["Letzte Waffe", "Last weapon"], ping: ["Zeigen (auch Mausrad-Klick)", "Point (also wheel click)"],
+  s1: ["Hauptwaffe", "Primary"], s2: ["Pistole", "Pistol"], s3: ["Messer", "Knife"], s4: ["Bojen", "Grenades"], s5: ["Resonator", "Resonator"], last: ["Letzte Waffe", "Last weapon"], ping: ["Zeigen (auch Mausrad-Klick)", "Point (also wheel click)"], ready: ["Bereit / Bonuswaffe nehmen", "Ready / take bonus weapon"], yes: ["Abstimmung: Ja", "Vote yes"], no: ["Abstimmung: Nein", "Vote no"],
 };
 export interface Crosshair { size: number; thick: number; gap: number; dot: boolean; color: string; outline: boolean; dynamic: boolean; alpha: number }
 export interface Settings {
@@ -13,7 +13,7 @@ export interface Settings {
   colorblind: boolean; lang: "de" | "en"; crosshair: Crosshair; showSpread: boolean; bob: number; showFps: boolean; /** controller speed, aim help for thumbs, buzzing */ padSens: number; aimHelp: boolean; rumble: boolean;
   /** Own weapon in the picture: opening angle, nearer/farther, up/down, left/right (cm), left hand. */ view: { fov: number; dist: number; height: number; side: number; left: boolean };
 }
-export const DEFAULT_KEYS: Record<Action, string> = { fwd: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", crouch: "KeyC", walk: "ShiftLeft", reload: "KeyR", use: "KeyE", drop: "KeyG", inspect: "KeyF", buy: "KeyB", score: "Tab", s1: "Digit1", s2: "Digit2", s3: "Digit3", s4: "Digit4", s5: "Digit5", last: "KeyQ", ping: "KeyT" };
+export const DEFAULT_KEYS: Record<Action, string> = { fwd: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", crouch: "KeyC", walk: "ShiftLeft", reload: "KeyR", use: "KeyE", drop: "KeyG", inspect: "KeyF", buy: "KeyB", score: "Tab", s1: "Digit1", s2: "Digit2", s3: "Digit3", s4: "Digit4", s5: "Digit5", last: "KeyQ", ping: "KeyT", ready: "KeyN", yes: "F1", no: "F2" };
 export const DEFAULTS: Settings = {
   sens: 1.0, scopeSens: 1, hitMarker: false, quietToggle: false, fov: 90, invertY: false, keys: DEFAULT_KEYS, buyKeys: {}, quality: 3, scale: 1, autoRes: true, fpsCap: 0, vsync: true, shadows: true,
   vol: { master: 0.8, sfx: 0.9, music: 0.5, amb: 0.6, voice: 0.7 }, colorblind: false, lang: "de",
