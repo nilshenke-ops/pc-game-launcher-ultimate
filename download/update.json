@@ -1,29 +1,43 @@
 {
-  "version": "3.244.0",
+  "version": "3.245.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion.exe",
-  "size": 144188115,
-  "sha256": "32e8d3ac19b25dc0ff67f07e323e3d6a3167ea1f1cec2671b99013afa008846b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.245.0/PCGameLauncherCompanion.exe",
+  "size": 145023925,
+  "sha256": "4a39e37e11a8eae4f1f02df20b88704bf9f338ed496c15367e1c44677cb07a20",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.244.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion-3.244.0-win-x64.zip",
-    "size": 138459380,
-    "sha256": "4fc189b55eb1c8ceb10990fa2b3f41d5ebb6b4704a7be84b6c22254c2ab23803"
+    "fileName": "PCGameLauncherCompanion-3.245.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.245.0/PCGameLauncherCompanion-3.245.0-win-x64.zip",
+    "size": 139295429,
+    "sha256": "3006ac03632ec00b7c9fcd1d6f8680c7da7e03ba640eb70bd291d262c0de4602"
   },
-  "notes": "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung. · **Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen. · **Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
+  "notes": "**ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an. · **ABSAUFEN! – vier große Hallen:** Promenade mit Glaskuppel, Maschinenhalle mit Laufstegen, Ballsaal mit Kronleuchter und Tiefsee-Tresor am Meeresgrund. Alle drei Runden öffnet eine neue, der Aufzug verbindet sie. · **ABSAUFEN! – Gäste und Personal:** Fische, Krabben, Möwen und Seebären spielen, tanzen, jubeln und fliehen vor dem Wasser. Man kann sie tragen, ihnen den Hut klauen und bekommt dafür Ärger mit den Türstehern.",
   "changes": {
     "neu": [
-      "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung.",
-      "**Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen.",
-      "**Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
-      "**Nullpegel – Bots können retten:** Sie holen Geiseln heraus, geben dem Träger Deckung, schneiden ihm den Rückweg ab und kommen dem anderen Raum zu Hilfe."
+      "**ABSAUFEN! – Spielen mit den Händen:** Alle 19 Tische haben jetzt echte Knöpfe, Hebel, Räder und Chips im Raum. Hinschauen, drücken, fertig. Das Fenster am Rand ist weg, als „Einfache Bedienung“ gibt es weiter eines, auf Handys anfangs an.",
+      "**ABSAUFEN! – vier große Hallen:** Promenade mit Glaskuppel, Maschinenhalle mit Laufstegen, Ballsaal mit Kronleuchter und Tiefsee-Tresor am Meeresgrund. Alle drei Runden öffnet eine neue, der Aufzug verbindet sie.",
+      "**ABSAUFEN! – Gäste und Personal:** Fische, Krabben, Möwen und Seebären spielen, tanzen, jubeln und fliehen vor dem Wasser. Man kann sie tragen, ihnen den Hut klauen und bekommt dafür Ärger mit den Türstehern.",
+      "**ABSAUFEN! – Schlenkerkörper:** Freunde hochheben, werfen, stapeln und an die Hand nehmen. Wer umfällt, purzelt mit allen Gelenken. Eine Hausregel schaltet das Greifen ab.",
+      "**ABSAUFEN! – Dinge zum Anfassen:** Popcorn, Hüte, Bälle, Stühle und Tabletts lassen sich greifen, werfen und stapeln. Alle 25 Gegenstände wirken sichtbar in der Welt, der Laden hat Regal, Kiste und Kurbel.",
+      "**ABSAUFEN! – große Momente:** Vier Gewinnstufen, Scheinwerfer auf den größten Verlust, eine schräge letzte Minute mit Sirene und am Rundenende ein Rückblick in drei Bildern.",
+      "**ABSAUFEN! – Bordkameraden:** Wer allein spielt, bekommt Kalle und Jette dazu. Sie tragen, jubeln und setzen auf Zuruf kleine Beträge. Abschaltbar.",
+      "**ABSAUFEN! – Spielwiese:** Alles ausprobieren mit Werkzeugkasten: Geld, Gegenstände, Ereignisse, Hallen und angehaltene Uhr.",
+      "**ABSAUFEN! – Hausregeln** „Nur eigene Einsätze“ und „Greifen“."
     ],
     "verbessert": [
-      "Radar, Hinweise und Hilfe zeigen Geiseln und die sichere Zone."
+      "**ABSAUFEN! – weniger Text:** Kasse, Rechnung und Zeit sind kleiner, höchstens drei kurze Zeilen stehen im Bild. Jede Buchung fliegt mit Namen vorbei.",
+      "**ABSAUFEN! – Schwer und Extrem** sind jetzt für jede Crewgröße schaffbar abgestimmt, auch allein.",
+      "**ABSAUFEN! – Klang:** eine gemeinsame Melodie in vier Fassungen, Blubberstimmen zum Textchat und Sprachchat mit Raumklang.",
+      "**ABSAUFEN! – Einstellungen:** Sichtfeld bis 110, Mausempfindlichkeit als Zahl, Tempo des Mausrads, Schärfe schräger Flächen und Filmkorn.",
+      "**ABSAUFEN! – Endlosfahrt:** Beliebig große Kassen werden gekürzt angezeigt und auf den Chip genau gerechnet.",
+      "**Meine Spiele:** Das Titelbild von ABSAUFEN! ist jetzt eine kurze, echte Szene aus dem Spiel."
     ],
-    "behoben": []
+    "behoben": [
+      "**ABSAUFEN! – abgeschnittene Zeilen** im Tischfenster und Überlappungen mit der Anzeige.",
+      "**ABSAUFEN! – Wasser** liegt nicht mehr schon nach Sekunden auf dem ganzen Boden, Schilder werden nicht mehr verdeckt, und der Startplatz ist frei.",
+      "**ABSAUFEN! – Hände am richtigen Tisch:** Stehen zwei Tische dicht hintereinander, gilt immer der, vor dem man steht."
+    ]
   },
-  "signature": "Bwi81bWL2dDqmfPqq9X2nQAfUbsjnstj48p7XbMJ07LxafEpVbsi5s+LOYXPPklJVN4FlY8VpVmanBG+NjkIAA=="
+  "signature": "vVUm+VYjNilpt0duklVpk3BK6f+lNCEnRP9Yovux1eXDRwJYItVR2b6Vxs6VO0PbQOSo4NFZ7nJA6LAtZkA5aw=="
 }
