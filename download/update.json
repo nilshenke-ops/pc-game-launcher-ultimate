@@ -1,26 +1,28 @@
 {
-  "version": "3.231.0",
+  "version": "3.232.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion.exe",
-  "size": 142947471,
-  "sha256": "1ec119628509dc1fd83fa1945746067276c68924472aca458c1bafcd6d794bdc",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion.exe",
+  "size": 142947687,
+  "sha256": "cafaa4c768412f4bff1934296d84288050eb9669ca64fb46e79d6bd6fe9820f6",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.231.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion-3.231.0-win-x64.zip",
-    "size": 137218029,
-    "sha256": "66a2580250563975b3454cb7f2f353fa042157f41f401f4cdc55c9cff81356a1"
+    "fileName": "PCGameLauncherCompanion-3.232.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion-3.232.0-win-x64.zip",
+    "size": 137218406,
+    "sha256": "e843d5fba851a89550651f27d9e9ab1f5ebb04d290f28fafb5869ff09b6a954f"
   },
-  "notes": "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert. · **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen. · **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.",
+  "notes": "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr. · **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.",
   "changes": {
-    "neu": [
-      "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.",
-      "**ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.",
-      "**ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“."
+    "neu": [],
+    "verbessert": [
+      "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.",
+      "**Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel."
     ],
-    "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "**Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.",
+      "**Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld."
+    ]
   },
-  "signature": "5qn8321EGa5AbZze5xEe3ka9gGIycqiY3qaMSuv+u6WlFwpegJMRELlfa9ocGGC/GCB7Q9tbtC9u+kEecvuGzQ=="
+  "signature": "Dvbp2cfeYexIFfT3OJg9irwfuQw/A2GPc7si+kND8bz5/uHZxDgNtCgnoRHIE/duigU1sDzf5j33fP4jt6FM9w=="
 }

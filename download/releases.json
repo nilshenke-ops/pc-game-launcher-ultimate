@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.232.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion.exe",
+    "size": 142947687,
+    "sha256": "cafaa4c768412f4bff1934296d84288050eb9669ca64fb46e79d6bd6fe9820f6",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.232.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion-3.232.0-win-x64.zip",
+      "size": 137218406,
+      "sha256": "e843d5fba851a89550651f27d9e9ab1f5ebb04d290f28fafb5869ff09b6a954f"
+    },
+    "notes": "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr. · **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.",
+        "**Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel."
+      ],
+      "behoben": [
+        "**Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.",
+        "**Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld."
+      ]
+    },
+    "signature": "Dvbp2cfeYexIFfT3OJg9irwfuQw/A2GPc7si+kND8bz5/uHZxDgNtCgnoRHIE/duigU1sDzf5j33fP4jt6FM9w=="
+  },
+  {
     "version": "3.231.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1374,29 +1402,5 @@
       "behoben": []
     },
     "signature": "r/cZbeKpjF88gWrYu1HiUZyT5FWjlozHPEa9GaGQFuCIWuGwwqRWpURR3ug50FLfPsNGEnlsmFYaBL+xUJCctg=="
-  },
-  {
-    "version": "3.187.0",
-    "date": "2026-12-20",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion.exe",
-    "size": 109589542,
-    "sha256": "ea6746f14363abfe271d649c2e4afae3ad394628f8ecf9a7ff2d71c191f77c61",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.187.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.187.0/PCGameLauncherCompanion-3.187.0-win-x64.zip",
-      "size": 103850170,
-      "sha256": "749dccdd5234cd7aaeacc99109613708f67b73d68118d1756d753d84e5d4328f"
-    },
-    "notes": "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Bessere Antworten von JARVIS ohne PC: Die Anweisung an die freie KI wurde neu geschrieben. Faktenfragen bleiben kurz, Fragen nach Tipps, Einstellungen oder Fehlern bekommen jetzt konkrete Schritte statt Allgemeinplätzen, Empfehlungen eine klare Empfehlung mit Begründung. Bei mehrdeutigen Fragen kommt eine kurze Rückfrage, bei Preisen, Terminen und Neuigkeiten sagt JARVIS ehrlich, wenn er es nicht sicher weiß. Das heutige Datum geht mit, und es ist mehr Platz für eine vollständige Antwort."
-      ],
-      "behoben": []
-    },
-    "signature": "uD2EdDIwIBZf90/Ylq8y6WdQrLzBaXmGQB957CWewczNPAo1C+fEO/NDL1lrw1usDLroT54OTPP0CczHFOPoKA=="
   }
 ]
