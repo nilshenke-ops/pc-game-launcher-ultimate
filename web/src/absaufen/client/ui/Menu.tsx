@@ -8,7 +8,7 @@ import { day, featText, fmt, money, T } from "../i18n";
 import { forgetTrip, isFull, renameTrip, SLOTS, useTrips, type Crew, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
-import { game, join, leave, resume, send, startTour } from "../game";
+import { game, join, leave, resume, send, startPlay, startTour } from "../game";
 import { newCode } from "../net";
 import { Icon } from "./icons";
 import { SavedLooks, Swatch } from "./Looks";
@@ -30,6 +30,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
   const sail = (t: Pick<Trip, "code" | "token" | "solo">) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); };
   const done = useSettings((x) => x.tourDone || x.hintsSeen.includes("table"));
   const tour = () => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void startTour(n); };
+  const sandbox = () => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void startPlay(n); };
   const latest = [...trips].sort((a, b) => b.at - a.at)[0];
   const busy = screen === "connecting" || !ready3d, valid = CODE_RX.test(code);
   return (
@@ -60,6 +61,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
       {saves && <Trips list={trips} crews={crews} busy={busy} close={() => setSaves(false)} go={sail} />}
       <div className="ab-menu-foot">
         <Btn kind="quiet" data-testid="medals" onClick={() => setMedals(true)}>{T.menu.medals}</Btn>
+        {!invited && <Btn kind="quiet" disabled={busy} title={T.play.hint} data-testid="playground" onClick={sandbox}>{T.play.name}</Btn>}
         {done && <Btn kind="quiet" disabled={busy} data-testid="tour-start" onClick={tour}>{T.tour.again}</Btn>}
         <Btn kind="quiet" data-testid="menu-help" onClick={() => setUi({ overlay: "book", folder: "help" })}>{T.menu.help}</Btn>
         <Btn kind="quiet" data-testid="menu-settings" onClick={() => setUi({ overlay: "menu" })}>{T.menu.settings}</Btn>
@@ -121,14 +123,14 @@ function RulesBox({ rules, host }: { rules: Rules; host: boolean }) {
     <div className="ab-rule-row"><span>{label}</span><div className={`ab-seg ab-seg-${RULE_CHOICES[key].length}`} role="radiogroup" aria-label={label}>{RULE_CHOICES[key].map((n, i) => <button key={n} type="button" role="radio" aria-checked={rules[key] === n} data-testid={`rule-${key}-${n}`} onClick={() => { game.sound?.play("click"); change({ [key]: n }); }}>{name(n, i)}</button>)}</div></div>
   );
   const level = R.levels[Math.max(0, RULE_CHOICES.difficulty.indexOf(rules.difficulty))];
-  const check = (key: "noLimit" | "endless") => <label className="ab-check"><input type="checkbox" data-testid={`rule-${key}`} checked={rules[key]} onChange={(e) => change({ [key]: e.target.checked })} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{R[key]}</span></label>;
+  const check = (key: "noLimit" | "endless" | "own" | "grab" | "play", hint?: string) => <label className="ab-check"><input type="checkbox" data-testid={`rule-${key}`} checked={!!rules[key]} onChange={(e) => change({ [key]: e.target.checked })} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{R[key]}{hint && <small>{hint}</small>}</span></label>;
   return (
-    <div className="ab-rules"><p><b>{R.title}</b> <span data-testid="rules">{fmt(R.summary, { time: time(rules.minutes), level })}{rules.noLimit ? `, ${R.noLimit}` : ""}{rules.endless ? `, ${T.saves.endless}` : ""}</span></p>
+    <div className="ab-rules"><p><b>{R.title}</b> <span data-testid="rules">{fmt(R.summary, { time: time(rules.minutes), level })}{rules.noLimit ? `, ${R.noLimit}` : ""}{rules.endless ? `, ${T.saves.endless}` : ""}{rules.play ? `, ${R.play}` : ""}</span></p>
       {host && <Btn kind="quiet" data-testid="rules-edit" aria-expanded={open} onClick={() => setOpen(true)}>{R.edit}</Btn>}
       {open && host && <div className="ab-shade" onClick={() => setOpen(false)}><div onClick={(e) => e.stopPropagation()}><Plate className="ab-how ab-rulesheet" label={R.title}><h2>{R.title}</h2><p>{R.fixed}</p>
         {row(R.minutes, "minutes", time)}{row(R.difficulty, "difficulty", (_, i) => R.levels[i])}{row(R.money, "money", (_, i) => R.moneys[i])}{row(R.marks, "marks", String)}{row(R.harbour, "harbour", (n) => (n ? fmt(R.seconds, { n }) : R.unlimited))}
         {!rules.minutes && <p className="ab-small">{R.tide}</p>}
-        {check("noLimit")}{check("endless")}
+        {check("noLimit")}{check("endless")}{check("own", R.ownHint)}{check("grab")}{check("play", R.playHint)}
         <Btn kind="main" data-back data-testid="rules-done" onClick={() => setOpen(false)}>{T.lobby.done}</Btn></Plate></div></div>}
     </div>
   );

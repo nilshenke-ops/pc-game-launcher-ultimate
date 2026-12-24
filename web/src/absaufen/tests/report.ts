@@ -77,6 +77,7 @@ else {
 
 function write(out: unknown[]) {
   const pc = (v: number, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`, get = (kind: Job["kind"], ...at: number[]) => out[JOBS.findIndex((j) => j.kind === kind && j.at.join() === at.join())], trip = (...at: number[]) => get("trip", ...at) as Measured;
+  const share = (p: number, h: number) => WAYS.reduce((a, _, w) => a + trip(w, p, h).wins / Math.max(1e-6, trip(w, p, 0).wins), 0) / WAYS.length;
   const goal = ["15 bis 25 %", "30 bis 45 %", "45 bis 60 %"], thousands = (v: number) => v.toLocaleString("de-DE");
   const sum = (players: number) => Array.from({ length: 60 }, (_, i) => chorePay(1e6, 1, 1, players, i)).filter((x) => x > 20).reduce((a, b) => a + b, 0) / 1e6;
   const quotes = QUOTES.map(([name, , , p, back], i) => { const [w, b] = get("quote", i) as [number, number]; return `| ${de.games[QUOTES[i][1]][0]}${name && `, ${name}`} | ${p ? pc(p, 2) : "–"} | ${p ? pc(w, 2) : "–"} | ${pc(back, 2)} | ${pc(b, 2)} |`; });
@@ -87,7 +88,7 @@ Erzeugt mit \`npm run balance:absaufen\` (Ordner \`web\`). Nicht von Hand änder
 
 ## Was gerechnet wird
 
-${thousands(TRIPS)} Fahrten je Zeile, mit den echten Tischmodulen des Servers, den echten Preisen, Gegenständen, Aufträgen, Löhnen und Rechnungen aus \`web/src/absaufen/shared/balance.ts\`. Jede Person hat 300 Sekunden je Runde, läuft zwischen den Tischen, arbeitet und spielt an den Tischen, die auf dem Deck wirklich stehen. Nicht enthalten: Reden, Umfallen, Ereignisse, geheime Räume und Nebenaufgaben. Echte Crews liegen deshalb je nach Absprache darüber oder darunter.
+${thousands(TRIPS)} Fahrten je Zeile, mit den echten Tischmodulen des Servers, den echten Preisen, Gegenständen, Aufträgen, Löhnen und Rechnungen aus \`web/src/absaufen/shared/balance.ts\`. Jede Person hat 300 Sekunden je Runde, läuft zwischen den Tischen, arbeitet und spielt an den Tischen, die in den offenen Hallen wirklich stehen (mit den Einsatzgrenzen der Hallen). Nicht enthalten: Reden, Umfallen, Ereignisse, geheime Räume und Nebenaufgaben. Echte Crews liegen deshalb je nach Absprache darüber oder darunter.
 
 - **vorsichtig:** erst arbeiten, dann eine Person mit kleinen Einsätzen an ruhigen Tischen, keine Gegenstände
 - **mutig:** arbeiten, dann ein großer Einsatz nach dem anderen an riskanten Tischen, keine Gegenstände
@@ -100,6 +101,8 @@ Die drei Spielweisen sind Annahmen über Menschen, keine Messung an echten Crews
 | Spielweise | Personen | Ziel Normal | Normal | Schwer | Extrem | Verloren in Abschnitt 1 (Normal) |
 |---|---|---|---|---|---|---|
 ${WAYS.flatMap(([name], w) => CREWS.map((p) => `| ${name} | ${p} | ${goal[w]} | ${HARD.map((_, h) => pc(trip(w, p, h).wins)).join(" | ")} | ${pc(trip(w, p, 0).first)} |`)).join("\n")}
+
+Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (\`HARD\` in \`balance.ts\`). Im Mittel über die drei Spielweisen bleiben Schwer ${CREWS.map((p) => `${pc(share(p, 1), 0)} (${p} P.)`).join(", ")}, Extrem ${CREWS.map((p) => `${pc(share(p, 2), 0)} (${p} P.)`).join(", ")} von Normal.
 
 ### Bezahlte Rechnungen je Runde (Normal, 3 Personen)
 

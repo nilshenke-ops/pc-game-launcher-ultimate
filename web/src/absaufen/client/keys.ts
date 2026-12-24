@@ -6,12 +6,12 @@ import { ui } from "./store";
 
 export const ACTS = [
   "fwd", "back", "left", "right", "lookLeft", "lookRight", "lookUp", "lookDown", "run", "jump", "crouch",
-  "use", "hand", "throw", "push", "stow", "item1", "item2", "repeat", "emotes", "ping", "talk", "chat", "map", "book", "help",
+  "use", "hand", "throw", "push", "stow", "item1", "item2", "repeat", "emotes", "ping", "talk", "chat", "map", "book", "help", "tools",
 ] as const;
 export type Act = (typeof ACTS)[number];
 export const KEYS: Record<Act, string> = {
   fwd: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD", lookLeft: "ArrowLeft", lookRight: "ArrowRight", lookUp: "ArrowUp", lookDown: "ArrowDown", run: "ShiftLeft", jump: "Space", crouch: "KeyC",
-  use: "KeyE", hand: "KeyB", throw: "KeyT", push: "KeyF", stow: "KeyX", item1: "Digit1", item2: "Digit2", repeat: "KeyR", emotes: "KeyQ", ping: "KeyG", talk: "KeyV", chat: "Enter", map: "KeyM", book: "Tab", help: "KeyH",
+  use: "KeyE", hand: "KeyB", throw: "KeyT", push: "KeyF", stow: "KeyX", item1: "Digit1", item2: "Digit2", repeat: "KeyR", emotes: "KeyQ", ping: "KeyG", talk: "KeyV", chat: "Enter", map: "KeyM", book: "Tab", help: "KeyH", tools: "KeyO",
 };
 /** Second keys that work as long as nothing else was put on them. */
 const ALSO: Partial<Record<Act, string>> = { run: "ShiftRight", crouch: "ControlLeft" };

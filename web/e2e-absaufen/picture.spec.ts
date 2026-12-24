@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { codeOf, errors, me, sail, state } from "./helpers";
+import { alone, codeOf, errors, me, sail, state } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 
@@ -11,7 +11,7 @@ const HASH = /ACCESS_HASH\s*=\s*"([^"]+)"/.exec(readFileSync(new URL("../src/lib
 const world = <T>(p: import("@playwright/test").Page, f: string): Promise<T> => p.evaluate((src) => new Function("w", `return w ? ${src} : null`)((window as unknown as Partial<Win>).__absaufen?.world), f) as Promise<T>;
 
 test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spiel geht weiter", async ({ browser }) => {
-  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 } });
+  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 } }); await alone(c);
   await c.addInitScript((h) => { localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h); if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ quality: "medium" })); }, HASH);
   const p = await c.newPage();
   p.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 600)));
@@ -56,7 +56,7 @@ test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spi
 });
 
 test("Grafik einstellen: jeder Regler wirkt sofort, bleibt nach dem Neuladen und lässt sich zurücksetzen", async ({ browser }) => {
-  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 900, height: 700 } });
+  const c = await browser.newContext({ locale: "de-DE", viewport: { width: 900, height: 700 } }); await alone(c);
   await c.addInitScript((h) => { localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h); }, HASH);
   const p = await c.newPage();
   p.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 600)));

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { BOILER, CHESTS, chipValues, COLORS, CROSSING, crossingFactor, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, towerFactor, type GameId } from "../../shared/balance";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { crewOf, BOILER, CHESTS, chipValues, COLORS, CROSSING, crossingFactor, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, towerFactor, type GameId } from "../../shared/balance";
 import type { ActionId, GameState, TableState } from "../../shared/protocol";
 import { canDouble, canSplit, handValue } from "../../server/games/blackjack";
 import { pokerHold, pokerRank } from "../../server/games/poker";
@@ -8,7 +8,7 @@ import { factor, fmt, money, odds, percent, pickName, short, T } from "../i18n";
 import { useUi } from "../store";
 import { game, lastBet, placeBet, repeatBet, send } from "../game";
 import { GameIcon, Icon, Suit } from "./icons";
-import { KeyCap, Btn, Dot, Plate } from "./parts";
+import { Btn, Dot, Plate } from "./parts";
 import { complete, Picks, startChoice, type Choice } from "./picks";
 
 type Props = { s: GameState; t: TableState; you: string };
@@ -31,7 +31,7 @@ function LiveMultiplier({ start, text }: { start: number; text: string }) {
 const Card = ({ c }: { c: number }) => <span className="ab-card" style={{ color: cardColor(c) }}><b>{cardLabel(c)}</b><Suit n={cardSuit(c)} size={20} /></span>;
 
 /** The keypad next to every table: chips, own amount, limit. */
-function Betting({ s, t, you }: Props) {
+function Betting({ s, t, you, more }: Props & { more: ReactNode }) {
   const g = t.game, chips = chipValues(s.bill), me = s.players.find((p) => p.id === you), free = !!me?.armed.includes("oyster") && g !== "allin";
   const [c, setC] = useState<Choice>(() => startChoice(g)), [wish, setWish] = useState(chips[0]), [all, setAll] = useState(false), [sure, setSure] = useState(false), [own, setOwn] = useState("");
   const mine = t.bets.filter((b) => b.pid === you), taken = mine.map((b) => b.pick), many = g === "crabs" || g === "roulette", blocked = !many && mine.length > 0;
@@ -47,12 +47,12 @@ function Betting({ s, t, you }: Props) {
     else placeBet({ ...base, ...(c.picks.length ? { pick: c.picks[0] } : {}), ...(g === "keno" ? { nums: c.nums } : g === "depth" ? { nums: [c.deeper ? 1 : 0] } : {}) });
     setSure(false); if (many) setC(startChoice(g));
   };
-  if (s.roundSeconds > 0 && s.timeLeft <= 0) return <p className="ab-say">{T.table.closed}</p>;
-  if (g === "allin" && t.used) return <p className="ab-say">{T.table.usedUp}</p>;
-  if (mine.length > 0 && blocked) return <Waiting s={s} t={t} you={you} />;
-  if (s.money <= 0 && !mine.length && !free) return <p className="ab-say">{T.table.noMoney}</p>;
+  if (s.roundSeconds > 0 && s.timeLeft <= 0) return <div className="ab-body"><p className="ab-say">{T.table.closed}</p>{more}</div>;
+  if (g === "allin" && t.used) return <div className="ab-body"><p className="ab-say">{T.table.usedUp}</p>{more}</div>;
+  if (mine.length > 0 && blocked) return <><div className="ab-body">{g === "boiler" && <Auto s={s} t={t} you={you} />}{more}</div><Waiting s={s} t={t} you={you} /></>;
+  if (s.money <= 0 && !mine.length && !free) return <div className="ab-body"><p className="ab-say">{T.table.noMoney}</p>{more}</div>;
   return (
-    <>
+    <><div className="ab-body">
       <Picks g={g} c={c} set={(x) => { setC(x); setSure(false); }} taken={many ? taken : []} />
       {free ? <p className="ab-happy">{fmt(T.table.free, { amount: Math.max(MIN_BET, t.limit || Math.round(s.bill * 0.6)) })}</p> : <>
         <div className="ab-steps" role="radiogroup" aria-label={T.table.bet}>
@@ -61,20 +61,27 @@ function Betting({ s, t, you }: Props) {
         </div>
         <label className="ab-own"><span>{T.table.custom}</span><input inputMode="numeric" value={own} placeholder={String(wish)} data-testid="own" onChange={(e) => { const x = e.target.value.replace(/\D/g, "").slice(0, 15); setOwn(x); setAll(false); setSure(false); setWish(Number(x) || chips[0]); }} onKeyDown={(e) => { if (e.key === "Enter") place(); }} />
           <small>{t.limit ? fmt(T.table.limit, { amount: t.limit }) : T.table.limitNone}{t.boosts > 0 ? `. ${T.table.boosted}` : ""}</small></label></>}
+      {g === "roulette" && c.picks.length > 1 && <p className="ab-small">{money(amount)} {T.table.perBet}</p>}
+      {lock && <p className="ab-small">{fmt(T.table.lockHint, { n: ITEMS.lockRatio * 100 })}</p>}
+      {more}</div>
+      <Waiting s={s} t={t} you={you}>
+      {last.length > 0 && !mine.length && <Btn kind="plain" data-testid="repeat" disabled={lastSum > s.money} onClick={() => repeatBet(t.id)}><Icon n="repeat" size={20} /><span className="ab-vh">{fmt(T.table.again, { amount: lastSum })}</span>{money(lastSum)}</Btn>}
       <Btn kind="main" className="ab-place" data-testid="place" disabled={!ready} onClick={place}>
         {!complete(g, c) ? T.table.chooseFirst : sure ? T.table.confirmAll : free ? T.table.place : tooMuch ? fmt(T.table.tooMuch, { amount: Math.max(0, Math.floor(cap / (amount * n > s.money ? n : 1))) }) : tooLow ? fmt(T.table.min, { amount: low }) : `${T.table.place}: ${money(amount * n)}`}
       </Btn>
-      {g === "roulette" && c.picks.length > 1 && <p className="ab-small">{money(amount)} {T.table.perBet}</p>}
-      {last.length > 0 && !mine.length && <Btn kind="plain" data-testid="repeat" disabled={lastSum > s.money} onClick={() => repeatBet(t.id)}><Icon n="repeat" size={20} />{fmt(T.table.again, { amount: lastSum })}<KeyCap act="repeat" /></Btn>}
-      {lock && <p className="ab-small">{fmt(T.table.lockHint, { n: ITEMS.lockRatio * 100 })}</p>}
-      {many && mine.length > 0 && <Waiting s={s} t={t} you={you} />}
+      </Waiting>
     </>
   );
 }
-/** Own stake is down, others may still join. */
-function Waiting({ s, t, you }: Props) {
-  const done = t.go?.includes(you), players = new Set(t.bets.map((b) => b.pid)).size;
-  return <><MyBets s={s} t={t} you={you} />{t.game === "boiler" && <Auto s={s} t={t} you={you} />}{t.state === "betting" && t.game !== "allin" && <Btn kind="brass" data-testid="go" disabled={done} onClick={() => act(t, "go")}>{done ? fmt(T.table.goWait, { a: t.go!.length, b: players }) : T.table.go}</Btn>}</>;
+/** The lower edge of the window never scrolls away: own stake, seconds left, and the buttons that count. */
+function Waiting({ s, t, you, children }: Props & { children?: ReactNode }) {
+  const mine = t.bets.some((b) => b.pid === you), done = t.go?.includes(you), players = new Set(t.bets.map((b) => b.pid)).size, left = useSeconds(t.state === "betting" ? t.until : 0), on = t.state === "betting" && t.game !== "allin";
+  return (
+    <div className="ab-foot">
+      {(mine || on) && <div className="ab-foot-line">{mine && <MyBets s={s} t={t} you={you} />}{on && <b role="timer" aria-label={fmt(T.table.betting, { n: left })}><Icon n="clock" size={18} />{left} s</b>}</div>}
+      <div className="ab-foot-row">{children}{mine && on && <Btn kind="brass" data-testid="go" disabled={done} onClick={() => act(t, "go")}>{done ? fmt(T.table.goWait, { a: t.go!.length, b: players }) : T.table.go}</Btn>}</div>
+    </div>
+  );
 }
 function Auto({ t, you }: Props) {
   const now = t.bets.find((b) => b.pid === you)?.auto;
@@ -83,7 +90,7 @@ function Auto({ t, you }: Props) {
 
 function Running({ s, t, you }: Props) {
   const mine = t.bets.find((b) => b.pid === you), left = useSeconds(t.until), name = (id?: string) => s.players.find((p) => p.id === id)?.name ?? "";
-  const turn = t.turn === you, awake = s.players.filter((p) => !p.asleep).length, other = <p className="ab-say">{fmt(T.table.waitTurn, { name: name(t.turn) })}</p>;
+  const turn = t.turn === you, awake = crewOf(s.players).filter((p) => !p.asleep).length, other = <p className="ab-say">{fmt(T.table.waitTurn, { name: name(t.turn) })}</p>;
   const you2 = <p className="ab-say">{T.table.yourTurn}, {fmt(T.phases.secondsLeft, { n: left })}</p>;
   switch (t.game) {
     case "boiler":
@@ -185,19 +192,18 @@ export function TablePanel() {
   useEffect(() => setOpen(false), [table]);
   if (!s || !t || !table) return null;
   const g = t.game, [title, rule] = T.games[g], others = t.bets.filter((b) => b.pid !== you), happy = s.happyGame === t.id && s.happyUntil > s.now;
+  const more = <>
+    {happy && <p className="ab-happy">{fmt(T.hud.happy, { game: `+${percent(EVENTS.happyBonus)}` })}</p>}
+    {others.length > 0 && <ul className="ab-others" aria-label={T.table.bets}>{others.map((b, i) => { const p = s.players.find((x) => x.id === b.pid), pick = b.nums && g === "keno" ? "" : pickName(g, b.pick); return p ? <li key={i}><Dot color={p.color} size={14} /><span style={{ color: COLORS[p.color] === "#5B5F97" ? "#B9BCE8" : undefined }}>{p.name}</span><b>{money(b.amount)}{pick ? `, ${pick}` : ""}{b.out ? `, ×${factor(b.out)}` : ""}{t.state === "show" && b.paid !== undefined ? <em className={b.paid > b.amount ? "ab-good" : "ab-bad"}>{money(b.paid)}</em> : null}</b></li> : null; })}</ul>}
+    {g === "boiler" && !!t.log?.length && <div className="ab-log"><p>{t.log.map((v, i) => <span key={i} className={v >= 2 ? "ab-good" : ""}>×{factor(v)}</span>)}</p><small>{T.table.logHint}</small></div>}
+    <details className="ab-odds" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}><summary>{T.table.odds}</summary><p className="ab-rule">{rule}</p><ul>{odds(g).map((o) => <li key={o}>{o}</li>)}</ul></details>
+  </>;
   return (
     <Plate className={`ab-table ab-game-${g}`} label={title}>
-      <header><GameIcon id={g as GameId} size={34} /><h2>{title}</h2><Btn kind="quiet" className="ab-x" aria-label={T.table.close} data-testid="close-table" onClick={() => game.world?.closeTable()}><Icon n="close" size={24} /></Btn></header>
-      <p className="ab-rule">{rule}</p>
-      {happy && <p className="ab-happy">{fmt(T.hud.happy, { game: `+${percent(EVENTS.happyBonus)}` })}</p>}
-      {t.flooded && t.state === "idle" ? <p className="ab-say">{T.table.flooded}</p>
-        : t.state === "idle" || (t.state === "betting" && g !== "allin") ? <Betting key={t.id} s={s} t={t} you={you} />
-        : t.state === "betting" ? <p className="ab-say ab-prep">{fmt(T.table.prepare, { n: left })}</p>
-        : t.state === "running" ? <Running s={s} t={t} you={you} /> : <Outcome s={s} t={t} you={you} />}
-      {t.state === "betting" && g !== "allin" && <p className="ab-small" role="timer">{fmt(T.table.betting, { n: left })}</p>}
-      {others.length > 0 && <ul className="ab-others" aria-label={T.table.bets}>{others.map((b, i) => { const p = s.players.find((x) => x.id === b.pid), pick = b.nums && g === "keno" ? "" : pickName(g, b.pick); return p ? <li key={i}><Dot color={p.color} size={14} /><span style={{ color: COLORS[p.color] === "#5B5F97" ? "#B9BCE8" : undefined }}>{p.name}</span><b>{money(b.amount)}{pick ? `, ${pick}` : ""}{b.out ? `, ×${factor(b.out)}` : ""}{t.state === "show" && b.paid !== undefined ? <em className={b.paid > b.amount ? "ab-good" : "ab-bad"}>{money(b.paid)}</em> : null}</b></li> : null; })}</ul>}
-      {g === "boiler" && !!t.log?.length && <div className="ab-log"><p>{t.log.map((v, i) => <span key={i} className={v >= 2 ? "ab-good" : ""}>×{factor(v)}</span>)}</p><small>{T.table.logHint}</small></div>}
-      <details className="ab-odds" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}><summary>{T.table.odds}</summary><ul>{odds(g).map((o) => <li key={o}>{o}</li>)}</ul></details>
+      <header><GameIcon id={g as GameId} size={28} /><h2>{title}</h2><Btn kind="quiet" className="ab-x" aria-label={T.table.close} data-testid="close-table" onClick={() => game.world?.closeTable()}><Icon n="close" size={22} /></Btn></header>
+      {t.flooded && t.state === "idle" ? <div className="ab-body"><p className="ab-say">{T.table.flooded}</p></div>
+        : t.state === "idle" || (t.state === "betting" && g !== "allin") ? <Betting key={t.id} s={s} t={t} you={you} more={more} />
+        : <div className="ab-body">{t.state === "betting" ? <p className="ab-say ab-prep">{fmt(T.table.prepare, { n: left })}</p> : t.state === "running" ? <Running s={s} t={t} you={you} /> : <Outcome s={s} t={t} you={you} />}{more}</div>}
     </Plate>
   );
 }

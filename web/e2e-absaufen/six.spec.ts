@@ -1,16 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import { bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, tap, till } from "./helpers";
+import { alone, bet, codeOf, ctl, cutLine, errors, leaveAll, me, openTable, person, phase, sameTill, start, state, tap, till } from "./helpers";
 
 test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 const NAMES = ["Mia", "Jonas", "Ada", "Bo", "Cem", "Dora"];
 
 test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async ({ browser }) => {
-  test.setTimeout(280_000);
-  const tiny = { viewport: { width: 480, height: 320 } };
+  test.setTimeout(420_000); // six 3D pages on one computer without a graphics chip run at a few pictures a second
+  const size = { viewport: { width: 480, height: 320 } }, tiny = { ...size, plain: true, frames: 4 };
   const all: Page[] = [await person(browser, NAMES[0], "", tiny)], code = await codeOf(all[0]);
   for (const n of NAMES.slice(1)) all.push(await person(browser, n, code, tiny));
   // the room is full now
-  const extra = await browser.newContext(tiny), seventh = await extra.newPage();
+  const extra = await browser.newContext(size); await alone(extra); const seventh = await extra.newPage();
   await seventh.goto(`/#/spiele/absaufen?raum=${code}`);
   await seventh.getByTestId("name").fill("Zu viel"); await seventh.getByTestId("join").click();
   await expect(seventh.getByText("schon zu sechst")).toBeVisible();
@@ -41,7 +41,7 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   const outcome = expect(all[0].getByTestId("outcome")).toBeVisible({ timeout: 40_000 });
   await cutLine(all[4]);
   await expect.poll(() => me(all[4])).toBe(id);
-  await all[5].reload(); await phase(all[5], "round", 60_000);
+  await all[5].reload(); await phase(all[5], "round", 120_000);
   await outcome;
   await sameTill(all, code);
   expect((await state(all[3])).players).toHaveLength(6);

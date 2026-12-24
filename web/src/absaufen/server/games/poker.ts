@@ -52,14 +52,16 @@ export const poker: GameModule = {
     ctx.fx("splash_card");
   },
   onAction(t, pid, action, ctx, data) {
-    if (t.s.state !== "running" || t.s.turn !== pid || action !== "draw") return;
-    const hold = new Set(data?.nums ?? []), deck = t.secret.deck as number[];
+    if (t.s.state !== "running" || t.s.turn !== pid) return;
+    if (action === "hold") { const i = Math.floor(data?.n ?? -1), h = t.s.held ?? []; if (i >= 0 && i < 5) t.s.held = h.includes(i) ? h.filter((x) => x !== i) : [...h, i]; return; }
+    if (action !== "draw") return;
+    const hold = new Set(data?.nums ?? t.s.held ?? []), deck = t.secret.deck as number[];
     t.s.held = [...hold];
     t.s.hand = t.s.hand!.map((c, i) => (hold.has(i) ? c : deck.pop()!));
     ctx.fx("splash_card");
     this.resolve(t, ctx);
   },
-  update(t, ctx) { if (ctx.now >= t.s.until || !ctx.awake().includes(t.s.turn!)) this.onAction(t, t.s.turn!, "draw", ctx, { nums: pokerHold(t.s.hand!) }); },
+  update(t, ctx) { if (ctx.now >= t.s.until || !ctx.awake().includes(t.s.turn!)) this.onAction(t, t.s.turn!, "draw", ctx, { nums: t.s.held?.length ? t.s.held : pokerHold(t.s.hand!) }); },
   resolve(t, ctx) {
     const rank = pokerRank(t.s.hand!), f = POKER.pays[rank];
     t.s.result = rank;

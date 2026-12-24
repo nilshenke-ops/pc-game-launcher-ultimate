@@ -4,6 +4,7 @@ import type { World } from "./engine/world";
 import type { Sound } from "./engine/audio";
 import { forgetSession, Net, newCode, savedSession, saveSession } from "./net";
 import { crewToken, forgetTrip, isGuest, keepTrip, noteTrip, tripFile, type Trip } from "./saves";
+import { RULES } from "../shared/balance";
 import { resetUi, setUi, ui } from "./store";
 
 export const game: { world: World | null; sound: Sound | null; net: Net | null } = { world: null, sound: null, net: null };
@@ -11,9 +12,11 @@ export const game: { world: World | null; sound: Sound | null; net: Net | null }
 const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
 function deliver(m: ServerMessage) {
   if (ui().tour && (m.t === "save" || m.t === "feat" || m.t === "unlock")) return;
-  if (ui().tour && m.t === "welcome") forgetSession(); // a reload in the middle simply shows the menu
+  if (ui().state?.rules.play && (m.t === "save" || m.t === "feat" || m.t === "unlock")) return;
+  if ((ui().tour || sandbox) && m.t === "welcome") forgetSession(); // a reload in the middle simply shows the menu
   if (ui().tour && m.t === "state" && m.s.phase === "lobby") game.net?.send({ t: "start" }); // alone there is nobody to wait for
-  if (m.t === "state" && !ui().tour) { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
+  if (sandbox && m.t === "state" && m.s.phase === "lobby") { game.net?.send({ t: "rules", ...RULES, play: true }); game.net?.send({ t: "start" }); }
+  if (m.t === "state" && !ui().tour && !m.s.rules.play) { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
   if (m.t === "save") { const s = savedSession(); if (s?.code === ui().code) { if (m.file && m.info) keepTrip(s.code, s.token, ui().solo, m.file, m.info); else forgetTrip(s.code); } return; }
   if (game.world) game.world.message(m);
   else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
@@ -52,17 +55,20 @@ export function phaseLeft(): number {
   const s = ui().state, w = game.world;
   if (!s) return 0;
   const now = w ? w.serverNow() : s.now;
-  return Math.max(0, s.phase === "round" ? (s.rules.minutes ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
+  return Math.max(0, s.phase === "round" ? (s.rules.minutes && !s.frozen ? s.timeLeft - Math.max(0, now - s.now) : s.timeLeft) : s.phaseUntil ? s.phaseUntil - now : 0);
 }
 
 /** A practice round alone, about three minutes. */
 export const startTour = (name: string) => join(newCode(), name, true, true, true);
+/** The playground alone: it opens at once. */
+let sandbox = false;
+export function startPlay(name: string) { const go = join(newCode(), name, true, true); sandbox = true; return go; }
 
 let solo: typeof import("./solo") | null = null;
 let joining = 0;
 /** `alone`: no server, the game core runs in this page. */
 export async function join(code: string, name: string, create: boolean, alone = false, tour = false) {
-  const turn = ++joining;
+  const turn = ++joining; sandbox = false;
   // somebody who was aboard before gets the own figure back, also after the browser was closed
   const known = create || savedSession()?.code === code ? "" : crewToken(code);
   if (known) saveSession({ code, token: known });

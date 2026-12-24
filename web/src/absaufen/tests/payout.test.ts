@@ -4,7 +4,8 @@ import { GAME_IDS, MAX_BONUS, type ItemId } from "../shared/balance";
 import { payout, type Boost } from "../server/payout";
 import { MODULES } from "../server/games";
 import { SECTION_GAMES } from "../shared/balance";
-import { buildLevel } from "../shared/level";
+import { buildLevel } from "../shared/halls";
+
 import { levelWith, setup } from "./helpers";
 
 describe("payout", () => {

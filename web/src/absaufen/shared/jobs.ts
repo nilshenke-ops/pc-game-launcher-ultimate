@@ -1,5 +1,6 @@
 // The handiwork of the jobs. The server deals every move and judges it; the page only draws it with the same needle.
 import { JOBS, JOB_TIME, type ChoreId } from "./balance";
+import { hallY } from "./level";
 import type { JobStep } from "./protocol";
 
 /** Where the needle stands, 0 … 1. It swings evenly slowed at both ends. */
@@ -41,7 +42,7 @@ export const tooLate = (kind: ChoreId, s: JobStep, now: number) => JOBS[kind].wa
 /** Where the jellyfish of a swarm float: everybody works out the same places from the clock. */
 export function jellies(from: number, deck: number, count: number, at: number): { x: number; y: number; z: number }[] {
   return Array.from({ length: count }, (_, i) => {
-    const a = from * 1.7 + i * 2.399, t = at - from, lane = ((i + 0.5) / count) * 34 - 17;
-    return { x: Math.max(-17.3, Math.min(17.3, lane + Math.sin(a + t * 0.33) * 2.1)), y: deck * 3.4 + 1.15 + Math.sin(a * 2 + t * 0.9) * 0.3, z: Math.sin(a * 3 + t * 0.21) * 6.6 };
+    const a = from * 1.7 + i * 2.399, t = at - from, lane = ((i + 0.5) / count) * 36 - 18;
+    return { x: Math.max(-19, Math.min(19, lane + Math.sin(a + t * 0.33) * 2.1)), y: hallY(deck) + 1.15 + Math.sin(a * 2 + t * 0.9) * 0.3, z: Math.sin(a * 3 + t * 0.21) * 10 };
   });
 }

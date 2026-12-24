@@ -3,8 +3,10 @@ import * as THREE from "three";
 import { ALLIN, BOILER, CANNON, CHESTS, CRABS, DICE } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
+import { BLACK_Z, blackHand, FIELDS } from "../../shared/spots";
 import { handInfo } from "../../server/games/blackjack";
 import { factor, fmt, short, T } from "../i18n";
+import { merge, primitive } from "./assets";
 import { PAL, TextSprite } from "./materials";
 import { CardSet, clamp01, ease, GOLD, rnd, TableView, throwDie, type ViewCtx, type WantedCard } from "./tableview";
 import { NEW_VIEWS } from "./tables2";
@@ -13,15 +15,22 @@ export type { TableView, ViewCtx } from "./tableview";
 
 class BoilerView extends TableView {
   private needle = this.add("boiler_needle", [0, 1.72, 0.45]);
-  private steam = 0;
+  private steam = 0; private whistle = 0; private heat = this.glow();
+  /** The boiler gets red-hot from inside. */
+  private glow() {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!, r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "#FF7A2E"); r.addColorStop(0.55, "#E8341E88"); r.addColorStop(1, "#E8341E00"); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    const t = this.keep(new THREE.CanvasTexture(c)), m = this.keep(new THREE.SpriteMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false })), s = new THREE.Sprite(m); s.position.set(0, 1.75, 0.5); s.scale.setScalar(2.6); this.root.add(s); return m;
+  }
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const running = t.state === "running", m = running ? Math.min(BOILER.cap, Math.exp(BOILER.growth * Math.max(0, now - t.startedAt))) : t.state === "show" ? t.multiplier ?? 1 : 1;
     const f = clamp01(Math.log(m) / Math.log(12));
     const target = 2.0 - f * 4.0 + (running ? Math.sin(now * 37) * 0.04 * (0.4 + f) : 0);
+    this.heat.opacity += ((running ? f * (0.75 + 0.2 * Math.sin(now * (6 + f * 14))) : 0) - this.heat.opacity) * Math.min(1, dt * 6);
+    if (running && m > 1.3 && now > this.whistle) { this.whistle = now + 0.75 - f * 0.45; this.c.sound("kettle", this.world(0, 2.4, 0), { gain: 0.25 + f * 0.5, rate: 0.8 + f * 0.9 }); }
     this.needle.rotation.z += (target - this.needle.rotation.z) * Math.min(1, dt * 10);
     if (running) {
       this.big.visible = true; this.big.set(`×${factor(Math.floor(m * 100) / 100)}`, m > 5 ? PAL.coral : m > 2 ? GOLD : PAL.cream);
-      this.root.position.x = this.spot.x + Math.sin(now * 61) * 0.008 * f * 2; this.root.position.z = this.spot.z + Math.cos(now * 53) * 0.008 * f * 2;
+      this.root.position.x = this.spot.x + Math.sin(now * 61) * 0.02 * f; this.root.position.z = this.spot.z + Math.cos(now * 53) * 0.02 * f;
       this.steam += dt * (3 + f * 22);
       while (this.steam > 1) { this.steam--; this.c.fx.puff(this.world(0.92, 2.55, -0.2), 0.2 + f * 0.3, 0.8 + f, "#DDEBE6"); }
     } else this.root.position.set(this.spot.x, this.spot.y, this.spot.z);
@@ -83,7 +92,7 @@ class SlotsView extends TableView {
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const e = now - t.startedAt, spinning = t.state === "running";
     const pull = spinning && e < 0.7 ? Math.sin(clamp01(e / 0.7) * Math.PI) : 0;
-    this.lever.rotation.x = pull * 1.25;
+    this.lever.rotation.x = Math.max(pull, this.moved("go")) * 1.25;
     if (entered && t.state === "show") {
       if (t.result) { this.c.fx.coins(this.world(0, 0.9, 0.6), Math.min(40, 8 + t.result * 3)); this.big.visible = true; this.big.set(`×${short(t.result)}`, GOLD); }
     }
@@ -138,6 +147,7 @@ class CrabsView extends TableView {
     if (entered && t.state === "show") { this.c.fx.burst(this.world(1.3, 1.2, 0.6 - (t.result ?? 0) * 0.29), 24, PAL.brass, 3); this.big.visible = true; this.big.set(T.picks.crabs![t.result ?? 0], GOLD); }
     if (t.state === "betting") { this.countdown(t, now); }
     if (running || t.state === "idle") this.big.visible = false;
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.crabs![b.pick]; return { x: f.x - 0.2, y: 0.96, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
   override dispose() { for (const n of this.names) n.dispose(); super.dispose(); }
 }
@@ -164,7 +174,7 @@ class DiceView extends TableView {
         const k = clamp01((e - 0.35 - i * 0.05) / (land - 0.35)), sd = t.startedAt + i;
         throwDie(m, t.dice[i], k, sd, Math.cos(a) * R, 1.11, Math.sin(a) * R, -1.3);
         if (e > land) settled++;
-      } else { m.position.set(Math.cos(a) * 0.5, 1.11, Math.sin(a) * 0.5); }
+      } else this.shaken(m, Math.cos(a) * 0.5, 1.11, Math.sin(a) * 0.5, i, this.moved("go"), now);
     }
     if (rolling && settled > this.rattled) { this.rattled = settled; this.c.sound("die_land", this.world(0, 1, 0)); }
     if (rolling || t.state === "show") {
@@ -172,6 +182,7 @@ class DiceView extends TableView {
       const sum = (t.dice ?? []).slice(0, t.state === "show" ? 8 : settled).reduce((p, c) => p + c, 0);
       this.big.set(fmt(T.table.sum, { n: String(sum) }), t.state === "show" ? GOLD : PAL.cream);
     } else if (t.state === "betting") { this.countdown(t, now); } else this.big.visible = false;
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.dice![b.pick]; return { x: f.x, y: f.y + 0.015, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
 }
 
@@ -229,15 +240,22 @@ class BlackjackView extends TableView {
     const d = this.sums[0]; d.visible = dealer.length > 0; if (dealer.length) { d.position.set(0, 1.5, -0.72); d.set(String(handInfo(dealer).sum), "#C9E8E2"); }
     this.cards.sync(want, dt, () => { for (let i = 0; i < 5; i++) this.c.fx.drop(this.world((Math.random() - 0.5) * 0.4, 1.1, (Math.random() - 0.5) * 0.4), 2.2); });
     this.big.visible = t.state === "betting"; if (t.state === "betting") this.countdown(t, now);
+    // the stakes lie in front of the cards; before they are dealt side by side
+    this.chips(t.state === "idle" ? [] : n ? hands.map((h, j) => ({ x: blackHand(j, n), y: 0.955, z: BLACK_Z, pid: t.bets[h.bet]?.pid ?? "", amount: t.bets[h.bet]?.amount ?? 0 })) : t.bets.map((b, i) => ({ x: (i - (t.bets.length - 1) / 2) * 0.4, y: 0.955, z: BLACK_Z, pid: b.pid, amount: b.amount })));
   }
 }
 
 class AllinView extends TableView {
-  private button = this.add("allin_button", [0, 1.2, 0]);
+  /** One long bar for everybody: the crew hangs on to it together. */
+  private bar = this.lever();
+  private lever() {
+    const at = (x: number, y: number, z: number, rx = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz)).setPosition(x, y, z), rod = (r: number, h: number, c: string, m: THREE.Matrix4, k: "matte" | "brass" = "matte") => ({ geo: primitive(new THREE.CylinderGeometry(r, r, h, 14), c, k), matrix: m });
+    const m = new THREE.Mesh(this.c.sheets.shared("gear:allin", () => merge([rod(0.075, 1.5, "#F2694B", at(0, 0, 0.62, 0, Math.PI / 2)), ...[-0.76, 0, 0.76].map((x) => rod(0.1, 0.07, PAL.brass, at(x, 0, 0.62, 0, Math.PI / 2), "brass")), ...[-0.42, 0.42].map((x) => rod(0.045, 0.66, PAL.brass, at(x, 0, 0.3, Math.PI / 2), "brass")), rod(0.16, 1.04, "#7A2E22", at(0, 0, 0, 0, Math.PI / 2))])), this.c.mat);
+    m.position.set(0, 1.5, -0.1); m.castShadow = true; this.root.add(m); return m;
+  }
   update(t: TableState, now: number, dt: number, entered: boolean) {
-    const ready = t.state === "betting" || (t.state === "running" && t.result === undefined), down = (t.pressed?.length ?? 0) > 0 || t.used ? 1 : 0;
-    this.button.position.y += (1.2 - down * 0.12 - this.button.position.y) * Math.min(1, dt * 16);
-    this.button.scale.setScalar(ready ? 1 + Math.sin(now * 12) * 0.05 : 1);
+    const ready = t.state === "betting" || (t.state === "running" && t.result === undefined), down = (t.pressed?.length ?? 0) > 0 || t.used ? 1 : Math.max(this.moved("go"), this.moved("press")) * 0.6;
+    this.bar.rotation.x += (down * 0.62 + (ready && !down ? Math.sin(now * 12) * 0.05 : 0) - this.bar.rotation.x) * Math.min(1, dt * 14);
     if (t.state === "betting") { this.big.visible = true; this.big.set(String(Math.max(1, Math.ceil(t.until - now))), PAL.coral); }
     else if (t.state === "running") { this.big.visible = true; if (t.result === undefined) this.big.set(T.shout.now, PAL.coral); else { this.big.set("…"); if (Math.random() < dt * 30) this.c.fx.drop(this.world((Math.random() - 0.5) * 6, 2.8, (Math.random() - 0.5) * 6), 1); } }
     else if (t.state === "show") {

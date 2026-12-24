@@ -1,6 +1,6 @@
 import { GameRoomCore } from "../server/room";
 import { mulberry32 } from "../shared/level";
-import type { GameId } from "../shared/balance";
+import { TIMING, type GameId } from "../shared/balance";
 import type { ServerMessage } from "../shared/protocol";
 import type { Rng } from "../server/rng";
 
@@ -31,12 +31,12 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean; lev
     send(0, { t: "start" });
   };
   /** Everybody steps into the boat; ride and briefing pass. */
-  const sail = () => { each({ t: "boat", on: true }); run(6 + 9.4); };
+  const sail = () => { each({ t: "boat", on: true }); run(TIMING.cast + TIMING.ride + 0.5 + TIMING.briefing + 0.4); };
   const startRound = (rules?: object) => { toHarbour(rules); sail(); };
   const give = (amount: number) => room.ledger.applyTransaction({ id: `test${Math.random()}`, pid: "", reason: "test", amount });
   const setMoney = (v: number) => { if (v !== room.ledger.money) give(v - room.ledger.money); };
-  /** id of a table of this kind, on a dry deck if there is one */
-  const table = (game: GameId) => { const l = room.level.tables.filter((t) => t.game === game); return (l.find((t) => t.deck > 0) ?? l[0])?.id; };
+  /** id of a table of this kind, on dry ground if there is one */
+  const table = (game: GameId) => { const l = room.level.tables.filter((t) => t.game === game); return (l.find((t) => t.y > 1) ?? l[0])?.id; };
   const st = (id: string) => room.state.tables.find((t) => t.id === id)!;
   const notes = (i: number) => inbox.get(conns[i])!.flatMap((m) => (m.t === "note" ? [m.n.key] : []));
   /** ends the round at once and pays */
@@ -44,7 +44,7 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean; lev
   return { room, conns, ids, run, send, each, toHarbour, sail, startRound, inbox, give, setMoney, table, st, notes, payday };
 }
 /** First level seed whose round has all the wanted tables. */
-export function levelWith(buildLevel: (s: number, section: number) => { tables: { game: GameId; deck: number }[] }, section: number, games: GameId[]) {
-  for (let s = 1; s < 4000; s++) { const l = buildLevel(s, section); if (games.every((g) => l.tables.some((t) => t.game === g && t.deck > 0))) return s; }
+export function levelWith(buildLevel: (s: number, section: number) => { tables: { game: GameId; y: number }[] }, section: number, games: GameId[]) {
+  for (let s = 1; s < 4000; s++) { const l = buildLevel(s, section); if (games.every((g) => l.tables.some((t) => t.game === g && t.y > 1))) return s; }
   throw new Error("no level");
 }

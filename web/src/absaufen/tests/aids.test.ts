@@ -65,7 +65,7 @@ describe("practice trip", () => {
     const { room, run } = start(); run(10);
     expect(room.state.phase).toBe("round"); expect(room.state.bill).toBe(TOUR.bill); expect(room.state.money).toBe(TOUR.money);
     const near = (list: { x: number; y: number; z: number }[]) => Math.min(...list.filter((t) => Math.abs(t.y - room.level.spawn.y) < 1).map((t) => Math.hypot(t.x - room.level.spawn.x, t.z - room.level.spawn.z)));
-    expect(near(room.level.tables.filter((t) => t.game === "slots"))).toBeLessThan(9); expect(near(room.level.chores)).toBeLessThan(9);
+    expect(near(room.level.tables.filter((t) => t.game === "slots"))).toBeLessThan(9); expect(near(room.level.chores)).toBeLessThan(15);
   });
   it("leads through bill, order and shop to the boat without counting feats", () => {
     const { room, box, run } = start(); run(10);

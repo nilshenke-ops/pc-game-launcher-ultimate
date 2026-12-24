@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
-import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
-import { buildLevel, HARBOUR, harbourLevel, lobbyLevel, type Level } from "../shared/level";
+import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, PLAYER, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
+import { buildLevel } from "../shared/halls";
+import { HARBOUR, hallY, harbourLevel, inBoat, lobbyLevel, onSeat, type Level } from "../shared/level";
+import { guestAt, guestsOf } from "../shared/guests";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
 
 describe("levels", () => {
-  /** Flood fill on a 25 cm grid with the real movement rules. */
+  /** Flood fill with the real movement rules, starting where the lift stops in every hall. */
   const reach = (l: Level) => {
-    const seen = new Set<string>(), q: [number, number, number][] = [[l.spawn.x, l.spawn.y, l.spawn.z]], S = 0.5, key = (x: number, y: number, z: number) => `${Math.round(x / S)}|${Math.round(y / 1.2)}|${Math.round(z / S)}`;
+    const seen = new Set<string>(), q: [number, number, number][] = l.halls ? Array.from({ length: l.halls }, (_, h) => [0, hallY(h), l.spawn.z]) : [[l.spawn.x, l.spawn.y, l.spawn.z]], S = 0.5, key = (x: number, y: number, z: number) => `${Math.round(x / S)}|${Math.round(y / 1.2)}|${Math.round(z / S)}`;
     const at: [number, number, number][] = [];
     while (q.length) {
       const [x, y, z] = q.pop()!; const k = key(x, y, z); if (seen.has(k)) continue; seen.add(k); at.push([x, y, z]);
@@ -24,9 +26,10 @@ describe("levels", () => {
       const l = buildLevel(seed * 7919, section), games = l.tables.map((t) => t.game), kinds = new Set(games);
       expect(l.tables.length).toBeGreaterThanOrEqual(8); expect(new Set(l.tables.map((t) => t.id)).size).toBe(l.tables.length);
       for (const c of ["simple", "shared", "risky"] as GameClass[]) expect([...kinds].filter((g) => GAME_INFO[g].is.includes(c)).length, `${section}/${seed}/${c}`).toBeGreaterThanOrEqual(2);
-      for (const g of kinds) { expect(games.filter((x) => x === g).length).toBeLessThanOrEqual(3); expect([...SECTION_GAMES[section], "dice", "allin"]).toContain(g); }
+      for (const g of kinds) { expect(games.filter((x) => x === g).length).toBeLessThanOrEqual(3 * (section + 1)); expect([...SECTION_GAMES.slice(0, section + 1).flat(), "dice", "allin"]).toContain(g); }
+      for (let hall = 0; hall <= section; hall++) for (const t of l.tables.filter((x) => x.deck === hall)) expect([...SECTION_GAMES[hall], "dice", ...(hall === section ? ["allin"] : [])]).toContain(t.game);
       expect(games.filter((g) => g === "allin").length).toBeLessThanOrEqual(1);
-      if (seed > 6) continue;
+      if (seed > 3) continue; // a thousand more ships of every section are walked through in level.test.ts
       const at = reach(l);
       for (const t of [...l.tables, ...l.chores, { id: "lift", ...l.lift }, { id: "bell", ...l.bell }]) expect(at.some(([x, y, z]) => Math.hypot(x - t.x, z - t.z) < 2.3 && Math.abs(y - t.y) < 1), `${section}/${seed}/${t.id}`).toBe(true);
     }
@@ -90,9 +93,9 @@ describe("whole trip", () => {
     expect(g.room.state.rules).toMatchObject({ minutes: 5, difficulty: 1, money: 0, noLimit: true, marks: 4, harbour: 0 });
     g.send(1, { t: "rules", minutes: 3, difficulty: 1, money: 0, noLimit: false, endless: true, marks: 0, harbour: 0 }); expect(g.room.state.rules.endless).toBe(false);
   });
-  it("locks tables on the flooded deck until the diving bell is used", () => {
-    const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.deck === 0 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);
-    const t = g.room.level.tables.find((x) => x.deck === 0 && x.game === "helm")!; expect(g.st(t.id).flooded).toBe(true);
+  it("locks tables on the flooded floor until the diving bell is used", () => {
+    const level = [...Array(200).keys()].find((s) => buildLevel(s, 0).tables.some((t) => t.y < 1 && t.game === "helm"))!, g = setup(1, { level }); g.startRound(); g.run(230);
+    const t = g.room.level.tables.find((x) => x.y < 1 && x.game === "helm")!; expect(g.st(t.id).flooded).toBe(true);
     g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(0);
     const p = g.room.player(g.ids[0])!; Object.assign(p.body, { x: t.x, y: 0, z: t.z + 1 }); p.pub.items = ["bell"]; g.send(0, { t: "use", slot: 0, yaw: 0, pitch: 0 }); g.run(0.1);
     expect(g.st(t.id).flooded).toBe(false); g.send(0, { t: "bet", table: t.id, amount: 10 }); expect(g.st(t.id).bets).toHaveLength(1);
@@ -102,14 +105,14 @@ describe("whole trip", () => {
     g.send(0, { t: "bet", table: t.id, amount: 10, ...wishes[t.game] }); expect(g.st(t.id).bets).toHaveLength(0); expect(g.notes(0)).toContain("err.tooFar");
   });
   it("never lets the happy hour hit a table that cannot be used", () => {
-    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed }); g.startRound(); (g.room as unknown as { startEvent(e: string): void }).startEvent("happy"); const t = g.room.level.tables.find((x) => x.id === g.room.state.happyGame)!; expect(t.deck).toBeGreaterThan(0); expect(t.game).not.toBe("allin"); }
+    for (let seed = 0; seed < 60; seed++) { const g = setup(1, { seed, level: seed }); g.startRound(); (g.room as unknown as { startEvent(e: string): void }).startEvent("happy"); const t = g.room.level.tables.find((x) => x.id === g.room.state.happyGame)!; expect(t.y).toBeGreaterThan(1); expect(t.game).not.toBe("allin"); }
   });
   it("sends the crew to a meeting point that is not the start", () => {
     let seen = 0;
     for (let seed = 0; seed < 60 && seen < 5; seed++) {
       const g = setup(1, { seed }); g.startRound(); const t = g.room.state.tasks.find((x) => x.id === "meet"); if (!t) continue; seen++;
       g.run(20); expect(g.room.state.tasks.find((x) => x.id === "meet")!.done).toBe(false);
-      const [deck, x] = t.at!.split(":").map(Number); Object.assign(g.room.player(g.ids[0])!.body, { x, y: deck * 3.4, z: 5 }); g.run(4); expect(g.room.state.tasks.find((q) => q.id === "meet")!.done).toBe(true);
+      const [deck, , id] = t.at!.split(":"), at = g.room.level.zones.find((z) => z.deck === Number(deck) && z.id === id)!; Object.assign(g.room.player(g.ids[0])!.body, { x: at.x, y: at.y, z: at.z }); g.run(4); expect(g.room.state.tasks.find((q) => q.id === "meet")!.done).toBe(true);
     }
     expect(seen).toBeGreaterThan(2);
   });
@@ -123,7 +126,7 @@ describe("harbour", () => {
     g.send(0, { t: "shelf", i: small.i }); g.send(1, { t: "checkout" }); expect(g.room.state.marks).toBe(12 - small.price); expect(o()[small.i].state).toBe("sold");
     g.send(0, { t: "reroll", what: "shop" }); g.send(0, { t: "reroll", what: "shop" }); expect(g.room.state.marks).toBe(12 - small.price - 2 - 3); expect(o()[small.i].state).toBe("sold"); expect(o()).toHaveLength(5);
     if (isUpgrade(small.id)) return; expect(g.room.state.orders).toEqual([small.id]); g.sail(); expect(g.room.state.orders).toEqual([]);
-    const pos = g.inbox.get("c0")!.filter((m) => m.t === "pos").at(-1) as unknown as { o: [string, string][] }; expect(pos.o.some((x) => x[1] === `i_${small.id}`)).toBe(true);
+    const pos = g.inbox.get("c0")!.filter((m) => m.t === "pos" && m.all).at(-1) as unknown as { o: [string, string][] }; expect(pos.o.some((x) => x[1] === `i_${small.id}`)).toBe(true);
     g.setMoney(g.room.state.bill); g.payday(); expect(g.room.state.orders).toEqual([small.id]); // nobody fetched it: it comes again
   });
   it("offers nothing useless to somebody alone", () => {
@@ -140,10 +143,44 @@ describe("harbour", () => {
     const g = setup(1); g.startRound(); g.setMoney(Math.round(g.room.state.bill * 1.5)); const before = g.room.state.marks; g.payday(); const m = g.room.state.lastBill!.marks;
     expect(m).toMatchObject({ base: MARKS.base[0], surplus: 3 }); expect(g.room.state.marks - before).toBe(m.base + m.surplus);
   });
+  it("puts people into the pawn press, but only they themselves say yes", () => {
+    const g = setup(2); g.toHarbour(); const [a, b] = g.ids.map((id) => g.room.player(id)!), sits = (p: typeof a) => onSeat(p.body.x, p.body.y, p.body.z);
+    Object.assign(a.body, { x: 9.8, y: 0, z: -5.4 }); Object.assign(b.body, { x: 9.8, y: 0, z: -4.6 }); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); g.run(0.2); expect(b.carriedBy).toEqual([g.ids[0]]);
+    g.send(0, { t: "interact", target: "press" }); g.run(0.5); expect(sits(b)).toBe(true); expect(b.carriedBy).toEqual([]); expect(b.pub.off).toEqual([]);
+    g.send(0, { t: "interact", target: "press" }); g.run(0.2); expect(sits(a)).toBe(false); // taken
+    g.send(1, { t: "pawn", part: "mouth" }); expect(b.pub.off).toEqual(["mouth"]); expect(a.pub.off).toEqual([]);
+  });
+  it("knocks the helmet off on the pier: it counts as a ball and comes back", () => {
+    const g = setup(2); g.toHarbour(); const [a, b] = g.ids.map((id) => g.room.player(id)!), props = () => (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string }[] }).props;
+    (g.room as unknown as { knock(p: unknown, x: number, y: number, z: number, t: boolean): void }).knock(a, 0, 3, 0, true); expect(a.pub.bare).toBe(true); const helm = props().find((o) => o.id === `helm-${a.id}`)!; expect(helm).toBeTruthy();
+    const h = HARBOUR.hoop; Object.assign(helm, { x: h.x, y: h.y + 0.6, z: h.z, vx: 0, vy: 0, vz: 0 }); g.run(0.6); expect(g.room.state.hoops).toBe(1);
+    g.run(4); Object.assign(b.body, { x: helm.x + 1, y: 0, z: helm.z }); g.send(1, { t: "interact", target: `prop:${helm.id}` }); g.run(0.1); expect(helm.held).toBe(b.id);
+    g.send(1, { t: "throw", yaw: 0, pitch: 0, soft: true }); g.run(1); Object.assign(a.body, { x: helm.x, y: 0, z: helm.z }); g.run(0.3); expect(a.pub.bare).toBeUndefined(); expect(props().some((o) => o.id === `helm-${a.id}`)).toBe(false);
+  });
+  it("walks hand in hand until somebody lets go", () => {
+    const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); Object.assign(a.body, { x: 0, y: 0, z: 9 }); Object.assign(b.body, { x: 0, y: 0, z: 10 });
+    g.send(0, { t: "interact", target: `player:${b.id}:hand` }); expect(b.pub.pulledBy).toBe(a.id);
+    for (let i = 0; i < 60; i++) { a.body.z -= 0.08; g.run(0.034); } expect(b.body.z).toBeLessThan(7.5); expect(Math.hypot(a.body.x - b.body.x, a.body.z - b.body.z)).toBeLessThan(2.5);
+    g.send(0, { t: "interact", target: `player:${b.id}:hand` }); expect(b.pub.pulledBy).toBeUndefined();
+  });
+  it("stacks crates, hands out popcorn and puts a thrown hat on somebody", () => {
+    const g = setup(2); g.startRound(); type O = { id: string; kind: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string };
+    const [a, b] = g.ids.map((id) => g.room.player(id)!), props = () => (g.room as unknown as { props: O[] }).props, still = { vx: 0, vy: 0, vz: 0 }, crate = props().find((o) => o.kind === "crate")!, chair = props().find((o) => o.kind === "chair")!, hat = props().find((o) => o.kind === "tophat")!;
+    Object.assign(crate, still, { x: 0, y: 0.2, z: 4 }); Object.assign(chair, still, { x: 0.05, y: 1.4, z: 4 }); g.run(2); expect(crate.y).toBeCloseTo(0.2, 1); expect(chair.y).toBeCloseTo(0.75, 1);
+    const l = g.room.level, i = l.decor.findIndex((d) => d.model === "x_popcorn"), d = l.decor[i];
+    for (let n = 0; n < 12; n++) { Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(a.carrying).not.toBe(""); g.send(0, { t: "throw", yaw: 0, pitch: 0.4 }); g.run(0.3); } expect(props().filter((o) => o.kind === "popbag").length).toBe(8);
+    Object.assign(b.body, { x: 0, y: 0, z: 8 }); Object.assign(hat, { x: 0, y: 1.4, z: 9, vx: 0, vy: 1, vz: -9 }); g.run(0.3); expect(b.pub.topper).toBeGreaterThan(0); expect(props().includes(hat)).toBe(false);
+  });
+  it("lets others take what somebody holds out", () => {
+    const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); a.pub.items = ["whistle"]; g.send(0, { t: "hand", slot: 0 }); g.run(0.2); expect(a.carrying).not.toBe("");
+    Object.assign(b.body, { x: a.body.x + 1, y: a.body.y, z: a.body.z }); g.send(1, { t: "interact", target: `player:${g.ids[0]}` }); g.run(0.1); expect(a.carrying).toBe(""); expect(b.pub.items).toEqual(["whistle"]);
+  });
   it("leaves only when everybody sits in the boat", () => {
     const g = setup(2); g.toHarbour(); g.send(0, { t: "boat", on: true }); g.run(8); expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.levers).toEqual([g.ids[0]]);
     g.send(1, { t: "boat", on: true }); g.run(0.5); expect(g.room.state.departAt).toBeTruthy(); g.send(1, { t: "boat", on: false }); g.run(0.2); expect(g.room.state.departAt).toBeUndefined();
-    g.send(1, { t: "boat", on: true }); g.run(6); expect(g.room.state.phase).toBe("briefing");
+    g.send(1, { t: "boat", on: true }); g.run(5); expect(g.room.state.phase).toBe("harbour"); // under way: one can walk about, but nobody falls out
+    const b = g.room.player(g.ids[0])!.body; for (let i = 0; i < 40; i++) { b.vz = -9; b.vx = -9; g.run(0.05); } expect(inBoat(b.x, b.z)).toBe(true);
+    g.run(7.5); expect(g.room.state.phase).toBe("briefing");
   });
   it("pays marks for parts of the suit and makes them matter", () => {
     const lv = levelWith(buildLevel, 0, ["helm", "roulette"]), g = setup(2, { level: lv }); g.toHarbour(); g.each({ t: "pawn", part: "legs" }); g.send(0, { t: "pawn", part: "mouth" }); g.send(0, { t: "pawn", part: "legs" });
@@ -153,11 +190,27 @@ describe("harbour", () => {
     g.send(0, { t: "bet", table: g.table("roulette"), amount: 10, pick: 40 }); expect(g.st(g.table("roulette")).bets).toHaveLength(1);
   });
   it("lets people be carried, play from the shoulders and get free again", () => {
-    const lv = levelWith(buildLevel, 0, ["helm"]), g = setup(3, { level: lv }); g.toHarbour(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); expect(g.notes(0)).toContain("err.walks");
+    const lv = levelWith(buildLevel, 0, ["helm"]), g = setup(3, { level: lv }); g.toHarbour({ grab: false }); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); expect(g.notes(0)).toContain("err.walks");
     g.send(1, { t: "pawn", part: "legs" }); g.sail(); g.send(0, { t: "interact", target: `player:${g.ids[1]}` }); g.run(0.1); const q = g.room.player(g.ids[1])!, c = g.room.player(g.ids[0])!;
     expect(q.pub.carriedBy).toEqual([g.ids[0]]); expect(q.body.y).toBeGreaterThan(c.body.y + 0.9); g.send(1, { t: "bet", table: g.table("helm"), amount: 10 }); expect(g.st(g.table("helm")).bets).toHaveLength(1);
     Object.assign(g.room.player(g.ids[2])!.body, { x: c.body.x + 0.8, y: c.body.y, z: c.body.z }); g.send(2, { t: "interact", target: `player:${g.ids[1]}` }); expect(q.pub.carriedBy).toHaveLength(2);
     g.send(1, { t: "in", seq: 9, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: true, crouch: false }); expect(q.pub.carriedBy).toBeUndefined();
+  });
+  it("lets healthy friends be grabbed, stacked and thrown, for five seconds at most, and nobody is knocked over twice in a row", () => {
+    const g = setup(3); g.toHarbour(); const [a, b, c] = g.ids.map((id) => g.room.player(id)!), put = () => [a, b, c].forEach((p, i) => { Object.assign(p.body, { x: i * 0.6, y: 0, z: 3, vx: 0, vy: 0, vz: 0 }); }), lift = (i: number, j: number) => g.send(i, { t: "interact", target: `player:${g.ids[j]}` });
+    const jump = (i: number, seq: number, on: boolean) => g.send(i, { t: "in", seq, mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, jump: on, crouch: false });
+    put(); lift(0, 1); expect(b.pub.carriedBy).toEqual([a.id]); lift(1, 2); g.run(0.1); expect(c.pub.carriedBy).toEqual([b.id]); expect(c.body.y).toBeGreaterThan(b.body.y + 0.9); lift(2, 0); expect(a.pub.carriedBy ?? []).toHaveLength(0);
+    for (let i = 0; i < PLAYER.wriggle; i++) { expect(b.pub.carriedBy).toEqual([a.id]); jump(1, 100 + i * 2, true); jump(1, 101 + i * 2, false); } expect(b.pub.carriedBy).toBeUndefined(); g.run(PLAYER.safe + 1);
+    put(); lift(0, 1); g.run(PLAYER.carryMax - 0.3); expect(b.pub.carriedBy).toEqual([a.id]); g.run(0.6); expect(b.pub.carriedBy).toBeUndefined(); put(); lift(0, 1); expect(b.pub.carriedBy).toBeUndefined(); g.run(PLAYER.safe + 0.1);
+    put(); Object.assign(c.body, { x: 9 }); lift(0, 1); g.send(0, { t: "throw", yaw: 0, pitch: 0 }); expect(b.ragdollUntil).toBeGreaterThan(0); const z = b.body.z; g.run(1); expect(z - b.body.z).toBeGreaterThan(3); g.run(PLAYER.ragdoll); expect(b.ragdollUntil).toBeLessThan((g.room as unknown as { now: number }).now);
+    const until = b.ragdollUntil; (g.room as unknown as { knock: (p: unknown, x: number, y: number, z: number, t: boolean) => void }).knock(b, 3, 2, 0, true); expect(b.ragdollUntil).toBe(until);
+  });
+  it("lets guests be robbed of their hats, lifted, thrown and pushed; the bouncers have the last word", () => {
+    const g = setup(1); g.toHarbour(); g.sail(); const p = g.room.player(g.ids[0])!, room = g.room as unknown as { level: Level; now: number; props: { id: string; kind: string; held: string }[] }, all = guestsOf(room.level, 0, g.room.state.seed), to = (id: string) => { const at = guestAt(all.find((x) => x.id === id)!, room.now); Object.assign(p.body, { x: at.x, y: at.y, z: at.z + 0.9, vx: 0, vz: 0 }); };
+    const one = all.find((x) => !x.staff && x.hat)!; to(one.id); g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(g.room.state.robbed).toEqual([one.id]); expect(p.pub.topper).toBe(one.hat); expect(room.props.some((o) => o.id === one.id)).toBe(false);
+    g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(p.carrying).toBe(one.id); g.send(0, { t: "throw", yaw: 0, pitch: 0.2 }); expect(p.carrying).toBe(""); expect(room.props.find((o) => o.id === one.id)?.held).toBe(""); g.run(14); expect(room.props.some((o) => o.id === one.id)).toBe(false);
+    const staff = all.find((x) => x.staff === "guard")!; to(staff.id); for (let i = 0; i < 8; i++) { g.run(0.4); to(staff.id); g.send(0, { t: "interact", target: `guest:${staff.id}` }); } expect(p.carrying).toBe(""); g.run(2.2); expect(p.ragdollUntil).toBeGreaterThan(room.now); expect(g.notes(0)).toContain("note.bouncer");
+    g.send(0, { t: "interact", target: "guest:g9n99" }); g.send(0, { t: "interact", target: "guest:__proto__" });
   });
   it("counts baskets", () => {
     const g = setup(1); g.toHarbour(); const H = HARBOUR.hoop, props = (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vy: number; vx: number; vz: number }[] }).props, b = props.find((o) => o.id === "ball")!;

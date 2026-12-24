@@ -1,0 +1,197 @@
+// The own hands: what is in front of you, what a key does, items, jobs and singing.
+import * as THREE from "three";
+import { crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
+import { CABIN, HARBOUR, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
+import { FLAG, type ServerMessage } from "../../shared/protocol";
+import { fmt, gameName, T, thing } from "../i18n";
+import { isSimple, settings } from "../settings";
+import { pushNote, setUi, ui, type Focus, type Overlay } from "../store";
+import { repeatBet } from "../game";
+import { type Net } from "../net";
+import { type Action } from "./input";
+import { deckOf, floorOf } from "./ship";
+import { WorldMotion } from "./world-motion";
+
+export abstract class WorldHands extends WorldMotion {
+  abstract watchNext(step?: number): void;
+  protected releaseGulls() {
+    for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
+  }
+  action(a: Action) {
+    const u = ui(), s = u.state;
+    if (u.screen !== "game" || !s) return;
+    const send = (m: Parameters<Net["send"]>[0]) => this.net?.send(m);
+    switch (a) {
+      case "menu":
+        if (u.table) { this.closeTable(); return; }
+        if (u.overlay !== "none") { setUi({ overlay: "none" }); this.input.lock(); return; }
+        this.input.unlock(); setUi({ overlay: "menu" }); return;
+      case "chat": if (u.overlay === "none") { this.input.unlock(); setUi({ overlay: "chat", table: null }); } return;
+      case "emotes":
+        if (u.overlay === "emotes") { setUi({ overlay: "none" }); this.input.lock(); }
+        else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: "emotes" }); }
+        return;
+      case "ping": { const p = this.aimPoint(); send({ t: "ping", x: p.x, y: p.y, z: p.z }); return; }
+      case "talk": this.voice.talk(true); return;
+      case "talkEnd": this.voice.talk(false); return;
+      case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
+      case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
+      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
+      case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
+      case "book": case "map": case "help": {
+        const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
+        if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
+        else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: open, ...(a === "book" ? {} : { folder: a }) }); }
+        return;
+      }
+      case "tools": if (!s.rules.play || s.phase === "lobby") return; if (u.overlay === "tools") { setUi({ overlay: "none" }); this.input.lock(); } else if (u.overlay === "none") { this.input.unlock(); setUi({ overlay: "tools", table: null }); } return;
+      case "throw": if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch }); return;
+      case "push":
+        if (this.time - this.lastPush < 0.6) return;
+        this.lastPush = this.time; this.hands?.trigger("push"); send({ t: "push", yaw: this.input.yaw });
+        this.sound.play("throw", null, { gain: 0.35, rate: 1.3 });
+        return;
+      case "stopWork": this.stopWork(); return;
+      case "useEnd": this.play.up(); if (!settings().toggles && !settings().easyJobs) this.crank = 0; if (this.holding && u.choreHold && !settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); } return;
+      case "use": {
+        if (this.holding && u.choreHold && settings().toggles) { send({ t: "release" }); this.holding = ""; setUi({ choreHold: false }); return; }
+        if (u.watch) { this.watchNext(); return; }
+        if (u.table) { this.closeTable(); return; }
+        if (u.overlay !== "none") return;
+        if (this.tumbling) { send({ t: "getup" }); return; }
+        if (s.phase === "payday") { send({ t: "lever" }); return; }
+        const f = u.focus;
+        if (u.job) return;
+        if (this.play.hot && f?.kind !== "eel") { this.play.down(); return; }
+        if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
+        if (f.kind !== "table" && f.kind !== "window") this.hands?.trigger("grab");
+        switch (f.kind) {
+          case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
+          case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
+          case "horn": send({ t: "interact", target: "horn" }); return;
+          case "lift": send({ t: "interact", target: "lift" }); return;
+          case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
+          case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "popcorn": send({ t: "interact", target: `popcorn:${f.id}` }); return;
+          case "player": case "give": send({ t: "interact", target: `player:${f.id}` }); return;
+          case "shelf": send({ t: "shelf", i: Number(f.id) }); return;
+          case "press": send({ t: "interact", target: "press" }); return;
+          case "till": this.crank = 0.001; this.sound.play("ratchet", null, { gain: 0.6 }); return;
+          case "eel": this.useItem(2); return;
+          case "window": this.openWindow(f.id as Overlay); return;
+          case "boat": send({ t: "boat", on: f.id === "in" }); return;
+          case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; const easy = settings().easyJobs; send({ t: "interact", target: `chore:${f.id}${easy ? ":hold" : ""}` }); if (easy) setUi({ choreHold: true }); }
+        }
+      }
+    }
+  }
+  protected onJob(m: Extract<ServerMessage, { t: "job" }>) {
+    const c = ui().state?.chores.find((x) => x.id === m.id);
+    if (m.ok) this.sound.play("job_ok", null, { gain: 0.5 }); else if (m.step?.slip) { this.sound.play("job_miss", null, { gain: 0.6 }); this.shake = Math.max(this.shake, 0.15); }
+    if (!m.step || !c) { this.holding = ""; setUi({ job: null, choreHold: false }); return; }
+    this.holding = m.id; if (m.ok) this.hands?.trigger("grab");
+    setUi({ job: { id: m.id, kind: c.kind, step: m.step }, focus: null });
+  }
+  /** One move: 0 left, 1 up, 2 right, 3 down, 4 press. The server decides whether it was right. */
+  work(k: number) { if (ui().job && ui().overlay === "none") this.net?.send({ t: "work", k, at: Math.round(this.serverNow() * 1000) / 1000 }); }
+  stopWork() { if (!ui().job) return; this.net?.send({ t: "release" }); this.holding = ""; setUi({ job: null }); }
+  sing() { this.net?.send({ t: "sing", at: Math.round(this.serverNow() * 1000) / 1000 }); }
+  protected playBeat() {
+    const a = this.song(), n = a ? Math.floor((a.until - this.serverNow()) / SONG.beat) : -1;
+    if (n >= 0 && n !== this.beatN) this.sound.play("beat");
+    this.beatN = n;
+  }
+  /** 0 and 1 are the pockets, 2 is what you hold. The table in front of you goes along for the eel. */
+  useItem(slot: 0 | 1 | 2) {
+    const u = ui(), table = u.table ?? (u.focus?.kind === "table" || u.focus?.kind === "eel" ? u.focus.id : this.play.near || undefined);
+    this.net?.send({ t: "use", slot, yaw: this.input.yaw, pitch: this.input.pitch, ...(table ? { table } : {}) });
+  }
+  openWindow(overlay: Overlay) { this.input.unlock(); setUi({ overlay, table: null }); }
+  openTable(id: string) { this.input.unlock(); setUi({ table: id }); if (!settings().hintsSeen.includes("table")) settings().set({ hintsSeen: [...settings().hintsSeen, "table"] }); }
+  closeTable() { setUi({ table: null }); this.input.lock(); }
+  emote(e: EmoteId) { this.net?.send({ t: "emote", emote: e }); if (!this.duetOf(ui().you)) { this.myEmote = e; this.myEmoteUntil = this.time + (isDuet(e) ? EMOTE_TIME.wait : e === "sit" ? EMOTE_TIME.sit : EMOTE_TIME.one); this.emoteSound(e, null); if (isDuet(e)) pushNote(fmt(T.duet.wait, { what: T.emotes[e] }), "info"); } setUi({ overlay: "none" }); this.input.lock(); }
+
+  protected aimPoint(): THREE.Vector3 {
+    const c = this.camera, d = this.v.set(0, 0, -1).applyQuaternion(c.quaternion), floor = this.kind !== "run" ? 0 : floorOf(deckOf(this.body.y));
+    let t = 12;
+    if (d.y < -0.02) t = Math.min(t, (floor + 0.1 - c.position.y) / d.y);
+    if (d.y > 0.02) t = Math.min(t, (floor + 3 - c.position.y) / d.y);
+    return new THREE.Vector3().copy(c.position).addScaledVector(d, t);
+  }
+
+  protected updateFocus() {
+    const u = ui(), s = u.state;
+    if (this.holding && !u.job && !u.choreHold && this.time - this.focusAt > 1.2) this.holding = ""; // nobody answered
+    if (!s || u.table || this.holding) return;
+    if (u.watch) { if (u.focus) setUi({ focus: null }); return; }
+    const x = this.body.x, y = this.body.y, z = this.body.z, fx = -Math.sin(this.input.yaw), fz = -Math.cos(this.input.yaw);
+    let best: Focus | null = null, score = 0;
+    const test = (px: number, py: number, pz: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => {
+      if (Math.abs(py - y) > 1.6) return;
+      const ex = Math.max(0, Math.abs(px - x) - hx), ez = Math.max(0, Math.abs(pz - z) - hz), d = Math.hypot(ex, ez);
+      if (d > range) return;
+      const l = Math.hypot(px - x, pz - z) || 1, dot = ((px - x) * fx + (pz - z) * fz) / l;
+      if (dot < 0.35 && l > 0.7) return;
+      const v = weight * (1.5 + dot) / (0.6 + d);
+      if (v > score) { score = v; best = make(); }
+    };
+    const hot = this.play.hot;
+    if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
+    const P = T.prompts, free = !u.carrying, load = this.load();
+    if (s.phase === "round" && this.timeLeft() > 0) {
+      for (const t of this.level.tables) {
+        const st = s.tables.find((q) => q.id === t.id);
+        if (!st || st.flooded) continue;
+        const [hx, hz, dz] = TABLE_SOLID[t.game];
+        if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
+        else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
+      }
+      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length);
+      if (free) for (const [id, c] of this.chores) {
+        const st = s.chores.find((q) => q.id === id);
+        if (!st || st.readyAt > this.serverNow()) continue;
+        const busy = !!st.by && st.by !== u.you;
+        test(c.pos.x, c.pos.y, c.pos.z, 1.9, 0.2, 0.2, 1, () => ({ kind: "chore", id, label: T.chores[c.kind as ChoreId], hint: busy ? T.choreBusy : fmt(T.choreHint, { amount: id === "event_leak" ? bonus * 2 : id === "event_safe" ? bonus * EVENTS.safePay : wage }), hold: !busy && settings().easyJobs, blocked: busy }));
+      }
+      const b = this.level.bell, awake = crewOf(s.players).filter((p) => !p.asleep).length;
+      if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
+    }
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
+    if (free && !u.hand) this.level.decor.forEach((d, i) => { if (d.model === "x_popcorn") test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.popcorn })); });
+    if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
+    if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
+    else for (const [id, r] of this.remotes) {
+      const q = s.players.find((x) => x.id === id), f = r.snaps.at(-1)?.flags ?? 0;
+      if (!q) continue;
+      if (u.hand.startsWith("i_")) test(r.x, r.y, r.z, 1.7, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.give, { item: thing(u.hand.slice(2))[0], name: q.name }) }));
+      else if (free && this.heldBy(id)?.startsWith("i_") && !(f & FLAG.ragdoll) && !q.asleep) test(r.x, r.y, r.z, 1.9, 0, 0, 1.25, () => ({ kind: "give", id, label: fmt(P.take, { item: thing(this.heldBy(id)!.slice(2))[0] }) }));
+      else if (q.pulledBy === u.you) test(r.x, r.y, r.z, 2.6, 0, 0, 0.9, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.letGo, { name: q.name }) }));
+      else if (free && this.body.crouching && s.rules.grab && !q.asleep && !(f & (FLAG.ragdoll | FLAG.legless | FLAG.carried))) test(r.x, r.y, r.z, 1.7, 0, 0, 1.15, () => ({ kind: "player", id: `${id}:hand`, label: fmt(P.pull, { name: q.name }) }));
+      else if (free && (s.rules.grab || q.asleep || f & (FLAG.ragdoll | FLAG.legless | FLAG.carried)) && (q.carriedBy?.length ?? 0) < 2) test(r.x, r.y, r.z, q.bot ? 1.25 : 1.7, 0, 0, 1.1, () => ({ kind: "player", id, label: fmt(P.player, { name: q.name }) }));
+    }
+    if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
+    if (s.phase === "harbour") {
+      const H = HARBOUR, win = (id: Overlay, x: number, z: number, hx: number, label: string) => test(x, 0, z, 1.8, hx, 0.5, 1.1, () => ({ kind: "window", id, label }));
+      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); if (load ? Math.hypot(x - H.press.x, z - H.press.z) < 2.6 : !onSeat(x, y, z)) { if (load) best = { kind: "press", id: "put", label: fmt(P.pressPut, { name: load.name }) }; else test(H.press.x, 0, H.press.z, 1.9, 0.9, 0.5, 1.1, () => ({ kind: "press", id: "sit", label: P.press })); } win("board", H.board.x, H.board.z, 0.2, P.board);
+      const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
+      test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
+      s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
+      test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
+      if (inBoat(x, z)) { if (!this.riding()) { best = { kind: "boat", id: "out", label: P.outBoat }; } }
+      else test((H.boat.x0 + H.boat.x1) / 2, 0, H.boat.z0, 1.9, 2.2, 0.1, 1.2, () => ({ kind: "boat", id: "in", label: P.boat }));
+    }
+    if (this.kind === "run" && s.lift && this.level.doors) {
+      const l = s.lift, deck = deckOf(y), now = this.serverNow(), moving = l.closeAt !== undefined && now >= l.closeAt;
+      if (inCabin(x, y, z, deck)) { if (!moving) { const n = this.level.halls, to = n < 2 ? 0 : l.to === undefined || l.closeAt === undefined ? (l.deck + 1) % n : [1, 2].map((i) => (l.to! + i) % n).find((d) => d !== l.deck) ?? l.deck; best = { kind: "lift", id: "in", label: fmt(P.lift, { hall: T.decks[to] }) }; } }
+      else if (deck < this.level.halls && (moving || l.closeAt !== undefined || l.deck !== deck) && l.to !== deck && l.next !== deck) test(1.55, y, CABIN.z0 - 0.02, 1.8, 0.1, 0, 1, () => ({ kind: "lift", id: "call", label: P.liftCall }));
+      const c = this.level.secret;
+      if (c && s.secret && free && c.deck === deck) {
+        if (!s.secret.by) test(c.clue.x, c.clue.y, c.clue.z, 1.7, 0.4, 0, 1, () => ({ kind: "secret", id: "wall", label: P.secretWall, hint: P.secretHint }));
+        else if (!s.secret.took && s.phase === "round") test(c.chest.x, c.chest.y, c.chest.z, 1.7, 0.3, 0.2, 1.3, () => ({ kind: "secret", id: "chest", label: P.secretChest }));
+      }
+    }
+    const b = best as Focus | null, o = u.focus;
+    if (b?.kind !== o?.kind || b?.label !== o?.label || b?.id !== o?.id || b?.hint !== o?.hint || b?.blocked !== o?.blocked) setUi({ focus: b });
+  }
+}

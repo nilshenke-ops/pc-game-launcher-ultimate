@@ -78,6 +78,6 @@ describe("gestures", () => {
     const g = setup(1); g.toHarbour(); g.run(0.5);
     const knock = () => (g.room as unknown as { knock: (p: unknown, x: number, y: number, z: number, t: boolean) => void }).knock(pose(g, 0), 0, 1, 0, true), down = () => pose(g, 0).ragdollUntil > (g.room as unknown as { now: number }).now;
     knock(); g.run(0.3); g.send(0, { t: "getup" }); expect(down()).toBe(true); g.run(PLAYER.ragdollMin); g.send(0, { t: "getup" }); expect(down()).toBe(false);
-    g.run(2); knock(); g.run(PLAYER.ragdoll - 0.3); expect(down()).toBe(true); g.run(0.5); expect(down()).toBe(false); expect(FLAG.ragdoll).toBeGreaterThan(0);
+    g.run(PLAYER.safe + 0.1); knock(); g.run(PLAYER.ragdoll - 0.3); expect(down()).toBe(true); g.run(0.5); expect(down()).toBe(false); expect(FLAG.ragdoll).toBeGreaterThan(0);
   });
 });

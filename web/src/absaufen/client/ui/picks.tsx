@@ -38,18 +38,15 @@ export function Picks({ g, c, set, taken }: { g: GameId; c: Choice; set: (c: Cho
   return null;
 }
 
-const ROWS = [3, 2, 1].map((r) => Array.from({ length: 12 }, (_, i) => i * 3 + r));
 function RouletteBoard({ c, set, taken }: { c: Choice; set: (c: Choice) => void; taken: number[] }) {
   const room = ROULETTE.maxBets - taken.length;
   const cell = (n: number, cls: string, text: string, aria = text) => <button key={n} type="button" aria-pressed={c.picks.includes(n)} aria-label={aria} disabled={taken.includes(n)} className={cls} data-testid={`pick-${n}`} onClick={() => { tap(); set({ ...c, picks: c.picks.includes(n) ? c.picks.filter((x) => x !== n) : [...c.picks, n].slice(-room) }); }}>{text}</button>;
   const out = (n: number) => ({ text: pickName("roulette", n), cls: ROULETTE_OUTSIDE[n - 37] === "red" ? "ab-red" : ROULETTE_OUTSIDE[n - 37] === "black" ? "ab-black" : "" });
   return (
     <div className="ab-roulette" role="group" aria-label={T.table.chooseFirst}>
+      {[39, 40, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48].map((n) => cell(n, `ab-out ${out(n).cls}`, out(n).text))}
       {cell(0, "ab-zero", "0")}
-      {ROWS.flat().map((n) => cell(n, ROULETTE_RED.includes(n) ? "ab-red" : "ab-black", String(n)))}
-      {[48, 47, 46].map((n) => cell(n, "ab-col", "2:1", pickName("roulette", n)))}
-      {[43, 44, 45].map((n) => cell(n, "ab-doz", out(n).text))}
-      {[41, 39, 37, 38, 40, 42].map((n) => cell(n, `ab-half ${out(n).cls}`, out(n).text))}
+      {Array.from({ length: 36 }, (_, i) => cell(i + 1, ROULETTE_RED.includes(i + 1) ? "ab-red" : "ab-black", String(i + 1)))}
     </div>
   );
 }

@@ -1,0 +1,284 @@
+// Draws one hall: its painted surfaces, everything that stands in it, and the parts that move by themselves. Only the hall
+// you are in exists as a picture; the next one is put together while the lift is on its way.
+import * as THREE from "three";
+import { slanted } from "./slant";
+import { useAlbum } from "../album";
+import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, type Level, type Ramp } from "../../shared/level";
+import type { GameState } from "../../shared/protocol";
+import { money, T } from "../i18n";
+import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
+import { hasProc, Kit, proc } from "./kit";
+import { carpet, heaven, LOOKS_OF, neon, runner, wallpaper } from "./paint";
+import type { SolidMaterial } from "./materials";
+
+export interface Lamp { x: number; y: number; z: number; color: THREE.Color; power: number; range: number; halo: number; deck: number }
+const LAMPS: Record<string, [number, string, number, number, number]> = { // lamp height, colour, power, range, halo size
+  coral_lamp: [1.15, "#FF8FA8", 0.75, 4.6, 0.9], glow_jelly: [1.75, "#8FE6FF", 0.7, 4.4, 1.1], chandelier: [2.75, "#FFDCA0", 1.6, 10, 2.6],
+};
+/** Where the lights of a hall hang: x, y, z, colour, power, range, halo. */
+const HANGING: [number, number, number, string, number, number, number][][] = [
+  [[-9, 6.4, 6, "#FFD9A0", 0.7, 10, 1.6], [9, 6.4, 6, "#FFD9A0", 0.7, 10, 1.6], [-9, 6.4, -4, "#FFD9A0", 0.7, 10, 1.6], [9, 6.4, -4, "#FFD9A0", 0.7, 10, 1.6]],
+  [[-8, 7, 7, "#FFE2B0", 0.85, 11, 1.7], [8, 7, 7, "#FFE2B0", 0.85, 11, 1.7], [-8, 7, -3, "#FFE2B0", 0.85, 11, 1.7], [8, 7, -3, "#FFE2B0", 0.85, 11, 1.7], [0, 2, -10.6, "#FF7A2F", 0.8, 9, 0]],
+  [[0, 6.9, 1.4, "#FFE2A0", 1.1, 17, 0], [-9.3, 4.6, -12.4, "#FF9BD0", 0.9, 8, 0], [-10, 7, -4, "#FFD9F0", 0.6, 10, 1.4], [10, 7, -4, "#FFD9F0", 0.6, 10, 1.4]],
+  [[-8, 6.6, 6, "#9FF6FF", 0.8, 11, 1.9], [8, 6.2, 6, "#FFA8D8", 0.8, 11, 1.9], [-7, 6.8, -4, "#FFA8D8", 0.8, 11, 1.9], [7, 6.4, -4, "#9FF6FF", 0.8, 11, 1.9]],
+];
+/** Screens: x, y, z, turn, width. The name of the hall: x, y, z, height. */
+const SCREENS: [number, number, number, number, number][][] = [
+  [[-9.4, 7.6, -14.85, 0, 5.4], [9.4, 7.6, -14.85, 0, 5.4], [19.85, 7.6, 3, -Math.PI / 2, 5.4]], [[-19.85, 7.4, 1, Math.PI / 2, 5.4], [19.85, 7.4, 1, -Math.PI / 2, 5.4], [0, 6, -11.45, 0, 5]],
+  [[9.4, 7.8, -14.85, 0, 5.4], [-19.85, 7.6, 2, Math.PI / 2, 5.4], [19.85, 7.6, 2, -Math.PI / 2, 5.4]], [[-19.85, 7.6, 4, Math.PI / 2, 5.4], [19.85, 7.6, 2, -Math.PI / 2, 5.4], [-9.4, 8, 14.85, Math.PI, 5]],
+];
+const NAME: [number, number, number, number][] = [[0, 8.9, -14.7, 2], [0, 9.4, -11.3, 1.9], [0.6, 9, -14.7, 1.9], [0, 7.4, -9.95, 1.7]];
+const ICON = ["palm", "gear", "star", "shell"] as const;
+
+const OUT = new THREE.Vector3();
+export const HALL_U = { uTime: { value: 0 }, uWin: { value: 0 }, uAlarm: { value: 0 } };
+/** Little bulbs that run along the edges; they race when somebody wins. */
+function bulbMaterial() {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false });
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, HALL_U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aN; varying float vN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvN = aN;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWin, uAlarm; varying float vN;").replace("#include <color_fragment>", "#include <color_fragment>\nfloat on = step(0.5, fract(vN / 4.0 - uTime * (0.6 + uWin * 2.4))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.16, 0.12), uAlarm) * (0.4 + 0.75 * on);"); };
+  return m;
+}
+/** The sea behind glass: light from above, swarms, and now and then a whale. */
+function seaMaterial() {
+  return new THREE.ShaderMaterial({ uniforms: HALL_U, vertexShader: "varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: /* glsl */ `
+    uniform float uTime; varying vec2 vP;
+    float h(float n) { return fract(sin(n * 91.7) * 47453.3); }
+    float el(vec2 p, vec2 r) { return (length(p / r) - 1.0) * min(r.x, r.y); }
+    float whale(vec2 p) { p.y += 0.12 * sin(uTime * 0.9 + p.x * 0.5); float d = el(p, vec2(4.2, 1.35)); d = min(d, el(p - vec2(-1.8, 0.1), vec2(2.6, 1.5))); vec2 t = p - vec2(4.4, 0.25 + 0.3 * sin(uTime * 0.9 + 2.0)); d = min(d, el(p - vec2(3.6, 0.15), vec2(1.6, 0.42))); d = min(d, el(mat2(0.8, -0.6, 0.6, 0.8) * (t - vec2(0.7, 0.5)), vec2(1.0, 0.32))); d = min(d, el(mat2(0.8, 0.6, -0.6, 0.8) * (t - vec2(0.7, -0.4)), vec2(1.0, 0.32))); return min(d, el(mat2(0.8, 0.6, -0.6, 0.8) * (p - vec2(-0.9, -1.4)), vec2(1.2, 0.35))); }
+    void main() {
+      vec2 p = vP; float up = (p.y + 5.5) / 11.0;
+      vec3 c = mix(vec3(0.02, 0.2, 0.36), vec3(0.16, 0.72, 0.8), smoothstep(0.0, 1.0, up));
+      float ray = 0.0; for (int i = 0; i < 5; i++) { float f = float(i); ray += smoothstep(0.75, 0.0, abs(p.x + (5.5 - p.y) * 0.32 - (f * 8.0 - 16.0) - 1.2 * sin(uTime * 0.17 + f * 2.0))) * 0.16; } c += ray * up * vec3(0.6, 1.0, 0.95);
+      float far = mod(uTime * 0.55, 66.0) - 33.0; vec2 q = (p - vec2(-far, 1.4 + sin(uTime * 0.13))) ; float w = whale(q);
+      vec3 skin = mix(vec3(0.75, 0.9, 0.95), vec3(0.1, 0.3, 0.48), smoothstep(-0.9, -0.1, q.y + 0.18 * sin(q.x * 3.0))); c = mix(c, skin, smoothstep(0.05, -0.05, w)); vec2 eye = q - vec2(-3.1, -0.05); c = mix(c, vec3(1.0), smoothstep(0.02, -0.02, length(eye) - 0.24)); c = mix(c, vec3(0.03, 0.07, 0.1), smoothstep(0.02, -0.02, length(eye - vec2(-0.05, 0.0)) - 0.13));
+      for (int i = 0; i < 14; i++) { float f = float(i), dir = h(f) > 0.5 ? 1.0 : -1.0; vec2 o = vec2(mod(h(f + 3.0) * 44.0 + uTime * dir * (0.7 + h(f + 5.0)), 44.0) - 22.0, h(f + 9.0) * 8.5 - 4.4 + 0.25 * sin(uTime + f)); vec2 k = (p - o) * vec2(dir, 1.0); float s = 0.35 + 0.35 * h(f + 1.0); float b = min(el(k, vec2(s, s * 0.55)), max(abs(k.y) - (-(k.x + s * 0.6)) * 0.8, -(k.x + s * 1.7)));
+        vec3 col = mix(vec3(1.0, 0.45, 0.35), mix(vec3(1.0, 0.8, 0.25), vec3(1.0, 0.5, 0.75), step(0.6, h(f + 2.0))), step(0.35, h(f + 2.0))); c = mix(c, col, smoothstep(0.03, -0.03, b) * step(-s * 1.7, k.x)); c = mix(c, vec3(1.0), smoothstep(0.02, -0.01, length(k - vec2(s * 0.5, s * 0.1)) - s * 0.17)); c = mix(c, vec3(0.05), smoothstep(0.02, -0.01, length(k - vec2(s * 0.55, s * 0.1)) - s * 0.09)); }
+      for (int i = 0; i < 10; i++) { float f = float(i); vec2 b = vec2(h(f + 20.0) * 40.0 - 20.0 + 0.3 * sin(uTime * 2.0 + f), mod(h(f + 30.0) * 11.0 + uTime * (0.6 + h(f)), 11.0) - 5.5); float r = 0.08 + 0.1 * h(f + 40.0); c += 0.5 * smoothstep(0.05, 0.0, abs(length(p - b) - r)); }
+      float weed = smoothstep(0.12, 0.0, abs(fract(p.x * 0.7 + 0.16 * sin(p.y * 1.4 + uTime * 0.8)) - 0.5) - 0.12 + (p.y + 5.5) * 0.045) * step(p.y, -2.4 + 1.2 * sin(p.x * 1.7)); c = mix(c, vec3(0.1, 0.5, 0.38), weed * 0.8);
+      gl_FragColor = vec4(c, 1.0); #include <colorspace_fragment>
+    }`.replace("gl_FragColor = vec4(c, 1.0); #include", "gl_FragColor = vec4(c * c * 1.2, 1.0);\n#include") });
+}
+
+export class Hall {
+  root = new THREE.Group();
+  lamps: Lamp[] = [];
+  incomplete = false;
+  private geos: { dispose(): void }[] = [];
+  private movers: ((t: number, dt: number) => void)[] = [];
+  private screens: Screen[] = [];
+
+  constructor(private assets: Assets, private level: Level, readonly deck: number, private mat: SolidMaterial, glass: THREE.Material, private rich: boolean) {
+    const y = hallY(deck);
+    this.root.position.set(0, 0, 0);
+    this.collectLamps(y); this.surfaces(y); this.things(y, glass); this.moving(y);
+    for (const [i, [x, h, z, r, w]] of SCREENS[deck].entries()) { const s = new Screen(i, w); s.mesh.position.set(x, y + h, z); s.mesh.rotation.y = r; this.root.add(s.mesh); this.screens.push(s); }
+  }
+  private frames = new Map<string, THREE.Mesh>();
+  /** Your own photos hang beside the first screen. They never leave this device. */
+  photos(list: string[]) {
+    const [x, h, z, r, w] = SCREENS[this.deck][0], show = list.slice(0, 3);
+    for (const [src, m] of this.frames) if (!show.includes(src)) { m.removeFromParent(); this.frames.delete(src); }
+    show.forEach((src, i) => {
+      let m = this.frames.get(src);
+      if (!m) {
+        const tex = this.own(new THREE.TextureLoader().load(src)); tex.colorSpace = THREE.SRGBColorSpace;
+        m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(2.3, 1.3)), this.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false })));
+        const back = new THREE.Mesh(this.own(new THREE.BoxGeometry(2.56, 1.56, 0.08)), this.own(new THREE.MeshBasicMaterial({ color: ["#FFF8E6", "#FF7FB0", "#7FE8C8"][i], fog: false }))); back.position.z = -0.05; m.add(back); this.frames.set(src, m); this.root.add(m);
+      }
+      const side = (i - 1) * 2.75, down = w * 0.29 + 1.05; m.position.set(x + Math.cos(r) * side, hallY(this.deck) + h - down, z - Math.sin(r) * side).add(OUT.set(Math.sin(r) * 0.06, 0, Math.cos(r) * 0.06)); m.rotation.set(0, r, [0.05, -0.03, 0.04][i]);
+    });
+  }
+  private own<X extends { dispose(): void }>(x: X): X { this.geos.push(x); return x; }
+
+  private collectLamps(y: number) {
+    const add = (x: number, h: number, z: number, color: string, power: number, range: number, halo: number) => this.lamps.push({ x, y: h, z, color: new THREE.Color(color), power, range, halo, deck: this.deck });
+    for (const [x, h, z, c, p, r, halo] of HANGING[this.deck]) add(x, y + h, z, c, p, r, halo);
+    for (const d of this.level.decor) { const l = LAMPS[d.model]; if (l && hallOf(d.y) === this.deck) add(d.x, d.y + l[0], d.z, l[1], l[2], l[3], l[4]); }
+    for (const t of this.level.tables) if (t.deck === this.deck) add(t.x, t.y + 3.3, t.z + 1, "#FFE6BE", 1.15, 5, 0); // every table is an island of light
+  }
+
+  // ───────────── painted surfaces ─────────────
+  private plane(w: number, h: number, mat: THREE.Material, u0: number, v0: number, u1 = u0 + w, v1 = v0 + h) {
+    const g = this.own(new THREE.PlaneGeometry(w, h)), uv = g.getAttribute("uv") as THREE.BufferAttribute;
+    for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0);
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; this.root.add(m); return m;
+  }
+  private lit(map: THREE.Texture, o: THREE.MeshStandardMaterialParameters = {}) {
+    this.own(map); return this.own(this.rich ? new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, ...o }) : new THREE.MeshLambertMaterial({ map }));
+  }
+  private surfaces(y: number) {
+    const d = this.deck, X = HALL_X, Z = HALL_Z;
+    const gloss = d === 2 && this.rich, floor = this.lit(carpet(d), gloss ? { roughness: 0.16, metalness: 0.1, envMapIntensity: 1.3 } : d === 3 ? { roughness: 0.35 } : {});
+    const f = this.plane(X * 2, Z * 2, floor, -X, -Z); f.rotation.x = -Math.PI / 2; f.position.y = y;
+    const run = this.plane(4, 17.4, this.lit(runner(d)), 0, 0, 1, 17.4); run.rotation.x = -Math.PI / 2; run.position.set(0, y + 0.012, 3.7); if (d === 2) run.visible = false;
+    const up = this.lit(carpet(d, true));
+    for (const p of this.level.platforms) if (Math.abs(p.y - y - GALLERY) < 0.01) { const m = this.plane(p.x1 - p.x0, p.z1 - p.z0, up, p.x0, -p.z1); m.rotation.x = -Math.PI / 2; m.position.set((p.x0 + p.x1) / 2, p.y + 0.004, (p.z0 + p.z1) / 2); }
+    const wall = this.lit(wallpaper(d)), high = d === 1 || d === 2 ? 12.6 : 13;
+    for (const [x, z, r, w] of [[-X, 0, Math.PI / 2, Z * 2], [X, 0, -Math.PI / 2, Z * 2], [0, Z, Math.PI, X * 2], [0, -Z, 0, X * 2]]) {
+      if (d === 3 && z < 0) { // the wall of glass
+        const m = this.plane(X * 2, 11, this.own(seaMaterial()), 0, 0); m.position.set(0, y + 5.5, -Z); continue;
+      }
+      const m = this.plane(w, high, wall, -w / 2, 0); m.position.set(x, y + high / 2, z); m.rotation.y = r;
+    }
+    // the vault: half an ellipse from side to side
+    const seg = 28, foot = d === 1 ? 9 : 8.2, rise = [4.4, 2.4, 3.6, 3.2][d], g = this.own(new THREE.PlaneGeometry(1, 1, seg, 1)), pos = g.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i <= seg; i++) { const a = Math.PI * (1 - i / seg); for (const k of [0, 1]) pos.setXYZ(i + k * (seg + 1), Math.cos(a) * X, y + foot + Math.sin(a) * rise, k ? Z : -Z); }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    this.root.add(new THREE.Mesh(g, this.own(new THREE.MeshBasicMaterial({ map: this.own(heaven(d)), side: THREE.DoubleSide, fog: false, toneMapped: false }))));
+    const sign = neon(T.sections[d][0], d, ICON[d]), h = NAME[d][3], m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(h * sign.ratio, h)), this.own(new THREE.MeshBasicMaterial({ map: this.own(sign.tex), transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide })));
+    m.position.set(NAME[d][0], y + NAME[d][1], NAME[d][2]); m.renderOrder = 4; this.root.add(m);
+    this.movers.push((t) => { (m.material as THREE.MeshBasicMaterial).opacity = Math.sin(t * 37) > 0.985 ? 0.55 : 1; });
+  }
+
+  // ───────────── everything solid that stands still ─────────────
+  private things(y: number, glass: THREE.Material) {
+    const d = this.deck, L = LOOKS_OF[d], chunks = new Map<string, Part[]>(), clear: Part[] = [];
+    const put = (x: number, z: number, part: Part) => { const k = `${x < 0 ? 0 : 1}${z < -2 ? 0 : 1}`; (chunks.get(k) ?? chunks.set(k, []).get(k)!).push(part); };
+    const model = (name: string, m: THREE.Matrix4, x: number, z: number) => {
+      if (hasProc(name)) return put(x, z, { geo: proc(name, d), matrix: m });
+      if (!this.assets.has(name)) { this.incomplete = true; return; }
+      const g = this.assets.geometry(name, "without"), c = this.assets.geometry(name, "only");
+      if (g.index) put(x, z, { geo: g, matrix: m });
+      if (c.index) clear.push({ geo: c, matrix: m });
+    };
+    for (const o of this.level.decor) if (hallOf(o.y) === d) model(o.model, at(o.x, o.y, o.z, o.rot, o.model === "x_vent" && o.x < 0 ? -1 : 1), o.x, o.z);
+    for (const t of this.level.tables) if (t.deck === d) model(`table_${t.game}`, at(t.x, t.y, t.z), t.x, t.z);
+    const kit = (x: number, z: number, f: (k: Kit) => void) => { const k = new Kit(); f(k); if (!k.empty) put(x, z, { geo: this.own(k.done()) }); };
+
+    const bulbs: [number, number, number][] = [];
+    // the gallery: a slab with a painted edge and a row of bulbs
+    for (const p of this.level.platforms) if (Math.abs(p.y - y - GALLERY) < 0.01) {
+      const w = p.x1 - p.x0, l = p.z1 - p.z0, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2;
+      kit(cx, cz, (k) => { k.box(w, 0.26, l, cx, p.y - 0.13, cz, L.carpet[3]); k.box(w + 0.08, 0.12, l + 0.08, cx, p.y - 0.06, cz, L.trim); k.box(w + 0.05, 0.07, l + 0.05, cx, p.y - 0.25, cz, L.rail, "brass"); });
+      if (Math.min(w, l) < 2) continue;
+      const edge = w > l ? [p.z1 < HALL_Z ? p.z1 + 0.06 : 0, p.z0 > -HALL_Z ? p.z0 - 0.06 : 0].filter(Boolean).flatMap((z) => Array.from({ length: Math.floor(w / 0.45) }, (_, i): [number, number, number] => [p.x0 + 0.2 + i * 0.45, p.y - 0.16, z])) : Array.from({ length: Math.floor(l / 0.45) }, (_, i): [number, number, number] => [cx < 0 ? p.x1 + 0.06 : p.x0 - 0.06, p.y - 0.16, p.z0 + 0.2 + i * 0.45]);
+      bulbs.push(...edge);
+    }
+    for (const r of this.level.rails ?? []) if (hallOf(r.y0) === d) this.railing(kit, r, L.rail, L.post);
+    for (const r of this.level.ramps) if (r.deck === d) this.stair(kit, r, L);
+    for (const b of this.level.bounce ?? []) if (hallOf(b.y0 + 1) === d) this.pad(kit, (b.x0 + b.x1) / 2, b.y0 + 0.1, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2);
+    // floors between the ground and the gallery: the stage, the mountain of gold
+    for (const p of this.level.platforms) if (hallOf(p.y) === d) {
+      const h = p.y - y, w = p.x1 - p.x0, l = p.z1 - p.z0, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2;
+      if (d === 3 && h > 0.3 && h < 4.1 && w > 5) kit(cx, cz, (k) => { k.box(w, h, l, cx, y + h / 2, cz, "#F7B52C", "brass"); for (let i = 0; i < 16; i++) { const x = p.x0 + ((i * 0.37 + h) % 1) * w, z = p.z0 + ((i * 0.61 + h * 2) % 1) * l; if (i % 3) k.cyl(0.13, 0.13, 0.05, x, p.y + 0.02, z, "#FFD768", "brass", 10, (i % 5) * 0.25, 0, (i % 3) * 0.2); else k.box(0.42, 0.14, 0.2, x, p.y + 0.06, z, "#FFE08A", "brass", 0, i); } });
+      if (d === 2 && Math.abs(h - 0.8) < 0.01) { kit(cx, cz, (k) => { k.box(w, h, l, cx, y + h / 2, cz, "#A13C9E"); k.box(w + 0.1, 0.1, l + 0.1, cx, p.y - 0.05, cz, "#FFCB52", "brass"); for (let i = 0; i < 9; i++) k.box(w / 9 - 0.08, 0.5, 0.05, p.x0 + (i + 0.5) * (w / 9), y + 0.38, p.z1 + 0.02, i % 2 ? "#E0407B" : "#FFCB52"); k.box(w + 0.6, 0.9, 0.3, cx, y + 6.4, p.z1 - 0.1, "#E0407B"); for (let i = 0; i < 10; i++) k.ball(0.45, p.x0 + (i + 0.5) * (w / 10), y + 5.9, p.z1, i % 2 ? "#E0407B" : "#FFCB52", "matte", 1, 0.8, 0.4, 8); for (const x of [p.x0 - 0.1, p.x1 + 0.1]) k.cyl(0.55, 0.35, 5.2, x, y + 3.4, p.z1 - 0.2, "#C2356B", "matte", 9); k.box(w + 0.4, 5.6, 0.1, cx, y + 3.4, p.z0 + 0.1, "#5B2A86"); for (let i = 0; i < 12; i++) k.ball(0.09, p.x0 + 0.4 + ((i * 0.83) % 1) * (w - 0.8), y + 2.4 + ((i * 0.57) % 1) * 3, p.z0 + 0.18, "#FFE9A8", "glow", 1, 1, 0.4, 6); }); for (let i = 0; i < 18; i++) bulbs.push([p.x0 + 0.25 + i * (w / 18), p.y + 0.06, p.z1 + 0.05]); }
+    }
+    this.garlands(kit, y, bulbs);
+    for (const parts of chunks.values()) { const geo = this.own(merge(parts)); bakeLamps(geo, this.lamps); const m = new THREE.Mesh(geo, this.mat); m.receiveShadow = true; this.root.add(m); }
+    if (clear.length) { const m = new THREE.Mesh(this.own(merge(clear)), glass); m.renderOrder = 3; this.root.add(m); }
+    if (bulbs.length) this.bulbs(bulbs);
+  }
+  private railing(kit: (x: number, z: number, f: (k: Kit) => void) => void, r: { x0: number; x1: number; z0: number; z1: number; y0: number }, bar: string, post: string) {
+    const x = r.x1 - r.x0 > r.z1 - r.z0, l = x ? r.x1 - r.x0 : r.z1 - r.z0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, d = this.deck;
+    kit(cx, cz, (k) => {
+      k.to(cx, r.y0, cz, x ? 0 : Math.PI / 2);
+      k.soft(l + 0.08, 0.09, 0.13, 0, 0.98, 0, bar, 0.04, d === 1 ? "matte" : "brass"); k.box(l, 0.05, 0.05, 0, 0.12, 0, bar, d === 1 ? "matte" : "brass");
+      const n = Math.max(1, Math.round(l / (d === 2 || d === 0 ? 0.3 : 0.9)));
+      for (let i = 0; i <= n; i++) { const p = -l / 2 + (i / n) * l; if (d === 0 || d === 2) k.cyl(0.028, 0.045, 0.86, p, 0.54, 0, post, "matte", 6); else k.box(0.07, 0.96, 0.07, p, 0.48, 0, post); }
+      if (d === 1) k.box(l, 0.05, 0.05, 0, 0.55, 0, bar);
+      if (d === 3) k.box(l, 0.7, 0.02, 0, 0.5, 0, "#7FE8E0", "glow");
+    });
+  }
+  private stair(kit: (x: number, z: number, f: (k: Kit) => void) => void, r: Ramp, L: (typeof LOOKS_OF)[number]) {
+    const z = r.axis === "z", run = z ? r.z1 - r.z0 : r.x1 - r.x0, wide = z ? r.x1 - r.x0 : r.z1 - r.z0, low = Math.min(r.y0, r.y1), rise = Math.abs(r.y1 - r.y0), cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+    // built along +x going up, then turned
+    const turn = z ? (r.y1 > r.y0 ? -Math.PI / 2 : Math.PI / 2) : r.y1 > r.y0 ? 0 : Math.PI;
+    kit(cx, cz, (k) => {
+      k.to(cx, low, cz, turn);
+      const a = Math.atan2(rise, run), len = Math.hypot(rise, run);
+      if (wide < 1.4) { // a slide or a conveyor belt
+        k.box(len, 0.1, wide, 0, rise / 2 - 0.06, 0, r.slide ? [L.trim, "", "", "#FFC53A"][this.deck] || L.trim : "#27323C", "matte", 0, 0, a);
+        for (const s of [-1, 1]) k.soft(len + 0.1, 0.3, 0.1, 0, rise / 2 + 0.08, (s * wide) / 2, r.slide ? L.carpet[3] : "#FF7A2F", 0.04, "matte", 0, 0, a);
+        for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9 - 0.5; k.box(r.slide ? 0.3 : 0.14, 0.03, wide - 0.12, t * run, rise / 2 + t * rise, 0, r.slide ? L.carpet[2] : "#FFD23F", "matte", 0, 0, a); }
+        for (const t of [-0.1, 0.25, 0.45]) k.cyl(0.07, 0.07, rise * (t + 0.5), t * run, (rise * (t + 0.5)) / 2 - 0.06, 0, L.post, "matte", 8);
+        return;
+      }
+      const n = 21; for (let i = 0; i < n; i++) { const x = -run / 2 + ((i + 0.5) / n) * run, h = ((i + 1) / n) * rise; k.box(run / n + 0.02, 0.24, wide, x, h - 0.13, 0, L.carpet[3]); k.box(run / n + 0.05, 0.05, wide - 0.5, x, h, 0, i % 2 ? L.carpet[1] : L.carpet[0]); k.box(0.03, 0.04, wide, x - run / n / 2, h - 0.01, 0, L.rail, "brass"); }
+      for (const s of [-1, 1]) { k.box(len, 0.34, 0.1, 0, rise / 2 - 0.12, (s * wide) / 2, L.trim, "matte", 0, 0, a); if (z || s * (turn ? -1 : 1) < 0) { k.soft(len, 0.08, 0.1, 0, rise / 2 + 0.95, (s * wide) / 2, L.rail, 0.03, "brass", 0, 0, a); for (let i = 0; i <= 14; i++) { const t = i / 14 - 0.5; k.cyl(0.03, 0.03, 0.95, t * run, rise * (t + 0.5) + 0.46, (s * wide) / 2, L.post, "matte", 6); } } }
+    });
+  }
+  private pad(kit: (x: number, z: number, f: (k: Kit) => void) => void, x: number, y: number, z: number, r: number) {
+    kit(x, z, (k) => { k.to(x, y, z);
+      const [a, b, c] = [["#FF6B57", "#FFF3DC", "#0E8C8C"], ["#FFD23F", "#27323C", "#FF7A2F"], ["#E0407B", "#FFCB52", "#F9E7FF"], ["#25D0D0", "#CFFFF6", "#FF7FA5"]][this.deck];
+      k.ring(r, 0.13, 0, 0.12, 0, a); k.cyl(r - 0.05, r - 0.05, 0.08, 0, 0.1, 0, b, "matte", 24); k.cyl(r * 0.62, r * 0.62, 0.09, 0, 0.105, 0, c, "matte", 20); k.cyl(r * 0.3, r * 0.3, 0.1, 0, 0.11, 0, a, this.deck === 1 ? "glow" : "matte", 16);
+      for (let i = 0; i < 3; i++) { const t = (i / 3) * Math.PI * 2; k.box(0.34, 0.03, 0.12, Math.sin(t) * r * 0.8, 0.15, Math.cos(t) * r * 0.8, "#fff", "glow", 0, t); }
+    });
+  }
+  /** What hangs across the hall: lanterns, flags, chains of light. High enough to be in nobody's way. */
+  private garlands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number, bulbs: [number, number, number][]) {
+    const d = this.deck, c = LOOKS_OF[d].carpet;
+    if (d === 0 || d === 1) for (const z of [9, 2, -5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
+    if (d === 0 || d === 1) for (const [x, h, z] of HANGING[d].filter((l) => l[6])) kit(x, z, (k) => { k.to(x, y + h, z); k.cyl(0.02, 0.02, 3, 0, 1.8, 0, "#FFF8EA", "matte", 5); if (d === 0) { for (let i = 0; i < 5; i++) k.cyl(0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.18, 0, 0.36 - i * 0.18, 0, i % 2 ? "#FFE9B8" : "#FF9A6A", "glow", 14); k.cyl(0.2, 0.2, 0.08, 0, 0.5, 0, "#FFC53A", "brass"); } else { k.add(new THREE.CylinderGeometry(0.18, 0.75, 0.5, 18, 1, true), "#FF7A2F", 0, 0.3, 0).cyl(0.4, 0.4, 0.06, 0, 0.1, 0, "#FFE9B0", "glow"); } });
+    if (d === 2) kit(0, 0, (k) => { k.to(0, y + 6.6, 1.4); k.cyl(0.05, 0.05, 5, 0, 3, 0, "#FFCB52", "brass", 6); for (const [r, h, n] of [[2.3, 0, 16], [1.6, 0.9, 12], [0.9, 1.7, 8]]) { k.ring(r, 0.09, 0, h, 0, "#FFCB52", "brass"); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r; k.cyl(0.06, 0.06, 0.3, x, h + 0.22, z, "#FFF8EA", "matte", 6).ball(0.1, x, h + 0.44, z, "#FFE9A8", "glow", 0.8, 1.4, 0.8, 6).ball(0.12, x, h - 0.28, z, "#E9D8FF", "glow", 0.8, 1.5, 0.8, 6); } } k.ball(0.45, 0, -0.4, 0, "#F4E4FF", "glow", 1, 1.2, 1); });
+    if (d === 3) for (const [x, h, z, col] of HANGING[3]) kit(x, z, (k) => { k.to(x, y + h, z); k.add(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 0, 0, "glow").add(new THREE.TorusGeometry(0.8, 0.12, 6, 18), "#FFFFFF", 0, 0, 0, "glow", Math.PI / 2); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; k.cyl(0.05, 0.02, 1.5 + (i % 3) * 0.4, Math.sin(a) * 0.5, -0.8 - (i % 3) * 0.2, Math.cos(a) * 0.5, col, "glow", 5, 0.1 * Math.cos(a), 0, -0.1 * Math.sin(a)); } for (const s of [-1, 1]) k.ball(0.17, s * 0.28, 0.25, 0.72, "#fff").ball(0.09, s * 0.28, 0.25, 0.86, "#10202B"); });
+  }
+  private bulbs(list: [number, number, number][]) {
+    const one = new THREE.OctahedronGeometry(0.075), n = one.getAttribute("position").count, pos = new Float32Array(list.length * n * 3), nr = new Float32Array(list.length * n), col = new Float32Array(list.length * n * 3), src = one.getAttribute("position").array, c = new THREE.Color();
+    list.forEach(([x, y, z], i) => { c.set(["#FFE27A", "#FFF7D6", LOOKS_OF[this.deck].neon, "#FFF7D6"][i % 4]); for (let v = 0; v < n; v++) { const k = (i * n + v) * 3; pos[k] = src[v * 3] + x; pos[k + 1] = src[v * 3 + 1] + y; pos[k + 2] = src[v * 3 + 2] + z; nr[i * n + v] = i; c.toArray(col, k); } });
+    one.dispose(); const g = this.own(new THREE.BufferGeometry()); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aN", new THREE.BufferAttribute(nr, 1)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere();
+    this.root.add(new THREE.Mesh(g, this.own(bulbMaterial())));
+  }
+
+  // ───────────── what moves ─────────────
+  private moving(y: number) {
+    const add = (f: (k: Kit) => void) => { const k = new Kit(); f(k); const g = this.own(k.done()); bakeLamps(g, []); const m = new THREE.Mesh(g, this.mat); this.root.add(m); return m; };
+    if (this.deck === 1) {
+      for (let i = 0; i < 6; i++) { const m = add((k) => k.cyl(0.62, 0.62, 2.6, 0, 0, 0, "#CFE4FF", "matte", 20).cyl(0.72, 0.72, 0.4, 0, 1.2, 0, "#FF7A2F", "matte", 20).cyl(0.16, 0.16, 3, 0, 2.6, 0, "#FFD23F", "brass").ball(0.17, -0.22, 0.4, 0.58, "#fff").ball(0.17, 0.22, 0.4, 0.58, "#fff").ball(0.09, -0.2, 0.4, 0.73, "#10202B").ball(0.09, 0.24, 0.4, 0.73, "#10202B").ring(0.2, 0.04, 0, 0.1, 0.6, "#10202B", "matte", 0, 0, Math.PI, Math.PI)); this.movers.push((t) => { const s = Math.abs(Math.sin(t * 1.9 + i * 1.05)); m.position.set(-7 + i * 2.8, y + 3.8 + s * 1.9, -12.3); m.scale.set(1 + (1 - s) * 0.08, 1 - (1 - s) ** 4 * 0.16, 1); }); }
+      for (const [x, h, z, r, s, c] of [[-15.6, 7.6, -14.7, 1.7, 1, "#FFD23F"], [-13, 6.2, -14.6, 1.15, -1.5, "#FF7A2F"], [15.6, 7.6, -14.7, 1.7, -1, "#FF7A2F"], [13, 6.2, -14.6, 1.15, 1.5, "#FFD23F"], [19.7, 7.6, 9.5, 1.5, 1, "#FFD23F"], [-19.7, 7.6, 9.5, 1.5, -1, "#FF7A2F"]] as [number, number, number, number, number, string][]) {
+        const m = add((k) => { k.cyl(r * 0.82, r * 0.82, 0.24, 0, 0, 0, c, "matte", 24, Math.PI / 2); for (let i = 0; i < 12; i++) k.box(r * 0.26, r * 0.3, 0.24, Math.sin((i / 12) * Math.PI * 2) * r * 0.9, Math.cos((i / 12) * Math.PI * 2) * r * 0.9, 0, c, "matte", 0, 0, (-i / 12) * Math.PI * 2); for (const e of [-1, 1]) k.ball(r * 0.17, e * r * 0.26, r * 0.14, 0.13, "#fff").ball(r * 0.09, e * r * 0.26, r * 0.12, 0.13 + r * 0.13, "#10202B"); k.ring(r * 0.3, 0.05, 0, -r * 0.1, 0.13, "#10202B", "matte", 0, 0, Math.PI, Math.PI); });
+        m.position.set(x, y + h, z); if (Math.abs(x) > 19) m.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2; this.movers.push((t) => { m.rotation.z = Math.sin(t * 1.6 * Math.abs(s)) * 0.5 * Math.sign(s) + Math.floor((t * 1.6 * Math.abs(s)) / (Math.PI * 2)) * 0; m.position.y = y + h + Math.abs(Math.sin(t * 3.2 * Math.abs(s))) * 0.12; }); // they dance
+      }
+    }
+    if (this.deck === 0) for (let i = 0; i < 3; i++) { const m = add((k) => k.ball(0.22, 0, 0, 0, "#FFFFFF", "matte", 0.8, 0.7, 1.5).ball(0.14, 0, 0.12, 0.34, "#FFFFFF").add(new THREE.ConeGeometry(0.05, 0.2, 6), "#FF9A2F", 0, 0.1, 0.52, "matte", Math.PI / 2).box(1.1, 0.03, 0.26, 0, 0.06, 0, "#E8EEF2").box(0.3, 0.035, 0.24, 0.62, 0.06, 0, "#5C7280").box(0.3, 0.035, 0.24, -0.62, 0.06, 0, "#5C7280").ball(0.05, 0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6).ball(0.05, -0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6)); this.movers.push((t) => { const a = t * (0.24 + i * 0.05) + i * 2.1; m.position.set(Math.cos(a) * (11 + i * 2), y + 9.4 + Math.sin(t * 0.7 + i) * 0.5, Math.sin(a) * 8); m.rotation.set(0, -a, Math.sin(t * 1.4 + i) * 0.3); }); } // gulls under the dome
+  }
+
+  private album: unknown = null;
+  update(time: number, dt: number, s: GameState | null) {
+    const list = useAlbum.getState().list; if (list !== this.album) { this.album = list; this.photos(list.map((p) => p.src)); }
+    HALL_U.uTime.value = time; HALL_U.uWin.value = Math.max(0, HALL_U.uWin.value - dt * 0.5);
+    for (const f of this.movers) f(time, dt);
+    for (const x of this.screens) x.update(time, s);
+  }
+  relabel() { for (const s of this.screens) s.redraw(); }
+  dispose() { this.root.removeFromParent(); for (const g of this.geos) g.dispose(); for (const s of this.screens) s.dispose(); }
+}
+export const finaleHall = (y: number) => y >= FINALE_Y - 2;
+
+/** Pictures of the crew for the screens: filled by the world when somebody wins or loses big. */
+export const NEWS: { win?: { name: string; amount: number; color: string }; loss?: { name: string; amount: number; color: string }; call: boolean } = { call: false };
+
+/** A screen on the wall. It turns through the till, the biggest win, the biggest loss and advertising for nonsense. */
+class Screen {
+  mesh: THREE.Mesh;
+  private g: CanvasRenderingContext2D; private tex: THREE.CanvasTexture; private key = "";
+  constructor(private nr: number, width: number) {
+    const c = document.createElement("canvas"); c.width = 768; c.height = 432; this.g = c.getContext("2d")!;
+    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; slanted(this.tex);
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, width * 0.5625), new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false, fog: false }));
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, width * 0.5625 + 0.3, 0.12), new THREE.MeshBasicMaterial({ color: "#FFC53A", toneMapped: false, fog: false })); frame.position.z = -0.08; this.mesh.add(frame);
+  }
+  redraw() { this.key = ""; }
+  update(time: number, s: GameState | null) {
+    const page = NEWS.call ? 9 : (Math.floor(time / 6) + this.nr) % 4, ad = (Math.floor(time / 24) + this.nr * 2) % T.ads.length, k = [page, s?.money, s?.bill, ad, NEWS.win?.amount, NEWS.loss?.amount, page === 9 ? Math.floor(time * 6) : 0].join();
+    if (k === this.key) return; this.key = k;
+    const g = this.g, w = 768, h = 432, text = (t: string, x: number, y: number, px: number, col: string, max = w - 60) => { g.font = `700 ${px}px AbsaufenText, sans-serif`; g.fillStyle = col; g.fillText(t, x, y, max); };
+    const back = (a: string, b: string) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, w, h); g.globalAlpha = 0.12; g.fillStyle = "#fff"; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(w / 2, h / 2); g.arc(w / 2, h / 2, 600, (i / 9) * 6.283, (i / 9 + 0.055) * 6.283); g.fill(); } g.globalAlpha = 1; };
+    g.textAlign = "center"; g.textBaseline = "middle";
+    if (page === 9) { back("#35145A", "#0B4F6C"); face(g, w / 2, 190, 130, "#6BAF7B", Math.sin(time * 12) * 0.5 + 0.5, true); text(T.moray, w / 2, 385, 58, "#FFE27A"); }
+    else if (page === 0 && s) { back("#0B4F6C", "#18A999"); const f = Math.min(1, s.money / Math.max(1, s.bill)); text(T.hud.box, w / 2, 60, 42, "#CFFFF6"); text(money(s.money), w / 2, 150, 118, f >= 1 ? "#9CFF8F" : "#FFFFFF"); g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.roundRect(70, 235, w - 140, 56, 28); g.fill(); g.fillStyle = f >= 1 ? "#7BE36B" : "#FFC53A"; g.beginPath(); g.roundRect(76, 241, Math.max(44, (w - 152) * f), 44, 22); g.fill(); text(`${T.hud.bill} ${money(s.bill)}`, w / 2, 358, 60, "#FFB3A0"); }
+    else if (page === 1 && NEWS.win) { back("#FF8A1F", "#FFD23F"); face(g, 190, 220, 120, NEWS.win.color, 1); text(NEWS.win.name, 520, 130, 62, "#4A1E00", 440); text(`+${money(NEWS.win.amount)}`, 520, 240, 96, "#0B6B2E", 440); text(T.bigWin, 520, 340, 46, "#4A1E00", 440); }
+    else if (page === 2 && NEWS.loss) { back("#7A1F3D", "#E0407B"); face(g, 190, 220, 120, NEWS.loss.color, 0); text(NEWS.loss.name, 520, 130, 62, "#FFFFFF", 440); text(`−${money(NEWS.loss.amount)}`, 520, 240, 96, "#FFE27A", 440); text(T.bigLoss, 520, 340, 46, "#FFFFFF", 440); }
+    else { const [a, b, c1, c2] = [...T.ads[ad], ...[["#FF6B57", "#FFC94D"], ["#6A2C91", "#E0407B"], ["#0E8C8C", "#7FE8C8"], ["#1F4E79", "#5BD0FF"]][ad % 4]]; back(c1, c2); text(a, w / 2, 160, 82, "#FFFFFF"); text(b, w / 2, 290, 44, "#FFF8EA"); }
+    this.tex.needsUpdate = true;
+  }
+  dispose() { this.tex.dispose(); this.mesh.traverse((o) => { const m = o as THREE.Mesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); }); }
+}
+/** A diver's helmet with big eyes; `mood` 0 = in tears, 1 = beaming. As Frau Muräne it gets a long green neck instead. */
+export function face(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, mood: number, moray = false) {
+  g.save(); g.translate(x, y);
+  if (moray) { g.fillStyle = color; g.beginPath(); g.ellipse(0, 20, r * 0.8, r * 1.1, 0, 0, 7); g.fill(); g.fillStyle = "#4E8E5E"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(-r * 0.5 + i * r * 0.17, -r * 0.6 + (i % 2) * 20, 9, 0, 7); g.fill(); } g.fillStyle = "#E0407B"; g.beginPath(); g.ellipse(0, -r * 1.05, r * 0.95, r * 0.2, 0, 0, 7); g.fill(); g.fillRect(-r * 0.4, -r * 1.55, r * 0.8, r * 0.5); }
+  else { g.fillStyle = color; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = "#FFC53A"; g.lineWidth = r * 0.16; g.beginPath(); g.arc(0, 0, r * 0.74, 0, 7); g.stroke(); g.fillStyle = "#EAFBFF"; g.beginPath(); g.arc(0, 0, r * 0.7, 0, 7); g.fill(); }
+  for (const s of [-1, 1]) { g.fillStyle = "#fff"; g.strokeStyle = "#17303C"; g.lineWidth = 5; g.beginPath(); g.ellipse(s * r * 0.28, -r * 0.14, r * 0.23, r * 0.3, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#17303C"; g.beginPath(); g.arc(s * r * 0.26, -r * (moray ? 0.1 : 0.12 - 0.08 * mood), r * 0.12, 0, 7); g.fill(); }
+  g.strokeStyle = "#17303C"; g.fillStyle = "#8E2F3E"; g.lineWidth = r * 0.07; g.beginPath(); if (moray) { g.ellipse(0, r * 0.45, r * 0.42, r * (0.06 + 0.2 * mood), 0, 0, 7); g.fill(); g.fillStyle = "#fff"; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-r * 0.36 + i * r * 0.17, r * 0.4 - r * 0.16 * mood); g.lineTo(-r * 0.3 + i * r * 0.17, r * 0.56 - r * 0.1 * mood); g.lineTo(-r * 0.24 + i * r * 0.17, r * 0.4 - r * 0.16 * mood); g.fill(); } } else if (mood > 0.5) { g.arc(0, r * 0.18, r * 0.32, 0.1, Math.PI - 0.1); g.closePath(); g.fill(); g.stroke(); } else { g.arc(0, r * 0.52, r * 0.26, Math.PI + 0.2, -0.2); g.stroke(); g.fillStyle = "#5BD0FF"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * 0.36, r * 0.3, r * 0.08, r * 0.2, 0, 0, 7); g.fill(); } }
+  g.restore();
+}

@@ -7,6 +7,7 @@ import { AbsaufenRoom, handleAbsaufen } from "../server/worker";
 import { firstBill, TIDE } from "../shared/balance";
 import { PROTOCOL, SAVE_MAX, type ServerMessage } from "../shared/protocol";
 import { setup } from "./helpers";
+import OLD from "./data/saves-3.231.json";
 
 const V = String(PROTOCOL), key = makeSealer("one long secret for these tests"), sealer = () => key;
 function dial(host: RoomHost, q: Record<string, string>) {
@@ -39,7 +40,7 @@ describe("saved trips", () => {
       expect(back.state.money).toBeGreaterThanOrEqual(0);
     };
     g.toHarbour({ minutes: 3 }); check();
-    g.each({ t: "boat", on: true }); g.run(6); expect(g.room.state.phase).toBe("briefing"); check();
+    g.each({ t: "boat", on: true }); g.run(14); expect(g.room.state.phase).toBe("briefing"); check();
     g.run(9.4); expect(g.room.state.phase).toBe("round"); check();
     g.setMoney(g.room.state.bill * 3); g.each({ t: "interact", target: "bell" }); for (let i = 0; i < 60 && g.room.state.phase === "round"; i++) g.run(1);
     expect(g.room.state.phase).toBe("payday"); check(); g.each({ t: "lever" }); g.run(1.8);
@@ -49,6 +50,17 @@ describe("saved trips", () => {
     expect(seen).toEqual(["harbour", "briefing", "round", "payday", "finale", "coin"]);
   });
 
+  it("of the ship with three decks (3.231) go on in the four halls, with the same till, bill, things and pawned parts", () => {
+    for (const [name, was] of Object.entries(OLD)) {
+      const save = was.save as unknown as RoomSave, back = GameRoomCore.restore({ code: "ABCDE", send: () => undefined }, structuredClone(save))!;
+      expect([name, back.state.phase, back.state.round, back.state.money, back.state.bill]).toEqual([name, was.phase, was.round, was.money, was.bill]);
+      const ids = save.players.map((p, i) => back.join(`c${i}`, "", p.token)!); expect(ids.every(Boolean)).toBe(true);
+      for (const p of back.state.players) { expect(p.items).toEqual(["eel", "hat"]); expect(p.off).toEqual(["legs"]); }
+      const run = (sec: number) => { for (let i = 0; i < sec * 30; i++) { if (i % 60 === 0) ids.forEach((_, k) => back.message(`c${k}`, { t: "hb", at: 0 })); back.tick(); } };
+      run(2); if (back.state.phase === "harbour") { ids.forEach((_, k) => back.message(`c${k}`, { t: "boat", on: true })); run(45); }
+      expect([name, back.state.phase]).toEqual([name, "round"]); expect(back.level.tables.length).toBeGreaterThan(5);
+    }
+  });
   it("come to the founder sealed, open on another server process and nowhere else", async () => {
     const { host, b, file, token } = await founded();
     expect(b.find("save")).toBeUndefined(); // only the founder keeps it

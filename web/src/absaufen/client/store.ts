@@ -1,19 +1,20 @@
 // UI state only. Movement and animation never go through here, so walking causes no React renders.
 import { create } from "zustand";
-import type { ChoreId } from "../shared/balance";
+import { crewOf, type ChoreId } from "../shared/balance";
 import type { GameState, JobStep } from "../shared/protocol";
+import type { Clip } from "./engine/moments";
 import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
-export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "board" | "plan";
-export type FocusKind = "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret";
+export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools";
+export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
 export interface Ui {
   screen: Screen; code: string; you: string; state: GameState | null;
-  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; focus: Focus | null; locked: boolean; explore: boolean;
+  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; /** standing at a table: digits type the stake there */ near: boolean; focus: Focus | null; locked: boolean; explore: boolean;
   net: "ok" | "lost" | "gone"; tries: number; error: string; loaded: number; ready3d: boolean; talking: boolean;
   muted: string[]; voice: "off" | "on" | "denied"; links: Record<string, VoiceLink>;
   /** What lies in your gloves: "" | "ball" | "i_<item>" | … and whether the hands are full at all (also with a person). */
@@ -27,11 +28,14 @@ export interface Ui {
   /** Whom you are watching ("" = your own eyes) */ watch: string;
   /** voice: own loudness, the microphones of this device, loudness per person */ micLevel: number; mics: { id: string; name: string }[]; volumes: Record<string, number>;
   /** Picture of the round, only in the memory of this page: the own best photo, otherwise the biggest win */ picture: { src: string; round: number; amount: number; own: boolean } | null;
+  /** you sit in the pawn press */ seated: boolean;
+  /** money that flies through the picture */ cash: { id: number; pid: string; name: string; n: number; at: number }[];
+  /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
-  screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, focus: null, locked: false, explore: false,
+  screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, picture: null,
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();
@@ -45,9 +49,13 @@ export function pushNote(text: string, kind: NoteItem["kind"]) {
   if (list.at(-1)?.text === text) return;
   setUi({ notes: [...list, { id: ++serial, text, kind, at }] });
 }
+export function pushCash(pid: string, name: string, n: number) {
+  const at = Date.now(), list = ui().cash.filter((c) => at - c.at < 2600);
+  setUi({ cash: [...list, { id: ++serial, pid, name, n, at }].slice(-3) });
+}
 export const HARBOUR_WINDOWS: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan"];
 /** Watching somebody else is for people who are waiting: in the boat, at the bell or after falling asleep. */
-export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && s.players.length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
+export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && crewOf(s.players).length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
 export const waiting = (u: Ui = ui()) => { const s = u.state, p = s?.players.find((x) => x.id === u.you); return !!s && !!p && canWatch(u) && (p.asleep || s.levers.includes(p.id)); };
 /** Phases in which the figure walks. */
 export const walks = (u: Ui = ui()) => { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); };

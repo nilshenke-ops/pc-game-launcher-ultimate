@@ -8,7 +8,7 @@ import type { Action } from "../engine/input";
 
 /** Left thumb: stick. Right thumb: view (on the picture itself) and the buttons. */
 export function Touch() {
-  const zone = useRef<HTMLDivElement>(null);
+  const zone = useRef<HTMLDivElement>(null), tap = useRef({ x: 0, y: 0, at: 0 });
   const { overlay, table, focus, carrying, hand, voice, state, you, job } = useUi();
   const show = overlay === "none" && !table && state && ["round", "briefing", "harbour", "lobby"].includes(state.phase) && state.ask?.to !== you && !job, tool = hand.startsWith("i_");
   useEffect(() => {
@@ -27,7 +27,8 @@ export function Touch() {
   const hold = (key: "touchJump" | "touchCrouch") => ({ onPointerDown: () => { const w = game.world?.input; if (w) w[key] = true; }, onPointerUp: () => { const w = game.world?.input; if (w) w[key] = false; }, onPointerCancel: () => { const w = game.world?.input; if (w) w[key] = false; }, onPointerLeave: () => { const w = game.world?.input; if (w) w[key] = false; } });
   return (
     <>
-      <div className="ab-stick" ref={zone} aria-hidden="true" />
+      <div className="ab-stick" ref={zone} aria-hidden="true" onPointerDown={(e) => { if (document.pointerLockElement) game.world?.input.unlock(); tap.current = { x: e.clientX, y: e.clientY, at: document.pointerLockElement ? -1e9 : e.timeStamp }; }}
+        onPointerUp={(e) => { const t = tap.current; if (e.timeStamp - t.at < 450 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) game.world?.input.tapAt(e.clientX, e.clientY); }} />
       <div className="ab-touch" onContextMenu={(e) => e.preventDefault()}>
         <button type="button" className={`ab-t-use ${focus || carrying ? "ab-hot" : ""}`} aria-label={throwing ? T.touch.throw : T.touch.use} onPointerDown={() => (throwing ? act("throw") : game.world?.input.startUse())} onPointerUp={() => game.world?.input.endUse()} onPointerCancel={() => game.world?.input.endUse()}><Icon n={throwing ? "throw" : "hand"} size={36} /></button>
         <button type="button" className="ab-t-jump" aria-label={T.touch.jump} {...hold("touchJump")}><Icon n="jump" size={28} /></button>

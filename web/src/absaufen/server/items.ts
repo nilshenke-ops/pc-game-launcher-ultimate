@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, SONG, type ItemId, type PartId } from "../shared/balance";
+import { BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -12,7 +12,7 @@ export abstract class RoomItems extends RoomDeck {
     if (!item || p.ragdollUntil > this.now) return;
     const here = st.phase === "round" || st.phase === "briefing" || (st.phase === "payday" && item === "harpoon") || ((st.phase === "harbour" || st.phase === "lobby") && ["paddle", "crate", "jelly", "rat"].includes(item));
     if (!here) return this.tell(p, "err.notNow");
-    const amp = this.amp, name = p.pub.name;
+    const amp = this.amp, name = p.pub.name; this.usedOn = {};
     switch (item) {
       case "grate": {
         const back = Math.min(p.lastLoss, Math.floor(st.bill * ITEMS.grateMaxRatio * amp));
@@ -32,7 +32,7 @@ export abstract class RoomItems extends RoomDeck {
       case "megaphone": p.megaUntil = this.now + ITEMS.megaphoneSeconds * amp; break;
       case "glove": {
         const q = this.aimTarget(p, yaw, ITEMS.gloveRange);
-        if (q) { const dx = p.body.x - q.body.x, dz = p.body.z - q.body.z, d = Math.hypot(dx, dz) || 1; this.knock(q, (dx / d) * 11, 4, (dz / d) * 11, false); }
+        if (q) { this.usedOn.to = q.id; const dx = p.body.x - q.body.x, dz = p.body.z - q.body.z, d = Math.hypot(dx, dz) || 1; this.knock(q, (dx / d) * 11, 4, (dz / d) * 11, false); }
         else {
           const o = this.props.find((x) => !x.held && Math.hypot(x.x - p.body.x, x.z - p.body.z) < ITEMS.gloveRange && Math.abs(x.y - p.body.y) < 2);
           if (!o || p.carrying) return this.tell(p, "err.noTarget");
@@ -42,15 +42,15 @@ export abstract class RoomItems extends RoomDeck {
       }
       case "boots": p.bootsUntil = this.now + ITEMS.bootsSeconds * amp; break;
       case "bell": {
-        const spot = this.level.tables.filter((t) => t.deck === 0 && this.near(p, t.x, t.y, t.z, 6)).sort((a, b) => Math.hypot(a.x - p.body.x, a.z - p.body.z) - Math.hypot(b.x - p.body.x, b.z - p.body.z))[0];
+        const spot = this.level.tables.filter((t) => !this.dry(t) && this.near(p, t.x, t.y, t.z, 6)).sort((a, b) => Math.hypot(a.x - p.body.x, a.z - p.body.z) - Math.hypot(b.x - p.body.x, b.z - p.body.z))[0];
         if (!spot) return this.tell(p, "err.noTable");
-        this.bellUntil.set(spot.id, this.now + ITEMS.bellSeconds * amp);
+        this.usedOn.table = spot.id; this.bellUntil.set(spot.id, this.now + ITEMS.bellSeconds * amp);
         break;
       }
       case "bubble": {
         const q = this.aimTarget(p, yaw, 8);
         if (!q) return this.tell(p, "err.noTarget");
-        q.floatUntil = this.now + ITEMS.bubbleSeconds * amp; this.fx("bubble", { pid: q.id });
+        this.usedOn.to = q.id; q.floatUntil = this.now + ITEMS.bubbleSeconds * amp; this.fx("bubble", { pid: q.id });
         break;
       }
       case "hat": this.note("note.announce", { name }, "info"); this.fx("salute"); break;
@@ -68,7 +68,7 @@ export abstract class RoomItems extends RoomDeck {
         const spot = this.level.tables.find((t) => (table ? t.id === table : true) && this.near(p, t.x, t.y, t.z, 3.6)), t = spot && this.tables.find((x) => x.s.id === spot.id);
         if (!t || st.rules.noLimit) return this.tell(p, st.rules.noLimit ? "err.noLimitRule" : "err.noTable");
         if (t.s.boosts >= ITEMS.eelMax) return this.tell(p, "err.eelMax");
-        t.s.boosts++; t.s.limit = this.limitOf(t); this.fx("zap", { pid: p.id, table: t.s.id });
+        this.usedOn.table = t.s.id; t.s.boosts++; t.s.limit = this.limitOf(t); this.fx("zap", { pid: p.id, table: t.s.id });
         break;
       }
       case "fizz": if (p.pub.off.includes("mouth")) return this.tell(p, "err.noMouth"); if (p.fizzUntil > this.now) return this.tell(p, "err.active"); p.fizzUntil = this.now + ITEMS.fizzSeconds * amp; this.fx("fizz", { pid: p.id }); break;
@@ -84,25 +84,28 @@ export abstract class RoomItems extends RoomDeck {
       case "camera": if (p.cameraUntil > this.now) return this.tell(p, "err.active"); p.cameraUntil = this.now + ITEMS.cameraSeconds * amp; this.fx("camera", { pid: p.id }); break;
       case "mic": case "figure": {
         if (st.auras.some((a) => a.pid === p.id && a.kind === item)) return this.tell(p, "err.active");
-        st.auras.push({ pid: p.id, kind: item, until: this.now + (item === "mic" ? ITEMS.micSeconds : ITEMS.figureSeconds) * amp });
+        st.auras.push({ pid: p.id, kind: item, until: this.now + (item === "mic" ? ITEMS.micSeconds : ITEMS.figureSeconds) * amp, ...(item === "figure" ? { at: { x: p.body.x, y: p.body.y, z: p.body.z } } : {}) });
         if (item === "mic") p.singHit = this.now;
         this.fx(item === "mic" ? "song" : "figure", { pid: p.id });
         break;
       }
       case "hourglass": if (!this.rewind(p)) return; break;
-      case "paddle": this.onPush(p, yaw, ITEMS.paddlePush); break;
+      case "paddle": this.swing(p, yaw, ITEMS.paddlePush); break;
       case "jelly": case "rat": if (p.pub.pets.includes(item)) return this.tell(p, "err.active"); p.pub.pets.push(item); p.ratAt = this.now + ITEMS.ratSeconds; break;
     }
-    if (KEEP_ITEMS.includes(item)) { this.fx(`use_${item}`, { pid: p.id }); return; }
+    if (KEEP_ITEMS.includes(item)) { this.showUse(p, item); return; }
     this.consume(p, slot, item);
   }
 
+  /** On whom or on which table the last item was used: only for the picture. */
+  private usedOn: { to?: string; table?: string } = {};
+  private showUse(p: Player, item: ItemId) { this.fx(`use_${item}`, { pid: p.id, n: this.amp, ...this.usedOn }); this.usedOn = {}; }
   private consume(p: Player, slot: number, item: ItemId) {
     if (slot === 2) { const o = this.heldItem(p); if (o?.item === item) { this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; } }
     else p.pub.items.splice(slot, 1);
     if (this.st.phase === "round" || this.st.phase === "briefing") { this.itemsUsed += 1; this.task("items", this.itemsUsed, true); }
     this.note("note.used", { name: p.pub.name, item }, "info");
-    this.fx(`use_${item}`, { pid: p.id });
+    this.showUse(p, item);
     this.dirty = true;
   }
 
@@ -119,7 +122,7 @@ export abstract class RoomItems extends RoomDeck {
   protected remember() {
     const last = this.history.at(-1);
     if (last && this.elapsed - last.at < 1) return;
-    this.history.push({ at: this.elapsed, money: this.ledger.money + this.openStakes(), timeLeft: this.st.timeLeft, used: this.tables.filter((t) => t.s.used).map((t) => t.s.id), boosts: Object.fromEntries(this.tables.map((t) => [t.s.id, t.s.boosts])), chips: [] });
+    this.history.push({ at: this.elapsed, money: this.ledger.exact + BigInt(this.openStakes()), timeLeft: this.st.timeLeft, used: this.tables.filter((t) => t.s.used).map((t) => t.s.id), boosts: Object.fromEntries(this.tables.map((t) => [t.s.id, t.s.boosts])), chips: [] });
     if (this.history.length > 200) this.history.shift();
   }
   private rewind(p: Player): boolean {
@@ -128,7 +131,7 @@ export abstract class RoomItems extends RoomDeck {
     const target = this.elapsed - ITEMS.hourglassSeconds, s = this.history.reduce((a, b) => (Math.abs(b.at - target) < Math.abs(a.at - target) ? b : a), this.history[0]);
     if (!s) return false;
     // money that lies on the tables goes with them; the till then gets exactly the old amount
-    const now = this.ledger.money;
+    const now = this.ledger.exact;
     this.clearTables();
     if (s.money !== now) this.book("", "rewind", s.money - now);
     st.timeLeft = Math.max(st.timeLeft, s.timeLeft); this.tideTo = Math.max(this.tideTo, s.timeLeft);
@@ -136,7 +139,7 @@ export abstract class RoomItems extends RoomDeck {
     // nothing from the lost minute can be used a second time
     for (const q of this.players.values()) { q.lastLoss = q.lastWin = 0; }
     st.rewound = true; this.history = []; st.levers = []; this.closed = false;
-    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: s.money }, "info");
+    this.fx("rewind"); this.note("note.rewind", { name: p.pub.name, amount: Number(s.money) }, "info");
     return true;
   }
 
@@ -154,13 +157,13 @@ export abstract class RoomItems extends RoomDeck {
     this.takePart(p, a.part);
     this.book(p.id, "harpoon", pay);
     this.note("note.harpoon", { name: p.pub.name, amount: pay }, "good");
-    this.consume(from, slot, "harpoon");
+    this.usedOn = { to: p.id }; this.consume(from, slot, "harpoon");
   }
   protected takePart(p: Player, part: PartId) {
     p.pub.off.push(part);
     if (part === "legs") this.drop(p);
-    if ([...this.players.values()].every((x) => x.pub.off.length === 3)) this.feat("pawnCrew");
-    this.fx("part_off", { pid: p.id }); this.dirty = true;
+    if (crewOf([...this.players.values()].map((x) => x.pub)).every((x) => x.off.length === 3)) this.feat("pawnCrew");
+    this.fx("part_off", { pid: p.id, n: PART_IDS.indexOf(part) }); this.dirty = true;
   }
   /** On payday a missing sum can be covered with parts of the suit. */
   protected pawnForBill(p: Player, part: PartId) {

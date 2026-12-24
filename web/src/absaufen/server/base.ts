@@ -3,7 +3,7 @@
 import {
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
-import { lobbyLevel, type Level } from "../shared/level";
+import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
 import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
@@ -16,15 +16,15 @@ export const DT = 1 / TICK_HZ;
 export interface Player {
   id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  lastMsgAt: number; idle: boolean; ragdollUntil: number; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
   carrying: string; goneAt: number;
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
   police: boolean; hook: boolean; free: boolean; fizzUntil: number; cameraUntil: number; singHit: number; ratAt: number;
   carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; askedAt: number;
 }
-export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string }
-export interface Snap { at: number; money: number; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
+export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** ticks without moving */ still?: number }
+export interface Snap { at: number; money: bigint; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
 
 export interface RoomOptions {
   code: string;
@@ -69,26 +69,28 @@ export abstract class RoomBase {
 
   // ───────────────────────── people ─────────────────────────
   protected awakePlayers(): Player[] { return [...this.players.values()].filter((p) => p.conn !== null && !p.idle); }
+  /** real people aboard, asleep or not */
+  protected get crew() { let n = 0; for (const p of this.players.values()) if (!p.pub.bot) n++; return n; }
   protected awake(): string[] { return this.awakePlayers().map((p) => p.id); }
   protected everybody(list: string[]) { const a = this.awake(); return a.length > 0 && a.every((id) => list.includes(id)); }
   protected near(p: Player, x: number, y: number, z: number, r: number) {
     return this.opts.noRange || (Math.hypot(p.body.x - x, p.body.z - z) <= r && Math.abs(p.body.y - y) < 2.2);
   }
   protected legless(p: Player): 0 | 1 | 2 { return p.pub.off.includes("legs") ? (p.pub.mild ? 2 : 1) : 0; }
-  protected riding() { return !!this.st.departAt && this.now > this.st.departAt - 4; }
+  protected riding() { return !!this.st.departAt && this.now > this.st.departAt - TIMING.ride; }
   protected mods(p: Player): MoveMods {
     return {
-      water: this.water(), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0 || this.riding(), float: p.floatUntil > this.now,
+      water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0, boat: this.riding(), float: p.floatUntil > this.now,
       roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
     };
   }
   /** One person carries slowly; two are as quick as without a load. */
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 
-  water(): number {
-    if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds);
-    if (this.st.phase === "payday") return 0.9;
-    return -1;
+  /** Water surface in one hall (world height). */
+  water(hall = 0): number {
+    if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);
+    return hallY(hall) + (this.st.phase === "payday" ? 0.6 : -1);
   }
   protected place(p: Player, at: { x: number; y: number; z: number }) {
     const i = (p.order - 1) % 6;
@@ -103,14 +105,15 @@ export abstract class RoomBase {
     const c = this.players.get(q.carriedBy[0]);
     q.carriedBy = []; delete q.pub.carriedBy;
     if (c) { q.body.x = c.body.x - Math.sin(c.yaw) * 0.75; q.body.z = c.body.z - Math.cos(c.yaw) * 0.75; q.body.y = c.body.y + 0.2; }
-    q.body.vx = -Math.sin(yaw) * throwIt; q.body.vz = -Math.cos(yaw) * throwIt; q.body.vy = throwIt ? 2.5 : 0; q.body.grounded = false;
+    q.body.vx = -Math.sin(yaw) * throwIt; q.body.vz = -Math.cos(yaw) * throwIt; q.body.vy = throwIt ? 2.5 + throwIt * 0.25 : 0; q.body.grounded = false;
     this.dirty = true;
   }
   /** Impulse on a player; a hard hit makes them tumble. The client is told so its prediction follows. */
   protected knock(p: Player, vx: number, vy: number, vz: number, tumble: boolean) {
-    this.release(p);
+    this.release(p); this.letGo(p);
     p.body.vx = vx; p.body.vy = vy; p.body.vz = vz; p.body.grounded = false;
-    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; this.drop(p); this.fx("tumble", { pid: p.id }); }
+    if (tumble && this.now < p.safeUntil && p.ragdollUntil <= this.now) { p.body.vx *= 0.5; p.body.vz *= 0.5; return; }
+    if (tumble) { p.ragdollUntil = this.now + PLAYER.ragdoll; p.safeUntil = p.ragdollUntil + PLAYER.safe; this.drop(p); this.fx("tumble", { pid: p.id }); this.loseHelmet(p); }
   }
   /** Lets go of everything: what was held stays in the room. */
   protected drop(p: Player) {
@@ -121,17 +124,22 @@ export abstract class RoomBase {
     for (const c of this.st?.chores ?? []) if (c.by === p.id) this.onRelease(p);
   }
   protected abstract onRelease(p: Player): void;
+  protected abstract letGo(p: Player): void;
+  protected abstract loseHelmet(p: Player): void;
 
   // ───────────────────────── money ─────────────────────────
-  protected book(pid: string, reason: string, amount: number, id?: string): boolean {
+  protected book(pid: string, reason: string, amount: number | bigint, id?: string): boolean {
     const ok = this.ledger.applyTransaction({ id: id ?? this.ledger.nextId(reason), pid, reason, amount });
-    this.dirty = true;
+    this.dirty = true; if (ok && this.st.phase === "round" && amount) this.flow.set(pid, (this.flow.get(pid) ?? 0) + Number(amount));
     return ok;
   }
+  /** What everybody has put in or taken out since the last tick: it flies through the picture with the name. */
+  private flow = new Map<string, number>();
+  protected sendFlow() { if (!this.flow.size) return; for (const [pid, n] of this.flow) if (n) this.fx("cash", { pid, n }); this.flow.clear(); }
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {
@@ -153,7 +161,7 @@ export abstract class RoomBase {
   protected tell(p: Player, key: string, kind: "good" | "bad" | "info" = "bad", q?: Note["p"]) { if (p.conn) this.opts.send(p.conn, { t: "note", n: { key, p: q }, kind }); }
   protected fx(fx: string, extra?: { pid?: string; n?: number; table?: string; x?: number; y?: number; z?: number; to?: string; pair?: number[] }) { this.broadcast({ t: "fx", fx, ...extra }); }
   /** Medals live on the devices; the server only says when one is earned. */
-  protected feat(id: FeatId, pid?: string) { if (this.opts.tour) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
+  protected feat(id: FeatId, pid?: string) { if (this.opts.tour || this.st.rules.play) return; if (!pid) return this.broadcast({ t: "feat", id }); const p = this.players.get(pid); if (p?.conn) this.opts.send(p.conn, { t: "feat", id }); }
 
   /** Without a clock the round still has an inner length; stakes use it up instead of seconds. */
   protected roundLength() { return this.st.rules.minutes * 60 || TIDE.seconds; }
@@ -165,4 +173,5 @@ export abstract class RoomBase {
   /** One stake was placed: without a clock the water comes closer. */
   protected raiseTide() { if (this.tide) this.tideTo = Math.max(1, this.tideTo - this.st.roundSeconds / (TIDE.base + TIDE.stakes * Math.max(1, this.awake().length))); }
   protected get floodMarks() { return [this.st.roundSeconds * TIMING.flood1At, this.st.roundSeconds * TIMING.flood2At]; }
+  protected get lateFlood() { return this.st.roundSeconds * TIMING.flood3At; }
 }

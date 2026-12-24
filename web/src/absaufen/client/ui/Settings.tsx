@@ -16,6 +16,12 @@ const close = () => { setUi({ overlay: "none", catching: false }); if (ui().scre
 function Slider({ label, value, min = 0, max = 1, step = 0.05, unit, set }: { label: string; value: number; min?: number; max?: number; step?: number; unit?: (v: number) => string; set: (v: number) => void }) {
   return <label className="ab-slider"><span>{label}</span><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} /><output>{unit ? unit(value) : `${Math.round(value * 100)} %`}</output></label>;
 }
+/** The same value typed in as a number. */
+function Exact({ label, value, min, max, set }: { label: string; value: number; min: number; max: number; set: (v: number) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  const done = () => { const v = Number((text ?? "").replace(",", ".")); if (text !== null && v > 0) set(Math.round(Math.min(max, Math.max(min, v)) * 100) / 100); setText(null); };
+  return <input className="ab-num" type="text" inputMode="decimal" aria-label={label} data-testid="mouse-exact" value={text ?? value.toLocaleString(locale())} onChange={(e) => setText(e.target.value.slice(0, 6))} onBlur={done} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />;
+}
 const Check = ({ label, hint, on, set, id }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; id?: string }) => <label className="ab-check"><input type="checkbox" checked={on} data-testid={id} onChange={(e) => set(e.target.checked)} /><i aria-hidden="true"><Icon n="check" size={18} /></i><span>{label}{hint && <small>{hint}</small>}</span></label>;
 function Choice<V extends string | number>({ label, list, value, name, set, id }: { label: string; list: readonly V[]; value: V; name: (v: V, i: number) => string; set: (v: V) => void; id: string }) {
   return <div className="ab-choice-row"><span>{label}</span><div className={`ab-seg ab-seg-${list.length}`} role="radiogroup" aria-label={label}>{list.map((v, i) => <button key={v} type="button" role="radio" aria-checked={value === v} data-testid={`${id}-${v}`} onClick={() => { game.sound?.play("click"); set(v); }}>{name(v, i)}</button>)}</div></div>;
@@ -48,12 +54,18 @@ export function SettingsMenu() {
       <Choice id="smooth" label={t.smooth} list={["auto", "off", "on"] as const} value={c.smooth} name={(v, i) => (i ? t.smoothNames[i - 1] : t.qualities[v as "auto"])} set={(v) => c.set({ smooth: v })} />
       <Choice id="limit" label={t.limit} list={[0, 30, 60] as const} value={c.limit} name={(v) => (v ? String(v) : t.limitOff)} set={(v) => c.set({ limit: v })} />
       <Slider label={t.bright} value={c.bright} min={0.6} max={1.6} set={(v) => c.set({ bright: v })} />
-      <Slider label={t.fov} value={c.fov} min={65} max={100} step={1} unit={(v) => `${v}°`} set={(v) => c.set({ fov: v })} />
+      <Slider label={t.fov} value={c.fov} min={60} max={110} step={1} unit={(v) => `${v}°`} set={(v) => c.set({ fov: v })} />
+      <Choice id="slant" label={t.slant} list={[1, 4, 8, 16] as const} value={c.slant} name={(v) => `×${v}`} set={(v) => c.set({ slant: v })} />
+      <Check id="grain" label={t.grain} on={c.grain} set={(v) => c.set({ grain: v })} />
       <Check label={t.showTime} on={c.showTime} set={(v) => c.set({ showTime: v })} /><Check label={t.fps} on={c.fps} set={(v) => { c.set({ fps: v }); setUi({ fps: 0 }); }} />
-      <Btn kind="quiet" data-testid="graphics-reset" onClick={() => { forgetTrouble(); c.set({ quality: "auto", ...FOLLOW, bright: 1, limit: 0, fov: 80 }); }}>{t.graphicsReset}</Btn>
+      <Btn kind="quiet" data-testid="graphics-reset" onClick={() => { forgetTrouble(); c.set({ quality: "auto", ...FOLLOW, bright: 1, limit: 0, fov: 80, slant: 8, grain: false }); }}>{t.graphicsReset}</Btn>
     </>,
     controls: () => <>
-      <Slider label={t.mouse} value={c.mouse} min={0.2} max={3} step={0.1} unit={(v) => v.toLocaleString(locale(), { minimumFractionDigits: 1 })} set={(v) => c.set({ mouse: v })} />
+      <div className="ab-exact"><Slider label={t.mouse} value={c.mouse} min={0.1} max={10} step={0.1} unit={() => ""} set={(v) => c.set({ mouse: v })} /><Exact label={t.mouse} value={c.mouse} min={0.05} max={20} set={(v) => c.set({ mouse: v })} /></div>
+      <Slider label={t.wheel} value={c.wheel} min={0.2} max={4} step={0.1} unit={(v) => `×${v.toLocaleString(locale(), { minimumFractionDigits: 1 })}`} set={(v) => c.set({ wheel: v })} />
+      <Choice id="simple" label={t.simple} list={["auto", "on", "off"] as const} value={c.simple} name={(_, i) => t.simples[i]} set={(v) => { c.set({ simple: v }); game.world?.closeTable(); }} />
+      <p className="ab-small">{t.simpleHint}</p>
+      <Check id="mates" label={t.mates} hint={t.matesHint} on={c.mates} set={(v) => { c.set({ mates: v }); if (solo && state) send({ t: "mates", on: v }); }} />
       <Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} />
       <Keys />
     </>,
@@ -71,7 +83,7 @@ export function SettingsMenu() {
   };
   return (
     <div className="ab-shade"><Plate className="ab-settings" label={t.title}>
-      <header><h2>{t.title}</h2>{tour && tourSkip && <Btn kind="quiet" data-testid="menu-skip" onClick={() => { window.dispatchEvent(new Event("ab-skip")); close(); }}>{T.tour.skipStep}</Btn>}{p && <Btn kind="quiet" data-testid="leave-game" onClick={() => { if (tour) c.set({ tourDone: true }); if (sure || tour) leave(); else setSure(true); }}><Icon n="door" size={20} />{tour ? T.tour.stop : sure ? t.leaveSure : t.leave}</Btn>}<Btn kind="quiet" data-testid="open-help" onClick={() => setUi({ overlay: "book", folder: "help" })}><Icon n="book" size={20} />{T.folder.help}</Btn><Btn kind="main" data-testid="resume" onClick={close}>{screen === "game" ? t.resume : T.lobby.done}</Btn></header>
+      <header><h2>{t.title}</h2>{state?.rules.play && state.phase !== "lobby" && <Btn kind="brass" data-testid="menu-tools" onClick={() => setUi({ overlay: "tools" })}>{T.play.box}</Btn>}{tour && tourSkip && <Btn kind="quiet" data-testid="menu-skip" onClick={() => { window.dispatchEvent(new Event("ab-skip")); close(); }}>{T.tour.skipStep}</Btn>}{p && <Btn kind="quiet" data-testid="leave-game" onClick={() => { if (tour) c.set({ tourDone: true }); if (sure || tour) leave(); else setSure(true); }}><Icon n="door" size={20} />{tour ? T.tour.stop : sure ? t.leaveSure : t.leave}</Btn>}<Btn kind="quiet" data-testid="open-help" onClick={() => setUi({ overlay: "book", folder: "help" })}><Icon n="book" size={20} />{T.folder.help}</Btn><Btn kind="main" data-testid="resume" onClick={close}>{screen === "game" ? t.resume : T.lobby.done}</Btn></header>
       <nav className="ab-tabs" aria-label={t.title}>{tabs.map((x) => <button key={x} type="button" aria-current={now === x ? "page" : undefined} data-testid={`set-${x}`} onClick={() => go(x)}>{t.tabs[x]}</button>)}</nav>
       <div className="ab-page" key={now} data-page={now}>{pages[now]()}</div>
     </Plate></div>

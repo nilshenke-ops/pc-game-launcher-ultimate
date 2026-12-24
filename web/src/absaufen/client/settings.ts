@@ -14,11 +14,13 @@ export type Sharp = 0 | 0.5 | 0.75 | 1 | 1.5;
 /** These follow the quality; choosing a quality sets them back to it. */
 export const FOLLOW = { sharp: 0, shadows: "auto", particles: "auto", smooth: "auto" } as const;
 export interface Settings {
-  music: number; effects: number; voices: number; mouse: number; fov: number; invert: boolean;
+  music: number; effects: number; voices: number; mouse: number; fov: number; /** sharpness of slanted surfaces */ slant: 1 | 4 | 8 | 16; /** film grain */ grain: boolean; invert: boolean; /** how fast the wheel changes a stake */ wheel: number;
   quality: Quality | "auto"; /** share of the screen's own resolution, 0 = what the quality asks for */ sharp: Sharp;
   shadows: Auto<Shadows>; particles: Auto<Particles>; smooth: Auto<"off" | "on">; bright: number; /** pictures per second, 0 = as many as the screen shows */ limit: 0 | 30 | 60;
   lessShake: boolean; colorAid: boolean; fps: boolean;
   look: Look | null; /** saved looks, null = empty place */ looks: (Look | null)[]; hintsSeen: string[];
+  /** Tables with the small window at the edge instead of the buttons in the room; "auto" = only on phones */ simple: "auto" | "on" | "off";
+  /** two shipmates come along when playing alone */ mates: boolean;
   /** Clock in the picture; the water always shows roughly how late it is. */
   showTime: boolean;
   /** Softer drawbacks for pawned parts of the suit */
@@ -59,9 +61,9 @@ const KEY = "pgl.absaufen.settings";
 export const PROFILE = "pgl.absaufen.profile";
 const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
-  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, invert: false, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
+  music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, slant: 8, grain: false, invert: false, wheel: 1, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  simple: "auto", mates: true, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {
@@ -87,3 +89,6 @@ export const useSettings = create<Settings & { set: (p: Partial<Settings>) => vo
 /** After signing in, the profile of the account lies here. */
 export const reloadProfile = () => useSettings.setState(load());
 export const settings = () => useSettings.getState();
+const phone = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+/** Whether the tables are played in the window at the edge. */
+export const isSimple = (s: Pick<Settings, "simple"> = settings()) => s.simple === "on" || (s.simple === "auto" && phone());

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { MARKS, nextBill, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import { crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
-import { fmt, gameName, money, T, taskReward, taskText } from "../i18n";
+import { fmt, gameName, money, till, T, taskReward, taskText } from "../i18n";
 import { me, setUi, useUi, waiting } from "../store";
 import { game, leave, send } from "../game";
 import { useCaps } from "../keys";
@@ -19,7 +19,7 @@ export function Briefing() {
       <h1>{fmt(T.phases.briefingTitle, { n: s.round })}</h1>
       <p className="ab-place-name"><b>{sectionText(s.round)[0]}</b> {sectionText(s.round)[1]}</p>
       <p className="ab-big">{fmt(T.phases.briefingBill, { bill: s.bill })}</p>
-      <p>{fmt(T.phases.till, { money: s.money })}<br />{s.advance > 0 ? fmt(T.phases.advance, { amount: s.advance }) : T.phases.advanceNone}</p>
+      <p>{fmt(T.phases.till, { money: till(s) })}<br />{s.advance > 0 ? fmt(T.phases.advance, { amount: s.advance }) : T.phases.advanceNone}</p>
       <QuestLine full />
       <Tasks />
       <div className="ab-bar"><i style={{ transform: `scaleX(${Math.min(1, left / 9)})` }} /></div>
@@ -65,27 +65,37 @@ function PawnForBill({ missing }: { missing: number }) {
   );
 }
 
+/** The best scenes of the round as small films. */
+function Replay() {
+  const round = useUi((u) => u.state!.round), all = useUi((u) => u.clips), clips = all.filter((c) => c.round === round), box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let id = 0; const step = (t: number) => { box.current?.querySelectorAll("canvas").forEach((c, i) => { const f = clips[i]?.frames; if (f?.length) c.getContext("2d")!.drawImage(f[Math.min(f.length - 1, Math.floor((t / 1000) * 7) % (f.length + 4))], 0, 0); }); id = requestAnimationFrame(step); };
+    id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, [clips.length]);
+  if (!clips.length) return null;
+  return <div className="ab-replay" data-testid="replay" ref={box} aria-label={T.replay.title}>{clips.map((c) => <figure key={c.kind}><canvas width={256} height={144} /><figcaption><b>{T.replay[c.kind]}</b> {c.name} {c.kind === "flight" ? fmt(T.replay.m, { n: Math.round(c.n) }) : `${c.kind === "win" ? "+" : "−"}${money(c.n)}`}</figcaption></figure>)}</div>;
+}
 export function Payday() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft();
-  const awake = s.players.filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
-  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), bonus = surplusMarks(s.money, s.bill, section);
+  const awake = crewOf(s.players).filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
+  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), pay = (n: number) => paidMarks(n, s.rules.difficulty, s.players.length), base = pay(MARKS.base[section]), bonus = pay(MARKS.base[section] + surplusMarks(s.money, s.bill, section)) - base;
   const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    <Plate className="ab-pay">
+    <><Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(s.money)}, ${T.hud.bill} ${money(s.bill)}`}>
-        <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{money(s.money)}</b><b>{money(s.bill)}</b>
+        <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{till(s)}</b><b>{money(s.bill)}</b>
       </div>
       <p className={`ab-big ${ok ? "ab-good" : "ab-bad"}`}>{ok ? fmt(T.phases.enough, { rest }) : fmt(T.phases.missing, { missing: -rest })}</p>
-      {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: more[1][section] }) : ""}</span></p>}
+      {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: pay(MARKS.base[section] + more[1][section]) - base }) : ""}</span></p>}
       {!ok && <p>{s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}</p>}
       {!ok && !done && <PawnForBill missing={-rest} />}
       <Lever done={done} onPull={() => send({ t: "lever" })} />
       <p>{done ? T.phases.leverDone : T.phases.paydayHint}</p>
       <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={s.levers.includes(p.id) ? "ab-on" : ""}><Dot color={p.color} />{p.name}</span>)}</div>
       <p className="ab-small" role="timer">{fmt(T.phases.pulled, { a: pulled, b: awake.length })}, {fmt(T.phases.secondsLeft, { n: Math.ceil(left) })}</p>
-    </Plate>
+    </Plate></>
   );
 }
 
@@ -132,11 +142,11 @@ export function Watch() {
 export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
 
 export function Finale() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = s.players.filter((p) => !p.asleep), mine = s.votes[you];
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = crewOf(s.players).filter((p) => !p.asleep), mine = s.votes[you];
   return (
     <Plate className="ab-finale">
       <h1>{T.phases.finaleTitle}</h1>
-      <p className="ab-big">{fmt(T.phases.finaleText, { money: s.money })}</p>
+      <p className="ab-big">{fmt(T.phases.finaleText, { money: till(s) })}</p>
       <div className="ab-choice">
         <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
         <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
@@ -161,7 +171,7 @@ export function Result() {
   const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
   const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
   const rows: [string, string][] = [
-    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, money(s.money)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
+    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, till(s)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
     ...(st.best > 0 ? [[T.result.best, fmt(T.result.bestBy, { amount: st.best, name: st.bestName, game: gameName(st.bestGame) })] as [string, string]] : []),
     ...(top && top[1] > 0 && s.players.length > 1 ? [[T.result.topWin, fmt(T.result.topBy, { name: name(top[0]), amount: top[1] })] as [string, string]] : []),
     ...(low && low[1] < 0 && s.players.length > 1 ? [[T.result.topLose, fmt(T.result.topBy, { name: name(low[0]), amount: low[1] })] as [string, string]] : []),

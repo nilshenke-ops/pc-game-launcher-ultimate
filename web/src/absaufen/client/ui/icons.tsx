@@ -102,7 +102,7 @@ const UI = {
   chat: <path d="M5 7h22v14H15l-6 6v-6H5z" />,
   ping: <><path d="M16 29C9 21 7 17 7 13a9 9 0 0 1 18 0c0 4-2 8-9 16z" /><circle cx="16" cy="13" r="3" {...f} /></>,
   crown: <path d="M5 24V10l6 5 5-9 5 9 6-5v14z" />,
-  check: <path d="M6 17l7 7L26 8" />,
+  check: <path d="M6 17l7 7L26 8" />, bill: <path d="M8 4h16v24l-4-2.500-4 2.500-4-2.500-4 2.500zM12 10h8M12 15h8M12 20h4" />,
   buoy: <><circle cx="16" cy="16" r="12" /><circle cx="16" cy="16" r="5" /><path d="M7.500 7.500l5 5M24.500 7.500l-5 5M7.500 24.500l5-5M24.500 24.500l-5-5" /></>,
   qr: <><rect x="5" y="5" width="8" height="8" rx="1" /><rect x="19" y="5" width="8" height="8" rx="1" /><rect x="5" y="19" width="8" height="8" rx="1" /><path d="M19 19h3v3M27 19v.01M19 27h.01M23 27h4v-4" /></>,
   link: <><path d="M13 19l6-6" /><path d="M15 9l3-3a5.600 5.600 0 0 1 8 8l-3 3M17 23l-3 3a5.600 5.600 0 0 1-8-8l3-3" /></>,
