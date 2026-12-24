@@ -10,3 +10,6 @@
 - **Züge:** 22 m lang, passen genau in einen Bahnhof, reservieren Gleisabschnitte zwischen Signalen und wenden nur, wenn es vorwärts keinen Weg gibt.
 - **Fahrplan ändern** setzt einen fahrenden Zug an seinen letzten Bahnhof zurück.
 - **Höhlen** sind Schluchten im Höhenfeld mit aufgesetztem Dach.
+- **Einzeldatei:** eigener Bau (`vite.gezeitenwerk.config.ts`), Schriften und Rechenhelfer stecken mit in der HTML-Datei.
+- **Bauplan-Auswahl:** ein Gebäude zählt, sobald ein guter Teil im Rahmen liegt oder eine Ecke darauf gesetzt wurde.
+- **Bereichsmeldungen** schweigen in Filmszenen, damit nichts über dem Bild liegt.

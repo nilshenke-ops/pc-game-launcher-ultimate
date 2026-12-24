@@ -1,1 +1,0 @@
-{ "extends": "./tsconfig.json", "include": ["src/games/gezeitenwerk"], "compilerOptions": { "incremental": false, "composite": false, "noEmit": true } }

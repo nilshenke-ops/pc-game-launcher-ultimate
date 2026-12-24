@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:hosted": "tsc -b && VITE_HOSTED=1 vite build",
+    "build:gezeitenwerk": "vite build -c vite.gezeitenwerk.config.ts",
     "build:demo": "tsc -b && VITE_DEMO=1 vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",

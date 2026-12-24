@@ -3,15 +3,15 @@
 Nur abgehakt, was wirklich gesehen oder gemessen wurde.
 
 ## Phasen
-- [ ] 1 Fundament: Daten, Weltgenerator, Simulation, Speicherformat, Tests
-- [ ] 2 Spielbarer Kern: Gelände, Wasser, Himmel, Figur, Bauen, HUD, Website
-- [ ] 3 Gezeiten & Welt
-- [ ] 4 Volle Produktion
-- [ ] 5 Transport
-- [ ] 6 Fortschritt & Geschichte
-- [ ] 7 Leben & Klang
-- [ ] 8 Komfort
-- [ ] 9 Feinschliff
+- [x] 1 Fundament: Daten, Weltgenerator, Simulation, Speicherformat, Tests
+- [x] 2 Spielbarer Kern: Gelände, Wasser, Himmel, Figur, Bauen, HUD, Website
+- [x] 3 Gezeiten & Welt
+- [x] 4 Volle Produktion
+- [x] 5 Transport
+- [x] 6 Fortschritt & Geschichte
+- [ ] 7 Leben & Klang: Tiere fertig und gesehen; der Klang ist eingebaut, wurde aber noch nicht angehört
+- [ ] 8 Komfort: Gamepad noch nicht mit einem echten Gerät geprüft
+- [ ] 9 Feinschliff: Bildrate auf echter Grafikkarte fehlt noch
 
 ## Automatische Tests
 - [x] Rezeptgraph vollständig und in jeder Stufe erreichbar (`tests/data.test.ts`)
@@ -24,14 +24,25 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
 - [x] Kampagne per Skript von Stufe 0 bis zum Finale
 
 ## Prüfung im Spiel
-- [ ] Neues Spiel und Einführung verständlich
-- [ ] Alle 7 Regionen, alle Wetterarten, alle Tiere gesehen
-- [ ] Gezeiten: Überflutung, Pausen, Deich, trockengelegtes Becken
-- [ ] Alle Maschinen, Rezepte, Energiequellen, Transportmittel benutzbar
-- [ ] Alle Werkzeuge benutzt
-- [ ] Alle 5 Leuchttürme, Akte und Finale erreicht
-- [ ] Jedes Menü und jeder Knopf geprüft
-- [ ] Deutsch und Englisch vollständig
-- [ ] Belastungstest 500 Maschinen, Bildrate notiert
-- [ ] 30 Minuten ohne Absturz, Fehler, wachsenden Speicher
-- [ ] Keine Platzhalter
+- [x] Einführung mit echten Maus- und Tasteneingaben durchgespielt (ein Teil der Rohstoffe kam per Skript in den Rucksack)
+- [x] Alle 7 Regionen, alle 7 Wetterarten, alle 7 Tiere gesehen
+- [x] Flut, Ebbe und Springflut gesehen; Maschinenpause, Druckgehäuse und Becken laufen in `tests/sim.test.ts`
+- [ ] Deich und trockengelegtes Becken im Spiel von Hand gebaut
+- [x] 64 von 67 Gebäuden auf dem Testfeld aufgestellt; Hafen, Tidenrad und Schöpfwerk verlangen dort richtig nach Wasser
+- [x] Wattwagen, Gondel und Drachen im Spiel fahren gesehen, Züge in den Tests
+- [ ] Lastkahn, Seilrutsche und Rohrpost von Hand benutzt
+- [x] Bauen, Kopieren, Rückgängig, Wiederholen, Streichen, Bauplan speichern und einfügen, Abriss mit echten Klicks
+- [x] Alle 5 Turmszenen und das Finale gesehen; die Kampagne läuft im Test per Skript durch, noch nicht am Stück von Hand
+- [x] Alle Fenster geöffnet und angesehen
+- [ ] Jeder einzelne Knopf in jedem Fenster gedrückt
+- [x] Deutsch und Englisch vollständig (`tests/lang.test.ts`), Handygröße im Querformat angesehen
+- [x] Speichern und Laden im Browser: derselbe Stand
+- [x] 500 Maschinen, 500 Bänder, 2.000 Waren auf Bändern: 0,5 bis 1,7 ms je Simulationsschritt (erlaubt sind 50 ms), 6 bis 19 ms Rechenzeit je Bild
+- [ ] 5.000 Waren auf Bändern und Bildrate auf echter Grafikkarte (der Prüfrechner zeichnet ohne Grafikkarte)
+- [x] 30 Spielminuten im Zeitraffer: 0 Fehler, Speicher 13,9 → 15,4 MB
+- [x] Einzeldatei startet per `file://` ohne einen einzigen Netzzugriff
+
+## Bekannte Schwächen
+- In den Salzterrassen zeigen steile Stufen aus der Ferne gezackte Schatten.
+- Steht die Kamera genau waagerecht auf einer Gitterkante, war im Prüfbrowser ganz unten ein schmaler einfarbiger Streifen zu sehen.
+- Die im Auftrag genannte Spielzeit von 12 bis 20 Stunden ist geplant, aber nicht nachgemessen.

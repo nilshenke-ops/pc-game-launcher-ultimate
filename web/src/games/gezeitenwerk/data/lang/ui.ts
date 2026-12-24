@@ -128,7 +128,7 @@ ui.signtext|Text auf dem Schild|Sign text
 ui.bplocked|Baupläne gibt es ab Stufe 3.|Blueprints unlock at stage 3.
 ui.bppaste|Bauplan als Text einfügen|Paste a blueprint as text
 ui.unnamed|Ohne Namen|Unnamed
-ui.bpsize|{0} Teile|{0} parts
+ui.bpsize|Bauteile: {0}|Parts: {0}
 ui.place|Aufstellen|Place
 ui.export|Als Text|As text
 ui.import|Einlesen|Import
