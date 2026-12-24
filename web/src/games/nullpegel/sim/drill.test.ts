@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { DRILL } from "./data";
 import { Drill } from "./drill";
 import { emptyInput, Game } from "./game";
+import { MAPS } from "./map";
+import type { MapId } from "./map";
 
-const yard = () => { const g = new Game({ mode: "train", seed: 3, humans: 1 }), me = g.human()!, d = new Drill(g, me); return { g, me, d, run: (n: number, inp: Partial<ReturnType<typeof emptyInput>> = {}, each?: () => void) => { for (let i = 0; i < n; i++) { me.input = { ...emptyInput(), yaw: me.yaw, pitch: me.pitch, ...inp }; g.step(); each?.(); d.step(); g.events.length = 0; } } }; };
+const yard = () => { const g = new Game({ mode: "train", seed: 3, humans: 1 }), me = g.human()!, d = new Drill(g, me); me.yaw = 0; return { g, me, d, run: (n: number, inp: Partial<ReturnType<typeof emptyInput>> = {}, each?: () => void) => { for (let i = 0; i < n; i++) { me.input = { ...emptyInput(), yaw: me.yaw, pitch: me.pitch, ...inp }; g.step(); each?.(); d.step(); g.events.length = 0; } } }; };
 describe("nullpegel training aids", () => {
   it("sets up targets in every pose where one looks; they move, duck and never exceed the limit", () => {
     const { g, me, d, run } = yard(); run(5);
@@ -22,5 +24,11 @@ describe("nullpegel training aids", () => {
   });
   it("the recoil record holds what the weapon and the mouse did", () => {
     const { me, d, run } = yard(); run(80); run(64, { fire: true }, () => { me.pitch -= 0.001; }); expect(d.spray.length).toBeGreaterThan(5); const l = d.spray[d.spray.length - 1]; expect(l.up).toBeGreaterThan(1); expect(l.mouseUp).toBeLessThan(0);
+  });
+  for (const map of Object.keys(MAPS) as MapId[]) it(`practice on ${map}: targets stand free, look at the start and come back`, () => {
+    const g = new Game({ mode: "train", map, seed: 3, humans: 1 }), me = g.human()!, d = new Drill(g, me), t = g.players.filter((p) => p.dummy); expect(g.world.m.id).toBe(map); expect(t.length).toBeGreaterThan(5); expect(d.own.length).toBe(0);
+    expect(g.world.room(me.x, me.z, 0.34, me.y + 0.02, 1.8)).toBe(true); for (const p of t) expect(g.world.room(p.x, p.z, 0.34, p.y + 0.02, 1.8), `${p.x}/${p.z}/${p.y}`).toBe(true);
+    for (let i = 0; i < 64; i++) { d.step(); g.step(); g.events.length = 0; } t[0].alive = false; t[0].deadAt = g.time; for (let i = 0; i < 64 * 3; i++) { d.step(); g.step(); g.events.length = 0; } expect(t[0].alive).toBe(true); d.clear(); expect(g.players.filter((p) => p.dummy).length).toBe(t.length);
+    for (const p of t) expect(Math.abs(p.y - g.world.top(p.x, p.z, p.y + 0.1)), `${p.x}/${p.z}`).toBeLessThan(0.1);
   });
 });

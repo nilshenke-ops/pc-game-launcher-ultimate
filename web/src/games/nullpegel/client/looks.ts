@@ -133,4 +133,12 @@ export const LOOKS: Record<MapId, Look> = {
     marks: [], gauges: [], towers: [[80, 60, 30, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [18.6, 1.72, 30.6], at: [23, 1.9, 21], a: [19.4, 27.6, 2.5], b: [21, 27.4, 2.9] },
   },
+  // training ground on a quay yard, clear light from behind the start
+  uebungsplatz: {
+    sun: [26, 60, 60], sunColor: 0xfff1da, sunPower: 4.4, hemi: [0xbdd2ea, 0x8a8478, 0.7], ambient: 0.85, fog: [0xc6d2dc, 60, 420],
+    sand: 0, signs: [["10 M", 19.8, 35, -E, 2.4], ["20 M", 19.8, 25, -E, 2.4], ["30 M", 19.8, 15, -E, 2.4], ["38 M", 19.8, 7, -E, 2.4], ["SCHIESSBAHN", 20, 46.2, 0, 2.6], ["PARCOURS", 38, 44.2, 0, 2.6]],
+    lamps: [[37.8, 36, -E], [37.8, 16, -E]],
+    marks: [], gauges: [], towers: [[-24, 20, 26, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [33, 1.72, 47], at: [27, 1.8, 36], a: [29, 43.4, 2.5], b: [30.6, 43, 2.9] },
+  },
 };

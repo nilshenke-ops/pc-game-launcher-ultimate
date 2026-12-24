@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LOOKS } from "../client/looks";
 import { BotDirector } from "./bots";
 import { Game } from "./game";
-import { ARENAS, MAPS, SMALL, World, findPath } from "./map";
+import { ARENAS, GROUND, MAPS, SMALL, World, findPath } from "./map";
 import type { MapId } from "./map";
 
 describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
@@ -36,7 +36,7 @@ describe.each(Object.keys(MAPS) as MapId[])("nullpegel map %s", (id) => {
     expect(bad).toEqual([]);
   });
   it("bots do not get stuck", () => {
-    const g = new Game({ mode: SMALL.includes(id) ? "duo" : ARENAS.includes(id) ? "ladder" : "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; if (ARENAS.includes(id)) { while (n++ < 64 * 150) { d.update(); g.step(); } expect(d.stats.stuck).toBeLessThan(8); return; } while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
+    const g = new Game({ mode: SMALL.includes(id) ? "duo" : ARENAS.includes(id) || GROUND.includes(id) ? "ladder" : "short", map: id, seed: 11, humans: 0 }), d = new BotDirector(g, "normal"); let n = 0; if (ARENAS.includes(id) || GROUND.includes(id)) { while (n++ < 64 * 150) { d.update(); g.step(); } expect(d.stats.stuck).toBeLessThan(8); return; } while (g.round < 5 && n++ < 64 * 700) { d.update(); g.step(); }
     expect(g.round).toBe(5); expect(d.stats.stuck).toBeLessThan(8);
   }, 60000);
 });
