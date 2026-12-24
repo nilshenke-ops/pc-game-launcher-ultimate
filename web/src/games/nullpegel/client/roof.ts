@@ -1,0 +1,19 @@
+// Pitched roof on trusses, shared by the maps with halls: covering, underside, eaves, gable walls. Follows the wedge that stops people exactly.
+import type { Solid } from "../sim/world";
+import { rnd } from "./town";
+import type { Geo, Tint, V3 } from "./town";
+import { F0 } from "./village";
+import type { VillageGeo } from "./village";
+
+export interface RoofLook { cover: Geo; tint: Tint; under: Geo; underTint: Tint; wall: Geo; wallTint: Tint; edge: Tint; /** Thickness of the covering above the wedge. */ thick?: number; trusses?: boolean; vent?: Tint; /** Icicles along the eaves. */ ice?: boolean }
+export function pitched(G: VillageGeo, s: Solid, o: RoofLook) {
+  const S = G.steel, r = s.rise!, X = r.ax === "x", lo = X ? s.x0 : s.z0, hi = X ? s.x1 : s.z1, l0 = X ? s.z0 : s.x0, l1 = X ? s.z1 : s.x1, P = (v: number, y: number, l: number): V3 => X ? [v, y, l] : [l, y, v], up = r.b > r.a, base = up ? lo : hi, top = up ? hi : lo, y0 = Math.min(r.a, r.b), y1 = Math.max(r.a, r.b), len = Math.hypot(hi - lo, y1 - y0), k = (y1 - y0) / (hi - lo) * (up ? -1 : 1), q = Math.hypot(1, k), N = (g: number): V3 => X ? [g * k / q, g / q, 0] : [0, g / q, g * k / q], th = o.thick ?? 0.02;
+  const sheet = (g: Geo, off: number, sg: number, t: Tint) => { const c = [P(base, y0 + off, l0), P(top, y1 + off, l0), P(top, y1 + off, l1), P(base, y0 + off, l1)], a = [c[1][0] - c[0][0], 0, c[1][2] - c[0][2]], b = [c[3][0] - c[0][0], 0, c[3][2] - c[0][2]], uv = [[l0, 0], [l0, len], [l1, len], [l1, 0]]; if ((a[2] * b[0] - a[0] * b[2]) * sg < 0) { c.reverse(); uv.reverse(); } g.quad(c[0], c[1], c[2], c[3], N(sg), uv.flat(), t); };
+  sheet(o.cover, th, 1, o.tint); sheet(o.under, -0.12, -1, o.underTint);
+  const e = P(base, y0, l0), f = P(base, y0, l1); S.beam([e[0], y0 - 0.05, e[2]], [f[0], y0 - 0.05, f[2]], 0.22, 0.2, o.edge);
+  if (th > 0.05) { const a = P(base, y0 + th / 2, l0), b = P(base, y0 + th / 2, l1); o.cover.tube([a, b], th * 0.62, 8, o.tint); for (const l of [l0, l1]) o.cover.beam(P(base, y0 + th / 2, l), P(top, y1 + th / 2, l), 0.16, th, o.tint); } // rounded edge of the snow
+  for (const [l, sg] of [[l0 + 0.3, -1], [l1 - 0.3, 1]] as const) { const n: V3 = X ? [0, 0, sg] : [sg, 0, 0], v = [P(base, y0 - 0.1, l), P(top, y0 - 0.1, l), P(top, y1 - 0.05, l)], i = v.map((p) => o.wall.vert(p, n, X ? p[0] : p[2], p[1], o.wallTint)), a = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], b = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]], d = (a[1] * b[2] - a[2] * b[1]) * n[0] + (a[0] * b[1] - a[1] * b[0]) * n[2]; o.wall.idx.push(i[0], i[d > 0 ? 1 : 2], i[d > 0 ? 2 : 1]); const m = n.map((c) => -c) as V3, j = v.map((p) => o.wall.vert([p[0] + m[0] * 0.02, p[1], p[2] + m[2] * 0.02], m, X ? p[0] : p[2], p[1], o.wallTint)); o.wall.idx.push(j[0], j[d > 0 ? 2 : 1], j[d > 0 ? 1 : 2]); S.beam(P(base, y0, l + sg * 0.3), P(top, y1, l + sg * 0.3), 0.08, 0.26, o.edge); }
+  if (o.trusses) { const n = Math.round((l1 - l0) / 4.4); for (let i = 1; i < n; i++) { const l = l0 + (l1 - l0) * i / n, w = top + (base - top) * 0.97, m = (top + w) / 2, ym = (y0 + y1) / 2, B = (a: V3, b: V3, x: number, y = x) => S.beam(a, b, x, y, o.edge); B(P(w, y0 - 0.2, l), P(top, y1 - 0.24, l), 0.12, 0.16); B(P(w, y0 - 0.2, l), P(top, y0 - 0.2, l), 0.1, 0.12); B(P(top, y0 - 0.2, l), P(top, y1 - 0.24, l), 0.08); B(P(top, y0 - 0.2, l), P(m, ym - 0.2, l), 0.07); B(P(m, y0 - 0.2, l), P(m, ym - 0.2, l), 0.07); } }
+  if (o.vent && up) S.box(F0, X ? top - 0.7 : l0 + 1.5, X ? top + 0.7 : l1 - 1.5, y1 - 0.15, y1 + 0.55, X ? l0 + 1.5 : top - 0.7, X ? l1 - 1.5 : top + 0.7, o.vent);
+  if (o.ice) for (let l = l0 + 0.2, i = 0; l < l1; l += 0.16 + rnd(i, l0) * 0.35, i++) { const h = 0.08 + rnd(i, base) ** 2 * 0.42, p = P(base, y0 - 0.12, l); G.snow.lathe(p[0], p[2], [[0, p[1] - h], [0.028, p[1]]], 5, [1.1, 1.15, 1.2, 2]); }
+}

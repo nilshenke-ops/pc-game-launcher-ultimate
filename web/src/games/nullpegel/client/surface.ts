@@ -83,7 +83,19 @@ const DUNE = `
   else npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, vWp.xz / uDim).r) * 0.8;
   float wet = smoothstep(-0.15, -1.3, vWp.y + (mid - 0.5) * 0.35); npC *= mix(vec3(1.0), vec3(0.46, 0.45, 0.45), wet); npX.z = mix(npX.z, 0.30 + fine * 0.35, wet * 0.85); npC *= 1.0 - npOcc * 0.42; }
 `;
-const FRAG = { dune: DUNE, steel: STEEL, wet: WET, paint: PAINT, brick: BRICK, ground: GROUND, plain: PLAIN };
+// snow and ice. The fourth tint value: 0 = untouched, up to 1 = trodden down and grey, 2 = ice with cracks and snow blown over it
+const SNOW = `
+{ vec3 n = normalize(vWn); vec2 q = vWp.xz, u = abs(n.y) > 0.5 ? q : vec2(q.x + q.y, vWp.y); float top = smoothstep(0.55, 0.95, n.y), big = npF(q * 0.13), mid = npF(q * 0.7 + 9.0), fine = npF(u * 5.0), l = dot(texture2D(map, u / 2.6).rgb, vec3(0.33));
+  npX = texture2D(normalMap, u / 1.9).xyz; npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, q / uDim).r) * top;
+  vec3 snow = vec3(0.66, 0.705, 0.775) * (0.86 + big * 0.18 + mid * 0.08) * (0.92 + l * 0.2);
+  if (vTint.a > 1.5) { float a = abs(npN(q * 0.42 + 3.0) - 0.5), b = abs(npN(q * 1.15 + mid * 0.8) - 0.5), w = fwidth(q.x) + fwidth(q.y), crack = max(1.0 - smoothstep(0.0, 0.006 + w * 0.12, a), 0.6 * (1.0 - smoothstep(0.0, 0.008 + w * 0.25, b))) * (1.0 - smoothstep(0.1, 0.5, w));
+    vec3 ice = mix(vec3(0.17, 0.29, 0.35), vec3(0.36, 0.50, 0.56), big * 0.6 + fine * 0.4); ice = mix(ice, vec3(0.62, 0.72, 0.77), crack); float cover = smoothstep(0.50, 0.66, big * 0.55 + mid * 0.42 + fine * 0.10 + npOcc * 0.22) * top; if (vTint.a > 2.5) { cover = top * 0.25; ice = mix(vec3(0.40, 0.60, 0.68), vec3(0.62, 0.77, 0.82), fine); }
+    npC = mix(ice, snow, cover); npX.xy = mix(mix(vec2(0.5), npX.xy, 0.22), npX.xy, cover); npX.z = mix(0.13 + fine * 0.2, 0.75, cover); }
+  else { float tread = smoothstep(0.40, 0.66, vTint.a * 0.72 + (mid - 0.5) * 0.55 + (big - 0.5) * 0.7 - npOcc * 0.45) * top; vec2 g = vec2(npN(q * 3.4), npN(q * 3.4 + 5.0)) - 0.5; npX.xy = mix(vec2(0.5), npX.xy, 0.55) + g * (0.10 + tread * 0.42);
+    npC = mix(snow, vec3(0.385, 0.405, 0.435) * (0.72 + fine * 0.5), tread * 0.66); npX.z = mix(0.8, 0.46 + fine * 0.3, tread); }
+  npC *= vTint.rgb; npC *= 1.0 - npOcc * 0.30; }
+`;
+const FRAG = { snow: SNOW, dune: DUNE, steel: STEEL, wet: WET, paint: PAINT, brick: BRICK, ground: GROUND, plain: PLAIN };
 export interface SurfOpts extends THREE.MeshStandardMaterialParameters { kind?: keyof typeof FRAG; second?: Surface; occ?: THREE.Texture | null; dim?: [number, number]; bump?: number }
 /** Standard material fed by a scanned surface: colour texture + texture with normal (R,G) and roughness (B). Tint comes from the vertices (vec4: rgb + amount). */
 export function surf(name: Surface, o: SurfOpts = {}) {

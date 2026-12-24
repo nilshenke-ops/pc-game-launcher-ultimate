@@ -9,7 +9,7 @@ import { plate, spray } from "./textures";
 import { crate, frameAt, rnd, shade, wallFrame } from "./town";
 import type { Frame, Geo, Stamps, Tint, V3 } from "./town";
 
-export type VillageGeo = Record<"brick" | "brick2" | "thatch" | "concrete" | "klinker" | "grass" | "floor" | "roof" | "planks" | "boards" | "paint" | "beams" | "cloth" | "metal" | "iron" | "glass" | "stone" | "steel" | "glow" | "sand", Geo>;
+export type VillageGeo = Record<"brick" | "brick2" | "thatch" | "concrete" | "klinker" | "grass" | "floor" | "roof" | "planks" | "boards" | "paint" | "beams" | "cloth" | "metal" | "iron" | "glass" | "stone" | "steel" | "glow" | "sand" | "snow", Geo>;
 export interface Site { w: World; geo: VillageGeo; look: Look; stamps: Stamps; pictures: THREE.Mesh[]; group: THREE.Group; bulbs: V3[]; /** Called with the time for every picture. */ ticks?: ((t: number) => void)[] }
 export const F0 = frameAt(0, 0, 0);
 const PAINT: Tint = [0.80, 0.79, 0.74, 0], GREEN: Tint = [0.045, 0.17, 0.10, 0], BLUE: Tint = [0.06, 0.16, 0.30, 0], TAR: Tint = [0.5, 0.42, 0.36, 0], STEEL: Tint = [0.9, 1.0, 1.05, 0];

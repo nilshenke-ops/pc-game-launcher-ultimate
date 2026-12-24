@@ -172,7 +172,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 - [x] 4. **Plattform**: Bohrinsel mit zwei übereinanderliegenden Zielen, Sturm
 - [x] 5. **Leuchtfeuer**: Insel mit Leuchtturm, Bunker und Dünen, Abendlicht
 - [x] 6. **Zeche**: Kokerei mit Förderbändern, Rost und Dampf
-- [ ] 7. **Winterhafen**: vereister Fischereihafen mit Markthalle, Schnee
+- [x] 7. **Winterhafen**: vereister Fischereihafen mit Markthalle, Schnee
 - [ ] **2 Geiselkarten**, **2 kleine Karten** für 2 gegen 2, **2 Karten** für das Wettrüsten
 - [ ] **15 kleine Arenen** für den Modus „Sturmlauf“
 - [ ] **Trainingsgelände** und Übungsmodus auf jeder Karte
