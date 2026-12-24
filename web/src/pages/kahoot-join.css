@@ -40,3 +40,21 @@
 .khb-swatch.c3 { background: #26890c; }
 .khb-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .khb-answer-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+
+/* Kahoot-Bots: quiz of the running game with its solutions */
+.khq-empty { margin: 0; }
+.khq-title { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+.khq-note { margin: 2px 0 10px; }
+.khq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 520px; overflow: auto; }
+.khq-item { padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(var(--surface-rgb), .45); display: grid; gap: 6px; }
+.khq-head { display: flex; align-items: center; gap: 8px; }
+.khq-num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: rgba(var(--primary-rgb), .2); color: var(--text); font-weight: 800; font-size: .78rem; }
+.khq-type { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.khq-question { font-weight: 600; overflow-wrap: anywhere; }
+.khq-desc { font-size: .88rem; overflow-wrap: anywhere; }
+.khq-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.khq-choice { display: flex; align-items: flex-start; gap: 6px; font-size: .9rem; color: var(--muted); }
+.khq-choice span { overflow-wrap: anywhere; }
+.khq-choice.correct { color: #34d399; font-weight: 700; }
+.khq-choice.correct svg { flex: none; margin-top: 3px; }
+.khq-solution { font-size: .9rem; overflow-wrap: anywhere; }

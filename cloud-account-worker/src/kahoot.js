@@ -5,6 +5,9 @@
 //   (the relay needs the request header "Upgrade: websocket")
 //   POST /api/kahoot/disconnect {pin, token, cid, cometSessionId}
 //                                                -> releases an old controller at Kahoot (after a lost connection)
+//   GET  /api/kahoot/quiz?gameId=<UUID>          -> { ok, pending, quizId?, quiz? } quiz of the live game with answers
+//                                                   (pending: no player has answered yet, so Kahoot does not tell
+//                                                   which quiz is played)
 //
 // Why through the worker:
 //   - A browser cannot read the x-kahoot-session-token header of kahoot.it from another origin (CORS), and cannot
@@ -14,7 +17,7 @@
 //     fallback, but the bots no longer use it: in production Cloudflare's outbound WebSocket lost Kahoot's
 //     loginResponse frame, so a relayed bot never got past the login.
 //
-// Both endpoints share one rate-limit budget per IP (sliding minute, D1 table kahoot_hits; in-memory fallback
+// All endpoints share one rate-limit budget per IP (sliding minute, D1 table kahoot_hits; in-memory fallback
 // without D1). The relay only accepts allowed browser origins (see relayOriginAllowed), so foreign websites cannot
 // use the worker as a detour to kahoot.it. Nothing else is stored; the PIN is only passed through to kahoot.it.
 
@@ -228,6 +231,64 @@ function forwardClose(peer, ev) {
     if (CLOSE_CODES_OK(ev?.code)) peer.close(ev.code, typeof ev.reason === "string" ? ev.reason : "");
     else peer.close();
   } catch { try { peer.close(); } catch { /* already closed */ } }
+}
+
+// ------------------------------------------------------------------ quiz of a live game
+
+const GAME_ID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Loads the quiz of a running game for the bot page. Kahoot's game events (a public endpoint, keyed by the game id
+ * every player receives on joining) name the quiz id (kahootId) of the live game as soon as one answer or timeout
+ * exists; the quiz details at play.kahoot.it then contain the questions and correct answers. Both hosts are only
+ * readable server-side (CORS), so the browser goes through this worker. Shares the rate-limit budget with session,
+ * relay socket and disconnect.
+ */
+export async function handleKahootQuiz(request, env, url, fetcher = fetch) {
+  const cors = corsHeaders(request, env, "GET, OPTIONS");
+  const json = (body, status, extra) => jsonResponse(body, status, cors, extra);
+  const fail = (error, message, status, extra) => failResponse(error, message, status, cors, extra);
+
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (url.pathname !== "/api/kahoot/quiz") return fail("not-found", "Unbekannter Pfad.", 404);
+  if (request.method !== "GET") return fail("method-not-allowed", "Diese Aktion ist nur per GET verfügbar.", 405);
+  const gameId = (url.searchParams.get("gameId") ?? "").trim();
+  if (!GAME_ID_RX.test(gameId)) return fail("invalid-game", "Ungültige Spiel-ID.", 400);
+
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (!(await allowHit(env, ip, Date.now()))) return fail("rate-limited", MSG_RL, 429, RL_HEADERS);
+  const timeout = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) : undefined;
+
+  let res;
+  try {
+    res = await fetcher(`https://apis.kahoot.it/gameplay-services/events/v1/game/${gameId}/answers`, {
+      headers: { "User-Agent": UA, Accept: "application/json", "Accept-Language": "en-US,en;q=0.8", Origin: "https://play.kahoot.it", Referer: "https://play.kahoot.it/" },
+      signal: timeout,
+    });
+  } catch {
+    return fail("upstream-unreachable", "Kahoot ist nicht erreichbar.", 502);
+  }
+  if (!res.ok) return fail("upstream-error", `Kahoot antwortet mit Fehler ${res.status}.`, 502);
+  let events = null;
+  try { events = await res.json(); } catch { events = null; }
+  if (!Array.isArray(events)) return fail("upstream-error", "Kahoot hat keine Spieldaten geliefert.", 502);
+  const kahootId = events.map((e) => (e && typeof e.kahootId === "string" ? e.kahootId : "")).find((id) => GAME_ID_RX.test(id)) ?? "";
+  if (!kahootId) return json({ ok: true, pending: true }, 200);
+
+  let quizRes;
+  try {
+    quizRes = await fetcher(`https://play.kahoot.it/rest/kahoots/${kahootId}?checkValid=true`, {
+      headers: { "User-Agent": UA, Accept: "application/json", "Accept-Language": "en-US,en;q=0.8" },
+      signal: timeout,
+    });
+  } catch {
+    return fail("upstream-unreachable", "Kahoot ist nicht erreichbar.", 502);
+  }
+  if (!quizRes.ok) return fail("upstream-error", `Kahoot antwortet mit Fehler ${quizRes.status}.`, 502);
+  let quiz = null;
+  try { quiz = await quizRes.json(); } catch { quiz = null; }
+  if (!quiz || !Array.isArray(quiz.questions)) return fail("upstream-error", "Kahoot hat kein Quiz geliefert.", 502);
+  return json({ ok: true, pending: false, quizId: kahootId, quiz: { uuid: typeof quiz.uuid === "string" ? quiz.uuid : kahootId, title: typeof quiz.title === "string" ? quiz.title : "", description: typeof quiz.description === "string" ? quiz.description : "", questions: quiz.questions } }, 200);
 }
 
 // ------------------------------------------------------------------ releasing an old controller

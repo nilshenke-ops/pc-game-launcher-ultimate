@@ -1,13 +1,13 @@
 // Kahoot bots: challenge/token decoding, the join state machine against a fake WebSocket, and the worker's session proxy.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS modules of the worker
-import { handleKahoot, handleKahootDisconnect, handleKahootSocket } from "../../../cloud-account-worker/src/kahoot.js";
+import { handleKahoot, handleKahootDisconnect, handleKahootQuiz, handleKahootSocket } from "../../../cloud-account-worker/src/kahoot.js";
 // @ts-expect-error plain JS entry of the worker
 import worker from "../../../cloud-account-worker/src/index.js";
 import {
   BotError, KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, botSocketUrl, browserBotDeps, combineSessionToken, duplicateBotName, evalArithmetic,
   fetchKahootSession, kahootSocketUrl, numberedBotNames, parseBotCount, parseKahootQuestion, pickBotChoice, pickJumbleOrder, pickMultiChoices,
-  pickPinPoint, pickScaleValue, pickSliderValue, pickTextAnswer, solveChallenge,
+  parseKahootQuiz, pickPinPoint, pickScaleValue, pickSliderValue, pickTextAnswer, solveChallenge,
   type AnswerSettings, type BotDeps, type BotSocket, type BotStatus,
 } from "./kahoot-bots";
 
@@ -657,6 +657,71 @@ describe("KahootBot: Antworten", () => {
     expect(h.answers()).toHaveLength(11);
   });
 
+  it("nutzt die Lösungen aus dem geladenen Quiz und meldet die Spiel-ID", async () => {
+    const quiz = parseKahootQuiz({
+      uuid: "q-1", title: "Quiz", questions: [
+        { type: "quiz", layout: "CLASSIC", question: "Q0", choices: [{ answer: "a", correct: false }, { answer: "b", correct: false }, { answer: "c", correct: true }, { answer: "d", correct: false }] },
+        { type: "quiz", layout: "TRUE_FALSE", question: "Q1", choices: [{ answer: "True", correct: true }, { answer: "False", correct: false }] },
+        { type: "open_ended", question: "Q2", choices: [{ answer: "Griechenland", correct: true }, { answer: "Hellas", correct: true }] },
+        { type: "slider", question: "Q3", choiceRange: { start: 0, end: 100, step: 1, correct: 42 } },
+        { type: "pin_it", question: "Q4", imageMetadata: { width: 100, height: 100 }, choiceShapes: [{ type: "polygon", points: [{ x: 40, y: 20 }, { x: 60, y: 20 }, { x: 60, y: 40 }, { x: 40, y: 40 }] }] },
+        { type: "survey", question: "Q5", choices: [{ answer: "A", correct: true }, { answer: "B", correct: true }] },
+        { type: "multiple_select_quiz", question: "Q6", choices: [{ answer: "a", correct: true }, { answer: "b", correct: false }, { answer: "c", correct: true }] },
+        { type: "quiz", layout: "CLASSIC", question: "Q7", choices: [{ answer: "a", correct: false }, { answer: "b", correct: false }, { answer: "c", correct: true }, { answer: "d", correct: false }] },
+      ],
+    });
+    expect(quiz).not.toBeNull();
+    const gameIds: string[] = [];
+    let settings: AnswerSettings = { mode: "auto", color: 0 };
+    const h = await joinedBot({ random: () => 0.2, answer: () => settings, quiz: () => quiz, onGameId: (id) => gameIds.push(id) });
+
+    // Join info of the lobby (packet 17) and quiz start (packet 9) both name the live game.
+    h.player(17, { gameApiId: "f6d11efb-974e-4663-aada-b2016e919d79" });
+    h.player(9, { gameId: "f6d11efb-974e-4663-aada-b2016e919d79", quizQuestionAnswers: [4, 2] });
+    expect(gameIds).toEqual(["f6d11efb-974e-4663-aada-b2016e919d79", "f6d11efb-974e-4663-aada-b2016e919d79"]);
+
+    // Classic quiz: "c" is correct at index 2 -> colour 2 (a guess would have been colour 0).
+    h.player(2, { gameBlockIndex: 0, type: "quiz", layout: "CLASSIC", numberOfChoices: 4 });
+    h.advance(375);
+    expect(h.answerContent(0)).toEqual({ type: "quiz", choice: 2, questionIndex: 0 });
+
+    // True/false: True is correct (choice 0) -> blue (colour 1), not the guessed red.
+    h.player(2, { gameBlockIndex: 1, type: "quiz", layout: "TRUE_FALSE", numberOfChoices: 2 });
+    h.advance(375);
+    expect(h.answerContent(1)).toEqual({ type: "quiz", choice: 1, questionIndex: 1 });
+
+    // Open text, slider and pin_it use the known solutions.
+    h.player(2, { gameBlockIndex: 2, type: "open_ended" });
+    h.advance(375);
+    expect(h.answerContent(2)).toEqual({ type: "open_ended", text: "Griechenland", questionIndex: 2 });
+
+    h.player(2, { gameBlockIndex: 3, type: "slider", minRange: 0, maxRange: 100, step: 1 });
+    h.advance(375);
+    expect(h.answerContent(3)).toEqual({ type: "slider", choice: 42, questionIndex: 3 });
+
+    h.player(2, { gameBlockIndex: 4, type: "pin_it" });
+    h.advance(375);
+    expect(h.answerContent(4)).toEqual({ type: "pin_it", pin: { x: 50, y: 30 }, choice: [50, 30], questionIndex: 4 });
+    expect(h.bot.status).toEqual({ state: "joined", answer: { kind: "pin", type: "pin_it", x: 50, y: 30 } });
+
+    // Polls have no solution and are still guessed.
+    h.player(2, { gameBlockIndex: 5, type: "survey", numberOfChoices: 2 });
+    h.advance(375);
+    expect(h.answerContent(5)).toEqual({ type: "survey", choice: 0, questionIndex: 5 });
+
+    // Multiple select: all correct choices instead of the guessed subset [0, 1, 2].
+    h.player(2, { gameBlockIndex: 6, type: "multiple_select_quiz", numberOfChoices: 3 });
+    h.advance(375);
+    expect(h.answerContent(6)).toEqual({ type: "multiple_select_quiz", choice: [0, 2], questionIndex: 6 });
+
+    // Manual colour still wins for coloured quiz questions.
+    settings = { mode: "manual", color: 0 };
+    h.player(2, { gameBlockIndex: 7, type: "quiz", layout: "CLASSIC", numberOfChoices: 4 });
+    h.advance(375);
+    expect(h.answerContent(7)).toEqual({ type: "quiz", choice: 0, questionIndex: 7 });
+    expect(h.answers()).toHaveLength(8);
+  });
+
   it("sendet keine Antwort mehr, wenn der Bot vorher getrennt wird", async () => {
     const h = await joinedBot({ random: () => 0.5 });
     h.player(2, { questionIndex: 0, gameBlockType: "quiz", numberOfChoices: 4 });
@@ -913,6 +978,73 @@ describe("Worker: /api/kahoot/session", () => {
     const d = await worker.fetch(new Request("https://worker.example/api/kahoot/disconnect", { method: "GET", headers: { Origin: "https://worker.example" } }), {});
     expect(d.status).toBe(405);
     expect(await d.json()).toMatchObject({ ok: false, error: "method-not-allowed" });
+  });
+});
+
+describe("Worker: /api/kahoot/quiz", () => {
+  const GID = "f6d11efb-974e-4663-aada-b2016e919d79";
+  const QID = "4a09d6af-5515-403b-9502-9fe6903234a8";
+  const url = (q: string) => new URL(`https://worker.example/api/kahoot/quiz${q}`);
+  const get = (q: string, ip: string, origin?: string) => new Request(url(q), { headers: { "cf-connecting-ip": ip, ...(origin ? { Origin: origin } : {}) } });
+  const env = { ALLOWED_ORIGINS: "*" };
+
+  it("meldet pending, solange das Spiel noch keine Antwort hat", async () => {
+    const calls: string[] = [];
+    const f = (async (u: string) => { calls.push(u); return new Response("[]", { status: 200 }); }) as unknown as typeof fetch;
+    const q = `?gameId=${GID}`;
+    const res = await handleKahootQuiz(get(q, "192.0.2.11", "https://site.example"), env, url(q), f);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await res.json()).toEqual({ ok: true, pending: true });
+    // Only the game events are asked; the quiz endpoint stays untouched without a quiz id.
+    expect(calls).toEqual([`https://apis.kahoot.it/gameplay-services/events/v1/game/${GID}/answers`]);
+  });
+
+  it("löst über die Spielereignisse die Quiz-ID auf und liefert das Quiz mit", async () => {
+    const calls: { url: string; headers: Headers }[] = [];
+    const f = (async (u: string, init?: RequestInit) => {
+      calls.push({ url: u, headers: new Headers(init?.headers) });
+      if (u.includes("/events/v1/game/")) return new Response(JSON.stringify([{ event: { type: "ANSWER" }, kahootId: QID }, { kahootId: "x" }]), { status: 200 });
+      return new Response(JSON.stringify({ uuid: QID, title: "Orte", description: "D", questions: [{ type: "quiz", question: "Q", choices: [] }], extra: "drop" }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const q = `?gameId=${GID}`;
+    const res = await handleKahootQuiz(get(q, "192.0.2.12"), env, url(q), f);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, pending: false, quizId: QID, quiz: { uuid: QID, title: "Orte", description: "D", questions: [{ type: "quiz", question: "Q", choices: [] }] } });
+    expect(calls[0].url).toBe(`https://apis.kahoot.it/gameplay-services/events/v1/game/${GID}/answers`);
+    expect(calls[0].headers.get("origin")).toBe("https://play.kahoot.it");
+    expect(calls[1].url).toBe(`https://play.kahoot.it/rest/kahoots/${QID}?checkValid=true`);
+  });
+
+  it("lehnt schlechte Anfragen ab und meldet Kahoot-Fehler", async () => {
+    const never = (async () => { throw new Error("darf nicht aufgerufen werden"); }) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get("?gameId=abc", "192.0.2.13"), env, url("?gameId=abc"), never)).status).toBe(400);
+    expect((await handleKahootQuiz(get("", "192.0.2.13"), env, url(""), never)).status).toBe(400);
+    const post = new Request(url(`?gameId=${GID}`), { method: "POST", headers: { "cf-connecting-ip": "192.0.2.13" } });
+    expect((await handleKahootQuiz(post, env, url(`?gameId=${GID}`), never)).status).toBe(405);
+    const pre = await handleKahootQuiz(new Request(url(`?gameId=${GID}`), { method: "OPTIONS", headers: { Origin: "https://worker.example" } }), env, url(`?gameId=${GID}`), never);
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get("access-control-allow-origin")).toBe("*");
+    const q = `?gameId=${GID}`;
+    const answersFail = (async () => new Response("nein", { status: 500 })) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), answersFail)).status).toBe(502);
+    const answersNoJson = (async () => new Response("kein json", { status: 200 })) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), answersNoJson)).status).toBe(502);
+    const answersOffline = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), answersOffline)).status).toBe(502);
+    const events = JSON.stringify([{ kahootId: QID }]);
+    const quizFail = (async (u: string) => u.includes("/events/") ? new Response(events, { status: 200 }) : new Response("nein", { status: 404 })) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), quizFail)).status).toBe(502);
+    const quizNoQuestions = (async (u: string) => u.includes("/events/") ? new Response(events, { status: 200 }) : new Response(JSON.stringify({ title: "kaputt" }), { status: 200 })) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), quizNoQuestions)).status).toBe(502);
+    const quizOffline = (async (u: string) => { if (u.includes("/events/")) return new Response(events, { status: 200 }); throw new Error("offline"); }) as unknown as typeof fetch;
+    expect((await handleKahootQuiz(get(q, "192.0.2.15"), env, url(q), quizOffline)).status).toBe(502);
+  });
+
+  it("wird im Worker an den Quiz-Handler weitergeleitet", async () => {
+    const res = await worker.fetch(new Request("https://worker.example/api/kahoot/quiz?gameId=abc", { headers: { "cf-connecting-ip": "192.0.2.16" } }), {});
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false, error: "invalid-game" });
   });
 });
 
