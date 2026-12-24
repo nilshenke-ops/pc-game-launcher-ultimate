@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.227.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe.
+- **NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf.
+- **NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).
+- **NULLPEGEL – Blitz:** Das letzte Bild brennt sich kurz ein, Geblendete halten die Hand vors Gesicht.
+- **NULLPEGEL – Killfeed:** Zeichen für Kopf, Wand, Rauch, blind, Sprung, ohne Zielfernrohr, Blitz-Mithilfe und Vergeltung.
+- **NULLPEGEL – Radar:** rund oder eckig, drehend oder fest, Zoom und Deckkraft. Zeigt Stockwerke, letzte bekannte Position, Rauch, Feuer und wie weit deine Schritte zu hören sind.
+- **NULLPEGEL – Fadenkreuz:** neun Formen, Vorschau auf drei Hintergründen, Code zum Weitergeben, folgt auf Wunsch dem Rückstoß.
+- **NULLPEGEL – Einstellungen:** Mausempfindlichkeit aus anderen Shootern übernehmen, Mausweg in Zentimetern, gedämpfter Blitz, kein Blut, weniger Wackeln.
+### Verbessert
+- NULLPEGEL: Beide Karten nach den neuen Türen mit je über 200 Bot-Matches gemessen und nachgestellt.
+- NULLPEGEL: Rauch und Funken decken auf jeder Bildschirmgröße gleich viel ab.
+### Behoben
+- NULLPEGEL: Bots wichen Feuer aus einem anderen Match aus. Türen an Schleusenhaus und Werfthalle waren halb zugemauert.
+
 ## 3.226.0 – 2026-12-24
 
 ### Neu
