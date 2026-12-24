@@ -67,3 +67,10 @@ describe("nullpegel Plattform", () => {
   });
   it("nobody can stand in the sea", () => { for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) if (w.m.cells[z * w.w + x].ch === "b") for (const i of w.nav.of(x, z)) expect(w.nav.y[i]).toBeGreaterThan(-1); });
 });
+describe("nullpegel Leuchtfeuer", () => {
+  const w = new World(MAPS.leuchtfeuer()), a = w.m.sites.find((s) => s.id === "A")!, b = w.m.sites.find((s) => s.id === "B")!;
+  it("the lighthouse yard lies above the bunker and both are reached on foot", () => {
+    expect(a.y).toBe(1.5); expect(b.y ?? 0).toBe(0); const p = w.nav.path(a.center.x, a.center.z, a.y!, b.center.x, b.center.z, 0) ?? []; expect(p.length).toBeGreaterThan(12);
+  });
+  it("three bridges cross the creek", () => { let n = 0, was = false; for (let x = 0; x < w.w; x++) { const ok = w.nav.of(x, 45).some((i) => Math.abs(w.nav.y[i]) < 0.2); if (ok && !was) n++; was = ok; } expect(n).toBe(3); });
+});

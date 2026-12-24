@@ -30,6 +30,8 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Speicher:** Das Fleet liegt quer statt längs und bei Ebbe trocken genug zum Laufen. So verbindet es beide Ziele, und die Flut macht genau diesen Weg am Rundenende laut und langsam.
 - **Plattform:** keine Flut, das Meer bleibt unten. Der Druck kommt vom Wechsel zwischen den Decks. Regen und Blitze sind reine Zierde: Sie verdecken nichts, und bei „weniger Bewegung“ blitzt es nicht.
 - **Plattform ohne Ausgleich:** Über alle Stufen gewinnt der Angriff 50,9 % (204 Matches, 2332 Runden). Je Stufe schwankt es noch zwischen 42 % (leicht) und 59 % (normal). Das bleibt sichtbar statt versteckt nachgeholfen, bis die Bots überarbeitet werden.
+- **Leuchtfeuer:** Der Hof am Turm liegt anderthalb Meter über dem Strand und ist ummauert, der Bunker ist innen gegeneinander versetzt geöffnet. Beides nimmt dem Angriff die langen Sichtlinien, ohne Zugänge zu streichen. Die Sonne steht zum Spielen höher als am Himmelsbild, sonst lägen alle Wege im Schatten.
+- **Leuchtfeuer ohne Ausgleich:** Über alle Stufen gewinnt der Angriff 52,5 % (204 Matches, 2461 Runden), je Stufe zwischen 46 % (Experte) und 64 % (normal).
 - **Zollmauer auf Speicher:** Ohne sie sahen rund 140 Felder des Angriffs in die Mitte und der Angriff gewann 70 % der Runden. Mit Mauer, Tor und versetztem Waaghaus sind es ohne jeden Ausgleich 53 %.
 - **Türen:** [Benutzen] öffnet leise, Hineinlaufen stößt sie laut auf. Ein offener Flügel hält niemanden auf, damit niemand hängen bleibt. Beim Rundenstart ist alles wieder heil.
 - **Glas** hält Körper auf, aber keine Blicke. Kugeln gehen ohne Verlust hindurch, Bojen brechen es und werden langsamer.

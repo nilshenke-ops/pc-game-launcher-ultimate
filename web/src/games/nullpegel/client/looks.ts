@@ -6,6 +6,7 @@ type V3 = [number, number, number];
 export interface Look {
   /** Direction to the sun (also where it stands in the sky picture), its colour and power, sky/ground light. */
   sun: V3; sunColor: number; sunPower: number; hemi: [number, number, number]; ambient: number; fog: [number, number, number];
+  /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
   /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
@@ -22,7 +23,7 @@ const E = Math.PI / 2, S = Math.PI;
 export const LOOKS: Record<MapId, Look> = {
   // narrow old town around the lock, late morning
   siel: {
-    sun: [-52, 74, -36], sunColor: 0xfff0d6, sunPower: 4.2, hemi: [0xbfd6f2, 0x9c8262, 0.55], ambient: 0.85, fog: [0xb9cbdc, 60, 420],
+    seaLevel: -2.8, sun: [-52, 74, -36], sunColor: 0xfff0d6, sunPower: 4.2, hemi: [0xbfd6f2, 0x9c8262, 0.55], ambient: 0.85, fog: [0xb9cbdc, 60, 420],
     sand: 0.2,
     signs: [["PUMPENHALLE A", 8, 34.15, 0], ["PUMPENHALLE A", 28.15, 22, E], ["BOOTSHOF B", 61.5, 38.15, 0], ["BOOTSHOF B", 51.85, 24, -E], ["SCHLEUSENHAUS", 40, 29.85, S], ["SCHLEUSENHAUS", 40, 52.15, 0], ["KANAL", 69, 41, 0]],
     lamps: [[12, 34.15, 0], [36, 12.15, 0], [44, 12.15, 0], [28.15, 18, E], [51.85, 20, -E], [58, 38.15, 0], [36.8, 29.85, S], [35, 11.85, S]],
@@ -62,5 +63,14 @@ export const LOOKS: Record<MapId, Look> = {
     marks: [["B", 28.15, 28.6, E], ["B", 51.85, 22, -E], ["B", 34, 14.15, 0], ["A", 40, 34.85, S, 3.6], ["A", 53.85, 21.4, -E, 3.6], ["A", 40.5, 14.15, 0, 3.6]],
     gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [40.4, 5.35, 63.4], at: [40.0, 4.9, 55], a: [38.7, 58.4, 2.84], b: [41.2, 57.6, 3.49], y: 3.6 },
+  },
+  // dune island in the evening: low golden sun over the sea, pale sand, a red and white tower
+  leuchtfeuer: {
+    sun: [-50, 34, 44], sunColor: 0xffc98a, sunPower: 4.6, hemi: [0xa9bddb, 0xa88a66, 0.62], ambient: 0.85, fog: [0xcdb7a4, 70, 460],
+    sand: 0.3, sky: "dusk", seaLevel: -1.02, seaColor: 0x35606c, dry: [13.6, 38, 66.4, 53], water: 0x355a5e,
+    signs: [["BUNKER B", 53.99, 24, -E, 2.85], ["BUNKER B", 66, 38.01, 0, 2.75], ["BUNKER B", 63, 13.99, S, 2.75], ["GESCHÜTZ", 49.99, 63.2, -E, 2.35], ["WÄRTERHAUS", 28.8, 57.84, S, 2.7]],
+    lamps: [], marks: [["B", 58, 14.81, 0], ["B", 73.9, 24, -E], ["B", 54.81, 19, E], ["A", 23.99, 17.6, -E, 2.9], ["A", 7.41, 29.5, E, 2.9]],
+    gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [21.8, 3.2, 33.2], at: [16.6, 3.1, 24.8], a: [18.6, 28.9, 2.6], b: [20.7, 28.6, 3.3], y: 1.5 },
   },
 };

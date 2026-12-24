@@ -2,9 +2,9 @@
 usage: python3 fetch.py <cache dir>"""
 import concurrent.futures as cf, json, os, sys, urllib.request
 C = sys.argv[1]; UA = {"User-Agent": "asset-fetch"}
-TEX = "rough_plaster_broken plaster_stone_wall_01 beige_wall_002 clay_plaster sandstone_blocks_05 sandstone_blocks_08 old_stone_wall rustic_stone_wall cobblestone_large_01 cobblestone_floor_08 gravel_ground_01 gravelly_sand stone_floor clay_roof_tiles_02 weathered_planks medieval_wood rusty_painted_metal green_metal_rust hessian_230 medieval_red_brick red_brick_03 thatch_roof_angled concrete_wall_007 floor_klinkers_01 leafy_grass".split()
+TEX = "rough_plaster_broken plaster_stone_wall_01 beige_wall_002 clay_plaster sandstone_blocks_05 sandstone_blocks_08 old_stone_wall rustic_stone_wall cobblestone_large_01 cobblestone_floor_08 gravel_ground_01 gravelly_sand stone_floor clay_roof_tiles_02 weathered_planks medieval_wood rusty_painted_metal green_metal_rust hessian_230 medieval_red_brick red_brick_03 thatch_roof_angled concrete_wall_007 floor_klinkers_01 leafy_grass coast_sand_01".split()
 MOD = "Barrel_01 wine_barrel_01 wooden_crate_01 wooden_crate_02 old_military_crate ammo_box bolt_action_rifle_7_62 service_pistol stick_grenade machete ornate_medieval_dagger large_castle_door street_lamp_02 planter_pot_clay potted_plant_01 dutch_ship_medium hand_truck vintage_radio_transceiver shrub_01 shrub_03 searsia_lucida garden_gloves_01 wooden_lantern_01 wooden_bucket_01 wicker_basket_01 island_tree_02".split()
-HDR = "kloofendal_48d_partly_cloudy_puresky".split()
+HDR = "kloofendal_48d_partly_cloudy_puresky kloppenheim_06_puresky".split()
 def api(p): return json.load(urllib.request.urlopen(urllib.request.Request("https://api.polyhaven.com" + p, headers=UA), timeout=60))
 def get(url, path):
     if os.path.exists(path): return

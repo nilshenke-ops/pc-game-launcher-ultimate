@@ -8,7 +8,7 @@ import type { Surface } from "./assets";
 /** Blurred occupancy of everything taller than knee height – cheap, stable ambient occlusion for ground and walls. */
 export function occlusionTexture(w: World) {
   const S = 4, W = w.w * S, H = w.d * S; let a = new Float32Array(W * H), b = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = w.m.cells[Math.floor(y / S) * w.w + Math.floor(x / S)]; a[y * W + x] = w.m.style === "solids" ? (w.inside((x + 0.5) / S, Math.min(0, c.top) + 0.45, (y + 0.5) / S) ? 1 : 0) : c.ch === "w" ? 0 : Math.min(1, Math.max(0, c.top / 1.1)); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = w.m.cells[Math.floor(y / S) * w.w + Math.floor(x / S)]; a[y * W + x] = w.m.style === "solids" ? (w.inside((x + 0.5) / S, (c.ch === "x" || c.ch === "%" ? 0 : c.top) + 0.45, (y + 0.5) / S) ? 1 : 0) : c.ch === "w" ? 0 : Math.min(1, Math.max(0, c.top / 1.1)); }
   const R = 3;
   for (let pass = 0; pass < 2; pass++) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += a[y * W + Math.min(W - 1, Math.max(0, x + k))]; b[y * W + x] = s / (2 * R + 1); }
@@ -72,7 +72,18 @@ const WET = `
   float damp = smoothstep(0.30, 0.62, big * 0.6 + mid * 0.45) * vTint.a, pud = smoothstep(0.585, 0.615, big * 0.62 + mid * 0.30 + fine * 0.07 + joint * 0.03) * step(0.3, vTint.a);
   npC *= 1.0 - damp * 0.38; npX.z = mix(npX.z, 0.38, damp); npC = mix(npC, npC * 0.42, pud); npX.xy = mix(npX.xy, vec2(0.5), pud); npX.z = mix(npX.z, 0.05, pud); npC *= 1.0 - npOcc * 0.45; }
 `;
-const FRAG = { steel: STEEL, wet: WET, paint: PAINT, brick: BRICK, ground: GROUND, plain: PLAIN };
+// dune sand: laid on from three sides, wind ripples, wet and dark near the water. A negative fourth tint value marks the dunes: how much grows there
+const DUNE = `
+{ vec3 n = normalize(vWn), a = pow(abs(n), vec3(5.0)); a /= a.x + a.y + a.z; vec3 p = vWp / 2.6; bool hill = vTint.a < 0.0;
+  npC = texture2D(map, p.xz).rgb * a.y + texture2D(map, p.zy).rgb * a.x + texture2D(map, p.xy).rgb * a.z; npX = texture2D(normalMap, p.xz).xyz * a.y + texture2D(normalMap, p.zy).xyz * a.x + texture2D(normalMap, p.xy).xyz * a.z;
+  float big = npF(vWp.xz * 0.11), mid = npF(vWp.xz * 0.6 + 9.0), fine = npF(vWp.xz * 4.0 + vWp.y * 3.0), flat_ = smoothstep(0.75, 0.97, n.y);
+  npC = mix(npC, texture2D(map, p.zx * 0.31 + 0.2).rgb, 0.45 * flat_) * vTint.rgb * (0.84 + big * 0.34);
+  float w = vWp.x * 0.8 + vWp.z * 0.45 + mid * 2.4, f = w * 21.0, fade = (1.0 - smoothstep(0.5, 2.4, fwidth(f))) * flat_ * smoothstep(0.34, 0.6, npF(vWp.xz * 0.27 + 20.0)); npX.xy += vec2(0.8, -0.45) * cos(f) * 0.12 * fade; npC *= 1.0 - fade * 0.10 * (0.5 - 0.5 * sin(f));
+  if (hill) { float g = smoothstep(0.35, 0.75, -vTint.a + (mid - 0.5) * 0.5) * smoothstep(0.55, 0.85, n.y); npC = mix(npC, texture2D(uMap2, vWp.xz / 3.1).rgb * vec3(1.05, 0.92, 0.62), g * 0.62); npC *= mix(0.72 + 0.5 * npN(vec2((vWp.x + vWp.z) * 2.2, vWp.y * 5.0)), 1.0, flat_); npOcc = exp(-max(vWp.y, 0.0) * 2.6) * (1.0 - flat_) * 0.6 * step(-0.02, vWp.y); }
+  else npOcc = smoothstep(0.02, 0.62, texture2D(uOcc, vWp.xz / uDim).r) * 0.8;
+  float wet = smoothstep(-0.15, -1.3, vWp.y + (mid - 0.5) * 0.35); npC *= mix(vec3(1.0), vec3(0.46, 0.45, 0.45), wet); npX.z = mix(npX.z, 0.30 + fine * 0.35, wet * 0.85); npC *= 1.0 - npOcc * 0.42; }
+`;
+const FRAG = { dune: DUNE, steel: STEEL, wet: WET, paint: PAINT, brick: BRICK, ground: GROUND, plain: PLAIN };
 export interface SurfOpts extends THREE.MeshStandardMaterialParameters { kind?: keyof typeof FRAG; second?: Surface; occ?: THREE.Texture | null; dim?: [number, number]; bump?: number }
 /** Standard material fed by a scanned surface: colour texture + texture with normal (R,G) and roughness (B). Tint comes from the vertices (vec4: rgb + amount). */
 export function surf(name: Surface, o: SurfOpts = {}) {
