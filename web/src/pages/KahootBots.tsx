@@ -1,16 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Gamepad, RotateCcw, X } from "lucide-react";
+import { BookOpen, Bot, Check, Gamepad, RotateCcw, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { PageHead, Card, Field, Banner, Segmented } from "../components/ui";
 import {
-  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, numberedBotNames, parseBotCount, validPin,
-  type AnswerMode, type AnswerSettings, type BotAnswer, type BotColor, type BotStatus,
+  KahootBot, MAX_BOTS, MAX_NAME, botNamesFromText, browserBotDeps, duplicateBotName, fetchKahootQuiz, numberedBotNames, parseBotCount, validPin,
+  type AnswerMode, type AnswerSettings, type BotAnswer, type BotColor, type BotStatus, type KahootQuiz, type QuizQuestion,
 } from "../lib/kahoot-bots";
 import "./kahoot-join.css";
 
 interface Row extends BotStatus { id: number; name: string }
 type NameMode = "numbered" | "custom";
+type QuizView =
+  | { phase: "idle" }
+  | { phase: "waiting" }
+  | { phase: "loading" }
+  | { phase: "ready"; quiz: KahootQuiz }
+  | { phase: "error"; message: string };
 
 function describeError(s: BotStatus): string {
   switch (s.code) {
@@ -71,6 +77,59 @@ function answerTag(a: BotAnswer) {
   return <span className="khb-answer-tag">{label}</span>;
 }
 
+/** Type label shown in the quiz card. */
+function quizTypeLabel(q: QuizQuestion): string {
+  switch (q.type) {
+    case "quiz": return q.layout === "TRUE_FALSE" ? t("Richtig/Falsch") : t("Quiz");
+    case "multiple_select_quiz": return t("Mehrfachauswahl");
+    case "survey": case "poll": case "multiple_select_poll": return t("Umfrage");
+    case "jumble": return t("Puzzle");
+    case "slider": return t("Schieberegler");
+    case "open_ended": return t("Freitext");
+    case "word_cloud": return t("Wortwolke");
+    case "brainstorming": return t("Brainstorming");
+    case "scale": case "nps": return t("Skala");
+    case "drop_pin": case "pin_it": return t("Pin");
+    case "content": return t("Info-Folie");
+    default: return t("Frage");
+  }
+}
+
+/** One question in the quiz card: the text and, when the question has one, the solution. */
+function QuizItem({ q }: { q: QuizQuestion }) {
+  const choiceList = ["quiz", "multiple_select_quiz", "survey", "poll", "multiple_select_poll", "jumble"].includes(q.type);
+  const scored = q.type === "quiz" || q.type === "multiple_select_quiz";
+  const solution = (value: ReactNode) => <div className="khq-solution"><b>{t("Lösung")}:</b> {value}</div>;
+  const none = <div className="khq-solution muted">{t("Keine richtige Antwort")}</div>;
+  return (
+    <li className="khq-item">
+      <div className="khq-head">
+        <span className="khq-num">{q.index + 1}</span>
+        <span className="khq-type">{quizTypeLabel(q)}</span>
+      </div>
+      {q.question && <div className="khq-question">{q.question}</div>}
+      {q.description && <div className="khq-desc muted">{q.description}</div>}
+      {q.type === "jumble" && (q.choices.length ? solution(q.choices.map((c) => c.answer || t("Bild")).join(" → ")) : none)}
+      {choiceList && q.type !== "jumble" && (
+        q.choices.length ? (
+          <ul className="khq-choices">
+            {q.choices.map((c, i) => (
+              <li key={i} className={scored && c.correct ? "khq-choice correct" : "khq-choice"}>
+                {scored && c.correct && <Check size={13} aria-label={t("Richtige Antwort")} />}
+                <span>{c.answer || t("Bild")}</span>
+              </li>
+            ))}
+          </ul>
+        ) : none
+      )}
+      {q.type === "open_ended" && (q.correctTexts.length ? solution(q.correctTexts.join(" / ")) : none)}
+      {q.type === "slider" && (q.slider ? solution(q.slider.correct) : none)}
+      {q.type === "pin_it" && (q.pin ? solution(t("Zielfläche bei {x} % von links und {y} % von oben.", { x: q.pin.x, y: q.pin.y })) : none)}
+      {["word_cloud", "brainstorming", "scale", "nps", "drop_pin"].includes(q.type) && none}
+    </li>
+  );
+}
+
 /**
  * Bot form + bot list: game PIN, name mode (numbered or custom names), how many bots, live status per bot.
  * It sits directly on the "Kahoot beitreten" page (embedded) and is also its own page (/kahoot/bots).
@@ -86,9 +145,14 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [problem, setProblem] = useState("");
   const [starting, setStarting] = useState(false);
+  const [quizView, setQuizView] = useState<QuizView>({ phase: "idle" });
   const botsRef = useRef(new Map<number, KahootBot>());
   const runRef = useRef(0);
   const answerRef = useRef<AnswerSettings>({ mode: "auto", color: 0 });
+  // The bots read the loaded quiz on every question, so it applies from the next question on.
+  const quizRef = useRef<KahootQuiz | null>(null);
+  const quizGenRef = useRef(0);
+  const quizGameRef = useRef("");
 
   const cleanPin = pin.replace(/\D/g, "").slice(0, 10);
   const pinOk = validPin(cleanPin);
@@ -101,6 +165,7 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
 
   const disconnectAll = () => {
     runRef.current++;
+    quizGenRef.current++;
     botsRef.current.forEach((b) => b.stop());
     botsRef.current.clear();
     setRows((rs) => rs.map((r) => (r.state === "waiting" || r.state === "connecting" || r.state === "joining" || r.state === "joined" || r.state === "reconnecting" || r.state === "error" || r.state === "disconnected" ? { ...r, state: "left", code: undefined, detail: undefined } : r)));
@@ -117,9 +182,40 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
   // Leaving the page closes every bot connection.
   useEffect(() => () => {
     runRef.current++;
+    quizGenRef.current++;
     botsRef.current.forEach((b) => b.stop());
     botsRef.current.clear();
   }, []);
+
+  // Loads the quiz of the running game. Kahoot names the quiz only after the first answer (or timeout) of the game,
+  // so the page asks again every moment until the bots' first answer has arrived.
+  const loadQuiz = async (run: number, gameId: string) => {
+    if (runRef.current !== run || quizGameRef.current === gameId) return;
+    quizGameRef.current = gameId;
+    const gen = ++quizGenRef.current;
+    setQuizView({ phase: "loading" });
+    let errors = 0;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const res = await fetchKahootQuiz(gameId);
+      if (gen !== quizGenRef.current || runRef.current !== run) return;
+      if (res.status === "ready") {
+        quizRef.current = res.quiz;
+        setQuizView({ phase: "ready", quiz: res.quiz });
+        return;
+      }
+      if (res.status === "error") {
+        errors++;
+        if (res.code === "not-found" || errors >= 3) break;
+        await pause(1500);
+      } else {
+        await pause(700);
+      }
+    }
+    if (gen === quizGenRef.current && runRef.current === run) {
+      quizGameRef.current = "";
+      setQuizView({ phase: "error", message: t("Das Quiz konnte nicht geladen werden – die Bots raten weiter.") });
+    }
+  };
 
   const stopAll = () => {
     disconnectAll();
@@ -134,13 +230,21 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
     if (duplicateBotName(names)) { setProblem(t("Jeder Name darf nur einmal vorkommen.")); return; }
     setProblem("");
     disconnectAll();
+    quizRef.current = null;
+    quizGameRef.current = "";
+    setQuizView({ phase: "waiting" });
     const run = runRef.current;
     const map = new Map<number, KahootBot>();
     botsRef.current = map;
     const created: Row[] = names.map((name, i) => ({ id: run * 1000 + i, name, state: "waiting" }));
     setRows(created);
     setStarting(true);
-    const deps = { ...browserBotDeps(), answer: () => answerRef.current };
+    const deps = {
+      ...browserBotDeps(),
+      answer: () => answerRef.current,
+      quiz: () => quizRef.current,
+      onGameId: (gameId: string) => { if (runRef.current === run) void loadQuiz(run, gameId); },
+    };
     const update = (id: number, s: BotStatus) => setRows((rs) => rs.map((r) => (r.id === id ? { id: r.id, name: r.name, ...s } : r)));
     void (async () => {
       for (const row of created) {
@@ -216,10 +320,10 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
                     </button>
                   ))}
                 </div>
-                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei Quizfragen diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau. Alle anderen Fragetypen raten sie unabhängig davon.")}</p>
+                <p className="tiny muted khb-answer-hint">{t("Die Bots wählen bei Quizfragen diese Farbe. Änderungen gelten ab der nächsten Frage; bei Richtig/Falsch-Fragen gibt es nur Rot und Blau. Für die übrigen Fragetypen gelten die Lösungen aus dem Quiz, sonst raten die Bots.")}</p>
               </>
             ) : (
-              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell und raten bei jeder Frage: Farbe, Mehrfachauswahl, Schieberegler-Wert, Puzzle-Reihenfolge, Text, Skala-Wert oder Pin-Position.")}</p>
+              <p className="tiny muted khb-answer-hint">{t("Die Bots antworten schnell: Sobald das Quiz geladen ist, nutzen sie die richtigen Lösungen für Quizfragen, Mehrfachauswahl, Schieberegler, Freitext und Pin-Fragen; bei den übrigen Fragen raten sie.")}</p>
             )}
           </div>
           {preview && <p className="tiny muted khb-preview"><b>{t("Namen")}:</b> {preview}</p>}
@@ -231,6 +335,26 @@ export function KahootBotsPanel({ embedded = false }: { embedded?: boolean }) {
         </div>
         <p className="tiny muted" style={{ marginTop: 10 }}>{t("Hinweis: Ist im Spiel der 2-Schritt-Beitritt aktiv, können Bots nicht beitreten. Bots beantworten Quizfragen (auch Richtig/Falsch), Mehrfachauswahl, Schieberegler, Puzzle, offene Textfragen, Skala- und Pin-Fragen automatisch. Starte das Spiel erst, wenn alle Bots beigetreten sind.")}</p>
       </Card>
+      {quizView.phase !== "idle" && (
+        <Card
+          title={t("Quiz und Lösungen")}
+          icon={<BookOpen size={18} />}
+          meta={quizView.phase === "ready" ? t("{n} Fragen", { n: quizView.quiz.questions.length }) : undefined}
+        >
+          {quizView.phase === "waiting" && <p className="muted khq-empty">{t("Sobald der Spielleiter das Spiel startet, erscheint hier das Quiz mit den Lösungen.")}</p>}
+          {quizView.phase === "loading" && <p className="muted khq-empty">{t("Quiz wird geladen …")}</p>}
+          {quizView.phase === "error" && <p className="muted khq-empty">{quizView.message}</p>}
+          {quizView.phase === "ready" && (
+            <>
+              <div className="khq-title">{quizView.quiz.title}</div>
+              <p className="tiny muted khq-note">{t("Die Bots nutzen die Lösungen ab der nächsten Frage.")}</p>
+              {quizView.quiz.questions.length === 0
+                ? <p className="muted khq-empty">{t("Dieses Quiz hat keine Fragen.")}</p>
+                : <ol className="khq-list">{quizView.quiz.questions.map((q) => <QuizItem key={q.index} q={q} />)}</ol>}
+            </>
+          )}
+        </Card>
+      )}
       <Card
         title={t("Bots")}
         icon={<Bot size={18} />}
