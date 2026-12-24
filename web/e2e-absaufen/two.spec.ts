@@ -56,7 +56,10 @@ test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", a
   for (let round = 1; round <= 12; round++) {
     await expect.poll(async () => (await state(mia)).round).toBe(round);
     const bill = (await state(mia)).bill as number;
-    if (round === 2) { await openTable(mia, "Mia", code, "dice"); await bet(mia, 0, 0); await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 }); }
+    if (round === 2) { // the round is drawn by chance, but two simple tables always stand there: one of these four at least
+      const drawn = (await state(mia)).tables.map((t: { game: string }) => t.game), [game, pick] = ([["slots"], ["helm", 0], ["roulette", 37], ["dice", 0]] as [string, number?][]).find(([g]) => drawn.includes(g))!;
+      await openTable(mia, "Mia", code, game); await bet(mia, 0, pick); await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 });
+    }
     await ctl("money", code, { to: bill + 500 });
     await ctl("time", code, { left: 0.5 });
     await Promise.all(all.map((p) => phase(p, "payday")));
