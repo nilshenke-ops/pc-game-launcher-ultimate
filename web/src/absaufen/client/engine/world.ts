@@ -710,7 +710,7 @@ export class World {
     if (playing && this.time - this.focusTick > 0.12) { this.focusTick = this.time; this.updateFocus(); }
     this.ship?.update(this.camera, 1);
     if (this.takePhoto >= 0) {
-      const amount = this.takePhoto, old = ui().picture; this.takePhoto = -1; if (this.hands) this.hands.root.visible = false;
+      const amount = this.takePhoto, old = ui().picture; this.takePhoto = -1; this.shotOf = null; /* the own photo beats the automatic one of the same win */ if (this.hands) this.hands.root.visible = false;
       this.gl.render(this.scene, this.camera); const src = picture(this.gl.domElement); keep(src);
       if (src && !(old?.own && old.amount > amount)) setUi({ picture: { src, round: ui().state?.round ?? 0, amount, own: true } });
     } else if (this.shotOf) this.pressPhoto();
