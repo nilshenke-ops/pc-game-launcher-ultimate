@@ -151,6 +151,8 @@ export class Audio {
     const lw = this.lp(500), lw2 = this.lp(180);
     this.bufs.set("amb:waves", this.make(8, (t) => lw(rn()) * (0.45 + 0.4 * Math.sin(2 * Math.PI * t / 4) ** 2) * 1.3 * Math.min(1, t * 2, (8 - t) * 2)));
     this.bufs.set("amb:wind", this.make(8, (t) => lw2(rn()) * (0.6 + 0.4 * Math.sin(2 * Math.PI * t / 8 + 1)) * 1.6 * Math.min(1, t * 2, (8 - t) * 2)));
+    { const l = this.lp(5200), h = this.hp(900), l2 = this.lp(240); this.bufs.set("amb:rain", this.make(6, (t) => { const e = Math.min(1, t * 4, (6 - t) * 4); return (h(l(rn())) * 0.5 + (rn() > 0.9985 ? rn() * 0.5 : 0) + l2(rn()) * 0.5) * e; })); }
+    { const l = this.lp(150), l2 = this.lp(70); this.bufs.set("thunder", this.make(5, (t) => (l(rn()) * 1.6 * Math.exp(-t / 0.9) + l2(rn()) * 4 * Math.min(1, t * 3) * Math.exp(-t / 1.7) * (0.6 + 0.4 * Math.sin(t * 7 + Math.sin(t * 3)))))); }
     this.bufs.set("gull", this.make(0.9, (t) => { const f = 1700 + 600 * Math.sin(t * 9) - t * 500; return Math.sin(2 * Math.PI * f * t + Math.sin(2 * Math.PI * 30 * t) * 2) * Math.exp(-t / 0.4) * 0.3 * (t % 0.3 < 0.22 ? 1 : 0.2); }));
     this.bufs.set("drip", this.make(0.15, (t) => Math.sin(2 * Math.PI * (1400 - t * 3000) * t) * Math.exp(-t / 0.03) * 0.3));
     // music
@@ -213,7 +215,14 @@ export class Audio {
     this.stopAmbience();
     for (const [k, v] of [["amb:waves", 0.6], ["amb:wind", 0.35]] as const) { const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(k)!; s.loop = true; const g = this.ctx.createGain(); g.gain.value = v; s.connect(g); g.connect(this.amb); s.start(); this.ambSrc.push(s); }
   }
-  stopAmbience() { for (const s of this.ambSrc) try { s.stop(); } catch { /* already stopped */ } this.ambSrc = []; }
+  private wet: { s: AudioBufferSourceNode; g: GainNode } | null = null;
+  /** Rain on steel, quiet enough that steps stay clear; 0 switches it off. */
+  rain(v: number) {
+    if (v <= 0) { this.wet?.s.stop(); this.wet = null; return; }
+    if (!this.wet) { const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.bufs.get("amb:rain")!; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.amb); s.start(); this.wet = { s, g }; }
+    this.wet.g.gain.setTargetAtTime(v * 0.4, this.ctx.currentTime, 0.25);
+  }
+  stopAmbience() { this.rain(0); for (const s of this.ambSrc) try { s.stop(); } catch { /* already stopped */ } this.ambSrc = []; }
   playMusic(key: "menu" | "tense" | "") {
     if (this.musicKey === key) return; this.musicKey = key;
     if (this.musicSrc) { const old = this.musicSrc; try { old.stop(this.ctx.currentTime + 0.4); } catch { /* ignore */ } this.musicSrc = null; }

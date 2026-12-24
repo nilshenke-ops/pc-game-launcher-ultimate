@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.234.0 – 2026-12-24
+
+### Neu
+- **NULLPEGEL: vierte Karte „Plattform“** – eine Bohrinsel im Sturm. Station A auf dem Bohrdeck liegt genau über Station B im Pumpenraum. Vier Stege führen über die offene See, vier Treppen verbinden die Decks.
+- Eigenes Wetter: ziehende Sturmwolken, hoher Seegang mit Schaum, Regen, der unter Dächern und Decks aufhört, dazu Regenklang, fernes Wetterleuchten und Donner. Bei „weniger Bewegung“ blitzt es nicht.
+- Das Radar zeigt auf der Plattform immer das Deck, auf dem du stehst.
+- Alle Modi laufen auch auf der Plattform.
+
+### Verbessert
+- Bots unterscheiden jetzt bei Ansagen und Geräuschen zwischen oberem und unterem Stockwerk.
+- Die Kartenwahl steht als 2 × 2 und passt auf Handy, iPad und PC.
+
+### Behoben
+- Bots liefen neben Kisten auf einem Oberdeck manchmal zum Boden darunter statt um die Kiste herum.
+- „Zu zweit“ nannte immer Station A, obwohl je nach Karte um A oder B gespielt wird.
+
 ## 3.233.0 – 2026-12-24
 
 ### Neu
