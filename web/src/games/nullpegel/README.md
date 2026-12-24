@@ -1,14 +1,15 @@
 # NULLPEGEL
 
 Taktischer 5-gegen-5-Shooter im Browser, auf der Website unter **Spiele → Meine Spiele → Nullpegel** (Route `#/spiele/nullpegel`, füllt das ganze Fenster).
-Deichwacht (Verteidigung) gegen Brandung (Angriff) auf fünf Karten:
+Deichwacht (Verteidigung) gegen Brandung (Angriff) auf sechs Karten:
 - **Siel** – Dorf hinterm Deich mit Ziegelhäusern: Pumpenhalle A mit Galerie, Bootshof B, Schleusenhaus mit zwei Stockwerken, Tunnel und Kanal.
 - **Werft** – Stahlwerft an der Küste: Schiffbauhalle A mit Kranbahn und Galerie, Kranhof B unter dem Portalkran, Trockendock mit begehbarem Schiffsrumpf, Rohrwerkstatt, Helling und Flutrinne.
 - **Speicher** – altes Lagerviertel bei Ebbe: Kaffeelager A mit Lagerboden, Kranplatz B unter dem Hafenkran, dazwischen das Fleet mit drei Brücken, ein Hochsteg vom Gewürzspeicher und Wassertreppen zu beiden Zielen.
 - **Plattform** – Bohrinsel im Sturm: Bohrdeck A liegt genau über dem Pumpenraum B, vier Stege über der offenen See, je zwei auf jedem Deck, vier Treppen dazwischen, Bohrturm, Drehkran und Fackel.
 - **Leuchtfeuer** – Düneninsel im Abendlicht: ummauerter Hof A am rot-weißen Leuchtturm, halb verschütteter Bunker B, ein Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg durch die Dünen.
+- **Zeche** – Kokerei unter Dampf: Ofenhof A vor der glühenden Koksbatterie, Gebläsehalle B mit laufenden Schwungrädern, Schachtplatz unter dem Förderturm, Gleisfeld, Sieberei und eine begehbare Bandbrücke über den Gleisen.
 
-In den letzten 45 Sekunden einer Runde läuft der Kanal, die Rinne, das Fleet oder der Priel voll. Auf der Plattform gibt es keine Flut.
+In den letzten 45 Sekunden einer Runde läuft der Kanal, die Rinne, das Fleet oder der Priel voll. Auf der Plattform und in der Zeche gibt es keine Flut.
 
 ## Spielen
 | Aktion | Taste | Touch |
@@ -57,9 +58,9 @@ python3 world.py …  |  guns.py …  |  people.py …  # Aufruf steht oben in j
 ```
 cd web
 npx vitest run src/games/nullpegel                                    # Regeln, Waffen, Karte
-AUTOTEST=1 npx vitest run src/games/nullpegel/sim/autotest.test.ts    # 10 Bot-Matches im Zeitraffer (AUTOTEST_MAP=siel|werft|speicher|plattform|leuchtfeuer, AUTOTEST_N, AUTOTEST_OUT)
+AUTOTEST=1 npx vitest run src/games/nullpegel/sim/autotest.test.ts    # 10 Bot-Matches im Zeitraffer (AUTOTEST_MAP=siel|werft|speicher|plattform|leuchtfeuer|zeche, AUTOTEST_N, AUTOTEST_OUT)
 ```
 `autotest.json` enthält die letzte Messung mit 40 Matches je Karte.
-Im Browser spielt `#/spiele/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`map=siel|werft|speicher|plattform|leuchtfeuer`, `mode=dm|train|short`, `level`, `side`, `seed`).
+Im Browser spielt `#/spiele/nullpegel?autotest=1&mode=short&speed=6` ein Match selbst (`map=siel|werft|speicher|plattform|leuchtfeuer|zeche`, `mode=dm|train|short`, `level`, `side`, `seed`).
 
 Was fehlt oder ungeprüft ist, steht in `OFFEN.md`, der Verlauf in `FORTSCHRITT.md`, Bilder in `screenshots/`.

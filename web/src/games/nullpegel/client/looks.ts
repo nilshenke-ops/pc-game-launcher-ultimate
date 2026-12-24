@@ -6,7 +6,7 @@ type V3 = [number, number, number];
 export interface Look {
   /** Direction to the sun (also where it stands in the sky picture), its colour and power, sky/ground light. */
   sun: V3; sunColor: number; sunPower: number; hemi: [number, number, number]; ambient: number; fog: [number, number, number];
-  /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
+  /** Sky picture, height and colour of the sea around the map and the piece where there is none. */ sky?: "dusk"; /** Haze over the whole sky, in display colours. */ smog?: [number, number, number]; seaLevel?: number; seaColor?: number; dry?: [number, number, number, number];
   /** Colour of the water that is always there. */ water?: number;
   /** How much sand lies on the paving (0…1). */ sand: number;
   /** Storm: rain, high sea, own dark sky. Colours of the clouds (light, dark) and height of the sea. */ storm?: { light: V3; dark: V3; sea: number; /** Burning gas at the tip of the flare boom. */ flame?: V3 };
@@ -72,5 +72,15 @@ export const LOOKS: Record<MapId, Look> = {
     lamps: [], marks: [["B", 58, 14.81, 0], ["B", 73.9, 24, -E], ["B", 54.81, 19, E], ["A", 23.99, 17.6, -E, 2.9], ["A", 7.41, 29.5, E, 2.9]],
     gauges: [], towers: [], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
     menu: { cam: [21.8, 3.2, 33.2], at: [16.6, 3.1, 24.8], a: [18.6, 28.9, 2.6], b: [20.7, 28.6, 3.3], y: 1.5 },
+  },
+  // coking plant in the haze of the late morning: rust, soot and red brick, the only bright colour is the glow of the ovens
+  zeche: {
+    sun: [44, 60, 46], sunColor: 0xffe6c4, sunPower: 3.9, hemi: [0xc3c9cc, 0x6e5a4c, 0.72], ambient: 0.95, fog: [0xb9b2a6, 40, 290], smog: [0.80, 0.775, 0.735],
+    sand: 0,
+    signs: [["KOKEREI A", 10.2, 40, 0], ["KOKEREI A", 33, 21, E], ["GEBLÄSEHALLE B", 67.4, 40, 0], ["GEBLÄSEHALLE B", 51, 27.8, -E], ["SIEBEREI", 32.8, 48, S], ["SIEBEREI", 40, 64.6, E], ["WASCHKAUE", 46, 64.6, -E], ["WASCHKAUE", 71, 61.4, E], ["SCHACHT 2", 42, 27.02, 0, 3.6]],
+    lamps: [[19.4, 40, 0], [62, 40, 0], [51, 20.4, -E], [33, 27.6, E], [36.4, 48, S], [40, 70.6, E], [48, 58.4, -E], [71, 67.6, E], [45, 21, E], [39, 25, -E]],
+    marks: [["A", 29.85, 19.4, -E], ["A", 10.4, 37.85, S], ["A", 21, 14.15, 0], ["B", 54.45, 20, E], ["B", 64, 12.45, 0], ["B", 79.55, 28, -E]],
+    gauges: [], towers: [[-8, 6, 34, "bell"], [46, -34, 30, "bell"], [88, 66, 23, "bell"]], cranes: [], bollards: { x: 0, z0: 0, z1: 0, step: 1 },
+    menu: { cam: [17.6, 1.72, 34.2], at: [10.4, 1.35, 27.4], a: [13.4, 31.2, 2.1], b: [15.2, 29.6, 2.6] },
   },
 };
