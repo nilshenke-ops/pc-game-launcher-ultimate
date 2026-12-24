@@ -1,28 +1,29 @@
 {
-  "version": "3.243.0",
+  "version": "3.244.0",
   "date": "2026-12-24",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion.exe",
-  "size": 144166375,
-  "sha256": "e95035d9a3678056841ae5ce9e6fcf7d8c5dc4e89dccc2be99ddadb733da636f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion.exe",
+  "size": 144188115,
+  "sha256": "32e8d3ac19b25dc0ff67f07e323e3d6a3167ea1f1cec2671b99013afa008846b",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.243.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion-3.243.0-win-x64.zip",
-    "size": 138436844,
-    "sha256": "77eea0470b9c7112face678da7d335fb7204f6397b4ed6d172ba7da92a584800"
+    "fileName": "PCGameLauncherCompanion-3.244.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion-3.244.0-win-x64.zip",
+    "size": 138459380,
+    "sha256": "4fc189b55eb1c8ceb10990fa2b3f41d5ebb6b4704a7be84b6c22254c2ab23803"
   },
-  "notes": "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden · **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben",
+  "notes": "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung. · **Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen. · **Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden",
-      "**Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben"
+    "neu": [
+      "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung.",
+      "**Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen.",
+      "**Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
+      "**Nullpegel – Bots können retten:** Sie holen Geiseln heraus, geben dem Träger Deckung, schneiden ihm den Rückweg ab und kommen dem anderen Raum zu Hilfe."
     ],
-    "behoben": [
-      "**Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms",
-      "**Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr"
-    ]
+    "verbessert": [
+      "Radar, Hinweise und Hilfe zeigen Geiseln und die sichere Zone."
+    ],
+    "behoben": []
   },
-  "signature": "i0UFhagMgiT/VFRtGSpqsnqB52SS8R4swXlj+eYfKxDwZIp7tKKFTCBksBkWuCQFjoTY2lbqLuQKc34/3VsUjg=="
+  "signature": "Bwi81bWL2dDqmfPqq9X2nQAfUbsjnstj48p7XbMJ07LxafEpVbsi5s+LOYXPPklJVN4FlY8VpVmanBG+NjkIAA=="
 }

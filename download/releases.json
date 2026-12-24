@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.244.0",
+    "date": "2026-12-24",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion.exe",
+    "size": 144188115,
+    "sha256": "32e8d3ac19b25dc0ff67f07e323e3d6a3167ea1f1cec2671b99013afa008846b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.244.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion-3.244.0-win-x64.zip",
+      "size": 138459380,
+      "sha256": "4fc189b55eb1c8ceb10990fa2b3f41d5ebb6b4704a7be84b6c22254c2ab23803"
+    },
+    "notes": "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung. · **Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen. · **Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
+    "changes": {
+      "neu": [
+        "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung.",
+        "**Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen.",
+        "**Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
+        "**Nullpegel – Bots können retten:** Sie holen Geiseln heraus, geben dem Träger Deckung, schneiden ihm den Rückweg ab und kommen dem anderen Raum zu Hilfe."
+      ],
+      "verbessert": [
+        "Radar, Hinweise und Hilfe zeigen Geiseln und die sichere Zone."
+      ],
+      "behoben": []
+    },
+    "signature": "Bwi81bWL2dDqmfPqq9X2nQAfUbsjnstj48p7XbMJ07LxafEpVbsi5s+LOYXPPklJVN4FlY8VpVmanBG+NjkIAA=="
+  },
+  {
     "version": "3.243.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1418,33 +1447,5 @@
       ]
     },
     "signature": "6zSBM0AUgI4tfaBViRtYGFNmugX0nsB6e4ySFBsD2qxjzPHQ+NY+Y9FeGXr1yvVNy4297GE2GNqkLe8Z15Ob2A=="
-  },
-  {
-    "version": "3.199.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion.exe",
-    "size": 109617102,
-    "sha256": "a5317b098547cae30d88d8bd33e5410bd441283ab48b6c5acb2a47d749e3a578",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.199.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.199.0/PCGameLauncherCompanion-3.199.0-win-x64.zip",
-      "size": 103878119,
-      "sha256": "7b510362524852a8e86b6276f8d824eedc3e864ccf2c3cdc78c0e44955d5a8de"
-    },
-    "notes": "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum. · Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist. · Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren.",
-    "changes": {
-      "neu": [
-        "Freunde: Einladungen gehen jetzt zu 14 Online-Spielen, nicht mehr nur zu Schach (Vier gewinnt, Tic-Tac-Toe, Dame, Mühle, Reversi, Fünf in Reihe, Käsekästchen, Schiffe versenken, Schere-Stein-Papier, Würfelblock, Kartenwirbel, Rommé, Schlangen & Leitern). „Spiel einladen“ öffnet eine Kachel-Auswahl; wer annimmt, landet automatisch im selben Raum.",
-        "Freunde: Chat. Kurze Textnachrichten an jeden Freund, mit Karte bei neuen Nachrichten und Zähler in der Liste. Der Verlauf liegt nur auf euren Geräten. Schreibst du einem Offline-Freund, wartet die Nachricht auf deinem Gerät und geht raus, sobald er online ist.",
-        "Nachrichten von Unbekannten erscheinen getrennt als Anfrage: als Freund hinzufügen oder blockieren."
-      ],
-      "verbessert": [
-        "Freundesliste übersichtlicher: Avatare mit Online-Punkt, klarere Zeilen, ruhigerer Chat."
-      ],
-      "behoben": []
-    },
-    "signature": "b6B1IcHNwFNazY5BgQoSUKXzT8vFO6alN73M/uxXvtMp6N6TJJAPLMO56WPrVqZQw8rADucnjSh9ZZuFJEcQyg=="
   }
 ]
