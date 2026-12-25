@@ -1,28 +1,32 @@
 {
-  "version": "3.257.0",
+  "version": "3.258.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion.exe",
-  "size": 175672546,
-  "sha256": "9eb38321bcac4264a4d5fd4b683ed584527b80944bd15a8918dcff463698bb33",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion.exe",
+  "size": 175702754,
+  "sha256": "96f9c0b53b4a3f33957de3b5813c6951ce09a96949c6438e9d47e4b12d3e9c34",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.257.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion-3.257.0-win-x64.zip",
-    "size": 152458562,
-    "sha256": "12228a9d42d404e1989f857f981a30bf68c69a03a53d096839987a8e8556d52a"
+    "fileName": "PCGameLauncherCompanion-3.258.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion-3.258.0-win-x64.zip",
+    "size": 152470733,
+    "sha256": "37c4615d3abbb2e700bcd02f59ec918477a61592dee095687b815a3d27663fc9"
   },
-  "notes": "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams · NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger",
+  "notes": "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“. · Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten. · Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
   "changes": {
     "neu": [
-      "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams"
+      "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.",
+      "Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.",
+      "Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
+      "Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.",
+      "Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht."
     ],
     "verbessert": [
-      "NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger"
+      "Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab."
     ],
     "behoben": [
-      "NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen"
+      "Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur."
     ]
   },
-  "signature": "HFDjnLPtYFWyszd03EavFk11rU8LW+5yE6VG22YWvayZv3spz4z40OJKV7wF1P8CnUvA31XQ4PA6jn8DwQ45/w=="
+  "signature": "GUF/LLmT30V22kLh29Eb5r0grYpN5m0BWbHqoa9rxLRGmE39i2pbA4uTlDUd0Y0y1yqOyDLwX94t/1+/NTVRrQ=="
 }
