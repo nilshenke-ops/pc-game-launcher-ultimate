@@ -73,7 +73,7 @@ export const de = {
     empty: "freier Platz",
   },
   hud: {
-    floodSoon: "Promenade: {n} s",
+    board: "Diese Runde", floodSoon: "Promenade: {n} s",
     box: "Kasse", bill: "Rechnung", round: "Runde {n} von {m}", roundEndless: "Runde {n}, Endlosfahrt", roundShort: "Runde {n}/{m}", marks: "Marken", marksLong: "Messingmarken", happy: "Happy Hour: {game}", locked: "Kassenschloss",
     settings: "Einstellungen", talk: "Du sprichst", talkGone: "Ohne Sprechrohr hört dich niemand", asleep: "schläft", upgrades: "Verbesserungen", noClock: "Ohne Uhr",
     water: "Wasserstand", timeText: "Noch {t}", lastSeconds: "Schott dicht in {n}", hand: "In der Hand", carried: "Du wirst getragen. Springen befreit dich.", sing: "Im Takt drücken: {key}", singPad: "Im Takt drücken",

@@ -72,7 +72,7 @@ export const ru: Texts = {
     empty: "свободное место",
   },
   hud: {
-    floodSoon: "Променад: {n} с",
+    board: "Этот раунд", floodSoon: "Променад: {n} с",
     box: "Касса", bill: "Счёт", round: "Раунд {n} из {m}", roundEndless: "Раунд {n}, без конца", roundShort: "Раунд {n}/{m}", marks: "Марки", marksLong: "Латунные марки", happy: "Счастливый час: {game}", locked: "Замок на кассе",
     settings: "Настройки", talk: "Ты говоришь", talkGone: "Без переговорной трубы тебя никто не слышит", asleep: "спит", upgrades: "Улучшения", noClock: "Без часов",
     water: "Уровень воды", timeText: "осталось {t}", lastSeconds: "Переборка закроется через {n}", hand: "В руке", carried: "Тебя несут. Прыгни, чтобы освободиться.", sing: "Нажимай в ритм: {key}", singPad: "Нажимай в ритм",

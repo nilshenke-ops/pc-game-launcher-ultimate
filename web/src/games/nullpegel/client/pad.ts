@@ -15,7 +15,7 @@ export class Pad {
   /** Once per picture, before the match moves on. */
   update(dt: number) {
     const g = this.dev = this.get(), e = this.e; if (!g) { if (this.was.length) { this.state = none(); this.was = []; } return; }
-    const down = g.buttons.map((b) => b.pressed || b.value > 0.4), hit = (i: number) => !!down[i] && !this.was[i], [lx, ly] = stick(g.axes[0] ?? 0, g.axes[1] ?? 0), [rx, ry] = stick(g.axes[2] ?? 0, g.axes[3] ?? 0);
+    const down = g.buttons.map((b) => b.pressed || b.value > 0.4), hit = (i: number) => !!down[i] && !this.was[i], [lx, ly] = stick(g.axes[0] ?? 0, g.axes[1] ?? 0, e.settings.padDead), [rx, ry] = stick(g.axes[2] ?? 0, g.axes[3] ?? 0, e.settings.padDead);
     if (down.some(Boolean) || lx || ly || rx || ry) e.padUsed();
     const me = e.me, ui = e.menuMode || e.uiOpen || e.paused || !e.game || e.game.phase === "over";
     if (ui) { this.state = none(); this.menu(down, hit, lx, ly, dt); }
@@ -23,7 +23,7 @@ export class Pad {
       if (this.ui) down.forEach((v, i) => { if (v) this.hold.add(i); }); for (const i of this.hold) if (!down[i]) this.hold.delete(i); // the press that closed a menu does nothing in the match
       const on = (i: number) => !!down[i] && !this.hold.has(i), s = this.state;
       s.mx = lx; s.my = ly; s.fire = on(B.rt); s.alt = on(B.lt); s.jump = on(B.a); s.crouch = on(B.b); s.walk = on(B.l3); s.reload = on(B.x); s.use = on(B.rb);
-      const l = Math.hypot(rx, ry); this.full = l > 0.97 ? this.full + dt : 0; const v = l ? Math.pow(l, 0.75) * 3.3 * e.settings.padSens * (this.full > 0.2 ? 1.4 : 1) * (e.isScoped() ? 0.36 : 1) * e.slow() : 0;
+      const l = Math.hypot(rx, ry); this.full = l > 0.97 ? this.full + dt : 0; const v = l ? Math.pow(l, e.settings.padCurve) * 3.3 * e.settings.padSens * (this.full > 0.2 ? 1.4 : 1) * (e.isScoped() ? 0.36 : 1) * e.slow() : 0;
       if (l) e.turn(-rx * v * dt, -ry * v * 0.62 * dt * (e.settings.invertY ? -1 : 1));
       if (me && !me.alive) { if (hit(B.a) || hit(B.rt)) e.nextSpectate(); if (hit(B.rb)) e.team("takeover", e.spectate); }
       else if (me && e.ordersUntil > (e.game?.time ?? 0)) { // the list of orders is open

@@ -112,8 +112,8 @@ export function buildSpeicher(): MapDef {
     rally: { A: { x: 22.5, z: 7.5 }, B: { x: 61.5, z: 6.5 } },
     // found by measurement: head over cover, one approach in view, few other places that can see the post
     holds: [
-      { site: "A", x: 23.5, z: 21.5, look: { x: 10, z: 42 } }, { site: "A", x: 21.5, z: 31.5, look: { x: 31.5, z: 24 } }, { site: "A", x: 19.5, z: 22.5, look: { x: 26, z: 38 } }, { site: "A", x: 15.5, z: 18.5, look: { x: 10, z: 42 } },
-      { site: "B", x: 62.5, z: 19.5, look: { x: 73.5, z: 42 } }, { site: "B", x: 60.5, z: 14.5, look: { x: 53, z: 24 } }, { site: "B", x: 78.5, z: 31.5, look: { x: 60, z: 38 } }, { site: "B", x: 56.5, z: 25.5, look: { x: 73.5, z: 42 } },
+      { site: "A", x: 23.5, z: 21.5, look: { x: 10, z: 42 } }, { site: "A", x: 25.5, z: 26.5, look: { x: 26, z: 40 } }, { site: "A", x: 19.5, z: 22.5, look: { x: 26, z: 38 } }, { site: "A", x: 16.5, z: 23.5, look: { x: 10, z: 42 } },
+      { site: "B", x: 62.5, z: 19.5, look: { x: 73.5, z: 42 } }, { site: "B", x: 63.5, z: 24.5, look: { x: 60, z: 38 } }, { site: "B", x: 60.5, z: 32.5, look: { x: 73.5, z: 42 } }, { site: "B", x: 60.5, z: 20.5, look: { x: 53, z: 24 } },
       { site: "mid", x: 34.5, z: 27.5, look: { x: 42, z: 42 } }, { site: "mid", x: 48.5, z: 26.5, look: { x: 42, z: 42 } },
     ],
     ladders: [{ x: 66, z: 17, top: 2.6, face: 1 }],

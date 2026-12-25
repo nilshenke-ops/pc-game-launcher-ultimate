@@ -67,6 +67,22 @@ function Cash() {
   return <ul className="ab-cash" aria-hidden="true">{list.filter((c) => now - c.at < 2600).map((c) => <li key={c.id} className={c.n > 0 ? "ab-plus" : "ab-minus"}><Dot color={players.find((p) => p.id === c.pid)?.color ?? 0} />{c.name}<b>{c.n > 0 ? "+" : "−"}{money(Math.abs(c.n))}</b></li>)}</ul>;
 }
 
+/** Right edge, with more than one aboard: what each person has won or lost at the tables this round. */
+function Board() {
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you);
+  if (s.players.length < 2) return null;
+  const rows = s.players.map((p) => ({ p, net: s.day?.rows[p.id]?.net ?? 0 })).sort((a, b) => b.net - a.net);
+  return (
+    <aside className="ab-board" data-testid="board" aria-label={T.hud.board}>
+      <h2>{T.hud.board}</h2>
+      <ol>{rows.map(({ p, net }) => (
+        <li key={p.id} data-testid="board-row" data-net={net} className={`${net > 0 ? "ab-plus" : net < 0 ? "ab-minus" : ""} ${p.id === you ? "ab-me" : ""}`}>
+          <Dot color={p.color} /><span>{p.name}</span><b>{net > 0 ? "+" : net < 0 ? "−" : ""}{money(Math.abs(net))}</b>
+        </li>))}</ol>
+    </aside>
+  );
+}
+
 export function QuestLine({ full, short: brief }: { full?: boolean; short?: boolean }) {
   const q = useUi((u) => u.state?.quest);
   if (!q?.taken) return null;
@@ -242,6 +258,7 @@ export function Hud() {
       <Finder />
       <Flash />
       {inGame && <Till />}
+      {inGame && <Board />}
       <Side />
       <Countdown />
       {!scene && <Notes />}

@@ -77,7 +77,7 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
       const cfg = cleanCfg(m.cfg); if (!cfg) return; setDraft(null);
       if (e?.guest && s.playing && s.seed === m.cfg.seed && e.me?.id === m.id && e.game?.phase !== "over") return; // only the line was gone, the match is the same
       const x = cb.current.prepare(); if (!x) return; s.seed = m.cfg.seed; setNote(""); x.startGuest(cfg, m.id, s.seat, (d) => api.current?.fast(d), (d) => api.current?.send(d, s.host)); setPlaying(true); cb.current.onGame();
-    } else if (m.k === "s" || m.k === "w" || m.k === "e" || m.k === "c") e?.guest?.message(m, performance.now() / 1000);
+    } else if (m.k === "s" || m.k === "w" || m.k === "e" || m.k === "c") e?.receive(m);
   };
   const onPeers = (peers: Peer[], seat: number) => {
     const before = s.peers, e = eng.current; s.peers = peers; s.fresh = performance.now(); s.seat = seat; const seats = peers.map((p) => p.seat);

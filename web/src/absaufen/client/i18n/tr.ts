@@ -72,7 +72,7 @@ export const tr: Texts = {
     empty: "boş yer",
   },
   hud: {
-    floodSoon: "Gezinti: {n} sn",
+    board: "Bu tur", floodSoon: "Gezinti: {n} sn",
     box: "Kasa", bill: "Fatura", round: "Tur {n} / {m}", roundEndless: "Tur {n}, sonsuz", roundShort: "Tur {n}/{m}", marks: "Mark", marksLong: "Pirinç mark", happy: "Şanslı saat: {game}", locked: "Kasa kilitli",
     settings: "Ayarlar", talk: "Konuşuyorsun", talkGone: "Konuşma borun olmadan seni kimse duymaz", asleep: "uyuyor", upgrades: "Geliştirmeler", noClock: "Saat yok",
     water: "Su seviyesi", timeText: "kalan {t}", lastSeconds: "Bölme kapanıyor: {n}", hand: "Elinde", carried: "Biri seni taşıyor. Kurtulmak için zıpla.", sing: "Ritimle bas: {key}", singPad: "Ritimle bas",
