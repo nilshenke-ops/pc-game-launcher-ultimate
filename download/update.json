@@ -1,32 +1,31 @@
 {
-  "version": "3.258.0",
+  "version": "3.259.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion.exe",
-  "size": 175702754,
-  "sha256": "96f9c0b53b4a3f33957de3b5813c6951ce09a96949c6438e9d47e4b12d3e9c34",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion.exe",
+  "size": 175708898,
+  "sha256": "ba2b21448f3533cc36c3e2840d8610031a5e056e35afb3098bc1d7a6981834d6",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.258.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion-3.258.0-win-x64.zip",
-    "size": 152470733,
-    "sha256": "37c4615d3abbb2e700bcd02f59ec918477a61592dee095687b815a3d27663fc9"
+    "fileName": "PCGameLauncherCompanion-3.259.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion-3.259.0-win-x64.zip",
+    "size": 152467319,
+    "sha256": "bce0e17cc5d2e673543315e5c51cff9378d278eea81999dcfcf854bd36427394"
   },
-  "notes": "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“. · Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten. · Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
+  "notes": "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen. · ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn. · ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
   "changes": {
-    "neu": [
-      "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.",
-      "Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.",
-      "Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
-      "Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.",
-      "Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht."
-    ],
+    "neu": [],
     "verbessert": [
-      "Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab."
+      "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.",
+      "ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.",
+      "ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
+      "ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt."
     ],
     "behoben": [
-      "Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur."
+      "ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.",
+      "ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.",
+      "ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten."
     ]
   },
-  "signature": "GUF/LLmT30V22kLh29Eb5r0grYpN5m0BWbHqoa9rxLRGmE39i2pbA4uTlDUd0Y0y1yqOyDLwX94t/1+/NTVRrQ=="
+  "signature": "tsYNMukeLYXLiYyfO/J7F/rZAjsNGYPI+9Wq9DN6PJCfnPbVGPhz6btDh15e8W5UJZsKWwWz2PBchfamq51s2A=="
 }

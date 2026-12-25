@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.259.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion.exe",
+    "size": 175708898,
+    "sha256": "ba2b21448f3533cc36c3e2840d8610031a5e056e35afb3098bc1d7a6981834d6",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.259.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion-3.259.0-win-x64.zip",
+      "size": 152467319,
+      "sha256": "bce0e17cc5d2e673543315e5c51cff9378d278eea81999dcfcf854bd36427394"
+    },
+    "notes": "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen. · ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn. · ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.",
+        "ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.",
+        "ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
+        "ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.",
+        "ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.",
+        "ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten."
+      ]
+    },
+    "signature": "tsYNMukeLYXLiYyfO/J7F/rZAjsNGYPI+9Wq9DN6PJCfnPbVGPhz6btDh15e8W5UJZsKWwWz2PBchfamq51s2A=="
+  },
+  {
     "version": "3.258.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1460,34 +1491,5 @@
       ]
     },
     "signature": "eZE8QFIk4PV/MwXRl74OAhqHQAg8hykZqOriK04SCfiJz6tbOmEhJzNnSyrtWjJ7fBE0dg7+IcHMDXtpxtn0OQ=="
-  },
-  {
-    "version": "3.212.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion.exe",
-    "size": 110083626,
-    "sha256": "38571861b2f99ab4b26c4061b8622ea6fd8384d23665e98be13af63d15452453",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.212.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.212.0/PCGameLauncherCompanion-3.212.0-win-x64.zip",
-      "size": 104345014,
-      "sha256": "6862ff50c3f5f0aaea3116c1605ffe0a71e87f46eb6ec705c779f6df5c718237"
-    },
-    "notes": "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll. · **Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen. · **Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
-    "changes": {
-      "neu": [
-        "**NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser:** Deichwacht gegen Brandung auf der Nordsee-Karte „Siel“. Resonator an Pumpenhalle A oder Trockendock B anbringen oder abschalten; in den letzten 45 Sekunden läuft der Spülkanal voll.",
-        "**Modi:** kurzes Match (bis 7), Match (bis 13 mit Seitenwechsel und Verlängerung), Jeder gegen jeden und Training – gegen Bots in vier Stufen.",
-        "**Waffen und Geld:** zehn Schusswaffen, ein Messer, fünf Bojen, Westen, Kaufmenü mit Bildern der echten 3D-Modelle.",
-        "**Inventar:** Lackierungen, Messer und Handschuhe, die du mit Erfahrung freischaltest.",
-        "**Einstellungen:** Tasten, Grafik (Start mit „Extra hoch“, Auflösung sinkt automatisch bei Rucklern), Ton, Fadenkreuz-Editor, Deutsch/Englisch.",
-        "**Handy, iPad und PC:** Touch-Steuerung und eigene Anordnung für Hoch- und Querformat."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "lTPiHc4ZqnpLski2NT89cgsNfQNfencZxENbtb808N8ips5nuYwMkANcd/Abm9CJGWPCTbkckw54rmhzec4EGA=="
   }
 ]
