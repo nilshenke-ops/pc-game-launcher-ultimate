@@ -4,7 +4,7 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 
 ## So läuft eine Fahrt
 1. **Anlegen:** Raum gründen oder allein spielen, Hausregeln festlegen (Rundenzeit, Schwierigkeit, Startmarken, Hafenzeit, ohne Tischlimit, Endlosfahrt). Mit dem Ablegen gelten sie fest.
-2. **Hafen:** Auftrag bei Frau Muräne holen, einkaufen, umziehen, Anzugteile verpfänden oder auslösen. Sitzen alle im Beiboot, geht es los.
+2. **Hafen:** Ein begehbares Viertel. Auftrag bei Frau Muräne im Kontor holen, bei Barnabas einkaufen, umziehen, Anzugteile verpfänden oder auslösen, nebenbei angeln, Körbe oder Dosen werfen. Sitzen alle im Beiboot, geht es los.
 3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt. Vor dem Tisch auf einen Knopf schauen und drücken, ein Fenster gibt es nur noch als „Einfache Bedienung“.
 4. **Zahltag:** Alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring.
 5. Alle drei Runden öffnet eine neue Halle: Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor. Der Aufzug verbindet sie. Nach zwölf Runden folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
@@ -56,7 +56,7 @@ Die Werte stehen danach lesbar in der Website. Nur Zugänge verwenden, die auf d
 
 ## Aufbau des Programms
 - `shared/` läuft auf beiden Seiten: `balance.ts` (alle Zahlen), `halls.ts` (die vier Hallen und ihre Auslosung), `spots.ts` (jeder Knopf an jedem Tisch), `movement.ts` (Laufen, Fallen, Wasser), `protocol.ts` (Nachrichten, mit `zod` geprüft).
-- `server/` entscheidet: `economy.ts` (Kasse), `tables.ts` und `games/` (Tische), `hands.ts` (Knopfdrücke), `crowd.ts` (Gäste), `things.ts` (Dinge), `items.ts` (Gegenstände), `harbour.ts` (Hafen), `mates.ts` (Bordkameraden), `room.ts` (Ablauf).
+- `server/` entscheidet: `economy.ts` (Kasse), `tables.ts` und `games/` (Tische), `hands.ts` (Knopfdrücke), `crowd.ts` (Gäste), `things.ts` (Dinge), `deck.ts` (auch die Spielzeuge im Hafen), `items.ts` (Gegenstände), `harbour.ts` (Hafen), `mates.ts` (Bordkameraden), `room.ts` (Ablauf).
 - `client/engine/` zeichnet: `world-*.ts` (Figuren, Gäste, Bewegung, Hände, Schauspiel), `hall.ts` (Hallen), `play.ts` und `desk.ts` (Knöpfe und Bedienpult), `ragdoll.ts` (Schlenkerkörper), `moments.ts` (große Momente und Rückblick).
 
 ## Zahlen und Texte ändern

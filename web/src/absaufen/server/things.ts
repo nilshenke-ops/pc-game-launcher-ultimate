@@ -121,7 +121,7 @@ export abstract class RoomThings extends RoomCrowd {
       else { o.x = nx; o.z = nz; }
       const prevY = o.y;
       o.y += o.vy * DT;
-      if (harbour) this.hoop(o, prevY);
+      if (harbour) { this.hoop(o, prevY); if (o.kind === "ball" && speed > 2.5) this.knockCans(o); }
       let floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
       for (const q of this.props) { // a pile
         const top = q === o || q.held ? 0 : thingOf(q.kind).top, y = q.y - 0.2 + top;
@@ -135,6 +135,15 @@ export abstract class RoomThings extends RoomCrowd {
     }
   }
   /** Popcorn bursts out of its bag when it lands hard. */
+  /** A thrown ball takes along whatever cans it meets; they are put up again after a while. */
+  private knockCans(ball: Prop) {
+    for (const c of this.props) {
+      if (c.kind !== "can" || c.held || Math.hypot(c.x - ball.x, c.y - ball.y, c.z - ball.z) > 0.45) continue;
+      c.vx = ball.vx * 0.55 + (c.z - ball.z) * 2; c.vz = ball.vz * 0.55 + (c.z - ball.z) * 4; c.vy = 2 + Math.abs(c.y - ball.y) * 4; c.still = 0;
+      this.fx("clunk", { x: c.x, y: c.y, z: c.z }); this.cansAt = this.now + 9;
+    }
+  }
+  protected cansAt = 0;
   private spill(o: Prop, speed: number) { if (o.kind === "popbag" && speed > 4) this.fx("popcorn", { x: o.x, y: o.y, z: o.z }); else if (speed > 3.5 && o.kind !== "ball") this.fx("clunk", { x: o.x, y: o.y, z: o.z, n: Math.round(thingOf(o.kind).weight * 10) }); }
   private hitSomebody(o: Prop, speed: number, weight: number) {
     for (const q of this.players.values()) {

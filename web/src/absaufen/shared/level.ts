@@ -201,6 +201,10 @@ export const ROOFWAY = {
   planks: [[-10.2, -8.4], [1.6, 3], [8.8, 10.8]] as const,
   from: { x0: -20, x1: -17.4, z0: -11.8, z1: -10.2 },
 };
+/** Where the six cans of the can stall stand: three, two on top of them, one at the very top. */
+export const CANS = [[0, -0.34], [0, 0], [0, 0.34], [1, -0.17], [1, 0.17], [2, 0]].map(([row, dz]) => ({ x: HARBOUR.cans.x - 0.3, y: 1.29 + row * 0.26, z: HARBOUR.cans.z + dz }));
+/** The neighbours one can have a word with. */
+export const RESIDENTS = [{ x: -16.8, z: 9.1, turn: 0 }, { x: -7.4, z: 2.2, turn: 0.9 }, { x: -11.3, z: -15.2, turn: 0.5 }, { x: 4.4, z: 15.6, turn: Math.PI }] as const;
 export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.seat.x) < 0.7 && Math.abs(z - HARBOUR.seat.z) < 0.6 && y > 0.7 && y < 1.6;
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
@@ -214,6 +218,8 @@ export function harbourLevel(section = 0): Level {
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
     wall(-9.6 + sx, -8 + sx, 6.0 + sz, 6.2 + sz, 3), wall(-9.6 + sx, -8 + sx, 7.8 + sz, 8 + sz, 3), // sides of the slide tower
     wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), // the lighthouse
+    wall(HARBOUR.cans.x - 0.75, HARBOUR.cans.x, HARBOUR.cans.z - 1.05, HARBOUR.cans.z + 1.05, 1.0), wall(HARBOUR.cans.x - 1.1, HARBOUR.cans.x - 0.85, HARBOUR.cans.z - 1.3, HARBOUR.cans.z + 1.3, 2.2),
+    wall(-18.1, -15.5, 9.65, 10.75, 0.95), // the fish stall
   ];
   const platforms: Platform[] = [];
   for (const h of HOUSES) {
@@ -230,6 +236,7 @@ export function harbourLevel(section = 0): Level {
     platforms: [
       { x0: -hx, x1: hx, z0: -hz, z1: hz + 0.4, y: 0 }, { x0: b.x0, x1: b.x1, z0: hz + 0.2, z1: b.z1, y: 0.05 }, ...steps, { x0: -9.6 + sx, x1: -8 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y: 2 },
       { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, y: 0.42 }, { x0: s.x - s.half, x1: s.x + s.half, z0: s.z - 0.35, z1: s.z + 0.35, y: 0.4 }, { x0: f.x - 1.2, x1: f.x + 1.2, z0: f.z - 1.2, z1: f.z + 1.2, y: 4.1 },
+      { x0: HARBOUR.cans.x - 0.7, x1: HARBOUR.cans.x + 0.1, z0: HARBOUR.cans.z - 1.1, z1: HARBOUR.cans.z + 1.1, y: 1.09 },
       ...platforms,
     ],
     ramps: [{ x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2 }], walls,

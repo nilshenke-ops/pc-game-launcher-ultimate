@@ -1,7 +1,7 @@
 // The harbour quarter, built in code from the same numbers the server uses for the walls (shared/level.ts): the ground, the
 // four houses with a station each, the way over the roofs, the lighthouse, the fish stall, the can stall, the houseboats and
 // the town behind. All original shapes; no text, the houses are told apart by their colour and the thing on their roof.
-import { HARBOUR, HOUSES, ROOFWAY, type House } from "../../shared/level";
+import { HARBOUR, HOUSES, RESIDENTS, ROOFWAY, type House } from "../../shared/level";
 import type { Kit } from "./kit";
 
 const W = "#FFF2DC", WOOD = "#8A5232", DARK = "#5A3522", GOLD = "#FFC53A", INK = "#17303C", CORAL = "#FF6B57", SEA = "#18A999", STONE = "#8E8494";
@@ -154,10 +154,56 @@ function dressing(k: Kit) {
   for (const side of [-1, 1]) k.box(0.4, 0.9, 8, side * (hx + 0.1), 0.45, 16, STONE);
 }
 
+/** The people who live here. Feet at RESIDENTS in shared/level.ts; `apron` and `cap` set them apart. */
+function resident(k: Kit, x: number, z: number, turn: number, coat: string, apron: string, cap: string, skin: string) {
+  k.to(x, 0, z, turn);
+  for (const s of [-1, 1]) k.cyl(0.11, 0.13, 0.42, s * 0.16, 0.21, 0, INK).soft(0.24, 0.12, 0.36, s * 0.16, 0.06, 0.06, DARK, 0.05);
+  k.cyl(0.3, 0.42, 0.75, 0, 0.79, 0, coat, "matte", 16).box(0.42, 0.5, 0.04, 0, 0.74, 0.39, apron, "matte", -0.08).ring(0.37, 0.035, 0, 0.66, 0, GOLD, "brass");
+  for (const s of [-1, 1]) k.cyl(0.09, 0.11, 0.62, s * 0.42, 0.86, 0.02, coat, "matte", 10, 0, 0, s * 0.3).ball(0.13, s * 0.54, 0.56, 0.02, skin);
+  k.ball(0.31, 0, 1.47, 0, skin, "matte", 1, 0.95, 0.95, 20);
+  for (const s of [-1, 1]) k.ball(0.075, s * 0.11, 1.53, 0.26, "#FFFFFF").ball(0.035, s * 0.11, 1.53, 0.33, INK);
+  k.ball(0.07, 0, 1.43, 0.3, "#E88C6A").ring(0.09, 0.018, 0, 1.36, 0.27, DARK, "matte", 0.2, 0, Math.PI, Math.PI);
+  k.cyl(0.3, 0.34, 0.16, 0, 1.73, 0, cap, "matte", 16).ball(0.28, 0, 1.78, 0, cap, "matte", 1, 0.45, 1).box(0.34, 0.04, 0.2, 0, 1.68, 0.32, cap, "matte", 0.15);
+  k.to();
+}
+function residents(k: Kit) {
+  const look = [["#2E7F95", W, "#B23A48", "#F2B98F"], ["#3B3350", "#8E8494", GOLD, "#C98A62"], ["#1F4E6B", "#27497A", W, "#E9A57E"], [CORAL, SEA, "#27497A", "#8D5A41"]] as const;
+  RESIDENTS.forEach((r, i) => { const [coat, apron, cap, skin] = look[i]; resident(k, r.x, r.z, r.turn, coat, apron, cap, skin); });
+  const l = RESIDENTS[1]; k.cyl(0.025, 0.025, 2.1, l.x + 0.62, 1.05, l.z, DARK).ball(0.11, l.x + 0.62, 2.15, l.z, LIGHT, "glow"); // the lamplighter's pole
+}
+
+function fishingSpot(k: Kit) {
+  const { x, z } = HARBOUR.fishing;
+  k.cyl(0.26, 0.22, 0.4, x - 1.1, 0.2, z + 0.3, "#3D6FB5", "matte", 14).ring(0.26, 0.025, x - 1.1, 0.4, z + 0.3, GOLD, "brass").box(0.7, 0.34, 0.5, x + 1.15, 0.17, z + 0.2, WOOD);
+  for (const s of [-0.8, 0.8]) k.cyl(0.02, 0.035, 2.2, x + s, 1.0, z + 0.55, DARK, "matte", 8, 0.55).ball(0.07, x + s, 0.55, z + 0.3, CORAL);
+}
+
+/** What the town puts up once the crew has paid a bill: bunting across the square, posters and a carpet to the boat. */
+function cheer(k: Kit) {
+  const flags = [CORAL, GOLD, SEA, W];
+  for (const [z, y] of [[-4.6, 3.6], [5, 3.9], [13, 4.1]] as const) {
+    for (const x of [-10, 10]) k.cyl(0.06, 0.08, y + 0.2, x, (y + 0.2) / 2, z, DARK);
+    for (let i = 0; i <= 26; i++) { const t = i / 26, x = -10 + 20 * t, drop = Math.sin(t * Math.PI) * 0.45; k.cyl(0, 0.17, 0.34, x, y - drop - 0.17, z, flags[i % 4], "matte", 3, Math.PI).box(0.8, 0.02, 0.02, x, y - drop, z, INK); }
+  }
+  for (const h of HOUSES) for (const s of [-1, 1]) { // posters beside every door
+    const x = (h.x0 + h.x1) / 2 + s * (h.door / 2 + 0.34), z = h.z1 + 0.03;
+    if (x < h.x0 + 0.3 || x > h.x1 - 0.3) continue;
+    k.box(0.5, 0.7, 0.02, x, 1.5, z + 0.1, W).box(0.38, 0.2, 0.01, x, 1.68, z + 0.115, CORAL).ball(0.09, x, 1.45, z + 0.115, GOLD, "matte", 1, 1, 0.2).box(0.34, 0.04, 0.01, x, 1.27, z + 0.115, INK);
+  }
+}
+/** After four rounds: flags on the roofs, a red carpet and lanterns along the way to the boat. */
+function fame(k: Kit) {
+  for (const h of HOUSES) for (const x of [h.x0 + 0.4, h.x1 - 0.4]) k.cyl(0.03, 0.03, 1.3, x, h.h + 0.65, h.z1 - 0.3, DARK).box(0.6, 0.36, 0.03, x + 0.32, h.h + 1.1, h.z1 - 0.3, GOLD);
+  const b = HARBOUR.boat, mid = (b.x0 + b.x1) / 2;
+  k.box(1.8, 0.03, 9, mid, 0.02, b.z0 - 4.6, "#B23A48").box(0.1, 0.035, 9, mid - 0.95, 0.022, b.z0 - 4.6, GOLD).box(0.1, 0.035, 9, mid + 0.95, 0.022, b.z0 - 4.6, GOLD);
+  for (let i = 0; i < 5; i++) for (const s of [-1.3, 1.3]) k.cyl(0.03, 0.04, 0.9, mid + s, 0.45, b.z0 - 8.6 + i * 2, DARK).ball(0.13, mid + s, 0.98, b.z0 - 8.6 + i * 2, LIGHT, "glow");
+}
+
 export const QUARTER: Record<string, (k: Kit) => void> = {
   q_ground: ground,
   ...Object.fromEntries(HOUSES.map((h) => [`q_${h.id}`, (k: Kit) => house(k, h, (x, y, z) => SIGNS[h.id](k, x, y, z))])),
-  q_roofway: roofway, q_lighthouse: lighthouse, q_fishstall: fishStall, q_canstall: canStall,
+  q_roofway: roofway, q_cheer: cheer, q_fame: fame, q_residents: residents, q_fishing: fishingSpot,
+  can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_lighthouse: lighthouse, q_fishstall: fishStall, q_canstall: canStall,
   q_boats(k) { houseboat(k, -23.2, 13, "#3D6FB5", "#9C4327"); houseboat(k, 23.4, 6, "#7B3F6B", "#1F8A80"); houseboat(k, -5, 25.4, "#1F8A80", "#B23A48"); },
   q_dressing: dressing,
 };

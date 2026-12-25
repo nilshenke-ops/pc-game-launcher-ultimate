@@ -16,6 +16,7 @@ export const THINGS: Record<string, Thing> = {
   tophat: { r: 0.24, top: 0.32, bounce: 0.2, weight: 0.2, kick: true },
   die: { r: 0.3, top: 0.5, bounce: 0.5, weight: 0.7, kick: true },
   cushion: { r: 0.32, top: 0.2, bounce: 0.35, weight: 0.3, kick: true },
+  can: { r: 0.2, top: 0.26, bounce: 0.35, weight: 0.3 },
   helm: { r: 0.3, top: 0, bounce: 0.6, weight: 0.8, kick: true },
 };
 const PLAIN: Thing = { r: 0.25, top: 0, bounce: 0.4, weight: 0.8 };

@@ -8,6 +8,8 @@ import { merge, primitive, type Assets } from "./assets";
 import type { Fx } from "./fx";
 import { SEA, SEA_SKY, U, type SolidMaterial } from "./materials";
 import { clamp01, ease } from "./tableview";
+import { proc } from "./kit";
+import { fmt, T } from "../i18n";
 
 export type StageKind = "run" | "lobby" | "harbour";
 interface Spot { x: number; y: number; z: number }
@@ -104,6 +106,7 @@ export class Stage {
   update(s: GameState | null, now: number, dt: number, time: number, people: Spot[], pos: (pid: string) => Spot | null) {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
+      this.success(s);
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);
       const w = Math.min(1, t / 2); this.ride = t > 0 ? 23.4 * ease(Math.min(1, t / (TIMING.ride + 1))) + t * 0.02 : 0; this.bob = w * (Math.sin(time * 1.9) * 0.16 + Math.sin(time * 3.1) * 0.06); this.updateToys(dt, t, time);
@@ -189,7 +192,31 @@ export class Stage {
     }
   }
 
+  private cheered = 0;
+  /** The quarter shows that the crew is getting on: bunting and the newspaper with their names, later a red carpet. */
+  private success(state: GameState) {
+    const tier = !state.day ? 0 : state.day.round >= 4 ? 2 : 1;
+    if (tier <= this.cheered) return;
+    for (let i = this.cheered + 1; i <= tier; i++) { const m = new THREE.Mesh(proc(i === 1 ? "q_cheer" : "q_fame", 0), this.mat); m.castShadow = true; this.root.add(m); }
+    if (!this.cheered) this.newspaper(state.players.map((p) => p.name).join(", "));
+    this.cheered = tier;
+  }
+  private newspaper(names: string) {
+    const c = document.createElement("canvas"); c.width = 640; c.height = 420; const g = c.getContext("2d")!;
+    g.fillStyle = "#FBF1D8"; g.fillRect(0, 0, 640, 420); g.fillStyle = "#17303C"; g.textAlign = "center"; g.textBaseline = "middle";
+    const fit = (text: string, size: number, y: number) => { do g.font = `${size}px AbsaufenDisplay, serif`; while (g.measureText(text).width > 590 && (size -= 3) > 18); g.fillText(text, 320, y); };
+    fit(T.quarter.paper, 76, 62); g.fillRect(30, 112, 580, 5); g.fillRect(30, 124, 580, 2);
+    fit(fmt(T.quarter.head, { names }), 52, 180);
+    g.fillStyle = "#8E8494"; for (let col = 0; col < 3; col++) for (let row = 0; row < 8; row++) g.fillRect(36 + col * 196, 236 + row * 20, row === 7 ? 110 : 176, 8);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.25), new THREE.MeshBasicMaterial({ map: tex })), post = new THREE.Mesh(new THREE.BoxGeometry(2.06, 1.4, 0.1), new THREE.MeshBasicMaterial({ color: "#5A3522" }));
+    sheet.position.set(-1.6, 1.55, 1.66); post.position.set(-1.6, 1.55, 1.6); this.root.add(post, sheet);
+    for (const x of [-2.4, -0.8]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), post.material); leg.position.set(x, 0.45, 1.6); this.root.add(leg); this.own.push(leg.geometry); }
+    this.own.push(tex, sheet.geometry, sheet.material, post.geometry, post.material);
+  }
+
   private clear() {
+    this.cheered = 0;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();
     this.root.clear(); this.goods = []; this.boat = this.plank = this.steamer = this.coin = null; this.office = this.ending = null; this.endingKey = ""; this.ride = this.bob = 0; this.handle = this.stamp = null; this.fish = [];

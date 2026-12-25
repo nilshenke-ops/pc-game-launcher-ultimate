@@ -16,9 +16,18 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 - [x] F10 Handy-Tischfenster: „ALLES“ steht über die ganze Breite. (`f10-fenster.jpg`)
 - [x] F11 Sechs-Personen-Test: auf zwei Kernen bestanden (5,7 Minuten). Auf einem Kern nachgestellt: der Test wartete nur 15 Sekunden auf die Lobby, jetzt 60. Auf nur einem Kern reicht danach seine Gesamtzeit von 7 Minuten noch nicht.
 
+## Hafenviertel (A)
+
+- [x] 40 × 40 m: Kai, Platz, zwei Gassen, Hintergasse, Leuchtturm, Fischstand, Hausboote. (`hafen-rundgang.jpg`)
+- [x] Kontor, Barnabas' Laden, Kleiderkiste und Pfandpresse sind Häuser mit Innenraum, der Anleger liegt am Kai.
+- [x] Höhen: Kisten aufs Dach, Planken über die Gassen, Rutsche, Netz, Trampolin, Wippe.
+- [x] Spielzeug: Korbwurf, Angeln, Dosenwerfen, Wippe, Möwen, die Hüte klauen. (`hafen-spielzeug.jpg`)
+- [x] Vier Nachbarn mit eigenen Sätzen in 14 Sprachen.
+- [x] Nach einer bezahlten Rechnung: Wimpel, Plakate, Zeitung mit euren Namen. Ab vier Runden dazu Fahnen und roter Teppich (nur per Testaufruf gesehen, nicht in vier gespielten Runden).
+- [x] Alle Stationen bleiben über den Hafenplan mit zwei Klicks erreichbar. Am Handy geprüft. (`hafen-handy.jpg`)
+
 ## Offen
 
-- [ ] Hafenviertel
 - [ ] Muränes Grotte
 - [ ] Eigene Grundrisse der vier Hallen, je drei Varianten
 - [ ] Wucht am Tisch

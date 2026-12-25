@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
 import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, PLAYER, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { HARBOUR, hallY, harbourLevel, inBoat, lobbyLevel, onSeat, type Level } from "../shared/level";
+import { CANS, HARBOUR, hallY, harbourLevel, inBoat, lobbyLevel, onSeat, type Level } from "../shared/level";
 import { guestAt, guestsOf } from "../shared/guests";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
@@ -211,6 +211,28 @@ describe("harbour", () => {
     g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(p.carrying).toBe(one.id); g.send(0, { t: "throw", yaw: 0, pitch: 0.2 }); expect(p.carrying).toBe(""); expect(room.props.find((o) => o.id === one.id)?.held).toBe(""); g.run(14); expect(room.props.some((o) => o.id === one.id)).toBe(false);
     const staff = all.find((x) => x.staff === "guard")!; to(staff.id); for (let i = 0; i < 8; i++) { g.run(0.4); to(staff.id); g.send(0, { t: "interact", target: `guest:${staff.id}` }); } expect(p.carrying).toBe(""); g.run(2.2); expect(p.ragdollUntil).toBeGreaterThan(room.now); expect(g.notes(0)).toContain("note.bouncer");
     g.send(0, { t: "interact", target: "guest:g9n99" }); g.send(0, { t: "interact", target: "guest:__proto__" });
+  });
+  it("knocks cans off the stall and puts them up again", () => {
+    const g = setup(1); g.toHarbour(); g.run(1.5);
+    const props = (g.room as unknown as { props: { id: string; kind: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; still?: number }[] }).props;
+    const cans = props.filter((o) => o.kind === "can"), home = (o: (typeof cans)[number]) => { const c = CANS[Number(o.id.slice(3))]; return Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) < 0.15; };
+    expect(cans.length).toBe(6); expect(cans.every(home)).toBe(true); // they stand as they were put up
+    const ball = props.find((o) => o.id === "ball3")!; Object.assign(ball, { x: CANS[1].x + 1.2, y: CANS[1].y + 0.15, z: CANS[1].z, vx: -8, vy: 1, vz: 0, still: 0 }); g.run(1);
+    expect(cans.filter(home).length).toBeLessThan(4); g.run(10); expect(cans.every(home)).toBe(true);
+  });
+  it("lets you fish when the float dips and not before", () => {
+    const g = setup(1, { noRange: false }); g.toHarbour(); const p = g.room.player(g.ids[0])!, at = HARBOUR.fishing;
+    const fish = () => g.send(0, { t: "interact", target: "fish" }), count = (re: RegExp) => g.notes(0).filter((k) => re.test(k)).length, lines = (g.room as unknown as { lines: Map<string, object> }).lines;
+    fish(); expect(lines.size).toBe(0); // too far from the water
+    Object.assign(p.body, { x: at.x, y: 0, z: at.z - 0.5 });
+    fish(); expect(lines.size).toBe(1); fish(); expect(g.notes(0)).toContain("note.fishEarly"); expect(lines.size).toBe(0);
+    g.run(1); fish(); g.run(5.2); fish(); // by now it has bitten: caught in time, or the bait is gone
+    expect(count(/^note\.fish\d$/) + count(/^note\.fishGone$/)).toBe(1);
+  });
+  it("sends a gull after the hat of somebody who stands about", () => {
+    const g = setup(1); g.toHarbour(); const p = g.room.player(g.ids[0])!;
+    let taken = false; for (let i = 0; i < 60 && !taken; i++) { g.run(1); taken = !p.pub.hat; }
+    expect(taken).toBe(true); expect(g.notes(0)).toContain("note.gull"); g.run(13); expect(p.pub.hat).toBe(true);
   });
   it("counts baskets", () => {
     const g = setup(1); g.toHarbour(); const H = HARBOUR.hoop, props = (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vy: number; vx: number; vz: number }[] }).props, b = props.find((o) => o.id === "ball")!;

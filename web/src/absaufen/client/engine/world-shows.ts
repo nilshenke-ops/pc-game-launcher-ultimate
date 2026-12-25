@@ -1,7 +1,7 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
 import * as THREE from "three";
 import { crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
-import { HALLS, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
+import { HALLS, HARBOUR, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
 import { settings } from "../settings";
@@ -29,6 +29,11 @@ export abstract class WorldShows extends WorldHands {
       this.input.yaw = this.kind === "harbour" && (inBoat(this.body.x, this.body.z) || onSeat(m.x!, m.y!, m.z!)) ? Math.PI : 0; this.input.pitch = 0;
       for (const h of this.hist) h.seq = -1;
       return;
+    }
+    if (m.fx === "cast" || m.fx === "bite" || m.fx === "reel") { this.onLine(m.fx, m.pid!); return; }
+    if (m.fx === "gull_hat") {
+      const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); this.scene.add(mesh);
+      this.gulls.push({ mesh, t: 0, at: new THREE.Vector3(m.x, m.y, m.z) }); this.sound.play("gull_hat", mesh.position.set(m.x!, m.y! + 2, m.z!), { gain: 0.8 }); return;
     }
     if (m.fx === "ping") {
       this.fx.ring(at!, this.colorOf(m.pid)); this.sound.play("ping", null, { gain: 0.8 });
@@ -327,9 +332,33 @@ export abstract class WorldShows extends WorldHands {
     const sits = onSeat(this.body.x, this.body.y, this.body.z);
     if (sits !== this.seated) { this.seated = sits; setUi({ seated: sits }); if (sits && ui().overlay === "none") this.openWindow("press"); else if (!sits && ui().overlay === "press") { setUi({ overlay: "none" }); this.input.lock(); } }
   }
+  /** A line goes out to the water off the quay; the float dips when something bites. */
+  private onLine(what: "cast" | "bite" | "reel", pid: string) {
+    const f = this.floats.get(pid);
+    if (what === "bite") { if (f) { f.bite = true; this.fx.splash(f.group.position.clone(), 14); this.sound.play("bite", f.group.position); } return; }
+    if (f) { if (what === "reel") this.sound.play("reel", f.group.position); this.fx.splash(f.group.position.clone(), 8); f.group.removeFromParent(); this.floats.delete(pid); }
+    if (what !== "cast") return;
+    const from = (pid === ui().you ? new THREE.Vector3(this.body.x, this.body.y, this.body.z) : this.posOf(pid)?.clone()) ?? new THREE.Vector3(HARBOUR.fishing.x, 0, HARBOUR.fishing.z);
+    const at = new THREE.Vector3(from.x * 0.5 + HARBOUR.fishing.x * 0.5 + (this.floats.size % 3 - 1) * 0.7, -0.12, HARBOUR.half.z + 4.6), group = new THREE.Group();
+    group.position.copy(at); from.y += 1.5;
+    const red = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: "#FF5A45" })), white = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ color: "#FFF8EA" })); white.position.y = 0.17;
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.clone().sub(at), new THREE.Vector3(0, 0.25, 0)]), new THREE.LineBasicMaterial({ color: "#FFF2DC" }));
+    group.add(red, white, line); this.scene.add(group); this.floats.set(pid, { group, bite: false, from });
+    this.sound.play("cast", at);
+  }
   protected updateGulls(dt: number) {
+    for (const [pid, f] of this.floats) {
+      if (this.kind !== "harbour") { f.group.removeFromParent(); this.floats.delete(pid); continue; }
+      f.group.position.y = -0.12 + Math.sin(this.time * (f.bite ? 17 : 2.4)) * (f.bite ? 0.13 : 0.035) - (f.bite ? 0.1 : 0);
+    }
     for (const g of this.gulls.slice()) {
       g.t += dt;
+      if (g.at) { // the hat thief: round the victim once or twice, then up and away
+        const a = g.t * 2.6, r = 0.5 + g.t * 0.6, y = g.at.y + 2.1 + Math.max(0, g.t - 1.2) * 0.9;
+        g.mesh.position.set(g.at.x + Math.cos(a) * r, y, g.at.z + Math.sin(a) * r); g.mesh.rotation.set(0, -a, Math.sin(g.t * 16) * 0.35);
+        if (g.t > 6) { g.mesh.removeFromParent(); this.gulls.splice(this.gulls.indexOf(g), 1); }
+        continue;
+      }
       const i = this.gulls.indexOf(g), a = g.t * 1.5 + i * 1.6, r = 1.6 + g.t * 0.45, y = this.body.y + 2.1 + Math.sin(g.t * 5 + i) * 0.25 + Math.max(0, g.t - 6) * 0.6;
       g.mesh.visible = g.t > 0;
       g.mesh.position.set(this.body.x + Math.cos(a) * r, y, this.body.z + Math.sin(a) * r);

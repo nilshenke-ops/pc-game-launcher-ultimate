@@ -74,7 +74,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
-  protected gulls: { mesh: THREE.Mesh; t: number }[] = [];
+  protected gulls: { mesh: THREE.Mesh; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction
   protected body: Body = newBody(0, 0, 2.5);

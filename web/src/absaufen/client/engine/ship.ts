@@ -127,7 +127,7 @@ export class Ship {
 
   private buildHarbour() {
     const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
-    const parts = ["q_ground", ...HOUSES.map((h) => `q_${h.id}`), "q_roofway", "q_lighthouse", "q_fishstall", "q_canstall", "q_boats", "q_dressing"].map((name) => ({ name, m: at(0, 0, 0) }));
+    const parts = ["q_ground", ...HOUSES.map((h) => `q_${h.id}`), "q_roofway", "q_lighthouse", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
     for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
     // the floating edge along the water, open where the boat lies
     const left = b.x0 + hx, right = hx - b.x1;

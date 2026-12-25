@@ -4,7 +4,7 @@ import {
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { harbourLevel, lobbyLevel } from "../shared/level";
+import { CANS, HARBOUR, harbourLevel, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
@@ -99,7 +99,8 @@ export class GameRoomCore extends RoomMates {
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), askedAt: 0,
     };
   }
-  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1")]; }
+  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"),
+    this.prop("ball", HARBOUR.cans.x + 1.6, 0.5, HARBOUR.cans.z - 0.5, "ball3"), this.prop("ball", HARBOUR.cans.x + 1.9, 0.5, HARBOUR.cans.z + 0.6, "ball4"), ...CANS.map((c, i) => this.prop("can", c.x, c.y, c.z, `can${i}`))]; }
 
   // ───────────────────────── connections ─────────────────────────
   get isEmpty() { return this.crew === 0; }
@@ -563,7 +564,7 @@ export class GameRoomCore extends RoomMates {
       else if (st.phase === "payday") {
         if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
         if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
-      } else if (st.phase === "harbour") { if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { this.updateToys(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");

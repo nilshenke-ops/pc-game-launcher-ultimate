@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.260.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Statt des leeren Anlegers gibt es ein begehbares Hafenviertel mit Häusern, Dächern, Gassen und Leuchtturm.
+- ABSAUFEN!: Im Viertel kann man angeln, Dosen abwerfen und mit vier Nachbarn reden. Möwen klauen Hüte.
+- ABSAUFEN!: Nach bezahlten Rechnungen schmückt sich das Viertel, und die Zeitung nennt eure Namen.
+
 ## 3.259.0 – 2026-12-25
 
 ### Verbessert
