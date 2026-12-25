@@ -5,7 +5,7 @@ import { SmokeView } from "./smoke";
 import type { Look } from "./looks";
 import type { World } from "../sim/map";
 import type { Game } from "../sim/game";
-import { flashSprite, holeTex, smokeSprite, softSprite } from "./textures";
+import { flashSprite, holeTex, smokeSprite, softSprite, sprayPicture } from "./textures";
 
 const MAT_DUST: Record<string, [number, number, number]> = { concrete: [0.62, 0.62, 0.6], wood: [0.55, 0.4, 0.25], metal: [1, 0.75, 0.35], grate: [1, 0.7, 0.3], water: [0.8, 0.9, 0.95], body: [0.45, 0.06, 0.05], rail: [1, 0.7, 0.3], smoke: [0.8, 0.8, 0.8] };
 
@@ -74,6 +74,13 @@ t.o.set(x0, y0, z0); t.d.set((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L); t.L =
     const m = this.decals[this.di = (this.di + 1) % this.decals.length]; m.material = m.userData.mats[metal ? 1 : 0];
     m.position.set(x + nx * 0.012, y + ny * 0.012, z + nz * 0.012); m.lookAt(x + nx, y + ny, z + nz); m.rotateZ(Math.random() * 6.28); m.scale.setScalar(0.7 + Math.random() * 0.6); m.visible = true;
   }
+  /** Pictures on the walls: one per person, the newest replaces the old one. */
+  private sprays = new Map<number, THREE.Mesh>();
+  spray(who: number, emblem: number, x: number, y: number, z: number, nx: number, ny: number, nz: number) {
+    let m = this.sprays.get(who); if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, opacity: 0.9 })); m.receiveShadow = true; this.scene.add(m); this.sprays.set(who, m); }
+    const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.map = sprayPicture(emblem); mat.needsUpdate = true; m.position.set(x + nx * 0.008, y + ny * 0.008, z + nz * 0.008); m.up.set(0, 1, 0); m.lookAt(x + nx, y + ny, z + nz);
+  }
+  clearSprays() { for (const m of this.sprays.values()) { this.scene.remove(m); m.geometry.dispose(); const t = m.material as THREE.MeshStandardMaterial; t.map?.dispose(); t.dispose(); } this.sprays.clear(); }
   impact(x: number, y: number, z: number, nx: number, ny: number, nz: number, mat: string) {
     if (mat === "water") { this.burst(x, y + 0.05, z, 8, "water", 1.2, 0.3, 0.6, 2.2); return; }
     if (mat === "body" && this.noBlood) { this.burst(x, y, z, 5, "concrete", 0.9, 0.18, 0.4, 0.4); return; }

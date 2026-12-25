@@ -5,7 +5,8 @@ import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Game, Player } from "../sim/game";
 import { aimed, angles, stanceOf } from "../sim/skeleton";
 import { weaponReady } from "./assets";
-import { BODY, character, hostage, kitModel, nadeModel, plainWeapon, resonatorModel, spot } from "./models";
+import { BODY, FIGURES_PER_SIDE, character, figureFile, hostage, kitModel, lookReady, nadeModel, onlyStickers, plainWeapon, resonatorModel, setCount, spot } from "./models";
+import { lookFor, readDeco } from "../sim/look";
 import type { Rig } from "./models";
 import { Ragdoll } from "./ragdoll";
 
@@ -21,16 +22,21 @@ function reach(arm: [THREE.Object3D, THREE.Object3D], to: THREE.Vector3, pole: T
 }
 /** Turn of the left hand around the barrel / around the pistol grip, relative to the weapon. */
 const LEFT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.45, -0.45, -1.25)), LEFT_P = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, -0.5, -0.25));
+/** What sits on a weapon: whoever bought it first decides, also in other hands. */
+export const decoOf = (g: Game, w: WeaponId | "res", by?: number) => { const p = by === undefined || by < 0 ? null : g.byId(by); return p ? lookFor(p.wear.deco, g.side(p), w as WeaponId) ?? "" : ""; };
+/** Figure and patch of somebody, as a key: a change of clothes builds the figure again. */
+const dressOf = (p: Player, f: 0 | 1) => { const v = p.wear.figure[f], n = v >= 0 && v < FIGURES_PER_SIDE ? v : p.bot || p.seat < 0 ? p.id % 2 : 0; return { v: n > 1 && !weaponReady(figureFile(f, n)) ? n % 2 : n, patch: p.wear.patch }; };
 class Actor {
   hr = new THREE.Vector3(0.12, 0.3, -0.3); hl = new THREE.Vector3(-0.05, 0.3, -0.4);
   rig: Rig; faction: 0 | 1; gunId: string = ""; gun: THREE.Object3D | null = null; hit = 0; doll: Ragdoll | null = null; from: [number, number, number] | null = null; headShot = false; rest = new THREE.Vector3();
   lastPos = new THREE.Vector3(); vel = new THREE.Vector3(); outline: THREE.Mesh | null = null;
-  constructor(public p: Player, faction: 0 | 1, scene: THREE.Scene) { this.faction = faction; this.rig = character(faction, p.id % 2); scene.add(this.rig.root); this.rest.copy(this.rig.hips.position); }
+  dress = ""; kills = -1;
+  constructor(public p: Player, faction: 0 | 1, scene: THREE.Scene) { this.faction = faction; const d = dressOf(p, faction); this.dress = `${d.v}:${d.patch}`; this.rig = character(faction, d.v, d.patch); scene.add(this.rig.root); this.rest.copy(this.rig.hips.position); }
 }
 
 export class Actors {
   actors = new Map<number, Actor>(); drops = new Map<number, THREE.Object3D>(); nades = new Map<number, THREE.Object3D>(); res: THREE.Group; resLight: THREE.PointLight; resPulse = 0;
-  colorblind = false; private held: Rig[] = [];
+  private resDeco = ""; colorblind = false; private held: Rig[] = [];
   constructor(private scene: THREE.Scene) { this.res = resonatorModel(); this.res.visible = false; scene.add(this.res); this.resLight = new THREE.PointLight(0x5fd6ff, 0, 6, 2); scene.add(this.resLight); }
   clear() { for (const a of this.actors.values()) this.scene.remove(a.rig.root); this.actors.clear(); for (const d of this.drops.values()) this.scene.remove(d); this.drops.clear(); for (const n of this.nades.values()) this.scene.remove(n); this.nades.clear(); this.res.visible = false; for (const r of this.held) this.scene.remove(r.root); this.held = []; }
   onHit(id: number) { const a = this.actors.get(id); if (a) a.hit = 0.18; }
@@ -48,7 +54,7 @@ export class Actors {
       if (p.dummy && !p.alive && game.time - p.deadAt > 1.4) continue;
       const faction = game.side(p);
       let a = this.actors.get(p.id);
-      if (!a || a.faction !== faction) { if (a) this.scene.remove(a.rig.root); a = new Actor(p, faction, this.scene); this.actors.set(p.id, a); }
+      const dr = dressOf(p, faction); if (!a || a.faction !== faction || (p.alive && !a.doll && a.dress !== `${dr.v}:${dr.patch}`)) { if (a) this.scene.remove(a.rig.root); a = new Actor(p, faction, this.scene); this.actors.set(p.id, a); }
       seen.add(p.id);
       const r = a.rig; r.root.visible = p.id !== hideId && (p.alive || game.phase !== "buy");
       if (!r.root.visible) continue;
@@ -56,13 +62,15 @@ export class Actors {
       r.root.position.set(x, y, z);
       if (p.alive || !a.doll) r.root.rotation.set(0, p.yaw, 0);
       // weapon in hand
-      const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: 0, fn: 0 } : p.slot === 6 ? p.shock : null, bare = !!g?.fn && WEAPONS[g.id].fn === "silencer";
-      const have = !g || weaponReady(g.id), key = !have ? "wait" : g ? `${g.id}:${g.skin}:${bare}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
+      const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: lookFor(p.wear.skins, faction, "messer") ?? 0, fn: 0, by: p.id } : p.slot === 6 ? p.shock : null, bare = !!g?.fn && WEAPONS[g.id].fn === "silencer";
+      const deco = g ? decoOf(game, g.id, g.by) : p.slot === 5 ? decoOf(game, "res", p.id) : "", things = deco ? readDeco(deco) : null;
+      const have = !g || (lookReady(g.id, g.skin) && (!things?.charm || weaponReady("charms"))), key = !have ? "wait" : g ? `${g.id}:${g.skin}:${bare}:${onlyStickers(deco)}:${things?.charm ?? 0}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? `res:${deco}` : "";
       if (key !== a.gunId) {
         if (a.gun) r.hand.remove(a.gun); a.gun = null; a.gunId = key;
-        if (!have) a.gun = null; else if (g) a.gun = plainWeapon(g.id, g.skin, p.id * 0.13, bare); else if (p.slot === 4 && p.nade) a.gun = nadeModel(p.nade); else if (p.slot === 5) { a.gun = resonatorModel(); a.gun.scale.setScalar(0.7); }
+        if (!have) a.gun = null; else if (g) { a.gun = plainWeapon(g.id, g.skin, deco, bare); a.kills = things?.count ?? -1; } else if (p.slot === 4 && p.nade) a.gun = nadeModel(p.nade); else if (p.slot === 5) { a.gun = resonatorModel(deco); a.gun.scale.setScalar(0.7); }
         if (a.gun) { a.gun.position.set(-0.03, 0, -0.085); r.hand.add(a.gun); }
       }
+      if (things && things.count !== a.kills) { a.kills = things.count; setCount(a.gun, things.count); }
       this.animate(a, game, dt, alpha);
     }
     for (const [id, a] of this.actors) if (!seen.has(id)) { this.scene.remove(a.rig.root); this.actors.delete(id); }
@@ -71,8 +79,8 @@ export class Actors {
     const dseen = new Set<number>();
     for (const d of game.drops) {
       dseen.add(d.id); let o = this.drops.get(d.id);
-      if (!o && d.gun && !weaponReady(d.gun.id)) continue;
-      if (!o) { o = d.res ? resonatorModel() : d.nade ? nadeModel(d.nade) : d.kit ? kitModel() : plainWeapon(d.gun!.id, d.gun!.skin, d.id * 0.31, !!d.gun!.fn && WEAPONS[d.gun!.id].fn === "silencer"); if (d.gun || d.nade) { o.rotation.set(0, d.id * 1.7, Math.PI / 2); } else if (d.kit) o.rotation.y = d.id * 1.7; this.scene.add(o); this.drops.set(d.id, o); }
+      if (!o && d.gun && !lookReady(d.gun.id, d.gun.skin)) continue;
+      if (!o) { o = d.res ? resonatorModel() : d.nade ? nadeModel(d.nade) : d.kit ? kitModel() : plainWeapon(d.gun!.id, d.gun!.skin, decoOf(game, d.gun!.id, d.gun!.by), !!d.gun!.fn && WEAPONS[d.gun!.id].fn === "silencer"); if (d.gun || d.nade) { o.rotation.set(0, d.id * 1.7, Math.PI / 2); } else if (d.kit) o.rotation.y = d.id * 1.7; this.scene.add(o); this.drops.set(d.id, o); }
       o.position.set(d.x, d.y + (d.res ? 0 : 0.04), d.z); if (!d.res) o.rotation.y += dt * 0.0;
     }
     for (const [id, o] of this.drops) if (!dseen.has(id)) { this.scene.remove(o); this.drops.delete(id); }
@@ -81,6 +89,7 @@ export class Actors {
     for (const [id, o] of this.nades) if (!nseen.has(id)) { this.scene.remove(o); this.nades.delete(id); }
     // resonator on the ground (planted); carried ones are shown on the back
     const rs = game.res; this.resPulse = Math.max(0, this.resPulse - dt * 4);
+    { const d = onlyStickers(rs.plantedBy >= 0 ? decoOf(game, "res", rs.plantedBy) : ""); if (d !== this.resDeco) { this.resDeco = d; this.scene.remove(this.res); this.res = resonatorModel(d); this.scene.add(this.res); } }
     this.res.visible = rs.state === "planted" || rs.state === "defused" || rs.state === "exploded" && false;
     if (rs.state === "planted" || rs.state === "defused") {
       this.res.position.set(rs.x, rs.y, rs.z);
@@ -138,8 +147,8 @@ export class Actors {
 }
 
 /** Standing figure for the menu: weapon held low across the body with both hands. */
-export function ready(r: Rig, id: WeaponId, skin = 0) {
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.5, 0.62, 0, "YXZ")), hr = new THREE.Vector3(0.15, 0.25, -0.24), gun = plainWeapon(id, skin, 0.4); gun.position.set(-0.03, 0, -0.085); r.hand.add(gun);
+export function ready(r: Rig, id: WeaponId, skin = 0, deco = "") {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.5, 0.62, 0, "YXZ")), hr = new THREE.Vector3(0.15, 0.25, -0.24), gun = plainWeapon(id, skin, deco); gun.position.set(-0.03, 0, -0.085); r.hand.add(gun);
   const grip = new THREE.Vector3(-0.034, 0, -0.085).add(spot(id, "hold")).sub(new THREE.Vector3(0.03, 0, -0.085).applyQuaternion(LEFT)), hl = grip.clone().applyQuaternion(q).add(hr);
   const o = r.armL[0].position, dir = grip.clone().normalize().applyQuaternion(q); for (let i = 0; i < 40 && hl.distanceTo(o) > BODY.upper + BODY.fore - 0.012; i++) hl.addScaledVector(dir, -0.01); // slides back until the arm reaches it
   reach(r.armR, hr, POLE.set(0.55, -1, 0.15)); reach(r.armL, hl, POLE.set(-0.5, -1, 0.1));

@@ -6,8 +6,8 @@ import type { MapId, Solid } from "./sim/map";
 import type { Mode } from "./sim/game";
 
 export type Lang = (de: string, en: string) => string;
-export const LEVELS: BotLevel[] = ["leicht", "normal", "schwer", "experte"];
-export const LEVEL_LABEL: Record<BotLevel, [string, string]> = { leicht: ["Leicht", "Easy"], normal: ["Normal", "Normal"], schwer: ["Schwer", "Hard"], experte: ["Experte", "Expert"] };
+export const LEVELS: BotLevel[] = ["einsteiger", "leicht", "normal", "schwer", "experte", "profi"];
+export const LEVEL_LABEL: Record<BotLevel, [string, string]> = { einsteiger: ["Einsteiger", "Beginner"], leicht: ["Leicht", "Easy"], normal: ["Normal", "Normal"], schwer: ["Schwer", "Hard"], experte: ["Experte", "Expert"], profi: ["Profi", "Pro"] };
 export function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string; sub?: string }[]; onChange: (v: T) => void }) {
   return <div className="np-seg">{options.map((o) => <button key={String(o.v)} className={o.v === value ? "on" : ""} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.label}{o.sub && <small>{o.sub}</small>}</button>)}</div>;
 }
