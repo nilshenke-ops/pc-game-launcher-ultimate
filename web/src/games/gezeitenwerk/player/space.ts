@@ -4,23 +4,24 @@ import { isLine, track, turn } from "../sim/geom";
 import type { Sim } from "../sim/sim";
 import type { Ent } from "../sim/types";
 import { roofAt } from "../world/roof";
+import { solidFloor, solidPush } from "../world/solids";
 const soft = (d: BuildDef) => isLine(d) || d.kind === "sign" || d.id === "leiter";
 /** small bodies are narrower than their footprint */
 const body = (d: BuildDef): [number, number, number] => (d.kind === "pole" || d.kind === "lamp" || d.kind === "zipline" || d.kind === "signal" || d.id === "wimpelmast" || d.id === "bandstuetze" ? [0.4, 0.4, d.h] : d.kind === "junction" ? [2.6, 2.6, 1.7] : d.kind === "bench" ? [d.w, d.d, 1.1] : d.id === "sitzbank" ? [3, 0.8, 0.55] : d.id === "regenbecken" ? [d.w, d.d, 2] : [d.w, d.d, d.h]);
-export interface Floor { y: number; ent: Ent | null; belt?: { e: Ent; dx: number; dz: number } }
+export interface Floor { y: number; ent: Ent | null; belt?: { e: Ent; dx: number; dz: number }; /** a fixed floor nobody built */ fixed?: boolean }
 /** highest thing to stand on that is not above `top` */
 export function floorAt(sim: Sim, x: number, z: number, top: number, out: Floor = { y: 0, ent: null }): Floor {
-  out.y = sim.groundAt(x, z); out.ent = null; out.belt = undefined; const r = roofAt(sim.geo, x, z); if (r && r[1] <= top + 0.4 && r[1] > out.y) out.y = r[1];
+  out.y = sim.groundAt(x, z); out.ent = null; out.belt = undefined; const r = roofAt(sim.geo, x, z); if (r && r[1] <= top + 0.4 && r[1] > out.y) out.y = r[1]; const fx = solidFloor(sim.geo, x, z, top); out.fixed = fx > out.y; if (out.fixed) out.y = fx;
   for (const e of sim.near(x, z, 2)) {
     const d = BUILD[e.def]; if (d.kind === "belt" || d.kind === "rail") { const t = track(e), p = t.pts, W = d.kind === "rail" ? 1.5 : 0.85; for (let i = 0; i < t.n; i++) { const a = i * 3, dx = p[a + 3] - p[a], dz = p[a + 5] - p[a + 2], L = dx * dx + dz * dz; if (L < 1e-6) continue; const f = ((x - p[a]) * dx + (z - p[a + 2]) * dz) / L; if (f < -0.05 || f > 1.05) continue; const l = Math.sqrt(L), s = Math.abs((x - p[a]) * dz - (z - p[a + 2]) * dx) / l; if (s > W) continue; const y = p[a + 1] + (p[a + 4] - p[a + 1]) * f + (d.kind === "rail" ? 0.25 : d.sealed ? 1.45 : 0.08); if (y <= top && y > out.y) { out.y = y; out.ent = e; out.belt = d.kind === "belt" && !d.sealed ? { e, dx: dx / l, dz: dz / l } : undefined; } } continue; }
     if (soft(d)) continue; const [w, dd, h] = body(d), [lx, lz] = turn(x - e.x, z - e.z, -e.rot), pad = 0.12; if (Math.abs(lx) > w / 2 + pad || Math.abs(lz) > dd / 2 + pad) continue; if (d.kind === "gate" && e.open && Math.abs(lx) < 1.7) continue;
-    let y = e.y + h; if (d.kind === "ramp") y = e.y + (d.id === "dach" ? 0.3 : 0) + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)); else if (d.kind === "stairs") y = e.y + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)); if (y <= top && y > out.y) { out.y = y; out.ent = e; out.belt = undefined; }
+    let y = e.y + h; if (d.kind === "ramp") y = e.y + (d.id === "dach" ? 0.3 : 0) + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)); else if (d.kind === "stairs") y = e.y + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)); if (y <= top && y > out.y) { out.y = y; out.ent = e; out.belt = undefined; out.fixed = false; }
   }
   return out;
 }
 /** pushes a standing cylinder out of walls; returns the lowest ceiling above it */
 export function collide(sim: Sim, p: { x: number; y: number; z: number }, r: number, h: number, step: number): { roof: number; ladder: Ent | null; hit: boolean } {
-  let roof = 1e9, ladder: Ent | null = null, hit = false; const cv = roofAt(sim.geo, p.x, p.z); if (cv && cv[0] > p.y + 0.5) roof = cv[0];
+  let roof = 1e9, ladder: Ent | null = null, hit = false; const cv = roofAt(sim.geo, p.x, p.z); if (cv && cv[0] > p.y + 0.5) roof = cv[0]; if (solidPush(sim.geo, p, r, h, step)) hit = true;
   for (let pass = 0; pass < 2; pass++) for (const e of sim.near(p.x, p.z, 2)) {
     const d = BUILD[e.def]; if (d.id === "leiter") { const [lx, lz] = turn(p.x - e.x, p.z - e.z, -e.rot); if (Math.abs(lx) < 0.7 && Math.abs(lz) < 0.85 && p.y > e.y - 0.6 && p.y < e.y + d.h + 0.1) ladder = e; continue; }
     if (soft(d)) continue; const [w, dd, bh] = body(d); let y0 = e.y, y1 = e.y + bh; const [lx, lz] = turn(p.x - e.x, p.z - e.z, -e.rot); if (d.kind === "ramp" || d.kind === "stairs") { y1 = e.y + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)); if (d.id === "dach" || d.kind === "stairs") y0 = y1 - 0.5; } else if (d.id === "bandwand" && Math.abs(lx) < 1.2 && p.y < e.y + 0.6) continue;

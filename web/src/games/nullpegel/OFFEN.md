@@ -3,6 +3,11 @@
 Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier stehen Entscheidungen und Dinge, die nur echte Geräte zeigen können.
 
 ## So entschieden
+- **Zielhilfe:** Sie wirkt nur mit Touch-Gerät, im Training oder wenn Bots mitspielen, damit Personen mit Maus nie dagegen spielen müssen.
+- **Geräusche um das Fadenkreuz** zeigen nur, was man auch hören würde. So ist die Hilfe kein Vorteil.
+- **Zuschauer online:** zwei je Raum, sie zählen zu den 8 Plätzen des Raums. Wer den Raum führt, spielt immer mit, weil sein Gerät das Match rechnet.
+- **Aufnahmen** bleiben im Browser (die letzten 15, mit Stern dauerhaft) statt auf einem Server: keine Kosten, keine fremden Daten.
+- **Noch nicht auf echten Geräten geprüft:** Zielen durch Neigen, Controller mit Vibration. Beides ist nur mit Tests abgesichert.
 - **Weiterspielen als Bot:** Abschüsse zählen für die Person. Die Ausrüstung gehört nach der Runde wieder dem Bot, damit niemand beim Kaufen im Nachteil ist.
 - **Three.js statt Godot:** Die Vorgabe war ein Browser-Spiel.
 - **Wandvorsprünge, Rohre und Kästen** sind nur Optik: keine Deckung, keine Kollision. So bleibt man nirgends hängen.

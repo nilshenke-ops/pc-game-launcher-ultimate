@@ -76,7 +76,7 @@ export class BotDirector {
   // ---------- round planning ----------
   private newRound() {
     const g = this.g, r = g.r, tactics = this.brains.values().next().value?.lvl.tactics ?? 1;
-    const atkPlans: AttackPlan[] = tactics >= 2 ? ["rushA", "rushB", "splitA", "splitB", "slowA", "slowB", "fakeA", "fakeB"] : tactics === 1 ? ["rushA", "rushB", "slowA", "slowB", "splitA", "splitB"] : ["rushA", "rushB"];
+    const atkPlans: AttackPlan[] = tactics >= 2 ? ["rushA", "rushB", "splitA", "splitB", "slowA", "slowB", "fakeA", "fakeB"] : tactics === 1 ? ["rushA", "rushB", "slowA", "slowB", "splitA", "splitB"] : ["rushA", "rushB", "splitA", "splitB", "splitA", "splitB"]; // beginners wander in on different ways
     const defPlans: DefPlan[] = tactics >= 2 ? ["212", "212", "stackA", "stackB", "push"] : ["212"];
     this.plans.atk = atkPlans[Math.floor(r() * atkPlans.length)]; this.plans.def = defPlans[Math.floor(r() * defPlans.length)];
     const only = g.world.m.sites.length === 1 ? g.world.m.sites[0].id : null; if (only) { this.plans.atk = this.plans.atk.replace(/[AB]$/, only).replace("fake", "split") as AttackPlan; this.plans.def = `stack${only}`; }
@@ -96,16 +96,17 @@ export class BotDirector {
       const g = this.g, q = g.plot!, turn = Math.floor(g.r() * 3); for (const s of [0, 1] as const) [...this.brains.values()].filter((b) => b.p.squad === s).forEach((b, i) => { b.lane = q.lanes[s][(i + turn) % 3].map((v) => ({ x: v.x, z: v.z, y: v.y })); }); return;
     }
     const g = this.g, atk = [...this.brains.values()].filter((b) => g.side(b.p) === g.goer), def = [...this.brains.values()].filter((b) => g.side(b.p) !== g.goer);
-    const site = this.plans.site, other = site === "A" ? "B" : "A", plan = this.plans.atk;
+    const site = this.plans.site, other = site === "A" ? "B" : "A", plan = this.plans.atk, tactics = atk[0]?.lvl.tactics ?? 1;
     const lanesFor = (s: "A" | "B") => g.world.m.lanes[s];
     atk.forEach((b, i) => {
       let lane: V[];
       if (plan.startsWith("rush")) lane = lanesFor(site)[i % 2];
-      else if (plan.startsWith("split")) lane = lanesFor(site)[i % 3];
+      else if (plan.startsWith("split")) lane = lanesFor(site)[i % (tactics ? 3 : lanesFor(site).length)];
       else if (plan.startsWith("slow")) lane = lanesFor(site)[i % 3];
       else lane = i < 2 ? lanesFor(other)[i % 2] : lanesFor(site)[i % 2]; // fake: two make noise at the other site
       b.lane = lane.map(mid); b.laneI = 0;
-      if (plan.startsWith("slow")) b.waitUntil = g.phaseEnd - 110 + 15 + 25 + g.r() * 10; // lurk at the lane, then go
+      if (plan.startsWith("slow")) b.waitUntil = g.phaseEnd + 14 + g.r() * 9; // lurk at the lane, then go
+      else if (tactics < 2) b.waitUntil = g.phaseEnd + 4 + g.r() * (tactics ? 5 : 11); // beginners do not arrive as one
       const sp = g.world.m.nadeSpots.filter((n) => n.site === site);
       if (sp.length && g.r() < b.lvl.nades) { const n = sp[i % sp.length]; b.nadePlan = { kind: n.kind, from: mid(n.from), to: mid(n.to) }; }
     });
@@ -267,7 +268,7 @@ export class BotDirector {
         const mates = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p && Math.hypot(o.x - res.x, o.z - res.z) < 25).length;
         // retake together: gather out of sight and go in as a group, as long as the time allows it
         const left = g.players.filter((o) => o.alive && g.side(o) === 0 && o !== p), close = left.filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < 10).length, meet = g.world.m.rally?.[res.site];
-        if (meet && !b.gathered) { const m = away(p, meet); if (b.lvl.tactics < 1 || !left.length || d < 15 || res.fuseEnd - t < 21 || (m < 7 && close >= Math.min(2, left.length))) b.gathered = true; }
+        if (meet && !b.gathered) { const m = away(p, meet); if (!left.length || d < 15 || res.fuseEnd - t < 21 || (m < 7 && close >= Math.min(2, left.length))) b.gathered = true; }
         if (meet && !b.gathered) { moveTo = { x: meet.x, z: meet.z, y: meet.y }; if (away(p, meet) < 2) { stop = true; look = { x: res.x, z: res.z }; } }
         else if (d < 1.2 && (!threat || res.fuseEnd - t < (p.kit ? 6 : 11))) { inp.use = true; inp.crouch = true; stop = true; look = { x: res.x, z: res.z }; down = Math.atan2(res.y + 0.15 - p.eye, Math.max(0.05, d)); }
         else if (!threat || mates >= 1 || res.fuseEnd - t < 15) moveTo = { x: res.x, z: res.z, y: res.y };
@@ -352,7 +353,7 @@ export class BotDirector {
     }
     if (best && best.id !== b.target) {
       const fresh = t - (b.mem.get(best.id)?.t ?? -9) > 0 && (t - (b.lastSeen.get(best.id) ?? -9) < 0.2);
-      const r = b.lvl.react, k = this.edge(p); b.target = best.id; b.reactEnd = t + (r[0] + g.r() * (r[1] - r[0]) * (fresh ? 1 : 0.5)) * k;
+      const r = b.lvl.react, k = this.edge(p); b.target = best.id; b.reactEnd = t + (r[0] + g.r() * (r[1] - r[0]) * (fresh ? 1 : 0.5)) * k * (p.speed() < 0.6 && Math.abs(angDiff(Math.atan2(-(best.x - p.x), -(best.z - p.z)), p.yaw)) < 0.35 ? 0.7 + Math.min(3, b.lvl.tactics) * 0.1 : 1); // who stands still and watches exactly this corner is ready
       b.headShot = g.r() < 0.18 + b.lvl.tactics * 0.12;
       const e = b.lvl.aimErr * k * Math.PI / 180, d = Math.hypot(best.x - p.x, best.z - p.z);
       b.errY = (g.r() - 0.5) * 2 * e * (1.4 + 6 / (d + 2)); b.errP = (g.r() - 0.5) * e * (1.2 + 4 / (d + 2));
@@ -569,11 +570,12 @@ export class BotDirector {
   /** Defenders move over once the calls add up at one station; somebody always stays. */
   private shift() {
     const g = this.g, t = g.time, m = g.world.m; if (g.phase !== "live" || g.rescue || m.sites.length < 2 || t < this.shifted) return;
-    const team = [...this.brains.values()].filter((b) => b.p.alive && g.side(b.p) !== g.goer); if (!team.length || team[0].lvl.tactics < 1) return; const known = [...this.known[team[0].p.squad].values()].filter((q) => t - q.t < 7);
+    const team = [...this.brains.values()].filter((b) => b.p.alive && g.side(b.p) !== g.goer); if (!team.length) return; const known = [...this.known[team[0].p.squad].values()].filter((q) => t - q.t < 7);
     for (const s of m.sites) {
-      const there = known.filter((q) => Math.hypot(q.x - s.center.x, q.z - s.center.z) + (s.y !== undefined && Math.abs(q.y - s.y) > 2 ? 10 : 0) < 24).length; if (there < 3) continue;
+      const there = known.filter((q) => Math.hypot(q.x - s.center.x, q.z - s.center.z) + (s.y !== undefined && Math.abs(q.y - s.y) > 2 ? 10 : 0) < 24).length, fell = g.players.some((o) => !o.alive && o.deadAt > g.roundStart && g.side(o) !== g.goer && Math.hypot(o.x - s.center.x, o.z - s.center.z) < 24 && Math.abs(o.y - (s.y ?? o.y)) < 3); if (there < (fell ? 2 : 3)) continue;
       const others = team.filter((b) => b.hold && !b.stay && b.follow < 0 && b.target < 0 && away(b.p, { ...s.center, y: s.y }) > 24).sort((u, v) => away(u.p, s.center) - away(v.p, s.center)), go = others.slice(0, Math.max(others.length ? 1 : 0, others.length - 1)), posts = m.holds.filter((h) => h.site === s.id); if (!go.length) return;
-      go.forEach((b, i) => { const h = posts[(i + b.p.id) % posts.length]; b.hold = { x: h.x, z: h.z, y: h.y, look: mid(h.look) }; b.lane = []; }); g.radio(go[0].p, `Ich komme nach ${s.id}!`, `Rotating to ${s.id}!`); this.shifted = t + 12; return;
+      const lost = !team.some((b) => away(b.p, { ...s.center, y: s.y }) < 20), meet = m.rally?.[s.id]; // nobody left there: together, not one by one
+      go.forEach((b, i) => { const h = posts[(i + b.p.id) % posts.length]; b.hold = lost && meet ? { x: meet.x, z: meet.z, y: meet.y, look: s.center } : { x: h.x, z: h.z, y: h.y, look: mid(h.look) }; b.lane = []; }); g.radio(go[0].p, `Ich komme nach ${s.id}!`, `Rotating to ${s.id}!`); this.shifted = t + 12; return;
     }
   }
   /** Words of a person: follow, hold a station, throw a smoke where they look, or do as you like. */

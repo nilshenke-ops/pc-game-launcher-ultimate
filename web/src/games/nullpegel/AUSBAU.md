@@ -286,17 +286,17 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 21. Wiederholungen, Hilfe und Konsole
 
-- [ ] **Aufnahme** jedes Matches als kleine Datei: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen
-- [ ] **Zuschauen live** mit Spielerliste, Karte zum Zeichnen, Geld und Ausrüstung beider Teams
-- [ ] **Kartenhilfen:** markierte Stellen für Granaten mit Zielpunkt und Wurfart, im Training und in den Kaufzeiten der ersten Matches nutzbar, eigene anlegen und teilen
-- [ ] **Einstieg:** spielbare Einführung von 5 Minuten zu Gegensteuern, Rückstoß, Granaten, Geld und Resonator
-- [ ] **Konsole:** Befehle mit Vervollständigung, Tasten belegen, Kurzbefehle, eigene Startdatei, Anzeige für Bildrate und Netz. Schummelbefehle nur im Training und in eigenen Spielen.
+- [x] **Aufnahme** jedes Matches als kleine Datei: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen
+- [x] **Zuschauen live** mit Spielerliste, Karte zum Zeichnen, Geld und Ausrüstung beider Teams
+- [x] **Kartenhilfen:** markierte Stellen für Granaten mit Zielpunkt und Wurfart, im Training und in den Kaufzeiten der ersten Matches nutzbar, eigene anlegen und teilen
+- [x] **Einstieg:** spielbare Einführung von 5 Minuten zu Gegensteuern, Rückstoß, Granaten, Geld und Resonator
+- [x] **Konsole:** Befehle mit Vervollständigung, Tasten belegen, Kurzbefehle, eigene Startdatei, Anzeige für Bildrate und Netz. Schummelbefehle nur im Training und in eigenen Spielen.
 
 ## 22. Barrierefreiheit und Geräte
 
-- [ ] Farbhilfen, Untertitel mit Richtung, Geräuschanzeige, Größe der Anzeige, weniger Wackeln, gedämpfter Blitz (dunkel statt weiß), Halten oder Umschalten → *Stand:* gedämpfter Blitz und weniger Wackeln laufen
-- [ ] Touch mit frei verschiebbaren Knöpfen, Zielen durch Neigen, einstellbare Zielhilfe nur in Matches mit Touch-Geräten oder Bots
-- [ ] Controller mit Kurven, Totzone, Vibration und Zielhilfe
+- [x] Farbhilfen, Untertitel mit Richtung, Geräuschanzeige, Größe der Anzeige, weniger Wackeln, gedämpfter Blitz (dunkel statt weiß), Halten oder Umschalten → *Stand:* gedämpfter Blitz und weniger Wackeln laufen
+- [ ] Touch mit frei verschiebbaren Knöpfen, Zielen durch Neigen, einstellbare Zielhilfe nur in Matches mit Touch-Geräten oder Bots → *Stand:* Verschieben, Größe und Zielhilfe laufen, Neigen noch nicht auf einem echten Gerät geprüft
+- [ ] Controller mit Kurven, Totzone, Vibration und Zielhilfe → *Stand:* eingebaut und getestet, noch nicht mit echtem Controller geprüft
 - [x] Maus: Rohdaten, Umrechnung aus CS2-Empfindlichkeit, sodass dieselbe Zahl dieselbe Drehung ergibt, Drehung in cm anzeigen
 - [ ] Alle neuen Texte auf Deutsch und Englisch
 

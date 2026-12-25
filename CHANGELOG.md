@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.255.0 – 2026-12-25
+## 3.259.0 – 2026-12-25
 
 ### Verbessert
 - ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.
@@ -16,6 +16,61 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.
 - ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.
 - ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten.
+
+## 3.258.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.
+- Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.
+- Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.
+- Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.
+- Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht.
+
+### Verbessert
+- Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab.
+
+### Behoben
+- Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur.
+
+## 3.257.0 – 2026-12-25
+
+### Neu
+- NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams
+### Verbessert
+- NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger
+### Behoben
+- NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen
+
+## 3.256.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.
+- Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.
+- Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.
+- Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken.
+
+### Verbessert
+- Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.
+- Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.
+- Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume.
+
+## 3.255.0 – 2026-12-25
+
+### Neu
+- NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten
+- NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte
+- NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen
+- NULLPEGEL: neue Konsole mit Vervollständigung, eigenen Tasten, Kurzbefehlen und Startdatei
+- NULLPEGEL: Untertitel mit Richtungspfeil, Geräusche als Zeichen um das Fadenkreuz, vier Farbpaare für die Teams, Größe der Anzeige, einmal drücken statt halten
+- NULLPEGEL: Knöpfe auf Handy und Tablet frei verschieben und vergrößern, für Hoch- und Querformat getrennt, und Zielen durch Neigen
+
+### Verbessert
+- NULLPEGEL: Controller mit einstellbarer Kurve, Totzone und Stärke der Vibration. Die Zielhilfe ist stufenlos und wirkt mit dem Controller nur, wenn Bots mitspielen
+- NULLPEGEL: Bots wechseln besser zwischen den Zielen, sammeln sich vor einem Angriff und halten auf der Karte Speicher neue Plätze
+- NULLPEGEL: auf Wunsch zeigt das Spiel Laufzeit und Puffer der Verbindung an
+
+### Behoben
+- NULLPEGEL: Schalter in den Einstellungen sehen auf Handy und Tablet jetzt richtig aus
 
 ## 3.254.0 – 2026-12-25
 

@@ -10,6 +10,8 @@ import { AWARDS, YEAR, loadRec, yearStage } from "./client/record";
 import type { Entry, Pool, Rate, Rec, Result } from "./client/record";
 import { loadProfile } from "./client/workshop";
 import { icon } from "./client/icons";
+import { TapeShelf } from "./Tv";
+import type { Replay } from "./sim/replay";
 import { MAP_LIST, MODE_NAME, Seg, level } from "./ui";
 import type { Lang } from "./ui";
 
@@ -41,13 +43,13 @@ function Line({ v, label }: { v: number[]; label: string }) {
   return <svg className="np-line" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label={label}><polyline points={pts.join(" ")} fill="none" stroke="#f2c230" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
-type Tab = "rank" | "stats" | "guns" | "log" | "awards";
-export function CareerView({ L, onBack }: { L: Lang; onBack: () => void }) {
-  const rec = useMemo(loadRec, []), [tab, setTab] = useState<Tab>("rank"), [pool, setPool] = useState<Pool>("bots"), xp = useMemo(() => loadProfile().xp, []);
-  const pages: Record<Tab, () => ReactNode> = { rank: () => <Ranks L={L} rec={rec} pool={pool} setPool={setPool} xp={xp} />, stats: () => <Sums L={L} rec={rec} />, guns: () => <Guns L={L} rec={rec} />, log: () => <Log L={L} rec={rec} />, awards: () => <Awards L={L} rec={rec} /> };
+type Tab = "rank" | "stats" | "guns" | "log" | "tapes" | "awards";
+export function CareerView({ L, onBack, onWatch, first }: { L: Lang; onBack: () => void; onWatch: (r: Replay) => void; first: Tab }) {
+  const rec = useMemo(loadRec, []), [tab, setTab] = useState<Tab>(first), [pool, setPool] = useState<Pool>("bots"), xp = useMemo(() => loadProfile().xp, []);
+  const pages: Record<Tab, () => ReactNode> = { rank: () => <Ranks L={L} rec={rec} pool={pool} setPool={setPool} xp={xp} />, stats: () => <Sums L={L} rec={rec} />, guns: () => <Guns L={L} rec={rec} />, log: () => <Log L={L} rec={rec} />, tapes: () => <TapeShelf L={L} onWatch={onWatch} />, awards: () => <Awards L={L} rec={rec} /> };
   return <div className="np-screen"><div className="np-panel np-setup np-career">
     <header><h2>{L("Karriere", "Career")}</h2><button className="np-btn sm" data-back onClick={onBack}>{L("Zurück", "Back")}</button></header>
-    <div className="np-tabs2" role="tablist">{([["rank", L("Rang", "Rank")], ["stats", L("Statistik", "Statistics")], ["guns", L("Waffen", "Weapons")], ["log", L("Verlauf", "History")], ["awards", L("Erfolge", "Awards")]] as [Tab, string][]).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{n}</button>)}</div>
+    <div className="np-tabs2" role="tablist">{([["rank", L("Rang", "Rank")], ["stats", L("Statistik", "Statistics")], ["guns", L("Waffen", "Weapons")], ["log", L("Verlauf", "History")], ["tapes", L("Aufnahmen", "Recordings")], ["awards", L("Erfolge", "Awards")]] as [Tab, string][]).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{n}</button>)}</div>
     <div className="np-career-body" role="tabpanel">{pages[tab]()}</div>
   </div></div>;
 }

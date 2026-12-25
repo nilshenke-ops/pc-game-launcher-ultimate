@@ -26,17 +26,23 @@ const LEFT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.45, -0.45, -1
 export const decoOf = (g: Game, w: WeaponId | "res", by?: number) => { const p = by === undefined || by < 0 ? null : g.byId(by); return p ? lookFor(p.wear.deco, g.side(p), w as WeaponId) ?? "" : ""; };
 /** Figure and patch of somebody, as a key: a change of clothes builds the figure again. */
 const dressOf = (p: Player, f: 0 | 1) => { const v = p.wear.figure[f], n = v >= 0 && v < FIGURES_PER_SIDE ? v : p.bot || p.seat < 0 ? p.id % 2 : 0; return { v: n > 1 && !weaponReady(figureFile(f, n)) ? n % 2 : n, patch: p.wear.patch }; };
+const ghostMat = (c: number) => new THREE.MeshBasicMaterial({ color: c, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false, toneMapped: false }), GHOST = [ghostMat(0x2fb9c6), ghostMat(0xf07040)];
 class Actor {
   hr = new THREE.Vector3(0.12, 0.3, -0.3); hl = new THREE.Vector3(-0.05, 0.3, -0.4);
   rig: Rig; faction: 0 | 1; gunId: string = ""; gun: THREE.Object3D | null = null; hit = 0; doll: Ragdoll | null = null; from: [number, number, number] | null = null; headShot = false; rest = new THREE.Vector3();
   lastPos = new THREE.Vector3(); vel = new THREE.Vector3(); outline: THREE.Mesh | null = null;
-  dress = ""; kills = -1;
+  dress = ""; kills = -1; ghosts: THREE.Mesh[] = [];
+  /** Bright shape of the body behind walls, only for people who watch. */
+  ghost(on: boolean) {
+    if (on && !this.ghosts.length) { const l: THREE.Mesh[] = []; this.rig.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !this.rig.hand.getObjectById(m.id)) l.push(m); }); for (const m of l) { const s = m as THREE.SkinnedMesh, g = s.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, GHOST[this.faction]) : new THREE.Mesh(m.geometry, GHOST[this.faction]); if (s.isSkinnedMesh) (g as unknown as THREE.SkinnedMesh).bind(s.skeleton, s.bindMatrix); g.position.copy(m.position); g.quaternion.copy(m.quaternion); g.scale.copy(m.scale); g.renderOrder = 1; m.renderOrder = 2; g.frustumCulled = false; m.parent!.add(g); this.ghosts.push(g); } }
+    for (const g of this.ghosts) g.visible = on;
+  }
   constructor(public p: Player, faction: 0 | 1, scene: THREE.Scene) { this.faction = faction; const d = dressOf(p, faction); this.dress = `${d.v}:${d.patch}`; this.rig = character(faction, d.v, d.patch); scene.add(this.rig.root); this.rest.copy(this.rig.hips.position); }
 }
 
 export class Actors {
   actors = new Map<number, Actor>(); drops = new Map<number, THREE.Object3D>(); nades = new Map<number, THREE.Object3D>(); res: THREE.Group; resLight: THREE.PointLight; resPulse = 0;
-  private resDeco = ""; colorblind = false; private held: Rig[] = [];
+  private resDeco = ""; colorblind = false; /** figures shine through walls */ xray = false; private held: Rig[] = [];
   constructor(private scene: THREE.Scene) { this.res = resonatorModel(); this.res.visible = false; scene.add(this.res); this.resLight = new THREE.PointLight(0x5fd6ff, 0, 6, 2); scene.add(this.resLight); }
   clear() { for (const a of this.actors.values()) this.scene.remove(a.rig.root); this.actors.clear(); for (const d of this.drops.values()) this.scene.remove(d); this.drops.clear(); for (const n of this.nades.values()) this.scene.remove(n); this.nades.clear(); this.res.visible = false; for (const r of this.held) this.scene.remove(r.root); this.held = []; }
   onHit(id: number) { const a = this.actors.get(id); if (a) a.hit = 0.18; }
@@ -57,7 +63,7 @@ export class Actors {
       const dr = dressOf(p, faction); if (!a || a.faction !== faction || (p.alive && !a.doll && a.dress !== `${dr.v}:${dr.patch}`)) { if (a) this.scene.remove(a.rig.root); a = new Actor(p, faction, this.scene); this.actors.set(p.id, a); }
       seen.add(p.id);
       const r = a.rig; r.root.visible = p.id !== hideId && (p.alive || game.phase !== "buy");
-      if (!r.root.visible) continue;
+      if (!r.root.visible) continue; if (this.xray || a.ghosts.length) a.ghost(this.xray && p.alive);
       const x = lerp(p.px, p.x, alpha), y = lerp(p.py, p.y, alpha), z = lerp(p.pz, p.z, alpha);
       r.root.position.set(x, y, z);
       if (p.alive || !a.doll) r.root.rotation.set(0, p.yaw, 0);

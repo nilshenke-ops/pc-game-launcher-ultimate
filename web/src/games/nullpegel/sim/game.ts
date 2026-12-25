@@ -119,7 +119,7 @@ export interface Res { state: "none" | "carried" | "dropped" | "planted" | "defu
 export interface Captive { site: "A" | "B"; x: number; y: number; z: number; yaw: number; state: "wait" | "carried" | "dropped" | "home"; carrier: number; seen: boolean; known: boolean }
 /** Tower of the storm run: who holds it, who is taking it and how far, and whether both sides stand on it. */
 export interface Tower { owner: -1 | 0 | 1; by: -1 | 0 | 1; take: number; both: boolean }
-export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[]; /** counted matches: mean rating and number of people of both teams at the start */ rate?: [number, number, number, number] }
+export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** the lesson: training where buying costs money and the resonator works */ school?: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[]; /** counted matches: mean rating and number of people of both teams at the start */ rate?: [number, number, number, number] }
 /** A person in an online match. */
 export interface Seat { seat: number; name: string; squad: 0 | 1; wear?: Wear; load?: Loadout }
 
@@ -190,7 +190,7 @@ export class Game {
     const names = [...BOT_NAMES].sort(() => this.r() - 0.5);
     if (this.cfg.mode === "train") {
       const me = new Player(this.nextId++, "Du", 0, false); this.players.push(me);
-      for (const s of this.practice()) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = d.fixed = true; d.x = s.x; d.z = s.z; d.y = s.y ?? 0; d.drill = s.drill ?? null; this.players.push(d); }
+      if (!this.cfg.school) for (const s of this.practice()) { const d = new Player(this.nextId++, `Ziel ${++n}`, 1, false); d.dummy = d.fixed = true; d.x = s.x; d.z = s.z; d.y = s.y ?? 0; d.drill = s.drill ?? null; this.players.push(d); }
       this.cfg.infiniteAmmo = true;
     } else {
       const size = [this.rules.def, this.rules.att], first = size[humanSquad], total = size[0] + size[1], humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
@@ -278,7 +278,10 @@ export class Game {
   addTarget(x: number, y: number, z: number, yaw: number, drill: Pose | "react") { const p = new Player(this.nextId++, "Ziel", 1, false); p.dummy = true; p.drill = drill; p.x = p.px = x; p.y = p.py = y; p.z = p.pz = z; p.yaw = p.input.yaw = yaw; p.hp = 100; p.alive = true; this.players.push(p); return p; }
   remove(p: Player) { if (p.dummy) this.players = this.players.filter((o) => o !== p); }
   mend() { this.world.resetParts(); this.setLoose(); }
-  private lastNade: Nade | null = null;
+  private lastNade: Nade | null = null; /** how strong the newest grenade was thrown */ lastThrow: { id: number; power: number } | null = null;
+  readonly eyeHeight = MOVE.eye;
+  /** Everything free: arenas and the training, but not the lesson, where money counts. */
+  private get gratis() { return this.arena || this.cfg.mode === "train" && !this.cfg.school; }
   rethrow(): Nade | null { const l = this.lastNade; if (!l || this.cfg.mode !== "train" || this.nades.length > 8) return null; const n = { ...l, id: this.nextId++, t0: this.time }; this.nades.push(n); return n; }
   /** Direction with the longest free view, so nobody spawns facing a wall. */
   private openYaw(x: number, z: number, h = 0.9) {
@@ -448,7 +451,7 @@ export class Game {
   priceFor(t: Player, item: BuyItem) { return item === "vestHelmet" && t.armor >= 100 ? EQUIP.vestHelmet - EQUIP.vest : item === "brand" ? OIL[this.side(t)].price : this.price(item); }
   buyable(p: Player, item: BuyItem, forId = -1): string | null {
     if (!this.canBuy(p)) return "Kaufphase vorbei";
-    const t = this.buyFor(p, forId), s = this.side(t), free = this.arena || this.cfg.mode === "train";
+    const t = this.buyFor(p, forId), s = this.side(t), free = this.gratis;
     if (item in WEAPONS) { const w = WEAPONS[item as WeaponId]; if (w.team !== undefined && w.team !== s && !free) return "Andere Fraktion"; if (w.slot === "knife") return "Immer dabei"; if (w.slot === "shock" ? !!t.shock : !free && (t.primary?.id === item || t.secondary?.id === item)) return "Schon vorhanden"; if (!free && !p.bot && w.slot !== "shock" && !(t !== p && t.wish === item) && !p.load[this.side(p)].some((l) => l.includes(w.id))) return "Nicht in deiner Auswahl"; }
     if (item === "kit" && s !== 0) return "Nur Deichwacht";
     if (item === "vest" && t.armor >= 100) return "Schon vorhanden";
@@ -460,7 +463,7 @@ export class Game {
   }
   buy(p: Player, item: BuyItem, forId = -1): boolean {
     if (this.buyable(p, item, forId)) return false;
-    const free = this.arena || this.cfg.mode === "train", t = this.buyFor(p, forId), price = this.priceFor(t, item), b: Bought = { item, price, forId: t.id };
+    const free = this.gratis, t = this.buyFor(p, forId), price = this.priceFor(t, item), b: Bought = { item, price, forId: t.id };
     if (!free) p.money -= price;
     if (item === "zitterrochen") t.shock = this.newGun(item, t);
     else if (item in WEAPONS) {
@@ -976,7 +979,7 @@ export class Game {
     const dx = -Math.sin(p.yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(p.yaw) * cp;
     let y = p.eye, vy = p.vy; if (!p.onGround && this.time - p.jumpT < THROW.jumpFrom) { const t = THROW.jumpAt; y += p.jumpY + MOVE.jumpVel * t - MOVE.gravity * t * t / 2 - p.y; vy = MOVE.jumpVel - MOVE.gravity * t; } // jump throw: the same every time
     if (!this.puppet) this.nades.push({ id: this.nextId++, kind, owner: p.id, x: p.x + dx * 0.4, y: y - 0.1, z: p.z + dz * 0.4, vx: dx * sp + p.vx * 0.6, vy: dy * sp + vy * 0.4, vz: dz * sp + p.vz * 0.6, t0: this.time, rest: false, restT: 0, done: false });
-    if (this.cfg.mode === "train" && this.nades.length) this.lastNade = { ...this.nades[this.nades.length - 1] };
+    this.lastThrow = { id: p.id, power }; if (this.cfg.mode === "train" && this.nades.length) this.lastNade = { ...this.nades[this.nades.length - 1] };
     this.emit({ t: "throw", id: p.id, kind }); p.nextFire = this.time + 0.4;
     const names: Record<GrenadeId, [string, string]> = { nebel: ["Nebel raus!", "Smoke out!"], blitz: ["Blitz!", "Flash out!"], spreng: ["Sprengboje!", "Frag out!"], brand: ["Brandöl!", "Fire out!"], koeder: ["Köder liegt.", "Decoy out."] };
     if (p.bot && this.r() < 0.5) this.radio(p, names[kind][0], names[kind][1]);
@@ -1129,7 +1132,7 @@ export class Game {
   private useAction(p: Player) {
     const inp = p.input, s = this.side(p), t = this.time;
     const door = inp.use && !p.prevInput.use && this.phase !== "buy" && !this.puppet ? this.doorAt(p) : -1; if (door >= 0 && !p.planting && !(p.defusing > 0) && !(this.res.state === "planted" && s === 0 && Math.hypot(p.x - this.res.x, p.z - this.res.z) < 1.4) && !this.captiveAt(p)) this.swing(door, this.world.state[door] ? 0 : 1, 0, p);
-    if (this.arena || this.cfg.mode === "train") return;
+    if (this.arena || this.cfg.mode === "train" && !this.cfg.school) return;
     if (this.rescue) { this.pickUp(p); return; }
     const want = inp.use || (p.slot === 5 && inp.fire);
     // plant
@@ -1157,7 +1160,7 @@ export class Game {
         p.vx = p.vz = 0;
         if (t - p.defusing >= (p.kit ? TIMES.defuseKit : TIMES.defuse) && t < this.res.fuseEnd) {
           p.defusing = -1; p.stats.defuses++; p.money = Math.min(this.rules.max, p.money + ECON.plantDefuse);
-          this.res.state = "defused"; this.emit({ t: "defused", id: p.id }); this.endRound(0, "defuse"); p.defusing = -1; return;
+          this.res.state = "defused"; this.emit({ t: "defused", id: p.id }); if (this.cfg.school) { p.defusing = 0; this.phase = "live"; this.phaseEnd = Infinity; return; } this.endRound(0, "defuse"); p.defusing = -1; return;
         }
         return;
       }

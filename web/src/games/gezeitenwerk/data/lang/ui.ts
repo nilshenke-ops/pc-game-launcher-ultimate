@@ -581,6 +581,14 @@ set.bright|Helligkeit|Brightness
 set.bob|Kopfbewegung beim Laufen|Head movement while walking
 set.hand|Größe der Hand|Size of the hand
 set.handside|Hand auf der Seite|Hand on the side
+set.coat|Farbe des Ölmantels|Colour of the oilskin
+set.coath|Zu sehen in der Außenansicht und im Fotomodus|Visible in third person and in photo mode
+set.coat0|Segeltuch|Sailcloth
+set.coat1|Petrol|Petrol
+set.coat2|Tang|Seaweed
+set.coat3|Rostrot|Rust red
+set.coat4|Nachtblau|Night blue
+set.coat5|Nebelgrau|Fog grey
 set.right|Rechts|Right
 set.left|Links|Left
 vol.all|Gesamt|Master

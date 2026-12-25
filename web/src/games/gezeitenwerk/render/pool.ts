@@ -17,6 +17,7 @@ void gwPart(inout vec3 p, inout vec3 n) { if (iAnim.y < -0.5) { float e = clamp(
   else if (t == 3) { float r = sin(ph) * S.y * iAnim.y; p = gwRot(p - A.xyz, ax, r) + A.xyz; n = gwRot(n, ax, r); }
   else if (t == 4) { float w = fract(ph * 0.25); p += ax * S.y * (w < 0.3 ? -w / 0.3 : -(1.0 - (w - 0.3) / 0.7)) * (0.15 + 0.85 * iAnim.y); }
   else if (t > 5) { float w = iAnim.w, e = smoothstep(S.x, S.x + S.w, w) * (1.0 - smoothstep(S.z, S.z + X.w, w)); if (t == 6) p += ax * S.y * e; else if (t == 7) { p = gwRot(p - A.xyz, ax, S.y * e) + A.xyz; n = gwRot(n, ax, S.y * e); } else p = A.xyz + (p - A.xyz) * (vec3(1.0) + ax * S.y * e); }
+  else if (dot(ax, ax) < 0.1) { float w = clamp(abs(p.y - A.y) * 0.3, 0.0, 1.0) * S.y * (0.25 + uWind), h = uTime * (0.8 + uWind) + iAnim.z + p.y * 0.55; p.x += sin(h + p.z * 0.8) * w; p.z += cos(h * 0.83 + p.x * 0.9) * w * 0.7; }
   else { float d = length(p - A.xyz); float r = sin(uTime * (2.0 + uWind * 5.0) + d * 1.7 + iAnim.z) * S.y * (0.15 + uWind); p = gwRot(p - A.xyz, ax, r) + A.xyz; n = gwRot(n, ax, r); } }`;
 /** painted sheet metal, bare steel, concrete, warning stripes: worn, dusty and rained on */
 export function sculptMaterial(parts: Part[], key = ""): THREE.MeshStandardMaterial {
@@ -80,7 +81,7 @@ class Lod {
 export type Level = 0 | 1 | 2;
 export class Model {
   hi: Lod; mid: Lod | null; lo: Lod | null; radius: number; top: number;
-  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean) { const g = hi.build(), m = makeSculpt(hi.parts); this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow); this.mid = mid ? new Lod(group, mid.build(), makeSculpt(mid.parts), shadow) : null; this.lo = lo ? new Lod(group, lo.build(), makeSculpt(lo.parts), shadow) : null; }
+  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean, skin = "") { const g = hi.build(), m = makeSculpt(hi.parts, skin); this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow); this.mid = mid ? new Lod(group, mid.build(), makeSculpt(mid.parts, skin), shadow) : null; this.lo = lo ? new Lod(group, lo.build(), makeSculpt(lo.parts, skin), shadow) : null; }
   get tris() { return this.hi.geo.index!.count / 3; }
   all(): Lod[] { return [this.hi, this.mid, this.lo].filter((l): l is Lod => !!l); }
   at(low: boolean | Level): Lod { return low === 1 ? this.mid ?? this.hi : low ? this.lo ?? this.hi : this.hi; }
@@ -88,7 +89,7 @@ export class Model {
 export class Pools {
   group = new THREE.Group(); models = new Map<string, Model>();
   /** `make` gets the detail wanted; with three = true there is a step in between */
-  get(key: string, make: (hi: boolean, det: boolean) => Kit, lod = true, shadow = true, three = false): Model { let m = this.models.get(key); if (!m) { m = new Model(this.group, make(true, true), three ? make(true, false) : null, lod ? make(false, false) : null, shadow); this.models.set(key, m); } return m; }
+  get(key: string, make: (hi: boolean, det: boolean) => Kit, lod = true, shadow = true, three = false): Model { let m = this.models.get(key); if (!m) { m = new Model(this.group, make(true, true), three ? make(true, false) : null, lod ? make(false, false) : null, shadow, /* no salt and algae on living things */ key.startsWith("an:") ? "me" : ""); this.models.set(key, m); } return m; }
   begin() { for (const m of this.models.values()) for (const l of m.all()) l.n = 0; }
   end() { for (const m of this.models.values()) for (const l of m.all()) l.flush(); }
   push(m: Model, low: boolean | Level, mat: ArrayLike<number>, paint: ArrayLike<number> | null, st: ArrayLike<number> | null, phase = 0, run = 0, seed = 0, lvl = 0) {

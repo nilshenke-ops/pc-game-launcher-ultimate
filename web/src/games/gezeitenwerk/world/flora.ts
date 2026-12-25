@@ -1,5 +1,5 @@
 import { PLANTS, REGROW, STONES, type PlantDef } from "../data/plants";
-import { hash2, noise2 } from "./noise";
+import { hash2, noise2, smooth } from "./noise";
 import { CAVES, HALF, caveDist, regionWeights } from "./terrain";
 import type { Geo } from "./geo";
 export interface Grown { x: number; y: number; z: number; s: number; r: number; key: string; def: PlantDef; nx: number; nz: number }
@@ -8,7 +8,7 @@ const ALL = [...PLANTS, ...STONES], IDX = new Map(ALL.map((d, i) => [d.id, i]));
 export function squareOf(geo: Geo, d: PlantDef, cx: number, cz: number, out: Grown[] = []): Grown[] {
   const t = geo.terrain, k = IDX.get(d.id)! * 13 + 700, mx = (cx + 0.5) * d.cell, mz = (cz + 0.5) * d.cell; if (Math.abs(mx) > HALF - 60 || Math.abs(mz) > HALF - 60) return out;
   const w = regionWeights(mx, mz); let dens = 0; for (let i = 0; i < 7; i++) dens += w[i] * d.reg[i]; const cave = d.id === "hoehlenlicht"; if (cave) dens = CAVES.some((c) => caveDist(c, mx, mz) < 8) ? 0.7 : 0; if (dens <= 0.004) return out;
-  const clump = 0.35 + 1.3 * noise2(mx / 46, mz / 46, k + 5);
+  const grove = d.far > 400 && d.id !== "findling", q = noise2(mx / 62, mz / 62, k + 5), clump = grove ? 2.6 * smooth(-0.12, 0.42, q) : 0.35 + 1.3 * noise2(mx / 46, mz / 46, k + 5); // trees stand in groves with clearings between them
   for (let i = 0; i < d.per; i++) {
     if (hash2(cx * 7 + i, cz, k) > dens * clump) continue; const x = (cx + hash2(cx, cz * 7 + i, k + 1)) * d.cell, z = (cz + hash2(cx * 5 + i, cz * 3, k + 2)) * d.cell, y = t.at(x, z); if (y < d.lo || y > d.hi) continue;
     const e = 1.2, dx = (t.at(x + e, z) - t.at(x - e, z)) / (2 * e), dz = (t.at(x, z + e) - t.at(x, z - e)) / (2 * e); if (Math.hypot(dx, dz) > d.slope) continue;

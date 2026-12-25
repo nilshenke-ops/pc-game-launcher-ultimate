@@ -33,27 +33,32 @@ type LobbyCfg = Pick<NetCfg, "mode" | "map" | "level" | "rules" | "warmup">;
 /** Ratings of a person from matches against people: Premier number and points per map. */
 interface Rates { p: number; c: Record<string, number> }
 const cleanRates = (v: unknown): Rates | undefined => { const x = v as Rates, n = (q: unknown) => (typeof q === "number" && Number.isFinite(q) ? Math.max(0, Math.min(1e5, q)) : undefined); if (!x || typeof x !== "object" || n(x.p) === undefined) return undefined; const c: Record<string, number> = {}; for (const m of RANKED) { const q = n(x.c?.[m]); if (q !== undefined) c[m] = q; } return { p: n(x.p)!, c }; };
-type Msg = HostMsg | GuestMsg | { k: "hi"; wear: Wear; load?: unknown; rate?: unknown } | { k: "draft"; d: unknown; left: number } | { k: "pick"; map: MapId } | { k: "side"; side: Side } | { k: "team"; squad: 0 | 1 } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, 0 | 1>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" } | { k: "out" };
-/** Everybody gets a side: old choices stay, newcomers go where fewer people are, never more than five. */
-export function teamsFor(seats: number[], old: Record<number, 0 | 1>): Record<number, 0 | 1> {
-  const out: Record<number, 0 | 1> = {}, n = [0, 0]; for (const s of seats) if (old[s] !== undefined && n[old[s]] < 5) { out[s] = old[s]; n[old[s]]++; }
+type Msg = HostMsg | GuestMsg | { k: "hi"; wear: Wear; load?: unknown; rate?: unknown } | { k: "draft"; d: unknown; left: number } | { k: "pick"; map: MapId } | { k: "side"; side: Side } | { k: "team"; squad: Team } | { k: "lobby"; cfg: LobbyCfg; teams: Record<number, Team>; run: boolean; /** counts up whenever somebody else takes the lead: the higher number is right */ term?: number } | { k: "end" } | { k: "out" };
+/** 2 = only watches */
+type Team = 0 | 1 | 2;
+/** Two people may watch. */
+const SEATS2 = 2;
+/** Everybody gets a side: old choices stay, newcomers go where fewer people are, never more than five. Who leads the room has to play. */
+export function teamsFor(seats: number[], old: Record<number, Team>, lead = -1): Record<number, Team> {
+  const out: Record<number, Team> = {}, n = [0, 0, 0]; for (const s of seats) if (old[s] !== undefined && n[old[s]] < (old[s] === 2 ? SEATS2 : 5) && !(s === lead && old[s] === 2)) { out[s] = old[s]; n[old[s]]++; }
   for (const s of seats) if (out[s] === undefined) { const q = n[1] < n[0] ? 1 : 0; out[s] = q; n[q]++; } return out;
 }
-const lowest = (p: Peer[]) => p.reduce((a, b) => Math.min(a, b.seat), 99);
+/** The next one to lead: somebody who plays, if there is anybody. */
+export const nextLead = (p: Peer[], teams: Record<number, Team>) => { const l = p.map((x) => x.seat), play = l.filter((n) => teams[n] !== 2); return Math.min(99, ...(play.length ? play : l)); };
 
-export interface Net { room: ReturnType<typeof useRoom<Msg>>["room"]; cfg: LobbyCfg; teams: Record<number, 0 | 1>; isHost: boolean; hostSeat: number; playing: boolean; running: boolean; note: string; /** choice of the map before a Premier match */ draft: { d: Draft; left: number } | null; pickMap: (m: MapId) => void; pickSide: (s: Side) => void; stopDraft: () => void; join: (code: string, name: string) => void; leave: () => void; setCfg: (c: LobbyCfg) => void; setTeam: (q: 0 | 1) => void; start: () => void; again: () => void; isDirect: () => boolean }
+export interface Net { room: ReturnType<typeof useRoom<Msg>>["room"]; cfg: LobbyCfg; teams: Record<number, Team>; isHost: boolean; hostSeat: number; playing: boolean; running: boolean; note: string; /** choice of the map before a Premier match */ draft: { d: Draft; left: number } | null; pickMap: (m: MapId) => void; pickSide: (s: Side) => void; stopDraft: () => void; join: (code: string, name: string) => void; leave: () => void; setCfg: (c: LobbyCfg) => void; setTeam: (q: Team) => void; start: () => void; again: () => void; isDirect: () => boolean }
 export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: MutableRefObject<Engine | null>; wear: () => Wear; prepare: () => Engine | null; onGame: () => void; onLobby: () => void; L: Lang }): Net {
-  const [cfg, setCfgS] = useState<LobbyCfg>({ mode: "short", map: "siel", level: "normal" }), [teams, setTeamsS] = useState<Record<number, 0 | 1>>({}), [playing, setPlayingS] = useState(false), [running, setRunning] = useState(false), [note, setNote] = useState(""), [draft, setDraft] = useState<Net["draft"]>(null), run = useRef<DraftRun | null>(null);
+  const [cfg, setCfgS] = useState<LobbyCfg>({ mode: "short", map: "siel", level: "normal" }), [teams, setTeamsS] = useState<Record<number, Team>>({}), [playing, setPlayingS] = useState(false), [running, setRunning] = useState(false), [note, setNote] = useState(""), [draft, setDraft] = useState<Net["draft"]>(null), run = useRef<DraftRun | null>(null);
   // the socket callbacks need the newest values at once
   const st = useRef({ cfg, teams, playing: false, host: 99, seat: -1, peers: [] as Peer[], wears: new Map<number, Wear>(), loads: new Map<number, Loadout>(), rates: new Map<number, Rates>(), seed: 0, gone: 0, term: 0, fresh: 0 }), s = st.current;
-  const setTeams = (t: Record<number, 0 | 1>) => { s.teams = t; setTeamsS(t); }, setPlaying = (v: boolean) => { s.playing = v; setPlayingS(v); };
+  const setTeams = (t: Record<number, Team>) => { s.teams = t; setTeamsS(t); }, setPlaying = (v: boolean) => { s.playing = v; setPlayingS(v); };
   const api = useRef<ReturnType<typeof useRoom<Msg>> | null>(null), cb = useRef({ prepare, onGame, onLobby, wear, L }); cb.current = { prepare, onGame, onLobby, wear, L };
   const tell = (to?: number) => { api.current?.send({ k: "lobby", cfg: s.cfg, teams: s.teams, run: !!eng.current?.host, term: s.term }, to); };
   const banned = useRef(new Set<number>());
   /** Thrown out by a vote of the own team: the seat goes to a bot, the device leaves the room by itself. */
   const kick = (n: number) => { banned.current.add(n); api.current?.send({ k: "out" }, n); const h = eng.current?.host; if (h?.seats().includes(n)) h.drop(n); };
   const hosting = () => s.seat >= 0 && s.seat === s.host;
-  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] ?? 0, wear: n === s.seat ? cb.current.wear() : s.wears.get(n), load: n === s.seat ? loadLoadout() : s.loads.get(n) });
+  const seatOf = (n: number): Seat => ({ seat: n, name: s.peers.find((p) => p.seat === n)?.name ?? "Gast", squad: s.teams[n] === 1 ? 1 : 0, wear: n === s.seat ? cb.current.wear() : s.wears.get(n), load: n === s.seat ? loadLoadout() : s.loads.get(n) });
   const closeMatch = (why: string) => { window.clearTimeout(s.gone); s.gone = 0; if (!s.playing) return; setPlaying(false); setNote(why); cb.current.onLobby(); };
 
   const onMessage = (m: Msg, from: number) => {
@@ -62,9 +67,9 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
     if (m.k === "lobby" && from !== s.host && ((m.term ?? 0) > s.term || ((m.term ?? 0) === s.term && hosting() && from < s.seat))) { s.host = from; if (e?.host) e.leaveNet(); api.current?.send({ k: "hi", wear: cb.current.wear(), load: loadLoadout(), rate: ownRates(loadRec()) }, from); }
     if (hosting()) {
       if (banned.current.has(from)) { api.current?.send({ k: "out" }, from); return; }
-      if (m.k === "hi") { s.wears.set(from, cleanWear(m.wear, (w) => Object.hasOwn(WEAPONS, w))); s.loads.set(from, cleanLoadout(m.load)); { const q = cleanRates(m.rate); if (q) s.rates.set(from, q); } if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.wear = s.wears.get(from)!; else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
+      if (m.k === "hi") { s.wears.set(from, cleanWear(m.wear, (w) => Object.hasOwn(WEAPONS, w))); s.loads.set(from, cleanLoadout(m.load)); { const q = cleanRates(m.rate); if (q) s.rates.set(from, q); } if (e?.host) { const p = e.host.g.players.find((x) => x.seat === from); if (p) p.wear = s.wears.get(from)!; else if (s.teams[from] === 2) e.host.watch(from); else if (!e.host.seats().includes(from)) e.host.add(seatOf(from)); } } // was silent for a while and is awake again
       else if (m.k === "pick") run.current?.map(s.teams[from] ?? -1, m.map); else if (m.k === "side") run.current?.side(s.teams[from] ?? -1, m.side);
-      else if (m.k === "team" && !e?.host && !run.current) { const q = m.squad === 1 ? 1 : 0; if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== from).length < 5) { setTeams({ ...s.teams, [from]: q }); tell(); } }
+      else if (m.k === "team" && !e?.host && !run.current) { const q: Team = m.squad === 2 ? 2 : m.squad === 1 ? 1 : 0; if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== from).length < (q === 2 ? SEATS2 : 5)) { setTeams({ ...s.teams, [from]: q }); tell(); } }
       else if (m.k === "i" || m.k === "buy" || m.k === "wish" || m.k === "do" || m.k === "ping") e?.host?.message(from, m);
       return;
     }
@@ -75,16 +80,17 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
     else if (m.k === "end") { setRunning(false); if (s.playing) nextHost(); }
     else if (m.k === "go") {
       const cfg = cleanCfg(m.cfg); if (!cfg) return; setDraft(null);
-      if (e?.guest && s.playing && s.seed === m.cfg.seed && e.me?.id === m.id && e.game?.phase !== "over") return; // only the line was gone, the match is the same
+      if (e?.guest && s.playing && s.seed === m.cfg.seed && (e.tv ? -1 : e.me?.id) === m.id && e.game?.phase !== "over") return; // only the line was gone, the match is the same
       const x = cb.current.prepare(); if (!x) return; s.seed = m.cfg.seed; setNote(""); x.startGuest(cfg, m.id, s.seat, (d) => api.current?.fast(d), (d) => api.current?.send(d, s.host)); setPlaying(true); cb.current.onGame();
-    } else if (m.k === "s" || m.k === "w" || m.k === "e" || m.k === "c") e?.guest?.message(m, performance.now() / 1000);
+    } else if (m.k === "s" || m.k === "w" || m.k === "e" || m.k === "c" || m.k === "wr") e?.receive(m);
   };
   const onPeers = (peers: Peer[], seat: number) => {
     const before = s.peers, e = eng.current; s.peers = peers; s.fresh = performance.now(); s.seat = seat; const seats = peers.map((p) => p.seat);
     if (e?.host) { // the match runs here
+      for (const n of [...e.host.watching]) if (!seats.includes(n)) e.host.watching.delete(n);
       for (const n of e.host.seats()) if (!seats.includes(n)) { const p = e.host.g.players.find((x) => x.seat === n); if (p) e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} ist weg, ein Bot übernimmt.`, `${p.name} left, a bot takes over.`), team: false }); e.host.drop(n); }
-      setTeams(teamsFor(seats, s.teams));
-      for (const p of peers) if (p.seat !== seat && before.find((x) => x.seat === p.seat)?.j !== p.j) { banned.current.delete(p.seat); tell(p.seat); if (!e.host.add(seatOf(p.seat))) continue; e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} spielt mit.`, `${p.name} joined.`), team: false }); }
+      setTeams(teamsFor(seats, s.teams, s.seat));
+      for (const p of peers) if (p.seat !== seat && before.find((x) => x.seat === p.seat)?.j !== p.j) { banned.current.delete(p.seat); tell(p.seat); if (s.teams[p.seat] === 2) { e.host.watch(p.seat); continue; } if (!e.host.add(seatOf(p.seat))) continue; e.radio.unshift({ t: e.host.g.time, who: "", text: cb.current.L(`${p.name} spielt mit.`, `${p.name} joined.`), team: false }); }
       return;
     }
     if (s.playing) { // guest: give the host a moment to come back
@@ -96,16 +102,17 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
   /** Who leads the room, and does everybody have a side? */
   const settle = () => {
     if (!s.peers.some((p) => p.seat === s.host)) setDraft(null);
-    if (!s.peers.some((p) => p.seat === s.host)) { const first = s.host > 7; s.host = lowest(s.peers); if (!first && hosting()) s.term++; } if (s.host > 7) return; setRunning(false);
-    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } else api.current?.send({ k: "hi", wear: cb.current.wear(), load: loadLoadout(), rate: ownRates(loadRec()) }, s.host);
+    if (!s.peers.some((p) => p.seat === s.host)) { const first = s.host > 7; s.host = nextLead(s.peers, s.teams); if (!first && hosting()) s.term++; } if (s.host > 7) return; setRunning(false);
+    if (hosting()) { setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams, s.seat)); tell(); } else api.current?.send({ k: "hi", wear: cb.current.wear(), load: loadLoadout(), rate: ownRates(loadRec()) }, s.host);
   };
   /** The host is gone (or silent) in the middle of a match: the next one in the room runs it on, the others just keep playing. */
   const nextHost = () => {
     window.clearTimeout(s.gone); s.gone = 0; const e = eng.current, old = s.host, name = s.peers.find((p) => p.seat === old)?.name, rest = s.peers.filter((p) => p.seat !== old); if (!rest.length) return;
-    if (!e?.guest || e.game?.phase === "over") { s.host = lowest(rest); if (hosting()) { s.term++; setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell(); } return; } // only the result is on the screen
-    s.host = lowest(rest); s.fresh = performance.now(); if (!hosting()) return;
+    if (!e?.guest || e.game?.phase === "over") { s.host = nextLead(rest, s.teams); if (hosting()) { s.term++; setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams, s.seat)); tell(); } return; } // only the result is on the screen
+    s.host = nextLead(rest, s.teams); s.fresh = performance.now(); if (!hosting()) return;
     if (!e.takeOver(s.seat, rest.map((p) => p.seat), (m) => api.current?.fast(m), (m, to) => { api.current?.send(m, to); })) { closeMatch(cb.current.L("Der Gastgeber ist weg. Startet das Match einfach neu.", "The host is gone. Just start the match again.")); return; }
-    e.onKick = kick; s.term++; setRunning(true); setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams)); tell();
+    e.onKick = kick; s.term++; setRunning(true); for (const p of rest) if (s.teams[p.seat] === 2) e.host?.watch(p.seat);
+    setTeams(teamsFor(s.peers.map((p) => p.seat), s.teams, s.seat)); tell();
     e.radio.unshift({ t: e.game!.time, who: "", text: cb.current.L(`${name ?? "Der Gastgeber"} ist weg, das Match läuft bei dir weiter.`, `${name ?? "The host"} left, the match goes on from your device.`), team: false });
   };
   const net = useRoom<Msg>("nullpegel", onMessage, onPeers); api.current = net;
@@ -122,15 +129,15 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
     return [Math.round((l1.reduce((a, b) => a + b, 0) + (5 - l1.length) * botRating(s.cfg.level, l)) / 5), l1.length];
   };
   const launch = (cfg: LobbyCfg) => {
-    if (!hosting()) return; banned.current.clear(); const e = cb.current.prepare(); if (!e) return; const roster = s.peers.map((p) => seatOf(p.seat)); setNote("");
+    if (!hosting()) return; banned.current.clear(); const e = cb.current.prepare(); if (!e) return; const roster = s.peers.filter((p) => s.teams[p.seat] !== 2).map((p) => seatOf(p.seat)); setNote("");
     let rate: NetCfg["rate"]; if (RATED.includes(cfg.mode)) { const a = rateOfTeam(0, cfg.mode, cfg.map), b = rateOfTeam(1, cfg.mode, cfg.map); rate = [a[0], b[0], a[1], b[1]]; }
-    e.startHost({ ...cfg, rate, seed: (Math.random() * 1e9) | 0 }, roster, s.seat, (m) => net.fast(m), (m, to) => { net.send(m, to); }); e.onKick = kick; setPlaying(true); setRunning(true); tell(); cb.current.onGame();
+    e.startHost({ ...cfg, rate, seed: (Math.random() * 1e9) | 0 }, roster, s.seat, (m) => net.fast(m), (m, to) => { net.send(m, to); }); e.onKick = kick; for (const p of s.peers) if (s.teams[p.seat] === 2) e.host?.watch(p.seat); setPlaying(true); setRunning(true); tell(); cb.current.onGame();
   };
   const endDraft = () => { run.current?.stop(); run.current = null; setDraft(null); };
   const start = () => {
     if (!hosting() || run.current) return; if (s.cfg.mode !== "premier") { launch(s.cfg); return; }
     run.current = new DraftRun((q) => s.peers.some((p) => s.teams[p.seat] === q), (d, left) => { if (!hosting()) { endDraft(); return; } setDraft({ d, left }); api.current?.send({ k: "draft", d, left }); }, (d) => {
-      endDraft(); if (sideOf(d, 0) === 1) setTeams(Object.fromEntries(Object.entries(s.teams).map(([k, q]) => [k, (1 - q) as 0 | 1]))); launch({ ...s.cfg, map: drawnMap(d)! });
+      endDraft(); if (sideOf(d, 0) === 1) setTeams(Object.fromEntries(Object.entries(s.teams).map(([k, q]) => [k, q === 2 ? 2 : ((1 - q) as Team)]))); launch({ ...s.cfg, map: drawnMap(d)! });
     });
   };
   useEffect(() => () => run.current?.stop(), []);
@@ -141,7 +148,7 @@ export function useOnline({ eng, wear, prepare, onGame, onLobby, L }: { eng: Mut
     join: (code, name) => { setNote(""); setTeams({}); s.wears.clear(); s.rates.clear(); s.peers = []; s.host = 99; s.term = 0; net.join(code, name); },
     leave: () => { if (run.current && hosting()) net.send({ k: "draft", d: null, left: 0 }); endDraft(); if (hosting() && s.playing) net.send({ k: "end" }); s.term = 0; setPlaying(false); setRunning(false); window.clearTimeout(s.gone); s.gone = 0; s.peers = []; s.host = 99; s.seat = -1; net.leave(); },
     setCfg: (c) => { s.cfg = c; setCfgS(c); tell(); },
-    setTeam: (q) => { if (hosting()) { if (Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== s.seat).length < 5) { setTeams({ ...s.teams, [s.seat]: q }); tell(); } } else net.send({ k: "team", squad: q }, s.host); },
+    setTeam: (q) => { if (hosting()) { if (q !== 2 && Object.entries(s.teams).filter(([k, v]) => v === q && Number(k) !== s.seat).length < 5) { setTeams({ ...s.teams, [s.seat]: q }); tell(); } } else net.send({ k: "team", squad: q }, s.host); },
     start, again: () => { if (hosting()) start(); else { setPlaying(false); cb.current.onLobby(); } },
   };
 }
@@ -163,6 +170,8 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
     <section className={`np-side ${q ? "br" : "dw"} ${mine ? "on" : ""}`}><header><b>{q ? "Brandung" : "Deichwacht"}</b><small>{q ? L("greift an", "attacks") : L("verteidigt", "defends")}</small></header>
       <ul>{people.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}{p.seat === room.seat && <em>{L("du", "you")}</em>}</li>)}<li className="bots">{L(`+ ${5 - people.length} Bots`, `+ ${5 - people.length} bots`)}</li></ul>
       {!mine && <button className="np-btn sm" onClick={() => net.setTeam(q)} disabled={people.length >= 5 || net.running}>{L("Hierher wechseln", "Switch here")}</button>}</section>); };
+  const seers = room.peers.filter((p) => net.teams[p.seat] === 2), see = net.teams[room.seat] === 2, playing = room.peers.filter((p) => net.teams[p.seat] !== 2);
+  const watch = (seers.length > 0 || !net.isHost) && <div className="np-seers"><span><b>{L("Zuschauer", "Spectators")} {seers.length} / {SEATS2}</b><small>{seers.length ? seers.map((p) => p.name).join(", ") : L("sieht alle Personen, spielt nicht mit", "sees everybody, does not play")}</small></span>{!net.isHost && <button className="np-btn sm" disabled={net.running || (!see && seers.length >= SEATS2)} onClick={() => net.setTeam(see ? (playing.filter((p) => net.teams[p.seat] === 1).length < playing.filter((p) => net.teams[p.seat] === 0).length ? 1 : 0) : 2)}>{see ? L("Mitspielen", "Play") : L("Nur zuschauen", "Just watch")}</button>}</div>;
   return (
     <div className="np-screen"><div className="np-panel np-setup np-lobby">
       <header><h2>{L("Mit Freunden spielen", "Play with friends")}</h2>{open && <span className="np-chip gold">{room.peers.length} / 8</span>}</header>
@@ -177,7 +186,8 @@ export function Lobby({ L, net, invited, onBack }: { L: Lang; net: Net; invited:
         <footer><button className="np-btn ghost" data-back onClick={onBack}>{L("Zurück", "Back")}</button></footer>
       </> : <>
         <div className="np-invite"><div><small>{L("Raumcode", "Room code")}</small><b>{room.code}</b></div><button className="np-btn sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? L("Kopiert", "Copied") : L("Link kopieren", "Copy link")}</button>{share && <button className="np-btn sm" onClick={() => { void navigator.share({ title: "Nullpegel", url: link }).catch(() => undefined); }}><Share2 size={16} />{L("Teilen", "Share")}</button>}</div>
-        {!FFA.includes(net.cfg.mode) ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{room.peers.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - room.peers.length} Bots`, `+ ${10 - room.peers.length} bots`)}</li></ul>}
+        {!FFA.includes(net.cfg.mode) ? <div className="np-sides">{team(0)}{team(1)}</div> : <ul className="np-all">{playing.map((p) => <li key={p.seat}>{p.name}{p.seat === net.hostSeat && <Crown size={14} aria-label={L("Gastgeber", "Host")} />}</li>)}<li className="bots">{L(`+ ${10 - playing.length} Bots`, `+ ${10 - playing.length} bots`)}</li></ul>}
+        {watch}
         <fieldset disabled={!net.isHost}>
           <label className="np-label">{L("Modus", "Mode")}</label>
           <ModePick L={L} value={net.cfg.mode} onChange={(mode) => set({ ...net.cfg, mode, map: mapFor(mode, net.cfg.map), rules: undefined })} />

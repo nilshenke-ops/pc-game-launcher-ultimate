@@ -58,9 +58,11 @@ const cut = (e: Ev): Ev => { const o = { ...e } as Record<string, unknown>; for 
 interface Line { q: { n: number; i: Input; v: number }[]; ack: number; last: Input; quiet: number; v: number }
 export class NetHost {
   private lines = new Map<number, Line>(); private loose: Ev[] = []; private firm: Ev[] = []; private key = ""; private slowAt = 0; private force = true; private clouds = new Set<number>(); private left = new Map<number, number>();
+  private dressed = new Map<number, string>();
   /** Ticks between two packets: 3 = 21 per second, 5 when everything runs through the room on the internet. */
   every = 3;
-  constructor(public g: Game, public bots: BotDirector, private mine: number, private fast: (m: HostMsg) => void, private send: (m: HostMsg, to?: number) => void, here?: number[]) {
+  constructor(public g: Game, public bots: BotDirector, private mine: number, private fast: (m: HostMsg) => void, private send: (m: HostMsg, to?: number) => void, here?: number[], /** only writes the match down */ private tape = false) {
+    if (tape) { this.every = 5; for (const p of g.players) this.dressed.set(p.id, ""); return; }
     if (here) for (const p of g.players) if (p.seat >= 0 && !here.includes(p.seat)) this.drop(p.seat); // taken over: whoever is gone becomes a bot
     for (const p of g.players) if (p.seat >= 0 && p.seat !== mine) this.line(p.seat);
     for (const s of this.lines.keys()) this.greet(s);
@@ -73,8 +75,15 @@ export class NetHost {
     const p = this.bySeat(seat); if (!p) return; this.send({ k: "go", cfg: this.cfg, id: p.id }, seat); this.send(this.slow(), seat); for (const q of this.g.players) if (q.seat >= 0 && q !== p) this.send({ k: "wr", id: q.id, w: q.wear }, seat); this.send({ k: "wr", id: p.id, w: p.wear });
     for (const c of this.g.clouds) if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }, seat); this.force = true;
   }
+  /** Somebody who only watches: gets the whole match, but no player and no say. */
+  watching = new Set<number>();
+  watch(seat: number) {
+    this.lines.delete(seat); this.watching.add(seat); this.send({ k: "go", cfg: this.cfg, id: -1 }, seat); this.send(this.slow(), seat); for (const q of this.g.players) if (q.seat >= 0) this.send({ k: "wr", id: q.id, w: q.wear }, seat);
+    for (const c of this.g.clouds) if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }, seat); this.force = true;
+  }
   /** Somebody comes (back): takes the old player, else a bot of the wanted team. False when all ten are people. */
   add(s: Seat): boolean {
+    this.watching.delete(s.seat);
     const have = this.bySeat(s.seat); if (have) { const l = this.lines.get(s.seat) ?? this.line(s.seat); l.q = []; l.ack = 0; this.greet(s.seat); return true; }
     const g = this.g, was = this.left.get(s.seat), bots = g.players.filter((p) => p.bot && !p.dummy), p = bots.find((b) => b.id === was) ?? bots.find((b) => b.squad === s.squad) ?? bots[0]; if (!p) return false;
     p.bot = false; p.name = s.name; p.seat = s.seat; p.wear = s.wear ?? noWear(); if (s.load) p.load = cleanLoadout(s.load); this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
@@ -113,12 +122,12 @@ export class NetHost {
   }
   /** After each tick, before the events are used up. */
   after() {
-    const g = this.g; if (!this.lines.size) { this.loose.length = this.firm.length = 0; return; }
+    const g = this.g; if (!this.lines.size && !this.watching.size && !this.tape) { this.loose.length = this.firm.length = 0; return; }
     for (const e of g.events) if (LOOSE.has(e.t)) this.loose.push(cut(e)); else this.firm.push(cut(e));
     if (g.tick % this.every) return;
     const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.captives.map((c) => c.state + c.carrier + c.seen + c.known), g.front, g.tower.owner, g.tower.by, g.tower.both, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.primary?.by, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
     const phase = this.firm.some((e) => e.t === "phase" || e.t === "half" || e.t === "overtime"); // the frame of the match goes first
-    if (phase || this.force || (key !== this.key && now - this.slowAt > 0.15) || now - this.slowAt > 1) { this.key = key; this.slowAt = now; this.force = false; this.send(this.slow()); }
+    if (phase || this.force || (key !== this.key && now - this.slowAt > 0.15) || now - this.slowAt > (this.tape ? 4 : 1)) { this.key = key; this.slowAt = now; this.force = false; this.send(this.slow()); if (this.tape) for (const p of g.players) { const w = JSON.stringify(p.wear); if (this.dressed.get(p.id) !== w) { this.dressed.set(p.id, w); this.send({ k: "wr", id: p.id, w: p.wear }); } } }
     for (const c of g.clouds) if (!this.clouds.has(c.id)) { this.clouds.add(c.id); if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }); }
     if (this.firm.length) { this.send({ k: "e", t: r3(now), e: this.firm }); this.firm = []; }
     this.fast(this.snap());
@@ -126,7 +135,7 @@ export class NetHost {
   private slow(): Slow {
     const g = this.g;
     return { k: "w", wa: g.warm ? 1 : undefined, to: g.timeouts, pa: r3(g.pauseEnd), vt: g.vote, bn: g.bonus, gu: g.gaveUp, t: r3(g.time), ph: g.phase, pe: Number.isFinite(g.phaseEnd) ? r3(g.phaseEnd) : 0, rd: g.round, sc: g.score, sw: g.swapped, ot: g.overtime, nd: g.needed, rs: { ...g.res, x: r2(g.res.x), y: r2(g.res.y), z: r2(g.res.z), fuseEnd: r3(g.res.fuseEnd), beep: 0 }, ho: g.captives.length ? g.captives.map((c) => ({ ...c, x: r2(c.x), y: r2(c.y), z: r2(c.z), yaw: r2(c.yaw) })) : undefined, tw: g.storm ? [g.front, g.tower.owner, g.tower.by, r2(g.tower.take), g.tower.both ? 1 : 0, g.taken] : undefined, fl: r3(g.floodLevel), hi: g.history.map((h) => ({ winner: h.winner, reason: h.reason, side: h.side })), lo: g.loss, mv: g.world.state.flatMap((s, i) => (s ? [i] : [])), ls: g.loose.map((l) => [r2(l.x), r2(l.y), r2(l.z)]), or: g.otRound, rt: r3(g.roundStart),
-      p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), wi: p.wish ?? undefined, ru: p.rung || undefined, pt: p.points || undefined, rd: p.ready ? 1 : undefined, ca: p.cards.length ? [p.cards, p.card] : undefined, g3: p.shock ? p.shock.ammo ? 1 : r3(p.shock.part ?? 2) : 0, m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought.map((b) => ({ item: b.item, price: b.price, forId: b.forId })) : [], nd: g.phase === "buy" || g.lateBuy(p) ? p.nades.map((n) => NADES.indexOf(n)) : null })),
+      p: g.players.map((p) => ({ i: p.id, n: p.name, q: p.squad, s: p.seat, b: p.bot ? 1 : 0, g1: gunOf(p.primary), g2: gunOf(p.secondary), wi: p.wish ?? undefined, ru: p.rung || undefined, pt: p.points || undefined, rd: p.ready ? 1 : undefined, ca: p.cards.length ? [p.cards, p.card] : undefined, g3: p.shock ? p.shock.ammo ? 1 : r3(p.shock.part ?? 2) : 0, m: p.money, st: STAT.map((k) => Math.round(p.stats[k])), bo: p.seat >= 0 ? p.bought.map((b) => ({ item: b.item, price: b.price, forId: b.forId })) : [], nd: this.tape || g.phase === "buy" || g.lateBuy(p) ? p.nades.map((n) => NADES.indexOf(n)) : null })),
       d: g.drops.slice(-24).map((d) => ({ ...d, x: r2(d.x), y: r2(d.y), z: r2(d.z), vy: r2(d.vy), t: r2(d.t) })), c: g.clouds.filter((c) => c.cells.length).map((c) => ({ id: c.id, kind: c.kind, x: r2(c.x), y: r2(c.y), z: r2(c.z), end: r3(c.end), owner: c.owner })) };
   }
   private snap(): Snap {
@@ -134,7 +143,7 @@ export class NetHost {
     const p = g.players.map((q) => [q.id, r3(q.x), r3(q.y), r3(q.z), r3(q.vx), r3(q.vy), r3(q.vz), r3(q.yaw), r3(q.pitch), Math.round(q.crouch * 100),
       (q.alive ? F.alive : 0) | (q.onGround ? F.ground : 0) | (q.ladder ? F.ladder : 0) | (q.reloading ? F.reload : 0) | (q.helmet ? F.helmet : 0) | (q.kit ? F.kit : 0) | (q.resonator ? F.res : 0) | (q.input.fire ? F.fire : 0) | (q.input.alt ? F.alt : 0) | (q.planting > 0 ? F.plant : 0) | (q.defusing > 0 ? F.defuse : 0) | (q.gun()?.fn ? F.fn : 0) | (q.relQuiet ? F.quiet : 0) | (q.zoom ? F.zoom : 0),
       q.slot, Math.round(q.hp), Math.round(q.armor), q.nade ? NADES.indexOf(q.nade) + 1 : 0, r2(q.gait), r2(q.rel)]);
-    const o = g.players.filter((q) => q.seat >= 0 && q.seat !== this.mine).map((q) => [q.id, q.primary?.ammo ?? 0, q.primary?.reserve ?? 0, q.secondary?.ammo ?? 0, q.secondary?.reserve ?? 0, r3(q.planting), r3(q.defusing), r3(q.flashStart), r3(q.flashEnd), r2(q.flashPower), r3(q.tagEnd), r3(q.airTop), r2(q.stamina), r3(q.duckTired), r3(q.landT), r2(q.tagK), r3(q.ladT), ...q.nades.map((n) => NADES.indexOf(n) + 1)]);
+    const o = this.tape ? g.players.map((q) => [q.id, q.primary?.ammo ?? 0, q.primary?.reserve ?? 0, q.secondary?.ammo ?? 0, q.secondary?.reserve ?? 0, r3(q.planting), r3(q.defusing), r3(q.punchP), r3(q.punchY)]) : g.players.filter((q) => q.seat >= 0 && q.seat !== this.mine).map((q) => [q.id, q.primary?.ammo ?? 0, q.primary?.reserve ?? 0, q.secondary?.ammo ?? 0, q.secondary?.reserve ?? 0, r3(q.planting), r3(q.defusing), r3(q.flashStart), r3(q.flashEnd), r2(q.flashPower), r3(q.tagEnd), r3(q.airTop), r2(q.stamina), r3(q.duckTired), r3(q.landT), r2(q.tagK), r3(q.ladT), ...q.nades.map((n) => NADES.indexOf(n) + 1)]);
     const e = this.loose.slice(-24); this.loose = [];
     return { k: "s", t: r3(g.time), a, p, o, n: g.nades.map((n) => [n.id, NADES.indexOf(n.kind), r2(n.x), r2(n.y), r2(n.z), n.rest ? 1 : 0, n.owner]), e, l: g.loose.flatMap((l, i) => (l.moving ? [[i, r2(l.x), r2(l.y), r2(l.z)]] : [])) };
   }
@@ -144,6 +153,7 @@ export class NetHost {
 export class NetGuest {
   g: Game; me: Player | null = null; /** set when the host turned the player around (a new round) */ turn: number | null = null;
   /** The own picture glides over small corrections. */ off = { x: 0, y: 0, z: 0 }; clock = 0; delay = 0.1; heard = 0; fixes = 0;
+  /** round trip of an own input in seconds */ rtt = 0; private sentAt: [number, number][] = [];
   private snaps: Snap[] = []; private n = 0; private log: { n: number; i: Input }[] = []; private base: Input = emptyInput(); private lead = 0; private gap = 0.05; private ownT = -9; private deadT = new Map<number, number>(); private cells = new Map<number, number[]>(); private evs: { t: number; e: Ev[] }[] = [];
   constructor(cfg: NetCfg, private id: number, private seat: number, private fast: (m: GuestMsg) => void, private send: (m: GuestMsg) => void) {
     const c: Partial<Config> = { ...cfg, humans: 0 }; this.g = new Game(c); this.g.puppet = true; this.g.events.length = 0; this.g.players = []; this.g.drops = [];
@@ -216,7 +226,7 @@ export class NetGuest {
   private own(m: Snap) {
     const me = this.me, r = me && m.p.find((x) => x[0] === me.id), g = this.g; if (!me || !r) return; const f = r[10], alive = !!(f & F.alive) && !(m.t <= (this.deadT.get(me.id) ?? -1)), born = alive && !me.alive;
     me.alive = alive; me.hp = r[12]; me.armor = r[13]; me.helmet = !!(f & F.helmet); me.kit = !!(f & F.kit); me.resonator = !!(f & F.res); if (!alive) { me.x = me.px = r[1]; me.y = me.py = r[2]; me.z = me.pz = r[3]; this.log = []; return; }
-    const ack = m.a[this.seat] ?? 0; while (this.log.length && this.log[0].n <= ack) this.base = this.log.shift()!.i;
+    const ack = m.a[this.seat] ?? 0; let at = 0; while (this.sentAt.length && this.sentAt[0][0] <= ack) at = this.sentAt.shift()![1]; if (at) { const d = this.heard - at; this.rtt += (d - this.rtt) * (this.rtt ? 0.1 : 1); } while (this.log.length && this.log[0].n <= ack) this.base = this.log.shift()!.i;
     const o = m.o.find((x) => x[0] === me.id), quiet = g.time - this.ownT > this.log.length * TIMES.tick + 0.25;
     if (o) {
       me.planting = o[5]; me.defusing = o[6]; me.flashStart = o[7]; me.flashEnd = o[8]; me.flashPower = o[9]; me.tagEnd = o[10];
@@ -238,7 +248,7 @@ export class NetGuest {
     const me = this.me;
     if (me) {
       const prev = me.input; me.input = inp; me.prevInput = prev; this.n++;
-      if (me.alive) { const gun = me.gun(), a0 = gun?.ammo, s0 = me.slot, r0 = me.reloading, n0 = me.nades.length, z0 = me.zoom, f0 = gun?.fn; this.log.push({ n: this.n, i: { ...inp } }); if (this.log.length > 90) this.log.shift(); g.predict(me); me.input = inp; if (me.gun()?.ammo !== a0 || me.slot !== s0 || me.reloading !== r0 || me.nades.length !== n0 || me.zoom !== z0 || me.gun()?.fn !== f0 || me.fnEnd) this.ownT = g.time; }
+      if (me.alive) { const gun = me.gun(), a0 = gun?.ammo, s0 = me.slot, r0 = me.reloading, n0 = me.nades.length, z0 = me.zoom, f0 = gun?.fn; this.sentAt.push([this.n, now]); if (this.sentAt.length > 200) this.sentAt.shift(); this.log.push({ n: this.n, i: { ...inp } }); if (this.log.length > 90) this.log.shift(); g.predict(me); me.input = inp; if (me.gun()?.ammo !== a0 || me.slot !== s0 || me.reloading !== r0 || me.nades.length !== n0 || me.zoom !== z0 || me.gun()?.fn !== f0 || me.fnEnd) this.ownT = g.time; }
       else { g.predict(me); this.log = [{ n: this.n, i: { ...inp } }]; }
       this.sent.push(packInput(this.n, inp)); if (this.sent.length > 8) this.sent.shift(); if (this.n % 2 === 0) this.fast({ k: "i", v: r3(g.time - this.delay), i: this.sent });
     }
@@ -256,6 +266,7 @@ export class NetGuest {
       p.vx = r[4]; p.vy = r[5]; p.vz = r[6]; let dy = (q[7] - r[7]) % (Math.PI * 2); if (dy > Math.PI) dy -= Math.PI * 2; else if (dy < -Math.PI) dy += Math.PI * 2; p.yaw = r[7] + dy * k; p.pitch = l(8); p.crouch = l(9) / 100;
       p.onGround = !!(f & F.ground); p.ladder = !!(f & F.ladder); p.reloading = !!(f & F.reload); p.helmet = !!(f & F.helmet); p.kit = !!(f & F.kit); p.resonator = !!(f & F.res); p.input.fire = !!(f & F.fire); p.input.alt = !!(f & F.alt); p.planting = f & F.plant ? g.time : 0; p.defusing = f & F.defuse ? g.time : 0; p.slot = r[11]; p.hp = r[12]; p.armor = r[13]; p.nade = NADES[r[14] - 1] ?? null; p.gait = turn(r[15] ?? 0, q[15] ?? r[15] ?? 0, k); p.rel = r[16] ?? 0; const gun = p.gun(); if (gun && gun.id !== "messer") gun.fn = f & F.fn ? 1 : 0; p.zoom = f & F.zoom ? 1 : 0; p.relQuiet = !!(f & F.quiet);
     }
+    if (this.id < 0) for (const r of a.o) { const p = g.byId(r[0]); if (!p) continue; if (p.primary) { p.primary.ammo = r[1]; p.primary.reserve = r[2]; } if (p.secondary) { p.secondary.ammo = r[3]; p.secondary.reserve = r[4]; } p.planting = r[5]; p.defusing = r[6]; p.punchP = r[7] ?? 0; p.punchY = r[8] ?? 0; } // somebody who only watches sees through everybody's eyes
     for (const r of (b ?? a).l ?? []) { const l = g.loose[r[0]]; if (l && r.every(Number.isFinite)) { const e = Math.hypot(r[1] - l.x, r[3] - l.z) > 2 ? 1 : 0.35; l.x += (r[1] - l.x) * e; l.y += (r[2] - l.y) * e; l.z += (r[3] - l.z) * e; } }
     const near = b ?? a; g.nades = near.n.map((r): Nade => { const o = g.nades.find((x) => x.id === r[0]), e = 0.3; return { id: r[0], kind: NADES[r[1]] ?? "nebel", owner: r[6], x: o ? o.x + (r[2] - o.x) * e : r[2], y: o ? o.y + (r[3] - o.y) * e : r[3], z: o ? o.z + (r[4] - o.z) * e : r[4], vx: 0, vy: 0, vz: 0, t0: 0, rest: !!r[5], restT: 0, done: false }; });
     if (g.storm) g.guestTower();

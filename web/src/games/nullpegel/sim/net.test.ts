@@ -1,4 +1,5 @@
 import { cleanCfg } from "./net";
+import { nextLead, teamsFor } from "../Online";
 import { describe, expect, it } from "vitest";
 import { TIMES } from "./data";
 import { Game, emptyInput, rng } from "./game";
@@ -104,7 +105,16 @@ describe("nullpegel online", { timeout: 30000 }, () => {
     expect(g.time).toBeGreaterThan(x0 + 39); expect(b.me!.id).toBe(bId); expect(Math.abs(b.g.time - g.time)).toBeLessThan(0.3); expect(b.g.round).toBe(g.round); expect(b.g.score).toEqual(g.score); expect(b.g.byId(hostId)!.bot).toBe(true);
     if (b.me!.alive) expect(Math.hypot(b.me!.x - g.byId(bId)!.x, b.me!.z - g.byId(bId)!.z)).toBeLessThan(0.4);
     expect(g.buy).toBe(Game.prototype.buy); expect(h.add({ seat: 0, name: "Zurück", squad: 0 })).toBe(true); expect(g.byId(hostId)!.name).toBe("Zurück"); // comes back to the old place
-    for (let i = 0; i < 64 * 200 && g.round < round + 2; i++) { h.before(); bots.update(); g.step(); h.after(); g.events.length = 0; } expect(g.round).toBeGreaterThanOrEqual(round + 2);
+    for (let i = 0; i < 64 * 360 && g.round < round + 2; i++) { h.before(); bots.update(); g.step(); h.after(); g.events.length = 0; } expect(g.round).toBeGreaterThanOrEqual(round + 2);
+  });
+  it("somebody who only watches sees all ten and changes nothing", () => {
+    const L = line({ seats: 2, seed: 9 }), w = walk(3); L.run(1, w); L.host.drop(1); L.host.watch(1); L.run(20, w); const n = L.guests.get(1)!; expect(n.me).toBe(null); expect(n.g.players.length).toBe(10); expect(L.host.seats()).toEqual([]);
+    expect(L.g.players.filter((p) => p.seat >= 0).length).toBe(1); for (const p of L.g.players) { const q = n.g.byId(p.id)!; expect(q.alive).toBe(p.alive); if (p.alive) { expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(2.5); expect(q.name).toBe(p.name); expect(q.money).toBe(p.money); } }
+    const m = L.g.players[3].money; L.host.message(1, { k: "buy", item: "vest" } as GuestMsg); expect(L.g.players[3].money).toBe(m);
+  });
+  it("people who watch keep their place, never more than two, and never lead while somebody plays", () => {
+    expect(teamsFor([0, 1, 2, 3], { 1: 2, 2: 2, 3: 2 }, 0)).toEqual({ 0: 0, 1: 2, 2: 2, 3: 1 }); expect(teamsFor([1, 2], { 1: 2, 2: 2 }, 1)[1]).not.toBe(2);
+    const P = (l: number[]) => l.map((seat) => ({ seat, name: "", j: 0 })); expect(nextLead(P([1, 2, 3]), { 1: 2, 2: 0, 3: 1 })).toBe(2); expect(nextLead(P([1, 3]), { 1: 2, 3: 2 })).toBe(1); expect(nextLead([], {})).toBe(99);
   });
   it("a guest whose line is dead stands still instead of running on", () => { const L = line({ seats: 2 }); L.run(17, () => ({ ...emptyInput(), fwd: 1 })); L.cut.add(1); L.run(1.5, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(p.alive ? p.speed() : 0).toBeLessThan(0.01); });
 });
