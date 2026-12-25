@@ -9,6 +9,7 @@ import { primitive, type Assets } from "./assets";
 import { PAL, TextSprite, type SolidMaterial } from "./materials";
 import type { Fx } from "./fx";
 import { proc } from "./kit";
+import { screenOf } from "../../shared/screen";
 
 export interface ViewCtx {
   assets: Assets; mat: SolidMaterial; fx: Fx; sheets: Sheets;
@@ -90,6 +91,8 @@ export abstract class TableView {
     this.who = new TextSprite({ size: 0.17 }); this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
     this.root.add(this.sign, this.big, this.who);
     this.crown(spot, signY);
+    const [, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.58;
+    this.screen = this.board(1.9, 0.66, 512, 178); this.screen.mesh.position.set(0, Math.min(3.45, signY + 0.3) - (LEAN[spot.game] ?? 0) * (hz - z), z); this.screen.mesh.visible = false; this.screen.mesh.renderOrder = 4;
   }
   /** The landmark over the back edge, on two brass posts. It stays below the gallery, and on a leaning table it stays upright. */
   private crown(spot: TableSpot, signY: number) {
@@ -153,6 +156,19 @@ export abstract class TableView {
     this.update(t, now, dt, entered);
     this.prev = t.state;
     this.console(t);
+    this.showScreen(t);
+  }
+  private screen: Board;
+  /** Huge over every running game: the factor and what it can bring. */
+  private showScreen(t: TableState) {
+    const v = screenOf(t); this.screen.mesh.visible = !!v; this.sign.visible = !v; if (!v) return; // the screen takes the place of the sign
+    const x = `×${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v.factor)}`;
+    const [top, under, color] = v.kind === "done" ? [`${v.net > 0 ? "+" : v.net < 0 ? "−" : "±"}${money(Math.abs(v.net))}`, x, v.net > 0 ? GOLD : v.net < 0 ? "#FF7F68" : PAL.cream]
+      : v.kind === "now" ? [x, `→ ${money(v.win)}`, GOLD] : [`≤ ${money(v.win)}`, `≤ ${x}`, PAL.cream];
+    this.screen.show(`${top}|${under}|${color}`, (g, w, h) => {
+      g.fillStyle = PAL.night; g.strokeStyle = PAL.brass; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, w - 10, h - 10, 30); g.fill(); g.stroke();
+      label(g, top, w / 2, h * 0.38, 92, color, w - 40); label(g, under, w / 2, h * 0.76, 46, "#8FD6D2", w - 40);
+    });
   }
   /** The line above the table repeats what the server booked, nothing else. */
   private console(t: TableState) {
