@@ -67,21 +67,25 @@ const metal = (m: THREE.MeshStandardMaterial) => { const old = m.onBeforeCompile
 export const makeSculpt = (parts: Part[], key = "") => metal(sculptMaterial(parts, key));
 
 class Lod {
+  /** the panes of the same pieces: drawn after everything solid, without a shadow */ private pane: THREE.InstancedMesh | null = null;
   mesh: THREE.InstancedMesh; cap = 0; n = 0; m!: Float32Array; p!: Float32Array; s!: Float32Array; a!: Float32Array;
-  constructor(private group: THREE.Group, readonly geo: THREE.BufferGeometry, private mat: THREE.Material, private shadow: boolean) { this.mesh = this.make(8); }
+  constructor(private group: THREE.Group, readonly geo: THREE.BufferGeometry, private mat: THREE.Material, private shadow: boolean, private paneMat: THREE.Material | null = null) { this.mesh = this.make(8); }
   private make(cap: number): THREE.InstancedMesh {
     const g = new THREE.BufferGeometry(); g.index = this.geo.index; for (const k of ["position", "normal", "aC", "aS"]) g.setAttribute(k, this.geo.getAttribute(k)); const old = [this.p, this.s, this.a];
     [this.p, this.s, this.a] = ["iPaint", "iState", "iAnim"].map((k, i) => { const d = new Float32Array(cap * 4); if (old[i]) d.set(old[i]); const b = new THREE.InstancedBufferAttribute(d, 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return d; });
-    const q = new THREE.InstancedMesh(g, this.mat, cap); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (this.m) (q.instanceMatrix.array as Float32Array).set(this.m); this.m = q.instanceMatrix.array as Float32Array; q.frustumCulled = false; q.castShadow = this.shadow; q.receiveShadow = true; q.count = 0; q.visible = false; this.cap = cap; this.group.add(q); return q;
+    const q = new THREE.InstancedMesh(g, this.mat, cap); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (this.m) (q.instanceMatrix.array as Float32Array).set(this.m); this.m = q.instanceMatrix.array as Float32Array; q.frustumCulled = false; q.castShadow = this.shadow; q.receiveShadow = true; q.count = 0; q.visible = false; this.cap = cap; this.group.add(q);
+    const c: number = this.geo.userData.clear ?? 0; if (c && this.paneMat) { const o = this.geo.index!.count - c, w = new THREE.BufferGeometry(); w.index = g.index; for (const k in g.attributes) w.setAttribute(k, g.getAttribute(k)); g.setDrawRange(0, o); w.setDrawRange(o, c); if (this.pane) { this.group.remove(this.pane); this.pane.geometry.dispose(); this.pane.dispose(); } const p = new THREE.InstancedMesh(w, this.paneMat, cap); p.instanceMatrix = q.instanceMatrix; p.frustumCulled = false; p.receiveShadow = true; p.renderOrder = 3; p.count = 0; p.visible = false; this.pane = p; this.group.add(p); }
+    return q;
   }
   slot(): number { if (this.n >= this.cap) { const o = this.mesh; this.mesh = this.make(this.cap * 2); this.group.remove(o); o.dispose(); } return this.n++; }
-  flush() { const q = this.mesh; q.count = this.n; q.visible = this.n > 0; if (!this.n) return; for (const [b, k] of [[q.instanceMatrix, 16], [q.geometry.getAttribute("iPaint"), 4], [q.geometry.getAttribute("iState"), 4], [q.geometry.getAttribute("iAnim"), 4]] as [THREE.InstancedBufferAttribute, number][]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * k); b.needsUpdate = true; } }
+  drop() { this.geo.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); this.pane?.geometry.dispose(); this.pane?.dispose(); this.paneMat?.dispose(); }
+  flush() { const q = this.mesh; q.count = this.n; q.visible = this.n > 0; if (this.pane) { this.pane.count = this.n; this.pane.visible = this.n > 0; } if (!this.n) return; for (const [b, k] of [[q.instanceMatrix, 16], [q.geometry.getAttribute("iPaint"), 4], [q.geometry.getAttribute("iState"), 4], [q.geometry.getAttribute("iAnim"), 4]] as [THREE.InstancedBufferAttribute, number][]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * k); b.needsUpdate = true; } }
 }
 /** how much of a thing is drawn: 0 everything, 1 round but without small parts, 2 only the outline */
 export type Level = 0 | 1 | 2;
 export class Model {
   hi: Lod; mid: Lod | null; lo: Lod | null; radius: number; top: number;
-  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean, skin = "") { const g = hi.build(), m = makeSculpt(hi.parts, skin); this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow); this.mid = mid ? new Lod(group, mid.build(), makeSculpt(mid.parts, skin), shadow) : null; this.lo = lo ? new Lod(group, lo.build(), makeSculpt(lo.parts, skin), shadow) : null; }
+  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean, skin = "") { const g = hi.build(), m = makeSculpt(hi.parts, skin), glass = (k: Kit, q: THREE.BufferGeometry) => { if (!q.userData.clear) return null; const p = makeSculpt(k.parts, skin); p.transparent = true; p.opacity = 0.34; p.depthWrite = false; return p; }, lod = (k: Kit) => { const q = k.build(); return new Lod(group, q, makeSculpt(k.parts, skin), shadow, glass(k, q)); }; this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow, glass(hi, g)); this.mid = mid ? lod(mid) : null; this.lo = lo ? lod(lo) : null; }
   get tris() { return this.hi.geo.index!.count / 3; }
   all(): Lod[] { return [this.hi, this.mid, this.lo].filter((l): l is Lod => !!l); }
   at(low: boolean | Level): Lod { return low === 1 ? this.mid ?? this.hi : low ? this.lo ?? this.hi : this.hi; }
@@ -96,7 +100,7 @@ export class Pools {
     const l = m.at(low), i = l.slot(), a = i * 16, b = i * 4; for (let k = 0; k < 16; k++) l.m[a + k] = mat[k];
     if (paint) { l.p[b] = paint[0]; l.p[b + 1] = paint[1]; l.p[b + 2] = paint[2]; l.p[b + 3] = 1; } else l.p[b + 3] = 0; if (st) { l.s[b] = st[0]; l.s[b + 1] = st[1]; l.s[b + 2] = st[2]; l.s[b + 3] = st[3]; } else l.s[b] = l.s[b + 1] = l.s[b + 2] = l.s[b + 3] = 0; l.a[b] = phase; l.a[b + 1] = run; l.a[b + 2] = seed; l.a[b + 3] = lvl;
   }
-  dispose() { for (const m of this.models.values()) for (const l of m.all()) { l.geo.dispose(); l.mesh.geometry.dispose(); (l.mesh.material as THREE.Material).dispose(); l.mesh.dispose(); } this.models.clear(); }
+  dispose() { for (const m of this.models.values()) for (const l of m.all()) l.drop(); this.models.clear(); }
 }
 /** the same parts under studio light, for pictures and the machine window: no weather, no haze, cheap */
 export function showMaterial(parts: Part[] = []): THREE.ShaderMaterial {

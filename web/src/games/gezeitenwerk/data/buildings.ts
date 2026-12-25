@@ -5,8 +5,10 @@ export type Cat = "produktion" | "logistik" | "fluessig" | "energie" | "transpor
 export type Kind =
   | "machine" | "extractor" | "garden" | "rainpool" | "storage" | "depot" | "sink" | "junction" | "belt" | "lift" | "pipe" | "pipex" | "tank" | "pump" | "valve"
   | "generator" | "battery" | "pole" | "switch" | "bench" | "arch" | "ramp" | "stairs" | "dike" | "drain" | "gate" | "sign" | "lamp"
-  | "truckstop" | "railstop" | "rail" | "signal" | "harbor" | "ropestop" | "kiteport" | "meter" | "zipline" | "tubestop" | "deco";
+  | "truckstop" | "railstop" | "rail" | "signal" | "harbor" | "ropestop" | "kiteport" | "meter" | "bell" | "zipline" | "tubestop" | "deco";
 export interface BuildDef {
+  /** solid bodies of an open piece: middle x, bottom y, middle z, width, height, depth */ boxes?: [number, number, number, number, number, number][];
+  /** where one stands, when something rises above it */ floor?: number; /** round or square post */ post?: boolean; /** keeps the weather out */ roof?: boolean; /** its top follows a pitched roof */ slope?: boolean; /** half the width of the open gate */ gap?: number;
   id: string; kind: Kind; cat: Cat; /** footprint width (x), depth (z), height */ w: number; d: number; h: number;
   cost: [string, number][]; ports?: PortDef[]; /** kW used (machine) or produced (generator) */ kw?: number;
   /** per minute: belt, pipe, extraction, pump */ rate?: number; slots?: number; /** litres */ volume?: number;
@@ -22,6 +24,7 @@ const at = (p: PortDef, d: number): PortDef => ({ ...p, z: p.a === 180 ? -d / 2 
 type C = Record<string, number>;
 const b = (id: string, kind: Kind, cat: Cat, w: number, d: number, h: number, cost: C, x: Partial<BuildDef> = {}): BuildDef => ({ id, kind, cat, w, d, h, cost: Object.entries(cost), ...x, ports: x.ports?.map((p) => at(p, d)) });
 
+import { HALLS } from "./hall";
 const side = (k: "b" | "p", io: "i" | "o" | "x", a: number, r: number, y = k === "b" ? 1 : 1.5): PortDef => ({ k, io, a, y, x: Math.round(Math.sin((a * Math.PI) / 180) * r * 100) / 100, z: Math.round(Math.cos((a * Math.PI) / 180) * r * 100) / 100 });
 /** one in, three out – or the other way round */
 const split = [side("b", "i", 180, 1.5), side("b", "o", 90, 1.5), side("b", "o", 0, 1.5), side("b", "o", 270, 1.5)];
@@ -85,13 +88,14 @@ const B: BuildDef[] = [
   b("wandhaken", "pole", "energie", 1, 1, 1, { stab: 1, draht: 4 }, { wires: 4, range: 32, aquatic: true }),
   b("schalter", "switch", "energie", 2, 1, 3, { blech: 4, draht: 20 }, { wires: 2, aquatic: true }),
   b("prioschalter", "switch", "energie", 2, 1, 3, { blech: 4, draht: 40, signallampe: 1 }, { wires: 2, aquatic: true }),
+  b("schaltglocke", "bell", "energie", 1, 1, 3, { gruenkupfer: 6, zahnrad: 2, draht: 20 }, { aquatic: true }),
   b("laternenmast", "lamp", "energie", 1, 1, 5, { blech: 3, draht: 6, kalkmoertel: 2 }, { kw: 0.2, wires: 2, aquatic: true }),
   // transport
-  b("wagenstation", "truckstop", "transport", 8, 10, 6, { blech: 30, laufwerk: 3, kalkmoertel: 30 }, { slots: 48, kw: 5, ports: [bi(-2), bo(2)], wires: 1 }),
+  b("wagenstation", "truckstop", "transport", 8, 10, 6, { blech: 30, laufwerk: 3, kalkmoertel: 30 }, { slots: 48, volume: 1600, kw: 5, ports: [bi(-2), bo(2), pi(3.4), po(3.4)], wires: 1 }),
   b("gleis", "rail", "transport", 3, 1, 0.4, { traeger: 1, stab: 1 }, { maxLen: 60, aquatic: true }),
   b("bahnhof", "railstop", "transport", 8, 24, 8, { traeger: 30, laufwerk: 6, kalkmoertel: 60 }, { slots: 96, volume: 1600, kw: 20, ports: [{ k: "b", io: "i", x: 4, y: 1, z: -4, a: 90 }, { k: "b", io: "o", x: 4, y: 1, z: 4, a: 90 }, { k: "p", io: "i", x: 4, y: 1.5, z: -8, a: 90 }, { k: "p", io: "o", x: 4, y: 1.5, z: 8, a: 90 }], wires: 1, aquatic: true }),
   b("gleissignal", "signal", "transport", 1, 1, 5, { stab: 4, signallampe: 1 }, { aquatic: true, solid: false }),
-  b("hafen", "harbor", "transport", 12, 14, 8, { traeger: 40, druckgehaeuse: 4, kelpholz: 40 }, { slots: 96, kw: 15, ports: [bi(-3), bo(3)], wires: 1, aquatic: true }),
+  b("hafen", "harbor", "transport", 12, 14, 8, { traeger: 40, druckgehaeuse: 4, kelpholz: 40 }, { slots: 96, volume: 3200, kw: 15, ports: [bi(-3), bo(3), side("p", "i", 270, 6), side("p", "o", 90, 6)], wires: 1, aquatic: true }),
   b("seilstation", "ropestop", "transport", 6, 8, 12, { traeger: 20, linse: 2, laufwerk: 4 }, { slots: 48, kw: 12, range: 400, ports: [bi(-1.5), bo(1.5)], wires: 1, aquatic: true }),
   b("drachenport", "kiteport", "transport", 14, 14, 6, { mondsilber: 20, rechenwerk: 4, seegras: 150 }, { slots: 96, kw: 60, ports: [bi(-3), bo(3)], wires: 1 }),
   b("seilrutsche", "zipline", "transport", 1, 1, 9, { traeger: 1, draht: 30 }, { wires: 4, range: 90, aquatic: true }),
@@ -109,10 +113,11 @@ const B: BuildDef[] = [
   b("fensterwand", "arch", "architektur", 8, 0.4, 4, { "*": 2, glas: 2 }, { materials: true }),
   b("torwand", "gate", "architektur", 8, 0.4, 4, { "*": 3, stab: 2 }, { materials: true }),
   b("bandwand", "arch", "architektur", 8, 0.4, 4, { "*": 3 }, { materials: true, solid: false }),
-  b("dach", "ramp", "architektur", 8, 8, 4, { "*": 5 }, { materials: true }),
-  b("flachdach", "arch", "architektur", 8, 8, 0.5, { "*": 4 }, { deck: true, materials: true }),
-  b("saeule", "arch", "architektur", 1, 1, 4, { "*": 1 }, { materials: true }),
+  b("dach", "ramp", "architektur", 8, 8, 4, { "*": 5 }, { roof: true, materials: true }),
+  b("flachdach", "arch", "architektur", 8, 8, 0.5, { "*": 4 }, { roof: true, deck: true, materials: true }),
+  b("saeule", "arch", "architektur", 1, 1, 4, { "*": 1 }, { post: true, materials: true }),
   b("gelaender", "arch", "architektur", 8, 0.2, 1.2, { "*": 1 }, { materials: true }),
+  ...HALLS,
   b("leiter", "arch", "architektur", 1, 0.3, 4, { stab: 2 }, {}),
   b("schild", "sign", "architektur", 3, 0.3, 2.4, { blech: 2 }, { solid: false }),
   // tide works
@@ -137,11 +142,12 @@ export const MATERIALS = [{ id: "keramik", item: "kalkmoertel" }, { id: "holz", 
 export const costOf = (def: BuildDef, mat = 0, len = 0): [string, number][] => def.cost.map(([k, n]) => [k === "*" ? MATERIALS[mat]?.item ?? "kalkmoertel" : k, def.kind === "belt" || def.kind === "pipe" || def.kind === "rail" || def.kind === "lift" ? Math.max(1, Math.ceil((n * len) / 2)) : n]);
 
 /** vehicles are bought at their station */
-export interface VehicleDef { id: "wagen" | "zug" | "kahn" | "gondel" | "drachen"; cost: [string, number][]; slots: number; speed: number; need: string }
+export interface VehicleDef { /** litres */ volume?: number; id: "wagen" | "tankwagen" | "zug" | "kahn" | "gondel" | "drachen"; cost: [string, number][]; slots: number; speed: number; need: string }
 export const VEHICLES: Record<string, VehicleDef> = {
   wagen: { id: "wagen", cost: [["laufwerk", 4], ["gehaeuse", 6], ["blech", 20]], slots: 24, speed: 12, need: "wagenstation" },
-  zug: { id: "zug", cost: [["laufwerk", 12], ["traeger", 30], ["gehaeuse", 20]], slots: 64, speed: 24, need: "bahnhof" },
-  kahn: { id: "kahn", cost: [["druckgehaeuse", 4], ["tidenmotor", 4], ["kelpholz", 60]], slots: 96, speed: 9, need: "hafen" },
+  tankwagen: { id: "tankwagen", cost: [["laufwerk", 4], ["gehaeuse", 4], ["blech", 30], ["dichtmasse", 4]], slots: 0, volume: 800, speed: 11, need: "wagenstation" },
+  zug: { id: "zug", cost: [["laufwerk", 12], ["traeger", 30], ["gehaeuse", 20]], slots: 64, volume: 1600, speed: 24, need: "bahnhof" },
+  kahn: { id: "kahn", cost: [["druckgehaeuse", 4], ["tidenmotor", 4], ["kelpholz", 60]], slots: 96, volume: 1600, speed: 9, need: "hafen" },
   gondel: { id: "gondel", cost: [["gehaeuse", 6], ["laufwerk", 2]], slots: 16, speed: 7, need: "seilstation" },
   drachen: { id: "drachen", cost: [["mondsilber", 10], ["rechenwerk", 1], ["seegras", 100]], slots: 48, speed: 30, need: "drachenport" },
 };

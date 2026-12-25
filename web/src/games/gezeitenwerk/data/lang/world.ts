@@ -223,6 +223,60 @@ b.dach|Schrägdach|Pitched roof
 b.flachdach|Flachdach|Flat roof
 b.saeule|Säule|Column
 b.gelaender|Geländer|Railing
+b.spant8|Hallenspant 8 m|Hall frame 8 m
+b.spant16|Hallenspant 16 m|Hall frame 16 m
+b.querbalken|Querbalken|Cross beam
+b.rundsaeule|Rundsäule|Round column
+b.hochsaeule|Hallensäule|Hall column
+b.hallenwand|Hallenwand|Hall wall
+b.hallenfenster|Hallenfenster|Hall window
+b.halbwand|Halbe Wand|Half wall
+b.halbfenster|Halbes Fenster|Half window
+b.rundfenster|Bullaugenwand|Porthole wall
+b.giebel|Giebelwand|Gable wall
+b.giebelfenster|Giebelfenster|Gable window
+b.bogentor|Torbogen|Archway
+b.doppeltuer|Schiebetür|Sliding door
+b.glasdach|Glasdach, schräg|Glass roof, pitched
+b.sheddach|Sheddach|Sawtooth roof
+b.glasflach|Glasdach, flach|Glass roof, flat
+b.firstlaterne|Dachlaterne|Roof lantern
+b.vordach|Vordach|Canopy
+b.balkon|Balkon|Balcony
+b.balkonecke|Balkonecke|Balcony corner
+b.laufsteg|Laufsteg mit Geländer|Catwalk with railings
+b.haengelampe|Hängelampe|Hanging lamp
+b.wandlampe|Wandlampe|Wall lamp
+b.schaltglocke|Schaltglocke|Switching bell
+bd.spant8|Rahmen mit Bogen. Bänder und Maschinen passen hindurch.|Arched frame. Belts and machines fit through.
+bd.spant16|Großer Rahmen über zwei Felder, 8 m hoch.|Large frame across two bays, 8 m high.
+bd.querbalken|Verbindet Säulen. Lampen lassen sich daran hängen.|Joins columns. Lamps can hang from it.
+bd.rundsaeule|Trägt vier Meter hohe Decken.|Carries ceilings four metres up.
+bd.hochsaeule|Trägt acht Meter hohe Decken.|Carries ceilings eight metres up.
+bd.hallenwand|Acht Meter hohe Wand in einem Stück.|A wall eight metres high in one piece.
+bd.hallenfenster|Drei hohe Bogenfenster, acht Meter hoch.|Three tall arched windows, eight metres high.
+bd.halbwand|Vier Meter breit, für schmale Stellen.|Four metres wide, for narrow spots.
+bd.halbfenster|Vier Meter breit, mit Bogenfenster.|Four metres wide, with an arched window.
+bd.rundfenster|Wand mit einem großen Bullauge.|Wall with one large porthole.
+bd.giebel|Schließt die Seite unter einem schrägen Dach. Drehen spiegelt sie.|Closes the side under a pitched roof. Turning mirrors it.
+bd.giebelfenster|Verglaste Seite unter einem schrägen Dach.|Glazed side under a pitched roof.
+bd.bogentor|Offener Durchgang, breit genug für Wagen.|Open passage, wide enough for carts.
+bd.doppeltuer|Zwei Flügel gleiten zur Seite. Kann der Tide folgen.|Two leaves slide aside. Can follow the tide.
+bd.glasdach|Lässt Licht herein und hält Salzwind ab.|Lets light in and keeps salt wind out.
+bd.sheddach|Schräges Dach mit senkrechtem Glas an der hohen Seite.|Pitched roof with upright glass on the high side.
+bd.glasflach|Begehbares Glasdach.|Glass roof you can walk on.
+bd.firstlaterne|Verglaster Aufsatz für flache Dächer.|Glazed top for flat roofs.
+bd.vordach|Dach über Toren und Fenstern, an die Wand gesetzt.|Roof over gates and windows, set against the wall.
+bd.balkon|Drei Meter tief, mit Geländer. Rastet an Böden und Wänden ein.|Three metres deep, with a railing. Snaps to floors and walls.
+bd.balkonecke|Führt einen Balkon um die Ecke.|Takes a balcony around the corner.
+bd.laufsteg|Schmaler Weg mit Geländer an beiden Seiten.|Narrow way with railings on both sides.
+bd.haengelampe|Hängt an Decken, Balken und Spanten. Braucht Strom.|Hangs from ceilings, beams and frames. Needs power.
+bd.wandlampe|Sitzt an der Wand und leuchtet nachts. Braucht Strom.|Sits on the wall and glows at night. Needs power.
+bd.schaltglocke|Beobachtet einen Speicher, ein Netz oder das Wasser und schaltet dafür etwas anderes.|Watches a store, a net or the water and switches something else in return.
+v.tankwagen|Tankwagen|Tanker cart
+why.needceiling|Braucht etwas, woran sie hängt|Needs something to hang from
+fix.needceiling|Auf eine Decke, einen Balken oder einen Spant zielen.|Aim at a ceiling, a beam or a frame.
+why.fewpoints|Ein Weg braucht mindestens drei Punkte|A route needs at least three points
 b.leiter|Leiter|Ladder
 b.schild|Schild|Sign
 b.deich|Deich|Dike

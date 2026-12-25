@@ -11,6 +11,7 @@ import { dayAt, stepWeather, tideAt, weatherNow, windAt, type Tide } from "./env
 import { inBox, isLine, portAt, track, turn } from "./geom";
 import { add, fits } from "./inventory";
 import { stepProgress } from "./progress";
+import { stepBell, stepGate } from "./rules";
 import { stepVehicles, Rails } from "./transport";
 import { DT, type Ent, type GameState, type Mode, type Options, type SimEvent } from "./types";
 
@@ -250,7 +251,7 @@ export class Sim {
   }
   private pace(e: Ent) { return this.g.weather && weatherNow(this.g).id === "salzwind" && !e.sealed && !e.buf ? (this.sheltered(e) ? 1 : 0.9) : 1; }
   private shelter = new Map<number, [number, boolean]>();
-  sheltered(e: Ent) { const c = this.shelter.get(e.id); if (c && this.g.tick - c[0] < 400) return c[1]; let r = false; for (const o of this.near(e.x, e.z, 1)) { const d = BUILD[o.def]; if ((d.deck || d.id === "dach" || d.id === "flachdach") && o.y > e.y + 2 && inBox({ x: o.x, z: o.z, w: d.w, d: d.d, rot: o.rot, y0: 0, y1: 0 }, e.x, e.z)) { r = true; break; } } this.shelter.set(e.id, [this.g.tick, r]); return r; }
+  sheltered(e: Ent) { const c = this.shelter.get(e.id); if (c && this.g.tick - c[0] < 400) return c[1]; let r = false; for (const o of this.near(e.x, e.z, 1)) { const d = BUILD[o.def]; if ((d.deck || d.roof) && o.y > e.y + 2 && inBox({ x: o.x, z: o.z, w: d.w, d: d.d, rot: o.rot, y0: 0, y1: 0 }, e.x, e.z)) { r = true; break; } } this.shelter.set(e.id, [this.g.tick, r]); return r; }
   drillRate(e: Ent) { const d = BUILD[e.def], n = this.geo.sites.nodes[e.node!]; return d.rate! * (n?.purity ?? 1) * (e.tempo ?? 1) * (1 + this.effect("drill")); }
   recipeKw(e: Ent) { const d = BUILD[e.def]; return d.kw! * (e.rec ? RECIPE[e.rec].power ?? 1 : 1) * Math.pow(e.tempo ?? 1, 1.6); }
   private stepMachine(e: Ent) {
@@ -298,7 +299,8 @@ export class Sim {
         const c = this.drainCells.get(e.id) ?? [], over = c.length > 0 && this.tide.level >= this.basins.spill[c[0]]; e.use = c.length && (e.lvl ?? 0) < 1 ? d.kw! : c.length ? d.kw! * 0.2 : 0;
         if (over) { e.lvl = Math.max(0, (e.lvl ?? 0) - DT / 20); e.st = "flood"; } else if (!c.length) e.st = "idle"; else if (!e.on) e.st = "off"; else if (!this.powered(e)) { e.st = "nopower"; e.lvl = Math.max(0, (e.lvl ?? 0) - DT / 600); } else { e.lvl = Math.min(1, (e.lvl ?? 0) + (DT * 14) / Math.max(200, c.length * 4)); e.st = "run"; } break;
       }
-      case "lamp": e.use = this.day < 0.27 || this.day > 0.72 || weatherNow(this.g).dark > 0.2 ? d.kw! : 0; e.st = this.powered(e) && e.use ? "run" : "idle"; break;
+      case "bell": if (this.g.tick % 20 === e.id % 20) stepBell(this, e); break; case "gate": case "dike": if (e.tide && this.g.tick % 20 === e.id % 20) stepGate(this, e); break;
+      case "lamp": e.use = e.on && (this.day < 0.27 || this.day > 0.72 || weatherNow(this.g).dark > 0.2) ? d.kw! : 0; e.st = this.powered(e) && e.use ? "run" : "idle"; break;
       case "tubestop": e.use = 1; e.st = this.powered(e) ? "run" : "nopower"; break;
       case "sink": { e.st = "idle"; break; }
       case "switch": if (e.shed && this.g.tick % 200 === 0) { const a = this.netOf(e, 0), b = this.netOf(e, 1); if (a && b && a !== b) { const src = a.cap >= b.cap ? a : b, low = src === a ? b : a; let need = 0; for (const q of low.uses) need += BUILD[q.def].kw! * Math.pow(q.tempo ?? 1, 1.6); if (src.cap - src.demand > need * 1.05 && !src.fuse) { e.shed = false; this.powerDirty = true; this.ev("unshed", { id: e.id }); } } } break;

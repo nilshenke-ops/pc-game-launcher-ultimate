@@ -302,6 +302,48 @@ vs.keinweg|Kein Weg|No route
 vs.fahrer|Du fährst|You are driving
 vs.strom|Kein Strom|No power
 vsh.wind|Drachen fliegen nicht bei Windstille.|Kites do not fly in a calm.
+vs.tide|Wartet auf die Tide|Waiting for the tide
+vsh.tide|Der Fahrplan erlaubt die Abfahrt erst beim gewählten Wasserstand.|The timetable allows departure only at the chosen water level.
+ui.departs|Abfahrt bei|Departs at
+tide.any|Jederzeit|Any time
+tide.never|Nur von Hand|By hand only
+tide.hoch|Steigend oder Flut|Rising or high tide
+tide.tief|Fallend oder Ebbe|Falling or low tide
+ui.gatetide|Offen bei|Open at
+ui.gateopen|Offen|Open
+ui.gateshut|Geschlossen|Closed
+ui.editway|Weg bearbeiten|Edit route
+tool.route|Weg bearbeiten|Edit route
+hint.waydrag|Punkt ziehen oder einfügen|Drag or insert a point
+hint.waydrop|Punkt löschen|Delete point
+note.waystuck|Versperrte Stellen: {0} (rot)|Blocked spots: {0} (red)
+note.wayfree|Weg ist frei|Route is clear
+note.wayaim|Auf einen Punkt oder den Weg zielen. Gold: bei Flut zu tief.|Aim at a point or the route. Gold: too deep at high tide.
+note.point|Punkt: ziehen oder löschen|Point: drag or delete
+note.insert|Hier entsteht ein neuer Punkt|A new point will go here
+note.grab|Loslassen setzt den Punkt|Release to set the point
+msg.wayfar|Der Weg liegt am Wagen. Geh hin, um Punkte zu ziehen.|The route is by the cart. Go there to drag points.
+ui.holdsslots|{0} Plätze|{0} slots
+ui.holdslitres|{0} l Flüssigkeit|{0} l of liquid
+ui.when|Wenn|When
+ui.then|dann|then
+ui.thewater|Das Wasser|The water
+ui.over|über|above
+ui.under|unter|below
+ui.nowat|jetzt {0} %|now {0} %
+ui.noreading|zeigt gerade nichts an|has no reading right now
+ui.bellback|Endet die Bedingung, schaltet die Glocke zurück.|When the condition ends, the bell switches back.
+ui.bellopen|Wähle, was sie beobachtet und was sie schaltet. Reichweite: 60 m.|Choose what it watches and what it switches. Reach: 60 m.
+ui.bellrun|Bedingung erfüllt|Condition met
+ui.bellwait|Bedingung nicht erfüllt|Condition not met
+watch.fill|Füllung|fill level
+watch.charge|Ladung|charge
+watch.flow|Auslastung|load
+watch.net|Netzlast|net load
+act.an|einschalten|switch on
+act.aus|ausschalten|switch off
+act.antor|öffnen|open
+act.austor|schließen|close
 vsh.ebbe|Kähne schwimmen nur bei Flut.|Barges only float at high tide.
 vsh.block|Der Abschnitt vor dem Zug ist besetzt.|The section ahead of the train is occupied.
 vsh.keinweg|Zum nächsten Halt fehlt eine Verbindung.|There is no connection to the next stop.

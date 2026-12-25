@@ -43,3 +43,8 @@
 - **Pegelmesser** speichern nichts. Nach dem Laden beginnt die Messung neu; am Rohr zählt das ganze verbundene Netz, weil Flüssigkeit dort keinem einzelnen Stück gehört.
 - **Freischaltungen** werden beim Laden aus den erledigten Aufträgen nachgezogen. So bekommen alte Spielstände neue Bauteile ohne eigene Migration.
 - **Reihen** enden bei 160 Teilen je Zug, damit eine falsche Mausbewegung nicht das ganze Lager verbaut.
+- **Schaltglocke:** eine Bedingung, ein Ziel, 60 m Reichweite. Endet die Bedingung, schaltet sie zurück. Wer mehr braucht, stellt mehrere Glocken auf; so bleibt es ohne Programmieren.
+- **Tankwagen** ist im Spielstand ein Wagen mit dem Merkmal `tank`. Alte Spielstände bleiben gültig, alle Regeln für Wege gelten für beide.
+- **Aufgezeichnete Wege** werden auf wenige Punkte ausgedünnt (Abweichung höchstens 35 cm), damit man sie von Hand ziehen kann.
+- **Glas** bekommt eine eigene Zeichenlage ohne Schatten und ohne Sortierung der Scheiben untereinander. Das kostet je Teil einen Zeichenaufruf mehr, aber nur, wenn das Teil Glas hat.
+- **Hallenteile** bestehen für Kollision aus mehreren Kästen. Darum passen Maschinen unter Spanten hindurch.

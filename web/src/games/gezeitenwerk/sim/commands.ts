@@ -6,13 +6,14 @@ import { HAND, RECIPE } from "../data/recipes";
 import { gone, yieldOf } from "../world/flora";
 import { regionAt, SIZE } from "../world/terrain";
 import { FLOOD, tideAt } from "./env";
-import { boxOf, isLine, makeTrack, overlap, portAt, portsOf, sharpness, track, turn, type Box } from "./geom";
+import { bodies, isLine, makeTrack, overlap, portAt, portsOf, sharpness, track, turn, type Box } from "./geom";
 import { add, count, fits, sort, take } from "./inventory";
 import { altChoice, bigOrder, recipeKnown, unlock } from "./progress";
 import type { Sim } from "./sim";
 import { join, joints, layChain, sameTier, settle, split, strandCost } from "./lay";
-import { surface } from "./transport";
-import type { Blueprint, Ent, Stop, Vehicle, Wire } from "./types";
+import { rebind, TIDES } from "./rules";
+import { defOf, nearestOn, newWay, surface } from "./transport";
+import type { Blueprint, Ent, Rule, Stop, TideRule, Vehicle, Wire } from "./types";
 
 /** end of a line: attached to a port, or free in the world. a = direction of travel in degrees */
 export interface End { e?: number; q?: number; x: number; y: number; z: number; a: number }
@@ -21,14 +22,14 @@ export type Cmd =
   | { t: "line"; def: string; a: End; b: End; col?: number } | { t: "chain"; def: string; pts: End[]; col?: number } | { t: "split"; id: number; def: string; s: number } | { t: "upgradeMany"; ids: number[]; def: string }
   | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number; undo?: boolean } | { t: "removeMany"; ids: number[]; undo?: boolean } | { t: "upgrade"; id: number; def: string }
   | { t: "move"; id: number; x: number; y: number; z: number; rot: number; undo?: boolean }
-  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name"; v: unknown; port?: number }
+  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "tide" | "rule"; v: unknown; port?: number }
   | { t: "paint"; id: number; col: number } | { t: "seal"; id: number } | { t: "crank"; id: number; s: number } | { t: "fuse"; id: number }
   | { t: "put"; id: number; item: string; n: number } | { t: "take"; id: number; item: string; n: number } | { t: "slot"; from: number; to: number; half?: boolean } | { t: "sort" } | { t: "trash"; slot: number } | { t: "bar"; i: number; v: string | null }
   | { t: "craft"; id: string; n: number } | { t: "gain"; item: string; n: number; stat?: string } | { t: "eat"; item: string; n: number }
   | { t: "deliver" } | { t: "tower"; i: number } | { t: "donate"; item: string; n: number } | { t: "research"; id: string } | { t: "alt"; id: string }
   | { t: "find"; kind: "bottles" | "wrecks" | "views" | "ruins" | "pages"; id: number } | { t: "plant"; key: string } | { t: "buoy"; id: number } | { t: "tame" } | { t: "finale"; sound: number; color: string }
   | { t: "paste"; bp: Blueprint; x: number; y: number; z: number; rot: number; /** connects open ends with what stands nearby */ join?: boolean } | { t: "restore"; ents: Ent[]; wires: Wire[] } | { t: "bp"; bp: Blueprint } | { t: "bpdel"; i: number }
-  | { t: "buyVehicle"; at: number } | { t: "vehicle"; id: number; v: Partial<Pick<Vehicle, "name" | "on" | "path" | "stops" | "cur" | "state" | "x" | "y" | "z" | "rot" | "dist">> } | { t: "sellVehicle"; id: number }
+  | { t: "buyVehicle"; at: number; kind?: string } | { t: "vehicle"; id: number; v: Partial<Pick<Vehicle, "name" | "on" | "path" | "stops" | "cur" | "state" | "x" | "y" | "z" | "rot" | "dist">> } | { t: "sellVehicle"; id: number }
   | { t: "marker"; x: number; z: number; name: string } | { t: "unmark"; i: number } | { t: "weather"; id?: string } | { t: "faint" };
 export interface Res { ok: boolean; why?: string; id?: number; ids?: number[] }
 const no = (why: string): Res => ({ ok: false, why });
@@ -44,10 +45,12 @@ const solid = (d: BuildDef) => d.solid !== false && !isLine(d) && d.kind !== "po
 const thin = (d: BuildDef) => d.w < 0.5 || d.d < 0.5;
 
 export function collides(sim: Sim, def: BuildDef, x: number, y: number, z: number, rot: number, skip?: Set<number>): Ent | null {
-  if (!solid(def)) return null; const box = boxOf(def, x, y, z, rot), r = Math.hypot(def.w, def.d) / 2 + 12;
-  for (const e of sim.near(x, z, r)) { if (skip?.has(e.id)) continue; const d = BUILD[e.def]; if (!solid(d)) continue; const s = thin(d) || thin(def) ? 0.45 : d.deck && def.deck ? 0.3 : 0.12; let o: Box = boxOf(d, e.x, e.y, e.z, e.rot); if (thin(d) && thin(def)) { if (Math.hypot(e.x - x, e.z - z) > 0.5 || Math.abs(e.y - y) > 1 || Math.abs(((e.rot - rot + 540) % 180)) > 20 && Math.abs(((e.rot - rot + 540) % 180)) < 160) continue; return e; } if (d.kind === "ramp" || def.kind === "ramp") o = { ...o, y0: o.y0 + 0.2 }; if (overlap(box, o, s)) return e; }
+  if (!solid(def)) return null; const mine = bodies(def, x, y, z, rot), r = Math.hypot(def.w, def.d) / 2 + 12;
+  for (const e of sim.near(x, z, r)) { if (skip?.has(e.id)) continue; const d = BUILD[e.def]; if (!solid(d)) continue; const s = thin(d) || thin(def) ? 0.45 : d.deck && def.deck ? 0.3 : 0.12; if (thin(d) && thin(def)) { if (d !== def && (d.boxes || def.boxes)) continue; if (Math.hypot(e.x - x, e.z - z) > 0.5 || Math.abs(e.y - y) > 1 || Math.abs(((e.rot - rot + 540) % 180)) > 20 && Math.abs(((e.rot - rot + 540) % 180)) < 160) continue; return e; } for (let o of bodies(d, e.x, e.y, e.z, e.rot)) { if (d.kind === "ramp" || def.kind === "ramp") o = { ...o, y0: o.y0 + 0.2 }; if (d.slope || def.slope || (d.roof && def.roof)) o = { ...o, y0: o.y0 + 0.3 }; if (mine.some((b: Box) => overlap(b, o, s))) return e; } }
   return null;
 }
+/** is there something to hang a lamp from? */
+function ceiling(sim: Sim, x: number, y: number, z: number) { for (const e of sim.near(x, z, 9)) { const d = BUILD[e.def]; if (isLine(d) || y < e.y - 0.4 || y > e.y + d.h + 0.4) continue; const [lx, lz] = turn(x - e.x, z - e.z, -e.rot); if (Math.abs(lx) > d.w / 2 + 0.3 || Math.abs(lz) > d.d / 2 + 0.3) continue; const Y = d.kind === "ramp" ? e.y + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)) : null; if (Y !== null ? Math.abs(Y - y) < 0.8 : bodies(d, e.x, e.y, e.z, e.rot).some((b) => Math.abs(b.y0 - y) < 0.4)) return true; } return false; }
 /** why something cannot stand here; null when all is well */
 export function checkBuild(sim: Sim, c: Extract<Cmd, { t: "build" }>, skip?: Set<number>, costFree = false): string | null {
   const d = BUILD[c.def]; if (!d || isLine(d)) return "unknown"; if (!sim.has(d.id) && !costFree) return "locked"; if (!inside(c.x, c.z)) return "edge";
@@ -56,7 +59,7 @@ export function checkBuild(sim: Sim, c: Extract<Cmd, { t: "build" }>, skip?: Set
   if (c.y < lo - 1.5 && d.kind !== "dike") return "buried";
   if (!d.deck && d.cat !== "architektur" && d.id !== "bandstuetze" && d.id !== "wandhaken" && d.kind !== "meter") { const top = surface(sim, c.x, c.z, c.y + 0.6), onDeck = top > sim.groundAt(c.x, c.z) + 0.05 && Math.abs(top - c.y) < 0.35; if (!onDeck) { if (hi - lo > Math.max(2.6, d.w * 0.4)) return "uneven"; if (c.y > hi + 0.8) return "floating"; } }
   if (d.kind === "meter" && !sim.lineNear(c.x, c.y, c.z)) return "needline"; if (d.id === "tidenrad" && lo > 2.5) return "needtide"; if (d.id === "windsegel" && c.y < FLOOD) return "needair"; if (d.kind === "harbor") { const [fx, fz] = turn(0, 16, c.rot); if (sim.groundAt(c.x + fx, c.z + fz) > FLOOD - 1.6) return "needwater"; if (c.y > 5) return "needwater"; }
-  if (d.kind === "drain" && !sim.basins.pool(c.x, c.z).length) return "needbasin"; if (d.kind === "garden" && c.y > 24) return "needtide";
+  if (d.id === "haengelampe" && !ceiling(sim, c.x, c.y + d.h, c.z)) return "needceiling"; if (d.kind === "drain" && !sim.basins.pool(c.x, c.z).length) return "needbasin"; if (d.kind === "garden" && c.y > 24) return "needtide";
   if (collides(sim, d, c.x, c.y, c.z, c.rot, skip)) return "blocked";
   if (!costFree && lacks(sim, sim.cost(d, c.mat)).length) return "cost"; return null;
 }
@@ -123,7 +126,7 @@ function place(sim: Sim, ents: Ent[], wires: Wire[], at: { x: number; y: number;
   for (const e of out) { e.links = e.links?.map((l) => { if (!l) return null; const m = map.get(l[0]); if (m !== undefined) return [m, l[1]]; const o = sim.ents.get(l[0]); return !at && o && sim.portFree(o, l[1]) ? l : null; }); insert(sim, e); }
   for (const e of out) e.links?.forEach((l, i) => { if (!l) return; const o = sim.ents.get(l[0]); if (o) { o.links ??= []; o.links[l[1]] = [e.id, i]; sim.dirty(BUILD[o.def]); } });
   for (const w of wires) { const a = map.get(w.a) ?? (at ? undefined : w.a), b = map.get(w.b) ?? (at ? undefined : w.b); if (a !== undefined && b !== undefined && sim.ents.has(a) && sim.ents.has(b)) sim.g.wires.push({ ...w, id: sim.g.next++, a, b }); }
-  sim.powerDirty = true; sim.stat("built", out.length); return { ok: true, ids: out.map((e) => e.id) };
+  rebind(at ? out : sim.ents.values(), map, !at); sim.powerDirty = true; sim.stat("built", out.length); return { ok: true, ids: out.map((e) => e.id) };
 }
 /** cuts a selection out as a blueprint around its middle */
 export function capture(sim: Sim, ids: number[], name: string): Blueprint | null {
@@ -165,6 +168,7 @@ export function exec(sim: Sim, c: Cmd): Res {
         case "rec": { const r = RECIPE[c.v as string]; if (!r || r.machine !== d.machine || !recipeKnown(sim, r.id)) return no("locked"); if (e.rec === r.id) return yes; for (const s of [e.inp, e.out]) if (s) { for (const k in s) if (!isFluid(k)) sim.give(k, Math.floor(s[k])); } e.inp = {}; e.out = {}; e.prog = 0; e.rec = r.id; sim.stat("recset"); return yes; }
         case "tempo": e.tempo = Math.max(0.25, Math.min(sim.free ? 2 : 1 + sim.effect("tempo"), Number(c.v) || 1)); return yes; case "on": e.on = !!c.v; return yes; case "prio": e.prio = Math.max(1, Math.min(8, Number(c.v) || 1)); return yes; case "set": e.set = Math.max(0, Math.min(1, Number(c.v))); return yes;
         case "flt": e.flt ??= []; for (let i = 0; i < c.port!; i++) e.flt[i] ??= "*"; e.flt[c.port!] = String(c.v); return yes; case "text": e.text = String(c.v).slice(0, 80); return yes; case "name": e.name = String(c.v).slice(0, 40); return yes; case "donate": e.donate = !!c.v; return yes;
+        case "tide": e.tide = TIDES.includes(c.v as TideRule) ? (c.v as TideRule) : undefined; return yes; case "rule": { const r = c.v as Rule; e.rule = { src: r.src, tide: TIDES.includes(r.tide!) ? r.tide : undefined, op: r.op === "<" ? "<" : ">", val: Math.max(0, Math.min(100, Math.round(Number(r.val) || 0))), dst: r.dst, act: r.act === "aus" ? "aus" : "an" }; return yes; }
         case "open": e.open = !!c.v; if (d.kind === "dike") sim.wallsDirty = true; sim.ev("gate", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes; case "closed": e.closed = !!c.v; e.shed = false; sim.powerDirty = true; sim.ev("switch", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes;
       } return no("unknown");
     }
@@ -192,11 +196,11 @@ export function exec(sim: Sim, c: Cmd): Res {
     case "paste": { const l = c.join ? joints(sim, c.bp, c) : [], r = place(sim, c.bp.ents, c.bp.wires, c); return r.ok ? { ...r, ids: [...r.ids!, ...join(sim, l, r.ids!, exec)] } : r; } case "restore": return place(sim, c.ents, c.wires, null);
     case "bp": g.blueprints.push(c.bp); sim.stat("blueprints"); return yes; case "bpdel": g.blueprints.splice(c.i, 1); return yes;
     case "buyVehicle": {
-      const s = E(c.at); if (!s) return no("unknown"); const vd = Object.values(VEHICLES).find((v) => v.need === s.def); if (!vd || !sim.has(`v:${vd.id}`)) return no("locked"); const cost = sim.free ? [] : vd.cost.map(([k, n]) => [k, Math.ceil(n * g.opt.buildCost)] as [string, number]); if (lacks(sim, cost).length) return no("cost"); pay(sim, cost);
-      const n = g.vehicles.filter((v) => v.kind === vd.id).length + 1, [ox, oz] = vd.id === "wagen" ? turn(0, 9, s.rot) : [0, 0]; const v: Vehicle = { id: g.next++, kind: vd.id, name: `${n}`, x: s.x + ox, y: s.y, z: s.z + oz, rot: s.rot, pitch: 0, inv: {}, stops: [{ ent: s.id, mode: "auto", wait: 15 }], cur: 0, on: false, state: "halt", wait: 0, dist: 0, speed: 0, home: s.id, ch: 1 }; if (vd.id === "wagen") v.y = surface(sim, v.x, v.z); g.vehicles.push(v); sim.ev("built", { x: v.x, y: v.y, z: v.z, key: vd.id }); return { ok: true, id: v.id };
+      const s = E(c.at); if (!s) return no("unknown"); const vd = Object.values(VEHICLES).find((v) => v.need === s.def && (!c.kind || v.id === c.kind)); if (!vd || !sim.has(`v:${vd.id}`)) return no("locked"); const cost = sim.free ? [] : vd.cost.map(([k, n]) => [k, Math.ceil(n * g.opt.buildCost)] as [string, number]); if (lacks(sim, cost).length) return no("cost"); pay(sim, cost);
+      const n = g.vehicles.filter((v) => defOf(v) === vd).length + 1, cart = vd.need === "wagenstation", [ox, oz] = cart ? turn(0, 9, s.rot) : [0, 0]; const v: Vehicle = { id: g.next++, kind: vd.id === "tankwagen" ? "wagen" : vd.id, ...(vd.volume && cart ? { tank: true } : {}), name: `${n}`, x: s.x + ox, y: s.y, z: s.z + oz, rot: s.rot, pitch: 0, inv: {}, stops: [{ ent: s.id, mode: "auto", wait: 15 }], cur: 0, on: false, state: "halt", wait: 0, dist: 0, speed: 0, home: s.id, ch: 1 }; if (cart) v.y = surface(sim, v.x, v.z); g.vehicles.push(v); sim.ev("built", { x: v.x, y: v.y, z: v.z, key: vd.id }); return { ok: true, id: v.id };
     }
-    case "vehicle": { const v = g.vehicles.find((q) => q.id === c.id); if (!v) return no("unknown"); if (c.v.stops) c.v.stops = (c.v.stops as Stop[]).filter((s) => sim.ents.has(s.ent)); Object.assign(v, c.v); if (c.v.on) { if (v.state === "halt") v.state = "fahrt"; } if (c.v.stops) { v.cur = 0; v.route = undefined; v.dist = v.kind === "wagen" ? v.dist : 0; } return yes; }
-    case "sellVehicle": { const i = g.vehicles.findIndex((q) => q.id === c.id); if (i < 0) return no("unknown"); const [v] = g.vehicles.splice(i, 1); if (!sim.free) for (const [k, n] of VEHICLES[v.kind].cost) sim.give(k, Math.ceil(n * g.opt.buildCost)); for (const k in v.inv) sim.give(k, v.inv[k]); return yes; }
+    case "vehicle": { const v = g.vehicles.find((q) => q.id === c.id); if (!v) return no("unknown"); if (c.v.path) { newWay(v); if (c.v.dist === undefined) c.v.dist = nearestOn(c.v.path, v.x, v.z); } if (c.v.stops) c.v.stops = (c.v.stops as Stop[]).filter((s) => sim.ents.has(s.ent)); Object.assign(v, c.v); if (c.v.on) { if (v.state === "halt") v.state = "fahrt"; } if (c.v.stops) { v.cur = 0; v.route = undefined; v.dist = v.kind === "wagen" ? v.dist : 0; } return yes; }
+    case "sellVehicle": { const i = g.vehicles.findIndex((q) => q.id === c.id); if (i < 0) return no("unknown"); const [v] = g.vehicles.splice(i, 1); if (!sim.free) for (const [k, n] of defOf(v).cost) sim.give(k, Math.ceil(n * g.opt.buildCost)); for (const k in v.inv) sim.give(k, v.inv[k]); return yes; }
     case "marker": g.markers.push({ x: c.x, z: c.z, name: c.name.slice(0, 30) }); return yes; case "unmark": g.markers.splice(c.i, 1); return yes; case "weather": g.weather.forced = c.id; return yes;
     case "faint": { const pl = g.player, items = inv.filter((s) => s && item(s.i).kind !== "gear") as { i: string; n: number }[]; if (items.length) { g.buoys.push({ id: g.next++, x: pl.x, y: pl.y, z: pl.z, inv: items.map((s) => ({ ...s })) }); for (let i = 0; i < inv.length; i++) if (inv[i] && item(inv[i]!.i).kind !== "gear") inv[i] = null; } let b = sim.geo.sites.spawn as { x: number; z: number }, bd = 1e9; sim.geo.sites.towers.forEach((t, i) => { if (!p.towers[i]) return; const d = Math.hypot(t.x - pl.x, t.z - pl.z); if (d < bd) { bd = d; b = { x: t.x + 9, z: t.z + 9 }; } }); pl.x = b.x; pl.z = b.z; pl.y = sim.groundAt(b.x, b.z) + 0.1; pl.hp = 100; pl.air = 40; sim.stat("faints"); sim.ev("faint"); return yes; }
   }

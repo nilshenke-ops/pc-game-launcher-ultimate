@@ -13,15 +13,19 @@ export interface Ent {
   fl?: string; fa?: number; set?: number;
   // energy
   crank?: number; burn?: number; bi?: string; ch?: number; closed?: boolean; prio?: number; shed?: boolean; fuse?: boolean; ov?: number;
+  /** gate: opens by itself with the water */ tide?: TideRule; /** bell: what it watches and switches */ rule?: Rule;
   text?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
 }
 export interface Wire { id: number; a: number; ap: number; b: number; bp: number }
 export interface Slot { i: string; n: number }
 export interface Player { x: number; y: number; z: number; yaw: number; pitch: number; hp: number; air: number; inv: (Slot | null)[]; bar: (string | null)[]; suit: boolean }
-export type Stop = { ent: number; mode: "auto" | "laden" | "entladen"; wait: number };
+/** hoch: rising or high, tief: falling or low */
+export type TideRule = "hoch" | "tief" | "steigend" | "flut" | "fallend" | "ebbe";
+export interface Rule { /** watched building, or the water */ src?: number; tide?: TideRule; op: ">" | "<"; /** percent */ val: number; dst?: number; act: "an" | "aus"; hit?: boolean }
+export type Stop = { ent: number; mode: "auto" | "laden" | "entladen"; wait: number; /** leaves only while the water is like this */ tide?: TideRule };
 export interface Vehicle {
-  id: number; kind: "wagen" | "zug" | "kahn" | "gondel" | "drachen"; name: string; x: number; y: number; z: number; rot: number; pitch: number; inv: Record<string, number>; fl?: string; fa?: number;
-  stops: Stop[]; cur: number; on: boolean; state: "fahrt" | "laden" | "halt" | "wind" | "ebbe" | "block" | "keinweg" | "fahrer" | "strom"; wait: number;
+  id: number; kind: "wagen" | "zug" | "kahn" | "gondel" | "drachen"; name: string; x: number; y: number; z: number; rot: number; pitch: number; inv: Record<string, number>; /** cart with a tank instead of a bed */ tank?: boolean; fl?: string; fa?: number;
+  stops: Stop[]; cur: number; on: boolean; state: "fahrt" | "laden" | "halt" | "wind" | "ebbe" | "block" | "keinweg" | "fahrer" | "strom" | "tide"; wait: number;
   /** recorded track of a cart: x, z pairs */ path?: number[]; dist: number; speed: number; /** train: rail ids and direction ahead */ route?: [number, number][]; blocked?: number; /** train: which way it stands in its station */ face?: 0 | 1; ch?: number; home: number;
 }
 export interface Options { tideTime: number; buildCost: number; powerUse: number; animals: "normal" | "scheu" | "friedlich" }
