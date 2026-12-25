@@ -45,5 +45,5 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 ## Offen
 
 - [ ] Muränes Grotte
-- [ ] Wucht am Tisch
+- [x] Wucht am Tisch: eigenes Wahrzeichen je Tisch, große Anzeige, Spannung, Gewinn- und Verlustmoment, Zuschauer – gesehen im Spiel: `docs/bilder/teil3/wucht-am-tisch.jpg`
 - [ ] Gesamtprüfung und Bildrate auf echten Geräten

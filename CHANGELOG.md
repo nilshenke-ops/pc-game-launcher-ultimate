@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.265.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.
+- ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.
+- ABSAUFEN!: Zuschauer können auf den Tisch hauen.
+
 ## 3.264.0 – 2026-12-25
 
 ### Neu

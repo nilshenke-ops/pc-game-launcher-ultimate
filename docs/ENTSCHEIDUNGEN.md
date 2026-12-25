@@ -162,3 +162,6 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Die Möwe würfelt nicht:** Sie kommt in festem Takt, damit sie die Reihenfolge der Zufallszahlen für Karten und Räder nicht verschiebt.
 - **Andenken** sind die gekaufte Kleidung und die getragenen Gegenstände; ein eigenes Regal dafür gibt es nicht.
 - **Die Regeltafel kommt durch Hinschauen,** nicht erst durch Zielen mit dem Fadenkreuz, damit es auch mit der einfachen Bedienung am Handy klappt.
+- **Die große Anzeige ersetzt während des Spiels das Tischschild,** weil beides übereinander unlesbar ist.
+- **Die Anzeige zeigt nur Bekanntes** (Einsatz, Faktoren, gebuchte Auszahlung), nie ein noch nicht gezogenes Ergebnis.
+- **Auf den Tisch hauen ist der normale Schubser ohne Person davor:** keine neue Taste, geht mit Maus, Handy und Controller. Jubeln und Wegschubsen gab es schon.
