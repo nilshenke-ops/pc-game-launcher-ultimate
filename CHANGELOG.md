@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.256.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.
+- Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.
+- Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.
+- Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken.
+
+### Verbessert
+- Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.
+- Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.
+- Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume.
+
 ## 3.253.0 – 2026-12-25
 
 ### Neu

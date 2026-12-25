@@ -30,3 +30,8 @@
 - **Bereichsmeldungen** stehen klein am linken Rand unter der Gezeitenuhr. Sie warten, solange gebaut, gelesen oder gefunkt wird, und verfallen nach einer Minute.
 - **Symbole** entstehen vorab im Menü und nebenbei im Spiel. Bis dahin steht ein Umriss in der Farbe der Ware dort, nie eine leere Kachel.
 - **Berührung:** Auf Geräten mit Touch-Knöpfen erscheinen keine Tastenhinweise.
+- **Landmarken** (Rippen, Wrack, Häuser, Becken, Spalten) entstehen aus dem Gelände und stehen nicht im Spielstand. Alte Spielstände laden darum unverändert. Sie halten Abstand zu den bisherigen Fundorten.
+- **Ferne Schatten:** statt einer zweiten Schattenkarte läuft der Bodenshader neun Schritte durch die Höhenkarte zur Sonne. Das spart einen ganzen Zeichendurchgang.
+- **Wolkenmeer** erscheint erst oberhalb von 122 m Augenhöhe, damit von unten keine flache Wolkendecke zu sehen ist.
+- **Donner** folgt dem Blitz mit Entfernung geteilt durch 340 m/s. „Weniger Bewegung" dämpft das Blitzlicht auf 15 %.
+- **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU ist hier ohne echte Grafikkarte nicht messbar; er steht für Phase 10 an.

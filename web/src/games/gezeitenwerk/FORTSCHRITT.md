@@ -70,7 +70,15 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Takt folgt dem Fortschritt der Simulation, sichtbare Waren, Bauanimation, sichtbare Ausbauten
   - [x] drei Detailstufen; nah 13.000 bis 49.000 Dreiecke. Das Ziel 8.000 bis 20.000 ist bei großen Maschinen überschritten
   - [ ] Umrisse auf 60 m für jede Maschine einzeln prüfen; Windsegel im Sturm mit gerefften Segeln prüfen
-- [ ] Phase 4 Welt
+- [ ] Phase 4 Welt (veröffentlicht, Reste unten offen)
+  - [x] Gelände mit Felsschichten, Geröll, Wattrillen, nassem Streifen nach der Flut, Fahrspuren (im Bild gesehen)
+  - [x] Pflanzen aus Blattkarten mit 2 bis 4 Formen bei Bäumen und Büschen; jede Qualitätsstufe baut fehlerfrei (`tests/flora.test.ts`)
+  - [x] Rippenbögen, Schiffswrack, Solebecken, Korallenhäuser mit Treppen, Dampfspalten, Steinzacken (gesehen, `tests/solids.test.ts`)
+  - [x] fünf eigene Leuchttürme, innen bis zur Galerie begehbar (`tests/solids.test.ts`), vor der Reparatur beschädigt
+  - [x] sieben Wetterarten, Sturm mit Blitz und Brechern, Treibgut, Fischschwärme, Wolken unter der Sturmkrone (gesehen)
+  - [x] Umgebungsverdeckung ab „Hoch", ferne Hangschatten, dunklere Innenräume, Nacht mit Turmlicht (gesehen)
+  - [ ] Donner nur im Code verzögert, nicht gehört; Hitzeflimmern, Lichtstrahlen unter Wasser und Stimmung im Rippenwald nicht einzeln im Bild geprüft
+  - [ ] Pfützen liegen nach Regen und Flut als Fläche, aber ohne eigene Tiefe; Gischt an Felsküsten fehlt
 - [ ] Phase 5 Figur, Werkzeuge, Tiere
 - [ ] Phase 6 Bauen und Logistik
 - [ ] Phase 7 Oberfläche
