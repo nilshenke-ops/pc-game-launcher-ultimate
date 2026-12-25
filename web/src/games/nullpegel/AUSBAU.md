@@ -258,9 +258,9 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 18. Bots
 
-- [ ] Bewegung wie Menschen: gegensteuern, Winkel vorhalten, kurz herausschauen, Rückstoß beherrschen, Deckung wechseln
+- [ ] Bewegung wie Menschen: gegensteuern, Winkel vorhalten, kurz herausschauen, Rückstoß beherrschen, Deckung wechseln → *Stand:* eingebaut und getestet, von Menschen noch nicht beurteilt
 - [ ] Teamspiel: Granaten abgestimmt werfen, handeln, tauschen, Waffen fallen lassen, sparen, vortäuschen, zurückerobern
-- [ ] Vorgaben vom Team: „Folgt mir“, „Haltet B“, „Werft Rauch“
+- [ ] Vorgaben vom Team: „Folgt mir“, „Haltet B“, „Werft Rauch“ → *Stand:* eingebaut, im Rechenkern getestet
 - [ ] Sechs Stufen von Einsteiger bis Profi. Unterschiede entstehen durch Zielen, Reaktion und Entscheidungen, nie durch geheimes Wissen.
 - [ ] Beherrschen jeden Modus, jede Karte, jede Waffe, Stockwerke, Türen, Leitern und Flut
 - [x] Tote können einen Bot des Teams übernehmen, abschaltbar
@@ -276,13 +276,13 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 20. Aussehen
 
-- [ ] **Mindestens 120 eigene Lackierungen**, verteilt auf alle Waffen, in Sammlungen mit Thema. Seltenheit, Abnutzung von 0 bis 1 mit sichtbaren Kratzern, Muster-Zufallswert
-- [ ] **10 Messerformen** mit eigenen Bewegungen, **12 Handschuhe**, **10 Figuren**
-- [ ] **Aufkleber:** frei setzen, drehen, abkratzen, 5 je Waffe, auch auf dem Resonator. **Anhänger** mit Physik. **Zähler** für Abschüsse je Waffe.
-- [ ] **Aufnäher**, **Sprühbilder** und **Musikpakete**
-- [ ] **Werkstatt:** Durch Spielen gibt es Sterne. Damit wählst du gezielt aus wechselnden Angeboten. Jede Woche wählst du 2 von 4 Belohnungen.
+- [x] **Mindestens 120 eigene Lackierungen**, verteilt auf alle Waffen, in Sammlungen mit Thema. Seltenheit, Abnutzung von 0 bis 1 mit sichtbaren Kratzern, Muster-Zufallswert
+- [x] **10 Messerformen** mit eigenen Bewegungen, **12 Handschuhe**, **10 Figuren**
+- [x] **Aufkleber:** frei setzen, drehen, abkratzen, 5 je Waffe, auch auf dem Resonator. **Anhänger** mit Physik. **Zähler** für Abschüsse je Waffe.
+- [x] **Aufnäher**, **Sprühbilder** und **Musikpakete**
+- [x] **Werkstatt:** Durch Spielen gibt es Sterne. Damit wählst du gezielt aus wechselnden Angeboten. Jede Woche wählst du 2 von 4 Belohnungen.
 - [ ] **Vorschau** an Waffe und Figur, im Licht jeder Karte, Vergleich, Lieblinge, zufälliger Wechsel, Ausrüstung je Seite
-- [ ] Fremde Waffen behalten beim Aufheben ihr Aussehen und ihren Besitzernamen
+- [x] Fremde Waffen behalten beim Aufheben ihr Aussehen und ihren Besitzernamen
 
 ## 21. Wiederholungen, Hilfe und Konsole
 

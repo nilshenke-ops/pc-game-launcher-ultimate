@@ -16,7 +16,14 @@
 - **Eingedeichtes Wasser:** hinter einem neuen Deich bleibt höchstens der Stand einer normalen Flut stehen, das Schöpfwerk senkt ihn bis unter den Boden. Die Meeresfläche wird dort nicht gezeichnet, solange der Pegel unter der Deichkrone liegt.
 - **Gamepad in Fenstern:** der Fokus springt zum nächsten Element in Richtung des Sticks. Die Sterne für Favoriten auf den Kacheln lässt er aus, sonst wäre jeder zweite Schritt ein Stern.
 - **Salzterrassen:** die Stufen haben sanftere Kanten, damit sie auf dem 4-m-Gitter nicht zacken.
-- **Grafikstil (3.240.0):** nah an Satisfactory als Vorbild: orange lackiertes Blech auf dunklem Stahl, Warnstreifen, achteckige Bandöffnungen, blaues Bauhologramm, dunkelgraue eckige Fenster. Offizielle Bilder dienten nur als Stilvorlage. Modelle, Texturen, Namen und Klänge sind selbst gemacht, es liegen keine fremden Bilder im Projekt.
 - **Schrift:** Atkinson Hyperlegible (SIL Open Font License) statt Overlock, gut lesbar und schon Teil der Webseite.
 - **Rauch und Dampf** gibt es nur an laufenden Maschinen in der Nähe, damit er zugleich zeigt, was arbeitet.
-- Unterholz ist reine Anzeige und kein Teil der Welt: Zusätzliche Bäume würden in alten Spielständen mitten in Fabriken stehen.
+- **Bauplatz räumen (Teil 2, B1):** Was unter einem Gebäude oder einer Leitung wächst, wird aus den Gebäuden selbst berechnet und nicht gespeichert. Darum gilt es auch für alte Spielstände, ohne neues Speicherformat. Die Ernte kommt in den Rucksack, Rückgängig stellt Pflanze und Ernte wieder her. Nach einem Abriss wächst es nach der üblichen Zeit nach.
+- **Unterholz** ist reine Anzeige und hält Abstand zu Gebäuden.
+
+## Teil 2 (Auftrag in `AUFTRAG-2.md`)
+- **Stil „Werft und Laterne":** ersetzt den bisherigen Grafikstil. Elfenbeinkeramik, Petrol, gealtertes Messing, Kelpholz und Segeltuch; Koralle nur für Warnung und Akzent, Algenlicht nur für „läuft". Vorbilder sind echte Werften, Leuchttürme, Schleusen und Brennöfen, keine anderen Spiele.
+- **Hand:** Die Größe wird gemessen und nicht geschätzt: Das Werkzeug wird so weit verkleinert, bis es höchstens 18 % der Bildbreite einnimmt, in jedem Bildformat. Größe (50–100 %) und Seite sind einstellbar.
+- **Bereichsmeldungen** stehen klein am linken Rand unter der Gezeitenuhr. Sie warten, solange gebaut, gelesen oder gefunkt wird, und verfallen nach einer Minute.
+- **Symbole** entstehen vorab im Menü und nebenbei im Spiel. Bis dahin steht ein Umriss in der Farbe der Ware dort, nie eine leere Kachel.
+- **Berührung:** Auf Geräten mit Touch-Knöpfen erscheinen keine Tastenhinweise.

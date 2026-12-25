@@ -62,7 +62,7 @@ function floraMaterial(tide: boolean, stiff: number, key: string): THREE.MeshSta
 const mtx = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), nv = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
 /** Squares around the camera, filled when they come into range. Only what may be seen is copied into the drawn buffers. */
 abstract class Patchwork {
-  protected n: number; private have: Int32Array; private num: Uint16Array; private mid: Float32Array; protected M: Float32Array; protected T: Float32Array; meshes: THREE.InstancedMesh[] = []; ok = false; private cap: number; private cx = 1e9; private cz = 0; private dirx = 0; private dirz = 0; changed = true; shown = 0;
+  protected n: number; private have: Int32Array; private num: Uint16Array; private mid: Float32Array; protected M: Float32Array; protected T: Float32Array; meshes: THREE.InstancedMesh[] = []; ok = false; private cap: number; private cx = 1e9; private cz = 0; private dirx = 0; private dirz = 0; changed = true; shown = 0; /** plants waiting in all squares */ get stock() { let n = 0; for (const k of this.num) n += k; return n; }
   constructor(protected cell: number, protected per: number, protected range: number, private near: number, group: THREE.Group, geos: THREE.BufferGeometry[], mat: THREE.Material, shadow: boolean) {
     this.n = Math.max(3, Math.ceil((range * 2) / cell)); const sq = this.n * this.n; this.cap = sq * per; this.have = new Int32Array(sq * 2).fill(1e8); this.num = new Uint16Array(sq); this.mid = new Float32Array(sq * 2); this.M = new Float32Array(this.cap * 16); this.T = new Float32Array(this.cap);
     geos.forEach((g, i) => { const c = i === 0 && geos.length > 1 ? Math.min(this.cap, Math.ceil(((near * 2 + cell * 3) / cell) ** 2) * per) : this.cap, m = new THREE.InstancedMesh(g, mat, c); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.setAttribute("iTint", new THREE.InstancedBufferAttribute(new Float32Array(c), 1).setUsage(THREE.DynamicDrawUsage)); m.frustumCulled = false; m.castShadow = shadow && i === 0; m.receiveShadow = true; m.count = 0; group.add(m); this.meshes.push(m); });
@@ -71,7 +71,7 @@ abstract class Patchwork {
   protected abstract fill(at: number, cx: number, cz: number): number;
   update(x: number, z: number, budget: number): number {
     const c = this.cell, n = this.n, x0 = Math.floor(x / c) - (n >> 1), z0 = Math.floor(z / c) - (n >> 1); let did = 0; this.ok = true;
-    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const cx = x0 + a, cz = z0 + b, s = (((cz % n) + n) % n) * n + (((cx % n) + n) % n); if (this.have[s * 2] === cx && this.have[s * 2 + 1] === cz) continue; if (did >= budget) { this.ok = false; if (this.num[s]) { this.num[s] = 0; this.changed = true; } continue; } did++; this.have[s * 2] = cx; this.have[s * 2 + 1] = cz; const old = this.num[s]; this.num[s] = this.fill(s * this.per, cx, cz); this.mid[s * 2] = (cx + 0.5) * c; this.mid[s * 2 + 1] = (cz + 0.5) * c; if (old || this.num[s]) this.changed = true; } return did;
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const cx = x0 + a, cz = z0 + b, s = (((cz % n) + n) % n) * n + (((cx % n) + n) % n); if (this.have[s * 2] === cx && this.have[s * 2 + 1] === cz) continue; if (did >= budget) { this.ok = false; if (this.num[s]) { this.num[s] = 0; this.changed = true; } /* emptied, so it must be filled again even when the camera comes straight back */ this.have[s * 2] = 1e8; continue; } did++; this.have[s * 2] = cx; this.have[s * 2 + 1] = cz; const old = this.num[s]; this.num[s] = this.fill(s * this.per, cx, cz); this.mid[s * 2] = (cx + 0.5) * c; this.mid[s * 2 + 1] = (cz + 0.5) * c; if (old || this.num[s]) this.changed = true; } return did;
   }
   /** picks the squares in front of the camera */
   pick(x: number, z: number, dx: number, dz: number, wide: number) {
@@ -80,17 +80,19 @@ abstract class Patchwork {
     this.shown = 0; this.meshes.forEach((m, l) => { m.count = cnt[l]; m.visible = cnt[l] > 0; this.shown += cnt[l]; if (!cnt[l]) return; const t = m.geometry.getAttribute("iTint") as THREE.InstancedBufferAttribute; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, cnt[l] * 16); m.instanceMatrix.needsUpdate = true; t.clearUpdateRanges(); t.addUpdateRange(0, cnt[l]); t.needsUpdate = true; });
   }
   around(x: number, z: number, r: number) { const c = this.cell; for (let a = Math.floor((x - r) / c); a <= Math.floor((x + r) / c); a++) for (let b = Math.floor((z - r) / c); b <= Math.floor((z + r) / c); b++) this.forget(a, b); }
+  /** another world state: every square has to be looked at again */
+  reset() { this.have.fill(1e8); }
   forget(cx: number, cz: number) { const n = this.n; this.have[((((cz % n) + n) % n) * n + (((cx % n) + n) % n)) * 2] = 1e8; }
   dispose() { for (const m of this.meshes) { m.geometry.dispose(); m.dispose(); } (this.meshes[0].material as THREE.Material).dispose(); }
 }
 const kitOf = (id: string, hi: boolean) => { const k = new Kit(hi); FLORA[id](k); return k.build(); };
-class Field extends Patchwork {
-  private buf: Grown[] = []; cut: Record<string, number> = {}; sec = 0;
+export class Field extends Patchwork {
+  private buf: Grown[] = []; cut: Record<string, number> = {}; sec = 0; hidden?: { has(key: string): boolean };
   constructor(private geo: Geo, readonly d: PlantDef, group: THREE.Group, range: number, shadow: boolean, near: number) {
     const g = kitOf(d.id, true), stone = !PLANTS.includes(d), soft = stone ? 0 : d.solid ? (d.id === "kelpturm" ? 0.004 : 0.002) : g.boundingBox!.max.y > 1.3 ? 0.09 : 0.14; super(d.cell, d.per, range, near * (d.far > 400 ? 2 : 1), group, [g, kitOf(d.id, false)], floraMaterial(!!d.tide, soft, `${d.tide ? 1 : 0}${soft}`), shadow && !["muscheln", "perlmoos"].includes(d.id));
   }
   protected fill(at: number, cx: number, cz: number): number {
-    this.buf.length = 0; squareOf(this.geo, this.d, cx, cz, this.buf); let n = 0; for (const g of this.buf) { if (gone(this.cut, g.key, this.sec)) continue; const f = this.d.solid && this.d.id !== "findling" ? 0.15 : 0.75, k = at + n++; nv.set(-g.nx * f, 1, -g.nz * f).normalize(); qa.setFromUnitVectors(up, nv); qb.setFromAxisAngle(up, g.r); mtx.compose(pos.set(g.x, g.y - 0.04, g.z), qa.multiply(qb), sc.setScalar(g.s)); mtx.toArray(this.M, k * 16); this.T[k] = (g.key.length * 0.37 + g.r) % 1; } return n;
+    this.buf.length = 0; squareOf(this.geo, this.d, cx, cz, this.buf); let n = 0; for (const g of this.buf) { if (gone(this.cut, g.key, this.sec) || this.hidden?.has(g.key)) continue; const f = this.d.solid && this.d.id !== "findling" ? 0.15 : 0.75, k = at + n++; nv.set(-g.nx * f, 1, -g.nz * f).normalize(); qa.setFromUnitVectors(up, nv); qb.setFromAxisAngle(up, g.r); mtx.compose(pos.set(g.x, g.y - 0.04, g.z), qa.multiply(qb), sc.setScalar(g.s)); mtx.toArray(this.M, k * 16); this.T[k] = (g.key.length * 0.37 + g.r) % 1; } return n;
   }
 }
 /** dense short grass close to the camera */
@@ -121,9 +123,10 @@ export class Flora {
   group = new THREE.Group(); private fields: Field[]; grass: Grass; private under: Under[]; ready = false;
   /** q: 0 low … 3 ultra */
   constructor(geo: Geo, q: number) { const f = [0.45, 0.7, 1, 1.35][q]; this.fields = [...PLANTS, ...STONES].map((d) => new Field(geo, d, this.group, Math.max(24, d.far * f), q > 0, [14, 24, 36, 55][q])); this.grass = new Grass(geo, this.group, [24, 42, 58, 80][q], [24, 54, 84, 110][q]); this.under = UNDER.slice(0, q ? 3 : 1).map((u) => new Under(geo, this.grass, u, this.group, [30, 48, 75, 110][q], [10, 16, 24, 34][q])); }
-  update(x: number, z: number, dir: THREE.Vector3, wide: number, cut: Record<string, number>, sec: number, all = false) {
-    let left = all ? 1e9 : 40; this.ready = true; const l = Math.hypot(dir.x, dir.z), flat = l > 0.45, dx = flat ? dir.x / l : 0, dz = flat ? dir.z / l : 0, w = flat ? wide : -2; this.grass.update(x, z, all ? 1e9 : 12); this.grass.pick(x, z, dx, dz, w); for (const u of this.under) { u.update(x, z, all ? 1e9 : 6); u.pick(x, z, dx, dz, w); } for (const f of this.fields) { f.cut = cut; f.sec = sec; left -= f.update(x, z, all ? 1e9 : Math.max(4, left)); if (!f.ok) this.ready = false; f.pick(x, z, dx, dz, w); }
+  update(x: number, z: number, dir: THREE.Vector3, wide: number, cut: Record<string, number>, sec: number, all = false, hidden?: { has(key: string): boolean }) {
+    let left = all ? 1e9 : 40; this.ready = true; const l = Math.hypot(dir.x, dir.z), flat = l > 0.45, dx = flat ? dir.x / l : 0, dz = flat ? dir.z / l : 0, w = flat ? wide : -2; this.grass.update(x, z, all ? 1e9 : 12); this.grass.pick(x, z, dx, dz, w); for (const u of this.under) { u.update(x, z, all ? 1e9 : 6); u.pick(x, z, dx, dz, w); } for (const f of this.fields) { f.cut = cut; f.sec = sec; f.hidden = hidden; left -= f.update(x, z, all ? 1e9 : Math.max(4, left)); if (!f.ok) this.ready = false; f.pick(x, z, dx, dz, w); }
   }
+  reset() { for (const f of [...this.fields, this.grass, ...this.under]) f.reset(); }
   forget(key: string) { const [id, cx, cz] = key.split(":"); this.fields.find((f) => f.d.id === id)?.forget(+cx, +cz); }
   dispose() { for (const f of this.fields) f.dispose(); this.grass.dispose(); for (const u of this.under) u.dispose(); }
   /** something was built or removed here: plant again */

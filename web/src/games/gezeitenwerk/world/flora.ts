@@ -19,7 +19,11 @@ export function squareOf(geo: Geo, d: PlantDef, cx: number, cz: number, out: Gro
 }
 const buf: Grown[] = [];
 /** all plants near a point that are not cut */
-export function plantsNear(geo: Geo, x: number, z: number, r: number, cut: Record<string, number>, sec: number, filter: (d: PlantDef) => boolean): Grown[] {
-  const res: Grown[] = []; for (const d of ALL) { if (!filter(d)) continue; for (let a = Math.floor((x - r) / d.cell); a <= Math.floor((x + r) / d.cell); a++) for (let b = Math.floor((z - r) / d.cell); b <= Math.floor((z + r) / d.cell); b++) { buf.length = 0; squareOf(geo, d, a, b, buf); for (const g of buf) if (Math.hypot(g.x - x, g.z - z) <= r && !gone(cut, g.key, sec)) res.push(g); } } return res;
+export function plantsNear(geo: Geo, x: number, z: number, r: number, cut: Record<string, number>, sec: number, filter: (d: PlantDef) => boolean, hidden?: { has(key: string): boolean }): Grown[] {
+  const res: Grown[] = []; for (const d of ALL) { if (!filter(d)) continue; for (let a = Math.floor((x - r) / d.cell); a <= Math.floor((x + r) / d.cell); a++) for (let b = Math.floor((z - r) / d.cell); b <= Math.floor((z + r) / d.cell); b++) { buf.length = 0; squareOf(geo, d, a, b, buf); for (const g of buf) if (Math.hypot(g.x - x, g.z - z) <= r && !gone(cut, g.key, sec) && !hidden?.has(g.key)) res.push(g); } } return res;
 }
 export const gone = (cut: Record<string, number>, key: string, sec: number) => cut[key] !== undefined && (cut[key] < 0 || sec - cut[key] < REGROW);
+/** stones give what the ground around holds */
+export const stoneItem = (region: number, id: string, k: number): string => (id === "muscheln" ? "muschelkalk" : (["rosterz", "rosterz", "salzkristall", "muschelkalk", "schwarztorf", "gruenspat", "gruenspat"] as const)[region] && k % 3 === 0 ? ["gruenspat", "gruenspat", "quarzsand", "quarzsand", "rosterz", "rosterz", "rosterz"][region] : ["rosterz", "rosterz", "salzkristall", "muschelkalk", "schwarztorf", "gruenspat", "gruenspat"][region]);
+/** what a plant or stone gives; null when there is nothing to keep */
+export const yieldOf = (g: Grown, region: number): [string, number] | null => (g.def.harvest ? g.def.harvest : ["findling", "brocken", "muscheln"].includes(g.def.id) ? [stoneItem(region, g.def.id, Math.abs(Math.round(g.x * 3))), g.def.id === "findling" ? 8 : g.def.id === "muscheln" ? 2 : 3] : null);

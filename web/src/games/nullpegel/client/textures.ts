@@ -1,5 +1,6 @@
 // Small pictures drawn at start-up (canvas): water, sprites, bullet holes, plates, adverts. Walls and ground come from public/nullpegel.
 import * as THREE from "three";
+import { drawEmblem } from "./emblems";
 
 let seed = 1234;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -68,3 +69,9 @@ export const spray = (text: string) => canvasTex(512, 512, (x, w, h) => { x.stro
 export const flashSprite = () => { const c = document.createElement("canvas"), S = c.width = c.height = 256, x = c.getContext("2d")!; x.translate(S / 2, S / 2); x.globalCompositeOperation = "lighter";
   const blob = (r: number, a: string, b: string) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, a); g.addColorStop(0.35, b); g.addColorStop(1, "rgba(255,90,10,0)"); x.fillStyle = g; x.fillRect(-S / 2, -S / 2, S, S); }; blob(118, "rgba(255,190,90,.55)", "rgba(255,120,30,.22)");
   for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + Math.sin(i * 7.1) * 0.2, l = 48 + Math.abs(Math.sin(i * 12.9)) * 74, w = 7 + Math.abs(Math.sin(i * 4.3)) * 12; x.save(); x.rotate(a); const g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, "rgba(255,246,214,.75)"); g.addColorStop(0.4, "rgba(255,186,80,.5)"); g.addColorStop(1, "rgba(255,90,20,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(0, -w * 0.4); x.quadraticCurveTo(l * 0.45, -w, l, 0); x.quadraticCurveTo(l * 0.45, w, 0, w * 0.4); x.fill(); x.restore(); } blob(46, "rgba(255,255,240,1)", "rgba(255,230,160,.7)"); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+/** A picture somebody sprayed on a wall: rough edge, grain, a few drips. */
+export const sprayPicture = (emblem: number) => canvasTex(256, 256, (x, w, h) => {
+  drawEmblem(x, emblem, w / 2, h * 0.46, w * 0.42); const im = x.getImageData(0, 0, w, h), n = fbm(256, 6, 5, emblem * 13 + 7), src = im.data.slice();
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j * w + i) * 4, v = n[j * 256 + i]; let a = im.data[k + 3] * Math.min(1, Math.max(0, (v - 0.2) * 5)); if (a < 20 && j > h * 0.6) for (let d = 4; d < 40; d += 4) { const q = ((j - d) * w + i) * 4; if (src[q + 3] > 200 && (i * 37 % 256) / 256 < 0.05 && d < (i * 91 % 36)) { im.data.set([src[q], src[q + 1], src[q + 2]], k); a = 170; break; } } im.data[k + 3] = a * (0.82 + Math.random() * 0.18); for (let c = 0; c < 3; c++) im.data[k + c] *= 0.8 + v * 0.35; }
+  x.putImageData(im, 0, 0);
+});

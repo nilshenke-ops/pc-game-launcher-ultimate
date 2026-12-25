@@ -4,6 +4,8 @@
 // tick and says how far it got. The guest computes its own player ahead with the same rules and repeats the inputs the host
 // has not counted yet; everybody else is drawn a moment in the past, smoothly between two packets. When a guest fires, the
 // host looks up where the others stood in the picture that guest had on the screen.
+import { cleanWear, noWear } from "./look";
+import type { Wear } from "./look";
 import { GRENADES, BOT_LEVELS, TIMES, WEAPONS, cleanLoadout } from "./data";
 import type { GrenadeId, WeaponId } from "./data";
 import { Game, Player, emptyInput } from "./game";
@@ -24,14 +26,14 @@ const num = (v: unknown, lo: number, hi: number, d = 0) => (typeof v === "number
 export type InRow = number[]; // tick number, forward, right, yaw, pitch, buttons, slot, grenade
 export interface Snap { k: "s"; t: number; a: Record<number, number>; p: number[][]; o: number[][]; n: number[][]; e: Ev[]; /** light things on the move: number, place */ l?: number[][] }
 const isItem = (x: unknown): x is BuyItem => typeof x === "string" && (Object.hasOwn(WEAPONS, x) || (NADES as string[]).includes(x) || ["vest", "vestHelmet", "kit"].includes(x));
-interface SlowPlayer { /** step of the arms race, points, ready, sets for the retake */ ru?: number; pt?: number; rd?: 1; ca?: [number[], number]; /** wish */ wi?: BuyItem | null; i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: [WeaponId, number] | 0; g2: [WeaponId, number] | 0; /** shock device: 0 none, 1 loaded, else the moment it is loaded again */ g3?: number; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
+interface SlowPlayer { /** step of the arms race, points, ready, sets for the retake */ ru?: number; pt?: number; rd?: 1; ca?: [number[], number]; /** wish */ wi?: BuyItem | null; i: number; n: string; q: 0 | 1; s: number; b: 0 | 1; g1: GunRow; g2: GunRow; /** shock device: 0 none, 1 loaded, else the moment it is loaded again */ g3?: number; m: number; st: number[]; bo: { item: BuyItem; price: number; forId: number }[]; nd: number[] | null }
 const squadOf = (n: number): -1 | 0 | 1 => (n === 0 || n === 1 ? n : -1);
 export interface Slow { k: "w"; /** storm run: front, holder of the tower, who takes it, how far, both on it, fallen fortress */ tw?: number[]; /** warm-up, time-outs left, end of the running one, vote, bonus weapon, given up */ wa?: 1; to: [number, number]; pa: number; vt: Vote | null; bn: Game["bonus"]; gu: Game["gaveUp"]; t: number; ph: Phase; pe: number; rd: number; sc: [number, number]; sw: boolean; ot: number; nd: number; rs: Res; /** rescue: the hostages */ ho?: Captive[]; fl: number; hi: Game["history"]; /** loss bonus, overtime round, start of the round: only needed by the one who takes the match over */ lo?: [number, number]; /** movable parts that are not as they began, and where the light things lie */ mv?: number[]; ls?: number[][]; or?: number; rt?: number; p: SlowPlayer[]; d: Drop[]; c: { id: number; kind: Cloud["kind"]; x: number; y: number; z: number; end: number; owner: number }[] }
 export interface NetCfg { mode: Mode; map: MapId; level: BotLevel; seed: number; rules?: Partial<Rules>; warmup?: boolean; rate?: Config["rate"] }
 /** A start message from another device: known mode and map, sensible rules. */
 export function cleanCfg(c: unknown): NetCfg | null { const x = c as NetCfg; if (!x || typeof x !== "object" || !Object.hasOwn(RULES, x.mode) || x.mode === "train" || !Object.hasOwn(MAPS, x.map) || !fits(x.map, x.mode) || !Object.hasOwn(BOT_LEVELS, x.level)) return null; return { mode: x.mode, map: x.map, level: x.level, seed: num(x.seed, 0, 1e9), warmup: !!x.warmup, ...(x.mode === "custom" ? { rules: cleanRules(x.rules) } : RATED.includes(x.mode) && x.rules?.flood === false ? { rules: { flood: false } } : {}), ...(Array.isArray(x.rate) && x.rate.length === 4 ? { rate: [num(x.rate[0], 0, 1e5), num(x.rate[1], 0, 1e5), num(x.rate[2], 0, 5), num(x.rate[3], 0, 5)] as [number, number, number, number] } : {}) }; }
-const ACTS: Act[] = ["ready", "bonus", "timeout", "giveUp", "kick", "yes", "no", "card", "takeover"];
-export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number };
+const ACTS: Act[] = ["ready", "bonus", "timeout", "giveUp", "kick", "yes", "no", "card", "takeover", "order", "spray"];
+export type HostMsg = Snap | Slow | { k: "e"; t: number; e: Ev[] } | { k: "c"; id: number; cells: number[] } | { k: "go"; cfg: NetCfg; id: number } | { k: "wr"; id: number; w: Wear };
 export type GuestMsg = { k: "i"; v: number; i: InRow[] } | { k: "buy"; item: BuyItem; forId: number; sell?: boolean } | { k: "wish"; item: BuyItem | null } | { k: "do"; a: Act; n: number } | { k: "ping"; x: number; y: number; z: number; foe: number };
 
 /** Seen and heard in the moment: may get lost. Everything else about an event must arrive. */
@@ -48,7 +50,8 @@ export function readInput(r: unknown): { n: number; i: Input } | null {
   BITS.forEach((k, j) => { i[k] = !!(b & (1 << j)); }); i.slot = num(r[6], 0, 6) | 0; i.nade = NADES[(r[7] | 0) - 1] ?? null; if (r.length > 10) { i.shotYaw = num(r[8], -1e4, 1e4); i.shotPitch = num(r[9], -1.5, 1.5); i.shotAt = num(r[10], 0, 1); } return { n: r[0], i };
 }
 const F = { alive: 1, ground: 2, ladder: 4, reload: 8, helmet: 16, kit: 32, res: 64, fire: 128, alt: 256, plant: 512, defuse: 1024, fn: 2048, quiet: 4096, zoom: 8192 };
-const gunOf = (g: Gun | null): [WeaponId, number] | 0 => (g ? [g.id, g.skin] : 0);
+type GunRow = [WeaponId, number, number] | 0;
+const gunOf = (g: Gun | null): GunRow => (g ? [g.id, g.skin, g.by ?? -1] : 0);
 const cut = (e: Ev): Ev => { const o = { ...e } as Record<string, unknown>; for (const k in o) if (typeof o[k] === "number") o[k] = r2(o[k] as number); return o as unknown as Ev; };
 
 // ---------- host ----------
@@ -67,14 +70,14 @@ export class NetHost {
   get cfg(): NetCfg { const c = this.g.cfg; return { mode: c.mode, map: c.map, level: c.level, seed: c.seed, rules: c.rules, warmup: c.warmup, rate: c.rate }; }
   /** Everything a guest needs to get into the running match. */
   greet(seat: number) {
-    const p = this.bySeat(seat); if (!p) return; this.send({ k: "go", cfg: this.cfg, id: p.id }, seat); this.send(this.slow(), seat);
+    const p = this.bySeat(seat); if (!p) return; this.send({ k: "go", cfg: this.cfg, id: p.id }, seat); this.send(this.slow(), seat); for (const q of this.g.players) if (q.seat >= 0 && q !== p) this.send({ k: "wr", id: q.id, w: q.wear }, seat); this.send({ k: "wr", id: p.id, w: p.wear });
     for (const c of this.g.clouds) if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }, seat); this.force = true;
   }
   /** Somebody comes (back): takes the old player, else a bot of the wanted team. False when all ten are people. */
   add(s: Seat): boolean {
     const have = this.bySeat(s.seat); if (have) { const l = this.lines.get(s.seat) ?? this.line(s.seat); l.q = []; l.ack = 0; this.greet(s.seat); return true; }
     const g = this.g, was = this.left.get(s.seat), bots = g.players.filter((p) => p.bot && !p.dummy), p = bots.find((b) => b.id === was) ?? bots.find((b) => b.squad === s.squad) ?? bots[0]; if (!p) return false;
-    p.bot = false; p.name = s.name; p.seat = s.seat; p.skins = { ...s.skins }; if (s.load) p.load = cleanLoadout(s.load); this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
+    p.bot = false; p.name = s.name; p.seat = s.seat; p.wear = s.wear ?? noWear(); if (s.load) p.load = cleanLoadout(s.load); this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
   }
   /** Somebody is gone: a bot plays on with the same player. */
   drop(seat: number) { const p = this.bySeat(seat); this.lines.delete(seat); if (!p) return; this.left.set(seat, p.id); p.seat = -1; p.bot = true; p.viewT = 0; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; this.bots.addBrain(p); this.force = true; }
@@ -113,7 +116,7 @@ export class NetHost {
     const g = this.g; if (!this.lines.size) { this.loose.length = this.firm.length = 0; return; }
     for (const e of g.events) if (LOOSE.has(e.t)) this.loose.push(cut(e)); else this.firm.push(cut(e));
     if (g.tick % this.every) return;
-    const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.captives.map((c) => c.state + c.carrier + c.seen + c.known), g.front, g.tower.owner, g.tower.by, g.tower.both, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
+    const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.captives.map((c) => c.state + c.carrier + c.seen + c.known), g.front, g.tower.owner, g.tower.by, g.tower.both, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.primary?.by, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
     const phase = this.firm.some((e) => e.t === "phase" || e.t === "half" || e.t === "overtime"); // the frame of the match goes first
     if (phase || this.force || (key !== this.key && now - this.slowAt > 0.15) || now - this.slowAt > 1) { this.key = key; this.slowAt = now; this.force = false; this.send(this.slow()); }
     for (const c of g.clouds) if (!this.clouds.has(c.id)) { this.clouds.add(c.id); if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }); }
@@ -153,6 +156,7 @@ export class NetGuest {
   /** `now` in seconds, any clock that only goes forward. */
   message(m: HostMsg, now: number) {
     if (m.k === "w") this.slow(m);
+    else if (m.k === "wr") { const p = this.g.byId(m.id); if (p) p.wear = cleanWear(m.w, (x) => x === "res" || Object.hasOwn(WEAPONS, x)); }
     else if (m.k === "c") { this.cells.set(m.id, m.cells); this.fill(); }
     else if (m.k === "e") { for (const e of m.e) this.event(e, m.t); }
     else if (m.k === "s") {
@@ -184,7 +188,7 @@ export class NetGuest {
       let p = g.byId(s.i); if (!p) { p = new Player(s.i, s.n, s.q, true); p.x = p.px = -50; g.players.push(p); }
       p.name = s.n; p.squad = s.q; p.seat = s.s; p.bot = !!s.b; p.money = s.m; p.bought = s.bo; p.wish = s.wi && isItem(s.wi) ? s.wi : null; p.rung = s.ru ?? 0; p.points = s.pt ?? 0; p.ready = !!s.rd; p.cards = s.ca?.[0] ?? []; p.card = s.ca?.[1] ?? -1; if (s.nd && s.i !== this.id) p.nades = s.nd.map((i) => NADES[i]).filter(Boolean); STAT.forEach((k, i) => { p.stats[k] = s.st[i] ?? 0; });
       if (!s.g3) p.shock = null; else { p.shock ??= g.newGun("zitterrochen"); p.shock.ammo = s.g3 === 1 ? 1 : 0; if (s.g3 !== 1) p.shock.part = s.g3; }
-      for (const [k, w] of [["primary", s.g1], ["secondary", s.g2]] as const) if (!w) p[k] = null; else if (w[0] in WEAPONS && p[k]?.id !== w[0]) { p[k] = { ...g.newGun(w[0]), skin: w[1] }; if (p.id === this.id) this.ownT = -9; } else if (p[k]) p[k]!.skin = w[1];
+      for (const [k, w] of [["primary", s.g1], ["secondary", s.g2]] as const) if (!w) p[k] = null; else if (w[0] in WEAPONS && p[k]?.id !== w[0]) { p[k] = { ...g.newGun(w[0]), skin: w[1], by: w[2] }; if (p.id === this.id) this.ownT = -9; } else if (p[k]) { p[k]!.skin = w[1]; p[k]!.by = w[2]; }
     }
     for (const p of g.players) p.carry = g.captives.findIndex((c) => c.state === "carried" && c.carrier === p.id);
     g.players.sort((a, b) => a.id - b.id); this.me = g.byId(this.id);

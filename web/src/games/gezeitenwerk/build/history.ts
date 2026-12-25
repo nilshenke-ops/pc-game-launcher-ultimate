@@ -5,7 +5,7 @@ import type { Ent, Wire } from "../sim/types";
 interface Snap { ents: Ent[]; wires: Wire[] }
 type Step = { t: "add"; ids: number[]; snap?: Snap } | { t: "del"; snap: Snap; ids: number[] } | { t: "wire"; id: number; w: Wire } | { t: "move"; id: number; from: [number, number, number, number]; to: [number, number, number, number] };
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-export const snapOf = (sim: Sim, ids: number[]): Snap => { const set = new Set(ids), ents = ids.map((i) => sim.ents.get(i)).filter(Boolean).map((e) => { const c = copy(e!); for (const k of ["inp", "out", "inv", "it", "ps", "buf", "fa", "fl", "burn", "bi", "ch", "ov", "fuse", "prog", "acc"] as const) delete c[k]; if (c.p && ["band", "lift", "kaps"].some((q) => c.def.startsWith(q))) { c.it = []; c.ps = []; } return c; }); return { ents, wires: copy(sim.g.wires.filter((w) => set.has(w.a) || set.has(w.b))) }; };
+export const snapOf = (sim: Sim, ids: number[]): Snap => { const set = new Set(ids), ents = ids.map((i) => sim.ents.get(i)).filter(Boolean).map((e) => { const c = copy(e!); for (const k of ["inp", "out", "inv", "it", "ps", "buf", "fa", "fl", "burn", "bi", "ch", "ov", "fuse", "prog", "acc", "cl"] as const) delete c[k]; if (c.p && ["band", "lift", "kaps"].some((q) => c.def.startsWith(q))) { c.it = []; c.ps = []; } return c; }); return { ents, wires: copy(sim.g.wires.filter((w) => set.has(w.a) || set.has(w.b))) }; };
 export class History {
   private done: Step[] = []; private undone: Step[] = []; constructor(private sim: () => Sim) {}
   private push(s: Step) { this.done.push(s); if (this.done.length > 50) this.done.shift(); this.undone = []; }
@@ -19,7 +19,7 @@ export class History {
   get canUndo() { return this.done.length > 0; } get canRedo() { return this.undone.length > 0; }
   undo(): Res {
     const x = this.done.pop(), s = this.sim(); if (!x) return { ok: false, why: "nothing" }; this.undone.push(x); let r: Res = { ok: true };
-    if (x.t === "add") { x.snap = snapOf(s, x.ids); exec(s, { t: "removeMany", ids: x.ids }); } else if (x.t === "del") r = this.back(x.snap); else if (x.t === "wire") { const w = s.g.wires.find((q) => q.a === x.w.a && q.b === x.w.b); if (w) exec(s, { t: "unwire", id: w.id }); } else r = exec(s, { t: "move", id: x.id, x: x.from[0], y: x.from[1], z: x.from[2], rot: x.from[3] });
+    if (x.t === "add") { x.snap = snapOf(s, x.ids); exec(s, { t: "removeMany", ids: x.ids, undo: true }); } else if (x.t === "del") r = this.back(x.snap); else if (x.t === "wire") { const w = s.g.wires.find((q) => q.a === x.w.a && q.b === x.w.b); if (w) exec(s, { t: "unwire", id: w.id }); } else r = exec(s, { t: "move", id: x.id, x: x.from[0], y: x.from[1], z: x.from[2], rot: x.from[3], undo: true });
     if (!r.ok) { this.undone.pop(); this.done.push(x); } return r;
   }
   redo(): Res {

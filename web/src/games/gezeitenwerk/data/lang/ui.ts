@@ -579,6 +579,10 @@ set.scale|Auflösung|Resolution
 set.fov|Sichtfeld|Field of view
 set.bright|Helligkeit|Brightness
 set.bob|Kopfbewegung beim Laufen|Head movement while walking
+set.hand|Größe der Hand|Size of the hand
+set.handside|Hand auf der Seite|Hand on the side
+set.right|Rechts|Right
+set.left|Links|Left
 vol.all|Gesamt|Master
 vol.music|Musik|Music
 vol.fx|Geräusche|Effects

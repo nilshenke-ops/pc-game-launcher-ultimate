@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.250.0 – 2026-12-25
+## 3.252.0 – 2026-12-25
 
 ### Neu
 - **ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“.
@@ -17,6 +17,31 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - **ABSAUFEN! – Anzeige:** Kasse, Rechnung und Marken sind beschriftet, Hinweise verdecken sich nicht mehr.
 - **ABSAUFEN! – glattere Kanten** auf Handy und iPad.
 - **ABSAUFEN! – Controller:** Das Steuerkreuz bleibt in Zeile und Spalte und springt in den Hafenfenstern nicht mehr quer.
+
+## 3.251.0 – 2026-12-25
+
+### Verbessert
+- Gezeitenwerk: Das Werkzeug in der Hand nimmt höchstens 18 % der Bildbreite ein. Es hat jetzt Gewicht und wird herausgenommen, benutzt und weggesteckt. Größe und Seite stellst du unter „Bild“ ein.
+- Gezeitenwerk: Bereichsmeldungen stehen klein am Rand und warten, solange du baust, ein Fenster offen hast oder jemand funkt.
+- Gezeitenwerk: Symbole im Baumenü sind sofort da, statt nach und nach zu erscheinen.
+
+### Behoben
+- Gezeitenwerk: Bäume, Büsche und Steine ragen nicht mehr durch Gebäude, Bänder und Rohre. Beim Bauen kommt die Ernte in den Rucksack, Rückgängig stellt alles wieder her. Das gilt auch für alte Spielstände.
+- Gezeitenwerk: Nach dem Laden eines Spielstands oder nach schnellem Reisen konnten Bäume unsichtbar bleiben.
+- Gezeitenwerk: Auf Handy und Tablet erscheinen keine Tastenhinweise mehr.
+
+## 3.250.0 – 2026-12-25
+
+### Neu
+- **NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel.
+- **120 Lackierungen** in Sammlungen, jeweils mit einstellbarer Abnutzung und einstellbarem Muster.
+- **Sechs neue Figuren**, neun neue Messer mit eigenen Bewegungen, neue Handschuhe, Aufnäher, Sprühbilder (Taste V) und sechs Musikpakete.
+- **Aufkleber** frei setzen, drehen und abkratzen, dazu Anhänger, die mitschwingen, und ein Abschusszähler je Waffe.
+- Vorschau an Waffe und Figur im Licht jeder Karte, mit Vergleich, Lieblingen, zufälligem Wechsel und eigener Ausrüstung je Seite.
+### Verbessert
+- **Neue Bots in sechs Stufen:** Sie bewegen sich menschlicher, spielen im Team und wissen nur, was sie sehen oder hören.
+- Aufgehobene Waffen behalten Aussehen und den Namen der Person, der sie gehören.
+- Das Inventar nutzt auf Handy und iPad den ganzen Bildschirm.
 
 ## 3.249.0 – 2026-12-25
 
