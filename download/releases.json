@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.264.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion.exe",
+    "size": 175879394,
+    "sha256": "739ac35f5136fc3032df75528a95b7265378b915d5e07299584fc0c3addfa5e8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.264.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion-3.264.0-win-x64.zip",
+      "size": 152554617,
+      "sha256": "88ad63e223493ccb278ade2b5c810a826c84b73de55826c2a44ff67e4321a120"
+    },
+    "notes": "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "CAPiDhyqLBAam1cGCbdQIik+1bWpaJCHBAjWIYiEzLkXoSdxPHLFkPmKewKiFPIymPj+pcTl78wBbbKC1X3VyA=="
+  },
+  {
     "version": "3.263.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1463,40 +1487,5 @@
       ]
     },
     "signature": "VqyOYTxTCc631bRO7GWRyQYNsSndL3ux5umXvB136Z3dxix0/xdPpTx8Zo5k+TS8p1xV2IyJv71/DyZGfQgffQ=="
-  },
-  {
-    "version": "3.215.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.0/PCGameLauncherCompanion.exe",
-    "size": 113815863,
-    "sha256": "f1629278e4bae9c392ac51500b674d28a598945a3c7d5c1dd69405968c669c4b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.215.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.0/PCGameLauncherCompanion-3.215.0-win-x64.zip",
-      "size": 107958003,
-      "sha256": "bd5ea5a1ec34a4b7d9a7835853d4ff77e5aac3a54f087bc9cc662d1d9dbfd06b"
-    },
-    "notes": "Online spielen in fast allen Minispielen: Blockfall, Sternenwächter, Flatterflug, Wandsprung, Gravity Run, Minigolf, Merkmuster, Lichter aus, Schiebepuzzle und viele mehr. Alle starten gleichzeitig mit derselben Aufgabe, je nach Spiel 2 bis 8 Spieler. · Blockfall: Du siehst die Felder der anderen und schickst ihnen Reihen. Flatterflug, Wandsprung und Gravity Run: Die anderen sind live auf derselben Strecke. · Minigolf online: Ihr schlagt abwechselnd und seht jeden Schlag des anderen.",
-    "changes": {
-      "neu": [
-        "Online spielen in fast allen Minispielen: Blockfall, Sternenwächter, Flatterflug, Wandsprung, Gravity Run, Minigolf, Merkmuster, Lichter aus, Schiebepuzzle und viele mehr. Alle starten gleichzeitig mit derselben Aufgabe, je nach Spiel 2 bis 8 Spieler.",
-        "Blockfall: Du siehst die Felder der anderen und schickst ihnen Reihen. Flatterflug, Wandsprung und Gravity Run: Die anderen sind live auf derselben Strecke.",
-        "Minigolf online: Ihr schlagt abwechselnd und seht jeden Schlag des anderen.",
-        "Freunde lassen sich jetzt in jedes Online-Spiel direkt einladen."
-      ],
-      "verbessert": [
-        "Air-Hockey, Kopfball-Fußball und Tauziehen verbinden eure Geräte wenn möglich direkt miteinander und laufen dadurch flüssiger.",
-        "Jeder im Raum kann das Spiel und die Revanche starten, nicht nur, wer den Raum erstellt hat.",
-        "Countdown, laufende Punktetafel und Ergebnis mit Plätzen in den Online-Duellen."
-      ],
-      "behoben": [
-        "Air-Hockey und andere schnelle Spiele warfen nach wenigen Sekunden aus dem Raum, weil der Server zu viele Nachrichten sperrte.",
-        "Reißt die Verbindung kurz ab, verbindet sich das Spiel von selbst neu und geht weiter.",
-        "Schiebepuzzle: Die Zahlen sind wieder sichtbar, und das Brett passt aufs Handy."
-      ]
-    },
-    "signature": "etlHIVQtxZ0NWHP38drLAjll/oJr17bsJvz6Xh5pK3LbiRh1Qgqs9FNJx/vcfuvXkwUT2jDlPzl+fiKPy7GQTw=="
   }
 ]
