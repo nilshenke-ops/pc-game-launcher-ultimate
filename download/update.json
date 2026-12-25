@@ -1,34 +1,30 @@
 {
-  "version": "3.260.0",
+  "version": "3.261.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion.exe",
-  "size": 175740642,
-  "sha256": "c12bc588e3347941804c88576cf7d29b5985b14b893f46e5256cea5a2b15295e",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion.exe",
+  "size": 175792354,
+  "sha256": "1d35f6a8bdf94ac870ce3d9a55fea8101469711bcc7634e70782770baeed7825",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.260.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion-3.260.0-win-x64.zip",
-    "size": 152485611,
-    "sha256": "7972615d9cdbbb7e7e2aa24a1801928623bd1cba01d231adc3576a4bf2fd79ec"
+    "fileName": "PCGameLauncherCompanion-3.261.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion-3.261.0-win-x64.zip",
+    "size": 152498124,
+    "sha256": "391ff7209254587e03158916b726c90875cc9f6dad735104b6df6a7b91829bd0"
   },
-  "notes": "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form. · Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift. · Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
+  "notes": "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit. · Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot. · Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
   "changes": {
     "neu": [
-      "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form.",
-      "Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift.",
-      "Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
-      "Gezeitenwerk: Der Pegelmesser zeigt an Band, Lift oder Rohr Menge pro Minute, Auslastung und Verlauf.",
-      "Gezeitenwerk: U hält die Vorschau fest. Danach schiebst du sie in Schritten von 0,1, 0,5 oder 1 m.",
-      "Gezeitenwerk: Mit Umschalt wertest du eine ganze Strecke auf einmal auf, auch wieder rückgängig."
+      "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit.",
+      "Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot.",
+      "Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
+      "Gezeitenwerk: Die Schaltglocke schaltet nach einer einfachen Regel, zum Beispiel: Wenn das Lager voller als 80 % ist, geht der Kessel aus.",
+      "Gezeitenwerk: Werkhalle mit 24 neuen Teilen, darunter Hallenspanten, durchsichtige Glasdächer, Balkone, Schiebetüren und Lampen."
     ],
     "verbessert": [
-      "Gezeitenwerk: Reihen baust du in alle drei Richtungen, mit Anzahl und Gesamtkosten.",
-      "Gezeitenwerk: Beim Bauen siehst du Bestand, Strombedarf und freie Leistung. Passt etwas nicht, steht die Lösung dabei.",
-      "Gezeitenwerk: Schilder zeigen ihren Text jetzt in der Welt.",
-      "Gezeitenwerk: Am Handy gibt es große Tasten für Höhe, Festhalten, Schieben und Linienform."
+      "Gezeitenwerk: Stationen, Verteiler, Masten, Tore und alle Fahrzeuge haben eine neue, eigene Gestalt."
     ],
     "behoben": []
   },
-  "signature": "6gbM+6HY8ysi6IEWw1hB2djCcAHCNLkb+WAzSC4aXocevC4Vn/j8wtSdnv8BJ+hIc1NkBO3lYtssvXTCxm+wvg=="
+  "signature": "NXA3MHcVILyLhIX9d26NXOD/Jz2ZPnVoBYSZmp9ZaO+sFDoZkWIJFLAhtaPTlRm64ncrpSm/yaIdyhcHXkGq2g=="
 }
