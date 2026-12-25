@@ -8,7 +8,7 @@ import { RANKED } from "./sim/map";
 import { bandOf, parts, stepName, stepOf } from "./sim/rank";
 import { AWARDS, YEAR, loadRec, yearStage } from "./client/record";
 import type { Entry, Pool, Rate, Rec, Result } from "./client/record";
-import { loadProfile } from "./client/skins";
+import { loadProfile } from "./client/workshop";
 import { icon } from "./client/icons";
 import { MAP_LIST, MODE_NAME, Seg, level } from "./ui";
 import type { Lang } from "./ui";

@@ -1,5 +1,7 @@
 // All sounds and music are synthesised at start-up into AudioBuffers (no sample files). 3D playback through HRTF panners,
 // wall occlusion via a low-pass, room reverb via a generated impulse response.
+import { PACKS, tune } from "./tunes";
+import type { Piece } from "./tunes";
 import type { GrenadeId, WeaponId } from "../sim/data";
 import type { Settings } from "./settings";
 
@@ -110,6 +112,7 @@ export class Audio {
     const click = (f: number, d: number) => { const h = this.hp(f); return this.make(d + 0.03, (t) => h(rn()) * Math.exp(-t / d) * 0.8); };
     this.bufs.set("magout", click(1500, 0.03)); this.bufs.set("magin", click(2200, 0.025)); this.bufs.set("bolt", this.make(0.18, (t) => { const h = this.hp(1800); return (t < 0.02 ? h(rn()) : 0) + (t > 0.09 && t < 0.11 ? rn() * 0.7 : 0); }));
     this.bufs.set("shell", this.make(0.12, (t) => Math.sin(2 * Math.PI * 3800 * t) * 0.3 * Math.exp(-t / 0.03) + Math.sin(2 * Math.PI * 5200 * t) * 0.15 * Math.exp(-t / 0.02)));
+    this.bufs.set("spray", (() => { const h = this.hp(2600), l = this.lp(9000); return this.make(0.95, (t) => (t < 0.16 ? Math.sin(t * 6.2832 * 1900) * Math.exp(-((t * 14) % 1) * 9) * 0.22 : l(h(rn())) * Math.min(1, (t - 0.16) / 0.03) * Math.min(1, (0.95 - t) / 0.12) * (0.42 + 0.1 * Math.sin(t * 31)))); })());
     this.bufs.set("squelch", (() => { const h = this.hp(900), l = this.lp(3200); return this.make(0.09, (t) => l(h(rn())) * Math.min(1, t / 0.004) * Math.exp(-t / 0.045)); })());
     this.bufs.set("empty", click(3000, 0.01)); this.bufs.set("draw", (() => { const l = this.lp(3000); return this.make(0.3, (t) => l(rn()) * 0.4 * Math.sin(Math.PI * Math.min(1, t / 0.3))); })());
     // knife: into cloth and flesh, or scraping along something hard; hammer of the revolver
@@ -223,13 +226,17 @@ export class Audio {
     this.wet.g.gain.setTargetAtTime(v * 0.4, this.ctx.currentTime, 0.25);
   }
   stopAmbience() { this.rain(0); for (const s of this.ambSrc) try { s.stop(); } catch { /* already stopped */ } this.ambSrc = []; }
+  /** The music pack one has chosen (0 = the first music of the game). Its pieces are written when they are needed for the first time. */
+  private pack = 0;
+  setPack(n: number) { if (n === this.pack || n < 0 || n > PACKS.length) return; this.pack = n; const k = this.musicKey as "menu" | "tense" | ""; if (k) { this.playMusic(""); this.playMusic(k); } }
+  private piece(key: Piece) { if (!this.pack) return `music:${key}`; const k = `music:${key}:${this.pack}`; if (!this.bufs.has(k)) { const d = tune(this.pack, key, SR), b = this.ctx.createBuffer(1, d.length, SR); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); this.bufs.set(k, b); } return k; }
   playMusic(key: "menu" | "tense" | "") {
     if (this.musicKey === key) return; this.musicKey = key;
     if (this.musicSrc) { const old = this.musicSrc; try { old.stop(this.ctx.currentTime + 0.4); } catch { /* ignore */ } this.musicSrc = null; }
     if (!key) return;
-    const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(`music:${key}`)!; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(key === "tense" ? 0.7 : 0.55, this.ctx.currentTime + 1); s.connect(g); g.connect(this.music); s.start(); this.musicSrc = s;
+    const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(this.piece(key))!; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(key === "tense" ? 0.7 : 0.55, this.ctx.currentTime + 1); s.connect(g); g.connect(this.music); s.start(); this.musicSrc = s;
   }
-  sting(key: "start" | "win" | "loss") { this.play(`music:${key}`, { bus: this.music, vol: 0.7 }); }
+  sting(key: "start" | "win" | "loss") { this.play(this.piece(key), { bus: this.music, vol: 0.7 }); }
   setListener(x: number, y: number, z: number, yaw: number) {
     this.listener = { x, y, z }; const l = this.ctx.listener, t = this.ctx.currentTime;
     if (l.positionX) { l.positionX.setTargetAtTime(x, t, 0.01); l.positionY.setTargetAtTime(y, t, 0.01); l.positionZ.setTargetAtTime(z, t, 0.01); l.forwardX.setTargetAtTime(-Math.sin(yaw), t, 0.01); l.forwardY.setTargetAtTime(0, t, 0.01); l.forwardZ.setTargetAtTime(-Math.cos(yaw), t, 0.01); l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0; }

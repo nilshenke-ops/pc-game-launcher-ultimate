@@ -13,6 +13,8 @@ export const PEOPLE = ["d0", "d1", "b0", "b1", "arms_d", "arms_b"] as const;
 export const GUNS = ["moewe", "krabbe", "anker", "stint", "kescher", "lotse", "brecher", "dorn", "leuchtturm", "walross", "messer", "nades"] as const;
 /** Weapons that come later: the files are fetched quietly once the game runs, and unpacked when somebody really holds one. */
 export const LATER = ["sprotte", "zwilling", "lachs", "aal", "flunder", "hering", "poller", "zitterrochen", "seeschwalbe", "barsch", "nebelkraehe", "dorsch", "qualle", "schwarm", "brandungsbrecher", "stummel", "schott", "kutter", "barkasse", "lotse_s", "harpune", "sextant", "sturmflut", "deichgraf", "nebelhorn"] as const;
+/** Shapes of the knife and the charms: fetched only when somebody wears one. */
+export const EXTRA = ["filet", "klaue", "klapp", "faecher", "jagd", "dolch", "enter", "taucher", "kapp", "charms"] as const;
 
 const tex = new Map<string, THREE.Texture>(), glb = new Map<string, THREE.Group>(); const env = new Map<string, THREE.DataTexture>();
 /** Skies: midday and evening. */ export type Sky = "sky" | "dusk"; const SKIES: Sky[] = ["sky", "dusk"];
