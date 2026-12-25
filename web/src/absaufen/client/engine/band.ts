@@ -1,5 +1,7 @@
-// The ship's band: plays the sheet music from themes.ts live, note by note. The instruments are computed on the
-// device, so music costs no download, and every place can change tempo, line-up and density at the next bar.
+// The ship's band: plays the sheet music from themes.ts live, note by note, so every place can change tempo, line-up
+// and density at the next bar. The instruments are real recordings (band.mp3, made by absaufen-assets/music/samples.py
+// from the free sound font FluidR3, MIT). Until they are loaded, or if that fails, computed instruments stand in.
+import SAMPLES from "./band.json";
 import { chord, melody, THEMES, type Chord, type Drum, type Note, type Theme, type ThemeId } from "./themes";
 
 const TAU = Math.PI * 2, hz = (m: number) => 440 * 2 ** ((m - 69) / 12), SR = 32000;
@@ -35,9 +37,12 @@ const DRUM: Record<Drum, [sec: number, gain: number, sig: (t: number, r: number)
   wood: [0.07, 0.24, (t) => (Math.sin(TAU * 880 * t) + 0.5 * Math.sin(TAU * 1420 * t)) * Math.exp(-t * 70)],
   timp: [0.9, 0.42, (t, r) => (Math.sin(TAU * 73 * t) + 0.5 * Math.sin(TAU * 110 * t) * Math.exp(-t * 4)) * Math.exp(-t * 4.5) + r * 0.2 * Math.exp(-t * 60)],
   cymbal: [1.6, 0.13, (t, r) => r * Math.exp(-t * 3)],
+  hat: [0.09, 0.1, (t, r) => r * Math.exp(-t * 60)],
+  brush: [0.2, 0.16, (t, r) => r * Math.exp(-t * 20)],
+  tom: [0.4, 0.34, (t) => Math.sin(TAU * (105 * t + 3 * (1 - Math.exp(-t * 20)))) * Math.exp(-t * 9)],
 };
 /** Simple brightness of the noise in a drum: mixes in the difference to the last sample. */
-const HISS: Partial<Record<Drum, number>> = { ride: 1, cymbal: 0.9, shaker: 0.85, swish: 0.6 };
+const HISS: Partial<Record<Drum, number>> = { ride: 1, cymbal: 0.9, shaker: 0.85, swish: 0.6, hat: 1, brush: 0.6 };
 
 /** Left and right: held notes differ a little on both sides, which makes a whole section out of one instrument. */
 type Pcm = Float32Array<ArrayBuffer>[];
@@ -72,6 +77,22 @@ function renderDrum(d: Drum): Pcm {
   for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1, r = w - last * hiss; last = w; out[i] = sig(i / 44100, r) * Math.min(1, (n - i) / 200); }
   drums.set(d, [out]); return [out];
 }
+/** How loud the recorded instruments are in the mix. */
+const LOUD: Record<Voice, number> = { pluck: 1.0, tuba: 0.8, drone: 0.75, vibes: 0.5, celesta: 0.5, musicbox: 0.62, trumpet: 0.66, muted: 0.68, clarinet: 0.66, accordion: 0.4, brass: 0.36, piano: 0.42, strings: 0.32, pad: 0.24, glass: 0.62 };
+const HIT: Record<Drum, number> = { kick: 0.62, snare: 0.4, tap: 0.3, ride: 0.3, swish: 0.22, brush: 0.4, hat: 0.26, shaker: 0.16, wood: 0.24, clank: 0.2, cymbal: 0.32, tom: 0.5, timp: 0.62 };
+type Row = [note: number, at: number, len: number];
+/** All recorded notes, cut out of the one file. */
+export class Kit {
+  private cuts = new Map<string, { m: number; b: AudioBuffer }[]>();
+  constructor(c: BaseAudioContext, all: AudioBuffer) {
+    const x = all.getChannelData(0), sr = all.sampleRate; let click = 0; while (click < sr * 0.4 && Math.abs(x[click]) < 0.3) click++;
+    const shift = click >= sr * 0.4 ? 0 : click / sr - 0.1; // every browser adds a different pause in front of an mp3
+    for (const [v, rows] of Object.entries(SAMPLES.voices) as [string, Row[]][]) this.cuts.set(v, rows.map(([m, at, len]) => {
+      const from = Math.max(0, Math.round((at + shift) * sr)), n = Math.max(1, Math.min(x.length - from, Math.round(len * sr))), b = c.createBuffer(1, n, sr); b.copyToChannel(x.subarray(from, from + n), 0); return { m, b };
+    }));
+  }
+  note(v: string, m: number) { let best = this.cuts.get(v)![0]; for (const n of this.cuts.get(v)!) if (Math.abs(n.m - m) < Math.abs(best.m - m)) best = n; return best; }
+}
 /** Only every third note is computed, the ones between are played a little faster or slower. */
 const near = (m: number) => Math.round(m / 3) * 3;
 
@@ -91,6 +112,7 @@ function score(id: ThemeId): Score {
 const LAYERS = ["bass", "drums", "comp", "lead"] as const;
 type Layer = (typeof LAYERS)[number];
 export class Band {
+  /** the recorded instruments, once they are there */ kit: Kit | null = null;
   private gain: Record<Layer, GainNode>; private echo: Record<Layer, GainNode>; private wet: GainNode; private bus: GainNode;
   private bufs = new Map<Pcm, AudioBuffer>();
   private now: { id: ThemeId; bar: number; at: number; sources: Set<AudioBufferSourceNode> } | null = null;
@@ -109,6 +131,10 @@ export class Band {
     const sr = this.c.sampleRate, n = Math.floor(sr * 1.7), b = this.c.createBuffer(2, n, sr);
     for (const side of [0, 1]) { const d = b.getChannelData(side); let low = 0; for (let i = 0; i < n; i++) { const t = i / sr; low += (Math.random() * 2 - 1 - low) * (0.5 - Math.min(0.3, t * 0.3)); d[i] = low * Math.exp(-t * 4) * Math.min(1, t * 90); } }
     return b;
+  }
+  /** Fetches the recorded instruments; the band changes over at the next note. */
+  async load(url: string) {
+    try { const r = await fetch(url); if (!r.ok) return; const b = await this.c.decodeAudioData(await r.arrayBuffer()); this.kit = new Kit(this.c, b); } catch { /* the computed instruments go on */ }
   }
   start() { if (!this.timer) this.timer = window.setInterval(() => this.tick(), 90); }
   stop() { clearInterval(this.timer); this.timer = 0; this.cut(0); this.bus.disconnect(); }
@@ -133,7 +159,7 @@ export class Band {
     while (n.at < until) { n.at += this.bar(score(n.id), n.bar, n.at); n.bar++; }
   }
   private bar(s: Score, bar: number, at: number): number {
-    const { t } = s, rush = this.rush, beat = 60 / (t.bpm * (rush ? t.rush.tempo : 1)), i = bar % s.chords.length, ch = s.chords[i], next = s.chords[(i + 1) % s.chords.length];
+    const { t } = s, rush = this.rush, beat = 60 / (t.bpm * (rush ? t.rush.tempo : 1)), i = bar % s.chords.length, round = Math.floor(bar / s.chords.length) % 3, last8 = i % 8 === 7, ch = s.chords[i], next = s.chords[(i + 1) % s.chords.length];
     const when = (b: number) => { const k = Math.floor(b), f = b - k, late = 0.5 + t.swing / 6; return at + (k + (f <= 0.5 ? f * 2 * late : late + (f - 0.5) * 2 * (1 - late))) * beat; };
     // bass
     const low = (m: number) => (m < 28 ? m + 12 : m), b = t.bass, play = (x: number, m: number, len: number, g = 1) => this.note("bass", b.inst, low(m), when(x), len * beat * 0.94, g);
@@ -146,7 +172,8 @@ export class Band {
     // drums
     const hit = (d: Drum, p: string, g = 1) => { for (let k = 0; k < p.length; k++) if (p[k] !== ".") this.drum(d, when(k / 2), (p[k] === "X" ? 1.5 : 1) * g); };
     for (const [d, p] of Object.entries({ ...t.drums, ...(rush ? t.rush.drums : {}) }) as [Drum, string][]) hit(d, p);
-    if (bar && i === 0) this.drum("cymbal", at, 0.7);
+    if (bar && i % 8 === 0) this.drum("cymbal", at, i ? 0.4 : 0.8);
+    if (last8 && t.fill && this.level > 0) (t.fill === "tom" ? (["snare", "snare", "tom", "tom"] as const) : (["brush", "snare", "brush", "snare"] as const)).forEach((d, k) => this.drum(d, when(t.beats - 2 + k / 2), 0.55 + k * 0.16));
     // chords
     const hits = (rush ? t.rush.hits : t.comp.hits).split("|"), h = hits[i % hits.length], up = t.comp.inst === "vibes" || t.comp.inst === "celesta" ? 12 : 0;
     if (h.startsWith("arp")) {
@@ -156,26 +183,40 @@ export class Band {
     if (t.comp.roll && i % 4 === 3) for (let k = 0; k < 4; k++) this.note("comp", "vibes", ch.tones[3 - k] + 24, when(2 + k / 2), beat, 0.8);
     if (t.pad) for (const m of ch.tones) this.note("comp", "pad", m, at, beat * t.beats * 1.04, t.pad * (rush ? 1.3 : 1));
     // melody
-    const sing = (list: Note[], v: Voice, g: number) => { for (const n of list) this.note("lead", v, n.m, when(n.at) + 0.012, (when(n.at + n.len) - when(n.at)) * 0.92, g, n.slide); };
-    sing(s.lead[i], t.lead.inst, 1); if (s.second && (bar >= s.chords.length || (t.hook && i < 8))) sing(s.second[i], t.second!.inst, 0.8);
+    const sing = (list: Note[], v: Voice, g: number) => { for (const n of list) this.note("lead", v, n.m, when(n.at) + 0.012, (when(n.at + n.len) - when(n.at)) * (n.len <= 0.5 ? 0.8 : 0.95), g * (n.slide ? 1.12 : n.at % 1 ? 0.86 : 1), n.slide); };
+    // the second time round somebody else has the tune, the third time both play it together
+    const solo = round === 1 && t.solo ? t.solo : t.lead.inst; sing(s.lead[i], solo, 1);
+    if (round === 2 && t.solo) for (const n of s.lead[i]) this.note("lead", t.solo, n.m > 72 ? n.m - 12 : n.m + (t.solo === "vibes" || t.solo === "celesta" ? 12 : 0), when(n.at) + 0.02, (when(n.at + n.len) - when(n.at)) * 0.85, 0.5);
+     if (s.second && (bar >= s.chords.length || (t.hook && i < 8))) sing(s.second[i], t.second!.inst, 0.8);
     return beat * t.beats;
   }
   private buffer(d: Pcm, sr: number) { let b = this.bufs.get(d); if (!b) { b = this.c.createBuffer(d.length, d[0].length, sr); d.forEach((x, i) => b!.copyToChannel(x, i)); this.bufs.set(d, b); } return b; }
   private note(l: Layer, v: Voice, m: number, at: number, len: number, g: number, slide = false) {
-    const r = VOICES[v], base = near(m), rate = 2 ** ((m - base) / 12), t = at + (Math.random() - 0.5) * 0.008;
+    const r = VOICES[v]; if (this.kit) { this.real(this.kit, l, v, m, at, len, g, slide); return; }
+    const base = near(m), rate = 2 ** ((m - base) / 12), t = at + (Math.random() - 0.5) * 0.008;
     const s = this.c.createBufferSource(); s.buffer = this.buffer(render(v, base), SR);
     if (slide) { s.playbackRate.setValueAtTime(rate * 0.93, t); s.playbackRate.exponentialRampToValueAtTime(rate, t + 0.09); } else s.playbackRate.value = rate;
     const e = this.c.createGain(), end = r.hold ? Math.min(len, r.sec / rate) : r.sec / rate; e.gain.setValueAtTime(r.gain * g, t);
     if (r.hold) { e.gain.setValueAtTime(r.gain * g, t + Math.max(0.02, end - 0.02)); e.gain.linearRampToValueAtTime(0, t + end + 0.06); }
     this.send(s, e, l, r.wet, t, r.hold ? end + 0.08 : end);
   }
+  /** The same with a recorded instrument: loud notes are also brighter, held notes end softly. */
+  private real(kit: Kit, l: Layer, v: Voice, m: number, at: number, len: number, g: number, slide: boolean) {
+    const r = VOICES[v], { m: base, b } = kit.note(v, m), rate = 2 ** ((m - base) / 12), loud = LOUD[v] * g * (0.92 + Math.random() * 0.16), t = Math.max(this.c.currentTime, at + (Math.random() - 0.5) * 0.012);
+    const s = this.c.createBufferSource(), e = this.c.createGain(), f = this.c.createBiquadFilter(), full = b.duration / rate, tail = v === "pad" || v === "strings" || v === "glass" ? 0.35 : r.hold ? 0.09 : 0.25, end = r.hold ? Math.min(len, full - 0.06) : Math.min(full, Math.max(len, 0.5) + 0.5);
+    s.buffer = b; if (slide) { s.playbackRate.setValueAtTime(rate * 0.945, t); s.playbackRate.exponentialRampToValueAtTime(rate, t + 0.08); } else s.playbackRate.value = rate;
+    f.type = "lowpass"; f.frequency.value = l === "lead" ? 5200 + 5200 * g : l === "bass" ? 3800 : 7000; f.Q.value = 0.3; s.connect(f);
+    e.gain.setValueAtTime(loud, t); e.gain.setValueAtTime(loud, t + Math.max(0.03, end - 0.02)); e.gain.setTargetAtTime(0, t + Math.max(0.03, end - 0.02), tail / 3);
+    this.send(s, e, l, r.wet, t, Math.min(full, end + tail * 1.6), f);
+  }
   private drum(d: Drum, at: number, g: number) {
+    if (this.kit) { const s = this.c.createBufferSource(), e = this.c.createGain(), { b } = this.kit.note(d, 0); s.buffer = b; s.playbackRate.value = 0.985 + Math.random() * 0.03; e.gain.value = HIT[d] * g * (0.82 + Math.random() * 0.3); this.send(s, e, "drums", d === "timp" ? 0.4 : 0.14, at + (Math.random() - 0.5) * 0.008, b.duration); return; }
     const s = this.c.createBufferSource(), e = this.c.createGain(); s.buffer = this.buffer(renderDrum(d), 44100); e.gain.value = DRUM[d][1] * g * (0.9 + Math.random() * 0.2);
     this.send(s, e, "drums", 0.1, at, DRUM[d][0]);
   }
   private wets = new Map<string, GainNode>();
-  private send(s: AudioBufferSourceNode, e: GainNode, l: Layer, wet: number, at: number, len: number) {
-    s.connect(e); e.connect(this.gain[l]);
+  private send(s: AudioBufferSourceNode, e: GainNode, l: Layer, wet: number, at: number, len: number, from: AudioNode = s) {
+    from.connect(e); e.connect(this.gain[l]);
     let w = this.wets.get(l + wet); if (!w) { w = this.c.createGain(); w.gain.value = wet; w.connect(this.echo[l]); this.wets.set(l + wet, w); }
     e.connect(w);
     s.start(Math.max(this.c.currentTime, at)); s.stop(at + len);

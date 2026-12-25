@@ -76,7 +76,7 @@ Keine Platzhalter, keine Knöpfe ohne Funktion, keine auskommentierten Tests.
 - [x] Computer, Android, iPhone quer, iPad, Controller (alles im Browser nachgestellt, nicht auf echten Geräten)
 
 ## 17 Räume und Spielstände
-- [x] 3 Spielstände (Name, Runde, Abschnitt, Kasse, Marken, Crew, Datum), fortsetzen, umbenennen, löschen
+- [x] 5 Spielstände (bis 3.251 drei) (Name, Runde, Abschnitt, Kasse, Marken, Crew, Datum), fortsetzen, umbenennen, löschen
 - [x] Beim Anlegen fest: Normal / Schwer ×1,15 / Extrem ×1,3; 3, 5, 7, 10 min oder ohne; Startgeld, Startmarken; Endlos; ohne Limit
 - [x] Ohne Zeit steigt das Wasser mit den Einsätzen, die Crew beendet selbst
 - [x] Speichern nach jeder Runde und jedem Hafenbesuch; Cloud-Konto oder Gerät; signiert, Verändertes wird abgelehnt

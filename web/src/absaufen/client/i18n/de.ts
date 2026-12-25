@@ -8,6 +8,9 @@ type Pair = [string, string];
 export const de = {
   title: "ABSAUFEN!",
   subtitle: "Ein Kasinodampfer sinkt. Ihr spielt weiter.",
+  film: { name: "Worum geht es?", skip: "Überspringen", start: "Los geht's", again: "Noch mal", pause: "Anhalten", play: "Weiter", voice: "Vorlesen", back: "Zurück",
+    scenes: [["Der Kasinodampfer sinkt.", "Und ihr seid an Bord. Zum Glück dauert das noch eine Weile."], ["Ihr habt Schulden.", "Frau Muräne will zwölf Rechnungen bezahlt haben, jede höher als die letzte."], ["Das Beiboot bringt euch hin.", "Jede Runde fahrt ihr vom Hafen zum Dampfer."], ["An den Tischen gewinnt ihr Chips.", "Geht hin, setzt einen Betrag und spielt."], ["Alle teilen sich eine Kasse.", "Die Chips in der Kasse müssen für die Rechnung reichen."], ["Das Wasser ist eure Uhr.", "Es steigt. Steht es zu hoch, ist die Runde vorbei."], ["Kasse leer?", "Erledigt kleine Jobs. Die bringen sicher Chips."], ["Genug Chips? Läutet die Glocke.", "Dann ziehen alle am Hebel und bezahlen."], ["Was übrig bleibt, wird zu Marken.", "Damit kauft ihr im Hafen Helfer für die nächste Runde."], ["Zwölfmal bezahlt, und ihr kommt frei.", "Reicht es einmal nicht, hilft der Rettungsring. Beim zweiten Mal geht ihr unter."]],
+  },
   chipsOnly: "Nur wertlose Spielchips. Kein echtes Geld, keine Käufe.",
   loud: { loss: ["Bordansage: {name} spendet der Bank ein Vermögen.", "Bordansage: Wer {name} kennt, möge bitte weggucken.", "Bordansage: Das Geld von {name} ist über Bord gegangen.", "Bordansage: {name} hatte einen Plan. Er war schlecht."], win: ["Bordansage: {name} hat gewonnen. Bitte nicht füttern.", "Bordansage: Konfetti für {name}! Wer hat das bezahlt?", "Bordansage: {name} lächelt. Die Bank weint.", "Bordansage: Applaus für {name}. Neid bitte leise."] },
   play: { tabs: { things: "Sachen", places: "Orte", ship: "Schiff" }, onBoard: "Das geht nur an Bord. Öffne unter „Orte“ eine Halle.", heal: "Alle Teile zurückholen", suit: "Taucheranzug", events: "Ereignis auslösen", left: "Noch {time}", run: "Zeit läuft weiter", freeze: "Zeit anhalten", clock: "Uhr", start: "Startplatz", jump: "Hinspringen", harbour: "Zum Hafen", halls: "Halle öffnen", marks: "10 Marken dazu", money: "Kasse setzen", items: "Gegenstände holen", box: "Werkzeugkasten", hint: "Alles ausprobieren, ohne Erfolge und Spielstände", still: "Die Uhr steht", free: "Zählt nicht", name: "Spielwiese" },
@@ -25,10 +28,11 @@ export const de = {
     invited: "Du bist eingeladen: Crew {code}", medals: "Erfolge", guest: "Gast",
   },
   saves: {
-    title: "Deine Fahrten", empty: "Freier Platz", go: "Weiter: {name}", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
-    full: "Alle drei Plätze sind belegt. Lösche eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Eure Fahrt wird in jedem Hafen gespeichert. Sie gehört der Person, die sie gestartet hat.",
+    title: "Deine Spielstände", empty: "Freier Platz", go: "Weiter: {name}", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
+    full: "Alle fünf Plätze sind belegt. Lösche im Menü eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Eure Fahrt wird in jedem Hafen gespeichert. Sie gehört der Person, die sie gestartet hat.",
     endless: "Endlosfahrt", with: "mit {names}", marks: "{n} Marken", nameSolo: "Allein auf See", nameCrew: "Fahrt mit {name}", name: "Name der Fahrt", keep: "Übernehmen", rename: "{name} umbenennen", finale: "Im Kapitänssaal",
     others: "Bei anderen an Bord", of: "Fahrt von {name}", back: "Wieder an Bord", forget: "Fahrt von {name} aus der Liste nehmen",
+    tab: "Spielstand", slot: "Platz {n}", savedAt: "Gespeichert um {time}", now: "Jetzt speichern", fresh: "Speichern und neue Fahrt", quit: "Speichern und beenden", note: "Diese Fahrt behält ihren Platz, auch wenn du eine neue beginnst. Das Spiel speichert außerdem von selbst.",
   },
   rules: { playHint: "Mit Werkzeugkasten, ohne Erfolge und Spielstände", play: "Spielwiese", grab: "Freunde greifen, tragen und werfen", ownHint: "Niemand drückt an fremden Einsätzen", own: "Nur eigene Einsätze",
     title: "Regeln dieser Fahrt", fixed: "Gelten fest, sobald ihr ablegt.", minutes: "Zeit pro Runde", minute: "{n} min", noClock: "Ohne Uhr", difficulty: "Schwierigkeit", levels: ["Normal", "Schwer", "Extrem"], money: "Geld am Start", moneys: ["Vorschuss", "Halbe Rechnung", "Ganze Rechnung"], tide: "Ohne Uhr steigt das Wasser mit jedem Einsatz. Ihr beendet die Runde selbst mit der Schlussglocke.",
@@ -53,7 +57,7 @@ export const de = {
   turn: { title: "Dreh dein Gerät", text: "Dieses Schiff fährt nur quer. Im Querformat siehst du genug vom Deck.", go: "Quer spielen", lock: "Tut sich nichts? Dann schalte die Drehsperre im Kontrollzentrum aus." },
   download: {
     title: "Herunterladen, wenn du magst", free: "Musst du nicht: Das Spiel läuft komplett im Browser.",
-    store: "Auf dem Gerät speichern", size: "Etwa 6 MB. Danach startet es schneller, und allein spielst du auch ohne Internet. Mit Freunden brauchst du weiterhin eine Verbindung.",
+    store: "Auf dem Gerät speichern", size: "Etwa 7 MB. Danach startet es schneller, und allein spielst du auch ohne Internet. Mit Freunden brauchst du weiterhin eine Verbindung.",
     busy: "Wird gespeichert … {n} %", stored: "Gespeichert. Allein spielen geht jetzt auch ohne Internet.", remove: "Wieder löschen", failed: "Das hat nicht geklappt. Prüfe die Verbindung und den freien Speicher.",
     never: "Dieser Browser kann das Spiel nicht speichern. Spielen geht trotzdem.",
     app: "Als eigenes Symbol", install: "Als App hinzufügen", installed: "Läuft schon als App.",
@@ -115,6 +119,7 @@ export const de = {
   parts: { eye: ["Sichtfenster", "Links klebt danach ein Pflaster vor deinem Bild."], mouth: ["Sprechrohr", "Kein Sprachchat, keine Brause, und im Chat kommt nur Blubb."], legs: ["Beinteile", "Du rollst nur noch. An hohe Tische muss dich jemand halten."] } as Record<PartId, Pair>,
   partsMild: { eye: "Statt Pflaster: ein schmaler Rand.", mouth: "", legs: "Du rollst etwas schneller." } as Record<PartId, string>,
   harbour: {
+    steps3: ["Auftrag", "Einkaufen", "Einsteigen"], more: "Außerdem",
     title: "Schwimmender Hafen", next: "Als Nächstes: Runde {n}, {section}", bill: "Rechnung: {bill}", close: "Zurück",
     office: "Büro der Gläubigerin", creditor: "Frau Kommerzienrätin Muräne", shop: "Treibgut-Laden", wardrobe: "Kleiderkiste", press: "Pfandpresse", board: "Schwarzes Brett", boat: "Beiboot", toys: "Spielecke", all: "Hafenplan",
     questOffer: "Mein Angebot", questTake: "Annehmen", questNo: "Ablehnen", questTaken: "Angenommen. Gilt ab dem Ablegen.", questNone: "Heute kein Auftrag mehr.", reroll: "Neu auslosen", reward: "{n} Marken Lohn", levels: ["leicht", "mittel", "schwer"],

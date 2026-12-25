@@ -177,7 +177,7 @@ export const HARBOUR = {
   trampoline: { x0: -4.6, x1: -2.4, z0: 4.6, z1: 6.8, y0: 0, y1: 0.9 },
   frame: { x: -8.6, z: 2.4 },
   seesaw: { x: 0.2, z: 5.4, half: 1.7 },
-  boat: { x0: 8, x1: 12.4, z0: 9.2, z1: 11.6 },
+  /** the stern lies at the pier, the bow points to the steamer */ boat: { x0: 8.9, x1: 11.3, z0: 9.2, z1: 13.8 }, /** the lit door the boat is heading for */ steamer: { x: 11.6, z: 46 },
   crate: { x: 0.9, z: -5.9 },
 } as const;
 export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.seat.x) < 0.7 && Math.abs(z - HARBOUR.seat.z) < 0.6 && y > 0.7 && y < 1.6;
@@ -188,7 +188,7 @@ export function harbourLevel(section = 0): Level {
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });
   const walls: Box[] = [
     wall(-hx - 0.5, -hx, -hz, hz), wall(hx, hx + 0.5, -hz, hz), wall(-hx, hx, -hz - 0.5, -hz),
-    wall(-hx, b.x0 + 1, hz, hz + 0.3), wall(b.x1 - 1, hx, hz, hz + 0.3), // the gap is the gangway
+    wall(-hx, b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
     wall(-9.6, -8, 6.0, 6.2, 3), wall(-9.6, -8, 7.8, 8, 3), // sides of the slide tower
   ];

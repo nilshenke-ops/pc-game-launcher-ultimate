@@ -30,6 +30,7 @@ export interface Settings {
   /** Size of all texts and buttons */ textSize: 1 | 1.2 | 1.4;
   /** Written words for sounds that matter */ captions: boolean;
   /** the practice trip was done or skipped */ tourDone: boolean;
+  /** the film with the story was seen or skipped */ filmSeen: boolean; /** it is read aloud */ filmVoice: boolean;
   /** One press starts, another one ends: running, ducking, holding a job */ toggles: boolean;
   /** Only what differs from the usual keys and buttons */ keys: Partial<Record<Act, string>>; pads: Partial<Record<Act, number>>;
   /** "" = the language of the browser if only the game has it, or else the language of the website */
@@ -63,7 +64,7 @@ const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endl
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, slant: 8, grain: false, invert: false, wheel: 1, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  simple: "auto", mates: true, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  simple: "auto", mates: true, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, filmSeen: false, filmVoice: true, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {

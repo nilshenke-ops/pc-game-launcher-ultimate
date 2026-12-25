@@ -1,11 +1,12 @@
-// Up to three own trips that can be continued. The server seals a trip and hands it to the person who founded it;
+// Up to five own trips that can be continued. The server seals a trip and hands it to the person who founded it;
 // the list travels with the account of the website. Trips of other people only leave the ticket to the own figure here.
 import { create } from "zustand";
 import { makeSealer, newSecret, type Sealer } from "../server/seal";
 import type { RoomSave } from "../server/room";
+import { fmt, T } from "./i18n";
 import type { GameState, SaveInfo } from "../shared/protocol";
 
-export const SLOTS = 3;
+export const SLOTS = 5;
 export interface Trip extends SaveInfo { code: string; token: string; solo: boolean; at: number; /** given by the player */ name: string; file: string }
 /** Somebody else's trip */
 export interface Crew { code: string; token: string; host: string; round: number; at: number }
@@ -32,6 +33,7 @@ const storeCrews = (crews: Crew[]) => { useTrips.setState({ crews }); write(CREW
 /** After signing in or out, the account may have put other trips here. */
 export const reloadTrips = () => useTrips.setState({ list: loadTrips(), crews: loadCrews() });
 
+export const tripTitle = (t: Trip) => t.name || (t.solo ? T.saves.nameSolo : t.names[0] ? fmt(T.saves.nameCrew, { name: t.names[0] }) : fmt(T.saves.crew, { code: t.code }));
 export const isFull = () => trips().length >= SLOTS;
 export const tripFile = (code: string) => trips().find((t) => t.code === code)?.file ?? "";
 export const crewToken = (code: string) => (trips().find((t) => t.code === code) ?? useTrips.getState().crews.find((c) => c.code === code))?.token ?? "";
@@ -81,10 +83,10 @@ export async function readRun(code: string): Promise<{ run: RoomSave | null; bad
   const open = await (await soloSealer()).open(raw);
   try { return { run: open ? JSON.parse(open) as RoomSave : null, bad: !open }; } catch { return { run: null, bad: true }; }
 }
-let turn = 0;
+const turns: Record<string, number> = {};
 export function writeRun(code: string, run: RoomSave | null) {
-  const mine = ++turn;
+  const mine = turns[code] = (turns[code] ?? 0) + 1;
   if (!run) { write(RUN + code, null); return; }
   const plain = JSON.stringify(run);
-  void soloSealer().then((s) => s.seal(plain)).then((file) => { if (mine === turn) write(RUN + code, file); }, () => undefined);
+  void soloSealer().then((s) => s.seal(plain)).then((file) => { if (mine === turns[code]) write(RUN + code, file); }, () => undefined);
 }

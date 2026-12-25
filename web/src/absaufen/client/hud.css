@@ -70,3 +70,7 @@
 .absaufen .ab-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; } .absaufen .ab-tools:has(> .ab-tool) { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
 .absaufen .ab-tool { min-height: 84px; padding: 8px 6px; display: grid; justify-items: center; align-content: start; gap: 4px; border: 2px solid var(--ink); border-radius: 10px; background: var(--deep); color: var(--cream); font-size: 14px; font-weight: 700; line-height: 1.15; cursor: pointer; } .absaufen .ab-tool span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; } .absaufen .ab-tool:hover, .absaufen .ab-tool:focus-visible { background: var(--sea); }
 .absaufen.ab-is-touch .ab-playbadge { left: 50%; bottom: auto; top: 64px; transform: translateX(-50%); }
+/* small words over the numbers of the till */
+.absaufen .ab-till :is(.ab-till-box, .ab-till-bill, .ab-till-marks) { position: relative; padding-top: 15px; } .absaufen .ab-tag { position: absolute; top: 1px; left: 0; right: 0; text-align: center; font: 700 12px/1.2 AbsaufenText, sans-serif; white-space: nowrap; }
+.absaufen .ab-till-box .ab-tag { color: #F6E7C8; } .absaufen .ab-till-bill { min-width: 74px; justify-content: center; } .absaufen .ab-till-bill .ab-tag { color: inherit; } .absaufen .ab-till-marks { min-width: 52px; justify-content: center; } .absaufen .ab-till-box strong { line-height: 1.1; }
+@media (max-width: 900px), (max-height: 560px) { .absaufen .ab-till :is(.ab-till-box, .ab-till-bill, .ab-till-marks) { padding-top: 13px; } .absaufen .ab-tag { font-size: 11px; } }

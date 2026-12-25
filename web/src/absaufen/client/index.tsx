@@ -28,6 +28,7 @@ import { Tools } from "./ui/Tools";
 import { SettingsMenu } from "./ui/Settings";
 import { Folder } from "./ui/Folder";
 import { Tour } from "./ui/Tour";
+import { Film } from "./ui/Film";
 import { Briefing, Finale, Payday, Result, Scene, Watch } from "./ui/Phases";
 import { HarbourBar, HarbourWindow } from "./ui/Harbour";
 import { TablePanel } from "./ui/TablePanel";
@@ -121,7 +122,7 @@ function usePicture(quality: string, smooth: string) {
 
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
-  const { screen, state, overlay, error, touch, pad, net, explore, tour } = useUi();
+  const { screen, state, overlay, error, touch, pad, net, explore, tour, film } = useUi();
   usePad(root); useFocus(root); useAppIdentity(); useTextSize(root);
   useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
@@ -163,7 +164,7 @@ export default function Absaufen() {
     <div ref={root} className={`absaufen ${touch ? "ab-is-touch" : ""} ${aid ? "ab-aid" : ""} ${pad ? "ab-is-pad" : ""}`} data-screen={screen} data-phase={phase ?? ""} lang={spoken || "de"}>
       {kit && pic.state === "on" && (
         <Guard key={pic.run} onError={lost}>
-          <Canvas className="ab-canvas" frameloop={limit ? "demand" : "always"} gl={{ antialias: finish(pic.level, settings(), devicePixelRatio).smooth, powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
+          <Canvas className="ab-canvas" frameloop={film && screen !== "game" ? "never" : limit ? "demand" : "always"} gl={{ antialias: finish(pic.level, settings(), devicePixelRatio).smooth, powerPreference: "high-performance", stencil: false }} flat dpr={dpr} camera={{ fov: 80 }}>
             <Engine assets={kit.assets} sound={kit.sound} level={pic.level} setDpr={setDpr} onLost={lost} />
             {limit > 0 && <Pace limit={limit} />}
           </Canvas>
@@ -194,6 +195,7 @@ export default function Absaufen() {
       {overlay === "menu" && <SettingsMenu />}
       {net !== "ok" && <NetNotice />}
       {pic.state === "failed" && !(pic.run === 0 && error) || pic.state === "restart" && pic.run > 0 ? <PictureNotice failed={pic.state === "failed"} never={pic.run === 0} chip={chip.current} onRetry={retry} /> : null}
+      {film && <Film then={film.then} />}
       <Turn />
     </div>
   );

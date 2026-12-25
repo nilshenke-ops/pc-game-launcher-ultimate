@@ -136,17 +136,29 @@ export function glass(): THREE.Material {
   return m;
 }
 
+/** The sea around the harbour: x and z of the boat, and how fast it goes (0–1). */
+export const SEA = { uBoat: { value: new THREE.Vector3() } };
+/** The evening sky as a function of the direction, for the sky itself and for what the sea shows of it. */
+export const SEA_SKY = /* glsl */ `
+  const vec3 SUN = vec3(-0.62, 0.075, 0.78);
+  vec3 seaSky(vec3 d) {
+    float h = max(d.y, 0.0), s = max(0.0, dot(d, normalize(SUN)));
+    vec3 c = mix(vec3(0.98, 0.42, 0.2), vec3(0.62, 0.22, 0.24), smoothstep(0.0, 0.16, h)); c = mix(c, vec3(0.13, 0.09, 0.2), smoothstep(0.12, 0.42, h)); c = mix(c, vec3(0.015, 0.035, 0.085), smoothstep(0.36, 0.95, h));
+    c += vec3(1.0, 0.5, 0.18) * pow(s, 14.0) * 0.45; return mix(c, vec3(1.0, 0.82, 0.5), smoothstep(0.9978, 0.9986, s));
+  }`;
+
 /** Waves, foam along walls and furniture (from a mask painted out of the level), light on top. */
 export function waterMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { ...U, uEye: { value: 0 }, uSea: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
+    uniforms: { ...U, ...SEA, uEye: { value: 0 }, uSea: { value: 0 }, uWaves: { value: 1 }, fogColor: { value: new THREE.Color(PAL.night) } },
     vertexShader: /* glsl */ `
       uniform float uTime, uWaves; varying vec3 vP; varying float vH;
       float wave(vec2 p) { return sin(p.x * 0.9 + uTime * 1.3) * 0.035 + sin(p.y * 1.3 - uTime * 1.1) * 0.03 + sin((p.x + p.y) * 2.1 + uTime * 2.0) * 0.014; }
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vH = wave(w.xz) * uWaves; w.y += vH; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uEye, uSea, uAlarm, uLamp, uDamp; uniform sampler2D uNear; uniform vec3 fogColor; varying vec3 vP; varying float vH;
+      uniform float uTime, uEye, uSea, uAlarm, uLamp, uDamp; uniform sampler2D uNear; uniform vec3 fogColor, uBoat; varying vec3 vP; varying float vH;
+      ${SEA_SKY}
       float n(vec2 p) { return sin(p.x * 3.1 + uTime * 0.9 + sin(p.y * 2.3 + uTime * 0.6)) * sin(p.y * 2.7 - uTime * 0.7 + sin(p.x * 1.9)); }
       void main() {
         if (uSea > 0.5 && abs(vP.x) < 13.9 && abs(vP.z) < 9.0) discard; // no sea under the pontoons
@@ -157,6 +169,25 @@ export function waterMaterial(): THREE.ShaderMaterial {
           dry = uDamp * 1.5 - (1.0 - wall) * 0.85 - blob * 0.5; if (dry < 0.0) discard; dry = 1.0 - smoothstep(0.0, 0.06, dry);
         }
         vec3 view = normalize(cameraPosition - vP); float dist = length(cameraPosition - vP);
+        if (uSea > 0.5) { // open water: it mirrors the evening sky, and calms down in the distance so that nothing flickers
+          vec2 p = vP.xz; float far = smoothstep(10.0, 60.0, dist), t = uTime;
+          vec2 g = vec2(cos(p.x * 0.8 + p.y * 0.35 + t * 1.1) + 0.7 * cos(p.x * 1.9 - p.y * 1.2 + t * 1.7), 0.8 * cos(p.y * 1.1 - p.x * 0.3 - t * 1.0) + 0.7 * cos(p.y * 2.3 + p.x * 1.4 - t * 1.6)) * 0.085;
+          g += vec2(cos(p.x * 5.1 + p.y * 3.3 + t * 2.6), cos(p.y * 5.7 - p.x * 2.9 - t * 2.4)) * 0.05 * (1.0 - far);
+          vec3 m = normalize(vec3(-g.x, 1.0, -g.y)), r = reflect(-view, m); r.y = abs(r.y) + 0.02;
+          float f = 0.05 + 0.95 * pow(1.0 - max(0.0, dot(view, m)), 4.0);
+          vec3 w = mix(vec3(0.004, 0.075, 0.095), vec3(0.02, 0.2, 0.2), clamp(0.45 + vH * 5.0 + g.x * 1.5, 0.0, 1.0)); w = mix(w, seaSky(normalize(r)), clamp(f, 0.0, 0.8));
+          w += vec3(1.0, 0.6, 0.3) * pow(max(0.0, dot(normalize(r), normalize(SUN))), 90.0) * 1.2;
+          float crest = smoothstep(0.62, 0.9, n(p * 0.55 + 4.0) * 0.5 + 0.5 + g.y * 1.6) * smoothstep(0.35, 0.75, n(p * 1.7) * 0.5 + 0.5) * (1.0 - smoothstep(8.0, 34.0, dist));
+          float edge = max(abs(p.x) - 13.9, abs(p.y) - 9.0), foam = smoothstep(0.55, 0.0, edge + 0.16 * n(p * 1.6)) * 0.55 + crest * 0.4;
+          vec2 b = p - uBoat.xy; float back = -b.y - 1.5, wake = uBoat.z * step(-3.6, back) * smoothstep(15.0, 0.0, back) * max(smoothstep(0.5, 0.0, abs(abs(b.x) - 1.2 - max(0.0, back + 3.0) * 0.3)), smoothstep(1.3, 0.2, abs(b.x)) * smoothstep(-0.5, 1.6, back)) * (0.65 + 0.35 * n(p * 2.2));
+          float hull = length(max(abs(b) - vec2(0.7, 2.4), 0.0)); foam = max(foam, max(wake, smoothstep(1.25, 0.75, hull + 0.12 * n(p * 2.5)) * 0.5));
+          w = mix(w, vec3(0.95, 0.86, 0.78), clamp(foam, 0.0, 0.85));
+          w = mix(w, seaSky(vec3(-view.x, 0.0, -view.z)), smoothstep(38.0, 78.0, dist) * 0.9);
+          gl_FragColor = vec4(w, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          return;
+        }
         vec3 nor = normalize(vec3(-0.12 * n(vP.xz * 1.6) , 1.0, -0.12 * n(vP.zx * 1.7 + 3.0)));
         float fres = pow(1.0 - max(0.0, abs(dot(view, nor))), 3.0);
         vec3 deep = vec3(0.012, 0.13, 0.14), shallow = vec3(0.05, 0.33, 0.3);

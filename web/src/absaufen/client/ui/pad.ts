@@ -17,6 +17,13 @@ function targets(root: HTMLElement): HTMLElement[] {
 const main = (list: HTMLElement[]) => list.find((e) => e.classList.contains("ab-main")) ?? list[0];
 function nearest(from: HTMLElement, list: HTMLElement[], dx: number, dy: number): HTMLElement | null {
   const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  if (dy) { // the steps at the side of a window are a column of their own: up and down do not wander between it and the page
+    const side = from.closest("nav"), own = list.filter((e) => e.closest("nav") === side);
+    if (own.some((e) => e !== from && (e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - ay) * dy >= 4)) list = own;
+  } else { // sideways the same line comes first
+    const line = list.filter((e) => { const r = e.getBoundingClientRect(); return e !== from && (r.left + r.width / 2 - ax) * dx >= 4 && r.top < a.bottom && r.bottom > a.top; });
+    if (line.length) list = line;
+  }
   if (dy) { // nothing straight above or below: the next line comes first, even if its button stands far to the side
     const ahead = list.filter((e) => e !== from).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => (r.top + r.height / 2 - ay) * dy >= 4 && (dy > 0 ? r.top - a.bottom : a.top - r.bottom) > -4);
     if (ahead.length && !ahead.some(({ r }) => r.left < a.right && r.right > a.left)) {
@@ -66,7 +73,7 @@ export function usePad(root: RefObject<HTMLElement | null>) {
         const y = p.axes[3] ?? 0;
         if (Math.abs(y) > 0.25) [...el.querySelectorAll<HTMLElement>(".ab-ref-page, .ab-page, .ab-body, .ab-shade, .ab-shade > .ab-plate")].filter((e) => e.scrollHeight > e.clientHeight + 4).at(-1)?.scrollBy(0, y * 14);
         if (hit(0)) (document.activeElement as HTMLElement | null)?.click?.();
-        if (hit(1)) { if (ui().screen !== "game" && ui().overlay !== "none") setUi({ overlay: "none" }); else if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
+        if (hit(1)) { if (ui().film) root.current?.querySelector<HTMLElement>("[data-testid=film-skip]")?.click(); else if (ui().screen !== "game" && ui().overlay !== "none") setUi({ overlay: "none" }); else if (ui().table || ui().overlay !== "none") game.world?.action("menu"); else el.querySelector<HTMLElement>("[data-back]")?.click(); }
       } else dir = "";
       was = b;
     };

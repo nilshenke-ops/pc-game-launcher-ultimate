@@ -188,7 +188,7 @@ export abstract class WorldShows extends WorldHands {
     const flicker = ev === "blackout" ? (Math.sin(this.time * 31) > 0.93 ? 0.35 : 0.03) : this.time < this.hushUntil ? 0.42 : this.time < this.gloomUntil ? 0.5 : 1;
     this.power += (flicker - this.power) * Math.min(1, dt * (ev === "blackout" ? 18 : 4));
     U.uLamp.value = this.power;
-    const left = this.timeLeft(), share = this.share(), last = s?.phase === "round" && !!s.rules.minutes && left > 0 && left < TIMING.lastMinute;
+    const left = this.timeLeft(), last = s?.phase === "round" && !!s.rules.minutes && left > 0 && left < TIMING.lastMinute;
     U.uAlarm.value += ((last ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
     // water
     const hall = hallOf(this.body.y);
@@ -218,11 +218,11 @@ export abstract class WorldShows extends WorldHands {
     // music follows the water
     const phase = s?.phase;
     const here = SECTION_THEME[this.level.section] ?? "main", rush = phase === "round" && !!s?.rules.minutes && left <= 60 || ev === "band";
-    if (!s || phase === "lobby") this.sound.music("main", 2);
+    if (!s || phase === "lobby") this.sound.music("main", 3);
     else if (phase === "harbour") this.sound.music(this.riding() ? "saved" : "harbour", 3, this.riding());
     else if (phase === "coin") this.sound.music("finale", -1); // silence before the result
     else if (phase === "sinking" || (phase === "result" && s.ending === "sunk")) this.sound.music("sunk", 3);
-    else if (phase === "round") this.sound.music(here, rush ? 3 : share > 2 / 3 ? 1 : share > 1 / 3 ? 2 : 3, rush);
+    else if (phase === "round") this.sound.music(here, 3, rush);
     else if (phase === "finale") this.sound.music("finale", 3);
     else if (phase === "result") this.sound.music(s.ending ?? "saved", 3);
     else this.sound.music(here, 1);

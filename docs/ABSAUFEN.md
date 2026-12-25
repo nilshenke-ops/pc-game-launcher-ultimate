@@ -11,7 +11,7 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 
 Allein fahren zwei Bordkameraden mit (abschaltbar). Die **Spielwiese** im Menü öffnet jede Halle mit Werkzeugkasten, ohne Erfolge und Spielstände.
 
-Spielstände: drei Plätze unter „Deine Fahrten“, mit Name, Runde, Kasse und Crew. Gespeichert wird in jedem Hafen, mit Anmeldung auch im Konto der App. Der Server versiegelt den Stand, Verändertes öffnet er nicht. Kapitäne können den Raum abschließen, Personen entfernen und den Hut abgeben.
+Spielstände: fünf Plätze unter „Deine Spielstände“, mit Name, Runde, Kasse und Crew. Im Spiel steht im Pausenmenü (Esc) die Seite „Spielstand“ mit „Jetzt speichern“, „Speichern und neue Fahrt“ und „Speichern und beenden“. Gespeichert wird auch von selbst, mit Anmeldung auch im Konto der App. Der Server versiegelt den Stand, Verändertes öffnet er nicht. Kapitäne können den Raum abschließen, Personen entfernen und den Hut abgeben.
 
 ## Lokal
 ```bash

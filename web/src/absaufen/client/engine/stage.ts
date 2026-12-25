@@ -6,13 +6,14 @@ import { FINALE_Y, HARBOUR } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { merge, primitive, type Assets } from "./assets";
 import type { Fx } from "./fx";
-import type { SolidMaterial } from "./materials";
+import { SEA, SEA_SKY, U, type SolidMaterial } from "./materials";
 import { clamp01, ease } from "./tableview";
 
 export type StageKind = "run" | "lobby" | "harbour";
 interface Spot { x: number; y: number; z: number }
 const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const glowing = (color: string) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+const B = { x: (HARBOUR.boat.x0 + HARBOUR.boat.x1) / 2, z: (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 };
 const COIN = { x: 0, y: FINALE_Y, z: -2 };
 
 export class Stage {
@@ -48,23 +49,31 @@ export class Stage {
     under.rotation.x = -Math.PI / 2; under.position.y = -0.09; this.root.add(under); this.own.push(under.geometry, under.material);
     this.sky(); this.buildSteamer(); this.buildToys();
   }
-  /** Evening over the sea: a dome that is warm at the horizon and night blue above. */
+  /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
   private sky() {
-    const g = new THREE.SphereGeometry(70, 24, 14), p = g.getAttribute("position"), c = new Float32Array(p.count * 3);
-    const low = new THREE.Color("#F0946A"), mid = new THREE.Color("#7A5B78"), top = new THREE.Color("#16354F"), sea = new THREE.Color("#1B4A55"), q = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 70; if (h < 0) q.lerpColors(low, sea, Math.min(1, -h * 12)); else if (h < 0.3) q.lerpColors(low, mid, h / 0.3); else q.lerpColors(mid, top, Math.min(1, (h - 0.3) / 0.4)); c.set([q.r, q.g, q.b], i * 3); }
-    g.setAttribute("color", new THREE.BufferAttribute(c, 3));
-    const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }), dome = new THREE.Mesh(g, m);
+    const g = new THREE.SphereGeometry(60, 32, 18), m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime },
+      vertexShader: "varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0); }",
+      fragmentShader: /* glsl */ `uniform float uTime; varying vec3 vD;
+        ${SEA_SKY}
+        void main() {
+          vec3 d = normalize(vD); vec3 c = seaSky(d); float h = max(d.y, 0.0), a = atan(d.x, d.z);
+          float band = sin(a * 5.0 + sin(h * 34.0 + a * 2.0) * 1.3 + uTime * 0.01) * 0.5 + sin(a * 11.0 - h * 60.0 + 1.7) * 0.3 + sin(h * 95.0 + sin(a * 7.0) * 2.2) * 0.45;
+          float cloud = smoothstep(0.35, 1.05, band) * smoothstep(0.02, 0.09, h) * (1.0 - smoothstep(0.24, 0.5, h));
+          c = mix(c, mix(vec3(1.0, 0.56, 0.36), vec3(0.42, 0.25, 0.38), smoothstep(0.05, 0.32, h)), cloud * 0.6);
+          vec2 q = vec2(a * 46.0, d.y * 60.0), id = floor(q); float r = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
+          c += step(0.965, r) * smoothstep(0.3, 0.0, length(fract(q) - 0.5)) * smoothstep(0.34, 0.6, h) * (0.6 + 0.4 * sin(uTime * 2.0 + r * 90.0));
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }), dome = new THREE.Mesh(g, m);
     dome.renderOrder = -2; dome.frustumCulled = false; this.root.add(dome); this.own.push(g, m);
-    const sun = new THREE.Mesh(new THREE.CircleGeometry(4.6, 32), new THREE.MeshBasicMaterial({ color: "#FFD49A", fog: false, depthWrite: false }));
-    sun.position.set(-44, 3.4, 44); sun.lookAt(0, 3, 0); sun.renderOrder = -1; this.root.add(sun); this.own.push(sun.geometry, sun.material as THREE.Material);
   }
   private buildToys() {
     const one = (parts: THREE.BufferGeometry[]) => { const m = new THREE.Mesh(merge(parts.map((geo) => ({ geo, matrix: ID }))), this.mat); m.castShadow = true; this.own.push(m.geometry); for (const g of parts) g.dispose(); return m; };
     const h = (this.handle = new THREE.Group()); h.position.copy(this.crankAt); h.add(one([primitive(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12).rotateZ(Math.PI / 2), "#FFC53A", "brass"), primitive(new THREE.BoxGeometry(0.05, 0.36, 0.07).translate(0.08, 0.16, 0), "#FFC53A", "brass"), primitive(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 12).rotateZ(Math.PI / 2).translate(0.18, 0.32, 0), "#F2543D", "matte")])); this.root.add(h);
     const st = (this.stamp = one([primitive(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 14).translate(0, 0.45, 0), "#CFD8DC", "brass"), primitive(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 26), "#F2543D", "matte"), primitive(new THREE.CylinderGeometry(0.42, 0.46, 0.1, 26).translate(0, -0.12, 0), "#FFF1D6", "matte")])); st.position.set(HARBOUR.seat.x, 2.98, HARBOUR.seat.z); this.root.add(st);
-    const body = new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.8, 1.9), tail = new THREE.ConeGeometry(0.18, 0.3, 8).rotateX(Math.PI / 2).translate(0, 0, -0.46), fin = new THREE.BoxGeometry(0.75, 0.03, 0.22).translate(0, 0.04, 0.05), geo = merge([body, tail, fin].map((g) => ({ geo: primitive(g, "#FF8FB3", "matte"), matrix: ID })));
-    this.own.push(geo); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(geo, this.mat); f.visible = false; this.fish.push(f); this.root.add(f); }
+    for (let i = 0; i < 4; i++) { const f = this.mesh("flying_fish"); f.castShadow = false; f.visible = false; this.fish.push(f); }
   }
   private updateToys(dt: number, t: number, time: number) {
     this.sold = Math.max(0, this.sold - dt * 0.9); this.press = Math.max(0, this.press - dt * 1.1);
@@ -72,18 +81,12 @@ export class Stage {
     if (this.stamp) { const k = this.press, down = k > 0.86 ? (1 - k) / 0.14 : k > 0.5 ? 1 : k / 0.5; this.stamp.position.y = 2.98 - down * 0.5; }
     this.fish.forEach((f, i) => { // flying fish race with the boat
       const p = (time * 0.62 + i * 0.27) % 1, side = i % 2 ? 1 : -1; f.visible = t > 0.8; if (!f.visible) return;
-      f.position.set(10.2 + side * (3.6 + (i >> 1) * 1.1), -0.5 + Math.sin(p * Math.PI) * 1.9, 9.5 + this.ride + p * 5 - (i >> 1) * 1.4); f.rotation.set(-(0.5 - p) * 1.7, 0, Math.sin(time * 9 + i) * 0.2);
+      f.position.set(B.x + side * (3.3 + (i >> 1) * 1.3), -0.7 + Math.sin(p * Math.PI) * 1.7, B.z + 0.6 + this.ride + p * 5.5 - (i >> 1) * 1.4); f.rotation.set(-(0.5 - p) * 1.5, 0, Math.sin(time * 9 + i) * 0.25);
       if (p < dt * 0.7 || p > 1 - dt * 0.7) this.fx.splash(f.position.clone().setY(-0.1), 5);
     });
   }
-  /** The next ship, seen from the pier. */
-  private buildSteamer() {
-    const parts: THREE.BufferGeometry[] = [], box = (w: number, h: number, d: number, x: number, y: number, color: string, kind: Parameters<typeof primitive>[2] = "matte", z = 0) => parts.push(primitive(new THREE.BoxGeometry(w, h, d).translate(x, y, z), color, kind));
-    box(26, 4, 5, 0, 1, "#14303A"); box(25.6, 0.5, 5.1, 0, 3, "#F2694B"); box(17, 1.8, 4, 0, 4.1, "#F6E7C8"); box(11, 1.5, 3.4, 0, 5.7, "#F6E7C8");
-    for (const x of [-3, 2.4]) parts.push(primitive(new THREE.CylinderGeometry(0.8, 0.9, 3.4, 16).translate(x, 8, 0), "#D9A441", "matte"), primitive(new THREE.CylinderGeometry(0.84, 0.84, 0.7, 16).translate(x, 9.6, 0), "#10202B", "matte"));
-    for (let i = 0; i < 13; i++) { box(0.6, 0.6, 0.1, -9 + i * 1.5, 1.6, "#FFD98A", "glow", -2.52); if (i > 1 && i < 11) box(0.7, 0.7, 0.1, -9 + i * 1.5, 4.1, "#FFD98A", "glow", -2.02); }
-    this.steamer = new THREE.Mesh(merge(parts.map((geo) => ({ geo, matrix: ID }))), this.mat); this.steamer.position.set(9, -0.6, 36); this.root.add(this.steamer); this.own.push(this.steamer.geometry); for (const g of parts) g.dispose();
-  }
+  /** The next ship, seen from the pier: she already leans a little. */
+  private buildSteamer() { const p = HARBOUR.steamer, m = (this.steamer = this.mesh("steamer", p.x, -0.42, p.z)); m.castShadow = false; m.rotation.z = 0.022; }
 
   /** Goods wait on the shelf, lie in the crate at the till, or are gone. */
   private shelf(s: GameState, time: number) {
@@ -103,14 +106,14 @@ export class Stage {
     if (this.kind === "harbour" && s) {
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);
-      const w = Math.min(1, t / 2); this.ride = t > 0 ? 19.5 * ease(Math.min(1, t / (TIMING.ride + 1))) + t * 0.02 : 0; this.bob = w * (Math.sin(time * 1.9) * 0.16 + Math.sin(time * 3.1) * 0.06); this.updateToys(dt, t, time);
-      if (this.boat) { this.boat.position.z = (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 + this.ride; this.boat.position.y = Math.sin(time * 1.3) * 0.03 * (1 - w) + this.bob; this.boat.rotation.x = this.rock + w * Math.sin(time * 1.9 + 1) * 0.035; this.boat.rotation.z = w * Math.sin(time * 1.4) * 0.03; if (t > 0 && Math.random() < dt * 24) this.fx.splash(V.set(this.boat.position.x + (Math.random() - 0.5) * 3, -0.1, this.boat.position.z - 1.4).clone(), 2); }
+      const w = Math.min(1, t / 2); this.ride = t > 0 ? 23.4 * ease(Math.min(1, t / (TIMING.ride + 1))) + t * 0.02 : 0; this.bob = w * (Math.sin(time * 1.9) * 0.16 + Math.sin(time * 3.1) * 0.06); this.updateToys(dt, t, time);
+      if (this.boat) { this.boat.position.z = (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 + this.ride; this.boat.position.y = Math.sin(time * 1.3) * 0.03 * (1 - w) + this.bob; this.boat.rotation.x = -w * (0.03 + Math.sin(time * 1.9 + 1) * 0.025); this.boat.rotation.z = this.rock + w * Math.sin(time * 1.4) * 0.03; if (t > 0 && Math.random() < dt * 26) { const bow = Math.random() < 0.6, side = Math.random() < 0.5 ? 1 : -1; this.fx.splash(V.set(this.boat.position.x + (bow ? side * 1.1 : 0.82), -0.2, this.boat.position.z + (bow ? 2.6 : -2.9)).clone(), 2); } SEA.uBoat.value.set(this.boat.position.x, this.boat.position.z, t > 0 ? w : 0); }
       if (this.plank) {
         const w = HARBOUR.seesaw; let load = 0;
         for (const p of people) if (Math.abs(p.z - w.z) < 0.7 && Math.abs(p.x - w.x) < w.half + 0.2 && p.y < 1.4) load += p.x - w.x;
         this.plank.rotation.z += (Math.max(-0.19, Math.min(0.19, -load * 0.2)) - this.plank.rotation.z) * Math.min(1, dt * 7);
       }
-      if (this.steamer && Math.random() < dt * 3) this.fx.puff(V.set(this.steamer.position.x + (Math.random() < 0.5 ? -3 : 2.4), 9.6, 36).clone(), 1.6, 2.4, "#8C98A0");
+      if (this.steamer) { this.steamer.position.y = -0.42 + Math.sin(time * 0.5) * 0.12; if (Math.random() < dt * 3) this.fx.puff(V.set(this.steamer.position.x + [-8.8, -3.6, 1.6][Math.floor(Math.random() * 3)], 14, this.steamer.position.z).clone(), 1.8, 2.6, "#8C98A0"); }
     } else this.ride = this.bob = 0;
     this.updateCoin(s, now, dt, time);
     this.updateSinking(s, now, dt, time);
@@ -149,7 +152,7 @@ export class Stage {
   private updateSinking(s: GameState | null, now: number, dt: number, time: number) {
     const w = Stage.flood(s, now);
     if (w === null) { if (this.office) this.office.visible = false; return; }
-    if (!this.office) { this.office = new THREE.Group(); this.mesh("boat", 0, 0, 0, 0, 1.15, this.office); this.mesh("office", 0, 0.05, 0.1, 0, 0.78, this.office); for (const [n, x, z] of [["crate", -4.3, 0.8], ["ball", 3.9, 1.3], ["bottle", -2.6, 2.2], ["i_figure", 4.6, -1.5]] as const) this.mesh(n, x, -0.25, z, x, 1, this.office); this.root.add(this.office); }
+    if (!this.office) { this.office = new THREE.Group(); this.mesh("boat", 0, 0, 0, Math.PI / 2, 1.15, this.office); this.mesh("office", 0, 0.05, 0.1, 0, 0.78, this.office); for (const [n, x, z] of [["crate", -4.3, 0.8], ["ball", 3.9, 1.3], ["bottle", -2.6, 2.2], ["i_figure", 4.6, -1.5]] as const) this.mesh(n, x, -0.25, z, x, 1, this.office); this.root.add(this.office); }
     const k = clamp01((now - (s!.phaseUntil - TIMING.sinking)) / TIMING.sinking);
     this.office.visible = true; this.office.position.set(-2.6 + 3.6 * ease(k), w - 0.12, -1.2); this.office.rotation.set(Math.sin(time * 1.5) * 0.035, 0, Math.sin(time * 1.1) * 0.05);
     this.office.children.forEach((c, i) => { if (i > 1) { c.rotation.z = Math.sin(time * 1.3 + i) * 0.4; c.position.y = -0.2 + Math.sin(time * 1.7 + i) * 0.06; } });
@@ -162,8 +165,8 @@ export class Stage {
       this.endingKey = key; this.ending?.removeFromParent(); this.ending = null;
       if (key && key !== "sunk") {
         const g = this.ending = new THREE.Group(), z = 6.5; g.position.set(0, FINALE_Y, z);
-        if (key === "saved") { this.mesh("boat", 0, 0.05, 0.2, Math.PI, 1.1, g); this.mesh("harbour_lamp", -3.4, 0, 0.4, 0, 1, g); this.mesh("harbour_lamp", 3.4, 0, 0.4, 0, 1, g); this.mesh("parasol", 1.1, 0.3, 0.3, 0, 0.7, g); }
-        if (key === "rich") { this.mesh("boat", 0, -0.12, 0.3, Math.PI, 1.1, g); for (const [x, y, zz, r] of [[-0.9, 0.35, 0.2, 0.3], [0.5, 0.35, 0.4, 1.4], [-3.2, 0, 0.1, 0.2], [3.2, 0, 0.1, 2], [-2.6, 0, -1.4, 1], [2.7, 0, -1.4, 0.4]]) this.mesh("gold_bars", x, y, zz, r, 1, g); }
+        if (key === "saved") { this.mesh("boat", 0, 0.5, 0.2, Math.PI / 2, 1, g); this.mesh("harbour_lamp", -3.4, 0, 0.4, 0, 1, g); this.mesh("harbour_lamp", 3.4, 0, 0.4, 0, 1, g); this.mesh("parasol", 1.1, 0.3, 0.3, 0, 0.7, g); }
+        if (key === "rich") { this.mesh("boat", 0, 0.32, 0.3, Math.PI / 2, 1, g); for (const [x, y, zz, r] of [[-0.9, 0.35, 0.2, 0.3], [0.5, 0.35, 0.4, 1.4], [-3.2, 0, 0.1, 0.2], [3.2, 0, 0.1, 2], [-2.6, 0, -1.4, 1], [2.7, 0, -1.4, 0.4]]) this.mesh("gold_bars", x, y, zz, r, 1, g); }
         if (key === "secret") { const c = this.mesh("big_coin", 0, 2.4, 0.6, 0, 1.5, g); c.rotation.set(Math.PI / 2, 0, Math.PI); c.name = "halo"; for (const x of [-3.4, 3.4]) { this.mesh("giant_shell", x, 0, 0.4, Math.PI, 1, g); this.mesh("gold_bars", x * 0.7, 0, -0.4, x, 1, g); } }
         this.root.add(g);
       }

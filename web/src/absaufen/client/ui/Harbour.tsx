@@ -1,6 +1,6 @@
 // The floating harbour. Everything here also stands on the pier as a real thing; these windows are for
 // touch, controller and anybody who does not want to walk.
-import { useEffect, useRef, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { crewOf, MARKS, PART_IDS, PARTS, REDEEM_EXTRA, TIMING, isUpgrade, sectionOf, type PartId } from "../../shared/balance";
 import { questById } from "../../shared/quests";
 import type { GameState, PlayerState } from "../../shared/protocol";
@@ -8,7 +8,7 @@ import { clock, fmt, money, questText, T, thing } from "../i18n";
 import { useSettings } from "../settings";
 import { HARBOUR_WINDOWS, me, setUi, useUi, type Overlay, waiting } from "../store";
 import { game, send } from "../game";
-import { Icon, ItemIcon } from "./icons";
+import { Icon, ItemIcon, type IconName } from "./icons";
 import { Btn, Dot, Plate, useCount, useLeft } from "./parts";
 import { cartSum, DayReport } from "./Phases";
 import { QuestLine, sectionText } from "./Hud";
@@ -49,11 +49,11 @@ function Shop({ s }: { s: GameState }) {
       <ul className="ab-goods">{s.offers.map((o, i) => { const [name, text] = thing(o.id); return (
         <li key={i} className={`ab-${o.state}`} data-testid={`offer-${i}`} data-id={o.id} data-price={o.price} data-state={o.state}><span className="ab-good-icon"><ItemIcon id={o.id} size={44} /></span><div><b>{name}</b><p>{text}{isUpgrade(o.id) ? ` ${T.harbour.upgradeNote}` : ""}</p></div>
           {o.state === "sold" ? <span className="ab-soldout">{T.harbour.sold}</span> : <Btn kind={o.state === "cart" ? "brass" : "plain"} aria-label={`${name}: ${o.state === "cart" ? T.harbour.back : T.harbour.put}, ${o.price} ${T.hud.marks}`} onClick={() => send({ t: "shelf", i })}>{o.state === "cart" ? T.harbour.back : T.harbour.put}<Price n={o.price} /></Btn>}</li>); })}</ul>
+      {s.orders.length > 0 && <p className="ab-small">{T.harbour.ordered}: {s.orders.map((id) => thing(id)[0]).join(", ")}</p>}
+      <p className="ab-small">{T.harbour.delivery}</p>
       <footer className="ab-shopfoot"><p>{sum ? fmt(T.harbour.cart, { n: sum }) : T.harbour.cartEmpty}{sum > s.marks ? ` ${T.harbour.poor}` : ""}</p>
         <Btn disabled={s.marks < cost} data-testid="shop-reroll" onClick={() => send({ t: "reroll", what: "shop" })}>{T.harbour.reroll}<Price n={cost} /></Btn>
         <Btn kind="main" disabled={!sum || sum > s.marks} data-testid="checkout" onClick={() => send({ t: "checkout" })}>{T.harbour.checkout}<Price n={sum} /></Btn></footer>
-      {s.orders.length > 0 && <p className="ab-small">{T.harbour.ordered}: {s.orders.map((id) => thing(id)[0]).join(", ")}</p>}
-      <p className="ab-small">{T.harbour.delivery}</p>
     </>
   );
 }
@@ -93,23 +93,35 @@ function Boat({ s, p }: { s: GameState; p: PlayerState }) {
       <p className="ab-big">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</p><p>{T.harbour.boatHint}</p>
       <div className="ab-crewline">{awake.map((x) => <span key={x.id} className={s.levers.includes(x.id) ? "ab-on" : ""}><Dot color={x.color} />{x.name}</span>)}</div>
       {away.length > 0 && <p>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</p>}
-      <Btn kind="main" className="ab-wide" data-testid="boat" onClick={() => { send({ t: "boat", on: !on }); close(); }}>{on ? T.harbour.out : T.harbour.in}</Btn>
+      <Btn kind="main" className="ab-wide" data-testid="boat" onClick={() => aboard(s, p.id)}>{on ? T.harbour.out : T.harbour.in}</Btn>
     </div>
   );
 }
 
+/** The three things to do before the next round, in this order; the other windows are extras. */
+const STEPS = ["office", "shop", "plan"] as const, EXTRAS = HARBOUR_WINDOWS.filter((o) => !(STEPS as readonly string[]).includes(o));
+const TAB_ICON: Partial<Record<Overlay, IconName>> = { wardrobe: "smile", press: "mark", board: "book" };
+const stepDone = (s: GameState, you: string) => [!s.quest || s.quest.taken, s.orders.length > 0, s.levers.includes(you)];
+function aboard(s: GameState, you: string) { send({ t: "boat", on: !s.levers.includes(you) }); close(); }
+
 const TITLE: Partial<Record<Overlay, keyof typeof T.harbour>> = { office: "office", shop: "shop", wardrobe: "wardrobe", press: "press", board: "board", plan: "boat" };
 export function HarbourWindow() {
   const u = useUi(), s = u.state!, p = me(u), w = u.overlay, marks = useCount(s.marks, 400);
-  const tabs = useRef<HTMLElement>(null);
-  useEffect(() => { tabs.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [w]);
   if (!p || s.phase !== "harbour" || !HARBOUR_WINDOWS.includes(w)) return null;
   const go = (o: Overlay) => { game.sound?.play("click"); setUi({ overlay: o }); };
+  const ready = stepDone(s, u.you);
+  const tab = (o: Overlay, mark: ReactNode, name: string) => <button type="button" disabled={o === "wardrobe" && u.tour} title={o === "wardrobe" && u.tour ? T.tour.notHere : undefined} aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{mark}<span>{name}</span></button>;
   return (
     <div className={`ab-shade ${w === "wardrobe" ? "ab-mirror" : w === "press" && u.seated ? "ab-sitting" : ""}`}><Plate className="ab-harbour" label={T.harbour.title}>
-      <header><nav ref={tabs} aria-label={T.harbour.all}>{HARBOUR_WINDOWS.map((o) => <button key={o} type="button" disabled={o === "wardrobe" && u.tour} title={o === "wardrobe" && u.tour ? T.tour.notHere : undefined} aria-current={w === o ? "page" : undefined} data-testid={`tab-${o}`} onClick={() => go(o)}>{T.harbour[TITLE[o]!] as string}</button>)}</nav>
-        <span className="ab-marks" title={T.hud.marksLong}><Icon n="mark" size={24} /><b>{marks}</b></span><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="harbour-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
-      <h2>{T.harbour[TITLE[w]!] as string}</h2>
+      <nav className="ab-harbour-nav" aria-label={T.harbour.all}>
+        <ol>{STEPS.map((o, i) => <li key={o}>{tab(o, <b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={18} /> : i + 1}</b>, T.harbour.steps3[i])}</li>)}</ol>
+        <p>{T.harbour.more}</p>
+        <ul>{EXTRAS.map((o) => <li key={o}>{tab(o, <Icon n={TAB_ICON[o]!} size={22} />, T.harbour[TITLE[o]!] as string)}</li>)}</ul>
+      </nav>
+      <header><h2>{T.harbour[TITLE[w]!] as string}</h2>
+        <span className="ab-marks" title={T.hud.marksLong}><Icon n="mark" size={24} /><b>{marks}</b><small>{T.hud.marks}</small></span>
+        {w !== "plan" && <Btn kind="main" data-testid="board-now" onClick={() => aboard(s, u.you)}><Icon n="boat" size={22} />{s.levers.includes(u.you) ? T.harbour.out : T.harbour.in}</Btn>}
+        <Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="harbour-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
       <div className="ab-body">{w === "office" ? <Office s={s} /> : w === "shop" ? <Shop s={s} /> : w === "wardrobe" ? <Wardrobe s={s} p={p} /> : w === "press" ? <Press s={s} p={p} /> : w === "board" ? <Board s={s} /> : <Boat s={s} p={p} />}</div>
     </Plate></div>
   );
@@ -120,16 +132,17 @@ export function HarbourBar() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && crewOf(s.players).some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
   const awake = crewOf(s.players).filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
   if (overlay !== "none" || watching) return null;
-  const show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
+  const ready = stepDone(s, you), show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
   return (
     <>
       {show ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><DayReport onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
-      <div className="ab-boatline"><b>{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
+      <div className="ab-boatline"><b className="ab-next">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
         {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - TIMING.ride - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
+        <ol className="ab-steps">{STEPS.map((o, i) => <li key={o}><button type="button" className={ready[i] ? "ab-done" : i === ready.indexOf(false) ? "ab-now" : ""} data-testid={`step-${o}`} onClick={() => { game.world?.input.unlock(); setUi({ overlay: o }); }}><b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={16} /> : i + 1}</b>{T.harbour.steps3[i]}</button></li>)}</ol>
         {left > 0 && <span role="timer">{fmt(T.harbour.timeLeft, { t: clock(left) })}</span>}
         {idle && <Btn data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn>}
-        <Btn kind="brass" data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="map" size={20} />{T.harbour.all}</Btn></div>
+        <Btn kind="brass" className="ab-plan" aria-label={T.harbour.all} data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="map" size={20} /><span>{T.harbour.all}</span></Btn></div>
     </>
   );
 }

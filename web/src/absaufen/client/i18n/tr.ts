@@ -7,6 +7,9 @@ const row = "Nerede olursa olsun üst üste {goal} kez kazan.", stake = "Birlikt
 export const tr: Texts = {
   title: "ABSAUFEN!",
   subtitle: "Bir kumarhane gemisi batıyor. Siz oynamaya devam ediyorsunuz.",
+  film: { name: "Konu ne?", skip: "Geç", start: "Başlayalım", again: "Tekrar", pause: "Duraklat", play: "Devam", voice: "Sesli oku", back: "Geri",
+    scenes: [["Kumarhane vapuru batıyor.", "Ve siz gemidesiniz. Neyse ki daha biraz sürecek."], ["Borcunuz var.", "Bayan Müren on iki faturanın ödenmesini istiyor, her biri öncekinden yüksek."], ["Bot sizi oraya götürür.", "Her turda limandan vapura gidersiniz."], ["Masalarda fiş kazanırsınız.", "Yaklaşın, bir miktar koyun ve oynayın."], ["Herkes tek kasayı paylaşır.", "Kasadaki fişler faturaya yetmeli."], ["Su sizin saatinizdir.", "Yükselir. Çok yükselince tur biter."], ["Kasa boş mu?", "Küçük işler yapın. Her zaman fiş getirir."], ["Yeterli fiş var mı? Çanı çalın.", "Sonra herkes kolu çeker ve ödersiniz."], ["Artan fişler marka dönüşür.", "Limanda onlarla sonraki tur için yardım alırsınız."], ["On iki kez ödeyin ve özgürsünüz.", "Bir kez yetmezse can simidi kurtarır. İkincisinde batarsınız."]],
+  },
   chipsOnly: "Yalnızca değersiz oyun fişleri. Gerçek para yok, satın alma yok.",
   loud: { loss: ["Anons: {name} kasaya bir servet bağışladı.", "Anons: {name} adlı kişiyi tanıyanlar başka yere baksın.", "Anons: {name} parayı denize düşürdü.", "Anons: {name} bir plan yapmıştı. Kötüydü."], win: ["Anons: {name} kazandı. Lütfen beslemeyin.", "Anons: {name} için konfeti! Bunu kim ödedi?", "Anons: {name} gülüyor. Kasa ağlıyor.", "Anons: {name} için alkış. Kıskançlık lütfen sessizce."] },
   play: { tabs: { things: "Eşyalar", places: "Yerler", ship: "Gemi" }, onBoard: "Bu yalnızca gemide olur. “Yerler” altında bir salon aç.", heal: "Tüm parçaları geri al", suit: "Dalgıç giysisi", events: "Olay başlat", left: "Kalan {time}", run: "Zamanı başlat", freeze: "Zamanı durdur", clock: "Saat", start: "Başlangıç yeri", jump: "Şuraya atla", harbour: "Limana git", halls: "Salon aç", marks: "10 marka ekle", money: "Kasayı ayarla", items: "Eşya al", box: "Alet çantası", hint: "Her şeyi dene, başarı ve kayıt yok", still: "Saat durdu", free: "Sayılmaz", name: "Oyun alanı" },
@@ -24,10 +27,11 @@ export const tr: Texts = {
     invited: "Davetlisin: mürettebat {code}", medals: "Başarılar", guest: "Misafir",
   },
   saves: {
-    title: "Yolculuklarınız", empty: "Boş yer", go: "Devam et: {name}", resume: "Devam et", remove: "Sil", removeSure: "Gerçekten silinsin mi?", solo: "Tek başına", crew: "Mürettebat {code}", round: "Tur {n}", money: "Kasa {money}",
-    full: "Üç yer de dolu. Yenisine başlamak için bir yolculuğu sil.", gone: "Bu yolculuk artık yok.", hint: "Yolculuk her limanda kaydedilir. Başlatan kişiye aittir.",
+    title: "Kayıtlı oyunların", empty: "Boş yer", go: "Devam et: {name}", resume: "Devam et", remove: "Sil", removeSure: "Gerçekten silinsin mi?", solo: "Tek başına", crew: "Mürettebat {code}", round: "Tur {n}", money: "Kasa {money}",
+    full: "Beş yer de dolu. Yenisine başlamak için menüden bir yolculuğu sil.", gone: "Bu yolculuk artık yok.", hint: "Yolculuk her limanda kaydedilir. Başlatan kişiye aittir.",
     endless: "Sonsuz yolculuk", with: "birlikte: {names}", marks: "{n} mark", nameSolo: "Denizde tek başına", nameCrew: "Yolculuk: {name}", name: "Yolculuğun adı", keep: "Kaydet", rename: "Yeniden adlandır: {name}", finale: "Kaptan salonunda",
     others: "Başkalarının gemisinde", of: "Yolculuk sahibi: {name}", back: "Gemiye dön", forget: "Yolculuğu listeden çıkar: {name}",
+    tab: "Kayıt", slot: "Yer {n}", savedAt: "Kaydedildi: {time}", now: "Şimdi kaydet", fresh: "Kaydet ve yeni yolculuk başlat", quit: "Kaydet ve çık", note: "Yenisine başlasan bile bu yolculuk yerini korur. Oyun kendi kendine de kaydeder.",
   },
   rules: { playHint: "Alet çantalı, başarı ve kayıt yok", play: "Oyun alanı", grab: "Arkadaşları tut, taşı ve fırlat", ownHint: "Kimse başkasının bahsine dokunmaz", own: "Yalnızca kendi bahsin",
     title: "Bu yolculuğun kuralları", fixed: "Yola çıktığınız anda kesinleşir.", minutes: "Tur süresi", minute: "{n} dk", noClock: "Saat yok", difficulty: "Zorluk", levels: ["Normal", "Zor", "Aşırı"], money: "Başlangıç parası", moneys: ["Avans", "Yarım fatura", "Tam fatura"], tide: "Saat olmayınca su her bahisle yükselir. Turu kapanış çanıyla kendiniz bitirirsiniz.",
@@ -52,7 +56,7 @@ export const tr: Texts = {
   turn: { title: "Cihazını çevir", text: "Bu gemi yalnızca yatay gider. Böylece güverteyi yeterince görürsün.", go: "Yatay oyna", lock: "Bir şey olmuyor mu? Denetim merkezinden döndürme kilidini kapat." },
   download: {
     title: "İstersen indir", free: "Şart değil: oyun tamamen tarayıcıda çalışır.",
-    store: "Bu cihaza kaydet", size: "Yaklaşık 6 MB. Sonrasında daha hızlı açılır ve internetsiz tek başına oynayabilirsin. Arkadaşlarla oynamak için bağlantı yine gerekir.",
+    store: "Bu cihaza kaydet", size: "Yaklaşık 7 MB. Sonrasında daha hızlı açılır ve internetsiz tek başına oynayabilirsin. Arkadaşlarla oynamak için bağlantı yine gerekir.",
     busy: "Kaydediliyor … %{n}", stored: "Kaydedildi. Tek başına oyun artık internetsiz çalışıyor.", remove: "Cihazdan sil", failed: "Olmadı. Bağlantını ve boş alanı kontrol et.",
     never: "Bu tarayıcı oyunu kaydedemiyor. Yine de oynayabilirsin.",
     app: "Kendi simgesiyle", install: "Uygulama olarak ekle", installed: "Zaten uygulama olarak çalışıyor.",
@@ -114,6 +118,7 @@ export const tr: Texts = {
   parts: { eye: ["Vizör", "Sonrasında bir yara bandı görüşünün sol tarafını kapatır."], mouth: ["Konuşma borusu", "Sesli sohbet yok, gazoz yok, yazışmada yalnızca Blub çıkar."], legs: ["Bacaklıklar", "Yalnızca yuvarlanabilirsin. Yüksek masalara birinin seni taşıması gerekir."] },
   partsMild: { eye: "Yara bandı yerine: ince bir kenar.", mouth: "", legs: "Biraz daha hızlı yuvarlanırsın." },
   harbour: {
+    steps3: ["Görev", "Alışveriş", "Bin"], more: "Ayrıca",
     title: "Yüzen liman", next: "Sırada: tur {n}, {section}", bill: "Fatura: {bill}", close: "Geri",
     office: "Alacaklının ofisi", creditor: "Bayan Müren, ticaret müşaviri", shop: "Denizden çıkanlar dükkânı", wardrobe: "Kıyafet sandığı", press: "Rehin presi", board: "İlan panosu", boat: "Bot", toys: "Oyun köşesi", all: "Liman planı",
     questOffer: "Teklifim", questTake: "Kabul et", questNo: "Reddet", questTaken: "Kabul edildi. Yola çıktığınız anda geçerli.", questNone: "Bugün başka görev yok.", reroll: "Yeniden çek", reward: "Ücret: {n} mark", levels: ["kolay", "orta", "zor"],

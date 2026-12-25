@@ -206,7 +206,7 @@ export abstract class WorldBase {
     if (settings().fps) setUi({ fps: Math.round(fps) });
     const c = settings();
     if (c.quality !== "auto" || c.sharp || document.hidden) return;
-    const min = 0.6;
+    const min = 0.75;
     if (fps < (c.limit === 30 ? 24 : 38) && this.dpr > min) { if (++this.slow >= 2) { this.slow = 0; this.dpr = Math.max(min, this.dpr * 0.8); this.setDpr(this.dpr); if (this.dpr <= 0.8 && c.shadows === "auto") this.key.castShadow = false; } } else this.slow = 0;
   }
   stats() { const i = this.gl.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, corrections: this.corrections, dpr: this.dpr, frames: i.render.frame, shadows: this.key.castShadow ? this.key.shadow.mapSize.x : 0, blobs: this.fx.inUse, exposure: this.gl.toneMappingExposure, smooth: !!this.gl.getContext().getContextAttributes()?.antialias }; }

@@ -6,6 +6,9 @@ const row = "在任意赌台连赢{goal}次。", stake = "全队合计下注账�
 export const zhHans: Texts = {
   title: "ABSAUFEN!",
   subtitle: "赌场蒸汽船正在下沉，你们还在继续玩。",
+  film: { name: "这是什么游戏？", skip: "跳过", start: "出发", again: "再看一遍", pause: "暂停", play: "播放", voice: "朗读", back: "返回",
+    scenes: [["赌场轮船正在下沉。", "而你们就在船上。好在还要一会儿。"], ["你们欠了债。", "海鳗夫人要收十二张账单，一张比一张高。"], ["小艇送你们过去。", "每一轮都从港口驶向轮船。"], ["在赌桌上赢取筹码。", "走过去，下注，开始玩。"], ["大家共用一个钱箱。", "钱箱里的筹码必须够付账单。"], ["水位就是时钟。", "水会上涨。涨得太高，这一轮就结束。"], ["钱箱空了？", "做些小活儿，总能拿到筹码。"], ["筹码够了？敲响船钟。", "然后大家一起拉杆付款。"], ["剩下的会变成马克。", "可以在港口购买下一轮的帮手。"], ["付清十二次，你们就自由了。", "第一次不够，救生圈会救你们。第二次就沉没了。"]],
+  },
   chipsOnly: "只用毫无价值的游戏筹码。没有真钱，也没有购买。",
   loud: { loss: ["船上广播：{name}向庄家捐了一大笔钱。", "船上广播：认识{name}的人请移开视线。", "船上广播：{name}的钱掉进海里了。", "船上广播：{name}有个计划。是个坏计划。"], win: ["船上广播：{name}赢了。请勿投喂。", "船上广播：给{name}撒彩纸！这是谁付的钱？", "船上广播：{name}在笑，庄家在哭。", "船上广播：为{name}鼓掌。嫉妒请小声。"] },
   play: { tabs: { things: "物品", places: "地点", ship: "船" }, onBoard: "只能在船上使用。请在“地点”中打开一个大厅。", heal: "取回所有部件", suit: "潜水服", events: "触发事件", left: "剩余{time}", run: "恢复时间", freeze: "停止时间", clock: "时钟", start: "起点", jump: "跳到", harbour: "去港口", halls: "打开大厅", marks: "加10枚代币", money: "设定钱箱", items: "取得物品", box: "工具箱", hint: "随便试，没有成就和存档", still: "时钟已停", free: "不计成绩", name: "游乐场" },
@@ -23,10 +26,11 @@ export const zhHans: Texts = {
     invited: "你收到邀请：船队 {code}", medals: "成就", guest: "访客",
   },
   saves: {
-    title: "你们的航程", empty: "空位", go: "继续：{name}", resume: "继续", remove: "删除", removeSure: "确定删除？", solo: "单人", crew: "船队 {code}", round: "第{n}轮", money: "钱箱 {money}",
-    full: "三个位置都满了。删除一段航程才能重新开始。", gone: "这段航程已经不存在了。", hint: "每次靠港都会存档。航程属于开始它的人。",
+    title: "存档", empty: "空位", go: "继续：{name}", resume: "继续", remove: "删除", removeSure: "确定删除？", solo: "单人", crew: "船队 {code}", round: "第{n}轮", money: "钱箱 {money}",
+    full: "五个位置都满了。请在菜单里删除一段航程，再开始新的。", gone: "这段航程已经不存在了。", hint: "每次靠港都会存档。航程属于开始它的人。",
     endless: "无尽航程", with: "同行：{names}", marks: "{n}枚马克", nameSolo: "独自出海", nameCrew: "与{name}同行", name: "航程名称", keep: "保存", rename: "重命名：{name}", finale: "在船长厅",
     others: "在别人的船上", of: "{name}的航程", back: "回到船上", forget: "从列表中移除{name}的航程",
+    tab: "存档", slot: "位置{n}", savedAt: "保存时间：{time}", now: "立即保存", fresh: "保存并开始新航程", quit: "保存并退出", note: "即使开始新的航程，这段航程也会留在原位。游戏也会自动保存。",
   },
   rules: { playHint: "有工具箱，没有成就和存档", play: "游乐场", grab: "抓、抱、扔伙伴", ownHint: "谁也不能碰别人的注", own: "只能动自己的注",
     title: "本次航程的规则", fixed: "一旦启航就不能再改。", minutes: "每轮时间", minute: "{n}分钟", noClock: "不计时", difficulty: "难度", levels: ["普通", "困难", "极限"], money: "初始资金", moneys: ["预付金", "半张账单", "整张账单"], tide: "不计时的时候，每次下注都会让水位上升。你们自己敲响打烊钟来结束这一轮。",
@@ -51,7 +55,7 @@ export const zhHans: Texts = {
   turn: { title: "请把设备横过来", text: "这艘船只能横着开。这样才能看清甲板。", go: "横屏游玩", lock: "没有反应？请在控制中心关闭屏幕旋转锁定。" },
   download: {
     title: "想下载也可以", free: "不必下载：游戏完全在浏览器里运行。",
-    store: "保存到这台设备", size: "约6 MB。之后启动更快，单人游戏不需要网络。和朋友一起玩仍然需要连接。",
+    store: "保存到这台设备", size: "约7 MB。之后启动更快，单人游戏不需要网络。和朋友一起玩仍然需要连接。",
     busy: "正在保存 … {n}%", stored: "已保存。单人游戏现在可以离线玩了。", remove: "从设备删除", failed: "没有成功。请检查网络和剩余空间。",
     never: "这个浏览器无法保存游戏，但你照样可以玩。",
     app: "使用独立图标", install: "添加为应用", installed: "已经作为应用运行。",
@@ -113,6 +117,7 @@ export const zhHans: Texts = {
   parts: { eye: ["观察窗", "之后，一块创可贴会挡住你左边的视野。"], mouth: ["传声筒", "没有语音聊天，没有汽水，文字聊天只会显示“咕噜”。"], legs: ["裤腿", "你只能滚动。要上高台，得有人抬你过去。"] },
   partsMild: { eye: "没有创可贴，只有一道窄边。", mouth: "", legs: "你滚得稍快一点。" },
   harbour: {
+    steps3: ["委托", "购物", "上船"], more: "其他",
     title: "漂浮港口", next: "接下来：第{n}轮，{section}", bill: "账单：{bill}", close: "返回",
     office: "债主办公室", creditor: "商务顾问海鳗夫人", shop: "漂流物商店", wardrobe: "衣箱", press: "典当压机", board: "布告栏", boat: "小艇", toys: "游乐角", all: "港口平面图",
     questOffer: "我的委托", questTake: "接受", questNo: "拒绝", questTaken: "已接受。启航后开始计算。", questNone: "今天没有别的委托了。", reroll: "重新抽取", reward: "报酬：{n}枚马克", levels: ["简单", "中等", "困难"],
