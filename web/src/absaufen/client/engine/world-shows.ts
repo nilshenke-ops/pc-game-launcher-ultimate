@@ -50,7 +50,7 @@ export abstract class WorldShows extends WorldHands {
     switch (m.fx) {
       case "guest_say": if (m.to) this.guests.say(m.to, m.n ?? 0, this.time); break;
       case "cash": { const who = ui().state?.players.find((p) => p.id === m.pid); if (who && m.n) pushCash(who.id, who.name, m.n); break; }
-      case "won": if (at) this.fx.coins(at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 18 : 7); this.guests.react("cheer", at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 8 : 4.5, this.time, 1.6); this.great("win", m, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.small); break;
+      case "won": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) this.fx.coins(at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 18 : 7); this.guests.react("cheer", at, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.good ? 8 : 4.5, this.time, 1.6); this.great("win", m, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.small); break;
       case "lose": this.great("loss", m, (m.n ?? 0) >= (ui().state?.bill ?? 1) * MOMENTS.small); break;
       case "bouncer": { const id = m.pid; this.guests.chase(() => (id === ui().you ? this.body : this.remotes.get(id ?? "") ?? null), this.time, CROWD.bouncerSeconds); break; }
       case "hat_off": if (at) this.fx.burst(at, 8, PAL.cream, 1.6); if (you) this.hands?.trigger("grab"); break;
@@ -66,8 +66,8 @@ export abstract class WorldShows extends WorldHands {
       case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;
       case "hush": this.hushUntil = this.time + MOMENTS.hushSeconds; this.sound.hush(MOMENTS.hushSeconds); break;
-      case "bigwin": if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
-      case "jackpot": if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
+      case "bigwin": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
+      case "jackpot": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
       case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); this.proclaim("loss", m.pid); if (you) this.shake = 0.4; break;
       case "broke": this.gloomUntil = this.time + 3.5; for (const r of this.remotes.values()) r.avatar.feel("sad", 6); break;
       case "flood1": case "flood2": this.shake = 1; break;

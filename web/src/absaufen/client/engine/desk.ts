@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { BOILER, CHESTS, CRABS, COLORS, crossingFactor, minesFactor, towerFactor, type GameId } from "../../shared/balance";
-import { deskAt, TABLE_SOLID } from "../../shared/level";
+import { deskAt, LEAN, TABLE_SOLID } from "../../shared/level";
 import type { Desk, TableState } from "../../shared/protocol";
 import { ALL, BIG, bigs, CRANK, FIELDS, FLAG, FUSE, KEYS, PANEL, POKER_LEVER, PUMP, stakeOf, VALVE, type Purse } from "../../shared/spots";
 import { factor, fmt, gameName, money, odds, PICK_PAYS, T } from "../i18n";
@@ -143,7 +143,11 @@ export class DeskView {
   /** the brass plate is being read */ reading = false;
   constructor(private c: ViewCtx, private game: GameId, root: THREE.Group) {
     const [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H, s = c.sheets;
-    const solid = new THREE.Mesh(s.shared(`desk:${game}`, () => body(game)), c.mat); solid.castShadow = solid.receiveShadow = true; root.add(solid, this.group);
+    const solid = new THREE.Mesh(s.shared(`desk:${game}`, () => body(game)), c.mat); solid.castShadow = solid.receiveShadow = true;
+    // the console stays upright, also at a table that is tipped toward the player
+    const upright = new THREE.Group();
+    if (LEAN[game]) { const at = root.position; upright.matrixAutoUpdate = false; upright.matrix.copy(root.matrix).invert().multiply(new THREE.Matrix4().makeTranslation(at.x, at.y, at.z)); }
+    upright.add(solid, this.group); root.add(upright);
     const cv = document.createElement("canvas"); cv.width = Math.round(W * PX); cv.height = Math.round(H * PX); this.g = cv.getContext("2d")!; this.tex = new THREE.CanvasTexture(cv); this.tex.colorSpace = THREE.SRGBColorSpace; slanted(this.tex);
     this.mat = new THREE.MeshBasicMaterial({ map: this.tex, vertexColors: true, toneMapped: false });
     this.mat.onBeforeCompile = (o) => {
@@ -157,6 +161,7 @@ export class DeskView {
     this.lid.position.set(ALL.u, ALL.v + ALL.r, 0.02); this.keys.add(this.lid); this.lid.renderOrder = 3;
     this.screen.mesh.position.set(cx, top + 0.262, cz + back - 0.047); this.screen.mesh.rotation.x = -0.16;
     this.plate = new THREE.Mesh(s.shared("desk:plate", () => new THREE.PlaneGeometry(PLATE.w, PLATE.h)), s.material(`plate:${game}`, PLATE.px, Math.round((PLATE.px * PLATE.h) / PLATE.w), (g, w, h) => plate(g, w, h, game)));
+    this.plate.material = (this.plate.material as THREE.Material).clone(); // each plate comes forward on its own
     this.gear = gearOf(c, game); for (const x of new Set(Object.values(this.gear))) root.add(x.mesh);
     this.group.add(this.keys, this.screen.mesh, this.plate);
   }
@@ -166,7 +171,7 @@ export class DeskView {
     this.pulse.set(id, 1); this.turns.set(id, (this.turns.get(id) ?? 0) + 1);
   }
   private moved(id: string) { return Math.max(this.pulse.get(id) ?? 0, this.grip?.id === id ? this.grip.k : 0); }
-  tick(t: TableState, d: Desk, p: Purse, now: number, dt: number, far: number, hot: string) {
+  tick(t: TableState, d: Desk, p: Purse, now: number, dt: number, far: number, hot: string, eye: THREE.PerspectiveCamera) {
     this.group.visible = far < 26; this.keys.visible = far < 13; this.plate.visible = far < 16;
     for (const [k, v] of this.pulse) { const n = v - dt * 4.5; if (n <= 0) this.pulse.delete(k); else this.pulse.set(k, n); }
     for (const [id, g] of Object.entries(this.gear)) if (id !== "crank" && (id !== "go" || !this.gear.draw || t.state !== "running") && (id !== "draw" || t.state === "running")) g.move(this.moved(id), this.turns.get(id) ?? 0);
@@ -183,9 +188,23 @@ export class DeskView {
       if (face !== this.face) { this.face = face; this.paint(b, !!d.all); }
     }
     this.show(t, d, p, now);
-    // reading: the plate comes closer and grows
-    this.big += ((this.reading ? 1 : 0) - this.big) * Math.min(1, dt * 8); const a = plateAt(this.game), k = 1 + this.big * 0.65;
-    this.plate.scale.setScalar(k); this.plate.position.set(a[0], a[1] + this.big * 0.18, a[2] + this.big * 0.25); this.plate.rotation.x = -0.14 + this.big * 0.1;
+    this.lookAtPlate(dt, eye);
+  }
+  private rest = new THREE.Vector3(); private near = new THREE.Vector3(); private turn = new THREE.Quaternion(); private lean = new THREE.Quaternion();
+  /** Whoever looks at the rules gets them right before their eyes, as large as the picture allows: on every screen. */
+  private lookAtPlate(dt: number, eye: THREE.PerspectiveCamera) {
+    const a = plateAt(this.game); this.group.updateWorldMatrix(true, false);
+    this.group.localToWorld(this.rest.set(a[0], a[1], a[2])); eye.getWorldPosition(this.near);
+    const away = this.near.distanceTo(this.rest), to = this.rest.sub(this.near).normalize(), angle = to.angleTo(eye.getWorldDirection(this.near));
+    this.reading = this.plate.visible && away < 3.4 && angle < (this.big > 0.5 ? 0.3 : 0.17);
+    this.big += ((this.reading ? 1 : 0) - this.big) * Math.min(1, dt * 8); if (this.big < 0.002) this.big = 0;
+    const m = this.plate.material as THREE.Material; m.depthTest = this.big < 0.05; this.plate.renderOrder = this.big < 0.05 ? 0 : 20;
+    this.plate.position.set(a[0], a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
+    if (!this.big) return;
+    const tan = Math.tan((eye.fov * Math.PI) / 360), dist = Math.max(PLATE.h / (1.34 * tan), PLATE.w / (1.34 * tan * eye.aspect));
+    eye.getWorldPosition(this.near).addScaledVector(eye.getWorldDirection(this.rest), dist).addScaledVector(this.rest.set(0, 1, 0).applyQuaternion(eye.getWorldQuaternion(this.lean)), -tan * dist * 0.13); // below the display at the top
+    this.group.worldToLocal(this.near); this.turn.copy(this.group.getWorldQuaternion(this.lean).invert()).multiply(eye.getWorldQuaternion(this.lean));
+    this.plate.position.lerp(this.near, this.big); this.plate.quaternion.slerp(this.turn, this.big);
   }
   private paint(b: ReturnType<typeof bigs>, all: boolean) {
     const g = this.g, cw = this.g.canvas.width, ch = this.g.canvas.height, X = (u: number) => (u + PANEL.w) * PX, Y = (v: number) => ch - v * PX;

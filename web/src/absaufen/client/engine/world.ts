@@ -90,6 +90,41 @@ export class World extends WorldShows {
     this.chores.set(id, { mesh, pos: new THREE.Vector3(x, y, z), kind, spray: 0 });
   }
 
+  private signAt = new THREE.Vector3();
+  /** Words that float over a table stay whole inside the picture and below the display at the top. */
+  private keepInView(sprite: THREE.Sprite) {
+    if (!sprite.visible || !sprite.parent) return;
+    const c = this.camera, tan = Math.tan((c.fov * Math.PI) / 360), high = window.innerHeight;
+    sprite.getWorldPosition(this.signAt).applyMatrix4(c.matrixWorldInverse);
+    const depth = -this.signAt.z; if (depth < 0.6 || depth > 14) return;
+    const sx = depth * tan * c.aspect, sy = depth * tan, x = this.signAt.x / sx, y = this.signAt.y / sy, w = sprite.scale.x / 2 / sx, h = sprite.scale.y / 2 / sy;
+    if (Math.abs(x) > 1.25 || y < -1.2 || y > 2) return; // not looking there
+    const top = 1 - (2 * (high < 560 ? 92 : 112)) / high, nx = w > 0.97 ? 0 : Math.max(-0.97 + w, Math.min(0.97 - w, x)), ny = Math.min(y, top - h);
+    if (nx === x && ny === y) return;
+    sprite.userData.at = sprite.position.clone();
+    sprite.position.copy(sprite.parent.worldToLocal(this.signAt.set(nx * sx, ny * sy, -depth).applyMatrix4(c.matrixWorld)));
+  }
+  /** Only a few names at a time: those looked at and the nearest, whole inside the picture and never one on another. */
+  private sortSigns() {
+    const c = this.camera, tan = Math.tan((c.fov * Math.PI) / 360), list: { sign: THREE.Sprite; x: number; y: number; w: number; h: number; rank: number }[] = [];
+    c.updateMatrixWorld();
+    for (const v of this.views.values()) {
+      const sign = v.sign; if (!sign.visible) continue;
+      sign.visible = false;
+      sign.getWorldPosition(this.signAt).applyMatrix4(c.matrixWorldInverse); const depth = -this.signAt.z; if (depth < 1) continue;
+      const x = this.signAt.x / (depth * tan * c.aspect), y = this.signAt.y / (depth * tan), w = sign.scale.x / 2 / (depth * tan * c.aspect), h = sign.scale.y / 2 / (depth * tan);
+      if (Math.abs(x) + w > 0.98 || y + h > 0.7 || y - h < -0.9) continue; // never cut off, never under the display at the top
+      list.push({ sign, x, y, w, h, rank: Math.abs(x) * 14 + depth });
+    }
+    list.sort((a, b) => a.rank - b.rank);
+    const shown: typeof list = [];
+    for (const a of list) {
+      if (shown.length >= 4) break;
+      if (shown.some((b) => Math.abs(a.x - b.x) < a.w + b.w + 0.03 && Math.abs(a.y - b.y) < a.h + b.h + 0.03)) continue;
+      a.sign.visible = true; shown.push(a);
+    }
+  }
+
   message(m: ServerMessage) {
     switch (m.t) {
       case "welcome":
@@ -207,13 +242,16 @@ export class World extends WorldShows {
     this.updateProps(now - INTERP_MS / 1000, dt);
     if (s) for (const t of s.tables) {
       const v = this.views.get(t.id); if (!v) continue;
+      for (const x of [v.big, v.who]) if (x.userData.at) { x.position.copy(x.userData.at as THREE.Vector3); delete x.userData.at; }
       v.tick(t, now, dt);
       // the sign helps to find a table; next to it the button already says the name
       if (ui().table === t.id) v.who.visible = false;
       const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z);
       v.root.visible = this.kind === "run" && Math.abs(v.root.position.y - this.camera.position.y) < 7; // only the tables of this hall
-      v.sign.visible = ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(2.6, far / 8))); // readable right across the hall
+      v.sign.visible = v.root.visible && ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(2.2, far / 9))); // readable right across the hall
     }
+    this.sortSigns();
+    for (const v of this.views.values()) if (v.root.visible) for (const x of [v.who, v.big]) this.keepInView(x);
     this.updateGuests(s, now, dt);
     this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid));
     this.updateChores(s, now, dt);

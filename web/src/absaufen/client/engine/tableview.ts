@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { COLORS } from "../../shared/balance";
-import type { TableSpot } from "../../shared/level";
+import { LEAN, TABLE_SOLID, type TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
 import { fmt, gameName, money, T } from "../i18n";
 import { primitive, type Assets } from "./assets";
@@ -80,6 +80,8 @@ export abstract class TableView {
   private boards: { dispose(): void }[] = [];
   constructor(protected c: ViewCtx, public spot: TableSpot, signY: number, bigY: number) {
     this.root.position.set(spot.x, spot.y, spot.z);
+    const lean = LEAN[spot.game];
+    if (lean) { this.root.matrixAutoUpdate = false; this.root.matrix.set(1, 0, 0, spot.x, 0, 1, -lean, spot.y + lean * TABLE_SOLID[spot.game][1], 0, 0, 1, spot.z, 0, 0, 0, 1); this.root.matrixWorldNeedsUpdate = true; }
     this.sign = new TextSprite({ size: 0.3, font: "AbsaufenDisplay, serif", back: PAL.night, border: PAL.brass, color: PAL.cream });
     this.sign.position.y = signY; this.sign.set(gameName(spot.game));
     this.big = new TextSprite({ size: 0.4, depthTest: false }); this.big.renderOrder = 5;

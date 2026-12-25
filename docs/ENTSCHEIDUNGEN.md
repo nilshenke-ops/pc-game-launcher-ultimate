@@ -147,3 +147,9 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **„Jetzt speichern“ geht auch mitten in der Runde:** Der Server legt den Stand sofort ab und bestätigt erst danach. Nur wer die Fahrt gestartet hat, kann das, höchstens alle zwei Sekunden.
 - **Zurückladen gibt es nicht:** Eine Fahrt geht dort weiter, wo sie zuletzt war. Sonst ließe sich jeder verlorene Einsatz durch Neuladen ungeschehen machen.
 - **Sind alle fünf Plätze belegt,** muss man selbst eine Fahrt löschen. Das Spiel löscht keine von allein.
+
+## Teil 3: Sichtfehler
+
+- **Flache Tische werden geneigt statt tiefergelegt,** weil man sonst bei gleicher Augenhöhe weiter nach unten schauen müsste und die Hände das Feld verdecken würden.
+- **Höchstens vier Tischnamen auf einmal,** die angeschauten und nächsten zuerst: Mehr lässt sich nicht ohne Überlappen lesen.
+- **Die Regeltafel kommt durch Hinschauen,** nicht erst durch Zielen mit dem Fadenkreuz, damit es auch mit der einfachen Bedienung am Handy klappt.

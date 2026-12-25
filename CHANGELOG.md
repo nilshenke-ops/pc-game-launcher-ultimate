@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.259.0 – 2026-12-25
+
+### Verbessert
+- ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.
+- ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.
+- ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.
+- ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt.
+
+### Behoben
+- ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.
+- ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.
+- ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten.
+
 ## 3.258.0 – 2026-12-25
 
 ### Neu

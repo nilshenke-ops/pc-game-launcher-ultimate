@@ -93,7 +93,7 @@ class BaccaratView extends TableView {
       const names = T.picks.baccarat!, x = [0, 2, 1], pay = [BACCARAT.crew, BACCARAT.kraken, BACCARAT.tie], back = ["#8E3B2C", "#6B2C52", "#1C5E57"];
       names.forEach((n, i) => { g.fillStyle = back[i]; g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect(x[i] * (w / 3) + 8, 8, w / 3 - 16, h - 16, 24); g.fill(); g.stroke(); label(g, n, (x[i] + 0.5) * (w / 3), h * 0.38, 54, PAL.cream, w / 3 - 50); label(g, `×${short(pay[i])}`, (x[i] + 0.5) * (w / 3), h * 0.7, 40, GOLD); });
     });
-    f.position.set(0, 0.965, 0.45);
+    f.position.set(0, 1.0, 0.45);
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const live = t.state === "running" || t.state === "show", e = t.state === "show" ? 99 : now - t.startedAt, want: WantedCard[] = [], order = [0, 1.2, 3.1];
@@ -106,7 +106,7 @@ class BaccaratView extends TableView {
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && t.result !== undefined;
     if (t.state === "show" && t.result !== undefined) this.big.set(T.picks.baccarat![t.result], GOLD);
     if (entered && t.state === "show") this.c.fx.burst(this.world(t.result === 1 ? 0.78 : t.result === 0 ? -0.78 : 0, 1.4, -0.3), 18, PAL.brass, 3);
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick], y: 0.98, z: 0.62, pid: b.pid, amount: b.amount })));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick], y: 1.012, z: 0.62, pid: b.pid, amount: b.amount })));
   }
 }
 

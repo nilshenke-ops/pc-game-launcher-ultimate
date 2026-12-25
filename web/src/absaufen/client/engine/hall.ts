@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { useAlbum } from "../album";
-import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, type Level, type Ramp } from "../../shared/level";
+import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, LEAN, leanBy, type Level, type Ramp } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { money, T } from "../i18n";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
@@ -142,7 +142,17 @@ export class Hall {
       if (c.index) clear.push({ geo: c, matrix: m });
     };
     for (const o of this.level.decor) if (hallOf(o.y) === d) model(o.model, at(o.x, o.y, o.z, o.rot, o.model === "x_vent" && o.x < 0 ? -1 : 1), o.x, o.z);
-    for (const t of this.level.tables) if (t.deck === d) model(`table_${t.game}`, at(t.x, t.y, t.z), t.x, t.z);
+    const tipped = new Map<string, THREE.BufferGeometry>(); // the flat tables stand with their top toward the player
+    for (const t of this.level.tables) if (t.deck === d) {
+      const name = `table_${t.game}`, m = at(t.x, t.y, t.z);
+      if (!LEAN[t.game] || !this.assets.has(name)) { model(name, m, t.x, t.z); continue; }
+      for (const half of ["without", "only"] as const) {
+        let g = tipped.get(name + half);
+        if (!g && !this.assets.geometry(name, half).index) continue;
+        if (!g) { g = this.own(this.assets.geometry(name, half).clone()); const v = g.getAttribute("position"); for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) + leanBy(t.game, v.getY(i), v.getZ(i))); tipped.set(name + half, g); }
+        if (half === "only") clear.push({ geo: g, matrix: m }); else put(t.x, t.z, { geo: g, matrix: m });
+      }
+    }
     const kit = (x: number, z: number, f: (k: Kit) => void) => { const k = new Kit(); f(k); if (!k.empty) put(x, z, { geo: this.own(k.done()) }); };
 
     const bulbs: [number, number, number][] = [];
@@ -209,7 +219,7 @@ export class Hall {
     const d = this.deck, c = LOOKS_OF[d].carpet;
     if (d === 0 || d === 1) for (const z of [9, 2, -5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
     if (d === 0 || d === 1) for (const [x, h, z] of HANGING[d].filter((l) => l[6])) kit(x, z, (k) => { k.to(x, y + h, z); k.cyl(0.02, 0.02, 3, 0, 1.8, 0, "#FFF8EA", "matte", 5); if (d === 0) { for (let i = 0; i < 5; i++) k.cyl(0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.18, 0, 0.36 - i * 0.18, 0, i % 2 ? "#FFE9B8" : "#FF9A6A", "glow", 14); k.cyl(0.2, 0.2, 0.08, 0, 0.5, 0, "#FFC53A", "brass"); } else { k.add(new THREE.CylinderGeometry(0.18, 0.75, 0.5, 18, 1, true), "#FF7A2F", 0, 0.3, 0).cyl(0.4, 0.4, 0.06, 0, 0.1, 0, "#FFE9B0", "glow"); } });
-    if (d === 2) kit(0, 0, (k) => { k.to(0, y + 6.6, 1.4); k.cyl(0.05, 0.05, 5, 0, 3, 0, "#FFCB52", "brass", 6); for (const [r, h, n] of [[2.3, 0, 16], [1.6, 0.9, 12], [0.9, 1.7, 8]]) { k.ring(r, 0.09, 0, h, 0, "#FFCB52", "brass"); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r; k.cyl(0.06, 0.06, 0.3, x, h + 0.22, z, "#FFF8EA", "matte", 6).ball(0.1, x, h + 0.44, z, "#FFE9A8", "glow", 0.8, 1.4, 0.8, 6).ball(0.12, x, h - 0.28, z, "#E9D8FF", "glow", 0.8, 1.5, 0.8, 6); } } k.ball(0.45, 0, -0.4, 0, "#F4E4FF", "glow", 1, 1.2, 1); });
+    if (d === 2) kit(0, 0, (k) => { k.to(0, y + 6.6, 1.4); k.cyl(0.05, 0.05, 5, 0, 3, 0, "#FFCB52", "brass", 6); for (const [r, h, n] of [[2.3, 0, 16], [1.6, 0.9, 12], [0.9, 1.7, 8]]) { k.ring(r, 0.09, 0, h, 0, "#FFCB52", "brass"); k.ring(r - 0.14, 0.04, 0, h - 0.1, 0, "#C9438F", "matte"); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, jewel = ["#3FD6E8", "#FF5FA8", "#8E6BFF"][i % 3]; k.cyl(0.11, 0.07, 0.08, x, h + 0.08, z, "#FFCB52", "brass", 8).cyl(0.045, 0.045, 0.26, x, h + 0.24, z, "#7B2D8E", "matte", 6).ball(0.08, x, h + 0.45, z, "#FF9A2F", "glow", 0.8, 1.6, 0.8, 6).cyl(0.012, 0.012, 0.2, x, h - 0.16, z, "#FFCB52", "brass", 4).ball(0.11, x, h - 0.36, z, jewel, "brass", 0.8, 1.6, 0.8, 4); } } k.ball(0.42, 0, -0.35, 0, "#FFCB52", "brass", 1, 1.15, 1).ring(0.43, 0.06, 0, -0.35, 0, "#C9438F", "matte").ball(0.16, 0, -0.95, 0, "#3FD6E8", "brass", 0.8, 1.5, 0.8, 4); });
     if (d === 3) for (const [x, h, z, col] of HANGING[3]) kit(x, z, (k) => { k.to(x, y + h, z); k.add(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 0, 0, "glow").add(new THREE.TorusGeometry(0.8, 0.12, 6, 18), "#FFFFFF", 0, 0, 0, "glow", Math.PI / 2); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; k.cyl(0.05, 0.02, 1.5 + (i % 3) * 0.4, Math.sin(a) * 0.5, -0.8 - (i % 3) * 0.2, Math.cos(a) * 0.5, col, "glow", 5, 0.1 * Math.cos(a), 0, -0.1 * Math.sin(a)); } for (const s of [-1, 1]) k.ball(0.17, s * 0.28, 0.25, 0.72, "#fff").ball(0.09, s * 0.28, 0.25, 0.86, "#10202B"); });
   }
   private bulbs(list: [number, number, number][]) {
