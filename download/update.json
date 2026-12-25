@@ -1,31 +1,34 @@
 {
-  "version": "3.259.0",
+  "version": "3.260.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion.exe",
-  "size": 175708898,
-  "sha256": "ba2b21448f3533cc36c3e2840d8610031a5e056e35afb3098bc1d7a6981834d6",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion.exe",
+  "size": 175740642,
+  "sha256": "c12bc588e3347941804c88576cf7d29b5985b14b893f46e5256cea5a2b15295e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.259.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion-3.259.0-win-x64.zip",
-    "size": 152467319,
-    "sha256": "bce0e17cc5d2e673543315e5c51cff9378d278eea81999dcfcf854bd36427394"
+    "fileName": "PCGameLauncherCompanion-3.260.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion-3.260.0-win-x64.zip",
+    "size": 152485611,
+    "sha256": "7972615d9cdbbb7e7e2aa24a1801928623bd1cba01d231adc3576a4bf2fd79ec"
   },
-  "notes": "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen. · ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn. · ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
+  "notes": "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form. · Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift. · Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.",
-      "ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.",
-      "ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
-      "ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt."
+    "neu": [
+      "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form.",
+      "Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift.",
+      "Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
+      "Gezeitenwerk: Der Pegelmesser zeigt an Band, Lift oder Rohr Menge pro Minute, Auslastung und Verlauf.",
+      "Gezeitenwerk: U hält die Vorschau fest. Danach schiebst du sie in Schritten von 0,1, 0,5 oder 1 m.",
+      "Gezeitenwerk: Mit Umschalt wertest du eine ganze Strecke auf einmal auf, auch wieder rückgängig."
     ],
-    "behoben": [
-      "ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.",
-      "ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.",
-      "ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten."
-    ]
+    "verbessert": [
+      "Gezeitenwerk: Reihen baust du in alle drei Richtungen, mit Anzahl und Gesamtkosten.",
+      "Gezeitenwerk: Beim Bauen siehst du Bestand, Strombedarf und freie Leistung. Passt etwas nicht, steht die Lösung dabei.",
+      "Gezeitenwerk: Schilder zeigen ihren Text jetzt in der Welt.",
+      "Gezeitenwerk: Am Handy gibt es große Tasten für Höhe, Festhalten, Schieben und Linienform."
+    ],
+    "behoben": []
   },
-  "signature": "tsYNMukeLYXLiYyfO/J7F/rZAjsNGYPI+9Wq9DN6PJCfnPbVGPhz6btDh15e8W5UJZsKWwWz2PBchfamq51s2A=="
+  "signature": "6gbM+6HY8ysi6IEWw1hB2djCcAHCNLkb+WAzSC4aXocevC4Vn/j8wtSdnv8BJ+hIc1NkBO3lYtssvXTCxm+wvg=="
 }

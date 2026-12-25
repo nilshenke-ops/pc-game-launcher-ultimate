@@ -1,5 +1,39 @@
 [
   {
+    "version": "3.260.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion.exe",
+    "size": 175740642,
+    "sha256": "c12bc588e3347941804c88576cf7d29b5985b14b893f46e5256cea5a2b15295e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.260.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.260.0/PCGameLauncherCompanion-3.260.0-win-x64.zip",
+      "size": 152485611,
+      "sha256": "7972615d9cdbbb7e7e2aa24a1801928623bd1cba01d231adc3576a4bf2fd79ec"
+    },
+    "notes": "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form. · Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift. · Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
+    "changes": {
+      "neu": [
+        "Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form.",
+        "Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift.",
+        "Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.",
+        "Gezeitenwerk: Der Pegelmesser zeigt an Band, Lift oder Rohr Menge pro Minute, Auslastung und Verlauf.",
+        "Gezeitenwerk: U hält die Vorschau fest. Danach schiebst du sie in Schritten von 0,1, 0,5 oder 1 m.",
+        "Gezeitenwerk: Mit Umschalt wertest du eine ganze Strecke auf einmal auf, auch wieder rückgängig."
+      ],
+      "verbessert": [
+        "Gezeitenwerk: Reihen baust du in alle drei Richtungen, mit Anzahl und Gesamtkosten.",
+        "Gezeitenwerk: Beim Bauen siehst du Bestand, Strombedarf und freie Leistung. Passt etwas nicht, steht die Lösung dabei.",
+        "Gezeitenwerk: Schilder zeigen ihren Text jetzt in der Welt.",
+        "Gezeitenwerk: Am Handy gibt es große Tasten für Höhe, Festhalten, Schieben und Linienform."
+      ],
+      "behoben": []
+    },
+    "signature": "6gbM+6HY8ysi6IEWw1hB2djCcAHCNLkb+WAzSC4aXocevC4Vn/j8wtSdnv8BJ+hIc1NkBO3lYtssvXTCxm+wvg=="
+  },
+  {
     "version": "3.259.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1461,35 +1495,5 @@
       "behoben": []
     },
     "signature": "eBBsCJj+Q/eL8zqCHIAza1904AbOaN4SLKC/Xnc87wspuyZZCAU9cymsYiizppx19Psa4XhOhfqigiQ0PwwCvg=="
-  },
-  {
-    "version": "3.213.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion.exe",
-    "size": 110091904,
-    "sha256": "9f3c3b01a93d19fbce397d8c5468cbd6399b9efa4b2d2f1bd67db0b700d7897c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.213.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.213.0/PCGameLauncherCompanion-3.213.0-win-x64.zip",
-      "size": 104352866,
-      "sha256": "0b182090ab21e2de55471eca4d626409d6816e241ba977fa2c0362f978e69dbb"
-    },
-    "notes": "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan. · **Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen. · **Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
-    "changes": {
-      "neu": [
-        "**Nullpegel – zweite Karte „Werft“:** Trockendock im Morgenlicht mit Schiffsrumpf, Portalkran, Schiffbauhalle, Helling und Segelhaus. Beim Einrichten wählst du die Karte mit kleinem Plan."
-      ],
-      "verbessert": [
-        "**Nullpegel – Waffen:** alle Langwaffen neu modelliert, mit echten Umrissen, Zielfernrohren, Verschlüssen und Magazinen.",
-        "**Nullpegel – Bots:** bleiben kaum noch hängen, und Verteidiger greifen ein, wenn jemand am Resonator arbeitet.",
-        "**Nullpegel – Balance:** Angriff und Verteidigung gewinnen in Bot-Matches auf beiden Karten etwa gleich oft."
-      ],
-      "behoben": [
-        "**Nullpegel:** Spieler werden nicht mehr in Wandecken gedrückt; die Beschriftung der Weste überdeckt die Zahl nicht mehr."
-      ]
-    },
-    "signature": "eZE8QFIk4PV/MwXRl74OAhqHQAg8hykZqOriK04SCfiJz6tbOmEhJzNnSyrtWjJ7fBE0dg7+IcHMDXtpxtn0OQ=="
   }
 ]
