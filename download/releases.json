@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.254.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion.exe",
+    "size": 175490274,
+    "sha256": "355215e057e88f9242fcb3f17bfd696f4d1f97aa2c84f1b0a2acb66c901a26b7",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.254.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion-3.254.0-win-x64.zip",
+      "size": 152395942,
+      "sha256": "48a5948031c76c03f49e16e2f83b912d4edf90d46f289be634940ee9749296e8"
+    },
+    "notes": "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "b37oXDGwfRA79fKQ6gAoTtqtxaHDKjl55X3fz23+6h3cft5gkHFTyLES4QV04f/0Lm7pqnsp5cmcW8JOuywCyQ=="
+  },
+  {
     "version": "3.253.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1453,36 +1477,5 @@
       "behoben": []
     },
     "signature": "gYEONzT/eBB5Ccl83+NN0Ha8EsSueMdxMewkDJaVAhzi+RnZ0owMzWnmo4tijm9ZNF/UHmrfvc6lg46189d+fQ=="
-  },
-  {
-    "version": "3.207.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion.exe",
-    "size": 109649220,
-    "sha256": "168e32f98967d9a9b6732a3dbf472ea0ba44da448f1acd696dfd42a2e493baae",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.207.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.207.0/PCGameLauncherCompanion-3.207.0-win-x64.zip",
-      "size": 103910193,
-      "sha256": "5726096d9eb4c373ed55ee6f47c31d00cf68d8678fbf4762724951c407ef3772"
-    },
-    "notes": "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer. · **Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts. · **Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
-    "changes": {
-      "neu": [
-        "**Schach zu viert – Spielerkarten in den Brett-Ecken:** Die vier leeren Ecken zeigen jetzt Name, Punkte, geschlagene Figuren und den Status jedes Spielers („am Zug“, „denkt …“, „Schach!“, „raus“). Wer dran ist, leuchtet in seiner Farbe. Weil die Leiste über dem Brett entfällt, ist das Brett größer.",
-        "**Punkte wie beim echten 4er-Schach:** Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9, König 20 – grau gewordene Figuren zählen nichts.",
-        "**Rangliste am Ende:** Sieger zuerst, dann nach Punkten und Ausscheide-Reihenfolge, jeweils mit Punktestand.",
-        "**Zug zurücknehmen:** Gegen die Computer springt „Zurück“ auf deinen letzten Zug, zu viert an einem Gerät einen Zug zurück.",
-        "**Banner:** „Blau ist raus!“ oder „Schach für Gelb!“ erscheint kurz in der Farbe des Spielers."
-      ],
-      "verbessert": [
-        "Figuren gleiten beim Ziehen sichtbar vom Start- zum Zielfeld, ein König im Schach pulsiert rot, Schlagen klingt anders als ein normaler Zug.",
-        "Die Knöpfe Zurück, Aufgeben und Neu stehen auf dem Handy in einer Reihe."
-      ],
-      "behoben": []
-    },
-    "signature": "hkcJthfbAUsZiAFdB7fzfI9cSGKZB0sEcyNjo02c0/rBZ6FhS4mkPMhpU3DPmF13VIEkOkX81dp4p0jn39llxA=="
   }
 ]
