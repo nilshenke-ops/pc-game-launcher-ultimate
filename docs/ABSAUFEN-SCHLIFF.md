@@ -14,7 +14,7 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 - [x] F8 Die Regeltafel kommt beim Anschauen groß vor die Kamera, auch am Handy. (`f8-tafel.jpg`)
 - [x] F9 Handy-Lobby: Regelzeile und „Ablegen“ sind beide sichtbar. (`f9-lobby.jpg`)
 - [x] F10 Handy-Tischfenster: „ALLES“ steht über die ganze Breite. (`f10-fenster.jpg`)
-- [x] F11 Sechs-Personen-Test: auf einem Prozessorkern nachgestellt. Ursache war die Geduld des Tests, nicht das Spiel.
+- [x] F11 Sechs-Personen-Test: auf zwei Kernen bestanden (5,7 Minuten). Auf einem Kern nachgestellt: der Test wartete nur 15 Sekunden auf die Lobby, jetzt 60. Auf nur einem Kern reicht danach seine Gesamtzeit von 7 Minuten noch nicht.
 
 ## Offen
 
