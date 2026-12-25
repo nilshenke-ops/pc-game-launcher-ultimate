@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.253.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.253.0/PCGameLauncherCompanion.exe",
+    "size": 175487714,
+    "sha256": "aa1bb45e99508afe07a002fa9cefe968c09ddc181019949bb18f41c05aed604a",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.253.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.253.0/PCGameLauncherCompanion-3.253.0-win-x64.zip",
+      "size": 152394145,
+      "sha256": "cbec523a0c11f2500c0033a5cf2416cfd809ad99afaa8f5c7a56024acd1e9f93"
+    },
+    "notes": "Gezeitenwerk: Eigener Stil „Werft und Laterne“ mit Elfenbeinkeramik, Petrol, Messing, Kelpholz und Segeltuch. · Gezeitenwerk: Alle Maschinen, Kraftwerke und Lager haben eine eigene Gestalt. Schmelztiegel gießen, Kräne greifen, die Riesenmuschel klappt auf. Der Arbeitstakt folgt dem echten Fortschritt der Maschine. · Gezeitenwerk: Die Bauvorschau ist eine leuchtende Kreidezeichnung mit Maßen. Passt etwas nicht, wird sie korallenrot und zeigt ein Zeichen.",
+    "changes": {
+      "neu": [
+        "Gezeitenwerk: Eigener Stil „Werft und Laterne“ mit Elfenbeinkeramik, Petrol, Messing, Kelpholz und Segeltuch.",
+        "Gezeitenwerk: Alle Maschinen, Kraftwerke und Lager haben eine eigene Gestalt. Schmelztiegel gießen, Kräne greifen, die Riesenmuschel klappt auf. Der Arbeitstakt folgt dem echten Fortschritt der Maschine.",
+        "Gezeitenwerk: Die Bauvorschau ist eine leuchtende Kreidezeichnung mit Maßen. Passt etwas nicht, wird sie korallenrot und zeigt ein Zeichen.",
+        "Gezeitenwerk: Gebaute Maschinen setzen sich in etwa einer Sekunde zusammen (abschaltbar unter „Zugänglichkeit“).",
+        "Gezeitenwerk: Abdichtung und höheren Takt siehst du jetzt an der Maschine selbst."
+      ],
+      "verbessert": [
+        "Gezeitenwerk: Das Maschinenfenster zeigt die Maschine lebendig und drehbar in der Mitte, links die Zutaten, rechts das Ergebnis. Steht sie still, liest du dort Ursache und Lösung.",
+        "Gezeitenwerk: Alle Fenster sind im Stil einer Seekarte gestaltet."
+      ],
+      "behoben": []
+    },
+    "signature": "mZC7sUHGOacKD8ABTuK1hNEXqyGmjmLepnvrVNdmgiYKlrvWcBxqbTh6wKUkQulhmPzCjmgPf2egk866AuPumA=="
+  },
+  {
     "version": "3.252.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1453,37 +1484,5 @@
       "behoben": []
     },
     "signature": "hkcJthfbAUsZiAFdB7fzfI9cSGKZB0sEcyNjo02c0/rBZ6FhS4mkPMhpU3DPmF13VIEkOkX81dp4p0jn39llxA=="
-  },
-  {
-    "version": "3.206.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion.exe",
-    "size": 109647802,
-    "sha256": "f576479c229faf25212d2e790b98f684da1dc0c0753cc88c0635ebae9940106e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.206.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.206.0/PCGameLauncherCompanion-3.206.0-win-x64.zip",
-      "size": 103908744,
-      "sha256": "8f29e0448515aa438ab9558e322572a98e260e11a340dae1333faef8854453d3"
-    },
-    "notes": "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken. · **Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln. · **Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
-    "changes": {
-      "neu": [
-        "**Tipp-Feedback überall:** Beim Antippen von Knöpfen, Chips, Umschaltern und Karten breitet sich eine weiche Lichtwelle vom Finger aus, Knöpfe federn beim Drücken sichtbar ein, auf Handys gibt es ein kurzes Vibrations-Ticken.",
-        "**Neue Endscreens:** Sieg, Niederlage und Unentschieden zeigen jetzt ein leuchtendes Abzeichen (Pokal, gebrochenes Herz, Handschlag), einen großen Titel und eine federnde Animation – bei Niederlage mit kurzem Wackeln."
-      ],
-      "verbessert": [
-        "**Flatterflug:** Neuer Vogel mit Schattierung, hellem Bauch, flatterndem Flügel, Schwanzfedern, glänzendem Auge und zweiteiligem Schnabel; Rohre mit Glanzkante und abgerundetem Rand.",
-        "**Schach zu viert:** Größeres Brett, alle Felder exakt quadratisch, die letzte Reihe wird nicht mehr abgeschnitten, durchsichtige Ecken statt grauer Blöcke und plastisch schattierte Figuren mit Schatten.",
-        "**Online-Duell-Knopf:** Verdeckt keine Punkte- und Rekordanzeige mehr – er schwebt jetzt unten (im Vollbild mittig unter dem Spielfeld, sonst über der Navigationsleiste); der Live-Punktestand sitzt direkt darüber.",
-        "**Spielkacheln:** Das Favoriten-Herz liegt oben rechts und überdeckt das Spielsymbol nicht mehr; „Online“/★ sitzt unten rechts im Bild."
-      ],
-      "behoben": [
-        "Vier gewinnt und Schach zu viert teilten sich eine CSS-Klasse – die Bretter beeinflussen sich nicht mehr gegenseitig."
-      ]
-    },
-    "signature": "w8DUxJvW6ArJP9IvcFdeB74eClscJXUzX5QVp9XMv2sOm6y4ynRxjWn89pp7inthqPzjbfgsVbdFaWTNgYC4kA=="
   }
 ]

@@ -1,32 +1,31 @@
 {
-  "version": "3.252.0",
+  "version": "3.253.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.252.0/PCGameLauncherCompanion.exe",
-  "size": 175427298,
-  "sha256": "8a8f8667d3b00a902dda09ee6123dbdd0825aaa247366e303a32da459461c500",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.253.0/PCGameLauncherCompanion.exe",
+  "size": 175487714,
+  "sha256": "aa1bb45e99508afe07a002fa9cefe968c09ddc181019949bb18f41c05aed604a",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.252.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.252.0/PCGameLauncherCompanion-3.252.0-win-x64.zip",
-    "size": 152371419,
-    "sha256": "76c3d0ce94144243121e95e2cd5048cd5b55dddea04f72fbf743c6be554d4f4d"
+    "fileName": "PCGameLauncherCompanion-3.253.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.253.0/PCGameLauncherCompanion-3.253.0-win-x64.zip",
+    "size": 152394145,
+    "sha256": "cbec523a0c11f2500c0033a5cf2416cfd809ad99afaa8f5c7a56024acd1e9f93"
   },
-  "notes": "**ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“. · **ABSAUFEN! – fünf Spielstände:** Im Pausenmenü speicherst du jederzeit, beginnst eine neue Fahrt oder hörst auf. Die alte Fahrt behält ihren Platz und geht über „Deine Spielstände“ weiter. · **ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang.",
+  "notes": "Gezeitenwerk: Eigener Stil „Werft und Laterne“ mit Elfenbeinkeramik, Petrol, Messing, Kelpholz und Segeltuch. · Gezeitenwerk: Alle Maschinen, Kraftwerke und Lager haben eine eigene Gestalt. Schmelztiegel gießen, Kräne greifen, die Riesenmuschel klappt auf. Der Arbeitstakt folgt dem echten Fortschritt der Maschine. · Gezeitenwerk: Die Bauvorschau ist eine leuchtende Kreidezeichnung mit Maßen. Passt etwas nicht, wird sie korallenrot und zeigt ein Zeichen.",
   "changes": {
     "neu": [
-      "**ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“.",
-      "**ABSAUFEN! – fünf Spielstände:** Im Pausenmenü speicherst du jederzeit, beginnst eine neue Fahrt oder hörst auf. Die alte Fahrt behält ihren Platz und geht über „Deine Spielstände“ weiter.",
-      "**ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang."
+      "Gezeitenwerk: Eigener Stil „Werft und Laterne“ mit Elfenbeinkeramik, Petrol, Messing, Kelpholz und Segeltuch.",
+      "Gezeitenwerk: Alle Maschinen, Kraftwerke und Lager haben eine eigene Gestalt. Schmelztiegel gießen, Kräne greifen, die Riesenmuschel klappt auf. Der Arbeitstakt folgt dem echten Fortschritt der Maschine.",
+      "Gezeitenwerk: Die Bauvorschau ist eine leuchtende Kreidezeichnung mit Maßen. Passt etwas nicht, wird sie korallenrot und zeigt ein Zeichen.",
+      "Gezeitenwerk: Gebaute Maschinen setzen sich in etwa einer Sekunde zusammen (abschaltbar unter „Zugänglichkeit“).",
+      "Gezeitenwerk: Abdichtung und höheren Takt siehst du jetzt an der Maschine selbst."
     ],
     "verbessert": [
-      "**ABSAUFEN! – Beiboot, Dampfer, Meer und Himmel** sind neu gebaut.",
-      "**ABSAUFEN! – Hafen in drei Schritten:** Auftrag, Einkaufen, Einsteigen, mit Häkchen. Auf dem Handy passt alles ohne Suchen ins Fenster.",
-      "**ABSAUFEN! – Anzeige:** Kasse, Rechnung und Marken sind beschriftet, Hinweise verdecken sich nicht mehr.",
-      "**ABSAUFEN! – glattere Kanten** auf Handy und iPad.",
-      "**ABSAUFEN! – Controller:** Das Steuerkreuz bleibt in Zeile und Spalte und springt in den Hafenfenstern nicht mehr quer."
+      "Gezeitenwerk: Das Maschinenfenster zeigt die Maschine lebendig und drehbar in der Mitte, links die Zutaten, rechts das Ergebnis. Steht sie still, liest du dort Ursache und Lösung.",
+      "Gezeitenwerk: Alle Fenster sind im Stil einer Seekarte gestaltet."
     ],
     "behoben": []
   },
-  "signature": "tyjR37WqEk+2zJQ1ZaPMBYOvFtw+ox21G9+x52WKInlrqVSD5nyE9v590cW8xeQsG1V0VE9syXlHQWJmsrBhRA=="
+  "signature": "mZC7sUHGOacKD8ABTuK1hNEXqyGmjmLepnvrVNdmgiYKlrvWcBxqbTh6wKUkQulhmPzCjmgPf2egk866AuPumA=="
 }
