@@ -60,6 +60,11 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Auszeichnung des Jahres** nach XP im Kalenderjahr (10.000, 30.000, 60.000) statt Zurücksetzen der Stufe: Freigeschaltetes bleibt.
 - **Wertungszahl je Runde:** 1,00 ist der Schnitt „normaler“ Bots, gemessen über 1.480 Spielerrunden.
 - **Wertungen liegen auf dem eigenen Gerät und im eigenen Konto.** Es gibt keinen Server, der sie prüft, und darum keine öffentliche Rangliste.
+- **Abnutzung und Muster** stellt man frei ein, statt sie auszulosen: kein Glücksspiel, und jede Lackierung passt auf jede Waffe.
+- **Aufkleber** werden auf die Waffe projiziert, darum lassen sie sich überall hinschieben. Fünf je Waffe und auf dem Bildschirm des Resonators.
+- **Aufkleber, Aufnäher und Sprühbilder** teilen sich dieselben 32 eigenen Motive.
+- **Sterne:** 1 bis 4 fürs Spielen, 2 für den Sieg, 1 für die beste Leistung im Team. Das Regal wechselt um Mitternacht, die Auswahl 2 aus 4 jede Woche. Kein Geld, kein Zufall beim Nehmen.
+- **Sprühbilder** halten nur auf flachen Wänden, eins je Person, alle 15 Sekunden.
 
 ## Hier nicht prüfbar
 - **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es je Bild mit Schatten 460 bis 490 Zeichenaufrufe,

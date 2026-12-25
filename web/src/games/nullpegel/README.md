@@ -51,7 +51,8 @@ Alle Tasten lassen sich in den Einstellungen ändern. Modi: Kurzes Match (bis 7)
 
 **Mit Freunden:** Raum öffnen, Link oder Code verschicken, 2 bis 8 Leute, Bots füllen auf. Eingeladene brauchen keinen Zugangscode der App.
 **Karriere:** Premier-Wertung, Rang je Karte, Statistik, Waffen, die letzten 50 Matches und 66 Erfolge. Matches gegen Bots und gegen Menschen zählen getrennt. Mit Konto reist alles mit.
-**Herunterladen:** freiwillig (PC rund 13 MB, Handy/iPad rund 6 MB); danach läuft das Spiel gegen Bots ohne Internet.
+**Inventar und Werkstatt:** 120 Lackierungen mit Abnutzung und Muster, 10 Messerformen, 12 Handschuhe, 10 Figuren, Aufkleber zum freien Setzen, Anhänger, Abschusszähler, Aufnäher, Sprühbilder (Taste V) und 6 Musikpakete. Gespielte Matches bringen Sterne, mit denen man gezielt aussucht. Alles ist nur Aussehen.
+**Herunterladen:** freiwillig (PC rund 26 MB, Handy und iPad rund 14 MB); danach läuft das Spiel gegen Bots ohne Internet.
 
 ## Aufbau
 - `sim/` – reine Spiellogik ohne Browser (64 Ticks/s): Karte, Bewegung, Waffen, Runden, Geld, Bots.
@@ -61,7 +62,7 @@ Alle Tasten lassen sich in den Einstellungen ändern. Modi: Kurzes Match (bis 7)
 - `Store.tsx`, `client/store.ts` – Herunterladen und als App hinzufügen.
 - `Nullpegel.tsx`, `nullpegel.css` – Menüs, HUD, Kaufmenü, Inventar, Einstellungen.
 
-- `public/nullpegel/` – fertige Modelle und Oberflächen (GLB/WebP, 12,5 MB; `s/` ist der kleine Satz für Handy und iPad mit 5,7 MB), gepackt mit `tools/nullpegel/pack.mjs`.
+- `public/nullpegel/` – fertige Modelle und Oberflächen (GLB/WebP, 24 MB; `s/` ist der kleine Satz für Handy und iPad mit 12 MB), gepackt mit `tools/nullpegel/pack.mjs`.
 
 ## Modelle und Lizenzen
 Die Modelle entstehen mit Blender (`bpy`) aus den Skripten in `tools/nullpegel/`:

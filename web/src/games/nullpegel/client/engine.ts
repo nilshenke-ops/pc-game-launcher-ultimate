@@ -37,7 +37,7 @@ import { RATED } from "../sim/rules";
 import { loadLoadout, tickSkins } from "./skins";
 import { lookFor, packDeco, readDeco, readLook } from "../sim/look";
 import type { Wear } from "../sim/look";
-import { dayOf, loadProfile, musicOf, reward, saveProfile, starsFor, wear as wearOf } from "./workshop";
+import { KNIVES, dayOf, loadProfile, musicOf, reward, saveProfile, starsFor, wear as wearOf } from "./workshop";
 import type { Profile } from "./workshop";
 
 export type DrillAct = "again" | "back" | "place" | "pose" | "react" | "fly" | "reset";
@@ -741,7 +741,7 @@ export class Engine {
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,
-      perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? d.name + this.lookName(gun) : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
+      perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? (gun!.id === "messer" ? this.L(KNIVES[readLook(gun!.skin).form]?.name ?? d.name, KNIVES[readLook(gun!.skin).form]?.en ?? d.name) : d.name) + this.lookName(gun) : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       storm: g.plot ? { front: g.front, of: g.row.length, final: g.final, name: this.settings.lang === "en" ? g.plot.en : g.plot.name, owner: g.tower.owner, by: g.tower.by, take: g.tower.take, both: g.tower.both, mine: me.squad, on: me.alive && g.onTower(me) } : null,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, held: g.captives.map((q) => ({ site: q.site, state: !q.seen && g.side(me) === 0 && q.state === "wait" ? "lost" as const : q.state === "carried" && g.side(me) === 1 ? "gone" as const : q.state })), carry: me.carry >= 0, captiveHere: !!g.captiveAt(me), resSite: g.res.site,

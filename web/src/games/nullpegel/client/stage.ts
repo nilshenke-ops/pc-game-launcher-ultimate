@@ -25,7 +25,7 @@ function build(s: Show): THREE.Group {
   if (s.k === "hands") { const a = fpArms(s.side, s.glove, s.patch); a.left.position.x = -0.1; a.right.position.x = 0.1; m = new THREE.Group(); m.add(a.left, a.right); }
   else if (s.k === "res") m = resonatorModel(s.deco); else m = weaponModel(s.id, s.look, s.deco);
   const box = new THREE.Box3(); m.updateMatrixWorld(true); m.traverse((o) => { let q: THREE.Object3D | null = o; while (q && q.name !== "charm") q = q.parent; if ((o as THREE.Mesh).isMesh && !q) box.expandByObject(o); });
-  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()); m.position.sub(c); const g = new THREE.Group(); g.add(m); g.scale.setScalar((s.k === "hands" ? 0.62 : s.k === "res" ? 0.6 : 0.9) / Math.max(size.x, size.y, size.z)); if (s.k !== "hands") g.rotation.y = Math.PI / 2; else { g.rotation.set(0.5, Math.PI, 0); }
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()); m.position.sub(c); const g = new THREE.Group(); g.add(m); g.scale.setScalar((s.k === "hands" ? 0.62 : s.k === "res" ? 0.6 : s.id === "messer" ? 0.74 : 0.9) / Math.max(size.x, size.y, size.z)); if (s.k !== "hands") g.rotation.y = Math.PI / 2; else { g.rotation.set(0.5, Math.PI, 0); }
   if (s.k === "weapon" && s.id === "messer") { const t = new THREE.Group(); t.rotation.z = 1.02; t.add(g); out.add(t); } else out.add(g);
   return out;
 }

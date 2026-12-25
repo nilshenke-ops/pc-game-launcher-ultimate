@@ -9,6 +9,8 @@ Free source material used for the models, textures and the sky of the game "Null
 
 2) Microsoft Rocketbox avatars – https://github.com/microsoft/Microsoft-Rocketbox – licence: MIT (text below)
    Bodies and skeletons of the characters and the first-person arms. Clothing colours and equipment were changed.
+   Used avatars: Police_Male_02, Police_Male_04, Military_Male_03, Military_Female_02, Fire_Male_07, Wood_Male_01,
+   Male_Adult_04, Male_Adult_05, Male_Adult_18, Male_Adult_20.
 
 All other models (most weapons, gadgets, houses) and all paint patterns were made for this project.
 
