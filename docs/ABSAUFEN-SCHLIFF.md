@@ -23,7 +23,7 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 - [x] Höhen: Kisten aufs Dach, Planken über die Gassen, Rutsche, Netz, Trampolin, Wippe.
 - [x] Spielzeug: Korbwurf, Angeln, Dosenwerfen, Wippe, Möwen, die Hüte klauen. (`hafen-spielzeug.jpg`)
 - [x] Vier Nachbarn mit eigenen Sätzen in 14 Sprachen.
-- [x] Nach einer bezahlten Rechnung: Wimpel, Plakate, Zeitung mit euren Namen. Ab vier Runden dazu Fahnen und roter Teppich (nur per Testaufruf gesehen, nicht in vier gespielten Runden).
+- [x] Nach einer bezahlten Rechnung: Wimpel, Plakate, Zeitung mit euren Namen. Ab vier Runden dazu Fahnen und roter Teppich (in vier bezahlten Runden gesehen; Kasse und Zeit per Test-Befehl abgekürzt).
 - [x] Alle Stationen bleiben über den Hafenplan mit zwei Klicks erreichbar. Am Handy geprüft. (`hafen-handy.jpg`)
 
 ## Muränes Grotte (B)
