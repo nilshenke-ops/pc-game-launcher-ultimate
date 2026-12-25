@@ -307,7 +307,7 @@ export class Sound {
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.volumes();
-    this.band = new Band(c, this.musicGain); this.band.play(...this.wanted); this.band.start();
+    this.band = new Band(c, this.musicGain); this.band.play(...(this.film ?? this.wanted)); this.band.start(); void this.band.load(`${import.meta.env.BASE_URL}absaufen/music/band.mp3`);
   }
   private volumes() {
     if (!this.ctx) return;
@@ -315,8 +315,13 @@ export class Sound {
     this.fxGain.gain.setTargetAtTime(s.effects * 0.9, t, 0.05); this.musicGain.gain.setTargetAtTime(s.music * 0.62, t, 0.05); this.voiceGain.gain.setTargetAtTime(s.voices, t, 0.05);
   }
   /** −1 = silence, 0 = bass … 3 = everything; rush = denser and faster, from the next bar on. */
-  music(theme: ThemeId, level: number, rush = false) { this.wanted = [theme, level, rush]; this.band?.play(theme, level, rush); }
+  music(theme: ThemeId, level: number, rush = false) { this.wanted = [theme, level, rush]; if (!this.film) this.band?.play(theme, level, rush); }
+  private film: [ThemeId, number, boolean] | null = null;
+  /** The explanation film has its own music as long as it runs; null = back to the game. */
+  score(theme: ThemeId | null, level = 3) { this.film = theme ? [theme, level, false] : null; this.band?.play(...(this.film ?? this.wanted)); }
   get playing() { return this.wanted; }
+  /** Softer music while somebody speaks. */
+  soft(on: boolean) { if (this.ctx) this.duck.gain.setTargetAtTime(on ? 0.4 : 1, this.ctx.currentTime, 0.2); }
   /** The band holds its breath. */
   hush(seconds: number) {
     const g = this.duck?.gain, t = this.ctx?.currentTime ?? 0; if (!g) return;

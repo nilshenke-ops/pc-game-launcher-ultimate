@@ -6,6 +6,9 @@ const row = "Gagnez {goal} fois de suite, n'importe où.", stake = "Misez à vou
 export const fr: Texts = {
   title: "ABSAUFEN!",
   subtitle: "Un paquebot-casino coule. Vous continuez à jouer.",
+  film: { name: "De quoi s'agit-il ?", skip: "Passer", start: "C'est parti", again: "Encore", pause: "Pause", play: "Lecture", voice: "Lire à voix haute", back: "Retour",
+    scenes: [["Le paquebot-casino coule.", "Et vous êtes à bord. Heureusement, cela prendra un moment."], ["Vous avez des dettes.", "Madame Murène réclame douze factures, chacune plus élevée que la précédente."], ["La chaloupe vous y emmène.", "À chaque manche, vous allez du port au paquebot."], ["Aux tables, vous gagnez des jetons.", "Approchez, misez une somme et jouez."], ["Tout le monde partage une caisse.", "Les jetons de la caisse doivent couvrir la facture."], ["L'eau est votre horloge.", "Elle monte. Quand elle est trop haute, la manche est finie."], ["Caisse vide ?", "Faites de petits boulots. Ils rapportent toujours des jetons."], ["Assez de jetons ? Sonnez la cloche.", "Puis tout le monde tire le levier et vous payez."], ["Le reste devient du laiton.", "Au port, il achète de l'aide pour la manche suivante."], ["Payez douze fois et vous êtes libres.", "S'il en manque une fois, la bouée vous sauve. La deuxième fois, vous coulez."]],
+  },
   chipsOnly: "Uniquement des jetons sans valeur. Pas d'argent réel, pas d'achats.",
   loud: { loss: ["Annonce : {name} offre une fortune à la banque.", "Annonce : si vous connaissez {name}, regardez ailleurs.", "Annonce : l'argent de {name} est passé par-dessus bord.", "Annonce : {name} avait un plan. Il était mauvais."], win: ["Annonce : victoire de {name}. Merci de ne pas nourrir.", "Annonce : des confettis pour {name} ! Qui a payé ça ?", "Annonce : {name} sourit. La banque pleure.", "Annonce : bravo à {name}. Jalousie en silence, merci."] },
   play: { tabs: { things: "Objets", places: "Lieux", ship: "Navire" }, onBoard: "Seulement à bord. Ouvrez une salle dans « Lieux ».", heal: "Récupérer toutes les pièces", suit: "Scaphandre", events: "Lancer un événement", left: "Reste {time}", run: "Relancer le temps", freeze: "Arrêter le temps", clock: "Horloge", start: "Point de départ", jump: "Aller à", harbour: "Vers le port", halls: "Ouvrir une salle", marks: "10 jetons de plus", money: "Régler la caisse", items: "Prendre des objets", box: "Boîte à outils", hint: "Tout essayer, sans succès ni sauvegardes", still: "L'horloge est arrêtée", free: "Ne compte pas", name: "Bac à sable" },
@@ -23,10 +26,11 @@ export const fr: Texts = {
     invited: "Tu es invité : équipage {code}", medals: "Exploits", guest: "Invité",
   },
   saves: {
-    title: "Vos traversées", empty: "Emplacement libre", go: "Continuer : {name}", resume: "Continuer", remove: "Supprimer", removeSure: "Vraiment supprimer ?", solo: "En solo", crew: "Équipage {code}", round: "Manche {n}", money: "Caisse {money}",
-    full: "Les trois emplacements sont pris. Supprime une traversée pour en commencer une autre.", gone: "Cette traversée n'existe plus.", hint: "La traversée est sauvegardée à chaque port. Elle appartient à la personne qui l'a lancée.",
+    title: "Tes sauvegardes", empty: "Emplacement libre", go: "Continuer : {name}", resume: "Continuer", remove: "Supprimer", removeSure: "Vraiment supprimer ?", solo: "En solo", crew: "Équipage {code}", round: "Manche {n}", money: "Caisse {money}",
+    full: "Les cinq emplacements sont pris. Supprime une traversée dans le menu pour en commencer une autre.", gone: "Cette traversée n'existe plus.", hint: "La traversée est sauvegardée à chaque port. Elle appartient à la personne qui l'a lancée.",
     endless: "Traversée sans fin", with: "avec {names}", marks: "{n} jetons de laiton", nameSolo: "Seul en mer", nameCrew: "Traversée avec {name}", name: "Nom de la traversée", keep: "Enregistrer", rename: "Renommer {name}", finale: "Dans la salle du capitaine",
     others: "À bord chez d'autres", of: "Traversée de {name}", back: "Remonter à bord", forget: "Retirer de la liste la traversée de {name}",
+    tab: "Sauvegarde", slot: "Emplacement {n}", savedAt: "Sauvegardé à {time}", now: "Sauvegarder", fresh: "Sauvegarder et repartir à neuf", quit: "Sauvegarder et quitter", note: "Cette traversée garde sa place, même si tu en commences une autre. Le jeu sauvegarde aussi tout seul.",
   },
   rules: { playHint: "Avec boîte à outils, sans succès ni sauvegardes", play: "Bac à sable", grab: "Attraper, porter et lancer ses amis", ownHint: "Personne ne touche aux mises des autres", own: "Seulement ses propres mises",
     title: "Règles de cette traversée", fixed: "Fixées dès que vous larguez les amarres.", minutes: "Durée d'une manche", minute: "{n} min", noClock: "Sans chrono", difficulty: "Difficulté", levels: ["Normal", "Difficile", "Extrême"], money: "Argent au départ", moneys: ["Avance", "Demi-facture", "Facture entière"], tide: "Sans chrono, l'eau monte à chaque mise. C'est vous qui terminez la manche avec la cloche de clôture.",
@@ -51,7 +55,7 @@ export const fr: Texts = {
   turn: { title: "Tourne ton appareil", text: "Ce navire ne navigue qu'à l'horizontale. En mode paysage, tu vois assez de pont.", go: "Jouer en paysage", lock: "Rien ne se passe ? Désactive le verrouillage de la rotation dans le centre de contrôle." },
   download: {
     title: "À télécharger si tu veux", free: "Ce n'est pas obligatoire : le jeu tourne entièrement dans le navigateur.",
-    store: "Garder sur cet appareil", size: "Environ 6 Mo. Le jeu démarre alors plus vite, et tu peux jouer en solo sans internet. À plusieurs, il faut toujours une connexion.",
+    store: "Garder sur cet appareil", size: "Environ 7 Mo. Le jeu démarre alors plus vite, et tu peux jouer en solo sans internet. À plusieurs, il faut toujours une connexion.",
     busy: "Enregistrement … {n} %", stored: "Enregistré. Le solo fonctionne maintenant sans internet.", remove: "Effacer", failed: "Ça n'a pas marché. Vérifie la connexion et l'espace libre.",
     never: "Ce navigateur ne peut pas garder le jeu. Tu peux jouer quand même.",
     app: "Avec sa propre icône", install: "Ajouter comme appli", installed: "Tourne déjà comme appli.",
@@ -113,6 +117,7 @@ export const fr: Texts = {
   parts: { eye: ["Hublot du casque", "Ensuite, un pansement cache la gauche de ta vue."], mouth: ["Tube acoustique", "Pas de chat vocal, pas de limonade, et le chat ne dit que Blub."], legs: ["Jambières", "Tu ne peux que rouler. Quelqu'un doit te porter aux tables hautes."] },
   partsMild: { eye: "Au lieu du pansement : un bord étroit.", mouth: "", legs: "Tu roules un peu plus vite." },
   harbour: {
+    steps3: ["Mission", "Achats", "Embarquer"], more: "Aussi ici",
     title: "Port flottant", next: "Ensuite : manche {n}, {section}", bill: "Facture : {bill}", close: "Retour",
     office: "Bureau de la créancière", creditor: "Madame Murène, conseillère au commerce", shop: "Boutique des épaves", wardrobe: "Malle à vêtements", press: "Presse à gages", board: "Tableau d'affichage", boat: "Chaloupe", toys: "Coin jeux", all: "Plan du port",
     questOffer: "Mon offre", questTake: "Accepter", questNo: "Refuser", questTaken: "Acceptée. Elle compte dès le départ.", questNone: "Plus de mission aujourd'hui.", reroll: "Retirer au sort", reward: "Salaire : {n} de laiton", levels: ["facile", "moyen", "difficile"],

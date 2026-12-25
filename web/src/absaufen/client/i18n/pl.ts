@@ -7,6 +7,9 @@ const row = "Wygraj tyle razy z rzędu, gdziekolwiek: {goal}.", stake = "Postawc
 export const pl: Texts = {
   title: "ABSAUFEN!",
   subtitle: "Statek-kasyno tonie. Wy gracie dalej.",
+  film: { name: "O co chodzi?", skip: "Pomiń", start: "Zaczynamy", again: "Jeszcze raz", pause: "Pauza", play: "Dalej", voice: "Czytaj na głos", back: "Wstecz",
+    scenes: [["Parowiec-kasyno tonie.", "A wy jesteście na pokładzie. Na szczęście to jeszcze potrwa."], ["Macie długi.", "Pani Murena chce zapłaty dwunastu rachunków, każdy wyższy od poprzedniego."], ["Łódź was tam zawiezie.", "W każdej rundzie płyniecie z portu na parowiec."], ["Przy stołach wygrywacie żetony.", "Podejdźcie, postawcie kwotę i grajcie."], ["Wszyscy mają wspólną kasę.", "Żetony w kasie muszą wystarczyć na rachunek."], ["Woda to wasz zegar.", "Podnosi się. Gdy jest za wysoko, runda się kończy."], ["Pusta kasa?", "Róbcie drobne prace. Zawsze dają żetony."], ["Dość żetonów? Uderzcie w dzwon.", "Potem wszyscy ciągną dźwignię i płacicie."], ["Reszta zamienia się w marki.", "W porcie kupicie za nie pomoc na następną rundę."], ["Zapłaćcie dwanaście razy i jesteście wolni.", "Gdy raz zabraknie, uratuje was koło. Za drugim razem toniecie."]],
+  },
   chipsOnly: "Tylko bezwartościowe żetony. Żadnych prawdziwych pieniędzy, żadnych zakupów.",
   loud: { loss: ["Komunikat: {name} funduje bankowi fortunę.", "Komunikat: kto zna {name}, niech patrzy w bok.", "Komunikat: pieniądze {name} wypadły za burtę.", "Komunikat: {name} ma plan. Był zły."], win: ["Komunikat: {name} wygrywa. Prosimy nie dokarmiać.", "Komunikat: konfetti dla {name}! Kto za to zapłacił?", "Komunikat: {name} się uśmiecha. Bank płacze.", "Komunikat: brawa dla {name}. Zazdrość po cichu, proszę."] },
   play: { tabs: { things: "Rzeczy", places: "Miejsca", ship: "Statek" }, onBoard: "To działa tylko na pokładzie. Otwórz halę w „Miejsca”.", heal: "Odzyskaj wszystkie części", suit: "Skafander", events: "Wywołaj zdarzenie", left: "Zostało {time}", run: "Wznów czas", freeze: "Zatrzymaj czas", clock: "Zegar", start: "Miejsce startu", jump: "Przeskocz do", harbour: "Do portu", halls: "Otwórz halę", marks: "Dodaj 10 żetonów", money: "Ustaw kasę", items: "Weź przedmioty", box: "Skrzynka z narzędziami", hint: "Wypróbuj wszystko, bez osiągnięć i zapisów", still: "Zegar stoi", free: "Nie liczy się", name: "Plac zabaw" },
@@ -24,10 +27,11 @@ export const pl: Texts = {
     invited: "Masz zaproszenie: załoga {code}", medals: "Wyczyny", guest: "Gość",
   },
   saves: {
-    title: "Wasze rejsy", empty: "Wolne miejsce", go: "Dalej: {name}", resume: "Dalej", remove: "Usuń", removeSure: "Na pewno usunąć?", solo: "Solo", crew: "Załoga {code}", round: "Runda {n}", money: "Kasa {money}",
-    full: "Wszystkie trzy miejsca są zajęte. Usuń jeden rejs, żeby zacząć nowy.", gone: "Tego rejsu już nie ma.", hint: "Rejs zapisuje się w każdym porcie. Należy do osoby, która go zaczęła.",
+    title: "Zapisane rejsy", empty: "Wolne miejsce", go: "Dalej: {name}", resume: "Dalej", remove: "Usuń", removeSure: "Na pewno usunąć?", solo: "Solo", crew: "Załoga {code}", round: "Runda {n}", money: "Kasa {money}",
+    full: "Wszystkie pięć miejsc jest zajętych. Usuń rejs w menu, żeby zacząć nowy.", gone: "Tego rejsu już nie ma.", hint: "Rejs zapisuje się w każdym porcie. Należy do osoby, która go zaczęła.",
     endless: "Rejs bez końca", with: "z: {names}", marks: "Marki: {n}", nameSolo: "Solo na morzu", nameCrew: "Rejs z: {name}", name: "Nazwa rejsu", keep: "Zapisz", rename: "Zmień nazwę: {name}", finale: "W salonie kapitańskim",
     others: "Na pokładzie u innych", of: "Rejs: {name}", back: "Wróć na pokład", forget: "Usuń z listy rejs: {name}",
+    tab: "Zapis gry", slot: "Miejsce {n}", savedAt: "Zapisano o {time}", now: "Zapisz teraz", fresh: "Zapisz i zacznij nowy rejs", quit: "Zapisz i wyjdź", note: "Ten rejs zachowa swoje miejsce, nawet gdy zaczniesz nowy. Gra zapisuje też sama.",
   },
   rules: { playHint: "Z narzędziami, bez osiągnięć i zapisów", play: "Plac zabaw", grab: "Łapanie, noszenie i rzucanie kolegów", ownHint: "Nikt nie rusza cudzych stawek", own: "Tylko własne stawki",
     title: "Zasady tego rejsu", fixed: "Są stałe od chwili, gdy odbijecie.", minutes: "Czas rundy", minute: "{n} min", noClock: "Bez zegara", difficulty: "Trudność", levels: ["Normalna", "Trudna", "Ekstremalna"], money: "Pieniądze na start", moneys: ["Zaliczka", "Pół rachunku", "Cały rachunek"], tide: "Bez zegara woda podnosi się z każdym zakładem. Rundę kończycie sami dzwonem.",
@@ -52,7 +56,7 @@ export const pl: Texts = {
   turn: { title: "Obróć urządzenie", text: "Ten statek pływa tylko w poziomie. Wtedy widać dość pokładu.", go: "Graj w poziomie", lock: "Nic się nie dzieje? Wyłącz blokadę obrotu w centrum sterowania." },
   download: {
     title: "Pobierz, jeśli chcesz", free: "Nie musisz: gra w całości działa w przeglądarce.",
-    store: "Zapisz na tym urządzeniu", size: "Około 6 MB. Potem gra startuje szybciej, a solo zagrasz bez internetu. Z przyjaciółmi nadal potrzebne jest połączenie.",
+    store: "Zapisz na tym urządzeniu", size: "Około 7 MB. Potem gra startuje szybciej, a solo zagrasz bez internetu. Z przyjaciółmi nadal potrzebne jest połączenie.",
     busy: "Zapisywanie … {n} %", stored: "Zapisane. Solo działa już bez internetu.", remove: "Usuń z urządzenia", failed: "Nie udało się. Sprawdź połączenie i wolne miejsce.",
     never: "Ta przeglądarka nie potrafi zapisać gry. I tak możesz grać.",
     app: "Z własną ikoną", install: "Dodaj jako aplikację", installed: "Działa już jako aplikacja.",
@@ -114,6 +118,7 @@ export const pl: Texts = {
   parts: { eye: ["Wizjer", "Potem plaster zasłania lewą część widoku."], mouth: ["Rura głosowa", "Bez czatu głosowego, bez lemoniady, a w czacie tylko Blub."], legs: ["Nogawice", "Możesz się tylko toczyć. Do wysokich stołów ktoś musi cię zanieść."] },
   partsMild: { eye: "Zamiast plastra: wąska krawędź.", mouth: "", legs: "Toczysz się trochę szybciej." },
   harbour: {
+    steps3: ["Zlecenie", "Zakupy", "Wsiadanie"], more: "Poza tym",
     title: "Pływający port", next: "Następnie: runda {n}, {section}", bill: "Rachunek: {bill}", close: "Wróć",
     office: "Biuro wierzycielki", creditor: "Pani Murena, radczyni handlowa", shop: "Sklep z wyłowionymi rzeczami", wardrobe: "Skrzynia z ubraniami", press: "Prasa zastawna", board: "Tablica ogłoszeń", boat: "Łódź", toys: "Kącik zabaw", all: "Plan portu",
     questOffer: "Moja propozycja", questTake: "Przyjmij", questNo: "Odrzuć", questTaken: "Przyjęte. Liczy się, gdy tylko odbijecie.", questNone: "Na dziś nie ma więcej zleceń.", reroll: "Losuj ponownie", reward: "Zapłata, marki: {n}", levels: ["łatwe", "średnie", "trudne"],

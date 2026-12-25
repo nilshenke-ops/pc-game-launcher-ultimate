@@ -24,7 +24,7 @@ Stand 24.12.2026. Über das Vorbild weiß ich nur, was auf der Steam-Seite, in T
 | Kleidung, Gesten, Sprache in der Nähe | über 100 Stücke, 20 Gesten (drei zu zweit), Sprache in der Nähe, Mimik |
 | Fahrt zwischen den Etagen | Hafen mit Laden, Büro, Pfandpresse, Spielecke und Beiboot |
 | 3 Enden, 55 Erfolge, Endlosmodus | 4 Enden, 56 Erfolge, Endlosfahrt |
-| 3 Spielstände, Regeln beim Anlegen, freie Tasten | gleich, die Spielstände auf Wunsch im Konto |
+| 3 Spielstände, Regeln beim Anlegen, freie Tasten | gleich, aber 5 Plätze, die Spielstände auf Wunsch im Konto |
 
 ## Was Spielende am Vorbild bemängeln und wie es hier ist
 - **Doppelte Karten beim Poker:** Hier wird aus einem echten Blatt mit 52 Karten gezogen, eine Karte kann nicht zweimal kommen.

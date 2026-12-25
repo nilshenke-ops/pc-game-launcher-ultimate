@@ -106,4 +106,8 @@ Für 60 Bilder/s stehen 16,7 ms bereit, für 30 Bilder/s 33 ms. Die Promenade li
 
 ## Probe auf der echten Seite (3.245.0)
 
-Zwei Browserfenster, Computer 1280 × 720 und Handy quer 844 × 390: Karte in „Meine Spiele“, Einladungslink, Hafen, Beiboot, Runde 1 in der Promenade, Automat mit den Händen gespielt, Kasse bei beiden gleich, nach dem Neuladen wieder in derselben Runde, Konsole ohne Fehler. Die drei höheren Hallen sind live nicht angesteuert worden, nur im gleichen Bau auf dem Testserver.
+Zwei Browserfenster, Computer 1280 × 720 und Handy quer 844 × 390: Karte in „Meine Spiele“, Einladungslink, Hafen, Beiboot, Runde 1 in der Promenade, Automat mit den Händen gespielt, Kasse bei beiden gleich, nach dem Neuladen wieder in derselben Runde, Konsole ohne Fehler.
+
+Am selben Tag auch die drei höheren Hallen, wieder mit zwei Fenstern: alle Tischarten in Maschinenhalle, Ballsaal und Tiefsee-Tresor mit Taste oder Finger gespielt, Kasse danach bei beiden gleich, Konsole ohne Fehler. Der Aufzug fuhr beide Personen gemeinsam von Halle 2 in Halle 1. Die Hallen wurden dafür mit dem Werkzeugkasten der Spielwiese geöffnet, nicht über neun gespielte Runden.
+
+Nach 3.252.0 die drei höheren Hallen noch einmal geprüft (live war 3.253.0): Computer und Handy quer, je sieben oder acht Tischarten mit Taste oder Finger gespielt, Kasse bei beiden gleich. Der Aufzug brachte aus Halle 2, 3 und 4 beide Personen nach Halle 1. Konsole ohne Fehler.

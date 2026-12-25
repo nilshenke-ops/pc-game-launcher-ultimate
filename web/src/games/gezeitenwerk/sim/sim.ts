@@ -1,4 +1,5 @@
 // The factory: fixed steps of 1/20 s, no rendering, same input – same result.
+import { Cover } from "../world/cover";
 import { BUILD, build, costOf, type BuildDef } from "../data/buildings";
 import { ITEMS, ITEM_INDEX, isFluid, item } from "../data/items";
 import { RECIPE, type RecipeDef } from "../data/recipes";
@@ -37,9 +38,10 @@ export class Sim {
   lists: Record<"belts" | "machines" | "juncts" | "stores" | "misc", Ent[]> = { belts: [], machines: [], juncts: [], stores: [], misc: [] }; listsDirty = true; flash: { id: number; tick: number } | null = null;
   netHist = new Map<number, number[][]>();
 
+  /** plants that must not show because something stands there */ readonly cover: Cover;
   constructor(readonly geo: Geo, public g: GameState) {
     this.basins = new Basins(geo); this.tide = tideAt(this.sec, g.opt.tideTime);
-    for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); }
+    this.cover = new Cover(geo); for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); this.cover.add(e); } this.cover.fresh = [];
     this.refreshFx(); this.refresh();
   }
   get sec() { return this.g.tick * DT; }

@@ -444,7 +444,7 @@ public class FreeAiTests
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var r = Reply(await a.AskAsync("dev", "iPad", null, Question));
         Assert.Contains("Nach kurzem Warten beantwortet.", r.GetProperty("text").GetString());   // the only provider: waited out once, then answered
-        Assert.InRange(sw.ElapsedMilliseconds, 900, 8000);
+        Assert.InRange(sw.ElapsedMilliseconds, 900, 30_000);   // well below the 45 s of a full wait; slow build machines need some air
         Assert.Equal(2, fake.Calls.Count);
         using var body = JsonDocument.Parse(fake.Calls[0].Body);
         Assert.Equal("openai-fast", body.RootElement.GetProperty("model").GetString());

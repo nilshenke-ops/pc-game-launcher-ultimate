@@ -2,6 +2,7 @@
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+from vessels import boat, steamer, flying_fish
 
 reset()
 R = random.Random(11)
@@ -161,18 +162,14 @@ def seesaw_base():
 @prop
 def seesaw_plank():
     return [box((3.4, 0.6, 0.08), (0, 0, 0), "wood3", bevel=0.03)] + [box((0.5, 0.62, 0.05), (sx * 1.35, 0, 0.05), "coral", bevel=0.02) for sx in (1, -1)] + [torus(0.13, 0.025, (sx * 0.95, 0, 0.08), "brass", "brass", rot=(0, P2, 0), arc=math.pi, seg=10) for sx in (1, -1)]
-@prop
-def boat():  # 4.4 × 2.4 m, floor at 0.05
-    o = [box((4.3, 2.3, 0.1), (0, 0, 0.0), "wood3", bevel=0.03)] + [box((4.5, 0.16, 0.7), (0, sy * 1.22, 0.3), "coral", bevel=0.06) for sy in (1, -1)] + [box((0.16, 2.5, 0.7), (sx * 2.2, 0, 0.3), "coral", bevel=0.06) for sx in (1, -1)] + [box((4.6, 0.24, 0.08), (0, sy * 1.22, 0.68), "cream", bevel=0.03) for sy in (1, -1)]
-    o += [box((0.36, 2.2, 0.08), (x, 0, 0.42), "wood", bevel=0.03) for x in (-1.2, 0.1, 1.4)] + [cyl(0.05, 1.7, (-1.9, 0, 0.95), "brass", "brass"), ball(0.14, (-1.9, 0, 1.86), "glow", "glow"), torus(0.15, 0.02, (-1.9, 0, 1.86), "brass", "brass"), torus(0.34, 0.09, (2.32, 0, 0.45), "cream", rot=(0, P2, 0), seg=18)]
-    return o + [box((0.3, 0.36, 0.5), (2.1, 0.7, 0.7), "ink", bevel=0.06), box((0.34, 0.4, 0.14), (2.1, 0.7, 1.0), "sea", bevel=0.04)]
+for vessel in (boat, steamer, flying_fish): prop(vessel)
 @prop
 def harbour_lamp():
-    return [cyl(0.16, 0.1, (0, 0, 0.05), "ink", sides=14), lathe([(0.09, 0), (0.05, 0.3), (0.045, 2.6)], (0, 0, 0.1), "ink", sides=10), torus(0.07, 0.025, (0, 0, 1.2), "brass", "brass", seg=12, sides=5), box((0.3, 0.3, 0.05), (0, 0, 2.72), "ink", bevel=0.01), box((0.22, 0.22, 0.32), (0, 0, 2.9), "glow", "glow", bevel=0.02), lathe([(0.22, 0), (0.03, 0.18)], (0, 0, 3.06), "ink", sides=4, rot=(0, 0, 0.785))]
+    return [cyl(0.16, 0.1, (0, 0, 0.05), "night", sides=14), lathe([(0.09, 0), (0.05, 0.3), (0.045, 2.6)], (0, 0, 0.1), "night", sides=10), torus(0.07, 0.025, (0, 0, 1.2), "brass", "brass", seg=12, sides=5), box((0.3, 0.3, 0.05), (0, 0, 2.72), "night", bevel=0.01), box((0.22, 0.22, 0.32), (0, 0, 2.9), "glow", "glow", bevel=0.02), lathe([(0.22, 0), (0.03, 0.18)], (0, 0, 3.06), "night", sides=4, rot=(0, 0, 0.785))]
 @prop
 def pontoon():  # floating edge of the harbour
     return [box((3.9, 0.5, 0.5), (0, 0, -0.25), "wood2", bevel=0.08), box((4.0, 0.14, 0.1), (0, -0.14, 0.9), "rope", bevel=0.04)] + [cyl(0.07, 1.0, (x, -0.14, 0.45), "wood", sides=8) for x in (-1.95, 0)] + [torus(0.28, 0.1, (0.9, -0.32, -0.2), "ink", rot=(P2, 0, 0), seg=16, sides=8)]
 
 for name, fn in P.items(): join(name, fn())
 print("HARBOUR COUNT", len(P))
-done("harbour", {"*": 5200})
+done("harbour", {"*": 5200, "steamer": 22000})

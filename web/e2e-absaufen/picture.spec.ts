@@ -12,7 +12,7 @@ const world = <T>(p: import("@playwright/test").Page, f: string): Promise<T> => 
 
 test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spiel geht weiter", async ({ browser }) => {
   const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 } }); await alone(c);
-  await c.addInitScript((h) => { localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h); if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ quality: "medium" })); }, HASH);
+  await c.addInitScript((h) => { localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h); if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true, quality: "medium" })); }, HASH);
   const p = await c.newPage();
   p.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 600)));
   await p.goto("/#/spiele/absaufen");

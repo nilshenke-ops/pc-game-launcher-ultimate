@@ -87,6 +87,7 @@ const EMOTE: Record<EmoteId, ReactNode> = {
 };
 export const EmoteIcon = ({ id, size }: { id: EmoteId; size?: number }) => <S size={size}>{EMOTE[id]}</S>;
 
+export type IconName = keyof typeof UI;
 export const Icon = ({ n, size, label }: { n: keyof typeof UI; size?: number; label?: string }) => <S size={size} label={label}>{UI[n]}</S>;
 const UI = {
   gear: <><circle cx="16" cy="16" r="5" /><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.500 7.500l3 3M21.500 21.500l3 3M24.500 7.500l-3 3M10.500 21.500l-3 3" /></>,
@@ -117,6 +118,8 @@ const UI = {
   note: <><path d="M12 24V7l13-3v17" /><circle cx="9" cy="24" r="3.500" {...f} /><circle cx="22" cy="21" r="3.500" {...f} /></>,
   clock: <><circle cx="16" cy="16" r="12" /><path d="M16 9v7l5 3" /></>,
   repeat: <><path d="M6 14a10 10 0 0 1 18-4l2 3M26 5v8h-8M26 18a10 10 0 0 1-18 4l-2-3M6 27v-8h8" /></>,
+  play: <path d="M10 6l16 10-16 10z" {...f} />,
+  pause: <><rect x="8" y="6" width="6" height="20" rx="1.500" {...f} /><rect x="18" y="6" width="6" height="20" rx="1.500" {...f} /></>,
   photo: <><rect x="4" y="6" width="24" height="20" rx="2.500" /><path d="M5 23l7-8 5 5 4-4 6 6" /><circle cx="22" cy="12" r="2" {...f} /></>,
   mark: <><circle cx="16" cy="16" r="11" /><path d="M16 9v14M11 12c3 3 7 3 10 0" /></>,
 };

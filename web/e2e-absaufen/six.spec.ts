@@ -10,7 +10,7 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   const all: Page[] = [await person(browser, NAMES[0], "", tiny)], code = await codeOf(all[0]);
   for (const n of NAMES.slice(1)) all.push(await person(browser, n, code, tiny));
   // the room is full now
-  const extra = await browser.newContext(size); await alone(extra); const seventh = await extra.newPage();
+  const extra = await browser.newContext(size); await alone(extra); await extra.addInitScript(() => { if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true })); }); const seventh = await extra.newPage();
   await seventh.goto(`/#/spiele/absaufen?raum=${code}`);
   await seventh.getByTestId("name").fill("Zu viel"); await seventh.getByTestId("join").click();
   await expect(seventh.getByText("schon zu sechst")).toBeVisible();

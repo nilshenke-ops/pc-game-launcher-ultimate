@@ -130,3 +130,20 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Unsichtbare Zeichen in Namen und Chat werden entfernt,** weil sich damit fremde Namen nachahmen oder Texte umdrehen ließen.
 - **Eine Rechnung, die nur der Rettungsring gedeckt hat, zählt nicht als geschafft.**
 - **Controller:** Steht in der nächsten Zeile nichts genau darunter, springt die Auswahl zum nächstgelegenen Knopf dieser Zeile. Vorher war der Laden so nicht zu bedienen.
+
+### Film, Hafen und Musik (3.252)
+- **Der Film ist mit dem Spiel selbst aufgenommen** (`absaufen-assets/film/`), Bild für Bild mit angehaltener Uhr. So zeigt er genau das, was man danach spielt, und kostet nichts.
+- **Im Video stehen keine Erklärtexte,** nur die Aufschriften der Tische. Texte, Beispielkasse und Knöpfe liegen darüber. So reicht eine Datei für alle 14 Sprachen, und jede Vorlesehilfe kommt an die Texte.
+- **Der Film kommt vor dem ersten Spiel von selbst, danach nur über „Worum geht es?“.** Überspringen geht jederzeit.
+- **Der Film wird als Ganzes geladen und aus dem Speicher gespielt,** schon während im Menü der Name getippt wird. Der Server der Website schickt keine Teilstücke von Dateien, und ohne die spielen iPhone und iPad kein Video. Kommt er in 12 Sekunden nicht, erscheinen die Texte über einem Standbild.
+- **Vorgelesen wird nur mit Stimmen, die auf dem Gerät liegen.** Andere Browserstimmen schicken den Text an fremde Server.
+- **Der Film fehlt im Paket „Auf dem Gerät speichern“** (6,4 MB für einmal Ansehen). Ohne Netz erscheinen seine Texte über einem Standbild.
+- **Der Hafen hat drei nummerierte Schritte:** Auftrag, Einkaufen, Einsteigen. Alles Freiwillige steht darunter, und „Einsteigen“ ist in jedem Fenster sichtbar.
+- **Die Musik spielt jetzt mit aufgenommenen Einzeltönen** (1,6 MB, FluidR3, MIT-Lizenz). Das ersetzt die beiden früheren Entscheidungen zur rein gerechneten Musik: Der Klang war zu dünn. Die Stücke bleiben eigene und werden weiter im Spiel gespielt, deshalb werden sie in der letzten Minute dichter. Bis die Töne geladen sind, springt der gerechnete Klang ein.
+- **Kantenglättung auf Handys und Tablets auch bei niedriger Stufe,** weil gerade das große Boot sonst zackig aussah.
+
+### Fünf Spielstände (3.252)
+- **Jede Fahrt hat einen festen Platz,** statt dass man beim Speichern einen Platz auswählt. So überschreibt niemand aus Versehen eine alte Fahrt.
+- **„Jetzt speichern“ geht auch mitten in der Runde:** Der Server legt den Stand sofort ab und bestätigt erst danach. Nur wer die Fahrt gestartet hat, kann das, höchstens alle zwei Sekunden.
+- **Zurückladen gibt es nicht:** Eine Fahrt geht dort weiter, wo sie zuletzt war. Sonst ließe sich jeder verlorene Einsatz durch Neuladen ungeschehen machen.
+- **Sind alle fünf Plätze belegt,** muss man selbst eine Fahrt löschen. Das Spiel löscht keine von allein.

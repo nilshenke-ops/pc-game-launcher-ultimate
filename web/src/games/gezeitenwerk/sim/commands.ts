@@ -3,7 +3,8 @@ import { BUILD, MATERIALS, VEHICLES, type BuildDef } from "../data/buildings";
 import { ITEM_INDEX, ITEMS, isFluid, item } from "../data/items";
 import { REWARDS, RESEARCH, STAGES } from "../data/progress";
 import { HAND, RECIPE } from "../data/recipes";
-import { SIZE } from "../world/terrain";
+import { gone, yieldOf } from "../world/flora";
+import { regionAt, SIZE } from "../world/terrain";
 import { FLOOD, tideAt } from "./env";
 import { boxOf, isLine, makeTrack, overlap, portAt, portsOf, sharpness, track, turn, type Box } from "./geom";
 import { add, count, fits, sort, take } from "./inventory";
@@ -17,8 +18,8 @@ export interface End { e?: number; q?: number; x: number; y: number; z: number; 
 export type Cmd =
   | { t: "build"; def: string; x: number; y: number; z: number; rot: number; mat?: number; col?: number; node?: number; like?: Partial<Ent> }
   | { t: "line"; def: string; a: End; b: End; col?: number }
-  | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number } | { t: "removeMany"; ids: number[] } | { t: "upgrade"; id: number; def: string }
-  | { t: "move"; id: number; x: number; y: number; z: number; rot: number }
+  | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number; undo?: boolean } | { t: "removeMany"; ids: number[]; undo?: boolean } | { t: "upgrade"; id: number; def: string }
+  | { t: "move"; id: number; x: number; y: number; z: number; rot: number; undo?: boolean }
   | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name"; v: unknown; port?: number }
   | { t: "paint"; id: number; col: number } | { t: "seal"; id: number } | { t: "crank"; id: number; s: number } | { t: "fuse"; id: number }
   | { t: "put"; id: number; item: string; n: number } | { t: "take"; id: number; item: string; n: number } | { t: "slot"; from: number; to: number; half?: boolean } | { t: "sort" } | { t: "trash"; slot: number } | { t: "bar"; i: number; v: string | null }
@@ -71,9 +72,19 @@ export function checkLine(sim: Sim, c: Extract<Cmd, { t: "line" }>, costFree = f
   else { if (H < (k === "r" ? 6 : 1.2)) return "short"; if (l.len > d.maxLen!) return "long"; if (V / H > (k === "r" ? 0.26 : k === "p" ? 3 : 0.75)) return "steep"; const s = sharpness(makeTrack(l.p!, l.a0, l.a1, false)); if (s > (k === "r" ? 9 : 75)) return "sharp"; }
   if (!costFree && lacks(sim, sim.cost(d, 0, l.len)).length) return "cost"; return null;
 }
-function insert(sim: Sim, e: Ent) { const d = BUILD[e.def]; sim.ents.set(e.id, e); sim.g.ents.push(e); sim.gridAdd(e); sim.dirty(d); }
-export function dropEnt(sim: Sim, e: Ent) {
-  const d = BUILD[e.def]; if (d.kind === "pipe" || d.kind === "pipex" || d.kind === "tank") sim.flushPipes();
+/** makes room: whatever grows there is taken along and stays away as long as the building stands */
+function clearFor(sim: Sim, e: Ent) {
+  const cut = sim.g.prog.plants; delete e.cl; const l: [string, string, number][] = [];
+  for (const g of sim.cover.add(e)) { if (gone(cut, g.key, sim.sec)) continue; const y = sim.free ? null : yieldOf(g, regionAt(g.x, g.z)); cut[g.key] = sim.sec; l.push([g.key, y?.[0] ?? "", y?.[1] ?? 0]); if (y) sim.give(y[0], y[1], g.x, g.y, g.z); } if (l.length) { e.cl = l; sim.stat("cleared", l.length); }
+}
+/** the ground lies open again: things grow back in time, or at once when the building is undone and the harvest is still there */
+function openUp(sim: Sim, e: Ent, undo: boolean) {
+  const cut = sim.g.prog.plants, open = sim.cover.del(e); for (const k of open) if (cut[k] !== undefined && cut[k] >= 0) cut[k] = sim.sec;
+  if (undo) for (const [k, i, n] of e.cl ?? []) { if (!open.includes(k) || (i && lacks(sim, [[i, n]]).length)) continue; if (i) pay(sim, [[i, n]]); delete cut[k]; } delete e.cl;
+}
+function insert(sim: Sim, e: Ent) { const d = BUILD[e.def]; sim.ents.set(e.id, e); sim.g.ents.push(e); sim.gridAdd(e); clearFor(sim, e); sim.dirty(d); }
+export function dropEnt(sim: Sim, e: Ent, undo = false) {
+  openUp(sim, e, undo);  const d = BUILD[e.def]; if (d.kind === "pipe" || d.kind === "pipex" || d.kind === "tank") sim.flushPipes();
   e.links?.forEach((l) => { if (!l) return; const o = sim.ents.get(l[0]); if (o?.links) o.links[l[1]] = null; if (o) sim.dirty(BUILD[o.def]); });
   sim.gridDel(e); sim.ents.delete(e.id); const i = sim.g.ents.indexOf(e); if (i >= 0) sim.g.ents.splice(i, 1); sim.g.wires = sim.g.wires.filter((w) => w.a !== e.id && w.b !== e.id); sim.dirty(d); sim.powerDirty = true;
   if (d.kind === "pipe" || d.kind === "pipex" || d.kind === "tank") sim.pipes = []; // amounts were written back above
@@ -117,7 +128,7 @@ function place(sim: Sim, ents: Ent[], wires: Wire[], at: { x: number; y: number;
 export function capture(sim: Sim, ids: number[], name: string): Blueprint | null {
   const set = new Set(ids), src = ids.map((i) => sim.ents.get(i)!).filter(Boolean); if (!src.length) return null; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const e of src) { const pts = e.p ? [[e.p[0], e.p[1], e.p[2]], [e.p[3], e.p[4], e.p[5]]] : [[e.x, e.y, e.z]]; for (const [x, y, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } } if (x1 - x0 > 32 || z1 - z0 > 32 || y1 - y0 > 32) return null;
-  const cx = Math.round((x0 + x1) / 2), cz = Math.round((z0 + z1) / 2), ents = src.map((o) => { const e: Ent = JSON.parse(JSON.stringify(o)); for (const k of ["inp", "out", "inv", "it", "ps", "buf", "prog", "fa", "fl", "made", "use", "acc", "burn", "bi", "ch", "fuse", "ov", "crank", "wet", "node", "paid", "shed", "lvl"] as const) delete e[k]; if (e.p) { const d = BUILD[e.def]; if (d.kind === "belt" || d.kind === "lift") { e.it = []; e.ps = []; } e.p = [e.p[0] - cx, e.p[1] - y0, e.p[2] - cz, e.p[3] - cx, e.p[4] - y0, e.p[5] - cz]; } e.x -= cx; e.y -= y0; e.z -= cz; e.st = "idle"; e.links = e.links?.map((l) => (l && set.has(l[0]) ? l : null)); return e; });
+  const cx = Math.round((x0 + x1) / 2), cz = Math.round((z0 + z1) / 2), ents = src.map((o) => { const e: Ent = JSON.parse(JSON.stringify(o)); for (const k of ["inp", "out", "inv", "it", "ps", "buf", "prog", "fa", "fl", "made", "use", "acc", "burn", "bi", "ch", "fuse", "ov", "crank", "wet", "node", "paid", "cl", "shed", "lvl"] as const) delete e[k]; if (e.p) { const d = BUILD[e.def]; if (d.kind === "belt" || d.kind === "lift") { e.it = []; e.ps = []; } e.p = [e.p[0] - cx, e.p[1] - y0, e.p[2] - cz, e.p[3] - cx, e.p[4] - y0, e.p[5] - cz]; } e.x -= cx; e.y -= y0; e.z -= cz; e.st = "idle"; e.links = e.links?.map((l) => (l && set.has(l[0]) ? l : null)); return e; });
   return { name, ents, wires: sim.g.wires.filter((w) => set.has(w.a) && set.has(w.b)).map((w) => ({ ...w })) };
 }
 
@@ -137,14 +148,14 @@ export function exec(sim: Sim, c: Cmd): Res {
     }
     case "wire": { const why = checkWire(sim, c.a, c.ap, c.b, c.bp); if (why) return no(why); const cost: [string, number][] = sim.free ? [] : [["draht", 1]]; if (lacks(sim, cost).length) return no("cost"); pay(sim, cost); const id = g.next++; g.wires.push({ id, a: c.a, ap: c.ap, b: c.b, bp: c.bp }); sim.powerDirty = true; sim.stat("b:wire"); const e = E(c.b)!; sim.ev("built", { x: e.x, y: e.y, z: e.z, key: "wire" }); return { ok: true, id }; }
     case "unwire": { const i = g.wires.findIndex((w) => w.id === c.id); if (i < 0) return no("unknown"); g.wires.splice(i, 1); if (!sim.free) sim.give("draht", 1); sim.powerDirty = true; return yes; }
-    case "remove": { const e = E(c.id); if (!e) return no("unknown"); dropEnt(sim, e); refund(sim, e); for (const v of g.vehicles.filter((v) => v.home === e.id && v.stops.length <= 1)) exec(sim, { t: "sellVehicle", id: v.id }); sim.ev("removed", { x: e.x, y: e.y, z: e.z, key: e.def }); return yes; }
-    case "removeMany": { for (const id of c.ids) if (E(id)) exec(sim, { t: "remove", id }); return yes; }
+    case "remove": { const e = E(c.id); if (!e) return no("unknown"); dropEnt(sim, e, c.undo); refund(sim, e); for (const v of g.vehicles.filter((v) => v.home === e.id && v.stops.length <= 1)) exec(sim, { t: "sellVehicle", id: v.id }); sim.ev("removed", { x: e.x, y: e.y, z: e.z, key: e.def }); return yes; }
+    case "removeMany": { for (const id of c.ids) if (E(id)) exec(sim, { t: "remove", id, undo: c.undo }); return yes; }
     case "upgrade": {
       const e = E(c.id), d = BUILD[c.def]; if (!e || !d) return no("unknown"); const old = BUILD[e.def]; if (old.kind !== d.kind || old.id === d.id || !["belt", "lift", "pipe", "extractor"].includes(d.kind)) return no("port"); if (!sim.has(d.id)) return no("locked"); if (d.kind === "extractor" && !d.accepts!.includes(sim.geo.sites.nodes[e.node!].item)) return no("node");
       const cost = sim.cost(d, 0, e.len ?? 0), back = e.paid ?? [], need = lacks(sim, cost.map(([k, n]) => [k, n - (back.find(([b]) => b === k)?.[1] ?? 0)] as [string, number]).filter(([, n]) => n > 0)); if (need.length) return no("cost");
-      for (const [k, n] of back) sim.give(k, n); pay(sim, cost); if (d.kind === "pipe") sim.flushPipes(); sim.gridDel(e); e.def = d.id; e.paid = cost; sim.gridAdd(e); sim.dirty(d); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: d.id }); return { ok: true, id: e.id };
+      for (const [k, n] of back) sim.give(k, n); pay(sim, cost); if (d.kind === "pipe") sim.flushPipes(); sim.gridDel(e); e.def = d.id; e.paid = cost; sim.gridAdd(e); { const had = e.cl; clearFor(sim, e); if (had) e.cl = [...had, ...(e.cl ?? [])]; } sim.dirty(d); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: d.id }); return { ok: true, id: e.id };
     }
-    case "move": { const e = E(c.id); if (!e || e.p) return no("unknown"); const d = BUILD[e.def], node = d.kind === "extractor" ? sim.geo.sites.nodes.find((n) => Math.hypot(n.x - c.x, n.z - c.z) < 1.5 && d.accepts!.includes(n.item))?.id : undefined; const why = checkBuild(sim, { t: "build", def: e.def, x: c.x, y: c.y, z: c.z, rot: c.rot, node }, new Set([e.id]), true); if (why) return no(why); const wires = g.wires; dropEnt(sim, e); void wires; e.links = e.links?.map(() => null); e.x = c.x; e.y = c.y; e.z = c.z; e.rot = ((c.rot % 360) + 360) % 360; e.node = node; insert(sim, e); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: e.def }); return { ok: true, id: e.id }; }
+    case "move": { const e = E(c.id); if (!e || e.p) return no("unknown"); const d = BUILD[e.def], node = d.kind === "extractor" ? sim.geo.sites.nodes.find((n) => Math.hypot(n.x - c.x, n.z - c.z) < 1.5 && d.accepts!.includes(n.item))?.id : undefined; const why = checkBuild(sim, { t: "build", def: e.def, x: c.x, y: c.y, z: c.z, rot: c.rot, node }, new Set([e.id]), true); if (why) return no(why); dropEnt(sim, e, c.undo); e.links = e.links?.map(() => null); e.x = c.x; e.y = c.y; e.z = c.z; e.rot = ((c.rot % 360) + 360) % 360; e.node = node; insert(sim, e); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: e.def }); return { ok: true, id: e.id }; }
     case "set": {
       const e = E(c.id); if (!e) return no("unknown"); const d = BUILD[e.def];
       switch (c.key) {

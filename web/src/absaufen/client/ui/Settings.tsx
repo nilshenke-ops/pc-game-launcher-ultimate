@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { forgetTrouble } from "../graphics";
-import { fmt, LANGUAGES, locale, T } from "../i18n";
+import { fmt, LANGUAGES, locale, money, T } from "../i18n";
 import { ACTS, buttonName, keyName, keyOf, padOf, PADS, readKeyboard, setKey, setPad, useCaps, type Act } from "../keys";
 import { FOLLOW, language, useSettings, type Quality } from "../settings";
 import { me, setUi, ui, useUi } from "../store";
-import { game, leave, send } from "../game";
+import { game, leave, send, startFresh } from "../game";
+import { SLOTS, tripTitle, useTrips } from "../saves";
+import { playerName } from "../../../lib/play-online";
 import { Icon } from "./icons";
 import { firstPad } from "./pad";
 import { Btn, Dot, Plate } from "./parts";
@@ -27,13 +29,30 @@ function Choice<V extends string | number>({ label, list, value, name, set, id }
   return <div className="ab-choice-row"><span>{label}</span><div className={`ab-seg ab-seg-${list.length}`} role="radiogroup" aria-label={label}>{list.map((v, i) => <button key={v} type="button" role="radio" aria-checked={value === v} data-testid={`${id}-${v}`} onClick={() => { game.sound?.play("click"); set(v); }}>{name(v, i)}</button>)}</div></div>;
 }
 
-const TABS = ["sound", "view", "controls", "aids", "language", "crew"] as const;
+const TABS = ["save", "sound", "view", "controls", "aids", "language", "crew"] as const;
 type Tab = (typeof TABS)[number];
-let last: Tab = "sound";
+let last: Tab | "" = "";
+
+/** The own trip: save it, leave it in its slot and go home, or start another one beside it. */
+function SaveBox({ code }: { code: string }) {
+  const list = useTrips((x) => x.list), at = useUi((u) => u.savedAt), i = list.findIndex((x) => x.code === code), trip = list[i], S = T.saves, full = list.length >= SLOTS;
+  if (!trip) return null;
+  return <div className="ab-savebox">
+    <div className="ab-savecard" data-testid="save-card"><b>{fmt(S.slot, { n: i + 1 })}</b><strong>{tripTitle(trip)}</strong><span>{trip.finale ? S.finale : fmt(S.round, { n: trip.round })}, {fmt(S.money, { money: money(trip.money) })}</span>
+      <small role="status" data-testid="save-time" data-at={at}>{at > 0 && <><Icon n="check" size={18} />{fmt(S.savedAt, { time: new Date(at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) })}</>}</small></div>
+    <div className="ab-saveways">
+      <Btn kind="main" data-testid="save-now" onClick={() => send({ t: "save" })}>{S.now}</Btn>
+      <Btn kind="brass" data-testid="save-fresh" disabled={full} onClick={() => { send({ t: "save" }); close(); startFresh(playerName() || T.menu.guest); }}>{S.fresh}</Btn>
+      <Btn data-testid="save-quit" onClick={() => { send({ t: "save" }); leave(); }}><Icon n="door" size={20} />{S.quit}</Btn>
+    </div>
+    <ol className="ab-slots" aria-label={S.title}>{Array.from({ length: SLOTS }, (_, k) => <li key={k} className={k === i ? "ab-on" : list[k] ? "" : "ab-off"}><b>{k + 1}</b><span>{list[k] ? tripTitle(list[k]) : S.empty}</span>{list[k] && <span>{list[k].finale ? S.finale : fmt(S.round, { n: list[k].round })}</span>}</li>)}</ol>
+    <p className="ab-small">{full ? S.full : S.note}</p>
+  </div>;
+}
 
 export function SettingsMenu() {
-  const c = useSettings(), { state, solo, screen, tour, tourSkip } = useUi(), [sure, setSure] = useState(false), [tab, setTab] = useState<Tab>(last), t = T.settings, p = useUi(me);
-  const inRun = !!state && state.phase !== "lobby" && state.phase !== "result", crew = !!state && (inRun || state.players.length > 1), tabs = TABS.filter((x) => x !== "crew" || crew), now = tabs.includes(tab) ? tab : "sound";
+  const c = useSettings(), { state, code, solo, screen, tour, tourSkip } = useUi(), [sure, setSure] = useState(false), [tab, setTab] = useState<Tab>(last || "save"), t = T.settings, p = useUi(me);
+  const inRun = !!state && state.phase !== "lobby" && state.phase !== "result", crew = !!state && (inRun || state.players.length > 1), own = useTrips((x) => x.list.some((q) => q.code === code)) && inRun && !tour && !state?.rules.play, tabs = TABS.filter((x) => (x !== "crew" || crew) && (x !== "save" || own)), now = tabs.includes(tab) ? tab : "sound";
   const go = (x: Tab) => { last = x; game.sound?.play("click"); setUi({ catching: false }); setTab(x); };
   useEffect(() => {
     if (screen === "game") return;
@@ -41,6 +60,7 @@ export function SettingsMenu() {
     window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc);
   }, [screen]);
   const pages: Record<Tab, () => ReactNode> = {
+    save: () => <SaveBox code={code} />,
     sound: () => <>
       <Slider label={t.music} value={c.music} set={(v) => c.set({ music: v })} /><Slider label={t.effects} value={c.effects} set={(v) => { c.set({ effects: v }); game.sound?.play("chips"); }} /><Slider label={t.voices} value={c.voices} set={(v) => c.set({ voices: v })} />
       {state && !solo && <Voice />}
@@ -84,7 +104,7 @@ export function SettingsMenu() {
   return (
     <div className="ab-shade"><Plate className="ab-settings" label={t.title}>
       <header><h2>{t.title}</h2>{state?.rules.play && state.phase !== "lobby" && <Btn kind="brass" data-testid="menu-tools" onClick={() => setUi({ overlay: "tools" })}>{T.play.box}</Btn>}{tour && tourSkip && <Btn kind="quiet" data-testid="menu-skip" onClick={() => { window.dispatchEvent(new Event("ab-skip")); close(); }}>{T.tour.skipStep}</Btn>}{p && <Btn kind="quiet" data-testid="leave-game" onClick={() => { if (tour) c.set({ tourDone: true }); if (sure || tour) leave(); else setSure(true); }}><Icon n="door" size={20} />{tour ? T.tour.stop : sure ? t.leaveSure : t.leave}</Btn>}<Btn kind="quiet" data-testid="open-help" onClick={() => setUi({ overlay: "book", folder: "help" })}><Icon n="book" size={20} />{T.folder.help}</Btn><Btn kind="main" data-testid="resume" onClick={close}>{screen === "game" ? t.resume : T.lobby.done}</Btn></header>
-      <nav className="ab-tabs" aria-label={t.title}>{tabs.map((x) => <button key={x} type="button" aria-current={now === x ? "page" : undefined} data-testid={`set-${x}`} onClick={() => go(x)}>{t.tabs[x]}</button>)}</nav>
+      <nav className="ab-tabs" aria-label={t.title}>{tabs.map((x) => <button key={x} type="button" aria-current={now === x ? "page" : undefined} data-testid={`set-${x}`} onClick={() => go(x)}>{x === "save" ? T.saves.tab : t.tabs[x]}</button>)}</nav>
       <div className="ab-page" key={now} data-page={now}>{pages[now]()}</div>
     </Plate></div>
   );
