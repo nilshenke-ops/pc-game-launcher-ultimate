@@ -17,6 +17,7 @@ void gwPart(inout vec3 p, inout vec3 n) { if (iAnim.y < -0.5) { float e = clamp(
   else if (t == 3) { float r = sin(ph) * S.y * iAnim.y; p = gwRot(p - A.xyz, ax, r) + A.xyz; n = gwRot(n, ax, r); }
   else if (t == 4) { float w = fract(ph * 0.25); p += ax * S.y * (w < 0.3 ? -w / 0.3 : -(1.0 - (w - 0.3) / 0.7)) * (0.15 + 0.85 * iAnim.y); }
   else if (t > 5) { float w = iAnim.w, e = smoothstep(S.x, S.x + S.w, w) * (1.0 - smoothstep(S.z, S.z + X.w, w)); if (t == 6) p += ax * S.y * e; else if (t == 7) { p = gwRot(p - A.xyz, ax, S.y * e) + A.xyz; n = gwRot(n, ax, S.y * e); } else p = A.xyz + (p - A.xyz) * (vec3(1.0) + ax * S.y * e); }
+  else if (dot(ax, ax) < 0.1) { float w = clamp(abs(p.y - A.y) * 0.3, 0.0, 1.0) * S.y * (0.25 + uWind), h = uTime * (0.8 + uWind) + iAnim.z + p.y * 0.55; p.x += sin(h + p.z * 0.8) * w; p.z += cos(h * 0.83 + p.x * 0.9) * w * 0.7; }
   else { float d = length(p - A.xyz); float r = sin(uTime * (2.0 + uWind * 5.0) + d * 1.7 + iAnim.z) * S.y * (0.15 + uWind); p = gwRot(p - A.xyz, ax, r) + A.xyz; n = gwRot(n, ax, r); } }`;
 /** painted sheet metal, bare steel, concrete, warning stripes: worn, dusty and rained on */
 export function sculptMaterial(parts: Part[], key = ""): THREE.MeshStandardMaterial {

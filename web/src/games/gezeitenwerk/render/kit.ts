@@ -4,8 +4,8 @@ import * as THREE from "three";
 export const C = { petrol: "#144f59", teal: "#1d5a63", coral: "#e8705a", ivory: "#efe4cf", cream: "#d9c9ab", brass: "#b08a4a", gold: "#d8b468", copper: "#a8623a", patina: "#5f9486", algae: "#7be0c3", wood: "#76563d", woodD: "#4c3828", iron: "#4a4f50", dark: "#15191a", stone: "#a59f92", stoneD: "#7b776d", canvas: "#d8c9a6", glass: "#9ccfd0", lamp: "#ffe2ae", red: "#c9402c", rope: "#b39a6c", white: "#ffffff", clay: "#a9714c", ember: "#ff8a3a" };
 /** surfaces drawn by the shader, given as `g` */
 export const SURF = { band: 4, ashlar: 5, panel: 6, grate: 7, ribbed: 8, ore: 9, glaze: 10, plank: 11, cloth: 12, rope: 13, fire: 14, tile: 15 } as const;
-export interface O { c?: string; r?: number; m?: number; /** takes the paint colour */ p?: number; /** 1 state light, 2 lamp at night, 3 always; from 4 on a surface, see SURF */ g?: number; rx?: number; ry?: number; rz?: number; part?: number; sx?: number; sy?: number; sz?: number; s?: number; seg?: number }
-/** t: 1 turn, 2 bob, 3 swing, 4 stamp, 5 cloth in the wind. Following the work, from 0 to 1: 6 slides, 7 turns, 8 stretches; between t0 and t1 the part is out, `ease` is the share of the cycle to get there, `back` to return */
+export interface O { c?: string; r?: number; m?: number; /** takes the paint colour */ p?: number; /** 1 state light, 2 lamp at night, 3 always; from 4 on a surface, see SURF */ g?: number; rx?: number; ry?: number; rz?: number; part?: number; sx?: number; sy?: number; sz?: number; s?: number; seg?: number; /** seen from both sides */ two?: boolean }
+/** t: 1 turn, 2 bob, 3 swing, 4 stamp, 5 cloth in the wind (without an axis: many strands in one, `at` gives the height that stays still). Following the work, from 0 to 1: 6 slides, 7 turns, 8 stretches; between t0 and t1 the part is out, `ease` is the share of the cycle to get there, `back` to return */
 export interface Part { t: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; at: [number, number, number]; ax: [number, number, number]; speed: number; amp?: number; off?: number; ease?: number; back?: number }
 /** a part that follows the work */
 export const work = (t: 6 | 7 | 8, at: [number, number, number], ax: [number, number, number], amp: number, t0: number, t1: number, ease = 0.1, back = ease): Part => ({ t, at, ax, speed: t0, amp, off: t1, ease, back });
@@ -24,7 +24,9 @@ export class Kit {
     o = { ...this.def, ...o }; const s = o.s ?? 1; M.compose(T.set(x, y, z), QU.setFromEuler(E.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0)), SC.set((o.sx ?? 1) * s, (o.sy ?? 1) * s, (o.sz ?? 1) * s)).premultiply(this.stack[this.stack.length - 1]); NM.getNormalMatrix(M);
     const p = g.getAttribute("position"), n = g.getAttribute("normal"), ed = g.getAttribute("edge"), base = this.P.length / 3; col.set(o.c ?? C.ivory).convertLinearToSRGB(); const srf = [o.r ?? 0.7, o.m ?? 0, o.p ?? 0, (o.g ?? 0) / 15], part = o.part ?? this.cur;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); this.P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(NM).normalize(); this.Nn.push(v.x, v.y, v.z); this.Cc.push(col.r, col.g, col.b); this.S.push(...srf); this.A.push(part + (ed && ed.getX(i) > 0.5 ? 64 : 0)); }
-    if (g.index) for (let i = 0; i < g.index.count; i++) this.I.push(g.index.getX(i) + base); else for (let i = 0; i < p.count; i++) this.I.push(i + base); g.dispose();
+    if (g.index) for (let i = 0; i < g.index.count; i++) this.I.push(g.index.getX(i) + base); else for (let i = 0; i < p.count; i++) this.I.push(i + base);
+    if (o.two) { const b = this.I.length, a = b - (g.index ? g.index.count : p.count), w = p.count; for (let i = 0; i < w * 3; i++) { this.P.push(this.P[base * 3 + i]); this.Nn.push(-this.Nn[base * 3 + i]); this.Cc.push(this.Cc[base * 3 + i]); } for (let i = 0; i < w * 4; i++) this.S.push(this.S[base * 4 + i]); for (let i = 0; i < w; i++) this.A.push(this.A[base + i]); for (let i = a; i < b; i += 3) this.I.push(this.I[i] + w, this.I[i + 2] + w, this.I[i + 1] + w); }
+    g.dispose();
   }
   /** box standing on y */
   box(w: number, h: number, d: number, x: number, y: number, z: number, o: O & { b?: number } = {}) { this.geo(this.hi ? bevel(w, h, d, Math.min(o.b ?? 0.08, w / 2.5, h / 2.5, d / 2.5)) : new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, o); }
@@ -34,9 +36,9 @@ export class Kit {
   body(w: number, h: number, d: number, x: number, y: number, z: number, o: O & { cut?: number; bulge?: number } = {}) { this.geo(swell(w, h, d, Math.min(o.cut ?? Math.min(w, h, d) * 0.22, w / 2.05, h / 2.05, d / 2.05), o.bulge ?? 0.045, this.hi ? (this.det ? 3 : 2) : 1), x, y + h / 2, z, o); }
   oct(w: number, h: number, d: number, x: number, y: number, z: number, o: O & { b?: number; cut?: number; low?: number; bulge?: number } = {}) { this.body(w, h, d, x, y, z, { ...o, cut: (o.cut ?? Math.min(w, h) * 0.22) * 1.15 }); }
   /** curved sheet: f gives a point for u and v from 0 to 1; the outside is where u × v points */
-  sheet(f: (u: number, v: number) => [number, number, number], nu: number, nv: number, o: O & { two?: boolean } = {}) {
+  sheet(f: (u: number, v: number) => [number, number, number], nu: number, nv: number, o: O = {}) {
     nu = this.seg(nu); nv = this.det ? nv : Math.max(1, Math.round(nv * 0.6)); const P: number[] = [], N: number[] = [], I: number[] = [], e = 1e-3, W = nu + 1; for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++) { const u = a / nu, w = b / nv, p = f(u, w), u0 = f(Math.max(0, u - e), w), u1 = f(Math.min(1, u + e), w), v0 = f(u, Math.max(0, w - e)), v1 = f(u, Math.min(1, w + e)); const ax = u1[0] - u0[0], ay = u1[1] - u0[1], az = u1[2] - u0[2], bx = v1[0] - v0[0], by = v1[1] - v0[1], bz = v1[2] - v0[2]; let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const l = Math.hypot(nx, ny, nz); if (l < 1e-12) { nx = 0; ny = by >= 0 ? 1 : -1; nz = 0; } else { nx /= l; ny /= l; nz /= l; } P.push(...p); N.push(nx, ny, nz); }
-    for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) { const k = b * W + a; I.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } if (o.two) { const n = P.length / 3, m = I.length; P.push(...P.slice()); for (let i = 0; i < n * 3; i++) N.push(-N[i]); for (let i = 0; i < m; i += 3) I.push(I[i] + n, I[i + 2] + n, I[i + 1] + n); }
+    for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) { const k = b * W + a; I.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } 
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); this.geo(g, 0, 0, 0, o);
   }
   /** thrown pot from [radius, height] points, softly joined. Returns the radius at a height, for things that sit on it */
