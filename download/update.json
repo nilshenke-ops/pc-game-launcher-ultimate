@@ -1,24 +1,35 @@
 {
-  "version": "3.254.0",
+  "version": "3.255.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion.exe",
-  "size": 175490274,
-  "sha256": "355215e057e88f9242fcb3f17bfd696f4d1f97aa2c84f1b0a2acb66c901a26b7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion.exe",
+  "size": 175594210,
+  "sha256": "dd4749d76901bc49ad149c2ce3ee8a433255eefb73606e2fdb660a53a67484a3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.254.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion-3.254.0-win-x64.zip",
-    "size": 152395942,
-    "sha256": "48a5948031c76c03f49e16e2f83b912d4edf90d46f289be634940ee9749296e8"
+    "fileName": "PCGameLauncherCompanion-3.255.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion-3.255.0-win-x64.zip",
+    "size": 152424375,
+    "sha256": "b365553a527f2fe71ae322a2c45ae4c7124817dc4037e6e230a1e0253852832c"
   },
-  "notes": "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat.",
+  "notes": "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten · NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte · NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat."
+      "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten",
+      "NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte",
+      "NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
+      "NULLPEGEL: neue Konsole mit Vervollständigung, eigenen Tasten, Kurzbefehlen und Startdatei",
+      "NULLPEGEL: Untertitel mit Richtungspfeil, Geräusche als Zeichen um das Fadenkreuz, vier Farbpaare für die Teams, Größe der Anzeige, einmal drücken statt halten",
+      "NULLPEGEL: Knöpfe auf Handy und Tablet frei verschieben und vergrößern, für Hoch- und Querformat getrennt, und Zielen durch Neigen"
     ],
-    "verbessert": [],
-    "behoben": []
+    "verbessert": [
+      "NULLPEGEL: Controller mit einstellbarer Kurve, Totzone und Stärke der Vibration. Die Zielhilfe ist stufenlos und wirkt mit dem Controller nur, wenn Bots mitspielen",
+      "NULLPEGEL: Bots wechseln besser zwischen den Zielen, sammeln sich vor einem Angriff und halten auf der Karte Speicher neue Plätze",
+      "NULLPEGEL: auf Wunsch zeigt das Spiel Laufzeit und Puffer der Verbindung an"
+    ],
+    "behoben": [
+      "NULLPEGEL: Schalter in den Einstellungen sehen auf Handy und Tablet jetzt richtig aus"
+    ]
   },
-  "signature": "b37oXDGwfRA79fKQ6gAoTtqtxaHDKjl55X3fz23+6h3cft5gkHFTyLES4QV04f/0Lm7pqnsp5cmcW8JOuywCyQ=="
+  "signature": "pfZqCcN2b0QBFDiHxdoiAmPystJD3zNY02smPAHxNQ1RUCtZ6ibDnAJIrPlnCKIWcdcBqNKa+6X6UsfbIyqhbg=="
 }
