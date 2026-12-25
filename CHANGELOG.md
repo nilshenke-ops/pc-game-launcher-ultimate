@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.249.0 – 2026-12-25
+## 3.250.0 – 2026-12-25
 
 ### Neu
 - **NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel.
@@ -16,6 +16,16 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - **Neue Bots in sechs Stufen:** Sie bewegen sich menschlicher, spielen im Team und wissen nur, was sie sehen oder hören.
 - Aufgehobene Waffen behalten Aussehen und den Namen der Person, der sie gehören.
 - Das Inventar nutzt auf Handy und iPad den ganzen Bildschirm.
+
+## 3.249.0 – 2026-12-25
+
+### Verbessert
+- **Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich
+- **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser
+- **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform
+
+### Behoben
+- **Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr
 
 ## 3.248.0 – 2026-12-25
 

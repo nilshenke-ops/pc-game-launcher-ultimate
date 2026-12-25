@@ -3,7 +3,7 @@ import * as THREE from "three";
 export const U = {
   uTime: { value: 0 }, uSea: { value: 0 }, uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: new THREE.Color(1, 0.95, 0.85) }, uZenith: { value: new THREE.Color("#3d86a8") }, uHorizon: { value: new THREE.Color("#d8e6dc") }, uGlow: { value: new THREE.Color("#ffd9a0") },
   uNight: { value: 0 }, uFog: { value: 0.0009 }, uFogLow: { value: 0.4 }, uUnder: { value: 0 }, uDeep: { value: new THREE.Color("#0d4a55") }, uClouds: { value: 0.3 }, uDark: { value: 0 }, uWet: { value: 0 }, uWind: { value: 0.5 }, uNoise: { value: null as THREE.Texture | null }, uFlood: { value: 2 }, uCam: { value: new THREE.Vector3() }, uSpores: { value: 0 }, uLamp: { value: 0 },
-  uHeight: { value: null as THREE.Texture | null }, uPlayer: { value: new THREE.Vector3() },
+  uHeight: { value: null as THREE.Texture | null }, uCave: { value: null as THREE.Texture | null }, uPlayer: { value: new THREE.Vector3() },
 };
 export const PARS = /* glsl */ `
 uniform float uTime, uSea, uNight, uFog, uFogLow, uUnder, uWet, uWind, uFlood, uDark, uClouds; uniform vec3 uSun, uSunCol, uZenith, uHorizon, uGlow, uDeep, uCam; uniform sampler2D uNoise;

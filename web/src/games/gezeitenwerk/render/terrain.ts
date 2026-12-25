@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import type { Geo } from "../world/geo";
 import type { World } from "../world/load";
+import { LINES, roofAt } from "../world/roof";
 import { HALF, N, STEP, regionWeights, type Terrain } from "../world/terrain";
 import { patch, U } from "./gl";
 const Q = 60, SZ = Q * STEP, C = (N - 1) / Q, STEPS = [1, 2, 4, 12];
@@ -13,11 +15,13 @@ export function groundMaterial(w: World, aniso: number, opt: { rockOnly?: boolea
   const [ra, rb] = regionTextures(), al = arrayTexture(w.albedo, w.size, true, aniso), dt = arrayTexture(w.detail, w.size, false, aniso);
   return patch(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 }), {
     uniforms: { tA: { value: al }, tD: { value: dt }, tR0: { value: ra }, tR1: { value: rb } },
-    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA, tD; uniform sampler2D tR0, tR1; float gwR = 0.95; vec3 gwN; float gwAO = 1.0;
+    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA, tD; uniform sampler2D tR0, tR1, uHeight, uCave; float gwR = 0.95; vec3 gwN; float gwAO = 1.0;
     void lay(vec2 uv, float l, float w, inout vec4 c, inout vec4 d) { if (w > 0.01) { c += texture(tA, vec3(uv, l)) * w; d += texture(tD, vec3(uv, l)) * w; } }`,
     fColor: `{ vec3 wn = normalize(vWN); vec2 ruv = vW.xz / 3000.0 + 0.5; vec4 a = texture2D(tR0, ruv), b = texture2D(tR1, ruv); float y = vW.y;
       vec4 nz = texture2D(uNoise, vW.xz * 0.0063); vec4 nz2 = texture2D(uNoise, vW.xz * 0.047); float j = (nz.r - 0.5) * 5.0 + (nz2.g - 0.5) * 2.4; float yy = y + j;
-      float steep = smoothstep(0.80, 0.62, wn.y + (nz2.r - 0.5) * 0.16), mid = smoothstep(0.95, 0.80, wn.y + (nz2.g - 0.5) * 0.12);
+      vec2 he = vec2(4.5 / 3000.0, 0.0); vec3 hn = normalize(vec3(texture2D(uHeight, ruv - he.xy).r - texture2D(uHeight, ruv + he.xy).r, 9.0, texture2D(uHeight, ruv - he.yx).r - texture2D(uHeight, ruv + he.yx).r)); float wy = min(wn.y, mix(wn.y, hn.y, 0.75)), cave = texture2D(uCave, ruv).r;
+      ${opt.rockOnly ? "wy = wn.y; cave = 0.0;" : ""}
+      float steep = smoothstep(0.80, 0.62, wy + (nz2.r - 0.5) * 0.30), mid = smoothstep(0.95, 0.80, wn.y + (nz2.g - 0.5) * 0.12);
       float wet = smoothstep(3.6, 1.0, yy), dry = smoothstep(3.0, 6.0, yy), patchy = smoothstep(0.44, 0.60, nz.g + (nz2.r - 0.5) * 0.4);
       float w0=0.0,w1=0.0,w2=0.0,w4=0.0,w5=0.0,w6=0.0,w7=0.0;
       ${opt.rockOnly ? "steep = max(steep, 0.86 - 0.8 * smoothstep(0.7, 0.95, wn.y)); mid = 0.0;" : ""}
@@ -28,11 +32,12 @@ export function groundMaterial(w: World, aniso: number, opt: { rockOnly?: boolea
       w6 += b.r * (0.45 + 0.5 * (1.0 - patchy)); w7 += b.r * (0.55 - 0.5 * (1.0 - patchy));
       w1 += b.g * (0.6 + 0.3 * patchy); w6 += b.g * (0.4 - 0.3 * patchy);
       w2 += b.b * (0.5 + 0.3 * patchy); w6 += b.b * (0.5 - 0.3 * patchy) * 0.4; w7 += b.b * (0.5 - 0.3 * patchy) * 0.6;
+      float all7 = w0 + w1 + w2 + w4 + w5 + w6 + w7; w0 *= 1.0 - cave; w1 *= 1.0 - cave; w2 *= 1.0 - cave; w4 *= 1.0 - cave; w5 *= 1.0 - cave; w6 = mix(w6, all7 * 0.7, cave); w7 = mix(w7, all7 * 0.3, cave);
       float dark = b.r + b.g * 0.7; vec4 c = vec4(0.0), d = vec4(0.0); vec2 uv = vW.xz * 0.21; float flatw = 1.0 - steep;
       if (flatw > 0.02) { float s = max(w0+w1+w2+w4+w5+w6+w7, 0.01); float k = flatw / s; w0*=k; w1*=k; w2*=k; w4*=k; w5*=k; w6*=k; w7*=k; lay(uv, 0.0, w0, c, d); lay(uv, 1.0, w1, c, d); lay(uv * 0.9, 2.0, w2, c, d); lay(uv * 0.8, 4.0, w4, c, d); lay(uv, 5.0, w5, c, d); lay(uv * 0.7, 6.0, w6, c, d); lay(uv, 7.0, w7, c, d); }
       vec3 nb = vec3((d.r - 0.5 * flatw) * 2.0, 0.0, (d.g - 0.5 * flatw) * 2.0);
       if (steep > 0.02) { float L = mix(3.0, 6.0, step(0.5, dark)); vec2 ax = abs(wn.xz); float k = ax.x / (ax.x + ax.y + 1e-4); k = smoothstep(0.35, 0.65, k); vec4 c1 = vec4(0.0), d1 = vec4(0.0), d2 = vec4(0.0); vec2 u1 = vW.zy * 0.115, u2 = vW.xy * 0.115; c1 = texture(tA, vec3(u1, L)) * k + texture(tA, vec3(u2, L)) * (1.0 - k); d1 = texture(tD, vec3(u1, L)) * k; d2 = texture(tD, vec3(u2, L)) * (1.0 - k);
-        vec4 far = texture(tA, vec3((vW.x + vW.z) * 0.019, vW.y * 0.023, L)); c1.rgb *= 0.42 + 1.05 * far.a; float st1 = texture2D(uNoise, vec2((vW.x + vW.z) * 0.021 + vW.y * 0.012, vW.y * 0.030 + (nz.r - 0.5) * 0.5)).r; c1.rgb *= mix(vec3(0.66, 0.70, 0.74), vec3(1.08), smoothstep(0.36, 0.60, st1)); float moss = smoothstep(0.34, 0.72, wn.y + (nz2.r - 0.5) * 0.5 + (nz.r - 0.5) * 0.4) * (1.0 - 0.75 * dark) * dry; c1.rgb = mix(c1.rgb, vec3(0.085, 0.150, 0.040) * (0.55 + 0.9 * d1.b * 0.0 + 0.9 * nz2.g), moss * 0.85); c += c1 * steep; d += (d1 + d2) * steep; nb += steep * vec3((d2.r - 0.5 * (1.0 - k)) * 2.0, -(d1.g + d2.g - 0.5) * 2.0, (d1.r - 0.5 * k) * 2.0) * 1.3; }
+        vec4 far = texture(tA, vec3((vW.x + vW.z) * 0.019, vW.y * 0.023, L)); c1.rgb *= 0.42 + 1.05 * far.a; float st1 = texture2D(uNoise, vec2((vW.x + vW.z) * 0.021 + vW.y * 0.012, vW.y * 0.030 + (nz.r - 0.5) * 0.5)).r; c1.rgb *= mix(vec3(0.66, 0.70, 0.74), vec3(1.08), smoothstep(0.36, 0.60, st1)); float moss = smoothstep(0.34, 0.72, wn.y + (nz2.r - 0.5) * 0.5 + (nz.r - 0.5) * 0.4) * (1.0 - 0.75 * dark) * dry * (1.0 - cave); c1.rgb = mix(c1.rgb, vec3(0.085, 0.150, 0.040) * (0.55 + 0.9 * d1.b * 0.0 + 0.9 * nz2.g), moss * 0.85); c += c1 * steep; d += (d1 + d2) * steep; nb += steep * vec3((d2.r - 0.5 * (1.0 - k)) * 2.0, -(d1.g + d2.g - 0.5) * 2.0, (d1.r - 0.5 * k) * 2.0) * 1.3; }
       c.rgb *= 0.80 + 0.42 * nz.r + 0.1 * (nz2.g - 0.5); c.rgb = mix(c.rgb, c.rgb * vec3(1.05, 1.0, 0.92), nz.g * 0.4);
       float we = gwWet(y, uSea) * (1.0 - 0.6 * steep); c.rgb *= 1.0 - 0.38 * we; gwR = mix(d.b, 0.28, we * 0.8); gwAO = d.a; diffuseColor.rgb = c.rgb * mix(1.0, d.a, 0.8); gwN = normalize(wn + nb * 0.75 * (1.0 - 0.4 * we)); }`,
     fRough: "roughnessFactor = gwR;", fNormal: "normal = normalize((viewMatrix * vec4(gwN, 0.0)).xyz);",
@@ -61,5 +66,11 @@ export class TerrainView {
     if (this.cache.size > 1100) for (const [k, g] of this.cache) { const c = k >> 2; if (this.lod[c] !== (k & 3)) { g.dispose(); this.cache.delete(k); if (this.cache.size < 900) break; } }
   }
   dispose() { for (const g of this.cache.values()) g.dispose(); this.mat.dispose(); }
+}
+/** 1 under the stone roofs: there grows no grass and little daylight comes in */
+export function caveTexture(geo: Geo): THREE.DataTexture {
+  const S = 1024, d = new Uint8Array(S * S), px = (v: number) => Math.floor(((v + HALF) / 3000) * S);
+  for (const l of LINES) { const xs = l.c.pts.map((p) => p[0]), zs = l.c.pts.map((p) => p[1]); for (let j = px(Math.min(...zs) - 24); j <= px(Math.max(...zs) + 24); j++) for (let i = px(Math.min(...xs) - 24); i <= px(Math.max(...xs) + 24); i++) { const x = ((i + 0.5) / S) * 3000 - HALF, z = ((j + 0.5) / S) * 3000 - HALF, r = roofAt(geo, x, z); if (r && geo.terrain.at(x, z) < r[0] + 0.5) d[j * S + i] = 255; } }
+  const t = new THREE.DataTexture(d, S, S, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; U.uCave.value = t; return t;
 }
 export const heightTexture = (t: Terrain) => { const S = 1024, d = new Uint16Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) d[j * S + i] = THREE.DataUtils.toHalfFloat(t.at(((i + 0.5) / S) * 3000 - HALF, ((j + 0.5) / S) * 3000 - HALF)); const x = new THREE.DataTexture(d, S, S, THREE.RedFormat, THREE.HalfFloatType); x.minFilter = x.magFilter = THREE.LinearFilter; x.needsUpdate = true; U.uHeight.value = x; return x; };
