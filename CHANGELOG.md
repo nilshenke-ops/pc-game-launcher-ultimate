@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.248.0 – 2026-12-25
+
+### Neu
+- **Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert
+
+### Verbessert
+- **Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher
+- **Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start
+
+### Behoben
+- **Gezeitenwerk:** Ferne Klippen zeigen keine senkrechten Streifen mehr
+- **Gezeitenwerk:** „Automatisch“ in den Bildeinstellungen richtet sich wieder nach deiner Grafikkarte
+
 ## 3.247.0 – 2026-12-24
 
 ### Neu
