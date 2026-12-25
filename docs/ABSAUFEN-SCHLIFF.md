@@ -62,7 +62,7 @@ Teil 2 lag bei 123 bis 199 Zeichenaufrufen, 340.000 bis 426.000 Dreiecken und 5,
 
 ## Bildrate auf dem eigenen Gerät messen
 
-1. Spiel öffnen, Zahnrad oben rechts, Haken bei „Bilder je Sekunde anzeigen“.
+1. Spiel öffnen, Zahnrad oben rechts, Haken bei „Bilder pro Sekunde zeigen“.
 2. Spielwiese starten, in jeder Halle einmal langsam im Kreis drehen und einen Tisch spielen.
 3. Gut: meist 50 bis 60. Unter 30: in den Einstellungen die Grafik eine Stufe niedriger stellen.
 

@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.265.1 – 2026-12-25
+
+### Verbessert
+- ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.
+
 ## 3.265.0 – 2026-12-25
 
 ### Neu
