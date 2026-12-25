@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.253.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Eigener Stil „Werft und Laterne“ mit Elfenbeinkeramik, Petrol, Messing, Kelpholz und Segeltuch.
+- Gezeitenwerk: Alle Maschinen, Kraftwerke und Lager haben eine eigene Gestalt. Schmelztiegel gießen, Kräne greifen, die Riesenmuschel klappt auf. Der Arbeitstakt folgt dem echten Fortschritt der Maschine.
+- Gezeitenwerk: Die Bauvorschau ist eine leuchtende Kreidezeichnung mit Maßen. Passt etwas nicht, wird sie korallenrot und zeigt ein Zeichen.
+- Gezeitenwerk: Gebaute Maschinen setzen sich in etwa einer Sekunde zusammen (abschaltbar unter „Zugänglichkeit“).
+- Gezeitenwerk: Abdichtung und höheren Takt siehst du jetzt an der Maschine selbst.
+
+### Verbessert
+- Gezeitenwerk: Das Maschinenfenster zeigt die Maschine lebendig und drehbar in der Mitte, links die Zutaten, rechts das Ergebnis. Steht sie still, liest du dort Ursache und Lösung.
+- Gezeitenwerk: Alle Fenster sind im Stil einer Seekarte gestaltet.
+
 ## 3.251.0 – 2026-12-25
 
 ### Verbessert

@@ -24,6 +24,9 @@
 ## Teil 2 (Auftrag in `AUFTRAG-2.md`)
 - **Stil „Werft und Laterne":** ersetzt den bisherigen Grafikstil. Elfenbeinkeramik, Petrol, gealtertes Messing, Kelpholz und Segeltuch; Koralle nur für Warnung und Akzent, Algenlicht nur für „läuft". Vorbilder sind echte Werften, Leuchttürme, Schleusen und Brennöfen, keine anderen Spiele.
 - **Hand:** Die Größe wird gemessen und nicht geschätzt: Das Werkzeug wird so weit verkleinert, bis es höchstens 18 % der Bildbreite einnimmt, in jedem Bildformat. Größe (50–100 %) und Seite sind einstellbar.
+- **Petrol** ist im Modell etwas heller angelegt (#144F59) als in der Farbtafel (#0E3B43), weil es im Licht des Spiels sonst schwarz wirkt.
+- **Bauanimation:** Die Maschine wächst mit leuchtender Schnittkante vom Boden nach oben, höchstens 1,15 s. Das kostet keine eigenen Modelle. „Weniger Bewegung" schaltet sie ebenfalls aus.
+- **Ausbauten** sind eigene kleine Modelle neben der Maschine: Rohrkragen und Taucherhelm für abgedichtet, Fliehkraftregler für höheren Takt.
 - **Bereichsmeldungen** stehen klein am linken Rand unter der Gezeitenuhr. Sie warten, solange gebaut, gelesen oder gefunkt wird, und verfallen nach einer Minute.
 - **Symbole** entstehen vorab im Menü und nebenbei im Spiel. Bis dahin steht ein Umriss in der Farbe der Ware dort, nie eine leere Kachel.
 - **Berührung:** Auf Geräten mit Touch-Knöpfen erscheinen keine Tastenhinweise.

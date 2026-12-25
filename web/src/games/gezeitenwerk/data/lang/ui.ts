@@ -595,6 +595,8 @@ set.cb2|Grünschwäche|Deutan
 set.cb3|Blauschwäche|Tritan
 set.symbols|Symbole an Maschinen|Symbols on machines
 set.symbolsh|Zeigt den Zustand zusätzlich als Zeichen.|Shows the state as a sign as well.
+set.assemble|Bauanimation|Building animation
+set.assembleh|Maschinen setzen sich beim Bauen in etwa einer Sekunde sichtbar zusammen|Machines visibly assemble in about a second when built
 set.motion|Weniger Bewegung|Reduced motion
 set.subs|Untertitel|Subtitles
 set.holdsprint|Zum Rennen halten|Hold to sprint

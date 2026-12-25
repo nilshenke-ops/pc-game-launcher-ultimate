@@ -61,7 +61,15 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] B19 keine Tastenhinweise bei Touch (844 × 390 gesehen)
   - [x] nebenbei gefunden: Bäume konnten nach einem Wechsel des Spielstands oder nach schnellem Reisen unsichtbar bleiben (`tests/flora.test.ts`)
 - [ ] Phase 2 Stilprobe „Werft und Laterne"
+  - [x] Farben und Formensprache, vier Bandstufen, Bohrglocken, Ofen, Presse, Kiste, Turm 1 (im Bild gesehen)
+  - [x] Bauvorschau als Kreidezeichnung mit Maßen und Warnzeichen (Tag und Nacht gesehen)
+  - [x] Maschinenfenster mit lebendem Modell, Fenster im Seekarten-Stil (gesehen)
+  - [ ] Landschaft der Stilprobe (kommt mit Phase 4)
 - [ ] Phase 3 Alle Maschinen
+  - [x] alle 16 Maschinen aus der Tabelle neu, dazu Akku, Tank, Lagerhaus, Hochregal, Dorflager, Rohrpumpe, Ventil, Rohrkreuz (einzeln im Bild gesehen)
+  - [x] Takt folgt dem Fortschritt der Simulation, sichtbare Waren, Bauanimation, sichtbare Ausbauten
+  - [x] drei Detailstufen; nah 13.000 bis 49.000 Dreiecke. Das Ziel 8.000 bis 20.000 ist bei großen Maschinen überschritten
+  - [ ] Umrisse auf 60 m für jede Maschine einzeln prüfen; Windsegel im Sturm mit gerefften Segeln prüfen
 - [ ] Phase 4 Welt
 - [ ] Phase 5 Figur, Werkzeuge, Tiere
 - [ ] Phase 6 Bauen und Logistik

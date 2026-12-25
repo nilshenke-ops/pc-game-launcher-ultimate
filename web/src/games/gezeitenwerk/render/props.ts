@@ -8,9 +8,11 @@ import { item } from "../data/items";
 import type { Sim } from "../sim/sim";
 import { C, Kit, SURF } from "./kit";
 import { Pools } from "./pool";
+import { TOWER } from "./towers";
 const TAU = Math.PI * 2, H = Math.PI / 2, brass = { c: C.brass, m: 0.85, r: 0.35 }, stone = { c: C.stone, r: 0.92 }, wood = { c: C.wood, r: 0.85 };
 const rock = (k: Kit, r: number, x: number, y: number, z: number, c: string, sy = 0.7, o = {}) => { const g = new THREE.IcosahedronGeometry(r, k.hi ? 2 : 1), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), q = p.getZ(i), f = 1 + (noise2((a / r) * 1.7 + x * 2 + 9, ((b + q) / r) * 1.7 + z, 31) - 0.5) * 0.7; p.setXYZ(i, a * f, b * f, q * f); } g.computeVertexNormals(); k.geo(g, x, y, z, { c, r: 0.92, sy, ...o }); };
 export const towerModel = (k: Kit, lit: boolean, i: number) => {
+  const own = TOWER[i]; if (own) return own(k, lit);
   const h = [22, 26, 24, 30, 34][i], col = [C.ivory, "#e9d3b4", "#dfe6e4", "#b7c3c4", "#efe0cf"][i], band = [C.coral, C.petrol, C.gold, C.teal, C.coral][i];
   k.turn([[7.4, -4], [7.2, 0], [6.6, 0.8], [6.4, 1.4]], 0, 0, 0, { ...stone, seg: 28 }); const r = (y: number) => 3.6 - 1.5 * Math.pow(y / h, 0.8); const prof: [number, number][] = []; for (let q = 0; q <= 14; q++) prof.push([r((q / 14) * h) + (q === 0 ? 0.8 : 0), 1.2 + (q / 14) * h]); k.turn(prof, 0, 0, 0, { c: col, r: 0.6, seg: 28 });
   for (let b = 0; b < 3; b++) { const y = h * (0.2 + b * 0.27); k.turn([[r(y) + 0.06, 1.2 + y], [r(y + h * 0.1) + 0.06, 1.2 + y + h * 0.1]], 0, 0, 0, { c: band, r: 0.55, seg: 28 }); k.ring(r(y) + 0.08, 0.1, 0, 1.2 + y, 0, { seg: 28 }); k.ring(r(y + h * 0.1) + 0.08, 0.1, 0, 1.2 + y + h * 0.1, 0, { seg: 28 }); }
