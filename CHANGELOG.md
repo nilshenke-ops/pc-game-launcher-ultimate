@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.248.0 – 2026-12-25
+
+### Neu
+- **ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“.
+- **ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang.
+### Verbessert
+- **ABSAUFEN! – Beiboot, Dampfer, Meer und Himmel** sind neu gebaut.
+- **ABSAUFEN! – Hafen in drei Schritten:** Auftrag, Einkaufen, Einsteigen, mit Häkchen. Auf dem Handy passt alles ohne Suchen ins Fenster.
+- **ABSAUFEN! – Anzeige:** Kasse, Rechnung und Marken sind beschriftet, Hinweise verdecken sich nicht mehr.
+- **ABSAUFEN! – glattere Kanten** auf Handy und iPad.
+- **ABSAUFEN! – Controller:** Das Steuerkreuz bleibt in Zeile und Spalte und springt in den Hafenfenstern nicht mehr quer.
+
 ## 3.245.0 – 2026-12-24
 
 ### Neu

@@ -8,6 +8,9 @@ import { GALLERY, hallY, HALLS, setGates } from "../shared/level";
 import { groundAt, HALL_GROUND, wallBetween } from "../client/ground";
 import { headlines } from "../client/day";
 import type { DayRow } from "../shared/protocol";
+import { LANGUAGES, loadTexts } from "../client/i18n";
+import { SCENES } from "../client/ui/Film";
+import BAND from "../client/engine/band.json";
 import { setup } from "./helpers";
 
 const ids = Object.keys(THEMES) as ThemeId[];
@@ -22,6 +25,19 @@ describe("music", () => {
     expect(bars.length).toBeGreaterThanOrEqual(8); expect(bars.length).toBe(chords.length); if (t.second) expect(melody(t.second.notes, t.beats).length).toBe(chords.length);
     for (const c of chords.flatMap((x) => x.split("/"))) expect(chord(c).tones.length).toBeGreaterThanOrEqual(3);
     for (const b of bars) for (const n of b) { expect(n.m).toBeGreaterThan(35); expect(n.m).toBeLessThan(100); expect(n.at + n.len).toBeLessThanOrEqual(t.beats + 1e-6); }
+  });
+});
+
+describe("recorded instruments and the film", () => {
+  it("has notes for every instrument and drum of the band, in time order and never overlapping", () => {
+    const v = BAND.voices as unknown as Record<string, [number, number, number][]>, used = new Set<string>();
+    for (const t of Object.values(THEMES)) { used.add(t.bass.inst); used.add(t.comp.inst); used.add(t.lead.inst); if (t.second) used.add(t.second.inst); if (t.solo) used.add(t.solo); if (t.pad) used.add("pad"); for (const d of [...Object.keys(t.drums), ...Object.keys(t.rush.drums)]) used.add(d); }
+    expect([...used, "cymbal", "brush", "snare", "tom"].filter((x) => !v[x]?.length)).toEqual([]);
+    const rows = Object.values(v).flat().sort((a, b) => a[1] - b[1]); for (let i = 1; i < rows.length; i++) expect(rows[i][1]).toBeGreaterThan(rows[i - 1][1] + rows[i - 1][2]);
+  });
+  it("the film has one text per scene in every language and ends when the last scene ends", async () => {
+    expect(SCENES.length).toBe(10); expect(SCENES.reduce((a, b) => a + b, 0)).toBe(57.5);
+    for (const l of LANGUAGES) { const t = await loadTexts(l[0]); expect(t.film.scenes.length).toBe(10); for (const [a, b] of t.film.scenes) { expect(a.length).toBeGreaterThan(3); expect((a + b).length).toBeLessThan(145); } expect(t.harbour.steps3.length).toBe(3); }
   });
 });
 

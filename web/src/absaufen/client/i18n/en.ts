@@ -4,6 +4,9 @@ import type { Texts } from "./de";
 export const en: Texts = {
   title: "ABSAUFEN!",
   subtitle: "A casino steamer is sinking. You keep playing.",
+  film: { name: "What is it about?", skip: "Skip", start: "Let's go", again: "Again", pause: "Pause", play: "Play", voice: "Read aloud", back: "Back",
+    scenes: [["The casino steamer is sinking.", "And you are on board. Luckily it will take a while."], ["You are in debt.", "Mrs Moray wants twelve bills paid, each higher than the last."], ["The dinghy takes you there.", "Every round you sail from the harbour to the steamer."], ["You win chips at the tables.", "Walk up, place a stake and play."], ["Everyone shares one till.", "The chips in the till have to cover the bill."], ["The water is your clock.", "It rises. When it is too high, the round is over."], ["Till empty?", "Do small jobs. They always bring chips."], ["Enough chips? Ring the bell.", "Then everyone pulls the lever and you pay."], ["Whatever is left turns into marks.", "Use them in the harbour to buy help for the next round."], ["Pay twelve times and you are free.", "Fall short once and the lifebuoy saves you. The second time you go under."]],
+  },
   chipsOnly: "Worthless play chips only. No real money, no purchases.",
   loud: { loss: ["Ship's news: {name} has donated a fortune to the bank.", "Ship's news: anyone who knows {name}, please look away.", "Ship's news: the money of {name} has gone overboard.", "Ship's news: {name} had a plan. It was a bad one."], win: ["Ship's news: {name} has won. Please do not feed.", "Ship's news: confetti for {name}! Who paid for this?", "Ship's news: {name} is smiling. The bank is crying.", "Ship's news: applause for {name}. Envy quietly, please."] },
   play: { tabs: { things: "Things", places: "Places", ship: "Ship" }, onBoard: "This only works on board. Open a hall under “Places”.", heal: "Get all parts back", suit: "Diving suit", events: "Trigger an event", left: "{time} left", run: "Let time run", freeze: "Stop time", clock: "Clock", start: "Starting point", jump: "Jump to", harbour: "To the harbour", halls: "Open a hall", marks: "Add 10 marks", money: "Set the till", items: "Fetch items", box: "Toolbox", hint: "Try everything, without medals and saves", still: "The clock is stopped", free: "Does not count", name: "Playground" },
@@ -49,7 +52,7 @@ export const en: Texts = {
   turn: { title: "Turn your device", text: "This ship only sails sideways. In landscape you see enough of the deck.", go: "Play in landscape", lock: "Nothing happens? Turn off the rotation lock in the control centre." },
   download: {
     title: "Download it if you like", free: "You don't have to: the game runs entirely in the browser.",
-    store: "Save on this device", size: "About 6 MB. It then starts faster, and you can play alone without internet. With friends you still need a connection.",
+    store: "Save on this device", size: "About 7 MB. It then starts faster, and you can play alone without internet. With friends you still need a connection.",
     busy: "Saving … {n} %", stored: "Saved. Playing alone now works without internet.", remove: "Delete again", failed: "That did not work. Check the connection and the free space.",
     never: "This browser cannot save the game. You can still play.",
     app: "As its own icon", install: "Add as an app", installed: "Already running as an app.",
@@ -111,6 +114,7 @@ export const en: Texts = {
   parts: { eye: ["Viewing window", "Afterwards a plaster covers the left of your view."], mouth: ["Speaking tube", "No voice chat, no fizz, and the chat only says Blub."], legs: ["Leg parts", "You can only roll. Someone has to hold you up to high tables."] },
   partsMild: { eye: "Instead of a plaster: a narrow edge.", mouth: "", legs: "You roll a little faster." },
   harbour: {
+    steps3: ["Order", "Shopping", "Get in"], more: "Also here",
     title: "Floating harbour", next: "Next: round {n}, {section}", bill: "Bill: {bill}", close: "Back",
     office: "Office of the creditor", creditor: "Mrs Moray, commercial counsellor", shop: "Flotsam shop", wardrobe: "Wardrobe", press: "Pawn press", board: "Notice board", boat: "Dinghy", toys: "Play corner", all: "Harbour map",
     questOffer: "My offer", questTake: "Accept", questNo: "Decline", questTaken: "Accepted. Counts once you cast off.", questNone: "No more orders today.", reroll: "Draw again", reward: "{n} marks wage", levels: ["easy", "medium", "hard"],

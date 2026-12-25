@@ -6,6 +6,9 @@ const row = "Vinci {goal} volte di fila, dove vuoi.", stake = "Puntate tutti ins
 export const it: Texts = {
   title: "ABSAUFEN!",
   subtitle: "Un piroscafo casinò affonda. Voi continuate a giocare.",
+  film: { name: "Di cosa si tratta?", skip: "Salta", start: "Si parte", again: "Ancora", pause: "Pausa", play: "Riprendi", voice: "Leggi ad alta voce", back: "Indietro",
+    scenes: [["Il piroscafo casinò affonda.", "E voi siete a bordo. Per fortuna ci vorrà ancora un po'."], ["Avete dei debiti.", "La signora Murena vuole dodici conti pagati, ognuno più alto del precedente."], ["La barca vi porta là.", "A ogni round andate dal porto al piroscafo."], ["Ai tavoli vincete gettoni.", "Avvicinatevi, puntate una somma e giocate."], ["Tutti dividono una cassa.", "I gettoni in cassa devono bastare per il conto."], ["L'acqua è il vostro orologio.", "Sale. Quando è troppo alta, il round finisce."], ["Cassa vuota?", "Fate dei lavoretti. Portano sempre gettoni."], ["Gettoni a sufficienza? Suonate la campana.", "Poi tutti tirano la leva e pagate."], ["Quel che avanza diventa marchi.", "Al porto ci comprate aiuti per il round successivo."], ["Pagate dodici volte e siete liberi.", "Se una volta non basta, vi salva il salvagente. La seconda volta affondate."]],
+  },
   chipsOnly: "Solo gettoni senza valore. Niente soldi veri, niente acquisti.",
   loud: { loss: ["Annuncio: {name} regala una fortuna al banco.", "Annuncio: chi conosce {name} guardi altrove.", "Annuncio: i soldi di {name} sono finiti in mare.", "Annuncio: {name} aveva un piano. Era pessimo."], win: ["Annuncio: {name} ha vinto. Si prega di non dare cibo.", "Annuncio: coriandoli per {name}! Chi li ha pagati?", "Annuncio: {name} sorride. Il banco piange.", "Annuncio: applausi per {name}. L'invidia sottovoce, grazie."] },
   play: { tabs: { things: "Cose", places: "Luoghi", ship: "Nave" }, onBoard: "Funziona solo a bordo. Apri una sala in «Luoghi».", heal: "Recupera tutti i pezzi", suit: "Scafandro", events: "Avvia un evento", left: "Restano {time}", run: "Fai ripartire il tempo", freeze: "Ferma il tempo", clock: "Orologio", start: "Punto di partenza", jump: "Salta a", harbour: "Al porto", halls: "Apri una sala", marks: "10 gettoni in più", money: "Imposta la cassa", items: "Prendi oggetti", box: "Cassetta degli attrezzi", hint: "Prova tutto, senza medaglie né salvataggi", still: "Orologio fermo", free: "Non conta", name: "Area giochi" },
@@ -51,7 +54,7 @@ export const it: Texts = {
   turn: { title: "Gira il dispositivo", text: "Questa nave viaggia solo in orizzontale. Così vedi abbastanza ponte.", go: "Gioca in orizzontale", lock: "Non succede niente? Disattiva il blocco della rotazione nel centro di controllo." },
   download: {
     title: "Scaricalo, se ti va", free: "Non è obbligatorio: il gioco funziona tutto nel browser.",
-    store: "Salva su questo dispositivo", size: "Circa 6 MB. Poi parte più in fretta e puoi giocare da solo senza internet. Con gli amici serve comunque la connessione.",
+    store: "Salva su questo dispositivo", size: "Circa 7 MB. Poi parte più in fretta e puoi giocare da solo senza internet. Con gli amici serve comunque la connessione.",
     busy: "Salvataggio … {n} %", stored: "Salvato. Ora da solo giochi anche senza internet.", remove: "Elimina di nuovo", failed: "Non ha funzionato. Controlla la connessione e lo spazio libero.",
     never: "Questo browser non può salvare il gioco. Puoi giocare lo stesso.",
     app: "Con una sua icona", install: "Aggiungi come app", installed: "Funziona già come app.",
@@ -113,6 +116,7 @@ export const it: Texts = {
   parts: { eye: ["Oblò del casco", "Poi un cerotto copre la parte sinistra della vista."], mouth: ["Tubo per parlare", "Niente chat vocale, niente gazzosa, e la chat dice solo Blub."], legs: ["Gambali", "Puoi solo rotolare. Ai tavoli alti qualcuno deve portarti."] },
   partsMild: { eye: "Invece del cerotto: un bordo stretto.", mouth: "", legs: "Rotoli un po' più in fretta." },
   harbour: {
+    steps3: ["Incarico", "Acquisti", "A bordo"], more: "Inoltre",
     title: "Porto galleggiante", next: "Prossimo: turno {n}, {section}", bill: "Conto: {bill}", close: "Indietro",
     office: "Ufficio della creditrice", creditor: "Signora Murena, consigliera commerciale", shop: "Bottega dei relitti", wardrobe: "Baule dei vestiti", press: "Pressa dei pegni", board: "Bacheca", boat: "Barca", toys: "Angolo giochi", all: "Mappa del porto",
     questOffer: "La mia offerta", questTake: "Accetta", questNo: "Rifiuta", questTaken: "Accettato. Vale da quando salpate.", questNone: "Per oggi niente più incarichi.", reroll: "Pesca di nuovo", reward: "Paga: {n} marchi", levels: ["facile", "medio", "difficile"],

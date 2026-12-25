@@ -12,6 +12,7 @@ async function open(browser: Browser, path: string, o: BrowserContextOptions = {
   const c = await browser.newContext({ locale: "de-DE", viewport: { width: 760, height: 460 }, ...o }); await alone(c);
   await c.addInitScript(({ h, id }) => {
     localStorage.setItem("pgl.absaufen.debug", "1"); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.access", h);
+    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true }));
     if (!id) return;
     // a controller that the test presses
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes = [0, 0, 0, 0];

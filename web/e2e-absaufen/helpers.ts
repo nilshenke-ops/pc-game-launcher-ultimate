@@ -32,7 +32,7 @@ export async function person(browser: Browser, name: string, code = "", o: Brows
     localStorage.setItem("pgl.offlineShell", "true");
     if (frames) { let next = 0; window.requestAnimationFrame = (f) => { const now = performance.now(); next = next > now ? next : now + 1000 / frames; return window.setTimeout(() => f(performance.now()), next - now); }; window.cancelAnimationFrame = (n) => clearTimeout(n); }
     if (!invited) localStorage.setItem("pgl.access", h);
-    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ simple: hands ? "off" : "on", ...(plain ? { quality: "low", sharp: 0.5 } : {}) }));
+    if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true, simple: hands ? "off" : "on", ...(plain ? { quality: "low", sharp: 0.5 } : {}) }));
   }, { h: HASH, invited: !!code, hands: !!hands, frames: frames ?? 0, plain: !!plain });
   await alone(c);
   if (line === "bad") await c.addInitScript(() => {

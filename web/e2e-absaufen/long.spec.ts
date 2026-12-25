@@ -69,7 +69,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   const mia = await person(browser, "Mia"), code = await codeOf(mia), jonas = await person(browser, "Jonas", code);
   await start([mia, jonas], code);
   // somebody joins while the round is running and plays at once
-  const c = await browser.newContext({ locale: "de-DE", ...SMALL }); await alone(c); const ada = await c.newPage();
+  const c = await browser.newContext({ locale: "de-DE", ...SMALL }); await alone(c); await c.addInitScript(() => { if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true })); }); const ada = await c.newPage();
   await c.addInitScript(() => localStorage.setItem("pgl.absaufen.debug", "1"));
   await ada.goto(`/#/spiele/absaufen?raum=${code}`);
   await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click();

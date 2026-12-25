@@ -6,6 +6,9 @@ const row = "Gana {goal} veces seguidas, donde quieras.", stake = "Apostad entre
 export const es: Texts = {
   title: "ABSAUFEN!",
   subtitle: "Un vapor casino se hunde. Vosotros seguís jugando.",
+  film: { name: "¿De qué va?", skip: "Saltar", start: "¡Vamos!", again: "Otra vez", pause: "Pausa", play: "Seguir", voice: "Leer en voz alta", back: "Atrás",
+    scenes: [["El vapor casino se hunde.", "Y estáis a bordo. Por suerte aún tardará un rato."], ["Tenéis deudas.", "La señora Morena quiere cobrar doce facturas, cada una más alta que la anterior."], ["El bote os lleva hasta allí.", "En cada ronda vais del puerto al vapor."], ["En las mesas ganáis fichas.", "Acercaos, apostad una cantidad y jugad."], ["Todos comparten una caja.", "Las fichas de la caja tienen que cubrir la factura."], ["El agua es vuestro reloj.", "Va subiendo. Cuando sube demasiado, la ronda termina."], ["¿Caja vacía?", "Haced pequeños trabajos. Siempre dan fichas."], ["¿Suficientes fichas? Tocad la campana.", "Luego todos tiran de la palanca y pagáis."], ["Lo que sobra se convierte en marcos.", "Con ellos compráis ayuda en el puerto para la siguiente ronda."], ["Pagad doce veces y seréis libres.", "Si una vez no alcanza, os salva el salvavidas. A la segunda os hundís."]],
+  },
   chipsOnly: "Solo fichas sin valor. Sin dinero real, sin compras.",
   loud: { loss: ["Megafonía: {name} dona una fortuna a la banca.", "Megafonía: quien conozca a {name}, que mire a otro lado.", "Megafonía: el dinero de {name} ha caído por la borda.", "Megafonía: {name} tenía un plan. Era malo."], win: ["Megafonía: {name} ha ganado. No dar de comer.", "Megafonía: ¡confeti para {name}! ¿Quién lo ha pagado?", "Megafonía: {name} sonríe. La banca llora.", "Megafonía: aplausos para {name}. La envidia, en voz baja."] },
   play: { tabs: { things: "Cosas", places: "Lugares", ship: "Barco" }, onBoard: "Solo funciona a bordo. Abre una sala en «Lugares».", heal: "Recuperar todas las piezas", suit: "Traje de buzo", events: "Provocar un suceso", left: "Quedan {time}", run: "Reanudar el tiempo", freeze: "Parar el tiempo", clock: "Reloj", start: "Punto de inicio", jump: "Saltar a", harbour: "Al puerto", halls: "Abrir una sala", marks: "10 fichas más", money: "Fijar la caja", items: "Conseguir objetos", box: "Caja de herramientas", hint: "Prueba todo, sin medallas ni partidas guardadas", still: "Reloj parado", free: "No cuenta", name: "Zona de pruebas" },
@@ -51,7 +54,7 @@ export const es: Texts = {
   turn: { title: "Gira tu dispositivo", text: "Este barco solo navega en horizontal. Así ves suficiente cubierta.", go: "Jugar en horizontal", lock: "¿No pasa nada? Quita el bloqueo de giro en el centro de control." },
   download: {
     title: "Descárgalo si quieres", free: "No hace falta: el juego funciona entero en el navegador.",
-    store: "Guardar en este dispositivo", size: "Unos 6 MB. Después arranca más rápido y puedes jugar a solas sin internet. Con amigos sigue haciendo falta conexión.",
+    store: "Guardar en este dispositivo", size: "Unos 7 MB. Después arranca más rápido y puedes jugar a solas sin internet. Con amigos sigue haciendo falta conexión.",
     busy: "Guardando … {n} %", stored: "Guardado. A solas ya funciona sin internet.", remove: "Borrar otra vez", failed: "No ha funcionado. Revisa la conexión y el espacio libre.",
     never: "Este navegador no puede guardar el juego. Puedes jugar igualmente.",
     app: "Con su propio icono", install: "Añadir como aplicación", installed: "Ya funciona como aplicación.",
@@ -113,6 +116,7 @@ export const es: Texts = {
   parts: { eye: ["Mirilla del casco", "Después, una tirita tapa la parte izquierda de tu vista."], mouth: ["Tubo para hablar", "Sin chat de voz, sin gaseosa, y el chat solo dice Blub."], legs: ["Perneras", "Solo puedes rodar. A las mesas altas alguien tiene que llevarte."] },
   partsMild: { eye: "En vez de la tirita: un borde estrecho.", mouth: "", legs: "Ruedas un poco más rápido." },
   harbour: {
+    steps3: ["Encargo", "Comprar", "Subir"], more: "Además",
     title: "Puerto flotante", next: "Después: ronda {n}, {section}", bill: "Factura: {bill}", close: "Volver",
     office: "Oficina de la acreedora", creditor: "Señora Morena, consejera comercial", shop: "Tienda de pecios", wardrobe: "Baúl de ropa", press: "Prensa de empeños", board: "Tablón", boat: "Bote", toys: "Rincón de juegos", all: "Plano del puerto",
     questOffer: "Mi oferta", questTake: "Aceptar", questNo: "Rechazar", questTaken: "Aceptado. Cuenta desde que zarpáis.", questNone: "Hoy no hay más encargos.", reroll: "Sortear otra vez", reward: "Paga: {n} marcos", levels: ["fácil", "medio", "difícil"],

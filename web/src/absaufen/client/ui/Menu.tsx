@@ -10,6 +10,7 @@ import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
 import { game, join, leave, resume, send, startPlay, startTour } from "../game";
 import { newCode } from "../net";
+import { loadFilm } from "./Film";
 import { Icon } from "./icons";
 import { SavedLooks, Swatch } from "./Looks";
 import { Btn, Dot, Plate } from "./parts";
@@ -26,16 +27,20 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
   const [name, setName] = useState(playerName), [code, setCode] = useState(invited), [load, setLoad] = useState(download), [medals, setMedals] = useState(false), [saves, setSaves] = useState(false);
   const trips = useTrips((t) => t.list), crews = useTrips((t) => t.crews), full = !invited && isFull() && trips.length >= SLOTS;
   useEffect(() => setCode(invited), [invited]);
-  const go = (c: string, create: boolean, alone = false) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void join(c, n, create, alone); };
+  // new here: the film comes in while the name is being typed
+  useEffect(() => { if (!useSettings.getState().filmSeen) loadFilm().catch(() => undefined); }, []);
+  // the first time somebody starts, the film with the story comes before it
+  const first = (then: () => void) => { void goLandscape(); if (useSettings.getState().filmSeen) then(); else setUi({ film: { then } }); };
+  const go = (c: string, create: boolean, alone = false) => { const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); first(() => void join(c, n, create, alone)); };
   const sail = (t: Pick<Trip, "code" | "token" | "solo">) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); };
   const done = useSettings((x) => x.tourDone || x.hintsSeen.includes("table"));
-  const tour = () => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void startTour(n); };
+  const tour = () => { const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); first(() => void startTour(n)); };
   const sandbox = () => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); void startPlay(n); };
   const latest = [...trips].sort((a, b) => b.at - a.at)[0];
   const busy = screen === "connecting" || !ready3d, valid = CODE_RX.test(code);
   return (
     <div className="ab-menu">
-      <div className="ab-logo"><h1>{T.title}</h1><p>{T.subtitle}</p></div>
+      <div className="ab-logo"><h1>{T.title}</h1><p>{T.subtitle}</p><Btn kind="brass" data-testid="film-open" onClick={() => setUi({ film: {} })}><Icon n="play" size={22} />{T.film.name}</Btn></div>
       <Plate className="ab-start">
         <form onSubmit={(e) => { e.preventDefault(); if (valid && !busy) go(code, false); }}>
           <label className="ab-field"><span>{T.menu.name}</span><input value={name} maxLength={16} placeholder={T.menu.namePh} autoComplete="nickname" onChange={(e) => setName(e.target.value)} data-testid="name" /></label>

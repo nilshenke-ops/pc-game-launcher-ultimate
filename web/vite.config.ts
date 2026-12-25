@@ -18,7 +18,7 @@ function offlineManifest() {
       // the 3D game ABSAUFEN! is only stored when the player asks for it (absaufen-files.json, see src/absaufen/client/download.ts)
       const files = Object.keys(bundle).filter((f) => f.startsWith("assets/") && !f.startsWith("assets/absaufen") && (!f.startsWith("assets/nullpegel") || f.endsWith(".webp"))); // the cover pictures belong to the app
       (this as unknown as { emitFile: (f: object) => void }).emitFile({ type: "asset", fileName: "offline-files.json", source: JSON.stringify(files) });
-      const own = (readdirSync(new URL("./public/absaufen", import.meta.url), { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && !f.name.endsWith(".txt")).map((f) => `${f.parentPath}/${f.name}`.replace(/^.*\/public\//, ""));
+      const own = (readdirSync(new URL("./public/absaufen", import.meta.url), { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && !f.name.endsWith(".txt") && !f.name.endsWith(".mp4") /* without a network the film shows its texts over a still picture */).map((f) => `${f.parentPath}/${f.name}`.replace(/^.*\/public\//, ""));
       (this as unknown as { emitFile: (f: object) => void }).emitFile({ type: "asset", fileName: "absaufen-files.json", source: JSON.stringify([...Object.keys(bundle).filter((f) => f.startsWith("assets/absaufen")), "absaufen.webmanifest", ...own]) });
       // the same for the shooter Nullpegel (src/games/nullpegel/client/store.ts)
       const np = (readdirSync(new URL("./public/nullpegel", import.meta.url), { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && !f.name.endsWith(".txt")).map((f) => `${f.parentPath}/${f.name}`.replace(/^.*\/public\//, ""));

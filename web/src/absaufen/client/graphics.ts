@@ -6,15 +6,18 @@ import { settings, type Quality, type Settings, type Shadows } from "./settings"
 export type Level = Quality | "safe";
 export const fancy = (l: Level) => l === "medium" || l === "high";
 
+/** Chips of phones and tablets smooth edges almost for free, and on their small screens jagged edges stand out most. */
+const touchy = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+
 /** What the finer settings mean at this level. The safe picture stays as cheap as it can be, whatever was chosen. */
 export function finish(l: Level, s: Pick<Settings, "sharp" | "shadows" | "particles" | "smooth">, screen: number): { dpr: number; shadows: Shadows; density: number; pool: number; smooth: boolean } {
   const rich = fancy(l), usual = l === "high" ? 2 : l === "medium" ? 1.5 : 1;
   if (l === "safe") return { dpr: 0.75, shadows: "off", density: 1, pool: 110, smooth: false };
   const [density, pool] = s.particles === "few" ? [0.4, 110] : s.particles === "many" ? [1.8, 420] : [1, s.particles === "normal" || rich ? 240 : 110];
   return {
-    dpr: s.sharp ? Math.min(2, screen) * s.sharp : Math.min(usual, screen), density, pool,
+    dpr: s.sharp ? Math.min(2, screen) * s.sharp : Math.min(l === "low" && touchy() ? 1.25 : usual, screen), density, pool,
     shadows: s.shadows !== "auto" ? s.shadows : l === "high" ? "fine" : rich ? "simple" : "off",
-    smooth: s.smooth === "auto" ? rich : s.smooth === "on",
+    smooth: s.smooth === "auto" ? rich || touchy() : s.smooth === "on",
   };
 }
 

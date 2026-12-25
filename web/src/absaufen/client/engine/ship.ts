@@ -124,7 +124,8 @@ export class Ship {
     const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, parts = [{ name: "floor_harbour", m: at(0, 0, 0) }];
     for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, 0, d.z, d.rot) });
     // the floating edge, open where the boat lies
-    for (let i = 0; i < 7; i++) { const x = -hx + 2 + i * 4; parts.push({ name: "pontoon", m: at(x, 0, -hz - 0.1, Math.PI) }); if (x + 2 <= b.x0 + 0.1 || x - 2 >= b.x1 - 0.1) parts.push({ name: "pontoon", m: at(x, 0, hz + 0.1) }); }
+    for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(-hx + 2 + i * 4, 0, -hz - 0.1, Math.PI) });
+    for (let i = 0; i < 5; i++) parts.push({ name: "pontoon", m: at(-hx + 2.29 + i * 4.58, 0, hz + 0.1, 0, 1.145) }); parts.push({ name: "pontoon", m: at((b.x1 + hx) / 2, 0, hz + 0.1, 0, (hx - b.x1) / 4) });
     for (let i = 0; i < 4; i++) { const z = -hz + 2.25 + i * 4.5; parts.push({ name: "pontoon", m: at(-hx - 0.1, 0, z, -Math.PI / 2, 1.12) }, { name: "pontoon", m: at(hx + 0.1, 0, z, Math.PI / 2, 1.12) }); }
     this.chunk(parts);
   }

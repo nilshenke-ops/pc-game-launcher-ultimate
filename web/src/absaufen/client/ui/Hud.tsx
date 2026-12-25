@@ -51,9 +51,9 @@ function Till() {
   return (
     <div className="ab-till" data-testid="till" data-money={s.money} data-bill={s.bill} data-round={s.round} data-phase={s.phase} data-marks={s.marks}>
       {s.phase !== "harbour" && <ShipGauge />}
-      <div className={`ab-till-box ab-${dir || "still"}`}><span className="ab-vh">{T.hud.box}</span><strong>{s.bank ? till(s) : money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
-      <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-vh">{T.hud.bill}</span><Icon n={enough ? "check" : "bill"} size={20} label={enough ? T.lobby.ready1 : T.hud.bill} /><strong>{money(s.bill)}</strong></div>
-      {!round && <div className="ab-till-marks" title={T.hud.marksLong}><Icon n="mark" size={22} label={T.hud.marksLong} /><b>{marks}</b></div>}
+      <div className={`ab-till-box ab-${dir || "still"}`}><span className="ab-tag">{T.hud.box}</span><strong>{s.bank ? till(s) : money(shown)}</strong>{locked && <Icon n="crown" size={16} label={T.hud.locked} />}</div>
+      <div className={`ab-till-bill ${enough ? "ab-enough" : ""}`}><span className="ab-tag">{T.hud.bill}</span><Icon n={enough ? "check" : "bill"} size={20} label={enough ? T.lobby.ready1 : T.hud.bill} /><strong>{money(s.bill)}</strong></div>
+      {!round && <div className="ab-till-marks" title={T.hud.marksLong}><span className="ab-tag">{T.hud.marks}</span><Icon n="mark" size={22} label={T.hud.marksLong} /><b>{marks}</b></div>}
       {!round && <div className={`ab-buoy ${s.lifebuoy ? "" : "ab-gone"}`} title={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone}><Icon n="buoy" size={26} label={s.lifebuoy ? T.phases.buoyLeft : T.phases.buoyGone} /></div>}
       <Cash />
     </div>
