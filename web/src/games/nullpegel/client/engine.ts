@@ -31,6 +31,8 @@ import type { Settings } from "./settings";
 import { saveSettings } from "./settings";
 import { Pad } from "./pad";
 import { Track } from "./track";
+import { Recorder, addYear } from "./record";
+import { RATED } from "../sim/rules";
 import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
 import type { Profile } from "./skins";
 
@@ -56,6 +58,7 @@ export class Engine {
   showcase: THREE.Group[] = []; onLockChange: (locked: boolean) => void = () => {}; onAction: (a: "buy" | "score" | "scoreUp" | "pause" | "settings") => void = () => {}; onMatchEnd: () => void = () => {};
   envMap: THREE.Texture | null = null; spotted = new Map<number, number>(); private lastAt = new Map<number, [number, number, number]>(); lastSpot = 0;
   pad = new Pad(this); padT = -99; touchT = -99; pings: { t: number; x: number; y: number; z: number; foe: boolean; name: string }[] = [];
+  recorder = new Recorder();
   track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; });
   /** Online match: this device runs it for everybody … */ host: NetHost | null = null; /** … or follows the one that does. */ guest: NetGuest | null = null;
   mapId: MapId = "siel"; private sky: THREE.Mesh | null = null;
@@ -158,7 +161,7 @@ export class Engine {
   startLoop() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now: number) => { this.raf = requestAnimationFrame(loop); this.frame(now); }; this.raf = requestAnimationFrame(loop); }
   /** Run an online match for everybody in the room. `seat` = own seat. */
   startHost(cfg: NetCfg, roster: Seat[], seat: number, fast: (m: HostMsg) => void, send: (m: HostMsg, to?: number) => void) {
-    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, rules: cfg.rules, warmup: cfg.warmup, humanSide: 1, roster }, cfg.level); const g = this.game!;
+    this.startMatch({ mode: cfg.mode, map: cfg.map, seed: cfg.seed, rules: cfg.rules, warmup: cfg.warmup, rate: cfg.rate, humanSide: 1, roster }, cfg.level); const g = this.game!;
     this.host = new NetHost(g, this.bots!, seat, fast, send); this.begin(g.players.find((p) => p.seat === seat) ?? null); this.background();
   }
   /** Follow a match that runs on another device. */
@@ -193,7 +196,7 @@ export class Engine {
   }
   private dress() { const me = this.me; if (!me || !this.game) return; this.yaw = me.yaw; this.pitch = 0; this.vm.setLook(this.game.side(me), this.profile.glove, this.profile.knife); }
   private begin(me: Player | null) {
-    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
+    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
   /** Buying goes through here: online the host decides. */
@@ -262,7 +265,7 @@ export class Engine {
       this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
       if (!this.me) return; const g = this.game;
       if (a === "ready") this.team(g?.warm ? "ready" : "bonus"); if (a === "yes" || a === "no") this.team(a);
-      if (g?.cfg.mode === "retake" && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
+      if (g?.sets && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
       if (this.drill && !a) { const t = DRILL_KEYS.find(([, code]) => code === e.code); if (t) this.train(t[0]); }
@@ -446,7 +449,7 @@ export class Engine {
   // ---------- events → sound, effects, HUD ----------
   private handleEvents(g: Game) {
     const me = this.me, a = this.audio, cam = this.camera.position;
-    for (const e of g.events) { if (me && g.cfg.mode !== "train") this.track.on(e, g, me); this.onEvent(e, g, me, a, cam); }
+    for (const e of g.events) { if (me && g.cfg.mode !== "train") { this.track.on(e, g, me); if (!this.autopilot || import.meta.env.DEV) this.recorder.on(e, g, me); } this.onEvent(e, g, me, a, cam); }
     g.events.length = 0;
   }
   private onEvent(e: Ev, g: Game, me: Player | null, a: Audio | null, cam: THREE.Vector3) {
@@ -521,6 +524,7 @@ export class Engine {
         const own = !!me && g.side(me) === 0, home = e.t === "home"; if (mine(e.id)) this.xpGain += home ? 40 : 15; if (home) { a?.play("defuse", { vol: 0.8 }); break; }
         a?.play("beep", { vol: 0.8 }); const w = g.byId(e.id)?.name ?? "", plus = e.more ? this.L(` · +${e.more} s`, ` · +${e.more} s`) : "";
         this.banner = { t: g.time, title: this.L("Geisel aufgenommen", "Hostage picked up") + plus, sub: own ? mine(e.id) ? this.L("Bring sie in die grüne Zone", "Take them to the green zone") : this.L(`${w} trägt sie – gebt Deckung`, `${w} is carrying – give cover`) : this.L("Schneidet ihnen den Rückweg ab", "Cut off their way back"), tone: "info" }; break; }
+      case "tower": { a?.play("beep", { vol: 0.8 }); const own = me?.squad === e.squad, on = !!me && me.alive && g.onTower(me); if (own && on) this.xpGain += 20; this.banner = { t: g.time, title: own ? this.L("Turm eingenommen", "Tower taken") : this.L("Turm verloren", "Tower lost"), sub: own ? this.L("Haltet ihn, bis die Zeit um ist", "Hold it until the time is up") : this.L("Holt ihn zurück", "Take it back"), tone: own ? "win" : "loss" }; break; }
       case "defused": { a?.play("defuse", { vol: 0.8 }); if (mine(e.id)) this.xpGain += 25; break; }
       case "boom": { this.blast = [e.x, e.z]; this.fx.boom(e.x, e.y, e.z, true); a?.play("boom", { x: e.x, y: e.y, z: e.z, vol: 3, range: 200, noOcclude: true, verb: 0.8 }); this.shake = 1; break; }
       case "beep": { a?.play("beep", { x: e.x, y: e.y + 0.3, z: e.z, vol: 1.6, range: 35, noOcclude: true }); this.actors.beep(); break; }
@@ -530,7 +534,7 @@ export class Engine {
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
         a?.sting(won ? "win" : "loss"); if (won) this.xpGain += 30; break;
       }
-      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = null; } if (e.phase === "buy" && g.cfg.mode !== "retake") { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.rescue ? g.side(me) === 0 ? this.L("Deichwacht · Holt eine Geisel heraus und bringt sie in die grüne Zone", "Dyke Watch · Get a hostage out and into the green zone") : this.L("Brandung · Lasst keine Geisel aus dem Haus", "Breakers · Let no hostage leave") : g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : g.world.m.sites.length === 1 ? this.L("Brandung · Bringt den Resonator an der Station an", "Breakers · Plant the resonator at the station") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
+      case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = g.storm && me ? { t: g.time, title: this.settings.lang === "en" ? g.plot!.en : g.plot!.name, sub: g.final ? this.L("Alles oder nichts: haltet den Turm", "All or nothing: hold the tower") : g.plot!.keep === me.squad ? this.L("Verteidigt eure Festung", "Defend your fortress") : g.plot!.keep !== undefined ? this.L("Nehmt die Festung ein und gewinnt", "Take the fortress and win") : this.L("Nehmt den Turm ein", "Take the tower"), tone: "info" } : null; } if (e.phase === "buy" && !g.sets) { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.rescue ? g.side(me) === 0 ? this.L("Deichwacht · Holt eine Geisel heraus und bringt sie in die grüne Zone", "Dyke Watch · Get a hostage out and into the green zone") : this.L("Brandung · Lasst keine Geisel aus dem Haus", "Breakers · Let no hostage leave") : g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : g.world.m.sites.length === 1 ? this.L("Brandung · Bringt den Resonator an der Station an", "Breakers · Plant the resonator at the station") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
       case "timeout": { const p = g.byId(e.id); if (p) this.radio.unshift({ t: g.time, who: "", text: this.L(`${p.name} nimmt eine Auszeit${g.pauseEnd > g.time ? "." : " vor der nächsten Runde."}`, `${p.name} calls a time-out${g.pauseEnd > g.time ? "." : " before the next round."}`), team: false }); break; }
       case "bonus": if (me) { this.banner = { t: g.time, title: this.L("Bonuswaffe", "Bonus weapon"), sub: WEAPONS[e.w].name, tone: "info" }; a?.play("ui", { vol: 0.7 }); } break;
       case "vote": if (me && g.byId(e.id)?.squad === me.squad) a?.play("ui", { vol: 0.8 }); break;
@@ -554,14 +558,18 @@ export class Engine {
   }
   private blast: [number, number] = [0, 0];
   L(de: string, en: string) { return this.settings.lang === "en" ? en : de; }
-  commitXp() { if (this.xpGain > 0) { this.profile = loadProfile(); this.profile.xp += this.xpGain; saveProfile(this.profile); this.xpGain = 0; } }
+  /** The own player leaves a running match; a ranked one is lost then. */
+  abandon() { if (this.game && this.me) this.recorder.leave(this.game, this.me); }
+  losesByLeaving() { const g = this.game; return !!g && !g.warm && g.phase !== "over" && RATED.includes(g.cfg.mode) && this.recorder.s.rounds > 0; }
+  commitXp() { if (this.xpGain > 0) { addYear(this.xpGain); this.profile = loadProfile(); this.profile.xp += this.xpGain; saveProfile(this.profile); this.xpGain = 0; } }
   private markHit(x: number, y: number, z: number) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3030 })); m.position.set(x, y, z); this.scene.add(m); this.hitMarks.push(m); if (this.hitMarks.length > 80) this.scene.remove(this.hitMarks.shift()!); }
 
   // ---------- console ----------
   command(line: string): string {
     const [cmd, ...args] = line.trim().split(/\s+/); const g = this.game, me = this.me;
     if (!g || !me) return "Kein Spiel aktiv.";
-    if (this.online && !["show_hits", "show_nav"].includes(cmd)) return "Im Online-Spiel gesperrt.";
+    if (this.online && !["show_hits", "show_nav"].includes(cmd)) return this.L("Im Online-Spiel gesperrt.", "Locked in online matches.");
+    if (!["train", "custom"].includes(g.cfg.mode) && !["show_hits", "show_nav", "help"].includes(cmd)) return this.L("Diese Befehle gehen nur im Training und im eigenen Spiel.", "These commands only work in training and in custom games.");
     switch (cmd) {
       case "money": me.money = Math.min(16000, Number(args[0] ?? 16000)); return `Geld: ${me.money}`;
       case "noclip": this.noclip = !this.noclip; return `noclip ${this.noclip ? "an" : "aus"}`;
@@ -631,6 +639,10 @@ export class Engine {
       const mark = (x: number, y: number, z: number, col: string, s: string) => { pv.set(x, y, z).project(this.camera); if (pv.z > 1 || Math.abs(pv.x) > 0.97 || Math.abs(pv.y) > 0.95) return; const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; c.strokeStyle = "rgba(4,14,17,0.85)"; c.lineWidth = 2; c.fillStyle = col; c.beginPath(); c.arc(sx, sy, 6, 0, Math.PI * 2); c.stroke(); c.fill(); c.font = "600 12px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 3; const t = `${s} · ${Math.round(Math.hypot(x - this.camera.position.x, z - this.camera.position.z))} m`; c.strokeText(t, sx, sy + 20); c.fillStyle = "#f4f1e4"; c.fillText(t, sx, sy + 20); };
       if (me.carry >= 0) for (const r of this.world.m.safe ?? []) mark((r.x0 + r.x1) / 2, 1.6, (r.z0 + r.z1) / 2, "#5cf2a8", this.L("In Sicherheit", "Safe zone")); else for (const q of g.captives) if (q.seen && (q.state === "wait" || q.state === "dropped")) mark(q.x, q.y + 1.5, q.z, "#ff9a2e", this.L("Geisel", "Hostage"));
     }
+    if (g.storm && g.plot) { // the tower of this round
+      const q = g.plot.tower; pv.set(q.center.x, q.y + 2.6, q.center.z).project(this.camera);
+      if (pv.z < 1 && Math.abs(pv.x) < 0.97 && Math.abs(pv.y) < 0.95 && Math.hypot(q.center.x - me.x, q.center.z - me.z) > 4) { const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H, o = g.tower.owner; c.strokeStyle = "rgba(4,14,17,0.85)"; c.lineWidth = 2; c.fillStyle = o === 0 ? "#3fd0d8" : o === 1 ? "#ff7a55" : "#f4f1e4"; c.beginPath(); c.moveTo(sx - 6, sy + 7); c.lineTo(sx - 6, sy - 7); c.lineTo(sx + 8, sy - 2.5); c.lineTo(sx - 4, sy + 2); c.lineTo(sx - 4, sy + 7); c.closePath(); c.stroke(); c.fill(); }
+    }
     // training: grenade trajectory preview
     if (g.cfg.mode === "train" && me.slot === 4 && me.alive) { const power = me.input.fire && me.input.alt ? THROW.mid : me.input.alt ? THROW.short : THROW.far; const pts = g.predictThrow(me, power); c.strokeStyle = "rgba(242,194,48,0.85)"; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); let started = false; for (const [x, y, z] of pts) { pv.set(x, y, z).project(this.camera); if (pv.z > 1) { started = false; continue; } const sx = (pv.x * 0.5 + 0.5) * W, sy = (-pv.y * 0.5 + 0.5) * H; if (!started) { c.moveTo(sx, sy); started = true; } else c.lineTo(sx, sy); } c.stroke(); c.setLineDash([]); }
     this.drawMinimap(c, W, H, g, me); if (this.drill && this.drill.spray.length > 2 && me.alive && g.time - this.drill.lastShot < 8) this.drawSpray(c, W, H, this.drill.spray);
@@ -673,6 +685,7 @@ export class Engine {
     }
     for (const q of this.pings) dot(q.x, q.z, q.foe ? "#ff4a3d" : "#f2c230", R + Math.sin(g.time * 7) * 2, true);
     if (g.side(me) === 1 ? g.res.state === "planted" || g.res.state === "dropped" || g.res.state === "carried" : g.res.seen && (g.res.state === "planted" || g.res.state === "dropped")) dot(g.res.x, g.res.z, "#5fd6ff", 5, true);
+    if (g.plot) { const r = g.plot.tower.rect, o = g.tower.owner; c.strokeStyle = o === 0 ? "#3fd0d8" : o === 1 ? "#ff7a55" : "#f4f1e4"; c.lineWidth = 2 / k; c.strokeRect(r.x0 * 3 - px, r.z0 * 3 - pz, (r.x1 - r.x0) * 3, (r.z1 - r.z0) * 3); }
     // hostages: the rescuers see what the team has found, the guards the rooms and a dropped one somebody has seen
     if (g.rescue) { const s1 = g.side(me) === 1; for (const r of this.world.m.safe ?? []) { c.strokeStyle = "#5cf2a8"; c.lineWidth = 2 / k; c.strokeRect(r.x0 * 3 - px, r.z0 * 3 - pz, (r.x1 - r.x0) * 3, (r.z1 - r.z0) * 3); } for (const q of g.captives) if (q.state === "wait" ? s1 || q.seen : q.state === "dropped" ? !s1 || q.known : false) dot(q.x, q.z, "#ff9a2e", R, true, q.y - own.y); }
     c.restore();
@@ -695,13 +708,14 @@ export class Engine {
       crew: g.arena ? [] : [...g.players].filter((p) => !p.dummy).map((p) => ({ id: p.id, name: p.name, alive: p.alive, hp: Math.max(0, Math.round(p.hp)), mine: p.squad === me.squad, me: p === me, person: !p.bot, res: p.squad === me.squad && p.resonator, w: p.squad === me.squad && p.alive ? (p.primary ?? p.secondary)?.id ?? "" : "" })),
       warm: g.warm ? { ready: g.players.filter((p) => !p.bot && p.ready).length, of: g.players.filter((p) => !p.bot && !p.dummy).length, me: me.ready } : null, pause: g.pauseEnd > g.time ? g.pauseEnd - g.time : 0, breaks: g.timeouts[me.squad],
       vote: g.vote && g.vote.squad === me.squad ? { kind: g.vote.kind, by: g.byId(g.vote.by)?.name ?? "", target: g.byId(g.vote.target)?.name ?? "", yes: g.vote.yes.length, no: g.vote.no.length, left: Math.max(0, g.vote.end - g.time), can: !g.vote.yes.includes(me.id) && !g.vote.no.includes(me.id) && g.vote.target !== me.id } : null,
-      bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.cfg.mode === "retake" && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
+      bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.sets && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,
       perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? d.name : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
+      storm: g.plot ? { front: g.front, of: g.row.length, final: g.final, name: this.settings.lang === "en" ? g.plot.en : g.plot.name, owner: g.tower.owner, by: g.tower.by, take: g.tower.take, both: g.tower.both, mine: me.squad, on: me.alive && g.onTower(me) } : null,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, held: g.captives.map((q) => ({ site: q.site, state: !q.seen && g.side(me) === 0 && q.state === "wait" ? "lost" as const : q.state === "carried" && g.side(me) === 1 ? "gone" as const : q.state })), carry: me.carry >= 0, captiveHere: !!g.captiveAt(me), resSite: g.res.site,
       plant: me.planting > 0 ? Math.min(1, (g.time - me.planting) / TIMES.plant) : 0, defuse: me.defusing > 0 ? Math.min(1, (g.time - me.defusing) / (g.rescue ? me.kit ? RESCUE.takeKit : RESCUE.take : me.kit ? TIMES.defuseKit : TIMES.defuse)) : 0,
       takeover: this.spectating() && g.canTake(me, this.spectate)?.id === this.spectate ? g.byId(this.spectate)!.name : null,

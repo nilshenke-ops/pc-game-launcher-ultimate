@@ -8,7 +8,7 @@ import { NetGuest, NetHost, packInput, readInput } from "./net";
 import type { GuestMsg, HostMsg } from "./net";
 
 /** A match on a line with delay, jitter and loss. Reliable messages arrive late but always and in order. */
-function line(opt: { mode?: "short" | "dm" | "team" | "ladder" | "match" | "rescue"; map?: "siel" | "faehre"; warmup?: boolean; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
+function line(opt: { mode?: "short" | "dm" | "team" | "ladder" | "match" | "rescue" | "storm"; map?: "siel" | "faehre" | "sturm"; warmup?: boolean; delay?: number; jitter?: number; loss?: number; seats?: number; seed?: number } = {}) {
   const { mode = "short", map = "siel", delay = 0.05, jitter = 0.02, loss = 0.1, seats = 3, seed = 5, warmup } = opt, r = rng(seed);
   const roster: Seat[] = Array.from({ length: seats }, (_, i) => ({ seat: i, name: `P${i}`, squad: (i % 2) as 0 | 1 }));
   const g = new Game({ mode, map, level: "normal", seed, roster, warmup }), bots = new BotDirector(g, "normal"); let now = 0, big = 0, firm = 0;
@@ -46,6 +46,11 @@ describe("nullpegel online", { timeout: 30000 }, () => {
     const q = L.guests.get(1)!; let carried = 0, n = 0; for (let i = 0; i < 400 && carried < 20; i++) { L.run(0.25, still); if (q.g.captives.length !== 2) continue; n++; for (const [k, c] of L.g.captives.entries()) { const o = q.g.captives[k]; if (c.state === "carried" && o.state === "carried") { carried++; expect(o.carrier).toBe(c.carrier); expect(q.g.byId(c.carrier)!.carry).toBe(k); expect(Math.hypot(o.x - c.x, o.z - c.z)).toBeLessThan(1.5); const v = q.g.byId(c.carrier)!; expect(Math.hypot(o.x - v.x, o.z - v.z)).toBeLessThan(0.3); } } }
     expect(n).toBeGreaterThan(5); expect(carried).toBeGreaterThan(0);
   });
+  it("guests see the same row of arenas, the same front and the same tower", () => {
+    const L = line({ mode: "storm", map: "sturm", seats: 2, loss: 0.02 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 }); L.run(1.5, still); const q = L.guests.get(1)!; let own = 0, on = 0; expect(q.g.row).toEqual(L.g.row);
+    for (let i = 0; i < 500 && L.g.round < 5; i++) { L.run(0.3, still); const a = L.g, b = q.g; if (a.phase !== "live" || a.time - a.roundStart < 7.5) continue; expect(b.front).toBe(a.front); expect(b.plot?.name).toBe(a.plot?.name); if (a.tower.owner >= 0 && b.tower.owner === a.tower.owner) own++; if (a.tower.by >= 0 && b.tower.by === a.tower.by) { on++; expect(Math.abs(b.tower.take - a.tower.take)).toBeLessThan(0.2); } }
+    expect(L.g.round).toBeGreaterThan(2); expect(own + on).toBeGreaterThan(3);
+  }, 60000);
   it("a guest who is out goes on as a bot, in the right place and with the right weapon", () => {
     const L = line({ seats: 2, loss: 0.02 }), still = (_: number, n: NetGuest) => ({ ...emptyInput(), yaw: n.me?.yaw ?? 0 }); L.run(1, still); while (L.g.phase !== "live") L.run(0.2, still);
     const q = L.guests.get(1)!, h = L.g.byId(q.me!.id)!, mate = L.g.players.find((p) => p.bot && p.squad === h.squad && p.alive)!; expect(q.g.canTake(q.me!)).toBeNull(); h.alive = false; h.hp = 0; h.deadAt = L.g.time; L.run(0.6, still); expect(q.me!.alive).toBe(false);

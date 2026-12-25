@@ -14,6 +14,7 @@ import { buildCoke } from "./coke";
 import { buildFrost } from "./frost";
 import { buildDepot } from "./depot";
 import { buildFerry } from "./ferry";
+import { buildStorm } from "./arenas";
 import { buildResort } from "./resort";
 import { buildIsland } from "./island";
 import { buildRig } from "./rig";
@@ -39,7 +40,7 @@ export class MapView {
   constructor(private w: World, private scene: THREE.Scene, quality: number) {
     const g = this.group, look = this.look = LOOKS[w.m.id], cx = w.w / 2, cz = w.d / 2, dim: [number, number] = [w.w, w.d]; scene.add(g);
     const occ = this.occ = occlusionTexture(w), trim = new Geo(2.2), G: Record<Mats, Geo> = { trim, tiles: new Geo(4.2), boards: new Geo(1.8), stone: new Geo(2.2, trim), roof: new Geo(4.2), planks: new Geo(1.8), beams: new Geo(1.6), cloth: new Geo(1.1), metal: new Geo(1.4), iron: new Geo(1), glass: new Geo(1), brick: new Geo(2.6), brick2: new Geo(1.5), thatch: new Geo(2.6), concrete: new Geo(3), klinker: new Geo(2), grass: new Geo(4), floor: new Geo(3.4), paint: new Geo(1.8), steel: new Geo(1), glow: new Geo(1), sand: new Geo(3), snow: new Geo(2.6) };
-    ({ siel: buildVillage, kurhaus: buildResort, faehre: buildFerry, werft: buildYard, speicher: buildQuarter, plattform: buildRig, leuchtfeuer: buildIsland, zeche: buildCoke, winterhafen: buildFrost, seilerhof: buildVillage, containerhof: buildDepot, eismarkt: buildFrost, maschinenraum: buildDepot, uebungsplatz: buildDepot })[w.m.id]({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs, ticks: this.ticks });
+    ({ siel: buildVillage, kurhaus: buildResort, sturm: buildStorm, faehre: buildFerry, werft: buildYard, speicher: buildQuarter, plattform: buildRig, leuchtfeuer: buildIsland, zeche: buildCoke, winterhafen: buildFrost, seilerhof: buildVillage, containerhof: buildDepot, eismarkt: buildFrost, maschinenraum: buildDepot, uebungsplatz: buildDepot })[w.m.id]({ w, geo: G, look, stamps: this.stamps, pictures: this.pictures, group: g, bulbs: this.bulbs, ticks: this.ticks });
     // water: harbour basin + flood channels (rise during the flood)
     this.waterNorm = waterNormal(); this.waterNorm.repeat.set(6, 6);
     const waterMat = new THREE.MeshStandardMaterial({ color: look.water ?? 0x1d4a4c, roughness: 0.05, metalness: 0.1, normalMap: this.waterNorm, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: look.water ? 0.8 : 0.86, envMapIntensity: look.water ? 0.8 : 1.5 });
@@ -69,7 +70,7 @@ export class MapView {
     // light: the sun stands where the sky picture shows it
     this.hemi = new THREE.HemisphereLight(...look.hemi); scene.add(this.hemi);
     const L = Math.hypot(...look.sun); this.sun = new THREE.DirectionalLight(look.sunColor, look.sunPower); this.sun.position.set(cx + look.sun[0] / L * 110, look.sun[1] / L * 110, cz + look.sun[2] / L * 110); this.sun.target.position.set(cx, 0, cz); scene.add(this.sun); scene.add(this.sun.target);
-    this.sun.castShadow = quality > 0; const sc = this.sun.shadow.camera as THREE.OrthographicCamera; sc.left = -68; sc.right = 68; sc.top = 68; sc.bottom = -68; sc.near = 1; sc.far = 230;
+    this.sun.castShadow = quality > 0; const sc = this.sun.shadow.camera as THREE.OrthographicCamera; const half = w.m.plots ? 84 : 68; sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.near = 1; sc.far = 230;
     this.sun.shadow.mapSize.setScalar(quality >= 2 ? 4096 : 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.035;
     this.hemi0 = this.hemi.intensity; this.minimap = this.drawMinimap(0); if (w.m.deck) this.minimapUp = this.drawMinimap(w.m.deck);
   }

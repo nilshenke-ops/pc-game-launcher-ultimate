@@ -11,7 +11,7 @@ const HALL = { geo: "brick" as const, tint: [0.92, 0.74, 0.66, 0] as Tint }, INN
 const JUTE: Tint[] = [[1.05, 0.82, 0.55, 0], [0.92, 0.72, 0.48, 0], [1.12, 0.92, 0.66, 0]], CLOTH: Tint[] = [[0.62, 0.30, 0.20, 0], [0.42, 0.50, 0.40, 0], [0.88, 0.76, 0.56, 0]];
 
 export function buildQuarter(c: Site) { new Quarter(c).run(); }
-class Quarter extends Village {
+export class Quarter extends Village {
   // ---------- ground ----------
   protected override ground() {
     const { w, G } = this, W = w.w, D = w.d, used = new Uint8Array(W * D), ch = (x: number, z: number) => w.m.cells[z * W + x].ch, water = (x: number, z: number) => ch(x, z) === "~";

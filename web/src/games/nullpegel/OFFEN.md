@@ -41,6 +41,9 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Balance der kleinen Karten:** Je 208 Matches „Zu zweit“: Seilerhof 48,5 %, Containerhof 48,1 % für den Angriff, mit einem kleinen Ausgleich (`MODE_EDGE`). Je Stufe schwankt es noch stark (Seilerhof 36 bis 68 %, Containerhof 38 bis 60 %).
 - **Geiselrettung:** Die Brandung bewacht je eine Geisel in zwei Räumen, die Deichwacht holt eine heraus. Es geht bis 8 Runden wie bei „Locker“. Geiseln nehmen keinen Schaden, damit niemand für einen Querschläger bestraft wird. Eine gerettete Geisel genügt, und die Zeit arbeitet für die Brandung.
 - **Geiselkarten:** Kurhaus und Fähre stehen nur bei Geiselrettung und in den Modi ohne Runden zur Wahl.
+- **Sturmlauf, Arenen:** 15 Arenen sind 12 offene, je eine Festung pro Seite und eine für die letzte Runde. Eine Reihe besteht aus 7 ausgelosten offenen Arenen und den beiden Festungen, das Match beginnt in der Mitte. Alle liegen auf einer Karte, damit zwischen zwei Runden nichts lädt.
+- **Sturmlauf, Turm:** 2,5 Sekunden allein auf dem Turm nehmen ihn ein; steht ein Gegner daneben, hält die Zeit an. In einer Festung gehört er zu Beginn ihrer Seite. Gehört er bei Zeitablauf niemandem, zählen lebende Leute, dann Leben, dann gewinnt die Seite mit weniger Gelände.
+- **Sturmlauf, Ausrüstung:** Statt zu kaufen wählt jede Person eins von drei ausgelosten Sets; Runden von 40 Sekunden lassen keine Zeit für Geld.
 - **Geiselkarten, Ausgewogenheit:** Je 96 Bot-Matches (rund 1200 Runden): Die Retter gewannen auf Kurhaus 53 %, auf Fähre 54 %. Dafür brauchen beide Karten noch einen kleinen Ausgleich bei der Reaktionszeit der Bots.
 - **Arenen:** Im Teamkampf gewann jede Seite etwa gleich oft (Eismarkt 8:8, Maschinenraum 9:7 bei je 16 Bot-Matches, vor kleinen Umstellungen der Deckung).
 - **Zollmauer auf Speicher:** Ohne sie sahen rund 140 Felder des Angriffs in die Mitte und der Angriff gewann 70 % der Runden. Mit Mauer, Tor und versetztem Waaghaus sind es ohne jeden Ausgleich 53 %.
@@ -51,6 +54,12 @@ Der große Ausbau läuft, Stand und offene Punkte stehen in `AUSBAU.md`. Hier st
 - **Geblendete Figuren** halten die Hand vors Gesicht. Der Arm schützt den Kopf aber nicht vor Treffern.
 - **Bild der eigenen Boje** ist ab Werk nur im Training an, weil es im Match ablenkt und ein zweites Mal zeichnet.
 - **`SIDE_EDGE` bleibt vorerst**, bis alle Karten neu gebaut und mit 200 Matches gemessen sind.
+- **Premier-Farben** wechseln alle 4.000 Punkte (7 Stufen), Start bei 4.000. Bot-Gegner haben je Spielstärke eine feste Zahl (3.000 bis 24.000), deshalb bringt ein Sieg gegen „Experte“ mehr als einer gegen „Leicht“.
+- **Bots und Menschen getrennt:** Sitzt im anderen Team mindestens eine Person, zählt das Match zur Wertung gegen Menschen.
+- **Verlassen eines gewerteten Matches** gilt ab der zweiten Runde als Niederlage. Schummelbefehle der Konsole gehen nur im Training und im eigenen Spiel.
+- **Auszeichnung des Jahres** nach XP im Kalenderjahr (10.000, 30.000, 60.000) statt Zurücksetzen der Stufe: Freigeschaltetes bleibt.
+- **Wertungszahl je Runde:** 1,00 ist der Schnitt „normaler“ Bots, gemessen über 1.480 Spielerrunden.
+- **Wertungen liegen auf dem eigenen Gerät und im eigenen Konto.** Es gibt keinen Server, der sie prüft, und darum keine öffentliche Rangliste.
 
 ## Hier nicht prüfbar
 - **Bildrate auf echter Grafikkarte:** In der Entwicklungsumgebung gibt es keine. Bei „Extra hoch“ sind es je Bild mit Schatten 460 bis 490 Zeichenaufrufe,
