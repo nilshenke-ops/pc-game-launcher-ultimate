@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
 import { hasProc, proc } from "./kit";
-import { FINALE_Y, GALLERY, HALL_X, HALL_Z, HALLS, HARBOUR, hallOf, hallY, type Level } from "../../shared/level";
+import { FINALE_Y, GALLERY, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
 import { NEAR_SIZE, U, glass, type SolidMaterial } from "./materials";
@@ -68,7 +68,12 @@ export class Ship {
       const l = LAMPS[d.model];
       if (l && (this.kind !== "run" || d.y >= FINALE_Y)) add(d.x, d.y + l[0], d.z, l[1], l[2], l[3], l[4], 0);
     }
-    if (this.kind === "harbour") { const h = HARBOUR; for (const p of [h.office, h.till, h.wardrobe, h.press, { x: -4.4, z: -6.4 }, { x: 11.6, z: h.board.z }]) add(p.x, 2.9, p.z + 0.6, "#FFC982", 1.0, 4.8, 0, 0); add(0, 9, 0, "#F2A07A", 0.55, 26, 0, 0); return; }
+    if (this.kind === "harbour") {
+      for (const h of HOUSES) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
+      const l = HARBOUR.lighthouse; add(l.x, 9.6, l.z, "#FFE2A8", 1.4, 9, 5, 0);
+      for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
+      add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;
+    }
     if (this.kind === "run") add(0, FINALE_Y + 6, 0, "#FFD9A0", 1.4, 16, 0, 0);
   }
 
@@ -121,12 +126,13 @@ export class Ship {
   }
 
   private buildHarbour() {
-    const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, parts = [{ name: "floor_harbour", m: at(0, 0, 0) }];
-    for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, 0, d.z, d.rot) });
-    // the floating edge, open where the boat lies
-    for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(-hx + 2 + i * 4, 0, -hz - 0.1, Math.PI) });
-    for (let i = 0; i < 5; i++) parts.push({ name: "pontoon", m: at(-hx + 2.29 + i * 4.58, 0, hz + 0.1, 0, 1.145) }); parts.push({ name: "pontoon", m: at((b.x1 + hx) / 2, 0, hz + 0.1, 0, (hx - b.x1) / 4) });
-    for (let i = 0; i < 4; i++) { const z = -hz + 2.25 + i * 4.5; parts.push({ name: "pontoon", m: at(-hx - 0.1, 0, z, -Math.PI / 2, 1.12) }, { name: "pontoon", m: at(hx + 0.1, 0, z, Math.PI / 2, 1.12) }); }
+    const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
+    const parts = ["q_ground", ...HOUSES.map((h) => `q_${h.id}`), "q_roofway", "q_lighthouse", "q_fishstall", "q_canstall", "q_boats", "q_dressing"].map((name) => ({ name, m: at(0, 0, 0) }));
+    for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
+    // the floating edge along the water, open where the boat lies
+    const left = b.x0 + hx, right = hx - b.x1;
+    for (let i = 0; i < 6; i++) parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 6), 0, hz + 0.1, 0, left / 6 / 4) });
+    for (let i = 0; i < 2; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 2), 0, hz + 0.1, 0, right / 2 / 4) });
     this.chunk(parts);
   }
 

@@ -4,7 +4,7 @@ import {
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { harbourLevel, HARBOUR, lobbyLevel } from "../shared/level";
+import { harbourLevel, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
@@ -99,7 +99,7 @@ export class GameRoomCore extends RoomMates {
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), askedAt: 0,
     };
   }
-  private harbourProps() { const h = HARBOUR; return [this.prop("ball", 1.6, 0.5, 5.2, "ball"), this.prop("ball", 4.6, 0.5, 5.6, "ball2"), this.prop("bottle", -12.6, 0.3, -1, "b1"), this.prop("crate", h.crate.x + 12, 0.4, 1, "c1")]; }
+  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1")]; }
 
   // ───────────────────────── connections ─────────────────────────
   get isEmpty() { return this.crew === 0; }

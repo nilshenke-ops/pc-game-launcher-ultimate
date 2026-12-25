@@ -37,8 +37,8 @@ describe("levels", () => {
   });
   it("lets people reach everything in the harbour, the slide included", () => {
     const at = reach(harbourLevel(0)), H = HARBOUR;
-    for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 10.5, r: 1 }, { x: -8.8, z: 7, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
-    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) < 14 && z < H.boat.z1)).toBe(true);
+    for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 22, r: 1 }, { x: -13, z: 13.6, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
+    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) <= H.half.x && z < H.boat.z1)).toBe(true);
     expect(reach(lobbyLevel()).length).toBeGreaterThan(50);
   });
 });

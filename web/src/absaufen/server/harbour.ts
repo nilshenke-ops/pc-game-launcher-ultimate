@@ -120,7 +120,7 @@ export abstract class RoomHarbour extends RoomItems {
     if (this.st.phase !== "harbour" || this.riding() || p.carriedBy.length) return;
     const b = HARBOUR.boat;
     if (on) { const i = (p.order - 1) % 6; this.put(p, i % 2 ? b.x1 - 0.65 : b.x0 + 0.65, 0.05, b.z0 + 0.95 + (i >> 1) * 1.3); }
-    else this.put(p, (b.x0 + b.x1) / 2, 0, 7.6);
+    else this.put(p, (b.x0 + b.x1) / 2, 0, b.z0 - 1.6);
   }
   protected cast = false;
   /** Returns true when the crew has arrived on the ship. */
