@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.249.0 – 2026-12-25
+
+### Verbessert
+- **Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich
+- **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser
+- **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform
+
+### Behoben
+- **Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr
+
 ## 3.248.0 – 2026-12-25
 
 ### Neu
