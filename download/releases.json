@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.248.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion.exe",
+    "size": 145043204,
+    "sha256": "abff63e94ef36f0cfae032617edab26737e33bbd4ef9d30a4bbad33323f776f5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.248.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion-3.248.0-win-x64.zip",
+      "size": 139314549,
+      "sha256": "9a3f7218d93d6427062b828232081f9a5088526c55e7ed7b1e88e26961f81ae8"
+    },
+    "notes": "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert · **Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher · **Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start",
+    "changes": {
+      "neu": [
+        "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert"
+      ],
+      "verbessert": [
+        "**Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher",
+        "**Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start"
+      ],
+      "behoben": [
+        "**Gezeitenwerk:** Ferne Klippen zeigen keine senkrechten Streifen mehr",
+        "**Gezeitenwerk:** „Automatisch“ in den Bildeinstellungen richtet sich wieder nach deiner Grafikkarte"
+      ]
+    },
+    "signature": "ARlX43zQbYB1yAtcr+JPIYlee/pbV116mF0yFezN15XHG5BQRByeyX1Zl/8NVqrDqxXEe81Gre/l1+aZ3DnaBA=="
+  },
+  {
     "version": "3.247.0",
     "date": "2026-12-24",
     "channel": "stable",
@@ -1449,29 +1479,5 @@
       "behoben": []
     },
     "signature": "W4GqdDB4G+DKZV+ZldjfAvtcpbGUS8UDzLBSHxZkBGLEwbvhIkC3N/3AQTrdvdUc3NQOxdUkBEsSeR5GJaQfFQ=="
-  },
-  {
-    "version": "3.203.0",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion.exe",
-    "size": 109630246,
-    "sha256": "230984d8a497cde432194a88e6d13ed9c1d4d26b9a8dc656310cfbfa66be9c10",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.203.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.0/PCGameLauncherCompanion-3.203.0-win-x64.zip",
-      "size": 103891300,
-      "sha256": "a7018ddbcc81e5c2ad9e1cf01b71403879029b1fde4e82cb79ecd97ae563d8b5"
-    },
-    "notes": "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit.",
-    "changes": {
-      "neu": [
-        "Tauziehen hat jetzt einen echten Online-Modus: Raum erstellen, Code oder Link teilen und live gegeneinander ziehen – Blau startet, beide sehen das Seil in Echtzeit."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "Gi02+VcTLMwaEMOHmfjuZi0ZhdyBcIt74/dUudD/QjsJxeUlh2IZmuUqWpC2oq4pOt+iMROULYs3eKexkO9FWA=="
   }
 ]
