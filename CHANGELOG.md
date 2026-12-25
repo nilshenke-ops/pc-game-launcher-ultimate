@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.254.0 – 2026-12-25
+
+### Neu
+- NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten
+- NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte
+- NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen
+- NULLPEGEL: neue Konsole mit Vervollständigung, eigenen Tasten, Kurzbefehlen und Startdatei
+- NULLPEGEL: Untertitel mit Richtungspfeil, Geräusche als Zeichen um das Fadenkreuz, vier Farbpaare für die Teams, Größe der Anzeige, einmal drücken statt halten
+- NULLPEGEL: Knöpfe auf Handy und Tablet frei verschieben und vergrößern, für Hoch- und Querformat getrennt, und Zielen durch Neigen
+### Verbessert
+- NULLPEGEL: Controller mit einstellbarer Kurve, Totzone und Stärke der Vibration. Die Zielhilfe ist stufenlos und wirkt mit dem Controller nur, wenn Bots mitspielen
+- NULLPEGEL: Bots wechseln besser zwischen den Zielen, sammeln sich vor einem Angriff und halten auf der Karte Speicher neue Plätze
+- NULLPEGEL: auf Wunsch zeigt das Spiel Laufzeit und Puffer der Verbindung an
+### Behoben
+- NULLPEGEL: Schalter in den Einstellungen sehen auf Handy und Tablet jetzt richtig aus
+
 ## 3.253.0 – 2026-12-25
 
 ### Neu
