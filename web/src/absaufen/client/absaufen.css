@@ -385,3 +385,4 @@
 .absaufen .ab-log > .ab-off:has(.ab-btn) { opacity: 1; border-color: var(--brass); }
 @media (max-height: 800px) and (min-width: 901px) { .absaufen .ab-start:has([data-testid="continue"]) .ab-begin { grid-template-columns: 1fr 1fr; gap: 8px; } .absaufen .ab-start:has([data-testid="continue"]) .ab-begin .ab-btn { padding-inline: 6px; font-size: 16px; } }
 @media (max-height: 800px) and (min-width: 901px) { .absaufen .ab-start:has([data-testid="continue"]) { gap: 9px; } .absaufen .ab-start:has([data-testid="continue"]) [data-testid="tour-start"] { font-size: 15px; padding: 6px 8px 8px; } }
+.absaufen .ab-tabs button:focus-visible { outline-offset: -4px; }
