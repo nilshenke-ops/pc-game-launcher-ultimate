@@ -113,9 +113,9 @@ const PLANS: Plan[] = [
       zones: [["bar", -17, -10.8, 0, 3.2], ["bridge", 0, -8.8, G, 4], ["gallery", 17, -13, G, 3.5]], secret: 1, spots: [[-10.6, -14.6], [-14, -14.6]],
       // narrow ways between the machines, belts that carry you off and nozzles that blow you away
       variants: [
-        { belts: [[-12, -3, -3.7, -2.3, 2.2], [3, 12, -3.7, -2.3, -2.2]], jets: [[-2, 2.4, -7, 0], [2, 2.4, 7, 0]], blocks: screens(2.4, "iron", 1.3, [4.2, 6.6], [9, 12.4]) },
-        { belts: [[-12, 12, 1.8, 3.2, 2.4]], jets: [[0, -3, 0, -6], [-12.4, -3, 7, 0], [12.4, -3, -7, 0]], blocks: screens(-3, "iron", 1.3, [3, 6], [8.2, 11]) },
-        { belts: [[-1, 1, -3.9, 2.6, 0]], jets: [[-7.8, -3, 0, 7], [7.8, -3, 0, 7]], blocks: [...screens(-3, "iron", 1.3, [2.2, 6]), ...screens(2.4, "iron", 1.3, [7, 12.4])] },
+        { belts: [[-12, -3, 1.9, 3.1, 2.2], [3, 12, 1.9, 3.1, -2.2]], jets: [[-2, 2.4, -7, 0], [2, 2.4, 7, 0]], blocks: screens(-2.3, "iron", 1.3, [4.2, 6.6], [9, 12.4]) },
+        { belts: [[-12, 12, 1.9, 3.2, 2.4]], jets: [[0, -3, 0, -6], [-14.2, -2.2, 7, 0], [14.2, -2.2, -7, 0]], blocks: screens(-2.3, "iron", 1.3, [3, 6], [8.2, 11]) },
+        { belts: [[-1, 1, -3.9, 2.6, 0]], jets: [[-7.8, -2.25, 0, 7], [7.8, -2.25, 0, 7]], blocks: [...screens(-2.3, "iron", 1.3, [2.2, 6]), ...screens(2.4, "iron", 1.3, [7, 12.4])] },
       ],
     };
   })(),
@@ -166,8 +166,8 @@ const PLANS: Plan[] = [
       zones: [["bar", -17, -10.8, 0, 3.2], ["bridge", 0, -8.8, G, 4], ["window", 0, -11.6, 0, 3.6]], secret: 1, spots: [[-14.2, -14.6], [13.4, -14.6]],
       // chambers and corridors of glass around the big dome
       variants: [
-        { things: [["x_dome", 0, -2.2]], blocks: [...screens(-3, "glass", 2.4, [3.4, 6.4], [8.4, 13]), ...screens(2.4, "glass", 2.4, [5.6, 10.6])] },
-        { things: [["x_dome", 0, 0]], blocks: [...screens(-3, "glass", 2.4, [4.4, 9]), ...screens(2.4, "glass", 2.4, [3, 6], [8.2, 12.4])] },
+        { things: [["x_dome", 0, -2.2]], blocks: [...screens(-2.3, "glass", 2.4, [3.4, 6.4], [8.4, 13]), ...screens(2.4, "glass", 2.4, [5.6, 10.6])] },
+        { things: [["x_dome", 0, 0]], blocks: [...screens(-2.3, "glass", 2.4, [4.4, 9]), ...screens(2.4, "glass", 2.4, [3, 6], [8.2, 12.4])] },
         { things: [["x_dome", 0, -3.6]], blocks: [...screens(2.4, "glass", 2.4, [2.6, 7.4], [9.6, 12.4])] },
       ],
     };
