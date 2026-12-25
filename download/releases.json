@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.249.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion.exe",
+    "size": 145044827,
+    "sha256": "6e87cbce2d33cd0a3e053ebc5fbf824818a0b1eb47f2b456d0c6f76896b84b8e",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.249.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion-3.249.0-win-x64.zip",
+      "size": 139316159,
+      "sha256": "f821951a58f7a89b875ee62419f9881ddb9f034546d82f42b48e688362b76c0e"
+    },
+    "notes": "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich · **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser · **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich",
+        "**Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser",
+        "**Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform"
+      ],
+      "behoben": [
+        "**Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr"
+      ]
+    },
+    "signature": "M3X2mKIzAFSHeXnohyJGUPyV0g0tb8fp21olgplMCZS4LmG6lQqHHhO5fVvmhlta/1KKl0haPJJEim+pk+oPzg=="
+  },
+  {
     "version": "3.248.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1452,32 +1480,5 @@
       "behoben": []
     },
     "signature": "niqc7B39rhXjqoin7CQV+F/1cAgtHFOCnRPqZ7RtUxPJMMfEyW6aTXxv56EJPHN+KOaIcj804cFihQb58UIvnQ=="
-  },
-  {
-    "version": "3.203.1",
-    "date": "2026-12-21",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.1/PCGameLauncherCompanion.exe",
-    "size": 109636164,
-    "sha256": "d6d58270a118ddc6fa69e4972a16a04f44132665a937a51cd33be02b29afad29",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.203.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.203.1/PCGameLauncherCompanion-3.203.1-win-x64.zip",
-      "size": 103896957,
-      "sha256": "d856703072d1883b493119f31c90fb8d91fca65eb74f7d2cce222e5e3a0c7a2b"
-    },
-    "notes": "Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen · Kahoot-Bots: Rate-Limit pro IP, WebSocket-Relay über den Worker, Review-Fixes · Kahoot-Bots: WebSocket-Relay nur für erlaubte Origins",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Kahoot-Bots: Bots mit wählbarer Anzahl und Namen beitreten lassen",
-        "Kahoot-Bots: Rate-Limit pro IP, WebSocket-Relay über den Worker, Review-Fixes",
-        "Kahoot-Bots: WebSocket-Relay nur für erlaubte Origins",
-        "Kahoot-Bots direkt auf der Seite \"Kahoot beitreten\""
-      ],
-      "behoben": []
-    },
-    "signature": "W4GqdDB4G+DKZV+ZldjfAvtcpbGUS8UDzLBSHxZkBGLEwbvhIkC3N/3AQTrdvdUc3NQOxdUkBEsSeR5GJaQfFQ=="
   }
 ]

@@ -1,30 +1,28 @@
 {
-  "version": "3.248.0",
+  "version": "3.249.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion.exe",
-  "size": 145043204,
-  "sha256": "abff63e94ef36f0cfae032617edab26737e33bbd4ef9d30a4bbad33323f776f5",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion.exe",
+  "size": 145044827,
+  "sha256": "6e87cbce2d33cd0a3e053ebc5fbf824818a0b1eb47f2b456d0c6f76896b84b8e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.248.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion-3.248.0-win-x64.zip",
-    "size": 139314549,
-    "sha256": "9a3f7218d93d6427062b828232081f9a5088526c55e7ed7b1e88e26961f81ae8"
+    "fileName": "PCGameLauncherCompanion-3.249.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion-3.249.0-win-x64.zip",
+    "size": 139316159,
+    "sha256": "f821951a58f7a89b875ee62419f9881ddb9f034546d82f42b48e688362b76c0e"
   },
-  "notes": "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert · **Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher · **Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start",
+  "notes": "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich · **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser · **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform",
   "changes": {
-    "neu": [
-      "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert"
-    ],
+    "neu": [],
     "verbessert": [
-      "**Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher",
-      "**Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start"
+      "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich",
+      "**Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser",
+      "**Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform"
     ],
     "behoben": [
-      "**Gezeitenwerk:** Ferne Klippen zeigen keine senkrechten Streifen mehr",
-      "**Gezeitenwerk:** „Automatisch“ in den Bildeinstellungen richtet sich wieder nach deiner Grafikkarte"
+      "**Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr"
     ]
   },
-  "signature": "ARlX43zQbYB1yAtcr+JPIYlee/pbV116mF0yFezN15XHG5BQRByeyX1Zl/8NVqrDqxXEe81Gre/l1+aZ3DnaBA=="
+  "signature": "M3X2mKIzAFSHeXnohyJGUPyV0g0tb8fp21olgplMCZS4LmG6lQqHHhO5fVvmhlta/1KKl0haPJJEim+pk+oPzg=="
 }
