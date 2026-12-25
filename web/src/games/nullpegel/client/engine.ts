@@ -200,6 +200,7 @@ export class Engine {
   /** Follow a match that runs on another device. */
   startGuest(cfg: NetCfg, id: number, seat: number, fast: (m: GuestMsg) => void, send: (m: GuestMsg) => void) {
     this.leaveNet(); this.actors.clear(); this.fx.clearSprays(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map);
+    this.tv = id < 0 ? { kind: "live", replay: null, free: false, xray: true, deadT: 0, people: "all" } : null; this.timeScale = 1;
     this.guest = new NetGuest(cfg, id, seat, fast, send); this.tape = this.settings.record ? new Taper(cfg) : null; this.game = this.guest.g; this.bots = null; this.acc = 0; this.begin(null);
   }
   /** The host is gone: the match goes on from here. `here` = seats still in the room. */
@@ -215,7 +216,7 @@ export class Engine {
   /** A guest hears the match from outside: message by message, also for the recording. */
   receive(m: HostMsg) { const n = this.guest; if (!n) return; n.message(m, performance.now() / 1000); this.tape?.feed(m); }
   /** Puts the recording on the shelf; matches that hardly began are not worth it. */
-  private wrap() { const t = this.tape, me = this.me?.id ?? -1; this.tape = this.reel = null; if (!t || t.seconds < 40) return; void t.file(me, Date.now()).then(shelve).then((id) => { this.lastTape = id; this.onTape(); }).catch(() => undefined); }
+  private wrap() { const t = this.tape, me = this.tv ? -1 : this.me?.id ?? -1; this.tape = this.reel = null; if (!t || t.seconds < 40) return; void t.file(me, Date.now()).then(shelve).then((id) => { this.lastTape = id; this.onTape(); }).catch(() => undefined); }
 
   // ---------- watching: a recording or a match of bots ----------
   /** the watching screen was open: the career starts with the recordings */ lastTv = false;
@@ -243,7 +244,7 @@ export class Engine {
   /** Everything the panels for people who watch need. */
   tvHud() {
     const t = this.tv, g = this.game; if (!t || !g) return null; const r = t.replay;
-    return { kind: t.kind, free: t.free, xray: t.xray, paused: this.paused, speed: this.timeScale, pos: r?.pos ?? g.time, length: r?.length ?? 0, done: r?.done ?? g.phase === "over", on: this.me?.id ?? -1, phase: g.phase, round: g.round, score: [g.score[0], g.score[1]] as [number, number], side: [g.swapped ? 1 : 0, g.swapped ? 0 : 1] as [0 | 1, 0 | 1],
+    return { kind: t.kind, /** friends play on other devices: no pause, no speed */ net: !!this.guest, free: t.free, xray: t.xray, paused: this.paused, speed: this.timeScale, pos: r?.pos ?? g.time, length: r?.length ?? 0, done: r?.done ?? g.phase === "over", on: this.me?.id ?? -1, phase: g.phase, round: g.round, score: [g.score[0], g.score[1]] as [number, number], side: [g.swapped ? 1 : 0, g.swapped ? 0 : 1] as [0 | 1, 0 | 1],
       people: g.players.filter((p) => !p.dummy).map((p) => ({ id: p.id, name: p.name, squad: p.squad, side: g.side(p), alive: p.alive, hp: Math.max(0, Math.round(p.hp)), armor: Math.round(p.armor), helmet: p.helmet, kit: p.kit, res: p.resonator, money: p.money, w: p.primary?.id ?? "", w2: p.secondary?.id ?? "", nades: [...p.nades], k: p.stats.kills, a: p.stats.assists, d: p.stats.deaths, x: p.x, y: p.y, z: p.z, yaw: p.yaw })),
       eye: t.free ? { x: this.eyeAt.x, z: this.eyeAt.z, yaw: this.yaw } : null, res: { state: g.res.state, x: g.res.x, z: g.res.z }, clouds: g.clouds.filter((c) => c.end > g.time).map((c) => ({ x: c.x, z: c.z, fire: c.kind !== "nebel" })) };
   }
@@ -260,8 +261,8 @@ export class Engine {
   /** One step of the match. */
   private tick(g: Game) {
     if (this.tv) {
-      const t = this.tv, r = t.replay; if (r) { r.tick(); if (r.done) this.paused = true; } else { this.bots?.update(); g.step(); }
-      this.handleEvents(g); if (!this.me) this.me = g.players[0] ?? null; else if (!this.me.alive && !t.free && g.phase !== "over") { t.deadT += TIMES.tick; if (t.deadT > 1.6 && g.phase !== "end") { const m = g.players.filter((p) => p.alive && p.squad === this.me!.squad); if (m.length) this.pov(m[0].id); else this.nextPov(1); } } else t.deadT = 0; this.follow2(); return;
+      const t = this.tv, r = t.replay; if (r) { r.tick(); if (r.done) this.paused = true; } else if (this.guest) this.guest.tick(emptyInput(), performance.now() / 1000); else { this.bots?.update(); g.step(); }
+      this.handleEvents(g); if (!this.me) { this.me = g.players[0] ?? null; if (this.me) this.dress(); } else if (!this.me.alive && !t.free && g.phase !== "over") { t.deadT += TIMES.tick; if (t.deadT > 1.6 && g.phase !== "end") { const m = g.players.filter((p) => p.alive && p.squad === this.me!.squad); if (m.length) this.pov(m[0].id); else this.nextPov(1); } } else t.deadT = 0; this.follow2(); return;
     }
     if (this.guest) {
       const n = this.guest; this.me = n.me; if (!n.me) { n.tick(emptyInput(), performance.now() / 1000); this.me = n.me; if (n.me) this.dress(); }

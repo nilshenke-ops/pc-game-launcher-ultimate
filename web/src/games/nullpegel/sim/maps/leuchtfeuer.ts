@@ -114,7 +114,7 @@ export function buildLeuchtfeuer(): MapDef {
     rally: { A: { x: 22.5, z: 10.5 }, B: { x: 60.5, z: 10.5 } },
     holds: [
       { site: "A", x: 19.6, z: 29.4, look: { x: 9, z: 34 } }, { site: "A", x: 12.5, z: 16.5, look: { x: 31.5, z: 24 } }, { site: "A", x: 20.8, z: 29.6, look: { x: 26.5, z: 37.6 } }, { site: "A", x: 23.4, z: 22.4, look: { x: 11, z: 33 } },
-      { site: "B", x: 68.5, z: 17.5, y: 0, look: { x: 67, z: 32 } }, { site: "B", x: 66.5, z: 20.4, y: 0, look: { x: 67, z: 32 } }, { site: "B", x: 60.5, z: 18.5, y: 0, look: { x: 67, z: 32 } }, { site: "B", x: 75.6, z: 26.6, y: 0, look: { x: 61, z: 25.5 } },
+      { site: "B", x: 68.5, z: 17.5, y: 0, look: { x: 67, z: 32 } }, { site: "B", x: 66.5, z: 20.4, y: 0, look: { x: 67, z: 32 } }, { site: "B", x: 52.9, z: 23.1, y: 0, look: { x: 61, z: 25.5 } }, { site: "B", x: 75.6, z: 26.6, y: 0, look: { x: 61, z: 25.5 } },
       { site: "mid", x: 35.4, z: 28.4, look: { x: 41, z: 40 } }, { site: "mid", x: 49.2, z: 29.9, look: { x: 42, z: 40 } },
     ],
     ladders: [],

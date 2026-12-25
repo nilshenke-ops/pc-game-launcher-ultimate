@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.257.0 – 2026-12-25
+## 3.258.0 – 2026-12-25
 
 ### Neu
 - Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.
@@ -18,6 +18,15 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Behoben
 - Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur.
+
+## 3.257.0 – 2026-12-25
+
+### Neu
+- NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams
+### Verbessert
+- NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger
+### Behoben
+- NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen
 
 ## 3.256.0 – 2026-12-25
 
