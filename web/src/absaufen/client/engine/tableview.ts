@@ -8,6 +8,7 @@ import { fmt, gameName, money, T } from "../i18n";
 import { primitive, type Assets } from "./assets";
 import { PAL, TextSprite, type SolidMaterial } from "./materials";
 import type { Fx } from "./fx";
+import { proc } from "./kit";
 
 export interface ViewCtx {
   assets: Assets; mat: SolidMaterial; fx: Fx; sheets: Sheets;
@@ -88,6 +89,15 @@ export abstract class TableView {
     this.big.position.y = Math.min(2.15, bigY); this.big.visible = false;
     this.who = new TextSprite({ size: 0.17 }); this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
     this.root.add(this.sign, this.big, this.who);
+    this.crown(spot, signY);
+  }
+  /** The landmark over the back edge, on two brass posts. It stays below the gallery, and on a leaning table it stays upright. */
+  private crown(spot: TableSpot, signY: number) {
+    const [hx, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.08, lift = (LEAN[spot.game] ?? 0) * (hz - z), y = Math.min(3.55, signY + 0.7) - lift;
+    const put = (name: string, x: number, py: number, tall = 1) => { const m = new THREE.Mesh(this.c.sheets.shared(name, () => proc(name, 0)), this.c.mat); m.position.set(x, py, z); m.scale.y = tall; m.castShadow = true; this.root.add(m); return m; };
+    put(`crown_${spot.game}`, 0, y);
+    for (const s of [-1, 1]) put("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift);
+    const bar = put("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12)); bar.rotation.z = -Math.PI / 2;
   }
   protected add(name: string, pivot?: [number, number, number], mat: THREE.Material = this.c.mat): THREE.Mesh {
     const m = new THREE.Mesh(pivot ? this.c.assets.pivoted(name, ...pivot) : this.c.assets.geometry(name), mat);
