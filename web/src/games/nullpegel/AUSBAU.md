@@ -287,7 +287,7 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 ## 21. Wiederholungen, Hilfe und Konsole
 
 - [x] **Aufnahme** jedes Matches als kleine Datei: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen
-- [ ] **Zuschauen live** mit Spielerliste, Karte zum Zeichnen, Geld und Ausrüstung beider Teams → *Stand:* läuft bei Bot-Matches, online können noch keine Zuschauer beitreten
+- [x] **Zuschauen live** mit Spielerliste, Karte zum Zeichnen, Geld und Ausrüstung beider Teams
 - [x] **Kartenhilfen:** markierte Stellen für Granaten mit Zielpunkt und Wurfart, im Training und in den Kaufzeiten der ersten Matches nutzbar, eigene anlegen und teilen
 - [x] **Einstieg:** spielbare Einführung von 5 Minuten zu Gegensteuern, Rückstoß, Granaten, Geld und Resonator
 - [x] **Konsole:** Befehle mit Vervollständigung, Tasten belegen, Kurzbefehle, eigene Startdatei, Anzeige für Bildrate und Netz. Schummelbefehle nur im Training und in eigenen Spielen.

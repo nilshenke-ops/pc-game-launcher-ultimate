@@ -131,7 +131,7 @@ export function buildSiel(): MapDef {
     rally: { A: { x: 22.5, z: 8.5 }, B: { x: 62.5, z: 8.5 } },
     // found by search: body behind cover, one approach in view, few others
     holds: [
-      { site: "A", x: 20.5, z: 24.5, look: { x: 17.5, z: 38.5 } }, { site: "A", x: 4.5, z: 26.5, look: { x: 25.5, z: 22.5 } }, { site: "A", x: 22.5, z: 32.5, look: { x: 8.5, z: 37.5 } }, { site: "A", x: 18.5, z: 10.5, y: 3.2, look: { x: 13.5, z: 28.5 } },
+      { site: "A", x: 20.5, z: 24.5, look: { x: 17.5, z: 38.5 } }, { site: "A", x: 4.5, z: 26.5, look: { x: 25.5, z: 22.5 } }, { site: "A", x: 25.5, z: 30.5, look: { x: 8.5, z: 37.5 } }, { site: "A", x: 18.5, z: 10.5, y: 3.2, look: { x: 13.5, z: 28.5 } },
       { site: "B", x: 67.5, z: 21.5, look: { x: 67.5, z: 34.5 } }, { site: "B", x: 55.5, z: 12.5, look: { x: 51.5, z: 24.5 } }, { site: "B", x: 61.5, z: 13.5, look: { x: 68.5, z: 34.5 } }, { site: "B", x: 58.5, z: 22.5, look: { x: 40.5, z: 28.5 } },
       { site: "mid", x: 51.5, z: 27.5, look: { x: 38.5, z: 29.5 } }, { site: "mid", x: 37.5, z: 25.5, look: { x: 42.5, z: 41.5 } },
     ],

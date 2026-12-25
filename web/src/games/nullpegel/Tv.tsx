@@ -21,9 +21,9 @@ export function TvView({ L, eng, onClose, touch }: { L: Lang; eng: Eng; onClose:
   const [h, setH] = useState<Hud | null>(() => eng.current?.tvHud() ?? null), [hud, setHud] = useState<ReturnType<Engine["hud"]>>(null), [map, setMap] = useState(false), [list, setList] = useState(false), [bare, setBare] = useState(false), drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const rep = eng.current?.tv?.replay ?? null, head = rep?.head, best = useMemo(() => (head ? scenes(head) : []), [head]);
   useEffect(() => { const id = setInterval(() => { const e = eng.current; setH(e?.tvHud() ?? null); setHud(e?.hud() ?? null); }, 100); return () => clearInterval(id); }, [eng]);
-  const play = (on?: boolean) => { const e = eng.current, t = e?.tv; if (!e || !t) return; const go = on ?? e.paused; if (go && t.replay?.done) e.seek(0); e.paused = !go; e.ensureAudio(); };
+  const play = (on?: boolean) => { const e = eng.current, t = e?.tv; if (!e || !t) return; if (e.guest) return; const go = on ?? e.paused; if (go && t.replay?.done) e.seek(0); e.paused = !go; e.ensureAudio(); };
   const seek = (s: number) => { const e = eng.current; if (!e?.tv?.replay) return; const was = e.paused && !e.tv.replay.done; e.seek(Math.max(0, s)); e.paused = was; };
-  const speed = (v: number) => { if (eng.current) eng.current.timeScale = v; }, t0 = head?.t0 ?? 0;
+  const speed = (v: number) => { if (eng.current && !eng.current.guest) eng.current.timeScale = v; }, t0 = head?.t0 ?? 0;
   const jump = (k: "round" | "kill", dir: 1 | -1) => { if (!head || !rep) return; const pos = rep.pos, l = head.marks.filter((m) => m.k === k).map((m) => m.t - t0 - (k === "kill" ? 4 : 0)), to = dir > 0 ? l.find((x) => x > pos + 0.6) : [...l].reverse().find((x) => x < pos - 2.5); if (to !== undefined) seek(to); else if (dir < 0) seek(0); };
   const act = useRef({ play, seek, speed, jump }); act.current = { play, seek, speed, jump };
   useEffect(() => {
@@ -54,14 +54,14 @@ export function TvView({ L, eng, onClose, touch }: { L: Lang; eng: Eng; onClose:
       {head && <Timeline h={h} head={head} onSeek={seek} L={L} />}
       <div className="np-tv-keys">
         {head && <><button onClick={() => jump("round", -1)} aria-label={L("Runde zurück", "Previous round")}><Ico d={I.first} /></button><button onClick={() => jump("kill", -1)} aria-label={L("Abschuss zurück", "Previous kill")}><Ico d={I.back} /></button></>}
-        <button className="main" onClick={() => play()} aria-label={h.paused ? L("Abspielen", "Play") : L("Anhalten", "Pause")}><Ico d={h.paused ? I.play : I.pause} /></button>
+        {!h.net && <button className="main" onClick={() => play()} aria-label={h.paused ? L("Abspielen", "Play") : L("Anhalten", "Pause")}><Ico d={h.paused ? I.play : I.pause} /></button>}
         {head && <><button onClick={() => jump("kill", 1)} aria-label={L("Nächster Abschuss", "Next kill")}><Ico d={I.fwd} /></button><button onClick={() => jump("round", 1)} aria-label={L("Nächste Runde", "Next round")}><Ico d={I.last} /></button></>}
-        <select value={h.speed} onChange={(e) => speed(Number(e.target.value))} aria-label={L("Tempo", "Speed")}>{SPEEDS.map((v) => <option key={v} value={v}>{String(v).replace(".", L(",", "."))}×</option>)}</select>
+        {!h.net && <select value={h.speed} onChange={(e) => speed(Number(e.target.value))} aria-label={L("Tempo", "Speed")}>{SPEEDS.map((v) => <option key={v} value={v}>{String(v).replace(".", L(",", "."))}×</option>)}</select>}
         <button className={h.free ? "on" : ""} aria-pressed={h.free} onClick={() => eng.current?.setFree(!h.free)}>{L("Freie Kamera", "Free camera")}</button>
         <button className={h.xray ? "on" : ""} aria-pressed={h.xray} onClick={() => { const t = eng.current?.tv; if (t) t.xray = !t.xray; }}>{L("Durchblick", "X-ray")}</button>
         <button className={map ? "on" : ""} aria-pressed={map} onClick={() => setMap(!map)}>{L("Karte", "Map")}</button>
         {head && <button className={list ? "on" : ""} aria-pressed={list} onClick={() => setList(!list)}>{L("Beste Szenen", "Best scenes")}</button>}
-        <button className="end" data-back onClick={onClose}>{L("Beenden", "Close")}</button>
+        <button className="end" data-back onClick={onClose}>{h.net ? h.done ? L("Zur Lobby", "To the lobby") : L("Raum verlassen", "Leave room") : L("Beenden", "Close")}</button>
       </div>
       {h.free && touch && <FlyPad eng={eng} L={L} />}
     </div>
