@@ -71,7 +71,7 @@ export const es: Texts = {
     empty: "sitio libre",
   },
   hud: {
-    floodSoon: "Paseo: {n} s",
+    board: "Esta ronda", floodSoon: "Paseo: {n} s",
     box: "Caja", bill: "Factura", round: "Ronda {n} de {m}", roundEndless: "Ronda {n}, sin fin", roundShort: "Ronda {n}/{m}", marks: "Marcos", marksLong: "Marcos de latón", happy: "Hora de la suerte: {game}", locked: "Caja con candado",
     settings: "Ajustes", talk: "Estás hablando", talkGone: "Sin tu tubo para hablar no te oye nadie", asleep: "dormido", upgrades: "Mejoras", noClock: "Sin reloj",
     water: "Nivel del agua", timeText: "quedan {t}", lastSeconds: "La compuerta se cierra en {n}", hand: "En la mano", carried: "Te están llevando. Salta para soltarte.", sing: "Pulsa al ritmo: {key}", singPad: "Pulsa al ritmo",

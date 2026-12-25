@@ -72,7 +72,7 @@ export const ko: Texts = {
     empty: "빈자리",
   },
   hud: {
-    floodSoon: "산책 갑판: {n}초",
+    board: "이번 라운드", floodSoon: "산책 갑판: {n}초",
     box: "금고", bill: "청구액", round: "{m}라운드 중 {n}라운드", roundEndless: "{n}라운드, 끝없음", roundShort: "라운드 {n}/{m}", marks: "마르크", marksLong: "황동 마르크", happy: "행운의 시간: {game}", locked: "금고 잠김",
     settings: "설정", talk: "말하는 중", talkGone: "전성관이 없어 아무도 못 듣습니다", asleep: "자는 중", upgrades: "강화", noClock: "시계 없음",
     water: "수위", timeText: "{t} 남음", lastSeconds: "격벽 폐쇄까지 {n}", hand: "손에 든 것", carried: "누가 당신을 나르고 있습니다. 뛰어서 벗어나세요.", sing: "박자에 맞춰 누르기: {key}", singPad: "박자에 맞춰 누르기",

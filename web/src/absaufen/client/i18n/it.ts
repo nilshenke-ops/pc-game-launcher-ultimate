@@ -71,7 +71,7 @@ export const it: Texts = {
     empty: "posto libero",
   },
   hud: {
-    floodSoon: "Passeggiata: {n} s",
+    board: "Questo turno", floodSoon: "Passeggiata: {n} s",
     box: "Cassa", bill: "Conto", round: "Turno {n} di {m}", roundEndless: "Turno {n}, senza fine", roundShort: "Turno {n}/{m}", marks: "Marchi", marksLong: "Marchi d'ottone", happy: "Ora fortunata: {game}", locked: "Cassa bloccata",
     settings: "Impostazioni", talk: "Stai parlando", talkGone: "Senza tubo per parlare nessuno ti sente", asleep: "dorme", upgrades: "Migliorie", noClock: "Senza orologio",
     water: "Livello dell'acqua", timeText: "ancora {t}", lastSeconds: "La paratia si chiude tra {n}", hand: "In mano", carried: "Ti stanno portando. Salta per liberarti.", sing: "Premi a ritmo: {key}", singPad: "Premi a ritmo",

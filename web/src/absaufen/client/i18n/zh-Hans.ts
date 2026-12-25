@@ -71,7 +71,7 @@ export const zhHans: Texts = {
     empty: "空位",
   },
   hud: {
-    floodSoon: "散步甲板：{n}秒",
+    board: "本回合", floodSoon: "散步甲板：{n}秒",
     box: "钱箱", bill: "账单", round: "第{n}轮，共{m}轮", roundEndless: "第{n}轮，无尽", roundShort: "第{n}/{m}轮", marks: "马克", marksLong: "黄铜马克", happy: "幸运时刻：{game}", locked: "钱箱上锁",
     settings: "设置", talk: "你正在说话", talkGone: "没有传声筒，谁也听不见你", asleep: "睡着了", upgrades: "升级", noClock: "不计时",
     water: "水位", timeText: "剩余 {t}", lastSeconds: "舱门将关闭：{n}", hand: "手里", carried: "有人正抬着你。跳一下就能挣脱。", sing: "跟着节拍按：{key}", singPad: "跟着节拍按",
