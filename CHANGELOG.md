@@ -16,6 +16,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Verbessert
 - Gezeitenwerk: Das Maschinenfenster zeigt die Maschine lebendig und drehbar in der Mitte, links die Zutaten, rechts das Ergebnis. Steht sie still, liest du dort Ursache und Lösung.
 - Gezeitenwerk: Alle Fenster sind im Stil einer Seekarte gestaltet.
+
 ## 3.252.0 – 2026-12-25
 
 ### Neu
