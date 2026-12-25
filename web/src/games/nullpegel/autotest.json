@@ -2,16 +2,16 @@
   "summary": {
     "map": "siel",
     "matches": 10,
-    "rounds": 104,
-    "attackShare": 0.596,
-    "defenceShare": 0.404,
-    "plantsPerRound": 0.8,
-    "avgRoundSec": 50.1,
-    "stuckEvents": 22,
+    "rounds": 99,
+    "attackShare": 0.525,
+    "defenceShare": 0.475,
+    "plantsPerRound": 0.69,
+    "avgRoundSec": 48.3,
+    "stuckEvents": 29,
     "reasons": {
-      "elim": 68,
-      "boom": 14,
-      "defuse": 22
+      "elim": 69,
+      "boom": 9,
+      "defuse": 21
     }
   },
   "matches": [
@@ -19,14 +19,14 @@
       "match": 0,
       "level": "leicht",
       "score": [
-        7,
-        4
+        1,
+        7
       ],
-      "attackWins": 9,
-      "defenceWins": 2,
-      "plants": 10,
-      "stuckEvents": 1,
-      "avgRound": 43.7,
+      "attackWins": 5,
+      "defenceWins": 3,
+      "plants": 5,
+      "stuckEvents": 0,
+      "avgRound": 37.7,
       "finished": true
     },
     {
@@ -34,41 +34,41 @@
       "level": "normal",
       "score": [
         7,
-        5
+        3
       ],
-      "attackWins": 11,
-      "defenceWins": 1,
-      "plants": 12,
-      "stuckEvents": 0,
-      "avgRound": 49,
+      "attackWins": 7,
+      "defenceWins": 3,
+      "plants": 9,
+      "stuckEvents": 2,
+      "avgRound": 46,
       "finished": true
     },
     {
       "match": 2,
       "level": "schwer",
       "score": [
-        10,
-        8
+        13,
+        10
       ],
-      "attackWins": 13,
-      "defenceWins": 5,
-      "plants": 13,
-      "stuckEvents": 2,
-      "avgRound": 57.7,
+      "attackWins": 6,
+      "defenceWins": 17,
+      "plants": 15,
+      "stuckEvents": 6,
+      "avgRound": 52.1,
       "finished": true
     },
     {
       "match": 3,
       "level": "experte",
       "score": [
-        7,
-        2
+        1,
+        7
       ],
-      "attackWins": 1,
-      "defenceWins": 8,
-      "plants": 6,
-      "stuckEvents": 4,
-      "avgRound": 55.3,
+      "attackWins": 5,
+      "defenceWins": 3,
+      "plants": 3,
+      "stuckEvents": 1,
+      "avgRound": 37.6,
       "finished": true
     },
     {
@@ -82,77 +82,77 @@
       "defenceWins": 1,
       "plants": 7,
       "stuckEvents": 1,
-      "avgRound": 47.8,
+      "avgRound": 52.9,
       "finished": true
     },
     {
       "match": 5,
       "level": "normal",
       "score": [
-        4,
-        7
+        7,
+        4
       ],
-      "attackWins": 2,
-      "defenceWins": 9,
-      "plants": 5,
-      "stuckEvents": 1,
-      "avgRound": 47.3,
+      "attackWins": 3,
+      "defenceWins": 8,
+      "plants": 8,
+      "stuckEvents": 3,
+      "avgRound": 51.8,
       "finished": true
     },
     {
       "match": 6,
       "level": "schwer",
       "score": [
-        1,
-        7
+        7,
+        3
       ],
-      "attackWins": 5,
-      "defenceWins": 3,
-      "plants": 6,
-      "stuckEvents": 2,
-      "avgRound": 50.3,
+      "attackWins": 3,
+      "defenceWins": 7,
+      "plants": 4,
+      "stuckEvents": 4,
+      "avgRound": 53.8,
       "finished": true
     },
     {
       "match": 7,
       "level": "experte",
       "score": [
-        3,
+        0,
         7
       ],
-      "attackWins": 3,
-      "defenceWins": 7,
-      "plants": 7,
-      "stuckEvents": 5,
-      "avgRound": 47.1,
+      "attackWins": 6,
+      "defenceWins": 1,
+      "plants": 5,
+      "stuckEvents": 6,
+      "avgRound": 45.5,
       "finished": true
     },
     {
       "match": 8,
       "level": "leicht",
       "score": [
-        7,
-        3
+        1,
+        7
       ],
-      "attackWins": 7,
+      "attackWins": 5,
       "defenceWins": 3,
-      "plants": 10,
+      "plants": 5,
       "stuckEvents": 3,
-      "avgRound": 50.2,
+      "avgRound": 42.2,
       "finished": true
     },
     {
       "match": 9,
       "level": "normal",
       "score": [
-        1,
+        0,
         7
       ],
-      "attackWins": 5,
-      "defenceWins": 3,
+      "attackWins": 6,
+      "defenceWins": 1,
       "plants": 7,
       "stuckEvents": 3,
-      "avgRound": 46.6,
+      "avgRound": 55,
       "finished": true
     }
   ]

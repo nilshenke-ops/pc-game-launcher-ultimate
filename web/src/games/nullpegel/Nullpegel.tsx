@@ -82,7 +82,7 @@ export default function Nullpegel() {
   const net = useOnline({
     eng, wear: () => eng.current?.wear() ?? noWear(), L,
     prepare: () => { let e = eng.current; if (e && e.settings.quality !== settingsRef.current.quality) { build(); e = eng.current; } setXpBefore(loadProfile().xp); return e; },
-    onGame: () => { const e = eng.current; if (!e) return; setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setScoreOpen(false); setConsoleOpen(false); setHud(e.hud()); if (!touch) e.paused = true; else e.ensureAudio(); },
+    onGame: () => { const e = eng.current; if (!e) return; if (e.tv) { setPaused(false); setScreen("tv"); e.paused = false; e.ensureAudio(); return; } setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setScoreOpen(false); setConsoleOpen(false); setHud(e.hud()); if (!touch) e.paused = true; else e.ensureAudio(); },
     onLobby: () => { eng.current?.commitXp(); eng.current?.toMenu(); setPaused(false); setBuyOpen(false); setConsoleOpen(false); setScoreOpen(false); setProfile(loadProfile()); setScreen("online"); },
   });
   const settingsRef = useRef(settings); settingsRef.current = settings;
@@ -178,7 +178,7 @@ export default function Nullpegel() {
       {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train", map: mapFor("train", setup.map) }); setScreen("play"); }} onIntro={startIntro} onInv={() => setScreen("inventory")} onLoadout={() => setScreen("loadout")} onCareer={() => { if (eng.current) eng.current.lastTv = false; setScreen("career"); }} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
       {load === 1 && screen === "online" && <Lobby L={L} net={net} invited={invited} onBack={() => { net.leave(); setScreen("menu"); }} />}
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} onWatch={watchBots} />}
-      {screen === "tv" && <TvView L={L} eng={eng} touch={touch} onClose={() => { const e = eng.current; if (e) { e.lastTv = true; e.toMenu(); e.paused = false; } setScreen(tvBack.current); }} />}
+      {screen === "tv" && <TvView L={L} eng={eng} touch={touch} onClose={() => { const e = eng.current; if (net.playing) { if (e?.game?.phase === "over") net.again(); else { net.leave(); e?.toMenu(); setScreen("online"); } return; } if (e) { e.lastTv = true; e.toMenu(); e.paused = false; } setScreen(tvBack.current); }} />}
       {screen === "inventory" && <Workshop L={L} eng={eng} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} map={eng.current?.mapId ?? "siel"} />}
       {screen === "career" && <CareerView L={L} onBack={() => setScreen("menu")} onWatch={watchTape} first={tvBack.current === "career" && eng.current?.lastTv ? "tapes" : "rank"} />}
       {screen === "draft" && draft && <DraftView L={L} d={draft.d} left={draft.left} mine={0} onMap={(m) => draftRun.current?.map(0, m)} onSide={(v) => draftRun.current?.side(0, v)} onBack={() => { endDraft(); setScreen("play"); }} />}
@@ -196,7 +196,7 @@ export default function Nullpegel() {
       {screen === "game" && consoleOpen && <Console eng={eng} onClose={() => setConsoleOpen(false)} L={L} />}
       {screen === "game" && !started && !paused && <div className="np-click" data-pad tabIndex={-1} onClick={resume}><div className="np-panel np-center"><div className="np-kicker">{L("Bereit", "Ready")}</div><h2>{L("Klicken zum Spielen", "Click to play")}</h2><Keys L={L} s={settings} /></div></div>}
       {screen === "game" && paused && <PauseMenu L={L} onResume={resume} onSettings={() => setScreen("settings")} onMenu={toMenu} loses={!!eng.current?.losesByLeaving()} s={settings} online={net.playing} extra={<TeamActs L={L} h={hud} eng={eng.current} online={net.playing} done={resume} />} />}
-      {screen === "game" && net.playing && <NetNote L={L} eng={eng} net={net} />}
+      {(screen === "game" || screen === "tv") && net.playing && <NetNote L={L} eng={eng} net={net} />}
       {screen === "over" && <MatchOver L={L} eng={eng} xpBefore={xpBefore} onAgain={net.playing ? net.again : startMatch} againLabel={net.playing ? net.isHost ? undefined : L("Zur Lobby", "To the lobby") : undefined} onMenu={toMenu} lang={settings.lang} onTape={() => void watchLast()} />}
     </div>
   );

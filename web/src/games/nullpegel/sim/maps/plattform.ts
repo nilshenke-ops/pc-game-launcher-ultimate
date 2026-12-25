@@ -96,8 +96,8 @@ export function buildPlattform(): MapDef {
     ] as MapDef["nadeSpots"]).map((n) => ({ ...n, from: low([n.from])[0], to: low([n.to])[0] })),
     rally: { A: { x: 24.5, z: 20.5, y: U }, B: { x: 24.5, z: 20.5, y: 0 } },
     holds: low<MapDef["holds"][number]>([
-      { site: "A", x: 43.5, z: 25.5, y: U, look: { x: 47, z: 38, y: U } }, { site: "A", x: 38.5, z: 20.5, y: U, look: { x: 32.5, z: 38, y: U } }, { site: "A", x: 51.5, z: 20.5, y: U, look: { x: 57, z: 27, y: U } }, { site: "A", x: 34.5, z: 27.5, y: U, look: { x: 25, z: 21, y: U } },
-      { site: "B", x: 39.5, z: 20.5, look: { x: 26, z: 23 } }, { site: "B", x: 45.5, z: 26.5, look: { x: 45.5, z: 38 } }, { site: "B", x: 40.5, z: 28.5, look: { x: 54, z: 27 } }, { site: "B", x: 33.5, z: 19.5, look: { x: 26, z: 23 } },
+      { site: "A", x: 43.5, z: 25.5, y: U, look: { x: 47, z: 38, y: U } }, { site: "A", x: 42.5, z: 14.9, y: U, look: { x: 32.5, z: 38, y: U } }, { site: "A", x: 46.5, z: 26.9, y: U, look: { x: 47, z: 38, y: U } }, { site: "A", x: 34.5, z: 27.5, y: U, look: { x: 25, z: 21, y: U } },
+      { site: "B", x: 39.5, z: 20.5, look: { x: 26, z: 23 } }, { site: "B", x: 45.5, z: 26.5, look: { x: 45.5, z: 38 } }, { site: "B", x: 40.5, z: 28.5, look: { x: 54, z: 27 } }, { site: "B", x: 41.9, z: 19.5, look: { x: 26, z: 23 } },
       { site: "mid", x: 47.5, z: 40.5, y: U, look: { x: 40, z: 46, y: U } }, { site: "mid", x: 33.5, z: 39.5, look: { x: 40, z: 46 } },
     ]),
     ladders: [],

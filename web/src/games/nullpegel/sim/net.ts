@@ -75,8 +75,15 @@ export class NetHost {
     const p = this.bySeat(seat); if (!p) return; this.send({ k: "go", cfg: this.cfg, id: p.id }, seat); this.send(this.slow(), seat); for (const q of this.g.players) if (q.seat >= 0 && q !== p) this.send({ k: "wr", id: q.id, w: q.wear }, seat); this.send({ k: "wr", id: p.id, w: p.wear });
     for (const c of this.g.clouds) if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }, seat); this.force = true;
   }
+  /** Somebody who only watches: gets the whole match, but no player and no say. */
+  watching = new Set<number>();
+  watch(seat: number) {
+    this.lines.delete(seat); this.watching.add(seat); this.send({ k: "go", cfg: this.cfg, id: -1 }, seat); this.send(this.slow(), seat); for (const q of this.g.players) if (q.seat >= 0) this.send({ k: "wr", id: q.id, w: q.wear }, seat);
+    for (const c of this.g.clouds) if (c.cells.length) this.send({ k: "c", id: c.id, cells: c.cells }, seat); this.force = true;
+  }
   /** Somebody comes (back): takes the old player, else a bot of the wanted team. False when all ten are people. */
   add(s: Seat): boolean {
+    this.watching.delete(s.seat);
     const have = this.bySeat(s.seat); if (have) { const l = this.lines.get(s.seat) ?? this.line(s.seat); l.q = []; l.ack = 0; this.greet(s.seat); return true; }
     const g = this.g, was = this.left.get(s.seat), bots = g.players.filter((p) => p.bot && !p.dummy), p = bots.find((b) => b.id === was) ?? bots.find((b) => b.squad === s.squad) ?? bots[0]; if (!p) return false;
     p.bot = false; p.name = s.name; p.seat = s.seat; p.wear = s.wear ?? noWear(); if (s.load) p.load = cleanLoadout(s.load); this.bots.brains.delete(p.id); this.line(s.seat); this.left.delete(s.seat); this.greet(s.seat); return true;
@@ -115,7 +122,7 @@ export class NetHost {
   }
   /** After each tick, before the events are used up. */
   after() {
-    const g = this.g; if (!this.lines.size && !this.tape) { this.loose.length = this.firm.length = 0; return; }
+    const g = this.g; if (!this.lines.size && !this.watching.size && !this.tape) { this.loose.length = this.firm.length = 0; return; }
     for (const e of g.events) if (LOOSE.has(e.t)) this.loose.push(cut(e)); else this.firm.push(cut(e));
     if (g.tick % this.every) return;
     const key = JSON.stringify([g.warm, g.timeouts, g.vote, g.bonus, g.phase, g.round, g.captives.map((c) => c.state + c.carrier + c.seen + c.known), g.front, g.tower.owner, g.tower.by, g.tower.both, g.res.state, g.res.carrier, g.res.seen, g.players.map((p) => p.nades.length), g.drops.map((d) => d.id), g.world.state, g.clouds.map((c) => c.id), g.players.map((p) => [p.primary?.id, p.primary?.skin, p.primary?.by, p.secondary?.id, p.shock?.ammo, p.wish, p.ready, p.card, p.rung, p.points, p.money, p.stats.kills, p.stats.deaths, p.stats.damage, p.seat])]), now = g.time;
