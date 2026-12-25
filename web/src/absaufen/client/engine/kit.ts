@@ -65,11 +65,15 @@ export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
     k.cyl(0.04, 0.05, 2.2, 0, 5, -1.1, W, "matte", 8).box(0.85, 0.5, 0.03, 0.44, 5.75, -1.1, CORAL).ball(0.14, 0.4, 5.75, -1.08, W, "matte", 1, 1, 0.2, 10);
     for (const [x, c] of [[-0.55, SEA], [0.55, GOLD]] as const) k.ring(0.24, 0.07, x, 0.9, -1.16, c, "matte", 0); // to crawl through and to look at
   },
-  x_statue(k, hall) { // a stone diver who has won too much: easy to climb
-    const s = ["#F4EBDD", "#D9A441", "#FFE9C4", "#FFC53A"][hall], shine: Kind = hall % 2 ? "brass" : "matte";
+  x_statue(k, hall) { // the painted figure of a diver who has won too much: easy to climb
+    const suit = ["#1F8A80", "#C8662B", "#2E6BC6", "#C9438F"][hall], trim = ["#FF6B57", "#2C5F8E", "#FFC53A", "#12B5B0"][hall], boot = "#22303A", brass = "#E3A93C", skin = "#F0B48A";
     k.soft(1.2, 0.5, 1.2, 0, 0.25, 0, [CORAL, "#2C5F8E", "#7B2D8E", "#0F6A7E"][hall], 0.06).soft(1.0, 0.14, 1.0, 0, 0.56, 0, GOLD, 0.04, "brass");
-    k.cyl(0.13, 0.17, 0.5, -0.17, 0.86, 0, s, shine).cyl(0.13, 0.17, 0.5, 0.17, 0.86, 0, s, shine).ball(0.38, 0, 1.36, 0, s, shine, 1, 1.05, 0.85).ball(0.33, 0, 1.98, 0, s, shine).ring(0.21, 0.05, 0, 1.98, 0.24, GOLD, "brass", 0).ball(0.18, 0, 1.98, 0.17, "#7FD8E0", "glass", 1, 1, 0.8);
-    k.cyl(0.08, 0.1, 0.62, -0.46, 1.7, 0, s, shine, 10, 0, 0, 0.7).cyl(0.08, 0.1, 0.62, 0.46, 1.7, 0, s, shine, 10, 0, 0, -0.7).ball(0.14, -0.68, 1.95, 0, s, shine).ball(0.14, 0.68, 1.95, 0, s, shine).cyl(0.2, 0.2, 0.07, 0.68, 2.14, 0, GOLD, "brass", 16).ball(0.16, -0.68, 2.16, 0, GOLD, "brass");
+    for (const x of [-0.17, 0.17]) k.soft(0.3, 0.2, 0.44, x, 0.72, 0.06, boot, 0.06).cyl(0.13, 0.16, 0.42, x, 0.96, 0, suit);
+    k.ball(0.38, 0, 1.36, 0, suit, "matte", 1, 1.05, 0.85).cyl(0.35, 0.35, 0.1, 0, 1.2, 0, boot, "matte", 16).box(0.16, 0.14, 0.04, 0, 1.2, 0.34, brass, "brass").box(0.34, 0.26, 0.06, 0, 1.47, 0.31, trim).ring(0.27, 0.08, 0, 1.66, 0, brass, "brass");
+    k.ball(0.34, 0, 1.99, 0, brass, "brass").ring(0.2, 0.055, 0, 1.99, 0.27, trim, "matte", 0).ball(0.18, 0, 1.99, 0.2, "#123A44", "brass", 1, 1, 0.7).ball(0.05, 0.07, 2.05, 0.33, "#CFFFF6", "glow").cyl(0.04, 0.04, 0.16, 0, 2.38, 0, trim);
+    for (const s of [-1, 1]) k.cyl(0.085, 0.1, 0.6, s * 0.46, 1.7, 0, suit, "matte", 10, 0, 0, s * -0.7).ball(0.15, s * 0.68, 1.95, 0, skin);
+    k.cyl(0.24, 0.2, 0.07, 0.68, 2.13, 0, brass, "brass", 16); for (const [dx, dy] of [[-0.09, 0], [0.07, 0.01], [0, 0.07]]) k.cyl(0.09, 0.09, 0.05, 0.68 + dx, 2.19 + dy, 0, "#FFD23F", "brass", 12);
+    for (let i = 0; i < 3; i++) k.cyl(0.09, 0.09, 0.05, -0.68, 2.11 + i * 0.055, 0, i % 2 ? trim : "#FFD23F", "brass", 12);
   },
   x_popcorn(k) { // the cart of the fun fair, popcorn spilling over
     k.soft(1.4, 0.62, 0.8, 0, 0.62, 0, CORAL, 0.05); for (const x of [-0.5, 0, 0.5]) k.box(0.22, 0.6, 0.82, x, 0.62, 0, W);

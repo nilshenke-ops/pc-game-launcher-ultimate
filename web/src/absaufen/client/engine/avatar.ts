@@ -303,29 +303,36 @@ export class Hands {
     for (const [g, arm, sleeve, glove] of [[this.L, "armL", "sleeveL", "gloveL"], [this.R, "armR", "sleeveR", "gloveR"]] as const) {
       const a = joint(arm);
       for (const n of [sleeve, glove]) { const m = new THREE.Mesh(assets.pivoted(n, a.x, a.y, a.z), this.mat); m.frustumCulled = false; g.add(m); if (n === glove) this.gloves.push([m, n, a.x, a.y, a.z]); else if (g === this.R) { this.sleeve = m; this.wrist = a.y - joint("handR").y; } }
-      g.rotation.order = "YXZ"; g.scale.setScalar(0.5);
+      g.rotation.order = "YXZ"; g.scale.setScalar(0.54);
       this.root.add(g);
     }
-    this.L.position.set(-0.2, -0.23, -0.13); this.R.position.set(0.2, -0.23, -0.13);
-    this.L.rotation.set(1.42, -0.12, 0); this.R.rotation.set(1.42, 0.12, 0);
+    this.L.position.set(-0.33, -0.2, -0.2); this.R.position.set(0.33, -0.2, -0.2);
+    this.L.rotation.set(1.42, 0.04, 0.3); this.R.rotation.set(1.42, -0.04, -0.3);
+    // a thumb on the inner side of each mitt, so that they read as hands: they point, grab and cheer
+    this.thumbs = this.gloves.map(([glove], i) => { const t = new THREE.Mesh(glove.geometry, this.mat); t.frustumCulled = false; glove.add(t); this.thumb(t, glove, i); return t; });
     this.look(look);
+  }
+  private thumbs: THREE.Mesh[] = [];
+  private thumb(t: THREE.Mesh, glove: THREE.Mesh, i: number) {
+    const g = glove.geometry; g.computeBoundingBox(); const c = g.boundingBox!.getCenter(new THREE.Vector3()), size = g.boundingBox!.getSize(new THREE.Vector3()), k = 0.46;
+    t.geometry = g; t.scale.set(k, k * 1.25, k); t.position.set(c.x * (1 - k) + (i ? -1 : 1) * size.x * 0.52, c.y * (1 - k * 1.25) - size.y * 0.08, c.z * (1 - k) + size.z * 0.28);
   }
   look(l: Look) {
     this.mat.own.uTint.value.set(COLORS[l.color] ?? COLORS[0]); this.mat.own.uPattern.value = l.pattern;
     const gear = l.gear && this.assets.has(`glove_${l.gear}L`) ? l.gear : 0;
-    if (gear !== this.gear) { this.gear = gear; for (const [m, n, x, y, z] of this.gloves) m.geometry = this.assets.pivoted(gear ? n.replace("glove", `glove_${gear}`) : n, x, y, z); }
+    if (gear !== this.gear) { this.gear = gear; for (const [m, n, x, y, z] of this.gloves) m.geometry = this.assets.pivoted(gear ? n.replace("glove", `glove_${gear}`) : n, x, y, z); this.thumbs.forEach((t, i) => this.thumb(t, this.gloves[i][0], i)); }
   }
-  private goal = new THREE.Vector3(); private reaching = 0; private holding = false;
+  private joy = 0; /** both gloves up after a win */ private goal = new THREE.Vector3(); private reaching = 0; private holding = false;
   /** Stretches the right hand out to a point, seen from the camera. With `hold` it stays there as long as this is called. */
   reach(at: THREE.Vector3, hold: boolean) { this.goal.copy(at); if (hold) { this.reaching = Math.min(0.5, Math.max(this.reaching, 0.2)); this.holding = true; } else this.reaching = 1; }
-  trigger(a: "grab" | "push" | "throw") { if (a === "grab") this.grab = 1; else if (a === "push") this.push = 1; else this.throwing = 1; }
+  trigger(a: "grab" | "push" | "throw" | "cheer") { if (a === "cheer") this.joy = 1.6; else if (a === "grab") this.grab = 1; else if (a === "push") this.push = 1; else this.throwing = 1; }
   update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean; item?: boolean; sing?: boolean; hoist?: boolean; duet?: number }) {
     this.t += dt; this.phase += dt * (1.6 + p.speed * 2.0);
     this.grab = Math.max(0, this.grab - dt * 3.5); this.push = Math.max(0, this.push - dt * 3.5); this.throwing = Math.max(0, this.throwing - dt * 3);
     const s = p.calm ? 0.25 : 1, m = Math.min(1, p.speed / 4) * s, t = this.t;
     const bobX = Math.sin(this.phase) * 0.018 * m, bobY = -Math.abs(Math.cos(this.phase)) * 0.022 * m + Math.sin(t * 1.7) * 0.004;
-    let lx = -0.2 + bobX, ly = -0.23 + bobY, lz = -0.13, rx = 0.2 + bobX, ry = -0.23 + bobY, rz = -0.13;
-    let lp = 1.42 + Math.sin(this.phase) * 0.06 * m, rp = 1.42 - Math.sin(this.phase) * 0.06 * m, ly2 = -0.12, ry2 = 0.12, lr = 0, rr = 0;
+    let lx = -0.33 + bobX, ly = -0.2 + bobY, lz = -0.2, rx = 0.33 + bobX, ry = -0.2 + bobY, rz = -0.2;
+    let lp = 1.42 + Math.sin(this.phase) * 0.06 * m, rp = 1.42 - Math.sin(this.phase) * 0.06 * m, ly2 = 0.04, ry2 = -0.04, lr = 0.3, rr = -0.3;
     if (p.swimming) { const k = Math.sin(t * 4.6); lp = rp = 1.35; ly2 = 0.1 + k * 0.55; ry2 = -ly2; lz = rz = -0.16 - k * 0.05; ly = ry = -0.17; }
     if (p.item) { rp = 1.36; rx = 0.17; ry = -0.2; rz = -0.17; }
     else if (p.carrying) { lp = rp = 1.3; lx = -0.17; rx = 0.17; ly2 = -0.12; ry2 = 0.12; ly = ry = -0.15; }
@@ -335,7 +342,8 @@ export class Hands {
     if (p.sing) { rp = 2.05; rx = 0.1; ry = -0.2; rz = -0.12; lp = 1.8 + Math.sin(t * 10.47) * 0.2; }
     const g = Math.sin(this.grab * Math.PI), u = Math.sin(this.push * Math.PI), th = this.throwing;
     rz -= g * 0.16; ry += g * 0.05; rp += g * 0.12; lz -= u * 0.2; rz -= u * 0.2; ly += u * 0.06; ry += u * 0.06; lp += u * 0.25; rp += u * 0.25; rp += th > 0 ? Math.sin(th * Math.PI) * 1.1 : 0; ry += Math.sin(th * Math.PI) * 0.12;
-    switch (p.emote) {
+    this.joy = Math.max(0, this.joy - dt);
+    switch (p.emote || (this.joy > 0 && !p.carrying && !p.item ? "cheer" : "")) {
       case "wave": rp = 2.55; rr = Math.sin(t * 11) * 0.4; ry = -0.12; rz = -0.22; break;
       case "cheer": lp = rp = 2.6 + Math.sin(t * 14) * 0.15; ly = ry = -0.13 + Math.abs(Math.sin(t * 8)) * 0.05; lz = rz = -0.22; break;
       case "facepalm": rp = 2.1; rx = 0.05; ry = -0.16; rz = -0.02; break;

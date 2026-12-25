@@ -80,7 +80,7 @@ const PLANS: Plan[] = [
       chores: [["leak", -12.2, -14.6], ["pipes", 13.8, -13.4], ["coal", 4.6, -10.8], ["bottles", 16, 8.6], ["freight", -16.2, 9]],
       things: [
         ["x_pistons", 0, -13.2], ["bar_counter", -17, -13.2], ["stool", -18, -12], ["stool", -16.2, -12], ["x_wc", 11.2, -13.2], ["x_exit", -19.75, 6.6, Math.PI / 2], ["x_vent", 19.2, 9.6],
-        ["coal_pile", 6.6, -10.7], ["gear_stack", -3.8, 8.8, 0.4], ["gear_stack", 4, 8.8, -0.4], ["boiler_tank", -13.2, 11.4], ["boiler_tank", 13.2, 10.8], ["steam_vent", -3.4, -9], ["barrel", 9.2, 10.4], ["barrel", 10, 9.7], ["crate", -9, 10.6], ["crate", -8, 10.2, 0.4], ["x_popcorn", -6, 10.6, 0.5],
+        ["coal_pile", 6.6, -10.7], ["gear_stack", -8.6, 9.4, 0.4], ["gear_stack", 8.6, 9.4, -0.4], ["boiler_tank", -13.2, 11.4], ["boiler_tank", 13.2, 10.8], ["steam_vent", -3.4, -9], ["barrel", 9.2, 10.4], ["barrel", 10, 9.7], ["crate", -9, 10.6], ["crate", -8, 10.2, 0.4], ["x_popcorn", -6, 10.6, 0.5],
         ["toolbox", 8, 11], ["pipe_rack", -16.8, -14.6, 0, G], ["pipe_rack", 16.8, -14.6, 0, G], ["gauge_panel", 17, 12, Math.PI, G], ["valve_wheel", -19.4, 9.8, Math.PI / 2, G], ["valve_wheel", 19.4, 9.8, -Math.PI / 2, G],
       ],
       nooks: [[["gear_stack", 0, 0], ["barrel", 1.5, 0.6]], [["pump", 0, 0], ["bucket", 1.3, 0.7]], [["crate", -0.8, 0], ["crate", 0.2, -0.3, 0.5], ["barrel", 1.3, 0.2]], [["steam_vent", -0.8, 0], ["toolbox", 0.8, 0.3]]],
@@ -99,7 +99,7 @@ const PLANS: Plan[] = [
       chores: [["glasses", 13, -11.6], ["bottles", 16, 8.8], ["porthole", 8.2, -14.6], ["freight", -16.2, 9]],
       things: [
         ["piano", -11.4, -13, 2.6, 0.8], ["double_bass", -8.4, -13.6, 0, 0.8], ["music_stand", -7, -12.8, 0, 0.8], ["curtain", -13, -14.6, 0, 0.8], ["curtain", -5.6, -14.6, 0, 0.8], ["bar_counter", 17, -13], ["stool", 16, -11.8], ["stool", 17.6, -11.8],
-        ["x_wc", 5.6, -13.2], ["x_exit", -19.75, 6.6, Math.PI / 2], ["x_vent", 19.2, 9.6], ["champagne_tower", 3.8, 9], ["x_statue", -3.9, 9], ["column", -14, -10.4], ["column", 14, -10.4], ["clock", 0, -14.4, 0, G], ["mirror", 3, -14.6, 0, G], ["mirror", -3, -14.6, 0, G],
+        ["x_wc", 5.6, -13.2], ["x_exit", -19.75, 6.6, Math.PI / 2], ["x_vent", 19.2, 9.6], ["champagne_tower", 3.8, 9], ["x_statue", -9.4, 9], ["column", -14, -10.4], ["column", 14, -10.4], ["clock", 0, -14.4, 0, G], ["mirror", 3, -14.6, 0, G], ["mirror", -3, -14.6, 0, G],
         ["sofa", 9, 11.4, Math.PI], ["armchair", 7, 10.4, 1.2], ["x_popcorn", 12.6, 9.6, -0.5], ["buffet", -9.4, 10.6, Math.PI], ["armchair", -18.6, 11, 1.6, G], ["armchair", 18.6, 11, -1.6, G], ["fish_tank", 17.2, 13.6, Math.PI, G], ["x_dancefloor", 0, 3.4],
       ],
       nooks: [[...seats("armchair"), ["vase", 0, -0.4]], [["sofa", 0, -0.6], ["side_table", 0, 0.7]], [["velvet_rope", 0, 0.9], ["x_statue", 0, -0.4]], [["fish_tank", 0, 0], ["bench", 0, 1.3]]],

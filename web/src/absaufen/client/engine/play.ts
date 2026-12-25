@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ITEMS } from "../../shared/balance";
-import { deskAt, tablesAt, type Level } from "../../shared/level";
+import { deskAt, LEAN, tablesAt, type Level } from "../../shared/level";
 import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
 import { deskKey, deskOf, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
 import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
@@ -61,14 +61,15 @@ export class Play {
     return tablesAt(this.h.level().tables, b);
   }
   /** How well a ray hits a thing: below 1 = on it. Flat things lie on the table, keys on the slope, the rest faces you. */
-  private miss(s: Spot, at: THREE.Vector3, from: THREE.Vector3, dir: THREE.Vector3): number {
-    if (FLAT.includes(s.kind) || s.kind === "lid" || s.kind === "pedal") N.set(0, 1, 0);
+  private miss(s: Spot, at: THREE.Vector3, from: THREE.Vector3, dir: THREE.Vector3, lean = 0): number {
+    const flat = FLAT.includes(s.kind) || s.kind === "lid" || s.kind === "pedal";
+    if (flat) N.set(0, 1, lean).normalize();
     else if (/^(d|a\d)/.test(s.id)) N.set(0, PANEL.back, PANEL.rise);
     else N.copy(from).sub(at).setY((from.y - at.y) * 0.5).normalize();
     const k = dir.dot(N); if (Math.abs(k) < 0.02) return 99;
     const r = B.copy(at).sub(from).dot(N) / k; if (r < 0.1 || r > 6) return 99;
     B.copy(from).addScaledVector(dir, r).sub(at);
-    const flat = N.y > 0.99, x = flat || N.x === 0 ? B.x : Math.hypot(B.x, B.z) * Math.sign(B.x || 1), y = flat ? B.z : N.x === 0 ? Math.hypot(B.y, B.z) * Math.sign(B.y || 1) : B.y;
+    const x = flat || N.x === 0 ? B.x : Math.hypot(B.x, B.z) * Math.sign(B.x || 1), y = flat ? B.z : N.x === 0 ? Math.hypot(B.y, B.z) * Math.sign(B.y || 1) : B.y;
     return Math.max(Math.abs(x) / s.w, Math.abs(y) / s.h);
   }
   private find(from: THREE.Vector3, dir: THREE.Vector3, slack: number): Hot | null {
@@ -77,7 +78,7 @@ export class Play {
       const list = this.spots(id); if (this.h.views.has(id)) list.push(PLATE_SPOT);
       for (const s of list) {
         const at = this.place(id, s, A), far = at.distanceTo(from); if (far > REACH + 0.5) continue;
-        let m = this.miss(s, at, from, dir); if (m > 90) continue;
+        let m = this.miss(s, at, from, dir, s.id === "plate" || /^(d|a\d)/.test(s.id) ? 0 : LEAN[this.h.views.get(id)!.spot.game] ?? 0); if (m > 90) continue;
         // small things are a little easier to hit, and what is already lit stays lit
         m *= s.kind === "key" ? 0.92 : 1; if (s.id === "plate") m *= 1.05; if (this.hot?.table === id && this.hot.spot.id === s.id) m *= 0.86;
         if (m < slack && (!best || m < best.score)) best = { table: id, spot: s, at: at.clone(), score: m };
@@ -107,9 +108,11 @@ export class Play {
     this.hot = !list.length || (simple && !this.grip) ? null : this.grip?.hot ?? this.find(c.position, D.set(0, 0, -1).applyQuaternion(c.quaternion), 1.12);
     this.rim(dt);
     for (const [id, d] of this.desks) {
-      const v = this.h.views.get(id)!, t = this.table(id); d.reading = this.hot?.table === id && this.hot.spot.id === "plate"; if (!t || !v.root.visible) continue;
-      const far = Math.hypot(v.root.position.x - c.position.x, v.root.position.z - c.position.z); d.tick(t, this.deskOf(t), this.purseOf(t), this.h.now(), dt, far, this.hot?.table === id ? this.hot.spot.id : "");
+      const v = this.h.views.get(id)!, t = this.table(id); if (!t || !v.root.visible) continue;
+      const far = Math.hypot(v.root.position.x - c.position.x, v.root.position.z - c.position.z); d.tick(t, this.deskOf(t), this.purseOf(t), this.h.now(), dt, far, this.hot?.table === id ? this.hot.spot.id : "", c);
     }
+    // nothing is written over a plate that is being read
+    document.querySelector(".absaufen")?.classList.toggle("ab-reading", [...this.desks.values()].some((d) => d.reading));
     this.lower(dt, list, simple);
   }
   /** On a touch screen the eyes go down to the console as soon as you stand still in front of it. */
@@ -127,7 +130,7 @@ export class Play {
     const s = h.spot, round = ["wheel", "valve", "red", "tube", "crank"].includes(s.kind) || s.id === "dflap", key = `${s.w.toFixed(3)}/${s.h.toFixed(3)}/${round}`;
     let g = this.frames.get(key); if (!g) { g = ringShape(s.w, s.h, round); this.frames.set(key, g); if (this.frames.size > 60) { const [k, o] = this.frames.entries().next().value!; o.dispose(); this.frames.delete(k); } } f.geometry = g;
     this.place(h.table, s, f.position); const flat = s.kind === "field" || s.kind === "lid" || s.kind === "pedal", desk = /^(d|a\d)/.test(s.id);
-    f.rotation.set(flat ? -Math.PI / 2 : desk ? Math.atan2(-PANEL.back, PANEL.rise) : 0, 0, 0); if (!flat && !desk) { const c = this.h.camera.position; f.rotation.y = Math.max(-0.7, Math.min(0.7, Math.atan2(c.x - f.position.x, c.z - f.position.z))); f.position.addScaledVector(B.copy(c).sub(f.position).normalize(), 0.05); } else if (desk) f.position.y += 0.02;
+    f.rotation.set(flat ? -Math.PI / 2 + (desk ? 0 : Math.atan(LEAN[this.h.views.get(h.table)!.spot.game] ?? 0)) : desk ? Math.atan2(-PANEL.back, PANEL.rise) : 0, 0, 0); if (!flat && !desk) { const c = this.h.camera.position; f.rotation.y = Math.max(-0.7, Math.min(0.7, Math.atan2(c.x - f.position.x, c.z - f.position.z))); f.position.addScaledVector(B.copy(c).sub(f.position).normalize(), 0.05); } else if (desk) f.position.y += 0.02;
     this.beat += dt; f.scale.setScalar(1.03 + Math.sin(this.beat * 6) * 0.018); this.frameMat.opacity = 0.95;
   }
   private beat = 0;

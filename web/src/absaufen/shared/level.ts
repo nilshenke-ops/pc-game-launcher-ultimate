@@ -124,6 +124,9 @@ export function tablesAt(tables: readonly { id: string; game: GameId; x: number;
 }
 /** Things with a flat top: you can stand on them. */
 export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4, pawn_press: 0.92 };
+/** The flat tables are tipped toward whoever stands in front, so that the whole field can be seen. The number is the rise per metre of depth. */
+export const LEAN: Partial<Record<GameId, number>> = { roulette: 0.28, craps: 0.3, crabs: 0.24, blackjack: 0.22, baccarat: 0.22 };
+export const leanBy = (game: GameId, y: number, z: number) => (LEAN[game] ?? 0) * (TABLE_SOLID[game][1] - z) * Math.max(0, Math.min(1, y / 0.9));
 export const TABLE_TOP: Partial<Record<GameId, number>> = { blackjack: 0.94, baccarat: 0.94, roulette: 0.94, craps: 0.94, dice: 0.94, crabs: 0.94 };
 export function solids(level: { decor: Decor[]; tables: TableSpot[]; walls: Box[]; platforms: Platform[] }) {
   const box = (x0: number, x1: number, z0: number, z1: number, y: number, h: number, top?: number) => { level.walls.push({ x0, x1, z0, z1, y0: y, y1: y + (top ?? h) }); if (top) level.platforms.push({ x0, x1, z0, z1, y: y + top }); };
