@@ -71,7 +71,7 @@ export const ptBR: Texts = {
     empty: "lugar livre",
   },
   hud: {
-    floodSoon: "Passeio: {n} s",
+    board: "Esta rodada", floodSoon: "Passeio: {n} s",
     box: "Caixa", bill: "Conta", round: "Rodada {n} de {m}", roundEndless: "Rodada {n}, sem fim", roundShort: "Rodada {n}/{m}", marks: "Marcos", marksLong: "Marcos de latão", happy: "Hora da sorte: {game}", locked: "Caixa trancado",
     settings: "Ajustes", talk: "Você está falando", talkGone: "Sem o tubo de voz ninguém ouve você", asleep: "dormindo", upgrades: "Melhorias", noClock: "Sem relógio",
     water: "Nível da água", timeText: "faltam {t}", lastSeconds: "A comporta fecha em {n}", hand: "Na sua mão", carried: "Estão carregando você. Pule para se soltar.", sing: "Aperte no ritmo: {key}", singPad: "Aperte no ritmo",

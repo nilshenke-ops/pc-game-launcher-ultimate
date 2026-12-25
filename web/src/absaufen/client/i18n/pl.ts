@@ -72,7 +72,7 @@ export const pl: Texts = {
     empty: "wolne miejsce",
   },
   hud: {
-    floodSoon: "Promenada: {n} s",
+    board: "Ta runda", floodSoon: "Promenada: {n} s",
     box: "Kasa", bill: "Rachunek", round: "Runda {n} z {m}", roundEndless: "Runda {n}, bez końca", roundShort: "Runda {n}/{m}", marks: "Marki", marksLong: "Mosiężne marki", happy: "Szczęśliwa godzina: {game}", locked: "Kłódka na kasie",
     settings: "Ustawienia", talk: "Mówisz", talkGone: "Bez rury głosowej nikt cię nie słyszy", asleep: "śpi", upgrades: "Ulepszenia", noClock: "Bez zegara",
     water: "Poziom wody", timeText: "zostało {t}", lastSeconds: "Gródź zamyka się za {n}", hand: "W ręce", carried: "Ktoś cię niesie. Skocz, żeby się uwolnić.", sing: "Naciskaj w rytm: {key}", singPad: "Naciskaj w rytm",

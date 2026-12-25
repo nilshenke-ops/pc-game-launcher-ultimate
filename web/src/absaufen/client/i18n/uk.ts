@@ -72,7 +72,7 @@ export const uk: Texts = {
     empty: "вільне місце",
   },
   hud: {
-    floodSoon: "Променад: {n} с",
+    board: "Цей раунд", floodSoon: "Променад: {n} с",
     box: "Каса", bill: "Рахунок", round: "Раунд {n} з {m}", roundEndless: "Раунд {n}, без кінця", roundShort: "Раунд {n}/{m}", marks: "Марки", marksLong: "Латунні марки", happy: "Щаслива година: {game}", locked: "Замок на касі",
     settings: "Налаштування", talk: "Ти говориш", talkGone: "Без переговорної труби тебе ніхто не чує", asleep: "спить", upgrades: "Покращення", noClock: "Без годинника",
     water: "Рівень води", timeText: "лишилося {t}", lastSeconds: "Перегородка зачиниться за {n}", hand: "У руці", carried: "Тебе несуть. Стрибни, щоб звільнитися.", sing: "Натискай у ритм: {key}", singPad: "Натискай у ритм",

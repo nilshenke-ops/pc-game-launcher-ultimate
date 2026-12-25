@@ -69,7 +69,7 @@ export const en: Texts = {
     empty: "free place",
   },
   hud: {
-    floodSoon: "Promenade: {n} s",
+    board: "This round", floodSoon: "Promenade: {n} s",
     box: "Till", bill: "Bill", round: "Round {n} of {m}", roundEndless: "Round {n}, endless trip", roundShort: "Round {n}/{m}", marks: "Marks", marksLong: "Brass marks", happy: "Happy hour: {game}", locked: "Till lock",
     settings: "Settings", talk: "You are talking", talkGone: "Nobody hears you without your speaking tube", asleep: "asleep", upgrades: "Upgrades", noClock: "No clock",
     water: "Water level", timeText: "{t} left", lastSeconds: "Bulkhead closes in {n}", hand: "In your hand", carried: "You are being carried. Jump to get free.", sing: "Press on the beat: {key}", singPad: "Press on the beat",

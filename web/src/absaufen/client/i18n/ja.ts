@@ -71,7 +71,7 @@ export const ja: Texts = {
     empty: "空席",
   },
   hud: {
-    floodSoon: "遊歩甲板：{n}秒",
+    board: "このラウンド", floodSoon: "遊歩甲板：{n}秒",
     box: "金庫", bill: "請求額", round: "ラウンド {n} / {m}", roundEndless: "ラウンド {n}、終わりなし", roundShort: "ラウンド {n}/{m}", marks: "マルク", marksLong: "真ちゅうマルク", happy: "幸運の時間：{game}", locked: "金庫に錠前",
     settings: "設定", talk: "話しています", talkGone: "伝声管がないので、誰にも声が届きません", asleep: "睡眠中", upgrades: "強化", noClock: "時計なし",
     water: "水位", timeText: "残り {t}", lastSeconds: "隔壁が閉まるまで {n}", hand: "手の中", carried: "運ばれています。ジャンプで抜け出せます。", sing: "リズムに合わせて：{key}", singPad: "リズムに合わせて押す",

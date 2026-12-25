@@ -16,6 +16,12 @@ test("zwei Personen: beitreten, setzen, Verbindung verlieren, zurückkommen, neu
   await bet(mia, 1);
   await expect(mia.getByTestId("outcome")).toBeVisible({ timeout: 25_000 });
   await sameTill(all, code);
+  // the list at the edge says who won or lost how much, and both see the same
+  const board = async (p: typeof mia) => p.getByTestId("board-row").evaluateAll((r) => r.map((x) => x.textContent));
+  await expect.poll(async () => (await board(jonas)).join()).toBe((await board(mia)).join());
+  await expect(mia.getByTestId("board-row")).toHaveCount(2);
+  const net = (await state(mia)).day.rows[await me(mia)].net;
+  await expect(jonas.getByTestId("board-row").filter({ hasText: "Mia" })).toHaveAttribute("data-net", String(net));
 
   // the line breaks while a bet is running: it is settled as usual and the figure is kept
   await openTable(jonas, "Jonas", code, "crabs");

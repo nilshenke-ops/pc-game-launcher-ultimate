@@ -71,7 +71,7 @@ export const fr: Texts = {
     empty: "place libre",
   },
   hud: {
-    floodSoon: "Promenade : {n} s",
+    board: "Cette manche", floodSoon: "Promenade : {n} s",
     box: "Caisse", bill: "Facture", round: "Manche {n} sur {m}", roundEndless: "Manche {n}, sans fin", roundShort: "Manche {n}/{m}", marks: "Laiton", marksLong: "Jetons de laiton", happy: "Heure de chance : {game}", locked: "Caisse verrouillée",
     settings: "Réglages", talk: "Tu parles", talkGone: "Sans ton tube acoustique, personne ne t'entend", asleep: "endormi", upgrades: "Améliorations", noClock: "Sans chrono",
     water: "Niveau de l'eau", timeText: "encore {t}", lastSeconds: "Fermeture des cloisons dans {n}", hand: "Dans ta main", carried: "On te porte. Saute pour te libérer.", sing: "Appuie en rythme : {key}", singPad: "Appuie en rythme",

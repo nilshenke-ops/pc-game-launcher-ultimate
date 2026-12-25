@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.254.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat.
+
 ## 3.253.0 – 2026-12-25
 
 ### Neu
