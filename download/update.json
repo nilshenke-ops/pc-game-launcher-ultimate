@@ -1,24 +1,26 @@
 {
-  "version": "3.264.0",
+  "version": "3.265.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion.exe",
-  "size": 175879394,
-  "sha256": "739ac35f5136fc3032df75528a95b7265378b915d5e07299584fc0c3addfa5e8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion.exe",
+  "size": 175890146,
+  "sha256": "486779da659b070eddbe6ee7d75028e940bf538c91f516d5ca016f12c334219d",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.264.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion-3.264.0-win-x64.zip",
-    "size": 152554617,
-    "sha256": "88ad63e223493ccb278ade2b5c810a826c84b73de55826c2a44ff67e4321a120"
+    "fileName": "PCGameLauncherCompanion-3.265.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion-3.265.0-win-x64.zip",
+    "size": 152557065,
+    "sha256": "a3c87c01a4369fab257bf57704df7dd02b273783cfcda32f124940c3d7d3d726"
   },
-  "notes": "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.",
+  "notes": "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn. · ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat. · ABSAUFEN!: Zuschauer können auf den Tisch hauen.",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal."
+      "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.",
+      "ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.",
+      "ABSAUFEN!: Zuschauer können auf den Tisch hauen."
     ],
     "verbessert": [],
     "behoben": []
   },
-  "signature": "CAPiDhyqLBAam1cGCbdQIik+1bWpaJCHBAjWIYiEzLkXoSdxPHLFkPmKewKiFPIymPj+pcTl78wBbbKC1X3VyA=="
+  "signature": "pGW49RpTdhJcCp3uhX4LUN/iSoZaBbShddlDaAxa3n9FZZ1R8U2fwIrGdlWuYL58BiqxD24SLoAorClfDGl6VA=="
 }

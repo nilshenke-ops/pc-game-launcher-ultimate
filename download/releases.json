@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.265.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion.exe",
+    "size": 175890146,
+    "sha256": "486779da659b070eddbe6ee7d75028e940bf538c91f516d5ca016f12c334219d",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.265.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion-3.265.0-win-x64.zip",
+      "size": 152557065,
+      "sha256": "a3c87c01a4369fab257bf57704df7dd02b273783cfcda32f124940c3d7d3d726"
+    },
+    "notes": "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn. · ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat. · ABSAUFEN!: Zuschauer können auf den Tisch hauen.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.",
+        "ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.",
+        "ABSAUFEN!: Zuschauer können auf den Tisch hauen."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "pGW49RpTdhJcCp3uhX4LUN/iSoZaBbShddlDaAxa3n9FZZ1R8U2fwIrGdlWuYL58BiqxD24SLoAorClfDGl6VA=="
+  },
+  {
     "version": "3.264.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1459,33 +1485,5 @@
       "behoben": []
     },
     "signature": "11nS6X4XivogH36BCS9r94GfRQNmKSwdTBIUb/sNIzKjtkYYQApW2tplEZPGWL/taKyPhjNUcaqAeqPVJEBpMg=="
-  },
-  {
-    "version": "3.215.1",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.1/PCGameLauncherCompanion.exe",
-    "size": 113816591,
-    "sha256": "61b9b1daff28cb92517543b2b5e2219970b27a39390fb6722482e2ff0485f35e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.215.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.215.1/PCGameLauncherCompanion-3.215.1-win-x64.zip",
-      "size": 107957710,
-      "sha256": "b408c3d68a75278923a756dd02f02705c39ed523559f6bb983e76e9d840f5725"
-    },
-    "notes": "Jede Änderung landet nach bestandenen Tests automatisch auf der Webseite.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Jede Änderung landet nach bestandenen Tests automatisch auf der Webseite."
-      ],
-      "behoben": [
-        "ABSAUFEN!: Bricht das Handy das 3D-Bild ab, blieb der Bildschirm weiß. Jetzt startet das Bild von selbst neu, einfacher und stabiler, und die Runde geht weiter.",
-        "ABSAUFEN!: Die Grafikstufe lässt sich mitten in der Fahrt ändern, ohne die Verbindung zu verlieren.",
-        "ABSAUFEN!: Die Bildschärfe passt sich wieder an Gerät und Tempo an."
-      ]
-    },
-    "signature": "VqyOYTxTCc631bRO7GWRyQYNsSndL3ux5umXvB136Z3dxix0/xdPpTx8Zo5k+TS8p1xV2IyJv71/DyZGfQgffQ=="
   }
 ]
