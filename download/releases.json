@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.265.2",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion.exe",
+    "size": 175890146,
+    "sha256": "0e173d891cd14255d1272ea9d361fa5df60c529c7d776dc8ac270c00fe9fc766",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.265.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion-3.265.2-win-x64.zip",
+      "size": 152555927,
+      "sha256": "ffc4bb51b3d3ed9ffe871283e6ea921b35cc9168d7fde0ea0628b39474ead6be"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "ABSAUFEN!: Nach gekürzten Beträgen wie „5 Mio.“ steht kein doppelter Punkt mehr."
+      ]
+    },
+    "signature": "xEjh0IanCxnyZgqNOHEqRJGyeXZkQfOVvIYxnx1MFnZy3xybgkpwz0lSfjiqgVHF1dx7lpjYOxI95Wr0K6kyVw=="
+  },
+  {
     "version": "3.265.1",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1455,29 +1479,5 @@
       "behoben": []
     },
     "signature": "kRZlClAe8yzih5V0ly4Y4d5EgvsSDL8cinJ2UmLi34nCy8bxIDzBvKsjFzLOuh0B3z8cW9XYujlNB9HqrzlvtQ=="
-  },
-  {
-    "version": "3.216.1",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion.exe",
-    "size": 129919955,
-    "sha256": "76a47307f069c7de1bbcd6a71725a6fdb5496f87cb66c00ea8585788d1651760",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.216.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.1/PCGameLauncherCompanion-3.216.1-win-x64.zip",
-      "size": 124039764,
-      "sha256": "30c07d97d077ba4ae859d044bd46d906c48dc847afb1b440e29dfb3f1ab8267c"
-    },
-    "notes": "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "Kahoot-Bots beantworten auch Text-, Skala- und Pin-Fragen"
-      ],
-      "behoben": []
-    },
-    "signature": "f/LttQR+XAwPX7mkAoOkoRU5j/+QBPgItFmxSd/Ll+/w4AO6kl4xdCY3O12TuS5NIKbcgzh76uZce3/uppQMuw=="
   }
 ]
