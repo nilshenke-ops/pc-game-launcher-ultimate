@@ -54,7 +54,7 @@ export class Audio {
   /** Radio messages read aloud, 0 = off. */ voice = 0.7; private voices: SpeechSynthesisVoice[] = [];
   ctx: AudioContext; master: GainNode; sfx: GainNode; music: GainNode; amb: GainNode; verb: ConvolverNode; verbIn: GainNode;
   bufs = new Map<string, AudioBuffer>(); musicSrc: AudioBufferSourceNode | null = null; musicKey = ""; ambSrc: AudioBufferSourceNode[] = [];
-  listener = { x: 0, y: 0, z: 0 }; occlude: (x: number, y: number, z: number) => boolean = () => false; indoor = 0.3;
+  listener = { x: 0, y: 0, z: 0 }; occlude: (x: number, y: number, z: number) => boolean = () => false; /** every sound with a place, also while the speakers are off */ onHear: ((key: string, x: number, y: number, z: number, vol: number, walls: boolean) => void) | null = null; indoor = 0.3;
   constructor(vol: Settings["vol"]) {
     this.ctx = new AudioContext({ latencyHint: "interactive" });
     this.master = this.ctx.createGain(); const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; this.master.connect(lim); lim.connect(this.ctx.destination); // nothing gets louder than this, however many shots fall at once
@@ -184,6 +184,7 @@ export class Audio {
 
   /** Play a buffer, optionally in 3D. */
   play(key: string, opt: { x?: number; y?: number; z?: number; vol?: number; rate?: number; range?: number; verb?: number; bus?: GainNode; noOcclude?: boolean } = {}) {
+    if (this.onHear && opt.x !== undefined && Math.hypot(opt.x - this.listener.x, (opt.z ?? 0) - this.listener.z) <= (opt.range ?? 80)) this.onHear(key, opt.x, opt.y ?? 1, opt.z ?? 0, opt.vol ?? 1, !opt.noOcclude && this.occlude(opt.x, opt.y ?? 1, opt.z ?? 0));
     const b = this.bufs.get(key); if (!b || this.ctx.state !== "running") return null;
     const src = this.ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = opt.rate ?? 1;
     const g = this.ctx.createGain(); g.gain.value = opt.vol ?? 1; src.connect(g);
