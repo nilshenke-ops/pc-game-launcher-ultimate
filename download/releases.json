@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.265.1",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion.exe",
+    "size": 175890146,
+    "sha256": "6de6b8d0b80611f50d7b7595d03d9efb74534715a431664cfcf73e587ed91c99",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.265.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion-3.265.1-win-x64.zip",
+      "size": 152555427,
+      "sha256": "d1f0ca1d956cc69227f47f9d8d5867d1f2fdedb41825a8a1021532071fee4056"
+    },
+    "notes": "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter."
+      ],
+      "behoben": []
+    },
+    "signature": "Na5GmstMhI+gz39GPIIYO2Lnaypd0nW62IjH+BdhQNxFrhzeoMMWYSFlwiGpaHdW0uYo8e1WRyVOhw7PGBsjow=="
+  },
+  {
     "version": "3.265.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1455,35 +1479,5 @@
       "behoben": []
     },
     "signature": "f/LttQR+XAwPX7mkAoOkoRU5j/+QBPgItFmxSd/Ll+/w4AO6kl4xdCY3O12TuS5NIKbcgzh76uZce3/uppQMuw=="
-  },
-  {
-    "version": "3.216.0",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion.exe",
-    "size": 129919405,
-    "sha256": "935139f633f35af20eb31227b61c4caabbb679f92c45ba4ad7d99943afcb4a65",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.216.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.216.0/PCGameLauncherCompanion-3.216.0-win-x64.zip",
-      "size": 124040117,
-      "sha256": "4720b6a757017b8eb877690403541c31efdcb9790ec67f3b7b014890b03457a8"
-    },
-    "notes": "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel. · **Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt. · **Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz.",
-    "changes": {
-      "neu": [
-        "**Nullpegel – komplett neue Grafik:** alte Hafenstadt und Werftviertel mit gescanntem Putz, Mauerwerk, Kopfsteinpflaster, Ziegeldächern, Efeu, Segelschiff und echtem Himmel.",
-        "**Nullpegel – neue Figuren und Waffen:** realistische Figuren mit Ausrüstung, sichtbare Arme mit Handschuhen, alle Waffen, Messer und Bojen neu. Die alten Modelle sind entfernt.",
-        "**Nullpegel – neue Lackierungen:** Rost, Perlmutt, Holz und mehr, mit Kratzern und Glanz."
-      ],
-      "verbessert": [
-        "**Nullpegel:** neues Mündungsfeuer mit Rauch, helleres Tageslicht, neue Waffenbilder im Kaufmenü, neues Inventar und Kachelbild.",
-        "**Nullpegel:** deutlich weniger Zeichenaufrufe pro Bild. Beim ersten Start werden rund 19 MB geladen.",
-        "Vorlagen: Poly Haven (CC0) und Microsoft Rocketbox (MIT), Lizenztext liegt bei."
-      ],
-      "behoben": []
-    },
-    "signature": "11nS6X4XivogH36BCS9r94GfRQNmKSwdTBIUb/sNIzKjtkYYQApW2tplEZPGWL/taKyPhjNUcaqAeqPVJEBpMg=="
   }
 ]

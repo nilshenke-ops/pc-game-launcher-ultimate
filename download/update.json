@@ -1,26 +1,24 @@
 {
-  "version": "3.265.0",
+  "version": "3.265.1",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion.exe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion.exe",
   "size": 175890146,
-  "sha256": "486779da659b070eddbe6ee7d75028e940bf538c91f516d5ca016f12c334219d",
+  "sha256": "6de6b8d0b80611f50d7b7595d03d9efb74534715a431664cfcf73e587ed91c99",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.265.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.0/PCGameLauncherCompanion-3.265.0-win-x64.zip",
-    "size": 152557065,
-    "sha256": "a3c87c01a4369fab257bf57704df7dd02b273783cfcda32f124940c3d7d3d726"
+    "fileName": "PCGameLauncherCompanion-3.265.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion-3.265.1-win-x64.zip",
+    "size": 152555427,
+    "sha256": "d1f0ca1d956cc69227f47f9d8d5867d1f2fdedb41825a8a1021532071fee4056"
   },
-  "notes": "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn. · ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat. · ABSAUFEN!: Zuschauer können auf den Tisch hauen.",
+  "notes": "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.",
-      "ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.",
-      "ABSAUFEN!: Zuschauer können auf den Tisch hauen."
+    "neu": [],
+    "verbessert": [
+      "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter."
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "pGW49RpTdhJcCp3uhX4LUN/iSoZaBbShddlDaAxa3n9FZZ1R8U2fwIrGdlWuYL58BiqxD24SLoAorClfDGl6VA=="
+  "signature": "Na5GmstMhI+gz39GPIIYO2Lnaypd0nW62IjH+BdhQNxFrhzeoMMWYSFlwiGpaHdW0uYo8e1WRyVOhw7PGBsjow=="
 }
