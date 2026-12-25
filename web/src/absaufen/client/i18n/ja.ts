@@ -89,12 +89,12 @@ export const ja: Texts = {
   phases: {
     briefingTitle: "ラウンド {n}", briefingBill: "今日の請求額：{bill}", till: "金庫の中：{money}", advance: "前払い金：{amount}", advanceNone: "前払い金なし。十分に持っています。", tasks: "ついでの仕事",
     taskReward: "1つにつき{n}マルク",
-    paydayTitle: "支払いの日", paydayHint: "全員がレバーを引いたら、清算です。", lever: "レバーを引く", leverDone: "引きました。あとは震えて待つだけ。",
+    stand: "2つのボタンのどちらかに乗ってください。", cheers: "完済！ウツボ夫人は歯ぎしりしながら数え直しています。", paydayTitle: "支払いの日", paydayHint: "全員がレバーを引いたら、清算です。", lever: "レバーを引く", leverDone: "引きました。あとは震えて待つだけ。",
     pulled: "{b}人中{a}人が引きました", enough: "足りました。残りは{rest}。", missing: "あと{missing}足りません。", nextBill: "次の請求額は{bill}です。", nextBillWhy: "余りがなければ{bill}でした。",
     bonus: "余剰ボーナス：{n}マルク", bonusNext: "金庫に{money}以上で：さらに{n}マルク",
     buoyLeft: "浮き輪がまだあります。助かりますが、金庫は空になります。", buoyGone: "浮き輪はもうありません。お金がなければ船は沈みます。",
     pawnTitle: "あと少し足りませんか？潜水服の一部を質に入れましょう。", pawnFor: "{part}で{amount}", pawnSure: "本当に？もう一度タップ", secondsLeft: "{n}秒",
-    sinking: "ここまでです。", sinkingText: "ウツボ夫人がボートから手を振っています。お別れではなく、請求書を振って。",
+    sinking: "ここまでです。", sinkingText: "落とし戸が開きます。ウツボ夫人が請求書を振って見送っています。",
     finaleTitle: "最後の一杯の空気", finaleText: "請求はすべて支払い済み。所持金は{money}です。",
     finalePay: "払って帰る", finaleCoin: "すべてをコイン1枚に", finalePayHint: "お金を持って救命ボートに乗ります。", finaleCoinHint: "舵輪：お金が2倍。クラーケン：すべて失います。確率はちょうど半々です。",
     finaleAll: "コインは全員が賛成したときだけ投げられます。", finaleWait: "ボートまで{n}秒", coinFor: "コインに賛成", coinAgainst: "ボートに賛成", coinUp: "飛んでいます …", coinWon: "舵輪！", coinLost: "クラーケン。",
@@ -110,7 +110,7 @@ export const ja: Texts = {
     saved: "ウツボ夫人：「最後まで期日どおり。つまらないこと。おめでとう。」", rich: "ウツボ夫人：「ご一緒してもよろしくて？あくまで仕事として。」",
     sunk: "ウツボ夫人：「督促状は下のほうへ送りますわ。」", secret: "ウツボ夫人：「社長、どこに署名すればよろしいですか？」",
   },
-  result: {
+  result: { show: "収支を見る", look: "見て回る",
     rounds: "支払った請求", wagered: "賭けた額", won: "勝った額", lost: "負けた額", chores: "こなした仕事", quests: "達成した依頼", left: "金庫の中", best: "最大の勝ち", bestBy: "{name}の{amount}（{game}）", topWin: "金のひれ", topLose: "最大の水漏れ", topBy: "{name}、{amount}",
     again: "もう一度航海する", waitHost: "{name}がもう一度始められます", leave: "上陸する", credits: "乗船者", list: "終わらない航海の最高記録", listRow: "ラウンド {n}、{money}", album: "写真アルバム", save: "画像を保存",
   },

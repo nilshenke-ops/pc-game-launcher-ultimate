@@ -89,12 +89,12 @@ export const it: Texts = {
   phases: {
     briefingTitle: "Turno {n}", briefingBill: "Conto di oggi: {bill}", till: "In cassa: {money}", advance: "Anticipo: {amount}", advanceNone: "Niente anticipo, ne avete abbastanza.", tasks: "Già che ci siete",
     taskReward: "{n} marco ciascuno",
-    paydayTitle: "Giorno di paga", paydayHint: "Tutti tirano la leva, poi si fanno i conti.", lever: "Tira la leva", leverDone: "Tirata. Ora tremate.",
+    stand: "Mettetevi su uno dei due pulsanti.", cheers: "Pagato! La signora Murena riconta digrignando i denti.", paydayTitle: "Giorno di paga", paydayHint: "Tutti tirano la leva, poi si fanno i conti.", lever: "Tira la leva", leverDone: "Tirata. Ora tremate.",
     pulled: "Hanno tirato {a} su {b}", enough: "Basta. Restano {rest}.", missing: "Mancano {missing}.", nextBill: "Così il prossimo conto sarà {bill}.", nextBillWhy: "Senza avanzo sarebbe {bill}.",
     bonus: "Premio avanzo: {n} marchi", bonusNext: "Da {money} in cassa: {n} marchi in più",
     buoyLeft: "Il salvagente c'è ancora: sopravvivete, ma la cassa è vuota.", buoyGone: "Il salvagente non c'è più. Senza soldi la nave affonda.",
     pawnTitle: "Manca pochissimo? Impegna un pezzo dello scafandro.", pawnFor: "{part} per {amount}", pawnSure: "Davvero? Tocca ancora", secondsLeft: "{n} s",
-    sinking: "È finita.", sinkingText: "La signora Murena agita la mano dalla scialuppa. Non saluta, sventola il conto.",
+    sinking: "È finita.", sinkingText: "La botola si apre. La signora Murena vi saluta sventolando il conto.",
     finaleTitle: "L'ultimo bicchiere d'aria", finaleText: "Tutti i conti sono pagati. Avete {money}.",
     finalePay: "Paga e vai", finaleCoin: "Tutto su un lancio di moneta", finalePayHint: "Portate i soldi sulla scialuppa.", finaleCoinHint: "Timone: i soldi raddoppiano. Kraken: tutto perso. La probabilità è esattamente 50 a 50.",
     finaleAll: "La moneta vola solo se siete tutti d'accordo.", finaleWait: "Scialuppa tra {n} s", coinFor: "per la moneta", coinAgainst: "per la scialuppa", coinUp: "Vola …", coinWon: "Il timone!", coinLost: "Kraken.",
@@ -110,7 +110,7 @@ export const it: Texts = {
     saved: "Signora Murena: «Puntuali fino alla fine. Che noia. Congratulazioni.»", rich: "Signora Murena: «Posso venire con voi? Solo per affari.»",
     sunk: "Signora Murena: «Il sollecito lo mando giù.»", secret: "Signora Murena: «Capi, dove devo firmare?»",
   },
-  result: {
+  result: { show: "Vedi il bilancio", look: "Guardati intorno",
     rounds: "Conti pagati", wagered: "Puntato", won: "Vinto", lost: "Perso", chores: "Lavoretti fatti", quests: "Incarichi compiuti", left: "In cassa", best: "Vincita più grande", bestBy: "{amount} di {name} ({game})", topWin: "Pinna d'oro", topLose: "Falla più grande", topBy: "{name}, {amount}",
     again: "Un altro viaggio", waitHost: "{name} può ricominciare", leave: "Scendi a terra", credits: "A bordo", list: "I vostri migliori viaggi senza fine", listRow: "Turno {n}, {money}", album: "Album foto", save: "Salva immagine",
   },

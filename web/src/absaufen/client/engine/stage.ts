@@ -2,7 +2,7 @@
 // the last coin, Frau Muräne in her boat when the ship goes down, and the pictures of the four endings.
 import * as THREE from "three";
 import { ITEMS, TIMING } from "../../shared/balance";
-import { FINALE_Y, HARBOUR } from "../../shared/level";
+import { FINALE_Y, GROTTO, HARBOUR } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { merge, primitive, type Assets } from "./assets";
 import type { Fx } from "./fx";
@@ -16,7 +16,7 @@ interface Spot { x: number; y: number; z: number }
 const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const glowing = (color: string) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 const B = { x: (HARBOUR.boat.x0 + HARBOUR.boat.x1) / 2, z: (HARBOUR.boat.z0 + HARBOUR.boat.z1) / 2 };
-const COIN = { x: 0, y: FINALE_Y, z: -2 };
+const COIN = { x: 0, y: FINALE_Y, z: -1 };
 
 export class Stage {
   root = new THREE.Group();
@@ -118,9 +118,10 @@ export class Stage {
       }
       if (this.steamer) { this.steamer.position.y = -0.42 + Math.sin(time * 0.5) * 0.12; if (Math.random() < dt * 3) this.fx.puff(V.set(this.steamer.position.x + [-8.8, -3.6, 1.6][Math.floor(Math.random() * 3)], 14, this.steamer.position.z).clone(), 1.8, 2.6, "#8C98A0"); }
     } else this.ride = this.bob = 0;
+    this.updateGrotto(s, now, dt, time);
     this.updateCoin(s, now, dt, time);
     this.updateSinking(s, now, dt, time);
-    this.updateEnding(s, dt, time);
+    this.updateEnding(s, dt, time, people);
     this.updateAuras(s, time, pos);
   }
 
@@ -147,7 +148,7 @@ export class Stage {
   /** Where the camera looks during the special scenes, or null. */
   shot(s: GameState | null, now: number, time: number): { at: THREE.Vector3; from: THREE.Vector3 } | null {
     if (s?.phase === "coin" && this.coin) { const k = clamp01((now - (s.coin?.at ?? now)) / TIMING.coin), y = this.coin.position.y; return { at: new THREE.Vector3(COIN.x, y, COIN.z), from: new THREE.Vector3(COIN.x + Math.sin(time * 0.2) * 1.4, COIN.y + 1.1 + k * 1.5 + (s.coin?.result !== undefined ? 1.2 : 0), COIN.z + 5.6 - k * 1.7) }; }
-    if (s?.phase === "sinking" && this.office) return { at: new THREE.Vector3(0.2, this.office.position.y + 1.0, -1), from: new THREE.Vector3(Math.sin(time * 0.3) * 0.5, this.office.position.y + 2.1, 5.6) };
+    if (s?.phase === "sinking" && this.office) { const w = Stage.flood(s, now)!; return { at: new THREE.Vector3(0, w - 0.8, 0.8), from: new THREE.Vector3(Math.sin(time * 0.3) * 0.6, w + 2.8, 7.6) }; } // the crew in the water, the trapdoor, and behind them the desk
     return null;
   }
   /** Water level of the scene while the ship goes down. */
@@ -155,24 +156,27 @@ export class Stage {
   private updateSinking(s: GameState | null, now: number, dt: number, time: number) {
     const w = Stage.flood(s, now);
     if (w === null) { if (this.office) this.office.visible = false; return; }
-    if (!this.office) { this.office = new THREE.Group(); this.mesh("boat", 0, 0, 0, Math.PI / 2, 1.15, this.office); this.mesh("office", 0, 0.05, 0.1, 0, 0.78, this.office); for (const [n, x, z] of [["crate", -4.3, 0.8], ["ball", 3.9, 1.3], ["bottle", -2.6, 2.2], ["i_figure", 4.6, -1.5]] as const) this.mesh(n, x, -0.25, z, x, 1, this.office); this.root.add(this.office); }
-    const k = clamp01((now - (s!.phaseUntil - TIMING.sinking)) / TIMING.sinking);
-    this.office.visible = true; this.office.position.set(-2.6 + 3.6 * ease(k), w - 0.12, -1.2); this.office.rotation.set(Math.sin(time * 1.5) * 0.035, 0, Math.sin(time * 1.1) * 0.05);
-    this.office.children.forEach((c, i) => { if (i > 1) { c.rotation.z = Math.sin(time * 1.3 + i) * 0.4; c.position.y = -0.2 + Math.sin(time * 1.7 + i) * 0.06; } });
+    if (!this.office) { this.office = new THREE.Group(); for (const [n, x, z] of [["crate", -4.3, 0.8], ["ball", 3.9, 1.3], ["bottle", -2.6, 2.2], ["i_figure", 4.6, -1.5]] as const) this.mesh(n, x, -0.25, z, x, 1, this.office); this.root.add(this.office); }
+    this.office.visible = true; this.office.position.set(0, w - 0.12, 0); this.office.rotation.set(Math.sin(time * 1.5) * 0.035, 0, Math.sin(time * 1.1) * 0.05);
+    this.office.children.forEach((c, i) => { if (i >= 0) { c.rotation.z = Math.sin(time * 1.3 + i) * 0.4; c.position.y = -0.2 + Math.sin(time * 1.7 + i) * 0.06; } });
     if (Math.random() < dt * 14) this.fx.bubble(V.set((Math.random() - 0.5) * 10, w, (Math.random() - 0.5) * 5 + 1).clone());
   }
 
-  private updateEnding(s: GameState | null, dt: number, time: number) {
+  private updateEnding(s: GameState | null, dt: number, time: number, people: Spot[]) {
     const key = s?.phase === "result" ? s.ending ?? "" : "";
     if (key !== this.endingKey) {
       this.endingKey = key; this.ending?.removeFromParent(); this.ending = null;
       if (key && key !== "sunk") {
-        const g = this.ending = new THREE.Group(), z = 6.5; g.position.set(0, FINALE_Y, z);
+        const g = this.ending = new THREE.Group(), z = 7.4; g.position.set(0, FINALE_Y, z);
         if (key === "saved") { this.mesh("boat", 0, 0.5, 0.2, Math.PI / 2, 1, g); this.mesh("harbour_lamp", -3.4, 0, 0.4, 0, 1, g); this.mesh("harbour_lamp", 3.4, 0, 0.4, 0, 1, g); this.mesh("parasol", 1.1, 0.3, 0.3, 0, 0.7, g); }
         if (key === "rich") { this.mesh("boat", 0, 0.32, 0.3, Math.PI / 2, 1, g); for (const [x, y, zz, r] of [[-0.9, 0.35, 0.2, 0.3], [0.5, 0.35, 0.4, 1.4], [-3.2, 0, 0.1, 0.2], [3.2, 0, 0.1, 2], [-2.6, 0, -1.4, 1], [2.7, 0, -1.4, 0.4]]) this.mesh("gold_bars", x, y, zz, r, 1, g); }
         if (key === "secret") { const c = this.mesh("big_coin", 0, 2.4, 0.6, 0, 1.5, g); c.rotation.set(Math.PI / 2, 0, Math.PI); c.name = "halo"; for (const x of [-3.4, 3.4]) { this.mesh("giant_shell", x, 0, 0.4, Math.PI, 1, g); this.mesh("gold_bars", x * 0.7, 0, -0.4, x, 1, g); } }
         this.root.add(g);
       }
+    }
+    // whoever goes exploring sets something off: coins by the gold, spray by the boat, bubbles under water
+    if (key) for (const p of people) if (p.z > 5.6 && Math.abs(p.x) < 4.5 && Math.random() < dt * 3) {
+      if (key === "sunk") this.fx.bubble(V.set(p.x, p.y + 1.6, p.z).clone()); else if (key === "saved") this.fx.splash(V.set(p.x, p.y + 0.1, p.z + 0.5).clone(), 4); else this.fx.coins(V.set(p.x, p.y + 2.6, p.z).clone(), 4);
     }
     if (!this.ending) return;
     const halo = this.ending.getObjectByName("halo"); if (halo) halo.rotation.z = time * 0.4;
@@ -190,6 +194,64 @@ export class Stage {
       this.poolMat[a.kind].opacity = a.kind === "mic" ? 0.1 + 0.3 * Math.max(0, Math.sin(time * 10.47)) : 0.2 + 0.05 * Math.sin(time * 2); if (a.kind === "mic") this.poolMat.mic.color.setHSL((time * 0.12) % 1, 0.9, 0.6);
       if (a.kind === "mic" && Math.random() < 0.05) this.fx.burst(V.set(p.x, p.y + 1.9, p.z).clone(), 1, "#FFD98A", 1.6);
     }
+  }
+
+  private scales: { group: THREE.Group; beam: THREE.Mesh; pans: THREE.Group[]; chips: THREE.Mesh; plates: THREE.Group; hatch: THREE.Group; flaps: THREE.Object3D[]; tilt: number } | null = null;
+  /** The scales weigh the till against the bill, the floor carries the two buttons of the last decision, and a trapdoor waits. */
+  private updateGrotto(s: GameState | null, now: number, dt: number, time: number) {
+    const on = s && (s.phase === "payday" || s.phase === "finale" || s.phase === "coin" || s.phase === "result" || s.phase === "sinking");
+    if (!on) { if (this.scales) this.scales.group.visible = false; return; }
+    const g = (this.scales ??= this.buildScales());
+    g.group.visible = true;
+    const money = s.phase === "payday" && s.paidAt && s.lastBill ? s.lastBill.surplus + (s.lastBill.paid ? s.lastBill.amount : 0) : s.money;
+    const bill = s.phase === "payday" && s.paidAt && s.lastBill ? s.lastBill.amount : s.bill;
+    // the pans settle as the hands go to the lever: at first they only tremble
+    const crew = Math.max(1, s.players.filter((p) => !p.asleep).length), sure = s.phase !== "payday" || s.paidAt ? 1 : 0.15 + 0.85 * Math.min(1, s.levers.length / crew);
+    const want = Math.max(-1, Math.min(1, (money - bill) / Math.max(1, bill) * 2.5 + (money >= bill ? 0.25 : -0.25))) * 0.2 * sure;
+    g.tilt += (want - g.tilt) * Math.min(1, dt * 2.2);
+    const a = g.tilt + Math.sin(time * 3.1) * 0.012 * (1.2 - sure);
+    g.beam.rotation.z = a;
+    g.pans.forEach((p, i) => { const x = i ? 2.6 : -2.6; p.position.set(x * Math.cos(a), x * Math.sin(a), 0); });
+    const fill = Math.max(0, Math.min(1.6, money / Math.max(1, bill)));
+    g.chips.visible = fill > 0.01; g.chips.scale.set(0.45 + 0.4 * Math.min(1, fill), Math.max(0.12, fill * 0.8), 0.45 + 0.4 * Math.min(1, fill));
+    g.plates.visible = s.phase === "finale";
+    if (s.phase === "payday" && s.paidAt && s.lastBill?.paid) { // confetti, and the lady at the desk is fuming
+      if (Math.random() < dt * 30) this.fx.burst(V.set((Math.random() - 0.5) * 9, FINALE_Y + 4.5, (Math.random() - 0.5) * 7).clone(), 6, ["#FF6B57", "#FFC53A", "#18A999", "#C9A2FF", "#FFF2DC"][Math.floor(Math.random() * 5)], 1.2);
+      if (Math.random() < dt * 5) this.fx.burst(V.set(GROTTO.desk.x + (Math.random() - 0.5) * 0.7, FINALE_Y + 2.5, GROTTO.desk.z).clone(), 2, "#FF4A3A", 0.6);
+    }
+    const open = s.phase === "sinking" ? clamp01((now - (s.phaseUntil - TIMING.sinking)) / 0.35) : 0;
+    g.hatch.visible = s.phase === "sinking" || s.phase === "payday";
+    g.flaps.forEach((f, i) => { f.rotation.z = (i ? 1 : -1) * open * 1.7; });
+  }
+  private buildScales() {
+    const y = FINALE_Y, at = GROTTO.scales, group = new THREE.Group(); this.root.add(group);
+    const part = (name: string, x: number, py: number, z: number, parent: THREE.Object3D) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.position.set(x, py, z); m.castShadow = true; parent.add(m); return m; };
+    const beam = part("g_beam", at.x, y + 3.45, at.z, group), arm = new THREE.Group(); arm.position.set(at.x, y + 3.45, at.z); group.add(arm);
+    const pans = [new THREE.Group(), new THREE.Group()];
+    for (const p of pans) { arm.add(p); part("g_pan", 0, 0, 0, p); }
+    part("g_weight", 0, -1.83, 0, pans[1]);
+    const stack: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[] = [], colors = ["#FF6B57", "#FFC53A", "#18A999", "#3E9BE0", "#FFF2DC"];
+    for (let i = 0; i < 130; i++) { const a = i * 2.39996, r = 0.78 * Math.sqrt(i / 130), h = (1 - r) * 0.95; stack.push({ geo: primitive(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 10), colors[i % 5], "matte"), matrix: new THREE.Matrix4().makeRotationFromEuler(E.set(Math.sin(i) * 0.3, 0, Math.cos(i * 1.7) * 0.3)).setPosition(Math.cos(a) * r, 0.04 + h * (((i * 7) % 10) / 10), Math.sin(a) * r) }); }
+    const chips = new THREE.Mesh(merge(stack), this.mat); chips.position.y = -1.84; chips.castShadow = true; pans[0].add(chips);
+    for (const p of stack) p.geo.dispose(); this.own.push(chips.geometry);
+    // the two buttons on the floor, each with a board behind it
+    const plates = new THREE.Group(); group.add(plates);
+    for (const p of GROTTO.plates) {
+      const color = p.coin ? "#F2543D" : "#18A999";
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(GROTTO.plate, GROTTO.plate + 0.12, 0.1, 36), new THREE.MeshBasicMaterial({ color })); disc.position.set(p.x, y + 0.05, p.z);
+      const c = document.createElement("canvas"); c.width = 640; c.height = 240; const g = c.getContext("2d")!;
+      g.fillStyle = color; g.fillRect(0, 0, 640, 240); g.strokeStyle = "#FFF2DC"; g.lineWidth = 14; g.strokeRect(14, 14, 612, 212); g.fillStyle = "#FFF2DC"; g.textAlign = "center"; g.textBaseline = "middle";
+      const text = p.coin ? T.phases.finaleCoin : T.phases.finalePay; let size = 96;
+      do g.font = `${size}px AbsaufenDisplay, serif`; while (g.measureText(text).width > 560 && (size -= 4) > 30); g.fillText(text, 320, 124);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.86), new THREE.MeshBasicMaterial({ map: tex })); board.position.set(p.x * 1.12, y + 2.35, p.z - 1.3);
+      plates.add(disc, board); this.own.push(disc.geometry, disc.material, board.geometry, board.material, tex);
+    }
+    // a trapdoor in front of the lever: two flaps over a dark hole
+    const hatch = new THREE.Group(); hatch.position.set(0, y + 0.012, 2.4); group.add(hatch);
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#0B1A26" })); hatch.add(hole); this.own.push(hole.geometry, hole.material);
+    const flaps = [-1, 1].map((side) => { const pivot = new THREE.Group(); pivot.position.set(side * 2.1, 0.02, 0); const door = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.07, 2.6), new THREE.MeshBasicMaterial({ color: "#6B4A2E" })); door.position.x = -side * 1.05; pivot.add(door); hatch.add(pivot); this.own.push(door.geometry, door.material); return pivot; });
+    return { group, beam, pans, chips, plates, hatch, flaps, tilt: 0 };
   }
 
   private cheered = 0;
@@ -216,7 +278,7 @@ export class Stage {
   }
 
   private clear() {
-    this.cheered = 0;
+    this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();
     this.root.clear(); this.goods = []; this.boat = this.plank = this.steamer = this.coin = null; this.office = this.ending = null; this.endingKey = ""; this.ride = this.bob = 0; this.handle = this.stamp = null; this.fish = [];

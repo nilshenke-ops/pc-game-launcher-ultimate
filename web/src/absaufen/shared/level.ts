@@ -8,6 +8,14 @@ export const HALL_X = 20;      // a hall spans x in [-20, 20] and z in [-15, 15]
 export const HALL_Z = 15;
 export const GALLERY = 4.2;    // height of the gallery above the floor of its hall
 export const FINALE_Y = 60;    // the captain's hall sits above the ship
+/** Muräne's grotto above the sea (at FINALE_Y): where the bill is paid and the trip ends. */
+export const GROTTO = {
+  half: 9, spawnZ: 4.6, lever: { x: 0, z: 0.4 }, scales: { x: 0, z: -3.6 }, desk: { x: 0, z: -7 }, safe: { x: -6.6, z: -7 },
+  /** the two big buttons of the last decision: stand on one to say what you want */
+  plates: [{ x: -3.4, z: 2.6, coin: false }, { x: 3.4, z: 2.6, coin: true }], plate: 1.15,
+  /** the splash pool at the end of the slide */
+  pool: { x: 6.4, z: 2, r: 1.8 },
+};
 export const hallY = (hall: number) => hall * HALL_STEP;
 /** The hall at this height; 4 is the captain's hall. */
 export const hallOf = (y: number) => (y > FINALE_Y - 2 ? HALLS : Math.max(0, Math.min(HALLS - 1, Math.floor((y + 1.6) / HALL_STEP))));

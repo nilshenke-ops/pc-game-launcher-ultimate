@@ -91,12 +91,12 @@ export const de = {
   phases: {
     briefingTitle: "Runde {n}", briefingBill: "Die Rechnung heute: {bill}", till: "In der Kasse: {money}", advance: "Vorschuss: {amount}", advanceNone: "Kein Vorschuss, ihr habt genug.", tasks: "Nebenbei",
     taskReward: "je {n} Marke",
-    paydayTitle: "Zahltag", paydayHint: "Alle ziehen am Hebel, dann wird abgerechnet.", lever: "Hebel ziehen", leverDone: "Gezogen. Jetzt zittern.",
+    stand: "Stellt euch auf einen der beiden Knöpfe.", cheers: "Bezahlt! Frau Muräne zählt zähneknirschend nach.", paydayTitle: "Zahltag", paydayHint: "Alle ziehen am Hebel, dann wird abgerechnet.", lever: "Hebel ziehen", leverDone: "Gezogen. Jetzt zittern.",
     pulled: "{a} von {b} haben gezogen", enough: "Es reicht. {rest} bleiben übrig.", missing: "Es fehlen {missing}.", nextBill: "Damit wird die nächste Rechnung {bill}.", nextBillWhy: "Ohne Überschuss wären es {bill}.",
     bonus: "Überschussbonus: {n} Marken", bonusNext: "Ab {money} in der Kasse: {n} Marken extra",
     buoyLeft: "Der Rettungsring ist noch da: Ihr überlebt, aber die Kasse ist leer.", buoyGone: "Der Rettungsring ist weg. Ohne Geld sinkt das Schiff.",
     pawnTitle: "Fehlt nur wenig? Verpfände ein Teil deines Anzugs.", pawnFor: "{part} für {amount}", pawnSure: "Wirklich? Noch mal tippen", secondsLeft: "{n} s",
-    sinking: "Das war's.", sinkingText: "Frau Muräne winkt vom Beiboot. Sie winkt nicht zum Abschied, sie winkt mit der Rechnung.",
+    sinking: "Das war's.", sinkingText: "Die Falltür geht auf. Frau Muräne winkt euch mit der Rechnung hinterher.",
     finaleTitle: "Das letzte Glas Luft", finaleText: "Alle Rechnungen sind bezahlt. Ihr habt {money}.",
     finalePay: "Bezahlen und gehen", finaleCoin: "Alles auf einen Münzwurf", finalePayHint: "Ihr nehmt das Geld mit ins Rettungsboot.", finaleCoinHint: "Steuerrad: Das Geld verdoppelt sich. Krake: Alles weg. Die Chance ist genau 50 zu 50.",
     finaleAll: "Die Münze fliegt nur, wenn alle dafür sind.", finaleWait: "Rettungsboot in {n} s", coinFor: "für die Münze", coinAgainst: "für das Boot", coinUp: "Sie fliegt …", coinWon: "Steuerrad!", coinLost: "Krake.",
@@ -112,7 +112,7 @@ export const de = {
     saved: "Frau Muräne: „Pünktlich bis zum Schluss. Wie langweilig. Glückwunsch.“", rich: "Frau Muräne: „Darf ich mitfahren? Rein geschäftlich.“",
     sunk: "Frau Muräne: „Ich schicke die Mahnung einfach nach unten.“", secret: "Frau Muräne: „Chefin, Chef, wo darf ich unterschreiben?“",
   } as Record<Ending, string>,
-  result: {
+  result: { show: "Bilanz ansehen", look: "Umsehen",
     rounds: "Geschaffte Rechnungen", wagered: "Gesetzt", won: "Gewonnen", lost: "Verloren", chores: "Jobs erledigt", quests: "Aufträge erfüllt", left: "In der Kasse", best: "Größter Gewinn", bestBy: "{amount} von {name} bei {game}", topWin: "Goldene Flosse", topLose: "Größtes Leck", topBy: "{name}, {amount}",
     again: "Noch eine Fahrt", waitHost: "{name} kann neu starten", leave: "Von Bord gehen", credits: "Mit an Bord", list: "Deine besten Endlosfahrten", listRow: "Runde {n}, {money}", album: "Fotoalbum", save: "Bild speichern",
   },

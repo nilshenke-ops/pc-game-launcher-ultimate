@@ -89,12 +89,12 @@ export const es419: Texts = {
   phases: {
     briefingTitle: "Ronda {n}", briefingBill: "Factura de hoy: {bill}", till: "En la caja: {money}", advance: "Anticipo: {amount}", advanceNone: "Sin anticipo, tienen suficiente.", tasks: "De paso",
     taskReward: "{n} marco cada una",
-    paydayTitle: "Día de pago", paydayHint: "Todos tiran de la palanca y luego se hacen cuentas.", lever: "Tirar de la palanca", leverDone: "Hecho. Ahora, a temblar.",
+    stand: "Párense sobre uno de los dos botones.", cheers: "¡Pagado! La señora Morena vuelve a contar rechinando los dientes.", paydayTitle: "Día de pago", paydayHint: "Todos tiran de la palanca y luego se hacen cuentas.", lever: "Tirar de la palanca", leverDone: "Hecho. Ahora, a temblar.",
     pulled: "Tiraron {a} de {b}", enough: "Alcanza. Sobran {rest}.", missing: "Faltan {missing}.", nextBill: "La próxima factura será de {bill}.", nextBillWhy: "Sin lo que sobra sería de {bill}.",
     bonus: "Premio por sobrante: {n} marcos", bonusNext: "Desde {money} en la caja: {n} marcos más",
     buoyLeft: "El salvavidas sigue ahí: sobreviven, pero la caja queda vacía.", buoyGone: "El salvavidas ya no está. Sin dinero, el barco se hunde.",
     pawnTitle: "¿Falta solo un poco? Empeña una pieza de tu escafandra.", pawnFor: "{part} por {amount}", pawnSure: "¿De verdad? Toca otra vez", secondsLeft: "{n} s",
-    sinking: "Se acabó.", sinkingText: "La señora Morena agita la mano desde el bote. No se despide, enseña la factura.",
+    sinking: "Se acabó.", sinkingText: "Se abre la trampilla. La señora Morena los despide agitando la factura.",
     finaleTitle: "El último vaso de aire", finaleText: "Todas las facturas están pagadas. Tienen {money}.",
     finalePay: "Pagar e irse", finaleCoin: "Todo a una moneda", finalePayHint: "Se llevan el dinero al bote salvavidas.", finaleCoinHint: "Timón: el dinero se dobla. Kraken: todo perdido. La probabilidad es exactamente 50 a 50.",
     finaleAll: "La moneda solo vuela si están todos de acuerdo.", finaleWait: "Bote en {n} s", coinFor: "por la moneda", coinAgainst: "por el bote", coinUp: "Está volando …", coinWon: "¡El timón!", coinLost: "Kraken.",
@@ -110,7 +110,7 @@ export const es419: Texts = {
     saved: "Señora Morena: «Puntuales hasta el final. Qué aburrido. Felicidades.»", rich: "Señora Morena: «¿Puedo ir con ustedes? Solo por negocios.»",
     sunk: "Señora Morena: «El aviso de pago lo mando hacia abajo.»", secret: "Señora Morena: «Jefes, ¿dónde firmo?»",
   },
-  result: {
+  result: { show: "Ver el balance", look: "Mirar alrededor",
     rounds: "Facturas pagadas", wagered: "Apostado", won: "Ganado", lost: "Perdido", chores: "Trabajitos hechos", quests: "Encargos cumplidos", left: "En la caja", best: "Mayor ganancia", bestBy: "{amount} de {name} ({game})", topWin: "Aleta de oro", topLose: "Mayor vía de agua", topBy: "{name}, {amount}",
     again: "Otro viaje", waitHost: "{name} puede empezar otra vez", leave: "Bajar a tierra", credits: "A bordo", list: "Sus mejores viajes sin fin", listRow: "Ronda {n}, {money}", album: "Álbum de fotos", save: "Guardar imagen",
   },

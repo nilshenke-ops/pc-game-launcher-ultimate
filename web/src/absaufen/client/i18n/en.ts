@@ -87,12 +87,12 @@ export const en: Texts = {
   phases: {
     briefingTitle: "Round {n}", briefingBill: "Today's bill: {bill}", till: "In the till: {money}", advance: "Advance: {amount}", advanceNone: "No advance, you have enough.", tasks: "On the side",
     taskReward: "{n} mark each",
-    paydayTitle: "Payday", paydayHint: "Everyone pulls the lever, then the bill is settled.", lever: "Pull the lever", leverDone: "Pulled. Now tremble.",
+    stand: "Stand on one of the two buttons.", cheers: "Paid! Mrs Moray counts it again, grinding her teeth.", paydayTitle: "Payday", paydayHint: "Everyone pulls the lever, then the bill is settled.", lever: "Pull the lever", leverDone: "Pulled. Now tremble.",
     pulled: "{a} of {b} have pulled", enough: "It is enough. {rest} left over.", missing: "{missing} missing.", nextBill: "This makes the next bill {bill}.", nextBillWhy: "Without a surplus it would be {bill}.",
     bonus: "Surplus bonus: {n} marks", bonusNext: "From {money} in the till: {n} extra marks",
     buoyLeft: "The lifebuoy is still there: you survive, but the till is empty.", buoyGone: "The lifebuoy is gone. Without money the ship sinks.",
     pawnTitle: "Only a little missing? Pawn a part of your suit.", pawnFor: "{part} for {amount}", pawnSure: "Really? Tap again", secondsLeft: "{n} s",
-    sinking: "That was it.", sinkingText: "Mrs Moray waves from the dinghy. She is not waving goodbye, she is waving the bill.",
+    sinking: "That was it.", sinkingText: "The trapdoor opens. Mrs Moray waves after you with the bill.",
     finaleTitle: "The last glass of air", finaleText: "All bills are paid. You have {money}.",
     finalePay: "Pay and leave", finaleCoin: "Everything on one coin toss", finalePayHint: "You take the money into the lifeboat.", finaleCoinHint: "Wheel: the money doubles. Kraken: all gone. The chance is exactly 50 to 50.",
     finaleAll: "The coin only flies if everyone agrees.", finaleWait: "Lifeboat in {n} s", coinFor: "for the coin", coinAgainst: "for the boat", coinUp: "It's flying …", coinWon: "The wheel!", coinLost: "Kraken.",
@@ -108,7 +108,7 @@ export const en: Texts = {
     saved: "Mrs Moray: \"Punctual to the end. How boring. Congratulations.\"", rich: "Mrs Moray: \"May I come along? Strictly business.\"",
     sunk: "Mrs Moray: \"I'll just send the reminder downwards.\"", secret: "Mrs Moray: \"Boss, where may I sign?\"",
   },
-  result: {
+  result: { show: "Show the balance", look: "Look around",
     rounds: "Bills paid", wagered: "Staked", won: "Won", lost: "Lost", chores: "Jobs done", quests: "Orders fulfilled", left: "In the till", best: "Biggest win", bestBy: "{amount} by {name} at {game}", topWin: "Golden fin", topLose: "Biggest leak", topBy: "{name}, {amount}",
     again: "One more trip", waitHost: "{name} can start again", leave: "Go ashore", credits: "On board", list: "Your best endless trips", listRow: "Round {n}, {money}", album: "Photo album", save: "Save picture",
   },

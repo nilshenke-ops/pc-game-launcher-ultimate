@@ -90,12 +90,12 @@ export const tr: Texts = {
   phases: {
     briefingTitle: "Tur {n}", briefingBill: "Bugünün faturası: {bill}", till: "Kasada: {money}", advance: "Avans: {amount}", advanceNone: "Avans yok, paranız yeterli.", tasks: "Yan işler",
     taskReward: "her biri {n} mark",
-    paydayTitle: "Ödeme günü", paydayHint: "Herkes kolu çeker, sonra hesap görülür.", lever: "Kolu çek", leverDone: "Çekildi. Şimdi titre.",
+    stand: "İki düğmeden birinin üstüne çıkın.", cheers: "Ödendi! Bayan Müren dişlerini gıcırdatarak yeniden sayıyor.", paydayTitle: "Ödeme günü", paydayHint: "Herkes kolu çeker, sonra hesap görülür.", lever: "Kolu çek", leverDone: "Çekildi. Şimdi titre.",
     pulled: "Çeken: {a} / {b}", enough: "Yetti. Kalan: {rest}.", missing: "Eksik: {missing}.", nextBill: "Sonraki fatura: {bill}.", nextBillWhy: "Fazla para olmasaydı {bill} olurdu.",
     bonus: "Fazla para primi: {n} mark", bonusNext: "Kasada {money} olunca: {n} mark daha",
     buoyLeft: "Can simidi hâlâ asılı: kurtulursunuz ama kasa boşalır.", buoyGone: "Can simidi gitti. Para olmazsa gemi batar.",
     pawnTitle: "Azıcık mı eksik? Dalgıç giysinden bir parçayı rehin ver.", pawnFor: "{part}: {amount}", pawnSure: "Gerçekten mi? Bir daha dokun", secondsLeft: "{n} sn",
-    sinking: "Buraya kadarmış.", sinkingText: "Bayan Müren bottan el sallıyor. Veda için değil, faturayla.",
+    sinking: "Buraya kadarmış.", sinkingText: "Kapak açılıyor. Bayan Müren arkanızdan faturayı sallıyor.",
     finaleTitle: "Son bardak hava", finaleText: "Tüm faturalar ödendi. Paranız: {money}.",
     finalePay: "Öde ve git", finaleCoin: "Hepsi tek paraya", finalePayHint: "Parayı can filikasına alırsınız.", finaleCoinHint: "Dümen: para ikiye katlanır. Kraken: hepsi gider. Şans tam olarak yarı yarıya.",
     finaleAll: "Para ancak herkes kabul ederse atılır.", finaleWait: "Bot {n} sn sonra", coinFor: "paradan yana", coinAgainst: "bottan yana", coinUp: "Havada …", coinWon: "Dümen!", coinLost: "Kraken.",
@@ -111,7 +111,7 @@ export const tr: Texts = {
     saved: "Bayan Müren: “Sonuna kadar dakik. Ne sıkıcı. Tebrikler.”", rich: "Bayan Müren: “Sizinle gelebilir miyim? Tamamen iş için.”",
     sunk: "Bayan Müren: “İhtarnameyi aşağıya yollarım.”", secret: "Bayan Müren: “Patronlar, nereyi imzalıyorum?”",
   },
-  result: {
+  result: { show: "Bilançoyu göster", look: "Etrafa bak",
     rounds: "Ödenen faturalar", wagered: "Yatırılan", won: "Kazanılan", lost: "Kaybedilen", chores: "Yapılan işler", quests: "Tamamlanan görevler", left: "Kasada", best: "En büyük kazanç", bestBy: "{amount}, {name} ({game})", topWin: "Altın yüzgeç", topLose: "En büyük sızıntı", topBy: "{name}, {amount}",
     again: "Bir yolculuk daha", waitHost: "Yeniden başlatabilecek kişi: {name}", leave: "Karaya çık", credits: "Gemidekiler", list: "En iyi sonsuz yolculuklarınız", listRow: "Tur {n}, {money}", album: "Fotoğraf albümü", save: "Resmi kaydet",
   },

@@ -182,7 +182,7 @@ export abstract class WorldBase {
   protected feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
   protected takePhoto = -1; protected voiceTick = 0;
   protected focusTick = 0;
-  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
+  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || (s.phase === "result" && !u.tucked) || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
   /** In front of the clothes chest you see yourself. */
   protected mirror() { const u = ui(); return u.overlay === "wardrobe" && u.state?.phase === "harbour"; }
   previewYaw = 0.12;

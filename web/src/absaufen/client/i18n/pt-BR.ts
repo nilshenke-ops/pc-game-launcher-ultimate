@@ -89,12 +89,12 @@ export const ptBR: Texts = {
   phases: {
     briefingTitle: "Rodada {n}", briefingBill: "Conta de hoje: {bill}", till: "No caixa: {money}", advance: "Adiantamento: {amount}", advanceNone: "Sem adiantamento, vocês têm o bastante.", tasks: "Aproveitando",
     taskReward: "{n} marco cada",
-    paydayTitle: "Dia de pagar", paydayHint: "Todos puxam a alavanca, depois a conta é acertada.", lever: "Puxar a alavanca", leverDone: "Puxada. Agora é tremer.",
+    stand: "Fiquem em cima de um dos dois botões.", cheers: "Pago! A dona Moreia conta de novo, rangendo os dentes.", paydayTitle: "Dia de pagar", paydayHint: "Todos puxam a alavanca, depois a conta é acertada.", lever: "Puxar a alavanca", leverDone: "Puxada. Agora é tremer.",
     pulled: "{a} de {b} puxaram", enough: "Deu. Sobram {rest}.", missing: "Faltam {missing}.", nextBill: "Assim a próxima conta será {bill}.", nextBillWhy: "Sem a sobra seria {bill}.",
     bonus: "Bônus pela sobra: {n} marcos", bonusNext: "A partir de {money} no caixa: {n} marcos a mais",
     buoyLeft: "A boia ainda está aí: vocês sobrevivem, mas o caixa fica vazio.", buoyGone: "A boia já foi. Sem dinheiro o navio afunda.",
     pawnTitle: "Falta só um pouquinho? Penhore uma peça do seu escafandro.", pawnFor: "{part} por {amount}", pawnSure: "Mesmo? Toque de novo", secondsLeft: "{n} s",
-    sinking: "Acabou.", sinkingText: "A dona Moreia acena do bote. Não é adeus, ela está abanando a conta.",
+    sinking: "Acabou.", sinkingText: "O alçapão se abre. A dona Moreia se despede abanando a conta.",
     finaleTitle: "O último copo de ar", finaleText: "Todas as contas estão pagas. Vocês têm {money}.",
     finalePay: "Pagar e ir embora", finaleCoin: "Tudo em uma moeda", finalePayHint: "Vocês levam o dinheiro para o bote salva-vidas.", finaleCoinHint: "Leme: o dinheiro dobra. Kraken: tudo perdido. A chance é exatamente 50 a 50.",
     finaleAll: "A moeda só voa se todos concordarem.", finaleWait: "Bote em {n} s", coinFor: "pela moeda", coinAgainst: "pelo bote", coinUp: "Está voando …", coinWon: "O leme!", coinLost: "Kraken.",
@@ -110,7 +110,7 @@ export const ptBR: Texts = {
     saved: "Dona Moreia: “Pontuais até o fim. Que tédio. Parabéns.”", rich: "Dona Moreia: “Posso ir junto? Só a negócios.”",
     sunk: "Dona Moreia: “A cobrança eu mando para baixo.”", secret: "Dona Moreia: “Chefes, onde eu assino?”",
   },
-  result: {
+  result: { show: "Ver o balanço", look: "Olhar ao redor",
     rounds: "Contas pagas", wagered: "Apostado", won: "Ganho", lost: "Perdido", chores: "Bicos feitos", quests: "Encomendas cumpridas", left: "No caixa", best: "Maior ganho", bestBy: "{amount} de {name} ({game})", topWin: "Barbatana de ouro", topLose: "Maior vazamento", topBy: "{name}, {amount}",
     again: "Mais uma viagem", waitHost: "{name} pode começar de novo", leave: "Descer em terra", credits: "A bordo", list: "Suas melhores viagens sem fim", listRow: "Rodada {n}, {money}", album: "Álbum de fotos", save: "Salvar imagem",
   },

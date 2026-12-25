@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
-import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, type GameId } from "../shared/balance";
+import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, TIMING, type GameId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { chord, melody, SECTION_THEME, THEMES, type ThemeId } from "../client/engine/themes";
 import { SOUND_NAMES, syllables } from "../client/engine/audio";
@@ -77,7 +77,7 @@ describe("report of the day", () => {
     for (let i = 0; i < 6; i++) { g.send(0, { t: "bet", table: g.table("dice"), amount: 20, pick: 0 }); g.run(14); }
     const d = g.room.state.day!, r = d.rows[g.ids[0]]; expect(d.round).toBe(1); expect(r.bets).toBeGreaterThan(2);
     expect(r.net).toBe(g.room.state.sums[g.ids[0]]); expect(r.win > 0 || r.loss > 0).toBe(true); expect(d.rows[g.ids[1]]).toBeUndefined();
-    g.setMoney(5000); (g.room as unknown as { endRound(): void }).endRound(); g.each({ t: "lever" }); g.run(4);
+    g.setMoney(5000); (g.room as unknown as { endRound(): void }).endRound(); g.each({ t: "lever" }); g.run(4 + TIMING.paid);
     expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.day!.rows[g.ids[0]].bets).toBe(r.bets);
     g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.state.day).toEqual({ round: 2, rows: {} });
   });

@@ -2,7 +2,7 @@
 // short cuts. The server picks a seed per round; client and server build the same hall from it. x runs across, the lift
 // stands in the middle of the front wall (+z) and everybody who steps out looks along the hall towards -z.
 import type { ChoreId, GameId } from "./balance";
-import { CABIN, FINALE_Y, GALLERY, HALL_X, HALL_Z, drawTables, hallY, mulberry32, shuffled, solids, type Box, type ChoreSpot, type Decor, type Level, type Platform, type Ramp, type Secret, type TableSpot, type Zone } from "./level";
+import { CABIN, FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, drawTables, hallY, mulberry32, shuffled, solids, type Box, type ChoreSpot, type Decor, type Level, type Platform, type Ramp, type Secret, type TableSpot, type Zone } from "./level";
 
 type At = [x: number, z: number];
 type Thing = [model: string, x: number, z: number, rot?: number, y?: number];
@@ -133,10 +133,7 @@ export const HALL_IDS = PLANS.map((p) => p.id);
 /** How many tables stand in each hall when so many halls are open, and how many of them on the gallery. */
 export const HALL_TABLES: [all: number, upper: number][] = [[12, 4], [9, 3], [8, 3], [7, 3]];
 
-const FINALE_DECOR: Thing[] = [
-  ["column", -7, -7], ["column", 7, -7], ["column", -7, 7], ["column", 7, 7], ["ship_wheel", 0, -7], ["chandelier", -4.6, 1.2], ["chandelier", 4.6, 1.2],
-  ["treasure_pile", -4, -5], ["treasure_pile", 4, -5], ["globe", -6, 0], ["telescope", 6, 0, 1.6],
-];
+const FINALE_DECOR: Thing[] = [["treasure_pile", -7, -3], ["treasure_pile", 7.2, -6.4], ["globe", -7.4, 2], ["telescope", 7.4, -2, 1.6]];
 
 export function buildLevel(seed: number, section = 0): Level {
   const rnd = mulberry32(seed), halls = section + 1;
@@ -192,6 +189,9 @@ export function buildLevel(seed: number, section = 0): Level {
   platforms.push({ x0: -9, x1: 9, z0: -9, z1: 9, y: FINALE_Y });
   const fin = (x0: number, x1: number, z0: number, z1: number) => walls.push({ x0, x1, z0, z1, y0: FINALE_Y, y1: FINALE_Y + 3 });
   fin(-9.5, -9, -9, 9); fin(9, 9.5, -9, 9); fin(-9, 9, -9.5, -9); fin(-9, 9, 9, 9.5);
+  { const d = GROTTO.desk, f = GROTTO.safe, b = GROTTO.scales;
+    fin(d.x - 1.7, d.x + 1.7, d.z - 0.6, d.z + 0.7); fin(f.x - 1, f.x + 1, f.z - 1, f.z + 0.8); fin(b.x - 0.45, b.x + 0.45, b.z - 0.45, b.z + 0.45);
+    for (const s of [-2.6, 2.6]) walls.push({ x0: b.x + s - 1.1, x1: b.x + s + 1.1, z0: b.z - 0.9, z1: b.z + 0.9, y0: FINALE_Y, y1: FINALE_Y + 1.3 }); }
   for (const [model, x, z, rot] of FINALE_DECOR) decor.push({ model, x, y: FINALE_Y, z, rot: rot ?? 0 });
 
   const y = hallY(section);
@@ -200,7 +200,7 @@ export function buildLevel(seed: number, section = 0): Level {
   return {
     platforms, ramps, walls, rails, tables, chores, decor, modules, zones, bounce, climb, spots, doors, secret, section, halls,
     lift: { x: 3.5, y, z: 13.4 }, bell: { x: -3.2, y, z: 14.2 },
-    spawn: { x: 0, y, z: 10.6 }, finaleSpawn: { x: 0, y: FINALE_Y, z: 4 }, lever: { x: 0, y: FINALE_Y, z: -2 },
+    spawn: { x: 0, y, z: 10.6 }, finaleSpawn: { x: 0, y: FINALE_Y, z: GROTTO.spawnZ }, lever: { x: GROTTO.lever.x, y: FINALE_Y, z: GROTTO.lever.z },
   };
 }
 

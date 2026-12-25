@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.263.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.
+- ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.
+
 ## 3.262.0 – 2026-12-25
 
 ### Neu

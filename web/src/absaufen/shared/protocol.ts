@@ -119,7 +119,7 @@ export interface GameState {
   offers: Offer[]; rerolls: number; line: number;
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number;
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
-  levers: string[]; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
+  levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
   lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
   /** board jobs finished in this round: each one makes the next a little cheaper */ jobs: number;

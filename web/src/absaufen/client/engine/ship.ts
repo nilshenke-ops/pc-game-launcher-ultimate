@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
 import { hasProc, proc } from "./kit";
-import { FINALE_Y, GALLERY, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
+import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
 import { NEAR_SIZE, U, glass, type SolidMaterial } from "./materials";
@@ -74,7 +74,7 @@ export class Ship {
       for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
       add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;
     }
-    if (this.kind === "run") add(0, FINALE_Y + 6, 0, "#FFD9A0", 1.4, 16, 0, 0);
+    if (this.kind === "run") { add(0, FINALE_Y + 5.5, 1, "#FFD9A0", 1.3, 17, 0, 0); add(0, FINALE_Y + 3, -5.5, "#FFC98A", 1, 9, 0, 0); add(6, FINALE_Y + 1.5, 2, "#7FF6E4", 0.8, 7, 0, 0); }
   }
 
   private chunk(parts: { name: string; m: THREE.Matrix4 }[]) {
@@ -104,13 +104,9 @@ export class Ship {
     this.root.add(group);
   }
 
+  /** Muräne's grotto, high above the last hall: her desk, the safe, the scales and two crabs who help. */
   private buildCaptain() {
-    const y = FINALE_Y, parts = [{ name: "floor_captain_hall", m: at(0, y, 0) }, { name: "dome", m: at(0, y, 0) }];
-    for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) {
-      const m = new THREE.Matrix4().makeRotationY((s * Math.PI) / 2).multiply(at(-7.2 + i * 3.6, 0, -9.05, 0, 0.9));
-      m.elements[13] += y;
-      parts.push({ name: "hull_panel", m });
-    }
+    const y = FINALE_Y, d = GROTTO.desk, parts = [{ name: "g_cave", m: at(0, y, 0) }, { name: "office", m: at(d.x, y, d.z, 0, 0.9) }, { name: "crab", m: at(-5.1, y, -2.6, 0.7, 1.7) }, { name: "crab", m: at(5.1, y, -2.6, -0.7, 1.7) }, { name: "giant_shell", m: at(3.6, y, -7.4, Math.PI, 0.9) }];
     for (const d of this.level.decor) if (d.y === y) parts.push({ name: d.model, m: at(d.x, y, d.z, d.rot) });
     this.chunk(parts);
   }

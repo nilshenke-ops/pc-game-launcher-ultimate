@@ -89,12 +89,12 @@ export const fr: Texts = {
   phases: {
     briefingTitle: "Manche {n}", briefingBill: "Facture du jour : {bill}", till: "Dans la caisse : {money}", advance: "Avance : {amount}", advanceNone: "Pas d'avance, vous en avez assez.", tasks: "En passant",
     taskReward: "{n} jeton de laiton chacune",
-    paydayTitle: "Jour de paie", paydayHint: "Tout le monde tire le levier, puis on règle la note.", lever: "Tirer le levier", leverDone: "C'est tiré. Maintenant, tremblez.",
+    stand: "Placez-vous sur l’un des deux boutons.", cheers: "Payé ! Madame Murène recompte en grinçant des dents.", paydayTitle: "Jour de paie", paydayHint: "Tout le monde tire le levier, puis on règle la note.", lever: "Tirer le levier", leverDone: "C'est tiré. Maintenant, tremblez.",
     pulled: "{a} sur {b} ont tiré", enough: "Ça suffit. Il reste {rest}.", missing: "Il manque {missing}.", nextBill: "La prochaine facture sera donc de {bill}.", nextBillWhy: "Sans excédent, elle serait de {bill}.",
     bonus: "Prime d'excédent : {n} de laiton", bonusNext: "À partir de {money} en caisse : {n} de laiton en plus",
     buoyLeft: "La bouée est encore là : vous survivez, mais la caisse est vide.", buoyGone: "La bouée n'est plus là. Sans argent, le navire coule.",
     pawnTitle: "Il manque trois fois rien ? Mets en gage une pièce de ton scaphandre.", pawnFor: "{part} pour {amount}", pawnSure: "Vraiment ? Touche encore", secondsLeft: "{n} s",
-    sinking: "C'est fini.", sinkingText: "Madame Murène fait signe depuis le canot. Elle ne dit pas au revoir, elle agite la facture.",
+    sinking: "C'est fini.", sinkingText: "La trappe s’ouvre. Madame Murène vous salue en agitant la facture.",
     finaleTitle: "Le dernier verre d'air", finaleText: "Toutes les factures sont payées. Vous avez {money}.",
     finalePay: "Payer et partir", finaleCoin: "Tout sur un lancer de pièce", finalePayHint: "Vous emportez l'argent dans le canot.", finaleCoinHint: "Barre : l'argent double. Kraken : tout est perdu. La chance est exactement de 50 contre 50.",
     finaleAll: "La pièce ne vole que si tout le monde est d'accord.", finaleWait: "Canot dans {n} s", coinFor: "pour la pièce", coinAgainst: "pour le canot", coinUp: "Elle vole …", coinWon: "La barre !", coinLost: "Kraken.",
@@ -110,7 +110,7 @@ export const fr: Texts = {
     saved: "Madame Murène : « Ponctuels jusqu'à la fin. Quel ennui. Félicitations. »", rich: "Madame Murène : « Puis-je venir avec vous ? Pour affaires, bien sûr. »",
     sunk: "Madame Murène : « J'enverrai le rappel vers le bas. »", secret: "Madame Murène : « Patrons, où dois-je signer ? »",
   },
-  result: {
+  result: { show: "Voir le bilan", look: "Regarder autour",
     rounds: "Factures payées", wagered: "Misé", won: "Gagné", lost: "Perdu", chores: "Petits boulots faits", quests: "Missions remplies", left: "En caisse", best: "Plus gros gain", bestBy: "{amount} par {name} ({game})", topWin: "Nageoire d'or", topLose: "Plus grosse fuite", topBy: "{name}, {amount}",
     again: "Encore une traversée", waitHost: "{name} peut relancer", leave: "Descendre à terre", credits: "À bord", list: "Vos meilleures traversées sans fin", listRow: "Manche {n}, {money}", album: "Album photo", save: "Enregistrer l'image",
   },

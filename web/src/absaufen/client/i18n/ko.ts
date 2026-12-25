@@ -90,12 +90,12 @@ export const ko: Texts = {
   phases: {
     briefingTitle: "{n}라운드", briefingBill: "오늘의 청구액: {bill}", till: "금고: {money}", advance: "선금: {amount}", advanceNone: "선금 없음, 돈이 충분합니다.", tasks: "덤으로 할 일",
     taskReward: "하나에 {n}마르크",
-    paydayTitle: "지불하는 날", paydayHint: "모두 레버를 당기면 정산합니다.", lever: "레버 당기기", leverDone: "당겼습니다. 이제 떨 차례입니다.",
+    stand: "두 버튼 중 하나 위에 서세요.", cheers: "완납! 곰치 여사가 이를 갈며 다시 세고 있어요.", paydayTitle: "지불하는 날", paydayHint: "모두 레버를 당기면 정산합니다.", lever: "레버 당기기", leverDone: "당겼습니다. 이제 떨 차례입니다.",
     pulled: "{b}명 중 {a}명이 당겼습니다", enough: "충분합니다. 남은 돈: {rest}.", missing: "모자란 돈: {missing}.", nextBill: "다음 청구액: {bill}.", nextBillWhy: "남은 돈이 없었다면 {bill}입니다.",
     bonus: "여윳돈 보너스: {n}마르크", bonusNext: "금고에 {money} 이상이면 {n}마르크 추가",
     buoyLeft: "구명 튜브가 아직 있습니다. 살아남지만 금고는 비게 됩니다.", buoyGone: "구명 튜브는 이제 없습니다. 돈이 없으면 배가 가라앉습니다.",
     pawnTitle: "조금 모자란가요? 잠수복 한 조각을 맡기세요.", pawnFor: "{part}: {amount}", pawnSure: "정말요? 한 번 더 누르세요", secondsLeft: "{n}초",
-    sinking: "끝났습니다.", sinkingText: "곰치 여사가 보트에서 손을 흔듭니다. 작별 인사가 아니라 청구서입니다.",
+    sinking: "끝났습니다.", sinkingText: "바닥문이 열립니다. 곰치 여사가 청구서를 흔들며 배웅합니다.",
     finaleTitle: "마지막 공기 한 잔", finaleText: "청구서를 모두 냈습니다. 남은 돈은 {money}입니다.",
     finalePay: "내고 떠나기", finaleCoin: "동전 하나에 전부", finalePayHint: "돈을 가지고 구명정에 탑니다.", finaleCoinHint: "타륜: 돈이 두 배가 됩니다. 크라켄: 전부 잃습니다. 확률은 정확히 반반입니다.",
     finaleAll: "모두가 찬성해야만 동전을 던집니다.", finaleWait: "보트까지 {n}초", coinFor: "동전 찬성", coinAgainst: "보트 찬성", coinUp: "날아가는 중 …", coinWon: "타륜!", coinLost: "크라켄.",
@@ -111,7 +111,7 @@ export const ko: Texts = {
     saved: "곰치 여사: “끝까지 제때 내셨군요. 지루해라. 축하드립니다.”", rich: "곰치 여사: “저도 같이 가도 될까요? 순전히 업무상으로요.”",
     sunk: "곰치 여사: “독촉장은 아래쪽으로 보내 드리지요.”", secret: "곰치 여사: “사장님들, 어디에 서명하면 될까요?”",
   },
-  result: {
+  result: { show: "결산 보기", look: "둘러보기",
     rounds: "낸 청구서", wagered: "건 돈", won: "딴 돈", lost: "잃은 돈", chores: "끝낸 일", quests: "완수한 의뢰", left: "금고", best: "가장 큰 승리", bestBy: "{name}님, {amount} ({game})", topWin: "황금 지느러미", topLose: "가장 큰 구멍", topBy: "{name}님, {amount}",
     again: "한 번 더 항해", waitHost: "{name}님이 다시 시작할 수 있습니다", leave: "육지로 가기", credits: "함께 탄 사람", list: "최고의 끝없는 항해", listRow: "{n}라운드, {money}", album: "사진첩", save: "그림 저장",
   },

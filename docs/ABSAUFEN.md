@@ -6,8 +6,8 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 1. **Anlegen:** Raum gründen oder allein spielen, Hausregeln festlegen (Rundenzeit, Schwierigkeit, Startmarken, Hafenzeit, ohne Tischlimit, Endlosfahrt). Mit dem Ablegen gelten sie fest.
 2. **Hafen:** Ein begehbares Viertel. Auftrag bei Frau Muräne im Kontor holen, bei Barnabas einkaufen, umziehen, Anzugteile verpfänden oder auslösen, nebenbei angeln, Körbe oder Dosen werfen. Sitzen alle im Beiboot, geht es los.
 3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt. Vor dem Tisch auf einen Knopf schauen und drücken, ein Fenster gibt es nur noch als „Einfache Bedienung“.
-4. **Zahltag:** Alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring.
-5. Alle drei Runden öffnet eine neue Halle: Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor. Der Aufzug verbindet sie. Nach zwölf Runden folgt das Finale: mitnehmen oder alles auf einen Münzwurf.
+4. **Zahltag:** In Muränes Grotte. Die Riesenwaage zeigt Kasse gegen Rechnung, alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring, sonst geht die Falltür auf.
+5. Alle drei Runden öffnet eine neue Halle: Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor. Der Aufzug verbindet sie. Nach zwölf Runden folgt das Finale in der Grotte: auf einen der zwei Bodenknöpfe stellen, mitnehmen oder alles auf einen Münzwurf.
 
 Allein fahren zwei Bordkameraden mit (abschaltbar). Die **Spielwiese** im Menü öffnet jede Halle mit Werkzeugkasten, ohne Erfolge und Spielstände.
 

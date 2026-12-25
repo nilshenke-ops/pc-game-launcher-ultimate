@@ -90,12 +90,12 @@ export const pl: Texts = {
   phases: {
     briefingTitle: "Runda {n}", briefingBill: "Dzisiejszy rachunek: {bill}", till: "W kasie: {money}", advance: "Zaliczka: {amount}", advanceNone: "Bez zaliczki, macie dość.", tasks: "Przy okazji",
     taskReward: "za każde, marki: {n}",
-    paydayTitle: "Dzień zapłaty", paydayHint: "Wszyscy ciągną za dźwignię, potem liczymy.", lever: "Pociągnij dźwignię", leverDone: "Pociągnięta. Teraz drżyj.",
+    stand: "Stańcie na jednym z dwóch przycisków.", cheers: "Zapłacone! Pani Muräne liczy jeszcze raz, zgrzytając zębami.", paydayTitle: "Dzień zapłaty", paydayHint: "Wszyscy ciągną za dźwignię, potem liczymy.", lever: "Pociągnij dźwignię", leverDone: "Pociągnięta. Teraz drżyj.",
     pulled: "Pociągnęło {a} z {b}", enough: "Wystarczy. Zostaje {rest}.", missing: "Brakuje: {missing}.", nextBill: "Następny rachunek: {bill}.", nextBillWhy: "Bez nadwyżki byłoby to {bill}.",
     bonus: "Premia za nadwyżkę, marki: {n}", bonusNext: "Od {money} w kasie, dodatkowe marki: {n}",
     buoyLeft: "Koło ratunkowe jeszcze wisi: przeżyjecie, ale kasa będzie pusta.", buoyGone: "Koła ratunkowego już nie ma. Bez pieniędzy statek tonie.",
     pawnTitle: "Brakuje odrobinę? Zastaw część skafandra.", pawnFor: "{part} za {amount}", pawnSure: "Na pewno? Stuknij jeszcze raz", secondsLeft: "{n} s",
-    sinking: "Już po wszystkim.", sinkingText: "Pani Murena macha z łodzi. Nie na pożegnanie, tylko rachunkiem.",
+    sinking: "Już po wszystkim.", sinkingText: "Otwiera się zapadnia. Pani Murena macha za wami rachunkiem.",
     finaleTitle: "Ostatnia szklanka powietrza", finaleText: "Wszystkie rachunki zapłacone. Macie {money}.",
     finalePay: "Zapłacić i odpłynąć", finaleCoin: "Wszystko na jedną monetę", finalePayHint: "Zabieracie pieniądze do szalupy.", finaleCoinHint: "Ster: pieniądze się podwajają. Kraken: wszystko przepada. Szansa to dokładnie 50 na 50.",
     finaleAll: "Moneta poleci tylko za zgodą wszystkich.", finaleWait: "Łódź za {n} s", coinFor: "za monetą", coinAgainst: "za łodzią", coinUp: "Leci …", coinWon: "Ster!", coinLost: "Kraken.",
@@ -111,7 +111,7 @@ export const pl: Texts = {
     saved: "Pani Murena: „Punktualnie do samego końca. Jakie to nudne. Gratuluję.”", rich: "Pani Murena: „Mogę płynąć z wami? Czysto służbowo.”",
     sunk: "Pani Murena: „Wezwanie do zapłaty wyślę na dół.”", secret: "Pani Murena: „Szefostwo, gdzie mam podpisać?”",
   },
-  result: {
+  result: { show: "Pokaż bilans", look: "Rozejrzyj się",
     rounds: "Zapłacone rachunki", wagered: "Postawiono", won: "Wygrano", lost: "Przegrano", chores: "Wykonane prace", quests: "Wykonane zlecenia", left: "W kasie", best: "Największa wygrana", bestBy: "{amount}, {name} ({game})", topWin: "Złota płetwa", topLose: "Największy przeciek", topBy: "{name}, {amount}",
     again: "Jeszcze jeden rejs", waitHost: "Zacząć od nowa może {name}", leave: "Zejdź na ląd", credits: "Na pokładzie", list: "Wasze najlepsze rejsy bez końca", listRow: "Runda {n}, {money}", album: "Album ze zdjęciami", save: "Zapisz obraz",
   },

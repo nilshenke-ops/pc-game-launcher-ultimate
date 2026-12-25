@@ -398,3 +398,17 @@
   .absaufen .ab-table .ab-chip-all b, .absaufen .ab-table .ab-chip-all b.ab-long { font-size: 15px; letter-spacing: 0; } .absaufen .ab-table .ab-chip-all small { font-size: 15px; letter-spacing: 0; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .absaufen[data-phase="lobby"] .ab-notes { left: max(8px, env(safe-area-inset-left)); transform: none; max-width: min(280px, calc(32vw / var(--z))); justify-items: start; } }
+
+/* the grotto: the world stays in view, what is said sits at the edge */
+.absaufen :is(.ab-brief, .ab-finale, .ab-result).ab-dock, .absaufen .ab-finale.ab-dock { position: absolute; left: 50%; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(620px, calc(96vw / var(--z))); max-height: 46%; overflow: auto; text-align: center; z-index: 5; display: grid; gap: 6px; padding: 10px 16px 12px; background: rgba(8, 18, 24, .9); border: 3px solid var(--brass); border-radius: 18px; animation: none; }
+.absaufen .ab-finale.ab-dock h1 { font-size: 26px; } .absaufen .ab-finale.ab-dock .ab-choice .ab-btn { padding: 8px; } .absaufen .ab-finale.ab-dock small { display: none; }
+.absaufen .ab-pay { left: auto; right: max(10px, env(safe-area-inset-right)); transform: translateY(-50%); width: min(360px, calc(46vw / var(--z))); animation: none; }
+.absaufen .ab-pay h1 { font-size: 30px; } .absaufen .ab-pay .ab-lever { width: 96px; height: 124px; }
+.absaufen .ab-ending { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: min(560px, calc(94vw / var(--z))); text-align: center; z-index: 5; display: grid; gap: 8px; text-shadow: 0 2px 0 var(--ink), 0 0 14px var(--ink); }
+.absaufen .ab-ending h1 { font-size: clamp(34px, calc(6vw / var(--z)), 58px); color: #FFE3A3; } .absaufen .ab-ending.ab-end-sunk h1 { color: var(--bad); } .absaufen .ab-ending .ab-row { justify-content: center; text-shadow: none; }
+/* short screens: the grotto keeps the view, the panels keep only what one needs to decide */
+@media (max-height: 460px) and (orientation: landscape) {
+  .absaufen .ab-pay { gap: 5px; padding-block: 8px 10px; font-size: 14px; } .absaufen .ab-pay h1 { font-size: 22px; } .absaufen .ab-pay .ab-next, .absaufen .ab-pay .ab-next + p { display: none; } .absaufen .ab-pay .ab-lever { width: 80px; height: 100px; }
+  .absaufen .ab-finale.ab-dock { gap: 4px; padding-block: 8px 10px; font-size: 14px; } .absaufen .ab-finale.ab-dock h1 { font-size: 22px; } .absaufen .ab-finale.ab-dock > p:not([role]):nth-of-type(2), .absaufen .ab-finale .ab-choice small, .absaufen .ab-finale .ab-choice svg { display: none; } .absaufen .ab-finale .ab-choice .ab-btn { min-height: 44px; padding: 6px 8px 8px; } .absaufen .ab-finale .ab-choice b { font-size: 16px; }
+}
+@media (max-height: 460px) and (orientation: landscape) { .absaufen .ab-pay { top: 58%; max-height: calc(100% - 76px); } }

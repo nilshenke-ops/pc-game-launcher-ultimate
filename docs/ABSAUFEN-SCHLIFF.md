@@ -26,6 +26,14 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 - [x] Nach einer bezahlten Rechnung: Wimpel, Plakate, Zeitung mit euren Namen. Ab vier Runden dazu Fahnen und roter Teppich (nur per Testaufruf gesehen, nicht in vier gespielten Runden).
 - [x] Alle Stationen bleiben über den Hafenplan mit zwei Klicks erreichbar. Am Handy geprüft. (`hafen-handy.jpg`)
 
+## Muränes Grotte (B)
+
+- [x] Höhle mit Schreibtisch, Riesenwaage, Tresor und zwei Krebsen. (`grotte-zahltag-enden.jpg`)
+- [x] Zahltag in der Welt: Chipberg gegen Gewicht, alle stehen am Hebel; die Anzeige sitzt am Rand.
+- [x] Bezahlt: Konfetti, Muräne schäumt, dann zurück ins Viertel. Nicht bezahlt: Falltür und Wasser. (`grotte-fenster-falltuer.jpg`)
+- [x] Die letzte Entscheidung: zwei große Knöpfe am Boden, auf die man sich stellt. Die Tasten am Bildschirm tragen einen hin.
+- [x] Die vier Enden spielen in der Grotte; man läuft herum, die Bilanz kommt erst auf Wunsch. Im Bild gesehen: „Gerettet“ und „Abgesoffen“; „Reich“ und „Münze“ nutzen dieselbe Szene mit ihren bisherigen Requisiten.
+
 ## Offen
 
 - [ ] Muränes Grotte

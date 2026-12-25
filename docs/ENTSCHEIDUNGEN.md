@@ -152,6 +152,9 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 
 - **Flache Tische werden geneigt statt tiefergelegt,** weil man sonst bei gleicher Augenhöhe weiter nach unten schauen müsste und die Hände das Feld verdecken würden.
 - **Höchstens vier Tischnamen auf einmal,** die angeschauten und nächsten zuerst: Mehr lässt sich nicht ohne Überlappen lesen.
+- **Die Grotte ersetzt den Kapitänssaal** an derselben Stelle, so bleiben Münzwurf, Enden und Speicherstände unverändert.
+- **Nach dem Hebel vergehen vier Sekunden**, bevor es weitergeht, sonst sieht niemand die Waage kippen.
+- **Die Knöpfe am Bildschirm bleiben** neben den Bodenknöpfen, damit Handy und Controller ohne Laufen entscheiden können.
 - **Das Viertel wird im Code gebaut** (`client/engine/quarter.ts`) aus denselben Maßen wie die Wände des Servers, damit Bild und Kollision nicht auseinanderlaufen.
 - **Die Häuser sind an Farbe und Dachzeichen zu erkennen** (Buch, Beutel, Hut, Zahnrad) und brauchen keine Schilder in 14 Sprachen.
 - **Die Möwe würfelt nicht:** Sie kommt in festem Takt, damit sie die Reihenfolge der Zufallszahlen für Karten und Räder nicht verschiebt.

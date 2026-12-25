@@ -4,7 +4,7 @@ import { RoomHost, type Connection } from "../server/host";
 import { GameRoomCore, type RoomSave } from "../server/room";
 import { makeSealer } from "../server/seal";
 import { AbsaufenRoom, handleAbsaufen } from "../server/worker";
-import { firstBill, TIDE } from "../shared/balance";
+import { firstBill, TIDE, TIMING } from "../shared/balance";
 import { PROTOCOL, SAVE_MAX, type ServerMessage } from "../shared/protocol";
 import { setup } from "./helpers";
 import OLD from "./data/saves-3.231.json";
@@ -43,7 +43,7 @@ describe("saved trips", () => {
     g.each({ t: "boat", on: true }); g.run(14); expect(g.room.state.phase).toBe("briefing"); check();
     g.run(9.4); expect(g.room.state.phase).toBe("round"); check();
     g.setMoney(g.room.state.bill * 3); g.each({ t: "interact", target: "bell" }); for (let i = 0; i < 60 && g.room.state.phase === "round"; i++) g.run(1);
-    expect(g.room.state.phase).toBe("payday"); check(); g.each({ t: "lever" }); g.run(1.8);
+    expect(g.room.state.phase).toBe("payday"); check(); g.each({ t: "lever" }); g.run(1.8 + TIMING.paid);
     for (let r = 2; r <= 12; r++) { g.sail(); g.setMoney(g.room.state.bill * 2); g.payday(); }
     expect(g.room.state.phase).toBe("finale"); check();
     g.each({ t: "vote", coin: true }); g.run(0.2); expect(g.room.state.phase).toBe("coin"); check();

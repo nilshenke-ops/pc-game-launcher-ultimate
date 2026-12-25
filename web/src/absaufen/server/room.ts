@@ -4,7 +4,7 @@ import {
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { CANS, HARBOUR, harbourLevel, lobbyLevel } from "../shared/level";
+import { GROTTO, FINALE_Y, CANS, HARBOUR, harbourLevel, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
@@ -225,7 +225,7 @@ export class GameRoomCore extends RoomMates {
       case "tap": this.onTap(p, m.table, m.b, m.i); break;
       case "act": this.onAct(p, m.table, m.a, { n: m.n, nums: m.nums }); break;
       case "lever": this.onLever(p); break;
-      case "vote": if (st.phase === "finale") { st.votes[p.id] = m.coin; this.fx("lever", { pid: p.id }); } break;
+      case "vote": if (st.phase === "finale") this.onVote(p, m.coin); break;
       case "shelf": this.onShelf(p, m.i); break;
       case "checkout": this.onCheckout(p); break;
       case "reroll": this.onReroll(p, m.what); break;
@@ -458,13 +458,14 @@ export class GameRoomCore extends RoomMates {
     for (const id of ["event_leak", "event_safe"]) this.dropEventChore(id);
     this.clearVisitors(); delete st.event; st.auras = [];
     this.phaseUntil = this.now + TIMING.payday;
-    this.payAt = 0;
+    this.payAt = 0; delete st.paidAt;
+    for (const p of this.players.values()) { this.drop(p); this.place(p, this.level.finaleSpawn); }
     this.fx("payday");
   }
 
   private onLever(p: Player) {
     const st = this.st;
-    if (st.phase !== "payday" || st.levers.includes(p.id)) return;
+    if (st.phase !== "payday" || st.paidAt || st.levers.includes(p.id)) return;
     st.levers.push(p.id); this.fx("lever", { pid: p.id });
   }
 
@@ -491,6 +492,12 @@ export class GameRoomCore extends RoomMates {
     }
     const surplus = this.ledger.money;
     st.lastBill = { paid, buoy: !paid, amount, surplus, marks };
+    st.paidAt = this.now; this.phaseUntil = this.now + TIMING.paid; this.dirty = true;
+  }
+  /** After the confetti: on to the next round, to the last decision or to the end. */
+  private moveOn() {
+    const st = this.st, { paid, amount, surplus } = st.lastBill!;
+    delete st.paidAt;
     if (st.round >= ROUNDS && !st.rules.endless) return paid ? this.startFinale() : this.end("saved");
     st.bill = nextBill(amount, surplus, st.round + 1, st.rules.difficulty);
     this.toHarbour(st.round + 1);
@@ -499,12 +506,25 @@ export class GameRoomCore extends RoomMates {
   private startFinale() {
     const st = this.st;
     st.phase = "finale";
-    st.levers = []; st.votes = {}; delete st.coin;
+    st.levers = []; st.votes = {}; delete st.coin; delete st.paidAt;
     this.phaseUntil = this.now + TIMING.finale;
     for (const p of this.players.values()) { this.drop(p); this.place(p, this.level.finaleSpawn); }
     this.fx("finale"); this.keepSoon(0.4);
   }
+  /** A vote is where you stand: the two buttons on the floor, or the two on the screen, which carry you there. */
+  private onVote(p: Player, coin: boolean) {
+    const at = GROTTO.plates[coin ? 1 : 0];
+    this.drop(p); this.put(p, at.x + (((p.order - 1) % 3) - 1) * 0.55, FINALE_Y, at.z + (p.order > 3 ? 0.45 : -0.15));
+    this.st.votes[p.id] = coin; this.fx("lever", { pid: p.id });
+  }
+  private standOnPlates() {
+    for (const p of this.players.values()) {
+      const at = GROTTO.plates.find((g) => Math.hypot(p.body.x - g.x, p.body.z - g.z) < GROTTO.plate && Math.abs(p.body.y - FINALE_Y) < 0.4);
+      if (at && this.st.votes[p.id] !== at.coin && !p.carriedBy.length) { this.st.votes[p.id] = at.coin; this.fx("lever", { pid: p.id }); this.dirty = true; }
+    }
+  }
   private tickFinale() {
+    this.standOnPlates();
     const st = this.st, awake = this.awake(), voted = awake.filter((id) => id in st.votes);
     const coin = voted.length === awake.length && voted.every((id) => st.votes[id]) && this.ledger.money > 0;
     const go = voted.length === awake.length && voted.every((id) => !st.votes[id]);
@@ -562,8 +582,11 @@ export class GameRoomCore extends RoomMates {
       if (st.phase === "briefing" && this.now >= this.phaseUntil) this.startRound();
       else if (st.phase === "round") this.tickRound(dt);
       else if (st.phase === "payday") {
-        if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
-        if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
+        if (st.paidAt) { if (this.now >= this.phaseUntil) this.moveOn(); }
+        else {
+          if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
+          if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
+        }
       } else if (st.phase === "harbour") { this.updateToys(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();

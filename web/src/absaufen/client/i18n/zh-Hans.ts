@@ -89,12 +89,12 @@ export const zhHans: Texts = {
   phases: {
     briefingTitle: "第{n}轮", briefingBill: "今天的账单：{bill}", till: "钱箱里：{money}", advance: "预付金：{amount}", advanceNone: "没有预付金，你们的钱够用。", tasks: "顺手的事",
     taskReward: "每件{n}枚马克",
-    paydayTitle: "付账日", paydayHint: "所有人拉下拉杆，然后结账。", lever: "拉下拉杆", leverDone: "拉好了，现在只能发抖。",
+    stand: "请站到两个按钮中的一个上。", cheers: "付清啦！海鳗夫人咬牙切齿地又数了一遍。", paydayTitle: "付账日", paydayHint: "所有人拉下拉杆，然后结账。", lever: "拉下拉杆", leverDone: "拉好了，现在只能发抖。",
     pulled: "{b}人中已有{a}人拉下", enough: "够了，还剩{rest}。", missing: "还差{missing}。", nextBill: "下一张账单是{bill}。", nextBillWhy: "如果没有余钱，会是{bill}。",
     bonus: "余钱奖励：{n}枚马克", bonusNext: "钱箱达到{money}：再得{n}枚马克",
     buoyLeft: "救生圈还在：你们能活下来，但钱箱会清空。", buoyGone: "救生圈已经没了。没有钱，船就会沉。",
     pawnTitle: "只差一点点？典当潜水服上的一个部件吧。", pawnFor: "{part}换{amount}", pawnSure: "真的吗？再点一次", secondsLeft: "{n}秒",
-    sinking: "到此为止了。", sinkingText: "海鳗夫人在小艇上挥手。不是告别，是在挥账单。",
+    sinking: "到此为止了。", sinkingText: "活板门打开了。海鳗夫人挥着账单目送你们。",
     finaleTitle: "最后一杯空气", finaleText: "所有账单都付清了。你们有{money}。",
     finalePay: "付钱走人", finaleCoin: "全押一枚硬币", finalePayHint: "你们带着钱登上救生艇。", finaleCoinHint: "舵轮：钱翻倍。海怪：全部没了。概率正好一半一半。",
     finaleAll: "只有所有人都同意，才会抛硬币。", finaleWait: "小艇还有{n}秒", coinFor: "赞成抛硬币", coinAgainst: "赞成上小艇", coinUp: "飞起来了 …", coinWon: "舵轮！", coinLost: "海怪。",
@@ -110,7 +110,7 @@ export const zhHans: Texts = {
     saved: "海鳗夫人：“直到最后都准时。真无聊。恭喜。”", rich: "海鳗夫人：“我能一起走吗？纯粹为了公事。”",
     sunk: "海鳗夫人：“催款单我会往下面寄。”", secret: "海鳗夫人：“老板们，我在哪里签字？”",
   },
-  result: {
+  result: { show: "查看账目", look: "四处看看",
     rounds: "付清的账单", wagered: "下注", won: "赢得", lost: "输掉", chores: "完成的零活", quests: "完成的委托", left: "钱箱里", best: "最大一笔赢利", bestBy: "{name}赢得{amount}（{game}）", topWin: "金鱼鳍", topLose: "最大漏洞", topBy: "{name}，{amount}",
     again: "再来一次航程", waitHost: "{name}可以重新开始", leave: "上岸", credits: "船上的人", list: "你们最好的无尽航程", listRow: "第{n}轮，{money}", album: "相册", save: "保存图片",
   },

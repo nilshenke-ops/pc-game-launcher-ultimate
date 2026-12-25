@@ -1,6 +1,6 @@
 // The people: how the others walk, look, wave, fall and hold each other, and what they wear.
 import * as THREE from "three";
-import { EMOTE_TIME, EMOTES, isDuet, type EmoteId } from "../../shared/balance";
+import { TIMING, EMOTE_TIME, EMOTES, isDuet, type EmoteId } from "../../shared/balance";
 import { FINALE_Y, hallOf, inBoat } from "../../shared/level";
 import { FLAG, lookOf, type Look, type PlayerState } from "../../shared/protocol";
 import { fmt, T } from "../i18n";
@@ -160,7 +160,8 @@ export abstract class WorldFigures extends WorldBase {
     const s = ui().state;
     if (s?.phase !== "sinking" && s?.phase !== "coin") return;
     const i = Math.max(0, s.players.findIndex((p) => p.id === id)), n = s.players.length, side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
-    if (s.phase === "sinking") { const w = Stage.flood(s, this.serverNow()) ?? FINALE_Y; o.position.set((i - (n - 1) / 2) * 1.05 + 0.6, w - 1.1 + Math.sin(this.time * 1.8 + i) * 0.07, 1.5 + (i % 2) * 0.5); o.rotation.set(0, Math.PI + (i - n / 2) * 0.12, Math.sin(this.time * 1.4 + i) * 0.06); }
+    if (s.phase === "sinking") { // through the trapdoor, and up again with the water
+      const w = Stage.flood(s, this.serverNow()) ?? FINALE_Y, since = this.serverNow() - (s.phaseUntil - TIMING.sinking), fall = Math.sin(Math.PI * Math.min(1, Math.max(0, since - 0.25) / 1.3)) * 1.7; o.position.set((i - (n - 1) / 2) * 1.05 + 0.6, w - 0.72 + Math.sin(this.time * 1.8 + i) * 0.07 - fall, 1.5 + (i % 2) * 0.5); o.rotation.set(0, Math.PI + (i - n / 2) * 0.12, Math.sin(this.time * 1.4 + i) * 0.06); }
     else { o.position.set(side * (2.3 + k * 1.05), FINALE_Y, -2.2 + k * 0.5); o.rotation.set(0, -side * 1.15, 0); }
   }
   preview(e: EmoteId | null) { this.myEmote = e ?? EMOTES[Math.floor(Math.random() * EMOTES.length)]; this.myEmoteUntil = this.time + 1.6; }

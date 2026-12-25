@@ -82,7 +82,7 @@ export function Payday() {
   const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    <><Replay /><Plate className="ab-pay">
+    <>{s.paidAt ? <div className="ab-caption ab-good" data-testid="paid"><p>{s.lastBill?.paid ? T.phases.cheers : T.phases.buoyGone}</p></div> : null}<Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(s.money)}, ${T.hud.bill} ${money(s.bill)}`}>
         <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{till(s)}</b><b>{money(s.bill)}</b>
@@ -142,19 +142,21 @@ export function Watch() {
 export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
 
 export function Finale() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = crewOf(s.players).filter((p) => !p.asleep), mine = s.votes[you];
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = crewOf(s.players).filter((p) => !p.asleep), mine = s.votes[you], pad = useUi((u) => u.pad);
   return (
-    <Plate className="ab-finale">
+    <div className="ab-finale ab-dock">
       <h1>{T.phases.finaleTitle}</h1>
-      <p className="ab-big">{fmt(T.phases.finaleText, { money: till(s) })}</p>
-      <div className="ab-choice">
-        <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
-        <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
-      </div>
+      <p>{fmt(T.phases.finaleText, { money: till(s) })} <b>{T.phases.stand}</b></p>
+      {!pad && ( // with a controller the figure walks: the two buttons on the floor are the way to choose
+        <div className="ab-choice">
+          <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
+          <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
+        </div>
+      )}
       <p>{T.phases.finaleAll}</p>
       <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={p.id in s.votes ? "ab-on" : ""}><Dot color={p.color} />{p.name}{p.id in s.votes && <small>{s.votes[p.id] ? T.phases.coinFor : T.phases.coinAgainst}</small>}</span>)}</div>
       <p className="ab-small" role="timer">{fmt(T.phases.finaleWait, { n: Math.ceil(left) })}</p>
-    </Plate>
+    </div>
   );
 }
 
@@ -167,7 +169,7 @@ export function Scene() {
 }
 
 export function Result() {
-  const s = useUi((u) => u.state)!, p = useUi(me), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
+  const s = useUi((u) => u.state)!, p = useUi(me), tucked = useUi((u) => u.tucked), pad = useUi((u) => u.pad), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
   const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
   const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
   const rows: [string, string][] = [
@@ -176,6 +178,14 @@ export function Result() {
     ...(top && top[1] > 0 && s.players.length > 1 ? [[T.result.topWin, fmt(T.result.topBy, { name: name(top[0]), amount: top[1] })] as [string, string]] : []),
     ...(low && low[1] < 0 && s.players.length > 1 ? [[T.result.topLose, fmt(T.result.topBy, { name: name(low[0]), amount: low[1] })] as [string, string]] : []),
   ];
+  const again = p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{T.result.again}</Btn> : <p>{fmt(T.result.waitHost, { name: host?.name ?? "" })}</p>;
+  if (tucked && !pad) return ( // first the scene itself: walk about in the grotto, the figures can wait
+    <div className={`ab-ending ab-end-${e}`}>
+      <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
+      <p>{T.endings[e][1]}</p>
+      <div className="ab-row">{again}<Btn data-testid="balance" onClick={() => { setUi({ tucked: false }); game.world?.input.unlock(); }}>{T.result.show}</Btn></div>
+    </div>
+  );
   return (
     <Plate className={`ab-result ab-end-${e}`}>
       <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
@@ -186,7 +196,7 @@ export function Result() {
       <h3>{T.result.credits}</h3>
       <div className="ab-crewline">{s.players.map((x) => <span key={x.id} className="ab-on"><Dot color={x.color} />{x.name}</span>)}</div>
       <Album />
-      <div className="ab-row">{p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{T.result.again}</Btn> : <p>{fmt(T.result.waitHost, { name: host?.name ?? "" })}</p>}
+      <div className="ab-row">{again}{!pad && <Btn onClick={() => setUi({ tucked: true })}>{T.result.look}</Btn>}
         <Btn onClick={() => { leave(); setUi({ screen: "menu" }); game.world?.input.unlock(); }}>{T.result.leave}</Btn></div>
     </Plate>
   );

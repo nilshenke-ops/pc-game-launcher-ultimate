@@ -178,6 +178,7 @@ export class World extends WorldShows {
       if (s.phase === "lobby") patch.explore = false;
       if (HARBOUR_CLOSE.includes(ui().overlay)) patch.overlay = "none";
       if (!["round", "briefing", "harbour"].includes(s.phase)) this.input.unlock();
+      patch.tucked = true;
       if (s.phase === "result" && s.rules.endless && !s.rules.play) { const list = [...settings().endless, { round: s.round, money: s.stats.earned, at: Date.now() }].sort((a, b) => b.round - a.round || b.money - a.money).slice(0, 5); settings().set({ endless: list }); }
       if (s.phase === "result") this.sinkAt = this.time;
     }
