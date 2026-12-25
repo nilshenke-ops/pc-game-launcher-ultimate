@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.263.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion.exe",
+    "size": 175870178,
+    "sha256": "aa718d1499ff150f3d22ba7f794ec935c168f26f8ee94c5c87e75dd1b6e4271a",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.263.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion-3.263.0-win-x64.zip",
+      "size": 152549408,
+      "sha256": "5a6582d845fb5b0bae4a4438794a08d89ad11b21426f1e9032882935dae2b9d6"
+    },
+    "notes": "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters. · ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.",
+        "ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "IOl5p+ahzLQl7TmxqbVmy86Wk8jFqdbtqtArXenxLAXrnA2+zHVySZyymIZIgBHexv9uWw7eg2Fe5NFSIex31g=="
+  },
+  {
     "version": "3.261.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1473,29 +1498,5 @@
       ]
     },
     "signature": "etlHIVQtxZ0NWHP38drLAjll/oJr17bsJvz6Xh5pK3LbiRh1Qgqs9FNJx/vcfuvXkwUT2jDlPzl+fiKPy7GQTw=="
-  },
-  {
-    "version": "3.214.1",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion.exe",
-    "size": 113795572,
-    "sha256": "f43f6df380882ed16b827e471a44ca21959bb764f60460d4d0a131ab38583ea7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.214.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.214.1/PCGameLauncherCompanion-3.214.1-win-x64.zip",
-      "size": 107934257,
-      "sha256": "5aad958e720ab251badd570e984a8aeca226114cf4015f6d9999d91976f6520c"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Große Handys im Querformat und kleine Tablets (900 bis 1023 Pixel breit): Alle Seiten nutzen wieder die volle Breite, statt in einer schmalen Spalte zu kleben."
-      ]
-    },
-    "signature": "Twxg2jgD+FTaItHTiRpOdhcM8+YJNwhwh2WX5En2HYCLEM4LL/ivoAp7WtwjcXh7v6djBXlrJBxn5LTvffno7A=="
   }
 ]

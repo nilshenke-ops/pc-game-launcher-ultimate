@@ -1,30 +1,25 @@
 {
-  "version": "3.261.0",
+  "version": "3.263.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion.exe",
-  "size": 175792354,
-  "sha256": "1d35f6a8bdf94ac870ce3d9a55fea8101469711bcc7634e70782770baeed7825",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion.exe",
+  "size": 175870178,
+  "sha256": "aa718d1499ff150f3d22ba7f794ec935c168f26f8ee94c5c87e75dd1b6e4271a",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.261.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion-3.261.0-win-x64.zip",
-    "size": 152498124,
-    "sha256": "391ff7209254587e03158916b726c90875cc9f6dad735104b6df6a7b91829bd0"
+    "fileName": "PCGameLauncherCompanion-3.263.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion-3.263.0-win-x64.zip",
+    "size": 152549408,
+    "sha256": "5a6582d845fb5b0bae4a4438794a08d89ad11b21426f1e9032882935dae2b9d6"
   },
-  "notes": "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit. · Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot. · Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
+  "notes": "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters. · ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.",
   "changes": {
     "neu": [
-      "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit.",
-      "Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot.",
-      "Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
-      "Gezeitenwerk: Die Schaltglocke schaltet nach einer einfachen Regel, zum Beispiel: Wenn das Lager voller als 80 % ist, geht der Kessel aus.",
-      "Gezeitenwerk: Werkhalle mit 24 neuen Teilen, darunter Hallenspanten, durchsichtige Glasdächer, Balkone, Schiebetüren und Lampen."
+      "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.",
+      "ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden."
     ],
-    "verbessert": [
-      "Gezeitenwerk: Stationen, Verteiler, Masten, Tore und alle Fahrzeuge haben eine neue, eigene Gestalt."
-    ],
+    "verbessert": [],
     "behoben": []
   },
-  "signature": "NXA3MHcVILyLhIX9d26NXOD/Jz2ZPnVoBYSZmp9ZaO+sFDoZkWIJFLAhtaPTlRm64ncrpSm/yaIdyhcHXkGq2g=="
+  "signature": "IOl5p+ahzLQl7TmxqbVmy86Wk8jFqdbtqtArXenxLAXrnA2+zHVySZyymIZIgBHexv9uWw7eg2Fe5NFSIex31g=="
 }
