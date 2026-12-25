@@ -1,31 +1,28 @@
 {
-  "version": "3.256.0",
+  "version": "3.257.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion.exe",
-  "size": 175669986,
-  "sha256": "90f7d17eddc70af4150bc09cc14d1bd7215393fd1de0ef63c62e3a2ff5c293a9",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion.exe",
+  "size": 175672546,
+  "sha256": "9eb38321bcac4264a4d5fd4b683ed584527b80944bd15a8918dcff463698bb33",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.256.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion-3.256.0-win-x64.zip",
-    "size": 152457572,
-    "sha256": "a8503f23745e99d16bc25a5ed9df946ac6086c63198ad8bd4bbfa3d3b55c204e"
+    "fileName": "PCGameLauncherCompanion-3.257.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion-3.257.0-win-x64.zip",
+    "size": 152458562,
+    "sha256": "12228a9d42d404e1989f857f981a30bf68c69a03a53d096839987a8e8556d52a"
   },
-  "notes": "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken. · Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen. · Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
+  "notes": "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams · NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger",
   "changes": {
     "neu": [
-      "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.",
-      "Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.",
-      "Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
-      "Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken."
+      "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams"
     ],
     "verbessert": [
-      "Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.",
-      "Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.",
-      "Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume."
+      "NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger"
     ],
-    "behoben": []
+    "behoben": [
+      "NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen"
+    ]
   },
-  "signature": "i4VWVC0YwZ0JQG1qqfHbfsXCFlpkbxDuEbciJc68SCInC5bogtjiRgYRm16drXVVKMEyyKIdjoRDYZAoV/ldTw=="
+  "signature": "HFDjnLPtYFWyszd03EavFk11rU8LW+5yE6VG22YWvayZv3spz4z40OJKV7wF1P8CnUvA31XQ4PA6jn8DwQ45/w=="
 }

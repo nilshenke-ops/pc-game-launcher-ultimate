@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.257.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion.exe",
+    "size": 175672546,
+    "sha256": "9eb38321bcac4264a4d5fd4b683ed584527b80944bd15a8918dcff463698bb33",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.257.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion-3.257.0-win-x64.zip",
+      "size": 152458562,
+      "sha256": "12228a9d42d404e1989f857f981a30bf68c69a03a53d096839987a8e8556d52a"
+    },
+    "notes": "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams · NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger",
+    "changes": {
+      "neu": [
+        "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams"
+      ],
+      "verbessert": [
+        "NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger"
+      ],
+      "behoben": [
+        "NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen"
+      ]
+    },
+    "signature": "HFDjnLPtYFWyszd03EavFk11rU8LW+5yE6VG22YWvayZv3spz4z40OJKV7wF1P8CnUvA31XQ4PA6jn8DwQ45/w=="
+  },
+  {
     "version": "3.256.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1460,37 +1488,5 @@
       ]
     },
     "signature": "GV7T6V391Xhcb6bdANFCGAyayobKJTldelnXHogjRBQFopM/1dEQqDWxvuCir/LI/B1dHem6GGhw6hnDE5LMgg=="
-  },
-  {
-    "version": "3.210.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.210.0/PCGameLauncherCompanion.exe",
-    "size": 109828492,
-    "sha256": "9caab47a72763f81e86b45e42926675d8797e660c60d332934b6983510ef2e5c",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.210.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.210.0/PCGameLauncherCompanion-3.210.0-win-x64.zip",
-      "size": 104089402,
-      "sha256": "469b546cb92c2233f8df3c75e26762d7cd4ff745f933c4d4d9e57e5a57bc790b"
-    },
-    "notes": "Welt-Raten → „Andere Seiten“: OpenGuessr läuft auf Klick direkt in der Seite. Mit einem Raumcode spielst du ohne Konto mit Leuten, die auf openguessr.com sind; gegen Fremde verlangt OpenGuessr ein kostenloses Konto. · Welt-Raten → „Tagesaufgabe“: jeden Tag fünf Orte, für alle gleich. Der erste Versuch zählt. · Welt-Raten → „Duell“ mit Freunden: alle starten mit 6.000 Leben, wer schlechter rät, verliert den Unterschied.",
-    "changes": {
-      "neu": [
-        "Welt-Raten → „Andere Seiten“: OpenGuessr läuft auf Klick direkt in der Seite. Mit einem Raumcode spielst du ohne Konto mit Leuten, die auf openguessr.com sind; gegen Fremde verlangt OpenGuessr ein kostenloses Konto.",
-        "Welt-Raten → „Tagesaufgabe“: jeden Tag fünf Orte, für alle gleich. Der erste Versuch zählt.",
-        "Welt-Raten → „Duell“ mit Freunden: alle starten mit 6.000 Leben, wer schlechter rät, verliert den Unterschied.",
-        "„Freund herausfordern“: ein Link mit denselben fünf Orten und deinen Punkten."
-      ],
-      "verbessert": [
-        "Welt-Raten sieht komplett neu aus: Startbild mit allen Orten als Lichtpunkte, Karten für die Spielarten, neue Anzeige im Spiel, Zeit als Ring, neue Auflösung und neuer Endstand.",
-        "Die nächste Runde lädt schon, während du das Ergebnis ansiehst.",
-        "Die Karte lässt sich groß festhalten, und das Ergebnis sagt, ob wenigstens das Land stimmte.",
-        "„Ort ansehen“ zeigt den Ort nach der Runde in der Seite, statt Google Maps in einem neuen Tab zu öffnen."
-      ],
-      "behoben": []
-    },
-    "signature": "VP29zhBHbcG1ezD4aHW9yOlbPwFh11Dju8CJp+f8pwnpLNw+o3myY57EXKjD+xob83jh3hEZ1moDSBvXCZRnhA=="
   }
 ]
