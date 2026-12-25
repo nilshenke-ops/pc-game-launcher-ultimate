@@ -46,4 +46,23 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 
 - [ ] Muränes Grotte
 - [x] Wucht am Tisch: eigenes Wahrzeichen je Tisch, große Anzeige, Spannung, Gewinn- und Verlustmoment, Zuschauer – gesehen im Spiel: `docs/bilder/teil3/wucht-am-tisch.jpg`
-- [ ] Gesamtprüfung und Bildrate auf echten Geräten
+- [x] Gesamtprüfung in der Testumgebung: Regeltests, 39 Browser-Tests, Balance, alle 19 Tischarten in vier Größen (`docs/bilder/teil3/tische-1280.jpg`, `tische-handy.jpg`), Rechenleistung (unten)
+- [ ] Bildrate auf echten Geräten (hier gibt es keine Grafikkarte, Anleitung unten)
+
+## Rechenleistung (sechs Personen, gebaute Version, ohne Grafikchip)
+
+| Halle | Zeichenaufrufe | Dreiecke | Rechenzeit je Bild | mit vierfach gebremstem Prozessor |
+| --- | --- | --- | --- | --- |
+| Promenade | 184 | 296.000 | 4,1 ms | 17 ms |
+| Maschinenhalle | 195 | 278.000 | 4,1 ms | 18 ms |
+| Ballsaal | 157 | 278.000 | 4,2 ms | 17 ms |
+| Tiefsee-Tresor | 135 | 267.000 | 4,0 ms | 17 ms |
+
+Teil 2 lag bei 123 bis 199 Zeichenaufrufen, 340.000 bis 426.000 Dreiecken und 5,2 bis 7,5 ms. Gemessen ist nur der Rechenanteil, nicht das Malen der Pixel.
+
+## Bildrate auf dem eigenen Gerät messen
+
+1. Spiel öffnen, Zahnrad oben rechts, Haken bei „Bilder je Sekunde anzeigen“.
+2. Spielwiese starten, in jeder Halle einmal langsam im Kreis drehen und einen Tisch spielen.
+3. Gut: meist 50 bis 60. Unter 30: in den Einstellungen die Grafik eine Stufe niedriger stellen.
+

@@ -9,6 +9,7 @@ import { primitive, type Assets } from "./assets";
 import { PAL, TextSprite, type SolidMaterial } from "./materials";
 import type { Fx } from "./fx";
 import { proc } from "./kit";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { screenOf } from "../../shared/screen";
 
 export interface ViewCtx {
@@ -97,10 +98,12 @@ export abstract class TableView {
   /** The landmark over the back edge, on two brass posts. It stays below the gallery, and on a leaning table it stays upright. */
   private crown(spot: TableSpot, signY: number) {
     const [hx, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.08, lift = (LEAN[spot.game] ?? 0) * (hz - z), y = Math.min(3.55, signY + 0.7) - lift;
-    const put = (name: string, x: number, py: number, tall = 1) => { const m = new THREE.Mesh(this.c.sheets.shared(name, () => proc(name, 0)), this.c.mat); m.position.set(x, py, z); m.scale.y = tall; m.castShadow = true; this.root.add(m); return m; };
-    put(`crown_${spot.game}`, 0, y);
-    for (const s of [-1, 1]) put("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift);
-    const bar = put("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12)); bar.rotation.z = -Math.PI / 2;
+    // landmark, two posts and the bar between them are one piece: one draw call per table
+    const make = () => {
+      const part = (name: string, x: number, py: number, tall = 1, turn = 0) => proc(name, 0).clone().scale(1, tall, 1).rotateZ(turn).translate(x, py, z);
+      return mergeGeometries([part(`crown_${spot.game}`, 0, y), ...[-1, 1].map((s) => part("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift)), part("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12), -Math.PI / 2)]);
+    };
+    const m = new THREE.Mesh(this.c.sheets.shared(`crown_full_${spot.game}_${y.toFixed(2)}`, make), this.c.mat); m.castShadow = true; this.root.add(m);
   }
   protected add(name: string, pivot?: [number, number, number], mat: THREE.Material = this.c.mat): THREE.Mesh {
     const m = new THREE.Mesh(pivot ? this.c.assets.pivoted(name, ...pivot) : this.c.assets.geometry(name), mat);
