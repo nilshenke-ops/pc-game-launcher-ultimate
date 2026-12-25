@@ -8,7 +8,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { FN, GRENADES, MOVE, RESCUE, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
-import type { Act, BuyItem, Config, Ev, Player, Seat } from "../sim/game";
+import type { Act, BuyItem, Config, Ev, Gun, Player, Seat } from "../sim/game";
 import { NetGuest, NetHost } from "../sim/net";
 import type { GuestMsg, HostMsg, NetCfg } from "../sim/net";
 import { AoPass } from "./ao";
@@ -20,21 +20,25 @@ import { goods } from "./infos";
 import { LOOKS } from "./looks";
 import { MapView } from "./mapview";
 import { stormSky } from "./storm";
-import { Actors, ready } from "./actors";
+import { Actors, decoOf, ready } from "./actors";
 import { drawCross } from "./xhair";
 import { Drill, POSES } from "../sim/drill";
 import { Fx, SCREEN } from "./fx";
 import { ViewModel } from "./viewmodel";
 import { Audio } from "./audio";
-import { character } from "./models";
+import { character, figureFile } from "./models";
+import { finish } from "./finishes";
 import type { Settings } from "./settings";
 import { saveSettings } from "./settings";
 import { Pad } from "./pad";
 import { Track } from "./track";
-import { Recorder, addYear } from "./record";
+import { Recorder, addYear, loadRec } from "./record";
 import { RATED } from "../sim/rules";
-import { loadLoadout, loadProfile, saveProfile, tickSkins } from "./skins";
-import type { Profile } from "./skins";
+import { loadLoadout, tickSkins } from "./skins";
+import { lookFor, packDeco, readDeco, readLook } from "../sim/look";
+import type { Wear } from "../sim/look";
+import { KNIVES, dayOf, loadProfile, musicOf, reward, saveProfile, starsFor, wear as wearOf } from "./workshop";
+import type { Profile } from "./workshop";
 
 export type DrillAct = "again" | "back" | "place" | "pose" | "react" | "fly" | "reset";
 /** Keys of the training aids; the own key settings go first. */
@@ -115,11 +119,13 @@ export class Engine {
     this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.09, 0.4, 1.0); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
   }
   private buildShowcase() {
-    const a = character(0, 0), b = character(1, 0);
-    ready(a, "lotse"); ready(b, "brecher");
-    for (const r of [a, b]) { this.scene.add(r.root); this.showcase.push(r.root); }
+    for (const s of this.showcase) this.scene.remove(s); this.showcase = []; const w = this.wear();
+    for (const [f, id] of [[0, "lotse"], [1, "brecher"]] as [0 | 1, WeaponId][]) { const r = character(f, Math.max(0, w.figure[f]), w.patch); ready(r, id, lookFor(w.skins, f, id) ?? 0, lookFor(w.deco, f, id) ?? ""); r.root.visible = this.menuMode; this.scene.add(r.root); this.showcase.push(r.root); }
     this.placeShowcase();
   }
+  private worn = "";
+  /** The two figures in the menu wear what the person has chosen. */
+  private showcaseWear() { const w = this.wear(), k = JSON.stringify([w.figure, w.patch, w.skins, w.deco]); for (const f of [0, 1] as const) weaponReady(figureFile(f, Math.max(0, w.figure[f]))); weaponReady("charms"); const have = k + weaponReady("charms") + [0, 1].map((f) => weaponReady(figureFile(f, Math.max(0, w.figure[f])))); if (have === this.worn) return; this.worn = have; this.buildShowcase(); }
   private placeShowcase() { const m = LOOKS[this.mapId].menu; [m.a, m.b].forEach(([x, z, ry], i) => { const o = this.showcase[i]; if (o) { o.position.set(x, m.y ?? 0, z); o.rotation.y = ry; } }); }
   ao: AoPass | null = null;
   /** Automatic adjustment while the frame rate stays low, one step at a time, dearest and least visible first:
@@ -149,7 +155,7 @@ export class Engine {
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.overlay.width = w * dpr; this.overlay.height = h * dpr; this.octx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (this.composer) { const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); this.bloom?.setSize(s.x, s.y); this.ao?.setSize(s.x, s.y); }
   }
-  ensureAudio() { if (!this.audio) { this.audio = new Audio(this.settings.vol); this.audio.occlude = (x, y, z) => { const c = this.camera.position; return !this.world.los(c.x, c.y, c.z, x, y, z, false); }; this.audio.startAmbience(); } this.audio.resume(); }
+  ensureAudio() { if (!this.audio) { this.audio = new Audio(this.settings.vol); this.audio.occlude = (x, y, z) => { const c = this.camera.position; return !this.world.los(c.x, c.y, c.z, x, y, z, false); }; this.audio.startAmbience(); this.audio.setPack(musicOf(this.profile)); } this.audio.resume(); }
 
   // ---------- lifecycle ----------
   private warmN = 0;
@@ -166,7 +172,7 @@ export class Engine {
   }
   /** Follow a match that runs on another device. */
   startGuest(cfg: NetCfg, id: number, seat: number, fast: (m: GuestMsg) => void, send: (m: GuestMsg) => void) {
-    this.leaveNet(); this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map);
+    this.leaveNet(); this.actors.clear(); this.fx.clearSprays(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map);
     this.guest = new NetGuest(cfg, id, seat, fast, send); this.game = this.guest.g; this.bots = null; this.acc = 0; this.begin(null);
   }
   /** The host is gone: the match goes on from here. `here` = seats still in the room. */
@@ -186,7 +192,7 @@ export class Engine {
   private tick(g: Game) {
     if (this.guest) {
       const n = this.guest; this.me = n.me; if (!n.me) { n.tick(emptyInput(), performance.now() / 1000); this.me = n.me; if (n.me) this.dress(); }
-      else { if (n.turn !== null) { this.yaw = n.turn; this.pitch = 0; n.turn = null; } const side = g.side(n.me); n.tick(this.buildInput(), performance.now() / 1000); if (g.side(n.me) !== side) this.vm.setLook(g.side(n.me), this.profile.glove, this.profile.knife); }
+      else { if (n.turn !== null) { this.yaw = n.turn; this.pitch = 0; n.turn = null; } const side = g.side(n.me); n.tick(this.buildInput(), performance.now() / 1000); if (g.side(n.me) !== side) this.suit(); }
       this.handleEvents(g); return;
     }
     if (this.me && !this.autopilot) { this.me.input = this.buildInput(); if (this.noclip) this.noclipMove(this.me); }
@@ -194,9 +200,11 @@ export class Engine {
     if (this.me?.alive && !wasAlive) { this.yaw = this.me.yaw; this.pitch = 0; }
     if (this.autopilot && this.me) { this.yaw = this.me.yaw; this.pitch = this.me.pitch; } this.handleEvents(g);
   }
-  private dress() { const me = this.me; if (!me || !this.game) return; this.yaw = me.yaw; this.pitch = 0; this.vm.setLook(this.game.side(me), this.profile.glove, this.profile.knife); }
+  private dress() { const me = this.me; if (!me || !this.game) return; this.yaw = me.yaw; this.pitch = 0; this.vm.decoOf = (w, by) => (this.game ? decoOf(this.game, w, by) : ""); this.suit(); }
+  /** Gloves, patch and knife of the side one plays on. */
+  private suit() { const me = this.me, g = this.game; if (!me || !g) return; const s = g.side(me); this.vm.setLook(s, me.wear.glove, lookFor(me.wear.skins, s, "messer") ?? 0, me.wear.patch); }
   private begin(me: Player | null) {
-    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.pings = []; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
+    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.stars = 0; this.pings = []; this.ordersUntil = -1; this.recorder = new Recorder(); this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
   /** Buying goes through here: online the host decides. */
@@ -206,6 +214,12 @@ export class Engine {
   private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
   again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
   auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
+  /** Orders for the bots of the team: the list is open until then (time of the match). */ ordersUntil = -1; orderOn = 0;
+  get canOrder() { const g = this.game, me = this.me; return !!g && !!me && !g.arena && !g.storm && g.cfg.mode !== "train" && g.phase !== "over" && g.players.some((p) => p.bot && p.squad === me.squad); }
+  /** What can be said here: a map with one station needs no choice. */
+  orderList() { return this.world.m.sites.length < 2 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4]; }
+  toggleOrders() { const g = this.game; if (g && this.canOrder) { this.ordersUntil = this.ordersUntil > g.time ? -1 : g.time + 6; this.orderOn = 0; } }
+  giveOrder(i: number) { const n = this.orderList()[i]; if (n === undefined) return; this.team("order", n); this.ordersUntil = -1; }
   /** Ready, time-out, votes, sets. */
   team(a: Act, n = 0) { if (this.game && this.me && this.game.act(this.me, a, n)) this.audio?.play("ui", { vol: 0.5 }); }
   onKick: (seat: number) => void = () => {};
@@ -214,9 +228,9 @@ export class Engine {
   sell(it: BuyItem, forId = -1) { if (this.game && this.me) this.game.sell(this.me, it, forId); }
   startMatch(cfg: Partial<Config>, level: BotLevel) {
     this.leaveNet(); this.acc = 0;
-    this.actors.clear(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map ?? "siel");
+    this.actors.clear(); this.fx.clearSprays(); for (const s of this.showcase) s.visible = false; this.setMap(cfg.map ?? "siel");
     this.game = new Game({ ...cfg, level }); this.bots = cfg.mode === "train" ? null : new BotDirector(this.game, level);
-    this.me = this.game.human(); if (this.me) { this.me.skins = { ...this.skinMap() }; this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) g.skin = this.me.skins[g.id] ?? 0; }
+    this.me = this.game.human(); if (this.me) { this.me.wear = this.wear(); this.me.load = loadLoadout(); if (cfg.mode !== "train" && cfg.mode !== "ladder") this.me.secondary = this.game.newGun(this.me.load[this.game.side(this.me)][0][0], this.me); for (const g of [this.me.primary, this.me.secondary]) if (g) { g.skin = lookFor(this.me.wear.skins, this.game.side(this.me), g.id) ?? 0; g.by = this.me.id; } }
     this.noclip = false; this.drill = cfg.mode === "train" && this.me ? new Drill(this.game, this.me) : null; this.begin(this.me);
   }
   /** Training aids; only there in the training yard. */
@@ -230,10 +244,17 @@ export class Engine {
   }
   /** Let a bot brain drive the local player (browser autotest and attract mode). */
   enableAutopilot() { if (!this.me || !this.bots) return; this.autopilot = true; this.me.bot = true; this.bots.addBrain(this.me); }
-  toMenu() { this.drill = null; this.noclip = false; this.leaveNet(); this.audio?.hush(); this.game = null; this.bots = null; this.me = null; this.menuMode = true; this.actors.clear(); for (const s of this.showcase) s.visible = true; this.audio?.playMusic("menu"); if (document.pointerLockElement) document.exitPointerLock(); }
+  toMenu() { this.drill = null; this.noclip = false; this.leaveNet(); this.audio?.hush(); this.game = null; this.bots = null; this.me = null; this.menuMode = true; this.actors.clear(); this.fx.clearSprays(); this.showcaseWear(); for (const s of this.showcase) s.visible = true; this.audio?.playMusic("menu"); if (document.pointerLockElement) document.exitPointerLock(); }
   destroy() { cancelAnimationFrame(this.raf); this.running = false; this.leaveNet(); this.unbind(); this.audio?.close(); this.renderer.dispose(); this.composer?.dispose(); }
-  skinMap() { const out: Partial<Record<WeaponId, number>> = {}; for (const [k, v] of Object.entries(this.profile.equipped)) out[k as WeaponId] = v; return out; }
-  refreshProfile() { this.profile = loadProfile(); if (this.me && !this.guest) this.me.skins = this.skinMap(); }
+  /** Name of the finish, and whose weapon it is if it belonged to somebody else first. */
+  private lookName(gun: Gun | null | undefined) { if (!gun) return ""; const g = this.game, v = this.viewer(), f = finish(readLook(gun.skin).id), o = gun.by !== undefined && gun.by >= 0 && v && gun.by !== v.id ? g?.byId(gun.by) : null; return (f ? ` | ${this.L(f.name, f.en)}` : "") + (o && (f || o.wear.deco[gun.id]) ? this.L(` (von ${o.name})`, ` (${o.name}'s)`) : ""); }
+  /** What goes into the match: drawn anew every time when favourites are shuffled. */
+  wear(): Wear { const r = loadRec().guns; return wearOf(loadProfile(), (w) => r[w]?.kills ?? 0); }
+  refreshProfile() { this.profile = loadProfile(); this.audio?.setPack(musicOf(this.profile)); if (this.me && !this.guest) { this.me.wear = this.wear(); this.suit(); } this.showcaseWear(); }
+  /** Plays a music pack without taking it: its menu music or one of the short pieces. */
+  audition(n: number, k: "menu" | "start" | "win" | "loss" = "menu") { this.ensureAudio(); const a = this.audio; if (!a) return; a.setPack(n); if (k === "menu") a.playMusic("menu"); else a.sting(k); }
+  /** The counter on the weapon goes up with every kill of its first owner. */
+  private countUp(id: number, w: string) { const g = this.game, p = g?.byId(id), gun = p?.gun(); if (!g || !p || !gun || gun.id !== w || gun.by !== p.id) return; for (const k of [`${g.side(p)}:${w}`, w]) { const t = p.wear.deco[k]; if (t === undefined) continue; const d = readDeco(t); if (d.count >= 0) { d.count++; p.wear.deco[k] = packDeco(d); } return; } }
 
   // ---------- input ----------
   private handlers: [EventTarget, string, EventListener][] = [];
@@ -265,6 +286,8 @@ export class Engine {
       this.keys.add(e.code); this.keyLog.push({ code: e.code, at: this.when(e), down: true });
       if (!this.me) return; const g = this.game;
       if (a === "ready") this.team(g?.warm ? "ready" : "bonus"); if (a === "yes" || a === "no") this.team(a);
+      if (a === "orders") { this.toggleOrders(); return; } if (a === "spray") { this.team("spray"); return; }
+      if (g && this.ordersUntil > g.time) { const n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code); if (n) { this.giveOrder(Number(n[1]) - 1); return; } }
       if (g?.sets && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
@@ -474,6 +497,7 @@ export class Engine {
         this.actors.onHit(e.victim); break;
       }
       case "kill": {
+        if (e.killer !== e.victim) this.countUp(e.killer, e.w);
         const k = g.byId(e.killer), v = g.byId(e.victim)!;
         this.killfeed.unshift({ t: g.time, killer: k ? k.name : "", kTeam: k ? g.side(k) : -1, victim: v.name, vTeam: g.side(v), w: e.w, head: e.head, wall: e.wall, how: e.how ?? 0, help: e.assist >= 0 ? g.byId(e.assist)?.name ?? "" : "", me: mine(e.killer) || mine(e.victim) }); this.killfeed = this.killfeed.slice(0, 6);
         if (mine(e.killer) && e.killer !== e.victim) { a?.play("kill", { vol: 0.5 }); this.buzz(22, 0.2, 0.7); this.xpGain += 20; }
@@ -540,12 +564,13 @@ export class Engine {
       case "vote": if (me && g.byId(e.id)?.squad === me.squad) a?.play("ui", { vol: 0.8 }); break;
       case "voted": this.radio.unshift({ t: g.time, who: "", text: e.ok ? this.L("Abstimmung angenommen.", "Vote passed.") : this.L("Abstimmung abgelehnt.", "Vote failed."), team: false }); break;
       case "kicked": { const p = g.byId(e.id); if (this.host && p && p.seat >= 0) this.onKick(p.seat); break; }
-      case "half": this.radio.unshift({ t: g.time, who: "", text: this.L("Seitenwechsel!", "Switching sides!"), team: false }); if (me) this.vm.setLook(g.side(me), this.profile.glove, this.profile.knife); break;
+      case "half": this.radio.unshift({ t: g.time, who: "", text: this.L("Seitenwechsel!", "Switching sides!"), team: false }); this.suit(); break;
       case "overtime": this.radio.unshift({ t: g.time, who: "", text: this.L("Verlängerung! Jeder startet mit 10 000.", "Overtime! Everyone starts with 10,000."), team: false }); break;
-      case "matchEnd": { this.xpGain += 150; if (me && g.won(me)) this.xpGain += 150; this.commitXp(); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
+      case "matchEnd": { this.xpGain += 150; if (me && g.won(me)) this.xpGain += 150; this.commitXp(); if (me) this.payStars(g, me); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
       case "radio": { const p = g.byId(e.id); if (!p) break; if (me && (g.ffa || p.squad !== me.squad) && e.text.indexOf("Gegner") < 0 && !/ausgeschaltet|abgeschaltet|ausgelöst|hält/.test(e.text)) break; this.radio.unshift({ t: g.time, who: p.name, text: this.L(e.text, e.en), team: true }); this.radio = this.radio.slice(0, 5); if (!g.ffa) a?.say(this.L(e.text, e.en), this.settings.lang, p.id); break; }
       case "buy": if (mine(e.id) || (e.to !== undefined && mine(e.to))) a?.play("buy", { vol: 0.5 }); if (e.to !== undefined && me) { const p = g.byId(e.id), q = g.byId(e.to); if (p && q && p.squad === me.squad) { const n = (en: boolean) => goods(e.item, en); this.say(p.name, mine(e.to) ? this.L(`${n(false)} für dich!`, `${n(true)} for you!`) : this.L(`${n(false)} für ${q.name}`, `${n(true)} for ${q.name}`)); } } break;
       case "wish": { const p = g.byId(e.id); if (p && me && p.squad === me.squad) { this.say(p.name, this.L(`Kann mir jemand kaufen: ${goods(e.item, false)}?`, `Can somebody buy me: ${goods(e.item, true)}?`)); if (!mine(e.id)) a?.play("ui", { vol: 0.5 }); } break; }
+      case "spray": this.fx.spray(e.id, e.e, e.x, e.y, e.z, e.nx, e.ny, e.nz); a?.play("spray", { x: e.x, y: e.y, z: e.z, vol: 1, range: 24 }); break;
       case "ping": {
         const p = g.byId(e.id); if (!p || !me || g.enemies(me, p)) break; const zn = g.world.zoneName(e.x, e.z, false, e.y), en = g.world.zoneName(e.x, e.z, true, e.y), foe = e.foe >= 0;
         this.pings = this.pings.filter((q) => q.name !== p.name || q.foe !== foe); this.pings.push({ t: g.time, x: e.x, y: e.y, z: e.z, foe, name: p.name }); a?.play("beep", { vol: 0.35, rate: foe ? 0.8 : 1.3 });
@@ -562,6 +587,8 @@ export class Engine {
   abandon() { if (this.game && this.me) this.recorder.leave(this.game, this.me); }
   losesByLeaving() { const g = this.game; return !!g && !g.warm && g.phase !== "over" && RATED.includes(g.cfg.mode) && this.recorder.s.rounds > 0; }
   commitXp() { if (this.xpGain > 0) { addYear(this.xpGain); this.profile = loadProfile(); this.profile.xp += this.xpGain; saveProfile(this.profile); this.xpGain = 0; } }
+  /** Stars of the finished match, for the workshop. */ stars = 0;
+  private payStars(g: Game, me: Player) { if (g.cfg.mode === "train" || g.cfg.mode === "custom" || this.stars) return; const best = !g.players.some((p) => p !== me && p.squad === me.squad && p.points > me.points); this.stars = starsFor(g.arena ? (g.time / 60) * 2 : g.round, g.won(me), best && !g.ffa); this.profile = reward(loadProfile(), this.stars, dayOf()); saveProfile(this.profile); }
   private markHit(x: number, y: number, z: number) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3030 })); m.position.set(x, y, z); this.scene.add(m); this.hitMarks.push(m); if (this.hitMarks.length > 80) this.scene.remove(this.hitMarks.shift()!); }
 
   // ---------- console ----------
@@ -710,10 +737,11 @@ export class Engine {
       vote: g.vote && g.vote.squad === me.squad ? { kind: g.vote.kind, by: g.byId(g.vote.by)?.name ?? "", target: g.byId(g.vote.target)?.name ?? "", yes: g.vote.yes.length, no: g.vote.no.length, left: Math.max(0, g.vote.end - g.time), can: !g.vote.yes.includes(me.id) && !g.vote.no.includes(me.id) && g.vote.target !== me.id } : null,
       bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.sets && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
+      orders: this.canOrder ? { open: this.ordersUntil > g.time, list: this.orderList(), on: this.orderOn } : null,
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,
-      perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? d.name : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
+      perMag: d ? (d.shellReload ? 1 : d.mag) : 0, quiet: v.relQuiet, fn: d?.fn && gun ? (d.fn === "burst" ? (gun.fn ? this.L("Feuerstoß", "Burst") : "") : gun.fn ? this.L("ohne Dämpfer", "unsilenced") : "") : "", weapon: d ? (gun!.id === "messer" ? this.L(KNIVES[readLook(gun!.skin).form]?.name ?? d.name, KNIVES[readLook(gun!.skin).form]?.en ?? d.name) : d.name) + this.lookName(gun) : v.slot === 4 ? (v.nade ? GRENADES[v.nade].name : "") : v.slot === 5 ? "Resonator" : "", kind: d?.kind ?? "", ammo: gun && d && d.mag ? gun.ammo : -1, reserve: gun && d && d.mag ? gun.reserve : -1, mag: d?.mag ?? 0, reloading: v.reloading,
       slot: v.slot, primary: v.primary ? WEAPONS[v.primary.id].name : "", secondary: v.secondary ? WEAPONS[v.secondary.id].name : "", nades: [...v.nades], resonator: v.resonator,
       storm: g.plot ? { front: g.front, of: g.row.length, final: g.final, name: this.settings.lang === "en" ? g.plot.en : g.plot.name, owner: g.tower.owner, by: g.tower.by, take: g.tower.take, both: g.tower.both, mine: me.squad, on: me.alive && g.onTower(me) } : null,
       zone: g.world.zoneName(v.x, v.z, this.settings.lang === "en", v.y), flood, res: g.res.state, held: g.captives.map((q) => ({ site: q.site, state: !q.seen && g.side(me) === 0 && q.state === "wait" ? "lost" as const : q.state === "carried" && g.side(me) === 1 ? "gone" as const : q.state })), carry: me.carry >= 0, captiveHere: !!g.captiveAt(me), resSite: g.res.site,

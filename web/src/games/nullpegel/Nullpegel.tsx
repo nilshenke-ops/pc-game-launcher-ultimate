@@ -1,10 +1,8 @@
 // NULLPEGEL – taktischer 5-gegen-5-Shooter im Browser. React owns menus and the HUD; the Engine owns rendering and the simulation.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BOT_LEVELS, GRENADES, MAX_GRENADES, POOL, WEAPONS } from "./sim/data";
 import type { BotLevel, Loadout, WeaponId } from "./sim/data";
 import type { MapId } from "./sim/map";
@@ -18,10 +16,12 @@ import { drawCross, fromCode, SHAPES, toCode } from "./client/xhair";
 import { LoadoutView } from "./Loadout";
 import { ACTION_LABEL, DEFAULTS, DEFAULT_KEYS, keyName, loadSettings, saveSettings } from "./client/settings";
 import type { Action, Settings } from "./client/settings";
-import { GLOVES, KNIVES, SKINS, TIER_COLOR, TIER_EN, loadLoadout, loadProfile, saveProfile, tickSkins } from "./client/skins";
-import type { Profile } from "./client/skins";
-import { weaponModel } from "./client/models";
-import { loadAssets, weaponReady } from "./client/assets";
+import { loadLoadout } from "./client/skins";
+import { THINGS, loadProfile, saveProfile } from "./client/workshop";
+import type { Profile } from "./client/workshop";
+import { Workshop } from "./Workshop";
+import { noWear } from "./sim/look";
+import { loadAssets } from "./client/assets";
 import { getLanguage } from "../../lib/i18n";
 import { TaskList } from "./Tasks";
 import { MODE_NAME, Tick, level } from "./ui";
@@ -77,7 +77,7 @@ export default function Nullpegel() {
   const [glFail, setGlFail] = useState(false);
   const L = useCallback((de: string, en: string) => (settings.lang === "en" ? en : de), [settings.lang]);
   const net = useOnline({
-    eng, skins: () => eng.current?.skinMap() ?? {}, L,
+    eng, wear: () => eng.current?.wear() ?? noWear(), L,
     prepare: () => { let e = eng.current; if (e && e.settings.quality !== settingsRef.current.quality) { build(); e = eng.current; } setXpBefore(loadProfile().xp); return e; },
     onGame: () => { const e = eng.current; if (!e) return; setScreen("game"); setStarted(touch); setPaused(false); setBuyOpen(false); setScoreOpen(false); setConsoleOpen(false); setHud(e.hud()); if (!touch) e.paused = true; else e.ensureAudio(); },
     onLobby: () => { eng.current?.commitXp(); eng.current?.toMenu(); setPaused(false); setBuyOpen(false); setConsoleOpen(false); setScoreOpen(false); setProfile(loadProfile()); setScreen("online"); },
@@ -167,7 +167,7 @@ export default function Nullpegel() {
       {load === 1 && screen === "menu" && <MainMenu L={L} profile={profile} onPlay={() => setScreen("play")} onTrain={() => { setSetup({ ...setup, mode: "train", map: mapFor("train", setup.map) }); setScreen("play"); }} onInv={() => setScreen("inventory")} onLoadout={() => setScreen("loadout")} onCareer={() => setScreen("career")} onSettings={() => setScreen("settings")} onOnline={() => setScreen("online")} onQuit={leave} lang={settings.lang} openStore={loc.search.includes("laden=1")} />}
       {load === 1 && screen === "online" && <Lobby L={L} net={net} invited={invited} onBack={() => { net.leave(); setScreen("menu"); }} />}
       {screen === "play" && <PlaySetup L={L} setup={setup} setSetup={setSetup} onBack={() => { eng.current?.setMap(setup.map); setScreen("menu"); }} onStart={startMatch} />}
-      {screen === "inventory" && <Inventory L={L} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} lang={settings.lang} />}
+      {screen === "inventory" && <Workshop L={L} eng={eng} profile={profile} setProfile={(p) => { setProfile(p); saveProfile(p); eng.current?.refreshProfile(); }} onBack={() => setScreen("menu")} map={eng.current?.mapId ?? "siel"} />}
       {screen === "career" && <CareerView L={L} onBack={() => setScreen("menu")} />}
       {screen === "draft" && draft && <DraftView L={L} d={draft.d} left={draft.left} mine={0} onMap={(m) => draftRun.current?.map(0, m)} onSide={(v) => draftRun.current?.side(0, v)} onBack={() => { endDraft(); setScreen("play"); }} />}
       {net.draft && <DraftView L={L} d={net.draft.d} left={net.draft.left} mine={net.teams[net.room.seat] ?? -1} onMap={net.pickMap} onSide={net.pickSide} onBack={net.isHost ? net.stopDraft : () => { toMenu(); }} people={[0, 1].map((q) => net.room.peers.filter((p) => net.teams[p.seat] === q).map((p) => p.name)) as [string[], string[]]} />}
@@ -205,7 +205,7 @@ function MainMenu({ L, profile, onPlay, onTrain, onInv, onLoadout, onCareer, onS
           <button className="np-btn big primary" onClick={onPlay}>{L("Spielen", "Play")}<small>{L("Match gegen Bots", "Match vs bots")}</small></button>
           <button className="np-btn big" onClick={onOnline}>{L("Mit Freunden", "With friends")}<small>{L("Online, 2 bis 8 Leute, Bots füllen auf", "Online, 2 to 8 people, bots fill up")}</small></button>
           <button className="np-btn big" onClick={onTrain}>{L("Training", "Training")}<small>{L("Ziele, Rückstoß, Bojen", "Targets, recoil, grenades")}</small></button>
-          <button className="np-btn big" onClick={onInv}>{L("Inventar", "Inventory")}<small>{L("Lackierungen, Messer, Handschuhe", "Finishes, knives, gloves")}</small></button>
+          <button className="np-btn big" onClick={onInv}>{L("Inventar", "Inventory")}<small>{L("Lackierungen, Messer, Figuren, Werkstatt", "Finishes, knives, figures, workshop")}</small></button>
           <button className="np-btn big" onClick={onLoadout}>{L("Waffenauswahl", "Weapon selection")}<small>{L("15 Waffen je Seite fürs Kaufmenü", "15 weapons per side for the buy menu")}</small></button>
           <button className="np-btn big" onClick={onCareer}>{L("Karriere", "Career")}<small>{L("Rang, Statistik, Verlauf, Erfolge", "Rank, statistics, history, awards")}</small></button>
           <button className="np-btn big" onClick={onSettings}>{L("Einstellungen", "Settings")}<small>{L("Steuerung, Grafik, Ton, Fadenkreuz", "Controls, graphics, audio, crosshair")}</small></button>
@@ -447,7 +447,7 @@ function MatchOver({ L, eng, xpBefore, onAgain, againLabel, onMenu, lang }: { L:
   const g = eng.current?.game, me = eng.current?.me, p = loadProfile();
   if (!g || !me) return null;
   const dm = g.ffa, won = g.won(me), draw = !dm && g.gaveUp < 0 && g.score[0] === g.score[1], place = g.place(me);
-  const unlocks = [...SKINS.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...KNIVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name), ...GLOVES.filter((s) => s.xp > xpBefore && s.xp <= p.xp).map((s) => lang === "en" ? s.en : s.name)];
+  const unlocks = THINGS.filter((t) => t.xp !== undefined && t.xp > xpBefore && t.xp <= p.xp && !p.own.includes(t.key)).map((t) => (lang === "en" ? t.en : t.name)), stars = eng.current?.stars ?? 0;
   const st = me.stats, res = eng.current?.recorder.result;
   return (
     <div className="np-dim"><div className={`np-panel np-over ${won ? "win" : draw || dm ? "draw" : "loss"}`}>
@@ -458,7 +458,7 @@ function MatchOver({ L, eng, xpBefore, onAgain, againLabel, onMenu, lang }: { L:
         <div><b>{st.kills}</b><small>{L("Ausgeschaltet", "Kills")}</small></div><div><b>{st.deaths}</b><small>{L("Tode", "Deaths")}</small></div><div><b>{st.assists}</b><small>{L("Vorlagen", "Assists")}</small></div>
         <div><b>{st.kills ? Math.round(st.hs / st.kills * 100) : 0}%</b><small>{L("Kopftreffer", "Headshots")}</small></div><div><b>{Math.round(st.damage / Math.max(1, g.round))}</b><small>{g.arena ? L("Schaden", "Damage") : L("Schaden/Runde", "Damage/round")}</small></div>{g.arena ? <div><b>{place}</b><small>{L("Platz", "Place")}</small></div> : <div><b>{st.mvp}</b><small>MVP</small></div>}
       </div>
-      <div className="np-xp"><span>+{p.xp - xpBefore} XP</span><div className="np-bar"><i style={{ width: `${Math.round(level(p.xp).k * 100)}%` }} /></div><small>{L(`Stufe ${level(p.xp).lvl}`, `Level ${level(p.xp).lvl}`)}</small></div>
+      <div className="np-xp"><span>+{p.xp - xpBefore} XP{stars > 0 && <em className="np-stars" title={L("Für die Werkstatt", "For the workshop")}>+{stars} ★</em>}</span><div className="np-bar"><i style={{ width: `${Math.round(level(p.xp).k * 100)}%` }} /></div><small>{L(`Stufe ${level(p.xp).lvl}`, `Level ${level(p.xp).lvl}`)}</small></div>
       {res && <RankChange L={L} res={res} />}
       {res && res.news.length > 0 && <div className="np-unlocks"><div className="np-kicker">{L("Neue Erfolge", "New awards")}</div>{res.news.map((id) => <span key={id} className="np-chip gold">{awardName(id, L)}</span>)}</div>}
       <TaskList L={L} />
@@ -628,61 +628,6 @@ function CrosshairEditor({ L, s, set }: { L: (d: string, e: string) => string; s
   </div>;
 }
 
-// ---------------------------------------------------------------- inventory with 3D preview
-const INV_WEAPONS: WeaponId[] = (Object.keys(WEAPONS) as WeaponId[]).filter((w) => w !== "messer" && w !== "zitterrochen");
-/** The paint every weapon comes with, then the unlockable finishes. */
-const FINISHES: typeof SKINS = [{ ...SKINS[0], id: 0, name: "Werkslack", en: "Factory paint", xp: 0 }, ...SKINS];
-function Inventory({ L, profile, setProfile, onBack, lang }: { L: (d: string, e: string) => string; profile: Profile; setProfile: (p: Profile) => void; onBack: () => void; lang: string }) {
-  const [wid, setWid] = useState<WeaponId>("lotse"), [skin, setSkin] = useState(profile.equipped[wid] ?? 0);
-  const ref = useRef<HTMLCanvasElement>(null), view = useRef<{ r: THREE.WebGLRenderer; s: THREE.Scene; c: THREE.PerspectiveCamera; holder: THREE.Group } | null>(null);
-  const drag = useRef({ on: false, x: 0, rot: 0.6, vel: 0 }), [wait, setWait] = useState(0);
-  useEffect(() => setSkin(profile.equipped[wid] ?? 0), [wid]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const cv = ref.current; if (!cv) return;
-    let r: THREE.WebGLRenderer; try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { return; }
-    r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace;
-    const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-    const key = new THREE.DirectionalLight(0xfff0dc, 4.2); key.position.set(-1.6, 3, 2.6); s.add(key); const rim = new THREE.DirectionalLight(0xffc890, 3); rim.position.set(2, 1, -2); s.add(rim);
-    const c = new THREE.PerspectiveCamera(30, 1, 0.01, 20); c.position.set(0, 0.12, 1.55); c.lookAt(0, 0, 0);
-    const holder = new THREE.Group(); s.add(holder); view.current = { r, s, c, holder };
-    let raf = 0; const loop = (t: number) => {
-      raf = requestAnimationFrame(loop); const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * r.getPixelRatio())) { r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); }
-      const d = drag.current; if (!d.on) { d.vel *= 0.95; d.rot += d.vel + 0.004; } holder.rotation.y = d.rot; holder.rotation.x = 0.08 + Math.sin(t / 1800) * 0.06; holder.scale.setScalar(Math.min(1.35, Math.max(0.5, 0.86 * c.aspect))); tickSkins(t / 1000); r.render(s, c);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); r.dispose(); view.current = null; };
-  }, []);
-  useEffect(() => {
-    const v = view.current; if (!v) return; v.holder.clear();
-    if (!weaponReady(wid)) { const id = setTimeout(() => setWait((n) => n + 1), 120); return () => clearTimeout(id); } // its file is being unpacked
-    const m = weaponModel(wid, skin, (profile.seeds[wid] ?? 0.37)); const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
-    m.position.sub(ctr); const k = 0.9 / Math.max(size.x, size.y, size.z); const g = new THREE.Group(); g.add(m); g.scale.setScalar(k); g.rotation.y = Math.PI / 2; v.holder.add(g);
-  }, [wid, skin, profile.seeds, wait]);
-  const sk = FINISHES.find((x) => x.id === skin) ?? FINISHES[0], open = profile.xp >= sk.xp, equipped = (profile.equipped[wid] ?? 0) === skin;
-  return (
-    <div className="np-screen">
-      <div className="np-panel np-inv">
-        <header><h2>{L("Inventar", "Inventory")}</h2><span className="np-chip">{profile.xp} XP</span></header>
-        <div className="np-inv-body">
-          <div className="np-inv-list">{INV_WEAPONS.map((w) => <button key={w} className={w === wid ? "on" : ""} onClick={() => setWid(w)}>{icon(w) && <img className="np-ico" src={icon(w)} alt="" />}{WEAPONS[w].name}<small>{KIND_LABEL[WEAPONS[w].kind][lang === "en" ? 1 : 0]} · {FINISHES.find((x) => x.id === (profile.equipped[w] ?? 0))?.[lang === "en" ? "en" : "name"]}</small></button>)}</div>
-          <div className="np-inv-stage">
-            <canvas ref={ref} className="np-inv-canvas" onPointerDown={(e) => { drag.current.on = true; drag.current.x = e.clientX; (e.target as Element).setPointerCapture(e.pointerId); }} onPointerMove={(e) => { const d = drag.current; if (!d.on) return; const dx = (e.clientX - d.x) * 0.01; d.rot += dx; d.vel = dx; d.x = e.clientX; }} onPointerUp={() => { drag.current.on = false; }} />
-            <div className="np-inv-info"><b>{WEAPONS[wid].name} | {lang === "en" ? sk.en : sk.name}</b><span style={{ color: TIER_COLOR[sk.tier] }}>{lang === "en" ? TIER_EN[sk.tier] : sk.tier}{sk.animated ? L(" · bewegt", " · animated") : ""}</span>
-              {open ? <button className="np-btn primary sm" disabled={equipped} onClick={() => setProfile({ ...profile, equipped: { ...profile.equipped, [wid]: skin } })}>{equipped ? L("Ausgerüstet", "Equipped") : L("Ausrüsten", "Equip")}</button> : <span className="np-chip">{L(`Ab ${sk.xp} XP`, `From ${sk.xp} XP`)}</span>}
-              <small className="np-muted">{L("Ziehen zum Drehen", "Drag to rotate")}</small></div>
-          </div>
-          <div className="np-inv-skins">{FINISHES.map((x) => <button key={x.id} className={`${x.id === skin ? "on" : ""} ${profile.xp >= x.xp ? "" : "locked"}`} style={{ "--tc": TIER_COLOR[x.tier] } as CSSProperties} onClick={() => setSkin(x.id)}><b>{lang === "en" ? x.en : x.name}</b><small>{profile.xp >= x.xp ? (lang === "en" ? TIER_EN[x.tier] : x.tier) : `${x.xp} XP`}</small></button>)}</div>
-        </div>
-        <div className="np-inv-extra">
-          <div><div className="np-kicker">{L("Messer", "Knife")}</div><div className="np-seg">{KNIVES.map((k) => <button key={k.id} className={profile.knife === k.id ? "on" : ""} disabled={profile.xp < k.xp} onClick={() => setProfile({ ...profile, knife: k.id })}>{lang === "en" ? k.en : k.name}<small>{profile.xp < k.xp ? `${k.xp} XP` : ""}</small></button>)}</div></div>
-          <div><div className="np-kicker">{L("Handschuhe", "Gloves")}</div><div className="np-seg">{GLOVES.map((k) => <button key={k.id} className={profile.glove === k.id ? "on" : ""} disabled={profile.xp < k.xp} onClick={() => setProfile({ ...profile, glove: k.id })}>{lang === "en" ? k.en : k.name}<small>{profile.xp < k.xp ? `${k.xp} XP` : ""}</small></button>)}</div></div>
-        </div>
-        <footer><span className="np-muted">{L("XP gibt es für jedes Match: Treffer, Runden, Siege. Alles bleibt auf diesem Gerät.", "XP comes from every match: kills, rounds, wins. Everything stays on this device.")}</span><button className="np-btn primary" data-back onClick={onBack}>{L("Fertig", "Done")}</button></footer>
-      </div>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- touch controls
 function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.MutableRefObject<Engine | null>; s: Settings; onBuy: () => void; onScore: (v: boolean) => void; onPause: () => void; h: Hud }) {
   const stick = useRef<{ id: number; x: number; y: number } | null>(null), look = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -708,6 +653,7 @@ function TouchControls({ eng, s, onBuy, onScore, onPause, h }: { eng: React.Muta
         {btn("R", "reload", ...hold("reload"))}
         {btn("E", "use", ...hold("use"))}
         {!h.ffa && h.mode !== "train" && btn("◆", "ping", () => eng.current?.point())}
+        {h.orders && btn("☰", "orders", () => eng.current?.toggleOrders())}
         {btn("⇄", "swap", () => { const e = eng.current, me = e?.me; if (!e || !me) return; const order = [1, 2, 3, 6, 4, 5].filter((x) => x === 6 ? !!me.shock : x === 1 ? !!me.primary : x === 2 ? !!me.secondary : x === 4 ? me.nades.length > 0 : x === 5 ? me.resonator : true); e.pendingSlot = order[(order.indexOf(me.slot) + 1) % order.length]; if (e.pendingSlot === 4 && me.nades.length) me.input.nade = me.nades[0]; })}
       </div>
       <div className="np-tmenu">

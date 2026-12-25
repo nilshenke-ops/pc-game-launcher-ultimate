@@ -26,9 +26,11 @@ export class Pad {
       const l = Math.hypot(rx, ry); this.full = l > 0.97 ? this.full + dt : 0; const v = l ? Math.pow(l, 0.75) * 3.3 * e.settings.padSens * (this.full > 0.2 ? 1.4 : 1) * (e.isScoped() ? 0.36 : 1) * e.slow() : 0;
       if (l) e.turn(-rx * v * dt, -ry * v * 0.62 * dt * (e.settings.invertY ? -1 : 1));
       if (me && !me.alive) { if (hit(B.a) || hit(B.rt)) e.nextSpectate(); if (hit(B.rb)) e.team("takeover", e.spectate); }
-      else if (me) {
+      else if (me && e.ordersUntil > (e.game?.time ?? 0)) { // the list of orders is open
+        const n = e.orderList().length; if (hit(B.down)) e.orderOn = (e.orderOn + 1) % n; if (hit(B.up)) e.orderOn = (e.orderOn + n - 1) % n; if (hit(B.right) || hit(B.y)) e.giveOrder(e.orderOn); if (hit(B.left) || hit(B.r3)) e.ordersUntil = -1;
+      } else if (me) {
         if (hit(B.y)) e.pendingSlot = me.slot === 1 && me.secondary ? 2 : me.primary ? 1 : me.secondary ? 2 : 3;
-        if (hit(B.lb)) e.nextNade(); if (hit(B.down)) e.pendingSlot = me.slot === 3 && me.shock ? 6 : 3; if (hit(B.right) && me.resonator) e.pendingSlot = 5; if (hit(B.left) || hit(B.r3)) e.point();
+        if (hit(B.lb)) e.nextNade(); if (hit(B.down)) e.pendingSlot = me.slot === 3 && me.shock ? 6 : 3; if (hit(B.right) && me.resonator) e.pendingSlot = 5; if (hit(B.left)) e.point(); if (hit(B.r3)) e.toggleOrders();
         if (hit(B.up) && e.game?.canBuy(me)) e.onAction("buy");
       }
       if (hit(B.back)) e.onAction("score"); if (this.was[B.back] && !down[B.back]) e.onAction("scoreUp"); if (hit(B.start)) e.onAction("pause");

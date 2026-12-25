@@ -206,10 +206,12 @@ export const ZONES = { head: 4, neck: 1, chest: 1, pelvis: 1.25, stomach: 1.25, 
 export type Zone = keyof typeof ZONES;
 
 export const BOT_LEVELS = {
-  leicht: { react: [0.55, 0.75], aimErr: 3.4, aimSpeed: 4.2, nades: 0.05, burst: 3, tactics: 0 },
-  normal: { react: [0.35, 0.5], aimErr: 1.9, aimSpeed: 6.5, nades: 0.35, burst: 4, tactics: 1 },
-  schwer: { react: [0.23, 0.33], aimErr: 1.05, aimSpeed: 9, nades: 0.7, burst: 5, tactics: 2 },
+  einsteiger: { react: [0.8, 1.1], aimErr: 5, aimSpeed: 3.3, nades: 0, burst: 3, tactics: 0 },
+  leicht: { react: [0.55, 0.75], aimErr: 3.4, aimSpeed: 4.2, nades: 0.2, burst: 3, tactics: 0 },
+  normal: { react: [0.35, 0.5], aimErr: 1.9, aimSpeed: 6.5, nades: 0.55, burst: 4, tactics: 1 },
+  schwer: { react: [0.23, 0.33], aimErr: 1.05, aimSpeed: 9, nades: 0.8, burst: 5, tactics: 2 },
   experte: { react: [0.17, 0.24], aimErr: 0.6, aimSpeed: 12, nades: 0.95, burst: 6, tactics: 3 },
+  profi: { react: [0.13, 0.18], aimErr: 0.38, aimSpeed: 14.5, nades: 1, burst: 7, tactics: 4 },
 } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Keeps both sides even on every level: attacking bots react and aim worse by this share, defending bots better (minus = the other way round). */
@@ -219,19 +221,19 @@ export const DUO_SITE: Record<string, "A" | "B"> = { siel: "B", werft: "A", spei
 /** Storm run: seconds to take the tower, length of a round in a fortress, how many arenas are drawn. */
 /** Premier number and rank per map: how far apart the ratings of 10:1 favourites are, points per match, matches that count double, and what bots are worth. `mean` = average of bots on "normal" per round. */
 export const RATING = {
-  prem: { start: 4000, spread: 9000, step: 640, quick: 8, band: 4000, bots: { leicht: 3000, normal: 9000, schwer: 16000, experte: 24000 } },
-  comp: { start: 400, spread: 600, step: 90, quick: 4, show: 2, bots: { leicht: 250, normal: 750, schwer: 1250, experte: 1700 } },
+  prem: { start: 4000, spread: 9000, step: 640, quick: 8, band: 4000, bots: { einsteiger: 1000, leicht: 3000, normal: 9000, schwer: 16000, experte: 24000, profi: 30000 } },
+  comp: { start: 400, spread: 600, step: 90, quick: 4, show: 2, bots: { einsteiger: 100, leicht: 250, normal: 750, schwer: 1250, experte: 1700, profi: 2050 } },
   mean: { kills: 0.74, dmg: 82, alive: 0.25, use: 0.7 }, weight: { kills: 0.35, dmg: 0.3, alive: 0.15, use: 0.2 },
 } as const;
 export const STORM = { take: 2.5, keep: 60, draw: 7 } as const;
 export const MODE_EDGE: Record<string, Record<string, number> | undefined> = { duo: { siel: -0.1, werft: 0.22, speicher: 0.14, plattform: -0.18, leuchtfeuer: -0.24, zeche: -0.14, winterhafen: -0.1, seilerhof: -0.12, containerhof: -0.06 }, retake: { siel: -0.12, werft: -0.5, speicher: -0.35, plattform: -0.58, leuchtfeuer: -0.45, zeche: -0.48, winterhafen: -0.52 } };
-export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre" | "sturm", Record<BotLevel, number>> = {
+export const SIDE_EDGE: Record<"siel" | "werft" | "speicher" | "plattform" | "leuchtfeuer" | "zeche" | "winterhafen" | "seilerhof" | "containerhof" | "eismarkt" | "maschinenraum" | "uebungsplatz" | "kurhaus" | "faehre" | "sturm", Record<"leicht" | "normal" | "schwer" | "experte", number>> = {
   sturm: { leicht: -0.02, normal: -0.06, schwer: -0.08, experte: -0.08 },
   faehre: { leicht: 0.08, normal: 0.15, schwer: 0.17, experte: 0.16 },
   kurhaus: { leicht: 0.1, normal: 0.19, schwer: 0.16, experte: 0.05 },
-  siel: { leicht: 0.12, normal: -0.02, schwer: -0.08, experte: -0.09 },
-  werft: { leicht: 0.18, normal: 0.12, schwer: -0.02, experte: -0.16 },
-  speicher: { leicht: 0.14, normal: 0.08, schwer: 0, experte: -0.1 },
+  siel: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
+  werft: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
+  speicher: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
   plattform: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
   leuchtfeuer: { leicht: 0, normal: 0, schwer: 0, experte: 0 },
   zeche: { leicht: 0, normal: 0, schwer: 0, experte: 0 },

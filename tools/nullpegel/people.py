@@ -9,6 +9,7 @@ from glb import Glb, weld
 SRC, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 G = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float) # Blender (z up, faces -y) → game (y up, faces -z)
 P02, M03, A05, A20 = "Professions/Police_Male_02", "Professions/Military_Male_03", "Adults/Male_Adult_05", "Adults/Male_Adult_20"
+F02, M07, P04, W01, A04, A18 = "Professions/Military_Female_02", "Professions/Fire_Male_07", "Professions/Police_Male_04", "Professions/Wood_Male_01", "Adults/Male_Adult_04", "Adults/Male_Adult_18"
 
 def load(a, _c={}):
     if a in _c: return _c[a]
@@ -23,6 +24,7 @@ def load(a, _c={}):
     for v in me.vertices:
         for g in v.groups: wt[v.index, g.group] = g.weight
     wt /= wt.sum(1, keepdims=True); A = np.array(arm.matrix_world); B = {b.name.replace("Bip01 ", ""): (np.array(b.head_local) @ A[:3, :3].T + A[:3, 3]) @ G.T for b in arm.data.bones}
+    if a in (F02, M07, P04, W01, A04, A18): k = 1.587 / B["Head"][1]; co = co * k; B = {n: v * k for n, v in B.items()} # everybody has the same eye height, as the hit zones have
     _c[a] = dict(co=co, cn=cn, uv=uv, tri=lt.reshape(-1, 3), lv=lv, mi=mi, mats=[m.name.split("_", 1)[1] for m in me.materials], names=names, wt=wt, B=B, dir=f"{SRC}/{a}/Textures"); return _c[a]
 
 def nrm(v): return v / np.linalg.norm(v)
@@ -100,6 +102,18 @@ def body_b1(a):
 def gear_b(a): return dye(a, (24, 20, 14), (150, 128, 92), .06, .86)
 def head_b0(a): return dye(a, (24, 15, 12), (112, 76, 60), .03, .42, skin(a))
 def body_arm_b(a): a = stamp(stamp(a.copy(), (290, 990, 460, 1235), 175, -60), (1590, 1010, 1780, 1240), -190, -40); k = skin(a); return dye(a, (38, 20, 13), (176, 120, 84), .12, .86, k)
+def soft(m, r=3): return np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(r)), np.float32)[..., None] / 255
+def box(a, *bs): m = np.zeros(a.shape[:2], np.float32); [m.__setitem__((slice(y0, y1), slice(x0, x1)), 1) for x0, y0, x1, y1 in bs]; return m
+def body_d2(a): a = stamp(stamp(a.copy(), (270, 1050, 460, 1320), 180, -40), (1600, 1050, 1830, 1320), -190, -40); k = skin(a); return dye(a, (22, 38, 44), (142, 166, 168), .12, .86, k)
+def helm_d2(a): return dye(a, (20, 34, 40), (134, 158, 162), .05, .9)
+def body_d3(a): a = stamp(stamp(a.copy(), (230, 1040, 440, 1340), 180, 200), (1640, 1040, 1830, 1340), -200, 200); y = soft((a[..., 0] > a[..., 2] * 1.7) & (a[..., 0] > .45)); c = dye(a, (12, 34, 42), (168, 190, 190), .03, .85); return c * (1 - y) + dye(a, (60, 46, 14), (206, 170, 74), .1, .8) * y
+def helm_d3(a): return dye(a, (12, 34, 42), (112, 168, 176), .05, .75)
+def body_d4(a): a = stamp(stamp(a.copy(), (690, 1090, 960, 1240), 0, 230), (1080, 1050, 1290, 1240), 0, 230); a = stamp(stamp(a, (250, 880, 370, 1000), 0, 110), (1610, 880, 1760, 1000), 0, 110); k = skin(a); return dye(a, (16, 32, 38), (112, 150, 158), .02, .3, k)
+def head_d4(a): m = soft(box(a, (1130, 1290, 2048, 2048)) * (a[..., 0] > a[..., 1] * 1.6)); return a * (1 - m) + dye(a, (14, 40, 48), (120, 178, 186), .02, .5) * m
+def body_b2(a): k = skin(a); k[:1650] = 0; j = soft(box(a, (0, 0, 625, 905), (1430, 0, 2048, 905))); return dye(a, (52, 22, 15), (186, 100, 72), .12, .92, k) * (1 - j) + dye(a, (26, 23, 20), (122, 104, 82), .05, .75) * j
+def head_b2(a): m = soft(box(a, (0, 0, 690, 440), (1310, 0, 2048, 440), (400, 1450, 2048, 2048)) * (a.sum(-1) > .5)); return a * (1 - m) + dye(a, (46, 18, 12), (170, 78, 54), .1, .85) * m
+def body_b3(a): k = skin(a); k[:1660] = 0; j = soft(box(a, (0, 70, 590, 890), (1460, 70, 2048, 890))); return dye(a, (44, 24, 14), (182, 122, 78), .1, .72, k) * (1 - j) + dye(a, (22, 18, 16), (112, 84, 66), .02, .4) * j
+def body_b4(a): k = skin(a); k[:1660] = 0; c = soft(a[..., 2] > a[..., 0] * 1.4); j = soft(box(a, (0, 0, 590, 885), (1460, 0, 2048, 885))); v = dye(a, (52, 18, 12), (176, 74, 48), .03, .42, k) * (1 - j) + dye(a, (26, 20, 17), (116, 92, 74), .03, .55) * j; return v * (1 - c) + dye(a, (70, 56, 38), (206, 180, 134), .1, .6) * c
 def same(a): return a
 
 def part(d, m, sel=None):
@@ -151,4 +165,10 @@ person("d0", P02, [(P02, "body", body_d0, 1024, 1024, .95, None, O), (P02, "head
 person("d1", M03, [(M03, "body", body_d1, 1024, 1024, .98, None, O), (M03, "head", same, 512, 512, .75, None, O), (M03, "helmet", helm_d1, 512, 512, .95, None, O), (M03, "equipment", gear_d, 512, 512, .95, None, O)])
 person("b0", A05, [(A05, "body", body_b0, 1024, 1024, .98, None, O), (P02, "head", head_b0, 512, 512, .95, None, O), (M03, "equipment", gear_b, 512, 512, .95, None, np.array([0, 0, -.012]))])
 person("b1", A20, [(A20, "body", body_b1, 1024, 1024, .98, None, O), (A20, "head", same, 512, 512, .75, None, O), (M03, "equipment", gear_b, 512, 512, .95, None, np.array([0, 0, -.004]))], band=(1.712, 1.748))
+person("d2", F02, [(F02, "body", body_d2, 1024, 1024, .98, None, O), (F02, "head", same, 512, 512, .75, None, O), (F02, "helmet", helm_d2, 512, 512, .95, None, O), (F02, "equipment", gear_d, 512, 512, .95, None, O)])
+person("d3", M07, [(M07, "body", body_d3, 1024, 1024, .9, None, O), (M07, "head", same, 512, 512, .75, None, O), (M07, "helmet", helm_d3, 512, 512, .6, None, O), (M07, "mask", same, 512, 512, .5, None, O)])
+person("d4", P04, [(P04, "body", body_d4, 1024, 1024, .95, None, O), (P04, "head", head_d4, 512, 512, .8, None, O), (M03, "equipment", gear_d, 512, 512, .95, None, O)])
+person("b2", W01, [(W01, "body", body_b2, 1024, 1024, .98, None, O), (W01, "head", head_b2, 512, 512, .8, None, O), (M03, "equipment", gear_b, 512, 512, .95, None, np.array([0, 0, -.008]))])
+person("b3", A18, [(A18, "body", body_b3, 1024, 1024, .98, None, O), (A18, "head", same, 512, 512, .8, None, O), (M03, "equipment", gear_b, 512, 512, .95, None, np.array([0, 0, -.01]))])
+person("b4", A04, [(A04, "body", body_b4, 1024, 1024, .95, None, O), (A04, "head", same, 512, 512, .8, None, O), (M03, "equipment", gear_b, 512, 512, .95, None, np.array([0, 0, -.008]))])
 arms("arms_d", M03, body_d1); arms("arms_b", M03, body_arm_b)

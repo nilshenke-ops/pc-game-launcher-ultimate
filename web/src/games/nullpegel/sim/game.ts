@@ -1,4 +1,6 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
+import { lookFor, noWear } from "./look";
+import type { Wear } from "./look";
 import { RESCUE, STORM, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { Pose } from "./drill";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
@@ -15,7 +17,9 @@ import type { Stance } from "./skeleton";
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
 export type Mode = "match" | "premier" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
 /** Things people do besides playing. */
-export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover";
+export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover" | "order" | "spray";
+/** What somebody can tell the bots of the team. */
+export const ORDERS = ["follow", "holdA", "holdB", "smoke", "free"] as const; export type Order = (typeof ORDERS)[number];
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
 export type Phase = "warmup" | "buy" | "live" | "planted" | "end" | "over";
 export type BuyItem = WeaponId | GrenadeId | "vest" | "vestHelmet" | "kit";
@@ -31,7 +35,7 @@ export interface Input {
 export const emptyInput = (): Input => ({ fwd: 0, right: 0, yaw: 0, pitch: 0, jump: false, crouch: false, walk: false, fire: false, alt: false, reload: false, use: false, drop: false, inspect: false, slot: 0, nade: null });
 
 /** `part`: how far an interrupted reload had got; `fn`: second function (1 = silencer off, bursts). */
-export interface Gun { id: WeaponId; ammo: number; reserve: number; skin: number; part?: number; fn?: 0 | 1 }
+export interface Gun { id: WeaponId; ammo: number; reserve: number; /** look, see sim/look.ts */ skin: number; /** whose weapon it was first: looks and things on it stay when somebody else picks it up */ by?: number; part?: number; fn?: 0 | 1 }
 /** A purchase remembers what was there before, so that giving it back restores exactly that. */
 export interface Bought { item: BuyItem; price: number; forId: number; armor?: number; helmet?: boolean; old?: Gun | null; drop?: number; slot?: number }
 export interface Stats { kills: number; deaths: number; assists: number; damage: number; mvp: number; hs: number; plants: number; defuses: number }
@@ -50,9 +54,9 @@ export class Player {
   roundKills = 0; roundDamage = 0; bought: Bought[] = [];
   /** Tiredness from jumping (0 = fresh … 80), from hammering the crouch key (0 … 1), and the moment of the last hard landing. */ stamina = 0; duckTired = 0; landT = -9; tagK = 0; ladT = -9;
   input: Input = emptyInput(); prevInput: Input = emptyInput();
-  skins: Partial<Record<WeaponId, number>> = {};
+  /** looks: never change a value of play */ wear: Wear = noWear();
   /** online: seat in the room (-1 = nobody), and the moment this player saw when the input was made (0 = now). */
-  seat = -1; viewT = 0; pingAt = 0; /** goes on in the body of this bot until the round is over (-1 = own body) */ took = -1;
+  seat = -1; viewT = 0; pingAt = 0; sprayAt = 0; /** goes on in the body of this bot until the round is over (-1 = own body) */ took = -1;
   constructor(id: number, name: string, squad: 0 | 1, bot: boolean) { this.id = id; this.name = name; this.squad = squad; this.bot = bot; }
   gun(): Gun | null { return this.slot === 1 ? this.primary : this.slot === 2 ? this.secondary : this.slot === 3 ? KNIFE : this.slot === 6 ? this.shock : null; }
   get eye() { return this.y + MOVE.eye - (MOVE.eye - MOVE.eyeCrouch) * this.crouch; }
@@ -101,6 +105,7 @@ export type Ev =
   | { t: "tower"; squad: 0 | 1 }
   | { t: "kicked"; id: number }
   | { t: "ping"; id: number; x: number; y: number; z: number; foe: number }
+  | { t: "spray"; id: number; e: number; x: number; y: number; z: number; nx: number; ny: number; nz: number }
   | { t: "decoy"; x: number; y: number; z: number; w: WeaponId }
   | { t: "spawn"; id: number; yaw: number };
 
@@ -116,7 +121,7 @@ export interface Captive { site: "A" | "B"; x: number; y: number; z: number; yaw
 export interface Tower { owner: -1 | 0 | 1; by: -1 | 0 | 1; take: number; both: boolean }
 export interface Config { mode: Mode; map: MapId; level: BotLevel; seed: number; humanSide: Side; humans: number; bots: boolean; friendlyFire: boolean; infiniteAmmo: boolean; /** changes to the rules of the mode */ rules?: Partial<Rules>; /** play freely until everybody is ready */ warmup?: boolean; /** online: who sits on which seat; bots fill the rest */ roster?: Seat[]; /** counted matches: mean rating and number of people of both teams at the start */ rate?: [number, number, number, number] }
 /** A person in an online match. */
-export interface Seat { seat: number; name: string; squad: 0 | 1; skins?: Partial<Record<WeaponId, number>>; load?: Loadout }
+export interface Seat { seat: number; name: string; squad: 0 | 1; wear?: Wear; load?: Loadout }
 
 export const sideName = (s: Side) => (s === 0 ? "Deichwacht" : "Brandung");
 const rad = Math.PI / 180;
@@ -137,7 +142,7 @@ export class Game {
   /** Storm run: arenas from the own fortress of squad 0 to that of squad 1, where the front stands, and the tower there. `take` runs from 0 to 1 for the squad `by`; `won` = whose fortress has not fallen. */ row: number[] = []; front = 0; tower: Tower = { owner: -1, by: -1, take: 0, both: false }; taken: 0 | 1 | -1 = -1;
   nades: Nade[] = []; clouds: Cloud[] = []; drops: Drop[] = []; events: Ev[] = []; sounds: Sound[] = []; smokeHoles = new Map<number, number>();
   history: { winner: 0 | 1; reason: string; side: Side }[] = []; lastRound: Extract<Ev, { t: "round" }> | null = null;
-  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number }[] = [];
+  /** What people pointed at, for the bots to pick up. */ orders: { by: number; squad: 0 | 1; x: number; z: number; foe: number; y: number; say?: Order }[] = [];
   rules: Rules = RULES.match; /** warm-up: everybody comes back at once and buys for free */ warm = false; /** time-outs left */ timeouts: [number, number] = [3, 3]; /** taken outside the buy phase: counts from the next one */ private wantBreak = false; pauseEnd = 0; vote: Vote | null = null; gaveUp: 0 | 1 | -1 = -1;
   /** Free for all: a weapon that gives extra points for a while. */ bonus: { id: WeaponId; until: number } | null = null; private bonusAt = 45;
   nextId = 1; floodLevel = -9; dmLimit = 30; planTag = 0; roundStart = 0;
@@ -191,7 +196,7 @@ export class Game {
       const size = [this.rules.def, this.rules.att], first = size[humanSquad], total = size[0] + size[1], humans = Math.min(this.cfg.humans, total), seats = this.cfg.roster;
       if (seats) for (const squad of [0, 1] as const) {
         const own = (this.ffa ? seats.filter((_, i) => i % 2 === squad) : seats.filter((x) => x.squad === squad)).slice(0, 5);
-        for (let i = 0; i < Math.max(size[squad], own.length); i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; p.skins = { ...o.skins }; if (o.load) p.load = cleanLoadout(o.load); } this.players.push(p); }
+        for (let i = 0; i < Math.max(size[squad], own.length); i++) { const o = own[i], p = new Player(this.nextId++, o ? o.name : names[n++ % names.length], squad, !o); if (o) { p.seat = o.seat; if (o.wear) p.wear = o.wear; if (o.load) p.load = cleanLoadout(o.load); } this.players.push(p); }
       } else      for (let i = 0; i < total; i++) {
         const squad: 0 | 1 = this.ffa ? ((i % 2) as 0 | 1) : i < first ? humanSquad : ((1 - humanSquad) as 0 | 1);
         const human = i < humans;
@@ -300,7 +305,7 @@ export class Game {
     const id = LADDER[this.stage(p)], w = WEAPONS[id]; p.primary = w.slot === "primary" ? this.newGun(id, p) : null; p.secondary = w.slot === "secondary" ? this.newGun(id, p) : null; p.nades = [];
     p.reloading = false; this.setSlot(p, w.slot === "primary" ? 1 : w.slot === "secondary" ? 2 : 3);
   }
-  newGun(id: WeaponId, owner?: Player): Gun { const d = WEAPONS[id]; return { id, ammo: d.mag, reserve: d.reserve, skin: owner?.skins[id] ?? 0 }; }
+  newGun(id: WeaponId, owner?: Player): Gun { const d = WEAPONS[id]; return { id, ammo: d.mag, reserve: d.reserve, skin: owner ? lookFor(owner.wear.skins, this.side(owner), id) ?? 0 : 0, by: owner?.id }; }
 
   private endRound(winSide: Side, reason: "elim" | "time" | "boom" | "defuse" | "home") {
     if (this.phase === "end" || this.phase === "over") return;
@@ -382,9 +387,23 @@ export class Game {
   }
   /** Bodies go back to their owners, so a bot keeps the weapon somebody saved for it. */
   private giveBack(p: Player) { const b = p.took >= 0 ? this.byId(p.took) : null; p.took = -1; if (b) this.trade(p, b); }
+  /** A picture on the wall in front: only on a flat piece within reach, once every 15 seconds. Changes nothing else. */
+  private spray(p: Player): boolean {
+    if (!p.alive || this.time < p.sprayAt) return false; const c = Math.cos(p.pitch), d = [-Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c], h = this.world.trace(p.x, p.eye, p.z, d[0], d[1], d[2], 2.6); if (!h.mat || h.mat === "water" || h.mat === "smoke" || h.mat === "glass" || h.dist >= 2.6 || h.solid?.part !== undefined) return false;
+    const x = p.x + d[0] * h.dist, y = p.eye + d[1] * h.dist, z = p.z + d[2] * h.dist, [nx, ny, nz] = h.normal, up = Math.abs(ny) > 0.5, u = up ? [1, 0, 0] : [nz, 0, -nx], v = up ? [0, 0, 1] : [0, 1, 0], R = 0.42;
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const q = this.world.trace(x + (u[0] * a + v[0] * b) * R + nx * 0.3, y + (u[1] * a + v[1] * b) * R + ny * 0.3, z + (u[2] * a + v[2] * b) * R + nz * 0.3, -nx, -ny, -nz, 0.5); if (Math.abs(q.dist - 0.3) > 0.03) return false; }
+    p.sprayAt = this.time + 15; this.emit({ t: "spray", id: p.id, e: p.wear.spray, x, y, z, nx, ny, nz }); return true;
+  }
   act(p: Player, a: Act, n = 0): boolean {
     if (a === "takeover") { if (!this.canTake(p, n)) return false; this.giveBack(p); const b = this.canTake(p, n); if (!b) return false; this.trade(p, b); p.took = b.id; this.emit({ t: "spawn", id: p.id, yaw: p.yaw }); this.emit({ t: "draw", id: p.id }); this.radio(p, `Ich mache für ${b.name} weiter.`, `I go on for ${b.name}.`); return true; }
     const people = this.players.filter((o) => !o.bot && !o.dummy), rounds = !this.arena && this.cfg.mode !== "train" && this.phase !== "over";
+    if (a === "order") {
+      const say = ORDERS[n]; if (!say || this.arena || this.storm || this.cfg.mode === "train" || this.time < p.pingAt || (!p.alive && say !== "holdA" && say !== "holdB")) return false; p.pingAt = this.time + 0.7;
+      if (say === "holdB" && this.world.m.sites.length < 2) return false; const c = Math.cos(p.pitch), h = this.world.trace(p.x, p.eye, p.z, -Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c, 60), k = Math.max(0, h.dist - 0.3);
+      const at = say === "smoke" ? { x: p.x - Math.sin(p.yaw) * c * k, y: p.eye + Math.sin(p.pitch) * k, z: p.z - Math.cos(p.yaw) * c * k } : { x: p.x, y: p.y, z: p.z }, text: Record<Order, [string, string]> = { follow: ["Folgt mir!", "Follow me!"], holdA: this.world.m.sites.length < 2 ? ["Haltet die Station!", "Hold the station!"] : ["Haltet A!", "Hold A!"], holdB: ["Haltet B!", "Hold B!"], smoke: ["Werft Nebel!", "Throw a smoke!"], free: ["Macht euer Ding.", "Do your own thing."] };
+      this.radio(p, text[say][0], text[say][1]); this.orders.push({ by: p.id, squad: p.squad, ...at, foe: -1, say }); return true;
+    }
+    if (a === "spray") return this.spray(p);
     if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
     if (a === "card") { if (!this.sets || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
     if (a === "bonus") { const b = this.bonus; if (!b || !p.alive || this.time > b.until) return false; const k = WEAPONS[b.id].slot === "primary" ? "primary" : "secondary"; if (p[k]?.id !== b.id) { p[k] = this.newGun(b.id, p); this.emit({ t: "draw", id: p.id, w: b.id }); } this.setSlot(p, k === "primary" ? 1 : 2); return true; }
@@ -970,6 +989,13 @@ export class Game {
     const n: Nade = { id: 0, kind: "spreng", owner: p.id, x: p.x - Math.sin(p.yaw) * cp * 0.4, y: p.eye - 0.1, z: p.z - Math.cos(p.yaw) * cp * 0.4, vx: -Math.sin(p.yaw) * cp * sp, vy: Math.sin(pitch) * sp, vz: -Math.cos(p.yaw) * cp * sp, t0: 0, rest: false, restT: 0, done: false };
     for (let i = 0; i < 64 * 3 && !n.rest; i++) { this.moveNade(n, TIMES.tick, false); if (i % 3 === 0) pts.push([n.x, n.y, n.z]); }
     return pts;
+  }
+  /** Where a grenade thrown like this would do its work: the same flight as the real one, for bots that know their throws. */
+  lob(p: { x: number; z: number; eye: number }, kind: GrenadeId, power: number, yaw: number, pitch: number) {
+    const sp = THROW.base + THROW.span * power, up = pitch + THROW.up, cp = Math.cos(up), dx = -Math.sin(yaw) * cp, dz = -Math.cos(yaw) * cp, w = this.world;
+    const n: Nade = { id: 0, kind, owner: -1, x: p.x + dx * 0.4, y: p.eye - 0.1, z: p.z + dz * 0.4, vx: dx * sp, vy: Math.sin(up) * sp, vz: dz * sp, t0: 0, rest: false, restT: 0, done: false };
+    for (let i = 1; i < 64 * 4; i++) { this.moveNade(n, TIMES.tick, false); const age = i * TIMES.tick; if (kind === "nebel" ? n.rest : kind === "brand" ? (n.rest || n.vy < 0 && n.y < w.top(n.x, n.z, n.y + 0.1) + 0.15) && age > 0.3 || age > GRENADES.brand.fuse : age > GRENADES[kind].fuse) return { x: n.x, y: n.y, z: n.z, t: age }; }
+    return { x: n.x, y: n.y, z: n.z, t: 4 };
   }
   private moveNade(n: Nade, dt: number, emit: boolean) {
     if (n.rest) return; const w = this.world;

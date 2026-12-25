@@ -4,7 +4,8 @@ import { FN, WEAPONS } from "../sim/data";
 import type { Kind, WeaponId } from "../sim/data";
 import type { Gun, Game, Player } from "../sim/game";
 import { weaponReady } from "./assets";
-import { fpArms, nadeModel, resonatorModel, weaponModel } from "./models";
+import { fpArms, lookReady, nadeModel, onlyStickers, resonatorModel, setCount, weaponModel } from "./models";
+import { readDeco, readLook } from "../sim/look";
 import { flashSprite, smokeSprite } from "./textures";
 
 const POSE: Record<Exclude<Kind, "shock"> | "nade" | "res", { pos: [number, number, number]; support: number; supportY: number }> = {
@@ -18,9 +19,28 @@ const ARM_R: [number, number, number] = [0.52, 0.08, 0], ARM_L: [number, number,
 class Spring { v = 0; x = 0; constructor(public k = 120, public d = 14) {} /** fixed sub-steps: stays stable when the frame rate drops */
   step(target: number, dt: number) { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.d) * h; this.x += this.v * h; } return this.x; } kickBy(a: number) { this.v += a; } }
 
+const D1 = new THREE.Vector3(), D2 = new THREE.Vector3(), D3 = new THREE.Vector3(), D4 = new THREE.Vector3(0, -1, 0), kn = new THREE.Quaternion(), kE = new THREE.Euler();
+const ease = (k: number) => { const x = Math.max(0, Math.min(1, k)); return x * x * (3 - 2 * x); }, hump = (k: number) => Math.sin(Math.max(0, Math.min(1, k)) * Math.PI);
+/** Own movement per knife shape (order of KNIVES): `since` = seconds after drawing, `k` = 0…1 while being shown, -1 else. Turn around the fist, shift in metres, opening of the fan (turns). */
+export function knifeMove(form: number, since: number, k: number): { turn: THREE.Quaternion; at: [number, number, number]; fan: number } {
+  const TAU = Math.PI * 2, d = (len: number) => 1 - ease(since / len); let x = 0, y = 0, z = 0, fan = 0; const at: [number, number, number] = [0, 0, 0], show = k >= 0, e = hump(k);
+  switch (form) {
+    case 1: x = -0.9 * d(0.45); if (show) { y = e * 1.5; z = Math.sin(k * TAU * 2) * 0.12; } break; // slides out of the sheath, the thin blade springs
+    case 2: x = TAU * d(0.42); if (show) { x = -TAU * 2 * ease((k - 0.12) / 0.6); at[1] = e * 0.02; } break; // spins around the finger ring
+    case 3: x = -2.6 * d(0.3); z = 0.5 * d(0.3); if (show) { x = -2.4 * hump((k - 0.1) / 0.3) - 2.4 * hump((k - 0.55) / 0.3); } break; // snaps open with the wrist
+    case 4: fan = d(0.55) * 2; x = -0.8 * d(0.5); if (show) { fan = ease((k - 0.08) / 0.38) + ease((k - 0.52) / 0.36) * 2; z = Math.sin(k * TAU) * 0.5; x = Math.sin(k * TAU * 2) * 0.35; } break; // handles whirl
+    case 5: y = 1.2 * d(0.5); if (show) { z = Math.sin(k * TAU) * 0.9; y = e * 0.6; } break; // calm turn to look at both sides
+    case 6: y = TAU * d(0.4); if (show) { y = TAU * 2 * ease((k - 0.1) / 0.7); x = -e * 0.25; } break; // rolls between the fingers
+    case 7: x = -1.5 * d(0.5); z = 0.8 * d(0.5); if (show) { z = -Math.sin(k * TAU) * 1.1; x = -e * 0.5; at[0] = -Math.sin(k * TAU) * 0.05; } break; // sabre salute
+    case 8: x = TAU * d(0.5) * 0.5; if (show) { const up = hump((k - 0.18) / 0.5); at[1] = up * 0.13; x = -TAU * ease((k - 0.18) / 0.5); } break; // thrown up once and caught
+    case 9: z = -1.3 * d(0.4); if (show) { x = Math.sin(k * TAU * 3) * 0.22; y = e * 2.6; } break; // tests the edge and turns it over
+    default: if (show) y = e * 0.4;
+  }
+  return { turn: new THREE.Quaternion().setFromEuler(kE.set(x, y, z, "YXZ")), at, fan };
+}
 export class ViewModel {
   scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; root = new THREE.Group(); holder = new THREE.Group(); model: THREE.Object3D | null = null; key = "";
-  armL: THREE.Group; armR: THREE.Group; faction: 0 | 1 = 0; glove = 0; knife = 0;
+  armL: THREE.Group; armR: THREE.Group; faction: 0 | 1 = 0; glove = 0; patch = 0; /** look of the own knife; what sits on a weapon (its first owner decides) */ knife = 0; decoOf: (w: WeaponId | "res", by?: number) => string = () => ""; private kills = -1;
   private hemi = new THREE.HemisphereLight(0xcfe0f2, 0x9a8060, 0.7); private sun = new THREE.DirectionalLight(0xfff0d8, 3); private lit = 1; private puffs: { s: THREE.Sprite; t: number; v: THREE.Vector3 }[] = []; private pi = 0; private heat = 0;
   flash: THREE.Sprite; flashLight: THREE.PointLight; flashT = 0;
   private sx = new Spring(90, 12); private sy = new Spring(90, 12); private kz = new Spring(260, 18); private kp = new Spring(240, 17); private land = new Spring(150, 13); private drawS = new Spring(70, 11);
@@ -41,10 +61,10 @@ export class ViewModel {
   }
   private puff(at: THREE.Vector3, k: number) { const p = this.puffs[this.pi = (this.pi + 1) % this.puffs.length]; p.s.position.copy(at); p.s.scale.setScalar(0.04); p.s.material.rotation = Math.random() * 6; p.t = 0; p.v.set((Math.random() - 0.5) * 0.1, 0.10 + Math.random() * 0.1, -0.35 * k); p.s.visible = true; }
   setEnv(env: THREE.Texture | null) { this.scene.environment = env; }
-  setLook(faction: 0 | 1, glove: number, knife: number) {
-    if (faction === this.faction && glove === this.glove && knife === this.knife && this.armL) return;
-    this.faction = faction; this.glove = glove; this.knife = knife; this.holder.remove(this.armL); this.holder.remove(this.armR);
-    const a = fpArms(faction, glove); this.armL = a.left; this.armR = a.right; this.holder.add(this.armL); this.holder.add(this.armR); this.key = "";
+  setLook(faction: 0 | 1, glove: number, knife: number, patch = 0) {
+    if (faction === this.faction && glove === this.glove && knife === this.knife && patch === this.patch && this.armL) return;
+    this.faction = faction; this.glove = glove; this.knife = knife; this.patch = patch; this.holder.remove(this.armL); this.holder.remove(this.armR);
+    const a = fpArms(faction, glove, patch); this.armL = a.left; this.armR = a.right; this.holder.add(this.armL); this.holder.add(this.armR); this.key = "";
   }
   /** Portrait screens: widen the view and pull the weapon toward the centre so it stays fully visible. */
   resize(aspect: number) {
@@ -57,6 +77,17 @@ export class ViewModel {
   private flashAt(m: THREE.Object3D, size: number) {
     const f = this.flash; m.getWorldPosition(f.position); this.inv3.copy(f.position).project(this.camera); const free = Math.hypot(this.inv3.x * this.camera.aspect, this.inv3.y) * Math.tan((this.camera.fov * Math.PI) / 360) * -f.position.z;
     f.scale.setScalar(Math.min(size * (0.8 + Math.random() * 0.4), Math.max(0.03, free * 1.5))); f.material.rotation = Math.random() * 6; f.visible = true;
+  }
+  private form = -1; private shownAt = -9;
+  /** The two handles of the fan knife. */
+  private fan(k: number) { const o = this.model?.getObjectByName("mag"), c = this.model?.getObjectByName("pivot")?.position; if (o && c) { o.rotation.x = k * Math.PI * 2; o.position.copy(c).sub(c.clone().applyEuler(o.rotation)); } }
+  /** The charm is a pendulum in the picture: gravity, the turning of the view, steps and recoil pull at it. */
+  private swing = new THREE.Vector3(0, -1, 0); private swingV = new THREE.Vector3(); private hung = new THREE.Vector3(); private grav = new THREE.Quaternion();
+  private dangle(dt: number, mdx: number, mdy: number, p: Player) {
+    const c = this.model?.getObjectByName("charm"); if (!c) return; this.holder.updateWorldMatrix(true, true); const at = c.getWorldPosition(D1), h = Math.min(0.05, dt), s = this.swing, v = this.swingV; if (h <= 0) return;
+    const down = D2.set(0, -Math.cos(p.pitch), Math.sin(p.pitch)); D3.copy(at).sub(this.hung).divideScalar(h * 60); this.hung.copy(at); if (D3.length() > 0.05) D3.set(0, 0, 0);
+    for (let i = 0; i < 2; i++) { const q = h / 2; v.addScaledVector(down, 150 * q); v.x += (-mdx * 0.05 - D3.x * 900) * q * 6; v.y += (mdy * 0.05 - D3.y * 900) * q * 6; v.z -= D3.z * 900 * q * 6; v.addScaledVector(s, -v.dot(s)); v.multiplyScalar(Math.exp(-2.6 * q)); const L = v.length(); if (L > 22) v.multiplyScalar(22 / L); s.addScaledVector(v, q).normalize(); }
+    c.parent!.getWorldQuaternion(this.grav).invert(); D2.copy(s).applyQuaternion(this.grav); if (D2.x > 0.05) D2.x = 0.05; D2.normalize(); c.quaternion.setFromUnitVectors(D4, D2);
   }
   private inv3 = new THREE.Vector3();
   /** Where the barrel ends in the picture, as a point of the world: tracers start exactly there. Through the telescope: just below the view. */
@@ -91,17 +122,19 @@ export class ViewModel {
     for (const q of this.puffs) if (q.t < 0.7) { q.t += dt; const k = q.t / 0.7; q.s.position.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - dt * 3); q.s.scale.setScalar(0.05 + k * 0.32); q.s.material.opacity = Math.max(0, (1 - k) * 0.24); if (k >= 1) q.s.visible = false; }
     this.root.visible = !hidden && p.alive; this.heat = Math.max(0, this.heat - dt * 0.8);
     if (!this.root.visible) return;
-    const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: [0, 10, 12][this.knife] ?? 0 } : p.slot === 6 ? p.shock : null;
-    const have = !g || weaponReady(g.id), key = !have ? "wait" : g ? `${g.id}:${g.skin}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
+    const g = p.slot === 1 ? p.primary : p.slot === 2 ? p.secondary : p.slot === 3 ? { id: "messer" as WeaponId, skin: this.knife, by: p.id } : p.slot === 6 ? p.shock : null;
+    const deco = g ? this.decoOf(g.id, (g as Gun).by) : p.slot === 5 ? this.decoOf("res", p.id) : "", things = deco ? readDeco(deco) : null;
+    const have = !g || (lookReady(g.id, g.skin) && (!things?.charm || weaponReady("charms"))), key = !have ? "wait" : g ? `${g.id}:${g.skin}:${onlyStickers(deco)}:${things?.charm ?? 0}` : p.slot === 4 ? `nade:${p.nade}` : p.slot === 5 ? "res" : "";
     const own = g ? WEAPONS[g.id].kind : null, kind: Exclude<Kind, "shock"> | "nade" | "res" = own === "shock" ? "pistol" : own ? own : p.slot === 4 ? "nade" : "res";
     if (key !== this.key) {
       if (this.model) { this.holder.remove(this.model); } this.key = key; this.model = null;
       this.left = false; this.drum = this.drumAt = 0;
-      if (!have) this.model = null; else if (g) { this.model = weaponModel(g.id, g.skin, p.id * 0.13 + 0.2); } else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); } else if (p.slot === 5) { this.model = resonatorModel(); this.model.scale.setScalar(0.62); }
+      if (!have) this.model = null; else if (g) { this.model = weaponModel(g.id, g.skin, deco); this.kills = things?.count ?? -1; this.swing.set(0, -1, 0); this.swingV.set(0, 0, 0); this.form = g.id === "messer" ? readLook(g.skin).form : -1; } else if (p.slot === 4 && p.nade) { this.model = nadeModel(p.nade); } else if (p.slot === 5) { this.model = resonatorModel(deco); this.model.scale.setScalar(0.62); }
       if (this.model) { this.model.traverse((o) => { o.castShadow = false; o.frustumCulled = false; }); this.holder.add(this.model); }
-      this.drawS.x = 1; this.drawS.v = 0; this.lastDraw = t;
+      this.drawS.x = 1; this.drawS.v = 0; this.lastDraw = this.shownAt = t;
     }
     if (!have) { this.root.visible = false; return; } // being unpacked: a moment later it is drawn as usual
+    if (things && things.count !== this.kills) { this.kills = things.count; setCount(this.model, things.count); }
     const pose = POSE[kind];
     // springs: sway (mouse lag), bob (walking), kick (shots), landing, draw
     const sway = this.sx.step(-mdx * 0.0016, dt), swayY = this.sy.step(mdy * 0.0016, dt);
@@ -140,6 +173,8 @@ export class ViewModel {
     }
     // inspect: turn the weapon to show it off
     if (p.inspectEnd > t && g) { const k = 1 - (p.inspectEnd - t) / 2.4, e = Math.sin(k * Math.PI); ry += e * 1.1 * (k < 0.5 ? 1 : 1); rz += e * 0.5 + Math.sin(k * Math.PI * 2) * 0.25; px -= e * 0.06; py += e * 0.03; }
+    // knives: every shape has its own way of being drawn and shown
+    if (this.form >= 0 && kind === "knife") { const since = t - this.shownAt, k = p.inspectEnd > t ? 1 - (p.inspectEnd - t) / 2.4 : -1; const m = knifeMove(this.form, since, k); kn.copy(m.turn); px += m.at[0]; py += m.at[1]; pz += m.at[2]; this.fan(m.fan); } else kn.identity();
     // knife swings
     if (kind === "knife") { px -= 0.03; rx -= 0.62; rz += 0.42; const k = (now - this.swingT) / (this.swingHeavy ? 0.6 : 0.32); if (k < 1) { const e = Math.sin(k * Math.PI); if (this.swingHeavy) { pz -= e * 0.16; rx -= e * 0.4; } else { px -= e * 0.2; ry += e * 1.1; rz -= e * 0.6; } } }
     // grenade: wind up while held, throw arc after release
@@ -147,7 +182,7 @@ export class ViewModel {
     if (kind === "res" && (p.planting > 0)) { const k = Math.min(1, (t - p.planting) / 0.4); py -= k * 0.1; pz -= k * 0.06; rx += k * 0.5; }
     if (game.time - this.lastDraw < 0.05) { /* fresh draw – spring already set */ }
     this.holder.position.set(px, py, pz); this.holder.rotation.set(rx, ry, rz);
-    if (this.model) { this.model.position.set(0, 0, 0); this.model.rotation.set(0, 0, 0); }
+    if (this.model) { this.model.position.set(0, 0, 0); this.model.quaternion.copy(kn); this.dangle(dt, mdx, mdy, p); }
     // arms: right hand on the grip, left hand where the weapon wants it („hold“)
     const hold = this.model?.getObjectByName("hold")?.position; this.armR.position.set(0, 0, 0); this.armR.rotation.set(...ARM_R);
     if (kind === "knife" || kind === "nade") { this.armL.position.set(-0.32, -0.16, 0.05); this.armL.rotation.set(0.4, -0.4, -0.2); }

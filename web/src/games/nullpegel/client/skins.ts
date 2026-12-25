@@ -1,30 +1,17 @@
 // Weapon finishes: generated patterns with wear (0..1) and a per-item random offset, so every piece looks slightly different.
 import { cleanLoadout } from "../sim/data";
 import type { Loadout } from "../sim/data";
+import { readDeco, readLook } from "../sim/look";
+import type { Deco } from "../sim/look";
+import { ATLAS, emblemAtlas } from "./emblems";
+import { finish, paint } from "./finishes";
+import type { Tier } from "./finishes";
 import * as THREE from "three";
 import { surface } from "./assets";
 import { fbm } from "./textures";
 
-export type Tier = "Einfach" | "Solide" | "Selten" | "Edel" | "Legendär";
-export interface SkinDef { id: number; name: string; en: string; tier: Tier; xp: number; animated?: boolean }
 export const TIER_COLOR: Record<Tier, string> = { Einfach: "#9aa7ad", Solide: "#4fa3c7", Selten: "#7b6cf0", Edel: "#d34fd0", Legendär: "#f2c230" };
 export const TIER_EN: Record<Tier, string> = { Einfach: "Plain", Solide: "Solid", Selten: "Rare", Edel: "Noble", Legendär: "Legendary" };
-export const SKINS: SkinDef[] = [
-  { id: 1, name: "Treibholz", en: "Driftwood", tier: "Einfach", xp: 0 },
-  { id: 2, name: "Signalflagge", en: "Signal flag", tier: "Einfach", xp: 0 },
-  { id: 3, name: "Seekarte", en: "Sea chart", tier: "Solide", xp: 300 },
-  { id: 4, name: "Rostblüte", en: "Rust bloom", tier: "Solide", xp: 600 },
-  { id: 5, name: "Sturmwarnung", en: "Storm warning", tier: "Solide", xp: 900 },
-  { id: 6, name: "Delfter Kachel", en: "Delft tile", tier: "Selten", xp: 1400 },
-  { id: 7, name: "Perlmutt", en: "Mother of pearl", tier: "Selten", xp: 2000 },
-  { id: 8, name: "Ölfilm", en: "Oil slick", tier: "Edel", xp: 2800 },
-  { id: 9, name: "Bernstein", en: "Amber", tier: "Edel", xp: 3600 },
-  { id: 10, name: "Teer und Gold", en: "Tar and gold", tier: "Edel", xp: 4600 },
-  { id: 11, name: "Quallenlicht", en: "Jellyfish glow", tier: "Legendär", xp: 6000, animated: true },
-  { id: 12, name: "Nordlicht", en: "Northern lights", tier: "Legendär", xp: 8000, animated: true },
-];
-export const KNIVES = [{ id: 0, name: "Austernmesser", en: "Oyster knife", xp: 0 }, { id: 1, name: "Austernmesser – Messing", en: "Oyster knife – brass", xp: 1500 }, { id: 2, name: "Austernmesser – Nordlicht", en: "Oyster knife – aurora", xp: 5000 }];
-export const GLOVES = [{ id: 0, name: "Arbeitshandschuh", en: "Work glove", xp: 0 }, { id: 1, name: "Lederhandschuh", en: "Leather glove", xp: 1000 }, { id: 2, name: "Taucherhandschuh", en: "Diver glove", xp: 3000 }];
 
 /** Look of a finish: roughness, metalness, size of the picture in metres, glow, colour shift with the viewing angle. */
 const LOOK: Record<number, [number, number, number, number, number]> = { 1: [0.72, 0, 0.30, 0, 0], 2: [0.42, 0.05, 0.24, 0, 0], 3: [0.5, 0, 0.34, 0, 0], 4: [0.8, 0.25, 0.30, 0, 0], 5: [0.4, 0.1, 0.13, 0, 0], 6: [0.12, 0, 0.13, 0, 0], 7: [0.16, 0.35, 0.22, 0, 0.55], 8: [0.18, 0.9, 0.40, 0, 1], 9: [0.10, 0.1, 0.26, 0.18, 0], 10: [0.30, 0.55, 0.28, 0, 0], 11: [0.25, 0.2, 0.30, 1.2, 0], 12: [0.22, 0.45, 0.42, 0.9, 0.2] };
@@ -35,10 +22,11 @@ export function tickSkins(t: number) { TIME.value = t; }
 const S = 512, texCache = new Map<number, THREE.Texture>();
 const mixc = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k), step = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** Seamless picture of a finish. Driftwood uses the scanned planks of the town. */
-function pattern(id: number): THREE.Texture {
+export function pattern(id: number): THREE.Texture {
   const have = texCache.get(id); if (have) return have;
   if (id === 1) { const t = surface("planks", "c"); texCache.set(id, t); return t; }
-  const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d")!;
+  const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d")!, f = finish(id), own = f && paint(f, S);
+  if (own) x.putImageData(new ImageData(own, S, S), 0, 0); else
   if (id === 2) { // code flags side by side
     const F: ((q: number) => void)[] = [(q) => { x.fillStyle = "#e8b822"; x.fillRect(0, 0, q, q); x.fillStyle = "#1c3f86"; x.fillRect(0, q / 3, q, q / 3); }, (q) => { x.fillStyle = "#eee9dc"; x.fillRect(0, 0, q, q); x.fillStyle = "#b02a1e"; x.fillRect(q * 0.36, 0, q * 0.28, q); x.fillRect(0, q * 0.36, q, q * 0.28); }, (q) => { x.fillStyle = "#1c3f86"; x.fillRect(0, 0, q, q); x.fillStyle = "#eee9dc"; x.fillRect(q / 4, q / 4, q / 2, q / 2); }, (q) => { x.fillStyle = "#b02a1e"; x.fillRect(0, 0, q, q); x.fillStyle = "#e8b822"; x.beginPath(); x.moveTo(0, 0); x.lineTo(q, 0); x.lineTo(0, q); x.fill(); }, (q) => { for (let i = 0; i < 16; i++) { x.fillStyle = (i + (i >> 2)) % 2 ? "#eee9dc" : "#1c3f86"; x.fillRect((i % 4) * q / 4, (i >> 2) * q / 4, q / 4, q / 4); } }, (q) => { x.fillStyle = "#e8b822"; x.fillRect(0, 0, q, q); x.fillStyle = "#14171a"; x.beginPath(); x.arc(q / 2, q / 2, q * 0.27, 0, 7); x.fill(); }, (q) => { x.fillStyle = "#eee9dc"; x.fillRect(0, 0, q, q); x.strokeStyle = "#1c3f86"; x.lineWidth = q * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(q, q); x.moveTo(q, 0); x.lineTo(0, q); x.stroke(); }, (q) => { x.fillStyle = "#14171a"; x.fillRect(0, 0, q, q); x.fillStyle = "#e8b822"; x.fillRect(0, 0, q / 2, q / 2); x.fillRect(q / 2, q / 2, q / 2, q / 2); }];
     for (let i = 0; i < 16; i++) { x.save(); x.beginPath(); x.rect((i % 4) * 128, (i >> 2) * 128, 128, 128); x.clip(); x.translate((i % 4) * 128, (i >> 2) * 128); F[(i * 3 + (i >> 2)) % 8](128); x.restore(); }
@@ -72,35 +60,46 @@ function grain() {
   for (let i = 0; i < 46; i++) { const a = Math.sin(i * 12.9) * 0.5, X = (i * 97) % 256, Y = (i * 151) % 256, l = 12 + (i * 37) % 60; x.strokeStyle = i % 3 ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.35)"; x.lineWidth = 0.7; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); }
   grainTex = new THREE.CanvasTexture(c); grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.anisotropy = 8; return grainTex;
 }
+const looks = (id: number): [number, number, number, number, number] => { const f = finish(id); return f?.fam ? [f.rough!, f.metal!, f.size!, f.glow!, f.iris!] : LOOK[id] ?? [0.5, 0, 0.3, 0, 0]; };
 const matCache = new Map<string, THREE.MeshStandardMaterial>();
-/** Paint on top of a weapon material (id 0 = bare weapon, only the fine grain). The alpha of the weapon picture says where paint sticks: worn edges and scratches show the metal below. */
-export function skinMaterial(base: THREE.MeshStandardMaterial, id: number, seed = 0.37, wear = 0.36): THREE.MeshStandardMaterial {
-  const s8 = Math.round((((seed % 1) + 1) % 1) * 8) / 8, key = `${base.uuid}:${id}:${s8}`, have = matCache.get(key); if (have) return have;
-  const L = LOOK[id] ?? [0.5, 0, 0.3, 0, 0], m = base.clone(); m.name = "gun";
+/** Stickers: seen from the side, five places at most. */
+const STICK_HEAD = "uniform vec4 uSt[5], uSi[5]; uniform sampler2D uStick; float npStick;";
+const STICK_BODY = `npStick = 0.0; for (int i = 0; i < 5; i++) { if (uSi[i].w < 0.5 || vOn.x * uSi[i].y < 0.3) continue; vec2 d = vec2((uSt[i].x - vOp.z) * uSi[i].y, vOp.y - uSt[i].y); float c = cos(uSt[i].z), s = sin(uSt[i].z); d = vec2(d.x * c + d.y * s, d.y * c - d.x * s) / uSt[i].w; if (max(abs(d.x), abs(d.y)) > 0.5) continue;
+    vec2 cell = vec2(mod(uSi[i].x, ${ATLAS}.0), floor(uSi[i].x / ${ATLAS}.0)); vec4 p = texture2D(uStick, (cell + vec2(0.5 + d.x, 0.5 - d.y)) / ${ATLAS}.0); float a = p.a * smoothstep(uSi[i].z * 1.25 - 0.12, uSi[i].z * 1.25 - 0.04, npScr + 0.0001); diffuseColor.rgb = mix(diffuseColor.rgb, p.rgb / max(p.a, 0.01) * (0.92 + npG * 0.2), a); npStick = max(npStick, a); }`;
+const stickers = (d: Deco) => ({
+  uSt: { value: Array.from({ length: 5 }, (_, i) => { const s = d.st[i]; return s ? new THREE.Vector4(s.z / 1000, s.y / 1000, s.r * Math.PI / 180, 0.034 * s.s / 100) : new THREE.Vector4(); }) },
+  uSi: { value: Array.from({ length: 5 }, (_, i) => { const s = d.st[i]; return s ? new THREE.Vector4(s.e, s.side ? 1 : -1, s.off / 100, 1) : new THREE.Vector4(); }) }, uStick: { value: d.st.length ? emblemAtlas() : grain() },
+});
+/** Paint on top of a weapon material (`look` as in sim/look.ts, 0 = bare weapon, only the fine grain). The alpha of the weapon picture says where paint sticks; with wear the edges go first, then scratches and whole patches. */
+export function skinMaterial(base: THREE.MeshStandardMaterial, look: number, deco = ""): THREE.MeshStandardMaterial {
+  const key = `${base.uuid}:${look}:${deco}`, have = matCache.get(key); if (have) return have;
+  if (matCache.size > 160) for (const [k, m] of matCache) { m.dispose(); matCache.delete(k); if (matCache.size <= 120) break; } // trying out many looks in the workshop does not pile up
+  const { id, wear, seed } = readLook(look), L = looks(id), m = base.clone(), dc = readDeco(deco), st = dc.st.length > 0; m.name = "gun";
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uPat: { value: id ? pattern(id) : grain() }, uGrain: { value: grain() }, uLook: { value: new THREE.Vector4(L[0], L[1], L[3], L[4]) }, uPlace: { value: new THREE.Vector4(1 / L[2], s8 * 3.7, s8 * 2.3, wear) }, uTime: TIME, uKind: { value: id } });
+    Object.assign(s.uniforms, { uPat: { value: id ? pattern(id) : grain() }, uGrain: { value: grain() }, uLook: { value: new THREE.Vector4(L[0], L[1], L[3], L[4]) }, uPlace: { value: new THREE.Vector4(1 / L[2], (seed * 0.6180339) % 1, (seed * 0.7548777) % 1, 0.1 + wear * 0.72) }, uTime: TIME, uKind: { value: id }, uWear: { value: wear } }, st ? stickers(dc) : {});
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOp; varying vec3 vOn;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOp = position; vOn = normal;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOp; varying vec3 vOn; uniform sampler2D uPat; uniform vec4 uLook, uPlace; uniform sampler2D uGrain; uniform float uTime, uKind; float npP, npG; vec3 npPat;")
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vOp; varying vec3 vOn; uniform sampler2D uPat; uniform vec4 uLook, uPlace; uniform sampler2D uGrain; uniform float uTime, uKind, uWear; float npP, npG, npScr; vec3 npPat; ${st ? STICK_HEAD : ""}`)
       .replace("#include <map_fragment>", `vec4 npT = texture2D(map, vMapUv); vec3 npN = abs(vOn); vec2 npQ = npN.x > max(npN.y, npN.z) ? vOp.zy : npN.y > npN.z ? vOp.zx + vec2(0.0, 0.31) : vOp.xy + 0.57;
-        vec2 npQ0 = npQ; npQ = npQ * uPlace.x + uPlace.yz; vec3 npW = pow(npN, vec3(10.0)); npW /= npW.x + npW.y + npW.z; vec2 npS = uPlace.yz + vec2(uKind > 11.5 ? uTime * 0.045 : 0.0, 0.0);
+        vec2 npQ0 = npQ; npQ = npQ * uPlace.x + uPlace.yz; vec3 npW = pow(npN, vec3(10.0)); npW /= npW.x + npW.y + npW.z; vec2 npS = uPlace.yz + vec2(uKind == 12.0 ? uTime * 0.045 : 0.0, 0.0);
         npPat = texture2D(uPat, vOp.zy * uPlace.x + npS).rgb * npW.x + texture2D(uPat, (vOp.zx + vec2(0.0, 0.31)) * uPlace.x + npS).rgb * npW.y + texture2D(uPat, (vOp.xy + 0.57) * uPlace.x + npS).rgb * npW.z;
-        npG = texture2D(uGrain, npQ0 * 16.0).r - 0.5; npP = uKind < 0.5 ? 0.0 : smoothstep(uPlace.w, uPlace.w + 0.28, (npT.a - 0.25) / 0.75 + npG * 0.12);
+        npG = texture2D(uGrain, npQ0 * 16.0).r - 0.5; npScr = clamp((texture2D(uGrain, npQ0 * vec2(3.1, 7.3) + uPlace.yz).r - 0.5) * 1.6 + npG * 0.7 + 0.5, 0.0, 1.0);
+        float npOff = max(0.0, uWear - 0.36) * 1.15 * smoothstep(0.62, 0.36, npScr); npP = uKind < 0.5 ? 0.0 : smoothstep(uPlace.w, uPlace.w + 0.28, (npT.a - 0.25) / 0.75 + npG * 0.12 - npOff);
         float npL = 0.62 + 0.38 * smoothstep(0.0, 0.08, dot(npT.rgb, vec3(0.33))); if (uKind == 1.0) npPat = mix(vec3(dot(npPat, vec3(0.33))), npPat, 0.45) * 1.5;
-        diffuseColor.rgb = mix(npT.rgb, npPat * npL, npP) * (1.0 + npG * 0.42); diffuseColor.a = 1.0;`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, clamp(uLook.x + (roughnessFactor - 0.5) * 0.35, 0.06, 1.0), npP); roughnessFactor = clamp(roughnessFactor + npG * 0.45, 0.05, 1.0);")
-      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uLook.y, npP);")
+        npPat *= mix(1.06, 0.72, uWear * smoothstep(0.7, 0.2, npScr)); diffuseColor.rgb = mix(npT.rgb, npPat * npL, npP) * (1.0 + npG * 0.42); diffuseColor.a = 1.0; ${st ? STICK_BODY : ""}`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, clamp(uLook.x + (roughnessFactor - 0.5) * 0.35 + (uWear - 0.36) * 0.3, 0.06, 1.0), npP); ${st ? "roughnessFactor = mix(roughnessFactor, 0.34, npStick);" : ""} roughnessFactor = clamp(roughnessFactor + npG * 0.45, 0.05, 1.0);`)
+      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uLook.y, npP); ${st ? "metalnessFactor *= 1.0 - npStick; npP *= 1.0 - npStick;" : ""}`)
       .replace("#include <lights_physical_fragment>", "{ float c = 1.0 - abs(dot(normalize(vViewPosition), normal)); vec3 ir = 0.5 + 0.5 * cos(6.2832 * (c * 1.1 + npQ.x * 0.35 + npQ.y * 0.22 + npPat.r * 1.6 + vec3(0.0, 0.33, 0.67))); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.35 + ir * ir * 0.62, uLook.w * npP); }\n#include <lights_physical_fragment>")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float pulse = uKind == 11.0 ? 0.55 + 0.45 * sin(uTime * 2.4 + npQ.x * 3.0) : uKind == 12.0 ? 0.8 + 0.2 * sin(uTime * 1.3) : 1.0; vec3 g = npPat * npPat; totalEmissiveRadiance += g * uLook.z * pulse * npP; }");
   };
-  m.customProgramCacheKey = () => "np-skin"; matCache.set(key, m); return m;
+  m.customProgramCacheKey = () => (st ? "np-skin-st" : "np-skin"); matCache.set(key, m); return m;
 }
-
-// ---------- progression (only by playing; stored locally) ----------
-export interface Profile { xp: number; equipped: Record<string, number>; knife: number; glove: number; seeds: Record<string, number> }
-const KEY = "nullpegel.profile.v1";
-export function loadProfile(): Profile { try { const p = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return { xp: p.xp ?? 0, equipped: p.equipped ?? {}, knife: p.knife ?? 0, glove: p.glove ?? 0, seeds: p.seeds ?? {} }; } catch { return { xp: 0, equipped: {}, knife: 0, glove: 0, seeds: {} }; } }
-export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ } }
-export const unlocked = (p: Profile, xp: number) => p.xp >= xp;
+/** Small picture of a finish for the menus. */
+const swatches = new Map<number, string>();
+export function swatch(id: number): string {
+  let u = swatches.get(id); if (u !== undefined) return u; const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d")!, f = finish(id), own = f && paint(f, 96);
+  if (own) x.putImageData(new ImageData(own, 96, 96), 0, 0); else if (id) { const im = pattern(id).image as CanvasImageSource & { width: number; height: number }; x.drawImage(im, 0, 0, im.width / 2, im.height / 2, 0, 0, 96, 96); } else { const g = x.createLinearGradient(0, 0, 96, 96); g.addColorStop(0, "#5b6468"); g.addColorStop(1, "#23292c"); x.fillStyle = g; x.fillRect(0, 0, 96, 96); }
+  u = c.toDataURL("image/jpeg", 0.8); swatches.set(id, u); return u;
+}
 
 const LOAD_KEY = "nullpegel.loadout.v1";
 /** Own selection of weapons for the buy menu, kept on this device. */
