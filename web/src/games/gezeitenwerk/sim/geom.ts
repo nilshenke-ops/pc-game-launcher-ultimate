@@ -53,6 +53,10 @@ export function sharpness(t: Track): number { let m = 0; const p = t.pts; for (l
 
 export interface Box { x: number; z: number; w: number; d: number; rot: number; y0: number; y1: number }
 export const boxOf = (def: BuildDef, x: number, y: number, z: number, rot: number): Box => ({ x, z, w: def.w, d: def.d, rot, y0: y, y1: y + def.h });
+/** every solid body of a piece: one box, or the parts of an open frame */
+export function bodies(def: BuildDef, x: number, y: number, z: number, rot: number): Box[] {
+  if (!def.boxes) return [boxOf(def, x, y, z, rot)]; return def.boxes.map(([bx, by, bz, w, h, d]) => { const [ox, oz] = turn(bx, bz, rot); return { x: x + ox, z: z + oz, w, d, rot, y0: y + by, y1: y + by + h }; });
+}
 export function overlap(a: Box, b: Box, slack = 0.12): boolean {
   if (a.y1 - slack <= b.y0 || b.y1 - slack <= a.y0) return false;
   const dx = b.x - a.x, dz = b.z - a.z; if (Math.hypot(dx, dz) > Math.hypot(a.w, a.d) / 2 + Math.hypot(b.w, b.d) / 2) return false;

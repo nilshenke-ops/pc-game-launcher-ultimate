@@ -7,8 +7,7 @@ import type { Ent, Vehicle } from "../sim/types";
 import { inMap } from "../world/sites";
 import { floorAt, collide, ray, type Floor } from "./space";
 import { weatherNow } from "../sim/env";
-import { VEHICLES } from "../data/buildings";
-import { surface } from "../sim/transport";
+import { defOf, surface } from "../sim/transport";
 export interface Move { x: number; y: number; jump: boolean; jumpHit: boolean; sprint: boolean; crouch: boolean; crouchHit: boolean }
 export type Pose = "stand" | "swim" | "fly" | "glide" | "climb" | "zip" | "ride" | "tube" | "rope" | "mantle";
 export type BodyEvent = "step" | "jump" | "land" | "hurt" | "splash" | "out" | "gasp" | "glide" | "slide" | "zip" | "mantle";
@@ -75,7 +74,7 @@ export class Body {
   leave(): number[] | null { const v = this.ride; if (!v) return null; this.ride = null; this.pose = "stand"; const rec = this.recording; this.recording = null; if (v.kind === "wagen") { v.state = "halt"; v.speed = 0; } const a = (v.rot * Math.PI) / 180, p = this.p; p.x = v.x + Math.cos(a) * 2.4; p.z = v.z - Math.sin(a) * 2.4; p.y = floorAt(this.sim, p.x, p.z, v.y + 3).y + 0.1; this.vx = this.vy = this.vz = 0; return rec; }
   private drive(dt: number, m: Move, _yaw: number) {
     const v = this.ride!, s = this.sim, p = this.p; if (!s.g.vehicles.includes(v)) { this.leave(); return; } if (v.kind === "wagen") {
-      const top = VEHICLES.wagen.speed * (m.sprint ? 1.35 : 1), wet = s.waterAt(v.x, v.z) - v.y > 1.2; v.speed += (m.y * top * (wet ? 0.3 : 1) * (m.y < 0 ? 0.5 : 1) - v.speed) * Math.min(1, dt * (m.y ? 1.4 : 2.2)); if (m.jump) v.speed *= Math.exp(-dt * 5); v.rot -= m.x * dt * 95 * Math.max(-1, Math.min(1, v.speed / 5)); const a = (v.rot * Math.PI) / 180, nx = v.x + Math.sin(a) * v.speed * dt, nz = v.z + Math.cos(a) * v.speed * dt, y = surface(s, nx, nz, v.y + 1.6); const c = { x: nx, y: y + 0.1, z: nz }; const hit = collide(s, c, 1.5, 1.6, 0.7).hit; if (y - v.y > Math.abs(v.speed) * dt * 1.5 + 0.03 || !inMap(nx, nz)) v.speed *= -0.25; else { v.x = hit ? c.x : nx; v.z = hit ? c.z : nz; if (hit) v.speed *= Math.exp(-dt * 6); }
+      const top = defOf(v).speed * (m.sprint ? 1.35 : 1), wet = s.waterAt(v.x, v.z) - v.y > 1.2; v.speed += (m.y * top * (wet ? 0.3 : 1) * (m.y < 0 ? 0.5 : 1) - v.speed) * Math.min(1, dt * (m.y ? 1.4 : 2.2)); if (m.jump) v.speed *= Math.exp(-dt * 5); v.rot -= m.x * dt * 95 * Math.max(-1, Math.min(1, v.speed / 5)); const a = (v.rot * Math.PI) / 180, nx = v.x + Math.sin(a) * v.speed * dt, nz = v.z + Math.cos(a) * v.speed * dt, y = surface(s, nx, nz, v.y + 1.6); const c = { x: nx, y: y + 0.1, z: nz }; const hit = collide(s, c, 1.5, 1.6, 0.7).hit; if (y - v.y > Math.abs(v.speed) * dt * 1.5 + 0.03 || !inMap(nx, nz)) v.speed *= -0.25; else { v.x = hit ? c.x : nx; v.z = hit ? c.z : nz; if (hit) v.speed *= Math.exp(-dt * 6); }
       const g = surface(s, v.x, v.z, v.y + 1.6); v.y += (g - v.y) * Math.min(1, dt * 14); const f = 1.6, gy = surface(s, v.x + Math.sin(a) * f, v.z + Math.cos(a) * f, v.y + 2), gb = surface(s, v.x - Math.sin(a) * f, v.z - Math.cos(a) * f, v.y + 2); v.pitch += (Math.atan2(gy - gb, 2 * f) - v.pitch) * Math.min(1, dt * 8); v.dist += v.speed * dt; const r = this.recording; if (r) { const n = r.length; if (!n || Math.hypot(v.x - r[n - 2], v.z - r[n - 1]) > 2) r.push(Math.round(v.x * 100) / 100, Math.round(v.z * 100) / 100); }
     }
     p.x = v.x; p.z = v.z; p.y = v.y + (v.kind === "wagen" ? 0.9 : v.kind === "drachen" ? 1 : v.kind === "gondel" ? 0.3 : 1.2); this.speed = Math.abs(v.speed); this.under = s.waterAt(p.x, p.z) > p.y + 1.6; this.vital(dt);

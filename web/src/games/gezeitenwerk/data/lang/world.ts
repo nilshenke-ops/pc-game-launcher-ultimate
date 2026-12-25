@@ -180,6 +180,7 @@ b.rohr1|Rohr I|Pipe I
 b.rohr2|Rohr II|Pipe II
 b.rohrkreuz|Rohrkreuz|Pipe cross
 b.rohrpumpe|Rohrpumpe|Pipe pump
+b.pegelmesser|Pegelmesser|Flow gauge
 b.ventil|Ventil|Valve
 b.tank|Tank|Tank
 b.regenbecken|Regenbecken|Rain basin
@@ -222,6 +223,60 @@ b.dach|Schrägdach|Pitched roof
 b.flachdach|Flachdach|Flat roof
 b.saeule|Säule|Column
 b.gelaender|Geländer|Railing
+b.spant8|Hallenspant 8 m|Hall frame 8 m
+b.spant16|Hallenspant 16 m|Hall frame 16 m
+b.querbalken|Querbalken|Cross beam
+b.rundsaeule|Rundsäule|Round column
+b.hochsaeule|Hallensäule|Hall column
+b.hallenwand|Hallenwand|Hall wall
+b.hallenfenster|Hallenfenster|Hall window
+b.halbwand|Halbe Wand|Half wall
+b.halbfenster|Halbes Fenster|Half window
+b.rundfenster|Bullaugenwand|Porthole wall
+b.giebel|Giebelwand|Gable wall
+b.giebelfenster|Giebelfenster|Gable window
+b.bogentor|Torbogen|Archway
+b.doppeltuer|Schiebetür|Sliding door
+b.glasdach|Glasdach, schräg|Glass roof, pitched
+b.sheddach|Sheddach|Sawtooth roof
+b.glasflach|Glasdach, flach|Glass roof, flat
+b.firstlaterne|Dachlaterne|Roof lantern
+b.vordach|Vordach|Canopy
+b.balkon|Balkon|Balcony
+b.balkonecke|Balkonecke|Balcony corner
+b.laufsteg|Laufsteg mit Geländer|Catwalk with railings
+b.haengelampe|Hängelampe|Hanging lamp
+b.wandlampe|Wandlampe|Wall lamp
+b.schaltglocke|Schaltglocke|Switching bell
+bd.spant8|Rahmen mit Bogen. Bänder und Maschinen passen hindurch.|Arched frame. Belts and machines fit through.
+bd.spant16|Großer Rahmen über zwei Felder, 8 m hoch.|Large frame across two bays, 8 m high.
+bd.querbalken|Verbindet Säulen. Lampen lassen sich daran hängen.|Joins columns. Lamps can hang from it.
+bd.rundsaeule|Trägt vier Meter hohe Decken.|Carries ceilings four metres up.
+bd.hochsaeule|Trägt acht Meter hohe Decken.|Carries ceilings eight metres up.
+bd.hallenwand|Acht Meter hohe Wand in einem Stück.|A wall eight metres high in one piece.
+bd.hallenfenster|Drei hohe Bogenfenster, acht Meter hoch.|Three tall arched windows, eight metres high.
+bd.halbwand|Vier Meter breit, für schmale Stellen.|Four metres wide, for narrow spots.
+bd.halbfenster|Vier Meter breit, mit Bogenfenster.|Four metres wide, with an arched window.
+bd.rundfenster|Wand mit einem großen Bullauge.|Wall with one large porthole.
+bd.giebel|Schließt die Seite unter einem schrägen Dach. Drehen spiegelt sie.|Closes the side under a pitched roof. Turning mirrors it.
+bd.giebelfenster|Verglaste Seite unter einem schrägen Dach.|Glazed side under a pitched roof.
+bd.bogentor|Offener Durchgang, breit genug für Wagen.|Open passage, wide enough for carts.
+bd.doppeltuer|Zwei Flügel gleiten zur Seite. Kann der Tide folgen.|Two leaves slide aside. Can follow the tide.
+bd.glasdach|Lässt Licht herein und hält Salzwind ab.|Lets light in and keeps salt wind out.
+bd.sheddach|Schräges Dach mit senkrechtem Glas an der hohen Seite.|Pitched roof with upright glass on the high side.
+bd.glasflach|Begehbares Glasdach.|Glass roof you can walk on.
+bd.firstlaterne|Verglaster Aufsatz für flache Dächer.|Glazed top for flat roofs.
+bd.vordach|Dach über Toren und Fenstern, an die Wand gesetzt.|Roof over gates and windows, set against the wall.
+bd.balkon|Drei Meter tief, mit Geländer. Rastet an Böden und Wänden ein.|Three metres deep, with a railing. Snaps to floors and walls.
+bd.balkonecke|Führt einen Balkon um die Ecke.|Takes a balcony around the corner.
+bd.laufsteg|Schmaler Weg mit Geländer an beiden Seiten.|Narrow way with railings on both sides.
+bd.haengelampe|Hängt an Decken, Balken und Spanten. Braucht Strom.|Hangs from ceilings, beams and frames. Needs power.
+bd.wandlampe|Sitzt an der Wand und leuchtet nachts. Braucht Strom.|Sits on the wall and glows at night. Needs power.
+bd.schaltglocke|Beobachtet einen Speicher, ein Netz oder das Wasser und schaltet dafür etwas anderes.|Watches a store, a net or the water and switches something else in return.
+v.tankwagen|Tankwagen|Tanker cart
+why.needceiling|Braucht etwas, woran sie hängt|Needs something to hang from
+fix.needceiling|Auf eine Decke, einen Balken oder einen Spant zielen.|Aim at a ceiling, a beam or a frame.
+why.fewpoints|Ein Weg braucht mindestens drei Punkte|A route needs at least three points
 b.leiter|Leiter|Ladder
 b.schild|Schild|Sign
 b.deich|Deich|Dike
@@ -274,6 +329,7 @@ bd.rohr1|Leitet 120 m³ pro Minute.|Carries 120 m³ per minute.
 bd.rohr2|Leitet 300 m³ pro Minute.|Carries 300 m³ per minute.
 bd.rohrkreuz|Verbindet bis zu vier Rohre.|Joins up to four pipes.
 bd.rohrpumpe|Hebt Flüssigkeit 20 m höher.|Lifts liquid 20 m higher.
+bd.pegelmesser|Klemmt an Band, Lift oder Rohr und zeigt Menge pro Minute, Auslastung und Verlauf. Am Rohr zählt das ganze verbundene Netz.|Clips on to a belt, lift or pipe and shows the amount per minute, load and history. On a pipe it counts the whole connected net.
 bd.ventil|Begrenzt den Durchfluss und die Richtung.|Limits flow and direction.
 bd.tank|Fasst viel Flüssigkeit.|Holds plenty of liquid.
 bd.regenbecken|Sammelt Regen.|Collects rain.
@@ -576,6 +632,26 @@ why.floating|Hängt in der Luft|Floating in the air
 why.needtide|Braucht Wasser mit Strömung|Needs water with a current
 why.needair|Braucht freien Himmel|Needs open sky
 why.needwater|Muss am tiefen Wasser stehen|Must stand by deep water
+why.needline|Braucht ein Band, einen Lift oder ein Rohr|Needs a belt, a lift or a pipe
+fix.node|Mit dem Echolot oder der Suchtaste zeigst du Vorkommen an.|Use the sounder or the ping key to show deposits.
+fix.buried|Höher setzen mit Umschalt und Mausrad.|Raise it with Shift and the wheel.
+fix.uneven|Erst ein Fundament legen, dann daraufstellen.|Lay a foundation first, then build on it.
+fix.floating|Tiefer setzen oder ein Fundament darunter legen.|Lower it or put a foundation underneath.
+fix.needtide|Tiefer am Ufer bauen, wo die Flut strömt.|Build lower on the shore where the tide runs.
+fix.needair|Über der Flutlinie bauen.|Build above the high tide line.
+fix.needwater|Mit der Vorderseite zum tiefen Wasser drehen.|Turn the front towards deep water.
+fix.needbasin|Erst eine Senke mit Deichen schließen.|Close off a hollow with dikes first.
+fix.blocked|Etwas versetzen oder das Hindernis abbauen.|Move it a little or dismantle the obstacle.
+fix.cost|Rot markierte Teile herstellen oder aus dem Lager holen.|Make the parts marked red or fetch them from storage.
+fix.port|Bänder nur an Bandöffnungen, Rohre nur an Rohrstutzen.|Belts go to belt openings, pipes to pipe sockets.
+fix.taken|Einen freien Anschluss wählen oder einen Teiler setzen.|Pick a free connection or use a splitter.
+fix.direction|Vom Ausgang zum Eingang ziehen.|Drag from an exit to an entrance.
+fix.short|Das Ende weiter weg setzen.|Set the end further away.
+fix.long|In mehreren Stücken bauen. Gerade und rechtwinklig teilen sich von selbst.|Build in several pieces. Straight and right-angled lines divide themselves.
+fix.steep|Mehr Anlauf nehmen oder einen Lift nutzen.|Take a longer run or use a lift.
+fix.sharp|Mehr Abstand lassen oder die Linienform wechseln.|Leave more room or change the line shape.
+fix.far|Einen Mast dazwischen setzen.|Put a pole in between.
+fix.needline|Direkt auf eine Strecke zielen.|Aim directly at a line.
 why.needbasin|Braucht ein Becken hinter Deichen|Needs a basin behind dikes
 why.blocked|Hier steht schon etwas|Something is already here
 why.cost|Material fehlt|Not enough material

@@ -89,7 +89,22 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Fußspuren von Stiefeln, Läuferlingen und Krabben, die Flut wäscht sie weg
   - [ ] drei Laute je Tierart sind gebaut, aber nicht mit den Ohren geprüft
   - [ ] Rutschen bergab und Bandschwung ohne eigenen Test
-- [ ] Phase 6 Bauen und Logistik
+- [x] Phase 6 Bauen und Logistik
+  - [x] Bauplan-Anschluss an Nachbarn mit Vorschau und Kosten, abschaltbar (Linie gesehen, Rohr, Schiene, Kabel in `tests/lay.test.ts`)
+  - [x] Pegelmesser für Band, Lift und Rohr mit Anzeige in der Welt und Verlauf im Fenster (Anzeige gesehen, Bandmenge im Test; Fenster nicht einzeln gesehen)
+  - [x] Teiler, Sammler und Weichen direkt in Band oder Lift (gesehen)
+  - [x] Linienformen weich, gerade, rechtwinklig; Rohre auch am Boden entlang (rechtwinklig gesehen, übrige im Test)
+  - [x] Feinschieben in 0,1/0,5/1 m, auch mit Touch-Tasten (gesehen)
+  - [x] Reihen in drei Richtungen mit Anzahl und Kosten (gesehen)
+  - [x] Aufwerten der ganzen Strecke, rückgängig machbar (Test, Vorschau gesehen)
+  - [x] Beim Bauen sichtbar: Kosten mit Bestand, Höhe über der Flut, Strombedarf und freie Leistung, Lösung zu jedem Hindernis
+  - [x] Schilder zeigen ihren Text in der Welt (gesehen)
+  - [x] Tankwagen (800 l) fährt Flüssiges zwischen Wagenstationen, Kähne und Züge nehmen es ebenfalls mit; Weg Tank–Rohr–Wagen–Rohr–Tank im Test
+  - [x] Wege in der Welt bearbeiten: ziehen, einfügen, löschen; rot heißt versperrt, gold heißt bei Flut zu tief; im Bild gesehen
+  - [x] Tiden-Fahrplan je Halt, Tore und Schleusen folgen dem Wasser; im Test
+  - [x] Schaltglocke mit 5 Punkten Abstand gegen Flattern; Kopie, Spielstand und Bauplan behalten die Partner; Fenster gesehen
+  - [x] Werkhalle: 24 Teile mit durchsichtigem Glas, Balkon, Lampen; außen und innen gesehen, Begehbarkeit im Test
+  - [x] neue Formen für Stationen, Verteiler, Masten, Schalter, Tore und alle Fahrzeuge; Bahnhof, Zug, Wagen und Verteiler im Spiel gesehen, Hafen, Seilstation, Drachenport, Kahn, Gondel und Drachen nur einzeln im Modellbild
 - [ ] Phase 7 Oberfläche
 - [ ] Phase 8 Inhalt, Balance, Story
 - [ ] Phase 9 Klang

@@ -4,12 +4,40 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.260.0 – 2026-12-25
+## 3.262.0 – 2026-12-25
 
 ### Neu
 - ABSAUFEN!: Statt des leeren Anlegers gibt es ein begehbares Hafenviertel mit Häusern, Dächern, Gassen und Leuchtturm.
 - ABSAUFEN!: Im Viertel kann man angeln, Dosen abwerfen und mit vier Nachbarn reden. Möwen klauen Hüte.
 - ABSAUFEN!: Nach bezahlten Rechnungen schmückt sich das Viertel, und die Zeitung nennt eure Namen.
+
+## 3.261.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit.
+- Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot.
+- Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.
+- Gezeitenwerk: Die Schaltglocke schaltet nach einer einfachen Regel, zum Beispiel: Wenn das Lager voller als 80 % ist, geht der Kessel aus.
+- Gezeitenwerk: Werkhalle mit 24 neuen Teilen, darunter Hallenspanten, durchsichtige Glasdächer, Balkone, Schiebetüren und Lampen.
+
+### Verbessert
+- Gezeitenwerk: Stationen, Verteiler, Masten, Tore und alle Fahrzeuge haben eine neue, eigene Gestalt.
+
+## 3.260.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form.
+- Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift.
+- Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.
+- Gezeitenwerk: Der Pegelmesser zeigt an Band, Lift oder Rohr Menge pro Minute, Auslastung und Verlauf.
+- Gezeitenwerk: U hält die Vorschau fest. Danach schiebst du sie in Schritten von 0,1, 0,5 oder 1 m.
+- Gezeitenwerk: Mit Umschalt wertest du eine ganze Strecke auf einmal auf, auch wieder rückgängig.
+
+### Verbessert
+- Gezeitenwerk: Reihen baust du in alle drei Richtungen, mit Anzahl und Gesamtkosten.
+- Gezeitenwerk: Beim Bauen siehst du Bestand, Strombedarf und freie Leistung. Passt etwas nicht, steht die Lösung dabei.
+- Gezeitenwerk: Schilder zeigen ihren Text jetzt in der Welt.
+- Gezeitenwerk: Am Handy gibt es große Tasten für Höhe, Festhalten, Schieben und Linienform.
 
 ## 3.259.0 – 2026-12-25
 
