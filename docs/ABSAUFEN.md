@@ -8,6 +8,7 @@ Spieladresse: `/#/spiele/absaufen` (Menü „ABSAUFEN!“ oder Kachel unter Mini
 3. **Runde:** An den Tischen und mit Jobs die Rechnung zusammenbekommen, bevor das Wasser steigt. Vor dem Tisch auf einen Knopf schauen und drücken, ein Fenster gibt es nur noch als „Einfache Bedienung“.
 4. **Zahltag:** In Muränes Grotte. Die Riesenwaage zeigt Kasse gegen Rechnung, alle ziehen am Hebel. Fehlt Geld, hilft einmal der Rettungsring, sonst geht die Falltür auf.
 5. Alle drei Runden öffnet eine neue Halle: Promenade, Maschinenhalle, Ballsaal, Tiefsee-Tresor. Der Aufzug verbindet sie. Nach zwölf Runden folgt das Finale in der Grotte: auf einen der zwei Bodenknöpfe stellen, mitnehmen oder alles auf einen Münzwurf.
+   Jede Halle hat ihren eigenen Grundriss (drei Varianten): Brunnen; Förderbänder, Dampfdüsen und Leitern; runder Saal mit Drehbühne und Logen; Glaskammern um die Kuppel.
 
 Allein fahren zwei Bordkameraden mit (abschaltbar). Die **Spielwiese** im Menü öffnet jede Halle mit Werkzeugkasten, ohne Erfolge und Spielstände.
 

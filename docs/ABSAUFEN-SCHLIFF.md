@@ -34,9 +34,16 @@ Ein Haken heißt: im laufenden Spiel gesehen, mit Bild (links vorher, rechts nac
 - [x] Die letzte Entscheidung: zwei große Knöpfe am Boden, auf die man sich stellt. Die Tasten am Bildschirm tragen einen hin.
 - [x] Die vier Enden spielen in der Grotte; man läuft herum, die Bilanz kommt erst auf Wunsch. Im Bild gesehen: „Gerettet“ und „Abgesoffen“; „Reich“ und „Münze“ nutzen dieselbe Szene mit ihren bisherigen Requisiten.
 
+## Grundrisse der Hallen (6)
+
+- [x] Promenade: offene Halle unter der Kuppel, Brunnen in der Mitte, Palmen zum Klettern. (`hallen-grundrisse.jpg`)
+- [x] Maschinenhalle: schmale Wege zwischen Maschinen, drei Ebenen mit Leitern (Boden, Steg, Kranstand), Förderbänder, Dampfdüsen, die wegblasen.
+- [x] Ballsaal: runde Ecken, Drehbühne, Logen, große Treppe, schaukelnder Kronleuchter. Die Ecke mit dem Geheimraum bleibt eckig.
+- [x] Tiefsee-Tresor: Kammern aus Glaswänden um eine Glaskuppel mit Wal, Tresortür, Meer hinter Glas.
+- [x] Je drei Varianten pro Halle, per Los; 4.000 gebaute Schiffe auf Erreichbarkeit geprüft.
+
 ## Offen
 
 - [ ] Muränes Grotte
-- [ ] Eigene Grundrisse der vier Hallen, je drei Varianten
 - [ ] Wucht am Tisch
 - [ ] Gesamtprüfung und Bildrate auf echten Geräten

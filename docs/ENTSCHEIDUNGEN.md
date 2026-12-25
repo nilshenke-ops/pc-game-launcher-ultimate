@@ -152,6 +152,8 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 
 - **Flache Tische werden geneigt statt tiefergelegt,** weil man sonst bei gleicher Augenhöhe weiter nach unten schauen müsste und die Hände das Feld verdecken würden.
 - **Höchstens vier Tischnamen auf einmal,** die angeschauten und nächsten zuerst: Mehr lässt sich nicht ohne Überlappen lesen.
+- **Die Hallen behalten ihr Außenmaß** (40 × 30 m); eigene Grundrisse entstehen durch Trennwände, runde Ecken und bewegte Böden. So bleiben Aufzug, Wasser und Speicherstände unverändert.
+- **Dampfdüsen blasen beim Drauftreten**, nicht nach Uhr: Das bleibt für alle im Raum gleich und vorhersehbar.
 - **Die Grotte ersetzt den Kapitänssaal** an derselben Stelle, so bleiben Münzwurf, Enden und Speicherstände unverändert.
 - **Nach dem Hebel vergehen vier Sekunden**, bevor es weitergeht, sonst sieht niemand die Waage kippen.
 - **Die Knöpfe am Bildschirm bleiben** neben den Bodenknöpfen, damit Handy und Controller ohne Laufen entscheiden können.

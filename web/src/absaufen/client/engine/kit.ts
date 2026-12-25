@@ -1,6 +1,7 @@
 // Models that are put together in code: a small box of building blocks and the things in the halls that no model file has.
 import * as THREE from "three";
 import { merge, primitive, type Part } from "./assets";
+import { FEATURE_PROCS } from "./floorplan";
 import { GROTTO_PROCS } from "./grotto";
 import { QUARTER } from "./quarter";
 
@@ -118,7 +119,7 @@ export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
     k.cyl(0.19, 0.22, 3.7, 0, 1.95, 0, c, hall === 3 ? "brass" : "matte", 16).cyl(0.3, 0.32, 0.22, 0, 0.11, 0, b).cyl(0.26, 0.26, 0.1, 0, 0.3, 0, GOLD, "brass").cyl(0.38, 0.22, 0.34, 0, 3.78, 0, b).ring(0.23, 0.04, 0, 3.55, 0, GOLD, "brass"); for (let i = 0; i < 3; i++) k.ring(0.215, 0.025, 0, 1.0 + i * 0.12, 0, b);
   },
 };
-Object.assign(PROCS, QUARTER, GROTTO_PROCS);
+Object.assign(PROCS, QUARTER, GROTTO_PROCS, FEATURE_PROCS);
 export const hasProc = (name: string) => name in PROCS;
 const cache = new Map<string, THREE.BufferGeometry>();
 export function proc(name: string, hall: number): THREE.BufferGeometry {

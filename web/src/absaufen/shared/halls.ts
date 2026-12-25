@@ -2,7 +2,7 @@
 // short cuts. The server picks a seed per round; client and server build the same hall from it. x runs across, the lift
 // stands in the middle of the front wall (+z) and everybody who steps out looks along the hall towards -z.
 import type { ChoreId, GameId } from "./balance";
-import { CABIN, FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, drawTables, hallY, mulberry32, shuffled, solids, type Box, type ChoreSpot, type Decor, type Level, type Platform, type Ramp, type Secret, type TableSpot, type Zone } from "./level";
+import { CABIN, FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, drawTables, hallY, mulberry32, shuffled, solids, type Box, type Block, type BlockLook, type ChoreSpot, type Decor, type Push, type Level, type Platform, type Ramp, type Secret, type TableSpot, type Zone } from "./level";
 
 type At = [x: number, z: number];
 type Thing = [model: string, x: number, z: number, rot?: number, y?: number];
@@ -24,7 +24,26 @@ interface Plan {
   secret: 1 | -1;
   /** where work turns up during an event */
   spots: At[];
+  /** quarter-round corners: [which side in x, in z] */
+  round?: [1 | -1, 1 | -1][];
+  /** three floor plans, one is drawn by lot */
+  variants: Variant[];
 }
+interface Variant {
+  things?: Thing[];
+  /** x0, x1, z0, z1, foot, height, look */
+  blocks?: [number, number, number, number, number, number, BlockLook][];
+  /** conveyor belts: x0, x1, z0, z1, vx */
+  belts?: [number, number, number, number, number][];
+  /** revolving discs: x, z, radius, height, turn per second */
+  discs?: [number, number, number, number, number][];
+  /** steam nozzles: x, z, throw to x, to z */
+  jets?: [number, number, number, number][];
+}
+/** A partition along x with a door in it, mirrored to both sides of the middle aisle. */
+const screens = (z: number, look: BlockLook, h: number, ...runs: [number, number][]): NonNullable<Variant["blocks"]> => runs.flatMap(([a, b]) => [[a, b, z - 0.1, z + 0.1, 0, h, look], [-b, -a, z - 0.1, z + 0.1, 0, h, look]]);
+/** Box seats on the two side galleries: a velvet wall between one table and the next. */
+const boxes = (...zs: number[]): NonNullable<Variant["blocks"]> => zs.flatMap((z) => [[17.6, HALL_X, z - 0.08, z + 0.08, G, 1.3, "velvet"], [-HALL_X, -17.6, z - 0.08, z + 0.08, G, 1.3, "velvet"]]);
 const G = GALLERY, SIDE = 14.4, BACK = -10.4, STAIR = 12.6, RAIL = 1;
 const up = (from: number, to: number, z0 = STAIR, z1 = HALL_Z): Ramp => ({ x0: Math.min(from, to), x1: Math.max(from, to), z0, z1, y0: from < to ? 0 : G, y1: from < to ? G : 0 });
 const along = (x0: number, x1: number, foot: number, top: number, extra: Partial<Ramp> = {}): Ramp => ({ x0, x1, z0: Math.min(foot, top), z1: Math.max(foot, top), y0: foot < top ? 0 : G, y1: foot < top ? G : 0, axis: "z", ...extra });
@@ -66,16 +85,22 @@ const PLANS: Plan[] = [
       nooks: [[...seats("deck_chair"), ["parasol", 0, -0.4]], [...seats("x_cork"), ["side_table", 0, 0.5]], [["palm", 0, 0], ["bench", 0, 1.3]], [["gramophone", 0, 0], ["sofa", 0, -1]]],
       bounce: [[13.4, 7.8, 1, 0, 12.2]], climb: [[-3.4, 8.6, 0.75, 0, 3.05], [3.4, 8.6, 0.75, 0, 3.05], [-3.4, -8.4, 0.75, 0, 3.05], [3.4, -8.4, 0.75, 0, 3.05], [0, -7.6, 0.95, 0, 2.3]],
       zones: [["bar", 0, -10.6, 0, 3.4], ["gallery", 0, -12.6, G, 4], ["statue", 0, -6, 0, 3.2]], secret: -1, spots: [[-5.2, -14.6], [-12.4, -14.6]],
+      // an open long hall under the dome; where the fountain plays changes
+      variants: [
+        { things: [["x_fountain", 0, -2.4]] },
+        { things: [["x_fountain", 0, 0.8], ["bench", 0, -2.8, Math.PI], ["palm", -2.2, -3.4], ["palm", 2.2, -3.4]] },
+        { things: [["x_fountain", 0, -3.6], ["parasol", -1.8, 0.2], ["parasol", 1.8, 0.2], ["side_table", -1.8, 1.4], ["side_table", 1.8, 1.4]] },
+      ],
     };
   })(),
   (() => { // Machine hall: catwalks across, pistons through two floors
     const right = up(5.8, SIDE), belt = along(-14.3, -13.1, 5, -3.4);
     return {
       id: "machine",
-      floors: [[-HALL_X, -SIDE, -HALL_Z, HALL_Z, G], [SIDE, HALL_X, -HALL_Z, HALL_Z, G], [-SIDE, SIDE, -9.9, -7.7, G], [-SIDE, -13.1, -5, -3.4, G]],
+      floors: [[-HALL_X, -SIDE, -HALL_Z, HALL_Z, G], [SIDE, HALL_X, -HALL_Z, HALL_Z, G], [-SIDE, SIDE, -9.9, -7.7, G], [-SIDE, -13.1, -5, -3.4, G], [15, 19, -12.4, -10.1, G + 3]],
       ramps: [right, belt],
       walls: [...flight(right), ...rail("z", -SIDE, -HALL_Z, HALL_Z, G, [-9.9, -7.7], [-5, -3.3]), ...rail("z", SIDE, -HALL_Z, STAIR, G, [-9.9, -7.7], [6.6, 9]), ...rail("x", -9.9, -SIDE, SIDE, G), ...rail("x", -7.7, -SIDE, SIDE, G, [-1.4, 1.4]), [-13.16, -13.04, -3.4, 1.6, 0, 1.6],
-        [-9.6, 9.6, -HALL_Z, -11.6, 0, 8.6]],
+        [-9.6, 9.6, -HALL_Z, -11.6, 0, 8.6], [18, 18.8, -10.4, -10.12, G, 3.3]],
       floor: [...FLOOR.filter(([, z]) => z > -6), [-10.6, -5.4], [-5.6, -5.4], [5.6, -5.4], [10.6, -5.4], ...UNDER], upper: UP_SIDE,
       chores: [["leak", -12.2, -14.6], ["pipes", 13.8, -13.4], ["coal", 4.6, -10.8], ["bottles", 16, 8.6], ["freight", -16.2, 9]],
       things: [
@@ -84,8 +109,14 @@ const PLANS: Plan[] = [
         ["toolbox", 8, 11], ["pipe_rack", -16.8, -14.6, 0, G], ["pipe_rack", 16.8, -14.6, 0, G], ["gauge_panel", 17, 12, Math.PI, G], ["valve_wheel", -19.4, 9.8, Math.PI / 2, G], ["valve_wheel", 19.4, 9.8, -Math.PI / 2, G],
       ],
       nooks: [[["gear_stack", 0, 0], ["barrel", 1.5, 0.6]], [["pump", 0, 0], ["bucket", 1.3, 0.7]], [["crate", -0.8, 0], ["crate", 0.2, -0.3, 0.5], ["barrel", 1.3, 0.2]], [["steam_vent", -0.8, 0], ["toolbox", 0.8, 0.3]]],
-      bounce: [[13.4, 7.8, 1, 0, 12.2], [0, -5.4, 1.1, 0, 12.6]], climb: [[-3.8, 8.8, 0.9, 0, 1.7], [4, 8.8, 0.9, 0, 1.7], [-13.2, 11.4, 1.15, 0, 2.6]],
+      bounce: [[13.4, 7.8, 1, 0, 12.2], [0, -5.4, 1.1, 0, 12.6]], climb: [[-3.8, 8.8, 0.9, 0, 1.7], [4, 8.8, 0.9, 0, 1.7], [-13.2, 11.4, 1.15, 0, 2.6], [0, -7.3, 0.4, 0, G], [18.4, -10.05, 0.45, G, G + 3]], // the last two are ladders: to the catwalk and on to the crane stand
       zones: [["bar", -17, -10.8, 0, 3.2], ["bridge", 0, -8.8, G, 4], ["gallery", 17, -13, G, 3.5]], secret: 1, spots: [[-10.6, -14.6], [-14, -14.6]],
+      // narrow ways between the machines, belts that carry you off and nozzles that blow you away
+      variants: [
+        { belts: [[-12, -3, -3.7, -2.3, 2.2], [3, 12, -3.7, -2.3, -2.2]], jets: [[-2, 2.4, -7, 0], [2, 2.4, 7, 0]], blocks: screens(2.4, "iron", 1.3, [4.2, 6.6], [9, 12.4]) },
+        { belts: [[-12, 12, 1.8, 3.2, 2.4]], jets: [[0, -3, 0, -6], [-12.4, -3, 7, 0], [12.4, -3, -7, 0]], blocks: screens(-3, "iron", 1.3, [3, 6], [8.2, 11]) },
+        { belts: [[-1, 1, -3.9, 2.6, 0]], jets: [[-7.8, -3, 0, 7], [7.8, -3, 0, 7]], blocks: [...screens(-3, "iron", 1.3, [2.2, 6]), ...screens(2.4, "iron", 1.3, [7, 12.4])] },
+      ],
     };
   })(),
   (() => { // Ballroom: a flight of stairs in the middle, a stage, a chandelier low enough to swing on
@@ -96,15 +127,22 @@ const PLANS: Plan[] = [
       ramps: [left, grand],
       walls: [...flight(left), ...flight(grand).flatMap((w): Plan["walls"] => [w, [2.54, 2.66, w[2], w[3], w[4], w[5]]]), ...rail("z", -SIDE, -HALL_Z, STAIR, G, [6.6, 9]), ...rail("z", SIDE, BACK, HALL_Z, G, [1, 3]), ...rail("x", BACK, -4.2, SIDE, G, [-2.6, 2.6]), ...rail("z", -4.2, -HALL_Z, BACK, G)],
       floor: [...FLOOR, ...UNDER], upper: [...UP_SIDE, [9.6, -13.4]],
-      chores: [["glasses", 13, -11.6], ["bottles", 16, 8.8], ["porthole", 8.2, -14.6], ["freight", -16.2, 9]],
+      chores: [["glasses", 14.8, -11.2], ["bottles", 16, 8.8], ["porthole", 8.2, -14.6], ["freight", -16.2, 9]],
       things: [
-        ["piano", -11.4, -13, 2.6, 0.8], ["double_bass", -8.4, -13.6, 0, 0.8], ["music_stand", -7, -12.8, 0, 0.8], ["curtain", -13, -14.6, 0, 0.8], ["curtain", -5.6, -14.6, 0, 0.8], ["bar_counter", 17, -13], ["stool", 16, -11.8], ["stool", 17.6, -11.8],
+        ["piano", -11.4, -13, 2.6, 0.8], ["double_bass", -8.4, -13.6, 0, 0.8], ["music_stand", -7, -12.8, 0, 0.8], ["curtain", -13, -14.6, 0, 0.8], ["curtain", -5.6, -14.6, 0, 0.8], ["bar_counter", 12.4, -13], ["stool", 11.4, -11.8], ["stool", 13, -11.8],
         ["x_wc", 5.6, -13.2], ["x_exit", -19.75, 6.6, Math.PI / 2], ["x_vent", 19.2, 9.6], ["champagne_tower", 3.8, 9], ["x_statue", -9.4, 9], ["column", -14, -10.4], ["column", 14, -10.4], ["clock", 0, -14.4, 0, G], ["mirror", 3, -14.6, 0, G], ["mirror", -3, -14.6, 0, G],
-        ["sofa", 9, 11.4, Math.PI], ["armchair", 7, 10.4, 1.2], ["x_popcorn", 12.6, 9.6, -0.5], ["buffet", -9.4, 10.6, Math.PI], ["armchair", -18.6, 11, 1.6, G], ["armchair", 18.6, 11, -1.6, G], ["fish_tank", 17.2, 13.6, Math.PI, G], ["x_dancefloor", 0, 3.4],
+        ["sofa", 9, 11.4, Math.PI], ["armchair", 7, 10.4, 1.2], ["x_popcorn", 12.6, 9.6, -0.5], ["buffet", -9.4, 10.6, Math.PI], ["armchair", -18.6, 8.4, 1.6, G], ["armchair", 18.6, 8.4, -1.6, G], ["fish_tank", 13, 13.6, Math.PI], 
       ],
       nooks: [[...seats("armchair"), ["vase", 0, -0.4]], [["sofa", 0, -0.6], ["side_table", 0, 0.7]], [["velvet_rope", 0, 0.9], ["x_statue", 0, -0.4]], [["fish_tank", 0, 0], ["bench", 0, 1.3]]],
-      bounce: [[-13.4, 7.8, 1, 0, 12.2], [0, 1.4, 1.15, 0, 12.6]], climb: [[-3.9, 9, 0.95, 0, 2.3]],
-      zones: [["stage", -9, -9.4, 0, 3.6], ["gallery", 0, -12.4, G, 3.6], ["bar", 17, -11, 0, 3]], secret: -1, spots: [[10.4, -14.6], [2.2, -14.6]],
+      bounce: [[-13.4, 7.8, 1, 0, 12.2], [0, 7.6, 1.15, 0, 12.6]], climb: [[-3.9, 9, 0.95, 0, 2.3]],
+      zones: [["stage", -9, -9.4, 0, 3.6], ["gallery", 0, -12.4, G, 3.6], ["bar", 12.4, -11, 0, 3]], secret: -1, spots: [[10.4, -14.6], [2.2, -14.6]],
+      // round, with a revolving dance floor and box seats; secret corner stays square
+      round: [[1, 1], [-1, 1], [1, -1]],
+      variants: [
+        { discs: [[0, 1.2, 2.8, 0, 0.5]], blocks: boxes(-4.3, 2.2) },
+        { discs: [[0, -1.4, 2.5, 0, -0.7], [0, 4, 2.3, 0, 0.7]], blocks: boxes(-4.3) },
+        { discs: [[0, 0, 2.9, 0, 0.9]], things: [["velvet_rope", -3.4, -3, Math.PI / 2], ["velvet_rope", 3.4, -3, Math.PI / 2]], blocks: boxes(2.2, 8.4) },
+      ],
     };
   })(),
   (() => { // Deep sea vault: a wall of glass, a mountain of gold to climb
@@ -126,6 +164,12 @@ const PLANS: Plan[] = [
       nooks: [[["treasure_pile", 0, 0], ["gold_bars", 1.6, 0.4]], [["coral_reef", 0, 0], ["coral_lamp", 1.5, 0.5]], [["giant_shell", 0, 0]], [["sea_chest", 0, 0], ["gold_bars", -1.5, 0.3]]],
       bounce: [[13.4, 9.2, 1, 0, 12.2], [0, -5.4, 1.1, 0, 12.6]], climb: [[-8, 8.4, 0.95, 0, 2.3], [8, 8.4, 0.95, 0, 2.3]],
       zones: [["bar", -17, -10.8, 0, 3.2], ["bridge", 0, -8.8, G, 4], ["window", 0, -11.6, 0, 3.6]], secret: 1, spots: [[-14.2, -14.6], [13.4, -14.6]],
+      // chambers and corridors of glass around the big dome
+      variants: [
+        { things: [["x_dome", 0, -2.2]], blocks: [...screens(-3, "glass", 2.4, [3.4, 6.4], [8.4, 13]), ...screens(2.4, "glass", 2.4, [5.6, 10.6])] },
+        { things: [["x_dome", 0, 0]], blocks: [...screens(-3, "glass", 2.4, [4.4, 9]), ...screens(2.4, "glass", 2.4, [3, 6], [8.2, 12.4])] },
+        { things: [["x_dome", 0, -3.6]], blocks: [...screens(2.4, "glass", 2.4, [2.6, 7.4], [9.6, 12.4])] },
+      ],
     };
   })(),
 ];
@@ -141,10 +185,21 @@ export function buildLevel(seed: number, section = 0): Level {
   const tables: TableSpot[] = [], chores: ChoreSpot[] = [], decor: Decor[] = [], modules: Level["modules"] = [], zones: Zone[] = [], spots: Level["spots"] = [];
   const copies = new Map<GameId, number>(), own = mulberry32(seed ^ 0x5ec2e7), hide = Math.floor(own() * halls);
   let secret: Secret | undefined;
+  const blocks: Block[] = [], push: Push[] = [], curves: NonNullable<Level["curves"]> = [];
 
   for (let deck = 0; deck < halls; deck++) {
     const p = PLANS[deck], y = hallY(deck), m = rnd() < 0.5 ? -1 : 1; // half of the time the whole hall is mirrored
-    const wall = (x0: number, x1: number, z0: number, z1: number, y0: number, h: number): Box => { const b = { x0: Math.min(x0 * m, x1 * m), x1: Math.max(x0 * m, x1 * m), z0, z1, y0: y + y0, y1: y + y0 + h }; walls.push(b); return b; };
+    const wall = (x0: number, x1: number, z0: number, z1: number, y0: number, h: number): Box => { const b = { x0: Math.min(x0 * m, x1 * m), x1: Math.max(x0 * m, x1 * m), z0: Math.min(z0, z1), z1: Math.max(z0, z1), y0: y + y0, y1: y + y0 + h }; walls.push(b); return b; };
+    const v = p.variants[Math.floor(mulberry32((seed ^ 0x7a11e7) + deck * 7919)() * p.variants.length)];
+    for (const [x0, x1, z0, z1, a, hh, look] of v.blocks ?? []) blocks.push({ ...wall(x0, x1, z0, z1, a, hh), look });
+    for (const [x0, x1, z0, z1, vx] of v.belts ?? []) push.push({ x0: Math.min(x0 * m, x1 * m), x1: Math.max(x0 * m, x1 * m), z0, z1, y, vx: vx * m, vz: vx ? 0 : 2 });
+    for (const [x, z, r, a, spin] of v.discs ?? []) push.push({ x0: x * m - r, x1: x * m + r, z0: z - r, z1: z + r, y: y + a, vx: 0, vz: 0, spin });
+    for (const [x, z, tx, tz] of v.jets ?? []) bounce.push({ x0: x * m - 0.55, x1: x * m + 0.55, z0: z - 0.55, z1: z + 0.55, y0: y - 0.1, y1: y + 0.5, v: 7, push: [tx * m, tz] });
+    for (const [sx, sz] of p.round ?? []) { // a quarter circle, built of steps behind a curved wall
+      const R = 6, cx = HALL_X - R, cz = HALL_Z - R;
+      for (let i = 0; i < R * 2; i++) { const a = i / 2, edge = cx + Math.sqrt(R * R - (a + 0.25) ** 2); blocks.push({ ...wall(sx * edge, sx * HALL_X, sz * (cz + a), sz * (cz + a + 0.5), 0, 11), look: "round" }); }
+      curves.push({ x: sx * m * cx, y, z: sz * cz, r: R, sx: (sx * m) as 1 | -1, sz });
+    }
     modules.push({ id: p.id, floor: p.id, deck, x: 0, y, mirror: m < 0 });
     platforms.push({ x0: -HALL_X, x1: HALL_X, z0: -HALL_Z, z1: HALL_Z, y });
     for (const [x0, x1, z0, z1, h] of p.floors) platforms.push({ x0: Math.min(x0 * m, x1 * m), x1: Math.max(x0 * m, x1 * m), z0, z1, y: y + h });
@@ -164,7 +219,7 @@ export function buildLevel(seed: number, section = 0): Level {
     for (const [id, x, z, h, r] of p.zones) zones.push({ id, deck, x: x * m, y: y + h, z, r });
 
     const add = ([model, x, z, rot, h]: Thing, ox = 0, oz = 0, k = m) => decor.push({ model, x: x * k + ox, y: y + (h ?? 0), z: z + oz, rot: (rot ?? 0) * k });
-    p.things.forEach((t) => add(t));
+    p.things.forEach((t) => add(t)); v.things?.forEach((t) => add(t));
 
     // tables: some always stand on the gallery, so that enough of them stay dry
     const [count, high] = HALL_TABLES[halls - 1], games = shuffled(drawTables(rnd, deck, count, deck === halls - 1), rnd), big = games.indexOf("allin");
@@ -198,7 +253,7 @@ export function buildLevel(seed: number, section = 0): Level {
   walls.push(...doors);
   solids({ decor, tables, walls, platforms });
   return {
-    platforms, ramps, walls, rails, tables, chores, decor, modules, zones, bounce, climb, spots, doors, secret, section, halls,
+    platforms, ramps, walls, rails, tables, chores, decor, modules, zones, bounce, climb, spots, doors, secret, section, halls, blocks, push, curves,
     lift: { x: 3.5, y, z: 13.4 }, bell: { x: -3.2, y, z: 14.2 },
     spawn: { x: 0, y, z: 10.6 }, finaleSpawn: { x: 0, y: FINALE_Y, z: GROTTO.spawnZ }, lever: { x: GROTTO.lever.x, y: FINALE_Y, z: GROTTO.lever.z },
   };

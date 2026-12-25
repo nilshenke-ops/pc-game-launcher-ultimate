@@ -46,8 +46,14 @@ export interface Level {
   section: number;
   /** delivery hatch and closing bell of the round */
   lift: { x: number; y: number; z: number }; bell: { x: number; y: number; z: number };
-  /** trampolines and vents: standing here throws you up again, with this speed */
-  bounce?: (Box & { v?: number })[];
+  /** trampolines and vents: standing here throws you up again, with this speed; a steam nozzle also throws you sideways */
+  bounce?: (Box & { v?: number; push?: [number, number] })[];
+  /** moving floors: conveyor belts and revolving stages */
+  push?: Push[];
+  /** what gives a hall its floor plan: partitions, machines, glass walls (also in `walls`) */
+  blocks?: Block[];
+  /** quarter-round corners: centre, radius, which way they open */
+  curves?: { x: number; y: number; z: number; r: number; sx: 1 | -1; sz: 1 | -1 }[];
   /** trunks and statues: walking into one takes you up */
   climb?: Box[];
   /** the passenger lift: one door per hall */
@@ -55,6 +61,10 @@ export interface Level {
   /** the hidden room behind a loose wall */
   secret?: Secret;
 }
+export type BlockLook = "iron" | "velvet" | "glass" | "round";
+export interface Block extends Box { look: BlockLook }
+/** `vx`/`vz` for a belt; `spin` (radians per second) around the middle of the box for a disc. */
+export interface Push { x0: number; x1: number; z0: number; z1: number; y: number; vx: number; vz: number; spin?: number }
 export interface Secret { walls: Box[]; deck: number; side: 1 | -1; panel: Box; /** where you push */ clue: { x: number; y: number; z: number }; chest: { x: number; y: number; z: number } }
 
 export function mulberry32(seed: number): () => number {
@@ -106,7 +116,7 @@ const SOLID: Record<string, [number, number]> = {
   curtain: [0.95, 0.25], music_stand: [0.18, 0.18], double_bass: [0.35, 0.18], velvet_rope: [1.1, 0.1], fish_tank: [0.9, 0.31],
   column: [0.33, 0.33], vase: [0.27, 0.27], piano: [0.95, 1.1], clock: [0.42, 0.42], buffet: [1.5, 0.5], champagne_tower: [0.5, 0.5],
   parasol: [0.25, 0.25], gear_stack: [0.95, 0.35], steam_vent: [0.35, 0.35], mirror: [0.7, 0.15], aquarium_wall: [1.55, 0.3], coral_lamp: [0.35, 0.35], coral_reef: [1.1, 0.5],
-  vault_door: [1.35, 0.35], gold_bars: [0.65, 0.45], giant_shell: [1.15, 0.6], lift_hatch: [0.75, 0.35], closing_bell: [0.3, 0.3],
+  vault_door: [1.35, 0.35], x_fountain: [1.45, 1.45], x_dome: [1.9, 1.9], gold_bars: [0.65, 0.45], giant_shell: [1.15, 0.6], lift_hatch: [0.75, 0.35], closing_bell: [0.3, 0.3],
   office: [2.1, 1.0], shop_shelf: [2.4, 0.4], shop_till: [0.75, 0.5], wardrobe: [1.2, 0.5], pawn_press: [0.95, 0.75], notice_board: [0.2, 1.5], hoop: [0.12, 0.12], barnabas: [0.45, 0.4],
   x_statue: [0.55, 0.55], x_popcorn: [0.75, 0.45], x_cork: [0.42, 0.42], x_shelf: [1.7, 0.25],
   ship_bell: [0.5, 0.3], hammock: [1.2, 0.3], locker: [0.5, 0.36], bench: [1.1, 0.27], horn: [0.36, 0.36], diving_suit_stand: [0.38, 0.38],
@@ -131,7 +141,7 @@ export function tablesAt(tables: readonly { id: string; game: GameId; x: number;
   return l.sort((a, c) => a[0] - c[0]).slice(0, 2).map((x) => x[1]);
 }
 /** Things with a flat top: you can stand on them. */
-export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4, pawn_press: 0.92 };
+export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, x_fountain: 0.55, toolbox: 0.4, pawn_press: 0.92 };
 /** The flat tables are tipped toward whoever stands in front, so that the whole field can be seen. The number is the rise per metre of depth. */
 export const LEAN: Partial<Record<GameId, number>> = { roulette: 0.28, craps: 0.3, crabs: 0.24, blackjack: 0.22, baccarat: 0.22 };
 export const leanBy = (game: GameId, y: number, z: number) => (LEAN[game] ?? 0) * (TABLE_SOLID[game][1] - z) * Math.max(0, Math.min(1, y / 0.9));

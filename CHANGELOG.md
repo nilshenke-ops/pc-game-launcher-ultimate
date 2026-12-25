@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.264.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.
+
 ## 3.263.0 – 2026-12-25
 
 ### Neu
