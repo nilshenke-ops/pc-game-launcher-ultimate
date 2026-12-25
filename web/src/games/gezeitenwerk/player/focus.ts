@@ -13,7 +13,7 @@ const REACH = 5.5;
 const cut = (d: PlantDef) => !!d.harvest || d.id === "brocken" || d.id === "muscheln" || d.id === "findling";
 let cache: { x: number; z: number; t: number; n: number; l: Grown[] } | null = null;
 export const forgetPlants = () => { cache = null; };
-export function nearPlants(sim: Sim, x: number, z: number): Grown[] { const n = Object.keys(sim.g.prog.plants).length; if (!cache || Math.hypot(cache.x - x, cache.z - z) > 2.5 || sim.sec - cache.t > 5 || cache.n !== n) cache = { x, z, t: sim.sec, n, l: plantsNear(sim.geo, x, z, 11, sim.g.prog.plants, sim.sec, (d) => cut(d) || !!d.solid) }; return cache.l; }
+export function nearPlants(sim: Sim, x: number, z: number): Grown[] { const n = Object.keys(sim.g.prog.plants).length + sim.cover.v * 1e5; if (!cache || Math.hypot(cache.x - x, cache.z - z) > 2.5 || sim.sec - cache.t > 5 || cache.n !== n) cache = { x, z, t: sim.sec, n, l: plantsNear(sim.geo, x, z, 11, sim.g.prog.plants, sim.sec, (d) => cut(d) || !!d.solid, sim.cover) }; return cache.l; }
 const TALL: Record<string, number> = { kelpturm: 6, schwammbaum: 4, laternenfarn: 1.6, findling: 1.4 };
 export function findFocus(sim: Sim, eye: Eye, extra: { id: number; kind: string; x: number; y: number; z: number; r: number }[] = []): Focus | null {
   const p = sim.g.player, g = sim.g, s = sim.geo.sites, hit = ray(sim, eye.x, eye.y, eye.z, eye.dx, eye.dy, eye.dz, 9); let best: Focus | null = null, score = 1e9;
@@ -32,6 +32,4 @@ export function findFocus(sim: Sim, eye: Eye, extra: { id: number; kind: string;
   }
   if (best && (best as Focus).t === "ent" && BUILD[(best as { e: Ent }).e.def].kind === "arch" && (best as Focus).d > 5) best = null; return best;
 }
-/** stones give what the ground around holds */
-export const stoneItem = (region: number, id: string, k: number): string => (id === "muscheln" ? "muschelkalk" : (["rosterz", "rosterz", "salzkristall", "muschelkalk", "schwarztorf", "gruenspat", "gruenspat"] as const)[region] && k % 3 === 0 ? ["gruenspat", "gruenspat", "quarzsand", "quarzsand", "rosterz", "rosterz", "rosterz"][region] : ["rosterz", "rosterz", "salzkristall", "muschelkalk", "schwarztorf", "gruenspat", "gruenspat"][region]);
 void REGROW;

@@ -13,7 +13,7 @@ export interface Ent {
   fl?: string; fa?: number; set?: number;
   // energy
   crank?: number; burn?: number; bi?: string; ch?: number; closed?: boolean; prio?: number; shed?: boolean; fuse?: boolean; ov?: number;
-  text?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][];
+  text?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
 }
 export interface Wire { id: number; a: number; ap: number; b: number; bp: number }
 export interface Slot { i: string; n: number }

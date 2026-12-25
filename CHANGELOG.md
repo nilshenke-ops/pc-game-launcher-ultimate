@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.250.0 – 2026-12-25
+
+### Verbessert
+- Gezeitenwerk: Das Werkzeug in der Hand nimmt höchstens 18 % der Bildbreite ein. Es hat jetzt Gewicht und wird herausgenommen, benutzt und weggesteckt. Größe und Seite stellst du unter „Bild“ ein.
+- Gezeitenwerk: Bereichsmeldungen stehen klein am Rand und warten, solange du baust, ein Fenster offen hast oder jemand funkt.
+- Gezeitenwerk: Symbole im Baumenü sind sofort da, statt nach und nach zu erscheinen.
+
+### Behoben
+- Gezeitenwerk: Bäume, Büsche und Steine ragen nicht mehr durch Gebäude, Bänder und Rohre. Beim Bauen kommt die Ernte in den Rucksack, Rückgängig stellt alles wieder her. Das gilt auch für alte Spielstände.
+- Gezeitenwerk: Nach dem Laden eines Spielstands oder nach schnellem Reisen konnten Bäume unsichtbar bleiben.
+- Gezeitenwerk: Auf Handy und Tablet erscheinen keine Tastenhinweise mehr.
+
 ## 3.249.0 – 2026-12-25
 
 ### Verbessert
