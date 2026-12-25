@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.250.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.250.0/PCGameLauncherCompanion.exe",
+    "size": 167057634,
+    "sha256": "995e69c7d3a2c1727c5343e7d7ec89f13b78e6cf34751cfca1a9c9b0450c6985",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.250.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.250.0/PCGameLauncherCompanion-3.250.0-win-x64.zip",
+      "size": 144092533,
+      "sha256": "1030821af5913628fd72d33f703b03111c9c84257f594eb501dfc108916ccc01"
+    },
+    "notes": "**NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel. · **120 Lackierungen** in Sammlungen, jeweils mit einstellbarer Abnutzung und einstellbarem Muster. · **Sechs neue Figuren**, neun neue Messer mit eigenen Bewegungen, neue Handschuhe, Aufnäher, Sprühbilder (Taste V) und sechs Musikpakete.",
+    "changes": {
+      "neu": [
+        "**NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel.",
+        "**120 Lackierungen** in Sammlungen, jeweils mit einstellbarer Abnutzung und einstellbarem Muster.",
+        "**Sechs neue Figuren**, neun neue Messer mit eigenen Bewegungen, neue Handschuhe, Aufnäher, Sprühbilder (Taste V) und sechs Musikpakete.",
+        "**Aufkleber** frei setzen, drehen und abkratzen, dazu Anhänger, die mitschwingen, und ein Abschusszähler je Waffe.",
+        "Vorschau an Waffe und Figur im Licht jeder Karte, mit Vergleich, Lieblingen, zufälligem Wechsel und eigener Ausrüstung je Seite."
+      ],
+      "verbessert": [
+        "**Neue Bots in sechs Stufen:** Sie bewegen sich menschlicher, spielen im Team und wissen nur, was sie sehen oder hören.",
+        "Aufgehobene Waffen behalten Aussehen und den Namen der Person, der sie gehören.",
+        "Das Inventar nutzt auf Handy und iPad den ganzen Bildschirm."
+      ],
+      "behoben": []
+    },
+    "signature": "Ncl08vTfQoemUiOoxYRLe5riU1GmPVW+cAkQOIOxntbT0kmZuD/JPVp4NxT71zueEqO4xkdUdZOdUcRsfz2V+g=="
+  },
+  {
     "version": "3.249.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1454,31 +1486,5 @@
       ]
     },
     "signature": "5HZbqPz+BWzcuKXaLxNj9alpZFxzrmHa8+hAKrKhSnLt85zfPOyBWLERg0AGRQIURRnl+ClO6QIZe6Mu4NeD5A=="
-  },
-  {
-    "version": "3.204.0",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion.exe",
-    "size": 109640452,
-    "sha256": "9d47249033b85a72da9a714802a10573be3cc4d3beb07bc1b4357739c82750c7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.204.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.204.0/PCGameLauncherCompanion-3.204.0-win-x64.zip",
-      "size": 103901715,
-      "sha256": "0dd6dc6bb0c8288cff7fb969556a858a51a0ab2ecdbf169f96bc784bb9416ae2"
-    },
-    "notes": "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand. · **Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen. · **Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt.",
-    "changes": {
-      "neu": [
-        "**Wortraten online:** Einer schickt ein Geheimwort, der Freund rät auf seinem eigenen Gerät – jeder Buchstabe erscheint auf beiden Bildschirmen, mit gemeinsamem Punktestand.",
-        "**Kopfball-Fußball online:** Blau spielt gegen Rot über einen Raumcode; das Spiel läuft beim Gastgeber, der Gast sieht dank Vorausberechnung trotzdem flüssige Bewegungen.",
-        "**Air-Hockey online:** Jeder steuert seinen Schläger auf dem eigenen Gerät – der Tisch wird für den Freund gedreht, damit sein Tor auch unten liegt."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "niqc7B39rhXjqoin7CQV+F/1cAgtHFOCnRPqZ7RtUxPJMMfEyW6aTXxv56EJPHN+KOaIcj804cFihQb58UIvnQ=="
   }
 ]
