@@ -14,7 +14,7 @@ export const STAGES: StageDef[] = [
     o("s1d", { draht: 120, niete: 120 }, "annahme", "schalter"), o("s1e", { schwarztorf: 60, blech: 60 }, "r:torfkoks", "bandwand", "gelaender"),
   ], tower: { index: 0, items: [["rosteisen", 80], ["draht", 60], ["kalkmoertel", 40]] } },
   { start: ["montage", "r:zahnrad", "r:gehaeuse", "r:spule", "r:glas"], orders: [
-    o("s2a", { gehaeuse: 20 }, "windsegel", "steg", "pfahlbau"), o("s2b", { zahnrad: 40, glas: 30 }, "g:schlickschuhe", "g:farbspritze", "fensterwand", "torwand", "r:laufwerk"),
+    o("s2a", { gehaeuse: 20 }, "windsegel", "steg", "pfahlbau"), o("s2b", { zahnrad: 40, glas: 30 }, "pegelmesser", "g:schlickschuhe", "g:farbspritze", "fensterwand", "torwand", "r:laufwerk"),
     o("s2c", { laufwerk: 8 }, "wagenstation", "v:wagen"), o("s2d", { spule: 40 }, ...belt(2), "g:echolot"), o("s2e", { gehaeuse: 30, kalkmoertel: 80 }, "dorflager", "dach", "flachdach", "saeule", "rampe4"),
   ] },
   { start: ["mischer", "r:schwarzstahl", "r:traeger", "r:linse"], orders: [

@@ -39,3 +39,7 @@
 - **Kantensteigen** löst nur aus, wenn Springen gehalten und vorwärts gelaufen wird. Ist über der Kante noch Wand, passiert nichts.
 - **Tiere** leben weiter nur im Bild und nicht in der Simulation. Sie lesen Bänder und Kessel, ändern aber nichts daran. Funde wandern über den normalen Befehl in den Rucksack.
 - **Schlafplatz** ist nur der Torfkessel, weil sein Rücken breit und flach genug ist.
+- **Linienformen** erzeugen ganz normale Teilstücke. Spielstände brauchen dafür kein neues Format.
+- **Pegelmesser** speichern nichts. Nach dem Laden beginnt die Messung neu; am Rohr zählt das ganze verbundene Netz, weil Flüssigkeit dort keinem einzelnen Stück gehört.
+- **Freischaltungen** werden beim Laden aus den erledigten Aufträgen nachgezogen. So bekommen alte Spielstände neue Bauteile ohne eigene Migration.
+- **Reihen** enden bei 160 Teilen je Zug, damit eine falsche Mausbewegung nicht das ganze Lager verbaut.

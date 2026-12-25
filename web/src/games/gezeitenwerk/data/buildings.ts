@@ -5,7 +5,7 @@ export type Cat = "produktion" | "logistik" | "fluessig" | "energie" | "transpor
 export type Kind =
   | "machine" | "extractor" | "garden" | "rainpool" | "storage" | "depot" | "sink" | "junction" | "belt" | "lift" | "pipe" | "pipex" | "tank" | "pump" | "valve"
   | "generator" | "battery" | "pole" | "switch" | "bench" | "arch" | "ramp" | "stairs" | "dike" | "drain" | "gate" | "sign" | "lamp"
-  | "truckstop" | "railstop" | "rail" | "signal" | "harbor" | "ropestop" | "kiteport" | "zipline" | "tubestop" | "deco";
+  | "truckstop" | "railstop" | "rail" | "signal" | "harbor" | "ropestop" | "kiteport" | "meter" | "zipline" | "tubestop" | "deco";
 export interface BuildDef {
   id: string; kind: Kind; cat: Cat; /** footprint width (x), depth (z), height */ w: number; d: number; h: number;
   cost: [string, number][]; ports?: PortDef[]; /** kW used (machine) or produced (generator) */ kw?: number;
@@ -57,6 +57,7 @@ const B: BuildDef[] = [
   b("filterweiche", "junction", "logistik", 3, 3, 2, { gehaeuse: 2, schaltplatte: 2 }, { ports: split, aquatic: true }),
   b("prioweiche", "junction", "logistik", 3, 3, 2, { gehaeuse: 2, schaltplatte: 2 }, { ports: merge, aquatic: true }),
   b("ueberlauf", "junction", "logistik", 3, 3, 2, { gehaeuse: 2, zahnrad: 4 }, { ports: split, aquatic: true }),
+  b("pegelmesser", "meter", "logistik", 1, 0.4, 1.6, { zahnrad: 1, draht: 4 }, { aquatic: true, solid: false }),
   b("kiste", "storage", "logistik", 3, 3, 3, { stab: 6, rosteisen: 6 }, { slots: 24, ports: [bi(), bo()], aquatic: true }),
   b("speicher", "storage", "logistik", 6, 9, 6, { traeger: 8, blech: 30 }, { slots: 72, ports: [bi(-1.5), bi(1.5), bo(-1.5), bo(1.5)], aquatic: true }),
   b("hochregal", "storage", "logistik", 10, 12, 13, { traeger: 40, rechenwerk: 2, blech: 100 }, { slots: 240, ports: [bi(-3), bi(0), bi(3), bo(-3), bo(0), bo(3)], aquatic: true }),

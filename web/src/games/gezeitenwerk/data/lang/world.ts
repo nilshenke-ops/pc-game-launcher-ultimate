@@ -180,6 +180,7 @@ b.rohr1|Rohr I|Pipe I
 b.rohr2|Rohr II|Pipe II
 b.rohrkreuz|Rohrkreuz|Pipe cross
 b.rohrpumpe|Rohrpumpe|Pipe pump
+b.pegelmesser|Pegelmesser|Flow gauge
 b.ventil|Ventil|Valve
 b.tank|Tank|Tank
 b.regenbecken|Regenbecken|Rain basin
@@ -274,6 +275,7 @@ bd.rohr1|Leitet 120 m³ pro Minute.|Carries 120 m³ per minute.
 bd.rohr2|Leitet 300 m³ pro Minute.|Carries 300 m³ per minute.
 bd.rohrkreuz|Verbindet bis zu vier Rohre.|Joins up to four pipes.
 bd.rohrpumpe|Hebt Flüssigkeit 20 m höher.|Lifts liquid 20 m higher.
+bd.pegelmesser|Klemmt an Band, Lift oder Rohr und zeigt Menge pro Minute, Auslastung und Verlauf. Am Rohr zählt das ganze verbundene Netz.|Clips on to a belt, lift or pipe and shows the amount per minute, load and history. On a pipe it counts the whole connected net.
 bd.ventil|Begrenzt den Durchfluss und die Richtung.|Limits flow and direction.
 bd.tank|Fasst viel Flüssigkeit.|Holds plenty of liquid.
 bd.regenbecken|Sammelt Regen.|Collects rain.
@@ -576,6 +578,26 @@ why.floating|Hängt in der Luft|Floating in the air
 why.needtide|Braucht Wasser mit Strömung|Needs water with a current
 why.needair|Braucht freien Himmel|Needs open sky
 why.needwater|Muss am tiefen Wasser stehen|Must stand by deep water
+why.needline|Braucht ein Band, einen Lift oder ein Rohr|Needs a belt, a lift or a pipe
+fix.node|Mit dem Echolot oder der Suchtaste zeigst du Vorkommen an.|Use the sounder or the ping key to show deposits.
+fix.buried|Höher setzen mit Umschalt und Mausrad.|Raise it with Shift and the wheel.
+fix.uneven|Erst ein Fundament legen, dann daraufstellen.|Lay a foundation first, then build on it.
+fix.floating|Tiefer setzen oder ein Fundament darunter legen.|Lower it or put a foundation underneath.
+fix.needtide|Tiefer am Ufer bauen, wo die Flut strömt.|Build lower on the shore where the tide runs.
+fix.needair|Über der Flutlinie bauen.|Build above the high tide line.
+fix.needwater|Mit der Vorderseite zum tiefen Wasser drehen.|Turn the front towards deep water.
+fix.needbasin|Erst eine Senke mit Deichen schließen.|Close off a hollow with dikes first.
+fix.blocked|Etwas versetzen oder das Hindernis abbauen.|Move it a little or dismantle the obstacle.
+fix.cost|Rot markierte Teile herstellen oder aus dem Lager holen.|Make the parts marked red or fetch them from storage.
+fix.port|Bänder nur an Bandöffnungen, Rohre nur an Rohrstutzen.|Belts go to belt openings, pipes to pipe sockets.
+fix.taken|Einen freien Anschluss wählen oder einen Teiler setzen.|Pick a free connection or use a splitter.
+fix.direction|Vom Ausgang zum Eingang ziehen.|Drag from an exit to an entrance.
+fix.short|Das Ende weiter weg setzen.|Set the end further away.
+fix.long|In mehreren Stücken bauen. Gerade und rechtwinklig teilen sich von selbst.|Build in several pieces. Straight and right-angled lines divide themselves.
+fix.steep|Mehr Anlauf nehmen oder einen Lift nutzen.|Take a longer run or use a lift.
+fix.sharp|Mehr Abstand lassen oder die Linienform wechseln.|Leave more room or change the line shape.
+fix.far|Einen Mast dazwischen setzen.|Put a pole in between.
+fix.needline|Direkt auf eine Strecke zielen.|Aim directly at a line.
 why.needbasin|Braucht ein Becken hinter Deichen|Needs a basin behind dikes
 why.blocked|Hier steht schon etwas|Something is already here
 why.cost|Material fehlt|Not enough material

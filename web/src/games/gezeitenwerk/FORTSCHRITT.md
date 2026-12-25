@@ -89,7 +89,22 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Fußspuren von Stiefeln, Läuferlingen und Krabben, die Flut wäscht sie weg
   - [ ] drei Laute je Tierart sind gebaut, aber nicht mit den Ohren geprüft
   - [ ] Rutschen bergab und Bandschwung ohne eigenen Test
-- [ ] Phase 6 Bauen und Logistik
+- [ ] Phase 6 Bauen und Logistik (erste Lieferung: Bauwerkzeuge)
+  - [x] Bauplan-Anschluss an Nachbarn mit Vorschau und Kosten, abschaltbar (Linie gesehen, Rohr, Schiene, Kabel in `tests/lay.test.ts`)
+  - [x] Pegelmesser für Band, Lift und Rohr mit Anzeige in der Welt und Verlauf im Fenster (Anzeige gesehen, Bandmenge im Test; Fenster nicht einzeln gesehen)
+  - [x] Teiler, Sammler und Weichen direkt in Band oder Lift (gesehen)
+  - [x] Linienformen weich, gerade, rechtwinklig; Rohre auch am Boden entlang (rechtwinklig gesehen, übrige im Test)
+  - [x] Feinschieben in 0,1/0,5/1 m, auch mit Touch-Tasten (gesehen)
+  - [x] Reihen in drei Richtungen mit Anzahl und Kosten (gesehen)
+  - [x] Aufwerten der ganzen Strecke, rückgängig machbar (Test, Vorschau gesehen)
+  - [x] Beim Bauen sichtbar: Kosten mit Bestand, Höhe über der Flut, Strombedarf und freie Leistung, Lösung zu jedem Hindernis
+  - [x] Schilder zeigen ihren Text in der Welt (gesehen)
+  - [ ] Tankwagen und Flüssigkeit per Kahn
+  - [ ] Wegpunkte in der Welt bearbeiten
+  - [ ] Tiden-Fahrplan
+  - [ ] Schaltglocke
+  - [ ] Werkhalle mit 24 Teilen
+  - [ ] neue Formen für Stationen, Verteiler und Fahrzeuge
 - [ ] Phase 7 Oberfläche
 - [ ] Phase 8 Inhalt, Balance, Story
 - [ ] Phase 9 Klang

@@ -32,6 +32,10 @@ ui.towerlit|Der Turm leuchtet.|The tower is lit.
 ui.towerdark|Der Turm ist dunkel.|The tower is dark.
 ui.tame|Zutrauen|Trust
 ui.upgradehere|Hier verbessern|Upgrade here
+ui.gaugeloose|Hängt an keiner Strecke mehr|No longer attached to a line
+ui.usedup|{0} % ausgelastet|{0} % load
+ui.sixmin|Letzte sechs Minuten|Last six minutes
+ui.now|Jetzt|Now
 ui.marked|{0} markiert|{0} marked
 ui.stagex|Stufe {0}|Stage {0}
 ui.stagex2|Stufe {0}: {1}|Stage {0}: {1}
@@ -214,6 +218,7 @@ key.lmb|Linksklick|Left click
 key.rmb|Rechtsklick|Right click
 key.wheel|Mausrad|Wheel
 key.shiftwheel|Umschalt + Rad|Shift + wheel
+key.arrows|Pfeiltasten|Arrow keys
 dir.0|N|N
 dir.45|NO|NE
 dir.90|O|E
@@ -245,6 +250,19 @@ hint.rotate|Drehen|Rotate
 hint.snapon|Raster an|Grid on
 hint.snapoff|Raster aus|Grid off
 hint.height|Höhe|Height
+hint.floors|Lagen|Layers
+hint.hold|Festhalten|Hold in place
+hint.letgo|Loslassen|Let go
+hint.shove|Schieben|Move
+hint.step|Schritt {0} m|Step {0} m
+hint.upgrade|Dieses Stück|This piece
+hint.whole|Ganze Strecke|Whole line
+hint.reachon|Verbindet Nachbarn|Connects neighbours
+hint.reachoff|Ohne Verbindungen|No connections
+shape.bogen|Weicher Bogen|Soft curve
+shape.gerade|Gerade|Straight
+shape.winkel|Rechtwinklig|Right-angled
+shape.boden|Am Boden entlang|Along the ground
 act.leave|Aussteigen|Get off
 act.shut|Schließen|Close
 act.open|Öffnen|Open
@@ -313,6 +331,13 @@ tool.select|Bereich wählen|Select area
 tool.paste|Bauplan|Blueprint
 tool.paint|Streichen|Paint
 tool.nopaint|Ohne Farbe|No paint
+note.split|Wird in die Strecke eingesetzt|Will be set into the line
+note.join|Verbindungen zu Nachbarn: {0}|Connections to neighbours: {0}
+note.nojoin|Kein passender Anschluss in der Nähe|No matching connection nearby
+note.held|Verschoben: {0} / {1} / {2} m|Moved: {0} / {1} / {2} m
+note.gives|Liefert {0} kW|Supplies {0} kW
+note.takes|Braucht {0} kW, frei sind {1} kW|Needs {0} kW, {1} kW to spare
+note.nonet|Braucht {0} kW, kein Stromnetz in der Nähe|Needs {0} kW, no power net nearby
 note.dry|{0} m über der Flut|{0} m above high tide
 note.flood|Wird bei Flut {0} m überspült|Flooded {0} m deep at high tide
 note.spring|Wird nur zur Springtide nass, {0} m|Gets wet only at spring tide, {0} m
@@ -353,6 +378,8 @@ k.build|Baumenü|Build menu
 k.dismantle|Abbauen|Dismantle
 k.rotate|Drehen|Rotate
 k.snap|Raster|Grid
+k.shape|Linienform, Bauplan verbinden|Line shape, connect blueprint
+k.hold|Vorschau festhalten|Hold preview
 k.copy|Bau kopieren|Copy building
 k.blueprint|Baupläne|Blueprints
 k.undo|Rückgängig|Undo
@@ -496,7 +523,7 @@ how.power.d|Maschinen am selben Kabelnetz teilen sich die Leistung. Ist der Beda
 how.tide|Gezeiten|Tides
 how.tide.d|Ein Umlauf dauert 24 Minuten. Unter Wasser halten Maschinen an, gehen aber nie kaputt. Beim Bauen siehst du, ob eine Stelle trocken bleibt. Alle fünf Umläufe kommt eine Springtide.|One cycle takes 24 minutes. Under water machines pause but never break. While building you see whether a spot stays dry. Every five cycles brings a spring tide.
 how.build|Bauen|Building
-how.build.d|Das Trugbild wird rot, wenn es nicht passt, und sagt warum. Kopieren übernimmt Rezept und Einstellungen. Abbauen gibt alles Material zurück.|The hologram turns red if it does not fit and says why. Copying keeps recipe and settings. Dismantling returns all material.
+how.build.d|Das Trugbild wird rot, wenn es nicht passt, und sagt warum. Kopieren übernimmt Rezept und Einstellungen. Abbauen gibt alles Material zurück. Beim Ziehen entstehen Reihen, Umschalt mit Mausrad stapelt Lagen. Teiler setzt du direkt auf ein Band oder einen Lift. Zielst du mit einem besseren Band auf ein altes, wertest du es auf, mit Umschalt die ganze Strecke.|The hologram turns red if it does not fit and says why. Copying keeps recipe and settings. Dismantling returns all material. Dragging makes rows, Shift with the wheel stacks layers. Splitters go straight on to a belt or lift. Aim a better belt at an old one to upgrade it, hold Shift for the whole line.
 how.water|Flüssigkeiten|Fluids
 how.water.d|Rohre tragen nur eine Flüssigkeit. Jede Quelle hebt sie ein Stück, für mehr Höhe braucht es eine Rohrpumpe. Ein Ventil bremst den Fluss.|A pipe carries only one fluid. Each source lifts it a little, more height needs a pipe pump. A valve limits the flow.
 how.transport|Fahrzeuge|Vehicles

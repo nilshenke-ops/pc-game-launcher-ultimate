@@ -1,6 +1,7 @@
 // Save files: JSON with version and checksum; older versions are lifted step by step, damaged ones are repaired as far as possible.
 import { BUILD } from "../data/buildings";
 import { ITEMS } from "../data/items";
+import { STAGES } from "../data/progress";
 import { RECIPE } from "../data/recipes";
 import { newState, SAVE_VERSION, type Sim } from "../sim/sim";
 import type { Blueprint, Ent, GameState, Wire } from "../sim/types";
@@ -20,6 +21,8 @@ export function decode(text: string): Loaded {
     const i = box.body.lastIndexOf("},{\"id\""); if (i > 0) for (const tail of ["}]}", "}],\"wires\":[]}"]) try { g = JSON.parse(box.body.slice(0, i) + tail); break; } catch { /* next try */ } if (!g) throw new Error("broken"); repaired.push("cut");
   }
   const base = newState(g!.mode ?? "kampagne"), s = { ...base, ...g } as GameState; if (s.v > SAVE_VERSION) throw new Error("newer"); s.prog = { ...base.prog, ...s.prog }; s.opt = { ...base.opt, ...s.opt }; s.player = { ...base.player, ...s.player }; for (let v = s.v ?? 1; v < SAVE_VERSION; v++) MIGRATE[v]?.(s); s.v = SAVE_VERSION;
+  // finished orders also bring what later versions added to them
+  for (let i = 0; i < STAGES.length; i++) { if (i <= s.prog.stage) for (const u of STAGES[i].start) if (!s.prog.unlocked.includes(u)) s.prog.unlocked.push(u); for (const o of STAGES[i].orders) if (i < s.prog.stage || s.prog.done.includes(o.id)) for (const u of o.unlock) if (!s.prog.unlocked.includes(u)) s.prog.unlocked.push(u); }
   // drop what the game does not know, cut links into nothing
   const n = s.ents.length, num = (x: unknown) => typeof x === "number" && Number.isFinite(x); s.ents = s.ents.filter((e) => e && BUILD[e.def] && num(e.x) && num(e.y) && num(e.z) && (!e.rec || RECIPE[e.rec])); if (s.ents.length !== n) repaired.push("ents");
   const ids = new Map(s.ents.map((e) => [e.id, e])); for (const e of s.ents) { e.links = e.links?.map((l) => { if (!l) return null; const o = ids.get(l[0]); if (o && o.links?.[l[1]]?.[0] === e.id) return l; repaired.push("link"); return null; }); if (e.it && e.ps && e.it.length !== e.ps.length) { const k = Math.min(e.it.length, e.ps.length); e.it.length = e.ps.length = k; repaired.push("belt"); } if (e.it) for (let i = e.it.length - 1; i >= 0; i--) if (!ITEMS[e.it[i]]) { e.it.splice(i, 1); e.ps!.splice(i, 1); } }

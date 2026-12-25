@@ -5,7 +5,7 @@ import type { Sim } from "../sim/sim";
 import type { Ent } from "../sim/types";
 import { roofAt } from "../world/roof";
 import { solidFloor, solidPush } from "../world/solids";
-const soft = (d: BuildDef) => isLine(d) || d.kind === "sign" || d.id === "leiter";
+const soft = (d: BuildDef) => isLine(d) || d.kind === "sign" || d.kind === "meter" || d.id === "leiter";
 /** small bodies are narrower than their footprint */
 const body = (d: BuildDef): [number, number, number] => (d.kind === "pole" || d.kind === "lamp" || d.kind === "zipline" || d.kind === "signal" || d.id === "wimpelmast" || d.id === "bandstuetze" ? [0.4, 0.4, d.h] : d.kind === "junction" ? [2.6, 2.6, 1.7] : d.kind === "bench" ? [d.w, d.d, 1.1] : d.id === "sitzbank" ? [3, 0.8, 0.55] : d.id === "regenbecken" ? [d.w, d.d, 2] : [d.w, d.d, d.h]);
 export interface Floor { y: number; ent: Ent | null; belt?: { e: Ent; dx: number; dz: number }; /** a fixed floor nobody built */ fixed?: boolean }
