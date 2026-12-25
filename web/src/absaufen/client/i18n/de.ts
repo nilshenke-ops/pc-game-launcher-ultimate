@@ -28,10 +28,11 @@ export const de = {
     invited: "Du bist eingeladen: Crew {code}", medals: "Erfolge", guest: "Gast",
   },
   saves: {
-    title: "Deine Fahrten", empty: "Freier Platz", go: "Weiter: {name}", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
-    full: "Alle drei Plätze sind belegt. Lösche eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Eure Fahrt wird in jedem Hafen gespeichert. Sie gehört der Person, die sie gestartet hat.",
+    title: "Deine Spielstände", empty: "Freier Platz", go: "Weiter: {name}", resume: "Fortsetzen", remove: "Löschen", removeSure: "Wirklich löschen?", solo: "Allein", crew: "Crew {code}", round: "Runde {n}", money: "Kasse {money}",
+    full: "Alle fünf Plätze sind belegt. Lösche im Menü eine Fahrt, um eine neue zu beginnen.", gone: "Diese Fahrt gibt es nicht mehr.", hint: "Eure Fahrt wird in jedem Hafen gespeichert. Sie gehört der Person, die sie gestartet hat.",
     endless: "Endlosfahrt", with: "mit {names}", marks: "{n} Marken", nameSolo: "Allein auf See", nameCrew: "Fahrt mit {name}", name: "Name der Fahrt", keep: "Übernehmen", rename: "{name} umbenennen", finale: "Im Kapitänssaal",
     others: "Bei anderen an Bord", of: "Fahrt von {name}", back: "Wieder an Bord", forget: "Fahrt von {name} aus der Liste nehmen",
+    tab: "Spielstand", slot: "Platz {n}", savedAt: "Gespeichert um {time}", now: "Jetzt speichern", fresh: "Speichern und neue Fahrt", quit: "Speichern und beenden", note: "Diese Fahrt behält ihren Platz, auch wenn du eine neue beginnst. Das Spiel speichert außerdem von selbst.",
   },
   rules: { playHint: "Mit Werkzeugkasten, ohne Erfolge und Spielstände", play: "Spielwiese", grab: "Freunde greifen, tragen und werfen", ownHint: "Niemand drückt an fremden Einsätzen", own: "Nur eigene Einsätze",
     title: "Regeln dieser Fahrt", fixed: "Gelten fest, sobald ihr ablegt.", minutes: "Zeit pro Runde", minute: "{n} min", noClock: "Ohne Uhr", difficulty: "Schwierigkeit", levels: ["Normal", "Schwer", "Extrem"], money: "Geld am Start", moneys: ["Vorschuss", "Halbe Rechnung", "Ganze Rechnung"], tide: "Ohne Uhr steigt das Wasser mit jedem Einsatz. Ihr beendet die Runde selbst mit der Schlussglocke.",

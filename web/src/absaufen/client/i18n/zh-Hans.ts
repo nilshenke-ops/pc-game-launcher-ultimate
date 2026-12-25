@@ -26,10 +26,11 @@ export const zhHans: Texts = {
     invited: "你收到邀请：船队 {code}", medals: "成就", guest: "访客",
   },
   saves: {
-    title: "你们的航程", empty: "空位", go: "继续：{name}", resume: "继续", remove: "删除", removeSure: "确定删除？", solo: "单人", crew: "船队 {code}", round: "第{n}轮", money: "钱箱 {money}",
-    full: "三个位置都满了。删除一段航程才能重新开始。", gone: "这段航程已经不存在了。", hint: "每次靠港都会存档。航程属于开始它的人。",
+    title: "存档", empty: "空位", go: "继续：{name}", resume: "继续", remove: "删除", removeSure: "确定删除？", solo: "单人", crew: "船队 {code}", round: "第{n}轮", money: "钱箱 {money}",
+    full: "五个位置都满了。请在菜单里删除一段航程，再开始新的。", gone: "这段航程已经不存在了。", hint: "每次靠港都会存档。航程属于开始它的人。",
     endless: "无尽航程", with: "同行：{names}", marks: "{n}枚马克", nameSolo: "独自出海", nameCrew: "与{name}同行", name: "航程名称", keep: "保存", rename: "重命名：{name}", finale: "在船长厅",
     others: "在别人的船上", of: "{name}的航程", back: "回到船上", forget: "从列表中移除{name}的航程",
+    tab: "存档", slot: "位置{n}", savedAt: "保存时间：{time}", now: "立即保存", fresh: "保存并开始新航程", quit: "保存并退出", note: "即使开始新的航程，这段航程也会留在原位。游戏也会自动保存。",
   },
   rules: { playHint: "有工具箱，没有成就和存档", play: "游乐场", grab: "抓、抱、扔伙伴", ownHint: "谁也不能碰别人的注", own: "只能动自己的注",
     title: "本次航程的规则", fixed: "一旦启航就不能再改。", minutes: "每轮时间", minute: "{n}分钟", noClock: "不计时", difficulty: "难度", levels: ["普通", "困难", "极限"], money: "初始资金", moneys: ["预付金", "半张账单", "整张账单"], tide: "不计时的时候，每次下注都会让水位上升。你们自己敲响打烊钟来结束这一轮。",

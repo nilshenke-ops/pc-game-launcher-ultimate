@@ -58,6 +58,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("voice"), on: z.boolean() }),
   z.object({ t: z.literal("again") }),
   z.object({ t: z.literal("lock"), on: z.boolean() }),
+  /** the founder saves the trip right now */ z.object({ t: z.literal("save") }),
   z.object({ t: z.literal("kick"), pid: z.string().max(24) }),
   z.object({ t: z.literal("captain"), pid: z.string().max(24) }),
   z.object({ t: z.literal("life"), won: num.min(0).max(9e15) }),
@@ -150,6 +151,7 @@ export type ServerMessage =
   | { t: "rtc"; from: string; data: string }
   /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
   | { t: "save"; file: string; info?: SaveInfo }
+  /** the answer to "save": the trip is stored as it is now */ | { t: "saved" }
   | { t: "hb"; at: number; now: number }
   | { t: "error"; code: ErrorCode };
 export type ErrorCode = "full" | "notfound" | "exists" | "flood" | "bad" | "version" | "badsave" | "locked" | "kicked";

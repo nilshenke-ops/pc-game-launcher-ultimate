@@ -17,7 +17,8 @@ function deliver(m: ServerMessage) {
   if (ui().tour && m.t === "state" && m.s.phase === "lobby") game.net?.send({ t: "start" }); // alone there is nobody to wait for
   if (sandbox && m.t === "state" && m.s.phase === "lobby") { game.net?.send({ t: "rules", ...RULES, play: true }); game.net?.send({ t: "start" }); }
   if (m.t === "state" && !ui().tour && !m.s.rules.play) { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
-  if (m.t === "save") { const s = savedSession(); if (s?.code === ui().code) { if (m.file && m.info) keepTrip(s.code, s.token, ui().solo, m.file, m.info); else forgetTrip(s.code); } return; }
+  if (m.t === "saved") { setUi({ savedAt: Date.now() }); return; }
+  if (m.t === "save") { const s = savedSession(); if (s?.code === ui().code) { if (m.file && m.info) { keepTrip(s.code, s.token, ui().solo, m.file, m.info); setUi({ savedAt: Date.now() }); } else forgetTrip(s.code); } return; }
   if (game.world) game.world.message(m);
   else if (m.t === "welcome" || m.t === "state") missed[m.t] = m;
 }
@@ -111,6 +112,8 @@ export function leave() {
   const ready = ui().ready3d;
   resetUi(); setUi({ ready3d: ready });
 }
+/** The trip stays in its slot, and a new one of the same kind starts in the next free slot. */
+export function startFresh(name: string) { const alone = ui().solo; leave(); void join(newCode(), name, true, alone); }
 export const canResume = () => savedSession();
 /** The page is closed, the run may continue later. */
 export function detach() { joining++; game.net?.stop(); game.net = null; }

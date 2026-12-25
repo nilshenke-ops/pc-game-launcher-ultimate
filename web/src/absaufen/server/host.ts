@@ -103,6 +103,7 @@ export class RoomHost {
     return {
       code: this.code, send, ...(this.tour ? { tour: true, seed: TOUR.seed } : {}),
       hangUp: (conn: string) => { const s = this.sockets.get(conn); this.sockets.delete(conn); try { s?.close(4400, "removed"); } catch { /* gone */ } },
+      keep: () => { if (!this.store || !this.core) return false; this.savedAt = Date.now(); this.kept = this.core.worth; this.store(this.core.save()); return true; },
       keepsake: (conn: string, run: RoomSave | null, info: SaveInfo | null) => {
         if (!run || !info) { send(conn, { t: "save", file: "" }); return; }
         const text = JSON.stringify(run);

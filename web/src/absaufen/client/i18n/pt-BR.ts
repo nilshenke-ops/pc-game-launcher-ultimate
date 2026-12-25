@@ -26,10 +26,11 @@ export const ptBR: Texts = {
     invited: "Você foi convidado: tripulação {code}", medals: "Façanhas", guest: "Visitante",
   },
   saves: {
-    title: "Suas viagens", empty: "Espaço livre", go: "Continuar: {name}", resume: "Continuar", remove: "Apagar", removeSure: "Apagar mesmo?", solo: "Sozinho", crew: "Tripulação {code}", round: "Rodada {n}", money: "Caixa {money}",
-    full: "Os três espaços estão ocupados. Apague uma viagem para começar outra.", gone: "Esta viagem não existe mais.", hint: "A viagem é salva em cada porto. Ela pertence a quem começou.",
+    title: "Seus jogos salvos", empty: "Espaço livre", go: "Continuar: {name}", resume: "Continuar", remove: "Apagar", removeSure: "Apagar mesmo?", solo: "Sozinho", crew: "Tripulação {code}", round: "Rodada {n}", money: "Caixa {money}",
+    full: "Os cinco espaços estão ocupados. Apague uma viagem no menu para começar outra.", gone: "Esta viagem não existe mais.", hint: "A viagem é salva em cada porto. Ela pertence a quem começou.",
     endless: "Viagem sem fim", with: "com {names}", marks: "{n} marcos", nameSolo: "Sozinho no mar", nameCrew: "Viagem com {name}", name: "Nome da viagem", keep: "Salvar", rename: "Renomear {name}", finale: "No salão do capitão",
     others: "A bordo com outros", of: "Viagem de {name}", back: "Voltar a bordo", forget: "Tirar da lista a viagem de {name}",
+    tab: "Jogo salvo", slot: "Espaço {n}", savedAt: "Salvo às {time}", now: "Salvar agora", fresh: "Salvar e começar outra viagem", quit: "Salvar e sair", note: "Esta viagem mantém seu espaço, mesmo se você começar outra. O jogo também salva sozinho.",
   },
   rules: { playHint: "Com ferramentas, sem medalhas nem jogos salvos", play: "Parquinho", grab: "Agarrar, carregar e jogar amigos", ownHint: "Ninguém mexe nas apostas dos outros", own: "Só apostas próprias",
     title: "Regras desta viagem", fixed: "Ficam fixas assim que vocês zarparem.", minutes: "Tempo por rodada", minute: "{n} min", noClock: "Sem relógio", difficulty: "Dificuldade", levels: ["Normal", "Difícil", "Extrema"], money: "Dinheiro no início", moneys: ["Adiantamento", "Meia conta", "Conta inteira"], tide: "Sem relógio, a água sobe a cada aposta. Vocês mesmos encerram a rodada com o sino de fechamento.",

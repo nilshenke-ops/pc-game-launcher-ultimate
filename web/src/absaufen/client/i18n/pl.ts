@@ -27,10 +27,11 @@ export const pl: Texts = {
     invited: "Masz zaproszenie: załoga {code}", medals: "Wyczyny", guest: "Gość",
   },
   saves: {
-    title: "Wasze rejsy", empty: "Wolne miejsce", go: "Dalej: {name}", resume: "Dalej", remove: "Usuń", removeSure: "Na pewno usunąć?", solo: "Solo", crew: "Załoga {code}", round: "Runda {n}", money: "Kasa {money}",
-    full: "Wszystkie trzy miejsca są zajęte. Usuń jeden rejs, żeby zacząć nowy.", gone: "Tego rejsu już nie ma.", hint: "Rejs zapisuje się w każdym porcie. Należy do osoby, która go zaczęła.",
+    title: "Zapisane rejsy", empty: "Wolne miejsce", go: "Dalej: {name}", resume: "Dalej", remove: "Usuń", removeSure: "Na pewno usunąć?", solo: "Solo", crew: "Załoga {code}", round: "Runda {n}", money: "Kasa {money}",
+    full: "Wszystkie pięć miejsc jest zajętych. Usuń rejs w menu, żeby zacząć nowy.", gone: "Tego rejsu już nie ma.", hint: "Rejs zapisuje się w każdym porcie. Należy do osoby, która go zaczęła.",
     endless: "Rejs bez końca", with: "z: {names}", marks: "Marki: {n}", nameSolo: "Solo na morzu", nameCrew: "Rejs z: {name}", name: "Nazwa rejsu", keep: "Zapisz", rename: "Zmień nazwę: {name}", finale: "W salonie kapitańskim",
     others: "Na pokładzie u innych", of: "Rejs: {name}", back: "Wróć na pokład", forget: "Usuń z listy rejs: {name}",
+    tab: "Zapis gry", slot: "Miejsce {n}", savedAt: "Zapisano o {time}", now: "Zapisz teraz", fresh: "Zapisz i zacznij nowy rejs", quit: "Zapisz i wyjdź", note: "Ten rejs zachowa swoje miejsce, nawet gdy zaczniesz nowy. Gra zapisuje też sama.",
   },
   rules: { playHint: "Z narzędziami, bez osiągnięć i zapisów", play: "Plac zabaw", grab: "Łapanie, noszenie i rzucanie kolegów", ownHint: "Nikt nie rusza cudzych stawek", own: "Tylko własne stawki",
     title: "Zasady tego rejsu", fixed: "Są stałe od chwili, gdy odbijecie.", minutes: "Czas rundy", minute: "{n} min", noClock: "Bez zegara", difficulty: "Trudność", levels: ["Normalna", "Trudna", "Ekstremalna"], money: "Pieniądze na start", moneys: ["Zaliczka", "Pół rachunku", "Cały rachunek"], tide: "Bez zegara woda podnosi się z każdym zakładem. Rundę kończycie sami dzwonem.",

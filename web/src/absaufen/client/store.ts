@@ -30,11 +30,12 @@ export interface Ui {
   /** Picture of the round, only in the memory of this page: the own best photo, otherwise the biggest win */ picture: { src: string; round: number; amount: number; own: boolean } | null;
   /** you sit in the pawn press */ seated: boolean;
   /** money that flies through the picture */ cash: { id: number; pid: string; name: string; n: number; at: number }[];
+  /** when the trip was last stored for certain: by hand or in the harbour */ savedAt: number;
   /** the film that explains the story: open, and what happens after it */ film: { then?: () => void } | null;
   /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
-  film: null,  screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false,
+  film: null, savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
   touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };

@@ -95,6 +95,23 @@ describe("saved trips", () => {
     host.stop();
   });
 
+  it("are stored at once when the founder asks for it, also in the middle of a round, and only for the founder", async () => {
+    const kept: (RoomSave | null)[] = [], host = new RoomHost("ABCDE", undefined, { sealer, store: (r) => kept.push(r) });
+    const a = dial(host, { name: "Mia", create: "1" }), b = dial(host, { name: "Jonas" });
+    a.say({ t: "save" }); expect(a.find("saved")).toBeUndefined(); // nothing to save in the lobby
+    b.say({ t: "ready", ready: true }); a.say({ t: "start" });
+    for (let i = 0; i < 30; i++) host.room!.tick();
+    (host.room as unknown as { st: { phase: string } }).st.phase = "round";
+    host.room!.ledger.applyTransaction({ id: "t", pid: "", reason: "test", amount: 777 });
+    const n = kept.length;
+    b.say({ t: "save" }); expect(kept).toHaveLength(n); expect(b.find("saved")).toBeUndefined();
+    a.say({ t: "save" }); expect(kept).toHaveLength(n + 1); expect(a.find("saved")).toEqual({ t: "saved" });
+    a.say({ t: "save" }); expect(kept).toHaveLength(n + 1); // not more often than every two seconds
+    const next = new RoomHost("ABCDE", undefined, { sealer, saved: JSON.parse(JSON.stringify(kept.at(-1))) }), again = dial(next, { name: "Mia", token: a.find("welcome")!.token });
+    expect(again.find("state")!.s).toMatchObject({ phase: "round", money: 777 });
+    host.stop(); next.stop();
+  });
+
   it("tell the founder when the trip is over", async () => {
     const { host, a } = await founded(), r = host.room as unknown as { end(e: string): void };
     r.end("sunk"); host.room!.tick(); expect(a.find("save")).toEqual({ t: "save", file: "" }); host.stop();

@@ -24,10 +24,11 @@ export const en: Texts = {
     invited: "You are invited: crew {code}", medals: "Feats", guest: "Guest",
   },
   saves: {
-    title: "Your trips", empty: "Empty slot", go: "Continue: {name}", resume: "Continue", remove: "Delete", removeSure: "Really delete?", solo: "Alone", crew: "Crew {code}", round: "Round {n}", money: "Till {money}",
-    full: "All three slots are taken. Delete a trip to start a new one.", gone: "This trip no longer exists.", hint: "Your trip is saved in every harbour. It belongs to the person who started it.",
+    title: "Your saved games", empty: "Empty slot", go: "Continue: {name}", resume: "Continue", remove: "Delete", removeSure: "Really delete?", solo: "Alone", crew: "Crew {code}", round: "Round {n}", money: "Till {money}",
+    full: "All five slots are taken. Delete a trip in the menu to start a new one.", gone: "This trip no longer exists.", hint: "Your trip is saved in every harbour. It belongs to the person who started it.",
     endless: "Endless trip", with: "with {names}", marks: "{n} marks", nameSolo: "Alone at sea", nameCrew: "Trip with {name}", name: "Name of the trip", keep: "Save", rename: "Rename {name}", finale: "In the captain's hall",
     others: "Aboard with others", of: "{name}'s trip", back: "Back aboard", forget: "Take {name}'s trip off the list",
+    tab: "Saved game", slot: "Slot {n}", savedAt: "Saved at {time}", now: "Save now", fresh: "Save and start a new trip", quit: "Save and quit", note: "This trip keeps its slot, even when you start a new one. The game also saves by itself.",
   },
   rules: { playHint: "With a toolbox, without medals and saves", play: "Playground", grab: "Grab, carry and throw friends", ownHint: "Nobody touches the stakes of others", own: "Own stakes only",
     title: "Rules of this trip", fixed: "Fixed as soon as you cast off.", minutes: "Time per round", minute: "{n} min", noClock: "No clock", difficulty: "Difficulty", levels: ["Normal", "Hard", "Extreme"], money: "Money at the start", moneys: ["Advance", "Half the bill", "Whole bill"], tide: "Without a clock the water rises with every stake. You end the round yourselves with the closing bell.",

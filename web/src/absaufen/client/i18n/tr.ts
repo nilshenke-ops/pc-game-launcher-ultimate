@@ -27,10 +27,11 @@ export const tr: Texts = {
     invited: "Davetlisin: mürettebat {code}", medals: "Başarılar", guest: "Misafir",
   },
   saves: {
-    title: "Yolculuklarınız", empty: "Boş yer", go: "Devam et: {name}", resume: "Devam et", remove: "Sil", removeSure: "Gerçekten silinsin mi?", solo: "Tek başına", crew: "Mürettebat {code}", round: "Tur {n}", money: "Kasa {money}",
-    full: "Üç yer de dolu. Yenisine başlamak için bir yolculuğu sil.", gone: "Bu yolculuk artık yok.", hint: "Yolculuk her limanda kaydedilir. Başlatan kişiye aittir.",
+    title: "Kayıtlı oyunların", empty: "Boş yer", go: "Devam et: {name}", resume: "Devam et", remove: "Sil", removeSure: "Gerçekten silinsin mi?", solo: "Tek başına", crew: "Mürettebat {code}", round: "Tur {n}", money: "Kasa {money}",
+    full: "Beş yer de dolu. Yenisine başlamak için menüden bir yolculuğu sil.", gone: "Bu yolculuk artık yok.", hint: "Yolculuk her limanda kaydedilir. Başlatan kişiye aittir.",
     endless: "Sonsuz yolculuk", with: "birlikte: {names}", marks: "{n} mark", nameSolo: "Denizde tek başına", nameCrew: "Yolculuk: {name}", name: "Yolculuğun adı", keep: "Kaydet", rename: "Yeniden adlandır: {name}", finale: "Kaptan salonunda",
     others: "Başkalarının gemisinde", of: "Yolculuk sahibi: {name}", back: "Gemiye dön", forget: "Yolculuğu listeden çıkar: {name}",
+    tab: "Kayıt", slot: "Yer {n}", savedAt: "Kaydedildi: {time}", now: "Şimdi kaydet", fresh: "Kaydet ve yeni yolculuk başlat", quit: "Kaydet ve çık", note: "Yenisine başlasan bile bu yolculuk yerini korur. Oyun kendi kendine de kaydeder.",
   },
   rules: { playHint: "Alet çantalı, başarı ve kayıt yok", play: "Oyun alanı", grab: "Arkadaşları tut, taşı ve fırlat", ownHint: "Kimse başkasının bahsine dokunmaz", own: "Yalnızca kendi bahsin",
     title: "Bu yolculuğun kuralları", fixed: "Yola çıktığınız anda kesinleşir.", minutes: "Tur süresi", minute: "{n} dk", noClock: "Saat yok", difficulty: "Zorluk", levels: ["Normal", "Zor", "Aşırı"], money: "Başlangıç parası", moneys: ["Avans", "Yarım fatura", "Tam fatura"], tide: "Saat olmayınca su her bahisle yükselir. Turu kapanış çanıyla kendiniz bitirirsiniz.",

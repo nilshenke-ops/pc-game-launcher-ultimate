@@ -32,6 +32,7 @@ export class GameRoomCore extends RoomMates {
   private absent = new Map<string, SavedPlayer>();
   /** Token of the person who founded the trip: the saved trip belongs to them, whoever is captain. */
   private owner = "";
+  /** nobody can make the server write more often than this */ private saveAt = 0;
   /** Tokens and browsers of people who were sent off. */
   private banned = new Set<string>();
 
@@ -217,6 +218,7 @@ export class GameRoomCore extends RoomMates {
       case "kick": this.onKick(p, m.pid); break;
       case "captain": { const q = this.players.get(m.pid); if (!p.pub.host || !q || q === p || q.pub.asleep || q.pub.bot) return; p.pub.host = false; q.pub.host = true; this.note("note.captain", { name: q.pub.name }, "info"); break; }
       case "start": this.onStart(p); break;
+      case "save": if (p.token === this.owner && this.running && p.conn && this.now >= this.saveAt) { this.saveAt = this.now + 2; this.keepsake(); if (this.opts.keep?.()) this.opts.send(p.conn, { t: "saved" }); } break;
       case "again": if (st.phase === "result" && p.pub.host) this.toLobby(); break;
       case "bet": this.onBet(p, m.table, m.amount, m.all === true, m.pick ?? 0, m.nums); break;
       case "tap": this.onTap(p, m.table, m.b, m.i); break;

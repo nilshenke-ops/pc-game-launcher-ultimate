@@ -38,6 +38,7 @@ export interface RoomOptions {
   /** ends one connection for good */
   hangUp?(conn: string): void;
   /** gives the founder of the trip a copy to keep (null = over) */
+  /** stores the trip at once; false = there is no store */ keep?(): boolean;
   keepsake?(conn: string, run: unknown, info: SaveInfo | null): void;
 }
 

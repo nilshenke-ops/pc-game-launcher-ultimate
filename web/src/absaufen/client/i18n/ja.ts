@@ -26,10 +26,11 @@ export const ja: Texts = {
     invited: "招待されています：クルー {code}", medals: "実績", guest: "ゲスト",
   },
   saves: {
-    title: "これまでの航海", empty: "空き", go: "続ける：{name}", resume: "続ける", remove: "削除", removeSure: "本当に削除しますか？", solo: "ひとり", crew: "クルー {code}", round: "ラウンド {n}", money: "金庫 {money}",
-    full: "3つの枠がすべて埋まっています。新しく始めるには、航海を1つ削除してください。", gone: "この航海はもうありません。", hint: "航海は港に着くたびに保存されます。始めた人のものです。",
+    title: "セーブデータ", empty: "空き", go: "続ける：{name}", resume: "続ける", remove: "削除", removeSure: "本当に削除しますか？", solo: "ひとり", crew: "クルー {code}", round: "ラウンド {n}", money: "金庫 {money}",
+    full: "5つの枠がすべて埋まっています。新しく始めるには、メニューで航海を1つ削除してください。", gone: "この航海はもうありません。", hint: "航海は港に着くたびに保存されます。始めた人のものです。",
     endless: "終わらない航海", with: "同行：{names}", marks: "マルク {n}枚", nameSolo: "ひとりで海へ", nameCrew: "{name}との航海", name: "航海の名前", keep: "保存", rename: "名前を変える：{name}", finale: "船長室にて",
     others: "ほかの人の船", of: "{name}の航海", back: "船に戻る", forget: "{name}の航海を一覧から消す",
+    tab: "セーブ", slot: "枠 {n}", savedAt: "保存した時刻：{time}", now: "今すぐ保存", fresh: "保存して新しい航海へ", quit: "保存して終わる", note: "新しい航海を始めても、この航海の枠は残ります。ゲームは自動でも保存します。",
   },
   rules: { playHint: "道具箱あり、実績とセーブなし", play: "遊び場", grab: "仲間をつかむ・運ぶ・投げる", ownHint: "他人の賭けには触れない", own: "自分の賭けだけ",
     title: "この航海のルール", fixed: "出航すると変更できません。", minutes: "ラウンドの時間", minute: "{n}分", noClock: "時計なし", difficulty: "難しさ", levels: ["普通", "難しい", "極限"], money: "最初の所持金", moneys: ["前払い金", "請求額の半分", "請求額の全部"], tide: "時計がないと、賭けるたびに水位が上がります。閉店の鐘を鳴らして、自分たちでラウンドを終えます。",

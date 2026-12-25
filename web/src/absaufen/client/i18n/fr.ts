@@ -26,10 +26,11 @@ export const fr: Texts = {
     invited: "Tu es invité : équipage {code}", medals: "Exploits", guest: "Invité",
   },
   saves: {
-    title: "Vos traversées", empty: "Emplacement libre", go: "Continuer : {name}", resume: "Continuer", remove: "Supprimer", removeSure: "Vraiment supprimer ?", solo: "En solo", crew: "Équipage {code}", round: "Manche {n}", money: "Caisse {money}",
-    full: "Les trois emplacements sont pris. Supprime une traversée pour en commencer une autre.", gone: "Cette traversée n'existe plus.", hint: "La traversée est sauvegardée à chaque port. Elle appartient à la personne qui l'a lancée.",
+    title: "Tes sauvegardes", empty: "Emplacement libre", go: "Continuer : {name}", resume: "Continuer", remove: "Supprimer", removeSure: "Vraiment supprimer ?", solo: "En solo", crew: "Équipage {code}", round: "Manche {n}", money: "Caisse {money}",
+    full: "Les cinq emplacements sont pris. Supprime une traversée dans le menu pour en commencer une autre.", gone: "Cette traversée n'existe plus.", hint: "La traversée est sauvegardée à chaque port. Elle appartient à la personne qui l'a lancée.",
     endless: "Traversée sans fin", with: "avec {names}", marks: "{n} jetons de laiton", nameSolo: "Seul en mer", nameCrew: "Traversée avec {name}", name: "Nom de la traversée", keep: "Enregistrer", rename: "Renommer {name}", finale: "Dans la salle du capitaine",
     others: "À bord chez d'autres", of: "Traversée de {name}", back: "Remonter à bord", forget: "Retirer de la liste la traversée de {name}",
+    tab: "Sauvegarde", slot: "Emplacement {n}", savedAt: "Sauvegardé à {time}", now: "Sauvegarder", fresh: "Sauvegarder et repartir à neuf", quit: "Sauvegarder et quitter", note: "Cette traversée garde sa place, même si tu en commences une autre. Le jeu sauvegarde aussi tout seul.",
   },
   rules: { playHint: "Avec boîte à outils, sans succès ni sauvegardes", play: "Bac à sable", grab: "Attraper, porter et lancer ses amis", ownHint: "Personne ne touche aux mises des autres", own: "Seulement ses propres mises",
     title: "Règles de cette traversée", fixed: "Fixées dès que vous larguez les amarres.", minutes: "Durée d'une manche", minute: "{n} min", noClock: "Sans chrono", difficulty: "Difficulté", levels: ["Normal", "Difficile", "Extrême"], money: "Argent au départ", moneys: ["Avance", "Demi-facture", "Facture entière"], tide: "Sans chrono, l'eau monte à chaque mise. C'est vous qui terminez la manche avec la cloche de clôture.",

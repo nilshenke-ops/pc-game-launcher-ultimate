@@ -27,10 +27,11 @@ export const ko: Texts = {
     invited: "초대받았습니다: 선원 {code}", medals: "업적", guest: "손님",
   },
   saves: {
-    title: "지난 항해", empty: "빈자리", go: "계속하기: {name}", resume: "계속하기", remove: "삭제", removeSure: "정말 삭제할까요?", solo: "혼자", crew: "선원 {code}", round: "{n}라운드", money: "금고 {money}",
-    full: "세 자리가 모두 찼습니다. 새로 시작하려면 항해 하나를 삭제하세요.", gone: "이 항해는 이제 없습니다.", hint: "항해는 항구에 닿을 때마다 저장됩니다. 시작한 사람의 것입니다.",
+    title: "저장된 항해", empty: "빈자리", go: "계속하기: {name}", resume: "계속하기", remove: "삭제", removeSure: "정말 삭제할까요?", solo: "혼자", crew: "선원 {code}", round: "{n}라운드", money: "금고 {money}",
+    full: "다섯 자리가 모두 찼습니다. 새로 시작하려면 메뉴에서 항해 하나를 삭제하세요.", gone: "이 항해는 이제 없습니다.", hint: "항해는 항구에 닿을 때마다 저장됩니다. 시작한 사람의 것입니다.",
     endless: "끝없는 항해", with: "함께: {names}", marks: "{n}마르크", nameSolo: "혼자 바다로", nameCrew: "{name}님과의 항해", name: "항해 이름", keep: "저장", rename: "이름 바꾸기: {name}", finale: "선장실에서",
     others: "다른 사람의 배", of: "{name}님의 항해", back: "배로 돌아가기", forget: "{name}님의 항해를 목록에서 지우기",
+    tab: "저장", slot: "자리 {n}", savedAt: "저장 시각: {time}", now: "지금 저장", fresh: "저장하고 새 항해 시작", quit: "저장하고 나가기", note: "새 항해를 시작해도 이 항해의 자리는 그대로 남습니다. 게임은 자동으로도 저장됩니다.",
   },
   rules: { playHint: "도구 상자 있음, 업적과 저장 없음", play: "놀이터", grab: "친구 잡기, 옮기기, 던지기", ownHint: "남의 베팅은 건드리지 않음", own: "자기 베팅만",
     title: "이번 항해의 규칙", fixed: "출항하면 바꿀 수 없습니다.", minutes: "라운드 시간", minute: "{n}분", noClock: "시계 없음", difficulty: "난이도", levels: ["보통", "어려움", "극한"], money: "시작 자금", moneys: ["선금", "청구액의 절반", "청구액 전부"], tide: "시계가 없으면 베팅할 때마다 물이 차오릅니다. 마감 종을 울려 직접 라운드를 끝냅니다.",

@@ -26,10 +26,11 @@ export const it: Texts = {
     invited: "Sei invitato: equipaggio {code}", medals: "Imprese", guest: "Ospite",
   },
   saves: {
-    title: "I vostri viaggi", empty: "Posto libero", go: "Continua: {name}", resume: "Continua", remove: "Elimina", removeSure: "Eliminare davvero?", solo: "Da solo", crew: "Equipaggio {code}", round: "Turno {n}", money: "Cassa {money}",
-    full: "Tutti e tre i posti sono occupati. Elimina un viaggio per iniziarne uno nuovo.", gone: "Questo viaggio non esiste più.", hint: "Il viaggio viene salvato in ogni porto. Appartiene a chi lo ha iniziato.",
+    title: "I tuoi salvataggi", empty: "Posto libero", go: "Continua: {name}", resume: "Continua", remove: "Elimina", removeSure: "Eliminare davvero?", solo: "Da solo", crew: "Equipaggio {code}", round: "Turno {n}", money: "Cassa {money}",
+    full: "Tutti e cinque i posti sono occupati. Elimina un viaggio nel menu per iniziarne uno nuovo.", gone: "Questo viaggio non esiste più.", hint: "Il viaggio viene salvato in ogni porto. Appartiene a chi lo ha iniziato.",
     endless: "Viaggio senza fine", with: "con {names}", marks: "{n} marchi", nameSolo: "Da solo in mare", nameCrew: "Viaggio con {name}", name: "Nome del viaggio", keep: "Salva", rename: "Rinomina {name}", finale: "Nella sala del capitano",
     others: "A bordo con altri", of: "Viaggio di {name}", back: "Torna a bordo", forget: "Togli dalla lista il viaggio di {name}",
+    tab: "Salvataggio", slot: "Posto {n}", savedAt: "Salvato alle {time}", now: "Salva ora", fresh: "Salva e nuovo viaggio", quit: "Salva ed esci", note: "Questo viaggio tiene il suo posto, anche se ne inizi uno nuovo. Il gioco salva anche da solo.",
   },
   rules: { playHint: "Con attrezzi, senza medaglie né salvataggi", play: "Area giochi", grab: "Afferrare, portare e lanciare gli amici", ownHint: "Nessuno tocca le puntate altrui", own: "Solo puntate proprie",
     title: "Regole di questo viaggio", fixed: "Bloccate appena salpate.", minutes: "Tempo per turno", minute: "{n} min", noClock: "Senza orologio", difficulty: "Difficoltà", levels: ["Normale", "Difficile", "Estrema"], money: "Soldi all'inizio", moneys: ["Anticipo", "Mezzo conto", "Conto intero"], tide: "Senza orologio l'acqua sale a ogni puntata. Il turno lo chiudete voi con la campana.",

@@ -141,3 +141,9 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 - **Der Hafen hat drei nummerierte Schritte:** Auftrag, Einkaufen, Einsteigen. Alles Freiwillige steht darunter, und „Einsteigen“ ist in jedem Fenster sichtbar.
 - **Die Musik spielt jetzt mit aufgenommenen Einzeltönen** (1,6 MB, FluidR3, MIT-Lizenz). Das ersetzt die beiden früheren Entscheidungen zur rein gerechneten Musik: Der Klang war zu dünn. Die Stücke bleiben eigene und werden weiter im Spiel gespielt, deshalb werden sie in der letzten Minute dichter. Bis die Töne geladen sind, springt der gerechnete Klang ein.
 - **Kantenglättung auf Handys und Tablets auch bei niedriger Stufe,** weil gerade das große Boot sonst zackig aussah.
+
+### Fünf Spielstände (3.248)
+- **Jede Fahrt hat einen festen Platz,** statt dass man beim Speichern einen Platz auswählt. So überschreibt niemand aus Versehen eine alte Fahrt.
+- **„Jetzt speichern“ geht auch mitten in der Runde:** Der Server legt den Stand sofort ab und bestätigt erst danach. Nur wer die Fahrt gestartet hat, kann das, höchstens alle zwei Sekunden.
+- **Zurückladen gibt es nicht:** Eine Fahrt geht dort weiter, wo sie zuletzt war. Sonst ließe sich jeder verlorene Einsatz durch Neuladen ungeschehen machen.
+- **Sind alle fünf Plätze belegt,** muss man selbst eine Fahrt löschen. Das Spiel löscht keine von allein.

@@ -26,10 +26,11 @@ export const es419: Texts = {
     invited: "Te invitaron: tripulación {code}", medals: "Logros", guest: "Invitado",
   },
   saves: {
-    title: "Sus viajes", empty: "Lugar libre", go: "Continuar: {name}", resume: "Continuar", remove: "Borrar", removeSure: "¿Borrar de verdad?", solo: "A solas", crew: "Tripulación {code}", round: "Ronda {n}", money: "Caja {money}",
-    full: "Los tres lugares están ocupados. Borra un viaje para empezar otro.", gone: "Este viaje ya no existe.", hint: "El viaje se guarda en cada puerto. Pertenece a quien lo empezó.",
+    title: "Tus partidas guardadas", empty: "Lugar libre", go: "Continuar: {name}", resume: "Continuar", remove: "Borrar", removeSure: "¿Borrar de verdad?", solo: "A solas", crew: "Tripulación {code}", round: "Ronda {n}", money: "Caja {money}",
+    full: "Los cinco lugares están ocupados. Borra un viaje en el menú para empezar otro.", gone: "Este viaje ya no existe.", hint: "El viaje se guarda en cada puerto. Pertenece a quien lo empezó.",
     endless: "Viaje sin fin", with: "con {names}", marks: "{n} marcos", nameSolo: "A solas en el mar", nameCrew: "Viaje con {name}", name: "Nombre del viaje", keep: "Guardar", rename: "Cambiar nombre: {name}", finale: "En la sala del capitán",
     others: "A bordo con otros", of: "Viaje de {name}", back: "Volver a bordo", forget: "Quitar de la lista el viaje de {name}",
+    tab: "Partida", slot: "Lugar {n}", savedAt: "Guardado a las {time}", now: "Guardar ahora", fresh: "Guardar y empezar otro viaje", quit: "Guardar y salir", note: "Este viaje conserva su lugar, aunque empieces otro. El juego también guarda solo.",
   },
   rules: { playHint: "Con caja de herramientas, sin medallas ni partidas", play: "Zona de pruebas", grab: "Agarrar, cargar y lanzar amigos", ownHint: "Nadie toca las apuestas ajenas", own: "Solo apuestas propias",
     title: "Reglas de este viaje", fixed: "Quedan fijas en cuanto zarpen.", minutes: "Tiempo por ronda", minute: "{n} min", noClock: "Sin reloj", difficulty: "Dificultad", levels: ["Normal", "Difícil", "Extrema"], money: "Dinero al empezar", moneys: ["Anticipo", "Media factura", "Factura entera"], tide: "Sin reloj, el agua sube con cada apuesta. La ronda la terminan ustedes con la campana de cierre.",
