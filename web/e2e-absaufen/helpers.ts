@@ -46,7 +46,8 @@ export async function person(browser: Browser, name: string, code = "", o: Brows
   await p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
   await p.getByTestId("name").fill(name);
   await p.getByTestId(code ? "join" : "create").click();
-  await expect(p.getByTestId("room-code")).toBeVisible();
+  // as long as for the world itself: six pages of software 3D on one core take turns, and the lobby is painted late
+  await expect(p.getByTestId("room-code")).toBeVisible({ timeout: 60_000 });
   return p;
 }
 export const codeOf = async (p: Page) => (await p.getByTestId("room-code").textContent())!.trim();

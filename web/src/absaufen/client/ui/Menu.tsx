@@ -173,6 +173,8 @@ export function Lobby() {
   return (
     <div className="ab-lobby">
       <Plate className="ab-crew">
+        {/* what does not fit scrolls in here; the rules of the trip and the way out to sea always stay in sight */}
+        <div className="ab-crewscroll">
         {!solo && !edit && <div className="ab-codeplate"><small>{T.lobby.code}</small><strong data-testid="room-code">{code}</strong></div>}
         {!solo && !edit && <div className="ab-row ab-share"><Btn onClick={copy}><Icon n="link" size={20} />{copied ? T.lobby.copied : T.lobby.copy}</Btn><Btn aria-expanded={!!qr} aria-label={T.lobby.qr} onClick={async () => setQr(qr ? "" : await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#10202B", light: "#F6E7C8" } }))}><Icon n="qr" size={20} /></Btn></div>}
         {qr && !edit && <figure className="ab-qr"><img src={qr} alt={T.lobby.qr} width={180} height={180} /><figcaption>{T.lobby.qrHint}</figcaption></figure>}
@@ -184,6 +186,7 @@ export function Lobby() {
         {edit ? <><Swatches look={look} set={set} /><Btn kind="main" className="ab-wide" data-testid="look-done" data-back onClick={() => setEdit(false)}>{T.lobby.done}</Btn></>
           : <div className="ab-row"><Btn data-testid="edit-look" onClick={() => setEdit(true)}>{T.lobby.look}</Btn><Btn onClick={() => { setUi({ explore: true }); game.world?.input.lock(); }}>{T.lobby.explore}</Btn></div>}
         {!edit && <RoomLock />}
+        </div>
         {!edit && <RulesBox rules={s.rules} host={p.host} />}
         {edit ? null : p.host ? <Btn kind="main" className="ab-wide" disabled={!all} data-testid="start" onClick={() => send({ t: "start" })}>{all ? T.lobby.start : T.lobby.startWait}</Btn>
           : <><Btn kind={p.ready ? "brass" : "main"} className="ab-wide" aria-pressed={p.ready} data-testid="ready" onClick={() => send({ t: "ready", ready: !p.ready })}>{p.ready ? <><Icon n="check" size={22} />{T.lobby.ready}</> : T.lobby.ready}</Btn><p className="ab-small">{fmt(T.lobby.waitHost, { name: host?.name ?? "" })}</p></>}
