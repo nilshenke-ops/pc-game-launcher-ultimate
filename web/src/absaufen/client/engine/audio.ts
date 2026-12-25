@@ -109,6 +109,7 @@ const SOUNDS: Record<string, Synth> = {
   safe_at: (s) => { s.noise("lowpass", 260, 90, 1, 0, 0.45, 0.9); s.bell(147, 0, 1.4, 0.24); },
   moray_claps: (s) => { for (let i = 0; i < 7; i++) s.noise("bandpass", 1500 + (i % 2) * 300, 1000, 2, i * 0.15, 0.05, 0.3); },
   job_ok: (s, r) => { s.noise("bandpass", 1400 * r, 900, 3, 0, 0.05, 0.2); s.bell(1320 * r, 0.01, 0.2, 0.07); },
+  heartbeat: (s) => { s.tone("sine", 70, 42, 0, 0.14, 0.55); s.tone("sine", 62, 38, 0.2, 0.16, 0.4); },
   job_miss: (s, r) => { s.tone("sawtooth", 170 * r, 110, 0, 0.2, 0.13); s.noise("lowpass", 500, 200, 1, 0, 0.12, 0.2); },
   leak_at: (s) => s.noise("highpass", 3000, 1600, 1, 0, 1.2, 0.3, 0.02),
   flood1: (s) => { s.noise("lowpass", 500, 130, 1, 0, 2.6, 0.7, 0.6); s.bell(290, 0.1, 1.4, 0.2); s.bell(290, 0.8, 1.4, 0.2); },

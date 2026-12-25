@@ -1,6 +1,6 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
 import * as THREE from "three";
-import { crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
+import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
 import { HALLS, HARBOUR, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
@@ -71,9 +71,10 @@ export abstract class WorldShows extends WorldHands {
       case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;
       case "hush": this.hushUntil = this.time + MOMENTS.hushSeconds; this.sound.hush(MOMENTS.hushSeconds); break;
-      case "bigwin": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
-      case "jackpot": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); break;
-      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); this.proclaim("loss", m.pid); if (you) this.shake = 0.4; break;
+      case "bigwin": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) this.fx.coins(at, 30); this.sound.play("crowd_cheer", at, { gain: 0.5 }); this.cheer(2.5); this.guests.react("cheer", at, 16, this.time, 3); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); this.triumph(at ?? undefined, m.table); break;
+      case "jackpot": if (m.pid === ui().you) this.hands?.trigger("cheer"); if (at) { this.fx.coins(at, 40); this.party = { at, until: this.time + 6.5, rain: 0 }; } this.sound.play("crowd_cheer", null, { gain: 0.8 }); this.cheer(6); this.guests.react("cheer", null, 99, this.time, 6); this.press(m.table, m.n ?? 0); this.great("win", m, true); this.proclaim("win", m.pid); this.triumph(at ?? undefined, m.table); break;
+      case "bigloss": this.sound.play("crowd_groan", at, { gain: 0.6 }); this.guests.react("laugh", this.posOf(m.pid), 99, this.time, 3.6); this.moments.blame(this.whereIs(m.pid), this.time, 3.6); this.great("loss", m, true); this.proclaim("loss", m.pid); if (you) this.shake = 0.4; this.cough(at ?? undefined, m.table); break;
+      case "bang": { this.views.get(m.table!)?.bump(); if (at) { this.sound.play("job_miss", at, { gain: 0.7, rate: 0.5 }); this.fx.burst(at.setY(at.y + 1), 8, PAL.cream, 1.6); this.guests.react("laugh", at, 8, this.time, 1.4); } break; }
       case "broke": this.gloomUntil = this.time + 3.5; for (const r of this.remotes.values()) r.avatar.feel("sad", 6); break;
       case "flood1": case "flood2": this.shake = 1; break;
       case "paid": this.fx.coins(this.v.set(this.body.x, this.body.y + 2.4, this.body.z).clone(), 30); break;
@@ -97,6 +98,20 @@ export abstract class WorldShows extends WorldHands {
       case "flood_warn": this.shake = Math.max(this.shake, 0.4); break;
       case "leak_at": this.shake = Math.max(this.shake, 0.6); break;
     }
+  }
+  /** A big win: the ground trembles a little for those near, and the guests come running. */
+  protected triumph(at: THREE.Vector3 | undefined, table?: string) {
+    if (!at) return;
+    const near = at.distanceTo(this.camera.position) < 14; if (near && !settings().lessShake) this.shake = Math.max(this.shake, 0.3);
+    if (table && this.views.has(table)) { this.fx.rain(at, 18); this.guests.rush(this.level, at.x, this.views.get(table)!.root.position.y, at.z, this.time, 4.5); }
+  }
+  /** A big loss: the machine coughs black smoke and the lights around it sag. */
+  protected cough(at: THREE.Vector3 | undefined, table?: string) {
+    if (!at) return;
+    const v = table ? this.views.get(table) : undefined; v?.bump();
+    if (v) for (let i = 0; i < 3; i++) this.fx.burst(this.v.copy(at).setY(at.y + 1.1 + i * 0.3).clone(), 9, "#3A3F45", 1.1 + i * 0.3);
+    this.sound.play("job_miss", at, { gain: 0.8, rate: 0.45 });
+    if (at.distanceTo(this.camera.position) < 16) this.gloomUntil = this.time + 2.2;
   }
   protected showItem(item: ItemId, m: { pid?: string; to?: string; table?: string; n?: number }, you: boolean, r?: Remote) {
     const table = this.tableOf(m.table), to = m.to;
@@ -187,10 +202,18 @@ export abstract class WorldShows extends WorldHands {
     }
   }
 
+  /** The last seconds of your own game: the band steps back, a heart beats, the lamps sink a little. */
+  protected suspense(s: GameState | null, now: number) {
+    const you = ui().you, tense = s?.phase === "round" && s.tables.some((t) => t.state === "running" && t.bets.some((b) => b.pid === you && b.paid === undefined && b.out === undefined)
+      && (t.game === "boiler" ? now - t.startedAt > Math.log(3) / BOILER.growth : t.until - now > 0 && t.until - now < 2.5));
+    if (tense !== this.tense) { this.tense = tense; this.sound.soft(tense); }
+    if (tense && this.time > this.beat) { this.beat = this.time + 0.72; this.sound.play("heartbeat", null, { gain: 0.8 }); }
+  }
   protected updateMood(s: GameState | null, now: number, dt: number) {
     const ev = s?.event && s.event.until > now ? s.event.id : null;
     // lamps
-    const flicker = ev === "blackout" ? (Math.sin(this.time * 31) > 0.93 ? 0.35 : 0.03) : this.time < this.hushUntil ? 0.42 : this.time < this.gloomUntil ? 0.5 : 1;
+    this.suspense(s, now);
+    const flicker = ev === "blackout" ? (Math.sin(this.time * 31) > 0.93 ? 0.35 : 0.03) : this.time < this.hushUntil ? 0.42 : this.time < this.gloomUntil ? 0.5 : this.tense ? 0.7 : 1;
     this.power += (flicker - this.power) * Math.min(1, dt * (ev === "blackout" ? 18 : 4));
     U.uLamp.value = this.power;
     const left = this.timeLeft(), last = s?.phase === "round" && !!s.rules.minutes && left > 0 && left < TIMING.lastMinute;

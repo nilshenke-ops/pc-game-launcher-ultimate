@@ -1,6 +1,6 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
 import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
-import { CANS, HARBOUR, hallOf } from "../shared/level";
+import { CANS, HARBOUR, hallOf, TABLE_SOLID } from "../shared/level";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
 import type { Player, Prop } from "./base";
@@ -192,6 +192,8 @@ export abstract class RoomDeck extends RoomThings {
       if (force <= 7) return;
     }
     if (!hit) hit = this.pushGuest(p, fx, fz, reach, force);
+    // nobody in the way, but a table: somebody bangs on it
+    if (!hit && force <= 7) { const t = this.level.tables.find((t) => { const [hx, hz, dz] = TABLE_SOLID[t.game], ex = p.body.x + fx * 0.9 - t.x, ez = p.body.z + fz * 0.9 - (t.z + dz); return Math.abs(t.y - p.body.y) < 1.2 && Math.abs(ex) < hx + 0.3 && Math.abs(ez) < hz + 0.3; }); if (t) this.fx("bang", { table: t.id, pid: p.id }); }
     if (force > 7) for (const o of this.props) if (!o.held && Math.hypot(o.x - p.body.x, o.z - p.body.z) < reach && Math.abs(o.y - p.body.y) < 1.6) { o.vx = fx * force; o.vz = fz * force; o.vy = 5; o.still = 0; this.scorer = p.id; hit = true; }
     if (force > 7 && !hit) this.fx("throw", { pid: p.id });
   }

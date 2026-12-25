@@ -150,7 +150,17 @@ export abstract class TableView {
   protected shaken(m: THREE.Mesh, x: number, y: number, z: number, i: number, k: number, now: number) {
     m.position.set(x * (1 - k * 0.45) + Math.sin(now * 31 + i * 2) * 0.03 * k, y + k * 0.34 + Math.sin(now * 37 + i * 3) * 0.035 * k, z + k * 0.22); m.rotation.set(k * now * 9 + i * k, i * 0.6 + 0.2, k * now * 7);
   }
+  private wobble = 0; private home: number | null = null;
+  /** The machine coughs or somebody bangs on it. */
+  bump() { this.wobble = 0.55; }
+  private shakeIt(dt: number) {
+    if (this.wobble <= 0 && this.home === null) return;
+    this.wobble -= dt; this.home ??= this.spot.x; const x = this.home + (this.wobble > 0 ? Math.sin(this.wobble * 55) * 0.05 * this.wobble * 2 : 0);
+    this.root.position.x = x; if (!this.root.matrixAutoUpdate) { this.root.matrix.elements[12] = x; this.root.matrixWorldNeedsUpdate = true; }
+    if (this.wobble <= 0) this.home = null;
+  }
   tick(t: TableState, now: number, dt: number) {
+    this.shakeIt(dt);
     for (const [k, v] of this.pulse) if (v <= dt * 3) this.pulse.delete(k); else this.pulse.set(k, v - dt * 3);
     const entered = t.state !== this.prev;
     this.update(t, now, dt, entered);

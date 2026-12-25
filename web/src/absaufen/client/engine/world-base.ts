@@ -158,7 +158,7 @@ export abstract class WorldBase {
   /** Eyes of a person; your own ones are the camera, unless the picture shows you from outside. */
   protected who(pid: string): Who { return () => { if (pid === ui().you) return { x: this.body.x, y: this.body.y, z: this.body.z, yaw: this.input.yaw, eye: this.camera.position.y, cam: this.isMenuView() ? undefined : this.camera }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw, eye: r.y + PLAYER.eye } : null; }; }
   protected sirens: { at: THREE.Vector3; until: number; lamp?: THREE.Mesh }[] = [];
-  protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
+  protected tense = false; protected beat = 0; protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
   protected party: { at: THREE.Vector3; until: number; rain: number } | null = null;
   protected shotOf: { table: string; amount: number } | null = null;
   /** The biggest win of the round gets a picture for the ship's paper. It stays in the memory of this page. */
