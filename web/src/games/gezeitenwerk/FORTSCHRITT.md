@@ -42,6 +42,7 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
 - [x] Neuer Grafikstil (3.240.0): Gebäude, Bänder, Rohre, Pflanzen, Himmel bei Tag und Nacht, Bauhologramm, Hand und ein Teil der Fenster auf Bildern angesehen
 - [x] Neuer Grafikstil im Vergleich: der Prüfrechner (ohne Grafikkarte) braucht rund 20 % länger je Bild, fast nur wegen des dichteren Grases. 500 Maschinen und 2.000 Waren: 536 Zeichenaufrufe, 1,9 Mio. Dreiecke, 0,5 ms je Simulationsschritt, 4 bis 19 ms Rechenzeit je Bild
 - [x] 3.243.0: Umgebung aller fünf Türme, zwei Ruinen und das Handy-Querformat im neuen Stil angesehen
+- [x] 3.248.0: Unterholz (weicht Gebäuden aus, gemessen), Rinde, geschichteter Fels; Automatik senkt Auflösung und Qualitätsstufe (mit simulierter niedriger Bildrate geprüft). 500 Maschinen: 552 Zeichenaufrufe, 2,17 Mio. Dreiecke, 0,8 ms je Simulationsschritt
 - [ ] Bildrate auf echter Grafikkarte (der Prüfrechner zeichnet ohne Grafikkarte)
 - [x] 30 Spielminuten im Zeitraffer: 0 Fehler, Speicher 13,9 → 15,4 MB
 - [x] Einzeldatei startet per `file://` ohne einen einzigen Netzzugriff
