@@ -4,18 +4,42 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.248.0 – 2026-12-25
+## 3.250.0 – 2026-12-25
 
 ### Neu
 - **ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“.
 - **ABSAUFEN! – fünf Spielstände:** Im Pausenmenü speicherst du jederzeit, beginnst eine neue Fahrt oder hörst auf. Die alte Fahrt behält ihren Platz und geht über „Deine Spielstände“ weiter.
 - **ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang.
+
 ### Verbessert
 - **ABSAUFEN! – Beiboot, Dampfer, Meer und Himmel** sind neu gebaut.
 - **ABSAUFEN! – Hafen in drei Schritten:** Auftrag, Einkaufen, Einsteigen, mit Häkchen. Auf dem Handy passt alles ohne Suchen ins Fenster.
 - **ABSAUFEN! – Anzeige:** Kasse, Rechnung und Marken sind beschriftet, Hinweise verdecken sich nicht mehr.
 - **ABSAUFEN! – glattere Kanten** auf Handy und iPad.
 - **ABSAUFEN! – Controller:** Das Steuerkreuz bleibt in Zeile und Spalte und springt in den Hafenfenstern nicht mehr quer.
+
+## 3.249.0 – 2026-12-25
+
+### Verbessert
+- **Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich
+- **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser
+- **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform
+
+### Behoben
+- **Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr
+
+## 3.248.0 – 2026-12-25
+
+### Neu
+- **Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert
+
+### Verbessert
+- **Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher
+- **Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start
+
+### Behoben
+- **Gezeitenwerk:** Ferne Klippen zeigen keine senkrechten Streifen mehr
+- **Gezeitenwerk:** „Automatisch“ in den Bildeinstellungen richtet sich wieder nach deiner Grafikkarte
 
 ## 3.247.0 – 2026-12-24
 

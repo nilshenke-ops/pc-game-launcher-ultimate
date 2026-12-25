@@ -19,3 +19,4 @@
 - **Grafikstil (3.240.0):** nah an Satisfactory als Vorbild: orange lackiertes Blech auf dunklem Stahl, Warnstreifen, achteckige Bandöffnungen, blaues Bauhologramm, dunkelgraue eckige Fenster. Offizielle Bilder dienten nur als Stilvorlage. Modelle, Texturen, Namen und Klänge sind selbst gemacht, es liegen keine fremden Bilder im Projekt.
 - **Schrift:** Atkinson Hyperlegible (SIL Open Font License) statt Overlock, gut lesbar und schon Teil der Webseite.
 - **Rauch und Dampf** gibt es nur an laufenden Maschinen in der Nähe, damit er zugleich zeigt, was arbeitet.
+- Unterholz ist reine Anzeige und kein Teil der Welt: Zusätzliche Bäume würden in alten Spielständen mitten in Fabriken stehen.
