@@ -81,7 +81,7 @@ class Lod {
 export type Level = 0 | 1 | 2;
 export class Model {
   hi: Lod; mid: Lod | null; lo: Lod | null; radius: number; top: number;
-  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean) { const g = hi.build(), m = makeSculpt(hi.parts); this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow); this.mid = mid ? new Lod(group, mid.build(), makeSculpt(mid.parts), shadow) : null; this.lo = lo ? new Lod(group, lo.build(), makeSculpt(lo.parts), shadow) : null; }
+  constructor(group: THREE.Group, hi: Kit, mid: Kit | null, lo: Kit | null, shadow: boolean, skin = "") { const g = hi.build(), m = makeSculpt(hi.parts, skin); this.radius = g.boundingSphere!.center.length() + g.boundingSphere!.radius; this.top = g.boundingBox!.max.y; this.hi = new Lod(group, g, m, shadow); this.mid = mid ? new Lod(group, mid.build(), makeSculpt(mid.parts, skin), shadow) : null; this.lo = lo ? new Lod(group, lo.build(), makeSculpt(lo.parts, skin), shadow) : null; }
   get tris() { return this.hi.geo.index!.count / 3; }
   all(): Lod[] { return [this.hi, this.mid, this.lo].filter((l): l is Lod => !!l); }
   at(low: boolean | Level): Lod { return low === 1 ? this.mid ?? this.hi : low ? this.lo ?? this.hi : this.hi; }
@@ -89,7 +89,7 @@ export class Model {
 export class Pools {
   group = new THREE.Group(); models = new Map<string, Model>();
   /** `make` gets the detail wanted; with three = true there is a step in between */
-  get(key: string, make: (hi: boolean, det: boolean) => Kit, lod = true, shadow = true, three = false): Model { let m = this.models.get(key); if (!m) { m = new Model(this.group, make(true, true), three ? make(true, false) : null, lod ? make(false, false) : null, shadow); this.models.set(key, m); } return m; }
+  get(key: string, make: (hi: boolean, det: boolean) => Kit, lod = true, shadow = true, three = false): Model { let m = this.models.get(key); if (!m) { m = new Model(this.group, make(true, true), three ? make(true, false) : null, lod ? make(false, false) : null, shadow, /* no salt and algae on living things */ key.startsWith("an:") ? "me" : ""); this.models.set(key, m); } return m; }
   begin() { for (const m of this.models.values()) for (const l of m.all()) l.n = 0; }
   end() { for (const m of this.models.values()) for (const l of m.all()) l.flush(); }
   push(m: Model, low: boolean | Level, mat: ArrayLike<number>, paint: ArrayLike<number> | null, st: ArrayLike<number> | null, phase = 0, run = 0, seed = 0, lvl = 0) {

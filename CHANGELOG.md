@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.257.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.
+- Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.
+- Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.
+- Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.
+- Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht.
+
+### Verbessert
+- Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab.
+
+### Behoben
+- Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur.
+
 ## 3.256.0 – 2026-12-25
 
 ### Neu

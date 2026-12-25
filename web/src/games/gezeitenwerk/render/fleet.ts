@@ -1,7 +1,7 @@
 // The fleet: during the finale it comes in from the sea; afterwards ships, lanterns and people stay at the start.
 import * as THREE from "three";
 import type { Sim } from "../sim/sim";
-import { figure } from "./models";
+import { figure } from "./pilot";
 import { C, Kit } from "./kit";
 import type { Pools } from "./pool";
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), TAU = Math.PI * 2;

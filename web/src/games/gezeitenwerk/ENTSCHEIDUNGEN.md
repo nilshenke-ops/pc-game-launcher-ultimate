@@ -35,3 +35,7 @@
 - **Wolkenmeer** erscheint erst oberhalb von 122 m Augenhöhe, damit von unten keine flache Wolkendecke zu sehen ist.
 - **Donner** folgt dem Blitz mit Entfernung geteilt durch 340 m/s. „Weniger Bewegung" dämpft das Blitzlicht auf 15 %.
 - **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU ist hier ohne echte Grafikkarte nicht messbar; er steht für Phase 10 an.
+- **Figur:** Die Glieder sind einzelne Teile an Gelenken. Jede Haltung wird aus dem berechnet, was der Körper gerade tut; es gibt keine aufgezeichneten Bewegungen. Die Hüfthöhe folgt aus den Beinen, damit immer eine Sohle den Boden berührt.
+- **Kantensteigen** löst nur aus, wenn Springen gehalten und vorwärts gelaufen wird. Ist über der Kante noch Wand, passiert nichts.
+- **Tiere** leben weiter nur im Bild und nicht in der Simulation. Sie lesen Bänder und Kessel, ändern aber nichts daran. Funde wandern über den normalen Befehl in den Rucksack.
+- **Schlafplatz** ist nur der Torfkessel, weil sein Rücken breit und flach genug ist.

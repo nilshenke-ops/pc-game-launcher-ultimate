@@ -79,7 +79,16 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Umgebungsverdeckung ab „Hoch", ferne Hangschatten, dunklere Innenräume, Nacht mit Turmlicht (gesehen)
   - [ ] Donner nur im Code verzögert, nicht gehört; Hitzeflimmern, Lichtstrahlen unter Wasser und Stimmung im Rippenwald nicht einzeln im Bild geprüft
   - [ ] Pfützen liegen nach Regen und Flut als Fläche, aber ohne eigene Tiefe; Gischt an Felsküsten fehlt
-- [ ] Phase 5 Figur, Werkzeuge, Tiere
+- [ ] Phase 5 Figur, Werkzeuge, Tiere (veröffentlicht, Reste unten offen)
+  - [x] Hand höchstens 18 % der Bildbreite, Größe und Seite einstellbar (Phase 1, `tests/hand.test.ts`)
+  - [x] Lotsenfigur mit Ölmantel, Seestiefeln, Messingkragen, Laterne, Taucherhelm unter Wasser; sechs Mantelfarben (gesehen)
+  - [x] eigene Haltung für Stehen, Gehen, Rennen, Ducken, Rutschen, Springen, Klettern, Schwimmen (gesehen), dazu Gleiten, Seilbahn, Harpune, Fliegen, Hochziehen (nur in `tests/pilot.test.ts` geprüft)
+  - [x] Beschleunigung, Schwung beim Rutschen bergab, Kantensteigen bis 1,75 m, federnde Landung, Bandschwung beim Absprung
+  - [x] sieben Tierarten mit neuem Körper, eigenem Kopf mit Blickkontakt und Lidschlag, je vier oder mehr Zuständen (gesehen, `tests/animals.test.ts`)
+  - [x] Wattläuferlinge beobachten Bänder, schlafen auf laufenden Torfkesseln und tragen Funde bis vor die Füße; die Fabrik bleibt dabei unverändert (Test)
+  - [x] Fußspuren von Stiefeln, Läuferlingen und Krabben, die Flut wäscht sie weg
+  - [ ] drei Laute je Tierart sind gebaut, aber nicht mit den Ohren geprüft
+  - [ ] Rutschen bergab und Bandschwung ohne eigenen Test
 - [ ] Phase 6 Bauen und Logistik
 - [ ] Phase 7 Oberfläche
 - [ ] Phase 8 Inhalt, Balance, Story
