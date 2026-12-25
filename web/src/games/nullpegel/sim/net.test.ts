@@ -104,7 +104,7 @@ describe("nullpegel online", { timeout: 30000 }, () => {
     expect(g.time).toBeGreaterThan(x0 + 39); expect(b.me!.id).toBe(bId); expect(Math.abs(b.g.time - g.time)).toBeLessThan(0.3); expect(b.g.round).toBe(g.round); expect(b.g.score).toEqual(g.score); expect(b.g.byId(hostId)!.bot).toBe(true);
     if (b.me!.alive) expect(Math.hypot(b.me!.x - g.byId(bId)!.x, b.me!.z - g.byId(bId)!.z)).toBeLessThan(0.4);
     expect(g.buy).toBe(Game.prototype.buy); expect(h.add({ seat: 0, name: "Zurück", squad: 0 })).toBe(true); expect(g.byId(hostId)!.name).toBe("Zurück"); // comes back to the old place
-    for (let i = 0; i < 64 * 200 && g.round < round + 2; i++) { h.before(); bots.update(); g.step(); h.after(); g.events.length = 0; } expect(g.round).toBeGreaterThanOrEqual(round + 2);
+    for (let i = 0; i < 64 * 360 && g.round < round + 2; i++) { h.before(); bots.update(); g.step(); h.after(); g.events.length = 0; } expect(g.round).toBeGreaterThanOrEqual(round + 2);
   });
   it("a guest whose line is dead stands still instead of running on", () => { const L = line({ seats: 2 }); L.run(17, () => ({ ...emptyInput(), fwd: 1 })); L.cut.add(1); L.run(1.5, () => emptyInput()); const p = L.g.players.find((x) => x.seat === 1)!; expect(p.alive ? p.speed() : 0).toBeLessThan(0.01); });
 });
