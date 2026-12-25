@@ -16,6 +16,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.
 - Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.
 - Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume.
+
 ## 3.255.0 – 2026-12-25
 
 ### Neu
