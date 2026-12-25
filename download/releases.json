@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.256.0",
+    "date": "2026-12-25",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion.exe",
+    "size": 175669986,
+    "sha256": "90f7d17eddc70af4150bc09cc14d1bd7215393fd1de0ef63c62e3a2ff5c293a9",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.256.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion-3.256.0-win-x64.zip",
+      "size": 152457572,
+      "sha256": "a8503f23745e99d16bc25a5ed9df946ac6086c63198ad8bd4bbfa3d3b55c204e"
+    },
+    "notes": "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken. · Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen. · Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
+    "changes": {
+      "neu": [
+        "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.",
+        "Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.",
+        "Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
+        "Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken."
+      ],
+      "verbessert": [
+        "Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.",
+        "Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.",
+        "Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume."
+      ],
+      "behoben": []
+    },
+    "signature": "i4VWVC0YwZ0JQG1qqfHbfsXCFlpkbxDuEbciJc68SCInC5bogtjiRgYRm16drXVVKMEyyKIdjoRDYZAoV/ldTw=="
+  },
+  {
     "version": "3.255.0",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1461,29 +1492,5 @@
       "behoben": []
     },
     "signature": "VP29zhBHbcG1ezD4aHW9yOlbPwFh11Dju8CJp+f8pwnpLNw+o3myY57EXKjD+xob83jh3hEZ1moDSBvXCZRnhA=="
-  },
-  {
-    "version": "3.209.1",
-    "date": "2026-12-22",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion.exe",
-    "size": 109818146,
-    "sha256": "f8559dae26f2005807ef216f6f9174c26646b35dd6fe9b4e22da50d4cf6134e5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.209.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.209.1/PCGameLauncherCompanion-3.209.1-win-x64.zip",
-      "size": 104078979,
-      "sha256": "21eb8b3285fb54523ebd7e1a4d7a109f4522a289756929ff747995995390ab6c"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "Veröffentlichung: Lehnt GitHub das Hochladen der Webseite kurz ab, wird es jetzt mehrmals versucht. Bei 3.209.0 blieb die Webseite deshalb auf dem alten Stand; mit dieser Version kommt „Welt-Raten“ an."
-      ]
-    },
-    "signature": "SB86xluCCcRlbbockFF3pNi2/1KTzkS4eVu/WwYhTvcWzopvoHN4IXAHgMQPDZgdCQZd/o6wFGZyLMu5mpab3w=="
   }
 ]

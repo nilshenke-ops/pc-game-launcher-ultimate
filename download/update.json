@@ -1,35 +1,31 @@
 {
-  "version": "3.255.0",
+  "version": "3.256.0",
   "date": "2026-12-25",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion.exe",
-  "size": 175594210,
-  "sha256": "dd4749d76901bc49ad149c2ce3ee8a433255eefb73606e2fdb660a53a67484a3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion.exe",
+  "size": 175669986,
+  "sha256": "90f7d17eddc70af4150bc09cc14d1bd7215393fd1de0ef63c62e3a2ff5c293a9",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.255.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion-3.255.0-win-x64.zip",
-    "size": 152424375,
-    "sha256": "b365553a527f2fe71ae322a2c45ae4c7124817dc4037e6e230a1e0253852832c"
+    "fileName": "PCGameLauncherCompanion-3.256.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion-3.256.0-win-x64.zip",
+    "size": 152457572,
+    "sha256": "a8503f23745e99d16bc25a5ed9df946ac6086c63198ad8bd4bbfa3d3b55c204e"
   },
-  "notes": "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten · NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte · NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
+  "notes": "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken. · Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen. · Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
   "changes": {
     "neu": [
-      "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten",
-      "NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte",
-      "NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
-      "NULLPEGEL: neue Konsole mit Vervollständigung, eigenen Tasten, Kurzbefehlen und Startdatei",
-      "NULLPEGEL: Untertitel mit Richtungspfeil, Geräusche als Zeichen um das Fadenkreuz, vier Farbpaare für die Teams, Größe der Anzeige, einmal drücken statt halten",
-      "NULLPEGEL: Knöpfe auf Handy und Tablet frei verschieben und vergrößern, für Hoch- und Querformat getrennt, und Zielen durch Neigen"
+      "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.",
+      "Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.",
+      "Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
+      "Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken."
     ],
     "verbessert": [
-      "NULLPEGEL: Controller mit einstellbarer Kurve, Totzone und Stärke der Vibration. Die Zielhilfe ist stufenlos und wirkt mit dem Controller nur, wenn Bots mitspielen",
-      "NULLPEGEL: Bots wechseln besser zwischen den Zielen, sammeln sich vor einem Angriff und halten auf der Karte Speicher neue Plätze",
-      "NULLPEGEL: auf Wunsch zeigt das Spiel Laufzeit und Puffer der Verbindung an"
+      "Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.",
+      "Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.",
+      "Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume."
     ],
-    "behoben": [
-      "NULLPEGEL: Schalter in den Einstellungen sehen auf Handy und Tablet jetzt richtig aus"
-    ]
+    "behoben": []
   },
-  "signature": "pfZqCcN2b0QBFDiHxdoiAmPystJD3zNY02smPAHxNQ1RUCtZ6ibDnAJIrPlnCKIWcdcBqNKa+6X6UsfbIyqhbg=="
+  "signature": "i4VWVC0YwZ0JQG1qqfHbfsXCFlpkbxDuEbciJc68SCInC5bogtjiRgYRm16drXVVKMEyyKIdjoRDYZAoV/ldTw=="
 }
