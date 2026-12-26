@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.268.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“.
+- Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um.
+- Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.
+- Gezeitenwerk: Händler tauschen jeden Tag drei Angebote.
+- Gezeitenwerk: Bei einer neuen Welt wählst du Vorkommen „fest“ oder „gemischt“. Der Start bleibt immer zu schaffen.
+
 ## 3.267.0 – 2026-12-26
 
 ### Neu
