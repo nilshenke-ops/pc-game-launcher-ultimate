@@ -33,6 +33,7 @@ export const it: Texts = {
     tab: "Salvataggio", slot: "Posto {n}", savedAt: "Salvato alle {time}", now: "Salva ora", fresh: "Salva e nuovo viaggio", quit: "Salva ed esci", note: "Questo viaggio tiene il suo posto, anche se ne inizi uno nuovo. Il gioco salva anche da solo.",
   },
   rules: { playHint: "Con attrezzi, senza medaglie né salvataggi", play: "Area giochi", grab: "Afferrare, portare e lanciare gli amici", ownHint: "Nessuno tocca le puntate altrui", own: "Solo puntate proprie",
+    risk: "Rischio", risks: ["Normale", "Alto", "Estremo"], riskHint: "Più alto: puntate massime e conti più alti. Le probabilità di vincere restano uguali.", riskLine: "Rischio: {level}",
     title: "Regole di questo viaggio", fixed: "Bloccate appena salpate.", minutes: "Tempo per turno", minute: "{n} min", noClock: "Senza orologio", difficulty: "Difficoltà", levels: ["Normale", "Difficile", "Estrema"], money: "Soldi all'inizio", moneys: ["Anticipo", "Mezzo conto", "Conto intero"], tide: "Senza orologio l'acqua sale a ogni puntata. Il turno lo chiudete voi con la campana.",
     marks: "Marchi all'inizio", harbour: "Tempo in porto", unlimited: "Illimitato", seconds: "{n} s", noLimit: "Nessun limite ai tavoli", endless: "Viaggio senza fine (niente finale)", edit: "Cambia regole", summary: "{time}, {level}",
   },

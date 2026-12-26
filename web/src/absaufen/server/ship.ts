@@ -1,5 +1,5 @@
 // What the ship itself does: the passenger lift, the hidden room, and visitors that come with an event.
-import { CRATE, EVENTS, FLOOD, LIFT, SECRET, bonusPay, wageNow, ITEMS, type ItemId } from "../shared/balance";
+import { plainBill, CRATE, EVENTS, FLOOD, LIFT, SECRET, bonusPay, wageNow, ITEMS, type ItemId } from "../shared/balance";
 import { CABIN, hallOf, hallY, inCabin, setGates, type LiftState } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
 import { jellies } from "../shared/jobs";
@@ -78,7 +78,7 @@ export abstract class RoomShip extends RoomHands {
   protected bonusMark(n: number) { this.addMarks(n); this.taskMarks += n; }
   /** The wage of an ordinary job (`times` 0), or so many shares of the bonus pay. */
   protected pay(p: Player, times: number, reason: string): number {
-    const st = this.st, n = times ? Math.round(bonusPay(st.bill, st.round, st.rules.difficulty, this.crew) * times) : wageNow(st);
+    const st = this.st, n = times ? Math.round(bonusPay(plainBill(st.bill, st.rules), st.round, st.rules.difficulty, this.crew) * times) : wageNow(st);
     if (!times) st.jobs++;
     this.book(p.id, reason, n); st.sums[p.id] = (st.sums[p.id] ?? 0) + n; this.fx("coin", { pid: p.id });
     return n;

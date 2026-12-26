@@ -1,6 +1,6 @@
 // The authoritative game. Transport-free: the Cloudflare Durable Object (website), the Node server
 // (local, Docker) and the page itself (playing alone) feed it messages and ticks and deliver what it sends.
-import {
+import { riskOf, plainBill, nice,
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
@@ -342,7 +342,7 @@ export class GameRoomCore extends RoomMates {
     if (st.phase !== "lobby" || !p.pub.host) return;
     if (this.awakePlayers().some((x) => x !== p && !x.pub.ready)) return this.tell(p, "err.notReady");
     st.marks = st.rules.marks;
-    st.bill = firstBill(this.crewSize()); this.owner = p.token;
+    st.bill = nice(firstBill(this.crewSize()) * riskOf(st.rules).bill); this.owner = p.token;
     if (this.opts.tour) {
       st.rules = { ...RULES }; st.marks = TOUR.marks; st.bill = TOUR.bill; this.book("", "start", TOUR.money);
       this.toHarbour(1); delete st.quest; this.briefing(); this.events = []; st.tasks = [];
@@ -356,7 +356,7 @@ export class GameRoomCore extends RoomMates {
   // ───────────────────────── the playground ─────────────────────────
   /** Straight into a hall, without harbour and introduction; the clock stands still. */
   private openHall(hall: number) {
-    this.toHarbour(hall * 3 + 1); { let b = firstBill(this.crew); for (let k = 1; k < this.st.round; k++) b = nextBill(b, 0, k + 1); this.st.bill = b; }
+    this.toHarbour(hall * 3 + 1); { let b = nice(firstBill(this.crew) * riskOf(this.st.rules).bill); for (let k = 1; k < this.st.round; k++) b = nextBill(b, 0, k + 1); this.st.bill = b; }
     this.briefing(); this.events = []; this.startRound(); this.st.frozen = true; this.dirty = true;
   }
   /** The toolbox: only there, and only in the playground. */
@@ -410,7 +410,7 @@ export class GameRoomCore extends RoomMates {
     if (st.quest && !st.quest.taken) delete st.quest;
     st.luckyMarks = 0; st.jobs = 0; this.taskMarks = 0; st.pumpUsed = st.rewound = false; this.itemsUsed = 0; this.taskTimer = 0; this.elapsed = 0; this.closed = false; this.history = []; st.book = [];
     this.bellUntil.clear(); this.hatsBackAt = 0;
-    st.advance = advanceFor(st.bill, this.ledger.money, st.rules.difficulty, this.crew);
+    st.advance = advanceFor(plainBill(st.bill, st.rules), this.ledger.money, st.rules.difficulty, this.crew);
     if (st.advance) this.book("", "advance", st.advance);
     this.level = buildLevel(st.seed, section); st.found = [];
     st.lift = { deck: section }; st.secret = {}; this.gates(); this.clearVisitors(); this.resetWarning();
@@ -690,5 +690,5 @@ export class GameRoomCore extends RoomMates {
 /** Only values the menu offers: a run cannot be started with invented rules. */
 function cleanRules(m: Rules): Rules {
   const c = RULE_CHOICES, one = (list: number[], v: number, d: number) => (list.includes(v) ? v : d);
-  return { minutes: one(c.minutes, m.minutes, RULES.minutes), difficulty: one(c.difficulty, m.difficulty, 1), money: one(c.money, m.money, 0), noLimit: m.noLimit, endless: m.endless, marks: one(c.marks, m.marks, RULES.marks), harbour: one(c.harbour, m.harbour, 0), own: m.own === true, grab: m.grab !== false, play: m.play === true };
+  return { minutes: one(c.minutes, m.minutes, RULES.minutes), difficulty: one(c.difficulty, m.difficulty, 1), risk: one(c.risk, m.risk ?? 0, 0), money: one(c.money, m.money, 0), noLimit: m.noLimit, endless: m.endless, marks: one(c.marks, m.marks, RULES.marks), harbour: one(c.harbour, m.harbour, 0), own: m.own === true, grab: m.grab !== false, play: m.play === true };
 }

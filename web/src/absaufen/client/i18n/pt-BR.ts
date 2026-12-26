@@ -33,6 +33,7 @@ export const ptBR: Texts = {
     tab: "Jogo salvo", slot: "Espaço {n}", savedAt: "Salvo às {time}", now: "Salvar agora", fresh: "Salvar e começar outra viagem", quit: "Salvar e sair", note: "Esta viagem mantém seu espaço, mesmo se você começar outra. O jogo também salva sozinho.",
   },
   rules: { playHint: "Com ferramentas, sem medalhas nem jogos salvos", play: "Parquinho", grab: "Agarrar, carregar e jogar amigos", ownHint: "Ninguém mexe nas apostas dos outros", own: "Só apostas próprias",
+    risk: "Risco", risks: ["Normal", "Alto", "Extremo"], riskHint: "Mais alto: apostas máximas e contas maiores. As chances de ganhar continuam iguais.", riskLine: "Risco: {level}",
     title: "Regras desta viagem", fixed: "Ficam fixas assim que vocês zarparem.", minutes: "Tempo por rodada", minute: "{n} min", noClock: "Sem relógio", difficulty: "Dificuldade", levels: ["Normal", "Difícil", "Extrema"], money: "Dinheiro no início", moneys: ["Adiantamento", "Meia conta", "Conta inteira"], tide: "Sem relógio, a água sobe a cada aposta. Vocês mesmos encerram a rodada com o sino de fechamento.",
     marks: "Marcos no início", harbour: "Tempo no porto", unlimited: "Sem limite", seconds: "{n} s", noLimit: "Mesas sem limite", endless: "Viagem sem fim (sem final)", edit: "Mudar regras", summary: "{time}, {level}",
   },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import { plainBill, crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
 import { paydayMoney } from "../payday";
 import { fmt, gameName, money, till, T, taskReward, taskText } from "../i18n";
@@ -62,7 +62,7 @@ function PawnForBill({ missing }: { missing: number }) {
   const left = PART_IDS.filter((x) => !p.off.includes(x));
   if (!left.length || missing > s.bill * 0.6) return null;
   return (
-    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(s.bill * partBill(x, s.players.length))) })}</Btn>)}</div></div>
+    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(plainBill(s.bill, s.rules) * partBill(x, s.players.length))) })}</Btn>)}</div></div>
   );
 }
 
@@ -85,6 +85,7 @@ export function Payday() {
   return (
     <>{s.paidAt ? <div className="ab-caption ab-good" data-testid="paid"><p>{s.lastBill?.paid ? T.phases.cheers : T.phases.buoyGone}</p></div> : null}<Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
+      <p className="ab-small ab-risk" data-testid="pay-risk">{fmt(T.rules.riskLine, { level: T.rules.risks[s.rules.risk ?? 0] })}</p>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(cash)}, ${T.hud.bill} ${money(s.bill)}`}>
         <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{cash === s.money ? till(s) : money(cash)}</b><b>{money(s.bill)}</b>
       </div>
@@ -174,7 +175,7 @@ export function Result() {
   const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
   const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
   const rows: [string, string][] = [
-    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, till(s)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
+    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.rules.risk, T.rules.risks[s.rules.risk ?? 0]], [T.result.left, till(s)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
     ...(st.best > 0 ? [[T.result.best, fmt(T.result.bestBy, { amount: st.best, name: st.bestName, game: gameName(st.bestGame) })] as [string, string]] : []),
     ...(top && top[1] > 0 && s.players.length > 1 ? [[T.result.topWin, fmt(T.result.topBy, { name: name(top[0]), amount: top[1] })] as [string, string]] : []),
     ...(low && low[1] < 0 && s.players.length > 1 ? [[T.result.topLose, fmt(T.result.topBy, { name: name(low[0]), amount: low[1] })] as [string, string]] : []),

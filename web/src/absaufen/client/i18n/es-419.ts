@@ -33,6 +33,7 @@ export const es419: Texts = {
     tab: "Partida", slot: "Lugar {n}", savedAt: "Guardado a las {time}", now: "Guardar ahora", fresh: "Guardar y empezar otro viaje", quit: "Guardar y salir", note: "Este viaje conserva su lugar, aunque empieces otro. El juego también guarda solo.",
   },
   rules: { playHint: "Con caja de herramientas, sin medallas ni partidas", play: "Zona de pruebas", grab: "Agarrar, cargar y lanzar amigos", ownHint: "Nadie toca las apuestas ajenas", own: "Solo apuestas propias",
+    risk: "Riesgo", risks: ["Normal", "Alto", "Extremo"], riskHint: "Más riesgo: apuestas máximas más altas y cuentas más altas. Las probabilidades de ganar no cambian.", riskLine: "Riesgo: {level}",
     title: "Reglas de este viaje", fixed: "Quedan fijas en cuanto zarpen.", minutes: "Tiempo por ronda", minute: "{n} min", noClock: "Sin reloj", difficulty: "Dificultad", levels: ["Normal", "Difícil", "Extrema"], money: "Dinero al empezar", moneys: ["Anticipo", "Media factura", "Factura entera"], tide: "Sin reloj, el agua sube con cada apuesta. La ronda la terminan ustedes con la campana de cierre.",
     marks: "Marcos al empezar", harbour: "Tiempo en el puerto", unlimited: "Sin límite", seconds: "{n} s", noLimit: "Mesas sin límite", endless: "Viaje sin fin (sin final)", edit: "Cambiar reglas", summary: "{time}, {level}",
   },

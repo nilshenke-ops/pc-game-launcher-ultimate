@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { JOBS, TIMING, type ChoreId } from "../shared/balance";
 import { needle } from "../shared/jobs";
 import { buildLevel } from "../shared/halls";
-import { mulberry32 } from "../shared/level";
 import { levelWith, setup } from "./helpers";
 
 /** Presses the right thing at the right time, as a person does. */
@@ -25,7 +24,6 @@ function voyage(players: number, seed: number) {
   g.send(0, { t: "rules", minutes: 3, difficulty: 1, money: 1, noLimit: false, endless: false, marks: 4, harbour: 0 });
   for (let i = 1; i < players; i++) g.send(i, { t: "ready", ready: true });
   g.send(0, { t: "start" });
-  const pick = mulberry32(seed * 31);
   for (let round = 1; round <= 12; round++) {
     if (!until("harbour", 60)) return { reached: round - 1, waits };
     g.each({ t: "boat", on: true });

@@ -31,6 +31,7 @@ export const en: Texts = {
     tab: "Saved game", slot: "Slot {n}", savedAt: "Saved at {time}", now: "Save now", fresh: "Save and start a new trip", quit: "Save and quit", note: "This trip keeps its slot, even when you start a new one. The game also saves by itself.",
   },
   rules: { playHint: "With a toolbox, without medals and saves", play: "Playground", grab: "Grab, carry and throw friends", ownHint: "Nobody touches the stakes of others", own: "Own stakes only",
+    risk: "Stakes", risks: ["Normal", "High", "Extreme"], riskHint: "Higher means bigger maximum bets and bigger bills. Your chances of winning stay the same.", riskLine: "Stakes: {level}",
     title: "Rules of this trip", fixed: "Fixed as soon as you cast off.", minutes: "Time per round", minute: "{n} min", noClock: "No clock", difficulty: "Difficulty", levels: ["Normal", "Hard", "Extreme"], money: "Money at the start", moneys: ["Advance", "Half the bill", "Whole bill"], tide: "Without a clock the water rises with every stake. You end the round yourselves with the closing bell.",
     marks: "Marks at the start", harbour: "Time in the harbour", unlimited: "No limit", seconds: "{n} s", noLimit: "No table limit", endless: "Endless trip (no finale)", edit: "Change rules", summary: "{time}, {level}",
   },

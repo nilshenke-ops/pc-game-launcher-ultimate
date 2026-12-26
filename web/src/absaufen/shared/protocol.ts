@@ -20,7 +20,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional() }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional(), risk: z.number().int().min(0).max(2).optional() }),
   /** two shipmates for people who sail alone */ z.object({ t: z.literal("mates"), on: z.boolean() }),
   /** the toolbox of the playground */ z.object({ t: z.literal("tool"), do: z.enum(["item", "money", "hall", "go", "clock", "event", "heal", "marks", "harbour"]), id: z.string().max(24).optional(), n: z.number().int().min(0).max(1e9).optional() }),
   z.object({ t: z.literal("start") }),

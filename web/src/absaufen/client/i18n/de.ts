@@ -35,6 +35,7 @@ export const de = {
     tab: "Spielstand", slot: "Platz {n}", savedAt: "Gespeichert um {time}", now: "Jetzt speichern", fresh: "Speichern und neue Fahrt", quit: "Speichern und beenden", note: "Diese Fahrt behält ihren Platz, auch wenn du eine neue beginnst. Das Spiel speichert außerdem von selbst.",
   },
   rules: { playHint: "Mit Werkzeugkasten, ohne Erfolge und Spielstände", play: "Spielwiese", grab: "Freunde greifen, tragen und werfen", ownHint: "Niemand drückt an fremden Einsätzen", own: "Nur eigene Einsätze",
+    risk: "Risiko", risks: ["Normal", "Hoch", "Extrem"], riskHint: "Höher heißt: höhere Höchsteinsätze und höhere Rechnungen. Die Gewinnchancen bleiben gleich.", riskLine: "Risiko: {level}",
     title: "Regeln dieser Fahrt", fixed: "Gelten fest, sobald ihr ablegt.", minutes: "Zeit pro Runde", minute: "{n} min", noClock: "Ohne Uhr", difficulty: "Schwierigkeit", levels: ["Normal", "Schwer", "Extrem"], money: "Geld am Start", moneys: ["Vorschuss", "Halbe Rechnung", "Ganze Rechnung"], tide: "Ohne Uhr steigt das Wasser mit jedem Einsatz. Ihr beendet die Runde selbst mit der Schlussglocke.",
     marks: "Marken am Start", harbour: "Zeit im Hafen", unlimited: "Ohne Grenze", seconds: "{n} s", noLimit: "Ohne Tischlimit", endless: "Endlosfahrt (kein Finale)", edit: "Regeln ändern", summary: "{time}, {level}",
   },

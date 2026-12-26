@@ -67,3 +67,18 @@ Neuer Test `tests/voyage.test.ts`: eine ganze Fahrt nur mit dem, was Spieler sen
 Wartezeiten außerhalb der Spielrunde, wenn alle sofort handeln: Überfahrt 14 s, Einsatzbesprechung 9 s, Zahltag 6 s. Nichts davon liegt über 20 s; nichts zu ändern.
 
 Nicht geprüft: eine Fahrt in Echtzeit im Browser mit Menschen (rund 40 Minuten). Ob jemandem an einer Stelle unklar ist, was als Nächstes kommt, kann nur ein Mensch beurteilen.
+
+## 8. Risikostufen
+Bilder: `bilder/teil4/8-risiko-pc-vorher.jpg`, `8-risiko-pc-nachher.jpg`, `8-risiko-handy-vorher.jpg`, `8-risiko-handy-nachher.jpg`.
+
+Neue Regel „Risiko“ in „Regeln dieser Fahrt“: Normal, Hoch, Extrem, mit Erklärung darunter. Sie steht in der Lobby, am Zahltag und in der Schlussbilanz. Texte in allen 14 Sprachen. Der Server entscheidet; alte Spielstände sind „Normal“.
+
+**Entscheidungen:**
+- „Schwierigkeit“ (Normal/Schwer/Extrem) bleibt bestehen; sie hebt nur, wie schnell die Rechnungen wachsen. „Risiko“ ist davon unabhängig. Nichts Bestehendes wurde entfernt.
+- Hoch: Rechnungen × 1,05, Höchsteinsätze × 1,5. Extrem: Rechnungen × 1,15, Höchsteinsätze × 2. Jobs, Vorschuss, Pfandpresse und Sonderbelohnungen zahlen wie bei Normal. Sonst wäre die höhere Stufe nur dasselbe Spiel mit größeren Zahlen.
+- Die Werte kommen aus der Fahrten-Rechnung. Steilere Stufen (× 1,25 / × 1,5) waren fast nie zu schaffen und wurden verworfen.
+- Gewinnchancen und Quoten sind unverändert.
+
+Nachgerechnet: `tests/risk.test.ts` (jede Stufe über 12 Runden schaffbar, seltener als Normal) und die Tabelle „Risikostufen“ in `ABSAUFEN-BALANCE.md`.
+
+Grenze der Rechnung: Die vorsichtige Spielweise (kleine Einsätze) schafft Hoch und Extrem nur noch selten. Das ist gewollt, die Stufen verlangen größere Einsätze.

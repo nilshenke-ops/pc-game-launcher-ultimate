@@ -1,6 +1,6 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
-import {
+import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
@@ -140,7 +140,7 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(nice(riskOf(this.st.rules).limit * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {

@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
+import { plainBill, BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -170,7 +170,7 @@ export abstract class RoomItems extends RoomDeck {
     const st = this.st, missing = st.bill - this.ledger.money;
     if (missing <= 0) return this.tell(p, "err.billPaid");
     this.takePart(p, part);
-    const pay = Math.min(missing, Math.round(st.bill * partBill(part, st.players.length)));
+    const pay = Math.min(missing, Math.round(plainBill(st.bill, st.rules) * partBill(part, st.players.length)));
     this.book(p.id, "pawn", pay); this.note("note.pawnBill", { name: p.pub.name, amount: pay }, "good");
   }
 

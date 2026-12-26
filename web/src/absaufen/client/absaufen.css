@@ -448,3 +448,4 @@
   .absaufen .ab-finale.ab-dock { gap: 4px; padding-block: 8px 10px; font-size: 14px; } .absaufen .ab-finale.ab-dock h1 { font-size: 22px; } .absaufen .ab-finale.ab-dock > p:not([role]):nth-of-type(2), .absaufen .ab-finale .ab-choice small, .absaufen .ab-finale .ab-choice svg { display: none; } .absaufen .ab-finale .ab-choice .ab-btn { min-height: 44px; padding: 6px 8px 8px; } .absaufen .ab-finale .ab-choice b { font-size: 16px; }
 }
 @media (max-height: 460px) and (orientation: landscape) { .absaufen .ab-pay { top: 58%; max-height: calc(100% - 76px); } }
+.absaufen .ab-pay .ab-risk { margin: -6px 0 2px; opacity: .85; }

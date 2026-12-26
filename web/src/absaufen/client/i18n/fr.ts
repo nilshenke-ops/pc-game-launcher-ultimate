@@ -33,6 +33,7 @@ export const fr: Texts = {
     tab: "Sauvegarde", slot: "Emplacement {n}", savedAt: "Sauvegardé à {time}", now: "Sauvegarder", fresh: "Sauvegarder et repartir à neuf", quit: "Sauvegarder et quitter", note: "Cette traversée garde sa place, même si tu en commences une autre. Le jeu sauvegarde aussi tout seul.",
   },
   rules: { playHint: "Avec boîte à outils, sans succès ni sauvegardes", play: "Bac à sable", grab: "Attraper, porter et lancer ses amis", ownHint: "Personne ne touche aux mises des autres", own: "Seulement ses propres mises",
+    risk: "Risque", risks: ["Normal", "Élevé", "Extrême"], riskHint: "Plus haut : mises maximales et factures plus élevées. Les chances de gagner restent les mêmes.", riskLine: "Risque : {level}",
     title: "Règles de cette traversée", fixed: "Fixées dès que vous larguez les amarres.", minutes: "Durée d'une manche", minute: "{n} min", noClock: "Sans chrono", difficulty: "Difficulté", levels: ["Normal", "Difficile", "Extrême"], money: "Argent au départ", moneys: ["Avance", "Demi-facture", "Facture entière"], tide: "Sans chrono, l'eau monte à chaque mise. C'est vous qui terminez la manche avec la cloche de clôture.",
     marks: "Laiton au départ", harbour: "Temps au port", unlimited: "Illimité", seconds: "{n} s", noLimit: "Pas de limite aux tables", endless: "Traversée sans fin (pas de finale)", edit: "Changer les règles", summary: "{time}, {level}",
   },

@@ -34,6 +34,7 @@ export const ko: Texts = {
     tab: "저장", slot: "자리 {n}", savedAt: "저장 시각: {time}", now: "지금 저장", fresh: "저장하고 새 항해 시작", quit: "저장하고 나가기", note: "새 항해를 시작해도 이 항해의 자리는 그대로 남습니다. 게임은 자동으로도 저장됩니다.",
   },
   rules: { playHint: "도구 상자 있음, 업적과 저장 없음", play: "놀이터", grab: "친구 잡기, 옮기기, 던지기", ownHint: "남의 베팅은 건드리지 않음", own: "자기 베팅만",
+    risk: "위험도", risks: ["보통", "높음", "극한"], riskHint: "높을수록 최대 베팅과 청구서가 커져요. 이길 확률은 같아요.", riskLine: "위험도: {level}",
     title: "이번 항해의 규칙", fixed: "출항하면 바꿀 수 없습니다.", minutes: "라운드 시간", minute: "{n}분", noClock: "시계 없음", difficulty: "난이도", levels: ["보통", "어려움", "극한"], money: "시작 자금", moneys: ["선금", "청구액의 절반", "청구액 전부"], tide: "시계가 없으면 베팅할 때마다 물이 차오릅니다. 마감 종을 울려 직접 라운드를 끝냅니다.",
     marks: "시작 마르크", harbour: "항구 시간", unlimited: "무제한", seconds: "{n}초", noLimit: "한도 없는 테이블", endless: "끝없는 항해(결말 없음)", edit: "규칙 바꾸기", summary: "{time}, {level}",
   },

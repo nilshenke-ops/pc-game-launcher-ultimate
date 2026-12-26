@@ -34,6 +34,7 @@ export const pl: Texts = {
     tab: "Zapis gry", slot: "Miejsce {n}", savedAt: "Zapisano o {time}", now: "Zapisz teraz", fresh: "Zapisz i zacznij nowy rejs", quit: "Zapisz i wyjdź", note: "Ten rejs zachowa swoje miejsce, nawet gdy zaczniesz nowy. Gra zapisuje też sama.",
   },
   rules: { playHint: "Z narzędziami, bez osiągnięć i zapisów", play: "Plac zabaw", grab: "Łapanie, noszenie i rzucanie kolegów", ownHint: "Nikt nie rusza cudzych stawek", own: "Tylko własne stawki",
+    risk: "Ryzyko", risks: ["Zwykłe", "Wysokie", "Skrajne"], riskHint: "Wyżej: większe maksymalne stawki i większe rachunki. Szanse na wygraną się nie zmieniają.", riskLine: "Ryzyko: {level}",
     title: "Zasady tego rejsu", fixed: "Są stałe od chwili, gdy odbijecie.", minutes: "Czas rundy", minute: "{n} min", noClock: "Bez zegara", difficulty: "Trudność", levels: ["Normalna", "Trudna", "Ekstremalna"], money: "Pieniądze na start", moneys: ["Zaliczka", "Pół rachunku", "Cały rachunek"], tide: "Bez zegara woda podnosi się z każdym zakładem. Rundę kończycie sami dzwonem.",
     marks: "Marki na start", harbour: "Czas w porcie", unlimited: "Bez limitu", seconds: "{n} s", noLimit: "Stoły bez limitu", endless: "Rejs bez końca (bez finału)", edit: "Zmień zasady", summary: "{time}, {level}",
   },

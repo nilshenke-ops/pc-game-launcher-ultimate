@@ -40,8 +40,8 @@ export const bonusPay = (bill: number, round: number, difficulty = 1, players = 
 /** What the next ordinary job brings right now. Server and prompt use the same line. */
 /** The real people; the two shipmates of a lonely captain change neither bills nor wages. */
 export const crewOf = <T extends { bot?: boolean }>(players: T[]): T[] => players.filter((p) => !p.bot);
-export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: { bot?: boolean }[]; jobs: number; money: number }) =>
-  chorePay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length, s.jobs, s.money < s.bill * WAGES.broke);
+export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number; risk?: number }; players: { bot?: boolean }[]; jobs: number; money: number }) =>
+  chorePay(plainBill(s.bill, s.rules), s.round, s.rules.difficulty, crewOf(s.players).length, s.jobs, s.money < s.bill * WAGES.broke);
 export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
 export const MAX_MONEY = 9e15;              // everything stays a safe whole number
 export const BUOYS = 1;
@@ -61,9 +61,15 @@ export function nextBill(bill: number, surplus: number, round: number, difficult
 }
 export const advanceFor = (bill: number, money: number, difficulty = 1, players = 3) => Math.max(0, Math.round(easeOf(bill, difficulty, players, "advance") * ADVANCE_RATIO) - money);
 
-export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** the playground: a toolbox instead of a goal, nothing of it counts */ play?: boolean; /** people may be picked up and thrown */ grab?: boolean }
-export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true, play: false };
-export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
+/** How much is at stake: the bills grow by `bill`, the tables take `limit` times as much. Jobs, advance and pawn shop pay
+ *  as in a normal trip, so more of the bill has to come from the tables. The chances of the tables stay the same. */
+export const RISK = [{ bill: 1, limit: 1 }, { bill: 1.05, limit: 1.5 }, { bill: 1.15, limit: 2 }] as const;
+export const riskOf = (rules?: { risk?: number }) => RISK[rules?.risk ?? 0] ?? RISK[0];
+/** The bill a normal trip would have here: what jobs, advance, limits and pawned parts are measured by. */
+export const plainBill = (bill: number, rules?: { risk?: number }) => bill / riskOf(rules).bill;
+export interface Rules { /** 0 Normal, 1 high, 2 extreme; old trips have none */ risk?: number; /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** the playground: a toolbox instead of a goal, nothing of it counts */ play?: boolean; /** people may be picked up and thrown */ grab?: boolean }
+export const RULES: Rules = { risk: 0, minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true, play: false };
+export const RULE_CHOICES = { risk: [0, 1, 2], minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
 
 /** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */
 export const TIDE = { seconds: 300, base: 14, stakes: 9, flow: 4 };

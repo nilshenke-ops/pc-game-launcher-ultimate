@@ -1,6 +1,6 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
 import * as THREE from "three";
-import { crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
+import { plainBill, crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
 import { CABIN, HARBOUR, RESIDENTS, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
 import { FLAG, type ServerMessage } from "../../shared/protocol";
 import { fmt, gameName, T, thing } from "../i18n";
@@ -155,7 +155,7 @@ export abstract class WorldHands extends WorldMotion {
         if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
         else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length);
+      const wage = wageNow(s), bonus = bonusPay(plainBill(s.bill, s.rules), s.round, s.rules.difficulty, crewOf(s.players).length);
       if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;

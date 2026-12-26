@@ -33,6 +33,7 @@ export const ja: Texts = {
     tab: "セーブ", slot: "枠 {n}", savedAt: "保存した時刻：{time}", now: "今すぐ保存", fresh: "保存して新しい航海へ", quit: "保存して終わる", note: "新しい航海を始めても、この航海の枠は残ります。ゲームは自動でも保存します。",
   },
   rules: { playHint: "道具箱あり、実績とセーブなし", play: "遊び場", grab: "仲間をつかむ・運ぶ・投げる", ownHint: "他人の賭けには触れない", own: "自分の賭けだけ",
+    risk: "リスク", risks: ["ふつう", "高い", "最大"], riskHint: "高いほど賭けの上限も請求額も大きくなります。勝つ確率は変わりません。", riskLine: "リスク：{level}",
     title: "この航海のルール", fixed: "出航すると変更できません。", minutes: "ラウンドの時間", minute: "{n}分", noClock: "時計なし", difficulty: "難しさ", levels: ["普通", "難しい", "極限"], money: "最初の所持金", moneys: ["前払い金", "請求額の半分", "請求額の全部"], tide: "時計がないと、賭けるたびに水位が上がります。閉店の鐘を鳴らして、自分たちでラウンドを終えます。",
     marks: "最初のマルク", harbour: "港の時間", unlimited: "無制限", seconds: "{n}秒", noLimit: "上限なしの台", endless: "終わらない航海（結末なし）", edit: "ルールを変える", summary: "{time}、{level}",
   },

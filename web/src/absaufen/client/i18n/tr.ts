@@ -34,6 +34,7 @@ export const tr: Texts = {
     tab: "Kayıt", slot: "Yer {n}", savedAt: "Kaydedildi: {time}", now: "Şimdi kaydet", fresh: "Kaydet ve yeni yolculuk başlat", quit: "Kaydet ve çık", note: "Yenisine başlasan bile bu yolculuk yerini korur. Oyun kendi kendine de kaydeder.",
   },
   rules: { playHint: "Alet çantalı, başarı ve kayıt yok", play: "Oyun alanı", grab: "Arkadaşları tut, taşı ve fırlat", ownHint: "Kimse başkasının bahsine dokunmaz", own: "Yalnızca kendi bahsin",
+    risk: "Risk", risks: ["Normal", "Yüksek", "Aşırı"], riskHint: "Yükseği: daha büyük en yüksek bahisler ve daha büyük faturalar. Kazanma şansı aynı kalır.", riskLine: "Risk: {level}",
     title: "Bu yolculuğun kuralları", fixed: "Yola çıktığınız anda kesinleşir.", minutes: "Tur süresi", minute: "{n} dk", noClock: "Saat yok", difficulty: "Zorluk", levels: ["Normal", "Zor", "Aşırı"], money: "Başlangıç parası", moneys: ["Avans", "Yarım fatura", "Tam fatura"], tide: "Saat olmayınca su her bahisle yükselir. Turu kapanış çanıyla kendiniz bitirirsiniz.",
     marks: "Başlangıç markı", harbour: "Limandaki süre", unlimited: "Sınırsız", seconds: "{n} sn", noLimit: "Limitsiz masalar", endless: "Sonsuz yolculuk (final yok)", edit: "Kuralları değiştir", summary: "{time}, {level}",
   },

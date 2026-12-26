@@ -33,6 +33,7 @@ export const zhHans: Texts = {
     tab: "存档", slot: "位置{n}", savedAt: "保存时间：{time}", now: "立即保存", fresh: "保存并开始新航程", quit: "保存并退出", note: "即使开始新的航程，这段航程也会留在原位。游戏也会自动保存。",
   },
   rules: { playHint: "有工具箱，没有成就和存档", play: "游乐场", grab: "抓、抱、扔伙伴", ownHint: "谁也不能碰别人的注", own: "只能动自己的注",
+    risk: "风险", risks: ["普通", "高", "极限"], riskHint: "风险越高，最高下注和账单都越大。赢的机会不变。", riskLine: "风险：{level}",
     title: "本次航程的规则", fixed: "一旦启航就不能再改。", minutes: "每轮时间", minute: "{n}分钟", noClock: "不计时", difficulty: "难度", levels: ["普通", "困难", "极限"], money: "初始资金", moneys: ["预付金", "半张账单", "整张账单"], tide: "不计时的时候，每次下注都会让水位上升。你们自己敲响打烊钟来结束这一轮。",
     marks: "初始马克", harbour: "靠港时间", unlimited: "不限", seconds: "{n}秒", noLimit: "赌台不设上限", endless: "无尽航程（没有结局）", edit: "修改规则", summary: "{time}，{level}",
   },

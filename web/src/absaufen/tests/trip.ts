@@ -1,7 +1,7 @@
 // Whole trips against the clock: every person has the real seconds of a round, walks, works at the board jobs and plays at the
 // tables that really stand on this deck. Results come from the real table modules, money from the real payout order, orders
 // from the real order rules, prices, marks and bills from balance.ts. Only talking, falling over and events are left out.
-import {
+import { riskOf, plainBill, nice,
   CHORE_COOLDOWN, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PART_IDS, partBill, PRICES, REDEEM_EXTRA, ROUNDS, WAGES, UPGRADE_IDS, HALL_LIMIT, advanceFor, chorePay, firstBill, isUpgrade, nextBill, paidMarks,
   sectionOf, surplusMarks, tableLimit, type GameId, type ItemId, type OfferId, type PartId, type UpgradeId,
 } from "../shared/balance";
@@ -52,8 +52,9 @@ const WANT: OfferId[] = ["oyster", "hubris", "insure", "hook", "grate", "police"
 const WALK: [number, number] = [4, 7], WORK: [number, number] = [9, 7];
 
 export interface Trip { /** round in which it ended, 99 = saved */ end: number; rounds: { paid: boolean; money: number; bill: number; bets: number; jobs: number }[] }
-export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip {
-  let money = 0, marks = 4, buoy = true, bill = firstBill(players), carried: ItemId[] = [], given: PartId[] = [];
+export function trip(rng: Rng, s: Style, players: number, difficulty = 1, risk = 0): Trip {
+  const R = riskOf({ risk }), plain = (b: number) => plainBill(b, { risk });
+  let money = 0, marks = 4, buoy = true, bill = nice(firstBill(players) * R.bill), carried: ItemId[] = [], given: PartId[] = [];
   const out: Trip = { end: 99, rounds: [] };
   for (let round = 1; round <= ROUNDS; round++) {
     const sec = sectionOf(round), below = new Map<GameId, number>(), bag = carried, up: Partial<Record<UpgradeId, number>> = {}, deck = s.only ? Array.from({ length: 14 }, (_, i) => s.taste[i % s.taste.length][0]) : Array.from({ length: sec + 1 }, (_, h) => drawTables(() => rng.float(), h, HALL_TABLES[sec][0], h === sec)).flatMap((list, h) => { for (const g of list) below.set(g, sec - h); return list; });
@@ -72,7 +73,7 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
         for (const id of WANT) if (shelf.includes(id) && marks >= PRICES[id][sec] && (isUpgrade(id) || bag.length < players * ITEMS.slots)) { marks -= PRICES[id][sec]; if (isUpgrade(id)) up[id] = (up[id] ?? 0) + 1; else bag.push(id); }
       }
     }
-    money += advanceFor(bill, money, difficulty, players);
+    money += advanceFor(plain(bill), money, difficulty, players);
     const end = 300, closeAt = 215, free = Array.from({ length: players }, () => 8 + rng.int(10)), ready = Array.from({ length: 8 }, () => 0), due: { at: number; money: number; run?: () => void }[] = [];
     const share = (id: ItemId) => { const i = bag.indexOf(id); if (i < 0) return false; bag.splice(i, 1); return true; };
     const goal = bill * (1 + s.more), aura: { until: number; b: Boost } = { until: 0, b: {} };
@@ -83,18 +84,18 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
       while (due.length && due[0].at <= now) { const d = due.shift()!; money += d.money; d.run?.(); }
       if (now >= end) break;
       const spot = ready.findIndex((t) => t <= now), walk = WALK[0] + rng.int(WALK[1]), low = money < bill * WAGES.broke;
-      const work = (money + open < bill * s.work && chorePay(bill, round, difficulty, players, jobs) >= bill * s.wage / difficulty) || low;
+      const work = (money + open < bill * s.work && chorePay(plain(bill), round, difficulty, players, jobs) >= plain(bill) * s.wage / difficulty) || low;
       if (work && spot >= 0 && money < bill && now + walk + WORK[0] < end) {
         const done = now + walk + WORK[0] + rng.int(WORK[1]), n = jobs++;
         ready[spot] = done + CHORE_COOLDOWN; free[who] = done;
-        due.push({ at: done, money: chorePay(bill, round, difficulty, players, n, low) });
+        due.push({ at: done, money: chorePay(plain(bill), round, difficulty, players, n, low) });
         continue;
       }
       const over = money - bill, hunting = quest && !quest.s.done && s.items && rng.float() < 0.35;
       if (playing >= s.hands || (money >= goal && !hunting) || (over >= 0 && over + open < bill * 0.02) || money < 10) { free[who] = now + 6; continue; }
       const here = now > closeAt ? deck.slice(5) : deck, list = s.taste.filter(([g]) => here.includes(g));
       if (!list.length) { free[who] = now + 6; continue; }
-      const top = tableLimit(bill, "roulette", difficulty, players), roomy = list.filter(([g]) => part(g) >= Math.min(1, Math.min(bill * s.stake, money * s.ofTill) / top)), wide = roomy.length ? roomy : list, wished = hunting && quest!.d.games && list.find(([g]) => quest!.d.games!.includes(g)), [game, wish] = wished || wide[rng.int(wide.length)], limit = tableLimit(bill, game, difficulty, players, below.get(game) ?? 0);
+      const top = R.limit * tableLimit(plain(bill), "roulette", difficulty, players), roomy = list.filter(([g]) => part(g) >= Math.min(1, Math.min(bill * s.stake, money * s.ofTill) / top)), wide = roomy.length ? roomy : list, wished = hunting && quest!.d.games && list.find(([g]) => quest!.d.games!.includes(g)), [game, wish] = wished || wide[rng.int(wide.length)], limit = R.limit * tableLimit(plain(bill), game, difficulty, players, below.get(game) ?? 0);
       const b: Boost = { hubris: up.hubris, insure: up.insure, amp: up.amp, free: s.items && share("oyster") };
       const need = Math.max(10, Math.ceil(((over >= 0 ? goal : bill * 1.01) - money - open) / gain(game, wish))), usual = Math.min(limit, Math.max(10, Math.min(Math.round(bill * s.stake), Math.round(money * s.ofTill))));
       const stake = b.free ? limit : Math.min(money, over >= 0 ? Math.min(usual, over, need) : s.stake > 0.2 ? Math.min(usual, Math.max(need, Math.round(bill * 0.05))) : usual);
@@ -123,8 +124,8 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
     if (s.items && money < bill && share("harpoon")) money = Math.min(bill, money + Math.round(bill * ITEMS.harpoonShare));
     if (s.pawn && money < bill) {
       const left = Array.from({ length: players }).flatMap(() => PART_IDS); for (const g of given) left.splice(left.indexOf(g), 1);
-      const best = left.sort((a, b) => partBill(b, players) - partBill(a, players)), able = best.reduce((n, x) => n + partBill(x, players), 0);
-      if ((bill - money) / bill <= able) for (const x of best) { if (money >= bill) break; money = Math.min(bill, money + Math.round(partBill(x, players) * bill)); given.push(x); }
+      const best = left.sort((a, b) => partBill(b, players) - partBill(a, players)), able = best.reduce((n, x) => n + partBill(x, players), 0) / R.bill;
+      if ((bill - money) / bill <= able) for (const x of best) { if (money >= bill) break; money = Math.min(bill, money + Math.round(partBill(x, players) * plain(bill))); given.push(x); }
     }
     const paid = money >= bill;
     out.rounds.push({ paid, money, bill, bets, jobs });
@@ -135,8 +136,8 @@ export function trip(rng: Rng, s: Style, players: number, difficulty = 1): Trip 
   return out;
 }
 export interface Measured { wins: number; median: number; first: number; perRound: number[]; jobs: number; bets: number }
-export function measure(s: Style, players: number, difficulty: number, n: number, seed = 1): Measured {
-  const rng = seededRng(seed * 7919 + players * 31 + Math.round(difficulty * 100)), all = Array.from({ length: n }, () => trip(rng, s, players, difficulty)), ends = all.map((t) => t.end).sort((a, b) => a - b), rounds = all.flatMap((t) => t.rounds);
+export function measure(s: Style, players: number, difficulty: number, n: number, seed = 1, risk = 0): Measured {
+  const rng = seededRng(seed * 7919 + players * 31 + Math.round(difficulty * 100)), all = Array.from({ length: n }, () => trip(rng, s, players, difficulty, risk)), ends = all.map((t) => t.end).sort((a, b) => a - b), rounds = all.flatMap((t) => t.rounds);
   return {
     wins: ends.filter((e) => e === 99).length / n, median: ends[n >> 1], first: ends.filter((e) => e <= 3).length / n,
     perRound: Array.from({ length: ROUNDS }, (_, i) => { const r = all.map((t) => t.rounds[i]).filter(Boolean); return r.length ? r.filter((x) => x.paid).length / r.length : 0; }),
