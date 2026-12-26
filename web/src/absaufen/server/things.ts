@@ -20,7 +20,7 @@ export abstract class RoomThings extends RoomCrowd {
       const y = hallY(h);
       for (const [i, kind] of LITTER[h].entries()) {
         let x = (i % 2 ? 1 : -1) * 1.8, z = 5 - i * 1.6;
-        for (let k = 0; k < 40; k++) { const a = (this.rng.float() * 2 - 1) * (HALL_X - 2), b = (this.rng.float() * 2 - 1) * (HALL_Z - 3); if (clear(a, b, y) && Math.hypot(a, b - l.spawn.z) > 2.5) { x = a; z = b; break; } }
+        for (let k = 0; k < 40; k++) { const a = (this.rng.float() * 2 - 1) * (HALL_X - 2), b = (this.rng.float() * 2 - 1) * (HALL_Z - 3); if (clear(a, b, y) && Math.hypot(a, b - l.spawn.z) > 2.5 && !l.tables.some((t) => t.deck === h && Math.abs(a - t.x) < 2.6 && b > t.z && b < t.z + 3.4)) { /* never in front of a table: a chair there hides it */ x = a; z = b; break; } }
         out.push(this.prop(kind, x, y + 0.2, z, `${kind}${h}${i}`));
       }
       let n = 0;
