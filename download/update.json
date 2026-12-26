@@ -1,25 +1,31 @@
 {
-  "version": "3.265.3",
+  "version": "3.266.0",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion.exe",
-  "size": 175890658,
-  "sha256": "56eb961620244eb74a9438f917d286378c12e57c8bdd56d169c170b2ebe62aab",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.266.0/PCGameLauncherCompanion.exe",
+  "size": 175919842,
+  "sha256": "af87fe315a5ef04f4f03e9f0ae9a3ec3d5202256fe1336e68aca0c7a055fe50f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.265.3-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion-3.265.3-win-x64.zip",
-    "size": 152557587,
-    "sha256": "d55ad22c95f331d432ae8790083d1e603a9d5d7674fef0c3bc8612356a004479"
+    "fileName": "PCGameLauncherCompanion-3.266.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.266.0/PCGameLauncherCompanion-3.266.0-win-x64.zip",
+    "size": 152562690,
+    "sha256": "c2f45867e9d321f25ede79e65135c0c4ba9282d9768c272c09485f9313766169"
   },
-  "notes": "",
+  "notes": "Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass. · Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung. · Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.",
-      "ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar."
-    ]
+    "neu": [
+      "Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass.",
+      "Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung.",
+      "Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.",
+      "Gezeitenwerk: Eigene Bauansicht für Handys, hochkant und quer, mit großer Taste zum Hinstellen."
+    ],
+    "verbessert": [
+      "Gezeitenwerk: Alle Fenster im Stil einer Seekarte, mit größerer Schrift, besserem Kontrast und größeren Tasten auf Touch-Geräten.",
+      "Gezeitenwerk: Steht eine Maschine still, nennt ihr Fenster die Ursache und die Lösung und verfolgt die fehlende Ware bis zur Quelle.",
+      "Gezeitenwerk: Leere Fenster sagen dir, was du als Nächstes tun kannst."
+    ],
+    "behoben": []
   },
-  "signature": "m6FAbHOgKpoXOv53/QW8nXgxnePGOOMpW5R/e7ZLoocByUIFUnUmRE9vVtn35BNsOZFOLrqH5gur13G0JWp8MQ=="
+  "signature": "lvUDqYpMnh6hkW+udBdpNmO8SbM8WBnd3u1EcmK3qhfwqgv+cOL2z8xQaGfrfQGZ0O06qGB2duJvb9Feztv1lw=="
 }
