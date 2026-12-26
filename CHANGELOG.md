@@ -8,7 +8,10 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Behoben
 - ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.
-- ABSAUFEN!: Am Handy ist „Alles setzen“ beim Krabbenrennen wieder sichtbar.
+- ABSAUFEN!: Am Handy passt das Einsatzfenster beim Krabbenrennen samt „Alles setzen“, eigenem Betrag und Tischlimit auf den Bildschirm.
+
+### Verbessert
+- ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken.
 
 ## 3.265.3 – 2026-12-26
 

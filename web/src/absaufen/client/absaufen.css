@@ -221,18 +221,33 @@
 }
 /* the rules of a trip on a low screen: "done" stays in reach while the list scrolls */
 @media (max-height: 560px) { .absaufen .ab-rulesheet > [data-testid="rules-done"] { position: sticky; bottom: 0; flex: none; z-index: 1; box-shadow: 0 8px 0 6px rgba(15, 58, 67, .97); } }
-/* a long word for "all in" does not fit a round chip: it gets its own row */
-.absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) { grid-column: 1 / -1; width: auto; aspect-ratio: auto; min-height: 34px; border-radius: 14px; grid-auto-flow: column; align-content: center; gap: 8px; }
-.absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) b, .absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) small { font-size: 15px; letter-spacing: 0; }
-/* five- and six-figure chips in the later halls */
-.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) b.ab-long { font-size: 11px; letter-spacing: -.5px; white-space: nowrap; }
 /* long names (other languages): the picks never push each other off the plate */
 .absaufen .ab-table .ab-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .absaufen .ab-table .ab-picks-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .absaufen .ab-table .ab-pick b { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 @media (max-height: 560px) and (orientation: landscape) {
-  .absaufen .ab-table .ab-picks-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .absaufen .ab-table .ab-picks-5 { gap: 3px; } .absaufen .ab-table .ab-picks-5 .ab-pick { padding-inline: 0; border-width: 2px; } .absaufen .ab-table .ab-picks-5 .ab-pick b { font-size: 10px; letter-spacing: -.4px; } .absaufen .ab-table .ab-picks-5 .ab-pick small { font-size: 12px; }
   .absaufen .ab-table .ab-picks .ab-pick { min-height: 0; padding: 2px 2px 3px; gap: 0; } .absaufen .ab-table .ab-pick-dot { width: 16px; height: 16px; } .absaufen .ab-table .ab-pick-dot svg { width: 10px; height: 10px; }
-  .absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) { width: 48px; justify-self: center; border-width: 3px; } .absaufen .ab-table .ab-steps .ab-chip-all { min-height: 34px; }
+ 
+}
+/* the stake is real play chips: striped edge, a bit of thickness, the chosen one lifts out of the row */
+.absaufen .ab-table .ab-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 6px; padding: 8px 4px 6px; }
+.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) { --c: #2E8C7C; width: 100%; max-width: 62px; justify-self: center; border: 3px solid var(--ink); outline: 0; color: #fff; background: radial-gradient(circle closest-side, var(--c) 0 66%, var(--cream) 67% 73%, transparent 74%), repeating-conic-gradient(from -10deg, var(--cream) 0 20deg, var(--c) 20deg 60deg); box-shadow: 0 4px 0 var(--ink); transition: translate .12s ease-out, scale .12s ease-out, box-shadow .12s ease-out; }
+.absaufen .ab-table .ab-steps .ab-chip-1 { --c: #346E9A !important; } .absaufen .ab-table .ab-steps .ab-chip-2 { --c: #8B3D68 !important; } .absaufen .ab-table .ab-steps .ab-chip-3 { --c: #7A5A12 !important; }
+.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) b { font-size: 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); white-space: nowrap; }
+.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) b.ab-long { font-size: 12px; letter-spacing: -.5px; }
+.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all)[aria-checked="true"] { translate: 0 -5px; scale: 1.1; transform: none; box-shadow: 0 0 0 3px #FFD75E, 0 0 14px 4px rgba(255, 215, 94, .6), 0 9px 0 2px rgba(0, 0, 0, .35); }
+.absaufen .ab-table .ab-steps .ab-chip-all { grid-column: 1 / -1; aspect-ratio: auto; width: auto; min-height: 40px; grid-auto-flow: column; align-content: center; align-items: baseline; gap: 8px; border: 3px solid var(--ink); outline: 0; border-radius: 999px; color: #fff; background: repeating-linear-gradient(90deg, var(--cream) 0 7px, transparent 7px 14px) left / 28px 100% no-repeat, repeating-linear-gradient(90deg, transparent 0 7px, var(--cream) 7px 14px) right / 28px 100% no-repeat, #A83A20; box-shadow: 0 4px 0 var(--ink); }
+.absaufen .ab-table .ab-steps .ab-chip-all b, .absaufen .ab-table .ab-steps .ab-chip-all small { font-size: 16px; letter-spacing: 0; }
+.absaufen .ab-table .ab-steps .ab-chip-all[aria-checked="true"] { translate: 0 -3px; transform: none; box-shadow: 0 0 0 3px #FFD75E, 0 0 14px 4px rgba(255, 215, 94, .6); }
+.absaufen .ab-table .ab-steps .ab-chip:disabled { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .absaufen .ab-table .ab-steps .ab-chip { transition: none !important; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .absaufen .ab-table .ab-steps { gap: 6px 4px; padding: 5px 2px 4px; }
+  .absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) { max-width: 44px; }
+  .absaufen .ab-table .ab-steps .ab-chip-all { min-height: 30px; }
+  .absaufen .ab-table .ab-own { grid-template-areas: "name input" "limit input"; row-gap: 0; } .absaufen .ab-table .ab-own > span { grid-area: name; } .absaufen .ab-table .ab-own > input { grid-area: input; } .absaufen .ab-table .ab-own > small { grid-area: limit; }
+  .absaufen .ab-table .ab-own input { min-height: 34px; padding-block: 1px; } .absaufen .ab-table .ab-own small { font-size: 12px; line-height: 1.1; }
+  .absaufen .ab-table .ab-body { gap: 4px; } .absaufen .ab-table .ab-picks .ab-pick { line-height: 1.05; }
 }
 /* controller: the focused element must be visible at any time */
 .absaufen.ab-is-pad :is(button, input, summary, a):focus { outline: 4px solid #FFE3A3; outline-offset: 3px; } .absaufen.ab-is-pad .ab-check input:focus + i { outline: 4px solid #FFE3A3; outline-offset: 3px; }
@@ -416,10 +431,6 @@
 @media (max-height: 560px) and (orientation: landscape) {
   .absaufen .ab-crew { width: min(520px, calc(62vw / var(--z))); }
   .absaufen .ab-crew { gap: 5px; } .absaufen .ab-crew .ab-btn { min-height: 34px; padding-block: 3px; } .absaufen .ab-crew .ab-codeplate strong { font-size: 24px; } .absaufen .ab-crew .ab-list li { padding-block: 0; }
-  /* seven-figure sums need the whole width */
-  .absaufen .ab-table .ab-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .absaufen .ab-table .ab-chip-all { grid-column: 1 / -1; aspect-ratio: auto; min-height: 40px; border-radius: 14px; grid-auto-flow: column; align-content: center; gap: 8px; }
-  .absaufen .ab-table .ab-chip-all b, .absaufen .ab-table .ab-chip-all b.ab-long { font-size: 15px; letter-spacing: 0; } .absaufen .ab-table .ab-chip-all small { font-size: 15px; letter-spacing: 0; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .absaufen[data-phase="lobby"] .ab-notes { left: max(8px, env(safe-area-inset-left)); transform: none; max-width: min(280px, calc(32vw / var(--z))); justify-items: start; } }
 
