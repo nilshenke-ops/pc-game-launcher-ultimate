@@ -729,4 +729,88 @@ cut.final3|Dann ein Punkt am Horizont. Dann zwei. Dann eine ganze Flotte.|Then a
 cut.final4|Das Meer hebt sich, und der Alte zieht mit ihnen.|The sea rises, and the Old One travels with them.
 cut.final5|„Da seid ihr ja“, sagt Jorun.|“There you are,” says Jorun.
 cut.final6|Das Licht bleibt an.|The light stays on.
+ui.recent|Zuletzt gebaut|Recently built
+ui.norecent|Was du baust, liegt danach hier griffbereit.|Whatever you build will wait here for you.
+ui.clearsearch|Suche leeren|Clear search
+ui.turnme|{0}, zum Drehen ziehen|{0}, drag to turn
+ui.needed|Nötig|Needed
+ui.there|Vorhanden|In stock
+ui.onslot|Liegt auf Platz {0}|Now in slot {0}
+ui.novehicles.go|Station bauen|Build a station
+flow.chart|Flussbild|Flow chart
+flow.p1|1 min|1 min
+flow.p10|10 min|10 min
+flow.p60|1 h|1 h
+flow.start|Erste Maschine bauen|Build a first machine
+flow.worst|Größter Engpass|Biggest bottleneck
+flow.fine|Nichts stockt. Jede Maschine bekommt, was sie braucht.|Nothing is stuck. Every machine gets what it needs.
+flow.run|{0} von {1} laufen|{0} of {1} running
+flow.lacks|{0} fehlt|{0} is missing
+flow.hint|Wähle eine Ware oder Maschine, um ihren Engpass zu finden. Zahlen: erzeugt / verbraucht je Minute.|Select a good or machine to find its bottleneck. Numbers: made / used per minute.
+flow.rate|{0} erzeugt, {1} verbraucht je Minute, Bilanz {2}|{0} made, {1} used per minute, balance {2}
+flow.open|Maschine öffnen|Open machine
+flow.trail|Zurückverfolgt:|Traced back:
+flow.none|{0} wird nirgends hergestellt|{0} is not made anywhere
+flow.none.d|Baue eine Quelle dafür und verbinde sie, oder lege die Ware von Hand ein.|Build a source for it and connect it, or put the goods in by hand.
+flow.slow|{0}: alle laufen, aber es reicht nicht|{0}: all are running, but it is not enough
+flow.slow.d|Baue eine weitere Maschine dafür oder erhöhe ihr Tempo.|Build another machine for it or raise its speed.
+flow.way|{0} wird hergestellt, kommt aber nicht an|{0} is made but does not arrive
+flow.way.d|Prüfe den Weg dahinter: Das Band fehlt, ist zu langsam oder führt woandershin.|Check the way behind it: the belt is missing, too slow or leads elsewhere.
+flow.mark.none|Hier fehlt Nachschub|Supply missing here
+flow.mark.slow|Hier reicht es nicht|Not enough from here
+flow.mark.way|Hier staut es sich|Backed up here
+power.map|Netzkarte|Grid map
+power.name|Name des Netzes|Name of the grid
+power.first|Kraftwerk bauen|Build a generator
+power.agrid|Ein Stromnetz|A power grid
+power.near|Fast am Limit|Close to the limit
+power.near.d|Weniger als ein Zehntel der Leistung ist frei. Baue ein Kraftwerk dazu, bevor du weitere Maschinen anschließt.|Less than a tenth of the capacity is free. Add a generator before connecting more machines.
+power.over|Mehr Verbrauch als Leistung|More consumption than capacity
+power.over.d|Akkus füllen die Lücke. Sind sie leer, fliegt die Sicherung. Baue mehr Leistung oder schalte etwas ab.|Batteries fill the gap. Once they are empty the fuse blows. Add capacity or switch something off.
+power.peak|Laufen alle Maschinen zugleich, braucht dieses Netz {0} kW. Geliefert werden gerade {1} kW.|If all machines run at once, this grid needs {0} kW. It currently gets {1} kW.
+power.toast.near|{0} ist fast am Limit: {1} von {2} kW|{0} is close to its limit: {1} of {2} kW
+power.toast.over|{0} ist überlastet: {1} kW gebraucht, {2} kW da|{0} is overloaded: {1} kW needed, {2} kW available
+ui.invtouch|Tippe auf einen Platz, um ihn zu wählen, und auf einen zweiten, um zu tauschen. Mit „Teilen“ teilst du einen Stapel.|Tap a slot to choose it and a second one to swap. “Split” halves a stack.
+ui.crop|Was hier wächst|What grows here
+msg.parcel|Dankpaket für „{0}“|Thanks parcel for “{0}”
+new.ore|Vorkommen|Deposits
+new.orefix|fest|fixed
+new.oremix|gemischt|mixed
+new.orehint|Jede Region behält ihre Vorkommen, aber an anderen Stellen. Der Start bleibt gleich.|Every region keeps its deposits, but in other spots. The start stays the same.
+act.trade|Handeln|Trade
+mark.places|Schauplatz|Place
+mark.place|Schauplatz|Place
+log.places|Schauplätze|Places
+log.rumours|Was man sich erzählt|What people say
+msg.place|Gefunden: {0}|Found: {0}
+msg.harbour|Hier kommt wieder Leben an: Schiffe, Leute und ein Handelsstand.|Life returns here: ships, people and a trading stall.
+trade.role|Handelsstand|Trading stall
+trade.swap|Tauschen|Swap
+trade.sold|getauscht|swapped
+trade.next|Neue Angebote in etwa {0} min|New offers in about {0} min
+place.done|Gelöst.|Solved.
+place.spring|nur bei Springebbe|only at spring ebb
+place.wet|Das Wasser steht noch darüber. Erst bei Springebbe liegt der Ort frei.|The water still covers it. Only at spring ebb does the place lie open.
+place.again|Von vorn|Start again
+place.up|Nach oben|Move up
+place.down|Nach unten|Move down
+place.ringe|Jeder Ring nimmt den nächsten mit. Bring alle drei Lichter nach oben zur Marke.|Every ring drags the next one along. Bring all three lights up to the mark.
+place.ring0|Außen|Outer
+place.ring1|Mitte|Middle
+place.ring2|Innen|Inner
+place.krug|Erst einen vollen, dann einen anderen Krug antippen: umgießen. Am Ende muss in einem Krug genau {0} sein.|Tap a full jug, then another one: pour. In the end one jug must hold exactly {0}.
+place.jug|Krug {0}: {1} von {2}|Jug {0}: {1} of {2}
+place.paare|Zieh immer zwei Schubladen auf und finde alle Paare.|Open two drawers at a time and find all pairs.
+place.drawer|Schublade {0}|Drawer {0}
+place.rohr|Dreh die Rohre, bis das Wasser von links oben nach rechts unten läuft.|Turn the pipes until water runs from top left to bottom right.
+place.pipe|Rohr {0} drehen|Turn pipe {0}
+place.spiegel|Kipp die Spiegel, bis der Strahl den grünen Ring trifft.|Tilt the mirrors until the ray hits the green ring.
+place.mirror|Spiegel in Reihe {0}, Spalte {1}|Mirror in row {0}, column {1}
+cut.tower0c|Alles, was du gebaut hast, findet seinen Platz.|Everything you have built finds its place.
+cut.tower1c|Teil für Teil steigt aus dem Nebel.|Part by part it rises out of the fog.
+cut.tower2c|Die Korallen halten still, als wüssten sie, was kommt.|The corals hold still, as if they knew what is coming.
+cut.tower3c|Ketten straffen sich, die seit neunzig Jahren hängen.|Chains go taut that have hung for ninety years.
+cut.tower4c|Hier oben hat zuletzt der Wind gebaut. Jetzt baust du.|Up here the wind was the last to build. Now it is you.
+vol.voice|Stimmen|Voices
+set.speech|Funk wird gesprochen|Radio is spoken
 `;

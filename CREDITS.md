@@ -26,3 +26,18 @@ Das Titelbild in „Meine Spiele“ ist eine Aufnahme aus dem Spiel. Fremd sind 
 Der volle Text liegt in `web/public/nullpegel/LICENSE.txt`. Karten, Häuser, die meisten Waffen, Lackierungen, Klänge und Namen sind selbst gemacht.
 
 Die Lizenzen der übrigen App stehen in `docs/LIZENZEN.md`.
+
+# Quellen und Lizenzen von „Gezeitenwerk“
+
+Modelle, Texturen, Musik und Geräusche entstehen im Programm selbst. Es liegen keine fremden Bild- oder Klangdateien bei.
+
+**Stimmen im Funk** (`web/src/games/gezeitenwerk/audio/voice`): mit dem freien Programm [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0, nur als Werkzeug benutzt, nicht enthalten) aus den eigenen Texten des Spiels erzeugt und danach in Tonhöhe und Klangfarbe verändert. Keine Rolle ahmt eine wirkliche Person nach. Grundlage sind frei nutzbare Aufnahmen:
+
+| Sprache | Rollen | Stimme | Lizenz |
+|---|---|---|---|
+| Deutsch | Jorun, Pim, das Echo | [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (`de_DE-thorsten-high`) | CC0 |
+| Englisch | Jorun | Aufnahmen von [LibriVox](https://librivox.org) (`en_GB-cori-high`) | gemeinfrei |
+| Englisch | Pim | [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (`en_US-ljspeech-high`) | gemeinfrei |
+| Englisch | das Echo | Aufnahmen von [LibriVox](https://librivox.org) (`en_US-norman-medium`) | gemeinfrei |
+
+Neu erzeugen: `web/scripts/gezeitenwerk-stimmen.py de` und `… en`.

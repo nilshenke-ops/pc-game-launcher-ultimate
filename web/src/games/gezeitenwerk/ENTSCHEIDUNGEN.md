@@ -48,3 +48,23 @@
 - **Aufgezeichnete Wege** werden auf wenige Punkte ausgedünnt (Abweichung höchstens 35 cm), damit man sie von Hand ziehen kann.
 - **Glas** bekommt eine eigene Zeichenlage ohne Schatten und ohne Sortierung der Scheiben untereinander. Das kostet je Teil einen Zeichenaufruf mehr, aber nur, wenn das Teil Glas hat.
 - **Hallenteile** bestehen für Kollision aus mehreren Kästen. Darum passen Maschinen unter Spanten hindurch.
+- **Flussbild** rechnet nur beim Zeichnen und liest die Simulation, ohne sie zu ändern. Der Verlauf reicht eine Stunde zurück und beginnt nach dem Laden neu, damit Spielstände klein bleiben.
+- **Engpass:** Eine wartende Maschine ist nie die Ursache. Die fehlende Ware wird zurückverfolgt, bis eine Maschine steht, niemand sie herstellt, sie sich staut oder alle laufen und es nicht reicht.
+- **Netznamen** stehen an den Kraftwerken und Maschinen des Netzes. So überleben sie Speichern, Teilen und Zusammenlegen; bei zwei Namen gilt der des ersten Kraftwerks.
+- **Überlast** meldet sich ab 90 % der Leistung einmal und erst wieder, nachdem der Bedarf unter 80 % gefallen ist.
+- **Favoriten und zuletzt gebaut** gelten je Gerät, nicht je Spielstand.
+- **Bauen am Handy** blendet Leiste, Ziel und die Tasten für Karte, Rucksack und Abbau aus. Wer baut, braucht den Blick und die große Bestätigen-Taste.
+- **Neue Waren** stehen am Ende der Liste, weil Bänder ihre Ware nach dem Platz in der Liste speichern.
+- **Neue Rezepte:** 18 stellen die neuen Waren her, 6 sind zweite Wege zu bekannten Waren. Diese 6 kommen aus Aufträgen und nicht aus Flaschenpost, damit deren 20 Alternativen vollständig bleiben.
+- **Algengarten** steht jetzt ab Stufe 3 bereit, weil das Segelwerk Seegras braucht.
+- **Liefermengen** sind so gerechnet, dass die mittlere Spielweise das Zeitziel trifft. Der erste Auftrag bleibt klein, Türme wachsen langsamer als Aufträge.
+- **Alte Stände** behalten nur die Mengen der Stufe, in der sie stehen. Neu hinzugekommene Aufträge dieser Stufe gelten mit den neuen Mengen.
+- **Vorkommen „gemischt"** tauscht Ware und Reinheit nur innerhalb einer Region. Die ersten sieben Vorkommen am Start bleiben fest, damit jeder Start zu schaffen ist. Alte Stände haben „fest".
+- **Springebbe-Orte** liegen alle vier am Rand des Grabens: Nur dort gibt es genug flachen Boden, der allein bei Springebbe trocken fällt.
+- **Rätsel** hängen nur an der Nummer des Ortes. Sie sind für alle gleich und werden rückwärts aus einer Lösung gebaut, also immer lösbar.
+- **Händler** haben drei Angebote am Tag, jedes einmal. Mehr als 200 Stück verlangt niemand.
+- **Schiffe, Leute und Stand** folgen allein aus der Karte und den reparierten Türmen. Im Spielstand steht davon nichts; wer dort baut, verdrängt sie. Die Krone liegt über den Wolken, dort kommen Ballone.
+- **Turmumbau** läuft auf der Uhr der Szene. Überspringen räumt auf und stellt Tageszeit und Wetter zurück.
+- **Stimmen** sind vorab mit freien Stimmen (CC0 und gemeinfrei) am Rechner erzeugt, weil kein Sprachdienst nutzbar war. Deutsch nutzt eine Grundstimme in drei Verwandlungen. Fehlt eine Datei oder ist der Funk stumm gestellt, kommt das Silbengemurmel.
+- **Schläge der Maschinen** folgen dem Bild, nicht der Simulation: Nur was in 42 m Umkreis gezeichnet wird, schlägt. Je Maschinenart fällt höchstens alle 90 ms ein Schlag.
+- **Grenze von 48 Stimmen:** Geräusche hören bei 36 auf, damit für Musik immer Platz bleibt. Leisere Klänge weichen lauteren.

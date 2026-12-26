@@ -1,9 +1,11 @@
 // The factory: fixed steps of 1/20 s, no rendering, same input – same result.
 import { Cover } from "../world/cover";
+import { quays } from "../world/harbour";
 import { BUILD, build, costOf, type BuildDef } from "../data/buildings";
 import { ITEMS, ITEM_INDEX, isFluid, item } from "../data/items";
-import { RECIPE, type RecipeDef } from "../data/recipes";
-import { RESEARCH, STAGES, type Effect } from "../data/progress";
+import { CROPS, RECIPE, cropOf, type RecipeDef } from "../data/recipes";
+import { mixOre } from "../world/sites";
+import { RESEARCH, STAGES, needs, type Effect } from "../data/progress";
 import { Basins, type Geo } from "../world/geo";
 import { CELL, cellOf } from "../world/terrain";
 import { rngNext } from "../world/noise";
@@ -19,7 +21,7 @@ export interface Net { id: number; gens: Ent[]; bats: Ent[]; uses: Ent[]; prios:
 export interface PipeNet { id: number; fluid?: string; amount: number; cap: number; ents: Ent[]; head: number; outs: [Ent, number][]; flow: number; /** all that ever went in */ tot: number }
 /** what a gauge on a belt or pipe has seen; not part of the saved game */
 export interface Gauge { line: Ent | null; n: number; last: number; /** per minute, one value every five seconds */ hist: number[] }
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const GRID = 16;
 const gkey = (x: number, z: number) => Math.floor(x / GRID) * 4096 + Math.floor(z / GRID);
 
@@ -27,7 +29,7 @@ export function newState(mode: Mode, opt: Partial<Options> = {}, spawn = { x: 12
   return {
     v: SAVE_VERSION, mode, opt: { tideTime: 1, buildCost: 1, powerUse: 1, animals: mode === "friedlich" ? "friedlich" : "normal", ...opt }, tick: 0, rs: 4711, next: 1, ents: [], wires: [], vehicles: [], depot: {}, buoys: [], blueprints: [], markers: [],
     player: { ...spawn, yaw: 180, pitch: 0, hp: 100, air: 40, inv: [{ i: "handpickel", n: 1 }, { i: "rosteisen", n: 30 }, { i: "draht", n: 12 }, { i: "stab", n: 12 }, ...Array(20).fill(null)], bar: ["handpickel", null, null, null, null, null, null, null, null, null], suit: false },
-    prog: { stage: 0, orders: {}, done: [], tower: {}, towers: [false, false, false, false, false], unlocked: [...STAGES[0].start], research: [], alts: [], altChoice: null, altCredit: 0, bottles: [], wrecks: [], views: [], ruins: [], pages: [], radio: [], achieved: [], donated: 0, regions: [], stats: {}, finale: null, endless: null, tutorial: 0, plants: {}, tamed: 0 },
+    prog: { stage: 0, orders: {}, done: [], tower: {}, towers: [false, false, false, false, false], unlocked: [...STAGES[0].start], research: [], alts: [], altChoice: null, altCredit: 0, bottles: [], wrecks: [], views: [], ruins: [], places: [], pages: [], radio: [], achieved: [], donated: 0, regions: [], stats: {}, finale: null, endless: null, tutorial: 0, plants: {}, tamed: 0 },
     weather: { now: "klar", next: "salzwind", until: 700 }, day0: 0.33,
   };
 }
@@ -49,9 +51,10 @@ export class Sim {
   /** goods or litres per minute over the last half minute, and how much of the line that is */
   gauge(id: number): { rate: number; max: number } { const g = this.gauges.get(id), l = g?.hist.slice(-6) ?? []; return { rate: l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0, max: g?.line ? (BUILD[g.line.def].kind === "pipe" ? BUILD[g.line.def].rate! : this.speedOf(g.line) * 60) : 0 }; }
   /** plants that must not show because something stands there */ readonly cover: Cover;
-  constructor(readonly geo: Geo, public g: GameState) {
+  /** room for the trader once a lighthouse burns */ court(i: number) { const q = quays(this.geo)[i]?.stall; if (q) this.cover.disc(q.x, q.z, 2.6, q.y); }
+  constructor(readonly geo: Geo, public g: GameState) { mixOre(geo.sites, g.opt.ore ?? 0);
     this.basins = new Basins(geo); this.tide = tideAt(this.sec, g.opt.tideTime);
-    this.cover = new Cover(geo); for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); this.cover.add(e); } this.cover.fresh = [];
+    this.cover = new Cover(geo); for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); this.cover.add(e); } for (let i = 0; i < 5; i++) if (g.prog.towers[i]) this.court(i); this.cover.fresh = [];
     this.refreshFx(); this.refresh();
   }
   get sec() { return this.g.tick * DT; }
@@ -205,7 +208,7 @@ export class Sim {
   /** gives goods to the open orders; returns how many were needed */
   deliver(name: string, n: number): number {
     const p = this.g.prog; let left = n; const st = STAGES[p.stage];
-    if (st) for (const o of st.orders) { if (p.done.includes(o.id)) continue; const w = o.items.find(([k]) => k === name); if (!w) continue; const h = (p.orders[o.id] ??= {}), k = Math.min(left, w[1] - (h[name] ?? 0)); if (k > 0) { h[name] = (h[name] ?? 0) + k; left -= k; } }
+    if (st) for (const o of st.orders) { if (p.done.includes(o.id)) continue; const w = needs(p, o).find(([k]) => k === name); if (!w) continue; const h = (p.orders[o.id] ??= {}), k = Math.min(left, w[1] - (h[name] ?? 0)); if (k > 0) { h[name] = (h[name] ?? 0) + k; left -= k; } }
     if (p.endless && left > 0) { const w = p.endless.items.find(([k]) => k === name); if (w) { const k = Math.min(left, w[1] - (p.endless.have[name] ?? 0)); if (k > 0) { p.endless.have[name] = (p.endless.have[name] ?? 0) + k; left -= k; } } }
     if (n > left) this.stat("delivered", n - left); return n - left;
   }
@@ -272,7 +275,7 @@ export class Sim {
           while (e.prog >= 1) { for (const [k, c] of r.cout) { out[k] = (out[k] ?? 0) + c; this.make(k, c); } e.made = (e.made ?? 0) + 1; const rest = e.prog - 1; if (this.canStart(e, r)) { this.begin(e, r); e.prog = Math.max(rest, 1e-9); } else { e.prog = 0; break; } } } else e.st = "nopower"; }
       }
     } else { // drills, pumps, algae gardens
-      const id = d.kind === "garden" ? "leuchtalgen" : this.geo.sites.nodes[e.node!]?.item, rate = d.kind === "garden" ? d.rate! * (e.tempo ?? 1) * (weatherNow(this.g).id === "leuchtschauer" ? 2 : 1) : this.drillRate(e);
+      const id = d.kind === "garden" ? cropOf(e) : this.geo.sites.nodes[e.node!]?.item, rate = d.kind === "garden" ? CROPS[cropOf(e)] * (e.tempo ?? 1) * (weatherNow(this.g).id === "leuchtschauer" ? 2 : 1) : this.drillRate(e);
       if (!id) e.st = "norecipe"; else if ((out[id] ?? 0) >= (isFluid(id) ? 60 : 20)) e.st = "full";
       else { kw = this.recipeKw(e); const n = this.netAt.get(e.id * 2); if (this.free || (n && n.ok)) { e.st = "run"; const q = (rate / 60) * DT * this.pace(e) * (this.free ? 1 : n!.ratio); if (isFluid(id)) { out[id] = (out[id] ?? 0) + q; this.make(id, q); } else { e.acc = (e.acc ?? 0) + q; if (e.acc >= 1) { const w = Math.floor(e.acc + 1e-9); e.acc -= w; out[id] = (out[id] ?? 0) + w; this.make(id, w); } } e.prog = ((e.prog ?? 0) + DT * 0.4) % 1; } else e.st = "nopower"; }
     }
@@ -325,7 +328,7 @@ export class Sim {
     this.lightning();
     if (g.tick % 20 === 0) stepProgress(this);
     if (g.tick % 100 === 0 && this.gauges.size) this.readGauges();
-    if (g.tick % 200 === 0) { this.hist.push({ made: this.made, used: this.used }); this.made = {}; this.used = {}; if (this.hist.length > 60) this.hist.shift(); for (const n of this.pipes) n.flow = 0; }
+    if (g.tick % 200 === 0) { this.hist.push({ made: this.made, used: this.used }); this.made = {}; this.used = {}; if (this.hist.length > 360) this.hist.shift(); for (const n of this.pipes) n.flow = 0; }
   }
   /** production per minute over the last minutes */
   rate(id: string, k: "made" | "used", windows = 6) { const h = this.hist.slice(-windows); if (!h.length) return 0; let s = 0; for (const x of h) s += x[k][id] ?? 0; return (s / h.length) * 6; }

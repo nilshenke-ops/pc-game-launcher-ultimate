@@ -105,8 +105,31 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Schaltglocke mit 5 Punkten Abstand gegen Flattern; Kopie, Spielstand und Bauplan behalten die Partner; Fenster gesehen
   - [x] Werkhalle: 24 Teile mit durchsichtigem Glas, Balkon, Lampen; außen und innen gesehen, Begehbarkeit im Test
   - [x] neue Formen für Stationen, Verteiler, Masten, Schalter, Tore und alle Fahrzeuge; Bahnhof, Zug, Wagen und Verteiler im Spiel gesehen, Hafen, Seilstation, Drachenport, Kahn, Gondel und Drachen nur einzeln im Modellbild
-- [ ] Phase 7 Oberfläche
-- [ ] Phase 8 Inhalt, Balance, Story
-- [ ] Phase 9 Klang
+- [x] Phase 7 Oberfläche
+  - [x] Seekarten-Stil in allen Fenstern; Schrift mindestens 15 px am Desktop und 16 px mobil (in elf Fenstern im Browser gemessen; nur im Flussbild stehen auf dem Handy 15 px), Kontrast der Farbpaare 4,8:1 bis 10:1 (berechnet)
+  - [x] Baumenü mit großer drehbarer Vorschau, nötigen und vorhandenen Teilen, Favoriten, Suche, zuletzt gebaut (gesehen)
+  - [x] Maschinenfenster: Ursache und Lösung unter dem Modell, fehlende Ware wird bis zur Quelle zurückverfolgt (gesehen, `tests/flow.test.ts`)
+  - [x] Flussbild der Fabrik für 1 min, 10 min, 1 h mit größtem Engpass und Sprung in die Welt (gesehen, `tests/flow.test.ts`)
+  - [x] Stromnetze mit Namen, Netzkarte und Warnung vor Überlast (gesehen, Namen im Spielstand im Test)
+  - [x] leere Fenster nennen den nächsten Schritt (Baupläne gesehen, übrige nur gebaut)
+  - [x] Handy: 48-px-Ziele in den geprüften Fenstern gemessen, eigenes Baulayout hoch und quer (390 × 844 und 844 × 390 gesehen)
+  - [ ] nur in nachgestellten Bildschirmgrößen geprüft, nicht auf einem echten Handy
+- [x] Phase 8 Inhalt, Balance, Story
+  - [x] 18 neue Waren und 24 neue Rezepte in Segelwerk, Klangwerk und Lichtwerk (Modelle gesehen, je zwei Verwendungen in `tests/balance.test.ts`)
+  - [x] Algengarten züchtet nach Wahl Leuchtalgen, Seegras oder Kelpholz (Test)
+  - [x] Balance-Simulator mit drei Spielertypen, neue Liefermengen in `BALANCE.md` (Rechenmodell, nicht mit echten Spielern gemessen)
+  - [x] laufende Aufträge alter Stände behalten ihre Mengen (Spielstand Version 4, Test)
+  - [x] Dankpakete nach jedem Drittel eines Auftrags ab Stufe 2 (Test)
+  - [x] Vorkommen „fest“ oder „gemischt“ bei neuer Welt (Test, Karte mit gemischter Welt gesehen)
+  - [x] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe (alle Modelle gesehen; Lösbarkeit im Test, das Krug-Rätsel im Spiel durchgeklickt, die anderen Fenster nur gesehen)
+  - [x] Turmreparatur als Höhepunkt, bleibendes Licht (Szene an Turm 1 und 3 gesehen, Überspringen geprüft; Türme 2, 4 und 5 nutzen dieselbe Szene, einzeln nicht gesehen)
+  - [x] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm (gesehen, Tausch im Spiel geprüft; die zweite Musikstimme ist nicht angehört)
+- [x] Phase 9 Klang
+  - [x] 23 Maschinen mit eigenem Material: drei Schläge, Anlauf, Stopp, Stau, Leerlauf (138 Klänge, im Browser berechnet, Spitze 0,87). Der Schlag kommt aus den bewegten Teilen des Modells.
+  - [x] Hallen, Höhlen und Unterwasser mit eigenem Nachhall.
+  - [x] 11 Musikstücke mit zweitem Thema, Überleitung zwischen den Tonarten und Antrieb bei großen Fabriken.
+  - [x] 88 Funksprüche je Sprache gesprochen. Prüfung durch Spracherkennung: Deutsch 94 %, Englisch 97 % der Zeichen vor dem Nachbessern der schwächsten Sätze.
+  - [x] 500 Maschinen gleichzeitig: Spitze 0,84 von 1, höchstens 43 Stimmen (Grenze 48).
+  - Nicht geprüft: Niemand hat die Klänge angehört, nur gemessen. „Dead calm“ (r37, Englisch) versteht die Erkennung nicht.
 - [ ] Phase 10 Leistung und voller Testlauf
 - [ ] Phase 11 Mehrspieler

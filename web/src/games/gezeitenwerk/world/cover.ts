@@ -5,6 +5,7 @@ import { boxOf, isLine, track, turn } from "../sim/geom";
 import type { Ent } from "../sim/types";
 import { squareOf, type Grown } from "./flora";
 import type { Geo } from "./geo";
+import { places } from "./landmarks";
 /** room a plant of size 1 takes: radius near the ground, height; for trees also the crown with radius, lower and upper edge */
 const ROOM: Record<string, { r: number; h: number; crown?: [number, number, number] }> = {
   schwammbaum: { r: 0.8, h: 8.6, crown: [2.7, 4.6, 8.8] }, sturmkiefer: { r: 0.5, h: 9.2, crown: [2.6, 4.2, 9.4] }, kelpturm: { r: 0.9, h: 15, crown: [3.2, 1.4, 15.5] }, tentakelbaum: { r: 0.6, h: 5, crown: [2.8, 1.8, 5.2] },
@@ -25,14 +26,17 @@ function shape(e: Ent): Shape {
   const b = boxOf(d, e.x, e.y, e.z, e.rot), R = Math.hypot(d.w, d.d) / 2;
   return { x0: e.x - R, x1: e.x + R, z0: e.z - R, z1: e.z + R, hits: (x, z, r, y0, y1) => { if (b.y0 - 0.1 >= y1 || b.y1 <= y0) return false; const [u, v] = turn(x - e.x, z - e.z, -e.rot), a = Math.max(0, Math.abs(u) - d.w / 2), c = Math.max(0, Math.abs(v) - d.d / 2); return a * a + c * c < r * r; } };
 }
-export function under(geo: Geo, e: Ent): Grown[] {
-  const s = shape(e), out: Grown[] = [];
+export const under = (geo: Geo, e: Ent) => beneath(geo, shape(e));
+function beneath(geo: Geo, s: Shape): Grown[] {
+  const out: Grown[] = [];
   ALL.forEach((d, i) => { const R = reach(d), q = room(d), c = d.cell; for (let a = Math.floor((s.x0 - R) / c); a <= Math.floor((s.x1 + R) / c); a++) for (let b = Math.floor((s.z0 - R) / c); b <= Math.floor((s.z1 + R) / c); b++) for (const g of square(geo, i, a, b)) if (s.hits(g.x, g.z, q.r * g.s * 0.9, g.y, g.y + q.h * g.s) || (q.crown && s.hits(g.x, g.z, q.crown[0] * g.s * 0.92, g.y + q.crown[1] * g.s, g.y + q.crown[2] * g.s))) out.push(g); });
   return out;
 }
 export class Cover {
   private n = new Map<string, number>(); private by = new Map<number, string[]>(); /** goes up with every change */ v = 0; /** keys the picture still has to redraw */ fresh: string[] = [];
-  constructor(private geo: Geo) {}
+  constructor(private geo: Geo) { for (const p of places(geo)) this.disc(p.x, p.z, 4.6, p.y); }
+  /** a round floor that is there from the start or comes with a lighthouse; nothing is harvested */
+  disc(x: number, z: number, r: number, y: number) { for (const g of beneath(this.geo, { x0: x - r, x1: x + r, z0: z - r, z1: z + r, hits: (a, b, q, y0) => Math.hypot(a - x, b - z) < q + r && y0 < y + 4 })) { if (!this.n.has(g.key)) this.fresh.push(g.key); this.n.set(g.key, (this.n.get(g.key) ?? 0) + 1); this.v++; } }
   has(key: string) { return this.n.has(key); }
   get size() { return this.n.size; }
   /** returns the plants nobody covered before */

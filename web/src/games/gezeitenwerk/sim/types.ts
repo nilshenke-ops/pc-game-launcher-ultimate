@@ -14,7 +14,7 @@ export interface Ent {
   // energy
   crank?: number; burn?: number; bi?: string; ch?: number; closed?: boolean; prio?: number; shed?: boolean; fuse?: boolean; ov?: number;
   /** gate: opens by itself with the water */ tide?: TideRule; /** bell: what it watches and switches */ rule?: Rule;
-  text?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
+  /** what an algae garden grows */ crop?: string; text?: string; /** name the player gave the power grid */ net?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
 }
 export interface Wire { id: number; a: number; ap: number; b: number; bp: number }
 export interface Slot { i: string; n: number }
@@ -28,11 +28,11 @@ export interface Vehicle {
   stops: Stop[]; cur: number; on: boolean; state: "fahrt" | "laden" | "halt" | "wind" | "ebbe" | "block" | "keinweg" | "fahrer" | "strom" | "tide"; wait: number;
   /** recorded track of a cart: x, z pairs */ path?: number[]; dist: number; speed: number; /** train: rail ids and direction ahead */ route?: [number, number][]; blocked?: number; /** train: which way it stands in its station */ face?: 0 | 1; ch?: number; home: number;
 }
-export interface Options { tideTime: number; buildCost: number; powerUse: number; animals: "normal" | "scheu" | "friedlich" }
+export interface Options { tideTime: number; buildCost: number; powerUse: number; animals: "normal" | "scheu" | "friedlich"; /** 0: fixed deposits, otherwise the seed of the mixed ones */ ore?: number }
 export type Mode = "kampagne" | "frei" | "friedlich";
 export interface Progress {
-  stage: number; orders: Record<string, Record<string, number>>; done: string[]; tower: Record<string, number>; towers: boolean[]; unlocked: string[]; research: string[]; alts: string[]; altChoice: string[] | null; altCredit: number;
-  bottles: number[]; wrecks: number[]; views: number[]; ruins: number[]; pages: number[]; radio: string[]; achieved: string[]; donated: number; regions: number[]; stats: Record<string, number>;
+  stage: number; orders: Record<string, Record<string, number>>; done: string[]; tower: Record<string, number>; /** thanks parcels already sent per order */ parcels?: Record<string, number>; /** amounts of orders begun before they were changed */ keep?: Record<string, [string, number][]>; towers: boolean[]; unlocked: string[]; research: string[]; alts: string[]; altChoice: string[] | null; altCredit: number;
+  bottles: number[]; wrecks: number[]; views: number[]; ruins: number[]; places: number[]; /** trades of the running day */ trades?: { day: number; done: string[] }; pages: number[]; radio: string[]; achieved: string[]; donated: number; regions: number[]; stats: Record<string, number>;
   finale?: { sound: number; color: string } | null; endless?: { items: [string, number][]; have: Record<string, number>; level: number } | null; tutorial: number; plants: Record<string, number>; tamed: number;
 }
 export interface GameState {

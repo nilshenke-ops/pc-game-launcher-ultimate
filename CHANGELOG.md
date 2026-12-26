@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.265.4 – 2026-12-26
+## 3.269.1 – 2026-12-26
 
 ### Behoben
 - ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.
@@ -12,6 +12,49 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Verbessert
 - ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken.
+
+## 3.269.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Jorun, Pim und das Echo sprechen ihre Funksprüche jetzt, auf Deutsch und Englisch. Untertitel bleiben; Lautstärke und Schalter stehen unter Einstellungen → Ton.
+- Gezeitenwerk: Jede Maschine klingt nach ihrem Material und schlägt genau dann, wenn sich das Teil bewegt. Anlaufen, Anhalten, Stau und Leerlauf sind zu hören.
+- Gezeitenwerk: Hallen, Höhlen und Unterwasser haben ihren eigenen Klang.
+
+### Verbessert
+- Gezeitenwerk: Die Musik hat zweite Themen, geht weich von Region zu Region über und wird in großen Fabriken lebendiger.
+- Gezeitenwerk: Der Ton übersteuert auch bei 500 Maschinen nicht mehr.
+
+## 3.268.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“.
+- Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um.
+- Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.
+- Gezeitenwerk: Händler tauschen jeden Tag drei Angebote.
+- Gezeitenwerk: Bei einer neuen Welt wählst du Vorkommen „fest“ oder „gemischt“. Der Start bleibt immer zu schaffen.
+
+## 3.267.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.
+- Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.
+- Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.
+
+### Verbessert
+- Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen.
+
+## 3.266.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass.
+- Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung.
+- Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.
+- Gezeitenwerk: Eigene Bauansicht für Handys, hochkant und quer, mit großer Taste zum Hinstellen.
+
+### Verbessert
+- Gezeitenwerk: Alle Fenster im Stil einer Seekarte, mit größerer Schrift, besserem Kontrast und größeren Tasten auf Touch-Geräten.
+- Gezeitenwerk: Steht eine Maschine still, nennt ihr Fenster die Ursache und die Lösung und verfolgt die fehlende Ware bis zur Quelle.
+- Gezeitenwerk: Leere Fenster sagen dir, was du als Nächstes tun kannst.
 
 ## 3.265.3 – 2026-12-26
 

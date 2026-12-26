@@ -2,7 +2,7 @@
 export type Phase = "solid" | "liquid" | "gas";
 export type ItemKind = "ore" | "material" | "part" | "fluid" | "plant" | "find" | "gear";
 /** how the item looks on a belt and in its icon */
-export type Shape = "rubble" | "bar" | "plates" | "rods" | "rivets" | "coil" | "gear" | "box" | "drum" | "lens" | "beam" | "motor" | "lamp" | "blocks" | "sack" | "board" | "computer" | "orb" | "vial" | "cell" | "prism" | "core" | "drop" | "cloud" | "leaf" | "log" | "bottle" | "tool" | "pearl";
+export type Shape = "rubble" | "bar" | "plates" | "rods" | "rivets" | "coil" | "gear" | "box" | "drum" | "lens" | "beam" | "motor" | "lamp" | "blocks" | "sack" | "board" | "computer" | "orb" | "vial" | "cell" | "prism" | "core" | "drop" | "cloud" | "leaf" | "log" | "bottle" | "tool" | "pearl" | "rope" | "cloth" | "bowl" | "fork" | "bell" | "chime" | "mirror" | "sail" | "beacon" | "strands";
 export interface ItemDef { id: string; phase: Phase; kind: ItemKind; color: string; accent: string; shape: Shape; stack: number; /** worth when donated to the fleet */ value: number }
 
 const d = (id: string, kind: ItemKind, shape: Shape, color: string, accent: string, stack: number, value: number, phase: Phase = "solid"): ItemDef => ({ id, kind, shape, color, accent, stack, value, phase });
@@ -68,6 +68,10 @@ export const ITEMS: ItemDef[] = [
   d("echolot", "gear", "tool", "#7be0c3", "#0e3b43", 1, 40),
   d("klangstab", "gear", "tool", "#c5cfee", "#b98b45", 1, 40),
   d("farbspritze", "gear", "tool", "#f2745f", "#7be0c3", 1, 20),
+  // sail works, bell works, light works: always added at the end, belts remember goods by their place in this list
+  d("faser", "material", "strands", "#a9b98a", "#d8c9a6", 200, 2), d("tau", "part", "rope", "#c2a878", "#8a6f4c", 100, 6), d("segeltuch", "part", "cloth", "#e6dcc2", "#b98b45", 100, 9), d("oeltuch", "part", "cloth", "#1d5a63", "#e6dcc2", 100, 22), d("takelage", "part", "rope", "#8a6f4c", "#b98b45", 50, 34), d("drachensegel", "part", "sail", "#efe4cf", "#144f59", 25, 260),
+  d("glockenbronze", "material", "bar", "#a9793f", "#e3b972", 100, 6), d("klangschale", "part", "bowl", "#b98645", "#efcf8e", 100, 14), d("stimmgabel", "part", "fork", "#c79a58", "#f3dca8", 100, 8), d("glocke", "part", "bell", "#a9793f", "#efe4cf", 50, 48), d("resonator", "part", "chime", "#b98645", "#7be0c3", 50, 90), d("glockenspiel", "part", "chime", "#c79a58", "#efe4cf", 10, 520),
+  d("klarglas", "material", "plates", "#d6f1ee", "#ffffff", 100, 9), d("spiegel", "part", "mirror", "#dfe9ee", "#b98b45", 100, 16), d("lichtfaden", "part", "strands", "#bff3ea", "#ffffff", 200, 5), d("stufenlinse", "part", "lens", "#c4eef0", "#76563d", 50, 52), d("leuchtglas", "material", "plates", "#5fd3b0", "#9aeed4", 100, 30), d("scheinwerfer", "part", "beacon", "#efe4cf", "#b98b45", 10, 480),
 ];
 export const ITEM_INDEX: Record<string, number> = Object.fromEntries(ITEMS.map((i, n) => [i.id, n]));
 export const item = (id: string): ItemDef => { const i = ITEMS[ITEM_INDEX[id]]; if (!i) throw new Error(`unknown item ${id}`); return i; };

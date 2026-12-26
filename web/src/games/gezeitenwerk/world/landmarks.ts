@@ -1,9 +1,11 @@
 // The big sights of every region. Their places follow from the map and never change; the older places (sites) stay untouched, so every save fits.
 import type { Geo } from "./geo";
+import { SPRING_EBB } from "../sim/env";
 import { hash2, rng, smooth } from "./noise";
+import { PLACES } from "../data/riddles";
 import type { Solid } from "./solids";
-import { CAVES, CENTER, PATHS, caveDist, regionAt } from "./terrain";
-export type MarkKind = "rib" | "ship" | "basin" | "house" | "plaza" | "bridge" | "vent" | "glow";
+import { CAVES, CENTER, PATHS, caveDist, cellOf, regionAt } from "./terrain";
+export type MarkKind = "rib" | "ship" | "basin" | "house" | "plaza" | "bridge" | "vent" | "glow" | "place";
 export interface Mark { kind: MarkKind; v: number; x: number; y: number; z: number; /** degrees */ rot: number; s: number; /** own measures: bridge [length, rise] */ p?: number[]; solids: Solid[]; r: number }
 let cache: { geo: Geo; l: Mark[] } | null = null;
 export const RIB = [16, 24, 32, 40], SHIP = { L: 44, W: 10 }, HOUSE = [{ R: 3.3, H: 10 }, { R: 3.0, H: 14 }, { R: 3.7, H: 8.5 }], BALCONY = 5.2, STAIR = 0.62;
@@ -26,5 +28,9 @@ export function landmarks(geo: Geo): Mark[] {
     k++; }
   for (let k = 0, tries = 0; k < 30 && tries < 900; tries++) { const [x, z] = near(4, 400), [lo, hi] = rim(x, z, 2.4); if (regionAt(x, z) !== 4 || lo < 2.5 || hi - lo > 2.4 || !free(x, z, 3)) continue; const q = 0.7 + R() * 0.9; l.push({ kind: "vent", v: k % 3, x, y: lo, z, rot: R() * 360, s: q, r: 3, solids: [{ k: "post", x, z, y0: lo - 1, y1: lo + 1.5 * q, r: 1.25 * q }] }); k++; }
   for (let k = 0, tries = 0; k < 46 && tries < 1600; tries++) { const [x, z] = near(5, 420), y = t.at(x, z); if (y > -13 || y < -78 || !free(x, z, 3)) continue; const deep = smooth(-14, -70, y), q = (0.8 + R() * 0.8) * (0.8 + 0.6 * deep); l.push({ kind: "glow", v: k % 3, x, y: y - 0.3, z, rot: hash2(k, 5, 7) * 360, s: q, r: 3, solids: [] }); k++; }
+  // the twelve small places, on a round floor of their own; last, so that nothing above moves
+  for (const d of PLACES) { let best: [number, number, number, number, number] | null = null; for (let i = 0; i < (d.spring ? 5000 : 2600); i++) { const [x, z] = near(d.region, d.spring ? 640 : 400), c = t.at(x, z); if (c < d.y[0] || c > d.y[1] || Math.abs(x) > 1300 || Math.abs(z) > 1300 || regionAt(x, z) !== d.region || l.some((m) => m.kind === "place" && Math.hypot(m.x - x, m.z - z) < 130)) continue; const [lo, hi] = rim(x, z, 4.6), k = cellOf(x, z); if (hi - lo > (d.region === 6 || d.region === 4 ? 3.4 : 2) || (d.spring && (hi > -11.9 || lo < SPRING_EBB + 0.5)) || geo.spill[k] - geo.ground[k] > 0.2 || !free(x, z, 5)) continue; if (!best || hi - lo < best[4]) best = [x, z, lo, hi, hi - lo]; } if (!best) continue; const [x, z, , hi] = best, y = hi + 0.12; l.push({ kind: "place", v: d.id, x, y, z, rot: Math.floor(R() * 360), s: 1, r: 5, solids: [{ k: "disc", x, z, y0: y - 3, y1: y, r0: 0, r1: 4.3 }, { k: "post", x, z, y0: y, y1: y + 2, r: 0.9 }] }); }
   return l;
 }
+
+export const places = (geo: Geo) => landmarks(geo).filter((m) => m.kind === "place").map((m) => ({ id: m.v, x: m.x, y: m.y, z: m.z, rot: m.rot }));
