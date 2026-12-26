@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.268.0",
+    "date": "2026-12-26",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.268.0/PCGameLauncherCompanion.exe",
+    "size": 175987426,
+    "sha256": "bfabf7c02d53391a74991e58feb13aca4bb27867f3b0293548cf53dcf2b5d1d2",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.268.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.268.0/PCGameLauncherCompanion-3.268.0-win-x64.zip",
+      "size": 152595544,
+      "sha256": "ee1c33ca7375420f8f88ccd47438e7178f0289c8c8fb0367f744024884df2468"
+    },
+    "notes": "Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“. · Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um. · Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.",
+    "changes": {
+      "neu": [
+        "Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“.",
+        "Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um.",
+        "Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.",
+        "Gezeitenwerk: Händler tauschen jeden Tag drei Angebote.",
+        "Gezeitenwerk: Bei einer neuen Welt wählst du Vorkommen „fest“ oder „gemischt“. Der Start bleibt immer zu schaffen."
+      ],
+      "verbessert": [],
+      "behoben": []
+    },
+    "signature": "XAVqA30/JaB6uzHw0UU6K7ilcdjBjsB0a9T9rKRk754AuYNAaLSj4wTe0FYM4zSR/vxfIDcenPDq3TgUK9u+/g=="
+  },
+  {
     "version": "3.267.0",
     "date": "2026-12-26",
     "channel": "stable",
@@ -1438,41 +1466,5 @@
       ]
     },
     "signature": "rhd1My6U6WBomULlE6JOD0opDgqjGSvzGFiFO2NftS5yYFKvDMMWurZFE2FFR/4TW7GWa0oYtyfkMMKdDppTcw=="
-  },
-  {
-    "version": "3.220.0",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion.exe",
-    "size": 130679593,
-    "sha256": "d98a3acbe89d96780071cc06956c35d4c9ff95c17db9c106f1e34db847eb5afa",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.220.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.220.0/PCGameLauncherCompanion-3.220.0-win-x64.zip",
-      "size": 124824503,
-      "sha256": "50d41ee8ae8020a05445bf955ec3b7f6ceea0a01d0ecd1a9878950722475cede"
-    },
-    "notes": "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer). · **Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner. · **Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
-    "changes": {
-      "neu": [
-        "**Nullpegel, neue Modi:** Teamkampf (5 gegen 5 bis 60 ohne Runden) und Waffenleiter (mit jeder Waffe treffen, am Ende das Messer).",
-        "**Nullpegel, Zeigen:** Mit T oder Mausrad-Klick markierst du deinem Team eine Stelle oder einen Gegner.",
-        "**Nullpegel, Controller:** mit Zielhilfe und Vibration. Dazu eine Übersicht nach dem Ausscheiden, Auszeichnungen und Tagesaufgaben.",
-        "**Nullpegel, eigene Waffe im Bild:** Blickwinkel, Abstand, Höhe, Seite und linke Hand sind einstellbar."
-      ],
-      "verbessert": [
-        "**Nullpegel, Bewegung:** Loslassen bremst weich, Gegensteuern stoppt sofort und macht den ersten Schuss genau. Sprünge lassen sich in der Luft lenken, Leitern klettern sich sauber, Mitspieler können aufeinander stehen. Treffer bremsen je nach Waffe.",
-        "**Nullpegel, Anzeige:** Leben, Weste, Munition, Ort und Namen sind klar lesbar und überlappen nicht mehr. Waffe und Mündungsfeuer lassen das Ziel frei.",
-        "**Nullpegel, Kaufmenü:** fünf Spalten, ab 1280×720 passt alles ohne Scrollen.",
-        "**Nullpegel, Resonator:** Die Verteidigung sieht ihn erst, wenn ihn jemand aus dem Team gesehen hat. Vorher hilft nur das Piepen, das gilt auch für Bots."
-      ],
-      "behoben": [
-        "Nullpegel: Westen, Werkzeug und Bojen gehen beim Kaufen für andere jetzt wirklich an die gewählte Person.",
-        "Nullpegel: Zurückgeben stellt genau den Zustand vor dem Kauf wieder her.",
-        "Nullpegel: Jedes Menüfenster lässt sich mit Zurück-Knopf und Esc schließen."
-      ]
-    },
-    "signature": "uL4MLStTXJdF2tKgk6+qEKh2QDySd1ycOydcTmKN+Fa7ZA/CD/lSv3egtC7DCjFxDVlX2rUg61FgleDcKEydKw=="
   }
 ]
