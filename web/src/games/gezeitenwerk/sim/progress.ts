@@ -25,7 +25,7 @@ export function stepProgress(sim: Sim) {
   if (p.endless && p.endless.items.every(([k, n]) => (p.endless!.have[k] ?? 0) >= n)) { p.donated += p.endless.level * 2000; sim.stat("bigorders"); p.endless = bigOrder(sim, p.endless.level + 1); sim.ev("bigorder", { n: p.endless.level }); }
   const pl = sim.g.player, r = regionAt(pl.x, pl.z); if (!p.regions.includes(r)) { p.regions.push(r); sim.ev("region", { n: r }); } if (tick % 100 === 0) {
     let m = 0, len = 0; for (const e of sim.ents.values()) { const k = BUILD[e.def].kind; if (k === "machine" || k === "extractor" || k === "garden") m++; if (k === "belt" || k === "lift") len += e.len ?? 0; } sim.statMax("machines", m); sim.statMax("beltlen", len); sim.statMax("vehicles", sim.g.vehicles.length);
-    sim.statMax("towers", p.towers.filter(Boolean).length); for (const k of ["bottles", "wrecks", "views", "ruins", "regions"] as const) sim.statMax(k, p[k].length); if (sim.tide.spring && sim.tide.phase === "flut") sim.statMax("springs", Math.floor(sim.tide.cycle / 5) + 1); sim.statMax("tamed", p.tamed);
+    sim.statMax("towers", p.towers.filter(Boolean).length); for (const k of ["bottles", "wrecks", "views", "ruins", "places", "regions"] as const) sim.statMax(k, p[k].length); if (sim.tide.spring && sim.tide.phase === "flut") sim.statMax("springs", Math.floor(sim.tide.cycle / 5) + 1); sim.statMax("tamed", p.tamed);
     for (const a of ACHIEVEMENTS) if (!p.achieved.includes(a.id) && (p.stats[a.stat] ?? 0) >= a.goal) { p.achieved.push(a.id); sim.ev("achieve", { key: a.id }); }
   }
   if (sim.g.mode !== "frei") radio(sim);

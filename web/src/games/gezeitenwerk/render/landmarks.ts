@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { hash2, noise2 } from "../world/noise";
 import { BALCONY, HOUSE, RIB, SHIP, STAIR, type Mark, type MarkKind } from "../world/landmarks";
+import { PLACE } from "./places";
 import { C, SURF, type Kit, type O } from "./kit";
 const TAU = Math.PI * 2, H = Math.PI / 2, brass: O = { c: C.brass, m: 0.85, r: 0.35 };
 /** body that is put together from rings; f gives middle, radius and squeeze per ring */
@@ -72,7 +73,7 @@ const glow = (v: number) => (k: Kit) => {
   else if (v === 1) { for (let i = 0; i < 8; i++) { const a = i * 2.4, r = 0.35 * Math.sqrt(i), h = 1.4 + 2.6 * hash2(i, 2, 254); k.pot([[0.14, 0], [0.2, h * 0.6], [0.26, h], [0.18, h]], Math.sin(a) * r * 1.8, -0.1, Math.cos(a) * r * 1.8, { c: "#2f5a66", r: 0.5, seg: 10, rx: Math.cos(a) * 0.14, rz: -Math.sin(a) * 0.14 }, 3); k.geo(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10), Math.sin(a) * (r * 1.8 + h * 0.14), h * 0.98, Math.cos(a) * (r * 1.8 + h * 0.14), { c: i % 2 ? "#7be0c3" : "#ffd27a", g: 3 }); } }
   else { k.rope([[0, 0, 0], [0.3, 2.2, 0.1], [-0.1, 4.4, 0]], 0.04, { c: "#6d8a94" }); k.move({ t: 2, at: [0, 5, 0], ax: [0, 1, 0], speed: 0.35, amp: 0.35 }, () => { k.pot([[1.25, 4.6], [1.35, 5.1], [1.0, 5.8], [0.35, 6.15], [0.02, 6.2]], 0, 0, 0, { c: "#9be3f0", g: 3, r: 0.15, seg: 22 }, 4); k.pot([[1.2, 4.62], [0.6, 4.9], [0.02, 5.0]], 0, 0, 0, { c: "#e0a4ff", g: 3, seg: 18 }, 3); for (let i = 0; i < (k.hi ? 14 : 6); i++) { const a = (i / 14) * TAU, r = i % 2 ? 1.1 : 0.45, l = i % 2 ? 2.4 : 3.4; k.tube([[Math.sin(a) * r, 4.7, Math.cos(a) * r], [Math.sin(a + 0.3) * r * 1.15, 4.7 - l * 0.5, Math.cos(a + 0.3) * r * 1.15], [Math.sin(a) * r * 0.9, 4.7 - l, Math.cos(a) * r * 0.9]], 0.028, { c: "#bfe9ff", g: 3, m: 0 }); } }); }
 };
-const MAKE: Record<MarkKind, (m: Mark) => (k: Kit) => void> = { rib: (m) => rib(m.v), ship: () => ship, basin: (m) => basin(m.v), house: (m) => house(m.v), plaza: (m) => plaza(m.v), bridge: (m) => bridge(m.p![0], m.p![1]), vent: (m) => vent(m.v), glow: (m) => glow(m.v) };
+const MAKE: Record<MarkKind, (m: Mark) => (k: Kit) => void> = { rib: (m) => rib(m.v), ship: () => ship, basin: (m) => basin(m.v), house: (m) => house(m.v), plaza: (m) => plaza(m.v), bridge: (m) => bridge(m.p![0], m.p![1]), vent: (m) => vent(m.v), glow: (m) => glow(m.v), place: (m) => PLACE[m.v] };
 export const markModel = (m: Mark) => MAKE[m.kind](m);
 export const markKey = (m: Mark) => (m.p ? `mark:${m.kind}:${m.p.map((q) => q.toFixed(2)).join(":")}` : `mark:${m.kind}:${m.v}`);
-export const MARK_FAR: Record<MarkKind, number> = { rib: 1300, ship: 900, basin: 420, house: 1000, plaza: 520, bridge: 520, vent: 420, glow: 300 };
+export const MARK_FAR: Record<MarkKind, number> = { rib: 1300, ship: 900, basin: 420, house: 1000, plaza: 520, bridge: 520, vent: 420, glow: 300, place: 420 };

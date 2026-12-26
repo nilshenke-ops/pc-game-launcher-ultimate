@@ -7,6 +7,7 @@ import { btn, div, h, span, sym, type Live } from "./dom";
 import { num, t } from "./i18n";
 import type { UI } from "./ui";
 import { BUILD_PANELS } from "./pan-build";
+import { PLACE_PANELS } from "./pan-place";
 import { WORLD_PANELS } from "./pan-world";
 import { STAT_PANELS } from "./pan-stats";
 import { SYSTEM_PANELS } from "./pan-system";
@@ -14,7 +15,7 @@ export interface PanelCtx { g: Game; ui: UI; live: Live; arg: unknown; refresh: 
 export interface PanelDef { title: string; body: Node | Node[]; size?: "wide" | "slim"; icon?: Node; tools?: Node; pause?: boolean; close?: () => void }
 export type PanelFn = (c: PanelCtx) => PanelDef;
 export const PANELS: Record<string, PanelFn> = {};
-export function registerPanels() { Object.assign(PANELS, BUILD_PANELS, WORLD_PANELS, STAT_PANELS, SYSTEM_PANELS); }
+export function registerPanels() { Object.assign(PANELS, BUILD_PANELS, WORLD_PANELS, PLACE_PANELS, STAT_PANELS, SYSTEM_PANELS); }
 
 /** what a thing costs, missing parts in red */
 export const needs = (c: PanelCtx, cost: [string, number][], have?: (k: string) => number) => div("row wrap", cost.map(([k, n]) => { const has = have ?? ((q: string) => count(c.g.sim.g.player.inv, q) + (c.g.sim.g.depot[q] ?? 0)), v = c.live.text(() => `${num(Math.min(has(k), 99999))}/${num(n)}`, "num"), e = h("span", { class: "need", title: t(`item.${k}`) }, c.g.icons.item(k, "ic s"), v); c.live.cls(e, "miss", () => has(k) < n); return e; }));

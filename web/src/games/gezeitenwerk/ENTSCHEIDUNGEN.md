@@ -59,3 +59,9 @@
 - **Algengarten** steht jetzt ab Stufe 3 bereit, weil das Segelwerk Seegras braucht.
 - **Liefermengen** sind so gerechnet, dass die mittlere Spielweise das Zeitziel trifft. Der erste Auftrag bleibt klein, Türme wachsen langsamer als Aufträge.
 - **Alte Stände** behalten nur die Mengen der Stufe, in der sie stehen. Neu hinzugekommene Aufträge dieser Stufe gelten mit den neuen Mengen.
+- **Vorkommen „gemischt"** tauscht Ware und Reinheit nur innerhalb einer Region. Die ersten sieben Vorkommen am Start bleiben fest, damit jeder Start zu schaffen ist. Alte Stände haben „fest".
+- **Springebbe-Orte** liegen alle vier am Rand des Grabens: Nur dort gibt es genug flachen Boden, der allein bei Springebbe trocken fällt.
+- **Rätsel** hängen nur an der Nummer des Ortes. Sie sind für alle gleich und werden rückwärts aus einer Lösung gebaut, also immer lösbar.
+- **Händler** haben drei Angebote am Tag, jedes einmal. Mehr als 200 Stück verlangt niemand.
+- **Schiffe, Leute und Stand** folgen allein aus der Karte und den reparierten Türmen. Im Spielstand steht davon nichts; wer dort baut, verdrängt sie. Die Krone liegt über den Wolken, dort kommen Ballone.
+- **Turmumbau** läuft auf der Uhr der Szene. Überspringen räumt auf und stellt Tageszeit und Wetter zurück.

@@ -1,8 +1,10 @@
 // The factory: fixed steps of 1/20 s, no rendering, same input – same result.
 import { Cover } from "../world/cover";
+import { quays } from "../world/harbour";
 import { BUILD, build, costOf, type BuildDef } from "../data/buildings";
 import { ITEMS, ITEM_INDEX, isFluid, item } from "../data/items";
 import { CROPS, RECIPE, cropOf, type RecipeDef } from "../data/recipes";
+import { mixOre } from "../world/sites";
 import { RESEARCH, STAGES, needs, type Effect } from "../data/progress";
 import { Basins, type Geo } from "../world/geo";
 import { CELL, cellOf } from "../world/terrain";
@@ -27,7 +29,7 @@ export function newState(mode: Mode, opt: Partial<Options> = {}, spawn = { x: 12
   return {
     v: SAVE_VERSION, mode, opt: { tideTime: 1, buildCost: 1, powerUse: 1, animals: mode === "friedlich" ? "friedlich" : "normal", ...opt }, tick: 0, rs: 4711, next: 1, ents: [], wires: [], vehicles: [], depot: {}, buoys: [], blueprints: [], markers: [],
     player: { ...spawn, yaw: 180, pitch: 0, hp: 100, air: 40, inv: [{ i: "handpickel", n: 1 }, { i: "rosteisen", n: 30 }, { i: "draht", n: 12 }, { i: "stab", n: 12 }, ...Array(20).fill(null)], bar: ["handpickel", null, null, null, null, null, null, null, null, null], suit: false },
-    prog: { stage: 0, orders: {}, done: [], tower: {}, towers: [false, false, false, false, false], unlocked: [...STAGES[0].start], research: [], alts: [], altChoice: null, altCredit: 0, bottles: [], wrecks: [], views: [], ruins: [], pages: [], radio: [], achieved: [], donated: 0, regions: [], stats: {}, finale: null, endless: null, tutorial: 0, plants: {}, tamed: 0 },
+    prog: { stage: 0, orders: {}, done: [], tower: {}, towers: [false, false, false, false, false], unlocked: [...STAGES[0].start], research: [], alts: [], altChoice: null, altCredit: 0, bottles: [], wrecks: [], views: [], ruins: [], places: [], pages: [], radio: [], achieved: [], donated: 0, regions: [], stats: {}, finale: null, endless: null, tutorial: 0, plants: {}, tamed: 0 },
     weather: { now: "klar", next: "salzwind", until: 700 }, day0: 0.33,
   };
 }
@@ -49,9 +51,10 @@ export class Sim {
   /** goods or litres per minute over the last half minute, and how much of the line that is */
   gauge(id: number): { rate: number; max: number } { const g = this.gauges.get(id), l = g?.hist.slice(-6) ?? []; return { rate: l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0, max: g?.line ? (BUILD[g.line.def].kind === "pipe" ? BUILD[g.line.def].rate! : this.speedOf(g.line) * 60) : 0 }; }
   /** plants that must not show because something stands there */ readonly cover: Cover;
-  constructor(readonly geo: Geo, public g: GameState) {
+  /** room for the trader once a lighthouse burns */ court(i: number) { const q = quays(this.geo)[i]?.stall; if (q) this.cover.disc(q.x, q.z, 2.6, q.y); }
+  constructor(readonly geo: Geo, public g: GameState) { mixOre(geo.sites, g.opt.ore ?? 0);
     this.basins = new Basins(geo); this.tide = tideAt(this.sec, g.opt.tideTime);
-    this.cover = new Cover(geo); for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); this.cover.add(e); } this.cover.fresh = [];
+    this.cover = new Cover(geo); for (const e of g.ents) { this.ents.set(e.id, e); this.gridAdd(e); this.cover.add(e); } for (let i = 0; i < 5; i++) if (g.prog.towers[i]) this.court(i); this.cover.fresh = [];
     this.refreshFx(); this.refresh();
   }
   get sec() { return this.g.tick * DT; }

@@ -773,4 +773,42 @@ power.toast.over|{0} ist überlastet: {1} kW gebraucht, {2} kW da|{0} is overloa
 ui.invtouch|Tippe auf einen Platz, um ihn zu wählen, und auf einen zweiten, um zu tauschen. Mit „Teilen“ teilst du einen Stapel.|Tap a slot to choose it and a second one to swap. “Split” halves a stack.
 ui.crop|Was hier wächst|What grows here
 msg.parcel|Dankpaket für „{0}“|Thanks parcel for “{0}”
+new.ore|Vorkommen|Deposits
+new.orefix|fest|fixed
+new.oremix|gemischt|mixed
+new.orehint|Jede Region behält ihre Vorkommen, aber an anderen Stellen. Der Start bleibt gleich.|Every region keeps its deposits, but in other spots. The start stays the same.
+act.trade|Handeln|Trade
+mark.places|Schauplatz|Place
+mark.place|Schauplatz|Place
+log.places|Schauplätze|Places
+log.rumours|Was man sich erzählt|What people say
+msg.place|Gefunden: {0}|Found: {0}
+msg.harbour|Hier kommt wieder Leben an: Schiffe, Leute und ein Handelsstand.|Life returns here: ships, people and a trading stall.
+trade.role|Handelsstand|Trading stall
+trade.swap|Tauschen|Swap
+trade.sold|getauscht|swapped
+trade.next|Neue Angebote in etwa {0} min|New offers in about {0} min
+place.done|Gelöst.|Solved.
+place.spring|nur bei Springebbe|only at spring ebb
+place.wet|Das Wasser steht noch darüber. Erst bei Springebbe liegt der Ort frei.|The water still covers it. Only at spring ebb does the place lie open.
+place.again|Von vorn|Start again
+place.up|Nach oben|Move up
+place.down|Nach unten|Move down
+place.ringe|Jeder Ring nimmt den nächsten mit. Bring alle drei Lichter nach oben zur Marke.|Every ring drags the next one along. Bring all three lights up to the mark.
+place.ring0|Außen|Outer
+place.ring1|Mitte|Middle
+place.ring2|Innen|Inner
+place.krug|Erst einen vollen, dann einen anderen Krug antippen: umgießen. Am Ende muss in einem Krug genau {0} sein.|Tap a full jug, then another one: pour. In the end one jug must hold exactly {0}.
+place.jug|Krug {0}: {1} von {2}|Jug {0}: {1} of {2}
+place.paare|Zieh immer zwei Schubladen auf und finde alle Paare.|Open two drawers at a time and find all pairs.
+place.drawer|Schublade {0}|Drawer {0}
+place.rohr|Dreh die Rohre, bis das Wasser von links oben nach rechts unten läuft.|Turn the pipes until water runs from top left to bottom right.
+place.pipe|Rohr {0} drehen|Turn pipe {0}
+place.spiegel|Kipp die Spiegel, bis der Strahl den grünen Ring trifft.|Tilt the mirrors until the ray hits the green ring.
+place.mirror|Spiegel in Reihe {0}, Spalte {1}|Mirror in row {0}, column {1}
+cut.tower0c|Alles, was du gebaut hast, findet seinen Platz.|Everything you have built finds its place.
+cut.tower1c|Teil für Teil steigt aus dem Nebel.|Part by part it rises out of the fog.
+cut.tower2c|Die Korallen halten still, als wüssten sie, was kommt.|The corals hold still, as if they knew what is coming.
+cut.tower3c|Ketten straffen sich, die seit neunzig Jahren hängen.|Chains go taut that have hung for ninety years.
+cut.tower4c|Hier oben hat zuletzt der Wind gebaut. Jetzt baust du.|Up here the wind was the last to build. Now it is you.
 `;

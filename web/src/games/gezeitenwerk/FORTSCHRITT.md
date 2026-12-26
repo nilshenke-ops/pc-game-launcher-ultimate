@@ -114,16 +114,16 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] leere Fenster nennen den nächsten Schritt (Baupläne gesehen, übrige nur gebaut)
   - [x] Handy: 48-px-Ziele in den geprüften Fenstern gemessen, eigenes Baulayout hoch und quer (390 × 844 und 844 × 390 gesehen)
   - [ ] nur in nachgestellten Bildschirmgrößen geprüft, nicht auf einem echten Handy
-- [ ] Phase 8 Inhalt, Balance, Story
+- [x] Phase 8 Inhalt, Balance, Story
   - [x] 18 neue Waren und 24 neue Rezepte in Segelwerk, Klangwerk und Lichtwerk (Modelle gesehen, je zwei Verwendungen in `tests/balance.test.ts`)
   - [x] Algengarten züchtet nach Wahl Leuchtalgen, Seegras oder Kelpholz (Test)
   - [x] Balance-Simulator mit drei Spielertypen, neue Liefermengen in `BALANCE.md` (Rechenmodell, nicht mit echten Spielern gemessen)
   - [x] laufende Aufträge alter Stände behalten ihre Mengen (Spielstand Version 4, Test)
   - [x] Dankpakete nach jedem Drittel eines Auftrags ab Stufe 2 (Test)
-  - [ ] Vorkommen „fest“ oder „gemischt“ bei neuer Welt
-  - [ ] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe
-  - [ ] Turmreparatur als Höhepunkt, bleibendes Licht
-  - [ ] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm
+  - [x] Vorkommen „fest“ oder „gemischt“ bei neuer Welt (Test, Karte mit gemischter Welt gesehen)
+  - [x] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe (alle Modelle gesehen; Lösbarkeit im Test, das Krug-Rätsel im Spiel durchgeklickt, die anderen Fenster nur gesehen)
+  - [x] Turmreparatur als Höhepunkt, bleibendes Licht (Szene an Turm 1 und 3 gesehen, Überspringen geprüft; Türme 2, 4 und 5 nutzen dieselbe Szene, einzeln nicht gesehen)
+  - [x] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm (gesehen, Tausch im Spiel geprüft; die zweite Musikstimme ist nicht angehört)
 - [ ] Phase 9 Klang
 - [ ] Phase 10 Leistung und voller Testlauf
 - [ ] Phase 11 Mehrspieler

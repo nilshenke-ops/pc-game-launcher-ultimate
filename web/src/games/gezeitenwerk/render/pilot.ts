@@ -28,8 +28,8 @@ export const PIECE: Record<string, Make> = {
 };
 function tail(k: Kit, s: number, o: O) { k.sheet((u, v) => { const a = u * Math.PI * s, r = 0.195 + v * 0.1 + Math.sin(u * 14) * 0.006 * v; return [Math.sin(a) * r, 0.02 - v * 0.4, Math.cos(a) * r * 0.8]; }, 12, 4, { ...o, two: true }); }
 /** standing still in one piece, for statues and people in the distance; without `all` the limbs swing */
-export function figure(k: Kit, all?: O) {
-  const coat: O = { c: COATS[0], r: 0.4 }, put = (n: string, x: number, y: number, z = 0) => k.at(x, y, z, () => PIECE[n](k, coat, all)), hip = THIGH + SHIN; for (const x of [-0.1, 0.1]) { const f = () => { put("thigh", x, hip); put("shin", x, hip - THIGH); }; if (all) f(); else k.move({ t: 3, at: [x, hip, 0], ax: [1, 0, 0], speed: 1, amp: 0.55 * Math.sign(x) }, f); } put("tailL", 0, hip); put("tailR", 0, hip); put("torso", 0, hip + 0.04); put("head", 0, hip + 0.64);
+export function figure(k: Kit, all?: O, dye = COATS[0]) {
+  const coat: O = { c: dye, r: 0.4 }, put = (n: string, x: number, y: number, z = 0) => k.at(x, y, z, () => PIECE[n](k, coat, all)), hip = THIGH + SHIN; for (const x of [-0.1, 0.1]) { const f = () => { put("thigh", x, hip); put("shin", x, hip - THIGH); }; if (all) f(); else k.move({ t: 3, at: [x, hip, 0], ax: [1, 0, 0], speed: 1, amp: 0.55 * Math.sign(x) }, f); } put("tailL", 0, hip); put("tailR", 0, hip); put("torso", 0, hip + 0.04); put("head", 0, hip + 0.64);
   for (const x of [-0.235, 0.235]) { const f = () => { put("upper", x, hip + 0.52); put("fore", x * 1.04, hip + 0.24); }; if (all) f(); else k.move({ t: 3, at: [x, hip + 0.52, 0], ax: [1, 0, 0], speed: 1, amp: -0.45 * Math.sign(x) }, f); }
 }
 export type PilotPose = "stand" | "swim" | "fly" | "glide" | "climb" | "zip" | "ride" | "tube" | "rope" | "mantle";

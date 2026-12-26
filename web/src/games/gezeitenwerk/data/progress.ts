@@ -64,7 +64,7 @@ export const ACHIEVEMENTS: AchieveDef[] = [
   A("a01", "mined", 1), A("a02", "mined", 500), A("a03", "crafted", 50), A("a04", "built", 1), A("a05", "built", 100), A("a06", "built", 500), A("a07", "built", 1500), A("a08", "machines", 10), A("a09", "machines", 50), A("a10", "machines", 150),
   A("a11", "produced", 1000), A("a12", "produced", 10000), A("a13", "produced", 100000), A("a14", "beltlen", 500), A("a15", "beltlen", 5000), A("a16", "power", 100), A("a17", "power", 1000), A("a18", "power", 5000), A("a19", "towers", 1), A("a20", "towers", 3),
   A("a21", "towers", 5), A("a22", "bottles", 1), A("a23", "bottles", 30), A("a24", "bottles", 60), A("a25", "wrecks", 5), A("a26", "wrecks", 24), A("a27", "views", 12), A("a28", "ruins", 7), A("a29", "regions", 7), A("a30", "walked", 10000),
-  A("a31", "dived", 600), A("a32", "glided", 2000), A("a33", "tamed", 1), A("a34", "tamed", 5), A("a35", "springs", 3), A("a36", "fuse", 1), A("a37", "vehicles", 5), A("a38", "donated", 10000), A("a39", "photos", 5), A("a40", "finale", 1),
+  A("a31", "dived", 600), A("a32", "glided", 2000), A("a33", "tamed", 1), A("a34", "tamed", 5), A("a35", "springs", 3), A("a36", "fuse", 1), A("a37", "vehicles", 5), A("a38", "donated", 10000), A("a39", "photos", 5), A("a40", "finale", 1), A("a41", "places", 12), A("a42", "trades", 10),
 ];
 
 /** Rewards for donated value (help parcels for the fleet). */

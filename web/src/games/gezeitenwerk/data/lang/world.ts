@@ -726,4 +726,80 @@ order.s6e|Hoch hinaus|Up and away
 order.s6f|Nachtschein|Night glow
 order.s7e|Ein Lied für den Turm|A song for the tower
 order.s7f|Weiter Strahl|A far beam
+why.wet|Hier steht noch Wasser|There is still water here
+why.sold|Heute schon getauscht|Already swapped today
+ach.a41|Zwölf kleine Orte|Twelve small places
+ach.a42|Stammkundschaft|A regular
+trade.0.n|Ilse vom Sandmarkt|Ilse of the Sand Market
+trade.0.s|„Neunzig Jahre war hier kein Licht, also auch kein Geschäft. Beides holen wir jetzt nach.“|“Ninety years without a light, so ninety years without business. We are making up for both.”
+trade.1.n|Bruno Salzwaage|Bruno Saltscale
+trade.1.s|„Ich wiege ehrlich. Meistens, weil der Nebel zu dicht ist, um zu schummeln.“|“I weigh honestly. Mostly because the fog is too thick for cheating.”
+trade.2.n|Nele Korallenkorb|Nele Coralbasket
+trade.2.s|„Fass alles an. Außer dem Seeigel. Der steht nicht zum Verkauf und weiß das.“|“Touch anything. Except the urchin. It is not for sale, and it knows.”
+trade.3.n|Ole Tiefgang|Ole Deepdraught
+trade.3.s|„Sprich leise. Unter uns schläft jemand Großes und ist guter Laune.“|“Speak softly. Someone large is asleep below us, and in a good mood.”
+trade.4.n|Frida Wolkenfracht|Frida Cloudfreight
+trade.4.s|„Lieferung bis vor die Tür. Bitte Fenster offen lassen, der Ballon hält schlecht an.“|“Delivery to your door. Please leave a window open, the balloon is bad at stopping.”
+place.0.t|Die Uhr der Uhrmacherin|The clockmaker’s clock
+place.0.h|Auf der Bank soll eine Uhr stehen, die seit neunzig Jahren „gleich“ zeigt.|On the Bank there is said to be a clock that has shown “soon” for ninety years.
+place.0.a|Eine große Uhr, allein im Sand. An der Werkbank klemmt ein Zettel: „Bin kurz Ebbe gucken. Uhr geht vor, bitte nicht nachgehen.“ Ihre drei Ringe sind verstellt.|A great clock, alone in the sand. A note is stuck to the workbench: “Gone to look at the ebb. Clock runs ahead, please don’t follow it.” Its three rings are out of place.
+place.0.b|Die Uhr läuft wieder. Sie zeigt keine Stunden, sondern die Zeit, bis jemand heimkommt. Der kleinste Zeiger hat sich gerade ein Stück bewegt.|The clock runs again. It does not show hours but the time until someone comes home. The smallest hand has just moved a little.
+place.1.t|Die Teeküche|The tea kitchen
+place.1.h|In den Korallen kochte jemand Tee für alle, die Nachtschicht hatten. Der Kessel ist noch da.|In the Corals someone made tea for everyone on night shift. The kettle is still there.
+place.1.a|Drei Krüge, ein Kessel, vier Hocker. An der Theke steht: „Der Tee gelingt nur mit genau vier Schöpfern. Wer schätzt, spült.“|Three jugs, a kettle, four stools. The counter reads: “The tea only works with exactly four ladles. Whoever guesses does the dishes.”
+place.1.b|Es dampft. Im Dampf riecht es nach Salz, Minze und einem Abend mit vielen Leuten. Vier Hocker sind auf einmal nicht mehr zu viele.|It steams. The steam smells of salt, mint and an evening with many people. Four stools suddenly do not seem too many.
+place.2.t|Das letzte Postamt|The last post office
+place.2.h|Bei den Rippen stand ein Postamt. Zugestellt wurde nur bei gutem Gewissen.|Near the Ribs stood a post office. It delivered only with a clear conscience.
+place.2.a|Fünf Sendungen liegen noch im Fach. Daneben der Zustellplan, in sehr gerader Schrift.|Five items still lie in the tray. Beside them the delivery plan, in very straight handwriting.
+place.2.q|„Marits Brief vor allem anderen. Was keinen Absender hat, ganz zuletzt, das Paket direkt davor. Und erst zahlen, dann freuen: Rechnungen vor Postkarten.“|“Marit’s letter before all else. Whatever has no sender goes last, the parcel right before it. And pay first, enjoy later: bills before postcards.”
+place.2.o0|Brief an Marit|Letter to Marit
+place.2.o1|Rechnung vom Bäcker|Bill from the baker
+place.2.o2|Postkarte mit Möwe|Postcard with a gull
+place.2.o3|Paket, das tickt|Parcel that ticks
+place.2.o4|Umschlag ohne Absender|Envelope without a sender
+place.2.b|Die Fächer klappen zu, die Wetterfahne dreht sich. Im Umschlag ohne Absender steht nur ein Satz: „Ich habe das Licht gelöscht, und ich würde es wieder tun, nur nicht an diesem Tag.“|The trays snap shut, the weathervane turns. The envelope without a sender holds a single line: “I put out the light, and I would do it again, only not on that day.”
+place.3.t|Der Schrank der Sammlerin|The collector’s cabinet
+place.3.h|Eine Sammlerin bei den Rippen hob alles doppelt auf. Falls eins einsam wird.|A collector near the Ribs kept two of everything. In case one got lonely.
+place.3.a|Zwölf Schubladen, jede mit einem Schild: „Nicht hier.“ Innen liegt immer etwas, zu dem es irgendwo ein zweites gibt.|Twelve drawers, each with a label: “Not here.” Inside there is always something that has a twin somewhere.
+place.3.b|Alle Paare liegen beieinander. Auf dem Boden der letzten Schublade steht: „Danke. Ich habe nur für mich selbst nie ein zweites gefunden.“ Darunter, in anderer Schrift: „Doch.“|All pairs lie together. At the bottom of the last drawer it says: “Thank you. I only never found a second one of myself.” Below, in another hand: “You did.”
+place.4.t|Das warme Bad|The warm bath
+place.4.h|In den Salzgärten badete der alte Salzmeister. Bei jedem Wetter, auch in Sitzungen.|In the Salt Gardens the old salt master took his baths. In any weather, meetings included.
+place.4.a|Eine Badewanne mitten im Salz, dahinter ein Kessel und sehr viele Rohre. Jemand hat sie aus Rache verdreht. Das Handtuch liegt bereit.|A bathtub in the middle of the salt, behind it a boiler and a great many pipes. Someone twisted them out of spite. The towel is ready.
+place.4.b|Es gurgelt, hustet und läuft. Warm! Unter dem Handtuch liegt das Protokoll der letzten Sitzung: „Beschluss: Alles bleibt, wie es ist. Wasser bitte etwas wärmer.“|It gurgles, coughs and runs. Warm! Under the towel lie the minutes of the last meeting: “Resolved: everything stays as it is. Water a little warmer, please.”
+place.5.t|Die Spiegelmacherin|The mirror maker
+place.5.h|Am Hang lebte eine, die dem Licht das Abbiegen beibrachte.|On the Slope lived someone who taught light how to turn corners.
+place.5.a|Spiegel auf Gestellen, ein Kristall, ein Tisch voller Linsen. Der Strahl sucht seinen Weg zur Fassung, aber die Spiegel stehen noch vom letzten Streit.|Mirrors on stands, a crystal, a table full of lenses. The ray looks for its way to the socket, but the mirrors still stand as the last quarrel left them.
+place.5.b|Der Kristall dreht sich und wirft Punkte über den ganzen Hang. Auf der größten Linse klebt ein Zettel: „Für Turm fünf. Er hat bezahlt und sie nie abgeholt.“|The crystal turns and throws dots across the whole slope. A note sticks to the largest lens: “For tower five. He paid and never came for it.”
+place.6.t|Das Wetterhäuschen|The weather hut
+place.6.h|Auf der Krone wurde das Wetter nicht vorhergesagt, sondern begrüßt.|On the Crown the weather was not forecast but greeted.
+place.6.a|Das Wetterbuch liegt offen. Der letzte Sturm ist beschrieben, aber die Zeilen sind durcheinandergeweht.|The weather log lies open. The last storm is described, but the lines have been blown about.
+place.6.q|„Zuerst dreht immer der Wind. Die Möwen merken es vor dem Barometer. Kein Blitz, bevor das Barometer fällt. Und der Regen kommt grundsätzlich zu spät.“|“First the wind always turns. The gulls notice before the barometer. No lightning before the barometer falls. And the rain is late on principle.”
+place.6.o0|Der Wind dreht auf West|The wind turns west
+place.6.o1|Die Möwen verstummen|The gulls fall silent
+place.6.o2|Das Barometer fällt|The barometer falls
+place.6.o3|Der erste Blitz|The first lightning
+place.6.o4|Regen|Rain
+place.6.b|Das Windrad läuft an. Auf der letzten Seite, nur ein Datum und ein Satz: „Klar bis zum Horizont. Vierzig Segel. Schönes Bild.“ Es ist der Tag, an dem alle Lichter ausgingen.|The wind cups start to turn. On the last page, just a date and a sentence: “Clear to the horizon. Forty sails. Lovely sight.” It is the day all the lights went out.
+place.7.t|Die Sternenkugel|The star sphere
+place.7.h|Am Hang steht eine Kugel aus Ringen. Wer sie stellt, weiß, wo oben ist.|On the Slope stands a sphere of rings. Whoever sets it knows which way is up.
+place.7.a|Ringe in Ringen, in der Mitte eine Lampe. Auf der Bank ist eingeritzt: „Ohne Leuchtfeuer sieht man sie wieder. J. H.“|Rings within rings, a lamp at the centre. Scratched into the bench: “Without the beacons you can see them again. J. H.”
+place.7.b|Die Ringe ziehen ihre Bahnen. Es sind keine Planeten. Es sind fünf Türme und ein kleines Boot, das sie nacheinander besucht.|The rings trace their paths. They are not planets. They are five towers and a small boat visiting them one by one.
+place.8.t|Das Boot „Elke“|The boat “Elke”
+place.8.h|Am Rand des Grabens liegt ein Boot, das nur bei Springebbe Luft holt.|At the rim of the Trench lies a boat that only breathes at spring ebb.
+place.8.a|Ein Ruderboot, voll Schlick und Muscheln. Unter der Bank steckt ein Kinderspiel aus zwölf Kärtchen, noch gut lesbar.|A rowing boat, full of silt and shells. Under the seat is a children’s game of twelve cards, still quite legible.
+place.8.b|Auf der letzten Karte steht ein Kindername und dahinter „+ Papa, 3 : 11“. Das Boot war nie verloren. Es wurde nur zu lange nicht abgeholt.|The last card carries a child’s name and after it “+ Dad, 3 : 11”. The boat was never lost. It just waited too long to be picked up.
+place.9.t|Der Keller vom Trockenen Anker|The cellar of the Dry Anchor
+place.9.h|Der Wirt vom Trockenen Anker hatte seinen Keller so nah am Graben, dass nur die Springebbe hineinkam.|The landlord of the Dry Anchor dug his cellar so close to the Trench that only the spring ebb got in.
+place.9.a|Fässer unter einem Gewölbe. Mit Kreide steht an der Wand: „Voss bekommt genau fünf. Nicht vier, da wird er traurig. Nicht sechs, da singt er.“|Barrels under a vault. Chalked on the wall: “Voss gets exactly five. Not four, that makes him sad. Not six, that makes him sing.”
+place.9.b|Hinter dem mittleren Fass liegt die Schiefertafel des Wirts. Alle Namen sind durchgestrichen und bezahlt. Nur einer nicht: „Der Wärter. Hat nie etwas bestellt. Einmal fragen!“|Behind the middle barrel lies the landlord’s slate. All names are crossed out and paid. Only one is not: “The keeper. Never ordered anything. Ask him some time!”
+place.10.t|Die Taucherglocke|The diving bell
+place.10.h|Am Grabenrand steht eine Glocke, die nicht läutet. Man stieg hinein.|At the rim of the Trench stands a bell that does not ring. People climbed inside.
+place.10.a|Eine Taucherglocke am Gestell. Spiegel sollten Tageslicht nach unten schicken, damit sich niemand fürchtet.|A diving bell on its frame. Mirrors were meant to send daylight down so that nobody would be afraid.
+place.10.b|Licht fällt in die Glocke. Innen ist alles voller Striche, einer für jeden Tauchgang, und bei jedem zehnten eine Blume. Es sind sehr viele Blumen.|Light falls into the bell. Inside it is covered in strokes, one for every dive, and a flower for every tenth. There are a great many flowers.
+place.11.t|Der Brunnen im Meer|The well in the sea
+place.11.h|Am Rand des Grabens gibt es einen Süßwasserbrunnen. Leider liegt das Meer darüber. Meistens.|There is a freshwater well at the rim of the Trench. Unfortunately the sea lies on top of it. Mostly.
+place.11.a|Ein Brunnen mit Dach, vierzehn Meter unter der Flut. Die Leitung ist verdreht, seit das Meer kam. Der Eimer hängt noch.|A well with a roof, fourteen metres below the flood. Its pipes have been twisted since the sea came. The bucket still hangs.
+place.11.b|Süßes Wasser, kalt und klar. Im Eimer liegt eine Münze mit einem Wunsch auf Papier, in Wachs gewickelt: „Dass jemand den Brunnen wiederfindet.“|Fresh water, cold and clear. In the bucket lies a coin with a wish on paper, wrapped in wax: “That someone finds the well again.”
+stat.places|Schauplätze gelöst|Places solved
+stat.trades|Tauschgeschäfte|Swaps
 `;
