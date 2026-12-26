@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.272.0 – 2026-12-26
+
+### Neu
+- ABSAUFEN!: Risikostufen Normal, Hoch und Extrem beim Anlegen einer Fahrt: höhere Höchsteinsätze und höhere Rechnungen, gleiche Gewinnchancen.
+- ABSAUFEN!: Jedes Spielzeug im Hafenviertel antwortet, und die Läden dort sind eingerichtet.
+
+### Verbessert
+- ABSAUFEN!: Beim Spielen schwenkt der Blick auf Gerät und Ergebnis. Anzeigen sind ganz im Bild, keine Gäste stehen davor.
+- ABSAUFEN!: Die vier Hallen sind auf Augenhöhe klar zu unterscheiden. Der Text der Enden ist besser lesbar.
+
+### Behoben
+- ABSAUFEN!: Der Korbwurf geht wirklich. Beim Szenenwechsel erscheint nicht mehr fälschlich „Verbindung weg“.
+
 ## 3.271.0 – 2026-12-26
 
 ### Neu

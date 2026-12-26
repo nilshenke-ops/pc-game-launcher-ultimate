@@ -82,3 +82,20 @@ Neue Regel „Risiko“ in „Regeln dieser Fahrt“: Normal, Hoch, Extrem, mit 
 Nachgerechnet: `tests/risk.test.ts` (jede Stufe über 12 Runden schaffbar, seltener als Normal) und die Tabelle „Risikostufen“ in `ABSAUFEN-BALANCE.md`.
 
 Grenze der Rechnung: Die vorsichtige Spielweise (kleine Einsätze) schafft Hoch und Extrem nur noch selten. Das ist gewollt, die Stufen verlangen größere Einsätze.
+
+## 9. Abschluss
+- `npx tsc -b`: ohne Fehler.
+- `npm run lint`: gibt es in diesem Projekt nicht (kein solches Skript, kein Linter eingerichtet). Nicht geprüft.
+- `npx vitest run src/absaufen`: 329 Tests in 26 Dateien, alle bestanden.
+- `npx playwright test -c playwright.absaufen.config.ts`: 39 Tests, alle bestanden.
+- Der erste Browser-Durchlauf fand einen Fehler aus Abschnitt 2: Während der Blick auf das Gerät schwenkte, taten Pfeiltasten und Steuerkreuz nichts. Behoben; wer einen Knopf anwählt, hat sofort die eigene Sicht zurück.
+- Sechs-Personen-Test: läuft jetzt nach allen anderen und allein, mit mehr Zeit je Schritt. Geprüft wird dasselbe wie vorher. Allein starten: `--project=crew --no-deps`.
+
+## Was nicht geprüft werden konnte
+- Kein echtes Handy, iPad oder Controller: alles im Browser mit nachgestellten Größen, Fingern und Controller.
+- Keine Grafikkarte: Ruckeln und Aussehen auf echten Geräten ist offen.
+- Kein Lautsprecher: Ton nur nach Pegel und Auslöser, nicht nach Gehör. Sprachchat nicht mit echten Mikrofonen.
+- Keine zwölf Runden in Echtzeit mit Menschen; Leerlauf und Verständlichkeit nur per Ablauf gemessen.
+- Die Wippe wurde im Browser nur allein ausprobiert, nicht zu zweit.
+- Die Risikostufen sind nur nachgerechnet; ob sie sich richtig anfühlen, zeigt erst das Spielen.
+- Die Live-Seite kann von hier nicht gespielt werden, falls das Netz sie sperrt; geprüft wird dort dann nur, dass die Veröffentlichung durchläuft.
