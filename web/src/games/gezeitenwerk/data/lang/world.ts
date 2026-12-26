@@ -102,7 +102,7 @@ itemd.leuchtextrakt|Reines Algenlicht in fester Form.|Pure algae light in solid 
 itemd.glutzelle|Ein Stück Sommer in einer Dose.|A piece of summer in a tin.
 itemd.prisma|Zerlegt Licht und setzt es neu zusammen.|Takes light apart and puts it back together.
 itemd.leuchtfeuerkern|Damit sieht man eine Insel vom Mond aus.|It lets you see an island from the moon.
-itemd.seegras|Lange weiche Halme. Für Forschung und Drachen.|Long soft blades. For research and kites.
+itemd.seegras|Lange weiche Halme. Für Fasern, Forschung und Drachen.|Long soft blades. For fibre, research and kites.
 itemd.farnwedel|Vom Laternenfarn. Glimmt noch ein wenig.|From the lantern fern. Still glimmers a little.
 itemd.kelpholz|Leicht und biegsam. Gut für Boote.|Light and supple. Good for boats.
 itemd.salzbluete|Wächst nur, wo es weh tut.|Grows only where it hurts.
@@ -296,7 +296,7 @@ bd.bohr3|Die schnellste Bohrung, auch für tiefe Lagen.|The fastest drill, fit f
 bd.solepumpe|Pumpt Sole aus einer Solequelle.|Pumps brine from a brine spring.
 bd.oelheber|Hebt Schieferöl aus dem Boden.|Lifts shale oil from the ground.
 bd.gashaube|Fängt Glutgas über einem Schlot.|Catches ember gas above a vent.
-bd.algengarten|Züchtet Leuchtalgen. Muss im Wasser stehen.|Grows glow algae. Must stand in water.
+bd.algengarten|Züchtet Leuchtalgen, Seegras oder Kelp. Muss im Wasser stehen.|Grows glow algae, sea grass or kelp. Must stand in water.
 bd.ofen|Schmilzt und brennt Rohstoffe.|Smelts and fires raw materials.
 bd.presse|Formt Metall zu Blech, Stäben, Nieten und Draht.|Shapes metal into sheets, rods, rivets and wire.
 bd.mischer|Rührt zwei Stoffe zu etwas Neuem.|Stirs two materials into something new.
@@ -672,4 +672,58 @@ why.aim|Ziel außer Reichweite|Target out of reach
 why.wireaim|Auf eine Maschine oder einen Mast zielen|Aim at a machine or a pole
 why.toobig|Höchstens 32 × 32 m|At most 32 × 32 m
 why.removed|Abgebaut, Material zurück|Dismantled, material returned
+item.faser|Faser|Fibre
+item.tau|Tau|Rope
+item.segeltuch|Segeltuch|Sailcloth
+item.oeltuch|Öltuch|Oilcloth
+item.takelage|Takelage|Rigging
+item.drachensegel|Drachensegel|Kite sail
+item.glockenbronze|Glockenbronze|Bell bronze
+item.klangschale|Klangschale|Singing bowl
+item.stimmgabel|Stimmgabel|Tuning fork
+item.glocke|Nebelglocke|Fog bell
+item.resonator|Resonator|Resonator
+item.glockenspiel|Glockenspiel|Carillon
+item.klarglas|Klarglas|Clear glass
+item.spiegel|Spiegel|Mirror
+item.lichtfaden|Lichtfaden|Light thread
+item.stufenlinse|Stufenlinse|Stepped lens
+item.leuchtglas|Leuchtglas|Glow glass
+item.scheinwerfer|Turmoptik|Tower optics
+itemd.faser|Seegras, geklopft und gekämmt. Der Anfang aller Segel.|Sea grass, beaten and combed. Every sail starts here.
+itemd.tau|Drei Stränge, rechts gedreht. Hält, solange jemand hinschaut.|Three strands, twisted right. It holds as long as someone watches.
+itemd.segeltuch|Dicht gewebt, mit Ösen aus Messing.|Tightly woven, with brass eyelets.
+itemd.oeltuch|Segeltuch, in Teer getränkt. Das Meer bleibt draußen.|Sailcloth soaked in tar. The sea stays outside.
+itemd.takelage|Taue und Blöcke, die schwere Dinge leicht machen.|Ropes and blocks that make heavy things light.
+itemd.drachensegel|Leicht genug für den Wind, zäh genug für die Sturmkrone.|Light enough for the wind, tough enough for the Storm Crown.
+itemd.glockenbronze|Klingt schon, wenn man den Barren fallen lässt.|It rings even when you drop the bar.
+itemd.klangschale|Ein Schlag, und das Watt hört zu.|One strike, and the flats listen.
+itemd.stimmgabel|Gibt den einen Ton vor, an den sich alle halten.|Gives the one note everyone keeps to.
+itemd.glocke|Ruft Schiffe, wenn das Licht nicht reicht.|Calls ships when the light is not enough.
+itemd.resonator|Fängt Töne und gibt sie als Bewegung zurück.|Catches notes and gives them back as motion.
+itemd.glockenspiel|Fünf Glocken, ein Uhrwerk, ein Lied für den Turm.|Five bells, one clockwork, one song for the tower.
+itemd.klarglas|Mit Salz geklärt. Man sieht nur noch, was dahinter ist.|Cleared with salt. You only see what is behind it.
+itemd.spiegel|Poliert, bis ein Funke zurückkommt.|Polished until a spark comes back.
+itemd.lichtfaden|Haarfeines Glas. Licht läuft darin um die Ecke.|Glass as fine as hair. Light runs around corners in it.
+itemd.stufenlinse|In Ringe geschliffen, damit sie leicht bleibt und weit trägt.|Ground in rings, so it stays light and reaches far.
+itemd.leuchtglas|Bewahrt den Schein der Algen auf.|Keeps the shine of the algae.
+itemd.scheinwerfer|Spiegel, Linsen und Leuchtglas in einem Gestell aus Messing.|Mirrors, lenses and glow glass in a brass frame.
+recipe.b_laufwerk|Laufwerk aus Takelage|Rigged drive
+recipe.b_huelle|Druckgehäuse mit Öltuch|Oilcloth pressure housing
+recipe.b_lampe|Spiegellampe|Mirror lamp
+recipe.b_platte|Schaltplatte aus Lichtfaden|Light thread circuit board
+recipe.b_rechner|Klingendes Rechenwerk|Resonant computer
+recipe.b_prisma|Prisma aus Leuchtglas|Glow glass prism
+order.s3f|Das erste Tau|The first rope
+order.s3g|Klarer Blick|A clear view
+order.s4f|Segel setzen|Set the sails
+order.s4g|Der erste Ton|The first note
+order.s4h|Lichtfang|Catching light
+order.s5f|Wetterfest|Weatherproof
+order.s5g|Licht um die Ecke|Light around the corner
+order.s5h|Schwingung|Vibration
+order.s6e|Hoch hinaus|Up and away
+order.s6f|Nachtschein|Night glow
+order.s7e|Ein Lied für den Turm|A song for the tower
+order.s7f|Weiter Strahl|A far beam
 `;

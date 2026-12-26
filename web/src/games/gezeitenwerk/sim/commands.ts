@@ -2,8 +2,8 @@
 import { membersOf } from "./flow";
 import { BUILD, MATERIALS, VEHICLES, type BuildDef } from "../data/buildings";
 import { ITEM_INDEX, ITEMS, isFluid, item } from "../data/items";
-import { REWARDS, RESEARCH, STAGES } from "../data/progress";
-import { HAND, RECIPE } from "../data/recipes";
+import { REWARDS, RESEARCH, STAGES, needs } from "../data/progress";
+import { CROPS, HAND, RECIPE, cropOf } from "../data/recipes";
 import { gone, yieldOf } from "../world/flora";
 import { regionAt, SIZE } from "../world/terrain";
 import { FLOOD, tideAt } from "./env";
@@ -23,7 +23,7 @@ export type Cmd =
   | { t: "line"; def: string; a: End; b: End; col?: number } | { t: "chain"; def: string; pts: End[]; col?: number } | { t: "split"; id: number; def: string; s: number } | { t: "upgradeMany"; ids: number[]; def: string }
   | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number; undo?: boolean } | { t: "removeMany"; ids: number[]; undo?: boolean } | { t: "upgrade"; id: number; def: string }
   | { t: "move"; id: number; x: number; y: number; z: number; rot: number; undo?: boolean }
-  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "net" | "tide" | "rule"; v: unknown; port?: number }
+  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "net" | "tide" | "rule" | "crop"; v: unknown; port?: number }
   | { t: "paint"; id: number; col: number } | { t: "seal"; id: number } | { t: "crank"; id: number; s: number } | { t: "fuse"; id: number }
   | { t: "put"; id: number; item: string; n: number } | { t: "take"; id: number; item: string; n: number } | { t: "slot"; from: number; to: number; half?: boolean } | { t: "sort" } | { t: "trash"; slot: number } | { t: "bar"; i: number; v: string | null }
   | { t: "craft"; id: string; n: number } | { t: "gain"; item: string; n: number; stat?: string } | { t: "eat"; item: string; n: number }
@@ -143,7 +143,7 @@ export function exec(sim: Sim, c: Cmd): Res {
     case "build": {
       const d = BUILD[c.def]; if (d?.kind === "extractor") { const old = [...sim.ents.values()].find((e) => e.node === c.node && BUILD[e.def].kind === "extractor"); if (old) return old.def === c.def ? no("blocked") : exec(sim, { t: "upgrade", id: old.id, def: c.def }); }
       const why = checkBuild(sim, c); if (why) return no(why); const cost = sim.cost(d, c.mat); pay(sim, cost); const e = make(sim, d, c.x, c.y, c.z, c.rot); e.paid = cost; if (c.mat) e.mat = c.mat; if (c.col !== undefined) e.col = c.col; if (c.node !== undefined) e.node = c.node; if (d.kind === "garden" || d.kind === "extractor") e.tempo = 1;
-      if (c.like) for (const k of ["rec", "tempo", "flt", "on", "prio", "text", "set"] as const) if (c.like[k] !== undefined) (e as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(c.like[k])); if (e.rec && !recipeKnown(sim, e.rec)) delete e.rec;
+      if (c.like) for (const k of ["rec", "crop", "tempo", "flt", "on", "prio", "text", "set"] as const) if (c.like[k] !== undefined) (e as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(c.like[k])); if (e.rec && !recipeKnown(sim, e.rec)) delete e.rec;
       insert(sim, e); sim.stat("built"); sim.stat(`b:${d.id}`); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: d.id }); return { ok: true, id: e.id };
     }
     case "line": {
@@ -169,6 +169,7 @@ export function exec(sim: Sim, c: Cmd): Res {
         case "rec": { const r = RECIPE[c.v as string]; if (!r || r.machine !== d.machine || !recipeKnown(sim, r.id)) return no("locked"); if (e.rec === r.id) return yes; for (const s of [e.inp, e.out]) if (s) { for (const k in s) if (!isFluid(k)) sim.give(k, Math.floor(s[k])); } e.inp = {}; e.out = {}; e.prog = 0; e.rec = r.id; sim.stat("recset"); return yes; }
         case "tempo": e.tempo = Math.max(0.25, Math.min(sim.free ? 2 : 1 + sim.effect("tempo"), Number(c.v) || 1)); return yes; case "on": e.on = !!c.v; return yes; case "prio": e.prio = Math.max(1, Math.min(8, Number(c.v) || 1)); return yes; case "set": e.set = Math.max(0, Math.min(1, Number(c.v))); return yes;
         case "flt": e.flt ??= []; for (let i = 0; i < c.port!; i++) e.flt[i] ??= "*"; e.flt[c.port!] = String(c.v); return yes; case "text": e.text = String(c.v).slice(0, 80); return yes; case "name": e.name = String(c.v).slice(0, 40); return yes; case "donate": e.donate = !!c.v; return yes;
+        case "crop": { const v = String(c.v); if (d.kind !== "garden" || !Object.hasOwn(CROPS, v)) return no("locked"); if (cropOf(e) === v) return yes; for (const k in e.out) sim.give(k, Math.floor(e.out[k])); e.out = {}; e.acc = 0; e.crop = v; return yes; }
         case "net": { const n = sim.netOf(e, 0) ?? sim.netOf(e, 1), v = String(c.v).trim().slice(0, 24); if (!n) return no("unknown"); for (const q of membersOf(n)) q.net = v || undefined; return yes; }
         case "tide": e.tide = TIDES.includes(c.v as TideRule) ? (c.v as TideRule) : undefined; return yes; case "rule": { const r = c.v as Rule; e.rule = { src: r.src, tide: TIDES.includes(r.tide!) ? r.tide : undefined, op: r.op === "<" ? "<" : ">", val: Math.max(0, Math.min(100, Math.round(Number(r.val) || 0))), dst: r.dst, act: r.act === "aus" ? "aus" : "an" }; return yes; }
         case "open": e.open = !!c.v; if (d.kind === "dike") sim.wallsDirty = true; sim.ev("gate", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes; case "closed": e.closed = !!c.v; e.shed = false; sim.powerDirty = true; sim.ev("switch", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes;
@@ -186,7 +187,7 @@ export function exec(sim: Sim, c: Cmd): Res {
     case "gain": { const left = add(inv, c.item, c.n); if (left === c.n) return no("bagfull"); if (c.stat) sim.stat(c.stat, c.n - left); return { ok: true, id: c.n - left }; }
     case "eat": return take(inv, c.item, c.n) === c.n ? yes : no("cost");
     case "deliver": { let n = 0; for (const s of [...inv]) if (s && item(s.i).kind !== "gear") { const k = sim.deliver(s.i, count(inv, s.i)); if (k > 0) { take(inv, s.i, k); n += k; } } return n ? { ok: true, id: n } : no("nothing"); }
-    case "tower": { const st = STAGES[p.stage]?.tower; if (!st || st.index !== c.i || p.towers[c.i]) return no("later"); let n = 0; for (const [k, need] of st.items) { const have = p.tower[k] ?? 0, m = Math.min(need - have, count(inv, k)); if (m > 0) { take(inv, k, m); p.tower[k] = have + m; n += m; } } const done = st.items.every(([k, need]) => (p.tower[k] ?? 0) >= need); if (done) { p.towers[c.i] = true; p.tower = {}; const t = sim.geo.sites.towers[c.i]; sim.ev("tower", { n: c.i, x: t.x, y: t.y, z: t.z }); } return n || done ? { ok: true, id: n } : no("nothing"); }
+    case "tower": { const st = STAGES[p.stage]?.tower; if (!st || st.index !== c.i || p.towers[c.i]) return no("later"); let n = 0; const want = needs(p, st); for (const [k, need] of want) { const have = p.tower[k] ?? 0, m = Math.min(need - have, count(inv, k)); if (m > 0) { take(inv, k, m); p.tower[k] = have + m; n += m; } } const done = want.every(([k, need]) => (p.tower[k] ?? 0) >= need); if (done) { p.towers[c.i] = true; p.tower = {}; const t = sim.geo.sites.towers[c.i]; sim.ev("tower", { n: c.i, x: t.x, y: t.y, z: t.z }); } return n || done ? { ok: true, id: n } : no("nothing"); }
     case "donate": { const n = take(inv, c.item, c.n); if (!n) return no("nothing"); sim.donate(c.item, n); for (const r of REWARDS) if (p.donated >= r.value) unlock(sim, [r.unlock]); return yes; }
     case "research": { const r = RESEARCH.find((q) => q.id === c.id); if (!r || p.research.includes(r.id) || (r.need && !p.research.includes(r.need))) return no("locked"); const cost = sim.free ? [] : r.cost; if (lacks(sim, cost).length) return no("cost"); pay(sim, cost); p.research.push(r.id); sim.refreshFx(); if (r.effect.slots) for (let i = 0; i < r.effect.slots; i++) inv.push(null); sim.ev("research", { key: r.id }); return yes; }
     case "alt": { if (!p.altChoice?.includes(c.id)) return no("locked"); p.alts.push(c.id); p.altCredit--; p.altChoice = p.altCredit > 0 ? altChoice(sim) : null; sim.ev("unlock", { key: `r:${c.id}` }); return yes; }

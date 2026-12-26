@@ -1,6 +1,6 @@
 // The factory seen as a stream: who makes what, who needs it, and where it sticks. Reads the simulation, never changes it.
 import { BUILD } from "../data/buildings";
-import { RECIPE } from "../data/recipes";
+import { RECIPE, cropOf } from "../data/recipes";
 import type { Net, Sim } from "./sim";
 import type { Ent, Status } from "./types";
 
@@ -14,7 +14,7 @@ export interface Choke { item: string; why: "none" | "slow" | "way" | Status; en
 
 const work = (sim: Sim, e: Ent): [string, string[], string[]] | null => {
   const d = BUILD[e.def]; if (d.kind === "machine") { const r = e.rec ? RECIPE[e.rec] : null; return r ? [r.id, r.in.map(([k]) => k), r.out.map(([k]) => k)] : null; }
-  if (d.kind === "extractor") { const n = sim.geo.sites.nodes[e.node!]?.item; return n ? [`x:${n}`, [], [n]] : null; } if (d.kind === "garden") return ["x:leuchtalgen", [], ["leuchtalgen"]];
+  if (d.kind === "extractor") { const n = sim.geo.sites.nodes[e.node!]?.item; return n ? [`x:${n}`, [], [n]] : null; } if (d.kind === "garden") return [`x:${cropOf(e)}`, [], [cropOf(e)]];
   if (d.kind === "generator" && d.fuel) { const f = Object.keys(e.inp ?? {}).filter((k) => e.inp![k] > 0 && d.fuel!.some(([q]) => q === k)); if (e.bi && !f.includes(e.bi)) f.push(e.bi); const l = f.length ? f.sort() : [d.fuel[0][0]]; if (d.coolant) l.push(d.coolant[0]); return [`g:${e.def}:${l.join()}`, l, []]; } return null;
 };
 const worker = (sim: Sim) => [...sim.ents.values()].filter((e) => ["machine", "extractor", "garden", "generator"].includes(BUILD[e.def].kind));

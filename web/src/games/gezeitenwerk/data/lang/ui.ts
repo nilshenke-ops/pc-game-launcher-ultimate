@@ -771,4 +771,6 @@ power.peak|Laufen alle Maschinen zugleich, braucht dieses Netz {0} kW. Geliefert
 power.toast.near|{0} ist fast am Limit: {1} von {2} kW|{0} is close to its limit: {1} of {2} kW
 power.toast.over|{0} ist überlastet: {1} kW gebraucht, {2} kW da|{0} is overloaded: {1} kW needed, {2} kW available
 ui.invtouch|Tippe auf einen Platz, um ihn zu wählen, und auf einen zweiten, um zu tauschen. Mit „Teilen“ teilst du einen Stapel.|Tap a slot to choose it and a second one to swap. “Split” halves a stack.
+ui.crop|Was hier wächst|What grows here
+msg.parcel|Dankpaket für „{0}“|Thanks parcel for “{0}”
 `;

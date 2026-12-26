@@ -54,3 +54,8 @@
 - **Überlast** meldet sich ab 90 % der Leistung einmal und erst wieder, nachdem der Bedarf unter 80 % gefallen ist.
 - **Favoriten und zuletzt gebaut** gelten je Gerät, nicht je Spielstand.
 - **Bauen am Handy** blendet Leiste, Ziel und die Tasten für Karte, Rucksack und Abbau aus. Wer baut, braucht den Blick und die große Bestätigen-Taste.
+- **Neue Waren** stehen am Ende der Liste, weil Bänder ihre Ware nach dem Platz in der Liste speichern.
+- **Neue Rezepte:** 18 stellen die neuen Waren her, 6 sind zweite Wege zu bekannten Waren. Diese 6 kommen aus Aufträgen und nicht aus Flaschenpost, damit deren 20 Alternativen vollständig bleiben.
+- **Algengarten** steht jetzt ab Stufe 3 bereit, weil das Segelwerk Seegras braucht.
+- **Liefermengen** sind so gerechnet, dass die mittlere Spielweise das Zeitziel trifft. Der erste Auftrag bleibt klein, Türme wachsen langsamer als Aufträge.
+- **Alte Stände** behalten nur die Mengen der Stufe, in der sie stehen. Neu hinzugekommene Aufträge dieser Stufe gelten mit den neuen Mengen.

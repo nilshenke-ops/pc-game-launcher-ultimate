@@ -7,35 +7,42 @@ const belt = (n: number) => [`band${n}`, `lift${n}`];
 /** unlock ids: a building id, "r:<recipe>", "g:<gear>", "v:<vehicle>" or "f:<feature>" */
 export const STAGES: StageDef[] = [
   { start: ["werkbank", "handkurbel", "bohr1", "ofen", "band1", "bandstuetze", "kiste", "mast1", "r:rosteisen", "r:gruenkupfer", "g:handpickel", "g:laterne"], orders: [
-    o("s0a", { rosteisen: 40 }), o("s0b", { stab: 20, blech: 10 }), o("s0c", { gruenkupfer: 20, draht: 30 }, "lift1"), o("s0d", { rosteisen: 60, niete: 40 }, "wandhaken"),
+    o("s0a", { rosteisen: 40 }), o("s0b", { stab: 50, blech: 26 }), o("s0c", { gruenkupfer: 50, draht: 75 }, "lift1"), o("s0d", { rosteisen: 150, niete: 100 }, "wandhaken"),
   ] },
   { start: ["presse", "r:blech", "r:stab", "r:niete", "r:draht", "r:kalkmoertel"], orders: [
-    o("s1a", { blech: 40 }, "torfkessel", "laternenmast"), o("s1b", { stab: 60, niete: 60 }, "teiler", "sammler"), o("s1c", { kalkmoertel: 40 }, "fundament8", "fundament4", "rampe1", "rampe2", "wand", "treppe", "leiter", "schild"),
-    o("s1d", { draht: 120, niete: 120 }, "annahme", "schalter"), o("s1e", { schwarztorf: 60, blech: 60 }, "r:torfkoks", "bandwand", "gelaender"),
-  ], tower: { index: 0, items: [["rosteisen", 80], ["draht", 60], ["kalkmoertel", 40]] } },
+    o("s1a", { blech: 210 }, "torfkessel", "laternenmast"), o("s1b", { stab: 300, niete: 300 }, "teiler", "sammler"), o("s1c", { kalkmoertel: 210 }, "fundament8", "fundament4", "rampe1", "rampe2", "wand", "treppe", "leiter", "schild"),
+    o("s1d", { draht: 650, niete: 650 }, "annahme", "schalter"), o("s1e", { schwarztorf: 300, blech: 300 }, "r:torfkoks", "bandwand", "gelaender"),
+  ], tower: { index: 0, items: [["rosteisen", 180], ["draht", 140], ["kalkmoertel", 90]] } },
   { start: ["montage", "r:zahnrad", "r:gehaeuse", "r:spule", "r:glas"], orders: [
-    o("s2a", { gehaeuse: 20 }, "windsegel", "steg", "pfahlbau"), o("s2b", { zahnrad: 40, glas: 30 }, "pegelmesser", "halbwand", "halbfenster", "doppeltuer", "g:schlickschuhe", "g:farbspritze", "fensterwand", "torwand", "r:laufwerk"),
-    o("s2c", { laufwerk: 8 }, "wagenstation", "v:wagen"), o("s2d", { spule: 40 }, ...belt(2), "g:echolot"), o("s2e", { gehaeuse: 30, kalkmoertel: 80 }, "dorflager", "dach", "flachdach", "saeule", "rampe4", "rundsaeule", "rundfenster", "giebel", "bogentor", "vordach", "laufsteg", "wandlampe"),
+    o("s2a", { gehaeuse: 190 }, "windsegel", "steg", "pfahlbau"), o("s2b", { zahnrad: 400, glas: 290 }, "pegelmesser", "halbwand", "halbfenster", "doppeltuer", "g:schlickschuhe", "g:farbspritze", "fensterwand", "torwand", "r:laufwerk"),
+    o("s2c", { laufwerk: 75 }, "wagenstation", "v:wagen"), o("s2d", { spule: 400 }, ...belt(2), "g:echolot"), o("s2e", { gehaeuse: 290, kalkmoertel: 750 }, "dorflager", "dach", "flachdach", "saeule", "rampe4", "rundsaeule", "rundfenster", "giebel", "bogentor", "vordach", "laufsteg", "wandlampe"),
   ] },
-  { start: ["mischer", "r:schwarzstahl", "r:traeger", "r:linse"], orders: [
-    o("s3a", { schwarzstahl: 120 }, "bohr2", "speicher"), o("s3b", { traeger: 40 }, "gleis", "bahnhof", "gleissignal", "v:zug", "mast2", "querbalken", "spant8", "spant16", "hochsaeule", "hallenwand"), o("s3c", { laufwerk: 25, spule: 50 }, "f:blaupausen", "schaltglocke", "g:harpunenseil", "r:tidenmotor"),
-    o("s3d", { traeger: 60, kalkmoertel: 150 }, ...belt(3), "balkon", "balkonecke", "haengelampe"), o("s3e", { linse: 25 }, "r:signallampe", "seilstation", "v:gondel", "g:segelschirm", "hallenfenster", "giebelfenster", "glasdach", "glasflach", "sheddach", "firstlaterne"),
-  ], tower: { index: 1, items: [["traeger", 40], ["linse", 10], ["spule", 40]] } },
-  { start: ["rohr1", "rohrkreuz", "solepumpe", "destille", "r:lauge", "tank"], orders: [
-    o("s4a", { traeger: 50, gehaeuse: 40 }, "oelheber", "r:leichtoel", "r:harz", "rohrpumpe", "ventil", "v:tankwagen"), o("s4b", { tidenmotor: 10 }, "tidenrad", "regenbecken"), o("s4c", { harz: 40 }, "deich", "schleusentor", "schoepfwerk"),
-    o("s4d", { glas: 120, gehaeuse: 40 }, "g:taucherglocke", "algengarten"), o("s4e", { signallampe: 10, harz: 30 }, "akku", "prioschalter", "seilrutsche"),
-  ], tower: { index: 2, items: [["tidenmotor", 6], ["signallampe", 10], ["harz", 40]] } },
-  { start: ["reaktion", "feinwerk", "r:dichtmasse", "r:schaltplatte"], orders: [
-    o("s5a", { dichtmasse: 60 }, "kapselband", "f:druckausbau", "r:druckgehaeuse", "rohr2"), o("s5b", { schaltplatte: 60 }, "filterweiche", "prioweiche", "ueberlauf", "r:rechenwerk"), o("s5c", { druckgehaeuse: 12 }, "hafen", "v:kahn"),
-    o("s5d", { rechenwerk: 6 }, "oelturbine", "rohrpost"), o("s5e", { signallampe: 25, tidenmotor: 15 }, "blitzfaenger", "r:leuchtextrakt"),
+  { start: ["mischer", "r:schwarzstahl", "r:traeger", "r:linse", "algengarten", "r:faser", "r:tau", "r:klarglas"], orders: [
+    o("s3f", { tau: 280 }, "r:segeltuch", "r:takelage"), o("s3g", { klarglas: 400 }, "r:spiegel", "r:lichtfaden", "r:stufenlinse"),
+    o("s3a", { schwarzstahl: 850 }, "bohr2", "speicher"), o("s3b", { traeger: 280 }, "gleis", "bahnhof", "gleissignal", "v:zug", "mast2", "querbalken", "spant8", "spant16", "hochsaeule", "hallenwand"), o("s3c", { laufwerk: 170, spule: 350 }, "f:blaupausen", "schaltglocke", "g:harpunenseil", "r:tidenmotor"),
+    o("s3d", { traeger: 400, kalkmoertel: 1000 }, ...belt(3), "balkon", "balkonecke", "haengelampe"), o("s3e", { linse: 170 }, "r:signallampe", "seilstation", "v:gondel", "g:segelschirm", "hallenfenster", "giebelfenster", "glasdach", "glasflach", "sheddach", "firstlaterne"),
+  ], tower: { index: 1, items: [["traeger", 110], ["linse", 26], ["spule", 110]] } },
+  { start: ["rohr1", "rohrkreuz", "solepumpe", "destille", "r:lauge", "tank", "r:glockenbronze", "r:klangschale", "r:stimmgabel"], orders: [
+    o("s4f", { segeltuch: 700, takelage: 230 }, "r:b_laufwerk"), o("s4g", { klangschale: 700 }, "r:glocke"), o("s4h", { spiegel: 450, stufenlinse: 170 }, "r:b_lampe"),
+    o("s4a", { traeger: 550, gehaeuse: 450 }, "oelheber", "r:leichtoel", "r:harz", "rohrpumpe", "ventil", "v:tankwagen"), o("s4b", { tidenmotor: 110 }, "tidenrad", "regenbecken"), o("s4c", { harz: 450 }, "deich", "schleusentor", "schoepfwerk"),
+    o("s4d", { glas: 1400, gehaeuse: 450 }, "g:taucherglocke"), o("s4e", { signallampe: 110, harz: 350 }, "akku", "prioschalter", "seilrutsche"),
+  ], tower: { index: 2, items: [["tidenmotor", 20], ["signallampe", 35], ["harz", 140], ["glocke", 14]] } },
+  { start: ["reaktion", "feinwerk", "r:dichtmasse", "r:schaltplatte", "r:oeltuch", "r:resonator"], orders: [
+    o("s5f", { oeltuch: 700 }, "r:b_huelle"), o("s5g", { lichtfaden: 3600 }, "r:b_platte"), o("s5h", { resonator: 270, stimmgabel: 700 }, "r:b_rechner"),
+    o("s5a", { dichtmasse: 1100 }, "kapselband", "f:druckausbau", "r:druckgehaeuse", "rohr2"), o("s5b", { schaltplatte: 1100 }, "filterweiche", "prioweiche", "ueberlauf", "r:rechenwerk"), o("s5c", { druckgehaeuse: 210 }, "hafen", "v:kahn"),
+    o("s5d", { rechenwerk: 110 }, "oelturbine", "rohrpost"), o("s5e", { signallampe: 450, tidenmotor: 270 }, "blitzfaenger", "r:leuchtextrakt"),
   ] },
-  { start: ["g:druckanzug", "r:mondsilber", "g:klangstab"], orders: [
-    o("s6a", { rechenwerk: 10, druckgehaeuse: 15 }, "bohr3"), o("s6b", { mondsilber: 60 }, ...belt(4), "drachenport", "v:drachen"), o("s6c", { leuchtextrakt: 120 }, "gashaube", "r:glutzelle"), o("s6d", { tidenmotor: 40, traeger: 150 }, "hochregal"),
-  ], tower: { index: 3, items: [["druckgehaeuse", 20], ["mondsilber", 40], ["rechenwerk", 6]] } },
+  { start: ["g:druckanzug", "r:mondsilber", "g:klangstab", "r:leuchtglas", "r:drachensegel"], orders: [
+    o("s6e", { drachensegel: 140 }, "r:glockenspiel"), o("s6f", { leuchtglas: 1100 }, "r:scheinwerfer"),
+    o("s6a", { rechenwerk: 140, druckgehaeuse: 220 }, "bohr3"), o("s6b", { mondsilber: 850 }, ...belt(4), "drachenport", "v:drachen"), o("s6c", { leuchtextrakt: 1700 }, "gashaube", "r:glutzelle"), o("s6d", { tidenmotor: 550, traeger: 2200 }, "hochregal"),
+  ], tower: { index: 3, items: [["druckgehaeuse", 75], ["mondsilber", 150], ["rechenwerk", 22], ["resonator", 30]] } },
   { start: ["leuchtkammer", "r:prisma"], orders: [
-    o("s7a", { prisma: 12 }, "glutschacht"), o("s7b", { glutzelle: 12 }, "r:leuchtfeuerkern"), o("s7c", { rechenwerk: 30, leuchtextrakt: 200 }), o("s7d", { leuchtfeuerkern: 2 }),
-  ], tower: { index: 4, items: [["leuchtfeuerkern", 3], ["mondsilber", 60], ["linse", 40]] } },
+    o("s7e", { glockenspiel: 150 }), o("s7f", { scheinwerfer: 150 }, "r:b_prisma"),
+    o("s7a", { prisma: 220 }, "glutschacht"), o("s7b", { glutzelle: 220 }, "r:leuchtfeuerkern"), o("s7c", { rechenwerk: 550, leuchtextrakt: 3600 }), o("s7d", { leuchtfeuerkern: 35 }),
+  ], tower: { index: 4, items: [["leuchtfeuerkern", 12], ["mondsilber", 260], ["linse", 170], ["glockenspiel", 4], ["scheinwerfer", 8]] } },
 ];
+/** what an order or tower ("t0" … "t4") asks for in this save: a stage already begun keeps its old amounts */
+export const needs = (p: { keep?: Record<string, [string, number][]> }, x: { id?: string; index?: number; items: [string, number][] }): [string, number][] => p.keep?.[x.id ?? `t${x.index}`] ?? x.items;
 
 export type Branch = "erkundung" | "fabrik" | "komfort";
 export interface ResearchDef { id: string; branch: Branch; row: number; need?: string; cost: [string, number][]; effect: Partial<Record<Effect, number>> }

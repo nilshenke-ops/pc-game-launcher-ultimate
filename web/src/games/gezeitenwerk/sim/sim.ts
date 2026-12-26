@@ -2,8 +2,8 @@
 import { Cover } from "../world/cover";
 import { BUILD, build, costOf, type BuildDef } from "../data/buildings";
 import { ITEMS, ITEM_INDEX, isFluid, item } from "../data/items";
-import { RECIPE, type RecipeDef } from "../data/recipes";
-import { RESEARCH, STAGES, type Effect } from "../data/progress";
+import { CROPS, RECIPE, cropOf, type RecipeDef } from "../data/recipes";
+import { RESEARCH, STAGES, needs, type Effect } from "../data/progress";
 import { Basins, type Geo } from "../world/geo";
 import { CELL, cellOf } from "../world/terrain";
 import { rngNext } from "../world/noise";
@@ -19,7 +19,7 @@ export interface Net { id: number; gens: Ent[]; bats: Ent[]; uses: Ent[]; prios:
 export interface PipeNet { id: number; fluid?: string; amount: number; cap: number; ents: Ent[]; head: number; outs: [Ent, number][]; flow: number; /** all that ever went in */ tot: number }
 /** what a gauge on a belt or pipe has seen; not part of the saved game */
 export interface Gauge { line: Ent | null; n: number; last: number; /** per minute, one value every five seconds */ hist: number[] }
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const GRID = 16;
 const gkey = (x: number, z: number) => Math.floor(x / GRID) * 4096 + Math.floor(z / GRID);
 
@@ -205,7 +205,7 @@ export class Sim {
   /** gives goods to the open orders; returns how many were needed */
   deliver(name: string, n: number): number {
     const p = this.g.prog; let left = n; const st = STAGES[p.stage];
-    if (st) for (const o of st.orders) { if (p.done.includes(o.id)) continue; const w = o.items.find(([k]) => k === name); if (!w) continue; const h = (p.orders[o.id] ??= {}), k = Math.min(left, w[1] - (h[name] ?? 0)); if (k > 0) { h[name] = (h[name] ?? 0) + k; left -= k; } }
+    if (st) for (const o of st.orders) { if (p.done.includes(o.id)) continue; const w = needs(p, o).find(([k]) => k === name); if (!w) continue; const h = (p.orders[o.id] ??= {}), k = Math.min(left, w[1] - (h[name] ?? 0)); if (k > 0) { h[name] = (h[name] ?? 0) + k; left -= k; } }
     if (p.endless && left > 0) { const w = p.endless.items.find(([k]) => k === name); if (w) { const k = Math.min(left, w[1] - (p.endless.have[name] ?? 0)); if (k > 0) { p.endless.have[name] = (p.endless.have[name] ?? 0) + k; left -= k; } } }
     if (n > left) this.stat("delivered", n - left); return n - left;
   }
@@ -272,7 +272,7 @@ export class Sim {
           while (e.prog >= 1) { for (const [k, c] of r.cout) { out[k] = (out[k] ?? 0) + c; this.make(k, c); } e.made = (e.made ?? 0) + 1; const rest = e.prog - 1; if (this.canStart(e, r)) { this.begin(e, r); e.prog = Math.max(rest, 1e-9); } else { e.prog = 0; break; } } } else e.st = "nopower"; }
       }
     } else { // drills, pumps, algae gardens
-      const id = d.kind === "garden" ? "leuchtalgen" : this.geo.sites.nodes[e.node!]?.item, rate = d.kind === "garden" ? d.rate! * (e.tempo ?? 1) * (weatherNow(this.g).id === "leuchtschauer" ? 2 : 1) : this.drillRate(e);
+      const id = d.kind === "garden" ? cropOf(e) : this.geo.sites.nodes[e.node!]?.item, rate = d.kind === "garden" ? CROPS[cropOf(e)] * (e.tempo ?? 1) * (weatherNow(this.g).id === "leuchtschauer" ? 2 : 1) : this.drillRate(e);
       if (!id) e.st = "norecipe"; else if ((out[id] ?? 0) >= (isFluid(id) ? 60 : 20)) e.st = "full";
       else { kw = this.recipeKw(e); const n = this.netAt.get(e.id * 2); if (this.free || (n && n.ok)) { e.st = "run"; const q = (rate / 60) * DT * this.pace(e) * (this.free ? 1 : n!.ratio); if (isFluid(id)) { out[id] = (out[id] ?? 0) + q; this.make(id, q); } else { e.acc = (e.acc ?? 0) + q; if (e.acc >= 1) { const w = Math.floor(e.acc + 1e-9); e.acc -= w; out[id] = (out[id] ?? 0) + w; this.make(id, w); } } e.prog = ((e.prog ?? 0) + DT * 0.4) % 1; } else e.st = "nopower"; }
     }

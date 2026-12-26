@@ -115,6 +115,15 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Handy: 48-px-Ziele in den geprüften Fenstern gemessen, eigenes Baulayout hoch und quer (390 × 844 und 844 × 390 gesehen)
   - [ ] nur in nachgestellten Bildschirmgrößen geprüft, nicht auf einem echten Handy
 - [ ] Phase 8 Inhalt, Balance, Story
+  - [x] 18 neue Waren und 24 neue Rezepte in Segelwerk, Klangwerk und Lichtwerk (Modelle gesehen, je zwei Verwendungen in `tests/balance.test.ts`)
+  - [x] Algengarten züchtet nach Wahl Leuchtalgen, Seegras oder Kelpholz (Test)
+  - [x] Balance-Simulator mit drei Spielertypen, neue Liefermengen in `BALANCE.md` (Rechenmodell, nicht mit echten Spielern gemessen)
+  - [x] laufende Aufträge alter Stände behalten ihre Mengen (Spielstand Version 4, Test)
+  - [x] Dankpakete nach jedem Drittel eines Auftrags ab Stufe 2 (Test)
+  - [ ] Vorkommen „fest“ oder „gemischt“ bei neuer Welt
+  - [ ] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe
+  - [ ] Turmreparatur als Höhepunkt, bleibendes Licht
+  - [ ] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm
 - [ ] Phase 9 Klang
 - [ ] Phase 10 Leistung und voller Testlauf
 - [ ] Phase 11 Mehrspieler

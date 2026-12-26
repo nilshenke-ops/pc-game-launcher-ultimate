@@ -20,7 +20,7 @@ export function registerPanels() { Object.assign(PANELS, BUILD_PANELS, WORLD_PAN
 export const needs = (c: PanelCtx, cost: [string, number][], have?: (k: string) => number) => div("row wrap", cost.map(([k, n]) => { const has = have ?? ((q: string) => count(c.g.sim.g.player.inv, q) + (c.g.sim.g.depot[q] ?? 0)), v = c.live.text(() => `${num(Math.min(has(k), 99999))}/${num(n)}`, "num"), e = h("span", { class: "need", title: t(`item.${k}`) }, c.g.icons.item(k, "ic s"), v); c.live.cls(e, "miss", () => has(k) < n); return e; }));
 export const rates = (c: PanelCtx, r: RecipeDef, k = 1) => div("row wrap", side(c, r.in, k), sym("right", "dim"), side(c, r.out, k));
 const side = (c: PanelCtx, l: [string, number][], k: number) => l.map(([i, n]) => h("span", { class: "need", title: t(`item.${i}`) }, c.g.icons.item(i, "ic s"), span("num", `${num(n * k, 1)}`)));
-export const recipeName = (id: string) => (id.startsWith("a_") ? t(`recipe.${id}`) : t(`item.${id}`));
+export const recipeName = (id: string) => (/^[ab]_/.test(id) ? t(`recipe.${id}`) : t(`item.${id}`));
 export function tabs(list: [string, string][], cur: string, pick: (k: string) => void) { const box = div("tabs", list.map(([k, n]) => { const b = btn(k === cur ? "on" : "", () => pick(k), n); b.setAttribute("aria-pressed", String(k === cur)); return b; }));
   // on low screens the row scrolls sideways: keep the chosen tab in view and fade the side that goes on
   const mark = () => { box.classList.toggle("l", box.scrollLeft > 4); box.classList.toggle("r", box.scrollLeft + box.clientWidth < box.scrollWidth - 4); }; box.addEventListener("scroll", mark, { passive: true });

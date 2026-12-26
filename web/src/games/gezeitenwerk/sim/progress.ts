@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, STAGES } from "../data/progress";
+import { ACHIEVEMENTS, STAGES, needs } from "../data/progress";
 import { ALTS, RECIPES } from "../data/recipes";
 import { ITEMS } from "../data/items";
 import { RADIO } from "../data/story";
@@ -11,11 +11,15 @@ import type { Sim } from "./sim";
 export const orderDone = (sim: Sim, id: string) => sim.g.prog.done.includes(id);
 export function unlock(sim: Sim, ids: string[]) { for (const u of ids) if (!sim.g.prog.unlocked.includes(u)) { sim.g.prog.unlocked.push(u); sim.ev("unlock", { key: u }); } }
 
+/** after each third of an order the lighthouse keeper sends something back */
+export const parcel = (stage: number, id: string, k: number): [string, number][] => (k ? [["perle", 1 + (stage >> 1)]] : id.charCodeAt(2) % 2 ? [["wrackteil", 1 + (stage >> 1)]] : [["salzbluete", 4 + stage], ["farnwedel", 6 + stage]]);
+
 /** once per second: finished orders, stages, radio, achievements */
 export function stepProgress(sim: Sim) {
   const p = sim.g.prog, st = STAGES[p.stage], tick = sim.g.tick;
   if (st && sim.g.mode !== "frei") {
-    for (const o of st.orders) if (!p.done.includes(o.id) && o.items.every(([k, n]) => (p.orders[o.id]?.[k] ?? 0) >= n)) { p.done.push(o.id); unlock(sim, o.unlock); sim.ev("order", { key: o.id }); }
+    for (const o of st.orders) if (!p.done.includes(o.id) && needs(p, o).every(([k, n]) => (p.orders[o.id]?.[k] ?? 0) >= n)) { p.done.push(o.id); unlock(sim, o.unlock); sim.ev("order", { key: o.id }); }
+    if (p.stage >= 2) for (const o of st.orders) { const l = needs(p, o), got = (p.parcels ??= {})[o.id] ?? 0, part = l.reduce((a, [k, n]) => a + Math.min(1, (p.orders[o.id]?.[k] ?? 0) / n), 0) / l.length; if (got < 2 && part >= (got + 1) / 3 && !p.done.includes(o.id)) { p.parcels[o.id] = got + 1; for (const [k, n] of parcel(p.stage, o.id, got)) sim.give(k, n); sim.ev("parcel", { key: o.id }); } }
     if (st.orders.every((o) => p.done.includes(o.id)) && (!st.tower || p.towers[st.tower.index])) { p.stage++; const nx = STAGES[p.stage]; if (nx) unlock(sim, nx.start); sim.ev("stage", { n: p.stage }); }
   }
   if (p.endless && p.endless.items.every(([k, n]) => (p.endless!.have[k] ?? 0) >= n)) { p.donated += p.endless.level * 2000; sim.stat("bigorders"); p.endless = bigOrder(sim, p.endless.level + 1); sim.ev("bigorder", { n: p.endless.level }); }
