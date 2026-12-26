@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.267.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.
+- Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.
+- Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.
+
+### Verbessert
+- Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen.
+
 ## 3.266.0 – 2026-12-26
 
 ### Neu
