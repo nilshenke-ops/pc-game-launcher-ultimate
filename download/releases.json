@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.267.0",
+    "date": "2026-12-26",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion.exe",
+    "size": 175934178,
+    "sha256": "f3c79786d2a07de5099b75a47d1da7c4963956cac02dd3d0b9be997e6bd509e5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.267.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion-3.267.0-win-x64.zip",
+      "size": 152572357,
+      "sha256": "c6a614b472f637eaed229a8062265789154a2adc4a1c3a2cc627299bee9f4c45"
+    },
+    "notes": "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk. · Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen. · Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.",
+    "changes": {
+      "neu": [
+        "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.",
+        "Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.",
+        "Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket."
+      ],
+      "verbessert": [
+        "Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen."
+      ],
+      "behoben": []
+    },
+    "signature": "ZtzJPkQAeWhmE2c4PTggvlA8WoZrRcENzLDthW/AosLBU6lCbpXdm0DiLG+9uDI+7B/32S+QG7YJvsxe92eCOA=="
+  },
+  {
     "version": "3.266.0",
     "date": "2026-12-26",
     "channel": "stable",
@@ -1446,33 +1474,5 @@
       ]
     },
     "signature": "uL4MLStTXJdF2tKgk6+qEKh2QDySd1ycOydcTmKN+Fa7ZA/CD/lSv3egtC7DCjFxDVlX2rUg61FgleDcKEydKw=="
-  },
-  {
-    "version": "3.219.0",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.219.0/PCGameLauncherCompanion.exe",
-    "size": 130665774,
-    "sha256": "e592adc5bedcba9ac8645e12300de673b65c783f79fa173cfc73d8ad80e622da",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.219.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.219.0/PCGameLauncherCompanion-3.219.0-win-x64.zip",
-      "size": 124809467,
-      "sha256": "59e4c85dff6fe2bb2cee6928ea08edbd98bc43cf0794eb2286292484cd4ee7e5"
-    },
-    "notes": "**Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen. · **Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder.",
-    "changes": {
-      "neu": [
-        "**Nullpegel:** Freunde lassen sich jetzt auch direkt aus „Freunde & Gruppe“ ins Spiel einladen."
-      ],
-      "verbessert": [
-        "**Nullpegel online:** Geht der Gastgeber oder schläft sein Gerät ein, läuft das Match nach wenigen Sekunden auf einem anderen Gerät weiter, mit gleichem Spielstand, Geld und gleicher Ausrüstung. Vorher war es zu Ende. Kommt der Gastgeber zurück, bekommt er seine Figur wieder."
-      ],
-      "behoben": [
-        "**Nullpegel online:** Nach dem Einsteigen konnten die eigenen Eingaben beim Gastgeber dauerhaft etwas zu spät ankommen."
-      ]
-    },
-    "signature": "Gnppt+fVRCR2PYtj2JuUxQm7KimeiG4wiP3Ykl8DDSn6rsbQFLDy4ewnMSqlFquUzVED+k384JQ6EN7liG2m4A=="
   }
 ]

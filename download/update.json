@@ -1,31 +1,28 @@
 {
-  "version": "3.266.0",
+  "version": "3.267.0",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.266.0/PCGameLauncherCompanion.exe",
-  "size": 175919842,
-  "sha256": "af87fe315a5ef04f4f03e9f0ae9a3ec3d5202256fe1336e68aca0c7a055fe50f",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion.exe",
+  "size": 175934178,
+  "sha256": "f3c79786d2a07de5099b75a47d1da7c4963956cac02dd3d0b9be997e6bd509e5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.266.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.266.0/PCGameLauncherCompanion-3.266.0-win-x64.zip",
-    "size": 152562690,
-    "sha256": "c2f45867e9d321f25ede79e65135c0c4ba9282d9768c272c09485f9313766169"
+    "fileName": "PCGameLauncherCompanion-3.267.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion-3.267.0-win-x64.zip",
+    "size": 152572357,
+    "sha256": "c6a614b472f637eaed229a8062265789154a2adc4a1c3a2cc627299bee9f4c45"
   },
-  "notes": "Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass. · Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung. · Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.",
+  "notes": "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk. · Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen. · Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.",
   "changes": {
     "neu": [
-      "Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass.",
-      "Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung.",
-      "Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.",
-      "Gezeitenwerk: Eigene Bauansicht für Handys, hochkant und quer, mit großer Taste zum Hinstellen."
+      "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.",
+      "Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.",
+      "Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket."
     ],
     "verbessert": [
-      "Gezeitenwerk: Alle Fenster im Stil einer Seekarte, mit größerer Schrift, besserem Kontrast und größeren Tasten auf Touch-Geräten.",
-      "Gezeitenwerk: Steht eine Maschine still, nennt ihr Fenster die Ursache und die Lösung und verfolgt die fehlende Ware bis zur Quelle.",
-      "Gezeitenwerk: Leere Fenster sagen dir, was du als Nächstes tun kannst."
+      "Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen."
     ],
     "behoben": []
   },
-  "signature": "lvUDqYpMnh6hkW+udBdpNmO8SbM8WBnd3u1EcmK3qhfwqgv+cOL2z8xQaGfrfQGZ0O06qGB2duJvb9Feztv1lw=="
+  "signature": "ZtzJPkQAeWhmE2c4PTggvlA8WoZrRcENzLDthW/AosLBU6lCbpXdm0DiLG+9uDI+7B/32S+QG7YJvsxe92eCOA=="
 }
