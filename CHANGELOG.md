@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.269.2 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: Die Zahltag-Tafel zieht die Rechnung nach dem Hebel nicht mehr ein zweites Mal ab. Übrig und nächste Rechnung bleiben richtig stehen.
+
 ## 3.269.1 – 2026-12-26
 
 ### Behoben
