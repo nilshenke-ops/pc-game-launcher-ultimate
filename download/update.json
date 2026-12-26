@@ -1,26 +1,27 @@
 {
-  "version": "3.270.0",
+  "version": "3.271.0",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.270.0/PCGameLauncherCompanion.exe",
-  "size": 182036194,
-  "sha256": "9ec2fa0ed8f81b13abc8d880c07e642ece18362c8ce6ed869e149a898a0345f4",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.271.0/PCGameLauncherCompanion.exe",
+  "size": 182087906,
+  "sha256": "62231e7a3dbf2bc19560bec7de23fb74e598a1d41873a8b9b182705951230056",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.270.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.270.0/PCGameLauncherCompanion-3.270.0-win-x64.zip",
-    "size": 158250059,
-    "sha256": "f028c275cc3e044e4bbcee62a98a35bbf0c0c6d8eeabd24db334183c495d4d32"
+    "fileName": "PCGameLauncherCompanion-3.271.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.271.0/PCGameLauncherCompanion-3.271.0-win-x64.zip",
+    "size": 158268118,
+    "sha256": "0c981fa66b0ee046ebac0020d75be9052e283eca02e5b9bdd865d22097f73521"
   },
-  "notes": "Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet.",
+  "notes": "Gezeitenwerk: Zusammen spielen. Bis zu vier Personen bauen in einer Welt. Im Pausenmenü „Zusammen spielen“ wählen, Welt öffnen und den Code oder Link verschicken. · Gezeitenwerk: Mitspieler sind mit Namen und Mantelfarbe zu sehen, auch auf Kompass und Karte. Markierungen sieht jeder. · Gezeitenwerk: Der Gastgeber legt fest, wer abreißen darf, und kann Mitspieler entfernen. Die Welt und alle Rucksäcke werden bei ihm gespeichert.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet."
+    "neu": [
+      "Gezeitenwerk: Zusammen spielen. Bis zu vier Personen bauen in einer Welt. Im Pausenmenü „Zusammen spielen“ wählen, Welt öffnen und den Code oder Link verschicken.",
+      "Gezeitenwerk: Mitspieler sind mit Namen und Mantelfarbe zu sehen, auch auf Kompass und Karte. Markierungen sieht jeder.",
+      "Gezeitenwerk: Der Gastgeber legt fest, wer abreißen darf, und kann Mitspieler entfernen. Die Welt und alle Rucksäcke werden bei ihm gespeichert.",
+      "Gezeitenwerk: Reißt die Verbindung ab, geht es nach kurzer Zeit am selben Ort weiter. Ohne Server erscheint eine klare Meldung, und allein läuft alles wie bisher."
     ],
-    "behoben": [
-      "Gezeitenwerk: Nach einem Wechsel der Grafikstufe baute sich das Bild endlos neu auf. Das konnte den Browser zum Absturz bringen."
-    ]
+    "verbessert": [],
+    "behoben": []
   },
-  "signature": "UeBCyEthfkXzgyO8iXPeQJnKHMDiAr6dI8jq2tB7cda7DQ+QZ0p73VGR213dIdlu+vN5ZHb7XnfE7n5zxkguBg=="
+  "signature": "wErco2A6Co1hIO3qSM8GlwXMhNhy0gNP9+p/bwRT3K0LYUMAEjh9OLV0lZyNH0EFVufV1lLdqn+Hy94Nj71/dg=="
 }
