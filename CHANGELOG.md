@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.265.4 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.
+- ABSAUFEN!: Am Handy ist „Alles setzen“ beim Krabbenrennen wieder sichtbar.
+
 ## 3.265.3 – 2026-12-26
 
 ### Behoben

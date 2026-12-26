@@ -221,6 +221,19 @@
 }
 /* the rules of a trip on a low screen: "done" stays in reach while the list scrolls */
 @media (max-height: 560px) { .absaufen .ab-rulesheet > [data-testid="rules-done"] { position: sticky; bottom: 0; flex: none; z-index: 1; box-shadow: 0 8px 0 6px rgba(15, 58, 67, .97); } }
+/* a long word for "all in" does not fit a round chip: it gets its own row */
+.absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) { grid-column: 1 / -1; width: auto; aspect-ratio: auto; min-height: 34px; border-radius: 14px; grid-auto-flow: column; align-content: center; gap: 8px; }
+.absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) b, .absaufen .ab-table .ab-steps .ab-chip-all:has(b.ab-long) small { font-size: 15px; letter-spacing: 0; }
+/* five- and six-figure chips in the later halls */
+.absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) b.ab-long { font-size: 11px; letter-spacing: -.5px; white-space: nowrap; }
+/* long names (other languages): the picks never push each other off the plate */
+.absaufen .ab-table .ab-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .absaufen .ab-table .ab-picks-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.absaufen .ab-table .ab-pick b { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .absaufen .ab-table .ab-picks-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .absaufen .ab-table .ab-picks .ab-pick { min-height: 0; padding: 2px 2px 3px; gap: 0; } .absaufen .ab-table .ab-pick-dot { width: 16px; height: 16px; } .absaufen .ab-table .ab-pick-dot svg { width: 10px; height: 10px; }
+  .absaufen .ab-table .ab-steps .ab-chip:not(.ab-chip-all) { width: 48px; justify-self: center; border-width: 3px; } .absaufen .ab-table .ab-steps .ab-chip-all { min-height: 34px; }
+}
 /* controller: the focused element must be visible at any time */
 .absaufen.ab-is-pad :is(button, input, summary, a):focus { outline: 4px solid #FFE3A3; outline-offset: 3px; } .absaufen.ab-is-pad .ab-check input:focus + i { outline: 4px solid #FFE3A3; outline-offset: 3px; }
 /* phones and tablets: landscape only */
@@ -360,11 +373,11 @@
 /* beside the mirror there is no room for the title; the step at the side already names the window */
 .absaufen .ab-mirror .ab-harbour > header h2 { font-size: 0; } .absaufen .ab-shade:not(.ab-sitting) > .ab-harbour { height: min(620px, 100%); }
 /* the plate on the pier shows the same three steps */
-.absaufen .ab-steps { display: flex; gap: 6px; list-style: none; } .absaufen .ab-steps button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 12px 4px 5px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(246, 231, 200, .1); cursor: pointer; font-weight: 700; white-space: nowrap; } .absaufen .ab-steps .ab-now { background: var(--cream); color: var(--ink); } .absaufen .ab-steps .ab-done:not(b) { opacity: .75; }
+.absaufen .ab-waysteps { display: flex; gap: 6px; list-style: none; } .absaufen .ab-waysteps button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 12px 4px 5px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(246, 231, 200, .1); cursor: pointer; font-weight: 700; white-space: nowrap; } .absaufen .ab-waysteps .ab-now { background: var(--cream); color: var(--ink); } .absaufen .ab-waysteps .ab-done:not(b) { opacity: .75; }
 @media (max-width: 900px), (max-height: 560px) {
   .absaufen .ab-harbour { grid-template-columns: 158px minmax(0, 1fr); gap: 6px 14px; } .absaufen .ab-harbour > header h2 { display: block; font-size: 20px; } .absaufen .ab-harbour > .ab-harbour-nav { gap: 3px; } .absaufen .ab-harbour-nav :is(ol, ul) { gap: 3px; } .absaufen .ab-harbour-nav > p { display: none; } .absaufen .ab-harbour-nav ul { margin-top: 6px; padding-top: 6px; border-top: 2px solid rgba(217, 164, 65, .45); }
   .absaufen .ab-harbour .ab-harbour-nav button, .absaufen .ab-harbour .ab-harbour-nav ul button { min-height: 44px; padding: 2px 7px 3px; gap: 8px; font-size: 15px; } .absaufen .ab-harbour .ab-harbour-nav ul button { font-size: 14px; } .absaufen .ab-step { width: 26px; height: 26px; font-size: 14px; } .absaufen .ab-harbour > header .ab-marks small { display: none; } .absaufen .ab-harbour > header .ab-main { min-height: 42px; padding-inline: 12px; font-size: 16px; }
-  .absaufen .ab-steps button { min-height: 44px; padding: 2px 9px 3px 4px; gap: 5px; font-size: 14px; }
+  .absaufen .ab-waysteps button { min-height: 44px; padding: 2px 9px 3px 4px; gap: 5px; font-size: 14px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   /* the order and its buttons stand beside the speech, nothing has to be scrolled */
