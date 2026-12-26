@@ -5,11 +5,12 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ITEMS } from "../../shared/balance";
 import { deskAt, LEAN, tablesAt, type Level } from "../../shared/level";
 import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
-import { deskKey, deskOf, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
+import { deskKey, deskOf, FIELD_GAMES, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
 import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
 import { isSimple } from "../settings";
 import { setUi, ui } from "../store";
 import { DeskView, plateAt } from "./desk";
+import { sightOf } from "./frame";
 import type { InputManager } from "./input";
 import type { TableView, ViewCtx } from "./tableview";
 
@@ -33,6 +34,43 @@ export class Play {
   /** leans the eyes over the console so that fingers find its keys */ lean = new THREE.Vector3(); private leaning = false;
   constructor(private h: PlayHost, scene: THREE.Object3D) { this.frame = new THREE.Mesh(new THREE.BufferGeometry(), this.frameMat); this.frame.renderOrder = 12; this.frame.visible = false; scene.add(this.frame); }
 
+  // ───────────────────────── watching your own round ─────────────────────────
+  private shot: { table: string; taken: boolean; yaw: number; pitch: number } | null = null;
+  /** 0 = through your own eyes, 1 = in front of the device */ shotK = 0; private shotOf = "";
+  private eyes = new THREE.Vector3(); private sightPos = new THREE.Vector3(); private sightQuat = new THREE.Quaternion();
+  /** Your stake is on its way: something of yours happens on this table. */
+  private mine(t: TableState): boolean { return t.bets.some((b) => b.pid === ui().you) && (t.state === "running" || t.state === "show" || (t.state === "betting" && !FIELD_GAMES.includes(t.game))); }
+  private watchRound(dt: number, on: boolean) {
+    const i = this.h.input, t = on && this.near ? this.table(this.near) : undefined, mine = !!t && this.mine(t), a = this.shot;
+    if (mine && a?.table !== t!.id) this.shot = { table: t!.id, taken: false, yaw: i.yaw, pitch: i.pitch };
+    else if (a && (!mine || a.table !== t?.id)) { // over: the eyes go back to the button, so that the next round is one press
+      this.shot = null;
+      if (!a.taken && on && a.table === this.near) this.main();
+    }
+    const b = this.shot;
+    if (b) {
+      if (this.turn) { b.yaw = i.yaw; b.pitch = i.pitch; } // the page itself is still turning the head
+      else if (Math.abs(i.yaw - b.yaw) + Math.abs(i.pitch - b.pitch) > 0.035 || i.mx || i.mz) b.taken = true;
+      this.shotOf = b.table;
+    }
+    const el = document.querySelector(".absaufen"), watching = !!b && !b.taken && !isSimple();
+    el?.classList.toggle("ab-watching", watching && !this.boiling());
+    this.shotK = Math.max(0, Math.min(1, this.shotK + dt * (b && !b.taken && !isSimple() ? 2.2 : -3.5)));
+  }
+  /** While you watch the boiler there is one thing left to press; the hint says so. */
+  exit(): { table: string; label: string } | null {
+    if (!this.shot || this.shot.taken || !this.boiling()) return null;
+    const h = this.byId("a1"); return h ? { table: h.table, label: this.label(h) } : null;
+  }
+  private boiling(): boolean { return !!this.shot && this.table(this.shot.table)?.game === "boiler"; }
+  /** Lays the view in front of the device over the normal one. */
+  frameShot(camera: THREE.PerspectiveCamera) {
+    const v = this.shotK > 0 ? this.h.views.get(this.shotOf) : undefined; if (!v?.spot.game) return;
+    const k = this.shotK * this.shotK * (3 - 2 * this.shotK);
+    this.eyes.copy(camera.position);
+    sightOf(v.spot.game, v.root.position, camera, this.sightPos, this.sightQuat, v.top());
+    camera.position.lerp(this.sightPos, k); camera.quaternion.slerp(this.sightQuat, k);
+  }
   /** Consoles for all tables of the level. */
   build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); for (const [id, v] of this.h.views) if (v.spot.game) this.desks.set(id, new DeskView(ctx, v.spot.game, v.root)); }
 
@@ -100,12 +138,13 @@ export class Play {
     const s = ui().state, c = this.h.camera, list = on && s ? this.around() : [], simple = isSimple();
     this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
     if ((this.kept -= dt) < 0) { this.kept = 0.4; this.remember(); }
+    this.watchRound(dt, on && !!s && s.phase === "round");
     if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; if (this.turn.t <= 0) this.turn = null; }
     if (this.grip) {
       this.grip.t += dt; const i = this.h.input, g = this.grip, move = Math.abs(i.yaw - g.yaw) + Math.abs(i.pitch - g.pitch), k = Math.min(1, g.t * 2.2 + move * 1.5), desk = this.desks.get(g.hot.table);
       if (desk) desk.grip = { id: g.hot.spot.id, k }; const v = this.h.views.get(g.hot.table); if (v) v.grip = { id: g.hot.spot.id, k }; this.h.reach(g.hot.at, true);
     }
-    this.hot = !list.length || (simple && !this.grip) ? null : this.grip?.hot ?? this.find(c.position, D.set(0, 0, -1).applyQuaternion(c.quaternion), 1.12);
+    this.hot = !list.length || (simple && !this.grip) || (this.shot && !this.shot.taken) ? null : this.grip?.hot ?? this.find(c.position, D.set(0, 0, -1).applyQuaternion(c.quaternion), 1.12);
     this.rim(dt);
     for (const [id, d] of this.desks) {
       const v = this.h.views.get(id)!, t = this.table(id); if (!t || !v.root.visible) continue;
@@ -169,8 +208,17 @@ export class Play {
   /** A digit, C or the mouse wheel anywhere at the table. */
   key(id: string): boolean { if (isSimple()) return false; const h = this.byId(id); if (!h) return false; this.tap(h); return true; }
   /** The main button of the table you stand at, for people who only have one key. */
-  main(): boolean { const h = this.byId("a1") ?? this.byId("a2") ?? this.byId("press"); if (!h) return false; this.gaze(h.at); return true; }
-  private gaze(at: THREE.Vector3) { const c = this.h.camera.position; this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
+  main(): boolean {
+    const h = this.byId("a1") ?? this.byId("a2") ?? this.byId("press"); if (!h) return false;
+    if (this.shot && !this.shot.taken) {
+      // at the boiler there is only one thing left to do while you watch the gauge: get out; anywhere else one press gives you your own eyes back
+      if (this.boiling()) { if (this.shotK >= 1) this.tap(h); return true; }
+      this.shot.taken = true;
+    }
+    this.gaze(h.at); return true;
+  }
+  private gaze(at: THREE.Vector3) { const c = this.shotK > 0 ? this.eyes : this.h.camera.position; // while the view stands in front of the device, the head is still where the eyes are
+    this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
   /** Arrow keys and the cross of a controller: on to the next thing in this direction (0 left, 1 up, 2 right, 3 down). */
   jump(dir: number): boolean {
     if (isSimple() || !this.near) return false;

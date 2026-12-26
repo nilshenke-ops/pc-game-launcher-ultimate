@@ -18,6 +18,7 @@
 .absaufen .ab-side { position: absolute; z-index: 3; left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); max-width: min(300px, calc(50vw / var(--z) - 190px)); pointer-events: none; }
 .absaufen .ab-now-on, .absaufen .ab-side .ab-happy { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; padding: 5px 12px 6px; background: rgba(16, 32, 43, .82); border-radius: 12px; font-size: 15px; line-height: 1.2; } .absaufen .ab-now-on svg { flex: none; color: var(--brass); } .absaufen .ab-now-on b { margin-left: auto; font-variant-numeric: tabular-nums; color: #FFE3A3; white-space: nowrap; } .absaufen .ab-now-on.ab-done { background: #1C5B3C; }
 .absaufen .ab-happy { align-self: start; padding: 2px 12px 3px; background: var(--brass); color: var(--ink); font-weight: 700; border-radius: 10px; }
+.absaufen.ab-watching .ab-prompt { visibility: hidden; }
 .absaufen.ab-reading :is(.ab-prompt, .ab-notes, .ab-side, .ab-board) { visibility: hidden; }
 .absaufen .ab-cash { position: absolute; left: calc(100% + 12px); top: 0; display: grid; gap: 2px; pointer-events: none; }
 .absaufen .ab-cash li { display: flex; align-items: center; gap: 7px; width: max-content; font-size: 20px; font-weight: 700; line-height: 1.1; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; animation: ab-fly 2.6s cubic-bezier(.2, 1.4, .4, 1) both; } .absaufen .ab-cash b { font-size: 31px; font-variant-numeric: tabular-nums; } .absaufen .ab-plus b { color: #7DF0A4; } .absaufen .ab-minus b { color: #FF8468; }

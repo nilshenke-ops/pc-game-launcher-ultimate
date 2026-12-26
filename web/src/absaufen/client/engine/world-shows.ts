@@ -343,6 +343,8 @@ export abstract class WorldShows extends WorldHands {
     } else this.leanTo.set(0, 0, 0);
     this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean).add(this.play.lean);
     c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
+    this.play.frameShot(c);
+    if (this.play.shotK > 0.25 && this.hands) this.hands.root.visible = false;
     this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying && !this.load(), hoist: !!this.load(), emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
   }
   protected updateHarbour(s: GameState | null, dt: number) {

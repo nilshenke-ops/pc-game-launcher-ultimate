@@ -89,7 +89,7 @@ export abstract class TableView {
     this.sign.position.y = signY; this.sign.set(gameName(spot.game));
     this.big = new TextSprite({ size: 0.4, depthTest: false }); this.big.renderOrder = 5;
     this.big.position.y = Math.min(2.15, bigY); this.big.visible = false;
-    this.who = new TextSprite({ size: 0.17 }); this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
+    this.who = new TextSprite({ size: 0.17, depthTest: false }); this.who.renderOrder = 10; this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
     this.root.add(this.sign, this.big, this.who);
     this.crown(spot, signY);
     const [, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.58;
@@ -172,6 +172,8 @@ export abstract class TableView {
     this.showScreen(t);
   }
   private screen: Board;
+  /** How high the big display above the table reaches, while it is there. */
+  top(): number { return this.screen.mesh.visible ? this.screen.mesh.position.y + 0.34 : 0; }
   /** Huge over every running game: the factor and what it can bring. */
   private showScreen(t: TableState) {
     const v = screenOf(t); this.screen.mesh.visible = !!v; this.sign.visible = !v; if (!v) return; // the screen takes the place of the sign

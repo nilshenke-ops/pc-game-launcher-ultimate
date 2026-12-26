@@ -141,6 +141,8 @@ export abstract class WorldHands extends WorldMotion {
       const v = weight * (1.5 + dot) / (0.6 + d);
       if (v > score) { score = v; best = make(); }
     };
+    const out = this.play.exit();
+    if (out) { if (u.focus?.id !== out.table || u.focus.label !== out.label) setUi({ focus: { kind: "table", id: out.table, label: out.label } }); return; }
     const hot = this.play.hot;
     if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
     const P = T.prompts, free = !u.carrying, load = this.load();
