@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.269.2",
+    "date": "2026-12-26",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion.exe",
+    "size": 182035682,
+    "sha256": "7d6fe1d6e46c22d5a96c21c5e44424055c693e416202805b7f626eb52c4696a8",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.269.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion-3.269.2-win-x64.zip",
+      "size": 158246768,
+      "sha256": "cc0f52ea5735c7f2e6c192f460ec5134bb6e875a7cabfdfa65f4a29134020c27"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "ABSAUFEN!: Die Zahltag-Tafel zieht die Rechnung nach dem Hebel nicht mehr ein zweites Mal ab. Übrig und nächste Rechnung bleiben richtig stehen."
+      ]
+    },
+    "signature": "c4VAANeKQxM2UIUgGJq8O0fv2H+a5zK+jlU8BctJVu6zLO9A1U/zA9qC7ecP8mIwZ3wgeK2xWia6sOOhWe8uFQ=="
+  },
+  {
     "version": "3.269.1",
     "date": "2026-12-26",
     "channel": "stable",
@@ -1428,37 +1452,5 @@
       ]
     },
     "signature": "atGvFAZ3cU65ONwP/d5AzDBJgAncMRMxjrbHlXkElFTnKKfrNBTxsePtV7qQnqkE+gjoLWhynCVcoG0UtTEASw=="
-  },
-  {
-    "version": "3.222.0",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion.exe",
-    "size": 130686074,
-    "sha256": "415e65f9a7d19e960874e1bdfa04219a7f93d67135b6f6cc1c64e8dae7217e6d",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.222.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.222.0/PCGameLauncherCompanion-3.222.0-win-x64.zip",
-      "size": 124829652,
-      "sha256": "64f55b4ecb1d8dafa927a23ad7a0f2aa4481111ee0a9c63e0683ba4829ec5e78"
-    },
-    "notes": "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast. · **Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen. · **Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben.",
-    "changes": {
-      "neu": [
-        "**Nullpegel, Kaufen:** Knöpfe „Wie letzte Runde“ und „Automatisch“, dazu die Anzeige, wie viel Geld du nächste Runde mindestens hast.",
-        "**Nullpegel, Kaufzeit:** Im Startbereich kannst du noch die ersten 5 Sekunden der Runde kaufen.",
-        "**Nullpegel, Beute:** Ausgeschaltete lassen auch ihre teuerste Boje und die Werkzeugrolle fallen. Bojen kannst du mit der Fallenlassen-Taste weitergeben."
-      ],
-      "verbessert": [
-        "**Nullpegel, Geld:** Ein Sieg senkt die Verlustprämie nur um eine Stufe, die Verteidigung bekommt 50 Taler je ausgeschaltetem Gegner.",
-        "**Nullpegel, Resonator:** Zum Abschalten musst du ihn ansehen. Die Druckwelle läuft um Mauern herum und wird dabei schwächer.",
-        "**Nullpegel, Handy:** Das Kaufmenü passt quer und hochkant auf den Bildschirm."
-      ],
-      "behoben": [
-        "**Nullpegel, Hochformat:** Die Munition verdeckt das Geld nicht mehr."
-      ]
-    },
-    "signature": "DwLyk+GYQ1wCCC4KOrIQmMvEpX9rNP6cI/IGUnijs1SCf56yyVCFIJmF4EoNH7y5ey9sfjXZg5h75gd+lDChCg=="
   }
 ]

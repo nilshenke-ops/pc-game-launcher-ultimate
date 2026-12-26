@@ -1,27 +1,24 @@
 {
-  "version": "3.269.1",
+  "version": "3.269.2",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.1/PCGameLauncherCompanion.exe",
-  "size": 182035170,
-  "sha256": "c7d1e21667a50b8710646a88011690ce5bf78f75923a9cc99059ee093f7f1c0b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion.exe",
+  "size": 182035682,
+  "sha256": "7d6fe1d6e46c22d5a96c21c5e44424055c693e416202805b7f626eb52c4696a8",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.269.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.1/PCGameLauncherCompanion-3.269.1-win-x64.zip",
-    "size": 158248739,
-    "sha256": "2776c988a137e87f8e33a3d11205a2d87cd6d9b626c1c3ba4a52d8eb061d7cbe"
+    "fileName": "PCGameLauncherCompanion-3.269.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion-3.269.2-win-x64.zip",
+    "size": 158246768,
+    "sha256": "cc0f52ea5735c7f2e6c192f460ec5134bb6e875a7cabfdfa65f4a29134020c27"
   },
-  "notes": "ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken."
-    ],
+    "verbessert": [],
     "behoben": [
-      "ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.",
-      "ABSAUFEN!: Am Handy passt das Einsatzfenster beim Krabbenrennen samt „Alles setzen“, eigenem Betrag und Tischlimit auf den Bildschirm."
+      "ABSAUFEN!: Die Zahltag-Tafel zieht die Rechnung nach dem Hebel nicht mehr ein zweites Mal ab. Übrig und nächste Rechnung bleiben richtig stehen."
     ]
   },
-  "signature": "db1KBAr/uQgPzr3q7uAcuuWWynIbLq4G11z/75Kq24Sni5L/pSG4H5EYeVona1/6xn71xDqKSMFqXc1I+9Pl1w=="
+  "signature": "c4VAANeKQxM2UIUgGJq8O0fv2H+a5zK+jlU8BctJVu6zLO9A1U/zA9qC7ecP8mIwZ3wgeK2xWia6sOOhWe8uFQ=="
 }
