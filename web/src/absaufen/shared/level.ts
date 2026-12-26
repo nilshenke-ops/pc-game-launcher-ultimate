@@ -201,6 +201,8 @@ export const HARBOUR = {
   seesaw: { x: 2.2, z: 6.4, half: 1.7 },
   /** the stern lies at the quay, the bow points to the steamer */ boat: { x0: 8.9, x1: 11.3, z0: 20.2, z1: 24.8 }, /** the lit door the boat is heading for */ steamer: { x: 11.6, z: 57 },
   crate: { x: 0.6, z: -9.4 },
+  /** one thing to lay hands on in every house, in the order of HOUSES: stamp, shop bell, hat stand, steam valve */
+  touch: [{ x: -11.2, z: -7.7 }, { x: 0.6, z: -7.7 }, { x: 8.0, z: -7.7 }, { x: 11.6, z: -7.7 }],
   /** the alcoves of the toys: fishing off the quay, the can stall, the lighthouse */
   fishing: { x: -10, z: 19.3 }, cans: { x: -16.6, z: 4 }, lighthouse: { x: -14, z: -17 },
 } as const;

@@ -8,7 +8,7 @@ import type { VoiceLink } from "./engine/voice";
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
 export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools";
-export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
+export type FocusKind = "touch" | "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 

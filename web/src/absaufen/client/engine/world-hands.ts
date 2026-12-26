@@ -73,6 +73,7 @@ export abstract class WorldHands extends WorldMotion {
           case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
           case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
           case "horn": send({ t: "interact", target: "horn" }); return;
+          case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
           case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
@@ -184,6 +185,7 @@ export abstract class WorldHands extends WorldMotion {
       const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
+      H.touch.forEach((at, i) => test(at.x, 0, at.z, 1.7, 0.35, 0.35, 1.15, () => ({ kind: "touch", id: String(i), label: P.touch[i] })));
       test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
       if (this.body.y < 1) RESIDENTS.forEach((r, i) => test(r.x, 0, r.z, i === 0 ? 3.3 : 1.9, 0.3, 0.3, 1.2, () => ({ kind: "talk", id: String(i), label: fmt(P.neighbour, { name: T.quarter.names[i] }) })));
       test(H.fishing.x, 0, H.fishing.z, 2.2, 1.2, 0.4, 1, () => ({ kind: "fish", id: "1", label: !this.floats.has(u.you) ? P.cast : this.floats.get(u.you)!.bite ? P.pullIn : P.waitFish }));

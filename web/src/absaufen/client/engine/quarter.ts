@@ -22,6 +22,92 @@ function ground(k: Kit) {
   for (const x of [-12.2, 14]) for (let i = 0; i < 20; i++) k.box(0.55, 0.04, 6, x - 5.6 + i * 0.6, -0.002, -16.6, i % 2 ? "#7E5640" : "#6F4A38"); // back lane
 }
 
+/** A wall to hang things on: `x` runs along it, `z` out into the room. */
+function onWall(k: Kit, h: House, side: "left" | "right" | "back", draw: (len: number) => void) {
+  const mz = (h.z0 + h.z1) / 2;
+  if (side === "left") k.to(h.x0 + 0.3, 0, mz - 0.3, Math.PI / 2); else if (side === "right") k.to(h.x1 - 0.3, 0, mz - 0.3, -Math.PI / 2); else k.to((h.x0 + h.x1) / 2, 0, h.z0 + 0.3);
+  draw(side === "back" ? h.x1 - h.x0 - 0.6 : h.z1 - h.z0 - 1.4); k.to();
+}
+/** A small round table for the thing of the house that can be touched. */
+const stand = (k: Kit, i: number) => { const at = HARBOUR.touch[i]; k.to().cyl(0.3, 0.3, 0.06, at.x, 0.92, at.z, WOOD, "matte", 18).cyl(0.05, 0.05, 0.9, at.x, 0.45, at.z, DARK).cyl(0.2, 0.24, 0.05, at.x, 0.03, at.z, DARK, "matte", 16); };
+const files = (k: Kit, x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.box(0.42, 0.09, 0.32, x + Math.sin(i * 2.3) * 0.04, 0.05 + i * 0.095, z + Math.cos(i * 1.7) * 0.03, [W, "#E4C9A0", "#B23A48", W, "#2E7F95"][i % 5], "matte", 0, Math.sin(i * 3.1) * 0.22); };
+/** Muräne, framed: a long green head with spectacles and a fur collar. */
+function portrait(k: Kit, x: number, y: number, s: number) {
+  k.box(0.72 * s, 0.9 * s, 0.05, x, y, 0.03, GOLD, "brass").box(0.6 * s, 0.78 * s, 0.02, x, y, 0.065, "#4A2245")
+    .ball(0.17 * s, x, y - 0.17 * s, 0.08, W, "matte", 1.4, 0.55, 0.3).cyl(0.085 * s, 0.11 * s, 0.26 * s, x, y - 0.03 * s, 0.08, "#4F8A45", "matte", 12).ball(0.14 * s, x + 0.02 * s, y + 0.14 * s, 0.09, "#4F8A45", "matte", 1.25, 1, 0.45)
+    .box(0.13 * s, 0.022 * s, 0.01, x + 0.09 * s, y + 0.08 * s, 0.16, INK);
+  for (const e of [-0.05, 0.08]) k.ball(0.035 * s, x + e * s, y + 0.18 * s, 0.15, "#FFFFFF").ball(0.017 * s, x + e * s, y + 0.18 * s, 0.18, INK).ring(0.052 * s, 0.008, x + e * s, y + 0.18 * s, 0.18, GOLD, "brass", 0);
+}
+function gear(k: Kit, x: number, y: number, r: number, color: string) {
+  k.cyl(r, r, 0.08, x, y, 0.07, color, "brass", 22, Math.PI / 2).cyl(r * 0.3, r * 0.3, 0.12, x, y, 0.08, INK, "matte", 12, Math.PI / 2);
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; k.box(r * 0.3, r * 0.34, 0.08, x + Math.sin(a) * r * 1.08, y + Math.cos(a) * r * 1.08, 0.07, color, "brass", 0, 0, -a); }
+}
+/** A dressed dummy on a pole. */
+function dummy(k: Kit, x: number, coat: string, tie: string, hat: string, tall: number) {
+  k.cyl(0.2, 0.24, 0.05, x, 0.03, 0.45, DARK, "matte", 16).cyl(0.035, 0.035, 0.75, x, 0.4, 0.45, WOOD).cyl(0.17, 0.27, 0.72, x, 1.1, 0.45, coat, "matte", 14).box(0.1, 0.42, 0.03, x, 1.18, 0.69, W, "matte", -0.1).box(0.05, 0.28, 0.03, x, 1.16, 0.71, tie, "matte", -0.1);
+  for (const s of [-1, 1]) k.cyl(0.06, 0.07, 0.6, x + s * 0.27, 1.1, 0.45, coat, "matte", 10, 0, 0, s * 0.22);
+  k.ball(0.14, x, 1.6, 0.45, "#E4C9A0").cyl(0.22, 0.22, 0.03, x, 1.72, 0.45, hat, "matte", 18).cyl(0.13, 0.13, tall, x, 1.72 + tall / 2, 0.45, hat, "matte", 16).cyl(0.135, 0.135, 0.05, x, 1.77, 0.45, tie, "matte", 16);
+}
+const INSIDE: Record<House["id"], (k: Kit, h: House) => void> = {
+  office(k, h) { // paper everywhere, her own portraits and a clock that reminds you
+    for (const side of ["left", "right"] as const) onWall(k, h, side, (len) => {
+      for (const y of [0.9, 1.6]) { k.box(len, 0.05, 0.36, 0, y, 0.18, WOOD); for (let i = 0; i < 5; i++) { const x = -len / 2 + 0.3 + i * ((len - 0.6) / 4); for (let n = 0; n < 2 + ((i * 3 + (y > 1 ? 1 : 0)) % 3); n++) k.box(0.34, 0.075, 0.28, x + Math.sin(n * 2.1) * 0.03, y + 0.065 + n * 0.078, 0.18, [W, "#E4C9A0", "#B23A48", "#2E7F95"][(n + i) % 4], "matte", 0, Math.sin(n + i) * 0.2); } }
+      files(k, -len / 2 + 0.3, 0.3, 7); files(k, len / 2 - 0.35, 0.34, 4);
+      portrait(k, side === "left" ? -0.6 : 0.6, 2.45, 0.9);
+    });
+    onWall(k, h, "back", (len) => {
+      portrait(k, -len / 2 + 0.9, 2.1, 1.25); portrait(k, -len / 2 + 2.0, 2.35, 0.8);
+      const x = len / 2 - 1.1; // the clock
+      k.cyl(0.46, 0.46, 0.08, x, 2.25, 0.05, GOLD, "brass", 28, Math.PI / 2).cyl(0.39, 0.39, 0.02, x, 2.25, 0.1, W, "matte", 28, Math.PI / 2).box(0.035, 0.28, 0.02, x, 2.37, 0.13, INK).box(0.2, 0.035, 0.02, x + 0.09, 2.25, 0.13, INK);
+      for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; k.box(0.03, 0.06, 0.01, x + Math.sin(a) * 0.32, 2.25 + Math.cos(a) * 0.32, 0.12, INK, "matte", 0, 0, -a); }
+      files(k, x + 0.2, 0.35, 10); files(k, x - 0.4, 0.3, 6);
+    });
+    stand(k, 0); const t = HARBOUR.touch[0]; k.box(0.22, 0.015, 0.16, t.x - 0.14, 0.958, t.z + 0.12, W);
+  },
+  shop(k, h) { // ropes, nets, barrels and a pair of scales beside the shelf with the goods
+    onWall(k, h, "left", (len) => {
+      for (let i = 0; i <= 8; i++) k.box(0.02, 1.5, 0.02, -len / 2 + 0.2 + i * 0.2, 1.7, 0.06, "#D9C08A", "matte", 0, 0, 0.5).box(0.02, 1.5, 0.02, -len / 2 + 0.2 + i * 0.2, 1.7, 0.07, "#D9C08A", "matte", 0, 0, -0.5);
+      for (const [x, y] of [[0.5, 2.1], [1.2, 1.5]] as const) k.ring(0.24, 0.045, x, y, 0.1, "#D9B16A", "matte", 0).ring(0.16, 0.045, x, y, 0.12, "#C58A50", "matte", 0).ring(0.09, 0.04, x, y, 0.13, "#D9B16A", "matte", 0);
+      for (const x of [-len / 2 + 0.45, -len / 2 + 1.15]) k.cyl(0.28, 0.24, 0.66, x, 0.33, 0.4, "#B67B45", "matte", 16).ring(0.285, 0.022, x, 0.55, 0.4, INK).ring(0.27, 0.022, x, 0.12, 0.4, INK);
+    });
+    onWall(k, h, "right", (len) => {
+      k.box(len - 0.4, 0.06, 0.4, 0, 1.0, 0.22, WOOD);
+      k.cyl(0.03, 0.03, 0.4, -0.5, 1.22, 0.22, GOLD, "brass").box(0.7, 0.03, 0.03, -0.5, 1.42, 0.22, GOLD, "brass");
+      for (const s of [-0.32, 0.32]) k.cyl(0.15, 0.1, 0.05, -0.5 + s, 1.2, 0.22, GOLD, "brass", 16).box(0.008, 0.2, 0.008, -0.5 + s, 1.32, 0.22, INK);
+      for (let i = 0; i < 4; i++) k.cyl(0.09, 0.09, 0.2, 0.2 + i * 0.24, 1.13, 0.22, [CORAL, SEA, GOLD, "#3D6FB5"][i], "matte", 14).cyl(0.092, 0.092, 0.03, 0.2 + i * 0.24, 1.25, 0.22, W, "matte", 14);
+      for (const x of [-0.8, 0, 0.8]) k.cyl(0.012, 0.012, 0.3, x, 2.45, 0.2, INK).cyl(0.1, 0.13, 0.22, x, 2.2, 0.2, GOLD, "brass", 8).ball(0.08, x, 2.2, 0.2, LIGHT, "glow");
+    });
+    stand(k, 1);
+  },
+  wardrobe(k, h) { // dressed dummies and a board full of hats
+    onWall(k, h, "left", (len) => { dummy(k, -len / 2 + 0.55, "#27497A", CORAL, INK, 0.34); dummy(k, len / 2 - 0.85, "#7B3F6B", GOLD, "#B23A48", 0.12); });
+    onWall(k, h, "right", (len) => { dummy(k, len / 2 - 0.55, "#2E7F95", GOLD, W, 0.2); dummy(k, -len / 2 + 0.85, "#4A2245", SEA, "#2C3E55", 0.46); });
+    onWall(k, h, "back", (len) => {
+      for (let i = 0; i < 4; i++) { const x = -len / 2 + 0.35 + i * 0.42, y = i % 2 ? 2.55 : 2.2, c = [CORAL, INK, GOLD, SEA][i]; k.cyl(0.19, 0.19, 0.03, x, y, 0.14, c, "matte", 18, Math.PI / 2 - 0.5).cyl(0.11, 0.11, 0.1 + (i % 3) * 0.07, x, y + 0.04, 0.2, c, "matte", 14, Math.PI / 2 - 0.5); }
+    });
+    stand(k, 2);
+  },
+  press(k, h) { // cogs, pipes and what others have pawned
+    onWall(k, h, "left", (len) => {
+      gear(k, -len / 2 + 0.7, 2.0, 0.5, GOLD); gear(k, -len / 2 + 1.55, 1.42, 0.3, "#C58A50"); gear(k, len / 2 - 0.7, 2.3, 0.34, "#AAB4C0");
+      for (const [y, c] of [[0.5, "#C58A50"], [0.75, "#AAB4C0"]] as const) k.cyl(0.07, 0.07, len, 0, y, 0.14, c, "brass", 12, 0, 0, Math.PI / 2);
+      for (const x of [-len / 2 + 0.4, 0, len / 2 - 0.4]) k.ring(0.085, 0.025, x, 0.5, 0.14, INK, "matte", 0, Math.PI / 2).ring(0.085, 0.025, x, 0.75, 0.14, INK, "matte", 0, Math.PI / 2);
+    });
+    onWall(k, h, "right", (len) => {
+      for (const y of [0.95, 1.7]) k.box(len - 0.3, 0.05, 0.4, 0, y, 0.22, DARK);
+      // an anchor, a trumpet, a case, a globe, a kettle and a paddle wheel: each with its pawn tag
+      k.box(0.06, 0.44, 0.06, -1.0, 2.0, 0.22, "#5A6472").ring(0.2, 0.035, -1.0, 1.9, 0.22, "#5A6472", "matte", 0, 0, Math.PI, Math.PI).ring(0.06, 0.02, -1.0, 2.27, 0.22, "#5A6472", "matte", 0);
+      k.cyl(0.03, 0.03, 0.4, -0.2, 1.86, 0.22, GOLD, "brass", 10, 0, 0, Math.PI / 2).cyl(0.14, 0.03, 0.2, 0.1, 1.86, 0.22, GOLD, "brass", 14, 0, 0, -Math.PI / 2);
+      k.soft(0.5, 0.32, 0.22, 0.8, 1.89, 0.22, "#8A5232", 0.05).box(0.16, 0.05, 0.04, 0.8, 2.09, 0.22, INK);
+      k.ball(0.2, -0.8, 1.27, 0.22, "#2E7F95").ring(0.22, 0.012, -0.8, 1.27, 0.22, GOLD, "brass", 0, 0, 0.4).cyl(0.02, 0.12, 0.1, -0.8, 1.02, 0.22, GOLD, "brass");
+      k.ball(0.17, 0.05, 1.14, 0.22, CORAL, "matte", 1, 0.85, 1).cyl(0.02, 0.035, 0.24, 0.24, 1.18, 0.22, CORAL, "matte", 8, 0, 0, -0.9).ring(0.11, 0.018, 0.05, 1.3, 0.22, INK, "matte", 0, 0, 0, Math.PI);
+      gear(k, 0.85, 1.22, 0.19, "#AAB4C0");
+      for (const [x, y] of [[-1.0, 1.66], [0, 1.66], [0.8, 1.66], [-0.8, 0.91], [0.05, 0.91], [0.85, 0.91]] as const) k.box(0.14, 0.09, 0.01, x, y - 0.06, 0.43, W).box(0.09, 0.015, 0.005, x, y - 0.06, 0.437, CORAL);
+    });
+    const t = HARBOUR.touch[3]; k.to().cyl(0.06, 0.06, 1.25, t.x, 0.62, t.z - 0.1, "#C58A50", "brass", 12).ring(0.075, 0.025, t.x, 0.4, t.z - 0.1, INK).cyl(0.11, 0.11, 0.05, t.x, 0.03, t.z - 0.1, INK);
+  },
+};
+
 /** Walls, floor, roof with its rail, windows and a lit doorway; `sign` puts the house's mark over the door. */
 function house(k: Kit, h: House, sign: (x: number, y: number, z: number) => void) {
   const w = h.x1 - h.x0, d = h.z1 - h.z0, mid = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, a = mid - h.door / 2, c = mid + h.door / 2;
@@ -50,10 +136,7 @@ function house(k: Kit, h: House, sign: (x: number, y: number, z: number) => void
   // inside: a rug, shelves on the side walls and a hanging lamp
   k.cyl(Math.min(1.5, w / 3), Math.min(1.5, w / 3), 0.02, mid, 0.05, mz + 0.6, h.roof, "matte", 20);
   k.cyl(0.02, 0.02, 0.5, mid, h.h - 0.4, mz + 0.4, INK).cyl(0.14, 0.32, 0.24, mid, h.h - 0.75, mz + 0.4, GOLD, "brass", 16).ball(0.12, mid, h.h - 0.86, mz + 0.4, LIGHT, "glow");
-  for (const [x, s] of [[h.x0 + 0.45, 1], [h.x1 - 0.45, -1]] as const) for (const y of [1.3, 2.05]) {
-    k.box(0.34, 0.06, 2.2, x, y, mz - 0.6, WOOD);
-    for (let i = 0; i < 4; i++) k.box(0.22, 0.2 + ((i + (s > 0 ? 1 : 0)) % 3) * 0.08, 0.26, x, y + 0.16, mz - 1.4 + i * 0.52, [CORAL, SEA, GOLD, W][(i + Math.round(y)) % 4]);
-  }
+  INSIDE[h.id](k, h);
   sign(mid, h.h + 0.1, h.z1 + 0.1);
 }
 

@@ -6,7 +6,7 @@ import { FINALE_Y, GROTTO, HARBOUR } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { merge, primitive, type Assets } from "./assets";
 import type { Fx } from "./fx";
-import { SEA, SEA_SKY, U, type SolidMaterial } from "./materials";
+import { SEA, SEA_SKY, U, type SolidMaterial, TextSprite } from "./materials";
 import { clamp01, ease } from "./tableview";
 import { proc } from "./kit";
 import { fmt, T } from "../i18n";
@@ -23,7 +23,7 @@ export class Stage {
   /** How far the boat has left the harbour, in metres. Figures on board and the camera move with it. */
   ride = 0; rock = 0; /** up and down on the waves */ bob = 0;
   /** The till: how far the crank is turned (0–1), and the spin after a sale. The press: 1 = the stamp has just come down. */
-  crank = 0; sold = 0; press = 0; crankAt = new THREE.Vector3(HARBOUR.crank.x, HARBOUR.crank.y, HARBOUR.crank.z);
+  crank = 0; sold = 0; press = 0; touched = [0, 0, 0, 0]; private moving: THREE.Object3D[] = []; private tags: TextSprite[] = []; crankAt = new THREE.Vector3(HARBOUR.crank.x, HARBOUR.crank.y, HARBOUR.crank.z);
   private handle: THREE.Group | null = null; private stamp: THREE.Mesh | null = null; private fish: THREE.Mesh[] = [];
   private kind: StageKind = "lobby";
   private goods: THREE.Mesh[] = []; private boat: THREE.Mesh | null = null; private plank: THREE.Mesh | null = null; private steamer: THREE.Mesh | null = null;
@@ -75,11 +75,22 @@ export class Stage {
     const one = (parts: THREE.BufferGeometry[]) => { const m = new THREE.Mesh(merge(parts.map((geo) => ({ geo, matrix: ID }))), this.mat); m.castShadow = true; this.own.push(m.geometry); for (const g of parts) g.dispose(); return m; };
     const h = (this.handle = new THREE.Group()); h.position.copy(this.crankAt); h.add(one([primitive(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12).rotateZ(Math.PI / 2), "#FFC53A", "brass"), primitive(new THREE.BoxGeometry(0.05, 0.36, 0.07).translate(0.08, 0.16, 0), "#FFC53A", "brass"), primitive(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 12).rotateZ(Math.PI / 2).translate(0.18, 0.32, 0), "#F2543D", "matte")])); this.root.add(h);
     const st = (this.stamp = one([primitive(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 14).translate(0, 0.45, 0), "#CFD8DC", "brass"), primitive(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 26), "#F2543D", "matte"), primitive(new THREE.CylinderGeometry(0.42, 0.46, 0.1, 26).translate(0, -0.12, 0), "#FFF1D6", "matte")])); st.position.set(HARBOUR.seat.x, 2.98, HARBOUR.seat.z); this.root.add(st);
+    const P = (g: THREE.BufferGeometry, c: string, k: "matte" | "brass" = "matte") => primitive(g, c, k), cyl = (rt: number, rb: number, h: number, y: number) => new THREE.CylinderGeometry(rt, rb, h, 14).translate(0, y, 0);
+    const things = [
+      [P(cyl(0.16, 0.16, 0.08, 0.04), "#17303C"), P(cyl(0.05, 0.05, 0.2, 0.18), "#8A5232"), P(new THREE.SphereGeometry(0.09, 14, 10).translate(0, 0.32, 0), "#FF6B57")],
+      [P(cyl(0.2, 0.2, 0.03, 0.02), "#8A5232"), P(new THREE.SphereGeometry(0.16, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.04, 0), "#FFC53A", "brass"), P(cyl(0.025, 0.025, 0.07, 0.22), "#CFD8DC", "brass")],
+      [P(cyl(0.24, 0.24, 0.03, 0.02), "#17303C"), P(cyl(0.15, 0.14, 0.28, 0.17), "#3D6FB5"), P(cyl(0.155, 0.152, 0.06, 0.08), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.03, 0.22, 0.03).translate(0.13, 0.42, 0), "#FF6B57")],
+      [P(new THREE.TorusGeometry(0.2, 0.035, 8, 22), "#FF6B57"), P(new THREE.BoxGeometry(0.4, 0.04, 0.04), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.04, 0.4, 0.04), "#FFC53A", "brass")],
+    ];
+    this.moving = things.map((parts, i) => { const m = one(parts), at = HARBOUR.touch[i]; m.position.set(at.x, i === 3 ? 1.25 : 0.95, at.z); this.root.add(m); return m; });
+    this.tags = HARBOUR.shelf.map((at) => { const t = new TextSprite({ size: 0.13, back: "#FFF2DC", color: "#17303C", border: "#8A5232" }); t.position.set(at.x, at.y - 0.13, at.z + 0.42); t.visible = false; this.root.add(t); return t; });
     for (let i = 0; i < 4; i++) { const f = this.mesh("flying_fish"); f.castShadow = false; f.visible = false; this.fish.push(f); }
   }
   private updateToys(dt: number, t: number, time: number) {
     this.sold = Math.max(0, this.sold - dt * 0.9); this.press = Math.max(0, this.press - dt * 1.1);
     if (this.handle) this.handle.rotation.x = -(this.crank * 2 + ease(1 - this.sold) * 2) * Math.PI * 2;
+    this.moving.forEach((m, i) => { const k = (this.touched[i] = Math.max(0, this.touched[i] - dt * 1.4)), y = i === 3 ? 1.25 : 0.95;
+      if (i === 0) m.position.y = y - Math.sin(k * Math.PI) * 0.16; else if (i === 1) m.scale.y = 1 - Math.sin(k * Math.PI * 3) * 0.3 * k; else if (i === 2) m.rotation.y = k * k * Math.PI * 6; else m.rotation.z = k * Math.PI * 3; });
     if (this.stamp) { const k = this.press, down = k > 0.86 ? (1 - k) / 0.14 : k > 0.5 ? 1 : k / 0.5; this.stamp.position.y = 2.98 - down * 0.5; }
     this.fish.forEach((f, i) => { // flying fish race with the boat
       const p = (time * 0.62 + i * 0.27) % 1, side = i % 2 ? 1 : -1; f.visible = t > 0.8; if (!f.visible) return;
@@ -95,7 +106,9 @@ export class Stage {
     let inCart = 0;
     this.goods.forEach((m, i) => {
       const o = s.offers[i], at = HARBOUR.shelf[i];
-      m.visible = !!o && o.state !== "sold"; if (!o) return;
+      m.visible = !!o && o.state !== "sold"; const tag = this.tags[i];
+      if (tag) { tag.visible = m.visible && o?.state !== "cart"; if (o && tag.userData.price !== o.price) { tag.userData.price = o.price; tag.set(`◎ ${o.price}`); } }
+      if (!o) return;
       if (m.userData.id !== o.id) { m.userData.id = o.id; m.geometry = this.assets.geometry(`i_${o.id}`); m.geometry.computeBoundingSphere(); }
       const size = m.geometry.boundingSphere!.radius, k = Math.min(1, 0.42 / size);
       if (o.state === "cart") { const n = inCart++; m.scale.setScalar(k * 0.7); m.position.set(HARBOUR.crate.x - 0.24 + (n % 3) * 0.24, 0.1 + Math.floor(n / 3) * 0.2, HARBOUR.crate.z); m.rotation.y = n; }

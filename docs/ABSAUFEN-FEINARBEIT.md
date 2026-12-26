@@ -25,3 +25,7 @@ Entscheidungen:
 - Die Pulte einer Halle entstehen über mehrere Bilder verteilt.
 - Gemessene längste Blockade mit vierfach gebremstem Prozessor (ohne Grafikkarte): PC 0,2 bis 1,2 s, Handy 0,1 bis 1,0 s. Vorher bis 1,3 s. Den größten Rest braucht der erste Aufbau von Grafik und Schiff.
 - Die falsche Meldung ließ sich in der Testumgebung weder vorher noch nachher auslösen. Die Bilder `4-verbindung-*` zeigen deshalb denselben Zustand; belegt ist die Reparatur durch die Tests.
+
+## 5. Läden im Hafenviertel
+- Kontor: Aktenstapel, Muränes Porträts, eine große Uhr. Laden: Netz, Taue, Fässer, Waage; die kaufbaren Waren stehen als Modelle mit Preisschild im Regal. Kleiderkiste: angezogene Puppen und ein Hutbrett. Pfandpresse: Zahnräder, Rohre, Pfandstücke mit Anhänger.
+- Zum Anfassen: Stempel, Ladenglocke, Hutständer, Dampfventil (je ein Geräusch, eine Bewegung und ein Effekt). Der Server prüft Ort und Phase.
