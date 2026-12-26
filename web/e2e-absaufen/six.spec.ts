@@ -5,7 +5,7 @@ test.afterEach(() => { expect(errors.splice(0)).toEqual([]); });
 const NAMES = ["Mia", "Jonas", "Ada", "Bo", "Cem", "Dora"];
 
 test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async ({ browser }) => {
-  test.setTimeout(420_000); // six 3D pages on one computer without a graphics chip run at a few pictures a second
+  test.setTimeout(900_000); // six 3D pages on one computer without a graphics chip run at a few pictures a second
   const size = { viewport: { width: 480, height: 320 } }, tiny = { ...size, plain: true, frames: 4 };
   const all: Page[] = [await person(browser, NAMES[0], "", tiny)], code = await codeOf(all[0]);
   for (const n of NAMES.slice(1)) all.push(await person(browser, n, code, tiny));
@@ -38,7 +38,7 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   const id = await me(all[4]);
   await openTable(all[0], NAMES[0], code, "slots"); await bet(all[0], 2);
   // the result stays for a few seconds only, so watch for it while the others drop out and reload
-  const outcome = expect(all[0].getByTestId("outcome")).toBeVisible({ timeout: 40_000 });
+  const outcome = expect(all[0].getByTestId("outcome")).toBeVisible({ timeout: 90_000 });
   await cutLine(all[4]);
   await expect.poll(() => me(all[4])).toBe(id);
   await all[5].reload(); await phase(all[5], "round", 120_000);
@@ -47,9 +47,9 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   expect((await state(all[3])).players).toHaveLength(6);
 
   await ctl("money", code, { to: 5000 }); await ctl("time", code, { left: 0.5 });
-  await Promise.all(all.map((p) => phase(p, "payday", 40_000)));
+  await Promise.all(all.map((p) => phase(p, "payday", 90_000)));
   await Promise.all(all.map((p) => p.getByTestId("lever").click()));
-  await Promise.all(all.map((p) => phase(p, "harbour", 40_000)));
+  await Promise.all(all.map((p) => phase(p, "harbour", 90_000)));
   await sameTill(all, code);
   expect(await till(all[0])).toBe(5000 - 920);
   await leaveAll(all);

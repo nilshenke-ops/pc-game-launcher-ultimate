@@ -229,7 +229,8 @@ export class Play {
     }
     this.gaze(h.at); return true;
   }
-  private gaze(at: THREE.Vector3) { const c = this.shotK > 0 ? this.eyes : this.h.camera.position; // while the view stands in front of the device, the head is still where the eyes are
+  private gaze(at: THREE.Vector3) { if (this.shot) this.shot.taken = true; // whoever turns to a button wants their own eyes back
+    const c = this.shotK > 0 ? this.eyes : this.h.camera.position; // while the view stands in front of the device, the head is still where the eyes are
     this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
   /** Arrow keys and the cross of a controller: on to the next thing in this direction (0 left, 1 up, 2 right, 3 down). */
   jump(dir: number): boolean {

@@ -19,6 +19,12 @@ export default defineConfig({
       args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"],
     },
   },
+  // Six 3D pages fill two cores by themselves: that test runs after all others, with nothing beside it, and may wait
+  // longer for each step. To run it alone: `--project=crew --no-deps`.
+  projects: [
+    { name: "all", testIgnore: /six\.spec/ },
+    { name: "crew", testMatch: /six\.spec/, dependencies: ["all"], expect: { timeout: 60_000 } },
+  ],
   webServer: [
     { command: "npx esbuild src/absaufen/tests/test-server.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/test-server-e2e.mjs --log-level=warning && node dist-server/test-server-e2e.mjs", env: { PORT: "2577" }, port: 2578, reuseExistingServer: false, stderr: "ignore" },
     { command: "node e2e-absaufen/bad-line.mjs", env: { PORT: "2579", TARGET: "2577", DELAY: "75", LOSS: "0.02" }, port: 2579, reuseExistingServer: false, stderr: "ignore" },
