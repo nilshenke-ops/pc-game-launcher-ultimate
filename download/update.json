@@ -1,24 +1,26 @@
 {
-  "version": "3.269.2",
+  "version": "3.270.0",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion.exe",
-  "size": 182035682,
-  "sha256": "7d6fe1d6e46c22d5a96c21c5e44424055c693e416202805b7f626eb52c4696a8",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.270.0/PCGameLauncherCompanion.exe",
+  "size": 182036194,
+  "sha256": "9ec2fa0ed8f81b13abc8d880c07e642ece18362c8ce6ed869e149a898a0345f4",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.269.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.2/PCGameLauncherCompanion-3.269.2-win-x64.zip",
-    "size": 158246768,
-    "sha256": "cc0f52ea5735c7f2e6c192f460ec5134bb6e875a7cabfdfa65f4a29134020c27"
+    "fileName": "PCGameLauncherCompanion-3.270.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.270.0/PCGameLauncherCompanion-3.270.0-win-x64.zip",
+    "size": 158250059,
+    "sha256": "f028c275cc3e044e4bbcee62a98a35bbf0c0c6d8eeabd24db334183c495d4d32"
   },
-  "notes": "",
+  "notes": "Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet.",
   "changes": {
     "neu": [],
-    "verbessert": [],
+    "verbessert": [
+      "Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet."
+    ],
     "behoben": [
-      "ABSAUFEN!: Die Zahltag-Tafel zieht die Rechnung nach dem Hebel nicht mehr ein zweites Mal ab. Übrig und nächste Rechnung bleiben richtig stehen."
+      "Gezeitenwerk: Nach einem Wechsel der Grafikstufe baute sich das Bild endlos neu auf. Das konnte den Browser zum Absturz bringen."
     ]
   },
-  "signature": "c4VAANeKQxM2UIUgGJq8O0fv2H+a5zK+jlU8BctJVu6zLO9A1U/zA9qC7ecP8mIwZ3wgeK2xWia6sOOhWe8uFQ=="
+  "signature": "UeBCyEthfkXzgyO8iXPeQJnKHMDiAr6dI8jq2tB7cda7DQ+QZ0p73VGR213dIdlu+vN5ZHb7XnfE7n5zxkguBg=="
 }
