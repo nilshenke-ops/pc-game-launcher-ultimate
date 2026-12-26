@@ -1,24 +1,25 @@
 {
-  "version": "3.265.2",
-  "date": "2026-12-25",
+  "version": "3.265.3",
+  "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion.exe",
-  "size": 175890146,
-  "sha256": "0e173d891cd14255d1272ea9d361fa5df60c529c7d776dc8ac270c00fe9fc766",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion.exe",
+  "size": 175890658,
+  "sha256": "56eb961620244eb74a9438f917d286378c12e57c8bdd56d169c170b2ebe62aab",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.265.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion-3.265.2-win-x64.zip",
-    "size": 152555927,
-    "sha256": "ffc4bb51b3d3ed9ffe871283e6ea921b35cc9168d7fde0ea0628b39474ead6be"
+    "fileName": "PCGameLauncherCompanion-3.265.3-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion-3.265.3-win-x64.zip",
+    "size": 152557587,
+    "sha256": "d55ad22c95f331d432ae8790083d1e603a9d5d7674fef0c3bc8612356a004479"
   },
   "notes": "",
   "changes": {
     "neu": [],
     "verbessert": [],
     "behoben": [
-      "ABSAUFEN!: Nach gekürzten Beträgen wie „5 Mio.“ steht kein doppelter Punkt mehr."
+      "ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.",
+      "ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar."
     ]
   },
-  "signature": "xEjh0IanCxnyZgqNOHEqRJGyeXZkQfOVvIYxnx1MFnZy3xybgkpwz0lSfjiqgVHF1dx7lpjYOxI95Wr0K6kyVw=="
+  "signature": "m6FAbHOgKpoXOv53/QW8nXgxnePGOOMpW5R/e7ZLoocByUIFUnUmRE9vVtn35BNsOZFOLrqH5gur13G0JWp8MQ=="
 }

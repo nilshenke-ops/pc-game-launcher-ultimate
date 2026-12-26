@@ -1,5 +1,30 @@
 [
   {
+    "version": "3.265.3",
+    "date": "2026-12-26",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion.exe",
+    "size": 175890658,
+    "sha256": "56eb961620244eb74a9438f917d286378c12e57c8bdd56d169c170b2ebe62aab",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.265.3-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion-3.265.3-win-x64.zip",
+      "size": 152557587,
+      "sha256": "d55ad22c95f331d432ae8790083d1e603a9d5d7674fef0c3bc8612356a004479"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.",
+        "ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar."
+      ]
+    },
+    "signature": "m6FAbHOgKpoXOv53/QW8nXgxnePGOOMpW5R/e7ZLoocByUIFUnUmRE9vVtn35BNsOZFOLrqH5gur13G0JWp8MQ=="
+  },
+  {
     "version": "3.265.2",
     "date": "2026-12-25",
     "channel": "stable",
@@ -1450,34 +1475,5 @@
       ]
     },
     "signature": "0gjG3p4Nk7fh4NrXs/kwvZ3QwdmaQbIlYxd+HQzrADKKqSplq5C2l6TOf9PXpnnS6atGOsYIHgDR4uTu4xZImA=="
-  },
-  {
-    "version": "3.217.0",
-    "date": "2026-12-23",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.217.0/PCGameLauncherCompanion.exe",
-    "size": 129925583,
-    "sha256": "c10ec3b4622bc021c3916f7e31807754c1ff39fdd0aa17ef9101d149c5fa94b5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.217.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.217.0/PCGameLauncherCompanion-3.217.0-win-x64.zip",
-      "size": 124046525,
-      "sha256": "f7f1f718a52a306e785900328a5d9ac37a44ae6dcf12f9946b428c83e8270b7a"
-    },
-    "notes": "**Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen. · **Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken. · **Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol.",
-    "changes": {
-      "neu": [
-        "**Poker online:** 2 bis 6 Leute am selben Tisch, jeder an seinem Gerät. „Online“ wählen, Raum erstellen, Link verschicken – oder Freunde direkt aus „Freunde & Gruppe“ einladen.",
-        "**Poker online:** Jeder bekommt nur die eigenen Karten geschickt, die anderen sieht man erst beim Aufdecken.",
-        "**Poker online:** Auf Wunsch sitzen bis zu 4 Computer mit am Tisch, gekennzeichnet mit einem Roboter-Symbol."
-      ],
-      "verbessert": [
-        "**Poker online:** 40 Sekunden pro Zug, die nächste Hand kommt von selbst. Nach dem Neuladen behältst du deinen Platz, und fällt das austeilende Gerät aus, macht ein anderes weiter.",
-        "Poker: Namensschilder am Rand sind auf dem Handy nicht mehr angeschnitten."
-      ],
-      "behoben": []
-    },
-    "signature": "kRZlClAe8yzih5V0ly4Y4d5EgvsSDL8cinJ2UmLi34nCy8bxIDzBvKsjFzLOuh0B3z8cW9XYujlNB9HqrzlvtQ=="
   }
 ]
