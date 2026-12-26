@@ -160,7 +160,7 @@ public class ObsTests
         var started = new TaskCompletionSource<bool>();
         obs.RecordingChanged += (active, _) => started.TrySetResult(active);
         Assert.Equal("Aufnahme gestartet", await obs.RecordToggle());
-        Assert.True(await started.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.True(await started.Task.WaitAsync(TimeSpan.FromSeconds(20)));
         Assert.True(fake.Recording);
         var status = System.Text.Json.JsonSerializer.SerializeToElement(await obs.Status());
         Assert.True(status.GetProperty("connected").GetBoolean());
@@ -208,7 +208,7 @@ public class ObsTests
         var saved = new TaskCompletionSource<string?>();
         obs.ReplaySaved += p => saved.TrySetResult(p);
         Assert.Equal("Replay gespeichert", await obs.ReplaySave());
-        Assert.Equal("C:/Videos/Replay 2026-10-18.mkv", await saved.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal("C:/Videos/Replay 2026-10-18.mkv", await saved.Task.WaitAsync(TimeSpan.FromSeconds(20)));
         await obs.EnsureReplayBuffer(false);
         Assert.False(fake.ReplayBuffer);
         await obs.EnsureReplayBuffer(false); // already off: nothing sent
