@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.273.0",
+    "date": "2026-12-26",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion.exe",
+    "size": 182124258,
+    "sha256": "19bf6521b9650846431c8748fcec1f8b89e5537e1be258a0553fa3ab8e7e6fa3",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.273.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion-3.273.0-win-x64.zip",
+      "size": 158275612,
+      "sha256": "92f945ff76b0b387ed71bf96f540433b38cf2d06a62194c803de3e4100935abf"
+    },
+    "notes": "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "ABSAUFEN!: Die Liste, wer wie viel gewonnen oder verloren hat, bleibt auch auf kleinen Bildschirmen beim Spielen am Tisch sichtbar."
+      ]
+    },
+    "signature": "pfoEIN9D73ORkzzbfR8ncyJeUtzStnsYmNg9AYXWeCe1G+kBvZguPk8Sahn9/f2S7YxPOngtbbuhMNi7u6kJNw=="
+  },
+  {
     "version": "3.272.0",
     "date": "2026-12-26",
     "channel": "stable",
@@ -1410,33 +1436,5 @@
       ]
     },
     "signature": "HZbdfbH5OdUMm4pg9ts+hygrFcN8apgOB4U/VymNDS8Zd73wiN5UvVDjZZCErztI1miTPUe4b7QAIbgr3VWYng=="
-  },
-  {
-    "version": "3.226.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.226.0/PCGameLauncherCompanion.exe",
-    "size": 141584698,
-    "sha256": "4651f94b8fe329903cc841992c1e601b815eff2f7b3a7b5c798b9d6a9669722f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.226.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.226.0/PCGameLauncherCompanion-3.226.0-win-x64.zip",
-      "size": 135735873,
-      "sha256": "411e69049e178200a6b67d8496f16745316f5eeefcaf64f64e73ffb2d985d754"
-    },
-    "notes": "Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst. · Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse. · Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.",
-    "changes": {
-      "neu": [
-        "Nullpegel: Die Karte Werft ist komplett neu gebaut. Jetzt eine Stahlwerft an der Küste mit großer Halle, Kranbahn und Galerie, Containerhof unter dem Portalkran, Rohrwerkstatt und einem Trockendock, in dem du durch den Schiffsrumpf laufen kannst."
-      ],
-      "verbessert": [
-        "Nasser Beton mit Pfützen, Trapezblech, genietete Schiffsplatten und Rost statt der alten Stadtkulisse.",
-        "Die Verteidigung hat auf der Werft zu beiden Zielen zwei Rückwege. Alle Modi sind auf der neuen Karte neu abgestimmt.",
-        "Das Spiel lädt weniger herunter, weil alte Bilder und Modelle entfernt sind."
-      ],
-      "behoben": []
-    },
-    "signature": "h1/rMFe6iURtbNQNcvGI0DaFTQrbfHj8jF4qYsnOkfpI/k/10G4wIhKqp/DSkE2nxs0ZE4Ct2HlpBh6iIep6Zg=="
   }
 ]

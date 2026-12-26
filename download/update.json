@@ -1,30 +1,26 @@
 {
-  "version": "3.272.0",
+  "version": "3.273.0",
   "date": "2026-12-26",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.272.0/PCGameLauncherCompanion.exe",
-  "size": 182113506,
-  "sha256": "5021128601e152fd34b85b86fec54995b43a38e46a9991ad1cb0bb3362f09480",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion.exe",
+  "size": 182124258,
+  "sha256": "19bf6521b9650846431c8748fcec1f8b89e5537e1be258a0553fa3ab8e7e6fa3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.272.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.272.0/PCGameLauncherCompanion-3.272.0-win-x64.zip",
-    "size": 158273843,
-    "sha256": "5971cd92e3907426329973d72c02a4d731a24cef2b659438296ba8806d6223da"
+    "fileName": "PCGameLauncherCompanion-3.273.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion-3.273.0-win-x64.zip",
+    "size": 158275612,
+    "sha256": "92f945ff76b0b387ed71bf96f540433b38cf2d06a62194c803de3e4100935abf"
   },
-  "notes": "ABSAUFEN!: Risikostufen Normal, Hoch und Extrem beim Anlegen einer Fahrt: höhere Höchsteinsätze und höhere Rechnungen, gleiche Gewinnchancen. · ABSAUFEN!: Jedes Spielzeug im Hafenviertel antwortet, und die Läden dort sind eingerichtet. · ABSAUFEN!: Beim Spielen schwenkt der Blick auf Gerät und Ergebnis. Anzeigen sind ganz im Bild, keine Gäste stehen davor.",
+  "notes": "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen.",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Risikostufen Normal, Hoch und Extrem beim Anlegen einer Fahrt: höhere Höchsteinsätze und höhere Rechnungen, gleiche Gewinnchancen.",
-      "ABSAUFEN!: Jedes Spielzeug im Hafenviertel antwortet, und die Läden dort sind eingerichtet."
+      "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen."
     ],
-    "verbessert": [
-      "ABSAUFEN!: Beim Spielen schwenkt der Blick auf Gerät und Ergebnis. Anzeigen sind ganz im Bild, keine Gäste stehen davor.",
-      "ABSAUFEN!: Die vier Hallen sind auf Augenhöhe klar zu unterscheiden. Der Text der Enden ist besser lesbar."
-    ],
+    "verbessert": [],
     "behoben": [
-      "ABSAUFEN!: Der Korbwurf geht wirklich. Beim Szenenwechsel erscheint nicht mehr fälschlich „Verbindung weg“."
+      "ABSAUFEN!: Die Liste, wer wie viel gewonnen oder verloren hat, bleibt auch auf kleinen Bildschirmen beim Spielen am Tisch sichtbar."
     ]
   },
-  "signature": "4qU5nEBtFZYixI9o5Ags6IAM9UfyjhQZKnHFjq9ahZzIMwSzSjsDalTcj1SJ2028pnxKQoGbYlNWiuh7L6EFlA=="
+  "signature": "pfoEIN9D73ORkzzbfR8ncyJeUtzStnsYmNg9AYXWeCe1G+kBvZguPk8Sahn9/f2S7YxPOngtbbuhMNi7u6kJNw=="
 }
