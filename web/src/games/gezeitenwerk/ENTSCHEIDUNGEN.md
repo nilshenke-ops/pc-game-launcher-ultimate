@@ -65,3 +65,6 @@
 - **Händler** haben drei Angebote am Tag, jedes einmal. Mehr als 200 Stück verlangt niemand.
 - **Schiffe, Leute und Stand** folgen allein aus der Karte und den reparierten Türmen. Im Spielstand steht davon nichts; wer dort baut, verdrängt sie. Die Krone liegt über den Wolken, dort kommen Ballone.
 - **Turmumbau** läuft auf der Uhr der Szene. Überspringen räumt auf und stellt Tageszeit und Wetter zurück.
+- **Stimmen** sind vorab mit freien Stimmen (CC0 und gemeinfrei) am Rechner erzeugt, weil kein Sprachdienst nutzbar war. Deutsch nutzt eine Grundstimme in drei Verwandlungen. Fehlt eine Datei oder ist der Funk stumm gestellt, kommt das Silbengemurmel.
+- **Schläge der Maschinen** folgen dem Bild, nicht der Simulation: Nur was in 42 m Umkreis gezeichnet wird, schlägt. Je Maschinenart fällt höchstens alle 90 ms ein Schlag.
+- **Grenze von 48 Stimmen:** Geräusche hören bei 36 auf, damit für Musik immer Platz bleibt. Leisere Klänge weichen lauteren.

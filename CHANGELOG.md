@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.269.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Jorun, Pim und das Echo sprechen ihre Funksprüche jetzt, auf Deutsch und Englisch. Untertitel bleiben; Lautstärke und Schalter stehen unter Einstellungen → Ton.
+- Gezeitenwerk: Jede Maschine klingt nach ihrem Material und schlägt genau dann, wenn sich das Teil bewegt. Anlaufen, Anhalten, Stau und Leerlauf sind zu hören.
+- Gezeitenwerk: Hallen, Höhlen und Unterwasser haben ihren eigenen Klang.
+
+### Verbessert
+- Gezeitenwerk: Die Musik hat zweite Themen, geht weich von Region zu Region über und wird in großen Fabriken lebendiger.
+- Gezeitenwerk: Der Ton übersteuert auch bei 500 Maschinen nicht mehr.
+
 ## 3.268.0 – 2026-12-26
 
 ### Neu

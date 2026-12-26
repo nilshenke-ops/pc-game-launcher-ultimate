@@ -11,12 +11,12 @@ interface Cut { shots: Shot[]; end?: () => void }
 export class Director {
   cut: Cut | null = null; private i = 0; private s = 0; private q: { id: string; who: string; text: string; left: number }[] = []; private pause = 1; final = false; fleet: Fleet | null = null; private forced: string | undefined; private day0 = 0; private wait: (() => void)[] = []; private done = 0;
   constructor(private g: Game) {}
-  reset() { this.cut = null; this.q = []; this.final = false; this.pause = 1; this.wait = []; this.fleet = new Fleet(this.g.sim); this.g.ui.subtitle(null); }
+  reset() { this.g.audio.hush(); this.cut = null; this.q = []; this.final = false; this.pause = 1; this.wait = []; this.fleet = new Fleet(this.g.sim); this.g.ui.subtitle(null); }
   stop() { this.reset(); this.g.ui.cinema(false); }
   // ---- radio ----
   say(id: string, front = false) { const r = RADIO.find((m) => m.id === id), text = t(`radio.${id}`), x = { id, who: r?.who ?? "jorun", text, left: 2.2 + text.length * 0.062 }; if (front) this.q.unshift(x); else this.q.push(x); }
   get speaking() { return this.q[0] && this.pause <= 0 ? this.q[0] : null; }
-  private radio(dt: number) { const m = this.q[0]; if (!m) return; if (this.pause > 0) { this.pause -= dt; if (this.pause <= 0) { this.g.ui.subtitle(m.who, m.text); this.g.audio.talk(m.who, m.text); } return; } m.left -= dt; if (m.left <= 0) { this.q.shift(); this.g.ui.subtitle(null); this.pause = 1.2; } }
+  private radio(dt: number) { const m = this.q[0]; if (!m) return; if (this.pause > 0) { this.pause -= dt; if (this.pause <= 0) { this.g.ui.subtitle(m.who, m.text); this.g.audio.talk(m.who, m.text, m.id, this.g.settings.lang, (s) => (m.left = Math.max(m.left, s))); } return; } m.left -= dt; if (m.left <= 0) { this.q.shift(); this.g.ui.subtitle(null); this.pause = 1.2; } }
   skipRadio() { if (!this.speaking) return; this.q.shift(); this.g.ui.subtitle(null); this.g.audio.hush(); this.pause = 0.6; }
   // ---- events of the simulation ----
   event(e: SimEvent) {

@@ -811,4 +811,6 @@ cut.tower1c|Teil für Teil steigt aus dem Nebel.|Part by part it rises out of th
 cut.tower2c|Die Korallen halten still, als wüssten sie, was kommt.|The corals hold still, as if they knew what is coming.
 cut.tower3c|Ketten straffen sich, die seit neunzig Jahren hängen.|Chains go taut that have hung for ninety years.
 cut.tower4c|Hier oben hat zuletzt der Wind gebaut. Jetzt baust du.|Up here the wind was the last to build. Now it is you.
+vol.voice|Stimmen|Voices
+set.speech|Funk wird gesprochen|Radio is spoken
 `;

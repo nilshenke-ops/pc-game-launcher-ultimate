@@ -124,6 +124,12 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe (alle Modelle gesehen; Lösbarkeit im Test, das Krug-Rätsel im Spiel durchgeklickt, die anderen Fenster nur gesehen)
   - [x] Turmreparatur als Höhepunkt, bleibendes Licht (Szene an Turm 1 und 3 gesehen, Überspringen geprüft; Türme 2, 4 und 5 nutzen dieselbe Szene, einzeln nicht gesehen)
   - [x] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm (gesehen, Tausch im Spiel geprüft; die zweite Musikstimme ist nicht angehört)
-- [ ] Phase 9 Klang
+- [x] Phase 9 Klang
+  - [x] 23 Maschinen mit eigenem Material: drei Schläge, Anlauf, Stopp, Stau, Leerlauf (138 Klänge, im Browser berechnet, Spitze 0,87). Der Schlag kommt aus den bewegten Teilen des Modells.
+  - [x] Hallen, Höhlen und Unterwasser mit eigenem Nachhall.
+  - [x] 11 Musikstücke mit zweitem Thema, Überleitung zwischen den Tonarten und Antrieb bei großen Fabriken.
+  - [x] 88 Funksprüche je Sprache gesprochen. Prüfung durch Spracherkennung: Deutsch 94 %, Englisch 97 % der Zeichen vor dem Nachbessern der schwächsten Sätze.
+  - [x] 500 Maschinen gleichzeitig: Spitze 0,84 von 1, höchstens 43 Stimmen (Grenze 48).
+  - Nicht geprüft: Niemand hat die Klänge angehört, nur gemessen. „Dead calm“ (r37, Englisch) versteht die Erkennung nicht.
 - [ ] Phase 10 Leistung und voller Testlauf
 - [ ] Phase 11 Mehrspieler
