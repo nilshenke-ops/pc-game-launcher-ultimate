@@ -29,3 +29,10 @@ Entscheidungen:
 ## 5. Läden im Hafenviertel
 - Kontor: Aktenstapel, Muränes Porträts, eine große Uhr. Laden: Netz, Taue, Fässer, Waage; die kaufbaren Waren stehen als Modelle mit Preisschild im Regal. Kleiderkiste: angezogene Puppen und ein Hutbrett. Pfandpresse: Zahnräder, Rohre, Pfandstücke mit Anhänger.
 - Zum Anfassen: Stempel, Ladenglocke, Hutständer, Dampfventil (je ein Geräusch, eine Bewegung und ein Effekt). Der Server prüft Ort und Phase.
+
+## 6. Vier Hallen auf Augenhöhe
+- Promenade: großes Lichterrad, davor ein zwei Stufen tiefer Platz mit dem Brunnen (Senke).
+- Maschinenhalle: man beginnt in einem engen Rohrgang, der sich öffnet; hinten ein großes Schwungrad.
+- Ballsaal: die große Mitteltreppe, darüber eine Orgel, deren Lampen nacheinander leuchten.
+- Tiefsee-Tresor: eine Brücke quer durch die Saalmitte (man geht unter ihr durch, das Polster davor wirft hinauf), dahinter ein Riesenkrake im Glas.
+- Entscheidungen: Die Schilder der Hallennamen hängen jetzt neben dem Blickziel. In der Senke laufen keine Gäste. Der Fall-Test erlaubt Positionen unter Hallenboden nur innerhalb der Senke. Das Testwerkzeug `go at:x,z` setzt jetzt auf die Höhe der laufenden Halle.

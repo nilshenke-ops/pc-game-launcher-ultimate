@@ -40,6 +40,8 @@ export interface Level {
   halls: number;
   /** the part of the walls that is drawn as a railing */
   rails?: Box[];
+  /** sunken plazas: two steps down into the floor of a hall */
+  pits?: { x: number; z0: number; z1: number; y: number }[];
   spawn: { x: number; y: number; z: number };
   finaleSpawn: { x: number; y: number; z: number };
   lever: { x: number; y: number; z: number };
@@ -61,7 +63,7 @@ export interface Level {
   /** the hidden room behind a loose wall */
   secret?: Secret;
 }
-export type BlockLook = "iron" | "velvet" | "glass" | "round";
+export type BlockLook = "iron" | "velvet" | "glass" | "round" | "pipes";
 export interface Block extends Box { look: BlockLook }
 /** `vx`/`vz` for a belt; `spin` (radians per second) around the middle of the box for a disc. */
 export interface Push { x0: number; x1: number; z0: number; z1: number; y: number; vx: number; vz: number; spin?: number }
@@ -84,6 +86,8 @@ export function shuffled<T>(items: T[], rnd: () => number): T[] {
 }
 
 /** The lift stands in the middle of the front wall, in every hall at the same place. */
+/** A sunken plaza: two steps of `drop` each, the second one `inset` further in. */
+export const PIT = { drop: 0.4, inset: 0.9 };
 export const CABIN = { x: 0, half: 1.12, z0: 12.4, z1: HALL_Z, height: 2.9 };
 export const inCabin = (x: number, y: number, z: number, hall: number) => Math.abs(x - CABIN.x) < CABIN.half + 0.05 && z > CABIN.z0 + 0.05 && y > hallY(hall) - 0.5 && y < hallY(hall) + CABIN.height - 0.3;
 /** Where the lift is and where it goes. `to` is missing while it waits with open doors. */

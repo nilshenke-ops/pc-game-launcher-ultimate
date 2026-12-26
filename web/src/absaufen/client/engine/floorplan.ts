@@ -26,6 +26,14 @@ export function drawBlock(k: Kit, clear: Kit, b: Block) {
     for (let i = 0; i <= Math.ceil(len / 1.6); i++) { const [px, pz] = P(-len / 2 + (i / Math.ceil(len / 1.6)) * len); k.box(0.1, h, 0.1, px, y + h / 2, pz, "#FFC53A", "brass").ball(0.1, px, y + h + 0.04, pz, "#FFC53A", "brass", 1, 1, 1, 8); }
     return;
   }
+  if (b.look === "pipes") { // a wall of pipes and gauges, low enough to see over into the hall
+    const inner = x < 0 ? 1 : -1, face = x + (inner * w) / 2;
+    k.box(w * 0.5, h, len, x, y + h / 2, z, "#35566B");
+    for (const [ph, r, c] of [[0.35, 0.17, "#C8642D"], [0.85, 0.1, "#FFD23F"], [1.3, 0.21, "#18A999"], [1.85, 0.12, "#D9486A"], [2.35, 0.18, "#C8642D"]] as const) k.cyl(r, r, len, face, y + ph, z, c, "brass", 12, Math.PI / 2);
+    for (let i = 0; i <= 4; i++) { const pz = b.z0 + (i / 4) * len; k.box(w, h + 0.1, 0.16, x, y + h / 2, pz, "#FFC53A", "brass").ball(0.17, x, y + h + 0.22, pz, "#FFF3B0", "glow"); }
+    for (let i = 0; i < 4; i++) { const pz = b.z0 + ((i + 0.5) / 4) * len, gy = y + (i % 2 ? 1.62 : 1.1); k.cyl(0.26, 0.26, 0.06, face + inner * 0.2, gy, pz, "#FFF8EA", "matte", 16, 0, 0, Math.PI / 2).ring(0.26, 0.045, face + inner * 0.23, gy, pz, "#FFC53A", "brass", 0, Math.PI / 2).box(0.02, 0.2, 0.03, face + inner * 0.25, gy + 0.07, pz, "#D9486A", "matte", i - 1.5); }
+    return;
+  }
   if (b.look === "velvet") {
     k.box(w, h - 0.1, d, x, y + (h - 0.1) / 2, z, "#7B2D8E").box(w + 0.06, 0.14, d + 0.14, x, y + h, z, "#FFCB52", "brass");
     for (let i = 0; i < Math.floor(len / 0.5); i++) { const [px, pz] = P(at(i, Math.floor(len / 0.5))); for (const s of [-1, 1]) k.ball(0.06, px + (along ? 0 : (s * w) / 2), y + h * 0.55, pz + (along ? (s * d) / 2 : 0), "#FFCB52", "brass", 1, 1, 1, 6); }

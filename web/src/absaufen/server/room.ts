@@ -375,7 +375,7 @@ export class GameRoomCore extends RoomMates {
       case "go": {
         const t = this.level.tables.find((x) => x.id === m.id), l = this.level, z = l.zones.find((x) => `z${x.deck}${x.id}` === m.id);
         const spot = m.id?.startsWith("at:") ? m.id.slice(3).split(",").map(Number) : null;
-        const at = spot && spot.every(Number.isFinite) ? { x: spot[0], y: 0, z: spot[1] } : t ? { x: t.x + Math.sin(t.rot) * 2.1, y: t.y, z: t.z + Math.cos(t.rot) * 2.1 } : z ? { x: z.x, y: z.y, z: z.z } : m.id === "lift" ? { x: l.lift.x, y: l.lift.y, z: l.lift.z - 1.2 } : m.id === "start" ? l.spawn : null;
+        const at = spot && spot.every(Number.isFinite) ? { x: spot[0], y: l.spawn.y, z: spot[1] } : t ? { x: t.x + Math.sin(t.rot) * 2.1, y: t.y, z: t.z + Math.cos(t.rot) * 2.1 } : z ? { x: z.x, y: z.y, z: z.z } : m.id === "lift" ? { x: l.lift.x, y: l.lift.y, z: l.lift.z - 1.2 } : m.id === "start" ? l.spawn : null;
         if (at) { this.release(p); this.drop(p); this.put(p, at.x, at.y, at.z); } break;
       }
     }

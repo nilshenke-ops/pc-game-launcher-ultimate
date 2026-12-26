@@ -1,6 +1,6 @@
 // Loose things: throwing, stacking, kicking, popcorn, helmets that come off, and walking hand in hand.
 import { PLAYER } from "../shared/balance";
-import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS } from "../shared/level";
+import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
 import { LITTER, POPCORN_MAX, thingOf } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
@@ -122,7 +122,7 @@ export abstract class RoomThings extends RoomCrowd {
       const prevY = o.y;
       o.y += o.vy * DT;
       if (harbour) { this.hoop(o, prevY); if (o.kind === "ball" && speed > 2.5) this.knockCans(o); }
-      let floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
+      let floor = Math.max(hallY(hallOf(prevY)) - (PIT.drop * 2 + 0.2), groundAt(this.level, o.x, o.z, prevY - 0.4));
       for (const q of this.props) { // a pile
         const top = q === o || q.held ? 0 : thingOf(q.kind).top, y = q.y - 0.2 + top;
         if (top && y > floor && prevY - 0.2 >= y - 0.12 && Math.hypot(q.x - o.x, q.z - o.z) < thingOf(q.kind).r) floor = y;
