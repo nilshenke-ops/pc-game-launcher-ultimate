@@ -50,3 +50,20 @@ Bilder: `bilder/teil4/7-spielzeug-vorher.jpg` und `7-spielzeug-nachher.jpg`.
 - **Planken:** Fähnchen zeigen, wo die Wege hinführen; am Ende der Planken Münzen, Fanfare und Meldung.
 - **Wippe:** knarrt und staubt auch, wenn man allein darauf läuft.
 - Nicht geprüft: die Wippe zu zweit (ein Spieler schleudert den anderen) im Browser; dafür gibt es den Test im Spielkern.
+
+### Ton
+- Alle 246 Geräusche offline berechnet: keines übersteuert, keines ist stumm.
+- An jedem Tisch Geräusche bei Einsatz, Start und Ergebnis (im laufenden Spiel mitgeschrieben). Beim Turm nur Einsatz und Start: er braucht Klettern von Hand.
+- Regler im Menü wirken sofort (auf null: beide Kanäle 0; auf voll: Musik 0,62, Effekte 0,90). Der Stimmenregler wurde nicht mit echtem Sprachchat geprüft.
+- Musik wechselt: Lobby, Hafen, Halle, Untergang, Finale, je Ende ein eigenes Stück.
+- Nicht geprüft: wie es klingt (Lautsprecher gibt es hier nicht), nur Pegel und Auslöser.
+
+### Enden
+Untergang, „Abgesoffen“, „Stinkreich“, „Gerettet“ und „Die Untiefe gehört euch“ nacheinander mit zwei Personen gespielt. Der Erklärtext unter dem Titel war über der Grotte schwer zu lesen; er hat jetzt einen dunklen Hintergrund (`bilder/teil4/7-enden-vorher.jpg` / `7-enden-nachher.jpg`).
+
+### Zwölf Runden mit 2 und 6 Personen
+Neuer Test `tests/voyage.test.ts`: eine ganze Fahrt nur mit dem, was Spieler senden können (Aufgaben am Brett lösen, Roulette, Glocke, Beiboot), ohne Testbefehle, ohne geschenktes Geld. 2 und 6 Personen erreichen Runde 12 und das Ende.
+
+Wartezeiten außerhalb der Spielrunde, wenn alle sofort handeln: Überfahrt 14 s, Einsatzbesprechung 9 s, Zahltag 6 s. Nichts davon liegt über 20 s; nichts zu ändern.
+
+Nicht geprüft: eine Fahrt in Echtzeit im Browser mit Menschen (rund 40 Minuten). Ob jemandem an einer Stelle unklar ist, was als Nächstes kommt, kann nur ein Mensch beurteilen.
