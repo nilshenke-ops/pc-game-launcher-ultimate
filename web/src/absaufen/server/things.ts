@@ -131,7 +131,8 @@ export abstract class RoomThings extends RoomCrowd {
       // nothing ever gets lost outside the walls
       const half = harbour ? HARBOUR.half : null;
       if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
-      if (o.y < -2 || Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
+      if (o.y < -2 || (!half && (Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2))) { // the quarter is wider than a hall: its own fence is above
+        const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
     }
   }
   /** Popcorn bursts out of its bag when it lands hard. */
@@ -161,6 +162,6 @@ export abstract class RoomThings extends RoomCrowd {
     if (prevY <= h.y || o.y > h.y || Math.hypot(o.x - h.x, o.z - h.z) > h.r || (this.hoopAt.get(o.id) ?? 0) > this.now) return;
     this.hoopAt.set(o.id, this.now + 1);
     this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
-    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.dirty = true;
+    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.note("note.hoop", { n: this.st.hoops }, "good"); this.dirty = true;
   }
 }

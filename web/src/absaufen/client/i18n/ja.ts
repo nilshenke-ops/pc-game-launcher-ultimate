@@ -260,7 +260,7 @@ export const ja: Texts = {
   },
   ask: { title: "{name}が質入れの銛を向けています", text: "この部品を渡しますか：{part}？請求額のうち最大{amount}をまかないます。", yes: "はい、どうぞ", no: "いいえ、私のです", left: "{n}秒" },
   notes: { "note.mateNo": "{name}は断った。ここは考えることが多すぎる。", "note.morayCall": "ウツボ夫人から電話:あと {amount}", "note.bouncer": "用心棒が{name}をつまみ出す!", "note.flood3": "機関ホールにも水が入ってきました",
-    "note.fish0": "{name}は銀色のニシンを釣った。", "note.fish1": "{name}は古い長靴を釣った。まだ温かい。", "note.fish2": "{name}は手紙のない瓶を釣った。", "note.fish3": "{name}はヒトデを釣った。手を振っている。", "note.fishEarly": "早すぎた。針は空っぽ。", "note.fishGone": "遅すぎた。エサがない。", "note.cans": "缶を全部倒した！", "note.gull": "カモメが{name}の帽子を盗んだ！", "note.hatsBack": "カモメが帽子を返してくれました", "note.back": "{name}が戻りました", "note.joined": "{name}が乗船しました", "note.asleep": "{name}がうとうとしています（接続切れ）",
+    "note.fish0": "{name}は銀色のニシンを釣った。", "note.fish1": "{name}は古い長靴を釣った。まだ温かい。", "note.fish2": "{name}は手紙のない瓶を釣った。", "note.fish3": "{name}はヒトデを釣った。手を振っている。", "note.fishEarly": "早すぎた。針は空っぽ。", "note.fishGone": "遅すぎた。エサがない。", "note.netTop": "ネットのてっぺん！", "note.roofEnd": "板をわたって最後まで！", "note.hoop": "ネットの中！{n}回目", "note.cans": "缶を全部倒した！", "note.gull": "カモメが{name}の帽子を盗んだ！", "note.hatsBack": "カモメが帽子を返してくれました", "note.back": "{name}が戻りました", "note.joined": "{name}が乗船しました", "note.asleep": "{name}がうとうとしています（接続切れ）",
     "note.captain": "{name}が船長になりました", "note.kicked": "{name}が船を降りました", "note.locked": "ルームに鍵がかかりました", "note.unlocked": "ルームがまた開きました",
     "note.lifebuoy": "浮き輪！金庫は空ですが、まだ浮いています。", "note.hook": "二重釣り針！{name}がおまけを釣り上げました", "note.police": "保険証券のおかげで{name}に一部が戻りました",
     "note.broke": "金庫が空です。サンゴ色の印の場所に仕事があります。", "note.won": "{name}が{amount}勝ちました（{game}）", "note.lost": "{name}が{amount}負けました（{game}）", "note.bet": "{name}が{amount}賭けました（{game}）", "note.betPick": "{name}が{amount}賭けました：{pick}",

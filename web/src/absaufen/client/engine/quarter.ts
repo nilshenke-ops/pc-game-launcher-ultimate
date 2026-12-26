@@ -158,6 +158,8 @@ const SIGNS: Record<House["id"], (k: Kit, x: number, y: number, z: number) => vo
 };
 
 function roofway(k: Kit) {
+  // a pennant at each end of the two ways up, so that one sees where they lead
+  for (const [x, z, y] of [[HARBOUR.frame.x + 0.9, HARBOUR.frame.z - 0.9, 4.1], [HOUSES[3].x1 - 0.5, HOUSES[3].z0 + 0.6, HOUSES[3].h]] as const) k.cyl(0.04, 0.04, 1.6, x, y + 0.8, z, "#FFC53A", "brass", 8).ball(0.09, x, y + 1.65, z, "#FFF3B0", "glow").box(0.62, 0.36, 0.03, x - 0.33, y + 1.38, z, "#FF4FA3", "glow");
   for (const [x, z, y] of ROOFWAY.steps) for (let b = 0; b < y; b += 0.8) {
     k.soft(1.3, 0.78, 1.3, x, b + 0.39, z, b % 1.6 ? "#B67B45" : "#C58A50", 0.04);
     for (const s of [-1, 1]) k.box(1.34, 0.1, 0.06, x, b + 0.39 + s * 0.28, z + 0.65, DARK).box(0.06, 0.1, 1.34, x + 0.65, b + 0.39 + s * 0.28, z, DARK);

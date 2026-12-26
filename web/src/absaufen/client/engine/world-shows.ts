@@ -1,7 +1,7 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
 import * as THREE from "three";
 import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
-import { HALLS, HARBOUR, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
+import { HALLS, HARBOUR, HOUSES, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
 import { settings } from "../settings";
@@ -89,7 +89,7 @@ export abstract class WorldShows extends WorldHands {
       case "photo": setUi({ flash: this.serverNow() }); if (you) this.takePhoto = m.n ?? 0; if (m.pid) this.gadgets.photo(this.who(m.pid), this.time, this.colorOf(m.pid)); break;
       case "part_off": if (this.kind === "harbour") this.stage.press = 1; if (at && m.n !== undefined) this.gadgets.part(PART_IDS[m.n], at.x, at.y - 1, at.z, this.time); if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
       case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
-      case "hoop": if (at) this.fx.coins(at, 12); break;
+      case "hoop": if (at) { this.fx.coins(at, 30); this.fx.burst(at, 24, "#FFD23F", 1.8); } break;
       case "zap": if (at) this.fx.burst(at, 18, "#FFE27A", 3); break;
       case "fizz": if (at) for (let i = 0; i < 12; i++) this.fx.bubble(at.clone()); break;
       case "mine_boom": case "tentacle": case "crossing_hit": if (at && at.distanceTo(this.camera.position) < 7) this.shake = Math.max(this.shake, 0.6); break;
@@ -318,6 +318,7 @@ export abstract class WorldShows extends WorldHands {
     if (b.grounded && !this.wasGround) { this.sound.play("land", null, { gain: 0.5 }); if (!calm) this.shake = Math.max(this.shake, 0.18); }
     if (!b.grounded && this.wasGround && b.vy > 2) this.sound.play("jump", null, { gain: 0.6 });
     this.wasGround = b.grounded;
+    if (this.kind === "harbour") this.toys(b);
     if (speed > 0.6 && (b.grounded || b.swimming)) {
       this.stepAt += speed * dt;
       if (this.stepAt > 1.55) { this.stepAt = 0; const wet = this.waterNow - b.y; this.sound.play(b.swimming ? "swim" : wet > 0.1 ? "wade" : `step_${this.ground(b.x, b.y, b.z)}`, null, { gain: 0.42 }); if (wet > 0.05 && wet < 1.3) this.fx.splash(this.v.set(px, this.waterNow, pz).clone(), 3); }
@@ -395,5 +396,30 @@ export abstract class WorldShows extends WorldHands {
       g.mesh.rotation.set(0, -a, Math.sin(g.t * 16) * 0.35);
       if (g.t > 9) { g.mesh.removeFromParent(); this.gulls.splice(i, 1); }
     }
+  }
+
+  private hops = 0; private lastVy = 0; private saw = 0; private sliding = false; private reached = { net: false, roof: false };
+  /** Every toy of the quarter answers: the trampoline with stars, the slide with a splash, the two ways up with a little party. */
+  private toys(b: { x: number; y: number; z: number; vy: number; grounded: boolean }) {
+    const t = HARBOUR.trampoline, f = HARBOUR.frame, press = HOUSES[3];
+    if (b.vy > 4 && this.lastVy <= 0.5 && b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1) {
+      this.hops++; this.fx.burst(this.v.set(b.x, t.y1, b.z).clone(), 6 + Math.min(this.hops, 8) * 3, this.hops % 2 ? PAL.cream : "#FFD23F", 1.4);
+      this.sound.play("pop", null, { gain: 0.5, rate: 0.8 + Math.min(this.hops, 8) * 0.08 }); if (this.hops % 5 === 0) this.fx.coins(this.v.set(b.x, b.y + 1.4, b.z).clone(), 14);
+    } else if (b.grounded && b.y < 0.1) this.hops = 0;
+    this.lastVy = b.vy;
+    // down the slide: it spits you out into a puddle
+    const onSlide = this.level.ramps.some((r) => r.slide && b.x > r.x0 && b.x < r.x1 && b.z > r.z0 && b.z < r.z1 && b.y > 0.25);
+    if (this.sliding && !onSlide && b.y < 0.6 && this.level.ramps.some((r) => b.x < r.x0 + 0.8 && b.z > r.z0 - 0.3 && b.z < r.z1 + 0.3)) { this.fx.splash(this.v.set(b.x, 0.1, b.z).clone(), 26); this.sound.play("splash", null, { gain: 0.6 }); }
+    this.sliding = onSlide;
+    // the seesaw creaks and kicks up dust whenever it tips to the other side
+    const w = HARBOUR.seesaw, side = b.grounded && b.y > 0.2 && b.y < 0.9 && Math.abs(b.z - w.z) < 0.4 && Math.abs(b.x - w.x) < w.half ? Math.sign(b.x - w.x) : 0;
+    if (side && side !== this.saw) { this.sound.play("seesaw", null, { gain: 0.5 }); this.fx.burst(this.v.set(w.x + side * w.half, 0.1, w.z).clone(), 7, PAL.cream, 0.8); }
+    this.saw = side;
+    const top = (key: "net" | "roof", there: boolean, note: "note.netTop" | "note.roofEnd") => {
+      if (there && !this.reached[key]) { this.reached[key] = true; this.fx.coins(this.v.set(b.x, b.y + 1.8, b.z).clone(), 30); this.sound.play("feat", null, { gain: 0.6 }); pushNote(T.notes[note], "good"); }
+      else if (b.grounded && b.y < 0.1) this.reached[key] = false;
+    };
+    top("net", b.grounded && b.y > 4 && Math.abs(b.x - f.x) < 1.3 && Math.abs(b.z - f.z) < 1.3, "note.netTop");
+    top("roof", b.grounded && b.y > 3 && b.x > press.x0 + 1.5 && b.z < press.z1 && b.z > press.z0, "note.roofEnd");
   }
 }

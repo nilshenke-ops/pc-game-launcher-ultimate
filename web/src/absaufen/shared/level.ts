@@ -244,6 +244,7 @@ export function harbourLevel(section = 0): Level {
     wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), // the lighthouse
     wall(HARBOUR.cans.x - 0.75, HARBOUR.cans.x, HARBOUR.cans.z - 1.05, HARBOUR.cans.z + 1.05, 1.0), wall(HARBOUR.cans.x - 1.1, HARBOUR.cans.x - 0.85, HARBOUR.cans.z - 1.3, HARBOUR.cans.z + 1.3, 2.2),
     wall(-18.1, -15.5, 9.65, 10.75, 0.95), // the fish stall
+    wall(f.x - 0.22, f.x + 0.22, f.z - 0.22, f.z + 0.22, 3.6), // the mast of the net: one walks against it and climbs
   ];
   const platforms: Platform[] = [];
   for (const h of HOUSES) {
@@ -263,7 +264,7 @@ export function harbourLevel(section = 0): Level {
       { x0: HARBOUR.cans.x - 0.7, x1: HARBOUR.cans.x + 0.1, z0: HARBOUR.cans.z - 1.1, z1: HARBOUR.cans.z + 1.1, y: 1.09 },
       ...platforms,
     ],
-    ramps: [{ x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2 }], walls,
+    ramps: [{ x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],
     decor: [
       d("office", HARBOUR.office.x, HARBOUR.office.z - 0.8), d("shop_shelf", -5.6, HARBOUR.shelf[0].z - 0.4), d("shop_till", HARBOUR.till.x, HARBOUR.till.z - 0.9), d("wardrobe", HARBOUR.wardrobe.x - 0.6, HARBOUR.wardrobe.z - 0.8), d("mirror", 7.7, -11.3), d("pawn_press", HARBOUR.press.x, HARBOUR.press.z - 0.9),

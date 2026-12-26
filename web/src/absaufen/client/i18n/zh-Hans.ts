@@ -260,7 +260,7 @@ export const zhHans: Texts = {
   },
   ask: { title: "{name}用典当鱼叉瞄准了你", text: "你愿意交出这个部件吗：{part}？它最多能抵掉账单中的{amount}。", yes: "好，拿去吧", no: "不，这是我的", left: "{n}秒" },
   notes: { "note.mateNo": "{name}摆摆手：这里太费脑子了。", "note.morayCall": "海鳗夫人来电:还差 {amount}", "note.bouncer": "门卫来赶{name}了!", "note.flood3": "轮机大厅也开始进水了",
-    "note.fish0": "{name}钓到一条银色鲱鱼。", "note.fish1": "{name}钓到一只旧靴子，还是热的。", "note.fish2": "{name}钓到一个没有信的漂流瓶。", "note.fish3": "{name}钓到一只海星，它在挥手。", "note.fishEarly": "太早了，鱼钩是空的。", "note.fishGone": "太晚了，鱼饵没了。", "note.cans": "罐子全打下来了！", "note.gull": "海鸥偷走了{name}的帽子！", "note.hatsBack": "海鸥把帽子还给了你们", "note.back": "{name}回来了", "note.joined": "{name}登船了", "note.asleep": "{name}打起了瞌睡（连接中断）",
+    "note.fish0": "{name}钓到一条银色鲱鱼。", "note.fish1": "{name}钓到一只旧靴子，还是热的。", "note.fish2": "{name}钓到一个没有信的漂流瓶。", "note.fish3": "{name}钓到一只海星，它在挥手。", "note.fishEarly": "太早了，鱼钩是空的。", "note.fishGone": "太晚了，鱼饵没了。", "note.netTop": "爬到网顶了！", "note.roofEnd": "走完所有木板！", "note.hoop": "进了！第{n}个", "note.cans": "罐子全打下来了！", "note.gull": "海鸥偷走了{name}的帽子！", "note.hatsBack": "海鸥把帽子还给了你们", "note.back": "{name}回来了", "note.joined": "{name}登船了", "note.asleep": "{name}打起了瞌睡（连接中断）",
     "note.captain": "{name}现在是船长", "note.kicked": "{name}离开了船", "note.locked": "房间已锁上", "note.unlocked": "房间重新打开了",
     "note.lifebuoy": "救生圈！钱箱空了，但你们还浮着。", "note.hook": "双钩！{name}钓到了额外收获", "note.police": "保单让{name}收回了一部分",
     "note.broke": "钱箱空了。珊瑚色的标记处有零活可做。", "note.won": "{name}赢得{amount}（{game}）", "note.lost": "{name}输掉{amount}（{game}）", "note.bet": "{name}下注{amount}（{game}）", "note.betPick": "{name}下注{amount}：{pick}",

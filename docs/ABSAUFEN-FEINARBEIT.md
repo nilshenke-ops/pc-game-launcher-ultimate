@@ -36,3 +36,17 @@ Entscheidungen:
 - Ballsaal: die große Mitteltreppe, darüber eine Orgel, deren Lampen nacheinander leuchten.
 - Tiefsee-Tresor: eine Brücke quer durch die Saalmitte (man geht unter ihr durch, das Polster davor wirft hinauf), dahinter ein Riesenkrake im Glas.
 - Entscheidungen: Die Schilder der Hallennamen hängen jetzt neben dem Blickziel. In der Senke laufen keine Gäste. Der Fall-Test erlaubt Positionen unter Hallenboden nur innerhalb der Senke. Das Testwerkzeug `go at:x,z` setzt jetzt auf die Höhe der laufenden Halle.
+
+## 7. Geprüft und repariert: Ton, Spielzeug, Enden, lange Fahrten
+
+### Spielzeug im Viertel (alle acht im laufenden Spiel gespielt)
+Bilder: `bilder/teil4/7-spielzeug-vorher.jpg` und `7-spielzeug-nachher.jpg`.
+
+- **Angeln, Dosenwerfen:** Reaktion war schon da (Meldung und Ton), unverändert.
+- **Korbwurf – echter Fehler:** Im Hafenviertel wurde jeder Gegenstand hinter z = 15,2 zurück auf den Platz gesetzt (die Hallengrenze galt auch draußen). Der Korb hängt bei 14,6, ein Wurf, der knapp dahinter flog, verschwand. Behoben. Dazu neu: Meldung „Korb! Nummer n“ und mehr Münzen.
+- **Trampolin:** Sterne und ein höher werdender Ton je Sprung, alle fünf Sprünge Münzen.
+- **Rutsche:** Platscher am Ende.
+- **Netz:** Der Mast ist jetzt fest, man klettert hinauf; oben Münzen, Fanfare und Meldung.
+- **Planken:** Fähnchen zeigen, wo die Wege hinführen; am Ende der Planken Münzen, Fanfare und Meldung.
+- **Wippe:** knarrt und staubt auch, wenn man allein darauf läuft.
+- Nicht geprüft: die Wippe zu zweit (ein Spieler schleudert den anderen) im Browser; dafür gibt es den Test im Spielkern.
