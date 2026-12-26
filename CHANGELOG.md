@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.266.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass.
+- Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung.
+- Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.
+- Gezeitenwerk: Eigene Bauansicht für Handys, hochkant und quer, mit großer Taste zum Hinstellen.
+
+### Verbessert
+- Gezeitenwerk: Alle Fenster im Stil einer Seekarte, mit größerer Schrift, besserem Kontrast und größeren Tasten auf Touch-Geräten.
+- Gezeitenwerk: Steht eine Maschine still, nennt ihr Fenster die Ursache und die Lösung und verfolgt die fehlende Ware bis zur Quelle.
+- Gezeitenwerk: Leere Fenster sagen dir, was du als Nächstes tun kannst.
+
 ## 3.265.3 – 2026-12-26
 
 ### Behoben
