@@ -50,9 +50,9 @@ export const DESK_COLOR: Record<GameId, string> = {
   boiler: "#C8473A", cannon: "#2C7FA8", slots: "#B8408C", crabs: "#E07B3A", allin: "#C8473A", dice: "#6B4FB0", chests: "#9A6A2C", blackjack: "#1F8A6D", roulette: "#A33A5C", helm: "#2467A8",
   baccarat: "#8C3FA0", poker: "#2A6FB5", crossing: "#1E93A6", keno: "#D0608A", tower: "#5B54B8", plinko: "#2AA7C4", depth: "#23589A", craps: "#C25A34", mines: "#4E7A3A",
 };
-const PLATE = { w: 0.66, h: 0.84, px: 640, y: 1.2 };
+const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.61 };
 function body(game: GameId): THREE.BufferGeometry {
-  const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [hx, hz, dz] = TABLE_SOLID[game], [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
+  const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
   const mid = [0, PANEL.y + PANEL.rise * H / 2, PANEL.front - PANEL.back * H / 2];
   const l: Part[] = [
     box(W + 0.02, 0.1, 0.46, dark, at(0, 0.05, 0.01)), box(W - 0.12, 0.84, 0.36, c, at(0, 0.48, 0)), box(W - 0.02, 0.07, 0.42, PAL.brass, at(0, 0.9, 0.02), "brass"),
@@ -64,13 +64,10 @@ function body(game: GameId): THREE.BufferGeometry {
     ...[-0.24, 0, 0.24].flatMap((x) => [torus(0.085, 0.016, PAL.brass, at(x, 0.5, 0.182), "brass"), rod(0.08, 0.01, "#BFEDEA", at(x, 0.5, 0.18, Math.PI / 2), "glow")]),
   ];
   for (const p of l) p.matrix!.premultiply(at(cx, 0, cz));
-  // the plate with the odds stands at the other end
-  const px = plateAt(game);
-  l.push(rod(0.2, 0.05, dark, at(px[0], 0.025, px[2])), rod(0.028, PLATE.y, PAL.brass, at(px[0], PLATE.y / 2, px[2] - 0.05), "brass"));
-  void hx; void hz; void dz;
   return merge(l);
 }
-export const plateAt = (game: GameId): [number, number, number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [-(hx + 0.44), PLATE.y, dz + hz - 0.06]; };
+/** The brass plate with the odds is screwed flat to the front of the table: nothing to walk through, nothing in the way. */
+export const plateAt = (game: GameId): [number, number, number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [-(hx - 0.3), PLATE.y, dz + hz + 0.06]; };
 /** The word on the brass plate: name, one sentence, all chances. */
 function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId) {
   const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, "#F3D58A"); r.addColorStop(0.45, "#D9AE55"); r.addColorStop(0.6, "#F0CF80"); r.addColorStop(1, "#C79A44");

@@ -114,7 +114,7 @@ export abstract class WorldBase {
     this.moments = new Moments(scene); this.gadgets = new Gadgets(scene, assets, this.mat, this.fx);
     this.guests = new Guests(this.mat, (kind, p) => this.sound.play("blub", p, { rate: { fish: 1.3, crab: 0.95, gull: 1.7, salt: 0.6, seal: 0.75 }[kind] })); scene.add(this.guests.root);
     scene.add(this.water, this.fx.root, this.stage.root);
-    camera.near = 0.05; camera.far = 120; camera.rotation.order = "YXZ";
+    camera.near = 0.1; camera.far = 120; // a nearer near plane costs depth accuracy: far flat things would start to shimmer camera.rotation.order = "YXZ";
     this.input = new InputManager(gl.domElement, (a) => this.action(a), (k) => this.work(k));
     this.play = new Play({ camera, input: this.input, views: this.views, level: () => this.level, body: () => this.body, send: (m) => this.net?.send(m), sound: (n, a, o) => this.sound.play(n, a ?? null, o), now: () => this.serverNow(),
       reach: (at, hold) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(at)), hold) }, scene);

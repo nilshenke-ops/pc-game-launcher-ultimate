@@ -123,7 +123,7 @@ const SOLID: Record<string, [number, number]> = {
   vault_door: [1.35, 0.35], x_fountain: [1.45, 1.45], x_dome: [1.9, 1.9], gold_bars: [0.65, 0.45], giant_shell: [1.15, 0.6], lift_hatch: [0.75, 0.35], closing_bell: [0.3, 0.3],
   office: [2.1, 1.0], shop_shelf: [2.4, 0.4], shop_till: [0.75, 0.5], wardrobe: [1.2, 0.5], pawn_press: [0.95, 0.75], notice_board: [0.2, 1.5], hoop: [0.12, 0.12], barnabas: [0.45, 0.4],
   x_statue: [0.55, 0.55], x_popcorn: [0.75, 0.45], x_cork: [0.42, 0.42], x_shelf: [1.7, 0.25],
-  ship_bell: [0.5, 0.3], hammock: [1.2, 0.3], locker: [0.5, 0.36], bench: [1.1, 0.27], horn: [0.36, 0.36], diving_suit_stand: [0.38, 0.38],
+  ship_bell: [0.5, 0.3], toolbox: [0.42, 0.26], harbour_lamp: [0.16, 0.16], hammock: [1.2, 0.3], locker: [0.5, 0.36], bench: [1.1, 0.27], horn: [0.36, 0.36], diving_suit_stand: [0.38, 0.38],
 };
 export const TABLE_SOLID: Record<GameId, [number, number, number]> = { // half width, half depth, z offset
   boiler: [1.24, 0.72, 0], cannon: [1.25, 1.0, 0.12], slots: [1.0, 0.55, 0], crabs: [1.75, 0.9, 0],

@@ -36,7 +36,7 @@ export const HALL_U = { uTime: { value: 0 }, uWin: { value: 0 }, uAlarm: { value
 /** Little bulbs that run along the edges; they race when somebody wins. */
 function bulbMaterial() {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false });
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, HALL_U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aN; varying float vN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvN = aN;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWin, uAlarm; varying float vN;").replace("#include <color_fragment>", "#include <color_fragment>\nfloat on = step(0.5, fract(vN / 4.0 - uTime * (0.6 + uWin * 2.4))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.16, 0.12), uAlarm) * (0.4 + 0.75 * on);"); };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, HALL_U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aN; varying float vN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvN = aN;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWin, uAlarm; varying float vN;").replace("#include <color_fragment>", "#include <color_fragment>\nfloat on = 0.5 + 0.5 * sin(6.2832 * (vN / 4.0 - uTime * (0.12 + uWin * 2.0))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.16, 0.12), uAlarm) * (0.85 + 0.25 * on);"); };
   return m;
 }
 /** The sea behind glass: light from above, swarms, and now and then a whale. */
@@ -143,7 +143,6 @@ export class Hall {
     this.root.add(new THREE.Mesh(g, this.own(new THREE.MeshBasicMaterial({ map: this.own(heaven(d)), side: THREE.DoubleSide, fog: false, toneMapped: false }))));
     const sign = neon(T.sections[d][0], d, ICON[d]), h = NAME[d][3], m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(h * sign.ratio, h)), this.own(new THREE.MeshBasicMaterial({ map: this.own(sign.tex), transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide })));
     m.position.set(NAME[d][0], y + NAME[d][1], NAME[d][2]); m.renderOrder = 4; this.root.add(m);
-    this.movers.push((t) => { (m.material as THREE.MeshBasicMaterial).opacity = Math.sin(t * 37) > 0.985 ? 0.55 : 1; });
   }
 
   // ───────────── everything solid that stands still ─────────────
@@ -238,7 +237,7 @@ export class Hall {
   /** What hangs across the hall: lanterns, flags, chains of light. High enough to be in nobody's way. */
   private garlands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number, bulbs: [number, number, number][]) {
     const d = this.deck, c = LOOKS_OF[d].carpet;
-    if (d === 0 || d === 1) for (const z of [9, 2, -5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
+    if (d === 0 || d === 1) for (const z of [-5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
     if (d === 0 || d === 1) for (const [x, h, z] of HANGING[d].filter((l) => l[6])) kit(x, z, (k) => { k.to(x, y + h, z); k.cyl(0.02, 0.02, 3, 0, 1.8, 0, "#FFF8EA", "matte", 5); if (d === 0) { for (let i = 0; i < 5; i++) k.cyl(0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.18, 0, 0.36 - i * 0.18, 0, i % 2 ? "#FFE9B8" : "#FF9A6A", "glow", 14); k.cyl(0.2, 0.2, 0.08, 0, 0.5, 0, "#FFC53A", "brass"); } else { k.add(new THREE.CylinderGeometry(0.18, 0.75, 0.5, 18, 1, true), "#FF7A2F", 0, 0.3, 0).cyl(0.4, 0.4, 0.06, 0, 0.1, 0, "#FFE9B0", "glow"); } });
     if (d === 3) for (const [x, h, z, col] of HANGING[3]) kit(x, z, (k) => { k.to(x, y + h, z); k.add(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 0, 0, "glow").add(new THREE.TorusGeometry(0.8, 0.12, 6, 18), "#FFFFFF", 0, 0, 0, "glow", Math.PI / 2); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; k.cyl(0.05, 0.02, 1.5 + (i % 3) * 0.4, Math.sin(a) * 0.5, -0.8 - (i % 3) * 0.2, Math.cos(a) * 0.5, col, "glow", 5, 0.1 * Math.cos(a), 0, -0.1 * Math.sin(a)); } for (const s of [-1, 1]) k.ball(0.17, s * 0.28, 0.25, 0.72, "#fff").ball(0.09, s * 0.28, 0.25, 0.86, "#10202B"); });
   }

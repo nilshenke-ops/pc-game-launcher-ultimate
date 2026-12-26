@@ -119,7 +119,7 @@ export class World extends WorldShows {
     list.sort((a, b) => a.rank - b.rank);
     const shown: typeof list = [];
     for (const a of list) {
-      if (shown.length >= 4) break;
+      if (shown.length >= 2) break; // more names at once only clutter the hall
       if (shown.some((b) => Math.abs(a.x - b.x) < a.w + b.w + 0.03 && Math.abs(a.y - b.y) < a.h + b.h + 0.03)) continue;
       a.sign.visible = true; shown.push(a);
     }
@@ -249,7 +249,7 @@ export class World extends WorldShows {
       if (ui().table === t.id) v.who.visible = false;
       const far = Math.hypot(v.root.position.x - this.camera.position.x, v.root.position.z - this.camera.position.z);
       v.root.visible = this.kind === "run" && Math.abs(v.root.position.y - this.camera.position.y) < 7; // only the tables of this hall
-      v.sign.visible = v.root.visible && ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(2.2, far / 9))); // readable right across the hall
+      v.sign.visible = v.root.visible && ui().table !== t.id && far > 4.2; v.signSize(Math.max(1, Math.min(1.5, far / 12))); // readable across the hall
     }
     this.sortSigns();
     for (const v of this.views.values()) if (v.root.visible) for (const x of [v.who, v.big]) this.keepInView(x);
