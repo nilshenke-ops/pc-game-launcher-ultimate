@@ -79,7 +79,7 @@ describe("report of the day", () => {
     expect(r.net).toBe(g.room.state.sums[g.ids[0]]); expect(r.win > 0 || r.loss > 0).toBe(true); expect(d.rows[g.ids[1]]).toBeUndefined();
     g.setMoney(5000); (g.room as unknown as { endRound(): void }).endRound(); g.each({ t: "lever" }); g.run(4 + TIMING.paid);
     expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.day!.rows[g.ids[0]].bets).toBe(r.bets);
-    g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.state.day).toEqual({ round: 2, rows: {} });
+    g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.state.day).toEqual({ round: 2, rows: {}, from: expect.any(Number), log: [] });
   });
 });
 
