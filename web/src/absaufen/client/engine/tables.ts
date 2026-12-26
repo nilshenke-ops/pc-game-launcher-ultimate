@@ -123,7 +123,7 @@ class CrabsView extends TableView {
     ["#F2694B", "#D9A441", "#F6E7C8", "#C85C8E", "#8FB8DE"].forEach((color, i) => {
       const m = this.add("crab"); m.geometry = this.c.assets.recolored("crab", color); m.scale.setScalar(0.36);
       this.crabs.push(m);
-      const n = new TextSprite({ size: 0.13, depthTest: false }); n.renderOrder = 6; n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
+      const n = new TextSprite({ size: 0.15, depthTest: false }); n.renderOrder = 6; n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
     });
   }
   /** Same winner and same race for everybody: the running style is derived from the start time. */

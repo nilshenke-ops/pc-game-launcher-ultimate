@@ -1,0 +1,27 @@
+# ABSAUFEN! Teil 4: Feinarbeit
+
+Bilder liegen in `docs/bilder/teil4/`, jeweils vorher (Stand 3.270.0) und nachher, vom Platz des Spielers aus.
+
+## 1. Zahltagfenster
+War seit 3.269.2 erledigt und blieb unangetastet. `tests/payday.test.ts` läuft weiter.
+
+## 2. Beim Spielen sieht man das Spiel
+- Nach dem Start fährt der Blick weich zurück, bis Gerät, Pult, Regeltafel und Anzeige im Bild sind. Nach dem Ergebnis geht er wieder zum Startknopf.
+- Wer Maus oder Finger bewegt, behält die Kontrolle.
+- Druckkessel: Während man zuschaut, heißt **E** »Aussteigen«.
+
+Entscheidungen:
+- In der einfachen Steuerung (Standard am Handy) gibt es keinen Schwenk: Das Tischfenster zeigt den Tisch dort schon ganz. Mit ausgeschalteter einfacher Steuerung schwenkt auch das Handy.
+- Während des Zuschauens wird dicht vor dem Auge nicht gezeichnet, damit Wimpel und Seile nichts verdecken.
+
+## 3. Abgeschnittene und verdeckte Anzeigen
+- Fliegende Texte werden in den sichtbaren Bereich geschoben (auch wenn ihre Mitte schon knapp draußen ist) und über Effekte gezeichnet.
+- Gäste halten den Platz zwischen Spieler, Gerät, Pult und Regeltafel frei, beim Zuschauen bis zum Auge. Wer gerade ausweicht, wird in dem Moment nicht gezeichnet.
+- Krabbenrennen: Jede Bahn trägt ihren Namen auf eigener Höhe.
+- Regeltafel: Würde sie aus dem Bild ragen, klappt sie klein zum Tisch hin ein. Beim Hinschauen wird sie wieder groß.
+
+## 4. »Verbindung weg« beim Szenenwechsel
+- Stand die Seite selbst still (Aufbau einer Halle), zählt die Stille nicht. Vor dem Trennen kommen wartende Nachrichten an die Reihe. Echte Ausfälle werden weiter erkannt (`tests/net.test.ts`).
+- Die Pulte einer Halle entstehen über mehrere Bilder verteilt.
+- Gemessene längste Blockade mit vierfach gebremstem Prozessor (ohne Grafikkarte): PC 0,2 bis 1,2 s, Handy 0,1 bis 1,0 s. Vorher bis 1,3 s. Den größten Rest braucht der erste Aufbau von Grafik und Schiff.
+- Die falsche Meldung ließ sich in der Testumgebung weder vorher noch nachher auslösen. Die Bilder `4-verbindung-*` zeigen deshalb denselben Zustand; belegt ist die Reparatur durch die Tests.

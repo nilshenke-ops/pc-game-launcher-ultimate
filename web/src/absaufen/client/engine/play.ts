@@ -65,11 +65,14 @@ export class Play {
   private boiling(): boolean { return !!this.shot && this.table(this.shot.table)?.game === "boiler"; }
   /** Lays the view in front of the device over the normal one. */
   frameShot(camera: THREE.PerspectiveCamera) {
-    const v = this.shotK > 0 ? this.h.views.get(this.shotOf) : undefined; if (!v?.spot.game) return;
+    const v = this.shotK > 0 ? this.h.views.get(this.shotOf) : undefined, near = (d: number) => { if (Math.abs(camera.near - d) > 0.001) { camera.near = d; camera.updateProjectionMatrix(); } };
+    if (!v?.spot.game) { near(0.05); return; }
     const k = this.shotK * this.shotK * (3 - 2 * this.shotK);
     this.eyes.copy(camera.position);
     sightOf(v.spot.game, v.root.position, camera, this.sightPos, this.sightQuat, v.top());
     camera.position.lerp(this.sightPos, k); camera.quaternion.slerp(this.sightQuat, k);
+    // the eye stands further back now: bunting and ropes that hang right in front of it are looked past
+    near(0.05 + k * Math.max(0, Math.min(1.8, camera.position.distanceTo(v.root.position) * 0.42) - 0.05));
   }
   /** Consoles for all tables of the level. */
   build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); this.ctx = ctx; this.unbuilt = [...this.h.views].filter(([, v]) => v.spot.game).map(([id]) => id); }
