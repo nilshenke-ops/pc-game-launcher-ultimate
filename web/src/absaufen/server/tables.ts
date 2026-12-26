@@ -2,7 +2,7 @@
 import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, SONG, UPGRADES, type GameId, type TaskId } from "../shared/balance";
 import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
 import { hallY, type TableSpot } from "../shared/level";
-import type { ActionId, BetInfo, DayRow, TableState } from "../shared/protocol";
+import { DAY_ENTRIES, type DayEntry, type ActionId, type BetInfo, type DayRow, type TableState } from "../shared/protocol";
 import { MODULES } from "./games";
 import { baseReset, type ActionData, type GameCtx, type Table } from "./games/types";
 import { RoomBase, type Player } from "./base";
@@ -39,6 +39,14 @@ export abstract class RoomTables extends RoomBase {
   }
   private shielded(p: Player) { return this.st.auras.some((a) => { const s = a.at ?? this.players.get(a.pid)?.body; return a.kind === "figure" && a.until > this.now && !!s && (this.opts.noRange || (Math.hypot(p.body.x - s.x, p.body.z - s.z) <= ITEMS.figureRange && Math.abs(p.body.y - s.y) < 3)); }); }
 
+  /** For the figures at the end of the day. A long day is pressed together: the oldest entry goes into the next one of the same person. */
+  protected tally(pid: string, n: number, what: DayEntry[3]) {
+    if (!n) return;
+    this.dayOf(pid); const day = this.st.day!, log = (day.log ??= []);
+    log.push([Math.max(0, Math.round(this.now - (day.from ?? this.now))), pid, n, what]);
+    if (log.length <= DAY_ENTRIES) return;
+    for (let i = 0; i < log.length; i++) { const next = log.findIndex((e, j) => j > i && e[1] === log[i][1] && (e[3] === "job") === (log[i][3] === "job")); if (next > 0) { log[next] = [log[next][0], log[next][1], log[next][2] + log[i][2], log[next][3]]; log.splice(i, 1); return; } }
+  }
   /** The line of a person in today's report. */
   protected dayOf(pid: string): DayRow {
     const day = (this.st.day ??= { round: this.st.round, rows: {} });
@@ -86,7 +94,7 @@ export abstract class RoomTables extends RoomBase {
       this.note("note.lost", { name, amount: -net, game: t.game }, "bad");
       this.fx(-net >= st.bill * MOMENTS.loss ? "bigloss" : "lose", { pid: bet.pid, table: t.id, n: -net });
     }
-    if (p) { const d = this.dayOf(p.id); d.net += net; if (net > d.win) { d.win = net; d.winGame = t.game; } if (-net > d.loss) { d.loss = -net; d.lossGame = t.game; } }
+    if (p) { const d = this.dayOf(p.id); this.tally(p.id, net, t.game); d.net += net; if (net > d.win) { d.win = net; d.winGame = t.game; } if (-net > d.loss) { d.loss = -net; d.lossGame = t.game; } }
     if (r.saved > 0) this.note("note.saved", { name, amount: r.saved }, "info");
     if (p) { st.book = [{ n: (st.book[0]?.n ?? 0) + 1, name, game: t.game, net, at: Math.round(this.elapsed) }, ...st.book].slice(0, 24); st.sums[p.id] = (st.sums[p.id] ?? 0) + net; }
     this.questResult(t.game, bet, factor, net, tags);

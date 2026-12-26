@@ -449,3 +449,24 @@
 }
 @media (max-height: 460px) and (orientation: landscape) { .absaufen .ab-pay { top: 58%; max-height: calc(100% - 76px); } }
 .absaufen .ab-pay .ab-risk { margin: -6px 0 2px; opacity: .85; }
+
+/* the figures at the end of the day */
+.absaufen .ab-statsplate { position: absolute; z-index: 13; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, calc(100vw / var(--z) - 24px)); max-height: calc(100% - 20px); overflow: auto; padding: 14px 20px 16px; }
+.absaufen .ab-stats { display: grid; grid-template-columns: 1.7fr 1fr; gap: 8px 18px; align-items: start; }
+.absaufen .ab-stats > header { grid-column: 1 / -1; text-align: center; border-bottom: 2px solid var(--brass); padding-bottom: 6px; }
+.absaufen .ab-stats > header h2 { margin: 0; font-size: 30px; } .absaufen .ab-stats > header p { margin: 2px 0 0; opacity: .85; }
+.absaufen .ab-stats > svg { grid-column: 1; grid-row: 2 / 4; width: 100%; height: auto; }
+.absaufen .ab-stats svg text { fill: var(--cream); font-size: 12px; font-variant-numeric: tabular-nums; }
+.absaufen .ab-stats .ab-grid { stroke: rgba(246, 231, 200, .16); } .absaufen .ab-stats .ab-zero { stroke: rgba(246, 231, 200, .7); stroke-width: 1.5; }
+.absaufen .ab-stats polyline { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; } .absaufen .ab-stats circle { fill: currentColor; }
+.absaufen .ab-stats ol, .absaufen .ab-stats ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; grid-column: 2; }
+.absaufen .ab-stats-people li { display: flex; align-items: center; gap: 8px; font-size: 18px; } .absaufen .ab-stats-people li span:not(.ab-dot) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .absaufen .ab-stats-people li.ab-me span:not(.ab-dot) { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.absaufen .ab-stats-moments li { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 2px 0 2px 9px; border-left: 4px solid var(--brass); font-size: 14px; line-height: 1.25; } .absaufen .ab-stats-moments li.ab-plus { border-color: #7BE39A; } .absaufen .ab-stats-moments li.ab-minus { border-color: #FF8F75; }
+.absaufen .ab-stats-moments b { font-size: 16px; } .absaufen .ab-stats-moments span { grid-column: 1; display: flex; align-items: center; gap: 5px; } .absaufen .ab-stats-moments time { grid-column: 2; grid-row: 1 / 3; align-self: center; opacity: .8; font-variant-numeric: tabular-nums; }
+.absaufen .ab-stats-none { grid-column: 2; margin: 0; }
+.absaufen .ab-stats dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; border-top: 2px solid var(--brass); padding-top: 8px; text-align: center; } .absaufen .ab-stats dl > div { display: block; border: 0; } .absaufen .ab-stats dt { font-size: 14px; } .absaufen .ab-stats dd { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.absaufen .ab-stats .ab-plus b, .absaufen .ab-stats .ab-plus dd { color: #7BE39A; } .absaufen .ab-stats .ab-minus b, .absaufen .ab-stats .ab-minus dd { color: #FF8F75; }
+.absaufen .ab-stats > .ab-btn { grid-column: 1 / -1; justify-self: center; min-width: 220px; position: sticky; bottom: -12px; }
+@media (max-height: 560px) { .absaufen .ab-statsplate { padding: 6px 12px 8px; } .absaufen .ab-stats { gap: 3px 12px; } .absaufen .ab-stats > header { display: flex; justify-content: center; align-items: baseline; gap: 12px; padding-bottom: 2px; } .absaufen .ab-stats > header h2 { font-size: 20px; } .absaufen .ab-stats > header p { font-size: 13px; } .absaufen .ab-stats-people li { font-size: 14px; } .absaufen .ab-stats-moments { max-height: 104px; overflow: auto; } .absaufen .ab-stats-moments li { font-size: 12px; } .absaufen .ab-stats-moments b { font-size: 13px; } .absaufen .ab-stats dl { padding-top: 2px; } .absaufen .ab-stats dl > div { display: flex; justify-content: center; align-items: baseline; gap: 7px; } .absaufen .ab-stats dt { font-size: 12px; } .absaufen .ab-stats dd { font-size: 17px; } .absaufen .ab-stats > .ab-btn { min-height: 38px; padding-block: 3px 5px; } }
+@media (max-width: 600px) { .absaufen .ab-stats { grid-template-columns: 1fr; } .absaufen .ab-stats > * { grid-column: 1 !important; grid-row: auto !important; } }
+.absaufen:has(.ab-statsplate) :is(.ab-soft, .ab-belt, .ab-boatline, .ab-board, .ab-prompt, .ab-side) { display: none; }

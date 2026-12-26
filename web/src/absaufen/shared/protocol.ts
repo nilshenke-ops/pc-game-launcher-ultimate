@@ -108,7 +108,10 @@ export interface BookRow { n: number; name: string; game: GameId | ""; net: numb
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
 /** What one person did in one round. */
 export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
-export interface Day { round: number; rows: Record<string, DayRow>; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
+/** One booking of the day: seconds since the round began, who, how much up or down, and at which table. */
+export type DayEntry = [number, string, number, GameId | "job"];
+export const DAY_ENTRIES = 120;
+export interface Day { round: number; rows: Record<string, DayRow>; /** server time the round began */ from?: number; log?: DayEntry[]; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number; /** guests without their hats */ robbed: string[];
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */

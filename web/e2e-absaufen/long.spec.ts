@@ -27,7 +27,7 @@ test("allein: alle zwölf Runden bis ins Finale", async ({ browser }) => {
     if (round === 12) break;
     await phase(p, "harbour");
     expect((await state(p)).bill).toBe(nextBill(bill, 300, round + 1));
-    await tap(p, "marks-close");
+    await tap(p, "day-next"); await tap(p, "marks-close");
     await sail([p], code); await sameTill([p], code);
   }
   expect(sections.size).toBe(4);
@@ -57,7 +57,7 @@ test("Endlosfahrt: über Runde 15 hinaus, ohne Finale, auch nach einem Neuladen"
     const s = await state(p);
     expect(s.bill).toBeGreaterThan(bill); expect(Number.isSafeInteger(s.bill)).toBe(true);
     if (round === 16) break;
-    await tap(p, "marks-close");
+    await tap(p, "day-next"); await tap(p, "marks-close");
     await sail([p], code);
   }
   await sameTill([p], code);

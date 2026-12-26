@@ -301,6 +301,7 @@ export const zhHans: Texts = {
   duet: { two: "带边框的动作需要两个靠近的人选择同一个动作。", wait: "{what}：附近谁选同一个动作，谁就加入。", offer: "{name}邀请你：{what}。选同一个动作吧！", signs: ["石头", "布", "剪刀"], results: ["{mine}对{theirs}：和{name}打平", "{mine}赢{theirs}：你赢了{name}！", "{theirs}赢{mine}：{name}赢了"] },
   emotes: { wave: "挥手", cheer: "欢呼", clap: "鼓掌", thumbs: "竖大拇指", no: "摇头", shrug: "耸肩", laugh: "嘲笑", facepalm: "捂脸", point: "指一指", salute: "敬礼", bow: "鞠躬", beg: "恳求", pray: "祈祷", cry: "哭", dance: "跳舞", trumpet: "空气小号", sit: "坐下", highfive: "击掌", hug: "拥抱", rps: "石头剪刀布" },
   emoteWheel: { title: "动作", ping: "来这里！" },
+  dayStats: { title: "今天结束了！", sub: "第 {n} 轮的结果。", chart: "本轮走势", job: "工作", total: "合计", tables: "赌桌", jobs: "工作报酬", none: "这一轮没有人赢钱或输钱。", next: "继续" },
   day: {
     title: "甲板日报", issue: "第{n}期", win: "最大赢利", loss: "最大损失", busy: "最勤劳的人", unlucky: "今日倒霉蛋", photo: "最佳照片",
     winText: "{name}拿下{amount}（{game}）", lossText: "{name}留下{amount}（{game}）", busyJobs: "{name}，完成零活{n}件", busyBets: "{name}，下注{n}次", unluckyText: "{name}的结果是{amount}",

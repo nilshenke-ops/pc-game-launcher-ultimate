@@ -80,7 +80,7 @@ export abstract class RoomShip extends RoomHands {
   protected pay(p: Player, times: number, reason: string): number {
     const st = this.st, n = times ? Math.round(bonusPay(plainBill(st.bill, st.rules), st.round, st.rules.difficulty, this.crew) * times) : wageNow(st);
     if (!times) st.jobs++;
-    this.book(p.id, reason, n); st.sums[p.id] = (st.sums[p.id] ?? 0) + n; this.fx("coin", { pid: p.id });
+    this.book(p.id, reason, n); this.tally(p.id, n, "job"); st.sums[p.id] = (st.sums[p.id] ?? 0) + n; this.fx("coin", { pid: p.id });
     return n;
   }
   protected fromCrate(): ItemId {

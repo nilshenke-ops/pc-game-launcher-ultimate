@@ -302,6 +302,7 @@ export const ko: Texts = {
   duet: { two: "테두리 있는 몸짓은 가까운 두 사람이 같은 것을 골라야 합니다.", wait: "{what}: 가까이에서 같은 몸짓을 고르면 함께합니다.", offer: "{name}님의 제안: {what}. 같은 몸짓을 고르세요!", signs: ["바위", "보", "가위"], results: ["{mine} 대 {theirs}: {name}님과 비겼습니다", "{mine} 대 {theirs}: {name}님을 이겼습니다!", "{mine} 대 {theirs}: {name}님이 이겼습니다"] },
   emotes: { wave: "손 흔들기", cheer: "환호", clap: "박수", thumbs: "엄지 척", no: "고개 젓기", shrug: "어깨 으쓱", laugh: "비웃기", facepalm: "이마 짚기", point: "가리키기", salute: "경례", bow: "절하기", beg: "애원", pray: "기도", cry: "울기", dance: "춤추기", trumpet: "나팔 부는 척", sit: "앉기", highfive: "하이파이브", hug: "포옹", rps: "가위바위보" },
   emoteWheel: { title: "몸짓", ping: "여기요!" },
+  dayStats: { title: "하루가 끝났어요!", sub: "{n}라운드 결과예요.", chart: "라운드 흐름", job: "일", total: "합계", tables: "테이블에서", jobs: "일로 번 돈", none: "이번에는 아무도 따거나 잃지 않았어요.", next: "계속" },
   day: {
     title: "갑판 신문", issue: "제{n}호", win: "가장 큰 승리", loss: "가장 큰 손해", busy: "가장 부지런한 사람", unlucky: "오늘의 불운", photo: "최고의 사진",
     winText: "{name}님, {amount} 획득 ({game})", lossText: "{name}님, {amount} 손실 ({game})", busyJobs: "{name}님, 끝낸 일 {n}개", busyBets: "{name}님, 베팅 {n}번", unluckyText: "{name}님의 결과는 {amount}",

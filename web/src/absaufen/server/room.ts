@@ -439,7 +439,7 @@ export class GameRoomCore extends RoomMates {
     this.dirty = true;
   }
 
-  private startRound() { this.st.day = { round: this.st.round, rows: {} }; this.st.phase = "round"; this.phaseUntil = 0; this.fx("round_start"); this.dirty = true; }
+  private startRound() { this.st.day = { round: this.st.round, rows: {}, from: this.now, log: [] }; this.st.phase = "round"; this.phaseUntil = 0; this.fx("round_start"); this.dirty = true; }
 
   private lookAt = 0;
   /** Whatever somebody walks past goes on the map of the whole crew. */

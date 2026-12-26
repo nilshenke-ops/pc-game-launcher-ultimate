@@ -92,5 +92,6 @@
 .absaufen.ab-is-touch .ab-board { right: calc(max(12px, env(safe-area-inset-right)) / var(--z) + 58px); }
 /* the window of a table stands at the right edge: the list moves beside it, on small screens it waits */
 .absaufen:has(.ab-table) .ab-board { right: calc(max(12px, env(safe-area-inset-right)) + 352px); top: max(12px, env(safe-area-inset-top)); }
-@media (max-width: 900px), (max-height: 560px) { .absaufen:has(.ab-table) .ab-board { display: none; } }
+/* a small screen has no room beside the window of a table: the list moves under the till */
+@media (max-width: 900px), (max-height: 560px) { .absaufen:has(.ab-table) .ab-board { right: auto; left: max(12px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 62px); } }
 @media (max-width: 600px) { .absaufen .ab-board { display: none; } }

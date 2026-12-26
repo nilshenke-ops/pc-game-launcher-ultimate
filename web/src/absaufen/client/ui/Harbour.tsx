@@ -11,6 +11,7 @@ import { game, send } from "../game";
 import { Icon, ItemIcon, type IconName } from "./icons";
 import { Btn, Dot, Plate, useCount, useLeft } from "./parts";
 import { cartSum, DayReport } from "./Phases";
+import { DayStats } from "./DayStats";
 import { QuestLine, sectionText } from "./Hud";
 import { Album } from "./Album";
 import { Wardrobe } from "./Looks";
@@ -132,11 +133,13 @@ export function HarbourBar() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && crewOf(s.players).some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
   const awake = crewOf(s.players).filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
   if (overlay !== "none" || watching) return null;
+  const [figures, setFigures] = useState(0); // the figures of the day come first, then the ship\'s paper
   const ready = stepDone(s, you), show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
   return (
     <>
-      {show ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><DayReport onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
+      {show && figures !== s.round ? <Plate className="ab-statsplate" label={T.dayStats.title}><DayStats onNext={() => setFigures(s.round)} /></Plate> : null}
+      {show && figures === s.round ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><DayReport onClose={() => { setSeen(s.round); if (!useUi.getState().touch) game.world?.input.lock(); }} /></Plate> : null}
       <div className="ab-boatline"><b className="ab-next">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
         {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - TIMING.ride - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
         <ol className="ab-waysteps">{STEPS.map((o, i) => <li key={o}><button type="button" className={ready[i] ? "ab-done" : i === ready.indexOf(false) ? "ab-now" : ""} data-testid={`step-${o}`} onClick={() => { game.world?.input.unlock(); setUi({ overlay: o }); }}><b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={16} /> : i + 1}</b>{T.harbour.steps3[i]}</button></li>)}</ol>
