@@ -131,5 +131,13 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] 88 Funksprüche je Sprache gesprochen. Prüfung durch Spracherkennung: Deutsch 94 %, Englisch 97 % der Zeichen vor dem Nachbessern der schwächsten Sätze.
   - [x] 500 Maschinen gleichzeitig: Spitze 0,84 von 1, höchstens 43 Stimmen (Grenze 48).
   - Nicht geprüft: Niemand hat die Klänge angehört, nur gemessen. „Dead calm“ (r37, Englisch) versteht die Erkennung nicht.
-- [ ] Phase 10 Leistung und voller Testlauf
+- [x] Phase 10 Leistung und voller Testlauf
+  - [x] Simulation: 1.000 Maschinen, 2.000 Bänder, rund 30.000 Waren in 2,6 ms je Schritt (Mittelwert der Mitte), 95 % unter 4,3 ms. Ziel 6 ms. Als Test festgehalten.
+  - [x] Endlosschleife beim Wechsel der Grafikstufe behoben: Das Freigeben des alten Bildes galt als Absturz der Grafikkarte und löste alle 1,2 s einen Neuaufbau aus. Jetzt genau ein Neuaufbau, Speicher danach gleich.
+  - [x] 500 Maschinen im Bild, Stufe Hoch: 5,0 statt 10,2 Mio. Dreiecke, 650 Zeichenaufrufe. Niedrig 2,2 Mio., Ultra 5,6 Mio.
+  - [x] Grafikspeicher (selbst mitgezählt): Hoch in 1080p 229 MB, Ziel 1,5 GB.
+  - [x] 60 Minuten Spielzeit im Zeitraffer mit 500 Maschinen: 25,6 → 24,7 MB, Grafikspeicher 41 → 42 MB. Dreimal durch alle sieben Regionen: 80 → 83 MB.
+  - [x] 30 Fenster in 1920 × 1080, 1366 × 768 und 844 × 390: nichts ragt hinaus, kein Knopf beschnitten.
+  - [x] Offline-Datei startet ohne Netz, 9,6 MB. Kampagne per Skript bis zum Finale. Anfang mit echter Tastatur und Maus: gehen, bauen, Rezept, Band, Kabel, Kurbel, erste Barren.
+  - Nicht gemessen: Bilder je Sekunde auf echten Grafikkarten. Der Prüfrechner hat keine; der Prozessor braucht dort rund 14 ms je Bild. Auch WebGPU ist hier nicht verfügbar. Die erste Stunde wurde nicht am Stück mit echten Eingaben gespielt.
 - [ ] Phase 11 Mehrspieler

@@ -68,16 +68,18 @@ export const makeSculpt = (parts: Part[], key = "") => metal(sculptMaterial(part
 
 class Lod {
   /** the panes of the same pieces: drawn after everything solid, without a shadow */ private pane: THREE.InstancedMesh | null = null;
-  mesh: THREE.InstancedMesh; cap = 0; n = 0; m!: Float32Array; p!: Float32Array; s!: Float32Array; a!: Float32Array;
+  mesh: THREE.InstancedMesh; cap = 0; n = 0; /** the first ones stand close enough to throw a shadow into the picture */ near = 0; /** where the last one went */ last = 0; m!: Float32Array; p!: Float32Array; s!: Float32Array; a!: Float32Array;
   constructor(private group: THREE.Group, readonly geo: THREE.BufferGeometry, private mat: THREE.Material, private shadow: boolean, private paneMat: THREE.Material | null = null) { this.mesh = this.make(8); }
   private make(cap: number): THREE.InstancedMesh {
     const g = new THREE.BufferGeometry(); g.index = this.geo.index; for (const k of ["position", "normal", "aC", "aS"]) g.setAttribute(k, this.geo.getAttribute(k)); const old = [this.p, this.s, this.a];
     [this.p, this.s, this.a] = ["iPaint", "iState", "iAnim"].map((k, i) => { const d = new Float32Array(cap * 4); if (old[i]) d.set(old[i]); const b = new THREE.InstancedBufferAttribute(d, 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return d; });
-    const q = new THREE.InstancedMesh(g, this.mat, cap); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (this.m) (q.instanceMatrix.array as Float32Array).set(this.m); this.m = q.instanceMatrix.array as Float32Array; q.frustumCulled = false; q.castShadow = this.shadow; q.receiveShadow = true; q.count = 0; q.visible = false; this.cap = cap; this.group.add(q);
+    const q = new THREE.InstancedMesh(g, this.mat, cap); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (this.m) (q.instanceMatrix.array as Float32Array).set(this.m); this.m = q.instanceMatrix.array as Float32Array; q.frustumCulled = false; q.castShadow = this.shadow; q.receiveShadow = true; q.count = 0; q.visible = false; q.onBeforeShadow = () => { q.count = this.near; }; q.onAfterShadow = () => { q.count = this.n; }; this.cap = cap; this.group.add(q);
     const c: number = this.geo.userData.clear ?? 0; if (c && this.paneMat) { const o = this.geo.index!.count - c, w = new THREE.BufferGeometry(); w.index = g.index; for (const k in g.attributes) w.setAttribute(k, g.getAttribute(k)); g.setDrawRange(0, o); w.setDrawRange(o, c); if (this.pane) { this.group.remove(this.pane); this.pane.geometry.dispose(); this.pane.dispose(); } const p = new THREE.InstancedMesh(w, this.paneMat, cap); p.instanceMatrix = q.instanceMatrix; p.frustumCulled = false; p.receiveShadow = true; p.renderOrder = 3; p.count = 0; p.visible = false; this.pane = p; this.group.add(p); }
     return q;
   }
   slot(): number { if (this.n >= this.cap) { const o = this.mesh; this.mesh = this.make(this.cap * 2); this.group.remove(o); o.dispose(); } return this.n++; }
+  /** keeps those near the eye in front: moves the first far one to the end and gives its place */
+  front(): number { const i = this.slot(), j = this.near++; if (i !== j) { this.m.copyWithin(i * 16, j * 16, j * 16 + 16); for (const d of [this.p, this.s, this.a]) d.copyWithin(i * 4, j * 4, j * 4 + 4); } return j; }
   drop() { this.geo.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); this.pane?.geometry.dispose(); this.pane?.dispose(); this.paneMat?.dispose(); }
   flush() { const q = this.mesh; q.count = this.n; q.visible = this.n > 0; if (this.pane) { this.pane.count = this.n; this.pane.visible = this.n > 0; } if (!this.n) return; for (const [b, k] of [[q.instanceMatrix, 16], [q.geometry.getAttribute("iPaint"), 4], [q.geometry.getAttribute("iState"), 4], [q.geometry.getAttribute("iAnim"), 4]] as [THREE.InstancedBufferAttribute, number][]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * k); b.needsUpdate = true; } }
 }
@@ -91,13 +93,14 @@ export class Model {
   at(low: boolean | Level): Lod { return low === 1 ? this.mid ?? this.hi : low ? this.lo ?? this.hi : this.hi; }
 }
 export class Pools {
+  /** where the eye is and how far around it shadows reach */ ex = 0; ez = 0; shade = 1e9;
   group = new THREE.Group(); models = new Map<string, Model>();
   /** `make` gets the detail wanted; with three = true there is a step in between */
   get(key: string, make: (hi: boolean, det: boolean) => Kit, lod = true, shadow = true, three = false): Model { let m = this.models.get(key); if (!m) { m = new Model(this.group, make(true, true), three ? make(true, false) : null, lod ? make(false, false) : null, shadow, /* no salt and algae on living things */ key.startsWith("an:") ? "me" : ""); this.models.set(key, m); } return m; }
-  begin() { for (const m of this.models.values()) for (const l of m.all()) l.n = 0; }
+  begin() { for (const m of this.models.values()) for (const l of m.all()) l.n = l.near = l.last = 0; }
   end() { for (const m of this.models.values()) for (const l of m.all()) l.flush(); }
   push(m: Model, low: boolean | Level, mat: ArrayLike<number>, paint: ArrayLike<number> | null, st: ArrayLike<number> | null, phase = 0, run = 0, seed = 0, lvl = 0) {
-    const l = m.at(low), i = l.slot(), a = i * 16, b = i * 4; for (let k = 0; k < 16; k++) l.m[a + k] = mat[k];
+    const l = m.at(low), i = (l.last = Math.abs(mat[12] - this.ex) < this.shade && Math.abs(mat[14] - this.ez) < this.shade ? l.front() : l.slot()), a = i * 16, b = i * 4; for (let k = 0; k < 16; k++) l.m[a + k] = mat[k];
     if (paint) { l.p[b] = paint[0]; l.p[b + 1] = paint[1]; l.p[b + 2] = paint[2]; l.p[b + 3] = 1; } else l.p[b + 3] = 0; if (st) { l.s[b] = st[0]; l.s[b + 1] = st[1]; l.s[b + 2] = st[2]; l.s[b + 3] = st[3]; } else l.s[b] = l.s[b + 1] = l.s[b + 2] = l.s[b + 3] = 0; l.a[b] = phase; l.a[b + 1] = run; l.a[b + 2] = seed; l.a[b + 3] = lvl;
   }
   dispose() { for (const m of this.models.values()) for (const l of m.all()) l.drop(); this.models.clear(); }

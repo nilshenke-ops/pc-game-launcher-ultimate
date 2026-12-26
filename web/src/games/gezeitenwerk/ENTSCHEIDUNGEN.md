@@ -34,7 +34,7 @@
 - **Ferne Schatten:** statt einer zweiten Schattenkarte läuft der Bodenshader neun Schritte durch die Höhenkarte zur Sonne. Das spart einen ganzen Zeichendurchgang.
 - **Wolkenmeer** erscheint erst oberhalb von 122 m Augenhöhe, damit von unten keine flache Wolkendecke zu sehen ist.
 - **Donner** folgt dem Blitz mit Entfernung geteilt durch 340 m/s. „Weniger Bewegung" dämpft das Blitzlicht auf 15 %.
-- **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU ist hier ohne echte Grafikkarte nicht messbar; er steht für Phase 10 an.
+- **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU war auch in Phase 10 nicht messbar, weil der Prüfrechner keine passende Grafikkarte hat. Ohne Messwert kein Wechsel; WebGL 2 hält die messbaren Ziele.
 - **Figur:** Die Glieder sind einzelne Teile an Gelenken. Jede Haltung wird aus dem berechnet, was der Körper gerade tut; es gibt keine aufgezeichneten Bewegungen. Die Hüfthöhe folgt aus den Beinen, damit immer eine Sohle den Boden berührt.
 - **Kantensteigen** löst nur aus, wenn Springen gehalten und vorwärts gelaufen wird. Ist über der Kante noch Wand, passiert nichts.
 - **Tiere** leben weiter nur im Bild und nicht in der Simulation. Sie lesen Bänder und Kessel, ändern aber nichts daran. Funde wandern über den normalen Befehl in den Rucksack.
@@ -68,3 +68,4 @@
 - **Stimmen** sind vorab mit freien Stimmen (CC0 und gemeinfrei) am Rechner erzeugt, weil kein Sprachdienst nutzbar war. Deutsch nutzt eine Grundstimme in drei Verwandlungen. Fehlt eine Datei oder ist der Funk stumm gestellt, kommt das Silbengemurmel.
 - **Schläge der Maschinen** folgen dem Bild, nicht der Simulation: Nur was in 42 m Umkreis gezeichnet wird, schlägt. Je Maschinenart fällt höchstens alle 90 ms ein Schlag.
 - **Grenze von 48 Stimmen:** Geräusche hören bei 36 auf, damit für Musik immer Platz bleibt. Leisere Klänge weichen lauteren.
+- **Feinheit nach Entfernung** hängt an der Grafikstufe (0,6 bis 1,25). Schatten zeichnet nur, was nah genug steht, um einen ins Bild zu werfen. Kleine Teile verschwinden ab 30 % der Sichtweite.

@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.270.0 – 2026-12-26
+
+### Verbessert
+- Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet.
+
+### Behoben
+- Gezeitenwerk: Nach einem Wechsel der Grafikstufe baute sich das Bild endlos neu auf. Das konnte den Browser zum Absturz bringen.
+
 ## 3.269.2 – 2026-12-26
 
 ### Behoben
