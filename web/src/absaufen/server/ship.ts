@@ -138,6 +138,9 @@ export abstract class RoomShip extends RoomHands {
       const away = Math.atan2(-fx, -fz);
       this.stowYaw = edge ? (b.z > 0 ? 0 : Math.PI) + (this.rng.float() - 0.5) * 1.4 : blocked ? this.stowYaw + 1.2 + this.rng.float() * 2.4 : fear < 4.5 ? away + (this.rng.float() - 0.5) * 0.9 : this.stowYaw + (this.rng.float() - 0.5) * 1.5;
     }
+    const was = { x: b.x, y: b.y, z: b.z };
     stepBody(this.level, b, { seq: ++this.stowSeq, mx: 0, mz: fear < 4.5 ? 0.8 : 0.55, yaw: this.stowYaw, run: fear < 4.5, jump: false, crouch: false }, { water: this.water(hallOf(b.y)), boots: true, frozen: false, float: false }, DT);
+    // a suitcase does not do steps: at the edge of a sunken plaza it turns round
+    if (b.y < hallY(hallOf(was.y)) - 0.05) { Object.assign(b, was, { vx: 0, vy: 0, vz: 0 }); this.stowTurn = this.now; }
   }
 }
