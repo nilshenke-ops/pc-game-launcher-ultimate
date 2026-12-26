@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.273.2 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: Am Handy zeigt die Tagesabrechnung alle Momente, je eine Zeile. Beim Zahltag steckt die Gewinnliste nicht mehr halb hinter dem Fenster.
+
 ## 3.273.1 – 2026-12-26
 
 ### Behoben

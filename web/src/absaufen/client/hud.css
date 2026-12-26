@@ -99,3 +99,5 @@
 @media (max-width: 900px), (max-height: 560px) { .absaufen:has(.ab-table):has(.ab-board) .ab-notes { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); } }
 /* a tablet in landscape: the roulette layout and the chips below it fit in one piece */
 @media (min-height: 561px) and (max-height: 860px) { .absaufen .ab-roulette { grid-auto-rows: 39px; gap: 3px; } }
+/* the pay desk covers the place of the list; the figures of the day follow right after */
+.absaufen[data-phase="payday"] .ab-board { display: none; }
