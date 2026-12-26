@@ -132,8 +132,8 @@ export function HarbourWindow() {
 export function HarbourBar() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), left = useLeft(250), watching = useUi((u) => u.watch), idle = useUi(waiting) && crewOf(s.players).some((x) => x.id !== you && !x.asleep), [seen, setSeen] = useState(0);
   const awake = crewOf(s.players).filter((x) => !x.asleep), away = awake.filter((x) => !s.levers.includes(x.id)), now = game.world?.serverNow() ?? s.now, riding = !!s.departAt && now > s.departAt - TIMING.ride;
-  if (overlay !== "none" || watching) return null;
   const [figures, setFigures] = useState(0); // the figures of the day come first, then the ship\'s paper
+  if (overlay !== "none" || watching) return null;
   const ready = stepDone(s, you), show = s.lastBill && s.round > 1 && seen !== s.round && !useUi.getState().tour;
   if (riding) return <p className="ab-boatline ab-big" role="status">{T.harbour.riding}</p>;
   return (

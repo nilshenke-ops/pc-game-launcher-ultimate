@@ -75,8 +75,11 @@ test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", a
     const s = await state(mia);
     expect(s.lastBill).toMatchObject({ paid: true, buoy: false, amount: bill, surplus: 500 });
     expect(s.bill).toBe(nextBill(bill, 500, round + 1));
+    await expect(mia.getByTestId("day-stats")).toBeVisible(); // first the figures of the day, one line for everyone
+    await expect(mia.getByTestId("day-person")).toHaveCount(2);
+    await tap(mia, "day-next");
     await expect(mia.getByTestId("marks-from")).toBeVisible();
-    await tap(mia, "day-next"); await tap(mia, "marks-close"); // the ship's paper
+    await tap(mia, "marks-close"); // the ship's paper
     if (round === 1) { // shelf, crate, till; the goods arrive with the next round
       await ctl("marks", code, { n: 40 });
       await mia.keyboard.press("m"); await tap(mia, "tab-shop");

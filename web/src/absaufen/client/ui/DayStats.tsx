@@ -21,7 +21,7 @@ export function DayStats({ onNext }: { onNext: () => void }) {
   const jobs = sum(log.filter((e) => e[3] === "job")), tables = sum(log) - jobs, name = (id: string) => s.players.find((p) => p.id === id);
   const what = (e: DayEntry) => (e[3] === "job" ? t.job : gameName(e[3]));
   return (
-    <div className="ab-stats" data-testid="day-stats">
+    <div className="ab-figures" data-testid="day-stats">
       <header><h2>{t.title}</h2><p>{fmt(t.sub, { n: s.day?.round ?? s.round })}</p></header>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.chart}>
         {[1, 0.5, 0, -0.5, -1].map((k) => <g key={k}><line x1={L} x2={W - 8} y1={y(k * top)} y2={y(k * top)} className={k ? "ab-grid" : "ab-zero"} /><text x={L - 6} y={y(k * top) + 4} textAnchor="end">{k > 0 ? "+" : k < 0 ? "−" : ""}{short(Math.round(Math.abs(k) * top))}</text></g>)}
@@ -29,8 +29,8 @@ export function DayStats({ onNext }: { onNext: () => void }) {
         {people.map(({ p, mine }) => { let n = 0; const dots = mine.map((e) => { n += e[2]; return [x(e[0]), y(n)] as const; }); const line = [[x(0), y(0)] as const, ...dots, [x(end), y(n)] as const]; return (
           <g key={p.id} style={{ color: COLORS[p.color] }} data-testid="day-line"><polyline points={line.map((q) => q.join(",")).join(" ")} />{dots.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={3.5} />)}</g>); })}
       </svg>
-      <ol className="ab-stats-people">{people.map(({ p, net }) => <li key={p.id} data-testid="day-person" data-net={net} className={`${tone(net)} ${p.id === you ? "ab-me" : ""}`}><Dot color={p.color} size={14} /><span>{p.name}</span><b>{signed(net)}</b></li>)}</ol>
-      {big.length ? <ul className="ab-stats-moments">{big.map((e, i) => <li key={i} className={tone(e[2])}><b>{signed(e[2])}</b><span><Dot color={name(e[1])?.color ?? 0} size={10} />{name(e[1])?.name ?? "?"}, {what(e)}</span><time>{clockOf(e[0])}</time></li>)}</ul> : <p className="ab-stats-none">{t.none}</p>}
+      <ol className="ab-figures-people">{people.map(({ p, net }) => <li key={p.id} data-testid="day-person" data-net={net} className={`${tone(net)} ${p.id === you ? "ab-me" : ""}`}><Dot color={p.color} size={14} /><span>{p.name}</span><b>{signed(net)}</b></li>)}</ol>
+      {big.length ? <ul className="ab-figures-moments">{big.map((e, i) => <li key={i} className={tone(e[2])}><b>{signed(e[2])}</b><span><Dot color={name(e[1])?.color ?? 0} size={10} />{name(e[1])?.name ?? "?"}, {what(e)}</span><time>{clockOf(e[0])}</time></li>)}</ul> : <p className="ab-figures-none">{t.none}</p>}
       <dl>{([[t.total, tables + jobs], [t.tables, tables], [t.jobs, jobs]] as [string, number][]).map(([label, n]) => <div key={label} className={tone(n)}><dt>{label}</dt><dd>{signed(n)}</dd></div>)}</dl>
       <Btn kind="brass" data-testid="day-next" onClick={onNext}>{t.next}</Btn>
     </div>
