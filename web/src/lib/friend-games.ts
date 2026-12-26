@@ -33,6 +33,7 @@ export const INVITE_GAMES: InviteSpec[] = [
   { id: "golf", key: "pgl.mg.golf.mode", value: "online" },
   { id: "flags", key: "pgl.mg.flags.mode", value: "duel" },
   { id: "nullpegel" }, // its lobby joins from the link
+  { id: "gezeitenwerk" }, // opens its own window with the code
   { id: "blocks" },
   { id: "blockpuzzle" },
   { id: "flutter" },

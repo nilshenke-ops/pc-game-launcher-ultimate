@@ -69,3 +69,8 @@
 - **Schläge der Maschinen** folgen dem Bild, nicht der Simulation: Nur was in 42 m Umkreis gezeichnet wird, schlägt. Je Maschinenart fällt höchstens alle 90 ms ein Schlag.
 - **Grenze von 48 Stimmen:** Geräusche hören bei 36 auf, damit für Musik immer Platz bleibt. Leisere Klänge weichen lauteren.
 - **Feinheit nach Entfernung** hängt an der Grafikstufe (0,6 bis 1,25). Schatten zeichnet nur, was nah genug steht, um einen ins Bild zu werfen. Kleine Teile verschwinden ab 30 % der Sichtweite.
+- **Zusammen spielen** nutzt die vorhandenen Räume der Website, die nur Nachrichten weiterreichen. Geprüft wird deshalb beim Gastgeber, nicht auf dem Server. Alle rechnen dieselbe Simulation, verschickt werden nur Befehle und Orte.
+- **Abweichung:** Eine Prüfsumme alle 10 s zeigt, ob zwei Welten auseinanderlaufen. Dann kommt die Welt neu vom Gastgeber, der Gast bleibt stehen, wo er ist.
+- **Welt des Gastgebers:** Nur er speichert, samt der Rucksäcke der anderen. Ein Gast hat keinen eigenen Stand. Geht der Gastgeber, warten die Gäste; schließt er die Welt, landen sie im Menü.
+- **Keine Pause** in einer geöffneten Welt, auch nicht in Fenstern. Ein Tab im Hintergrund rechnet beim Gastgeber weiter.
+- **Einzeldatei** kennt keinen Server. Das Fenster sagt das klar.

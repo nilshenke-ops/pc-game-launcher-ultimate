@@ -1,0 +1,24 @@
+// Playing together: join by code, open the own world, who is there, who may take things down.
+import { COATS } from "../render/pilot";
+import type { Rights } from "../sim/types";
+import { btn, div, h, span, sym } from "./dom";
+import { t } from "./i18n";
+import { list, type PanelCtx, type PanelDef, type PanelFn } from "./panels";
+
+const dot = (coat: number) => h("i", { style: `width:1.1em;height:1.1em;border-radius:50%;border:2px solid #061a1f;flex:none;background:${COATS[coat] ?? COATS[0]}` });
+function coop(c: PanelCtx): PanelDef {
+  const { g, ui, live } = c, title = t("coop.title"), icon = sym("link"), kit = g.online, shell = (body: Node): PanelDef => ({ title, icon, size: "slim", body });
+  if (!kit) return shell(list(h("p", null, t("coop.nofile")), h("p", { class: "dim" }, t("coop.alone"))));
+  const err = g.coopError ? h("p", { class: "bad", role: "alert" }, t(`coop.e.${g.coopError}`)) : null, room = g.room, name = h("input", { type: "text", maxlength: 24, value: kit.name(), placeholder: t("coop.yourname"), "aria-label": t("coop.yourname"), class: "grow", on: { change: () => kit.setName(name.value) } }), who = div("opt", t("coop.yourname"), name);
+  const copy = (text: string) => { const done = () => ui.toast(t("coop.copied"), "ok"); const old = () => { const a = h("textarea", { style: "position:fixed;opacity:0" }); a.value = text; document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); if (ok) done(); else ui.toast(text, "info"); }; if (navigator.clipboard) void navigator.clipboard.writeText(text).then(done, old); else old(); };
+  if (!room) {
+    const join = () => { kit.setName(name.value); g.joinRoom(code.value); }, code = h("input", { type: "text", maxlength: 12, value: String(ui.memo.room ?? ""), placeholder: "ABC234", "aria-label": t("coop.code"), autocomplete: "off", autocapitalize: "characters", spellcheck: "false", class: "grow num", style: "text-transform:uppercase;letter-spacing:.2em;font-size:1.3em", on: { input: () => { ui.memo.room = code.value; }, keydown: (e: KeyboardEvent) => { if (e.code === "Enter") join(); } } });
+    return shell(list(err, h("p", null, t("coop.text")), who, g.state === "play" ? div("card col", h("h3", null, t("coop.open")), h("p", { class: "dim small" }, t("coop.open.d")), btn("go", () => { kit.setName(name.value); g.openRoom(); }, sym("flag"), t("coop.openb"))) : h("p", { class: "dim small" }, t("coop.hosthint")), div("card col", h("h3", null, t("coop.join")), div("row", code, btn("go", join, sym("play"), t("coop.joinb"))), g.state === "play" ? h("p", { class: "dim small" }, t("coop.joinhint")) : null)));
+  }
+  const leave = () => { const host = room.host; if (host) { g.endCoop(); ui.toast(t("coop.closed"), "info"); } else if (g.state === "play") g.toMenu(); else g.endCoop(); };
+  if (!g.coop?.tab) return shell(list(h("p", { role: "status" }, t(room.host ? "coop.opening" : "coop.joining", room.code)), live.bar(() => room.line.glue.part || 0.04), btn("", leave, sym("close"), t("coop.cancel"))));
+  const rows = live.dyn("col", () => JSON.stringify([g.coop?.list.map((m) => [m.seat, m.name, m.coat]), room.state]), () => { const me = div("card row", dot(g.settings.coat), span("grow", kit.name() || t("coop.nobody"), span("dim small", ` · ${t("coop.you")}${room.host ? `, ${t("coop.host")}` : ""}`))); return [me, ...(g.coop?.list ?? []).map((m) => { const kick = btn("bad", () => { if (kick.dataset.y) { if (g.coop?.host) g.coop.kick(m.seat); } else { kick.dataset.y = "1"; kick.textContent = t("ui.sure"); } }, t("coop.kick")); return div("card row", dot(m.coat), span("grow", m.name, m.id === "" ? span("dim small", ` · ${t("coop.host")}`) : null), room.host ? kick : null); }), (g.coop?.list.length ?? 0) < 3 ? h("p", { class: "dim small" }, t("coop.free", 3 - (g.coop?.list.length ?? 0))) : null]; });
+  const seg = live.dyn("seg", () => g.sim.g.rights ?? "all", () => (["all", "own", "none"] as Rights[]).map((r) => { const on = (g.sim.g.rights ?? "all") === r, b = btn(on ? "on" : "", () => { if (g.coop?.host) g.coop.rights(r); live.tick(); }, t(`coop.r.${r}`)); b.disabled = !room.host; return b; }));
+  return shell(list(err, live.text(() => (g.guest?.lost ? t("coop.hostgone") : room.state === "wait" ? t("coop.reconnect") : ""), "gold"), div("card col", span("dim small", t("coop.code")), div("row wrap", h("b", { class: "num", style: "font-size:2em;letter-spacing:.18em;flex:1 0 100%" }, room.code), btn("", () => copy(room.code), sym("copy"), t("coop.copycode")), btn("go", () => copy(kit.link(room.code)), sym("link"), t("coop.copylink")))), rows, div("opt", div("", t("coop.rights"), div("small dim", t(room.host ? "coop.rights.d" : "coop.rights.g"))), seg), h("p", { class: "dim small" }, t(room.host ? "coop.saves" : "coop.hostsaves")), btn("bad", leave, sym("left"), t(room.host ? "coop.close" : "coop.leave"))));
+}
+export const COOP_PANELS: Record<string, PanelFn> = { coop };

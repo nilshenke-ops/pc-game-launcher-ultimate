@@ -58,6 +58,7 @@ export class Sim {
     this.refreshFx(); this.refresh();
   }
   get sec() { return this.g.tick * DT; }
+  /** everybody who has a rucksack in this world */ people() { return [this.g.player, ...Object.values(this.g.crew ?? {}).map((c) => c.p)]; }
   get free() { return this.g.mode === "frei"; }
   ev(e: string, x: Omit<SimEvent, "e"> = {}) { this.events.push({ e, ...x }); if (this.events.length > 400) this.events.splice(0, 100); }
   stat(k: string, n = 1) { const s = this.g.prog.stats; s[k] = (s[k] ?? 0) + n; }

@@ -6,7 +6,7 @@ import { joints, route, strand } from "../sim/lay";
 import { portAt } from "../sim/geom";
 import { History } from "../build/history";
 import { decode, encode } from "../save/codec";
-import { end, line, must, put, rich, run, world } from "./kit";
+import { end, line, must, now, put, rich, run, world } from "./kit";
 const E = (x: number, z: number, a = 0, y = 10.5): End => ({ x, y, z, a });
 describe("laying lines", () => {
   it("builds every shape without gaps and carries goods to the end", () => {
@@ -28,16 +28,16 @@ describe("junctions in a line", () => {
     const s = rich(world()), h = new History(() => s), a = put(s, "kiste", 0, 0); let e;
     if (kind === "belt") e = line(s, "band1", a, 1, put(s, "kiste", 0, 30), 0); else { const p = portAt(a, 1); e = s.ents.get(must(s, { t: "line", def: "lift1", a: end(a, 1, 0), b: { x: p.x, y: p.y + 12, z: p.z + 2, a: 0 } }).id!)!; }
     a.inv = { blech: 10 }; run(s, 9); const iron = ITEM_INDEX.blech, all = () => [...s.ents.values()].reduce((n, q) => n + (q.it?.filter((i) => i === iron).length ?? 0) + (q.buf?.filter((i) => i === iron).length ?? 0) + (q.inv?.blech ?? 0), 0) + s.g.player.inv.reduce((n, q) => n + (q?.i === "blech" ? q.n : 0), 0); expect(all()).toBe(10); const id = e.id, mid = e.len! / 2;
-    const r = h.split(id, "teiler", mid); expect(r.ok, r.why).toBe(true); expect(s.ents.has(id)).toBe(false); expect(all()).toBe(10); const j = s.ents.get(r.id!)!; expect(j.links![0]).toBeTruthy(); expect(j.links![2]).toBeTruthy(); expect(j.links![1]).toBeFalsy();
+    const r = now((q) => h.split(id, "teiler", mid, q)); expect(r.ok, r.why).toBe(true); expect(s.ents.has(id)).toBe(false); expect(all()).toBe(10); const j = s.ents.get(r.id!)!; expect(j.links![0]).toBeTruthy(); expect(j.links![2]).toBeTruthy(); expect(j.links![1]).toBeFalsy();
     if (kind === "lift") { const q = put(s, "kiste", j.x + 8, j.z, 90, { y: 9.5 }); void q; } run(s, 40); expect(all()).toBe(10);
-    const n = s.ents.size; expect(h.undo().ok).toBe(true); expect(s.ents.size).toBe(n - 2); const back = a.links![1]; expect(back && BUILD[s.ents.get(back[0])!.def].kind).toBe(kind); expect(h.redo().ok).toBe(true); expect(s.ents.size).toBe(n);
+    const n = s.ents.size; expect(now((q) => h.undo(q)).ok).toBe(true); expect(s.ents.size).toBe(n - 2); const back = a.links![1]; expect(back && BUILD[s.ents.get(back[0])!.def].kind).toBe(kind); expect(now((q) => h.redo(q)).ok).toBe(true); expect(s.ents.size).toBe(n);
   });
   it("refuses places too close to the end", () => { const s = rich(world()), e = line(s, "band1", put(s, "kiste", 0, 0), 1, put(s, "kiste", 0, 30), 0); expect(exec(s, { t: "split", id: e.id, def: "teiler", s: 1.8 }).why).toBe("short"); expect(exec(s, { t: "split", id: e.id, def: "kiste", s: 9 }).ok).toBe(false); });
 });
 describe("whole lines", () => {
   it("upgrades everything that hangs together and takes it back", () => {
     const s = rich(world()), h = new History(() => s), a = put(s, "kiste", 0, 0), b = put(s, "kiste", 20, 80, 90), r = must(s, { t: "chain", def: "band1", pts: route(s, BUILD.band1, end(a, 1, 0), end(b, 0, 1), "winkel") }), other = line(s, "band1", put(s, "kiste", 80, 0), 1, put(s, "kiste", 80, 20), 0);
-    const l = strand(s, r.ids![0]).map((e) => e.id); expect(l.sort()).toEqual([...r.ids!].sort()); expect(h.upgrade(l, "band3").ok).toBe(true); for (const id of l) expect(s.ents.get(id)!.def).toBe("band3"); expect(other.def).toBe("band1"); expect(h.undo().ok).toBe(true); for (const id of l) expect(s.ents.get(id)!.def).toBe("band1"); expect(h.redo().ok).toBe(true); expect(s.ents.get(l[0])!.def).toBe("band3");
+    const l = strand(s, r.ids![0]).map((e) => e.id); expect(l.sort()).toEqual([...r.ids!].sort()); expect(now((q) => h.upgrade(l, "band3", q)).ok).toBe(true); for (const id of l) expect(s.ents.get(id)!.def).toBe("band3"); expect(other.def).toBe("band1"); expect(now((q) => h.undo(q)).ok).toBe(true); for (const id of l) expect(s.ents.get(id)!.def).toBe("band1"); expect(now((q) => h.redo(q)).ok).toBe(true); expect(s.ents.get(l[0])!.def).toBe("band3");
   });
 });
 describe("blueprints find their neighbours", () => {
