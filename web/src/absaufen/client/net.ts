@@ -10,6 +10,10 @@ export const savedSession = (): Session | null => { try { return JSON.parse(sess
 export const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
 export const forgetSession = () => saveSession(null);
 
+/** A line that says nothing for this long counts as lost. */
+export const SILENCE = 6000;
+const BEAT = 2000;
+
 /** VITE_GAME_SERVER_URL points to a separate server; otherwise the website's own service is used. */
 export function serverUrl(): string {
   const custom = String(import.meta.env.VITE_GAME_SERVER_URL ?? "");
@@ -42,6 +46,7 @@ export class Net {
   private tries = 0;
   private hiddenAt = 0;
   private lastSeen = 0;
+  private lastBeat = 0;
   private token: string | undefined;
   rtt = 0;
   bytes = 0;
@@ -50,13 +55,18 @@ export class Net {
     const s = savedSession();
     if (s?.code === code) this.token = s.token;
     this.open();
+    this.lastBeat = performance.now();
     this.beat = window.setInterval(() => {
-      if (!document.hidden) this.hiddenAt = 0; else this.hiddenAt ||= performance.now();
-      const away = this.hiddenAt > 0 && performance.now() - this.hiddenAt > 10_000;
-      this.send(away ? { t: "hb", at: performance.now(), away } : { t: "hb", at: performance.now() });
-      // a silent line (e.g. phone changed the network) counts as lost
-      if (this.ws?.readyState === WebSocket.OPEN && performance.now() - this.lastSeen > 6000) this.ws.close();
-    }, 2000);
+      const now = performance.now(), stalled = now - this.lastBeat > BEAT * 1.75; this.lastBeat = now;
+      if (!document.hidden) this.hiddenAt = 0; else this.hiddenAt ||= now;
+      const away = this.hiddenAt > 0 && now - this.hiddenAt > 10_000;
+      this.send(away ? { t: "hb", at: now, away } : { t: "hb", at: now });
+      // The page itself stood still (a hall was being built): what arrived meanwhile has not been read yet, so the silence says nothing.
+      if (stalled) { this.lastSeen = now; return; }
+      // a silent line (e.g. phone changed the network) counts as lost, but the messages that are waiting get their turn first
+      const ws = this.ws;
+      if (ws?.readyState === WebSocket.OPEN && now - this.lastSeen > SILENCE) window.setTimeout(() => { if (ws === this.ws && performance.now() - this.lastSeen > SILENCE) ws.close(); }, 50);
+    }, BEAT);
     window.addEventListener("online", this.retryNow);
   }
 

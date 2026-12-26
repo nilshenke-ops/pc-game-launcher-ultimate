@@ -72,7 +72,15 @@ export class Play {
     camera.position.lerp(this.sightPos, k); camera.quaternion.slerp(this.sightQuat, k);
   }
   /** Consoles for all tables of the level. */
-  build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); for (const [id, v] of this.h.views) if (v.spot.game) this.desks.set(id, new DeskView(ctx, v.spot.game, v.root)); }
+  build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); this.ctx = ctx; this.unbuilt = [...this.h.views].filter(([, v]) => v.spot.game).map(([id]) => id); }
+  /** A new hall is not built in one go: its consoles follow over the next pictures, the nearest first. */
+  private ctx: ViewCtx | null = null; private unbuilt: string[] = [];
+  private buildSome() {
+    if (!this.unbuilt.length || !this.ctx) return;
+    const eye = this.h.camera.position, far = (id: string) => this.h.views.get(id)?.root.position.distanceToSquared(eye) ?? Infinity, t0 = performance.now();
+    this.unbuilt.sort((a, b) => far(a) - far(b));
+    do { const id = this.unbuilt.shift()!, v = this.h.views.get(id); if (v?.spot.game) this.desks.set(id, new DeskView(this.ctx, v.spot.game, v.root)); } while (this.unbuilt.length && performance.now() - t0 < 8);
+  }
 
   purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio); }
   /** The console with your own presses that the server has not counted yet. */
@@ -135,6 +143,7 @@ export class Play {
   }
 
   update(dt: number, on: boolean) {
+    this.buildSome();
     const s = ui().state, c = this.h.camera, list = on && s ? this.around() : [], simple = isSimple();
     this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
     if ((this.kept -= dt) < 0) { this.kept = 0.4; this.remember(); }

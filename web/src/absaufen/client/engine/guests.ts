@@ -160,7 +160,8 @@ export class Guests {
       const c = o.clear, wide = c && !loose && act !== "sit" && Math.abs(c.y - a.y) < 1.6 && a.z > c.back && a.z < c.front && a.x > c.left && a.x < c.right;
       if (wide) px = a.x - c.left < c.right - a.x ? c.left - a.x : c.right - a.x;
       const soft = Math.min(1, dt * (wide || Math.abs(a.ox) > 0.85 ? 4 : 10)); a.ox += (px - a.ox) * soft; a.oz += (pz - a.oz) * soft;
-      this.draw(a, B, act, step, pace, time, gaze, o, P.table);
+      // never between a player and the table, not even while stepping aside
+      if (!(wide && a.x + a.ox > c!.left + 0.15 && a.x + a.ox < c!.right - 0.15)) this.draw(a, B, act, step, pace, time, gaze, o, P.table);
     }
     for (const b of this.bubbles) { const a = this.actors.find((x) => x.g.id === b.who); b.sprite.visible = !!a && time < b.until; if (a) b.sprite.position.set(a.x, a.y + BUILD[a.g.kind].tall * a.g.size + 0.62, a.z); }
   }

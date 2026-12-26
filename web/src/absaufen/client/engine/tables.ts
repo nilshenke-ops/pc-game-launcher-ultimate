@@ -123,7 +123,7 @@ class CrabsView extends TableView {
     ["#F2694B", "#D9A441", "#F6E7C8", "#C85C8E", "#8FB8DE"].forEach((color, i) => {
       const m = this.add("crab"); m.geometry = this.c.assets.recolored("crab", color); m.scale.setScalar(0.36);
       this.crabs.push(m);
-      const n = new TextSprite({ size: 0.13 }); n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
+      const n = new TextSprite({ size: 0.13, depthTest: false }); n.renderOrder = 6; n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
     });
   }
   /** Same winner and same race for everybody: the running style is derived from the start time. */
@@ -142,7 +142,7 @@ class CrabsView extends TableView {
       m.position.set(-1.28 + p * 2.56, 0.95 + move * Math.abs(Math.sin(now * 17 + i * 2)) * 0.05, 0.6 - i * 0.29);
       m.rotation.set(0, Math.sin(now * 3 + i) * 0.1, move * Math.sin(now * 17 + i * 2) * 0.16);
       if (t.state === "show" && i === t.result) { m.position.y += Math.abs(Math.sin(now * 9)) * 0.2; m.rotation.y = now * 6; }
-      this.names[i].position.set(m.position.x, m.position.y + 0.24, m.position.z);
+      this.names[i].position.set(m.position.x, m.position.y + 0.22 + i * 0.075, m.position.z); // the lanes further back carry their names higher: none lies on another
     }
     if (entered && t.state === "show") { this.c.fx.burst(this.world(1.3, 1.2, 0.6 - (t.result ?? 0) * 0.29), 24, PAL.brass, 3); this.big.visible = true; this.big.set(T.picks.crabs![t.result ?? 0], GOLD); }
     if (t.state === "betting") { this.countdown(t, now); }

@@ -190,7 +190,7 @@ export class DeskView {
     this.show(t, d, p, now);
     this.lookAtPlate(dt, eye);
   }
-  private rest = new THREE.Vector3(); private near = new THREE.Vector3(); private turn = new THREE.Quaternion(); private lean = new THREE.Quaternion();
+  private folded = 1; private fold = new THREE.Vector3(); private rest = new THREE.Vector3(); private near = new THREE.Vector3(); private turn = new THREE.Quaternion(); private lean = new THREE.Quaternion();
   /** Whoever looks at the rules gets them right before their eyes, as large as the picture allows: on every screen. */
   private lookAtPlate(dt: number, eye: THREE.PerspectiveCamera) {
     const a = plateAt(this.game); this.group.updateWorldMatrix(true, false);
@@ -199,7 +199,13 @@ export class DeskView {
     this.reading = this.plate.visible && away < 3.4 && angle < (this.big > 0.5 ? 0.3 : 0.17);
     this.big += ((this.reading ? 1 : 0) - this.big) * Math.min(1, dt * 8); if (this.big < 0.002) this.big = 0;
     const m = this.plate.material as THREE.Material; m.depthTest = this.big < 0.05; this.plate.renderOrder = this.big < 0.05 ? 0 : 20;
-    this.plate.position.set(a[0], a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
+    // a plate that would stick out of the picture folds up small, towards the table
+    this.group.localToWorld(this.fold.set(a[0], a[1], a[2])).applyMatrix4(eye.matrixWorldInverse);
+    const half = -this.fold.z * Math.tan((eye.fov * Math.PI) / 360) * eye.aspect, mid = half > 0.3 ? Math.abs(this.fold.x) / half : 0, wide = half > 0.3 ? PLATE.w / 2 / half : 0;
+    const room = wide && mid + wide > 0.98 && mid - wide < 1 ? Math.max(0.3, Math.min(1, (0.98 - (mid - wide)) / (2 * wide))) : 1;
+    this.folded += (room - this.folded) * Math.min(1, dt * 8);
+    const k = this.folded + (1 - this.folded) * this.big; this.plate.scale.setScalar(k);
+    this.plate.position.set(a[0] + ((1 - k) * PLATE.w) / 2, a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
     if (!this.big) return;
     const tan = Math.tan((eye.fov * Math.PI) / 360), dist = Math.max(PLATE.h / (1.34 * tan), PLATE.w / (1.34 * tan * eye.aspect));
     eye.getWorldPosition(this.near).addScaledVector(eye.getWorldDirection(this.rest), dist).addScaledVector(this.rest.set(0, 1, 0).applyQuaternion(eye.getWorldQuaternion(this.lean)), -tan * dist * 0.13); // below the display at the top

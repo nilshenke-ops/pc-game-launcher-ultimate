@@ -98,7 +98,7 @@ export class World extends WorldShows {
     sprite.getWorldPosition(this.signAt).applyMatrix4(c.matrixWorldInverse);
     const depth = -this.signAt.z; if (depth < 0.6 || depth > 14) return;
     const sx = depth * tan * c.aspect, sy = depth * tan, x = this.signAt.x / sx, y = this.signAt.y / sy, w = sprite.scale.x / 2 / sx, h = sprite.scale.y / 2 / sy;
-    if (Math.abs(x) > 1.25 || y < -1.2 || y > 2) return; // not looking there
+    if (Math.abs(x) - w > 1 || y < -1.2 || y > 2) return; // not looking there at all
     const top = 1 - (2 * (high < 560 ? 92 : 112)) / high, nx = w > 0.97 ? 0 : Math.max(-0.97 + w, Math.min(0.97 - w, x)), ny = Math.min(y, top - h);
     if (nx === x && ny === y) return;
     sprite.userData.at = sprite.position.clone();
