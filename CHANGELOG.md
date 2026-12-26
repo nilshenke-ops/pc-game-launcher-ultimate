@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.271.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Zusammen spielen. Bis zu vier Personen bauen in einer Welt. Im Pausenmenü „Zusammen spielen“ wählen, Welt öffnen und den Code oder Link verschicken.
+- Gezeitenwerk: Mitspieler sind mit Namen und Mantelfarbe zu sehen, auch auf Kompass und Karte. Markierungen sieht jeder.
+- Gezeitenwerk: Der Gastgeber legt fest, wer abreißen darf, und kann Mitspieler entfernen. Die Welt und alle Rucksäcke werden bei ihm gespeichert.
+- Gezeitenwerk: Reißt die Verbindung ab, geht es nach kurzer Zeit am selben Ort weiter. Ohne Server erscheint eine klare Meldung, und allein läuft alles wie bisher.
+
 ## 3.270.0 – 2026-12-26
 
 ### Verbessert

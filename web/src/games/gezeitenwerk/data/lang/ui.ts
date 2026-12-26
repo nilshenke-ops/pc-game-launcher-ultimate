@@ -299,7 +299,7 @@ vs.wind|Wartet auf Wind|Waiting for wind
 vs.ebbe|Wartet auf Flut|Waiting for high tide
 vs.block|Wartet am Signal|Waiting at signal
 vs.keinweg|Kein Weg|No route
-vs.fahrer|Du fährst|You are driving
+vs.fahrer|Wird gefahren|Being driven
 vs.strom|Kein Strom|No power
 vsh.wind|Drachen fliegen nicht bei Windstille.|Kites do not fly in a calm.
 vs.tide|Wartet auf die Tide|Waiting for the tide
@@ -813,4 +813,63 @@ cut.tower3c|Ketten straffen sich, die seit neunzig Jahren hängen.|Chains go tau
 cut.tower4c|Hier oben hat zuletzt der Wind gebaut. Jetzt baust du.|Up here the wind was the last to build. Now it is you.
 vol.voice|Stimmen|Voices
 set.speech|Funk wird gesprochen|Radio is spoken
+coop.title|Zusammen spielen|Play together
+coop.text|Bis zu vier Personen bauen in einer Welt. Wer sie öffnet, ist Gastgeber: Dort läuft und speichert die Welt.|Up to four people build in one world. Whoever opens it is the host: the world runs and is saved there.
+coop.yourname|Dein Name|Your name
+coop.nobody|Gast|Guest
+coop.you|du|you
+coop.host|Gastgeber|host
+coop.open|Diese Welt öffnen|Open this world
+coop.open.d|Du bekommst einen Code. Wer ihn eingibt, kommt sofort dazu, auch mitten im Spiel.|You get a code. Whoever enters it joins right away, even in the middle of the game.
+coop.openb|Welt öffnen|Open world
+coop.hosthint|Um selbst Gastgeber zu sein: Spiel starten oder laden, dann im Pausenmenü „Zusammen spielen“ wählen.|To be the host yourself: start or load a game, then choose “Play together” in the pause menu.
+coop.join|Mit Code beitreten|Join with a code
+coop.joinb|Beitreten|Join
+coop.joinhint|Dein laufendes Spiel endet dabei. Speichere vorher, wenn du es behalten willst.|This ends the game you are playing. Save first if you want to keep it.
+coop.code|Code|Code
+coop.copycode|Code kopieren|Copy code
+coop.copylink|Link kopieren|Copy link
+coop.copied|Kopiert|Copied
+coop.opening|Raum {0} wird geöffnet …|Opening room {0} …
+coop.joining|Die Welt aus Raum {0} wird geholt …|Fetching the world from room {0} …
+coop.cancel|Abbrechen|Cancel
+coop.opened|Welt geöffnet. Code: {0}|World opened. Code: {0}
+coop.closed|Geschlossen. Du spielst allein weiter.|Closed. You go on alone.
+coop.close|Für andere schließen|Close to others
+coop.leave|Welt verlassen|Leave world
+coop.kick|Entfernen|Remove
+coop.free|Noch {0} Plätze frei|{0} places free
+coop.rights|Wer darf abreißen?|Who may take things down?
+coop.rights.d|Gilt für Mitspieler. Du selbst darfst immer alles.|Applies to the others. You yourself may always do everything.
+coop.rights.g|Legt der Gastgeber fest.|Decided by the host.
+coop.r.all|Alle|Everybody
+coop.r.own|Nur Eigenes|Own things only
+coop.r.none|Niemand|Nobody
+coop.saves|Die Welt wird bei dir gespeichert, samt den Rucksäcken der anderen. Schließt du das Spiel, warten sie.|The world is saved with you, including everybody’s rucksacks. If you close the game, they wait.
+coop.hostsaves|Der Gastgeber speichert die Welt und deinen Rucksack.|The host saves the world and your rucksack.
+coop.runs|Die Welt läuft für alle weiter, auch in der Pause.|The world goes on for everybody, even while you pause.
+coop.joined|{0} ist da|{0} is here
+coop.back|{0} ist wieder da|{0} is back
+coop.left|{0} ist gegangen|{0} has left
+coop.hostgone|Warte auf den Gastgeber …|Waiting for the host …
+coop.hostback|Der Gastgeber ist wieder da|The host is back
+coop.reconnect|Verbindung wird wiederhergestellt …|Reconnecting …
+coop.slow|Verbindung stockt …|Connection is stalling …
+coop.nofile|Zusammen spielen geht nur auf der Website. Diese Einzeldatei läuft ohne Netz und kennt keinen Server.|Playing together only works on the website. This single file runs without a network and knows no server.
+coop.alone|Allein kannst du hier alles spielen.|Alone you can play everything here.
+coop.e.nofile|Zusammen spielen geht nur auf der Website.|Playing together only works on the website.
+coop.e.noserver|Der Server für Räume ist nicht erreichbar. Allein kannst du ganz normal weiterspielen.|The room server cannot be reached. Alone you can go on playing as usual.
+coop.e.lost|Die Verbindung ist abgerissen.|The connection was lost.
+coop.e.badcode|Der Code hat sechs Zeichen, zum Beispiel ABC234.|The code has six characters, for example ABC234.
+coop.e.empty|In diesem Raum ist gerade kein Gastgeber. Stimmt der Code?|There is no host in this room right now. Is the code right?
+coop.e.roomfull|Hier spielen schon vier Personen.|Four people are already playing here.
+coop.e.othergame|Dieser Code gehört zu einem anderen Spiel.|This code belongs to a different game.
+coop.e.version|Ihr habt verschiedene Versionen. Ladet beide die Seite neu.|You have different versions. Both of you should reload the page.
+coop.e.kicked|Der Gastgeber hat dich entfernt.|The host removed you.
+coop.e.ended|Der Gastgeber hat die Welt geschlossen.|The host closed the world.
+coop.e.broken|Die Welt kam beschädigt an. Versuche es noch einmal.|The world arrived damaged. Please try again.
+why.offline|Gerade keine Verbindung zum Gastgeber|No connection to the host right now
+why.rights|Das erlaubt der Gastgeber nicht|The host does not allow this
+why.driven|Da sitzt schon jemand am Steuer|Somebody is already driving
+why.fast|Zu viel auf einmal, einen Moment|Too much at once, one moment
 `;

@@ -4,11 +4,12 @@ import { Animals, MOODS, type Animal } from "../render/animals";
 import { BODY, HEAD, type Kind } from "../render/beasts";
 import { Kit } from "../render/kit";
 import type { Game } from "../game";
+import { exec, type Cmd, type Res } from "../sim/commands";
 import { line, put, rich, run, world } from "./kit";
 const KINDS = Object.keys(MOODS) as Kind[];
 function zoo() {
   const sim = rich(world("frei")), said = new Set<string>(), seen: Record<string, Set<string>> = {}, prints: string[] = [], cam = new THREE.PerspectiveCamera();
-  const body = { speed: 0, ride: null, pose: "stand", hurt: () => 0, vx: 0, vy: 0, vz: 0 }, game = { state: "play", story: { cut: null }, menuT: 0, yaw: 0, third: false, body, ui: { toast: () => 0 }, audio: { play: (k: string) => said.add(k), ui: () => 0 }, view: { cam, fx: { emit: () => 0 }, prints: { add: (_g: unknown, k: string) => prints.push(k) } } };
+  const body = { speed: 0, ride: null, pose: "stand", hurt: () => 0, vx: 0, vy: 0, vz: 0 }, game = { run: (c: Cmd, d?: (r: Res) => void) => { const r = exec(sim, c); d?.(r); }, state: "play", story: { cut: null }, menuT: 0, yaw: 0, third: false, body, ui: { toast: () => 0 }, audio: { play: (k: string) => said.add(k), ui: () => 0 }, view: { cam, fx: { emit: () => 0 }, prints: { add: (_g: unknown, k: string) => prints.push(k) } } };
   const z = new Animals(new THREE.Scene(), sim, game as unknown as Game), raw = z as unknown as { add(k: Kind, x: number, z: number, s: number): Animal; populate(): void }; z.l = []; raw.populate = () => undefined; const at = (x: number, zz: number) => { const p = sim.g.player; p.x = x; p.z = zz; p.y = sim.groundAt(x, zz); cam.position.set(x, p.y + 1.6, zz); cam.updateMatrixWorld(); };
   const go = (sec: number, each?: (t: number) => void) => { for (let i = 0; i < sec * 20; i++) { each?.(i / 20); game.menuT += 0.05; z.update(0.05, cam, false); for (const a of z.l) (seen[a.kind] ??= new Set()).add(a.mood); } }; return { sim, z, add: raw.add.bind(z), body, said, seen, prints, at, go };
 }

@@ -9,7 +9,7 @@ import { count } from "../sim/inventory";
 import { Sim } from "../sim/sim";
 import { plantsNear, type Grown } from "../world/flora";
 import { under } from "../world/cover";
-import { must, plain, put, rich, world } from "./kit";
+import { must, now, plain, put, rich, world } from "./kit";
 
 const all = () => true, seen = (s: Sim, x = 0, z = 300, r = 40) => plantsNear(s.geo, x, z, r, s.g.prog.plants, s.sec, all, s.cover);
 /** every plant still showing inside any building */
@@ -20,8 +20,8 @@ describe("Bauplatz räumt Pflanzen", () => {
   it("legt die Ernte in den Rucksack, lässt nichts nachwachsen, und Rückgängig stellt alles her", () => {
     const s = rich(world()), h = new History(() => s), g = tree(s), before = keys(seen(s, g.x, g.z)); expect(g).toBeTruthy();
     const e = put(s, "ofen", g.x, g.z); h.added([e.id]); expect(inside(s)).toEqual([]); expect(before.length).toBeGreaterThan(seen(s, g.x, g.z).length); expect(count(s.g.player.inv, "schwammholz")).toBeGreaterThanOrEqual(12);
-    s.g.tick += 20 * 5000; expect(inside(s)).toEqual([]); expect(h.undo().ok).toBe(true); expect(keys(seen(s, g.x, g.z))).toEqual(before); expect(count(s.g.player.inv, "schwammholz")).toBe(0);
-    expect(h.redo().ok).toBe(true); expect(inside(s)).toEqual([]);
+    s.g.tick += 20 * 5000; expect(inside(s)).toEqual([]); expect(now((q) => h.undo(q)).ok).toBe(true); expect(keys(seen(s, g.x, g.z))).toEqual(before); expect(count(s.g.player.inv, "schwammholz")).toBe(0);
+    expect(now((q) => h.redo(q)).ok).toBe(true); expect(inside(s)).toEqual([]);
   });
   it("lässt nach dem Abriss erst mit der Zeit wieder wachsen", () => {
     const s = rich(world()), g = tree(s), e = put(s, "ofen", g.x, g.z); s.g.tick += 20 * 5000; must(s, { t: "remove", id: e.id }); expect(seen(s, g.x, g.z, 2).some((q) => q.key === g.key)).toBe(false); s.g.tick += 20 * 1000; expect(seen(s, g.x, g.z, 2).some((q) => q.key === g.key)).toBe(true);

@@ -140,4 +140,11 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] 30 Fenster in 1920 × 1080, 1366 × 768 und 844 × 390: nichts ragt hinaus, kein Knopf beschnitten.
   - [x] Offline-Datei startet ohne Netz, 9,6 MB. Kampagne per Skript bis zum Finale. Anfang mit echter Tastatur und Maus: gehen, bauen, Rezept, Band, Kabel, Kurbel, erste Barren.
   - Nicht gemessen: Bilder je Sekunde auf echten Grafikkarten. Der Prüfrechner hat keine; der Prozessor braucht dort rund 14 ms je Bild. Auch WebGPU ist hier nicht verfügbar. Die erste Stunde wurde nicht am Stück mit echten Eingaben gespielt.
-- [ ] Phase 11 Mehrspieler
+- [x] Phase 11 Mehrspieler
+  - [x] 2 bis 4 Personen in der Welt des Gastgebers, Beitritt per Code oder Link, auch mitten im Spiel. Raumserver der Website wiederverwendet, ohne Änderung am Server.
+  - [x] Jeder Befehl eines Gastes wird beim Gastgeber geprüft (Reichweite, Rechte, Freischaltung, Mengen, besetzte Wagen).
+  - [x] Mitspieler sichtbar mit Bewegung, Mantelfarbe und Name, auf Kompass und Karte, am Steuer eines Wagens. Markierungen mit Namen.
+  - [x] Rechte fürs Abreißen (alle, nur Eigenes, niemand), Entfernen, Rückgängig je Person.
+  - [x] Mit zwei Browsern und echtem Raumserver geprüft: beitreten, bauen, Band legen, rückgängig, fahren, Server aus und wieder an, Gastgeber lädt die Seite neu (Rucksack des Gastes bleibt), Gastgeber im Hintergrund, Entfernen, Schließen, falscher Code, kein Server.
+  - [x] Eine Welt mit 1.000 Maschinen (5.000 Bauteile) sind 135 KB beim Beitreten. Die Prüfsumme kostet 0,9 ms alle 10 s.
+  - Nicht geprüft: drei und vier Personen nur im Test ohne Bild, nur Chromium, nicht über das echte Internet. Tiere laufen bei jedem für sich.

@@ -16,7 +16,7 @@ const MIGRATE: Record<number, (g: GameState) => void> = {
   3: (g) => { const st = STAGES[g.prog.stage], keep: Record<string, [string, number][]> = {}; for (const id of [...(st?.orders ?? []).map((o) => o.id), ...(st?.tower ? [`t${st.tower.index}`] : [])]) { const l = oldNeeds(id); if (l && !g.prog.done.includes(id)) keep[id] = l; } g.prog.keep = keep; },
 };
 export interface Loaded { state: GameState; repaired: string[] }
-export function decode(text: string): Loaded {
+export function decode(text: string, /** a running world from the host: carts keep their drivers */ live = false): Loaded {
   const repaired: string[] = []; let g: GameState | null = null;
   const box = JSON.parse(text) as { game?: string; v?: number; sum?: string; body?: string }; if (box.game !== "gezeitenwerk" || !box.body) throw new Error("foreign");
   if (checksum(box.body) !== box.sum) repaired.push("sum");
@@ -29,7 +29,8 @@ export function decode(text: string): Loaded {
   // drop what the game does not know, cut links into nothing
   const n = s.ents.length, num = (x: unknown) => typeof x === "number" && Number.isFinite(x); s.ents = s.ents.filter((e) => e && BUILD[e.def] && num(e.x) && num(e.y) && num(e.z) && (!e.rec || RECIPE[e.rec])); if (s.ents.length !== n) repaired.push("ents");
   const ids = new Map(s.ents.map((e) => [e.id, e])); for (const e of s.ents) { e.links = e.links?.map((l) => { if (!l) return null; const o = ids.get(l[0]); if (o && o.links?.[l[1]]?.[0] === e.id) return l; repaired.push("link"); return null; }); if (e.it && e.ps && e.it.length !== e.ps.length) { const k = Math.min(e.it.length, e.ps.length); e.it.length = e.ps.length = k; repaired.push("belt"); } if (e.it) for (let i = e.it.length - 1; i >= 0; i--) if (!ITEMS[e.it[i]]) { e.it.splice(i, 1); e.ps!.splice(i, 1); } }
-  const w = s.wires.length; s.wires = s.wires.filter((q) => ids.has(q.a) && ids.has(q.b)); if (s.wires.length !== w) repaired.push("wires"); s.next = Math.max(s.next, ...s.ents.map((e) => e.id + 1), 1); s.vehicles = (s.vehicles ?? []).filter((v) => v && num(v.x)); for (const v of s.vehicles) if (v.state === "fahrer") v.state = "halt";
+  const w = s.wires.length; s.wires = s.wires.filter((q) => ids.has(q.a) && ids.has(q.b)); if (s.wires.length !== w) repaired.push("wires"); s.next = Math.max(s.next, ...s.ents.map((e) => e.id + 1), 1); s.vehicles = (s.vehicles ?? []).filter((v) => v && num(v.x)); if (!live) for (const v of s.vehicles) if (v.state === "fahrer") v.state = "halt";
+  if (s.crew) for (const k of Object.keys(s.crew)) { const c = s.crew[k]; if (!c?.p || !Array.isArray(c.p.inv) || !Array.isArray(c.p.bar) || !num(c.p.x) || !num(c.p.z)) { delete s.crew[k]; repaired.push("crew"); } }
   return { state: s, repaired };
 }
 

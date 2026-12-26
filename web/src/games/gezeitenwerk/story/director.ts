@@ -12,6 +12,8 @@ export class Director {
   cut: Cut | null = null; private i = 0; private s = 0; private q: { id: string; who: string; text: string; left: number }[] = []; private pause = 1; final = false; fleet: Fleet | null = null; private forced: string | undefined; private day0 = 0; private wait: (() => void)[] = []; private done = 0;
   constructor(private g: Game) {}
   reset() { this.g.audio.hush(); this.cut = null; this.q = []; this.final = false; this.pause = 1; this.wait = []; this.fleet = new Fleet(this.g.sim); this.g.ui.subtitle(null); }
+  /** the fleet belongs to a world: a corrected one needs its own */
+  refit(t: number) { this.fleet = new Fleet(this.g.sim); this.fleet.t = t; }
   stop() { this.reset(); this.g.ui.cinema(false); }
   // ---- radio ----
   say(id: string, front = false) { const r = RADIO.find((m) => m.id === id), text = t(`radio.${id}`), x = { id, who: r?.who ?? "jorun", text, left: 2.2 + text.length * 0.062 }; if (front) this.q.unshift(x); else this.q.push(x); }
@@ -43,7 +45,7 @@ export class Director {
     this.play({ shots: [{ a: [t4.x + 70, t4.y + 30, t4.z + 50], b: [t4.x + 46, t4.y + 34, t4.z + 70], la: [t4.x, t4.y + 20, t4.z], d: 8, cap: "cut.final1" }, { a: [t4.x - 60, t4.y + 60, t4.z + 120], b: [0, 190, -200], la: [0, 40, 700], d: 9, cap: "cut.final2", at: () => g.audio.play(horn) }, { a: [t0.x + 30, t0.y + 15, t0.z + 10], b: [t0.x + 60, t0.y + 13, t0.z + 60], la: [20, 6, 1200], d: 10, cap: "cut.final3" }, { a: [80, 7, 1010], b: [40, 9, 990], la: [20, 6, 1300], lb: [10, 9, 1120], d: 11, cap: "cut.final4", at: () => g.audio.play("horn") }, { a: [-90, 16, 990], b: [-60, 22, 980], la: [-260, 3, 1130], lb: [-120, 3, 1140], d: 11, cap: "cut.final5", at: () => { old.wait = 0; g.audio.play("whale"); } }, { a: [12, 14, 640], b: [12, 26, 610], la: [12, 9, 700], lb: [12, 10, 1000], d: 9, cap: "cut.final6" }], end: () => { this.final = false; this.fleet!.t = -1; sim.g.weather.forced = this.forced; sim.g.day0 = this.day0; g.animals.l = g.animals.l.filter((a) => a.kind !== "alter"); g.ui.open("credits"); } });
   }
   // ---- first steps ----
-  get step() { const p = this.g.sim.g.prog; return this.g.sim.free || p.tutorial < 0 || p.tutorial >= TUTORIAL.length ? null : TUTORIAL[p.tutorial]; }
+  get step() { const p = this.g.sim.g.prog; return this.g.sim.free || this.g.guest || p.tutorial < 0 || p.tutorial >= TUTORIAL.length ? null : TUTORIAL[p.tutorial]; }
   skipTutorial() { this.g.sim.g.prog.tutorial = -1; }
   update(dt: number) { if (this.g.paused) return; if (this.fleet && this.fleet.t >= 0) { this.fleet.t += dt; const giant = this.g.animals.l.find((a) => a.hy); if (giant) { giant.hx += dt * 5.5; giant.rot = Math.PI / 2; } } if (!this.cut) this.radio(dt); if (!this.cut && this.wait.length && !this.g.ui.panel) this.wait.shift()!(); this.done -= dt; if (this.done > 0) return; this.done = 0.4; const st = this.step; if (st && st.ok(this.g)) { this.g.sim.g.prog.tutorial++; this.g.audio.ui("page"); } }
   get lang() { return getLang(); }
