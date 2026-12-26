@@ -8,13 +8,13 @@ import type { VoiceLink } from "./engine/voice";
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
 export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools";
-export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest";
+export type FocusKind = "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
 export interface Ui {
   screen: Screen; code: string; you: string; state: GameState | null;
-  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; /** standing at a table: digits type the stake there */ near: boolean; focus: Focus | null; locked: boolean; explore: boolean;
+  notes: NoteItem[]; overlay: Overlay; /** id of the open table */ table: string | null; /** standing at a table: digits type the stake there */ near: boolean; focus: Focus | null; locked: boolean; explore: boolean; /** the ending: the card is put away and one may walk about */ tucked: boolean;
   net: "ok" | "lost" | "gone"; tries: number; error: string; loaded: number; ready3d: boolean; talking: boolean;
   muted: string[]; voice: "off" | "on" | "denied"; links: Record<string, VoiceLink>;
   /** What lies in your gloves: "" | "ball" | "i_<item>" | … and whether the hands are full at all (also with a person). */
@@ -35,7 +35,7 @@ export interface Ui {
   /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
-  film: null, savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false,
+  film: null, savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
   touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };
@@ -60,7 +60,7 @@ export const HARBOUR_WINDOWS: Overlay[] = ["office", "shop", "wardrobe", "press"
 export const canWatch = (u: Ui = ui()) => { const s = u.state; return !!s && crewOf(s.players).length > 1 && ["round", "harbour", "briefing"].includes(s.phase); };
 export const waiting = (u: Ui = ui()) => { const s = u.state, p = s?.players.find((x) => x.id === u.you); return !!s && !!p && canWatch(u) && (p.asleep || s.levers.includes(p.id)); };
 /** Phases in which the figure walks. */
-export const walks = (u: Ui = ui()) => { const p = u.state?.phase; return p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); };
+export const walks = (u: Ui = ui()) => { const p = u.state?.phase; return p === "payday" || p === "finale" || (p === "result" && u.tucked && !u.pad) || p === "round" || p === "briefing" || p === "harbour" || (p === "lobby" && u.explore); };
 /** Menus and panels take the controller; otherwise it moves the figure. */
 export function inPanel(u: Ui = ui()): boolean {
   return u.screen !== "game" || u.net !== "ok" || u.overlay !== "none" || !!u.table || !walks(u) || u.state?.ask?.to === u.you;

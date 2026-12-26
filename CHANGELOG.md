@@ -4,6 +4,47 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.265.3 – 2026-12-26
+
+### Behoben
+- ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.
+- ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar.
+
+## 3.265.2 – 2026-12-25
+
+### Behoben
+- ABSAUFEN!: Nach gekürzten Beträgen wie „5 Mio.“ steht kein doppelter Punkt mehr.
+
+## 3.265.1 – 2026-12-25
+
+### Verbessert
+- ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.
+
+## 3.265.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.
+- ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.
+- ABSAUFEN!: Zuschauer können auf den Tisch hauen.
+
+## 3.264.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.
+
+## 3.263.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.
+- ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.
+
+## 3.262.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Statt des leeren Anlegers gibt es ein begehbares Hafenviertel mit Häusern, Dächern, Gassen und Leuchtturm.
+- ABSAUFEN!: Im Viertel kann man angeln, Dosen abwerfen und mit vier Nachbarn reden. Möwen klauen Hüte.
+- ABSAUFEN!: Nach bezahlten Rechnungen schmückt sich das Viertel, und die Zeitung nennt eure Namen.
+
 ## 3.261.0 – 2026-12-25
 
 ### Neu

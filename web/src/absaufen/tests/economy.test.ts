@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Ledger } from "../server/economy";
-import { BILLS, PARTS, advanceFor, chipValues, firstBill, nextBill, nice, surplusMarks, tableLimit } from "../shared/balance";
+import { TIMING, BILLS, PARTS, advanceFor, chipValues, firstBill, nextBill, nice, surplusMarks, tableLimit } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 
 import { GameRoomCore } from "../server/room";
@@ -79,7 +79,7 @@ describe("shared cash box", () => {
     g.send(1, { t: "pawn", part: "eye" });
     expect(g.room.state.money).toBe(g.room.state.bill); expect(g.room.state.players[1].off).toEqual(["eye"]);
     g.send(0, { t: "pawn", part: "legs" }); expect(g.room.state.players[0].off).toEqual([]); // nothing missing any more
-    g.each({ t: "lever" }); g.run(2);
+    g.each({ t: "lever" }); g.run(2 + TIMING.paid);
     expect(g.room.state.lastBill).toMatchObject({ paid: true });
     const marks = g.room.state.marks;
     g.send(0, { t: "redeem", pid: g.ids[1], part: "eye" }); expect(g.room.state.marks).toBe(marks - PARTS.eye.marks - 2); expect(g.room.state.players[1].off).toEqual([]);

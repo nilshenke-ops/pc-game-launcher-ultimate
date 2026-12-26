@@ -152,4 +152,16 @@ Vorgaben und Stand stehen in `ABSAUFEN-AUSBAU.md`.
 
 - **Flache Tische werden geneigt statt tiefergelegt,** weil man sonst bei gleicher Augenhöhe weiter nach unten schauen müsste und die Hände das Feld verdecken würden.
 - **Höchstens vier Tischnamen auf einmal,** die angeschauten und nächsten zuerst: Mehr lässt sich nicht ohne Überlappen lesen.
+- **Die Hallen behalten ihr Außenmaß** (40 × 30 m); eigene Grundrisse entstehen durch Trennwände, runde Ecken und bewegte Böden. So bleiben Aufzug, Wasser und Speicherstände unverändert.
+- **Dampfdüsen blasen beim Drauftreten**, nicht nach Uhr: Das bleibt für alle im Raum gleich und vorhersehbar.
+- **Die Grotte ersetzt den Kapitänssaal** an derselben Stelle, so bleiben Münzwurf, Enden und Speicherstände unverändert.
+- **Nach dem Hebel vergehen vier Sekunden**, bevor es weitergeht, sonst sieht niemand die Waage kippen.
+- **Die Knöpfe am Bildschirm bleiben** neben den Bodenknöpfen, damit Handy und Controller ohne Laufen entscheiden können.
+- **Das Viertel wird im Code gebaut** (`client/engine/quarter.ts`) aus denselben Maßen wie die Wände des Servers, damit Bild und Kollision nicht auseinanderlaufen.
+- **Die Häuser sind an Farbe und Dachzeichen zu erkennen** (Buch, Beutel, Hut, Zahnrad) und brauchen keine Schilder in 14 Sprachen.
+- **Die Möwe würfelt nicht:** Sie kommt in festem Takt, damit sie die Reihenfolge der Zufallszahlen für Karten und Räder nicht verschiebt.
+- **Andenken** sind die gekaufte Kleidung und die getragenen Gegenstände; ein eigenes Regal dafür gibt es nicht.
 - **Die Regeltafel kommt durch Hinschauen,** nicht erst durch Zielen mit dem Fadenkreuz, damit es auch mit der einfachen Bedienung am Handy klappt.
+- **Die große Anzeige ersetzt während des Spiels das Tischschild,** weil beides übereinander unlesbar ist.
+- **Die Anzeige zeigt nur Bekanntes** (Einsatz, Faktoren, gebuchte Auszahlung), nie ein noch nicht gezogenes Ergebnis.
+- **Auf den Tisch hauen ist der normale Schubser ohne Person davor:** keine neue Taste, geht mit Maus, Handy und Controller. Jubeln und Wegschubsen gab es schon.

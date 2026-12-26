@@ -74,7 +74,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
-  protected gulls: { mesh: THREE.Mesh; t: number }[] = [];
+  protected gulls: { mesh: THREE.Mesh; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction
   protected body: Body = newBody(0, 0, 2.5);
@@ -158,7 +158,7 @@ export abstract class WorldBase {
   /** Eyes of a person; your own ones are the camera, unless the picture shows you from outside. */
   protected who(pid: string): Who { return () => { if (pid === ui().you) return { x: this.body.x, y: this.body.y, z: this.body.z, yaw: this.input.yaw, eye: this.camera.position.y, cam: this.isMenuView() ? undefined : this.camera }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw, eye: r.y + PLAYER.eye } : null; }; }
   protected sirens: { at: THREE.Vector3; until: number; lamp?: THREE.Mesh }[] = [];
-  protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
+  protected tense = false; protected beat = 0; protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
   protected party: { at: THREE.Vector3; until: number; rain: number } | null = null;
   protected shotOf: { table: string; amount: number } | null = null;
   /** The biggest win of the round gets a picture for the ship's paper. It stays in the memory of this page. */
@@ -182,7 +182,7 @@ export abstract class WorldBase {
   protected feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
   protected takePhoto = -1; protected voiceTick = 0;
   protected focusTick = 0;
-  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
+  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || (s.phase === "result" && !u.tucked) || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
   /** In front of the clothes chest you see yourself. */
   protected mirror() { const u = ui(); return u.overlay === "wardrobe" && u.state?.phase === "harbour"; }
   previewYaw = 0.12;

@@ -1,7 +1,7 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
 import * as THREE from "three";
 import { crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
-import { CABIN, HARBOUR, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
+import { CABIN, HARBOUR, RESIDENTS, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
 import { FLAG, type ServerMessage } from "../../shared/protocol";
 import { fmt, gameName, T, thing } from "../i18n";
 import { isSimple, settings } from "../settings";
@@ -14,6 +14,9 @@ import { WorldMotion } from "./world-motion";
 
 export abstract class WorldHands extends WorldMotion {
   abstract watchNext(step?: number): void;
+  /** floats of everybody who is fishing, and how often each neighbour has been spoken to */
+  protected floats = new Map<string, { group: THREE.Group; bite: boolean; from: THREE.Vector3 }>();
+  private talked: number[] = [];
   protected releaseGulls() {
     for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
   }
@@ -79,6 +82,8 @@ export abstract class WorldHands extends WorldMotion {
           case "press": send({ t: "interact", target: "press" }); return;
           case "till": this.crank = 0.001; this.sound.play("ratchet", null, { gain: 0.6 }); return;
           case "eel": this.useItem(2); return;
+          case "fish": send({ t: "interact", target: "fish" }); return;
+          case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
           case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; const easy = settings().easyJobs; send({ t: "interact", target: `chore:${f.id}${easy ? ":hold" : ""}` }); if (easy) setUi({ choreHold: true }); }
@@ -178,6 +183,8 @@ export abstract class WorldHands extends WorldMotion {
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
       test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
+      if (this.body.y < 1) RESIDENTS.forEach((r, i) => test(r.x, 0, r.z, i === 0 ? 3.3 : 1.9, 0.3, 0.3, 1.2, () => ({ kind: "talk", id: String(i), label: fmt(P.neighbour, { name: T.quarter.names[i] }) })));
+      test(H.fishing.x, 0, H.fishing.z, 2.2, 1.2, 0.4, 1, () => ({ kind: "fish", id: "1", label: !this.floats.has(u.you) ? P.cast : this.floats.get(u.you)!.bite ? P.pullIn : P.waitFish }));
       if (inBoat(x, z)) { if (!this.riding()) { best = { kind: "boat", id: "out", label: P.outBoat }; } }
       else test((H.boat.x0 + H.boat.x1) / 2, 0, H.boat.z0, 1.9, 2.2, 0.1, 1.2, () => ({ kind: "boat", id: "in", label: P.boat }));
     }

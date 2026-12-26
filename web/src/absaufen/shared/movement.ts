@@ -129,6 +129,13 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
 
   b.x += b.vx * dt;
   b.z += b.vz * dt;
+  if (b.grounded && level.push) for (const p of level.push) { // the floor moves under your feet
+    if (b.x <= p.x0 || b.x >= p.x1 || b.z <= p.z0 || b.z >= p.z1 || Math.abs(b.y - p.y) > 0.3) continue;
+    if (!p.spin) { b.x += p.vx * dt; b.z += p.vz * dt; continue; }
+    const cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, dx = b.x - cx, dz = b.z - cz;
+    if (Math.hypot(dx, dz) >= (p.x1 - p.x0) / 2) continue;
+    b.x -= dz * p.spin * dt; b.z += dx * p.spin * dt;
+  }
   collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;
@@ -138,7 +145,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { 
     b.y = g; b.vy = 0; b.grounded = true;
     // a trampoline throws everybody up again; crouching stops it
-    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
+    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); if (t.push) [b.vx, b.vz] = t.push; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
   } else b.grounded = false;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }

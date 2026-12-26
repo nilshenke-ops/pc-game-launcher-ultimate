@@ -215,9 +215,15 @@ test("Controller: Laden, Pfandpresse, Umkleide, Mappe, Einstellungen, Zahltag un
   await press(p, B); await expect(p.getByTestId("folder-map")).toBeHidden();
   await press(p, 9); await to(p, "set-aids"); await press(p, A); await to(p, "captions"); await press(p, B); await expect(p.getByTestId("set-aids")).toBeHidden();
   const { bill } = await s(); await ctl("money", code, { to: bill + 700 }); await ctl("time", code, { left: 0.4 }); await phase(p, "payday");
-  await to(p, "lever"); await press(p, A); await phase(p, "harbour");
+  await press(p, X); await phase(p, "harbour"); // in the grotto the use button pulls the lever
   await ctl("deal", code, { n: 12 }); await ctl("finale", code); await phase(p, "finale");
-  await to(p, "finale-pay"); await press(p, A);
+  // no buttons to focus: walk onto the left one on the floor
+  await expect.poll(() => p.evaluate(() => {
+    const w = window as unknown as Win & { __pad: { axis(i: number, v: number): void } }, q = w.__absaufen.world.position(), dx = -3.4 - q.x, dz = 2.6 - q.z, d = Math.hypot(dx, dz);
+    const there = d < 0.8 || Object.keys(w.__absaufen.ui().state?.votes ?? {}).length > 0 || w.__absaufen.ui().state?.phase !== "finale";
+    w.__pad.axis(0, there ? 0 : dx / d); w.__pad.axis(1, there ? 0 : dz / d);
+    return there;
+  }), { timeout: 30_000, intervals: [100] }).toBe(true);
   await expect(p.getByTestId("ending")).toBeVisible({ timeout: 25_000 });
   await to(p, "again"); await press(p, A); await phase(p, "lobby");
   await p.context().close();

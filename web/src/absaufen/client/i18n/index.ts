@@ -52,7 +52,10 @@ export async function useTexts(l: Language): Promise<void> {
 
 /** Fills {placeholders}. Values are plain text and rendered by React, so nothing can inject markup. */
 export function fmt(text: string, p: Record<string, string | number> = {}): string {
-  return text.replace(/ %/g, `${gap}%`).replace(/\{(\w+)\}/g, (_, k: string) => (p[k] === undefined ? "" : typeof p[k] === "number" ? money(p[k] as number) : String(p[k])));
+  return text.replace(/ %/g, `${gap}%`).replace(/\{(\w+)\}(\.?)/g, (_, k: string, dot: string) => {
+    const v = p[k] === undefined ? "" : typeof p[k] === "number" ? money(p[k] as number) : String(p[k]);
+    return dot && v.endsWith(".") ? v : v + dot; // "5 Mio." closes the sentence on its own
+  });
 }
 const num = (n: number, max: number, min = 0) => n.toLocaleString(tag(), { maximumFractionDigits: max, minimumFractionDigits: min });
 /** Big amounts are cut (never rounded up), so "enough" on the screen is always enough. */

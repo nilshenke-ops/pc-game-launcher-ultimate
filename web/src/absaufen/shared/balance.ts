@@ -75,7 +75,7 @@ export const MAP_SIGHT = 6.5;
 
 export const TIMING = {
   /** harbour: until the boat casts off with everybody on board, and the trip itself */ cast: 1.5, ride: 12,
-  briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
+  briefing: 9, payday: 30, paid: 4, finale: 60, coin: 7, coinShow: 4, sinking: 7,
   callAt: 75, /** seconds that are left when the ship begins to list */ lastMinute: 60,
   flood1At: 1 / 2, // share of the round that is left when the floor of the first hall goes under
   flood2At: 1 / 3, // … when it is full

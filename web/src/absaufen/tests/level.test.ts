@@ -79,3 +79,18 @@ describe.each([0, 1, 2, 3])("a thousand ships of section %i", (section) => {
     }
   });
 });
+
+describe("moving floors", () => {
+  it("and partitions leave room in front of every table: nobody who stands there is carried off, thrown or walled in", () => {
+    const bad = new Set<string>();
+    for (const section of [0, 1, 2, 3]) for (let seed = 1; seed <= 100; seed++) {
+      const l = buildLevel(seed * 31, section);
+      const moving = [...(l.push ?? []), ...(l.bounce ?? []).filter((b) => b.push).map((b) => ({ ...b, y: b.y0 + 0.1 })), ...(l.blocks ?? []).map((b) => ({ ...b, y: b.y0 }))];
+      for (const t of l.tables) {
+        const [hx, hz, dz] = TABLE_SOLID[t.game], x0 = t.x - hx - 0.2, x1 = t.x + hx + 0.9, z0 = t.z + dz + hz - 0.1, z1 = Math.max(t.z + dz + hz + 1.4, t.z + 2.55);
+        for (const m of moving) if (Math.abs(m.y - t.y) < 0.6 && m.x0 < x1 && m.x1 > x0 && m.z0 < z1 && m.z1 > z0) bad.add(`hall ${section} row ${t.z}: x ${m.x0.toFixed(1)}..${m.x1.toFixed(1)} z ${m.z0.toFixed(2)}..${m.z1.toFixed(2)} (table ${t.x})`);
+      }
+    }
+    expect([...bad].sort()).toEqual([]);
+  });
+});

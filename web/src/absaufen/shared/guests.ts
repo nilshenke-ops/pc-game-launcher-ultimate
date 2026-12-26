@@ -50,7 +50,7 @@ function ways(f: Uint8Array, from: number): Int32Array {
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 /** A straight line between two cells crosses free cells only. */
 function sight(f: Uint8Array, a: number, b: number): boolean {
-  const ax = px(a), az = pz(a), bx = px(b), bz = pz(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.05);
+  const ax = px(a), az = pz(a), bx = px(b), bz = pz(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.01);
   for (let i = 1; i < n; i++) { const c = cellOf(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n); if (!f[c]) return false; }
   return true;
 }

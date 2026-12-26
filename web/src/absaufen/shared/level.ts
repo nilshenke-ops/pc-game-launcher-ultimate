@@ -8,6 +8,14 @@ export const HALL_X = 20;      // a hall spans x in [-20, 20] and z in [-15, 15]
 export const HALL_Z = 15;
 export const GALLERY = 4.2;    // height of the gallery above the floor of its hall
 export const FINALE_Y = 60;    // the captain's hall sits above the ship
+/** Muräne's grotto above the sea (at FINALE_Y): where the bill is paid and the trip ends. */
+export const GROTTO = {
+  half: 9, spawnZ: 4.6, lever: { x: 0, z: 0.4 }, scales: { x: 0, z: -3.6 }, desk: { x: 0, z: -7 }, safe: { x: -6.6, z: -7 },
+  /** the two big buttons of the last decision: stand on one to say what you want */
+  plates: [{ x: -3.4, z: 2.6, coin: false }, { x: 3.4, z: 2.6, coin: true }], plate: 1.15,
+  /** the splash pool at the end of the slide */
+  pool: { x: 6.4, z: 2, r: 1.8 },
+};
 export const hallY = (hall: number) => hall * HALL_STEP;
 /** The hall at this height; 4 is the captain's hall. */
 export const hallOf = (y: number) => (y > FINALE_Y - 2 ? HALLS : Math.max(0, Math.min(HALLS - 1, Math.floor((y + 1.6) / HALL_STEP))));
@@ -38,8 +46,14 @@ export interface Level {
   section: number;
   /** delivery hatch and closing bell of the round */
   lift: { x: number; y: number; z: number }; bell: { x: number; y: number; z: number };
-  /** trampolines and vents: standing here throws you up again, with this speed */
-  bounce?: (Box & { v?: number })[];
+  /** trampolines and vents: standing here throws you up again, with this speed; a steam nozzle also throws you sideways */
+  bounce?: (Box & { v?: number; push?: [number, number] })[];
+  /** moving floors: conveyor belts and revolving stages */
+  push?: Push[];
+  /** what gives a hall its floor plan: partitions, machines, glass walls (also in `walls`) */
+  blocks?: Block[];
+  /** quarter-round corners: centre, radius, which way they open */
+  curves?: { x: number; y: number; z: number; r: number; sx: 1 | -1; sz: 1 | -1 }[];
   /** trunks and statues: walking into one takes you up */
   climb?: Box[];
   /** the passenger lift: one door per hall */
@@ -47,6 +61,10 @@ export interface Level {
   /** the hidden room behind a loose wall */
   secret?: Secret;
 }
+export type BlockLook = "iron" | "velvet" | "glass" | "round";
+export interface Block extends Box { look: BlockLook }
+/** `vx`/`vz` for a belt; `spin` (radians per second) around the middle of the box for a disc. */
+export interface Push { x0: number; x1: number; z0: number; z1: number; y: number; vx: number; vz: number; spin?: number }
 export interface Secret { walls: Box[]; deck: number; side: 1 | -1; panel: Box; /** where you push */ clue: { x: number; y: number; z: number }; chest: { x: number; y: number; z: number } }
 
 export function mulberry32(seed: number): () => number {
@@ -98,7 +116,7 @@ const SOLID: Record<string, [number, number]> = {
   curtain: [0.95, 0.25], music_stand: [0.18, 0.18], double_bass: [0.35, 0.18], velvet_rope: [1.1, 0.1], fish_tank: [0.9, 0.31],
   column: [0.33, 0.33], vase: [0.27, 0.27], piano: [0.95, 1.1], clock: [0.42, 0.42], buffet: [1.5, 0.5], champagne_tower: [0.5, 0.5],
   parasol: [0.25, 0.25], gear_stack: [0.95, 0.35], steam_vent: [0.35, 0.35], mirror: [0.7, 0.15], aquarium_wall: [1.55, 0.3], coral_lamp: [0.35, 0.35], coral_reef: [1.1, 0.5],
-  vault_door: [1.35, 0.35], gold_bars: [0.65, 0.45], giant_shell: [1.15, 0.6], lift_hatch: [0.75, 0.35], closing_bell: [0.3, 0.3],
+  vault_door: [1.35, 0.35], x_fountain: [1.45, 1.45], x_dome: [1.9, 1.9], gold_bars: [0.65, 0.45], giant_shell: [1.15, 0.6], lift_hatch: [0.75, 0.35], closing_bell: [0.3, 0.3],
   office: [2.1, 1.0], shop_shelf: [2.4, 0.4], shop_till: [0.75, 0.5], wardrobe: [1.2, 0.5], pawn_press: [0.95, 0.75], notice_board: [0.2, 1.5], hoop: [0.12, 0.12], barnabas: [0.45, 0.4],
   x_statue: [0.55, 0.55], x_popcorn: [0.75, 0.45], x_cork: [0.42, 0.42], x_shelf: [1.7, 0.25],
   ship_bell: [0.5, 0.3], hammock: [1.2, 0.3], locker: [0.5, 0.36], bench: [1.1, 0.27], horn: [0.36, 0.36], diving_suit_stand: [0.38, 0.38],
@@ -123,7 +141,7 @@ export function tablesAt(tables: readonly { id: string; game: GameId; x: number;
   return l.sort((a, c) => a[0] - c[0]).slice(0, 2).map((x) => x[1]);
 }
 /** Things with a flat top: you can stand on them. */
-export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, toolbox: 0.4, pawn_press: 0.92 };
+export const TOPS: Record<string, number> = { crate: 0.8, bench: 0.48, sofa: 0.5, side_table: 0.62, buffet: 0.9, piano: 1.0, bar_counter: 1.05, stool: 0.72, sea_chest: 0.7, x_popcorn: 1.15, x_fountain: 0.55, toolbox: 0.4, pawn_press: 0.92 };
 /** The flat tables are tipped toward whoever stands in front, so that the whole field can be seen. The number is the rise per metre of depth. */
 export const LEAN: Partial<Record<GameId, number>> = { roulette: 0.28, craps: 0.3, crabs: 0.24, blackjack: 0.22, baccarat: 0.22 };
 export const leanBy = (game: GameId, y: number, z: number) => (LEAN[game] ?? 0) * (TABLE_SOLID[game][1] - z) * Math.max(0, Math.min(1, y / 0.9));
@@ -171,47 +189,84 @@ export function lobbyLevel(): Level {
 }
 
 // ───────────────────────── the floating harbour ─────────────────────────
-/** Everything you can walk up to in the harbour: where it stands and how close you have to be. */
+/** Everything you can walk up to in the harbour: where it stands and how close you have to be. The quarter is 40 by 40
+ *  metres: the quay with the boat in the south, a square, a row of four houses with a station each, two alleys and a back lane. */
 export const HARBOUR = {
-  half: { x: 14, z: 9 },
-  office: { x: -10, z: -6.6, r: 2.6 }, till: { x: -0.6, z: -6.4, r: 1.9 }, wardrobe: { x: 4.6, z: -7.4, r: 2.2 }, press: { x: 9.8, z: -6.8, r: 2.4 }, /** whoever sits in here gets asked */ seat: { x: 9.8, y: 0.92, z: -7.6 }, crank: { x: -0.62, y: 1.14, z: -7.36 }, board: { x: 13.3, z: -1.5, r: 2.4 },
-  shelf: [0, 1, 2, 3, 4].map((i) => ({ x: -6.2 + i * 0.9, y: 1.12, z: -7.5 })),
-  hoop: { x: 3.4, y: 2.55, z: 7.6, r: 0.42 }, horn: { x: 5.4, z: 7.9 },
-  trampoline: { x0: -4.6, x1: -2.4, z0: 4.6, z1: 6.8, y0: 0, y1: 0.9 },
-  frame: { x: -8.6, z: 2.4 },
-  seesaw: { x: 0.2, z: 5.4, half: 1.7 },
-  /** the stern lies at the pier, the bow points to the steamer */ boat: { x0: 8.9, x1: 11.3, z0: 9.2, z1: 13.8 }, /** the lit door the boat is heading for */ steamer: { x: 11.6, z: 46 },
-  crate: { x: 0.9, z: -5.9 },
+  half: { x: 20, z: 20 },
+  office: { x: -13.75, z: -9.6, r: 2.6 }, till: { x: -0.9, z: -9.8, r: 1.9 }, wardrobe: { x: 5.2, z: -10.2, r: 2.2 }, press: { x: 14, z: -9.8, r: 2.4 }, /** whoever sits in here gets asked */ seat: { x: 14, y: 0.92, z: -10.6 }, crank: { x: -0.92, y: 1.14, z: -10.76 }, board: { x: 19.3, z: 2, r: 2.4 },
+  shelf: [0, 1, 2, 3, 4].map((i) => ({ x: -7.4 + i * 0.9, y: 1.12, z: -10.9 })),
+  hoop: { x: 6.4, y: 2.55, z: 14.6, r: 0.42 }, horn: { x: 6.8, z: 18.6 },
+  trampoline: { x0: -6.6, x1: -4.4, z0: 2.6, z1: 4.8, y0: 0, y1: 0.9 },
+  frame: { x: 15.4, z: 6.4 },
+  seesaw: { x: 2.2, z: 6.4, half: 1.7 },
+  /** the stern lies at the quay, the bow points to the steamer */ boat: { x0: 8.9, x1: 11.3, z0: 20.2, z1: 24.8 }, /** the lit door the boat is heading for */ steamer: { x: 11.6, z: 57 },
+  crate: { x: 0.6, z: -9.4 },
+  /** the alcoves of the toys: fishing off the quay, the can stall, the lighthouse */
+  fishing: { x: -10, z: 19.3 }, cans: { x: -16.6, z: 4 }, lighthouse: { x: -14, z: -17 },
 } as const;
+
+/** A house of the quarter: walls you cannot walk through, a doorway to the south and a flat roof you can stand on. */
+export interface House { id: "office" | "shop" | "wardrobe" | "press"; x0: number; x1: number; z0: number; z1: number; h: number; door: number; wall: string; roof: string }
+export const HOUSES: readonly House[] = [
+  { id: "office", x0: -17.4, x1: -10.2, z0: -12, z1: -6.4, h: 3.2, door: 2.8, wall: "#7B3F6B", roof: "#4A2245" },
+  { id: "shop", x0: -8.4, x1: 1.6, z0: -12, z1: -6.4, h: 3.2, door: 5.6, wall: "#1F8A80", roof: "#0F5C57" },
+  { id: "wardrobe", x0: 3, x1: 8.8, z0: -12, z1: -6.4, h: 3.2, door: 2.8, wall: "#E0714B", roof: "#9C4327" },
+  { id: "press", x0: 10.8, x1: 17.4, z0: -12, z1: -6.4, h: 3.2, door: 3, wall: "#3D6FB5", roof: "#27497A" },
+];
+/** Stacked crates up to the roofs, and planks over the alleys: a way along the top. */
+export const ROOFWAY = {
+  steps: [[-19.3, -6.6, 0.8], [-19.3, -7.9, 1.6], [-19.3, -9.2, 2.4]] as const,
+  planks: [[-10.2, -8.4], [1.6, 3], [8.8, 10.8]] as const,
+  from: { x0: -20, x1: -17.4, z0: -11.8, z1: -10.2 },
+};
+/** Where the six cans of the can stall stand: three, two on top of them, one at the very top. */
+export const CANS = [[0, -0.34], [0, 0], [0, 0.34], [1, -0.17], [1, 0.17], [2, 0]].map(([row, dz]) => ({ x: HARBOUR.cans.x - 0.3, y: 1.29 + row * 0.26, z: HARBOUR.cans.z + dz }));
+/** The neighbours one can have a word with. */
+export const RESIDENTS = [{ x: -16.8, z: 9.1, turn: 0 }, { x: -7.4, z: 2.2, turn: 0.9 }, { x: -11.3, z: -15.2, turn: 0.5 }, { x: 4.4, z: 15.6, turn: Math.PI }] as const;
 export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.seat.x) < 0.7 && Math.abs(z - HARBOUR.seat.z) < 0.6 && y > 0.7 && y < 1.6;
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
 export function harbourLevel(section = 0): Level {
-  const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw, f = HARBOUR.frame;
+  const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw, f = HARBOUR.frame, lh = HARBOUR.lighthouse;
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });
+  const sx = -4.2, sz = 6.6; // the slide tower, moved to the west of the square
   const walls: Box[] = [
-    wall(-hx - 0.5, -hx, -hz, hz), wall(hx, hx + 0.5, -hz, hz), wall(-hx, hx, -hz - 0.5, -hz),
+    wall(-hx - 0.5, -hx, -hz, hz, 5), wall(hx, hx + 0.5, -hz, hz, 5), wall(-hx, hx, -hz - 0.5, -hz, 5),
     wall(-hx, b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
-    wall(-9.6, -8, 6.0, 6.2, 3), wall(-9.6, -8, 7.8, 8, 3), // sides of the slide tower
+    wall(-9.6 + sx, -8 + sx, 6.0 + sz, 6.2 + sz, 3), wall(-9.6 + sx, -8 + sx, 7.8 + sz, 8 + sz, 3), // sides of the slide tower
+    wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), // the lighthouse
+    wall(HARBOUR.cans.x - 0.75, HARBOUR.cans.x, HARBOUR.cans.z - 1.05, HARBOUR.cans.z + 1.05, 1.0), wall(HARBOUR.cans.x - 1.1, HARBOUR.cans.x - 0.85, HARBOUR.cans.z - 1.3, HARBOUR.cans.z + 1.3, 2.2),
+    wall(-18.1, -15.5, 9.65, 10.75, 0.95), // the fish stall
   ];
+  const platforms: Platform[] = [];
+  for (const h of HOUSES) {
+    const mid = (h.x0 + h.x1) / 2, a = mid - h.door / 2, c = mid + h.door / 2;
+    walls.push(wall(h.x0, h.x1, h.z0, h.z0 + 0.3, h.h), wall(h.x0, h.x0 + 0.3, h.z0, h.z1, h.h), wall(h.x1 - 0.3, h.x1, h.z0, h.z1, h.h),
+      wall(h.x0, a, h.z1 - 0.3, h.z1, h.h), wall(c, h.x1, h.z1 - 0.3, h.z1, h.h));
+    platforms.push({ x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1, y: h.h });
+  }
+  for (const [x, z, y] of ROOFWAY.steps) { platforms.push({ x0: x - 0.65, x1: x + 0.65, z0: z - 0.65, z1: z + 0.65, y }); walls.push(wall(x - 0.65, x + 0.65, z - 0.65, z + 0.65, y - 0.05)); }
+  platforms.push({ ...ROOFWAY.from, y: 3.2 }, ...ROOFWAY.planks.map(([x0, x1]) => ({ x0, x1, z0: -9.8, z1: -8.8, y: 3.2 })));
   const d = (model: string, x: number, z: number, rot = 0, y = 0): Decor => ({ model, x, y, z, rot });
-  const steps = [0, 1, 2, 3].map((i) => ({ x0: -8 + (3 - i) * 0.6, x1: -7.4 + (3 - i) * 0.6, z0: 6.2, z1: 7.8, y: 0.4 * (i + 1) }));
+  const steps = [0, 1, 2, 3].map((i) => ({ x0: -8 + (3 - i) * 0.6 + sx, x1: -7.4 + (3 - i) * 0.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y: 0.4 * (i + 1) }));
   const level: Level = {
     platforms: [
-      { x0: -hx, x1: hx, z0: -hz, z1: hz + 0.4, y: 0 }, { x0: b.x0, x1: b.x1, z0: hz + 0.2, z1: b.z1, y: 0.05 }, ...steps, { x0: -9.6, x1: -8, z0: 6.2, z1: 7.8, y: 2 },
-      { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, y: 0.42 }, { x0: s.x - s.half, x1: s.x + s.half, z0: s.z - 0.35, z1: s.z + 0.35, y: 0.4 }, { x0: f.x - 1.2, x1: f.x + 1.2, z0: f.z - 1.2, z1: f.z + 1.2, y: 4 },
+      { x0: -hx, x1: hx, z0: -hz, z1: hz + 0.4, y: 0 }, { x0: b.x0, x1: b.x1, z0: hz + 0.2, z1: b.z1, y: 0.05 }, ...steps, { x0: -9.6 + sx, x1: -8 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y: 2 },
+      { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, y: 0.42 }, { x0: s.x - s.half, x1: s.x + s.half, z0: s.z - 0.35, z1: s.z + 0.35, y: 0.4 }, { x0: f.x - 1.2, x1: f.x + 1.2, z0: f.z - 1.2, z1: f.z + 1.2, y: 4.1 },
+      { x0: HARBOUR.cans.x - 0.7, x1: HARBOUR.cans.x + 0.1, z0: HARBOUR.cans.z - 1.1, z1: HARBOUR.cans.z + 1.1, y: 1.09 },
+      ...platforms,
     ],
-    ramps: [{ x0: -13, x1: -9.6, z0: 6.2, z1: 7.8, y0: 0, y1: 2 }], walls,
+    ramps: [{ x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2 }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],
     decor: [
-      d("office", HARBOUR.office.x, -7.4), d("shop_shelf", -4.4, -7.9), d("shop_till", HARBOUR.till.x, -7.3), d("wardrobe", HARBOUR.wardrobe.x, -8.2), d("mirror", 6.6, -8.4), d("pawn_press", HARBOUR.press.x, -7.7),
-      d("notice_board", 13.5, HARBOUR.board.z), d("hoop", HARBOUR.hoop.x, 8.2), d("horn", HARBOUR.horn.x, HARBOUR.horn.z, Math.PI), d("slide", 0, 0), d("trampoline", (t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2),
-      d("harbour_lamp", -7, 0), d("harbour_lamp", 1.4, 8.3), d("harbour_lamp", 7, 0), d("harbour_lamp", -11, 3), d("harbour_lamp", 11.6, 6),
-      d("barrel", -13, -3.4), d("crate", -13, -2.2, 0.3), d("rope_coil", 12.8, 7.6), d("lifebuoy", 2.6, -8.7), d("anchor", 13, 3.4, 1.57), d("palm", -13, 2.6), d("palm", 12.9, -7.4), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
+      d("office", HARBOUR.office.x, HARBOUR.office.z - 0.8), d("shop_shelf", -5.6, HARBOUR.shelf[0].z - 0.4), d("shop_till", HARBOUR.till.x, HARBOUR.till.z - 0.9), d("wardrobe", HARBOUR.wardrobe.x - 0.6, HARBOUR.wardrobe.z - 0.8), d("mirror", 7.7, -11.3), d("pawn_press", HARBOUR.press.x, HARBOUR.press.z - 0.9),
+      d("notice_board", HARBOUR.board.x + 0.2, HARBOUR.board.z), d("hoop", HARBOUR.hoop.x, HARBOUR.hoop.z + 0.6), d("horn", HARBOUR.horn.x, HARBOUR.horn.z, Math.PI), d("slide", sx, sz), d("trampoline", (t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2),
+      d("harbour_lamp", -7, 1), d("harbour_lamp", 7, 1), d("harbour_lamp", -7.9, -5.4), d("harbour_lamp", 8.3, -5.4), d("harbour_lamp", -18, 17), d("harbour_lamp", 18, 17), d("harbour_lamp", 6, 19), d("harbour_lamp", -6, -14.6), d("harbour_lamp", 7, -14.6),
+      d("barrel", -18.6, 16), d("crate", -17.4, 16.4, 0.3), d("rope_coil", 13, 18.8), d("lifebuoy", 2.6, -11.6), d("anchor", 18.6, 12, 1.57), d("palm", -18.6, 0), d("palm", 18.4, -3), d("palm", -3, 17.6), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
     ],
     section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }], climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
-    spawn: { x: 0, y: 0, z: 0 }, finaleSpawn: { x: 0, y: 0, z: 0 }, lever: { x: 0, y: 0, z: 0 },
+    spawn: { x: 0, y: 0, z: 13 }, finaleSpawn: { x: 0, y: 0, z: 13 }, lever: { x: 0, y: 0, z: 0 },
   };
   solids(level);
   return level;

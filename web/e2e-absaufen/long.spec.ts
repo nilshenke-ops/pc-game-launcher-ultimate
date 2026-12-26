@@ -38,7 +38,7 @@ test("allein: alle zwölf Runden bis ins Finale", async ({ browser }) => {
 });
 
 test("Endlosfahrt: über Runde 15 hinaus, ohne Finale, auch nach einem Neuladen", async ({ browser }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(520_000); // sixteen paydays with four seconds of confetti each
   const p = await person(browser, "Mia", "", SMALL), code = await codeOf(p);
   await tap(p, "rules-edit");
   await p.locator('label:has([data-testid="rule-endless"])').click();

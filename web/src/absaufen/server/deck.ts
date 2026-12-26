@@ -1,6 +1,6 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
 import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
-import { HARBOUR, hallOf } from "../shared/level";
+import { CANS, HARBOUR, hallOf, TABLE_SOLID } from "../shared/level";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
 import type { Player, Prop } from "./base";
@@ -13,6 +13,7 @@ export abstract class RoomDeck extends RoomThings {
     if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
     const [kind, id, way] = target.split(":");
+    if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
     if (kind === "lift") return this.onLift(p);
     if (kind === "secret") return this.onSecret(p, id);
@@ -191,6 +192,8 @@ export abstract class RoomDeck extends RoomThings {
       if (force <= 7) return;
     }
     if (!hit) hit = this.pushGuest(p, fx, fz, reach, force);
+    // nobody in the way, but a table: somebody bangs on it
+    if (!hit && force <= 7) { const t = this.level.tables.find((t) => { const [hx, hz, dz] = TABLE_SOLID[t.game], ex = p.body.x + fx * 0.9 - t.x, ez = p.body.z + fz * 0.9 - (t.z + dz); return Math.abs(t.y - p.body.y) < 1.2 && Math.abs(ex) < hx + 0.3 && Math.abs(ez) < hz + 0.3; }); if (t) this.fx("bang", { table: t.id, pid: p.id }); }
     if (force > 7) for (const o of this.props) if (!o.held && Math.hypot(o.x - p.body.x, o.z - p.body.z) < reach && Math.abs(o.y - p.body.y) < 1.6) { o.vx = fx * force; o.vz = fz * force; o.vy = 5; o.still = 0; this.scorer = p.id; hit = true; }
     if (force > 7 && !hit) this.fx("throw", { pid: p.id });
   }
@@ -241,6 +244,43 @@ export abstract class RoomDeck extends RoomThings {
   }
 
   // ───────────────────────── the pier ─────────────────────────
+  // ───────────────────────── the toys of the harbour ─────────────────────────
+  private lines = new Map<string, { bite: number; told: boolean }>();
+  private gullAt = 0;
+  private hatBack: { id: string; at: number }[] = [];
+  private cleared = false;
+  /** Fishing: cast, wait for the float to dip, pull in time. When it bites and what hangs on it is decided here. */
+  private onFish(p: Player) {
+    const s = HARBOUR.fishing;
+    if (this.st.phase !== "harbour" || !this.near(p, s.x, 0, s.z, 3)) return;
+    const line = this.lines.get(p.id);
+    if (!line) { this.lines.set(p.id, { bite: this.now + 2 + this.rng.int(300) / 100, told: false }); this.fx("cast", { pid: p.id }); return; }
+    this.lines.delete(p.id); this.fx("reel", { pid: p.id });
+    if (this.now < line.bite) this.tell(p, "note.fishEarly", "info"); else this.note(`note.fish${this.rng.int(4)}`, { name: p.pub.name }, "good");
+  }
+  protected updateToys() {
+    for (const [id, line] of this.lines) {
+      const p = this.players.get(id), s = HARBOUR.fishing;
+      if (p && this.near(p, s.x, 0, s.z, 4) && this.now <= line.bite + 1.8) { if (!line.told && this.now >= line.bite) { line.told = true; this.fx("bite", { pid: id }); } continue; }
+      this.lines.delete(id); this.fx("reel", { pid: id }); if (p && line.told) this.tell(p, "note.fishGone", "info");
+    }
+    if (this.cansAt) {
+      const cans = this.props.filter((o) => o.kind === "can"), home = (o: typeof cans[number]) => { const c = CANS[Number(o.id.slice(3))]; return Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) < 0.15; };
+      if (!this.cleared && !cans.some((o) => home(o))) { this.cleared = true; this.note("note.cans", {}, "good"); }
+      if (this.now >= this.cansAt) { this.cansAt = 0; this.cleared = false; for (const o of cans) { const c = CANS[Number(o.id.slice(3))]; if (!o.held) Object.assign(o, c, { vx: 0, vy: 0, vz: 0, still: 0 }); } }
+    }
+    // a gull takes the hat of somebody who stands about, and brings it back when she is bored with it
+    this.hatBack = this.hatBack.filter((h) => { if (this.now < h.at) return true; const p = this.players.get(h.id); if (p) { p.pub.hat = true; this.dirty = true; } return false; });
+    // no dice here: the order of the random numbers decides cards and wheels and must not depend on who stands about
+    if (!this.gullAt || this.gullAt > this.now + 60) this.gullAt = this.now + 32;
+    if (this.now < this.gullAt) return;
+    this.gullAt = this.now + 41;
+    const idle = [...this.players.values()].filter((p) => p.pub.hat && !p.pub.bot && Math.hypot(p.body.vx, p.body.vz) < 0.5 && p.body.y < 4);
+    if (!idle.length) return;
+    const p = idle[Math.floor(this.now * 7) % idle.length]; p.pub.hat = false; this.hatBack.push({ id: p.id, at: this.now + 12 }); this.dirty = true;
+    this.fx("gull_hat", { pid: p.id, x: p.body.x, y: p.body.y, z: p.body.z }); this.note("note.gull", { name: p.pub.name }, "info");
+  }
+
   /** Seesaw: whoever lands on one end throws the other end up. */
   protected updateSeesaw(landed: Player[]) {
     const s = HARBOUR.seesaw;

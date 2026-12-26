@@ -8,6 +8,9 @@ import { fmt, gameName, money, T } from "../i18n";
 import { primitive, type Assets } from "./assets";
 import { PAL, TextSprite, type SolidMaterial } from "./materials";
 import type { Fx } from "./fx";
+import { proc } from "./kit";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { screenOf } from "../../shared/screen";
 
 export interface ViewCtx {
   assets: Assets; mat: SolidMaterial; fx: Fx; sheets: Sheets;
@@ -88,6 +91,19 @@ export abstract class TableView {
     this.big.position.y = Math.min(2.15, bigY); this.big.visible = false;
     this.who = new TextSprite({ size: 0.17 }); this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
     this.root.add(this.sign, this.big, this.who);
+    this.crown(spot, signY);
+    const [, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.58;
+    this.screen = this.board(1.9, 0.66, 512, 178); this.screen.mesh.position.set(0, Math.min(3.45, signY + 0.3) - (LEAN[spot.game] ?? 0) * (hz - z), z); this.screen.mesh.visible = false; this.screen.mesh.renderOrder = 4;
+  }
+  /** The landmark over the back edge, on two brass posts. It stays below the gallery, and on a leaning table it stays upright. */
+  private crown(spot: TableSpot, signY: number) {
+    const [hx, hz, dz] = TABLE_SOLID[spot.game], z = dz - hz + 0.08, lift = (LEAN[spot.game] ?? 0) * (hz - z), y = Math.min(3.55, signY + 0.7) - lift;
+    // landmark, two posts and the bar between them are one piece: one draw call per table
+    const make = () => {
+      const part = (name: string, x: number, py: number, tall = 1, turn = 0) => proc(name, 0).clone().scale(1, tall, 1).rotateZ(turn).translate(x, py, z);
+      return mergeGeometries([part(`crown_${spot.game}`, 0, y), ...[-1, 1].map((s) => part("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift)), part("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12), -Math.PI / 2)]);
+    };
+    const m = new THREE.Mesh(this.c.sheets.shared(`crown_full_${spot.game}_${y.toFixed(2)}`, make), this.c.mat); m.castShadow = true; this.root.add(m);
   }
   protected add(name: string, pivot?: [number, number, number], mat: THREE.Material = this.c.mat): THREE.Mesh {
     const m = new THREE.Mesh(pivot ? this.c.assets.pivoted(name, ...pivot) : this.c.assets.geometry(name), mat);
@@ -137,12 +153,35 @@ export abstract class TableView {
   protected shaken(m: THREE.Mesh, x: number, y: number, z: number, i: number, k: number, now: number) {
     m.position.set(x * (1 - k * 0.45) + Math.sin(now * 31 + i * 2) * 0.03 * k, y + k * 0.34 + Math.sin(now * 37 + i * 3) * 0.035 * k, z + k * 0.22); m.rotation.set(k * now * 9 + i * k, i * 0.6 + 0.2, k * now * 7);
   }
+  private wobble = 0; private home: number | null = null;
+  /** The machine coughs or somebody bangs on it. */
+  bump() { this.wobble = 0.55; }
+  private shakeIt(dt: number) {
+    if (this.wobble <= 0 && this.home === null) return;
+    this.wobble -= dt; this.home ??= this.spot.x; const x = this.home + (this.wobble > 0 ? Math.sin(this.wobble * 55) * 0.05 * this.wobble * 2 : 0);
+    this.root.position.x = x; if (!this.root.matrixAutoUpdate) { this.root.matrix.elements[12] = x; this.root.matrixWorldNeedsUpdate = true; }
+    if (this.wobble <= 0) this.home = null;
+  }
   tick(t: TableState, now: number, dt: number) {
+    this.shakeIt(dt);
     for (const [k, v] of this.pulse) if (v <= dt * 3) this.pulse.delete(k); else this.pulse.set(k, v - dt * 3);
     const entered = t.state !== this.prev;
     this.update(t, now, dt, entered);
     this.prev = t.state;
     this.console(t);
+    this.showScreen(t);
+  }
+  private screen: Board;
+  /** Huge over every running game: the factor and what it can bring. */
+  private showScreen(t: TableState) {
+    const v = screenOf(t); this.screen.mesh.visible = !!v; this.sign.visible = !v; if (!v) return; // the screen takes the place of the sign
+    const x = `×${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v.factor)}`;
+    const [top, under, color] = v.kind === "done" ? [`${v.net > 0 ? "+" : v.net < 0 ? "−" : "±"}${money(Math.abs(v.net))}`, x, v.net > 0 ? GOLD : v.net < 0 ? "#FF7F68" : PAL.cream]
+      : v.kind === "now" ? [x, `→ ${money(v.win)}`, GOLD] : [`≤ ${money(v.win)}`, `≤ ${x}`, PAL.cream];
+    this.screen.show(`${top}|${under}|${color}`, (g, w, h) => {
+      g.fillStyle = PAL.night; g.strokeStyle = PAL.brass; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, w - 10, h - 10, 30); g.fill(); g.stroke();
+      label(g, top, w / 2, h * 0.38, 92, color, w - 40); label(g, under, w / 2, h * 0.76, 46, "#8FD6D2", w - 40);
+    });
   }
   /** The line above the table repeats what the server booked, nothing else. */
   private console(t: TableState) {
