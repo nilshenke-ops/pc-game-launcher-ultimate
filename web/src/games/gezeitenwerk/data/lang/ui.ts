@@ -729,4 +729,46 @@ cut.final3|Dann ein Punkt am Horizont. Dann zwei. Dann eine ganze Flotte.|Then a
 cut.final4|Das Meer hebt sich, und der Alte zieht mit ihnen.|The sea rises, and the Old One travels with them.
 cut.final5|„Da seid ihr ja“, sagt Jorun.|“There you are,” says Jorun.
 cut.final6|Das Licht bleibt an.|The light stays on.
+ui.recent|Zuletzt gebaut|Recently built
+ui.norecent|Was du baust, liegt danach hier griffbereit.|Whatever you build will wait here for you.
+ui.clearsearch|Suche leeren|Clear search
+ui.turnme|{0}, zum Drehen ziehen|{0}, drag to turn
+ui.needed|Nötig|Needed
+ui.there|Vorhanden|In stock
+ui.onslot|Liegt auf Platz {0}|Now in slot {0}
+ui.novehicles.go|Station bauen|Build a station
+flow.chart|Flussbild|Flow chart
+flow.p1|1 min|1 min
+flow.p10|10 min|10 min
+flow.p60|1 h|1 h
+flow.start|Erste Maschine bauen|Build a first machine
+flow.worst|Größter Engpass|Biggest bottleneck
+flow.fine|Nichts stockt. Jede Maschine bekommt, was sie braucht.|Nothing is stuck. Every machine gets what it needs.
+flow.run|{0} von {1} laufen|{0} of {1} running
+flow.lacks|{0} fehlt|{0} is missing
+flow.hint|Wähle eine Ware oder Maschine, um ihren Engpass zu finden. Zahlen: erzeugt / verbraucht je Minute.|Select a good or machine to find its bottleneck. Numbers: made / used per minute.
+flow.rate|{0} erzeugt, {1} verbraucht je Minute, Bilanz {2}|{0} made, {1} used per minute, balance {2}
+flow.open|Maschine öffnen|Open machine
+flow.trail|Zurückverfolgt:|Traced back:
+flow.none|{0} wird nirgends hergestellt|{0} is not made anywhere
+flow.none.d|Baue eine Quelle dafür und verbinde sie, oder lege die Ware von Hand ein.|Build a source for it and connect it, or put the goods in by hand.
+flow.slow|{0}: alle laufen, aber es reicht nicht|{0}: all are running, but it is not enough
+flow.slow.d|Baue eine weitere Maschine dafür oder erhöhe ihr Tempo.|Build another machine for it or raise its speed.
+flow.way|{0} wird hergestellt, kommt aber nicht an|{0} is made but does not arrive
+flow.way.d|Prüfe den Weg dahinter: Das Band fehlt, ist zu langsam oder führt woandershin.|Check the way behind it: the belt is missing, too slow or leads elsewhere.
+flow.mark.none|Hier fehlt Nachschub|Supply missing here
+flow.mark.slow|Hier reicht es nicht|Not enough from here
+flow.mark.way|Hier staut es sich|Backed up here
+power.map|Netzkarte|Grid map
+power.name|Name des Netzes|Name of the grid
+power.first|Kraftwerk bauen|Build a generator
+power.agrid|Ein Stromnetz|A power grid
+power.near|Fast am Limit|Close to the limit
+power.near.d|Weniger als ein Zehntel der Leistung ist frei. Baue ein Kraftwerk dazu, bevor du weitere Maschinen anschließt.|Less than a tenth of the capacity is free. Add a generator before connecting more machines.
+power.over|Mehr Verbrauch als Leistung|More consumption than capacity
+power.over.d|Akkus füllen die Lücke. Sind sie leer, fliegt die Sicherung. Baue mehr Leistung oder schalte etwas ab.|Batteries fill the gap. Once they are empty the fuse blows. Add capacity or switch something off.
+power.peak|Laufen alle Maschinen zugleich, braucht dieses Netz {0} kW. Geliefert werden gerade {1} kW.|If all machines run at once, this grid needs {0} kW. It currently gets {1} kW.
+power.toast.near|{0} ist fast am Limit: {1} von {2} kW|{0} is close to its limit: {1} of {2} kW
+power.toast.over|{0} ist überlastet: {1} kW gebraucht, {2} kW da|{0} is overloaded: {1} kW needed, {2} kW available
+ui.invtouch|Tippe auf einen Platz, um ihn zu wählen, und auf einen zweiten, um zu tauschen. Mit „Teilen“ teilst du einen Stapel.|Tap a slot to choose it and a second one to swap. “Split” halves a stack.
 `;

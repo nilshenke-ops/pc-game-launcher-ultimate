@@ -80,7 +80,7 @@ export class Game {
   async leave() { if (this.state === "play" && this.dirty) await this.auto(true); }
   private async auto(quiet = false) { if (this.state !== "play" || this.story.cut) return; const l = await listSaves(); await this.save(nextAuto(l), this.saveName, true); if (!quiet) this.ui.toast(t("msg.autosaved"), "info"); }
   // ---- commands ----
-  cmd(c: Cmd, sound?: string): Res { const r = exec(this.sim, c); this.dirty = true; if (!r.ok) { this.ui.toast(t(`why.${r.why}`), "bad"); this.audio.ui("no"); } else if (sound) this.audio.ui(sound); return r; }
+  cmd(c: Cmd, sound?: string): Res { const r = exec(this.sim, c); this.dirty = true; if (!r.ok) { this.ui.toast(t(`why.${r.why}`), "bad"); this.audio.ui("no"); } else if (sound) this.audio.ui(sound); if (r.ok && (c.t === "build" || c.t === "line")) this.ui.built(c.def); return r; }
   grab() { if (this.state !== "play") return; this.input.clear(); this.input.playing = true; this.gate = performance.now(); this.input.lock(); }
   private caught = false;
   release() { this.caught = false; this.input.playing = false; this.input.clear(); this.input.unlock(); }

@@ -325,7 +325,7 @@ export class Sim {
     this.lightning();
     if (g.tick % 20 === 0) stepProgress(this);
     if (g.tick % 100 === 0 && this.gauges.size) this.readGauges();
-    if (g.tick % 200 === 0) { this.hist.push({ made: this.made, used: this.used }); this.made = {}; this.used = {}; if (this.hist.length > 60) this.hist.shift(); for (const n of this.pipes) n.flow = 0; }
+    if (g.tick % 200 === 0) { this.hist.push({ made: this.made, used: this.used }); this.made = {}; this.used = {}; if (this.hist.length > 360) this.hist.shift(); for (const n of this.pipes) n.flow = 0; }
   }
   /** production per minute over the last minutes */
   rate(id: string, k: "made" | "used", windows = 6) { const h = this.hist.slice(-windows); if (!h.length) return 0; let s = 0; for (const x of h) s += x[k][id] ?? 0; return (s / h.length) * 6; }

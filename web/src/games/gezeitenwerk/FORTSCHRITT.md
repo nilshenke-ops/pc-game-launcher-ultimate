@@ -105,7 +105,15 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Schaltglocke mit 5 Punkten Abstand gegen Flattern; Kopie, Spielstand und Bauplan behalten die Partner; Fenster gesehen
   - [x] Werkhalle: 24 Teile mit durchsichtigem Glas, Balkon, Lampen; außen und innen gesehen, Begehbarkeit im Test
   - [x] neue Formen für Stationen, Verteiler, Masten, Schalter, Tore und alle Fahrzeuge; Bahnhof, Zug, Wagen und Verteiler im Spiel gesehen, Hafen, Seilstation, Drachenport, Kahn, Gondel und Drachen nur einzeln im Modellbild
-- [ ] Phase 7 Oberfläche
+- [x] Phase 7 Oberfläche
+  - [x] Seekarten-Stil in allen Fenstern; Schrift mindestens 15 px am Desktop und 16 px mobil (in elf Fenstern im Browser gemessen; nur im Flussbild stehen auf dem Handy 15 px), Kontrast der Farbpaare 4,8:1 bis 10:1 (berechnet)
+  - [x] Baumenü mit großer drehbarer Vorschau, nötigen und vorhandenen Teilen, Favoriten, Suche, zuletzt gebaut (gesehen)
+  - [x] Maschinenfenster: Ursache und Lösung unter dem Modell, fehlende Ware wird bis zur Quelle zurückverfolgt (gesehen, `tests/flow.test.ts`)
+  - [x] Flussbild der Fabrik für 1 min, 10 min, 1 h mit größtem Engpass und Sprung in die Welt (gesehen, `tests/flow.test.ts`)
+  - [x] Stromnetze mit Namen, Netzkarte und Warnung vor Überlast (gesehen, Namen im Spielstand im Test)
+  - [x] leere Fenster nennen den nächsten Schritt (Baupläne gesehen, übrige nur gebaut)
+  - [x] Handy: 48-px-Ziele in den geprüften Fenstern gemessen, eigenes Baulayout hoch und quer (390 × 844 und 844 × 390 gesehen)
+  - [ ] nur in nachgestellten Bildschirmgrößen geprüft, nicht auf einem echten Handy
 - [ ] Phase 8 Inhalt, Balance, Story
 - [ ] Phase 9 Klang
 - [ ] Phase 10 Leistung und voller Testlauf

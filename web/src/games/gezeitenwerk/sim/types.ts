@@ -14,7 +14,7 @@ export interface Ent {
   // energy
   crank?: number; burn?: number; bi?: string; ch?: number; closed?: boolean; prio?: number; shed?: boolean; fuse?: boolean; ov?: number;
   /** gate: opens by itself with the water */ tide?: TideRule; /** bell: what it watches and switches */ rule?: Rule;
-  text?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
+  text?: string; /** name the player gave the power grid */ net?: string; open?: boolean; lvl?: number; name?: string; paid?: [string, number][]; /** plants cleared for it: key, what they gave, how much */ cl?: [string, string, number][];
 }
 export interface Wire { id: number; a: number; ap: number; b: number; bp: number }
 export interface Slot { i: string; n: number }

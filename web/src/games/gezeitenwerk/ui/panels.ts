@@ -31,5 +31,7 @@ export function slot(c: PanelCtx, id: string | null, n: number | null, click?: (
 export function bag(c: PanelCtx, give?: (id: string, n: number) => void) {
   const inv = () => c.g.sim.g.player.inv; return c.live.dyn("slots", () => inv().map((s) => (s ? `${s.i}${s.n}` : "")).join(), () => inv().map((s) => slot(c, s?.i ?? null, s && item(s.i).stack > 1 ? s.n : s ? s.n > 1 ? s.n : null : null, s && give ? (e) => give(s.i, e.shiftKey ? count(inv(), s.i) : s.n) : undefined)));
 }
+/** an empty window says what makes sense next, with the way there */
+export const empty = (text: string, label?: string, go?: () => void, icon = "right") => div("gw-empty", div("gw-rose", sym(icon)), h("p", null, text), label && go ? btn("go", go, label) : null);
 type Bit = Node | string | null | undefined | Bit[]; export const list = (...k: Bit[]) => div("col", ...k);
 export const head = (s: string, ...k: Node[]) => div("row", h("h3", { class: "grow" }, s), ...k);

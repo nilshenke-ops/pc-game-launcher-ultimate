@@ -48,3 +48,9 @@
 - **Aufgezeichnete Wege** werden auf wenige Punkte ausgedünnt (Abweichung höchstens 35 cm), damit man sie von Hand ziehen kann.
 - **Glas** bekommt eine eigene Zeichenlage ohne Schatten und ohne Sortierung der Scheiben untereinander. Das kostet je Teil einen Zeichenaufruf mehr, aber nur, wenn das Teil Glas hat.
 - **Hallenteile** bestehen für Kollision aus mehreren Kästen. Darum passen Maschinen unter Spanten hindurch.
+- **Flussbild** rechnet nur beim Zeichnen und liest die Simulation, ohne sie zu ändern. Der Verlauf reicht eine Stunde zurück und beginnt nach dem Laden neu, damit Spielstände klein bleiben.
+- **Engpass:** Eine wartende Maschine ist nie die Ursache. Die fehlende Ware wird zurückverfolgt, bis eine Maschine steht, niemand sie herstellt, sie sich staut oder alle laufen und es nicht reicht.
+- **Netznamen** stehen an den Kraftwerken und Maschinen des Netzes. So überleben sie Speichern, Teilen und Zusammenlegen; bei zwei Namen gilt der des ersten Kraftwerks.
+- **Überlast** meldet sich ab 90 % der Leistung einmal und erst wieder, nachdem der Bedarf unter 80 % gefallen ist.
+- **Favoriten und zuletzt gebaut** gelten je Gerät, nicht je Spielstand.
+- **Bauen am Handy** blendet Leiste, Ziel und die Tasten für Karte, Rucksack und Abbau aus. Wer baut, braucht den Blick und die große Bestätigen-Taste.

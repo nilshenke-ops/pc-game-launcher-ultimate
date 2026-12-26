@@ -1,4 +1,5 @@
 // Everything a player can change goes through a command. That keeps the simulation repeatable (and ready for more players one day).
+import { membersOf } from "./flow";
 import { BUILD, MATERIALS, VEHICLES, type BuildDef } from "../data/buildings";
 import { ITEM_INDEX, ITEMS, isFluid, item } from "../data/items";
 import { REWARDS, RESEARCH, STAGES } from "../data/progress";
@@ -22,7 +23,7 @@ export type Cmd =
   | { t: "line"; def: string; a: End; b: End; col?: number } | { t: "chain"; def: string; pts: End[]; col?: number } | { t: "split"; id: number; def: string; s: number } | { t: "upgradeMany"; ids: number[]; def: string }
   | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number; undo?: boolean } | { t: "removeMany"; ids: number[]; undo?: boolean } | { t: "upgrade"; id: number; def: string }
   | { t: "move"; id: number; x: number; y: number; z: number; rot: number; undo?: boolean }
-  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "tide" | "rule"; v: unknown; port?: number }
+  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "net" | "tide" | "rule"; v: unknown; port?: number }
   | { t: "paint"; id: number; col: number } | { t: "seal"; id: number } | { t: "crank"; id: number; s: number } | { t: "fuse"; id: number }
   | { t: "put"; id: number; item: string; n: number } | { t: "take"; id: number; item: string; n: number } | { t: "slot"; from: number; to: number; half?: boolean } | { t: "sort" } | { t: "trash"; slot: number } | { t: "bar"; i: number; v: string | null }
   | { t: "craft"; id: string; n: number } | { t: "gain"; item: string; n: number; stat?: string } | { t: "eat"; item: string; n: number }
@@ -168,6 +169,7 @@ export function exec(sim: Sim, c: Cmd): Res {
         case "rec": { const r = RECIPE[c.v as string]; if (!r || r.machine !== d.machine || !recipeKnown(sim, r.id)) return no("locked"); if (e.rec === r.id) return yes; for (const s of [e.inp, e.out]) if (s) { for (const k in s) if (!isFluid(k)) sim.give(k, Math.floor(s[k])); } e.inp = {}; e.out = {}; e.prog = 0; e.rec = r.id; sim.stat("recset"); return yes; }
         case "tempo": e.tempo = Math.max(0.25, Math.min(sim.free ? 2 : 1 + sim.effect("tempo"), Number(c.v) || 1)); return yes; case "on": e.on = !!c.v; return yes; case "prio": e.prio = Math.max(1, Math.min(8, Number(c.v) || 1)); return yes; case "set": e.set = Math.max(0, Math.min(1, Number(c.v))); return yes;
         case "flt": e.flt ??= []; for (let i = 0; i < c.port!; i++) e.flt[i] ??= "*"; e.flt[c.port!] = String(c.v); return yes; case "text": e.text = String(c.v).slice(0, 80); return yes; case "name": e.name = String(c.v).slice(0, 40); return yes; case "donate": e.donate = !!c.v; return yes;
+        case "net": { const n = sim.netOf(e, 0) ?? sim.netOf(e, 1), v = String(c.v).trim().slice(0, 24); if (!n) return no("unknown"); for (const q of membersOf(n)) q.net = v || undefined; return yes; }
         case "tide": e.tide = TIDES.includes(c.v as TideRule) ? (c.v as TideRule) : undefined; return yes; case "rule": { const r = c.v as Rule; e.rule = { src: r.src, tide: TIDES.includes(r.tide!) ? r.tide : undefined, op: r.op === "<" ? "<" : ">", val: Math.max(0, Math.min(100, Math.round(Number(r.val) || 0))), dst: r.dst, act: r.act === "aus" ? "aus" : "an" }; return yes; }
         case "open": e.open = !!c.v; if (d.kind === "dike") sim.wallsDirty = true; sim.ev("gate", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes; case "closed": e.closed = !!c.v; e.shed = false; sim.powerDirty = true; sim.ev("switch", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes;
       } return no("unknown");
