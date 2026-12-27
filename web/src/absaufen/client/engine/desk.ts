@@ -50,7 +50,7 @@ export const DESK_COLOR: Record<GameId, string> = {
   boiler: "#C8473A", cannon: "#2C7FA8", slots: "#B8408C", crabs: "#E07B3A", allin: "#C8473A", dice: "#6B4FB0", chests: "#9A6A2C", blackjack: "#1F8A6D", roulette: "#A33A5C", helm: "#2467A8",
   baccarat: "#8C3FA0", poker: "#2A6FB5", crossing: "#1E93A6", keno: "#D0608A", tower: "#5B54B8", plinko: "#2AA7C4", depth: "#23589A", craps: "#C25A34", mines: "#4E7A3A",
 };
-const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.61 };
+const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.52 };
 function body(game: GameId): THREE.BufferGeometry {
   const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
   const mid = [0, PANEL.y + PANEL.rise * H / 2, PANEL.front - PANEL.back * H / 2];

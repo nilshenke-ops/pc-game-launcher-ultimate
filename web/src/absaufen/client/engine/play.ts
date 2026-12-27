@@ -129,7 +129,7 @@ export class Play {
         const at = this.place(id, s, A), far = at.distanceTo(from); if (far > REACH + 0.5) continue;
         let m = this.miss(s, at, from, dir, s.id === "plate" || /^(d|a\d)/.test(s.id) ? 0 : LEAN[this.h.views.get(id)!.spot.game] ?? 0); if (m > 90) continue;
         // small things are a little easier to hit, and what is already lit stays lit
-        m *= s.kind === "key" ? 0.92 : 1; if (s.id === "plate") m *= 1.05; if (this.hot?.table === id && this.hot.spot.id === s.id) m *= 0.86;
+        m *= s.kind === "key" ? 0.92 : 1; if (s.id === "plate") m = m < 1 ? 1 + m * 0.1 : 99; /* whatever else is hit wins over the plate */ if (this.hot?.table === id && this.hot.spot.id === s.id) m *= 0.86;
         if (m < slack && (!best || m < best.score)) best = { table: id, spot: s, at: at.clone(), score: m };
       }
     }
@@ -247,7 +247,7 @@ export class Play {
     for (const s of [...this.spots(this.near), PLATE_SPOT]) {
       const d = this.place(this.near, s, A).sub(c.position); if (d.length() > REACH + 0.6) continue; d.normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
       const x = Math.atan2(d.dot(right), z), y = Math.atan2(d.dot(up), z), along = [-x, y, x, -y][dir], side = Math.abs(dir % 2 ? x : y);
-      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2; if (v < score) { score = v; best = s; }
+      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2 + (s.id === "plate" ? 0.6 : 0); /* the plate only when nothing else lies that way */ if (v < score) { score = v; best = s; }
     }
     return best;
   }
