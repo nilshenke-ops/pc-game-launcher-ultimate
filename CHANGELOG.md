@@ -9,6 +9,13 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Neu
 - ABSAUFEN: Essen und Trinken. Popcorn vom Wagen (5 Bissen), Limo von der Theke (4 Schlucke) und in einer Halle eine Brezel vom Buffet (3 Bissen), alles kostenlos und ohne Alkohol. Wagen und Theke stehen jetzt auch am Hafen.
 
+### Verbessert
+- ABSAUFEN: Nach dem Hebel am Zahltag sagt ein Vollbild „Tag X ist vorbei!“ mit Rechnung, Rest und Tagesergebnis; die Statistik danach steht groß vor abgedunkeltem Hintergrund.
+
+### Behoben
+- ABSAUFEN: Das Bordblatt lässt sich mit Kreuz, „Weiter“ oder (am Handy) Tippen daneben schließen und kommt nicht wieder; die Daumenknöpfe liegen nicht mehr darüber.
+- ABSAUFEN: Der Muschel-Automat verrät das Ergebnis nicht mehr beim Hebelzug, und die Walzen laufen nicht mehr im Gleichschritt (dreimal dasselbe Bild). Die Gewinnchancen sind unverändert.
+
 ## 3.274.0 – 2026-12-26
 
 ### Behoben

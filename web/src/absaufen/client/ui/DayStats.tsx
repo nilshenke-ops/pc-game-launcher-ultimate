@@ -4,12 +4,26 @@ import { fmt, gameName, money, short, T } from "../i18n";
 import { useUi } from "../store";
 import { COLORS } from "../../shared/balance";
 import { Btn, Dot } from "./parts";
+import { Icon } from "./icons";
 
 const W = 460, H = 200, L = 52, B = 18, TOP = 8;
 export const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${money(Math.abs(n))}`;
 const tone = (n: number) => (n > 0 ? "ab-plus" : n < 0 ? "ab-minus" : "");
 
+/** The moment the lever has paid: nobody can miss that the day is over. */
+export function DayOver() {
+  const s = useUi((u) => u.state)!, t = T.dayStats, b = s.lastBill, today = (s.day?.log ?? []).reduce((a, e) => a + e[2], 0);
+  return (
+    <div className="ab-dayover" role="status" data-testid="paid">
+      <Icon n="moon" size={64} />
+      <h1>{fmt(t.title, { n: s.day?.round ?? s.round })}</h1>
+      <p>{b?.paid ? T.phases.cheers : T.phases.buoyGone}</p>
+      <dl>{b?.paid && <><div><dt>{t.bill}</dt><dd>{money(b.amount)}</dd></div><div><dt>{t.left}</dt><dd>{money(b.surplus)}</dd></div></>}<div className={tone(today)}><dt>{t.today}</dt><dd>{signed(today)}</dd></div></dl>
+      <small>{t.soon}</small>
+    </div>
+  );
+}
 export function DayStats({ onNext }: { onNext: () => void }) {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), t = T.dayStats, log: DayEntry[] = s.day?.log ?? [];
   const sum = (list: DayEntry[]) => list.reduce((a, e) => a + e[2], 0);
@@ -22,7 +36,7 @@ export function DayStats({ onNext }: { onNext: () => void }) {
   const what = (e: DayEntry) => (e[3] === "job" ? t.job : gameName(e[3]));
   return (
     <div className="ab-figures" data-testid="day-stats">
-      <header><h2>{t.title}</h2><p>{fmt(t.sub, { n: s.day?.round ?? s.round })}</p></header>
+      <header><h2><Icon n="moon" size={30} />{fmt(t.title, { n: s.day?.round ?? s.round })}</h2><p>{fmt(t.sub, { n: s.day?.round ?? s.round })}</p></header>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.chart}>
         {[1, 0.5, 0, -0.5, -1].map((k) => <g key={k}><line x1={L} x2={W - 8} y1={y(k * top)} y2={y(k * top)} className={k ? "ab-grid" : "ab-zero"} /><text x={L - 6} y={y(k * top) + 4} textAnchor="end">{k > 0 ? "+" : k < 0 ? "−" : ""}{short(Math.round(Math.abs(k) * top))}</text></g>)}
         {[0, 1 / 3, 2 / 3, 1].map((k) => <text key={k} x={x(k * end)} y={H - 4} textAnchor={k === 0 ? "start" : k === 1 ? "end" : "middle"}>{clockOf(k * end)}</text>)}

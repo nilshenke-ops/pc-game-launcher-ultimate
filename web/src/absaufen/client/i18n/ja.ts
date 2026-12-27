@@ -301,7 +301,7 @@ export const ja: Texts = {
   duet: { two: "枠つきのしぐさは、近くの2人が同じものを選ぶと始まります。", wait: "{what}：近くで同じしぐさを選んだ人が加わります。", offer: "{name}から：{what}。同じしぐさを選ぼう！", signs: ["グー", "パー", "チョキ"], results: ["{mine}と{theirs}：{name}と引き分け", "{mine}対{theirs}：{name}に勝ちました！", "{mine}対{theirs}：{name}の勝ち"] },
   emotes: { wave: "手を振る", cheer: "喜ぶ", clap: "拍手", thumbs: "親指を立てる", no: "首を振る", shrug: "肩をすくめる", laugh: "笑いものにする", facepalm: "額に手を当てる", point: "指さす", salute: "敬礼", bow: "おじぎ", beg: "懇願する", pray: "祈る", cry: "泣く", dance: "踊る", trumpet: "エアトランペット", sit: "座る", highfive: "ハイタッチ", hug: "ハグ", rps: "じゃんけん" },
   emoteWheel: { title: "しぐさ", ping: "こっち！" },
-  dayStats: { title: "一日が終わりました！", sub: "ラウンド{n}の結果です。", chart: "ラウンドの流れ", job: "仕事", total: "合計", tables: "テーブル", jobs: "仕事の報酬", none: "今回は誰も勝ち負けがありませんでした。", next: "次へ" },
+  dayStats: { title: "{n}日目が終わりました！", bill: "支払い済み", left: "残り", today: "今日", soon: "次は結果です。", sub: "ラウンド{n}の結果です。", chart: "ラウンドの流れ", job: "仕事", total: "合計", tables: "テーブル", jobs: "仕事の報酬", none: "今回は誰も勝ち負けがありませんでした。", next: "次へ" },
   day: {
     title: "甲板新聞", issue: "第{n}号", win: "最大の勝ち", loss: "最大の負け", busy: "一番の働き者", unlucky: "今日の不運", photo: "最高の1枚",
     winText: "{name}が{amount}を獲得（{game}）", lossText: "{name}が{amount}を手放す（{game}）", busyJobs: "{name}、仕事{n}件", busyBets: "{name}、賭け{n}回", unluckyText: "{name}の収支は{amount}",

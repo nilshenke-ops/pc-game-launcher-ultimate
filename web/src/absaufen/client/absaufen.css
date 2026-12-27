@@ -469,6 +469,26 @@
 .absaufen .ab-figures > .ab-btn { grid-column: 1 / -1; justify-self: center; min-width: 220px; position: sticky; bottom: -12px; }
 @media (max-height: 560px) { .absaufen .ab-statsplate { padding: 6px 12px 8px; } .absaufen .ab-figures { gap: 3px 12px; } .absaufen .ab-figures > header { display: flex; justify-content: center; align-items: baseline; gap: 12px; padding-bottom: 2px; } .absaufen .ab-figures > header h2 { font-size: 20px; } .absaufen .ab-figures > header p { font-size: 13px; } .absaufen .ab-figures-people li { font-size: 14px; } .absaufen .ab-figures-moments { max-height: 104px; overflow: auto; } .absaufen .ab-figures-moments li { font-size: 12px; } .absaufen .ab-figures-moments b { font-size: 13px; } .absaufen .ab-figures dl { padding-top: 2px; } .absaufen .ab-figures dl > div { display: flex; justify-content: center; align-items: baseline; gap: 7px; } .absaufen .ab-figures dt { font-size: 12px; } .absaufen .ab-figures dd { font-size: 17px; } .absaufen .ab-figures > .ab-btn { min-height: 38px; padding-block: 3px 5px; } }
 @media (max-width: 600px) { .absaufen .ab-figures { grid-template-columns: 1fr; } .absaufen .ab-figures > * { grid-column: 1 !important; grid-row: auto !important; } }
+/* the day is over: a curtain over the hall, then the figures in front of the darkened harbour */
+.absaufen .ab-dayover { position: absolute; inset: 0; z-index: 14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; overflow: auto; text-align: center; color: #FFF8EA; background: radial-gradient(circle at 50% 40%, rgb(20 52 66 / .94), rgb(6 16 24 / .97)); animation: ab-dusk .5s ease both; }
+.absaufen .ab-dayover > svg { color: var(--brass); }
+.absaufen .ab-dayover h1 { margin: 0; font-size: clamp(34px, 7vw, 76px); line-height: 1.05; color: var(--brass); animation: ab-stamp .55s cubic-bezier(.2,1.7,.4,1) .15s both; }
+.absaufen .ab-dayover p { margin: 0; font-size: 18px; }
+.absaufen .ab-dayover dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0; }
+.absaufen .ab-dayover dl > div { min-width: 150px; padding: 8px 18px; border: 3px solid var(--brass); border-radius: 14px; }
+.absaufen .ab-dayover dt { font-size: 14px; opacity: .85; } .absaufen .ab-dayover dd { margin: 0; font-size: 32px; font-weight: 700; }
+.absaufen .ab-dayover .ab-plus dd { color: #7BE08A; } .absaufen .ab-dayover .ab-minus dd { color: #FF8A75; }
+.absaufen .ab-statsplate { box-shadow: 0 0 0 100vmax rgb(6 16 24 / .78); }
+.absaufen .ab-figures > header h2 { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--brass); animation: ab-stamp .55s cubic-bezier(.2,1.7,.4,1) both; }
+@keyframes ab-dusk { from { opacity: 0; } }
+@keyframes ab-stamp { from { opacity: 0; transform: scale(2.2) rotate(-6deg); } }
+@media (max-height: 560px) { .absaufen .ab-dayover { gap: 6px; } .absaufen .ab-dayover > svg { width: 36px; height: 36px; } .absaufen .ab-dayover dl { margin: 2px 0; } .absaufen .ab-dayover dd { font-size: 24px; } .absaufen .ab-figures > header h2 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .absaufen .ab-dayover, .absaufen .ab-dayover h1, .absaufen .ab-figures > header h2 { animation: none; } }
+/* the ship's paper can always be put away: cross, "next" or a tap beside it; the thumb buttons stay out of its way */
+.absaufen .ab-fromplate > .ab-x { position: absolute; right: 8px; top: 6px; z-index: 1; min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; background: var(--ink); color: var(--cream); border-radius: 50%; }
+.absaufen .ab-fromplate .ab-daily > header { padding-right: 48px; }
+.absaufen .ab-shade { position: absolute; inset: 0; z-index: 4; }
+.absaufen:has(.ab-fromplate, .ab-statsplate) :is(.ab-touch, .ab-touch-top, .ab-stick) { display: none; }
 .absaufen:has(.ab-statsplate) :is(.ab-soft, .ab-belt, .ab-boatline, .ab-board, .ab-prompt, .ab-side) { display: none; }
 /* a phone in landscape: one line for each moment, so that all five fit */
 @media (max-height: 560px) { .absaufen .ab-figures-moments { max-height: 118px; gap: 2px; } .absaufen .ab-figures-moments li { display: flex; align-items: center; gap: 7px; padding-block: 1px; } .absaufen .ab-figures-moments li > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; } .absaufen .ab-figures-moments time { align-self: center; } }

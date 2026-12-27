@@ -31,11 +31,12 @@ export interface Ui {
   /** you sit in the pawn press */ seated: boolean;
   /** money that flies through the picture */ cash: { id: number; pid: string; name: string; n: number; at: number }[];
   /** when the trip was last stored for certain: by hand or in the harbour */ savedAt: number;
+  /** "code:round" whose figures and ship's paper were put away: they never come back, whatever is redrawn */ figuresRead: string; paperRead: string;
   /** the film that explains the story: open, and what happens after it */ film: { then?: () => void } | null;
   /** the small films of the round, only in the memory of this page */ clips: Clip[];
 }
 const initial: Ui = {
-  film: null, savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
+  film: null, figuresRead: "", paperRead: "", savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
   touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };

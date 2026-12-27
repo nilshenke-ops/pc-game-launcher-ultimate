@@ -85,6 +85,7 @@ class SlotsView extends TableView {
   private lever = this.add("slot_lever", [1.08, 1.2, -0.05]);
   private reels: THREE.Mesh[][] = [];
   private offs = [0, 1.7, 3.1];
+  private speeds = [13, 13, 13]; private spin = -1; private mix = false;
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.15, 2.62); this.back = 1; this.aim.set(0, 1.5, 0);
     for (let r = 0; r < 3; r++) this.reels.push([0, 1, 2, 3, 4].map((i) => { const m = this.add(`sym_${i}`); m.scale.setScalar(1.35); m.castShadow = false; return m; }));
@@ -97,10 +98,14 @@ class SlotsView extends TableView {
       if (t.result) { this.c.fx.coins(this.world(0, 0.9, 0.6), Math.min(40, 8 + t.result * 3)); this.big.visible = true; this.big.set(`×${short(t.result)}`, GOLD); }
     }
     if (t.state === "idle") this.big.visible = false;
+    // every pull mixes the three reels anew: after a row of three they must not run in step and show the same picture
+    if (spinning && this.spin !== t.startedAt) { this.spin = t.startedAt; this.speeds = [0, 1, 2].map((r) => 10 + r * 2.3 + Math.random() * 3); this.mix = true; }
+    if (this.mix && e > 0.3) { this.mix = false; this.offs = this.offs.map(() => Math.random() * 5); }
     for (let r = 0; r < 3; r++) {
       const stop = 1.6 + r * 1.1;
       const target = t.reels ? t.reels[r] : -1;
-      if (spinning && e > 0.5 && e < stop) this.offs[r] += dt * 13;
+      // nothing moves towards the result before its reel stops: it would give the outcome away
+      if (spinning && e < stop) { if (e > 0.3) this.offs[r] += dt * this.speeds[r]; }
       else if (target >= 0) { const d = target - (((this.offs[r] % 5) + 5) % 5); const w = d > 2.5 ? d - 5 : d < -2.5 ? d + 5 : d; this.offs[r] += w * Math.min(1, dt * 11); }
       else this.offs[r] += (Math.round(this.offs[r]) - this.offs[r]) * Math.min(1, dt * 8);
       for (let i = 0; i < 5; i++) {

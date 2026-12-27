@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DayOver } from "./DayStats";
 import { plainBill, crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
 import { paydayMoney } from "../payday";
@@ -83,7 +84,7 @@ export function Payday() {
   const more = [...MARKS.surplus].reverse().find(([f]) => cash < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    <>{s.paidAt ? <div className="ab-caption ab-good" data-testid="paid"><p>{s.lastBill?.paid ? T.phases.cheers : T.phases.buoyGone}</p></div> : null}<Replay /><Plate className="ab-pay">
+    s.paidAt ? <DayOver /> : <><Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
       <p className="ab-small ab-risk" data-testid="pay-risk">{fmt(T.rules.riskLine, { level: T.rules.risks[s.rules.risk ?? 0] })}</p>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(cash)}, ${T.hud.bill} ${money(s.bill)}`}>
