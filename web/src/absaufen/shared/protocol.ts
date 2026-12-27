@@ -48,6 +48,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("release") }),
   // one move of a job: 0 left, 1 up, 2 right, 3 down, 4 press; `at` = server time the person saw
   z.object({ t: z.literal("work"), k: z.number().int().min(0).max(4), at: num }),
+  z.object({ t: z.literal("consume") }),
   z.object({ t: z.literal("throw"), yaw: num, pitch: num, soft: z.boolean().optional() }),
   z.object({ t: z.literal("push"), yaw: num }),
   z.object({ t: z.literal("emote"), emote: z.enum(EMOTES) }),

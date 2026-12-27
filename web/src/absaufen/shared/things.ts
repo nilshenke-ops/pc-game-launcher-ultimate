@@ -9,6 +9,8 @@ export const THINGS: Record<string, Thing> = {
   crate: { r: 0.34, top: 0.55, bounce: 0.3, weight: 1 },
   bottle: { r: 0.14, top: 0, bounce: 0.4, weight: 0.5, kick: true },
   popbag: { r: 0.18, top: 0, bounce: 0.15, weight: 0.2, kick: true },
+  soda: { r: 0.13, top: 0, bounce: 0.35, weight: 0.3, kick: true },
+  pretzel: { r: 0.2, top: 0, bounce: 0.2, weight: 0.2, kick: true },
   glass: { r: 0.12, top: 0.24, bounce: 0.3, weight: 0.3 },
   chair: { r: 0.36, top: 0.5, bounce: 0.25, weight: 1 },
   pot: { r: 0.3, top: 0, bounce: 0.2, weight: 1 },
@@ -28,5 +30,16 @@ export const LITTER: string[][] = [
   ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball"],
   ["crate", "crate", "die", "die", "bottle", "pot", "ball", "cushion", "tophat"],
 ];
-/** How many bags of popcorn can lie about at once; the oldest one is swept away. */
-export const POPCORN_MAX = 8;
+/** Things to eat and drink: the piece of furniture that hands them out and how many bites or sips they last. No alcohol. */
+export const SNACKS = {
+  popbag: { from: "x_popcorn", bites: 5, drink: false },
+  soda: { from: "bar_counter", bites: 4, drink: true },
+  pretzel: { from: "buffet", bites: 3, drink: false },
+} as const;
+export type SnackId = keyof typeof SNACKS;
+export const isSnack = (kind: string): kind is SnackId => Object.hasOwn(SNACKS, kind);
+export const snackFrom = (model: string): SnackId | undefined => (Object.keys(SNACKS) as SnackId[]).find((k) => SNACKS[k].from === model);
+/** Seconds between two bites. */
+export const BITE_PAUSE = 0.6;
+/** How many snacks can lie about at once; the oldest one is swept away. */
+export const SNACK_MAX = 8;

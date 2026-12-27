@@ -1,8 +1,8 @@
-// Loose things: throwing, stacking, kicking, popcorn, helmets that come off, and walking hand in hand.
+// Loose things: throwing, stacking, kicking, snacks, helmets that come off, and walking hand in hand.
 import { PLAYER } from "../shared/balance";
 import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
-import { LITTER, POPCORN_MAX, thingOf } from "../shared/things";
+import { BITE_PAUSE, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
 import { RoomCrowd } from "./crowd";
@@ -40,14 +40,26 @@ export abstract class RoomThings extends RoomCrowd {
     return all ? { o, all } : { o };
   }
 
-  // ───────────────────────── popcorn and helmets ─────────────────────────
-  protected onPopcorn(p: Player, i: number) {
-    const d = this.level.decor[i];
-    if (d?.model !== "x_popcorn" || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
-    const bags = this.props.filter((o) => o.kind === "popbag");
-    if (bags.length >= POPCORN_MAX) { const old = bags.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
-    const o = this.prop("popbag", p.body.x, p.body.y + 1, p.body.z); this.props.push(o);
-    o.held = p.id; p.carrying = o.id; this.fx("popcorn", { pid: p.id, n: 1 });
+  // ───────────────────────── snacks and helmets ─────────────────────────
+  private bitAt = new WeakMap<Player, number>();
+  /** Popcorn from the cart, lemonade from the counter, a pretzel from the buffet: free, one thing in the hands at a time. */
+  protected onSnack(p: Player, i: number) {
+    const d = this.level.decor[i], kind = d && snackFrom(d.model);
+    if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
+    const lying = this.props.filter((o) => isSnack(o.kind));
+    if (lying.length >= SNACK_MAX) { const old = lying.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
+    const o = this.prop(kind, p.body.x, p.body.y + 1, p.body.z); o.left = SNACKS[kind].bites; this.props.push(o);
+    o.held = p.id; p.carrying = o.id; this.fx(kind === "popbag" ? "popcorn" : "pickup", { pid: p.id, n: 1 });
+  }
+  /** One bite or sip of what is in your hands; after the last one it is gone. */
+  protected onConsume(p: Player) {
+    const o = this.heldItem(p);
+    if (!o || !isSnack(o.kind) || p.ragdollUntil > this.now || this.now < (this.bitAt.get(p) ?? 0)) return;
+    this.bitAt.set(p, this.now + BITE_PAUSE);
+    o.left = (o.left ?? SNACKS[o.kind].bites) - 1;
+    this.fx(SNACKS[o.kind].drink ? "sip" : "eat", { pid: p.id, n: o.left });
+    if (o.left > 0) return;
+    this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; this.fullAt = 0; this.dirty = true;
   }
   /** On the pier a hard fall knocks the helmet off: a ball like any other until its owner has it back. */
   protected loseHelmet(p: Player) {

@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.275.0 – 2026-12-27
+
+### Neu
+- ABSAUFEN: Essen und Trinken. Popcorn vom Wagen (5 Bissen), Limo von der Theke (4 Schlucke) und in einer Halle eine Brezel vom Buffet (3 Bissen), alles kostenlos und ohne Alkohol. Wagen und Theke stehen jetzt auch am Hafen.
+
 ## 3.274.0 – 2026-12-26
 
 ### Behoben

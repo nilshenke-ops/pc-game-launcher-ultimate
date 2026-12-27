@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { isSnack, snackFrom } from "../../shared/things";
 import * as THREE from "three";
 import { plainBill, crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
 import { CABIN, HARBOUR, RESIDENTS, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
@@ -38,9 +39,9 @@ export abstract class WorldHands extends WorldMotion {
       case "talk": this.voice.talk(true); return;
       case "talkEnd": this.voice.talk(false); return;
       case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
-      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand)) send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
-      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
+      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); else if (isSnack(u.hand)) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
       case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
         const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
@@ -67,7 +68,7 @@ export abstract class WorldHands extends WorldMotion {
         const f = u.focus;
         if (u.job) return;
         if (this.play.hot && f?.kind !== "eel") { this.play.down(); return; }
-        if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
+        if (!f) { if (isSnack(u.hand)) send({ t: "consume" }); else if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
         if (f.kind !== "table" && f.kind !== "window") this.hands?.trigger("grab");
         switch (f.kind) {
           case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
@@ -166,7 +167,7 @@ export abstract class WorldHands extends WorldMotion {
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
     if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
-    if (free && !u.hand) this.level.decor.forEach((d, i) => { if (d.model === "x_popcorn") test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.popcorn })); });
+    if (free && !u.hand) this.level.decor.forEach((d, i) => { const k = snackFrom(d.model); if (k) test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.snack[k] })); });
     if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
     if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
     else for (const [id, r] of this.remotes) {

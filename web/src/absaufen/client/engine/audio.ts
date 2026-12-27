@@ -71,6 +71,8 @@ const SOUNDS: Record<string, Synth> = {
   push: (s, r) => { s.tone("sine", 190 * r, 80, 0, 0.12, 0.35); s.noise("lowpass", 900, 250, 1, 0, 0.1, 0.25); },
   whack: (s, r) => { s.noise("bandpass", 1500, 420, 1.2, 0, 0.09, 0.6, 0.002); s.tone("triangle", 260 * r, 70, 0, 0.22, 0.6); s.bell(880 * r, 0.03, 0.5, 0.2); s.bell(1318 * r, 0.12, 0.5, 0.12); s.bell(1760 * r, 0.2, 0.6, 0.08); },
   pop: (s, r) => { s.tone("sine", 300 * r, 900, 0, 0.07, 0.4); s.noise("highpass", 2000, 900, 1, 0, 0.05, 0.2); },
+  eat: (s, r) => { for (let i = 0; i < 3; i++) { s.noise("bandpass", (1700 - i * 250) * r, 800, 2, i * 0.13, 0.06, 0.34, 0.003); s.tone("triangle", 190 * r, 110, i * 0.13, 0.05, 0.12); } },
+  sip: (s, r) => { for (let i = 0; i < 3; i++) s.tone("sine", (330 + i * 70) * r, 180, i * 0.14, 0.09, 0.24, 0.02); s.noise("lowpass", 900, 400, 1, 0.02, 0.36, 0.09, 0.08); },
   popcorn: (s, r) => { for (let i = 0; i < 9; i++) s.noise("bandpass", (900 + (i * 379) % 900) * r, 700, 3, i * 0.027 + ((i * 7) % 5) * 0.006, 0.03, 0.28, 0.002); },
   clunk: (s, r) => { s.tone("triangle", 170 * r, 80, 0, 0.09, 0.32); s.noise("bandpass", 620 * r, 300, 2, 0, 0.06, 0.22, 0.002); },
   bonk: (s, r) => { s.bell(420 * r, 0, 0.35, 0.3); s.tone("sine", 210 * r, 90, 0, 0.12, 0.4); },

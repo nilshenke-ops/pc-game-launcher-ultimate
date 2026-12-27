@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isSnack, SNACKS } from "../../shared/things";
 import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
 import { clock, featText, fmt, gameName, happyBonus, money, till, questText, short, T, taskText, thing } from "../i18n";
@@ -157,6 +158,7 @@ function Prompt() {
   if (choreHold) return <ChoreBar />;
   if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
+  if (isSnack(u.hand) && !touch) return <p className="ab-prompt" data-testid="snack"><kbd>{focus ? cap("hand") : key}</kbd>{SNACKS[u.hand].drink ? T.prompts.drink : T.prompts.eat}<kbd>{cap("throw")}</kbd>{T.prompts.throw}{focus && <><kbd>{key}</kbd><b>{focus.label}</b></>}</p>;
   if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
   return (

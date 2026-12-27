@@ -1,4 +1,5 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { isSnack } from "../../shared/things";
 import * as THREE from "three";
 import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
 import { HALLS, HARBOUR, HOUSES, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
@@ -64,6 +65,7 @@ export abstract class WorldShows extends WorldHands {
       case "pickup": if (you) this.hands?.trigger("grab"); break;
       case "whack": if (at) this.stars(at, 1); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 1; break;
       case "popcorn": if (at) for (const c of ["#FFF3C4", "#FFD766"]) this.fx.burst(at, m.n ? 3 : 14, c, m.n ? 1.4 : 3); if (you) this.hands?.trigger("grab"); break;
+      case "eat": case "sip": { for (const p of this.props.values()) if (p.held === m.pid) p.bite = this.time; if (at && m.fx === "eat") this.fx.burst(at, 5, "#FFE9A8", 1.2); break; }
       case "pop": if (at) this.fx.burst(at, 6, PAL.cream, 1.8); break;
       case "push": case "bonk": if (m.n && at) this.stars(at, 0.6); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
       case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
@@ -351,7 +353,7 @@ export abstract class WorldShows extends WorldHands {
     c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
     this.play.frameShot(c);
     if (this.play.shotK > 0.25 && this.hands) this.hands.root.visible = false;
-    this.hands?.update(dt, { item: u.hand.startsWith("i_"), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying && !this.load(), hoist: !!this.load(), emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
+    this.hands?.update(dt, { item: u.hand.startsWith("i_") || isSnack(u.hand), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying && !this.load() && !isSnack(u.hand), hoist: !!this.load(), emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });
   }
   protected updateHarbour(s: GameState | null, dt: number) {
     if (this.kind !== "harbour" || !s) { this.crank = 0; this.seated = false; return; }

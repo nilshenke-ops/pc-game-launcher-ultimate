@@ -270,7 +270,7 @@ export function harbourLevel(section = 0): Level {
       d("office", HARBOUR.office.x, HARBOUR.office.z - 0.8), d("shop_shelf", -5.6, HARBOUR.shelf[0].z - 0.4), d("shop_till", HARBOUR.till.x, HARBOUR.till.z - 0.9), d("wardrobe", HARBOUR.wardrobe.x - 0.6, HARBOUR.wardrobe.z - 0.8), d("mirror", 7.7, -11.3), d("pawn_press", HARBOUR.press.x, HARBOUR.press.z - 0.9),
       d("notice_board", HARBOUR.board.x + 0.2, HARBOUR.board.z), d("hoop", HARBOUR.hoop.x, HARBOUR.hoop.z + 0.6), d("horn", HARBOUR.horn.x, HARBOUR.horn.z, Math.PI), d("slide", sx, sz), d("trampoline", (t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2),
       d("harbour_lamp", -7, 1), d("harbour_lamp", 7, 1), d("harbour_lamp", -7.9, -5.4), d("harbour_lamp", 8.3, -5.4), d("harbour_lamp", -18, 17), d("harbour_lamp", 18, 17), d("harbour_lamp", 6, 19), d("harbour_lamp", -6, -14.6), d("harbour_lamp", 7, -14.6),
-      d("barrel", -18.6, 16), d("crate", -17.4, 16.4, 0.3), d("rope_coil", 13, 18.8), d("lifebuoy", 2.6, -11.6), d("anchor", 18.6, 12, 1.57), d("palm", -18.6, 0), d("palm", 18.4, -3), d("palm", -3, 17.6), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
+      d("barrel", -18.6, 16), d("crate", -17.4, 16.4, 0.3), d("rope_coil", 13, 18.8), d("lifebuoy", 2.6, -11.6), d("anchor", 18.6, 12, 1.57), d("palm", -18.6, 0), d("palm", 18.4, -3), d("palm", -3, 17.6), d("x_popcorn", -2.6, 11.4, 0.3), d("bar_counter", 2.8, 11.4, -0.25), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
     ],
     section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }], climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
     spawn: { x: 0, y: 0, z: 13 }, finaleSpawn: { x: 0, y: 0, z: 13 }, lever: { x: 0, y: 0, z: 0 },

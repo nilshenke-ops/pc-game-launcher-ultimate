@@ -25,7 +25,7 @@ export abstract class RoomDeck extends RoomThings {
       if (o.id === `helm-${p.id}`) { this.wearHelmet(p); this.fx("pickup", { pid: p.id }); return; } // your own: straight onto the head
       this.take(p, o);
     } else if (kind === "guest") this.onGuest(p, id);
-    else if (kind === "popcorn") this.onPopcorn(p, Number(id));
+    else if (kind === "popcorn") this.onSnack(p, Number(id));
     else if (kind === "player" && way === "hand") { const q = this.players.get(id); if (q && q !== p && this.near(p, q.body.x, q.body.y, q.body.z, 2)) this.onPull(p, q); }
     else if (kind === "player") this.onPerson(p, id);
     else if (kind === "bell" && this.st.phase === "round") {

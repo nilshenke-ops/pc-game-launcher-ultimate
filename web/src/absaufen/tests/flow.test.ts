@@ -171,6 +171,16 @@ describe("harbour", () => {
     for (let n = 0; n < 12; n++) { Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(a.carrying).not.toBe(""); g.send(0, { t: "throw", yaw: 0, pitch: 0.4 }); g.run(0.3); } expect(props().filter((o) => o.kind === "popbag").length).toBe(8);
     Object.assign(b.body, { x: 0, y: 0, z: 8 }); Object.assign(hat, { x: 0, y: 1.4, z: 9, vx: 0, vy: 1, vz: -9 }); g.run(0.3); expect(b.pub.topper).toBeGreaterThan(0); expect(props().includes(hat)).toBe(false);
   });
+  it("lets you eat and drink what the cart, the counter and the buffet hand out, bite by bite", () => {
+    for (const [model, kind, bites] of [["x_popcorn", "popbag", 5], ["bar_counter", "soda", 4]] as const) {
+      const g = setup(1); g.startRound(); const a = g.room.player(g.ids[0])!, i = g.room.level.decor.findIndex((d) => d.model === model), d = g.room.level.decor[i], props = () => (g.room as unknown as { props: { kind: string; left?: number }[] }).props;
+      Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(props().find((o) => o.kind === kind)?.left).toBe(bites);
+      const money = g.room.state.money;
+      g.send(0, { t: "consume" }); g.send(0, { t: "consume" }); expect(props().find((o) => o.kind === kind)?.left, "one bite at a time").toBe(bites - 1);
+      for (let n = 1; n < bites; n++) { g.run(0.7); g.send(0, { t: "consume" }); }
+      expect(a.carrying).toBe(""); expect(props().some((o) => o.kind === kind)).toBe(false); expect(g.room.state.money, "costs nothing").toEqual(money);
+    }
+  });
   it("lets others take what somebody holds out", () => {
     const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); a.pub.items = ["whistle"]; g.send(0, { t: "hand", slot: 0 }); g.run(0.2); expect(a.carrying).not.toBe("");
     Object.assign(b.body, { x: a.body.x + 1, y: a.body.y, z: a.body.z }); g.send(1, { t: "interact", target: `player:${g.ids[0]}` }); g.run(0.1); expect(a.carrying).toBe(""); expect(b.pub.items).toEqual(["whistle"]);

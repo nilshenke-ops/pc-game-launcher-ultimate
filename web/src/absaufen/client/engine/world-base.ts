@@ -33,7 +33,7 @@ import { Voice } from "./voice";
 export const DT = 1 / TICK_HZ, HIST = 128;
 export interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; emote: string; vx: number; vz: number; vy: number }
 export interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string; /** bubbles until then */ blubs: number }
-export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number }
+export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number; /** when the last bite was taken */ bite?: number }
 export interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -41,7 +41,7 @@ export const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) 
 export interface Air { fog: string; sky: string; ground: string; light: number; near: number; far: number }
 export const AIR: Record<"harbour" | "lobby" | "captain", Air> = { harbour: { fog: "#5F6F86", sky: "#E8C6B8", ground: "#5C4A48", light: 1.5, near: 26, far: 110 }, lobby: { fog: "#12424B", sky: "#BFE6E6", ground: "#8A6B50", light: 1.9, near: 14, far: 50 }, captain: { fog: "#12424B", sky: "#FFE2C0", ground: "#6B5340", light: 1.9, near: 20, far: 60 } };
 export const AIR_OF: Air[] = LOOKS_OF.map((l) => ({ fog: l.fog, sky: l.sky[0], ground: l.ground, light: l.light, near: 30, far: 120 }));
-export const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
+export const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2, soda: -0.2, pretzel: -0.18 };
 
 export const RED = new THREE.Color("#FF3B24");
 export const WATCH = ["sharp", "shadows", "particles", "bright"] as const;

@@ -244,6 +244,7 @@ export class GameRoomCore extends RoomMates {
       case "release": this.onRelease(p); break;
       case "work": this.onWork(p, m.k, m.at); return;
       case "throw": this.onThrow(p, m.yaw, m.pitch, m.soft === true); break;
+      case "consume": this.onConsume(p); break;
       case "push": this.onPush(p, m.yaw); break;
       case "emote":
         if (p.ragdollUntil > this.now || p.carriedBy.length || p.duetUntil > this.now) return;
