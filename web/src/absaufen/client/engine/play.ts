@@ -22,7 +22,7 @@ export interface PlayHost {
 }
 /** How far an arm reaches, from the eyes. */
 const REACH = 3.3, FLAT = ["field"], A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3();
-const PLATE_SPOT: Spot = { id: "plate", kind: "key", x: 0, y: 0, z: 0, w: 0.33, h: 0.42, do: { k: "clear" }, label: "plate" };
+const PLATE_SPOT: Spot = { id: "plate", kind: "key", x: 0, y: 0, z: 0, w: 0.23, h: 0.29, do: { k: "clear" }, label: "plate" };
 
 export class Play {
   desks = new Map<string, DeskView>();
