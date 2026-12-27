@@ -104,6 +104,8 @@ export class Play {
   spots(id: string): Spot[] { const t = this.table(id); return t ? spotsOf({ ...t, desk: this.deskOf(t) }, ui().state!.bill).filter((s) => s.w > 0) : []; }
   private place(id: string, s: Spot, out = new THREE.Vector3()) { const v = this.h.views.get(id)!; if (s.id === "plate") { const p = plateAt(v.spot.game); return out.set(p[0], p[1], p[2]).add(v.root.position); } return out.set(s.x, s.y, s.z).add(v.root.position); }
 
+  /** Whether the hand gets there: measured from where you stand, also while the view has drawn back from the table. */
+  private reachable(at: THREE.Vector3, extra: number) { return at.distanceTo(this.shotK > 0 ? this.eyes : this.h.camera.position) <= REACH + extra; }
   /** Tables whose things are close enough. */
   private around(): string[] {
     const s = ui().state, b = this.h.body(); if (!s || s.phase !== "round") return [];
@@ -126,7 +128,7 @@ export class Play {
     for (const id of this.near ? this.around() : []) {
       const list = this.spots(id); if (this.h.views.has(id)) list.push(PLATE_SPOT);
       for (const s of list) {
-        const at = this.place(id, s, A), far = at.distanceTo(from); if (far > REACH + 0.5) continue;
+        const at = this.place(id, s, A); if (!this.reachable(at, 0.5)) continue;
         let m = this.miss(s, at, from, dir, s.id === "plate" || /^(d|a\d)/.test(s.id) ? 0 : LEAN[this.h.views.get(id)!.spot.game] ?? 0); if (m > 90) continue;
         // small things are a little easier to hit, and what is already lit stays lit
         m *= s.kind === "key" ? 0.92 : 1; if (s.id === "plate") m *= 1.05; if (this.hot?.table === id && this.hot.spot.id === s.id) m *= 0.86;
@@ -245,9 +247,9 @@ export class Play {
     const right = new THREE.Vector3().crossVectors(from, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, from);
     let best: Spot | null = null, score = 1e9;
     for (const s of [...this.spots(this.near), PLATE_SPOT]) {
-      const d = this.place(this.near, s, A).sub(c.position); if (d.length() > REACH + 0.6) continue; d.normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
+      const at2 = this.place(this.near, s, A); if (!this.reachable(at2, 0.6)) continue; const d = at2.sub(c.position).normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
       const x = Math.atan2(d.dot(right), z), y = Math.atan2(d.dot(up), z), along = [-x, y, x, -y][dir], side = Math.abs(dir % 2 ? x : y);
-      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2; if (v < score) { score = v; best = s; }
+      if (along < 0.004 || side > along * 1.6 + 0.02) continue; /* rows of a flat field seen from the front lie close together */ const v = along + side * 2.2; if (v < score) { score = v; best = s; }
     }
     return best;
   }
@@ -255,7 +257,7 @@ export class Play {
   touch(px: number, py: number, w: number, hgt: number): boolean {
     let best: Hot | null = null, score = 34; const c = this.h.camera, m = new THREE.Vector3(), e = new THREE.Vector3(); c.updateMatrixWorld();
     for (const id of this.around()) for (const s of this.spots(id)) {
-      const at = this.place(id, s); if (at.distanceTo(c.position) > REACH + 0.6) continue; m.copy(at).project(c); if (m.z > 1) continue;
+      const at = this.place(id, s); if (!this.reachable(at, 0.6)) continue; m.copy(at).project(c); if (m.z > 1) continue;
       const x = ((m.x + 1) / 2) * w, y = ((1 - m.y) / 2) * hgt; e.copy(at).setX(at.x + s.w).project(c); const rx = Math.abs(((e.x + 1) / 2) * w - x), ry = rx * (s.h / s.w) * (s.kind === "field" ? 0.6 : 1), d = Math.hypot(Math.max(0, Math.abs(px - x) - rx), Math.max(0, Math.abs(py - y) - ry)) + Math.hypot(px - x, py - y) * 0.02;
       if (d < score) { score = d; best = { table: id, spot: s, at, score: d }; }
     }

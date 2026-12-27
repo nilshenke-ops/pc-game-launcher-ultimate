@@ -10,6 +10,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN: Die Schilder im Saal flackern nicht mehr. Die Lichterketten laufen weich statt hart an und aus.
 - ABSAUFEN: Die Tafeln mit den Gewinnchancen sitzen jetzt flach vorne an den Tischen, man kann nicht mehr hindurchlaufen. Auch Werkzeugkisten sind fest.
 - ABSAUFEN: Stühle, Kisten und andere lose Dinge liegen zu Rundenbeginn nicht mehr direkt vor einem Tisch.
+- ABSAUFEN: Mit Pfeiltasten oder Controller erreicht man beim Minenfeld jetzt auch die hinteren Klappen.
 
 ### Verbessert
 - ABSAUFEN: Übersichtlichere Säle: ruhigerer Boden, weniger Wimpelketten, weniger Gäste und höchstens zwei Tischnamen gleichzeitig.
