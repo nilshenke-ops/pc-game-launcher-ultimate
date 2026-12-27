@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { BOILER, CHESTS, CRABS, COLORS, crossingFactor, minesFactor, towerFactor, type GameId } from "../../shared/balance";
-import { deskAt, LEAN, TABLE_SOLID } from "../../shared/level";
+import { deskAt, LEAN } from "../../shared/level";
 import type { Desk, TableState } from "../../shared/protocol";
 import { ALL, BIG, bigs, CRANK, FIELDS, FLAG, FUSE, KEYS, PANEL, POKER_LEVER, PUMP, stakeOf, VALVE, type Purse } from "../../shared/spots";
 import { factor, fmt, gameName, money, odds, PICK_PAYS, T } from "../i18n";
@@ -50,7 +50,7 @@ export const DESK_COLOR: Record<GameId, string> = {
   boiler: "#C8473A", cannon: "#2C7FA8", slots: "#B8408C", crabs: "#E07B3A", allin: "#C8473A", dice: "#6B4FB0", chests: "#9A6A2C", blackjack: "#1F8A6D", roulette: "#A33A5C", helm: "#2467A8",
   baccarat: "#8C3FA0", poker: "#2A6FB5", crossing: "#1E93A6", keno: "#D0608A", tower: "#5B54B8", plinko: "#2AA7C4", depth: "#23589A", craps: "#C25A34", mines: "#4E7A3A",
 };
-const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.52 };
+const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.53 };
 function body(game: GameId): THREE.BufferGeometry {
   const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
   const mid = [0, PANEL.y + PANEL.rise * H / 2, PANEL.front - PANEL.back * H / 2];
@@ -60,14 +60,12 @@ function body(game: GameId): THREE.BufferGeometry {
     ...[-1, 1].map((s) => box(0.03, 0.05, H + 0.03, PAL.brass, at(s * (PANEL.w + 0.008), mid[1] - 0.012, mid[2] - 0.006, TILT + Math.PI / 2), "brass")),
     box(W + 0.04, 0.56, 0.05, dark, at(0, top + 0.25, back - 0.075, -0.16)), ...[-1, 1].map((s) => rod(0.03, 0.6, PAL.brass, at(s * (PANEL.w + 0.03), top + 0.24, back - 0.07, -0.16), "brass")),
     ...[-1, 1].map((s) => ball(0.055, "#FFE2A0", at(s * (PANEL.w + 0.03), top + 0.57, back - 0.12), "glow")), torus(ALL.r * 1.05, 0.008, PAL.brass, at(ALL.u, PANEL.y + ALL.v * PANEL.rise, PANEL.front - ALL.v * PANEL.back, TILT), "brass"),
-    // three portholes on the front, so the box is no plain box
-    ...[-0.24, 0, 0.24].flatMap((x) => [torus(0.085, 0.016, PAL.brass, at(x, 0.5, 0.182), "brass"), rod(0.08, 0.01, "#BFEDEA", at(x, 0.5, 0.18, Math.PI / 2), "glow")]),
   ];
   for (const p of l) p.matrix!.premultiply(at(cx, 0, cz));
   return merge(l);
 }
-/** The brass plate with the odds is screwed flat to the front of the table: nothing to walk through, nothing in the way. */
-export const plateAt = (game: GameId): [number, number, number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [-(hx - 0.3), PLATE.y, dz + hz + 0.06]; };
+/** The brass plate with the odds is screwed to the front of the console: nothing to walk through, and no field of the table behind it. */
+export const plateAt = (game: GameId): [number, number, number] => { const [cx, cz] = deskAt(game); return [cx, PLATE.y, cz + 0.235]; };
 /** The word on the brass plate: name, one sentence, all chances. */
 function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId) {
   const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, "#F3D58A"); r.addColorStop(0.45, "#D9AE55"); r.addColorStop(0.6, "#F0CF80"); r.addColorStop(1, "#C79A44");
@@ -202,7 +200,7 @@ export class DeskView {
     const room = wide && mid + wide > 0.98 && mid - wide < 1 ? Math.max(0.3, Math.min(1, (0.98 - (mid - wide)) / (2 * wide))) : 1;
     this.folded += (room - this.folded) * Math.min(1, dt * 8);
     const k = this.folded + (1 - this.folded) * this.big; this.plate.scale.setScalar(k);
-    this.plate.position.set(a[0] + ((1 - k) * PLATE.w) / 2, a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
+    this.plate.position.set(a[0] - ((1 - k) * PLATE.w) / 2, a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
     if (!this.big) return;
     const tan = Math.tan((eye.fov * Math.PI) / 360), dist = Math.max(PLATE.h / (1.34 * tan), PLATE.w / (1.34 * tan * eye.aspect));
     eye.getWorldPosition(this.near).addScaledVector(eye.getWorldDirection(this.rest), dist).addScaledVector(this.rest.set(0, 1, 0).applyQuaternion(eye.getWorldQuaternion(this.lean)), -tan * dist * 0.13); // below the display at the top
