@@ -65,7 +65,9 @@ static class Program
         return 0;
     }
 
-    public static void RequestExit() => _context?.ExitApp();
+    /// <summary>After an update the window comes back only if it was open before.</summary>
+    public static bool WindowShown => _context?.WindowShown ?? true;
+    public static void RequestExit() => _context?.Post(() => _context.ExitApp());
     /// <summary>Ends the app from a background thread or an RPC call (the UI thread does the work).</summary>
     public static void RequestExitFromAnyThread() => _context?.Post(() => _context.ExitApp());
     public static UpdateGuard Guard { get; private set; } = null!;
@@ -87,6 +89,12 @@ sealed class TrayAppContext : ApplicationContext
     UiInvoker? _ui;
     public void Post(Action a) => _ui?.Post(a);
     bool _exiting;
+    volatile bool _shown;
+    bool OnScreen => _form.Visible && _form.WindowState != FormWindowState.Minimized;
+    public bool WindowShown => _shown;
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct LastInput { public uint Size; public uint Time; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LastInput i);
+    static TimeSpan SinceInput() { var i = new LastInput { Size = 8 }; return GetLastInputInfo(ref i) ? TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - i.Time)) : TimeSpan.Zero; }
     System.Threading.Timer? _stableTimer;
 
     public TrayAppContext(bool startMinimized)
@@ -109,6 +117,8 @@ sealed class TrayAppContext : ApplicationContext
         _tray = new TrayIcon(this, _services);
         trayRef = _tray;
         _form.Attach(_services, this);
+        _form.Resize += (_, _) => _shown = OnScreen; _form.VisibleChanged += (_, _) => _shown = OnScreen;
+        _services.Updates.InUse = () => _shown && SinceInput() < TimeSpan.FromMinutes(10);
 
         var settings = _services.Settings.Get();
         if (!(startMinimized && settings.StartMinimized)) _form.Show();

@@ -1449,7 +1449,7 @@ public static class RpcApi
         var src = set.UpdateManifestUrl;
         if (string.IsNullOrEmpty(src)) add("sec-updates", "Sicherheit: Updates", "info", "Update-Prüfung ist ausgeschaltet.", "Einstellungen → Updates: Quelle eintragen, um Sicherheitskorrekturen zu bekommen.");
         else add("sec-updates", "Sicherheit: Updates", src == new Settings().UpdateManifestUrl ? "ok" : "warn",
-            src == new Settings().UpdateManifestUrl ? (set.AutoInstallUpdates ? "Offizielle Quelle, Signatur und SHA-256 werden geprüft; Installieren geschieht automatisch, wenn du es am PC erlaubt hast (aus unter Updates)." : "Offizielle Quelle, Download wird per SHA-256 geprüft und nie automatisch installiert.") : $"Eigene Quelle: {src}",
+            src == new Settings().UpdateManifestUrl ? (set.AutoInstallUpdates ? "Offizielle Quelle, Signatur und SHA-256 werden geprüft; Installieren geschieht automatisch, wenn kein Spiel läuft und niemand das Fenster benutzt (abschaltbar unter Updates)." : "Offizielle Quelle, Download wird per SHA-256 geprüft und nie automatisch installiert.") : $"Eigene Quelle: {src}",
             src == new Settings().UpdateManifestUrl ? null : "Nur Quellen eintragen, denen du vertraust – sie bestimmen, welche EXE installiert werden kann.");
     }
 }

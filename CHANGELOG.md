@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.280.0 – 2026-12-28
+
+### Neu
+- Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten.
+- ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“.
+
+### Verbessert
+- Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war.
+
 ## 3.279.1 – 2026-12-28
 ### Verbessert
 - ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows

@@ -52,6 +52,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
           {!invited && <div className="ab-begin">
           <Btn kind={latest ? "plain" : "main"} className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}><Icon n="boat" size={22} />{T.menu.create}</Btn>
           <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}><Icon n="smile" size={22} />{T.menu.alone}</Btn>
+          <Bots short />
           </div>}
           {!invited && !done && <Btn kind="brass" className="ab-wide" disabled={busy} data-testid="tour-start" onClick={tour}><Icon n="map" size={22} />{T.tour.offer}</Btn>}
           {full && <p className="ab-small">{T.saves.full}</p>}

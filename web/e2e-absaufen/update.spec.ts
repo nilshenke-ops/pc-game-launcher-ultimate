@@ -13,3 +13,15 @@ test("Neue Version: in der Fahrt nicht, im Menü von selbst – und das Windows-
   const file = await p.request.get("/absaufen/app/ABSAUFEN-Setup.exe"), info = await (await p.request.get("/absaufen/app/app.json")).json(); expect((await file.body()).length).toBe(info.size);
   await leaveAll([p]);
 });
+
+test("Mit oder ohne Computer-Mitspieler: die Auswahl im Hauptmenü gilt für die Fahrt", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const p = await person(browser, "Mia"); const home = async () => { await p.getByText("Spiel verlassen").first().click(); await expect(p.getByTestId("alone")).toBeVisible(); };
+  const crew = () => p.evaluate(() => (window as unknown as { __absaufen: { ui(): { state: { players: unknown[] } | null } } }).__absaufen.ui().state?.players.length ?? 0);
+  await home();
+  for (const n of [0, 3]) {
+    await p.getByTestId(`bots-${n}`).click(); await expect(p.getByTestId(`bots-${n}`)).toHaveAttribute("aria-checked", "true");
+    await p.getByTestId("alone").click(); await expect(p.getByTestId("start")).toBeVisible({ timeout: 30_000 }); await p.waitForTimeout(800); await expect.poll(crew).toBe(n + 1); await home();
+  }
+  await leaveAll([p]);
+});

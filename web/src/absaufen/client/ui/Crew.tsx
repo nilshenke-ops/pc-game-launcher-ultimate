@@ -30,10 +30,10 @@ export function RoomLock() {
 }
 
 /** Playing alone: with how many computer players? */
-export function Bots() {
+export function Bots({ short }: { short?: boolean }) {
   const n = useSettings((c) => c.bots), t = T.settings, solo = useUi((u) => u.solo && !!u.state);
   const set = (v: number) => { settings().set({ bots: v }); if (solo) send({ t: "mates", on: v > 0, n: v }); };
-  return <div className="ab-choice-row ab-bots"><span>{t.mates}<small>{t.matesHint}</small></span><div className="ab-seg ab-seg-6" role="radiogroup" aria-label={t.mates}>{[0, 1, 2, 3, 4, 5].map((v) => <button key={v} type="button" role="radio" aria-checked={n === v} data-testid={`bots-${v}`} onClick={() => set(v)}>{v}</button>)}</div></div>;
+  return <div className={`ab-choice-row ab-bots ${short ? "ab-short" : ""}`}><span>{t.mates}{!short && <small>{t.matesHint}</small>}</span><div className="ab-seg ab-seg-6" role="radiogroup" aria-label={t.mates}>{[0, 1, 2, 3, 4, 5].map((v) => <button key={v} type="button" role="radio" aria-checked={n === v} data-testid={`bots-${v}`} onClick={() => set(v)}>{v || T.clothes.face[0]}</button>)}</div></div>;
 }
 /** The captain sees at once who has dropped out, and may send that person off or wait. */
 export function Lost() {

@@ -594,7 +594,7 @@ sealed class SelfReplaceInstaller : IUpdateInstaller
 
     static void Restart(string exe)
     {
-        Process.Start(new ProcessStartInfo(exe, "--updated") { UseShellExecute = false })?.Dispose();
+        Process.Start(new ProcessStartInfo(exe, Program.WindowShown ? "--updated" : "--updated --minimized") { UseShellExecute = false })?.Dispose();
         Program.RequestExit();
     }
 }
