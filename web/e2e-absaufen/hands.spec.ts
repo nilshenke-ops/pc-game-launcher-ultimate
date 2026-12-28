@@ -55,7 +55,8 @@ async function reach(p: Page, table: string, id: string, way: Way): Promise<bool
     if (!a) return false; await p.touchscreen.tap(a.x, a.y); return true;
   }
   for (let n = 0; n < 40; n++) { // a game that goes on changes the buttons: look for the way anew after every step
-    const steps = await route(p, table, id); if (!steps) { if (await gone()) return false; throw Error(`no way with the arrows to ${id}`); }
+    let steps = await route(p, table, id); for (let k = 0; !steps && k < 12 && !(await gone()); k++) { await p.waitForTimeout(250); steps = await route(p, table, id); } // the view may still be moving
+    if (!steps) { if (await gone()) return false; throw Error(`no way with the arrows to ${id}`); }
     if (!steps.length) { if (way === "keys") { await p.keyboard.down("KeyE"); await p.waitForTimeout(60); await p.keyboard.up("KeyE"); } else await push(p, 2); return true; }
     if (way === "keys") await p.keyboard.press(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"][steps[0].dir]); else await push(p, [14, 12, 15, 13][steps[0].dir]);
     await p.waitForFunction((i) => { const w = (window as unknown as Win).__absaufen.world.play; return w.hot?.spot.id === i && !w.turn; }, steps[0].id, { timeout: 2000 }).catch(() => { /* gone meanwhile, or a neighbour lies closer */ });
@@ -70,7 +71,9 @@ for (const [way, title, parts] of WAYS) for (let part = 0; part < parts; part++)
   if (way === "pad") await p.evaluate(() => { const b = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })); (window as any).pad = b; navigator.getGamepads = () => [{ id: "Test Pad", index: 0, connected: true, mapping: "standard", buttons: b, axes: [0, 0, 0, 0], timestamp: 0 } as any, null, null, null]; });
   for (const game of games.filter((_, i) => i % parts === part)) {
     const [round, first, then] = PLAY[game]; await ctl("deal", code, { n: round, game }); await ctl("time", code, { left: 280 }); await ctl("money", code, { to: 5000 });
-    await p.waitForFunction((g) => { const s = (window as unknown as Win).__absaufen.ui().state; return s.phase === "round" && s.tables.some((t: any) => t.game === g); }, game);
+    // the page must stand in the very deck the server has dealt: the old one may hold the same game in another place
+    const seed = (await ctl("state", code)).state.seed as number;
+    await p.waitForFunction(([g, n]) => { const a = (window as unknown as Win).__absaufen, s = a.ui().state; return s.phase === "round" && s.seed === n && s.tables.some((t: any) => t.game === g && a.world.play.desks.has(t.id)); }, [game, seed] as const, { timeout: 30_000 });
     const t = await walk(p, "Mia", code, game), before = (await state(p)).stats.wagered as number;
     // a table with chips on it starts by itself after a while: then its button is gone, and that is fine too
     for (const id of first) expect(await reach(p, t.id, id, way) || (await tableOf(p, t.id)).state !== "idle", `${game}: ${id}`).toBe(true);
