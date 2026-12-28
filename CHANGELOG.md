@@ -16,7 +16,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Behoben
 - ABSAUFEN!: Bei jedem Hafenbesuch blieben fünf Preisschilder im Grafikspeicher liegen. Lange Fahrten werden dadurch nicht mehr langsamer.
-- ABSAUFEN!: Rettungsring, Doppelhaken, Kamera und Blubberbrause zählen erst für das nächste Spiel, wenn das Ergebnis schon gezogen ist. Niemand kann mehr erst nachsehen und dann absichern.
+- ABSAUFEN!: Police, Doppelhaken, Unterwasserkamera und Blubberbrause zählen erst für das nächste Spiel, wenn das Ergebnis schon gezogen ist. Niemand kann mehr erst nachsehen und dann absichern.
 - ABSAUFEN!: Das Einstellungsfenster passt am Handy auch im Hochformat ins Bild.
 
 ## 3.277.0 – 2026-12-28

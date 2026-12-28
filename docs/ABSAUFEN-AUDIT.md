@@ -1,0 +1,83 @@
+# ABSAUFEN! – Audit vom 28.12.2026 (Stand 3.278.0)
+
+Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich das Vorbild nicht. Was ich darüber weiß, stammt von der Steam-Seite, aus Einträgen anderer Seiten und aus den Bildern des Auftrags. Die ausführliche Gegenüberstellung steht in `ABSAUFEN-VERGLEICH.md`.
+
+## 1. Was es gibt
+| Bereich | Inhalt | Zustand |
+|---|---|---|
+| Technik | React 19, TypeScript, Vite, three.js, zustand; ein Spielkern (`server/room.ts`) für Cloudflare, lokal und Alleinspiel im Browser | vollständig |
+| Ablauf | Lobby, Film, Hafen, Beiboot, Einweisung, Runde, Zahltag, 12 Rechnungen, Finale, 4 Enden, Endlosfahrt | vollständig |
+| Orte | Umkleide, Hafenviertel mit 4 Häusern und Dächern, 4 Hallen mit je 3 Grundrissen, Aufzug, Geheimraum, Grotte | vollständig |
+| Tische | 19, alle mit echter Gewinnchance am Schild | vollständig |
+| Dinge | 25 Gegenstände, 4 Verbesserungen, Spielzeug, Essen und Trinken, Sitzplätze | vollständig |
+| Aufgaben | 42 Aufträge, 8 Jobs, 8 Hafenaufträge (3 pro Tag zur Wahl), 10 Ereignisse, 75 Erfolge | vollständig |
+| Mehrspieler | 1 bis 6 Personen, Code oder Link, Wiederkommen, Kapitänswechsel, Entfernen, Abschließen, Sprachchat | vollständig |
+| Sprachen | 14 | vollständig, Erzählstimme als Aufnahme in 11 |
+
+## 2. Vergleich
+| Bereich | Friends | Absaufen | Unterschied | Verbesserung |
+|---|---|---|---|---|
+| Konzept | gemeinsame Kasse, 5 Minuten je Tag, Quote | gemeinsame Kasse, Rechnung je Runde, steigendes Wasser als Uhr | bewusst anders | Wasser steigt durchgehend, Ertrinken hat Folgen |
+| Umfang | 17 Spiele, 15+ Gegenstände, 4 Etagen, 3 Enden | 19 Tische, 25 Gegenstände, 4 Hallen, 4 Enden | mehr | – |
+| Geschichte | Schulden im Kasino | sinkender Kasinodampfer, Frau Muräne als Gläubigerin | eigenständig | Film nach der Lobby, 63 Sekunden, überspringbar |
+| Koop | Tragen, Werfen, gemeinsame Einsätze | dazu Jobs, Hafenaufträge, „Alle Mann!“ | mehr | – |
+| Alleinspiel | möglich | 0 bis 5 Computer-Mitspieler | besser | neu in 3.277.0 |
+| Zugang | Steam, Kauf | Link im Browser, auch Handy und iPad | bewusst anders | – |
+| Grafik | 3D-Kaufspiel für den PC | Browser, vereinfachte Formen | schwächer | Häuser, Wasser und Menüs erneuert |
+| Bekanntheit, Mitspielersuche | großes Publikum | nur eigene Freunde | fehlt bewusst | Räume werden nicht öffentlich gelistet |
+
+## 3. Geprüft und gemessen
+| Prüfung | Ergebnis |
+|---|---|
+| Logiktests | @@UNIT@@ |
+| Browsertests (Allein, 2 und 6 Personen, 12 Runden, alle 4 Enden, schlechtes Netz, Handy, iPad, Controller) | @@E2E@@ |
+| Dauertest der Spiellogik mit Zufallseingaben | 184 Spieltage, 738 simulierte Minuten, 291.002 Eingaben, 1 bis 6 Personen: kein negativer Kassenstand, niemand außerhalb der Welt, immer genau ein Kapitän, kein Stillstand |
+| Rechenzeit des Servers je Schritt | höchstens 2,8 ms bei 33 ms Spielraum |
+| Arbeitsspeicher im Browser, wiederholt Hafen und Halle gewechselt | stabil bei 28 bis 30 MB |
+| Texturen im Grafikspeicher, derselbe Test | vorher 11 → 91 in 17 Wechseln, jetzt gleichbleibend 11 |
+| Bildschirmgrößen 1920×1080, 2560×1440, 1366×768, iPad quer/hoch, Handy quer/hoch | Lobby, Hafen, Hafenplan, Einstellungen: nichts abgeschnitten (nach Korrektur F3) |
+| Zeichenaufwand im Hafen | 17 bis 28 Zeichenaufrufe, rund 270.000 Dreiecke |
+
+**Nicht geprüft:** echte Bildraten (dieser Rechner hat keine Grafikkarte), echte Handys und iPads (nur nachgestellt), der Klang nach Gehör, Sprachchat zwischen zwei echten Mikrofonen, ein Spielabend mit echten Menschen.
+
+## 4. Fehlerliste
+| Priorität | Fehler | So trat er auf | Ursache | Lösung | Nachtest |
+|---|---|---|---|---|---|
+| P1 | F1: Figuren ineinander, andere verdeckt | Lobby ab 3–4 Personen | nur drei Startplätze, Kamera nur auf die eigene Figur | eigener Platz für jede Person, Kamera zeigt die Crew | Logiktest mit 6, Bild mit 3 und mit 5 Figuren |
+| P1 | F2: Flackern an Palmen und rund 40 Modellen | nah herangehen, Kopf drehen | zwei Flächen in derselben Ebene | Erkennung beim Bau der Modelle, spätere Fläche liegt 1,2 mm höher | Messskript über alle Modelle, Bilder |
+| P2 | F3: Einstellungen am Handy im Hochformat abgeschnitten | Hochformat, Einstellungen öffnen | feste Mindestbreiten | eigene Aufteilung für schmale Bildschirme | Größentest |
+| P2 | F4: Texturleck | mehrmals in den Hafen fahren | Preisschilder wurden nie freigegeben | Freigabe beim Szenenwechsel | Speichertest |
+| P2 | F5: nach der Ziehung absichern | Ergebnis mitlesen, dann Police benutzen | Ergebnis steht für die Animation schon im gesendeten Zustand | Gegenstände zählen erst für das nächste Spiel | Logiktest |
+| P2 | F6: unter Wasser herumlaufen ohne Folgen | Kopf unter Wasser | gab es nicht | Atemluft, Ertrinken, Ende der Runde | Logiktest |
+| P2 | F7: Brause nicht trinkbar | Glas vom Tisch nehmen | Glas war nur Wurfgegenstand | trinkbar | Logiktest |
+| P3 | F8: Korbstuhl ohne Innenseite | in Halle 1 | Innenflächen falsch herum | neu gebaut | Bild |
+| P3 | F9: Kapitänswechsel ohne Meldung | Kapitän verliert die Verbindung | nur beim freiwilligen Übergeben gemeldet | Meldung und Karte „Entfernen / Warten“ | Logiktest |
+| P3 | F10: Popcornwagen versperrt die Sicht | Ankunft im Hafen | stand direkt am Startplatz | versetzt | Bild |
+| P4 | F11: Film doppelt oder vor der Lobby | Crew gründen | Reihenfolge | Film nach der Lobby | Browsertest |
+
+## 5. Bekannte Einschränkungen
+- Bei Automat, Roulette, Steuerrad, Kanonenrad, Krabben, Würfeln, Baccarat, Blasenbrett, Keno und Tiefenlot steht das Ergebnis beim Start der Animation im gesendeten Zustand. Einsätze sind dann geschlossen, und seit F5 lässt sich daraus kein Vorteil mehr ziehen. Vollständig verborgen wäre es erst, wenn alle zehn Animationen umgebaut werden.
+- Türkisch, Koreanisch und Chinesisch nutzen für den Film die Stimme des Geräts, weil keine frei nutzbare Aufnahme-Stimme verfügbar war.
+- Hochformat am Handy ist nur für Menüs gedacht. Beim Spielen bittet ein Schild, das Gerät zu drehen.
+
+## 6. Bewertung (meine Einschätzung aus Code, Tests und Bildern, nicht aus einem Spielabend)
+| Bereich | Punkte von 10 | Begründung |
+|---|---|---|
+| Geschichte | 7 | klar und eigen, der Film erklärt sie, unterwegs erzählt vor allem Frau Muräne weiter |
+| Gameplay | 8 | viele Tische und Dinge, die sich gegenseitig beeinflussen |
+| Alleinspiel | 7 | Computer-Mitspieler beleben die Halle, ersetzen Freunde aber nicht |
+| Mehrspieler | 8 | stabil in allen Tests, Abbrüche werden aufgefangen |
+| Leistung | 7 | Server und Speicher unauffällig, Bildraten nicht gemessen |
+| Grafik und Animation | 7 | einheitlicher Stil, bewusst einfach |
+| Klang | – | nicht angehört |
+| Oberfläche | 8 | einheitlich, 14 Sprachen, alle geprüften Größen passen |
+| Bedienbarkeit | 8 | Tastatur, Maus, Controller, Finger |
+| Abwechslung | 8 | Hallen, Aufträge, Ereignisse und Hafenaufträge wechseln |
+| Wiederspielwert | 8 | Endlosfahrt, 75 Erfolge, Kleidung |
+| Gesamt | 7,5 | |
+
+**Richtig gut:** eine gemeinsame Kasse mit echtem Druck durch das Wasser, ehrliche Chancen an jedem Tisch, Beitritt per Link ohne Installation.
+
+**Fehlt gegenüber Friends:** die Grafik eines Kaufspiels und ein großes Publikum. Inhaltlich fehlt nach den öffentlichen Angaben nichts.
+
+**Sinnvolle nächste Schritte:** ein Abend mit echten Freunden und danach Feinschliff an Tempo und Schwierigkeit, Bildraten auf einem echten Handy messen, die zehn Animationen aus Abschnitt 5 umbauen, Computer-Mitspieler auch Jobs erledigen lassen.

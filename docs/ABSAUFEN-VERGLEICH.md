@@ -11,7 +11,7 @@ Stand 24.12.2026. Über das Vorbild weiß ich nur, was auf der Steam-Seite, in T
 | Gäste an Bar und Tischen | 12 bis 20 Gäste je Halle und Personal, die spielen, jubeln, fliehen und sich ärgern lassen |
 | Freunde umhauen und werfen | Schlenkerkörper, tragen, werfen, stapeln, an die Hand nehmen, höchstens 5 Sekunden am Stück |
 | Spielzeug in den Hallen | Popcornwagen, Trampolin, Rutsche, Kanone, Kronleuchter, Klettergerüst, Korbwurf |
-| – | Spielwiese mit Werkzeugkasten und zwei Bordkameraden im Alleinspiel |
+| – | Spielwiese mit Werkzeugkasten, 0 bis 5 Computer-Mitspieler im Alleinspiel, die selbst spielen |
 | 17 Spiele | 19 Tische |
 | Roulette, Glücksrad, Blackjack, Slots, Baccarat, Poker | Strudel-Roulette, Steuerrad des Glücks, Angel-Blackjack (bis vier), Muschel-Automat, Muschel-Baccarat, Kapitänspoker |
 | Entenrennen, Pinguin-Überquerung, Drachenturm, Minenfeld | Krabbenrennen, Hafenquerung, Krakenturm, Seeminen |
@@ -23,13 +23,13 @@ Stand 24.12.2026. Über das Vorbild weiß ich nur, was auf der Steam-Seite, in T
 | Aufgaben | 42 Aufträge, dazu Aufgaben und 8 Jobs an Bord |
 | Kleidung, Gesten, Sprache in der Nähe | über 100 Stücke, 20 Gesten (drei zu zweit), Sprache in der Nähe, Mimik |
 | Fahrt zwischen den Etagen | Hafen mit Laden, Büro, Pfandpresse, Spielecke und Beiboot |
-| 3 Enden, 55 Erfolge, Endlosmodus | 4 Enden, 56 Erfolge, Endlosfahrt |
+| 3 Enden, 55 Erfolge, Endlosmodus | 4 Enden, 75 Erfolge mit festen Kleidungs-Belohnungen, Endlosfahrt |
 | 3 Spielstände, Regeln beim Anlegen, freie Tasten | gleich, aber 5 Plätze, die Spielstände auf Wunsch im Konto |
 
 ## Was Spielende am Vorbild bemängeln und wie es hier ist
 - **Doppelte Karten beim Poker:** Hier wird aus einem echten Blatt mit 52 Karten gezogen, eine Karte kann nicht zweimal kommen.
 - **Zurückspulen bricht den Ablauf:** Das Stundenglas geht nur in der laufenden Runde und einmal je Runde. Kasse, Uhr und Tische springen gemeinsam zurück (Test vorhanden).
-- **Verlorene Spielstände und Abbrüche:** Speichern und Laden ist in jeder Phase getestet, ein Abbruch hält den Platz 60 Sekunden frei.
+- **Verlorene Spielstände und Abbrüche:** Speichern und Laden ist in jeder Phase getestet, die Figur bleibt nach einem Abbruch 60 Sekunden stehen, danach kommt man bis zum Ende der Fahrt auf demselben Platz zurück.
 
 ## Bewusst anders
 - Kein Blut, kein Alkohol, keine Körperteile, kein echtes Geld.
