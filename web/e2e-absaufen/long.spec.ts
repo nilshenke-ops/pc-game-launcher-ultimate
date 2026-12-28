@@ -72,7 +72,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   const c = await browser.newContext({ locale: "de-DE", ...SMALL }); await alone(c); await c.addInitScript(() => { if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true })); }); const ada = await c.newPage();
   await c.addInitScript(() => localStorage.setItem("pgl.absaufen.debug", "1"));
   await ada.goto(`/#/spiele/absaufen?raum=${code}`);
-  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click();
+  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); await ada.getByTestId("film-skip").click(); // with a crew the story film comes first
   await phase(ada, "round", 60_000);
   await expect.poll(async () => (await state(mia)).players.length).toBe(3);
   await sameTill([mia, jonas, ada], code);
@@ -86,7 +86,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   await expect(ada.getByTestId("name")).toBeVisible();
   // the door stays shut for her
   await ada.goto(`/#/spiele/absaufen?raum=${code}`); await ada.reload();
-  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click();
+  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); await ada.getByTestId("film-skip").click(); // with a crew the story film comes first
   await expect(ada.getByText(/hat dich aus diesem Raum entfernt|den Raum abgeschlossen/).first()).toBeVisible();
   expect((await state(jonas)).players.length).toBe(2);
   await leaveAll([mia, jonas, ada]);

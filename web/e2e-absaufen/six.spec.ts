@@ -12,7 +12,7 @@ test("sechs Personen: gemeinsame Kasse, zweimal ALLES, Abbruch, Zahltag", async 
   // the room is full now
   const extra = await browser.newContext(size); await alone(extra); await extra.addInitScript(() => { if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true })); }); const seventh = await extra.newPage();
   await seventh.goto(`/#/spiele/absaufen?raum=${code}`);
-  await seventh.getByTestId("name").fill("Zu viel"); await seventh.getByTestId("join").click();
+  await seventh.getByTestId("name").fill("Zu viel"); await seventh.getByTestId("join").click(); await seventh.getByTestId("film-skip").click(); // with a crew the story film comes first
   await expect(seventh.getByText("schon zu sechst")).toBeVisible();
   await extra.close();
 

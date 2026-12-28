@@ -45,7 +45,7 @@ export async function person(browser: Browser, name: string, code = "", o: Brows
   await p.goto(`/#/spiele/absaufen${code ? `?raum=${code}` : ""}`);
   await p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
   await p.getByTestId("name").fill(name);
-  await p.getByTestId(code ? "join" : "create").click();
+  await p.getByTestId(code ? "join" : "create").click(); await p.getByTestId("film-skip").click(); // with a crew the story film comes first
   // as long as for the world itself: six pages of software 3D on one core take turns, and the lobby is painted late
   await expect(p.getByTestId("room-code")).toBeVisible({ timeout: 60_000 });
   return p;

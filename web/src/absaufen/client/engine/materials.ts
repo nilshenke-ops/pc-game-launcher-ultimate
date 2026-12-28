@@ -157,7 +157,7 @@ export function waterMaterial(): THREE.ShaderMaterial {
       float wave(vec2 p) { return sin(p.x * 0.9 + uTime * 1.3) * 0.035 + sin(p.y * 1.3 - uTime * 1.1) * 0.03 + sin((p.x + p.y) * 2.1 + uTime * 2.0) * 0.014; }
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vH = wave(w.xz) * uWaves; w.y += vH; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uEye, uSea, uAlarm, uLamp, uDamp; uniform sampler2D uNear; uniform vec3 fogColor, uBoat; varying vec3 vP; varying float vH;
+      uniform float uTime, uEye, uSea, uAlarm, uLamp, uDamp, uFloor; uniform sampler2D uNear; uniform vec3 fogColor, uBoat; varying vec3 vP; varying float vH;
       ${SEA_SKY}
       float n(vec2 p) { return sin(p.x * 3.1 + uTime * 0.9 + sin(p.y * 2.3 + uTime * 0.6)) * sin(p.y * 2.7 - uTime * 0.7 + sin(p.x * 1.9)); }
       void main() {
@@ -188,20 +188,41 @@ export function waterMaterial(): THREE.ShaderMaterial {
           #include <colorspace_fragment>
           return;
         }
-        vec3 nor = normalize(vec3(-0.12 * n(vP.xz * 1.6) , 1.0, -0.12 * n(vP.zx * 1.7 + 3.0)));
-        float fres = pow(1.0 - max(0.0, abs(dot(view, nor))), 3.0);
-        vec3 deep = vec3(0.012, 0.13, 0.14), shallow = vec3(0.05, 0.33, 0.3);
-        vec3 c = mix(shallow, deep, fres * 0.4 + 0.25 + vH * 3.0);
-        float r = texture2D(uNear, uv + 0.004 * n(vP.xz * 2.0)).r;
-        float lines = smoothstep(0.84, 0.9, r + 0.13 * n(vP.xz * 2.4) + 0.05 * sin(uTime * 1.5 + r * 30.0));
-        float inner = smoothstep(0.6, 0.64, r + 0.1 * n(vP.xz * 3.0)) - smoothstep(0.66, 0.71, r + 0.1 * n(vP.xz * 3.0));
-        float speck = smoothstep(0.93, 0.98, n(vP.xz * 1.1) * 0.5 + 0.5) * 0.5;
-        c = mix(c, vec3(0.8, 0.9, 0.8), clamp(lines * 0.8 + inner * 0.45 + speck, 0.0, 0.9));
-        float glint = pow(max(0.0, dot(reflect(-view, nor), normalize(vec3(0.2, 1.0, 0.1)))), 60.0);
-        c += glint * vec3(1.0, 0.8, 0.45) * uLamp + fres * vec3(0.03, 0.12, 0.12);
+        // the flood: rippled surface that mirrors the lit hall, clear where it is shallow and dark where it is deep
+        vec2 p = vP.xz; float t = uTime, depth = max(0.0, vP.y - uFloor), calm = smoothstep(9.0, 34.0, dist);
+        vec2 g = vec2(cos(p.x * 1.7 + p.y * 0.6 + t * 1.5) + 0.7 * cos(p.x * 3.4 - p.y * 2.2 + t * 2.3), 0.8 * cos(p.y * 2.1 - p.x * 0.5 - t * 1.4) + 0.7 * cos(p.y * 4.1 + p.x * 2.6 - t * 2.0)) * 0.06;
+        g += vec2(cos(p.x * 8.3 + p.y * 5.1 + t * 3.1), cos(p.y * 9.1 - p.x * 4.4 - t * 2.8)) * 0.035 * (1.0 - calm);
+        // water is coming in: drops fall everywhere and draw rings that widen and fade
+        float ring = 0.0;
+        for (int i = 0; i < 2; i++) {
+          float fi = float(i); vec2 q = p * (0.8 + fi * 0.37) + fi * 7.3, cell = floor(q), f = fract(q) - 0.5;
+          float h = fract(sin(dot(cell, vec2(127.1, 311.7)) + fi) * 43758.5453), age = fract(t * (0.55 + h * 0.35) + h * 7.0);
+          vec2 d = f - (vec2(h, fract(h * 13.7)) - 0.5) * 0.3; float r0 = length(d), w = (r0 - age * 0.34) * 28.0;
+          float wave = exp(-w * w * 0.5) * (1.0 - age) * step(0.45, fract(h * 5.3));
+          ring += wave; g += d / max(r0, 0.02) * wave * w * 0.16;
+        }
+        vec3 nor = normalize(vec3(-g.x, 1.0, -g.y));
+        float fres = 0.04 + 0.96 * pow(1.0 - max(0.0, abs(dot(view, nor))), 4.0);
+        float deep = smoothstep(0.05, 1.6, depth);
+        vec3 c = mix(vec3(0.07, 0.36, 0.33), vec3(0.008, 0.085, 0.12), deep);
+        vec3 rf = reflect(-view, nor); rf.y = abs(rf.y);
+        vec3 room = mix(vec3(0.55, 0.3, 0.2), vec3(0.06, 0.14, 0.24), smoothstep(0.02, 0.55, rf.y));
+        float lamps = smoothstep(0.55, 1.0, sin(rf.x * 11.0 + p.x * 0.9) * sin(rf.z * 9.0 + p.y * 0.7)) * smoothstep(0.05, 0.3, rf.y) * (1.0 - smoothstep(0.55, 0.85, rf.y));
+        c = mix(c, room + vec3(1.3, 0.85, 0.4) * lamps * uLamp, clamp(fres, 0.0, 0.85));
+        // a moving net of light on the ripples, only near the eye
+        float net = pow(1.0 - abs(n(p * 1.25 + g * 2.0)), 10.0) * (1.0 - deep * 0.6) * (1.0 - calm);
+        c += vec3(0.16, 0.42, 0.36) * net * 0.45 * uLamp;
+        c += pow(max(0.0, dot(reflect(-view, nor), normalize(vec3(0.25, 0.9, -0.3)))), 120.0) * vec3(1.2, 0.95, 0.6) * uLamp;
+        // foam along walls and furniture: a bubbly rim and a thin second line that breathes
+        float r = texture2D(uNear, uv + 0.004 * n(p * 2.0)).r;
+        float bubbles = n(p * 7.0) * 0.5 + 0.5;
+        float rim = smoothstep(0.78, 0.93, r + 0.1 * n(p * 2.4) + 0.05 * sin(t * 1.5 + r * 30.0)) * (0.65 + 0.45 * smoothstep(0.35, 0.7, bubbles));
+        float wash = (smoothstep(0.58, 0.63, r + 0.09 * n(p * 3.0 + t * 0.2)) - smoothstep(0.63, 0.69, r + 0.09 * n(p * 3.0 + t * 0.2))) * 0.5;
+        float foam = clamp(rim + wash, 0.0, 1.0);
+        c = mix(c, vec3(0.86, 0.95, 0.92), clamp(foam * 0.85 + ring * 0.35 * (1.0 - calm), 0.0, 0.92));
         c = mix(c, c * vec3(1.6, 0.55, 0.5), uAlarm * (0.35 + 0.25 * sin(uTime * 5.0)));
-        c = mix(c, vec3(0.75, 0.9, 0.88), dry * 0.6);
-        float a = (mix(0.74, 0.95, fres) + lines * 0.2) * mix(0.55, 1.0, step(1.0, uDamp));
+        c = mix(c, vec3(0.75, 0.9, 0.88), dry * 0.45);
+        float a = clamp(mix(0.42, 0.93, deep) + fres * 0.5 + foam * 0.4 + ring * 0.2, 0.0, 0.96) * mix(0.7, 1.0, step(1.0, uDamp));
         if (uEye > 0.5) { a = 0.5; c = mix(c, vec3(0.35, 0.75, 0.7), 0.35); }
         c = mix(c, fogColor, smoothstep(26.0, 80.0, dist));
         gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));

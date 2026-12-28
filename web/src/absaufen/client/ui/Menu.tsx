@@ -8,7 +8,7 @@ import { day, featText, fmt, locale, money, T } from "../i18n";
 import { forgetTrip, isFull, renameTrip, SLOTS, tripTitle, useTrips, type Crew, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
-import { game, join, leave, resume, send, startPlay, startTour } from "../game";
+import { game, join, leave, resume, send, startPlay, startTour, storyOnArrival } from "../game";
 import { newCode } from "../net";
 import { loadFilm } from "./Film";
 import { Icon } from "./icons";
@@ -31,7 +31,8 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
   useEffect(() => { if (!useSettings.getState().filmSeen) loadFilm().catch(() => undefined); }, []);
   // the first time somebody starts, the film with the story comes before it
   const first = (then: () => void) => { void goLandscape(); if (useSettings.getState().filmSeen) then(); else setUi({ film: { then } }); };
-  const go = (c: string, create: boolean, alone = false) => { const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); first(() => void join(c, n, create, alone)); };
+  const go = (c: string, create: boolean, alone = false) => { const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); // with a crew the story film comes once the lobby stands (it can be skipped); alone before the very first run
+    if (alone) first(() => void join(c, n, create, alone)); else { void goLandscape(); void join(c, n, create); storyOnArrival(); } };
   const sail = (t: Pick<Trip, "code" | "token" | "solo">) => { void goLandscape(); const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); resume(t, n); };
   const done = useSettings((x) => x.tourDone || x.hintsSeen.includes("table"));
   const tour = () => { const n = name.trim().slice(0, 16) || T.menu.guest; setPlayerName(n); first(() => void startTour(n)); };

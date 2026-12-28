@@ -267,7 +267,7 @@ export const ja: Texts = {
     "note.broke": "金庫が空です。サンゴ色の印の場所に仕事があります。", "note.won": "{name}が{amount}勝ちました（{game}）", "note.lost": "{name}が{amount}負けました（{game}）", "note.bet": "{name}が{amount}賭けました（{game}）", "note.betPick": "{name}が{amount}賭けました：{pick}",
     "note.betAll": "{name}が全額（{amount}）賭けました：{game}", "note.chore": "{name}：{chore}、+{amount}", "note.task": "達成：{task}", "note.saved": "{name}に{amount}戻りました",
     "note.bought": "{name}が買いました：{item}", "note.grate": "幸運の魚の骨：{name}に{amount}戻りました", "note.announce": "船長の{name}です。すべて順調です。どうぞ遊び続けてください。",
-    "note.used": "{name}が使いました：{item}", "note.flood1": "遊歩甲板で水漏れです", "note.flood2": "遊歩甲板が水没！上の回廊は乾いたままです", "note.lastGames": "閉店です。進行中のゲームは有効です。",
+    "note.used": "{name}が使いました：{item}", "note.flood1": "遊歩甲板の水はまだ増えています", "note.flood2": "遊歩甲板が水没！上の回廊は乾いたままです", "note.lastGames": "閉店です。進行中のゲームは有効です。",
     "note.leakFailed": "水漏れのほうが速かった：15秒減りました", "note.allinMissed": "押さなかった人がいます。賭け金を返しました。",
     "note.askNo": "{name}は何も渡しませんでした", "note.bellOn": "{name}が閉店の鐘を鳴らしました", "note.bellOff": "{name}はまだ遊びたいようです", "note.crate": "箱の中身：{name}に{item}", "note.delivery": "バルナバが届けました。注文の品（{n}個）は荷物用リフトにあります。",
     "note.free": "{name}が抜け出しました", "note.gave": "{name}が{other}に渡しました：{item}", "note.harpoon": "{name}が潜水服の部品を差し出しました：+{amount}", "note.lucky": "幸運のくじ：+1マルク", "note.pawn": "{name}が質に入れました：+{marks}マルク", "note.pawnBill": "{name}が潜水服の部品を質に入れました：+{amount}",

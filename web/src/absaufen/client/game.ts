@@ -9,11 +9,13 @@ import { resetUi, setUi, ui } from "./store";
 
 export const game: { world: World | null; sound: Sound | null; net: Net | null } = { world: null, sound: null, net: null };
 /** Kept while the picture is being rebuilt; the new engine starts with these. */
+let story = false;
 const missed: { welcome: ServerMessage | null; state: ServerMessage | null } = { welcome: null, state: null };
 function deliver(m: ServerMessage) {
   if (ui().tour && (m.t === "save" || m.t === "feat" || m.t === "unlock")) return;
   if (ui().state?.rules.play && (m.t === "save" || m.t === "feat" || m.t === "unlock")) return;
   if ((ui().tour || sandbox) && m.t === "welcome") forgetSession(); // a reload in the middle simply shows the menu
+  if (story && m.t === "welcome") { story = false; setUi({ film: {} }); }
   if (ui().tour && m.t === "state" && m.s.phase === "lobby") game.net?.send({ t: "start" }); // alone there is nobody to wait for
   if (sandbox && m.t === "state" && m.s.phase === "lobby") { game.net?.send({ t: "rules", ...RULES, play: true }); game.net?.send({ t: "start" }); }
   if (m.t === "state" && !ui().tour && !m.s.rules.play) { const s = savedSession(); if (s?.code === ui().code) noteTrip(s.code, s.token, ui().solo, ui().you, m.s); }
@@ -69,7 +71,7 @@ let solo: typeof import("./solo") | null = null;
 let joining = 0;
 /** `alone`: no server, the game core runs in this page. */
 export async function join(code: string, name: string, create: boolean, alone = false, tour = false) {
-  const turn = ++joining; sandbox = false;
+  const turn = ++joining; sandbox = false; story = false;
   // somebody who was aboard before gets the own figure back, also after the browser was closed
   const known = create || savedSession()?.code === code ? "" : crewToken(code);
   if (known) saveSession({ code, token: known });
@@ -101,6 +103,8 @@ export async function join(code: string, name: string, create: boolean, alone = 
   };
   open(code);
 }
+/** Called right after join(): the story film starts as soon as the lobby is there. */
+export function storyOnArrival() { story = true; }
 /** Continues a saved trip with the own figure. */
 export function resume(t: Pick<Trip, "code" | "token" | "solo">, name: string) { saveSession({ code: t.code, token: t.token, ...(t.solo ? { solo: true } : {}) }); void join(t.code, name, false, t.solo); }
 export function leave() {

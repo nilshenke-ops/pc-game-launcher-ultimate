@@ -267,7 +267,7 @@ export const zhHans: Texts = {
     "note.broke": "钱箱空了。珊瑚色的标记处有零活可做。", "note.won": "{name}赢得{amount}（{game}）", "note.lost": "{name}输掉{amount}（{game}）", "note.bet": "{name}下注{amount}（{game}）", "note.betPick": "{name}下注{amount}：{pick}",
     "note.betAll": "{name}押上全部（{amount}）：{game}", "note.chore": "{name}：{chore}，+{amount}", "note.task": "完成：{task}", "note.saved": "{name}收回{amount}",
     "note.bought": "{name}买了：{item}", "note.grate": "幸运鱼骨：{name}追回{amount}", "note.announce": "我是船长{name}：一切正常，请继续玩。",
-    "note.used": "{name}使用了：{item}", "note.flood1": "散步甲板在滴水", "note.flood2": "散步甲板被淹！楼上的回廊还是干的", "note.lastGames": "打烊了。进行中的游戏仍然有效。",
+    "note.used": "{name}使用了：{item}", "note.flood1": "散步甲板的水还在上涨", "note.flood2": "散步甲板被淹！楼上的回廊还是干的", "note.lastGames": "打烊了。进行中的游戏仍然有效。",
     "note.leakFailed": "漏水更快：少了15秒", "note.allinMissed": "有人没有按。下注已退回。",
     "note.askNo": "{name}什么都不肯交", "note.bellOn": "{name}敲响了打烊钟", "note.bellOff": "{name}还想继续玩", "note.crate": "箱子里：{name}得到{item}", "note.delivery": "巴拿巴送货了。你们订的东西（{n}件）在传菜梯里。",
     "note.free": "{name}挣脱了", "note.gave": "{name}交给{other}：{item}", "note.harpoon": "{name}献出一个潜水服部件：+{amount}", "note.lucky": "幸运彩票：+1枚马克", "note.pawn": "{name}典当了东西：+{marks}枚马克", "note.pawnBill": "{name}典当了一个潜水服部件：+{amount}",

@@ -268,7 +268,7 @@ export const ko: Texts = {
     "note.broke": "금고가 비었습니다. 산호색 표시에 작은 일거리가 있습니다.", "note.won": "{name}님이 {amount} 땄습니다 ({game})", "note.lost": "{name}님이 {amount} 잃었습니다 ({game})", "note.bet": "{name}님이 {amount} 걸었습니다 ({game})", "note.betPick": "{name}님이 {amount} 걸었습니다: {pick}",
     "note.betAll": "{name}님이 전부({amount}) 걸었습니다: {game}", "note.chore": "{name}님: {chore}, +{amount}", "note.task": "완료: {task}", "note.saved": "{name}님이 {amount} 돌려받았습니다",
     "note.bought": "{name}님이 샀습니다: {item}", "note.grate": "행운의 생선 뼈: {name}님이 {amount} 되찾았습니다", "note.announce": "선장 {name}입니다. 모든 것이 순조롭습니다. 계속 즐기세요.",
-    "note.used": "{name}님이 썼습니다: {item}", "note.flood1": "산책 갑판에 물이 떨어져요", "note.flood2": "산책 갑판 침수! 위쪽 회랑은 젖지 않아요", "note.lastGames": "마감합니다. 진행 중인 게임은 인정됩니다.",
+    "note.used": "{name}님이 썼습니다: {item}", "note.flood1": "산책 갑판에 물이 계속 차올라요", "note.flood2": "산책 갑판 침수! 위쪽 회랑은 젖지 않아요", "note.lastGames": "마감합니다. 진행 중인 게임은 인정됩니다.",
     "note.leakFailed": "물이 더 빨랐습니다: 15초 줄었습니다", "note.allinMissed": "누르지 않은 사람이 있습니다. 베팅을 돌려줍니다.",
     "note.askNo": "{name}님은 아무것도 내주지 않습니다", "note.bellOn": "{name}님이 마감 종을 울렸습니다", "note.bellOff": "{name}님은 더 하고 싶어 합니다", "note.crate": "상자 속 물건: {name}님에게 {item}", "note.delivery": "바르나바가 배달했습니다. 주문한 물건({n}개)은 화물 승강기에 있습니다.",
     "note.free": "{name}님이 벗어났습니다", "note.gave": "{name}님이 {other}님에게 주었습니다: {item}", "note.harpoon": "{name}님이 잠수복 조각을 바쳤습니다: +{amount}", "note.lucky": "행운의 복권: +1마르크", "note.pawn": "{name}님이 맡겼습니다: +{marks}마르크", "note.pawnBill": "{name}님이 잠수복 조각을 맡겼습니다: +{amount}",

@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.276.0 – 2026-12-28
+
+### Verbessert
+- ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher.
+- ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln.
+- ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.
+- ABSAUFEN!: Im Online-Modus kommt der Film jetzt, sobald die Lobby steht (nach „An Bord gehen“ oder „Neue Crew gründen“), bei jeder neuen Lobby; Überspringen geht immer.
+
 ## 3.275.0 – 2026-12-27
 
 ### Neu

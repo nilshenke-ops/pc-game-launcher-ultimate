@@ -3,11 +3,11 @@
 // then: node absaufen-assets/film/record.mjs <scene> <folder> [preview] for every scene, and absaufen-assets/film/cut.sh <folder>
 import { chromium } from "@playwright/test"; import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 const URL0 = process.env.URL0 ?? "http://localhost:4300/", folder = process.argv[3] ?? "/tmp/film-pictures";
-const browser = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = () => chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const context = async (b, o) => { const c = await b.newContext({ locale: "de-DE", ...o }), hash = /ACCESS_HASH\s*=\s*"([^"]+)"/.exec(readFileSync(new URL("../../src/lib/access.ts", import.meta.url), "utf8"))?.[1]; await c.addInitScript((h) => { localStorage.setItem("pgl.access", h); localStorage.setItem("pgl.offlineShell", "true"); localStorage.setItem("pgl.absaufen.debug", "1"); }, hash); return c; };
 const watch = (p, name, log) => p.on("pageerror", (e) => log.push(`${name} ${e.message}`));
-const name = process.argv[2], preview = process.argv[4], FPS = 24, W = preview ? 640 : 1280, H = W * 9 / 16, t0 = Date.now(), log = [];
-const LEN = { sea: 6, office: 6.5, boat: 5.5, hall: 4, table: 6, water: 6, job: 5.5, bell: 5, shop: 6, end: 7 }[name];
+const name = process.argv[2], preview = process.argv[4], FPS = 60, W = preview ? 640 : 1280, H = W * 9 / 16, t0 = Date.now(), log = [];
+const LEN = { sea: 6.5, office: 6.5, boat: 5.5, hall: 5.5, table: 6, water: 6.5, job: 5.5, bell: 6.5, shop: 6.5, end: 8 }[name];
 const b = await browser(), c = await context(b, { viewport: { width: W, height: H } });
 await c.addInitScript((q) => {
   localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ quality: q, sharp: 1, smooth: "on", shadows: "fine", grain: false, tourDone: true, filmSeen: true, lessShake: true, mates: true, effects: 0, music: 0, look: { color: 0, helmet: 0, back: 0, pattern: 0, top: 0, face: 0, wear: 0, gear: 0, trinket: 0 } }));
@@ -27,7 +27,7 @@ await p.addStyleTag({ content: ".absaufen > *:not(.ab-canvas) { visibility: hidd
 await p.evaluate(() => { document.querySelector('[data-testid="playground"]').click(); });
 await p.waitForFunction(() => window.__absaufen.ui().state?.phase === "round", null, { timeout: 40000, polling: 200 });
 await p.evaluate(() => window.__hold());
-const steps = (n, ms = 1000 / 24) => p.evaluate(async ([n, ms]) => { for (let i = 0; i < n; i++) await window.__step(ms); }, [n, ms]);
+const steps = (n, ms = 1000 / 60) => p.evaluate(async ([n, ms]) => { for (let i = 0; i < n; i++) await window.__step(ms); }, [n, ms]);
 await p.evaluate(({ name, len }) => {
   const A = window.__absaufen, w = A.world, u = () => A.ui(), send = (m) => w.net.send(m), L = () => w.level, H = { x: 10.1, z: 11.5 }, ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
   const gd = w.guests.draw.bind(w.guests), F = window.__film = { t: -9, cam: null, actors: null, each: null, fov: 50 }; w.voice.tick = () => {}; w.moments.shoot = () => {}; w.takePhoto = -1;
