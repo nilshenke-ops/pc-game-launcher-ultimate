@@ -1,24 +1,27 @@
 {
-  "version": "3.279.1",
+  "version": "3.280.0",
   "date": "2026-12-28",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion.exe",
-  "size": 190437602,
-  "sha256": "921786d29e759f2994588f75419f852c56cff3d470adc872f4d2b67a9de8e920",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.280.0/PCGameLauncherCompanion.exe",
+  "size": 190439650,
+  "sha256": "f4c1f37398f31abc59ac6b013a8aa265e19265041a6854166ba12ca4cb5ca3e3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.279.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion-3.279.1-win-x64.zip",
-    "size": 165826974,
-    "sha256": "e3dc6cc3b07d72f5d6058c9c25cea089e03dcffe50345152fb150623f5cc44b4"
+    "fileName": "PCGameLauncherCompanion-3.280.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.280.0/PCGameLauncherCompanion-3.280.0-win-x64.zip",
+    "size": 165826093,
+    "sha256": "928d6aa17155adf5f54354c46cc8c2b99f5e42759c50e47909cc27b798856aab"
   },
-  "notes": "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows",
+  "notes": "Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten. · ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“. · Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten.",
+      "ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“."
+    ],
     "verbessert": [
-      "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows"
+      "Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war."
     ],
     "behoben": []
   },
-  "signature": "jD5m5Ag7Hb6ZacJ88nAP9DNl57GF80iTISq9J0dzeKORKBGwf3fA6S6OYB6TqILrtx2TwV0W2MxptmWMIq3UjA=="
+  "signature": "i+okMbfXSGSk9mQMlQqyiujESI6XARS3iWJdet0LQyGLQxtOjjUzgKwVxdbVgDCYxeW9l5wNLwoHnqp4eSEEhQ=="
 }
