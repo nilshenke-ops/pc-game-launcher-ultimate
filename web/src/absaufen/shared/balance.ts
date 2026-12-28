@@ -285,11 +285,17 @@ export type TaskId = "tables3" | "meet" | "chores3" | "allinbet" | "items" | "bi
 export const COLORS = ["#F2694B", "#D9A441", "#2F7F79", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#5B5F97", "#26323D", "#B4DC6A", "#A4502F", "#BBA6E6"];
 /** Everything a figure can wear: [id, price in marks]. Price 0 is free for everybody; bought clothes stay in the profile for good and never help in the game. */
 const free = (...ids: string[]) => ids.map((id): [string, number] => [id, 0]);
+/** "price" of what cannot be bought */
+export const STOLEN = -1;
+/** The place in CLOTHES.top of hat n (1 to 6) of a guest. */
+export const GUEST_HAT = 24;
 export const CLOTHES = {
   color: [...free("coral", "brass", "sea", "cream", "sky", "berry", "weed", "ink"), ["night", 5], ["lime", 3], ["rust", 4], ["lilac", 6]],
   helmet: free("ball", "bell", "wide", "bowl", "kettle", "lantern", "tower", "parrot"),
   top: [["none", 0], ["captain", 0], ["sailor", 0], ["fez", 6], ["tophat", 8], ["crown", 20], ["cone", 5], ["bucket", 5], ["shark", 14], ["propeller", 10], ["chef", 7], ["pirate", 9], ["halo", 16], ["octopus", 18],
-    ["straw", 4], ["beanie", 3], ["paperboat", 6], ["beret", 4], ["jester", 12], ["mushroom", 8], ["teapot", 11], ["gull", 15], ["lighthouse", 22], ["cake", 13], ["periscope", 25]],
+    ["straw", 4], ["beanie", 3], ["paperboat", 6], ["beret", 4], ["jester", 12], ["mushroom", 8], ["teapot", 11], ["gull", 15], ["lighthouse", 22], ["cake", 13], ["periscope", 25],
+    // the hats of the guests: not for sale, one has to take them off somebody
+    ["guest_sailor", STOLEN], ["guest_tophat", STOLEN], ["guest_straw", STOLEN], ["guest_fez", STOLEN], ["guest_captain", STOLEN], ["guest_bow", STOLEN]],
   face: [["none", 0], ["monocle", 7], ["shades", 6], ["moustache", 5], ["round", 4], ["stars", 8], ["hearts", 8], ["patch", 6], ["clown", 3], ["goggles", 9], ["beard", 10], ["lips", 5], ["cheeks", 3], ["cinema", 7], ["pipe", 12], ["carrot", 4], ["teeth", 16]],
   wear: [["none", 0], ["scarf", 0], ["bow", 5], ["apron", 6], ["vest", 8], ["cape", 12], ["tutu", 10], ["jacket", 14], ["shell", 9], ["jumper", 4], ["raincoat", 7], ["flowers", 6], ["lifevest", 5], ["tuxedo", 18], ["barrel", 11], ["poncho", 9], ["armour", 24]],
   gear: [["none", 0], ["wellies", 3], ["mittens", 4], ["fins", 6], ["oven", 5], ["boxing", 8], ["sneakers", 7], ["claws", 14], ["knight", 17], ["skates", 15], ["duck", 10], ["moon", 12], ["gold", 25]],

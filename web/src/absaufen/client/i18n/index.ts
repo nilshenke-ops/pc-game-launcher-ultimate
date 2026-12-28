@@ -3,7 +3,8 @@ import {
   ALLIN, BACCARAT, BLACKJACK, BOILER, CANNON, CHESTS, CRABS, CRAPS, CROSSING, crossingFactor, DEPTH, DICE, EVENTS, HELM, ITEMS, KENO, MARKS, MINES, PLINKO, POKER, ROULETTE, ROULETTE_OUTSIDE, SLOTS, TOWER, towerFactor, UPGRADES,
   type GameId, type OfferId, type TaskId,
 } from "../../shared/balance";
-import { questById, type FeatId, type OtherFeat } from "../../shared/quests";
+import { GAME_WINS, questById, type FeatId, type OtherFeat } from "../../shared/quests";
+import { REWARDS } from "../../shared/rewards";
 import type { TaskState } from "../../shared/protocol";
 import { de, type Texts } from "./de";
 import { loadFonts } from "./fonts";
@@ -94,7 +95,7 @@ export function questText(id: string): [string, string] {
   if (!q || !x) return ["", ""];
   return [x[0], fmt(x[1], { goal: `${q.goal}`, share: percent(q.share ?? 0), factor: short(q.factor ?? 0) })];
 }
-export const featText = (id: FeatId): [string, string] => (id.startsWith("quest:") ? questText(id.slice(6)) : T.feats[id as OtherFeat] ?? ["", ""]);
+export const featText = (id: FeatId): [string, string] => (id.startsWith("quest:") ? questText(id.slice(6)) : id.startsWith("game:") ? [fmt(T.medals.master, { game: T.games[id.slice(5) as GameId][0] }), fmt(T.medals.masterText, { n: GAME_WINS })] : T.feats[id as OtherFeat] ?? ["", ""]);
 export const day = (at: number) => new Date(at).toLocaleDateString(tag());
 /** "deck:x:room" from the server becomes "Palmenhof, Oberdeck". */
 export function taskText(t: Pick<TaskState, "id"> & Partial<TaskState>): string {
@@ -144,3 +145,6 @@ export function odds(g: GameId): string[] {
   }
 }
 const POKER_ROWS = () => POKER.pays.map((f, i) => [f, i]).slice(1).reverse().map(([f, i]) => fmt(T.odds.pays, { what: T.pokerHands[i], f: short(f) }));
+
+/** What a feat gives, by name. */
+export const rewardText = (id: FeatId): string => { const r = REWARDS[id]; return r ? T.clothes[r[0]][r[1]] : ""; };

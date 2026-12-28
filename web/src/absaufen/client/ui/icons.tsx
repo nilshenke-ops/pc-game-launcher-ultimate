@@ -114,6 +114,7 @@ const UI = {
   mute: <><path d="M5 13v6h5l7 6V7l-7 6zM22 13l6 6M28 13l-6 6" /></>,
   door: <><path d="M8 28V4h13v24M4 28h24" /><path d="M17 16v.01" /></>,
   book: <><path d="M6 5h17a3 3 0 0 1 3 3v19H9a3 3 0 0 1-3-3z" /><path d="M6 24a3 3 0 0 1 3-3h17M11 10h10M11 15h7" /></>,
+  star: <path d="M16 3l4 9 9 .8-7 6 2.200 9.200-8.200-5-8.200 5L10 18.800l-7-6 9-.8z" />,
   medal: <><circle cx="16" cy="20" r="8" /><path d="M11 13L7 3h6l3 7 3-7h6l-4 10" /><path d="M16 16v8" /></>,
   map: <><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z" /><path d="M12 5v19M20 8v19" /></>,
   boat: <><path d="M4 18h24l-4 8H8z" /><path d="M10 18v-6h12v6M3 29c3-2 5-2 8 0 3-2 7-2 10 0 3-2 5-2 8 0" /></>,

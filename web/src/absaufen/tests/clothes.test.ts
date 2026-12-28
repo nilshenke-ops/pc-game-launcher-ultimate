@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CLOTH_KINDS, CLOTHES, DUETS, EMOTES, EMOTE_TIME, PLAYER, rarity } from "../shared/balance";
+import { CLOTH_KINDS, CLOTHES, DUETS, EMOTES, EMOTE_TIME, GAME_IDS, GUEST_HAT, PLAYER, rarity, STOLEN } from "../shared/balance";
 import { FLAG, lookOf } from "../shared/protocol";
 import { owns, randomLook, wearable } from "../client/settings";
 import { de } from "../client/i18n/de";
 import { en } from "../client/i18n/en";
+import { FEATS } from "../shared/quests";
+import { REWARDS } from "../shared/rewards";
+import { withReward } from "../client/settings";
 import { setup } from "./helpers";
 
 describe("clothes", () => {
@@ -14,13 +17,13 @@ describe("clothes", () => {
     expect(n.pattern).toBeGreaterThanOrEqual(12); expect(n.color).toBeGreaterThanOrEqual(12); expect(n.back).toBeGreaterThanOrEqual(12);
     for (const k of CLOTH_KINDS) {
       expect(de.clothes[k].length).toBe(n[k]); expect(en.clothes[k].length).toBe(n[k]); expect(new Set(CLOTHES[k].map(([id]) => id)).size).toBe(n[k]); expect(CLOTHES[k][0][1]).toBe(0);
-      for (const [id, price] of CLOTHES[k]) if (price) { expect(price, id).toBeGreaterThanOrEqual(3); expect(price, id).toBeLessThanOrEqual(25); expect(rarity(price)).toBeGreaterThan(0); }
+      for (const [id, price] of CLOTHES[k]) if (price && price !== STOLEN) { expect(price, id).toBeGreaterThanOrEqual(3); expect(price, id).toBeLessThanOrEqual(25); expect(rarity(price)).toBeGreaterThan(0); }
     }
   });
   it("has a model for every piece", () => {
     const names = (f: string) => { const b = readFileSync(`absaufen-assets/models/${f}.glb`); return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name: string; extras?: { name?: string } }[] }).nodes.map((x) => x.extras?.name ?? x.name); };
     const have = new Set([...names("character"), ...names("clothes")]), want: string[] = [];
-    CLOTHES.top.forEach((_, i) => i && want.push(i === 1 ? "hat" : `top_${i}`)); for (const k of ["face", "wear", "trinket"] as const) CLOTHES[k].forEach((_, i) => i && want.push(`${k}_${i}`));
+    CLOTHES.top.forEach((_, i) => i && i <= GUEST_HAT && want.push(i === 1 ? "hat" : `top_${i}`)); for (const k of ["face", "wear", "trinket"] as const) CLOTHES[k].forEach((_, i) => i && want.push(`${k}_${i}`));
     CLOTHES.helmet.forEach((_, i) => want.push(`helmet_${i}`)); CLOTHES.back.forEach((_, i) => want.push(`back_${i}`)); CLOTHES.gear.forEach((_, i) => i && want.push(`glove_${i}L`, `glove_${i}R`, `boot_${i}L`, `boot_${i}R`));
     expect(want.filter((w) => !have.has(w))).toEqual([]);
   });
@@ -42,6 +45,22 @@ describe("clothes", () => {
     expect(owns(s, "top", 22)).toBe(true); expect(owns(s, "top", 21)).toBe(false); expect(owns(s, "top", 0)).toBe(true);
     for (let i = 0; i < 500; i++) { const l = randomLook(s); for (const k of CLOTH_KINDS) expect(owns(s, k, l[k]), `${k}:${l[k]}`).toBe(true); }
     expect(wearable({ top: 22, face: 4, color: 2 }, s)).toEqual({ ...lookOf({}), top: 22, color: 2 });
+  });
+  it("has one fixed reward for every feat, each a different piece, and one feat for every table", () => {
+    expect(Object.keys(REWARDS).sort()).toEqual([...FEATS].sort()); expect(new Set(Object.values(REWARDS).map((r) => r.join(":"))).size).toBe(FEATS.length);
+    for (const [k, i] of Object.values(REWARDS)) expect(CLOTHES[k][i][1]).toBeGreaterThan(0);
+    for (const g of GAME_IDS) expect(FEATS).toContain(`game:${g}`);
+    const [k, i] = REWARDS.saved; expect(withReward("saved", { clothes: [] })).toEqual({ clothes: [`${k}:${i}`] }); expect(withReward("saved", { clothes: [`${k}:${i}`] })).toEqual({});
+  });
+  it("gives the feat of a table after five wins there, once", () => {
+    const g = setup(1, { level: 1 }); g.startRound(); g.setMoney(1e6); const room = g.room as unknown as { tables: { s: { id: string; game: string; startedAt: number } }[]; settle(t: unknown, b: object, f: number, tags: string[]): void };
+    const t = room.tables[0].s, feats = () => g.inbox.get("c0")!.filter((m) => m.t === "feat" && m.id === `game:${t.game}`).length;
+    for (let i = 0; i < 4; i++) room.settle(t, { pid: g.ids[0], amount: 10, pick: 0 }, 2, []); expect(feats()).toBe(0);
+    for (let i = 0; i < 4; i++) room.settle(t, { pid: g.ids[0], amount: 10, pick: 0 }, 2, []); expect(feats()).toBe(1);
+  });
+  it("cannot sell the hats of the guests", () => {
+    const g = setup(1); g.toHarbour(); g.room.state.marks = 90; g.send(0, { t: "wardrobe", kind: "top", i: GUEST_HAT + 2 }); expect(g.room.state.marks).toBe(90); expect(g.room.state.players[0].top).not.toBe(GUEST_HAT + 2);
+    expect(CLOTHES.top.length).toBe(GUEST_HAT + 7);
   });
   it("gives new people a free look", () => {
     const g = setup(6); for (const p of g.room.state.players) for (const k of CLOTH_KINDS) expect(CLOTHES[k][p[k]][1]).toBe(0);

@@ -7,7 +7,7 @@ import { harbourLevel, inCabin, lobbyLevel, setGates, type Level } from "../../s
 import { lookOf, type GameState, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
-import { settings } from "../settings";
+import { settings, withReward } from "../settings";
 import { fancy, finish } from "../graphics";
 import { canWatch, me as myself, pushNote, walks, setUi, ui } from "../store";
 import { keep, picture } from "../album";
@@ -144,13 +144,13 @@ export class World extends WorldShows {
       case "fx": this.onFx(m); break;
       case "feat": this.gotFeat(m.id); break;
       case "job": this.onJob(m); break;
-      case "unlock": { const k = `${m.kind}:${m.i}`; if (!settings().clothes.includes(k)) settings().set({ clothes: [...settings().clothes, k] }); settings().set({ look: { ...lookOf(myself(ui()) ?? {}), ...settings().look, [m.kind]: m.i } }); break; }
+      case "unlock": { const k = `${m.kind}:${m.i}`; if (!settings().clothes.includes(k)) { settings().set({ clothes: [...settings().clothes, k] }); if (m.keep) pushNote(fmt(T.medals.hatKept, { name: T.clothes[m.kind][m.i] }), "good"); } if (!m.keep) settings().set({ look: { ...lookOf(myself(ui()) ?? {}), ...settings().look, [m.kind]: m.i } }); break; }
       case "rtc": void this.voice.signal(m.from, m.data); break;
     }
   }
   protected gotFeat(id: FeatId) {
     if (settings().feats[id]) return;
-    settings().set({ feats: { ...settings().feats, [id]: Date.now() } });
+    settings().set({ feats: { ...settings().feats, [id]: Date.now() }, ...withReward(id) });
     setUi({ feats: [...ui().feats, id] }); this.sound.play("feat");
   }
   /** Adds what the crew has won since the last look to the total of this device and tells the server the total once. */

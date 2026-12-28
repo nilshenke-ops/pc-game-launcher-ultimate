@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.278.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: 19 neue Erfolge, einer für jeden Tisch. Insgesamt sind es jetzt 75. Jeder Erfolg hat eine feste Belohnung, ein bestimmtes Kleidungsstück, das im Menü unter „Erfolge“ schon vorher steht. Wer Erfolge bereits hat, bekommt die Belohnung nachträglich.
+- ABSAUFEN!: Hüte, die man Gästen abnimmt, landen dauerhaft in der Kleiderkiste und lassen sich beim Bearbeiten der Figur auswählen.
+
+### Verbessert
+- ABSAUFEN!: Die Häuser im Hafen sind neu gebaut: Holzfassaden, Steinsockel, Fensterläden, Blumenkästen, Gesims, Laternen und gebogene Markisen. Die Stadt dahinter hat Türen, Schaufenster, Giebel und Ziegeldächer.
+- ABSAUFEN!: Alle Menüs haben einen neuen Anstrich im Stil des Schiffs: Emaille mit Fischschuppen, Messingecken, Wellen unter den Titeln und Symbole auf den Knöpfen.
+
 ## 3.277.0 – 2026-12-28
 
 ### Neu

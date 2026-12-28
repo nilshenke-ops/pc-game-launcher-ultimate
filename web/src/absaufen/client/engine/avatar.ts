@@ -1,7 +1,7 @@
 // The clumsy diver: one skinned mesh with 11 rigid bones per person (one draw call), animated in code.
 import * as THREE from "three";
 import { thingGeometry } from "./things";
-import { COLORS, EMOTE_TIME, type EmoteId, type ItemId } from "../../shared/balance";
+import { COLORS, EMOTE_TIME, GUEST_HAT, type EmoteId, type ItemId } from "../../shared/balance";
 import type { Look, PlayerState } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
 import type { Level } from "../graphics";
@@ -19,6 +19,9 @@ type BoneName = (typeof BONES)[number];
 const TRINKET_BONE: BoneName[] = ["head", "chest", "chest", "chest", "head", "hips"];
 export type Mood = "calm" | "happy" | "sad" | "scared";
 /** The parts of the suit that decide how the figure looks. */
+/** A guest's hat as a hat of your own: the right way round and as big as a helmet needs it. */
+const guestHats = new Map<number, THREE.BufferGeometry>();
+function guestHat(n: number) { let g = guestHats.get(n); if (!g) { g = stolenHat(n).clone().rotateY(Math.PI).scale(1.35, 1.35, 1.35).translate(0, 0.5, 0); guestHats.set(n, g); } return g; }
 export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper" | "bare">>;
 /** Stands for "nothing": without normals three would build a flat-shaded variant that our shader does not support. */
 const EMPTY = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Array(9).fill(0), 3)).setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
@@ -106,11 +109,11 @@ export class Avatar {
     const A = this.assets, off = look.off ?? [];
     /** Clothes load after the start: until then the free part (or nothing) is worn. */
     const own = (kind: string, i: number | undefined, end = "") => (i && A.has(`${kind}_${i}${end}`) ? i : 0);
-    const top = look.top === 1 ? 1 : own("top", look.top), mask = own("face", look.face), wear = own("wear", look.wear), gear = own("glove", look.gear, "L"), trinket = own("trinket", look.trinket), back = A.has(`back_${look.back}`) ? look.back : 0;
+    const top = look.top === 1 ? 1 : (look.top ?? 0) > GUEST_HAT ? look.top! : own("top", look.top), mask = own("face", look.face), wear = own("wear", look.wear), gear = own("glove", look.gear, "L"), trinket = own("trinket", look.trinket), back = A.has(`back_${look.back}`) ? look.back : 0;
     this.legless = off.includes("legs");
     // tall helmets carry the hat higher up
     const neck = A.joints.get("head")!, dome = A.geometry(`helmet_${look.helmet}`); dome.boundingBox ?? dome.computeBoundingBox(); this.hatLift = Math.max(0, dome.boundingBox!.max.y - 1.57) * 0.4; if (this.hatOn) this.hatMesh.position.y = this.hatLift;
-    if (top !== this.top) { this.top = top; this.hatMesh.geometry = top ? A.pivoted(top === 1 ? "hat" : `top_${top}`, neck.x, neck.y, neck.z) : EMPTY; }
+    if (top !== this.top) { this.top = top; this.hatMesh.geometry = top > GUEST_HAT ? guestHat(top - GUEST_HAT) : top ? A.pivoted(top === 1 ? "hat" : `top_${top}`, neck.x, neck.y, neck.z) : EMPTY; }
     // a hat taken from a guest sits on top of whatever is worn
     const topper = look.topper ?? 0; if (topper !== this.topper || !this.stolen) { this.topper = topper; if (!this.stolen) { this.stolen = new THREE.Mesh(EMPTY, this.mat); this.stolen.castShadow = true; this.bones.head.add(this.stolen); } this.stolen.geometry = topper ? stolenHat(topper) : EMPTY; this.stolen.scale.setScalar(1.35); }
     this.stolen.position.set(0, dome.boundingBox!.max.y - neck.y + (top ? 0.2 : 0.02), 0); this.stolen.visible = topper > 0; this.stolen.rotation.set(0, Math.PI, 0.08);

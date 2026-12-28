@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { isSnack, SNACKS } from "../../shared/things";
 import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
-import { clock, featText, fmt, gameName, happyBonus, money, till, questText, short, T, taskText, thing } from "../i18n";
+import { clock, featText, fmt, gameName, happyBonus, money, till, questText, rewardText, short, T, taskText, thing } from "../i18n";
 import { useCaps, walkKeys } from "../keys";
 import { settings, useSettings } from "../settings";
 import { canWatch, me, setUi, ui, useUi, walks } from "../store";
@@ -249,7 +249,7 @@ export function FeatCard() {
   useEffect(() => { if (!id) return; const t = setTimeout(() => setUi({ feats: ui().feats.slice(1) }), 5200); return () => clearTimeout(t); }, [id]);
   if (!id) return null;
   const [name, text] = featText(id);
-  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p></div></div>;
+  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p><p className="ab-reward"><Icon n="star" size={18} />{fmt(T.medals.gotReward, { name: rewardText(id) })}</p></div></div>;
 }
 
 function Talking() { const l = useUi((u) => u.micLevel); return <p className="ab-talk" data-testid="talking"><Icon n="mic" size={22} />{T.hud.talk}<i style={{ transform: `scaleX(${0.08 + Math.min(1, l * 1.6) * 0.92})` }} /></p>; }

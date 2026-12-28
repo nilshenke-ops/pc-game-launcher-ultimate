@@ -3,6 +3,7 @@ import { getLanguage } from "../../lib/i18n";
 import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind } from "../shared/balance";
 import { lookOf, type Look } from "../shared/protocol";
 import type { FeatId } from "../shared/quests";
+import { REWARDS } from "../shared/rewards";
 import type { Language } from "./i18n";
 import type { Act } from "./keys";
 
@@ -53,6 +54,8 @@ export const language = (s: Pick<Settings, "lang"> = settings()): Language => s.
 export const owns = (s: Pick<Settings, "clothes">, kind: ClothKind, i: number) => CLOTHES[kind][i]?.[1] === 0 || s.clothes.includes(`${kind}:${i}`);
 /** Everything of a look that is not owned (any more) falls back to the free standard. */
 export const wearable = (l: Partial<Look>, s: Pick<Settings, "clothes"> = settings()): Look => { const f = lookOf(l); for (const k of CLOTH_KINDS) if (!owns(s, k, f[k])) f[k] = 0; return f; };
+/** The piece a feat gives, added to the chest. */
+export const withReward = (id: FeatId, s: Pick<Settings, "clothes"> = settings()): Partial<Settings> => { const r = REWARDS[id], k = r && `${r[0]}:${r[1]}`; return k && !s.clothes.includes(k) ? { clothes: [...s.clothes, k] } : {}; };
 export function randomLook(s: Pick<Settings, "clothes"> = settings()): Look {
   const pick = (k: ClothKind) => { const mine = CLOTHES[k].map((_, i) => i).filter((i) => owns(s, k, i)), bare = CLOTHES[k][0][0] === "none" && Math.random() < 0.3; return bare ? 0 : mine[Math.floor(Math.random() * mine.length)]; };
   return Object.fromEntries(CLOTH_KINDS.map((k) => [k, pick(k)])) as Look;
@@ -71,6 +74,8 @@ function load(): Settings {
   const read = (k: string) => { try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? "{}"); return v && typeof v === "object" ? v as Partial<Settings> : {}; } catch { return {}; } };
   const device = read(KEY), own = localStorageHas(PROFILE) ? read(PROFILE) : device, s = { ...defaults, ...device }; if ((device as { mates?: boolean }).mates === false && device.bots === undefined) s.bots = 0;
   for (const k of PERSONAL) Object.assign(s, { [k]: own[k] ?? defaults[k] });
+  // feats from before there were rewards give theirs now
+  if (Array.isArray(s.clothes) && s.feats) s.clothes = [...new Set([...s.clothes, ...Object.keys(s.feats).flatMap((id) => (REWARDS[id] ? [`${REWARDS[id][0]}:${REWARDS[id][1]}`] : []))])];
   return s;
 }
 export const useSettings = create<Settings & { set: (p: Partial<Settings>) => void }>()((set, get) => ({

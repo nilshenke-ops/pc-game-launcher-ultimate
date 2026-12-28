@@ -1,5 +1,5 @@
 // Orders of the creditor (one per round) and feats (kept on the device). Percentages refer to the bill.
-import type { GameId } from "./balance";
+import { GAME_IDS, type GameId } from "./balance";
 
 export interface Result { game: GameId; amount: number; factor: number; profit: number; pick: number; share: number; tags: string[] }
 export interface Quest {
@@ -99,5 +99,8 @@ export const OTHER_FEATS = [...CHIP_FEATS.map(([id]) => id), "saved", "rich", "s
 export type OtherFeat = (typeof CHIP_FEATS)[number][0] | "saved" | "rich" | "sunk" | "secret" | (typeof SECRET_FEATS)[number];
 export type FeatId = string;
 export const questFeat = (id: string): FeatId => `quest:${id}`;
-export const FEATS: FeatId[] = [...QUESTS.map((x) => questFeat(x.id)), ...OTHER_FEATS];
+/** One for every table: win so many times there on one trip. */
+export const GAME_WINS = 5;
+export const gameFeat = (g: GameId): FeatId => `game:${g}`;
+export const FEATS: FeatId[] = [...GAME_IDS.map(gameFeat), ...QUESTS.map((x) => questFeat(x.id)), ...OTHER_FEATS];
 export const isSecret = (id: FeatId) => (SECRET_FEATS as readonly string[]).includes(id);

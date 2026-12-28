@@ -4,7 +4,7 @@ import { CLOTH_KINDS, CLOTHES, CODE_RX, COLORS, MAX_PLAYERS, RULE_CHOICES, secti
 import { lookOf, type Look } from "../../shared/protocol";
 import { playerName, setPlayerName } from "../../../lib/play-online";
 import { CHIP_FEATS, FEATS, isSecret, type FeatId } from "../../shared/quests";
-import { day, featText, fmt, locale, money, T } from "../i18n";
+import { day, featText, fmt, locale, money, rewardText, T } from "../i18n";
 import { forgetTrip, isFull, renameTrip, SLOTS, tripTitle, useTrips, type Crew, type Trip } from "../saves";
 import { owns, useSettings } from "../settings";
 import { me, setUi, useUi } from "../store";
@@ -47,10 +47,10 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
           <label className="ab-field"><span>{T.menu.name}</span><input value={name} maxLength={16} placeholder={T.menu.namePh} autoComplete="nickname" onChange={(e) => setName(e.target.value)} data-testid="name" /></label>
           {invited && <p className="ab-invited">{fmt(T.menu.invited, { code: invited })}</p>}
           {!invited && latest && <Btn kind="main" className="ab-wide" disabled={busy} data-testid="continue" onClick={() => sail(latest)}><span className="ab-two">{fmt(T.saves.go, { name: tripTitle(latest) })}<small>{latest.finale ? T.saves.finale : fmt(T.saves.round, { n: latest.round })}</small></span></Btn>}
-          {!invited && <Btn className="ab-wide" data-testid="trips" onClick={() => setSaves(true)}>{T.saves.title} <small>{trips.length}/{SLOTS}</small></Btn>}
+          {!invited && <Btn className="ab-wide" data-testid="trips" onClick={() => setSaves(true)}><Icon n="buoy" size={22} />{T.saves.title} <small>{trips.length}/{SLOTS}</small></Btn>}
           {!invited && <div className="ab-begin">
-          <Btn kind={latest ? "plain" : "main"} className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}>{T.menu.create}</Btn>
-          <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}>{T.menu.alone}</Btn>
+          <Btn kind={latest ? "plain" : "main"} className="ab-wide" disabled={busy || full} data-testid="create" onClick={() => go(newCode(), true)}><Icon n="boat" size={22} />{T.menu.create}</Btn>
+          <Btn className="ab-wide" disabled={busy || full} data-testid="alone" onClick={() => go(newCode(), true, true)}><Icon n="smile" size={22} />{T.menu.alone}</Btn>
           </div>}
           {!invited && !done && <Btn kind="brass" className="ab-wide" disabled={busy} data-testid="tour-start" onClick={tour}><Icon n="map" size={22} />{T.tour.offer}</Btn>}
           {full && <p className="ab-small">{T.saves.full}</p>}
@@ -66,13 +66,13 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
       </Plate>
       {saves && <Trips list={trips} crews={crews} busy={busy} close={() => setSaves(false)} go={sail} fresh={(alone) => { setSaves(false); go(newCode(), true, alone); }} />}
       <div className="ab-menu-foot">
-        <Btn kind="quiet" data-testid="medals" onClick={() => setMedals(true)}>{T.menu.medals}</Btn>
-        {!invited && <Btn kind="quiet" disabled={busy} title={T.play.hint} data-testid="playground" onClick={sandbox}>{T.play.name}</Btn>}
+        <Btn kind="quiet" data-testid="medals" onClick={() => setMedals(true)}><Icon n="medal" size={20} />{T.menu.medals}</Btn>
+        {!invited && <Btn kind="quiet" disabled={busy} title={T.play.hint} data-testid="playground" onClick={sandbox}><Icon n="star" size={20} />{T.play.name}</Btn>}
         {done && <Btn kind="quiet" disabled={busy} data-testid="tour-start" onClick={tour}>{T.tour.again}</Btn>}
-        <Btn kind="quiet" data-testid="menu-help" onClick={() => setUi({ overlay: "book", folder: "help" })}>{T.menu.help}</Btn>
-        <Btn kind="quiet" data-testid="menu-settings" onClick={() => setUi({ overlay: "menu" })}>{T.menu.settings}</Btn>
-        <Btn kind="quiet" data-testid="download" onClick={() => setLoad(true)}>{T.menu.download}</Btn>
-        <Btn kind="quiet" onClick={onExit}>{T.menu.back}</Btn>
+        <Btn kind="quiet" data-testid="menu-help" onClick={() => setUi({ overlay: "book", folder: "help" })}><Icon n="book" size={20} />{T.menu.help}</Btn>
+        <Btn kind="quiet" data-testid="menu-settings" onClick={() => setUi({ overlay: "menu" })}><Icon n="gear" size={20} />{T.menu.settings}</Btn>
+        <Btn kind="quiet" data-testid="download" onClick={() => setLoad(true)}><Icon n="stow" size={20} />{T.menu.download}</Btn>
+        <Btn kind="quiet" onClick={onExit}><Icon n="door" size={20} />{T.menu.back}</Btn>
         <p>{T.chipsOnly}</p>
       </div>
       {medals && <Medals close={() => setMedals(false)} />}
@@ -106,10 +106,11 @@ function Medal({ id }: { id: FeatId }) {
   return (
     <li className={at ? "ab-on" : ""} data-testid={`medal-${id}`}><Icon n="medal" size={34} label={at ? "" : T.medals.hidden} /><div><b>{name}</b><p>{text}</p>
       {goal && !at && <div className="ab-bar"><i style={{ transform: `scaleX(${Math.min(1, life / goal)})` }} /></div>}
+      <small className="ab-reward"><Icon n="star" size={15} />{fmt(at ? T.medals.gotReward : T.medals.reward, { name: rewardText(id) })}</small>
       {at ? <small>{fmt(T.medals.on, { date: day(at) })}</small> : goal ? <small>{fmt(T.medals.chips, { a: money(life), b: money(goal) })}</small> : null}</div></li>
   );
 }
-const MEDAL_PARTS: ((id: FeatId) => boolean)[] = [(id) => id.startsWith("quest:"), (id) => id.startsWith("chips"), (id) => ["saved", "rich", "sunk", "secret"].includes(id), isSecret];
+const MEDAL_PARTS: ((id: FeatId) => boolean)[] = [(id) => id.startsWith("game:"), (id) => id.startsWith("quest:"), (id) => id.startsWith("chips"), (id) => ["saved", "rich", "sunk", "secret"].includes(id), isSecret];
 export function Medals({ close }: { close: () => void }) {
   const got = useSettings((s) => s.feats), n = (l: FeatId[]) => l.filter((id) => got[id]).length;
   return (

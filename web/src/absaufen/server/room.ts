@@ -2,7 +2,7 @@
 // (local, Docker) and the page itself (playing alone) feed it messages and ticks and deliver what it sends.
 import { riskOf, plainBill, nice,
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
-  type EventId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
+  type EventId, type GameId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { GROTTO, FINALE_Y, CANS, HARBOUR, harbourLevel, lobbyLevel } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
@@ -13,7 +13,7 @@ import { RoomMates } from "./mates";
 
 const IDLE_AFTER = 20, DEAD_AFTER = 90; // seconds without any message
 
-interface SavedPlayer { id: string; token: string; device?: string; order: number; pub: PlayerState; at: [number, number, number]; police: boolean; hook: boolean; free: boolean; won: string[]; held?: ItemId }
+interface SavedPlayer { gameWins?: Partial<Record<GameId, number>>; id: string; token: string; device?: string; order: number; pub: PlayerState; at: [number, number, number]; police: boolean; hook: boolean; free: boolean; won: string[]; held?: ItemId }
 /** Everything needed to continue a run after a restart of the server or days later. */
 export interface RoomSave {
   v: 2; now: number; money: number; /** every digit, once the till is bigger than a safe whole number */ bank?: string; order: number; st: Omit<GameState, "tables" | "players">; used: string[]; boosts: Record<string, number>; logs: Record<string, number[]>;
@@ -44,7 +44,7 @@ export class GameRoomCore extends RoomMates {
   /** Changes whenever a copy of the trip would be missed. */
   get worth() { const s = this.st; return [s.phase, s.round, s.money, s.marks, s.players.map((p) => p.id + p.items + p.off).join(), s.orders.length].join("|"); }
   private savePlayer(p: Player): SavedPlayer {
-    return { id: p.id, token: p.token, device: p.device, order: p.order, pub: { ...p.pub, carriedBy: undefined, pulledBy: undefined, bare: undefined }, at: [p.body.x, p.body.y, p.body.z], police: p.police, hook: p.hook, free: p.free, won: [...p.wonTables], held: this.heldItem(p)?.item };
+    return { gameWins: p.gameWins, id: p.id, token: p.token, device: p.device, order: p.order, pub: { ...p.pub, carriedBy: undefined, pulledBy: undefined, bare: undefined }, at: [p.body.x, p.body.y, p.body.z], police: p.police, hook: p.hook, free: p.free, won: [...p.wonTables], held: this.heldItem(p)?.item };
   }
   private bankOf(all: bigint): { bank?: string } { return all > BigInt(MAX_MONEY) ? { bank: String(all) } : {}; }
   /** Open bets are handed back: their games cannot be continued elsewhere. */
@@ -84,7 +84,7 @@ export class GameRoomCore extends RoomMates {
   private revive(s: SavedPlayer, conn: string | null): Player {
     const p: Player = {
       ...this.blankPlayer(s.id, s.token, s.order, s.device), conn, pub: { ...s.pub, ...lookOf(s.pub), asleep: conn === null, voice: false }, body: newBody(...s.at), goneAt: this.now,
-      police: s.police, hook: s.hook, free: s.free, wonTables: new Set(s.won),
+      police: s.police, hook: s.hook, free: s.free, wonTables: new Set(s.won), gameWins: { ...s.gameWins },
     };
     delete p.pub.carriedBy;
     this.players.set(p.id, p);
@@ -96,7 +96,7 @@ export class GameRoomCore extends RoomMates {
       id, token, order, device, conn: null, yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
       lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, breath: 0, safeUntil: 0, carriedSince: 0, pulledSince: 0, wriggles: 0, jumped: false, thrownBy: "", floatUntil: 0, bootsUntil: 0, megaUntil: 0,
       emote: "", emoteUntil: 0, duetUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, lastWin: 0, police: false, hook: false, free: false, fizzUntil: 0, cameraUntil: 0, singHit: -9, ratAt: 0,
-      carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), askedAt: 0,
+      carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), gameWins: {}, askedAt: 0,
     };
   }
   private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"),
@@ -310,7 +310,7 @@ export class GameRoomCore extends RoomMates {
     this.setProps([this.prop("ball", 0, 0.5, 0, "ball"), this.prop("bottle", -3, 0.3, 2, "b1"), this.prop("bottle", 3, 0.3, 2, "b2")]);
     for (const p of this.players.values()) {
       Object.assign(p.pub, { ready: false, items: [], hat: true, off: [], pets: [] }); delete p.pub.carriedBy;
-      Object.assign(p, { carrying: "", police: false, hook: false, free: false, carriedBy: [] }); p.wonTables.clear();
+      Object.assign(p, { carrying: "", police: false, hook: false, free: false, carriedBy: [], gameWins: {} }); p.wonTables.clear();
       this.place(p, this.level.spawn);
     }
     this.dirty = true;

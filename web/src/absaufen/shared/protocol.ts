@@ -153,7 +153,7 @@ export type ServerMessage =
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
   | { t: "job"; id: string; step: JobStep | null; ok?: boolean }
   | { t: "feat"; id: FeatId }
-  | { t: "unlock"; kind: ClothKind; i: number }
+  | { t: "unlock"; kind: ClothKind; i: number; /** into the chest only, not onto the body */ keep?: true }
   | { t: "rtc"; from: string; data: string }
   /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
   | { t: "save"; file: string; info?: SaveInfo }

@@ -1,6 +1,6 @@
 // Betting, settling and everything that listens to results: tasks, orders of the creditor, medals, the cash book.
 import { ITEMS, MARKS, MIN_BET, EVENTS, FLOOD, MOMENTS, ROULETTE_RED, SONG, UPGRADES, type GameId, type TaskId } from "../shared/balance";
-import { CHIP_FEATS, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
+import { CHIP_FEATS, GAME_WINS, gameFeat, questBet, questById, questFeat, questResult, RED } from "../shared/quests";
 import { hallY, type TableSpot } from "../shared/level";
 import { DAY_ENTRIES, type DayEntry, type ActionId, type BetInfo, type DayRow, type TableState } from "../shared/protocol";
 import { MODULES } from "./games";
@@ -79,6 +79,7 @@ export abstract class RoomTables extends RoomBase {
       this.note("note.won", { name, amount: net, game: t.game }, "good");
       if (p) {
         p.lastWin = net; p.lastLoss = 0; p.wonTables.add(t.id);
+        if ((p.gameWins[t.game] = (p.gameWins[t.game] ?? 0) + 1) === GAME_WINS) this.feat(gameFeat(t.game), p.id);
         this.task("tables3", new Set([...this.players.values()].flatMap((x) => [...x.wonTables])).size, true);
       }
       if (r.paid >= st.bill * 0.5) this.task("bigwin", 1);
