@@ -10,7 +10,7 @@
     <AssemblyName>ABSAUFEN</AssemblyName>
     <Product>ABSAUFEN!</Product>
     <AssemblyTitle>ABSAUFEN!</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>

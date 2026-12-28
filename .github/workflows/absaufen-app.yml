@@ -2,6 +2,10 @@
 name: ABSAUFEN-Programm prüfen
 on:
   workflow_dispatch:
+    inputs:
+      alt:
+        description: "Stand (Commit) mit einem älteren Programm: es muss sich auf das Programm der Website aktualisieren"
+        required: false
   push:
     paths: ["web/public/absaufen/app/**", "absaufen-app/**", ".github/workflows/absaufen-app.yml"]
 permissions:
@@ -34,3 +38,21 @@ jobs:
           Start-Sleep 8
           if (Test-Path "$env:LOCALAPPDATA\Programs\ABSAUFEN") { throw "Ordner ist noch da" }
           if (Test-Path "$([Environment]::GetFolderPath('Desktop'))\ABSAUFEN!.lnk") { throw "Symbol ist noch da" }
+      - name: Altes Programm aktualisiert sich selbst
+        if: github.event.inputs.alt != ''
+        shell: pwsh
+        env:
+          ALT: ${{ github.event.inputs.alt }}
+        run: |
+          if ($env:ALT -notmatch '^[0-9a-f]{7,40}$') { throw "kein Commit" }
+          git fetch --quiet --depth 1 origin $env:ALT
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\alt" | Out-Null
+          cmd /c "git show FETCH_HEAD:web/public/absaufen/app/ABSAUFEN-Setup.exe > %RUNNER_TEMP%\alt\ABSAUFEN-Setup.exe"
+          $r = "$env:RUNNER_TEMP\alt.txt"
+          $p = Start-Process "$env:RUNNER_TEMP\alt\ABSAUFEN-Setup.exe" -ArgumentList "--selftest `"$r`"" -PassThru -Wait
+          Get-Content $r
+          if ($p.ExitCode -ne 0) { throw "Ende mit $($p.ExitCode)" }
+          $have = (Get-FileHash "$env:LOCALAPPDATA\Programs\ABSAUFEN\ABSAUFEN.exe" -Algorithm SHA256).Hash
+          $want = (Invoke-RestMethod https://pc-game-launcher-ultimate.nilshenke.workers.dev/absaufen/app/app.json).sha256.ToUpper()
+          if ($have -ne $want) { throw "nicht aktualisiert" }
+          "Update angekommen: $((Get-Item "$env:LOCALAPPDATA\Programs\ABSAUFEN\ABSAUFEN.exe").VersionInfo.FileVersion)"

@@ -79,7 +79,7 @@ sealed class Window : Form
         {
             await Task.Delay(1000);
             var r = await core.ExecuteScriptAsync("JSON.stringify([!!document.querySelector('.absaufen'), document.body ? document.body.innerText.length : 0, window.__ABSAUFEN_APP__ || ''])");
-            if (i < 8 || !r.Contains(Program.Current.ToString(3))) continue;
+            if (!r.Contains(Program.Current.ToString(3)) || r.Contains(",0,")) continue; // our page, and something to read on it
             string u; try { u = await Program.UpdateAsync(); } catch (Exception ex) { u = "Update-Abfrage: " + ex.Message; }
             Finish(0, $"OK {r} | {u}"); return;
         }
