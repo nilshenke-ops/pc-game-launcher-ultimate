@@ -301,7 +301,8 @@ export const zhHans: Texts = {
   duet: { two: "带边框的动作需要两个靠近的人选择同一个动作。", wait: "{what}：附近谁选同一个动作，谁就加入。", offer: "{name}邀请你：{what}。选同一个动作吧！", signs: ["石头", "布", "剪刀"], results: ["{mine}对{theirs}：和{name}打平", "{mine}赢{theirs}：你赢了{name}！", "{theirs}赢{mine}：{name}赢了"] },
   emotes: { wave: "挥手", cheer: "欢呼", clap: "鼓掌", thumbs: "竖大拇指", no: "摇头", shrug: "耸肩", laugh: "嘲笑", facepalm: "捂脸", point: "指一指", salute: "敬礼", bow: "鞠躬", beg: "恳求", pray: "祈祷", cry: "哭", dance: "跳舞", trumpet: "空气小号", sit: "坐下", highfive: "击掌", hug: "拥抱", rps: "石头剪刀布" },
   emoteWheel: { title: "动作", ping: "来这里！" },
-  dayStats: { title: "第 {n} 天结束了！", bill: "账单已付", left: "剩下", today: "今天", soon: "马上看结果。", sub: "第 {n} 轮的结果。", chart: "本轮走势", job: "工作", total: "合计", tables: "赌桌", jobs: "工作报酬", none: "这一轮没有人赢钱或输钱。", next: "继续" },
+  errand: { title: "港口委托：任选一个", once: "每天只能做一个，只有一次机会。", take: "接受委托", pay: "报酬：{n} 马克", left: "还剩 {n} 秒", done: "完成！赚到 {n} 马克。", failed: "搞砸了。明天会有新的。", parcel: "包裹", order: "顺序错了就失败。", carry: "捡起包裹，跟着箭头走。", task: { to_lighthouse: "把包裹从办公室送到灯塔。", to_jetty: "把包裹从商店送到钓鱼栈桥。", to_stall: "把包裹从衣物箱送到罐头摊。", to_boat: "把包裹从典当压机送到小艇旁的码头。", from_lighthouse: "到灯塔取包裹，送回办公室。", from_jetty: "到钓鱼栈桥取包裹，送到商店。", tour_stamp: "先盖章，再摇店铃，最后拧阀门。", tour_steam: "先拧阀门，再转帽架，然后盖章，最后摇店铃。" } },
+  dayStats: { title: "第 {n} 天结束了！", bill: "账单已付", left: "剩下", today: "今天", soon: "马上看结果。", sub: "第 {n} 轮的结果。", chart: "本轮走势", job: "工作", total: "合计", tables: "赌桌", jobs: "工作报酬", none: "这一轮没有人赢钱或输钱。", jobsWhat: "工作是船上的小活儿，能给钱箱添钱。港口里每天还有一个赚马克的委托。", cont: "按 {keys} 继续", keys: "回车或 Esc", pad: "手柄上的 {a}", next: "继续" },
   day: {
     title: "甲板日报", issue: "第{n}期", win: "最大赢利", loss: "最大损失", busy: "最勤劳的人", unlucky: "今日倒霉蛋", photo: "最佳照片",
     winText: "{name}拿下{amount}（{game}）", lossText: "{name}留下{amount}（{game}）", busyJobs: "{name}，完成零活{n}件", busyBets: "{name}，下注{n}次", unluckyText: "{name}的结果是{amount}",

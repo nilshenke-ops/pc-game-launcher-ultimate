@@ -93,6 +93,12 @@ export abstract class RoomBase {
     if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);
     return hallY(hall) + (this.st.phase === "payday" ? 0.6 : -1);
   }
+  /** The first free place beside the others at the entrance, from the middle outwards: nobody ends up inside somebody else. */
+  protected gap() {
+    const s = this.level.spawn, taken = [...this.players.values()].filter((q) => Math.abs(q.body.z - s.z) < 0.8 && Math.abs(q.body.y - s.y) < 1.5).map((q) => q.body.x - s.x);
+    const spots = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((i) => i * 0.95);
+    return spots.find((x) => taken.every((t) => Math.abs(t - x) > 0.6)) ?? 0;
+  }
   protected place(p: Player, at: { x: number; y: number; z: number }) {
     const i = (p.order - 1) % 6;
     this.put(p, at.x + (i - 2.5) * 0.8, at.y, at.z);

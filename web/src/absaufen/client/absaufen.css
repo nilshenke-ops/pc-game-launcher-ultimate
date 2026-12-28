@@ -492,3 +492,17 @@
 .absaufen:has(.ab-statsplate) :is(.ab-soft, .ab-belt, .ab-boatline, .ab-board, .ab-prompt, .ab-side) { display: none; }
 /* a phone in landscape: one line for each moment, so that all five fit */
 @media (max-height: 560px) { .absaufen .ab-figures-moments { max-height: 118px; gap: 2px; } .absaufen .ab-figures-moments li { display: flex; align-items: center; gap: 7px; padding-block: 1px; } .absaufen .ab-figures-moments li > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; } .absaufen .ab-figures-moments time { align-self: center; } }
+
+/* the harbour job: a card while walking, the same card on the notice board */
+.absaufen .ab-errand { padding: 10px 14px 12px; background: rgba(14, 59, 67, .94); border: 3px solid var(--ink); border-radius: 15px; color: var(--cream); margin-bottom: 10px; }
+.absaufen .ab-errand h3 { margin: 0 0 4px; color: var(--brass); font-size: 17px; } .absaufen .ab-errand p { margin: 0 0 6px; } .absaufen .ab-errand p:last-child { margin-bottom: 0; }
+.absaufen .ab-errand kbd, .absaufen .ab-keyhint kbd { margin-left: 8px; padding: 0 6px; border: 2px solid currentColor; border-radius: 5px; font: inherit; font-size: 13px; }
+.absaufen .ab-errand-hud { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 60px); width: min(290px, calc(36vw / var(--z))); z-index: 4; font-size: 15px; }
+.absaufen.ab-is-touch .ab-errand-hud { left: auto; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 66px); width: min(250px, calc(34vw / var(--z))); font-size: 14px; padding: 7px 10px 9px; }
+@media (max-height: 500px) { .absaufen.ab-is-touch .ab-errand-hud .ab-small { display: none; } }
+.absaufen .ab-figures-jobs, .absaufen .ab-figures .ab-keyhint { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 14px; opacity: .85; }
+.absaufen .ab-keyhint { text-align: center; font-size: 14px; opacity: .85; margin: 4px 0 0; }
+.absaufen .ab-errand ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.absaufen .ab-errand li .ab-btn { width: 100%; justify-content: space-between; text-align: left; font-size: 14px; line-height: 1.2; padding: 6px 10px 8px; }
+.absaufen .ab-errand li small { display: block; font-size: 11px; opacity: .8; font-weight: 400; }
+@media (max-height: 500px) { .absaufen .ab-errand-hud li small { display: none; } .absaufen .ab-errand-hud li .ab-btn { font-size: 12px; min-height: 36px; padding: 3px 7px 5px; } }

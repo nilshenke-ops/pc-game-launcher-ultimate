@@ -186,6 +186,24 @@ export abstract class WorldShows extends WorldHands {
     c.up.set(0, 1, 0); c.lookAt(head.x, head.y - 0.1, head.z); this.camY = -99; return true;
   }
 
+  /** The part of the screen the lobby panel leaves free, looked up now and then: right edge and lower edge, 0 to 1. */
+  private free = { x: 1, y: 1, at: 0 }; private crewAt = { x: 0, z: 0, d: 0 };
+  /** The whole crew side by side in the free part of the picture, however many they are. */
+  private crewShot(dt: number) {
+    const c = this.camera, b = this.body, wide = c.aspect > 1, f = this.free, at = this.crewAt;
+    if (this.time > f.at) {
+      const r = document.querySelector(".ab-lobby .ab-crew")?.getBoundingClientRect(), all = this.gl.domElement.getBoundingClientRect();
+      f.at = this.time + 0.5; f.x = r && wide ? Math.max(0.3, Math.min(1, (r.left - all.left) / all.width)) : 1; f.y = r && !wide ? Math.max(0.3, Math.min(1, (r.top - all.top) / all.height)) : 1;
+    }
+    let x0 = b.x, x1 = b.x, z = b.z;
+    for (const r of this.remotes.values()) if (r.snaps.length && r.z > 1) { x0 = Math.min(x0, r.x); x1 = Math.max(x1, r.x); z = Math.min(z, r.z); }
+    const tv = Math.tan((c.fov * Math.PI) / 360), th = tv * c.aspect;
+    const d = Math.min(z + 4.2, Math.max(2.6, (x1 - x0 + 1.5) / (2 * th * f.x), 2.3 / (2 * tv * f.y))), x = (x0 + x1) / 2, k = at.d ? Math.min(1, dt * 3) : 1;
+    at.x += (x - at.x) * k; at.z += (z - at.z) * k; at.d += (d - at.d) * k;
+    const sway = Math.sin(this.orbit * 0.25) * 0.25, tx = at.x + (f.x - 1) * th * at.d, ty = b.y + 0.95 - (1 - f.y) * tv * at.d;
+    c.position.set(Math.max(-5.4, Math.min(5.4, tx + sway)), b.y + 1.35, at.z - at.d); c.up.set(0, 1, 0); c.lookAt(tx, ty, at.z);
+  }
+
   protected updateChores(s: GameState | null, now: number, dt: number) {
     this.flashMat.own.uFlash.value = 0.12 + 0.12 * Math.sin(this.time * 4);
     if (!s) return;
@@ -293,16 +311,12 @@ export abstract class WorldShows extends WorldHands {
     if (this.watchShot(dt)) return;
     if (this.isMenuView()) {
       this.orbit += dt;
-      const lobby = s.phase === "lobby", wide = c.aspect > 1, a = Math.sin(this.orbit * 0.25) * (lobby ? 0.12 : 0.4), d = lobby ? (wide ? 3.0 : 3.6) : 4.2;
-      // the figure stands beside the panel, not behind it
-      const side = lobby && wide ? -0.85 : 0, up = lobby ? (wide ? 1.35 : 1.15) : 1.9;
-      const tx = b.x + side, tz = b.z;
-      c.position.set(tx + Math.sin(a) * d, b.y + up, tz - Math.cos(a) * d);
-      if (lobby) { c.position.z = Math.max(-4.3, c.position.z); c.position.x = Math.max(-5.4, Math.min(5.4, c.position.x)); }
-      const dist = Math.hypot(c.position.x - tx, c.position.z - tz);
+      if (s.phase === "lobby") { this.crewShot(dt); return; }
+      const wide = c.aspect > 1, a = Math.sin(this.orbit * 0.25) * 0.4, d = 4.2;
+      c.position.set(b.x + Math.sin(a) * d, b.y + 1.9, b.z - Math.cos(a) * d);
       // on a portrait phone the panel covers the lower two thirds, so the figure moves up
-      this.v.set(tx, b.y + (wide ? (lobby ? 0.95 : 1.0) : 1.95 - Math.tan((c.fov * Math.PI) / 360) * dist), tz);
-      if (!lobby && wide) this.v.addScaledVector(this.v2.set(Math.cos(a), 0, Math.sin(a)), -1.1);
+      this.v.set(b.x, b.y + (wide ? 1.0 : 1.95 - Math.tan((c.fov * Math.PI) / 360) * d), b.z);
+      if (wide) this.v.addScaledVector(this.v2.set(Math.cos(a), 0, Math.sin(a)), -1.1);
       c.up.set(0, 1, 0); c.lookAt(this.v);
       return;
     }

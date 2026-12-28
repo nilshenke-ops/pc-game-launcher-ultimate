@@ -93,6 +93,8 @@ export const TIMING = {
 };
 
 // ───────────────────────── marks ─────────────────────────
+/** The harbour jobs: how many are on offer a day (none of them from the day before), seconds for the one try, how close the parcel must come. The reward in marks is the easy order of the section. */
+export const ERRAND = { options: 3, seconds: 60, reach: 2 };
 export const MARKS = {
   base: [9, 11, 13, 15],
   /** [money / bill, marks per section]; only the best tier counts */

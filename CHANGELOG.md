@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.277.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: Hafenaufträge. Jeden Tag stehen drei zur Wahl („Bring das Paket zum Leuchtturm“, „Hol es am Angelsteg“, „Erst stempeln, dann die Ladenglocke …“). Die Crew führt einen davon aus, mit einem Versuch und Zeitlimit, und bekommt dafür Marken. Aufträge vom Vortag sind nicht dabei.
+
+### Verbessert
+- ABSAUFEN!: Tagesabrechnung und Bordblatt zeigen, mit welcher Taste es weitergeht. Enter und Esc schließen beide.
+- ABSAUFEN!: Die Tagesabrechnung erklärt, was Jobs sind.
+
+### Behoben
+- ABSAUFEN!: In der Lobby standen ab vier Personen Figuren ineinander, und das Fenster verdeckte die anderen. Jede Person hat jetzt ihren eigenen Platz, und das Bild zeigt die ganze Crew neben dem Fenster.
+
 ## 3.276.0 – 2026-12-28
 
 ### Verbessert

@@ -7,13 +7,14 @@ import type { Player, Prop } from "./base";
 import { RoomThings } from "./things";
 
 export abstract class RoomDeck extends RoomThings {
+  protected abstract errandTouch(n: number): void;
   // ───────────────────────── reaching for things ─────────────────────────
   protected abstract onSeat(p: Player): void;
   protected onInteract(p: Player, target: string) {
     if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
     const [kind, id, way] = target.split(":");
-    if (kind === "touch") { const n = Number(id), at = HARBOUR.touch[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); return; }
+    if (kind === "touch") { const n = Number(id), at = HARBOUR.touch[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
     if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
     if (kind === "lift") return this.onLift(p);

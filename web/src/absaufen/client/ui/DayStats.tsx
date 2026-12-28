@@ -1,4 +1,5 @@
 // The end of the day in figures: who is how much up or down, how it went over the round, and the biggest moments.
+import { useEffect, useRef } from "react";
 import type { DayEntry } from "../../shared/protocol";
 import { fmt, gameName, money, short, T } from "../i18n";
 import { useUi } from "../store";
@@ -24,6 +25,23 @@ export function DayOver() {
     </div>
   );
 }
+/** Which keys put this away (on a touch screen one simply taps the button). */
+export function CloseHint() {
+  const touch = useUi((u) => u.touch), pad = useUi((u) => u.pad), t = T.dayStats;
+  return touch ? null : <p className="ab-keyhint" data-testid="close-hint">{fmt(t.cont, { keys: pad ? fmt(t.pad, { a: pad === "ps" ? "✕" : "A" }) : t.keys })}</p>;
+}
+/** Enter or Escape, wherever the focus is. */
+export function Keys({ on }: { on: () => void }) {
+  const last = useRef(on); last.current = on;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Escape") || e.repeat || useUi.getState().film || (e.target as HTMLElement | null)?.matches?.("input, textarea, select")) return;
+      e.preventDefault(); e.stopImmediatePropagation(); last.current();
+    };
+    addEventListener("keydown", key, true); return () => removeEventListener("keydown", key, true);
+  }, []);
+  return null;
+}
 export function DayStats({ onNext }: { onNext: () => void }) {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), t = T.dayStats, log: DayEntry[] = s.day?.log ?? [];
   const sum = (list: DayEntry[]) => list.reduce((a, e) => a + e[2], 0);
@@ -46,7 +64,10 @@ export function DayStats({ onNext }: { onNext: () => void }) {
       <ol className="ab-figures-people">{people.map(({ p, net }) => <li key={p.id} data-testid="day-person" data-net={net} className={`${tone(net)} ${p.id === you ? "ab-me" : ""}`}><Dot color={p.color} size={14} /><span>{p.name}</span><b>{signed(net)}</b></li>)}</ol>
       {big.length ? <ul className="ab-figures-moments">{big.map((e, i) => <li key={i} className={tone(e[2])}><b>{signed(e[2])}</b><span><Dot color={name(e[1])?.color ?? 0} size={10} />{name(e[1])?.name ?? "?"}, {what(e)}</span><time>{clockOf(e[0])}</time></li>)}</ul> : <p className="ab-figures-none">{t.none}</p>}
       <dl>{([[t.total, tables + jobs], [t.tables, tables], [t.jobs, jobs]] as [string, number][]).map(([label, n]) => <div key={label} className={tone(n)}><dt>{label}</dt><dd>{signed(n)}</dd></div>)}</dl>
+      <p className="ab-figures-jobs">{t.jobsWhat}</p>
       <Btn kind="brass" data-testid="day-next" onClick={onNext}>{t.next}</Btn>
+      <CloseHint />
+      <Keys on={onNext} />
     </div>
   );
 }
