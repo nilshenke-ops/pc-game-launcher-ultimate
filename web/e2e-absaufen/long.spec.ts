@@ -86,7 +86,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   await expect(ada.getByTestId("name")).toBeVisible();
   // the door stays shut for her
   await ada.goto(`/#/spiele/absaufen?raum=${code}`); await ada.reload();
-  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); await ada.getByTestId("film-skip").click(); // with a crew the story film comes first
+  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); // turned away: no film
   await expect(ada.getByText(/hat dich aus diesem Raum entfernt|den Raum abgeschlossen/).first()).toBeVisible();
   expect((await state(jonas)).players.length).toBe(2);
   await leaveAll([mia, jonas, ada]);
