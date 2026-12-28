@@ -309,8 +309,8 @@ describe("orders", () => {
 
 describe("feats", () => {
   const got = (g: ReturnType<typeof setup>, i = 0) => g.inbox.get(g.conns[i])!.flatMap((m) => (m.t === "feat" ? [m.id] : []));
-  it("has 56 of them: 42 orders, 5 for chips, 4 endings, 5 secrets", () => {
-    expect(FEATS).toHaveLength(56); expect(new Set(FEATS).size).toBe(56); expect(FEATS.filter((x) => x.startsWith("quest:"))).toHaveLength(42); expect(CHIP_FEATS.map(([, n]) => n)).toEqual([1e6, 1e7, 1e8, 1e9, 1e10]); expect(FEATS.filter(isSecret)).toHaveLength(5);
+  it("has 75 of them: 19 tables, 42 orders, 5 for chips, 4 endings, 5 secrets", () => {
+    expect(FEATS).toHaveLength(75); expect(new Set(FEATS).size).toBe(75); expect(FEATS.filter((x) => x.startsWith("quest:"))).toHaveLength(42); expect(CHIP_FEATS.map(([, n]) => n)).toEqual([1e6, 1e7, 1e8, 1e9, 1e10]); expect(FEATS.filter(isSecret)).toHaveLength(5);
   });
   it("confirms an order that was done, and only then", () => {
     const g = setup(2, { level: levelWith(buildLevel, 0, ["roulette"]) }); g.toHarbour(); g.room.state.quest!.id = "bigfish2"; g.send(0, { t: "quest", take: true }); g.sail(); g.setMoney(1e6); const stake = Math.ceil(g.room.state.bill * 0.3);

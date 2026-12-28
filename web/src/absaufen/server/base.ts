@@ -22,7 +22,7 @@ export interface Player {
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
   police: boolean; hook: boolean; free: boolean; fizzUntil: number; cameraUntil: number; singHit: number; ratAt: number;
-  carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; /** wins at each kind of table on this trip */ gameWins: Partial<Record<GameId, number>>; askedAt: number;
+  carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; /** when the last thing that changes a payout was used */ usedAt: { police: number; hook: number; camera: number; fizz: number }; /** wins at each kind of table on this trip */ gameWins: Partial<Record<GameId, number>>; askedAt: number;
 }
 export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** bites or sips left of a snack */ left?: number; /** ticks without moving */ still?: number }
 export interface Snap { at: number; money: bigint; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }

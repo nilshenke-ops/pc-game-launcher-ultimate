@@ -290,7 +290,7 @@ export class Stage {
     this.own.push(tex, sheet.geometry, sheet.material, post.geometry, post.material);
   }
 
-  private clear() {
+  private clear() { for (const t of this.tags) t.dispose(); this.tags = [];
     this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();

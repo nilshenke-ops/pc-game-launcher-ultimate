@@ -8,6 +8,7 @@ import { baseReset, type ActionData, type GameCtx, type Table } from "./games/ty
 import { RoomBase, type Player } from "./base";
 import { payout } from "./payout";
 
+const DRAWN_FIRST = new Set<GameId>(["slots", "roulette", "helm", "cannon", "crabs", "dice", "baccarat", "plinko", "keno", "depth"]);
 export abstract class RoomTables extends RoomBase {
   protected ctx(): GameCtx { return this.ctxAt(); }
   protected ctxAt(table?: string): GameCtx {
@@ -62,10 +63,13 @@ export abstract class RoomTables extends RoomBase {
 
   protected settle(t: TableState, bet: BetInfo, factor: number, tags: string[]) {
     const st = this.st, p = this.players.get(bet.pid), up = st.upgrades;
-    const camera = p && [...this.players.values()].find((c) => c.cameraUntil > this.now && (this.opts.noRange || this.dist(c, p) <= ITEMS.cameraRange));
+    // These games draw at the start, and the browsers are told so that wheel, reels and crabs run to the right place. Whatever is
+    // used after that counts from the next game on: nobody can look first and insure afterwards.
+    const inTime = (x: Player | undefined, k: keyof Player["usedAt"]) => !DRAWN_FIRST.has(t.game) || !x || x.usedAt[k] <= t.startedAt;
+    const camera = p && [...this.players.values()].find((c) => c.cameraUntil > this.now && inTime(c, "camera") && (this.opts.noRange || this.dist(c, p) <= ITEMS.cameraRange));
     const r = payout(bet.amount, factor, {
-      hook: p?.hook, fizz: !!p && p.fizzUntil > this.now, camera: !!camera, hubris: up.hubris, amp: up.amp, mic: p ? this.song(p) : 0,
-      happy: st.happyGame === t.id && st.happyUntil > this.now, figure: !!p && this.shielded(p), police: p?.police, insure: up.insure, free: bet.free,
+      hook: p?.hook && inTime(p, "hook"), fizz: !!p && p.fizzUntil > this.now && inTime(p, "fizz"), camera: !!camera, hubris: up.hubris, amp: up.amp, mic: p ? this.song(p) : 0,
+      happy: st.happyGame === t.id && st.happyUntil > this.now, figure: !!p && this.shielded(p), police: p?.police && inTime(p, "police"), insure: up.insure, free: bet.free,
     });
     bet.paid = r.paid;
     if (r.paid > 0) this.book(bet.pid, t.game, r.paid, `pay:${t.id}:${bet.pid}:${bet.pick}:${t.startedAt}:${this.ledger.nextId("p")}`);

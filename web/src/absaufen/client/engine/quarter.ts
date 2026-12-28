@@ -2,6 +2,7 @@
 // four houses with a station each, the way over the roofs, the lighthouse, the fish stall, the can stall, the houseboats and
 // the town behind. All original shapes; no text, the houses are told apart by their colour and the thing on their roof.
 import { HARBOUR, HOUSES, RESIDENTS, ROOFWAY, type House } from "../../shared/level";
+import * as THREE from "three";
 import type { Kit } from "./kit";
 
 const W = "#FFF2DC", WOOD = "#8A5232", DARK = "#5A3522", GOLD = "#FFC53A", INK = "#17303C", CORAL = "#FF6B57", SEA = "#18A999", STONE = "#8E8494";
@@ -162,9 +163,9 @@ function house(k: Kit, h: House, sign: (x: number, y: number, z: number) => void
   k.box(h.door + 0.5, 0.07, 0.5, mid, 0.02, h.z1 + 0.2, "#A89BA6"); // the doorstep
   // striped awning with a scalloped edge, on two brass rods
   const strips = Math.round((h.door + 0.4) / 0.4), aw = (h.door + 0.4) / strips;
-  for (let i = 0; i < strips; i++) { const x = a - 0.2 + (i + 0.5) * aw, col = i % 2 ? W : tone(h.roof, 1.5); k.box(aw, 0.05, 1.05, x, h.h - 0.6, h.z1 + 0.46, col, "matte", 0.36).cyl(aw / 2, aw / 2, 0.035, x, h.h - 0.8, h.z1 + 0.96, col, "matte", 14, Math.PI / 2); }
-  k.cyl(0.03, 0.03, h.door + 0.44, mid, h.h - 0.77, h.z1 + 0.95, GOLD, "brass", 8, 0, 0, Math.PI / 2);
-  for (const s of [-1, 1]) k.cyl(0.02, 0.02, 1.02, mid + s * (h.door / 2 + 0.2), h.h - 0.92, h.z1 + 0.5, GOLD, "brass", 6, Math.PI / 2 - 0.3);
+  for (let i = 0; i < strips; i++) { const x = a - 0.2 + (i + 0.5) * aw, col = i % 2 ? W : tone(h.roof, 1.5); k.box(aw, 0.05, 1.2, x, h.h - 0.66, h.z1 + 0.5, col, "matte", 0.55).box(aw, 0.12, 0.035, x, h.h - 1.02, h.z1 + 1.01, col).add(new THREE.CylinderGeometry(aw / 2, aw / 2, 0.035, 14, 1, false, -Math.PI / 2, Math.PI), col, x, h.h - 1.08, h.z1 + 1.01, "matte", Math.PI / 2); }
+  k.cyl(0.03, 0.03, h.door + 0.44, mid, h.h - 0.97, h.z1 + 0.98, GOLD, "brass", 8, 0, 0, Math.PI / 2);
+  for (const s of [-1, 1]) k.cyl(0.02, 0.02, 1.06, mid + s * (h.door / 2 + 0.2), h.h - 1.0, h.z1 + 0.5, GOLD, "brass", 6, Math.PI / 2);
   // a lantern on each side of the door
   for (const x of [a - 0.24, c + 0.24]) if (x > h.x0 + 0.15 && x < h.x1 - 0.15) k.box(0.05, 0.05, 0.2, x, 2.32, h.z1 + 0.12, INK).cyl(0.07, 0.09, 0.2, x, 2.16, h.z1 + 0.22, LIGHT, "glow", 6).cyl(0.02, 0.12, 0.1, x, 2.31, h.z1 + 0.22, INK, "matte", 6).cyl(0.09, 0.07, 0.04, x, 2.05, h.z1 + 0.22, INK, "matte", 6);
   // cornice with little blocks under it, a gutter and its pipe

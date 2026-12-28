@@ -21,7 +21,7 @@ export type Mood = "calm" | "happy" | "sad" | "scared";
 /** The parts of the suit that decide how the figure looks. */
 /** A guest's hat as a hat of your own: the right way round and as big as a helmet needs it. */
 const guestHats = new Map<number, THREE.BufferGeometry>();
-function guestHat(n: number) { let g = guestHats.get(n); if (!g) { g = stolenHat(n).clone().rotateY(Math.PI).scale(1.35, 1.35, 1.35).translate(0, 0.5, 0); guestHats.set(n, g); } return g; }
+function guestHat(n: number) { let g = guestHats.get(n); if (!g) { g = stolenHat(n).clone().rotateY(Math.PI).scale(1.35, 1.35, 1.35).translate(0, 0.36, 0); guestHats.set(n, g); } return g; }
 export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper" | "bare">>;
 /** Stands for "nothing": without normals three would build a flat-shaded variant that our shader does not support. */
 const EMPTY = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Array(9).fill(0), 3)).setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
