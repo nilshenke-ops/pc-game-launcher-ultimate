@@ -1,26 +1,24 @@
 {
-  "version": "3.279.0",
+  "version": "3.279.1",
   "date": "2026-12-28",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.0/PCGameLauncherCompanion.exe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion.exe",
   "size": 190437602,
-  "sha256": "bfeb129eac5e729359e181bb0ff67f303d585afbd00b11b1de823cae1cebe493",
+  "sha256": "921786d29e759f2994588f75419f852c56cff3d470adc872f4d2b67a9de8e920",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.279.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.0/PCGameLauncherCompanion-3.279.0-win-x64.zip",
-    "size": 165823752,
-    "sha256": "10d1b3d48dbf537528485841e5aa4fecebea925a54ff924f989b944b9a759e44"
+    "fileName": "PCGameLauncherCompanion-3.279.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion-3.279.1-win-x64.zip",
+    "size": 165826974,
+    "sha256": "e3dc6cc3b07d72f5d6058c9c25cea089e03dcffe50345152fb150623f5cc44b4"
   },
-  "notes": "ABSAUFEN!: Das Spiel gibt es als eigenes Windows-Programm. Der Download steht im Spiel unter „Herunterladen“ und klappt aus Opera, jedem anderen Browser und dem Nexus Gaming Hub. Eine Datei mit 1 MB richtet sich selbst ein, legt Symbole auf den Desktop und ins Startmenü und lässt sich in den Windows-Einstellungen wieder entfernen. · ABSAUFEN!: Automatische Updates. Das Programm lädt neue Fassungen im Hintergrund und prüft sie. Das Spiel übernimmt neue Versionen auch im Browser von selbst, aber nur im Menü und nie mitten in einer Fahrt. · ABSAUFEN!: Neues Logo, ein Kasino-Chip, der zugleich Rettungsring ist, mit dem sinkenden Dampfer darin.",
+  "notes": "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Das Spiel gibt es als eigenes Windows-Programm. Der Download steht im Spiel unter „Herunterladen“ und klappt aus Opera, jedem anderen Browser und dem Nexus Gaming Hub. Eine Datei mit 1 MB richtet sich selbst ein, legt Symbole auf den Desktop und ins Startmenü und lässt sich in den Windows-Einstellungen wieder entfernen.",
-      "ABSAUFEN!: Automatische Updates. Das Programm lädt neue Fassungen im Hintergrund und prüft sie. Das Spiel übernimmt neue Versionen auch im Browser von selbst, aber nur im Menü und nie mitten in einer Fahrt.",
-      "ABSAUFEN!: Neues Logo, ein Kasino-Chip, der zugleich Rettungsring ist, mit dem sinkenden Dampfer darin."
+    "neu": [],
+    "verbessert": [
+      "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows"
     ],
-    "verbessert": [],
     "behoben": []
   },
-  "signature": "2Q3NYbmsqtatgOORX6NaOMu1tH/7SOiAyleH2sDmvOCw/eQnImICjp4tPXZWHBtRY3UOEoc14m2TzbyHkpHqpQ=="
+  "signature": "jD5m5Ag7Hb6ZacJ88nAP9DNl57GF80iTISq9J0dzeKORKBGwf3fA6S6OYB6TqILrtx2TwV0W2MxptmWMIq3UjA=="
 }

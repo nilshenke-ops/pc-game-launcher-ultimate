@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.279.1",
+    "date": "2026-12-28",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion.exe",
+    "size": 190437602,
+    "sha256": "921786d29e759f2994588f75419f852c56cff3d470adc872f4d2b67a9de8e920",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.279.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.279.1/PCGameLauncherCompanion-3.279.1-win-x64.zip",
+      "size": 165826974,
+      "sha256": "e3dc6cc3b07d72f5d6058c9c25cea089e03dcffe50345152fb150623f5cc44b4"
+    },
+    "notes": "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows"
+      ],
+      "behoben": []
+    },
+    "signature": "jD5m5Ag7Hb6ZacJ88nAP9DNl57GF80iTISq9J0dzeKORKBGwf3fA6S6OYB6TqILrtx2TwV0W2MxptmWMIq3UjA=="
+  },
+  {
     "version": "3.279.0",
     "date": "2026-12-28",
     "channel": "stable",
@@ -1399,32 +1423,5 @@
       "behoben": []
     },
     "signature": "Jbx3lg3f3OGxURoUiHoIPuPqj7Bj521DjADEVuaEOegpvESOb29zwv2IVD6737B4ICh0IMn2Jm6GNSLEniVh6Q=="
-  },
-  {
-    "version": "3.229.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion.exe",
-    "size": 141605567,
-    "sha256": "4ab3a674e8fcf9ade9eb31ec50ffc2e5045ddab4a516a2d6ec548b0186a247cd",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.229.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.229.0/PCGameLauncherCompanion-3.229.0-win-x64.zip",
-      "size": 135755744,
-      "sha256": "0a7f3db1f3cda13ba3b8393443c29c0ec32ea5560175d97513b708085373541b"
-    },
-    "notes": "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar. · **NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand.",
-    "changes": {
-      "neu": [
-        "**NULLPEGEL – Weiterspielen:** Wer ausgeschaltet ist, kann als Bot des eigenen Teams weitermachen (E, RB / R1 oder Knopf). Nach der Runde bekommt der Bot seine Ausrüstung zurück. Im eigenen Spiel abschaltbar.",
-        "**NULLPEGEL – Waffenhand:** Mit H wechselt die Waffe zwischen rechter und linker Hand."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "**NULLPEGEL – Werft:** Metalltüren sehen jetzt wie Stahlblech aus, nicht mehr fleckig."
-      ]
-    },
-    "signature": "zurOmJzM0WDejWwwsCbNOqC8u/N+poXGd7ZGKWB8ahqsOkNZPUsGg5eJuWKsVX0yQmajirFEHDCHstBzi/Xz6w=="
   }
 ]
