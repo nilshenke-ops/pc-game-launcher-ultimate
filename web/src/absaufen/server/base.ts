@@ -4,6 +4,7 @@ import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
+import { AIR_LEFT } from "../shared/balance";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
 import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
@@ -16,7 +17,7 @@ export const DT = 1 / TICK_HZ;
 export interface Player {
   id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** seconds of breath used up */ breath: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
   carrying: string; goneAt: number;
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
@@ -73,7 +74,7 @@ export abstract class RoomBase {
   /** real people aboard, asleep or not */
   protected get crew() { let n = 0; for (const p of this.players.values()) if (!p.pub.bot) n++; return n; }
   protected awake(): string[] { return this.awakePlayers().map((p) => p.id); }
-  protected everybody(list: string[]) { const a = this.awake(); return a.length > 0 && a.every((id) => list.includes(id)); }
+  protected everybody(list: string[]) { const a = this.awake().filter((id) => !this.players.get(id)?.pub.out); return a.length > 0 && a.every((id) => list.includes(id)); }
   protected near(p: Player, x: number, y: number, z: number, r: number) {
     return this.opts.noRange || (Math.hypot(p.body.x - x, p.body.z - z) <= r && Math.abs(p.body.y - y) < 2.2);
   }
@@ -88,6 +89,23 @@ export abstract class RoomBase {
   /** One person carries slowly; two are as quick as without a load. */
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 
+  /** Everybody gets their breath back and stands up again: a new place, a new try. */
+  protected revived() { for (const p of this.players.values()) { if (p.pub.out) p.ragdollUntil = 0; p.breath = 0; delete p.pub.out; delete p.pub.air; } }
+  /** Whoever keeps the head under water runs out of breath and is out for the rest of the round. */
+  protected breathe(dt: number) {
+    let lost = false;
+    for (const p of this.players.values()) {
+      if (p.pub.out) { p.ragdollUntil = this.now + 60; continue; }
+      const under = this.water(hallOf(p.body.y)) - p.body.y > AIR_LEFT.under && !p.pub.asleep, full = p.bootsUntil > this.now ? AIR_LEFT.boots : AIR_LEFT.seconds;
+      p.breath = Math.max(0, p.breath + (under ? dt : -dt * AIR_LEFT.refill));
+      const air = p.breath > 0 ? Math.max(0, Math.ceil((1 - p.breath / full) * 12) / 12) : undefined;
+      if (air !== p.pub.air) { if (air === undefined) delete p.pub.air; else p.pub.air = air; this.dirty = true; }
+      if (p.breath < full) continue;
+      this.release(p); this.drop(p); p.pub.out = true; delete p.pub.air; p.ragdollUntil = this.now + 60; p.emote = ""; lost = true;
+      this.fx("tumble", { pid: p.id }); this.note("note.drowned", { name: p.pub.name }, "bad"); this.dirty = true;
+    }
+    return lost;
+  }
   /** Water surface in one hall (world height). */
   water(hall = 0): number {
     if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);

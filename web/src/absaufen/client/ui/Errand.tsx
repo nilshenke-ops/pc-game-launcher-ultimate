@@ -32,7 +32,7 @@ export function ErrandCard({ walking }: { walking?: boolean }) {
   if (!e) return null;
   return (
     <div className={`ab-errand ab-errand-${e.state} ${walking ? "ab-errand-hud" : ""}`} data-testid="errand" data-state={e.state} role="status">
-      <h3>{t.title}</h3>
+      <h3>{open ? t.title : t.title.split(/[:：]/)[0]}</h3>
       {open ? <>
         <p className="ab-small">{t.once} {fmt(t.pay, { n: e.reward })}</p>
         <ul>{e.options.map((id, i) => <li key={id}>

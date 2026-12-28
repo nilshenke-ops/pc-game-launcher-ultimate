@@ -506,3 +506,12 @@
 .absaufen .ab-errand li .ab-btn { width: 100%; justify-content: space-between; text-align: left; font-size: 14px; line-height: 1.2; padding: 6px 10px 8px; }
 .absaufen .ab-errand li small { display: block; font-size: 11px; opacity: .8; font-weight: 400; }
 @media (max-height: 500px) { .absaufen .ab-errand-hud li small { display: none; } .absaufen .ab-errand-hud li .ab-btn { font-size: 12px; min-height: 36px; padding: 3px 7px 5px; } }
+.absaufen .ab-job > .ab-job-how { margin: 6px 0 0; font-size: 17px; } .absaufen .ab-job.ab-slip > .ab-job-how { color: inherit; } .absaufen .ab-job > .ab-job-why { font-size: 13px; font-weight: 500; opacity: .85; }
+.absaufen .ab-job .ab-drop { animation: ab-drop .32s ease-in both; } @keyframes ab-drop { 30% { transform: translate(calc(var(--x) * .7), -8px); opacity: 1; } to { transform: translate(var(--x), 62px) scale(1); opacity: 0; } }
+@media (max-height: 460px) { .absaufen .ab-job > .ab-job-how { font-size: 14px; margin: 2px 0 0; } .absaufen .ab-job > .ab-job-why { display: none; } }
+/* computer players, and the captain's card when somebody drops out */
+.absaufen .ab-bots small { display: block; font-size: 13px; font-weight: 400; opacity: .8; } .absaufen .ab-bots .ab-seg button { min-width: 38px; } .absaufen .ab-crew .ab-bots { display: grid; gap: 6px; }
+.absaufen .ab-lost { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: 24%; width: min(290px, calc(40vw / var(--z))); padding: 11px 14px 13px; background: var(--deep); color: var(--cream); border: 3px solid var(--coral); border-radius: 15px; z-index: 13; pointer-events: auto; } .absaufen .ab-lost p { margin: 0 0 7px; }
+.absaufen .ab-air { position: absolute; left: 50%; bottom: 23%; transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; z-index: 5; color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
+.absaufen .ab-air span { display: flex; gap: 6px; } .absaufen .ab-air i { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(14, 59, 67, .6); } .absaufen .ab-air i.ab-on { background: radial-gradient(circle at 34% 30%, #fff 0 14%, #BFEDEA 16% 60%, #7FC4C0 100%); } .absaufen .ab-air.ab-low b { color: #FFB9A3; } .absaufen .ab-air.ab-low i.ab-on { animation: ab-gasp .5s ease-in-out infinite alternate; } @keyframes ab-gasp { to { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .absaufen .ab-air i.ab-on, .absaufen .ab-job .ab-drop { animation: none !important; } .absaufen .ab-job .ab-drop { opacity: 0; } }

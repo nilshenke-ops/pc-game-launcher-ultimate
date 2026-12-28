@@ -46,7 +46,7 @@ export abstract class RoomThings extends RoomCrowd {
   protected onSnack(p: Player, i: number) {
     const d = this.level.decor[i], kind = d && snackFrom(d.model);
     if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
-    const lying = this.props.filter((o) => isSnack(o.kind));
+    const lying = this.props.filter((o) => isSnack(o.kind) && o.kind !== "glass");
     if (lying.length >= SNACK_MAX) { const old = lying.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
     const o = this.prop(kind, p.body.x, p.body.y + 1, p.body.z); o.left = SNACKS[kind].bites; this.props.push(o);
     o.held = p.id; p.carrying = o.id; this.fx(kind === "popbag" ? "popcorn" : "pickup", { pid: p.id, n: 1 });

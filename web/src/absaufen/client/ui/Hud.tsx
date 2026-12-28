@@ -5,7 +5,7 @@ import { questById, questInPercent } from "../../shared/quests";
 import { clock, featText, fmt, gameName, happyBonus, money, till, questText, short, T, taskText, thing } from "../i18n";
 import { useCaps, walkKeys } from "../keys";
 import { settings, useSettings } from "../settings";
-import { me, setUi, ui, useUi, walks } from "../store";
+import { canWatch, me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
 import { FLOOD } from "../../shared/balance";
 import { FINALE_Y, hallOf } from "../../shared/level";
@@ -150,9 +150,16 @@ function Captions() {
   return <ul className="ab-captions" data-testid="captions" aria-live="polite">{live.map((c) => <li key={c.id}>{c.side === -1 && <i>◄</i>}{c.side === 2 && <i>▼</i>}{c.text}{c.side === 1 && <i>►</i>}</li>)}</ul>;
 }
 
+/** Bubbles that burst one by one while the head is under water. */
+function Air() {
+  const air = useUi((u) => me(u)?.air);
+  if (air === undefined) return null;
+  return <div className={`ab-air ${air < 0.4 ? "ab-low" : ""}`} role="meter" aria-label={T.prompts.air} aria-valuenow={Math.round(air * 100)} aria-valuemin={0} aria-valuemax={100} data-testid="air"><b>{T.prompts.air}</b><span>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < Math.ceil(air * 6) ? "ab-on" : ""} />)}</span></div>;
+}
 function Prompt() {
   const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, cap = useCaps(), key = cap("use");
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
+  if (me(u)?.out) return state.phase === "round" ? <p className="ab-prompt" data-testid="drowned"><b>{T.prompts.drowned}</b><span>{canWatch(u) ? T.prompts.drownedWatch : ""}</span></p> : null;
   if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{cap("jump")}</kbd>}<b>{T.prompts.getup}</b></p>;
   if (u.job) return <Job />;
   if (choreHold) return <ChoreBar />;
@@ -267,6 +274,7 @@ export function Hud() {
       {moving && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
       <Captions />
       <Prompt />
+      <Air />
       {moving && <Items />}
       {talking && <Talking />}
       {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}

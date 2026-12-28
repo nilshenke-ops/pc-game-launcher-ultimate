@@ -21,6 +21,7 @@ import { language, reloadProfile, settings, useSettings } from "./settings";
 import { useTextSize } from "./textsize";
 import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
+import { Lost } from "./ui/Crew";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
 import { Ask, Chat, EmoteWheel, NetNotice, PictureNotice } from "./ui/Overlays";
@@ -174,7 +175,7 @@ export default function Absaufen() {
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
-          <Hud /><FeatCard /><Watch />
+          <Hud /><Lost /><FeatCard /><Watch />
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}

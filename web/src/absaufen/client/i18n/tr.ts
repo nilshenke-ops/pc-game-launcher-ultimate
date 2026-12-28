@@ -48,7 +48,7 @@ export const tr: Texts = {
     nogl: "Tarayıcın 3D gösteremiyor (WebGL 2). Tarayıcını güncelle ya da donanım hızlandırmayı aç.",
     assets: "Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.", reload: "Yenile",
   },
-  crewTools: { open: "Yönet: {name}", captain: "Kaptan yap", kick: "Çıkar", kickSure: "Evet, çıkar", kickText: "{name} bu bağlantıyla geri dönemez.", lock: "Odayı kilitle: yeni kimse giremez", locked: "Oda kilitli." },
+  crewTools: { lost: "{name} bağlantısını kaybetti.", lostHint: "Yeri boş kalır. Geri gelen otomatik olarak devam eder.", wait: "Bekle", open: "Yönet: {name}", captain: "Kaptan yap", kick: "Çıkar", kickSure: "Evet, çıkar", kickText: "{name} bu bağlantıyla geri dönemez.", lock: "Odayı kilitle: yeni kimse giremez", locked: "Oda kilitli." },
   gfx: {
     title: "Görüntü yeniden başlıyor", text: "Tarayıcın 3D görüntüyü bıraktı. Hemen dönecek, yerin duruyor.",
     failed: "3D görüntü açılmıyor", help: "Diğer sekmeleri ve uygulamaları kapatıp yeniden dene. İşe yaramazsa sayfayı yenile.", retry: "Yeniden dene",
@@ -197,6 +197,7 @@ export const tr: Texts = {
   },
   chores: { bottles: "Şişeleri düzenle", leak: "Sızıntıyı kapat", crabfeed: "Yengeçleri besle", porthole: "Lombozu sil", coal: "Kömür at", glasses: "Bardakları taşı", pipes: "Boruları çevir", freight: "Yükü ayır", safe: "Kasayı yukarı çek" },
   job: {
+    why: "Her doğru hareket bir noktayı doldurur. Hepsi dolunca ücret kasaya girer.",
     names: ["Sol", "Yukarı", "Sağ", "Aşağı", "Şimdi!"], stop: "Bırak", slip: "Iska! Nefes al …", empty: "boş", full: "dolu",
     how: {
       bottles: "Dolu şişeler sağa, boşlar sola", porthole: "Lekeye doğru sil", freight: "Aynı işaretli sandığa: sol, orta (yukarı) ya da sağ",
@@ -256,6 +257,8 @@ export const tr: Texts = {
   quarter: { paper: "Liman Postası", head: "{names}: fatura ödendi!", names: ["Balıkçı Ebba", "Fenerci Piet", "Yaşlı denizci Knut", "Jette"], lines: [["Bugünün balığı. Dün daha da tazeydi.", "Balık mı tutacaksın? Rıhtımda. Şamandıra dalınca çek.", "Müren benden hiç almaz. Balıkları şahsen tanıyormuş."], ["Her feneri ben yakarım. Yazıhanedekinin parasını o ödemez.", "Batıdaki sandıklardan dama çıkılır. Ben bir şey demedim.", "Faturasını ödeyene burada herkes selam verir."], ["Deniz fenerinin altında oturur. Rutubetli ama vergisi düşük.", "Üç geminin battığını gördüm. Hepsinde kumarhane vardı.", "Martı şapkanı alırsa bekle. Çabuk sıkılır."], ["Potaya at! İki kişi olunca sesi iki kat.", "Batıdaki kutuların hepsi asla devrilmez. Benden söylemesi.", "Tahterevallide hafif olan uçar. İki kişi deneyin."]] },
   prompts: { neighbour: "{name} ile konuş", cast: "Oltayı at", pullIn: "Şimdi çek!", waitFish: "Bekle… (toplamak için bas)", snack: { popbag: "Patlamış mısır al", soda: "Limonata doldur", pretzel: "Bir pretzel al" }, eat: "Ye", drink: "İç", letGo: "{name} elini bırak", pull: "{name} ile el ele tutuş", pressPut: "{name} prese oturt", take: "{item} al", guestLift: "Konuğu kaldır", guestHat: "Şapkayı çal",
     table: "Oyna: {game}", pickup: "Al: {item}", prop: "Al", horn: "Korna çal", getup: "Kalk", throw: "Fırlat", putdown: "Bırak", player: "Taşı: {name}", drop: "Bırak: {name}", give: "{name} için ver: {item}", eel: "Limiti yükselt", bell: "Kapanış çanını çal", bellHint: "Herkes çalınca tur biter ({a} / {b})", stow: "Cebe koy",
+    air: "Hava", drowned: "Boğuldun! Yarın geri geleceksin.", drownedWatch: "O zamana kadar diğerlerini izle.",
+    sit: "Otur", sitHint: "Kalkmak için yürümen yeterli.",
     touch: ["Damga bas", "Dükkân zilini çal", "Şapka askısını döndür", "Vanayı aç"], office: "Bayan Müren'le konuş", shelf: "{item}, {n} mark", shelfBack: "Geri bırak: {item}", till: "Öde: {n} mark", tillEmpty: "Dükkâna bak", wardrobe: "Kıyafet sandığını aç", press: "Rehin presi", board: "İlanları oku", boat: "Bota bin", outBoat: "İn", toys: { helm: "Başlık", cushion: "Minder", die: "Dev zar", tophat: "Silindir şapka", tray: "Tepsi", pot: "Bitki", chair: "Sandalye", glass: "Gazoz", popbag: "Patlamış mısır", ball: "Top", crate: "Kasa", bottle: "Şişe", suitcase: "Kaçak yolcuyu yakala" },
     lift: "Asansör: {hall}", liftCall: "Asansörü çağır", secretWall: "Oynak duvarı it", secretHint: "içi boş gibi", secretChest: "Sandığı aç",
     click: "Etrafa bakmak için görüntüye tıkla", clickTouch: "Solda yürü, sağda kaydır",
@@ -263,7 +266,7 @@ export const tr: Texts = {
   ask: { title: "{name} sana rehin zıpkını doğrultuyor", text: "Şu parçayı veriyor musun: {part}? Faturanın en çok {amount} kadarını karşılar.", yes: "Evet, al", no: "Hayır, o benim", left: "{n} sn" },
   notes: { "note.mateNo": "{name} istemiyor: burada çok düşünmek gerek.", "note.morayCall": "Bayan Müren arıyor: {amount} eksik", "note.bouncer": "Kapıcılar {name} için geliyor!", "note.flood3": "Şimdi makine salonu da doluyor",
     "note.fish0": "{name} gümüş bir ringa tuttu.", "note.fish1": "{name} eski bir çizme tuttu. Hâlâ ılık.", "note.fish2": "{name} içi boş bir şişe tuttu.", "note.fish3": "{name} bir denizyıldızı tuttu. El sallıyor.", "note.fishEarly": "Erken çektin. Kanca boş.", "note.fishGone": "Geç kaldın. Yem gitmiş.", "note.netTop": "Ağın en tepesindesin!", "note.roofEnd": "Bütün kalasları sonuna kadar geçtin!", "note.hoop": "Basket! {n}. sayı", "note.cans": "Bütün kutular devrildi!", "note.gull": "Bir martı {name} adlı dalgıcın şapkasını çaldı!", "note.hatsBack": "Martı şapkalarınızı bırakıyor", "note.back": "{name} geri döndü", "note.joined": "{name} gemiye bindi", "note.asleep": "{name} uyuyakaldı (bağlantı koptu)",
-    "note.captain": "Kaptan şapkası artık {name} başında", "note.kicked": "{name} gemiden ayrıldı", "note.locked": "Oda kilitli", "note.unlocked": "Oda yeniden açık",
+    "note.drowned": "{name} havasız kaldı ve bugünlük oyun dışı", "note.allDrowned": "Herkes boğuldu! Artık kasadaki para geçerli", "note.captain": "Kaptan şapkası artık {name} başında", "note.kicked": "{name} gemiden ayrıldı", "note.locked": "Oda kilitli", "note.unlocked": "Oda yeniden açık",
     "note.lifebuoy": "Can simidi! Kasa boş ama hâlâ yüzüyorsunuz.", "note.hook": "Çift olta! {name} fazlasını çekiyor", "note.police": "Poliçe bir kısmını geri veriyor: {name}",
     "note.broke": "Kasa boş. Mercan rengi noktalarda ufak işler var.", "note.won": "{name} kazandı: {amount} ({game})", "note.lost": "{name} kaybetti: {amount} ({game})", "note.bet": "{name} bahis koydu: {amount} ({game})", "note.betPick": "{name} bahis koydu: {amount}, {pick}",
     "note.betAll": "{name} HEPSİNİ koyuyor ({amount}): {game}", "note.chore": "{name}: {chore}, artı {amount}", "note.task": "Tamam: {task}", "note.saved": "{name} geri aldı: {amount}",
@@ -311,7 +314,7 @@ export const tr: Texts = {
     photoBy: "Fotoğraf: {name}, karede {amount}", photoAuto: "En büyük kazanç, güverte gazetesinin objektifinden", photoFar: "En iyi fotoğrafı {name} çekti. O kişinin cihazında kalır.", photoNone: "Fotoğraf yok. Su altı kamerası işe yarar.", open: "Gazeteyi oku",
   },
   watch: { who: "İzlediğin kişi: {name}", next: "Sonraki kişi", stop: "Bana dön", start: "Mürettebatı izle", one: "İzle", hint: "{key}: sonraki kişi, hareket: geri dön" },
-  settings: { matesHint: "“Buraya!” deyince eşya getirir, az para koyar veya seni taşırlar. El sallayınca geri gelirler.", mates: "Tek başına oynarken iki yoldaş", grain: "Film greni", slant: "Eğik yüzey keskinliği", wheel: "Fare tekeri: bahis hızı", simples: ["Yalnız telefon", "Açık", "Kapalı"], simpleHint: "Cihazdaki düğmeler yerine küçük bir pencere", simple: "Masalarda basit kontrol",
+  settings: { matesHint: "Masalarda kendileri oynarlar. Çağırınca eşya getirir ya da seni taşırlar.", mates: "Bilgisayar oyuncuları", grain: "Film greni", slant: "Eğik yüzey keskinliği", wheel: "Fare tekeri: bahis hızı", simples: ["Yalnız telefon", "Açık", "Kapalı"], simpleHint: "Cihazdaki düğmeler yerine küçük bir pencere", simple: "Masalarda basit kontrol",
     title: "Ayarlar", resume: "Oyuna dön", music: "Müzik", effects: "Efektler", voices: "Sesler", mouse: "Bakış: hassasiyet", fov: "Görüş alanı", quality: "Kalite", language: "Dil",
     qualities: { auto: "Otomatik", low: "Sade", medium: "Orta", high: "Güzel" }, shake: "Daha az sarsıntı", easyJobs: "Kolay işler: yalnızca basılı tut", colorAid: "Sembollü renk yardımı", invert: "Bakış: yukarı ve aşağıyı değiştir", showTime: "Süreyi göster", mild: "Rehin parçaların etkisi daha hafif",
     voice: "Sesli sohbet", voiceOff: "Kapalı. Mikrofonun çalışmıyor.", voiceOn: "Açık. Konuşmak için {key} tuşunu basılı tut. Diğerleri seni 14 metreye kadar duyar.", voiceEnable: "Mikrofonu aç", voiceDisable: "Kapat",

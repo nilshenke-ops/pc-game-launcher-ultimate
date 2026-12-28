@@ -31,6 +31,11 @@ export abstract class WorldShows extends WorldHands {
       for (const h of this.hist) h.seq = -1;
       return;
     }
+    if (m.fx === "sit") {
+      this.sound.play("seat", you ? null : at, { gain: 0.5 });
+      if (you) { const d = this.level.decor[m.n ?? -1]; if (d) this.input.yaw = d.rot + Math.PI; this.myEmote = "sit"; this.myEmoteUntil = this.time + EMOTE_TIME.sit; if (!settings().hintsSeen.includes("sit")) { settings().set({ hintsSeen: [...settings().hintsSeen, "sit"] }); pushNote(T.prompts.sitHint, "info"); } }
+      return;
+    }
     if (m.fx === "cast" || m.fx === "bite" || m.fx === "reel") { this.onLine(m.fx, m.pid!); return; }
     if (m.fx === "gull_hat") {
       const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); this.scene.add(mesh);

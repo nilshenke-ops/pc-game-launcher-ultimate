@@ -1,6 +1,7 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
-import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
+import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EMOTE_TIME, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
 import { CANS, HARBOUR, hallOf, TABLE_SOLID } from "../shared/level";
+import { placesOn } from "../shared/guests";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
 import type { Player, Prop } from "./base";
@@ -8,6 +9,14 @@ import { RoomThings } from "./things";
 
 export abstract class RoomDeck extends RoomThings {
   protected abstract errandTouch(n: number): void;
+  /** Onto a chair, sofa or stool: the nearest place nobody has. Walking off is getting up. */
+  private onSit(p: Player, i: number) {
+    const d = this.level.decor[i]; if (!d || p.carriedBy.length || this.riding() || !this.near(p, d.x, d.y, d.z, 2.6)) return;
+    const free = placesOn(d).filter((s) => ![...this.players.values()].some((q) => q !== p && Math.hypot(q.body.x - s.x, q.body.z - s.z) < 0.45 && Math.abs(q.body.y - s.y) < 0.8));
+    const at = free.sort((a, b) => Math.hypot(a.x - p.body.x, a.z - p.body.z) - Math.hypot(b.x - p.body.x, b.z - p.body.z))[0];
+    if (!at) return this.tell(p, "err.seat");
+    this.put(p, at.x, at.y, at.z); p.yaw = d.rot + Math.PI; p.emote = "sit"; p.emoteUntil = this.now + EMOTE_TIME.sit; this.fx("sit", { pid: p.id, n: i });
+  }
   // ───────────────────────── reaching for things ─────────────────────────
   protected abstract onSeat(p: Player): void;
   protected onInteract(p: Player, target: string) {
@@ -17,6 +26,7 @@ export abstract class RoomDeck extends RoomThings {
     if (kind === "touch") { const n = Number(id), at = HARBOUR.touch[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
     if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
+    if (kind === "sit") return this.onSit(p, Number(id));
     if (kind === "lift") return this.onLift(p);
     if (kind === "secret") return this.onSecret(p, id);
     if (kind === "prop") {

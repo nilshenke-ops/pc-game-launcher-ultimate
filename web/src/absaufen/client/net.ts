@@ -5,6 +5,8 @@ import { cloudApi } from "../../lib/cloud-account";
 import { CODE_ALPHABET } from "../shared/balance";
 
 const TOKEN = "pgl.absaufen.session";
+/** So long the game goes on looking for the line by itself; the server lets the same person back in at any time during the trip. */
+const KEEP_TRYING = 600_000;
 export interface Session { code: string; token: string; solo?: boolean }
 export const savedSession = (): Session | null => { try { return JSON.parse(sessionStorage.getItem(TOKEN) ?? "null") as Session | null; } catch { return null; } };
 export const saveSession = (s: Session | null) => { try { if (s) sessionStorage.setItem(TOKEN, JSON.stringify(s)); else sessionStorage.removeItem(TOKEN); } catch { /* private mode */ } };
@@ -103,7 +105,7 @@ export class Net {
       if (!opened && !this.token) { this.stop(); this.h.refused("offline"); return; }
       this.lostAt ||= performance.now();
       this.tries++;
-      if (performance.now() - this.lostAt > 62_000) { this.h.status("gone", this.tries); return; }
+      if (performance.now() - this.lostAt > KEEP_TRYING) { this.h.status("gone", this.tries); return; }
       this.h.status("lost", this.tries);
       this.timer = window.setTimeout(() => this.open(), Math.min(4000, 300 * 1.6 ** this.tries));
     };

@@ -48,7 +48,7 @@ export const ko: Texts = {
     nogl: "이 브라우저는 3D(WebGL 2)를 표시할 수 없습니다. 업데이트하거나 하드웨어 가속을 켜세요.",
     assets: "게임을 불러오지 못했습니다. 연결을 확인하고 새로 고치세요.", reload: "새로 고침",
   },
-  crewTools: { open: "{name}님 관리", captain: "선장으로 임명", kick: "내보내기", kickSure: "네, 내보냅니다", kickText: "{name}님은 이 링크로 돌아올 수 없습니다.", lock: "방 잠그기: 새 사람은 못 들어옵니다", locked: "방이 잠겨 있습니다." },
+  crewTools: { lost: "{name} 님의 연결이 끊겼어요.", lostHint: "자리는 비워 둬요. 돌아오면 자동으로 이어서 해요.", wait: "기다리기", open: "{name}님 관리", captain: "선장으로 임명", kick: "내보내기", kickSure: "네, 내보냅니다", kickText: "{name}님은 이 링크로 돌아올 수 없습니다.", lock: "방 잠그기: 새 사람은 못 들어옵니다", locked: "방이 잠겨 있습니다." },
   gfx: {
     title: "화면을 다시 시작합니다", text: "브라우저가 3D 화면을 놓쳤습니다. 곧 돌아옵니다. 자리는 그대로 있습니다.",
     failed: "3D 화면이 시작되지 않습니다", help: "다른 탭과 앱을 닫고 다시 시도하세요. 그래도 안 되면 페이지를 새로 고치세요.", retry: "다시 시도",
@@ -197,6 +197,7 @@ export const ko: Texts = {
   },
   chores: { bottles: "병 정리하기", leak: "구멍 막기", crabfeed: "게 먹이 주기", porthole: "둥근 창 닦기", coal: "석탄 넣기", glasses: "잔 나르기", pipes: "배관 돌리기", freight: "화물 나누기", safe: "금고 끌어올리기" },
   job: {
+    why: "맞게 할 때마다 점이 하나 채워져요. 모두 채우면 품삯이 금고에 들어가요.",
     names: ["왼쪽", "위", "오른쪽", "아래", "지금!"], stop: "그만두기", slip: "실패! 숨을 고르세요 …", empty: "빈 병", full: "찬 병",
     how: {
       bottles: "찬 병은 오른쪽, 빈 병은 왼쪽", porthole: "얼룩 쪽으로 문지르기", freight: "같은 표시의 상자로: 왼쪽, 가운데(위), 오른쪽",
@@ -256,6 +257,8 @@ export const ko: Texts = {
   quarter: { paper: "항구 신문", head: "{names}, 청구서 완납!", names: ["생선 장수 에바", "점등원 피트", "늙은 선원 크누트", "예테"], lines: [["오늘 잡은 거야. 어제는 더 싱싱했지.", "낚시? 부두에서 해. 찌가 잠기면 당겨.", "곰치 부인은 내 가게에서 안 사. 물고기랑 아는 사이라나."], ["등불은 내가 다 켜. 사무실 것만 그분이 안 내.", "서쪽 상자를 타면 지붕에 올라가. 난 아무 말 안 했다.", "청구서를 갚는 사람에겐 여기선 다들 인사하지."], ["그분은 등대 밑에 살아. 눅눅해도 세금이 싸거든.", "배 세 척이 가라앉는 걸 봤지. 전부 카지노가 있었어.", "갈매기가 모자를 가져가면 기다려. 금방 싫증 내."], ["농구하자! 둘이 하면 소리도 두 배.", "서쪽 깡통은 절대 다 안 쓰러져. 내 말이 그래.", "시소에선 가벼운 쪽이 날아. 둘이 해 봐."]] },
   prompts: { neighbour: "{name}에게 말 걸기", cast: "낚싯줄 던지기", pullIn: "지금 당겨!", waitFish: "기다리는 중… (누르면 감기)", snack: { popbag: "팝콘 가져가기", soda: "레모네이드 따르기", pretzel: "프레첼 가져가기" }, eat: "먹기", drink: "마시기", letGo: "{name} 손 놓기", pull: "{name} 손 잡기", pressPut: "{name} 압착기에 앉히기", take: "{item} 받기", guestLift: "손님 들어 올리기", guestHat: "모자 훔치기",
     table: "하기: {game}", pickup: "줍기: {item}", prop: "들기", horn: "경적 울리기", getup: "일어나기", throw: "던지기", putdown: "내려놓기", player: "{name}님 나르기", drop: "{name}님 내려놓기", give: "{name}님에게 주기: {item}", eel: "한도 올리기", bell: "마감 종 울리기", bellHint: "모두 울리면 라운드가 끝납니다 ({a}/{b})", stow: "주머니에 넣기",
+    air: "공기", drowned: "물에 빠졌어요! 내일 다시 돌아와요.", drownedWatch: "그동안 다른 사람을 지켜보세요.",
+    sit: "앉기", sitHint: "걸으면 일어나요.",
     touch: ["도장 찍기", "가게 종 울리기", "모자걸이 돌리기", "증기 열기"], office: "곰치 여사와 이야기하기", shelf: "{item}, {n}마르크", shelfBack: "돌려놓기: {item}", till: "계산하기: {n}마르크", tillEmpty: "가게 둘러보기", wardrobe: "옷 상자 열기", press: "전당 압착기", board: "게시판 읽기", boat: "보트에 타기", outBoat: "내리기", toys: { helm: "헬멧", cushion: "쿠션", die: "왕주사위", tophat: "실크 모자", tray: "쟁반", pot: "화분", chair: "의자", glass: "탄산음료", popbag: "팝콘", ball: "공", crate: "나무 상자", bottle: "병", suitcase: "밀항자 잡기" },
     lift: "승강기: {hall}", liftCall: "승강기 부르기", secretWall: "헐거운 벽 밀기", secretHint: "속이 빈 소리가 납니다", secretChest: "보물 상자 열기",
     click: "화면을 클릭해 둘러보기", clickTouch: "왼쪽으로 걷고 오른쪽을 밀어 보기",
@@ -263,7 +266,7 @@ export const ko: Texts = {
   ask: { title: "{name}님이 전당 작살을 겨눕니다", text: "이 조각을 내줄까요: {part}? 청구액에서 최대 {amount}까지 채웁니다.", yes: "네, 가져가세요", no: "아니요, 제 것입니다", left: "{n}초" },
   notes: { "note.mateNo": "{name} 님이 사양합니다. 여긴 생각할 게 너무 많대요.", "note.morayCall": "곰치 여사의 전화: {amount} 부족", "note.bouncer": "문지기들이 {name} 잡으러 간다!", "note.flood3": "이제 기관 홀에도 물이 차올라요",
     "note.fish0": "{name} 님이 은빛 청어를 낚았다.", "note.fish1": "{name} 님이 낡은 장화를 낚았다. 아직 따뜻하다.", "note.fish2": "{name} 님이 편지 없는 병을 낚았다.", "note.fish3": "{name} 님이 불가사리를 낚았다. 손을 흔든다.", "note.fishEarly": "너무 일렀다. 바늘이 비었다.", "note.fishGone": "너무 늦었다. 미끼가 없다.", "note.netTop": "그물 꼭대기!", "note.roofEnd": "판자 끝까지 도착!", "note.hoop": "골인! {n}번째", "note.cans": "깡통을 모두 쓰러뜨렸다!", "note.gull": "갈매기가 {name} 님의 모자를 훔쳤다!", "note.hatsBack": "갈매기가 모자를 돌려줍니다", "note.back": "{name}님이 돌아왔습니다", "note.joined": "{name}님이 승선했습니다", "note.asleep": "{name}님이 졸고 있습니다 (연결 끊김)",
-    "note.captain": "이제 {name}님이 선장입니다", "note.kicked": "{name}님이 배를 떠났습니다", "note.locked": "방이 잠겼습니다", "note.unlocked": "방이 다시 열렸습니다",
+    "note.drowned": "{name} 님이 숨이 차서 오늘은 쉬어요", "note.allDrowned": "모두 물에 빠졌어요! 이제 금고에 있는 돈으로 정해져요", "note.captain": "이제 {name}님이 선장입니다", "note.kicked": "{name}님이 배를 떠났습니다", "note.locked": "방이 잠겼습니다", "note.unlocked": "방이 다시 열렸습니다",
     "note.lifebuoy": "구명 튜브! 금고는 비었지만 아직 떠 있습니다.", "note.hook": "이중 낚싯바늘! {name}님이 덤을 낚았습니다", "note.police": "보험 증권 덕분에 {name}님이 일부를 돌려받습니다",
     "note.broke": "금고가 비었습니다. 산호색 표시에 작은 일거리가 있습니다.", "note.won": "{name}님이 {amount} 땄습니다 ({game})", "note.lost": "{name}님이 {amount} 잃었습니다 ({game})", "note.bet": "{name}님이 {amount} 걸었습니다 ({game})", "note.betPick": "{name}님이 {amount} 걸었습니다: {pick}",
     "note.betAll": "{name}님이 전부({amount}) 걸었습니다: {game}", "note.chore": "{name}님: {chore}, +{amount}", "note.task": "완료: {task}", "note.saved": "{name}님이 {amount} 돌려받았습니다",
@@ -311,7 +314,7 @@ export const ko: Texts = {
     photoBy: "사진: {name}님, 화면 속 {amount}", photoAuto: "갑판 신문이 포착한 가장 큰 승리", photoFar: "최고의 사진은 {name}님이 찍었습니다. 사진은 찍은 사람의 기기에 남습니다.", photoNone: "사진이 없습니다. 수중 카메라가 있으면 됩니다.", open: "신문 읽기",
   },
   watch: { who: "{name}님을 보는 중", next: "다음 사람", stop: "나에게 돌아가기", start: "선원 구경하기", one: "보기", hint: "{key}: 다음 사람, 움직이기: 돌아가기" },
-  settings: { matesHint: "'여기!'라고 부르면 물건을 가져오고, 조금 걸고, 당신을 옮깁니다. 손을 흔들면 돌아옵니다.", mates: "혼자 할 때 선원 두 명 동행", grain: "필름 입자", slant: "비스듬한 면의 선명도", wheel: "마우스 휠: 베팅 속도", simples: ["휴대폰만", "켬", "끔"], simpleHint: "기계 버튼 대신 작은 창", simple: "테이블 간편 조작",
+  settings: { matesHint: "테이블에서 스스로 게임해요. 부르면 물건을 가져오거나 당신을 옮겨 줘요.", mates: "컴퓨터 플레이어", grain: "필름 입자", slant: "비스듬한 면의 선명도", wheel: "마우스 휠: 베팅 속도", simples: ["휴대폰만", "켬", "끔"], simpleHint: "기계 버튼 대신 작은 창", simple: "테이블 간편 조작",
     title: "설정", resume: "계속하기", music: "음악", effects: "효과음", voices: "목소리", mouse: "시점 감도", fov: "시야각", quality: "품질", language: "언어",
     qualities: { auto: "자동", low: "단순하게", medium: "중간", high: "예쁘게" }, shake: "흔들림 줄이기", easyJobs: "쉬운 일: 누르고만 있기", colorAid: "기호로 색 구분 돕기", invert: "시점 위아래 바꾸기", showTime: "시간 표시", mild: "맡긴 조각의 불편을 약하게",
     voice: "음성 채팅", voiceOff: "꺼짐. 마이크를 쓰지 않습니다.", voiceOn: "켜짐. {key} 키를 누르고 있는 동안 말할 수 있습니다. 14미터까지 들립니다.", voiceEnable: "마이크 켜기", voiceDisable: "끄기",

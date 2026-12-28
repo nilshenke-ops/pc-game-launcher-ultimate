@@ -94,7 +94,7 @@ export class GameRoomCore extends RoomMates {
   protected blankPlayer(id: string, token: string, order: number, device = ""): Omit<Player, "pub" | "body"> {
     return {
       id, token, order, device, conn: null, yaw: 0, pitch: 0, input: { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false },
-      lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, safeUntil: 0, carriedSince: 0, pulledSince: 0, wriggles: 0, jumped: false, thrownBy: "", floatUntil: 0, bootsUntil: 0, megaUntil: 0,
+      lastInputAt: 0, budget: 30, msgBudget: 60, lastMsgAt: this.now, idle: false, ragdollUntil: 0, breath: 0, safeUntil: 0, carriedSince: 0, pulledSince: 0, wriggles: 0, jumped: false, thrownBy: "", floatUntil: 0, bootsUntil: 0, megaUntil: 0,
       emote: "", emoteUntil: 0, duetUntil: 0, carrying: "", goneAt: 0, lastLoss: 0, lastWin: 0, police: false, hook: false, free: false, fizzUntil: 0, cameraUntil: 0, singHit: -9, ratAt: 0,
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), askedAt: 0,
     };
@@ -170,7 +170,9 @@ export class GameRoomCore extends RoomMates {
     const list = [...this.players.values()].filter((p) => !p.pub.bot).sort((a, b) => a.order - b.order);
     const here = (p: Player) => p.conn !== null && !p.idle;
     const next = list.find((p) => p.pub.host && here(p)) ?? list.find(here) ?? list[0];
+    const before = list.find((p) => p.pub.host);
     for (const p of list) p.pub.host = p === next;
+    if (before && next && before !== next && here(next)) this.note("note.captain", { name: next.pub.name }, "info");
   }
 
   // ───────────────────────── messages ─────────────────────────
@@ -254,10 +256,10 @@ export class GameRoomCore extends RoomMates {
         if (m.emote === "wave") this.callBack();
         if (m.emote === "dance" && this.players.size === MAX_PLAYERS && [...this.players.values()].every((x) => x.emote === "dance" && x.emoteUntil > this.now)) this.feat("dance6");
         break;
-      case "getup": if (p.ragdollUntil > this.now && p.ragdollUntil - this.now < PLAYER.ragdoll - PLAYER.ragdollMin) { p.ragdollUntil = this.now; p.safeUntil = this.now + PLAYER.safe; } return;
+      case "getup": if (!p.pub.out && p.ragdollUntil > this.now && p.ragdollUntil - this.now < PLAYER.ragdoll - PLAYER.ragdollMin) { p.ragdollUntil = this.now; p.safeUntil = this.now + PLAYER.safe; } return;
       case "life": if (!p.lifeKnown) { p.lifeKnown = true; p.life = 0; this.chipFeats(p, m.won); } return;
       case "ping": this.broadcast({ t: "fx", fx: "ping", x: m.x, y: m.y, z: m.z, pid: p.id }); this.call(p, m.x, m.y, m.z); return;
-      case "mates": this.onMates(m.on); break;
+      case "mates": this.onMates(m.on, m.n); break;
       case "tool": this.onTool(p, m); break;
       case "chat": {
         let text = clean(m.text, 200);
@@ -303,8 +305,8 @@ export class GameRoomCore extends RoomMates {
     this.level = lobbyLevel();
     this.tables = []; this.events = []; this.history = [];
     this.ledger.reset();
-    this.bellUntil.clear(); this.absent.clear(); this.questsSeen = []; this.errandsSeen = []; delete this.st.errand;
-    this.phaseUntil = 0;
+    this.revived(); this.bellUntil.clear(); this.absent.clear(); this.questsSeen = []; this.errandsSeen = []; delete this.st.errand;
+    this.phaseUntil = 0; for (const p of this.players.values()) p.ragdollUntil = 0;
     this.setProps([this.prop("ball", 0, 0.5, 0, "ball"), this.prop("bottle", -3, 0.3, 2, "b1"), this.prop("bottle", 3, 0.3, 2, "b2")]);
     for (const p of this.players.values()) {
       Object.assign(p.pub, { ready: false, items: [], hat: true, off: [], pets: [] }); delete p.pub.carriedBy;
@@ -453,8 +455,10 @@ export class GameRoomCore extends RoomMates {
 
   protected closeEarly() { this.st.timeLeft = Math.min(this.st.timeLeft, 0.01); this.tideTo = 0; this.closed = true; this.overtimeUntil = this.now + 40; this.note("note.lastGames", {}, "info"); }
 
+  /** a moment to see what has happened */ private drownedUntil = 0;
   private endRound() {
     const st = this.st;
+    this.revived();
     st.phase = "payday";
     st.levers = [];
     for (const p of this.players.values()) this.onRelease(p);
@@ -555,6 +559,7 @@ export class GameRoomCore extends RoomMates {
     });
     for (const p of this.players.values()) p.pub.off = []; // every new trip starts with a whole suit
     this.feat(ending); if (ending === "sunk" && !st.stats.wagered) this.feat("dry");
+    if (ending === "sunk") for (const p of this.players.values()) { this.release(p); this.drop(p); p.pub.out = true; p.ragdollUntil = this.now + 1e6; } // the figures drift, nobody walks about down there
     this.fx(ending === "sunk" ? "sunk" : "victory");
     this.dirty = true;
   }
@@ -639,6 +644,8 @@ export class GameRoomCore extends RoomMates {
       }
       delete st.event; this.dirty = true;
     }
+    // nobody real is left on their feet: the round is over, whatever is in the till counts
+    if (this.breathe(dt) && !this.closed && this.awakePlayers().filter((p) => !p.pub.bot).every((p) => p.pub.out)) { delete st.frozen; st.timeLeft = 0; this.closed = true; this.overtimeUntil = this.now + 40; this.drownedUntil = this.now + 3.5; this.note("note.allDrowned", {}, "bad"); }
     this.updateTables();
     this.updateChores();
     this.updateVisitors();
@@ -648,7 +655,7 @@ export class GameRoomCore extends RoomMates {
       const [deck, , id] = meet.at.split(":"), z = this.level.zones.find((m) => m.deck === Number(deck) && m.id === id);
       if (z && this.awakePlayers().every((p) => Math.abs(p.body.y - z.y) < 1 && Math.hypot(p.body.x - z.x, p.body.z - z.z) < z.r)) { this.taskTimer += dt; if (this.taskTimer > 3) this.task("meet", 1); } else this.taskTimer = 0;
     }
-    if (this.closed && (this.tables.every((t) => t.s.state === "idle") || this.now > this.overtimeUntil)) {
+    if (this.closed && this.now > this.drownedUntil && (this.tables.every((t) => t.s.state === "idle") || this.now > this.overtimeUntil)) {
       for (const t of this.tables) if (t.s.state === "betting" || t.s.state === "running") { for (const b of t.s.bets) if (b.paid === undefined && !b.free) this.book(b.pid, "refund", b.amount); baseReset(t); }
       this.endRound();
     }

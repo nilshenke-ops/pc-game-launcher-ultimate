@@ -14,7 +14,7 @@ import { loadFilm } from "./Film";
 import { Icon } from "./icons";
 import { SavedLooks, Swatch } from "./Looks";
 import { Btn, Dot, Plate } from "./parts";
-import { CrewTools, RoomLock } from "./Crew";
+import { Bots, CrewTools, RoomLock } from "./Crew";
 import { goLandscape } from "./Turn";
 import { DownloadSheet } from "./Download";
 import { Album } from "./Album";
@@ -186,6 +186,7 @@ export function Lobby() {
         </ul>}
         {edit ? <><Swatches look={look} set={set} /><Btn kind="main" className="ab-wide" data-testid="look-done" data-back onClick={() => setEdit(false)}>{T.lobby.done}</Btn></>
           : <div className="ab-row"><Btn data-testid="edit-look" onClick={() => setEdit(true)}>{T.lobby.look}</Btn><Btn onClick={() => { setUi({ explore: true }); game.world?.input.lock(); }}>{T.lobby.explore}</Btn></div>}
+        {solo && !edit && <Bots />}
         {!edit && <RoomLock />}
         </div>
         {!edit && <RulesBox rules={s.rules} host={p.host} />}

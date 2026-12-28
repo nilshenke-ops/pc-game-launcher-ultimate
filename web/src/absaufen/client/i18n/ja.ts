@@ -47,7 +47,7 @@ export const ja: Texts = {
     nogl: "このブラウザーでは3D（WebGL 2）を表示できません。更新するか、ハードウェアアクセラレーションを有効にしてください。",
     assets: "ゲームを読み込めませんでした。接続を確かめて再読み込みしてください。", reload: "再読み込み",
   },
-  crewTools: { open: "{name}の管理", captain: "船長にする", kick: "外す", kickSure: "はい、外します", kickText: "{name}はこのリンクでは戻れなくなります。", lock: "ルームに鍵をかける：新しい人は入れません", locked: "ルームに鍵がかかっています。" },
+  crewTools: { lost: "{name} の接続が切れました。", lostHint: "席は空けておきます。戻った人は自動で続きから遊べます。", wait: "待つ", open: "{name}の管理", captain: "船長にする", kick: "外す", kickSure: "はい、外します", kickText: "{name}はこのリンクでは戻れなくなります。", lock: "ルームに鍵をかける：新しい人は入れません", locked: "ルームに鍵がかかっています。" },
   gfx: {
     title: "画面を立て直しています", text: "ブラウザーが3D画面を手放しました。すぐに戻ります。あなたの場所はそのままです。",
     failed: "3D画面が始まりません", help: "ほかのタブやアプリを閉じて、もう一度お試しください。だめならページを再読み込みしてください。", retry: "もう一度試す",
@@ -196,6 +196,7 @@ export const ja: Texts = {
   },
   chores: { bottles: "びんの整理", leak: "水漏れをふさぐ", crabfeed: "カニのえさやり", porthole: "丸窓をふく", coal: "石炭をくべる", glasses: "グラスを運ぶ", pipes: "配管を回す", freight: "荷物の仕分け", safe: "金庫を引き上げる" },
   job: {
+    why: "正しい操作で点が1つ埋まります。全部埋まると賃金が金庫に入ります。",
     names: ["左", "上", "右", "下", "今！"], stop: "やめる", slip: "失敗！ひと息ついて …", empty: "空", full: "いっぱい",
     how: {
       bottles: "中身入りは右、空のびんは左", porthole: "汚れのほうへこする", freight: "同じ印の箱へ：左、真ん中（上）、右",
@@ -255,6 +256,8 @@ export const ja: Texts = {
   quarter: { paper: "港の新聞", head: "{names}、勘定を完済！", names: ["魚屋のエッバ", "点灯夫のピート", "老水夫クヌート", "イェッテ"], lines: [["今日の魚だよ。昨日はもっと新鮮だった。", "釣り？岸壁でね。ウキが沈んだら引くんだよ。", "ウツボ様はうちで買わないよ。魚と知り合いなんだって。"], ["灯りは全部つける。事務所の分は、あの方が払わないがね。", "西の木箱から屋根に登れる。私は何も言ってない。", "勘定を払う人は、ここでは皆に挨拶される。"], ["あの方は灯台の下に住んでる。じめじめだが税金は安い。", "船が三隻沈むのを見た。どれもカジノがあった。", "カモメに帽子を取られたら待て。すぐ飽きる。"], ["シュートしよう！二人だと歓声も二倍。", "西の缶は全部は倒れないよ。私はそう思う。", "シーソーは軽い方が飛ぶ。二人でやってみて。"]] },
   prompts: { neighbour: "{name}と話す", cast: "糸を投げる", pullIn: "今だ、引け！", waitFish: "待機中…（押すと巻き取る）", snack: { popbag: "ポップコーンを取る", soda: "レモネードを注ぐ", pretzel: "プレッツェルを取る" }, eat: "食べる", drink: "飲む", letGo: "{name}の手を放す", pull: "{name}の手を引く", pressPut: "{name}をプレスに座らせる", take: "{item}を受け取る", guestLift: "お客を持ちあげる", guestHat: "帽子をうばう",
     table: "遊ぶ：{game}", pickup: "拾う：{item}", prop: "持ち上げる", horn: "警笛を鳴らす", getup: "立ち上がる", throw: "投げる", putdown: "置く", player: "{name}を運ぶ", drop: "{name}を下ろす", give: "{name}に渡す：{item}", eel: "上限を上げる", bell: "閉店の鐘を鳴らす", bellHint: "全員が鳴らすとラウンド終了（{a} / {b}）", stow: "ポケットにしまう",
+    air: "空気", drowned: "おぼれた！明日また復活します。", drownedWatch: "それまでほかの人を見ていよう。",
+    sit: "座る", sitHint: "歩き出すと立ち上がります。",
     touch: ["はんこを押す", "店のベルを鳴らす", "帽子スタンドを回す", "バルブを開く"], office: "ウツボ夫人と話す", shelf: "{item}、{n}マルク", shelfBack: "棚に戻す：{item}", till: "支払う：{n}マルク", tillEmpty: "店を見る", wardrobe: "衣装箱を開ける", press: "質入れプレス", board: "掲示板を読む", boat: "ボートに乗る", outBoat: "降りる", toys: { helm: "ヘルメット", cushion: "クッション", die: "大きなサイコロ", tophat: "シルクハット", tray: "おぼん", pot: "はちうえ", chair: "いす", glass: "ソーダ", popbag: "ポップコーン", ball: "ボール", crate: "木箱", bottle: "びん", suitcase: "密航者を捕まえる" },
     lift: "エレベーター：{hall}", liftCall: "エレベーターを呼ぶ", secretWall: "ゆるい壁を押す", secretHint: "中が空洞のような音", secretChest: "宝箱を開ける",
     click: "画面をクリックして見回す", clickTouch: "左で歩き、右をスワイプ",
@@ -262,7 +265,7 @@ export const ja: Texts = {
   ask: { title: "{name}が質入れの銛を向けています", text: "この部品を渡しますか：{part}？請求額のうち最大{amount}をまかないます。", yes: "はい、どうぞ", no: "いいえ、私のです", left: "{n}秒" },
   notes: { "note.mateNo": "{name}は断った。ここは考えることが多すぎる。", "note.morayCall": "ウツボ夫人から電話:あと {amount}", "note.bouncer": "用心棒が{name}をつまみ出す!", "note.flood3": "機関ホールにも水が入ってきました",
     "note.fish0": "{name}は銀色のニシンを釣った。", "note.fish1": "{name}は古い長靴を釣った。まだ温かい。", "note.fish2": "{name}は手紙のない瓶を釣った。", "note.fish3": "{name}はヒトデを釣った。手を振っている。", "note.fishEarly": "早すぎた。針は空っぽ。", "note.fishGone": "遅すぎた。エサがない。", "note.netTop": "ネットのてっぺん！", "note.roofEnd": "板をわたって最後まで！", "note.hoop": "ネットの中！{n}回目", "note.cans": "缶を全部倒した！", "note.gull": "カモメが{name}の帽子を盗んだ！", "note.hatsBack": "カモメが帽子を返してくれました", "note.back": "{name}が戻りました", "note.joined": "{name}が乗船しました", "note.asleep": "{name}がうとうとしています（接続切れ）",
-    "note.captain": "{name}が船長になりました", "note.kicked": "{name}が船を降りました", "note.locked": "ルームに鍵がかかりました", "note.unlocked": "ルームがまた開きました",
+    "note.drowned": "{name} は息が切れて今日は休みです", "note.allDrowned": "全員おぼれた！今の金庫の中身で決まります", "note.captain": "{name}が船長になりました", "note.kicked": "{name}が船を降りました", "note.locked": "ルームに鍵がかかりました", "note.unlocked": "ルームがまた開きました",
     "note.lifebuoy": "浮き輪！金庫は空ですが、まだ浮いています。", "note.hook": "二重釣り針！{name}がおまけを釣り上げました", "note.police": "保険証券のおかげで{name}に一部が戻りました",
     "note.broke": "金庫が空です。サンゴ色の印の場所に仕事があります。", "note.won": "{name}が{amount}勝ちました（{game}）", "note.lost": "{name}が{amount}負けました（{game}）", "note.bet": "{name}が{amount}賭けました（{game}）", "note.betPick": "{name}が{amount}賭けました：{pick}",
     "note.betAll": "{name}が全額（{amount}）賭けました：{game}", "note.chore": "{name}：{chore}、+{amount}", "note.task": "達成：{task}", "note.saved": "{name}に{amount}戻りました",
@@ -310,7 +313,7 @@ export const ja: Texts = {
     photoBy: "撮影：{name}、写っているのは{amount}", photoAuto: "甲板新聞がとらえた最大の勝ち", photoFar: "最高の1枚は{name}の撮影。写真は撮った人の端末に残ります。", photoNone: "写真なし。水中カメラがあれば撮れます。", open: "新聞を読む",
   },
   watch: { who: "{name}を観戦中", next: "次の人", stop: "自分に戻る", start: "クルーを見る", one: "見る", hint: "{key}：次の人、移動：戻る" },
-  settings: { matesHint: "「こっち！」で物を運び、少し賭け、あなたも運びます。手を振ると戻ります。", mates: "ひとりの時は仲間が2人同行", grain: "フィルムの粒子", slant: "斜めの面の鮮明さ", wheel: "ホイール：賭け金の速さ", simples: ["スマホのみ", "オン", "オフ"], simpleHint: "装置のボタンの代わりに小さな窓", simple: "台のかんたん操作",
+  settings: { matesHint: "自分でテーブルで遊びます。呼ぶと物を運んだり、あなたを運んだりします。", mates: "コンピューターの仲間", grain: "フィルムの粒子", slant: "斜めの面の鮮明さ", wheel: "ホイール：賭け金の速さ", simples: ["スマホのみ", "オン", "オフ"], simpleHint: "装置のボタンの代わりに小さな窓", simple: "台のかんたん操作",
     title: "設定", resume: "ゲームに戻る", music: "音楽", effects: "効果音", voices: "声", mouse: "視点の感度", fov: "視野の広さ", quality: "画質", language: "言語",
     qualities: { auto: "自動", low: "簡単", medium: "中間", high: "きれい" }, shake: "揺れを減らす", easyJobs: "かんたん仕事：押し続けるだけ", colorAid: "記号による色の補助", invert: "視点の上下を逆にする", showTime: "時間を表示", mild: "質入れの不利をやわらげる",
     voice: "ボイスチャット", voiceOff: "オフ。マイクは使われていません。", voiceOn: "オン。{key}を押している間、話せます。声は14メートル先まで届きます。", voiceEnable: "マイクを入れる", voiceDisable: "切る",

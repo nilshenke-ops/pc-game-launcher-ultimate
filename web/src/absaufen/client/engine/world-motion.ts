@@ -114,7 +114,7 @@ export abstract class WorldMotion extends WorldGuests {
         else if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
         else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
         const up = p.bite === undefined ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
-        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (p.kind === "soda") p.mesh.rotateX(up * 0.7); }
+        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (p.kind === "soda" || p.kind === "glass") p.mesh.rotateX(up * 0.7); }
         p.mesh.visible = !this.isMenuView();
         if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
         continue;

@@ -8,13 +8,22 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Neu
 - ABSAUFEN!: Hafenaufträge. Jeden Tag stehen drei zur Wahl („Bring das Paket zum Leuchtturm“, „Hol es am Angelsteg“, „Erst stempeln, dann die Ladenglocke …“). Die Crew führt einen davon aus, mit einem Versuch und Zeitlimit, und bekommt dafür Marken. Aufträge vom Vortag sind nicht dabei.
+- ABSAUFEN!: Im Einzelspieler lassen sich in der Lobby 0 bis 5 Computer-Mitspieler einstellen. Sie gehen in der Runde selbst an die Tische und spielen.
+- ABSAUFEN!: Hinsetzen auf Stühle, Sofas, Bänke und Hocker (E). Loslaufen steht wieder auf.
+- ABSAUFEN!: Atemluft. Wer zu lange unter Wasser bleibt, ertrinkt und ist bis zum nächsten Hafen raus. Sind alle ertrunken, endet die Runde sofort.
 
 ### Verbessert
 - ABSAUFEN!: Tagesabrechnung und Bordblatt zeigen, mit welcher Taste es weitergeht. Enter und Esc schließen beide.
 - ABSAUFEN!: Die Tagesabrechnung erklärt, was Jobs sind.
+- ABSAUFEN!: „Fracht sortieren“ neu gezeichnet: farbige Kisten mit Zeichen und Taste, Pakete fallen sichtbar hinein. Alle Jobs zeigen ihre Erklärung jetzt dauerhaft.
+- ABSAUFEN!: Fällt der Kapitän aus, wird gemeldet, wer übernimmt. Der neue Kapitän kann den Ausgefallenen entfernen oder warten. Das Spiel verbindet sich bis zu zehn Minuten lang von selbst wieder.
 
 ### Behoben
 - ABSAUFEN!: In der Lobby standen ab vier Personen Figuren ineinander, und das Fenster verdeckte die anderen. Jede Person hat jetzt ihren eigenen Platz, und das Bild zeigt die ganze Crew neben dem Fenster.
+- ABSAUFEN!: Palmen, Liegestühle, Truhen, Hafenhäuser und rund 40 weitere Modelle flackern nicht mehr. Doppelte Flächen werden beim Bau der Modelle jetzt erkannt und getrennt.
+- ABSAUFEN!: Dem Korbstuhl fehlte die Innenseite der Lehne.
+- ABSAUFEN!: Die Brause auf den Tischen lässt sich trinken.
+- ABSAUFEN!: Im Bild „Abgesoffen“ läuft niemand mehr unter Wasser herum.
 
 ## 3.276.0 – 2026-12-28
 

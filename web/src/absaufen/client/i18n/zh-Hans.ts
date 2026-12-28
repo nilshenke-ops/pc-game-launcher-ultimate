@@ -47,7 +47,7 @@ export const zhHans: Texts = {
     nogl: "你的浏览器无法显示3D（WebGL 2）。请更新浏览器或开启硬件加速。",
     assets: "游戏加载失败。请检查网络并刷新。", reload: "刷新",
   },
-  crewTools: { open: "管理{name}", captain: "任命为船长", kick: "移出", kickSure: "是，移出", kickText: "{name}不能再用这个链接回来。", lock: "锁上房间：新人无法进入", locked: "房间已锁。" },
+  crewTools: { lost: "{name} 断线了。", lostHint: "位置会保留。回来的人会自动继续游戏。", wait: "等待", open: "管理{name}", captain: "任命为船长", kick: "移出", kickSure: "是，移出", kickText: "{name}不能再用这个链接回来。", lock: "锁上房间：新人无法进入", locked: "房间已锁。" },
   gfx: {
     title: "画面正在重启", text: "浏览器中断了3D画面。马上就回来，你的位置还在。",
     failed: "3D画面无法启动", help: "请关闭其他标签页和应用后再试。如果还不行，请刷新页面。", retry: "再试一次",
@@ -196,6 +196,7 @@ export const zhHans: Texts = {
   },
   chores: { bottles: "整理瓶子", leak: "堵住漏水", crabfeed: "喂螃蟹", porthole: "擦舷窗", coal: "铲煤", glasses: "端杯子", pipes: "转动水管", freight: "分拣货物", safe: "吊起保险箱" },
   job: {
+    why: "每做对一次就填满一个点。全部填满后，工钱进入钱箱。",
     names: ["左", "上", "右", "下", "就现在！"], stop: "停下", slip: "失手了！喘口气 …", empty: "空的", full: "满的",
     how: {
       bottles: "满瓶放右边，空瓶放左边", porthole: "朝着污渍的方向擦", freight: "放进标记相同的箱子：左、中（上）或右",
@@ -255,6 +256,8 @@ export const zhHans: Texts = {
   quarter: { paper: "港口日报", head: "{names}付清账单啦！", names: ["鱼贩埃芭", "点灯人皮特", "老水手克努特", "叶特"], lines: [["今天的鱼。昨天它更新鲜。", "钓鱼？去码头那边。浮漂沉下去再拉。", "海鳗夫人从不买我的鱼，说她认识它们本人。"], ["每盏灯都是我点的。账房那盏她从不付钱。", "西边的箱子能爬上屋顶。我可什么都没说。", "付清账单的人，这里人人都打招呼。"], ["她住在灯塔下面。潮是潮了点，但税低。", "我看过三条船沉没，条条都有赌场。", "海鸥叼走帽子就等一等，它很快就腻了。"], ["投个篮吧！两个人喊声大一倍。", "西边的罐子从来不会全倒，我说的。", "跷跷板上轻的那个会飞起来。两个人试试。"]] },
   prompts: { neighbour: "和{name}聊聊", cast: "抛竿", pullIn: "快拉！", waitFish: "等待中…（按键收线）", snack: { popbag: "拿爆米花", soda: "倒一杯柠檬汽水", pretzel: "拿一个椒盐卷饼" }, eat: "吃", drink: "喝", letGo: "松开{name}", pull: "牵着{name}的手", pressPut: "把{name}放进抵押机", take: "拿走{item}", guestLift: "抱起客人", guestHat: "偷帽子",
     table: "玩：{game}", pickup: "捡起：{item}", prop: "拿起", horn: "按喇叭", getup: "站起来", throw: "扔出", putdown: "放下", player: "抬起{name}", drop: "放下{name}", give: "交给{name}：{item}", eel: "提高上限", bell: "敲响打烊钟", bellHint: "所有人敲钟后本轮结束（{a}/{b}）", stow: "放进口袋",
+    air: "空气", drowned: "溺水了！明天你会回来。", drownedWatch: "先看看其他人吧。",
+    sit: "坐下", sitHint: "走动即可起身。",
     touch: ["盖个章", "按店铃", "转动帽子", "打开蒸汽"], office: "和海鳗夫人谈谈", shelf: "{item}，{n}枚马克", shelfBack: "放回去：{item}", till: "付款：{n}枚马克", tillEmpty: "看看商店", wardrobe: "打开衣箱", press: "典当压机", board: "阅读布告", boat: "登上小艇", outBoat: "下艇", toys: { helm: "头盔", cushion: "靠垫", die: "大骰子", tophat: "礼帽", tray: "托盘", pot: "盆栽", chair: "椅子", glass: "汽水", popbag: "爆米花", ball: "球", crate: "木箱", bottle: "瓶子", suitcase: "抓住偷渡客" },
     lift: "电梯：{hall}", liftCall: "呼叫电梯", secretWall: "推开松动的墙", secretHint: "听起来是空的", secretChest: "打开宝箱",
     click: "点击画面环顾四周", clickTouch: "左边走路，右边滑动",
@@ -262,7 +265,7 @@ export const zhHans: Texts = {
   ask: { title: "{name}用典当鱼叉瞄准了你", text: "你愿意交出这个部件吗：{part}？它最多能抵掉账单中的{amount}。", yes: "好，拿去吧", no: "不，这是我的", left: "{n}秒" },
   notes: { "note.mateNo": "{name}摆摆手：这里太费脑子了。", "note.morayCall": "海鳗夫人来电:还差 {amount}", "note.bouncer": "门卫来赶{name}了!", "note.flood3": "轮机大厅也开始进水了",
     "note.fish0": "{name}钓到一条银色鲱鱼。", "note.fish1": "{name}钓到一只旧靴子，还是热的。", "note.fish2": "{name}钓到一个没有信的漂流瓶。", "note.fish3": "{name}钓到一只海星，它在挥手。", "note.fishEarly": "太早了，鱼钩是空的。", "note.fishGone": "太晚了，鱼饵没了。", "note.netTop": "爬到网顶了！", "note.roofEnd": "走完所有木板！", "note.hoop": "进了！第{n}个", "note.cans": "罐子全打下来了！", "note.gull": "海鸥偷走了{name}的帽子！", "note.hatsBack": "海鸥把帽子还给了你们", "note.back": "{name}回来了", "note.joined": "{name}登船了", "note.asleep": "{name}打起了瞌睡（连接中断）",
-    "note.captain": "{name}现在是船长", "note.kicked": "{name}离开了船", "note.locked": "房间已锁上", "note.unlocked": "房间重新打开了",
+    "note.drowned": "{name} 没气了，今天出局", "note.allDrowned": "全员溺水！现在就看钱箱里的钱了", "note.captain": "{name}现在是船长", "note.kicked": "{name}离开了船", "note.locked": "房间已锁上", "note.unlocked": "房间重新打开了",
     "note.lifebuoy": "救生圈！钱箱空了，但你们还浮着。", "note.hook": "双钩！{name}钓到了额外收获", "note.police": "保单让{name}收回了一部分",
     "note.broke": "钱箱空了。珊瑚色的标记处有零活可做。", "note.won": "{name}赢得{amount}（{game}）", "note.lost": "{name}输掉{amount}（{game}）", "note.bet": "{name}下注{amount}（{game}）", "note.betPick": "{name}下注{amount}：{pick}",
     "note.betAll": "{name}押上全部（{amount}）：{game}", "note.chore": "{name}：{chore}，+{amount}", "note.task": "完成：{task}", "note.saved": "{name}收回{amount}",
@@ -310,7 +313,7 @@ export const zhHans: Texts = {
     photoBy: "摄影：{name}，画面中{amount}", photoAuto: "本报拍到的最大赢利", photoFar: "最佳照片由{name}拍摄。照片留在拍摄者的设备上。", photoNone: "没有照片。水下相机能帮上忙。", open: "阅读日报",
   },
   watch: { who: "你正在看{name}", next: "下一个人", stop: "回到自己", start: "观看船员", one: "观看", hint: "{key}：下一个人，移动：返回" },
-  settings: { matesHint: "呼叫“这边！”，他们会取东西、下小注或抬你走。挥手即可叫回。", mates: "单人游戏时有两名船友", grain: "胶片颗粒", slant: "斜面清晰度", wheel: "滚轮：调整下注的速度", simples: ["仅手机", "开", "关"], simpleHint: "用小窗口代替机器上的按钮", simple: "赌台简易操作",
+  settings: { matesHint: "他们会自己在桌上玩。呼叫他们可以取东西或背你走。", mates: "电脑玩家", grain: "胶片颗粒", slant: "斜面清晰度", wheel: "滚轮：调整下注的速度", simples: ["仅手机", "开", "关"], simpleHint: "用小窗口代替机器上的按钮", simple: "赌台简易操作",
     title: "设置", resume: "继续游戏", music: "音乐", effects: "音效", voices: "人声", mouse: "视角灵敏度", fov: "视野", quality: "总体画质", language: "语言",
     qualities: { auto: "自动", low: "简单", medium: "中等", high: "精美" }, shake: "减少晃动", easyJobs: "轻松零活：只需按住", colorAid: "用符号辅助辨色", invert: "视角上下反转", showTime: "显示时间", mild: "减轻典当部件的不便",
     voice: "语音聊天", voiceOff: "已关闭。你的麦克风没有启用。", voiceOn: "已开启。按住{key}说话。14米内的人能听到你。", voiceEnable: "打开麦克风", voiceDisable: "关闭",

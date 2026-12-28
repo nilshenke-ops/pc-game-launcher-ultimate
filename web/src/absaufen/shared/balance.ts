@@ -93,6 +93,8 @@ export const TIMING = {
 };
 
 // ───────────────────────── marks ─────────────────────────
+/** Breath: seconds with the head under water, longer in diver's boots, how deep one has to be, and how quickly the breath comes back. */
+export const AIR_LEFT = { seconds: 12, boots: 40, under: 1.5, refill: 4 };
 /** The harbour jobs: how many are on offer a day (none of them from the day before), seconds for the one try, how close the parcel must come. The reward in marks is the easy order of the section. */
 export const ERRAND = { options: 3, seconds: 60, reach: 2 };
 export const MARKS = {

@@ -11,7 +11,7 @@ import { Icon } from "./icons";
 import { firstPad } from "./pad";
 import { Btn, Dot, Plate } from "./parts";
 import { Tasks } from "./Phases";
-import { CrewTools, RoomLock } from "./Crew";
+import { Bots, CrewTools, RoomLock } from "./Crew";
 
 const close = () => { setUi({ overlay: "none", catching: false }); if (ui().screen === "game") game.world?.input.lock(); };
 
@@ -85,7 +85,7 @@ export function SettingsMenu() {
       <Slider label={t.wheel} value={c.wheel} min={0.2} max={4} step={0.1} unit={(v) => `×${v.toLocaleString(locale(), { minimumFractionDigits: 1 })}`} set={(v) => c.set({ wheel: v })} />
       <Choice id="simple" label={t.simple} list={["auto", "on", "off"] as const} value={c.simple} name={(_, i) => t.simples[i]} set={(v) => { c.set({ simple: v }); game.world?.closeTable(); }} />
       <p className="ab-small">{t.simpleHint}</p>
-      <Check id="mates" label={t.mates} hint={t.matesHint} on={c.mates} set={(v) => { c.set({ mates: v }); if (solo && state) send({ t: "mates", on: v }); }} />
+      <Bots />
       <Check label={t.invert} on={c.invert} set={(v) => c.set({ invert: v })} />
       <Keys />
     </>,

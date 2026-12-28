@@ -66,7 +66,13 @@ const nearest = (f: Uint8Array, prev: Int32Array | null, x: number, z: number, f
 };
 
 // ───────────────────────── who does what ─────────────────────────
-const SEATS: Record<string, [h: number, out: number]> = { sofa: [0.5, 0.05], armchair: [0.46, 0], bench: [0.48, 0], deck_chair: [0.42, 0], x_cork: [0.46, 0], stool: [0.72, 0] };
+export const SEATS: Record<string, [h: number, out: number]> = { sofa: [0.5, 0.05], armchair: [0.46, 0], bench: [0.48, 0], deck_chair: [0.42, 0], x_cork: [0.48, 0], stool: [0.72, 0] };
+/** Where one can sit on a piece of furniture: a long one has two places. */
+export function placesOn(d: { model: string; x: number; y: number; z: number; rot: number }): { x: number; y: number; z: number }[] {
+  const seat = SEATS[d.model]; if (!seat) return [];
+  const s = Math.sin(d.rot), c = Math.cos(d.rot);
+  return (d.model === "sofa" || d.model === "bench" ? [-0.5, 0.5] : [0]).map((a) => ({ x: d.x + s * seat[1] + c * a, y: d.y + seat[0], z: d.z + c * seat[1] - s * a }));
+}
 const crowds = new WeakMap<Level, Guest[][]>();
 /** The guests of one hall. Worked out the first time somebody asks. */
 export function guestsOf(l: Level, hall: number, seed: number): Guest[] {

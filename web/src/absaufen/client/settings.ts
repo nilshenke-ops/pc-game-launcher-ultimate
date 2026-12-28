@@ -20,7 +20,7 @@ export interface Settings {
   lessShake: boolean; colorAid: boolean; fps: boolean;
   look: Look | null; /** saved looks, null = empty place */ looks: (Look | null)[]; hintsSeen: string[];
   /** Tables with the small window at the edge instead of the buttons in the room; "auto" = only on phones */ simple: "auto" | "on" | "off";
-  /** two shipmates come along when playing alone */ mates: boolean;
+  /** how many computer players come along when playing alone */ bots: number;
   /** Clock in the picture; the water always shows roughly how late it is. */
   showTime: boolean;
   /** Softer drawbacks for pawned parts of the suit */
@@ -64,12 +64,12 @@ const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endl
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, slant: 8, grain: false, invert: false, wheel: 1, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  simple: "auto", mates: true, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, filmSeen: false, filmVoice: true, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  simple: "auto", bots: 2, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, filmSeen: false, filmVoice: true, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {
   const read = (k: string) => { try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? "{}"); return v && typeof v === "object" ? v as Partial<Settings> : {}; } catch { return {}; } };
-  const device = read(KEY), own = localStorageHas(PROFILE) ? read(PROFILE) : device, s = { ...defaults, ...device };
+  const device = read(KEY), own = localStorageHas(PROFILE) ? read(PROFILE) : device, s = { ...defaults, ...device }; if ((device as { mates?: boolean }).mates === false && device.bots === undefined) s.bots = 0;
   for (const k of PERSONAL) Object.assign(s, { [k]: own[k] ?? defaults[k] });
   return s;
 }

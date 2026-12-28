@@ -94,7 +94,7 @@ describe("events", () => {
   it("knows ten of them, and each ends by itself and leaves nothing behind", () => {
     expect(EVENT_IDS).toHaveLength(10);
     for (const id of EVENT_IDS) {
-      const g = start(id); expect(g.room.state.event?.id, id).toBe(id); expect(g.notes(0)).toContain(`event.${id}`);
+      const g = start(id); (g.room as unknown as { events: unknown[] }).events = []; /* no other one that was drawn for this round may follow */ expect(g.room.state.event?.id, id).toBe(id); expect(g.notes(0)).toContain(`event.${id}`);
       g.run(EVENTS[id] + 1); expect(g.room.state.event, id).toBeUndefined(); expect(g.room.state.chores.some((c) => c.id.startsWith("event_")), id).toBe(false); expect(inner(g.room).level.chores.some((c) => c.id.startsWith("event_")), id).toBe(false); expect(inner(g.room).stow).toBeNull();
     }
   }, 30_000);

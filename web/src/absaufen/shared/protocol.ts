@@ -22,7 +22,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
   z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional(), risk: z.number().int().min(0).max(2).optional() }),
-  /** two shipmates for people who sail alone */ z.object({ t: z.literal("mates"), on: z.boolean() }),
+  /** computer players for people who sail alone, and how many */ z.object({ t: z.literal("mates"), on: z.boolean(), n: z.number().int().min(0).max(5).optional() }),
   /** the toolbox of the playground */ z.object({ t: z.literal("tool"), do: z.enum(["item", "money", "hall", "go", "clock", "event", "heal", "marks", "harbour"]), id: z.string().max(24).optional(), n: z.number().int().min(0).max(1e9).optional() }),
   z.object({ t: z.literal("start") }),
   z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
@@ -77,7 +77,7 @@ export type Ending = "saved" | "rich" | "sunk" | "secret";
 export type Look = Record<ClothKind, number>;
 export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
-  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
+  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; /** breath left, 0 to 1, only sent under water */ air?: number; /** drowned: out until the next harbour */ out?: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
   /** parts of the suit that are pawned right now */
   off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; /** led by the hand */ pulledBy?: string; /** without a helmet for a moment */ bare?: boolean; pets: ItemId[]; armed: string[];
 }

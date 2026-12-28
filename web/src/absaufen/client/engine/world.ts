@@ -199,7 +199,7 @@ export class World extends WorldShows {
     setUi(patch);
     this.syncPlayers(s.players);
     if (old) for (const p of s.players) { const d = (s.sums[p.id] ?? 0) - (old.sums[p.id] ?? 0); if (d && old.phase === s.phase) (p.id === you ? this.self : this.remotes.get(p.id)?.avatar)?.feel(d > 0 ? "happy" : "sad", 4); }
-    if (ui().solo && !ui().tour && !old) this.net?.send({ t: "mates", on: settings().mates });
+    if (ui().solo && !ui().tour && !old) this.net?.send({ t: "mates", on: settings().bots > 0, n: settings().bots });
     this.voice.sync(s.players.filter((p) => p.voice && p.id !== ui().you && !p.asleep).map((p) => p.id));
     if (this.holding && !s.chores.some((c) => c.by === ui().you)) { if (this.time - this.focusAt > 0.6) { this.holding = ""; setUi({ choreHold: false, job: null }); } }
   }

@@ -26,7 +26,43 @@ export class Kit {
   /** any model geometry in the common vertex format */
   model(geo: THREE.BufferGeometry, x = 0, y = 0, z = 0, ry = 0, s = 1) { if (geo.index) this.parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)).premultiply(this.base) }); return this; }
   get empty() { return !this.parts.length; }
-  done() { return merge(this.parts); }
+  done() { return merge(unfight(this.parts)); }
+}
+/** Two faces of different colour in the same plane flicker. As in the Blender scripts (common.py), the later part grows by a hair
+ *  (1.2 mm a step), so that what was put on last lies on top. */
+function unfight(parts: Part[]): Part[] {
+  interface Side { f: number[]; lo: THREE.Vector3; hi: THREE.Vector3; col: number }
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), one = new THREE.Matrix4();
+  // a face is ten numbers: normal, distance, lowest and highest corner
+  const sides = parts.map(({ geo, matrix }): Side => {
+    const p = geo.getAttribute("position"), ix = geo.index!, m = matrix ?? one, k = m.determinant() < 0 ? -1 : 1, f: number[] = [], lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = new THREE.Vector3(-1e9, -1e9, -1e9), t = geo.getAttribute("aCol")?.array;
+    if (ix.count <= 6000) for (let i = 0; i < ix.count; i += 3) {
+      a.fromBufferAttribute(p, ix.getX(i)).applyMatrix4(m); b.fromBufferAttribute(p, ix.getX(i + 1)).applyMatrix4(m); c.fromBufferAttribute(p, ix.getX(i + 2)).applyMatrix4(m);
+      n.copy(b).sub(a).cross(c.clone().sub(a)); if (n.length() < 1e-6) continue; n.normalize().multiplyScalar(k);
+      const box = [Math.min(a.x, b.x, c.x), Math.min(a.y, b.y, c.y), Math.min(a.z, b.z, c.z), Math.max(a.x, b.x, c.x), Math.max(a.y, b.y, c.y), Math.max(a.z, b.z, c.z)];
+      f.push(n.x, n.y, n.z, n.dot(a), ...box); lo.min(a).min(b).min(c); hi.max(a).max(b).max(c);
+    }
+    return { f, lo, hi, col: t ? (t[0] << 16) | (t[1] << 8) | t[2] : 0 };
+  });
+  const rank: number[] = [], same = (x: number[], y: number[]) => {
+    for (let i = 0; i < x.length; i += 10) for (let j = 0; j < y.length; j += 10) {
+      if (Math.abs(x[i + 3] - y[j + 3]) > 0.001 || x[i] * y[j] + x[i + 1] * y[j + 1] + x[i + 2] * y[j + 2] < 0.995) continue;
+      let wide = 0, out = false; for (let k = 4; k < 7; k++) { const l = Math.min(x[i + k + 3], y[j + k + 3]) - Math.max(x[i + k], y[j + k]); if (l < -0.003) out = true; else if (l > 0.004) wide++; }
+      if (!out && wide > 1) return true;
+    }
+    return false;
+  };
+  return parts.map((part, i) => {
+    const s = sides[i]; let level = 0;
+    for (let j = 0; j < i; j++) { const o = sides[j]; if (o.col !== s.col && rank[j] >= level && s.lo.x <= o.hi.x && s.hi.x >= o.lo.x && s.lo.y <= o.hi.y && s.hi.y >= o.lo.y && s.lo.z <= o.hi.z && s.hi.z >= o.lo.z && same(s.f, o.f)) level = rank[j] + 1; }
+    rank.push(level); if (!level) return part;
+    // every corner moves along all the faces that meet there, so that no gap opens between them
+    const geo = part.geo.clone(), p = geo.getAttribute("position"), q = geo.getAttribute("normal"), m = part.matrix ?? one, corners = new Map<string, THREE.Vector3[]>(), key = (k: number) => `${Math.round(p.getX(k) * 2e3)},${Math.round(p.getY(k) * 2e3)},${Math.round(p.getZ(k) * 2e3)}`;
+    for (let k = 0; k < p.count; k++) { const l = corners.get(key(k)) ?? []; corners.set(key(k), l); n.fromBufferAttribute(q, k); if (!l.some((x) => x.dot(n) > 0.8)) l.push(n.clone()); }
+    const size = new THREE.Vector3().setFromMatrixScale(m), keys = Array.from({ length: p.count }, (_, k) => key(k)), to = new Float32Array(p.count * 3);
+    for (let k = 0; k < p.count; k++) { n.set(0, 0, 0); for (const x of corners.get(keys[k])!) n.add(x); n.multiplyScalar(0.0012 * level).divide(size); a.fromBufferAttribute(p, k).add(n).toArray(to, k * 3); }
+    geo.setAttribute("position", new THREE.BufferAttribute(to, 3)); return { geo, matrix: m };
+  });
 }
 export function softBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
   const k = Math.min(r, w / 2.01, d / 2.01), s = new THREE.Shape(), x = w / 2 - k, z = d / 2 - k;
@@ -96,9 +132,14 @@ export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
     for (const x of [-0.4, 0, 0.4]) k.cyl(0.09, 0.07, 0.2, x, 1.03, 0.47, x ? W : CORAL, "matte", 8);
   },
   x_cork(k, hall) { // basket chair with a cushion
-    const c = "#E3B36B"; k.cyl(0.36, 0.3, 0.36, 0, 0.18, 0, c).cyl(0.4, 0.4, 0.09, 0, 0.42, 0.02, hall ? SEA : CORAL);
-    k.add(new THREE.CylinderGeometry(0.46, 0.4, 0.78, 16, 1, true, Math.PI * 0.62, Math.PI * 1.26), c, 0, 0.72, 0).add(new THREE.CylinderGeometry(0.42, 0.36, 0.78, 16, 1, true, Math.PI * 0.62, Math.PI * 1.26), "#C98F45", 0, 0.72, 0, "matte", 0, 0, 0, -1, 1, 1);
-    k.ring(0.46, 0.035, 0, 1.11, 0, "#F2CC8B", "matte", -Math.PI / 2, 0, -Math.PI * 0.12, Math.PI * 1.24);
+    const c = "#E3B36B", dark = "#C98F45", arc = Math.PI * 1.26, from = Math.PI * 0.37, shell = (rt: number, rb: number, color: string, inside: boolean) => { const g = new THREE.CylinderGeometry(rt, rb, 0.8, 24, 1, true, from, arc); if (inside) { const ix = g.index!.array, q = g.getAttribute("normal").array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } for (let i = 0; i < q.length; i++) q[i] = -q[i]; } k.add(g, color, 0, 0.7, 0); };
+    k.cyl(0.38, 0.32, 0.34, 0, 0.17, 0, c, "matte", 24).cyl(0.4, 0.4, 0.05, 0, 0.36, 0, dark, "matte", 24);
+    for (let i = 0; i < 3; i++) k.ring(0.345 + i * 0.016, 0.012, 0, 0.08 + i * 0.09, 0, dark, "matte", Math.PI / 2);
+    k.cyl(0.36, 0.37, 0.1, 0, 0.43, 0.02, hall ? SEA : CORAL, "matte", 24).ball(0.36, 0, 0.47, 0.02, hall ? SEA : CORAL, "matte", 1, 0.14, 1, 20);
+    shell(0.49, 0.42, c, false); shell(0.44, 0.385, dark, true); // woven walls with an outside and an inside, open towards the front (+z)
+    const at = (r: number, y: number, a: number): [number, number, number] => [Math.sin(a) * r, y, Math.cos(a) * r];
+    for (let i = 0; i <= 12; i++) { const a = from + (arc * i) / 12, p = at(0.465, 1.1, a), q = at(0.465, 1.1, a + arc / 12); k.ball(0.038, ...p, "#F2CC8B", "matte", 1, 1, 1, 10); if (i < 12) { const [x, y, z] = [(p[0] + q[0]) / 2, 1.1, (p[2] + q[2]) / 2]; k.add(new THREE.CylinderGeometry(0.034, 0.034, Math.hypot(p[0] - q[0], p[2] - q[2]), 8), "#F2CC8B", x, y, z, "matte", Math.PI / 2, Math.atan2(q[0] - p[0], q[2] - p[2])); } }
+    for (const a of [from, from + arc]) { const p = at(0.44, 0.72, a); k.cyl(0.034, 0.034, 0.76, ...p, "#F2CC8B", "matte", 8); }
   },
   x_shelf(k) { // bottles behind the bar, all of them fizzy lemonade
     k.box(3.4, 0.08, 0.4, 0, 1.25, 0, "#B26A3A").box(3.4, 0.08, 0.4, 0, 1.85, 0, "#B26A3A").box(3.5, 0.08, 0.42, 0, 2.45, 0, GOLD, "brass"); for (const x of [-1.7, 1.7]) k.box(0.09, 2.5, 0.42, x, 1.25, 0, "#B26A3A");

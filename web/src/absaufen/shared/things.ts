@@ -35,10 +35,11 @@ export const SNACKS = {
   popbag: { from: "x_popcorn", bites: 5, drink: false },
   soda: { from: "bar_counter", bites: 4, drink: true },
   pretzel: { from: "buffet", bites: 3, drink: false },
+  /** stands ready on the tables, nobody hands it out */ glass: { from: "", bites: 3, drink: true },
 } as const;
 export type SnackId = keyof typeof SNACKS;
 export const isSnack = (kind: string): kind is SnackId => Object.hasOwn(SNACKS, kind);
-export const snackFrom = (model: string): SnackId | undefined => (Object.keys(SNACKS) as SnackId[]).find((k) => SNACKS[k].from === model);
+export const snackFrom = (model: string) => (["popbag", "soda", "pretzel"] as const).find((k) => SNACKS[k].from === model);
 /** Seconds between two bites. */
 export const BITE_PAUSE = 0.6;
 /** How many snacks can lie about at once; the oldest one is swept away. */

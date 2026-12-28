@@ -66,6 +66,8 @@ export interface LooseGuest { x: number; y: number; z: number; held: string; min
 const RUN = 3.4;
 
 export class Guests {
+  /** Is one of the guests on this seat? */
+  sitsAt(x: number, z: number, y: number) { return this.actors.some((a) => a.seen && Math.hypot(a.x - x, a.z - z) < 0.45 && Math.abs(a.y - y) < 0.6); }
   root = new THREE.Group();
   private batch: THREE.BatchedMesh; private geo = new Map<string, number>(); private actors: Actor[] = []; private key = ""; private free: number[] = []; private made: THREE.BufferGeometry[] = [];
   private m = new THREE.Matrix4(); private b = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private place: Place = { x: 0, y: 0, z: 0, yaw: 0, act: "watch", step: 0 };
@@ -156,7 +158,7 @@ export class Guests {
       a.seen = true;
       // Somebody pushes through: they step aside a little.
       let px = 0, pz = 0, gaze: { x: number; y: number; z: number } | null = null, close = 6;
-      for (const q of o.people) { const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx, dz); if (Math.abs(q.y - a.y) > 1.6) continue; if (d < 0.85 && !loose && act !== "sit" && act !== "drink") { px += (dx / (d || 1)) * (0.85 - d); pz += (dz / (d || 1)) * (0.85 - d); } if (d < close) { close = d; gaze = q; } }
+      for (const q of o.people) { const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx, dz); if (Math.abs(q.y - a.y) > 1.6) continue; if (act === "sit" && !loose && d < 0.5) { px += Math.cos(a.yaw) * 1.1; pz += Math.sin(a.yaw) * -1.1; } /* the seat is taken: they get up and stand beside it */ else if (d < 0.85 && !loose && act !== "sit" && act !== "drink") { px += (dx / (d || 1)) * (0.85 - d); pz += (dz / (d || 1)) * (0.85 - d); } if (d < close) { close = d; gaze = q; } }
       const c = o.clear, wide = c && !loose && act !== "sit" && Math.abs(c.y - a.y) < 1.6 && a.z > c.back && a.z < c.front && a.x > c.left && a.x < c.right;
       if (wide) px = a.x - c.left < c.right - a.x ? c.left - a.x : c.right - a.x;
       const soft = Math.min(1, dt * (wide || Math.abs(a.ox) > 0.85 ? 4 : 10)); a.ox += (px - a.ox) * soft; a.oz += (pz - a.oz) * soft;

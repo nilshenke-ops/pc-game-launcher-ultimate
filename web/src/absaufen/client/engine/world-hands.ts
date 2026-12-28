@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { placesOn } from "../../shared/guests";
 import { isSnack, snackFrom } from "../../shared/things";
 import * as THREE from "three";
 import { plainBill, crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
@@ -74,6 +75,7 @@ export abstract class WorldHands extends WorldMotion {
           case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
           case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
           case "horn": send({ t: "interact", target: "horn" }); return;
+          case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
           case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
@@ -166,6 +168,10 @@ export abstract class WorldHands extends WorldMotion {
       const b = this.level.bell, awake = crewOf(s.players).filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
+    if (this.kind !== "lobby" && !(this.myEmote === "sit" && this.time < this.myEmoteUntil)) this.level.decor.forEach((d, i) => { // a chair somebody already sits on is not offered
+      if (Math.abs(d.x - x) > 3 || Math.abs(d.z - z) > 3 || Math.abs(d.y - y) > 1.2) return;
+      for (const q of placesOn(d)) if (!this.guests.sitsAt(q.x, q.z, q.y) && ![...this.remotes.values()].some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 0.45)) test(q.x, d.y, q.z, 1.7, 0.25, 0.25, 0.75, () => ({ kind: "sit", id: String(i), label: P.sit }));
+    });
     if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: id === "parcel" ? fmt(P.pickup, { item: T.errand.parcel }) : p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
     if (free && !u.hand) this.level.decor.forEach((d, i) => { const k = snackFrom(d.model); if (k) test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.snack[k] })); });
     if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
