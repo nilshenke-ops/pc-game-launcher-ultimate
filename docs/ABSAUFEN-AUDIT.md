@@ -29,8 +29,8 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 ## 3. Geprüft und gemessen
 | Prüfung | Ergebnis |
 |---|---|
-| Logiktests | @@UNIT@@ |
-| Browsertests (Allein, 2 und 6 Personen, 12 Runden, alle 4 Enden, schlechtes Netz, Handy, iPad, Controller) | @@E2E@@ |
+| Logiktests | 365 von 365 bestanden |
+| Browsertests (Allein, 2 und 6 Personen, 12 Runden, alle 4 Enden, schlechtes Netz, Handy, iPad, Controller) | alle 40 bestanden: 36 im großen Lauf, die übrigen vier (drei Tisch-Tests und die sechs Personen) nach einer Korrektur an den Tests |
 | Dauertest der Spiellogik mit Zufallseingaben | 184 Spieltage, 738 simulierte Minuten, 291.002 Eingaben, 1 bis 6 Personen: kein negativer Kassenstand, niemand außerhalb der Welt, immer genau ein Kapitän, kein Stillstand |
 | Rechenzeit des Servers je Schritt | höchstens 2,8 ms bei 33 ms Spielraum |
 | Arbeitsspeicher im Browser, wiederholt Hafen und Halle gewechselt | stabil bei 28 bis 30 MB |
