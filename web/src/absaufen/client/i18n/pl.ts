@@ -56,6 +56,7 @@ export const pl: Texts = {
   },
   turn: { title: "Obróć urządzenie", text: "Ten statek pływa tylko w poziomie. Wtedy widać dość pokładu.", go: "Graj w poziomie", lock: "Nic się nie dzieje? Wyłącz blokadę obrotu w centrum sterowania." },
   download: {
+    win: "Jako program dla Windows", winText: "Działa z Opery i każdej innej przeglądarki. Jeden mały plik (1 MB): sam się instaluje i dodaje ikonę na pulpicie i w menu Start.", winGet: "Pobierz program", winHint: "Potem otwórz pobrany plik. Jeśli Windows zapyta, wybierz „Więcej informacji” i „Uruchom mimo to”: program nie ma płatnego podpisu.", inApp: "Grasz już w programie, wersja {v}.", auto: "Nowe wersje przychodzą same, gdy jesteś w menu. Nic nie musisz robić.", quit: "Zakończ",
     title: "Pobierz, jeśli chcesz", free: "Nie musisz: gra w całości działa w przeglądarce.",
     store: "Zapisz na tym urządzeniu", size: "Około 7 MB. Potem gra startuje szybciej, a solo zagrasz bez internetu. Z przyjaciółmi nadal potrzebne jest połączenie.",
     busy: "Zapisywanie … {n} %", stored: "Zapisane. Solo działa już bez internetu.", remove: "Usuń z urządzenia", failed: "Nie udało się. Sprawdź połączenie i wolne miejsce.",

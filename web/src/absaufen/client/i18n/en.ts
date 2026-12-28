@@ -53,6 +53,7 @@ export const en: Texts = {
   },
   turn: { title: "Turn your device", text: "This ship only sails sideways. In landscape you see enough of the deck.", go: "Play in landscape", lock: "Nothing happens? Turn off the rotation lock in the control centre." },
   download: {
+    win: "As a Windows program", winText: "Works from Opera and every other browser. One small file (1 MB): it sets itself up and puts the icon on the desktop and in the start menu.", winGet: "Download the program", winHint: "Then open the downloaded file. If Windows asks, choose “More info” and “Run anyway”: the program has no paid signature.", inApp: "You are already playing in the program, version {v}.", auto: "New versions arrive by themselves as soon as you are in the menu. There is nothing to do.", quit: "Quit",
     title: "Download it if you like", free: "You don't have to: the game runs entirely in the browser.",
     store: "Save on this device", size: "About 7 MB. It then starts faster, and you can play alone without internet. With friends you still need a connection.",
     busy: "Saving … {n} %", stored: "Saved. Playing alone now works without internet.", remove: "Delete again", failed: "That did not work. Check the connection and the free space.",

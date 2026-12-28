@@ -1,0 +1,36 @@
+# Starts the very EXE that the website offers on a real Windows: it sets itself up, opens the game in its window and is taken away again.
+name: ABSAUFEN-Programm prüfen
+on:
+  workflow_dispatch:
+  push:
+    paths: ["web/public/absaufen/app/**", "absaufen-app/**", ".github/workflows/absaufen-app.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfsumme
+        shell: pwsh
+        run: |
+          $j = Get-Content web/public/absaufen/app/app.json | ConvertFrom-Json
+          $h = (Get-FileHash web/public/absaufen/app/ABSAUFEN-Setup.exe -Algorithm SHA256).Hash
+          if ($h -ne $j.sha256.ToUpper()) { throw "app.json passt nicht zur EXE" }
+      - name: Einrichten und Spiel öffnen
+        shell: pwsh
+        run: |
+          $r = "$env:RUNNER_TEMP\bericht.txt"
+          $p = Start-Process web/public/absaufen/app/ABSAUFEN-Setup.exe -ArgumentList "--selftest `"$r`"" -PassThru -Wait
+          if (Test-Path $r) { Get-Content $r }
+          if ($p.ExitCode -ne 0) { throw "Ende mit $($p.ExitCode)" }
+          foreach ($f in "$env:LOCALAPPDATA\Programs\ABSAUFEN\ABSAUFEN.exe", "$([Environment]::GetFolderPath('Desktop'))\ABSAUFEN!.lnk", "$([Environment]::GetFolderPath('Programs'))\ABSAUFEN!.lnk") { if (!(Test-Path $f)) { throw "fehlt: $f" } }
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ABSAUFEN | Select-Object DisplayName, DisplayVersion
+      - name: Entfernen
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\ABSAUFEN\ABSAUFEN.exe" -ArgumentList "--uninstall --quiet" -Wait
+          Start-Sleep 8
+          if (Test-Path "$env:LOCALAPPDATA\Programs\ABSAUFEN") { throw "Ordner ist noch da" }
+          if (Test-Path "$([Environment]::GetFolderPath('Desktop'))\ABSAUFEN!.lnk") { throw "Symbol ist noch da" }

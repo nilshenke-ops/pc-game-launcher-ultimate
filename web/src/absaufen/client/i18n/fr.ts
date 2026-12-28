@@ -55,6 +55,7 @@ export const fr: Texts = {
   },
   turn: { title: "Tourne ton appareil", text: "Ce navire ne navigue qu'à l'horizontale. En mode paysage, tu vois assez de pont.", go: "Jouer en paysage", lock: "Rien ne se passe ? Désactive le verrouillage de la rotation dans le centre de contrôle." },
   download: {
+    win: "En programme Windows", winText: "Fonctionne depuis Opera et tout autre navigateur. Un petit fichier (1 Mo) : il s’installe tout seul et place l’icône sur le bureau et dans le menu Démarrer.", winGet: "Télécharger le programme", winHint: "Ouvre ensuite le fichier téléchargé. Si Windows demande, choisis « Informations complémentaires » puis « Exécuter quand même » : le programme n’a pas de signature payante.", inApp: "Tu joues déjà dans le programme, version {v}.", auto: "Les nouvelles versions arrivent toutes seules dès que tu es au menu. Rien à faire.", quit: "Quitter",
     title: "À télécharger si tu veux", free: "Ce n'est pas obligatoire : le jeu tourne entièrement dans le navigateur.",
     store: "Garder sur cet appareil", size: "Environ 7 Mo. Le jeu démarre alors plus vite, et tu peux jouer en solo sans internet. À plusieurs, il faut toujours une connexion.",
     busy: "Enregistrement … {n} %", stored: "Enregistré. Le solo fonctionne maintenant sans internet.", remove: "Effacer", failed: "Ça n'a pas marché. Vérifie la connexion et l'espace libre.",

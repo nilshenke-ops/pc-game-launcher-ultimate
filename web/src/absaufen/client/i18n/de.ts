@@ -57,6 +57,7 @@ export const de = {
   },
   turn: { title: "Dreh dein Gerät", text: "Dieses Schiff fährt nur quer. Im Querformat siehst du genug vom Deck.", go: "Quer spielen", lock: "Tut sich nichts? Dann schalte die Drehsperre im Kontrollzentrum aus." },
   download: {
+    win: "Als Programm für Windows", winText: "Funktioniert aus Opera und jedem anderen Browser. Eine kleine Datei (1 MB): Sie richtet sich selbst ein und legt das Symbol auf den Desktop und ins Startmenü.", winGet: "Programm herunterladen", winHint: "Öffne danach die heruntergeladene Datei. Fragt Windows nach, wähle „Weitere Informationen“ und „Trotzdem ausführen“: Das Programm ist nicht kostenpflichtig signiert.", inApp: "Du spielst schon im eigenen Programm, Version {v}.", auto: "Neue Versionen kommen automatisch, sobald du im Menü bist. Du musst nichts tun.", quit: "Beenden",
     title: "Herunterladen, wenn du magst", free: "Musst du nicht: Das Spiel läuft komplett im Browser.",
     store: "Auf dem Gerät speichern", size: "Etwa 7 MB. Danach startet es schneller, und allein spielst du auch ohne Internet. Mit Freunden brauchst du weiterhin eine Verbindung.",
     busy: "Wird gespeichert … {n} %", stored: "Gespeichert. Allein spielen geht jetzt auch ohne Internet.", remove: "Wieder löschen", failed: "Das hat nicht geklappt. Prüfe die Verbindung und den freien Speicher.",

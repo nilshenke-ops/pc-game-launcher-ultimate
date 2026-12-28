@@ -55,6 +55,7 @@ export const es: Texts = {
   },
   turn: { title: "Gira tu dispositivo", text: "Este barco solo navega en horizontal. Así ves suficiente cubierta.", go: "Jugar en horizontal", lock: "¿No pasa nada? Quita el bloqueo de giro en el centro de control." },
   download: {
+    win: "Como programa de Windows", winText: "Funciona desde Opera y cualquier otro navegador. Un archivo pequeño (1 MB): se instala solo y pone el icono en el escritorio y en el menú Inicio.", winGet: "Descargar el programa", winHint: "Abre después el archivo descargado. Si Windows pregunta, elige «Más información» y «Ejecutar de todas formas»: el programa no tiene firma de pago.", inApp: "Ya juegas en el programa, versión {v}.", auto: "Las versiones nuevas llegan solas en cuanto estás en el menú. No tienes que hacer nada.", quit: "Salir",
     title: "Descárgalo si quieres", free: "No hace falta: el juego funciona entero en el navegador.",
     store: "Guardar en este dispositivo", size: "Unos 7 MB. Después arranca más rápido y puedes jugar a solas sin internet. Con amigos sigue haciendo falta conexión.",
     busy: "Guardando … {n} %", stored: "Guardado. A solas ya funciona sin internet.", remove: "Borrar otra vez", failed: "No ha funcionado. Revisa la conexión y el espacio libre.",

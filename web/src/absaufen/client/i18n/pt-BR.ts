@@ -55,6 +55,7 @@ export const ptBR: Texts = {
   },
   turn: { title: "Vire o aparelho", text: "Este navio só anda deitado. Assim você vê bastante convés.", go: "Jogar deitado", lock: "Nada acontece? Desligue a trava de rotação na central de controle." },
   download: {
+    win: "Como programa para Windows", winText: "Funciona no Opera e em qualquer outro navegador. Um arquivo pequeno (1 MB): ele se instala sozinho e coloca o ícone na área de trabalho e no menu Iniciar.", winGet: "Baixar o programa", winHint: "Depois abra o arquivo baixado. Se o Windows perguntar, escolha “Mais informações” e “Executar assim mesmo”: o programa não tem assinatura paga.", inApp: "Você já está jogando no programa, versão {v}.", auto: "As novas versões chegam sozinhas quando você está no menu. Não precisa fazer nada.", quit: "Sair",
     title: "Baixe se quiser", free: "Não precisa: o jogo roda inteiro no navegador.",
     store: "Salvar neste aparelho", size: "Cerca de 7 MB. Depois ele abre mais rápido e dá para jogar sozinho sem internet. Com amigos ainda precisa de conexão.",
     busy: "Salvando … {n} %", stored: "Salvo. Agora dá para jogar sozinho sem internet.", remove: "Apagar de novo", failed: "Não deu certo. Confira a conexão e o espaço livre.",

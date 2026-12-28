@@ -16,6 +16,7 @@ import { SavedLooks, Swatch } from "./Looks";
 import { Btn, Dot, Plate } from "./parts";
 import { Bots, CrewTools, RoomLock } from "./Crew";
 import { goLandscape } from "./Turn";
+import { inProgram } from "../download";
 import { DownloadSheet } from "./Download";
 import { Album } from "./Album";
 
@@ -72,7 +73,7 @@ export function Menu({ invited, onExit, download }: { invited: string; onExit: (
         <Btn kind="quiet" data-testid="menu-help" onClick={() => setUi({ overlay: "book", folder: "help" })}><Icon n="book" size={20} />{T.menu.help}</Btn>
         <Btn kind="quiet" data-testid="menu-settings" onClick={() => setUi({ overlay: "menu" })}><Icon n="gear" size={20} />{T.menu.settings}</Btn>
         <Btn kind="quiet" data-testid="download" onClick={() => setLoad(true)}><Icon n="stow" size={20} />{T.menu.download}</Btn>
-        <Btn kind="quiet" onClick={onExit}><Icon n="door" size={20} />{T.menu.back}</Btn>
+        <Btn kind="quiet" onClick={onExit}><Icon n="door" size={20} />{inProgram() ? T.download.quit : T.menu.back}</Btn>
         <p>{T.chipsOnly}</p>
       </div>
       {medals && <Medals close={() => setMedals(false)} />}

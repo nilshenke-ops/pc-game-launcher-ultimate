@@ -56,6 +56,7 @@ export const tr: Texts = {
   },
   turn: { title: "Cihazını çevir", text: "Bu gemi yalnızca yatay gider. Böylece güverteyi yeterince görürsün.", go: "Yatay oyna", lock: "Bir şey olmuyor mu? Denetim merkezinden döndürme kilidini kapat." },
   download: {
+    win: "Windows programı olarak", winText: "Opera’dan ve diğer tüm tarayıcılardan çalışır. Küçük tek dosya (1 MB): kendini kurar, simgeyi masaüstüne ve Başlat menüsüne koyar.", winGet: "Programı indir", winHint: "Sonra indirilen dosyayı aç. Windows sorarsa “Ek bilgi” ve “Yine de çalıştır” seç: programın ücretli imzası yok.", inApp: "Zaten programda oynuyorsun, sürüm {v}.", auto: "Yeni sürümler sen menüdeyken kendiliğinden gelir. Bir şey yapman gerekmez.", quit: "Çık",
     title: "İstersen indir", free: "Şart değil: oyun tamamen tarayıcıda çalışır.",
     store: "Bu cihaza kaydet", size: "Yaklaşık 7 MB. Sonrasında daha hızlı açılır ve internetsiz tek başına oynayabilirsin. Arkadaşlarla oynamak için bağlantı yine gerekir.",
     busy: "Kaydediliyor … %{n}", stored: "Kaydedildi. Tek başına oyun artık internetsiz çalışıyor.", remove: "Cihazdan sil", failed: "Olmadı. Bağlantını ve boş alanı kontrol et.",

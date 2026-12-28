@@ -55,6 +55,7 @@ export const it: Texts = {
   },
   turn: { title: "Gira il dispositivo", text: "Questa nave viaggia solo in orizzontale. Così vedi abbastanza ponte.", go: "Gioca in orizzontale", lock: "Non succede niente? Disattiva il blocco della rotazione nel centro di controllo." },
   download: {
+    win: "Come programma per Windows", winText: "Funziona da Opera e da ogni altro browser. Un piccolo file (1 MB): si installa da solo e mette l’icona sul desktop e nel menu Start.", winGet: "Scarica il programma", winHint: "Poi apri il file scaricato. Se Windows chiede, scegli «Ulteriori informazioni» e «Esegui comunque»: il programma non ha una firma a pagamento.", inApp: "Stai già giocando nel programma, versione {v}.", auto: "Le nuove versioni arrivano da sole quando sei nel menu. Non devi fare nulla.", quit: "Esci",
     title: "Scaricalo, se ti va", free: "Non è obbligatorio: il gioco funziona tutto nel browser.",
     store: "Salva su questo dispositivo", size: "Circa 7 MB. Poi parte più in fretta e puoi giocare da solo senza internet. Con gli amici serve comunque la connessione.",
     busy: "Salvataggio … {n} %", stored: "Salvato. Ora da solo giochi anche senza internet.", remove: "Elimina di nuovo", failed: "Non ha funzionato. Controlla la connessione e lo spazio libero.",

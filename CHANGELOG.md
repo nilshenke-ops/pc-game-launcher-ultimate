@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.279.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: Das Spiel gibt es als eigenes Windows-Programm. Der Download steht im Spiel unter „Herunterladen“ und klappt aus Opera, jedem anderen Browser und dem Nexus Gaming Hub. Eine Datei mit 1 MB richtet sich selbst ein, legt Symbole auf den Desktop und ins Startmenü und lässt sich in den Windows-Einstellungen wieder entfernen.
+- ABSAUFEN!: Automatische Updates. Das Programm lädt neue Fassungen im Hintergrund und prüft sie. Das Spiel übernimmt neue Versionen auch im Browser von selbst, aber nur im Menü und nie mitten in einer Fahrt.
+- ABSAUFEN!: Neues Logo, ein Kasino-Chip, der zugleich Rettungsring ist, mit dem sinkenden Dampfer darin.
+
 ## 3.278.0 – 2026-12-28
 
 ### Neu
