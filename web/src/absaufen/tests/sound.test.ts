@@ -36,7 +36,7 @@ describe("recorded instruments and the film", () => {
     const rows = Object.values(v).flat().sort((a, b) => a[1] - b[1]); for (let i = 1; i < rows.length; i++) expect(rows[i][1]).toBeGreaterThan(rows[i - 1][1] + rows[i - 1][2]);
   });
   it("the film has one text per scene in every language and ends when the last scene ends", async () => {
-    expect(SCENES.length).toBe(10); expect(SCENES.reduce((a, b) => a + b, 0)).toBe(57.5);
+    expect(SCENES.length).toBe(10); expect(SCENES.reduce((a, b) => a + b, 0)).toBe(63);
     for (const l of LANGUAGES) { const t = await loadTexts(l[0]); expect(t.film.scenes.length).toBe(10); for (const [a, b] of t.film.scenes) { expect(a.length).toBeGreaterThan(3); expect((a + b).length).toBeLessThan(145); } expect(t.harbour.steps3.length).toBe(3); }
   });
 });
