@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.276.0",
+    "date": "2026-12-28",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.276.0/PCGameLauncherCompanion.exe",
+    "size": 189120226,
+    "sha256": "c1e6d3375bb509b6c1de1a73b2e83cdd4de3f889de1095b89c467996bea29e1c",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.276.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.276.0/PCGameLauncherCompanion-3.276.0-win-x64.zip",
+      "size": 165124519,
+      "sha256": "395682a27c9039073d89f3972f5de7ea9591b3061ec07c12691df6a236ac4880"
+    },
+    "notes": "ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher. · ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln. · ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher.",
+        "ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln.",
+        "ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.",
+        "ABSAUFEN!: Im Online-Modus kommt der Film jetzt, sobald die Lobby steht (nach „An Bord gehen“ oder „Neue Crew gründen“), bei jeder neuen Lobby; Überspringen geht immer."
+      ],
+      "behoben": []
+    },
+    "signature": "Mq61HPBVtCzPpyJKAmzb14VQB0UUnz5dbFDYVKVgCsJfO1TuXCvschGrNPWXqI2FXlR6X2rX3V3NuOxeV7js3g=="
+  },
+  {
     "version": "3.273.0",
     "date": "2026-12-26",
     "channel": "stable",
@@ -1400,41 +1427,5 @@
       "behoben": []
     },
     "signature": "btq67aSD0tauzBHjKgrAgt25fFXJ9KTxKC/f+KPulWh6vgIsK7SSu2RUadj44QbOKQqAwNPu7w2BjV9cufFK1A=="
-  },
-  {
-    "version": "3.227.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.227.0/PCGameLauncherCompanion.exe",
-    "size": 141599954,
-    "sha256": "e015126c2be36201726223694e41d95bcad1fda76857233b09124ba07cfee58f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.227.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.227.0/PCGameLauncherCompanion-3.227.0-win-x64.zip",
-      "size": 135750674,
-      "sha256": "f15cd573b1e6cff83afa54884bd588c037c902caebd5704e1dc6d4c491863d0f"
-    },
-    "notes": "**NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe. · **NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf. · **NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).",
-    "changes": {
-      "neu": [
-        "**NULLPEGEL – bewegliche Welt:** Türen lassen sich leise öffnen oder im Lauf aufstoßen, Fensterscheiben zerspringen, Lüftungsgitter fallen ab, Eimer, Kegel, Dosen und Kartons fliegen weg. Alle Mitspieler sehen dasselbe.",
-        "**NULLPEGEL – Rauch:** Sonne und Schatten liegen im Rauch, Feuer und Explosionen färben ihn. Kugeln bohren Löcher, eine Sprengboje reißt ihn für rund zwei Sekunden auf.",
-        "**NULLPEGEL – Bojen:** eigenes Brandöl je Seite (400 und 500 Taler), Sprungwurf mit immer gleichem Ergebnis, kleines Bild der eigenen Boje nach dem Wurf (einstellbar).",
-        "**NULLPEGEL – Blitz:** Das letzte Bild brennt sich kurz ein, Geblendete halten die Hand vors Gesicht.",
-        "**NULLPEGEL – Killfeed:** Zeichen für Kopf, Wand, Rauch, blind, Sprung, ohne Zielfernrohr, Blitz-Mithilfe und Vergeltung.",
-        "**NULLPEGEL – Radar:** rund oder eckig, drehend oder fest, Zoom und Deckkraft. Zeigt Stockwerke, letzte bekannte Position, Rauch, Feuer und wie weit deine Schritte zu hören sind.",
-        "**NULLPEGEL – Fadenkreuz:** neun Formen, Vorschau auf drei Hintergründen, Code zum Weitergeben, folgt auf Wunsch dem Rückstoß.",
-        "**NULLPEGEL – Einstellungen:** Mausempfindlichkeit aus anderen Shootern übernehmen, Mausweg in Zentimetern, gedämpfter Blitz, kein Blut, weniger Wackeln."
-      ],
-      "verbessert": [
-        "NULLPEGEL: Beide Karten nach den neuen Türen mit je über 200 Bot-Matches gemessen und nachgestellt.",
-        "NULLPEGEL: Rauch und Funken decken auf jeder Bildschirmgröße gleich viel ab."
-      ],
-      "behoben": [
-        "NULLPEGEL: Bots wichen Feuer aus einem anderen Match aus. Türen an Schleusenhaus und Werfthalle waren halb zugemauert."
-      ]
-    },
-    "signature": "HZbdfbH5OdUMm4pg9ts+hygrFcN8apgOB4U/VymNDS8Zd73wiN5UvVDjZZCErztI1miTPUe4b7QAIbgr3VWYng=="
   }
 ]

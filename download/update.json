@@ -1,26 +1,27 @@
 {
-  "version": "3.273.0",
-  "date": "2026-12-26",
+  "version": "3.276.0",
+  "date": "2026-12-28",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion.exe",
-  "size": 182124258,
-  "sha256": "19bf6521b9650846431c8748fcec1f8b89e5537e1be258a0553fa3ab8e7e6fa3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.276.0/PCGameLauncherCompanion.exe",
+  "size": 189120226,
+  "sha256": "c1e6d3375bb509b6c1de1a73b2e83cdd4de3f889de1095b89c467996bea29e1c",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.273.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.273.0/PCGameLauncherCompanion-3.273.0-win-x64.zip",
-    "size": 158275612,
-    "sha256": "92f945ff76b0b387ed71bf96f540433b38cf2d06a62194c803de3e4100935abf"
+    "fileName": "PCGameLauncherCompanion-3.276.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.276.0/PCGameLauncherCompanion-3.276.0-win-x64.zip",
+    "size": 165124519,
+    "sha256": "395682a27c9039073d89f3972f5de7ea9591b3061ec07c12691df6a236ac4880"
   },
-  "notes": "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen.",
+  "notes": "ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher. · ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln. · ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen."
+    "neu": [],
+    "verbessert": [
+      "ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher.",
+      "ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln.",
+      "ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.",
+      "ABSAUFEN!: Im Online-Modus kommt der Film jetzt, sobald die Lobby steht (nach „An Bord gehen“ oder „Neue Crew gründen“), bei jeder neuen Lobby; Überspringen geht immer."
     ],
-    "verbessert": [],
-    "behoben": [
-      "ABSAUFEN!: Die Liste, wer wie viel gewonnen oder verloren hat, bleibt auch auf kleinen Bildschirmen beim Spielen am Tisch sichtbar."
-    ]
+    "behoben": []
   },
-  "signature": "pfoEIN9D73ORkzzbfR8ncyJeUtzStnsYmNg9AYXWeCe1G+kBvZguPk8Sahn9/f2S7YxPOngtbbuhMNi7u6kJNw=="
+  "signature": "Mq61HPBVtCzPpyJKAmzb14VQB0UUnz5dbFDYVKVgCsJfO1TuXCvschGrNPWXqI2FXlR6X2rX3V3NuOxeV7js3g=="
 }
