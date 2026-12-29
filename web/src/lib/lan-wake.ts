@@ -6,7 +6,7 @@ import { client, readJson, writeJson } from "./rpc";
 import { t } from "./i18n";
 import { askApp, inApp } from "./nexus-app";
 
-export interface LanDevice { id: string; name: string; mac: string; /** wake address, empty = the whole network */ addr: string; /** for "is it on?", empty = unknown */ ip: string; port: number; group: string; fav: boolean; /** kind of device, otherwise guessed from the name */ icon?: string; /** the gaming PC of this app */ main?: boolean }
+export interface LanDevice { id: string; name: string; mac: string; /** wake address, empty = the whole network */ addr: string; /** for "is it on?", empty = unknown */ ip: string; port: number; group: string; fav: boolean; /** kind of device, otherwise guessed from the name */ icon?: string; /** the gaming PC of this app */ main?: boolean; /** seconds from the signal until it answers (learned) */ boot?: number }
 export interface LanSettings { count: number; confirm: boolean; refresh: number; ports: number[] }
 interface Box { devices: LanDevice[]; settings: LanSettings; /** MAC addresses removed by hand: not offered again */ gone: string[] }
 export const DEFAULTS: LanSettings = { count: 5, confirm: false, refresh: 30, ports: [445, 135, 3389, 22, 80] };
@@ -35,7 +35,7 @@ export type DeviceKind = "pc" | "laptop" | "console" | "tv" | "nas";
 /** "Wohnzimmer-TV" gets the television without choosing anything. */
 export const kindOf = (d: { name: string; icon?: string }): DeviceKind => (["pc", "laptop", "console", "tv", "nas"].includes(d.icon ?? "") ? d.icon as DeviceKind : /laptop|notebook|macbook|victus|surface/i.test(d.name) ? "laptop" : /konsole|console|xbox|playstation|ps[45]|switch|steam ?deck/i.test(d.name) ? "console" : /\btv\b|fernseh|beamer|shield/i.test(d.name) ? "tv" : /nas|server|synology|qnap|plex/i.test(d.name) ? "nas" : "pc");
 /** on: ms = answered, -1 = no answer; wake: when the signal was sent. Never saved. */
-const live = new Map<string, { ms?: number; wake?: number }>();
+const live = new Map<string, { ms?: number; wake?: number; /** did not come after the signal */ failed?: number }>();
 if (typeof window !== "undefined") { window.addEventListener("pgl-account", () => { load(); tell(); syncWidgets(); }); setTimeout(syncWidgets, 1500); }
 export function useLan() { useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => ver); return { ...load(), live, via: transport() }; }
 
@@ -65,23 +65,44 @@ const app = askApp;
 const why = (e?: string | null) => (e === "no-wifi" ? t("Dafür muss das Handy im selben WLAN sein wie der PC.") : t("Das Startsignal konnte nicht gesendet werden."));
 
 /** Sends the signal to one or more devices. Throws with a plain sentence when it did not go out. */
-export async function wakeDevices(list: LanDevice[]): Promise<void> {
+export async function wakeDevices(list: LanDevice[], again = false): Promise<void> {
   const via = transport(), { count } = load().settings; if (via !== "app" && via !== "pc") throw new Error(via === "old" ? t("Bitte zuerst die Nexus-App aktualisieren.") : t("Ein Browser darf kein Wecksignal senden. Mit der Nexus-App geht es."));
   for (const d of list) {
     if (via === "app") { const a = await app({ do: "wake", mac: d.mac, addr: d.addr, port: d.port, count }); if (!a.ok) throw new Error(why(a.error)); }
     else { const r = await client.call<{ sent: number }>("wol.send", { mac: d.mac, addr: d.addr || undefined, port: d.port, count }); if (!r.sent) throw new Error(why()); }
-    live.set(d.id, { ...live.get(d.id), wake: Date.now() }); tell();
+    if (!again) { live.set(d.id, { wake: Date.now() }); follow(d); } tell();
   }
 }
+/** How long the whole start may take, and when the signal is sent once more (a signal can get lost, and some network cards sleep for a moment first). */
+export const WAKE_MS = 180_000, AGAIN = [12_000, 30_000, 60_000];
+const watching = new Map<string, number>();
+/** After the signal: looks every 4 seconds, sends again a few times, remembers how long this device takes – and says so when it does not come. */
+function follow(d: LanDevice) {
+  window.clearInterval(watching.get(d.id)); if (!d.ip) return; const from = Date.now(); let sent = 0; const u = user;
+  const stop = () => { window.clearInterval(watching.get(d.id)); watching.delete(d.id); };
+  watching.set(d.id, window.setInterval(async () => {
+    if (u !== user || !live.get(d.id)?.wake) return stop();
+    const past = Date.now() - from, ms = await reach(d); if (!live.get(d.id)?.wake) return stop();
+    if (ms >= 0) { stop(); live.set(d.id, { ms }); const s = Math.round((Date.now() - from) / 1000), old = load().devices.find((x) => x.id === d.id); if (old && s > 3) save({ devices: load().devices.map((x) => (x.id === d.id ? { ...x, boot: old.boot ? Math.round(old.boot * 0.6 + s * 0.4) : s } : x)) }); else tell(); return; }
+    if (past > WAKE_MS) { stop(); live.set(d.id, { ms: -1, failed: Date.now() }); tell(); return; }
+    live.set(d.id, { ...live.get(d.id), ms: -1 }); tell();
+    if (sent < AGAIN.length && past > AGAIN[sent]) { sent++; await wakeDevices([d], true).catch(() => undefined); }
+  }, 4000));
+}
+async function reach(d: LanDevice): Promise<number> {
+  const { ports } = load().settings; if (transport() === "app") return (await app({ do: "ping", ip: d.ip, ports })).ms ?? -1;
+  return (await client.call<{ ms: number }>("wol.ping", { ip: d.ip, ports }).catch(() => ({ ms: -1 }))).ms;
+}
+/** Share of the usual start time that is over (0–1), and the seconds that are left; null without experience with this device. */
+export const progress = (d: LanDevice, wake: number, now = Date.now()) => (d.boot ? { part: Math.min(0.97, (now - wake) / (d.boot * 1000)), left: Math.max(0, Math.round(d.boot - (now - wake) / 1000)) } : null);
 let looking = false;
 /** Asks every device with a known address whether it is on. */
 export async function lookAround(): Promise<void> {
   const via = transport(); if (looking || (via !== "app" && via !== "pc")) return; looking = true; const u = user;
   try {
-    const { ports } = load().settings;
     await Promise.all(load().devices.filter((d) => d.ip).map(async (d) => {
-      const ms = via === "app" ? (await app({ do: "ping", ip: d.ip, ports })).ms ?? -1 : (await client.call<{ ms: number }>("wol.ping", { ip: d.ip, ports }).catch(() => ({ ms: -1 }))).ms;
-      if (u === user) live.set(d.id, { ms, wake: ms >= 0 ? undefined : live.get(d.id)?.wake });
+      const ms = await reach(d);
+      if (u === user) live.set(d.id, { ms, wake: ms >= 0 ? undefined : live.get(d.id)?.wake, failed: ms >= 0 ? undefined : live.get(d.id)?.failed });
     })); tell();
   } finally { looking = false; }
 }

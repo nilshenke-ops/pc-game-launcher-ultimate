@@ -30,7 +30,13 @@ public sealed class LanLink : IAsyncDisposable
     readonly Func<IEnumerable<(IPAddress ip, IPAddress to)>> _nets;
     readonly ConcurrentDictionary<string, Peer> _peers = new();
     readonly object _lock = new();
+    readonly ConcurrentDictionary<string, DateTime> _known = new();
+    DateTime _quickUntil = DateTime.MinValue; volatile TaskCompletionSource _now = new();
     CancellationTokenSource? _cts;
+    /// <summary>Where phones of this PC were last seen in the home network – asked directly as well, because some routers do not pass calls to everybody.</summary>
+    public Func<IEnumerable<string>>? LastSeen { get; set; }
+    /// <summary>Calls again at once and more often for a while: the network changed, the PC woke up or a phone was just lost.</summary>
+    public void Hurry() { _quickUntil = DateTime.UtcNow.AddSeconds(40); var n = _now; _now = new(); n.TrySetResult(); }
     byte[]? _key;
 
     public LanLink(RpcServer rpc) : this(rpc, TimeSpan.FromSeconds(3), Networks) { }
@@ -55,7 +61,7 @@ public sealed class LanLink : IAsyncDisposable
             foreach (var p in _peers.Values) p.Drop();
             if (key == null) return;
             _cts = new CancellationTokenSource(); var ct = _cts.Token;
-            _ = Task.Run(() => Loop(key, ct));
+            Hurry(); _ = Task.Run(() => Loop(key, ct));
             Log.Info("lanlink", "Direkte Verbindung im WLAN ist bereit (gleiches Konto, Nexus-App).");
         }
     }
@@ -87,15 +93,24 @@ public sealed class LanLink : IAsyncDisposable
                             sockets[ip.ToString()] = u; _ = Listen(u, key, calls, ct);
                         }
                         var n = RandomNumberGenerator.GetBytes(Nonce); calls[Convert.ToHexString(n)] = DateTime.UtcNow;
-                        try { await u.SendAsync(Call.Concat(n).Concat(Proof(key, "call", n)[..Tag]).ToArray(), new IPEndPoint(to, Port), ct); } catch (SocketException) { /* this network is gone for now */ }
+                        var call = Call.Concat(n).Concat(Proof(key, "call", n)[..Tag]).ToArray();
+                        foreach (var target in Direct(ip, to).Prepend(to)) try { await u.SendAsync(call, new IPEndPoint(target, Port), ct); } catch (SocketException) { /* this network or phone is gone for now */ }
                     }
                 }
                 catch (Exception e) when (e is not OperationCanceledException) { Log.Warn("lanlink", e.Message); }
-                await Task.Delay(_every, ct);
+                await Task.WhenAny(Task.Delay(DateTime.UtcNow < _quickUntil && _every > TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : _every, ct), _now.Task); ct.ThrowIfCancellationRequested();
             }
         }
         catch (OperationCanceledException) { /* stopped */ }
         finally { foreach (var u in sockets.Values) u.Dispose(); }
+    }
+
+    /// <summary>Phones in the same network part as this adapter (first three numbers), at most six.</summary>
+    IEnumerable<IPAddress> Direct(IPAddress ip, IPAddress all)
+    {
+        IEnumerable<string> seen; try { seen = _known.OrderByDescending(x => x.Value).Select(x => x.Key).Concat(LastSeen?.Invoke() ?? []).ToList(); } catch { seen = []; }
+        var part = ip.GetAddressBytes().AsSpan(0, 3).ToArray();
+        return seen.Distinct().Where(FritzBox.IsHome).Select(IPAddress.Parse).Where(a => a.GetAddressBytes().AsSpan(0, 3).SequenceEqual(part) && !a.Equals(all) && !a.Equals(ip)).Take(6).ToList();
     }
 
     async Task Listen(UdpClient u, byte[] key, ConcurrentDictionary<string, DateTime> calls, CancellationToken ct)
@@ -128,14 +143,14 @@ public sealed class LanLink : IAsyncDisposable
             _peers[p.Id] = p; var writer = p.WriteLoop(ct);
             // The app speaks first: only somebody with the right keys gets a session here.
             var first = await p.Read(ct, TimeSpan.FromSeconds(5)); if (first != "hi") return;
-            _rpc.OnConnected(p); await p.SendAsync("hi");
+            _known[to.Address.ToString()] = DateTime.UtcNow; _rpc.OnConnected(p); await p.SendAsync("hi");
             Log.Info("lanlink", "Ein Gerät ist direkt im WLAN verbunden.");
             _rpc.Changed("cloud");
             while (await p.Read(ct, null) is { } text) _ = _rpc.OnMessageAsync(p, text);
         }
         catch (Exception e) when (e is IOException or SocketException or OperationCanceledException or CryptographicException or ObjectDisposedException) { /* the phone left; it answers the next call when it is back */ }
         catch (Exception e) { Log.Warn("lanlink", e.Message); }
-        finally { if (p != null) { p.Drop(); if (_peers.TryRemove(p.Id, out _)) { _rpc.OnClosed(p); _rpc.Changed("cloud"); } } }
+        finally { if (p != null) { p.Drop(); if (_peers.TryRemove(p.Id, out _)) { _rpc.OnClosed(p); _rpc.Changed("cloud"); if (!ct.IsCancellationRequested) Hurry(); } } }
     }
 
     public ValueTask DisposeAsync() { Apply(null); return ValueTask.CompletedTask; }

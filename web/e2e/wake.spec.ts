@@ -115,10 +115,10 @@ test("Wecken ohne Cloud: in der Nexus-App direkt ins WLAN – Liste, Gruppen, St
   const { page, ctx } = await open(true, ANDROID);
   const row = (n: string) => page.locator(".lan-row, .wake-hero", { hasText: n }), dlg = page.getByRole("dialog");
   await expect(row("PC")).toContainText("Aus", { timeout: 30_000 });                                     // there by itself, without typing
-  await row("PC").getByRole("button", { name: /einschalten/ }).click(); await expect(row("PC")).toContainText("Wird eingeschaltet"); expect(await sent(page)).toMatchObject([{ do: "wake", mac: "AA:BB:CC:DD:EE:01", count: 5 }]);
+  await row("PC").getByRole("button", { name: /einschalten/ }).click(); await expect(row("PC")).toContainText("Wird eingeschaltet"); await expect(page.getByRole("progressbar")).toBeVisible(); expect((await sent(page))[0]).toMatchObject({ do: "wake", mac: "AA:BB:CC:DD:EE:01", count: 5 });
   await page.evaluate(() => (window as unknown as { on: Set<string> }).on.add("192.168.178.40")); await expect(row("PC")).toContainText("An · 7 ms", { timeout: 12_000 });
   for (const [n, m] of [["Fernseher", "a483e75d104c"], ["Konsole", "A4-83-E7-5D-10-4D"]]) { await page.getByRole("button", { name: "Gerät", exact: true }).click(); await dlg.getByLabel("Name", { exact: true }).fill(n); await dlg.getByLabel("MAC-Adresse").fill(m); if (n === "Fernseher") { await dlg.getByRole("button", { name: "Neue Gruppe" }).click(); await dlg.getByLabel("Name der Gruppe").fill("Wohnzimmer"); } else await dlg.getByRole("button", { name: "Wohnzimmer" }).click(); if (n === "Konsole") await page.screenshot({ path: test.info().outputPath("lan-edit.png") }); await dlg.getByRole("button", { name: "Speichern" }).click(); await expect(dlg).toBeHidden(); }
-  await page.getByRole("region", { name: "Wohnzimmer" }).getByRole("button", { name: "Alle wecken" }).click(); await expect.poll(async () => (await sent(page)).map((x) => x.mac)).toEqual(["AA:BB:CC:DD:EE:01", "A4:83:E7:5D:10:4C", "A4:83:E7:5D:10:4D"]);
+  await page.getByRole("region", { name: "Wohnzimmer" }).getByRole("button", { name: "Alle wecken" }).click(); await expect.poll(async () => [...new Set((await sent(page)).map((x) => x.mac))]).toEqual(["AA:BB:CC:DD:EE:01", "A4:83:E7:5D:10:4C", "A4:83:E7:5D:10:4D"]);
   await page.getByRole("button", { name: "Gerät", exact: true }).click(); await dlg.getByLabel("MAC-Adresse").fill("A4:83:E7:5D:10:4C"); await dlg.getByRole("button", { name: "Speichern" }).click(); await expect(dlg.getByText(/gibt es schon/)).toBeVisible(); await dlg.getByRole("button", { name: "Schließen" }).first().click();
   await page.screenshot({ path: test.info().outputPath("lan-list.png") });
   await row("Fernseher").locator(".lan-main").click(); await dlg.getByRole("button", { name: "Symbol für „Wohnzimmer“" }).click(); expect((await sent(page)).at(-1)).toMatchObject({ do: "pin", macs: "A4:83:E7:5D:10:4C,A4:83:E7:5D:10:4D" });
@@ -139,4 +139,24 @@ test("Begleiter: wol.info liefert die Netzwerkadapter mit MAC-Adresse und ehrlic
   for (const a of r.adapters) expect(a.mac).toMatch(/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/);
   expect(r.windows).toBe(false);                                   // the test companion runs on Linux
   expect(r.checks.every((c) => c.ok !== true)).toBe(true);         // nothing is reported as working that was not checked
+});
+
+test("Wecken: das Signal wird wiederholt, die Dauer gemerkt, und bleibt der PC aus, steht da warum", async ({ browser }) => {
+  test.setTimeout(100_000);
+  const ctx = await browser.newContext({ ...devices["Pixel 7"], locale: "de-DE" }), page = await ctx.newPage(), errors: string[] = []; page.on("pageerror", (e) => errors.push(String(e))); await page.clock.install();
+  await page.routeWebSocket(/\/api\/link\//, (ws) => ws.close()); await page.route(/\/api\/(sync|account)\//, (r) => r.abort());
+  await page.addInitScript((access) => {
+    localStorage.setItem("pgl.access", access);
+    localStorage.setItem("pgl.cache.wol.info", JSON.stringify({ at: 1, data: { adapters: [{ name: "LAN", kind: "ethernet", mac: "AA:BB:CC:DD:EE:01", up: true, ip: "192.168.178.40" }], suggestedMac: "AA:BB:CC:DD:EE:01", windows: true, checkedAt: "", checks: [{ id: "ethernet", ok: true, text: "LAN-Kabel verbunden." }, { id: "faststartup", ok: false, text: "Der Windows-Schnellstart ist eingeschaltet.", hint: "Schnellstart ausschalten." }] } }));
+    const w = window as unknown as { on: boolean; wakes: number; NexusLan: { onmessage: ((e: { data: string }) => void) | null; postMessage(s: string): void } }; w.on = false; w.wakes = 0;
+    w.NexusLan = { onmessage: null, postMessage(s) { const q = JSON.parse(s) as { id: number; do: string }; if (q.do === "wake") w.wakes++; Promise.resolve().then(() => w.NexusLan.onmessage?.({ data: JSON.stringify({ id: q.id, ok: true, ms: w.on ? 5 : -1 }) })); } };
+  }, ACCESS_HASH);
+  await page.goto(`${HOSTED_SITE}/#/wake`); const hero = page.locator(".wake-hero"), wakes = () => page.evaluate(() => (window as unknown as { wakes: number }).wakes); await page.clock.runFor(3000);
+  await expect(page.getByText("Das hindert den PC am Starten")).toBeVisible({ timeout: 20_000 }); await expect(page.getByText("Der Windows-Schnellstart ist eingeschaltet.")).toBeVisible();
+  await hero.getByRole("button", { name: /einschalten/ }).click(); expect(await wakes()).toBe(1); for (let i = 0; i < 9; i++) await page.clock.runFor(4100); expect(await wakes()).toBe(3); await page.screenshot({ path: test.info().outputPath("start.png") });   // 0, 12 and 30 seconds
+  await page.evaluate(() => { (window as unknown as { on: boolean }).on = true; }); await page.clock.runFor(4100); await expect(hero).toContainText("An · 5 ms");
+  // the second time it knows how long it takes
+  await page.evaluate(() => { (window as unknown as { on: boolean }).on = false; }); for (let i = 0; i < 9; i++) await page.clock.runFor(4100); await hero.getByRole("button", { name: /einschalten/ }).click(); await page.clock.runFor(4100); await expect(hero).toContainText(/noch etwa \d+ Sekunden/);
+  for (let i = 0; i < 46; i++) await page.clock.runFor(4100); await expect(hero).toContainText("auf mehrere Startsignale nicht reagiert"); await expect(hero.getByRole("button", { name: /einschalten/ })).toBeEnabled(); await page.screenshot({ path: test.info().outputPath("failed.png"), fullPage: true });
+  expect(errors).toEqual([]); await ctx.close();
 });

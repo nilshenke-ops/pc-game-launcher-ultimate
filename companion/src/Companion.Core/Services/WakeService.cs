@@ -65,15 +65,21 @@ public sealed class WakeService
     public static async Task<int> PingAsync(string ip, int[] ports)
     {
         if (!FritzBox.IsHome(ip)) return -1;
+        // All ports at once: the first answer counts, and a device that is off costs one second instead of one per port.
         var t = Stopwatch.StartNew();
-        foreach (var p in ports.Take(8))
+        async Task<int> Knock(int p)
         {
-            using var c = new TcpClient(); t.Restart();
-            try { using var cts = new CancellationTokenSource(900); await c.ConnectAsync(ip, p, cts.Token); return Math.Max(1, (int)t.ElapsedMilliseconds); }
+            using var c = new TcpClient(); using var cts = new CancellationTokenSource(900);
+            try { await c.ConnectAsync(ip, p, cts.Token); return Math.Max(1, (int)t.ElapsedMilliseconds); }
             catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionRefused) { return Math.Max(1, (int)t.ElapsedMilliseconds); }
-            catch (Exception e) when (e is SocketException or OperationCanceledException) { /* the next port */ }
+            catch (Exception e) when (e is SocketException or OperationCanceledException) { return -1; }
         }
-        try { using var ping = new Ping(); var r = await ping.SendPingAsync(ip, 900); if (r.Status == IPStatus.Success) return Math.Max(1, (int)r.RoundtripTime); } catch { /* not allowed or no answer */ }
+        async Task<int> Echo()
+        {
+            try { using var ping = new Ping(); var r = await ping.SendPingAsync(ip, 900); return r.Status == IPStatus.Success ? Math.Max(1, (int)r.RoundtripTime) : -1; } catch { return -1; }   // not allowed or no answer
+        }
+        var open = ports.Take(8).Select(Knock).Append(Echo()).ToList();
+        while (open.Count > 0) { var d = await Task.WhenAny(open); open.Remove(d); if (await d >= 0) return await d; }
         return -1;
     }
 

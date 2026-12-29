@@ -57,6 +57,8 @@ final class LanLink {
         if (e != null) e.close();
         out.shutdown();
     }
+    /** The Wi-Fi changed: listen again there at once instead of waiting for the old socket. */
+    void again() { DatagramSocket e = ears; if (live == null && e != null) e.close(); }
     void drop() { Socket s = live; if (s != null) try { s.close(); } catch (Exception ignored) { } }
 
     void send(String text) {
@@ -92,7 +94,7 @@ final class LanLink {
                     meet(u, p, theirs);
                 }
             } catch (Exception e) {
-                if (on) try { Thread.sleep(2000); } catch (InterruptedException ignored) { return; }
+                if (on) try { Thread.sleep(400); } catch (InterruptedException ignored) { return; }
             }
         }
     }

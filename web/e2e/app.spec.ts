@@ -27,6 +27,8 @@ async function newCtx(browser: Browser, opts: Parameters<Browser["newContext"]>[
   return ctx;
 }
 /** The launch cinema (full-screen, closes by itself or with a tap) covers the page for a moment after a start – skip it like a person would. */
+/** Presses a button inside a plugin's frame. Not by position: the page around it is still scrolling and growing, and a click on the way would miss. */
+async function inFrame(l: import("@playwright/test").Locator) { await expect(l).toBeVisible({ timeout: 15_000 }); await expect(l).toBeEnabled(); await l.evaluate((e) => (e as HTMLElement).click()); }
 async function skipCinema(page: Page) {
   const cinema = page.locator(".lc");
   await page.waitForTimeout(300);                       // it opens right after the start command
@@ -418,7 +420,8 @@ test("Weitere Beispiel-Plugins laufen mit echten Daten vom PC", async () => {
   const frame = (name: string, title: string) => pc.frameLocator(`iframe[title="${name}: ${title}"]`);
   const fav = frame("Favoriten-Start", "Favoriten starten");
   rmSync(join(work, "game-started.txt"), { force: true });
-  await fav.getByRole("button", { name: /E2E Testspiel/ }).click({ timeout: 15000 });
+  await expect(fav.getByRole("button", { name: /E2E Testspiel/ })).toBeVisible({ timeout: 15_000 }); await pc.waitForTimeout(1500);   // the widgets above still grow to their size
+  await inFrame(fav.getByRole("button", { name: /E2E Testspiel/ }));
   await expect.poll(() => existsSync(join(work, "game-started.txt")), { timeout: 10000 }).toBe(true);
   await expect(fav.locator("#err")).toHaveText("");
   await skipCinema(pc);
@@ -430,7 +433,7 @@ test("Weitere Beispiel-Plugins laufen mit echten Daten vom PC", async () => {
   await expect(frame("Sound-Pad", "Sound-Pad").locator("#info")).toHaveText(/Noch keine (Favoriten|Sounds)/, { timeout: 15000 });
   await expect(frame("Profil-Wechsler", "Profil wechseln").locator("#active")).toHaveText(/Aktiv: |Kein Profil aktiv\./, { timeout: 15000 });
   const check = frame("PC-Check", "PC-Check");
-  await check.getByRole("button", { name: "Prüfen" }).click();
+  await inFrame(check.getByRole("button", { name: "Prüfen" }));
   await expect(check.locator("#summary")).toHaveText(/\d+ Fehler, \d+ Warnungen|Alles in Ordnung/, { timeout: 20000 });
   const perf = pc.locator('iframe[title="Leistungs-Verlauf: Leistungs-Verlauf"]');
   await perf.scrollIntoViewIfNeeded();
@@ -464,10 +467,10 @@ test("Neue Plugins (2.11): jedes Widget installiert, aktiviert und zeigt echte D
   const T = { timeout: 20000 };
   await show("wochen-statistik"); await expect(f("wochen-statistik").locator("#total")).toHaveText(/^\d+ (min|h)/, T);
   await expect(f("wochen-statistik").locator("#bars > div")).toHaveCount(7);
-  await show("zufallsspiel"); await f("zufallsspiel").getByRole("button", { name: "Würfeln" }).click();
+  await show("zufallsspiel"); await inFrame(f("zufallsspiel").getByRole("button", { name: "Würfeln" }));
   await expect(f("zufallsspiel").locator("#start")).toBeEnabled(T); // the E2E library has games
   rmSync(join(work, "game-started.txt"), { force: true });
-  await f("zufallsspiel").getByRole("button", { name: "Starten" }).click();
+  await inFrame(f("zufallsspiel").getByRole("button", { name: "Starten" }));
   await expect(f("zufallsspiel").locator("#err")).toHaveText("");
   await skipCinema(pc);
   await show("weiterspielen"); await expect(f("weiterspielen").locator("#list li, #info:not(:empty)").first()).toBeVisible(T);
@@ -476,11 +479,11 @@ test("Neue Plugins (2.11): jedes Widget installiert, aktiviert und zeigt echte D
   await show("meilensteine"); await expect(f("meilensteine").locator("#list > div, #info:not(:empty)").first()).toBeVisible(T);
   await show("gpu-ampel"); await expect(f("gpu-ampel").locator("#name")).not.toHaveText("", T); // headless Linux: "Keine Grafikkarte erkannt" – honest
   await show("ram-waechter"); await expect(f("ram-waechter").locator("#pct")).toHaveText(/^\d+ %$/, T);
-  await show("zufallssound"); await f("zufallssound").getByRole("button", { name: /Zufallssound/ }).click();
+  await show("zufallssound"); await inFrame(f("zufallssound").getByRole("button", { name: /Zufallssound/ }));
   await expect(f("zufallssound").locator("#err")).toHaveText(/Noch keine Sounds im Soundboard\./, T); // headless PC has no sounds – said, not faked
-  await show("pomodoro"); await f("pomodoro").getByRole("button", { name: "Start" }).click();
+  await show("pomodoro"); await inFrame(f("pomodoro").getByRole("button", { name: "Start" }));
   await expect(f("pomodoro").locator("#time")).not.toHaveText("25:00", { timeout: 4000 });
-  await f("pomodoro").getByRole("button", { name: "Pause" }).click();
+  await inFrame(f("pomodoro").getByRole("button", { name: "Pause" }));
   await show("weltzeit"); await expect(f("weltzeit").locator("#zones li")).toHaveCount(3, T);
   await expect(f("weltzeit").locator("#zones li").first()).toContainText(/London\s*\S+ \d{2}:\d{2}/);
   await show("bibliothek-zahlen"); await expect(f("bibliothek-zahlen").locator("#games")).toHaveText(/^\d+$/, T);
@@ -550,12 +553,12 @@ test("Overlay & Aufnahme: OBS verbinden, aufnehmen, Replay speichern, Tastenkür
   // Widget and page use the same color scheme – otherwise the browser paints the widget white (unreadable light text).
   const outerScheme = await pc.locator('iframe[title="Game-Overlay: Game-Overlay"]').evaluate((e) => getComputedStyle(e).colorScheme);
   expect(await w.locator("html").evaluate((e) => getComputedStyle(e).colorScheme)).toBe(outerScheme);
-  await w.getByRole("button", { name: "● Aufnahme starten" }).click();
+  await inFrame(w.getByRole("button", { name: "● Aufnahme starten" }));
   await expect.poll(async () => (await obsState()).recording).toBe(true);
   await expect(w.locator("#state")).toHaveText(/Aufnahme läuft/);
-  await w.getByRole("button", { name: "■ Aufnahme stoppen" }).click();
+  await inFrame(w.getByRole("button", { name: "■ Aufnahme stoppen" }));
   await expect.poll(async () => (await obsState()).recording).toBe(false);
-  await w.getByRole("button", { name: "⟲ Replay speichern" }).click();
+  await inFrame(w.getByRole("button", { name: "⟲ Replay speichern" }));
   await expect.poll(async () => (await obsState()).savedReplays).toBe(2);
 
   // Mixed: OBS keeps recording, replays become Discord clips.
@@ -567,12 +570,12 @@ test("Overlay & Aufnahme: OBS verbinden, aufnehmen, Replay speichern, Tastenkür
   await expect(pc.getByText("Gespeichert").first()).toBeVisible();
   await pc.goto(`${COMPANION}/#/overlay`);
   await expect(w.locator("#state")).toHaveText(/Aufnahme: OBS · Replay: Discord/, { timeout: 15000 });
-  await w.getByRole("button", { name: "● Aufnahme starten" }).click();
+  await inFrame(w.getByRole("button", { name: "● Aufnahme starten" }));
   await expect.poll(async () => (await obsState()).recording).toBe(true); // still OBS
-  await w.getByRole("button", { name: "■ Aufnahme stoppen" }).click();
+  await inFrame(w.getByRole("button", { name: "■ Aufnahme stoppen" }));
   await expect.poll(async () => (await obsState()).recording).toBe(false);
   const saves = (await obsState()).savedReplays;
-  await w.getByRole("button", { name: "⟲ Replay speichern" }).click();
+  await inFrame(w.getByRole("button", { name: "⟲ Replay speichern" }));
   await expect(w.locator("#msg")).toHaveText(/nur im Windows-Begleiter/); // Discord would get the key – not OBS
   expect((await obsState()).savedReplays).toBe(saves);
   await pc.goto(`${COMPANION}/#/overlay-settings`);
