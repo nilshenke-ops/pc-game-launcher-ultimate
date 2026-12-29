@@ -11,6 +11,7 @@ using Xunit;
 
 namespace Pgl.Core.Tests;
 
+[Collection(RealTime.Name)]
 public class PeripheralTests
 {
     // ------------------------------------------------------------------ OpenRGB: server side written from OpenRGBSDK.md

@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Pgl.Core.Tests;
 
+[Collection(RealTime.Name)]
 public class KeyforsteamTests
 {
     // Hand-written page in the shape keyforsteam.de embeds its offer table (script "aks-offers-js-extra").
