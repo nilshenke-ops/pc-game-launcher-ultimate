@@ -1,27 +1,31 @@
 {
-  "version": "3.280.0",
-  "date": "2026-12-28",
+  "version": "3.281.0",
+  "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.280.0/PCGameLauncherCompanion.exe",
-  "size": 190439650,
-  "sha256": "f4c1f37398f31abc59ac6b013a8aa265e19265041a6854166ba12ca4cb5ca3e3",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion.exe",
+  "size": 190513378,
+  "sha256": "10dfc7f9ac939fef30f2b869c9730e9fb5093156e4c051d2330ad0a341dd2475",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.280.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.280.0/PCGameLauncherCompanion-3.280.0-win-x64.zip",
-    "size": 165826093,
-    "sha256": "928d6aa17155adf5f54354c46cc8c2b99f5e42759c50e47909cc27b798856aab"
+    "fileName": "PCGameLauncherCompanion-3.281.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion-3.281.0-win-x64.zip",
+    "size": 165846540,
+    "sha256": "6d7cb5276bedfdbdd916e6ff89e266db41ea451b8da8bd1eed6bfd7f093a7771"
   },
-  "notes": "Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten. · ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“. · Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war.",
+  "notes": "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert. · PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach. · PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
   "changes": {
     "neu": [
-      "Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten.",
-      "ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“."
+      "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert.",
+      "PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach.",
+      "PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
+      "PC einschalten: Nur Geräte, die du erlaubt hast, können den PC starten. Angemeldet zu sein reicht nicht mehr. Neue Geräte fragen an, du erlaubst sie auf einem anderen Gerät oder am PC.",
+      "PC einschalten: Andere Konten per Link einladen. Sie können den PC starten und sehen, ob er an ist, sonst nichts. Entziehen wirkt sofort, und du siehst, wer den PC zuletzt gestartet hat."
     ],
-    "verbessert": [
-      "Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Beim Kontowechsel auf einem Gerät blieben gemerkte PC-Daten des vorherigen Kontos sichtbar. Sie werden jetzt entfernt.",
+      "Meldete sich am PC ein anderes Konto an, wurde der PC ungefragt auf dieses Konto umgestellt. Das geht jetzt nur noch über „PC mit diesem Konto verbinden“."
+    ]
   },
-  "signature": "i+okMbfXSGSk9mQMlQqyiujESI6XARS3iWJdet0LQyGLQxtOjjUzgKwVxdbVgDCYxeW9l5wNLwoHnqp4eSEEhQ=="
+  "signature": "2UgDO/I4L2/UE/3AuMpSFjaCzuRxPnKTbYIYZ0QM3GOTETLmStXcMUYv7CTKvSwqXytRb2Bau67xMqJIsNbyPQ=="
 }

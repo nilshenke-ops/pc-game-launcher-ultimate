@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.281.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion.exe",
+    "size": 190513378,
+    "sha256": "10dfc7f9ac939fef30f2b869c9730e9fb5093156e4c051d2330ad0a341dd2475",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.281.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion-3.281.0-win-x64.zip",
+      "size": 165846540,
+      "sha256": "6d7cb5276bedfdbdd916e6ff89e266db41ea451b8da8bd1eed6bfd7f093a7771"
+    },
+    "notes": "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert. · PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach. · PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
+    "changes": {
+      "neu": [
+        "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert.",
+        "PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach.",
+        "PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
+        "PC einschalten: Nur Geräte, die du erlaubt hast, können den PC starten. Angemeldet zu sein reicht nicht mehr. Neue Geräte fragen an, du erlaubst sie auf einem anderen Gerät oder am PC.",
+        "PC einschalten: Andere Konten per Link einladen. Sie können den PC starten und sehen, ob er an ist, sonst nichts. Entziehen wirkt sofort, und du siehst, wer den PC zuletzt gestartet hat."
+      ],
+      "verbessert": [],
+      "behoben": [
+        "Beim Kontowechsel auf einem Gerät blieben gemerkte PC-Daten des vorherigen Kontos sichtbar. Sie werden jetzt entfernt.",
+        "Meldete sich am PC ein anderes Konto an, wurde der PC ungefragt auf dieses Konto umgestellt. Das geht jetzt nur noch über „PC mit diesem Konto verbinden“."
+      ]
+    },
+    "signature": "2UgDO/I4L2/UE/3AuMpSFjaCzuRxPnKTbYIYZ0QM3GOTETLmStXcMUYv7CTKvSwqXytRb2Bau67xMqJIsNbyPQ=="
+  },
+  {
     "version": "3.280.0",
     "date": "2026-12-28",
     "channel": "stable",
@@ -1393,29 +1424,5 @@
       "behoben": []
     },
     "signature": "5qn8321EGa5AbZze5xEe3ka9gGIycqiY3qaMSuv+u6WlFwpegJMRELlfa9ocGGC/GCB7Q9tbtC9u+kEecvuGzQ=="
-  },
-  {
-    "version": "3.230.1",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion.exe",
-    "size": 142940850,
-    "sha256": "163c0dfca418d6a17b9d906a794f4dc4edb8d9effa1bb14eabcf74b99b54cb82",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.230.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.230.1/PCGameLauncherCompanion-3.230.1-win-x64.zip",
-      "size": 137211219,
-      "sha256": "178549026756de657055b81c39bbb5a097bf8b17ebb44abea405ab198f51381e"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "**ABSAUFEN!**: In niedrigen Fenstern und am Handy verdeckte der Hinweis oben links den Rand der ersten Meldung."
-      ]
-    },
-    "signature": "2+qtk4/8jyx6kqulkEEvpf8hua9uZdRdNM+hq2Xc7KTs3dl4or2qv+qOXsO9rOSH4vv8Z2TYIp/Hkwe23cAxJA=="
   }
 ]
