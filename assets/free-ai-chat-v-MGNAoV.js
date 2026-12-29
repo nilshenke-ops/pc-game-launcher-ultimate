@@ -1,0 +1,7 @@
+import{t as n}from"./ui-Dyk3Sv_2.js";import{FREE_AI_NAME as f,FreeAiError as l,FREE_AI_NOTICE as u,freeAiConsent as A}from"./free-ai-DwbRIlDc.js";import{F as h,G as g,T as w}from"./free-ai-local-Dc2ItFRG.js";import"./react-DVtqD_F8.js";import"./sports-jRsmzNKO.js";import"./challenge-chat-pMWz7TYu.js";import"./bingo-cxDGuD2N.js";import"./play-CxpWwDP0.js";import"./journal-logic-CbjspE8s.js";import"./journal-B8fRMEOU.js";import"./knowledge-C1KMKmVX.js";import"./weather-BmwFAcEc.js";const i=(e,t={})=>({text:e,actions:[],sources:[],suggestions:[],mode:"device",...t});function E(e,t){return i(`${t?t+`
+
+`:""}${n(u)}`,{actions:[{kind:"freeAiChoice",label:n("Ja, freie KI nutzen"),params:{question:e,ok:!0}},{kind:"freeAiChoice",label:n("Nein"),params:{question:e,ok:!1}}]})}async function O(e,t,o,m,p){const s=A(),a=h().length>0,c=w(),d=c.openrouter==="locked"||c.groq==="locked";if(!a&&s==="no")return d?i(`${o.text}
+
+${n("Dein Schlüssel auf diesem Gerät ist gesperrt – unten in der KI-Verwaltung entsperren, dann antwortet OpenRouter bzw. Groq.")}`,{mode:o.mode}):o;if(!a&&s==="ask")return E(e,o.text);try{const r=await g(e,t,{onWait:m,onPartial:p});return i(r.text,{mode:"free",model:r.model||null,costUsd:0,sources:[r.provider==="pollinations"?f:r.label],research:void 0})}catch(r){return i(`${r instanceof l?r.message:n("Die freie KI hat nicht geantwortet.")}
+
+${o.text}`,{failed:!1})}}export{O as freeAiAnswer,E as freeAiOffer};

@@ -1,24 +1,34 @@
 {
-  "version": "3.290.1",
+  "version": "3.291.0",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion.exe",
-  "size": 197315810,
-  "sha256": "31c77ac55bc5ead7926c4f1b4615522df53dd0839bc2996a3e2ae2d234168dec",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.291.0/PCGameLauncherCompanion.exe",
+  "size": 197404386,
+  "sha256": "8c48f810819ab7e92dc40803dee09a4df9bd52f2c5f81c9c7fa0cca2aea9e591",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.290.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion-3.290.1-win-x64.zip",
-    "size": 171869619,
-    "sha256": "9fdf2681d29e954c50932faf5332366b6333923a98867727187646c3855b4464"
+    "fileName": "PCGameLauncherCompanion-3.291.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.291.0/PCGameLauncherCompanion-3.291.0-win-x64.zip",
+    "size": 171894344,
+    "sha256": "4dd9586878afdf23a5c23f4302438112a800bb521f0adf7a8ec3dfb023733cf8"
   },
-  "notes": "",
+  "notes": "JARVIS startet den PC: „Kannst du meinen Rechner hochfahren?“, „Mach die Kiste an“ und viele andere Sätze. Auch andere Geräte aus „Geräte wecken“, zum Beispiel „Weck den Fernseher“. · Mit Auftrag für danach: „Starte den PC und öffne dann Steam“. JARVIS merkt sich den zweiten Teil und erledigt ihn, sobald der PC verbunden ist. · JARVIS sucht bei jeder Wissensfrage gleichzeitig im Internet, am PC und ohne PC, ohne Knopf und ohne Rückfrage. Abschalten: JARVIS → Stimme & Ton → „Unbekanntes nachschlagen“ → „Nie“.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
+    "neu": [
+      "JARVIS startet den PC: „Kannst du meinen Rechner hochfahren?“, „Mach die Kiste an“ und viele andere Sätze. Auch andere Geräte aus „Geräte wecken“, zum Beispiel „Weck den Fernseher“.",
+      "Mit Auftrag für danach: „Starte den PC und öffne dann Steam“. JARVIS merkt sich den zweiten Teil und erledigt ihn, sobald der PC verbunden ist.",
+      "JARVIS sucht bei jeder Wissensfrage gleichzeitig im Internet, am PC und ohne PC, ohne Knopf und ohne Rückfrage. Abschalten: JARVIS → Stimme & Ton → „Unbekanntes nachschlagen“ → „Nie“.",
+      "Schlüssel in deinem Konto: Auch die Schlüssel für die Websuche (Tavily, Serper) gehören jetzt zum Konto. Einmal eintragen, dann hat sie jedes Gerät, auf dem du angemeldet bist. Ein verbundener PC bekommt fehlende Schlüssel direkt, ohne Cloud."
+    ],
+    "verbessert": [
+      "JARVIS antwortet klüger: Sind mehrere KIs eingerichtet, zählt ohne PC die Antwort der stärkeren statt der schnellsten. Nachfragen wie „und wann wurde er gebaut?“ werden zusammen mit der Frage davor gesucht. Antworten dürfen länger sein.",
+      "Fragt man nach etwas, das kein Spiel ist („Erzähl mir etwas über die Geschichte der Videospiele“), antwortet die KI, statt nach dem ersten Fehlschlag aufzugeben."
+    ],
     "behoben": [
-      "Die Neuerungen aus 3.289.0 und 3.290.0 kommen jetzt auch als Update beim Windows-Programm an."
+      "Medien: Fotomuseum, Erinnerungsbuch, Sortieren, Clip-Momente und Soundtracks sind wieder da. Die Seite war seit 3.74.0 versehentlich durch die Spotify-, YouTube- und Twitch-Player ersetzt; diese bleiben unter Werkzeuge → Medien.",
+      "„Vergiss alles über …“ beantwortet immer das Gedächtnis und nie die KI, die nichts löschen kann.",
+      "„ElevenLabs-Stimme benutzen“ schaltet die Stimme jetzt wirklich ein. Vorher sprach JARVIS trotzdem mit der Browser-Stimme."
     ]
   },
-  "signature": "kElw0lydCwVzfwh53yrpQoa5lk/1An7aoJUv1xZYWLw9PvV9O/byMgNYO0q1Uyn6f3nGwi44b1YVkL/kfJyyaQ=="
+  "signature": "fxLIEv8G69IMIUP7veGuzA3+THdKOA2eh7y54DrmIRQEQUvxWhGqfpJV2bhdHaa7hB3l+DtyBwgYmOKAeBekmg=="
 }
