@@ -1,26 +1,31 @@
 {
-  "version": "3.282.1",
+  "version": "3.283.0",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.1/PCGameLauncherCompanion.exe",
-  "size": 190569698,
-  "sha256": "80d36c40430f423955ad731caeee891e7f504ce0186269bb42da0c354a330b55",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.283.0/PCGameLauncherCompanion.exe",
+  "size": 190607586,
+  "sha256": "1f61645c9d8bd43bf91e0f8fff2543b37d9722ad9785464dfb12989726cc68c3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.282.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.1/PCGameLauncherCompanion-3.282.1-win-x64.zip",
-    "size": 165873788,
-    "sha256": "e19166a6c62a5987892ec0c727fe5065014cb14705cf8ba42fcd5f109a71e5e0"
+    "fileName": "PCGameLauncherCompanion-3.283.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.283.0/PCGameLauncherCompanion-3.283.0-win-x64.zip",
+    "size": 165888249,
+    "sha256": "fb5e5116854f2a875817d4398b21402dbe917fcff04f8f51ada4c545c870bcb8"
   },
-  "notes": "Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst. · Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist. · Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“.",
+  "notes": "PC und Handy verbinden sich im WLAN von selbst, wenn beide mit demselben Konto angemeldet sind: ohne Cloud, Code oder Portfreigabe. Auf dem Handy braucht es dafür die Nexus-App ab 1.2.0, weil Webseiten nicht im WLAN suchen dürfen. · Widgets für den Android-Startbildschirm: ein Gerät oder eine Liste, mit Status und Einschaltknopf. Hinzufügen in der App unter „Geräte wecken“ oder über die Widget-Auswahl von Android. · Startseite: Widget „Geräte wecken“ mit Status und Einschaltknopf.",
   "changes": {
-    "neu": [],
-    "verbessert": [
-      "Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst.",
-      "Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist.",
-      "Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“."
+    "neu": [
+      "PC und Handy verbinden sich im WLAN von selbst, wenn beide mit demselben Konto angemeldet sind: ohne Cloud, Code oder Portfreigabe. Auf dem Handy braucht es dafür die Nexus-App ab 1.2.0, weil Webseiten nicht im WLAN suchen dürfen.",
+      "Widgets für den Android-Startbildschirm: ein Gerät oder eine Liste, mit Status und Einschaltknopf. Hinzufügen in der App unter „Geräte wecken“ oder über die Widget-Auswahl von Android.",
+      "Startseite: Widget „Geräte wecken“ mit Status und Einschaltknopf."
     ],
-    "behoben": []
+    "verbessert": [
+      "Einstellungen → Verbindung & Geräte: „Im WLAN erreichbar“ und „Unterwegs über die Cloud erreichbar“ lassen sich auch vom Handy und ohne Verbindung umschalten. Die Änderung wartet auf dem Gerät und geht an den PC, sobald er da ist.",
+      "Einstellungen → Cloud & Sync zeigt den Zustand der Synchronisierung direkt an und bietet bei falschem Passwort „Neu anmelden“ an."
+    ],
+    "behoben": [
+      "Ohne Verbindung zum PC blieb die Seite nach einem Tipp auf „Cloud & Sync“ oder einen anderen Bereich stehen."
+    ]
   },
-  "signature": "wX+bXIO201JrtwcjfhtkkrpaR5YmRw5WkGJoeKKXeOpQK6UgEVSI5QoMb3h8gzJh3B69Kyp0D0gEJUk1qNTieQ=="
+  "signature": "bsgeqgqRm/riPQf2IDtEIkD6o9OOplniWsYKYHXfX2HhaJyCpVJq+qLNtFVtKvfMUbgW7oufygRJmyU8EGDuQw=="
 }
