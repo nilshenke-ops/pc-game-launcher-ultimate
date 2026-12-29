@@ -1,38 +1,32 @@
 {
-  "version": "3.286.0",
+  "version": "3.287.0",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.286.0/PCGameLauncherCompanion.exe",
-  "size": 197155554,
-  "sha256": "632904561a9c772e3f2c1f9f47b832adaff407e39ad41f701daee9d6a7a3909b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion.exe",
+  "size": 197200610,
+  "sha256": "309f15e46c75b94ebc86504c0c5619fa962c36d5e82d7caf45e072047de16d74",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.286.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.286.0/PCGameLauncherCompanion-3.286.0-win-x64.zip",
-    "size": 171796609,
-    "sha256": "754244c54b98c369c1fde90363a9868fe64fe94f9a88ef34276500dddf22e6b6"
+    "fileName": "PCGameLauncherCompanion-3.287.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion-3.287.0-win-x64.zip",
+    "size": 171809531,
+    "sha256": "5bd8e2db1652923c3d5d935a6ae5eafb717be4ff15a00d211763e9b62df50e0a"
   },
-  "notes": "„Angemeldete Geräte“: Einstellungen → Verbindung & Geräte, Cloud & Sync und die Seite „Geräte“ zeigen, wie viele Geräte dein Konto benutzen, welche es sind, wo sie sind und wann sie zuletzt da waren, zum Beispiel „Pixel 10 in Scharnebeck“. Modell und Browser erkennt die Seite selbst. Nur dein Konto sieht die Liste. · Der Ort ist zuerst aus der Internetadresse geschätzt. Mit „Genauen Ort anzeigen“ bestimmt das Gerät selbst den Ortsnamen (Deutschland, Österreich, Schweiz); die Koordinaten bleiben auf dem Gerät. In der Nexus-App ab 1.3.0. · Ein Gerät oder alle anderen aus der Ferne abmelden.",
+  "notes": "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt. · Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar. · Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
   "changes": {
     "neu": [
-      "„Angemeldete Geräte“: Einstellungen → Verbindung & Geräte, Cloud & Sync und die Seite „Geräte“ zeigen, wie viele Geräte dein Konto benutzen, welche es sind, wo sie sind und wann sie zuletzt da waren, zum Beispiel „Pixel 10 in Scharnebeck“. Modell und Browser erkennt die Seite selbst. Nur dein Konto sieht die Liste.",
-      "Der Ort ist zuerst aus der Internetadresse geschätzt. Mit „Genauen Ort anzeigen“ bestimmt das Gerät selbst den Ortsnamen (Deutschland, Österreich, Schweiz); die Koordinaten bleiben auf dem Gerät. In der Nexus-App ab 1.3.0.",
-      "Ein Gerät oder alle anderen aus der Ferne abmelden.",
-      "„Mit Code anmelden“: Ein angemeldetes Gerät zeigt unter „Weiteres Gerät anmelden“ einen Code, damit kommt das neue Gerät ohne Passwort ins Konto. Er gilt zehn Minuten und nur einmal."
+      "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt.",
+      "Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar.",
+      "Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
+      "Freunde finden: alle angemeldeten Personen suchen, Anfragen schicken und annehmen. Wer nicht gefunden werden will, schaltet „In der Suche zu finden“ aus.",
+      "Freunden einen eigenen Namen geben, den nur du siehst."
     ],
     "verbessert": [
-      "Verbindung & Geräte: oben steht auf einen Blick, ob und auf welchem Weg Handy und PC verbunden sind. Darunter alle Wege als Schalter in einer Karte.",
-      "Geräte wecken: Dein PC steht groß oben, mit Status und einem Knopf zum Einschalten.",
-      "Gekoppelte und freigegebene Geräte tragen den erkannten Namen statt nur „Android“."
+      "Der Benutzername ist dein Name für andere, bis du ihn änderst. Kein Name kommt doppelt vor.",
+      "Die Cloud arbeitet im Hintergrund weniger: Bei direkter Verbindung zum PC fragt das Gerät nur noch alle drei Minuten nach statt alle zehn Sekunden, und der PC bekommt meist nur noch „nichts Neues“ zurück.",
+      "„Angemeldete Geräte“ zeigt ohne Cloud den letzten bekannten Stand."
     ],
-    "behoben": [
-      "Die Meldung „Dein Cloud-Passwort wurde geändert“ erschien auch, wenn nur auf dem Gerät eine alte Anmeldung gespeichert war. Das Gerät versucht jetzt zuerst, sich mit dem gemerkten Passwort selbst neu anzumelden. Sonst steht dort, was los ist, mit Knöpfen zum direkten Neuanmelden.",
-      "QR-Code auf einem schon bekannten Gerät neu scannen: Statt „Dieses Gerät ist gekoppelt“ läuft die Verbindung jetzt direkt durch. Gilt der alte Zugang noch, ist auch keine Bestätigung am PC nötig.",
-      "Ging der PC aus, während die Seite im WLAN offen war, konnte sie auf der Fehlerseite des Browsers hängen bleiben. Sie wartet jetzt, bis der PC wieder antwortet, und verbindet sich dann selbst.",
-      "Die Benachrichtigung „Start fehlgeschlagen“ öffnete eine Seite, die es nicht gibt.",
-      "„Neu anmelden“ führte auf eine Seite ohne Anmeldefeld.",
-      "Eine abgelehnte Anmeldung wird nicht mehr alle paar Sekunden wiederholt."
-    ]
+    "behoben": []
   },
-  "signature": "CY5IxWnpO0o6FYqjxPbQmHw5EGOm6uIYgIHC+unUwdW1MKvHhylzr3QxDJUephoid1CknZxrhV7Ym6sQEi8xhA=="
+  "signature": "JuFAuFI1i6XOpLlFYZDUX12optZxVC62rGP7R5kBx0Lk+0arVTA22ZxvCA7qYQQPewKWNYoQUS3P22ObJi6a0g=="
 }

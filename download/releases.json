@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.287.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion.exe",
+    "size": 197200610,
+    "sha256": "309f15e46c75b94ebc86504c0c5619fa962c36d5e82d7caf45e072047de16d74",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.287.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion-3.287.0-win-x64.zip",
+      "size": 171809531,
+      "sha256": "5bd8e2db1652923c3d5d935a6ae5eafb717be4ff15a00d211763e9b62df50e0a"
+    },
+    "notes": "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt. · Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar. · Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
+    "changes": {
+      "neu": [
+        "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt.",
+        "Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar.",
+        "Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
+        "Freunde finden: alle angemeldeten Personen suchen, Anfragen schicken und annehmen. Wer nicht gefunden werden will, schaltet „In der Suche zu finden“ aus.",
+        "Freunden einen eigenen Namen geben, den nur du siehst."
+      ],
+      "verbessert": [
+        "Der Benutzername ist dein Name für andere, bis du ihn änderst. Kein Name kommt doppelt vor.",
+        "Die Cloud arbeitet im Hintergrund weniger: Bei direkter Verbindung zum PC fragt das Gerät nur noch alle drei Minuten nach statt alle zehn Sekunden, und der PC bekommt meist nur noch „nichts Neues“ zurück.",
+        "„Angemeldete Geräte“ zeigt ohne Cloud den letzten bekannten Stand."
+      ],
+      "behoben": []
+    },
+    "signature": "JuFAuFI1i6XOpLlFYZDUX12optZxVC62rGP7R5kBx0Lk+0arVTA22ZxvCA7qYQQPewKWNYoQUS3P22ObJi6a0g=="
+  },
+  {
     "version": "3.286.0",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1409,33 +1441,5 @@
       "behoben": []
     },
     "signature": "2bm/UvAXL4KwDdrgef4XiZHr3ntl9jp9SntudLPF1wDidqugLbIuGj9gIlm9J8BGOR6xmsaoMbpOLoU+enr/Xg=="
-  },
-  {
-    "version": "3.235.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.235.0/PCGameLauncherCompanion.exe",
-    "size": 143759637,
-    "sha256": "e6a62284ff58f246277185f1c7281d50c0ac5d82cca43e6dbdb1e02f60f4153f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.235.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.235.0/PCGameLauncherCompanion-3.235.0-win-x64.zip",
-      "size": 138030190,
-      "sha256": "87e0db97893261588a295c14dfc4a3ca0417a82063adac2d4d86a22b37e57d79"
-    },
-    "notes": "**Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg · **Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus · **Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“",
-    "changes": {
-      "neu": [
-        "**Nullpegel:** Fünfte Wettkampfkarte „Leuchtfeuer“: eine Düneninsel im Abendlicht mit rot-weißem Leuchtturm, halb verschüttetem Bunker, Priel mit drei Brücken, Wärterhaus, Geschützstellung und Bohlenweg",
-        "**Nullpegel:** Eigener Abendhimmel, Dünen mit Strandhafer, der sich im Wind bewegt, und Türen in Bunker und Wärterhaus",
-        "**Nullpegel:** Leuchtfeuer läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“"
-      ],
-      "verbessert": [
-        "**Nullpegel:** Die Kartenauswahl zeigt auf breiten Bildschirmen drei Karten nebeneinander"
-      ],
-      "behoben": []
-    },
-    "signature": "nQavq5apUG8KuIkisZw3kYIEm9PFz7CW7kO7dODCqPJ/n4GnsfKLldmHlzoWcsfyYkpX1LHpjf5ItGQJq72iwA=="
   }
 ]
