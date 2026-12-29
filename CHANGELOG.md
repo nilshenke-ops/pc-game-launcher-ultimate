@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.285.0 – 2026-12-29
+## 3.288.0 – 2026-12-29
 
 ### Neu
 - ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.
@@ -15,6 +15,61 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Verbessert
 - Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre.
+
+## 3.287.0 – 2026-12-29
+
+### Neu
+- Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt.
+- Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar.
+- Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.
+- Freunde finden: alle angemeldeten Personen suchen, Anfragen schicken und annehmen. Wer nicht gefunden werden will, schaltet „In der Suche zu finden“ aus.
+- Freunden einen eigenen Namen geben, den nur du siehst.
+
+### Verbessert
+- Der Benutzername ist dein Name für andere, bis du ihn änderst. Kein Name kommt doppelt vor.
+- Die Cloud arbeitet im Hintergrund weniger: Bei direkter Verbindung zum PC fragt das Gerät nur noch alle drei Minuten nach statt alle zehn Sekunden, und der PC bekommt meist nur noch „nichts Neues“ zurück.
+- „Angemeldete Geräte“ zeigt ohne Cloud den letzten bekannten Stand.
+
+## 3.286.0 – 2026-12-29
+
+### Neu
+- „Angemeldete Geräte“: Einstellungen → Verbindung & Geräte, Cloud & Sync und die Seite „Geräte“ zeigen, wie viele Geräte dein Konto benutzen, welche es sind, wo sie sind und wann sie zuletzt da waren, zum Beispiel „Pixel 10 in Scharnebeck“. Modell und Browser erkennt die Seite selbst. Nur dein Konto sieht die Liste.
+- Der Ort ist zuerst aus der Internetadresse geschätzt. Mit „Genauen Ort anzeigen“ bestimmt das Gerät selbst den Ortsnamen (Deutschland, Österreich, Schweiz); die Koordinaten bleiben auf dem Gerät. In der Nexus-App ab 1.3.0.
+- Ein Gerät oder alle anderen aus der Ferne abmelden.
+- „Mit Code anmelden“: Ein angemeldetes Gerät zeigt unter „Weiteres Gerät anmelden“ einen Code, damit kommt das neue Gerät ohne Passwort ins Konto. Er gilt zehn Minuten und nur einmal.
+
+### Verbessert
+- Verbindung & Geräte: oben steht auf einen Blick, ob und auf welchem Weg Handy und PC verbunden sind. Darunter alle Wege als Schalter in einer Karte.
+- Geräte wecken: Dein PC steht groß oben, mit Status und einem Knopf zum Einschalten.
+- Gekoppelte und freigegebene Geräte tragen den erkannten Namen statt nur „Android“.
+
+### Behoben
+- Die Meldung „Dein Cloud-Passwort wurde geändert“ erschien auch, wenn nur auf dem Gerät eine alte Anmeldung gespeichert war. Das Gerät versucht jetzt zuerst, sich mit dem gemerkten Passwort selbst neu anzumelden. Sonst steht dort, was los ist, mit Knöpfen zum direkten Neuanmelden.
+- QR-Code auf einem schon bekannten Gerät neu scannen: Statt „Dieses Gerät ist gekoppelt“ läuft die Verbindung jetzt direkt durch. Gilt der alte Zugang noch, ist auch keine Bestätigung am PC nötig.
+- Ging der PC aus, während die Seite im WLAN offen war, konnte sie auf der Fehlerseite des Browsers hängen bleiben. Sie wartet jetzt, bis der PC wieder antwortet, und verbindet sich dann selbst.
+- Die Benachrichtigung „Start fehlgeschlagen“ öffnete eine Seite, die es nicht gibt.
+- „Neu anmelden“ führte auf eine Seite ohne Anmeldefeld.
+- Eine abgelehnte Anmeldung wird nicht mehr alle paar Sekunden wiederholt.
+
+## 3.285.0 – 2026-12-29
+
+### Neu
+- **Nullpegel klingt jetzt echt:** Alle Schüsse, Schritte, Türen, Glas und das Nachladen sind Aufnahmen statt Rauschen. Jede Waffe hat zwei Klänge aus der Nähe und einen aus der Ferne. Alles stammt aus freien Sammlungen (CC0).
+- **Schall geht um Ecken:** Geräusche kommen durch offene Türen und um Hausecken, aus der Richtung, aus der man sie wirklich hören würde. Draußen, im Raum, in der Halle und im Gang hallt es verschieden. Oben klingt heller, unten dumpfer.
+- **Feste Funkstimmen:** Jedes Team hat eine eigene Stimme, auf Deutsch und Englisch, auch ohne Stimme auf dem Gerät. Die Bots sagen jetzt mehr zur Lage.
+- **Acht Kurzrufe:** Zweimal auf die Funktaste (X) drücken, zum Beispiel für „Danke!“ oder „Brauche Hilfe!“.
+- **Mehr Musik:** eigene Stücke für Kaufzeit, laufenden Resonator und die beste Person, in allen Musikpaketen.
+- **Tonregler:** Kopfhörer oder Lautsprecher, Stärke der Richtung, Lautstärke ausgleichen, Musik je Anlass. Im Pausenmenü lassen sich einzelne Stimmen stumm schalten.
+- Der Stift einer Boje, das Zielfernrohr und die Arbeit am Resonator sind jetzt zu hören.
+
+### Verbessert
+- Wie weit man etwas hört, ist jetzt für alle gleich festgelegt, auch für die Bots.
+- Schritte, Nachladen und Bojenstifte gehen im Lärm nicht mehr unter.
+- Die Karte Werft ist ausgeglichener.
+- Die Punktetabelle zeigt das Geld des eigenen Teams.
+
+### Behoben
+- Funksprüche der Gegner mit dem Wort „Gegner“ waren zu sehen und zu hören. Jetzt bleiben sie beim anderen Team.
 
 ## 3.284.0 – 2026-12-29
 

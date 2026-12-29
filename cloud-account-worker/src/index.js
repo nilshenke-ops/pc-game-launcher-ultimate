@@ -17,6 +17,8 @@
 // login key (never the password) and an AES-GCM ciphertext it alone can open; the server keeps a PBKDF2 hash of
 // that login key. `accounts` and `login_fails` are created by the migration and (defensively) on first use.
 
+import { deletePeopleData, movePeopleData } from "./people.js";
+import { handTake } from "./handover.js";
 import { deleteSyncData, handleSync } from "./sync.js";
 import { deleteWakeData, moveWakeData } from "./wake.js";
 import { handleLink, PcLink } from "./link.js";
@@ -35,7 +37,7 @@ export { AbsaufenRoom };
 
 const API_PREFIX = "/api/account/";
 const SYNC_PREFIX = "/api/sync/";
-const ACTIONS = new Set(["register", "login", "load", "save", "delete", "rekey"]);
+const ACTIONS = new Set(["register", "login", "load", "save", "delete", "rekey", "handtake"]);
 const USER_RX = /^[a-z0-9._-]{3,24}$/;
 const KEY_RX = /^[0-9a-f]{64}$/;
 const BLOB_RX = /^[A-Za-z0-9+/=]+$/;
@@ -116,6 +118,7 @@ async function route(request, env, url, cors) {
 
   let body;
   try { body = JSON.parse(await request.text()); } catch { return fail("invalid-params", "Ungültige Anfrage.", 400, cors); }
+  if (action === "handtake") { await ensureSchema(env); return handTake(env, request, body, cors, { json, fail }); }
   const user = String(body?.user ?? "").trim().toLowerCase();
   const key = String(body?.key ?? "");
   const blob = typeof body?.blob === "string" ? body.blob : "";
@@ -171,6 +174,7 @@ async function route(request, env, url, cors) {
     // What the PC and the devices synced was sealed with the old key: it is removed, the PC uploads it again with the new one.
     await deleteSyncData(env, user);
     await moveWakeData(env, user, newUser);
+    if (newUser !== user) await movePeopleData(env, user, newUser);
     return json({ ok: true, user: newUser, updatedAt: now }, 200, cors);
   }
   if (action === "save") {
@@ -182,6 +186,7 @@ async function route(request, env, url, cors) {
   await env.DB.prepare("DELETE FROM login_fails WHERE user = ?1").bind(user).run();
   await deleteSyncData(env, user);
   await deleteWakeData(env, user);
+  await deletePeopleData(env, user);
   return json({ ok: true, user }, 200, cors);
 }
 

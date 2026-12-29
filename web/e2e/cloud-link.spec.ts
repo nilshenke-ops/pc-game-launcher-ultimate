@@ -153,7 +153,7 @@ test("1 PC läuft: Handy nur mit Konto findet den PC über die Cloud und bekommt
   const [dev] = await devicesAtPc();
   expect(dev.transport).toBe("relay");                                   // through the cloud link, not a direct address
   expect(dev.name).toContain("Konto");
-  expect(dev.permissions.sort()).toEqual(["launch", "manage", "soundboard", "view"]);   // standard rights, no admin
+  expect(dev.permissions.sort()).toEqual(["launch", "manage", "power", "soundboard", "view"]);   // standard rights, no admin
   await expect(phone.getByRole("button", { name: "Link Testspiel starten" }).first()).toBeVisible({ timeout: 20_000 });
   await expect(phone.getByText(OFFLINE)).toBeHidden();
   // A real command through the link: the game starts at the PC.

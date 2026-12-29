@@ -82,8 +82,24 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(buildUi());
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            // Only our own page may ask, and Android asks the person first.
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback cb) {
+                if (!"https://nilshenke-ops.github.io".equals(origin.replaceAll("/+$", ""))) { cb.invoke(origin, false, false); return; }
+                if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) { cb.invoke(origin, true, false); return; }
+                if (whereAsk != null) whereAsk.run();
+                whereAsk = () -> cb.invoke(origin, checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED, false);
+                requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 61);
+            }
+        });
         web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
+    }
+
+    private Runnable whereAsk;
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        super.onRequestPermissionsResult(code, p, r);
+        if (code == 61 && whereAsk != null) { Runnable a = whereAsk; whereAsk = null; a.run(); }
     }
 
     /** From a widget: straight to the list of devices. */

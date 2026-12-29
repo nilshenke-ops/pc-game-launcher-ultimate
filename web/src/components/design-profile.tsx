@@ -1,3 +1,4 @@
+import { SignInAgain } from "./hand-code";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, KeyRound, LogIn, LogOut, Save, Trash2, UserPlus } from "lucide-react";
@@ -25,6 +26,7 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
   const [busy, setBusy] = useState(false);
   const [notInCloud, setNotInCloud] = useState(false);
   const [code, setCode] = useState("");
+  const [byCode, setByCode] = useState(false);
   const refresh = () => setS(session());
   // Switching the account elsewhere (cloud page) must show up here as well.
   useEffect(() => {
@@ -77,6 +79,8 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
               <Button size="sm" variant="danger" icon={<Trash2 size={14} />} disabled={!s.cloud && !online} onClick={async () => { if (await confirmDialog(t("Konto löschen?"), s.cloud ? t("Das Konto „{u}“ wird aus der Cloud gelöscht. Die Daten auf diesem Gerät bleiben.", { u: s.user }) : t("Das Konto „{u}“ wird vom PC gelöscht. Die Daten auf diesem Gerät bleiben.", { u: s.user }), { danger: true, ok: t("Löschen") })) void run(deleteProfile, t("Konto gelöscht")); }}>{t("Konto löschen")}</Button>
             </div>
           ) : (
+            <>{cloud && !byCode && <Button icon={<KeyRound size={15} />} onClick={() => setByCode(true)}>{t("Mit Code anmelden")}</Button>}
+            {byCode && <SignInAgain onClose={() => { setByCode(false); refresh(); if (session() !== null) onDone?.(); }} />}
             <form className="stack-sm" onSubmit={(e) => { e.preventDefault(); if (!valid || !allowed) return; void run(() => (mode === "login" ? signIn(u, pw) : createProfile(u, pw)), mode === "login" ? t("Angemeldet – deine Daten sind geladen") : t("Konto angelegt – deine Daten sind gespeichert")); }}>
               <Segmented value={mode} onChange={setMode} label={t("Konto")} options={[{ value: "login", label: t("Anmelden") }, { value: "create", label: t("Registrieren") }]} />
               <Field label={t("Benutzername")} hint={cloud ? t("Mit diesem Namen meldest du dich auf jedem Gerät an – jeden Namen gibt es nur einmal.") : t("3–24 Zeichen: a–z, Ziffern, Punkt, Minus, Unterstrich")} error={user && !USER_RX.test(u) ? t("Ungültiger Benutzername") : undefined}>
@@ -97,7 +101,7 @@ export function AccountPanel({ onDone, forceForm }: { onDone?: () => void; /** S
               )}
               {!cloud && <Banner kind="info">{t("Cloud-Speicherung ist in dieser App-Version nicht eingerichtet. Deshalb liegt das Konto auf deinem PC.")}</Banner>}
               {!cloud && !online && <Banner kind="info">{t("Dein Konto liegt verschlüsselt auf deinem PC – es gibt keinen fremden Server. Verbinde diesen Browser deshalb einmal mit deinem PC, dann kannst du dich registrieren oder anmelden. Ganz ohne PC: Design-Code unten.")} <Link to="/connect" onClick={() => onDone?.()}>{t("PC verbinden")}</Link></Banner>}
-            </form>
+            </form></>
           )}
         <details>
           <summary className="small">{t("Design-Code (ohne Konto und ohne PC)")}</summary>

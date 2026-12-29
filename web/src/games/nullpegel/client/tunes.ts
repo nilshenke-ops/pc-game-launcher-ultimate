@@ -1,6 +1,6 @@
 // Music packs, written as numbers and played by small synthesised instruments. No recordings, no known melodies.
-// Every pack has the same five pieces: menu loop, start of a round, the last ten seconds, won, lost.
-export type Piece = "menu" | "start" | "tense" | "win" | "loss";
+// Every pack has the same eight pieces: menu loop, buy phase, start of a round, the last ten seconds, resonator planted, won, lost, best person.
+export type Piece = "menu" | "buy" | "start" | "tense" | "fuse" | "win" | "loss" | "mvp";
 interface Pack {
   bpm: number; root: number; /** chords, one per bar, as steps above the root */ chords: number[][]; /** sixteenth notes of one bar: index into the chord (+10 = an octave higher), -1 = silence */ lead: number[]; bass: number[];
   voice: Voice; pad: number; low: Voice; kick: number[]; snare: number[]; hat: number[]; drum: number; bright: number; swing?: number;
@@ -23,6 +23,8 @@ export const PACKS: Pack[] = [
   // music box: tiny and a little crooked
   { bpm: 84, root: 261.63, chords: [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]], lead: L("0 . 2 . 13 . 2 . 1 . 3 . 12 . 1 ."), bass: L("0 . . . . . . . 2 . . . . . . ."), voice: "box", pad: 0, low: "box", kick: [], snare: [], hat: [], drum: 0, bright: 5200, swing: 0.12 },
 ];
+/** The first music of the game, for the pieces audio.ts does not write itself. */
+const FIRST: Pack = { bpm: 92, root: 110, chords: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-5, -2, 2]], lead: L("0 . 2 . 11 . 2 . 0 . 2 . 12 . 1 ."), bass: L("0 . . . 0 . . . 0 . . . 0 . 0 ."), voice: "pluck", pad: 0.6, low: "sine", kick: X("x.......x......."), snare: X("....x.......x..."), hat: X("..x...x...x...x."), drum: 0.5, bright: 2400 };
 const T = Math.PI * 2, fr = (root: number, st: number) => root * Math.pow(2, st / 12);
 /** One note as a function of its age `a` and length `len`. */
 function tone(v: Voice, f: number, a: number, len: number): number {
@@ -40,8 +42,8 @@ function tone(v: Voice, f: number, a: number, len: number): number {
 }
 /** Samples of one piece; the loops ("menu", "tense") end exactly where they begin. */
 export function tune(n: number, piece: Piece, SR = 24000): Float32Array {
-  const p = PACKS[n - 1], beat = 60 / p.bpm, s16 = beat / 4, bar = beat * 4; let seed = 7 + n * 31; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; };
-  const len = piece === "menu" ? bar * 8 : piece === "tense" ? bar : piece === "start" ? 2.4 : 3.4, N = Math.round(len * SR), out = new Float32Array(N), loop = piece === "menu" || piece === "tense";
+  const p = n ? PACKS[n - 1] : FIRST, beat = 60 / p.bpm, s16 = beat / 4, bar = beat * 4; let seed = 7 + n * 31; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; };
+  const len = piece === "menu" ? bar * 8 : piece === "buy" ? bar * 4 : piece === "tense" ? bar : piece === "fuse" ? bar * 2 : piece === "mvp" ? 4.6 : piece === "start" ? 2.4 : 3.4, N = Math.round(len * SR), out = new Float32Array(N), loop = piece === "menu" || piece === "tense" || piece === "buy" || piece === "fuse";
   const put = (at: number, dur: number, vol: number, f: (a: number) => number) => { const i0 = Math.round(at * SR), m = Math.round(dur * SR); for (let i = 0; i < m; i++) { let k = i0 + i; if (k >= N) { if (!loop) break; k %= N; } out[k] += f(i / SR) * vol; } };
   const sh = (i: number) => (i % 2 ? (p.swing ?? 0) * s16 : 0), pick = (c: number[], i: number) => c[(i % 10) % c.length] + (i >= 10 ? 12 : 0);
   const kick = (at: number, v = 1) => put(at, 0.28, 0.75 * v, (a) => Math.sin(T * (46 * a + 26 * (1 - Math.exp(-a / 0.03)))) * Math.exp(-a / 0.09)), snare = (at: number, v = 1) => put(at, 0.2, 0.3 * v, (a) => (rnd() * 0.8 + Math.sin(T * 190 * a) * 0.5) * Math.exp(-a / 0.05)), hat = (at: number, v = 1) => put(at, 0.05, 0.11 * v, (a) => rnd() * Math.exp(-a / 0.012));
@@ -51,6 +53,9 @@ export function tune(n: number, piece: Piece, SR = 24000): Float32Array {
     for (let i = 0; i < 16; i++) { const t = at + i * s16 + sh(i); if (p.lead[i] >= 0 && (b % 4 !== 3 || i < 12)) put(t, p.voice === "bell" ? 3 : 0.9, 0.2, (a) => tone(p.voice, fr(p.root * 4, pick(c, p.lead[i])) / (p.voice === "box" ? 2 : 1), a, s16 * 1.7)); if (p.bass[i] >= 0) put(t, 1, 0.3, (a) => tone(p.low, fr(p.root, pick(c, p.bass[i])) * (p.low === "box" ? 1 : 0.5 * (p.root < 90 ? 2 : 1)), a, s16 * 1.5)); if (p.drum && full) { if (p.kick.includes(i)) kick(t, p.drum); if (p.snare.includes(i)) snare(t, p.drum); if (p.hat.includes(i)) hat(t, p.drum); } }
   }
   else if (piece === "tense") for (let i = 0; i < 16; i++) { const t = i * s16; if (i % 4 === 0) { kick(t, 1); kick(t + s16 * 1.3, 0.5); } if (i % 2 === 0) hat(t, 0.8); put(t, 0.3, 0.09, (a) => tone(p.voice, fr(p.root * 4, p.chords[0][i % 2] + (i >= 12 ? 1 : 0)), a, s16)); }
+  else if (piece === "buy") for (let b = 0; b < 4; b++) { const c = p.chords[b % p.chords.length], at = b * bar; chord(c, at, bar, 0.5 + p.pad * 0.4); for (let i = 0; i < 16; i++) { const t = at + i * s16 + sh(i); if (p.bass[i] >= 0 && i % 4 === 0) put(t, 1, 0.26, (a) => tone(p.low, fr(p.root, pick(c, p.bass[i])) * (p.low === "box" ? 1 : p.root < 90 ? 1 : 0.5), a, s16 * 2.5)); if (p.lead[i] >= 0 && i % 8 === 0) put(t, 1.6, 0.13, (a) => tone(p.voice, fr(p.root * 2, pick(c, p.lead[i])), a, s16 * 3)); if (i % 4 === 2) hat(t, 0.6); } }
+  else if (piece === "fuse") for (let i = 0; i < 32; i++) { const t = i * s16, c = p.chords[i < 16 ? 0 : 1 % p.chords.length]; if (i % 4 === 0) kick(t, 0.9); if (i % 8 === 4) snare(t, 0.5); if (i % 2) hat(t, 0.7); put(t, 0.4, 0.2, (a) => tone(p.low, fr(p.root, c[0]) * (p.root < 90 ? 1 : 0.5), a, s16 * 0.8)); if (i % 3 === 0) put(t, 0.5, 0.12, (a) => tone(p.voice, fr(p.root * 4, c[(i / 3) % c.length]), a, s16 * 1.2)); }
+  else if (piece === "mvp") { const c = p.chords[0], up = c.map((s) => (s % 12 === 3 ? s + 1 : s)), seq = [0, 1, 2, 1, 2, 3]; chord(up, 0, 1.4, 1.2); seq.forEach((k, i) => put(i * beat * 0.5, 1.4, 0.24, (a) => tone(p.voice, fr(p.root * 4, pick(up, k % up.length + (k >= up.length ? 10 : 0))), a, beat * 0.5))); const e = seq.length * beat * 0.5; chord(up, e, 1.6, 1.8, 0); put(e, 2.4, 0.28, (a) => tone(p.voice, fr(p.root * 8, 0), a, 1.2)); if (p.drum) { kick(0); snare(beat); kick(beat * 2); snare(e - beat * 0.5, 0.7); kick(e, 1.2); } }
   else if (piece === "start") { const c = p.chords[0]; chord(c, 0, 1.5, 2.2); c.forEach((st, i) => put(i * 0.11, 2, 0.24, (a) => tone(p.voice, fr(p.root * 4, st), a, 0.5))); if (p.drum) { kick(0); kick(0.33); snare(0.44); } }
   else { const up = piece === "win", c = p.chords[0], major = c.map((s) => (up && s % 12 === 3 ? s + 1 : s)), order = up ? major : [...c].reverse(), step = up ? 0.16 : 0.3; order.forEach((st, i) => put(i * step, 2.6, 0.26, (a) => tone(p.voice, fr(p.root * (up ? 4 : 2), st), a, up ? 0.5 : 0.8))); if (up) put(order.length * step, 2.4, 0.3, (a) => tone(p.voice, fr(p.root * 8, 0), a, 0.9)); chord(up ? major : c, order.length * step, up ? 1.6 : 1.3, up ? 2 : 1.4, up ? 0 : -5); if (p.drum && up) { kick(0); snare(step * 2); kick(order.length * step); } }
   const cut = piece === "loss" ? p.bright * 0.45 : p.bright, k = 1 - Math.exp(-T * cut / SR); let y = 0; if (loop) for (let i = Math.max(0, N - 2000); i < N; i++) y += k * (out[i] - y); // the filter starts where the loop left it

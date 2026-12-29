@@ -2,8 +2,8 @@
 // design while the device is on, and is dark while it is off.
 import { useId } from "react";
 
-import type { DeviceKind } from "../lib/lan-wake";
-export function DeviceArt({ kind, on, size = 48 }: { kind: DeviceKind; on?: boolean; size?: number }) {
+import type { OwnKind } from "../lib/device-id";
+export function DeviceArt({ kind, on, size = 48 }: { kind: OwnKind; on?: boolean; size?: number }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, ""), body = `url(#b${u})`, edge = `url(#e${u})`, screen = on ? `url(#s${u})` : `url(#d${u})`, lamp = on ? "rgb(var(--primary-rgb))" : "#59617a";
   const shine = (d: string) => <path d={d} fill="#fff" opacity={on ? 0.22 : 0.07} />;
   return (
@@ -31,6 +31,10 @@ export function DeviceArt({ kind, on, size = 48 }: { kind: DeviceKind; on?: bool
         <rect x="4" y="11" width="56" height="35" rx="3.500" fill={body} /><rect x="6.300" y="13.300" width="51.400" height="29.700" rx="1.800" fill={screen} />{shine("M6.300 15.100c0-1 .8-1.800 1.800-1.800h28.400L17 43H8.100c-1 0-1.800-.8-1.800-1.800z")}
         <path d="M17 46h5l-3.500 7h-4.200zM42 46h5l2.700 7h-4.200z" fill={edge} />
       </>}
+      {(kind === "phone" || kind === "tablet") && (() => { const [x, y, w, h] = kind === "phone" ? [18, 5, 28, 54] : [10, 7, 44, 50]; return <>
+        <rect x={x} y={y} width={w} height={h} rx={kind === "phone" ? 6.500 : 5} fill={body} /><rect x={x + 2.200} y={y + 2.200} width={w - 4.400} height={h - 4.400} rx={kind === "phone" ? 4.600 : 3} fill={screen} />
+        {shine(`M${x + 2.200} ${y + 6}c0-2 1.600-3.800 3.800-3.800h${w * 0.45}L${x + 2.200} ${y + h * 0.68}z`)}<rect x={x + w / 2 - 3.500} y={y + 4.600} width="7" height="1.800" rx=".9" fill="#101426" opacity=".7" />
+      </>; })()}
       {kind === "nas" && <>
         <rect x="12" y="8" width="40" height="46" rx="5" fill={body} /><path d="M12 47v2c0 2.800 2.200 5 5 5h30c2.800 0 5-2.200 5-5v-2z" fill={edge} />
         {[12.500, 23.500, 34.500].map((y) => <g key={y}><rect x="16.500" y={y} width="31" height="8.500" rx="2" fill={`url(#d${u})`} /><rect x="20" y={y + 3.300} width="13" height="1.900" rx=".95" fill="#fff" opacity=".28" /><circle cx="42.500" cy={y + 4.250} r="1.700" fill={lamp} /></g>)}

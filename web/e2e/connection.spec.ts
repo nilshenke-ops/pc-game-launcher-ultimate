@@ -344,3 +344,12 @@ test("21 – PC am Kabel, Handy im WLAN: QR-Code mit der IP öffnet, danach zieh
   await expect(phone.page.getByText("Feste Adresse gefunden")).toHaveCount(0);
   await b.close();
 });
+
+test("QR-Code neu scannen auf einem bekannten Gerät: geht einfach – mit gültigem Zugang ohne Rückfrage, nach dem Entfernen mit einem Klick am PC", async ({ browser }) => {
+  const { ctx, page } = await device(browser); await pairByQr(page); await connected(page);
+  const again = await newCode(); await page.goto(`${LAN}/#/pair?code=${again}`);
+  await expect(page).toHaveURL(/#\/$/, { timeout: 15_000 }); await expect(page.getByText(/ist gekoppelt|schon mit/)).toHaveCount(0); await expect(pc.getByRole("dialog", { name: "Neue Kopplungsanfrage" })).toHaveCount(0); await connected(page);
+  // the access is gone at the PC: the scan asks there by itself, nothing has to be tapped on the phone
+  await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("pgl.cred")!); localStorage.setItem("pgl.cred", JSON.stringify({ ...c, token: "x".repeat(43) })); }); await pc.getByRole("button", { name: "Code verwerfen" }).click(); const third = await newCode(); expect(third).not.toBe(again); await page.goto("about:blank"); await page.goto(`${LAN}/#/pair?code=${third}`);
+  await confirmOnPc(); await expect(page.getByRole("heading", { name: "Gaming-Zentrale", exact: true })).toBeVisible({ timeout: 15_000 }); await connected(page); await ctx.close();
+});

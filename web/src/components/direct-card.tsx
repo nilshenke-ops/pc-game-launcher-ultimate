@@ -9,6 +9,7 @@ import { toast, useConn, useRpc } from "../lib/hooks";
 import { session } from "../lib/design-account";
 import { useLanState } from "../lib/lan-link";
 import { APK } from "./android-app-card";
+import LinkHero from "./link-hero";
 import { Banner, Card, confirmDialog, Switch } from "./ui";
 
 export interface Reach { lanAccess?: boolean; cloudLink?: boolean; lanLink?: boolean }
@@ -20,11 +21,11 @@ export async function saveReach(p: Reach, conn: ReturnType<typeof useConn>): Pro
   catch (e) { toast((e as { code?: string }).code === "unknown-method" ? t("Dafür braucht der PC den neuen Begleiter. Er aktualisiert sich selbst, sobald er läuft.") : (e as Error).message, "error"); return false; }
 }
 
-export function DirectCard() {
+/** The page's top: what is connected right now, the ways that are allowed, and what this device still needs. */
+export function ConnectionTop() {
   const conn = useConn(), lan = useLanState(), acct = session(), local = !!conn.me?.isLocal, online = conn.phase === "online" && conn.auth === "ok", android = /Android/i.test(navigator.userAgent);
-  const s = useRpc<{ settings: { lanLink?: boolean } }>("settings.get", {}, ["settings"]), st = useRpc<{ link: { enabled: boolean; clients: number }; user: string | null }>("lan.status", {}, ["cloud"], online), [busy, setBusy] = useState(false);
-  const on = s.data?.settings.lanLink !== false;
-  const [dot, title, text] = local
+  const s = useRpc<{ settings: Reach }>("settings.get", {}, ["settings"]), st = useRpc<{ link: { enabled: boolean; clients: number }; user: string | null }>("lan.status", {}, ["cloud"], online), [busy, setBusy] = useState(false);
+  const [, title, text] = local
     ? !acct ? ["", t("Niemand angemeldet"), t("Melde dich hier am PC an. Handys mit demselben Konto finden ihn dann von selbst.")]
       : st.data?.user && st.data.user !== acct.user ? ["warn", t("Dieser PC gehört zum Konto „{u}“", { u: st.data.user }), t("Handys mit deinem Konto finden ihn erst, wenn du ihn unter Profil mit deinem Konto verbindest.")]
       : ["ok", st.data?.link.clients ? t("Ein Handy ist direkt verbunden") : t("Bereit"), t("Handys mit der Nexus-App und dem Konto „{u}“ verbinden sich im WLAN von selbst.", { u: acct.user })]
@@ -32,17 +33,22 @@ export function DirectCard() {
       : !acct ? ["", t("Niemand angemeldet"), t("Melde dich hier und am PC mit demselben Konto an.")]
         : lan === "search" || lan === "on" ? ["warn", t("Sucht den PC im WLAN …"), t("Er meldet sich, sobald er an ist und dort das Konto „{u}“ angemeldet ist. Wurde das Passwort geändert, melde dich auf beiden Geräten neu an.", { u: acct.user })]
           : lan === "old" ? ["warn", t("Bitte die Nexus-App aktualisieren"), t("Ab Version 1.2.0 verbindet sie sich ohne Cloud.")]
-            : ["", t("Hier im Browser nicht möglich"), android ? t("Webseiten dürfen nicht im WLAN suchen. In der Nexus-App geht es von selbst.") : t("Webseiten dürfen nicht im WLAN suchen, und die Nexus-App gibt es nur für Android. Hier hilft die Kopplung per QR-Code.")];
+            : ["", t("PC nicht verbunden"), android ? t("Sobald er an ist, verbindet sich dieses Gerät über die Cloud. Direkt im WLAN, ohne Cloud, geht es mit der Nexus-App.") : t("Sobald er an ist, verbindet sich dieses Gerät über die Cloud oder mit einer Kopplung per QR-Code.")];
+  const set = async (p: Reach) => { setBusy(true); await saveReach(p, conn); s.reload(); setBusy(false); }, off = busy || !mayReach(conn), v = s.data?.settings;
   return (
-    <Card title={t("Automatisch verbinden")} icon={<Wifi size={18} />}>
-      <div className="stack">
-        <div className="direct-state" role="status"><span className={`dot ${dot}`} aria-hidden /><span><b>{title}</b><small>{text}</small></span></div>
-        {!local && lan === "browser" && android && <a className="btn sm primary" style={{ alignSelf: "flex-start" }} href={APK}><Download size={15} />{t("Nexus-App laden")}</a>}
-        {!local && lan === "old" && <button type="button" className="btn sm primary" style={{ alignSelf: "flex-start" }} onClick={() => window.JarvisApp?.checkForUpdates()}>{t("Update suchen")}</button>}
-        {!acct && <Link className="btn sm primary" style={{ alignSelf: "flex-start" }} to="/profile">{t("Anmelden")}</Link>}
-        <Switch checked={on} disabled={busy || !mayReach(conn)} onChange={async (v) => { setBusy(true); await saveReach({ lanLink: v }, conn); s.reload(); setBusy(false); }} label={t("Im WLAN ohne Cloud verbinden")} hint={t("Gleiches Konto auf PC und Handy genügt. Kein Code, keine Portfreigabe.")} />
-        {!mayReach(conn) && <Banner kind="info">{t("Dieses Gerät darf am PC keine Einstellungen ändern. Das Recht gibst du am PC unter „Geräte“.")}</Banner>}
-      </div>
-    </Card>
+    <>
+      <LinkHero hint={{ title, text }} />
+      {!local && !online && lan === "browser" && android && <a className="btn primary" style={{ alignSelf: "flex-start" }} href={APK}><Download size={15} />{t("Nexus-App laden")}</a>}
+      {!local && lan === "old" && <button type="button" className="btn primary" style={{ alignSelf: "flex-start" }} onClick={() => window.JarvisApp?.checkForUpdates()}>{t("Update suchen")}</button>}
+      {!acct && <Link className="btn primary" style={{ alignSelf: "flex-start" }} to="/profile">{t("Anmelden")}</Link>}
+      <Card title={t("So finden deine Geräte den PC")} icon={<Wifi size={18} />}>
+        <div className="reach">
+          <Switch checked={v?.lanLink !== false} disabled={off} onChange={(x) => void set({ lanLink: x })} label={t("Im WLAN ohne Cloud verbinden")} hint={t("Gleiches Konto auf PC und Handy genügt. Kein Code, keine Portfreigabe. Braucht die Nexus-App.")} />
+          <Switch checked={v?.cloudLink !== false} disabled={off} onChange={(x) => void set({ cloudLink: x })} label={t("Unterwegs über die Cloud erreichbar")} hint={t("Findet den PC in jedem Netz. Die Cloud leitet nur weiter.")} />
+          <Switch checked={!!v?.lanAccess} disabled={off} onChange={(x) => void set({ lanAccess: x })} label={t("Im WLAN erreichbar")} hint={t("Öffnet die Web-App im Browser anderer Geräte im selben WLAN. Es werden keine Router-Ports geöffnet.")} />
+          {!mayReach(conn) ? <Banner kind="info">{t("Dieses Gerät darf am PC keine Einstellungen ändern. Das Recht gibst du am PC unter „Geräte“.")}</Banner> : !online && <p className="small muted" style={{ margin: 0 }}>{t("Änderungen werden übernommen, sobald der PC verbunden ist.")}</p>}
+        </div>
+      </Card>
+    </>
   );
 }

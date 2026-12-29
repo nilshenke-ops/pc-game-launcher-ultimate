@@ -9,6 +9,7 @@ import { useConn, useRpc, toast } from "../lib/hooks";
 import { session } from "../lib/design-account";
 import { canWakePc } from "../lib/lan-wake";
 import { relTime } from "../lib/format";
+import { LoginStale } from "./hand-code";
 import { Banner as PlainBanner, Button, Card, confirmDialog, Field, Modal } from "./ui";
 import {
   acceptInvite, approveAtPc, approveDevice, askAccess, autoSetup, dropDevice, hostLooksRight, joinPc, loadAccess, MAC_RX, normalizeMac, removeWake, runWakeTest, saveWakeConfig, sendWake, sharedInfo,
@@ -70,7 +71,7 @@ export function WakeCard() {
         {w.phase === "testing" && <p className="tiny muted" style={{ margin: 0 }}>{t("Sobald der PC aus ist, wird er automatisch geweckt. Lass diese Seite offen.")}</p>}
         {w.phase === "sent" && <p className="tiny muted" style={{ margin: 0 }}>{t("Das Wecksignal ist raus. Ob der PC wirklich startet, zeigt sich in den nächsten ein bis zwei Minuten.")}</p>}
         {w.phase === "failed" && w.error && <Banner kind="warn">{w.error}</Banner>}
-        {w.accessError && !a && signedIn && !direct && <Banner kind="warn" actions={stale ? <Link className="btn sm primary" to="/profile">{t("Neu anmelden")}</Link> : <Button size="sm" onClick={() => void loadAccess()}>{t("Nochmal versuchen")}</Button>}>{stale ? t("Dein Cloud-Passwort wurde geändert oder stimmt auf diesem Gerät nicht mehr. Melde dich einmal neu an – oder wecke den PC ohne Cloud im WLAN.") : w.accessError}</Banner>}
+        {w.accessError && !a && signedIn && !direct && <Banner kind="warn" actions={stale ? undefined : <Button size="sm" onClick={() => void loadAccess()}>{t("Nochmal versuchen")}</Button>}>{stale ? <LoginStale /> : w.accessError}</Banner>}
 
         {waiting.map((d) => (
           <Banner key={d.id} kind="info" title={t("„{n}“ möchte den PC einschalten dürfen", { n: d.name })} actions={<><Button size="sm" variant="primary" busy={busy === d.id} onClick={() => run(d.id, () => approveDevice(d.id), t("Freigegeben"))}>{t("Erlauben")}</Button><Button size="sm" variant="ghost" onClick={() => run(d.id, () => dropDevice(d.id))}>{t("Ablehnen")}</Button></>}>

@@ -8,7 +8,7 @@ import { applyHomePlaceToPc } from "./home-place-sync";
 import { applyAiChoiceToPc } from "./ai-choice-sync";
 
 /** The PC's own wake address, kept on this device: later it can be woken in the Wi-Fi without the cloud. */
-const rememberWake = async () => { const w = await client.call<{ suggestedMac?: string | null; adapters: { mac: string; ip?: string | null }[] }>("wol.info").catch(() => null); if (w?.suggestedMac) adoptPc(client.status.hello?.info.pcName ?? "PC", w.adapters.find((a) => a.mac === w.suggestedMac)); };
+const rememberWake = async () => { if (client.status.phase !== "online" || client.status.auth !== "ok") return; const w = await client.call<{ suggestedMac?: string | null; adapters: { mac: string; ip?: string | null }[] }>("wol.info").catch(() => null); if (w?.suggestedMac) adoptPc(client.status.hello?.info.pcName ?? "PC", w.adapters.find((a) => a.mac === w.suggestedMac)); };
 /** In the PC's own window: the PC learns which account is signed in here. From then on phones with the same account find it in the Wi-Fi, also without the cloud. */
 const tellPcAccount = async () => {
   const s = readJson<{ user?: string; enc?: string }>("pgl.designAccount"); if (!client.status.me?.isLocal || !s?.user || !s.enc) return;

@@ -4,18 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { autoDirect, sendTyping, setAutoDirect } from "../lib/friends-live";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Share2, Trash2, Unplug, UserPlus, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Ban, Check, Clock, Copy, Eye, Gamepad2, MessageCircle, Mic, MicOff, Pencil, Phone, PhoneOff, Send, Share2, Trash2, Unplug, UserPlus, Users, Volume2, VolumeX, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { onlineAvailable, playerName, setPlayerName } from "../lib/play-online";
 import {
   addFriend, blockCode, callFriend, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
-  removeFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
+  removeFriend, renameFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
 import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, playSound, toggleDeaf, toggleMute, useCall } from "../lib/friend-call";
 import { acceptAnswer, answerInvite, decodeToken, directSupported, makeInvite } from "../lib/friend-direct";
 import { GAMES, type GameId } from "../lib/games-meta";
+import { FriendAsks, PeopleSearch } from "./people-search";
 import { Button } from "./ui";
 import { addFromLichess, myLichess, siteSignedIn } from "../lib/friends-live";
 import { lichess, lichessAuth, lichessCanFollow, lichessLogin, LichessError } from "../lib/lichess-play";
@@ -206,6 +207,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
   const [params] = useSearchParams();
   const [chatWith, setChatWith] = useState<string | null>(params.get("chat")), [pick, setPick] = useState<string | null>(null);
   useEffect(() => { const c = params.get("chat"); if (c) setChatWith(c); }, [params]);
+  const [naming, setNaming] = useState<string | null>(null);
   const list = friends();
   const code = myCode();
   // the cloud gets a few seconds before we call it unreachable
@@ -234,9 +236,10 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
           <button type="button" className="fl-code" onClick={() => void copy(code, t("Code kopiert"))} title={t("Code kopieren")}>{code}<Copy size={15} /></button>
         </div>
         <Button size="sm" variant="primary" icon={<Share2 size={15} />} onClick={() => void share()}>{t("Link teilen")}</Button>
-        {!compact && <label className="fl-name"><span>{t("Dein Name")}</span><input className="input" value={name} maxLength={24} placeholder={t("z. B. Nils")} onChange={(e) => setName(e.target.value)} onBlur={() => { setPlayerName(name); startFriendsLive(); }} /></label>}
+        {!compact && !siteSignedIn() && <label className="fl-name"><span>{t("Dein Name")}</span><input className="input" value={name} maxLength={24} placeholder={t("z. B. Nils")} onChange={(e) => setName(e.target.value)} onBlur={() => { setPlayerName(name); startFriendsLive(); }} /></label>}
         {!compact && <label className="fl-vis"><input type="checkbox" checked={visible()} onChange={(e) => setVisible(e.target.checked)} /> {t("Online sichtbar")}</label>}
       </div>
+      {!compact && <FriendAsks />}
       <div className="fl-add">
         <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Freundescode oder Link")} aria-label={t("Freundescode oder Link")} onKeyDown={(e) => e.key === "Enter" && input.trim() && add()} />
         <Button size="sm" icon={<UserPlus size={15} />} disabled={!input.trim()} onClick={add}>{t("Hinzufügen")}</Button>
@@ -251,12 +254,12 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
           <ul className="fl-list">
             {list.map((f) => {
               const st = live.status[f.code], on = !!st?.online, act = on ? st?.act : null;
-              const nm = st?.name && st.name !== "Gast" ? st.name : f.name;
+              const theirs = st?.name && st.name !== "Gast" ? st.name : f.name, nm = f.nick || theirs;
               return (
                 <li key={f.code} className={on ? "on" : ""}>
                   <span className="fl-avatar" aria-hidden>{nm.slice(0, 1).toUpperCase()}<i className="fl-dot" /></span>
                   <div className="grow">
-                    <b>{nm}</b>
+                    {naming === f.code ? <input className="input" autoFocus defaultValue={f.nick ?? ""} maxLength={24} placeholder={theirs} aria-label={t("Eigener Name für {n}", { n: theirs })} onBlur={(e) => { renameFriend(f.code, e.target.value); setNaming(null); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /> : <b>{nm}{f.nick && <span className="fl-real"> {theirs}</span>}</b>}
                     <small className="muted">{!on ? t("Offline") : act ? (act.players >= 2 ? t("Spielt Schach: {w} – {b} · Zug {n}").replace("{w}", act.white ?? "?").replace("{b}", act.black ?? "?").replace("{n}", String(Math.ceil((act.moves ?? 0) / 2))) : t("Wartet in einem Schachraum")) : st?.direct ? t("Direkt verbunden") : t("Online")}</small>
                   </div>
                   {act && act.players >= 2 && <Button size="sm" variant="primary" icon={<Eye size={15} />} onClick={() => requestChessJoin(act.room, nav)}>{t("Zuschauen")}</Button>}
@@ -264,6 +267,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
                   {on && callSupported() && <Button size="sm" variant="ghost" icon={<Phone size={15} />} aria-label={t("{n} anrufen").replace("{n}", nm)} title={t("Sprachanruf")} disabled={call.phase !== "idle"} onClick={() => { if (!callFriend(f.code)) toast(t("{n} ist gerade nicht online.").replace("{n}", nm), "warning"); }} />}
                   <Button size="sm" variant="ghost" icon={<MessageCircle size={15} />} aria-label={t("Chat mit {n}").replace("{n}", nm)} aria-expanded={chatWith === f.code} onClick={() => setChatWith(chatWith === f.code ? null : f.code)}>{t("Chat")}{unreadOf(f.code) > 0 && <span className="fl-badge">{unreadOf(f.code)}</span>}</Button>
                   {!compact && f.li && lichessCanFollow() && siteSignedIn() && <Button size="sm" variant="ghost" onClick={() => lichess.follow(f.li!).then(() => toast(t("Auf Lichess hinzugefügt"), "success"), (e) => toast(e instanceof Error ? e.message : t("Das hat nicht geklappt."), "error"))}>{t("Auf Lichess folgen")}</Button>}
+                  {!compact && <Button size="sm" variant="ghost" icon={<Pencil size={15} />} aria-label={t("Eigener Name für {n}", { n: theirs })} title={t("Nur du siehst diesen Namen")} onClick={() => setNaming(f.code)} />}
                   {!compact && <Button size="sm" variant="ghost" icon={<Trash2 size={15} />} aria-label={t("Entfernen")} onClick={() => removeFriend(f.code)} />}
                   {pick === f.code && <GamePick onPick={(g) => invite(f.code, nm, g)} />}
                   {chatWith === f.code && <FriendChat code={f.code} name={nm} online={on} onClose={() => setChatWith(null)} />}
@@ -273,8 +277,9 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
           </ul>
         </>
       )}
+      {!compact && <PeopleSearch />}
       {!compact && <LichessFriends />}
-      {!compact && <p className="muted tiny">{t("Mit Cloud läuft der Status über die Nexus-Cloud, die nur weiterleitet und nichts speichert. Wer deinen Code kennt, sieht, ob du online bist und was du spielst – „Online sichtbar“ schaltet das ab.")}</p>}
+      {!compact && <p className="muted tiny">{t("Mit Cloud läuft der Status über die Nexus-Cloud, die nur weiterleitet. Gespeichert werden dort nur dein Name und offene Anfragen. Wer deinen Code kennt, sieht, ob du online bist und was du spielst – „Online sichtbar“ schaltet das ab.")}</p>}
     </div>
   );
 }

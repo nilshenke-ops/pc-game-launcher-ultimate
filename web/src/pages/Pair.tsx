@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { CheckCircle2, Clock, Eye, KeyRound, Link2, LogOut, MonitorSmartphone, Palette, QrCode, ShieldCheck, Smartphone, XCircle } from "lucide-react";
-import { client, accountLinkTarget, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
+import { savedPcs, client, accountLinkTarget, enterDemo, HOSTED, readJson, rememberLanPc, RpcError, serverConfigured, serverUrl, setServerUrl, writeJson } from "../lib/rpc";
 import { directPairUrl, pcAddressToWs, wsToPcAddress, isLoopbackAddress } from "../lib/address";
 import { t } from "../lib/i18n";
 import { useConn, useEvent, useNow, useRpc, toast } from "../lib/hooks";
@@ -123,8 +123,9 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
     navigate("/", { replace: true });
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const home = useCallback(() => { writeJson(PENDING_KEY, null, "session"); toast(t("Verbunden"), "success"); navigate("/", { replace: true }); }, [navigate]);
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError(null);
     if (HOSTED) {
       const ws = pcAddressToWs(address, location.protocol === "https:");
@@ -150,13 +151,28 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
   // Hosted: continue as soon as the connection to the entered PC address is up – or explain why it failed.
   useEffect(() => {
     if (!connecting) return;
-    if (conn.phase === "online" && conn.hello) { setConnecting(false); request(); }
+    // An access this PC gave before is still good: nothing to pair, nothing to confirm.
+    if (conn.phase === "online" && conn.auth === "ok") { setConnecting(false); home(); }
+    else if (conn.phase === "online" && conn.hello && conn.auth !== "checking") { setConnecting(false); request(); }
     else if (conn.phase === "offline" && conn.lastError) {
       setConnecting(false);
       setState({ step: "form" });
       setError({ code: "unreachable", message: t("Der PC ist unter dieser Adresse nicht erreichbar. Prüfe: Ist der PC an und läuft der Nexus Gaming Hub? Bei einer …ts.net-Adresse: Ist die Tailscale-App am Handy an und mit demselben Konto angemeldet (sonst findet das Handy den Namen nicht – Fehler „ERR_NAME_NOT_RESOLVED“)? Stimmt die Adresse mit der im Nexus Gaming Hub unter „Gerät koppeln“ überein? Ohne Tailscale: oben „Über dein Cloud-Konto verbinden“ (am PC muss dasselbe Konto unter „Cloud“ angemeldet sein) – oder im selben WLAN den QR-Code am PC scannen.") });
     }
-  }, [connecting, conn.phase, conn.hello, conn.lastError, request]);
+  }, [connecting, conn.phase, conn.auth, conn.hello, conn.lastError, request, home]);
+
+  // Scanned again on a device that was connected before: it simply goes through. By itself only for an address this device already knows – a link
+  // from somewhere else still needs the tap on "PC verbinden".
+  const went = useRef("");
+  useEffect(() => {
+    if (!urlCode || went.current === urlCode || connecting || state.step !== "form") return;
+    const ws = HOSTED ? pcAddressToWs(urlPc ?? "", location.protocol === "https:") : null, ours = [serverConfigured() ? serverUrl() : "", ...savedPcs().map((p) => p.server ?? "")];
+    if (HOSTED && (!ws || !ours.includes(ws))) return;
+    if (!client.credentials && savedPcs().length === 0 && conn.auth !== "revoked") return;       // a new device: name and way are chosen first
+    if (conn.phase === "online" && conn.auth === "ok") { went.current = urlCode; home(); return; }
+    if (HOSTED ? location.protocol === "https:" && ws!.startsWith("ws:") : conn.phase !== "online" || conn.auth === "checking") return;
+    went.current = urlCode; void submit();
+  }, [urlCode, urlPc, conn.phase, conn.auth, connecting, state.step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pc = conn.hello?.info.pcName;
   // Website (https) + PC address in the home network (http): only the PC's own page can connect.
@@ -172,8 +188,8 @@ export function DevicePairScreen({ embedded = false }: { embedded?: boolean }) {
             ? t("Öffne am PC den Nexus Gaming Hub → „Gerät koppeln“ → „Neuen Code erzeugen“. Scanne den QR-Code mit der Kamera oder gib Code und PC-Adresse hier ein.")
             : pc ? t("Verbunden mit „{pc}“. Gib den Code ein, der im Companion am PC angezeigt wird.", { pc }) : t("Gib den Code ein, der im Companion am PC angezeigt wird.")}</p>
         </div>
-        {conn.auth === "revoked" && <Banner kind="warn" title={t("Kopplung wurde aufgehoben")}>{conn.authError ?? t("Dieses Gerät wurde am PC entfernt.")}</Banner>}
-        {conn.auth === "failed" && <Banner kind="warn" title={t("Anmeldung nicht mehr gültig")}>{conn.authError}</Banner>}
+        {conn.auth === "revoked" && !urlCode && <Banner kind="warn" title={t("Kopplung wurde aufgehoben")}>{conn.authError ?? t("Dieses Gerät wurde am PC entfernt.")}</Banner>}
+        {conn.auth === "failed" && !urlCode && <Banner kind="warn" title={t("Anmeldung nicht mehr gültig")}>{conn.authError}</Banner>}
         {conn.relayCompanion === "offline" && <Banner kind="error" title={t("Relay erreichbar – PC nicht verbunden")}>{t("Starte den Companion auf dem PC und prüfe die Relay-Einstellungen.")}</Banner>}
 
         <Card>

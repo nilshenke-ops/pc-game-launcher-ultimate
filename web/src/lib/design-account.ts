@@ -167,8 +167,10 @@ export async function createProfile(userIn: string, password: string) {
   void saveNow().catch(() => { /* next change tries again */ });
 }
 
+let healed = "";
 /** Signs in and puts the stored data on this browser. A failure leaves the data here untouched. */
 export async function signIn(userIn: string, password: string) {
+  healed = "";
   const user = userIn.trim().toLowerCase();
   if (cloudAccountConfigured()) {
     const k = await deriveKeys(user, password);
@@ -201,6 +203,28 @@ export async function signIn(userIn: string, password: string) {
   // 3.104.1: an account that only lived on the PC moves into the cloud right away – from then on it signs in
   // everywhere without the PC (no button to find in the settings any more).
   if (cloudAccountConfigured()) void moveToCloud(password).catch(() => { /* tried again on the next start */ });
+}
+
+/** Signs in with the login keys another device of the account handed over (lib/handover.ts). A failure changes nothing here. */
+export async function signInWithKeys(k: { user: string; auth: string; enc: string }) {
+  const remote = await cloudLoad(k.user, k.auth), data = remote ? await decryptDesign(k.enc, remote.blob) : null;
+  if (session() && session()!.user !== k.user) await leaveCloudCopy();
+  if (data) applyData(data, true, k.user);
+  setPendingBlob(null);
+  store({ user: k.user, auth: k.auth, enc: k.enc, savedAt: Date.now(), cloud: true });
+  await adoptKeys(data?.keys);
+  notifyAccount();
+}
+
+/** The cloud refuses the stored login although the password may be right: this device could still hold keys of an earlier password. If the password it
+ *  remembers opens the account, the keys are renewed without a question. Tried once per stored login. */
+export async function healSession(): Promise<boolean> {
+  const s = session(); if (!s?.cloud || healed === s.auth) return false; healed = s.auth;
+  if (passwordState(s.user) !== "visible") return false;
+  try {
+    const k = await deriveKeys(s.user, await revealPassword(s.user)); if (k.auth === s.auth) return false;
+    await signInWithKeys({ user: s.user, ...k }); return true;
+  } catch { return false; }
 }
 
 /** On start: a PC-only account whose password this device remembers moves into the cloud on its own. */

@@ -235,14 +235,14 @@ Alle Punkte des Auftrags vom 23.12.2026. Abgehakt wird nur, was im laufenden Spi
 
 ## 16. Ton
 
-- [ ] **Schüsse** aus mehreren Schichten, nah, mittel und fern, mit Raumhall je Umgebung. Ersetze die reine Rauschsynthese durch hochwertige, frei lizenzierte oder selbst erzeugte Aufnahmen.
-- [ ] **Schritte** je Boden, Seite und Gangart. Richtung und Höhe sind auf Kopfhörern eindeutig, auch über und unter dir.
-- [ ] **Ausbreitung:** Schall geht durch Türen und um Ecken, statt nur gedämpft durch Wände.
-- [ ] **Vorrang** für spielwichtige Geräusche: Schritte, Nachladen, Granatenstift, Zielfernrohr, Anbringen, Abschalten.
-- [ ] **Hörweiten** sind im Spielkern festgelegt und für alle gleich.
-- [ ] **Funk:** eigene Sprachaufnahmen oder eine gute, feste Computerstimme je Trupp statt der zufälligen Gerätestimme. Mindestens 60 Meldungen auf Deutsch und Englisch.
-- [ ] **Musik:** Menü, Kaufzeit, letzte 10 Sekunden, Zünder, Sieg, Niederlage, beste Person. Lautstärke je Anlass. Mindestens 6 Musikpakete zum Freischalten.
-- [ ] **Einstellungen:** Kopfhörer oder Lautsprecher, Richtungsstärke, Lautstärkeausgleich, Stimmen je Person.
+- [x] **Schüsse** aus mehreren Schichten, nah, mittel und fern, mit Raumhall je Umgebung. Ersetze die reine Rauschsynthese durch hochwertige, frei lizenzierte oder selbst erzeugte Aufnahmen.
+- [x] **Schritte** je Boden, Seite und Gangart. Richtung und Höhe sind auf Kopfhörern eindeutig, auch über und unter dir.
+- [x] **Ausbreitung:** Schall geht durch Türen und um Ecken, statt nur gedämpft durch Wände.
+- [x] **Vorrang** für spielwichtige Geräusche: Schritte, Nachladen, Granatenstift, Zielfernrohr, Anbringen, Abschalten.
+- [x] **Hörweiten** sind im Spielkern festgelegt und für alle gleich.
+- [x] **Funk:** eigene Sprachaufnahmen oder eine gute, feste Computerstimme je Trupp statt der zufälligen Gerätestimme. Mindestens 60 Meldungen auf Deutsch und Englisch.
+- [x] **Musik:** Menü, Kaufzeit, letzte 10 Sekunden, Zünder, Sieg, Niederlage, beste Person. Lautstärke je Anlass. Mindestens 6 Musikpakete zum Freischalten.
+- [x] **Einstellungen:** Kopfhörer oder Lautsprecher, Richtungsstärke, Lautstärkeausgleich, Stimmen je Person.
 
 ## 17. Online
 

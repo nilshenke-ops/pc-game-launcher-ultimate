@@ -30,6 +30,10 @@ Seiten kommen nicht heran. Ziele sind nur Adressen im Heimnetz. `WakeActivity` s
   TCP-Port, der PC verbindet sich dorthin. Beide Seiten weisen das Konto mit einem daraus abgeleiteten Schlüssel nach, der Inhalt ist mit AES-GCM
   verschlüsselt. Gegenstück: `companion/src/Companion.Core/Hosting/LanLink.cs`, Webseite: `web/src/lib/lan-link.ts`. Gesucht wird nur, solange die App offen ist.
 
+## Genauer Ort (ab 1.3.0)
+
+Nur wenn auf der Seite „Genauen Ort anzeigen“ eingeschaltet wird, fragt Android nach dem ungefähren Standort. Nur die eigene Adresse darf fragen.
+
 ## Updates
 
 1. **Automatisch:** Beim Start und danach alle 6 Stunden fragt die App

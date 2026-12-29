@@ -47,7 +47,7 @@ export default function FriendsPage() {
     <>
       <PageHead eyebrow={t("Spielbegleiter")} title={t("Freunde & Gruppe")} text={t("Spieler-Karten, gemeinsame Spiele, Abstimmungen, Gaming-Abende, Teams, Turniere und Server – privat, auf diesem Gerät gespeichert. Geteilt wird nur per Link, den du selbst verschickst.")} actions={<SyncBadge />} />
       <div className="stack">
-        <PageTabs page="friends" tabs={[["live", <UserPlus size={15} />, t("Freunde online")], ["players", <IdCard size={15} />, t("Spieler-Karten")], ["finder", <Users size={15} />, t("Was spielen wir?")], ["polls", <Vote size={15} />, t("Abstimmungen")], ["nights", <PartyPopper size={15} />, t("Gaming-Abende")], ["teams", <Shield size={15} />, t("Teams")], ["tournaments", <Trophy size={15} />, t("Turniere")], ["servers", <Server size={15} />, t("Server")]] as [Tab, ReactNode, string][]} value={tab} onChange={(v) => setTab(v)} />
+        <PageTabs page="friends" tabs={[["live", <UserPlus size={15} />, t("Freunde & Suche")], ["players", <IdCard size={15} />, t("Spieler-Karten")], ["finder", <Users size={15} />, t("Was spielen wir?")], ["polls", <Vote size={15} />, t("Abstimmungen")], ["nights", <PartyPopper size={15} />, t("Gaming-Abende")], ["teams", <Shield size={15} />, t("Teams")], ["tournaments", <Trophy size={15} />, t("Turniere")], ["servers", <Server size={15} />, t("Server")]] as [Tab, ReactNode, string][]} value={tab} onChange={(v) => setTab(v)} />
         {addCode && <AddFriendLink code={addCode} name={params.get("n") ?? ""} onDone={() => setParams({ tab: "live" }, { replace: true })} />}
         {tab === "live" && <Card><FriendsLivePanel /></Card>}
         {link && <LinkHandler part={link} onDone={() => setParams({ tab }, { replace: true })} />}

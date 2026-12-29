@@ -1,3 +1,4 @@
+import { DownloadsLine } from "./downloads-now";
 import { PrivacyButton } from "./privacy";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, lazy } from "react";
 import { recentTap } from "../lib/last-tap";
@@ -246,6 +247,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {showOutbox && <OutboxDialog onClose={() => setShowOutbox(false)} />}
         <StatusPill />
 
+        <DownloadsLine />
         <main id="main" className={`content tx-${prefs.fx.transition.kind}${entering ? " entering" : ""}${entering && origin ? " from-tap" : ""}`} style={{ ["--tx-ms" as string]: `${prefs.fx.transition.ms}ms`, ...(origin ? { ["--ox" as string]: `${origin.x}px`, ["--oy" as string]: `${origin.y}px` } : {}) }} key={loc.pathname}>{children}</main>
       </div>
 

@@ -19,7 +19,8 @@ export { openBlob, sealBlob } from "./cloud-seal";
 import { t } from "./i18n";
 
 const TOKEN_KEY = "pgl.cloudSync.token", OPS_KEY = "pgl.cloudSync.ops", NOAUTO_KEY = "pgl.cloudSync.noAutoLink", LINKTRY_KEY = "pgl.cloudSync.linkTry";
-const POLL_MS = 10_000, POLL_HIDDEN_MS = 60_000, TIMEOUT_MS = 20_000, MAX_OPS = 400;
+// The cloud is the way for when the PC is not there: connected directly, everything goes straight to the PC and the cloud is only asked now and then.
+const POLL_MS = 15_000, POLL_HIDDEN_MS = 180_000, POLL_DIRECT_MS = 180_000, TIMEOUT_MS = 20_000, MAX_OPS = 400;
 
 /** What the PC uploads, as cache keys of the pages (same names as the RPC methods). */
 export const SYNC_ITEMS = ["wol.info", "state.get", "library.list", "launchers.list", "quick.list", "profiles.list", "sounds.list", "settings.get", "history.get",
@@ -30,6 +31,7 @@ export const OP_METHODS = new Set(["library.update", "settings.save", "memory.co
 interface TokenRec { user: string; api: string; token: string; seq: number; have: Record<string, string>; pcAt: string | null; pcName: string | null; okAt: number | null }
 export interface PendingOp { id: string; method: string; params: Record<string, unknown>; base?: Record<string, unknown>; at: string }
 
+import { deviceNameNow, newDeviceNumber, ownDevice } from "./device-id";
 import { setCloudSyncStatus as setStatus, cloudSyncStatus } from "./cloud-sync-status";
 export { cloudSyncStatus, useCloudSync, type CloudSyncStatus } from "./cloud-sync-status";
 import type { CloudSyncStatus } from "./cloud-sync-status";
@@ -47,9 +49,24 @@ async function post(api: string, action: string, body: Record<string, unknown>):
   let data: Record<string, unknown> = {};
   if (text) { try { data = JSON.parse(text) as Record<string, unknown>; } catch { data = {}; } }
   if (res.status === 401 && action !== "token") throw new AuthError();
+  if (data.error === "signed-out") { void signedOutElsewhere(); throw new Error(t("Dieses Gerät wurde vom Konto abgemeldet.")); }
   if (res.status >= 500) throw new Error(String(data.message ?? "server"));
   if (!res.ok || data.ok === false) throw new Error(String(data.message ?? res.status));
   return data;
+}
+
+let reporter: (() => void) | null = null;
+/** lib/account-devices.ts: tells the cloud which device this is. */
+export const setDeviceReporter = (f: () => void) => { reporter = f; };
+let leaving = false;
+/** Another device of the account signed this one out: account and PC access leave this device. */
+async function signedOutElsewhere() {
+  if (leaving) return; leaving = true;
+  try {
+    const paired = !!client.credentials && !client.status.me?.isLocal;
+    await (await import("./design-account")).signOut(); newDeviceNumber(); if (paired) await client.logout();
+    (await import("./hooks")).toast(t("Dieses Gerät wurde vom Konto abgemeldet."), "warning");
+  } catch { /* the next round tries again */ } finally { leaving = false; }
 }
 
 const tokenRec = (): TokenRec | null => readJson<TokenRec>(TOKEN_KEY);
@@ -60,10 +77,24 @@ function currentSession(): (DesignSession & { api: string }) | null {
   return s && s.cloud && api ? { ...s, api } : null;
 }
 
-async function ensureToken(s: DesignSession & { api: string }): Promise<TokenRec> {
+let refused = { auth: "", at: 0, text: "" };
+const making = new Map<string, Promise<TokenRec>>();
+/** The device's token; several parts of the page asking at once share one request. */
+function ensureToken(s: DesignSession & { api: string }): Promise<TokenRec> {
   const have = tokenRec();
-  if (have && have.user === s.user && have.api === s.api) return have;
-  const r = await post(s.api, "token", { user: s.user, key: s.auth, device: deviceName() });
+  if (have && have.user === s.user && have.api === s.api) return Promise.resolve(have);
+  const key = `${s.api}|${s.user}|${s.auth}`; let p = making.get(key);
+  if (!p) { p = makeToken(s).finally(() => making.delete(key)); making.set(key, p); }
+  return p;
+}
+async function makeToken(s: DesignSession & { api: string }): Promise<TokenRec> {
+  if (refused.auth === s.auth && Date.now() - refused.at < 900_000) throw new Error(refused.text);   // the same wrong login is not sent again and again
+  const r = await post(s.api, "token", { user: s.user, key: s.auth, device: deviceName(), dev: ownDevice().id }).catch(async (e: Error) => {
+    if (!/falsch/i.test(e.message)) throw e;
+    refused = { auth: s.auth, at: Date.now(), text: e.message };
+    if (await (await import("./design-account")).healSession()) throw new Error(t("Die Anmeldung wurde erneuert – einen Moment."));
+    throw e;
+  });
   const rec: TokenRec = { user: s.user, api: s.api, token: String(r.token), seq: -1, have: {}, pcAt: null, pcName: null, okAt: null };
   writeJson(TOKEN_KEY, rec);
   // With its own cloud token this device can meet the PC at the account's cloud link (lib/rpc.ts) – right away, without pairing.
@@ -71,10 +102,7 @@ async function ensureToken(s: DesignSession & { api: string }): Promise<TokenRec
   return rec;
 }
 
-function deviceName(): string {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  return /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "Browser";
-}
+const deviceName = deviceNameNow;
 
 /** One call of this device to the cloud, signed with its device token (a token the cloud forgot is renewed once). */
 export async function cloudCall(action: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -258,6 +286,8 @@ export function setAutoLink(on: boolean) { const s = session(); writeJson(NOAUTO
 
 // ------------------------------------------------------------------ the loop
 
+/** Connected to the PC without the cloud in between. */
+export const directNow = () => client.status.phase === "online" && client.status.auth === "ok" && client.status.via !== "cloud";
 let started = false, timer: number | undefined;
 export function startCloudSync() {
   if (started || typeof window === "undefined") return;
@@ -266,9 +296,9 @@ export function startCloudSync() {
   const tick = async () => {
     window.clearTimeout(timer);
     try {
-      if (currentSession()) { await flushOps(); await pullNow(); maybeLinkPc(); }
+      if (currentSession()) { await flushOps(); if (await pullNow()) reporter?.(); maybeLinkPc(); }
       else if (statusNow().active) setStatus({ active: false, user: null, cloud: "unknown", upToDate: false });
-    } finally { timer = window.setTimeout(tick, document.visibilityState === "hidden" ? POLL_HIDDEN_MS : POLL_MS); }
+    } finally { timer = window.setTimeout(tick, document.visibilityState === "hidden" ? POLL_HIDDEN_MS : directNow() && pendingOps().length === 0 ? POLL_DIRECT_MS : POLL_MS); }
   };
   const soon = (ms = 300) => { window.clearTimeout(timer); timer = window.setTimeout(tick, ms); };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") soon(); });

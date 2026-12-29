@@ -8,6 +8,7 @@
 //   POST /api/sync/revoke { user, token }                                           -> { ok }
 //   POST /api/sync/boardlist | boardpublish | boarddelete | boardreport | soundsearch      -> see boards.js (community soundboards, links only)
 //   POST /api/sync/notifyinfo | notifyset | notifytest | notifyoff                -> see push.js (lock-screen notifications without the PC)
+//   POST /api/sync/devices | devicedrop                                           -> see devices.js (which devices use the account; sign one out)
 //   POST /api/sync/wake…                                                            -> see wake.js (the FRITZ!Box wakes the PC; allowed devices and accounts)
 //
 // Everything stored here is encrypted on the PC or in the browser with the account's own key – the server sees only ciphertext,
@@ -17,6 +18,9 @@
 // SHA-256 is stored) authenticates every sync call – the expensive password check runs once, when the token is made.
 
 import { handleWake } from "./wake.js";
+import { deletePeopleData, handlePeople } from "./people.js";
+import { handPut } from "./handover.js";
+import { deviceTables, handleDevices, isOut, touchDevice, validDev } from "./devices.js";
 import { deleteNotifyData, handleNotify } from "./push.js";
 import { deleteBoardData, handleBoards } from "./boards.js";
 import { handleTts } from "./tts.js";
@@ -45,6 +49,7 @@ export function ensureSyncSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sync_state (user TEXT PRIMARY KEY, seq INTEGER NOT NULL DEFAULT 0, pc_at TEXT, pc_name TEXT)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sync_items (user TEXT NOT NULL, item TEXT NOT NULL, part INTEGER NOT NULL, parts INTEGER NOT NULL, ver TEXT NOT NULL, blob TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user, item, part))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sync_ops (user TEXT NOT NULL, id TEXT NOT NULL, blob TEXT NOT NULL, at TEXT NOT NULL, device TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user, id))"),
+    ...deviceTables.map((sql) => env.DB.prepare(sql)),
   ]).catch((e) => { syncSchemaReady = null; throw e; });
   return syncSchemaReady;
 }
@@ -59,6 +64,8 @@ export async function deleteSyncData(env, user) {
     env.DB.prepare("DELETE FROM sync_state WHERE user = ?1").bind(user),
     env.DB.prepare("DELETE FROM sync_items WHERE user = ?1").bind(user),
     env.DB.prepare("DELETE FROM sync_ops WHERE user = ?1").bind(user),
+    env.DB.prepare("DELETE FROM sync_devices WHERE user = ?1").bind(user),
+    env.DB.prepare("DELETE FROM sync_out WHERE user = ?1").bind(user),
   ]);
 }
 
@@ -82,12 +89,18 @@ export async function handleSync(request, env, action, cors, deps) {
     if (!KEY_RX.test(key)) return fail("invalid-params", "Ungültiger Schlüssel.", 400, cors);
     const denied = await deps.checkAccountKey(env, user, key, request.headers.get("cf-connecting-ip") ?? "unknown", cors);
     if (denied) return denied;
+    // Signed out from another device of the account: this one does not come back by itself, only by signing in again (with a new number).
+    if (await isOut(env, user, validDev(body?.dev))) return fail("signed-out", "Dieses Gerät wurde vom Konto abgemeldet.", 403, cors);
     const device = clean(body?.device, 40) || "Gerät";
     const token = randomHex(32);
     const hash = await sha256Hex(token);
     await env.DB.prepare("INSERT INTO sync_tokens (hash, user, device, created_at, used_at) VALUES (?1, ?2, ?3, ?4, ?4)").bind(hash, user, device, now).run();
     // Only the newest tokens stay valid – an account cannot pile up tokens forever.
     await env.DB.prepare("DELETE FROM sync_tokens WHERE user = ?1 AND hash NOT IN (SELECT hash FROM sync_tokens WHERE user = ?1 ORDER BY used_at DESC, created_at DESC LIMIT ?2)").bind(user, MAX_TOKENS).run();
+    await touchDevice(env, request, user, hash, 0);
+    const dev = validDev(body?.dev);   // one line per device, also when it asked for several tokens at once
+    if (dev) await env.DB.batch([env.DB.prepare("UPDATE sync_devices SET dev = ?2, at = COALESCE((SELECT MIN(at) FROM sync_devices WHERE user = ?3 AND dev = ?2), at), info = COALESCE(info, (SELECT info FROM sync_devices WHERE user = ?3 AND dev = ?2 AND info IS NOT NULL LIMIT 1)) WHERE hash = ?1").bind(hash, dev, user),
+      env.DB.prepare("DELETE FROM sync_devices WHERE user = ?1 AND dev = ?2 AND hash <> ?3").bind(user, dev, hash)]);
     return json({ ok: true, token }, 200, cors);
   }
 
@@ -95,11 +108,16 @@ export async function handleSync(request, env, action, cors, deps) {
   const token = String(body?.token ?? "");
   if (!TOKEN_RX.test(token)) return fail("unauthorized", "Bitte erneut anmelden.", 401, cors);
   const hash = await sha256Hex(token);
-  const row = await env.DB.prepare("SELECT user, device, used_at FROM sync_tokens WHERE hash = ?1").bind(hash).first();
+  const row = await env.DB.prepare("SELECT t.user, t.device, t.used_at, d.seen FROM sync_tokens t LEFT JOIN sync_devices d ON d.hash = t.hash WHERE t.hash = ?1").bind(hash).first();
   if (!row || row.user !== user) return fail("unauthorized", "Bitte erneut anmelden.", 401, cors);
   // Last use is noted at most once an hour (fewer writes).
   if (Date.parse(row.used_at) < Date.now() - 3_600_000) await env.DB.prepare("UPDATE sync_tokens SET used_at = ?2 WHERE hash = ?1").bind(hash, now).run();
 
+  if (action !== "revoke") await touchDevice(env, request, user, hash, row.seen);
+
+  if (action === "devices" || action === "devicedrop") return handleDevices(env, request, action, user, hash, body, cors, { json, fail });
+  if (action.startsWith("people") || action.startsWith("friend")) return handlePeople(env, action, user, body, cors, { json, fail });
+  if (action === "handput") return handPut(env, user, body, cors, { json, fail });
   if (action === "ttsff") return handleTts(body, cors, { json, fail }, deps.fetcher);
   if (action.startsWith("board") || action === "soundsearch") return handleBoards(env, action, user, body, cors, { json, fail }, Date.now(), deps.fetcher);
   if (action.startsWith("notify")) return handleNotify(env, action, user, hash, body, cors, { json, fail }, deps.fetcher);
@@ -109,7 +127,7 @@ export async function handleSync(request, env, action, cors, deps) {
   }
 
   if (action === "revoke") {
-    await env.DB.prepare("DELETE FROM sync_tokens WHERE hash = ?1").bind(hash).run();
+    await env.DB.batch([env.DB.prepare("DELETE FROM sync_tokens WHERE hash = ?1").bind(hash), env.DB.prepare("DELETE FROM sync_devices WHERE hash = ?1").bind(hash)]);
     return json({ ok: true }, 200, cors);
   }
 

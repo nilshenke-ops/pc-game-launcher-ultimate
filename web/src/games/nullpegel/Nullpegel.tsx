@@ -444,7 +444,7 @@ function Scoreboard({ L, eng }: { L: (d: string, e: string) => string; eng: Reac
     <tr key={p.id} className={`${p === me ? "me" : ""} ${p.alive ? "" : "dead"}`}>
       <td className="nm">{p.name}{p.resonator && <i className="np-res-ico" title="Resonator" />}</td><td>{p.stats.kills}</td><td>{p.stats.assists}</td><td>{p.stats.deaths}</td>
       <td>{Math.round(p.stats.damage / Math.max(1, g.round - (g.phase === "buy" ? 1 : 0)))}</td><td>{p.stats.kills ? Math.round(p.stats.hs / p.stats.kills * 100) : 0}%</td><td>{p.stats.mvp ? `★${p.stats.mvp}` : ""}</td>
-      <td>{p.squad === me.squad || g.arena ? ""  : ""}</td>
+      <td>{p.squad === me.squad && !g.arena && !g.storm ? p.money.toLocaleString("de-DE") : ""}</td>
     </tr>
   ));
   const head = <thead><tr><th>{L("Name", "Name")}</th><th>K</th><th>A</th><th>T</th><th title={L("Schaden pro Runde", "Damage per round")}>SpR</th><th>{L("Kopf", "HS")}</th><th>MVP</th><th>{L("Geld", "Money")}</th></tr></thead>;
@@ -585,7 +585,13 @@ function SettingsView({ L, s, set, eng, onTouch, onBack }: { L: (d: string, e: s
             <Slider label={L("Musik", "Music")} value={s.vol.music} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, music: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Slider label={L("Umgebung", "Ambience")} value={s.vol.amb} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, amb: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
             <Slider label={L("Funkstimme", "Radio voice")} value={s.vol.voice} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, vol: { ...s.vol, voice: v } })} fmt={(v) => v < 0.02 ? L("aus", "off") : `${Math.round(v * 100)} %`} />
-            <p className="np-note">{L("Kopfhörer empfohlen: Schritte und Schüsse kommen räumlich aus ihrer Richtung, hinter Wänden gedämpft.", "Headphones recommended: steps and shots come from their direction, muffled behind walls.")}</p>
+            <label className="np-label">{L("Ausgabe", "Output")}</label>
+            <Seg value={s.sound.phones ? 1 : 0} onChange={(v) => set({ ...s, sound: { ...s.sound, phones: v === 1 } })} options={[{ v: 1, label: L("Kopfhörer", "Headphones") }, { v: 0, label: L("Lautsprecher", "Loudspeakers") }]} />
+            <Slider label={L("Stärke der Richtung", "Strength of direction")} value={s.sound.dir} min={0.3} max={1} step={0.05} onChange={(v) => set({ ...s, sound: { ...s.sound, dir: v } })} fmt={(v) => `${Math.round(v * 100)} %`} />
+            <Toggle label={L("Lautstärke ausgleichen", "Even out volume")} sub={L("Leises lauter, Lautes leiser – gut für abends", "Quiet things louder, loud things quieter – good for the evening")} value={s.sound.even} onChange={(v) => set({ ...s, sound: { ...s.sound, even: v } })} />
+            <label className="np-label">{L("Musik je Anlass", "Music by occasion")}</label>
+            {([["menu", "Menü", "Menu"], ["buy", "Kaufzeit und Rundenbeginn", "Buy time and start of round"], ["tense", "Letzte 10 Sekunden", "Last 10 seconds"], ["fuse", "Resonator läuft", "Resonator running"], ["end", "Sieg und Niederlage", "Won and lost"], ["mvp", "Beste Person", "Best person"]] as const).map(([k, de, en]) => <Slider key={k} label={L(de, en)} value={s.sound.music[k]} min={0} max={1} step={0.05} onChange={(v) => set({ ...s, sound: { ...s.sound, music: { ...s.sound.music, [k]: v } } })} fmt={(v) => v < 0.02 ? L("aus", "off") : `${Math.round(v * 100)} %`} />)}
+            <p className="np-note">{L("Schritte, Nachladen und Bojen kommen aus ihrer Richtung, auch um Ecken und durch offene Türen. Wie weit man etwas hört, ist für alle gleich.", "Steps, reloading and grenades come from their direction, also round corners and through open doors. How far a sound carries is the same for everybody.")}</p>
           </>}
           {tab === "xh" && <CrosshairEditor L={L} s={s} set={set} />}
           {tab === "help" && <>

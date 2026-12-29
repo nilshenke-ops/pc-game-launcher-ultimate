@@ -68,6 +68,7 @@ public sealed class CloudSyncService : IDisposable
     readonly SemaphoreSlim _gate = new(1, 1);
     readonly object _lock = new();
     Timer? _timer, _soon;
+    (string user, long seq)? _pullSeq;
     string _state = "off";
     bool _syncing;
     int _failures;
@@ -404,7 +405,10 @@ public sealed class CloudSyncService : IDisposable
 
     async Task TakeOverAsync(string api, string user, string token, byte[] key)
     {
-        var r = await PostAsync(api, "pull", new { user, token, have = AllHave() });
+        // With the last change number the cloud answers "nothing new" with one look instead of listing everything.
+        var r = _pullSeq is { } sq && sq.user == user ? await PostAsync(api, "pull", new { user, token, seq = sq.seq, have = AllHave() }) : await PostAsync(api, "pull", new { user, token, have = AllHave() });
+        var open = r.TryGetProperty("ops", out var o0) && o0.ValueKind == JsonValueKind.Array && o0.GetArrayLength() > 0;
+        _pullSeq = !open && r.TryGetProperty("seq", out var n0) && n0.TryGetInt64(out var n1) ? (user, n1) : null;
         _store.Update(x => x.LastPullAt = DateTime.UtcNow);
         if (!r.TryGetProperty("ops", out var ops) || ops.ValueKind != JsonValueKind.Array || ops.GetArrayLength() == 0) return;
         var done = new List<string>();

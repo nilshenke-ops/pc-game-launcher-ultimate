@@ -241,6 +241,19 @@ public static class RpcApi
         rpc.Register("library.updateTarget", ctx => s.Library.UpdateTarget(ctx.Str("id", 64), ctx.OptStr("target", 400), ctx.Str("args", 500, false), ctx.Str("workingDir", 400, false)));
         rpc.Register("library.remove", ctx => s.Library.Remove(ctx.Str("id", 64)) ? true : throw NotFound());
         // Never silent: Steam or the program's own uninstaller opens at the PC and asks there.
+        // Everything that is being downloaded on this PC right now, with the speed of the whole connection.
+        rpc.Register("downloads.now", _ => new { items = s.DownloadsNow.Read(), downBps = s.NetSpeed.Sample()?.DownBps, at = DateTime.UtcNow });
+        // What uninstalling would free: size of the folder and the free space of its drive before and after.
+        rpc.Register("library.uninstallInfo", async ctx =>
+        {
+            var item = s.Library.Get(ctx.Str("id", 64)) ?? throw NotFound(); var dir = item.InstallDir ?? (item.Source == LaunchSource.Exe ? Path.GetDirectoryName(item.Target) : null);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return new { bytes = (long?)null, free = (long?)null, freeAfter = (long?)null, drive = (string?)null };
+            long? bytes = item.Source == LaunchSource.Steam ? SteamAppState.ForInstallDir(item.InstallDir, item.Target)?.SizeOnDisk : null;
+            // A program picked by hand may lie in a folder with other things: only a folder that is clearly its own is counted.
+            if (bytes is null or 0 && (item.Source != LaunchSource.Exe || item.InstallDir != null)) bytes = await Task.Run(() => DownloadsNow.Size(dir, 400_000));
+            long? free = null; string? drive = null; try { var d = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dir))!); free = d.AvailableFreeSpace; drive = d.Name; } catch { /* drive not readable */ }
+            return new { bytes, free, freeAfter = free + bytes, drive };
+        });
         rpc.Register("library.uninstall", ctx =>
         {
             var item = s.Library.Get(ctx.Str("id", 64)) ?? throw NotFound();

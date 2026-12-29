@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Download, Plus, Power, Search, Settings2, Star } from "lucide-react";
 import { t } from "../lib/i18n";
+import { Link } from "react-router-dom";
 import { client } from "../lib/rpc";
 import { useConn, useRpc, toast } from "../lib/hooks";
 import { APK } from "../components/android-app-card";
@@ -14,7 +15,6 @@ type Draft = Omit<LanDevice, "id"> & { id?: string };
 const NEW: Draft = { name: "", mac: "", addr: "", ip: "", port: 9, group: "", fav: false };
 const KINDS: { id: DeviceKind; label: string }[] = [{ id: "pc", label: "PC" }, { id: "laptop", label: "Laptop" }, { id: "console", label: "Konsole" }, { id: "tv", label: "Fernseher" }, { id: "nas", label: "NAS" }];
 
-
 export default function WakePage() {
   const { devices, settings, live, via } = useLan(), conn = useConn(), wol = useRpc<{ suggestedMac?: string | null; adapters: { mac: string; ip?: string | null }[] }>("wol.info", {}, []);
   const [q, setQ] = useState(""), [show, setShow] = useState<"all" | "on" | "off" | "fav">("all"), [edit, setEdit] = useState<Draft | null>(null), [set, setSet] = useState(false), [busy, setBusy] = useState("");
@@ -24,10 +24,11 @@ export default function WakePage() {
   const waking = devices.some((d) => live.get(d.id)?.wake);
   useEffect(() => { if (!ready) return; const look = () => { if (document.visibilityState === "visible") void lookAround(); }; look(); const timer = window.setInterval(look, (waking ? 5 : settings.refresh) * 1000); return () => window.clearInterval(timer); }, [ready, via, settings.refresh, devices.length, waking]);
 
+  const top = !q && show === "all" ? devices.find((d) => d.main) ?? (devices.length === 1 ? devices[0] : undefined) : undefined;
   const state = (d: LanDevice) => { const l = live.get(d.id); return l?.ms !== undefined && l.ms >= 0 ? "on" as const : l?.wake && Date.now() - l.wake < 180_000 ? "wake" as const : !d.ip || l?.ms === undefined ? "unknown" as const : "off" as const; };
   const count = (s: typeof show) => devices.filter((d) => s === "all" || (s === "fav" ? d.fav : s === "on" ? state(d) === "on" : state(d) !== "on")).length;
   const groups = useMemo(() => [...new Set(devices.map((d) => d.group).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [devices]);
-  const seen = devices.filter((d) => (show === "all" || (show === "fav" ? d.fav : show === "on" ? state(d) === "on" : state(d) !== "on")) && `${d.name} ${d.group} ${d.mac} ${d.ip}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const seen = devices.filter((d) => d !== top && (show === "all" || (show === "fav" ? d.fav : show === "on" ? state(d) === "on" : state(d) !== "on")) && `${d.name} ${d.group} ${d.mac} ${d.ip}`.toLowerCase().includes(q.trim().toLowerCase()));
   const sections = [{ key: "*", title: t("Favoriten"), list: seen.filter((d) => d.fav) }, ...groups.map((g) => ({ key: g, title: g, list: seen.filter((d) => !d.fav && d.group === g) })), { key: "", title: groups.length || seen.some((d) => d.fav) ? t("Weitere") : t("Geräte"), list: seen.filter((d) => !d.fav && !d.group) }].filter((s) => s.list.length);
 
   const wake = async (key: string, name: string, list: LanDevice[]) => {
@@ -45,6 +46,14 @@ export default function WakePage() {
         {via === "old" && <Banner kind="warn" title={t("Bitte die Nexus-App aktualisieren")} actions={<Button size="sm" variant="primary" onClick={() => (window as { JarvisApp?: { checkForUpdates(): void } }).JarvisApp?.checkForUpdates()}>{t("Update suchen")}</Button>}>{t("Ab Version 1.1.0 weckt sie Geräte direkt im WLAN.")}</Banner>}
         {via === "pc" && <p className="small muted" style={{ margin: 0 }}>{t("Gerade sendet dein verbundener PC die Signale. Den PC selbst weckst du, wenn er aus ist, mit der Nexus-App oder über „PC einschalten“.")}</p>}
 
+        {top && (() => { const st = state(top), on = st === "on" || (!!top.main && conn.phase === "online" && conn.auth === "ok"); return (
+          <section className={`wake-hero ${on ? "on" : ""}`} aria-label={top.name}>
+            <DeviceArt kind={kindOf(top)} on={on} size={132} />
+            <button type="button" className="wake-hero-name" onClick={() => setEdit(top)} aria-label={t("{n} bearbeiten", { n: top.name })}><h2>{top.name}</h2><ChevronRight size={18} aria-hidden /></button>
+            <p className={`s-${on ? "on" : st}`} role="status"><i aria-hidden />{on ? (st === "on" ? t("An · {n} ms", { n: live.get(top.id)?.ms ?? 0 }) : t("An und verbunden")) : st === "wake" ? t("Wird eingeschaltet …") : st === "off" ? t("Aus") : top.ip ? t("Status unbekannt") : t("Ohne IP-Adresse kein Status")}</p>
+            {on ? (top.main && conn.phase === "online" ? <Link className="btn primary wake-hero-go" to="/control">{t("PC steuern")}</Link> : null)
+              : <button type="button" className="btn primary wake-hero-go" aria-label={t("{n} einschalten", { n: top.name })} disabled={!ready || busy === top.id || st === "wake"} onClick={() => wake(top.id, top.name, [top])}><Power size={20} />{t("Einschalten")}</button>}
+          </section>); })()}
         {devices.length > 3 && <label className="lan-search"><Search size={17} aria-hidden /><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Geräte suchen")} aria-label={t("Geräte suchen")} /></label>}
         {devices.length > 1 && <div className="chips">{([["all", t("Alle")], ["on", t("An")], ["off", t("Aus")], ["fav", t("Favoriten")]] as const).map(([k, l]) => <button key={k} type="button" className={`chip ${show === k ? "on" : ""}`} aria-pressed={show === k} onClick={() => setShow(k)}>{l} {count(k)}</button>)}</div>}
 
@@ -66,7 +75,7 @@ export default function WakePage() {
             })}</div>
           </section>
         ))}
-        {devices.length > 0 && seen.length === 0 && <p className="muted">{t("Nichts gefunden.")}</p>}
+        {devices.length > 0 && seen.length === 0 && !top && <p className="muted">{t("Nichts gefunden.")}</p>}
         <p className="tiny muted" style={{ margin: 0 }}>{t("Die Liste liegt nur auf diesem Gerät und nur in deinem Konto. Geweckt werden kann, was per LAN-Kabel am selben Netz hängt und Wake-on-LAN eingeschaltet hat.")}</p>
       </div>
       {edit && <EditDevice d={edit} groups={groups} app={via === "app"} all={devices} onClose={() => setEdit(null)} />}

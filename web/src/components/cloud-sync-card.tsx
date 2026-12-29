@@ -11,6 +11,7 @@ import { describeSync, diagnoseCloud, flushOps, type CheckLine, linkPcNow, pullN
 import { session } from "../lib/design-account";
 import { Banner, Button, Card, Modal } from "./ui";
 import { AccountPanel } from "./design-profile";
+import { LoginStale } from "./hand-code";
 import { connView } from "../lib/conn-state";
 
 interface PcCloud { linked: boolean; user: string | null; state: string; lastPushAt: string | null; lastOkAt: string | null; lastError: string | null; conflicts: string[]; link?: { enabled: boolean; state: string; lastError: string | null; connectedAt: string | null } | null }
@@ -59,6 +60,7 @@ export function CloudSyncCard() {
           <div>{dot(pcOnline ? "ok" : "off")}{d.pc}{pcOnline && conn.via === "cloud" ? <span className="muted"> · {t("über die Cloud")}</span> : pcOnline && conn.via === "lan" ? <span className="muted"> · {t("direkt im WLAN")}</span> : null}{!pcOnline ? <span className="muted"> · {view.label}</span> : null}</div>
           <div>{dot(s.syncing ? "warn" : s.pending > 0 ? "warn" : s.upToDate ? "ok" : "off")}{d.sync}</div>
         </div>
+        {pcOnline && conn.via !== "cloud" && <p className="small" style={{ margin: 0 }}>{t("Die Cloud wird gerade nicht gebraucht: Du bist direkt mit dem PC verbunden.")}</p>}
         <p className="small muted" style={{ margin: 0 }}>
           {s.pcSyncedAt
             ? t("Der PC „{n}“ hat seine Daten zuletzt {w} in die Cloud übertragen. Dieses Gerät zeigt genau diesen Stand – auch wenn der PC jetzt aus ist.", { n: s.pcName ?? "PC", w: relTime(new Date(s.pcSyncedAt).toISOString()) })
@@ -83,7 +85,7 @@ export function CloudSyncCard() {
           {pcOnline && !isLocal && link && !link.enabled && <p className="tiny muted" style={{ margin: 0 }}>{t("Ein- und Ausschalten geht nur direkt am PC.")}</p>}
         </div>
         {s.pending > 0 && <Banner kind="info">{t("{n} Änderung(en) von diesem Gerät warten darauf, in die Cloud zu kommen. Sie werden automatisch gesendet, sobald die Verbindung da ist – nichts geht verloren.", { n: s.pending })}</Banner>}
-        {s.error && <Banner kind="warn">{/falsch/i.test(s.error) ? <>{t("Dein Cloud-Passwort stimmt auf diesem Gerät nicht mehr. Alles andere geht weiter – für die Cloud melde dich einmal neu an.")}<br /><Button size="sm" variant="primary" onClick={() => setLoginOpen(true)}>{t("Neu anmelden")}</Button></> : s.error}</Banner>}
+        {s.error && <Banner kind="warn">{/falsch/i.test(s.error) ? <><LoginStale /></> : s.error}</Banner>}
         {loginOpen && createPortal(<Modal title={t("Anmelden oder registrieren")} onClose={() => setLoginOpen(false)}><AccountPanel onDone={() => setLoginOpen(false)} /></Modal>, document.body)}
         {pcOnline && pc.data && (
           <div className="stack-sm">

@@ -110,6 +110,7 @@ sealed class TrayAppContext : ApplicationContext
         _overlay = platform.OverlayWindows;
         _desktopWidgets = platform.DesktopWidgetWindows;
         _island = platform.IslandWindow;
+        ProcessUsageService.IoOf = ProcessIo.Read; ProcessUsageService.OnlinePids = ProcessIo.Online;
         _services = new CompanionServices(platform, new AppPaths());
         _overlay.Corner = () => _services.Settings.Get().OverlayCorner;
         _services.Obs.RecordingChanged += (active, _) => _overlay.Recording = active;

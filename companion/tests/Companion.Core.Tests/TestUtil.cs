@@ -20,14 +20,22 @@ public sealed class TestChannel(string ip = "192.168.1.50", bool loopback = fals
     public bool IsLoopback => loopback;
     public string Transport => transport;
     public List<string> Sent { get; } = new();
+    readonly List<(string name, JsonElement e)> _events = new(); int _read;
     public bool Closed { get; private set; }
     public Task SendAsync(string text) { lock (Sent) Sent.Add(text); return Task.CompletedTask; }
     public Task CloseAsync(string reason) { Closed = true; return Task.CompletedTask; }
 
     public IEnumerable<JsonElement> Events(string name)
     {
-        lock (Sent)
-            return Sent.Select(s => JsonDocument.Parse(s).RootElement).Where(e => e.TryGetProperty("ev", out var ev) && ev.GetString() == name).ToList();
+        // Every message is read once and outside the sender's lock: a remote session sends pictures, and reading all of them again on every look took
+        // minutes on a slow machine – long enough for the session under test to end.
+        lock (_events)
+        {
+            List<string> fresh; lock (Sent) fresh = Sent.Skip(_read).ToList();
+            _read += fresh.Count;
+            foreach (var s in fresh) { var e = JsonDocument.Parse(s).RootElement; if (e.TryGetProperty("ev", out var ev)) _events.Add((ev.GetString() ?? "", e)); }
+            return _events.Where(x => x.name == name).Select(x => x.e).ToList();
+        }
     }
 }
 

@@ -33,6 +33,7 @@ sealed class WindowsPlatform : IPlatform
     public IAutostart Autostart { get; } = new WindowsAutostart();
     public ISecretProtector Secrets { get; } = new DpapiProtector();
     public IDesktopIntegration Desktop { get; }
+    public Func<IEnumerable<(string id, string source, string name, long? done, long? total, long? bps)>?>? ActiveDownloads => ProcessIo.Downloads;
     public IEnumerable<IDetector> Detectors { get; } = new IDetector[] { new SteamDetector(SteamDetector.DefaultRoots()), new EpicDetector(EpicDetector.DefaultManifestDir()) };
     public IUpdateInstaller UpdateInstaller { get; } = new SelfReplaceInstaller();
     public IPowerControl Power { get; } = new WindowsPower();

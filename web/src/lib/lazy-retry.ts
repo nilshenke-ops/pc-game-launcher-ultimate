@@ -4,8 +4,18 @@ import { lazy, type ComponentType } from "react";
 
 const KEY = "pgl.chunkReload";
 
+/** Waits until the server of this page answers – twice, some seconds apart: a PC that is just shutting down still answers for a moment. Reloading while
+ *  it is off would leave the browser's error page, from which nothing connects again by itself. */
+async function whenServed() {
+  for (let good = 0; good < 2;) {
+    try { good = (await fetch(new URL("./index.html", document.baseURI), { cache: "no-store" })).ok ? good + 1 : 0; } catch { good = 0; }
+    if (good < 2) await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
 /** Throws away everything the device kept of the app (service worker + stored files) and loads it fresh from the server, bypassing the browser cache. */
 export async function hardReload(): Promise<void> {
+  await whenServed();
   try { for (const r of await navigator.serviceWorker?.getRegistrations?.() ?? []) await r.unregister(); } catch { /* none */ }
   try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* none */ }
   const u = new URL(location.href);
