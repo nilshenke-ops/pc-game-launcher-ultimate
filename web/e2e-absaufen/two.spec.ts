@@ -55,7 +55,7 @@ test("geht der Kapitän, übernimmt die nächste Person; das Spiel räumt beim V
 });
 
 test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", async ({ browser }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(560_000); // two pages with the town, drawn without a graphics card
   const mia = await person(browser, "Mia"), code = await codeOf(mia), jonas = await person(browser, "Jonas", code), all = [mia, jonas];
   await harbour(all);
   await sail(all, code);

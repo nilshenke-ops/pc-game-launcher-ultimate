@@ -14,7 +14,7 @@ async function payday(p: Page, code: string, extra: number) {
 }
 
 test("allein: alle zwölf Runden bis ins Finale", async ({ browser }) => {
-  test.setTimeout(330_000);
+  test.setTimeout(420_000); // the town in the harbour takes the software renderer a little longer
   const p = await person(browser, "Mia", "", SMALL), code = await codeOf(p);
   await harbour([p]);
   expect((await state(p)).bill).toBe(640); // alone the first bill is smaller
