@@ -1,7 +1,7 @@
 import { hardReload, lazyRetry, reloadOnceForNewVersion } from "./lib/lazy-retry";
 import { DesignPreviewBar } from "./components/design-preview-bar";
-import { Component, Suspense, useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { getRoom, subscribeRoom } from "./lib/room";
+import { Component, Suspense, useEffect, type ReactNode } from "react";
+import { HUBS } from "./lib/nav";
 import { defaultPrefs } from "./lib/prefs-core";
 import { getPrefs, replacePrefs } from "./lib/prefs";
 import { autoMoveToCloud, startDesignAutoSave } from "./lib/design-account";
@@ -40,7 +40,6 @@ const OverlaySettings = lazyRetry(() => import("./pages/OverlaySettings"));
 const Overlay = lazyRetry(() => import("./pages/Overlay"));
 const WidgetStudio = lazyRetry(() => import("./pages/WidgetStudio"));
 const Network = lazyRetry(() => import("./pages/Network"));
-const Quests = lazyRetry(() => import("./pages/Quests"));
 const Backlog = lazyRetry(() => import("./pages/Backlog"));
 const CalendarPage = lazyRetry(() => import("./pages/Calendar"));
 const StoragePage = lazyRetry(() => import("./pages/Storage"));
@@ -59,7 +58,6 @@ const ControlPage = lazyRetry(() => import("./pages/Control"));
 const MovePage = lazyRetry(() => import("./pages/Move"));
 const JournalPage = lazyRetry(() => import("./pages/Journal"));
 const KahootJoinPage = lazyRetry(() => import("./pages/KahootJoin"));
-const KahootBotsPage = lazyRetry(() => import("./pages/KahootBots"));
 const HelpersPage = lazyRetry(() => import("./pages/Helpers"));
 const WikiPage = lazyRetry(() => import("./pages/Wiki"));
 const PlayPage = lazyRetry(() => import("./pages/Play"));
@@ -74,14 +72,14 @@ const LayoutsPage = lazyRetry(() => import("./pages/Layouts"));
 const PeripheralsPage = lazyRetry(() => import("./pages/Peripherals"));
 const InputPage = lazyRetry(() => import("./pages/Input"));
 const StartTimesPage = lazyRetry(() => import("./pages/StartTimes"));
-const TrophiesPage = lazyRetry(() => import("./pages/Trophies"));
-const RoomPage = lazyRetry(() => import("./pages/Room"));
 const Deck = lazyRetry(() => import("./pages/Deck"));
 const Assistant = lazyRetry(() => import("./pages/Assistant"));
 const Deals = lazyRetry(() => import("./pages/Deals"));
 const DesktopWidget = lazyRetry(() => import("./pages/DesktopWidget"));
 const IslandPage = lazyRetry(() => import("./pages/IslandPage"));
 const ShareTransfer = lazyRetry(() => import("./pages/ShareTransfer"));
+const HubPage = lazyRetry(() => import("./pages/Hub"));
+const MyGames = lazyRetry(() => import("./pages/MyGames"));
 const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
 const Mail = lazyRetry(() => import("./pages/Mail"));
@@ -171,9 +169,12 @@ function Gate() {
       <PageErrorBoundary key={loc.pathname}>
       <Suspense fallback={<Loading />}>
         <Routes>
-          <Route path="/" element={<StartPage />} />
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/meine-spiele" element={<MyGames />} />
+          {Object.keys(HUBS).map((h) => <Route key={h} path={h} element={<HubPage hub={h} />} />)}
+          {/* sections that are gone: old bookmarks land where the rest is */}
+          <Route path="/kahoot/bots" element={<Navigate to="/kahoot" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/room" element={<RoomPage />} />
           <Route path="/games" element={<Library kind="game" />} />
           <Route path="/programs" element={<Library kind="program" />} />
           <Route path="/quick" element={<QuickActions />} />
@@ -200,7 +201,6 @@ function Gate() {
           <Route path="/overlay-settings" element={<OverlaySettings />} />
           <Route path="/widgets" element={<WidgetStudio />} />
           <Route path="/network" element={<Network />} />
-          <Route path="/quests" element={<Quests />} />
           <Route path="/backlog" element={<Backlog />} />
           <Route path="/wunschliste" element={<Wishlist />} />
           <Route path="/tools" element={<Tools />} />
@@ -217,8 +217,6 @@ function Gate() {
           <Route path="/aim" element={<Apps app="aim" />} />
           <Route path="/weltuhr" element={<Apps app="clock" />} />
           <Route path="/skizze" element={<Apps app="sketch" />} />
-          <Route path="/gewohnheiten" element={<Apps app="habits" />} />
-          <Route path="/farben" element={<Apps app="colors" />} />
           <Route path="/minispiele" element={<Minigames />} />
           <Route path="/tictactoe" element={<Minigames game="ttt" />} />
           <Route path="/flaggen" element={<Minigames game="flags" />} />
@@ -269,7 +267,6 @@ function Gate() {
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/kahoot" element={<KahootJoinPage />} />
-          <Route path="/kahoot/bots" element={<KahootBotsPage />} />
           <Route path="/helfer" element={<HelpersPage />} />
           <Route path="/wiki" element={<WikiPage />} />
           <Route path="/play" element={<PlayPage />} />
@@ -298,7 +295,6 @@ function Gate() {
           <Route path="/peripherals" element={<PeripheralsPage />} />
           <Route path="/input" element={<InputPage />} />
           <Route path="/start-times" element={<StartTimesPage />} />
-          <Route path="/trophies" element={<TrophiesPage />} />
           <Route path="/deck" element={<Deck />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/jarvis" element={<Navigate to="/assistant" replace />} />
@@ -309,12 +305,6 @@ function Gate() {
       </PageErrorBoundary>
     </AppShell>
   );
-}
-
-/** Home: the dashboard, or the gaming room if chosen as start page (the dashboard stays at /dashboard). */
-function StartPage() {
-  const room = useSyncExternalStore(subscribeRoom, getRoom);
-  return room.startPage ? <RoomPage asStart /> : <Dashboard />;
 }
 
 const Router = DEMO_BUILD ? MemoryRouter : HashRouter;

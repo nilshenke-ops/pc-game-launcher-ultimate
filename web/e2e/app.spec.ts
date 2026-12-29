@@ -228,23 +228,23 @@ const islandTab = (panel: import("@playwright/test").Locator, name: string) => p
 test("Leiste bearbeiten: Bereich entfernen → „Weitere Funktionen“, dort erreichbar, wieder hinzufügen, bleibt nach Neuladen", async () => {
   await pc.goto(`${COMPANION}/#/`);
   let sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Backlog" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
   await sheet.getByRole("button", { name: "Bearbeiten" }).click();
-  await pc.getByRole("button", { name: "Backlog in „Weitere Funktionen“ verschieben" }).click();
+  await pc.getByRole("button", { name: "Rund ums Spielen in „Weitere Funktionen“ verschieben" }).click();
   // Home, Einstellungen and PC verbinden cannot be removed.
   await expect(pc.getByRole("button", { name: "Home in „Weitere Funktionen“ verschieben" })).toHaveCount(0);
   await pc.getByRole("button", { name: "Fertig" }).click();
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Backlog" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toHaveCount(0);
   // Still one tap away in the folder.
-  await sheet.locator(".sheet-folder").getByRole("link", { name: "Backlog" }).click();
-  await expect(pc.getByRole("heading", { name: "Backlog" }).first()).toBeVisible();
+  await sheet.locator(".sheet-folder").getByRole("link", { name: "Rund ums Spielen" }).click();
+  await expect(pc.getByRole("heading", { name: "Rund ums Spielen" }).first()).toBeVisible();
   await pc.reload();
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Backlog" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toHaveCount(0);
   await sheet.getByRole("button", { name: "Bearbeiten" }).click();
-  await pc.getByRole("button", { name: "Backlog wieder in die Leiste" }).click();
+  await pc.getByRole("button", { name: "Rund ums Spielen wieder in die Leiste" }).click();
   await pc.getByRole("button", { name: "Fertig" }).click();
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Backlog" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
   await pc.keyboard.press("Escape");
 });
 
@@ -978,48 +978,21 @@ test("Netzwerkdiagnose mit eigenem Ziel und anpassbare Navigation", async () => 
 
   // Navigation: categories like in the plan, hide a section, it is gone from the sidebar but still found by search.
   let sheet = await openMore(pc);
-  for (const g of ["Dashboard", "Steuerung", "Audio", "System", "Verbindung", "Erweiterungen", "Verwaltung"]) await expect(sheet.getByRole("region", { name: g })).toBeVisible();
+  for (const g of ["Start & Alltag", "Spielen", "PC & System", "Konto & Hilfe"]) await expect(sheet.getByRole("region", { name: g })).toBeVisible();
   await pc.keyboard.press("Escape");
   await pc.goto(`${COMPANION}/#/settings?s=design`);
-  await pc.getByRole("button", { name: "Programme ausblenden" }).click();
+  await pc.getByRole("button", { name: "Ton & Musik ausblenden" }).click();
   // Gone from the categories – it waits in the folder "Weitere Funktionen".
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Programme" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Ton & Musik" })).toHaveCount(0);
   await expect(sheet.locator(".sheet-folder")).toContainText("Weitere Funktionen");
   await pc.keyboard.press("Escape");
   await expect(pc.getByRole("button", { name: "Einstellungen ausblenden" })).toBeDisabled();
-  await pc.getByRole("button", { name: "Programme einblenden" }).click();
+  await pc.getByRole("button", { name: "Ton & Musik einblenden" }).click();
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Programme" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Ton & Musik" })).toBeVisible();
   await pc.keyboard.press("Escape");
   await pc.goto(`${COMPANION}/#/`);
-});
-
-test("GameQuest: Ziel anlegen, Match eintragen, Werte sind als automatisch/selbst eingetragen gekennzeichnet", async () => {
-  await pc.goto(`${COMPANION}/#/quests`);
-  await expect(pc.getByRole("heading", { name: "GameQuest" })).toBeVisible();
-  await expect(pc.getByText("Level 1", { exact: true })).toBeVisible();
-  await pc.getByRole("button", { name: "Neues Ziel" }).first().click();
-  const dlg = pc.getByRole("dialog", { name: "Neues Ziel" });
-  await dlg.getByRole("textbox", { name: "Name" }).fill("3 Siege am Tag");
-  await dlg.getByRole("radio", { name: "Siege" }).click();
-  await dlg.getByRole("radio", { name: "täglich" }).click();
-  await dlg.getByRole("button", { name: "Speichern" }).click();
-  const goal = pc.locator(".q-goal", { hasText: "3 Siege am Tag" });
-  await expect(goal).toBeVisible();
-  await expect(goal.getByText("selbst eingetragen")).toBeVisible();
-  await expect(goal.getByText(/0 \/ 3 Siege/)).toBeVisible();
-
-  const form = pc.locator(".card", { hasText: "Match eintragen" }).first();
-  await form.getByRole("textbox", { name: "Name des Spiels" }).fill("Schach");
-  await form.getByRole("textbox", { name: "Spielstand (optional)" }).fill("1:0");
-  await form.getByRole("button", { name: "Match eintragen" }).click();
-  await expect(goal.getByText(/1 \/ 3 Siege/)).toBeVisible();
-  await expect(pc.locator("table tr", { hasText: "Schach" })).toContainText("100 %");
-  await pc.getByRole("button", { name: "Match löschen" }).first().click();
-  await expect(goal.getByText(/0 \/ 3 Siege/)).toBeVisible();
-  await expect(pc.locator(".q-ach", { hasText: "Sieger" }).getByText("selbst eingetragen")).toBeVisible();
-  await expect(pc.locator(".q-ach", { hasText: "Erste Runde" }).getByText("automatisch erkannt")).toBeVisible();
 });
 
 test("Deal Radar: ohne Einschalten keine Anfrage, Eintrag von Hand, Zielpreis wird geprüft", async () => {
@@ -2175,7 +2148,7 @@ test("Handy (Pixel 7, mit Daten des PCs): Startseite ohne Überlauf, Kacheln nor
   await p.locator(".bottom-nav").getByRole("button", { name: "Mehr", exact: true }).click();
   const sheet = p.getByRole("dialog", { name: "Alle Bereiche" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Backlog" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
   await sheet.getByRole("button", { name: "Schließen" }).first().click().catch(async () => { await p.keyboard.press("Escape"); });
   await expect(sheet).toHaveCount(0);
   await p.getByRole("button", { name: "Alle Bereiche öffnen" }).click();
@@ -2196,24 +2169,25 @@ test("Handy (Pixel 7, mit Daten des PCs): Startseite ohne Überlauf, Kacheln nor
   await ctx.close();
 });
 
-test("Seitenmenü: Home, Spiele, Apps, Soundboard, Favoriten, Zuletzt verwendet, JARVIS, Einstellungen und „Mehr“ mit allen weiteren Bereichen", async () => {
+test("Seitenmenü: Home, Spiele, Apps, Soundboard, Meine Spiele, JARVIS, Einstellungen und „Mehr“ mit allen weiteren Bereichen", async () => {
   await pc.goto(`${COMPANION}/#/`);
   const menu = pc.locator(".sidebar").getByRole("navigation", { name: "Hauptmenü" });
-  for (const n of ["Home", "Spiele", "Apps", "Soundboard", "Favoriten", "Zuletzt verwendet", "JARVIS", "Einstellungen", "Mehr"]) await expect(menu.getByRole(n === "Mehr" ? "button" : "link", { name: n, exact: true })).toBeVisible();
+  for (const n of ["Home", "Spiele", "Apps", "Soundboard", "Meine Spiele", "JARVIS", "Einstellungen", "Mehr"]) await expect(menu.getByRole(n === "Mehr" ? "button" : "link", { name: n, exact: true })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(pc.getByRole("button", { name: "Alle Bereiche öffnen" })).toHaveCount(0);   // next to the sidebar no second menu button
-  // Favoriten opens the games list with the favourites filter, Spiele shows all again.
-  await menu.getByRole("link", { name: "Favoriten", exact: true }).click();
-  await expect(pc).toHaveURL(/#\/games\?filter=fav/);
-  await expect(pc.getByRole("toolbar", { name: "Filter" }).getByRole("button", { name: /★ Favoriten/ })).toHaveClass(/\bon\b/);
+  // "Meine Spiele" is one page with everything one can play right here.
+  await menu.getByRole("link", { name: "Meine Spiele", exact: true }).click();
+  for (const n of ["ABSAUFEN!", "Gezeitenwerk", "Nullpegel"]) await expect(pc.getByRole("heading", { name: n })).toBeVisible();
+  await expect(pc.locator(".hub-tile", { hasText: "Minispiele" })).toBeVisible();
   await menu.getByRole("link", { name: "Spiele", exact: true }).click();
   await expect(pc.getByRole("toolbar", { name: "Filter" }).getByRole("button", { name: "Alle", exact: true })).toHaveClass(/\bon\b/);
   await menu.getByRole("link", { name: "JARVIS", exact: true }).click();
   await expect(pc).toHaveURL(/#\/assistant/);
   // "Mehr" opens a window with the full navigation (categories, other functions) and closes it again.
   const sheet = await openMore(pc);
-  await expect(sheet.getByRole("region", { name: "Audio" })).toBeVisible();
-  await sheet.getByRole("link", { name: "Diagnose" }).first().click();
+  await expect(sheet.getByRole("region", { name: "PC & System" })).toBeVisible();
+  await sheet.getByRole("link", { name: "Konto & Hilfe" }).first().click();
+  await pc.locator(".hub-tile", { hasText: "Diagnose" }).click();
   await expect(pc).toHaveURL(/#\/diagnostics/);
   await openMore(pc);
   await pc.keyboard.press("Escape");

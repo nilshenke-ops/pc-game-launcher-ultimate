@@ -240,6 +240,16 @@ public static class RpcApi
         rpc.Register("library.update", ctx => s.Library.UpdateMetadata(ctx.Bind<LibraryService.MetadataUpdate>()));
         rpc.Register("library.updateTarget", ctx => s.Library.UpdateTarget(ctx.Str("id", 64), ctx.OptStr("target", 400), ctx.Str("args", 500, false), ctx.Str("workingDir", 400, false)));
         rpc.Register("library.remove", ctx => s.Library.Remove(ctx.Str("id", 64)) ? true : throw NotFound());
+        // Never silent: Steam or the program's own uninstaller opens at the PC and asks there.
+        rpc.Register("library.uninstall", ctx =>
+        {
+            var item = s.Library.Get(ctx.Str("id", 64)) ?? throw NotFound();
+            if (s.Sessions.Running().Any(r => r.itemId == item.Id)) throw new RpcException("running", "Das läuft gerade. Bitte zuerst schließen.");
+            var r = s.Platform.Launcher.Uninstall(item);
+            if (!r.Ok) throw new RpcException(r.Code ?? "uninstall-failed", r.Message);
+            Log.Info("library", $"Deinstallation geöffnet: {item.Name} (von {ctx.Session.Who})");
+            return new { message = r.Message };
+        });
         // Gentle close of a running game/program from the library (like its X) – never forced, never system processes.
         rpc.Register("library.close", async ctx =>
         {

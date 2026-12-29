@@ -10,4 +10,4 @@ export const APPS: Record<AppId, { label: string; text: string; icon: LucideIcon
   habits: { label: "Gewohnheiten", text: "Tägliche Ziele abhaken, Serien halten und Fortschritt sehen.", icon: Flame, path: "/gewohnheiten", color: "#fb923c" },
   colors: { label: "Farbstudio", text: "Farben wählen, umrechnen, Paletten erzeugen und Kontrast prüfen.", icon: Palette, path: "/farben", color: "#34d399" },
 };
-export const APP_ORDER: AppId[] = ["weather", "aim", "clock", "sketch", "habits", "colors"];
+export const APP_ORDER: AppId[] = ["weather", "aim", "clock", "sketch"];

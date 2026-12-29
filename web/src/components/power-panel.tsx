@@ -78,7 +78,7 @@ export function PowerPanel({ compact }: { compact?: boolean }) {
       </div>
       {st && !st.canPower && (
         <p className="tiny muted" style={{ margin: 0 }}>
-          {t("Energiesparen, Neustart und Herunterfahren muss der PC für dieses Gerät einmal erlauben: am PC unter Geräte → dieses Gerät → Recht „PC ausschalten“.")}
+          {t("Energiesparen, Neustart und Herunterfahren sind für dieses Gerät am PC ausgeschaltet. Einschalten: am PC unter Geräte → dieses Gerät → Recht „PC ausschalten“.")}
           {conn.me?.isLocal && <> <Link to="/devices">{t("Geräte öffnen")}</Link></>}
         </p>
       )}

@@ -1,6 +1,23 @@
 // English translations. Keys are the German source texts used in t("...").
 // scripts/i18n-keys.mjs and src/lib/i18n.test.ts verify that every key is present.
 export const en: Record<string, string> = {
+  "„{n}“ deinstallieren?": "Uninstall “{n}”?",
+  "Am PC öffnet sich Steam oder das Deinstallationsprogramm. Entfernt wird erst, wenn du dort bestätigst.": "Steam or the uninstaller opens on the PC. Nothing is removed until you confirm there.",
+  "Nur aus der Liste nehmen": "Only remove from the list",
+  "Steam fragt am PC, ob das Spiel deinstalliert werden soll.": "Steam asks on the PC whether to uninstall the game.",
+  "Am PC sind die installierten Apps offen. Suche dort das Spiel und wähle „Deinstallieren“.": "The installed apps are open on the PC. Find the game there and choose “Uninstall”.",
+  "{n} Geräte verbunden": "{n} devices connected",
+  "Handy verbunden": "Phone connected",
+  "Kein Handy verbunden": "No phone connected",
+  "Öffne die App auf dem Handy": "Open the app on your phone",
+  "Jetzt Handy koppeln": "Pair a phone now",
+  "Tippe auf eine Kachel.": "Tap a tile.",
+  "Spiele am PC": "PC games",
+  "Rund ums Spielen": "All about gaming",
+  "Ton & Musik": "Sound & music",
+  "Geräte & Dateien": "Devices & files",
+  "Kleine Spiele & Training": "Small games & training",
+  "Energiesparen, Neustart und Herunterfahren sind für dieses Gerät am PC ausgeschaltet. Einschalten: am PC unter Geräte → dieses Gerät → Recht „PC ausschalten“.": "Sleep, restart and shutdown are switched off for this device on the PC. To switch them on: on the PC under Devices → this device → right “Switch off the PC”.",
   "PC verbinden": "Connect PC",
   "Öffne am PC den Nexus Gaming Hub → „Gerät koppeln“ → „Neuen Code erzeugen“. Scanne den QR-Code mit der Kamera oder gib Code und PC-Adresse hier ein.": "On the PC open Nexus Gaming Hub → “Pair device” → “Create new code”. Scan the QR code with your camera or enter the code and PC address here.",
   "PC-Adresse": "PC address",

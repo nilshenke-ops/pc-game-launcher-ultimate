@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.284.0 – 2026-12-29
+
+### Neu
+- Meine Spiele: ABSAUFEN!, Gezeitenwerk, Nullpegel, Minispiele, Aim-Trainer und Kahoot liegen jetzt zusammen auf einer Seite.
+- Spiele deinstallieren: in der Bibliothek auf „Bearbeiten“ und dann „Deinstallieren“. Am PC öffnet sich Steam oder das Deinstallationsprogramm und fragt noch einmal nach.
+- Soundboard mit neuem Aussehen: runde Knöpfe, deren Rand beim Abspielen mitläuft.
+
+### Verbessert
+- Viel weniger Menüpunkte: Ähnliches liegt in großen Gruppen wie „PC & System“, „Rund ums Spielen“ und „Ton & Musik“.
+- Energiesparen, Neustart und Herunterfahren gehen von jedem gekoppelten Handy mit normalen Rechten, ohne extra Freigabe am PC.
+- Am PC zeigt die Startseite, ob ein Handy verbunden ist, statt „PC verbunden“.
+- Entfernt: Erfolge, GameQuest, Trophäenraum, Gaming-Raum, Gewohnheiten, Farbstudio und Kahoot-Bots. Gespeicherte Daten bleiben erhalten.
+
+### Behoben
+- Keine Meldung mehr über den Replay-Puffer, wenn OBS gar nicht läuft.
+
 ## 3.283.0 – 2026-12-29
 
 ### Neu

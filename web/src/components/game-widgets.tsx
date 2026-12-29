@@ -10,7 +10,7 @@ import { duration } from "../lib/format";
 import { useAppState } from "../lib/state";
 import { money } from "../lib/quest-deal";
 import type { LibraryItem } from "../lib/types";
-import { Button, confirmDialog, Meter } from "./ui";
+import { Button, confirmDialog } from "./ui";
 import { useNetworkHistory } from "./MonitorExtras";
 import { mainGame } from "../lib/running";
 
@@ -136,39 +136,6 @@ function PingLive() {
   );
 }
 
-// ---------------------------------------------------------------- GameQuest goals and level
-
-interface QuestLite { xp: number; level: number; levelFrom: number; levelTo: number; goals: { id: string; title: string; target: number; value?: number | null; done?: boolean; active: boolean }[] }
-
-export function GoalsWidget() {
-  const q = useRpc<QuestLite>("quests.get", {}, ["quests", "history"]);
-  const goals = (q.data?.goals ?? []).filter((g) => g.active).slice(0, 4);
-  if (!q.data) return <span className="small muted">…</span>;
-  if (!goals.length) return <span className="small muted">{t("Keine aktiven Ziele.")} <Link to="/quests">{t("Ziel anlegen")}</Link></span>;
-  return (
-    <div className="stack-xs">
-      {goals.map((g) => (
-        <div key={g.id} className="stack-xs">
-          <div className="row between small"><span className="ellipsis">{g.done ? "✓ " : ""}{g.title}</span><span className="muted">{Math.round(g.value ?? 0)}/{g.target}</span></div>
-          <Meter value={Math.min(g.target, g.value ?? 0)} max={g.target} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function LevelWidget() {
-  const q = useRpc<QuestLite>("quests.get", {}, ["quests", "history"]);
-  if (!q.data) return <span className="small muted">…</span>;
-  const d = q.data;
-  return (
-    <Link to="/trophies" className="stack-xs" style={{ color: "inherit", textDecoration: "none" }}>
-      <div className="row between"><b>{t("Level {n}", { n: d.level })}</b><span className="small muted">{d.xp} XP</span></div>
-      <Meter value={d.xp - d.levelFrom} max={Math.max(1, d.levelTo - d.levelFrom)} />
-      <span className="tiny muted">{t("noch {n} XP bis Level {l}", { n: Math.max(0, d.levelTo - d.xp), l: d.level + 1 })}</span>
-    </Link>
-  );
-}
 
 // ---------------------------------------------------------------- deals at target
 
