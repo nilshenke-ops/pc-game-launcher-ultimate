@@ -14,9 +14,9 @@ export function buildWerft(): MapDef {
   const k = new Kit(), box = (x0: number, z0: number, x1: number, z1: number, h: number, y = 0) => k.box(x0, z0, x1, z1, y, y + h, "metal", "container"), post = (x: number, z: number, h: number, r = 0.22) => k.box(x - r, z - r, x + r, z + r, 0, h, "metal", "column");
 
   // ---------- ground ----------
-  R(30, 3, 54, 12, "."); R(12, 5, 72, 10, "."); R(14, 10, 18, 12, "."); R(66, 10, 70, 12, "."); R(24, 10, 28, 12, "."); R(56, 10, 60, 12, "."); // defence: yard office and back road
-  R(4, 12, 30, 38, "."); R(10, 17, 23, 29, "A"); R(30, 23, 33, 26, "."); R(8, 38, 13, 42, "."); // building hall
-  R(54, 12, 80, 38, "."); R(60, 17, 74, 29, "B"); R(51, 23, 54, 26, "."); R(71, 38, 76, 42, "."); // crane yard
+  R(30, 3, 54, 12, "."); R(12, 5, 72, 10, "."); R(13, 10, 19, 12, "."); R(65, 10, 71, 12, "."); R(24, 10, 28, 12, "."); R(56, 10, 60, 12, "."); // defence: yard office and back road
+  R(4, 12, 30, 38, "."); R(10, 17, 23, 29, "A"); R(30, 22, 33, 27, "."); R(8, 38, 13, 42, "."); // building hall
+  R(54, 12, 80, 38, "."); R(60, 17, 74, 29, "B"); R(51, 22, 54, 27, "."); R(71, 38, 76, 42, "."); // crane yard
   R(33, 14, 51, 34, "."); R(40, 12, 44, 14, "."); R(39, 34, 45, 42, "."); // slipway
   R(4, 42, 80, 48, "."); R(13, 48, 34, 50, "."); // cross street
   R(4, 48, 13, 88, "."); R(13, 50, 34, 74, "d"); R(13, 74, 34, 76, "."); // quay, dry dock and its gate
@@ -30,8 +30,8 @@ export function buildWerft(): MapDef {
 
   // ---------- building hall (A) ----------
   const H = 9;
-  k.wall(4, 12, 30, 12, 0, H, "metal", "steelhall", [[14, 18, 0, 2.8], [24.4, 27.6, 0, 2.8], [6, 9, 5.4, 7.4], [21, 27, 5.4, 7.4]]).wall(4, 38, 30, 38, 0, H, "metal", "steelhall", [[8, 13, 0, 2.9], [16, 20, 5.4, 7.4], [22, 28, 5.4, 7.4]])
-    .wall(4, 12, 4, 38, 0, H, "metal", "steelhall", [[15, 20, 5.4, 7.4], [24, 29, 5.4, 7.4]]).wall(30, 12, 30, 38, 0, H, "metal", "steelhall", [[23, 26, 0, 2.8], [15, 20, 5.4, 7.4], [29, 35, 5.4, 7.4]]);
+  k.wall(4, 12, 30, 12, 0, H, "metal", "steelhall", [[13, 19, 0, 2.8], [24.4, 27.6, 0, 2.8], [6, 9, 5.4, 7.4], [21, 27, 5.4, 7.4]]).wall(4, 38, 30, 38, 0, H, "metal", "steelhall", [[8, 13, 0, 2.9], [16, 20, 5.4, 7.4], [22, 28, 5.4, 7.4]])
+    .wall(4, 12, 4, 38, 0, H, "metal", "steelhall", [[15, 20, 5.4, 7.4], [24, 29, 5.4, 7.4]]).wall(30, 12, 30, 38, 0, H, "metal", "steelhall", [[22, 27, 0, 2.8], [15, 20, 5.4, 7.4], [29, 35, 5.4, 7.4]]);
   for (let i = 0; i < 4; i++) { const z = 11.7 + i * 6.65; k.ramp(3.6, z, 30.4, z + 4.65, "z", H + 2.1, H, "metal", "shed", H).box(3.6, z + 4.65, 30.4, z + 6.65, H, H + 0.06, "glass", "rooflight"); } // saw-tooth roof
   for (const z of [15, 21.5, 28.5, 35]) for (const x of [4.5, 29.5]) post(x, z, 6.6);
   for (const x of [4.5, 29.5]) k.box(x - 0.24, 12.2, x + 0.24, 37.8, 6.6, 7.2, "metal", "girder"); k.box(4.4, 24.4, 29.6, 25.8, 7.2, 8.3, "metal", "crane"); // crane runway and bridge
@@ -56,7 +56,7 @@ export function buildWerft(): MapDef {
   for (let i = 0; i < 4; i++) k.box(19.4 + i * 0.95, 56 - i, 26.6 - i * 0.95, 57 - i, -2.2, D + 0.2, "metal", "bow"); // the pointed bow, drawn as one piece
   k.box(20.4, 67.6, 25.6, 71.6, D + 0.2, D + 3, "metal", "deckhouse").box(22, 68.6, 24, 70.6, D + 3, D + 5.2, "metal", "funnel");
   k.box(21.8, 58, 24.2, 60, 0, 1.6, "metal", "engine").crate(19.3, 69.6, 20.9, 71.2, 1.2).cask(25.6, 63.4);
-  k.crate(6, 56, 8, 58).cask(10, 68).cask(11, 68).crate(4, 74, 6, 76).crate(17, 65, 18.4, 66.4, 1.2, -3).crate(28.6, 57, 30, 58.4, 1.2, -3).box(8.4, 80, 10.6, 81.4, 0, 1.15, "metal", "coil");
+  k.crate(6, 56, 8, 58).cask(10, 68).cask(11, 68).crate(4, 74, 6, 76).crate(6, 74, 8, 76).crate(8, 66, 10, 68).crate(17, 65, 18.4, 66.4, 1.2, -3).crate(28.6, 57, 30, 58.4, 1.2, -3).box(8.4, 80, 10.6, 81.4, 0, 1.15, "metal", "coil");
 
   // ---------- boiler alley, pipe shop ----------
   k.crate(38, 60, 40, 62).box(39.8, 52, 45.2, 52.9, 4, 4.8, "metal", "pipes").box(37.8, 64.4, 47.2, 65.3, 4.4, 5.2, "metal", "pipes").box(39.8, 76, 45.2, 76.9, 4, 4.8, "metal", "pipes").cask(44, 72);
@@ -70,7 +70,7 @@ export function buildWerft(): MapDef {
   for (const z of [19.4, 30.2]) for (const x of [55.9, 78.1]) post(x, z, z < 25 ? 11 : 11, 0.34); k.box(55.4, 23.9, 78.6, 25.7, 11, 13, "metal", "gantry"); for (const x of [55.9, 78.1]) k.box(x - 0.34, 19, x + 0.34, 30.6, 10.4, 11, "metal", "girder");
 
   // ---------- channel and attackers' yard ----------
-  k.cask(75, 56, -0.5).crate(71, 74, 72.4, 75.4, 1.2, -0.5); k.crate(24, 90, 26, 92).crate(58, 90, 60, 92); box(34, 97.4, 40, 100, 2.6); box(46, 97.4, 52, 100, 2.6);
+  k.cask(75, 56, -0.5).crate(71, 74, 72.4, 75.4, 1.2, -0.5); k.crate(24, 90, 26, 92).crate(58, 90, 60, 92); box(33, 93, 39, 95.6, 2.6); box(46, 93, 52, 95.6, 2.6);
 
   // ---------- everything else is built over: the largest block that fits comes first ----------
   cover(grid, "#%", (x0, z0, x1, z1, n, small) => k.box(x0, z0, x1, z1, -0.3, small ? 3.6 : [4.6, 5.6, 6.6][n % 3], n % 3 === 1 && !small ? "brick" : "concrete", small ? "block3" : `block${n % 3}`));
@@ -82,7 +82,7 @@ export function buildWerft(): MapDef {
 
   return {
     id: "werft", name: "Werft", style: "solids", w, d, cells, solids: k.s, openings: k.open, parts: k.parts, loose: k.loose, aim: { x: 42, z: 84 },
-    spawns: [pts(36, 7, 5, 3), pts(34, 96, 5, 4)],
+    spawns: [pts(36, 7, 5, 3), pts(34, 98, 5, 4)],
     sites: [{ id: "A", rect: { x0: 10, z0: 17, x1: 23, z1: 29 }, center: { x: 16.5, z: 24.5 }, y: 0 }, { id: "B", rect: { x0: 60, z0: 17, x1: 74, z1: 29 }, center: { x: 67, z: 23 }, y: 0 }],
     zones: [
       { name: "Galerie", en: "Gallery", rect: { x0: 4, z0: 12, x1: 7, z1: 28 }, y0: 2.4, inside: true }, { name: "Dockboden", en: "Dock floor", rect: { x0: 13, z0: 50, x1: 34, z1: 74 }, y1: -1 },
@@ -101,14 +101,14 @@ export function buildWerft(): MapDef {
     holds: [
       { site: "A", x: 12.5, z: 13.5, look: { x: 10, z: 38 } }, { site: "A", x: 27.5, z: 30.5, look: { x: 31, z: 24.5 } }, { site: "A", x: 5.5, z: 18.5, y: 3.2, look: { x: 11, z: 38 } }, { site: "A", x: 24.5, z: 34.5, look: { x: 10, z: 39 } },
       { site: "B", x: 69.5, z: 32.5, look: { x: 73, z: 40 } }, { site: "B", x: 58.5, z: 14.5, look: { x: 54, z: 25 } }, { site: "B", x: 78.5, z: 33.5, look: { x: 73, z: 40 } }, { site: "B", x: 61.5, z: 34.5, look: { x: 73, z: 40 } },
-      { site: "mid", x: 46.5, z: 15.5, look: { x: 42, z: 35 } }, { site: "mid", x: 34.5, z: 15.5, look: { x: 41, z: 35 } },
+      { site: "mid", x: 49.5, z: 20.5, look: { x: 42, z: 35 } }, { site: "mid", x: 33.5, z: 20.5, look: { x: 41, z: 35 } },
     ],
     ladders: [{ x: 66, z: 16, top: 2.6, face: 1 }],
     lanes: {
       A: [B([[8, 86], [8, 52], [10, 40]]), B([[42, 84], [42, 67], [30, 67], [23, 65], [16, 60], [8, 52], [10, 41]]), B([[42, 84], [42, 50], [38, 45], [24, 47], [10, 41]]), B([[42, 84], [42, 50], [42, 36], [37, 27], [31, 24]])],
       B: [B([[73, 88], [73, 52], [73, 40]]), B([[42, 84], [45, 62], [56, 62], [66, 62], [73, 52], [73, 40]]), B([[42, 84], [42, 50], [42, 36], [47, 27], [52, 24]])],
     },
-    siteSpots: { A: B([[12.5, 22.5], [16.5, 18.5], [20.5, 26.5], [13.5, 26.5]]), B: B([[61.5, 20.5], [66.5, 25.5], [71.5, 21.5], [62.5, 27.5]]) },
+    siteSpots: { A: B([[12.5, 19.5], [16.5, 18.5], [20.5, 19.5], [13.5, 17.5]]), B: B([[61.5, 18.5], [66.5, 19.5], [71.5, 18.5], [63.5, 20.5]]) },
     postplant: {
       A: [{ x: 24.5, z: 34.5, look: { x: 16, z: 13 } }, { x: 10.5, z: 39.5, look: { x: 13, z: 22 } }, { x: 22.5, z: 31.5, look: { x: 31, z: 24 } }, { x: 5.5, z: 16.5, y: 3.2, look: { x: 16, z: 13 } }],
       B: [{ x: 73.5, z: 40.5, look: { x: 67, z: 24 } }, { x: 78.5, z: 33.5, look: { x: 67, z: 13 } }, { x: 56.5, z: 33.5, look: { x: 53, z: 24 } }, { x: 70.5, z: 35.5, look: { x: 68, z: 12 } }],

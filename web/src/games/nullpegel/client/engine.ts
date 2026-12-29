@@ -5,10 +5,12 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { DISPLAY, POST } from "./surface";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { FN, GRENADES, MOVE, RESCUE, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
+import { HEAR, FN, GRENADES, RESCUE, THROW, TIMES, WEAPONS, LADDER } from "../sim/data";
 import type { BotLevel, GrenadeId, WeaponId } from "../sim/data";
 import { Game, emptyInput } from "../sim/game";
 import type { Act, BuyItem, Config, Ev, Gun, Player, Seat } from "../sim/game";
+import { PARTS } from "../sim/parts";
+import type { Piece } from "./tunes";
 import { Taper } from "../sim/replay";
 import type { Replay } from "../sim/replay";
 import { shelve } from "./tapes";
@@ -25,6 +27,7 @@ import { MapView } from "./mapview";
 import { stormSky } from "./storm";
 import { Actors, decoOf, ready } from "./actors";
 import { drawCross } from "./xhair";
+import { CALLS } from "../sim/chatter";
 import { Hearing, bearing } from "./hear";
 import { Tilt } from "./tilt";
 import { Drill, POSES } from "../sim/drill";
@@ -157,7 +160,7 @@ export class Engine {
   applySettings(s: Settings) { this.vm.setView(s.view);
     const qChanged = this.settings.quality !== s.quality || this.stage >= 4; this.settings = s;
     this.stage = this.dynLow = this.dynBefore = this.dynVain = 0; this.dynOff = false; if (this.ao) this.ao.enabled = true; this.applyRes(); this.renderer.shadowMap.enabled = s.quality > 0 && s.shadows; this.mapView.sun.castShadow = s.quality > 0 && s.shadows;
-    this.audio?.setVolumes(s.vol); this.fx.noBlood = s.noBlood; this.actors.colorblind = s.colorblind;
+    this.audio?.setVolumes(s.vol, s.sound); if (this.game && this.audio && !this.menuMode) this.audio.loadVoices(s.lang, this.mapId); this.fx.noBlood = s.noBlood; this.actors.colorblind = s.colorblind;
     if (qChanged) this.setupPost();
     this.resize();
   }
@@ -182,7 +185,7 @@ export class Engine {
   /** Setting "press once": every press switches between on and off. */
   private keep(k: "crouch" | "walk" | "alt" | "use", raw: boolean) { if (!this.settings.tog[k]) { this.togOn[k] = false; return raw; } if (raw && !this.togWas[k]) { this.togOn[k] = !this.togOn[k]; if (k === "use") this.useAt = this.frameT; } this.togWas[k] = raw; return !!this.togOn[k]; }
   private tiltAsked = false;
-  ensureAudio() { if (this.settings.tilt && !this.tiltAsked) { this.tiltAsked = true; void this.tilt.start(); } if (!this.audio) { this.audio = new Audio(this.settings.vol); this.audio.occlude = (x, y, z) => { const c = this.camera.position; return !this.world.los(c.x, c.y, c.z, x, y, z, false); }; this.audio.onHear = (k, x, y, z, vol, walls) => { if ((this.settings.captions || this.settings.soundRing) && this.game) this.ears.add(this.game.time, k, { x, y, z }, this.camera.position, vol, walls); }; this.audio.startAmbience(); this.audio.setPack(musicOf(this.profile)); } this.audio.resume(); }
+  ensureAudio() { if (this.settings.tilt && !this.tiltAsked) { this.tiltAsked = true; void this.tilt.start(); } if (!this.audio) { this.audio = new Audio(this.settings.vol, this.settings.sound); void this.audio.loadSounds(); this.audio.onHear = (k, x, y, z, vol, walls) => { if ((this.settings.captions || this.settings.soundRing) && this.game) this.ears.add(this.game.time, k, { x, y, z }, this.camera.position, vol, walls); }; this.audio.startAmbience(); this.audio.setPack(musicOf(this.profile)); } this.audio.resume(); this.audio.setWorld(this.world); if (!this.menuMode) this.audio.loadVoices(this.settings.lang, this.mapId); }
 
   // ---------- lifecycle ----------
   private warmN = 0;
@@ -278,7 +281,7 @@ export class Engine {
   /** Gloves, patch and knife of the side one plays on. */
   private suit() { const me = this.me, g = this.game; if (!me || !g) return; const s = g.side(me); this.vm.setLook(s, me.wear.glove, lookFor(me.wear.skins, s, "messer") ?? 0, me.wear.patch); }
   private begin(me: Player | null) {
-    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.stars = 0; this.pings = []; this.ordersUntil = -1; this.recorder = new Recorder(); this.played = loadRec().sum.n; this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
+    this.me = me; this.world = this.game!.world; this.fx.world = this.world; this.menuMode = false; this.killfeed = []; this.radio = []; this.banner = null; this.xpGain = 0; this.stars = 0; this.pings = []; this.ordersUntil = -1; this.sayPage = false; this.recorder = new Recorder(); this.played = loadRec().sum.n; this.track = new Track((xp) => { this.xpGain += xp; }, (de, en) => { if (this.game) this.banner = { t: this.game.time, title: this.L(de, en), sub: "", tone: "info" }; }); this.spectate = -1; this.noclip = false; this.dress();
     this.ensureAudio(); this.audio?.playMusic(""); this.paused = false;
   }
   /** Buying goes through here: online the host decides. */
@@ -288,12 +291,18 @@ export class Engine {
   private noteBuy() { const me = this.me; if (me?.bought.length) { const l = me.bought.filter((b) => b.forId === me.id).map((b) => b.item); if (l.length) this.lastBuy = l; } }
   again() { const g = this.game, me = this.me; if (g && me) for (const it of this.lastBuy) g.buy(me, it); }
   auto() { const g = this.game, me = this.me; if (g && me) g.autoBuy(me); }
+  /** Which page of the radio list is open: orders or short calls. */ sayPage = false;
   /** Orders for the bots of the team: the list is open until then (time of the match). */ ordersUntil = -1; orderOn = 0;
   get canOrder() { const g = this.game, me = this.me; return !!g && !!me && !g.arena && !g.storm && g.cfg.mode !== "train" && g.phase !== "over" && g.players.some((p) => p.bot && p.squad === me.squad); }
   /** What can be said here: a map with one station needs no choice. */
-  orderList() { return this.world.m.sites.length < 2 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4]; }
-  toggleOrders() { const g = this.game; if (g && this.canOrder) { this.ordersUntil = this.ordersUntil > g.time ? -1 : g.time + 6; this.orderOn = 0; } }
-  giveOrder(i: number) { const n = this.orderList()[i]; if (n === undefined) return; this.team("order", n); this.ordersUntil = -1; }
+  orderList() { return this.sayPage ? CALLS.map((_, i) => i) : this.world.m.sites.length < 2 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4]; }
+  toggleOrders() {
+    const g = this.game; if (!g || !this.canSay) return; this.orderOn = 0;
+    if (this.ordersUntil <= g.time) { this.sayPage = !this.canOrder; this.ordersUntil = g.time + 6; } else if (!this.sayPage) { this.sayPage = true; this.ordersUntil = g.time + 6; } else this.ordersUntil = -1;
+  }
+  /** Something to say needs a team; orders need bots in it. */
+  get canSay() { const g = this.game, me = this.me; return !!g && !!me && !g.ffa && g.cfg.mode !== "train" && g.phase !== "over"; }
+  giveOrder(i: number) { const n = this.sayPage ? CALLS[i] && i : this.orderList()[i]; if (n === undefined) return; this.team(this.sayPage ? "say" : "order", n); this.ordersUntil = -1; }
   /** Ready, time-out, votes, sets. */
   team(a: Act, n = 0) { if (this.game && this.me && this.game.act(this.me, a, n)) this.audio?.play("ui", { vol: 0.5 }); }
   onKick: (seat: number) => void = () => {};
@@ -338,7 +347,7 @@ export class Engine {
   wear(): Wear { const r = loadRec().guns; return wearOf(loadProfile(), (w) => r[w]?.kills ?? 0); }
   refreshProfile() { this.profile = loadProfile(); this.audio?.setPack(musicOf(this.profile)); if (this.me && !this.guest) { this.me.wear = this.wear(); this.suit(); } this.showcaseWear(); }
   /** Plays a music pack without taking it: its menu music or one of the short pieces. */
-  audition(n: number, k: "menu" | "start" | "win" | "loss" = "menu") { this.ensureAudio(); const a = this.audio; if (!a) return; a.setPack(n); if (k === "menu") a.playMusic("menu"); else a.sting(k); }
+  audition(n: number, k: Piece = "menu") { this.ensureAudio(); const a = this.audio; if (!a) return; a.setPack(n); if (k === "menu" || k === "buy" || k === "tense" || k === "fuse") a.playMusic(k); else a.sting(k); }
   /** The counter on the weapon goes up with every kill of its first owner. */
   private countUp(id: number, w: string) { const g = this.game, p = g?.byId(id), gun = p?.gun(); if (!g || !p || !gun || gun.id !== w || gun.by !== p.id) return; for (const k of [`${g.side(p)}:${w}`, w]) { const t = p.wear.deco[k]; if (t === undefined) continue; const d = readDeco(t); if (d.count >= 0) { d.count++; p.wear.deco[k] = packDeco(d); } return; } }
 
@@ -373,7 +382,7 @@ export class Engine {
       if (!this.me) return; const g = this.game; const own = this.book.binds[e.code]; if (own) { const said = runLine(this, own, (de, en) => this.L(de, en)); if (said && g) this.banner = { t: g.time, title: said.split("\n")[0].slice(0, 60), sub: "", tone: "info" }; this.keys.delete(e.code); return; }
       if (a === "ready") this.team(g?.warm ? "ready" : "bonus"); if (a === "yes" || a === "no") this.team(a);
       if (a === "orders") { this.toggleOrders(); return; } if (a === "spray") { this.team("spray"); return; }
-      if (g && this.ordersUntil > g.time) { const n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code); if (n) { this.giveOrder(Number(n[1]) - 1); return; } }
+      if (g && this.ordersUntil > g.time) { const n = /^(?:Digit|Numpad)([1-8])$/.exec(e.code); if (n) { this.giveOrder(Number(n[1]) - 1); return; } }
       if (g?.sets && g.phase === "buy") { const n = a === "s1" ? 0 : a === "s2" ? 1 : a === "s3" ? 2 : -1; if (n >= 0) { this.team("card", n); return; } }
       if (a === "s1") this.pendingSlot = 1; if (a === "s2") this.pendingSlot = 2; if (a === "s3") this.pendingSlot = 3; if (a === "s5") this.pendingSlot = 5;
       if (a === "s4") this.nextNade(); if (a === "ping") this.point();
@@ -469,7 +478,7 @@ export class Engine {
     else this.vm.root.visible = false;
     this.mdx = 0; this.mdy = 0; this.lightWeapon(dt); if (g && this.me) this.followNade(g, this.me, dt); else this.nadeEye.on = false;
     this.render(); if (this.burnt === 1) this.burnIn(); this.drawOverlay();
-    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); const z = this.world.zoneName(c.x, c.z, false, c.y - 1); this.audio.indoor = /halle|haus|Unterf|leitung/i.test(z) || this.world.m.zones.some((q) => q.inside && q.name === z) ? 0.7 : 0.25; this.ambientSounds(g); }
+    if (this.audio && g) { const c = this.camera.position; this.audio.setListener(c.x, c.y, c.z, this.camera.rotation.y); this.ambientSounds(g); }
     for (const s of this.sounds) if (g && g.time >= s.at) { this.audio?.play(s.key, { vol: 0.8 }); s.at = Infinity; } this.sounds = this.sounds.filter((s) => s.at !== Infinity);
   }
   private sunDir = new THREE.Vector3(); private sunT = 0; private sunny = true;
@@ -486,14 +495,18 @@ export class Engine {
     if (this.frameT > this.thunderT) { this.thunderT = Infinity; this.audio?.play("thunder", { vol: 0.5, rate: 0.85 + Math.random() * 0.3, verb: 0.4 }); }
     this.audio?.rain(1 - (this.audio.indoor > 0.5 ? 0.6 : 0));
   }
+  /** Sand and snow sound different underfoot, but carry no farther. */
+  private ground(mat: string, x: number, y: number, z: number) { if (mat !== "concrete") return mat; if (/strand|düne|priel|wiese|watt/i.test(this.world.zoneName(x, z, false, y))) return "sand"; return LOOKS[this.mapId].snowing && this.world.ceiling(x, z, 0.1, y + 1) - y > 12 ? "snow" : mat; }
+  /** People whose radio voice stays silent; the text is still there. */
+  muted = new Set<string>(); mute(name: string) { if (!this.muted.delete(name)) this.muted.add(name); }
   private gullT = 0; private dripT = 0;
   private ambientSounds(g: Game) {
     if (!this.audio) return; const c = this.camera.position;
     if (this.frameT > this.gullT && !LOOKS[this.mapId].storm) { this.gullT = this.frameT + 6 + Math.random() * 10; this.audio.play("gull", { x: c.x + (Math.random() - 0.5) * 40, y: 12, z: c.z + (Math.random() - 0.5) * 40, vol: 0.6, range: 90, noOcclude: true, verb: 0.2 }); }
     if (this.frameT > this.dripT) { this.dripT = this.frameT + 0.6 + Math.random() * 2; if (this.audio.indoor > 0.5) this.audio.play("drip", { x: c.x + (Math.random() - 0.5) * 8, y: 3, z: c.z + (Math.random() - 0.5) * 8, vol: 0.5, range: 15, verb: 0.6 }); }
-    // music: tension in the last 10 seconds / planted under 10 s
-    const left = g.phase === "live" ? g.phaseEnd - g.time : g.phase === "planted" ? g.res.fuseEnd - g.time : 99;
-    this.audio.playMusic(left < 10 && !g.arena && g.cfg.mode !== "train" ? "tense" : "");
+    // music: buying, the last 10 seconds, the resonator running
+    const left = g.phase === "live" ? g.phaseEnd - g.time : g.phase === "planted" ? g.res.fuseEnd - g.time : 99, still = g.arena || g.warm || g.cfg.mode === "train" || !!this.tv;
+    this.audio.playMusic(still ? "" : left < 10 ? "tense" : g.phase === "planted" ? "fuse" : g.phase === "buy" && g.phaseEnd - g.time > 1 ? "buy" : "");
   }
   private noclipMove(p: Player) { const i = p.input, s = 12 * TIMES.tick, cp = Math.cos(this.pitch); p.x += (-Math.sin(this.yaw) * cp * i.fwd + Math.cos(this.yaw) * i.right) * s; p.z += (-Math.cos(this.yaw) * cp * i.fwd - Math.sin(this.yaw) * i.right) * s; p.y += Math.sin(this.pitch) * i.fwd * s + (i.jump ? s : 0) - (i.crouch ? s : 0); p.vx = p.vz = p.vy = 0; i.fwd = 0; i.right = 0; i.jump = false; }
   isScoped() { return this.zoomFov() > 0; }
@@ -595,34 +608,35 @@ export class Engine {
         if (mine(e.victim) && !this.tv) { this.spectate = -1; setTimeout(() => this.nextSpectate(), 2200); }
         break;
       }
-      case "step": { if (!mine(e.id)) a?.step(e.mat, e.x, e.y + 0.1, e.z, false, enemy(e.id)); else a?.step(e.mat, e.x, e.y, e.z, true, false); if (e.mat === "water") this.fx.burst(e.x, e.y + 0.4, e.z, 3, "water", 1, 0.25, 0.5, 1.5); break; }
-      case "jump": if (mine(e.id)) a?.play("jump", { vol: 0.4 }); break;
-      case "land": if (mine(e.id)) { this.vm.onLand(e.hard ?? 0); if ((e.hard ?? 0) > 0.8) a?.play("jump", { vol: 0.6, rate: 0.8 }); } else if ((e.hard ?? 0) > 1.2) { const p = g.byId(e.id); if (p) a?.play("jump", { x: p.x, y: p.y, z: p.z, vol: 1.2, range: 18 }); } break;
+      case "step": { { const p = g.byId(e.id), own = mine(e.id); a?.step(e.mat === "water" ? "water" : this.ground(e.mat, e.x, e.y, e.z), e.x, e.y + 0.1, e.z, own, !own && enemy(e.id), e.id, p ? Math.min(1, p.speed() / 5.5) : 1, !!p?.ladder); } if (e.mat === "water") this.fx.burst(e.x, e.y + 0.4, e.z, 3, "water", 1, 0.25, 0.5, 1.5); break; }
+      case "jump": { const p = g.byId(e.id); if (mine(e.id)) a?.play("jump", { vol: 0.4 }); else if (p && !p.input.walk) a?.play("jump", { x: p.x, y: p.y, z: p.z, vol: 1, range: HEAR.jump, near: enemy(e.id) }); break; }
+      case "land": if (mine(e.id)) { this.vm.onLand(e.hard ?? 0); if ((e.hard ?? 0) > 0.8) a?.play("jump", { vol: 0.6, rate: 0.8 }); } else if ((e.hard ?? 0) > 1.2) { const p = g.byId(e.id); if (p) a?.play("jump", { x: p.x, y: p.y, z: p.z, vol: 1.2, range: HEAR.land, near: enemy(e.id) }); } break;
       case "reload": {
         break; // the parts of the reload make their own noise
       }
       case "mag": {
-        const p = g.byId(e.id), key = ["magout", "magin", "bolt"][e.step]; if (!p) break; if (mine(e.id)) a?.play(key, { vol: e.quiet ? 0.22 : 0.8 }); else a?.play(key, { x: p.x, y: p.eye, z: p.z, vol: e.quiet ? 0.5 : 1.2, range: e.quiet ? 3 : 12 });
+        const p = g.byId(e.id), key = ["magout", "magin", "bolt"][e.step]; if (!p) break; if (mine(e.id)) a?.play(key, { vol: e.quiet ? 0.22 : 0.8 }); else a?.play(key, { x: p.x, y: p.eye, z: p.z, vol: e.quiet ? 0.5 : 1.2, range: e.quiet ? HEAR.reloadQuiet : HEAR.reload, near: enemy(e.id) });
         break;
       }
-      case "zoom": if (mine(e.id) && e.z) a?.play("draw", { vol: 0.12, rate: 1.7 }); break; // only the own ear; lowering makes no sound at all
+      case "zoom": if (!e.z) break; if (mine(e.id)) a?.play("scope", { vol: 0.3 }); else { const p = g.byId(e.id); if (p) a?.play("scope", { x: p.x, y: p.eye, z: p.z, vol: 0.9, range: HEAR.scope, near: enemy(e.id) }); } break; // lowering makes no sound at all
       case "fn": {
         const p = g.byId(e.id); if (!p) break; const at = mine(e.id) ? { vol: 0.5 } : { x: p.x, y: p.eye, z: p.z, vol: 0.8, range: 8 }; if (WEAPONS[e.w].fn === "burst") a?.play("empty", at); else { a?.play("magout", at); if (mine(e.id)) this.sounds.push({ at: g.time + FN.silencer.time - 0.1, key: "magin" }); }
         break;
       }
       case "draw": if (mine(e.id)) a?.play("draw", { vol: 0.5 }); break;
-      case "cock": { const p = g.byId(e.id); if (mine(e.id)) a?.play("cock", { vol: 0.6 }); else if (p) a?.play("cock", { x: p.x, y: p.eye, z: p.z, vol: 0.9, range: 12 }); break; }
+      case "cock": { const p = g.byId(e.id); if (mine(e.id)) a?.play("cock", { vol: 0.6 }); else if (p) a?.play("cock", { x: p.x, y: p.eye, z: p.z, vol: 0.9, range: HEAR.cock }); break; }
+      case "pin": { const p = g.byId(e.id); if (mine(e.id)) a?.play("pin", { vol: 0.5 }); else if (p) a?.play("pin", { x: p.x, y: p.eye, z: p.z, vol: 1.4, range: HEAR.throw, near: enemy(e.id) }); break; }
       case "stab": {
         const at = { x: e.x, y: e.y, z: e.z, range: 16 }; if (e.mat === "body") { a?.play("stab", { ...at, vol: e.back ? 1.6 : 1.1 }); break; }
         this.fx.impact(e.x, e.y, e.z, e.nx, e.ny, e.nz, e.mat); a?.play("scrape", { ...at, vol: 0.7 }); a?.play(`imp:${e.mat}`, { ...at, vol: 0.6 }); break;
       }
       case "empty": if (mine(e.id)) a?.play("empty", { vol: 0.7 }); break;
-      case "knife": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onKnife(!!e.hard); a?.play("swish", { vol: 0.6 }); } else if (p) a?.play("swish", { x: p.x, y: p.eye, z: p.z, range: 12 }); break; }
-      case "throw": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onThrow(); a?.play("throw", { vol: 0.6 }); } else if (p) a?.play("throw", { x: p.x, y: p.eye, z: p.z, range: 15 }); break; }
-      case "door": { const d = this.world.m.parts![e.i]; a?.play(d.mat === "metal" ? "door:metal" : "door:wood", { x: e.x, y: e.y, z: e.z, vol: e.loud ? 1.5 : 0.55, rate: (e.loud ? 1.25 : 0.95) * (e.open ? 1 : 1.08), range: e.loud ? 40 : 16, noOcclude: true }); break; }
-      case "break": this.mapView.moving.burst(e.i, e.dx, e.dz); a?.play(e.k === "pane" ? "glass" : "cover", { x: e.x, y: e.y, z: e.z, vol: 1.3, rate: 0.92 + Math.random() * 0.16, range: 45, noOcclude: true }); break;
-      case "kick": a?.play(`kick:${e.k}`, { x: e.x, y: e.y, z: e.z, vol: Math.min(1, e.v / 6), rate: 0.9 + Math.random() * 0.2, range: 20 }); break;
-      case "bounce": a?.play("bounce", { x: e.x, y: e.y, z: e.z, vol: 0.8, range: 22 }); break;
+      case "knife": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onKnife(!!e.hard); a?.play("swish", { vol: 0.6 }); } else if (p) a?.play("swish", { x: p.x, y: p.eye, z: p.z, range: HEAR.knife }); break; }
+      case "throw": { const p = g.byId(e.id); if (mine(e.id)) { this.vm.onThrow(); a?.play("throw", { vol: 0.6 }); } else if (p) a?.play("throw", { x: p.x, y: p.eye, z: p.z, range: HEAR.throw }); break; }
+      case "door": { const d = this.world.m.parts![e.i]; a?.play(d.mat === "metal" ? "door:metal" : "door:wood", { x: e.x, y: e.y, z: e.z, vol: e.loud ? 1.5 : 0.55, rate: (e.loud ? 1.25 : 0.95) * (e.open ? 1 : 1.08), range: e.loud ? PARTS.loud : PARTS.quiet, near: true }); break; }
+      case "break": this.mapView.moving.burst(e.i, e.dx, e.dz); a?.play(e.k === "pane" ? "glass" : "cover", { x: e.x, y: e.y, z: e.z, vol: 1.3, rate: 0.92 + Math.random() * 0.16, range: PARTS.glass, near: true }); break;
+      case "kick": a?.play(`kick:${e.k}`, { x: e.x, y: e.y, z: e.z, vol: Math.min(1, e.v / 6), rate: 0.9 + Math.random() * 0.2, range: PARTS.kick, near: true }); break;
+      case "bounce": a?.play("bounce", { x: e.x, y: e.y, z: e.z, vol: 0.8, range: HEAR.bounce }); break;
       case "pop": { if (e.kind === "spreng") this.blast = [e.x, e.z];
         a?.nade(e.kind, e.x, e.y, e.z);
         if (e.kind === "spreng") { this.fx.boom(e.x, e.y, e.z, false); const d = Math.hypot(cam.x - e.x, cam.z - e.z); this.shake = Math.min(1, this.shake + Math.max(0, 1 - d / 18)); }
@@ -632,7 +646,7 @@ export class Engine {
         break;
       }
       case "flash": if (mine(e.id)) { a?.play("ring", { vol: 0.5 * e.power }); this.burnt = 1; } break;
-      case "plantStart": if (enemy(e.id) === false || !me) break; break;
+      case "plantStart": case "defuseStart": { const p = g.byId(e.id); if (mine(e.id)) a?.play("arm", { vol: 0.6 }); else if (p) a?.play("arm", { x: p.x, y: p.y + 0.4, z: p.z, vol: 1.8, range: HEAR.bomb, near: enemy(e.id) }); break; }
       case "plant": { a?.play("beep", { vol: 0.8 }); this.banner = { t: g.time, title: this.L(`Resonator angebracht – ${e.site}`, `Resonator planted – ${e.site}`), sub: this.L("40 Sekunden bis zur Überlastung", "40 seconds until overload"), tone: "info" }; if (me && !mine(e.id)) this.xpGain += 0; if (mine(e.id)) this.xpGain += 25; break; }
       case "taken": case "home": {
         const own = !!me && g.side(me) === 0, home = e.t === "home"; if (mine(e.id)) this.xpGain += home ? 40 : 15; if (home) { a?.play("defuse", { vol: 0.8 }); break; }
@@ -646,7 +660,7 @@ export class Engine {
         const won = me ? e.winner === me.squad : e.side === 0; const reason = { elim: this.L("Alle Gegner ausgeschaltet", "All enemies eliminated"), time: this.L("Zeit abgelaufen", "Time ran out"), boom: this.L("Resonator ausgelöst", "Resonator triggered"), defuse: this.L("Resonator abgeschaltet", "Resonator shut down"), home: this.L("Geisel in Sicherheit", "Hostage is safe") }[e.reason];
         const mvp = g.byId(e.mvp);
         this.banner = { t: g.time, title: e.side === 0 ? this.L("Deichwacht gewinnt die Runde", "Dyke Watch wins the round") : this.L("Brandung gewinnt die Runde", "Breakers win the round"), sub: `${reason}${mvp ? ` · ${this.L("Wichtigster Spieler", "MVP")}: ${mvp.name}` : ""}`, tone: won ? "win" : "loss" };
-        a?.sting(won ? "win" : "loss"); if (won) this.xpGain += 30; break;
+        a?.sting(me && e.mvp === me.id ? "mvp" : won ? "win" : "loss"); if (won) this.xpGain += 30; break;
       }
       case "phase": if (e.phase === "buy" && this.me) { this.yaw = this.me.yaw; this.pitch = 0; } if (e.phase === "live" && !g.arena && g.cfg.mode !== "train") { a?.sting("start"); this.banner = g.storm && me ? { t: g.time, title: this.settings.lang === "en" ? g.plot!.en : g.plot!.name, sub: g.final ? this.L("Alles oder nichts: haltet den Turm", "All or nothing: hold the tower") : g.plot!.keep === me.squad ? this.L("Verteidigt eure Festung", "Defend your fortress") : g.plot!.keep !== undefined ? this.L("Nehmt die Festung ein und gewinnt", "Take the fortress and win") : this.L("Nehmt den Turm ein", "Take the tower"), tone: "info" } : null; } if (e.phase === "buy" && !g.sets) { this.banner = { t: g.time, title: this.L(`Runde ${g.round}`, `Round ${g.round}`), sub: me ? (g.rescue ? g.side(me) === 0 ? this.L("Deichwacht · Holt eine Geisel heraus und bringt sie in die grüne Zone", "Dyke Watch · Get a hostage out and into the green zone") : this.L("Brandung · Lasst keine Geisel aus dem Haus", "Breakers · Let no hostage leave") : g.side(me) === 0 ? this.L("Deichwacht · Verteidigt die Pumpstationen", "Dyke Watch · Defend the pump stations") : g.world.m.sites.length === 1 ? this.L("Brandung · Bringt den Resonator an der Station an", "Breakers · Plant the resonator at the station") : this.L("Brandung · Bringt den Resonator an A oder B an", "Breakers · Plant the resonator at A or B")) : "", tone: "info" }; } break;
       case "timeout": { const p = g.byId(e.id); if (p) this.radio.unshift({ t: g.time, who: "", text: this.L(`${p.name} nimmt eine Auszeit${g.pauseEnd > g.time ? "." : " vor der nächsten Runde."}`, `${p.name} calls a time-out${g.pauseEnd > g.time ? "." : " before the next round."}`), team: false }); break; }
@@ -657,7 +671,7 @@ export class Engine {
       case "half": this.radio.unshift({ t: g.time, who: "", text: this.L("Seitenwechsel!", "Switching sides!"), team: false }); this.suit(); break;
       case "overtime": this.radio.unshift({ t: g.time, who: "", text: this.L("Verlängerung! Jeder startet mit 10 000.", "Overtime! Everyone starts with 10,000."), team: false }); break;
       case "matchEnd": { this.wrap(); this.xpGain += 150; if (me && g.won(me)) this.xpGain += 150; this.commitXp(); if (me) this.payStars(g, me); if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => this.onMatchEnd(), 1500); break; }
-      case "radio": { const p = g.byId(e.id); if (!p) break; if (me && (g.ffa || p.squad !== me.squad) && e.text.indexOf("Gegner") < 0 && !/ausgeschaltet|abgeschaltet|ausgelöst|hält/.test(e.text)) break; this.ears.say(g.time, p.name, this.L(e.text, e.en)); this.radio.unshift({ t: g.time, who: p.name, text: this.L(e.text, e.en), team: true }); this.radio = this.radio.slice(0, 5); if (!g.ffa) a?.say(this.L(e.text, e.en), this.settings.lang, p.id); break; }
+      case "radio": { const p = g.byId(e.id); if (!p) break; if (me && (g.ffa || p.squad !== me.squad) && !/ausgeschaltet|abgeschaltet|ausgelöst|hält|gehört uns|bleiben hier|in Sicherheit/.test(e.text)) break; this.ears.say(g.time, p.name, this.L(e.text, e.en)); this.radio.unshift({ t: g.time, who: p.name, text: this.L(e.text, e.en), team: true }); this.radio = this.radio.slice(0, 5); if (!g.ffa && !this.muted.has(p.name)) a?.say(this.L(e.text, e.en), this.settings.lang, g.side(p), p.id, this.mapId); break; }
       case "buy": if (mine(e.id) || (e.to !== undefined && mine(e.to))) a?.play("buy", { vol: 0.5 }); if (e.to !== undefined && me) { const p = g.byId(e.id), q = g.byId(e.to); if (p && q && p.squad === me.squad) { const n = (en: boolean) => goods(e.item, en); this.say(p.name, mine(e.to) ? this.L(`${n(false)} für dich!`, `${n(true)} for you!`) : this.L(`${n(false)} für ${q.name}`, `${n(true)} for ${q.name}`)); } } break;
       case "wish": { const p = g.byId(e.id); if (p && me && p.squad === me.squad) { this.say(p.name, this.L(`Kann mir jemand kaufen: ${goods(e.item, false)}?`, `Can somebody buy me: ${goods(e.item, true)}?`)); if (!mine(e.id)) a?.play("ui", { vol: 0.5 }); } break; }
       case "spray": this.fx.spray(e.id, e.e, e.x, e.y, e.z, e.nx, e.ny, e.nz); a?.play("spray", { x: e.x, y: e.y, z: e.z, vol: 1, range: 24 }); break;
@@ -793,7 +807,7 @@ export class Engine {
     c.translate(x0 + half, y0 + half); c.rotate(turn); c.scale(k, k);
     const px = own.x * 3, pz = own.z * 3; c.globalAlpha = Math.min(1, 0.35 + o.back * 0.85); c.drawImage(mm, -px, -pz); c.globalAlpha = 1;
     // how far the own steps carry right now: only while they can be heard at all
-    if (me.alive && me.onGround && !me.input.walk && me.crouch < 0.5 && me.speed() > 2) { c.beginPath(); c.arc(0, 0, MOVE.stepHear * 3, 0, Math.PI * 2); c.strokeStyle = "rgba(244,241,228,0.4)"; c.lineWidth = 1.5 / k; c.setLineDash([5 / k, 5 / k]); c.stroke(); c.setLineDash([]); }
+    if (me.alive && me.onGround && !me.input.walk && me.crouch < 0.5 && me.speed() > 2) { c.beginPath(); c.arc(0, 0, HEAR.step * 3, 0, Math.PI * 2); c.strokeStyle = "rgba(244,241,228,0.4)"; c.lineWidth = 1.5 / k; c.setLineDash([5 / k, 5 / k]); c.stroke(); c.setLineDash([]); }
     // a round dot on the same storey, a triangle up or down on another
     const R = 6 / Math.sqrt(o.zoom), dot = (x: number, z: number, col: string, r: number, ring = false, dy = 0) => {
       c.save(); c.translate(x * 3 - px, z * 3 - pz); c.rotate(-turn); c.beginPath(); if (Math.abs(dy) > 2) { const s = dy > 0 ? -1 : 1; c.moveTo(0, s * r * 1.3); c.lineTo(r * 1.15, -s * r * 0.8); c.lineTo(-r * 1.15, -s * r * 0.8); c.closePath(); } else c.arc(0, 0, r, 0, Math.PI * 2);
@@ -833,7 +847,7 @@ export class Engine {
       vote: g.vote && g.vote.squad === me.squad ? { kind: g.vote.kind, by: g.byId(g.vote.by)?.name ?? "", target: g.byId(g.vote.target)?.name ?? "", yes: g.vote.yes.length, no: g.vote.no.length, left: Math.max(0, g.vote.end - g.time), can: !g.vote.yes.includes(me.id) && !g.vote.no.includes(me.id) && g.vote.target !== me.id } : null,
       bonus: g.bonus && g.bonus.until > g.time ? { id: g.bonus.id, left: g.bonus.until - g.time, have: me.primary?.id === g.bonus.id || me.secondary?.id === g.bonus.id } : null, cards: g.sets && g.phase === "buy" && me.cards.length ? { of: me.cards, on: me.card } : null,
       recap: !me.alive && this.track.recap && g.time - this.track.recap.t < 7 ? this.track.recap : null, medals: this.track.medals.filter((m) => g.time - m.t < 2.8).slice(-2),
-      orders: this.canOrder ? { open: this.ordersUntil > g.time, list: this.orderList(), on: this.orderOn } : null,
+      orders: this.canSay ? { say: this.sayPage, open: this.ordersUntil > g.time, list: this.orderList(), on: this.orderOn } : null,
       mode: g.cfg.mode, phase: g.phase, left: Math.max(0, left), round: g.round, score: [g.score[me.squad], g.score[1 - me.squad]] as [number, number], mySide,
       aliveMine: g.players.filter((p) => p.alive && p.squad === me.squad && !p.dummy).length, aliveEnemy: g.players.filter((p) => p.alive && p.squad !== me.squad && !p.dummy).length,
       hp: Math.max(0, Math.round(v.hp)), armor: Math.round(v.armor), helmet: v.helmet, kit: v.kit, money: me.money, name: v.name, spectating: v !== me, alive: me.alive,

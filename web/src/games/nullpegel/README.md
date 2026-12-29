@@ -56,7 +56,7 @@ Alle Tasten lassen sich in den Einstellungen ändern. Modi: Kurzes Match (bis 7)
 
 ## Aufbau
 - `sim/` – reine Spiellogik ohne Browser (64 Ticks/s): Karte, Bewegung, Waffen, Runden, Geld, Bots.
-- `client/` – Three.js-Darstellung, synthetischer Ton, Eingabe, Waffen in Ich-Ansicht, Figuren mit Arm-IK, Oberflächen-Shader.
+- `client/` – Three.js-Darstellung, Ton (Aufnahmen, Ausbreitung um Ecken in `echo.ts`, Funk aus Bausteinen in `speech.ts`), Eingabe, Waffen in Ich-Ansicht, Figuren mit Arm-IK, Oberflächen-Shader.
 - `sim/net.ts` – Netzspiel: das Gerät des Gastgebers rechnet das Match, die anderen schicken Eingaben und sagen die eigene Bewegung voraus; Treffer werden um die Verzögerung zurückgerechnet.
 - `Online.tsx` – Lobby und Verbindung über die Online-Räume der App (`lib/play-online.ts`, direkt zwischen den Geräten, sonst über den Raum).
 - `Store.tsx`, `client/store.ts` – Herunterladen und als App hinzufügen.
@@ -71,6 +71,7 @@ python3 fetch.py <cache>                          # lädt die freien Vorlagen (P
 python3 world.py …  |  guns.py …  |  people.py …  # Aufruf steht oben in jeder Datei
 ```
 - Gescannte Oberflächen, Himmel und einige Gegenstände: **Poly Haven, CC0**.
+- Schüsse, Schritte, Türen, Glas: freie Aufnahmen (CC0), Funkstimmen vorab mit Piper gesprochen. Neu erzeugen: `tools/nullpegel/sounds.py` und `voice.py`.
 - Körper und Skelette der Figuren: **Microsoft Rocketbox, MIT** (Lizenztext in `web/public/nullpegel/LICENSE.txt`).
 - Häuser, die meisten Waffen, Bojen, Lackierungen, Karten, Klänge und Namen sind selbst gemacht. Aus anderen Spielen ist nichts übernommen.
 
