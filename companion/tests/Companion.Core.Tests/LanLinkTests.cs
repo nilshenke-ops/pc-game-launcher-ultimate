@@ -23,8 +23,9 @@ public class LanLinkTests
     {
         readonly byte[] _key = LanLink.KeyOf(enc); readonly UdpClient _u = new(new IPEndPoint(IPAddress.Any, LanLink.Port)); TcpClient? _t; byte[]? _out, _in; ulong _sent, _got;
         public byte[]? LastCall; public IPEndPoint? Pc;
-        /// <summary>Waits for a call; true when it belongs to this account.</summary>
-        public async Task<bool> Hear(int ms) { using var end = new CancellationTokenSource(ms); try { while (true) { var r = await _u.ReceiveAsync(end.Token); if (r.Buffer.Length != 36) continue; LastCall = r.Buffer; Pc = r.RemoteEndPoint; if (Proof(_key, "call", r.Buffer[4..20])[..16].SequenceEqual(r.Buffer[20..])) return true; } } catch (OperationCanceledException) { return false; } }
+        /// <summary>Waits for a call; true when it belongs to this account. Only the link under test counts, which calls from 127.0.0.1: the companion
+        /// around it has a link of its own, and on a machine with a home network (10.x, 192.168.x) that one calls here as well.</summary>
+        public async Task<bool> Hear(int ms) { using var end = new CancellationTokenSource(ms); try { while (true) { var r = await _u.ReceiveAsync(end.Token); if (r.Buffer.Length != 36 || !IPAddress.IsLoopback(r.RemoteEndPoint.Address)) continue; LastCall = r.Buffer; Pc = r.RemoteEndPoint; if (Proof(_key, "call", r.Buffer[4..20])[..16].SequenceEqual(r.Buffer[20..])) return true; } } catch (OperationCanceledException) { return false; } }
         public async Task<bool> Answer(bool forged = false, bool speak = true)
         {
             var mine = RandomNumberGenerator.GetBytes(16); var theirs = LastCall![4..20]; var l = new TcpListener(IPAddress.Any, 0); l.Start(); var port = new byte[2]; BinaryPrimitives.WriteUInt16BigEndian(port, (ushort)((IPEndPoint)l.LocalEndpoint).Port);
