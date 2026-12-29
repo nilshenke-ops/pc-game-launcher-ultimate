@@ -1,16 +1,19 @@
 // Devices of the home network, woken directly – without cloud and account (see lib/lan-wake.ts). List with search, groups, icon on the home screen, settings.
 import { useEffect, useMemo, useState } from "react";
-import { Download, Plus, Power, Search, Settings2, Star, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Download, Plus, Power, Search, Settings2, Star } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
 import { useConn, useRpc, toast } from "../lib/hooks";
 import { APK } from "../components/android-app-card";
+import { DeviceArt, type DeviceKind } from "../components/device-art";
 import { Banner, Button, confirmDialog, Field, Modal, PageHead, Switch } from "../components/ui";
-import { adoptPc, cleanMac, COLORS, DEFAULTS, homeIp, lookAround, pinIcon, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, type LanDevice, type LanSettings } from "../lib/lan-wake";
+import { adoptPc, cleanMac, DEFAULTS, homeIp, lookAround, pinIcon, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, type LanDevice, type LanSettings } from "../lib/lan-wake";
 
 type Draft = Omit<LanDevice, "id"> & { id?: string };
-const NEW: Draft = { name: "", mac: "", addr: "", ip: "", port: 9, group: "", fav: false, color: COLORS[1] };
-const letter = (s: string) => [...s.trim()][0]?.toUpperCase() ?? "?";
+const NEW: Draft = { name: "", mac: "", addr: "", ip: "", port: 9, group: "", fav: false };
+const KINDS: { id: DeviceKind; label: string }[] = [{ id: "pc", label: "PC" }, { id: "laptop", label: "Laptop" }, { id: "console", label: "Konsole" }, { id: "tv", label: "Fernseher" }, { id: "nas", label: "NAS" }];
+/** "Wohnzimmer-TV" gets the television without choosing anything. */
+const guessKind = (n: string): DeviceKind => (/laptop|notebook|macbook|victus|surface/i.test(n) ? "laptop" : /konsole|console|xbox|playstation|ps[45]|switch|steam ?deck/i.test(n) ? "console" : /\btv\b|fernseh|beamer|shield/i.test(n) ? "tv" : /nas|server|synology|qnap|plex/i.test(n) ? "nas" : "pc");
 
 export default function WakePage() {
   const { devices, settings, live, via } = useLan(), conn = useConn(), wol = useRpc<{ suggestedMac?: string | null; adapters: { mac: string; ip?: string | null }[] }>("wol.info", {}, []);
@@ -29,7 +32,7 @@ export default function WakePage() {
 
   const wake = async (key: string, name: string, list: LanDevice[]) => {
     if (settings.confirm && !(await confirmDialog(t("„{n}“ einschalten?", { n: name }), list.length > 1 ? t("{n} Geräte bekommen das Startsignal.", { n: list.length }) : t("Das Gerät bekommt das Startsignal."), { ok: t("Einschalten") }))) return;
-    setBusy(key); try { await wakeDevices(list); toast(t("Startsignal gesendet: {n}", { n: name }), "success"); } catch (e) { toast((e as Error).message, "error"); } setBusy("");
+    setBusy(key); try { await wakeDevices(list); } catch (e) { toast((e as Error).message, "error"); } setBusy("");
   };
 
   return (
@@ -48,19 +51,19 @@ export default function WakePage() {
         {devices.length === 0 && <div className="lan-empty"><Power size={34} aria-hidden /><b>{t("Noch kein Gerät")}</b><p className="small muted">{t("Dein PC trägt sich selbst ein, sobald er einmal mit Nexus verbunden war. Andere Geräte fügst du mit Name und MAC-Adresse hinzu.")}</p><Button variant="primary" icon={<Plus size={16} />} onClick={() => setEdit(NEW)}>{t("Gerät hinzufügen")}</Button></div>}
         {sections.map((s) => (
           <section key={s.key} className="stack-sm" aria-label={s.title}>
-            <div className="lan-head"><h2>{s.title}</h2>{s.list.length > 1 && <Button size="sm" variant="ghost" icon={<Power size={15} />} busy={busy === "g" + s.key} disabled={!ready} onClick={() => wake("g" + s.key, s.title, s.list)}>{t("Alle wecken")}</Button>}</div>
-            {s.list.map((d) => {
+            <div className="lan-head"><h2>{s.title}</h2>{s.list.length > 1 && <Button size="sm" variant="ghost" busy={busy === "g" + s.key} disabled={!ready} onClick={() => wake("g" + s.key, s.title, s.list)}>{t("Alle wecken")}</Button>}</div>
+            <div className="lan-block">{s.list.map((d) => {
               const st = state(d), ms = live.get(d.id)?.ms;
               return (
                 <div key={d.id} className="lan-row">
                   <button type="button" className="lan-main" onClick={() => setEdit(d)} aria-label={t("{n} bearbeiten", { n: d.name })}>
-                    <span className="lan-dot" style={{ background: d.color }} aria-hidden>{letter(d.name)}</span>
+                    <DeviceArt kind={kindOf(d)} on={st === "on"} size={46} />
                     <span><b>{d.name}</b><small className={`s-${st}`}><i aria-hidden />{st === "on" ? t("An · {n} ms", { n: ms ?? 0 }) : st === "wake" ? t("Wird eingeschaltet …") : st === "off" ? t("Aus") : d.ip ? t("Status unbekannt") : t("Ohne IP-Adresse kein Status")}</small></span>
                   </button>
                   <button type="button" className="lan-power" aria-label={t("{n} einschalten", { n: d.name })} disabled={!ready || busy === d.id} onClick={() => wake(d.id, d.name, [d])}><Power size={20} /></button>
                 </div>
               );
-            })}
+            })}</div>
           </section>
         ))}
         {devices.length > 0 && seen.length === 0 && <p className="muted">{t("Nichts gefunden.")}</p>}
@@ -72,25 +75,51 @@ export default function WakePage() {
   );
 }
 
+const kindOf = (d: { name: string; icon?: string }): DeviceKind => KINDS.find((k) => k.id === d.icon)?.id ?? guessKind(d.name);
+/** One line of a block: name on the left, what is set on the right – like the settings of a phone. */
+function Line({ label, children, id, bad }: { label: string; children: React.ReactNode; id?: string; bad?: string }) {
+  return <div className={`lan-line ${bad ? "bad" : ""}`}><label htmlFor={id}>{label}</label><div>{children}</div>{bad && <small role="alert">{bad}</small>}</div>;
+}
+
 function EditDevice({ d, groups, app, all, onClose }: { d: Draft; groups: string[]; app: boolean; all: LanDevice[]; onClose: () => void }) {
-  const [v, setV] = useState(d), [err, setErr] = useState(""), up = (p: Partial<Draft>) => { setV({ ...v, ...p }); setErr(""); };
+  const [v, setV] = useState(d), [err, setErr] = useState(""), [more, setMore] = useState(!!d.addr || d.port !== 9), [fresh, setFresh] = useState(false), up = (p: Partial<Draft>) => { setV({ ...v, ...p }); setErr(""); };
   const save = () => { try { saveDevice(v); onClose(); } catch (e) { setErr((e as Error).message); } };
-  const pin = async (name: string, list: LanDevice[]) => toast((await pinIcon(name, v.color, list)) ? t("Bestätige die Rückfrage, dann liegt das Symbol auf dem Startbildschirm.") : t("Dein Startbildschirm unterstützt das nicht."), "info");
-  const saved = d.id ? all.find((x) => x.id === d.id) : undefined, mates = saved?.group ? all.filter((x) => x.group === saved.group) : [];
+  const pin = async (name: string, list: LanDevice[]) => toast((await pinIcon(name, list)) ? t("Bestätige die Rückfrage, dann liegt das Symbol auf dem Startbildschirm.") : t("Dein Startbildschirm unterstützt das nicht."), "info");
+  const saved = d.id ? all.find((x) => x.id === d.id) : undefined, mates = saved?.group ? all.filter((x) => x.group === saved.group) : [], kind = kindOf(v), mac = cleanMac(v.mac);
+  // Colons come by themselves while typing.
+  const typeMac = (text: string) => { const h = text.replace(/[^0-9a-fA-F]/g, "").toUpperCase().slice(0, 12); up({ mac: h.match(/.{1,2}/g)?.join(":") ?? "" }); };
   return (
-    <Modal title={d.id ? t("Gerät bearbeiten") : t("Gerät hinzufügen")} onClose={onClose} footer={<>{d.id && <Button variant="ghost" icon={<Trash2 size={16} />} onClick={async () => { if (await confirmDialog(t("„{n}“ entfernen?", { n: d.name }), t("Das Gerät verschwindet nur aus dieser Liste."), { danger: true, ok: t("Entfernen") })) { removeDevice(d.id!); onClose(); } }}>{t("Entfernen")}</Button>}<Button variant="primary" onClick={save}>{t("Speichern")}</Button></>}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <div className="row nowrap" style={{ gap: 12, alignItems: "flex-end" }}><span className="lan-dot big" style={{ background: v.color }} aria-hidden>{letter(v.name)}</span><div className="grow"><Field label={t("Name")}><input className="input" value={v.name} onChange={(e) => up({ name: e.target.value })} placeholder={t("z. B. Gaming-PC")} maxLength={40} /></Field></div></div>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="group" aria-label={t("Farbe")}>{COLORS.map((c) => <button key={c} type="button" className={`lan-color ${v.color === c ? "on" : ""}`} style={{ background: c }} aria-label={c} aria-pressed={v.color === c} onClick={() => up({ color: c })} />)}</div>
-        <Field label={t("MAC-Adresse")} hint={t("Steht in der FRITZ!Box unter Heimnetz → Netzwerk beim Gerät. Es muss die vom LAN-Anschluss sein.")} error={v.mac.length > 11 && !cleanMac(v.mac) ? t("Form: AA:BB:CC:DD:EE:FF") : undefined}><input className="input" value={v.mac} onChange={(e) => up({ mac: e.target.value })} onBlur={() => up({ mac: cleanMac(v.mac) ?? v.mac })} placeholder="A4:83:E7:5D:10:4C" autoCapitalize="characters" autoCorrect="off" spellCheck={false} /></Field>
-        <Field label={t("IP-Adresse (für an/aus)")} hint={t("Damit siehst du, ob das Gerät an ist. Kann leer bleiben.")} error={v.ip.length > 7 && !homeIp(v.ip) ? t("Eine Adresse aus deinem Heimnetz, z. B. 192.168.178.20") : undefined}><input className="input" value={v.ip} onChange={(e) => up({ ip: e.target.value })} placeholder="192.168.178.20" inputMode="decimal" /></Field>
-        <Field label={t("Gruppe")} hint={t("Eine ganze Gruppe lässt sich auf einmal wecken.")}><input className="input" value={v.group} onChange={(e) => up({ group: e.target.value })} list="lan-groups" placeholder={t("z. B. Wohnzimmer")} maxLength={30} /></Field><datalist id="lan-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
-        <Switch checked={v.fav} onChange={(fav) => up({ fav })} label={t("Favorit – steht ganz oben")} />
-        <details><summary className="small">{t("Weck-Adresse und Port")}</summary><div className="stack-sm" style={{ marginTop: 10 }}>
-          <Field label={t("Weck-Adresse")} hint={t("Leer lassen: Das Signal geht automatisch ins ganze WLAN. Nur bei besonderen Netzen nötig.")}><input className="input" value={v.addr} onChange={(e) => up({ addr: e.target.value })} placeholder="192.168.178.255" inputMode="decimal" /></Field>
-          <Field label={t("Port")}><input className="input" value={v.port || ""} onChange={(e) => up({ port: Math.min(65535, Number(e.target.value.replace(/\D/g, ""))) })} onBlur={() => up({ port: v.port || 9 })} inputMode="numeric" style={{ maxWidth: 120 }} /></Field></div></details>
-        {app && saved && <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><Button type="button" size="sm" icon={<Star size={15} />} onClick={() => pin(saved.name, [saved])}>{t("Symbol auf den Startbildschirm")}</Button>{mates.length > 1 && <Button type="button" size="sm" icon={<Star size={15} />} onClick={() => pin(saved.group, mates)}>{t("Symbol für „{g}“", { g: saved.group })}</Button>}</div>}
+    <Modal className="lan-dialog" title={d.id ? t("Gerät bearbeiten") : t("Neues Gerät")} onClose={onClose} footer={<><Button onClick={onClose}>{t("Abbrechen")}</Button><Button variant="primary" disabled={!mac} onClick={save}>{t("Speichern")}</Button></>}>
+      <form className="lan-form" onSubmit={(e) => { e.preventDefault(); if (mac) save(); }}>
+        <div className="lan-hero">
+          <DeviceArt kind={kind} on size={92} />
+          <input className="lan-name" value={v.name} onChange={(e) => up({ name: e.target.value })} placeholder={t("Name des Geräts")} aria-label={t("Name")} maxLength={40} />
+        </div>
+        <div className="lan-kinds" role="radiogroup" aria-label={t("Art")}>{KINDS.map(({ id, label }) => <button key={id} type="button" role="radio" aria-checked={kind === id} onClick={() => up({ icon: id })}><DeviceArt kind={id} on={kind === id} size={38} /><span>{t(label)}</span></button>)}</div>
+
+        <section><h3>{t("Verbindung")}</h3>
+          <div className="lan-block">
+            <Line label={t("MAC-Adresse")} id="lan-mac"><input id="lan-mac" className="num" value={v.mac} onChange={(e) => typeMac(e.target.value)} placeholder="A4:83:E7:5D:10:4C" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />{mac && <Check size={17} className="lan-ok" aria-label={t("gültig")} />}</Line>
+            <Line label={t("IP-Adresse")} id="lan-ip" bad={v.ip.length > 11 && !homeIp(v.ip) ? t("Bitte eine Adresse aus deinem Heimnetz.") : undefined}><input id="lan-ip" className="num" value={v.ip} onChange={(e) => up({ ip: e.target.value })} placeholder={t("optional")} inputMode="decimal" autoComplete="off" /></Line>
+            {more ? <><Line label={t("Weck-Adresse")} id="lan-addr"><input id="lan-addr" className="num" value={v.addr} onChange={(e) => up({ addr: e.target.value })} placeholder={t("automatisch")} inputMode="decimal" autoComplete="off" /></Line>
+              <Line label={t("Port")} id="lan-port"><input id="lan-port" className="num" value={v.port || ""} onChange={(e) => up({ port: Math.min(65535, Number(e.target.value.replace(/\D/g, ""))) })} onBlur={() => up({ port: v.port || 9 })} inputMode="numeric" /></Line></>
+              : <button type="button" className="lan-line tap" onClick={() => setMore(true)}><span>{t("Erweitert")}</span><ChevronRight size={17} /></button>}
+          </div>
+          <p>{t("Beide Adressen stehen in der FRITZ!Box unter Heimnetz → Netzwerk. Mit der IP-Adresse siehst du, ob das Gerät an ist.")}</p>
+        </section>
+
+        <section><h3>{t("Gruppe")}</h3>
+          <div className="lan-chips">{["", ...new Set([...groups, ...(v.group && !fresh ? [v.group] : [])])].map((g) => <button key={g} type="button" className="lan-chip" aria-pressed={!fresh && v.group === g} onClick={() => { setFresh(false); up({ group: g }); }}>{g || t("Keine")}</button>)}
+            {fresh ? <input className="lan-chip edit" autoFocus value={v.group} onChange={(e) => up({ group: e.target.value })} placeholder={t("Name der Gruppe")} aria-label={t("Name der Gruppe")} maxLength={30} /> : <button type="button" className="lan-chip new" onClick={() => { setFresh(true); up({ group: "" }); }}><Plus size={15} />{t("Neue Gruppe")}</button>}</div>
+        </section>
+
+        <div className="lan-block">
+          <button type="button" role="switch" aria-checked={v.fav} className="lan-line tap" onClick={() => up({ fav: !v.fav })}><span>{t("Als Favorit oben zeigen")}</span><Star size={19} className={v.fav ? "lan-fav" : ""} fill={v.fav ? "currentColor" : "none"} /></button>
+          {app && saved && <button type="button" className="lan-line tap" onClick={() => pin(saved.name, [saved])}><span>{t("Symbol auf den Startbildschirm")}</span><ChevronRight size={17} /></button>}
+          {app && saved && mates.length > 1 && <button type="button" className="lan-line tap" onClick={() => pin(saved.group, mates)}><span>{t("Symbol für „{g}“", { g: saved.group })}</span><ChevronRight size={17} /></button>}
+        </div>
         {err && <Banner kind="warn">{err}</Banner>}
+        {d.id && <button type="button" className="lan-remove" onClick={async () => { if (await confirmDialog(t("„{n}“ entfernen?", { n: d.name }), t("Das Gerät verschwindet nur aus dieser Liste."), { danger: true, ok: t("Entfernen") })) { removeDevice(d.id!); onClose(); } }}>{t("Gerät entfernen")}</button>}
         <button type="submit" hidden />
       </form>
     </Modal>

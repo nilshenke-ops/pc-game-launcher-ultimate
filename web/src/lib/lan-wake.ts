@@ -5,10 +5,9 @@ import { useSyncExternalStore } from "react";
 import { client, readJson, writeJson } from "./rpc";
 import { t } from "./i18n";
 
-export interface LanDevice { id: string; name: string; mac: string; /** wake address, empty = the whole network */ addr: string; /** for "is it on?", empty = unknown */ ip: string; port: number; group: string; fav: boolean; color: string; /** the gaming PC of this app */ main?: boolean }
+export interface LanDevice { id: string; name: string; mac: string; /** wake address, empty = the whole network */ addr: string; /** for "is it on?", empty = unknown */ ip: string; port: number; group: string; fav: boolean; /** kind of device, otherwise guessed from the name */ icon?: string; /** the gaming PC of this app */ main?: boolean }
 export interface LanSettings { count: number; confirm: boolean; refresh: number; ports: number[] }
 interface Box { devices: LanDevice[]; settings: LanSettings; /** MAC addresses removed by hand: not offered again */ gone: string[] }
-export const COLORS = ["#6366f1", "#e5484d", "#2f80ed", "#8e44ad", "#0f9d8a", "#f59e0b", "#43a047", "#ec4899"];
 export const DEFAULTS: LanSettings = { count: 5, confirm: false, refresh: 30, ports: [445, 135, 3389, 22, 80] };
 const KEY = "pgl.lan", MAC = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
 
@@ -49,7 +48,7 @@ export function adoptPc(name: string, a: { mac: string; ip?: string | null } | u
   const mac = a && cleanMac(a.mac); if (!mac) return; const b = load(), old = b.devices.find((d) => d.mac === mac), ip = a!.ip && homeIp(a!.ip) ? a!.ip : "";
   if (old) { if (!old.main || (ip && old.ip !== ip)) save({ devices: b.devices.map((d) => (d === old ? { ...d, main: true, ip: ip || d.ip } : d.main ? { ...d, main: false } : d)) }); return; }
   if (b.gone.includes(mac)) return;
-  save({ devices: [{ id: Math.random().toString(36).slice(2, 10), name: name || "PC", mac, addr: "", ip, port: 9, group: "", fav: true, color: COLORS[0], main: true }, ...b.devices.map((d) => ({ ...d, main: false }))] });
+  save({ devices: [{ id: Math.random().toString(36).slice(2, 10), name: name || "PC", mac, addr: "", ip, port: 9, group: "", fav: true, main: true }, ...b.devices.map((d) => ({ ...d, main: false }))] });
 }
 
 // ------------------------------------------------------------------ who sends it
@@ -89,7 +88,7 @@ export async function lookAround(): Promise<void> {
   } finally { looking = false; }
 }
 /** Puts an icon on the home screen of the phone (only in the app). */
-export async function pinIcon(name: string, color: string, list: LanDevice[]): Promise<boolean> { return (await app({ do: "pin", name, color, key: list.map((d) => d.id).join("-").slice(0, 60), macs: list.map((d) => d.mac).join(","), addrs: list.map((d) => d.addr).join(","), port: list[0].port, count: load().settings.count })).ok; }
+export async function pinIcon(name: string, list: LanDevice[]): Promise<boolean> { return (await app({ do: "pin", name, color: "#2b3050", key: list.map((d) => d.id).join("-").slice(0, 60), macs: list.map((d) => d.mac).join(","), addrs: list.map((d) => d.addr).join(","), port: list[0].port, count: load().settings.count })).ok; }
 /** Did the gaming PC answer the last time it was asked? */
 export const mainIsOn = () => (live.get(mainDevice()?.id ?? "")?.ms ?? -1) >= 0;
 /** The gaming PC can be woken from here right now, without the cloud. */

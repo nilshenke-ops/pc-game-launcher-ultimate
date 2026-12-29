@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.282.1 – 2026-12-29
+
+### Verbessert
+- Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst.
+- Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist.
+- Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“.
+
 ## 3.282.0 – 2026-12-29
 
 ### Neu

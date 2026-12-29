@@ -308,6 +308,7 @@ const MAX_BAR = 4;
 function StatusStrip({ preview, waiting, home, hidePreview, onShowOutbox }: { preview: boolean; waiting: ReturnType<typeof useOutbox>; home: boolean; hidePreview: boolean; onShowOutbox: () => void }) {
   const conn = useConn();
   const [open, setOpen] = useState(false);
+  const at = useLocation().pathname, atWake = at === "/wake" || at === "/control";
   const soon = useConnectingSoon();
   const offline = !client.demo && !preview && conn.phase !== "online" && !soon;
   const relayDown = conn.relayCompanion === "offline";
@@ -334,6 +335,9 @@ function StatusStrip({ preview, waiting, home, hidePreview, onShowOutbox }: { pr
     offline && !relayDown && !cloudWait && !cloudDown ? (conn.everConnected ? t("Automatischer neuer Versuch läuft. Angezeigte Daten können veraltet sein.") : t("Die App verbindet sich automatisch, sobald der PC an ist. Design und Layout kannst du schon jetzt unter Einstellungen ändern.")) : null,
     waiting.length ? (error ? t("Einige Änderungen hat der PC abgelehnt – bitte ansehen.") : confirm ? t("Einige Änderungen (Plugins oder ältere) werden erst nach deiner Bestätigung übertragen.") : t("Sie werden automatisch übertragen, sobald der PC verbunden ist.")) : null,
   ].filter(Boolean);
+  // One button only – there is no room for more on a phone. Turning the PC on comes first where this device may do it.
+  const other = preview && !hidePreview && !lanHome && !cloudWait && !cloudSeek ? <NavLink to="/connect" className="btn primary sm"><MonitorSmartphone size={15} />{t("PC verbinden")}</NavLink>
+    : offline && !relayDown && !cloudWait ? <Button size="sm" onClick={() => client.reconnectNow()}>{t("Jetzt verbinden")}</Button> : null;
   return (
     <div className={`status-strip ${kind}`} role="status">
       <button type="button" className="ss-main" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -346,10 +350,8 @@ function StatusStrip({ preview, waiting, home, hidePreview, onShowOutbox }: { pr
         <ChevronDown size={16} className={open ? "ss-chev open" : "ss-chev"} aria-hidden />
       </button>
       <span className="ss-actions">
-        {(cloudWait || (offline && !relayDown) || (preview && !home)) && <Suspense fallback={null}><WakeQuick /></Suspense>}
         {preview && !hidePreview && lanHome && <a href={`${lanHome}/#/`} className="btn primary sm"><MonitorSmartphone size={15} />{t("Zur PC-App (WLAN)")}</a>}
-        {preview && !hidePreview && !lanHome && !cloudWait && !cloudSeek && <NavLink to="/connect" className="btn primary sm"><MonitorSmartphone size={15} />{t("PC verbinden")}</NavLink>}
-        {offline && !relayDown && !cloudWait && <Button size="sm" onClick={() => client.reconnectNow()}>{t("Jetzt verbinden")}</Button>}
+        {(cloudWait || (offline && !relayDown) || (preview && !home)) && (atWake ? other : <Suspense fallback={other}><WakeQuick instead={other} /></Suspense>)}
         {waiting.length > 0 && <Button size="sm" onClick={onShowOutbox}>{t("Anzeigen")}</Button>}
       </span>
       {open && <div className="ss-detail small">{detail.map((d) => <p key={d}>{d}</p>)}</div>}
