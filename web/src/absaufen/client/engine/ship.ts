@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
-import { CITY_DECOR, CITY_HOUSES, cityHouse } from "../../shared/city";
+import { CITY_DECOR, CITY_HOUSES, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
 import { LIFE_ZONES } from "./zones";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
@@ -84,7 +84,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -161,6 +161,7 @@ export class Ship {
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 })); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
+    for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_flats"), far: this.kept("c_flats", true), x0: -21.4, x1: -12.4, z0: -33, z1: -27 }, { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
     this.chunk(this.level.decor.slice(own).map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) })));

@@ -1,9 +1,10 @@
 // The town around the harbour quarter, put together in code: streets, blocks, twelve shops with an inside of their own, the hotel, the park and the market.
 import * as THREE from "three";
+import { LANDMARK_PROCS, rowHouse, sails, upperHouse } from "./houses";
 import { LIFE_ZONES, lifeZone } from "./zones";
 import { BED, boardOf, CITY, STREET, CITY_HOUSES, CLOCK, counterOf, FLATS, GAZEBO, POND, STALLS, TREES, type CityHouse } from "../../shared/city";
 import type { Kit } from "./kit";
-import { gear, house, LEAF, LIGHT, onWall, plinth, resident, tone, townhouse, windowAt } from "./quarter";
+import { gear, house, LEAF, LIGHT, onWall, plinth, resident, tone, windowAt } from "./quarter";
 
 const W = "#FFF2DC", WOOD = "#8A5232", DARK = "#5A3522", GOLD = "#FFC53A", INK = "#17303C", CORAL = "#FF6B57", SEA = "#18A999", STONE = "#8E8494", COPPER = "#C58A50", STEEL = "#AAB4C0";
 const BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W, "#8C7BE0"];
@@ -113,25 +114,31 @@ function clockTower(k: Kit) {
   k.to(CLOCK.x, 0, CLOCK.z); k.soft(1.0, 2.0, 0.14, 0, 1.45, 1.24, DARK, 0.05).ring(0.5, 0.07, 0, 2.45, 1.28, GOLD, "brass", 0, 0, 0, Math.PI); k.to();
 }
 /** The rows of houses that close the town, and two blocks of flats. */
-const north = (k: Kit) => { for (let i = 0; i < 36; i++) { k.to(-CITY.x + 1.25 + i * 2.44, 0, CITY.north + 0.35); townhouse(k, 2.4, 5.6 + ((i * 37) % 7) * 0.7, i); } k.to(); };
+const north = (k: Kit) => { for (let i = 0; i < 36; i++) { k.to(-CITY.x + 1.25 + i * 2.44, 0, CITY.north + 0.35); rowHouse(k, 2.4, 5.6 + ((i * 37) % 7) * 0.7, i); } k.to(); };
 const flank = (side: 1 | -1) => (k: Kit) => {
-  for (let i = 0; i < 23; i++) { const z = CITY.north + 1.8 + i * 2.6; if (z > 11) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); townhouse(k, 2.54, 4.4 + ((i * 29 + side * 5 + 9) % 6) * 0.7, i * 3 + (side > 0 ? 2 : 0)); }
+  for (let i = 0; i < 23; i++) { const z = CITY.north + 1.8 + i * 2.6; if (z > 11) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 2.54, 4.4 + ((i * 29 + side * 5 + 9) % 6) * 0.7, i * 3 + (side > 0 ? 2 : 0)); }
   k.to();
 };
 function flats(k: Kit) {
   FLATS.forEach(([x0, x1, z0, z1, h], n) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, count = Math.round(w / 2.3), wide = w / count;
     k.box(w - 0.6, h - 0.2, d - 0.6, cx, h / 2 - 0.1, cz, "#5A4A5E").box(w, 0.16, d, cx, h, cz, "#4A3B52");
-    for (let i = 0; i < count; i++) { k.to(x0 + (i + 0.5) * wide, 0, z1 - 0.05); townhouse(k, wide - 0.06, h - 0.2, i * 2 + n); k.to(x0 + (i + 0.5) * wide, 0, z0 + 0.05, Math.PI); townhouse(k, wide - 0.06, h - 0.2, i * 2 + n + 5); }
-    const sides = Math.round(d / 2.3), deep = d / sides; for (const s of [-1, 1]) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); townhouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
+    for (let i = 0; i < count; i++) { k.to(x0 + (i + 0.5) * wide, 0, z1 - 0.05); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n); k.to(x0 + (i + 0.5) * wide, 0, z0 + 0.05, Math.PI); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n + 5); }
+    const sides = Math.round(d / 2.3), deep = d / sides; for (const s of [-1, 1]) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); rowHouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
     k.to();
   });
 }
 
 // ───────────────────────── the shops ─────────────────────────
 /** The storeys above a shop: windows all around, a cornice for each floor, and a roof with a character of its own. */
+/** A sign that reaches into the street, so that one sees from afar who lives here. */
+function shopSign(k: Kit, h: CityHouse) {
+  const y0 = h.h;
+  for (const s of [-1, 1]) { const x = s < 0 ? h.x0 + 0.5 : h.x1 - 0.5, y = y0 + 0.75, z = h.z1; k.box(0.05, 0.05, 1.15, x, y + 0.72, z + 0.58, INK).box(0.04, 0.7, 0.04, x, y + 0.5, z + 0.05, INK).cyl(0.02, 0.02, 0.62, x, y + 0.52, z + 0.35, INK, "matte", 6, 0.9); k.cyl(0.5, 0.5, 0.06, x, y + 0.12, z + 0.68, W, "matte", 26, 0, 0, Math.PI / 2).ring(0.5, 0.035, x, y + 0.12, z + 0.68, GOLD, "brass", 0, Math.PI / 2); for (const f of [-1, 1]) { k.to(x + f * 0.05, y - 0.16, z + 0.68, (f * Math.PI) / 2, 0, 0, 0.42); SIGNS[h.id](k); k.to(); } if (h.x1 - h.x0 < 12) break; }
+}
 function storeys(k: Kit, h: CityHouse) {
   const w = h.x1 - h.x0, d = h.z1 - h.z0, mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, y0 = h.h, n = Math.max(1, Math.round((h.top - y0) / 2.9)), each = (h.top - y0) / n, pale = tone(h.wall, 1.18), shutter = tone(h.roof, 1.05);
+  if (h.style > 3) { upperHouse(k, h); shopSign(k, h); return; }
   k.box(w, h.top - y0, d, mx, (h.top + y0) / 2, mz, h.wall);
   for (let f = 0; f < n; f++) {
     const y = y0 + f * each, mid = y + each * 0.52;
@@ -158,14 +165,13 @@ function storeys(k: Kit, h: CityHouse) {
     k.to();
   }
   for (const x of [h.x0, h.x1]) for (const z of [h.z0, h.z1]) if (h.style === 3 || h.style === 0) k.box(0.28, h.top - y0, 0.28, x, (h.top + y0) / 2, z, W); else for (let i = 0; i < (h.top - y0) / 0.42 - 1; i++) k.box(i % 2 ? 0.34 : 0.24, 0.36, i % 2 ? 0.24 : 0.34, x, y0 + 0.24 + i * 0.42, z, tone(W, i % 2 ? 1 : 0.9));
-  // a sign that reaches into the street, so that one sees from afar who lives here
-  for (const s of [-1, 1]) { const x = s < 0 ? h.x0 + 0.5 : h.x1 - 0.5, y = y0 + 0.75, z = h.z1; k.box(0.05, 0.05, 1.15, x, y + 0.72, z + 0.58, INK).box(0.04, 0.7, 0.04, x, y + 0.5, z + 0.05, INK).cyl(0.02, 0.02, 0.62, x, y + 0.52, z + 0.35, INK, "matte", 6, 0.9); k.cyl(0.5, 0.5, 0.06, x, y + 0.12, z + 0.68, W, "matte", 26, 0, 0, Math.PI / 2).ring(0.5, 0.035, x, y + 0.12, z + 0.68, GOLD, "brass", 0, Math.PI / 2); for (const f of [-1, 1]) { k.to(x + f * 0.05, y - 0.16, z + 0.68, (f * Math.PI) / 2, 0, 0, 0.42); SIGNS[h.id](k); k.to(); } if (h.x1 - h.x0 < 12) break; }
+  shopSign(k, h);
   // the roof
   k.box(w + 0.5, 0.16, d + 0.5, mx, h.top - 0.02, mz, W).box(w + 0.3, 0.1, d + 0.3, mx, h.top + 0.09, mz, h.roof);
   for (let i = 0; i <= w / 0.5; i++) k.box(0.16, 0.16, 0.18, h.x0 + i * 0.5, h.top - 0.2, h.z1 + 0.12, tone(W, 0.9));
   if (h.style === 1) for (let i = 0; i < 5; i++) { // steep tiles with dormers
     const t = i * 0.16; k.box(w + 0.2 - t * 2, 0.24, d + 0.2 - t * 2, mx, h.top + 0.2 + i * 0.23, mz, tone(h.roof, i % 2 ? 1.25 : 1.05));
-    if (i === 1) for (const x of [mx - w / 4, mx + w / 4]) k.box(0.9, 1.0, 0.7, x, h.top + 0.75, h.z1 - 0.2, pale).box(0.6, 0.6, 0.06, x, h.top + 0.76, h.z1 + 0.17, LIGHT, "glow").box(0.05, 0.6, 0.05, x, h.top + 0.76, h.z1 + 0.21, W).cyl(0.62, 0.62, 0.8, x, h.top + 1.2, h.z1 - 0.18, h.roof, "matte", 3, Math.PI / 2, Math.PI, 0);
+    if (i === 1) for (const x of [mx - w / 4, mx + w / 4]) k.box(0.9, 1.0, 0.7, x, h.top + 0.75, h.z1 - 0.2, pale).box(0.6, 0.6, 0.06, x, h.top + 0.76, h.z1 + 0.17, LIGHT, "glow").box(0.05, 0.6, 0.05, x, h.top + 0.76, h.z1 + 0.21, W).cyl(0.62, 0.62, 0.8, x, h.top + 1.2, h.z1 - 0.18, h.roof, "matte", 3, -Math.PI / 2);
   } else {
     for (const s of [-1, 1]) k.box(w + 0.2, 0.42, 0.12, mx, h.top + 0.32, s < 0 ? h.z0 : h.z1, pale).box(0.12, 0.42, d + 0.2, s < 0 ? h.x0 : h.x1, h.top + 0.32, mz, pale);
     if (h.style === 3) { k.cyl(1.3, 1.3, 0.24, mx, h.top + 0.62, h.z1, W, "matte", 28, Math.PI / 2, 0, 0).cyl(1.05, 1.05, 0.26, mx, h.top + 0.62, h.z1 + 0.01, h.roof, "matte", 28, Math.PI / 2).cyl(0.04, 0.05, 2.4, mx, h.top + 2.6, h.z1 - 0.4, DARK).box(1.0, 0.6, 0.03, mx + 0.52, h.top + 3.4, h.z1 - 0.4, CORAL); }
@@ -299,7 +305,7 @@ function noticeboard(k: Kit, h: CityHouse) {
 }
 
 export const CITY_PROCS: Record<string, (k: Kit) => void> = {
-  c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIFE_ZONES.map((_, i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), c_flats: flats,
+  ...LANDMARK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIFE_ZONES.map((_, i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), c_flats: flats,
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`c_${h.id}`, (k: Kit) => {
     house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home") noticeboard(k, h);
   }])),

@@ -1,7 +1,7 @@
 // The traffic of the town: nobody walks or drives through a wall, and nothing new stands in front of what one needs.
 import { describe, expect, it } from "vitest";
-import { boardOf, CITY_HOUSES, SOLIDS, STREET } from "../shared/city";
-import { HIDES } from "../shared/errands";
+import { boardOf, CITY_DECOR, CITY_HOUSES, LANDMARKS, SOLIDS, STREET } from "../shared/city";
+import { HIDES, PLACES } from "../shared/errands";
 import { CART, cartAt, cartHits, CARTS, moverAt, WALKS } from "../shared/traffic";
 import { harbourLevel } from "../shared/level";
 
@@ -23,6 +23,9 @@ describe("Verkehr in der Stadt", () => {
     const bad: string[] = [];
     for (const h of CITY_HOUSES) { const b = boardOf(h); bad.push(...near(b.x, b.z, 1.3).map((s) => `${h.id} Brett: ${s}`), ...near((h.x0 + h.x1) / 2, h.z1 + 1, 1.8).map((s) => `${h.id} Tür: ${s}`)); }
     HIDES.forEach((h, i) => bad.push(...near(h.x, h.z, 1.1).map((s) => `Fund ${i}: ${s}`)));
+    for (const p of [...HIDES, ...Object.values(PLACES)]) for (const l of LANDMARKS) if (Math.abs(p.x - l.x) < l.w / 2 + 0.7 && Math.abs(p.z - l.z) < l.d / 2 + 0.7) bad.push(`${l.id}: ${p.x},${p.z}`);
+    for (const h of CITY_HOUSES) for (const [m, x, z] of CITY_DECOR) if (m === "harbour_lamp" && Math.abs(x - (h.x0 + h.x1) / 2) < 1.6 && z > h.z1 && z < h.z1 + 3) bad.push(`Laterne vor ${h.id}`);
+    for (const l of LANDMARKS) for (const s of [...CITY_HOUSES.map((h) => [h.x0, h.x1, h.z0, h.z1]), ...SOLIDS.filter((q) => q[0] !== l.x - l.w / 2)]) if (s[0] < l.x + l.w / 2 && s[1] > l.x - l.w / 2 && s[2] < l.z + l.d / 2 && s[3] > l.z - l.d / 2) bad.push(`${l.id} steckt in ${s}`);
     expect(bad).toEqual([]); expect(SOLIDS.length).toBeGreaterThan(STREET.length);
   });
   it("wer im Weg steht, hüpft zur Seite, sonst passiert nichts", () => {

@@ -1,6 +1,6 @@
 // What changes in the town: marks over the boards with work, beds for everybody on board, lost things, names over the doors.
 import * as THREE from "three";
-import { BEDS, bedStands, boardOf, CITY_HOUSES } from "../../shared/city";
+import { BEDS, bedStands, boardOf, CITY_HOUSES, LANDMARKS } from "../../shared/city";
 import { HIDES, running } from "../../shared/errands";
 import type { GameState } from "../../shared/protocol";
 import { T } from "../i18n";
@@ -10,11 +10,12 @@ import { TextSprite } from "./materials";
 
 export class Town {
   private root: THREE.Object3D;
-  private marks: THREE.Mesh[][]; private beds: THREE.Mesh[]; private lost: THREE.Mesh[]; private names: TextSprite[]; private carts: THREE.Mesh[]; private folk: THREE.Mesh[];
+  private marks: THREE.Mesh[][]; private beds: THREE.Mesh[]; private lost: THREE.Mesh[]; private names: TextSprite[]; private carts: THREE.Mesh[]; private sails: THREE.Mesh; private folk: THREE.Mesh[];
   private forms = new Map<THREE.Mesh, [near: THREE.BufferGeometry, far: THREE.BufferGeometry]>();
   constructor(make: (name: string) => THREE.Mesh, root: THREE.Object3D, private rich: boolean) {
     this.root = root;
     this.marks = CITY_HOUSES.map((h) => [1, 2, 3].map((n) => { const m = make(`jobmark${n}`), b = boardOf(h); m.position.set(b.x, 1.75, b.z); m.visible = false; return m; }));
+    const mill = LANDMARKS.find((l) => l.id === "windmill")!; this.sails = make("sails"); this.sails.position.set(mill.x, mill.h - 1.9, mill.z + mill.w * 0.5);
     this.carts = CARTS.map(() => make("buggy")); this.folk = WALKS.map((_, i) => make(`walker${i}`));
     this.carts.forEach((m) => this.forms.set(m, [m.geometry, proc("buggy", FAR)])); this.folk.forEach((m, i) => this.forms.set(m, [m.geometry, proc(`walker${i}`, FAR)]));
     this.beds = BEDS.map((b) => { const m = make("bed"); m.position.set(b.x, 0.03, b.z); return m; });
@@ -22,6 +23,7 @@ export class Town {
     this.names = CITY_HOUSES.map((h) => { const t = new TextSprite({ size: 0.34, back: "#FFF2DC", color: "#17303C", border: h.roof }); t.set(T.city.places[h.id]); t.position.set((h.x0 + h.x1) / 2, 2.98, h.z1 + 1.35); this.root.add(t); return t; });
   }
   update(s: GameState, time: number, dt: number, now: number, me: { x: number; z: number } | null) {
+    this.sails.rotation.z = -now * 0.55;
     this.carts.forEach((m, i) => { const c = cartAt(i, now); m.position.set(c.x, Math.abs(Math.sin(now * 9 + i)) * 0.025, c.z); m.rotation.set(0, c.yaw, Math.sin(now * 5 + i * 2) * 0.018); });
     this.folk.forEach((m, i) => { // they waddle; whoever stops nods, and everybody looks at somebody close by
       const w = moverAt(WALKS[i], now, WALKS[i].offset), step = now * 7 + i * 1.7, near = me && Math.hypot(me.x - w.x, me.z - w.z) < 1.8; let yaw = w.yaw; if (near && !w.go) yaw = Math.atan2(me!.x - w.x, me!.z - w.z);
