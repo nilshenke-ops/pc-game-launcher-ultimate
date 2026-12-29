@@ -379,6 +379,8 @@ public sealed class Settings
     /// anywhere without a QR code, and let a device that is signed in to the same account get its own (revocable) access by itself.
     /// </summary>
     public bool CloudLink { get; set; } = true;
+    /// <summary>Phones with the Nexus app and the same account connect directly in the Wi-Fi (see LanLink).</summary>
+    public bool LanLink { get; set; } = true;
     public bool RelayEnabled { get; set; }
     public string? RelayUrl { get; set; }
     public string? RelayCompanionId { get; set; }

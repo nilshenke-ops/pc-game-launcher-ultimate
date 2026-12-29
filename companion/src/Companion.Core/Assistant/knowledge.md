@@ -798,7 +798,12 @@ JARVIS: „Mach mein Dashboard etwas heller“, „Cyberpunk-Stil“, „Minecra
 ## Geräte wecken ohne Cloud
 Seite: /wake
 Stichworte: wecken ohne cloud ohne konto wlan heimnetz wake on lan app mac adresse gruppe laptop nas fernseher symbol startbildschirm
-Steuerung → Geräte wecken: schaltet PC, Laptop, Fernseher oder NAS direkt im WLAN ein, ohne Cloud, Konto oder FRITZ!Box-Einrichtung. Das Signal sendet die Nexus-App für Android (ab 1.1.0), weil Browser das nicht dürfen; im Browser steht dort „Nexus-App laden“. Dein PC trägt sich selbst ein, sobald er einmal verbunden war; andere Geräte über „+ Gerät“ mit Name und MAC-Adresse. Mit IP-Adresse siehst du an/aus, mit Gruppe gibt es „Alle wecken“, im Gerät „Symbol auf den Startbildschirm“. Das Handy muss im selben WLAN sein. Fürs iPhone und für unterwegs: „PC einschalten“ über die FRITZ!Box.
+Widgets für den Startbildschirm (Nexus-App ab 1.2.0): Gerät antippen → „Widget auf den Startbildschirm“. Steuerung → Geräte wecken: schaltet PC, Laptop, Fernseher oder NAS direkt im WLAN ein, ohne Cloud, Konto oder FRITZ!Box-Einrichtung. Das Signal sendet die Nexus-App für Android (ab 1.1.0), weil Browser das nicht dürfen; im Browser steht dort „Nexus-App laden“. Dein PC trägt sich selbst ein, sobald er einmal verbunden war; andere Geräte über „+ Gerät“ mit Name und MAC-Adresse. Mit IP-Adresse siehst du an/aus, mit Gruppe gibt es „Alle wecken“, im Gerät „Symbol auf den Startbildschirm“. Das Handy muss im selben WLAN sein. Fürs iPhone und für unterwegs: „PC einschalten“ über die FRITZ!Box.
+
+## Automatisch verbinden im WLAN ohne Cloud
+Seite: /settings?s=connection
+Stichworte: automatisch verbinden ohne cloud gleiches konto wlan handy pc direkt nexus app findet pc nicht
+PC und Handy mit demselben Konto verbinden sich im selben WLAN von selbst, ohne Cloud, Code oder Portfreigabe. Nötig: Nexus-App für Android ab 1.2.0 und am PC dasselbe Konto mit demselben Passwort angemeldet. Im Browser und auf dem iPhone geht das nicht, weil Webseiten nicht im WLAN suchen dürfen; dort per QR-Code koppeln. Ein- und ausschalten: Einstellungen → Verbindung & Geräte → „Im WLAN ohne Cloud verbinden“.
 
 ## PC einschalten (Wake-on-LAN)
 Seite: /control

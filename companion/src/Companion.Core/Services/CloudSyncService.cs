@@ -18,6 +18,9 @@ public sealed class CloudSyncFile
     public string? EncProtected { get; set; }
     /// <summary>What this PC proves itself with for "PC einschalten" (see wake.js).</summary>
     public string? WakeDeviceProtected { get; set; }
+    /// <summary>The account signed in at this PC without the cloud (or before the cloud was reachable): only for the direct way in the Wi-Fi.</summary>
+    public string? LanUser { get; set; }
+    public string? LanEncProtected { get; set; }
     public DateTime? LinkedAt { get; set; }
     /// <summary>Per item the SHA-256 of the JSON last stored in the cloud – unchanged items are not sent again.</summary>
     public Dictionary<string, string> Pushed { get; set; } = new();
@@ -82,6 +85,24 @@ public sealed class CloudSyncService : IDisposable
 
     /// <summary>The linked account's cloud address (null without an account).</summary>
     public string? ApiBase => _store.Snapshot().Api;
+    /// <summary>The account's data key for the direct way in the Wi-Fi: of the linked cloud account, otherwise of the account signed in at the PC.</summary>
+    public (string user, string enc)? LanAccount()
+    {
+        var f = _store.Snapshot(); var (u, p) = Linked ? (f.User, f.EncProtected) : (f.LanUser, f.LanEncProtected);
+        return u != null && p != null && _secrets.Unprotect(p) is { } enc ? (u, enc) : null;
+    }
+    /// <summary>Remembers the account signed in in the PC's own window. A PC that belongs to one account never changes to another by itself.</summary>
+    public bool RememberLan(string user, string enc, bool move)
+    {
+        user = user.Trim().ToLowerInvariant();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(user, "^[a-z0-9._-]{3,24}$") || !System.Text.RegularExpressions.Regex.IsMatch(enc, "^[A-Za-z0-9+/]{43}=$")) throw new RpcException("invalid-params", "Ungültiges Konto.");
+        var have = LanAccount();
+        if (have is { } h && !string.Equals(h.user, user, StringComparison.OrdinalIgnoreCase) && (!move || Linked)) return false;
+        if (have is { } same && same.user == user && same.enc == enc) return true;
+        if (Linked) return true;                                                          // the cloud link carries the key; it is renewed there
+        _store.Update(f => { f.LanUser = user; f.LanEncProtected = _secrets.Protect(enc); });
+        _hub.Changed("cloud"); return true;
+    }
     public string? LinkedUser => Linked ? _store.Snapshot().User : null;
 
     public bool Linked { get { var f = _store.Snapshot(); return f.User != null && f.TokenProtected != null && f.EncProtected != null; } }
@@ -110,10 +131,8 @@ public sealed class CloudSyncService : IDisposable
     /// </summary>
     public bool VerifyAccountProof(string user, string proofHex, byte[] nonce)
     {
-        var f = _store.Snapshot();
-        if (!Linked || f.User == null || !string.Equals(f.User, user.Trim(), StringComparison.OrdinalIgnoreCase)) return false;
-        var enc = f.EncProtected == null ? null : _secrets.Unprotect(f.EncProtected);
-        if (enc == null) return false;
+        if (LanAccount() is not { } acc || !string.Equals(acc.user, user.Trim(), StringComparison.OrdinalIgnoreCase)) return false;
+        var enc = acc.enc;
         var expected = System.Security.Cryptography.HMACSHA256.HashData(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(enc)), nonce);
         byte[] given;
         try { given = Convert.FromHexString(proofHex); } catch (FormatException) { return false; }
@@ -189,7 +208,7 @@ public sealed class CloudSyncService : IDisposable
         var f = _store.Snapshot();
         if (f.Api != null && f.User != null && f.TokenProtected != null && _secrets.Unprotect(f.TokenProtected) is { } token)
             try { await PostAsync(f.Api, "revoke", new { user = f.User, token }); } catch { /* offline: the token simply stays unused */ }
-        _store.Update(x => { x.Api = x.User = x.TokenProtected = x.EncProtected = null; x.Pushed.Clear(); x.AppliedOps.Clear(); x.Conflicts.Clear(); x.LastError = null; });
+        _store.Update(x => { x.Api = x.User = x.TokenProtected = x.EncProtected = x.LanUser = x.LanEncProtected = null; x.Pushed.Clear(); x.AppliedOps.Clear(); x.Conflicts.Clear(); x.LastError = null; });
         _state = "off";
         _hub.Changed("cloud");
         return Status();

@@ -5,15 +5,15 @@ import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
 import { useConn, useRpc, toast } from "../lib/hooks";
 import { APK } from "../components/android-app-card";
-import { DeviceArt, type DeviceKind } from "../components/device-art";
+import { DeviceArt } from "../components/device-art";
+import { inApp } from "../lib/nexus-app";
 import { Banner, Button, confirmDialog, Field, Modal, PageHead, Switch } from "../components/ui";
-import { adoptPc, cleanMac, DEFAULTS, homeIp, lookAround, pinIcon, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, type LanDevice, type LanSettings } from "../lib/lan-wake";
+import { adoptPc, cleanMac, DEFAULTS, homeIp, kindOf, lookAround, pinIcon, pinWidget, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, type DeviceKind, type LanDevice, type LanSettings } from "../lib/lan-wake";
 
 type Draft = Omit<LanDevice, "id"> & { id?: string };
 const NEW: Draft = { name: "", mac: "", addr: "", ip: "", port: 9, group: "", fav: false };
 const KINDS: { id: DeviceKind; label: string }[] = [{ id: "pc", label: "PC" }, { id: "laptop", label: "Laptop" }, { id: "console", label: "Konsole" }, { id: "tv", label: "Fernseher" }, { id: "nas", label: "NAS" }];
-/** "Wohnzimmer-TV" gets the television without choosing anything. */
-const guessKind = (n: string): DeviceKind => (/laptop|notebook|macbook|victus|surface/i.test(n) ? "laptop" : /konsole|console|xbox|playstation|ps[45]|switch|steam ?deck/i.test(n) ? "console" : /\btv\b|fernseh|beamer|shield/i.test(n) ? "tv" : /nas|server|synology|qnap|plex/i.test(n) ? "nas" : "pc");
+
 
 export default function WakePage() {
   const { devices, settings, live, via } = useLan(), conn = useConn(), wol = useRpc<{ suggestedMac?: string | null; adapters: { mac: string; ip?: string | null }[] }>("wol.info", {}, []);
@@ -75,7 +75,6 @@ export default function WakePage() {
   );
 }
 
-const kindOf = (d: { name: string; icon?: string }): DeviceKind => KINDS.find((k) => k.id === d.icon)?.id ?? guessKind(d.name);
 /** One line of a block: name on the left, what is set on the right – like the settings of a phone. */
 function Line({ label, children, id, bad }: { label: string; children: React.ReactNode; id?: string; bad?: string }) {
   return <div className={`lan-line ${bad ? "bad" : ""}`}><label htmlFor={id}>{label}</label><div>{children}</div>{bad && <small role="alert">{bad}</small>}</div>;
@@ -85,6 +84,7 @@ function EditDevice({ d, groups, app, all, onClose }: { d: Draft; groups: string
   const [v, setV] = useState(d), [err, setErr] = useState(""), [more, setMore] = useState(!!d.addr || d.port !== 9), [fresh, setFresh] = useState(false), up = (p: Partial<Draft>) => { setV({ ...v, ...p }); setErr(""); };
   const save = () => { try { saveDevice(v); onClose(); } catch (e) { setErr((e as Error).message); } };
   const pin = async (name: string, list: LanDevice[]) => toast((await pinIcon(name, list)) ? t("Bestätige die Rückfrage, dann liegt das Symbol auf dem Startbildschirm.") : t("Dein Startbildschirm unterstützt das nicht."), "info");
+  const widget = async (id: string) => toast((await pinWidget(id)) ? t("Bestätige die Rückfrage, dann liegt das Widget auf dem Startbildschirm.") : t("Das geht erst mit der neuen Nexus-App oder dein Startbildschirm unterstützt es nicht."), "info");
   const saved = d.id ? all.find((x) => x.id === d.id) : undefined, mates = saved?.group ? all.filter((x) => x.group === saved.group) : [], kind = kindOf(v), mac = cleanMac(v.mac);
   // Colons come by themselves while typing.
   const typeMac = (text: string) => { const h = text.replace(/[^0-9a-fA-F]/g, "").toUpperCase().slice(0, 12); up({ mac: h.match(/.{1,2}/g)?.join(":") ?? "" }); };
@@ -115,6 +115,7 @@ function EditDevice({ d, groups, app, all, onClose }: { d: Draft; groups: string
 
         <div className="lan-block">
           <button type="button" role="switch" aria-checked={v.fav} className="lan-line tap" onClick={() => up({ fav: !v.fav })}><span>{t("Als Favorit oben zeigen")}</span><Star size={19} className={v.fav ? "lan-fav" : ""} fill={v.fav ? "currentColor" : "none"} /></button>
+          {app && saved && <button type="button" className="lan-line tap" onClick={() => widget(saved.id)}><span>{t("Widget auf den Startbildschirm")}</span><ChevronRight size={17} /></button>}
           {app && saved && <button type="button" className="lan-line tap" onClick={() => pin(saved.name, [saved])}><span>{t("Symbol auf den Startbildschirm")}</span><ChevronRight size={17} /></button>}
           {app && saved && mates.length > 1 && <button type="button" className="lan-line tap" onClick={() => pin(saved.group, mates)}><span>{t("Symbol für „{g}“", { g: saved.group })}</span><ChevronRight size={17} /></button>}
         </div>
@@ -133,7 +134,8 @@ function LanOptions({ s, onClose }: { s: LanSettings; onClose: () => void }) {
     <Modal title={t("Wecken: Einstellungen")} onClose={done} footer={<Button variant="primary" onClick={done}>{t("Fertig")}</Button>}>
       <div className="stack">
         <Field label={t("Signale pro Wecken")} hint={t("Mehrere helfen, falls eins verloren geht.")}><select className="input" value={s.count} onChange={(e) => saveSettings({ count: Number(e.target.value) })}>{[1, 3, 5, 10].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
-        <Switch checked={s.confirm} onChange={(confirm) => saveSettings({ confirm })} label={t("Vor dem Wecken fragen")} hint={t("Symbole auf dem Startbildschirm wecken weiter sofort.")} />
+        <Switch checked={s.confirm} onChange={(confirm) => saveSettings({ confirm })} label={t("Vor dem Wecken fragen")} hint={t("Symbole und Widgets auf dem Startbildschirm wecken weiter sofort.")} />
+        {inApp() && <Button onClick={async () => toast((await pinWidget()) ? t("Bestätige die Rückfrage, dann liegt das Widget auf dem Startbildschirm.") : t("Das geht erst mit der neuen Nexus-App oder dein Startbildschirm unterstützt es nicht."), "info")}>{t("Widget mit allen Geräten hinzufügen")}</Button>}
         <Field label={t("Status prüfen alle")}><select className="input" value={s.refresh} onChange={(e) => saveSettings({ refresh: Number(e.target.value) })}>{[10, 30, 60, 300].map((n) => <option key={n} value={n}>{n < 60 ? t("{n} Sekunden", { n }) : t("{n} Min.", { n: n / 60 })}</option>)}</select></Field>
         <Field label={t("Ports für den Status")} hint={t("Mit Komma getrennt. Antwortet keiner, wird das Gerät angepingt.")}><input className="input" value={ports} onChange={(e) => setPorts(e.target.value)} inputMode="numeric" /></Field>
       </div>

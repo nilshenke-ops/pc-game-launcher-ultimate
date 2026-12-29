@@ -9,7 +9,10 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.Icon;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -79,9 +82,13 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(buildUi());
-        web.loadUrl(BuildConfig.SITE_URL);
+        web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
     }
+
+    /** From a widget: straight to the list of devices. */
+    private static String start(Intent i) { return i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
 
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);
@@ -264,6 +271,7 @@ public class MainActivity extends Activity {
     private void lan(String text, JavaScriptReplyProxy reply) {
         final JSONObject q;
         try { q = new JSONObject(text); } catch (Exception e) { return; }
+        if (q.optString("do").startsWith("lan.")) { direct(q, reply); return; }
         lanPool.execute(() -> {
             JSONObject a = new JSONObject();
             try {
@@ -277,12 +285,57 @@ public class MainActivity extends Activity {
                         for (int i = 0; i < ports.length; i++) ports[i] = Math.max(1, Math.min(65535, p.optInt(i, 80)));
                         a.put("ok", true).put("ms", Lan.ping(this, q.optString("ip"), ports)); break;
                     }
+                    case "devices": Widgets.store(this, q); a.put("ok", true); break;
+                    case "widget": a.put("ok", Widgets.pin(this, q.optString("device"))); break;
                     case "pin": a.put("ok", pin(q, port, count)); break;
                     default: a.put("ok", false).put("error", "unknown");
                 }
             } catch (Exception e) { try { a.put("ok", false).put("error", "send"); } catch (Exception ignored) { } }
             ui.post(() -> { if (web != null) reply.postMessage(a.toString()); });
         });
+    }
+
+    // ------------------------------------------------------------------ the direct way to the PC of the same account (see LanLink.java)
+
+    private LanLink link;
+    private WifiManager.MulticastLock ears;
+
+    private void direct(JSONObject q, JavaScriptReplyProxy reply) {
+        switch (q.optString("do")) {
+            case "lan.on": {
+                stopLink();
+                String k = q.optString("key");
+                boolean ok = k.matches("[0-9a-f]{64}");
+                if (ok) {
+                    byte[] key = new byte[32];
+                    for (int i = 0; i < 32; i++) key[i] = (byte) Integer.parseInt(k.substring(i * 2, i * 2 + 2), 16);
+                    // Without this Android's Wi-Fi drops calls to everybody while the screen is on battery.
+                    ears = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("nexus-lan");
+                    ears.setReferenceCounted(false);
+                    ears.acquire();
+                    final LanLink[] me = new LanLink[1];
+                    me[0] = link = new LanLink(key, s -> { for (Network n : Lan.homeNetworks((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE))) { n.bindSocket(s); break; } }, new LanLink.Events() {
+                        @Override public void open() { tell("open", null); }
+                        @Override public void message(String text) { tell("msg", text); }
+                        @Override public void closed() { tell("closed", null); }
+                        private void tell(String what, String d) {
+                            ui.post(() -> { if (web != null && link == me[0]) try { reply.postMessage(new JSONObject().put("lan", what).put("d", d).toString()); } catch (Exception ignored) { } });
+                        }
+                    });
+                    link.start();
+                }
+                try { reply.postMessage(new JSONObject().put("id", q.optInt("id")).put("ok", ok).toString()); } catch (Exception ignored) { }
+                break;
+            }
+            case "lan.send": if (link != null) link.send(q.optString("d")); break;
+            case "lan.drop": if (link != null) link.drop(); break;
+            case "lan.off": stopLink(); break;
+            default: break;
+        }
+    }
+    private void stopLink() {
+        if (link != null) { link.stop(); link = null; }
+        if (ears != null) { ears.release(); ears = null; }
     }
 
     /** An icon on the home screen that wakes a device (or a whole group) with one tap. The launcher asks the person first. */
@@ -351,6 +404,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         ui.removeCallbacks(autoCheck);
         lanPool.shutdownNow();
+        stopLink();
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

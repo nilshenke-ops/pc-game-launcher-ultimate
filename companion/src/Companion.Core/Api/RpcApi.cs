@@ -99,7 +99,8 @@ public static class RpcApi
         rpc.Register("pairing.account", ctx =>
         {
             var ip = ctx.Session.Channel.RemoteIp;
-            if (!s.Settings.Get().CloudLink || !s.CloudSync.Linked)
+            // In the Wi-Fi (LanLink) both sides have proven the account already – that way is independent of the cloud.
+            if (ctx.Session.Channel.Transport != "lan" && (!s.Settings.Get().CloudLink || !s.CloudSync.Linked))
                 throw new RpcException("account-off", "Dieser PC nimmt keine Anmeldung über das Cloud-Konto an (am PC unter „Cloud“ einschalten oder klassisch koppeln).");
             if (s.AccountPairLimiter.Blocked(ip)) throw new RpcException("rate-limited", "Zu viele Versuche. Bitte kurz warten.");
             if (!s.CloudSync.VerifyAccountProof(ctx.Str("user", 40), ctx.Str("proof", 80), ctx.Session.Nonce))
@@ -808,11 +809,29 @@ public static class RpcApi
             r.ObsPasswordProtected = null;
             return r;
         });
+        // The three switches "how is this PC found": also from the owner's own devices (right "manage") – all of them only open ways to a login,
+        // never the login itself. Addresses, ports and relay stay at the PC (settings.saveSecurity).
+        rpc.Register("settings.reach", ctx =>
+        {
+            bool? B(string n) => ctx.Params.TryGetProperty(n, out var v) ? v.ValueKind switch { System.Text.Json.JsonValueKind.True => true, System.Text.Json.JsonValueKind.False => false, _ => null } : null;
+            var u = new SettingsService.SecurityUpdate { LanAccess = B("lanAccess"), CloudLink = B("cloudLink"), LanLink = B("lanLink") };
+            if (u.LanAccess == null && u.CloudLink == null && u.LanLink == null) throw new RpcException("invalid-params", "Keine Änderung.");
+            var r = s.Settings.SaveSecurity(u, s.Platform.Secrets);
+            if (!ctx.Session.IsLocalAdmin) Log.Info("settings", $"Erreichbarkeit geändert von {ctx.Session.Who}");
+            return new { lanAccess = r.LanAccess, cloudLink = r.CloudLink, lanLink = r.LanLink };
+        });
+        // The account signed in in the PC's own window: from then on phones with the same account find this PC in the Wi-Fi, also without the cloud.
+        rpc.Register("account.here", ctx =>
+        {
+            if (!ctx.Session.IsLocalAdmin) throw new RpcException("forbidden", "Das geht nur am PC selbst.");
+            return new { ok = s.CloudSync.RememberLan(ctx.Str("user", 30), ctx.Str("enc", 80), ctx.Bool("move")), user = s.CloudSync.LanAccount()?.user };
+        });
+        rpc.Register("lan.status", _ => new { link = s.Lan.Status(), user = s.CloudSync.LanAccount()?.user });
         rpc.Register("settings.saveSecurity", ctx =>
         {
             var u = ctx.Bind<SettingsService.SecurityUpdate>();
             // Changing how the PC is reachable is only allowed from the PC itself.
-            if (!ctx.Session.IsLocalAdmin && (u.LanAccess != null || u.Port != null || u.CloudLink != null || u.RelayEnabled != null || u.RelayUrl != null || u.RelaySecret != null || u.RelayCompanionId != null))
+            if (!ctx.Session.IsLocalAdmin && (u.LanAccess != null || u.Port != null || u.CloudLink != null || u.LanLink != null || u.RelayEnabled != null || u.RelayUrl != null || u.RelaySecret != null || u.RelayCompanionId != null))
                 throw new RpcException("forbidden", "Verbindungseinstellungen können nur direkt am PC geändert werden.");
             // Where updates and plugins come from and which web pages may connect: only at the PC – a remote device could
             // otherwise switch to an unsigned update source or let a foreign page in.

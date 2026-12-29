@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.283.0 – 2026-12-29
+
+### Neu
+- PC und Handy verbinden sich im WLAN von selbst, wenn beide mit demselben Konto angemeldet sind: ohne Cloud, Code oder Portfreigabe. Auf dem Handy braucht es dafür die Nexus-App ab 1.2.0, weil Webseiten nicht im WLAN suchen dürfen.
+- Widgets für den Android-Startbildschirm: ein Gerät oder eine Liste, mit Status und Einschaltknopf. Hinzufügen in der App unter „Geräte wecken“ oder über die Widget-Auswahl von Android.
+- Startseite: Widget „Geräte wecken“ mit Status und Einschaltknopf.
+
+### Verbessert
+- Einstellungen → Verbindung & Geräte: „Im WLAN erreichbar“ und „Unterwegs über die Cloud erreichbar“ lassen sich auch vom Handy und ohne Verbindung umschalten. Die Änderung wartet auf dem Gerät und geht an den PC, sobald er da ist.
+- Einstellungen → Cloud & Sync zeigt den Zustand der Synchronisierung direkt an und bietet bei falschem Passwort „Neu anmelden“ an.
+
+### Behoben
+- Ohne Verbindung zum PC blieb die Seite nach einem Tipp auf „Cloud & Sync“ oder einen anderen Bereich stehen.
+
 ## 3.282.1 – 2026-12-29
 
 ### Verbessert

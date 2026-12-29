@@ -34,6 +34,7 @@ import { HomePages } from "../components/home-pages";
 import { HomeShowcase } from "../components/home-showcase";
 import { CloudEmptyHint } from "../components/cloud-sync-card";
 // Loaded only when the widget is shown (the task catalog is not needed on every start).
+const WakeWidget = lazy(() => import("../components/wake-widget"));
 const BingoWidget = lazy(() => import("../components/bingo-board").then((m) => ({ default: m.BingoWidget })));
 import { CUSTOM_WIDGET } from "../lib/prefs-core";
 
@@ -318,6 +319,7 @@ export const META: Record<BuiltinWidgetId, { icon: React.ReactNode; title: () =>
   dice: { icon: <Dices size={18} />, title: () => t("Würfel & Münze"), render: () => <DiceWidget /> },
   captures: { icon: <Camera size={18} />, title: () => t("Letzte Aufnahmen"), render: () => <CapturesWidget />, link: "/captures" },
   storage: { icon: <HardDrive size={18} />, title: () => t("Speicherplatz"), render: () => <StorageWidget />, link: "/storage" },
+  wake: { icon: <Power size={18} />, title: () => t("Geräte wecken"), render: () => <Suspense fallback={<span className="small muted">…</span>}><WakeWidget /></Suspense>, link: "/wake" },
   bingo: { icon: <Grid3x3 size={18} />, title: () => t("Bingo"), render: () => <Suspense fallback={<span className="small muted">…</span>}><BingoWidget /></Suspense>, link: "/play?tab=bingo" },
   topplayed: { icon: <BarChart3 size={18} />, title: () => t("Meistgespielt (7 Tage)"), render: () => <TopPlayedWidget />, link: "/history" },
 };

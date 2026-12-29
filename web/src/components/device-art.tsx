@@ -2,7 +2,7 @@
 // design while the device is on, and is dark while it is off.
 import { useId } from "react";
 
-export type DeviceKind = "pc" | "laptop" | "console" | "tv" | "nas";
+import type { DeviceKind } from "../lib/lan-wake";
 export function DeviceArt({ kind, on, size = 48 }: { kind: DeviceKind; on?: boolean; size?: number }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, ""), body = `url(#b${u})`, edge = `url(#e${u})`, screen = on ? `url(#s${u})` : `url(#d${u})`, lamp = on ? "rgb(var(--primary-rgb))" : "#59617a";
   const shine = (d: string) => <path d={d} fill="#fff" opacity={on ? 0.22 : 0.07} />;

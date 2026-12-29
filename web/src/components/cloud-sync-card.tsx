@@ -1,6 +1,7 @@
 // Cloud page: the state of the automatic sync in plain words – cloud, PC, what is running, what is still waiting – and the PC's own link to the account.
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { CloudCog, RefreshCw } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
@@ -21,6 +22,8 @@ export function CloudSyncCard() {
   const canAdmin = pcOnline && (!!conn.me?.isLocal || !!conn.me?.permissions.includes("admin"));
   const canLink = pcOnline && (canAdmin || !!conn.me?.permissions.includes("manage"));
   const pc = useRpc<PcCloud>("cloud.status", {}, ["cloud"], pcOnline);
+  // Before the early return below: signing in on this very page must not change the number of hooks.
+  const autostart = useRpc<{ supported: boolean; enabled: boolean }>("autostart.get", {}, [], pcOnline && !!conn.me?.isLocal);
   const [busy, setBusy] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [lines, setLines] = useState<CheckLine[] | null>(null);
@@ -45,7 +48,6 @@ export function CloudSyncCard() {
   const run = async (fn: () => Promise<unknown>, ok?: string) => { setBusy(true); try { await fn(); if (ok) toast(ok, "success"); } catch (e) { toast((e as Error).message, "error"); } finally { setBusy(false); } };
   const pcLinked = !!pc.data?.linked && pc.data.user === acct.user;
   const link = pc.data?.link ?? null, isLocal = !!conn.me?.isLocal;
-  const autostart = useRpc<{ supported: boolean; enabled: boolean }>("autostart.get", {}, [], pcOnline && isLocal);
   // How this device and the PC find each other: said from the real state of the connection (lib/conn-state.ts), never guessed.
   const view = connView(conn, { hasCredentials: !!client.credentials });
   return (
@@ -54,7 +56,7 @@ export function CloudSyncCard() {
       <div className="stack-sm">
         <div className="small" role="status" aria-live="polite">
           <div>{dot(s.cloud === "ok" ? "ok" : s.cloud === "unreachable" ? "warn" : "off")}{d.cloud}{s.okAt ? <span className="muted"> · {t("zuletzt {w}", { w: relTime(new Date(s.okAt).toISOString()) })}</span> : null}</div>
-          <div>{dot(pcOnline ? "ok" : "off")}{d.pc}{pcOnline && conn.via === "cloud" ? <span className="muted"> · {t("über die Cloud")}</span> : null}{!pcOnline ? <span className="muted"> · {view.label}</span> : null}</div>
+          <div>{dot(pcOnline ? "ok" : "off")}{d.pc}{pcOnline && conn.via === "cloud" ? <span className="muted"> · {t("über die Cloud")}</span> : pcOnline && conn.via === "lan" ? <span className="muted"> · {t("direkt im WLAN")}</span> : null}{!pcOnline ? <span className="muted"> · {view.label}</span> : null}</div>
           <div>{dot(s.syncing ? "warn" : s.pending > 0 ? "warn" : s.upToDate ? "ok" : "off")}{d.sync}</div>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
@@ -70,6 +72,7 @@ export function CloudSyncCard() {
               {!link.enabled ? t("Am PC ausgeschaltet") : link.state === "connected" ? t("Der PC ist mit der Cloud verbunden") : link.state === "disabled" ? t("Der PC ist noch nicht mit dem Konto verbunden") : t("Der PC baut die Verbindung zur Cloud auf …")}
               {link.enabled && link.state !== "connected" && link.lastError ? <span className="muted"> · {link.lastError}</span> : null}</div>
           )}
+          {!pcOnline && <Link className="small" to="/settings?s=connection">{t("Ein- und ausschalten – auch ohne Verbindung")} →</Link>}
           {pcOnline && isLocal && link && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <Button busy={busy} onClick={() => run(async () => { await client.call("settings.saveSecurity", { cloudLink: !link.enabled }); pc.reload(); }, link.enabled ? t("Automatische PC-Verbindung ausgeschaltet") : t("Automatische PC-Verbindung eingeschaltet"))}>{link.enabled ? t("Ausschalten") : t("Einschalten")}</Button>
@@ -80,7 +83,8 @@ export function CloudSyncCard() {
           {pcOnline && !isLocal && link && !link.enabled && <p className="tiny muted" style={{ margin: 0 }}>{t("Ein- und Ausschalten geht nur direkt am PC.")}</p>}
         </div>
         {s.pending > 0 && <Banner kind="info">{t("{n} Änderung(en) von diesem Gerät warten darauf, in die Cloud zu kommen. Sie werden automatisch gesendet, sobald die Verbindung da ist – nichts geht verloren.", { n: s.pending })}</Banner>}
-        {s.error && <Banner kind="warn">{s.error}</Banner>}
+        {s.error && <Banner kind="warn">{/falsch/i.test(s.error) ? <>{t("Dein Cloud-Passwort stimmt auf diesem Gerät nicht mehr. Alles andere geht weiter – für die Cloud melde dich einmal neu an.")}<br /><Button size="sm" variant="primary" onClick={() => setLoginOpen(true)}>{t("Neu anmelden")}</Button></> : s.error}</Banner>}
+        {loginOpen && createPortal(<Modal title={t("Anmelden oder registrieren")} onClose={() => setLoginOpen(false)}><AccountPanel onDone={() => setLoginOpen(false)} /></Modal>, document.body)}
         {pcOnline && pc.data && (
           <div className="stack-sm">
             <div className="small">{pcLinked
