@@ -77,6 +77,7 @@ const SOUNDS: Record<string, Synth> = {
   clunk: (s, r) => { s.tone("triangle", 170 * r, 80, 0, 0.09, 0.32); s.noise("bandpass", 620 * r, 300, 2, 0, 0.06, 0.22, 0.002); },
   bonk: (s, r) => { s.bell(420 * r, 0, 0.35, 0.3); s.tone("sine", 210 * r, 90, 0, 0.12, 0.4); },
   tumble: (s, r) => { for (let i = 0; i < 4; i++) { s.tone("sine", (190 - i * 25) * r, 60, i * 0.16, 0.12, 0.3); s.bell(700 + i * 90, i * 0.16, 0.12, 0.05); } },
+  ding: (s, r) => { s.bell(1240 * r, 0, 0.5, 0.2); s.bell(1240 * r, 0.16, 0.7, 0.2); },
   night: (s, r) => { for (const [i, f] of [392, 330, 262, 196].entries()) s.tone("sine", f * r, f * r * 0.995, i * 0.42, 0.9, 0.12, 0.04); },
   morning: (s, r) => { for (const [i, f] of [262, 330, 392, 523].entries()) s.tone("triangle", f * r, f * r, i * 0.16, 0.5, 0.14, 0.01); },
   chore_start: (s, r) => { s.noise("bandpass", 900 * r, 700, 3, 0, 0.12, 0.2); s.noise("bandpass", 1100 * r, 800, 3, 0.16, 0.12, 0.2); },

@@ -3,6 +3,7 @@ import { CLOTHES, CREW_ITEMS, ERRAND, HEALTH, ITEM_IDS, ITEMS, MARKS, PARTS, PRI
 import { BED, BEDS, bedStands, CITY_HOUSES, counterOf, GOODS, shopAt, type ShopId } from "../shared/city";
 import { bellOf, dealJobs, dealWares, HIDES, PARCEL, PLACES, running, type JobOffer, type Reward } from "../shared/errands";
 import { buildLevel } from "../shared/halls";
+import { cartHits } from "../shared/traffic";
 import { HARBOUR, inBoat, onSeat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
 import type { Offer } from "../shared/protocol";
@@ -189,6 +190,17 @@ export abstract class RoomHarbour extends RoomItems {
     if (good?.what === "food") this.serve(p, good.food!); else if (good) this.props.push(this.prop("ball", p.body.x, 1.6, p.body.z + 0.7));
     else if (ware?.cloth) this.wardrobe(p, ware.cloth); else if (ware?.item) { st.orders.push(ware.item); st.wares = st.wares!.filter((w) => w !== ware); this.note("note.bought", { name: p.pub.name, item: ware.item }, "info"); }
     this.fx("buy", { pid: p.id }); this.keepSoon(); this.dirty = true;
+  }
+
+  /** A cart rings and nobody gets hurt: whoever stands in the way hops aside. */
+  private rung = new Map<string, number>();
+  protected updateTraffic() {
+    for (const p of this.players.values()) {
+      const b = p.body; if (b.z > -20 || b.z < -41 || b.y > 1.2 || p.carriedBy.length || p.emote === "sleep") continue;
+      const to = cartHits(this.now, b.x, b.z, 0.35); if (!to) continue;
+      b.vx = to.x * 5; b.vz = to.z * 5; b.vy = Math.max(b.vy, 2.6); b.grounded = false;
+      if ((this.rung.get(p.id) ?? 0) < this.now) { this.rung.set(p.id, this.now + 1.5); this.fx("ding", { pid: p.id }); }
+    }
   }
 
   // ───────────────────────── beds: when everybody sleeps, a new day begins ─────────────────────────

@@ -3,8 +3,9 @@
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
-import { CITY_DECOR, CITY_HOUSES, cityHouse } from "../../shared/city";
+import { CITY_DECOR, CITY_HOUSES, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
+import { LIFE_ZONES } from "./zones";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
@@ -83,7 +84,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -136,6 +137,13 @@ export class Ship {
     this.chunk(parts);
   }
 
+  /** Warm circles under the lamps. */
+  private pools() {
+    const at = [...this.level.decor.filter((d) => d.model === "harbour_lamp").map((d) => [d.x, d.z, 6.4]), ...[...HOUSES, ...CITY_HOUSES].map((h) => [(h.x0 + h.x1) / 2, h.z1 + 1.1, h.door + 2.4])];
+    const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mesh = this.pool = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: this.haloMat.map, color: "#FF9A48", blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5 }), at.length), m = new THREE.Matrix4();
+    at.forEach(([x, z, r], i) => mesh.setMatrixAt(i, m.makeScale(r, 1, r).setPosition(x, 0.055, z))); mesh.renderOrder = 3; mesh.frustumCulled = false; this.geos.push(geo); this.root.add(mesh);
+  }
+  private pool: THREE.InstancedMesh | null = null;
   private north: THREE.Object3D | null = null;
   /** the houses in town, each once with every flower and once for the distance */ private fronts: { group: THREE.Object3D; far: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number }[] = [];
@@ -151,7 +159,9 @@ export class Ship {
     this.chunk(parts);
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
-    this.kept("c_streets").children[0].renderOrder = 1.5; this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
+    this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
+    LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 })); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
+    for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_flats"), far: this.kept("c_flats", true), x0: -21.4, x1: -12.4, z0: -33, z1: -27 }, { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
     this.chunk(this.level.decor.slice(own).map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) })));
@@ -172,6 +182,7 @@ export class Ship {
   update(cam: THREE.Camera, time: number, dt: number, s: GameState | null) {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
+    if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
     if (this.north) this.north.visible = this.rich || cam.position.z < -13; // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south
     if (!this.halo) return;
@@ -192,7 +203,7 @@ export class Ship {
   dispose() {
     for (const g of this.geos) g.dispose();
     for (const h of this.halls.values()) h.dispose(); for (const t of this.nears.values()) t.dispose();
-    this.glass.dispose(); this.haloMat.dispose();
+    this.glass.dispose(); this.haloMat.dispose(); (this.pool?.material as THREE.Material | undefined)?.dispose(); this.pool?.dispose();
     this.halo?.geometry.dispose(); this.halo?.dispose();
     this.root.removeFromParent();
   }

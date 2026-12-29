@@ -40,7 +40,7 @@ export class Stage {
     m.position.set(x, y, z); m.rotation.y = rot; m.scale.setScalar(scale); m.castShadow = true; parent.add(m);
     return m;
   }
-  setLevel(kind: StageKind) {
+  setLevel(kind: StageKind, rich = true) {
     this.clear(); this.kind = kind;
     if (kind !== "harbour") return;
     const b = HARBOUR.boat, w = HARBOUR.seesaw;
@@ -50,7 +50,7 @@ export class Stage {
     for (let i = 0; i < HARBOUR.shelf.length; i++) { const m = this.mesh("i_grate"); m.visible = false; this.goods.push(m); }
     const under = new THREE.Mesh(new THREE.PlaneGeometry(HARBOUR.half.x * 2, HARBOUR.half.z - HARBOUR.north), new THREE.MeshBasicMaterial({ color: "#2A1509" })); // dark between the planks
     under.rotation.x = -Math.PI / 2; under.position.set(0, -0.09, (HARBOUR.half.z + HARBOUR.north) / 2); this.root.add(under); this.own.push(under.geometry, under.material);
-    this.sky(); this.buildSteamer(); this.buildToys(); this.town = new Town((name) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }, this.root);
+    this.sky(); this.buildSteamer(); this.buildToys(); this.town = new Town((name) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }, this.root, rich);
   }
   /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
   /** 0 = evening, 1 = the morning after a night in the hotel */ dawn = { value: 0 }; private town: Town | null = null;
@@ -123,7 +123,7 @@ export class Stage {
   update(s: GameState | null, now: number, dt: number, time: number, people: Spot[], pos: (pid: string) => Spot | null) {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
-      this.town?.update(s, time, dt); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
+      this.town?.update(s, time, dt, now, people[0] ?? null); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
       this.success(s);
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);

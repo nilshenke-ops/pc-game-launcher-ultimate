@@ -59,7 +59,7 @@ export class World extends WorldShows {
     this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
-    this.stage.setLevel(kind);
+    this.stage.setLevel(kind, fancy(this.quality));
     this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo, fancy(this.quality), key === "attract" ? 0 : level.section);
     this.scene.add(this.ship.root);
     if (kind === "lobby" && key !== "attract") Ship.warm(() => !this.disposed && this.kind === "lobby");

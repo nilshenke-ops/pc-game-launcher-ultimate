@@ -21,6 +21,23 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - „Vergiss alles über …“ beantwortet immer das Gedächtnis und nie die KI, die nichts löschen kann.
 - „ElevenLabs-Stimme benutzen“ schaltet die Stimme jetzt wirklich ein. Vorher sprach JARVIS trotzdem mit der Browser-Stimme.
 
+## 3.290.1 – 2026-12-29
+
+### Behoben
+- Die Neuerungen aus 3.289.0 und 3.290.0 kommen jetzt auch als Update beim Windows-Programm an.
+
+## 3.290.0 – 2026-12-29
+
+### Neu
+- ABSAUFEN!: Die Hafenstadt hat viele verschiedene Häuser – Fachwerk, Speicher mit Kran, Erker, Türme und Holzschindeln. Dazu kommen Sternwarte, Windmühle, Bootshaus, Räucherei, Schneckenhaus, Gewächshaus und Ausguck.
+- ABSAUFEN!: Bootswagen fahren durch die Straßen, und Leute gehen spazieren.
+
+### Verbessert
+- ABSAUFEN!: Lichterketten, Ladenschilder, Fahrräder, Blumenkübel und richtige Rückseiten an den Häusern.
+
+### Behoben
+- ABSAUFEN!: Laternen verdecken an der Hafenstraße keine Ladennamen mehr.
+
 ## 3.289.0 – 2026-12-29
 
 ### Neu
