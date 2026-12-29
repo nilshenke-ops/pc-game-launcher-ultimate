@@ -17,7 +17,20 @@ namespace Pgl.Core.Hosting;
 /// <summary>Serves the web app files: embedded in the executable, or from a folder for development.</summary>
 public sealed class WebAssets
 {
-    readonly Dictionary<string, (byte[] data, string etag)> _files = new(StringComparer.Ordinal);
+    readonly Dictionary<string, Lazy<(byte[] data, string etag)>> _files = new(StringComparer.Ordinal);
+    /// <summary>The app inside the EXE (some 80 MB with its games): one copy for the whole program, and each file only once somebody asks for it.</summary>
+    static readonly Lazy<Dictionary<string, Lazy<(byte[] data, string etag)>>> Embedded = new(() =>
+    {
+        var asm = typeof(WebAssets).Assembly; var all = new Dictionary<string, Lazy<(byte[], string)>>(StringComparer.Ordinal);
+        foreach (var name in asm.GetManifestResourceNames().Where(n => n.StartsWith("webapp/", StringComparison.Ordinal)))
+            all[name["webapp/".Length..].Replace('\\', '/')] = new(() =>
+            {
+                using var s = asm.GetManifestResourceStream(name)!;
+                var data = new byte[s.Length]; s.ReadExactly(data);
+                return Entry(data);
+            });
+        return all;
+    });
     public string Source { get; }
     public bool Available => _files.ContainsKey("index.html");
 
@@ -27,26 +40,19 @@ public sealed class WebAssets
         if (!string.IsNullOrEmpty(diskDir) && File.Exists(Path.Combine(diskDir, "index.html")))
         {
             foreach (var f in Directory.EnumerateFiles(diskDir, "*", SearchOption.AllDirectories))
-                Add(Path.GetRelativePath(diskDir, f).Replace('\\', '/'), File.ReadAllBytes(f));
+                { var e = Entry(File.ReadAllBytes(f)); _files[Path.GetRelativePath(diskDir, f).Replace('\\', '/')] = new(e); }
             Source = "Ordner " + diskDir;
             return;
         }
-        var asm = typeof(WebAssets).Assembly;
-        foreach (var name in asm.GetManifestResourceNames().Where(n => n.StartsWith("webapp/")))
-        {
-            using var s = asm.GetManifestResourceStream(name)!;
-            using var ms = new MemoryStream();
-            s.CopyTo(ms);
-            Add(name["webapp/".Length..].Replace('\\', '/'), ms.ToArray());
-        }
+        _files = Embedded.Value;
         Source = Available ? "eingebettet" : "nicht vorhanden (Web-App nicht gebaut)";
     }
 
-    void Add(string path, byte[] data) => _files[path] = (data, "\"" + Ids.Sha256Hex(data)[..16] + "\"");
+    static (byte[] data, string etag) Entry(byte[] data) => (data, "\"" + Ids.Sha256Hex(data)[..16] + "\"");
 
     public bool TryGet(string path, out byte[] data, out string etag)
     {
-        if (_files.TryGetValue(path, out var f)) { data = f.data; etag = f.etag; return true; }
+        if (_files.TryGetValue(path, out var f)) { (data, etag) = f.Value; return true; }
         data = Array.Empty<byte>(); etag = "";
         return false;
     }

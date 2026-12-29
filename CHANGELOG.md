@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.288.2 – 2026-12-29
+
+### Verbessert
+- Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest.
+
 ## 3.288.1 – 2026-12-29
 
 ### Behoben
