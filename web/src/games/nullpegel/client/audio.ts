@@ -1,8 +1,16 @@
-// All sounds and music are synthesised at start-up into AudioBuffers (no sample files). 3D playback through HRTF panners,
-// wall occlusion via a low-pass, room reverb via a generated impulse response.
+// Sound: recordings (public/nullpegel/snd, made by tools/nullpegel/sounds.py) with synthesised stand-ins until they are there. Every sound with a place
+// goes round corners and through doors (echo.ts), gets its direction, its height and the reverb of the room the ear is in.
+import { Echo, level, reachLevel } from "./echo";
+import type { Room } from "./echo";
+import type { World } from "../sim/world";
+import { HEAR } from "../sim/data";
+import { VOICES, cut } from "./speech";
+import type { Tongue } from "./speech";
 import { PACKS, tune } from "./tunes";
 import type { Piece } from "./tunes";
+import { WEAPONS } from "../sim/data";
 import type { GrenadeId, WeaponId } from "../sim/data";
+import type { MapId } from "../sim/map";
 import type { Settings } from "./settings";
 
 const SR = 44100;
@@ -50,22 +58,35 @@ const SHOT: Record<WeaponId, ShotSpec> = {
   messer: { low: 6000, body: 0.1, decay: 0.05, crack: 0, thump: 0, mech: 0, vol: 0.3 },
 };
 
+const asset = (f: string) => `${import.meta.env.BASE_URL}nullpegel/${f}`;
+
 export class Audio {
-  /** Radio messages read aloud, 0 = off. */ voice = 0.7; private voices: SpeechSynthesisVoice[] = [];
-  ctx: AudioContext; master: GainNode; sfx: GainNode; music: GainNode; amb: GainNode; verb: ConvolverNode; verbIn: GainNode;
-  bufs = new Map<string, AudioBuffer>(); musicSrc: AudioBufferSourceNode | null = null; musicKey = ""; ambSrc: AudioBufferSourceNode[] = [];
-  listener = { x: 0, y: 0, z: 0 }; occlude: (x: number, y: number, z: number) => boolean = () => false; /** every sound with a place, also while the speakers are off */ onHear: ((key: string, x: number, y: number, z: number, vol: number, walls: boolean) => void) | null = null; indoor = 0.3;
-  constructor(vol: Settings["vol"]) {
-    this.ctx = new AudioContext({ latencyHint: "interactive" });
-    this.master = this.ctx.createGain(); const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; this.master.connect(lim); lim.connect(this.ctx.destination); // nothing gets louder than this, however many shots fall at once
-    const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(this.master);
-    this.sfx = this.ctx.createGain(); this.sfx.connect(comp); this.music = this.ctx.createGain(); this.music.connect(this.master); this.amb = this.ctx.createGain(); this.amb.connect(this.master);
-    this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(1.8, 2.6); this.verbIn = this.ctx.createGain(); this.verbIn.gain.value = 0.5; this.verbIn.connect(this.verb); this.verb.connect(comp);
-    this.setVolumes(vol); this.build();
+  /** Radio messages read aloud, 0 = off. */ voice = 0.7;
+  ctx: AudioContext; master: GainNode; sfx: GainNode; /** what decides a duel: never pressed down by loud things */ key: GainNode; music: GainNode; amb: GainNode; talk: GainNode; private duck: GainNode; private even: DynamicsCompressorNode; private post: GainNode; verbIn: Record<Room, GainNode>;
+  bufs = new Map<string, AudioBuffer>(); musicSrc: AudioBufferSourceNode | null = null; musicKey: "menu" | "buy" | "tense" | "fuse" | "" = ""; ambSrc: AudioBufferSourceNode[] = [];
+  listener = { x: 0, y: 0, z: 0 }; private echo: Echo | null = null; /** every sound with a place, also while the speakers are off */ onHear: ((key: string, x: number, y: number, z: number, vol: number, walls: boolean) => void) | null = null; indoor = 0.3; room: Room = "out"; private roomT = 0;
+  private set: Settings["sound"]; private live = 0;
+  constructor(vol: Settings["vol"], set: Settings["sound"]) {
+    this.set = set; const c = this.ctx = new AudioContext({ latencyHint: "interactive" }), bus = (to: AudioNode, v = 1) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, press = (th: number, ratio: number, knee: number, a: number, r: number) => { const d = c.createDynamicsCompressor(); d.threshold.value = th; d.ratio.value = ratio; d.knee.value = knee; d.attack.value = a; d.release.value = r; return d; };
+    const lim = press(-4, 20, 2, 0.001, 0.12); lim.connect(c.destination); // nothing gets louder than this, however many shots fall at once
+    this.post = bus(lim); this.even = press(-38, 5, 12, 0.004, 0.22); this.even.connect(this.post); this.master = c.createGain();
+    const comp = press(-14, 4, 30, 0.003, 0.25); this.duck = bus(this.master); comp.connect(this.duck);
+    this.sfx = bus(comp); this.key = bus(this.master); this.music = bus(this.master); this.amb = bus(this.duck); this.talk = bus(this.master);
+    // four rooms: length of the tail, how fast it dies, brightness, first reflections (ms), volume
+    this.verbIn = Object.fromEntries(([["out", 1.1, 3.4, 2600, [43, 71, 118, 190], 0.32], ["room", 0.55, 3, 5200, [7, 11, 17, 23, 31], 0.6], ["hall", 2.3, 2.6, 3800, [19, 31, 47, 66, 90], 0.62], ["pipe", 1.5, 2.2, 2200, [9, 18, 27, 36, 45, 54], 0.7]] as const).map(([k, sec, dec, cut, first, v]) => { const n = c.createConvolver(), g = c.createGain(); n.buffer = this.impulse(sec, dec, cut, first); g.gain.value = v; g.connect(n); n.connect(comp); return [k, g]; })) as Record<Room, GainNode>;
+    c.createPanner().panningModel = "HRTF"; // the browser fetches its head model now, not at the first step of an enemy
+    this.setVolumes(vol, set); this.build();
   }
-  setVolumes(v: Settings["vol"]) { this.voice = v.voice * v.master; this.master.gain.value = v.master; this.sfx.gain.value = v.sfx; this.music.gain.value = v.music * 0.5; this.amb.gain.value = v.amb * 0.6; }
+  setVolumes(v: Settings["vol"], set: Settings["sound"] = this.set) {
+    this.set = set; this.voice = v.voice; this.master.gain.value = v.master; this.sfx.gain.value = this.key.gain.value = v.sfx; this.music.gain.value = v.music * 0.5; this.amb.gain.value = v.amb * 0.6; this.talk.gain.value = v.voice;
+    this.master.disconnect(); this.master.connect(set.even ? this.even : this.post); this.post.gain.value = set.even ? 1.9 : 1; if (this.musicGain && this.musicKey) this.musicGain.gain.setTargetAtTime(this.loud(this.musicKey), this.ctx.currentTime, 0.1);
+  }
   resume() { if (this.ctx.state !== "running") void this.ctx.resume(); }
-  private impulse(sec: number, decay: number) { const n = Math.floor(SR * sec), b = this.ctx.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = rn() * Math.pow(1 - i / n, decay) * (i < 200 ? i / 200 : 1); } return b; }
+  private impulse(sec: number, decay: number, cut: number, first: readonly number[]) {
+    const n = Math.floor(SR * sec), b = this.ctx.createBuffer(2, n, SR);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), l = this.lp(cut); for (let i = 0; i < n; i++) d[i] = l(rn()) * Math.pow(1 - i / n, decay) * (i < 400 ? i / 400 : 1) * 0.5; first.forEach((ms, k) => { const i = Math.floor((ms + c * 1.7 * (k + 1)) * SR / 1000); if (i < n) d[i] += (k % 2 ? -0.7 : 0.9) / (1 + k * 0.6); }); }
+    return b;
+  }
   private make(sec: number, gen: Gen) { const n = Math.max(1, Math.floor(SR * sec)), b = this.ctx.createBuffer(1, n, SR), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = gen(i / SR, i); let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i])); if (peak > 0.98) for (let i = 0; i < n; i++) d[i] *= 0.98 / peak; const f = Math.min(n >> 2, 160); for (let i = 0; i < f; i++) d[n - 1 - i] *= i / f; return b; } // the last 4 ms fade out: no click at the end
   private lp(cut: number) { const a = 1 - Math.exp(-2 * Math.PI * cut / SR); let y = 0; return (x: number) => (y += a * (x - y)); }
   private hp(cut: number) { const l = this.lp(cut); return (x: number) => x - l(x); }
@@ -128,6 +149,10 @@ export class Audio {
     this.bufs.set("kill", this.make(0.35, (t) => Math.sin(2 * Math.PI * (500 + t * 900) * t) * Math.exp(-t / 0.12) * 0.4));
     this.bufs.set("ui", this.make(0.06, (t) => Math.sin(2 * Math.PI * 1200 * t) * Math.exp(-t / 0.015) * 0.4));
     this.bufs.set("buy", this.make(0.2, (t) => (Math.sin(2 * Math.PI * 880 * t) + Math.sin(2 * Math.PI * 1320 * t) * (t > 0.06 ? 1 : 0)) * Math.exp(-t / 0.08) * 0.3));
+    this.bufs.set("scope", (() => { const l = this.lp(5200); return this.make(0.16, (t) => (Math.sin(2 * Math.PI * (2100 + t * 5000) * t) * 0.16 + l(rn()) * 0.3) * Math.exp(-t / 0.03) + (t > 0.08 ? (Math.sin(2 * Math.PI * 3100 * t) * 0.22 + rn() * 0.2) * Math.exp(-(t - 0.08) / 0.012) : 0)); })());
+    // pin and clip of a grenade, working at the resonator
+    this.bufs.set("pin", this.make(0.24, (t) => Math.sin(2 * Math.PI * 3400 * t) * 0.35 * Math.exp(-t / 0.03) + (t > 0.09 ? (Math.sin(2 * Math.PI * 2500 * t) * 0.3 + rn() * 0.4) * Math.exp(-(t - 0.09) / 0.02) : 0)));
+    this.bufs.set("arm", this.make(1, (t) => [0, 0.17, 0.31, 0.5, 0.72].reduce((a, q, i) => a + (t > q ? (Math.sin(2 * Math.PI * (900 + i * 140) * t) * 0.25 + rn() * 0.35) * Math.exp(-(t - q) / 0.022) : 0), 0)));
     // resonator
     this.bufs.set("beep", this.make(0.14, (t) => (Math.sin(2 * Math.PI * 1760 * t) * 0.6 + Math.sin(2 * Math.PI * 2640 * t) * 0.25) * (t < 0.1 ? 1 : Math.exp(-(t - 0.1) / 0.01))));
     this.bufs.set("hum", this.make(1, (t) => (Math.sin(2 * Math.PI * 110 * t) + Math.sin(2 * Math.PI * 165 * t) * 0.5) * 0.25));
@@ -182,39 +207,44 @@ export class Audio {
     const ll = this.lp(900); this.bufs.set("music:loss", this.make(3, (t) => { const seq = [note(7), note(3), note(0), note(-5)], i = Math.min(3, Math.floor(t / 0.3)); return ll(pad([seq[i], seq[i] * 1.2], t, Math.exp(-Math.max(0, t - i * 0.3) / 1.1))) * 1.4; }));
   }
 
-  /** Play a buffer, optionally in 3D. */
-  play(key: string, opt: { x?: number; y?: number; z?: number; vol?: number; rate?: number; range?: number; verb?: number; bus?: GainNode; noOcclude?: boolean } = {}) {
-    if (this.onHear && opt.x !== undefined && Math.hypot(opt.x - this.listener.x, (opt.z ?? 0) - this.listener.z) <= (opt.range ?? 80)) this.onHear(key, opt.x, opt.y ?? 1, opt.z ?? 0, opt.vol ?? 1, !opt.noOcclude && this.occlude(opt.x, opt.y ?? 1, opt.z ?? 0));
-    const b = this.bufs.get(key); if (!b || this.ctx.state !== "running") return null;
-    const src = this.ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = opt.rate ?? 1;
-    const g = this.ctx.createGain(); g.gain.value = opt.vol ?? 1; src.connect(g);
-    let out: AudioNode = g;
-    if (opt.x !== undefined) {
-      const p = this.ctx.createPanner(); p.panningModel = "HRTF"; p.distanceModel = "inverse"; p.refDistance = 2.5; p.maxDistance = opt.range ?? 80; p.rolloffFactor = 1.2;
-      p.positionX.value = opt.x; p.positionY.value = opt.y ?? 1; p.positionZ.value = opt.z ?? 0;
-      const d = Math.hypot(opt.x - this.listener.x, (opt.z ?? 0) - this.listener.z);
-      if (d > (opt.range ?? 80)) return null;
-      if (!opt.noOcclude && d > 1.5 && this.occlude(opt.x, opt.y ?? 1, opt.z ?? 0)) { const f = this.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700; g.connect(f); f.connect(p); g.gain.value *= 0.7; } else g.connect(p);
-      out = p;
+  setWorld(w: World) { if (this.echo?.w !== w) this.echo = new Echo(w); }
+  /** Play a buffer, optionally at a place. `near`: decides duels, so it is always heard and other things step back a little. */
+  play(key: string, opt: { x?: number; y?: number; z?: number; vol?: number; rate?: number; range?: number; verb?: number; bus?: GainNode; noOcclude?: boolean; near?: boolean } = {}) {
+    const reach = opt.range ?? 80, y = opt.y ?? 1, z = opt.z ?? 0, flat = opt.x === undefined ? 0 : Math.hypot(opt.x - this.listener.x, z - this.listener.z); if (opt.x !== undefined && flat >= reach) return null;
+    const way = opt.x === undefined ? null : opt.noOcclude || !this.echo ? { x: opt.x, y, z, d: Math.hypot(flat, y - this.listener.y), open: 1, gain: 1 } : this.echo.way(opt.x, y, z);
+    if (way && this.onHear) this.onHear(key, opt.x!, y, z, (opt.vol ?? 1) * reachLevel(flat, reach) / level(flat), way.open < 1);
+    const b = this.bufs.get(key); if (!b || this.ctx.state !== "running" || (this.live > 40 && !opt.near)) return null;
+    const c = this.ctx, src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = opt.rate ?? 1; const g = c.createGain(); let vol = opt.vol ?? 1; src.connect(g); let out: AudioNode = g;
+    if (way) {
+      vol *= Math.min(reachLevel(Math.max(flat, 0.1), reach) , reachLevel(Math.min(way.d, reach * 0.97), reach)) * way.gain; const up = Math.atan2(way.y - this.listener.y, Math.max(1, Math.hypot(way.x - this.listener.x, way.z - this.listener.z)));
+      const add = (type: BiquadFilterType, f: number, gain = 0) => { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = f; q.gain.value = gain; out.connect(q); out = q; };
+      if (way.open < 1) add("lowpass", 350 + 9000 * way.open ** 1.6); if (way.d > 30) add("lowpass", Math.max(1800, 14000 - way.d * 95)); // the air swallows the high notes
+      const h = Math.max(-1, Math.min(1, ((opt.y ?? 1) - this.listener.y + (opt.y !== undefined ? 1 : 0)) / 4)); if (Math.abs(h) > 0.35) { add("highshelf", 4200, h * 8); add("lowshelf", 260, -h * 5); } // above: bright and thin, below: dull and heavy
+      const p = c.createPanner(), k = this.set.dir; p.panningModel = this.set.phones ? "HRTF" : "equalpower"; p.distanceModel = "linear"; p.rolloffFactor = 0; p.positionX.value = way.x; p.positionY.value = this.listener.y + Math.tan(Math.max(-1.3, Math.min(1.3, up * 1.25))) * Math.max(1, Math.hypot(way.x - this.listener.x, way.z - this.listener.z)); p.positionZ.value = way.z;
+      const sum = c.createGain(), a = c.createGain(); a.gain.value = k; out.connect(p); p.connect(a); a.connect(sum); if (k < 1) { const m = c.createGain(); m.gain.value = (1 - k) * 0.8; out.connect(m); m.connect(sum); } out = sum;
     }
-    out.connect(opt.bus ?? this.sfx);
-    const v = opt.verb ?? this.indoor * 0.5; if (v > 0) { const s = this.ctx.createGain(); s.gain.value = v; out.connect(s); s.connect(this.verbIn); }
-    src.start(); return src;
+    g.gain.value = vol; out.connect(opt.bus ?? (opt.near ? this.key : this.sfx)); if (opt.near && way && vol > 0.12) { const d = this.duck.gain, t = c.currentTime; d.cancelScheduledValues(t); d.setTargetAtTime(0.72, t, 0.015); d.setTargetAtTime(1, t + 0.16, 0.09); }
+    const v = (opt.verb ?? 0.35) * (way ? 1 + (1 - way.open) * 0.8 : 1); if (v > 0) { const q = c.createGain(); q.gain.value = v; out.connect(q); q.connect(this.verbIn[this.room]); }
+    this.live++; src.onended = () => { this.live--; src.disconnect(); out.disconnect(); }; src.start(); return src;
   }
   /** Builds one more missing gunshot; called now and then while nothing else is going on. */
   private rest: WeaponId[] = [];
-  warm() { const id = this.rest.shift(); if (id) this.shotSound(id); }
+  warm() { const id = this.rest.shift(); if (id) this.shotSound(id); else if (this.tunes.length) this.piece(this.tunes.shift()!); }
+  private tunes: Piece[] = ["buy", "tense", "fuse", "win", "loss", "mvp", "start"];
+  /** Two takes from close by, one from a distance; recorded ones are named `gun:`. */
   shot(w: WeaponId, x: number, y: number, z: number, mine: boolean, silent = true) {
-    if (w === "moewe" && !silent) w = "krabbe"; else if (w === "lotse_s" && !silent) w = "lotse"; // silencer off
-    if (!this.bufs.has(`shot:${w}:0`)) this.shotSound(w);
-    const d = Math.hypot(x - this.listener.x, z - this.listener.z), far = d > 28 && !mine;
-    this.play(`shot:${w}:${far ? 1 : 0}`, mine ? { vol: 0.9, rate: 0.97 + Math.random() * 0.06, verb: 0.25 + this.indoor * 0.4 } : { x, y, z, vol: 1.6, range: 140, rate: 0.96 + Math.random() * 0.08, verb: 0.3 });
+    const quiet = !!WEAPONS[w]?.silent && silent; if (w === "moewe" && !silent) w = "krabbe"; else if (w === "lotse_s" && !silent) w = "lotse"; // silencer off
+    if (!this.bufs.has(`gun:${w}:0`) && !this.bufs.has(`shot:${w}:0`)) this.shotSound(w);
+    const d = Math.hypot(x - this.listener.x, z - this.listener.z), far = d > 26 && !mine, rec = this.bufs.has(`gun:${w}:0`), key = rec ? `gun:${w}:${far ? 2 : Math.random() < 0.5 ? 0 : 1}` : `shot:${w}:${far ? 1 : 0}`, rate = 0.97 + Math.random() * 0.06, reach = w === "zitterrochen" ? HEAR.shock : quiet ? HEAR.shotQuiet : HEAR.shot;
+    this.play(key, mine ? { vol: 0.85, rate, verb: 0.3 } : { x, y, z, vol: far ? 3.4 : 1.9, range: reach, rate, verb: far ? 0.5 : 0.35 });
   }
-  step(mat: string, x: number, y: number, z: number, mine: boolean, enemy: boolean) {
-    const k = `step:${mat}:${Math.floor(Math.random() * 4)}`;
-    if (mine) this.play(k, { vol: 0.32, verb: 0.05 }); else this.play(k, { x, y, z, vol: enemy ? 2.6 : 1.4, range: 26, verb: 0.05 });
+  private foot = new Map<number, number>();
+  /** Left and right foot in turn; `pace` 0 … 1 = how fast. */
+  step(mat: string, x: number, y: number, z: number, mine: boolean, enemy: boolean, who = 0, pace = 1, ladder = false) {
+    const n = ((this.foot.get(who) ?? 0) + 1) % 6; this.foot.set(who, n); if (mat === "brick" || mat === "plaster" || mat === "glass") mat = "concrete"; const k = this.bufs.has(`foot:${mat}:${n}`) ? `foot:${mat}:${n}` : `step:${{ sand: "water", snow: "water" }[mat] ?? mat}:${n % 4}`, rate = (0.94 + pace * 0.08) * (0.97 + Math.random() * 0.06);
+    if (mine) this.play(k, { vol: 0.22 + pace * 0.12, rate, verb: 0.12 }); else this.play(k, { x, y, z, vol: enemy ? 2.4 : 1.2, range: ladder ? HEAR.ladder : mat === "water" ? HEAR.water : HEAR.step, rate, verb: 0.2, near: enemy });
   }
-  nade(kind: GrenadeId, x: number, y: number, z: number) { this.play(`pop:${kind}`, { x, y, z, vol: kind === "spreng" ? 2.2 : 1.2, range: 120, verb: 0.5 }); }
+  nade(kind: GrenadeId, x: number, y: number, z: number) { this.play(`pop:${kind}`, { x, y, z, vol: kind === "spreng" ? 2.2 : 1.2, range: HEAR.shot, verb: 0.6 }); }
   startAmbience() {
     this.stopAmbience();
     for (const [k, v] of [["amb:waves", 0.6], ["amb:wind", 0.35]] as const) { const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(k)!; s.loop = true; const g = this.ctx.createGain(); g.gain.value = v; s.connect(g); g.connect(this.amb); s.start(); this.ambSrc.push(s); }
@@ -228,27 +258,42 @@ export class Audio {
   }
   stopAmbience() { this.rain(0); for (const s of this.ambSrc) try { s.stop(); } catch { /* already stopped */ } this.ambSrc = []; }
   /** The music pack one has chosen (0 = the first music of the game). Its pieces are written when they are needed for the first time. */
-  private pack = 0;
-  setPack(n: number) { if (n === this.pack || n < 0 || n > PACKS.length) return; this.pack = n; const k = this.musicKey as "menu" | "tense" | ""; if (k) { this.playMusic(""); this.playMusic(k); } }
-  private piece(key: Piece) { if (!this.pack) return `music:${key}`; const k = `music:${key}:${this.pack}`; if (!this.bufs.has(k)) { const d = tune(this.pack, key, SR), b = this.ctx.createBuffer(1, d.length, SR); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); this.bufs.set(k, b); } return k; }
-  playMusic(key: "menu" | "tense" | "") {
-    if (this.musicKey === key) return; this.musicKey = key;
-    if (this.musicSrc) { const old = this.musicSrc; try { old.stop(this.ctx.currentTime + 0.4); } catch { /* ignore */ } this.musicSrc = null; }
-    if (!key) return;
-    const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(this.piece(key))!; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(key === "tense" ? 0.7 : 0.55, this.ctx.currentTime + 1); s.connect(g); g.connect(this.music); s.start(); this.musicSrc = s;
+  private pack = 0; private musicGain: GainNode | null = null;
+  setPack(n: number) { if (n === this.pack || n < 0 || n > PACKS.length) return; this.pack = n; this.tunes = ["buy", "tense", "fuse", "win", "loss", "mvp", "start"]; const k = this.musicKey; if (k) { this.playMusic(""); this.playMusic(k); } }
+  private piece(key: Piece) { if (!this.pack && this.bufs.has(`music:${key}`)) return `music:${key}`; const k = `music:${key}:${this.pack}`; if (!this.bufs.has(k)) { const d = tune(this.pack, key, 24000), b = this.ctx.createBuffer(1, d.length, 24000); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); this.bufs.set(k, b); } return k; }
+  private loud(k: Piece) { const m = this.set.music; return k === "menu" ? 0.55 * m.menu : k === "buy" ? 0.4 * m.buy : k === "tense" ? 0.7 * m.tense : k === "fuse" ? 0.55 * m.fuse : k === "start" ? 0.7 * m.buy : k === "mvp" ? 0.75 * m.mvp : 0.7 * m.end; }
+  playMusic(key: "menu" | "buy" | "tense" | "fuse" | "") {
+    if (this.musicKey === key) return; this.musicKey = key; const t = this.ctx.currentTime;
+    if (this.musicSrc && this.musicGain) { this.musicGain.gain.setTargetAtTime(0, t, 0.12); try { this.musicSrc.stop(t + 0.6); } catch { /* ignore */ } this.musicSrc = this.musicGain = null; }
+    if (!key || this.loud(key) < 0.01) return;
+    const s = this.ctx.createBufferSource(); s.buffer = this.bufs.get(this.piece(key))!; s.loop = true; const g = this.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(this.loud(key), t + (key === "tense" ? 0.4 : 1)); s.connect(g); g.connect(this.music); s.start(); this.musicSrc = s; this.musicGain = g;
   }
-  sting(key: "start" | "win" | "loss") { this.play(this.piece(key), { bus: this.music, vol: 0.7 }); }
+  sting(key: "start" | "win" | "loss" | "mvp") { this.play(this.piece(key), { bus: this.music, vol: this.loud(key), verb: 0 }); }
   setListener(x: number, y: number, z: number, yaw: number) {
-    this.listener = { x, y, z }; const l = this.ctx.listener, t = this.ctx.currentTime;
+    this.listener = { x, y, z }; if (this.echo) { this.echo.listen(x, y, z); if (this.ctx.currentTime > this.roomT) { this.roomT = this.ctx.currentTime + 0.3; this.room = this.echo.room(); this.indoor = this.room === "out" ? 0.25 : 0.7; } } const l = this.ctx.listener, t = this.ctx.currentTime;
     if (l.positionX) { l.positionX.setTargetAtTime(x, t, 0.01); l.positionY.setTargetAtTime(y, t, 0.01); l.positionZ.setTargetAtTime(z, t, 0.01); l.forwardX.setTargetAtTime(-Math.sin(yaw), t, 0.01); l.forwardY.setTargetAtTime(0, t, 0.01); l.forwardZ.setTargetAtTime(-Math.cos(yaw), t, 0.01); l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0; }
   }
-  /** Radio message in the voice of the device (nothing leaves it): click, short sentence, click. Every speaker sounds a little different. */
-  say(text: string, lang: "de" | "en", who: number) {
-    const s = typeof speechSynthesis === "undefined" ? null : speechSynthesis; if (!s || this.voice < 0.02 || this.ctx.state !== "running" || s.pending) return;
-    if (!this.voices.length) this.voices = s.getVoices(); const own = this.voices.filter((v) => v.localService && v.lang.toLowerCase().startsWith(lang)); if (!own.length) { this.voices = []; return; }
-    const u = new SpeechSynthesisUtterance(text.replace(/–/g, ",")); u.voice = own[who % own.length]; u.lang = u.voice.lang; u.volume = Math.min(1, this.voice); u.rate = 1.18 + (who % 3) * 0.05; u.pitch = 0.8 + (who * 7 % 5) * 0.08;
-    u.onstart = () => this.play("squelch", { vol: 0.35 * this.voice }); u.onend = () => this.play("squelch", { vol: 0.25 * this.voice, rate: 0.85 }); s.speak(u);
+  // ---------- radio ----------
+  private packs = new Map<string, { b: AudioBuffer; at: Record<string, [number, number]> }>(); private asked = new Set<string>(); private saying: { end: number; src: AudioBufferSourceNode[] } = { end: 0, src: [] };
+  /** Fetches the two voices of a language with the names of the places of this map. */
+  loadVoices(lang: Tongue, map: MapId) {
+    for (const v of VOICES[lang]) { const id = `${v}-${map}`; if (this.asked.has(id)) continue; this.asked.add(id);
+      void fetch(asset(`voice/${v}.json`)).then((r) => r.json()).then(async (index: Record<string, Record<string, [number, number]>>) => { for (const p of ["base", map]) if (index[p] && !this.packs.has(`${v}-${p}`)) { const b = await this.ctx.decodeAudioData(await (await fetch(asset(`voice/${v}-${p}.mp3`))).arrayBuffer()); this.packs.set(`${v}-${p}`, { b, at: index[p] }); } }).catch(() => { this.asked.delete(id); }); }
   }
-  hush() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
-  close() { this.hush(); this.stopAmbience(); void this.ctx.close(); }
+  /** A message in the fixed voice of the team: click, the pieces one after another, click. While somebody speaks, only urgent things come through. */
+  say(text: string, lang: Tongue, squad: 0 | 1, who: number, map: MapId): string[] | null {
+    const t = this.ctx.currentTime, v = VOICES[lang][squad], from = [this.packs.get(`${v}-base`), this.packs.get(`${v}-${map}`)], find = (k: string) => from.find((p) => p && Object.hasOwn(p.at, k)); if (!from[0] || this.voice < 0.02 || this.ctx.state !== "running" || t < this.saying.end) return null;
+    const l = cut(text, (k) => !!find(k), lang); if (!l) return null; const rate = 0.96 + (who * 7 % 5) * 0.022, src: AudioBufferSourceNode[] = []; let at = t + 0.07; this.play("squelch", { vol: 0.35, bus: this.talk, verb: 0 });
+    for (const k of l) { const p = find(k)!, [a, d] = p.at[k], s = this.ctx.createBufferSource(); s.buffer = p.b; s.playbackRate.value = rate; s.connect(this.talk); s.start(at, a, d); src.push(s); at += d / rate + 0.03; }
+    this.saying = { end: at, src }; const e = this.ctx.createBufferSource(), g = this.ctx.createGain(); e.buffer = this.bufs.get("squelch")!; e.playbackRate.value = 0.85; g.gain.value = 0.25; e.connect(g); g.connect(this.talk); e.start(at); src.push(e); return l;
+  }
+  hush() { for (const s of this.saying.src) try { s.stop(); } catch { /* over */ } this.saying = { end: 0, src: [] }; }
+  // ---------- recordings ----------
+  /** Replaces the stand-ins by the recordings, the weapons of the match first. */
+  async loadSounds() {
+    if (this.asked.has("snd")) return; this.asked.add("snd");
+    try { const index = await (await fetch(asset("snd/index.json"))).json() as Record<string, Record<string, [number, number]>>; for (const [file, at] of Object.entries(index)) { const b = await this.ctx.decodeAudioData(await (await fetch(asset(`snd/${file}.mp3`))).arrayBuffer()), d = b.getChannelData(0), first = Math.min(...Object.values(at).map((v) => v[0])); let lead = d.findIndex((v) => Math.abs(v) > 0.02) / b.sampleRate - first; if (lead < 0.004 || lead > 0.08) lead = 0; // some browsers leave the start-up gap of the MP3 in
+      for (const [k, [a0, n]] of Object.entries(at)) { const a = a0 + lead; const o = this.ctx.createBuffer(1, Math.ceil(n * b.sampleRate), b.sampleRate); o.copyToChannel(d.subarray(Math.floor(a * b.sampleRate), Math.floor(a * b.sampleRate) + o.length), 0); this.bufs.set(k, o); if (k.startsWith("gun:")) { const w = k.split(":")[1]; this.rest = this.rest.filter((x) => x !== w); this.bufs.delete(`shot:${w}:0`); this.bufs.delete(`shot:${w}:1`); } } } } catch { this.asked.delete("snd"); }
+  }
+  close() { this.hush(); this.stopAmbience(); void this.ctx.close().catch(() => {}); }
 }

@@ -180,7 +180,7 @@ export const MOVE = {
   // air: only 0.76 m/s in the wished direction, but quickly – that is what makes bending a jump work
   airAccel: 12, airWish: 0.76, jumpCap: 1.1, jumpVel: 7.67, gravity: 20.32, jumpCost: 24, landCost: 13, staminaRest: 60, landTime: 0.35, duckLift: 0.3,
   eye: 1.65, eyeCrouch: 1.15, height: 1.82, heightCrouch: 1.3, radius: 0.32, step: 0.55, fallSafe: 4.5, fallDmgPerM: 11,
-  tagSlow: 0.45, tagTime: 0.5, waterSlow: 0.62, waterDepth: 0.45, stepHear: 22, crouchTime: 0.14, duckCost: 0.28, duckRest: 0.45, duckSlow: 2.5, climb: 3.4,
+  tagSlow: 0.45, tagTime: 0.5, waterSlow: 0.62, waterDepth: 0.45, crouchTime: 0.14, duckCost: 0.28, duckRest: 0.45, duckSlow: 2.5, climb: 3.4,
 };
 /** How much a hit slows the victim down, by weapon. */
 export const TAG: Record<Kind, number> = { pistol: 0.35, smg: 0.4, shotgun: 0.5, rifle: 0.5, sniper: 0.6, mg: 0.55, knife: 0.3, shock: 0.6 };
@@ -258,7 +258,9 @@ export const HITBOX: { trunk: [Zone, "head" | "torso" | "hips", P3, P3, number][
 /** What a bullet of strength 1 gets through, in metres. Crates and doors of metal are hollow. A wall costs damage by its share of that depth. */
 export const SOLID = { concrete: 0.35, brick: 0.45, plaster: 0.7, wood: 2.2, metal: 1.15, grate: 2.5, glass: 3, water: 1.2, rail: 9 } as const;
 export const PIERCE = { /** damage lost on every wall, and additionally on one that is as thick as possible */ entry: 0.12, depth: 0.6, /** strength used up at least */ cost: 0.12, /** what is left behind a body */ flesh: 0.6 };
-export const RELOAD = { /** key held this long = quiet */ hold: 0.2, /** speed of quiet reloading */ quiet: 0.62, /** share of the time after which the old magazine is out */ out: 0.28, loudHear: 11, quietHear: 2.5 };
+/** How far a sound carries, in metres. The same for everybody: bots hear by it, and the speakers fall silent at it. */
+export const HEAR = { step: 22, water: 28.6, ladder: 17.6, jump: 12, land: 16, reload: 11, reloadQuiet: 2.5, shot: 140, shotQuiet: 26, shock: 16, bomb: 14, nade: 40, throw: 15, bounce: 22, knife: 12, cock: 12, scope: 8, /** farther shots do not bother a bot */ bots: 60 };
+export const RELOAD = { /** key held this long = quiet */ hold: 0.2, /** speed of quiet reloading */ quiet: 0.62, /** share of the time after which the old magazine is out */ out: 0.28, loudHear: HEAR.reload, quietHear: HEAR.reloadQuiet };
 export const SCOPE = { /** seconds until a raised telescope is exact, spread without it (long range), share of the spread through the small telescope of a rifle */ settle: 0.17, hip: 4.5, rifle: 0.6 };
 /** Second functions: time to screw the silencer on or off and what it changes; three shots per burst. */
 export const FN = { silencer: { time: 2.2, spread: 1.35, kick: 1.3 }, burst: { shots: 3, gap: 0.055, pause: 0.42, spread: 1.6 } };

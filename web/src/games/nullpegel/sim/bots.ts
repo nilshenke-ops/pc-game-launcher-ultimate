@@ -1,9 +1,10 @@
 // NULLPEGEL – bots. They only ever write the same Input a human produces, and they only know what they saw or heard.
-import { BLAST, BOT_LEVELS, GRENADES, MODE_EDGE, SIDE_EDGE, THROW, WEAPONS } from "./data";
+import { HEAR, BLAST, BOT_LEVELS, GRENADES, MODE_EDGE, SIDE_EDGE, THROW, WEAPONS } from "./data";
 import type { BotLevel, GrenadeId, WeaponId } from "./data";
 import { findPath } from "./map";
 import type { Way } from "./nav";
 import { Game, emptyInput } from "./game";
+import { Chatter } from "./chatter";
 import { headOf } from "./skeleton";
 import type { Player, Side } from "./game";
 
@@ -36,6 +37,7 @@ export class BotDirector {
   /** Site the defending bots know the resonator to be at (heard or seen by one of them, then called out). */ private resAt = false; private resCall = 0;
   /** What each team knows by its own eyes and by radio (a call takes a moment). */ private calls: { squad: 0 | 1; id: number; x: number; z: number; y: number; at: number; res: boolean }[] = []; private known: [Map<number, { x: number; z: number; y: number; t: number }>, Map<number, { x: number; z: number; y: number; t: number }>] = [new Map(), new Map()];
   private wave = { at: 0, site: "", go: 0 }; private utilT = [0, 0]; private dead = new Set<number>(); private shifted = 0;
+  private chat: Chatter | null = null;
   roundSeen = -1; bought = -1; liveSeen = -1; stats = { stuck: 0, repaths: 0 };
   constructor(g: Game, level: BotLevel) { this.g = g; this.level = level; for (const p of g.players) if (p.bot) this.brains.set(p.id, new Brain(p, level)); }
 
@@ -65,7 +67,7 @@ export class BotDirector {
       else { const h = [...this.brains.values()].find((b) => b.p.alive && g.side(b.p) === 0 && Math.hypot(b.p.x - g.res.x, b.p.z - g.res.z) < 26); if (h) { this.resCall = g.time + 0.8; g.radio(h.p, `Ich höre den Resonator bei ${g.res.site}!`, `I can hear the resonator at ${g.res.site}!`); } }
     }
     for (const o of g.orders.splice(0)) this.order(o);
-    this.news();
+    this.news(); this.chat ??= new Chatter(g); this.chat.update((p) => { const b = this.brains.get(p.id); return b ? g.players.filter((q) => q.alive && g.enemies(p, q) && g.time - (b.lastSeen.get(q.id) ?? -9) < 0.2) : []; }, this.plans.atk);
     for (const b of this.brains.values()) {
       const p = b.p;
       if (!p.alive) { b.order = null; p.input = { ...emptyInput(), yaw: p.yaw, pitch: p.pitch }; b.target = -1; b.path = []; continue; }
@@ -365,11 +367,11 @@ export class BotDirector {
       const src = s.id >= 0 ? g.byId(s.id) : null;
       if (src && !g.enemies(p, src)) continue;
       if (s.id === -3 && g.side(p) === 1) continue; // own resonator beeps
-      const d = Math.hypot(s.x - p.x, s.z - p.z); if (d > s.r) continue;
+      const d = Math.hypot(s.x - p.x, s.z - p.z); const far = Math.min(s.r, HEAR.bots); if (d > far) continue;
       const fuzz = 1.5 + d * 0.12, key = s.id >= 0 ? s.id : -100 - Math.floor(s.x);
       const prev = b.mem.get(key);
       if (!prev || !prev.seen || t - prev.t > 0.5) b.mem.set(key, { x: s.x + (g.r() - 0.5) * fuzz, z: s.z + (g.r() - 0.5) * fuzz, t, seen: false });
-      if (d < s.r * 0.7 && t > b.lookUntil && g.r() < 0.5) { b.lookAt = { x: s.x, z: s.z }; b.lookUntil = t + 1.2; }
+      if (d < far * 0.7 && t > b.lookUntil && g.r() < 0.5) { b.lookAt = { x: s.x, z: s.z }; b.lookUntil = t + 1.2; }
     }
     for (const [k, m] of b.mem) if (t - m.t > 8) b.mem.delete(k);
   }
