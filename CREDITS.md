@@ -41,3 +41,7 @@ Modelle, Texturen, Musik und Geräusche entstehen im Programm selbst. Es liegen 
 | Englisch | das Echo | Aufnahmen von [LibriVox](https://librivox.org) (`en_US-norman-medium`) | gemeinfrei |
 
 Neu erzeugen: `web/scripts/gezeitenwerk-stimmen.py de` und `… en`.
+
+## Ortsnamen (Angemeldete Geräte)
+
+`web/public/geo/places-dach.txt`: Orte in Deutschland, Österreich und der Schweiz aus [GeoNames](https://www.geonames.org/), Lizenz CC BY 4.0. Gekürzt auf Name, gerundete Lage und Einwohnerzahl; einzelne englische Namen durch die deutschen ersetzt.

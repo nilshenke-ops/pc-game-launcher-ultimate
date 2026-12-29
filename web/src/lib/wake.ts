@@ -5,6 +5,7 @@
 // Honest states: "sent" only means the FRITZ!Box sent the wake packet. Whether Windows starts is seen from the FRITZ!Box (device active in the
 // home network) and from the PC itself (it reports to the cloud and reconnects).
 
+import { deviceNameNow, ownDevice } from "./device-id";
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson, client } from "./rpc";
 import { session } from "./design-account";
@@ -49,10 +50,7 @@ const accountNow = () => { const s = session(); return s?.cloud ? s.user : ""; }
 function scope() { const u = accountNow(); if (u !== owner) { owner = u; stopWatch(); publish({ ...EMPTY }); } return u; }
 if (typeof window !== "undefined") window.addEventListener("pgl-account", () => { const before = owner; if (scope() !== before && owner) void loadAccess(); });
 
-export const deviceLabel = () => {
-  const ua = navigator.userAgent, os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows-PC" : /Mac/.test(ua) ? "Mac" : t("Gerät");
-  const b = /Edg\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : ""; return b ? `${os} (${b})` : os;
-};
+export const deviceLabel = () => { const d = ownDevice(), app = d.auto?.app; return app ? `${deviceNameNow()} (${app})` : deviceNameNow(); };
 /** What this device proves itself with – made here, one per account, gone when signing out. Without the cloud's yes it opens nothing. */
 const DEVICE_KEY = "pgl.wake.device";
 const secrets = () => readJson<Record<string, string>>(DEVICE_KEY) ?? {};
@@ -245,7 +243,7 @@ export function wakeLabel(s: WakeState, online: boolean, signedIn: boolean): { k
   if (s.phase === "connecting") return { key: "connecting", text: t("Verbindung wird hergestellt") };
   if (canWakePc()) return s.phase === "failed" ? { key: "unreachable", text: t("PC nicht erreichbar") } : { key: "off", text: t("PC ausgeschaltet") };
   if (!signedIn) return { key: "unavailable", text: t("Nicht angemeldet") };
-  if (!s.access) return { key: "unavailable", text: s.accessError ? (/falsch/i.test(s.accessError) ? t("Anmeldung abgelaufen") : t("Cloud nicht erreichbar")) : t("Wird geprüft …") };
+  if (!s.access) return { key: "unavailable", text: s.accessError ? (/falsch/i.test(s.accessError) ? t("Dieses Gerät neu anmelden") : t("Cloud nicht erreichbar")) : t("Wird geprüft …") };
   if (s.access.state === "blocked" || s.access.state === "wait") return { key: "unavailable", text: s.access.state === "wait" ? t("Wartet auf Freigabe") : t("Dieses Gerät ist nicht freigegeben") };
   if (!s.configured) return { key: "unavailable", text: t("Noch nicht eingerichtet") };
   if (s.phase === "failed") return { key: "unreachable", text: t("PC nicht erreichbar") };

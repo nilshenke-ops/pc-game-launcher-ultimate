@@ -800,6 +800,16 @@ Seite: /wake
 Stichworte: wecken ohne cloud ohne konto wlan heimnetz wake on lan app mac adresse gruppe laptop nas fernseher symbol startbildschirm
 Widgets für den Startbildschirm (Nexus-App ab 1.2.0): Gerät antippen → „Widget auf den Startbildschirm“. Steuerung → Geräte wecken: schaltet PC, Laptop, Fernseher oder NAS direkt im WLAN ein, ohne Cloud, Konto oder FRITZ!Box-Einrichtung. Das Signal sendet die Nexus-App für Android (ab 1.1.0), weil Browser das nicht dürfen; im Browser steht dort „Nexus-App laden“. Dein PC trägt sich selbst ein, sobald er einmal verbunden war; andere Geräte über „+ Gerät“ mit Name und MAC-Adresse. Mit IP-Adresse siehst du an/aus, mit Gruppe gibt es „Alle wecken“, im Gerät „Symbol auf den Startbildschirm“. Das Handy muss im selben WLAN sein. Fürs iPhone und für unterwegs: „PC einschalten“ über die FRITZ!Box.
 
+## Gerät neu anmelden oder weiteres Gerät anmelden (Code statt Passwort)
+Seite: /settings?s=connection
+Stichworte: alte anmeldung neu anmelden passwort falsch obwohl richtig code anmelden weiteres gerät handy anmelden ohne passwort anmeldung abgelaufen
+Auf einem angemeldeten Gerät (z. B. am PC): Einstellungen → Verbindung & Geräte → „Weiteres Gerät anmelden“ zeigt einen Code für zehn Minuten. Auf dem anderen Gerät „Mit Code anmelden“ tippen und eingeben. Steht dort „alte Anmeldung gespeichert“, ist das Konto in Ordnung, nur dieses Gerät muss einmal neu angemeldet werden.
+
+## Angemeldete Geräte (wer benutzt mein Konto)
+Seite: /settings?s=connection
+Stichworte: angemeldete geräte wie viele geräte konto wo ort standort online abmelden aussperren handy verloren gerät entfernen
+Einstellungen → Verbindung & Geräte → „Angemeldete Geräte“ zeigt Anzahl, Name, Ort und letzte Nutzung aller Geräte des eigenen Cloud-Kontos. Der Ort ist aus der Internetadresse geschätzt; mit „Genauen Ort anzeigen“ (eigenes Gerät antippen) bestimmt das Gerät den Ortsnamen selbst, die Koordinaten bleiben darauf. Fremdes Gerät: antippen → „Gerät abmelden“ oder „Alle anderen abmelden“. Bei Verlust zusätzlich das Passwort ändern.
+
 ## Automatisch verbinden im WLAN ohne Cloud
 Seite: /settings?s=connection
 Stichworte: automatisch verbinden ohne cloud gleiches konto wlan handy pc direkt nexus app findet pc nicht

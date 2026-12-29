@@ -1,5 +1,5 @@
 import { CheckCircle2, Link2, LogOut, Monitor, MonitorSmartphone, Plus, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { client, exitDemo, forgetPc, HOSTED, isActivePc, savedPcs, serverUrl } from "../lib/rpc";
 import { wsToPcAddress } from "../lib/address";
@@ -41,7 +41,7 @@ import { DevicePairScreen } from "./Pair";
 
 /** "Verbinden" in the navigation: connection status when logged in, otherwise QR code / code entry for the PC. */
 export default function Connect() {
-  const conn = useConn();
+  const conn = useConn(), [params] = useSearchParams();
 
   if (client.demo) {
     return (
@@ -53,7 +53,9 @@ export default function Connect() {
     );
   }
 
-  if (conn.auth === "ok" || conn.me || client.credentials) {
+  // A scanned QR code always counts – also when a PC is already saved here.
+  const scanned = !!params.get("code") && !conn.me?.isLocal;
+  if (!scanned && (conn.auth === "ok" || conn.me || client.credentials)) {
     const online = conn.phase === "online" && conn.auth === "ok";
     return (
       <div className="stack connect-panel">
@@ -63,7 +65,7 @@ export default function Connect() {
             <h1>{online ? t("PC verbunden") : t("PC gerade nicht erreichbar")}</h1>
             <p className="muted">
               {online ? t("Verbunden mit „{pc}“ ({how}).", { pc: conn.hello?.info.pcName ?? "", how: conn.hello?.transport === "relay" ? t("Über Relay") : t("direkt") })
-                : t("Dieses Gerät ist gekoppelt. Sobald der PC an ist, verbindet sich die App automatisch.")}
+                : t("Sobald der PC an ist, verbindet sich die App automatisch.")}
             </p>
             {HOSTED && <code>{wsToPcAddress(serverUrl())}</code>}
             <div className="row" style={{ justifyContent: "center" }}>

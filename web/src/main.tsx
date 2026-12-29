@@ -11,6 +11,7 @@ import "./lib/prefs";
 import "./lib/state";
 import { captureAdminToken, captureHandoff, client, demoRequested } from "./lib/rpc";
 import { startCloudSync } from "./lib/cloud-sync";
+import { startDeviceReports } from "./lib/account-devices";
 import { startTapTracking } from "./lib/last-tap";
 import { startTapFx } from "./lib/tap-fx";
 import { startAccountToPc } from "./lib/account-to-pc";
@@ -53,7 +54,7 @@ void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
 // The small windows of the Windows companion (island, overlay, desktop widgets) normally start from widget.html; should one still open
 // the full app, it does not poll the cloud too – that is the main window's job, once.
 const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
-if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startCloudSync(); startAccountToPc(); }
+if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startDeviceReports(); startCloudSync(); startAccountToPc(); }
 startTapTracking();
 startTapFx();
 startLocalAiIfKeys();

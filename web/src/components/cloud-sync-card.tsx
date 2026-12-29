@@ -11,6 +11,7 @@ import { describeSync, diagnoseCloud, flushOps, type CheckLine, linkPcNow, pullN
 import { session } from "../lib/design-account";
 import { Banner, Button, Card, Modal } from "./ui";
 import { AccountPanel } from "./design-profile";
+import { LoginStale } from "./hand-code";
 import { connView } from "../lib/conn-state";
 
 interface PcCloud { linked: boolean; user: string | null; state: string; lastPushAt: string | null; lastOkAt: string | null; lastError: string | null; conflicts: string[]; link?: { enabled: boolean; state: string; lastError: string | null; connectedAt: string | null } | null }
@@ -83,7 +84,7 @@ export function CloudSyncCard() {
           {pcOnline && !isLocal && link && !link.enabled && <p className="tiny muted" style={{ margin: 0 }}>{t("Ein- und Ausschalten geht nur direkt am PC.")}</p>}
         </div>
         {s.pending > 0 && <Banner kind="info">{t("{n} Änderung(en) von diesem Gerät warten darauf, in die Cloud zu kommen. Sie werden automatisch gesendet, sobald die Verbindung da ist – nichts geht verloren.", { n: s.pending })}</Banner>}
-        {s.error && <Banner kind="warn">{/falsch/i.test(s.error) ? <>{t("Dein Cloud-Passwort stimmt auf diesem Gerät nicht mehr. Alles andere geht weiter – für die Cloud melde dich einmal neu an.")}<br /><Button size="sm" variant="primary" onClick={() => setLoginOpen(true)}>{t("Neu anmelden")}</Button></> : s.error}</Banner>}
+        {s.error && <Banner kind="warn">{/falsch/i.test(s.error) ? <><LoginStale /></> : s.error}</Banner>}
         {loginOpen && createPortal(<Modal title={t("Anmelden oder registrieren")} onClose={() => setLoginOpen(false)}><AccountPanel onDone={() => setLoginOpen(false)} /></Modal>, document.body)}
         {pcOnline && pc.data && (
           <div className="stack-sm">

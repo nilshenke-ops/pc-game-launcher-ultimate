@@ -51,7 +51,7 @@ test("Einstellungen: Kategorien, Suche mit Alltagswörtern springt zur Einstellu
 
 test("Einstellungen: Einfach/Erweitert blendet nur aus, Suche nach erweiterter Einstellung schaltet sie sichtbar", async ({ page }) => {
   await open(page, "/settings?s=connection");
-  await expect(page.locator(".card", { hasText: "Lokales Netzwerk (WLAN)" })).toBeVisible();
+  await expect(page.locator(".card", { hasText: "Adressen im Heimnetz" })).toBeVisible();
   // Simple is the default: the own-relay card is hidden, and the page says so.
   await expect(page.getByText(/Einstellungen für Fortgeschrittene sind ausgeblendet/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /Eigener Server/ })).toHaveCount(0);

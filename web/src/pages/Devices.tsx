@@ -7,6 +7,7 @@ import { t } from "../lib/i18n";
 import { useConn, useRpc, toast } from "../lib/hooks";
 import { relTime, dateTime } from "../lib/format";
 import type { PairedDevice } from "../lib/types";
+import { AccountDevicesCard } from "../components/account-devices-card";
 import { KeepAccess } from "../components/keep-access";
 import { Banner, Button, Card, confirmDialog, Empty, Field, Loadable, Modal, OfflineState, PageHead } from "../components/ui";
 
@@ -38,6 +39,7 @@ export default function Devices() {
     <>
       <PageHead eyebrow={t("System")} title={t("Geräte & Verbindungen")} text={t("Alle gekoppelten Smartphones, Tablets und Browser. Entfernte Geräte verlieren sofort den Zugriff.")}
         actions={conn.me?.isLocal && <Link to="/pair" className="btn primary"><Link2 size={17} />{t("Gerät koppeln")}</Link>} />
+      <div className="stack" style={{ marginBottom: "var(--gap, 18px)" }}><AccountDevicesCard /></div>
       {!conn.me ? <OfflineState /> : <div className="stack">
         <Card title={t("Diese Sitzung")} icon={conn.me?.isLocal ? <Laptop size={18} /> : <Smartphone size={18} />}>
           <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>

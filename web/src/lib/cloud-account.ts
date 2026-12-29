@@ -119,6 +119,7 @@ function fail(message: string): never { throw new Error(message); }
 /** Clear German words for the answers the API gives; the server's own text is the detail. */
 function answerError(a: Answer, status: number): string {
   switch (a.error) {
+    case "code-wrong": return t("Der Code stimmt nicht oder ist abgelaufen.");
     case "unauthorized": return t("Benutzername oder Passwort falsch.");
     case "conflict": return t("Diesen Benutzernamen gibt es schon – bitte anmelden.");
     case "rate-limited": return t("Zu viele Versuche – bitte kurz warten und noch mal probieren.");
@@ -129,7 +130,7 @@ function answerError(a: Answer, status: number): string {
   }
 }
 
-async function post(action: "register" | "login" | "load" | "save" | "delete" | "rekey", body: Record<string, unknown>): Promise<Answer> {
+async function post(action: "register" | "login" | "load" | "save" | "delete" | "rekey" | "handtake", body: Record<string, unknown>): Promise<Answer> {
   const base = cloudApi();
   if (!base) fail(t("Cloud ist für diese App noch nicht eingerichtet."));
   if (typeof fetch !== "function") fail(t("Dieser Browser kann keine Verbindung zur Cloud aufbauen."));
@@ -153,6 +154,9 @@ export async function cloudRegister(user: string, key: string, blob: string) {
   if (blob.length > MAX_BLOB) fail(t("Die Kontodaten sind zu groß für die Cloud (Hintergrundbild verkleinern)."));
   await post("register", { user, key, blob });
 }
+
+/** The sealed login keys behind a one-time code (lib/handover.ts). */
+export async function cloudHandTake(id: string): Promise<string> { const a = await post("handtake", { id }) as Answer & { box?: string }; if (typeof a.box !== "string") fail(t("Der Code stimmt nicht oder ist abgelaufen.")); return a.box!; }
 
 export async function cloudLogin(user: string, key: string) {
   await post("login", { user, key });

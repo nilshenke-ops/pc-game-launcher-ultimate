@@ -35,3 +35,7 @@ werden nicht benutzt.
 OpenGuessr (© PaulPlay GmbH) wird nur auf Klick unverändert von openguessr.com in einem Rahmen geladen; Code oder Daten von
 dort sind hier nicht enthalten. Dessen Bedingungen (Stand 22.12.2026) erlauben das Einbinden nicht ausdrücklich, verbieten es
 aber auch nicht. Wünscht der Anbieter es nicht, wird `web/src/pages/minigames/WorldSites.tsx` entfernt.
+
+## Ortsnamen (Angemeldete Geräte)
+
+`web/public/geo/places-dach.txt`: Orte in Deutschland, Österreich und der Schweiz aus [GeoNames](https://www.geonames.org/), Lizenz CC BY 4.0. Gekürzt auf Name, gerundete Lage und Einwohnerzahl; einzelne englische Namen durch die deutschen ersetzt.

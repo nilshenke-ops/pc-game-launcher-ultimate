@@ -69,7 +69,7 @@ test("Widget „Geräte wecken“ auf der Startseite und fürs Handy", async ({ 
   const a = await open(page, "#/wake", true);
   await page.getByRole("button", { name: /Gerät$/ }).first().click(); const dlg = page.getByRole("dialog"); await dlg.getByLabel("Name", { exact: true }).fill("Fernseher"); await dlg.getByLabel("MAC-Adresse").fill("a483e75d104c"); await dlg.getByRole("button", { name: "Speichern" }).click();
   await expect.poll(() => a.sent.filter((q) => q.do === "devices").at(-1)?.list?.map((x) => x.name)).toEqual(["Fernseher"]);   // the widgets on the phone get the list
-  await page.locator(".lan-row .lan-main").first().click(); await dlg.getByRole("button", { name: "Widget auf den Startbildschirm" }).click(); await expect.poll(() => a.sent.find((q) => q.do === "widget")?.device).toBeTruthy(); await dlg.getByRole("button", { name: "Abbrechen" }).click();
+  await page.locator(".wake-hero-name").click(); await dlg.getByRole("button", { name: "Widget auf den Startbildschirm" }).click(); await expect.poll(() => a.sent.find((q) => q.do === "widget")?.device).toBeTruthy(); await dlg.getByRole("button", { name: "Abbrechen" }).click();
   await page.goto(`${HOSTED_SITE}/#/`); const w = page.locator(".wake-widget"); await w.scrollIntoViewIfNeeded(); await expect(w.getByText("Fernseher")).toBeVisible(); await w.getByRole("button", { name: "Fernseher einschalten" }).click();
   await expect.poll(() => a.sent.find((q) => q.do === "wake")).toMatchObject({ mac: "A4:83:E7:5D:10:4C" }); await page.screenshot({ path: test.info().outputPath("home.png") });
 });

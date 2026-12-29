@@ -108,6 +108,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { id: "island-look", label: "Aussehen der Insel", cat: "island", to: S("island"), words: "insel augen farbe größe position aussehen" },
   { id: "island-widgets", label: "Widgets im Bereich „PC“", cat: "island", to: S("island"), words: "insel widgets kacheln" },
   // Verbindung & Geräte
+  { id: "account-devices", label: "Angemeldete Geräte", cat: "connection", to: S("connection"), words: "konto geräte anzahl verbunden ort standort abmelden wer ist angemeldet handy pc online" },
+  { id: "lan-link", label: "Im WLAN ohne Cloud verbinden", cat: "connection", to: S("connection"), words: "automatisch direkt ohne cloud gleiches konto app" },
   { id: "lan", label: "Im WLAN erreichbar", cat: "connection", to: S("connection"), words: "wlan wifi handy tablet netzwerk lan erreichbar verbinden" },
   { id: "port", label: "Port", cat: "connection", to: S("connection"), words: "port 8787 netzwerk" },
   { id: "tailscale", label: "Unterwegs mit Tailscale", cat: "connection", to: S("connection"), words: "unterwegs fernzugriff vpn tailscale" },

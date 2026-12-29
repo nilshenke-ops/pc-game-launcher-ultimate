@@ -29,7 +29,8 @@ import { activePreset, applyPreset, presetChanges, PERF_PRESETS, withPerf, type 
 import { TailscaleCard } from "../components/tailscale-card";
 import { DataCenter } from "../components/data-center";
 import { setStatusPill, useStatusPill } from "../lib/status-pill";
-import { DirectCard, mayReach, saveReach } from "../components/direct-card";
+import { ConnectionTop } from "../components/direct-card";
+import { AccountDevicesCard } from "../components/account-devices-card";
 import { CloudSyncCard } from "../components/cloud-sync-card";
 import { setUserName, useUserName } from "../components/home-showcase";
 
@@ -76,8 +77,8 @@ export default function SettingsPage() {
           {section === "audio" && <Hub items={AUDIO_HUB} />}
           {section === "jarvis" && <Hub items={JARVIS_HUB} />}
           {section === "island" && <><IslandSettingsCard /><Hub items={ISLAND_HUB} /></>}
-          {section === "connection" && <><Connection /><TransferSettings /><Hub items={DEVICES_HUB} /></>}
-          {section === "cloud" && <><AccountSettings /><DirectCard /><CloudSyncCard /><Hub items={CLOUD_HUB} /><Backup /></>}
+          {section === "connection" && <><ConnectionTop /><AccountDevicesCard /><Connection /><TransferSettings /><Hub items={DEVICES_HUB} /></>}
+          {section === "cloud" && <><AccountSettings /><AccountDevicesCard /><CloudSyncCard /><Hub items={CLOUD_HUB} /><Backup /></>}
           {section === "privacy" && <><Security /><Privacy /></>}
           {section === "performance" && <Performance />}
           {section === "advanced" && <Advanced />}
@@ -478,11 +479,8 @@ function Connection() {
     <Loadable loading={s.loading} error={s.error} onRetry={s.reload}>
       {s.data?.restartRequired && <Banner kind="warn" title={t("Neustart erforderlich")}>{t("Port oder WLAN-Zugriff wurden geändert. Bitte den Companion neu starten (Infobereich → Beenden, dann neu öffnen).")}</Banner>}
       {s.data?.webStartError && <Banner kind="error">{s.data.webStartError}</Banner>}
-      <DirectCard />
-      <Card title={t("Lokales Netzwerk (WLAN)")} icon={<Globe size={18} />}>
+      <Card title={t("Adressen im Heimnetz")} icon={<Globe size={18} />}>
         <div className="stack">
-          <Switch checked={!!set?.lanAccess} disabled={!mayReach(conn)} onChange={(v) => void saveReach({ lanAccess: v }, conn).then(() => s.reload())} label={t("Im WLAN erreichbar")} hint={t("Smartphones und Tablets im selben Netzwerk können die Web-App öffnen. Aus = nur dieser PC. Es werden keine Router-Ports geöffnet.")} />
-          <Switch checked={set?.cloudLink !== false} disabled={!mayReach(conn)} onChange={(v) => void saveReach({ cloudLink: v }, conn).then(() => s.reload())} label={t("Unterwegs über die Cloud erreichbar")} hint={t("Gekoppelte Geräte finden den PC in jedem Netz über die Cloud – ohne Tailscale, ohne Konto, ohne Portfreigabe. Die Cloud leitet nur weiter; angemeldet wird Ende-zu-Ende mit der Kopplung.")} />
           <Field label={t("Port")} hint={t("Standard 8787. Änderung wird nach Neustart wirksam.")}>
             <div className="row nowrap"><input className="input" type="number" min={1024} max={65535} value={f.port} disabled={!isLocal} onChange={(e) => setF({ ...f, port: +e.target.value })} style={{ maxWidth: 140 }} />
               {isLocal && <Button onClick={() => s.save({ port: f.port }, true)}>{t("Übernehmen")}</Button>}</div>

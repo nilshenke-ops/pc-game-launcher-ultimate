@@ -175,6 +175,7 @@ function Gate() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/room" element={<RoomPage />} />
           <Route path="/games" element={<Library kind="game" />} />
+          <Route path="/library" element={<Navigate to="/games" replace />} />
           <Route path="/programs" element={<Library kind="program" />} />
           <Route path="/quick" element={<QuickActions />} />
           <Route path="/soundboard" element={<Soundboard />} />
@@ -186,7 +187,7 @@ function Gate() {
           <Route path="/hotkeys" element={<Hotkeys />} />
           <Route path="/history" element={<History />} />
           <Route path="/devices" element={<Devices />} />
-          <Route path="/pair" element={pcLoggedIn ? <PairAdmin /> : <Connect />} />
+          <Route path="/pair" element={pcLoggedIn && (conn.me?.isLocal || !/[?&]code=/.test(loc.search)) ? <PairAdmin /> : <Connect />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/profile" element={<ProfilePage />} />
           {/* old address: written as an expression so the "every page is described" test counts only real pages */}

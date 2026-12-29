@@ -113,7 +113,7 @@ test("Wecken ohne Cloud: in der Nexus-App direkt ins WLAN – Liste, Gruppen, St
   };
   const ANDROID = devices["Pixel 7"].userAgent, sent = (p: typeof page) => p.evaluate(() => (window as unknown as { sent: { do: string; mac?: string; macs?: string; count: number }[] }).sent);
   const { page, ctx } = await open(true, ANDROID);
-  const row = (n: string) => page.locator(".lan-row", { hasText: n }), dlg = page.getByRole("dialog");
+  const row = (n: string) => page.locator(".lan-row, .wake-hero", { hasText: n }), dlg = page.getByRole("dialog");
   await expect(row("PC")).toContainText("Aus", { timeout: 30_000 });                                     // there by itself, without typing
   await row("PC").getByRole("button", { name: /einschalten/ }).click(); await expect(row("PC")).toContainText("Wird eingeschaltet"); expect(await sent(page)).toMatchObject([{ do: "wake", mac: "AA:BB:CC:DD:EE:01", count: 5 }]);
   await page.evaluate(() => (window as unknown as { on: Set<string> }).on.add("192.168.178.40")); await expect(row("PC")).toContainText("An · 7 ms", { timeout: 12_000 });
@@ -128,8 +128,8 @@ test("Wecken ohne Cloud: in der Nexus-App direkt ins WLAN – Liste, Gruppen, St
   // another account on the same phone does not see the list
   await page.evaluate(() => { localStorage.setItem("pgl.designAccount", JSON.stringify({ user: "anna", auth: "cd".repeat(32), enc: btoa("y".repeat(32)), cloud: true, savedAt: 1 })); localStorage.setItem("pgl.cache.wol.info", "null"); }); await page.goto(`${HOSTED_SITE}/#/wake`); await page.reload(); await expect(page.getByText("Noch kein Gerät")).toBeVisible({ timeout: 30_000 }); await expect(page.getByText("Fernseher", { exact: true })).toHaveCount(0);
   await ctx.close();
-  const web = await open(false, ANDROID); await expect(web.page.getByRole("link", { name: "Nexus-App laden" })).toBeVisible({ timeout: 30_000 }); await expect(web.page.locator(".lan-power").first()).toBeDisabled();
-  await web.page.goto(`${HOSTED_SITE}/#/control`); await expect(web.page.locator(".wake-card").getByRole("link", { name: "Neu anmelden" })).toBeVisible({ timeout: 20_000 }); await web.page.screenshot({ path: test.info().outputPath("lan-web.png") }); await web.ctx.close();
+  const web = await open(false, ANDROID); await expect(web.page.getByRole("link", { name: "Nexus-App laden" })).toBeVisible({ timeout: 30_000 }); await expect(web.page.locator(".wake-hero-go").first()).toBeDisabled();
+  await web.page.goto(`${HOSTED_SITE}/#/control`); await expect(web.page.locator(".wake-card").getByRole("button", { name: "Mit Code anmelden" })).toBeVisible({ timeout: 20_000 }); await web.page.screenshot({ path: test.info().outputPath("lan-web.png") }); await web.ctx.close();
 });
 
 test("Begleiter: wol.info liefert die Netzwerkadapter mit MAC-Adresse und ehrliche Prüfungen (ohne Windows: „unbekannt“, nie „geht“)", async () => {

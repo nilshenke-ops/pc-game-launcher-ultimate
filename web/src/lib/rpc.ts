@@ -4,6 +4,7 @@ import { t } from "./i18n";
 import { clearCaches } from "./offline-cache";
 import { outdatedCompanionMessage } from "./conn-state";
 import { outbox, QUEUEABLE } from "./outbox";
+import { deviceNameNow } from "./device-id";
 import { startLanLink, type LanSocket } from "./lan-link";
 
 export const PROTOCOL_VERSION = 1;
@@ -671,7 +672,7 @@ class Client {
     if (handoff && !admin && !this.credentials) {
       try {
         const standalone = typeof matchMedia !== "undefined" && matchMedia("(display-mode: standalone)").matches;
-        const r = await this.call<{ deviceId: string; token: string }>("pairing.handoff", { code: handoff, deviceName: `${platformName()} (${standalone ? t("App") : new URL(location.href).host})`.slice(0, 40), platform: platformName() });
+        const r = await this.call<{ deviceId: string; token: string }>("pairing.handoff", { code: handoff, deviceName: `${deviceNameNow()} (${standalone ? t("App") : new URL(location.href).host})`.slice(0, 40), platform: platformName() });
         writeJson(CRED_KEY, { deviceId: r.deviceId, token: r.token, pcName: hello.info?.pcName });
         askPersistentStorage();
       } catch (e) {
@@ -684,7 +685,7 @@ class Client {
     const acc = !admin && !this.credentials && this.status.auth !== "revoked" ? readJson<{ user?: string; enc?: string }>(ACCOUNT_KEY) : null;
     if (acc?.user && acc.enc && (this.via === "lan" || (hello.info?.account && hello.info.account === accountMark(acc.user)))) {
       try {
-        const r = await this.call<{ deviceId: string; token: string }>("pairing.account", { user: acc.user, proof: loginProof(acc.enc, hello.nonce), deviceName: `${platformName()} (${t("Konto")})`.slice(0, 40), platform: platformName() });
+        const r = await this.call<{ deviceId: string; token: string }>("pairing.account", { user: acc.user, proof: loginProof(acc.enc, hello.nonce), deviceName: `${deviceNameNow()} (${t("Konto")})`.slice(0, 40), platform: platformName() });
         writeJson(CRED_KEY, { deviceId: r.deviceId, token: r.token, pcName: hello.info?.pcName });
         askPersistentStorage();
         this.emit("account-paired", hello.info?.pcName);

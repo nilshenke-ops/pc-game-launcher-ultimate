@@ -4,6 +4,27 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.285.0 – 2026-12-29
+
+### Neu
+- „Angemeldete Geräte“: Einstellungen → Verbindung & Geräte, Cloud & Sync und die Seite „Geräte“ zeigen, wie viele Geräte dein Konto benutzen, welche es sind, wo sie sind und wann sie zuletzt da waren, zum Beispiel „Pixel 10 in Scharnebeck“. Modell und Browser erkennt die Seite selbst. Nur dein Konto sieht die Liste.
+- Der Ort ist zuerst aus der Internetadresse geschätzt. Mit „Genauen Ort anzeigen“ bestimmt das Gerät selbst den Ortsnamen (Deutschland, Österreich, Schweiz); die Koordinaten bleiben auf dem Gerät. In der Nexus-App ab 1.3.0.
+- Ein Gerät oder alle anderen aus der Ferne abmelden.
+- „Mit Code anmelden“: Ein angemeldetes Gerät zeigt unter „Weiteres Gerät anmelden“ einen Code, damit kommt das neue Gerät ohne Passwort ins Konto. Er gilt zehn Minuten und nur einmal.
+
+### Verbessert
+- Verbindung & Geräte: oben steht auf einen Blick, ob und auf welchem Weg Handy und PC verbunden sind. Darunter alle Wege als Schalter in einer Karte.
+- Geräte wecken: Dein PC steht groß oben, mit Status und einem Knopf zum Einschalten.
+- Gekoppelte und freigegebene Geräte tragen den erkannten Namen statt nur „Android“.
+
+### Behoben
+- Die Meldung „Dein Cloud-Passwort wurde geändert“ erschien auch, wenn nur auf dem Gerät eine alte Anmeldung gespeichert war. Das Gerät versucht jetzt zuerst, sich mit dem gemerkten Passwort selbst neu anzumelden. Sonst steht dort, was los ist, mit Knöpfen zum direkten Neuanmelden.
+- QR-Code auf einem schon bekannten Gerät neu scannen: Statt „Dieses Gerät ist gekoppelt“ läuft die Verbindung jetzt direkt durch. Gilt der alte Zugang noch, ist auch keine Bestätigung am PC nötig.
+- Ging der PC aus, während die Seite im WLAN offen war, konnte sie auf der Fehlerseite des Browsers hängen bleiben. Sie wartet jetzt, bis der PC wieder antwortet, und verbindet sich dann selbst.
+- Die Benachrichtigung „Start fehlgeschlagen“ öffnete eine Seite, die es nicht gibt.
+- „Neu anmelden“ führte auf eine Seite ohne Anmeldefeld.
+- Eine abgelehnte Anmeldung wird nicht mehr alle paar Sekunden wiederholt.
+
 ## 3.283.0 – 2026-12-29
 
 ### Neu

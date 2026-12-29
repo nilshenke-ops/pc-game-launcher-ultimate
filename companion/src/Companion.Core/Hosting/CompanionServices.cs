@@ -392,7 +392,7 @@ public sealed class CompanionServices : IAsyncDisposable
         {
             History.RecordLaunch(item, result, by);
             if (result.Ok) Sessions.Boost();
-            if (!result.Ok) Notifications.Push("launch-failed:" + item.Id, Severity.Error, $"Start fehlgeschlagen: {item.Name}", result.Message, "/library");
+            if (!result.Ok) Notifications.Push("launch-failed:" + item.Id, Severity.Error, $"Start fehlgeschlagen: {item.Name}", result.Message, "/games");
         };
 
         Sessions.Started += (item, at) =>
