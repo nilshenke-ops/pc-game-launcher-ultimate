@@ -219,6 +219,7 @@ export async function runWakeTest(how: "shutdown" | "hibernate"): Promise<void> 
 
 /** The start by voice or chat: does it when allowed, otherwise says the next step. */
 export async function wakeByVoice(): Promise<string> {
+  if (wakeRunning()) return t("Der PC startet schon. In ein bis zwei Minuten sollte er da sein.");
   if (canWakePc()) { await sendWake(); return state.phase === "failed" ? state.error ?? t("Das hat nicht geklappt.") : t("Startsignal gesendet. In ein bis zwei Minuten sollte dein PC da sein."); }
   if (!accountNow()) return t("Dafür musst du mit deinem Cloud-Konto angemeldet sein.");
   const a = await loadAccess(); if (!a) return state.accessError ?? t("Die Cloud antwortet gerade nicht.");
@@ -229,6 +230,9 @@ export async function wakeByVoice(): Promise<string> {
   if (a.state !== "ok") return t("Dieses Gerät darf den PC noch nicht einschalten. Frag die Freigabe unter Steuerung → PC-Steuerung an.");
   await sendWake(); return state.phase === "failed" ? state.error ?? t("Das hat nicht geklappt.") : t("Startsignal gesendet. In ein bis zwei Minuten sollte dein PC da sein.");
 }
+
+/** Is a start on its way right now? */
+export const wakeRunning = () => ["sending", "sent", "booting", "connecting"].includes(state.phase);
 
 /** The PC is back (seen by the page): the start is over. */
 export function wakeDone() { if (state.phase !== "idle" && state.phase !== "testing") { stopWatch(); publish({ phase: "idle", sentAt: null, error: null }); } }

@@ -105,7 +105,15 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
     const { gamingIntent } = await import("./gaming-intel");
     const gi = pt || ci || chi || di || pfi || lke ? null : gamingIntent(part);
     const { researchIntent } = await import("./gaming-research");
-    const ri = pt || ci || gi || chi || di || pfi || lke ? null : researchIntent(part);
+    let ri = pt || ci || gi || chi || di || pfi || lke ? null : researchIntent(part);
+    // "Erzähl mir etwas über …" that turns out not to be a game: the AI answers it like every other question.
+    let found: import("./gaming-research").ResearchReply | null = null;
+    if (ri) {
+      const { researchAnswer } = await import("./gaming-research");
+      for (let i = 0; !ctx.online && client.status.phase === "connecting" && i < 40; i++) await new Promise((res) => setTimeout(res, 100));
+      found = await researchAnswer(ri, ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo));
+      if (found.miss) { ri = null; found = null; }
+    }
     const setup = pt || ci || gi || ri || chi || di || pfi || lke ? null : setupReply(part, getPrefs(), navItems());
     // A question ("Was ist ein Creeper in Minecraft?") is not an order to open a page.
     const site = setup || pt || ci || gi || ri || chi || di || pfi || lke || lk?.kind === "question" ? null : siteIntent(part);
@@ -155,12 +163,9 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
       r = { text: a.text, ok: a.ok };
       a.sources.forEach((x) => sources.add(x));
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...(a.navigate ?? []).map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
-    } else if (ri) {
+    } else if (ri && found) {
       // Research on request: Steam (through the PC), speedrun.com, FreeToGame, Microsoft Store / Wikipedia.
-      const { researchAnswer } = await import("./gaming-research");
-      for (let i = 0; !ctx.online && client.status.phase === "connecting" && i < 40; i++) await new Promise((res) => setTimeout(res, 100));
-      const online = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
-      const a = await researchAnswer(ri, online);
+      const a = found;
       r = { text: a.text, ok: a.ok };
       a.sources.forEach((x) => sources.add(x));
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...(a.navigate ?? []).map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
@@ -218,7 +223,7 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
       buttons.push(...b.reply.actions);
       b.reply.sources.forEach((x) => sources.add(x));
     } else if (ctx.online) {
-      const res = await client.call<{ conversationId: string; reply: AssistantReply & { actions: (AssistantAction & { auto?: boolean })[] }; jarvis?: boolean }>("assistant.ask", { conversationId, text: part, jarvis: session, engine: ctx.engine, requestId: ctx.requestId, ...(ctx.direct ? { direct: true } : {}) });
+      const res = await client.call<{ conversationId: string; reply: AssistantReply & { actions: (AssistantAction & { auto?: boolean })[] }; jarvis?: boolean }>("assistant.ask", { conversationId, text: part, jarvis: session, engine: ctx.engine, requestId: ctx.requestId, ...(ctx.direct ? { direct: true } : {}), ...((await import("./web-lookup")).webPermission() === "never" ? { noWeb: true } : {}) });
       conversationId = res.conversationId;
       res.reply.sources.forEach((s) => sources.add(s));
       costSum += res.reply.costUsd ?? 0;

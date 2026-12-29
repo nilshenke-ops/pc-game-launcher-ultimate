@@ -1,5 +1,6 @@
 // "ElevenLabs-Stimme" for JARVIS – optional, off until switched on. The key is typed in at the PC itself only (never on a phone) and
 // stays on the PC; only stock voices of the service can be chosen; the PC counts the characters against a monthly limit.
+import { setTtsEngine, ttsEngine } from "../lib/jarvis-voice";
 import { useState, useSyncExternalStore } from "react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
@@ -59,7 +60,7 @@ export function ElevenSettings() {
                 <input type="range" min={0} max={100} step={5} value={st.volume} className="grow" aria-label={t("Lautstärke der ElevenLabs-Stimme")} onChange={(e) => void save({ volume: Number(e.target.value) })} /><span>{st.volume} %</span></label>
               <label className="row" style={{ gap: 8 }}><span style={{ minWidth: 90 }}>{t("Monatslimit")}</span>
                 <input className="input" type="number" min={1000} max={200000} step={1000} value={st.monthlyChars} aria-label={t("Monatslimit in Zeichen")} style={{ maxWidth: 140 }} onChange={(e) => { const n = Number(e.target.value); if (n >= 1000 && n <= 200000) void save({ monthlyChars: n }); }} /><span className="muted">{t("Zeichen")}</span></label>
-              <Switch checked={st.enabled} disabled={!st.voiceId || busy === "save"} onChange={(v) => void save({ enabled: v })} label={t("ElevenLabs-Stimme benutzen")}
+              <Switch checked={st.enabled} disabled={!st.voiceId || busy === "save"} onChange={(v) => void save({ enabled: v }).then(() => { if (v) setTtsEngine("eleven"); else if (ttsEngine() === "eleven") setTtsEngine("auto"); })} label={t("ElevenLabs-Stimme benutzen")}
                 hint={st.voiceId ? t("Mit „Probe hören“ kannst du sie ausprobieren.") : t("Erst eine Stimme wählen.")} />
               {atPc && <Button size="sm" variant="ghost" onClick={() => void save({ key: "" }, t("Schlüssel entfernt"))}>{t("Schlüssel entfernen")}</Button>}
             </div>

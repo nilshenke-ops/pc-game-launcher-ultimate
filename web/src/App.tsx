@@ -64,7 +64,7 @@ const PlayPage = lazyRetry(() => import("./pages/Play"));
 const WorldsPage = lazyRetry(() => import("./pages/Worlds"));
 const BuildsPage = lazyRetry(() => import("./pages/Builds"));
 const FriendsPage = lazyRetry(() => import("./pages/Friends"));
-const MediaPage = lazyRetry(() => import("./pages/Media"));
+const MediaPage = lazyRetry(() => import("./pages/MediaAlbum"));
 const StudioPage = lazyRetry(() => import("./pages/Studio"));
 const InfosPage = lazyRetry(() => import("./pages/Infos"));
 const InsightsPage = lazyRetry(() => import("./pages/Insights"));

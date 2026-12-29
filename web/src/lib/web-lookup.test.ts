@@ -89,9 +89,9 @@ describe("Nachschlagen", () => {
     const { f } = fakeFetch({ "terraria.wiki.gg": [{ title: "Moon Lord", text: "The Moon Lord is a Hardmode, post-Lunatic Cultist boss." }] });
     const a = await lookupAnswer(lookupIntent("Wer ist der Moon Lord in Terraria?")!, f);
     expect(a.text).toContain("Quelle auf Englisch");
+    expect(webPermission()).toBe("always");      // looks by itself; "ask" and "never" can be chosen
+    setWebPermission("ask");
     expect(webPermission()).toBe("ask");
-    setWebPermission("always");
-    expect(webPermission()).toBe("always");
   });
   it("Skyrim: mehrere Quellen, die beste gewinnt – Spieler-Antwort bei „stärkste Waffe“", async () => {
     const { f, calls } = fakeFetch({

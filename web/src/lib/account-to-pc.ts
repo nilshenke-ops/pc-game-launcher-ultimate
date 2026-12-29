@@ -5,7 +5,7 @@ import { memorySettings } from "./memory-config";
 import { hasStoredLocalAiKeys, loadedLocalAi, whenLocalAiReady } from "./local-ai";
 import { queueCloudOp } from "./cloud-sync";
 import { session } from "./design-account";
-import { readJson, writeJson } from "./rpc";
+import { client, readJson, writeJson } from "./rpc";
 
 const SENT_KEY = "pgl.toPc.sent";
 interface Sent { memory?: string; keys?: Record<string, string> }
@@ -36,9 +36,35 @@ export function sendAccountToPc(force = false): number {
     queueCloudOp("ai.set", { provider, key: e.key, ...(provider !== "openrouter" ? { attested: e.attested } : {}) });
     keys[provider] = fp; n++;
   }
+  // The web search keys (Tavily, Serper) take the same way.
+  for (const [p, key] of Object.entries(bundle?.search ?? {})) {
+    const provider = "search:" + p, fp = fingerprint(provider + "\u0000" + key);
+    if (!key || (!force && keys[provider] === fp)) continue;
+    queueCloudOp("ai.set", { provider, key }); keys[provider] = fp; n++;
+  }
   mine.keys = keys;
   all[acct.user] = mine;
   writeJson(SENT_KEY, all);
+  return n;
+}
+
+/**
+ * The same without the cloud: connected to the PC, it gets the keys of this account that it does not have yet, sealed with the device key.
+ * Only for devices that may manage the PC; a key that is set there already stays.
+ */
+export async function handKeysToPc(): Promise<number> {
+  if (!session() || client.demo || client.status.phase !== "online" || client.status.auth !== "ok" || !client.status.me?.permissions?.includes("admin")) return 0;
+  const bundle = loadedLocalAi()?.exportKeyBundle(); if (!bundle) return 0;
+  const ai = await client.call<{ providers: { id: string; keySet: boolean }[] }>("ai.status"), as = await client.call<{ search?: { providers?: { id: string; keySet: boolean }[] } }>("assistant.status");
+  const has = new Set([...ai.providers.filter((p) => p.keySet).map((p) => p.id), ...(as.search?.providers ?? []).filter((p) => p.keySet).map((p) => "search:" + p.id)]);
+  let n = 0;
+  const give = async (provider: string, key: string, more: object = {}) => {
+    if (has.has(provider)) return;
+    const sealed = client.sealSecret("ai.key:" + provider, key); if (!sealed && !client.status.me?.isLocal) return;
+    await client.call("ai.set", { provider, ...(sealed ? { sealed } : { key }), ...more }); n++;
+  };
+  for (const [p, e] of Object.entries(bundle.providers)) if (e) await give(p, e.key, p === "openrouter" ? {} : { attested: e.attested });
+  for (const [p, key] of Object.entries(bundle.search)) if (key) await give("search:" + p, key);
   return n;
 }
 
@@ -46,11 +72,13 @@ let timer: number | undefined;
 /** Sends after a short pause whenever the keys or the memory settings change, the account changes, or the app starts. */
 export function startAccountToPc() {
   const soon = (ms = 2500) => { window.clearTimeout(timer); timer = window.setTimeout(() => {
-    const send = () => { try { sendAccountToPc(); } catch { /* the next change tries again */ } };
+    const send = () => { try { sendAccountToPc(); } catch { /* the next change tries again */ } void handKeysToPc().catch(() => undefined); };
     // Keys kept on this device: open them first (the key module loads only where keys exist).
     if (!loadedLocalAi() && hasStoredLocalAiKeys()) void whenLocalAiReady().then(send, send); else send();
   }, ms); };
   for (const ev of ["pgl-keys", "pgl-memory-config"]) window.addEventListener(ev, () => soon());
   window.addEventListener("pgl-account", () => soon(4000));
+  let on = false;
+  client.subscribe(() => { const now = client.status.phase === "online" && client.status.auth === "ok"; if (now && !on) soon(3000); on = now; });
   soon(6000);
 }

@@ -297,6 +297,7 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
   const snap = useLocalAi();
   const [keys, setKeys] = useState<Record<LocalProvider, string>>({ openrouter: "", groq: "", cerebras: "", mistral: "", sambanova: "" });
   const [pass, setPass] = useState("");
+  const account = session()?.user ?? null, title = account ? t("Schlüssel in deinem Konto") : t("Schlüssel ohne PC");
   const keep = false;   // keys sealed with the device key need no "keep unlocked in this tab"
   const [attest, setAttest] = useState<Record<LocalProvider, boolean>>({ openrouter: true, groq: false, cerebras: false, mistral: false, sambanova: false });
   const [busy, setBusy] = useState<string | null>(null);
@@ -334,9 +335,9 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
     return <p className="tiny muted">{t("Schlüssel ohne PC gehen nur auf der Website im Internet (https) – nicht auf der Seite, die dein PC im WLAN ausliefert.")}</p>;
   }
   return (
-    <section className="fas-card aim-card" id="aim-local" aria-label={t("Schlüssel ohne PC")}>
-      <b>{t("Schlüssel ohne PC")}</b>
-      <p className="tiny muted">{t("Dein Schlüssel wird einmal eingegeben und danach auf diesem Gerät verschlüsselt gespeichert – mit einem Schlüssel, der fest an dieses Gerät gebunden ist. Kein Passwort, kein „Gesperrt“: Er ist bei jedem Öffnen sofort bereit und wird nur an den eigenen Dienst geschickt. Es gelten dieselben Kostenregeln wie am PC (nur kostenlose Modelle, Höchstpreis 0, kein Aufladen). Sicherer ist der PC: Ist er verbunden, benutzt JARVIS dessen Schlüssel.")}</p>
+    <section className="fas-card aim-card" id="aim-local" aria-label={title}>
+      <b>{title}</b>
+      <p className="tiny muted">{account ? t("Einmal eintragen, überall da: Die Schlüssel gehören zu deinem Konto „{n}“. Jedes Gerät, auf dem du dich damit anmeldest, hat sie sofort – auch wenn der PC aus ist oder die Cloud nicht antwortet. Sie werden auf deinem Gerät verschlüsselt, bevor sie ins Konto kommen. Lesen kann sie nur, wer sich mit deinem Konto anmeldet.", { n: account }) : t("Dein Schlüssel wird einmal eingegeben und danach auf diesem Gerät verschlüsselt gespeichert – mit einem Schlüssel, der fest an dieses Gerät gebunden ist. Kein Passwort, kein „Gesperrt“: Er ist bei jedem Öffnen sofort bereit und wird nur an den eigenen Dienst geschickt. Es gelten dieselben Kostenregeln wie am PC (nur kostenlose Modelle, Höchstpreis 0, kein Aufladen). Sicherer ist der PC: Ist er verbunden, benutzt JARVIS dessen Schlüssel.")}</p>
       {online && <p className="tiny">{t("Hier eingerichtete und entsperrte Schlüssel übertragen sich automatisch (versiegelt) an den verbundenen PC, sobald er sie noch nicht hat.")}</p>}
       {anyLocked && (
         <div id="aim-unlock" className="aim-unlock" role="group" aria-label={t("Schlüssel entsperren")}>

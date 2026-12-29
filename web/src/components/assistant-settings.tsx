@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Cpu, Download, Grid3x3, KeyRound, RefreshCw, Sparkles } from "lucide-react";
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
+import { localAi } from "../lib/local-ai";
+import { session } from "../lib/design-account";
 import { toast, useConn } from "../lib/hooks";
 import { Banner, Button, Card, Field, Modal, Segmented, Switch } from "../components/ui";
 import { formatCost } from "../lib/assistant";
@@ -166,6 +168,12 @@ const SEARCH_GUIDE: Record<string, { url: string; label: string; hint: string; f
 };
 SEARCH_GUIDE.brave = { url: "https://api-dashboard.search.brave.com", label: "api-dashboard.search.brave.com", hint: "BSA…", field: "braveKey", keyProp: "braveKey", step: "Brave: Konto anlegen, API-Schlüssel erzeugen (beginnt mit „BSA“). Brave gibt jeden Monat 5 $ Gratis-Guthaben (≈ 1000 Suchen) und kann dafür eine Karte zur Missbrauchs-Prüfung verlangen.", can: "Kann: eigener, unabhängiger Suchindex – gut für Nachrichten, Ergebnisse und Tabellen. Nur nutzen, wenn du ohnehin ein Brave-Konto mit Karte hast. Geht nur über den PC." };
 SEARCH_GUIDE.searxng = { url: "https://docs.searxng.org", label: "docs.searxng.org", hint: "https://suche.example.org", field: "searxUrl", keyProp: "searxUrl", step: "SearXNG: eine eigene oder vertrauenswürdige Instanz (ohne Schlüssel, ohne Kosten). Adresse eintragen; die Instanz muss JSON-Ausgabe erlauben (settings.yml → search.formats → json).", can: "Kann: bündelt mehrere Suchmaschinen, ganz ohne Schlüssel – dafür brauchst du einen eigenen Server oder eine Instanz, die JSON erlaubt (die meisten öffentlichen sperren das). Geht nur über den PC." };
+/** Typed at the PC, but it belongs to the account: Tavily and Serper keys also go (encrypted) into the account, so every signed-in device can use them. */
+async function toAccount(id: string, key: string) {
+  if (id !== "tavily" && id !== "serper") return;
+  try { const m = await localAi(); if (session() && m.localAiSupported() && m.deviceKeysSupported()) await m.saveLocalSearchKey(id, key); } catch { /* the PC has it – the account copy is only a convenience */ }
+}
+
 function WebSearchCard({ st, atPc, save }: { st: Status; atPc: boolean; save: (p: Record<string, unknown>, ok?: string) => Promise<void> }) {
   const ws = st.search;
   const [keys, setKeys] = useState<Record<string, string>>({});
@@ -188,7 +196,7 @@ function WebSearchCard({ st, atPc, save }: { st: Status; atPc: boolean; save: (p
               <p className="tiny aim-can"><b>{t("Wofür?")}</b> {t(g.can)}</p>
               <p className="tiny muted">{t(g.step)} <a href={g.url} target="_blank" rel="noopener noreferrer">{g.label}</a></p>
               {atPc ? (
-                <form className="row" onSubmit={(e) => { e.preventDefault(); if (v.trim()) void save({ [g.keyProp]: v.trim(), ...(p.id === "brave" ? { braveAcknowledged: true } : {}) }, t("Schlüssel gespeichert")).then(() => setKeys((k) => ({ ...k, [p.id]: "" }))); }}>
+                <form className="row" onSubmit={(e) => { e.preventDefault(); if (v.trim()) void save({ [g.keyProp]: v.trim(), ...(p.id === "brave" ? { braveAcknowledged: true } : {}) }, t("Schlüssel gespeichert")).then(() => { void toAccount(p.id, v.trim()); setKeys((k) => ({ ...k, [p.id]: "" })); }); }}>
                   {p.id === "brave" && (
                     <label className="aim-check"><input type="checkbox" checked={!!ack || !!p.acknowledged} onChange={(e) => { setAck(e.target.checked); if (!e.target.checked && p.acknowledged) void save({ braveAcknowledged: false }, t("Brave ausgeschaltet")); }} />
                       <span className="tiny">{t("Ich bestätige: Ich nutze bei Brave nur die monatlichen Gratis-Credits und lade nichts auf (kein Auto-Aufladen).")}</span></label>
@@ -199,7 +207,7 @@ function WebSearchCard({ st, atPc, save }: { st: Status; atPc: boolean; save: (p
                   <Button type="submit" icon={<KeyRound size={16} />} disabled={!v.trim() || (p.id === "brave" && !ack && !p.acknowledged)}>{t("Speichern")}</Button>
                   {p.keySet && <Button variant="danger" onClick={() => void save({ [g.keyProp]: "" }, t("Schlüssel entfernt"))}>{t("Schlüssel löschen")}</Button>}
                 </form>
-              ) : <p className="small muted">{p.keySet ? t("Ein Websuche-Schlüssel ist auf dem PC gespeichert.") : t("Den Websuche-Schlüssel trägst du direkt am PC ein – er verlässt den PC nie.")}</p>}
+              ) : <p className="small muted">{p.keySet ? t("Ein Websuche-Schlüssel ist auf dem PC gespeichert.") : p.id === "tavily" || p.id === "serper" ? t("Trag ihn in der KI-Verwaltung unter „Schlüssel in deinem Konto“ ein – der PC bekommt ihn von selbst.") : t("Den Websuche-Schlüssel trägst du direkt am PC ein – er verlässt den PC nie.")}</p>}
             </div>
           );
         })}

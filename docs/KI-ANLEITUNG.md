@@ -7,9 +7,13 @@ JARVIS fragt kostenlose KI-Dienste in dieser Reihenfolge: **OpenRouter → Groq 
 **JARVIS-Seite → Karte „KI-Verwaltung“ → Anbieter „OpenRouter“ → „Einrichten“ → Feld „OpenRouter-Schlüssel“ → „Speichern & testen“.**
 Dasselbe geht in der Dynamic Island: Reiter **JARVIS** → ganz unten „KI-Verwaltung“. Auf dem iPad, dem iPhone und am Windows-PC sieht es gleich aus.
 
+## Einmal eintragen, überall da (seit 3.290.0)
+
+Angemeldet mit deinem Konto heißt die Karte in der KI-Verwaltung **„Schlüssel in deinem Konto“**. Dort eingetragene Schlüssel (KIs, ElevenLabs, Tavily, Serper) werden auf dem Gerät verschlüsselt und ins Konto gelegt. Jedes Gerät, auf dem du dich anmeldest, hat danach eine eigene Kopie und braucht dafür weder PC noch Cloud. Die Cloud speichert nur den verschlüsselten Block und kann ihn nicht lesen. Der PC bekommt fehlende KI- und Suchschlüssel von selbst, damit JARVIS dort auch arbeiten kann.
+
 ## Auf dem iPad (oder iPhone)
 
-1. Der Windows-PC muss an sein, und die Website muss mit ihm verbunden sein (Verbinden-Seite, QR-Code). Die Schlüssel werden auf dem PC gespeichert – nie auf dem iPad.
+1. Der Windows-PC muss an sein, und die Website muss mit ihm verbunden sein (Verbinden-Seite, QR-Code). Mit Konto ist der PC nicht nötig, siehe oben.
 2. Den Schlüssel kannst du auch im WLAN direkt vom Handy eintragen: Er wird im Browser mit dem Geheimnis deines gekoppelten Geräts versiegelt und erst am PC entschlüsselt – im Netz ist er nicht lesbar.
 3. **OpenRouter** (empfohlen, zuerst):
    - Öffne openrouter.ai/keys, melde dich an (kostenlos, keine Karte nötig), tippe „Create Key“ und kopiere den Schlüssel (beginnt mit `sk-or-`).

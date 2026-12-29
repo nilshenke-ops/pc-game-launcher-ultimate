@@ -70,7 +70,7 @@ public static class MemoryIntents
         return null;
     }
 
-    static readonly Regex Delete = new(@"\b(lösch\w*|loesch\w*|entfern\w*|vergiss)\b.*\b(notiz|notizen|erinnerung|gedächtnis|gedaechtnis|memory)\b|\b(notiz|erinnerung)\b.*\b(lösch\w*|loesch\w*|entfern\w*)\b", O);
+    static readonly Regex Delete = new(@"\b(lösch\w*|loesch\w*|entfern\w*|vergiss)\b.*\b(notiz|notizen|erinnerung|gedächtnis|gedaechtnis|memory)\b|\b(notiz|erinnerung)\b.*\b(lösch\w*|loesch\w*|entfern\w*)\b|^\s*(?:(?:hey\s+)?jarvis[,:]?\s+)?(?:bitte\s+)?vergiss\s+(?:bitte\s+)?(?:alles|was|das)\b.*\b(?:über|ueber|von|zu)\b", O);
     public static bool IsDeleteRequest(string text) => Delete.IsMatch(text);
 
     static readonly Regex Worth = new(@"^(?:ich\s+(?:habe|hab|bin|wohne|spiele|baue|plane|will|möchte|moechte|mag|arbeite|nutze|benutze)\b|heute\s+habe\s+ich\b|gestern\s+habe\s+ich\b|mein(?:e|en|em|er)?\s+[\p{L}\d -]+\s+(?:ist|sind|hat|läuft|laeuft)\b)", O);

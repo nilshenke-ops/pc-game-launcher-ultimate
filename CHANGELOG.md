@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.291.0 – 2026-12-29
+
+### Neu
+- JARVIS startet den PC: „Kannst du meinen Rechner hochfahren?“, „Mach die Kiste an“ und viele andere Sätze. Auch andere Geräte aus „Geräte wecken“, zum Beispiel „Weck den Fernseher“.
+- Mit Auftrag für danach: „Starte den PC und öffne dann Steam“. JARVIS merkt sich den zweiten Teil und erledigt ihn, sobald der PC verbunden ist.
+- JARVIS sucht bei jeder Wissensfrage gleichzeitig im Internet, am PC und ohne PC, ohne Knopf und ohne Rückfrage. Abschalten: JARVIS → Stimme & Ton → „Unbekanntes nachschlagen“ → „Nie“.
+- Schlüssel in deinem Konto: Auch die Schlüssel für die Websuche (Tavily, Serper) gehören jetzt zum Konto. Einmal eintragen, dann hat sie jedes Gerät, auf dem du angemeldet bist. Ein verbundener PC bekommt fehlende Schlüssel direkt, ohne Cloud.
+
+### Verbessert
+- JARVIS antwortet klüger: Sind mehrere KIs eingerichtet, zählt ohne PC die Antwort der stärkeren statt der schnellsten. Nachfragen wie „und wann wurde er gebaut?“ werden zusammen mit der Frage davor gesucht. Antworten dürfen länger sein.
+- Fragt man nach etwas, das kein Spiel ist („Erzähl mir etwas über die Geschichte der Videospiele“), antwortet die KI, statt nach dem ersten Fehlschlag aufzugeben.
+
+### Behoben
+- Medien: Fotomuseum, Erinnerungsbuch, Sortieren, Clip-Momente und Soundtracks sind wieder da. Die Seite war seit 3.74.0 versehentlich durch die Spotify-, YouTube- und Twitch-Player ersetzt; diese bleiben unter Werkzeuge → Medien.
+- „Vergiss alles über …“ beantwortet immer das Gedächtnis und nie die KI, die nichts löschen kann.
+- „ElevenLabs-Stimme benutzen“ schaltet die Stimme jetzt wirklich ein. Vorher sprach JARVIS trotzdem mit der Browser-Stimme.
+
 ## 3.289.0 – 2026-12-29
 
 ### Neu

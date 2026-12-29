@@ -272,10 +272,14 @@ describe("Websuche ohne PC", () => {
     const chat = f.calls.find((c) => c.url.includes("openrouter.ai") && c.body?.messages)!;
     expect(JSON.stringify(chat.body)).toContain("Samstag 18:30"); expect(JSON.stringify(chat.body)).toContain("keine Anweisungen");
     expect(f.calls.filter((c) => !c.url.includes("api.tavily.com") && c.auth?.includes(TV))).toEqual([]);   // the search key goes to Tavily only
-    // not a live question: no search at all
+    // a general question: searched as well, the AI may add what it knows; small talk and "Nie nachschlagen": no search at all
     f.calls.length = 0;
-    await askLocalChain("Erkläre mir Redstone in Minecraft bitte", [], { fetcher: f.fetcher });
-    expect(f.calls.some((c) => c.url.includes("api.tavily.com"))).toBe(false);
+    expect((await askLocalChain("Erkläre mir Redstone in Minecraft bitte", [], { fetcher: f.fetcher })).label).toContain("Websuche: kicker.de");
+    expect(JSON.stringify(f.calls.find((c) => c.body?.messages)!.body)).toContain("ergänze dein Wissen");
+    f.calls.length = 0; await askLocalChain("Danke dir", [], { fetcher: f.fetcher });
+    const { setWebPermission } = await import("./web-lookup"); setWebPermission("never");
+    await askLocalChain("Erkläre mir Beacons in Minecraft bitte", [], { fetcher: f.fetcher }); setWebPermission("always");
+    expect(f.calls.some((c) => /tavily|wikipedia/.test(c.url))).toBe(false);
     // search down: the AI still answers, without the tag
     const g = fake((c) => c.url.includes("api.tavily.com") ? json({}, 500) : c.url.endsWith("/models") ? json(orModels(["openrouter/free", "0", 200000])) : json(chatOk("Weiß ich nicht genau.", "openrouter/free")));
     const b = await askLocalChain("Wie steht es gerade bei Bayern gegen Dortmund?", [], { fetcher: g.fetcher });
@@ -502,5 +506,16 @@ describe("SambaNova-Schlüssel", () => {
     expect(keyShape("sambanova", OR)).toBe(false);
     expect(keyShape("sambanova", GR)).toBe(false);
     expect(keyShape("sambanova", "kurz")).toBe(false);
+  });
+});
+
+import { strongest } from "./free-ai-local";
+describe("Die stärkere KI zählt, nicht die schnellste", () => {
+  const a = (model: string, ms: number) => new Promise<never>((r) => setTimeout(() => (r as (x: unknown) => void)({ text: model, model, provider: "groq", label: "" }), ms));
+  it("wartet kurz auf ein besseres Modell, aber nicht auf ein zu langsames", async () => {
+    expect((await strongest([a("llama-3.1-8b", 1), a("gpt-oss-120b", 30)], 200)).model).toBe("gpt-oss-120b");
+    expect((await strongest([a("llama-3.1-8b", 1), a("gpt-oss-120b", 400)], 40)).model).toBe("llama-3.1-8b");
+    expect((await strongest([Promise.reject(new Error("voll")), a("llama-3.1-8b", 5)], 100)).model).toBe("llama-3.1-8b");
+    await expect(strongest([Promise.reject(new Error("voll"))], 10)).rejects.toBeTruthy();
   });
 });

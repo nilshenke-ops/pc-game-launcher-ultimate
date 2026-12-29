@@ -6,14 +6,15 @@ vi.stubGlobal("window", { localStorage: local, sessionStorage: session });
 
 const queued: { method: string; params: Record<string, unknown> }[] = [];
 let acct: { user: string; cloud: boolean } | null = { user: "nils", cloud: true };
-let bundle: { providers: Record<string, { key: string; attested: boolean }> } | null = null;
+let bundle: { providers: Record<string, { key: string; attested: boolean }>; search?: Record<string, string> } | null = null;
 let memory = { path: "", enabled: true, writeEnabled: true, deleteEnabled: false, auto: "suggest" };
 vi.mock("./cloud-sync", () => ({ queueCloudOp: (method: string, params: Record<string, unknown>) => { queued.push({ method, params }); } }));
 vi.mock("./design-account", () => ({ session: () => acct }));
 vi.mock("./local-ai", () => ({ loadedLocalAi: () => ({ exportKeyBundle: () => bundle }), hasStoredLocalAiKeys: () => false, whenLocalAiReady: async () => undefined }));
 vi.mock("./memory-config", () => ({ memorySettings: () => memory }));
 
-import { sendAccountToPc } from "./account-to-pc";
+import { handKeysToPc, sendAccountToPc } from "./account-to-pc";
+import { client } from "./rpc";
 
 beforeEach(() => { local._m.clear(); queued.length = 0; acct = { user: "nils", cloud: true }; bundle = null; memory = { path: "", enabled: true, writeEnabled: true, deleteEnabled: false, auto: "suggest" }; });
 
@@ -43,5 +44,16 @@ describe("Einmal pro Konto einstellen – der PC bekommt es über das Konto", ()
     acct = { user: "nils", cloud: false }; expect(sendAccountToPc()).toBe(0);
     acct = { user: "nils", cloud: true }; expect(sendAccountToPc()).toBe(1);
     acct = { user: "anna", cloud: true }; expect(sendAccountToPc()).toBe(1);   // another account: its own state
+  });
+  it("Suchschlüssel gehen mit, und verbunden bekommt der PC fehlende Schlüssel direkt – ohne Cloud, vorhandene bleiben", async () => {
+    bundle = { providers: { groq: { key: "gsk_" + "a".repeat(30), attested: true }, openrouter: { key: "sk-or-" + "b".repeat(30), attested: true } }, search: { tavily: "tvly-" + "c".repeat(20) } };
+    expect(sendAccountToPc()).toBe(3); expect(queued.at(-1)?.params).toEqual({ provider: "search:tavily", key: "tvly-" + "c".repeat(20) });
+    const sent: { provider: string }[] = [], was = client.status;
+    const call = vi.spyOn(client, "call").mockImplementation((async (m: string, p: never) => m === "ai.status" ? { providers: [{ id: "groq", keySet: true }] } : m === "assistant.status" ? { search: { providers: [] } } : (sent.push(p), {})) as never);
+    expect(await handKeysToPc()).toBe(0);                               // not connected
+    client.status = { ...was, phase: "online", auth: "ok", me: { isLocal: true, permissions: ["admin"] } } as never;
+    expect(await handKeysToPc()).toBe(2); expect(sent.map((x) => x.provider)).toEqual(["openrouter", "search:tavily"]);
+    client.status = { ...was, phase: "online", auth: "ok", me: { isLocal: false, permissions: ["view"] } } as never; expect(await handKeysToPc()).toBe(0);   // may not manage the PC
+    client.status = was; call.mockRestore();
   });
 });

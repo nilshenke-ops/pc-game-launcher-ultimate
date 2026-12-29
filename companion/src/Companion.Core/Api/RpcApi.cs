@@ -340,7 +340,7 @@ public static class RpcApi
             var (cts, key) = s.Research.Begin(ctx.Session.PrefsKey, ctx.OptStr("requestId", 64));
             // The JARVIS island on the PC screen shows the same (local sessions only: answers never go to other devices).
             s.Rpc.Broadcast("jarvis.activity", new { phase = "busy" }, Permissions.Local);
-            try { var answer = await s.Assistant.AskAsync(ctx.Session.PrefsKey, ctx.Session.Who, ctx.OptStr("conversationId", 64), ctx.Str("text", 2000), cts.Token, jarvis: jarvis, jarvisRequested: wants, engine: ctx.OptStr("engine", 40), direct: ctx.Params.TryGetProperty("direct", out var dr) && dr.ValueKind == JsonValueKind.True);
+            try { var answer = await s.Assistant.AskAsync(ctx.Session.PrefsKey, ctx.Session.Who, ctx.OptStr("conversationId", 64), ctx.Str("text", 2000), cts.Token, jarvis: jarvis, jarvisRequested: wants, engine: ctx.OptStr("engine", 40), direct: ctx.Params.TryGetProperty("direct", out var dr) && dr.ValueKind == JsonValueKind.True, look: !(ctx.Params.TryGetProperty("noWeb", out var nw) && nw.ValueKind == JsonValueKind.True));
                 IslandAnswer(s, answer); return answer; }
             catch (OperationCanceledException) { s.Rpc.Broadcast("jarvis.activity", new { phase = "done", ok = false, text = "Abgebrochen." }, Permissions.Local); throw new RpcException("cancelled", "Abgebrochen."); }
             catch (RpcException e) { s.Rpc.Broadcast("jarvis.activity", new { phase = "done", ok = false, text = e.Message }, Permissions.Local); throw; }

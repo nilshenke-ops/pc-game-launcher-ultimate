@@ -94,8 +94,8 @@ export function isFeedback(raw: string) {
 
 const KEY = "pgl.jarvis.web";
 export type WebPermission = "ask" | "always" | "never";
-export const webPermission = (): WebPermission => { const v = readJson<string>(KEY); return v === "always" || v === "never" ? v : "ask"; };
-export const setWebPermission = (v: WebPermission) => writeJson(KEY, v === "ask" ? null : v);
+export const webPermission = (): WebPermission => { const v = readJson<string>(KEY); return v === "ask" || v === "never" ? v : "always"; };
+export const setWebPermission = (v: WebPermission) => writeJson(KEY, v === "always" ? null : v);
 
 /** Where answers to knowledge questions come from: sources (AI only on a tap), sources then the AI automatically, the AI directly. */
 const MODE_KEY = "pgl.jarvis.answerFrom";

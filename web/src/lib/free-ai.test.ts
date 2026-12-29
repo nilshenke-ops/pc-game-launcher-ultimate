@@ -35,13 +35,13 @@ describe("Freie KI ohne PC", () => {
     const h = Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? ("bot" as const) : ("user" as const), text: "x".repeat(900) + i }));
     const m = buildMessages("Frage", h);
     expect(m).toHaveLength(12);             // system + 10 + question
-    expect(m[1].content.length).toBe(700);
+    expect(m[1].content.length).toBe(901);
     expect(m[0].role).toBe("system");
     expect(m.at(-1)!.content).toBe("Frage");
   });
   it("Antworten werden zu reinem Text: kein Markup, keine Links", () => {
     expect(cleanAnswer("**Wichtig:** siehe [Seite](https://x.test/a) und https://evil.test <script>alert(1)</script>ok")).toBe("Wichtig: siehe Seite und  alert(1)ok");
-    expect(cleanAnswer("a".repeat(5000)).length).toBe(1800);
+    expect(cleanAnswer("a".repeat(5000)).length).toBe(3000);
   });
   it("Fehler werden in Sätzen erklärt: ausgelastet, Serverfehler, leer, kein Netz", async () => {
     const f = (r: () => Response | Promise<Response>) => ({ fetcher: (async () => r()) as unknown as typeof fetch });

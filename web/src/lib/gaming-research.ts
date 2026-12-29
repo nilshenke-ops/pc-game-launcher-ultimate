@@ -63,7 +63,7 @@ export function researchIntent(text: string): ResearchIntent | null {
   return null;
 }
 
-export interface ResearchReply { text: string; sources: string[]; links: { label: string; url: string }[]; navigate?: { label: string; path: string }[]; ok: boolean | null }
+export interface ResearchReply { text: string; sources: string[]; links: { label: string; url: string }[]; navigate?: { label: string; path: string }[]; ok: boolean | null; /** No such game: maybe it is not about a game at all. */ miss?: boolean }
 
 type Facts = {
   appId: number; name: string; url: string; developers: string[]; publishers: string[]; release?: string | null; comingSoon: boolean; free: boolean;
@@ -113,7 +113,7 @@ export async function researchAnswer(i: ResearchIntent, online: boolean, fetcher
         if (!online) lines.splice(1, 0, "ℹ Ohne PC – deshalb aus dem Microsoft Store bzw. Wikipedia statt Steam (Preis und Spielerzahl gibt es nur über den PC).");
         return { text: lines.join("\n"), sources: [g.source], links: [{ label: g.source.split(" ")[0], url: g.url }], ok: true };
       } catch (e) {
-        return { text: `Zu „${i.game}“ habe ich nichts Verlässliches gefunden (${(e as Error).message}).`, sources: ["JARVIS"], links: [], ok: null };
+        return { text: `Zu „${i.game}“ habe ich nichts Verlässliches gefunden (${(e as Error).message}).`, sources: ["JARVIS"], links: [], ok: null, miss: true };
       }
     }
     case "price":

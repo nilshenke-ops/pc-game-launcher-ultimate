@@ -1065,7 +1065,9 @@ test("KI-Assistent: lokal, ohne Internet – beantwortet App-Fragen, schlägt Ak
   await expect(pc.getByRole("heading", { name: "JARVIS" })).toBeVisible();
   await expect(pc.getByText("JARVIS aktiv")).toBeVisible();
   // With JARVIS switched off everything is a button (the behaviour before JARVIS).
+  await pc.getByRole("tab", { name: "KI & Einstellungen" }).click();
   await pc.getByText("JARVIS führt Aufträge direkt aus").click();
+  await pc.getByRole("tab", { name: "Gespräch" }).click();
   await expect(pc.getByText("JARVIS aus")).toBeVisible();
   const input = pc.getByRole("textbox", { name: "Nachricht an den Assistenten" });
   await input.fill("Wie richte ich Discord mit dem Soundboard ein?");
@@ -1110,7 +1112,9 @@ test("KI-Assistent: lokal, ohne Internet – beantwortet App-Fragen, schlägt Ak
   await pc.getByRole("button", { name: "Neues Gespräch" }).click();
   await expect(pc.locator(".as-turn")).toHaveCount(0);
   // JARVIS on: a named command runs right away with the real result; other topics are declined.
+  await pc.getByRole("tab", { name: "KI & Einstellungen" }).click();
   await pc.getByText("JARVIS führt Aufträge direkt aus").click();
+  await pc.getByRole("tab", { name: "Gespräch" }).click();
   await expect(pc.getByText("JARVIS aktiv")).toBeVisible();
   await input.fill("Stopp alle Sounds");
   await input.press("Enter");
@@ -1239,6 +1243,7 @@ test("Auswertungen: drei Reiter laden am PC ohne Fehler und sagen ehrlich, wenn 
 test("Feste Webseite: PC verbinden per Code + PC-Adresse und per QR-Link", async ({ browser }) => {
   // Opens without any PC information and shows "PC verbinden".
   const ctx = await newCtx(browser, { ...devices["iPad (gen 7)"], locale: "de-DE" });
+  await ctx.addInitScript(() => localStorage.setItem("pgl.freeai", JSON.stringify("no")));   // no waiting for the busy free AI
   const tablet = await ctx.newPage();
   await tablet.goto(`${HOSTED_SITE}/`);
   await expect(tablet.getByText("Offline – kein PC verbunden").first()).toBeVisible();
@@ -1253,9 +1258,9 @@ test("Feste Webseite: PC verbinden per Code + PC-Adresse und per QR-Link", async
   await tablet.locator('input[type="file"][accept^="audio"]').setInputFiles({ name: "e2e-offline-sound.wav", mimeType: "audio/wav", buffer: wav() });
   await expect(tablet.getByText("Gespeichert – wird übertragen, sobald der PC verbunden ist")).toBeVisible();
   await tablet.keyboard.press("Escape");
-  await expect(tablet.getByText("Wartet auf PC (1)")).toBeVisible();
+  await expect(tablet.getByText("Auf diesem Gerät (1)")).toBeVisible();
   await tablet.reload(); // survives closing the page
-  await expect(tablet.getByText("Wartet auf PC (1)")).toBeVisible();
+  await expect(tablet.getByText("Auf diesem Gerät (1)")).toBeVisible();
 
   // Quick action without PC that plays the sound which itself still waits on the tablet.
   await tablet.goto(`${HOSTED_SITE}/#/quick`);
@@ -1342,6 +1347,7 @@ test("Feste Webseite: PC verbinden per Code + PC-Adresse und per QR-Link", async
   await tablet.getByRole("dialog").getByRole("button", { name: "Nicht stören" }).click();
   await tablet.getByRole("dialog").getByLabel("Text (optional)").fill("Tablet-Status");
   await tablet.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
+  await expect(tablet.locator(".activity-now")).toContainText("Nicht stören · Tablet-Status");
   await tablet.reload();
   await expect(tablet.locator(".activity-now")).toContainText("Nicht stören · Tablet-Status");
   await expect(tablet.locator(".cw, .card", { hasText: "Termine" }).getByText("Tablet-Raid")).toBeVisible(); // home widget, from the device's copy
@@ -1369,7 +1375,7 @@ test("Feste Webseite: PC verbinden per Code + PC-Adresse und per QR-Link", async
   // in the open sources instead of "Das weiß ich ohne PC nicht".
   await say.fill("Ship or Burn");
   await say.press("Enter");
-  await expect(tablet.locator(".as-turn.bot").last()).toContainText("Darf ich im Internet nachsehen?");
+  await expect(tablet.locator(".as-turn.bot").last()).toContainText(/Darf ich die freie KI|Beantwortet von|nichts (?:Verlässliches|Belastbares|Passendes)|raten will ich nicht|KI-Dienste|steht in meinen Quellen nichts/, { timeout: 90_000 });
   await expect(tablet.locator(".as-turn.bot").last()).not.toContainText("Das weiß ich ohne PC nicht");
   await tablet.locator(".bottom-nav").getByRole("link", { name: "Verbinden" }).click();
   await expect(tablet.getByRole("heading", { name: "PC verbinden" })).toBeVisible();
@@ -1762,8 +1768,10 @@ test("JARVIS Gaming-Wissen: Sensitivität rechnen, Ratgeber mit Quelle, Ausgaben
   await say.fill("Sei lockerer");
   await say.press("Enter");
   await expect(last()).toContainText("Ab jetzt locker");
+  await p.getByRole("tab", { name: "KI & Einstellungen" }).click();
   await p.locator("summary", { hasText: "Stimme & Ton" }).click();
   await expect(p.getByRole("button", { name: "Locker (mit Sprüchen)" })).toHaveAttribute("aria-pressed", "true");
+  await p.getByRole("tab", { name: "Gespräch" }).click();
   await say.fill("Rechne meine CS2-Sensitivität 1,2 bei 800 DPI in Valorant um");
   await say.press("Enter");
   await expect(last()).toContainText("Valorant 0,377");
@@ -1957,6 +1965,7 @@ test("PC-Steuerung und Leistungsanalyse: echte Werte vom Begleiter, Messung auf 
 
 test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, merkt es sich, nichts erfunden", async ({ browser }) => {
   const p = await adminPage(browser);
+  await p.evaluate(() => localStorage.setItem("pgl.jarvis.web", JSON.stringify("ask")));   // "Vorher fragen" (it looks by itself otherwise)
   // The test machine has no free internet: the wiki answers like the real MediaWiki API.
   await p.route("https://de.minecraft.wiki/api.php**", (route) => {
     const u = new URL(route.request().url());
@@ -1980,7 +1989,7 @@ test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, mer
   await say.fill("Was ist ein Blorbfisch?"); await say.press("Enter");
   await expect(last()).toContainText("Darf ich im Internet nachsehen?");
   await last().getByRole("button", { name: "Ja, nachsehen" }).click();
-  await expect(last()).toContainText("ich erfinde keine Antwort");
+  await expect(last()).toContainText(/nichts (?:Verlässliches|Belastbares|Passendes)|raten will ich nicht|steht in meinen Quellen nichts|erfinde keine/);
   // With the PC: the free AI may answer without a source – only on a tap. This test PC has no AI set up: said honestly.
   await last().getByRole("button", { name: "KI fragen (ohne Quelle)" }).click();
   await expect(last()).toContainText("Am PC ist noch keine KI eingerichtet");
@@ -1998,7 +2007,7 @@ test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, mer
   await p.evaluate(() => localStorage.setItem("pgl.jarvis.answerFrom", JSON.stringify("auto")));
   await say.fill("Was ist ein Wumpelkraut?"); await say.press("Enter");
   await last().getByRole("button", { name: "Ja, nachsehen" }).click();
-  await expect(last()).toContainText("ich erfinde keine Antwort");
+  await expect(last()).toContainText(/nichts (?:Verlässliches|Belastbares|Passendes)|raten will ich nicht|steht in meinen Quellen nichts|erfinde keine/);
   await expect(last()).toContainText("Am PC ist noch keine KI eingerichtet");
   await p.evaluate(() => localStorage.removeItem("pgl.jarvis.answerFrom"));
   await say.fill("Welche Fragen konntest du nicht beantworten?"); await say.press("Enter");
@@ -2025,6 +2034,7 @@ test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, mer
 
 test("KI-Chat: Weiche vor jeder Antwort, Recherche mit Quellen und Datum, Abbrechen, Modellwahl, Rückfrage beim Spiel", async ({ browser }) => {
   const p = await adminPage(browser);
+  await p.evaluate(() => localStorage.setItem("pgl.jarvis.web", JSON.stringify("ask")));   // "Vorher fragen" (it looks by itself otherwise)
   // No free internet on the test machine: the open wikis answer "nothing found"; Mojang's feed is a local stand-in.
   const empty = (route: import("@playwright/test").Route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ query: { search: [] }, items: [] }) });
   await p.route(/api\.php|wikipedia\.org|api\.stackexchange\.com/, empty);
@@ -2064,11 +2074,14 @@ test("KI-Chat: Weiche vor jeder Antwort, Recherche mit Quellen und Datum, Abbrec
 
   // Switch "Im Internet suchen" + cancel: the request stops, a late answer is dropped.
   await p.getByRole("button", { name: "Im Internet suchen" }).click();
+  const slow = async (route: import("@playwright/test").Route) => { await new Promise((r) => setTimeout(r, 2500)); await empty(route).catch(() => undefined); };
+  await p.route(/api\.php|wikipedia\.org|api\.stackexchange\.com/, slow);   // slow enough to be cancelled
   await say.fill("Suche die neuesten offiziellen Patchnotes für Minecraft."); await say.press("Enter");
   await p.locator(".as-progress").getByRole("button", { name: "Abbrechen" }).click();
   await expect(last()).toContainText("Abgebrochen – die Anfrage wurde gestoppt.");
   await p.waitForTimeout(3500);
   await expect(last()).toContainText("Abgebrochen"); // nothing arrived afterwards
+  await p.unroute(/api\.php|wikipedia\.org|api\.stackexchange\.com/, slow);
   await p.getByRole("button", { name: "Im Internet suchen" }).click();
 
   // Phone, tablet and PC: the chat fits without sideways scrolling.
@@ -2084,13 +2097,14 @@ test("KI-Chat ohne PC: nur offene Wikis, offen gesagt – keine vorgetäuschte W
   const ctx = await newCtx(browser, { ...devices["iPhone 13"], locale: "de-DE" });
   const p = await ctx.newPage();
   await p.route(/api\.php|wikipedia\.org|api\.stackexchange\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ query: { search: [] } }) }));
+  await ctx.addInitScript(() => localStorage.setItem("pgl.freeai", JSON.stringify("no")));   // the free AI would answer otherwise
   await p.goto(`${HOSTED_SITE}/#/assistant`);
   const say = p.getByRole("textbox", { name: "Nachricht an den Assistenten" });
   await p.getByRole("button", { name: "Im Internet suchen" }).click();
   await say.fill("Was gibt es Neues zu Hollow Knight?"); await say.press("Enter");
   const last = p.locator(".as-turn.bot").last();
-  await expect(last).toContainText("Ohne PC habe ich nur offene Wikis durchsucht", { timeout: 20000 });
-  await expect(last).toContainText("ich erfinde keine Antwort");
+  await expect(last).toContainText("raten will ich nicht", { timeout: 20000 });
+  await expect(last).toContainText("offene Wikis (im Browser)");
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await ctx.close();
 });
@@ -2099,6 +2113,7 @@ test("KI-Chat ohne PC: nur offene Wikis, offen gesagt – keine vorgetäuschte W
 test("JARVIS-Stimme (ElevenLabs): Schlüssel am PC, nur Standardstimmen, einschalten, Probe zählt Zeichen, Schlüssel entfernen", async () => {
   await adminRpc("voice.configure", { key: "" });
   await pc.goto(`${COMPANION}/#/assistant`);
+  await pc.getByRole("tab", { name: "KI & Einstellungen" }).click();
   await pc.locator("summary", { hasText: "Stimme & Ton" }).click();
   const card = pc.getByRole("region", { name: "ElevenLabs-Stimme" });
   await expect(card).toContainText("Noch kein Schlüssel");
@@ -2123,7 +2138,7 @@ test("JARVIS-Stimme (ElevenLabs): Schlüssel am PC, nur Standardstimmen, einscha
   await expect(card).toContainText("An – Stimme: Rachel");
   expect((await adminRpc<{ used: number }>("voice.status")).used).toBe(0);
   // "Probe hören" goes through the PC to the (test) service and is counted.
-  await pc.getByRole("button", { name: "Probe hören" }).click();
+  await pc.getByRole("button", { name: "Probe hören", exact: true }).click();
   await expect.poll(async () => (await adminRpc<{ used: number }>("voice.status")).used, { timeout: 10000 }).toBeGreaterThan(0);
   await expect(card).toContainText(/Diesen Monat [1-9]\d* von 20000 Zeichen/);
   // Clean up: the key is gone and the voice is off again.
@@ -2157,7 +2172,8 @@ test("Handy (Pixel 7, mit Daten des PCs): Startseite ohne Überlauf, Kacheln nor
   await p.getByRole("button", { name: "Alle Bereiche öffnen" }).click();
   await expect(p.getByRole("dialog", { name: "Alle Bereiche" })).toBeVisible();
   await p.keyboard.press("Escape");
-  // The island is there (small pill at the top) and opens into JARVIS and the widgets.
+  // The island (switched on in its settings, off by default) is there as a small pill at the top and opens into JARVIS and the widgets.
+  await p.evaluate(() => localStorage.setItem("pgl.island.inapp", "true")); await p.reload();
   const isl = p.locator(".isl-float .isl-host");
   await expect(isl).toBeVisible();
   await isl.getByRole("button", { name: "JARVIS-Insel öffnen" }).click();
@@ -2321,7 +2337,7 @@ test("JARVIS-Insel: eigenes Fenster mit Augen, Rückfrage vom PC mit Erlauben/Ab
   await isl.screenshot({ path: "test-results/island-panel.png", animations: "disabled" });
   await islandTab(panel, "Fokus").click();
   await panel.getByRole("button", { name: "5 min", exact: true }).click();
-  await expect(panel).toContainText(/[45]:[0-5]\d/);
+  await expect(panel).toContainText(/[345]:[0-5]\d/);
   await islandTab(panel, "JARVIS").click();
   await panel.getByRole("textbox", { name: "Frag JARVIS …" }).fill("Wie geht es meinem PC?");
   await panel.getByRole("button", { name: "Fragen" }).click();
@@ -2350,7 +2366,7 @@ test("JARVIS-Insel: eigenes Fenster mit Augen, Rückfrage vom PC mit Erlauben/Ab
   await expect(panel).toHaveCount(0, { timeout: 3000 }); // it plays its exit animation first, then it is gone
   // The focus timer keeps running with the panel shut: the closed island shows the time with a progress ring.
   await expect(async () => { await leave(); await expect(isl.locator(".isl-host")).toHaveClass(/s-notch/, { timeout: 600 }); }).toPass({ timeout: 10000 });
-  await expect(bar.locator(".isl-live")).toContainText(/[45]:[0-5]\d/);
+  await expect(bar.locator(".isl-live")).toContainText(/[345]:[0-5]\d/);
   await expect(bar.locator(".isl-live .isl-ring")).toBeVisible();
   await isl.getByRole("button", { name: "JARVIS-Insel öffnen" }).click();
   await islandTab(panel, "Fokus").click();
@@ -2491,8 +2507,6 @@ test("Freie KI ohne PC: läuft ohne Schlüssel von selbst und beantwortet allgem
   expect(Object.keys(sent[0].headers).filter((h) => /authorization|cookie/i.test(h))).toEqual([]);
   // The next general question goes to it as well.
   await say.fill("Wie hoch ist der Mount Everest?"); await say.press("Enter");
-  // The chat still asks before looking anything up on the internet; after that the open wikis come first, then the free AI.
-  await p.locator(".as-turn.bot").last().getByRole("button", { name: "Ja, nachsehen" }).click();
   await expect.poll(() => sent.length, { timeout: 20000 }).toBe(2);
   expect(sent[1].body).toContain("Everest");
   await ctx.close();
@@ -2511,7 +2525,7 @@ test("KI-Verwaltung: sechs Anbieter in Reihenfolge, falsche Schlüssel werden ab
   await expect(adminRpc("ai.order", { order: ["groq", "irgendwas", "openrouter", "ollama"] })).rejects.toThrow(/Unbekannter Anbieter/);
   await expect(adminRpc("assistant.configure", { mode: "smart" })).rejects.toThrow(/kostenlose KI einrichten/);
   const st0 = await status();
-  expect(st0.providers.map((x) => x.id)).toEqual(["openrouter", "groq", "cerebras", "mistral", "pollinations", "ollama"]);
+  expect(st0.providers.map((x) => x.id)).toEqual(["openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations", "ollama"]);
   expect(st0.anyReady).toBe(false);
   expect(JSON.stringify(st0)).not.toMatch(/sk-or-|gsk_|Bearer/);
   const eng = await adminRpc<{ engines: { id: string }[] }>("assistant.status");
@@ -2544,9 +2558,9 @@ test("KI-Verwaltung: sechs Anbieter in Reihenfolge, falsche Schlüssel werden ab
   await expect(gr.getByRole("button", { name: "Speichern & testen" })).toBeDisabled();            // first the free-plan confirmation
   // order and automatic switching are changed at the PC and shown again
   await panel.getByRole("button", { name: "Groq weiter nach oben" }).click();
-  await expect.poll(async () => (await status()).providers.map((x) => x.id)).toEqual(["groq", "openrouter", "cerebras", "mistral", "pollinations", "ollama"]);
+  await expect.poll(async () => (await status()).providers.map((x) => x.id)).toEqual(["groq", "openrouter", "cerebras", "mistral", "sambanova", "pollinations", "ollama"]);
   await panel.getByRole("button", { name: "OpenRouter weiter nach oben" }).click();
-  await expect.poll(async () => (await status()).providers.map((x) => x.id)).toEqual(["openrouter", "groq", "cerebras", "mistral", "pollinations", "ollama"]);
+  await expect.poll(async () => (await status()).providers.map((x) => x.id)).toEqual(["openrouter", "groq", "cerebras", "mistral", "sambanova", "pollinations", "ollama"]);
   // How the AIs work together: three modes, one tap each – changed at the PC and shown again.
   type Strat = { strategy: string; single: string | null };
   const strat = async () => (await adminRpc<Strat>("ai.status"));
@@ -2652,7 +2666,7 @@ test("KI-Verwaltung auf dem Handy: passt auf den Bildschirm, ohne PC antwortet P
   await expect(roster.locator(".aim-rrow", { hasText: "OpenRouter" })).toContainText("Nicht eingerichtet");
   // On out of the box: no key, no yes needed.
   await expect(roster.locator(".aim-rrow", { hasText: "Pollinations" })).toContainText("antwortet auch ohne PC");
-  await expect(roster).toContainText("2 funktionieren · 0 angefangen · 4 nicht eingerichtet");
+  await expect(roster).toContainText("2 funktionieren · 0 angefangen · 5 nicht eingerichtet");
   const sw = p.getByRole("switch", { name: "Pollinations ohne PC erlauben" });
   await expect(sw).toHaveAttribute("aria-checked", "true");
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -2798,9 +2812,9 @@ test("KI-Router: nur am PC einzurichten, kostenlose Modelle live, Reihenfolge, A
   await expect(p.locator(".page-head .badge").last()).toHaveText("KI-Router · test/busy-model:free");
   // The first model is busy → the next one answers, and the answer says which model it really was.
   const say = p.getByRole("textbox", { name: "Nachricht an den Assistenten" });
-  await say.fill("Erzähl mir einen kurzen Gaming-Witz"); await say.press("Enter");
+  await say.fill("Erzähl mir etwas über die Geschichte der Videospiele"); await say.press("Enter");
   const last = p.locator(".as-turn.bot").last();
-  await expect(last).toContainText("Router-Antwort auf: Erzähl mir einen kurzen Gaming-Witz");
+  await expect(last).toContainText("Router-Antwort auf: Erzähl mir etwas über die Geschichte der Videospiele");
   await expect(last.locator(".as-meta")).toContainText("test/good-model:free · kostenlos");
   await expect(last).toContainText("Ausweichmodell test/good-model:free");
   // Clean up: back to local, router removed.

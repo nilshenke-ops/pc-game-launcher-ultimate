@@ -17,6 +17,7 @@ export function worthGrounding(q: string): boolean {
   const s = q.trim();
   if (s.length < 8 || s.length > 300) return false;
   if (/^(starte|öffne|oeffne|stopp|mach|schalte|zeige|zeig|erstelle|lösche|speichere)\b/i.test(s)) return false;
+  if (/^(hallo|hi|hey|moin|servus|danke\w*|vielen dank|ok(ay)?|super|cool|tsch[üu]ss|guten (morgen|tag|abend)|gute nacht|wie geht'?s?|wer bist du|was kannst du)\b/i.test(s) || /^[\d\s+\-*/x().,=?%]+$/.test(s)) return false;   // small talk, sums
   if (/\b(jarvis|launcher|mein pc|meinen pc|meine einstellungen|diese app|die app|deck|soundboard|savegame|tresor)\b/i.test(s)) return false;
   return searchWords(s).length >= 3;
 }

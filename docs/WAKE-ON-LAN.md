@@ -181,3 +181,7 @@ auch im VPN nicht direkt ansprechen, deshalb gibt es für diese Variante keinen 
 | „hat noch kein gültiges Zertifikat“ | Let's Encrypt ist gerade erst eingeschaltet: ein paar Minuten warten, sonst 4.3 prüfen. |
 | „Der PC gehört zu einem anderen Konto“ | Am PC mit dem richtigen Konto anmelden und im Profil „PC mit diesem Konto verbinden“ tippen. |
 | „Das Startsignal wurde gerade erst gesendet“ | Schutz vor Mehrfach-Befehlen: 20 Sekunden warten. |
+
+## Mit JARVIS
+
+„Mach den PC an“, „Kannst du meinen Rechner hochfahren?“ oder „Weck den Fernseher“ (Name aus „Geräte wecken“). Mit „Starte den PC und öffne dann Steam“ merkt sich JARVIS den zweiten Teil und erledigt ihn, sobald der PC verbunden ist. Erkannt wird das in `web/src/lib/wake-intent.ts`; gesendet wird auf demselben Weg wie mit dem Knopf.

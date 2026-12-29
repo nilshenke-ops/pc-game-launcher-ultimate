@@ -72,10 +72,23 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       }
     }
     // "Mach den PC an": only the PC's owner devices (or invited accounts) can do that – the answer says what really happened.
-    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research && (await import("./wake-intent")).wakeIntent(question)) {
-      const text = env.online ? t("Der PC ist schon an.") : await (await import("./wake")).wakeByVoice();
-      if (add({ text, actions: [], sources: [t("PC einschalten")], suggestions: [], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
-      return;
+    // Also another device of the wake list ("weck den Fernseher") and a further order for afterwards ("… und öffne dann Steam").
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
+      const lan = await import("./lan-wake"), others = lan.lanDevices().filter((d) => !d.main), main = lan.mainDevice()?.name;
+      const w = (await import("./wake-intent")).wakeOrder(question, [...others.map((d) => d.name), ...(main ? [main] : [])]);
+      if (w && w.device !== null && w.device === main) w.device = null;
+      if (w && w.device === null && env.online && w.then) return askJarvis(w.then, env, extra, hooks);   // it is on already: only the rest is left to do
+      if (w) {
+        let text: string;
+        if (w.device !== null) { try { await lan.wakeDevices([others.find((d) => d.name === w.device)!]); text = t("Startsignal an „{n}“ gesendet.", { n: w.device }); } catch (e) { text = (e as Error).message; } }
+        else if (env.online) text = t("Der PC ist schon an.");
+        else {
+          const wk = await import("./wake"); text = await wk.wakeByVoice();
+          if (w.then && wk.wakeRunning()) { (await import("./queued-orders")).addOrder({ text: w.then, every: false }); text += " " + t("Danach mache ich: „{x}“.", { x: w.then }); }
+        }
+        if (add({ text, actions: env.online ? [] : [{ kind: "navigate", label: t("Start ansehen"), path: "/wake" }], sources: [t("PC einschalten")], suggestions: [], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
+        return;
+      }
     }
     // Orders that wait for the PC: "Auftrag: immer wenn ich den PC verbinde, starte Steam" – or a plain command while the PC is away. Kept on this device.
     if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
@@ -180,6 +193,6 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       add(r);
       return;
     }
-    const r = await client.call<{ conversationId: string; reply: AssistantReply }>("assistant.ask", { conversationId: env.conversationId, text: question, engine: env.engine, requestId: env.requestId, ...(env.direct ? { direct: true } : {}) });
+    const r = await client.call<{ conversationId: string; reply: AssistantReply }>("assistant.ask", { conversationId: env.conversationId, text: question, engine: env.engine, requestId: env.requestId, ...(env.direct ? { direct: true } : {}), ...((await import("./web-lookup")).webPermission() === "never" ? { noWeb: true } : {}) });
     add(r.reply, {}, r.conversationId);
 }
