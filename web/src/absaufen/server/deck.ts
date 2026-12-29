@@ -1,6 +1,7 @@
 // Life on deck: jobs, loose things, pushing, carrying people, events.
 import { BIG_ITEMS, CHORE_COOLDOWN, CHORE_SECONDS, EMOTE_TIME, EVENTS, ITEMS, JOB_TIME, PLAYER, type ChoreId, type EventId, type ItemId } from "../shared/balance";
 import { CANS, HARBOUR, hallOf, TABLE_SOLID } from "../shared/level";
+import { TOUCH } from "../shared/errands";
 import { placesOn } from "../shared/guests";
 import { dealStep, judge, tooLate } from "../shared/jobs";
 import type { ChoreState, JobStep } from "../shared/protocol";
@@ -9,6 +10,8 @@ import { RoomThings } from "./things";
 
 export abstract class RoomDeck extends RoomThings {
   protected abstract errandTouch(n: number): void;
+  protected abstract onBuy(p: Player, id: string): void;
+  protected abstract onBed(p: Player, i: number): void;
   /** Onto a chair, sofa or stool: the nearest place nobody has. Walking off is getting up. */
   private onSit(p: Player, i: number) {
     const d = this.level.decor[i]; if (!d || p.carriedBy.length || this.riding() || !this.near(p, d.x, d.y, d.z, 2.6)) return;
@@ -23,7 +26,9 @@ export abstract class RoomDeck extends RoomThings {
     if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
     const [kind, id, way] = target.split(":");
-    if (kind === "touch") { const n = Number(id), at = HARBOUR.touch[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
+    if (kind === "buy") return this.onBuy(p, id);
+    if (kind === "bed") return this.onBed(p, Number(id));
+    if (kind === "touch") { const n = Number(id), at = TOUCH[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
     if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
     if (kind === "sit") return this.onSit(p, Number(id));

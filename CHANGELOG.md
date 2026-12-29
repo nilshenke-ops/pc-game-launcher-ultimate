@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.283.0 – 2026-12-29
+
+### Neu
+- ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.
+- Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände.
+- Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.
+- Schlafen im Hotel oder im Crewhaus: Es stehen immer so viele Betten da, wie Leute an Bord sind. Schlafen alle, beginnt der neue Tag mit neuer Arbeit und neuer Ware.
+- Blumenladen, Schneiderei und Werkstatt haben jeden Tag ein anderes Stück im Fenster.
+
+### Verbessert
+- Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre.
+
 ## 3.282.1 – 2026-12-29
 
 ### Verbessert

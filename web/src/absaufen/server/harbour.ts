@@ -1,6 +1,7 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
-import { CLOTHES, CREW_ITEMS, ERRAND, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
-import { ERRAND_IDS, ERRANDS, PARCEL, type Errand, type ErrandId } from "../shared/errands";
+import { CLOTHES, CREW_ITEMS, ERRAND, HEALTH, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
+import { BED, BEDS, bedStands, CITY_HOUSES, counterOf, GOODS, shopAt, type ShopId } from "../shared/city";
+import { bellOf, dealJobs, dealWares, HIDES, PARCEL, PLACES, running, type JobOffer, type Reward } from "../shared/errands";
 import { buildLevel } from "../shared/halls";
 import { HARBOUR, inBoat, onSeat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
@@ -116,45 +117,102 @@ export abstract class RoomHarbour extends RoomItems {
     this.note("note.redeem", { name: q.pub.name, other: p.pub.name }, "good"); this.fx("part_on", { pid: q.id });
   }
 
-  // ───────────────────────── the harbour job ─────────────────────────
+  // ───────────────────────── the town: work on the boards of the shops ─────────────────────────
   protected errandsSeen: string[] = [];
-  /** A fresh choice every day, none of it from the day before. */
+  /** Other shops every day than the day before, and another piece in the windows. */
   protected newErrands() {
-    const pool = ERRAND_IDS.filter((id) => !this.errandsSeen.includes(id)), options: ErrandId[] = [];
-    while (options.length < ERRAND.options && pool.length) options.push(pool.splice(this.rng.int(pool.length), 1)[0]);
-    this.errandsSeen = options;
-    this.st.errand = { options, state: "open", until: 0, step: 0, reward: MARKS.quest[sectionOf(this.st.round)][0] };
+    const section = sectionOf(this.st.round), int = (n: number) => this.rng.int(n), offers = dealJobs(section, this.errandsSeen as ShopId[], int);
+    this.dropParcel(); this.errandsSeen = offers.map((o) => o.shop);
+    this.st.errand = { offers, state: "open", until: 0, from: 0, step: 0, left: [] };
+    this.st.wares = dealWares(section, int);
   }
   protected onErrand(p: Player, id: string) {
-    const e = this.st.errand, pick = e?.options.find((o) => o === id);
-    if (this.st.phase !== "harbour" || !e || e.state !== "open" || !pick || this.riding()) return;
-    e.id = pick; e.state = "run"; e.until = this.now + ERRAND.seconds; e.step = 0;
-    const x: Errand = ERRANDS[pick];
-    if (x.kind === "carry") this.props.push(this.prop("crate", x.from.x, 0.5, x.from.z, PARCEL));
+    const e = this.st.errand, job = e?.offers.find((o) => o.shop === id);
+    if (this.st.phase !== "harbour" || !e || e.state !== "open" || !job || this.riding() || this.st.nightUntil) return;
+    if (shopAt(p.body.x, p.body.z)?.id !== id) return;
+    e.id = job.shop; e.state = "run"; e.from = this.now; e.until = this.now + job.seconds; e.step = 0; e.left = [...job.hides]; this.lifted = false;
+    if (["carry", "round", "fragile"].includes(job.work)) { const at = PLACES[job.shop]; this.props.push(this.prop("crate", at.x, 0.5, at.z, PARCEL)); }
     this.fx("stamp", { pid: p.id }); this.keepSoon(0.4); this.dirty = true;
   }
+  /** Has the fragile parcel been picked up already? From then on it must stay in somebody's hands. */
+  private lifted = false;
+  private dropParcel() {
+    const parcel = this.props.find((o) => o.id === PARCEL); if (!parcel) return;
+    if (parcel.held) { const p = this.players.get(parcel.held); if (p) p.carrying = ""; } this.props.splice(this.props.indexOf(parcel), 1); this.fullAt = 0;
+  }
   private endErrand(won: boolean) {
-    const e = this.st.errand!;
-    e.state = won ? "done" : "failed";
-    const parcel = this.props.find((o) => o.id === PARCEL);
-    if (parcel) { if (parcel.held) { const p = this.players.get(parcel.held); if (p) p.carrying = ""; } this.props.splice(this.props.indexOf(parcel), 1); this.fullAt = 0; }
-    if (won) { this.st.marks += e.reward; this.fx("buy"); }
+    const e = this.st.errand!, job = running(e)!;
+    e.state = won ? "done" : "failed"; this.dropParcel();
+    if (won) { for (const r of job.pay) this.payOut(r); this.fx("buy"); }
     this.keepSoon(0.4); this.dirty = true;
   }
-  /** Somebody laid hands on a thing in a house: in a tour the wrong one spoils the only try. */
-  protected errandTouch(n: number) {
-    const e = this.st.errand, x: Errand | undefined = e?.id ? ERRANDS[e.id] : undefined;
-    if (!e || e.state !== "run" || x?.kind !== "tour") return;
-    if (x.order[e.step] !== n) return this.endErrand(false);
-    e.step++; this.dirty = true;
-    if (e.step >= x.order.length) this.endErrand(true);
+  /** Marks for all, clothes into everybody's chest, items to the ship, a meal into every hand. */
+  private payOut(r: Reward) {
+    if (r.k === "marks") this.addMarks(r.n);
+    else if (r.k === "items") this.st.orders.push(...r.ids);
+    else for (const p of this.awakePlayers()) if (!p.pub.bot) { if (r.k === "food") this.serve(p, r.food); else this.wardrobe(p, r); }
   }
+  private wardrobe(p: Player, c: { kind: ClothKind; i: number }) { if (p.conn && !this.opts.tour) this.opts.send(p.conn, { t: "unlock", kind: c.kind, i: c.i, keep: true }); }
+  /** Somebody rang a bell: in a job with an order the wrong one spoils the only try. */
+  protected errandTouch(n: number) {
+    const e = this.st.errand, job = running(e);
+    if (!e || e.state !== "run" || (job?.work !== "tour" && job?.work !== "recall")) return;
+    if (bellOf(job.places[e.step] as ShopId) !== n) return n < 4 ? undefined : this.endErrand(false);
+    this.errandStep(job);
+  }
+  private errandStep(job: JobOffer) { const e = this.st.errand!; e.step++; this.dirty = true; if (e.step >= job.places.length) this.endErrand(true); else this.fx("task"); }
   protected updateErrand() {
-    const e = this.st.errand;
-    if (e?.state !== "run" || !e.id) return;
-    const x: Errand = ERRANDS[e.id];
-    if (x.kind === "carry") { const o = this.props.find((q) => q.id === PARCEL); if (o && Math.hypot(o.x - x.to.x, o.z - x.to.z) <= ERRAND.reach && o.y < 2.6) return this.endErrand(true); }
+    const e = this.st.errand, job = running(e);
+    if (!e || e.state !== "run" || !job) return;
+    const at = PLACES[job.places[e.step]], people = [...this.players.values()].filter((p) => !p.pub.bot && !p.pub.asleep);
+    if (job.work === "carry" || job.work === "round" || job.work === "fragile") {
+      const o = this.props.find((q) => q.id === PARCEL);
+      if (job.work === "fragile" && o) { if (o.held) this.lifted = true; else if (this.lifted) { this.note("note.broken", {}, "bad"); return this.endErrand(false); } }
+      if (o && Math.hypot(o.x - at.x, o.z - at.z) <= ERRAND.reach && o.y < 2.6) return this.errandStep(job);
+    } else if (job.work === "run") { if (people.some((p) => p.body.y < 2 && Math.hypot(p.body.x - at.x, p.body.z - at.z) <= ERRAND.reach)) return this.errandStep(job); }
+    else if (job.work === "find") for (const n of e.left) {
+      const h = HIDES[n], p = people.find((q) => q.body.y < 2 && Math.hypot(q.body.x - h.x, q.body.z - h.z) <= 1.2); if (!p) continue;
+      e.left = e.left.filter((x) => x !== n); this.fx("pickup", { pid: p.id }); this.dirty = true;
+      if (!e.left.length) return this.endErrand(true); break;
+    }
     if (this.now >= e.until) this.endErrand(false);
+  }
+  /** Over the counter: a meal, a ball, or today's piece from the window. */
+  protected onBuy(p: Player, id: string) {
+    const st = this.st, h = CITY_HOUSES.find((x) => x.id === id); if (st.phase !== "harbour" || !h || this.riding()) return;
+    const c = counterOf(h), good = GOODS[h.id], ware = st.wares?.find((w) => w.shop === id), price = good?.price ?? ware?.price;
+    if (price === undefined || !this.near(p, c.x, 0, c.z, 3)) return;
+    if (good?.what === "food" && p.carrying) return this.tell(p, "err.hands");
+    if (st.marks < price) return this.tell(p, "err.marks");
+    if (good?.what === "ball" && this.props.filter((o) => o.kind === "ball").length >= 8) return this.tell(p, "err.balls");
+    st.marks -= price;
+    if (good?.what === "food") this.serve(p, good.food!); else if (good) this.props.push(this.prop("ball", p.body.x, 1.6, p.body.z + 0.7));
+    else if (ware?.cloth) this.wardrobe(p, ware.cloth); else if (ware?.item) { st.orders.push(ware.item); st.wares = st.wares!.filter((w) => w !== ware); this.note("note.bought", { name: p.pub.name, item: ware.item }, "info"); }
+    this.fx("buy", { pid: p.id }); this.keepSoon(); this.dirty = true;
+  }
+
+  // ───────────────────────── beds: when everybody sleeps, a new day begins ─────────────────────────
+  protected onBed(p: Player, i: number) {
+    const b = BEDS[i], st = this.st; if (st.phase !== "harbour" || !b || !bedStands(i, this.players.size) || p.carriedBy.length || this.riding() || !this.near(p, b.x, 0, b.z, 2.6)) return;
+    if (st.slept) return this.tell(p, "err.slept", "info");
+    if (st.errand?.state === "run") return this.tell(p, "err.work", "info");
+    if (this.inBed(i, p)) return this.tell(p, "err.seat");
+    this.drop(p); this.lie(p, i); this.fx("sit", { pid: p.id });
+  }
+  private inBed(i: number, not?: Player) { return [...this.players.values()].some((q) => q !== not && q.emote === "sleep" && Math.hypot(q.body.x - BEDS[i].x, q.body.z - BEDS[i].z) < 1); }
+  private lie(p: Player, i: number) { this.put(p, BEDS[i].x, BED.y, BEDS[i].z + BED.feet); p.yaw = Math.PI; p.emote = "sleep"; p.emoteUntil = this.now + 1e6; }
+  protected updateNight() {
+    const st = this.st, people = this.awakePlayers().filter((p) => !p.pub.bot), all = people.length > 0 && !st.slept && people.every((p) => p.emote === "sleep");
+    if (!all) { if (st.nightUntil) { delete st.nightUntil; this.dirty = true; } return; }
+    if (!st.nightUntil) {
+      const own = BEDS.findIndex((b) => Math.hypot(b.x - people[0].body.x, b.z - people[0].body.z) < 1), house = own < 6 ? 0 : 6;
+      for (const p of this.players.values()) if (p.pub.bot) { const i = [0, 1, 2, 3, 4, 5].map((k) => house + k).find((k) => bedStands(k, this.players.size) && !this.inBed(k, p)); if (i !== undefined) this.lie(p, i); }
+      st.nightUntil = this.now + HEALTH.night; this.fx("night"); this.dirty = true; return;
+    }
+    if (this.now < st.nightUntil) return;
+    delete st.nightUntil; st.slept = true; st.offers = this.newOffers(); st.rerolls = 0; this.newErrands();
+    for (const p of this.players.values()) { p.emote = ""; this.health(p, HEALTH.full); }
+    this.fx("morning"); this.note("note.morning", {}, "good"); this.keepSoon(0.4); this.dirty = true;
   }
 
   // ───────────────────────── the boat ─────────────────────────

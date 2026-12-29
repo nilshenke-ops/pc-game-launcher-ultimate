@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
+import { CITY_DECOR, CITY_HOUSES, cityHouse } from "../../shared/city";
 import { hasProc, proc } from "./kit";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
@@ -69,7 +70,8 @@ export class Ship {
       if (l && (this.kind !== "run" || d.y >= FINALE_Y)) add(d.x, d.y + l[0], d.z, l[1], l[2], l[3], l[4], 0);
     }
     if (this.kind === "harbour") {
-      for (const h of HOUSES) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
+      for (const h of [...HOUSES, ...CITY_HOUSES]) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
+      { const h = cityHouse("hotel"); for (const s of [-5.6, 5.6]) add(s, h.h - 0.8, h.z0 + 3, "#FFC982", 1.25, 6.5, 0.8, 0); } for (const x of [-33, 0, 33]) add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0);
       const l = HARBOUR.lighthouse; add(l.x, 9.6, l.z, "#FFE2A8", 1.4, 9, 5, 0);
       for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
       add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;
@@ -121,15 +123,21 @@ export class Ship {
     this.chunk(parts);
   }
 
+  /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number }[] = [];
   private buildHarbour() {
     const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
     const parts = ["q_ground", ...HOUSES.map((h) => `q_${h.id}`), "q_roofway", "q_lighthouse", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
-    for (const d of this.level.decor) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
+    const far = CITY_DECOR.length, own = this.level.decor.length - far;
+    for (const d of this.level.decor.slice(0, own)) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
     // the floating edge along the water, open where the boat lies
     const left = b.x0 + hx, right = hx - b.x1;
-    for (let i = 0; i < 6; i++) parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 6), 0, hz + 0.1, 0, left / 6 / 4) });
-    for (let i = 0; i < 2; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 2), 0, hz + 0.1, 0, right / 2 / 4) });
+    for (let i = 0; i < 11; i++) parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
+    for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
     this.chunk(parts);
+    // the town around it in parts of its own, so that what is behind you is not drawn
+    for (const name of ["c_streets", "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats"]) this.chunk([{ name, m: at(0, 0, 0) }]);
+    for (const h of CITY_HOUSES) { this.chunk([{ name: `c_${h.id}`, m: at(0, 0, 0) }]); this.chunk([{ name: `ci_${h.id}`, m: at(0, 0, 0) }]); this.rooms.push({ group: this.groups.at(-1)!.group, x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
+    this.chunk(this.level.decor.slice(own).map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) })));
   }
 
   private buildHalos(lamps: Lamp[]) {
@@ -146,6 +154,7 @@ export class Ship {
   /** Shows the place you are in and turns the lamp halos to the camera. */
   update(cam: THREE.Camera, time: number, dt: number, s: GameState | null) {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
+    for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south
     if (!this.halo) return;
     let i = 0;
     for (const l of this.lit) {

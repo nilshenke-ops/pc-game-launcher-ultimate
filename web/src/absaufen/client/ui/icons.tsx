@@ -101,6 +101,7 @@ const UI = {
   cup: <><path d="M9 11h14l-2 15H11z" /><path d="M16 11l3-7h4" /></>,
   bite: <><path d="M20 6a10 10 0 1 0 6 8a4 4 0 0 1-4-4a4 4 0 0 1-2-4z" /><path d="M12 14v.01M14 20v.01M19 17v.01" /></>,
   moon: <path d="M21 5a12 12 0 1 0 6 19a10 10 0 0 1-6-19z" />,
+  heart: <path d="M16 26C6 19 4 14 6 10c2-4 8-4 10 1 2-5 8-5 10-1 2 4 0 9-10 16z" />,
   smile: <><circle cx="16" cy="16" r="11" /><path d="M11 13v.01M21 13v.01M11 19c3 4 7 4 10 0" /></>,
   mic: <><rect x="12" y="4" width="8" height="14" rx="4" /><path d="M7 15a9 9 0 0 0 18 0M16 24v4" /></>,
   chat: <path d="M5 7h22v14H15l-6 6v-6H5z" />,

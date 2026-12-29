@@ -1,4 +1,5 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { TOUCH } from "../../shared/errands";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
 import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
@@ -76,9 +77,9 @@ export abstract class WorldShows extends WorldHands {
       case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
       case "coin": if (at) this.fx.coins(at, 8); break;
       case "touch": {
-        const n = m.n ?? 0, at = this.kind === "harbour" && HARBOUR.touch[n]; if (!at) break;
-        this.stage.touched[n] = 1; this.sound.play((["whack", "task", "item", "lever"] as const)[n] ?? "item", { x: at.x, y: 1, z: at.z });
-        this.fx.burst(new THREE.Vector3(at.x, n === 3 ? 1.7 : 1.35, at.z), 14, [PAL.coral, PAL.brass, PAL.sea, PAL.cream][n], n === 3 ? 1.1 : 2.2); break;
+        const n = m.n ?? 0, at = this.kind === "harbour" && TOUCH[n]; if (!at) break;
+        if (n < 4) this.stage.touched[n] = 1; this.sound.play((["whack", "task", "item", "lever"] as const)[n] ?? "task", { x: at.x, y: 1, z: at.z });
+        this.fx.burst(new THREE.Vector3(at.x, n === 3 ? 1.7 : 1.35, at.z), 14, [PAL.coral, PAL.brass, PAL.sea, PAL.cream][n % 4], n === 3 ? 1.1 : 2.2); break;
       }
       case "buy": this.stage.sold = 1; if (this.kind === "harbour") this.fx.coins(this.stage.crankAt.clone(), 10); break;
       case "boiler_burst": case "cannon_fire": if (at && at.distanceTo(this.camera.position) < 9) this.shake = Math.max(this.shake, 0.5); break;

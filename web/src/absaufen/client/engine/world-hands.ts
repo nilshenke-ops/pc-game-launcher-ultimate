@@ -1,10 +1,12 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
 import { placesOn } from "../../shared/guests";
-import { isSnack, snackFrom } from "../../shared/things";
+import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, counterOf, GOODS, type ShopId } from "../../shared/city";
+import { bellOf, running } from "../../shared/errands";
+import { HEALS, isSnack, snackFrom } from "../../shared/things";
 import * as THREE from "three";
 import { plainBill, crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
 import { CABIN, HARBOUR, RESIDENTS, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
-import { FLAG, type ServerMessage } from "../../shared/protocol";
+import { FLAG, type GameState, type ServerMessage } from "../../shared/protocol";
 import { fmt, gameName, T, thing } from "../i18n";
 import { isSimple, settings } from "../settings";
 import { pushNote, setUi, ui, type Focus, type Overlay } from "../store";
@@ -76,6 +78,8 @@ export abstract class WorldHands extends WorldMotion {
           case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
           case "horn": send({ t: "interact", target: "horn" }); return;
           case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
+          case "errand": send({ t: "errand", id: f.id }); return;
+          case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
@@ -129,6 +133,22 @@ export abstract class WorldHands extends WorldMotion {
     return new THREE.Vector3().copy(c.position).addScaledVector(d, t);
   }
 
+  /** The town: work on the boards, goods on the counters, bells that belong to a job, beds. */
+  private townFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
+    const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
+    for (const h of CITY_HOUSES) {
+      if (Math.abs(this.body.x - (h.x0 + h.x1) / 2) > 13 || Math.abs(this.body.z - (h.z0 + h.z1) / 2) > 9) continue;
+      const c = counterOf(h), b = boardOf(h), offer = e?.state === "open" ? e.offers.find((o) => o.shop === h.id) : undefined, good = GOODS[h.id], ware = s.wares?.find((w) => w.shop === h.id);
+      if (offer) test(b.x, 0, b.z, 1.9, 0.4, 0.2, 1.2, () => ({ kind: "errand", id: h.id, label: fmt(T.city.board, { shop: T.city.places[h.id] }) }));
+      if (bells) { test(c.x + 1.05, 0, c.z, 1.9, 0.2, 0.3, 1.4, () => ({ kind: "touch", id: String(bellOf(h.id as ShopId)), label: T.prompts.touch[1] })); continue; }
+      if (good) test(c.x, 0, c.z, 1.8, 1.5, 0.3, 1.1, () => ({ kind: "buy", id: h.id, label: fmt(T.prompts.shelf, { item: good.food ? T.city.foods[good.food] : T.city.ball, n: good.price }), ...(good.food ? { hint: fmt(T.city.heals, { n: HEALS[good.food] }) } : {}) }));
+      else if (ware) { const w = ware.cloth; test(c.x, 0, c.z, 1.8, 1.5, 0.3, 1.1, () => ({ kind: "buy", id: h.id, label: fmt(T.prompts.shelf, { item: w ? T.clothes[w.kind][w.i] : thing(ware.item!)[0], n: ware.price }), hint: w ? (settings().clothes.includes(`${w.kind}:${w.i}`) ? T.city.owned : T.city.window) : thing(ware.item!)[1] })); }
+    }
+    if (!s.slept && this.myBed < 0) BEDS.forEach((b, i) => { if (bedStands(i, crew) && Math.abs(b.x - this.body.x) < 4) test(b.x, 0, b.z, 1.6, 0.5, 1, 1, () => ({ kind: "bed", id: String(i), label: T.city.sleep })); });
+  }
+  /** The bed you lie in, or -1. */
+  protected get myBed() { return ui().state?.phase === "harbour" && this.body.y > 0.4 && this.body.y < 0.8 ? BEDS.findIndex((b) => Math.abs(b.x - this.body.x) < 0.3 && Math.abs(b.z + BED.feet - this.body.z) < 0.25) : -1; }
+
   protected updateFocus() {
     const u = ui(), s = u.state;
     if (this.holding && !u.job && !u.choreHold && this.time - this.focusAt > 1.2) this.holding = ""; // nobody answered
@@ -172,7 +192,7 @@ export abstract class WorldHands extends WorldMotion {
       if (Math.abs(d.x - x) > 3 || Math.abs(d.z - z) > 3 || Math.abs(d.y - y) > 1.2) return;
       for (const q of placesOn(d)) if (!this.guests.sitsAt(q.x, q.z, q.y) && ![...this.remotes.values()].some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 0.45)) test(q.x, d.y, q.z, 1.7, 0.25, 0.25, 0.75, () => ({ kind: "sit", id: String(i), label: P.sit }));
     });
-    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: id === "parcel" ? fmt(P.pickup, { item: T.errand.parcel }) : p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: id === "parcel" ? fmt(P.pickup, { item: T.city.parcel }) : p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
     if (free && !u.hand) this.level.decor.forEach((d, i) => { const k = snackFrom(d.model); if (k) test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.snack[k] })); });
     if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
     if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
@@ -193,6 +213,7 @@ export abstract class WorldHands extends WorldMotion {
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
       H.touch.forEach((at, i) => test(at.x, 0, at.z, 1.7, 0.35, 0.35, 1.15, () => ({ kind: "touch", id: String(i), label: P.touch[i] })));
+      this.townFocus(s, test);
       test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
       if (this.body.y < 1) RESIDENTS.forEach((r, i) => test(r.x, 0, r.z, i === 0 ? 3.3 : 1.9, 0.3, 0.3, 1.2, () => ({ kind: "talk", id: String(i), label: fmt(P.neighbour, { name: T.quarter.names[i] }) })));
       test(H.fishing.x, 0, H.fishing.z, 2.2, 1.2, 0.4, 1, () => ({ kind: "fish", id: "1", label: !this.floats.has(u.you) ? P.cast : this.floats.get(u.you)!.bite ? P.pullIn : P.waitFish }));

@@ -4,7 +4,7 @@ import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
-import { AIR_LEFT } from "../shared/balance";
+import { AIR_LEFT, HEALTH } from "../shared/balance";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
 import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
@@ -90,8 +90,21 @@ export abstract class RoomBase {
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 
   /** Everybody gets their breath back and stands up again: a new place, a new try. */
-  protected revived() { for (const p of this.players.values()) { if (p.pub.out) p.ragdollUntil = 0; p.breath = 0; delete p.pub.out; delete p.pub.air; } }
-  /** Whoever keeps the head under water runs out of breath and is out for the rest of the round. */
+  protected revived() { for (const p of this.players.values()) { if (p.pub.out) { p.ragdollUntil = 0; p.pub.hp = HEALTH.back; } p.breath = 0; delete p.pub.out; delete p.pub.air; } }
+  /** Fewer or more points of health. Returns true when none are left. */
+  protected health(p: Player, by: number): boolean {
+    const at = Math.max(0, Math.min(HEALTH.full, (p.pub.hp ?? HEALTH.full) + by)), shown = Math.max(1, Math.round(at));
+    if (at >= HEALTH.full) { if (p.pub.hp !== undefined) { delete p.pub.hp; this.dirty = true; } } else { if (Math.round(p.pub.hp ?? 100) !== shown) this.dirty = true; p.pub.hp = at || 0.01; }
+    return at <= 0;
+  }
+  /** A drop from high up: some health, and a tumble. With none left one lies there for a while and gets up with a little. */
+  protected landed(p: Player, vy: number) {
+    if (vy > -HEALTH.safeFall || (this.st.phase !== "harbour" && this.st.phase !== "round") || this.st.rules.play || p.floatUntil > this.now) return;
+    const gone = this.health(p, (vy + HEALTH.safeFall) * HEALTH.fall);
+    this.knock(p, 0, 2, 0, true); this.fx("tumble", { pid: p.id });
+    if (gone) { p.pub.hp = HEALTH.back; this.dirty = true; this.note("note.faint", { name: p.pub.name }, "bad"); }
+  }
+  /** Whoever keeps the head under water runs out of breath, then of health, and is out for the rest of the round. */
   protected breathe(dt: number) {
     let lost = false;
     for (const p of this.players.values()) {
@@ -101,6 +114,7 @@ export abstract class RoomBase {
       const air = p.breath > 0 ? Math.max(0, Math.ceil((1 - p.breath / full) * 12) / 12) : undefined;
       if (air !== p.pub.air) { if (air === undefined) delete p.pub.air; else p.pub.air = air; this.dirty = true; }
       if (p.breath < full) continue;
+      p.breath = full; if (!this.health(p, -HEALTH.drown * dt)) continue;
       this.release(p); this.drop(p); p.pub.out = true; delete p.pub.air; p.ragdollUntil = this.now + 60; p.emote = ""; lost = true;
       this.fx("tumble", { pid: p.id }); this.note("note.drowned", { name: p.pub.name }, "bad"); this.dirty = true;
     }

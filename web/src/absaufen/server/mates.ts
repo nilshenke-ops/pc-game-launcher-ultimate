@@ -66,7 +66,7 @@ export abstract class RoomMates extends RoomHarbour {
     for (const [id, m] of this.minds) {
       const p = this.players.get(id)!, b = p.body, n = i++;
       p.lastMsgAt = this.now; p.lastInputAt = this.now;
-      if (p.pub.out) continue;
+      if (p.pub.out || (this.st.nightUntil && p.emote === "sleep")) continue;
       if (this.st.phase === "lobby") { p.yaw = 0; continue; } // they stand in line and look into the picture
       if (p.carriedBy.length) { if (this.now - p.carriedSince > 3.2) { this.release(p); b.vy = 3; } continue; }
       const input: Input = { seq: ++m.seq, mx: 0, mz: 0, yaw: p.yaw, run: false, jump: false, crouch: false };

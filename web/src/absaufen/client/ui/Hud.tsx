@@ -1,3 +1,4 @@
+import { Night } from "./Errand";
 import { useEffect, useRef, useState } from "react";
 import { isSnack, SNACKS } from "../../shared/things";
 import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
@@ -156,6 +157,12 @@ function Air() {
   if (air === undefined) return null;
   return <div className={`ab-air ${air < 0.4 ? "ab-low" : ""}`} role="meter" aria-label={T.prompts.air} aria-valuenow={Math.round(air * 100)} aria-valuemin={0} aria-valuemax={100} data-testid="air"><b>{T.prompts.air}</b><span>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < Math.ceil(air * 6) ? "ab-on" : ""} />)}</span></div>;
 }
+/** Health: only there while something is missing. */
+function Health() {
+  const hp = useUi((u) => me(u)?.hp);
+  if (hp === undefined) return null; const n = Math.max(1, Math.round(hp));
+  return <div className={`ab-hp ${n < 35 ? "ab-low" : ""}`} role="meter" aria-label={T.city.health} aria-valuenow={n} aria-valuemin={0} aria-valuemax={100} data-testid="hp"><Icon n="heart" size={18} /><span><i style={{ width: `${n}%` }} /></span></div>;
+}
 function Prompt() {
   const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, cap = useCaps(), key = cap("use");
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
@@ -275,6 +282,8 @@ export function Hud() {
       <Captions />
       <Prompt />
       <Air />
+      <Night />
+      {moving && <Health />}
       {moving && <Items />}
       {talking && <Talking />}
       {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}

@@ -2,7 +2,7 @@
 import { PLAYER } from "../shared/balance";
 import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
-import { BITE_PAUSE, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf } from "../shared/things";
+import { BITE_PAUSE, HEALS, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf, type SnackId } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
 import { RoomCrowd } from "./crowd";
@@ -46,10 +46,14 @@ export abstract class RoomThings extends RoomCrowd {
   protected onSnack(p: Player, i: number) {
     const d = this.level.decor[i], kind = d && snackFrom(d.model);
     if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
+    this.serve(p, kind);
+  }
+  /** A portion straight into the hands, or in front of the feet when they are full. */
+  protected serve(p: Player, kind: SnackId) {
     const lying = this.props.filter((o) => isSnack(o.kind) && o.kind !== "glass");
     if (lying.length >= SNACK_MAX) { const old = lying.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
     const o = this.prop(kind, p.body.x, p.body.y + 1, p.body.z); o.left = SNACKS[kind].bites; this.props.push(o);
-    o.held = p.id; p.carrying = o.id; this.fx(kind === "popbag" ? "popcorn" : "pickup", { pid: p.id, n: 1 });
+    if (!p.carrying) { o.held = p.id; p.carrying = o.id; } this.dirty = true; this.fx(kind === "popbag" ? "popcorn" : "pickup", { pid: p.id, n: 1 });
   }
   /** One bite or sip of what is in your hands; after the last one it is gone. */
   protected onConsume(p: Player) {
@@ -57,6 +61,7 @@ export abstract class RoomThings extends RoomCrowd {
     if (!o || !isSnack(o.kind) || p.ragdollUntil > this.now || this.now < (this.bitAt.get(p) ?? 0)) return;
     this.bitAt.set(p, this.now + BITE_PAUSE);
     o.left = (o.left ?? SNACKS[o.kind].bites) - 1;
+    this.health(p, HEALS[o.kind] / SNACKS[o.kind].bites);
     this.fx(SNACKS[o.kind].drink ? "sip" : "eat", { pid: p.id, n: o.left });
     if (o.left > 0) return;
     this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; this.fullAt = 0; this.dirty = true;
@@ -142,7 +147,7 @@ export abstract class RoomThings extends RoomCrowd {
       if (o.y < floor + 0.2) { this.spill(o, Math.abs(o.vy)); o.y = floor + 0.2; o.vy = Math.abs(o.vy) > 2 ? -o.vy * T.bounce : 0; o.vx *= 0.9; o.vz *= 0.9; if (Math.hypot(o.vx, o.vz) < 0.12) o.vx = o.vz = 0; }
       // nothing ever gets lost outside the walls
       const half = harbour ? HARBOUR.half : null;
-      if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
+      if (half && (Math.abs(o.x) > half.x || o.z > half.z + 2.6 || o.z < HARBOUR.north)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
       if (o.y < -2 || (!half && (Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2))) { // the quarter is wider than a hall: its own fence is above
         const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
     }

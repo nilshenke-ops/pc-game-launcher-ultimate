@@ -7,7 +7,7 @@ import { newBody } from "../shared/movement";
 import type { ServerMessage } from "../shared/protocol";
 import { firstBill, nextBill, nice, riskOf, type ItemId, type PartId } from "../shared/balance";
 
-interface Inside { knock(p: unknown, vx: number, vy: number, vz: number, tumble: boolean): void;
+interface Inside { put(p: unknown, x: number, y: number, z: number): void; knock(p: unknown, vx: number, vy: number, vz: number, tumble: boolean): void;
   players: Map<string, { id: string; body: ReturnType<typeof newBody>; yaw: number; pub: { name: string; items: ItemId[]; off: PartId[] } }>; now: number; phaseUntil: number; dirty: boolean;
   ledger: { money: number }; book(pid: string, reason: string, amount: number): void; startEvent(id: string): void; endRound(): void; startFinale(): void; fx(name: string, extra?: { pid?: string; table?: string; n?: number }): void; broadcast(m: ServerMessage): void;
   toHarbour(round: number): void; briefing(): void; startRound(): void;
@@ -24,6 +24,7 @@ createServer((req, res) => {
       case "/tp": { const table = room.level.tables.find((t) => t.id === q.get("table") || t.game === q.get("table")); who.forEach((p, i) => {
         const x = table ? table.x + (i % 3 - (who.length > 1 ? 1 : 0)) * 0.9 : Number(q.get("x")), y = table ? table.y : Number(q.get("y")), z = table ? table.z + 2.1 + Math.floor(i / 3) * 0.8 : Number(q.get("z"));
         Object.assign(p.body, newBody(x, y, z)); r.broadcast({ t: "fx", fx: "teleport", x, y, z, pid: p.id }); }); break; }
+      case "/put": for (const p of who) r.put(p, Number(q.get("x")), Number(q.get("y") ?? 0), Number(q.get("z"))); break;
       case "/time": room.state.timeLeft = Number(q.get("left")); break;
       case "/phase": r.phaseUntil = r.now + Number(q.get("left")); break;
       case "/money": r.book("", "test", Number(q.get("to")) - r.ledger.money); break;

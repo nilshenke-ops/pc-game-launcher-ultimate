@@ -77,7 +77,6 @@ function Board({ s }: { s: GameState }) {
   return (
     <div className="ab-cols">
       <div>
-        <ErrandCard />
         <h3>{T.harbour.boardWays}</h3>
         <ol className="ab-way" aria-label={fmt(T.hud.round, { n: s.round, m: 12 })}>{steps.map((n) => <li key={n} className={n < s.round ? "ab-done" : n === s.round ? "ab-now" : ""}>{n < s.round ? <Icon n="check" size={16} /> : n}</li>)}</ol>
         <p className="ab-sections">{T.sections.map((x, i) => <span key={x[0]} className={sectionOf(s.round) === i ? "ab-on" : ""}>{x[0]}</span>)}</p>
@@ -146,7 +145,7 @@ export function HarbourBar() {
       {show && figures === day && touch ? <div className="ab-shade" data-testid="paper-shade" onClick={putPaperAway} /> : null}
       {show && figures === day ? <Keys on={putPaperAway} /> : null}
       {show && figures === day ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="paper-x" onClick={putPaperAway}><Icon n="close" size={24} /></Btn><DayReport onClose={putPaperAway} /><CloseHint /></Plate> : null}
-      {!s.departAt && !(show && figures !== day) && !(show && figures === day) && !useUi.getState().tour ? <ErrandCard walking /> : null}
+      {!s.departAt && !(show && figures !== day) && !(show && figures === day) && !useUi.getState().tour ? <ErrandCard /> : null}
       <div className="ab-boatline"><b className="ab-next">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
         {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - TIMING.ride - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
         <ol className="ab-waysteps">{STEPS.map((o, i) => <li key={o}><button type="button" className={ready[i] ? "ab-done" : i === ready.indexOf(false) ? "ab-now" : ""} data-testid={`step-${o}`} onClick={() => { game.world?.input.unlock(); setUi({ overlay: o }); }}><b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={16} /> : i + 1}</b>{T.harbour.steps3[i]}</button></li>)}</ol>

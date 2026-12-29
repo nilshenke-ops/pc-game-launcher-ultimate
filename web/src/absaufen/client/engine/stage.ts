@@ -1,6 +1,7 @@
 // Moving scenery outside of the tables: the floating harbour (boat, seesaw, goods on the shelf, evening sky),
 // the last coin, Frau Muräne in her boat when the ship goes down, and the pictures of the four endings.
 import * as THREE from "three";
+import { Town } from "./town";
 import { ITEMS, TIMING } from "../../shared/balance";
 import { FINALE_Y, GROTTO, HARBOUR } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
@@ -47,16 +48,17 @@ export class Stage {
     this.mesh("seesaw_base", w.x, 0, w.z); this.plank = this.mesh("seesaw_plank", w.x, 0.38, w.z);
     this.mesh("shop_crate", HARBOUR.crate.x, 0, HARBOUR.crate.z);
     for (let i = 0; i < HARBOUR.shelf.length; i++) { const m = this.mesh("i_grate"); m.visible = false; this.goods.push(m); }
-    const under = new THREE.Mesh(new THREE.PlaneGeometry(HARBOUR.half.x * 2, HARBOUR.half.z * 2), new THREE.MeshBasicMaterial({ color: "#2A1509" })); // dark between the planks
-    under.rotation.x = -Math.PI / 2; under.position.y = -0.09; this.root.add(under); this.own.push(under.geometry, under.material);
-    this.sky(); this.buildSteamer(); this.buildToys();
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(HARBOUR.half.x * 2, HARBOUR.half.z - HARBOUR.north), new THREE.MeshBasicMaterial({ color: "#2A1509" })); // dark between the planks
+    under.rotation.x = -Math.PI / 2; under.position.set(0, -0.09, (HARBOUR.half.z + HARBOUR.north) / 2); this.root.add(under); this.own.push(under.geometry, under.material);
+    this.sky(); this.buildSteamer(); this.buildToys(); this.town = new Town((name) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }, this.root);
   }
   /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
+  /** 0 = evening, 1 = the morning after a night in the hotel */ dawn = { value: 0 }; private town: Town | null = null;
   private sky() {
     const g = new THREE.SphereGeometry(60, 32, 18), m = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime },
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime, uDawn: this.dawn },
       vertexShader: "varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0); }",
-      fragmentShader: /* glsl */ `uniform float uTime; varying vec3 vD;
+      fragmentShader: /* glsl */ `uniform float uTime, uDawn; varying vec3 vD;
         ${SEA_SKY}
         void main() {
           vec3 d = normalize(vD); vec3 c = seaSky(d); float h = max(d.y, 0.0), a = atan(d.x, d.z);
@@ -65,6 +67,8 @@ export class Stage {
           c = mix(c, mix(vec3(1.0, 0.56, 0.36), vec3(0.42, 0.25, 0.38), smoothstep(0.05, 0.32, h)), cloud * 0.6);
           vec2 q = vec2(a * 46.0, d.y * 60.0), id = floor(q); float r = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
           c += step(0.965, r) * smoothstep(0.3, 0.0, length(fract(q) - 0.5)) * smoothstep(0.34, 0.6, h) * (0.6 + 0.4 * sin(uTime * 2.0 + r * 90.0));
+          vec3 day = mix(vec3(0.98, 0.78, 0.6), vec3(0.32, 0.62, 0.86), smoothstep(0.0, 0.3, h)); day = mix(day, vec3(0.1, 0.32, 0.62), smoothstep(0.3, 1.0, h)); day = mix(day, vec3(1.0, 0.95, 0.9), cloud * 0.75);
+          c = mix(c, day, uDawn);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -119,6 +123,7 @@ export class Stage {
   update(s: GameState | null, now: number, dt: number, time: number, people: Spot[], pos: (pid: string) => Spot | null) {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
+      this.town?.update(s, time, dt); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
       this.success(s);
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);
@@ -290,7 +295,7 @@ export class Stage {
     this.own.push(tex, sheet.geometry, sheet.material, post.geometry, post.material);
   }
 
-  private clear() { for (const t of this.tags) t.dispose(); this.tags = [];
+  private clear() { this.town?.dispose(); this.town = null; for (const t of this.tags) t.dispose(); this.tags = [];
     this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();

@@ -4,7 +4,7 @@ import { riskOf, plainBill, nice,
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type GameId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { GROTTO, FINALE_Y, CANS, HARBOUR, harbourLevel, lobbyLevel } from "../shared/level";
+import { GROTTO, FINALE_Y, CANS, HARBOUR, harbourLevel, lobbyLevel, makeBeds } from "../shared/level";
 import { floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
@@ -74,7 +74,7 @@ export class GameRoomCore extends RoomMates {
       for (const t of r.tables) { t.s.used = s.used.includes(t.s.id); t.s.boosts = s.boosts[t.s.id] ?? 0; t.s.limit = r.limitOf(t); if (s.logs[t.s.id]) t.s.log = s.logs[t.s.id]; }
       r.props = r.roundProps(); r.settleLift(); r.settleChores(); if (r.st.event?.id === "stowaway") r.hideStow();
     }
-    r.phaseUntil = s.phaseUntil; r.elapsed = s.elapsed; r.events = s.events; r.itemsUsed = s.itemsUsed; r.bellUntil = new Map(s.bells); r.questsSeen = s.seen; r.errandsSeen = s.errands ?? []; if (r.st.errand?.state === "run") r.st.errand.state = "failed"; /* the parcel did not survive the pause */ r.taskMarks = s.taskMarks; r.payAt = s.payAt; r.owner = s.owner ?? ""; r.banned = new Set(s.banned ?? []); r.tideTo = s.tideTo ?? s.st.timeLeft; r.st.rules = cleanRules(r.st.rules);
+    r.phaseUntil = s.phaseUntil; r.elapsed = s.elapsed; r.events = s.events; r.itemsUsed = s.itemsUsed; r.bellUntil = new Map(s.bells); r.questsSeen = s.seen; r.errandsSeen = s.errands ?? []; if (r.st.errand?.state === "run") r.st.errand.state = "failed"; if (phase === "harbour" && (!r.st.errand?.offers || !r.st.wares)) r.newErrands(); /* the parcel did not survive the pause */ r.taskMarks = s.taskMarks; r.payAt = s.payAt; r.owner = s.owner ?? ""; r.banned = new Set(s.banned ?? []); r.tideTo = s.tideTo ?? s.st.timeLeft; r.st.rules = cleanRules(r.st.rules);
     r.stateAt = r.posAt = r.now;
     for (const o of s.things) r.itemProp(o.item, ...o.at);
     for (const p of s.players) r.revive(p, null);
@@ -286,9 +286,10 @@ export class GameRoomCore extends RoomMates {
     if (p.carriedBy.length) { if (m.jump && !p.jumped && ++p.wriggles >= (this.weak(p) ? 1 : PLAYER.wriggle)) { this.release(p); p.body.vy = 3; p.safeUntil = this.now + PLAYER.safe; this.note("note.free", { name: p.pub.name }, "info"); } p.jumped = m.jump; return; }
     if (p.pub.pulledBy && m.jump && !p.jumped && ++p.wriggles >= 2) this.letGo(p);
     p.jumped = m.jump;
-    const falling = p.body.vy < -1;
+    const falling = p.body.vy < -1, vy = p.body.vy;
     stepBody(this.level, p.body, p.input, this.mods(p), DT);
     if (falling && p.body.grounded && this.st.phase === "harbour") this.updateSeesaw([p]);
+    if (falling && p.body.grounded) this.landed(p, vy);
   }
 
   // ───────────────────────── phases ─────────────────────────
@@ -390,7 +391,7 @@ export class GameRoomCore extends RoomMates {
   private toHarbour(round: number) {
     const st = this.st, section = sectionOf(round);
     st.phase = "harbour"; st.round = round; st.seed = this.opts.seed !== undefined ? this.opts.seed + round - 1 : this.rng.int(0x7fffffff);
-    delete st.frozen; st.levers = []; delete st.departAt; this.cast = false; delete st.event; delete st.ask; delete st.lift; delete st.secret; this.clearVisitors(); st.auras = []; st.tasks = []; st.chores = []; st.found = [];
+    delete st.frozen; st.levers = []; delete st.departAt; delete st.slept; delete st.nightUntil; this.cast = false; delete st.event; delete st.ask; delete st.lift; delete st.secret; this.clearVisitors(); st.auras = []; st.tasks = []; st.chores = []; st.found = [];
     st.upgrades = {}; st.rerolls = 0; st.questRerolls = 0; st.hoops = 0; st.line = this.rng.int(1000);
     this.collectItems();
     this.tables = [];
@@ -595,7 +596,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { this.updateToys(); this.updateErrand(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");

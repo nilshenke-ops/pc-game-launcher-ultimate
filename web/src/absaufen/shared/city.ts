@@ -1,0 +1,62 @@
+// The town around the harbour quarter: which house stands where, what it sells, where the beds are. Pure numbers for server and client.
+/** The whole town: 88 metres wide, from the last street in the north to the quay in the south. */
+export const CITY = { x: 44, north: -50, south: 20 } as const;
+export const SHOP_IDS = ["bakery", "florist", "ice", "grill", "post", "tailor", "hotel", "noodles", "gym", "music", "toys", "workshop"] as const;
+export type ShopId = (typeof SHOP_IDS)[number];
+/** A house one can walk into; its door is in the south. `top` = height of the roof, above the shop there are flats. */
+export interface CityHouse { id: ShopId | "home"; x0: number; x1: number; z0: number; z1: number; h: number; top: number; door: number; wall: string; roof: string; /** middle of the counter along x */ cx: number; style: 0 | 1 | 2 | 3 }
+const house = (id: CityHouse["id"], x0: number, x1: number, z1: number, depth: number, top: number, wall: string, roof: string, style: CityHouse["style"], more: Partial<CityHouse> = {}): CityHouse =>
+  ({ id, x0, x1, z0: z1 - depth, z1, h: 3.2, top, door: 2.8, wall, roof, cx: (x0 + x1) / 2, style, ...more });
+export const CITY_HOUSES: readonly CityHouse[] = [
+  // along the quay street
+  house("bakery", -41, -33.2, -6.4, 5.6, 6.6, "#D98A4E", "#8A4A35", 0), house("florist", -31.2, -23.6, -6.4, 5.6, 5.9, "#6FA067", "#3F6B52", 1),
+  house("ice", 23.6, 31.2, -6.4, 5.6, 5.9, "#E79BB4", "#4F8F9A", 2), house("grill", 33.2, 41, -6.4, 5.6, 6.6, "#3E7FA3", "#B23A48", 0),
+  // the middle street
+  house("post", -41, -33, -26.5, 6, 7.2, "#D9A441", "#39506E", 3), house("tailor", -30.8, -23.6, -26.5, 6, 6.2, "#8A5AA8", "#4A2F62", 0),
+  house("hotel", -9.4, 9.4, -26.5, 8.6, 10.4, "#C9574A", "#2F4A66", 3, { door: 3.6, cx: -5.2 }), house("noodles", 13, 20.6, -26.5, 6, 6.6, "#B23A48", "#3B3350", 1), house("home", 24.4, 33.6, -26.5, 6, 6.2, "#4F9A8C", "#8A4A35", 0),
+  // the north street
+  house("gym", -40, -30.4, -42.5, 6.4, 6.6, "#5B6F9E", "#2C3E55", 2), house("music", -26.6, -18.8, -42.5, 6.4, 7.2, "#7B3F6B", "#C58A50", 1),
+  house("toys", 14.4, 22, -42.5, 6.4, 6.2, "#F0B84C", "#B23A48", 2), house("workshop", 27.4, 37, -42.5, 6.4, 6.6, "#8E7A6B", "#3F6B7A", 3),
+];
+export const cityHouse = (id: CityHouse["id"]) => CITY_HOUSES.find((h) => h.id === id)!;
+/** The counter of a shop, and where one stands in front of it. */
+export const counterOf = (h: CityHouse) => ({ x: h.cx, z: h.z0 + 2 });
+export const standAt = (h: CityHouse) => ({ x: h.cx, z: h.z0 + 3 });
+/** The little board beside the door with the work of the day. */
+export const boardOf = (h: CityHouse) => ({ x: h.x0 + 0.75, z: h.z1 + 0.75 });
+/** Inside a shop or right in front of it. */
+export const shopAt = (x: number, z: number): CityHouse | undefined => CITY_HOUSES.find((h) => x > h.x0 - 0.8 && x < h.x1 + 0.8 && z > h.z0 && z < h.z1 + 2.6);
+
+/** Solid things in the open: [x0, x1, z0, z1, height]. The first ones are blocks of flats that nobody enters. */
+export const FLATS = [[-21.4, -12.4, -33, -27, 7.4], [35.4, 42.6, -32.5, -26.5, 6.6]] as const;
+export const CLOCK = { x: 0, z: -45.5 } as const, POND = { x: -34.5, z: 5.5, r: 2.6 } as const, GAZEBO = { x: -26, z: 9.4 } as const;
+export const STALLS = [[25.5, 2.2], [30.5, 2.2], [35.5, 2.2]] as const;
+export const TREES = [[-40.6, 0.4], [-29.4, 1.2], [-40.8, 10.6], [-30, 12.6], [-23.4, 2.6], [22.8, 9.6], [41.2, 0.6], [41, 11.4], [-20.2, -23.4], [11, -23.2], [-11, -23.2], [22.4, -23.2], [-9, -44.6], [9.4, -44.6], [-13.4, -44.2]] as const;
+export const SOLIDS: readonly (readonly [number, number, number, number, number])[] = [
+  ...FLATS, [CLOCK.x - 1.3, CLOCK.x + 1.3, CLOCK.z - 1.3, CLOCK.z + 1.3, 11], [POND.x - 2.3, POND.x + 2.3, POND.z - 2.3, POND.z + 2.3, 0.5],
+  ...STALLS.map(([x, z]) => [x - 1.5, x + 1.5, z - 0.6, z + 0.6, 1] as const), ...TREES.map(([x, z]) => [x - 0.3, x + 0.3, z - 0.3, z + 0.3, 3] as const),
+  ...[[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]].map(([a, b]) => [GAZEBO.x + a - 0.1, GAZEBO.x + a + 0.1, GAZEBO.z + b - 0.1, GAZEBO.z + b + 0.1, 2.6] as const),
+];
+/** Benches, chairs and lamps: [model, x, z, turn]. */
+export const CITY_DECOR: readonly (readonly [string, number, number, number])[] = [
+  ["bench", -37, 1.4, 0], ["bench", -32, 1.4, 0], ["bench", -38.4, 5.5, Math.PI / 2], ["bench", -34.5, 9.4, Math.PI], ["bench", -4.6, -41.4, Math.PI], ["bench", 4.6, -41.4, Math.PI], ["bench", -16.9, -25.6, 0],
+  // the open-air tables of the food places
+  ...([[26, 6.6], [30, 6.6], [34, 6.6], [38, 6.6]] as const).flatMap(([x, z]) => [["side_table", x, z, 0], ["x_cork", x - 1.05, z, Math.PI / 2], ["x_cork", x + 1.05, z, -Math.PI / 2]] as const), ["parasol", 28, 6.6, 0], ["parasol", 36, 6.6, 0],
+  ["armchair", 0.4, -27.9, Math.PI], ["armchair", -1.9, -27.9, Math.PI], ["trampoline", -37.6, -45.2, 0],
+  ...([[-37, -5], [-27.4, -5], [-20.6, -5], [20.8, -5], [27.4, -5], [37, -5], [-41.8, -14], [-27, -14], [27, -14], [41.8, -14], [-32, -24.6], [-10.6, -20.4], [10.6, -20.4], [32, -24.6], [-35, -36.2], [-22, -36.2], [-8, -36.8], [8, -36.8], [22, -36.2], [35, -36.2], [-7, -42.6], [7, -42.6], [-21.4, 9], [-42.6, 13], [21.6, 12.6], [42.4, 6.4], [-30, 17], [30, 17]] as const).map(([x, z]) => ["harbour_lamp", x, z, 0] as const),
+];
+export const CITY_BOUNCE = { x0: -38.7, x1: -36.5, z0: -46.3, z1: -44.1, y0: 0, y1: 0.9 } as const;
+
+// ───────────────────────── beds ─────────────────────────
+export const BED = { half: 0.55, long: 1.05, y: 0.56, /** where the feet of a sleeper are */ feet: 0.05 } as const;
+const row = (x: number, z: number, gap: number) => Array.from({ length: 6 }, (_, i) => ({ x: x + i * gap, z }));
+/** Six places each; only as many stand there as there are people on board. The first six are in the hotel, the others in the crew's house. */
+export const BEDS = [...row(-1.2, cityHouse("hotel").z0 + 1.45, 1.75), ...row(25.4, cityHouse("home").z0 + 1.45, 1.42)] as const;
+export const bedStands = (i: number, crew: number) => i % 6 < Math.max(1, crew);
+
+// ───────────────────────── what one can buy ─────────────────────────
+/** Always over the counter for marks: something to eat or a ball. The florist, the tailor and the workshop have one piece a day in the window. */
+export const GOODS: Partial<Record<CityHouse["id"], { price: number; what: "food" | "ball"; food?: "croissant" | "bowl" | "cone" | "fishbun" }>> = {
+  bakery: { price: 1, what: "food", food: "croissant" }, ice: { price: 1, what: "food", food: "cone" }, grill: { price: 2, what: "food", food: "fishbun" }, noodles: { price: 3, what: "food", food: "bowl" },
+  toys: { price: 1, what: "ball" },
+};

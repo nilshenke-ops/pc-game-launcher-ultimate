@@ -172,7 +172,7 @@ export class Avatar {
     const e = p.emote as EmoteId | "", mood: Mood = tumbling ? "scared" : e && EMOTE_MOOD[e] ? EMOTE_MOOD[e] : this.t < this.moodUntil ? this.mood : p.drowned || p.flags & FLAG.float ? "scared" : "calm";
     const talk = singing ? 0.35 + 0.5 * Math.abs(Math.sin(this.t * 7)) : Math.min(1, p.talk ?? 0), k = Math.min(1, dt * 12);
     this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.6;
-    const shut = asleep || e === "pray" || (e === "hug" && p.duet !== undefined) ? 1 : e === "laugh" || (e === "cry" && Math.sin(this.t * 2) > 0) ? 0.75 : this.blink < 0.13 ? 1 : 0;
+    const shut = asleep || p.emote === "sleep" || e === "pray" || (e === "hug" && p.duet !== undefined) ? 1 : e === "laugh" || (e === "cry" && Math.sin(this.t * 2) > 0) ? 0.75 : this.blink < 0.13 ? 1 : 0;
     const open = p.drowned ? 0.28 : Math.max(talk, asleep ? 0.2 + 0.12 * Math.sin(this.t * 1.2) : 0, mood === "scared" ? 0.75 : 0, e === "laugh" ? 0.7 + 0.3 * Math.sin(this.t * 15) : e === "cheer" ? 0.8 : e === "trumpet" ? 0.35 : e === "cry" ? 0.55 : 0);
     this.open += (open - this.open) * Math.min(1, dt * 22); this.eyesShut += (shut - this.eyesShut) * Math.min(1, dt * 30);
     const flat = Math.max(0, 1 - this.open * 3.2);
@@ -244,7 +244,7 @@ export class Avatar {
     if (this.act.reach > 0) { const k = Math.sin(this.act.reach * Math.PI) ** 0.6, dy = this.target.y - this.root.position.y - 1.15, dx = this.target.x - this.root.position.x, dz = this.target.z - this.root.position.z, d = Math.hypot(dx, dz), side = Math.atan2(dx, dz) - this.root.rotation.y, a = Math.atan2(Math.sin(side), Math.cos(side)); armRx += (-(Math.PI / 2) - Math.atan2(dy, d) - armRx) * k; armRz += (Math.max(-0.9, Math.min(0.9, a)) - armRz) * k; lean += 0.12 * k; }
     if (this.act.throw > 0) { const k = this.act.throw; armRx = -2.9 * k + 0.3; }
     if (this.act.bonk > 0) { headX += Math.sin(t * 40) * 0.2 * this.act.bonk; }
-    switch (p.emote as EmoteId | "") {
+    switch (p.emote as EmoteId | "sleep" | "") {
       case "wave": armRz = -2.5 + Math.sin(t * 11) * 0.35; armRx = 0; headZ = -0.15; break;
       case "cheer": armLz = 2.7 + Math.sin(t * 14) * 0.2; armRz = -armLz; hipsY += Math.abs(Math.sin(t * 8)) * 0.16; armLx = armRx = 0; break;
       case "facepalm": armRx = -2.35; armRz = 0.42; headX = 0.45; headY = Math.sin(t * 4) * 0.15; break;
@@ -261,6 +261,7 @@ export class Avatar {
       case "bow": { const c = Math.sin(Math.min(1, ((t - this.emoteAt) / EMOTE_TIME.one) * 1.1) * Math.PI); lean = 1.25 * c; headX = 0.25 * c; armRx = -0.9 * c; armRz = 0.5 * c; armLx = 0.8 * c; armLz = 0.35; break; }
       case "pray": armLx = armRx = -1.55; armLz = -0.42; armRz = 0.42; headX = 0.32; lean = 0.12 + Math.sin(t * 2.2) * 0.05; break;
       case "trumpet": armLx = -2.05; armRx = -1.75 + Math.sin(t * 18) * 0.05; armLz = -0.3; armRz = 0.2; lean = -0.2 + Math.sin(t * 6) * 0.06; headX = -0.25; hipsY += Math.abs(Math.sin(t * 6)) * 0.03; break;
+      case "sleep": legL = legR = 0; armLx = armRx = 0.05; armLz = 0.25; armRz = -0.25; headX = 0.05 + Math.sin(t * 1.3) * 0.03; lean = 0; break;
       case "sit": hipsY -= this.legless ? 0 : 0.36; legL = legR = 1.5; armLx = armRx = 0.35; armLz = 0.34; armRz = -0.34; lean = -0.12; headX = -0.05; break;
       case "highfive": { const d = p.duet; if (d === undefined) { armRx = -2.7 + Math.sin(t * 5) * 0.06; armRz = -0.1; hipsY += Math.abs(Math.sin(t * 5)) * 0.03; } else { const c = d < 0.45 ? -d * 1.2 : d < 0.62 ? (d - 0.45) / 0.17 : Math.max(0, 1 - (d - 0.62) * 1.6); armRx = -2.7 + c * 0.75; armRz = 0.05; lean = c * 0.22; hipsY += Math.max(0, c) * 0.1; } break; }
       case "hug": { const d = p.duet, c = d === undefined ? 0 : Math.min(1, d * 2.5) * Math.min(1, Math.max(0, (EMOTE_TIME.both - d) * 3)); armLx = armRx = -1.35; armLz = 0.85 - c * 1.3 + Math.sin(t * 4) * 0.08 * (1 - c); armRz = -armLz; lean = 0.18 * c; roll = c * Math.sin(t * 3.2) * 0.1; headZ = 0.28 * c; break; }
@@ -271,8 +272,8 @@ export class Avatar {
     const k = Math.min(1, dt * 14), q = this.tumble;
     const rot = (b: THREE.Bone, x: number, y: number, z: number) => { b.rotation.x += (x - b.rotation.x) * k; b.rotation.y += (y - b.rotation.y) * k; b.rotation.z += (z - b.rotation.z) * k; };
     B.root.rotation.set(q * -1.5, whole + q * this.fallSide * (0.35 + 0.5 * limp), q * this.fallSide * 0.22 * Math.cos(this.fallT * 6) * limp);
-    const lie = carried ? 1 : 0; this.lying += (lie - this.lying) * Math.min(1, dt * 8);
-    if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.24 + this.lying * 0.35; } else B.root.position.y = q * 0.24 + Math.abs(Math.sin(this.fallT * 7)) * 0.12 * limp * q;
+    const lie = carried ? 1 : p.emote === "sleep" ? 1.16 : 0; this.lying += (lie - this.lying) * Math.min(1, dt * 8);
+    if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.24 + this.lying * (p.emote === "sleep" ? 0.7 : 0.35); } else B.root.position.y = q * 0.24 + Math.abs(Math.sin(this.fallT * 7)) * 0.12 * limp * q;
     { const y = (this.legless ? 0.3 : 0.55) + hipsY, up = this.riseT > 0 ? Math.min(1, dt * 12) : 1; B.hips.position.y += (y - B.hips.position.y) * up; B.hips.position.x -= B.hips.position.x * up; B.hips.position.z += (this.hipsZ - B.hips.position.z) * up; }
     rot(B.hips, lean * 0.35, 0, roll);
     rot(B.chest, lean * 0.65, chestY, -roll * 0.5);

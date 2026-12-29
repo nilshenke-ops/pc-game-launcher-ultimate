@@ -1,13 +1,14 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
 import type { ErrandState } from "./errands";
+import type { ShopId } from "./city";
 import { z } from "zod";
 import { CLOTH_KINDS, CLOTHES, EMOTES, PART_IDS, PRICES, type ChoreId, type ClothKind, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
 import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
-export const PROTOCOL = 4;
+export const PROTOCOL = 5;
 /** Longest sealed trip a server accepts */
 export const SAVE_MAX = 80_000;
 
@@ -77,7 +78,7 @@ export type Ending = "saved" | "rich" | "sunk" | "secret";
 export type Look = Record<ClothKind, number>;
 export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
-  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; /** breath left, 0 to 1, only sent under water */ air?: number; /** drowned: out until the next harbour */ out?: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
+  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; /** breath left, 0 to 1, only sent under water */ air?: number; /** health, 1 to 99; without it: full */ hp?: number; /** drowned: out until the next harbour */ out?: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
   /** parts of the suit that are pawned right now */
   off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; /** led by the hand */ pulledBy?: string; /** without a helmet for a moment */ bare?: boolean; pets: ItemId[]; armed: string[];
 }
@@ -115,6 +116,8 @@ export interface DayRow { bets: number; net: number; win: number; winGame: GameI
 export type DayEntry = [number, string, number, GameId | "job"];
 export const DAY_ENTRIES = 120;
 export interface Day { round: number; rows: Record<string, DayRow>; /** server time the round began */ from?: number; log?: DayEntry[]; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
+/** Today's piece in a window of the town. */
+export interface Ware { shop: ShopId; price: number; cloth?: { kind: ClothKind; i: number }; item?: ItemId }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number; /** guests without their hats */ robbed: string[];
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
@@ -123,7 +126,7 @@ export interface GameState {
   lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: string;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
-  quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the harbour job of the day */ errand?: ErrandState;
+  quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the work the shops have today */ errand?: ErrandState; /** harbour: everybody lies in bed, the new day begins then */ nightUntil?: number; /** harbour: the night is over */ slept?: true; /** harbour: what lies in the windows of the florist, the tailor and the workshop today */ wares?: Ware[];
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };

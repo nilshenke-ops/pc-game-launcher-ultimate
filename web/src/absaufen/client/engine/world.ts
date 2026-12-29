@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { INTERP_MS, MOMENTS, sectionOf, type ChoreId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
-import { harbourLevel, inCabin, lobbyLevel, setGates, type Level } from "../../shared/level";
+import { harbourLevel, inCabin, lobbyLevel, makeBeds, setGates, type Level } from "../../shared/level";
 import { lookOf, type GameState, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
@@ -168,6 +168,7 @@ export class World extends WorldShows {
     const old = ui().state, you = ui().you;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
+    if (s.phase === "harbour") makeBeds(this.level, s.players.length);
     // chores that only exist during an event
     for (const c of s.chores) if (c.at) this.addChore(c.id, c.kind, ...c.at);
     for (const [id, c] of this.chores) if (id.startsWith("event_") && !s.chores.some((x) => x.id === id)) { c.mesh.removeFromParent(); this.chores.delete(id); }

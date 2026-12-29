@@ -94,9 +94,12 @@ export const TIMING = {
 
 // ───────────────────────── marks ─────────────────────────
 /** Breath: seconds with the head under water, longer in diver's boots, how deep one has to be, and how quickly the breath comes back. */
-export const AIR_LEFT = { seconds: 12, boots: 40, under: 1.5, refill: 4 };
+export const AIR_LEFT = { seconds: 8, boots: 36, under: 1.5, refill: 4 };
+/** Health plays a small part only: a deep fall costs some, without breath it runs out. Nobody is out for good; whoever has none left falls over and gets up again. */
+export const HEALTH = { full: 100, /** a drop faster than this hurts (about 4.3 metres) */ safeFall: 11, fall: 11, /** a second without breath */ drown: 25, /** after a fall that was too much, and after a day under water */ back: 30, night: 4 };
 /** The harbour jobs: how many are on offer a day (none of them from the day before), seconds for the one try, how close the parcel must come. The reward in marks is the easy order of the section. */
-export const ERRAND = { options: 3, seconds: 60, reach: 2 };
+/** The work the shops of the town have on their boards: how many shops a day, how near one has to be, how long an order is shown that has to be remembered. */
+export const ERRAND = { options: 6, reach: 2, show: 9 };
 export const MARKS = {
   base: [9, 11, 13, 15],
   /** [money / bill, marks per section]; only the best tier counts */
@@ -263,9 +266,9 @@ export const CHORE_COOLDOWN = 35;
  */
 export type JobWay = "dir" | "tilt" | "beat" | "turn" | "crank";
 export const JOBS: Record<ChoreId, { way: JobWay; /** good moves until it is done */ n: number; keys?: number; period?: number; zone?: number; limit?: number }> = {
-  bottles: { way: "dir", n: 10, keys: 2 }, porthole: { way: "dir", n: 10, keys: 4 }, freight: { way: "dir", n: 10, keys: 3 },
-  glasses: { way: "tilt", n: 9, keys: 2, limit: 1.7 }, coal: { way: "beat", n: 5, period: 1.9, zone: 0.15 }, crabfeed: { way: "beat", n: 5, period: 2.3, zone: 0.12 },
-  pipes: { way: "turn", n: 7 }, leak: { way: "crank", n: 26 }, safe: { way: "crank", n: 36 },
+  bottles: { way: "dir", n: 10, keys: 2 }, porthole: { way: "dir", n: 14, keys: 4 }, freight: { way: "dir", n: 13, keys: 3 },
+  glasses: { way: "tilt", n: 12, keys: 2, limit: 1.35 }, coal: { way: "beat", n: 6, period: 1.7, zone: 0.12 }, crabfeed: { way: "beat", n: 5, period: 2.3, zone: 0.12 },
+  pipes: { way: "turn", n: 9 }, leak: { way: "crank", n: 26 }, safe: { way: "crank", n: 36 },
 };
 /** seconds: short rest after a good move and after a slip, tolerance for the way through the net, and after which silence a job is free again */
 /** the shanty microphone: seconds between two beats, how far off a press may be, how long a hit keeps the full bonus */
