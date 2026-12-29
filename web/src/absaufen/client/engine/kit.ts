@@ -12,18 +12,21 @@ type Kind = "matte" | "brass" | "glow" | "tint" | "glass";
 export class Kit {
   private parts: Part[] = [];
   private base = new THREE.Matrix4();
+  /** coarse = seen from far away: whatever is smaller than a hand span is left out */
+  constructor(private coarse = false) {}
   /** Everything added from here on stands there. */
   to(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.base.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(s, s, s)); return this; }
   add(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, kind: Kind = "matte", rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
+    if (this.coarse) { geo.computeBoundingSphere(); if (geo.boundingSphere!.radius * Math.max(sx, sy, sz) < 0.24) { geo.dispose(); return this; } }
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(sx, sy, sz));
     this.parts.push({ geo: primitive(geo, color, kind), matrix: m.premultiply(this.base) }); return this;
   }
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(new THREE.BoxGeometry(w, h, d), color, x, y, z, kind, rx, ry, rz); }
   /** a box with soft edges */
-  soft(w: number, h: number, d: number, x: number, y: number, z: number, color: string, r = 0.03, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(softBox(w, h, d, r), color, x, y, z, kind, rx, ry, rz); }
-  cyl(rt: number, rb: number, h: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", n = 14, rx = 0, ry = 0, rz = 0) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n), color, x, y, z, kind, rx, ry, rz); }
-  ball(r: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", sx = 1, sy = 1, sz = 1, n = 14) { return this.add(new THREE.SphereGeometry(r, n, Math.max(6, Math.round(n * 0.7))), color, x, y, z, kind, 0, 0, 0, sx, sy, sz); }
-  ring(r: number, t: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = Math.PI / 2, ry = 0, rz = 0, arc = Math.PI * 2) { return this.add(new THREE.TorusGeometry(r, t, 6, 20, arc), color, x, y, z, kind, rx, ry, rz); }
+  soft(w: number, h: number, d: number, x: number, y: number, z: number, color: string, r = 0.03, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(this.coarse ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, r), color, x, y, z, kind, rx, ry, rz); }
+  cyl(rt: number, rb: number, h: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", n = 14, rx = 0, ry = 0, rz = 0) { return this.add(new THREE.CylinderGeometry(rt, rb, h, this.coarse ? Math.min(n, 8) : n), color, x, y, z, kind, rx, ry, rz); }
+  ball(r: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", sx = 1, sy = 1, sz = 1, n = 14) { return this.add(new THREE.SphereGeometry(r, this.coarse ? Math.min(n, 7) : n, this.coarse ? 5 : Math.max(6, Math.round(n * 0.7))), color, x, y, z, kind, 0, 0, 0, sx, sy, sz); }
+  ring(r: number, t: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = Math.PI / 2, ry = 0, rz = 0, arc = Math.PI * 2) { return this.add(new THREE.TorusGeometry(r, t, this.coarse ? 4 : 6, this.coarse ? 10 : 20, arc), color, x, y, z, kind, rx, ry, rz); }
   /** any model geometry in the common vertex format */
   model(geo: THREE.BufferGeometry, x = 0, y = 0, z = 0, ry = 0, s = 1) { if (geo.index) this.parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)).premultiply(this.base) }); return this; }
   get empty() { return !this.parts.length; }
@@ -173,8 +176,10 @@ export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
 Object.assign(PROCS, QUARTER, CITY_PROCS, GROTTO_PROCS, FEATURE_PROCS, CROWN_PROCS);
 export const hasProc = (name: string) => name in PROCS;
 const cache = new Map<string, THREE.BufferGeometry>();
+/** as "hall": the shape for the distance */
+export const FAR = -1;
 export function proc(name: string, hall: number): THREE.BufferGeometry {
   const key = `${name}${hall}`; let g = cache.get(key);
-  if (!g) { const k = new Kit(); PROCS[name](k, hall); g = k.done(); cache.set(key, g); }
+  if (!g) { const k = new Kit(hall === FAR); PROCS[name](k, hall); g = k.done(); cache.set(key, g); }
   return g;
 }

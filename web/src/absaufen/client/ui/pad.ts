@@ -54,7 +54,7 @@ export function moveFocus(root: HTMLElement, dx: number, dy: number) {
 
 export function usePad(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    let id = 0, was: boolean[] = [], dir = "", next = 0, seen = false;
+    let id = 0, was: boolean[] = [], dir = "", next = 0, held = 0, seen = false;
     const frame = (t: number) => {
       id = requestAnimationFrame(frame);
       const p = firstPad(), el = root.current;
@@ -68,7 +68,8 @@ export function usePad(root: RefObject<HTMLElement | null>) {
         // a new panel opened or the pressed button vanished: continue at its main button
         if (list.length && !list.includes(document.activeElement as HTMLElement)) main(list).focus({ preventScroll: true });
         const d = b[12] || p.axes[1] < -0.6 ? "0,-1" : b[13] || p.axes[1] > 0.6 ? "0,1" : b[14] || p.axes[0] < -0.6 ? "-1,0" : b[15] || p.axes[0] > 0.6 ? "1,0" : "";
-        if (d && (d !== dir || t > next)) { const [x, y] = d.split(",").map(Number); moveFocus(el, x, y); next = t + (d === dir ? 110 : 380); }
+        held = d === dir ? held + 1 : 0; // a tap is a tap, however slow the pictures come: repeating takes time and several of them
+        if (d && (d !== dir || (t > next && held > 5))) { const [x, y] = d.split(",").map(Number); moveFocus(el, x, y); next = t + (d === dir ? 110 : 380); }
         dir = d;
         const y = p.axes[3] ?? 0;
         if (Math.abs(y) > 0.25) [...el.querySelectorAll<HTMLElement>(".ab-ref-page, .ab-page, .ab-body, .ab-shade, .ab-shade > .ab-plate")].filter((e) => e.scrollHeight > e.clientHeight + 4).at(-1)?.scrollBy(0, y * 14);
