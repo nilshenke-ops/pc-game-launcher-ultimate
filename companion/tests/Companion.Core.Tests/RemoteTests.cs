@@ -8,6 +8,7 @@ using Xunit;
 namespace Pgl.Core.Tests;
 
 /// <summary>Remote desktop end to end with the developer test picture: rights, pictures, flow control, input, ending.</summary>
+[Collection(RealTime.Name)]
 public class RemoteTests
 {
     static (CompanionServices s, TestScreenSource screen) Setup(TempDir dir)

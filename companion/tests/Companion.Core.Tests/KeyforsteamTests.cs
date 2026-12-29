@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Pgl.Core.Tests;
 
+[Collection(RealTime.Name)]
 public class KeyforsteamTests
 {
     // Hand-written page in the shape keyforsteam.de embeds its offer table (script "aks-offers-js-extra").
@@ -76,6 +77,7 @@ public class KeyforsteamTests
         var site = new Site(Page);
         var waits = new List<TimeSpan>();
         using var k = new KeyforsteamService(site) { Base = "https://kfs.test", Delay = t => { waits.Add(t); return Task.CompletedTask; } };
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var a = Json(await k.PricesAsync("Elden Ring", null));
         Assert.Equal("https://kfs.test/elden-ring-key-kaufen-preisvergleich/", a.GetProperty("url").GetString());
         Assert.Equal(3, a.GetProperty("offers").GetArrayLength());
@@ -85,7 +87,7 @@ public class KeyforsteamTests
         await k.PricesAsync("Hades", null); // next page right after → waits the rest of the 5 s
         Assert.Equal(2, site.Asked.Count);
         Assert.Single(waits);
-        Assert.InRange(waits[0].TotalSeconds, 4, 5);
+        Assert.InRange(waits[0].TotalSeconds, 5 - watch.Elapsed.TotalSeconds - 0.1, 5); // whatever a slow machine already used up counts
     }
 
     [Fact]
