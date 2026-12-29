@@ -1,31 +1,31 @@
 {
-  "version": "3.281.0",
+  "version": "3.282.0",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion.exe",
-  "size": 190513378,
-  "sha256": "10dfc7f9ac939fef30f2b869c9730e9fb5093156e4c051d2330ad0a341dd2475",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.0/PCGameLauncherCompanion.exe",
+  "size": 190559970,
+  "sha256": "fabf93536ebbe833328970168f065312e311157b30a753f6a3618d64edfb63c2",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.281.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.281.0/PCGameLauncherCompanion-3.281.0-win-x64.zip",
-    "size": 165846540,
-    "sha256": "6d7cb5276bedfdbdd916e6ff89e266db41ea451b8da8bd1eed6bfd7f093a7771"
+    "fileName": "PCGameLauncherCompanion-3.282.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.0/PCGameLauncherCompanion-3.282.0-win-x64.zip",
+    "size": 165873424,
+    "sha256": "16a4be7d28b83f8fd0b791613b0bf3cf5c1dae1451454a9bf30d72395a51a3ad"
   },
-  "notes": "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert. · PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach. · PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
+  "notes": "Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto. · Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen. · PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.",
   "changes": {
     "neu": [
-      "PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert.",
-      "PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach.",
-      "PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.",
-      "PC einschalten: Nur Geräte, die du erlaubt hast, können den PC starten. Angemeldet zu sein reicht nicht mehr. Neue Geräte fragen an, du erlaubst sie auf einem anderen Gerät oder am PC.",
-      "PC einschalten: Andere Konten per Link einladen. Sie können den PC starten und sehen, ob er an ist, sonst nichts. Entziehen wirkt sofort, und du siehst, wer den PC zuletzt gestartet hat."
+      "Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto.",
+      "Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen.",
+      "PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.",
+      "PC einschalten: JARVIS versteht „Mach den PC an“ oder „Weck meinen Computer“, auch wenn der PC aus ist.",
+      "PC einschalten: Fragt ein neues Gerät an oder startet jemand deinen PC, bekommst du eine Meldung auf deinen erlaubten Geräten (wenn Benachrichtigungen dort eingeschaltet sind)."
     ],
-    "verbessert": [],
-    "behoben": [
-      "Beim Kontowechsel auf einem Gerät blieben gemerkte PC-Daten des vorherigen Kontos sichtbar. Sie werden jetzt entfernt.",
-      "Meldete sich am PC ein anderes Konto an, wurde der PC ungefragt auf dieses Konto umgestellt. Das geht jetzt nur noch über „PC mit diesem Konto verbinden“."
-    ]
+    "verbessert": [
+      "PC einschalten: Stimmt das gespeicherte Cloud-Passwort nicht mehr, steht dort jetzt „Neu anmelden“ statt „Cloud nicht erreichbar“.",
+      "PC einschalten: Die Prüfung sagt jetzt auch, ob der Begleiter mit Windows startet und ob Windows nach dem Einschalten auf PIN oder Kennwort wartet."
+    ],
+    "behoben": []
   },
-  "signature": "2UgDO/I4L2/UE/3AuMpSFjaCzuRxPnKTbYIYZ0QM3GOTETLmStXcMUYv7CTKvSwqXytRb2Bau67xMqJIsNbyPQ=="
+  "signature": "xODtSw916DCvFHBQOndZpDXuJ+ikBQmUaq8sFCqv115NlmOV/x1hTjCWapMSlVIBzZ+2FlLPs9dhNQPV/hQlZQ=="
 }

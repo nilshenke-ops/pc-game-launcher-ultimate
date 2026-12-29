@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.282.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.0/PCGameLauncherCompanion.exe",
+    "size": 190559970,
+    "sha256": "fabf93536ebbe833328970168f065312e311157b30a753f6a3618d64edfb63c2",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.282.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.0/PCGameLauncherCompanion-3.282.0-win-x64.zip",
+      "size": 165873424,
+      "sha256": "16a4be7d28b83f8fd0b791613b0bf3cf5c1dae1451454a9bf30d72395a51a3ad"
+    },
+    "notes": "Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto. · Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen. · PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.",
+    "changes": {
+      "neu": [
+        "Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto.",
+        "Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen.",
+        "PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.",
+        "PC einschalten: JARVIS versteht „Mach den PC an“ oder „Weck meinen Computer“, auch wenn der PC aus ist.",
+        "PC einschalten: Fragt ein neues Gerät an oder startet jemand deinen PC, bekommst du eine Meldung auf deinen erlaubten Geräten (wenn Benachrichtigungen dort eingeschaltet sind)."
+      ],
+      "verbessert": [
+        "PC einschalten: Stimmt das gespeicherte Cloud-Passwort nicht mehr, steht dort jetzt „Neu anmelden“ statt „Cloud nicht erreichbar“.",
+        "PC einschalten: Die Prüfung sagt jetzt auch, ob der Begleiter mit Windows startet und ob Windows nach dem Einschalten auf PIN oder Kennwort wartet."
+      ],
+      "behoben": []
+    },
+    "signature": "xODtSw916DCvFHBQOndZpDXuJ+ikBQmUaq8sFCqv115NlmOV/x1hTjCWapMSlVIBzZ+2FlLPs9dhNQPV/hQlZQ=="
+  },
+  {
     "version": "3.281.0",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1398,31 +1429,5 @@
       ]
     },
     "signature": "Dvbp2cfeYexIFfT3OJg9irwfuQw/A2GPc7si+kND8bz5/uHZxDgNtCgnoRHIE/duigU1sDzf5j33fP4jt6FM9w=="
-  },
-  {
-    "version": "3.231.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion.exe",
-    "size": 142947471,
-    "sha256": "1ec119628509dc1fd83fa1945746067276c68924472aca458c1bafcd6d794bdc",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.231.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.231.0/PCGameLauncherCompanion-3.231.0-win-x64.zip",
-      "size": 137218029,
-      "sha256": "66a2580250563975b3454cb7f2f353fa042157f41f401f4cdc55c9cff81356a1"
-    },
-    "notes": "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert. · **ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen. · **ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“.",
-    "changes": {
-      "neu": [
-        "**ABSAUFEN! – Grafik einstellen**: In den Einstellungen gibt es jetzt den Reiter „Grafik“. Dort stellst du Qualität, Auflösung, Schatten, Spritzer und Dampf, glatte Kanten, Helligkeit und Sichtfeld einzeln ein. Alles wirkt sofort und bleibt auf dem Gerät gespeichert.",
-        "**ABSAUFEN! – Akku schonen**: Die Bilder pro Sekunde lassen sich auf 30 oder 60 begrenzen.",
-        "**ABSAUFEN! – Grafik zurücksetzen**: Ein Knopf stellt alles wieder auf „Automatisch“."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "5qn8321EGa5AbZze5xEe3ka9gGIycqiY3qaMSuv+u6WlFwpegJMRELlfa9ocGGC/GCB7Q9tbtC9u+kEecvuGzQ=="
   }
 ]
