@@ -129,6 +129,13 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
 
   b.x += b.vx * dt;
   b.z += b.vz * dt;
+  if (b.grounded && level.push) for (const p of level.push) { // the floor moves under your feet
+    if (b.x <= p.x0 || b.x >= p.x1 || b.z <= p.z0 || b.z >= p.z1 || Math.abs(b.y - p.y) > 0.3) continue;
+    if (!p.spin) { b.x += p.vx * dt; b.z += p.vz * dt; continue; }
+    const cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, dx = b.x - cx, dz = b.z - cz;
+    if (Math.hypot(dx, dz) >= (p.x1 - p.x0) / 2) continue;
+    b.x -= dz * p.spin * dt; b.z += dx * p.spin * dt;
+  }
   collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;
@@ -138,7 +145,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { 
     b.y = g; b.vy = 0; b.grounded = true;
     // a trampoline throws everybody up again; crouching stops it
-    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
+    if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); if (t.push) [b.vx, b.vz] = t.push; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
   } else b.grounded = false;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }
@@ -146,22 +153,32 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
 /** How far below the floor the water waits before it comes. */
 export const DRY = -0.3;
 /**
- * Water surface in one hall (world y). It comes from below: the first hall fills in three steps, the second follows late in
- * the round, the others stay dry. `total` is the length of the round; 0 = no clock, the water waits.
+ * Water surface in one hall (world y). It comes from below and never stands still: in the first hall it rises from the first
+ * seconds to the end of the round, in the second from the middle on, the others stay dry. `total` is the length of the round;
+ * 0 = no clock, the water waits.
  */
 export function waterLevel(timeLeft: number, total: number, hall = 0, halls = 1): number {
   const y = hallY(hall);
-  if (!total) return y + DRY;
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t)), one = total * TIMING.flood1At, two = total * TIMING.flood2At, last = total * TIMING.flood3At;
-  if (hall === 0) return y + (timeLeft > one ? lerp(0.12, DRY, (timeLeft - one) / 12) : timeLeft > two ? lerp(0.95, 0.12, (timeLeft - (one - 15)) / 15) : lerp(2.7, 0.95, (timeLeft - (two - 15)) / 15));
-  if (hall === 1) return y + (timeLeft > last ? lerp(0.12, DRY, (timeLeft - last) / 12) : lerp(halls > 2 ? 2.7 : 0.5, 0.12, (timeLeft - (last - 15)) / 15));
-  return y + DRY;
+  if (!total || hall > 1) return y + DRY;
+  // [seconds left, depth over the floor], straight lines in between; the depth at which the lower tables close keeps its time
+  const points: [number, number][] = hall === 0
+    ? [[total, DRY], [total * (1 - WET), 0.03], [total * 0.75, 0.18], [total * 0.5, 0.45], [floodAt(total), FLOOD.depth], [0, 2.7]]
+    : [[total * 0.5, DRY], [total * (0.5 - WET), 0.03], [total * TIMING.flood3At, 0.25], ...(halls > 2 ? [[total * TIMING.flood3At - 7.4, FLOOD.depth], [0, 2.7]] : [[0, 0.5]]) as [number, number][]];
+  let [t0, d0] = points[0];
+  if (timeLeft >= t0) return y + d0;
+  for (const [t1, d1] of points.slice(1)) {
+    if (timeLeft >= t1) return y + d0 + (d1 - d0) * ((t0 - timeLeft) / (t0 - t1));
+    [t0, d0] = [t1, d1];
+  }
+  return y + d0;
 }
-/** 0 = dry, 1 = the floor of the first hall is about to go under: drops first, then puddles along the walls. */
+/** Part of the round the first puddles need until the whole floor is under water. */
+const WET = 0.06;
+/** 0 = dry, 1 = the floor of this hall is under water: drops first, then puddles along the walls. */
 export const dampness = (timeLeft: number, total: number, hall = 0) => {
   if (!total || hall > 1) return 0;
-  const to = total * (hall ? TIMING.flood3At : TIMING.flood1At), from = to + total * 0.2;
-  return Math.max(0, Math.min(1, (from - timeLeft) / (from - to)));
+  const from = total * (hall ? 0.5 : 1);
+  return Math.max(0, Math.min(1, (from - timeLeft) / (total * WET)));
 };
 /** At which time left the floor of the first hall closes its tables. */
 export function floodAt(total: number): number {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { client, needsPcMessage, RpcError, type ConnStatus } from "./rpc";
 import { t } from "./i18n";
-import { cacheStore, readCache, saveCache } from "./offline-cache";
+import { cacheStore, shownCache, saveCache } from "./offline-cache";
 import { OFFLINE_DEFAULTS, outbox } from "./outbox";
 
 /** Whether this device may do something (offline: rights of its last login; never connected: everything except PC-only). */
@@ -112,7 +112,7 @@ export function useRpc<T>(method: string, params?: unknown, topics: string[] = [
   if (!ready && enabled && (conn.phase !== "online" || (conn.auth !== "ok" && conn.auth !== "checking"))) {
     // Lists last loaded from the PC stay visible (marked "stale" with their date); everything else shows "Offline".
     // The cached copy wins over the one in memory: it also holds changes made since the connection dropped.
-    const cached = readCache<T>(method, paramKey) ?? (method in OFFLINE_DEFAULTS && paramKey === "{}" ? { at: 0, data: OFFLINE_DEFAULTS[method] as T } : null);
+    const cached = shownCache<T>(method, paramKey) ?? (method in OFFLINE_DEFAULTS && paramKey === "{}" ? { at: 0, data: OFFLINE_DEFAULTS[method] as T } : null);
     if (cached) return { data: cached.data, error: null, loading: false, reload: () => client.reconnectNow(), updatedAt: cached.at || null, stale: true };
     if (state.data) return { data: state.data, error: state.error, loading: false, reload: load, updatedAt: state.updatedAt };
     return { data: undefined, error: new RpcError("offline", t("Der PC ist gerade nicht erreichbar. Die Inhalte erscheinen automatisch, sobald der PC an ist und der Companion läuft.")), loading: false, reload: () => client.reconnectNow(), updatedAt: null };

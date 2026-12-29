@@ -71,6 +71,12 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
         if (a) { if (add(a) && jarvisEnabled()) hooks.speak(a.text); return; }
       }
     }
+    // "Mach den PC an": only the PC's owner devices (or invited accounts) can do that – the answer says what really happened.
+    if (!extra.lookup && !extra.ai && !extra.sources && !extra.research && (await import("./wake-intent")).wakeIntent(question)) {
+      const text = env.online ? t("Der PC ist schon an.") : await (await import("./wake")).wakeByVoice();
+      if (add({ text, actions: [], sources: [t("PC einschalten")], suggestions: [], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
+      return;
+    }
     // Orders that wait for the PC: "Auftrag: immer wenn ich den PC verbinde, starte Steam" – or a plain command while the PC is away. Kept on this device.
     if (!extra.lookup && !extra.ai && !extra.sources && !extra.research) {
       const qo = await import("./queued-orders");
@@ -79,7 +85,7 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
         const o = qo.addOrder(oi);
         const text = o.every ? t("Vorgemerkt: „{x}“ – bei jeder Verbindung mit dem PC. Löschen kannst du es im Tab „Aufträge“.", { x: o.text }) : t("Der PC ist gerade nicht erreichbar – „{x}“ ist vorgemerkt und läuft, sobald er da ist. Löschen kannst du es im Tab „Aufträge“.", { x: o.text });
         if (env.online) void qo.runOrders();
-        if (add({ text, actions: [], sources: [t("Auf diesem Gerät vorgemerkt")], suggestions: [], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
+        if (add({ text, actions: [], sources: [t("Auf diesem Gerät vorgemerkt")], suggestions: env.online ? [] : [t("PC einschalten")], mode: "device" }) && jarvisEnabled()) hooks.speak(text);
         return;
       }
     }

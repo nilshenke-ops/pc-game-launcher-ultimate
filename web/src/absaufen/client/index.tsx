@@ -21,6 +21,7 @@ import { language, reloadProfile, settings, useSettings } from "./settings";
 import { useTextSize } from "./textsize";
 import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
+import { Lost } from "./ui/Crew";
 import { FeatCard, Hud } from "./ui/Hud";
 import { Lobby, Menu } from "./ui/Menu";
 import { Ask, Chat, EmoteWheel, NetNotice, PictureNotice } from "./ui/Overlays";
@@ -36,7 +37,7 @@ import { Touch } from "./ui/Touch";
 import { useFocus } from "./ui/focus";
 import { usePad } from "./ui/pad";
 import { Turn } from "./ui/Turn";
-import { useAppIdentity } from "./download";
+import { inProgram, useAppIdentity, useAutoUpdate } from "./download";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -123,7 +124,7 @@ function usePicture(quality: string, smooth: string) {
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
   const { screen, state, overlay, error, touch, pad, net, explore, tour, film } = useUi();
-  usePad(root); useFocus(root); useAppIdentity(); useTextSize(root);
+  usePad(root); useFocus(root); useAppIdentity(); useAutoUpdate(); useTextSize(root);
   useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
   useLanguageVersion(); useSettings((s) => s.lang);
@@ -157,7 +158,7 @@ export default function Absaufen() {
       window.setTimeout(() => assets?.dispose(), 0);
     };
   }, []);
-  const exit = useCallback(() => nav("/games?filter=own"), [nav]);
+  const exit = useCallback(() => { if (inProgram()) window.close(); else nav("/games?filter=own"); }, [nav]);
   const phase = state?.phase, menuLike = screen !== "game" || phase === "lobby";
 
   return (
@@ -174,7 +175,7 @@ export default function Absaufen() {
         : menuLike && screen !== "game" ? <Menu invited={invited} onExit={exit} download={loc.search.includes("laden=1")} /> : null}
       {screen === "game" && state && (
         <>
-          <Hud /><FeatCard /><Watch />
+          <Hud /><Lost /><FeatCard /><Watch />
           {phase === "lobby" && <Lobby />}
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}

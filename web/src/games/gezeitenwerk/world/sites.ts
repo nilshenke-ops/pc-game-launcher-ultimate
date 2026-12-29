@@ -2,7 +2,7 @@
 import { clamp, rng } from "./noise";
 import { CAVES, CENTER, HALF, MESAS, PATHS, caveDist, rawHeight, regionAt, type Pad } from "./terrain";
 
-export interface Node { id: number; item: string; x: number; y: number; z: number; /** 0.5 poor, 1 normal, 2 rich */ purity: number; region: number }
+export interface Node { id: number; item: string; x: number; y: number; z: number; /** 0.5 poor, 1 normal, 2 rich */ purity: number; region: number; /** what lies here on the fixed map */ own?: [string, number] }
 export interface Spot { id: number; x: number; y: number; z: number; region: number; rot: number }
 export interface Tower { x: number; y: number; z: number; region: number }
 export type Puzzle = "folge" | "hebel" | "laternen" | "waage";
@@ -67,3 +67,9 @@ export function sites(): Sites {
   return cache;
 }
 export const inMap = (x: number, z: number) => Math.abs(x) < HALF - 30 && Math.abs(z) < HALF - 30;
+
+/** Mixed deposits: within each land the finds change places, so every land keeps what it is known for and nothing gets out of reach. The seven at the camp stay. 0: the fixed map. One world at a time is played, so the shared list is simply rewritten. */
+export function mixOre(s: Sites, seed: number) {
+  for (const n of s.nodes) { n.own ??= [n.item, n.purity]; [n.item, n.purity] = n.own; } if (!seed) return; const R = rng(seed);
+  for (let r = 0; r < 7; r++) { const l = s.nodes.filter((n) => n.region === r && n.id >= START_NODES.length), o = l.map((n) => n.own!); for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(R() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; } l.forEach((n, i) => { [n.item, n.purity] = o[i]; }); }
+}

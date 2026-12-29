@@ -17,8 +17,24 @@ function Arrow({ to, size = 26 }: { to: number; size?: number }) {
 const Sign = ({ n }: { n: number }) => // the three marks on the freight: anchor, fish, star
   n === 0 ? <path d="M0-9v17M-5-4H5M-8 3c1 5 5 6 8 6s7-1 8-6" {...line} /> : n === 1 ? <path d="M-10 0c5-7 12-7 16 0-4 7-11 7-16 0zM6 0l5-5v10z" fill={INK} /> : <path d="M0-10l3 7 7 .5-5.500 4.500 2 7L0 5l-6.500 4 2-7L-10-2.500l7-.5z" fill={INK} />;
 
+const CRATES = ["#F2694B", "#7FC4C0", "#F1C155"]; // the same colours as the three crates on the bench
+/** A parcel comes down the belt; every crate shows its sign, its colour and its key. The last parcel is seen dropping into its crate. */
+function Freight({ s, caps }: { s: JobStep; caps: string[] }) {
+  const old = useRef({ n: s.n, want: s.want!, gone: -1 });
+  if (old.current.n !== s.n) old.current = { n: s.n, want: s.want!, gone: s.n > old.current.n ? old.current.want : -1 };
+  const gone = old.current.gone, x = (i: number) => 60 + i * 100;
+  const parcel = (n: number) => <><path d="M-27-20h54v40h-54z" fill={CRATES[n]} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M-27-7h54" stroke={INK} strokeWidth="2" opacity=".35" /><circle r="15" fill={CREAM} stroke={INK} strokeWidth="2" /><Sign n={n} /></>;
+  return <>
+    <path d="M118 52h84v9h-84z" fill="#5E7276" stroke={INK} strokeWidth="3" />{[130, 150, 170, 190].map((c) => <circle key={c} cx={c} cy="56" r="3" fill={INK} />)}
+    {gone >= 0 && <g key={`g${s.n}`} className="ab-drop" style={{ "--x": `${x(gone) - 160}px` } as React.CSSProperties}><g transform="translate(160 30)">{parcel(gone)}</g></g>}
+    {[0, 1, 2].map((i) => <g key={i} transform={`translate(${x(i)} 98)`}>
+      <path d="M-38-20h76l-5 42h-66z" fill={CRATES[i]} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><circle cx={caps[i] ? -13 : 0} r="15" fill={CREAM} stroke={INK} strokeWidth="2" /><g transform={`translate(${caps[i] ? -13 : 0} 0)`}><Sign n={i} /></g>
+      {caps[i] && <><rect x="8" y="-12" width="22" height="22" rx="5" fill={CREAM} stroke={INK} strokeWidth="2.500" /><text x="19" y="4" fill={INK} fontSize={caps[i].length > 1 ? 9 : 14}>{caps[i]}</text></>}</g>)}
+    <g key={s.n} className="ab-pop" transform="translate(160 30)">{parcel(s.want!)}</g></>;
+}
+
 /** The thing you are working on, drawn so that the right move can be seen without reading. */
-function Picture({ kind, s }: { kind: ChoreId; s: JobStep }) {
+function Picture({ kind, s, caps }: { kind: ChoreId; s: JobStep; caps: string[] }) {
   const way = JOBS[kind].way;
   if (kind === "bottles") { // full bottles go right, empty ones left
     const full = s.want === 2;
@@ -30,8 +46,7 @@ function Picture({ kind, s }: { kind: ChoreId; s: JobStep }) {
     return <><circle cx="160" cy="64" r="56" fill={BRASS} stroke={INK} strokeWidth="3" /><circle cx="160" cy="64" r="44" fill="#7FC4C0" stroke={INK} strokeWidth="3" /><path d="M135 78c8-9 18-9 25 0-7 9-17 9-25 0zM160 78l7-6v12z" fill="#0E3B43" opacity=".35" />
       <path key={s.n} className="ab-pop" transform={`translate(${160 + dx} ${64 + dy})`} d="M-15 2c-4-9 4-14 11-12 5-6 16-2 15 6 8 4 3 15-6 13-6 6-19 3-20-7z" fill="#6E442A" stroke={INK} strokeWidth="2.500" /></>;
   }
-  if (kind === "freight") return <>{[0, 1, 2].map((i) => <g key={i} transform={`translate(${60 + i * 100} 100)`}><path d="M-32-18h64v36h-64z" fill={CREAM} stroke={INK} strokeWidth="3" /><Sign n={i} /></g>)}
-    <g key={s.n} className="ab-pop" transform="translate(160 40)"><path d="M-36-28h72v56h-72z" fill="#D7BC86" stroke={INK} strokeWidth="3" /><circle r="17" fill={CREAM} stroke={INK} strokeWidth="2" /><Sign n={s.want!} /></g></>;
+  if (kind === "freight") return <Freight s={s} caps={caps} />;
   if (way === "tilt") { // the tray leans; push against it
     const a = s.want === 0 ? -14 : 14;
     return <><path d="M150 122c0-22 4-34 10-40 6 6 10 18 10 40z" fill={BRASS} stroke={INK} strokeWidth="3" />
@@ -63,11 +78,13 @@ export function Job() {
   const { kind, step: s } = job, way = JOBS[kind].way, work = (k: number) => game.world?.work(k), slip = !!s.slip;
   const keys = way === "beat" ? [4] : way === "crank" || way === "turn" ? [0, 2] : KEYS_OF[JOBS[kind].keys!];
   const keyOn = (["left", "fwd", "right", "back", "use"] as const).map((a) => cap(a));
+  const caps = touch ? [] : [0, 1, 2].map((k) => (pad ? "" : keyOn[k]));
   return (
     <section className={`ab-job ${slip ? "ab-slip" : ""}`} data-testid="job" data-kind={kind} data-n={s.n} data-want={s.want} data-from={s.from} aria-label={T.chores[kind]}>
       <header><b>{T.chores[kind]}</b><span aria-label={`${s.n} / ${s.of}`}>{s.of <= 10 ? Array.from({ length: s.of }, (_, i) => <i key={i} className={i < s.n ? "ab-on" : ""} />) : `${s.n} / ${s.of}`}</span></header>
-      <svg viewBox="0 0 320 132" role="img" aria-label={T.job.how[kind]}>{way === "beat" ? <Beat kind={kind} s={s} /> : <Picture kind={kind} s={s} />}</svg>
-      <p aria-live="polite">{slip ? T.job.slip : T.job.how[kind]}</p>
+      <p className="ab-job-how">{T.job.how[kind]}</p>
+      <svg viewBox="0 0 320 132" role="img" aria-label={T.job.how[kind]}>{way === "beat" ? <Beat kind={kind} s={s} /> : <Picture kind={kind} s={s} caps={caps} />}</svg>
+      <p aria-live="polite" className={slip ? "ab-job-slip" : "ab-job-why"}>{slip ? T.job.slip : T.job.why}</p>
       <div className="ab-job-keys">
         {keys.map((k) => <button key={k} type="button" data-testid={`work-${k}`} className={way === "crank" && s.want === k ? "ab-on" : ""} aria-label={T.job.names[k]} onPointerDown={(e) => { e.preventDefault(); work(k); }}>{k === 4 ? T.job.names[4] : <Arrow to={k} />}{!touch && !pad && <kbd>{keyOn[k]}</kbd>}</button>)}
         <button type="button" className="ab-job-stop" data-testid="work-stop" onPointerDown={(e) => { e.preventDefault(); game.world?.stopWork(); }}>{T.job.stop}{!touch && <kbd>{pad ? buttonName(1) : cap("stow")}</kbd>}</button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
-import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, type GameId } from "../shared/balance";
+import { EMOTES, GAME_INFO, isDuet, ITEM_IDS, MOMENTS, TIMING, type GameId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { chord, melody, SECTION_THEME, THEMES, type ThemeId } from "../client/engine/themes";
 import { SOUND_NAMES, syllables } from "../client/engine/audio";
@@ -36,7 +36,7 @@ describe("recorded instruments and the film", () => {
     const rows = Object.values(v).flat().sort((a, b) => a[1] - b[1]); for (let i = 1; i < rows.length; i++) expect(rows[i][1]).toBeGreaterThan(rows[i - 1][1] + rows[i - 1][2]);
   });
   it("the film has one text per scene in every language and ends when the last scene ends", async () => {
-    expect(SCENES.length).toBe(10); expect(SCENES.reduce((a, b) => a + b, 0)).toBe(57.5);
+    expect(SCENES.length).toBe(10); expect(SCENES.reduce((a, b) => a + b, 0)).toBe(63);
     for (const l of LANGUAGES) { const t = await loadTexts(l[0]); expect(t.film.scenes.length).toBe(10); for (const [a, b] of t.film.scenes) { expect(a.length).toBeGreaterThan(3); expect((a + b).length).toBeLessThan(145); } expect(t.harbour.steps3.length).toBe(3); }
   });
 });
@@ -48,7 +48,7 @@ describe("sounds", () => {
     expect(want.filter((w) => !have.has(w))).toEqual([]);
   });
   it("has a sound for everything the server reports", () => {
-    const dir = "src/absaufen/server", silent = new Set(["teleport", "tap", "guest_say" /* the voice depends on the animal: blub */]) /* a press sounds like the thing that was pressed */, files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
+    const dir = "src/absaufen/server", silent = new Set(["teleport", "sit" /* sounds like the seat of the pawn press */, "tap", "guest_say" /* the voice depends on the animal: blub */, "touch" /* sounds like the thing touched: whack, task, item or lever */]) /* a press sounds like the thing that was pressed */, files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
     const sent = new Set(files.flatMap((f) => [...readFileSync(`${dir}/${f}`, "utf8").matchAll(/\bfx\("([a-z_0-9]+)"/g)].map((m) => m[1])));
     expect(sent.size).toBeGreaterThan(30); expect([...sent].filter((s) => !have.has(s) && !silent.has(s))).toEqual([]);
   });
@@ -77,9 +77,9 @@ describe("report of the day", () => {
     for (let i = 0; i < 6; i++) { g.send(0, { t: "bet", table: g.table("dice"), amount: 20, pick: 0 }); g.run(14); }
     const d = g.room.state.day!, r = d.rows[g.ids[0]]; expect(d.round).toBe(1); expect(r.bets).toBeGreaterThan(2);
     expect(r.net).toBe(g.room.state.sums[g.ids[0]]); expect(r.win > 0 || r.loss > 0).toBe(true); expect(d.rows[g.ids[1]]).toBeUndefined();
-    g.setMoney(5000); (g.room as unknown as { endRound(): void }).endRound(); g.each({ t: "lever" }); g.run(4);
+    g.setMoney(5000); (g.room as unknown as { endRound(): void }).endRound(); g.each({ t: "lever" }); g.run(4 + TIMING.paid);
     expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.day!.rows[g.ids[0]].bets).toBe(r.bets);
-    g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.state.day).toEqual({ round: 2, rows: {} });
+    g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.state.day).toEqual({ round: 2, rows: {}, from: expect.any(Number), log: [] });
   });
 });
 

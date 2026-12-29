@@ -1,0 +1,82 @@
+// What every feat gives: one fixed piece of clothing, the harder the feat the rarer the piece. Written down once and kept, so that
+// a promise shown in the menu never changes. The same pieces are for sale in the harbour; whoever earns them pays nothing.
+import type { ClothKind } from "./balance";
+import type { FeatId } from "./quests";
+
+export const REWARDS: Record<FeatId, [kind: ClothKind, i: number]> = {
+  "quest:natural": ["color", 9], // lime
+  "quest:tailwind": ["top", 15], // beanie
+  "quest:redtide": ["face", 8], // clown
+  "quest:generous": ["face", 12], // cheeks
+  "quest:bigfish": ["gear", 1], // wellies
+  "quest:fullturn": ["color", 10], // rust
+  "quest:grandpa": ["top", 14], // straw
+  "quest:steadyhand": ["top", 17], // beret
+  "quest:bluff": ["face", 4], // round
+  "sunk": ["face", 15], // carrot
+  "quest:treasure": ["wear", 9], // jumper
+  "chips1": ["gear", 2], // mittens
+  "quest:generous2": ["color", 8], // night
+  "quest:bigfish2": ["top", 6], // cone
+  "quest:tailwind2": ["face", 3], // moustache
+  "quest:safeclaws": ["face", 11], // lips
+  "quest:boilerpressure": ["wear", 2], // bow
+  "quest:pearldiver": ["wear", 12], // lifevest
+  "game:boiler": ["gear", 4], // oven
+  "game:allin": ["pattern", 8], // camouflage
+  "game:roulette": ["trinket", 4], // flower
+  "game:crossing": ["color", 11], // lilac
+  "game:depth": ["top", 3], // fez
+  "dry": ["top", 16], // paperboat
+  "gull2": ["face", 7], // patch
+  "quest:sounding": ["wear", 3], // apron
+  "quest:outside": ["wear", 11], // flowers
+  "quest:cannonfodder": ["gear", 3], // fins
+  "game:cannon": ["pattern", 7], // scales
+  "game:dice": ["top", 10], // chef
+  "game:helm": ["face", 1], // monocle
+  "game:keno": ["face", 13], // cinema
+  "game:craps": ["wear", 10], // raincoat
+  "quest:generous3": ["back", 11], // plush
+  "quest:rushhour": ["top", 4], // tophat
+  "quest:spinner": ["top", 19], // mushroom
+  "quest:bigfish3": ["face", 5], // stars
+  "game:slots": ["face", 6], // hearts
+  "game:chests": ["wear", 4], // vest
+  "game:baccarat": ["gear", 5], // boxing
+  "game:tower": ["pattern", 9], // stars
+  "game:mines": ["pattern", 10], // hearts
+  "chips2": ["top", 11], // pirate
+  "quest:newcards": ["face", 9], // goggles
+  "quest:minesweeper": ["wear", 8], // shell
+  "quest:onpoint": ["wear", 15], // poncho
+  "quest:deeplook": ["back", 8], // treasure
+  "game:crabs": ["top", 9], // propeller
+  "game:blackjack": ["face", 10], // beard
+  "game:poker": ["wear", 6], // tutu
+  "game:plinko": ["gear", 10], // duck
+  "pawnCrew": ["wear", 14], // barrel
+  "dance6": ["trinket", 5], // lantern
+  "quest:tailwind3": ["top", 18], // jester
+  "quest:armwrestling": ["face", 14], // pipe
+  "quest:generous4": ["wear", 5], // cape
+  "quest:vortex": ["gear", 11], // moon
+  "chips3": ["pattern", 11], // leopard
+  "quest:pearlchain": ["trinket", 3], // chain
+  "quest:bigfish4": ["top", 23], // cake
+  "quest:nohesitation": ["back", 9], // fishbowl
+  "quest:goodtiming": ["wear", 7], // jacket
+  "quest:crabwhisperer": ["gear", 7], // claws
+  "zero": ["top", 21], // gull
+  "quest:krakenbroke": ["gear", 9], // skates
+  "quest:deflated": ["top", 12], // halo
+  "quest:tailwind4": ["face", 16], // teeth
+  "quest:towerlord": ["back", 10], // sail
+  "quest:defused": ["gear", 8], // knight
+  "quest:badluck": ["top", 13], // octopus
+  "saved": ["top", 5], // crown
+  "chips4": ["top", 22], // lighthouse
+  "secret": ["wear", 16], // armour
+  "rich": ["top", 24], // periscope
+  "chips5": ["gear", 12], // gold
+};

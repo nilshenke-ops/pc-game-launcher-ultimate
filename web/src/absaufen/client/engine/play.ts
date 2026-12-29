@@ -3,13 +3,14 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ITEMS } from "../../shared/balance";
-import { deskAt, tablesAt, type Level } from "../../shared/level";
+import { deskAt, LEAN, tablesAt, type Level } from "../../shared/level";
 import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
-import { deskKey, deskOf, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
+import { deskKey, deskOf, FIELD_GAMES, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
 import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
 import { isSimple } from "../settings";
 import { setUi, ui } from "../store";
 import { DeskView, plateAt } from "./desk";
+import { sightOf } from "./frame";
 import type { InputManager } from "./input";
 import type { TableView, ViewCtx } from "./tableview";
 
@@ -21,7 +22,7 @@ export interface PlayHost {
 }
 /** How far an arm reaches, from the eyes. */
 const REACH = 3.3, FLAT = ["field"], A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3();
-const PLATE_SPOT: Spot = { id: "plate", kind: "key", x: 0, y: 0, z: 0, w: 0.33, h: 0.42, do: { k: "clear" }, label: "plate" };
+const PLATE_SPOT: Spot = { id: "plate", kind: "key", x: 0, y: 0, z: 0, w: 0.23, h: 0.29, do: { k: "clear" }, label: "plate" };
 
 export class Play {
   desks = new Map<string, DeskView>();
@@ -33,8 +34,56 @@ export class Play {
   /** leans the eyes over the console so that fingers find its keys */ lean = new THREE.Vector3(); private leaning = false;
   constructor(private h: PlayHost, scene: THREE.Object3D) { this.frame = new THREE.Mesh(new THREE.BufferGeometry(), this.frameMat); this.frame.renderOrder = 12; this.frame.visible = false; scene.add(this.frame); }
 
+  // ───────────────────────── watching your own round ─────────────────────────
+  private shot: { table: string; taken: boolean; yaw: number; pitch: number } | null = null;
+  /** 0 = through your own eyes, 1 = in front of the device */ shotK = 0; private shotOf = "";
+  private eyes = new THREE.Vector3(); private sightPos = new THREE.Vector3(); private sightQuat = new THREE.Quaternion();
+  /** Your stake is on its way: something of yours happens on this table. */
+  private mine(t: TableState): boolean { return t.bets.some((b) => b.pid === ui().you) && (t.state === "running" || t.state === "show" || (t.state === "betting" && !FIELD_GAMES.includes(t.game))); }
+  private watchRound(dt: number, on: boolean) {
+    const i = this.h.input, t = on && this.near ? this.table(this.near) : undefined, mine = !!t && this.mine(t), a = this.shot;
+    if (mine && a?.table !== t!.id) this.shot = { table: t!.id, taken: false, yaw: i.yaw, pitch: i.pitch };
+    else if (a && (!mine || a.table !== t?.id)) { // over: the eyes go back to the button, so that the next round is one press
+      this.shot = null;
+      if (!a.taken && on && a.table === this.near) this.main();
+    }
+    const b = this.shot;
+    if (b) {
+      if (this.turn) { b.yaw = i.yaw; b.pitch = i.pitch; } // the page itself is still turning the head
+      else if (Math.abs(i.yaw - b.yaw) + Math.abs(i.pitch - b.pitch) > 0.035 || i.mx || i.mz) b.taken = true;
+      this.shotOf = b.table;
+    }
+    const el = document.querySelector(".absaufen"), watching = !!b && !b.taken && !isSimple();
+    el?.classList.toggle("ab-watching", watching && !this.boiling());
+    this.shotK = Math.max(0, Math.min(1, this.shotK + dt * (b && !b.taken && !isSimple() ? 2.2 : -3.5)));
+  }
+  /** While you watch the boiler there is one thing left to press; the hint says so. */
+  exit(): { table: string; label: string } | null {
+    if (!this.shot || this.shot.taken || !this.boiling()) return null;
+    const h = this.byId("a1"); return h ? { table: h.table, label: this.label(h) } : null;
+  }
+  private boiling(): boolean { return !!this.shot && this.table(this.shot.table)?.game === "boiler"; }
+  /** Lays the view in front of the device over the normal one. */
+  frameShot(camera: THREE.PerspectiveCamera) {
+    const v = this.shotK > 0 ? this.h.views.get(this.shotOf) : undefined, near = (d: number) => { if (Math.abs(camera.near - d) > 0.001) { camera.near = d; camera.updateProjectionMatrix(); } };
+    if (!v?.spot.game) { near(0.1); return; }
+    const k = this.shotK * this.shotK * (3 - 2 * this.shotK);
+    this.eyes.copy(camera.position);
+    sightOf(v.spot.game, v.root.position, camera, this.sightPos, this.sightQuat, v.top());
+    camera.position.lerp(this.sightPos, k); camera.quaternion.slerp(this.sightQuat, k);
+    // the eye stands further back now: bunting and ropes that hang right in front of it are looked past
+    near(0.1 + k * Math.max(0, Math.min(1.8, camera.position.distanceTo(v.root.position) * 0.42) - 0.1));
+  }
   /** Consoles for all tables of the level. */
-  build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); for (const [id, v] of this.h.views) if (v.spot.game) this.desks.set(id, new DeskView(ctx, v.spot.game, v.root)); }
+  build(ctx: ViewCtx) { for (const d of this.desks.values()) d.dispose(); this.desks.clear(); this.hot = null; this.grip = null; this.waiting.clear(); this.ctx = ctx; this.unbuilt = [...this.h.views].filter(([, v]) => v.spot.game).map(([id]) => id); }
+  /** A new hall is not built in one go: its consoles follow over the next pictures, the nearest first. */
+  private ctx: ViewCtx | null = null; private unbuilt: string[] = [];
+  private buildSome() {
+    if (!this.unbuilt.length || !this.ctx) return;
+    const eye = this.h.camera.position, far = (id: string) => this.h.views.get(id)?.root.position.distanceToSquared(eye) ?? Infinity, t0 = performance.now();
+    this.unbuilt.sort((a, b) => far(a) - far(b));
+    do { const id = this.unbuilt.shift()!, v = this.h.views.get(id); if (v?.spot.game) this.desks.set(id, new DeskView(this.ctx, v.spot.game, v.root)); } while (this.unbuilt.length && performance.now() - t0 < 8);
+  }
 
   purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio); }
   /** The console with your own presses that the server has not counted yet. */
@@ -55,20 +104,23 @@ export class Play {
   spots(id: string): Spot[] { const t = this.table(id); return t ? spotsOf({ ...t, desk: this.deskOf(t) }, ui().state!.bill).filter((s) => s.w > 0) : []; }
   private place(id: string, s: Spot, out = new THREE.Vector3()) { const v = this.h.views.get(id)!; if (s.id === "plate") { const p = plateAt(v.spot.game); return out.set(p[0], p[1], p[2]).add(v.root.position); } return out.set(s.x, s.y, s.z).add(v.root.position); }
 
+  /** Whether the hand gets there: measured from where you stand, also while the view has drawn back from the table. */
+  private reachable(at: THREE.Vector3, extra: number) { return at.distanceTo(this.shotK > 0 ? this.eyes : this.h.camera.position) <= REACH + extra; }
   /** Tables whose things are close enough. */
   private around(): string[] {
     const s = ui().state, b = this.h.body(); if (!s || s.phase !== "round") return [];
     return tablesAt(this.h.level().tables, b);
   }
   /** How well a ray hits a thing: below 1 = on it. Flat things lie on the table, keys on the slope, the rest faces you. */
-  private miss(s: Spot, at: THREE.Vector3, from: THREE.Vector3, dir: THREE.Vector3): number {
-    if (FLAT.includes(s.kind) || s.kind === "lid" || s.kind === "pedal") N.set(0, 1, 0);
+  private miss(s: Spot, at: THREE.Vector3, from: THREE.Vector3, dir: THREE.Vector3, lean = 0): number {
+    const flat = FLAT.includes(s.kind) || s.kind === "lid" || s.kind === "pedal";
+    if (flat) N.set(0, 1, lean).normalize();
     else if (/^(d|a\d)/.test(s.id)) N.set(0, PANEL.back, PANEL.rise);
     else N.copy(from).sub(at).setY((from.y - at.y) * 0.5).normalize();
     const k = dir.dot(N); if (Math.abs(k) < 0.02) return 99;
     const r = B.copy(at).sub(from).dot(N) / k; if (r < 0.1 || r > 6) return 99;
     B.copy(from).addScaledVector(dir, r).sub(at);
-    const flat = N.y > 0.99, x = flat || N.x === 0 ? B.x : Math.hypot(B.x, B.z) * Math.sign(B.x || 1), y = flat ? B.z : N.x === 0 ? Math.hypot(B.y, B.z) * Math.sign(B.y || 1) : B.y;
+    const x = flat || N.x === 0 ? B.x : Math.hypot(B.x, B.z) * Math.sign(B.x || 1), y = flat ? B.z : N.x === 0 ? Math.hypot(B.y, B.z) * Math.sign(B.y || 1) : B.y;
     return Math.max(Math.abs(x) / s.w, Math.abs(y) / s.h);
   }
   private find(from: THREE.Vector3, dir: THREE.Vector3, slack: number): Hot | null {
@@ -76,8 +128,8 @@ export class Play {
     for (const id of this.near ? this.around() : []) {
       const list = this.spots(id); if (this.h.views.has(id)) list.push(PLATE_SPOT);
       for (const s of list) {
-        const at = this.place(id, s, A), far = at.distanceTo(from); if (far > REACH + 0.5) continue;
-        let m = this.miss(s, at, from, dir); if (m > 90) continue;
+        const at = this.place(id, s, A); if (!this.reachable(at, 0.5)) continue;
+        let m = this.miss(s, at, from, dir, s.id === "plate" || /^(d|a\d)/.test(s.id) ? 0 : LEAN[this.h.views.get(id)!.spot.game] ?? 0); if (m > 90) continue;
         // small things are a little easier to hit, and what is already lit stays lit
         m *= s.kind === "key" ? 0.92 : 1; if (s.id === "plate") m *= 1.05; if (this.hot?.table === id && this.hot.spot.id === s.id) m *= 0.86;
         if (m < slack && (!best || m < best.score)) best = { table: id, spot: s, at: at.clone(), score: m };
@@ -96,20 +148,24 @@ export class Play {
   }
 
   update(dt: number, on: boolean) {
+    this.buildSome();
     const s = ui().state, c = this.h.camera, list = on && s ? this.around() : [], simple = isSimple();
     this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
     if ((this.kept -= dt) < 0) { this.kept = 0.4; this.remember(); }
+    this.watchRound(dt, on && !!s && s.phase === "round");
     if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; if (this.turn.t <= 0) this.turn = null; }
     if (this.grip) {
       this.grip.t += dt; const i = this.h.input, g = this.grip, move = Math.abs(i.yaw - g.yaw) + Math.abs(i.pitch - g.pitch), k = Math.min(1, g.t * 2.2 + move * 1.5), desk = this.desks.get(g.hot.table);
       if (desk) desk.grip = { id: g.hot.spot.id, k }; const v = this.h.views.get(g.hot.table); if (v) v.grip = { id: g.hot.spot.id, k }; this.h.reach(g.hot.at, true);
     }
-    this.hot = !list.length || (simple && !this.grip) ? null : this.grip?.hot ?? this.find(c.position, D.set(0, 0, -1).applyQuaternion(c.quaternion), 1.12);
+    this.hot = !list.length || (simple && !this.grip) || (this.shot && !this.shot.taken) ? null : this.grip?.hot ?? this.find(c.position, D.set(0, 0, -1).applyQuaternion(c.quaternion), 1.12);
     this.rim(dt);
     for (const [id, d] of this.desks) {
-      const v = this.h.views.get(id)!, t = this.table(id); d.reading = this.hot?.table === id && this.hot.spot.id === "plate"; if (!t || !v.root.visible) continue;
-      const far = Math.hypot(v.root.position.x - c.position.x, v.root.position.z - c.position.z); d.tick(t, this.deskOf(t), this.purseOf(t), this.h.now(), dt, far, this.hot?.table === id ? this.hot.spot.id : "");
+      const v = this.h.views.get(id)!, t = this.table(id); if (!t || !v.root.visible) continue;
+      const far = Math.hypot(v.root.position.x - c.position.x, v.root.position.z - c.position.z); d.tick(t, this.deskOf(t), this.purseOf(t), this.h.now(), dt, far, this.hot?.table === id ? this.hot.spot.id : "", c);
     }
+    // nothing is written over a plate that is being read
+    document.querySelector(".absaufen")?.classList.toggle("ab-reading", [...this.desks.values()].some((d) => d.reading));
     this.lower(dt, list, simple);
   }
   /** On a touch screen the eyes go down to the console as soon as you stand still in front of it. */
@@ -127,7 +183,7 @@ export class Play {
     const s = h.spot, round = ["wheel", "valve", "red", "tube", "crank"].includes(s.kind) || s.id === "dflap", key = `${s.w.toFixed(3)}/${s.h.toFixed(3)}/${round}`;
     let g = this.frames.get(key); if (!g) { g = ringShape(s.w, s.h, round); this.frames.set(key, g); if (this.frames.size > 60) { const [k, o] = this.frames.entries().next().value!; o.dispose(); this.frames.delete(k); } } f.geometry = g;
     this.place(h.table, s, f.position); const flat = s.kind === "field" || s.kind === "lid" || s.kind === "pedal", desk = /^(d|a\d)/.test(s.id);
-    f.rotation.set(flat ? -Math.PI / 2 : desk ? Math.atan2(-PANEL.back, PANEL.rise) : 0, 0, 0); if (!flat && !desk) { const c = this.h.camera.position; f.rotation.y = Math.max(-0.7, Math.min(0.7, Math.atan2(c.x - f.position.x, c.z - f.position.z))); f.position.addScaledVector(B.copy(c).sub(f.position).normalize(), 0.05); } else if (desk) f.position.y += 0.02;
+    f.rotation.set(flat ? -Math.PI / 2 + (desk ? 0 : Math.atan(LEAN[this.h.views.get(h.table)!.spot.game] ?? 0)) : desk ? Math.atan2(-PANEL.back, PANEL.rise) : 0, 0, 0); if (!flat && !desk) { const c = this.h.camera.position; f.rotation.y = Math.max(-0.7, Math.min(0.7, Math.atan2(c.x - f.position.x, c.z - f.position.z))); f.position.addScaledVector(B.copy(c).sub(f.position).normalize(), 0.05); } else if (desk) f.position.y += 0.02;
     this.beat += dt; f.scale.setScalar(1.03 + Math.sin(this.beat * 6) * 0.018); this.frameMat.opacity = 0.95;
   }
   private beat = 0;
@@ -166,8 +222,18 @@ export class Play {
   /** A digit, C or the mouse wheel anywhere at the table. */
   key(id: string): boolean { if (isSimple()) return false; const h = this.byId(id); if (!h) return false; this.tap(h); return true; }
   /** The main button of the table you stand at, for people who only have one key. */
-  main(): boolean { const h = this.byId("a1") ?? this.byId("a2") ?? this.byId("press"); if (!h) return false; this.gaze(h.at); return true; }
-  private gaze(at: THREE.Vector3) { const c = this.h.camera.position; this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
+  main(): boolean {
+    const h = this.byId("a1") ?? this.byId("a2") ?? this.byId("press"); if (!h) return false;
+    if (this.shot && !this.shot.taken) {
+      // at the boiler there is only one thing left to do while you watch the gauge: get out; anywhere else one press gives you your own eyes back
+      if (this.boiling()) { if (this.shotK >= 1) this.tap(h); return true; }
+      this.shot.taken = true;
+    }
+    this.gaze(h.at); return true;
+  }
+  private gaze(at: THREE.Vector3) { if (this.shot) this.shot.taken = true; // whoever turns to a button wants their own eyes back
+    const c = this.shotK > 0 ? this.eyes : this.h.camera.position; // while the view stands in front of the device, the head is still where the eyes are
+    this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
   /** Arrow keys and the cross of a controller: on to the next thing in this direction (0 left, 1 up, 2 right, 3 down). */
   jump(dir: number): boolean {
     if (isSimple() || !this.near) return false;
@@ -181,9 +247,9 @@ export class Play {
     const right = new THREE.Vector3().crossVectors(from, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, from);
     let best: Spot | null = null, score = 1e9;
     for (const s of [...this.spots(this.near), PLATE_SPOT]) {
-      const d = this.place(this.near, s, A).sub(c.position); if (d.length() > REACH + 0.6) continue; d.normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
+      const at2 = this.place(this.near, s, A); if (!this.reachable(at2, 0.6)) continue; const d = at2.sub(c.position).normalize(); const z = d.dot(from); if (z < -0.75) continue; // sign and console of a wide table can stand far apart
       const x = Math.atan2(d.dot(right), z), y = Math.atan2(d.dot(up), z), along = [-x, y, x, -y][dir], side = Math.abs(dir % 2 ? x : y);
-      if (along < 0.012 || side > along * 1.6 + 0.02) continue; const v = along + side * 2.2; if (v < score) { score = v; best = s; }
+      if (along < 0.004 || side > along * 1.6 + 0.02) continue; /* rows of a flat field seen from the front lie close together */ const v = along + side * 2.2; if (v < score) { score = v; best = s; }
     }
     return best;
   }
@@ -191,7 +257,7 @@ export class Play {
   touch(px: number, py: number, w: number, hgt: number): boolean {
     let best: Hot | null = null, score = 34; const c = this.h.camera, m = new THREE.Vector3(), e = new THREE.Vector3(); c.updateMatrixWorld();
     for (const id of this.around()) for (const s of this.spots(id)) {
-      const at = this.place(id, s); if (at.distanceTo(c.position) > REACH + 0.6) continue; m.copy(at).project(c); if (m.z > 1) continue;
+      const at = this.place(id, s); if (!this.reachable(at, 0.6)) continue; m.copy(at).project(c); if (m.z > 1) continue;
       const x = ((m.x + 1) / 2) * w, y = ((1 - m.y) / 2) * hgt; e.copy(at).setX(at.x + s.w).project(c); const rx = Math.abs(((e.x + 1) / 2) * w - x), ry = rx * (s.h / s.w) * (s.kind === "field" ? 0.6 : 1), d = Math.hypot(Math.max(0, Math.abs(px - x) - rx), Math.max(0, Math.abs(py - y) - ry)) + Math.hypot(px - x, py - y) * 0.02;
       if (d < score) { score = d; best = { table: id, spot: s, at, score: d }; }
     }

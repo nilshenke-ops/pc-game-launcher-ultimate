@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { BOILER, CHESTS, CRABS, COLORS, crossingFactor, minesFactor, towerFactor, type GameId } from "../../shared/balance";
-import { deskAt, TABLE_SOLID } from "../../shared/level";
+import { deskAt, LEAN } from "../../shared/level";
 import type { Desk, TableState } from "../../shared/protocol";
 import { ALL, BIG, bigs, CRANK, FIELDS, FLAG, FUSE, KEYS, PANEL, POKER_LEVER, PUMP, stakeOf, VALVE, type Purse } from "../../shared/spots";
 import { factor, fmt, gameName, money, odds, PICK_PAYS, T } from "../i18n";
@@ -50,9 +50,9 @@ export const DESK_COLOR: Record<GameId, string> = {
   boiler: "#C8473A", cannon: "#2C7FA8", slots: "#B8408C", crabs: "#E07B3A", allin: "#C8473A", dice: "#6B4FB0", chests: "#9A6A2C", blackjack: "#1F8A6D", roulette: "#A33A5C", helm: "#2467A8",
   baccarat: "#8C3FA0", poker: "#2A6FB5", crossing: "#1E93A6", keno: "#D0608A", tower: "#5B54B8", plinko: "#2AA7C4", depth: "#23589A", craps: "#C25A34", mines: "#4E7A3A",
 };
-const PLATE = { w: 0.66, h: 0.84, px: 640, y: 1.2 };
+const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.53 };
 function body(game: GameId): THREE.BufferGeometry {
-  const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [hx, hz, dz] = TABLE_SOLID[game], [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
+  const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
   const mid = [0, PANEL.y + PANEL.rise * H / 2, PANEL.front - PANEL.back * H / 2];
   const l: Part[] = [
     box(W + 0.02, 0.1, 0.46, dark, at(0, 0.05, 0.01)), box(W - 0.12, 0.84, 0.36, c, at(0, 0.48, 0)), box(W - 0.02, 0.07, 0.42, PAL.brass, at(0, 0.9, 0.02), "brass"),
@@ -60,17 +60,12 @@ function body(game: GameId): THREE.BufferGeometry {
     ...[-1, 1].map((s) => box(0.03, 0.05, H + 0.03, PAL.brass, at(s * (PANEL.w + 0.008), mid[1] - 0.012, mid[2] - 0.006, TILT + Math.PI / 2), "brass")),
     box(W + 0.04, 0.56, 0.05, dark, at(0, top + 0.25, back - 0.075, -0.16)), ...[-1, 1].map((s) => rod(0.03, 0.6, PAL.brass, at(s * (PANEL.w + 0.03), top + 0.24, back - 0.07, -0.16), "brass")),
     ...[-1, 1].map((s) => ball(0.055, "#FFE2A0", at(s * (PANEL.w + 0.03), top + 0.57, back - 0.12), "glow")), torus(ALL.r * 1.05, 0.008, PAL.brass, at(ALL.u, PANEL.y + ALL.v * PANEL.rise, PANEL.front - ALL.v * PANEL.back, TILT), "brass"),
-    // three portholes on the front, so the box is no plain box
-    ...[-0.24, 0, 0.24].flatMap((x) => [torus(0.085, 0.016, PAL.brass, at(x, 0.5, 0.182), "brass"), rod(0.08, 0.01, "#BFEDEA", at(x, 0.5, 0.18, Math.PI / 2), "glow")]),
   ];
   for (const p of l) p.matrix!.premultiply(at(cx, 0, cz));
-  // the plate with the odds stands at the other end
-  const px = plateAt(game);
-  l.push(rod(0.2, 0.05, dark, at(px[0], 0.025, px[2])), rod(0.028, PLATE.y, PAL.brass, at(px[0], PLATE.y / 2, px[2] - 0.05), "brass"));
-  void hx; void hz; void dz;
   return merge(l);
 }
-export const plateAt = (game: GameId): [number, number, number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [-(hx + 0.44), PLATE.y, dz + hz - 0.06]; };
+/** The brass plate with the odds is screwed to the front of the console: nothing to walk through, and no field of the table behind it. */
+export const plateAt = (game: GameId): [number, number, number] => { const [cx, cz] = deskAt(game); return [cx, PLATE.y, cz + 0.235]; };
 /** The word on the brass plate: name, one sentence, all chances. */
 function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId) {
   const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, "#F3D58A"); r.addColorStop(0.45, "#D9AE55"); r.addColorStop(0.6, "#F0CF80"); r.addColorStop(1, "#C79A44");
@@ -143,7 +138,11 @@ export class DeskView {
   /** the brass plate is being read */ reading = false;
   constructor(private c: ViewCtx, private game: GameId, root: THREE.Group) {
     const [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H, s = c.sheets;
-    const solid = new THREE.Mesh(s.shared(`desk:${game}`, () => body(game)), c.mat); solid.castShadow = solid.receiveShadow = true; root.add(solid, this.group);
+    const solid = new THREE.Mesh(s.shared(`desk:${game}`, () => body(game)), c.mat); solid.castShadow = solid.receiveShadow = true;
+    // the console stays upright, also at a table that is tipped toward the player
+    const upright = new THREE.Group();
+    if (LEAN[game]) { const at = root.position; upright.matrixAutoUpdate = false; upright.matrix.copy(root.matrix).invert().multiply(new THREE.Matrix4().makeTranslation(at.x, at.y, at.z)); }
+    upright.add(solid, this.group); root.add(upright);
     const cv = document.createElement("canvas"); cv.width = Math.round(W * PX); cv.height = Math.round(H * PX); this.g = cv.getContext("2d")!; this.tex = new THREE.CanvasTexture(cv); this.tex.colorSpace = THREE.SRGBColorSpace; slanted(this.tex);
     this.mat = new THREE.MeshBasicMaterial({ map: this.tex, vertexColors: true, toneMapped: false });
     this.mat.onBeforeCompile = (o) => {
@@ -157,6 +156,7 @@ export class DeskView {
     this.lid.position.set(ALL.u, ALL.v + ALL.r, 0.02); this.keys.add(this.lid); this.lid.renderOrder = 3;
     this.screen.mesh.position.set(cx, top + 0.262, cz + back - 0.047); this.screen.mesh.rotation.x = -0.16;
     this.plate = new THREE.Mesh(s.shared("desk:plate", () => new THREE.PlaneGeometry(PLATE.w, PLATE.h)), s.material(`plate:${game}`, PLATE.px, Math.round((PLATE.px * PLATE.h) / PLATE.w), (g, w, h) => plate(g, w, h, game)));
+    this.plate.material = (this.plate.material as THREE.Material).clone(); // each plate comes forward on its own
     this.gear = gearOf(c, game); for (const x of new Set(Object.values(this.gear))) root.add(x.mesh);
     this.group.add(this.keys, this.screen.mesh, this.plate);
   }
@@ -166,7 +166,7 @@ export class DeskView {
     this.pulse.set(id, 1); this.turns.set(id, (this.turns.get(id) ?? 0) + 1);
   }
   private moved(id: string) { return Math.max(this.pulse.get(id) ?? 0, this.grip?.id === id ? this.grip.k : 0); }
-  tick(t: TableState, d: Desk, p: Purse, now: number, dt: number, far: number, hot: string) {
+  tick(t: TableState, d: Desk, p: Purse, now: number, dt: number, far: number, hot: string, eye: THREE.PerspectiveCamera) {
     this.group.visible = far < 26; this.keys.visible = far < 13; this.plate.visible = far < 16;
     for (const [k, v] of this.pulse) { const n = v - dt * 4.5; if (n <= 0) this.pulse.delete(k); else this.pulse.set(k, n); }
     for (const [id, g] of Object.entries(this.gear)) if (id !== "crank" && (id !== "go" || !this.gear.draw || t.state !== "running") && (id !== "draw" || t.state === "running")) g.move(this.moved(id), this.turns.get(id) ?? 0);
@@ -183,9 +183,29 @@ export class DeskView {
       if (face !== this.face) { this.face = face; this.paint(b, !!d.all); }
     }
     this.show(t, d, p, now);
-    // reading: the plate comes closer and grows
-    this.big += ((this.reading ? 1 : 0) - this.big) * Math.min(1, dt * 8); const a = plateAt(this.game), k = 1 + this.big * 0.65;
-    this.plate.scale.setScalar(k); this.plate.position.set(a[0], a[1] + this.big * 0.18, a[2] + this.big * 0.25); this.plate.rotation.x = -0.14 + this.big * 0.1;
+    this.lookAtPlate(dt, eye);
+  }
+  private folded = 1; private fold = new THREE.Vector3(); private rest = new THREE.Vector3(); private near = new THREE.Vector3(); private turn = new THREE.Quaternion(); private lean = new THREE.Quaternion();
+  /** Whoever looks at the rules gets them right before their eyes, as large as the picture allows: on every screen. */
+  private lookAtPlate(dt: number, eye: THREE.PerspectiveCamera) {
+    const a = plateAt(this.game); this.group.updateWorldMatrix(true, false);
+    this.group.localToWorld(this.rest.set(a[0], a[1], a[2])); eye.getWorldPosition(this.near);
+    const away = this.near.distanceTo(this.rest), to = this.rest.sub(this.near).normalize(), angle = to.angleTo(eye.getWorldDirection(this.near));
+    this.reading = this.plate.visible && away < 3.4 && angle < (this.big > 0.5 ? 0.3 : 0.17);
+    this.big += ((this.reading ? 1 : 0) - this.big) * Math.min(1, dt * 8); if (this.big < 0.002) this.big = 0;
+    const m = this.plate.material as THREE.Material; m.depthTest = this.big < 0.05; this.plate.renderOrder = this.big < 0.05 ? 0 : 20;
+    // a plate that would stick out of the picture folds up small, towards the table
+    this.group.localToWorld(this.fold.set(a[0], a[1], a[2])).applyMatrix4(eye.matrixWorldInverse);
+    const half = -this.fold.z * Math.tan((eye.fov * Math.PI) / 360) * eye.aspect, mid = half > 0.3 ? Math.abs(this.fold.x) / half : 0, wide = half > 0.3 ? PLATE.w / 2 / half : 0;
+    const room = wide && mid + wide > 0.98 && mid - wide < 1 ? Math.max(0.3, Math.min(1, (0.98 - (mid - wide)) / (2 * wide))) : 1;
+    this.folded += (room - this.folded) * Math.min(1, dt * 8);
+    const k = this.folded + (1 - this.folded) * this.big; this.plate.scale.setScalar(k);
+    this.plate.position.set(a[0] - ((1 - k) * PLATE.w) / 2, a[1], a[2]); this.plate.quaternion.setFromEuler(new THREE.Euler(-0.14, 0, 0));
+    if (!this.big) return;
+    const tan = Math.tan((eye.fov * Math.PI) / 360), dist = Math.max(PLATE.h / (1.34 * tan), PLATE.w / (1.34 * tan * eye.aspect));
+    eye.getWorldPosition(this.near).addScaledVector(eye.getWorldDirection(this.rest), dist).addScaledVector(this.rest.set(0, 1, 0).applyQuaternion(eye.getWorldQuaternion(this.lean)), -tan * dist * 0.13); // below the display at the top
+    this.group.worldToLocal(this.near); this.turn.copy(this.group.getWorldQuaternion(this.lean).invert()).multiply(eye.getWorldQuaternion(this.lean));
+    this.plate.position.lerp(this.near, this.big); this.plate.quaternion.slerp(this.turn, this.big);
   }
   private paint(b: ReturnType<typeof bigs>, all: boolean) {
     const g = this.g, cw = this.g.canvas.width, ch = this.g.canvas.height, X = (u: number) => (u + PANEL.w) * PX, Y = (v: number) => ch - v * PX;

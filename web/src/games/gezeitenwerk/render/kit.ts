@@ -4,29 +4,29 @@ import * as THREE from "three";
 export const C = { petrol: "#144f59", teal: "#1d5a63", coral: "#e8705a", ivory: "#efe4cf", cream: "#d9c9ab", brass: "#b08a4a", gold: "#d8b468", copper: "#a8623a", patina: "#5f9486", algae: "#7be0c3", wood: "#76563d", woodD: "#4c3828", iron: "#4a4f50", dark: "#15191a", stone: "#a59f92", stoneD: "#7b776d", canvas: "#d8c9a6", glass: "#9ccfd0", lamp: "#ffe2ae", red: "#c9402c", rope: "#b39a6c", white: "#ffffff", clay: "#a9714c", ember: "#ff8a3a" };
 /** surfaces drawn by the shader, given as `g` */
 export const SURF = { band: 4, ashlar: 5, panel: 6, grate: 7, ribbed: 8, ore: 9, glaze: 10, plank: 11, cloth: 12, rope: 13, fire: 14, tile: 15 } as const;
-export interface O { c?: string; r?: number; m?: number; /** takes the paint colour */ p?: number; /** 1 state light, 2 lamp at night, 3 always; from 4 on a surface, see SURF */ g?: number; rx?: number; ry?: number; rz?: number; part?: number; sx?: number; sy?: number; sz?: number; s?: number; seg?: number; /** seen from both sides */ two?: boolean }
+export interface O { c?: string; r?: number; m?: number; /** takes the paint colour */ p?: number; /** 1 state light, 2 lamp at night, 3 always; from 4 on a surface, see SURF */ g?: number; rx?: number; ry?: number; rz?: number; part?: number; sx?: number; sy?: number; sz?: number; s?: number; seg?: number; /** seen from both sides */ two?: boolean; /** one can look through it */ clear?: boolean }
 /** t: 1 turn, 2 bob, 3 swing, 4 stamp, 5 cloth in the wind (without an axis: many strands in one, `at` gives the height that stays still). Following the work, from 0 to 1: 6 slides, 7 turns, 8 stretches; between t0 and t1 the part is out, `ease` is the share of the cycle to get there, `back` to return */
 export interface Part { t: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; at: [number, number, number]; ax: [number, number, number]; speed: number; amp?: number; off?: number; ease?: number; back?: number }
 /** a part that follows the work */
 export const work = (t: 6 | 7 | 8, at: [number, number, number], ax: [number, number, number], amp: number, t0: number, t1: number, ease = 0.1, back = ease): Part => ({ t, at, ax, speed: t0, amp, off: t1, ease, back });
 const M = new THREE.Matrix4(), E = new THREE.Euler(), QU = new THREE.Quaternion(), T = new THREE.Vector3(), SC = new THREE.Vector3(), col = new THREE.Color(), NM = new THREE.Matrix3(), v = new THREE.Vector3();
 export class Kit {
-  P: number[] = []; Nn: number[] = []; Cc: number[] = []; S: number[] = []; A: number[] = []; I: number[] = []; parts: Part[] = []; private stack: THREE.Matrix4[] = [new THREE.Matrix4()]; cur = 0; def: O = {};
+  P: number[] = []; Nn: number[] = []; Cc: number[] = []; S: number[] = []; A: number[] = []; I: number[] = []; Ic: number[] = []; parts: Part[] = []; private stack: THREE.Matrix4[] = [new THREE.Matrix4()]; cur = 0; def: O = {};
   /** foot: what it stands on, 0 land, 1 tidal flat, 2 deep water, 3 a floor */
   constructor(readonly hi = true, public foot = 0, readonly det = hi) {}
-  private seg(n: number) { return this.hi ? n : Math.max(5, Math.round(n * 0.45)); }
+  seg(n: number) { return this.hi ? n : Math.max(5, Math.round(n * 0.45)); }
   /** moves everything built inside */
   at(x: number, y: number, z: number, f: () => void, ry = 0, s = 1, rx = 0, rz = 0) { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s)); this.stack.push(this.stack[this.stack.length - 1].clone().multiply(m)); f(); this.stack.pop(); }
   /** everything built inside moves as one part */
   move(p: Part, f: () => void) { this.parts.push(p); const old = this.cur; this.cur = this.parts.length; f(); this.cur = old; }
   fine(f: () => void) { if (this.det) f(); }
   geo(g: THREE.BufferGeometry, x: number, y: number, z: number, o: O = {}) {
-    o = { ...this.def, ...o }; const s = o.s ?? 1; M.compose(T.set(x, y, z), QU.setFromEuler(E.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0)), SC.set((o.sx ?? 1) * s, (o.sy ?? 1) * s, (o.sz ?? 1) * s)).premultiply(this.stack[this.stack.length - 1]); NM.getNormalMatrix(M);
+    const from = this.I.length; o = { ...this.def, ...o }; const s = o.s ?? 1; M.compose(T.set(x, y, z), QU.setFromEuler(E.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0)), SC.set((o.sx ?? 1) * s, (o.sy ?? 1) * s, (o.sz ?? 1) * s)).premultiply(this.stack[this.stack.length - 1]); NM.getNormalMatrix(M);
     const p = g.getAttribute("position"), n = g.getAttribute("normal"), ed = g.getAttribute("edge"), base = this.P.length / 3; col.set(o.c ?? C.ivory).convertLinearToSRGB(); const srf = [o.r ?? 0.7, o.m ?? 0, o.p ?? 0, (o.g ?? 0) / 15], part = o.part ?? this.cur;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); this.P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(NM).normalize(); this.Nn.push(v.x, v.y, v.z); this.Cc.push(col.r, col.g, col.b); this.S.push(...srf); this.A.push(part + (ed && ed.getX(i) > 0.5 ? 64 : 0)); }
     if (g.index) for (let i = 0; i < g.index.count; i++) this.I.push(g.index.getX(i) + base); else for (let i = 0; i < p.count; i++) this.I.push(i + base);
     if (o.two) { const b = this.I.length, a = b - (g.index ? g.index.count : p.count), w = p.count; for (let i = 0; i < w * 3; i++) { this.P.push(this.P[base * 3 + i]); this.Nn.push(-this.Nn[base * 3 + i]); this.Cc.push(this.Cc[base * 3 + i]); } for (let i = 0; i < w * 4; i++) this.S.push(this.S[base * 4 + i]); for (let i = 0; i < w; i++) this.A.push(this.A[base + i]); for (let i = a; i < b; i += 3) this.I.push(this.I[i] + w, this.I[i + 2] + w, this.I[i + 1] + w); }
-    g.dispose();
+    if (o.clear) for (const i of this.I.splice(from)) this.Ic.push(i); g.dispose();
   }
   /** box standing on y */
   box(w: number, h: number, d: number, x: number, y: number, z: number, o: O & { b?: number } = {}) { this.geo(this.hi ? bevel(w, h, d, Math.min(o.b ?? 0.08, w / 2.5, h / 2.5, d / 2.5)) : new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, o); }
@@ -81,7 +81,7 @@ export class Kit {
   lantern(x: number, y: number, z: number, s = 1, c = C.lamp) { this.at(x, y, z, () => { this.cyl(0.2, 0.2, 0.44, 0, -0.58, 0, { c, r: 0.4, g: 2, seg: 12 }); this.cyl(0.27, 0.2, 0.15, 0, -0.15, 0, { c: C.petrol, m: 0.5, r: 0.45, seg: 12 }); this.cyl(0.25, 0.25, 0.08, 0, -0.66, 0, { c: C.petrol, m: 0.5, r: 0.45, seg: 12 }); this.fine(() => { for (let i = 0; i < 6; i++) this.bar([Math.cos(i * 1.047) * 0.235, -0.6, Math.sin(i * 1.047) * 0.235], [Math.cos(i * 1.047) * 0.235, -0.13, Math.sin(i * 1.047) * 0.235], 0.014, { c: C.iron, m: 0.7, r: 0.4 }); }); this.cyl(0.05, 0.05, 0.14, 0, 0, 0, { c: C.iron, m: 0.7, r: 0.4, seg: 6 }); }, 0, s); }
   build(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry(), n = this.P.length / 3; g.setAttribute("position", new THREE.Float32BufferAttribute(this.P, 3)); const N = new Int8Array(n * 4), Cl = new Uint8Array(n * 4), S = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { N[i * 4 + k] = Math.round(this.Nn[i * 3 + k] * 127); Cl[i * 4 + k] = Math.round(Math.min(1, this.Cc[i * 3 + k]) * 255); } Cl[i * 4 + 3] = this.A[i]; for (let k = 0; k < 4; k++) S[i * 4 + k] = Math.round(this.S[i * 4 + k] * 255); }
-    g.setAttribute("normal", new THREE.BufferAttribute(N, 4, true)); g.setAttribute("aC", new THREE.BufferAttribute(Cl, 4)); g.setAttribute("aS", new THREE.BufferAttribute(S, 4, true)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(this.I, 1) : new THREE.Uint16BufferAttribute(this.I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+    g.setAttribute("normal", new THREE.BufferAttribute(N, 4, true)); g.setAttribute("aC", new THREE.BufferAttribute(Cl, 4)); g.setAttribute("aS", new THREE.BufferAttribute(S, 4, true)); const all = this.Ic.length ? this.I.concat(this.Ic) : this.I; g.userData.clear = this.Ic.length; g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(all, 1) : new THREE.Uint16BufferAttribute(all, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
 }
 /** box with round corners whose sides swell; the grid is tight at the corners and wide in the middle */

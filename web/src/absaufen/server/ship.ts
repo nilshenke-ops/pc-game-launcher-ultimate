@@ -1,5 +1,5 @@
 // What the ship itself does: the passenger lift, the hidden room, and visitors that come with an event.
-import { CRATE, EVENTS, FLOOD, LIFT, SECRET, bonusPay, wageNow, ITEMS, type ItemId } from "../shared/balance";
+import { plainBill, CRATE, EVENTS, FLOOD, LIFT, SECRET, bonusPay, wageNow, ITEMS, type ItemId } from "../shared/balance";
 import { CABIN, hallOf, hallY, inCabin, setGates, type LiftState } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
 import { jellies } from "../shared/jobs";
@@ -78,9 +78,9 @@ export abstract class RoomShip extends RoomHands {
   protected bonusMark(n: number) { this.addMarks(n); this.taskMarks += n; }
   /** The wage of an ordinary job (`times` 0), or so many shares of the bonus pay. */
   protected pay(p: Player, times: number, reason: string): number {
-    const st = this.st, n = times ? Math.round(bonusPay(st.bill, st.round, st.rules.difficulty, this.crew) * times) : wageNow(st);
+    const st = this.st, n = times ? Math.round(bonusPay(plainBill(st.bill, st.rules), st.round, st.rules.difficulty, this.crew) * times) : wageNow(st);
     if (!times) st.jobs++;
-    this.book(p.id, reason, n); st.sums[p.id] = (st.sums[p.id] ?? 0) + n; this.fx("coin", { pid: p.id });
+    this.book(p.id, reason, n); this.tally(p.id, n, "job"); st.sums[p.id] = (st.sums[p.id] ?? 0) + n; this.fx("coin", { pid: p.id });
     return n;
   }
   protected fromCrate(): ItemId {
@@ -138,6 +138,9 @@ export abstract class RoomShip extends RoomHands {
       const away = Math.atan2(-fx, -fz);
       this.stowYaw = edge ? (b.z > 0 ? 0 : Math.PI) + (this.rng.float() - 0.5) * 1.4 : blocked ? this.stowYaw + 1.2 + this.rng.float() * 2.4 : fear < 4.5 ? away + (this.rng.float() - 0.5) * 0.9 : this.stowYaw + (this.rng.float() - 0.5) * 1.5;
     }
+    const was = { x: b.x, y: b.y, z: b.z };
     stepBody(this.level, b, { seq: ++this.stowSeq, mx: 0, mz: fear < 4.5 ? 0.8 : 0.55, yaw: this.stowYaw, run: fear < 4.5, jump: false, crouch: false }, { water: this.water(hallOf(b.y)), boots: true, frozen: false, float: false }, DT);
+    // a suitcase does not do steps: at the edge of a sunken plaza it turns round
+    if (b.y < hallY(hallOf(was.y)) - 0.05) { Object.assign(b, was, { vx: 0, vy: 0, vz: 0 }); this.stowTurn = this.now; }
   }
 }

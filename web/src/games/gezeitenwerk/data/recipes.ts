@@ -45,6 +45,34 @@ export const RECIPES: RecipeDef[] = [
   r("glutzelle", "reaktion", { glutzelle: 5 }, { glutgas: 40, mondsilber: 5, druckgehaeuse: 5 }),
   r("prisma", "leuchtkammer", { prisma: 5 }, { linse: 10, mondsilber: 5, leuchtextrakt: 20 }),
   r("leuchtfeuerkern", "leuchtkammer", { leuchtfeuerkern: 1 }, { rechenwerk: 2, glutzelle: 2, prisma: 2, tidenmotor: 2 }),
+  // sail works
+  r("faser", "presse", { faser: 40 }, { seegras: 30 }),
+  r("tau", "presse", { tau: 10 }, { faser: 20 }),
+  r("segeltuch", "montage", { segeltuch: 10 }, { faser: 30, niete: 10 }),
+  r("takelage", "montage", { takelage: 5 }, { tau: 10, zahnrad: 5 }),
+  r("oeltuch", "reaktion", { oeltuch: 10 }, { segeltuch: 10, teer: 15 }),
+  r("drachensegel", "feinwerk", { drachensegel: 5 }, { segeltuch: 10, oeltuch: 5, takelage: 5, mondsilber: 5 }),
+  // bell works
+  r("glockenbronze", "mischer", { glockenbronze: 30 }, { gruenkupfer: 40, torfkoks: 10 }),
+  r("klangschale", "presse", { klangschale: 10 }, { glockenbronze: 20 }),
+  r("stimmgabel", "presse", { stimmgabel: 15 }, { glockenbronze: 15 }),
+  r("glocke", "montage", { glocke: 5 }, { klangschale: 10, tau: 5 }),
+  r("resonator", "feinwerk", { resonator: 5 }, { klangschale: 10, stimmgabel: 10, spule: 5 }),
+  r("glockenspiel", "feinwerk", { glockenspiel: 2 }, { glocke: 4, resonator: 2, stimmgabel: 8, laufwerk: 2 }),
+  // light works
+  r("klarglas", "mischer", { klarglas: 20 }, { glas: 20, salzkristall: 10 }),
+  r("spiegel", "montage", { spiegel: 10 }, { klarglas: 10, gruenkupfer: 10 }),
+  r("lichtfaden", "presse", { lichtfaden: 30 }, { klarglas: 10 }),
+  r("stufenlinse", "montage", { stufenlinse: 5 }, { klarglas: 15, linse: 5 }),
+  r("leuchtglas", "mischer", { leuchtglas: 15 }, { klarglas: 15, leuchtextrakt: 10 }),
+  r("scheinwerfer", "feinwerk", { scheinwerfer: 2 }, { spiegel: 8, stufenlinse: 2, leuchtglas: 6, signallampe: 2 }),
+  // second ways to well-known goods, opened by orders
+  r("b_laufwerk", "montage", { laufwerk: 10 }, { gehaeuse: 5, takelage: 5 }),
+  r("b_huelle", "feinwerk", { druckgehaeuse: 10 }, { gehaeuse: 10, traeger: 5, oeltuch: 10 }),
+  r("b_lampe", "montage", { signallampe: 10 }, { spiegel: 10, spule: 5 }),
+  r("b_platte", "reaktion", { schaltplatte: 20 }, { lichtfaden: 20, harz: 10, lauge: 20 }),
+  r("b_rechner", "feinwerk", { rechenwerk: 10 }, { resonator: 5, schaltplatte: 10, lichtfaden: 20 }),
+  r("b_prisma", "leuchtkammer", { prisma: 10 }, { stufenlinse: 5, leuchtglas: 15, mondsilber: 5 }),
   // 20 alternatives, found through messages in bottles
   alt("a_kalteisen", "mischer", { rosteisen: 60 }, { rosterz: 40, muschelkalk: 20 }, 0.8),
   alt("a_salzkupfer", "mischer", { gruenkupfer: 60 }, { gruenspat: 40, salzkristall: 10 }, 0.8),
@@ -88,3 +116,7 @@ export const HAND: HandDef[] = [
   h("klangstab", 1, { signallampe: 2, tidenmotor: 1, mondsilbererz: 5 }, 8, "klangstab"),
   h("druckanzug", 1, { druckgehaeuse: 3, dichtmasse: 20, linse: 4 }, 14, "druckanzug"),
 ];
+
+/** what an algae garden can grow, per minute at 100 % */
+export const CROPS: Record<string, number> = { leuchtalgen: 30, seegras: 45, kelpholz: 15 };
+export const cropOf = (e: { crop?: string }) => (e.crop && e.crop in CROPS ? e.crop : "leuchtalgen");

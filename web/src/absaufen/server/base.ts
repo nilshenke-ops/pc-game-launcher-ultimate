@@ -1,9 +1,10 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
-import {
+import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
 import { hallOf, hallY, lobbyLevel, type Level } from "../shared/level";
+import { AIR_LEFT } from "../shared/balance";
 import { newBody, waterLevel, type Body, type Input, type MoveMods } from "../shared/movement";
 import type { FeatId } from "../shared/quests";
 import type { GameState, Note, PlayerState, SaveInfo, ServerMessage } from "../shared/protocol";
@@ -16,14 +17,14 @@ export const DT = 1 / TICK_HZ;
 export interface Player {
   id: string; token: string; /** random name of the browser, only to keep removed people out */ device: string; conn: string | null; order: number; pub: PlayerState;
   body: Body; yaw: number; pitch: number; input: Input; lastInputAt: number; budget: number; msgBudget: number;
-  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
+  lastMsgAt: number; idle: boolean; ragdollUntil: number; /** seconds of breath used up */ breath: number; /** protected after a fall */ safeUntil: number; carriedSince: number; pulledSince: number; wriggles: number; jumped: boolean; /** who threw this person: they are not hit by the start of it */ thrownBy: string; floatUntil: number; bootsUntil: number; megaUntil: number; emote: string; emoteUntil: number; /** busy with a gesture for two */ duetUntil: number;
   carrying: string; goneAt: number;
   /** last loss (fishbone) and last win (shark tooth); used up after one use */
   lastLoss: number; lastWin: number;
   police: boolean; hook: boolean; free: boolean; fizzUntil: number; cameraUntil: number; singHit: number; ratAt: number;
-  carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; askedAt: number;
+  carriedBy: string[]; /** how often the gull took something this round */ robbed: number; /** chips won over all trips */ life: number; lifeKnown: boolean; wonTables: Set<string>; /** when the last thing that changes a payout was used */ usedAt: { police: number; hook: number; camera: number; fizz: number }; /** wins at each kind of table on this trip */ gameWins: Partial<Record<GameId, number>>; askedAt: number;
 }
-export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** ticks without moving */ still?: number }
+export interface Prop { id: string; kind: string; item?: ItemId; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string; /** bites or sips left of a snack */ left?: number; /** ticks without moving */ still?: number }
 export interface Snap { at: number; money: bigint; timeLeft: number; used: string[]; boosts: Record<string, number>; chips: string[] }
 
 export interface RoomOptions {
@@ -73,7 +74,7 @@ export abstract class RoomBase {
   /** real people aboard, asleep or not */
   protected get crew() { let n = 0; for (const p of this.players.values()) if (!p.pub.bot) n++; return n; }
   protected awake(): string[] { return this.awakePlayers().map((p) => p.id); }
-  protected everybody(list: string[]) { const a = this.awake(); return a.length > 0 && a.every((id) => list.includes(id)); }
+  protected everybody(list: string[]) { const a = this.awake().filter((id) => !this.players.get(id)?.pub.out); return a.length > 0 && a.every((id) => list.includes(id)); }
   protected near(p: Player, x: number, y: number, z: number, r: number) {
     return this.opts.noRange || (Math.hypot(p.body.x - x, p.body.z - z) <= r && Math.abs(p.body.y - y) < 2.2);
   }
@@ -88,10 +89,33 @@ export abstract class RoomBase {
   /** One person carries slowly; two are as quick as without a load. */
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 
+  /** Everybody gets their breath back and stands up again: a new place, a new try. */
+  protected revived() { for (const p of this.players.values()) { if (p.pub.out) p.ragdollUntil = 0; p.breath = 0; delete p.pub.out; delete p.pub.air; } }
+  /** Whoever keeps the head under water runs out of breath and is out for the rest of the round. */
+  protected breathe(dt: number) {
+    let lost = false;
+    for (const p of this.players.values()) {
+      if (p.pub.out) { p.ragdollUntil = this.now + 60; continue; }
+      const under = this.water(hallOf(p.body.y)) - p.body.y > AIR_LEFT.under && !p.pub.asleep, full = p.bootsUntil > this.now ? AIR_LEFT.boots : AIR_LEFT.seconds;
+      p.breath = Math.max(0, p.breath + (under ? dt : -dt * AIR_LEFT.refill));
+      const air = p.breath > 0 ? Math.max(0, Math.ceil((1 - p.breath / full) * 12) / 12) : undefined;
+      if (air !== p.pub.air) { if (air === undefined) delete p.pub.air; else p.pub.air = air; this.dirty = true; }
+      if (p.breath < full) continue;
+      this.release(p); this.drop(p); p.pub.out = true; delete p.pub.air; p.ragdollUntil = this.now + 60; p.emote = ""; lost = true;
+      this.fx("tumble", { pid: p.id }); this.note("note.drowned", { name: p.pub.name }, "bad"); this.dirty = true;
+    }
+    return lost;
+  }
   /** Water surface in one hall (world height). */
   water(hall = 0): number {
     if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);
     return hallY(hall) + (this.st.phase === "payday" ? 0.6 : -1);
+  }
+  /** The first free place beside the others at the entrance, from the middle outwards: nobody ends up inside somebody else. */
+  protected gap() {
+    const s = this.level.spawn, taken = [...this.players.values()].filter((q) => Math.abs(q.body.z - s.z) < 0.8 && Math.abs(q.body.y - s.y) < 1.5).map((q) => q.body.x - s.x);
+    const spots = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((i) => i * 0.95);
+    return spots.find((x) => taken.every((t) => Math.abs(t - x) > 0.6)) ?? 0;
   }
   protected place(p: Player, at: { x: number; y: number; z: number }) {
     const i = (p.order - 1) % 6;
@@ -140,7 +164,7 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(tableLimit(this.st.bill, t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(nice(riskOf(this.st.rules).limit * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {

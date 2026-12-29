@@ -79,7 +79,7 @@ export function ConnView({ e, style }: P) {
         <i className={v.tone === "ok" ? undefined : "cw-blink"} style={{ width: "0.5em", height: "0.5em", borderRadius: "50%", background: dot, flex: "none", boxShadow: `0 0 0.5em ${dot}` }} aria-hidden />
         <b className="ellipsis" style={{ fontVariantNumeric: "tabular-nums" }}>{e.kind === "ping" ? ping : v.short}</b>
       </span>
-      {e.kind !== "ping" && v.key === "connected" && <span style={small}>{conn.via === "cloud" ? t("über die Cloud") : conn.hello?.transport === "relay" ? t("Über Relay") : t("Lokal")}{conn.latencyMs != null ? ` · ${conn.latencyMs} ms` : ""}</span>}
+      {e.kind !== "ping" && v.key === "connected" && <span style={small}>{conn.via === "cloud" ? t("über die Cloud") : conn.via === "lan" ? t("direkt im WLAN") : conn.hello?.transport === "relay" ? t("Über Relay") : t("Lokal")}{conn.latencyMs != null ? ` · ${conn.latencyMs} ms` : ""}</span>}
     </div>
   );
 }

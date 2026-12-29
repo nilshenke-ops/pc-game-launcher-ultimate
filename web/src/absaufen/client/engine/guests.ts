@@ -60,12 +60,14 @@ const HAT: Part[][] = [[],
 export const stolenHat = (n: number) => merge(HAT[n].length ? HAT[n] : HAT[1]);
 
 const PARTS = ["body", "armL", "armR", "footL", "footR", "eyes", "mouth", "hat", "cup"] as const;
-interface Actor { g: Guest; ids: number[]; mood: "" | "cheer" | "laugh" | "scared" | "cross"; until: number; face: THREE.Vector3 | null; ox: number; oz: number; x: number; y: number; z: number; yaw: number; seen: boolean; bald: boolean; home: { way: [number, number][]; i: number } | null; flee: { way: [number, number][]; i: number; gone: number } | null; loose: boolean; talk: number; fall: number; spin: number; away?: boolean; run?: number }
+interface Actor { g: Guest; ids: number[]; mood: "" | "cheer" | "laugh" | "scared" | "cross"; until: number; face: THREE.Vector3 | null; ox: number; oz: number; x: number; y: number; z: number; yaw: number; seen: boolean; bald: boolean; home: { way: [number, number][]; i: number } | null; flee: { way: [number, number][]; i: number; gone: number } | null; loose: boolean; talk: number; fall: number; spin: number; away?: boolean; run?: number; stay?: number }
 /** A guest somebody has picked up or thrown: the place comes from the server. */
 export interface LooseGuest { x: number; y: number; z: number; held: string; mine: boolean }
 const RUN = 3.4;
 
 export class Guests {
+  /** Is one of the guests on this seat? */
+  sitsAt(x: number, z: number, y: number) { return this.actors.some((a) => a.seen && Math.hypot(a.x - x, a.z - z) < 0.45 && Math.abs(a.y - y) < 0.6); }
   root = new THREE.Group();
   private batch: THREE.BatchedMesh; private geo = new Map<string, number>(); private actors: Actor[] = []; private key = ""; private free: number[] = []; private made: THREE.BufferGeometry[] = [];
   private m = new THREE.Matrix4(); private b = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private place: Place = { x: 0, y: 0, z: 0, yaw: 0, act: "watch", step: 0 };
@@ -98,6 +100,11 @@ export class Guests {
   react(mood: "cheer" | "laugh" | "scared", where: THREE.Vector3 | null, far: number, time: number, seconds: number) {
     for (const a of this.actors) { if (a.loose || (where && Math.hypot(a.x - where.x, a.z - where.z) + Math.abs(a.y - where.y) * 0.5 > far)) continue; a.mood = mood; a.until = time + seconds + Math.random() * 0.8; a.face = where ? where.clone() : null; }
   }
+  /** A big win: those nearby come running to the table, stand around it and go back to their evening. */
+  rush(level: Level, x: number, y: number, z: number, time: number, seconds: number) {
+    const near = this.actors.filter((a) => !a.g.staff && !a.loose && !a.flee && a.seen && Math.abs(a.y - y) < 1.5 && Math.hypot(a.x - x, a.z - z) < 15).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, 6);
+    near.forEach((a, i) => { const k = (i % 2 ? 1 : -1) * (0.45 + Math.floor(i / 2) * 0.5); a.home = { way: escape(level, a.x, a.y, a.z, x + Math.sin(k) * 3.1, z + Math.cos(k) * 3.1), i: 1 }; a.stay = time + seconds; a.face = new THREE.Vector3(x, y, z); a.mood = "cheer"; a.until = time + seconds; });
+  }
   /** One of them complains: bubbles, and below what they mean. */
   say(id: string, line: number, time: number) {
     const a = this.actors.find((x) => x.g.id === id); if (!a) return; a.mood = "cross"; a.until = time + 2.6; a.talk = time + 1.4; this.voice(a.g.kind, a);
@@ -124,7 +131,7 @@ export class Guests {
         if (a.loose) { a.loose = false; a.fall = 1; a.home = { way: escape(level, a.x, a.y, a.z, P.x, P.z), i: 1 }; if (Math.abs(a.y - P.y) > 2.5) a.home = null; }
         a.fall = Math.max(0, a.fall - dt * 1.6); if (a.fall < 0.05) a.spin = 0;
         const high = a.y > base + 2.5, run = !g.staff && ((o.panic && ((a.g.tint * 37) % 10) / 10 < 0.92) || (!high && o.wet > 0.55)); 
-        if (run && !a.flee && a.seen) a.flee = { way: escape(level, a.x, a.y, a.z, high ? a.x : (g.tint % 2 ? 0.7 : -0.7), high ? a.z : 11.2), i: 1, gone: 0 };
+        if (run) a.stay = 0; if (run && !a.flee && a.seen) a.flee = { way: escape(level, a.x, a.y, a.z, high ? a.x : (g.tint % 2 ? 0.7 : -0.7), high ? a.z : 11.2), i: 1, gone: 0 };
         if (!run) a.flee = null;
         const prey = g.staff === "guard" && this.hunt && time < this.hunt.until + 0.7 ? this.hunt.at() : null;
         if (prey && Math.abs(prey.y - a.y) < 2.5) { // straight at them, there in time, one from each side
@@ -138,6 +145,9 @@ export class Guests {
           if (!to) { if (a.flee) { a.flee.gone = Math.min(1, a.flee.gone + dt * 1.5); if (high) a.flee.gone = 0; act = "look"; } else a.home = null; }
           else { const dx = to[0] - a.x, dz = to[1] - a.z, d = Math.hypot(dx, dz), go = RUN * dt; if (d <= go) { a.x = to[0]; a.z = to[1]; f.i++; } else { a.x += (dx / d) * go; a.z += (dz / d) * go; } a.yaw = Math.atan2(-dx, -dz); a.y += (Math.round((a.y - base) / 4.2) * 4.2 + base - a.y) * Math.min(1, dt * 8); act = "walk"; step = time * RUN; }
           if (a.home && !a.flee && f.i >= f.way.length) { a.home = null; }
+        } else if (!prey && a.stay) { // at the table of the winner
+          a.yaw = a.face ? Math.atan2(-(a.face.x - a.x), -(a.face.z - a.z)) : a.yaw; act = "look";
+          if (time > a.stay) { a.stay = 0; a.home = { way: escape(level, a.x, a.y, a.z, P.x, P.z), i: 1 }; }
         } else if (!prey) {
           const back = a.seen ? Math.min(1, dt * 6) : 1; if (Math.hypot(P.x - a.x, P.z - a.z) > 4) { a.x = P.x; a.y = P.y; a.z = P.z; }
           a.x += (P.x - a.x) * back; a.y += (P.y - a.y) * back; a.z += (P.z - a.z) * back;
@@ -148,11 +158,12 @@ export class Guests {
       a.seen = true;
       // Somebody pushes through: they step aside a little.
       let px = 0, pz = 0, gaze: { x: number; y: number; z: number } | null = null, close = 6;
-      for (const q of o.people) { const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx, dz); if (Math.abs(q.y - a.y) > 1.6) continue; if (d < 0.85 && !loose && act !== "sit" && act !== "drink") { px += (dx / (d || 1)) * (0.85 - d); pz += (dz / (d || 1)) * (0.85 - d); } if (d < close) { close = d; gaze = q; } }
+      for (const q of o.people) { const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx, dz); if (Math.abs(q.y - a.y) > 1.6) continue; if (act === "sit" && !loose && d < 0.5) { px += Math.cos(a.yaw) * 1.1; pz += Math.sin(a.yaw) * -1.1; } /* the seat is taken: they get up and stand beside it */ else if (d < 0.85 && !loose && act !== "sit" && act !== "drink") { px += (dx / (d || 1)) * (0.85 - d); pz += (dz / (d || 1)) * (0.85 - d); } if (d < close) { close = d; gaze = q; } }
       const c = o.clear, wide = c && !loose && act !== "sit" && Math.abs(c.y - a.y) < 1.6 && a.z > c.back && a.z < c.front && a.x > c.left && a.x < c.right;
       if (wide) px = a.x - c.left < c.right - a.x ? c.left - a.x : c.right - a.x;
       const soft = Math.min(1, dt * (wide || Math.abs(a.ox) > 0.85 ? 4 : 10)); a.ox += (px - a.ox) * soft; a.oz += (pz - a.oz) * soft;
-      this.draw(a, B, act, step, pace, time, gaze, o, P.table);
+      // never between a player and the table, not even while stepping aside
+      if (!(wide && a.x + a.ox > c!.left + 0.15 && a.x + a.ox < c!.right - 0.15)) this.draw(a, B, act, step, pace, time, gaze, o, P.table);
     }
     for (const b of this.bubbles) { const a = this.actors.find((x) => x.g.id === b.who); b.sprite.visible = !!a && time < b.until; if (a) b.sprite.position.set(a.x, a.y + BUILD[a.g.kind].tall * a.g.size + 0.62, a.z); }
   }

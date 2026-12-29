@@ -55,6 +55,7 @@ export const QUEUEABLE: Record<string, (p: Params) => string> = {
   "sounds.setActiveCollection": () => t("Aktive Sammlung wählen"),
   "audio.save": () => t("Audio-Einstellungen speichern"),
   "settings.save": () => t("Einstellungen speichern"),
+  "settings.reach": () => t("Erreichbarkeit des PCs ändern"),
   // The OBS password waits on this device until the PC takes it (then it is only kept protected on the PC).
   "obs.configure": () => t("OBS-Verbindung speichern"),
   "capture.configure": () => t("Aufnahme-Programm und Tasten speichern"),

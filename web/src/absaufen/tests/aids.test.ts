@@ -1,7 +1,7 @@
 // Keys, text size, the map's memory and the practice trip.
 import { beforeEach, describe, expect, it } from "vitest";
 import { GameRoomCore } from "../server/room";
-import { MAP_SIGHT, TOUR } from "../shared/balance";
+import { MAP_SIGHT, TIMING, TOUR } from "../shared/balance";
 import { ACTS, actOf, KEYS, keyOf, padOf, PADS, setKey, setPad } from "../client/keys";
 import { settings } from "../client/settings";
 import { ROOM, scaled, zoomFor } from "../client/textsize";
@@ -70,7 +70,7 @@ describe("practice trip", () => {
   it("leads through bill, order and shop to the boat without counting feats", () => {
     const { room, box, run } = start(); run(10);
     room.message("a", { t: "interact", target: "bell" }); run(8);
-    expect(room.state.phase).toBe("payday"); room.message("a", { t: "lever" }); run(3);
+    expect(room.state.phase).toBe("payday"); room.message("a", { t: "lever" }); run(3 + TIMING.paid);
     for (let i = 0; i < 40 && room.state.phase !== "harbour"; i++) run(1);
     expect(room.state.phase).toBe("harbour"); expect(room.state.quest).toBeTruthy();
     room.message("a", { t: "quest", take: true }); expect(room.state.quest!.taken).toBe(true);

@@ -40,8 +40,8 @@ export const bonusPay = (bill: number, round: number, difficulty = 1, players = 
 /** What the next ordinary job brings right now. Server and prompt use the same line. */
 /** The real people; the two shipmates of a lonely captain change neither bills nor wages. */
 export const crewOf = <T extends { bot?: boolean }>(players: T[]): T[] => players.filter((p) => !p.bot);
-export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number }; players: { bot?: boolean }[]; jobs: number; money: number }) =>
-  chorePay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length, s.jobs, s.money < s.bill * WAGES.broke);
+export const wageNow = (s: { bill: number; round: number; rules: { difficulty: number; risk?: number }; players: { bot?: boolean }[]; jobs: number; money: number }) =>
+  chorePay(plainBill(s.bill, s.rules), s.round, s.rules.difficulty, crewOf(s.players).length, s.jobs, s.money < s.bill * WAGES.broke);
 export const RICH_RATIO = 0.5;              // "stinking rich": this share of the last bill is left at the end
 export const MAX_MONEY = 9e15;              // everything stays a safe whole number
 export const BUOYS = 1;
@@ -61,9 +61,15 @@ export function nextBill(bill: number, surplus: number, round: number, difficult
 }
 export const advanceFor = (bill: number, money: number, difficulty = 1, players = 3) => Math.max(0, Math.round(easeOf(bill, difficulty, players, "advance") * ADVANCE_RATIO) - money);
 
-export interface Rules { /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** the playground: a toolbox instead of a goal, nothing of it counts */ play?: boolean; /** people may be picked up and thrown */ grab?: boolean }
-export const RULES: Rules = { minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true, play: false };
-export const RULE_CHOICES = { minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
+/** How much is at stake: the bills grow by `bill`, the tables take `limit` times as much. Jobs, advance and pawn shop pay
+ *  as in a normal trip, so more of the bill has to come from the tables. The chances of the tables stay the same. */
+export const RISK = [{ bill: 1, limit: 1 }, { bill: 1.05, limit: 1.5 }, { bill: 1.15, limit: 2 }] as const;
+export const riskOf = (rules?: { risk?: number }) => RISK[rules?.risk ?? 0] ?? RISK[0];
+/** The bill a normal trip would have here: what jobs, advance, limits and pawned parts are measured by. */
+export const plainBill = (bill: number, rules?: { risk?: number }) => bill / riskOf(rules).bill;
+export interface Rules { /** 0 Normal, 1 high, 2 extreme; old trips have none */ risk?: number; /** 0 = no clock: the water rises with every stake */ minutes: number; /** factor on every step of the bills */ difficulty: number; /** start money in parts of the first bill */ money: number; noLimit: boolean; endless: boolean; marks: number; harbour: number; /** only your own stakes: nobody presses for others */ own?: boolean; /** the playground: a toolbox instead of a goal, nothing of it counts */ play?: boolean; /** people may be picked up and thrown */ grab?: boolean }
+export const RULES: Rules = { risk: 0, minutes: 5, difficulty: 1, money: 0, noLimit: false, endless: false, marks: 4, harbour: 0, own: false, grab: true, play: false };
+export const RULE_CHOICES = { risk: [0, 1, 2], minutes: [3, 5, 7, 10, 0], difficulty: [1, 1.15, 1.3], money: [0, 0.5, 1], marks: [0, 4, 12], harbour: [0, 60, 120] };
 
 /** Without a clock: every stake brings the water closer, `stakes` per person (plus `base`) fill the ship. `flow` = how fast it rises then. */
 export const TIDE = { seconds: 300, base: 14, stakes: 9, flow: 4 };
@@ -75,7 +81,7 @@ export const MAP_SIGHT = 6.5;
 
 export const TIMING = {
   /** harbour: until the boat casts off with everybody on board, and the trip itself */ cast: 1.5, ride: 12,
-  briefing: 9, payday: 30, finale: 60, coin: 7, coinShow: 4, sinking: 7,
+  briefing: 9, payday: 30, paid: 4, finale: 60, coin: 7, coinShow: 4, sinking: 7,
   callAt: 75, /** seconds that are left when the ship begins to list */ lastMinute: 60,
   flood1At: 1 / 2, // share of the round that is left when the floor of the first hall goes under
   flood2At: 1 / 3, // … when it is full
@@ -87,6 +93,10 @@ export const TIMING = {
 };
 
 // ───────────────────────── marks ─────────────────────────
+/** Breath: seconds with the head under water, longer in diver's boots, how deep one has to be, and how quickly the breath comes back. */
+export const AIR_LEFT = { seconds: 12, boots: 40, under: 1.5, refill: 4 };
+/** The harbour jobs: how many are on offer a day (none of them from the day before), seconds for the one try, how close the parcel must come. The reward in marks is the easy order of the section. */
+export const ERRAND = { options: 3, seconds: 60, reach: 2 };
 export const MARKS = {
   base: [9, 11, 13, 15],
   /** [money / bill, marks per section]; only the best tier counts */
@@ -275,11 +285,17 @@ export type TaskId = "tables3" | "meet" | "chores3" | "allinbet" | "items" | "bi
 export const COLORS = ["#F2694B", "#D9A441", "#2F7F79", "#F6E7C8", "#8FB8DE", "#C85C8E", "#7BA05B", "#5B5F97", "#26323D", "#B4DC6A", "#A4502F", "#BBA6E6"];
 /** Everything a figure can wear: [id, price in marks]. Price 0 is free for everybody; bought clothes stay in the profile for good and never help in the game. */
 const free = (...ids: string[]) => ids.map((id): [string, number] => [id, 0]);
+/** "price" of what cannot be bought */
+export const STOLEN = -1;
+/** The place in CLOTHES.top of hat n (1 to 6) of a guest. */
+export const GUEST_HAT = 24;
 export const CLOTHES = {
   color: [...free("coral", "brass", "sea", "cream", "sky", "berry", "weed", "ink"), ["night", 5], ["lime", 3], ["rust", 4], ["lilac", 6]],
   helmet: free("ball", "bell", "wide", "bowl", "kettle", "lantern", "tower", "parrot"),
   top: [["none", 0], ["captain", 0], ["sailor", 0], ["fez", 6], ["tophat", 8], ["crown", 20], ["cone", 5], ["bucket", 5], ["shark", 14], ["propeller", 10], ["chef", 7], ["pirate", 9], ["halo", 16], ["octopus", 18],
-    ["straw", 4], ["beanie", 3], ["paperboat", 6], ["beret", 4], ["jester", 12], ["mushroom", 8], ["teapot", 11], ["gull", 15], ["lighthouse", 22], ["cake", 13], ["periscope", 25]],
+    ["straw", 4], ["beanie", 3], ["paperboat", 6], ["beret", 4], ["jester", 12], ["mushroom", 8], ["teapot", 11], ["gull", 15], ["lighthouse", 22], ["cake", 13], ["periscope", 25],
+    // the hats of the guests: not for sale, one has to take them off somebody
+    ["guest_sailor", STOLEN], ["guest_tophat", STOLEN], ["guest_straw", STOLEN], ["guest_fez", STOLEN], ["guest_captain", STOLEN], ["guest_bow", STOLEN]],
   face: [["none", 0], ["monocle", 7], ["shades", 6], ["moustache", 5], ["round", 4], ["stars", 8], ["hearts", 8], ["patch", 6], ["clown", 3], ["goggles", 9], ["beard", 10], ["lips", 5], ["cheeks", 3], ["cinema", 7], ["pipe", 12], ["carrot", 4], ["teeth", 16]],
   wear: [["none", 0], ["scarf", 0], ["bow", 5], ["apron", 6], ["vest", 8], ["cape", 12], ["tutu", 10], ["jacket", 14], ["shell", 9], ["jumper", 4], ["raincoat", 7], ["flowers", 6], ["lifevest", 5], ["tuxedo", 18], ["barrel", 11], ["poncho", 9], ["armour", 24]],
   gear: [["none", 0], ["wellies", 3], ["mittens", 4], ["fins", 6], ["oven", 5], ["boxing", 8], ["sneakers", 7], ["claws", 14], ["knight", 17], ["skates", 15], ["duck", 10], ["moon", 12], ["gold", 25]],

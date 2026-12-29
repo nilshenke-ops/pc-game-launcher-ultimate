@@ -9,7 +9,7 @@ import { Icon } from "./icons";
 import { Btn } from "./parts";
 
 /** Length of the scenes in seconds, in the order of T.film.scenes. Made by absaufen-assets/film/record.mjs and cut.sh. */
-export const SCENES = [6, 6.5, 5.5, 4, 6, 6, 5.5, 5, 6, 7];
+export const SCENES = [6.5, 6.5, 5.5, 5.5, 6, 6.5, 5.5, 6.5, 6.5, 8];
 const START = SCENES.map((_, i) => SCENES.slice(0, i).reduce((a, b) => a + b, 0)), LAST = SCENES.length - 1;
 /** Till and bill as an example in the scenes that talk about money: from, to */
 const TILL: Record<number, [number, number]> = { 3: [60, 140], 4: [140, 260], 6: [260, 320], 7: [320, 320] }, BILL = 300;
@@ -19,14 +19,32 @@ let file: Promise<string> | undefined;
 export const loadFilm = () => file ??= fetch(`${BASE}story.mp4`).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "video/mp4" })); }).catch((e) => { file = undefined; throw e; });
 /** So long the first scene waits for the film; after that its pages have to do. */
 const PATIENCE = 12_000;
+/** Languages with a recorded narrator (film/voice, see absaufen-assets/film/voice.py); the others are read by the device. */
+const VOICED = new Set(["de", "en", "es", "es-419", "fr", "it", "ja", "pl", "pt-BR", "ru", "uk"]);
+/** One recorded scene, played through the game's own sound so that it also starts on iPhones and iPads. */
+function narrate(url: string, done: () => void) {
+  const c = game.sound?.ctx; let node: AudioBufferSourceNode | null = null, data: AudioBuffer | null = null, at = 0, from = 0, paused = false, stopped = false;
+  const start = () => {
+    if (!c || !data || paused || stopped) return;
+    const n = node = c.createBufferSource(); n.buffer = data; n.connect(game.sound!.voiceGain); n.onended = () => { if (node === n) done(); }; from = c.currentTime - at; n.start(0, at);
+  };
+  const cut = () => { const n = node; node = null; try { n?.stop(); } catch { /* it had not started */ } };
+  if (!c) done(); else fetch(url).then((r) => r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))).then((b) => c.decodeAudioData(b)).then((b) => { data = b; start(); }).catch(() => { if (!stopped) done(); });
+  return {
+    pause() { if (paused) return; paused = true; if (node) at = c!.currentTime - from; cut(); },
+    resume() { if (!paused) return; paused = false; start(); },
+    stop() { stopped = true; cut(); },
+  };
+}
 /** Only voices that work on the device itself: no text leaves it. */
 const voiceFor = (lang: string) => { try { const l = speechSynthesis.getVoices().filter((v) => v.localService); return l.find((v) => v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase()) ?? l.find((v) => v.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2)); } catch { return undefined; } };
 
 export function Film({ then }: { then?: () => void }) {
   const t = T.film, video = useRef<HTMLVideoElement>(null), [scene, setScene] = useState(0), [part, setPart] = useState(0), [still, setStill] = useState(false), [paused, setPaused] = useState(false), [over, setOver] = useState(false), [src, setSrc] = useState("");
-  const voiceOn = useSettings((s) => s.filmVoice), [canSpeak, setCanSpeak] = useState(() => !!voiceFor(language()));
+  const voiceOn = useSettings((s) => s.filmVoice), [canSpeak, setCanSpeak] = useState(() => VOICED.has(language()) || !!voiceFor(language()));
+  const clip = useRef<ReturnType<typeof narrate> | null>(null);
   const talking = useRef(false), at = useRef(0), held = useRef(false);
-  const hush = () => { talking.current = false; game.sound?.soft(false); try { speechSynthesis.cancel(); } catch { /* no voices here */ } };
+  const hush = () => { talking.current = false; game.sound?.soft(false); clip.current?.stop(); clip.current = null; try { speechSynthesis.cancel(); } catch { /* no voices here */ } };
   const end = useCallback(() => { hush(); useSettings.getState().set({ filmSeen: true }); setUi({ film: null }); then?.(); }, [then]);
   const go = useCallback((i: number) => {
     const to = Math.max(0, Math.min(LAST, i)), v = video.current; hush(); held.current = false; at.current = to; setScene(to); setPart(0); setOver(false); setPaused(false);
@@ -34,7 +52,7 @@ export function Film({ then }: { then?: () => void }) {
   }, [still, src]);
   const toggle = useCallback(() => {
     if (over) { go(0); return; }
-    const v = video.current; setPaused((p) => { try { if (p) speechSynthesis.resume(); else speechSynthesis.pause(); } catch { /* no voices here */ } if (v && src && !held.current) { if (p) void v.play().catch(() => undefined); else v.pause(); } return !p; });
+    const v = video.current; setPaused((p) => { if (p) clip.current?.resume(); else clip.current?.pause(); try { if (p) speechSynthesis.resume(); else speechSynthesis.pause(); } catch { /* no voices here */ } if (v && src && !held.current) { if (p) void v.play().catch(() => undefined); else v.pause(); } return !p; });
   }, [over, go, src]);
 
   useEffect(() => {
@@ -43,7 +61,7 @@ export function Film({ then }: { then?: () => void }) {
     return () => { on = false; clearTimeout(late); };
   }, []);
   useEffect(() => {
-    const look = () => setCanSpeak(!!voiceFor(language())); try { speechSynthesis.addEventListener("voiceschanged", look); } catch { /* no voices here */ }
+    const look = () => setCanSpeak(VOICED.has(language()) || !!voiceFor(language())); try { speechSynthesis.addEventListener("voiceschanged", look); } catch { /* no voices here */ }
     return () => { hush(); game.sound?.score(null); try { speechSynthesis.removeEventListener("voiceschanged", look); } catch { /* no voices here */ } };
   }, []);
   // the band plays along: sad for the sinking ship, the tune of the ship for the game, cheerful at the end
@@ -65,11 +83,14 @@ export function Film({ then }: { then?: () => void }) {
   }, [still, over]);
   useEffect(() => {
     if (!voiceOn || !canSpeak || over) return;
-    const lang = language(), voice = voiceFor(lang); if (!voice) return;
-    const say = new SpeechSynthesisUtterance(t.scenes[scene].join(" ")), done = () => { if (at.current === scene) { talking.current = false; game.sound?.soft(false); } };
-    say.voice = voice; say.lang = voice.lang; say.rate = 1.05; say.volume = Math.min(1, settings().voices); say.onend = say.onerror = done;
+    const lang = language(), done = () => { if (at.current === scene) { talking.current = false; game.sound?.soft(false); } };
     // a voice that never reports back must not stop the film
-    const guard = window.setTimeout(done, 12_000); talking.current = true; game.sound?.soft(true); try { speechSynthesis.cancel(); speechSynthesis.speak(say); } catch { done(); }
+    const guard = window.setTimeout(done, 14_000);
+    if (VOICED.has(lang)) { talking.current = true; game.sound?.soft(true); clip.current = narrate(`${BASE}voice/${lang}-${scene}.mp3`, done); return () => { clearTimeout(guard); clip.current?.stop(); clip.current = null; }; }
+    const voice = voiceFor(lang); if (!voice) { clearTimeout(guard); return; }
+    const say = new SpeechSynthesisUtterance(t.scenes[scene].join(" "));
+    say.voice = voice; say.lang = voice.lang; say.rate = 1.05; say.volume = Math.min(1, settings().voices); say.onend = say.onerror = done;
+    talking.current = true; game.sound?.soft(true); try { speechSynthesis.cancel(); speechSynthesis.speak(say); } catch { done(); }
     return () => clearTimeout(guard);
   }, [scene, voiceOn, canSpeak, over, t]);
   useEffect(() => {

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
+import { DayOver } from "./DayStats";
+import { plainBill, crewOf, MARKS, nextBill, paidMarks, PART_IDS, partBill, ROUNDS, sectionOf, surplusMarks, type PartId } from "../../shared/balance";
 import type { Offer } from "../../shared/protocol";
+import { paydayMoney } from "../payday";
 import { fmt, gameName, money, till, T, taskReward, taskText } from "../i18n";
 import { me, setUi, useUi, waiting } from "../store";
 import { game, leave, send } from "../game";
@@ -61,7 +63,7 @@ function PawnForBill({ missing }: { missing: number }) {
   const left = PART_IDS.filter((x) => !p.off.includes(x));
   if (!left.length || missing > s.bill * 0.6) return null;
   return (
-    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(s.bill * partBill(x, s.players.length))) })}</Btn>)}</div></div>
+    <div className="ab-pawnbill"><p>{T.phases.pawnTitle}</p><div className="ab-row">{left.map((x) => <Btn key={x} kind={sure === x ? "main" : "plain"} data-testid={`pawn-${x}`} onClick={() => { if (sure !== x) { setSure(x); return; } send({ t: "pawn", part: x }); setSure(""); }}>{sure === x ? T.phases.pawnSure : fmt(T.phases.pawnFor, { part: T.parts[x][0], amount: Math.min(missing, Math.round(plainBill(s.bill, s.rules) * partBill(x, s.players.length))) })}</Btn>)}</div></div>
   );
 }
 
@@ -78,14 +80,15 @@ function Replay() {
 export function Payday() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft();
   const awake = crewOf(s.players).filter((p) => !p.asleep), pulled = awake.filter((p) => s.levers.includes(p.id)).length, done = s.levers.includes(you);
-  const k = Math.min(1, s.money / Math.max(1, s.bill)), ok = s.money >= s.bill, rest = s.money - s.bill, section = sectionOf(s.round), pay = (n: number) => paidMarks(n, s.rules.difficulty, s.players.length), base = pay(MARKS.base[section]), bonus = pay(MARKS.base[section] + surplusMarks(s.money, s.bill, section)) - base;
-  const more = [...MARKS.surplus].reverse().find(([f]) => s.money < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
+  const cash = paydayMoney(s), k = Math.min(1, cash / Math.max(1, s.bill)), ok = cash >= s.bill, rest = cash - s.bill, section = sectionOf(s.round), pay = (n: number) => paidMarks(n, s.rules.difficulty, s.players.length), base = pay(MARKS.base[section]), bonus = pay(MARKS.base[section] + surplusMarks(cash, s.bill, section)) - base;
+  const more = [...MARKS.surplus].reverse().find(([f]) => cash < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    <><Replay /><Plate className="ab-pay">
+    s.paidAt ? <DayOver /> : <><Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
-      <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(s.money)}, ${T.hud.bill} ${money(s.bill)}`}>
-        <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{till(s)}</b><b>{money(s.bill)}</b>
+      <p className="ab-small ab-risk" data-testid="pay-risk">{fmt(T.rules.riskLine, { level: T.rules.risks[s.rules.risk ?? 0] })}</p>
+      <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(cash)}, ${T.hud.bill} ${money(s.bill)}`}>
+        <i style={{ transform: `scaleX(${k})` }} className={ok ? "ab-ok" : ""} /><b>{cash === s.money ? till(s) : money(cash)}</b><b>{money(s.bill)}</b>
       </div>
       <p className={`ab-big ${ok ? "ab-good" : "ab-bad"}`}>{ok ? fmt(T.phases.enough, { rest }) : fmt(T.phases.missing, { missing: -rest })}</p>
       {ok && <p className="ab-next">{!last && <span>{fmt(T.phases.nextBill, { bill: next })}{next !== plain ? ` ${fmt(T.phases.nextBillWhy, { bill: plain })}` : ""}</span>}<span>{bonus > 0 ? fmt(T.phases.bonus, { n: bonus }) : more ? fmt(T.phases.bonusNext, { money: Math.ceil(s.bill * more[0]), n: pay(MARKS.base[section] + more[1][section]) - base }) : ""}</span></p>}
@@ -142,19 +145,21 @@ export function Watch() {
 export const cartSum = (offers: Offer[]) => offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
 
 export function Finale() {
-  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = crewOf(s.players).filter((p) => !p.asleep), mine = s.votes[you];
+  const s = useUi((u) => u.state)!, you = useUi((u) => u.you), left = useLeft(), awake = crewOf(s.players).filter((p) => !p.asleep), mine = s.votes[you], pad = useUi((u) => u.pad);
   return (
-    <Plate className="ab-finale">
+    <div className="ab-finale ab-dock">
       <h1>{T.phases.finaleTitle}</h1>
-      <p className="ab-big">{fmt(T.phases.finaleText, { money: till(s) })}</p>
-      <div className="ab-choice">
-        <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
-        <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
-      </div>
+      <p>{fmt(T.phases.finaleText, { money: till(s) })} <b>{T.phases.stand}</b></p>
+      {!pad && ( // with a controller the figure walks: the two buttons on the floor are the way to choose
+        <div className="ab-choice">
+          <Btn kind="brass" aria-pressed={mine === false} className={mine === false ? "ab-chosen" : ""} data-testid="finale-pay" onClick={() => send({ t: "vote", coin: false })}><Icon n="boat" size={34} /><b>{T.phases.finalePay}</b><small>{T.phases.finalePayHint}</small></Btn>
+          <Btn kind="main" aria-pressed={mine === true} className={mine === true ? "ab-chosen" : ""} data-testid="finale-all" onClick={() => send({ t: "vote", coin: true })}><Icon n="gear" size={34} /><b>{T.phases.finaleCoin}</b><small>{T.phases.finaleCoinHint}</small></Btn>
+        </div>
+      )}
       <p>{T.phases.finaleAll}</p>
       <div className="ab-crewline">{awake.map((p) => <span key={p.id} className={p.id in s.votes ? "ab-on" : ""}><Dot color={p.color} />{p.name}{p.id in s.votes && <small>{s.votes[p.id] ? T.phases.coinFor : T.phases.coinAgainst}</small>}</span>)}</div>
       <p className="ab-small" role="timer">{fmt(T.phases.finaleWait, { n: Math.ceil(left) })}</p>
-    </Plate>
+    </div>
   );
 }
 
@@ -167,15 +172,23 @@ export function Scene() {
 }
 
 export function Result() {
-  const s = useUi((u) => u.state)!, p = useUi(me), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
+  const s = useUi((u) => u.state)!, p = useUi(me), tucked = useUi((u) => u.tucked), pad = useUi((u) => u.pad), e = s.ending ?? "saved", host = s.players.find((x) => x.host), endless = useSettings((x) => x.endless), st = s.stats;
   const paid = Math.max(0, (e === "sunk" ? s.round - 1 : s.round) - (s.lifebuoy ? 0 : 1)), /* the lifebuoy paid nothing */ name = (id: string) => s.players.find((x) => x.id === id)?.name ?? "";
   const sums = Object.entries(s.sums).filter(([id]) => name(id)).sort((a, b) => b[1] - a[1]), top = sums[0], low = sums.at(-1);
   const rows: [string, string][] = [
-    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.result.left, till(s)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
+    [T.result.rounds, s.rules.endless ? String(paid) : `${paid}/${ROUNDS}`], [T.rules.risk, T.rules.risks[s.rules.risk ?? 0]], [T.result.left, till(s)], [T.result.wagered, money(st.wagered)], [T.result.won, money(st.won)], [T.result.lost, money(st.lost)], [T.result.chores, money(st.chores)], [T.result.quests, String(st.quests)],
     ...(st.best > 0 ? [[T.result.best, fmt(T.result.bestBy, { amount: st.best, name: st.bestName, game: gameName(st.bestGame) })] as [string, string]] : []),
     ...(top && top[1] > 0 && s.players.length > 1 ? [[T.result.topWin, fmt(T.result.topBy, { name: name(top[0]), amount: top[1] })] as [string, string]] : []),
     ...(low && low[1] < 0 && s.players.length > 1 ? [[T.result.topLose, fmt(T.result.topBy, { name: name(low[0]), amount: low[1] })] as [string, string]] : []),
   ];
+  const again = p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{T.result.again}</Btn> : <p>{fmt(T.result.waitHost, { name: host?.name ?? "" })}</p>;
+  if (tucked && !pad) return ( // first the scene itself: walk about in the grotto, the figures can wait
+    <div className={`ab-ending ab-end-${e}`}>
+      <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
+      <p>{T.endings[e][1]}</p>
+      <div className="ab-row">{again}<Btn data-testid="balance" onClick={() => { setUi({ tucked: false }); game.world?.input.unlock(); }}>{T.result.show}</Btn></div>
+    </div>
+  );
   return (
     <Plate className={`ab-result ab-end-${e}`}>
       <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
@@ -186,7 +199,7 @@ export function Result() {
       <h3>{T.result.credits}</h3>
       <div className="ab-crewline">{s.players.map((x) => <span key={x.id} className="ab-on"><Dot color={x.color} />{x.name}</span>)}</div>
       <Album />
-      <div className="ab-row">{p?.host ? <Btn kind="main" data-testid="again" onClick={() => send({ t: "again" })}>{T.result.again}</Btn> : <p>{fmt(T.result.waitHost, { name: host?.name ?? "" })}</p>}
+      <div className="ab-row">{again}{!pad && <Btn onClick={() => setUi({ tucked: true })}>{T.result.look}</Btn>}
         <Btn onClick={() => { leave(); setUi({ screen: "menu" }); game.world?.input.unlock(); }}>{T.result.leave}</Btn></div>
     </Plate>
   );

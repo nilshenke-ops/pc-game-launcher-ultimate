@@ -42,10 +42,10 @@ export function Wardrobe({ s, p }: { s: GameState; p: PlayerState }) {
       <div className="ab-kinds" role="tablist" aria-label={T.harbour.wardrobe}>{CLOTH_KINDS.map((k) => { const n = CLOTHES[k].filter((_, i) => owns(mine, k, i)).length; return <button key={k} type="button" role="tab" aria-selected={k === kind} data-testid={`kind-${k}`} onClick={() => { game.sound?.play("click"); setPick(null); setKind(k); }}>{T.lobby.kinds[k]}<small>{n}/{CLOTHES[k].length}</small></button>; })}</div>
       <ul className="ab-cloths" aria-label={T.lobby.kinds[kind]}>{CLOTHES[kind].map(([id, cost], i) => { const got = owns(mine, kind, i), worn = look[kind] === i; return (
         <li key={id}><button type="button" className={`ab-cloth ab-rare-${rarity(cost)} ${worn ? "ab-on" : ""} ${pick === i ? "ab-try" : ""}`} aria-pressed={worn} data-testid={`cloth-${kind}-${i}`} onClick={() => tap(i)}>
-          {kind === "color" && <i style={{ background: COLORS[i] }} />}<b>{names[i]}</b><small>{worn ? <><Icon n="check" size={14} />{T.harbour.worn}</> : got ? (cost ? T.harbour.owned : T.harbour.free) : <><Icon n="mark" size={14} />{cost}</>}</small></button></li>); })}</ul>
+          {kind === "color" && <i style={{ background: COLORS[i] }} />}<b>{names[i]}</b><small>{worn ? <><Icon n="check" size={14} />{T.harbour.worn}</> : got ? (cost ? T.harbour.owned : T.harbour.free) : cost < 0 ? T.medals.steal : <><Icon n="mark" size={14} />{cost}</>}</small></button></li>); })}</ul>
       <footer className="ab-chestfoot">
-        <p><b>{names[at]}</b><small>{T.harbour.rarity[rarity(price)]}{have || price <= s.marks ? "" : `. ${T.harbour.poor}`}</small></p>
-        {have ? <Btn kind="plain" disabled>{on ? T.harbour.worn : T.harbour.wear}</Btn> : <Btn kind="main" disabled={s.marks < price} data-testid="cloth-buy" onClick={() => { send({ t: "wardrobe", kind, i: at }); setPick(null); }}>{fmt(T.harbour.buy, { n: price })}</Btn>}
+        <p><b>{names[at]}</b><small>{T.harbour.rarity[rarity(price)]}{price < 0 ? (have ? "" : `. ${T.medals.stealHint}`) : have || price <= s.marks ? "" : `. ${T.harbour.poor}`}</small></p>
+        {have ? <Btn kind="plain" disabled>{on ? T.harbour.worn : T.harbour.wear}</Btn> : <Btn kind="main" disabled={price < 0 || s.marks < price} data-testid="cloth-buy" onClick={() => { send({ t: "wardrobe", kind, i: at }); setPick(null); }}>{price < 0 ? T.medals.steal : fmt(T.harbour.buy, { n: price })}</Btn>}
       </footer>
       <SavedLooks look={look} set={put} />
       <p className="ab-small">{T.harbour.forever}</p>

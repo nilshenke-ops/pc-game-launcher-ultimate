@@ -1,3 +1,4 @@
+using Pgl.Core.Models;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -79,14 +80,15 @@ public class UpdateTests
     sealed class RecordingInstaller : IUpdateInstaller { public bool Supported => true; public List<string> Installed = new(); public string? Install(string f) { Installed.Add(f); return null; } }
 
     [Fact]
-    public async Task Automatic_install_is_off_by_default_only_for_signed_official_updates_and_tried_once_per_version()
+    public async Task Automatic_install_can_be_switched_off_takes_only_signed_official_updates_and_tries_once_per_version()
     {
         using var dir = new TempDir();
         var s = Fixtures.Services(dir);
         var inst = new RecordingInstaller();
         var u = new UpdateService(new AppPaths(dir.Path), s.Settings.Get, inst, s.Rpc, new FakeSite("99.0.0", Exe("neue exe"))) { PublicKeyPem = PublicPem };
         await u.Check();
-        // Off unless switched on at the PC: nothing is downloaded or installed.
+        // Switched off at the PC: nothing is downloaded or installed.
+        s.Settings.SaveSecurity(new SettingsService.SecurityUpdate { AutoInstallUpdates = false }, s.Platform.Secrets);
         Assert.Null(await u.AutoInstallAsync());
         Assert.Empty(inst.Installed);
         s.Settings.SaveSecurity(new SettingsService.SecurityUpdate { AutoInstallUpdates = true }, s.Platform.Secrets);
@@ -98,6 +100,25 @@ public class UpdateTests
         // Switched off again at the PC: stays off.
         s.Settings.SaveSecurity(new SettingsService.SecurityUpdate { AutoInstallUpdates = false }, s.Platform.Secrets);
         Assert.False(s.Settings.Get().AutoInstallUpdates);
+    }
+
+    [Fact]
+    public async Task Automatic_install_is_on_by_default_also_with_old_settings_and_waits_while_the_window_is_used()
+    {
+        using var dir = new TempDir();
+        Assert.True(Json.Deserialize<Settings>("{\"autoInstallUpdates\":false}")!.AutoInstallUpdates); // written by older versions without anybody choosing it
+        Assert.False(Json.Deserialize<Settings>(Json.Serialize(new Settings { AutoInstallUpdates = false }))!.AutoInstallUpdates); // a real choice stays
+        var s = Fixtures.Services(dir);
+        var inst = new RecordingInstaller(); var used = true;
+        var u = new UpdateService(new AppPaths(dir.Path), s.Settings.Get, inst, s.Rpc, new FakeSite("99.0.0", Exe("neue exe"))) { PublicKeyPem = PublicPem, InUse = () => used };
+        await u.Check();
+        Assert.Equal("waiting", await u.AutoInstallAsync());
+        Assert.Empty(inst.Installed);
+        await u.Check(); // the next check keeps the file that is ready
+        Assert.Equal("ready", (await Run(() => Task.FromResult(u.Status()))).GetProperty("state").GetString());
+        used = false;
+        Assert.Equal("installing", await u.AutoInstallAsync());
+        Assert.Single(inst.Installed);
     }
 
     [Fact]

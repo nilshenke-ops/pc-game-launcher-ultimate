@@ -112,6 +112,7 @@ function applyLocally(method: string, p: Params): unknown {
     case "sounds.removeCollection": patch<{ data: { collections: WithId[] } }>("sounds.list", (d) => ({ ...d, data: { ...d.data, collections: (d.data.collections ?? []).filter((c) => c.id !== p.id) } })); return true;
     case "sounds.setActiveCollection": patch<{ data: Params }>("sounds.list", (d) => ({ ...d, data: { ...d.data, activeCollectionId: p.id ?? null } })); return true;
     case "audio.save": patch<{ settings: Params }>("audio.state", (d) => ({ ...d, settings: { ...d.settings, ...p } })); return p;
+    case "settings.reach":
     case "settings.save": patch<{ settings: Params }>("settings.get", (d) => ({ ...d, settings: { ...d.settings, ...p } })); return p;
     // Widget ids are made on the device (cw_…), so a new widget can be placed on the dashboard/overlay at once.
     case "network.setTargets": patch<Params>("network.targets", () => ({ targets: p.targets ?? [] })); return { targets: p.targets ?? [] };

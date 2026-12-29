@@ -33,7 +33,7 @@ import { Voice } from "./voice";
 export const DT = 1 / TICK_HZ, HIST = 128;
 export interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; emote: string; vx: number; vz: number; vy: number }
 export interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string; /** bubbles until then */ blubs: number }
-export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number }
+export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number; /** when the last bite was taken */ bite?: number }
 export interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -41,7 +41,7 @@ export const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) 
 export interface Air { fog: string; sky: string; ground: string; light: number; near: number; far: number }
 export const AIR: Record<"harbour" | "lobby" | "captain", Air> = { harbour: { fog: "#5F6F86", sky: "#E8C6B8", ground: "#5C4A48", light: 1.5, near: 26, far: 110 }, lobby: { fog: "#12424B", sky: "#BFE6E6", ground: "#8A6B50", light: 1.9, near: 14, far: 50 }, captain: { fog: "#12424B", sky: "#FFE2C0", ground: "#6B5340", light: 1.9, near: 20, far: 60 } };
 export const AIR_OF: Air[] = LOOKS_OF.map((l) => ({ fog: l.fog, sky: l.sky[0], ground: l.ground, light: l.light, near: 30, far: 120 }));
-export const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2 };
+export const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle: -0.2, soda: -0.2, pretzel: -0.18 };
 
 export const RED = new THREE.Color("#FF3B24");
 export const WATCH = ["sharp", "shadows", "particles", "bright"] as const;
@@ -74,7 +74,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
-  protected gulls: { mesh: THREE.Mesh; t: number }[] = [];
+  protected gulls: { mesh: THREE.Mesh; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction
   protected body: Body = newBody(0, 0, 2.5);
@@ -114,7 +114,7 @@ export abstract class WorldBase {
     this.moments = new Moments(scene); this.gadgets = new Gadgets(scene, assets, this.mat, this.fx);
     this.guests = new Guests(this.mat, (kind, p) => this.sound.play("blub", p, { rate: { fish: 1.3, crab: 0.95, gull: 1.7, salt: 0.6, seal: 0.75 }[kind] })); scene.add(this.guests.root);
     scene.add(this.water, this.fx.root, this.stage.root);
-    camera.near = 0.05; camera.far = 120; camera.rotation.order = "YXZ";
+    camera.near = 0.1; camera.far = 120; camera.rotation.order = "YXZ"; // a nearer near plane costs depth accuracy: far flat things would shimmer
     this.input = new InputManager(gl.domElement, (a) => this.action(a), (k) => this.work(k));
     this.play = new Play({ camera, input: this.input, views: this.views, level: () => this.level, body: () => this.body, send: (m) => this.net?.send(m), sound: (n, a, o) => this.sound.play(n, a ?? null, o), now: () => this.serverNow(),
       reach: (at, hold) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(at)), hold) }, scene);
@@ -158,7 +158,7 @@ export abstract class WorldBase {
   /** Eyes of a person; your own ones are the camera, unless the picture shows you from outside. */
   protected who(pid: string): Who { return () => { if (pid === ui().you) return { x: this.body.x, y: this.body.y, z: this.body.z, yaw: this.input.yaw, eye: this.camera.position.y, cam: this.isMenuView() ? undefined : this.camera }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw, eye: r.y + PLAYER.eye } : null; }; }
   protected sirens: { at: THREE.Vector3; until: number; lamp?: THREE.Mesh }[] = [];
-  protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
+  protected tense = false; protected beat = 0; protected hushUntil = 0; protected gloomUntil = 0; protected cheerUntil = 0; protected beams: THREE.Mesh[] = [];
   protected party: { at: THREE.Vector3; until: number; rain: number } | null = null;
   protected shotOf: { table: string; amount: number } | null = null;
   /** The biggest win of the round gets a picture for the ship's paper. It stays in the memory of this page. */
@@ -182,7 +182,7 @@ export abstract class WorldBase {
   protected feetOf(pid: string) { if (pid === ui().you) return this.body; return this.remotes.get(pid) ?? null; }
   protected takePhoto = -1; protected voiceTick = 0;
   protected focusTick = 0;
-  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || s.phase === "result" || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
+  protected isMenuView() { const s = ui().state, u = ui(); return !s || (s.phase === "lobby" && !u.explore) || (s.phase === "result" && !u.tucked) || s.phase === "coin" || s.phase === "sinking" || this.mirror(); }
   /** In front of the clothes chest you see yourself. */
   protected mirror() { const u = ui(); return u.overlay === "wardrobe" && u.state?.phase === "harbour"; }
   previewYaw = 0.12;

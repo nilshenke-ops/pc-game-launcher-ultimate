@@ -15,6 +15,13 @@ const alone = (rules?: object, level = levelWith(buildLevel, 0, ["roulette", "cr
 const go = (g: ReturnType<typeof setup>, x: number, y: number, z: number) => { const b = inner(g).players.get(g.ids[0])!.body; Object.assign(b, { x, y, z }); };
 
 describe("shipmates", () => {
+  it("come in the number that was asked for and play by themselves", () => {
+    const g = setup(1, { level: levelWith(buildLevel, 0, ["roulette", "crabs", "slots"]) });
+    for (const n of [5, 3, 1]) { g.send(0, { t: "mates", on: true, n }); expect(mates(g)).toHaveLength(n); }
+    g.send(0, { t: "mates", on: true, n: 0 }); expect(mates(g)).toHaveLength(0);
+    g.send(0, { t: "mates", on: true, n: 3 }); g.startRound(); g.setMoney(5000); g.run(70);
+    const by = new Set(g.room.ledger.log.filter((b) => b.id.startsWith("bet:") && b.pid.startsWith("m")).map((b) => b.pid)); expect(by.size).toBeGreaterThan(1);
+  });
   it("come only to people who sail alone, and change neither bill nor wages", () => {
     const g = alone(); expect(mates(g)).toHaveLength(2); expect(g.room.state.bill).toBe(firstBill(1)); expect(g.room.state.players.filter((p) => p.host)).toHaveLength(1);
     g.send(0, { t: "mates", on: false }); expect(mates(g)).toHaveLength(0);

@@ -34,9 +34,11 @@ import { HomePages } from "../components/home-pages";
 import { HomeShowcase } from "../components/home-showcase";
 import { CloudEmptyHint } from "../components/cloud-sync-card";
 // Loaded only when the widget is shown (the task catalog is not needed on every start).
+const WakeWidget = lazy(() => import("../components/wake-widget"));
 const BingoWidget = lazy(() => import("../components/bingo-board").then((m) => ({ default: m.BingoWidget })));
 import { CUSTOM_WIDGET } from "../lib/prefs-core";
 
+const WakeQuick = lazy(() => import("../components/wake-quick"));
 function StatusWidget() {
   const { state, updatedAt } = useAppState();
   const conn = useConn();
@@ -57,6 +59,7 @@ function StatusWidget() {
         {client.credentials && <div className="small" role="status">{t("Dieses Gerät ist schon mit {pc} gekoppelt – du musst nicht neu koppeln. Der PC ist nur gerade nicht erreichbar: ist er an, und läuft auf diesem Gerät Tailscale (VPN-Schalter an)? Sobald er erreichbar ist, bist du automatisch wieder drin.", { pc: client.credentials.pcName || t("deinem PC") })}</div>}
         {lanHome && <div className="small muted">{t("Im WLAN läuft die App direkt vom PC unter {u} – diese Website (https) darf den PC dort nicht erreichen.", { u: lanHome.replace(/^http:\/\//, "") })}</div>}
         <div className="row">
+          <Suspense fallback={null}><WakeQuick /></Suspense>
           {lanHome && <a href={`${lanHome}/#/`} className="btn primary sm">{t("Zur PC-App (WLAN)")}</a>}
           <Link to="/connect" className={`btn sm ${lanHome ? "" : "primary"}`}>{t("PC verbinden")}</Link><Link to="/settings?s=design" className="btn sm">{t("Design & Layout anpassen")}</Link>
         </div>
@@ -72,6 +75,7 @@ function StatusWidget() {
             <div className="eyebrow">{t("Dein Gaming-PC")}</div>
             <h2 style={{ fontSize: "1.4rem" }}>{t("Warte auf deinen PC …")}</h2>
             <div className="small muted">{t("Sobald der PC an ist und der Begleiter läuft, verbindet sich die App von selbst.")}</div>
+            <div className="row" style={{ marginTop: 8 }}><Suspense fallback={null}><WakeQuick /></Suspense></div>
           </div>
           <span className="badge"><span className="dot error" />{t("Offline")}</span>
         </div>
@@ -315,6 +319,7 @@ export const META: Record<BuiltinWidgetId, { icon: React.ReactNode; title: () =>
   dice: { icon: <Dices size={18} />, title: () => t("Würfel & Münze"), render: () => <DiceWidget /> },
   captures: { icon: <Camera size={18} />, title: () => t("Letzte Aufnahmen"), render: () => <CapturesWidget />, link: "/captures" },
   storage: { icon: <HardDrive size={18} />, title: () => t("Speicherplatz"), render: () => <StorageWidget />, link: "/storage" },
+  wake: { icon: <Power size={18} />, title: () => t("Geräte wecken"), render: () => <Suspense fallback={<span className="small muted">…</span>}><WakeWidget /></Suspense>, link: "/wake" },
   bingo: { icon: <Grid3x3 size={18} />, title: () => t("Bingo"), render: () => <Suspense fallback={<span className="small muted">…</span>}><BingoWidget /></Suspense>, link: "/play?tab=bingo" },
   topplayed: { icon: <BarChart3 size={18} />, title: () => t("Meistgespielt (7 Tage)"), render: () => <TopPlayedWidget />, link: "/history" },
 };

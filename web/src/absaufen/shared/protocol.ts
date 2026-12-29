@@ -1,5 +1,6 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
+import type { ErrandState } from "./errands";
 import { z } from "zod";
 import { CLOTH_KINDS, CLOTHES, EMOTES, PART_IDS, PRICES, type ChoreId, type ClothKind, type EventId, type GameId, type ItemId, type OfferId, type PartId, type Rules, type TaskId, type UpgradeId } from "./balance";
 import type { LiftState } from "./level";
@@ -20,8 +21,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional() }),
-  /** two shipmates for people who sail alone */ z.object({ t: z.literal("mates"), on: z.boolean() }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional(), risk: z.number().int().min(0).max(2).optional() }),
+  /** computer players for people who sail alone, and how many */ z.object({ t: z.literal("mates"), on: z.boolean(), n: z.number().int().min(0).max(5).optional() }),
   /** the toolbox of the playground */ z.object({ t: z.literal("tool"), do: z.enum(["item", "money", "hall", "go", "clock", "event", "heal", "marks", "harbour"]), id: z.string().max(24).optional(), n: z.number().int().min(0).max(1e9).optional() }),
   z.object({ t: z.literal("start") }),
   z.object({ t: z.literal("bet"), table, amount: z.number().int().min(0).max(9e15), all: z.boolean().optional(), pick: z.number().int().min(0).max(100).optional(), nums: z.array(z.number().int().min(0).max(100)).max(8).optional() }),
@@ -34,6 +35,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("checkout") }),
   z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
   z.object({ t: z.literal("quest"), take: z.boolean() }),
+  z.object({ t: z.literal("errand"), id: z.string().max(24) }),
   z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
   z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
   z.object({ t: z.literal("redeem"), pid: z.string().max(24), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
@@ -48,6 +50,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("release") }),
   // one move of a job: 0 left, 1 up, 2 right, 3 down, 4 press; `at` = server time the person saw
   z.object({ t: z.literal("work"), k: z.number().int().min(0).max(4), at: num }),
+  z.object({ t: z.literal("consume") }),
   z.object({ t: z.literal("throw"), yaw: num, pitch: num, soft: z.boolean().optional() }),
   z.object({ t: z.literal("push"), yaw: num }),
   z.object({ t: z.literal("emote"), emote: z.enum(EMOTES) }),
@@ -74,7 +77,7 @@ export type Ending = "saved" | "rich" | "sunk" | "secret";
 export type Look = Record<ClothKind, number>;
 export const lookOf = (p: Partial<Look>): Look => Object.fromEntries(CLOTH_KINDS.map((k) => [k, Math.max(0, Math.min(CLOTHES[k].length - 1, Math.floor(p[k] ?? 0) || 0))])) as Look;
 export interface PlayerState extends Look {
-  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
+  id: string; name: string; host: boolean; ready: boolean; asleep: boolean; /** breath left, 0 to 1, only sent under water */ air?: number; /** drowned: out until the next harbour */ out?: boolean; items: ItemId[]; voice: boolean; hat: boolean; /** a shipmate moved by the server */ bot?: boolean;
   /** parts of the suit that are pawned right now */
   off: PartId[]; mild: boolean; carriedBy?: string[]; /** hat taken from a guest */ topper?: number; /** led by the hand */ pulledBy?: string; /** without a helmet for a moment */ bare?: boolean; pets: ItemId[]; armed: string[];
 }
@@ -108,7 +111,10 @@ export interface BookRow { n: number; name: string; game: GameId | ""; net: numb
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
 /** What one person did in one round. */
 export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
-export interface Day { round: number; rows: Record<string, DayRow>; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
+/** One booking of the day: seconds since the round began, who, how much up or down, and at which table. */
+export type DayEntry = [number, string, number, GameId | "job"];
+export const DAY_ENTRIES = 120;
+export interface Day { round: number; rows: Record<string, DayRow>; /** server time the round began */ from?: number; log?: DayEntry[]; /** the best catch of the underwater camera; the picture itself stays on that device */ photo?: { pid: string; amount: number } }
 export interface GameState {
   phase: Phase; round: number; money: number; bill: number; marks: number; timeLeft: number; now: number; seed: number; /** guests without their hats */ robbed: string[];
   /** server time at which briefing, payday, harbour, coin or finale end (0 = no limit) */
@@ -117,9 +123,9 @@ export interface GameState {
   lifebuoy: boolean; lockUntil: number; happyUntil: number; happyGame?: string;
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
-  quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number;
+  quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the harbour job of the day */ errand?: ErrandState;
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
-  levers: string[]; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
+  levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
   lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
   /** board jobs finished in this round: each one makes the next a little cheaper */ jobs: number;
@@ -147,7 +153,7 @@ export type ServerMessage =
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
   | { t: "job"; id: string; step: JobStep | null; ok?: boolean }
   | { t: "feat"; id: FeatId }
-  | { t: "unlock"; kind: ClothKind; i: number }
+  | { t: "unlock"; kind: ClothKind; i: number; /** into the chest only, not onto the body */ keep?: true }
   | { t: "rtc"; from: string; data: string }
   /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */
   | { t: "save"; file: string; info?: SaveInfo }

@@ -40,7 +40,7 @@ export function setup(players = 1, opts: { seed?: number; noRange?: boolean; lev
   const st = (id: string) => room.state.tables.find((t) => t.id === id)!;
   const notes = (i: number) => inbox.get(conns[i])!.flatMap((m) => (m.t === "note" ? [m.n.key] : []));
   /** ends the round at once and pays */
-  const payday = () => { each({ t: "interact", target: "bell" }); for (let i = 0; i < 60 && room.state.phase === "round"; i++) run(1); each({ t: "lever" }); run(1.8); };
+  const payday = () => { each({ t: "interact", target: "bell" }); for (let i = 0; i < 60 && room.state.phase === "round"; i++) run(1); each({ t: "lever" }); run(1.8 + TIMING.paid); };
   return { room, conns, ids, run, send, each, toHarbour, sail, startRound, inbox, give, setMoney, table, st, notes, payday };
 }
 /** First level seed whose round has all the wanted tables. */

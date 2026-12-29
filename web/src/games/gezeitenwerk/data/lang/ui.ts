@@ -32,6 +32,10 @@ ui.towerlit|Der Turm leuchtet.|The tower is lit.
 ui.towerdark|Der Turm ist dunkel.|The tower is dark.
 ui.tame|Zutrauen|Trust
 ui.upgradehere|Hier verbessern|Upgrade here
+ui.gaugeloose|Hängt an keiner Strecke mehr|No longer attached to a line
+ui.usedup|{0} % ausgelastet|{0} % load
+ui.sixmin|Letzte sechs Minuten|Last six minutes
+ui.now|Jetzt|Now
 ui.marked|{0} markiert|{0} marked
 ui.stagex|Stufe {0}|Stage {0}
 ui.stagex2|Stufe {0}: {1}|Stage {0}: {1}
@@ -214,6 +218,7 @@ key.lmb|Linksklick|Left click
 key.rmb|Rechtsklick|Right click
 key.wheel|Mausrad|Wheel
 key.shiftwheel|Umschalt + Rad|Shift + wheel
+key.arrows|Pfeiltasten|Arrow keys
 dir.0|N|N
 dir.45|NO|NE
 dir.90|O|E
@@ -245,6 +250,19 @@ hint.rotate|Drehen|Rotate
 hint.snapon|Raster an|Grid on
 hint.snapoff|Raster aus|Grid off
 hint.height|Höhe|Height
+hint.floors|Lagen|Layers
+hint.hold|Festhalten|Hold in place
+hint.letgo|Loslassen|Let go
+hint.shove|Schieben|Move
+hint.step|Schritt {0} m|Step {0} m
+hint.upgrade|Dieses Stück|This piece
+hint.whole|Ganze Strecke|Whole line
+hint.reachon|Verbindet Nachbarn|Connects neighbours
+hint.reachoff|Ohne Verbindungen|No connections
+shape.bogen|Weicher Bogen|Soft curve
+shape.gerade|Gerade|Straight
+shape.winkel|Rechtwinklig|Right-angled
+shape.boden|Am Boden entlang|Along the ground
 act.leave|Aussteigen|Get off
 act.shut|Schließen|Close
 act.open|Öffnen|Open
@@ -281,9 +299,51 @@ vs.wind|Wartet auf Wind|Waiting for wind
 vs.ebbe|Wartet auf Flut|Waiting for high tide
 vs.block|Wartet am Signal|Waiting at signal
 vs.keinweg|Kein Weg|No route
-vs.fahrer|Du fährst|You are driving
+vs.fahrer|Wird gefahren|Being driven
 vs.strom|Kein Strom|No power
 vsh.wind|Drachen fliegen nicht bei Windstille.|Kites do not fly in a calm.
+vs.tide|Wartet auf die Tide|Waiting for the tide
+vsh.tide|Der Fahrplan erlaubt die Abfahrt erst beim gewählten Wasserstand.|The timetable allows departure only at the chosen water level.
+ui.departs|Abfahrt bei|Departs at
+tide.any|Jederzeit|Any time
+tide.never|Nur von Hand|By hand only
+tide.hoch|Steigend oder Flut|Rising or high tide
+tide.tief|Fallend oder Ebbe|Falling or low tide
+ui.gatetide|Offen bei|Open at
+ui.gateopen|Offen|Open
+ui.gateshut|Geschlossen|Closed
+ui.editway|Weg bearbeiten|Edit route
+tool.route|Weg bearbeiten|Edit route
+hint.waydrag|Punkt ziehen oder einfügen|Drag or insert a point
+hint.waydrop|Punkt löschen|Delete point
+note.waystuck|Versperrte Stellen: {0} (rot)|Blocked spots: {0} (red)
+note.wayfree|Weg ist frei|Route is clear
+note.wayaim|Auf einen Punkt oder den Weg zielen. Gold: bei Flut zu tief.|Aim at a point or the route. Gold: too deep at high tide.
+note.point|Punkt: ziehen oder löschen|Point: drag or delete
+note.insert|Hier entsteht ein neuer Punkt|A new point will go here
+note.grab|Loslassen setzt den Punkt|Release to set the point
+msg.wayfar|Der Weg liegt am Wagen. Geh hin, um Punkte zu ziehen.|The route is by the cart. Go there to drag points.
+ui.holdsslots|{0} Plätze|{0} slots
+ui.holdslitres|{0} l Flüssigkeit|{0} l of liquid
+ui.when|Wenn|When
+ui.then|dann|then
+ui.thewater|Das Wasser|The water
+ui.over|über|above
+ui.under|unter|below
+ui.nowat|jetzt {0} %|now {0} %
+ui.noreading|zeigt gerade nichts an|has no reading right now
+ui.bellback|Endet die Bedingung, schaltet die Glocke zurück.|When the condition ends, the bell switches back.
+ui.bellopen|Wähle, was sie beobachtet und was sie schaltet. Reichweite: 60 m.|Choose what it watches and what it switches. Reach: 60 m.
+ui.bellrun|Bedingung erfüllt|Condition met
+ui.bellwait|Bedingung nicht erfüllt|Condition not met
+watch.fill|Füllung|fill level
+watch.charge|Ladung|charge
+watch.flow|Auslastung|load
+watch.net|Netzlast|net load
+act.an|einschalten|switch on
+act.aus|ausschalten|switch off
+act.antor|öffnen|open
+act.austor|schließen|close
 vsh.ebbe|Kähne schwimmen nur bei Flut.|Barges only float at high tide.
 vsh.block|Der Abschnitt vor dem Zug ist besetzt.|The section ahead of the train is occupied.
 vsh.keinweg|Zum nächsten Halt fehlt eine Verbindung.|There is no connection to the next stop.
@@ -313,6 +373,13 @@ tool.select|Bereich wählen|Select area
 tool.paste|Bauplan|Blueprint
 tool.paint|Streichen|Paint
 tool.nopaint|Ohne Farbe|No paint
+note.split|Wird in die Strecke eingesetzt|Will be set into the line
+note.join|Verbindungen zu Nachbarn: {0}|Connections to neighbours: {0}
+note.nojoin|Kein passender Anschluss in der Nähe|No matching connection nearby
+note.held|Verschoben: {0} / {1} / {2} m|Moved: {0} / {1} / {2} m
+note.gives|Liefert {0} kW|Supplies {0} kW
+note.takes|Braucht {0} kW, frei sind {1} kW|Needs {0} kW, {1} kW to spare
+note.nonet|Braucht {0} kW, kein Stromnetz in der Nähe|Needs {0} kW, no power net nearby
 note.dry|{0} m über der Flut|{0} m above high tide
 note.flood|Wird bei Flut {0} m überspült|Flooded {0} m deep at high tide
 note.spring|Wird nur zur Springtide nass, {0} m|Gets wet only at spring tide, {0} m
@@ -353,6 +420,8 @@ k.build|Baumenü|Build menu
 k.dismantle|Abbauen|Dismantle
 k.rotate|Drehen|Rotate
 k.snap|Raster|Grid
+k.shape|Linienform, Bauplan verbinden|Line shape, connect blueprint
+k.hold|Vorschau festhalten|Hold preview
 k.copy|Bau kopieren|Copy building
 k.blueprint|Baupläne|Blueprints
 k.undo|Rückgängig|Undo
@@ -496,7 +565,7 @@ how.power.d|Maschinen am selben Kabelnetz teilen sich die Leistung. Ist der Beda
 how.tide|Gezeiten|Tides
 how.tide.d|Ein Umlauf dauert 24 Minuten. Unter Wasser halten Maschinen an, gehen aber nie kaputt. Beim Bauen siehst du, ob eine Stelle trocken bleibt. Alle fünf Umläufe kommt eine Springtide.|One cycle takes 24 minutes. Under water machines pause but never break. While building you see whether a spot stays dry. Every five cycles brings a spring tide.
 how.build|Bauen|Building
-how.build.d|Das Trugbild wird rot, wenn es nicht passt, und sagt warum. Kopieren übernimmt Rezept und Einstellungen. Abbauen gibt alles Material zurück.|The hologram turns red if it does not fit and says why. Copying keeps recipe and settings. Dismantling returns all material.
+how.build.d|Das Trugbild wird rot, wenn es nicht passt, und sagt warum. Kopieren übernimmt Rezept und Einstellungen. Abbauen gibt alles Material zurück. Beim Ziehen entstehen Reihen, Umschalt mit Mausrad stapelt Lagen. Teiler setzt du direkt auf ein Band oder einen Lift. Zielst du mit einem besseren Band auf ein altes, wertest du es auf, mit Umschalt die ganze Strecke.|The hologram turns red if it does not fit and says why. Copying keeps recipe and settings. Dismantling returns all material. Dragging makes rows, Shift with the wheel stacks layers. Splitters go straight on to a belt or lift. Aim a better belt at an old one to upgrade it, hold Shift for the whole line.
 how.water|Flüssigkeiten|Fluids
 how.water.d|Rohre tragen nur eine Flüssigkeit. Jede Quelle hebt sie ein Stück, für mehr Höhe braucht es eine Rohrpumpe. Ein Ventil bremst den Fluss.|A pipe carries only one fluid. Each source lifts it a little, more height needs a pipe pump. A valve limits the flow.
 how.transport|Fahrzeuge|Vehicles
@@ -581,6 +650,14 @@ set.bright|Helligkeit|Brightness
 set.bob|Kopfbewegung beim Laufen|Head movement while walking
 set.hand|Größe der Hand|Size of the hand
 set.handside|Hand auf der Seite|Hand on the side
+set.coat|Farbe des Ölmantels|Colour of the oilskin
+set.coath|Zu sehen in der Außenansicht und im Fotomodus|Visible in third person and in photo mode
+set.coat0|Segeltuch|Sailcloth
+set.coat1|Petrol|Petrol
+set.coat2|Tang|Seaweed
+set.coat3|Rostrot|Rust red
+set.coat4|Nachtblau|Night blue
+set.coat5|Nebelgrau|Fog grey
 set.right|Rechts|Right
 set.left|Links|Left
 vol.all|Gesamt|Master
@@ -652,4 +729,147 @@ cut.final3|Dann ein Punkt am Horizont. Dann zwei. Dann eine ganze Flotte.|Then a
 cut.final4|Das Meer hebt sich, und der Alte zieht mit ihnen.|The sea rises, and the Old One travels with them.
 cut.final5|„Da seid ihr ja“, sagt Jorun.|“There you are,” says Jorun.
 cut.final6|Das Licht bleibt an.|The light stays on.
+ui.recent|Zuletzt gebaut|Recently built
+ui.norecent|Was du baust, liegt danach hier griffbereit.|Whatever you build will wait here for you.
+ui.clearsearch|Suche leeren|Clear search
+ui.turnme|{0}, zum Drehen ziehen|{0}, drag to turn
+ui.needed|Nötig|Needed
+ui.there|Vorhanden|In stock
+ui.onslot|Liegt auf Platz {0}|Now in slot {0}
+ui.novehicles.go|Station bauen|Build a station
+flow.chart|Flussbild|Flow chart
+flow.p1|1 min|1 min
+flow.p10|10 min|10 min
+flow.p60|1 h|1 h
+flow.start|Erste Maschine bauen|Build a first machine
+flow.worst|Größter Engpass|Biggest bottleneck
+flow.fine|Nichts stockt. Jede Maschine bekommt, was sie braucht.|Nothing is stuck. Every machine gets what it needs.
+flow.run|{0} von {1} laufen|{0} of {1} running
+flow.lacks|{0} fehlt|{0} is missing
+flow.hint|Wähle eine Ware oder Maschine, um ihren Engpass zu finden. Zahlen: erzeugt / verbraucht je Minute.|Select a good or machine to find its bottleneck. Numbers: made / used per minute.
+flow.rate|{0} erzeugt, {1} verbraucht je Minute, Bilanz {2}|{0} made, {1} used per minute, balance {2}
+flow.open|Maschine öffnen|Open machine
+flow.trail|Zurückverfolgt:|Traced back:
+flow.none|{0} wird nirgends hergestellt|{0} is not made anywhere
+flow.none.d|Baue eine Quelle dafür und verbinde sie, oder lege die Ware von Hand ein.|Build a source for it and connect it, or put the goods in by hand.
+flow.slow|{0}: alle laufen, aber es reicht nicht|{0}: all are running, but it is not enough
+flow.slow.d|Baue eine weitere Maschine dafür oder erhöhe ihr Tempo.|Build another machine for it or raise its speed.
+flow.way|{0} wird hergestellt, kommt aber nicht an|{0} is made but does not arrive
+flow.way.d|Prüfe den Weg dahinter: Das Band fehlt, ist zu langsam oder führt woandershin.|Check the way behind it: the belt is missing, too slow or leads elsewhere.
+flow.mark.none|Hier fehlt Nachschub|Supply missing here
+flow.mark.slow|Hier reicht es nicht|Not enough from here
+flow.mark.way|Hier staut es sich|Backed up here
+power.map|Netzkarte|Grid map
+power.name|Name des Netzes|Name of the grid
+power.first|Kraftwerk bauen|Build a generator
+power.agrid|Ein Stromnetz|A power grid
+power.near|Fast am Limit|Close to the limit
+power.near.d|Weniger als ein Zehntel der Leistung ist frei. Baue ein Kraftwerk dazu, bevor du weitere Maschinen anschließt.|Less than a tenth of the capacity is free. Add a generator before connecting more machines.
+power.over|Mehr Verbrauch als Leistung|More consumption than capacity
+power.over.d|Akkus füllen die Lücke. Sind sie leer, fliegt die Sicherung. Baue mehr Leistung oder schalte etwas ab.|Batteries fill the gap. Once they are empty the fuse blows. Add capacity or switch something off.
+power.peak|Laufen alle Maschinen zugleich, braucht dieses Netz {0} kW. Geliefert werden gerade {1} kW.|If all machines run at once, this grid needs {0} kW. It currently gets {1} kW.
+power.toast.near|{0} ist fast am Limit: {1} von {2} kW|{0} is close to its limit: {1} of {2} kW
+power.toast.over|{0} ist überlastet: {1} kW gebraucht, {2} kW da|{0} is overloaded: {1} kW needed, {2} kW available
+ui.invtouch|Tippe auf einen Platz, um ihn zu wählen, und auf einen zweiten, um zu tauschen. Mit „Teilen“ teilst du einen Stapel.|Tap a slot to choose it and a second one to swap. “Split” halves a stack.
+ui.crop|Was hier wächst|What grows here
+msg.parcel|Dankpaket für „{0}“|Thanks parcel for “{0}”
+new.ore|Vorkommen|Deposits
+new.orefix|fest|fixed
+new.oremix|gemischt|mixed
+new.orehint|Jede Region behält ihre Vorkommen, aber an anderen Stellen. Der Start bleibt gleich.|Every region keeps its deposits, but in other spots. The start stays the same.
+act.trade|Handeln|Trade
+mark.places|Schauplatz|Place
+mark.place|Schauplatz|Place
+log.places|Schauplätze|Places
+log.rumours|Was man sich erzählt|What people say
+msg.place|Gefunden: {0}|Found: {0}
+msg.harbour|Hier kommt wieder Leben an: Schiffe, Leute und ein Handelsstand.|Life returns here: ships, people and a trading stall.
+trade.role|Handelsstand|Trading stall
+trade.swap|Tauschen|Swap
+trade.sold|getauscht|swapped
+trade.next|Neue Angebote in etwa {0} min|New offers in about {0} min
+place.done|Gelöst.|Solved.
+place.spring|nur bei Springebbe|only at spring ebb
+place.wet|Das Wasser steht noch darüber. Erst bei Springebbe liegt der Ort frei.|The water still covers it. Only at spring ebb does the place lie open.
+place.again|Von vorn|Start again
+place.up|Nach oben|Move up
+place.down|Nach unten|Move down
+place.ringe|Jeder Ring nimmt den nächsten mit. Bring alle drei Lichter nach oben zur Marke.|Every ring drags the next one along. Bring all three lights up to the mark.
+place.ring0|Außen|Outer
+place.ring1|Mitte|Middle
+place.ring2|Innen|Inner
+place.krug|Erst einen vollen, dann einen anderen Krug antippen: umgießen. Am Ende muss in einem Krug genau {0} sein.|Tap a full jug, then another one: pour. In the end one jug must hold exactly {0}.
+place.jug|Krug {0}: {1} von {2}|Jug {0}: {1} of {2}
+place.paare|Zieh immer zwei Schubladen auf und finde alle Paare.|Open two drawers at a time and find all pairs.
+place.drawer|Schublade {0}|Drawer {0}
+place.rohr|Dreh die Rohre, bis das Wasser von links oben nach rechts unten läuft.|Turn the pipes until water runs from top left to bottom right.
+place.pipe|Rohr {0} drehen|Turn pipe {0}
+place.spiegel|Kipp die Spiegel, bis der Strahl den grünen Ring trifft.|Tilt the mirrors until the ray hits the green ring.
+place.mirror|Spiegel in Reihe {0}, Spalte {1}|Mirror in row {0}, column {1}
+cut.tower0c|Alles, was du gebaut hast, findet seinen Platz.|Everything you have built finds its place.
+cut.tower1c|Teil für Teil steigt aus dem Nebel.|Part by part it rises out of the fog.
+cut.tower2c|Die Korallen halten still, als wüssten sie, was kommt.|The corals hold still, as if they knew what is coming.
+cut.tower3c|Ketten straffen sich, die seit neunzig Jahren hängen.|Chains go taut that have hung for ninety years.
+cut.tower4c|Hier oben hat zuletzt der Wind gebaut. Jetzt baust du.|Up here the wind was the last to build. Now it is you.
+vol.voice|Stimmen|Voices
+set.speech|Funk wird gesprochen|Radio is spoken
+coop.title|Zusammen spielen|Play together
+coop.text|Bis zu vier Personen bauen in einer Welt. Wer sie öffnet, ist Gastgeber: Dort läuft und speichert die Welt.|Up to four people build in one world. Whoever opens it is the host: the world runs and is saved there.
+coop.yourname|Dein Name|Your name
+coop.nobody|Gast|Guest
+coop.you|du|you
+coop.host|Gastgeber|host
+coop.open|Diese Welt öffnen|Open this world
+coop.open.d|Du bekommst einen Code. Wer ihn eingibt, kommt sofort dazu, auch mitten im Spiel.|You get a code. Whoever enters it joins right away, even in the middle of the game.
+coop.openb|Welt öffnen|Open world
+coop.hosthint|Um selbst Gastgeber zu sein: Spiel starten oder laden, dann im Pausenmenü „Zusammen spielen“ wählen.|To be the host yourself: start or load a game, then choose “Play together” in the pause menu.
+coop.join|Mit Code beitreten|Join with a code
+coop.joinb|Beitreten|Join
+coop.joinhint|Dein laufendes Spiel endet dabei. Speichere vorher, wenn du es behalten willst.|This ends the game you are playing. Save first if you want to keep it.
+coop.code|Code|Code
+coop.copycode|Code kopieren|Copy code
+coop.copylink|Link kopieren|Copy link
+coop.copied|Kopiert|Copied
+coop.opening|Raum {0} wird geöffnet …|Opening room {0} …
+coop.joining|Die Welt aus Raum {0} wird geholt …|Fetching the world from room {0} …
+coop.cancel|Abbrechen|Cancel
+coop.opened|Welt geöffnet. Code: {0}|World opened. Code: {0}
+coop.closed|Geschlossen. Du spielst allein weiter.|Closed. You go on alone.
+coop.close|Für andere schließen|Close to others
+coop.leave|Welt verlassen|Leave world
+coop.kick|Entfernen|Remove
+coop.free|Noch {0} Plätze frei|{0} places free
+coop.rights|Wer darf abreißen?|Who may take things down?
+coop.rights.d|Gilt für Mitspieler. Du selbst darfst immer alles.|Applies to the others. You yourself may always do everything.
+coop.rights.g|Legt der Gastgeber fest.|Decided by the host.
+coop.r.all|Alle|Everybody
+coop.r.own|Nur Eigenes|Own things only
+coop.r.none|Niemand|Nobody
+coop.saves|Die Welt wird bei dir gespeichert, samt den Rucksäcken der anderen. Schließt du das Spiel, warten sie.|The world is saved with you, including everybody’s rucksacks. If you close the game, they wait.
+coop.hostsaves|Der Gastgeber speichert die Welt und deinen Rucksack.|The host saves the world and your rucksack.
+coop.runs|Die Welt läuft für alle weiter, auch in der Pause.|The world goes on for everybody, even while you pause.
+coop.joined|{0} ist da|{0} is here
+coop.back|{0} ist wieder da|{0} is back
+coop.left|{0} ist gegangen|{0} has left
+coop.hostgone|Warte auf den Gastgeber …|Waiting for the host …
+coop.hostback|Der Gastgeber ist wieder da|The host is back
+coop.reconnect|Verbindung wird wiederhergestellt …|Reconnecting …
+coop.slow|Verbindung stockt …|Connection is stalling …
+coop.nofile|Zusammen spielen geht nur auf der Website. Diese Einzeldatei läuft ohne Netz und kennt keinen Server.|Playing together only works on the website. This single file runs without a network and knows no server.
+coop.alone|Allein kannst du hier alles spielen.|Alone you can play everything here.
+coop.e.nofile|Zusammen spielen geht nur auf der Website.|Playing together only works on the website.
+coop.e.noserver|Der Server für Räume ist nicht erreichbar. Allein kannst du ganz normal weiterspielen.|The room server cannot be reached. Alone you can go on playing as usual.
+coop.e.lost|Die Verbindung ist abgerissen.|The connection was lost.
+coop.e.badcode|Der Code hat sechs Zeichen, zum Beispiel ABC234.|The code has six characters, for example ABC234.
+coop.e.empty|In diesem Raum ist gerade kein Gastgeber. Stimmt der Code?|There is no host in this room right now. Is the code right?
+coop.e.roomfull|Hier spielen schon vier Personen.|Four people are already playing here.
+coop.e.othergame|Dieser Code gehört zu einem anderen Spiel.|This code belongs to a different game.
+coop.e.version|Ihr habt verschiedene Versionen. Ladet beide die Seite neu.|You have different versions. Both of you should reload the page.
+coop.e.kicked|Der Gastgeber hat dich entfernt.|The host removed you.
+coop.e.ended|Der Gastgeber hat die Welt geschlossen.|The host closed the world.
+coop.e.broken|Die Welt kam beschädigt an. Versuche es noch einmal.|The world arrived damaged. Please try again.
+why.offline|Gerade keine Verbindung zum Gastgeber|No connection to the host right now
+why.rights|Das erlaubt der Gastgeber nicht|The host does not allow this
+why.driven|Da sitzt schon jemand am Steuer|Somebody is already driving
+why.fast|Zu viel auf einmal, einen Moment|Too much at once, one moment
 `;

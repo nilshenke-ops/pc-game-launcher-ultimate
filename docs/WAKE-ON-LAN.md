@@ -7,7 +7,26 @@ nur am Gerät selbst prüfen (Abschnitt 2 und 5). Die Software sendet das Signal
 
 ---
 
-## 1. So funktioniert es
+## 0. Der einfachste Weg: zu Hause ohne Cloud
+
+Mit der **Nexus-App für Android** (ab 1.1.0) sendet das Handy das Wecksignal selbst ins WLAN. Kein Konto, keine Cloud, keine FRITZ!Box-Einrichtung:
+
+1. Nexus-App laden (Seite „Geräte wecken“ → „Nexus-App laden“) und einmal mit dem laufenden PC verbinden. Der PC trägt sich dabei selbst ein.
+   Ohne Verbindung geht es auch: **+ Gerät**, Name und MAC-Adresse eintragen.
+2. PC ausschalten, **Steuerung → Geräte wecken → Einschaltknopf** tippen.
+
+Dort gibt es auch Gruppen („Alle wecken“), an/aus je Gerät und Symbole für den Startbildschirm. Die Liste liegt nur auf dem Handy, getrennt je Konto. Das Handy muss im selben WLAN sein.
+Wer im selben WLAN ist, könnte den PC technisch auch mit einer anderen Weck-App starten – das ist bei Wake-on-LAN immer so. Die Freigaben aus Abschnitt 1 gelten für das Einschalten von unterwegs.
+
+**Widgets (Nexus-App ab 1.2.0):** Gerät antippen → „Widget auf den Startbildschirm“, oder Einstellungen (Zahnrad) → „Widget mit allen Geräten hinzufügen“. Der Status wird nach einem Tipp mehrmals und sonst etwa alle 30 Minuten geprüft; die Uhrzeit der letzten Prüfung steht dabei.
+
+**Browser und iPhone:** Webseiten dürfen keine Wecksignale senden, und fürs iPhone gibt es keine Nexus-App. Dort hilft der Weg über die FRITZ!Box (Abschnitt 1).
+
+Am PC müssen in jedem Fall die Einstellungen aus Abschnitt 3 stimmen.
+
+---
+
+## 1. Von unterwegs: So funktioniert es
 
 ```
 Handy/iPad ──(HTTPS, dein Konto)──▶ Cloud-Dienst ──(HTTPS, MyFRITZ!)──▶ FRITZ!Box ──(LAN-Kabel, Magic Packet)──▶ Laptop
@@ -18,11 +37,22 @@ Handy/iPad ◀──────────── „PC verbunden“ ◀──�
 - Ein Handy-Browser kann kein Wake-on-LAN-Signal senden (Browser dürfen kein UDP), und der PC ist aus. Die FRITZ!Box ist immer an und
   hat die Funktion eingebaut („Computer starten“). Sie wird über die offizielle AVM-Schnittstelle TR-064 angesprochen
   (Dienst *Hosts*, Aktion `X_AVM-DE_WakeOnLANByMACAddress`).
-- Ausgelöst wird das über den Cloud-Dienst des Projekts. Er nimmt den Befehl nur von einem angemeldeten Gerät deines Kontos an,
-  höchstens einmal alle 20 Sekunden und 20-mal pro Stunde, und nur an eine MyFRITZ!-Adresse.
+- Ausgelöst wird das über den Cloud-Dienst des Projekts, höchstens einmal alle 20 Sekunden und 20-mal pro Stunde, und nur an eine MyFRITZ!-Adresse.
 - **Es wird kein Port zum PC geöffnet und kein UDP-Port freigegeben.** Genutzt wird nur der HTTPS-Internetzugriff der FRITZ!Box selbst.
-- Die FRITZ!Box-Zugangsdaten liegen **nicht** im Code der Website und werden **nicht** in der Cloud gespeichert. Sie werden mit deinem
-  Konto-Schlüssel verschlüsselt auf deinen Geräten aufbewahrt und nur im Moment des Startsignals über HTTPS mitgeschickt.
+
+### Wer den PC einschalten darf
+
+Angemeldet zu sein reicht nicht. Der Cloud-Dienst prüft bei **jedem** Startsignal, ob genau dieses Gerät oder Konto erlaubt ist:
+
+- **Deine Geräte:** Das Gerät, mit dem du einrichtest, ist erlaubt. Jedes weitere fragt an, und du tippst auf einem erlaubten Gerät (oder direkt am PC) auf „Erlauben“. Bis dahin sieht es nichts.
+- **Andere Konten:** PC-Steuerung → PC einschalten → **Zugriff** → Kontoname eintragen → „Einladen“ → Link schicken. Der Link gilt 7 Tage und nur für dieses Konto. Es kann den PC
+  einschalten und sieht an/aus – keine Spiele, Daten, Adressen oder die FRITZ!Box.
+- **Entziehen** wirkt sofort. Abmelden nimmt dem Gerät das Recht ebenfalls. Nach einem neuen Passwort müssen die anderen Geräte neu erlaubt werden.
+- „Zuletzt eingeschaltet“ zeigt, wer den PC wann gestartet hat. Sind Benachrichtigungen an, melden sich Anfragen und Starts auch auf deinen erlaubten Geräten.
+
+**Wo der FRITZ!Box-Zugang liegt:** verschlüsselt in der Cloud. Den Schlüssel dafür kennt der Dienst nicht; er liegt dort nur mit deinem Konto-Schlüssel verschlossen und wird nur an
+erlaubte Geräte gegeben. Im Moment des Startsignals schickt das Gerät ihn mit, der Dienst öffnet den Zugang, sendet den einen Befehl und vergisst beides. Eingeladene bekommen den
+FRITZ!Box-Zugang nie zu sehen.
 
 ### Die Anzeigen
 
@@ -34,7 +64,8 @@ Handy/iPad ◀──────────── „PC verbunden“ ◀──�
 | PC startet gerade | Die FRITZ!Box sieht den PC wieder im Heimnetz. |
 | Verbindung wird hergestellt | Der PC hat sich bei der Cloud gemeldet, die Verbindung wird aufgebaut. |
 | PC nicht erreichbar | Nach 4 Minuten keine Verbindung – oder der PC ist im Netz, aber der Begleiter antwortet nicht. |
-| Wake-on-LAN nicht verfügbar | Nicht eingerichtet oder nicht mit dem Cloud-Konto angemeldet. |
+| Noch nicht eingerichtet / Nicht angemeldet | Einrichtung fehlt, oder kein Cloud-Konto angemeldet. |
+| Dieses Gerät ist nicht freigegeben / Wartet auf Freigabe | Auf einem erlaubten Gerät oder am PC „Erlauben“ tippen. |
 
 ---
 
@@ -70,6 +101,8 @@ Diese Prüfung liest nur Windows-Einstellungen. Das BIOS kann sie nicht lesen.
    trotzdem funktionieren (manche Geräte haben es fest eingeschaltet) – das zeigt der Test in Abschnitt 5.
 
 ### 3.2 Windows 11
+**Schnell:** PC-Steuerung → PC einschalten → Einrichten → **„Windows einstellen“**, dann am PC die Windows-Rückfrage bestätigen. Das erledigt Punkt 1 bis 3. Von Hand geht es so:
+
 1. **Geräte-Manager → Netzwerkadapter →** den LAN-Adapter (meist „Realtek … GbE“) doppelklicken.
    - Reiter **Energieverwaltung:** „Gerät kann den Computer aus dem Ruhezustand aktivieren“ **an**, „Nur Magic Packet kann Computer aus dem Ruhezustand aktivieren“ **an**.
    - Reiter **Erweitert:** „Wake on Magic Packet“ → **Aktiviert**, „Shutdown Wake-On-Lan“ → **Aktiviert**,
@@ -85,7 +118,15 @@ Diese Prüfung liest nur Windows-Einstellungen. Das BIOS kann sie nicht lesen.
 
 ---
 
-## 4. Einstellungen an der FRITZ!Box
+## 4. FRITZ!Box: automatisch oder von Hand
+
+**Automatisch (empfohlen):** Der PC ist an und per LAN-Kabel an der FRITZ!Box. PC-Steuerung → PC einschalten → „Jetzt einrichten“ → FRITZ!Box-Kennwort eingeben → **„Automatisch
+einrichten“**. Der PC findet die FRITZ!Box, legt dort die App „Nexus – PC einschalten“ mit eigenem, eingeschränktem Zugang an, schaltet den Internetzugriff über HTTPS und das
+Zertifikat ein und probiert alles aus. Dein eigenes Kennwort geht nur verschlüsselt an die FRITZ!Box und wird nicht gespeichert. Entfernen: FRITZ!Box → System → FRITZ!Box-Benutzer → Apps.
+
+Ist MyFRITZ! noch aus, fragt die Einrichtung nach deiner E-Mail-Adresse. Nach dem Klick in der E-Mail einmal wiederholen.
+
+**Von Hand** (wenn die FRITZ!Box eine zusätzliche Bestätigung verlangt oder der PC gerade aus ist):
 
 1. **Laptop per LAN-Kabel** an die FRITZ!Box anschließen und einmal einschalten, damit die FRITZ!Box ihn kennt.
 2. **Test direkt in der FRITZ!Box:** Heimnetz → Netzwerk → beim Laptop auf den Stift → Schaltfläche **„Computer starten“**.
@@ -107,9 +148,8 @@ nimmt die Variante in Abschnitt 6.
 ## 5. In der Website einrichten und testen
 
 1. Mit deinem **Cloud-Konto** anmelden (Profil).
-2. **PC-Steuerung → PC einschalten → Einrichten:** MyFRITZ!-Adresse, HTTPS-Port, FRITZ!Box-Benutzer, Kennwort, MAC-Adresse des LAN-Anschlusses
-   (wird vom PC gelesen, wenn er verbunden ist).
-3. **„Verbindung testen“** – die Antwort sagt, ob die FRITZ!Box erreichbar ist, ob sie den PC kennt und ob er per Kabel hängt.
+2. **PC-Steuerung → PC einschalten → Einrichten** (automatisch oder „Von Hand eintragen“ → „Prüfen und speichern“). Gespeichert wird nur, was die FRITZ!Box angenommen hat.
+3. **Der echte Test:** am Handy oder Tablet auf „Herunterfahren und wecken“. Der PC geht aus und wird von selbst geweckt. Klappt das nicht, „Ruhezustand und wecken“ versuchen.
 4. **Test im Heimnetz:** Laptop mit Netzteil und LAN-Kabel **herunterfahren**, 30 Sekunden warten, „PC einschalten“ tippen.
    - Startet er nicht: denselben Test aus dem **Ruhezustand** machen (Start → Ein/Aus → Ruhezustand).
    - Startet er aus dem Ruhezustand, aber nicht aus „Herunterfahren“: künftig den Ruhezustand statt Herunterfahren benutzen.
@@ -138,4 +178,6 @@ auch im VPN nicht direkt ansprechen, deshalb gibt es für diese Variante keinen 
 | „kennt kein Gerät mit dieser MAC-Adresse“ | MAC des **LAN**-Anschlusses eintragen; Laptop einmal per Kabel anschließen. |
 | Signal gesendet, PC startet nicht | Netzteil und LAN-Kabel? Schnellstart aus? Adapter-Einstellungen (3.2)? BIOS (3.1)? Test mit „Computer starten“ in der FRITZ!Box (4.2). Aus dem Ruhezustand versuchen. |
 | „PC startet gerade“ bleibt stehen | Windows wartet auf die Anmeldung, oder der Begleiter startet nicht automatisch (3.2 Punkt 4 und 5). |
+| „hat noch kein gültiges Zertifikat“ | Let's Encrypt ist gerade erst eingeschaltet: ein paar Minuten warten, sonst 4.3 prüfen. |
+| „Der PC gehört zu einem anderen Konto“ | Am PC mit dem richtigen Konto anmelden und im Profil „PC mit diesem Konto verbinden“ tippen. |
 | „Das Startsignal wurde gerade erst gesendet“ | Schutz vor Mehrfach-Befehlen: 20 Sekunden warten. |

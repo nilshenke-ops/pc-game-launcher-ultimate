@@ -121,7 +121,7 @@ test("Controller: ein Job im Takt lässt sich mit A spielen und mit B beenden", 
   const p = await open(browser, "/spiele/absaufen", {}, "Xbox 360 Controller (STANDARD GAMEPAD)");
   await ready(p);
   await p.getByTestId("name").fill("Mia");
-  await p.getByTestId("create").click();
+  await p.getByTestId("create").click(); await p.getByTestId("film-skip").click(); // with a crew the story film comes first
   const code = await codeOf(p);
   await press(p, DOWN);
   // coal and crab feeding go by the beat; the rooms are drawn, so deal until one of them is aboard
@@ -190,7 +190,7 @@ test("Controller: vom Menü bis zum Einsatz ohne Maus und Tastatur, auch auf dem
 test("Controller: Laden, Pfandpresse, Umkleide, Mappe, Einstellungen, Zahltag und Finale", async ({ browser }) => {
   test.setTimeout(200_000);
   const p = await open(browser, "/spiele/absaufen", { viewport: { width: 1100, height: 640 } }, "Xbox 360 Controller (XInput STANDARD GAMEPAD)");
-  await ready(p); await p.getByTestId("name").fill("Mia"); await p.getByTestId("create").click();
+  await ready(p); await p.getByTestId("name").fill("Mia"); await p.getByTestId("create").click(); await p.getByTestId("film-skip").click(); // with a crew the story film comes first
   await phase(p, "lobby"); const code = await codeOf(p);
   await to(p, "start"); await press(p, A); await phase(p, "harbour"); await ctl("marks", code, { n: 40 });
   const s = () => state(p), me0 = async () => (await s()).players[0];
@@ -215,9 +215,15 @@ test("Controller: Laden, Pfandpresse, Umkleide, Mappe, Einstellungen, Zahltag un
   await press(p, B); await expect(p.getByTestId("folder-map")).toBeHidden();
   await press(p, 9); await to(p, "set-aids"); await press(p, A); await to(p, "captions"); await press(p, B); await expect(p.getByTestId("set-aids")).toBeHidden();
   const { bill } = await s(); await ctl("money", code, { to: bill + 700 }); await ctl("time", code, { left: 0.4 }); await phase(p, "payday");
-  await to(p, "lever"); await press(p, A); await phase(p, "harbour");
+  await press(p, X); await phase(p, "harbour"); // in the grotto the use button pulls the lever
   await ctl("deal", code, { n: 12 }); await ctl("finale", code); await phase(p, "finale");
-  await to(p, "finale-pay"); await press(p, A);
+  // no buttons to focus: walk onto the left one on the floor
+  await expect.poll(() => p.evaluate(() => {
+    const w = window as unknown as Win & { __pad: { axis(i: number, v: number): void } }, q = w.__absaufen.world.position(), dx = -3.4 - q.x, dz = 2.6 - q.z, d = Math.hypot(dx, dz);
+    const there = d < 0.8 || Object.keys(w.__absaufen.ui().state?.votes ?? {}).length > 0 || w.__absaufen.ui().state?.phase !== "finale";
+    w.__pad.axis(0, there ? 0 : dx / d); w.__pad.axis(1, there ? 0 : dz / d);
+    return there;
+  }), { timeout: 30_000, intervals: [100] }).toBe(true);
   await expect(p.getByTestId("ending")).toBeVisible({ timeout: 25_000 });
   await to(p, "again"); await press(p, A); await phase(p, "lobby");
   await p.context().close();

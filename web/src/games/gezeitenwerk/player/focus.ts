@@ -1,4 +1,6 @@
 // What the use key does right now: the thing in front of the figure and what can be done with it.
+import { quays } from "../world/harbour";
+import { places } from "../world/landmarks";
 import { BUILD } from "../data/buildings";
 import { REGROW, type PlantDef } from "../data/plants";
 import type { Sim } from "../sim/sim";
@@ -7,7 +9,7 @@ import { plantsNear, type Grown } from "../world/flora";
 import { ray, type Hit } from "./space";
 export type Focus =
   | { t: "ent"; e: Ent; d: number; hit: Hit } | { t: "node"; id: number; item: string; purity: number; d: number; x: number; y: number; z: number } | { t: "plant"; g: Grown; d: number } | { t: "stone"; g: Grown; d: number }
-  | { t: "bottle" | "wreck" | "page" | "ruin" | "tower" | "crash" | "buoy"; id: number; d: number; x: number; y: number; z: number } | { t: "vehicle"; v: Vehicle; d: number } | { t: "animal"; id: number; kind: string; d: number };
+  | { t: "bottle" | "wreck" | "page" | "ruin" | "tower" | "crash" | "buoy" | "place" | "trader"; id: number; d: number; x: number; y: number; z: number } | { t: "vehicle"; v: Vehicle; d: number } | { t: "animal"; id: number; kind: string; d: number };
 export interface Eye { x: number; y: number; z: number; dx: number; dy: number; dz: number }
 const REACH = 5.5;
 const cut = (d: PlantDef) => !!d.harvest || d.id === "brocken" || d.id === "muscheln" || d.id === "findling";
@@ -24,8 +26,8 @@ export function findFocus(sim: Sim, eye: Eye, extra: { id: number; kind: string;
   if (hit?.ent && hit.t < 8) { score = hit.t * 0.35; best = { t: "ent", e: hit.ent, d: hit.t, hit }; }
   for (const o of extra) tryIt(aim(o.x, o.y, o.z, o.r, REACH), (d) => ({ t: "animal", id: o.id, kind: o.kind, d }), 0.5);
   for (const v of g.vehicles) if (Math.abs(v.x - p.x) < 9 && Math.abs(v.z - p.z) < 9) tryIt(aim(v.x, v.y + 1.2, v.z, 1.8, REACH), (d) => ({ t: "vehicle", v, d }), 0.6);
-  const near = (l: { id: number; x: number; y: number; z: number }[], t: "bottle" | "wreck" | "page" | "ruin" | "tower" | "buoy", r: number, h: number, reach: number, done?: number[]) => { for (const o of l) { if (Math.abs(o.x - p.x) > r + reach || Math.abs(o.z - p.z) > r + reach || done?.includes(o.id)) continue; tryIt(aim(o.x, o.y + h, o.z, r, reach), (d) => ({ t, id: o.id, d, x: o.x, y: o.y, z: o.z }), 1); } };
-  near(s.bottles, "bottle", 0.4, 0.3, 4, g.prog.bottles); near(s.pages, "page", 0.4, 0.4, 4, g.prog.pages); near(s.wrecks, "wreck", 2.6, 1.2, 4, g.prog.wrecks); near(s.ruins, "ruin", 1.4, 2.2, 5, g.prog.ruins); near(g.buoys, "buoy", 0.8, 0.6, 5); near(s.towers.map((t, id) => ({ ...t, id })), "tower", 5.5, 3, 6); near([{ ...s.crash }], "buoy", 4.5, 2, 5); if (best && (best as Focus).t === "buoy" && Math.hypot(s.crash.x - p.x, s.crash.z - p.z) < 14 && !g.buoys.some((b) => b.id === (best as { id: number }).id && Math.hypot(b.x - p.x, b.z - p.z) < 6)) best = { t: "crash", id: 0, d: (best as Focus).d, x: s.crash.x, y: s.crash.y, z: s.crash.z };
+  const near = (l: { id: number; x: number; y: number; z: number }[], t: "bottle" | "wreck" | "page" | "ruin" | "tower" | "buoy" | "place" | "trader", r: number, h: number, reach: number, done?: number[]) => { for (const o of l) { if (Math.abs(o.x - p.x) > r + reach || Math.abs(o.z - p.z) > r + reach || done?.includes(o.id)) continue; tryIt(aim(o.x, o.y + h, o.z, r, reach), (d) => ({ t, id: o.id, d, x: o.x, y: o.y, z: o.z }), 1); } };
+  near(s.bottles, "bottle", 0.4, 0.3, 4, g.prog.bottles); near(s.pages, "page", 0.4, 0.4, 4, g.prog.pages); near(s.wrecks, "wreck", 2.6, 1.2, 4, g.prog.wrecks); near(s.ruins, "ruin", 1.4, 2.2, 5, g.prog.ruins); near(g.buoys, "buoy", 0.8, 0.6, 5); near(places(sim.geo), "place", 1.3, 1.3, 4.5); if (g.prog.towers.some(Boolean)) near(quays(sim.geo).flatMap((q, id) => (g.prog.towers[id] ? [{ ...q.stall, id }] : [])), "trader", 1.2, 1.2, 4); near(s.towers.map((t, id) => ({ ...t, id })), "tower", 5.5, 3, 6); near([{ ...s.crash }], "buoy", 4.5, 2, 5); if (best && (best as Focus).t === "buoy" && Math.hypot(s.crash.x - p.x, s.crash.z - p.z) < 14 && !g.buoys.some((b) => b.id === (best as { id: number }).id && Math.hypot(b.x - p.x, b.z - p.z) < 6)) best = { t: "crash", id: 0, d: (best as Focus).d, x: s.crash.x, y: s.crash.y, z: s.crash.z };
   if (!best || (best as Focus).t !== "ent" || (best as Focus).d > 4) {
     for (const n of s.nodes) if (Math.abs(n.x - p.x) < 8 && Math.abs(n.z - p.z) < 8) tryIt(aim(n.x, n.y + 0.4, n.z, 1.9, 4), (d) => ({ t: "node", id: n.id, item: n.item, purity: n.purity, d, x: n.x, y: n.y, z: n.z }), 0.3);
     for (const q of nearPlants(sim, p.x, p.z)) { if (!cut(q.def)) continue; const h = (TALL[q.def.id] ?? 0.5) * q.s; for (const f of h > 2 ? [0.15, 0.3, 0.6] : [0.6]) tryIt(aim(q.x, q.y + h * f, q.z, 0.35 * q.s, 4), (d) => ({ t: q.def.harvest ? "plant" : "stone", g: q, d }), q.def.harvest ? 0.2 : 0); }

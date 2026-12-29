@@ -1,7 +1,9 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { placesOn } from "../../shared/guests";
+import { isSnack, snackFrom } from "../../shared/things";
 import * as THREE from "three";
-import { crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
-import { CABIN, HARBOUR, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
+import { plainBill, crewOf, bonusPay, wageNow, EMOTE_TIME, EVENTS, isDuet, SONG, type ChoreId, type EmoteId } from "../../shared/balance";
+import { CABIN, HARBOUR, RESIDENTS, inBoat, onSeat, inCabin, TABLE_SOLID } from "../../shared/level";
 import { FLAG, type ServerMessage } from "../../shared/protocol";
 import { fmt, gameName, T, thing } from "../i18n";
 import { isSimple, settings } from "../settings";
@@ -14,6 +16,9 @@ import { WorldMotion } from "./world-motion";
 
 export abstract class WorldHands extends WorldMotion {
   abstract watchNext(step?: number): void;
+  /** floats of everybody who is fishing, and how often each neighbour has been spoken to */
+  protected floats = new Map<string, { group: THREE.Group; bite: boolean; from: THREE.Vector3 }>();
+  private talked: number[] = [];
   protected releaseGulls() {
     for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
   }
@@ -35,9 +40,9 @@ export abstract class WorldHands extends WorldMotion {
       case "talk": this.voice.talk(true); return;
       case "talkEnd": this.voice.talk(false); return;
       case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
-      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else { this.action("use"); this.action("useEnd"); } return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand)) send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
-      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); return;
+      case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); else if (isSnack(u.hand)) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
       case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
         const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
@@ -64,12 +69,14 @@ export abstract class WorldHands extends WorldMotion {
         const f = u.focus;
         if (u.job) return;
         if (this.play.hot && f?.kind !== "eel") { this.play.down(); return; }
-        if (!f) { if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
+        if (!f) { if (isSnack(u.hand)) send({ t: "consume" }); else if (u.carrying) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return; }
         if (f.kind !== "table" && f.kind !== "window") this.hands?.trigger("grab");
         switch (f.kind) {
           case "table": if (isSimple()) this.openTable(f.id); else this.play.main(); return;
           case "drop": send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
           case "horn": send({ t: "interact", target: "horn" }); return;
+          case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
+          case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
           case "prop": case "bell": case "guest": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
@@ -79,6 +86,8 @@ export abstract class WorldHands extends WorldMotion {
           case "press": send({ t: "interact", target: "press" }); return;
           case "till": this.crank = 0.001; this.sound.play("ratchet", null, { gain: 0.6 }); return;
           case "eel": this.useItem(2); return;
+          case "fish": send({ t: "interact", target: "fish" }); return;
+          case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
           case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; const easy = settings().easyJobs; send({ t: "interact", target: `chore:${f.id}${easy ? ":hold" : ""}` }); if (easy) setUi({ choreHold: true }); }
@@ -136,6 +145,8 @@ export abstract class WorldHands extends WorldMotion {
       const v = weight * (1.5 + dot) / (0.6 + d);
       if (v > score) { score = v; best = make(); }
     };
+    const out = this.play.exit();
+    if (out) { if (u.focus?.id !== out.table || u.focus.label !== out.label) setUi({ focus: { kind: "table", id: out.table, label: out.label } }); return; }
     const hot = this.play.hot;
     if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
     const P = T.prompts, free = !u.carrying, load = this.load();
@@ -147,7 +158,7 @@ export abstract class WorldHands extends WorldMotion {
         if (u.hand === "i_eel" && t.game !== "allin") test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.4, () => ({ kind: "eel", id: t.id, label: P.eel, hint: gameName(t.game) }));
         else if (!load) test(t.x, t.y, t.z + dz, 1.9, hx, hz, 1.15, () => ({ kind: "table", id: t.id, label: fmt(P.table, { game: gameName(t.game) }) }));
       }
-      const wage = wageNow(s), bonus = bonusPay(s.bill, s.round, s.rules.difficulty, crewOf(s.players).length);
+      const wage = wageNow(s), bonus = bonusPay(plainBill(s.bill, s.rules), s.round, s.rules.difficulty, crewOf(s.players).length);
       if (free) for (const [id, c] of this.chores) {
         const st = s.chores.find((q) => q.id === id);
         if (!st || st.readyAt > this.serverNow()) continue;
@@ -157,8 +168,12 @@ export abstract class WorldHands extends WorldMotion {
       const b = this.level.bell, awake = crewOf(s.players).filter((p) => !p.asleep).length;
       if (free) test(b.x, b.y, b.z, 1.7, 0.2, 0.2, 0.9, () => ({ kind: "bell", id: "1", label: P.bell, hint: fmt(P.bellHint, { a: s.levers.length, b: awake }) }));
     }
-    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
-    if (free && !u.hand) this.level.decor.forEach((d, i) => { if (d.model === "x_popcorn") test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.popcorn })); });
+    if (this.kind !== "lobby" && !(this.myEmote === "sit" && this.time < this.myEmoteUntil)) this.level.decor.forEach((d, i) => { // a chair somebody already sits on is not offered
+      if (Math.abs(d.x - x) > 3 || Math.abs(d.z - z) > 3 || Math.abs(d.y - y) > 1.2) return;
+      for (const q of placesOn(d)) if (!this.guests.sitsAt(q.x, q.z, q.y) && ![...this.remotes.values()].some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 0.45)) test(q.x, d.y, q.z, 1.7, 0.25, 0.25, 0.75, () => ({ kind: "sit", id: String(i), label: P.sit }));
+    });
+    if (free) for (const [id, p] of this.props) if (!p.held) test(p.x, p.y - 0.3, p.z, 1.6, 0, 0, p.kind.startsWith("i_") ? 1.3 : 0.9, () => ({ kind: "prop", id, label: id === "parcel" ? fmt(P.pickup, { item: T.errand.parcel }) : p.kind === "guest" ? P.guestLift : p.kind.startsWith("i_") ? fmt(P.pickup, { item: thing(p.kind.slice(2))[0] }) : P.toys[p.kind.split("_")[0]] ?? P.prop }));
+    if (free && !u.hand) this.level.decor.forEach((d, i) => { const k = snackFrom(d.model); if (k) test(d.x, d.y, d.z, 1.9, 0.6, 0.3, 0.8, () => ({ kind: "popcorn", id: String(i), label: P.snack[k] })); });
     if (free && !u.hand && s.phase === "round") this.guests.each((id, gx, gy, gz, hat, staff) => { if (!staff) test(gx, gy, gz, 1.45, 0, 0, 0.8, () => ({ kind: "guest", id, label: hat ? P.guestHat : P.guestLift })); });
     if (load) { best = { kind: "drop", id: load.id, label: fmt(P.drop, { name: load.name }) }; score = 9; }
     else for (const [id, r] of this.remotes) {
@@ -177,7 +192,10 @@ export abstract class WorldHands extends WorldMotion {
       const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
+      H.touch.forEach((at, i) => test(at.x, 0, at.z, 1.7, 0.35, 0.35, 1.15, () => ({ kind: "touch", id: String(i), label: P.touch[i] })));
       test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
+      if (this.body.y < 1) RESIDENTS.forEach((r, i) => test(r.x, 0, r.z, i === 0 ? 3.3 : 1.9, 0.3, 0.3, 1.2, () => ({ kind: "talk", id: String(i), label: fmt(P.neighbour, { name: T.quarter.names[i] }) })));
+      test(H.fishing.x, 0, H.fishing.z, 2.2, 1.2, 0.4, 1, () => ({ kind: "fish", id: "1", label: !this.floats.has(u.you) ? P.cast : this.floats.get(u.you)!.bite ? P.pullIn : P.waitFish }));
       if (inBoat(x, z)) { if (!this.riding()) { best = { kind: "boat", id: "out", label: P.outBoat }; } }
       else test((H.boat.x0 + H.boat.x1) / 2, 0, H.boat.z0, 1.9, 2.2, 0.1, 1.2, () => ({ kind: "boat", id: "in", label: P.boat }));
     }

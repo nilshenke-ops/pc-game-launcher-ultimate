@@ -79,10 +79,72 @@ Nur abgehakt, was wirklich gesehen oder gemessen wurde.
   - [x] Umgebungsverdeckung ab „Hoch", ferne Hangschatten, dunklere Innenräume, Nacht mit Turmlicht (gesehen)
   - [ ] Donner nur im Code verzögert, nicht gehört; Hitzeflimmern, Lichtstrahlen unter Wasser und Stimmung im Rippenwald nicht einzeln im Bild geprüft
   - [ ] Pfützen liegen nach Regen und Flut als Fläche, aber ohne eigene Tiefe; Gischt an Felsküsten fehlt
-- [ ] Phase 5 Figur, Werkzeuge, Tiere
-- [ ] Phase 6 Bauen und Logistik
-- [ ] Phase 7 Oberfläche
-- [ ] Phase 8 Inhalt, Balance, Story
-- [ ] Phase 9 Klang
-- [ ] Phase 10 Leistung und voller Testlauf
-- [ ] Phase 11 Mehrspieler
+- [ ] Phase 5 Figur, Werkzeuge, Tiere (veröffentlicht, Reste unten offen)
+  - [x] Hand höchstens 18 % der Bildbreite, Größe und Seite einstellbar (Phase 1, `tests/hand.test.ts`)
+  - [x] Lotsenfigur mit Ölmantel, Seestiefeln, Messingkragen, Laterne, Taucherhelm unter Wasser; sechs Mantelfarben (gesehen)
+  - [x] eigene Haltung für Stehen, Gehen, Rennen, Ducken, Rutschen, Springen, Klettern, Schwimmen (gesehen), dazu Gleiten, Seilbahn, Harpune, Fliegen, Hochziehen (nur in `tests/pilot.test.ts` geprüft)
+  - [x] Beschleunigung, Schwung beim Rutschen bergab, Kantensteigen bis 1,75 m, federnde Landung, Bandschwung beim Absprung
+  - [x] sieben Tierarten mit neuem Körper, eigenem Kopf mit Blickkontakt und Lidschlag, je vier oder mehr Zuständen (gesehen, `tests/animals.test.ts`)
+  - [x] Wattläuferlinge beobachten Bänder, schlafen auf laufenden Torfkesseln und tragen Funde bis vor die Füße; die Fabrik bleibt dabei unverändert (Test)
+  - [x] Fußspuren von Stiefeln, Läuferlingen und Krabben, die Flut wäscht sie weg
+  - [ ] drei Laute je Tierart sind gebaut, aber nicht mit den Ohren geprüft
+  - [ ] Rutschen bergab und Bandschwung ohne eigenen Test
+- [x] Phase 6 Bauen und Logistik
+  - [x] Bauplan-Anschluss an Nachbarn mit Vorschau und Kosten, abschaltbar (Linie gesehen, Rohr, Schiene, Kabel in `tests/lay.test.ts`)
+  - [x] Pegelmesser für Band, Lift und Rohr mit Anzeige in der Welt und Verlauf im Fenster (Anzeige gesehen, Bandmenge im Test; Fenster nicht einzeln gesehen)
+  - [x] Teiler, Sammler und Weichen direkt in Band oder Lift (gesehen)
+  - [x] Linienformen weich, gerade, rechtwinklig; Rohre auch am Boden entlang (rechtwinklig gesehen, übrige im Test)
+  - [x] Feinschieben in 0,1/0,5/1 m, auch mit Touch-Tasten (gesehen)
+  - [x] Reihen in drei Richtungen mit Anzahl und Kosten (gesehen)
+  - [x] Aufwerten der ganzen Strecke, rückgängig machbar (Test, Vorschau gesehen)
+  - [x] Beim Bauen sichtbar: Kosten mit Bestand, Höhe über der Flut, Strombedarf und freie Leistung, Lösung zu jedem Hindernis
+  - [x] Schilder zeigen ihren Text in der Welt (gesehen)
+  - [x] Tankwagen (800 l) fährt Flüssiges zwischen Wagenstationen, Kähne und Züge nehmen es ebenfalls mit; Weg Tank–Rohr–Wagen–Rohr–Tank im Test
+  - [x] Wege in der Welt bearbeiten: ziehen, einfügen, löschen; rot heißt versperrt, gold heißt bei Flut zu tief; im Bild gesehen
+  - [x] Tiden-Fahrplan je Halt, Tore und Schleusen folgen dem Wasser; im Test
+  - [x] Schaltglocke mit 5 Punkten Abstand gegen Flattern; Kopie, Spielstand und Bauplan behalten die Partner; Fenster gesehen
+  - [x] Werkhalle: 24 Teile mit durchsichtigem Glas, Balkon, Lampen; außen und innen gesehen, Begehbarkeit im Test
+  - [x] neue Formen für Stationen, Verteiler, Masten, Schalter, Tore und alle Fahrzeuge; Bahnhof, Zug, Wagen und Verteiler im Spiel gesehen, Hafen, Seilstation, Drachenport, Kahn, Gondel und Drachen nur einzeln im Modellbild
+- [x] Phase 7 Oberfläche
+  - [x] Seekarten-Stil in allen Fenstern; Schrift mindestens 15 px am Desktop und 16 px mobil (in elf Fenstern im Browser gemessen; nur im Flussbild stehen auf dem Handy 15 px), Kontrast der Farbpaare 4,8:1 bis 10:1 (berechnet)
+  - [x] Baumenü mit großer drehbarer Vorschau, nötigen und vorhandenen Teilen, Favoriten, Suche, zuletzt gebaut (gesehen)
+  - [x] Maschinenfenster: Ursache und Lösung unter dem Modell, fehlende Ware wird bis zur Quelle zurückverfolgt (gesehen, `tests/flow.test.ts`)
+  - [x] Flussbild der Fabrik für 1 min, 10 min, 1 h mit größtem Engpass und Sprung in die Welt (gesehen, `tests/flow.test.ts`)
+  - [x] Stromnetze mit Namen, Netzkarte und Warnung vor Überlast (gesehen, Namen im Spielstand im Test)
+  - [x] leere Fenster nennen den nächsten Schritt (Baupläne gesehen, übrige nur gebaut)
+  - [x] Handy: 48-px-Ziele in den geprüften Fenstern gemessen, eigenes Baulayout hoch und quer (390 × 844 und 844 × 390 gesehen)
+  - [ ] nur in nachgestellten Bildschirmgrößen geprüft, nicht auf einem echten Handy
+- [x] Phase 8 Inhalt, Balance, Story
+  - [x] 18 neue Waren und 24 neue Rezepte in Segelwerk, Klangwerk und Lichtwerk (Modelle gesehen, je zwei Verwendungen in `tests/balance.test.ts`)
+  - [x] Algengarten züchtet nach Wahl Leuchtalgen, Seegras oder Kelpholz (Test)
+  - [x] Balance-Simulator mit drei Spielertypen, neue Liefermengen in `BALANCE.md` (Rechenmodell, nicht mit echten Spielern gemessen)
+  - [x] laufende Aufträge alter Stände behalten ihre Mengen (Spielstand Version 4, Test)
+  - [x] Dankpakete nach jedem Drittel eines Auftrags ab Stufe 2 (Test)
+  - [x] Vorkommen „fest“ oder „gemischt“ bei neuer Welt (Test, Karte mit gemischter Welt gesehen)
+  - [x] 12 kleine Schauplätze mit Geschichte und Rätsel, 4 nur bei Springebbe (alle Modelle gesehen; Lösbarkeit im Test, das Krug-Rätsel im Spiel durchgeklickt, die anderen Fenster nur gesehen)
+  - [x] Turmreparatur als Höhepunkt, bleibendes Licht (Szene an Turm 1 und 3 gesehen, Überspringen geprüft; Türme 2, 4 und 5 nutzen dieselbe Szene, einzeln nicht gesehen)
+  - [x] Schiffe, Händler, Musik und Bewohner in Regionen mit repariertem Turm (gesehen, Tausch im Spiel geprüft; die zweite Musikstimme ist nicht angehört)
+- [x] Phase 9 Klang
+  - [x] 23 Maschinen mit eigenem Material: drei Schläge, Anlauf, Stopp, Stau, Leerlauf (138 Klänge, im Browser berechnet, Spitze 0,87). Der Schlag kommt aus den bewegten Teilen des Modells.
+  - [x] Hallen, Höhlen und Unterwasser mit eigenem Nachhall.
+  - [x] 11 Musikstücke mit zweitem Thema, Überleitung zwischen den Tonarten und Antrieb bei großen Fabriken.
+  - [x] 88 Funksprüche je Sprache gesprochen. Prüfung durch Spracherkennung: Deutsch 94 %, Englisch 97 % der Zeichen vor dem Nachbessern der schwächsten Sätze.
+  - [x] 500 Maschinen gleichzeitig: Spitze 0,84 von 1, höchstens 43 Stimmen (Grenze 48).
+  - Nicht geprüft: Niemand hat die Klänge angehört, nur gemessen. „Dead calm“ (r37, Englisch) versteht die Erkennung nicht.
+- [x] Phase 10 Leistung und voller Testlauf
+  - [x] Simulation: 1.000 Maschinen, 2.000 Bänder, rund 30.000 Waren in 2,6 ms je Schritt (Mittelwert der Mitte), 95 % unter 4,3 ms. Ziel 6 ms. Als Test festgehalten.
+  - [x] Endlosschleife beim Wechsel der Grafikstufe behoben: Das Freigeben des alten Bildes galt als Absturz der Grafikkarte und löste alle 1,2 s einen Neuaufbau aus. Jetzt genau ein Neuaufbau, Speicher danach gleich.
+  - [x] 500 Maschinen im Bild, Stufe Hoch: 5,0 statt 10,2 Mio. Dreiecke, 650 Zeichenaufrufe. Niedrig 2,2 Mio., Ultra 5,6 Mio.
+  - [x] Grafikspeicher (selbst mitgezählt): Hoch in 1080p 229 MB, Ziel 1,5 GB.
+  - [x] 60 Minuten Spielzeit im Zeitraffer mit 500 Maschinen: 25,6 → 24,7 MB, Grafikspeicher 41 → 42 MB. Dreimal durch alle sieben Regionen: 80 → 83 MB.
+  - [x] 30 Fenster in 1920 × 1080, 1366 × 768 und 844 × 390: nichts ragt hinaus, kein Knopf beschnitten.
+  - [x] Offline-Datei startet ohne Netz, 9,6 MB. Kampagne per Skript bis zum Finale. Anfang mit echter Tastatur und Maus: gehen, bauen, Rezept, Band, Kabel, Kurbel, erste Barren.
+  - Nicht gemessen: Bilder je Sekunde auf echten Grafikkarten. Der Prüfrechner hat keine; der Prozessor braucht dort rund 14 ms je Bild. Auch WebGPU ist hier nicht verfügbar. Die erste Stunde wurde nicht am Stück mit echten Eingaben gespielt.
+- [x] Phase 11 Mehrspieler
+  - [x] 2 bis 4 Personen in der Welt des Gastgebers, Beitritt per Code oder Link, auch mitten im Spiel. Raumserver der Website wiederverwendet, ohne Änderung am Server.
+  - [x] Jeder Befehl eines Gastes wird beim Gastgeber geprüft (Reichweite, Rechte, Freischaltung, Mengen, besetzte Wagen).
+  - [x] Mitspieler sichtbar mit Bewegung, Mantelfarbe und Name, auf Kompass und Karte, am Steuer eines Wagens. Markierungen mit Namen.
+  - [x] Rechte fürs Abreißen (alle, nur Eigenes, niemand), Entfernen, Rückgängig je Person.
+  - [x] Mit zwei Browsern und echtem Raumserver geprüft: beitreten, bauen, Band legen, rückgängig, fahren, Server aus und wieder an, Gastgeber lädt die Seite neu (Rucksack des Gastes bleibt), Gastgeber im Hintergrund, Entfernen, Schließen, falscher Code, kein Server.
+  - [x] Eine Welt mit 1.000 Maschinen (5.000 Bauteile) sind 135 KB beim Beitreten. Die Prüfsumme kostet 0,9 ms alle 10 s.
+  - Nicht geprüft: drei und vier Personen nur im Test ohne Bild, nur Chromium, nicht über das echte Internet. Tiere laufen bei jedem für sich.

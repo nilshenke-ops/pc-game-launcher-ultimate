@@ -1,5 +1,5 @@
-// Two shipmates for people who sail alone. They are figures like everybody else, but the server moves them: they walk
-// along, cheer, carry things and people, and place small stakes when they are called with the "over here" key.
+// Up to five shipmates for people who sail alone. They are figures like everybody else, but the server moves them: during a
+// round they go from table to table and play by themselves; called with the "over here" key they come, stake, carry and fetch.
 import { MIN_BET, PLAYER, type EmoteId, type GameId } from "../shared/balance";
 import { hallOf, inBoat } from "../shared/level";
 import { newBody, stepBody, type Input } from "../shared/movement";
@@ -8,10 +8,11 @@ import { DT, type Player } from "./base";
 
 import { RoomHarbour } from "./harbour";
 
-type Want = { k: "follow" } | { k: "bet"; table: string } | { k: "fetch"; prop: string } | { k: "lift"; x: number; z: number; has?: boolean } | { k: "go"; x: number; y: number; z: number };
-interface Mind { want: Want; until: number; /** where they were half a second ago */ x: number; z: number; look: number; stuck: number; side: number; sideUntil: number; jump: boolean; seq: number; moodAt: number; /** near the person the last time */ near: number }
+type Want = { k: "follow" } | { k: "bet"; table: string; /** went there by itself */ own?: boolean; done?: number } | { k: "fetch"; prop: string } | { k: "lift"; x: number; z: number; has?: boolean } | { k: "go"; x: number; y: number; z: number };
+interface Mind { want: Want; until: number; /** where they were half a second ago */ x: number; z: number; look: number; stuck: number; side: number; sideUntil: number; jump: boolean; seq: number; moodAt: number; /** near the person the last time */ near: number; /** when it looks for a table by itself */ playAt: number }
 /** Names and clothes; they are not translated, like the names of people. */
-const CREW = [{ name: "Kalle", look: { color: 1, helmet: 4, back: 1, pattern: 2 } }, { name: "Jette", look: { color: 5, helmet: 5, back: 3, pattern: 4 } }];
+const CREW = [{ name: "Kalle", look: { color: 1, helmet: 4, back: 1, pattern: 2 } }, { name: "Jette", look: { color: 5, helmet: 5, back: 3, pattern: 4 } }, { name: "Fiete", look: { color: 2, helmet: 1, back: 2, pattern: 1 } }, { name: "Momo", look: { color: 6, helmet: 3, back: 4, pattern: 3 } }, { name: "Smilla", look: { color: 3, helmet: 6, back: 5, pattern: 5 } }];
+export const MATES_MAX = CREW.length;
 /** Games that run to the end by themselves: a mate never sits there and waits for a decision. */
 const EASY: GameId[] = ["roulette", "crabs", "dice", "helm", "slots", "baccarat", "plinko", "keno", "cannon"];
 /** Share of the bill they stake at most. */
@@ -21,15 +22,16 @@ export abstract class RoomMates extends RoomHarbour {
   private minds = new Map<string, Mind>();
   protected abstract blankPlayer(id: string, token: string, order: number, device?: string): Omit<Player, "pub" | "body">;
   /** Somebody asked for company, or wants to be alone. More than one real person: nobody needs them. */
-  protected onMates(on: boolean) {
-    const want = on && this.crew === 1 && !this.opts.tour;
-    if (want === this.minds.size > 0) return;
-    if (!want) { for (const id of this.minds.keys()) { const p = this.players.get(id); if (p) { this.release(p); this.drop(p); this.players.delete(id); } } this.minds.clear(); this.dirty = true; return; }
+  protected onMates(on: boolean, n = 2) {
+    const many = Math.min(MATES_MAX, n), want = on && many > 0 && this.crew === 1 && !this.opts.tour;
+    if ((want ? many : 0) === this.minds.size) return;
+    if (this.minds.size) { for (const id of this.minds.keys()) { const p = this.players.get(id); if (p) { this.release(p); this.drop(p); this.players.delete(id); } } this.minds.clear(); this.dirty = true; }
+    if (!want) return;
     const lead = this.lead(); if (!lead) return;
-    CREW.forEach((m, i) => {
+    CREW.slice(0, many).forEach((m, i) => {
       const id = `m${i + 1}`, pub: PlayerState = { id, name: m.name, host: false, ready: true, asleep: false, bot: true, items: [], voice: false, hat: true, ...lookOf(m.look), off: [], mild: false, pets: [], armed: [] };
-      const p: Player = { ...this.blankPlayer(id, `mate${i}`, 90 + i), pub, body: newBody(lead.body.x + (i ? 0.9 : -0.9), lead.body.y, lead.body.z + 0.4) };
-      this.players.set(id, p); this.minds.set(id, { want: { k: "follow" }, until: 0, x: p.body.x, z: p.body.z, look: 0, stuck: 0, side: i ? 1 : -1, sideUntil: 0, jump: false, seq: 0, moodAt: 0, near: this.now });
+      const p: Player = { ...this.blankPlayer(id, `mate${i}`, 90 + i), pub, body: newBody(this.st.phase === "lobby" ? this.level.spawn.x + this.gap() : lead.body.x + (i % 2 ? 0.9 : -0.9), lead.body.y, this.st.phase === "lobby" ? this.level.spawn.z : lead.body.z + 0.4 + (i >> 1) * 0.7) };
+      this.players.set(id, p); this.minds.set(id, { want: { k: "follow" }, until: 0, x: p.body.x, z: p.body.z, look: 0, stuck: 0, side: i % 2 ? 1 : -1, sideUntil: 0, jump: false, seq: 0, moodAt: 0, near: this.now, playAt: this.now + 4 + i * 3 });
     });
     this.dirty = true;
   }
@@ -41,11 +43,11 @@ export abstract class RoomMates extends RoomHarbour {
     if (!this.minds.size) return;
     const mates = [...this.minds.keys()].map((id) => this.players.get(id)!), t = this.st.phase === "round" ? this.level.tables.filter((q) => Math.abs(q.y - y) < 3 && Math.hypot(q.x - x, q.z - z) < 2).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] : undefined;
     const o = this.props.filter((q) => !q.held && q.kind !== "guest" && Math.hypot(q.x - x, q.y - y, q.z - z) < 0.9)[0], first = [...mates].sort((a, b) => this.dist(a, from) - this.dist(b, from))[0];
-    const set = (m: Player, want: Want, sec: number) => { Object.assign(this.minds.get(m.id)!, { want, until: this.now + sec, stuck: 0 }); this.show(m, "thumbs", 1.1); };
+    const set = (m: Player, want: Want, sec: number) => { Object.assign(this.minds.get(m.id)!, { want, until: this.now + sec, stuck: 0, playAt: this.now + sec + 4 }); this.show(m, "thumbs", 1.1); };
     if (this.weak(from) && Math.hypot(from.body.x - x, from.body.z - z) > 2) return set(first, { k: "lift", x, z }, 25);
     if (o) return set(first, { k: "fetch", prop: o.id }, 20);
     if (t) { if (!EASY.includes(t.game)) { mates.forEach((m) => this.show(m, "shrug")); return this.tell(from, "note.mateNo", "info", { name: mates[0].pub.name }); } mates.forEach((m) => { if (Math.abs(m.body.y - t.y) > 2.2) Object.assign(m.body, newBody(from.body.x, from.body.y + 0.05, from.body.z)); set(m, { k: "bet", table: t.id }, 18); }); return; } // the other floor: no long way over the stairs
-    mates.forEach((m, i) => set(m, { k: "go", x: x + (i ? 0.7 : -0.7), y, z }, 14));
+    mates.forEach((m, i) => set(m, { k: "go", x: x + (i % 2 ? 0.7 : -0.7), y, z: z + (i >> 1) * 0.7 }, 14));
   }
   /** Waving calls them back. */
   protected callBack() { for (const [id, m] of this.minds) { m.want = { k: "follow" }; const p = this.players.get(id)!; this.drop(p); this.show(p, "wave", 1.2); } }
@@ -64,8 +66,11 @@ export abstract class RoomMates extends RoomHarbour {
     for (const [id, m] of this.minds) {
       const p = this.players.get(id)!, b = p.body, n = i++;
       p.lastMsgAt = this.now; p.lastInputAt = this.now;
+      if (p.pub.out) continue;
+      if (this.st.phase === "lobby") { p.yaw = 0; continue; } // they stand in line and look into the picture
       if (p.carriedBy.length) { if (this.now - p.carriedSince > 3.2) { this.release(p); b.vy = 3; } continue; }
       const input: Input = { seq: ++m.seq, mx: 0, mz: 0, yaw: p.yaw, run: false, jump: false, crouch: false };
+      if (lead) this.stroll(m, lead, n);
       const goal = lead && p.ragdollUntil <= this.now ? this.goal(p, m, lead, n) : null;
       if (goal) {
         const dx = goal.x - b.x, dz = goal.z - b.z, d = Math.hypot(dx, dz);
@@ -88,24 +93,39 @@ export abstract class RoomMates extends RoomHarbour {
       }
     }
   }
+  /** Nothing to do in a round: off to a table nobody needs help at, never the one the person plays at. */
+  private anchor = { x: 0, z: 0 };
+  private stroll(m: Mind, lead: Player, n: number) {
+    // as long as the person is on the way they come along; once that person has settled somewhere they look for a table
+    if (Math.hypot(lead.body.x - this.anchor.x, lead.body.z - this.anchor.z) > 5) { this.anchor = { x: lead.body.x, z: lead.body.z }; let i = 0; for (const q of this.minds.values()) { q.playAt = this.now + 9.5 + 2 * i++; if (q.want.k === "bet" && q.want.own) q.want = { k: "follow" }; } }
+    if (m.want.k !== "follow" || this.now < m.playAt || this.st.phase !== "round" || this.weak(lead) || this.st.timeLeft < 25) return;
+    m.playAt = this.now + 6 + this.rng.int(8);
+    if (this.ledger.money < this.stake() * 12) return; // the till is nearly empty: they leave the rest to you
+    const hall = hallOf(lead.body.y), taken = new Set([...this.minds.values()].map((q) => (q.want.k === "bet" ? q.want.table : "")));
+    const list = this.level.tables.filter((t) => EASY.includes(t.game) && hallOf(t.y) === hall && !this.dry(t) && !taken.has(t.id) && Math.hypot(t.x - lead.body.x, t.z - lead.body.z) > 3.2);
+    const t = list[(this.rng.int(list.length || 1) + n) % (list.length || 1)]; if (t) { m.want = { k: "bet", table: t.id, own: true }; m.until = this.now + 40; m.stuck = 0; }
+  }
+  private stake() { return Math.max(MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); }
   private goal(p: Player, m: Mind, lead: Player, n: number): { x: number; z: number; r: number; look?: { x: number; z: number } } | null {
     const w = m.want, back = () => { m.want = { k: "follow" }; return null; };
     if (w.k !== "follow" && this.now > m.until) { this.drop(p); return back(); }
-    if (w.k === "bet") { const t = this.level.tables.find((x) => x.id === w.table), s = this.find(w.table); if (!t || !s || this.st.phase !== "round") return back(); const a = t.rot, side = n ? 1.7 : -1.7; return { x: t.x + Math.sin(a) * 1.8 + Math.cos(a) * side, z: t.z + Math.cos(a) * 1.8 - Math.sin(a) * side, r: 0.6, look: t }; }
+    if (w.k === "bet") { const t = this.level.tables.find((x) => x.id === w.table), s = this.find(w.table); if (!t || !s || this.st.phase !== "round") return back(); const a = t.rot, side = [-1.7, 1.7, -1, 1, -2.4][n]; return { x: t.x + Math.sin(a) * 1.8 + Math.cos(a) * side, z: t.z + Math.cos(a) * 1.8 - Math.sin(a) * side, r: 0.6, look: t }; }
     if (w.k === "fetch") { const o = this.props.find((x) => x.id === w.prop); if (!o || (o.held && o.held !== p.id)) return back(); return o.held ? { x: lead.body.x, z: lead.body.z, r: 1.5 } : { x: o.x, z: o.z, r: 1.1 }; }
     if (w.k === "lift") return w.has ? { x: w.x, z: w.z, r: 0.8 } : { x: lead.body.x, z: lead.body.z, r: 1.2 };
     if (w.k === "go") return { x: w.x, z: w.z, r: 0.4, look: lead.body };
-    const a = lead.yaw + (n ? 2.4 : -2.4), d = Math.hypot(p.body.x - lead.body.x, p.body.z - lead.body.z);
-    return { x: lead.body.x - Math.sin(a) * 1.7, z: lead.body.z - Math.cos(a) * 1.7, r: d < 3.4 ? 1.5 : 0.7 }; // half behind, never in the picture
+    const a = lead.yaw + [-2.4, 2.4, Math.PI, -1.9, 1.9][n], far = n < 2 ? 1.7 : 2.5, d = Math.hypot(p.body.x - lead.body.x, p.body.z - lead.body.z);
+    return { x: lead.body.x - Math.sin(a) * far, z: lead.body.z - Math.cos(a) * far, r: d < far + 1.7 ? 1.5 : 0.7 }; // half behind, never in the picture
   }
   private arrive(p: Player, m: Mind, lead: Player) {
     const w = m.want;
     if (w.k === "bet") {
-      const t = this.find(w.table)!; if (t.s.state !== "idle" && t.s.state !== "betting") return; // wait until the wheel stands still
-      const wish = Math.max(MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); let ok = false;
+      const t = this.find(w.table)!;
+      if (w.done) { if (this.now > w.done && t.s.state !== "running") { m.want = { k: "follow" }; m.playAt = this.now + 2 + this.rng.int(5); } return; } // stays and watches how it ends
+      if (t.s.state !== "idle" && t.s.state !== "betting") return; // wait until the wheel stands still
+      const wish = this.stake(); let ok = false;
       for (let k = 0; k < 14 && !ok; k++) ok = this.onBet(p, w.table, wish, false, this.rng.int(t.s.game === "roulette" ? 6 : 4), t.s.game === "keno" ? this.shells() : undefined);
       if (ok && t.s.state === "betting") t.s.until = Math.min(t.s.until, this.now + 3.5);
-      if (ok) this.show(p, "point", 1.4); m.want = { k: "follow" };
+      if (ok) this.show(p, "point", 1.4); if (ok && w.own) w.done = this.now + 5; else m.want = { k: "follow" };
     } else if (w.k === "fetch") {
       const o = this.props.find((x) => x.id === w.prop); if (!o) return;
       if (!o.held) { if (!p.carrying) { this.take(p, o); m.until = this.now + 20; } return; }

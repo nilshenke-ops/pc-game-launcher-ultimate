@@ -8,7 +8,7 @@
 //   POST /api/sync/revoke { user, token }                                           -> { ok }
 //   POST /api/sync/boardlist | boardpublish | boarddelete | boardreport | soundsearch      -> see boards.js (community soundboards, links only)
 //   POST /api/sync/notifyinfo | notifyset | notifytest | notifyoff                -> see push.js (lock-screen notifications without the PC)
-//   POST /api/sync/wake | wakeinfo                                                  -> see wake.js (the FRITZ!Box wakes the PC)
+//   POST /api/sync/wake…                                                            -> see wake.js (the FRITZ!Box wakes the PC; allowed devices and accounts)
 //
 // Everything stored here is encrypted on the PC or in the browser with the account's own key – the server sees only ciphertext,
 // item names ("library.list" …) and times. The PC is the source of its data: it pushes the latest state of each item whenever it
@@ -103,7 +103,10 @@ export async function handleSync(request, env, action, cors, deps) {
   if (action === "ttsff") return handleTts(body, cors, { json, fail }, deps.fetcher);
   if (action.startsWith("board") || action === "soundsearch") return handleBoards(env, action, user, body, cors, { json, fail }, Date.now(), deps.fetcher);
   if (action.startsWith("notify")) return handleNotify(env, action, user, hash, body, cors, { json, fail }, deps.fetcher);
-  if (action === "wake" || action === "wakeinfo") return handleWake(env, action, user, body, cors, { json, fail }, deps.fetcher);
+  if (action.startsWith("wake")) {
+    const checkKey = (key) => (KEY_RX.test(key) ? deps.checkAccountKey(env, user, key, request.headers.get("cf-connecting-ip") ?? "unknown", cors) : fail("invalid-params", "Ungültiger Schlüssel.", 400, cors));
+    return handleWake(env, action, user, { device: row.device, token: hash }, body, cors, { json, fail, checkKey }, deps.fetcher);
+  }
 
   if (action === "revoke") {
     await env.DB.prepare("DELETE FROM sync_tokens WHERE hash = ?1").bind(hash).run();

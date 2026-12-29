@@ -12,7 +12,7 @@ describe("Daten", () => {
     expect([...new Set(names)].filter((k) => !(k in ITEM_INDEX))).toEqual([]);
   });
   it("hat 20 andere Rezepte, 40 Erfolge und Eingänge für jede Zutat", () => {
-    expect(ALTS.length).toBe(20); expect(ACHIEVEMENTS.length).toBe(40); expect(RESEARCH.length).toBeGreaterThanOrEqual(20); expect(RADIO.length).toBeGreaterThanOrEqual(80);
+    expect(ALTS.length).toBe(20); expect(ACHIEVEMENTS.length).toBe(42); expect(RESEARCH.length).toBeGreaterThanOrEqual(20); expect(RADIO.length).toBeGreaterThanOrEqual(80);
     for (const r of RECIPES) { const b = BUILDINGS.find((x) => x.machine === r.machine)!, n = (k: "b" | "p", io: string) => b.ports!.filter((p) => p.k === k && p.io === io).length; const fi = r.in.filter(([k]) => isFluid(k)).length, fo = r.out.filter(([k]) => isFluid(k)).length;
       expect(n("p", "i"), r.id).toBeGreaterThanOrEqual(fi); expect(n("p", "o"), r.id).toBeGreaterThanOrEqual(fo); if (r.in.length > fi) expect(n("b", "i"), r.id).toBeGreaterThan(0); if (r.out.length > fo) expect(n("b", "o"), r.id).toBeGreaterThan(0); }
   });

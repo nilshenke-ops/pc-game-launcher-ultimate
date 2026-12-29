@@ -1,6 +1,6 @@
 // The guests on board, as far as they concern the server: robbed of their hats, picked up, thrown, pushed over.
 // Where an untouched guest stands is worked out from seed and clock (shared/guests.ts), so nothing is stored for them.
-import { CROWD } from "../shared/balance";
+import { CROWD, GUEST_HAT } from "../shared/balance";
 import { guestAt, guestsOf, type Guest, type Place } from "../shared/guests";
 import type { Player, Prop } from "./base";
 import { RoomShip } from "./ship";
@@ -22,7 +22,7 @@ export abstract class RoomCrowd extends RoomShip {
     const g = this.guest(id); if (!g || this.st.phase !== "round" || this.props.some((o) => o.id === id)) return;
     const at = guestAt(g, this.now); if (!this.near(p, at.x, at.y, at.z, 3)) return;
     if (g.staff) { this.grumble(p, g.id); return; }
-    if (g.hat && !this.st.robbed.includes(id)) { this.st.robbed.push(id); p.pub.topper = g.hat; this.fx("hat_off", { pid: p.id, to: id, x: at.x, y: at.y + 1, z: at.z }); this.grumble(p, id); this.dirty = true; return; }
+    if (g.hat && !this.st.robbed.includes(id)) { this.st.robbed.push(id); p.pub.topper = g.hat; if (p.conn && !this.opts.tour) this.opts.send(p.conn, { t: "unlock", kind: "top", i: GUEST_HAT + g.hat, keep: true }); this.fx("hat_off", { pid: p.id, to: id, x: at.x, y: at.y + 1, z: at.z }); this.grumble(p, id); this.dirty = true; return; }
     if (p.carrying) return;
     this.take(p, this.loosen(g, at)); this.grumble(p, id);
   }

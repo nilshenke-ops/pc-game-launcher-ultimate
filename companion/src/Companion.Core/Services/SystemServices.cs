@@ -417,7 +417,14 @@ public sealed class UpdateService
 
     bool Official => _settings().UpdateManifestUrl == new Settings().UpdateManifestUrl;
 
-    /// <summary>Checks 2 minutes after start and then once a day (one small download). Never installs on its own.</summary>
+    /// <summary>Is somebody working in the window right now? Then an update waits (set by the Windows app).</summary>
+    public Func<bool>? InUse { get; set; }
+    Timer? _waiting;
+    /// <summary>How long after the start the first check runs (the tests switch it off: they must not ask the real website).</summary>
+    internal static TimeSpan FirstCheck = TimeSpan.FromSeconds(20);
+
+    /// <summary>Checks shortly after the start and then every two hours (one small download). A new signed version is fetched at once and installed
+    /// as soon as nobody is disturbed: no game runs, and the window is closed, minimised or has not been touched for a while.</summary>
     public void StartAutoCheck()
     {
         _timer = new Timer(_ => GameActivity.RunWhenIdle("update-check", async () =>
@@ -426,13 +433,14 @@ public sealed class UpdateService
             await Check();
             if (_available is { } m && _announced != m.Version) { _announced = m.Version; Available?.Invoke(m); }
             await AutoInstallAsync();
-        }), null, TimeSpan.FromMinutes(2), TimeSpan.FromHours(24));
+        }), null, FirstCheck, TimeSpan.FromHours(2));
+        _waiting = new Timer(_ => { if (_state == "ready") GameActivity.RunWhenIdle("update-install", () => AutoInstallAsync()); }, null, TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(30));
     }
 
     string TriedFile => Path.Combine(_paths.UpdatesDir, "auto-tried.txt");
 
     /// <summary>
-    /// "Updates automatisch installieren" (switched on at the PC, official signed source only): after the daily check the new version is
+    /// "Updates automatisch installieren" (on unless switched off at the PC, official signed source only): after a check the new version is
     /// downloaded, verified again and installed – with a restore point, and the update guard still takes it back if the new version does not start.
     /// One attempt per version, so a rolled-back update is not installed again every day. Returns what happened (null = nothing to do).
     /// </summary>
@@ -440,15 +448,17 @@ public sealed class UpdateService
     {
         if (!_settings().AutoInstallUpdates || !_installer.Supported || !Official || _available is not { Signed: true } m) return null;
         try { if (File.Exists(TriedFile) && File.ReadAllText(TriedFile).Trim() == m.Version) return null; } catch { /* unreadable = try */ }
+        if (_state == "downloading") return "download";
         if (_downloaded == null) await Download();
         if (_state != "ready" || _downloaded == null) return "download";
+        if (InUse?.Invoke() == true) return "waiting"; // fetched already; installed as soon as the window is free
         try { Directory.CreateDirectory(_paths.UpdatesDir); File.WriteAllText(TriedFile, m.Version); } catch { return "not-recorded"; }   // without the record it could repeat – so do not install
         _hub.Broadcast("update.auto", new { version = m.Version });
         Log.Info("updates", $"Installiere {m.Version} automatisch (am PC erlaubt)");
         return Install() ?? "installing";
     }
 
-    public void Dispose() => _timer?.Dispose();
+    public void Dispose() { _timer?.Dispose(); _waiting?.Dispose(); }
 
     public object Status() => new
     {
@@ -490,9 +500,9 @@ public sealed class UpdateService
             Validate(m, url);
             _checkedAt = DateTime.UtcNow;
             _available = Version.Parse(m.Version) > Version.Parse(Installed) ? m : null;
-            _state = _available != null ? "available" : "up-to-date";
+            if (_downloaded != null && (_available?.Version is not { } av || !_downloaded.Contains(av))) _downloaded = null;
+            _state = _available == null ? "up-to-date" : _downloaded != null ? "ready" : "available";
             _error = null;
-            if (_downloaded != null && _available?.Version is { } av && !_downloaded.Contains(av)) _downloaded = null;
         }
         catch (Exception ex) { _state = "error"; _error = "Prüfung fehlgeschlagen: " + ex.Message; Failed?.Invoke(_error); }
         _hub.Changed("updates");
@@ -517,6 +527,8 @@ public sealed class UpdateService
     {
         var m = _available ?? throw new RpcException("no-update", "Kein Update verfügbar. Bitte zuerst prüfen.");
         var target = Path.Combine(_paths.UpdatesDir, $"PCGameLauncherCompanion-{m.Version}.exe");
+        // fetched before the last restart: not a second time
+        if (File.Exists(target) && VerifyFile(target, m) == null) { _downloaded = target; _state = "ready"; _error = null; _hub.Changed("updates"); return Status(); }
         _state = "downloading";
         _hub.Changed("updates");
         try

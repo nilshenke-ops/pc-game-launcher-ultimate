@@ -58,6 +58,7 @@ sealed class WindowsPlatform : IPlatform
     public IDiskActivity DiskActivity { get; } = new WindowsDiskActivity();
     public IGpuProcesses GpuProcesses { get; } = new WindowsGpuProcesses();
     public INetworkAccess NetworkAccess { get; } = new WindowsNetworkAccess();
+    public string? RequestWakeFix() => WindowsWakeFix.Request();
     public IInputHook InputHook { get; } = new WindowsInputHook();
     public WindowsDesktopWidgets DesktopWidgetWindows { get; }
     public IDesktopWidgets DesktopWidgets => DesktopWidgetWindows;
@@ -535,6 +536,10 @@ sealed class WindowsPower : IPowerControl
         switch (action)
         {
             case "lock": return LockWorkStation() ? null : "PC konnte nicht gesperrt werden.";
+            case "hibernate":
+                // A moment later, so the answer still reaches the device that asked.
+                _ = Task.Run(async () => { await Task.Delay(TimeSpan.FromSeconds(3)); if (!SetSuspendState(true, false, false)) Log.Warn("power", "Ruhezustand nicht möglich (in Windows ausgeschaltet?)."); });
+                return null;
             case "sleep": return SetSuspendState(false, false, false) ? null : "Energiesparen nicht möglich (evtl. in Windows deaktiviert).";
             case "restart": return Shutdown("/r", "/t", delay, "/c", "Nexus Gaming Hub: Neustart angefordert");
             case "shutdown": return Shutdown("/s", "/t", delay, "/c", "Nexus Gaming Hub: Herunterfahren angefordert");
@@ -594,7 +599,7 @@ sealed class SelfReplaceInstaller : IUpdateInstaller
 
     static void Restart(string exe)
     {
-        Process.Start(new ProcessStartInfo(exe, "--updated") { UseShellExecute = false })?.Dispose();
+        Process.Start(new ProcessStartInfo(exe, Program.WindowShown ? "--updated" : "--updated --minimized") { UseShellExecute = false })?.Dispose();
         Program.RequestExit();
     }
 }

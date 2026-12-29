@@ -379,6 +379,8 @@ public sealed class Settings
     /// anywhere without a QR code, and let a device that is signed in to the same account get its own (revocable) access by itself.
     /// </summary>
     public bool CloudLink { get; set; } = true;
+    /// <summary>Phones with the Nexus app and the same account connect directly in the Wi-Fi (see LanLink).</summary>
+    public bool LanLink { get; set; } = true;
     public bool RelayEnabled { get; set; }
     public string? RelayUrl { get; set; }
     public string? RelayCompanionId { get; set; }
@@ -402,8 +404,10 @@ public sealed class Settings
     public int ProcessScanSeconds { get; set; } = 5;
     /// <summary>Update manifest (version, download link, SHA-256). Default: the project's GitHub Pages site. Empty = no checks.</summary>
     public string? UpdateManifestUrl { get; set; } = "https://nilshenke-ops.github.io/pc-game-launcher-ultimate/download/update.json";
-    /// <summary>Install signed updates of the official source on their own (when no game runs), after the daily check. Off unless switched on at the PC.</summary>
-    public bool AutoInstallUpdates { get; set; }
+    /// <summary>Install signed updates of the official source on their own (when no game runs and nobody uses the window). On unless switched off
+    /// at the PC. Stored under a new name: before 3.280 the old one was written as "false" everywhere without anybody having chosen that.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool AutoInstallUpdates { get => !AutoInstallOff; set => AutoInstallOff = !value; }
+    public bool AutoInstallOff { get; set; }
     /// <summary>Record CPU/RAM/GPU load during game sessions (one sample every 10 s, only while a game runs).</summary>
     public bool RecordSessionPerf { get; set; } = true;
     /// <summary>Measure FPS automatically while a game runs (Intel PresentMon, Windows companion). Sessions are kept in fps-sessions.json.</summary>

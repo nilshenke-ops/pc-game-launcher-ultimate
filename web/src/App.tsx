@@ -54,6 +54,7 @@ const InventoryPage = lazyRetry(() => import("./pages/Inventory"));
 const CrashesPage = lazyRetry(() => import("./pages/Crashes"));
 const GameStatePage = lazyRetry(() => import("./pages/GameState"));
 const RemotePage = lazyRetry(() => import("./pages/Remote"));
+const WakePage = lazyRetry(() => import("./pages/Wake"));
 const ControlPage = lazyRetry(() => import("./pages/Control"));
 const MovePage = lazyRetry(() => import("./pages/Move"));
 const JournalPage = lazyRetry(() => import("./pages/Journal"));
@@ -291,6 +292,7 @@ function Gate() {
           <Route path="/gamestate" element={<GameStatePage />} />
           <Route path="/remote" element={<RemotePage />} />
           <Route path="/control" element={<ControlPage />} />
+          <Route path="/wake" element={<WakePage />} />
           <Route path="/move" element={<MovePage />} />
           <Route path="/layouts" element={<LayoutsPage />} />
           <Route path="/peripherals" element={<PeripheralsPage />} />

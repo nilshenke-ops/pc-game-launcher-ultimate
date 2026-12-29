@@ -146,6 +146,38 @@ def flat(objs):
         if isinstance(o, (list, tuple)): yield from flat(o)
         else: yield o
 
+def unfight(objs):
+    """Two faces of different colour in the same plane flicker. The later part grows by a hair (1.2 mm a step) so that it lies on top."""
+    import numpy as np
+    parts = []
+    for o in objs:
+        me = o.data; faces = []
+        for p in me.polygons:
+            if p.area < 1e-6: continue
+            c = [me.vertices[i].co for i in p.vertices]
+            faces.append((*p.normal, p.normal.dot(p.center), *(min(v[k] for v in c) for k in range(3)), *(max(v[k] for v in c) for k in range(3))))
+        parts.append((np.array(faces).reshape(-1, 10), tuple(round(x, 3) for x in me.color_attributes["Col"].data[0].color[:3]) if len(me.loops) else None))
+    full = [f for f, _ in parts if len(f)]
+    if len(full) < 2: return
+    size = float(np.linalg.norm(np.max([f[:, 7:].max(0) for f in full], 0) - np.min([f[:, 4:7].min(0) for f in full], 0)))
+    step, rank = max(0.0012, size * 0.0004), []
+    for i, (a, ca) in enumerate(parts):
+        level = 0
+        for j in range(i):
+            b, cb = parts[j]
+            if ca == cb or not len(a) or not len(b) or rank[j] < level: continue
+            if (a[:, 4:7].min(0) > b[:, 7:].max(0)).any() or (b[:, 4:7].min(0) > a[:, 7:].max(0)).any(): continue
+            same = (a[:, None, :3] * b[None, :, :3]).sum(2) > 0.995
+            near = np.abs(a[:, None, 3] - b[None, :, 3]) < step * 0.9
+            lap = np.minimum(a[:, None, 7:], b[None, :, 7:]) - np.maximum(a[:, None, 4:7], b[None, :, 4:7])
+            if (same & near & (np.sort(lap, axis=2)[:, :, 1] > 0.004) & (lap.min(2) > -0.003)).any(): level = rank[j] + 1
+        rank.append(level)
+        if level:
+            bm = bmesh.new(); bm.from_mesh(objs[i].data); bm.normal_update()
+            move = [v.normal * (step * level * min(2.0, v.calc_shell_factor())) for v in bm.verts]
+            for v, m in zip(bm.verts, move): v.co += m
+            bm.to_mesh(objs[i].data); bm.free()
+
 def join(name, *objs, origin=(0, 0, 0)):
     """Applies all transforms and merges into one object with its origin at `origin`."""
     objs = list(flat(objs))
@@ -154,6 +186,7 @@ def join(name, *objs, origin=(0, 0, 0)):
     for o in objs:
         o.data.transform(verts_offset @ o.matrix_world)
         o.matrix_world = Matrix.Identity(4)
+    unfight(objs)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]

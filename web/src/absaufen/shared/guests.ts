@@ -15,7 +15,7 @@ export interface Guest {
   /** when each stop begins and how long the whole tour takes */ at: number[]; tour: number;
 }
 export interface Place { x: number; y: number; z: number; yaw: number; act: Act; /** metres walked, for the legs */ step: number; table?: string }
-export const GUESTS = { min: 13, more: 5, speed: 1.15, tints: 8 };
+export const GUESTS = { min: 10, more: 3, speed: 1.15, tints: 8 };
 
 // ───────────────────────── ways ─────────────────────────
 const CELL = 0.5, W = 80, H = 60;
@@ -50,7 +50,7 @@ function ways(f: Uint8Array, from: number): Int32Array {
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 /** A straight line between two cells crosses free cells only. */
 function sight(f: Uint8Array, a: number, b: number): boolean {
-  const ax = px(a), az = pz(a), bx = px(b), bz = pz(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.05);
+  const ax = px(a), az = pz(a), bx = px(b), bz = pz(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.01);
   for (let i = 1; i < n; i++) { const c = cellOf(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n); if (!f[c]) return false; }
   return true;
 }
@@ -66,7 +66,13 @@ const nearest = (f: Uint8Array, prev: Int32Array | null, x: number, z: number, f
 };
 
 // ───────────────────────── who does what ─────────────────────────
-const SEATS: Record<string, [h: number, out: number]> = { sofa: [0.5, 0.05], armchair: [0.46, 0], bench: [0.48, 0], deck_chair: [0.42, 0], x_cork: [0.46, 0], stool: [0.72, 0] };
+export const SEATS: Record<string, [h: number, out: number]> = { sofa: [0.5, 0.05], armchair: [0.46, 0], bench: [0.48, 0], deck_chair: [0.42, 0], x_cork: [0.48, 0], stool: [0.72, 0] };
+/** Where one can sit on a piece of furniture: a long one has two places. */
+export function placesOn(d: { model: string; x: number; y: number; z: number; rot: number }): { x: number; y: number; z: number }[] {
+  const seat = SEATS[d.model]; if (!seat) return [];
+  const s = Math.sin(d.rot), c = Math.cos(d.rot);
+  return (d.model === "sofa" || d.model === "bench" ? [-0.5, 0.5] : [0]).map((a) => ({ x: d.x + s * seat[1] + c * a, y: d.y + seat[0], z: d.z + c * seat[1] - s * a }));
+}
 const crowds = new WeakMap<Level, Guest[][]>();
 /** The guests of one hall. Worked out the first time somebody asks. */
 export function guestsOf(l: Level, hall: number, seed: number): Guest[] {

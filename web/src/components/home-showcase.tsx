@@ -1,6 +1,6 @@
 // The home screen of the designs: greeting, PC status, "Deine Spiele", "Zuletzt verwendet", performance – everything from the
 // real data of the PC (library, history, live load). Each design has its own composition (see data-home / homeVariant).
-import { useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, Clock, Gamepad2, LayoutDashboard, Monitor, MoreHorizontal, Pause, Play, Plus, Rocket, SkipBack, SkipForward, Zap } from "lucide-react";
 import { t } from "../lib/i18n";
@@ -18,6 +18,7 @@ import { Art, useLaunch } from "./launch-tiles";
 import { BrandLogo } from "./brand-logo";
 import { brandById, useBrands } from "../lib/brands";
 import { GAME_PASS_PATH } from "../lib/launcher-logos";
+const WakeQuick = lazy(() => import("./wake-quick"));
 
 // ------------------------------------------------------------------ the name on the greeting (this device only)
 let name = cleanName(readJson<string>(NAME_KEY)) || "";
@@ -125,10 +126,12 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
   const greeting = greetingName(userName, session()?.user) || t("Gamer");
   const media = (key: string) => client.call("media.key", { key }).catch((e: Error) => toast(e.message, "error"));
 
+  // The PC is off and this device may start it: that is then the first thing to do here.
+  const go = <Link to={online ? "/games" : "/connect"} className="hs-start"><Play size={18} fill="currentColor" /><span>{t("Jetzt starten")}</span><ChevronRight size={18} /></Link>;
   const start = (
     first && online
       ? <button type="button" className="hs-start" onClick={() => launch(first)} aria-label={t("Jetzt starten: {name}", { name: first.name })}><Play size={18} fill="currentColor" /><span>{t("Jetzt starten")}</span><ChevronRight size={18} /></button>
-      : <Link to={online ? "/games" : "/connect"} className="hs-start"><Play size={18} fill="currentColor" /><span>{t("Jetzt starten")}</span><ChevronRight size={18} /></Link>
+      : online ? go : <Suspense fallback={go}><WakeQuick hero={go} /></Suspense>
   );
 
   const tiles = (

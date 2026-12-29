@@ -1,5 +1,5 @@
 // What the things from the shop do. Every effect is decided here, never on a device.
-import { BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
+import { plainBill, BIG_ITEMS, crewOf, harpoonPay, ITEMS, JOB_TIME, KEEP_ITEMS, partBill, PART_IDS, SONG, type ItemId, type PartId } from "../shared/balance";
 import type { Player } from "./base";
 import { RoomDeck } from "./deck";
 
@@ -25,8 +25,8 @@ export abstract class RoomItems extends RoomDeck {
         if (st.pumpUsed || st.phase !== "round") return this.tell(p, "err.oncePerRound");
         st.pumpUsed = true; { const s = Math.round(ITEMS.pumpSeconds * amp); st.timeLeft += s; this.tideTo += s; }
         break;
-      case "police": if (p.police) return this.tell(p, "err.active"); p.police = true; break;
-      case "hook": if (p.hook) return this.tell(p, "err.active"); p.hook = true; break;
+      case "police": if (p.police) return this.tell(p, "err.active"); p.police = true; p.usedAt.police = this.now; break;
+      case "hook": if (p.hook) return this.tell(p, "err.active"); p.hook = true; p.usedAt.hook = this.now; break;
       case "lock": st.lockUntil = this.now + ITEMS.lockSeconds * amp; break;
       case "whistle": this.broadcast({ t: "fx", fx: "ping", x: p.body.x, y: p.body.y + 2, z: p.body.z, pid: p.id }); break;
       case "megaphone": p.megaUntil = this.now + ITEMS.megaphoneSeconds * amp; break;
@@ -71,7 +71,7 @@ export abstract class RoomItems extends RoomDeck {
         this.usedOn.table = t.s.id; t.s.boosts++; t.s.limit = this.limitOf(t); this.fx("zap", { pid: p.id, table: t.s.id });
         break;
       }
-      case "fizz": if (p.pub.off.includes("mouth")) return this.tell(p, "err.noMouth"); if (p.fizzUntil > this.now) return this.tell(p, "err.active"); p.fizzUntil = this.now + ITEMS.fizzSeconds * amp; this.fx("fizz", { pid: p.id }); break;
+      case "fizz": if (p.pub.off.includes("mouth")) return this.tell(p, "err.noMouth"); if (p.fizzUntil > this.now) return this.tell(p, "err.active"); p.fizzUntil = this.now + ITEMS.fizzSeconds * amp; p.usedAt.fizz = this.now; this.fx("fizz", { pid: p.id }); break;
       case "harpoon": {
         if (st.phase !== "round" && st.phase !== "payday") return this.tell(p, "err.notNow");
         if (this.ledger.money >= st.bill) return this.tell(p, "err.billPaid");
@@ -81,7 +81,7 @@ export abstract class RoomItems extends RoomDeck {
         st.ask = { to: q.id, from: p.id, part, until: this.now + 12 }; this.dirty = true; this.fx("ask", { pid: q.id });
         return; // used up only after the answer
       }
-      case "camera": if (p.cameraUntil > this.now) return this.tell(p, "err.active"); p.cameraUntil = this.now + ITEMS.cameraSeconds * amp; this.fx("camera", { pid: p.id }); break;
+      case "camera": if (p.cameraUntil > this.now) return this.tell(p, "err.active"); p.cameraUntil = this.now + ITEMS.cameraSeconds * amp; p.usedAt.camera = this.now; this.fx("camera", { pid: p.id }); break;
       case "mic": case "figure": {
         if (st.auras.some((a) => a.pid === p.id && a.kind === item)) return this.tell(p, "err.active");
         st.auras.push({ pid: p.id, kind: item, until: this.now + (item === "mic" ? ITEMS.micSeconds : ITEMS.figureSeconds) * amp, ...(item === "figure" ? { at: { x: p.body.x, y: p.body.y, z: p.body.z } } : {}) });
@@ -170,7 +170,7 @@ export abstract class RoomItems extends RoomDeck {
     const st = this.st, missing = st.bill - this.ledger.money;
     if (missing <= 0) return this.tell(p, "err.billPaid");
     this.takePart(p, part);
-    const pay = Math.min(missing, Math.round(st.bill * partBill(part, st.players.length)));
+    const pay = Math.min(missing, Math.round(plainBill(st.bill, st.rules) * partBill(part, st.players.length)));
     this.book(p.id, "pawn", pay); this.note("note.pawnBill", { name: p.pub.name, amount: pay }, "good");
   }
 

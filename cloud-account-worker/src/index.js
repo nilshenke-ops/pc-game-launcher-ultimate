@@ -18,6 +18,7 @@
 // that login key. `accounts` and `login_fails` are created by the migration and (defensively) on first use.
 
 import { deleteSyncData, handleSync } from "./sync.js";
+import { deleteWakeData, moveWakeData } from "./wake.js";
 import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
 import { handleKahoot, handleKahootDisconnect, handleKahootQuiz, handleKahootSocket } from "./kahoot.js";
@@ -169,6 +170,7 @@ async function route(request, env, url, cors) {
     await env.DB.prepare("DELETE FROM login_fails WHERE user = ?1").bind(user).run();
     // What the PC and the devices synced was sealed with the old key: it is removed, the PC uploads it again with the new one.
     await deleteSyncData(env, user);
+    await moveWakeData(env, user, newUser);
     return json({ ok: true, user: newUser, updatedAt: now }, 200, cors);
   }
   if (action === "save") {
@@ -179,6 +181,7 @@ async function route(request, env, url, cors) {
   await env.DB.prepare("DELETE FROM accounts WHERE user = ?1").bind(user).run();
   await env.DB.prepare("DELETE FROM login_fails WHERE user = ?1").bind(user).run();
   await deleteSyncData(env, user);
+  await deleteWakeData(env, user);
   return json({ ok: true, user }, 200, cors);
 }
 

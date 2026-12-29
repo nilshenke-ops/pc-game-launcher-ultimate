@@ -1,6 +1,7 @@
 // The game runs in the browser without any download. Who wants to can store its files on the device
 // (then playing alone works without internet) and put it on the desktop or home screen as an own app.
 import { useEffect, useSyncExternalStore } from "react";
+import { ui, useUi } from "./store";
 
 export const CACHE = "pgl-absaufen"; // also known to public/sw.js, which keeps the stored files up to date
 const BASE = import.meta.env.BASE_URL;
@@ -43,12 +44,32 @@ export async function addToDevice() {
 export function useAppIdentity() {
   useEffect(() => {
     const swap = (sel: string, href: string) => { const l = document.querySelector<HTMLLinkElement>(sel), old = l?.getAttribute("href"); if (l) l.setAttribute("href", href); return () => { if (l && old) l.setAttribute("href", old); }; };
-    const undo = [swap('link[rel="manifest"]', `${BASE}absaufen.webmanifest`), swap('link[rel="apple-touch-icon"]', `${BASE}absaufen/icon-192.png`)];
+    const undo = [swap('link[rel="manifest"]', `${BASE}absaufen.webmanifest`), swap('link[rel="apple-touch-icon"]', `${BASE}absaufen/icon-apple.png`), swap('link[rel="icon"][type="image/svg+xml"]', `${BASE}absaufen/icon.svg`), swap('link[rel="icon"][type="image/png"]', `${BASE}absaufen/icon-192.png`)];
     const ask = (e: Event) => { e.preventDefault(); install = e as InstallEvent; set({ canInstall: true }); };
     const did = () => set({ canInstall: false, installed: true });
     window.addEventListener("beforeinstallprompt", ask); window.addEventListener("appinstalled", did);
     set({ installed: matchMedia("(display-mode: standalone)").matches });
     if (typeof caches !== "undefined") void caches.match(new URL(`${BASE}absaufen-ready`, document.baseURI).href).then((r) => set({ stored: !!r })).catch(() => undefined);
     return () => { for (const f of undo) f(); window.removeEventListener("beforeinstallprompt", ask); window.removeEventListener("appinstalled", did); install = null; set({ canInstall: false }); };
+  }, []);
+}
+
+/** The Windows program (absaufen-app/): one small EXE from our own website. From inside the Nexus Gaming Hub the address opens in the browser and is saved there. */
+export const PROGRAM = "https://pc-game-launcher-ultimate.nilshenke.workers.dev/absaufen/app/ABSAUFEN-Setup.exe";
+/** Version of the Windows program the game runs in, or "". */
+export const inProgram = (): string => (window as unknown as { __ABSAUFEN_APP__?: string }).__ABSAUFEN_APP__ ?? "";
+export const onWindows = () => /Windows NT/.test(navigator.userAgent);
+
+const LOOK_AGAIN = 10 * 60_000;
+/** Looks for a newer game now and then, in every browser and in the program. It is taken over in the menu, never in the middle of a trip. */
+export function useAutoUpdate() {
+  useEffect(() => {
+    let waiting = false, last = Date.now();
+    const calm = () => { const u = ui(); return u.screen === "menu" && !u.film && u.overlay === "none" && !document.activeElement?.matches("input, textarea"); };
+    const take = () => { if (waiting && calm()) { waiting = false; location.reload(); } };
+    const look = () => { if (document.hidden || Date.now() - last < LOOK_AGAIN) return; last = Date.now(); void navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => undefined); };
+    const fresh = () => { waiting = true; take(); };
+    window.addEventListener("pgl-app-updated", fresh); window.addEventListener("focus", look); const id = window.setInterval(() => { look(); take(); }, 30_000), off = useUi.subscribe((u, old) => { if (u.screen !== old.screen) take(); });
+    return () => { window.removeEventListener("pgl-app-updated", fresh); window.removeEventListener("focus", look); clearInterval(id); off(); };
   }, []);
 }

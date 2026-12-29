@@ -28,6 +28,22 @@ Die drei Spielweisen sind Annahmen über Menschen, keine Messung an echten Crews
 
 Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (`HARD` in `balance.ts`). Im Mittel über die drei Spielweisen bleiben Schwer 49 % (1 P.), 49 % (3 P.), 40 % (6 P.), Extrem 28 % (1 P.), 25 % (3 P.), 28 % (6 P.) von Normal.
 
+### Risikostufen (Schwierigkeit Normal)
+
+Die Regel „Risiko“ hebt die Rechnungen und die Höchsteinsätze an (Hoch: Rechnungen × 1,05, Grenzen × 1,5; Extrem: × 1,15 und × 2). Jobs, Vorschuss und Pfandpresse zahlen wie bei Normal, die Gewinnchancen der Tische sind dieselben. Die Spielweisen setzen hier wie bei Normal denselben Anteil der Rechnung.
+
+| Spielweise | Personen | Normal | Hoch | Extrem |
+|---|---|---|---|---|
+| vorsichtig | 1 | 19,4 % | 8,2 % | 0,5 % |
+| vorsichtig | 3 | 25,7 % | 15,7 % | 5,4 % |
+| vorsichtig | 6 | 16,0 % | 10,3 % | 2,9 % |
+| mutig | 1 | 32,1 % | 20,1 % | 8,4 % |
+| mutig | 3 | 42,5 % | 32,7 % | 16,8 % |
+| mutig | 6 | 44,1 % | 37,9 % | 25,6 % |
+| planvoll mit Gegenständen | 1 | 60,1 % | 44,7 % | 29,5 % |
+| planvoll mit Gegenständen | 3 | 50,6 % | 42,0 % | 29,7 % |
+| planvoll mit Gegenständen | 6 | 61,7 % | 55,4 % | 42,9 % |
+
 ### Bezahlte Rechnungen je Runde (Normal, 3 Personen)
 
 | Spielweise | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |

@@ -19,6 +19,10 @@ public sealed class WakeService
 
     readonly object _lock = new();
     Info? _cache;
+    /// <summary>The box of the home network (replaced in tests).</summary>
+    public FritzBox Fritz { get; init; } = new();
+    /// <summary>Does the companion start with Windows? null = cannot be read. Set by <c>CompanionServices</c>.</summary>
+    public Func<bool?>? Autostart { get; set; }
 
     public Info Get(bool fresh = false)
     {
@@ -31,6 +35,46 @@ public sealed class WakeService
             var wired = adapters.FirstOrDefault(a => a.kind == "ethernet" && a.up) ?? adapters.FirstOrDefault(a => a.kind == "ethernet");
             return _cache = new Info(adapters, wired?.mac, checks, OperatingSystem.IsWindows(), DateTime.UtcNow);
         }
+    }
+
+    /// <summary>Sends the wake signal for another device of the home network from this PC. Returns to how many addresses it went.</summary>
+    public static int Send(string mac, string? addr, int port, int count)
+    {
+        var hex = mac.Replace(":", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(hex, "^[0-9A-Fa-f]{12}$")) throw new Rpc.RpcException("invalid-params", "Die MAC-Adresse ist ungültig.");
+        var one = Convert.FromHexString(hex); var data = Enumerable.Repeat((byte)0xFF, 6).Concat(Enumerable.Repeat(one, 16).SelectMany(x => x)).ToArray();
+        var to = new HashSet<string> { "255.255.255.255" };
+        if (addr != null && FritzBox.IsHome(addr)) to.Add(addr);
+        var ok = 0;
+        // Out of every adapter: the default one may be a VPN or the WLAN of another network.
+        foreach (var (ip, mask) in Ipv4())
+        {
+            var all = new HashSet<string>(to) { new System.Net.IPAddress(ip.GetAddressBytes().Zip(mask.GetAddressBytes(), (a, m) => (byte)(a | ~m)).ToArray()).ToString() };
+            try
+            {
+                using var u = new UdpClient(new System.Net.IPEndPoint(ip, 0)) { EnableBroadcast = true };
+                for (var i = 0; i < Math.Clamp(count, 1, 20); i++) { foreach (var a in all) try { u.Send(data, data.Length, a, port); ok++; } catch (SocketException) { /* the next address */ } Thread.Sleep(60); }
+            }
+            catch (SocketException) { /* the next adapter */ }
+        }
+        return ok;
+    }
+    internal static IEnumerable<(System.Net.IPAddress ip, System.Net.IPAddress mask)> Ipv4() => NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+        .SelectMany(n => { try { return n.GetIPProperties().UnicastAddresses.Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork).Select(a => (a.Address, a.IPv4Mask)).ToList(); } catch { return new List<(System.Net.IPAddress, System.Net.IPAddress)>(); } });
+    /// <summary>Milliseconds until a device of the home network answered, or -1. A refused connection is an answer too.</summary>
+    public static async Task<int> PingAsync(string ip, int[] ports)
+    {
+        if (!FritzBox.IsHome(ip)) return -1;
+        var t = Stopwatch.StartNew();
+        foreach (var p in ports.Take(8))
+        {
+            using var c = new TcpClient(); t.Restart();
+            try { using var cts = new CancellationTokenSource(900); await c.ConnectAsync(ip, p, cts.Token); return Math.Max(1, (int)t.ElapsedMilliseconds); }
+            catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionRefused) { return Math.Max(1, (int)t.ElapsedMilliseconds); }
+            catch (Exception e) when (e is SocketException or OperationCanceledException) { /* the next port */ }
+        }
+        try { using var ping = new Ping(); var r = await ping.SendPingAsync(ip, 900); if (r.Status == IPStatus.Success) return Math.Max(1, (int)r.RoundtripTime); } catch { /* not allowed or no answer */ }
+        return -1;
     }
 
     static List<Adapter> Adapters()
@@ -60,7 +104,7 @@ public sealed class WakeService
         return list;
     }
 
-    static List<Check> WindowsChecks(List<Adapter> adapters)
+    List<Check> WindowsChecks(List<Adapter> adapters)
     {
         var r = new List<Check>();
         var wired = adapters.Where(a => a.kind == "ethernet").ToList();
@@ -68,7 +112,7 @@ public sealed class WakeService
             ? new("ethernet", false, "Kein LAN-Anschluss (Ethernet) gefunden.", "Wake-on-LAN aus dem ausgeschalteten Zustand geht nur über ein LAN-Kabel, nicht über WLAN.")
             : wired.Any(a => a.up)
                 ? new("ethernet", true, $"LAN-Kabel verbunden ({wired.First(a => a.up).name}).", null)
-                : new("ethernet", false, "LAN-Anschluss vorhanden, aber kein Kabel verbunden.", "Den Laptop per LAN-Kabel mit der FRITZ!Box verbinden – über WLAN lässt er sich ausgeschaltet nicht wecken."));
+                : new("ethernet", false, "LAN-Anschluss vorhanden, aber kein Kabel verbunden.", "Den PC per LAN-Kabel mit der FRITZ!Box verbinden – über WLAN lässt er sich ausgeschaltet nicht wecken."));
 
         // What Windows says about the adapter: is waking by magic packet switched on?
         var pm = Run("powershell", "-NoProfile -NonInteractive -Command \"Get-NetAdapterPowerManagement | Where-Object { $_.WakeOnMagicPacket -ne 'Unsupported' -or $true } | Select-Object Name, WakeOnMagicPacket | ConvertTo-Json -Compress\"");
@@ -124,6 +168,13 @@ public sealed class WakeService
             r.Add(new("hibernate", hibernate, hibernate ? "Der Ruhezustand (Hibernate, S4) ist verfügbar – daraus lässt sich ein Laptop meist am zuverlässigsten wecken." : "Der Ruhezustand (Hibernate) ist nicht verfügbar.", hibernate ? null : "Als Administrator ausführen: powercfg /hibernate on"));
             if (modern) r.Add(new("standby", null, "Dieser Laptop nutzt „Modern Standby“ (S0). Aus dem Energiesparmodus weckt ein Magic Packet meist nicht.", "Statt „Energie sparen“ den Ruhezustand oder Herunterfahren verwenden."));
         }
+
+        // Afterwards the website only sees the PC once the companion runs – and that starts after the Windows sign-in.
+        if (Autostart?.Invoke() is { } auto)
+            r.Add(auto ? new("autostart", true, "Der Begleiter startet mit Windows.", null) : new("autostart", false, "Der Begleiter startet nicht mit Windows.", "Dann geht der PC zwar an, die Webseite findet ihn aber nicht. Einstellungen → „Installation & Autostart“ einschalten."));
+        var logon = Run("reg", "query \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v AutoAdminLogon");
+        if (logon?.Contains("1", StringComparison.Ordinal) == true && System.Text.RegularExpressions.Regex.IsMatch(logon, @"AutoAdminLogon\s+REG_SZ\s+1")) r.Add(new("signin", true, "Windows meldet sich nach dem Einschalten von selbst an.", null));
+        else r.Add(new("signin", null, "Windows wartet nach dem Einschalten vermutlich auf PIN oder Kennwort.", "Der PC geht an, verbunden ist er aber erst nach der Anmeldung. Aus dem Ruhezustand laufen deine Programme nach dem Entsperren sofort weiter."));
 
         // On battery the network card is usually switched off.
         var ac = Run("powershell", "-NoProfile -NonInteractive -Command \"(Get-CimInstance Win32_Battery | Select-Object -First 1).BatteryStatus\"");

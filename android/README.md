@@ -17,6 +17,19 @@ PNG-Varianten für alle Dichten. Erzeugt wird alles aus Code:
 python3 scripts/make-android-icon.py   # braucht Pillow
 ```
 
+## Geräte wecken (ab 1.1.0)
+
+`Lan.java` sendet Wake-on-LAN-Pakete ins WLAN und prüft, ob ein Gerät antwortet. Die Webseite ruft das über `window.NexusLan` auf
+(`postMessage`, siehe `web/src/lib/lan-wake.ts`). Das Objekt gibt es nur für die eigene Adresse und nur im Hauptfenster – eingebettete fremde
+Seiten kommen nicht heran. Ziele sind nur Adressen im Heimnetz. `WakeActivity` steckt hinter den Symbolen auf dem Startbildschirm.
+
+## Widgets und direkte Verbindung (ab 1.2.0)
+
+- `Widgets.java`, `WidgetPick.java`: ein Gerät oder Liste. Die Webseite übergibt die Geräteliste (`devices`) und bittet um das Ablegen (`widget`).
+- `LanLink.java`: PC und Handy mit demselben Konto finden sich im WLAN ohne Cloud. Der PC ruft per UDP (Port 47810), die App antwortet mit einem
+  TCP-Port, der PC verbindet sich dorthin. Beide Seiten weisen das Konto mit einem daraus abgeleiteten Schlüssel nach, der Inhalt ist mit AES-GCM
+  verschlüsselt. Gegenstück: `companion/src/Companion.Core/Hosting/LanLink.cs`, Webseite: `web/src/lib/lan-link.ts`. Gesucht wird nur, solange die App offen ist.
+
 ## Updates
 
 1. **Automatisch:** Beim Start und danach alle 6 Stunden fragt die App

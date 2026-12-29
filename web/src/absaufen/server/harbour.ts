@@ -1,5 +1,6 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
-import { CLOTHES, CREW_ITEMS, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
+import { CLOTHES, CREW_ITEMS, ERRAND, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
+import { ERRAND_IDS, ERRANDS, PARCEL, type Errand, type ErrandId } from "../shared/errands";
 import { buildLevel } from "../shared/halls";
 import { HARBOUR, inBoat, onSeat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
@@ -82,7 +83,7 @@ export abstract class RoomHarbour extends RoomItems {
   // ───────────────────────── wardrobe and press ─────────────────────────
   protected onWardrobe(p: Player, kind: ClothKind, i: number) {
     const st = this.st, price = (CLOTHES[kind] as [string, number][])[i]?.[1];
-    if (st.phase !== "harbour" || !price || this.opts.tour) return;
+    if (st.phase !== "harbour" || !price || price < 0 || this.opts.tour) return;
     if (st.marks < price) return this.tell(p, "err.marks");
     st.marks -= price; p.pub[kind] = i;
     this.keepSoon();
@@ -115,12 +116,53 @@ export abstract class RoomHarbour extends RoomItems {
     this.note("note.redeem", { name: q.pub.name, other: p.pub.name }, "good"); this.fx("part_on", { pid: q.id });
   }
 
+  // ───────────────────────── the harbour job ─────────────────────────
+  protected errandsSeen: string[] = [];
+  /** A fresh choice every day, none of it from the day before. */
+  protected newErrands() {
+    const pool = ERRAND_IDS.filter((id) => !this.errandsSeen.includes(id)), options: ErrandId[] = [];
+    while (options.length < ERRAND.options && pool.length) options.push(pool.splice(this.rng.int(pool.length), 1)[0]);
+    this.errandsSeen = options;
+    this.st.errand = { options, state: "open", until: 0, step: 0, reward: MARKS.quest[sectionOf(this.st.round)][0] };
+  }
+  protected onErrand(p: Player, id: string) {
+    const e = this.st.errand, pick = e?.options.find((o) => o === id);
+    if (this.st.phase !== "harbour" || !e || e.state !== "open" || !pick || this.riding()) return;
+    e.id = pick; e.state = "run"; e.until = this.now + ERRAND.seconds; e.step = 0;
+    const x: Errand = ERRANDS[pick];
+    if (x.kind === "carry") this.props.push(this.prop("crate", x.from.x, 0.5, x.from.z, PARCEL));
+    this.fx("stamp", { pid: p.id }); this.keepSoon(0.4); this.dirty = true;
+  }
+  private endErrand(won: boolean) {
+    const e = this.st.errand!;
+    e.state = won ? "done" : "failed";
+    const parcel = this.props.find((o) => o.id === PARCEL);
+    if (parcel) { if (parcel.held) { const p = this.players.get(parcel.held); if (p) p.carrying = ""; } this.props.splice(this.props.indexOf(parcel), 1); this.fullAt = 0; }
+    if (won) { this.st.marks += e.reward; this.fx("buy"); }
+    this.keepSoon(0.4); this.dirty = true;
+  }
+  /** Somebody laid hands on a thing in a house: in a tour the wrong one spoils the only try. */
+  protected errandTouch(n: number) {
+    const e = this.st.errand, x: Errand | undefined = e?.id ? ERRANDS[e.id] : undefined;
+    if (!e || e.state !== "run" || x?.kind !== "tour") return;
+    if (x.order[e.step] !== n) return this.endErrand(false);
+    e.step++; this.dirty = true;
+    if (e.step >= x.order.length) this.endErrand(true);
+  }
+  protected updateErrand() {
+    const e = this.st.errand;
+    if (e?.state !== "run" || !e.id) return;
+    const x: Errand = ERRANDS[e.id];
+    if (x.kind === "carry") { const o = this.props.find((q) => q.id === PARCEL); if (o && Math.hypot(o.x - x.to.x, o.z - x.to.z) <= ERRAND.reach && o.y < 2.6) return this.endErrand(true); }
+    if (this.now >= e.until) this.endErrand(false);
+  }
+
   // ───────────────────────── the boat ─────────────────────────
   protected onBoat(p: Player, on: boolean) {
     if (this.st.phase !== "harbour" || this.riding() || p.carriedBy.length) return;
     const b = HARBOUR.boat;
     if (on) { const i = (p.order - 1) % 6; this.put(p, i % 2 ? b.x1 - 0.65 : b.x0 + 0.65, 0.05, b.z0 + 0.95 + (i >> 1) * 1.3); }
-    else this.put(p, (b.x0 + b.x1) / 2, 0, 7.6);
+    else this.put(p, (b.x0 + b.x1) / 2, 0, b.z0 - 1.6);
   }
   protected cast = false;
   /** Returns true when the crew has arrived on the ship. */

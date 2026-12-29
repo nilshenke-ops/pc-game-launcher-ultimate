@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLevel } from "../shared/halls";
 import { PLAYER } from "../shared/balance";
-import { GALLERY, hallY } from "../shared/level";
+import { GALLERY, hallY, PIT } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
 
 const DT = 1 / 30, mods = (frozen: boolean) => ({ water: -99, boots: false, frozen, float: false });
@@ -17,7 +17,9 @@ describe("falling, being carried and being thrown", () => {
       b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.vy = 2 + rnd() * 4; b.grounded = false;
       for (let t = 0; t < PLAYER.ragdoll + 1; t += DT) stepBody(l, b, still, mods(true), DT);
       const at = `${from} -> ${b.x.toFixed(1)} ${(b.y - base).toFixed(1)} ${b.z.toFixed(1)}`;
-      if (!b.grounded || b.y < base - 0.1 || b.y > base + 13 || Math.abs(b.x) > 21 || Math.abs(b.z) > 17) { bad.push(`${at} fell out`); continue; }
+      // the sunken plaza of a hall is floor too, two steps down; nowhere else may anybody end up lower than the hall
+      const sunk = l.pits?.some((p) => p.y === base && Math.abs(b.x) < p.x && b.z > p.z0 && b.z < p.z1) ? PIT.drop * 2 : 0;
+      if (!b.grounded || b.y < base - sunk - 0.1 || b.y > base + 13 || Math.abs(b.x) > 21 || Math.abs(b.z) > 17) { bad.push(`${at} fell out`); continue; }
       // on the own feet again: some way must lead two metres away
       let best = 0; for (let d = 0; d < 8 && best < 2; d++) { const c = { ...b }, yaw = (d / 8) * Math.PI * 2; for (let t = 0; t < 2.5; t += DT) stepBody(l, c, { ...still, mz: 1, yaw, jump: t % 0.8 < 0.05 && t > 0.3 }, mods(false), DT); best = Math.max(best, Math.hypot(c.x - b.x, c.z - b.z)); }
       if (best < 2) bad.push(`${at} stuck (${best.toFixed(1)} m)`);

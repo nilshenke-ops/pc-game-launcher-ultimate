@@ -18,7 +18,7 @@ test("Der Browser bricht das 3D-Bild ab: es kommt einfacher zurück, und das Spi
   await p.goto("/#/spiele/absaufen");
   await p.waitForFunction(() => (window as unknown as Win).__absaufen?.ui().ready3d, null, { timeout: 60_000 });
   await p.getByTestId("name").fill("Mia");
-  await p.getByTestId("create").click();
+  await p.getByTestId("create").click(); await p.getByTestId("film-skip").click(); // with a crew the story film comes first
   const code = await codeOf(p);
   await p.getByTestId("start").click();
   await sail([p], code);

@@ -27,7 +27,7 @@ test("allein: alle zwölf Runden bis ins Finale", async ({ browser }) => {
     if (round === 12) break;
     await phase(p, "harbour");
     expect((await state(p)).bill).toBe(nextBill(bill, 300, round + 1));
-    await tap(p, "marks-close");
+    await tap(p, "day-next"); await tap(p, "marks-close");
     await sail([p], code); await sameTill([p], code);
   }
   expect(sections.size).toBe(4);
@@ -38,7 +38,7 @@ test("allein: alle zwölf Runden bis ins Finale", async ({ browser }) => {
 });
 
 test("Endlosfahrt: über Runde 15 hinaus, ohne Finale, auch nach einem Neuladen", async ({ browser }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(520_000); // sixteen paydays with four seconds of confetti each
   const p = await person(browser, "Mia", "", SMALL), code = await codeOf(p);
   await tap(p, "rules-edit");
   await p.locator('label:has([data-testid="rule-endless"])').click();
@@ -57,7 +57,7 @@ test("Endlosfahrt: über Runde 15 hinaus, ohne Finale, auch nach einem Neuladen"
     const s = await state(p);
     expect(s.bill).toBeGreaterThan(bill); expect(Number.isSafeInteger(s.bill)).toBe(true);
     if (round === 16) break;
-    await tap(p, "marks-close");
+    await tap(p, "day-next"); await tap(p, "marks-close");
     await sail([p], code);
   }
   await sameTill([p], code);
@@ -72,7 +72,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   const c = await browser.newContext({ locale: "de-DE", ...SMALL }); await alone(c); await c.addInitScript(() => { if (!localStorage.getItem("pgl.absaufen.settings")) localStorage.setItem("pgl.absaufen.settings", JSON.stringify({ filmSeen: true })); }); const ada = await c.newPage();
   await c.addInitScript(() => localStorage.setItem("pgl.absaufen.debug", "1"));
   await ada.goto(`/#/spiele/absaufen?raum=${code}`);
-  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click();
+  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); await ada.getByTestId("film-skip").click(); // with a crew the story film comes first
   await phase(ada, "round", 60_000);
   await expect.poll(async () => (await state(mia)).players.length).toBe(3);
   await sameTill([mia, jonas, ada], code);
@@ -86,7 +86,7 @@ test("Kapitän: Nachkommen in der Runde, Hut weitergeben, Tür zu, jemanden entf
   await expect(ada.getByTestId("name")).toBeVisible();
   // the door stays shut for her
   await ada.goto(`/#/spiele/absaufen?raum=${code}`); await ada.reload();
-  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click();
+  await ada.getByTestId("name").fill("Ada"); await ada.getByTestId("join").click(); // turned away: no film
   await expect(ada.getByText(/hat dich aus diesem Raum entfernt|den Raum abgeschlossen/).first()).toBeVisible();
   expect((await state(jonas)).players.length).toBe(2);
   await leaveAll([mia, jonas, ada]);

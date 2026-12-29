@@ -99,7 +99,8 @@ public static class RpcApi
         rpc.Register("pairing.account", ctx =>
         {
             var ip = ctx.Session.Channel.RemoteIp;
-            if (!s.Settings.Get().CloudLink || !s.CloudSync.Linked)
+            // In the Wi-Fi (LanLink) both sides have proven the account already – that way is independent of the cloud.
+            if (ctx.Session.Channel.Transport != "lan" && (!s.Settings.Get().CloudLink || !s.CloudSync.Linked))
                 throw new RpcException("account-off", "Dieser PC nimmt keine Anmeldung über das Cloud-Konto an (am PC unter „Cloud“ einschalten oder klassisch koppeln).");
             if (s.AccountPairLimiter.Blocked(ip)) throw new RpcException("rate-limited", "Zu viele Versuche. Bitte kurz warten.");
             if (!s.CloudSync.VerifyAccountProof(ctx.Str("user", 40), ctx.Str("proof", 80), ctx.Session.Nonce))
@@ -808,11 +809,29 @@ public static class RpcApi
             r.ObsPasswordProtected = null;
             return r;
         });
+        // The three switches "how is this PC found": also from the owner's own devices (right "manage") – all of them only open ways to a login,
+        // never the login itself. Addresses, ports and relay stay at the PC (settings.saveSecurity).
+        rpc.Register("settings.reach", ctx =>
+        {
+            bool? B(string n) => ctx.Params.TryGetProperty(n, out var v) ? v.ValueKind switch { System.Text.Json.JsonValueKind.True => true, System.Text.Json.JsonValueKind.False => false, _ => null } : null;
+            var u = new SettingsService.SecurityUpdate { LanAccess = B("lanAccess"), CloudLink = B("cloudLink"), LanLink = B("lanLink") };
+            if (u.LanAccess == null && u.CloudLink == null && u.LanLink == null) throw new RpcException("invalid-params", "Keine Änderung.");
+            var r = s.Settings.SaveSecurity(u, s.Platform.Secrets);
+            if (!ctx.Session.IsLocalAdmin) Log.Info("settings", $"Erreichbarkeit geändert von {ctx.Session.Who}");
+            return new { lanAccess = r.LanAccess, cloudLink = r.CloudLink, lanLink = r.LanLink };
+        });
+        // The account signed in in the PC's own window: from then on phones with the same account find this PC in the Wi-Fi, also without the cloud.
+        rpc.Register("account.here", ctx =>
+        {
+            if (!ctx.Session.IsLocalAdmin) throw new RpcException("forbidden", "Das geht nur am PC selbst.");
+            return new { ok = s.CloudSync.RememberLan(ctx.Str("user", 30), ctx.Str("enc", 80), ctx.Bool("move")), user = s.CloudSync.LanAccount()?.user };
+        });
+        rpc.Register("lan.status", _ => new { link = s.Lan.Status(), user = s.CloudSync.LanAccount()?.user });
         rpc.Register("settings.saveSecurity", ctx =>
         {
             var u = ctx.Bind<SettingsService.SecurityUpdate>();
             // Changing how the PC is reachable is only allowed from the PC itself.
-            if (!ctx.Session.IsLocalAdmin && (u.LanAccess != null || u.Port != null || u.CloudLink != null || u.RelayEnabled != null || u.RelayUrl != null || u.RelaySecret != null || u.RelayCompanionId != null))
+            if (!ctx.Session.IsLocalAdmin && (u.LanAccess != null || u.Port != null || u.CloudLink != null || u.LanLink != null || u.RelayEnabled != null || u.RelayUrl != null || u.RelaySecret != null || u.RelayCompanionId != null))
                 throw new RpcException("forbidden", "Verbindungseinstellungen können nur direkt am PC geändert werden.");
             // Where updates and plugins come from and which web pages may connect: only at the PC – a remote device could
             // otherwise switch to an unsigned update source or let a foreign page in.
@@ -1000,6 +1019,37 @@ public static class RpcApi
 
         // ------------------------------------------------------------ inventory, error reports, plugin test lab
         rpc.Register("wol.info", async ctx => await Task.Run(() => s.Wake.Get(ctx.Params.TryGetProperty("fresh", out var f) && f.ValueKind == System.Text.Json.JsonValueKind.True)));
+        // "PC einschalten" set up by the PC itself: FRITZ!Box access, sealed into the account the PC belongs to (see FritzBox.cs, CloudSyncService).
+        rpc.Register("wol.setup", async ctx =>
+        {
+            var p = ctx.Params; string? pass = ctx.OptStr("pass", 128);
+            // From a phone the FRITZ!Box password travels sealed with the device key – plain only from the PC itself.
+            if (!ctx.Session.IsLocalAdmin)
+            {
+                string F(System.Text.Json.JsonElement x, string n) => x.TryGetProperty(n, out var y) && y.ValueKind == System.Text.Json.JsonValueKind.String ? y.GetString() ?? "" : "";
+                pass = ctx.Session.Device != null && p.TryGetProperty("sealed", out var sv) && sv.ValueKind == System.Text.Json.JsonValueKind.Object
+                    ? s.Rpc.Devices.OpenSealed(ctx.Session.Device.Id, ctx.Session.Nonce, "wol.pass", F(sv, "iv"), F(sv, "ct"), F(sv, "tag")) : null;
+            }
+            if (string.IsNullOrEmpty(pass)) throw new RpcException("invalid-params", "Bitte das FRITZ!Box-Kennwort eintragen.");
+            var account = ctx.Str("account", 30); var ticket = ctx.Str("ticket", 64);
+            await s.CloudSync.CheckWakeAsync(account);
+            var mac = s.Wake.Get(true).suggestedMac ?? throw new RpcException("no-lan", "Dieser PC hat keinen LAN-Anschluss. Ausgeschaltet wecken geht nur über ein LAN-Kabel.");
+            var r = await s.Wake.Fritz.SetupAsync(ctx.OptStr("user", 64), pass, ctx.OptStr("email", 120), mac, "nexus-wake-" + mac.Replace(":", "").ToLowerInvariant());
+            if (r.access == null) return new { r.state, r.message, r.users, warning = (string?)null };
+            await s.CloudSync.StoreWakeAsync(account, ticket, r.access);
+            var warning = await s.CloudSync.TestWakeAsync(account, r.access);
+            return (object)new { r.state, r.message, r.users, warning };
+        });
+        // Other devices of the home network, woken by this PC (the list itself lives on the device that uses it).
+        rpc.Register("wol.send", async ctx => { var mac = ctx.Str("mac", 20); var addr = ctx.OptStr("addr", 15); var port = ctx.Int("port", 9, 1, 65535); var count = ctx.Int("count", 5, 1, 20); return new { sent = await Task.Run(() => WakeService.Send(mac, addr, port, count)) }; });
+        rpc.Register("wol.ping", async ctx => new { ms = await WakeService.PingAsync(ctx.Str("ip", 15), ctx.Params.TryGetProperty("ports", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.Array ? ps.EnumerateArray().Where(x => x.TryGetInt32(out var n) && n is > 0 and < 65536).Select(x => x.GetInt32()).Take(8).ToArray() : Array.Empty<int>()) });
+        rpc.Register("wol.fix", _ => { var error = s.Platform.RequestWakeFix(); if (error != null) throw new RpcException("unavailable", error); return new { started = true }; });
+        rpc.Register("wol.join", async ctx => new { id = await s.CloudSync.AskWakeAsync(ctx.Str("account", 30)) });
+        rpc.Register("wol.approve", async ctx =>
+        {
+            if (!ctx.Session.IsLocalAdmin) throw new RpcException("forbidden", "Das geht nur am PC selbst.");
+            await s.CloudSync.ApproveWakeAsync(ctx.Str("account", 30), ctx.Str("id", 24)); return true;
+        });
         rpc.Register("inventory.get", async _ => await Task.Run(() => s.Inventory.Get()));
         rpc.Register("crash.list", _ => new { reports = s.Crashes.List() });
         rpc.Register("crash.create", async ctx => { var id = ctx.Str("itemId", 64); return (object?)await Task.Run(() => s.Crashes.Create(id)); });
@@ -1449,7 +1499,7 @@ public static class RpcApi
         var src = set.UpdateManifestUrl;
         if (string.IsNullOrEmpty(src)) add("sec-updates", "Sicherheit: Updates", "info", "Update-Prüfung ist ausgeschaltet.", "Einstellungen → Updates: Quelle eintragen, um Sicherheitskorrekturen zu bekommen.");
         else add("sec-updates", "Sicherheit: Updates", src == new Settings().UpdateManifestUrl ? "ok" : "warn",
-            src == new Settings().UpdateManifestUrl ? (set.AutoInstallUpdates ? "Offizielle Quelle, Signatur und SHA-256 werden geprüft; Installieren geschieht automatisch, wenn du es am PC erlaubt hast (aus unter Updates)." : "Offizielle Quelle, Download wird per SHA-256 geprüft und nie automatisch installiert.") : $"Eigene Quelle: {src}",
+            src == new Settings().UpdateManifestUrl ? (set.AutoInstallUpdates ? "Offizielle Quelle, Signatur und SHA-256 werden geprüft; Installieren geschieht automatisch, wenn kein Spiel läuft und niemand das Fenster benutzt (abschaltbar unter Updates)." : "Offizielle Quelle, Download wird per SHA-256 geprüft und nie automatisch installiert.") : $"Eigene Quelle: {src}",
             src == new Settings().UpdateManifestUrl ? null : "Nur Quellen eintragen, denen du vertraust – sie bestimmen, welche EXE installiert werden kann.");
     }
 }

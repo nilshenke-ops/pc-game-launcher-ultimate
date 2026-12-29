@@ -2,8 +2,17 @@ package de.nilshenke.jarvishub;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.drawable.Icon;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,7 +33,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -35,7 +48,10 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.Collections;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * The app for the phone: the same website in its own window, plus the update way the PC software has.
@@ -66,9 +82,13 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(buildUi());
-        web.loadUrl(BuildConfig.SITE_URL);
+        web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
     }
+
+    /** From a widget: straight to the list of devices. */
+    private static String start(Intent i) { return i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
 
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);
@@ -112,6 +132,11 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.addJavascriptInterface(new Bridge(), "JarvisApp");
+        // Wake-on-LAN for the website. Unlike the bridge above this one exists only in the page's own frame of our own address: a page
+        // shown inside it (a map, a video, another game site) can neither send packets nor look around in the home network.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+            WebViewCompat.addWebMessageListener(web, "NexusLan", Collections.singleton("https://nilshenke-ops.github.io"),
+                    (view, message, origin, mainFrame, reply) -> { if (mainFrame) lan(message.getData(), reply); });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -238,6 +263,103 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ------------------------------------------------------------------ Wake-on-LAN (see Lan.java)
+
+    private final ExecutorService lanPool = Executors.newFixedThreadPool(6);
+
+    /** { id, do: "wake"|"ping"|"pin", … } -> { id, … } */
+    private void lan(String text, JavaScriptReplyProxy reply) {
+        final JSONObject q;
+        try { q = new JSONObject(text); } catch (Exception e) { return; }
+        if (q.optString("do").startsWith("lan.")) { direct(q, reply); return; }
+        lanPool.execute(() -> {
+            JSONObject a = new JSONObject();
+            try {
+                a.put("id", q.optInt("id"));
+                int port = Math.max(1, Math.min(65535, q.optInt("port", 9))), count = Math.max(1, Math.min(20, q.optInt("count", 5)));
+                switch (q.optString("do")) {
+                    case "wake": { String e = Lan.wake(this, q.optString("mac"), q.optString("addr"), port, count); a.put("ok", e == null).put("error", e); break; }
+                    case "ping": {
+                        JSONArray p = q.optJSONArray("ports");
+                        int[] ports = new int[p == null ? 0 : Math.min(8, p.length())];
+                        for (int i = 0; i < ports.length; i++) ports[i] = Math.max(1, Math.min(65535, p.optInt(i, 80)));
+                        a.put("ok", true).put("ms", Lan.ping(this, q.optString("ip"), ports)); break;
+                    }
+                    case "devices": Widgets.store(this, q); a.put("ok", true); break;
+                    case "widget": a.put("ok", Widgets.pin(this, q.optString("device"))); break;
+                    case "pin": a.put("ok", pin(q, port, count)); break;
+                    default: a.put("ok", false).put("error", "unknown");
+                }
+            } catch (Exception e) { try { a.put("ok", false).put("error", "send"); } catch (Exception ignored) { } }
+            ui.post(() -> { if (web != null) reply.postMessage(a.toString()); });
+        });
+    }
+
+    // ------------------------------------------------------------------ the direct way to the PC of the same account (see LanLink.java)
+
+    private LanLink link;
+    private WifiManager.MulticastLock ears;
+
+    private void direct(JSONObject q, JavaScriptReplyProxy reply) {
+        switch (q.optString("do")) {
+            case "lan.on": {
+                stopLink();
+                String k = q.optString("key");
+                boolean ok = k.matches("[0-9a-f]{64}");
+                if (ok) {
+                    byte[] key = new byte[32];
+                    for (int i = 0; i < 32; i++) key[i] = (byte) Integer.parseInt(k.substring(i * 2, i * 2 + 2), 16);
+                    // Without this Android's Wi-Fi drops calls to everybody while the screen is on battery.
+                    ears = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("nexus-lan");
+                    ears.setReferenceCounted(false);
+                    ears.acquire();
+                    final LanLink[] me = new LanLink[1];
+                    me[0] = link = new LanLink(key, s -> { for (Network n : Lan.homeNetworks((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE))) { n.bindSocket(s); break; } }, new LanLink.Events() {
+                        @Override public void open() { tell("open", null); }
+                        @Override public void message(String text) { tell("msg", text); }
+                        @Override public void closed() { tell("closed", null); }
+                        private void tell(String what, String d) {
+                            ui.post(() -> { if (web != null && link == me[0]) try { reply.postMessage(new JSONObject().put("lan", what).put("d", d).toString()); } catch (Exception ignored) { } });
+                        }
+                    });
+                    link.start();
+                }
+                try { reply.postMessage(new JSONObject().put("id", q.optInt("id")).put("ok", ok).toString()); } catch (Exception ignored) { }
+                break;
+            }
+            case "lan.send": if (link != null) link.send(q.optString("d")); break;
+            case "lan.drop": if (link != null) link.drop(); break;
+            case "lan.off": stopLink(); break;
+            default: break;
+        }
+    }
+    private void stopLink() {
+        if (link != null) { link.stop(); link = null; }
+        if (ears != null) { ears.release(); ears = null; }
+    }
+
+    /** An icon on the home screen that wakes a device (or a whole group) with one tap. The launcher asks the person first. */
+    private boolean pin(JSONObject q, int port, int count) {
+        ShortcutManager sm = getSystemService(ShortcutManager.class);
+        if (sm == null || !sm.isRequestPinShortcutSupported()) return false;
+        String name = q.optString("name", "PC");
+        if (name.length() > 40) name = name.substring(0, 40);
+        int color;
+        try { color = Color.parseColor(q.optString("color")); } catch (Exception e) { color = Color.parseColor("#6366F1"); }
+        int size = 216;
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(color);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(Color.WHITE); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(12); p.setStrokeCap(Paint.Cap.ROUND);
+        c.drawArc(68, 70, 148, 150, -55, 290, false, p);
+        c.drawLine(108, 58, 108, 104, p);
+        Intent i = new Intent(this, WakeActivity.class).setAction(Intent.ACTION_VIEW)
+                .putExtra("name", name).putExtra("macs", q.optString("macs")).putExtra("addrs", q.optString("addrs")).putExtra("port", port).putExtra("count", count);
+        return sm.requestPinShortcut(new ShortcutInfo.Builder(this, "wake-" + q.optString("key", name)).setShortLabel(name).setLongLabel(name + " einschalten")
+                .setIcon(Icon.createWithAdaptiveBitmap(b)).setIntent(i).build(), null);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static String fetch(String url) throws Exception {
@@ -281,6 +403,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         ui.removeCallbacks(autoCheck);
+        lanPool.shutdownNow();
+        stopLink();
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

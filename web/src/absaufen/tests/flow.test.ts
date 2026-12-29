@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
 import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, PLAYER, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
-import { HARBOUR, hallY, harbourLevel, inBoat, lobbyLevel, onSeat, type Level } from "../shared/level";
+import { CANS, HARBOUR, hallY, harbourLevel, inBoat, lobbyLevel, onSeat, type Level } from "../shared/level";
 import { guestAt, guestsOf } from "../shared/guests";
 import { newBody, stepBody } from "../shared/movement";
 import { CHIP_FEATS, FEATS, isSecret, QUESTS, questBet, questResult, type Result } from "../shared/quests";
@@ -37,8 +37,8 @@ describe("levels", () => {
   });
   it("lets people reach everything in the harbour, the slide included", () => {
     const at = reach(harbourLevel(0)), H = HARBOUR;
-    for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 10.5, r: 1 }, { x: -8.8, z: 7, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
-    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) < 14 && z < H.boat.z1)).toBe(true);
+    for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 22, r: 1 }, { x: -13, z: 13.6, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
+    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) <= H.half.x && z < H.boat.z1)).toBe(true);
     expect(reach(lobbyLevel()).length).toBeGreaterThan(50);
   });
 });
@@ -171,6 +171,16 @@ describe("harbour", () => {
     for (let n = 0; n < 12; n++) { Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(a.carrying).not.toBe(""); g.send(0, { t: "throw", yaw: 0, pitch: 0.4 }); g.run(0.3); } expect(props().filter((o) => o.kind === "popbag").length).toBe(8);
     Object.assign(b.body, { x: 0, y: 0, z: 8 }); Object.assign(hat, { x: 0, y: 1.4, z: 9, vx: 0, vy: 1, vz: -9 }); g.run(0.3); expect(b.pub.topper).toBeGreaterThan(0); expect(props().includes(hat)).toBe(false);
   });
+  it("lets you eat and drink what the cart, the counter and the buffet hand out, bite by bite", () => {
+    for (const [model, kind, bites] of [["x_popcorn", "popbag", 5], ["bar_counter", "soda", 4]] as const) {
+      const g = setup(1); g.startRound(); const a = g.room.player(g.ids[0])!, i = g.room.level.decor.findIndex((d) => d.model === model), d = g.room.level.decor[i], props = () => (g.room as unknown as { props: { kind: string; left?: number }[] }).props;
+      Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(props().find((o) => o.kind === kind)?.left).toBe(bites);
+      const money = g.room.state.money;
+      g.send(0, { t: "consume" }); g.send(0, { t: "consume" }); expect(props().find((o) => o.kind === kind)?.left, "one bite at a time").toBe(bites - 1);
+      for (let n = 1; n < bites; n++) { g.run(0.7); g.send(0, { t: "consume" }); }
+      expect(a.carrying).toBe(""); expect(props().some((o) => o.kind === kind)).toBe(false); expect(g.room.state.money, "costs nothing").toEqual(money);
+    }
+  });
   it("lets others take what somebody holds out", () => {
     const g = setup(2); g.startRound(); const [a, b] = g.ids.map((id) => g.room.player(id)!); a.pub.items = ["whistle"]; g.send(0, { t: "hand", slot: 0 }); g.run(0.2); expect(a.carrying).not.toBe("");
     Object.assign(b.body, { x: a.body.x + 1, y: a.body.y, z: a.body.z }); g.send(1, { t: "interact", target: `player:${g.ids[0]}` }); g.run(0.1); expect(a.carrying).toBe(""); expect(b.pub.items).toEqual(["whistle"]);
@@ -211,6 +221,28 @@ describe("harbour", () => {
     g.send(0, { t: "interact", target: `guest:${one.id}` }); expect(p.carrying).toBe(one.id); g.send(0, { t: "throw", yaw: 0, pitch: 0.2 }); expect(p.carrying).toBe(""); expect(room.props.find((o) => o.id === one.id)?.held).toBe(""); g.run(14); expect(room.props.some((o) => o.id === one.id)).toBe(false);
     const staff = all.find((x) => x.staff === "guard")!; to(staff.id); for (let i = 0; i < 8; i++) { g.run(0.4); to(staff.id); g.send(0, { t: "interact", target: `guest:${staff.id}` }); } expect(p.carrying).toBe(""); g.run(2.2); expect(p.ragdollUntil).toBeGreaterThan(room.now); expect(g.notes(0)).toContain("note.bouncer");
     g.send(0, { t: "interact", target: "guest:g9n99" }); g.send(0, { t: "interact", target: "guest:__proto__" });
+  });
+  it("knocks cans off the stall and puts them up again", () => {
+    const g = setup(1); g.toHarbour(); g.run(1.5);
+    const props = (g.room as unknown as { props: { id: string; kind: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; still?: number }[] }).props;
+    const cans = props.filter((o) => o.kind === "can"), home = (o: (typeof cans)[number]) => { const c = CANS[Number(o.id.slice(3))]; return Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) < 0.15; };
+    expect(cans.length).toBe(6); expect(cans.every(home)).toBe(true); // they stand as they were put up
+    const ball = props.find((o) => o.id === "ball3")!; Object.assign(ball, { x: CANS[1].x + 1.2, y: CANS[1].y + 0.15, z: CANS[1].z, vx: -8, vy: 1, vz: 0, still: 0 }); g.run(1);
+    expect(cans.filter(home).length).toBeLessThan(4); g.run(10); expect(cans.every(home)).toBe(true);
+  });
+  it("lets you fish when the float dips and not before", () => {
+    const g = setup(1, { noRange: false }); g.toHarbour(); const p = g.room.player(g.ids[0])!, at = HARBOUR.fishing;
+    const fish = () => g.send(0, { t: "interact", target: "fish" }), count = (re: RegExp) => g.notes(0).filter((k) => re.test(k)).length, lines = (g.room as unknown as { lines: Map<string, object> }).lines;
+    fish(); expect(lines.size).toBe(0); // too far from the water
+    Object.assign(p.body, { x: at.x, y: 0, z: at.z - 0.5 });
+    fish(); expect(lines.size).toBe(1); fish(); expect(g.notes(0)).toContain("note.fishEarly"); expect(lines.size).toBe(0);
+    g.run(1); fish(); g.run(5.2); fish(); // by now it has bitten: caught in time, or the bait is gone
+    expect(count(/^note\.fish\d$/) + count(/^note\.fishGone$/)).toBe(1);
+  });
+  it("sends a gull after the hat of somebody who stands about", () => {
+    const g = setup(1); g.toHarbour(); const p = g.room.player(g.ids[0])!;
+    let taken = false; for (let i = 0; i < 60 && !taken; i++) { g.run(1); taken = !p.pub.hat; }
+    expect(taken).toBe(true); expect(g.notes(0)).toContain("note.gull"); g.run(13); expect(p.pub.hat).toBe(true);
   });
   it("counts baskets", () => {
     const g = setup(1); g.toHarbour(); const H = HARBOUR.hoop, props = (g.room as unknown as { props: { id: string; x: number; y: number; z: number; vy: number; vx: number; vz: number }[] }).props, b = props.find((o) => o.id === "ball")!;
@@ -277,8 +309,8 @@ describe("orders", () => {
 
 describe("feats", () => {
   const got = (g: ReturnType<typeof setup>, i = 0) => g.inbox.get(g.conns[i])!.flatMap((m) => (m.t === "feat" ? [m.id] : []));
-  it("has 56 of them: 42 orders, 5 for chips, 4 endings, 5 secrets", () => {
-    expect(FEATS).toHaveLength(56); expect(new Set(FEATS).size).toBe(56); expect(FEATS.filter((x) => x.startsWith("quest:"))).toHaveLength(42); expect(CHIP_FEATS.map(([, n]) => n)).toEqual([1e6, 1e7, 1e8, 1e9, 1e10]); expect(FEATS.filter(isSecret)).toHaveLength(5);
+  it("has 75 of them: 19 tables, 42 orders, 5 for chips, 4 endings, 5 secrets", () => {
+    expect(FEATS).toHaveLength(75); expect(new Set(FEATS).size).toBe(75); expect(FEATS.filter((x) => x.startsWith("quest:"))).toHaveLength(42); expect(CHIP_FEATS.map(([, n]) => n)).toEqual([1e6, 1e7, 1e8, 1e9, 1e10]); expect(FEATS.filter(isSecret)).toHaveLength(5);
   });
   it("confirms an order that was done, and only then", () => {
     const g = setup(2, { level: levelWith(buildLevel, 0, ["roulette"]) }); g.toHarbour(); g.room.state.quest!.id = "bigfish2"; g.send(0, { t: "quest", take: true }); g.sail(); g.setMoney(1e6); const stake = Math.ceil(g.room.state.bill * 0.3);

@@ -1,7 +1,7 @@
 // Everything at a table that can be pressed, pulled, turned or thrown with the hands: where it is, how big it is and
 // what it does. The picture, the server and the tests read the same list, so nothing can look like a button and be none.
 import { BOILER, CHESTS, crossingFactor, CROSSING, DEPTH, KENO, MIN_BET, MINES, minesFactor, nice, PLINKO, ROULETTE_OUTSIDE, TOWER, towerFactor, type GameId } from "./balance";
-import { deskAt } from "./level";
+import { deskAt, leanBy } from "./level";
 import type { ActionId, Desk, TableState } from "./protocol";
 
 /** `desk` changes the stake, `chip` puts a stake on a field, `pick` sets a dial, `start` stakes if needed and begins at once. */
@@ -88,7 +88,7 @@ const rouletteHalf = (p: number): [number, number] => (p === 0 ? [0.035, 0.3] : 
 /** Places of the three felts of the octopus, the lanes of the crabs, the pedals of the cannon and the areas of baccarat. */
 export const FIELDS: Partial<Record<GameId, { x: number; y: number; z: number; w: number; h: number; kind: SpotKind }[]>> = {
   dice: [-1, 1, 0].map((i) => ({ x: i * 0.66, y: 0.97, z: 0.86, w: 0.3, h: 0.14, kind: "field" as const })),
-  baccarat: [-0.83, 0.83, 0].map((x) => ({ x, y: 0.985, z: 0.47, w: 0.38, h: 0.24, kind: "field" as const })),
+  baccarat: [-0.83, 0.83, 0].map((x) => ({ x, y: 1.005, z: 0.47, w: 0.38, h: 0.24, kind: "field" as const })),
   crabs: [0, 1, 2, 3, 4].map((i) => ({ x: -1.5, y: 1.0, z: 0.6 - i * 0.29, w: 0.13, h: 0.12, kind: "food" as const })),
   cannon: [0, 1, 2].map((i) => ({ x: -0.62 + i * 0.62, y: 0.14, z: 1.42, w: 0.26, h: 0.16, kind: "pedal" as const })),
 };
@@ -164,7 +164,7 @@ export const deskOf = (t: TableState, bill: number, money?: number): Desk => t.d
 /** All that can be pressed at this table right now. */
 export function spotsOf(t: TableState, bill: number): Spot[] {
   if (t.flooded && t.state === "idle") return [];
-  const d = deskOf(t, bill), [cx, cz] = deskAt(t.game), out = device(t, d);
+  const d = deskOf(t, bill), [cx, cz] = deskAt(t.game), out = device(t, d).map((s) => ({ ...s, y: s.y + leanBy(t.game, s.y, s.z) }));
   const put = (id: string, kind: SpotKind, u: number, v: number, w: number, h: number, o: { do: Do; label?: string; m?: number; tone?: 0 | 1 | 2 }) => { const [x, y, z] = onPanel(u, v); out.push({ id, kind, x: cx + x, y: y + 0.02, z: cz + z, w, h, ...o }); };
   if ((t.state === "idle" || (t.state === "betting" && t.game !== "allin")) && !t.used) {
     for (const k of KEYS) put(k.id, "key", k.u, k.v, k.w, k.h, { do: k.do });

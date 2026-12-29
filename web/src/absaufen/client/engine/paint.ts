@@ -65,6 +65,8 @@ export function carpet(hall: number, calm = false): THREE.CanvasTexture {
       const r = 74, w = r * 1.732; g.lineWidth = 9; for (let y = -1; y < 10; y++) for (let x = -1; x < 9; x++) { const cx = (x + (y % 2 ? 0.5 : 0)) * (s / 8), cy = y * (s / 9.2); g.strokeStyle = (x * 3 + y) % 4 ? "#137C93" : c; g.fillStyle = (x + y * 2) % 5 === 0 ? "#0E6C86" : a; g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(cx + Math.sin((i / 6) * TAU) * (w / 2 - 4), cy + Math.cos((i / 6) * TAU) * (r - 6)); g.closePath(); g.fill(); g.stroke(); }
       if (!calm) for (const [x, y, t] of [[128, 110, 0], [640, 220, 1], [384, 446, 1], [900, 560, 0], [128, 780, 1], [640, 890, 0]]) wrap(g, s, x, y, 80, () => { if (t) shell(g, 62, "#FF7FA5", "#fff"); else { dot(g, 0, 0, 54, b); dot(g, 0, 0, 43, "#FFE08A"); g.save(); g.scale(0.62, 0.62); g.rotate(Math.PI / 4); g.fillStyle = b; g.fillRect(-20, -20, 40, 40); g.restore(); } });
     }
+    // the pattern stays in the background: tables and people have to stand out against the floor
+    if (!calm) { g.globalAlpha = 0.68; g.fillStyle = a; g.fillRect(0, 0, s, s); g.globalAlpha = 1; }
     // woven shading keeps big colours from looking like plastic
     g.globalAlpha = 0.05; g.fillStyle = "#000"; for (let y = 0; y < s; y += 6) g.fillRect(0, y, s, 2); g.globalAlpha = 1;
   }, [1 / 8, 1 / 8]);

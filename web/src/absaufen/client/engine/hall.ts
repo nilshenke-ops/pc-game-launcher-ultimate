@@ -3,10 +3,11 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { useAlbum } from "../album";
-import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, type Level, type Ramp } from "../../shared/level";
+import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, LEAN, leanBy, type Level, type Ramp, PIT } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { money, T } from "../i18n";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
+import { drawBlock, drawPush } from "./floorplan";
 import { hasProc, Kit, proc } from "./kit";
 import { carpet, heaven, LOOKS_OF, neon, runner, wallpaper } from "./paint";
 import type { SolidMaterial } from "./materials";
@@ -27,7 +28,7 @@ const SCREENS: [number, number, number, number, number][][] = [
   [[-9.4, 7.6, -14.85, 0, 5.4], [9.4, 7.6, -14.85, 0, 5.4], [19.85, 7.6, 3, -Math.PI / 2, 5.4]], [[-19.85, 7.4, 1, Math.PI / 2, 5.4], [19.85, 7.4, 1, -Math.PI / 2, 5.4], [0, 6, -11.45, 0, 5]],
   [[9.4, 7.8, -14.85, 0, 5.4], [-19.85, 7.6, 2, Math.PI / 2, 5.4], [19.85, 7.6, 2, -Math.PI / 2, 5.4]], [[-19.85, 7.6, 4, Math.PI / 2, 5.4], [19.85, 7.6, 2, -Math.PI / 2, 5.4], [-9.4, 8, 14.85, Math.PI, 5]],
 ];
-const NAME: [number, number, number, number][] = [[0, 8.9, -14.7, 2], [0, 9.4, -11.3, 1.9], [0.6, 9, -14.7, 1.9], [0, 7.4, -9.95, 1.7]];
+const NAME: [number, number, number, number][] = [[-9.4, 10.6, -14.7, 1.8], [0, 9.4, -11.3, 1.9], [-9, 10.2, -14.7, 1.8], [-7.4, 3.55, 1.45, 0.85]];
 const ICON = ["palm", "gear", "star", "shell"] as const;
 
 const OUT = new THREE.Vector3();
@@ -35,7 +36,7 @@ export const HALL_U = { uTime: { value: 0 }, uWin: { value: 0 }, uAlarm: { value
 /** Little bulbs that run along the edges; they race when somebody wins. */
 function bulbMaterial() {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false });
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, HALL_U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aN; varying float vN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvN = aN;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWin, uAlarm; varying float vN;").replace("#include <color_fragment>", "#include <color_fragment>\nfloat on = step(0.5, fract(vN / 4.0 - uTime * (0.6 + uWin * 2.4))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.16, 0.12), uAlarm) * (0.4 + 0.75 * on);"); };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, HALL_U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aN; varying float vN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvN = aN;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWin, uAlarm; varying float vN;").replace("#include <color_fragment>", "#include <color_fragment>\nfloat on = 0.5 + 0.5 * sin(6.2832 * (vN / 4.0 - uTime * (0.12 + uWin * 2.0))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.16, 0.12), uAlarm) * (0.85 + 0.25 * on);"); };
   return m;
 }
 /** The sea behind glass: light from above, swarms, and now and then a whale. */
@@ -70,7 +71,7 @@ export class Hall {
   constructor(private assets: Assets, private level: Level, readonly deck: number, private mat: SolidMaterial, glass: THREE.Material, private rich: boolean) {
     const y = hallY(deck);
     this.root.position.set(0, 0, 0);
-    this.collectLamps(y); this.surfaces(y); this.things(y, glass); this.moving(y);
+    this.collectLamps(y); this.surfaces(y); this.things(y, glass); this.moving(y); this.features(y, glass);
     for (const [i, [x, h, z, r, w]] of SCREENS[deck].entries()) { const s = new Screen(i, w); s.mesh.position.set(x, y + h, z); s.mesh.rotation.y = r; this.root.add(s.mesh); this.screens.push(s); }
   }
   private frames = new Map<string, THREE.Mesh>();
@@ -109,8 +110,23 @@ export class Hall {
   private surfaces(y: number) {
     const d = this.deck, X = HALL_X, Z = HALL_Z;
     const gloss = d === 2 && this.rich, floor = this.lit(carpet(d), gloss ? { roughness: 0.16, metalness: 0.1, envMapIntensity: 1.3 } : d === 3 ? { roughness: 0.35 } : {});
-    const f = this.plane(X * 2, Z * 2, floor, -X, -Z); f.rotation.x = -Math.PI / 2; f.position.y = y;
-    const run = this.plane(4, 17.4, this.lit(runner(d)), 0, 0, 1, 17.4); run.rotation.x = -Math.PI / 2; run.position.set(0, y + 0.012, 3.7); if (d === 2) run.visible = false;
+    const lay = (x0: number, x1: number, z0: number, z1: number, at: number, mat: THREE.Material = floor) => { const m = this.plane(x1 - x0, z1 - z0, mat, x0, -z1); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, at, (z0 + z1) / 2); };
+    const pit = this.level.pits?.find((p) => Math.abs(p.y - y) < 0.01);
+    if (!pit) lay(-X, X, -Z, Z, y);
+    else { // a plaza two steps down, with brass along the edges
+      const { x, z0, z1 } = pit, i = PIT.inset, low = y - PIT.drop * 2, mid = y - PIT.drop;
+      lay(-X, -x, -Z, Z, y); lay(x, X, -Z, Z, y); lay(-x, x, -Z, z0, y); lay(-x, x, z1, Z, y);
+      lay(-x, -x + i, z0, z1, mid); lay(x - i, x, z0, z1, mid); lay(-x + i, x - i, z0, z0 + i, mid); lay(-x + i, x - i, z1 - i, z1, mid);
+      lay(-x + i, x - i, z0 + i, z1 - i, low, this.lit(carpet(d, true)));
+      const k = new Kit();
+      for (const [w, a, b, top] of [[x, z0, z1, y], [x - i, z0 + i, z1 - i, mid]] as const) {
+        const h = PIT.drop, cz = (a + b) / 2, l = b - a;
+        for (const s of [-1, 1]) k.box(0.06, h, l, s * w, top - h / 2, cz, "#B23A48").box(0.26, 0.06, l, s * w, top - 0.01, cz, "#FFF07A", "glow");
+        for (const e of [a, b]) k.box(w * 2, h, 0.06, 0, top - h / 2, e, "#B23A48").box(w * 2, 0.06, 0.26, 0, top - 0.01, e, "#FFF07A", "glow");
+      }
+      const g = this.own(k.done()); bakeLamps(g, []); this.root.add(new THREE.Mesh(g, this.mat));
+    }
+    const front = pit ? pit.z1 : -5, run = this.plane(4, 12.4 - front, this.lit(runner(d)), 0, 0, 1, 12.4 - front); run.rotation.x = -Math.PI / 2; run.position.set(0, y + 0.012, (12.4 + front) / 2); if (d === 2) run.visible = false;
     const up = this.lit(carpet(d, true));
     for (const p of this.level.platforms) if (Math.abs(p.y - y - GALLERY) < 0.01) { const m = this.plane(p.x1 - p.x0, p.z1 - p.z0, up, p.x0, -p.z1); m.rotation.x = -Math.PI / 2; m.position.set((p.x0 + p.x1) / 2, p.y + 0.004, (p.z0 + p.z1) / 2); }
     const wall = this.lit(wallpaper(d)), high = d === 1 || d === 2 ? 12.6 : 13;
@@ -127,7 +143,6 @@ export class Hall {
     this.root.add(new THREE.Mesh(g, this.own(new THREE.MeshBasicMaterial({ map: this.own(heaven(d)), side: THREE.DoubleSide, fog: false, toneMapped: false }))));
     const sign = neon(T.sections[d][0], d, ICON[d]), h = NAME[d][3], m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(h * sign.ratio, h)), this.own(new THREE.MeshBasicMaterial({ map: this.own(sign.tex), transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide })));
     m.position.set(NAME[d][0], y + NAME[d][1], NAME[d][2]); m.renderOrder = 4; this.root.add(m);
-    this.movers.push((t) => { (m.material as THREE.MeshBasicMaterial).opacity = Math.sin(t * 37) > 0.985 ? 0.55 : 1; });
   }
 
   // ───────────── everything solid that stands still ─────────────
@@ -142,7 +157,17 @@ export class Hall {
       if (c.index) clear.push({ geo: c, matrix: m });
     };
     for (const o of this.level.decor) if (hallOf(o.y) === d) model(o.model, at(o.x, o.y, o.z, o.rot, o.model === "x_vent" && o.x < 0 ? -1 : 1), o.x, o.z);
-    for (const t of this.level.tables) if (t.deck === d) model(`table_${t.game}`, at(t.x, t.y, t.z), t.x, t.z);
+    const tipped = new Map<string, THREE.BufferGeometry>(); // the flat tables stand with their top toward the player
+    for (const t of this.level.tables) if (t.deck === d) {
+      const name = `table_${t.game}`, m = at(t.x, t.y, t.z);
+      if (!LEAN[t.game] || !this.assets.has(name)) { model(name, m, t.x, t.z); continue; }
+      for (const half of ["without", "only"] as const) {
+        let g = tipped.get(name + half);
+        if (!g && !this.assets.geometry(name, half).index) continue;
+        if (!g) { g = this.own(this.assets.geometry(name, half).clone()); const v = g.getAttribute("position"); for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) + leanBy(t.game, v.getY(i), v.getZ(i))); tipped.set(name + half, g); }
+        if (half === "only") clear.push({ geo: g, matrix: m }); else put(t.x, t.z, { geo: g, matrix: m });
+      }
+    }
     const kit = (x: number, z: number, f: (k: Kit) => void) => { const k = new Kit(); f(k); if (!k.empty) put(x, z, { geo: this.own(k.done()) }); };
 
     const bulbs: [number, number, number][] = [];
@@ -156,12 +181,17 @@ export class Hall {
     }
     for (const r of this.level.rails ?? []) if (hallOf(r.y0) === d) this.railing(kit, r, L.rail, L.post);
     for (const r of this.level.ramps) if (r.deck === d) this.stair(kit, r, L);
-    for (const b of this.level.bounce ?? []) if (hallOf(b.y0 + 1) === d) this.pad(kit, (b.x0 + b.x1) / 2, b.y0 + 0.1, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2);
+    for (const b of this.level.bounce ?? []) if (!b.push && hallOf(b.y0 + 1) === d) this.pad(kit, (b.x0 + b.x1) / 2, b.y0 + 0.1, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2);
     // floors between the ground and the gallery: the stage, the mountain of gold
     for (const p of this.level.platforms) if (hallOf(p.y) === d) {
       const h = p.y - y, w = p.x1 - p.x0, l = p.z1 - p.z0, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2;
       if (d === 3 && h > 0.3 && h < 4.1 && w > 5) kit(cx, cz, (k) => { k.box(w, h, l, cx, y + h / 2, cz, "#F7B52C", "brass"); for (let i = 0; i < 16; i++) { const x = p.x0 + ((i * 0.37 + h) % 1) * w, z = p.z0 + ((i * 0.61 + h * 2) % 1) * l; if (i % 3) k.cyl(0.13, 0.13, 0.05, x, p.y + 0.02, z, "#FFD768", "brass", 10, (i % 5) * 0.25, 0, (i % 3) * 0.2); else k.box(0.42, 0.14, 0.2, x, p.y + 0.06, z, "#FFE08A", "brass", 0, i); } });
       if (d === 2 && Math.abs(h - 0.8) < 0.01) { kit(cx, cz, (k) => { k.box(w, h, l, cx, y + h / 2, cz, "#A13C9E"); k.box(w + 0.1, 0.1, l + 0.1, cx, p.y - 0.05, cz, "#FFCB52", "brass"); for (let i = 0; i < 9; i++) k.box(w / 9 - 0.08, 0.5, 0.05, p.x0 + (i + 0.5) * (w / 9), y + 0.38, p.z1 + 0.02, i % 2 ? "#E0407B" : "#FFCB52"); k.box(w + 0.6, 0.9, 0.3, cx, y + 6.4, p.z1 - 0.1, "#E0407B"); for (let i = 0; i < 10; i++) k.ball(0.45, p.x0 + (i + 0.5) * (w / 10), y + 5.9, p.z1, i % 2 ? "#E0407B" : "#FFCB52", "matte", 1, 0.8, 0.4, 8); for (const x of [p.x0 - 0.1, p.x1 + 0.1]) k.cyl(0.55, 0.35, 5.2, x, y + 3.4, p.z1 - 0.2, "#C2356B", "matte", 9); k.box(w + 0.4, 5.6, 0.1, cx, y + 3.4, p.z0 + 0.1, "#5B2A86"); for (let i = 0; i < 12; i++) k.ball(0.09, p.x0 + 0.4 + ((i * 0.83) % 1) * (w - 0.8), y + 2.4 + ((i * 0.57) % 1) * 3, p.z0 + 0.18, "#FFE9A8", "glow", 1, 1, 0.4, 6); }); for (let i = 0; i < 18; i++) bulbs.push([p.x0 + 0.25 + i * (w / 18), p.y + 0.06, p.z1 + 0.05]); }
+    }
+    for (const b of this.level.blocks ?? []) if (hallOf(b.y0 + 1) === d && b.look !== "round") {
+      const k = new Kit(), see = new Kit(); drawBlock(k, see, b);
+      if (!k.empty) put((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, { geo: this.own(k.done()), matrix: at(0, 0, 0) });
+      if (!see.empty) clear.push({ geo: this.own(see.done()), matrix: at(0, 0, 0) });
     }
     this.garlands(kit, y, bulbs);
     for (const parts of chunks.values()) { const geo = this.own(merge(parts)); bakeLamps(geo, this.lamps); const m = new THREE.Mesh(geo, this.mat); m.receiveShadow = true; this.root.add(m); }
@@ -207,9 +237,8 @@ export class Hall {
   /** What hangs across the hall: lanterns, flags, chains of light. High enough to be in nobody's way. */
   private garlands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number, bulbs: [number, number, number][]) {
     const d = this.deck, c = LOOKS_OF[d].carpet;
-    if (d === 0 || d === 1) for (const z of [9, 2, -5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
+    if (d === 0 || d === 1) for (const z of [-5]) { const n = 26; kit(0, z, (k) => { for (let i = 0; i <= n; i++) { const t = i / n, x = -HALL_X + t * 2 * HALL_X, h = y + 8 - Math.sin(t * Math.PI) * 1.1; if (d === 0) k.add(new THREE.ConeGeometry(0.34, 0.6, 3), c[1 + (i % 3)], x, h - 0.3, z, "matte", Math.PI, 0, 0, 1, 1, 0.12); else bulbs.push([x, h, z]); if (i < n) k.box((2 * HALL_X) / n, 0.03, 0.03, x + HALL_X / n, h, z, "#FFF8EA"); } }); }
     if (d === 0 || d === 1) for (const [x, h, z] of HANGING[d].filter((l) => l[6])) kit(x, z, (k) => { k.to(x, y + h, z); k.cyl(0.02, 0.02, 3, 0, 1.8, 0, "#FFF8EA", "matte", 5); if (d === 0) { for (let i = 0; i < 5; i++) k.cyl(0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.2 + Math.sin(((i + 0.5) / 5) * Math.PI) * 0.4, 0.18, 0, 0.36 - i * 0.18, 0, i % 2 ? "#FFE9B8" : "#FF9A6A", "glow", 14); k.cyl(0.2, 0.2, 0.08, 0, 0.5, 0, "#FFC53A", "brass"); } else { k.add(new THREE.CylinderGeometry(0.18, 0.75, 0.5, 18, 1, true), "#FF7A2F", 0, 0.3, 0).cyl(0.4, 0.4, 0.06, 0, 0.1, 0, "#FFE9B0", "glow"); } });
-    if (d === 2) kit(0, 0, (k) => { k.to(0, y + 6.6, 1.4); k.cyl(0.05, 0.05, 5, 0, 3, 0, "#FFCB52", "brass", 6); for (const [r, h, n] of [[2.3, 0, 16], [1.6, 0.9, 12], [0.9, 1.7, 8]]) { k.ring(r, 0.09, 0, h, 0, "#FFCB52", "brass"); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r; k.cyl(0.06, 0.06, 0.3, x, h + 0.22, z, "#FFF8EA", "matte", 6).ball(0.1, x, h + 0.44, z, "#FFE9A8", "glow", 0.8, 1.4, 0.8, 6).ball(0.12, x, h - 0.28, z, "#E9D8FF", "glow", 0.8, 1.5, 0.8, 6); } } k.ball(0.45, 0, -0.4, 0, "#F4E4FF", "glow", 1, 1.2, 1); });
     if (d === 3) for (const [x, h, z, col] of HANGING[3]) kit(x, z, (k) => { k.to(x, y + h, z); k.add(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 0, 0, "glow").add(new THREE.TorusGeometry(0.8, 0.12, 6, 18), "#FFFFFF", 0, 0, 0, "glow", Math.PI / 2); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; k.cyl(0.05, 0.02, 1.5 + (i % 3) * 0.4, Math.sin(a) * 0.5, -0.8 - (i % 3) * 0.2, Math.cos(a) * 0.5, col, "glow", 5, 0.1 * Math.cos(a), 0, -0.1 * Math.sin(a)); } for (const s of [-1, 1]) k.ball(0.17, s * 0.28, 0.25, 0.72, "#fff").ball(0.09, s * 0.28, 0.25, 0.86, "#10202B"); });
   }
   private bulbs(list: [number, number, number][]) {
@@ -230,6 +259,85 @@ export class Hall {
       }
     }
     if (this.deck === 0) for (let i = 0; i < 3; i++) { const m = add((k) => k.ball(0.22, 0, 0, 0, "#FFFFFF", "matte", 0.8, 0.7, 1.5).ball(0.14, 0, 0.12, 0.34, "#FFFFFF").add(new THREE.ConeGeometry(0.05, 0.2, 6), "#FF9A2F", 0, 0.1, 0.52, "matte", Math.PI / 2).box(1.1, 0.03, 0.26, 0, 0.06, 0, "#E8EEF2").box(0.3, 0.035, 0.24, 0.62, 0.06, 0, "#5C7280").box(0.3, 0.035, 0.24, -0.62, 0.06, 0, "#5C7280").ball(0.05, 0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6).ball(0.05, -0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6)); this.movers.push((t) => { const a = t * (0.24 + i * 0.05) + i * 2.1; m.position.set(Math.cos(a) * (11 + i * 2), y + 9.4 + Math.sin(t * 0.7 + i) * 0.5, Math.sin(a) * 8); m.rotation.set(0, -a, Math.sin(t * 1.4 + i) * 0.3); }); } // gulls under the dome
+  }
+
+  /** The one big thing at the far end that only this hall has, to be seen from where one arrives. */
+  private landmark(y: number, make: (f: (k: Kit) => void, mat?: THREE.Material) => THREE.Mesh) {
+    const d = this.deck, G0 = "#FFC53A", turn = (m: THREE.Mesh, x: number, h: number, z: number) => { m.position.set(x, y + h, z); return m; };
+    if (d === 0) { // a big wheel with lit cabins, hung in front of the back gallery
+      const R = 3.3, z = -10.1, wheel = turn(make((k) => {
+        k.ring(R, 0.28, 0, 0, 0, "#D81B60", "matte", 0).ring(R * 0.8, 0.12, 0, 0, 0.1, "#FFE066", "glow", 0).cyl(0.6, 0.6, 0.4, 0, 0, 0.15, G0, "brass", 20, Math.PI / 2);
+        for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.box(0.16, R, 0.1, (Math.sin(a) * R) / 2, (Math.cos(a) * R) / 2, 0, "#0F6A7E", "matte", 0, 0, -a).ball(0.52, Math.sin(a) * R, Math.cos(a) * R, 0.35, ["#FF6B57", "#18A999", "#FFC53A", "#5BD0FF"][i % 4], "glow", 1, 0.85, 0.7); }
+      }), 0, 8.1, z);
+      make((k) => { for (const s of [-1, 1]) k.box(0.3, 4.6, 0.25, s * 1.3, y + 6.2, z - 0.35, "#0F6A7E", "matte", 0, 0, s * 0.55); });
+      this.movers.push((t) => { wheel.rotation.z = t * 0.12; });
+    } else if (d === 1) { // the great flywheel and the small wheel it drives
+      const z = -11.35, cog = (r: number, color: string, n: number) => (k: Kit) => {
+        k.ring(r, r * 0.11, 0, 0, 0, color, "brass", 0).cyl(r * 0.22, r * 0.22, 0.3, 0, 0, 0.05, "#FF7A2F", "matte", 18, Math.PI / 2);
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; k.box(r * 0.14, r * 0.18, 0.2, Math.sin(a) * r * 1.14, Math.cos(a) * r * 1.14, 0, color, "brass", 0, 0, -a); if (i % 3 === 0) k.box(r * 0.11, r, 0.14, (Math.sin(a) * r) / 2, (Math.cos(a) * r) / 2, 0, color, "brass", 0, 0, -a); }
+      };
+      const big = turn(make(cog(3.1, G0, 24)), 0, 5.6, z), small = turn(make(cog(1.3, "#E8864A", 12)), 4.4, 7.4, z + 0.05);
+      make((k) => k.cyl(0.6, 0.6, 0.3, 0, y + 5.6, z + 0.2, "#FF4A2A", "glow", 18, Math.PI / 2));
+      this.movers.push((t) => { big.rotation.z = t * 0.35; small.rotation.z = -t * 0.7; });
+    } else if (d === 2) { // an organ whose pipes light up one after the other
+      const z = -HALL_Z + 0.35;
+      const organ = make((k) => { for (let i = -7; i <= 7; i++) { const h = 5.4 - Math.abs(i) * 0.42 + (i % 2 ? 0.5 : 0), x = i * 0.5; k.cyl(0.2, 0.2, h, x, y + 4.2 + h / 2, z, G0, "brass", 14).cyl(0.22, 0.22, 0.12, x, y + 4.2 + h, z, "#FFF2DC", "matte", 14).box(0.2, 0.07, 0.05, x, y + 4.9, z + 0.2, "#4A1530"); } k.box(8, 0.5, 0.8, 0, y + 4, z, "#7B2D8E").box(8.1, 0.12, 0.9, 0, y + 4.3, z, G0, "brass"); });
+      organ.scale.set(1.35, 1.35, 1); organ.position.y = -(y + 4) * 0.35; // grows upward from its own foot
+      for (let i = 0; i < 5; i++) { const lamp = turn(make((k) => k.ball(0.3, 0, 0, 0, ["#FF4FA3", "#FFE066", "#5BD0FF"][i % 3], "glow")), (i - 2) * 1.5, 3.7, z + 0.55); this.movers.push((t) => { lamp.scale.setScalar(0.6 + 0.6 * Math.max(0, Math.sin(t * 2.2 - i))); }); }
+    } else { // a giant kraken looks in from the deep
+      const z = -HALL_Z + 0.7, C = "#D9486A";
+      const head = turn(make((k) => {
+        k.ball(2.2, 0, 0, 0, C, "matte", 1, 1.15, 0.45, 24);
+        for (const s of [-1, 1]) k.ball(0.6, s * 0.85, -0.2, 0.95, "#FFF2DC", "glow", 1, 1.1, 0.35).ball(0.26, s * 0.8, -0.28, 1.2, "#10202B", "matte", 1, 1.3, 0.4);
+        for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1, j = i % 4; for (let n = 1; n <= 7; n++) k.ball(0.55 - n * 0.055, s * (0.6 + n * (0.32 + j * 0.1)), -1.5 - j * 0.25 - Math.sin(n * 0.8 + i) * 0.45 + (j > 1 ? n * 0.22 : -n * 0.1), 0, C, "matte", 1, 1, 0.6, 10); }
+      }), 0, 6.2, z);
+      head.scale.setScalar(1.45);
+      this.movers.push((t) => { head.position.y = y + 6.2 + Math.sin(t * 0.8) * 0.18; head.rotation.z = Math.sin(t * 0.5) * 0.03; });
+    }
+  }
+
+  // ───────────── the floor plan of this hall ─────────────
+  private features(y: number, glass: THREE.Material) {
+    const d = this.deck, mine = (h: number) => hallOf(h) === d;
+    const make = (f: (k: Kit) => void, mat: THREE.Material = this.mat) => { const k = new Kit(); f(k); const g = this.own(k.done()); bakeLamps(g, []); const m = new THREE.Mesh(g, mat); this.root.add(m); return m; };
+    this.landmark(y, make);
+    if (d === 1) {
+      for (const c of this.level.climb ?? []) if (mine(c.y0 + 1) && c.x1 - c.x0 < 1) { // a ladder
+        const x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2, h = c.y1 - c.y0 + 1;
+        make((k) => { k.to(x, c.y0, z); for (const s of [-1, 1]) k.cyl(0.05, 0.05, h, s * 0.34, h / 2, 0, "#FFD23F", "brass", 8); for (let i = 1; i * 0.34 < h - 0.1; i++) k.box(0.68, 0.05, 0.07, 0, i * 0.34, 0, "#FFD23F", "brass"); });
+      }
+      for (const p of this.level.platforms) if (Math.abs(p.y - y - GALLERY - 3) < 0.01 && p.x1 - p.x0 > 3) // the crane stand, the third level
+        make((k) => { const w = p.x1 - p.x0, l = p.z1 - p.z0, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2; k.box(w, 0.18, l, cx, p.y - 0.09, cz, "#3C5566").box(w + 0.1, 0.08, l + 0.1, cx, p.y - 0.04, cz, "#FF7A2F"); for (const x of [p.x0 + 0.15, p.x1 - 0.15]) k.cyl(0.1, 0.1, 3, x, p.y - 1.6, p.z0 + 0.15, "#27323C", "matte", 8); for (const x of [p.x0, p.x1]) k.box(0.08, 0.08, l, x, p.y + 0.9, cz, "#FFD23F", "brass").box(0.08, 0.9, 0.08, x, p.y + 0.45, p.z1 - 0.04, "#FFD23F", "brass").box(0.08, 0.9, 0.08, x, p.y + 0.45, p.z0 + 0.04, "#FFD23F", "brass"); k.box(w, 0.08, 0.08, cx, p.y + 0.9, p.z0, "#FFD23F", "brass"); k.cyl(0.28, 0.28, 0.1, cx, p.y + 0.5, p.z0 + 0.1, "#FFF8EA", "matte", 16, Math.PI / 2).ring(0.28, 0.05, cx, p.y + 0.5, p.z0 + 0.1, "#FFC53A", "brass", 0); });
+    }
+    for (const c of this.level.curves ?? []) if (mine(c.y + 1)) { // the curved wall that makes the hall round
+      const from = c.sz > 0 ? (c.sx > 0 ? 0 : 3) : c.sx > 0 ? 1 : 2, tex = wallpaper(d), g = this.own(new THREE.CylinderGeometry(c.r, c.r, 12.6, 20, 1, true, (from * Math.PI) / 2, Math.PI / 2));
+      const uv = g.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * c.r * Math.PI) / 2, uv.getY(i) * 12.6);
+      const m = new THREE.Mesh(g, this.lit(tex, { side: THREE.DoubleSide })); (m.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide; m.position.set(c.x, c.y + 6.3, c.z); this.root.add(m);
+      make((k) => { for (const h of [0.15, 1.2, 8.6]) k.ring(c.r - 0.06, 0.07, c.x, c.y + h, c.z, "#FFCB52", "brass", Math.PI / 2, 0, -(Math.PI / 2) * ((c.sz > 0 ? (c.sx > 0 ? 0 : 1) : c.sx > 0 ? 3 : 2)), Math.PI / 2); });
+    }
+    for (const p of this.level.push ?? []) if (mine(p.y + 1)) {
+      const x = (p.x0 + p.x1) / 2, z = (p.z0 + p.z1) / 2;
+      if (!p.spin) make((k) => { k.to(x, p.y, z); k.box(p.x1 - p.x0, 0.05, p.z1 - p.z0, 0, 0.03, 0, "#27323C"); for (const s of [-1, 1]) if (p.vx) k.box(p.x1 - p.x0 + 0.1, 0.09, 0.1, 0, 0.06, (s * (p.z1 - p.z0)) / 2, "#FF7A2F"); else k.box(0.1, 0.09, p.z1 - p.z0 + 0.1, (s * (p.x1 - p.x0)) / 2, 0.06, 0, "#FF7A2F"); });
+      const m = make((k) => drawPush(k, p)); m.position.set(x, p.y, z);
+      this.movers.push(p.spin ? (t) => { m.rotation.y = -p.spin! * t; } : (t) => { m.position.x = x + ((p.vx * t) % 0.8); m.position.z = z + ((p.vz * t) % 0.8); });
+    }
+    for (const b of this.level.bounce ?? []) if (b.push && mine(b.y0 + 1)) { // a steam nozzle: grate, arrow and puffs
+      const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, way = Math.atan2(b.push[0], b.push[1]);
+      make((k) => { k.to(x, b.y0 + 0.1, z); k.cyl(0.6, 0.66, 0.1, 0, 0.05, 0, "#27323C", "matte", 20).ring(0.6, 0.06, 0, 0.11, 0, "#FF7A2F"); for (let i = -2; i <= 2; i++) k.box(0.07, 0.03, 1 - Math.abs(i) * 0.14, i * 0.2, 0.12, 0, "#8FA3AD"); k.add(new THREE.ConeGeometry(0.22, 0.45, 3), "#FFD23F", Math.sin(way) * 0.95, 0.06, Math.cos(way) * 0.95, "glow", Math.PI / 2, way, 0, 1, 1, 0.2); });
+      for (let i = 0; i < 5; i++) { const m = make((k) => k.ball(0.17, 0, 0, 0, "#F4FBFF", "matte", 1, 0.9, 1, 8)); this.movers.push((t) => { const u = (t * 0.9 + i / 5) % 1; m.position.set(x + Math.sin(way) * u * 0.9 + Math.sin(i * 2.4) * 0.2, b.y0 + 0.3 + u * 1.7, z + Math.cos(way) * u * 0.9 + Math.cos(i * 2.4) * 0.2); m.scale.setScalar(0.4 + Math.sin(u * Math.PI) * 0.9); }); }
+    }
+    for (const o of this.level.decor) if (mine(o.y + 1)) {
+      if (o.model === "x_fountain") for (let i = 0; i < 24; i++) { const m = make((k) => k.ball(0.07, 0, 0, 0, "#BFF4FF", "glow", 1, 1.5, 1, 6)), a = (i / 8) * Math.PI * 2; this.movers.push((t) => { const u = (t * 0.8 + i / 24 + (i % 3) * 0.11) % 1, r = 0.08 + u * 1.05; m.position.set(o.x + Math.sin(a) * r, o.y + 2.35 + u * 1.1 - u * u * 2.9, o.z + Math.cos(a) * r); }); }
+      if (o.model === "x_dome") {
+        const shell = new THREE.Mesh(this.own(new THREE.SphereGeometry(1.84, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2)), glass); shell.position.set(o.x, o.y + 0.72, o.z); shell.renderOrder = 3; this.root.add(shell);
+        const whale = make((k) => { k.ball(0.36, 0, 0, 0, "#4E86B8", "matte", 1, 0.8, 1.9).ball(0.28, 0, -0.1, 0.06, "#DCEEF6", "matte", 0.95, 0.6, 1.9).box(0.7, 0.05, 0.22, 0, 0.02, -0.82, "#4E86B8"); for (const s of [-1, 1]) k.ball(0.07, s * 0.3, 0.06, 0.45, "#fff").ball(0.04, s * 0.35, 0.06, 0.47, "#10202B").ball(0.1, s * 0.36, -0.16, 0.1, "#4E86B8", "matte", 1.6, 0.3, 0.8); });
+        this.movers.push((t) => { const a = t * 0.45; whale.position.set(o.x + Math.cos(a) * 0.95, o.y + 1.45 + Math.sin(t * 0.9) * 0.22, o.z + Math.sin(a) * 0.95); whale.rotation.set(Math.sin(t * 1.8) * 0.08, -a, 0); });
+      }
+    }
+    if (d === 2) { // the great chandelier sways on its chain
+      const m = make((k) => { k.to(0, -4.4, 0); k.cyl(0.05, 0.05, 5, 0, 3, 0, "#FFCB52", "brass", 6); for (const [r, h, n] of [[2.3, 0, 16], [1.6, 0.9, 12], [0.9, 1.7, 8]]) { k.ring(r, 0.09, 0, h, 0, "#FFCB52", "brass"); k.ring(r - 0.14, 0.04, 0, h - 0.1, 0, "#C9438F", "matte"); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, jewel = ["#3FD6E8", "#FF5FA8", "#8E6BFF"][i % 3]; k.cyl(0.11, 0.07, 0.08, x, h + 0.08, z, "#FFCB52", "brass", 8).cyl(0.045, 0.045, 0.26, x, h + 0.24, z, "#7B2D8E", "matte", 6).ball(0.08, x, h + 0.45, z, "#FF9A2F", "glow", 0.8, 1.6, 0.8, 6).cyl(0.012, 0.012, 0.2, x, h - 0.16, z, "#FFCB52", "brass", 4).ball(0.11, x, h - 0.36, z, jewel, "brass", 0.8, 1.6, 0.8, 4); } } k.ball(0.42, 0, -0.35, 0, "#FFCB52", "brass", 1, 1.15, 1).ring(0.43, 0.06, 0, -0.35, 0, "#C9438F", "matte").ball(0.16, 0, -0.95, 0, "#3FD6E8", "brass", 0.8, 1.5, 0.8, 4);  }); m.position.set(0, y + 11, 1.4);
+      this.movers.push((t) => { m.rotation.set(Math.sin(t * 0.63) * 0.025, 0, Math.sin(t * 0.9) * 0.07); });
+    }
   }
 
   private album: unknown = null;

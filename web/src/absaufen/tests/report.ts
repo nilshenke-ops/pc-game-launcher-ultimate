@@ -6,7 +6,7 @@ import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
   ADVANCE_RATIO, ALLIN, BACCARAT, BLACKJACK, BOILER, CANNON, CHESTS, CRABS, CRAPS, CROSSING, DICE, HELM, KENO, PART_IDS, PLINKO, POKER, ROULETTE, SLOTS, WAGES,
-  chorePay, crossingFactor, depthFactor, minesFactor, partBill, towerFactor, type GameId,
+  chorePay, RISK, crossingFactor, depthFactor, minesFactor, partBill, towerFactor, type GameId,
 } from "../shared/balance";
 import { play, type Wish } from "./play";
 import { EVEN, measure, STYLES, type Measured, type Style } from "./trip";
@@ -48,14 +48,16 @@ const QUOTES: Quote[] = [
 ];
 const TABLES = (Object.keys(STYLES) as (keyof typeof STYLES)[]).flatMap((k) => STYLES[k].taste).concat([["slots", {}], ["keno", { nums: [1, 2, 3, 4, 5] }], ["plinko", { pick: 1 }]]).filter(([g], i, a) => a.findIndex(([x]) => x === g) === i).map(([g, w]) => EVEN.find(([x]) => x === g) ?? [g, w] as [GameId, Wish]);
 
-interface Job { kind: "trip" | "table" | "quote"; at: number[] }
+interface Job { kind: "trip" | "risk" | "table" | "quote"; at: number[] }
 const JOBS: Job[] = [
   ...WAYS.flatMap((_, w) => CREWS.flatMap((p) => HARD.map((_, h) => ({ kind: "trip" as const, at: [w, p, h] })))),
   ...EXTRA.flatMap((_, w) => CREWS.map((p) => ({ kind: "trip" as const, at: [w + WAYS.length, p, 0] }))),
+  ...WAYS.flatMap((_, w) => CREWS.flatMap((p) => [1, 2].map((r) => ({ kind: "risk" as const, at: [w, p, r] })))),
   ...TABLES.map((_, i) => ({ kind: "table" as const, at: [i] })), ...QUOTES.map((_, i) => ({ kind: "quote" as const, at: [i] })),
 ];
 function work(j: Job): unknown {
   if (j.kind === "trip") return measure([...WAYS, ...EXTRA][j.at[0]][1], j.at[1], HARD[j.at[2]][1], TRIPS);
+  if (j.kind === "risk") return measure(WAYS[j.at[0]][1], j.at[1], 1, TRIPS, 1, j.at[2]).wins;
   if (j.kind === "table") return measure({ ...bold, taste: [TABLES[j.at[0]]], only: true }, 3, 1, TRIPS / 2).wins;
   const [, g, w] = QUOTES[j.at[0]], rng = seededRng(1000 + j.at[0]);
   let staked = 0, back = 0, wins = 0;
@@ -76,7 +78,7 @@ else {
 }
 
 function write(out: unknown[]) {
-  const pc = (v: number, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`, get = (kind: Job["kind"], ...at: number[]) => out[JOBS.findIndex((j) => j.kind === kind && j.at.join() === at.join())], trip = (...at: number[]) => get("trip", ...at) as Measured;
+  const pc = (v: number, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`, get = (kind: Job["kind"], ...at: number[]) => out[JOBS.findIndex((j) => j.kind === kind && j.at.join() === at.join())], trip = (...at: number[]) => get("trip", ...at) as Measured, risky = (...at: number[]) => get("risk", ...at) as number;
   const share = (p: number, h: number) => WAYS.reduce((a, _, w) => a + trip(w, p, h).wins / Math.max(1e-6, trip(w, p, 0).wins), 0) / WAYS.length;
   const goal = ["15 bis 25 %", "30 bis 45 %", "45 bis 60 %"], thousands = (v: number) => v.toLocaleString("de-DE");
   const sum = (players: number) => Array.from({ length: 60 }, (_, i) => chorePay(1e6, 1, 1, players, i)).filter((x) => x > 20).reduce((a, b) => a + b, 0) / 1e6;
@@ -103,6 +105,14 @@ Die drei Spielweisen sind Annahmen über Menschen, keine Messung an echten Crews
 ${WAYS.flatMap(([name], w) => CREWS.map((p) => `| ${name} | ${p} | ${goal[w]} | ${HARD.map((_, h) => pc(trip(w, p, h).wins)).join(" | ")} | ${pc(trip(w, p, 0).first)} |`)).join("\n")}
 
 Ziel für Schwer ist etwa die Hälfte von Normal, für Extrem etwa ein Viertel. Die Steigerung der Rechnungen ist dafür je Crewgröße einzeln eingestellt (\`HARD\` in \`balance.ts\`). Im Mittel über die drei Spielweisen bleiben Schwer ${CREWS.map((p) => `${pc(share(p, 1), 0)} (${p} P.)`).join(", ")}, Extrem ${CREWS.map((p) => `${pc(share(p, 2), 0)} (${p} P.)`).join(", ")} von Normal.
+
+### Risikostufen (Schwierigkeit Normal)
+
+Die Regel „Risiko“ hebt die Rechnungen und die Höchsteinsätze an (Hoch: Rechnungen × ${String(RISK[1].bill).replace(".", ",")}, Grenzen × ${String(RISK[1].limit).replace(".", ",")}; Extrem: × ${String(RISK[2].bill).replace(".", ",")} und × ${RISK[2].limit}). Jobs, Vorschuss und Pfandpresse zahlen wie bei Normal, die Gewinnchancen der Tische sind dieselben. Die Spielweisen setzen hier wie bei Normal denselben Anteil der Rechnung.
+
+| Spielweise | Personen | Normal | Hoch | Extrem |
+|---|---|---|---|---|
+${WAYS.flatMap(([name], w) => CREWS.map((p) => `| ${name} | ${p} | ${pc(trip(w, p, 0).wins)} | ${[1, 2].map((r) => pc(risky(w, p, r))).join(" | ")} |`)).join("\n")}
 
 ### Bezahlte Rechnungen je Runde (Normal, 3 Personen)
 

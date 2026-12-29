@@ -89,7 +89,7 @@ def stool():
     return [cyl(0.28, 0.14, (0, 0, 0.72), "velvet", sides=16, bevel=0.06), cyl(0.07, 0.66, (0, 0, 0.34), "brass", "brass"), cyl(0.24, 0.07, (0, 0, 0.035), "brass", "brass"), torus(0.17, 0.025, (0, 0, 0.3), "brass", "brass")]
 @prop
 def palm():
-    o = [lathe([(0.3, 0), (0.42, 0.55), (0.46, 0.62)], color="coral"), cyl(0.38, 0.04, (0, 0, 0.6), "wood2")]
+    o = [lathe([(0.3, 0), (0.42, 0.55), (0.46, 0.62)], color="coral"), ball(0.38, (0, 0, 0.6), "wood2", sub=3, scale=(1, 1, 0.22))]
     o += tube([(0, 0, 0.6), (0.06, 0, 1.2), (0.02, 0.03, 1.75), (0.12, 0.05, 2.2)], 0.09, "wood", sides=8)
     for i in range(7):
         a = i * 2 * math.pi / 7

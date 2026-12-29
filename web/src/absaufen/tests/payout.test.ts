@@ -53,9 +53,10 @@ describe("every table with every bonus shows exactly what was booked", () => {
 
 describe("every pair of things", () => {
   const list: ItemId[] = ["grate", "police", "hook", "lock", "tooth", "oyster", "eel", "fizz", "harpoon", "camera", "mic", "hourglass", "figure", "pump", "bell", "boots"];
-  it("books nothing twice, never goes negative and earns nothing without a game", { timeout: 60_000 }, () => {
-    const level = levelWith(buildLevel, 0, ["roulette", "slots"]);
-    for (const a of list) for (const b of list) for (const factor of [2, 0]) {
+  const level = levelWith(buildLevel, 0, ["roulette", "slots"]);
+  // one test for each first thing: slow machines get their time per row, not for all 512 rounds together
+  it.each(list)("%s: books nothing twice, never goes negative and earns nothing without a game", { timeout: 60_000 }, (a) => {
+    for (const b of list) for (const factor of [2, 0]) {
       const g = setup(1, { seed: 5, level }); g.startRound(); g.run(3); g.setMoney(2000); g.run(62); const me = g.room.player(g.ids[0])!, id = g.table("roulette"), room = g.room as unknown as { rng: { int(n: number): number; float(): number }; itemProp(i: ItemId, x: number, y: number, z: number): { id: string; held: string } };
       room.rng = { int: () => (factor ? 1 : 0), float: () => 0.9 }; // wheel: red one or zero; tooth: lost
       const use = (item: ItemId) => { const o = room.itemProp(item, me.body.x, me.body.y, me.body.z); g.send(0, { t: "throw", yaw: 0, pitch: 0, soft: true }); o.held = me.id; me.carrying = o.id; g.send(0, { t: "use", slot: 2, yaw: 0, pitch: 0, table: id }); if (item === "harpoon") g.send(0, { t: "consent", yes: false }); };

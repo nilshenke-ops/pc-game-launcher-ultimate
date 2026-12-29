@@ -109,6 +109,8 @@ public sealed class CompanionServices : IAsyncDisposable
     public RelayClient CloudLink { get; }
     /// <summary>Outbound cloud link without an account: paired devices reach this PC through it from anywhere (see PcLinkService).</summary>
     public RelayClient PcLink { get; }
+    /// <summary>Direct connections of phones in the same Wi-Fi and account.</summary>
+    public LanLink Lan { get; }
     public PcLinkService PcLinkIds { get; }
     /// <summary>Wrong answers to the account login (pairing.account) per address.</summary>
     public RateLimiter AccountPairLimiter { get; } = new(8, TimeSpan.FromMinutes(5));
@@ -145,6 +147,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Relay = new RelayClient(Rpc);
         CloudLink = new RelayClient(Rpc, "cloudlink");
         PcLink = new RelayClient(Rpc, "pclink");
+        Lan = new LanLink(Rpc);
         PcLinkIds = new PcLinkService(paths, platform.Secrets);
         Web = new WebHost(this, assets);
         Network = new NetworkDiagnostics(Relay.Status, Settings.Get, Web.LanUrls);
@@ -237,6 +240,7 @@ public sealed class CompanionServices : IAsyncDisposable
             Device = new PairedDevice { Id = "cloud", Name = "Cloud-Konto" },
             Permissions = new HashSet<string> { Security.Permissions.View, Security.Permissions.Launch, Security.Permissions.Manage },
         };
+        Wake.Autostart = () => platform.Autostart.Supported ? platform.Autostart.IsEnabled() : null;
         CloudSync = new CloudSyncService(paths, platform.Secrets, (m, p) => Rpc.InvokeInternalAsync(m, cloudSession, p), () => Settings.Get().PcName ?? Environment.MachineName, Rpc);
         // What the account owner set up once (memory folder and rules, AI keys) is applied here with the PC's own rights – no second set-up at the PC.
         CloudSync.AccountSettings = (accMethod, acc) =>
@@ -250,7 +254,7 @@ public sealed class CompanionServices : IAsyncDisposable
         CloudSync.LinkStatus = () => new { enabled = Settings.Get().CloudLink, state = CloudLink.State, lastError = CloudLink.LastError, connectedAt = CloudLink.ConnectedAt };
         CloudLink.StateChanged += _ => Rpc.Changed("cloud");
         Rpc.TopicChanged += CloudSync.Changed;
-        Rpc.TopicChanged += topic => { if (topic == "cloud") { ApplyCloudLink(); ApplyPcLink(); } };
+        Rpc.TopicChanged += topic => { if (topic == "cloud") { ApplyCloudLink(); ApplyPcLink(); ApplyLanLink(); } };
         Activity = new ActivityService(paths, Rpc, () => Sessions.Running().Select(r => (r.itemId, Library.Get(r.itemId)?.Name ?? "?", r.since)).ToList());
         Capture = new CaptureService(Settings.Get, Settings, Obs, platform) { OwnHotkeys = () => Hotkeys.List().Where(h => h.Enabled).Select(h => h.Keys) };
         Launchers = new LauncherService(Library, platform, Settings, Rpc) { CoverByName = name => Covers.FindByNameAsync(name) };
@@ -508,7 +512,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Notifications.ProfileQuiet = () => Profiles.Active()?.QuietNotifications == true;
         Notifications.OnDesktop = n => { try { Platform.Desktop.ShowToast(n.Title, n.Message ?? ""); } catch { } };
 
-        Settings.Saved += s => { ApplyRelaySettings(s); ApplyCloudLink(); ApplyPcLink(); };
+        Settings.Saved += s => { ApplyRelaySettings(s); ApplyCloudLink(); ApplyPcLink(); ApplyLanLink(); };
         Settings.Saved += s => Metrics.Apply(s.Metrics ?? new());
         var (epicWasOn, eaWasOn) = (Settings.Get().EpicEnabled, Settings.Get().EaEnabled);
         Settings.Saved += s =>
@@ -647,6 +651,8 @@ public sealed class CompanionServices : IAsyncDisposable
     string? _relayFingerprint, _cloudLinkFingerprint;
     readonly object _cloudLinkLock = new();
 
+    void ApplyLanLink() => Lan.Apply(Settings.Get().LanLink ? CloudSync.LanAccount()?.enc : null);
+
     /// <summary>Starts, restarts or stops the outbound cloud link – whenever the account link, its token or the switch changes.</summary>
     void ApplyCloudLink()
     {
@@ -750,6 +756,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Steam.Start();
         Launchers.Start();
         ApplyRelaySettings(Settings.Get());
+        ApplyLanLink();
         ApplyCloudLink();
         ApplyPcLink();
         Downloads.Start();
@@ -933,6 +940,7 @@ public sealed class CompanionServices : IAsyncDisposable
         try { Platform.Audio.StopAll(); Platform.Audio.SetMicPassthrough(false, null, null, 0); } catch { }
         Downloads.Dispose();
         await Relay.DisposeAsync();
+        await Lan.DisposeAsync();
         await CloudLink.DisposeAsync();
         await PcLink.DisposeAsync();
         await Web.DisposeAsync();

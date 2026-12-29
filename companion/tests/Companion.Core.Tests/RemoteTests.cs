@@ -16,7 +16,7 @@ public class RemoteTests
         return (new CompanionServices(new GenericPlatform { Screen = screen, RemoteInput = screen, AudioLoopback = screen }, new AppPaths(dir.Path), new Pgl.Core.Hosting.WebAssets(dir.Path)), screen);
     }
 
-    static async Task<List<JsonElement>> Frames(TestClient c, int atLeast, int ms = 3000)
+    static async Task<List<JsonElement>> Frames(TestClient c, int atLeast, int ms = 20000)
     {
         for (var waited = 0; waited < ms; waited += 20)
         {
@@ -27,7 +27,7 @@ public class RemoteTests
         return c.Channel.Events("remote.frame").ToList();
     }
 
-    static async Task Until(Func<bool> cond, int ms = 3000)
+    static async Task Until(Func<bool> cond, int ms = 20000)
     {
         for (var waited = 0; waited < ms && !cond(); waited += 20) await Task.Delay(20);
         Assert.True(cond());

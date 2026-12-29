@@ -4,6 +4,344 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.283.0 – 2026-12-29
+
+### Neu
+- PC und Handy verbinden sich im WLAN von selbst, wenn beide mit demselben Konto angemeldet sind: ohne Cloud, Code oder Portfreigabe. Auf dem Handy braucht es dafür die Nexus-App ab 1.2.0, weil Webseiten nicht im WLAN suchen dürfen.
+- Widgets für den Android-Startbildschirm: ein Gerät oder eine Liste, mit Status und Einschaltknopf. Hinzufügen in der App unter „Geräte wecken“ oder über die Widget-Auswahl von Android.
+- Startseite: Widget „Geräte wecken“ mit Status und Einschaltknopf.
+
+### Verbessert
+- Einstellungen → Verbindung & Geräte: „Im WLAN erreichbar“ und „Unterwegs über die Cloud erreichbar“ lassen sich auch vom Handy und ohne Verbindung umschalten. Die Änderung wartet auf dem Gerät und geht an den PC, sobald er da ist.
+- Einstellungen → Cloud & Sync zeigt den Zustand der Synchronisierung direkt an und bietet bei falschem Passwort „Neu anmelden“ an.
+
+### Behoben
+- Ohne Verbindung zum PC blieb die Seite nach einem Tipp auf „Cloud & Sync“ oder einen anderen Bereich stehen.
+
+## 3.282.1 – 2026-12-29
+
+### Verbessert
+- Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst.
+- Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist.
+- Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“.
+
+## 3.282.0 – 2026-12-29
+
+### Neu
+- Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto.
+- Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen.
+- PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.
+- PC einschalten: JARVIS versteht „Mach den PC an“ oder „Weck meinen Computer“, auch wenn der PC aus ist.
+- PC einschalten: Fragt ein neues Gerät an oder startet jemand deinen PC, bekommst du eine Meldung auf deinen erlaubten Geräten (wenn Benachrichtigungen dort eingeschaltet sind).
+
+### Verbessert
+- PC einschalten: Stimmt das gespeicherte Cloud-Passwort nicht mehr, steht dort jetzt „Neu anmelden“ statt „Cloud nicht erreichbar“.
+- PC einschalten: Die Prüfung sagt jetzt auch, ob der Begleiter mit Windows startet und ob Windows nach dem Einschalten auf PIN oder Kennwort wartet.
+
+## 3.281.0 – 2026-12-29
+
+### Neu
+- PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert.
+- PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach.
+- PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.
+- PC einschalten: Nur Geräte, die du erlaubt hast, können den PC starten. Angemeldet zu sein reicht nicht mehr. Neue Geräte fragen an, du erlaubst sie auf einem anderen Gerät oder am PC.
+- PC einschalten: Andere Konten per Link einladen. Sie können den PC starten und sehen, ob er an ist, sonst nichts. Entziehen wirkt sofort, und du siehst, wer den PC zuletzt gestartet hat.
+
+### Behoben
+- Beim Kontowechsel auf einem Gerät blieben gemerkte PC-Daten des vorherigen Kontos sichtbar. Sie werden jetzt entfernt.
+- Meldete sich am PC ein anderes Konto an, wurde der PC ungefragt auf dieses Konto umgestellt. Das geht jetzt nur noch über „PC mit diesem Konto verbinden“.
+
+### Hinweis
+- Automatisch einrichten, „Windows einstellen“ und der Test brauchen den neuen Windows-Begleiter. Ob ein PC sich ausgeschaltet wecken lässt, entscheidet sein BIOS.
+
+## 3.280.0 – 2026-12-28
+
+### Neu
+- Automatische Updates im Nexus Gaming Hub: Der Hub prüft jetzt kurz nach dem Start und danach alle zwei Stunden, lädt neue signierte Versionen selbst und installiert sie, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Bisher musste man das erst einschalten. Unter „Updates & Versionen“ lässt es sich weiterhin ausschalten.
+- ABSAUFEN!: Mit oder ohne Computer-Mitspieler. Die Auswahl „Ohne, 1 bis 5“ steht jetzt direkt im Hauptmenü unter „Allein spielen“.
+
+### Verbessert
+- Nach einem Update im Hintergrund bleibt das Fenster geschlossen, wenn es vorher geschlossen war.
+
+## 3.279.1 – 2026-12-28
+### Verbessert
+- ABSAUFEN-Programm 1.0.1: strengere Selbstprüfung, Update-Probe auf Windows
+
+## 3.279.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: Das Spiel gibt es als eigenes Windows-Programm. Der Download steht im Spiel unter „Herunterladen“ und klappt aus Opera, jedem anderen Browser und dem Nexus Gaming Hub. Eine Datei mit 1 MB richtet sich selbst ein, legt Symbole auf den Desktop und ins Startmenü und lässt sich in den Windows-Einstellungen wieder entfernen.
+- ABSAUFEN!: Automatische Updates. Das Programm lädt neue Fassungen im Hintergrund und prüft sie. Das Spiel übernimmt neue Versionen auch im Browser von selbst, aber nur im Menü und nie mitten in einer Fahrt.
+- ABSAUFEN!: Neues Logo, ein Kasino-Chip, der zugleich Rettungsring ist, mit dem sinkenden Dampfer darin.
+
+## 3.278.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: 19 neue Erfolge, einer für jeden Tisch. Insgesamt sind es jetzt 75. Jeder Erfolg hat eine feste Belohnung, ein bestimmtes Kleidungsstück, das im Menü unter „Erfolge“ schon vorher steht. Wer Erfolge bereits hat, bekommt die Belohnung nachträglich.
+- ABSAUFEN!: Hüte, die man Gästen abnimmt, landen dauerhaft in der Kleiderkiste und lassen sich beim Bearbeiten der Figur auswählen.
+
+### Verbessert
+- ABSAUFEN!: Die Häuser im Hafen sind neu gebaut: Holzfassaden, Steinsockel, Fensterläden, Blumenkästen, Gesims, Laternen und gebogene Markisen. Die Stadt dahinter hat Türen, Schaufenster, Giebel und Ziegeldächer.
+- ABSAUFEN!: Alle Menüs haben einen neuen Anstrich im Stil des Schiffs: Emaille mit Fischschuppen, Messingecken, Wellen unter den Titeln und Symbole auf den Knöpfen.
+
+### Behoben
+- ABSAUFEN!: Bei jedem Hafenbesuch blieben fünf Preisschilder im Grafikspeicher liegen. Lange Fahrten werden dadurch nicht mehr langsamer.
+- ABSAUFEN!: Police, Doppelhaken, Unterwasserkamera und Blubberbrause zählen erst für das nächste Spiel, wenn das Ergebnis schon gezogen ist. Niemand kann mehr erst nachsehen und dann absichern.
+- ABSAUFEN!: Das Einstellungsfenster passt am Handy auch im Hochformat ins Bild.
+
+## 3.277.0 – 2026-12-28
+
+### Neu
+- ABSAUFEN!: Hafenaufträge. Jeden Tag stehen drei zur Wahl („Bring das Paket zum Leuchtturm“, „Hol es am Angelsteg“, „Erst stempeln, dann die Ladenglocke …“). Die Crew führt einen davon aus, mit einem Versuch und Zeitlimit, und bekommt dafür Marken. Aufträge vom Vortag sind nicht dabei.
+- ABSAUFEN!: Im Einzelspieler lassen sich in der Lobby 0 bis 5 Computer-Mitspieler einstellen. Sie gehen in der Runde selbst an die Tische und spielen.
+- ABSAUFEN!: Hinsetzen auf Stühle, Sofas, Bänke und Hocker (E). Loslaufen steht wieder auf.
+- ABSAUFEN!: Atemluft. Wer zu lange unter Wasser bleibt, ertrinkt und ist bis zum nächsten Hafen raus. Sind alle ertrunken, endet die Runde sofort.
+
+### Verbessert
+- ABSAUFEN!: Tagesabrechnung und Bordblatt zeigen, mit welcher Taste es weitergeht. Enter und Esc schließen beide.
+- ABSAUFEN!: Die Tagesabrechnung erklärt, was Jobs sind.
+- ABSAUFEN!: „Fracht sortieren“ neu gezeichnet: farbige Kisten mit Zeichen und Taste, Pakete fallen sichtbar hinein. Alle Jobs zeigen ihre Erklärung jetzt dauerhaft.
+- ABSAUFEN!: Fällt der Kapitän aus, wird gemeldet, wer übernimmt. Der neue Kapitän kann den Ausgefallenen entfernen oder warten. Das Spiel verbindet sich bis zu zehn Minuten lang von selbst wieder.
+
+### Behoben
+- ABSAUFEN!: In der Lobby standen ab vier Personen Figuren ineinander, und das Fenster verdeckte die anderen. Jede Person hat jetzt ihren eigenen Platz, und das Bild zeigt die ganze Crew neben dem Fenster.
+- ABSAUFEN!: Palmen, Liegestühle, Truhen, Hafenhäuser und rund 40 weitere Modelle flackern nicht mehr. Doppelte Flächen werden beim Bau der Modelle jetzt erkannt und getrennt.
+- ABSAUFEN!: Dem Korbstuhl fehlte die Innenseite der Lehne.
+- ABSAUFEN!: Die Brause auf den Tischen lässt sich trinken.
+- ABSAUFEN!: Im Bild „Abgesoffen“ läuft niemand mehr unter Wasser herum.
+
+## 3.276.0 – 2026-12-28
+
+### Verbessert
+- ABSAUFEN!: Das Wasser an Bord steigt ab Rundenbeginn ununterbrochen, statt in drei Schüben zu kommen. Die unteren Tische schließen zur selben Zeit wie bisher.
+- ABSAUFEN!: Neue Wassergrafik an Bord: durchsichtig, wo es flach ist, dunkel in der Tiefe, mit Wellen, Spiegelungen, Tropfenringen und Schaum an Wänden und Möbeln.
+- ABSAUFEN!: Der Erklärfilm hat eine neue, natürlichere Sprecherstimme (11 Sprachen; Türkisch, Chinesisch und Koreanisch liest weiter das Gerät) und läuft mit 60 statt 24 Bildern pro Sekunde.
+- ABSAUFEN!: Im Online-Modus kommt der Film jetzt, sobald die Lobby steht (nach „An Bord gehen“ oder „Neue Crew gründen“), bei jeder neuen Lobby; Überspringen geht immer.
+
+## 3.275.0 – 2026-12-27
+
+### Neu
+- ABSAUFEN: Essen und Trinken. Popcorn vom Wagen (5 Bissen), Limo von der Theke (4 Schlucke) und in einer Halle eine Brezel vom Buffet (3 Bissen), alles kostenlos und ohne Alkohol. Wagen und Theke stehen jetzt auch am Hafen.
+
+### Verbessert
+- ABSAUFEN: Nach dem Hebel am Zahltag sagt ein Vollbild „Tag X ist vorbei!“ mit Rechnung, Rest und Tagesergebnis; die Statistik danach steht groß vor abgedunkeltem Hintergrund.
+
+### Behoben
+- ABSAUFEN: Das Bordblatt lässt sich mit Kreuz, „Weiter“ oder (am Handy) Tippen daneben schließen und kommt nicht wieder; die Daumenknöpfe liegen nicht mehr darüber.
+- ABSAUFEN: Der Muschel-Automat verrät das Ergebnis nicht mehr beim Hebelzug, und die Walzen laufen nicht mehr im Gleichschritt (dreimal dasselbe Bild). Die Gewinnchancen sind unverändert.
+
+## 3.274.0 – 2026-12-26
+
+### Behoben
+- ABSAUFEN: Die Schilder im Saal flackern nicht mehr. Die Lichterketten laufen weich statt hart an und aus.
+- ABSAUFEN: Die Tafeln mit den Gewinnchancen sitzen jetzt flach vorne an den Tischen, man kann nicht mehr hindurchlaufen. Auch Werkzeugkisten sind fest.
+- ABSAUFEN: Stühle, Kisten und andere lose Dinge liegen zu Rundenbeginn nicht mehr direkt vor einem Tisch.
+- ABSAUFEN: Mit Pfeiltasten oder Controller erreicht man beim Minenfeld jetzt auch die hinteren Klappen.
+
+### Verbessert
+- ABSAUFEN: Übersichtlichere Säle: ruhigerer Boden, weniger Wimpelketten, weniger Gäste und höchstens zwei Tischnamen gleichzeitig.
+
+## 3.273.2 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: Am Handy zeigt die Tagesabrechnung alle Momente, je eine Zeile. Beim Zahltag steckt die Gewinnliste nicht mehr halb hinter dem Fenster.
+
+## 3.273.1 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: Am Handy verdecken Meldungen nicht mehr die Gewinnliste. Am iPad ist beim Roulette der Knopf „ALLES“ ganz zu sehen.
+
+## 3.273.0 – 2026-12-26
+
+### Neu
+- ABSAUFEN!: Am Ende jeder Runde zeigt „Tag abgeschlossen“ für jede Person Plus oder Minus, den Verlauf der Runde, die größten Momente mit Uhrzeit und die Summen.
+
+### Behoben
+- ABSAUFEN!: Die Liste, wer wie viel gewonnen oder verloren hat, bleibt auch auf kleinen Bildschirmen beim Spielen am Tisch sichtbar.
+
+## 3.272.0 – 2026-12-26
+
+### Neu
+- ABSAUFEN!: Risikostufen Normal, Hoch und Extrem beim Anlegen einer Fahrt: höhere Höchsteinsätze und höhere Rechnungen, gleiche Gewinnchancen.
+- ABSAUFEN!: Jedes Spielzeug im Hafenviertel antwortet, und die Läden dort sind eingerichtet.
+
+### Verbessert
+- ABSAUFEN!: Beim Spielen schwenkt der Blick auf Gerät und Ergebnis. Anzeigen sind ganz im Bild, keine Gäste stehen davor.
+- ABSAUFEN!: Die vier Hallen sind auf Augenhöhe klar zu unterscheiden. Der Text der Enden ist besser lesbar.
+
+### Behoben
+- ABSAUFEN!: Der Korbwurf geht wirklich. Beim Szenenwechsel erscheint nicht mehr fälschlich „Verbindung weg“.
+
+## 3.271.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Zusammen spielen. Bis zu vier Personen bauen in einer Welt. Im Pausenmenü „Zusammen spielen“ wählen, Welt öffnen und den Code oder Link verschicken.
+- Gezeitenwerk: Mitspieler sind mit Namen und Mantelfarbe zu sehen, auch auf Kompass und Karte. Markierungen sieht jeder.
+- Gezeitenwerk: Der Gastgeber legt fest, wer abreißen darf, und kann Mitspieler entfernen. Die Welt und alle Rucksäcke werden bei ihm gespeichert.
+- Gezeitenwerk: Reißt die Verbindung ab, geht es nach kurzer Zeit am selben Ort weiter. Ohne Server erscheint eine klare Meldung, und allein läuft alles wie bisher.
+
+## 3.270.0 – 2026-12-26
+
+### Verbessert
+- Gezeitenwerk: Große Fabriken brauchen nur noch halb so viel Grafikleistung. Ferne Maschinen und Schatten werden sparsamer gezeichnet.
+
+### Behoben
+- Gezeitenwerk: Nach einem Wechsel der Grafikstufe baute sich das Bild endlos neu auf. Das konnte den Browser zum Absturz bringen.
+
+## 3.269.2 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: Die Zahltag-Tafel zieht die Rechnung nach dem Hebel nicht mehr ein zweites Mal ab. Übrig und nächste Rechnung bleiben richtig stehen.
+
+## 3.269.1 – 2026-12-26
+
+### Behoben
+- ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.
+- ABSAUFEN!: Am Handy passt das Einsatzfenster beim Krabbenrennen samt „Alles setzen“, eigenem Betrag und Tischlimit auf den Bildschirm.
+
+### Verbessert
+- ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken.
+
+## 3.269.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Jorun, Pim und das Echo sprechen ihre Funksprüche jetzt, auf Deutsch und Englisch. Untertitel bleiben; Lautstärke und Schalter stehen unter Einstellungen → Ton.
+- Gezeitenwerk: Jede Maschine klingt nach ihrem Material und schlägt genau dann, wenn sich das Teil bewegt. Anlaufen, Anhalten, Stau und Leerlauf sind zu hören.
+- Gezeitenwerk: Hallen, Höhlen und Unterwasser haben ihren eigenen Klang.
+
+### Verbessert
+- Gezeitenwerk: Die Musik hat zweite Themen, geht weich von Region zu Region über und wird in großen Fabriken lebendiger.
+- Gezeitenwerk: Der Ton übersteuert auch bei 500 Maschinen nicht mehr.
+
+## 3.268.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“.
+- Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um.
+- Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.
+- Gezeitenwerk: Händler tauschen jeden Tag drei Angebote.
+- Gezeitenwerk: Bei einer neuen Welt wählst du Vorkommen „fest“ oder „gemischt“. Der Start bleibt immer zu schaffen.
+
+## 3.267.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.
+- Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.
+- Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.
+
+### Verbessert
+- Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen.
+
+## 3.266.0 – 2026-12-26
+
+### Neu
+- Gezeitenwerk: Die Statistik zeigt deine Fabrik als Flussbild über 1 Minute, 10 Minuten oder 1 Stunde. „Zeigen“ führt dich in der Welt zum größten Engpass.
+- Gezeitenwerk: Stromnetze bekommen eigene Namen und eine Netzkarte. Kurz vor einer Überlast kommt eine Warnung.
+- Gezeitenwerk: Das Baumenü hat eine große drehbare Vorschau, eine Liste mit nötigen und vorhandenen Teilen und „Zuletzt gebaut“.
+- Gezeitenwerk: Eigene Bauansicht für Handys, hochkant und quer, mit großer Taste zum Hinstellen.
+
+### Verbessert
+- Gezeitenwerk: Alle Fenster im Stil einer Seekarte, mit größerer Schrift, besserem Kontrast und größeren Tasten auf Touch-Geräten.
+- Gezeitenwerk: Steht eine Maschine still, nennt ihr Fenster die Ursache und die Lösung und verfolgt die fehlende Ware bis zur Quelle.
+- Gezeitenwerk: Leere Fenster sagen dir, was du als Nächstes tun kannst.
+
+## 3.265.3 – 2026-12-26
+
+### Behoben
+- ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.
+- ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar.
+
+## 3.265.2 – 2026-12-25
+
+### Behoben
+- ABSAUFEN!: Nach gekürzten Beträgen wie „5 Mio.“ steht kein doppelter Punkt mehr.
+
+## 3.265.1 – 2026-12-25
+
+### Verbessert
+- ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.
+
+## 3.265.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jeder Tisch hat ein großes Wahrzeichen und eine Anzeige mit Faktor und möglichem Gewinn.
+- ABSAUFEN!: Vor dem Ergebnis schlägt ein Herz, bei großem Gewinn regnet es Chips und Gäste laufen herbei, bei großem Verlust hustet der Automat.
+- ABSAUFEN!: Zuschauer können auf den Tisch hauen.
+
+## 3.264.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.
+
+## 3.263.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.
+- ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.
+
+## 3.262.0 – 2026-12-25
+
+### Neu
+- ABSAUFEN!: Statt des leeren Anlegers gibt es ein begehbares Hafenviertel mit Häusern, Dächern, Gassen und Leuchtturm.
+- ABSAUFEN!: Im Viertel kann man angeln, Dosen abwerfen und mit vier Nachbarn reden. Möwen klauen Hüte.
+- ABSAUFEN!: Nach bezahlten Rechnungen schmückt sich das Viertel, und die Zeitung nennt eure Namen.
+
+## 3.261.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit.
+- Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot.
+- Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.
+- Gezeitenwerk: Die Schaltglocke schaltet nach einer einfachen Regel, zum Beispiel: Wenn das Lager voller als 80 % ist, geht der Kessel aus.
+- Gezeitenwerk: Werkhalle mit 24 neuen Teilen, darunter Hallenspanten, durchsichtige Glasdächer, Balkone, Schiebetüren und Lampen.
+
+### Verbessert
+- Gezeitenwerk: Stationen, Verteiler, Masten, Tore und alle Fahrzeuge haben eine neue, eigene Gestalt.
+
+## 3.260.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Bänder, Rohre und Gleise verlegst du weich, gerade oder rechtwinklig, Rohre auch am Boden entlang. Q wechselt die Form.
+- Gezeitenwerk: Teiler, Sammler und Weichen setzt du direkt in ein laufendes Band oder einen Lift.
+- Gezeitenwerk: Baupläne verbinden sich auf Wunsch mit passenden Anschlüssen in der Nähe. Du siehst die Verbindungen samt Kosten vorher.
+- Gezeitenwerk: Der Pegelmesser zeigt an Band, Lift oder Rohr Menge pro Minute, Auslastung und Verlauf.
+- Gezeitenwerk: U hält die Vorschau fest. Danach schiebst du sie in Schritten von 0,1, 0,5 oder 1 m.
+- Gezeitenwerk: Mit Umschalt wertest du eine ganze Strecke auf einmal auf, auch wieder rückgängig.
+
+### Verbessert
+- Gezeitenwerk: Reihen baust du in alle drei Richtungen, mit Anzahl und Gesamtkosten.
+- Gezeitenwerk: Beim Bauen siehst du Bestand, Strombedarf und freie Leistung. Passt etwas nicht, steht die Lösung dabei.
+- Gezeitenwerk: Schilder zeigen ihren Text jetzt in der Welt.
+- Gezeitenwerk: Am Handy gibt es große Tasten für Höhe, Festhalten, Schieben und Linienform.
+
+## 3.259.0 – 2026-12-25
+
+### Verbessert
+- ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.
+- ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.
+- ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.
+- ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt.
+
+### Behoben
+- ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.
+- ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.
+- ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten.
+
+## 3.258.0 – 2026-12-25
+
+### Neu
+- Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.
+- Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.
+- Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.
+- Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.
+- Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht.
+
+### Verbessert
+- Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab.
+
+### Behoben
+- Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur.
+
 ## 3.257.0 – 2026-12-25
 
 ### Neu

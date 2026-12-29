@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isSnack, SNACKS } from "../../shared/things";
 import nipplejs from "nipplejs";
 import { T } from "../i18n";
 import { setUi, useUi } from "../store";
@@ -31,6 +32,7 @@ export function Touch() {
         onPointerUp={(e) => { const t = tap.current; if (e.timeStamp - t.at < 450 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) game.world?.input.tapAt(e.clientX, e.clientY); }} />
       <div className="ab-touch" onContextMenu={(e) => e.preventDefault()}>
         <button type="button" className={`ab-t-use ${focus || carrying ? "ab-hot" : ""}`} aria-label={throwing ? T.touch.throw : T.touch.use} onPointerDown={() => (throwing ? act("throw") : game.world?.input.startUse())} onPointerUp={() => game.world?.input.endUse()} onPointerCancel={() => game.world?.input.endUse()}><Icon n={throwing ? "throw" : "hand"} size={36} /></button>
+        {isSnack(hand) && <button type="button" className="ab-t-tool" data-testid="consume" aria-label={SNACKS[hand].drink ? T.prompts.drink : T.prompts.eat} onPointerDown={() => act("useHand")}><Icon n={SNACKS[hand].drink ? "cup" : "bite"} size={26} /></button>}
         <button type="button" className="ab-t-jump" aria-label={T.touch.jump} {...hold("touchJump")}><Icon n="jump" size={28} /></button>
         <button type="button" className="ab-t-crouch" aria-label={T.touch.crouch} {...hold("touchCrouch")}><Icon n="crouch" size={26} /></button>
         {tool && <button type="button" className="ab-t-tool" aria-label={T.touch.item} onPointerDown={() => act("useHand")}><Icon n="check" size={26} /></button>}

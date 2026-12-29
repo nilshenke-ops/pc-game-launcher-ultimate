@@ -87,6 +87,8 @@ public sealed class TestClient
 
 public static class Fixtures
 {
+    [System.Runtime.CompilerServices.ModuleInitializer] internal static void NoRealUpdates() => Pgl.Core.Services.UpdateService.FirstCheck = System.Threading.Timeout.InfiniteTimeSpan;
+
     /// <summary>Repository root (the folder that contains protocol/).</summary>
     public static string RepoRoot
     {

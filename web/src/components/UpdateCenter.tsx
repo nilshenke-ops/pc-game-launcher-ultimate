@@ -165,7 +165,7 @@ export function PcUpdates() {
             {u.canInstall && u.official && (
               <Switch checked={!!u.autoInstall} disabled={!local} onChange={(v) => { client.call("settings.saveSecurity", { autoInstallUpdates: v }).then(() => { q.reload(); toast(v ? t("Updates werden künftig automatisch installiert.") : t("Updates werden nur noch nach deinem Tippen installiert."), "success"); }).catch((e) => toast((e as Error).message, "error")); }}
                 label={t("Updates automatisch installieren")}
-                hint={local ? t("Nach der täglichen Prüfung lädt der Begleiter ein neues, signiertes Update, installiert es (nicht während eines Spiels) und startet neu. Mit Wiederherstellungspunkt; stürzt die neue Version ab, kehrt der Update-Wächter zur alten zurück. So ist auch die Seite, die dein PC dem Handy zeigt, immer aktuell.") : t("Nur direkt am PC einstellbar (Sicherheit).")} />
+                hint={local ? t("Der Begleiter prüft alle zwei Stunden, lädt ein neues, signiertes Update und installiert es, sobald kein Spiel läuft und du das Fenster schließt oder gerade nicht benutzt. Mit Wiederherstellungspunkt; stürzt die neue Version ab, kehrt der Update-Wächter zur alten zurück.") : t("Nur direkt am PC einstellbar (Sicherheit).")} />
             )}
             {!local && <p className="tiny muted">{canInstall ? t("Prüfen, Herunterladen und Installieren geht auch von hier (nicht während eines Spiels). Zurücksetzen und „automatisch installieren“ nur direkt am PC (Sicherheit).") : t("Dieses Gerät darf nur prüfen und herunterladen. Installieren braucht das Recht „Admin“ oder den PC selbst.")}</p>}
             {!u.canInstall && <p className="tiny muted">{t("Automatisches Installieren kann nur der Windows-Begleiter. Sonst: neue EXE herunterladen, Begleiter beenden, Datei ersetzen, neu starten – deine Daten liegen getrennt im Datenordner.")}</p>}
@@ -238,10 +238,10 @@ export function UpdatePrompt() {
       <div className="stack">
         <p>{t("Installiert: v{c} · Neu: v{a}", { c: q.data!.current, a: v })}</p>
         <ChangeList changes={q.data!.available!.changes} />
-        <p className="tiny muted">{t("„Jetzt aktualisieren“ lädt die Datei herunter und prüft sie; danach bestätigst du die Installation. Nichts wird ohne deine Zustimmung installiert.")}</p>
+        <p className="tiny muted">{q.data!.autoInstall ? t("Du musst nichts tun: Das Update wird von selbst installiert, sobald du das Fenster schließt oder gerade nicht benutzt. „Jetzt aktualisieren“ macht es sofort.") : t("„Jetzt aktualisieren“ lädt die Datei herunter und prüft sie; danach bestätigst du die Installation. Nichts wird ohne deine Zustimmung installiert.")}</p>
         {q.data!.canInstall && q.data!.official && (
           <Switch checked={!!q.data!.autoInstall} onChange={(on) => { client.call("settings.saveSecurity", { autoInstallUpdates: on }).then(() => q.reload()).catch((e) => toast((e as Error).message, "error")); }}
-            label={t("Künftig automatisch aktualisieren")} hint={t("Neue signierte Updates werden dann nachts bzw. wenn kein Spiel läuft von selbst installiert. Jederzeit unter Updates ausschaltbar.")} />
+            label={t("Künftig automatisch aktualisieren")} hint={t("Neue signierte Updates werden von selbst installiert, wenn kein Spiel läuft und du das Fenster nicht benutzt. Jederzeit unter Updates ausschaltbar.")} />
         )}
       </div>
     </Modal>

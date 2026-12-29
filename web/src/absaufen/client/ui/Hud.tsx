@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { isSnack, SNACKS } from "../../shared/things";
 import { MARKS, ROUNDS, sectionOf, SONG, TIMING, type OfferId } from "../../shared/balance";
 import { questById, questInPercent } from "../../shared/quests";
-import { clock, featText, fmt, gameName, happyBonus, money, till, questText, short, T, taskText, thing } from "../i18n";
+import { clock, featText, fmt, gameName, happyBonus, money, till, questText, rewardText, short, T, taskText, thing } from "../i18n";
 import { useCaps, walkKeys } from "../keys";
 import { settings, useSettings } from "../settings";
-import { me, setUi, ui, useUi, walks } from "../store";
+import { canWatch, me, setUi, ui, useUi, walks } from "../store";
 import { game, send } from "../game";
 import { FLOOD } from "../../shared/balance";
 import { FINALE_Y, hallOf } from "../../shared/level";
@@ -149,14 +150,22 @@ function Captions() {
   return <ul className="ab-captions" data-testid="captions" aria-live="polite">{live.map((c) => <li key={c.id}>{c.side === -1 && <i>◄</i>}{c.side === 2 && <i>▼</i>}{c.text}{c.side === 1 && <i>►</i>}</li>)}</ul>;
 }
 
+/** Bubbles that burst one by one while the head is under water. */
+function Air() {
+  const air = useUi((u) => me(u)?.air);
+  if (air === undefined) return null;
+  return <div className={`ab-air ${air < 0.4 ? "ab-low" : ""}`} role="meter" aria-label={T.prompts.air} aria-valuenow={Math.round(air * 100)} aria-valuemin={0} aria-valuemax={100} data-testid="air"><b>{T.prompts.air}</b><span>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < Math.ceil(air * 6) ? "ab-on" : ""} />)}</span></div>;
+}
 function Prompt() {
   const u = useUi(), { focus, table, choreHold, carrying, overlay, touch, pad, locked, state } = u, cap = useCaps(), key = cap("use");
   if (!state || table || overlay !== "none" || state.ask?.to === u.you) return null;
+  if (me(u)?.out) return state.phase === "round" ? <p className="ab-prompt" data-testid="drowned"><b>{T.prompts.drowned}</b><span>{canWatch(u) ? T.prompts.drownedWatch : ""}</span></p> : null;
   if (u.down) return <p className="ab-prompt" data-testid="getup">{!touch && <kbd>{cap("jump")}</kbd>}<b>{T.prompts.getup}</b></p>;
   if (u.job) return <Job />;
   if (choreHold) return <ChoreBar />;
   if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
+  if (isSnack(u.hand) && !touch) return <p className="ab-prompt" data-testid="snack"><kbd>{focus ? cap("hand") : key}</kbd>{SNACKS[u.hand].drink ? T.prompts.drink : T.prompts.eat}<kbd>{cap("throw")}</kbd>{T.prompts.throw}{focus && <><kbd>{key}</kbd><b>{focus.label}</b></>}</p>;
   if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
   return (
@@ -240,7 +249,7 @@ export function FeatCard() {
   useEffect(() => { if (!id) return; const t = setTimeout(() => setUi({ feats: ui().feats.slice(1) }), 5200); return () => clearTimeout(t); }, [id]);
   if (!id) return null;
   const [name, text] = featText(id);
-  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p></div></div>;
+  return <div className="ab-feat" key={id} role="status" data-testid="feat" data-id={id}><Icon n="medal" size={44} /><div><small>{T.medals.got}</small><b>{name}</b><p>{text}</p><p className="ab-reward"><Icon n="star" size={18} />{fmt(T.medals.gotReward, { name: rewardText(id) })}</p></div></div>;
 }
 
 function Talking() { const l = useUi((u) => u.micLevel); return <p className="ab-talk" data-testid="talking"><Icon n="mic" size={22} />{T.hud.talk}<i style={{ transform: `scaleX(${0.08 + Math.min(1, l * 1.6) * 0.92})` }} /></p>; }
@@ -265,6 +274,7 @@ export function Hud() {
       {moving && overlay === "none" && !touch && <i className="ab-cross" aria-hidden="true" />}
       <Captions />
       <Prompt />
+      <Air />
       {moving && <Items />}
       {talking && <Talking />}
       {inGame && <Btn kind="quiet" className="ab-gear" aria-label={T.hud.settings} onClick={() => { game.world?.input.unlock(); setUi({ overlay: overlay === "menu" ? "none" : "menu" }); }}><Icon n="gear" size={28} /></Btn>}

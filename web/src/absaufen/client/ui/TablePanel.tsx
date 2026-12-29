@@ -56,7 +56,7 @@ function Betting({ s, t, you, more }: Props & { more: ReactNode }) {
       <Picks g={g} c={c} set={(x) => { setC(x); setSure(false); }} taken={many ? taken : []} />
       {free ? <p className="ab-happy">{fmt(T.table.free, { amount: Math.max(MIN_BET, t.limit || Math.round(s.bill * 0.6)) })}</p> : <>
         <div className="ab-steps" role="radiogroup" aria-label={T.table.bet}>
-          {chips.map((v, i) => <button key={v} type="button" role="radio" aria-checked={!all && wish === v && !own} disabled={v > cap} className={`ab-chip ab-chip-${i}`} data-testid={`chip-${i}`} onClick={() => choose(v)}><b>{money(v)}</b></button>)}
+          {chips.map((v, i) => <button key={v} type="button" role="radio" aria-checked={!all && wish === v && !own} disabled={v > cap} className={`ab-chip ab-chip-${i}`} data-testid={`chip-${i}`} onClick={() => choose(v)}><b className={money(v).length > 4 ? "ab-long" : undefined}>{money(v)}</b></button>)}
           <button type="button" role="radio" aria-checked={all} disabled={cap <= 0} className="ab-chip ab-chip-all" data-testid="chip-all" onClick={() => choose(cap, true)}><b className={T.table.all.length > 6 ? "ab-long" : undefined}>{T.table.all}</b><small>{money(cap)}</small></button>
         </div>
         <label className="ab-own"><span>{T.table.custom}</span><input inputMode="numeric" value={own} placeholder={String(wish)} data-testid="own" onChange={(e) => { const x = e.target.value.replace(/\D/g, "").slice(0, 15); setOwn(x); setAll(false); setSure(false); setWish(Number(x) || chips[0]); }} onKeyDown={(e) => { if (e.key === "Enter") place(); }} />

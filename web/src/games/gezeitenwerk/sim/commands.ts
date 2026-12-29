@@ -1,34 +1,43 @@
 // Everything a player can change goes through a command. That keeps the simulation repeatable (and ready for more players one day).
+import { membersOf } from "./flow";
 import { BUILD, MATERIALS, VEHICLES, type BuildDef } from "../data/buildings";
 import { ITEM_INDEX, ITEMS, isFluid, item } from "../data/items";
-import { REWARDS, RESEARCH, STAGES } from "../data/progress";
-import { HAND, RECIPE } from "../data/recipes";
+import { REWARDS, RESEARCH, STAGES, needs } from "../data/progress";
+import { PLACES } from "../data/riddles";
+import { offers } from "../data/trades";
+import { places } from "../world/landmarks";
+import { DAY } from "./env";
+import { CROPS, HAND, RECIPE, cropOf } from "../data/recipes";
 import { gone, yieldOf } from "../world/flora";
 import { regionAt, SIZE } from "../world/terrain";
 import { FLOOD, tideAt } from "./env";
-import { boxOf, isLine, makeTrack, overlap, portAt, portsOf, sharpness, track, turn, type Box } from "./geom";
+import { bodies, isLine, makeTrack, overlap, portAt, portsOf, sharpness, track, turn, type Box } from "./geom";
 import { add, count, fits, sort, take } from "./inventory";
 import { altChoice, bigOrder, recipeKnown, unlock } from "./progress";
 import type { Sim } from "./sim";
-import { surface } from "./transport";
-import type { Blueprint, Ent, Stop, Vehicle, Wire } from "./types";
+import { join, joints, layChain, sameTier, settle, split, strandCost } from "./lay";
+import { rebind, TIDES } from "./rules";
+import { defOf, nearestOn, newWay, surface } from "./transport";
+import type { Blueprint, Ent, Rule, Stop, TideRule, Vehicle, Wire } from "./types";
 
 /** end of a line: attached to a port, or free in the world. a = direction of travel in degrees */
 export interface End { e?: number; q?: number; x: number; y: number; z: number; a: number }
 export type Cmd =
   | { t: "build"; def: string; x: number; y: number; z: number; rot: number; mat?: number; col?: number; node?: number; like?: Partial<Ent> }
-  | { t: "line"; def: string; a: End; b: End; col?: number }
+  | { t: "line"; def: string; a: End; b: End; col?: number } | { t: "chain"; def: string; pts: End[]; col?: number } | { t: "split"; id: number; def: string; s: number } | { t: "upgradeMany"; ids: number[]; def: string }
   | { t: "wire"; a: number; ap: number; b: number; bp: number } | { t: "unwire"; id: number } | { t: "remove"; id: number; undo?: boolean } | { t: "removeMany"; ids: number[]; undo?: boolean } | { t: "upgrade"; id: number; def: string }
   | { t: "move"; id: number; x: number; y: number; z: number; rot: number; undo?: boolean }
-  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name"; v: unknown; port?: number }
+  | { t: "set"; id: number; key: "rec" | "on" | "tempo" | "flt" | "prio" | "text" | "open" | "closed" | "donate" | "set" | "name" | "net" | "tide" | "rule" | "crop"; v: unknown; port?: number }
   | { t: "paint"; id: number; col: number } | { t: "seal"; id: number } | { t: "crank"; id: number; s: number } | { t: "fuse"; id: number }
   | { t: "put"; id: number; item: string; n: number } | { t: "take"; id: number; item: string; n: number } | { t: "slot"; from: number; to: number; half?: boolean } | { t: "sort" } | { t: "trash"; slot: number } | { t: "bar"; i: number; v: string | null }
   | { t: "craft"; id: string; n: number } | { t: "gain"; item: string; n: number; stat?: string } | { t: "eat"; item: string; n: number }
   | { t: "deliver" } | { t: "tower"; i: number } | { t: "donate"; item: string; n: number } | { t: "research"; id: string } | { t: "alt"; id: string }
-  | { t: "find"; kind: "bottles" | "wrecks" | "views" | "ruins" | "pages"; id: number } | { t: "plant"; key: string } | { t: "buoy"; id: number } | { t: "tame" } | { t: "finale"; sound: number; color: string }
-  | { t: "paste"; bp: Blueprint; x: number; y: number; z: number; rot: number } | { t: "restore"; ents: Ent[]; wires: Wire[] } | { t: "bp"; bp: Blueprint } | { t: "bpdel"; i: number }
-  | { t: "buyVehicle"; at: number } | { t: "vehicle"; id: number; v: Partial<Pick<Vehicle, "name" | "on" | "path" | "stops" | "cur" | "state" | "x" | "y" | "z" | "rot" | "dist">> } | { t: "sellVehicle"; id: number }
+  | { t: "find"; kind: "bottles" | "wrecks" | "views" | "ruins" | "pages" | "places"; id: number } | { t: "trade"; tower: number; k: number } | { t: "plant"; key: string } | { t: "buoy"; id: number } | { t: "tame" } | { t: "finale"; sound: number; color: string }
+  | { t: "paste"; bp: Blueprint; x: number; y: number; z: number; rot: number; /** connects open ends with what stands nearby */ join?: boolean } | { t: "restore"; ents: Ent[]; wires: Wire[] } | { t: "bp"; bp: Blueprint } | { t: "bpdel"; i: number }
+  | { t: "buyVehicle"; at: number; kind?: string } | { t: "vehicle"; id: number; v: Partial<Pick<Vehicle, "name" | "on" | "path" | "stops" | "cur" | "state" | "x" | "y" | "z" | "rot" | "dist">> } | { t: "sellVehicle"; id: number }
   | { t: "marker"; x: number; z: number; name: string } | { t: "unmark"; i: number } | { t: "weather"; id?: string } | { t: "faint" };
+/** carries out a command here or through the host; the answer may take a moment */
+export type Runner = (c: Cmd, done?: (r: Res) => void) => void;
 export interface Res { ok: boolean; why?: string; id?: number; ids?: number[] }
 const no = (why: string): Res => ({ ok: false, why });
 const yes: Res = { ok: true };
@@ -43,19 +52,21 @@ const solid = (d: BuildDef) => d.solid !== false && !isLine(d) && d.kind !== "po
 const thin = (d: BuildDef) => d.w < 0.5 || d.d < 0.5;
 
 export function collides(sim: Sim, def: BuildDef, x: number, y: number, z: number, rot: number, skip?: Set<number>): Ent | null {
-  if (!solid(def)) return null; const box = boxOf(def, x, y, z, rot), r = Math.hypot(def.w, def.d) / 2 + 12;
-  for (const e of sim.near(x, z, r)) { if (skip?.has(e.id)) continue; const d = BUILD[e.def]; if (!solid(d)) continue; const s = thin(d) || thin(def) ? 0.45 : d.deck && def.deck ? 0.3 : 0.12; let o: Box = boxOf(d, e.x, e.y, e.z, e.rot); if (thin(d) && thin(def)) { if (Math.hypot(e.x - x, e.z - z) > 0.5 || Math.abs(e.y - y) > 1 || Math.abs(((e.rot - rot + 540) % 180)) > 20 && Math.abs(((e.rot - rot + 540) % 180)) < 160) continue; return e; } if (d.kind === "ramp" || def.kind === "ramp") o = { ...o, y0: o.y0 + 0.2 }; if (overlap(box, o, s)) return e; }
+  if (!solid(def)) return null; const mine = bodies(def, x, y, z, rot), r = Math.hypot(def.w, def.d) / 2 + 12;
+  for (const e of sim.near(x, z, r)) { if (skip?.has(e.id)) continue; const d = BUILD[e.def]; if (!solid(d)) continue; const s = thin(d) || thin(def) ? 0.45 : d.deck && def.deck ? 0.3 : 0.12; if (thin(d) && thin(def)) { if (d !== def && (d.boxes || def.boxes)) continue; if (Math.hypot(e.x - x, e.z - z) > 0.5 || Math.abs(e.y - y) > 1 || Math.abs(((e.rot - rot + 540) % 180)) > 20 && Math.abs(((e.rot - rot + 540) % 180)) < 160) continue; return e; } for (let o of bodies(d, e.x, e.y, e.z, e.rot)) { if (d.kind === "ramp" || def.kind === "ramp") o = { ...o, y0: o.y0 + 0.2 }; if (d.slope || def.slope || (d.roof && def.roof)) o = { ...o, y0: o.y0 + 0.3 }; if (mine.some((b: Box) => overlap(b, o, s))) return e; } }
   return null;
 }
+/** is there something to hang a lamp from? */
+function ceiling(sim: Sim, x: number, y: number, z: number) { for (const e of sim.near(x, z, 9)) { const d = BUILD[e.def]; if (isLine(d) || y < e.y - 0.4 || y > e.y + d.h + 0.4) continue; const [lx, lz] = turn(x - e.x, z - e.z, -e.rot); if (Math.abs(lx) > d.w / 2 + 0.3 || Math.abs(lz) > d.d / 2 + 0.3) continue; const Y = d.kind === "ramp" ? e.y + d.h * Math.max(0, Math.min(1, 0.5 + lz / d.d)) : null; if (Y !== null ? Math.abs(Y - y) < 0.8 : bodies(d, e.x, e.y, e.z, e.rot).some((b) => Math.abs(b.y0 - y) < 0.4)) return true; } return false; }
 /** why something cannot stand here; null when all is well */
 export function checkBuild(sim: Sim, c: Extract<Cmd, { t: "build" }>, skip?: Set<number>, costFree = false): string | null {
   const d = BUILD[c.def]; if (!d || isLine(d)) return "unknown"; if (!sim.has(d.id) && !costFree) return "locked"; if (!inside(c.x, c.z)) return "edge";
   if (d.kind === "extractor") { const n = c.node === undefined ? undefined : sim.geo.sites.nodes[c.node]; if (!n || !d.accepts!.includes(n.item) || Math.hypot(n.x - c.x, n.z - c.z) > 1) return "node"; }
   const [lo, hi] = groundSpan(sim, d.w, d.d, c.x, c.z, c.rot);
   if (c.y < lo - 1.5 && d.kind !== "dike") return "buried";
-  if (!d.deck && d.cat !== "architektur" && d.id !== "bandstuetze" && d.id !== "wandhaken") { const top = surface(sim, c.x, c.z, c.y + 0.6), onDeck = top > sim.groundAt(c.x, c.z) + 0.05 && Math.abs(top - c.y) < 0.35; if (!onDeck) { if (hi - lo > Math.max(2.6, d.w * 0.4)) return "uneven"; if (c.y > hi + 0.8) return "floating"; } }
-  if (d.id === "tidenrad" && lo > 2.5) return "needtide"; if (d.id === "windsegel" && c.y < FLOOD) return "needair"; if (d.kind === "harbor") { const [fx, fz] = turn(0, 16, c.rot); if (sim.groundAt(c.x + fx, c.z + fz) > FLOOD - 1.6) return "needwater"; if (c.y > 5) return "needwater"; }
-  if (d.kind === "drain" && !sim.basins.pool(c.x, c.z).length) return "needbasin"; if (d.kind === "garden" && c.y > 24) return "needtide";
+  if (!d.deck && d.cat !== "architektur" && d.id !== "bandstuetze" && d.id !== "wandhaken" && d.kind !== "meter") { const top = surface(sim, c.x, c.z, c.y + 0.6), onDeck = top > sim.groundAt(c.x, c.z) + 0.05 && Math.abs(top - c.y) < 0.35; if (!onDeck) { if (hi - lo > Math.max(2.6, d.w * 0.4)) return "uneven"; if (c.y > hi + 0.8) return "floating"; } }
+  if (d.kind === "meter" && !sim.lineNear(c.x, c.y, c.z)) return "needline"; if (d.id === "tidenrad" && lo > 2.5) return "needtide"; if (d.id === "windsegel" && c.y < FLOOD) return "needair"; if (d.kind === "harbor") { const [fx, fz] = turn(0, 16, c.rot); if (sim.groundAt(c.x + fx, c.z + fz) > FLOOD - 1.6) return "needwater"; if (c.y > 5) return "needwater"; }
+  if (d.id === "haengelampe" && !ceiling(sim, c.x, c.y + d.h, c.z)) return "needceiling"; if (d.kind === "drain" && !sim.basins.pool(c.x, c.z).length) return "needbasin"; if (d.kind === "garden" && c.y > 24) return "needtide";
   if (collides(sim, d, c.x, c.y, c.z, c.rot, skip)) return "blocked";
   if (!costFree && lacks(sim, sim.cost(d, c.mat)).length) return "cost"; return null;
 }
@@ -82,7 +93,7 @@ function openUp(sim: Sim, e: Ent, undo: boolean) {
   const cut = sim.g.prog.plants, open = sim.cover.del(e); for (const k of open) if (cut[k] !== undefined && cut[k] >= 0) cut[k] = sim.sec;
   if (undo) for (const [k, i, n] of e.cl ?? []) { if (!open.includes(k) || (i && lacks(sim, [[i, n]]).length)) continue; if (i) pay(sim, [[i, n]]); delete cut[k]; } delete e.cl;
 }
-function insert(sim: Sim, e: Ent) { const d = BUILD[e.def]; sim.ents.set(e.id, e); sim.g.ents.push(e); sim.gridAdd(e); clearFor(sim, e); sim.dirty(d); }
+export function insert(sim: Sim, e: Ent) { const d = BUILD[e.def]; sim.ents.set(e.id, e); sim.g.ents.push(e); sim.gridAdd(e); clearFor(sim, e); sim.dirty(d); }
 export function dropEnt(sim: Sim, e: Ent, undo = false) {
   openUp(sim, e, undo);  const d = BUILD[e.def]; if (d.kind === "pipe" || d.kind === "pipex" || d.kind === "tank") sim.flushPipes();
   e.links?.forEach((l) => { if (!l) return; const o = sim.ents.get(l[0]); if (o?.links) o.links[l[1]] = null; if (o) sim.dirty(BUILD[o.def]); });
@@ -110,10 +121,10 @@ export function checkWire(sim: Sim, a: number, ap: number, b: number, bp: number
 
 function place(sim: Sim, ents: Ent[], wires: Wire[], at: { x: number; y: number; z: number; rot: number } | null): Res {
   // tables: old id -> new id
-  const map = new Map<number, number>(), out: Ent[] = [], cost = new Map<string, number>(), rot = at?.rot ?? 0;
+  const map = new Map<number, number>(), out: Ent[] = [], cost = new Map<string, number>();
   for (const o of ents) {
-    const e: Ent = JSON.parse(JSON.stringify(o)); map.set(o.id, sim.g.next); e.id = sim.g.next++; const d = BUILD[e.def]; if (!d) return no("unknown"); if (at && !sim.has(d.id)) return no("locked");
-    if (at) { const t = (x: number, z: number): [number, number] => { const [u, v] = turn(x, z, rot); return [Math.round((u + at.x) * 100) / 100, Math.round((v + at.z) * 100) / 100]; }; if (e.p) { [e.p[0], e.p[2]] = t(e.p[0], e.p[2]); [e.p[3], e.p[5]] = t(e.p[3], e.p[5]); e.p[1] += at.y; e.p[4] += at.y; e.a0! += rot; e.a1! += rot; e.x = e.p[0]; e.y = e.p[1]; e.z = e.p[2]; } else { [e.x, e.z] = t(e.x, e.z); e.y += at.y; e.rot = (e.rot + rot + 360) % 360; }
+    const e: Ent = at ? settle(o, at) : JSON.parse(JSON.stringify(o)); map.set(o.id, sim.g.next); e.id = sim.g.next++; const d = BUILD[e.def]; if (!d) return no("unknown"); if (at && !sim.has(d.id)) return no("locked");
+    if (at) {
       delete e.node; if (d.kind === "extractor") { const n = sim.geo.sites.nodes.find((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.5 && d.accepts!.includes(q.item)); if (!n) return no("node"); e.node = n.id; } }
     const c = sim.cost(d, e.mat, e.len ?? 0); e.paid = c; if (e.sealed && !sim.free) cost.set("druckgehaeuse", (cost.get("druckgehaeuse") ?? 0) + 2); for (const [k, n] of c) cost.set(k, (cost.get(k) ?? 0) + n); out.push(e);
   }
@@ -122,7 +133,7 @@ function place(sim: Sim, ents: Ent[], wires: Wire[], at: { x: number; y: number;
   for (const e of out) { e.links = e.links?.map((l) => { if (!l) return null; const m = map.get(l[0]); if (m !== undefined) return [m, l[1]]; const o = sim.ents.get(l[0]); return !at && o && sim.portFree(o, l[1]) ? l : null; }); insert(sim, e); }
   for (const e of out) e.links?.forEach((l, i) => { if (!l) return; const o = sim.ents.get(l[0]); if (o) { o.links ??= []; o.links[l[1]] = [e.id, i]; sim.dirty(BUILD[o.def]); } });
   for (const w of wires) { const a = map.get(w.a) ?? (at ? undefined : w.a), b = map.get(w.b) ?? (at ? undefined : w.b); if (a !== undefined && b !== undefined && sim.ents.has(a) && sim.ents.has(b)) sim.g.wires.push({ ...w, id: sim.g.next++, a, b }); }
-  sim.powerDirty = true; sim.stat("built", out.length); return { ok: true, ids: out.map((e) => e.id) };
+  rebind(at ? out : sim.ents.values(), map, !at); sim.powerDirty = true; sim.stat("built", out.length); return { ok: true, ids: out.map((e) => e.id) };
 }
 /** cuts a selection out as a blueprint around its middle */
 export function capture(sim: Sim, ids: number[], name: string): Blueprint | null {
@@ -138,7 +149,7 @@ export function exec(sim: Sim, c: Cmd): Res {
     case "build": {
       const d = BUILD[c.def]; if (d?.kind === "extractor") { const old = [...sim.ents.values()].find((e) => e.node === c.node && BUILD[e.def].kind === "extractor"); if (old) return old.def === c.def ? no("blocked") : exec(sim, { t: "upgrade", id: old.id, def: c.def }); }
       const why = checkBuild(sim, c); if (why) return no(why); const cost = sim.cost(d, c.mat); pay(sim, cost); const e = make(sim, d, c.x, c.y, c.z, c.rot); e.paid = cost; if (c.mat) e.mat = c.mat; if (c.col !== undefined) e.col = c.col; if (c.node !== undefined) e.node = c.node; if (d.kind === "garden" || d.kind === "extractor") e.tempo = 1;
-      if (c.like) for (const k of ["rec", "tempo", "flt", "on", "prio", "text", "set"] as const) if (c.like[k] !== undefined) (e as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(c.like[k])); if (e.rec && !recipeKnown(sim, e.rec)) delete e.rec;
+      if (c.like) for (const k of ["rec", "crop", "tempo", "flt", "on", "prio", "text", "set"] as const) if (c.like[k] !== undefined) (e as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(c.like[k])); if (e.rec && !recipeKnown(sim, e.rec)) delete e.rec;
       insert(sim, e); sim.stat("built"); sim.stat(`b:${d.id}`); sim.ev("built", { id: e.id, x: e.x, y: e.y, z: e.z, key: d.id }); return { ok: true, id: e.id };
     }
     case "line": {
@@ -146,6 +157,8 @@ export function exec(sim: Sim, c: Cmd): Res {
       if (d.kind === "pipe") sim.flushPipes(); insert(sim, e); if (d.kind !== "rail") { if (c.a.e !== undefined) { const o = E(c.a.e)!; sim.link(e, 0, o, c.a.q!); sim.dirty(BUILD[o.def]); } if (c.b.e !== undefined) { const o = E(c.b.e)!; sim.link(e, 1, o, c.b.q!); sim.dirty(BUILD[o.def]); } }
       sim.stat("built"); sim.stat(`b:${d.id}`); sim.ev("built", { id: e.id, x: (c.a.x + c.b.x) / 2, y: c.a.y, z: (c.a.z + c.b.z) / 2, key: d.id }); return { ok: true, id: e.id };
     }
+    case "chain": return layChain(sim, c, exec); case "split": return split(sim, c);
+    case "upgradeMany": { const d = BUILD[c.def], l = c.ids.map((i) => E(i)).filter((e): e is Ent => !!e?.p && !!sameTier(e, d)); if (!l.length) return no("nothing"); if (l.some((e) => !sim.has(sameTier(e, d)!))) return no("locked"); if (lacks(sim, strandCost(sim, l, d)).length) return no("cost"); const ids: number[] = []; for (const e of l) if (exec(sim, { t: "upgrade", id: e.id, def: sameTier(e, d)! }).ok) ids.push(e.id); return ids.length ? { ok: true, id: ids[0], ids } : no("cost"); }
     case "wire": { const why = checkWire(sim, c.a, c.ap, c.b, c.bp); if (why) return no(why); const cost: [string, number][] = sim.free ? [] : [["draht", 1]]; if (lacks(sim, cost).length) return no("cost"); pay(sim, cost); const id = g.next++; g.wires.push({ id, a: c.a, ap: c.ap, b: c.b, bp: c.bp }); sim.powerDirty = true; sim.stat("b:wire"); const e = E(c.b)!; sim.ev("built", { x: e.x, y: e.y, z: e.z, key: "wire" }); return { ok: true, id }; }
     case "unwire": { const i = g.wires.findIndex((w) => w.id === c.id); if (i < 0) return no("unknown"); g.wires.splice(i, 1); if (!sim.free) sim.give("draht", 1); sim.powerDirty = true; return yes; }
     case "remove": { const e = E(c.id); if (!e) return no("unknown"); dropEnt(sim, e, c.undo); refund(sim, e); for (const v of g.vehicles.filter((v) => v.home === e.id && v.stops.length <= 1)) exec(sim, { t: "sellVehicle", id: v.id }); sim.ev("removed", { x: e.x, y: e.y, z: e.z, key: e.def }); return yes; }
@@ -162,6 +175,9 @@ export function exec(sim: Sim, c: Cmd): Res {
         case "rec": { const r = RECIPE[c.v as string]; if (!r || r.machine !== d.machine || !recipeKnown(sim, r.id)) return no("locked"); if (e.rec === r.id) return yes; for (const s of [e.inp, e.out]) if (s) { for (const k in s) if (!isFluid(k)) sim.give(k, Math.floor(s[k])); } e.inp = {}; e.out = {}; e.prog = 0; e.rec = r.id; sim.stat("recset"); return yes; }
         case "tempo": e.tempo = Math.max(0.25, Math.min(sim.free ? 2 : 1 + sim.effect("tempo"), Number(c.v) || 1)); return yes; case "on": e.on = !!c.v; return yes; case "prio": e.prio = Math.max(1, Math.min(8, Number(c.v) || 1)); return yes; case "set": e.set = Math.max(0, Math.min(1, Number(c.v))); return yes;
         case "flt": e.flt ??= []; for (let i = 0; i < c.port!; i++) e.flt[i] ??= "*"; e.flt[c.port!] = String(c.v); return yes; case "text": e.text = String(c.v).slice(0, 80); return yes; case "name": e.name = String(c.v).slice(0, 40); return yes; case "donate": e.donate = !!c.v; return yes;
+        case "crop": { const v = String(c.v); if (d.kind !== "garden" || !Object.hasOwn(CROPS, v)) return no("locked"); if (cropOf(e) === v) return yes; for (const k in e.out) sim.give(k, Math.floor(e.out[k])); e.out = {}; e.acc = 0; e.crop = v; return yes; }
+        case "net": { const n = sim.netOf(e, 0) ?? sim.netOf(e, 1), v = String(c.v).trim().slice(0, 24); if (!n) return no("unknown"); for (const q of membersOf(n)) q.net = v || undefined; return yes; }
+        case "tide": e.tide = TIDES.includes(c.v as TideRule) ? (c.v as TideRule) : undefined; return yes; case "rule": { const r = c.v as Rule; e.rule = { src: r.src, tide: TIDES.includes(r.tide!) ? r.tide : undefined, op: r.op === "<" ? "<" : ">", val: Math.max(0, Math.min(100, Math.round(Number(r.val) || 0))), dst: r.dst, act: r.act === "aus" ? "aus" : "an" }; return yes; }
         case "open": e.open = !!c.v; if (d.kind === "dike") sim.wallsDirty = true; sim.ev("gate", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes; case "closed": e.closed = !!c.v; e.shed = false; sim.powerDirty = true; sim.ev("switch", { id: e.id, x: e.x, y: e.y, z: e.z }); return yes;
       } return no("unknown");
     }
@@ -177,23 +193,24 @@ export function exec(sim: Sim, c: Cmd): Res {
     case "gain": { const left = add(inv, c.item, c.n); if (left === c.n) return no("bagfull"); if (c.stat) sim.stat(c.stat, c.n - left); return { ok: true, id: c.n - left }; }
     case "eat": return take(inv, c.item, c.n) === c.n ? yes : no("cost");
     case "deliver": { let n = 0; for (const s of [...inv]) if (s && item(s.i).kind !== "gear") { const k = sim.deliver(s.i, count(inv, s.i)); if (k > 0) { take(inv, s.i, k); n += k; } } return n ? { ok: true, id: n } : no("nothing"); }
-    case "tower": { const st = STAGES[p.stage]?.tower; if (!st || st.index !== c.i || p.towers[c.i]) return no("later"); let n = 0; for (const [k, need] of st.items) { const have = p.tower[k] ?? 0, m = Math.min(need - have, count(inv, k)); if (m > 0) { take(inv, k, m); p.tower[k] = have + m; n += m; } } const done = st.items.every(([k, need]) => (p.tower[k] ?? 0) >= need); if (done) { p.towers[c.i] = true; p.tower = {}; const t = sim.geo.sites.towers[c.i]; sim.ev("tower", { n: c.i, x: t.x, y: t.y, z: t.z }); } return n || done ? { ok: true, id: n } : no("nothing"); }
+    case "tower": { const st = STAGES[p.stage]?.tower; if (!st || st.index !== c.i || p.towers[c.i]) return no("later"); let n = 0; const want = needs(p, st); for (const [k, need] of want) { const have = p.tower[k] ?? 0, m = Math.min(need - have, count(inv, k)); if (m > 0) { take(inv, k, m); p.tower[k] = have + m; n += m; } } const done = want.every(([k, need]) => (p.tower[k] ?? 0) >= need); if (done) { p.towers[c.i] = true; sim.court(c.i); p.tower = {}; const t = sim.geo.sites.towers[c.i]; sim.ev("tower", { n: c.i, x: t.x, y: t.y, z: t.z }); } return n || done ? { ok: true, id: n } : no("nothing"); }
     case "donate": { const n = take(inv, c.item, c.n); if (!n) return no("nothing"); sim.donate(c.item, n); for (const r of REWARDS) if (p.donated >= r.value) unlock(sim, [r.unlock]); return yes; }
-    case "research": { const r = RESEARCH.find((q) => q.id === c.id); if (!r || p.research.includes(r.id) || (r.need && !p.research.includes(r.need))) return no("locked"); const cost = sim.free ? [] : r.cost; if (lacks(sim, cost).length) return no("cost"); pay(sim, cost); p.research.push(r.id); sim.refreshFx(); if (r.effect.slots) for (let i = 0; i < r.effect.slots; i++) inv.push(null); sim.ev("research", { key: r.id }); return yes; }
+    case "research": { const r = RESEARCH.find((q) => q.id === c.id); if (!r || p.research.includes(r.id) || (r.need && !p.research.includes(r.need))) return no("locked"); const cost = sim.free ? [] : r.cost; if (lacks(sim, cost).length) return no("cost"); pay(sim, cost); p.research.push(r.id); sim.refreshFx(); if (r.effect.slots) for (const q of sim.people()) for (let i = 0; i < r.effect.slots; i++) q.inv.push(null); sim.ev("research", { key: r.id }); return yes; }
     case "alt": { if (!p.altChoice?.includes(c.id)) return no("locked"); p.alts.push(c.id); p.altCredit--; p.altChoice = p.altCredit > 0 ? altChoice(sim) : null; sim.ev("unlock", { key: `r:${c.id}` }); return yes; }
-    case "find": { const l = p[c.kind]; if (l.includes(c.id)) return no("taken"); l.push(c.id); if (c.kind === "bottles") { add(inv, "flaschenpost", 1); if (l.length % 3 === 0) { p.altCredit++; p.altChoice ??= altChoice(sim); } } else if (c.kind === "wrecks") { sim.give("wrackteil", 3 + (c.id % 3)); const loot = ["blech", "stab", "draht", "gehaeuse", "zahnrad", "spule", "laufwerk"][c.id % 7]; sim.give(loot, loot === "laufwerk" ? 2 : loot === "gehaeuse" || loot === "spule" ? 6 : 25); if (c.id % 2) sim.give("perle", 1); } else if (c.kind === "ruins") sim.give("perle", 5); else if (c.kind === "views") sim.give("perle", 2); sim.ev("found", { key: c.kind, n: c.id }); return yes; }
+    case "find": { const l = p[c.kind]; if (l.includes(c.id)) return no("taken"); if (c.kind === "places") { const q = places(sim.geo).find((o) => o.id === c.id); if (!q) return no("unknown"); if (sim.waterAt(q.x, q.z) > q.y + 0.3) return no("wet"); for (const [k, n] of PLACES[c.id].gift) sim.give(k, n); } l.push(c.id); if (c.kind === "bottles") { add(inv, "flaschenpost", 1); if (l.length % 3 === 0) { p.altCredit++; p.altChoice ??= altChoice(sim); } } else if (c.kind === "wrecks") { sim.give("wrackteil", 3 + (c.id % 3)); const loot = ["blech", "stab", "draht", "gehaeuse", "zahnrad", "spule", "laufwerk"][c.id % 7]; sim.give(loot, loot === "laufwerk" ? 2 : loot === "gehaeuse" || loot === "spule" ? 6 : 25); if (c.id % 2) sim.give("perle", 1); } else if (c.kind === "ruins") sim.give("perle", 5); else if (c.kind === "views") sim.give("perle", 2); sim.ev("found", { key: c.kind, n: c.id }); return yes; }
+    case "trade": { const day = Math.floor(sim.sec / DAY), o = p.towers[c.tower] && offers(c.tower, day)[c.k], key = `${c.tower}.${c.k}`; if (!o) return no("later"); if (p.trades?.day !== day) p.trades = { day, done: [] }; if (p.trades.done.includes(key)) return no("sold"); if (lacks(sim, [o.pay]).length) return no("cost"); pay(sim, [o.pay]); sim.give(...o.get); p.trades.done.push(key); sim.stat("trades"); return yes; }
     case "plant": p.plants[c.key] = Math.round(sim.sec); return yes;
     case "buoy": { const i = g.buoys.findIndex((b) => b.id === c.id); if (i < 0) return no("unknown"); const b = g.buoys[i]; b.inv = b.inv.filter((s) => { s.n = add(inv, s.i, s.n); return s.n > 0; }); if (!b.inv.length) g.buoys.splice(i, 1); return b.inv.length ? no("bagfull") : yes; }
     case "tame": p.tamed++; sim.ev("tamed"); return yes;
     case "finale": if (!p.towers[4] || p.finale) return no("later"); p.finale = { sound: c.sound, color: c.color }; p.endless = bigOrder(sim, 1); sim.statMax("finale", 1); sim.ev("finale"); return yes;
-    case "paste": return place(sim, c.bp.ents, c.bp.wires, c); case "restore": return place(sim, c.ents, c.wires, null);
+    case "paste": { const l = c.join ? joints(sim, c.bp, c) : [], r = place(sim, c.bp.ents, c.bp.wires, c); return r.ok ? { ...r, ids: [...r.ids!, ...join(sim, l, r.ids!, exec)] } : r; } case "restore": return place(sim, c.ents, c.wires, null);
     case "bp": g.blueprints.push(c.bp); sim.stat("blueprints"); return yes; case "bpdel": g.blueprints.splice(c.i, 1); return yes;
     case "buyVehicle": {
-      const s = E(c.at); if (!s) return no("unknown"); const vd = Object.values(VEHICLES).find((v) => v.need === s.def); if (!vd || !sim.has(`v:${vd.id}`)) return no("locked"); const cost = sim.free ? [] : vd.cost.map(([k, n]) => [k, Math.ceil(n * g.opt.buildCost)] as [string, number]); if (lacks(sim, cost).length) return no("cost"); pay(sim, cost);
-      const n = g.vehicles.filter((v) => v.kind === vd.id).length + 1, [ox, oz] = vd.id === "wagen" ? turn(0, 9, s.rot) : [0, 0]; const v: Vehicle = { id: g.next++, kind: vd.id, name: `${n}`, x: s.x + ox, y: s.y, z: s.z + oz, rot: s.rot, pitch: 0, inv: {}, stops: [{ ent: s.id, mode: "auto", wait: 15 }], cur: 0, on: false, state: "halt", wait: 0, dist: 0, speed: 0, home: s.id, ch: 1 }; if (vd.id === "wagen") v.y = surface(sim, v.x, v.z); g.vehicles.push(v); sim.ev("built", { x: v.x, y: v.y, z: v.z, key: vd.id }); return { ok: true, id: v.id };
+      const s = E(c.at); if (!s) return no("unknown"); const vd = Object.values(VEHICLES).find((v) => v.need === s.def && (!c.kind || v.id === c.kind)); if (!vd || !sim.has(`v:${vd.id}`)) return no("locked"); const cost = sim.free ? [] : vd.cost.map(([k, n]) => [k, Math.ceil(n * g.opt.buildCost)] as [string, number]); if (lacks(sim, cost).length) return no("cost"); pay(sim, cost);
+      const n = g.vehicles.filter((v) => defOf(v) === vd).length + 1, cart = vd.need === "wagenstation", [ox, oz] = cart ? turn(0, 9, s.rot) : [0, 0]; const v: Vehicle = { id: g.next++, kind: vd.id === "tankwagen" ? "wagen" : vd.id, ...(vd.volume && cart ? { tank: true } : {}), name: `${n}`, x: s.x + ox, y: s.y, z: s.z + oz, rot: s.rot, pitch: 0, inv: {}, stops: [{ ent: s.id, mode: "auto", wait: 15 }], cur: 0, on: false, state: "halt", wait: 0, dist: 0, speed: 0, home: s.id, ch: 1 }; if (cart) v.y = surface(sim, v.x, v.z); g.vehicles.push(v); sim.ev("built", { x: v.x, y: v.y, z: v.z, key: vd.id }); return { ok: true, id: v.id };
     }
-    case "vehicle": { const v = g.vehicles.find((q) => q.id === c.id); if (!v) return no("unknown"); if (c.v.stops) c.v.stops = (c.v.stops as Stop[]).filter((s) => sim.ents.has(s.ent)); Object.assign(v, c.v); if (c.v.on) { if (v.state === "halt") v.state = "fahrt"; } if (c.v.stops) { v.cur = 0; v.route = undefined; v.dist = v.kind === "wagen" ? v.dist : 0; } return yes; }
-    case "sellVehicle": { const i = g.vehicles.findIndex((q) => q.id === c.id); if (i < 0) return no("unknown"); const [v] = g.vehicles.splice(i, 1); if (!sim.free) for (const [k, n] of VEHICLES[v.kind].cost) sim.give(k, Math.ceil(n * g.opt.buildCost)); for (const k in v.inv) sim.give(k, v.inv[k]); return yes; }
+    case "vehicle": { const v = g.vehicles.find((q) => q.id === c.id); if (!v) return no("unknown"); if (c.v.path) { newWay(v); if (c.v.dist === undefined) c.v.dist = nearestOn(c.v.path, v.x, v.z); } if (c.v.stops) c.v.stops = (c.v.stops as Stop[]).filter((s) => sim.ents.has(s.ent)); Object.assign(v, c.v); if (c.v.on) { if (v.state === "halt") v.state = "fahrt"; } if (c.v.stops) { v.cur = 0; v.route = undefined; v.dist = v.kind === "wagen" ? v.dist : 0; } return yes; }
+    case "sellVehicle": { const i = g.vehicles.findIndex((q) => q.id === c.id); if (i < 0) return no("unknown"); const [v] = g.vehicles.splice(i, 1); if (!sim.free) for (const [k, n] of defOf(v).cost) sim.give(k, Math.ceil(n * g.opt.buildCost)); for (const k in v.inv) sim.give(k, v.inv[k]); return yes; }
     case "marker": g.markers.push({ x: c.x, z: c.z, name: c.name.slice(0, 30) }); return yes; case "unmark": g.markers.splice(c.i, 1); return yes; case "weather": g.weather.forced = c.id; return yes;
     case "faint": { const pl = g.player, items = inv.filter((s) => s && item(s.i).kind !== "gear") as { i: string; n: number }[]; if (items.length) { g.buoys.push({ id: g.next++, x: pl.x, y: pl.y, z: pl.z, inv: items.map((s) => ({ ...s })) }); for (let i = 0; i < inv.length; i++) if (inv[i] && item(inv[i]!.i).kind !== "gear") inv[i] = null; } let b = sim.geo.sites.spawn as { x: number; z: number }, bd = 1e9; sim.geo.sites.towers.forEach((t, i) => { if (!p.towers[i]) return; const d = Math.hypot(t.x - pl.x, t.z - pl.z); if (d < bd) { bd = d; b = { x: t.x + 9, z: t.z + 9 }; } }); pl.x = b.x; pl.z = b.z; pl.y = sim.groundAt(b.x, b.z) + 0.1; pl.hp = 100; pl.air = 40; sim.stat("faints"); sim.ev("faint"); return yes; }
   }

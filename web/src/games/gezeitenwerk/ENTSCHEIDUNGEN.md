@@ -34,4 +34,43 @@
 - **Ferne Schatten:** statt einer zweiten Schattenkarte läuft der Bodenshader neun Schritte durch die Höhenkarte zur Sonne. Das spart einen ganzen Zeichendurchgang.
 - **Wolkenmeer** erscheint erst oberhalb von 122 m Augenhöhe, damit von unten keine flache Wolkendecke zu sehen ist.
 - **Donner** folgt dem Blitz mit Entfernung geteilt durch 340 m/s. „Weniger Bewegung" dämpft das Blitzlicht auf 15 %.
-- **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU ist hier ohne echte Grafikkarte nicht messbar; er steht für Phase 10 an.
+- **Grafik bleibt WebGL 2:** Ein Vergleich mit WebGPU war auch in Phase 10 nicht messbar, weil der Prüfrechner keine passende Grafikkarte hat. Ohne Messwert kein Wechsel; WebGL 2 hält die messbaren Ziele.
+- **Figur:** Die Glieder sind einzelne Teile an Gelenken. Jede Haltung wird aus dem berechnet, was der Körper gerade tut; es gibt keine aufgezeichneten Bewegungen. Die Hüfthöhe folgt aus den Beinen, damit immer eine Sohle den Boden berührt.
+- **Kantensteigen** löst nur aus, wenn Springen gehalten und vorwärts gelaufen wird. Ist über der Kante noch Wand, passiert nichts.
+- **Tiere** leben weiter nur im Bild und nicht in der Simulation. Sie lesen Bänder und Kessel, ändern aber nichts daran. Funde wandern über den normalen Befehl in den Rucksack.
+- **Schlafplatz** ist nur der Torfkessel, weil sein Rücken breit und flach genug ist.
+- **Linienformen** erzeugen ganz normale Teilstücke. Spielstände brauchen dafür kein neues Format.
+- **Pegelmesser** speichern nichts. Nach dem Laden beginnt die Messung neu; am Rohr zählt das ganze verbundene Netz, weil Flüssigkeit dort keinem einzelnen Stück gehört.
+- **Freischaltungen** werden beim Laden aus den erledigten Aufträgen nachgezogen. So bekommen alte Spielstände neue Bauteile ohne eigene Migration.
+- **Reihen** enden bei 160 Teilen je Zug, damit eine falsche Mausbewegung nicht das ganze Lager verbaut.
+- **Schaltglocke:** eine Bedingung, ein Ziel, 60 m Reichweite. Endet die Bedingung, schaltet sie zurück. Wer mehr braucht, stellt mehrere Glocken auf; so bleibt es ohne Programmieren.
+- **Tankwagen** ist im Spielstand ein Wagen mit dem Merkmal `tank`. Alte Spielstände bleiben gültig, alle Regeln für Wege gelten für beide.
+- **Aufgezeichnete Wege** werden auf wenige Punkte ausgedünnt (Abweichung höchstens 35 cm), damit man sie von Hand ziehen kann.
+- **Glas** bekommt eine eigene Zeichenlage ohne Schatten und ohne Sortierung der Scheiben untereinander. Das kostet je Teil einen Zeichenaufruf mehr, aber nur, wenn das Teil Glas hat.
+- **Hallenteile** bestehen für Kollision aus mehreren Kästen. Darum passen Maschinen unter Spanten hindurch.
+- **Flussbild** rechnet nur beim Zeichnen und liest die Simulation, ohne sie zu ändern. Der Verlauf reicht eine Stunde zurück und beginnt nach dem Laden neu, damit Spielstände klein bleiben.
+- **Engpass:** Eine wartende Maschine ist nie die Ursache. Die fehlende Ware wird zurückverfolgt, bis eine Maschine steht, niemand sie herstellt, sie sich staut oder alle laufen und es nicht reicht.
+- **Netznamen** stehen an den Kraftwerken und Maschinen des Netzes. So überleben sie Speichern, Teilen und Zusammenlegen; bei zwei Namen gilt der des ersten Kraftwerks.
+- **Überlast** meldet sich ab 90 % der Leistung einmal und erst wieder, nachdem der Bedarf unter 80 % gefallen ist.
+- **Favoriten und zuletzt gebaut** gelten je Gerät, nicht je Spielstand.
+- **Bauen am Handy** blendet Leiste, Ziel und die Tasten für Karte, Rucksack und Abbau aus. Wer baut, braucht den Blick und die große Bestätigen-Taste.
+- **Neue Waren** stehen am Ende der Liste, weil Bänder ihre Ware nach dem Platz in der Liste speichern.
+- **Neue Rezepte:** 18 stellen die neuen Waren her, 6 sind zweite Wege zu bekannten Waren. Diese 6 kommen aus Aufträgen und nicht aus Flaschenpost, damit deren 20 Alternativen vollständig bleiben.
+- **Algengarten** steht jetzt ab Stufe 3 bereit, weil das Segelwerk Seegras braucht.
+- **Liefermengen** sind so gerechnet, dass die mittlere Spielweise das Zeitziel trifft. Der erste Auftrag bleibt klein, Türme wachsen langsamer als Aufträge.
+- **Alte Stände** behalten nur die Mengen der Stufe, in der sie stehen. Neu hinzugekommene Aufträge dieser Stufe gelten mit den neuen Mengen.
+- **Vorkommen „gemischt"** tauscht Ware und Reinheit nur innerhalb einer Region. Die ersten sieben Vorkommen am Start bleiben fest, damit jeder Start zu schaffen ist. Alte Stände haben „fest".
+- **Springebbe-Orte** liegen alle vier am Rand des Grabens: Nur dort gibt es genug flachen Boden, der allein bei Springebbe trocken fällt.
+- **Rätsel** hängen nur an der Nummer des Ortes. Sie sind für alle gleich und werden rückwärts aus einer Lösung gebaut, also immer lösbar.
+- **Händler** haben drei Angebote am Tag, jedes einmal. Mehr als 200 Stück verlangt niemand.
+- **Schiffe, Leute und Stand** folgen allein aus der Karte und den reparierten Türmen. Im Spielstand steht davon nichts; wer dort baut, verdrängt sie. Die Krone liegt über den Wolken, dort kommen Ballone.
+- **Turmumbau** läuft auf der Uhr der Szene. Überspringen räumt auf und stellt Tageszeit und Wetter zurück.
+- **Stimmen** sind vorab mit freien Stimmen (CC0 und gemeinfrei) am Rechner erzeugt, weil kein Sprachdienst nutzbar war. Deutsch nutzt eine Grundstimme in drei Verwandlungen. Fehlt eine Datei oder ist der Funk stumm gestellt, kommt das Silbengemurmel.
+- **Schläge der Maschinen** folgen dem Bild, nicht der Simulation: Nur was in 42 m Umkreis gezeichnet wird, schlägt. Je Maschinenart fällt höchstens alle 90 ms ein Schlag.
+- **Grenze von 48 Stimmen:** Geräusche hören bei 36 auf, damit für Musik immer Platz bleibt. Leisere Klänge weichen lauteren.
+- **Feinheit nach Entfernung** hängt an der Grafikstufe (0,6 bis 1,25). Schatten zeichnet nur, was nah genug steht, um einen ins Bild zu werfen. Kleine Teile verschwinden ab 30 % der Sichtweite.
+- **Zusammen spielen** nutzt die vorhandenen Räume der Website, die nur Nachrichten weiterreichen. Geprüft wird deshalb beim Gastgeber, nicht auf dem Server. Alle rechnen dieselbe Simulation, verschickt werden nur Befehle und Orte.
+- **Abweichung:** Eine Prüfsumme alle 10 s zeigt, ob zwei Welten auseinanderlaufen. Dann kommt die Welt neu vom Gastgeber, der Gast bleibt stehen, wo er ist.
+- **Welt des Gastgebers:** Nur er speichert, samt der Rucksäcke der anderen. Ein Gast hat keinen eigenen Stand. Geht der Gastgeber, warten die Gäste; schließt er die Welt, landen sie im Menü.
+- **Keine Pause** in einer geöffneten Welt, auch nicht in Fenstern. Ein Tab im Hintergrund rechnet beim Gastgeber weiter.
+- **Einzeldatei** kennt keinen Server. Das Fenster sagt das klar.

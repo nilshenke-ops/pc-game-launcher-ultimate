@@ -1,8 +1,8 @@
-// Loose things: throwing, stacking, kicking, popcorn, helmets that come off, and walking hand in hand.
+// Loose things: throwing, stacking, kicking, snacks, helmets that come off, and walking hand in hand.
 import { PLAYER } from "../shared/balance";
-import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS } from "../shared/level";
+import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
-import { LITTER, POPCORN_MAX, thingOf } from "../shared/things";
+import { BITE_PAUSE, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
 import { RoomCrowd } from "./crowd";
@@ -20,7 +20,7 @@ export abstract class RoomThings extends RoomCrowd {
       const y = hallY(h);
       for (const [i, kind] of LITTER[h].entries()) {
         let x = (i % 2 ? 1 : -1) * 1.8, z = 5 - i * 1.6;
-        for (let k = 0; k < 40; k++) { const a = (this.rng.float() * 2 - 1) * (HALL_X - 2), b = (this.rng.float() * 2 - 1) * (HALL_Z - 3); if (clear(a, b, y) && Math.hypot(a, b - l.spawn.z) > 2.5) { x = a; z = b; break; } }
+        for (let k = 0; k < 40; k++) { const a = (this.rng.float() * 2 - 1) * (HALL_X - 2), b = (this.rng.float() * 2 - 1) * (HALL_Z - 3); if (clear(a, b, y) && Math.hypot(a, b - l.spawn.z) > 2.5 && !l.tables.some((t) => t.deck === h && Math.abs(a - t.x) < 2.6 && b > t.z && b < t.z + 3.4)) { /* never in front of a table: a chair there hides it */ x = a; z = b; break; } }
         out.push(this.prop(kind, x, y + 0.2, z, `${kind}${h}${i}`));
       }
       let n = 0;
@@ -40,14 +40,26 @@ export abstract class RoomThings extends RoomCrowd {
     return all ? { o, all } : { o };
   }
 
-  // ───────────────────────── popcorn and helmets ─────────────────────────
-  protected onPopcorn(p: Player, i: number) {
-    const d = this.level.decor[i];
-    if (d?.model !== "x_popcorn" || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
-    const bags = this.props.filter((o) => o.kind === "popbag");
-    if (bags.length >= POPCORN_MAX) { const old = bags.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
-    const o = this.prop("popbag", p.body.x, p.body.y + 1, p.body.z); this.props.push(o);
-    o.held = p.id; p.carrying = o.id; this.fx("popcorn", { pid: p.id, n: 1 });
+  // ───────────────────────── snacks and helmets ─────────────────────────
+  private bitAt = new WeakMap<Player, number>();
+  /** Popcorn from the cart, lemonade from the counter, a pretzel from the buffet: free, one thing in the hands at a time. */
+  protected onSnack(p: Player, i: number) {
+    const d = this.level.decor[i], kind = d && snackFrom(d.model);
+    if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
+    const lying = this.props.filter((o) => isSnack(o.kind) && o.kind !== "glass");
+    if (lying.length >= SNACK_MAX) { const old = lying.find((o) => !o.held); if (!old) return; this.props.splice(this.props.indexOf(old), 1); }
+    const o = this.prop(kind, p.body.x, p.body.y + 1, p.body.z); o.left = SNACKS[kind].bites; this.props.push(o);
+    o.held = p.id; p.carrying = o.id; this.fx(kind === "popbag" ? "popcorn" : "pickup", { pid: p.id, n: 1 });
+  }
+  /** One bite or sip of what is in your hands; after the last one it is gone. */
+  protected onConsume(p: Player) {
+    const o = this.heldItem(p);
+    if (!o || !isSnack(o.kind) || p.ragdollUntil > this.now || this.now < (this.bitAt.get(p) ?? 0)) return;
+    this.bitAt.set(p, this.now + BITE_PAUSE);
+    o.left = (o.left ?? SNACKS[o.kind].bites) - 1;
+    this.fx(SNACKS[o.kind].drink ? "sip" : "eat", { pid: p.id, n: o.left });
+    if (o.left > 0) return;
+    this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; this.fullAt = 0; this.dirty = true;
   }
   /** On the pier a hard fall knocks the helmet off: a ball like any other until its owner has it back. */
   protected loseHelmet(p: Player) {
@@ -121,8 +133,8 @@ export abstract class RoomThings extends RoomCrowd {
       else { o.x = nx; o.z = nz; }
       const prevY = o.y;
       o.y += o.vy * DT;
-      if (harbour) this.hoop(o, prevY);
-      let floor = Math.max(hallY(hallOf(prevY)) - 0.2, groundAt(this.level, o.x, o.z, prevY - 0.4));
+      if (harbour) { this.hoop(o, prevY); if (o.kind === "ball" && speed > 2.5) this.knockCans(o); }
+      let floor = Math.max(hallY(hallOf(prevY)) - (PIT.drop * 2 + 0.2), groundAt(this.level, o.x, o.z, prevY - 0.4));
       for (const q of this.props) { // a pile
         const top = q === o || q.held ? 0 : thingOf(q.kind).top, y = q.y - 0.2 + top;
         if (top && y > floor && prevY - 0.2 >= y - 0.12 && Math.hypot(q.x - o.x, q.z - o.z) < thingOf(q.kind).r) floor = y;
@@ -131,10 +143,20 @@ export abstract class RoomThings extends RoomCrowd {
       // nothing ever gets lost outside the walls
       const half = harbour ? HARBOUR.half : null;
       if (half && (Math.abs(o.x) > half.x || Math.abs(o.z) > half.z + 2.6)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }
-      if (o.y < -2 || Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2) { const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
+      if (o.y < -2 || (!half && (Math.abs(o.x) > HALL_X || Math.abs(o.z) > HALL_Z + 0.2))) { // the quarter is wider than a hall: its own fence is above
+        const s = this.level.spawn; o.x = s.x; o.y = s.y + 1; o.z = s.z - 1; o.vx = o.vy = o.vz = 0; }
     }
   }
   /** Popcorn bursts out of its bag when it lands hard. */
+  /** A thrown ball takes along whatever cans it meets; they are put up again after a while. */
+  private knockCans(ball: Prop) {
+    for (const c of this.props) {
+      if (c.kind !== "can" || c.held || Math.hypot(c.x - ball.x, c.y - ball.y, c.z - ball.z) > 0.45) continue;
+      c.vx = ball.vx * 0.55 + (c.z - ball.z) * 2; c.vz = ball.vz * 0.55 + (c.z - ball.z) * 4; c.vy = 2 + Math.abs(c.y - ball.y) * 4; c.still = 0;
+      this.fx("clunk", { x: c.x, y: c.y, z: c.z }); this.cansAt = this.now + 9;
+    }
+  }
+  protected cansAt = 0;
   private spill(o: Prop, speed: number) { if (o.kind === "popbag" && speed > 4) this.fx("popcorn", { x: o.x, y: o.y, z: o.z }); else if (speed > 3.5 && o.kind !== "ball") this.fx("clunk", { x: o.x, y: o.y, z: o.z, n: Math.round(thingOf(o.kind).weight * 10) }); }
   private hitSomebody(o: Prop, speed: number, weight: number) {
     for (const q of this.players.values()) {
@@ -152,6 +174,6 @@ export abstract class RoomThings extends RoomCrowd {
     if (prevY <= h.y || o.y > h.y || Math.hypot(o.x - h.x, o.z - h.z) > h.r || (this.hoopAt.get(o.id) ?? 0) > this.now) return;
     this.hoopAt.set(o.id, this.now + 1);
     this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
-    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.dirty = true;
+    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.note("note.hoop", { n: this.st.hoops }, "good"); this.dirty = true;
   }
 }

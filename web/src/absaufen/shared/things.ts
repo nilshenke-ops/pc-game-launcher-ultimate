@@ -9,6 +9,8 @@ export const THINGS: Record<string, Thing> = {
   crate: { r: 0.34, top: 0.55, bounce: 0.3, weight: 1 },
   bottle: { r: 0.14, top: 0, bounce: 0.4, weight: 0.5, kick: true },
   popbag: { r: 0.18, top: 0, bounce: 0.15, weight: 0.2, kick: true },
+  soda: { r: 0.13, top: 0, bounce: 0.35, weight: 0.3, kick: true },
+  pretzel: { r: 0.2, top: 0, bounce: 0.2, weight: 0.2, kick: true },
   glass: { r: 0.12, top: 0.24, bounce: 0.3, weight: 0.3 },
   chair: { r: 0.36, top: 0.5, bounce: 0.25, weight: 1 },
   pot: { r: 0.3, top: 0, bounce: 0.2, weight: 1 },
@@ -16,6 +18,7 @@ export const THINGS: Record<string, Thing> = {
   tophat: { r: 0.24, top: 0.32, bounce: 0.2, weight: 0.2, kick: true },
   die: { r: 0.3, top: 0.5, bounce: 0.5, weight: 0.7, kick: true },
   cushion: { r: 0.32, top: 0.2, bounce: 0.35, weight: 0.3, kick: true },
+  can: { r: 0.2, top: 0.26, bounce: 0.35, weight: 0.3 },
   helm: { r: 0.3, top: 0, bounce: 0.6, weight: 0.8, kick: true },
 };
 const PLAIN: Thing = { r: 0.25, top: 0, bounce: 0.4, weight: 0.8 };
@@ -27,5 +30,17 @@ export const LITTER: string[][] = [
   ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball"],
   ["crate", "crate", "die", "die", "bottle", "pot", "ball", "cushion", "tophat"],
 ];
-/** How many bags of popcorn can lie about at once; the oldest one is swept away. */
-export const POPCORN_MAX = 8;
+/** Things to eat and drink: the piece of furniture that hands them out and how many bites or sips they last. No alcohol. */
+export const SNACKS = {
+  popbag: { from: "x_popcorn", bites: 5, drink: false },
+  soda: { from: "bar_counter", bites: 4, drink: true },
+  pretzel: { from: "buffet", bites: 3, drink: false },
+  /** stands ready on the tables, nobody hands it out */ glass: { from: "", bites: 3, drink: true },
+} as const;
+export type SnackId = keyof typeof SNACKS;
+export const isSnack = (kind: string): kind is SnackId => Object.hasOwn(SNACKS, kind);
+export const snackFrom = (model: string) => (["popbag", "soda", "pretzel"] as const).find((k) => SNACKS[k].from === model);
+/** Seconds between two bites. */
+export const BITE_PAUSE = 0.6;
+/** How many snacks can lie about at once; the oldest one is swept away. */
+export const SNACK_MAX = 8;
