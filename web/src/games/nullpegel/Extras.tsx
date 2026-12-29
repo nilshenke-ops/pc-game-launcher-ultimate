@@ -77,6 +77,7 @@ export function Row({ L, h }: { L: Lang; h: Hud }) {
     <div className={`np-row-tower ${col(r.owner)}`}><b>{r.name}</b><span className={r.both ? "both" : col(r.by)}><i style={{ width: `${Math.round((r.both || r.by < 0 ? r.take : r.take) * 100)}%` }} /></span><small>{r.both ? L("umkämpft", "contested") : r.owner < 0 ? L("Turm frei", "tower free") : r.owner === r.mine ? L("Turm gehört euch", "tower is yours") : L("Turm beim Gegner", "tower is theirs")}</small></div>
   </div>;
 }
+import { CALLS } from "./sim/chatter";
 const ORDER_TEXT: [string, string][] = [["Folgt mir", "Follow me"], ["Haltet A", "Hold A"], ["Haltet B", "Hold B"], ["Werft Nebel", "Throw a smoke"], ["Macht euer Ding", "Do your own thing"]];
 /** Bars and questions above the game that ask for something. */
 export function Asks({ L, h, s, eng, touch }: { L: Lang; h: Hud; s: Settings; eng: Engine | null; touch: boolean }) {
@@ -87,19 +88,21 @@ export function Asks({ L, h, s, eng, touch }: { L: Lang; h: Hud; s: Settings; en
     {h.pause > 0 && <div className="np-ask"><b>{L("Auszeit", "Time-out")}</b><span>{L(`weiter in ${Math.ceil(h.pause)} s`, `resumes in ${Math.ceil(h.pause)} s`)}</span></div>}
     {h.bonus && <div className="np-ask"><img src={icon(h.bonus.id)} alt="" /><b>{goods(h.bonus.id, en)}</b><span>{L(`anderthalbfache Punkte · ${Math.ceil(h.bonus.left)} s`, `half again as many points · ${Math.ceil(h.bonus.left)} s`)}</span>{!h.bonus.have && h.alive && <button onClick={() => eng?.team("bonus")}>{k("ready")} {L("Nehmen", "Take")}</button>}</div>}
     {h.vote && <div className="np-ask vote" role="alert"><b>{h.vote.kind === "giveUp" ? L("Aufgeben?", "Give up?") : L(`${h.vote.target} entfernen?`, `Remove ${h.vote.target}?`)}</b><span>{L(`von ${h.vote.by} · ${h.vote.yes} dafür, ${h.vote.no} dagegen · ${Math.ceil(h.vote.left)} s`, `by ${h.vote.by} · ${h.vote.yes} for, ${h.vote.no} against · ${Math.ceil(h.vote.left)} s`)}</span>{h.vote.can && <><button onClick={() => eng?.team("yes")}>{k("yes")} {L("Ja", "Yes")}</button><button onClick={() => eng?.team("no")}>{k("no")} {L("Nein", "No")}</button></>}</div>}
-    {h.orders?.open && <div className="np-orders" role="group" aria-label={L("Befehl an die Bots", "Order to the bots")}>{h.orders.list.map((n, i) => <button key={n} className={h.pad && h.orders!.on === i ? "on" : ""} onClick={() => eng?.giveOrder(i)}>{!touch && !h.pad && <kbd>{i + 1}</kbd>}{h.orders!.list.length < 5 && n === 1 ? L("Haltet die Station", "Hold the station") : L(...ORDER_TEXT[n])}</button>)}</div>}
+    {h.orders?.open && <div className="np-orders" role="group" aria-label={h.orders.say ? L("Funk an das Team", "Radio to the team") : L("Befehl an die Bots", "Order to the bots")}>{h.orders.list.map((n, i) => <button key={n} className={h.pad && h.orders!.on === i ? "on" : ""} onClick={() => eng?.giveOrder(i)}>{!touch && !h.pad && <kbd>{i + 1}</kbd>}{h.orders!.say ? L(...CALLS[n]) : h.orders!.list.length < 5 && n === 1 ? L("Haltet die Station", "Hold the station") : L(...ORDER_TEXT[n])}</button>)}</div>}
     {h.cards && <div className="np-cards">{h.cards.of.map((i, n) => { const c = (h.mode === "storm" ? STORM_CARDS : CARDS[h.mySide])[i]; return c && <button key={n} className={h.cards!.on === n ? "on" : ""} aria-pressed={h.cards!.on === n} onClick={() => eng?.team("card", n)}>
       <b>{!touch && <kbd>{n + 1}</kbd>}{L(c.de, c.en)}</b><img src={icon((c.w ?? c.s)!)} alt="" /><span>{goods((c.w ?? c.s)!, en)}</span><small>{[...c.n.map((x) => goods(x, en)), ...(c.kit ? [L("Werkzeug", "Tool kit")] : [])].join(" · ") || L("keine Bojen", "no buoys")}</small></button>; })}</div>}
   </div>;
 }
 /** In the pause menu: what concerns the whole team. */
 export function TeamActs({ L, h, eng, online, done }: { L: Lang; h: Hud | null; eng: Engine | null; online: boolean; done: () => void }) {
-  const [out, setOut] = useState(false); if (!h || h.arena || h.mode === "train" || !eng) return null; const people = h.crew.filter((p) => p.mine && !p.me && p.person), go = (f: () => void) => { done(); f(); };
+  const [out, setOut] = useState(false), [ears, setEars] = useState(false), [, again] = useState(0); if (!h || h.arena || h.mode === "train" || !eng) return null; const people = h.crew.filter((p) => p.mine && !p.me && p.person), go = (f: () => void) => { done(); f(); };
   return <div className="np-acts">
     <button className="np-btn sm" disabled={!h.breaks} onClick={() => go(() => eng.team("timeout"))}>{L(`Auszeit · noch ${h.breaks}`, `Time-out · ${h.breaks} left`)}</button>
     <button className="np-btn sm" onClick={() => go(() => eng.team("giveUp"))}>{online ? L("Aufgeben (Abstimmung)", "Give up (vote)") : L("Aufgeben", "Give up")}</button>
     {online && people.length > 0 && <button className="np-btn sm" aria-expanded={out} onClick={() => setOut(!out)}>{L("Person entfernen", "Remove a person")}</button>}
     {out && people.map((p) => <button key={p.id} className="np-btn sm ghost" onClick={() => go(() => eng.team("kick", p.id))}>{p.name}</button>)}
+    <button className="np-btn sm" aria-expanded={ears} onClick={() => setEars(!ears)}>{L("Stimmen im Funk", "Radio voices")}</button>
+    {ears && h.crew.filter((p) => p.mine && !p.me).map((p) => <button key={p.id} className="np-btn sm ghost" aria-pressed={!eng.muted.has(p.name)} onClick={() => { eng.mute(p.name); again((n) => n + 1); }}>{p.name}: {eng.muted.has(p.name) ? L("stumm", "muted") : L("an", "on")}</button>)}
   </div>;
 }
 

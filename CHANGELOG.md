@@ -25,6 +25,26 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - „Neu anmelden“ führte auf eine Seite ohne Anmeldefeld.
 - Eine abgelehnte Anmeldung wird nicht mehr alle paar Sekunden wiederholt.
 
+## 3.285.0 – 2026-12-29
+
+### Neu
+- **Nullpegel klingt jetzt echt:** Alle Schüsse, Schritte, Türen, Glas und das Nachladen sind Aufnahmen statt Rauschen. Jede Waffe hat zwei Klänge aus der Nähe und einen aus der Ferne. Alles stammt aus freien Sammlungen (CC0).
+- **Schall geht um Ecken:** Geräusche kommen durch offene Türen und um Hausecken, aus der Richtung, aus der man sie wirklich hören würde. Draußen, im Raum, in der Halle und im Gang hallt es verschieden. Oben klingt heller, unten dumpfer.
+- **Feste Funkstimmen:** Jedes Team hat eine eigene Stimme, auf Deutsch und Englisch, auch ohne Stimme auf dem Gerät. Die Bots sagen jetzt mehr zur Lage.
+- **Acht Kurzrufe:** Zweimal auf die Funktaste (X) drücken, zum Beispiel für „Danke!“ oder „Brauche Hilfe!“.
+- **Mehr Musik:** eigene Stücke für Kaufzeit, laufenden Resonator und die beste Person, in allen Musikpaketen.
+- **Tonregler:** Kopfhörer oder Lautsprecher, Stärke der Richtung, Lautstärke ausgleichen, Musik je Anlass. Im Pausenmenü lassen sich einzelne Stimmen stumm schalten.
+- Der Stift einer Boje, das Zielfernrohr und die Arbeit am Resonator sind jetzt zu hören.
+
+### Verbessert
+- Wie weit man etwas hört, ist jetzt für alle gleich festgelegt, auch für die Bots.
+- Schritte, Nachladen und Bojenstifte gehen im Lärm nicht mehr unter.
+- Die Karte Werft ist ausgeglichener.
+- Die Punktetabelle zeigt das Geld des eigenen Teams.
+
+### Behoben
+- Funksprüche der Gegner mit dem Wort „Gegner“ waren zu sehen und zu hören. Jetzt bleiben sie beim anderen Team.
+
 ## 3.284.0 – 2026-12-29
 
 ### Neu

@@ -7,6 +7,7 @@ const POP: Record<string, [string, string]> = { nebel: ["Nebelboje geht auf", "S
 const TABLE: Record<string, SoundKind> = {
   step: STEP, shot: SHOT, magout: HANDS, magin: HANDS, bolt: HANDS, cock: HANDS, jump: K("land", "Landung", "Landing", "#ffffff", "dot"), throw: K("throw", "Wurf", "Throw", "#f2c230", "box"), bounce: K("bounce", "Boje prallt auf", "Grenade bounces", "#f2c230", "box"),
   door: K("door", "Tür", "Door", "#c9a13a", "bar"), glass: K("glass", "Glas bricht", "Glass breaks", "#bfe6f2", "bar"), cover: K("cover", "Deckung bricht", "Cover breaks", "#c9a13a", "bar"), fire: K("fire", "Feuer", "Fire", "#ff6a3a", "box"),
+  pin: K("pin", "Boje wird scharf", "Pin pulled", "#f2c230", "box"), arm: K("arm", "Arbeit am Resonator", "Work on the resonator", "#5fd6ff", "box"), scope: K("scope", "Zielfernrohr", "Telescope", "#d9c9a0", "bar"),
   beep: K("beep", "Resonator tickt", "Resonator ticking", "#5fd6ff", "box"), boom: K("boom", "Resonator löst aus", "Resonator goes off", "#5fd6ff", "box"), swish: K("knife", "Messer", "Knife", "#ffffff", "bar"), stab: K("knife", "Messer", "Knife", "#ffffff", "bar"), scrape: K("knife", "Messer", "Knife", "#ffffff", "bar"),
 };
 /** Which caption a sound gets; impacts, balls and sprays get none. */

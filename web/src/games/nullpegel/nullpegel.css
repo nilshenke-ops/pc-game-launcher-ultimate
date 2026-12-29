@@ -83,7 +83,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin-right: 4
 .np-setup header h2 { margin: 0; }
 .np-root footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
 .np-root footer .np-btn { flex-direction: row; }
-.np-pause { width: min(520px, 92vw); }
+.np-pause { width: min(520px, 92vw); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .np-pause .np-nav { margin: 16px 0; }
 .np-pause .np-nav .np-btn { text-align: center; align-items: center; }
 .np-keys { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: 12.5px; color: var(--np-dim); margin-top: 14px; }

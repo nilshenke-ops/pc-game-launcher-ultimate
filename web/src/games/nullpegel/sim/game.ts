@@ -1,11 +1,12 @@
 // NULLPEGEL – the simulation. Pure logic, fixed 64 ticks/s, no DOM and no rendering: the client and the tests drive it.
 import { lookFor, noWear } from "./look";
 import type { Wear } from "./look";
-import { RESCUE, STORM, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
+import { HEAR, RESCUE, STORM, BLAST, BOT_LEVELS, ECON, EQUIP, FN, DRILL, GRENADES, OIL, THROW, MATCH, MAX_GRENADES, MOVE, PIERCE, RELOAD, SCOPE, SHOCK, FAN, SOLID, STARTERS, LOADOUT, cleanLoadout, TAG, TIMES, WEAPONS, ZONES, DUO_SITE, LADDER, kickOf } from "./data";
 import type { Pose } from "./drill";
 import type { BotLevel, GrenadeId, Kind, Loadout, WeaponId, Zone } from "./data";
 import { CARDS, RULES, STORM_CARDS } from "./rules";
 import type { Card, Rules } from "./rules";
+import { CALLS } from "./chatter";
 import { MAPS, World } from "./map";
 import { LOOSE, PARTS, middle } from "./parts";
 import type { Loose, LooseKind, PartDef } from "./parts";
@@ -17,7 +18,7 @@ import type { Stance } from "./skeleton";
 export type Side = 0 | 1; // 0 = Deichwacht (defence), 1 = Brandung (attack)
 export type Mode = "match" | "premier" | "short" | "casual" | "duo" | "retake" | "dm" | "heads" | "team" | "ladder" | "train" | "rescue" | "storm" | "custom";
 /** Things people do besides playing. */
-export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover" | "order" | "spray";
+export type Act = "ready" | "bonus" | "timeout" | "giveUp" | "kick" | "yes" | "no" | "card" | "takeover" | "order" | "say" | "spray";
 /** What somebody can tell the bots of the team. */
 export const ORDERS = ["follow", "holdA", "holdB", "smoke", "free"] as const; export type Order = (typeof ORDERS)[number];
 export interface Vote { kind: "giveUp" | "kick"; squad: 0 | 1; by: number; target: number; yes: number[]; no: number[]; end: number }
@@ -93,7 +94,7 @@ export type Ev =
   | { t: "phase"; phase: Phase }
   | { t: "half" | "overtime" | "matchEnd" }
   | { t: "radio"; id: number; text: string; en: string }
-  | { t: "cock"; id: number }
+  | { t: "cock" | "pin"; id: number }
   /** The knife met something: "body" or the material of the wall. */
   | { t: "stab"; id: number; mat: Mat | "body"; x: number; y: number; z: number; nx: number; ny: number; nz: number; back: boolean }
   | { t: "buy"; id: number; item: BuyItem; /** bought for somebody else */ to?: number }
@@ -129,7 +130,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 export function rng(seed: number) { let a = seed >>> 0 || 1; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-const BOT_NAMES = ["Hauke", "Wiebke", "Momme", "Tjark", "Imke", "Ocko", "Swantje", "Fenna", "Jelto", "Ubbo", "Gesche", "Lüder", "Tamme", "Rieke", "Eilert"];
+export const BOT_NAMES = ["Hauke", "Wiebke", "Momme", "Tjark", "Imke", "Ocko", "Swantje", "Fenna", "Jelto", "Ubbo", "Gesche", "Lüder", "Tamme", "Rieke", "Eilert"];
 
 export class Game {
   /** Copy on a guest's device: only the own player is computed ahead, nothing here hurts anybody. `mute` keeps repeated steps silent. */
@@ -406,6 +407,7 @@ export class Game {
       const at = say === "smoke" ? { x: p.x - Math.sin(p.yaw) * c * k, y: p.eye + Math.sin(p.pitch) * k, z: p.z - Math.cos(p.yaw) * c * k } : { x: p.x, y: p.y, z: p.z }, text: Record<Order, [string, string]> = { follow: ["Folgt mir!", "Follow me!"], holdA: this.world.m.sites.length < 2 ? ["Haltet die Station!", "Hold the station!"] : ["Haltet A!", "Hold A!"], holdB: ["Haltet B!", "Hold B!"], smoke: ["Werft Nebel!", "Throw a smoke!"], free: ["Macht euer Ding.", "Do your own thing."] };
       this.radio(p, text[say][0], text[say][1]); this.orders.push({ by: p.id, squad: p.squad, ...at, foe: -1, say }); return true;
     }
+    if (a === "say") { const c = CALLS[n]; if (!c || this.ffa || this.phase === "over" || this.time < p.pingAt) return false; p.pingAt = this.time + 1.2; this.radio(p, c[0], c[1]); return true; }
     if (a === "spray") return this.spray(p);
     if (a === "ready") { if (!this.warm) return false; p.ready = !p.ready; if (people.every((o) => o.ready)) this.phaseEnd = Math.min(this.phaseEnd, this.time + 3); return true; }
     if (a === "card") { if (!this.sets || this.phase !== "buy" || !(n in p.cards)) return false; this.take(p, n); return true; }
@@ -607,7 +609,7 @@ export class Game {
       const quiet = (inp.walk || p.crouch > 0.5) && w.waterAt(p.x, p.z) <= p.y + 0.1;
       if (p.stepDist > (quiet ? 1.2 : 1.65)) {
         p.stepDist = 0;
-        if (!quiet) { const water = w.waterAt(p.x, p.z) > p.y + 0.05; const mat = water ? "water" : w.matAt(p.x, p.z, p.y); this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat }); this.sound(p, p.x, p.z, water ? MOVE.stepHear * 1.3 : MOVE.stepHear, "step"); }
+        if (!quiet) { const water = w.waterAt(p.x, p.z) > p.y + 0.05; const mat = water ? "water" : w.matAt(p.x, p.z, p.y); this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat }); this.sound(p, p.x, p.z, water ? HEAR.water : HEAR.step, "step"); }
       }
     }
     if (!p.alive) return;
@@ -639,7 +641,7 @@ export class Game {
       const dir = inp.fwd * (p.pitch < -0.7 ? -1 : 1), v = MOVE.climb * (inp.walk || p.crouch > 0.5 ? 0.5 : 1), side = inp.right * v * 0.45, y0 = p.y, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
       p.vy = dir * v; p.vx = c * side; p.vz = -s * side; p.y = clamp(p.y + p.vy * dt, w.top(p.x, p.z, p.y + 0.1), lad.top + 0.06);
       this.tryMove(p, p.vx * dt, 0, false); this.tryMove(p, 0, p.vz * dt, false);
-      if (Math.floor(y0 / 0.55) !== Math.floor(p.y / 0.55) && !inp.walk && p.crouch < 0.5) { this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat: "metal" }); this.sound(p, p.x, p.z, MOVE.stepHear * 0.8, "step"); }
+      if (Math.floor(y0 / 0.55) !== Math.floor(p.y / 0.55) && !inp.walk && p.crouch < 0.5) { this.emit({ t: "step", id: p.id, x: p.x, y: p.y, z: p.z, mat: "metal" }); this.sound(p, p.x, p.z, HEAR.ladder, "step"); }
       if (p.y >= lad.top + 0.05) this.tryMove(p, wall.x * 0.9, wall.z * 0.9, true); // step off the top
       p.onGround = p.y <= w.top(p.x, p.z, p.y + 0.1) + 0.01; p.airTop = p.y; return;
     }
@@ -647,7 +649,7 @@ export class Game {
     if (p.onGround && jump) {
       // nobody jumps faster than running: rows of jumps bring no lasting gain
       const sp = Math.hypot(p.vx, p.vz), lim = p.maxSpeed() * MOVE.jumpCap; if (sp > lim) { p.vx *= lim / sp; p.vz *= lim / sp; }
-      p.jumpT = this.time; p.jumpY = p.y; p.vy = MOVE.jumpVel * (1 - p.stamina / 100); p.stamina = Math.min(80, p.stamina + MOVE.jumpCost); p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, 12, "step");
+      p.jumpT = this.time; p.jumpY = p.y; p.vy = MOVE.jumpVel * (1 - p.stamina / 100); p.stamina = Math.min(80, p.stamina + MOVE.jumpCost); p.onGround = false; p.airTop = p.y; this.emit({ t: "jump", id: p.id }); if (!p.input.walk) this.sound(p, p.x, p.z, HEAR.jump, "step");
     }
     if (p.onGround) {
       const sp = Math.hypot(p.vx, p.vz);
@@ -673,7 +675,7 @@ export class Game {
       const g = Math.max(w.groundUnder(p.x, p.z, r * 0.7, p.y + 0.2), this.mateTop(p, p.y + 0.3));
       if (p.y <= g && p.vy <= 0) {
         const fall = p.airTop - g; p.y = g; p.vy = 0; p.onGround = true; if (fall > 0.3) { p.landT = this.time; p.stamina = Math.min(80, p.stamina + MOVE.landCost * Math.min(2, Math.sqrt(fall))); }
-        this.emit({ t: "land", id: p.id, hard: fall }); if (fall > 1.2) this.sound(p, p.x, p.z, 16, "land");
+        this.emit({ t: "land", id: p.id, hard: fall }); if (fall > 1.2) this.sound(p, p.x, p.z, HEAR.land, "land");
         if (fall > MOVE.fallSafe) this.damage(p, null, (fall - MOVE.fallSafe) * MOVE.fallDmgPerM * 2.2, "legs", "fall", false, p.x, p.y, p.z);
       }
     }
@@ -745,7 +747,7 @@ export class Game {
     if (past(0.9) && p.relEmpty) noise(2);
     if (p.rel >= 1) { p.reloading = false; p.rel = 0; p.relQuiet = false; g.part = 0; }
   }
-  private setZoom(p: Player, z: 0 | 1 | 2) { if (p.zoom === z) return; if (!p.zoom && z) p.zoomT = this.time; p.zoom = z; this.emit({ t: "zoom", id: p.id, z }); }
+  private setZoom(p: Player, z: 0 | 1 | 2) { if (p.zoom === z) return; if (!p.zoom && z) p.zoomT = this.time; if (!p.zoom) this.sound(p, p.x, p.z, HEAR.scope, "reload"); p.zoom = z; this.emit({ t: "zoom", id: p.id, z }); }
   private weaponLogic(p: Player, dt: number) {
     const inp = p.input, g = p.gun(), t = this.time; if (p.shock && !p.shock.ammo && t >= (p.shock.part ?? 0)) p.shock.ammo = 1;
     p.spreadFire = g ? p.spreadFire * Math.exp(-WEAPONS[g.id].spread.recover * dt) : 0;
@@ -807,7 +809,7 @@ export class Game {
     }
     p.punchP += pat[0] * d.kick * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom; p.punchY += pat[1] * 0.5 * loud + (this.r() - 0.5) * d.recoilRandom;
     p.shots++; p.spreadFire += d.spread.fire; p.lastFire = this.time;
-    this.sound(p, p.x, p.z, d.kind === "shock" ? 16 : this.quietGun(g) ? 26 : 60, "shot");
+    this.sound(p, p.x, p.z, d.kind === "shock" ? HEAR.shock : this.quietGun(g) ? HEAR.shotQuiet : HEAR.shot, "shot");
   }
   /** Way through the solid from an entry point: length and what is behind, or null when it is thicker than `max`. */
   private through(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number): number | null {
@@ -966,7 +968,7 @@ export class Game {
     if (this.time < p.drawEnd) return;
     // throw on release: left = far, right = short, both = medium
     const was = p.prevInput.fire || p.prevInput.alt, now = inp.fire || inp.alt;
-    if (now) { p.triggerHeld = p.triggerHeld || inp.fire; p.altHeld = p.altHeld || inp.alt; return; }
+    if (now) { if (!was) this.emit({ t: "pin", id: p.id }); p.triggerHeld = p.triggerHeld || inp.fire; p.altHeld = p.altHeld || inp.alt; return; }
     if (was && !now) {
       const power = p.triggerHeld && p.altHeld ? THROW.mid : p.triggerHeld ? THROW.far : THROW.short;
       p.triggerHeld = p.altHeld = false;
@@ -1031,7 +1033,7 @@ export class Game {
   }
   private pop(n: Nade) {
     const w = this.world, owner = this.byId(n.owner);
-    this.emit({ t: "pop", kind: n.kind, x: n.x, y: n.y, z: n.z, id: n.id }); this.sound(owner, n.x, n.z, 40, "nade");
+    this.emit({ t: "pop", kind: n.kind, x: n.x, y: n.y, z: n.z, id: n.id }); this.sound(owner, n.x, n.z, HEAR.nade, "nade");
     if (n.kind === "nebel") {
       const cells = w.fillSmoke(n.x, n.y, n.z, GRENADES.nebel.radius, n.id % 60000 + 1);
       this.clouds.push({ id: n.id % 60000 + 1, kind: "nebel", x: n.x, y: n.y, z: n.z, cells, end: this.time + GRENADES.nebel.duration, owner: n.owner });
@@ -1139,7 +1141,7 @@ export class Game {
     if (s === 1 && p.resonator && this.phase === "live") {
       const site = this.world.site(p.x, p.z, p.y);
       if (want && site && p.onGround) {
-        if (!p.planting) { p.planting = t; this.emit({ t: "plantStart", id: p.id, site }); this.sound(p, p.x, p.z, 14, "res"); }
+        if (!p.planting) { p.planting = t; this.emit({ t: "plantStart", id: p.id, site }); this.sound(p, p.x, p.z, HEAR.bomb, "res"); }
         p.vx = p.vz = 0;
         if (t - p.planting >= TIMES.plant) {
           p.planting = 0; p.resonator = false; p.stats.plants++; p.money = Math.min(this.rules.max, p.money + ECON.plantDefuse);
@@ -1156,7 +1158,7 @@ export class Game {
     if (s === 0 && this.phase === "planted" && this.res.state === "planted") {
       const d = Math.hypot(p.x - this.res.x, p.z - this.res.z);
       if (want && d < 1.4 && Math.abs(p.y - this.res.y) < 1.2 && this.looksAt(p, this.res.x, this.res.y + 0.15, this.res.z)) {
-        if (!p.defusing) { p.defusing = t; this.emit({ t: "defuseStart", id: p.id }); this.sound(p, p.x, p.z, 14, "res"); if (p.bot) this.radio(p, "Ich schalte ab – deckt mich!", "Shutting it down – cover me!"); }
+        if (!p.defusing) { p.defusing = t; this.emit({ t: "defuseStart", id: p.id }); this.sound(p, p.x, p.z, HEAR.bomb, "res"); if (p.bot) this.radio(p, "Ich schalte ab – deckt mich!", "Shutting it down – cover me!"); }
         p.vx = p.vz = 0;
         if (t - p.defusing >= (p.kit ? TIMES.defuseKit : TIMES.defuse) && t < this.res.fuseEnd) {
           p.defusing = -1; p.stats.defuses++; p.money = Math.min(this.rules.max, p.money + ECON.plantDefuse);
@@ -1175,7 +1177,7 @@ export class Game {
   }
   private pickUp(p: Player) {
     const c = p.input.use && p.onGround ? this.captiveAt(p) : null, t = this.time; if (!c) { p.defusing = 0; return; }
-    if (!p.defusing) { p.defusing = t; this.sound(p, p.x, p.z, 14, "res"); if (p.bot) this.radio(p, "Ich nehme die Geisel auf – deckt mich!", "Picking up the hostage – cover me!"); }
+    if (!p.defusing) { p.defusing = t; this.sound(p, p.x, p.z, HEAR.bomb, "res"); if (p.bot) this.radio(p, "Ich nehme die Geisel auf – deckt mich!", "Picking up the hostage – cover me!"); }
     p.vx = p.vz = 0; if (t - p.defusing < (p.kit ? RESCUE.takeKit : RESCUE.take)) return;
     p.defusing = 0; p.carry = this.captives.indexOf(c); c.state = "carried"; c.carrier = p.id; c.seen = true; p.money = Math.min(this.rules.max, p.money + RESCUE.pay);
     const more = this.extended ? 0 : RESCUE.bonus; this.extended = true; this.phaseEnd += more; this.emit({ t: "taken", id: p.id, more });
