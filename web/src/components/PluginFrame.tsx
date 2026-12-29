@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { useLiveSubscription, useRpc, toast } from "../lib/hooks";
@@ -42,7 +42,8 @@ export function PluginFrame({ plugin, widget, preview = false, onLog }: { plugin
     return () => { offSample(); offChanged(); };
   }, [wantsMonitor, granted]);
 
-  useEffect(() => {
+  // Layout effect: listening before the frame can say that it is ready.
+  useLayoutEffect(() => {
     const onMessage = async (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow) return; // only this widget's own frame
       const d = e.data as { pgl?: number; type?: string; id?: number; method?: string; params?: unknown; event?: string; text?: string; height?: number; message?: string };

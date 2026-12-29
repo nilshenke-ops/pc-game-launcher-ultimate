@@ -12,7 +12,7 @@ import { session } from "./design-account";
 import { openBlob, sealBlob } from "./cloud-seal";
 import { cloudCall as plainCall, cloudSyncStatus, pullNow } from "./cloud-sync";
 import { t } from "./i18n";
-import { canWakePc, lookAround, mainDevice, mainIsOn, wakeDevices } from "./lan-wake";
+import { canWakePc, mainDevice, mainIsOn, wakeDevices } from "./lan-wake";
 
 export interface WakeConfig { host: string; port: number; fbUser: string; fbPass: string; mac: string }
 export interface WakeHostInfo { known: boolean; active?: boolean; name?: string; iface?: string; ip?: string }
@@ -183,7 +183,7 @@ function watch(sentAt: number) {
     if (n % 2 === 0) void pullNow().catch(() => undefined);
     const synced = cloudSyncStatus().pcSyncedAt;
     if (synced && synced > sentAt) { publish({ phase: "connecting" }); client.reconnectNow(); return; }
-    if (canWakePc()) { await lookAround(); if (mainIsOn() && state.phase === "sent") { publish({ phase: "booting" }); client.reconnectNow(); } if (!state.configured) return; }
+    if (canWakePc()) { if (mainIsOn() && state.phase === "sent") { publish({ phase: "booting" }); client.reconnectNow(); } if (!state.configured) return; }
     try { const info = await wakeHostInfo(); if (info.active && state.phase === "sent") publish({ phase: "booting" }); } catch { /* the next round tries again */ }
   }, POLL_MS);
 }

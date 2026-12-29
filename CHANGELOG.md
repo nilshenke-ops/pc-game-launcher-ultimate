@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.289.0 – 2026-12-29
+
+### Neu
+- Geräte wecken: Das Startsignal wird bis zu dreimal wiederholt, bis der PC antwortet. Ein Balken zeigt, wie lange es noch dauert. Die Zeit lernt die App beim ersten Start.
+- Bleibt der PC aus, steht darunter, was ihn am Starten hindert, zum Beispiel kein LAN-Kabel oder der Windows-Schnellstart. Ist der PC verbunden, stellt „Windows einstellen“ das meiste davon selbst richtig ein.
+
+### Verbessert
+- Direkte Verbindung im WLAN: Nach dem Start, einem Netzwechsel oder einem Abbruch sucht der PC 40 Sekunden lang jede Sekunde statt alle drei. Bekannte Handys ruft er auch einzeln, falls der Router Rundrufe nicht weitergibt.
+- Ob ein Gerät an ist, steht jetzt nach höchstens etwa einer Sekunde fest.
+- Nexus-App 1.4.0: findet den PC nach einem WLAN-Wechsel sofort wieder. Die Widgets wiederholen das Startsignal, wenn der PC noch aus ist.
+
+### Behoben
+- Plugin-Widgets blieben in der PC-App leer, weil die App ihren eigenen Rahmen nicht laden durfte.
+- Bei vielen Plugin-Widgets blieben einige für immer weiß.
+
 ## 3.288.2 – 2026-12-29
 
 ### Verbessert

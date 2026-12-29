@@ -137,7 +137,10 @@ public final class Widgets {
                     for (int i = 0; i < Math.min(12, l.length()); i++) {
                         JSONObject d = l.optJSONObject(i);
                         if (d.optString("ip").isEmpty()) continue;
+                        String id = d.optString("id");
                         boolean on = Lan.ping(c, d.optString("ip"), ports) >= 0;
+                        // Still off shortly after the tap: the signal may have been lost – once more.
+                        if (!on && System.currentTimeMillis() - box(c).getLong("woke" + id, 0) < 100_000) Lan.wake(c, d.optString("mac"), d.optString("addr"), d.optInt("port", 9), box(c).getInt("count", 5));
                         e.putBoolean("on" + d.optString("id"), on).putLong("at" + d.optString("id"), System.currentTimeMillis());
                     }
                     e.commit();

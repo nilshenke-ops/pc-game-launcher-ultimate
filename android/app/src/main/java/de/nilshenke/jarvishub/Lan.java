@@ -117,18 +117,29 @@ final class Lan {
         if (a == null) return -1;
         ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
         List<Network> nets = homeNetworks(cm);
-        for (int p : ports) {
-            long t0 = System.nanoTime();
-            try (Socket s = new Socket()) {
-                if (!nets.isEmpty()) nets.get(0).bindSocket(s);
-                s.connect(new InetSocketAddress(a, p), 900);
-                return ms(t0);
-            } catch (ConnectException e) {
-                if (String.valueOf(e.getMessage()).contains("ECONNREFUSED")) return ms(t0);
-            } catch (Exception ignored) { /* no answer at this port */ }
-        }
-        long t0 = System.nanoTime();
-        try { if (a.isReachable(900)) return ms(t0); } catch (Exception ignored) { /* off */ }
+        // All ports at once: the first answer counts, and a device that is off costs one second instead of one per port.
+        final long t0 = System.nanoTime();
+        final Network net = nets.isEmpty() ? null : nets.get(0);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(ports.length + 1);
+        java.util.concurrent.CompletionService<Integer> done = new java.util.concurrent.ExecutorCompletionService<>(pool);
+        try {
+            for (final int p : ports) done.submit(() -> {
+                try (Socket s = new Socket()) {
+                    if (net != null) net.bindSocket(s);
+                    s.connect(new InetSocketAddress(a, p), 900);
+                    return ms(t0);
+                } catch (ConnectException e) { return String.valueOf(e.getMessage()).contains("ECONNREFUSED") ? ms(t0) : -1; }
+                catch (Exception e) { return -1; }
+            });
+            done.submit(() -> { try { return a.isReachable(900) ? ms(t0) : -1; } catch (Exception e) { return -1; } });
+            for (int i = 0; i <= ports.length; i++) {
+                java.util.concurrent.Future<Integer> f = done.poll(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (f == null) break;
+                int r = f.get();
+                if (r >= 0) return r;
+            }
+        } catch (Exception ignored) { /* off */ }
+        finally { pool.shutdownNow(); }
         return -1;
     }
     private static int ms(long t0) { return (int) Math.max(1, (System.nanoTime() - t0) / 1_000_000); }

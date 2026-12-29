@@ -148,7 +148,8 @@ public sealed class CompanionServices : IAsyncDisposable
         Relay = new RelayClient(Rpc);
         CloudLink = new RelayClient(Rpc, "cloudlink");
         PcLink = new RelayClient(Rpc, "pclink");
-        Lan = new LanLink(Rpc);
+        Lan = new LanLink(Rpc) { LastSeen = () => Rpc.Devices.List().OrderByDescending(d => d.LastSeenAt).Select(d => d.LastIp ?? "") };
+        System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => Lan.Hurry();   // cable in, other Wi-Fi, back from sleep
         PcLinkIds = new PcLinkService(paths, platform.Secrets);
         Web = new WebHost(this, assets);
         Network = new NetworkDiagnostics(Relay.Status, Settings.Get, Web.LanUrls);

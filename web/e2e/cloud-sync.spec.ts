@@ -279,12 +279,12 @@ test("Soundboard: ein Link, am iPad ohne PC hinzugefügt, geht über die Cloud �
   await p.getByRole("radio", { name: /Link \/ MyInstants/ }).click();
   await p.getByPlaceholder(/myinstants/).fill("https://127.0.0.1:1/test-sound.mp3");
   await p.getByRole("button", { name: "Importieren" }).click();
-  await expect(p.getByText(/In der Cloud gespeichert/)).toBeVisible({ timeout: 30_000 });
+  await expect(p.getByText(/der Link geht über die Cloud an den PC/).first()).toBeVisible({ timeout: 30_000 });
   // the PC (running) takes the link over from the cloud by itself: the change leaves the cloud and the PC notes what it did
   await expect.poll(async () => (await rpc("cloud.status")).conflicts.join(" "), { timeout: 90_000, intervals: [3000] }).toContain("Sound-Link");
   await expect.poll(async () => (await pullAll()).ops.length, { timeout: 30_000, intervals: [2000] }).toBe(0);
   await p.reload();
-  await expect(p.getByText(/In der Cloud gespeichert/)).toHaveCount(0, { timeout: 30_000 });      // taken over: the waiting entry is gone
+  await expect(p.getByText(/der Link geht über die Cloud an den PC|wartet auf den PC/)).toHaveCount(0, { timeout: 30_000 });      // taken over: the waiting entry is gone
   await p.context().close();
 });
 

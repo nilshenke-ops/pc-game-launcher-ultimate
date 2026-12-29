@@ -4,12 +4,13 @@ import { Check, ChevronRight, Download, Plus, Power, Search, Settings2, Star } f
 import { t } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { client } from "../lib/rpc";
-import { useConn, useRpc, toast } from "../lib/hooks";
+import { useConn, useNow, useRpc, toast } from "../lib/hooks";
 import { APK } from "../components/android-app-card";
 import { DeviceArt } from "../components/device-art";
+import WakeReady from "../components/wake-ready";
 import { inApp } from "../lib/nexus-app";
 import { Banner, Button, confirmDialog, Field, Modal, PageHead, Switch } from "../components/ui";
-import { adoptPc, cleanMac, DEFAULTS, homeIp, kindOf, lookAround, pinIcon, pinWidget, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, type DeviceKind, type LanDevice, type LanSettings } from "../lib/lan-wake";
+import { adoptPc, cleanMac, DEFAULTS, homeIp, kindOf, lookAround, pinIcon, pinWidget, progress, removeDevice, saveDevice, saveSettings, useLan, wakeDevices, WAKE_MS, type DeviceKind, type LanDevice, type LanSettings } from "../lib/lan-wake";
 
 type Draft = Omit<LanDevice, "id"> & { id?: string };
 const NEW: Draft = { name: "", mac: "", addr: "", ip: "", port: 9, group: "", fav: false };
@@ -25,7 +26,7 @@ export default function WakePage() {
   useEffect(() => { if (!ready) return; const look = () => { if (document.visibilityState === "visible") void lookAround(); }; look(); const timer = window.setInterval(look, (waking ? 5 : settings.refresh) * 1000); return () => window.clearInterval(timer); }, [ready, via, settings.refresh, devices.length, waking]);
 
   const top = !q && show === "all" ? devices.find((d) => d.main) ?? (devices.length === 1 ? devices[0] : undefined) : undefined;
-  const state = (d: LanDevice) => { const l = live.get(d.id); return l?.ms !== undefined && l.ms >= 0 ? "on" as const : l?.wake && Date.now() - l.wake < 180_000 ? "wake" as const : !d.ip || l?.ms === undefined ? "unknown" as const : "off" as const; };
+  const state = (d: LanDevice) => { const l = live.get(d.id); return l?.ms !== undefined && l.ms >= 0 ? "on" as const : l?.wake && Date.now() - l.wake < WAKE_MS ? "wake" as const : !d.ip || l?.ms === undefined ? "unknown" as const : "off" as const; };
   const count = (s: typeof show) => devices.filter((d) => s === "all" || (s === "fav" ? d.fav : s === "on" ? state(d) === "on" : state(d) !== "on")).length;
   const groups = useMemo(() => [...new Set(devices.map((d) => d.group).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [devices]);
   const seen = devices.filter((d) => d !== top && (show === "all" || (show === "fav" ? d.fav : show === "on" ? state(d) === "on" : state(d) !== "on")) && `${d.name} ${d.group} ${d.mac} ${d.ip}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -51,9 +52,12 @@ export default function WakePage() {
             <DeviceArt kind={kindOf(top)} on={on} size={132} />
             <button type="button" className="wake-hero-name" onClick={() => setEdit(top)} aria-label={t("{n} bearbeiten", { n: top.name })}><h2>{top.name}</h2><ChevronRight size={18} aria-hidden /></button>
             <p className={`s-${on ? "on" : st}`} role="status"><i aria-hidden />{on ? (st === "on" ? t("An · {n} ms", { n: live.get(top.id)?.ms ?? 0 }) : t("An und verbunden")) : st === "wake" ? t("Wird eingeschaltet …") : st === "off" ? t("Aus") : top.ip ? t("Status unbekannt") : t("Ohne IP-Adresse kein Status")}</p>
+            {!on && st === "wake" && <WakeProgress d={top} from={live.get(top.id)?.wake ?? Date.now()} />}
+            {!on && st !== "wake" && live.get(top.id)?.failed && <p className="wake-fail" role="alert">{t("Der PC hat auf mehrere Startsignale nicht reagiert.")}</p>}
             {on ? (top.main && conn.phase === "online" ? <Link className="btn primary wake-hero-go" to="/control">{t("PC steuern")}</Link> : null)
-              : <button type="button" className="btn primary wake-hero-go" aria-label={t("{n} einschalten", { n: top.name })} disabled={!ready || busy === top.id || st === "wake"} onClick={() => wake(top.id, top.name, [top])}><Power size={20} />{t("Einschalten")}</button>}
+              : <button type="button" className="btn primary wake-hero-go" aria-label={t("{n} einschalten", { n: top.name })} disabled={!ready || busy === top.id || st === "wake"} onClick={() => wake(top.id, top.name, [top])}><Power size={20} />{st === "wake" ? t("Startet …") : live.get(top.id)?.failed ? t("Nochmal versuchen") : t("Einschalten")}</button>}
           </section>); })()}
+        <WakeReady failed={devices.some((d) => d.main && !!live.get(d.id)?.failed)} />
         {devices.length > 3 && <label className="lan-search"><Search size={17} aria-hidden /><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Geräte suchen")} aria-label={t("Geräte suchen")} /></label>}
         {devices.length > 1 && <div className="chips">{([["all", t("Alle")], ["on", t("An")], ["off", t("Aus")], ["fav", t("Favoriten")]] as const).map(([k, l]) => <button key={k} type="button" className={`chip ${show === k ? "on" : ""}`} aria-pressed={show === k} onClick={() => setShow(k)}>{l} {count(k)}</button>)}</div>}
 
@@ -82,6 +86,13 @@ export default function WakePage() {
       {set && <LanOptions s={settings} onClose={() => setSet(false)} />}
     </>
   );
+}
+
+/** The start as a bar – as long as this device usually takes, or without an end when that is not known yet. */
+function WakeProgress({ d, from }: { d: LanDevice; from: number }) {
+  const now = useNow(1000), p = progress(d, from, now);
+  return <div className="wake-run"><span className={p ? "" : "open"} role="progressbar" aria-label={t("Wird eingeschaltet …")} aria-valuenow={p ? Math.round(p.part * 100) : undefined}><i style={p ? { width: `${p.part * 100}%` } : undefined} /></span>
+    <small>{!p ? t("Das dauert meist ein bis zwei Minuten. Beim nächsten Mal weiß ich es genauer.") : p.left > 0 ? t("noch etwa {n} Sekunden", { n: p.left }) : t("gleich da …")}</small></div>;
 }
 
 /** One line of a block: name on the left, what is set on the right – like the settings of a phone. */

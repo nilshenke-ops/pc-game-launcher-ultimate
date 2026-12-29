@@ -315,6 +315,7 @@ public class MainActivity extends Activity {
 
     private LanLink link;
     private WifiManager.MulticastLock ears;
+    private ConnectivityManager.NetworkCallback wifi;
 
     private void direct(JSONObject q, JavaScriptReplyProxy reply) {
         switch (q.optString("do")) {
@@ -339,6 +340,11 @@ public class MainActivity extends Activity {
                         }
                     });
                     link.start();
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                    wifi = new ConnectivityManager.NetworkCallback() {
+                        @Override public void onAvailable(Network n) { LanLink l = me[0]; if (link == l) l.again(); }
+                    };
+                    cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(), wifi);
                 }
                 try { reply.postMessage(new JSONObject().put("id", q.optInt("id")).put("ok", ok).toString()); } catch (Exception ignored) { }
                 break;
@@ -350,6 +356,7 @@ public class MainActivity extends Activity {
         }
     }
     private void stopLink() {
+        if (wifi != null) { try { ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(wifi); } catch (Exception ignored) { } wifi = null; }
         if (link != null) { link.stop(); link = null; }
         if (ears != null) { ears.release(); ears = null; }
     }
