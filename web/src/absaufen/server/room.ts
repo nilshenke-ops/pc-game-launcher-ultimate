@@ -596,7 +596,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateTraffic(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");

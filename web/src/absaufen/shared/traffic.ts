@@ -1,0 +1,37 @@
+// Who is on the move in the town: little boats on wheels and people taking a walk. Everybody works out the same places from the clock of the server.
+export interface Way { pts: readonly (readonly [number, number])[]; /** metres a second */ speed: number; /** back and forth instead of round */ back?: true }
+const len = (w: Way) => { let l = 0; const n = w.pts.length; for (let i = 0; i < (w.back ? n - 1 : n); i++) { const a = w.pts[i], b = w.pts[(i + 1) % n]; l += Math.hypot(b[0] - a[0], b[1] - a[1]); } return l; };
+/** The place `d` metres along the way. */
+function along(w: Way, d: number): { x: number; z: number } {
+  const n = w.pts.length; let i = 0;
+  for (;;) { const a = w.pts[i], b = w.pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || (w.back && i === n - 2)) { const t = l ? Math.min(1, d / l) : 0; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t }; } d -= l; i = (i + 1) % n; }
+}
+export interface Mover { x: number; z: number; yaw: number; /** 0 = stands still */ go: number }
+export function moverAt(w: Way, t: number, offset: number): Mover {
+  const l = len(w), at = (s: number): { x: number; z: number; go: number } => {
+    let d = (((s * w.speed + offset * l) % (w.back ? 2 * l + 16 * w.speed : l)) + (w.back ? 2 * l + 16 * w.speed : l)) % (w.back ? 2 * l + 16 * w.speed : l), go = 1;
+    if (w.back) { const rest = 8 * w.speed; if (d > 2 * l + rest) { d = 0; go = 0; } else if (d > l + rest) d = 2 * l + rest - d; else if (d > l) { d = l; go = 0; } } // a rest of eight seconds at both ends
+    return { ...along(w, Math.max(0, d)), go };
+  };
+  const p = at(t), a = at(t - 0.35), b = at(t + 0.35), dx = b.x - a.x, dz = b.z - a.z;
+  return { x: p.x, z: p.z, yaw: Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : (offset * 40) % 6.28, go: p.go };
+}
+/** Round the block of the hotel, on the road. */
+export const CART_WAY: Way = { pts: [[-22.6, -22], [-22.6, -38.9], [23.4, -38.9], [23.4, -22]], speed: 3.1 };
+export const CARTS = [0, 0.34, 0.67] as const;
+export const cartAt = (i: number, t: number) => moverAt(CART_WAY, t, CARTS[i]);
+export const CART = { half: 0.75, long: 1.45 } as const;
+/** Is somebody in the way of a cart? Then the direction to jump aside, sideways. */
+export function cartHits(t: number, x: number, z: number, r: number): { x: number; z: number } | null {
+  for (let i = 0; i < CARTS.length; i++) {
+    const c = cartAt(i, t), s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = x - c.x, dz = z - c.z, ahead = dx * s + dz * k, side = dx * k - dz * s;
+    if (Math.abs(ahead) < CART.long + r && Math.abs(side) < CART.half + r) { const w = side < 0 ? -1 : 1; return { x: k * w, z: -s * w }; }
+  }
+  return null;
+}
+const stroll = (x0: number, x1: number, z: number, speed: number, offset: number) => ({ pts: [[x0, z], [x1, z]] as const, speed, back: true as const, offset });
+/** Lanes without anything in the way; tests/traffic.test.ts looks after that. */
+export const WALKS: readonly (Way & { offset: number })[] = [
+  stroll(-42.4, -9, -4, 1.15, 0), stroll(42.4, 9.4, -4, 1.3, 0.3), stroll(-43, -24, -14.6, 1, 0.6), stroll(42.6, 26.8, -23, 1.2, 0.1), stroll(-24.6, -42, -26, 1.1, 0.45), stroll(-27.2, -6.6, -41.2, 1.25, 0.8),
+  stroll(22.2, 6.6, -41.2, 1.05, 0.2), stroll(-42, -24.6, -36.8, 1.2, 0.7), stroll(-39.6, -20, 8.4, 0.95, 0.4), stroll(20.8, 40, 0.4, 1.1, 0.15), stroll(-41, -15, 14, 1.2, 0.55), stroll(41, 20, 14, 1, 0.9),
+];

@@ -157,6 +157,16 @@ export function house(k: Kit, h: Omit<House, "id">, sign: (x: number, y: number,
   }
   // the alleys see the sides: boards, stones and one more window
   for (const s of [-1, 1]) { k.to(s < 0 ? h.x0 : h.x1, 0, mz, (s * Math.PI) / 2); boards(k, d - 0.3, top, h.wall, [[-0.95, 0.95, 0.74, 2.3]]); plinth(k, -d / 2 + 0.1, d / 2 - 0.1, 0.03); k.to(s < 0 ? h.x0 : h.x1, 1.55, mz, (s * Math.PI) / 2); windowAt(k, 0.95, 1.1, h.wall, shutter, false); k.to(); }
+  { // the back: boards, a door with a lamp, windows, a pipe – one sees it from the street behind
+    const n = Math.max(2, Math.floor((w - 1.6) / 2.1)), at = Array.from({ length: n }, (_, i) => -w / 2 + 0.8 + (i + 0.5) * ((w - 1.6) / n)), door = Math.floor(n / 2);
+    k.to(mid, 0, h.z0, Math.PI); boards(k, w - 0.3, top, h.wall, at.map((x, i) => (i === door ? [x - 0.62, x + 0.62, 0, 2.45] : [x - 0.72, x + 0.72, 0.74, 2.3]) as [number, number, number, number])); plinth(k, -w / 2 + 0.1, w / 2 - 0.1, 0.03);
+    at.forEach((x, i) => {
+      if (i !== door) { k.to(mid - x, 1.55, h.z0, Math.PI); windowAt(k, 0.85, 1.05, h.wall, shutter, i % 2 === 0, true, false); return; }
+      k.to(mid - x, 0, h.z0, Math.PI); k.box(1.16, 2.3, 0.08, 0, 1.17, 0.02, trim).box(0.96, 2.14, 0.08, 0, 1.09, 0.05, tone(h.roof, 0.8)).box(0.36, 0.7, 0.03, -0.22, 1.5, 0.1, tone(h.roof, 1.2)).box(0.36, 0.7, 0.03, 0.22, 1.5, 0.1, tone(h.roof, 1.2)).box(0.8, 0.5, 0.03, 0, 0.5, 0.1, tone(h.roof, 1.2)).ball(0.045, 0.36, 1.05, 0.13, GOLD, "brass").box(1.3, 0.1, 0.5, 0, 0.05, 0.25, "#A89BA6");
+      k.box(0.06, 0.06, 0.24, 0, 2.62, 0.12, INK).cyl(0.08, 0.1, 0.2, 0, 2.5, 0.26, LIGHT, "glow", 6).cyl(0.02, 0.13, 0.09, 0, 2.65, 0.26, INK, "matte", 6);
+    });
+    k.to(mid, 0, h.z0, Math.PI); k.cyl(0.045, 0.045, h.h - 0.2, -w / 2 + 0.3, h.h / 2, 0.08, "#C58A50", "brass", 8); k.to();
+  }
   // corner posts with a foot and a capital
   for (const x of [h.x0 + 0.08, h.x1 - 0.08]) for (const z of [h.z0 + 0.08, h.z1 - 0.06]) k.box(0.26, h.h - 0.2, 0.26, x, h.h / 2 - 0.1, z, trim).box(0.34, 0.3, 0.34, x, 0.2, z, tone(trim, 0.86)).box(0.34, 0.12, 0.34, x, h.h - 0.3, z, tone(trim, 0.92));
   k.box(h.door, 0.6, 0.3, mid, h.h - 0.3, front, h.wall).box(h.door + 0.2, 0.12, 0.36, mid, h.h - 0.62, front, trim);

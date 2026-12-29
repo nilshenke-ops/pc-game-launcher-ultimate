@@ -27,13 +27,21 @@ export const boardOf = (h: CityHouse) => ({ x: h.x0 + 0.75, z: h.z1 + 0.75 });
 /** Inside a shop or right in front of it. */
 export const shopAt = (x: number, z: number): CityHouse | undefined => CITY_HOUSES.find((h) => x > h.x0 - 0.8 && x < h.x1 + 0.8 && z > h.z0 && z < h.z1 + 2.6);
 
+/** Tubs with a hedge, letter boxes, bins, bicycles, handcarts: [kind, x, z, turn]. */
+export const STREET: readonly (readonly ["tub" | "post" | "bin" | "bike" | "cart" | "crates" | "hydrant" | "stand", number, number, number])[] = [
+  ["tub", -34.5, -13.9, 0], ["tub", -27.4, -13.9, 0], ["tub", 27.4, -13.9, 0], ["tub", 34.5, -13.9, 0], ["tub", -4.4, -24.8, 0], ["tub", 4.4, -24.8, 0], ["tub", -16, -35.6, 0], ["tub", 16, -35.6, 0], ["tub", -34, -35.4, 0], ["tub", 31, -35.4, 0], ["tub", -5.6, -44.6, 0], ["tub", 5.6, -44.6, 0],
+  ["post", -42.2, -24.8, 0.4], ["post", 19.9, -24.6, 0], ["post", -28.4, -41.4, 0], ["bin", -20.6, -24.4, 0], ["bin", 10.2, -24.6, 0], ["bin", 23.4, -41.6, 0], ["bin", -22.6, -5.7, 0], ["bin", 31.6, -4.9, 0], ["hydrant", -32, -15.2, 0], ["hydrant", 32, -15.2, 0], ["hydrant", -10, -42, 0],
+  ["bike", -33.6, -25.4, 0.2], ["bike", 21.6, -24.4, -0.3], ["bike", -17.6, -42, 0.1], ["bike", 39.8, -41.6, 0.4], ["bike", 32, -5.2, 0.2], ["cart", 38.6, -25, 0.5], ["cart", 24.6, -41.6, -0.3], ["cart", -42.6, -5, 1.2],
+  ["crates", -39.6, -12.9, 0], ["crates", 29.8, -12.9, 0], ["crates", -39.4, -33.9, 0], ["crates", 30.6, -33.4, 0], ["crates", -6.6, -36, 0], ["stand", 12, -25.4, 0], ["stand", -31, -41.4, 0],
+];
+const STREET_SIZE = { tub: [0.85, 0.35, 0.85], post: [0.28, 0.28, 1.3], bin: [0.26, 0.26, 0.8], bike: [0.75, 0.25, 0.9], cart: [0.7, 0.6, 0.8], crates: [0.75, 0.42, 0.7], hydrant: [0.2, 0.2, 0.7], stand: [0.7, 0.5, 1.1] } as const;
 /** Solid things in the open: [x0, x1, z0, z1, height]. The first ones are blocks of flats that nobody enters. */
 export const FLATS = [[-21.4, -12.4, -33, -27, 7.4], [35.4, 42.6, -32.5, -26.5, 6.6]] as const;
 export const CLOCK = { x: 0, z: -45.5 } as const, POND = { x: -34.5, z: 5.5, r: 2.6 } as const, GAZEBO = { x: -26, z: 9.4 } as const;
 export const STALLS = [[25.5, 2.2], [30.5, 2.2], [35.5, 2.2]] as const;
-export const TREES = [[-40.6, 0.4], [-29.4, 1.2], [-40.8, 10.6], [-30, 12.6], [-23.4, 2.6], [22.8, 9.6], [41.2, 0.6], [41, 11.4], [-20.2, -23.4], [11, -23.2], [-11, -23.2], [22.4, -23.2], [-9, -44.6], [9.4, -44.6], [-13.4, -44.2]] as const;
+export const TREES = [[-40.6, 0.4], [-29.4, 1.2], [-40.8, 10.6], [-30, 12.6], [-23.4, 2.6], [22.8, 9.6], [41.2, 0.6], [41, 11.4], [-20.2, -23.4], [13.4, -23.6], [-13.4, -23.6], [25.6, -23.4], [-9, -44.6], [9.4, -44.6], [-13.4, -44.2]] as const;
 export const SOLIDS: readonly (readonly [number, number, number, number, number])[] = [
-  ...FLATS, [CLOCK.x - 1.3, CLOCK.x + 1.3, CLOCK.z - 1.3, CLOCK.z + 1.3, 11], [POND.x - 2.3, POND.x + 2.3, POND.z - 2.3, POND.z + 2.3, 0.5],
+  ...FLATS, ...STREET.map(([k, x, z]) => { const [a, b, h] = STREET_SIZE[k]; return [x - a, x + a, z - b, z + b, h] as const; }), [CLOCK.x - 1.3, CLOCK.x + 1.3, CLOCK.z - 1.3, CLOCK.z + 1.3, 11], [POND.x - 2.3, POND.x + 2.3, POND.z - 2.3, POND.z + 2.3, 0.5],
   ...STALLS.map(([x, z]) => [x - 1.5, x + 1.5, z - 0.6, z + 0.6, 1] as const), ...TREES.map(([x, z]) => [x - 0.3, x + 0.3, z - 0.3, z + 0.3, 3] as const),
   ...[[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]].map(([a, b]) => [GAZEBO.x + a - 0.1, GAZEBO.x + a + 0.1, GAZEBO.z + b - 0.1, GAZEBO.z + b + 0.1, 2.6] as const),
 ];
@@ -43,7 +51,7 @@ export const CITY_DECOR: readonly (readonly [string, number, number, number])[] 
   // the open-air tables of the food places
   ...([[26, 6.6], [30, 6.6], [34, 6.6], [38, 6.6]] as const).flatMap(([x, z]) => [["side_table", x, z, 0], ["x_cork", x - 1.05, z, Math.PI / 2], ["x_cork", x + 1.05, z, -Math.PI / 2]] as const), ["parasol", 28, 6.6, 0], ["parasol", 36, 6.6, 0],
   ["armchair", 0.4, -27.9, Math.PI], ["armchair", -1.9, -27.9, Math.PI], ["trampoline", -37.6, -45.2, 0],
-  ...([[-37, -5], [-27.4, -5], [-20.6, -5], [20.8, -5], [27.4, -5], [37, -5], [-41.8, -14], [-27, -14], [27, -14], [41.8, -14], [-32, -24.6], [-10.6, -20.4], [10.6, -20.4], [32, -24.6], [-35, -36.2], [-22, -36.2], [-8, -36.8], [8, -36.8], [22, -36.2], [35, -36.2], [-7, -42.6], [7, -42.6], [-21.4, 9], [-42.6, 13], [21.6, 12.6], [42.4, 6.4], [-30, 17], [30, 17]] as const).map(([x, z]) => ["harbour_lamp", x, z, 0] as const),
+  ...([[-37, -5], [-27.4, -5], [-20.6, -5], [20.8, -5], [27.4, -5], [37, -5], [-41.8, -14], [-27, -14], [27, -14], [41.8, -14], [-32, -24.6], [-10.6, -20.4], [10.6, -20.4], [32, -24.6], [-35, -36.2], [-21, -36.2], [-8, -36.8], [8, -36.8], [22, -36.2], [35, -36.2], [-7, -42.6], [7, -42.6], [-21.4, 9], [-42.6, 13], [21.6, 12.6], [42.4, 6.4], [-30, 17], [30, 17]] as const).map(([x, z]) => ["harbour_lamp", x, z, 0] as const),
 ];
 export const CITY_BOUNCE = { x0: -38.7, x1: -36.5, z0: -46.3, z1: -44.1, y0: 0, y1: 0.9 } as const;
 

@@ -4,20 +4,31 @@ import { BEDS, bedStands, boardOf, CITY_HOUSES } from "../../shared/city";
 import { HIDES, running } from "../../shared/errands";
 import type { GameState } from "../../shared/protocol";
 import { T } from "../i18n";
+import { CARTS, cartAt, moverAt, WALKS } from "../../shared/traffic";
+import { FAR, proc } from "./kit";
 import { TextSprite } from "./materials";
 
 export class Town {
   private root: THREE.Object3D;
-  private marks: THREE.Mesh[][]; private beds: THREE.Mesh[]; private lost: THREE.Mesh[]; private names: TextSprite[];
-  constructor(make: (name: string) => THREE.Mesh, root: THREE.Object3D) {
+  private marks: THREE.Mesh[][]; private beds: THREE.Mesh[]; private lost: THREE.Mesh[]; private names: TextSprite[]; private carts: THREE.Mesh[]; private folk: THREE.Mesh[];
+  private forms = new Map<THREE.Mesh, [near: THREE.BufferGeometry, far: THREE.BufferGeometry]>();
+  constructor(make: (name: string) => THREE.Mesh, root: THREE.Object3D, private rich: boolean) {
     this.root = root;
     this.marks = CITY_HOUSES.map((h) => [1, 2, 3].map((n) => { const m = make(`jobmark${n}`), b = boardOf(h); m.position.set(b.x, 1.75, b.z); m.visible = false; return m; }));
+    this.carts = CARTS.map(() => make("buggy")); this.folk = WALKS.map((_, i) => make(`walker${i}`));
+    this.carts.forEach((m) => this.forms.set(m, [m.geometry, proc("buggy", FAR)])); this.folk.forEach((m, i) => this.forms.set(m, [m.geometry, proc(`walker${i}`, FAR)]));
     this.beds = BEDS.map((b) => { const m = make("bed"); m.position.set(b.x, 0.03, b.z); return m; });
     this.lost = HIDES.map((h) => { const m = make("lost"); m.position.set(h.x, 0, h.z); m.visible = false; return m; });
     this.names = CITY_HOUSES.map((h) => { const t = new TextSprite({ size: 0.34, back: "#FFF2DC", color: "#17303C", border: h.roof }); t.set(T.city.places[h.id]); t.position.set((h.x0 + h.x1) / 2, 2.98, h.z1 + 1.35); this.root.add(t); return t; });
   }
-  update(s: GameState, time: number, dt: number) {
+  update(s: GameState, time: number, dt: number, now: number, me: { x: number; z: number } | null) {
+    this.carts.forEach((m, i) => { const c = cartAt(i, now); m.position.set(c.x, Math.abs(Math.sin(now * 9 + i)) * 0.025, c.z); m.rotation.set(0, c.yaw, Math.sin(now * 5 + i * 2) * 0.018); });
+    this.folk.forEach((m, i) => { // they waddle; whoever stops nods, and everybody looks at somebody close by
+      const w = moverAt(WALKS[i], now, WALKS[i].offset), step = now * 7 + i * 1.7, near = me && Math.hypot(me.x - w.x, me.z - w.z) < 1.8; let yaw = w.yaw; if (near && !w.go) yaw = Math.atan2(me!.x - w.x, me!.z - w.z);
+      m.position.set(w.x, w.go ? Math.abs(Math.sin(step)) * 0.07 : 0, w.z); let turn = yaw - m.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); m.rotation.set(w.go ? 0.05 : Math.sin(now * 1.6 + i) * 0.03, m.rotation.y + turn * Math.min(1, dt * 7), w.go ? Math.sin(step) * 0.09 : 0);
+    });
     const e = s.errand, job = running(e), crew = s.players.length;
+    if (me) for (const [m, [near, far]] of this.forms) { const close = Math.hypot(m.position.x - me.x, m.position.z - me.z) < (this.rich ? 20 : 9); m.geometry = close ? near : far; m.castShadow = close; }
     CITY_HOUSES.forEach((h, i) => { const o = e?.state === "open" ? e.offers.find((x) => x.shop === h.id) : undefined; this.marks[i].forEach((m, n) => { m.visible = o?.stars === n + 1; if (m.visible) { m.rotation.y += dt * 1.6; m.position.y = 1.72 + Math.sin(time * 2.4 + i) * 0.08; } }); });
     this.beds.forEach((m, i) => { m.visible = bedStands(i, crew); });
     this.lost.forEach((m, i) => { m.visible = e?.state === "run" && job?.work === "find" && e.left.includes(i); if (m.visible) m.rotation.y = time * 1.2 + i; });
