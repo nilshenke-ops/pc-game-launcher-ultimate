@@ -273,7 +273,7 @@ export class Avatar {
     const rot = (b: THREE.Bone, x: number, y: number, z: number) => { b.rotation.x += (x - b.rotation.x) * k; b.rotation.y += (y - b.rotation.y) * k; b.rotation.z += (z - b.rotation.z) * k; };
     B.root.rotation.set(q * -1.5, whole + q * this.fallSide * (0.35 + 0.5 * limp), q * this.fallSide * 0.22 * Math.cos(this.fallT * 6) * limp);
     const lie = carried ? 1 : p.emote === "sleep" ? 1.16 : 0; this.lying += (lie - this.lying) * Math.min(1, dt * 8);
-    if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.24 + this.lying * (p.emote === "sleep" ? 0.7 : 0.35); } else B.root.position.y = q * 0.24 + Math.abs(Math.sin(this.fallT * 7)) * 0.12 * limp * q;
+    if (this.lying > 0.01) { B.root.rotation.x -= this.lying * 1.35; B.root.position.y = q * 0.24 + this.lying * (p.emote === "sleep" ? 0.06 : 0.35); } else B.root.position.y = q * 0.24 + Math.abs(Math.sin(this.fallT * 7)) * 0.12 * limp * q;
     { const y = (this.legless ? 0.3 : 0.55) + hipsY, up = this.riseT > 0 ? Math.min(1, dt * 12) : 1; B.hips.position.y += (y - B.hips.position.y) * up; B.hips.position.x -= B.hips.position.x * up; B.hips.position.z += (this.hipsZ - B.hips.position.z) * up; }
     rot(B.hips, lean * 0.35, 0, roll);
     rot(B.chest, lean * 0.65, chestY, -roll * 0.5);

@@ -48,7 +48,7 @@ export const CITY_DECOR: readonly (readonly [string, number, number, number])[] 
 export const CITY_BOUNCE = { x0: -38.7, x1: -36.5, z0: -46.3, z1: -44.1, y0: 0, y1: 0.9 } as const;
 
 // ───────────────────────── beds ─────────────────────────
-export const BED = { half: 0.55, long: 1.05, y: 0.56, /** where the feet of a sleeper are */ feet: 0.05 } as const;
+export const BED = { half: 0.55, long: 1.05, y: 0.56, /** where the feet of a sleeper are */ feet: 0.6 } as const;
 const row = (x: number, z: number, gap: number) => Array.from({ length: 6 }, (_, i) => ({ x: x + i * gap, z }));
 /** Six places each; only as many stand there as there are people on board. The first six are in the hotel, the others in the crew's house. */
 export const BEDS = [...row(-1.2, cityHouse("hotel").z0 + 1.45, 1.75), ...row(25.4, cityHouse("home").z0 + 1.45, 1.42)] as const;

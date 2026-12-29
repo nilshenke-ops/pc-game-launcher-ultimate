@@ -22,7 +22,7 @@ export const hallY = (hall: number) => hall * HALL_STEP;
 export const hallOf = (y: number) => (y > FINALE_Y - 2 ? HALLS : Math.max(0, Math.min(HALLS - 1, Math.floor((y + 1.6) / HALL_STEP))));
 
 export interface Box { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; /** a door that is open right now */ off?: boolean }
-export interface Platform { x0: number; x1: number; z0: number; z1: number; y: number }
+export interface Platform { x0: number; x1: number; z0: number; z1: number; y: number; /** not there right now */ off?: boolean }
 /** Goes evenly from y0 to y1 along x (or z). On a slide everybody goes down. */
 export interface Ramp { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; axis?: "z"; slide?: boolean; deck?: number }
 export interface TableSpot { id: string; game: GameId; x: number; y: number; z: number; rot: number; deck: number }
@@ -37,7 +37,7 @@ export interface Level {
   zones: Zone[];
   /** free places for work that comes with an event */
   spots?: { deck: number; x: number; y: number; z: number }[];
-  /** the beds of the town, in the order of BEDS */ beds?: Box[];
+  /** the beds of the town, in the order of BEDS */ beds?: Box[]; mattresses?: Platform[];
   /** how many halls are open */
   halls: number;
   /** the part of the walls that is drawn as a railing */
@@ -235,7 +235,7 @@ export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
 /** As many beds as there are people; the others are not there. */
-export function makeBeds(l: Level, crew: number) { l.beds?.forEach((b, i) => { b.off = i % 6 >= Math.max(1, crew); }); }
+export function makeBeds(l: Level, crew: number) { l.beds?.forEach((b, i) => { b.off = i % 6 >= Math.max(1, crew); l.mattresses![i].off = b.off; }); }
 export function harbourLevel(section = 0): Level {
   const { x: hx, z: hz } = HARBOUR.half, north = HARBOUR.north, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw, f = HARBOUR.frame, lh = HARBOUR.lighthouse;
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });
@@ -264,6 +264,7 @@ export function harbourLevel(section = 0): Level {
   for (const [x0, x1, z0, z1, h] of SOLIDS) { walls.push(wall(x0, x1, z0, z1, h - 0.05)); platforms.push({ x0, x1, z0, z1, y: h }); }
   // beds: the ones nobody needs are switched off (see makeBeds)
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);
+  const mattresses: Platform[] = beds.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y: b.y1 })); platforms.push(...mattresses);
   for (const [x, z, y] of ROOFWAY.steps) { platforms.push({ x0: x - 0.65, x1: x + 0.65, z0: z - 0.65, z1: z + 0.65, y }); walls.push(wall(x - 0.65, x + 0.65, z - 0.65, z + 0.65, y - 0.05)); }
   platforms.push({ ...ROOFWAY.from, y: 3.2 }, ...ROOFWAY.planks.map(([x0, x1]) => ({ x0, x1, z0: -9.8, z1: -8.8, y: 3.2 })));
   const d = (model: string, x: number, z: number, rot = 0, y = 0): Decor => ({ model, x, y, z, rot });
@@ -284,7 +285,7 @@ export function harbourLevel(section = 0): Level {
       d("barrel", -18.6, 16), d("crate", -17.4, 16.4, 0.3), d("rope_coil", 13, 18.8), d("lifebuoy", 2.6, -11.6), d("anchor", 18.6, 12, 1.57), d("palm", -18.6, 0), d("palm", 18.4, -3), d("palm", -3, 17.6), d("x_popcorn", -5.4, 11.2, 0.3), d("bar_counter", 2.8, 11.4, -0.25), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
       ...CITY_DECOR.map(([model, x, z, rot]) => d(model, x, z, rot)),
     ],
-    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }, { ...CITY_BOUNCE }], beds, climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
+    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }, { ...CITY_BOUNCE }], beds, mattresses, climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
     spawn: { x: 0, y: 0, z: 13 }, finaleSpawn: { x: 0, y: 0, z: 13 }, lever: { x: 0, y: 0, z: 0 },
   };
   solids(level);

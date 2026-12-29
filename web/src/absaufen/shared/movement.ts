@@ -47,7 +47,7 @@ export function slideAt(level: Level, b: { x: number; y: number; z: number }): R
 export function groundAt(level: Level, x: number, z: number, y: number): number {
   let best = -100; const at = around(level, x, y, z);
   for (const p of at.platforms)
-    if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && p.y <= y + PLAYER.step && p.y > best) best = p.y;
+    if (!p.off && x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && p.y <= y + PLAYER.step && p.y > best) best = p.y;
   for (const r of at.ramps)
     if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) {
       const h = rampHeight(r, x, z);

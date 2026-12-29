@@ -1,7 +1,7 @@
 // The work of the town: other shops every day, one job with one try, taken at the shop itself, the harder the better paid. And beds, shops and health.
 import { describe, expect, it } from "vitest";
 import { CLOTHES, ERRAND, HEALTH, MARKS } from "../shared/balance";
-import { BEDS, bedStands, CITY_HOUSES, cityHouse, counterOf, SHOP_IDS, shopAt, standAt, type ShopId } from "../shared/city";
+import { BED, BEDS, bedStands, CITY_HOUSES, cityHouse, counterOf, SHOP_IDS, shopAt, standAt, type ShopId } from "../shared/city";
 import { bellOf, clothesFor, dealJobs, dealWares, HIDES, PARCEL, PLACES, STARS, TOUCH, WORK, type JobOffer, type Work } from "../shared/errands";
 import { harbourLevel, makeBeds, mulberry32 } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
@@ -103,6 +103,7 @@ describe("town", () => {
     const lie = (i: number, bed: number) => { at(r, g.ids[i], BEDS[bed].x, BEDS[bed].z + 1.7); g.send(i, { t: "interact", target: `bed:${bed}` }); };
     const old = errand(g).offers.map((o) => o.shop); g.room.state.players.forEach((p) => (p.hp = 50));
     lie(0, 0); lie(1, 0); expect(r.players.get(g.ids[1])!.emote).not.toBe("sleep"); lie(1, 1); lie(2, 3); g.run(1); expect(g.room.state.nightUntil).toBeUndefined(); // the fourth bed is not there
+    { const b = r.players.get(g.ids[0])!.body; expect([b.x, b.y, b.z].map((v) => Math.round(v * 100) / 100)).toEqual([BEDS[0].x, BED.y, BEDS[0].z + BED.feet].map((v) => Math.round(v * 100) / 100)); } // stays on the mattress
     lie(2, 8); g.run(0.2); expect(g.room.state.nightUntil).toBeDefined(); expect(g.room.state.phase).toBe("harbour");
     g.run(HEALTH.night + 0.3); expect(g.room.state.slept).toBe(true); expect(g.room.state.nightUntil).toBeUndefined(); expect(g.room.state.players.every((p) => p.hp === undefined)).toBe(true);
     expect(errand(g).state).toBe("open"); expect(errand(g).offers.filter((o) => old.includes(o.shop))).toEqual([]);
