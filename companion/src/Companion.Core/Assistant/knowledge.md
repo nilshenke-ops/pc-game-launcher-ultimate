@@ -780,6 +780,16 @@ Seite: /settings?s=connection
 Stichworte: alte anmeldung neu anmelden passwort falsch obwohl richtig code anmelden weiteres gerät handy anmelden ohne passwort anmeldung abgelaufen
 Auf einem angemeldeten Gerät (z. B. am PC): Einstellungen → Verbindung & Geräte → „Weiteres Gerät anmelden“ zeigt einen Code für zehn Minuten. Auf dem anderen Gerät „Mit Code anmelden“ tippen und eingeben. Steht dort „alte Anmeldung gespeichert“, ist das Konto in Ordnung, nur dieses Gerät muss einmal neu angemeldet werden.
 
+## Performance und laufende Downloads
+Seite: /monitor
+Stichworte: performance was verbraucht am meisten cpu gpu ram internet programme download lädt herunter steam epic xbox restzeit wie lange tempo
+Startseite → „Performance“ zeigt oben die Programme mit dem größten Verbrauch (CPU, GPU, RAM, Internet geschätzt) und „Lädt gerade herunter“ mit Fortschritt und Restzeit. Läuft ein Download, steht er auch auf jeder Seite oben. Beim Deinstallieren (Spiele → Spiel öffnen) steht vorher, wie viel Platz frei wird.
+
+## Freunde finden und anfragen
+Seite: /friends?tab=live
+Stichworte: freunde suchen finden anfrage annehmen spitzname eigener name benutzername ändern doppelt unsichtbar suche
+Freunde & Gruppe → „Freunde & Suche“: Namen suchen, „Anfragen“ tippen; die andere Person nimmt dort an. Mit dem Stift gibst du einem Freund einen Namen, den nur du siehst. „So heißt du für andere“ ändert deinen Namen (Standard: Benutzername, jeder Name nur einmal). „In der Suche zu finden“ ausschalten macht dich unsichtbar.
+
 ## Angemeldete Geräte (wer benutzt mein Konto)
 Seite: /settings?s=connection
 Stichworte: angemeldete geräte wie viele geräte konto wo ort standort online abmelden aussperren handy verloren gerät entfernen

@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.287.0 – 2026-12-29
+
+### Neu
+- Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt.
+- Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar.
+- Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.
+- Freunde finden: alle angemeldeten Personen suchen, Anfragen schicken und annehmen. Wer nicht gefunden werden will, schaltet „In der Suche zu finden“ aus.
+- Freunden einen eigenen Namen geben, den nur du siehst.
+
+### Verbessert
+- Der Benutzername ist dein Name für andere, bis du ihn änderst. Kein Name kommt doppelt vor.
+- Die Cloud arbeitet im Hintergrund weniger: Bei direkter Verbindung zum PC fragt das Gerät nur noch alle drei Minuten nach statt alle zehn Sekunden, und der PC bekommt meist nur noch „nichts Neues“ zurück.
+- „Angemeldete Geräte“ zeigt ohne Cloud den letzten bekannten Stand.
+
 ## 3.286.0 – 2026-12-29
 
 ### Neu

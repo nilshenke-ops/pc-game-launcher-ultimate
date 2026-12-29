@@ -1,3 +1,4 @@
+import { freesText } from "../components/downloads-now";
 import { CloudEmptyHint } from "../components/cloud-sync-card";
 import { sortLibrary } from "../lib/library-sort";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -250,7 +251,7 @@ function EditItem({ item, onClose }: { item: LibraryItem; onClose: () => void })
     onClose();
   };
   const uninstall = async () => {
-    if (!(await confirmDialog(t("„{n}“ deinstallieren?", { n: item.name }), t("Am PC öffnet sich Steam oder das Deinstallationsprogramm. Entfernt wird erst, wenn du dort bestätigst."), { danger: true, ok: t("Deinstallieren") }))) return;
+    if (!(await confirmDialog(t("„{n}“ deinstallieren?", { n: item.name }), [await freesText(item.id), t("Am PC öffnet sich Steam oder das Deinstallationsprogramm. Entfernt wird erst, wenn du dort bestätigst.")].filter(Boolean).join(" "), { danger: true, ok: t("Deinstallieren") }))) return;
     await client.call<{ message: string }>("library.uninstall", { id: item.id }).then((r) => { toast(t(r.message), "success"); onClose(); }).catch((e) => toast(e.message, "error"));
   };
   // Asks the PC to look up the real cover (Steam / Microsoft Store, exact title only).

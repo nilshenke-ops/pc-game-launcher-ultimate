@@ -13,7 +13,7 @@ const pcKind = (name: string): OwnKind => (/laptop|notebook|macbook|victus|surfa
 export function toDevice(r: RawDevice, info: Info | null, now: number): AccountDevice {
   const comp = r.name.startsWith("PC "), name = info?.pc || info?.name || (comp ? r.name.slice(3) : r.name), exact = !!info?.place;
   return { ids: [r.id], me: r.me, name, kind: info && !info.pc ? info.kind : comp || info?.pc ? pcKind(name) : /iPad|Tablet/.test(name) ? "tablet" : /iPhone|Android/.test(name) ? "phone" : "pc", app: info ? info.app : comp ? t("Begleiter") : "", exact,
-    place: info?.place || [r.place ?? r.region, country(r.country)].filter(Boolean).join(", "), online: now - r.seen < (comp ? 420_000 : 210_000), seen: Date.now() - Math.max(0, now - r.seen), since: r.at, pc: comp || !!info?.pc };
+    place: info?.place || [r.place ?? r.region, country(r.country)].filter(Boolean).join(", "), online: now - r.seen < 420_000, seen: Date.now() - Math.max(0, now - r.seen), since: r.at, pc: comp || !!info?.pc };
 }
 /** The PC is there twice – its companion and the page open on it. One line is enough. */
 export function mergePcs(list: AccountDevice[]): AccountDevice[] {

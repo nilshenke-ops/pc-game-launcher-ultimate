@@ -11,6 +11,8 @@ public sealed record ProcUsage(string Name, double RamMb, double? CpuPercent, in
     public string Kind => ProcessUsageService.KindOf(Name);
     /// <summary>What it is for, in plain words (known Windows parts and drivers), otherwise null.</summary>
     public string? Role => ProcessUsageService.RoleOf(Name);
+    /// <summary>Data over the internet per second – estimated: what the program exchanged with devices and the network while it had a connection to the internet.</summary>
+    public long? NetBps { get; init; }
 }
 
 /// <summary>Graphics card use of one program: share of the GPU (busiest engine) and its own graphics memory.</summary>
@@ -55,6 +57,7 @@ public sealed class ProcessUsageService
                 cpu = _last.Where(p => p.CpuPercent != null).OrderByDescending(p => p.CpuPercent).Take(n),
                 gpu = _gpu?.OrderByDescending(p => p.GpuPercent ?? 0).ThenByDescending(p => p.VramMb ?? 0).Take(n),
                 gpuSupported = _gpu != null,
+                net = IoOf == null ? null : _last.Where(p => p.NetBps > 1000).OrderByDescending(p => p.NetBps).Take(n),
                 cores = Environment.ProcessorCount,
             };
         }
@@ -131,6 +134,10 @@ public sealed class ProcessUsageService
             : null;
     }
 
+    /// <summary>Windows: bytes written and otherwise exchanged by a process so far, and which processes are connected to the internet.</summary>
+    public static Func<Process, (ulong write, ulong other)?>? IoOf { get; set; }
+    public static Func<HashSet<int>>? OnlinePids { get; set; }
+
     /// <summary>Graphics card use per program (Windows: "GPU Engine" and "GPU Process Memory" counters). Null when the system cannot tell.</summary>
     public Func<CancellationToken, Task<List<GpuProcUsage>?>>? Gpu { get; set; }
 
@@ -171,6 +178,8 @@ public sealed class ProcessUsageService
 
     static async Task<List<ProcUsage>> MeasureAsync(CancellationToken ct)
     {
+        HashSet<int>? online = null; try { online = IoOf == null ? null : OnlinePids?.Invoke(); } catch { /* not told */ }
+        var io = new Dictionary<int, ulong>();
         Dictionary<int, (string name, TimeSpan cpu)> First()
         {
             var d = new Dictionary<int, (string, TimeSpan)>();
@@ -178,7 +187,7 @@ public sealed class ProcessUsageService
             {
                 using (p)
                 {
-                    try { if (!Skip.Contains(p.ProcessName)) d[p.Id] = (p.ProcessName, p.TotalProcessorTime); }
+                    try { if (!Skip.Contains(p.ProcessName)) { d[p.Id] = (p.ProcessName, p.TotalProcessorTime); if (online?.Contains(p.Id) == true && IoOf!(p) is { } x) io[p.Id] = x.other; } }
                     catch { /* no access (protected process) – its time is not counted */ }
                 }
             }
@@ -187,7 +196,7 @@ public sealed class ProcessUsageService
         var a = First();
         var sw = Stopwatch.StartNew();
         await Task.Delay(1000, ct);
-        var b = new Dictionary<string, (double ram, double cpuMs, int count, bool cpuKnown)>(StringComparer.OrdinalIgnoreCase);
+        var b = new Dictionary<string, (double ram, double cpuMs, int count, bool cpuKnown, double net)>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in Process.GetProcesses())
         {
             using (p)
@@ -197,11 +206,12 @@ public sealed class ProcessUsageService
                 if (Skip.Contains(name)) continue;
                 double? cpu = null;
                 try { if (a.TryGetValue(p.Id, out var f) && f.name == name) cpu = (p.TotalProcessorTime - f.cpu).TotalMilliseconds; } catch { /* no access */ }
+                double net = 0; if (io.TryGetValue(p.Id, out var was) && IoOf!(p) is { } nowIo && nowIo.other >= was) net = nowIo.other - was;
                 var cur = b.GetValueOrDefault(name);
-                b[name] = (cur.ram + ram / 1048576.0, cur.cpuMs + (cpu ?? 0), cur.count + 1, cur.cpuKnown || cpu != null);
+                b[name] = (cur.ram + ram / 1048576.0, cur.cpuMs + (cpu ?? 0), cur.count + 1, cur.cpuKnown || cpu != null, cur.net + net);
             }
         }
         var elapsed = Math.Max(1, sw.Elapsed.TotalMilliseconds) * Environment.ProcessorCount;
-        return b.Select(x => new ProcUsage(x.Key, Math.Round(x.Value.ram, 1), x.Value.cpuKnown ? Math.Round(Math.Min(100, 100.0 * x.Value.cpuMs / elapsed), 1) : null, x.Value.count)).ToList();
+        return b.Select(x => new ProcUsage(x.Key, Math.Round(x.Value.ram, 1), x.Value.cpuKnown ? Math.Round(Math.Min(100, 100.0 * x.Value.cpuMs / elapsed), 1) : null, x.Value.count) { NetBps = online == null ? null : (long)(x.Value.net / Math.Max(0.5, sw.Elapsed.TotalSeconds)) }).ToList();
     }
 }

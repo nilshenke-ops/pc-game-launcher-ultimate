@@ -49,3 +49,26 @@ test("Angemeldete Geräte: Anzahl, Name und Ort von selbst, genauer Ort nur auf 
   await dlg.getByRole("button", { name: "Fertig" }).click(); await expect(p.getByText("Mit deinem Konto sind 3 Geräte verbunden.")).toBeVisible({ timeout: 40_000 });
   expect(errors).toEqual([]);
 });
+
+test("Freunde finden: suchen, anfragen, annehmen, eigener Name nur für einen selbst", async ({ browser }) => {
+  test.setTimeout(170_000);
+  const dir = mkdtempSync(join(tmpdir(), "pgl-dev-")); cpSync(resolve(fileURLToPath(new URL(".", import.meta.url)), "../../cloud-account-worker/src"), dir, { recursive: true }); writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+  const worker = (await import(pathToFileURL(join(dir, "index.js")).href)).default as { fetch(r: Request, e: unknown): Promise<Response> }, env = { DB: d1(), ALLOWED_ORIGINS: "*" }, key = "ab".repeat(32), bodies: string[] = [], errors: string[] = [];
+  const ask = async (path: string, body: string, city: string) => { const r = new Request(`https://x${path}`, { method: "POST", body }); Object.defineProperty(r, "cf", { value: { city, region: "Niedersachsen", country: "DE" } }); return worker.fetch(r, env); };
+  await ask("/api/account/register", JSON.stringify({ user: "nils", key, blob: await sealed() }), "Lüneburg"); await ask("/api/sync/token", JSON.stringify({ user: "nils", key, device: "PC Victus" }), "Lüneburg");
+  const open = async (b: Browser, model: string, city: string, hash: string, user = "nils") => {
+    const auth = user === "nils" ? key : "cd".repeat(32), ctx = await b.newContext({ ...devices["Pixel 7"], userAgent: devices["Pixel 7"].userAgent.replace(/Android [\d.]+; [^)]+/, "Android 16; " + model), locale: "de-DE", geolocation: { latitude: 53.293, longitude: 10.507 } });
+    await ctx.addInitScript(([access, k, u]) => { localStorage.setItem("pgl.access", access); Object.defineProperty(navigator, "userAgentData", { value: undefined }); if (!sessionStorage.getItem("once")) { sessionStorage.setItem("once", "1"); localStorage.setItem("pgl.designAccount", JSON.stringify({ user: u, auth: k, enc: btoa("x".repeat(32)), cloud: true, savedAt: 1 })); } }, [ACCESS_HASH, auth, user]);
+    const page = await ctx.newPage(); page.on("pageerror", (e) => errors.push(String(e))); await page.routeWebSocket(/\/api\/link\//, (ws) => ws.close());
+    await page.route(/\/api\/(sync|account)\//, async (route) => { const q = route.request(); if (q.method() !== "POST") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }); bodies.push(q.postData()!); const r = await ask(new URL(q.url()).pathname, q.postData()!, city); await route.fulfill({ status: r.status, headers: { ...Object.fromEntries(r.headers), "access-control-allow-origin": "*" }, body: await r.text() }); });
+    await page.goto(`${HOSTED_SITE}/${hash}`); return { page, ctx };
+  };
+  await ask("/api/account/register", JSON.stringify({ user: "anna", key: "cd".repeat(32), blob: await sealed() }), "Berlin");
+  const nils = await open(browser, "Pixel 10", "Lüneburg", "#/friends?tab=live"), anna = await open(browser, "Pixel 9", "Berlin", "#/friends?tab=live", "anna"), n = nils.page, a = anna.page;
+  await n.getByLabel("Namen suchen").fill("an"); await n.getByRole("button", { name: "anna anfragen" }).click(); await expect(n.getByText("Angefragt")).toBeVisible();
+  await expect(a.getByText("Freundschaftsanfragen")).toBeVisible({ timeout: 30_000 }); await a.screenshot({ path: test.info().outputPath("ask.png"), fullPage: true }); await a.getByRole("button", { name: "Annehmen" }).click(); await expect(a.getByText("Freundschaftsanfragen")).toHaveCount(0); await expect(a.locator(".fl-list li", { hasText: "nils" }).first()).toBeVisible();
+  const friend = n.locator(".fl-list li", { has: n.getByRole("button", { name: "Entfernen" }) }); await expect(friend).toContainText("anna", { timeout: 30_000 });
+  await friend.getByRole("button", { name: "Eigener Name für anna" }).click(); await friend.getByRole("textbox").fill("Schwesterherz"); await friend.getByRole("textbox").press("Enter"); await expect(friend).toContainText("Schwesterherz anna"); expect(bodies.join("")).not.toContain("Schwesterherz");
+  await n.getByLabel("So heißt du für andere").fill("Anna"); await n.getByLabel("So heißt du für andere").press("Enter"); await expect(n.getByText("Diesen Namen benutzt schon jemand.")).toBeVisible(); await n.screenshot({ path: test.info().outputPath("friends.png"), fullPage: true });
+  expect(errors).toEqual([]);
+});

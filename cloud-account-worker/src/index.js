@@ -17,6 +17,7 @@
 // login key (never the password) and an AES-GCM ciphertext it alone can open; the server keeps a PBKDF2 hash of
 // that login key. `accounts` and `login_fails` are created by the migration and (defensively) on first use.
 
+import { deletePeopleData, movePeopleData } from "./people.js";
 import { handTake } from "./handover.js";
 import { deleteSyncData, handleSync } from "./sync.js";
 import { deleteWakeData, moveWakeData } from "./wake.js";
@@ -173,6 +174,7 @@ async function route(request, env, url, cors) {
     // What the PC and the devices synced was sealed with the old key: it is removed, the PC uploads it again with the new one.
     await deleteSyncData(env, user);
     await moveWakeData(env, user, newUser);
+    if (newUser !== user) await movePeopleData(env, user, newUser);
     return json({ ok: true, user: newUser, updatedAt: now }, 200, cors);
   }
   if (action === "save") {
@@ -184,6 +186,7 @@ async function route(request, env, url, cors) {
   await env.DB.prepare("DELETE FROM login_fails WHERE user = ?1").bind(user).run();
   await deleteSyncData(env, user);
   await deleteWakeData(env, user);
+  await deletePeopleData(env, user);
   return json({ ok: true, user }, 200, cors);
 }
 

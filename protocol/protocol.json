@@ -42,6 +42,8 @@
     "library.updateTarget": "local",
     "library.remove": "manage",
     "library.uninstall": "manage",
+    "library.uninstallInfo": "manage",
+    "downloads.now": "view",
     "library.launch": "launch",
     "library.close": "launch",
 

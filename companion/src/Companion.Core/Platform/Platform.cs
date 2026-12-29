@@ -19,6 +19,8 @@ public interface IPlatform
     ISecretProtector Secrets { get; }
     IDesktopIntegration Desktop { get; }
     IEnumerable<IDetector> Detectors { get; }
+    /// <summary>Downloads only the system itself knows (Store, Xbox, launchers without a readable state).</summary>
+    Func<IEnumerable<(string id, string source, string name, long? done, long? total, long? bps)>?>? ActiveDownloads => null;
     IUpdateInstaller UpdateInstaller { get; }
     /// <summary>Lock, sleep, restart, shut down (Windows companion only).</summary>
     IPowerControl Power => NullPower.Instance;

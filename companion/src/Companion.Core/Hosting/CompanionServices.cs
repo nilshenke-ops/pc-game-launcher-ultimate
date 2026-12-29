@@ -104,6 +104,7 @@ public sealed class CompanionServices : IAsyncDisposable
     public Assistant.JarvisAgent Agent { get; }
     public DownloadWatchService Downloads { get; }
     public NetSpeedService NetSpeed { get; } = new();
+    public DownloadsNow DownloadsNow { get; private set; } = null!;
     public RelayClient Relay { get; }
     /// <summary>Outbound connection to the cloud account's link: the account's devices reach this PC through it from anywhere (no open port).</summary>
     public RelayClient CloudLink { get; }
@@ -181,6 +182,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Fps.Saved += s => Rpc.Changed("fps");
         Monitor.Fps = () => Fps.Live();
         Monitor.Net = () => NetSpeed.Sample();
+        DownloadsNow = new DownloadsNow(SteamDetector.DefaultRoots, EpicDetector.DefaultManifestDir, DownloadWatchService.DefaultFolder, () => NetSpeed.Sample()?.DownBps) { Extra = platform.ActiveDownloads };
         Monitor.Disks = () => platform.DiskActivity.Supported ? platform.DiskActivity.Read() : null;
         Storage = new StorageService(paths, Library, platform, Rpc);
         Transfer = new TransferService(paths, platform, Rpc, Notifications, Settings.Get);

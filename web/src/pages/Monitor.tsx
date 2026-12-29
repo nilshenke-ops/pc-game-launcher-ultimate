@@ -5,6 +5,8 @@ import { client } from "../lib/rpc";
 import { toast, useCan, useConn, useEvent, useLiveSubscription, useRpc } from "../lib/hooks";
 import { bytes, clock } from "../lib/format";
 import type { MetricSwitches, MetricsSample, Settings } from "../lib/types";
+import { DownloadsCard } from "../components/downloads-now";
+import { UsageCard } from "../components/usage-card";
 import { NetworkCard, PowerCard, StorageCard } from "../components/MonitorExtras";
 import { Banner, Card, OfflineState, Gauge, Meter, PageHead, Sparkline, Switch } from "../components/ui";
 
@@ -34,8 +36,9 @@ export default function Monitor() {
   const off = (k: "cpu" | "ram" | "gpu" | "disks") => !!m?.off?.includes(k);
   return (
     <>
-      <PageHead eyebrow={t("System")} title={t("PC Monitor")} text={t("Live-Werte deines Gaming-PCs. Abgefragt wird nur, solange diese Ansicht oder das System-Widget auf einem Gerät sichtbar ist (alle 2 Sekunden).")} />
+      <PageHead eyebrow={t("System")} title={t("Performance")} text={t("Live-Werte deines Gaming-PCs. Abgefragt wird nur, solange diese Ansicht oder das System-Widget auf einem Gerät sichtbar ist (alle 2 Sekunden).")} />
       {!m && !authed ? <OfflineState /> : err && <Banner kind="error">{err}</Banner>}
+      {authed && <div className="grid-2" style={{ marginBottom: 16, alignItems: "start" }}><UsageCard /><DownloadsCard /></div>}
       {!m && !authed ? null : !m ? <div className="grid-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 220 }} />)}</div> : (
         <div className="stack">
           <div className="grid-3">

@@ -147,3 +147,9 @@ Ohne Internet fehlen nur:
 
 ## Energie-Aktionen (2.32)
 Sperren, Energiesparen, Neustart und Herunterfahren laufen nur über die verschlüsselte Verbindung zu deinem eigenen PC. Der PC protokolliert, welches gekoppelte Gerät die Aktion ausgelöst hat (Log und Benachrichtigung am PC). Nichts davon verlässt den PC.
+
+## Angemeldete Geräte und Freunde-Suche (ab 3.286.0 und 3.287.0)
+
+- **Angemeldete Geräte:** Die Cloud merkt sich je Gerät deines Kontos die letzte Nutzung und die aus der Internetadresse geschätzte Stadt. Die Adresse selbst wird nicht gespeichert. Gerätename und genauer Ort sind mit dem Kontoschlüssel verschlüsselt. Die Koordinaten verlassen das Gerät nie. Nach 90 Tagen ohne Nutzung wird der Eintrag gelöscht.
+- **Freunde finden:** Angemeldete Personen sehen Benutzernamen und Anzeigenamen der anderen, sonst nichts. „In der Suche zu finden“ schaltet das ab. Offene Anfragen liegen höchstens 30 Tage in der Cloud, angenommene werden gelöscht, sobald beide Seiten verbunden sind.
+- **Mit Code anmelden:** Die Anmeldedaten liegen höchstens zehn Minuten in der Cloud, mit dem Code verschlüsselt, und werden nach der ersten Benutzung gelöscht.

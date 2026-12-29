@@ -18,6 +18,7 @@
 // SHA-256 is stored) authenticates every sync call – the expensive password check runs once, when the token is made.
 
 import { handleWake } from "./wake.js";
+import { deletePeopleData, handlePeople } from "./people.js";
 import { handPut } from "./handover.js";
 import { deviceTables, handleDevices, isOut, touchDevice, validDev } from "./devices.js";
 import { deleteNotifyData, handleNotify } from "./push.js";
@@ -115,6 +116,7 @@ export async function handleSync(request, env, action, cors, deps) {
   if (action !== "revoke") await touchDevice(env, request, user, hash, row.seen);
 
   if (action === "devices" || action === "devicedrop") return handleDevices(env, request, action, user, hash, body, cors, { json, fail });
+  if (action.startsWith("people") || action.startsWith("friend")) return handlePeople(env, action, user, body, cors, { json, fail });
   if (action === "handput") return handPut(env, user, body, cors, { json, fail });
   if (action === "ttsff") return handleTts(body, cors, { json, fail }, deps.fetcher);
   if (action.startsWith("board") || action === "soundsearch") return handleBoards(env, action, user, body, cors, { json, fail }, Date.now(), deps.fetcher);

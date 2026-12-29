@@ -19,7 +19,8 @@ export { openBlob, sealBlob } from "./cloud-seal";
 import { t } from "./i18n";
 
 const TOKEN_KEY = "pgl.cloudSync.token", OPS_KEY = "pgl.cloudSync.ops", NOAUTO_KEY = "pgl.cloudSync.noAutoLink", LINKTRY_KEY = "pgl.cloudSync.linkTry";
-const POLL_MS = 10_000, POLL_HIDDEN_MS = 60_000, TIMEOUT_MS = 20_000, MAX_OPS = 400;
+// The cloud is the way for when the PC is not there: connected directly, everything goes straight to the PC and the cloud is only asked now and then.
+const POLL_MS = 15_000, POLL_HIDDEN_MS = 180_000, POLL_DIRECT_MS = 180_000, TIMEOUT_MS = 20_000, MAX_OPS = 400;
 
 /** What the PC uploads, as cache keys of the pages (same names as the RPC methods). */
 export const SYNC_ITEMS = ["wol.info", "state.get", "library.list", "launchers.list", "quick.list", "profiles.list", "sounds.list", "settings.get", "history.get",
@@ -285,6 +286,8 @@ export function setAutoLink(on: boolean) { const s = session(); writeJson(NOAUTO
 
 // ------------------------------------------------------------------ the loop
 
+/** Connected to the PC without the cloud in between. */
+export const directNow = () => client.status.phase === "online" && client.status.auth === "ok" && client.status.via !== "cloud";
 let started = false, timer: number | undefined;
 export function startCloudSync() {
   if (started || typeof window === "undefined") return;
@@ -295,7 +298,7 @@ export function startCloudSync() {
     try {
       if (currentSession()) { await flushOps(); if (await pullNow()) reporter?.(); maybeLinkPc(); }
       else if (statusNow().active) setStatus({ active: false, user: null, cloud: "unknown", upToDate: false });
-    } finally { timer = window.setTimeout(tick, document.visibilityState === "hidden" ? POLL_HIDDEN_MS : POLL_MS); }
+    } finally { timer = window.setTimeout(tick, document.visibilityState === "hidden" ? POLL_HIDDEN_MS : directNow() && pendingOps().length === 0 ? POLL_DIRECT_MS : POLL_MS); }
   };
   const soon = (ms = 300) => { window.clearTimeout(timer); timer = window.setTimeout(tick, ms); };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") soon(); });

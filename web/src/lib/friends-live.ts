@@ -16,7 +16,7 @@ import { type CallMsg, SDP_MAX, incomingCall, onCallSignal, setCallIdentity, sta
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
 export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
 
-export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string }
+export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string; /** user name of the account, when added through the search */ user?: string; /** the name only you see */ nick?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
 export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean }
 export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number }
@@ -100,7 +100,7 @@ export function myCode(): string {
 }
 export const friends = (): Friend[] => (readJson<Friend[]>(LIST_KEY) ?? []).filter((f) => f && ROOM_RX.test(f.code));
 export const visible = () => readJson<boolean>(VIS_KEY) !== false;
-export const myName = () => playerName() || "Gast";
+export const myName = () => playerName() || readJson<{ user?: string }>("pgl.designAccount")?.user || "Gast";
 /** The Lichess name linked on this device (shared with friends so they can find you there). */
 export const myLichess = (): string => { const v = readJson<string>("pgl.mg.ch.liAccount"); return typeof v === "string" && LI_RX.test(v) ? v : ""; };
 
@@ -307,7 +307,13 @@ export function addFriend(input: string, name = ""): string | null {
   writeJson(LIST_KEY, r.list); set({}); startFriendsLive(); return null;
 }
 export function removeFriend(code: string) { closeDirect(code); writeJson(LIST_KEY, friends().filter((f) => f.code !== code)); set({}); startFriendsLive(); }
-export function renameFriend(code: string, name: string) { writeJson(LIST_KEY, friends().map((f) => (f.code === code ? { ...f, name: cleanName(name) || f.name } : f))); set({}); }
+/** The own name for a friend – only on this device; empty = the friend's name again. */
+export function renameFriend(code: string, name: string) { writeJson(LIST_KEY, friends().map((f) => (f.code === code ? { ...f, nick: cleanName(name) || undefined } : f))); set({}); }
+/** A friend from the search (lib/people.ts): code, shown name and user name. */
+export function addPerson(code: string, name: string, user: string): string | null {
+  const r = addFriendTo(friends().filter((f) => f.user !== user || f.code === code), { code, name: cleanName(name) || user }, myCode()); if (r.error) return r.error;
+  writeJson(LIST_KEY, r.list.map((f) => (f.code === code ? { ...f, user } : f))); set({}); startFriendsLive(); return null;
+}
 export function setVisible(on: boolean) { writeJson(VIS_KEY, on); startFriendsLive(); set({}); }
 
 /** What this device is playing right now (shown to friends). Null = nothing. */
@@ -390,7 +396,7 @@ export const onChatMessage = (fn: (code: string, name: string, text: string) => 
 /** The conversation on screen: its messages count as read while it stays open. */
 export function setChatOpen(code: string | null) { chatOpen = code; if (code) markRead(code); }
 export function markRead(code: string) { writeJson(READ_KEY, { ...readAt(), [code]: Date.now() }); set({}); }
-export const friendName = (code: string) => friends().find((f) => f.code === code)?.name ?? chatBox()[code]?.n ?? code;
+export const friendName = (code: string) => ((f) => f?.nick || f?.name)(friends().find((f) => f.code === code)) ?? chatBox()[code]?.n ?? code;
 export const isFriend = (code: string) => friends().some((f) => f.code === code);
 
 /** Seat of an unknown sender in our own room, so we can still answer while they are connected. */
