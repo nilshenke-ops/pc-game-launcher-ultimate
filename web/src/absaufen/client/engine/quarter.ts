@@ -113,13 +113,13 @@ const INSIDE: Record<House["id"], (k: Kit, h: House) => void> = {
 export const tone = (hex: string, f: number) => `#${[1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("")}`;
 export const LEAF = ["#3F8F4E", "#57A85A", "#2F7440"], BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W];
 /** A window that looks towards +z at the origin of the kit: frame, arch, panes, shutters, sill on brackets and a box of flowers. */
-export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: string, flowers = true, shutters = true) {
+export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: string, flowers = true, shutters = true, fine = true) {
   k.box(w + 0.2, h + 0.12, 0.08, 0, 0, 0.02, W).box(w, h, 0.05, 0, 0, 0.05, LIGHT, "glow");
   k.box(0.05, h, 0.05, 0, 0, 0.085, W).box(w, 0.05, 0.05, 0, h * 0.16, 0.085, W).box(w + 0.02, h * 0.24, 0.03, 0, h * 0.36, 0.07, "#FFE9BE", "glow");
   k.box(w + 0.42, 0.1, 0.16, 0, h / 2 + 0.1, 0.05, W).box(w + 0.26, 0.07, 0.12, 0, h / 2 + 0.18, 0.04, tone(wall, 1.25)); // lintel
   for (const s of shutters ? [-1, 1] : []) { // shutters with slats
     const x = s * (w / 2 + 0.27); k.box(0.32, h + 0.04, 0.05, x, 0, 0.05, shutter);
-    for (let i = 0; i < 6; i++) k.box(0.24, 0.035, 0.025, x, -h / 2 + 0.14 + i * ((h - 0.28) / 5), 0.085, tone(shutter, 1.35), "matte", -0.35);
+    if (fine) for (let i = 0; i < 6; i++) k.box(0.24, 0.035, 0.025, x, -h / 2 + 0.14 + i * ((h - 0.28) / 5), 0.085, tone(shutter, 1.35), "matte", -0.35);
     k.box(0.07, 0.14, 0.12, s * w * 0.36, -h / 2 - 0.2, 0.08, tone(wall, 0.7));
   }
   k.box(w + 0.34, 0.09, 0.24, 0, -h / 2 - 0.1, 0.1, W);

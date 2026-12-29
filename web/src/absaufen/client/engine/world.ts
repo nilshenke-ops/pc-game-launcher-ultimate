@@ -62,6 +62,7 @@ export class World extends WorldShows {
     this.stage.setLevel(kind);
     this.ship = new Ship(this.assets, level, kind, this.lampMat, this.halo, fancy(this.quality), key === "attract" ? 0 : level.section);
     this.scene.add(this.ship.root);
+    if (kind === "lobby" && key !== "attract") Ship.warm(() => !this.disposed && this.kind === "lobby");
     if (kind === "run") { this.extras = new Extras(this.assets, level, this.mat, this.flashMat); this.scene.add(this.extras.root); }
     this.placeTables();
     for (const c of level.chores) this.addChore(c.id, c.kind, c.x, c.y, c.z, c.rot);

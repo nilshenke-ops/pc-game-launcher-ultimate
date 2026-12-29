@@ -122,7 +122,7 @@ function storeys(k: Kit, h: CityHouse) {
         k.cyl(0.95, 0.95, each - 0.3, x, y + each / 2, h.z1, pale, "matte", 20).cyl(1.05, 1.05, 0.12, x, y + 0.2, h.z1, W, "matte", 20).cyl(1.05, 1.05, 0.12, x, y + each - 0.15, h.z1, W, "matte", 20);
         for (const a of [-0.75, 0, 0.75]) { k.to(x + Math.sin(a) * 0.93, mid, h.z1 + Math.cos(a) * 0.93, a); windowAt(k, 0.5, 1.2, h.wall, shutter, false, false); } k.to(); continue;
       }
-      k.to(x, mid, h.z1); windowAt(k, 0.86, h.style === 3 ? 1.45 : 1.2, h.wall, shutter, (i + f) % 2 === 0, h.style !== 3 && w / count > 1.6);
+      k.to(x, mid, h.z1); windowAt(k, 0.86, h.style === 3 ? 1.45 : 1.2, h.wall, shutter, (i + f) % 2 === 0, h.style !== 3 && w / count > 1.6, false);
       if (h.style === 3) k.ring(0.5, 0.07, 0, 0.86, 0.04, W, "matte", 0, 0, 0, Math.PI).ball(0.09, 0, 1.36, 0.06, GOLD, "brass"); k.to();
     }
     const back = Math.max(2, Math.floor(w / 2.4)), side = Math.max(1, Math.floor(d / 2.5));

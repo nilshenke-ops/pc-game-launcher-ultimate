@@ -79,6 +79,19 @@ export class Ship {
     if (this.kind === "run") { add(0, FINALE_Y + 5.5, 1, "#FFD9A0", 1.3, 17, 0, 0); add(0, FINALE_Y + 3, -5.5, "#FFC98A", 1, 9, 0, 0); add(6, FINALE_Y + 1.5, 2, "#7FF6E4", 0.8, 7, 0, 0); }
   }
 
+  /** The town looks the same every evening: put together once, kept for the next visit. */
+  private static town = new Map<string, THREE.BufferGeometry>();
+  /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
+  static warm(idle: () => boolean) {
+    const names = ["c_streets", "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
+    window.setTimeout(next, 3000);
+  }
+  private kept(name: string) {
+    let geo = Ship.town.get(name);
+    if (!geo) { geo = merge([{ geo: proc(name, 0), matrix: at(0, 0, 0) }]); bakeLamps(geo, this.lamps); geo.computeBoundingSphere(); Ship.town.set(name, geo); }
+    const group = new THREE.Group(), mesh = new THREE.Mesh(geo, this.mat); mesh.receiveShadow = true; group.add(mesh); this.groups.push({ group }); this.root.add(group); return group;
+  }
   private chunk(parts: { name: string; m: THREE.Matrix4 }[]) {
     const solids: Part[] = [], clear: Part[] = [];
     for (const { name, m } of parts) {
@@ -135,8 +148,8 @@ export class Ship {
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
     this.chunk(parts);
     // the town around it in parts of its own, so that what is behind you is not drawn
-    for (const name of ["c_streets", "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats"]) this.chunk([{ name, m: at(0, 0, 0) }]);
-    for (const h of CITY_HOUSES) { this.chunk([{ name: `c_${h.id}`, m: at(0, 0, 0) }]); this.chunk([{ name: `ci_${h.id}`, m: at(0, 0, 0) }]); this.rooms.push({ group: this.groups.at(-1)!.group, x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
+    for (const name of ["c_streets", "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats"]) this.kept(name);
+    for (const h of CITY_HOUSES) { this.kept(`c_${h.id}`); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
     this.chunk(this.level.decor.slice(own).map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) })));
   }
 
